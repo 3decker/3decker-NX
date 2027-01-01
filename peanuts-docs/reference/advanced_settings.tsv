@@ -724,6 +724,8 @@ DM_VK_PLACE_JOIN_MB	developer	Diagnostics			text			both
 DM_VK_PLACE_PART_MB	developer	Diagnostics			text			both						
 DM_VK_PLACE_SHADER_POOLS	developer	Memory			text			both						
 DM_VK_POOL_FB	developer	Memory			text			both						
+DM_VK_POOL_FB_LOG	developer	Diagnostics			text			both						
+DM_VK_POOL_FB_NOW	developer	Memory			text			both						
 DM_VK_POOL_SLOT_BIND	developer	Diagnostics			text			both						
 DM_VK_POOL_SLOT_RETIRE	developer	Graphics			text		1 on Mali and Xclipse, 0 elsewhere	both						
 DM_VK_POWER_SAVE	developer	Graphics			text			both						

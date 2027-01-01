@@ -2173,6 +2173,7 @@ static int img_own(vka_img *im, VkCommandBuffer cb) {   // caller holds g_tmu; 1
     return 2;
 }
 static void rewrite_pool_slots_now(vka_img *im);
+static void pfb_slots_now(uint64_t serial, vka_img *im);   // 3DECKER-NX
 void vka_tex_own(vka_img *im, VkCommandBuffer cb) {
     if (!im || !im->m.z) return;   // (m.z changes on the recording thread only)
     pthread_mutex_lock(&g_tmu);
@@ -3165,6 +3166,7 @@ vka_img *vka_tex_get(const tex_t *t, VkCommandBuffer cb) {
     if (im) { im->last_frame = vka_frame(); im->last_fence = vka_fence_last(); }
     map_put(t->serial, im);
     pthread_mutex_unlock(&g_tmu);
+    if (im) pfb_slots_now(t->serial, im);   // 3DECKER-NX: the pool slots shaders read it through, before the work that follows (DM_VK_POOL_FB_NOW)
     if (throttle) vka_up_throttle();
     return im;
 }
@@ -4409,6 +4411,16 @@ static struct { uint64_t fence; uint32_t n; int busy; } g_pfb_r[PFB_RING];   // 
 static _Atomic int g_pfb_any;   // the submission being recorded has a draw or dispatch that reads the pool
 static uint8_t *g_pfb_st;   // (under g_tmu) per texture ID: PFB_WANT, PFB_NULL (its slot was last written with the null view), PFB_READ (read through the pool since its slot was last let go)
 static uint64_t g_pfb_nrb, g_pfb_skip, g_pfb_hits, g_pfb_wants, g_pfb_made, g_pfb_made_b, g_pfb_again, g_pfb_logged;   // (under g_tmu)
+// 3DECKER-NX: after peanuts-native #3845 (ayahak2): DM_VK_POOL_FB_NOW (restart; 0: as before, nothing is kept): 1 the IDs read through the pool get their slots as their image is made,
+// 2 also the IDs not read yet of textures the GPU may fill (pfb_slots_now). DM_VK_POOL_FB_LOG=<n> (live, 0): the first n reads of a null slot, a line each
+#include "vka_poolread.h"
+static vkpr g_pfb_ids, g_pfb_tgt;   // (under g_tmu) by serial: the IDs read through the pool; the sampled IDs of textures the GPU may fill, read or not
+static uint64_t g_pfb_nown, g_pfb_late;   // (under g_tmu) slots written as their image was made; null reads of an ID whose image was there
+static int pfb_now(void) { static _Atomic int on = -1; int v = atomic_load_explicit(&on, memory_order_relaxed); if (v < 0) { v = VKA_ENV("DM_VK_POOL_FB_NOW", 0); v = v < 0 ? 0 : v; atomic_store_explicit(&on, v, memory_order_relaxed); } return v; }
+// A texture the GPU may fill: a format of plain texels with the flag of a render target or a shader image
+static int pfb_target(const tex_t *t) {
+    vka_fmt f; return t->mem && (t->d.flags & (NVN_TEXTURE_FLAGS_IMAGE | NVN_TEXTURE_FLAGS_COMPRESSIBLE)) && vka_fmt_of(t->d.format, &f) && !compressed(&f);
+}
 static int pfb_avail(void) {
     int v = atomic_load(&g_pfb);
     if (v >= 0) return v;
@@ -4486,7 +4498,15 @@ static void pfb_hit(int id, uint64_t frame, uint64_t fence) {
     g_pfb_hits++; g_pfb_st[id] |= PFB_READ;
     smap_ent *se = map_get(e->t.serial); vka_img *im = se ? se->im : NULL;
     if (im) { if (im->last_frame < frame) im->last_frame = frame; if (im->last_fence < fence) im->last_fence = fence; }
+    if (pfb_now() > 0) vkpr_add(&g_pfb_ids, e->t.serial, id);   // 3DECKER-NX
     if (im && !(g_pfb_st[id] & PFB_NULL)) return;   // (its slot names its image)
+    if (!(g_pfb_st[id] & PFB_WANT)) {   // 3DECKER-NX: the shader read zeros here
+        if (im) g_pfb_late++;
+        static int nl; if (nl < VKA_ENV("DM_VK_POOL_FB_LOG", 0)) { nl++;
+            VLOG("pool read of a null slot: seen at frame %llu, texture ID %d serial %llu %dx%dx%d format %#x flags %#x: %s%s", (unsigned long long)frame, id, (unsigned long long)e->t.serial,
+                 e->t.d.width, e->t.d.height, e->t.d.depth, e->t.d.format, e->t.d.flags, im ? im->gpu_owned ? "a GPU-drawn image was there" : "an image was there" : "no image yet",
+                 g_pfb_st[id] & PFB_MADE ? ", read before" : ""); }
+    }
     if (!(g_pfb_st[id] & PFB_WANT)) { g_pfb_st[id] |= PFB_WANT; g_pfb_wants++; }
     dirty(&g_tdirty, &g_ntd, &g_tdcap, &g_tdflag, 1 << 20, id);
 }
@@ -4504,6 +4524,8 @@ static void pfb_consume_locked(void) {
         g_pfb_logged = g_pfb_nrb;
         VLOG("texture pool reads: %llu readbacks (%llu put off, every slot waiting), %llu IDs read in them, %llu slots made for a read (%llu images made, %.1f MiB, %llu of them for an ID made before: evicted and read again)",
              (unsigned long long)g_pfb_nrb, (unsigned long long)g_pfb_skip, (unsigned long long)g_pfb_hits, (unsigned long long)g_pfb_wants, (unsigned long long)g_pfb_made, g_pfb_made_b / 1048576.0, (unsigned long long)g_pfb_again);
+        if (pfb_now() > 0 || VKA_ENV("DM_VK_POOL_FB_LOG", 0) > 0) VLOG("pool slots at once: %llu written as their image was made (DM_VK_POOL_FB_NOW=%d); %llu null reads with an image there",   // 3DECKER-NX
+                                                                       (unsigned long long)g_pfb_nown, pfb_now(), (unsigned long long)g_pfb_late);
     }
 }
 
@@ -4575,6 +4597,7 @@ static void treg(int id, const tex_t *t, const view_t *v, int img) {
     } else { e->t = *t; e->has_v = v != NULL; if (v) e->v = *v; e->img = (uint8_t)img; e->pgen = nvn_pool_live(t->pool, NULL, NULL); }
     if (!id || id >= TREG_GPU) { pthread_mutex_unlock(&g_tmu); return; }   // (0: vka_tex_zero) PEANUTS(upstream-candidate): directly bound; not addressable in Vulkan set 1
     if (g_gpu_end <= id) g_gpu_end = id + 1;
+    if (t && !img && pfb_now() >= 2 && pfb_target(t)) vkpr_add(&g_pfb_tgt, t->serial, id);   // 3DECKER-NX
     dirty(&g_tdirty, &g_ntd, &g_tdcap, &g_tdflag, 1 << 20, id);
     if (!g_tver) g_tver = calloc(1 << 20, sizeof *g_tver);
     if (g_tver) atomic_fetch_add_explicit(&g_tver[id], 1, memory_order_release);
@@ -5637,6 +5660,43 @@ static void rewrite_pool_slots_now(vka_img *im) {
     }
     if (nw) vk.vkUpdateDescriptorSets(V.dev, (uint32_t)nw, w, 0, NULL);
     if (list != st) free(list);
+}
+// 3DECKER-NX: after peanuts-native #3845 (ayahak2). A texture's image was just made (or found over its storage) for a draw, a clear or a copy: the slots of the IDs shaders have
+// read it through get its view at once. A render target has no other write of its slot: evicted (the dead image sweep, a size dynamic resolution left) and drawn again, its slot stayed
+// null until a shader had read zeros through it and the report of that read came back, a frame or more later. With mode 2 the same for an ID not read yet of a texture the GPU may fill
+// (g_pfb_tgt): DOOM Eternal keeps a set of targets for each of its 81 dynamic resolution steps, and at a step's first frame its light pass read that step's depth of the 32-pixel tiles
+// as zeros: light clusters dark for a frame. The caller does not hold g_tmu
+static void pfb_slots_now(uint64_t serial, vka_img *im) {
+    int mode = pfb_now(); if (mode <= 0 || atomic_load(&g_pfb) <= 0 || !g_set || !g_pfb_st) return;
+    int ids[2 * VKPR_WAYS]; treg_ent es[2 * VKPR_WAYS]; int n = 0;
+    pthread_mutex_lock(&g_tmu);
+    int k = vkpr_ids(&g_pfb_ids, serial, ids);
+    if (mode >= 2) k = vkpr_ids_more(&g_pfb_tgt, serial, ids, k);
+    smap_ent *se = k ? map_get(serial) : NULL;
+    if (se && se->im == im) for (int i = 0; i < k; i++) {
+        const treg_ent *te = treg_lookup(ids[i]);
+        if (te->t.serial == serial && !te->img && (uint32_t)ids[i] < g_ntex_slots) { ids[n] = ids[i]; es[n++] = *te; }
+    }
+    if (n) im->holds++;
+    pthread_mutex_unlock(&g_tmu);
+    if (!n) return;
+    for (int i = 0; i < n; i++) {
+        VkImageView v = treg_dead(ids[i], &es[i]) ? VK_NULL_HANDLE : view_of(&es[i], im, -1, 0, VK_FORMAT_UNDEFINED, 0, NULL);
+        if (!v || v == g_null_view) continue;
+        pthread_mutex_lock(&g_tmu);
+        const treg_ent *cur = treg_lookup(ids[i]); se = map_get(serial);
+        // (the texture may have gone while the lock was let go: its slot is then not this image's any more)
+        int same = cur->t.serial == serial && !cur->img && se && se->im == im, put = same && slot_put_locked(0, ids[i], v, im->serial, im, 1);
+        if (same) g_pfb_st[ids[i]] &= (uint8_t)~PFB_NULL;
+        g_pfb_nown += (uint64_t)put;
+        pthread_mutex_unlock(&g_tmu);
+        if (!put) continue;
+        VkDescriptorImageInfo di = {VK_NULL_HANDLE, v, VK_IMAGE_LAYOUT_GENERAL};
+        VkWriteDescriptorSet wr = {VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET, .dstSet = g_set, .dstBinding = 0, .dstArrayElement = (uint32_t)ids[i], .descriptorCount = 1,
+                                   .descriptorType = VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, .pImageInfo = &di};
+        vk.vkUpdateDescriptorSets(V.dev, 1, &wr, 0, NULL);
+    }
+    pthread_mutex_lock(&g_tmu); im_unhold_locked(im); pthread_mutex_unlock(&g_tmu);
 }
 static VkImageView id_view(int id, VkCommandBuffer cb, uint8_t dim, int storage, vka_img **imo, VkFormat force, VkFormat *actual, vksm_stamp *stamp) {   // PEANUTS
     int writes = wbf_view_writes(storage); storage &= VKA_VIEW_STORAGE;   // (VKA_VIEW_RO: a shader image the shader only reads)

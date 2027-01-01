@@ -432,6 +432,14 @@ The replay on Metal (`dm/gfx/nvn/nvn_mtl.m`) and the Vulkan and OpenGL layers. E
 - **Found on:** reported by MacNativeGames (`f864eb0`): a mod's 1×1 texture in Tears of the Kingdom declaring 9 levels. No game here is known to reach it; the sample counts (an M4 Pro has 1, 2 and 4, and a multisample texture of one sample aborts) were checked on that Mac while porting the fix.
 - **Check:** `t_view_levels` makes each case with Metal's validation layer on: a 1×1 texture of 9 levels, a 3D texture whose depth holds the levels, an array of no layers, a 1D array of 4,096 layers, an 8-sample and a 1-sample multisample texture, and a copy at a missing level.
 
+### A target's pool slots read as zeros until the read is reported (Android)
+
+- **Symptom:** (Android) DOOM Eternal's 32-pixel light clusters go dark for a frame when its dynamic resolution changes level. Gone with `DM_NVN_REPORT_VALUE_TS=0`, at a cost in fps.
+- **Cause:** a pool slot holds the null view until a shader's read of zeros is reported, a frame or more later. The game keeps its own targets for each of 81 resolution levels, among them a D24S8 and an R32F image with one pixel per 32-pixel tile. At a level's first use, or once the dead image sweep has evicted them, shaders read them through the pool as zeros.
+- **Fix:** off for every game (`DM_VK_POOL_FB_NOW`, restart). `vka_tex_get` writes the slots as the image is made (`pfb_slots_now`): `1` the IDs shaders have read it through, `2` also those not read yet of a texture the GPU may fill. The IDs are kept by texture serial in a fixed table (`vka_poolread.h`). `DM_VK_POOL_FB_LOG=<n>` logs the reads of a null slot.
+- **Found on:** DOOM Eternal (Adreno 840, Turnip) by ayahak2, whose patches these are (peanuts-native #3845): with `2` no flash was seen in a session, and null reads with an image there fell from 51-72 to 11. Not run on a phone here.
+- **Check:** `t_android_poolread` (the table) and `test_pool_slots_now.py` (both engines' `pfb_slots_now`, each mode, with a texture that goes or is registered again meanwhile).
+
 ### Textures read only through the pool were never made (Android)
 
 - **Symptom:** surfaces lit by baked lightmaps render black or near black, and the light the game gathers from them (environment captures, ambient probes) fades to zero a few frames after each capture; no red line. Ocarina of Time's Link's house: black walls on both drivers, lit on the Mac and in releases before 0.2.2.
