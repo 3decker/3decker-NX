@@ -1,5 +1,8 @@
 package dev.peanuts.build;
 
+import dev.nxnative.android.PackedPairs;
+import dev.nxnative.android.PackedTable;
+
 import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -57,7 +60,19 @@ public final class ProfilePairs {
      * central directory and the game's two entries are read, so nothing before them is inflated. Empty when the zip has neither table.
      */
     public static byte[] fromZip(FileChannel ch, long start, long length, String titleId) throws IOException {
-        return of(entries(ch, start, length, titleId, TABLES));
+        InputStream[] t = entries(ch, start, length, titleId, TABLES);
+        long[][] keys = new long[1][];   // 3DECKER-NX: the APK's tables are packed and need their map's keys; a kit's are plain
+        for (int i = 0; i < t.length; i++) if (t[i] != null) t[i] = PackedPairs.open(t[i], "dm/games/" + titleId + "/" + TABLES[i], () -> {
+            if (keys[0] == null) keys[0] = mapKeys(entries(ch, start, length, titleId, MAP)[0], titleId);
+            return keys[0];
+        });
+        return of(t);
+    }
+
+    private static final String[] MAP = {"shader_map.tsv"};
+
+    private static long[] mapKeys(InputStream map, String titleId) throws IOException {
+        return map == null ? null : PackedPairs.keys(PackedTable.open(map, "dm/games/" + titleId + "/" + MAP[0]));
     }
 
     /** The game's files named in names (dm/games/&lt;title ID&gt;/&lt;name&gt;) from a tools.zip read in place, as fromZip reads it; null for each one the zip lacks */
@@ -102,7 +117,34 @@ public final class ProfilePairs {
 
     /** The same from a zip read from its start (an APK that compressed tools.zip, so it cannot be read in place): every entry before the game's is inflated. */
     public static byte[] fromStream(InputStream zip, String titleId) throws IOException {
-        return of(entries(zip, titleId, TABLES));
+        // 3DECKER-NX: as fromZip. The map comes before its pairs in the zip, and it is kept only when it is packed: a plain one's pairs are plain too
+        InputStream[] t = new InputStream[TABLES.length];
+        String dir = "dm/games/" + titleId + "/";
+        long[][] keys = new long[1][];
+        try (ZipInputStream z = new ZipInputStream(zip)) {
+            int found = 0;
+            for (ZipEntry e; found < t.length && (e = z.getNextEntry()) != null; ) {
+                String n = e.getName();
+                if (n.equals(dir + MAP[0])) {
+                    java.io.BufferedInputStream in = new java.io.BufferedInputStream(z);
+                    in.mark(1);
+                    int first = in.read();
+                    in.reset();
+                    if (first == 0x93) keys[0] = mapKeys(in, titleId);
+                    continue;
+                }
+                for (int i = 0; i < t.length; i++) {
+                    if (!n.equals(dir + TABLES[i])) continue;
+                    ByteArrayOutputStream out = new ByteArrayOutputStream();
+                    byte[] buf = new byte[1 << 16];
+                    InputStream in = PackedPairs.open(z, n, () -> keys[0]);
+                    for (int k; (k = in.read(buf)) > 0; ) out.write(buf, 0, k);
+                    t[i] = new ByteArrayInputStream(out.toByteArray());
+                    found++;
+                }
+            }
+        }
+        return of(t);
     }
 
     /** The game's files named in names from a zip read from its start, as fromStream reads it; null for each one the zip lacks */

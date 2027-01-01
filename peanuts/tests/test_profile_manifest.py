@@ -19,7 +19,7 @@ import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 REPO = Path(__file__).resolve().parents[2]
 APP = REPO / 'android/app'
 BUILD = APP / 'src/main/java/dev/peanuts/build'
-SRC = [BUILD / 'ProfilePairs.java', BUILD / 'ProfileManifest.java']
+SRC = [BUILD / 'ProfilePairs.java', BUILD / 'ProfileManifest.java', *(BUILD.parents[1] / 'nxnative/android' / n for n in ('PackedTable.java', 'PackedPairs.java'))]
 TEST = APP / 'src/jvmtest/java/dev/peanuts/build/ProfileManifestJvmTest.java'
 GAMES = REPO / 'dm/games'
 

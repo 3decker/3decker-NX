@@ -1,6 +1,7 @@
 package dev.nxnative.android;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -96,7 +97,8 @@ final class ToolsUnpack {
                 if (!f.getCanonicalPath().startsWith(top)) throw new IOException(what + ": entry outside its folder: " + n);
                 if (e.isDirectory()) { f.mkdirs(); continue; }
                 f.getParentFile().mkdirs();
-                InputStream from = f.getName().equals("shader_map.tsv") ? PackedTable.open(z, n) : z;   // packed in the APK, the table's own bytes on the disk (or an IOException)
+                InputStream from = f.getName().equals("shader_map.tsv") ? PackedTable.open(z, n)   // packed in the APK, the table's own bytes on the disk (or an IOException)
+                        : f.getName().equals("shader_pairs.tsv") || f.getName().equals("pso_pairs.tsv") ? PackedPairs.open(z, n, () -> mapKeys(f)) : z;
                 try (FileOutputStream o = new FileOutputStream(f)) {
                     for (int k; (k = from.read(buf)) > 0; ) o.write(buf, 0, k);
                     if (sync) o.getFD().sync();
@@ -105,6 +107,13 @@ final class ToolsUnpack {
             }
         }
         return out;
+    }
+
+    /** The keys of the map beside a pairs table, which the zip has before it; null without a map */
+    private static long[] mapKeys(File pairs) throws IOException {
+        File map = new File(pairs.getParentFile(), "shader_map.tsv");
+        if (!map.isFile()) return null;
+        try (InputStream in = new FileInputStream(map)) { return PackedPairs.keys(in); }
     }
 
     private static void delete(File f) {
