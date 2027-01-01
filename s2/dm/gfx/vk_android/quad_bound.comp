@@ -1,0 +1,16 @@
+// 3DECKER-NX: a bound on the indirect quad draws' records before quad_indirect_spv (vka_exec.c qdx_convert): that shader limits the quads to g.cap but takes the instances as
+// they are, and a record that holds something else (not written yet, or a game's mistake) can ask for billions of them, which keeps the GPU busy until the device is lost.
+// Records { count, instances, first, base instance } at word i * g.stride; one of more than g.work quads in all its instances gets no instances: it draws nothing and is noted
+// for the log. The same bound as the Switch 1 engine's (dm/gfx/vk_android/quad_indirect.comp). The rest of the record is not touched.
+// vka_quad_bound_spv.h is made with: glslc -O --target-env=vulkan1.1
+#version 450
+layout(local_size_x = 64) in;
+layout(set = 0, binding = 0, std430) buffer Records { uint w[]; } b;
+layout(set = 0, binding = 1, std430) buffer Note { uint over, count, inst; } note;
+layout(push_constant) uniform Args { uint n, stride, cap, work; } g;
+void main() {
+    uint i = gl_GlobalInvocationID.x;
+    if (i >= g.n) return;
+    uint o = i * g.stride, q = min(b.w[o] >> 2, g.cap), inst = b.w[o + 1u];
+    if (q != 0u && inst > g.work / q) { b.w[o + 1u] = 0u; atomicAdd(note.over, 1u); note.count = b.w[o]; note.inst = inst; }
+}

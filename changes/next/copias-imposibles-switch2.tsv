@@ -1,0 +1,9 @@
+games	*switch2
+area	consolas
+kind	estabilidad
+status	en prueba
+tier	todas
+es	En los juegos de Switch 2, un efecto que pide una cantidad imposible de copias ya no se dibuja. Podía dejar el teléfono ocupado hasta cerrar el juego. Aún no lo hemos probado en un teléfono.
+pt	Nos jogos de Switch 2, um efeito que pede uma quantidade impossível de cópias não é mais desenhado. Ele podia deixar o celular ocupado até fechar o jogo. Ainda não testamos em um celular.
+en	In Switch 2 games, an effect that asks for an impossible number of copies is no longer drawn. It could keep the phone busy until the game closed. Not tested on a phone yet.
+source	3decker-NX, test_quad_bound

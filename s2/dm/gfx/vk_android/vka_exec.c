@@ -3734,6 +3734,7 @@ static int mdx_find(uint64_t ind) { for (int i = 0; i < g_mdx_n; i++) if (g_mdx[
 static int mdx_on(void) { return vka_mesh_on() && VKA_ENV("DM_VK_MESH_IND", 1); }
 
 #include "vka_quad_indirect_spv.h"
+#include "vka_quad_bound_spv.h"
 enum { QDX_MAX = 1024, QDX_MAX_QUADS = 262144 };
 static struct { uint64_t ind; VkBuffer buf; VkDeviceSize off; } g_qdx[QDX_MAX];
 static int g_qdx_n, g_qdx_oldest, g_qdx_pipe_state, g_qdx_ib_failed;
@@ -3929,17 +3930,59 @@ VkBuffer vka_qdx_ib(void) {
     g_qdx_ib = b; g_qdx_ib_mem = mem;
     return g_qdx_ib;
 }
-static void qdx_phase_barrier(VkCommandBuffer cb, int phase) {
+// 3DECKER-NX: the records' instances bounded before the conversion (quad_bound.comp): quad_indirect_spv bounds the quads only, and billions of instances keep the GPU busy
+// until the device is lost. The GPU does it, as the record may be written in the same submission. Always on: without this pass the draws are not converted
+enum { QDX_MAX_WORK = 1 << 24 };   // quads in all of a draw's instances, as the Switch 1 engine's (dm/gfx/vk_android/vka_draw_range.h VKDI_IND_WORK)
+static struct { VkPipeline pipe; VkPipelineLayout pl; VkDescriptorSetLayout dsl; vka_span note; uint32_t over; int st; } g_qdb;
+static int qdx_bound_init(void) {
+    if (g_qdb.st) return g_qdb.st > 0;
+    g_qdb.st = -1;
+    VkDescriptorSetLayoutBinding b[2];
+    for (uint32_t i = 0; i < 2; i++) b[i] = (VkDescriptorSetLayoutBinding){.binding = i, .descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, .descriptorCount = 1, .stageFlags = VK_SHADER_STAGE_COMPUTE_BIT};
+    VkDescriptorSetLayoutCreateInfo dci = {VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO, .flags = VK_DESCRIPTOR_SET_LAYOUT_CREATE_PUSH_DESCRIPTOR_BIT_KHR, .bindingCount = 2, .pBindings = b};
+    VkPushConstantRange pc = {.stageFlags = VK_SHADER_STAGE_COMPUTE_BIT, .size = 16};
+    VkPipelineLayoutCreateInfo lci = {VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO, .setLayoutCount = 1, .pSetLayouts = &g_qdb.dsl, .pushConstantRangeCount = 1, .pPushConstantRanges = &pc};
+    VkShaderModuleCreateInfo sm = {VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO, .codeSize = sizeof SPV_QUAD_BOUND, .pCode = SPV_QUAD_BOUND};
+    VkShaderModule mod = VK_NULL_HANDLE;
+    VkResult r = vka_static(16, V.sb_align > 16 ? V.sb_align : 16, &g_qdb.note) ? VK_SUCCESS : VK_ERROR_OUT_OF_HOST_MEMORY;
+    if (!r) memset(g_qdb.note.ptr, 0, 16);
+    if (!r) r = vk.vkCreateDescriptorSetLayout(V.dev, &dci, NULL, &g_qdb.dsl);
+    if (!r) r = vk.vkCreatePipelineLayout(V.dev, &lci, NULL, &g_qdb.pl);
+    if (!r) r = vk.vkCreateShaderModule(V.dev, &sm, NULL, &mod);
+    VkComputePipelineCreateInfo ci = {VK_STRUCTURE_TYPE_COMPUTE_PIPELINE_CREATE_INFO,
+        .stage = {VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO, .stage = VK_SHADER_STAGE_COMPUTE_BIT, .module = mod, .pName = "main"}, .layout = g_qdb.pl};
+    if (!r) r = vk.vkCreateComputePipelines(V.dev, VK_NULL_HANDLE, 1, &ci, NULL, &g_qdb.pipe);
+    if (mod) vk.vkDestroyShaderModule(V.dev, mod, NULL);
+    if (r) { VRED("indirect quad draws: the pass that bounds their instances was not made (%d): skipped", r); return 0; }
+    g_qdb.st = 1;
+    return 1;
+}
+static void qdx_phase_barrier(VkCommandBuffer cb, int phase);
+// The n records copied to s, stride bytes apart, between the copies and the conversion
+static void qdx_bound(const vka_span *s, int n, VkDeviceSize stride) {
+    const volatile uint32_t *w = (const volatile uint32_t *)g_qdb.note.ptr;
+    if (w[0] != g_qdb.over) { g_qdb.over = w[0]; VRED_ONCE("indirect quad draws: a record the GPU read asks for %u vertices, %u instances: drawn as nothing", w[1], w[2]); }
+    VkDescriptorBufferInfo bi[2] = {{s->buf, s->off, (VkDeviceSize)n * stride}, {g_qdb.note.buf, g_qdb.note.off, 16}};
+    VkWriteDescriptorSet wr[2];
+    for (uint32_t i = 0; i < 2; i++) wr[i] = (VkWriteDescriptorSet){VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET, .dstBinding = i, .descriptorCount = 1, .descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, .pBufferInfo = &bi[i]};
+    uint32_t pc[4] = {(uint32_t)n, (uint32_t)(stride / 4), QDX_MAX_QUADS, QDX_MAX_WORK};
+    vk.vkCmdBindPipeline(g_cb, VK_PIPELINE_BIND_POINT_COMPUTE, g_qdb.pipe);
+    vk.vkCmdPushDescriptorSetKHR(g_cb, VK_PIPELINE_BIND_POINT_COMPUTE, g_qdb.pl, 0, 2, wr);
+    vk.vkCmdPushConstants(g_cb, g_qdb.pl, VK_SHADER_STAGE_COMPUTE_BIT, 0, sizeof pc, pc);
+    vk.vkCmdDispatch(g_cb, ((uint32_t)n + 63) / 64, 1, 1);
+    qdx_phase_barrier(g_cb, 3);
+}
+static void qdx_phase_barrier(VkCommandBuffer cb, int phase) {   // 1: copies to compute; 2: compute to the draws; 3: compute to compute
     VkPipelineStageFlags src = phase == 1 ? VK_PIPELINE_STAGE_TRANSFER_BIT : VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT;
-    VkPipelineStageFlags dst = phase == 1 ? VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT : VK_PIPELINE_STAGE_DRAW_INDIRECT_BIT;
+    VkPipelineStageFlags dst = phase != 2 ? VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT : VK_PIPELINE_STAGE_DRAW_INDIRECT_BIT;
     VkAccessFlags sa = phase == 1 ? VK_ACCESS_TRANSFER_WRITE_BIT : VK_ACCESS_SHADER_WRITE_BIT;
-    VkAccessFlags da = phase == 1 ? (VK_ACCESS_SHADER_READ_BIT | VK_ACCESS_SHADER_WRITE_BIT) : VK_ACCESS_INDIRECT_COMMAND_READ_BIT;
+    VkAccessFlags da = phase != 2 ? (VK_ACCESS_SHADER_READ_BIT | VK_ACCESS_SHADER_WRITE_BIT) : VK_ACCESS_INDIRECT_COMMAND_READ_BIT;
     VkMemoryBarrier mb = {VK_STRUCTURE_TYPE_MEMORY_BARRIER, .srcAccessMask = sa, .dstAccessMask = da};
     vk.vkCmdPipelineBarrier(cb, src, dst, 0, 1, &mb, 0, NULL, 0, NULL);
 }
 static void qdx_convert(const uint64_t *inds, int n) {
     if (!n) return;
-    if (!qdx_init_pipe()) return;
+    if (!qdx_init_pipe() || !qdx_bound_init()) return;
     VkDeviceSize align = V.sb_align < 64 ? 64 : V.sb_align, stride = (64 + align - 1) / align * align;
     vka_span s;
     if (!vka_scratch((VkDeviceSize)n * stride, stride, &s)) { VRED_ONCE("indirect quad draws: no scratch memory for conversion"); return; }
@@ -3955,6 +3998,7 @@ static void qdx_convert(const uint64_t *inds, int n) {
     }
     if (!nv) return;
     qdx_phase_barrier(g_cb, 1);
+    qdx_bound(&s, n < 256 ? n : 256, stride);   // 3DECKER-NX
     vk.vkCmdBindPipeline(g_cb, VK_PIPELINE_BIND_POINT_COMPUTE, g_qdx_pipe);
     uint32_t max_q = QDX_MAX_QUADS;
     vk.vkCmdPushConstants(g_cb, g_qdx_pl, VK_SHADER_STAGE_COMPUTE_BIT, 0, sizeof max_q, &max_q);

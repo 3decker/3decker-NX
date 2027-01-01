@@ -85,6 +85,8 @@ static void vka_rp_end(void) { inside=0; }
 static void vka_barrier(int cb) {}
 static int qdx_init_pipe(void) { return 1; }
 static void qdx_phase_barrier(int cb, int phase) {}
+static int qdx_bound_init(void) { return 1; }
+static void qdx_bound(const vka_span *s, int n, VkDeviceSize stride) { assert(n > 0 && n <= 256 && stride >= 64); }   // (its own test: test_quad_bound.py)
 static void vka_dyn_invalidate(void) {}
 """ + mesh + quad
 
