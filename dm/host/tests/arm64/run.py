@@ -28,6 +28,11 @@ KNOWN = {
 # given back still looks mapped (t_android_unreserve), and a sanitizer's shadow memory does not fit beside it (t_svc_memory_16k stays at 47)
 BITS39 = ('t_svc_memory', 't_svc_memory_unlimited', 't_svc_memory_stacks', 't_svc_memory_dirty', 't_sf')
 
+# Tests whose own build looks for data races (ThreadSanitizer), which here are built with AddressSanitizer: what they check is checked, races are not
+NO_RACES = {
+    't_android_placesoon': "qemu's user mode gives no address space ThreadSanitizer supports; on a PC: clang -fsanitize=thread -I.. t_android_placesoon.c",
+}
+
 
 def tools():
     missing = [p for p, c in (('clang', 'clang'), ('lld', 'ld.lld'), ('make', 'make'), ('qemu-user', 'qemu-aarch64')) if not shutil.which(c)]
@@ -205,6 +210,9 @@ def main():
             print(f'{"known" if not ok else "PASSES NOW"}  {n}: {KNOWN[n][0]}: {KNOWN[n][1]}')
         elif not ok:
             (late if again[n][1] else bad).append((n, why))
+    for n, why in NO_RACES.items():
+        if n in groups:
+            print(f'not checked for races  {n}: {why}')
     for n in unbuilt:
         print(f'DOES NOT BUILD  {n} ({B}/results/build.log)')
     for n, why in bad:
