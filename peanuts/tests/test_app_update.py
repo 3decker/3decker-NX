@@ -155,7 +155,7 @@ class Wiring(unittest.TestCase):
         """Its page turned or closed meanwhile: no second backup, a backup that is whole counts for the next Install, and nothing is installed from a screen that is gone"""
         s = read(APP / 'main/java/dev/nxnative/android/UpdateSavesUi.java')
         s = s[s.index('public static void beforeInstall('):s.index('private static final String FAILED')]
-        steps = ['version.equals(doneFor)) { install.run(); return; }', 'if (running) {', '.show();\n        running = true;', 'UpdateSaves.run(', 'running = false;', 'doneFor = version;', 'if (SaveUi.closed(a, d)) { if (gone != null) gone.run(); return; }', 'switch (r.outcome)']
+        steps = ['version.equals(doneFor)) { install.run(); return; }', 'if (running) {', '.show();\n        running = true;', 'UpdateSaves.update(', 'running = false;', 'doneFor = version;', 'if (SaveUi.closed(a, d)) { if (gone != null) gone.run(); return; }', 'switch (r.outcome)']
         at = [s.replace('\r\n', '\n').index(x) for x in steps]
         self.assertEqual(at, sorted(at))
 

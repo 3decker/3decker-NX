@@ -27,7 +27,7 @@ final class UpdateSaves {
 
     static final int KEEP = 3;
     static final long CAP = 2L << 30;   // 2 GiB
-    static final long UPDATE = 1L << 30;   // what the copy leaves free: the installer makes its own copy of the update right after it, and some more
+    static final long SMALL = 64L << 20;   // a copy up to this goes in however little room the update finds after it
     static final long ALL = 4L << 30;   // the most the kept copies take together; the newest stays whatever its size
     static final String PREFIX = "saves-", ZIP = ".zip";
 
@@ -204,11 +204,20 @@ final class UpdateSaves {
     }
 
     /** Zips the sources into dir/name(version, stamp), then keeps the newest KEEP; cap: the most bytes zipped of one console's saves, and of its save states */
-    static Result run(List<Source> sources, File dir, String version, String stamp, long cap, Progress p) {
+    static Result run(List<Source> sources, File dir, String version, String stamp, long cap, Progress p) { return update(sources, dir, version, stamp, cap, 0, p); }
+
+    /** The same before an update that needs so many bytes more once the copy is made (the installer's own copy of it) */
+    static Result update(List<Source> sources, File dir, String version, String stamp, long cap, long update, Progress p) {
         File there = dir;
         while (there != null && !there.exists()) there = there.getParentFile();
-        return run(sources, dir, version, stamp, cap, there == null ? 0 : there.getUsableSpace() - UPDATE, p);
+        return run(sources, dir, version, stamp, cap, room(there == null ? 0 : there.getUsableSpace(), update), p);
     }
+
+    /**
+     * What the .zip may take of the free bytes: what the update does not need. On a phone too full for both, a small copy still goes in when it fits: an update that then finds no room
+     * says so and changes nothing, and saves without a copy would be the worse loss
+     */
+    static long room(long free, long update) { return Math.max(0, Math.max(free - update - SMALL, Math.min(free - SMALL, SMALL))); }
 
     /** room: the most bytes the whole .zip may take */
     static Result run(List<Source> all, File dir, String version, String stamp, long cap, long room, Progress p) {
