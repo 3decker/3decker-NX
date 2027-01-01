@@ -4207,6 +4207,8 @@ Swap	สลับ
 App default: {}	ค่าเริ่มต้นของแอป: {}
 This app version does not include this game.	แอปเวอร์ชันนี้ไม่มีเกมนี้
 This app supports version {} of the game. Add that version and prepare the game again. The pack is for {} ({}), a version this app has not been tested with.	แอปนี้รองรับเกมเวอร์ชัน {} เพิ่มเวอร์ชันนั้นแล้วเตรียมเกมใหม่ แพ็กสำหรับ {} ({}) ซึ่งเป็นเวอร์ชันที่แอปนี้ยังไม่ได้ทดสอบ
+This app supports this version of the game: {}. Add that version and prepare the game again. The pack is for {} ({}), a version this app has not been tested with.	แอปนี้รองรับเกมเวอร์ชันนี้: {} เพิ่มเวอร์ชันนั้นแล้วเตรียมเกมใหม่ แพ็กสำหรับ {} ({}) ซึ่งเป็นเวอร์ชันที่แอปนี้ยังไม่ได้ทดสอบ
+This app supports one version of the base game, without an update. Add that version and prepare the game again. The pack is for {} ({}), a version this app has not been tested with.	แอปนี้รองรับตัวเกมหลักเพียงเวอร์ชันเดียว แบบไม่มีอัปเดต เพิ่มเวอร์ชันนั้นแล้วเตรียมเกมใหม่ แพ็กสำหรับ {} ({}) ซึ่งเป็นเวอร์ชันที่แอปนี้ยังไม่ได้ทดสอบ
 The pack is for {} {}, but the game .nup has no {}. Pick the dump that has that update, or Prepare again from this one.	แพ็กสำหรับ {} {} แต่ .nup ของเกมไม่มี {} เลือกดัมพ์ที่มีอัปเดตนั้น หรือ เตรียมใหม่ จากอันนี้
 The pack is for {} {}, but the game folder has no {}. Pick the dump that has that update, or Prepare again from this one.	แพ็กสำหรับ {} {} แต่โฟลเดอร์เกมไม่มี {} เลือกดัมพ์ที่มีอัปเดตนั้น หรือ เตรียมใหม่ จากอันนี้
 The pack was made from another build of {} ({} {}…) than the one in the game .nup ({}…, {}). Its code would crash with this game: Prepare again rewrites the game's code from this dump (a few minutes; shaders are kept).\n\nBuild IDs that differ: {}	แพ็กสร้างจากการเตรียมอื่นของ {} ({} {}…) ไม่ใช่อันใน .nup ของเกม ({}…, {}) โค้ดของมันจะแครชกับเกมนี้: เตรียมใหม่ จะเขียนโค้ดเกมใหม่จากดัมพ์นี้ (ไม่กี่นาที เชเดอร์ยังเก็บไว้)\n\nBuild ID ที่ต่าง: {}
@@ -5585,9 +5587,11 @@ Battery: {} W on average ({} Wh every 10 minutes), up to {} °C.	แบตเต
 Fewer memory maps	การแมปหน่วยความจำน้อยลง
 Keeps the game's memory in one piece so that long sessions do not run into the system's limit of memory maps. Untested. Restart the game to apply.	เก็บหน่วยความจำของเกมเป็นก้อนเดียว เซสชันยาวจึงไม่ชนขีดจำกัดการแมปหน่วยความจำของระบบ ยังไม่ได้ทดสอบ รีสตาร์ตเกมเพื่อให้มีผล
 This app supports version {} of the game. Add that version. To try this one anyway, open the game page and tap Build anyway.	แอปนี้รองรับเกมเวอร์ชัน {} เพิ่มเวอร์ชันนั้น ถ้าจะลองอันนี้ต่อ เปิดหน้าเกมแล้วแตะ บิลด์ต่อไป
+This app supports this version of the game: {}. Add that version. To try this one anyway, open the game page and tap Build anyway.	แอปนี้รองรับเกมเวอร์ชันนี้: {} เพิ่มเวอร์ชันนั้น ถ้าจะลองอันนี้ต่อ เปิดหน้าเกมแล้วแตะ บิลด์ต่อไป
+This app supports one version of the base game, without an update. Your files hold another version. To try this one anyway, open the game page and tap Build anyway.	แอปนี้รองรับตัวเกมหลักเพียงเวอร์ชันเดียว แบบไม่มีอัปเดต ไฟล์ของคุณเป็นเวอร์ชันอื่น ถ้าจะลองอันนี้ต่อ เปิดหน้าเกมแล้วแตะ บิลด์ต่อไป
 The pack runs version {} and the profile's builds are {}: the player went on past the untested version warnings.	แพ็กรันเวอร์ชัน {} และการเตรียมของโปรไฟล์คือ {}: ผู้เล่นกดผ่านคำเตือนเวอร์ชันที่ยังไม่ได้ทดสอบ
 The game was started in a version this app was not made for.	เกมเริ่มในเวอร์ชันที่แอปนี้ไม่ได้ทำมาให้
-This app supports version {} of the game. Add that version, then go to the game's page › Build › Prepare again.	แอปนี้รองรับเกมเวอร์ชัน {} เพิ่มเวอร์ชันนั้น แล้วไปที่หน้าเกม › บิลด์ › เตรียมใหม่
+This app supports this version of the game: {}. Add that version, then go to the game's page › Build › Prepare again.	แอปนี้รองรับเกมเวอร์ชันนี้: {} เพิ่มเวอร์ชันนั้น แล้วไปที่หน้าเกม › บิลด์ › เตรียมใหม่
 Build known shaders first	สร้างเชเดอร์ที่รู้จักก่อน
 Before the first start, builds the shaders another phone already needed in this game, so new places stutter less. That start takes several minutes longer, once, and you can skip it. Best with 12 GB of memory or more. Untested	ก่อนเริ่มครั้งแรก สร้างเชเดอร์ที่โทรศัพท์อื่นต้องใช้ในเกมนี้แล้ว พื้นที่ใหม่จึงกระตุกน้อยลง การเริ่มครั้งนั้นนานขึ้นหลายนาที ครั้งเดียว และข้ามได้ ดีที่สุดเมื่อมีหน่วยความจำ 12 GB ขึ้นไป ยังไม่ได้ทดสอบ
 Free memory when Android warns	คืนหน่วยความจำเมื่อ Android เตือน

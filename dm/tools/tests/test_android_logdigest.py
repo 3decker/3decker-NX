@@ -328,7 +328,7 @@ class LauncherDigest(unittest.TestCase):
                     self.assertTrue(py['-- error'][1].startswith(f'  {want}: '), py['-- error'])
         py, _ = self.same(start() + [line] + frames(1) + CRASH, native, CRASH_NATIVE, 11)
         self.assertEqual(py['-- error'][1], '  crash-untested-version: The game was started in a version this app was not made for.')
-        self.assertEqual(py['-- error'][2], '  do: This app supports version 1.9.589692 of the game. Add that version, then go to the game\'s page › Build › Prepare again.')
+        self.assertEqual(py['-- error'][2], '  do: This app supports this version of the game: 1.9.589692. Add that version, then go to the game\'s page › Build › Prepare again.')
         self.assertIn('addr=null version="0 (base)" supported="1.9.589692" ready=pass', py['-- error'][4])
         py, _ = self.same(start() + [line.replace('[nxlaunch] ', '', 1)] + frames(1) + CRASH, native, CRASH_NATIVE, 11)   # one prefix: read too
         self.assertTrue(py['-- error'][1].startswith('  crash-untested-version: '))

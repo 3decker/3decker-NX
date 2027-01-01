@@ -5729,6 +5729,28 @@
    "area": "consolas"
   },
   {
+   "id": "2.1.8-mensaje-version-juego-base",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "0100E2600DBAA000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Cuando tus archivos son de otra versión que la que la app admite, el aviso lo dice bien también en los juegos que solo se admiten sin actualización, como Haven. Antes decía «la versión el juego base del juego». Solo cambia el texto: no hay que preparar nada otra vez.",
+    "pt": "Quando os seus arquivos são de outra versão que a que o app suporta, o aviso diz isso direito também nos jogos suportados só sem atualização, como Haven. Antes dizia «a versão o jogo base do jogo». Só o texto muda: não é preciso preparar nada de novo.",
+    "en": "When your files hold another version than the one the app supports, the message now reads right for the games that are supported only without an update too, such as Haven. It used to say \"version the base game of the game\". Only the text changes: nothing has to be prepared again."
+   },
+   "area": "app",
+   "reports": [
+    8128
+   ]
+  },
+  {
    "id": "2.1.8-memoria-texturas-mali",
    "version": "2.1.8",
    "date": "-",

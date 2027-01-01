@@ -182,8 +182,8 @@ final class Prepare {
             if (!consent && !had) {
                 String detail = Upstream.resultDetail(r);
                 String sup = Upstream.supportedVersions(id);   // 3DECKER-NX: the version to add comes first
-                throw new BuildListener.Failure((sup.isEmpty() ? UNTESTED : "This app supports version " + sup
-                        + " of the game. Add that version. To try this one anyway, open the game page and tap Build anyway.") + "\n" + error + (detail.isEmpty() ? "" : "\n" + detail)
+                throw new BuildListener.Failure((sup.isEmpty() ? UNTESTED : dev.nxnative.android.Profile.supportsSentence(sup)
+                        + (sup.equals("the base game") ? " Your files hold another version." : " Add that version.") + " To try this one anyway, open the game page and tap Build anyway.") + "\n" + error + (detail.isEmpty() ? "" : "\n" + detail)
                         + "\nBuild anyway may make a game that does not start or crashes, and its first build looks at every shader.",
                         BuildListener.WRONG_VERSION);
             }

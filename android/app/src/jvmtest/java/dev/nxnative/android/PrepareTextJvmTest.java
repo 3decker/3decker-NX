@@ -22,6 +22,12 @@ public final class PrepareTextJvmTest {
     }
 
     public static void main(String[] a) {
+        // the sentence a refused version's message starts with: "version {} of the game" for numbers only (report #8128)
+        for (String[] w : new String[][] {{"1.0.0 / 1.2.1", "This app supports version 1.0.0 / 1.2.1 of the game."},
+                {Profile.versionName(0), "This app supports one version of the base game, without an update."},
+                {Profile.versionName(65536) + " / " + Profile.versionName(0), "This app supports this version of the game: update 65536 / the base game."},
+                {"1.0.1 / the base game", "This app supports this version of the game: 1.0.1 / the base game."}})
+            if (!w[1].equals(Profile.supportsSentence(w[0]))) throw new AssertionError(w[0] + ": " + Profile.supportsSentence(w[0]));
         Locale.setDefault(Locale.US);
         String log = "/storage/emulated/0/Switch2/0400A3A01EE4C000-work/ondevice/logs/shaders.log";
 

@@ -4207,6 +4207,8 @@ Swap	바꾸기
 App default: {}	앱 기본값: {}
 This app version does not include this game.	이 앱 버전에는 이 게임이 없어요.
 This app supports version {} of the game. Add that version and prepare the game again. The pack is for {} ({}), a version this app has not been tested with.	이 앱은 게임 버전 {}을(를) 지원해요. 그 버전을 추가하고 게임을 다시 준비하세요. 팩은 {}({})용이며, 이 앱에서 테스트하지 않은 버전이에요.
+This app supports this version of the game: {}. Add that version and prepare the game again. The pack is for {} ({}), a version this app has not been tested with.	이 앱이 지원하는 게임 버전: {}. 그 버전을 추가하고 게임을 다시 준비하세요. 팩은 {}({})용이며, 이 앱에서 테스트하지 않은 버전이에요.
+This app supports one version of the base game, without an update. Add that version and prepare the game again. The pack is for {} ({}), a version this app has not been tested with.	이 앱은 업데이트가 없는 기본 게임의 특정 버전 하나만 지원해요. 그 버전을 추가하고 게임을 다시 준비하세요. 팩은 {}({})용이며, 이 앱에서 테스트하지 않은 버전이에요.
 The pack is for {} {}, but the game .nup has no {}. Pick the dump that has that update, or Prepare again from this one.	팩은 {} {}용인데 게임 .nup에 {}이(가) 없어요. 그 업데이트가 있는 덤프를 선택하거나 이 덤프로 다시 준비하세요.
 The pack is for {} {}, but the game folder has no {}. Pick the dump that has that update, or Prepare again from this one.	팩은 {} {}용인데 게임 폴더에 {}이(가) 없어요. 그 업데이트가 있는 덤프를 선택하거나 이 덤프로 다시 준비하세요.
 The pack was made from another build of {} ({} {}…) than the one in the game .nup ({}…, {}). Its code would crash with this game: Prepare again rewrites the game's code from this dump (a few minutes; shaders are kept).\n\nBuild IDs that differ: {}	팩은 게임 .nup의 것({}…, {})이 아닌 {}의 다른 준비({} {}…)로 만들어졌어요. 그 코드는 이 게임에서 충돌해요: '다시 준비'가 이 덤프로 게임 코드를 다시 써요(몇 분 걸리며 셰이더는 유지돼요).\n\n다른 빌드 ID: {}
@@ -5585,9 +5587,11 @@ Battery: {} W on average ({} Wh every 10 minutes), up to {} °C.	배터리: 평�
 Fewer memory maps	메모리 맵 줄이기
 Keeps the game's memory in one piece so that long sessions do not run into the system's limit of memory maps. Untested. Restart the game to apply.	긴 플레이가 시스템의 메모리 맵 한도에 걸리지 않게 게임 메모리를 한 덩어리로 유지해요. 테스트 전. 게임을 다시 시작하면 적용돼요.
 This app supports version {} of the game. Add that version. To try this one anyway, open the game page and tap Build anyway.	이 앱은 게임 버전 {}을(를) 지원해요. 그 버전을 추가하세요. 이 버전을 그래도 시도하려면 게임 페이지에서 '그래도 빌드'를 탭하세요.
+This app supports this version of the game: {}. Add that version. To try this one anyway, open the game page and tap Build anyway.	이 앱이 지원하는 게임 버전: {}. 그 버전을 추가하세요. 이 버전을 그래도 시도하려면 게임 페이지에서 '그래도 빌드'를 탭하세요.
+This app supports one version of the base game, without an update. Your files hold another version. To try this one anyway, open the game page and tap Build anyway.	이 앱은 업데이트가 없는 기본 게임의 특정 버전 하나만 지원해요. 가지고 있는 파일은 다른 버전이에요. 이 버전을 그래도 시도하려면 게임 페이지에서 '그래도 빌드'를 탭하세요.
 The pack runs version {} and the profile's builds are {}: the player went on past the untested version warnings.	팩은 버전 {}을(를) 실행하고 프로필의 준비는 {}(이)에요: 테스트 안 한 버전 경고를 넘어 진행했어요.
 The game was started in a version this app was not made for.	이 앱이 만들어지지 않은 버전으로 게임을 시작했어요.
-This app supports version {} of the game. Add that version, then go to the game's page › Build › Prepare again.	이 앱은 게임 버전 {}을(를) 지원해요. 그 버전을 추가한 뒤 게임 페이지 › 빌드 › '다시 준비'로 가세요.
+This app supports this version of the game: {}. Add that version, then go to the game's page › Build › Prepare again.	이 앱이 지원하는 게임 버전: {}. 그 버전을 추가한 뒤 게임 페이지 › 빌드 › '다시 준비'로 가세요.
 Build known shaders first	알려진 셰이더 먼저 준비
 Before the first start, builds the shaders another phone already needed in this game, so new places stutter less. That start takes several minutes longer, once, and you can skip it. Best with 12 GB of memory or more. Untested	첫 시작 전에 다른 휴대폰이 이 게임에서 이미 필요로 한 셰이더를 준비해 새 장소의 끊김을 줄여요. 그 시작은 한 번 몇 분 더 걸리며 건너뛸 수 있어요. 메모리 12 GB 이상에서 가장 좋아요. 테스트 전
 Free memory when Android warns	Android 경고 시 메모리 비우기

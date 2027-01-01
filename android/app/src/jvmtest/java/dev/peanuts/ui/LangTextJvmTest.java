@@ -187,11 +187,18 @@ public final class LangTextJvmTest {
                 "Added: Zelda.\n\nNot prepared yet: Zelda. Tap Prepare on each one's card. They are prepared one at a time.",
                 "Not Supported Yet: Zelda. Install a build that includes them (Settings \u203A About lists the games this one has).",
                 "No prepared game was found here, and the app cannot prepare this one as it is. Add the game's NSP or XCI file, or its complete dump folder.",
+                "This app supports one version of the base game, without an update. Your files hold another version. To try this one anyway, open the game page and tap Build anyway.",
+                "This app supports one version of the base game, without an update. Add that version and prepare the game again. The pack is for Zelda (update 65536), a version this app has not been tested with.",
+                "This app supports this version of the game: update 65536. Add that version. To try this one anyway, open the game page and tap Build anyway.",
+                "This app supports this version of the game: update 65536 / the base game. Add that version and prepare the game again. The pack is for Zelda (the base game), a version this app has not been tested with.",
+                "This app supports this version of the game: 1.0.1 / the base game. Add that version, then go to the game's page \u203A Build \u203A Prepare again.",
+                "This app supports this version of the game: 1.0.0 / 1.2.1. Add that version, then go to the game's page \u203A Build \u203A Prepare again.",
                 "The pack is for 0100, the game .nup holds 0200.", "The pack is for 0100, the game folder holds 0200."}) {
             String e = Lang.text(s, m);
             if (e == null) throw new AssertionError(file + ": in English: " + s);
             java.util.regex.Matcher w = LEFT.matcher(e);
             if (w.find()) throw new AssertionError(file + ": \"" + w.group() + "\" left in: " + e);
+            if (s.contains("version of the game: update") && !e.contains(m.get("update {}").replace("{}", "65536"))) throw new AssertionError(file + ": the update is not in this language: " + e);
             if (s.contains("Zelda") && !e.contains("Zelda") || s.contains("2.0.4") && !e.contains("2.0.4") || e.contains("{}")) throw new AssertionError(file + ": " + e);
         }
         if (Lang.text("Working. A sentence nobody put in the table is here.", m) != null) throw new AssertionError(file + ": half translated");
