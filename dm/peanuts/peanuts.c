@@ -735,6 +735,8 @@ static int rt_find_package(char *dir, size_t n, uint64_t *title) {
 // inside an SVC it cannot return from, or in a native wait it cannot come back from, and the host's thread lock is held until the resume. What runs between stop and
 // resume here is the runtime's check and stores: rt_mem_read / rt_mem_write, which take g_rd_mu (only ever held by this file's readers, never by a game thread), read
 // /proc/self/maps, make system calls and go through the write-prepare hooks (lock-free). Nothing of it takes the host's thread lock or a lock a stopped thread can hold.
+// The first read of an extra module's code may also open its two files and allocate here (orig_code.h orig_extra_table): a stopped game thread holds no host lock, and none
+// of the C library's, so neither can wait for one
 // The audio output, the audio renderer's thread and the GPU's workers are not game threads and keep running
 int dm_guest_stop_all(uint64_t timeout_ns);
 void dm_guest_resume_all(void);

@@ -5508,9 +5508,9 @@
     "todas"
    ],
    "text": {
-    "es": "El acompañante de Repentance no reconocía parte del código del juego, porque lo leía ya cambiado por nuestra preparación, y por eso faltaban objetos. Ahora lo lee como viene en el juego. Si lo preparaste antes del 14 de noviembre de 2026, hay que prepararlo otra vez para que se note. Aún no lo hemos probado en un teléfono.",
-    "pt": "O complemento de Repentance não reconhecia parte do código do jogo, porque o lia já alterado pela nossa preparação, e por isso faltavam itens. Agora ele o lê como vem no jogo. Se você o preparou antes de 14 de novembro de 2026, é preciso prepará-lo de novo para notar a diferença. Ainda não testamos em um celular.",
-    "en": "The Repentance companion did not recognise part of the game's code, because it read it as changed by our preparation, so items were missing. It now reads it as it comes in the game. If you prepared it before 14 November 2026, prepare it again to see the difference. Not tested on a phone yet."
+    "es": "El acompañante de Repentance no reconocía parte del código del juego, porque lo leía ya cambiado por nuestra preparación, y por eso faltaban objetos. Ahora lo lee como viene en el juego. No hace falta volver a preparar el juego para jugar. Solo si lo preparaste antes del 14 de noviembre de 2026 y quieres este arreglo del acompañante, prepáralo otra vez; si no, todo sigue como hasta ahora. Aún no lo hemos probado en un teléfono.",
+    "pt": "O complemento de Repentance não reconhecia parte do código do jogo, porque o lia já alterado pela nossa preparação, e por isso faltavam itens. Agora ele o lê como vem no jogo. Não é preciso preparar o jogo de novo para jogar. Só se você o preparou antes de 14 de novembro de 2026 e quer esta correção do complemento, prepare-o de novo; se não, tudo continua como antes. Ainda não testamos em um celular.",
+    "en": "The Repentance companion did not recognise part of the game's code, because it read it as changed by our preparation, so items were missing. It now reads it as it comes in the game. You do not need to prepare the game again to play. Only if you prepared it before 14 November 2026 and want this companion fix, prepare it again; otherwise everything stays as it was. Not tested on a phone yet."
    },
    "area": "app"
   },
