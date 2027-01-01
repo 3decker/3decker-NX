@@ -530,7 +530,7 @@
     <string name="home_cannot_use_this_file">Bu dosya kullanılamıyor</string>
     <string name="home_cannot_use_this_nsp">Bu NSP kullanılamıyor</string>
     <string name="common_remove">Kaldır</string>
-    <string name="home_no_pack_for_the_switch">Switch 2 Edition için henüz paket yok</string>
+    <string name="home_no_pack_for_the_switch">Switch 2 Edition hazır değil</string>
     <string name="home_game_file_gone">Oyun dosyası yok</string>
     <string name="home_no_pack_for_this_game">Bu oyun için paket yok</string>
     <string name="home_this_game_has_no_pack">Bu oyunun kullanılabilir bir paketi yok. Oyun sayfası › Depolama › Klasörler\'den biri seçilir.</string>
@@ -613,7 +613,7 @@
     <string name="home_pick_a_pack_folder_hint">%1$s\n\nTam olarak bu %2$s için yapılmış bir paket klasörünüz varsa (pack.tsv ile) onu seçebilirsiniz.</string>
     <string name="home_remove_entry_message">Yalnızca liste girdisi gider. Dökümünüz, paketi ve kayıtlarınız telefonda kalır; Oyun ekle onu geri getirir.</string>
     <string name="home_remove_entry_message_save">Yalnızca liste girdisi gider. Dökümünüz, paketi ve kayıtlarınız (%1$s) telefonda kalır; Oyun ekle onu geri getirir.</string>
-    <string name="home_edition_needs_pack">%1$s kendi paketine ihtiyaç duyar (kendi kodu ve gölgelendiricileri). Onu bilgisayarda scripts/pack_android.py --program 1 ile hazırlayıp uygulamanın packs/%2$s klasörüne koyun veya oyun sayfasında sürümü geri değiştirin.</string>
+    <string name="home_edition_needs_pack">%1$s hazırlanmadı ve bu telefon onu henüz hazırlayamıyor. Şimdi oynamak için oyun sayfasında Switch 2 Edition seçeneğini kapatın: Switch sürümü aynı kayıtla açılır.</string>
     <string name="home_edition_choose">Bu oyunun bir Nintendo Switch 2 Edition sürümü var. Hangi sürüm başlatılsın? İkisi de aynı kaydı kullanır. Bunu daha sonra oyunun sayfasından değiştirebilirsin.</string>
     <string name="home_edition_choose_edition">Nintendo Switch 2 Edition</string>
     <string name="home_edition_choose_switch">Nintendo Switch</string>
@@ -928,7 +928,7 @@
     <string name="game_shaders_from_the_prepared_library">Gölgelendiriciler: yalnızca hazırlanan kitaplıktan (oynarken oluşturma kapalı)</string>
     <string name="prepare_import_a_library_on_the">Oyun sayfasındaki Kitaplık içe aktar, bir bilgisayarda oluşturulmuş kitaplığı alır.</string>
     <string name="prepare_build_all_on_the_game">Oyun sayfasındaki Tümünü oluştur tüm seti şimdi yapar.</string>
-    <string name="prepare_this_game_s_file_is">Bu oyunun dosyası telefonun hazırlayabileceği türden değil, bu yüzden tüm set bir bilgisayardan gelir: orada oluşturun (scripts/pack_android.py) ve Kitaplık içe aktar ile ekleyin.</string>
+    <string name="prepare_this_game_s_file_is">Bu oyunun dosyası telefonun hazırlayabileceği türden değil, bu yüzden tüm set bir bilgisayardan gelir: orada oluşturun ve Kitaplık içe aktar ile ekleyin.</string>
     <string name="prepare_build_all_makes_the_whole">Tümünü oluştur tüm seti şimdi yapar, bu biraz sürer: telefonu şarjda tutun.</string>
     <string name="prepare_the_pack_has_no_shaders">Pakette bu uygulama sürümü için gölgelendirici yok.</string>
     <string name="prepare_the_pack_s_shaders_were">Paketin gölgelendiricileri bu uygulama sürümününkinden farklı gölgelendirici tablolarından yapılmış, bu yüzden yeniden yapılmaları gerekir.</string>
@@ -1244,7 +1244,7 @@
     <string name="err_this_game">bu oyun</string>
     <string name="err_app_supports_only">Bu uygulama yalnızca %1$s (%2$s) %3$s destekler.</string>
     <string name="err_or_word">" veya "</string>
-    <string name="prepare_build_them_there_scripts_pack">onları orada oluşturun (scripts/pack_android.py) ve kitaplığı Kitaplık içe aktar ile ekleyin.</string>
+    <string name="prepare_build_them_there_scripts_pack">onları orada oluşturun ve kitaplığı Kitaplık içe aktar ile ekleyin.</string>
     <string name="prepare_the_game_plays_now_on">"Oyun şimdi eski gölgelendiricileriyle oynanır; ihtiyaç duyduğu ve kitaplıkta olmayanlar siz oynarken oluşturulur. "</string>
     <string name="prepare_build_all_on_the_game_2">Oyun sayfasındaki Tümünü oluştur tüm seti şimdi yapar, oradaki Kitaplık içe aktar ise bir bilgisayarda oluşturulmuş birini alır.</string>
     <string name="prepare_a_label_at_the_top">"En üstteki bir etiket ilerlemeyi gösterir ve sonraki başlatmalar çok daha hızlıdır, çünkü gölgelendiriciler saklanır. "</string>
@@ -1297,7 +1297,7 @@
     <string name="prepare_it_has_no_shaders_for">"Bu uygulama sürümü için gölgelendiricisi yok: oyun oynanır ve siz oynarken onları oluşturur. "</string>
     <string name="prepare_the_game_plays_now_it">"Oyun şimdi oynanır. İhtiyaç duyduğu gölgelendiricileri siz oynarken oluşturur (Ayarlar › Depolama bunları gölgelendirici önbelleği olarak listeler); ilk başlatma birkaç dakika siyah veya yarı boş olabilir ve nesneler bir süre aniden belirir. "</string>
     <string name="prepare_or_import_a_whole_pack">ya da tüm bir paketi içe aktarın (oyun sayfası › Depolama › Paketi içe aktar…).</string>
-    <string name="prepare_this_game_s_file_is_2">" Bu oyunun dosyası telefonun hazırlayabileceği türden değil: kitaplığı bir bilgisayarda oluşturun (scripts/pack_android.py) ve oyun sayfasındaki Kitaplık içe aktar ile ekleyin, "</string>
+    <string name="prepare_this_game_s_file_is_2">" Bu oyunun dosyası telefonun hazırlayabileceği türden değil: kitaplığı bir bilgisayarda oluşturun ve oyun sayfasındaki Kitaplık içe aktar ile ekleyin, "</string>
     <string name="prepare_the_game_s_code_is">; oyunun kodu korunur).</string>
     <string name="prepare_prepare_shaders_makes_them_from">" Gölgelendiricileri hazırla bunları dökümünüzden yapar ("</string>
     <string name="prepare_prepare_shaders_updates_them_none">" Gölgelendiricileri hazırla bunları günceller; hiçbirinin yeniden çevrilmesi gerekmez (oyunun kodu korunur)."</string>

@@ -919,13 +919,11 @@ Lossless.dll installed	Lossless.dll terpasang
 No build	Belum disiapkan
 No game added	Belum ada game ditambahkan
 No log yet.	Belum ada log.
-No pack for the Switch 2 Edition yet	Belum ada paket untuk Switch 2 Edition
-No pack for this game	Tidak ada paket untuk game ini
+The Switch 2 Edition is not ready	Edisi Switch 2 belum siap
+This game is not prepared	Game ini belum disiapkan
 Not in this build	Tidak ada di versi aplikasi ini
 Only the list entry goes. Your dump, its pack and your saves	Hanya entri di daftar yang hilang. Dump, paket, dan simpananmu tetap
-Pick a pack folder	Pilih folder paket
-Pick pack folder	Pilih folder paket
-Pick the pack folder (android-pack, with pack.tsv)	Pilih folder paket (android-pack, berisi pack.tsv)
+Pick its folder	Pilih foldernya
 Pick your dump folder (with base/, and updates/ if any)	Pilih folder dump kamu (berisi base/, dan updates/ kalau ada)
 Pick your game's folder (with your .nup, or with base/, and updates/ if any)	Pilih folder game kamu (berisi .nup, atau base/, dan updates/ kalau ada)
 Pick your game's .nup or .nsp file	Pilih file .nup atau .nsp game kamu
@@ -944,13 +942,13 @@ Shaders need one update	Shader perlu satu update
 Shaders needed	Shader diperlukan
 Shaders up to date: nothing to translate.	Shader sudah terbaru: tidak ada yang perlu diterjemahkan.
 Showing the rows made for testing: Advanced resolution, Upscaler and Dynamic resolution	Menampilkan baris untuk pengujian: Resolusi lanjutan, Upscaler, dan Resolusi dinamis
-The pack cannot start this game	Paket tidak bisa memulai game ini
+This game cannot start yet	Game ini belum bisa dimulai
 The pack has no shaders for this app version.	Paket tidak punya shader untuk versi aplikasi ini.
 The pack is for another update of this game. Prepare again rewrites the game's code (a few minutes; shaders are kept).	Paket ini untuk update lain dari game ini. Siapkan ulang menulis ulang kode game (beberapa menit; shader disimpan).
 This app version needs new shaders. Prepare shaders translates them from your dump (the game's code is kept).	Versi aplikasi ini perlu shader baru. Siapkan shader menerjemahkannya dari dump kamu (kode game disimpan).
 This game has no build that fits, and these game files cannot be built from here. Pick a build on the game page under Folders.	Game ini tidak punya hasil persiapan yang cocok, dan file game ini tidak bisa disiapkan dari sini. Pilih hasil persiapan di halaman game, di bawah Folder.
-This game has no pack that can be used yet.	Game ini belum punya paket yang bisa dipakai.
-This game has no pack that can be used. the game page › Folders picks one.	Game ini tidak punya paket yang bisa dipakai. Halaman game › Folder memilihnya.
+This game is not prepared yet.	Game ini belum disiapkan.
+Its prepared files are missing or cannot be read. Go to the game's page › Files › Folders and pick the folder they are in.	File yang sudah disiapkan hilang atau tidak bisa dibaca. Buka halaman game › File › Folder dan pilih folder tempatnya.
 Translating %,d new shaders (the other %,d are reused; code is kept).	Menerjemahkan %,d shader baru (%,d lainnya dipakai lagi; kode disimpan).
 Turn ADB control on?	Aktifkan kontrol ADB?
 Untested: it may not start or may crash. Play asks first.	Belum diuji: bisa tidak mulai atau crash. Main akan bertanya dulu.
@@ -2783,7 +2781,7 @@ It is checked before it replaces anything.	Dicek dulu sebelum mengganti apa pun.
 Pack imported	Paket diimpor
 Pack not imported	Paket tidak diimpor
 Pick the new pack	Pilih paket baru
-Pick the pack folder (the one with pack.tsv and shaders/)	Pilih folder paket (yang berisi pack.tsv dan shaders/)
+Pick the folder of the prepared game (the one with pack.tsv and shaders/)	Pilih folder game yang sudah disiapkan (yang berisi pack.tsv dan shaders/)
 Pick the pack's .zip file	Pilih file .zip paket
 Replace it	Ganti
 Replace the pack?	Ganti paket?
@@ -4607,9 +4605,9 @@ Stopped responding while {}	Berhenti merespons saat {}
 Lossless.dll at {} could not be copied: {}	Lossless.dll di {} tidak bisa disalin: {}
 Lossless.dll from {}	Lossless.dll dari {}
 Not in this build (built with -PnxLsfg=false).	Tidak ada di versi ini (dibuat dengan -PnxLsfg=false).
-{} needs its own pack (its own code and shaders). Prepare it on a computer with scripts/pack_android.py --program 1 and put it in the app's packs/{}, or switch the edition back on the game's page.	{} perlu paket sendiri (kode dan shadernya sendiri). Siapkan di komputer dengan scripts/pack_android.py --program 1 dan taruh di packs/{} aplikasi, atau ganti edisinya di halaman game.
+{} is not prepared, and this phone cannot prepare it yet. To play now, turn off the Switch 2 Edition switch on the game's page: the Switch game plays, with the same save.	{} belum disiapkan, dan ponsel ini belum bisa menyiapkannya. Untuk bermain sekarang, matikan Switch 2 Edition di halaman game: versi Switch yang dimainkan, dengan save yang sama.
 {} now uses {}.	{} sekarang memakai {}.
-{}\n\nIf you have a pack folder made for exactly this {} (with pack.tsv), you can pick it.	{}\n\nKalau kamu punya folder paket yang dibuat persis untuk {} ini (dengan pack.tsv), kamu bisa memilihnya.
+{}\n\nIf it was prepared before, tap Pick its folder and choose the folder that has pack.tsv in it.	{}\n\nJika sudah pernah disiapkan, ketuk Pilih foldernya dan pilih folder yang berisi pack.tsv.
 {}\n\nPrepare again rewrites the game's code from your dump (a few minutes; shaders are kept).	{}\n\nSiapkan ulang menulis ulang kode game dari dump kamu (beberapa menit; shader disimpan).
 A command from another app was ignored (Settings › ADB control is off)	Perintah dari aplikasi lain diabaikan (Pengaturan › Kontrol ADB mati)
 Added {}.{}	{} ditambahkan.{}
@@ -4622,7 +4620,6 @@ Forget the job or delete its files	Lupakan tugas atau hapus file-nya
 Games in this app:{}\n\n{}	Game di aplikasi ini:{}\n\n{}
 Games in this app:{}\n\n{} Built without LSFG.	Game di aplikasi ini:{}\n\n{} Dibuat tanpa LSFG.
 Lossless.dll not installed: {}	Lossless.dll tidak terpasang: {}
-No pack for this {}	Tidak ada paket untuk {} ini
 No pack found for {} next to {}.	Tidak ada paket untuk {} di samping {}.
 One .zip, into a folder you pick	Satu .zip, ke folder pilihanmu
 Pick {}'s dump folder again	Pilih folder dump {} lagi
@@ -5060,7 +5057,7 @@ No checksum, so it cannot be installed. {}.	Tanpa checksum, jadi tidak bisa dipa
 On this device. {}.	Di perangkat ini. {}.
 The layout for all games on this screen becomes the overlay's {} controls; the ones it does not have are hidden. The colors, other screens and games with their own layout stay.	Tata letak semua game di layar ini menjadi kontrol {} dari overlay; yang tidak dimilikinya disembunyikan. Warna, layar lain, dan game dengan tata letak sendiri tetap.
 The layout for all games on this screen becomes the profile's {} controls; the ones it does not have are hidden. The colors, other screens and games with their own layout stay.	Tata letak semua game di layar ini menjadi kontrol {} dari profil; yang tidak dimilikinya disembunyikan. Warna, layar lain, dan game dengan tata letak sendiri tetap.
-No pack found: {}. Add it on its own to pick its pack folder.	Tidak ada paket: {}. Tambahkan sendiri untuk memilih folder paketnya.
+No prepared game was found for: {}. Add each one on its own, then pick the folder it was prepared in.	Tidak ada game yang sudah disiapkan untuk: {}. Tambahkan satu per satu, lalu pilih folder tempat game itu disiapkan.
 Another dump of the same game was on the list already, so both cards are kept: {}. the game page › Remove game takes one away (with nothing ticked, nothing is deleted).	Dump lain dari game yang sama sudah ada di daftar, jadi kedua kartu disimpan: {}. Halaman game › Hapus game membuang salah satu (tanpa yang dicentang, tidak ada yang dihapus).
 Not added: {}	Tidak ditambahkan: {}
 {} has code mods on, and their build with mods was made for another version of the app or the game. It has to be made again.	{} menyalakan mod kode, dan persiapan dengan modnya dibuat untuk versi lain aplikasi atau game. Harus dibuat lagi.
@@ -6961,10 +6958,9 @@ Ready, in {}	Siap, dalam {}
 {} builds now, and 1 game waits.	{} sedang disiapkan sekarang, dan 1 game menunggu.
 {} builds now, and {} games wait.	{} sedang disiapkan sekarang, dan {} game menunggu.
 {} games wait.	{} game menunggu.
-Needs Prepare: {}. No pack that fits was found: its card's Prepare makes one on this phone (one game at a time).	Perlu disiapkan: {}. Tidak ada paket yang cocok: Siapkan di kartunya membuat paket di HP ini (satu game setiap kali).
+Not prepared yet: {}. Tap Prepare on each one's card. They are prepared one at a time.	Belum disiapkan: {}. Ketuk Siapkan di kartu masing-masing. Game disiapkan satu per satu.
 Not Supported Yet: {}. Install a build that includes them (Settings › About lists the games this one has).	Belum didukung: {}. Pasang versi aplikasi yang menyertakannya (Setelan › Tentang mencantumkan game di versi ini).
-No pack found for this .nup, and it is not a dump Prepare can start from.	Tidak ada paket untuk .nup ini, dan ini bukan dump yang bisa dipakai Siapkan.
-No pack found for this folder, and it is not a dump Prepare can start from.	Tidak ada paket untuk folder ini, dan ini bukan dump yang bisa dipakai Siapkan.
+No prepared game was found here, and the app cannot prepare this one as it is. Add the game's NSP or XCI file, or its complete dump folder.	Tidak ada game yang sudah disiapkan di sini, dan aplikasi tidak bisa menyiapkan yang ini apa adanya. Tambahkan file NSP atau XCI game, atau folder dump lengkapnya.
 The pack is for {}, the game .nup holds {}.	Paket ini untuk {}, tetapi .nup game berisi {}.
 The pack is for {}, the game folder holds {}.	Paket ini untuk {}, tetapi folder game berisi {}.
 {} has no {} with a RomFS (the pack is for version {}).	{} tidak punya {} dengan RomFS (paket ini untuk versi {}).
@@ -7057,3 +7053,4 @@ Keep this game at 30 fps	Tahan game ini di 30 fps
 Keeps the game's normal speed. Without it, everything moves twice as fast. Untested. Restart the game to apply.	Menjaga kecepatan normal game. Tanpa ini, semuanya bergerak dua kali lebih cepat. Belum diuji. Mulai ulang game untuk menerapkannya.
 A game's pack and shaders are kept while it is in your list. Remove game data… shows what it takes first.	Paket dan shader sebuah game disimpan selama game itu ada di daftarmu. Hapus data game… menunjukkan dulu apa yang dihapus.
 A row's name, a word of what it does or its value. Advanced's switches are found too.	Nama pengaturan, kata tentang fungsinya, atau nilainya. Sakelar di Lanjutan juga ditemukan.
+The game did not open. Check that its file is still in its folder, then try again.	Game tidak terbuka. Pastikan filenya masih ada di foldernya, lalu coba lagi.

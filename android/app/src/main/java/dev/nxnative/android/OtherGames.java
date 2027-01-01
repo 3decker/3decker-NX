@@ -402,7 +402,8 @@ final class OtherGames {
             // A shortcut on the lower screen's home: the game goes to the main screen, as a Switch game does (Screens.startGame). Only a start with a task of its own can
             if ((flags & Intent.FLAG_ACTIVITY_NEW_TASK) == 0 || !dev.peanuts.Screens.fromBelow(a) || !dev.peanuts.Screens.startOn(a, i, android.view.Display.DEFAULT_DISPLAY)) a.startActivity(i);
         } catch (RuntimeException e) {
-            dev.peanuts.ui.Toasts.makeText(a, Lang.pick(a, "Could not start it", "No se pudo iniciar") + ": " + e.getMessage(), Toast.LENGTH_LONG).show();
+            android.util.Log.w("OtherGames", "start: " + g.console, e);
+            dev.peanuts.ui.Toasts.makeText(a, Lang.any(a, "The game did not open. Check that its file is still in its folder, then try again."), Toast.LENGTH_LONG).show();
         }
         return null;
     }

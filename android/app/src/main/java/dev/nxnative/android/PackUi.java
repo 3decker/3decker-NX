@@ -56,7 +56,7 @@ public final class PackUi {
         new dev.peanuts.ui.Sheet(a).setTitle("Import " + g.name + "'s pack from…")
                 .setItems(new String[] {"A .zip file (made by Export pack…)", "A pack folder (with pack.tsv and shaders/)"}, (d, w) -> {
                     pending = g;
-                    if (w == 1) { a.pickFolder(PICK_IMPORT_DIR, "Pick the pack folder (the one with pack.tsv and shaders/)"); return; }
+                    if (w == 1) { a.pickFolder(PICK_IMPORT_DIR, "Pick the folder of the prepared game (the one with pack.tsv and shaders/)"); return; }
                     dev.peanuts.ui.Toasts.makeText(a, "Pick the pack's .zip file", Toast.LENGTH_LONG).show();
                     Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
                     i.putExtra(DocumentsContract.EXTRA_INITIAL_URI, Uri.parse("content://com.android.externalstorage.documents/document/primary%3A"));

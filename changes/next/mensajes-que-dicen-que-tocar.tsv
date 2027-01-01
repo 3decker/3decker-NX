@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Cuando un juego no está preparado, los mensajes dicen qué tocar en vez de hablar de «paquetes» o de programas de PC. Además, «Preguntas y respuestas» abre las respuestas de verdad.
+pt	Quando um jogo não está preparado, as mensagens dizem o que tocar em vez de falar de “packs” ou de programas de PC. Além disso, “Perguntas e respostas” abre as respostas de verdade.
+en	When a game is not prepared, the messages say what to tap instead of talking about packs or PC scripts. Also, "Questions and answers" now opens the answers themselves.
+source	test_android_player_words.py

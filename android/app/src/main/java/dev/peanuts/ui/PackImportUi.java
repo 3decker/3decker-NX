@@ -100,7 +100,7 @@ final class PackImportUi {
                 .setItems(new String[] {"A .zip file (made by Export pack…)", "A pack folder (with pack.tsv and shaders/)"}, (d, w) -> {
                     pending = new FirstImport.Pick(g.titleId, replaces);
                     PeanutsPrefs.packImportPick(a, pending.text());
-                    if (w == 1) LibrarySettings.pickFolder(a, REQ_DIR, "Pick the pack folder (the one with pack.tsv and shaders/)");
+                    if (w == 1) LibrarySettings.pickFolder(a, REQ_DIR, "Pick the folder of the prepared game (the one with pack.tsv and shaders/)");
                     else LibrarySettings.pickFile(a, REQ_ZIP, "Pick the pack's .zip file", "application/zip");
                 })
                 .setNegativeButton("Cancel", null).show();

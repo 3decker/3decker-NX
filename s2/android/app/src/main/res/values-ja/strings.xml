@@ -564,7 +564,7 @@
     <string name="home_cannot_use_this_file">このファイルを使用できません</string>
     <string name="home_cannot_use_this_nsp">このNSPを使用できません</string>
     <string name="common_remove">削除</string>
-    <string name="home_no_pack_for_the_switch">Switch 2 Edition用のパックがまだありません</string>
+    <string name="home_no_pack_for_the_switch">Switch 2 Editionの準備ができていません</string>
     <string name="home_game_file_gone">ゲームファイルが見つかりません</string>
     <string name="home_no_pack_for_this_game">このゲームのパックがありません</string>
     <string name="home_this_game_has_no_pack">このゲームに使用できるパックがありません。ゲームのページで「ストレージ › フォルダ」から選択してください。</string>
@@ -646,7 +646,7 @@
     <string name="home_pick_a_pack_folder_hint">%1$s\n\nこの%2$s専用に作成したパックフォルダ（pack.tsvを含むもの）があれば選択できます。</string>
     <string name="home_remove_entry_message">一覧から外すだけです。ダンプ、パック、セーブは端末に残り、「ゲームを追加」で元に戻せます。</string>
     <string name="home_remove_entry_message_save">一覧から外すだけです。ダンプ、パック、セーブ（%1$s）は端末に残り、「ゲームを追加」で元に戻せます。</string>
-    <string name="home_edition_needs_pack">%1$sには専用のパック（独自のコードとシェーダー）が必要です。端末の「準備」で作成できるのはゲーム本体のパックのみです。Switch版をプレイするにはゲームのページでSwitch 2 Editionをオフにしてください。EditionをプレイするにはPCで scripts/pack_android.py --program 1 を使ってパックを作成し、アプリのpacks/%2$sに配置してください。</string>
+    <string name="home_edition_needs_pack">%1$sは準備されておらず、この端末ではまだ準備できません。今すぐプレイするには、ゲームのページでSwitch 2 Editionをオフにしてください。同じセーブデータでSwitch版が起動します。</string>
     <string name="home_edition_choose">このゲームにはNintendo Switch 2 Editionがあります。「プレイ」で起動するバージョンを選択してください。セーブは共通です。後でゲームのページから変更できます。</string>
     <string name="home_edition_choose_edition">Nintendo Switch 2 Edition</string>
     <string name="home_edition_choose_switch">Nintendo Switch</string>
@@ -958,7 +958,7 @@
     <string name="game_shaders_from_the_prepared_library">シェーダー：準備済みのライブラリのみ（プレイ中のビルドはオフ）</string>
     <string name="prepare_import_a_library_on_the">ゲームのページの「ライブラリをインポート」でPCでビルドしたライブラリを取り込めます。</string>
     <string name="prepare_build_all_on_the_game">ゲームのページの「すべてビルド」で今すぐ一式を作成できます。</string>
-    <string name="prepare_this_game_s_file_is">このゲームのファイルは端末で準備できません。PCで一式をビルドし（scripts/pack_android.py）、「ライブラリをインポート」で追加してください。</string>
+    <string name="prepare_this_game_s_file_is">このゲームのファイルは端末で準備できません。PCで一式をビルドし、「ライブラリをインポート」で追加してください。</string>
     <string name="prepare_build_all_makes_the_whole">「すべてビルド」で今すぐ一式を作成します。時間がかかるため、端末を充電してください。</string>
     <string name="prepare_the_pack_has_no_shaders">このアプリのバージョン用のシェーダーがパックにありません。</string>
     <string name="prepare_the_pack_s_shaders_were">パックのシェーダーはこのアプリのバージョンと異なるシェーダーテーブルから作成されたため、作り直す必要があります。</string>
@@ -1271,7 +1271,7 @@
     <string name="err_this_game">このゲーム</string>
     <string name="err_app_supports_only">このアプリは%1$s（%2$s）%3$sのみに対応しています。</string>
     <string name="err_or_word">" または "</string>
-    <string name="prepare_build_them_there_scripts_pack">そこでビルドし（scripts/pack_android.py）、「ライブラリをインポート」で追加してください。</string>
+    <string name="prepare_build_them_there_scripts_pack">そこでビルドし、「ライブラリをインポート」で追加してください。</string>
     <string name="prepare_the_game_plays_now_on">"今すぐ旧シェーダーでプレイできます。ライブラリにない必要なシェーダーはプレイ中にビルドされます。 "</string>
     <string name="prepare_build_all_on_the_game_2">ゲームのページの「すべてビルド」で今すぐ一式を作成できます。「ライブラリをインポート」ではPCでビルドしたものを取り込めます。</string>
     <string name="prepare_a_label_at_the_top">"上部に進行状況が表示されます。シェーダーは保持されるため、次回からは起動が大幅に速くなります。 "</string>
@@ -1324,7 +1324,7 @@
     <string name="prepare_it_has_no_shaders_for">"このアプリのバージョン用のシェーダーがないため、プレイ中にビルドします。 "</string>
     <string name="prepare_the_game_plays_now_it">"今すぐプレイできます。必要なシェーダーはプレイ中にビルドされます（設定 › ストレージにシェーダーキャッシュとして表示）。初回起動時は数分間画面が黒いままか一部しか表示されず、しばらくはオブジェクトが遅れて表示される場合があります。 "</string>
     <string name="prepare_or_import_a_whole_pack">またはパック全体をインポートしてください（ゲームのページ › ストレージ › パックをインポート…）。</string>
-    <string name="prepare_this_game_s_file_is_2">" このゲームのファイルは端末で準備できません。PCでライブラリをビルドし（scripts/pack_android.py）、ゲームのページの「ライブラリをインポート」で追加してください。 "</string>
+    <string name="prepare_this_game_s_file_is_2">" このゲームのファイルは端末で準備できません。PCでライブラリをビルドし、ゲームのページの「ライブラリをインポート」で追加してください。 "</string>
     <string name="prepare_the_game_s_code_is">、ゲームコードは保持されます）。</string>
     <string name="prepare_prepare_shaders_makes_them_from">" 「シェーダーを準備」でダンプから作成します（"</string>
     <string name="prepare_prepare_shaders_updates_them_none">" 「シェーダーを準備」で更新します。再変換は不要です（ゲームコードは保持されます）。"</string>

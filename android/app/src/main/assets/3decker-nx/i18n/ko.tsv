@@ -920,13 +920,11 @@ Lossless.dll installed	Lossless.dll 설치됨
 No build	빌드 없음
 No game added	추가한 게임 없음
 No log yet.	아직 로그 없음.
-No pack for the Switch 2 Edition yet	Switch 2 Edition용 팩이 아직 없어요
-No pack for this game	이 게임의 팩이 없어요
+The Switch 2 Edition is not ready	Switch 2 에디션이 준비되지 않았어요
+This game is not prepared	이 게임은 준비되지 않았어요
 Not in this build	이 빌드에 없어요
 Only the list entry goes. Your dump, its pack and your saves	목록 항목만 사라져요. 덤프, 팩, 세이브는
-Pick a pack folder	팩 폴더 선택
-Pick pack folder	팩 폴더 선택
-Pick the pack folder (android-pack, with pack.tsv)	팩 폴더 선택(pack.tsv가 있는 android-pack)
+Pick its folder	폴더 선택
 Pick your dump folder (with base/, and updates/ if any)	덤프 폴더 선택(base/가 있고, 있으면 updates/도)
 Pick your game's folder (with your .nup, or with base/, and updates/ if any)	게임 폴더 선택(.nup이 있거나, base/와 있으면 updates/ 포함)
 Pick your game's .nup or .nsp file	게임의 .nup 또는 .nsp 파일 선택
@@ -945,13 +943,13 @@ Shaders need one update	셰이더 업데이트 1회 필요
 Shaders needed	셰이더 필요
 Shaders up to date: nothing to translate.	셰이더가 최신 상태예요: 변환할 것이 없어요.
 Showing the rows made for testing: Advanced resolution, Upscaler and Dynamic resolution	테스트용 항목을 표시 중: 고급 해상도, 업스케일러, 동적 해상도
-The pack cannot start this game	팩이 이 게임을 시작할 수 없어요
+This game cannot start yet	이 게임은 아직 시작할 수 없어요
 The pack has no shaders for this app version.	팩에 이 앱 버전용 셰이더가 없어요.
 The pack is for another update of this game. Prepare again rewrites the game's code (a few minutes; shaders are kept).	팩이 이 게임의 다른 업데이트용이에요. '다시 준비'로 게임 코드를 다시 써요(몇 분 걸리며, 셰이더는 유지돼요).
 This app version needs new shaders. Prepare shaders translates them from your dump (the game's code is kept).	이 앱 버전에는 새 셰이더가 필요해요. '셰이더 준비'가 덤프에서 변환해요(게임 코드는 유지돼요).
 This game has no build that fits, and these game files cannot be built from here. Pick a build on the game page under Folders.	이 게임에 맞는 빌드가 없고, 이 게임 파일로는 여기서 빌드할 수 없어요. 게임 페이지의 '폴더'에서 빌드를 선택하세요.
-This game has no pack that can be used yet.	이 게임에는 아직 쓸 수 있는 팩이 없어요.
-This game has no pack that can be used. the game page › Folders picks one.	이 게임에는 쓸 수 있는 팩이 없어요. 게임 페이지 › 폴더에서 선택하세요.
+This game is not prepared yet.	이 게임은 아직 준비되지 않았어요.
+Its prepared files are missing or cannot be read. Go to the game's page › Files › Folders and pick the folder they are in.	준비된 파일이 없거나 읽을 수 없어요. 게임 페이지 › 파일 › 폴더에서 파일이 있는 폴더를 선택하세요.
 Translating %,d new shaders (the other %,d are reused; code is kept).	새 셰이더 %,d개 변환 중(나머지 %,d개는 재사용, 코드는 유지).
 Turn ADB control on?	ADB 제어를 켤까요?
 Untested: it may not start or may crash. Play asks first.	테스트 전: 시작되지 않거나 충돌할 수 있어요. '플레이'할 때 먼저 물어봐요.
@@ -2784,7 +2782,7 @@ It is checked before it replaces anything.	기존 것을 교체하기 전에 확
 Pack imported	팩을 가져왔어요
 Pack not imported	팩을 가져오지 않았어요
 Pick the new pack	새 팩 선택
-Pick the pack folder (the one with pack.tsv and shaders/)	팩 폴더 선택(pack.tsv와 shaders/가 있는 폴더)
+Pick the folder of the prepared game (the one with pack.tsv and shaders/)	준비된 게임의 폴더 선택(pack.tsv와 shaders/가 있는 폴더)
 Pick the pack's .zip file	팩의 .zip 파일 선택
 Replace it	교체
 Replace the pack?	팩을 교체할까요?
@@ -4608,9 +4606,9 @@ Stopped responding while {}	{} 중에 응답이 없어요
 Lossless.dll at {} could not be copied: {}	{}의 Lossless.dll을 복사할 수 없었어요: {}
 Lossless.dll from {}	{}의 Lossless.dll
 Not in this build (built with -PnxLsfg=false).	이 빌드에는 없어요(-PnxLsfg=false로 빌드).
-{} needs its own pack (its own code and shaders). Prepare it on a computer with scripts/pack_android.py --program 1 and put it in the app's packs/{}, or switch the edition back on the game's page.	{}은(는) 자체 팩(자체 코드와 셰이더)이 필요해요. 컴퓨터에서 scripts/pack_android.py --program 1로 준비해 앱의 packs/{}에 넣거나, 게임 페이지에서 에디션을 다시 바꾸세요.
+{} is not prepared, and this phone cannot prepare it yet. To play now, turn off the Switch 2 Edition switch on the game's page: the Switch game plays, with the same save.	{} 게임은 준비되지 않았고, 이 휴대폰에서는 아직 준비할 수 없어요. 지금 플레이하려면 게임 페이지에서 Switch 2 Edition을 끄세요. 같은 세이브로 Switch 버전이 실행돼요.
 {} now uses {}.	{}이(가) 이제 {}을(를) 써요.
-{}\n\nIf you have a pack folder made for exactly this {} (with pack.tsv), you can pick it.	{}\n\n바로 이 {}용으로 만든 팩 폴더(pack.tsv 포함)가 있으면 선택할 수 있어요.
+{}\n\nIf it was prepared before, tap Pick its folder and choose the folder that has pack.tsv in it.	{}\n\n이전에 준비한 적이 있다면 '폴더 선택'을 탭하고 pack.tsv가 들어 있는 폴더를 고르세요.
 {}\n\nPrepare again rewrites the game's code from your dump (a few minutes; shaders are kept).	{}\n\n'다시 준비'가 덤프로 게임 코드를 다시 써요(몇 분 걸리며 셰이더는 유지돼요).
 A command from another app was ignored (Settings › ADB control is off)	다른 앱의 명령을 무시했어요(설정 › ADB 제어가 꺼져 있어요)
 Added {}.{}	{}을(를) 추가했어요.{}
@@ -4623,7 +4621,6 @@ Forget the job or delete its files	작업을 잊거나 파일 삭제
 Games in this app:{}\n\n{}	이 앱의 게임:{}\n\n{}
 Games in this app:{}\n\n{} Built without LSFG.	이 앱의 게임:{}\n\n{} LSFG 없이 빌드됨.
 Lossless.dll not installed: {}	Lossless.dll 설치 안 됨: {}
-No pack for this {}	이 {}용 팩 없음
 No pack found for {} next to {}.	{}의 팩을 {} 옆에서 찾지 못했어요.
 One .zip, into a folder you pick	선택한 폴더에 .zip 하나
 Pick {}'s dump folder again	{}의 덤프 폴더를 다시 선택하세요
@@ -5061,7 +5058,7 @@ No checksum, so it cannot be installed. {}.	체크섬이 없어 설치할 수 �
 On this device. {}.	이 기기에 있음. {}.
 The layout for all games on this screen becomes the overlay's {} controls; the ones it does not have are hidden. The colors, other screens and games with their own layout stay.	이 화면의 모든 게임 배치가 오버레이의 컨트롤 {}개로 바뀌고, 없는 것은 숨겨져요. 색상, 다른 화면, 자체 배치가 있는 게임은 그대로예요.
 The layout for all games on this screen becomes the profile's {} controls; the ones it does not have are hidden. The colors, other screens and games with their own layout stay.	이 화면의 모든 게임 배치가 프로필의 컨트롤 {}개로 바뀌고, 없는 것은 숨겨져요. 색상, 다른 화면, 자체 배치가 있는 게임은 그대로예요.
-No pack found: {}. Add it on its own to pick its pack folder.	팩을 찾지 못함: {}. 따로 추가해 팩 폴더를 선택하세요.
+No prepared game was found for: {}. Add each one on its own, then pick the folder it was prepared in.	준비된 게임을 찾지 못함: {}. 하나씩 따로 추가한 다음 준비된 폴더를 선택하세요.
 Another dump of the same game was on the list already, so both cards are kept: {}. the game page › Remove game takes one away (with nothing ticked, nothing is deleted).	같은 게임의 다른 덤프가 이미 목록에 있어 두 카드를 모두 유지해요: {}. 게임 페이지 › '게임 삭제'로 하나를 빼세요(아무것도 선택하지 않으면 삭제되지 않아요).
 Not added: {}	추가하지 않음: {}
 {} has code mods on, and their build with mods was made for another version of the app or the game. It has to be made again.	{}에 코드 MOD가 켜져 있고, 그 MOD 빌드는 다른 앱이나 게임 버전용이에요. 다시 만들어야 해요.
@@ -6965,10 +6962,9 @@ Ready, in {}	준비됨, {} 걸림
 {} builds now, and 1 game waits.	지금 {}을(를) 빌드 중이고 게임 1개가 기다려요.
 {} builds now, and {} games wait.	지금 {}을(를) 빌드 중이고 게임 {}개가 기다려요.
 {} games wait.	게임 {}개가 기다려요.
-Needs Prepare: {}. No pack that fits was found: its card's Prepare makes one on this phone (one game at a time).	준비 필요: {}. 맞는 팩을 찾지 못했어요. 카드의 '준비'가 이 휴대폰에서 팩을 만들어요(한 번에 게임 하나).
+Not prepared yet: {}. Tap Prepare on each one's card. They are prepared one at a time.	아직 준비되지 않음: {}. 각 게임 카드에서 '준비'를 탭하세요. 한 번에 하나씩 준비돼요.
 Not Supported Yet: {}. Install a build that includes them (Settings › About lists the games this one has).	아직 지원 안 됨: {}. 이 게임이 들어 있는 앱 버전을 설치하세요(이 버전의 게임 목록은 설정 › 정보에 있어요).
-No pack found for this .nup, and it is not a dump Prepare can start from.	이 .nup의 팩을 찾지 못했고, '준비'를 시작할 수 있는 덤프도 아니에요.
-No pack found for this folder, and it is not a dump Prepare can start from.	이 폴더의 팩을 찾지 못했고, '준비'를 시작할 수 있는 덤프도 아니에요.
+No prepared game was found here, and the app cannot prepare this one as it is. Add the game's NSP or XCI file, or its complete dump folder.	여기에서 준비된 게임을 찾지 못했고, 이 상태로는 앱이 준비할 수 없어요. 게임의 NSP 또는 XCI 파일이나 전체 덤프 폴더를 추가하세요.
 The pack is for {}, the game .nup holds {}.	팩은 {}용인데 게임 .nup에는 {}이(가) 들어 있어요.
 The pack is for {}, the game folder holds {}.	팩은 {}용인데 게임 폴더에는 {}이(가) 들어 있어요.
 {} has no {} with a RomFS (the pack is for version {}).	{}에 RomFS가 있는 {}이(가) 없어요(팩은 버전 {}용).
@@ -7061,3 +7057,4 @@ Keep this game at 30 fps	이 게임을 30 fps로 유지
 Keeps the game's normal speed. Without it, everything moves twice as fast. Untested. Restart the game to apply.	게임의 정상 속도를 유지해요. 이 설정이 없으면 모든 것이 두 배 빠르게 움직여요. 테스트 전이에요. 적용하려면 게임을 다시 시작하세요.
 A game's pack and shaders are kept while it is in your list. Remove game data… shows what it takes first.	게임이 목록에 있는 동안 팩과 셰이더를 보관해요. 게임 데이터 삭제…를 누르면 무엇을 지우는지 먼저 보여 줘요.
 A row's name, a word of what it does or its value. Advanced's switches are found too.	설정 이름, 하는 일에 나오는 단어, 또는 설정값을 입력하세요. 고급의 스위치도 찾을 수 있어요.
+The game did not open. Check that its file is still in its folder, then try again.	게임이 열리지 않았어요. 파일이 폴더에 그대로 있는지 확인한 뒤 다시 시도하세요.

@@ -920,13 +920,11 @@ Lossless.dll installed	ติดตั้ง Lossless.dll แล้ว
 No build	ไม่มีบิลด์
 No game added	ยังไม่ได้เพิ่มเกม
 No log yet.	ยังไม่มี log
-No pack for the Switch 2 Edition yet	ยังไม่มีแพ็กสำหรับ Switch 2 Edition
-No pack for this game	ไม่มีแพ็กสำหรับเกมนี้
+The Switch 2 Edition is not ready	Switch 2 Edition ยังไม่พร้อม
+This game is not prepared	เกมนี้ยังไม่ได้เตรียม
 Not in this build	ไม่อยู่ในบิลด์นี้
 Only the list entry goes. Your dump, its pack and your saves	ลบแค่รายการ ดัมพ์ แพ็ก และเซฟของคุณ
-Pick a pack folder	เลือกโฟลเดอร์แพ็ก
-Pick pack folder	เลือกโฟลเดอร์แพ็ก
-Pick the pack folder (android-pack, with pack.tsv)	เลือกโฟลเดอร์แพ็ก (android-pack ที่มี pack.tsv)
+Pick its folder	เลือกโฟลเดอร์ของเกม
 Pick your dump folder (with base/, and updates/ if any)	เลือกโฟลเดอร์ดัมพ์ของคุณ (มี base/ และ updates/ ถ้ามี)
 Pick your game's folder (with your .nup, or with base/, and updates/ if any)	เลือกโฟลเดอร์เกมของคุณ (มี .nup ของคุณ หรือมี base/ และ updates/ ถ้ามี)
 Pick your game's .nup or .nsp file	เลือกไฟล์ .nup หรือ .nsp ของเกม
@@ -945,13 +943,13 @@ Shaders need one update	เชเดอร์ต้องอัปเดตห�
 Shaders needed	ต้องมีเชเดอร์
 Shaders up to date: nothing to translate.	เชเดอร์เป็นปัจจุบันแล้ว: ไม่มีอะไรต้องแปลง
 Showing the rows made for testing: Advanced resolution, Upscaler and Dynamic resolution	กำลังแสดงแถวสำหรับทดสอบ: ความละเอียดขั้นสูง ตัวอัปสเกล และความละเอียดแบบไดนามิก
-The pack cannot start this game	แพ็กนี้เริ่มเกมนี้ไม่ได้
+This game cannot start yet	เกมนี้ยังเริ่มไม่ได้
 The pack has no shaders for this app version.	แพ็กไม่มีเชเดอร์สำหรับแอปเวอร์ชันนี้
 The pack is for another update of this game. Prepare again rewrites the game's code (a few minutes; shaders are kept).	แพ็กนี้สำหรับอัปเดตอื่นของเกมนี้ เตรียมใหม่ จะเขียนโค้ดเกมใหม่ (ไม่กี่นาที เชเดอร์ยังเก็บไว้)
 This app version needs new shaders. Prepare shaders translates them from your dump (the game's code is kept).	แอปเวอร์ชันนี้ต้องใช้เชเดอร์ใหม่ เตรียมเชเดอร์ จะแปลงจากดัมพ์ของคุณ (โค้ดเกมยังเก็บไว้)
 This game has no build that fits, and these game files cannot be built from here. Pick a build on the game page under Folders.	เกมนี้ไม่มีบิลด์ที่ใช้ได้ และบิลด์จากไฟล์เกมเหล่านี้ที่นี่ไม่ได้ เลือกบิลด์ในหน้าเกม ที่ โฟลเดอร์
-This game has no pack that can be used yet.	เกมนี้ยังไม่มีแพ็กที่ใช้ได้
-This game has no pack that can be used. the game page › Folders picks one.	เกมนี้ไม่มีแพ็กที่ใช้ได้ เลือกได้ที่หน้าเกม › โฟลเดอร์
+This game is not prepared yet.	เกมนี้ยังไม่ได้เตรียม
+Its prepared files are missing or cannot be read. Go to the game's page › Files › Folders and pick the folder they are in.	ไฟล์ที่เตรียมไว้หายไปหรืออ่านไม่ได้ ไปที่หน้าเกม › ไฟล์ › โฟลเดอร์ แล้วเลือกโฟลเดอร์ที่เก็บไฟล์
 Translating %,d new shaders (the other %,d are reused; code is kept).	กำลังแปลงเชเดอร์ใหม่ %,d รายการ (อีก %,d รายการใช้ซ้ำ โค้ดยังเก็บไว้)
 Turn ADB control on?	เปิดการควบคุมผ่าน ADB ไหม
 Untested: it may not start or may crash. Play asks first.	ยังไม่ได้ทดสอบ: อาจเริ่มไม่ได้หรือแครช ปุ่มเล่นจะถามก่อน
@@ -2784,7 +2782,7 @@ It is checked before it replaces anything.	ตรวจก่อนแทนท�
 Pack imported	นำเข้าแพ็กแล้ว
 Pack not imported	ไม่ได้นำเข้าแพ็ก
 Pick the new pack	เลือกแพ็กใหม่
-Pick the pack folder (the one with pack.tsv and shaders/)	เลือกโฟลเดอร์แพ็ก (โฟลเดอร์ที่มี pack.tsv และ shaders/)
+Pick the folder of the prepared game (the one with pack.tsv and shaders/)	เลือกโฟลเดอร์ของเกมที่เตรียมไว้ (โฟลเดอร์ที่มี pack.tsv และ shaders/)
 Pick the pack's .zip file	เลือกไฟล์ .zip ของแพ็ก
 Replace it	แทนที่
 Replace the pack?	แทนที่แพ็กไหม
@@ -4608,9 +4606,9 @@ Stopped responding while {}	หยุดตอบสนองขณะ{}
 Lossless.dll at {} could not be copied: {}	คัดลอก Lossless.dll ที่ {} ไม่ได้: {}
 Lossless.dll from {}	Lossless.dll จาก {}
 Not in this build (built with -PnxLsfg=false).	ไม่มีในบิลด์นี้ (บิลด์ด้วย -PnxLsfg=false)
-{} needs its own pack (its own code and shaders). Prepare it on a computer with scripts/pack_android.py --program 1 and put it in the app's packs/{}, or switch the edition back on the game's page.	{} ต้องใช้แพ็กของตัวเอง (โค้ดและเชเดอร์ของตัวเอง) เตรียมบนคอมพิวเตอร์ด้วย scripts/pack_android.py --program 1 แล้วใส่ใน packs/{} ของแอป หรือสลับฉบับกลับในหน้าเกม
+{} is not prepared, and this phone cannot prepare it yet. To play now, turn off the Switch 2 Edition switch on the game's page: the Switch game plays, with the same save.	{} ยังไม่ได้เตรียม และโทรศัพท์นี้ยังเตรียมไม่ได้ หากต้องการเล่นตอนนี้ ให้ปิดสวิตช์ Switch 2 Edition ในหน้าเกม แล้วจะเล่นเวอร์ชัน Switch ด้วยเซฟเดิม
 {} now uses {}.	ตอนนี้ {} ใช้ {}
-{}\n\nIf you have a pack folder made for exactly this {} (with pack.tsv), you can pick it.	{}\n\nถ้าคุณมีโฟลเดอร์แพ็กที่สร้างมาสำหรับ {} นี้โดยตรง (มี pack.tsv) เลือกได้
+{}\n\nIf it was prepared before, tap Pick its folder and choose the folder that has pack.tsv in it.	{}\n\nหากเคยเตรียมไว้แล้ว ให้แตะ เลือกโฟลเดอร์ของเกม แล้วเลือกโฟลเดอร์ที่มี pack.tsv อยู่ข้างใน
 {}\n\nPrepare again rewrites the game's code from your dump (a few minutes; shaders are kept).	{}\n\nเตรียมใหม่ จะเขียนโค้ดเกมใหม่จากดัมพ์ของคุณ (ไม่กี่นาที เชเดอร์ยังเก็บไว้)
 A command from another app was ignored (Settings › ADB control is off)	คำสั่งจากแอปอื่นถูกเมิน (การตั้งค่า › ควบคุมผ่าน ADB ปิดอยู่)
 Added {}.{}	เพิ่ม {} แล้ว{}
@@ -4623,7 +4621,6 @@ Forget the job or delete its files	ลืมงานหรือลบไฟล
 Games in this app:{}\n\n{}	เกมในแอปนี้:{}\n\n{}
 Games in this app:{}\n\n{} Built without LSFG.	เกมในแอปนี้:{}\n\n{} บิลด์โดยไม่มี LSFG
 Lossless.dll not installed: {}	ไม่ได้ติดตั้ง Lossless.dll: {}
-No pack for this {}	ไม่มีแพ็กของ{}นี้
 No pack found for {} next to {}.	ไม่พบแพ็กของ {} ข้าง {}
 One .zip, into a folder you pick	.zip ไฟล์เดียว ลงในโฟลเดอร์ที่เลือก
 Pick {}'s dump folder again	เลือกโฟลเดอร์ดัมพ์ของ {} อีกครั้ง
@@ -5061,7 +5058,7 @@ No checksum, so it cannot be installed. {}.	ไม่มี checksum จึง�
 On this device. {}.	อยู่บนเครื่องนี้ {}
 The layout for all games on this screen becomes the overlay's {} controls; the ones it does not have are hidden. The colors, other screens and games with their own layout stay.	การจัดวางของทุกเกมบนจอนี้จะเป็นปุ่มควบคุม {} ของโอเวอร์เลย์ อันที่ไม่มีจะถูกซ่อน สี จออื่น และเกมที่มีการจัดวางของตัวเองยังอยู่
 The layout for all games on this screen becomes the profile's {} controls; the ones it does not have are hidden. The colors, other screens and games with their own layout stay.	การจัดวางของทุกเกมบนจอนี้จะเป็นปุ่มควบคุม {} ของโปรไฟล์ อันที่ไม่มีจะถูกซ่อน สี จออื่น และเกมที่มีการจัดวางของตัวเองยังอยู่
-No pack found: {}. Add it on its own to pick its pack folder.	ไม่พบแพ็ก: {} เพิ่มเดี่ยวๆ เพื่อเลือกโฟลเดอร์แพ็ก
+No prepared game was found for: {}. Add each one on its own, then pick the folder it was prepared in.	ไม่พบเกมที่เตรียมไว้สำหรับ: {} เพิ่มทีละเกม แล้วเลือกโฟลเดอร์ที่ใช้เตรียมเกมนั้น
 Another dump of the same game was on the list already, so both cards are kept: {}. the game page › Remove game takes one away (with nothing ticked, nothing is deleted).	มีดัมพ์อีกอันของเกมเดียวกันในรายการอยู่แล้ว จึงเก็บการ์ดทั้งสอง: {} หน้าเกม › ลบเกม เอาออกได้หนึ่งอัน (ถ้าไม่ทำเครื่องหมายอะไร จะไม่ลบอะไร)
 Not added: {}	ไม่ได้เพิ่ม: {}
 {} has code mods on, and their build with mods was made for another version of the app or the game. It has to be made again.	{} เปิดม็อดโค้ดอยู่ และบิลด์พร้อมม็อดของมันสร้างสำหรับแอปหรือเกมเวอร์ชันอื่น ต้องสร้างใหม่
@@ -6965,10 +6962,9 @@ Ready, in {}	พร้อม ใช้เวลา {}
 {} builds now, and 1 game waits.	กำลังบิลด์ {} อยู่ และมี 1 เกมรอ
 {} builds now, and {} games wait.	กำลังบิลด์ {} อยู่ และมี {} เกมรอ
 {} games wait.	มี {} เกมรอ
-Needs Prepare: {}. No pack that fits was found: its card's Prepare makes one on this phone (one game at a time).	ต้องเตรียม: {} ไม่พบแพ็กที่เข้ากันได้: เตรียม บนการ์ดของเกมจะสร้างแพ็กบนโทรศัพท์นี้ (ทีละเกม)
+Not prepared yet: {}. Tap Prepare on each one's card. They are prepared one at a time.	ยังไม่ได้เตรียม: {} แตะ เตรียม บนการ์ดของแต่ละเกม แอปจะเตรียมทีละเกม
 Not Supported Yet: {}. Install a build that includes them (Settings › About lists the games this one has).	ยังไม่รองรับ: {} ติดตั้งแอปเวอร์ชันที่มีเกมเหล่านี้ (การตั้งค่า › เกี่ยวกับ แสดงเกมที่เวอร์ชันนี้มี)
-No pack found for this .nup, and it is not a dump Prepare can start from.	ไม่พบแพ็กสำหรับ .nup นี้ และไม่ใช่ดัมพ์ที่ เตรียม ใช้เริ่มได้
-No pack found for this folder, and it is not a dump Prepare can start from.	ไม่พบแพ็กสำหรับโฟลเดอร์นี้ และไม่ใช่ดัมพ์ที่ เตรียม ใช้เริ่มได้
+No prepared game was found here, and the app cannot prepare this one as it is. Add the game's NSP or XCI file, or its complete dump folder.	ไม่พบเกมที่เตรียมไว้ที่นี่ และแอปเตรียมเกมนี้ตามที่เป็นอยู่ไม่ได้ เพิ่มไฟล์ NSP หรือ XCI ของเกม หรือโฟลเดอร์ดัมป์ที่ครบถ้วน
 The pack is for {}, the game .nup holds {}.	แพ็กนี้สำหรับ {} แต่ .nup ของเกมมี {}
 The pack is for {}, the game folder holds {}.	แพ็กนี้สำหรับ {} แต่โฟลเดอร์ของเกมมี {}
 {} has no {} with a RomFS (the pack is for version {}).	{} ไม่มี {} ที่มี RomFS (แพ็กนี้สำหรับเวอร์ชัน {})
@@ -7061,3 +7057,4 @@ Keep this game at 30 fps	คงเกมนี้ไว้ที่ 30 fps
 Keeps the game's normal speed. Without it, everything moves twice as fast. Untested. Restart the game to apply.	รักษาความเร็วปกติของเกม ถ้าไม่เปิด ทุกอย่างจะเร็วขึ้นสองเท่า ยังไม่ได้ทดสอบ รีสตาร์ตเกมเพื่อให้มีผล
 A game's pack and shaders are kept while it is in your list. Remove game data… shows what it takes first.	แพ็กและเชเดอร์ของเกมจะถูกเก็บไว้ตราบที่เกมยังอยู่ในรายการของคุณ ลบข้อมูลเกม… จะแสดงก่อนว่าจะลบอะไรบ้าง
 A row's name, a word of what it does or its value. Advanced's switches are found too.	ชื่อการตั้งค่า คำที่บอกว่ามันทำอะไร หรือค่าของมัน สวิตช์ในขั้นสูงก็ค้นหาได้เช่นกัน
+The game did not open. Check that its file is still in its folder, then try again.	เปิดเกมไม่ได้ ตรวจว่าไฟล์ของเกมยังอยู่ในโฟลเดอร์ แล้วลองอีกครั้ง

@@ -919,13 +919,11 @@ Lossless.dll installed	Lossless.dll instalado
 No build	Sin preparación
 No game added	No se agregó ningún juego
 No log yet.	Todavía no hay registro.
-No pack for the Switch 2 Edition yet	Todavía no hay paquete para la Switch 2 Edition
-No pack for this game	No hay paquete para este juego
+The Switch 2 Edition is not ready	La edición de Switch 2 no está lista
+This game is not prepared	Este juego no está preparado
 Not in this build	No está en esta preparación
 Only the list entry goes. Your dump, its pack and your saves	Solo se quita la entrada de la lista. Tu volcado, su paquete y tus partidas
-Pick a pack folder	Elige una carpeta de paquete
-Pick pack folder	Elegir carpeta de paquete
-Pick the pack folder (android-pack, with pack.tsv)	Elige la carpeta del paquete (android-pack, con pack.tsv)
+Pick its folder	Elegir su carpeta
 Pick your dump folder (with base/, and updates/ if any)	Elige la carpeta de tu volcado (con base/, y updates/ si hay)
 Pick your game's folder (with your .nup, or with base/, and updates/ if any)	Elige la carpeta de tu juego (con tu .nup, o con base/, y updates/ si hay)
 Pick your game's .nup or .nsp file	Elige el archivo .nup o .nsp de tu juego
@@ -944,13 +942,13 @@ Shaders need one update	Los shaders necesitan una actualización
 Shaders needed	Faltan shaders
 Shaders up to date: nothing to translate.	Shaders al día: no hay nada que traducir.
 Showing the rows made for testing: Advanced resolution, Upscaler and Dynamic resolution	Mostrando las filas hechas para pruebas: Resolución avanzada, Escalador y Resolución dinámica
-The pack cannot start this game	El paquete no puede iniciar este juego
+This game cannot start yet	Este juego todavía no puede iniciar
 The pack has no shaders for this app version.	El paquete no tiene shaders para esta versión de la app.
 The pack is for another update of this game. Prepare again rewrites the game's code (a few minutes; shaders are kept).	El paquete es para otra actualización de este juego. Preparar de nuevo reescribe el código del juego (unos minutos; los shaders se conservan).
 This app version needs new shaders. Prepare shaders translates them from your dump (the game's code is kept).	Esta versión de la app necesita shaders nuevos. Preparar shaders los traduce desde tu volcado (el código del juego se conserva).
 This game has no build that fits, and these game files cannot be built from here. Pick a build on the game page under Folders.	Este juego no tiene una preparación que sirva, y estos archivos del juego no se pueden preparar desde aquí. Elige una preparación en la página del juego, en Carpetas.
-This game has no pack that can be used yet.	Este juego todavía no tiene un paquete que se pueda usar.
-This game has no pack that can be used. the game page › Folders picks one.	Este juego no tiene un paquete que se pueda usar. la página del juego › Carpetas elige uno.
+This game is not prepared yet.	Este juego todavía no está preparado.
+Its prepared files are missing or cannot be read. Go to the game's page › Files › Folders and pick the folder they are in.	Sus archivos preparados faltan o no se pueden leer. Ve a la página del juego › Archivos › Carpetas y elige la carpeta donde están.
 Translating %,d new shaders (the other %,d are reused; code is kept).	Traduciendo %,d shaders nuevos (los otros %,d se reutilizan; el código se conserva).
 Turn ADB control on?	¿Activar el control ADB?
 Untested: it may not start or may crash. Play asks first.	Sin probar: puede que no inicie o que se cierre. Jugar pregunta primero.
@@ -2783,7 +2781,7 @@ It is checked before it replaces anything.	Se comprueba antes de reemplazar algo
 Pack imported	Paquete importado
 Pack not imported	Paquete no importado
 Pick the new pack	Elige el paquete nuevo
-Pick the pack folder (the one with pack.tsv and shaders/)	Elige la carpeta del paquete (la que tiene pack.tsv y shaders/)
+Pick the folder of the prepared game (the one with pack.tsv and shaders/)	Elige la carpeta del juego preparado (la que tiene pack.tsv y shaders/)
 Pick the pack's .zip file	Elige el archivo .zip del paquete
 Replace it	Reemplazarlo
 Replace the pack?	¿Reemplazar el paquete?
@@ -4607,9 +4605,9 @@ Stopped responding while {}	Dejó de responder mientras {}
 Lossless.dll at {} could not be copied: {}	No se pudo copiar Lossless.dll de {}: {}
 Lossless.dll from {}	Lossless.dll de {}
 Not in this build (built with -PnxLsfg=false).	No está en esta preparación (preparada con -PnxLsfg=false).
-{} needs its own pack (its own code and shaders). Prepare it on a computer with scripts/pack_android.py --program 1 and put it in the app's packs/{}, or switch the edition back on the game's page.	{} necesita su propio paquete (su propio código y shaders). Prepáralo en una computadora con scripts/pack_android.py --program 1 y ponlo en packs/{} de la app, o vuelve a cambiar la edición en la página del juego.
+{} is not prepared, and this phone cannot prepare it yet. To play now, turn off the Switch 2 Edition switch on the game's page: the Switch game plays, with the same save.	{} no está preparado, y este teléfono todavía no puede prepararlo. Para jugar ya, apaga el interruptor Switch 2 Edition en la página del juego: se juega la versión de Switch, con la misma partida.
 {} now uses {}.	{} ahora usa {}.
-{}\n\nIf you have a pack folder made for exactly this {} (with pack.tsv), you can pick it.	{}\n\nSi tienes una carpeta de paquete hecha exactamente para este {} (con pack.tsv), puedes elegirla.
+{}\n\nIf it was prepared before, tap Pick its folder and choose the folder that has pack.tsv in it.	{}\n\nSi ya se preparó antes, toca Elegir su carpeta y escoge la carpeta que tiene dentro pack.tsv.
 {}\n\nPrepare again rewrites the game's code from your dump (a few minutes; shaders are kept).	{}\n\nPreparar de nuevo reescribe el código del juego desde tu volcado (unos minutos; los shaders se conservan).
 A command from another app was ignored (Settings › ADB control is off)	Se ignoró una orden de otra app (Ajustes › Control por ADB está desactivado)
 Added {}.{}	Se agregó {}.{}
@@ -4622,7 +4620,6 @@ Forget the job or delete its files	Olvidar la tarea o borrar sus archivos
 Games in this app:{}\n\n{}	Juegos en esta app:{}\n\n{}
 Games in this app:{}\n\n{} Built without LSFG.	Juegos en esta app:{}\n\n{} Preparada sin LSFG.
 Lossless.dll not installed: {}	Lossless.dll no instalado: {}
-No pack for this {}	No hay paquete para este {}
 No pack found for {} next to {}.	No se encontró paquete para {} junto a {}.
 One .zip, into a folder you pick	Un .zip, en una carpeta que elijas
 Pick {}'s dump folder again	Elige de nuevo la carpeta del volcado de {}
@@ -5060,7 +5057,7 @@ No checksum, so it cannot be installed. {}.	Sin suma de verificación, así que 
 On this device. {}.	En este dispositivo. {}.
 The layout for all games on this screen becomes the overlay's {} controls; the ones it does not have are hidden. The colors, other screens and games with their own layout stay.	La distribución para todos los juegos en esta pantalla pasa a ser los {} controles del overlay; los que no tiene se ocultan. Los colores, las otras pantallas y los juegos con su propia distribución se quedan.
 The layout for all games on this screen becomes the profile's {} controls; the ones it does not have are hidden. The colors, other screens and games with their own layout stay.	La distribución para todos los juegos en esta pantalla pasa a ser los {} controles del perfil; los que no tiene se ocultan. Los colores, las otras pantallas y los juegos con su propia distribución se quedan.
-No pack found: {}. Add it on its own to pick its pack folder.	No se encontró paquete: {}. Agrégalo por separado para elegir su carpeta de paquete.
+No prepared game was found for: {}. Add each one on its own, then pick the folder it was prepared in.	No se encontró un juego preparado para: {}. Agrega cada uno por separado y elige la carpeta donde se preparó.
 Another dump of the same game was on the list already, so both cards are kept: {}. the game page › Remove game takes one away (with nothing ticked, nothing is deleted).	Ya había otro volcado del mismo juego en la lista, así que se conservan ambas tarjetas: {}. La página del juego › Quitar juego quita una (sin nada marcado, no se borra nada).
 Not added: {}	No agregado: {}
 {} has code mods on, and their build with mods was made for another version of the app or the game. It has to be made again.	{} tiene mods de código activados, y su preparación con mods se hizo para otra versión de la app o del juego. Hay que hacerla de nuevo.
@@ -6730,10 +6727,9 @@ Ready, in {}	Listo, en {}
 {} builds now, and 1 game waits.	{} se está preparando ahora y 1 juego espera.
 {} builds now, and {} games wait.	{} se está preparando ahora y {} juegos esperan.
 {} games wait.	{} juegos esperan.
-Needs Prepare: {}. No pack that fits was found: its card's Prepare makes one on this phone (one game at a time).	Falta preparar: {}. No se encontró un paquete que le sirva: Preparar, en su tarjeta, hace uno en este teléfono (un juego a la vez).
+Not prepared yet: {}. Tap Prepare on each one's card. They are prepared one at a time.	Sin preparar todavía: {}. Toca Preparar en la tarjeta de cada uno. Se preparan de uno en uno.
 Not Supported Yet: {}. Install a build that includes them (Settings › About lists the games this one has).	Aún no compatible: {}. Instala una versión de la app que los incluya (Ajustes › Acerca de muestra los juegos que tiene esta).
-No pack found for this .nup, and it is not a dump Prepare can start from.	No se encontró paquete para este .nup, y no es un volcado con el que Preparar pueda empezar.
-No pack found for this folder, and it is not a dump Prepare can start from.	No se encontró paquete para esta carpeta, y no es un volcado con el que Preparar pueda empezar.
+No prepared game was found here, and the app cannot prepare this one as it is. Add the game's NSP or XCI file, or its complete dump folder.	Aquí no se encontró un juego preparado, y la app no puede preparar este tal como está. Agrega el archivo NSP o XCI del juego, o su carpeta de volcado completa.
 The pack is for {}, the game .nup holds {}.	El paquete es para {}, pero el .nup del juego contiene {}.
 The pack is for {}, the game folder holds {}.	El paquete es para {}, pero la carpeta del juego contiene {}.
 {} has no {} with a RomFS (the pack is for version {}).	{} no tiene {} con RomFS (el paquete es para la versión {}).
@@ -6817,3 +6813,4 @@ Keep this game at 30 fps	Mantener este juego a 30 FPS
 Keeps the game's normal speed. Without it, everything moves twice as fast. Untested. Restart the game to apply.	Mantiene la velocidad normal del juego. Sin esto, todo va al doble de rápido. Sin probar. Reinicia el juego para aplicarlo.
 A game's pack and shaders are kept while it is in your list. Remove game data… shows what it takes first.	El paquete y los shaders de un juego se conservan mientras está en tu lista. Quitar los datos del juego… muestra antes qué borra.
 A row's name, a word of what it does or its value. Advanced's switches are found too.	El nombre de un ajuste, una palabra de lo que hace o su valor. También encuentra las opciones de Avanzado.
+The game did not open. Check that its file is still in its folder, then try again.	El juego no se abrió. Revisa que su archivo siga en su carpeta y vuelve a intentarlo.

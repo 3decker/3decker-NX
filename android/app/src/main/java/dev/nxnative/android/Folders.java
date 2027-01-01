@@ -343,7 +343,7 @@ public final class Folders {
         row(a, box, Nup.isNup(new File(g.gameDir)) ? "Game (.nup file)" : "Game folder", g.gameDir, "Pick…", v -> { d[0].dismiss(); a.addGame(); }, null, null);
         boolean inApp = SaveStore.inside(new File(g.packDir), AppStorage.packs(a));
         row(a, box, "Pack and shader folder (pack.tsv, shaders/)", dev.peanuts.ui.Lang.format(a, pack != null ? "{} (picked)" : inApp ? "{} (default: in the app's storage)" : "{} (default: beside the game)", g.packDir) + packState,
-                "Pick…", v -> { d[0].dismiss(); a.pickFolder(PICK_PACK, "Pick the pack folder (the one with pack.tsv and shaders/)"); },
+                "Pick…", v -> { d[0].dismiss(); a.pickFolder(PICK_PACK, "Pick the folder of the prepared game (the one with pack.tsv and shaders/)"); },
                 pack == null ? null : "Default", v -> {
                     d[0].dismiss();
                     pickedPack(a, g.titleId, null);
@@ -396,7 +396,7 @@ public final class Folders {
     /** Pick a pack folder for whichever game it holds (Prepare's "Pick another pack folder"), not for the game the dialog showed last */
     static void pickPack(MainActivity a) {
         current = null;
-        a.pickFolder(PICK_PACK, "Pick the pack folder (the one with pack.tsv and shaders/)");
+        a.pickFolder(PICK_PACK, "Pick the folder of the prepared game (the one with pack.tsv and shaders/)");
     }
 
     static boolean activityResult(MainActivity a, int request, File dir) {

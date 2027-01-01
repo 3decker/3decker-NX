@@ -535,7 +535,7 @@
     <string name="home_cannot_use_this_file">No se puede usar este archivo</string>
     <string name="home_cannot_use_this_nsp">No se puede usar este NSP</string>
     <string name="common_remove">Quitar</string>
-    <string name="home_no_pack_for_the_switch">Aún no hay paquete para la Switch 2 Edition</string>
+    <string name="home_no_pack_for_the_switch">La edición de Switch 2 no está lista</string>
     <string name="home_game_file_gone">Falta el archivo del juego</string>
     <string name="home_no_pack_for_this_game">No hay paquete para este juego</string>
     <string name="home_this_game_has_no_pack">Este juego no tiene ningún paquete utilizable. En la página del juego › Almacenamiento › Carpetas se elige uno.</string>
@@ -620,7 +620,7 @@
     <string name="home_pick_a_pack_folder_hint">%1$s\n\nSi tienes una carpeta de paquete hecha exactamente para este %2$s (con pack.tsv), puedes elegirla.</string>
     <string name="home_remove_entry_message">Solo se quita la entrada de la lista. Tu volcado, su paquete y tus partidas siguen en el teléfono; Añadir juego lo recupera.</string>
     <string name="home_remove_entry_message_save">Solo se quita la entrada de la lista. Tu volcado, su paquete y tus partidas (%1$s) siguen en el teléfono; Añadir juego lo recupera.</string>
-    <string name="home_edition_needs_pack">%1$s necesita su propio paquete (su propio código y shaders). Prepáralo en un ordenador con scripts/pack_android.py --program 1 y colócalo en packs/%2$s de la app, o vuelve a cambiar la edición en la página del juego.</string>
+    <string name="home_edition_needs_pack">%1$s no está preparado, y este teléfono todavía no puede prepararlo. Para jugar ya, apaga el interruptor Switch 2 Edition en la página del juego: se juega la versión de Switch, con la misma partida.</string>
     <string name="home_edition_choose">Este juego tiene una Nintendo Switch 2 Edition. ¿Qué versión quieres iniciar? Ambas usan la misma partida guardada. Puedes cambiarlo más tarde en la página del juego.</string>
     <string name="home_edition_choose_edition">Nintendo Switch 2 Edition</string>
     <string name="home_edition_choose_switch">Nintendo Switch</string>
@@ -939,7 +939,7 @@
     <string name="game_shaders_from_the_prepared_library">Shaders: solo de la biblioteca preparada (crear mientras juegas está desactivado)</string>
     <string name="prepare_import_a_library_on_the">Importar una biblioteca en la página del juego toma una biblioteca creada en un ordenador.</string>
     <string name="prepare_build_all_on_the_game">Crear todo en la página del juego hace ahora todo el conjunto.</string>
-    <string name="prepare_this_game_s_file_is">El archivo de este juego no es de los que el móvil puede preparar, así que todo el conjunto viene de un ordenador: créalo allí (scripts/pack_android.py) y añádelo con Importar una biblioteca.</string>
+    <string name="prepare_this_game_s_file_is">El archivo de este juego no es de los que el móvil puede preparar, así que todo el conjunto viene de un ordenador: créalo allí y añádelo con Importar una biblioteca.</string>
     <string name="prepare_build_all_makes_the_whole">Crear todo hace ahora todo el conjunto, lo que tarda un rato: mantén el móvil cargando.</string>
     <string name="prepare_the_pack_has_no_shaders">El paquete no tiene shaders para esta versión de la app.</string>
     <string name="prepare_the_pack_s_shaders_were">Los shaders del paquete se hicieron con otras tablas de shaders que las de esta versión de la app, así que hay que rehacerlos.</string>
@@ -1258,7 +1258,7 @@
     <string name="err_this_game">este juego</string>
     <string name="err_app_supports_only">Esta app solo admite %1$s (%2$s) %3$s.</string>
     <string name="err_or_word">" o "</string>
-    <string name="prepare_build_them_there_scripts_pack">créalos allí (scripts/pack_android.py) y añade la biblioteca con Importar una biblioteca.</string>
+    <string name="prepare_build_them_there_scripts_pack">créalos allí y añade la biblioteca con Importar una biblioteca.</string>
     <string name="prepare_the_game_plays_now_on">"El juego se ejecuta ya con sus shaders antiguos; los que necesita y la biblioteca no tiene se crean mientras juegas. "</string>
     <string name="prepare_build_all_on_the_game_2">Crear todo en la página del juego hace ahora todo el conjunto, e Importar una biblioteca allí toma una creada en un ordenador.</string>
     <string name="prepare_a_label_at_the_top">"Una etiqueta arriba muestra el progreso, y los inicios posteriores son mucho más rápidos porque los shaders se conservan. "</string>
@@ -1311,7 +1311,7 @@
     <string name="prepare_it_has_no_shaders_for">"No tiene shaders para esta versión de la app: el juego se ejecuta y los crea mientras juegas. "</string>
     <string name="prepare_the_game_plays_now_it">"El juego se ejecuta ya. Crea los shaders que necesita mientras juegas (Ajustes › Almacenamiento los lista como la caché de shaders); el primer inicio puede verse negro o medio vacío durante varios minutos y los objetos aparecen de golpe durante un rato. "</string>
     <string name="prepare_or_import_a_whole_pack">o importa un paquete completo (página del juego › Almacenamiento › Importar paquete…).</string>
-    <string name="prepare_this_game_s_file_is_2">" El archivo de este juego no es de los que el móvil puede preparar: crea la biblioteca en un ordenador (scripts/pack_android.py) y añádela con Importar una biblioteca en la página del juego, "</string>
+    <string name="prepare_this_game_s_file_is_2">" El archivo de este juego no es de los que el móvil puede preparar: crea la biblioteca en un ordenador y añádela con Importar una biblioteca en la página del juego, "</string>
     <string name="prepare_the_game_s_code_is">; el código del juego se conserva).</string>
     <string name="prepare_prepare_shaders_makes_them_from">" Preparar shaders los crea a partir de tu volcado ("</string>
     <string name="prepare_prepare_shaders_updates_them_none">" Preparar shaders los actualiza; ninguno necesita traducirse de nuevo (el código del juego se conserva)."</string>

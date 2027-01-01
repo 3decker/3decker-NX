@@ -529,7 +529,7 @@
     <string name="home_cannot_use_this_file">이 파일을 사용할 수 없음</string>
     <string name="home_cannot_use_this_nsp">이 NSP를 사용할 수 없음</string>
     <string name="common_remove">삭제</string>
-    <string name="home_no_pack_for_the_switch">아직 Switch 2 Edition용 팩이 없음</string>
+    <string name="home_no_pack_for_the_switch">Switch 2 에디션이 준비되지 않았어요</string>
     <string name="home_game_file_gone">게임 파일이 없어짐</string>
     <string name="home_no_pack_for_this_game">이 게임의 팩 없음</string>
     <string name="home_this_game_has_no_pack">이 게임에는 사용할 수 있는 팩이 없어요. 게임 페이지 › 저장 공간 › 폴더에서 선택하세요.</string>
@@ -611,7 +611,7 @@
     <string name="home_pick_a_pack_folder_hint">%1$s\n\n정확히 이 %2$s용으로 만든 팩 폴더(pack.tsv 포함)가 있다면 선택할 수 있어요.</string>
     <string name="home_remove_entry_message">목록 항목만 없어져요. 덤프, 팩, 세이브는 휴대폰에 남아 있고, 게임 추가로 다시 불러올 수 있어요.</string>
     <string name="home_remove_entry_message_save">목록 항목만 없어져요. 덤프, 팩, 세이브(%1$s)는 휴대폰에 남아 있고, 게임 추가로 다시 불러올 수 있어요.</string>
-    <string name="home_edition_needs_pack">%1$s에는 전용 팩(전용 코드와 셰이더)이 필요해요. 컴퓨터에서 scripts/pack_android.py --program 1로 준비해 앱의 packs/%2$s에 넣거나, 게임 페이지에서 에디션을 다시 바꾸세요.</string>
+    <string name="home_edition_needs_pack">%1$s 게임은 준비되지 않았고, 이 휴대폰에서는 아직 준비할 수 없어요. 지금 플레이하려면 게임 페이지에서 Switch 2 Edition을 끄세요. 같은 세이브로 Switch 버전이 실행돼요.</string>
     <string name="home_edition_choose">이 게임에는 Nintendo Switch 2 Edition이 있습니다. 어떤 버전을 시작할까요? 두 버전은 같은 세이브를 사용합니다. 나중에 게임 페이지에서 바꿀 수 있습니다.</string>
     <string name="home_edition_choose_edition">Nintendo Switch 2 Edition</string>
     <string name="home_edition_choose_switch">Nintendo Switch</string>
@@ -923,7 +923,7 @@
     <string name="game_shaders_from_the_prepared_library">셰이더: 준비된 라이브러리만 사용(플레이 중 빌드 꺼짐)</string>
     <string name="prepare_import_a_library_on_the">게임 페이지의 라이브러리 가져오기로 컴퓨터에서 빌드한 라이브러리를 가져올 수 있어요.</string>
     <string name="prepare_build_all_on_the_game">게임 페이지의 모두 빌드를 누르면 지금 전체 세트를 만들어요.</string>
-    <string name="prepare_this_game_s_file_is">이 게임 파일은 휴대폰에서 준비할 수 없는 형식이라 전체 세트를 컴퓨터에서 만들어야 해요. 컴퓨터에서 빌드한 뒤(scripts/pack_android.py) 라이브러리 가져오기로 추가하세요.</string>
+    <string name="prepare_this_game_s_file_is">이 게임 파일은 휴대폰에서 준비할 수 없는 형식이라 전체 세트를 컴퓨터에서 만들어야 해요. 컴퓨터에서 빌드한 뒤 라이브러리 가져오기로 추가하세요.</string>
     <string name="prepare_build_all_makes_the_whole">모두 빌드를 누르면 지금 전체 세트를 만드는데, 시간이 걸리니 휴대폰을 충전기에 연결해 두세요.</string>
     <string name="prepare_the_pack_has_no_shaders">팩에 이 앱 버전용 셰이더가 없어요.</string>
     <string name="prepare_the_pack_s_shaders_were">팩의 셰이더가 이 앱 버전과 다른 셰이더 테이블로 만들어져서 다시 만들어야 해요.</string>
@@ -1236,7 +1236,7 @@
     <string name="err_this_game">이 게임</string>
     <string name="err_app_supports_only">이 앱은 %1$s(%2$s) %3$s만 지원해요.</string>
     <string name="err_or_word">" 또는 "</string>
-    <string name="prepare_build_them_there_scripts_pack">컴퓨터에서 빌드하고(scripts/pack_android.py) 라이브러리 가져오기로 라이브러리를 추가하세요.</string>
+    <string name="prepare_build_them_there_scripts_pack">컴퓨터에서 빌드하고 라이브러리 가져오기로 라이브러리를 추가하세요.</string>
     <string name="prepare_the_game_plays_now_on">"지금은 이전 셰이더로 게임이 플레이돼요. 필요한데 라이브러리에 없는 셰이더는 플레이 중에 빌드돼요. "</string>
     <string name="prepare_build_all_on_the_game_2">게임 페이지의 모두 빌드를 누르면 지금 전체 세트를 만들고, 같은 곳의 라이브러리 가져오기로 컴퓨터에서 빌드한 라이브러리를 가져올 수 있어요.</string>
     <string name="prepare_a_label_at_the_top">"상단 표시에 진행 상황이 나오고, 셰이더가 유지되므로 다음 실행부터는 훨씬 빨라요. "</string>
@@ -1289,7 +1289,7 @@
     <string name="prepare_it_has_no_shaders_for">"이 앱 버전용 셰이더가 없어요. 게임을 플레이하면서 셰이더를 빌드해요. "</string>
     <string name="prepare_the_game_plays_now_it">"지금 게임을 플레이할 수 있어요. 플레이하면서 필요한 셰이더를 빌드해요(설정 › 저장 공간에 셰이더 캐시로 표시돼요). 첫 실행 때는 몇 분 동안 화면이 검거나 반쯤 비어 있을 수 있고, 한동안 물체가 늦게 나타날 수 있어요. "</string>
     <string name="prepare_or_import_a_whole_pack">또는 팩 전체를 가져오세요(게임 페이지 › 저장 공간 › 팩 가져오기…).</string>
-    <string name="prepare_this_game_s_file_is_2">" 이 게임 파일은 휴대폰에서 준비할 수 없는 형식이에요. 컴퓨터에서 라이브러리를 빌드해(scripts/pack_android.py) 게임 페이지의 라이브러리 가져오기로 추가하거나, "</string>
+    <string name="prepare_this_game_s_file_is_2">" 이 게임 파일은 휴대폰에서 준비할 수 없는 형식이에요. 컴퓨터에서 라이브러리를 빌드해 게임 페이지의 라이브러리 가져오기로 추가하거나, "</string>
     <string name="prepare_the_game_s_code_is">, 게임 코드는 유지됨).</string>
     <string name="prepare_prepare_shaders_makes_them_from">" 셰이더 준비를 누르면 덤프로 셰이더를 만들어요("</string>
     <string name="prepare_prepare_shaders_updates_them_none">" 셰이더 준비를 누르면 셰이더를 업데이트해요. 다시 변환할 것은 없어요(게임 코드는 유지됨)."</string>

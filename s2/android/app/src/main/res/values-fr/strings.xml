@@ -531,7 +531,7 @@
     <string name="home_cannot_use_this_file">Impossible d\'utiliser ce fichier</string>
     <string name="home_cannot_use_this_nsp">Impossible d\'utiliser ce NSP</string>
     <string name="common_remove">Retirer</string>
-    <string name="home_no_pack_for_the_switch">Pas encore de pack pour la Switch 2 Edition</string>
+    <string name="home_no_pack_for_the_switch">L\'édition Switch 2 n\'est pas prête</string>
     <string name="home_game_file_gone">Fichier du jeu introuvable</string>
     <string name="home_no_pack_for_this_game">Aucun pack pour ce jeu</string>
     <string name="home_this_game_has_no_pack">Ce jeu n\'a aucun pack utilisable. La page du jeu › Stockage › Dossiers permet d\'en choisir un.</string>
@@ -615,7 +615,7 @@
     <string name="home_pick_a_pack_folder_hint">%1$s\n\nSi vous avez un dossier de pack fait exactement pour ce %2$s (avec pack.tsv), vous pouvez le choisir.</string>
     <string name="home_remove_entry_message">Seule l\'entrée de la liste disparaît. Votre dump, son pack et vos sauvegardes de jeu restent sur le téléphone ; Ajouter un jeu le ramène.</string>
     <string name="home_remove_entry_message_save">Seule l\'entrée de la liste disparaît. Votre dump, son pack et vos sauvegardes de jeu (%1$s) restent sur le téléphone ; Ajouter un jeu le ramène.</string>
-    <string name="home_edition_needs_pack">%1$s a besoin de son propre pack (son propre code et ses shaders). Préparez-le sur un ordinateur avec scripts/pack_android.py --program 1 et placez-le dans packs/%2$s de l\'app, ou rétablissez l\'édition sur la page du jeu.</string>
+    <string name="home_edition_needs_pack">%1$s n\'est pas préparé, et ce téléphone ne peut pas encore le préparer. Pour jouer maintenant, désactivez Switch 2 Edition sur la page du jeu : la version Switch se lance, avec la même sauvegarde.</string>
     <string name="home_edition_choose">Ce jeu a une Nintendo Switch 2 Edition. Quelle version voulez-vous lancer ? Les deux utilisent la même sauvegarde. Vous pourrez changer cela plus tard sur la page du jeu.</string>
     <string name="home_edition_choose_edition">Nintendo Switch 2 Edition</string>
     <string name="home_edition_choose_switch">Nintendo Switch</string>
@@ -933,7 +933,7 @@
     <string name="game_shaders_from_the_prepared_library">Shaders : de la bibliothèque préparée uniquement (la création pendant le jeu est désactivée)</string>
     <string name="prepare_import_a_library_on_the">Importer une bibliothèque sur la page du jeu prend une bibliothèque créée sur un ordinateur.</string>
     <string name="prepare_build_all_on_the_game">Tout créer sur la page du jeu fait tout l\'ensemble maintenant.</string>
-    <string name="prepare_this_game_s_file_is">Le fichier de ce jeu n\'est pas de ceux que le téléphone peut préparer, donc tout l\'ensemble vient d\'un ordinateur : créez-le là-bas (scripts/pack_android.py) et ajoutez-le avec Importer une bibliothèque.</string>
+    <string name="prepare_this_game_s_file_is">Le fichier de ce jeu n\'est pas de ceux que le téléphone peut préparer, donc tout l\'ensemble vient d\'un ordinateur : créez-le là-bas et ajoutez-le avec Importer une bibliothèque.</string>
     <string name="prepare_build_all_makes_the_whole">Tout créer fait tout l\'ensemble maintenant, ce qui prend du temps : gardez le téléphone en charge.</string>
     <string name="prepare_the_pack_has_no_shaders">Le pack n\'a pas de shaders pour cette version de l\'app.</string>
     <string name="prepare_the_pack_s_shaders_were">Les shaders du pack ont été faits avec d\'autres tables de shaders que celles de cette version de l\'app, il faut donc les refaire.</string>
@@ -1252,7 +1252,7 @@
     <string name="err_this_game">ce jeu</string>
     <string name="err_app_supports_only">Cette app ne prend en charge que %1$s (%2$s) %3$s.</string>
     <string name="err_or_word">" ou "</string>
-    <string name="prepare_build_them_there_scripts_pack">créez-les là-bas (scripts/pack_android.py) et ajoutez la bibliothèque avec Importer une bibliothèque.</string>
+    <string name="prepare_build_them_there_scripts_pack">créez-les là-bas et ajoutez la bibliothèque avec Importer une bibliothèque.</string>
     <string name="prepare_the_game_plays_now_on">"Le jeu se lance tout de suite avec ses anciens shaders ; ceux dont il a besoin et que la bibliothèque n'a pas sont créés pendant que vous jouez. "</string>
     <string name="prepare_build_all_on_the_game_2">Tout créer sur la page du jeu fait tout l\'ensemble maintenant, et Importer une bibliothèque y prend une bibliothèque créée sur un ordinateur.</string>
     <string name="prepare_a_label_at_the_top">"Une étiquette en haut montre la progression, et les démarrages suivants sont bien plus rapides car les shaders sont conservés. "</string>
@@ -1305,7 +1305,7 @@
     <string name="prepare_it_has_no_shaders_for">"Il n'a pas de shaders pour cette version de l'app : le jeu se lance et les crée pendant que vous jouez. "</string>
     <string name="prepare_the_game_plays_now_it">"Le jeu se lance tout de suite. Il crée les shaders dont il a besoin pendant que vous jouez (Paramètres › Stockage les liste comme le cache de shaders) ; le premier démarrage peut être noir ou à moitié vide pendant plusieurs minutes et des objets apparaissent d'un coup pendant un moment. "</string>
     <string name="prepare_or_import_a_whole_pack">ou importez un pack complet (page du jeu › Stockage › Importer un pack…).</string>
-    <string name="prepare_this_game_s_file_is_2">" Le fichier de ce jeu n'est pas de ceux que le téléphone peut préparer : créez la bibliothèque sur un ordinateur (scripts/pack_android.py) et ajoutez-la avec Importer une bibliothèque sur la page du jeu, "</string>
+    <string name="prepare_this_game_s_file_is_2">" Le fichier de ce jeu n'est pas de ceux que le téléphone peut préparer : créez la bibliothèque sur un ordinateur et ajoutez-la avec Importer une bibliothèque sur la page du jeu, "</string>
     <string name="prepare_the_game_s_code_is">" ; le code du jeu est conservé)."</string>
     <string name="prepare_prepare_shaders_makes_them_from">" Préparer les shaders les crée à partir de votre dump ("</string>
     <string name="prepare_prepare_shaders_updates_them_none">" Préparer les shaders les met à jour ; aucun n'a besoin d'être retraduit (le code du jeu est conservé)."</string>

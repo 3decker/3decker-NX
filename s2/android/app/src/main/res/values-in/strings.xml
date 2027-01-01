@@ -563,7 +563,7 @@
     <string name="home_cannot_use_this_file">Tidak dapat menggunakan file ini</string>
     <string name="home_cannot_use_this_nsp">Tidak dapat menggunakan NSP ini</string>
     <string name="common_remove">Hapus</string>
-    <string name="home_no_pack_for_the_switch">Belum ada paket untuk Switch 2 Edition</string>
+    <string name="home_no_pack_for_the_switch">Edisi Switch 2 belum siap</string>
     <string name="home_game_file_gone">File game tidak ditemukan</string>
     <string name="home_no_pack_for_this_game">Tidak ada paket untuk game ini</string>
     <string name="home_this_game_has_no_pack">Game ini tidak memiliki paket yang dapat digunakan. Pilih di halaman game › Penyimpanan › Folder.</string>
@@ -645,7 +645,7 @@
     <string name="home_pick_a_pack_folder_hint">%1$s\n\nJika Anda memiliki folder paket yang dibuat khusus untuk %2$s ini (berisi pack.tsv), Anda dapat memilihnya.</string>
     <string name="home_remove_entry_message">Hanya entri daftar yang dihapus. Dump, paket, dan data simpanan tetap di ponsel. Gunakan Tambahkan game untuk mengembalikannya.</string>
     <string name="home_remove_entry_message_save">Hanya entri daftar yang dihapus. Dump, paket, dan data simpanan (%1$s) tetap di ponsel. Gunakan Tambahkan game untuk mengembalikannya.</string>
-    <string name="home_edition_needs_pack">%1$s memerlukan paket sendiri (kode dan shader tersendiri) yang belum bisa dibuat di ponsel. Siapkan hanya membuat paket game dasar. Untuk memainkan versi Switch, nonaktifkan Switch 2 Edition di halaman game. Untuk memainkan edisi itu, buat paketnya di komputer dengan scripts/pack_android.py --program 1 lalu letakkan di packs/%2$s dalam aplikasi.</string>
+    <string name="home_edition_needs_pack">%1$s belum disiapkan, dan ponsel ini belum bisa menyiapkannya. Untuk bermain sekarang, nonaktifkan Switch 2 Edition di halaman game: versi Switch yang dimainkan, dengan save yang sama.</string>
     <string name="home_edition_choose">Game ini memiliki Nintendo Switch 2 Edition. Versi mana yang ingin Anda mulai dengan Mainkan? Keduanya menggunakan data simpanan yang sama. Anda dapat mengubahnya nanti di halaman game.</string>
     <string name="home_edition_choose_edition">Nintendo Switch 2 Edition</string>
     <string name="home_edition_choose_switch">Nintendo Switch</string>
@@ -957,7 +957,7 @@
     <string name="game_shaders_from_the_prepared_library">Shader: hanya dari pustaka yang disiapkan (kompilasi saat bermain nonaktif)</string>
     <string name="prepare_import_a_library_on_the">Gunakan Impor pustaka di halaman game untuk memakai pustaka yang dibuat di komputer.</string>
     <string name="prepare_build_all_on_the_game">Kompilasi semua di halaman game membuat set lengkap sekarang.</string>
-    <string name="prepare_this_game_s_file_is">Ponsel tidak dapat menyiapkan file game ini. Buat set lengkap di komputer (scripts/pack_android.py), lalu tambahkan dengan Impor pustaka.</string>
+    <string name="prepare_this_game_s_file_is">Ponsel tidak dapat menyiapkan file game ini. Buat set lengkap di komputer, lalu tambahkan dengan Impor pustaka.</string>
     <string name="prepare_build_all_makes_the_whole">Kompilasi semua membuat set lengkap sekarang. Proses ini cukup lama, jadi biarkan ponsel mengisi daya.</string>
     <string name="prepare_the_pack_has_no_shaders">Paket tidak memiliki shader untuk versi aplikasi ini.</string>
     <string name="prepare_the_pack_s_shaders_were">Shader paket dibuat dengan tabel shader yang berbeda dari versi aplikasi ini sehingga perlu dibuat ulang.</string>
@@ -1270,7 +1270,7 @@
     <string name="err_this_game">game ini</string>
     <string name="err_app_supports_only">Aplikasi ini hanya mendukung %1$s (%2$s) %3$s.</string>
     <string name="err_or_word">" atau "</string>
-    <string name="prepare_build_them_there_scripts_pack">buat di komputer (scripts/pack_android.py) dan tambahkan pustaka dengan Impor pustaka.</string>
+    <string name="prepare_build_them_there_scripts_pack">buat di komputer dan tambahkan pustaka dengan Impor pustaka.</string>
     <string name="prepare_the_game_plays_now_on">"Game kini menggunakan shader lama. Shader yang diperlukan tetapi tidak ada di pustaka dikompilasi saat Anda bermain. "</string>
     <string name="prepare_build_all_on_the_game_2">Kompilasi semua di halaman game membuat set lengkap sekarang. Impor pustaka di halaman itu mengambil pustaka yang dibuat di komputer.</string>
     <string name="prepare_a_label_at_the_top">"Label di bagian atas menunjukkan progres. Sesi berikutnya dimulai jauh lebih cepat karena shader disimpan. "</string>
@@ -1323,7 +1323,7 @@
     <string name="prepare_it_has_no_shaders_for">"Belum ada shader untuk versi aplikasi ini. Game berjalan dan mengompilasinya saat Anda bermain. "</string>
     <string name="prepare_the_game_plays_now_it">"Anda bisa bermain sekarang. Shader yang diperlukan dikompilasi saat bermain (tercantum sebagai cache shader di Setelan › Penyimpanan). Saat pertama dimulai, layar bisa hitam atau sebagian kosong selama beberapa menit dan objek muncul mendadak untuk sementara. "</string>
     <string name="prepare_or_import_a_whole_pack">atau impor paket lengkap (halaman game › Penyimpanan › Impor paket…).</string>
-    <string name="prepare_this_game_s_file_is_2">" Ponsel tidak dapat menyiapkan file game ini. Buat pustaka di komputer (scripts/pack_android.py) lalu tambahkan dengan Impor pustaka di halaman game, "</string>
+    <string name="prepare_this_game_s_file_is_2">" Ponsel tidak dapat menyiapkan file game ini. Buat pustaka di komputer lalu tambahkan dengan Impor pustaka di halaman game, "</string>
     <string name="prepare_the_game_s_code_is">, kode game dipertahankan).</string>
     <string name="prepare_prepare_shaders_makes_them_from">" Siapkan shader membuatnya dari dump Anda ("</string>
     <string name="prepare_prepare_shaders_updates_them_none">" Siapkan shader memperbaruinya tanpa perlu menerjemahkan ulang (kode game dipertahankan)."</string>

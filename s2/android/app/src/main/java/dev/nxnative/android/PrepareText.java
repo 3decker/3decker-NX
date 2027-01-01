@@ -325,7 +325,7 @@ final class PrepareText {
 
     /** The game page's row for a game the phone cannot prepare that plays on an older shader library (GameSettings.olderShadersRow) */
     static String OLDER_NO_DUMP() { return Words.s("prepare_the_game_plays_with_the_shader", "The game plays with the shaders it has, of an older version. This game's file is not one the phone can prepare, so the new ones come from a computer: ")
-            + Words.s("prepare_build_them_there_scripts_pack", "build them there (scripts/pack_android.py) and add the library with Import a library."); }
+            + Words.s("prepare_build_them_there_scripts_pack", "build them there and add the library with Import a library."); }
 
     /** The game card's state for that game (MainActivity.check): it plays; nothing is updated on the phone */
     static String READY_OLDER() { return Words.s("prepare_ready_u00b7_older_shaders", "Ready \u00b7 older shaders"); }

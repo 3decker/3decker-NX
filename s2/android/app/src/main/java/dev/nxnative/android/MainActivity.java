@@ -3104,8 +3104,8 @@ public final class MainActivity extends Activity {
                 return;
             }
             if (e == null) {
-                Ui.explain(this, Tx.s(R.string.home_no_pack_for_the_switch), Tx.s(R.string.home_edition_needs_pack, Edition.name(card), Edition.program1(new File(card.gameDir))),
-                        "Game: " + card.gameDir).setPositiveButton(android.R.string.ok, null).show();
+                Ui.explain(this, Tx.s(R.string.home_no_pack_for_the_switch), Tx.s(R.string.home_edition_needs_pack, Edition.name(card)),
+                        "Game: " + card.gameDir + "\nOn a computer: scripts/pack_android.py --program 1, then the app's packs/" + Edition.program1(new File(card.gameDir))).setPositiveButton(android.R.string.ok, null).show();
                 return;
             }
             card = e;
