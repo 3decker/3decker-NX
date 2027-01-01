@@ -1487,10 +1487,10 @@ int64_t vka_floor_period_ns(void) {
     int64_t m = atomic_load_explicit(&vka_period_min_ns, memory_order_relaxed), v = 16666667;
     return vka_cap_period_clamp(m >= 4000000 && m < v ? m : v);   // PEANUTS: (vka_cap_period_clamp)
 }
-// 3DECKER-NX: DM_VK_ADPF_CAP (live, default 1): whether a frame cap the player chose (hle_fpslock.c dm_fps_cap_chosen) holds the game below its own rate (vka_caphold.h); vka_perf.c span_pct
+// 3DECKER-NX: DM_VK_ADPF_CAP (live, default 0 until a phone run shows no loss of smoothness): whether a frame cap the player chose (hle_fpslock.c dm_fps_cap_chosen) holds the game below its own rate (vka_caphold.h); vka_perf.c span_pct
 int vka_cap_holds(void) {
     int dm_fps_cap_chosen(void) __attribute__((weak));
-    if (!VKA_ENV("DM_VK_ADPF_CAP", 1) || !&dm_fps_cap_chosen || !dm_fps_cap_chosen()) return 0;
+    if (!VKA_ENV("DM_VK_ADPF_CAP", 0) || !&dm_fps_cap_chosen || !dm_fps_cap_chosen()) return 0;
     return vka_cap_held(vka_cap_period_clamp(0), atomic_load_explicit(&vka_period_min_ns, memory_order_relaxed), atomic_load_explicit(&vka_period_now_ns, memory_order_relaxed));
 }
 void vka_floor_span(uint64_t frame, uint64_t ns) {           // the completion thread: a submission of frame ended ns after the frame began

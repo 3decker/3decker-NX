@@ -101,8 +101,8 @@ int main(void) {
 
     // 9. 3DECKER-NX: vka_cap_holds: a player's cap below the game's own rate; not one at or above it, none without a cap, never with the switch off.
     g_env_period = 0; g_lock_eng = 0; g_lim = 30; g_tgt = 0; atomic_store(&vka_period_min_ns, 16666667); atomic_store(&vka_period_now_ns, 16666667);
-    assert(vka_cap_holds() == 1);
-    g_cap_switch = 0; assert(vka_cap_holds() == 0); g_cap_switch = -1;
+    assert(vka_cap_holds() == 0);   // off unless asked for
+    g_cap_switch = 1; assert(vka_cap_holds() == 1);
     g_lim = 60; assert(vka_cap_holds() == 0);
     g_lim = 0; assert(vka_cap_holds() == 0);
     g_lim = 45; atomic_store(&vka_period_now_ns, 33333333); assert(vka_cap_holds() == 0);   // a 30 fps game after a menu at 60
