@@ -81,5 +81,4 @@ fpslocker_plan	709bfd66115298640155fcc4979dba15	d0x24	-	00000000
 # 3DECKER-NX: the lighting shader reads each pixel's material row at a component it computes, which Turnip gives wrongly where hair meets skin: white steps along hair. Seen and
 # cured by nx2android on an AYN Odin 2 with Violet 4.0.0 (rospec14; peanuts-docs/reference/shaders.md, "A uniform vector's component picked per pixel"). Not compared here yet
 option	DM_VK_UBO_COMPONENT	Holes in letters and hair fix	Stops letters with holes and white steps along hair with the Turnip driver. Restart the game to apply.	restart
-# 3DECKER-NX: on with Turnip, whose reads it corrects (peanuts-docs/reference/shaders.md, same entry)
-recommend	driver.id=18	option.DM_VK_UBO_COMPONENT=on
+# 3DECKER-NX: off from the start: the game plays without it, and no phone of ours has run it

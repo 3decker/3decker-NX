@@ -107,7 +107,7 @@
     X(DM_VK_COPY_SLICES,         1, live, tex, "", 0, "Honor Z mirrors and copy all slices of layered textures") \
     X(DM_VK_COPY_HOLES,          1, live, mem, "", 0, "1: a buffer copy or fill goes on past unmapped pages of a virtual pool (they read 0, writes are dropped); 0: it ends there") \
     X(DM_VK_CORES,               0, live, perf, "", 0, "by bit: 1 the threads compiling behind the game keep off the fastest core, 2 the replay thread alone on it (vka_cores.h)") \
-    X(DM_VK_CPU_WAIT_LIVE,       1, live, sync, "", 0, "=0: a CPU wait for a submission that has ended counts until the last waiting thread leaves, as before, so a gate can open before the game has written its event") \
+    X(DM_VK_CPU_WAIT_LIVE,       0, live, sync, "", 0, "1: a CPU wait for a submission that has ended no longer counts; 0: it does until the last waiting thread leaves, so a gate can open before the game has written its event") \
     X(DM_VK_CRASH_TRACE,         0, restart, sync, "", 0, "1: tracks GPU completion of guest render passes and compute dispatches. On a hang, reports the last observed...") \
     X(DM_VK_CRUMBS,              VKS_AT_USE, restart, sync, "", 0, "=<level>: GPU breadcrumbs: the GPU writes a number into host memory at each part's start and end of a...") \
     X(DM_VK_CS_AHEAD,            3, restart, pso, "", 0, "=<n>: threads that fetch a compute program's prepared pipeline when the game binds it, ahead of its dispatch; 0...") \

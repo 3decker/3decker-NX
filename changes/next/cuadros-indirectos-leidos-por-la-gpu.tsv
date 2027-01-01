@@ -3,7 +3,7 @@ kind	estabilidad
 status	en prueba
 tier	todas
 reports	6708 6759 6766 6774 6814 7421 7443
-es	En algunos efectos, como los ataques especiales, el chip gráfico lee ahora él mismo cuánto tiene que dibujar, cuando ya está calculado. Antes la app lo leía demasiado pronto, y un efecto podía faltar o salir mal. En teléfonos con chip Mali sigue como estaba. Aún no lo hemos probado en un teléfono.
-pt	Em alguns efeitos, como os ataques especiais, o próprio chip gráfico agora lê quanto tem que desenhar, quando isso já está calculado. Antes o app lia cedo demais, e um efeito podia faltar ou sair errado. Em celulares com chip Mali continua como estava. Ainda não testamos em um celular.
-en	In some effects, such as special attacks, the graphics chip now reads for itself how much it has to draw, once that has been worked out. The app used to read it too early, and an effect could be missing or come out wrong. Phones with a Mali chip stay as they were. Not tested on a phone yet.
+es	En algunos efectos, como los ataques especiales, el chip gráfico lee ahora él mismo cuánto tiene que dibujar, cuando ya está calculado. Antes la app lo leía demasiado pronto, y un efecto podía faltar o salir mal. Viene encendido en este juego y puedes apagarlo en sus opciones. En teléfonos con chip Mali sigue como estaba. Aún no lo hemos probado en un teléfono.
+pt	Em alguns efeitos, como os ataques especiais, o próprio chip gráfico agora lê quanto tem que desenhar, quando isso já está calculado. Antes o app lia cedo demais, e um efeito podia faltar ou sair errado. Vem ligado neste jogo e você pode desligar nas opções dele. Em celulares com chip Mali continua como estava. Ainda não testamos em um celular.
+en	In some effects, such as special attacks, the graphics chip now reads for itself how much it has to draw, once that has been worked out. The app used to read it too early, and an effect could be missing or come out wrong. It is on in this game and you can turn it off in its options. Phones with a Mali chip stay as they were. Not tested on a phone yet.
 source	igawa6/peanuts-native 8503a32025, PR 3781 (GPL-3.0)

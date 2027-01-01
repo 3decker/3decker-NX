@@ -38,3 +38,8 @@ shader_groups	/Archive/=archive /stream/=stream /nro/=nro /.nrr/=nrr
 shader_note	Super Mario Party shaders
 # 3DECKER-NX: from the author's notes
 glslc_outputs	3
+
+# 3DECKER-NX: the game asks for one Joy-Con each, held sideways (peanuts-docs/reference/services.md, "One Joy-Con each, held sideways"). Off for other games
+option	DM_PAD_SIDEWAYS	Sideways Joy-Con	Turns the buttons, the stick and motion the way the game expects from a Joy-Con held sideways, with L and R as SL and SR. Untested. Restart the game to apply.	restart
+# peanuts-docs/reference/services.md, the same entry: without it a whole controller arrives a quarter turn off (not run with the game)
+recommend	any	option.DM_PAD_SIDEWAYS=on

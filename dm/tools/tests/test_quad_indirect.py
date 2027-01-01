@@ -118,7 +118,7 @@ class Engines(unittest.TestCase):
         self.assertEqual((STD / 'vka_draw_range.h').read_bytes(), (MALI / 'vka_draw_range.h').read_bytes())
 
     def test_looked_for_before_the_pass(self):
-        for tree, default in ((STD, 1), (MALI, 0)):
+        for tree, default in ((STD, 0), (MALI, 0)):
             with self.subTest(tree.name):
                 t = exec_c(tree)
                 self.assertIn(f'#define QIX_DEFAULT {default}\n', t)
@@ -129,6 +129,10 @@ class Engines(unittest.TestCase):
                 self.assertIn('qix_convert(qq, nqq)', scan)
                 self.assertRegex(scan, r'OP_DISPATCH \|\| h\.op == OP_CLEAR_BUF \|\| h\.op == OP_COPY_T2B\) break;')
                 self.assertIn('OP_WAIT_EVENT || h.op == OP_WAIT_SYNC || h.op == OP_TF_STATE', scan)
+
+    def test_on_only_where_it_was_made_for(self):   # 3DECKER-NX: off for the rest until a phone has run it
+        on = {p.parent.name for p in (ROOT / 'dm/games').glob('*/game.tsv') if 'option.DM_VK_QUAD_IND=on' in p.read_text(encoding='utf-8')}
+        self.assertEqual(on, {'0100EAE003A5A000', '0100F15003E64000', '0100A4C023B34000'})
 
     def test_a_render_condition_still_leaves_them_out(self):
         # each record of a multi-draw is a draw of its own: one a condition leaves out is neither converted nor drawn, and the GPU's own answer is asked for after the conversion

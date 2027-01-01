@@ -7133,3 +7133,9 @@ Scene fix	إصلاح المشهد
 Lets the game mark which walls, floors and objects are in view, as it does on the Switch. Untested. Turn it off if the picture flickers or the game stops.	يتيح للعبة تحديد الجدران والأرضيات والأشياء الظاهرة، كما على Switch. لم يُختبر. أوقفه إذا ومضت الصورة أو توقفت اللعبة.
 Fix for the black picture	إصلاح الصورة السوداء
 Gives the game's graphics all the data they read, so that the picture does not go black for a moment while the battery gauge stays. Untested. Turn it off if the picture looks wrong.	يعطي رسومات اللعبة كل البيانات التي تقرؤها، كي لا تسودّ الصورة للحظة بينما يبقى مؤشر البطارية. لم يُختبر. أوقفه إذا بدت الصورة خاطئة.
+Effects fix	إصلاح المؤثرات
+Lets the graphics chip read for itself how much of an effect to draw, once that is worked out. Untested. Turn it off if the picture looks worse or the game stops.	يتيح لشريحة الرسوميات أن تقرأ بنفسها مقدار ما ترسمه من المؤثر بعد حسابه. لم يُختبر. أوقفه إذا ساءت الصورة أو توقفت اللعبة.
+Sideways Joy-Con	Joy-Con بالعرض
+Turns the buttons, the stick and motion the way the game expects from a Joy-Con held sideways, with L and R as SL and SR. Untested. Restart the game to apply.	يدير الأزرار والعصا والحركة كما تتوقعها اللعبة من Joy-Con ممسوك بالعرض، مع L و R بدل SL و SR. لم يُختبر. أعد تشغيل اللعبة لتطبيقه.
+Out of reach:\n{}	تعذر الوصول إلى:\n{}
+Out of reach:\n{}\n\nThe other saves are in {}	تعذر الوصول إلى:\n{}\n\nالحفظات الأخرى في {}

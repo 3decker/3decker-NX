@@ -7136,3 +7136,9 @@ Scene fix	แก้ฉาก
 Lets the game mark which walls, floors and objects are in view, as it does on the Switch. Untested. Turn it off if the picture flickers or the game stops.	ให้เกมทำเครื่องหมายว่าผนัง พื้น และวัตถุใดอยู่ในสายตา เหมือนบน Switch ยังไม่ได้ทดสอบ ปิดหากภาพกะพริบหรือเกมหยุด
 Fix for the black picture	แก้ภาพดำ
 Gives the game's graphics all the data they read, so that the picture does not go black for a moment while the battery gauge stays. Untested. Turn it off if the picture looks wrong.	ให้ข้อมูลทั้งหมดที่กราฟิกของเกมอ่าน เพื่อไม่ให้ภาพดำไปชั่วขณะขณะที่ตัวบอกแบตเตอรี่ยังอยู่ ยังไม่ได้ทดสอบ ปิดหากภาพดูผิดปกติ
+Effects fix	แก้ไขเอฟเฟกต์
+Lets the graphics chip read for itself how much of an effect to draw, once that is worked out. Untested. Turn it off if the picture looks worse or the game stops.	ให้ชิปกราฟิกอ่านเองว่าต้องวาดเอฟเฟกต์มากแค่ไหนหลังจากคำนวณเสร็จแล้ว ยังไม่ได้ทดสอบ ปิดหากภาพแย่ลงหรือเกมหยุด
+Sideways Joy-Con	Joy-Con แนวนอน
+Turns the buttons, the stick and motion the way the game expects from a Joy-Con held sideways, with L and R as SL and SR. Untested. Restart the game to apply.	หมุนปุ่ม แท่งควบคุม และการเคลื่อนไหวตามที่เกมคาดหวังจาก Joy-Con ที่ถือแนวนอน โดยใช้ L และ R เป็น SL และ SR ยังไม่ได้ทดสอบ เริ่มเกมใหม่เพื่อใช้
+Out of reach:\n{}	เข้าถึงไม่ได้:\n{}
+Out of reach:\n{}\n\nThe other saves are in {}	เข้าถึงไม่ได้:\n{}\n\nเซฟอื่นอยู่ใน {}

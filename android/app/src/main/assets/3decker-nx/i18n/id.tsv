@@ -7132,3 +7132,9 @@ Scene fix	Perbaikan adegan
 Lets the game mark which walls, floors and objects are in view, as it does on the Switch. Untested. Turn it off if the picture flickers or the game stops.	Membiarkan game menandai dinding, lantai, dan objek mana yang terlihat, seperti di Switch. Belum diuji. Matikan jika gambar berkedip atau game berhenti.
 Fix for the black picture	Perbaikan gambar hitam
 Gives the game's graphics all the data they read, so that the picture does not go black for a moment while the battery gauge stays. Untested. Turn it off if the picture looks wrong.	Memberi grafis game semua data yang dibacanya, agar gambar tidak menjadi hitam sesaat sementara indikator baterai tetap ada. Belum diuji. Matikan jika gambar terlihat salah.
+Effects fix	Perbaikan efek
+Lets the graphics chip read for itself how much of an effect to draw, once that is worked out. Untested. Turn it off if the picture looks worse or the game stops.	Membiarkan chip grafis membaca sendiri seberapa banyak efek yang harus digambar, setelah dihitung. Belum diuji. Matikan jika gambar lebih buruk atau game berhenti.
+Sideways Joy-Con	Joy-Con menyamping
+Turns the buttons, the stick and motion the way the game expects from a Joy-Con held sideways, with L and R as SL and SR. Untested. Restart the game to apply.	Memutar tombol, stik, dan gerakan seperti yang diharapkan game dari Joy-Con yang dipegang menyamping, dengan L dan R sebagai SL dan SR. Belum diuji. Mulai ulang game untuk menerapkan.
+Out of reach:\n{}	Tidak dapat dijangkau:\n{}
+Out of reach:\n{}\n\nThe other saves are in {}	Tidak dapat dijangkau:\n{}\n\nSimpanan lainnya ada di {}

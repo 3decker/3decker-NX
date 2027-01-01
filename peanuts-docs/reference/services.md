@@ -751,7 +751,7 @@ Most service calls can be found before they crash, before the first boot or the 
 
 - **Symptom:** in a Switch 1 game that asks for one Joy-Con per player held sideways (Super Mario Party), SL and SR never arrive, the face buttons are a quarter turn off and so is the stick.
 - **Cause:** `hle_hid.c` only noted the hold (`SetNpadJoyHoldType`) and ignored `SetNpadJoyAssignmentModeSingle`. A console reports a sideways Joy-Con as if it were upright and the game turns it back; a whole controller, which nobody turned, was turned by the game alone.
-- **Fix:** as the Switch 2 host: with the hold sideways, a controller shown as one Joy-Con has its buttons, stick and motion turned first (`sideways_joy_fold`, `six_sideways`), L and R being SL and SR, and a pair the game assigned as single is shown as that Joy-Con, with its style event. With the hold upright, or in a game that takes a full-key controller, nothing changes. `DM_PAD_SIDEWAYS=0` turns all of it off.
+- **Fix:** as the Switch 2 host: with the hold sideways, a controller shown as one Joy-Con has its buttons, stick and motion turned first (`sideways_joy_fold`, `six_sideways`), L and R being SL and SR, and a pair the game assigned as single is shown as that Joy-Con, with its style event. With the hold upright, or in a game that takes a full-key controller, nothing changes. Off until a run with a game shows it (`DM_PAD_SIDEWAYS=1`): an option of Super Mario Party, on by its profile.
 - **Check:** `t_sideways` in `t_hid.c`, which `dm/tools/tests/test_hid_service.py` also runs on Linux. Not run with a game yet, nor compared with a real Joy-Con's motion.
 - **Source:** the directions are those of devkitPro's SDL (`src/joystick/switch`).
 
