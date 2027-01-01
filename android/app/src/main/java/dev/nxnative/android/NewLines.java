@@ -492,6 +492,7 @@ final class NewLines {
         "sampler has invalid LOD bounds %g and %g",
         "sampler pool cannot track typed registrations, disabling raw writes for this pool",
         "sampler wrap mode %d (mirrored once, then the border) has no Vulkan equivalent: the edge is repeated instead",
+        "save commit #%d: %s swapped atomically into %s (%d save writes so far) (clone + swap %llu us, since this transaction's first write %llu us; %s)",
         "scaled depth copy: shader / sampler %d",
         "scaled depth-stencil copy (format %#x) without a blit destination: its depth is copied, its stencil is not",
         "scaled texture copy between a volume and array layers",
