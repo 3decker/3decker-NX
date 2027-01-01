@@ -44,6 +44,7 @@ native	librewrite_scan.so	This project; its parts are in NOTICE.txt, android-NOT
 native	libcra.so	This project; its parts are in NOTICE.txt, android-NOTICE.md and switch2-engine-NOTICE.md	GPL-3.0-or-later	@GPL-3.0.txt	https://github.com/3decker/3decker-NX	
 native	libcra_s2.so	This project; its parts are in NOTICE.txt, android-NOTICE.md and switch2-engine-NOTICE.md	GPL-3.0-or-later	@GPL-3.0.txt	https://github.com/3decker/3decker-NX	
 native	liblzo1x.so	This project; its parts are in NOTICE.txt, android-NOTICE.md and switch2-engine-NOTICE.md	GPL-3.0-or-later	@GPL-3.0.txt	https://github.com/3decker/3decker-NX	
+native	liblzham.so	LZHAM's decompressor, by Rich Geldreich (public domain), with its C entry (MIT, in NOTICE.txt)	Public domain and MIT	lzham	https://github.com/richgel999/lzham_codec	
 native	libdmsh_rwspin.so	This project; its parts are in NOTICE.txt, android-NOTICE.md and switch2-engine-NOTICE.md	GPL-3.0-or-later	@GPL-3.0.txt	https://github.com/3decker/3decker-NX	
 native	libdmsh_spvn.so	This project; its parts are in NOTICE.txt, android-NOTICE.md and switch2-engine-NOTICE.md	GPL-3.0-or-later	@GPL-3.0.txt	https://github.com/3decker/3decker-NX	
 native	libaw_companion.so	Eden Duo's companion runtime, by igawa6	GPL-3.0-or-later	@GPL-3.0.txt	https://github.com/igawa6/eden-duo	
