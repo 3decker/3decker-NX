@@ -7810,3 +7810,10 @@ Make a folder named base in {}, move exefs and romfs into it, then Rescan and bu
 {} is not in the library (scan first).	{} não está na biblioteca (busque os jogos primeiro).
 {} is built: import a pack on its page, on the Storage tab.	{} já está preparado: importe um pack na página dele, na aba Armazenamento.
 Rescan, then import the pack.	Busque os jogos de novo e depois importe o pack.
+Can damage the save	Pode danificar o salvamento
+This cheat can damage your save	Esta trapaça pode danificar o seu salvamento
+It can leave an item in your bag in a way the game does not accept. Then the game closes each time it loads that save.	Pode deixar um item da bolsa de um jeito que o jogo não aceita. Aí o jogo fecha toda vez que carrega esse salvamento.
+The person who made this cheat warns that it can damage the save.	Quem fez esta trapaça avisa que ela pode danificar o salvamento.
+Turning it off later does not repair the save.	Desligar depois não conserta o salvamento.
+Back up your saves first. The cheat stays off until you turn it on.	Faça antes o backup dos seus salvamentos. A trapaça fica desligada até você ativar.
+Saves cannot be backed up while the game runs: stop the game and use Back up saves on its Saves tab first.	Não dá para fazer backup com o jogo aberto: antes feche o jogo e use Fazer backup dos salvamentos na aba Salvamentos.

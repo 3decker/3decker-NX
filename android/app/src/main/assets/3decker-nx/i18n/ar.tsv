@@ -7902,3 +7902,10 @@ Make a folder named base in {}, move exefs and romfs into it, then Rescan and bu
 {} is not in the library (scan first).	{} غير موجودة في المكتبة (ابحث عن الألعاب أولًا).
 {} is built: import a pack on its page, on the Storage tab.	{} جاهزة بالفعل: استورد حزمة من صفحتها، في تبويب التخزين.
 Rescan, then import the pack.	أعد البحث عن الألعاب، ثم استورد الحزمة.
+Can damage the save	قد يُتلف الحفظ
+This cheat can damage your save	قد يُتلف هذا الغش حفظك
+It can leave an item in your bag in a way the game does not accept. Then the game closes each time it loads that save.	قد يترك غرضًا في حقيبتك بشكل لا تقبله اللعبة. عندها تُغلق اللعبة في كل مرة تحمّل فيها ذلك الحفظ.
+The person who made this cheat warns that it can damage the save.	يحذّر صانع هذا الغش من أنه قد يُتلف الحفظ.
+Turning it off later does not repair the save.	إيقافه لاحقًا لا يُصلح الحفظ.
+Back up your saves first. The cheat stays off until you turn it on.	انسخ حفظك احتياطيًا أولًا. يبقى الغش متوقفًا حتى تشغّله.
+Saves cannot be backed up while the game runs: stop the game and use Back up saves on its Saves tab first.	لا يمكن نسخ الحفظ احتياطيًا أثناء تشغيل اللعبة: أوقف اللعبة أولًا واستخدم نسخ الحفظ احتياطيًا في تبويب الحفظ.

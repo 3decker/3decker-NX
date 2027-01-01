@@ -662,7 +662,15 @@ public final class CheatsPage {
         if (!can) row.setAlpha(0.6f);
         String fromLine = b.movedFrom == null ? from : from + ", made for " + m.versionOf(b.movedFrom);
         Runnable explain = () -> explainCheat(a, m, c, key, sw.isChecked(), source, fromLine);
+        CheatHarm.Why harm = can ? CheatHarm.of(m.g.titleId, m.build, c) : null;
+        boolean[] agreed = {false};
         sw.setOnCheckedChangeListener((v, x) -> {
+            if (harm != null && x && !agreed[0]) {   // 3DECKER-NX: off again until the player says so
+                sw.setChecked(false);
+                askHarm(a, m, c, harm, () -> { agreed[0] = true; sw.setChecked(true); agreed[0] = false; });
+                return;
+            }
+            if (harm != null && !x && !m.on.contains(key)) return;   // that switch going back: nothing was on
             Feel.toggled(v, x);
             CheatsBridge.on(a, m.g.titleId, key, x);
             if (x) m.on.add(key); else m.on.remove(key);
@@ -681,6 +689,19 @@ public final class CheatsPage {
         return row;
     }
 
+    /** 3DECKER-NX: a cheat known to damage saves (CheatHarm), before it is turned on: Turn on, Back up saves (it stays off), Cancel */
+    private static void askHarm(Activity a, Model m, CheatFile.Cheat c, CheatHarm.Why harm, Runnable on) {
+        Sheet.Body box = new Sheet.Body(a);
+        box.text(c.name);
+        box.text(harm.why);
+        box.text(CheatHarm.AFTER);
+        box.note(CheatHarm.BACK_UP);
+        AlertDialog d = PUi.sheet(a, CheatHarm.TITLE, box).setPositiveButton("Turn on", (x, w) -> on.run()).setNegativeButton("Cancel", null)
+                .setNeutralButton("Back up saves", (x, w) -> CheatsBridge.backUpSaves(a, m.g.titleId, m.g.gameDir)).create();
+        Feel.dialog(d);
+        d.show();
+    }
+
     /** X: every cheat of the game off, for the next start and in a running game's panel */
     private static void allOff(Activity a, Model m) {
         if (m.onCount() == 0) { Feel.refused(a); return; }
@@ -695,6 +716,7 @@ public final class CheatsPage {
         chips.addView(chip(a, MncfWords.OWN_ONLY.equals(c.reason) ? "Its own version only" : c.reason != null || m.refused(c) ? "Not possible here" : c.kind.label, false));
         if (c.holdLabel() != null) { LinearLayout.LayoutParams lp = PUi.wrap(); lp.setMarginStart(PUi.dp(a, 6)); chips.addView(chip(a, c.holdLabel(), true), lp); }
         if (b != null && b.movedFrom != null && c.reason == null) { LinearLayout.LayoutParams lp = PUi.wrap(); lp.setMarginStart(PUi.dp(a, 6)); chips.addView(chip(a, "Moved", false), lp); }
+        if (CheatHarm.of(m.g.titleId, m.build, c) != null) { LinearLayout.LayoutParams lp = PUi.wrap(); lp.setMarginStart(PUi.dp(a, 6)); chips.addView(chip(a, CheatHarm.CHIP, true), lp); }   // 3DECKER-NX: one already on shows it too
     }
 
     /**
@@ -707,6 +729,8 @@ public final class CheatsPage {
         chips(a, m, chips, b, c);
         box.group(chips);
         box.text(m.refused(c) ? CheatStatus.why("code32", c) : CheatFile.describe(c));
+        CheatHarm.Why harm = CheatHarm.of(m.g.titleId, m.build, c);
+        if (harm != null) { box.text(harm.why); box.text(CheatHarm.AFTER); }
         box.note("From " + source + (from.startsWith("From ") ? ", " + from.substring(5) : "") + "." + (c.group.isEmpty() ? "" : " In " + c.group + "."));
         boolean moved = b != null && b.movedFrom != null, own = MncfWords.OWN_ONLY.equals(c.reason);
         String made = moved ? m.versionOf(b.movedFrom) : null;

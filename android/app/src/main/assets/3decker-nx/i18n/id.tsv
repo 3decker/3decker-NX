@@ -7901,3 +7901,10 @@ Make a folder named base in {}, move exefs and romfs into it, then Rescan and bu
 {} is not in the library (scan first).	{} tidak ada di Koleksi (pindai dulu).
 {} is built: import a pack on its page, on the Storage tab.	{} sudah disiapkan: impor paket di halamannya, di tab Penyimpanan.
 Rescan, then import the pack.	Pindai ulang, lalu impor paketnya.
+Can damage the save	Bisa merusak simpanan
+This cheat can damage your save	Cheat ini bisa merusak simpananmu
+It can leave an item in your bag in a way the game does not accept. Then the game closes each time it loads that save.	Cheat ini bisa membuat sebuah item di tas tersimpan dengan cara yang tidak diterima game. Lalu game tertutup setiap kali memuat simpanan itu.
+The person who made this cheat warns that it can damage the save.	Pembuat cheat ini memperingatkan bahwa cheat ini bisa merusak simpanan.
+Turning it off later does not repair the save.	Mematikannya nanti tidak memperbaiki simpanan.
+Back up your saves first. The cheat stays off until you turn it on.	Cadangkan simpananmu dulu. Cheat tetap mati sampai kamu menyalakannya.
+Saves cannot be backed up while the game runs: stop the game and use Back up saves on its Saves tab first.	Simpanan tidak bisa dicadangkan saat game berjalan: hentikan game dulu, lalu pakai Cadangkan simpanan di tab Simpanan.

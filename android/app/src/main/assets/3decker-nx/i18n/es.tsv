@@ -7666,3 +7666,10 @@ Make a folder named base in {}, move exefs and romfs into it, then Rescan and bu
 {} is not in the library (scan first).	{} no está en la biblioteca (busca los juegos primero).
 {} is built: import a pack on its page, on the Storage tab.	{} ya está preparado: importa un paquete en su página, en la pestaña Almacenamiento.
 Rescan, then import the pack.	Vuelve a buscar los juegos y luego importa el paquete.
+Can damage the save	Puede dañar la partida
+This cheat can damage your save	Este truco puede dañar tu partida
+It can leave an item in your bag in a way the game does not accept. Then the game closes each time it loads that save.	Puede dejar un objeto de la bolsa de una forma que el juego no acepta. Entonces el juego se cierra cada vez que carga esa partida.
+The person who made this cheat warns that it can damage the save.	Quien hizo este truco avisa de que puede dañar la partida.
+Turning it off later does not repair the save.	Apagarlo después no arregla la partida.
+Back up your saves first. The cheat stays off until you turn it on.	Respalda antes tus partidas. El truco sigue apagado hasta que lo actives.
+Saves cannot be backed up while the game runs: stop the game and use Back up saves on its Saves tab first.	Las partidas no se pueden respaldar con el juego abierto: antes cierra el juego y usa Respaldar partidas en su pestaña Partidas.

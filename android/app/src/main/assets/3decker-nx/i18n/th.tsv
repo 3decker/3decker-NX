@@ -7905,3 +7905,10 @@ Make a folder named base in {}, move exefs and romfs into it, then Rescan and bu
 {} is not in the library (scan first).	ไม่มี {} ในคลังเกม (สแกนก่อน)
 {} is built: import a pack on its page, on the Storage tab.	{} เตรียมไว้แล้ว: นำเข้าแพ็กได้ในหน้าของเกม ที่แท็บพื้นที่เก็บข้อมูล
 Rescan, then import the pack.	สแกนใหม่ แล้วนำเข้าแพ็ก
+Can damage the save	อาจทำให้เซฟเสียหาย
+This cheat can damage your save	สูตรโกงนี้อาจทำให้เซฟของคุณเสียหาย
+It can leave an item in your bag in a way the game does not accept. Then the game closes each time it loads that save.	อาจทำให้ไอเทมในกระเป๋าอยู่ในสภาพที่เกมไม่ยอมรับ แล้วเกมจะปิดทุกครั้งที่โหลดเซฟนั้น
+The person who made this cheat warns that it can damage the save.	ผู้ทำสูตรโกงนี้เตือนว่าอาจทำให้เซฟเสียหาย
+Turning it off later does not repair the save.	การปิดในภายหลังไม่ได้ซ่อมเซฟ
+Back up your saves first. The cheat stays off until you turn it on.	สำรองเซฟของคุณก่อน สูตรโกงจะปิดอยู่จนกว่าคุณจะเปิด
+Saves cannot be backed up while the game runs: stop the game and use Back up saves on its Saves tab first.	สำรองเซฟขณะเกมทำงานไม่ได้: หยุดเกมก่อน แล้วใช้ สำรองเซฟ ในแท็บ เซฟ

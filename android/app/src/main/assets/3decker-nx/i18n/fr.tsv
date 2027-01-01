@@ -7905,3 +7905,10 @@ Make a folder named base in {}, move exefs and romfs into it, then Rescan and bu
 {} is not in the library (scan first).	{} n'est pas dans la bibliothèque (lancez d'abord une recherche des jeux).
 {} is built: import a pack on its page, on the Storage tab.	{} est déjà préparé : importez un pack sur sa page, dans l'onglet Stockage.
 Rescan, then import the pack.	Relancez la recherche des jeux, puis importez le pack.
+Can damage the save	Peut abîmer la sauvegarde
+This cheat can damage your save	Ce cheat peut abîmer votre sauvegarde
+It can leave an item in your bag in a way the game does not accept. Then the game closes each time it loads that save.	Il peut laisser un objet du sac dans un état que le jeu n'accepte pas. Le jeu se ferme alors à chaque chargement de cette sauvegarde.
+The person who made this cheat warns that it can damage the save.	La personne qui a créé ce cheat prévient qu'il peut abîmer la sauvegarde.
+Turning it off later does not repair the save.	Le désactiver ensuite ne répare pas la sauvegarde.
+Back up your saves first. The cheat stays off until you turn it on.	Copiez d'abord vos sauvegardes. Le cheat reste désactivé jusqu'à ce que vous l'activiez.
+Saves cannot be backed up while the game runs: stop the game and use Back up saves on its Saves tab first.	Impossible de copier les sauvegardes pendant que le jeu tourne : arrêtez d'abord le jeu et utilisez Copier les sauvegardes dans son onglet Sauvegardes.
