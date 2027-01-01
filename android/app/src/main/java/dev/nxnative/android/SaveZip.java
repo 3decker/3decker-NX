@@ -252,6 +252,7 @@ final class SaveZip {
      */
     static List<File> backups(File stage, String titleId) {
         List<File> found = new ArrayList<>();
+        if (updateCopy(stage)) return found;   // importRoot refuses it
         backupsIn(stage, 0, found);
         List<File> pick = found;
         if (found.size() > 1) {
@@ -321,7 +322,51 @@ final class SaveZip {
     }
     // 3DECKER end
 
+    // 3DECKER-NX begin: what holds the saves of many games is never one game's save. Restored whole, it took the save's place and the game found none
+    /** What to say of {@link #updateCopy}, the game's folder and the console's in its {} (dev.peanuts.ui.Lang's table, on both sides) */
+    static final String UPDATE_COPY = "This is the copy the app makes before an update. It holds the saves of many games, so it cannot be imported whole. Nothing was changed. "
+            + "Unpack the .zip with a file manager. Then choose Import save › A save folder, and pick the folder {} inside the folder {}.";
+    /** What to say of a .zip or folder with the saves of several games ({@link #games}), the game's folder in its {} */
+    static final String GAMES = "This holds the saves of more than one game, so it cannot be imported whole. Nothing was changed. If it is a .zip, unpack it with a file manager. "
+            + "Then choose Import save › A save folder, and pick only this game's folder ({}).";
+
+    /** The folders at the top of the copy made before an update, each with the ones right under it (UpdateSavesUi.sources; test_android_updatesaves.py compares them) */
+    private static final String[][] COPY = {{"switch", "saves", "private-save", "folders"}, {"switch2", "saves", "save", "private-saves", "folders", "beside"},
+            {"dolphin", "GC", "Triforce", "Wii", "GBA", "StateSaves"}, {"cemu", "mlc01"}};
+    private static final String[] COPY_CONSOLES = {"gba", "nds", "n64", "nes", "snes", "sega", "ps1", "dc", "psp", "ws", "ngp", "lynx", "pce", "ps2", "saturn", "x360"};
+    private static final String[] COPY_CONSOLE = {"saves", "states", "resume", "system"};
+
+    /** Whether what was picked is the copy of every save the app makes before an update, known by its folders, not its name; also one inside folders of its own (unpacked, or zipped again) */
+    static boolean updateCopy(File stage) {
+        File d = stage;
+        for (int i = 0; i < 4; i++) {
+            for (String[] top : COPY) for (int k = 1; k < top.length; k++) if (new File(d, top[0] + "/" + top[k]).isDirectory()) return true;
+            for (String c : COPY_CONSOLES) for (String k : COPY_CONSOLE) if (new File(d, c + "/" + k).isDirectory()) return true;
+            List<File> l = list(d);
+            if (l.size() != 1 || !l.get(0).isDirectory()) return false;
+            d = l.get(0);
+        }
+        return false;
+    }
+
+    /** How many games have a folder named by their title ID in what was picked (a game's device save and its other users' saves are that game's); inside such a folder nothing is looked at */
+    static int games(File from) {
+        java.util.Set<String> ids = new java.util.HashSet<>();
+        games(from, 0, ids);
+        return ids.size();
+    }
+    private static void games(File d, int depth, java.util.Set<String> ids) {
+        for (File f : list(d)) {
+            if (!f.isDirectory()) continue;
+            String n = f.getName().toUpperCase(Locale.ROOT);
+            if (n.matches("0[14]00[0-9A-F]{12}(_DEVICE|_USER_.*)?")) ids.add(n.substring(0, 16));
+            else if (depth < 7) games(f, depth + 1, ids);
+        }
+    }
+    // 3DECKER-NX end
+
     static File importRoot(File stage) throws IOException {
+        if (updateCopy(stage)) throw new IOException(UPDATE_COPY);
         List<File> top = list(stage);
         List<File> manifests = new ArrayList<>(), dirs = new ArrayList<>();
         for (File f : top) {

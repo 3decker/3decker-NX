@@ -6922,6 +6922,8 @@ This phone has {} free. With so little room a game can close or not save, and RA
 The phone's storage was full, so RAM saver had no room for its files. Free at least 3 GB, then start the game again.	휴대전화 저장 공간이 가득 차서 RAM 절약이 파일을 둘 공간이 없었습니다. 3GB 이상 비운 뒤 게임을 다시 시작하세요.
 The phone's storage was full while you played. Free at least 3 GB, then start the game again.	플레이하는 동안 휴대전화 저장 공간이 가득 찼습니다. 3GB 이상 비운 뒤 게임을 다시 시작하세요.
 This folder holds several backups, not one save. Pick one backup, or the folder with this game's backups.	이 폴더에는 세이브 하나가 아니라 여러 백업이 들어 있습니다. 백업 하나를 고르거나 이 게임의 백업이 있는 폴더를 고르세요.
+This is the copy the app makes before an update. It holds the saves of many games, so it cannot be imported whole. Nothing was changed. Unpack the .zip with a file manager. Then choose Import save › A save folder, and pick the folder {} inside the folder {}.	이것은 앱이 업데이트 전에 만드는 사본이에요. 여러 게임의 세이브가 들어 있어서 통째로 가져올 수 없어요. 아무것도 바뀌지 않았어요. 파일 관리자로 .zip의 압축을 푸세요. 그런 다음 세이브 가져오기 › 세이브 폴더에서 {} 폴더를 고르세요. 이 폴더는 {} 폴더 안에 있어요.
+This holds the saves of more than one game, so it cannot be imported whole. Nothing was changed. If it is a .zip, unpack it with a file manager. Then choose Import save › A save folder, and pick only this game's folder ({}).	여기에는 둘 이상의 게임 세이브가 들어 있어서 통째로 가져올 수 없어요. 아무것도 바뀌지 않았어요. .zip이라면 파일 관리자로 압축을 푸세요. 그런 다음 세이브 가져오기 › 세이브 폴더에서 이 게임의 폴더({})만 고르세요.
 newest	최신
 When the phone gets hot	휴대폰이 뜨거워질 때
 Change nothing	아무것도 바꾸지 않음

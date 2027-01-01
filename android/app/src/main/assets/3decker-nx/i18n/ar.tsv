@@ -6919,6 +6919,8 @@ This phone has {} free. With so little room a game can close or not save, and RA
 The phone's storage was full, so RAM saver had no room for its files. Free at least 3 GB, then start the game again.	كانت مساحة تخزين الهاتف ممتلئة، فلم يجد «توفير RAM» مكانًا لملفاته. حرّر 3 جيجابايت على الأقل ثم شغّل اللعبة مرة أخرى.
 The phone's storage was full while you played. Free at least 3 GB, then start the game again.	امتلأت مساحة تخزين الهاتف أثناء اللعب. حرّر 3 جيجابايت على الأقل ثم شغّل اللعبة مرة أخرى.
 This folder holds several backups, not one save. Pick one backup, or the folder with this game's backups.	يحتوي هذا المجلد على عدة نسخ احتياطية، لا على حفظ واحد. اختر نسخة واحدة، أو المجلد الذي فيه نسخ هذه اللعبة.
+This is the copy the app makes before an update. It holds the saves of many games, so it cannot be imported whole. Nothing was changed. Unpack the .zip with a file manager. Then choose Import save › A save folder, and pick the folder {} inside the folder {}.	هذه هي النسخة التي ينشئها التطبيق قبل التحديث. فيها حفظ ألعاب كثيرة، لذلك لا يمكن استيرادها كاملة. لم يتغير شيء. فك ضغط ملف .zip بمدير ملفات. ثم اختر استيراد حفظ › مجلد حفظ، واختر المجلد {} الموجود داخل المجلد {}.
+This holds the saves of more than one game, so it cannot be imported whole. Nothing was changed. If it is a .zip, unpack it with a file manager. Then choose Import save › A save folder, and pick only this game's folder ({}).	هنا حفظ أكثر من لعبة واحدة، لذلك لا يمكن استيراده كاملًا. لم يتغير شيء. إذا كان ملف .zip ففك ضغطه بمدير ملفات. ثم اختر استيراد حفظ › مجلد حفظ، واختر مجلد هذه اللعبة فقط ({}).
 newest	الأحدث
 When the phone gets hot	عندما يسخن الهاتف
 Change nothing	لا تغيّر شيئًا
