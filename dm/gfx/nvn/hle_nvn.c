@@ -210,6 +210,9 @@ static void nvn_api(int api[2]) {
     if (dm_sdk_ounce()) { api[0] = 231; if (!dm_sdk_nvn2_item(1, &api[1])) api[1] = g_devinfo2[1]; }
     // 3DECKER-NX: with the profile's nvn_own_minor, the older driver's own minor where its switch is read (Assassin's Creed III Remastered's launcher, SDK 5.4.0, takes 53.209 alone).
     // Every other game keeps the 313 it was checked with: SDK 5.3 to 8.2 hold 209 to 312, and about a hundred games that play today would be told another version
+    // The same key with SDK 0: 52.32. Minecraft: Story Mode (SDK 0.12.17) takes major 52 alone with minor >= 32, and stops at main+0x35ac5c with 55.15 and with 53.313 (#7316, #7952).
+    // Not for every SDK 0 game: no run tells what Cars 3 and Fate/EXTELLA, of the same SDK, take
+    else if (!m && DM_GAME_NVN_OWN_MINOR) { api[0] = 52; api[1] = 32; }
     else if (DM_SDK_OLD(m)) { int minor = DM_GAME_NVN_OWN_MINOR ? dm_sdk_nvn1_minor() : -1; api[0] = 53; api[1] = minor >= 0 ? minor : 313; }
     else { api[0] = g_devinfo[0]; api[1] = g_devinfo[1]; }
     LOG("[nvn] device API %d.%d (SDK %d%s)", api[0], api[1], m, dm_sdk_ounce() ? ", Switch 2" : "");

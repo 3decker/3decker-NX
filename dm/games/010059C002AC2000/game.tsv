@@ -11,5 +11,7 @@ romfs_marker	MCSM_nx_Minecraft108_ms.ttarch2
 mem_reserve	0x100000000
 mem_alias	0x10000000
 sys_resource	0x0
+# The renderer takes NVN 52 alone, minor 32 or later: SDK 0.12.17's own version, 52.32 (hle_nvn.c nvn_api).
+nvn_own_minor	on
 shader_groups	/=romfs
 shader_note	Minecraft: Story Mode - The Complete Adventure NVN shaders
