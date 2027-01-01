@@ -998,10 +998,16 @@ The guest address space, heaps, pools, virtual address memory and the allocators
   end would only join the range below the large object space (about 1 GB in all), so the largest range stays 1,546-1,580 MB. The 1,536 MB one has no fixed place:
   report 618 (New Super Mario Bros. U Deluxe) had it at `0x75980000-0xd5980000` with 887 MB as the largest range, and giving back all but its first 512 MB makes one of
   1,702 MB; reports 267 and 327 had it low, and there the largest stays 1,306-1,309 MB with a second range of about 1 GB.
-- **What the host does with it:** with `DM_A32_HEAP_FIT`, `region_tail_early` gives the end past 512 MB back before anything else is reserved, only when the largest range gets
-  larger, no page there was ever touched (pagemap) and the largest range is below 1,856 MB. The manifest stays as it is (the launcher and Prepare keep the large Java heap). ART
+- **What the host does with it:** `region_tail_early` gives the end past 512 MB back before anything else is reserved, only when the largest range gets
+  larger, no page there was ever touched (pagemap) and the largest range is below 1,696 MB (1,856 MB for a game with `DM_A32_HEAP_FIT`; up to 2.1.5 only for those). The manifest stays as it is (the launcher and Prepare keep the large Java heap). ART
   does not learn of it: it hands out regions from the lowest free one, and clears memory only up to the highest region in use, so it would reach that end only with a
   Java heap of hundreds of MB in the game's process. Luigi's Mansion 2 HD can also put its 342 MB transient pool in the second range (its README).
+- **The games without that option (2.1.6, read from the reports, not run on a phone):** report 7819, Rune Factory 4 Special on an AYN Thor: region space at `0x76880000-0xd6880000`, 902 MB as the
+  largest range, a region of 900 MB. The game asks `SetHeapSize` for 906 MB, two constants of its code added (690 MB at `main+0x19b3c0` and 216 MB at `main+0x19b5e0`), and stops when it is refused.
+  With the end given back the region is 1,684 MB. Report 6221, Ni no Kuni on a vivo V2361A (Android 16): a region space of 2,304 MB at `0x18000000`, 194 MB as the largest range and
+  `no room below 4 GB for the heap`; 1,792 MB with it. The same recovery ran in a published 2.0.3 on another Thor (report 4190: 1,681 MB instead of 907; Luigi's Mansion 2 HD drew
+  at 59.7 fps and stopped later for more memory than that). `t_a32_join` runs `region_tail_early` itself on these layouts and on random ones. It does not help where the region
+  space sits at `0x12c00000` (report 2201: Captain Toad asks for 1,824 MB and has 1,570) nor where the collector has none (reports 3376, 3377, 4016, 5629).
 - **It never ran in a published APK of 1.8.0 to 1.8.2 (report 1041):** `/proc/self/pagemap` has mode 0400 and belongs to root while a process is not dumpable, which is every app
   that is not debuggable, so the check said "cannot tell" and nothing was given back; a debuggable build does not show it. Reports of published versions have the line
   `file-backed pools: … pagemap not readable`. `a32_mem.c pagemap_open` sets `PR_SET_DUMPABLE` for the open alone and puts it back. When nothing is given back the log says why

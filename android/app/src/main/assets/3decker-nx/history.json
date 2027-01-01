@@ -5571,6 +5571,26 @@
    ]
   },
   {
+   "id": "2.1.6-memoria-32bit-juegos-sin-opcion",
+   "version": "2.1.6",
+   "date": "-",
+   "games": [
+    "010051D00E3A4000",
+    "0100E5600D446000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En algunos teléfonos (un AYN Thor, un vivo) estos juegos se cerraban al arrancar porque Android no dejaba un trozo de memoria bastante grande. Ahora la app recupera una parte que Android no usa. No hace falta prepararlos otra vez. Falta que alguien lo confirme en uno de esos teléfonos.",
+    "pt": "Em alguns celulares (um AYN Thor, um vivo) estes jogos fechavam ao abrir porque o Android não deixava um bloco de memória grande o bastante. Agora o app recupera uma parte que o Android não usa. Não é preciso prepará-los outra vez. Falta alguém confirmar em um desses celulares.",
+    "en": "On some phones (an AYN Thor, a vivo) these games closed at the start because Android left no piece of memory large enough. Now the app takes back a part that Android does not use. There is no need to prepare them again. Someone still has to confirm it on one of those phones."
+   },
+   "area": "crash"
+  },
+  {
    "id": "2.1.6-jugar-sin-mods-sala-local",
    "version": "2.1.6",
    "date": "-",

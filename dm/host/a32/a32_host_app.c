@@ -1038,15 +1038,17 @@ int a32_pack_is(const char *dir) {
     return yes;
 }
 
-/* 3DECKER-NX: for the games with DM_A32_HEAP_FIT: some AYN Thors (dalvik.vm.heapsize 768m) have ART's region space at 1,536 MB, which does not fit at its usual 300 MB and lies where
+/* 3DECKER-NX: some AYN Thors (dalvik.vm.heapsize 768m) have ART's region space at 1,536 MB, which does not fit at its usual 300 MB and lies where
    that boot put it. In report 618 it is 0x75980000-0xd5980000 and leaves 887 MB as the largest free range. Its unused end (a32_mem_region_tail) is given back when that
    makes the largest range larger: 1,702 MB there. With the space at its usual place (1,024 MB at 300 MB, every other report) nothing larger comes of it and nothing is done.
+   For every 32-bit game while that range is below HEAP_ENOUGH, up to 1,856 MB for those with DM_A32_HEAP_FIT: Rune Factory 4 Special asks for 906 MB by a constant of its code
+   and that Thor had 902 (report 7819); a vivo with a space of 2,304 MB had 194 MB left, and Ni no Kuni did not start (report 6221).
    1: the sentinel page was given back here */
 static int region_tail_early(void) {
-    const char *ft = getenv("DM_A32_HEAP_FIT"); if (!ft || !*ft || *ft == '0') return 0;
+    const char *ft = getenv("DM_A32_HEAP_FIT"); uint32_t enough = ft && *ft && *ft != '0' ? 0x74000000u : HEAP_ENOUGH;
     a32_gap g[256 + 2]; uint32_t lo, hi, was, now; int n = a32_mem_gaps(g, 256);
     if (n && a32_mem_has_sentinel()) g[n++] = (a32_gap){A32_ART_SENTINEL, A32_ART_SENTINEL + (uint32_t)sysconf(_SC_PAGESIZE)};   /* given back in any case, below */
-    if (!n || (was = a32_mem_largest_joined(g, n)) >= 0x74000000u) return 0;
+    if (!n || (was = a32_mem_largest_joined(g, n)) >= enough) return 0;
     const char *why;
     if (!a32_mem_region_tail(A32_ART_KEEP, &lo, &hi, &why)) { LOG("a32: nothing taken from Android's region space: %s", why); return 0; }
     g[n++] = (a32_gap){lo, hi};
