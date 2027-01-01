@@ -366,7 +366,15 @@ SWITCH_BINDING = [
 OPTION_SETTINGS = {'pso_async': 'DM_VK_PSO_ASYNC'}   # `recommend` settings that are one DM_ switch of the host: their recommend rows are ledgered as option rows
 OPTION_CLASSES, PATCH_CLASSES = ('choice', 'repair'), ('enhance', 'compat', 'repair')
 _PSO_ASYNC = "Background pipelines trade first-run stalls for draws skipped while their pipelines are made (vka_draw.c g_skip_warm); this game keeps what such draws would have made, so with them on its first run draws wrong until the pipeline cache is warm"
+_SUB_MERGE = {'class': 'choice', 'what': "up to 32 plain graphics submissions that already wait in the queue are replayed as one (vka_worker.c, DM_VK_SUB_MERGE=1), off by default",
+    'why': "a submission costs the replay time of its own, and these games send a great many a frame: fewer should raise the frame rate (estimated from players' logs, report #8055; not run on a phone in these games)"}
 OPTION_LEDGER = [   # (title ID, row, entry)
+    ('010009800203E000', 'DM_VK_SUB_MERGE', _SUB_MERGE),
+    ('010036B0034E4000', 'DM_VK_SUB_MERGE', _SUB_MERGE),
+    ('0100563010E0C000', 'DM_VK_SUB_MERGE', _SUB_MERGE),
+    ('010062E01FE0C000', 'DM_VK_SUB_MERGE', _SUB_MERGE),
+    ('01006FE013472000', 'DM_VK_SUB_MERGE', _SUB_MERGE),
+    ('0100AD10185F8000', 'DM_VK_SUB_MERGE', _SUB_MERGE),
     ('0100E5600EE8E000', 'pso_async=off', {'class': 'choice', 'what': 'Background pipelines off by default for this game (DM_VK_PSO_ASYNC=0): a pipeline the cache lacks is made on the frame',
      'why': 'the player\'s own Background pipelines setting; built aside, the first visit to the atelier showed a character alone in a black room (from nx2android #926; untested here)'}),
     ('01006BB00800A000', 'DM_VK_MIP_PREFIX', {'class': 'repair', 'what': "a texture that is the first levels of a longer one uses that one's image (vka_tex.c level_child), recommended on every driver",
