@@ -6411,8 +6411,8 @@ Could not save: the storage is read-only. Your last save is kept.	저장할 수 
 Nintendo DS games (.nds) do not run in this app.	Nintendo DS 게임(.nds)은 이 앱에서 실행되지 않아요.
 You can also pick an already extracted game's folder or its .nup file.	이미 추출한 게임 폴더나 .nup 파일도 선택할 수 있어요.
 Adding a Switch game	Switch 게임 추가
-Switch 2 games run in their own part of 3decker-NX, with their own list, settings and builds.	Switch 2 게임은 3decker-NX의 별도 영역에서 자체 목록, 설정, 빌드로 실행돼요.
-3decker-NX builds each Switch game for your phone the first time, then plays it.	3decker-NX는 Switch 게임마다 처음에 휴대폰용으로 빌드한 뒤 플레이해요.
+Switch 2 games run in their own part of 3decker-NX, with their own list, settings and builds.	Switch 2 게임은 3decker-NX의 별도 영역에서 자체 목록, 설정, 준비한 게임으로 실행돼요.
+3decker-NX builds each Switch game for your phone the first time, then plays it.	3decker-NX는 Switch 게임마다 처음에 휴대폰용으로 준비한 뒤 플레이해요.
 A game can be an .nsp, .nsz, .xci or .xcz, a .nup, or a dump folder.	게임은 .nsp, .nsz, .xci, .xcz, .nup 또는 덤프 폴더일 수 있어요.
 A folder with your .nup: tap + and choose the option for a folder. The app adds every game in it. A .nup is read where it is, so do not move or delete it.	.nup이 든 폴더: +를 탭하고 폴더 옵션을 고르세요. 앱이 그 안의 게임을 모두 추가해요. .nup은 있는 자리에서 읽으므로 옮기거나 삭제하지 마세요.
 A folder with your .nup: tap + and choose the game's .nup inside it. A .nup is read where it is, so do not move or delete it.	.nup이 든 폴더: +를 탭하고 그 안에서 게임의 .nup을 고르세요. .nup은 있는 자리에서 읽으므로 옮기거나 삭제하지 마세요.
@@ -6937,8 +6937,8 @@ Player {}. Optional. Open. Press L and R together on a controller to join.	플�
 Player {}. Optional. Open. Press L and R together on a controller to join, or play with touch.	플레이어 {}. 선택 사항. 비어 있음. 참가하려면 컨트롤러에서 L과 R을 함께 누르세요. 터치로 플레이할 수도 있어요.
 D-pad	방향 패드
 # Library and Prepare: lines the code puts together (Lang.sentences)
-Its preparation is up to date	빌드가 최신 상태예요
-Its preparation is up to date.	빌드가 최신 상태예요.
+Its preparation is up to date	준비가 최신 상태예요
+Its preparation is up to date.	준비가 최신 상태예요.
 Built with {}.	{}(으)로 빌드했어요.
 The build goes on if you leave the app.	앱을 나가도 준비는 계속돼요.
 Tap Retry to build again.	'재시도'를 탭하면 다시 준비해요.
@@ -7144,3 +7144,63 @@ Out of reach:\n{}	접근할 수 없음:\n{}
 Out of reach:\n{}\n\nThe other saves are in {}	접근할 수 없음:\n{}\n\n다른 저장 데이터는 {}에 있습니다
 Two graphics devices	그래픽 장치 두 개
 Keeps the two graphics devices this game makes apart, so that closing one does not stop the other. Untested. Restart the game to apply.	이 게임이 만드는 그래픽 장치 두 개를 따로 관리하여 하나를 닫아도 다른 하나가 멈추지 않게 합니다. 테스트되지 않았습니다. 적용하려면 게임을 다시 시작하세요.
+# 3DECKER-NX: the readiness check's details and notice, the saves folder's summaries, the storage list before it removes
+Vulkan 1.3 loader	Vulkan 1.3 로더
+Vulkan 1.3 GPU driver	Vulkan 1.3 GPU 드라이버
+Vulkan 1.1 loader	Vulkan 1.1 로더
+Vulkan 1.1 GPU driver	Vulkan 1.1 GPU 드라이버
+Android 10 or newer	Android 10 이상
+A graphics and compute queue	그래픽 및 컴퓨팅 큐
+Timeline semaphores	타임라인 세마포어
+Swapchain	스왑체인
+Memory map 2	메모리 맵 2
+Placed memory maps	placed 메모리 맵
+Texture tables (update after bind)	텍스처 테이블(update after bind)
+Texture tables (partially bound)	텍스처 테이블(partially bound)
+Texture tables (runtime arrays)	텍스처 테이블(runtime arrays)
+Shader draw parameters	셰이더 그리기 매개변수
+Compute shared memory	컴퓨팅 공유 메모리
+This device lacks it; this game needs it.	이 휴대폰에는 없는데, 이 게임에는 필요해요.
+Missing: this game runs without it, with less.	없음: 이 게임은 없어도 실행되지만 일부가 빠져요.
+({} not reported, needs {})	({} 정보 없음, {} 필요)
+({}: not reported, needs {})	({}: 정보 없음, {} 필요)
+(memory in GiB: not reported, needs {})	(메모리(GiB): 정보 없음, {} 필요)
+({} reports {}, needs {})	({} 현재 {}, {} 필요)
+({}: reports {}, needs {})	({}: 현재 {}, {} 필요)
+(memory in GiB: reports {}, needs {})	(메모리(GiB): 현재 {}, {} 필요)
+Games need it (the app itself runs on Android 12).	게임에 필요해요(앱 자체는 Android 12에서 실행돼요).
+{} runs games from Android 10.	{}은(는) Android 10부터 게임을 실행해요.
+{} runs games from Vulkan 1.1.	{}은(는) Vulkan 1.1부터 게임을 실행해요.
+{} runs games from Vulkan 1.1 (newer features through extensions).	{}은(는) Vulkan 1.1부터 게임을 실행해요(더 새로운 기능은 확장으로).
+The graphics replay is written for Vulkan 1.3.	앱의 그래픽은 Vulkan 1.3용으로 만들었어요.
+Everything is submitted to one such queue.	앱이 모든 작업을 이런 큐 하나로 보내요.
+The game's fences are built on them.	게임이 GPU를 기다릴 때 써요.
+Every render pass is recorded with it.	앱이 모든 화면을 이것으로 그려요.
+Without it no picture reaches the screen.	이것이 없으면 화면에 아무것도 나오지 않아요.
+Placed memory maps need it.	placed 메모리 맵에 필요해요.
+The game's GPU memory is mapped at the game's own addresses; without them nothing is drawn.	게임의 GPU 메모리가 정해진 자리에 있어야 해요. 없으면 아무것도 그려지지 않아요.
+The game's texture pools live in them.	게임의 텍스처가 여기에 들어가요.
+Memory: {} GiB as Android reports it.	메모리: Android 기준 {} GiB.
+Missing: {}.	없는 것: {}.
+This GPU's own driver has no placed memory maps, so nothing is drawn: the screen stays black while the game runs. The custom drivers the app can install are for Adreno GPUs only.	이 GPU의 자체 드라이버에는 placed 메모리 맵이 없어서 아무것도 그려지지 않아요: 게임이 실행되는 동안 화면이 검은색이에요. 앱이 설치할 수 있는 커스텀 드라이버는 Adreno GPU 전용이에요.
+This GPU's own driver has no placed memory maps, so nothing is drawn: the screen stays black while the game runs. The custom drivers the app can install are for Adreno GPUs only, so this phone cannot draw the game yet.	이 GPU의 자체 드라이버에는 placed 메모리 맵이 없어서 아무것도 그려지지 않아요: 게임이 실행되는 동안 화면이 검은색이에요. 앱이 설치할 수 있는 커스텀 드라이버는 Adreno GPU 전용이라, 이 휴대폰은 아직 이 게임을 표시할 수 없어요.
+With this GPU driver ({}) nothing is drawn: the screen stays black while the game runs. Pick a custom driver that has placed memory maps in Settings › GPU driver, or in the game's page › Graphics.	이 GPU 드라이버({})로는 아무것도 그려지지 않아요: 게임이 실행되는 동안 화면이 검은색이에요. 설정 › GPU 드라이버 또는 게임 페이지 › 그래픽에서 placed 메모리 맵을 지원하는 커스텀 드라이버를 선택하세요.
+With this GPU driver ({}) nothing is drawn: the screen stays black while the game runs. Pick System (the phone's own driver) in Settings › GPU driver, or in the game's page › Graphics.	이 GPU 드라이버({})로는 아무것도 그려지지 않아요: 게임이 실행되는 동안 화면이 검은색이에요. 설정 › GPU 드라이버 또는 게임 페이지 › 그래픽에서 시스템(휴대폰 자체 드라이버)을 선택하세요.
+The phone's own Mali driver has no placed memory maps, so nothing is drawn: the screen stays black while the game runs. Install a PanVK driver that has them (Settings › GPU driver › Add a driver) and pick it there, or in the game's page › Graphics.	휴대폰 자체 Mali 드라이버에는 placed 메모리 맵이 없어서 아무것도 그려지지 않아요: 게임이 실행되는 동안 화면이 검은색이에요. 이를 지원하는 PanVK 드라이버를 설치하고(설정 › GPU 드라이버 › 드라이버 추가) 거기 또는 게임 페이지 › 그래픽에서 선택하세요.
+The picked GPU driver ({}) did not load, so the phone's own Mali driver ran, and it has no placed memory maps: the screen stays black while the game runs. Try another PanVK build (Settings › GPU driver › Add a driver), there or in the game's page › Graphics.	선택한 GPU 드라이버({})를 불러오지 못해 휴대폰 자체 Mali 드라이버로 실행했는데, 여기에는 placed 메모리 맵이 없어요: 게임이 실행되는 동안 화면이 검은색이에요. 다른 PanVK 빌드를 써 보세요(설정 › GPU 드라이버 › 드라이버 추가). 거기 또는 게임 페이지 › 그래픽에서 선택할 수 있어요.
+With this GPU driver ({}) nothing is drawn: the screen stays black while the game runs. The phone's own Mali driver has no placed memory maps either. Pick a PanVK build that has them (Settings › GPU driver › Add a driver), there or in the game's page › Graphics.	이 GPU 드라이버({})로는 아무것도 그려지지 않아요: 게임이 실행되는 동안 화면이 검은색이에요. 휴대폰 자체 Mali 드라이버에도 placed 메모리 맵이 없어요. 이를 지원하는 PanVK 빌드를 선택하세요(설정 › GPU 드라이버 › 드라이버 추가). 거기 또는 게임 페이지 › 그래픽에서 선택할 수 있어요.
+The game may stop or draw wrongly. A custom GPU driver (Settings › GPU driver) may help.	게임이 멈추거나 화면이 잘못 그려질 수 있어요. 커스텀 GPU 드라이버(설정 › GPU 드라이버)가 도움이 될 수 있어요.
+The game may stop or draw wrongly.	게임이 멈추거나 화면이 잘못 그려질 수 있어요.
+Details are also in Settings › Readiness check.	자세한 내용은 설정 › 준비 상태 점검에도 있어요.
+Copied: {}. The old copies stay where they were: nothing was deleted.	복사함: {}. 이전 사본은 있던 곳에 그대로 있어요: 삭제한 것은 없어요.
+Already there, the same save: {}.	같은 세이브가 이미 있어요: {}.
+A different save in each place: {}. You choose next which one plays.	두 곳의 세이브가 서로 달라요: {}. 다음에 어느 것을 쓸지 골라요.
+A game with its own save folder (its Folders) keeps that one.	자체 세이브 폴더가 있는 게임('폴더'에서 지정)은 그 폴더를 계속 써요.
+Copied: {}. The save that was there is backed up: the game's Saves tab › Restore saves lists it.	복사함: {}. 거기에 있던 세이브는 백업했어요: 게임의 '세이브' 탭 › '세이브 복원'에서 볼 수 있어요.
+Not copied: {}. The saves folder was not changed. The one played until now is still where it was, and plays.	복사 안 함: {}. 세이브 폴더를 바꾸지 않았어요. 지금까지 쓰던 세이브는 그대로 있고 계속 플레이할 수 있어요.
+{} is running, or a backup or restore of its save is: stop it first. The saves folder was not changed.	{}이(가) 실행 중이거나 세이브를 백업 또는 복원하는 중이에요: 먼저 중지하세요. 세이브 폴더를 바꾸지 않았어요.
+{}'s two saves could not be compared ({}). The saves folder was not changed.	{}의 두 세이브를 비교하지 못했어요({}). 세이브 폴더를 바꾸지 않았어요.
+Remove {} data?	{} 데이터를 삭제할까요?
+{} in all. This cannot be undone. Saves are never removed.	모두 {}. 되돌릴 수 없어요. 세이브는 삭제하지 않아요.
+{} in all. This cannot be undone. The game stays in your list; Play then needs Prepare again (or Import pack…). Your saves stay.	모두 {}. 되돌릴 수 없어요. 게임은 목록에 남아요. 다시 플레이하려면 '다시 준비'(또는 '팩 가져오기…')를 탭하세요. 세이브는 남아요.
+{} is damaged: several of the game's files are only zeros, because the copy was cut. The game may open and close later. Copy it again from the original.	{}이(가) 손상됐어요: 게임 파일 여러 개가 0으로만 돼 있어요. 복사가 잘렸기 때문이에요. 게임이 열린 뒤 나중에 닫힐 수 있어요. 원본에서 다시 복사하세요.

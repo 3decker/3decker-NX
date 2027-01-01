@@ -59,6 +59,34 @@ class PlayerWords(unittest.TestCase):
             rows = dict(r[:2] for r in self.rows(TABLES / (lang + '.tsv')))
             self.assertEqual([p for p in sorted(english) if not rows.get(p) or rows[p] == p], [], lang)
 
+    def test_long_composed_texts_ask_for_their_words(self):
+        """The readiness check's notice and details, the saves folder's summaries and the storage list: put together while the app runs, over 600 characters at times"""
+        app = JAVA / 'dev/nxnative/android'
+        game, saves, storage = ((app / f).read_text(encoding='utf-8') for f in ('GameActivity.java', 'DefaultSaves.java', 'StorageUi.java'))
+        self.assertIn('Lang.format(this, "Missing: {}.", titles) + dev.peanuts.ui.Lang.any(this, m.substring(1))', game)
+        self.assertEqual(game.count('append(line(a, c))'), 2)
+        self.assertEqual(saves.count('.setMessage(dev.peanuts.ui.Lang.any(a, s.toString()))'), 2)
+        self.assertIn('confirmDanger(a, title, dev.peanuts.ui.Lang.any(a, m.toString())', storage)
+        ready = (app / 'Readiness.java').read_text(encoding='utf-8')
+        keys = {'This device lacks it; this game needs it.', 'Missing: this game runs without it, with less.', '({} not reported, needs {})', '({} reports {}, needs {})', '({}: not reported, needs {})', '({}: reports {}, needs {})', '(memory in GiB: not reported, needs {})', '(memory in GiB: reports {}, needs {})', 'Missing: {}.'}
+        for what in re.findall(r'new Req\(true, "[^"]+", "[^"]+", "([^"+]+)"\)', ready):
+            title, why = what.split(': ', 1)
+            keys |= {title, why[0].upper() + why[1:] + '.'}
+        self.assertGreater(len(keys), 20)
+        for table in sorted(TABLES.glob('*.tsv')):
+            self.assertEqual(sorted(keys - {r[0] for r in self.rows(table)}), [], table.name)
+
+    def test_marks_stay_on_the_screen(self):
+        """What is copied or shared from a page goes without the direction characters Arabic texts have on the screen; the readiness report goes in English, as the check wrote it"""
+        for f in sorted(JAVA.rglob('*.java')):   # a new place that copies a page's text has to ask for the plain one
+            for n, line in enumerate(f.read_text(encoding='utf-8').split('\n'), 1):
+                if re.search(r'newPlainText\(|EXTRA_TEXT,', line) and re.search(r'getText\(\)|Lang\.|\bt\(a, "', line):
+                    self.assertIn('ArabicText.plain(', line, f'{f.name}:{n}')
+        self.assertIn('EXTRA_TEXT, dev.peanuts.ui.ArabicText.plain(text)', (JAVA / 'dev/nxnative/android/CommunitySettings.java').read_text(encoding='utf-8'))
+        self.assertIn('setCustomSelectionActionModeCallback(new PlainCopy(t))', (JAVA / 'dev/peanuts/ui/Rtl.java').read_text(encoding='utf-8'))
+        ready = (JAVA / 'dev/nxnative/android/Readiness.java').read_text(encoding='utf-8')
+        self.assertNotIn('shown(', ready[ready.index('static String report('):])
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -307,7 +307,7 @@ public final class DefaultSaves {
                 if (!done.isEmpty()) s.append("Copied: ").append(String.join(", ", done)).append(". The save that was there is backed up: the game's Saves tab › Restore saves lists it.");
                 if (!failed.isEmpty()) s.append(s.length() > 0 ? "\n\n" : "").append("Not copied: ").append(String.join("; ", failed))
                         .append(". ").append(NOT_CHANGED).append(" The one played until now is still where it was, and plays.");
-                new dev.peanuts.ui.Sheet(a).setTitle("Saves folder").setMessage(s).setPositiveButton("OK", null).setOnDismissListener(x -> after.accept(ok)).show();
+                new dev.peanuts.ui.Sheet(a).setTitle("Saves folder").setMessage(dev.peanuts.ui.Lang.any(a, s.toString())).setPositiveButton("OK", null).setOnDismissListener(x -> after.accept(ok)).show();
             });
         }, "nx-save-folder-chosen").start();
     }
@@ -448,6 +448,6 @@ public final class DefaultSaves {
             }
             s.append("\n\nA game with its own save folder (its Folders) keeps that one.");
         }
-        return new dev.peanuts.ui.Sheet(a).setTitle(r.stop != null ? "Saves folder not changed" : to != null ? "Saves folder set" : "Saves folder turned off").setMessage(s);
+        return new dev.peanuts.ui.Sheet(a).setTitle(r.stop != null ? "Saves folder not changed" : to != null ? "Saves folder set" : "Saves folder turned off").setMessage(dev.peanuts.ui.Lang.any(a, s.toString()));   // asked for here: with many games it passes the 600 characters Lang translates on the screen
     }
 }

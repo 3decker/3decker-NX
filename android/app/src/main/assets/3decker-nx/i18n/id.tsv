@@ -7140,3 +7140,63 @@ Out of reach:\n{}	Tidak dapat dijangkau:\n{}
 Out of reach:\n{}\n\nThe other saves are in {}	Tidak dapat dijangkau:\n{}\n\nSimpanan lainnya ada di {}
 Two graphics devices	Dua perangkat grafis
 Keeps the two graphics devices this game makes apart, so that closing one does not stop the other. Untested. Restart the game to apply.	Memisahkan dua perangkat grafis yang dibuat game ini, agar menutup yang satu tidak menghentikan yang lain. Belum diuji. Mulai ulang game untuk menerapkannya.
+# 3DECKER-NX: the readiness check's details and notice, the saves folder's summaries, the storage list before it removes
+Vulkan 1.3 loader	Loader Vulkan 1.3
+Vulkan 1.3 GPU driver	Driver GPU dengan Vulkan 1.3
+Vulkan 1.1 loader	Loader Vulkan 1.1
+Vulkan 1.1 GPU driver	Driver GPU dengan Vulkan 1.1
+Android 10 or newer	Android 10 atau lebih baru
+A graphics and compute queue	Antrean grafis dan komputasi
+Timeline semaphores	Timeline semaphore
+Swapchain	Rantai gambar (swapchain)
+Memory map 2	Peta memori 2
+Placed memory maps	Placed memory map
+Texture tables (update after bind)	Tabel tekstur (update after bind)
+Texture tables (partially bound)	Tabel tekstur (partially bound)
+Texture tables (runtime arrays)	Tabel tekstur (runtime arrays)
+Shader draw parameters	Parameter gambar shader
+Compute shared memory	Memori bersama komputasi
+This device lacks it; this game needs it.	HP ini tidak punya, padahal game ini membutuhkannya.
+Missing: this game runs without it, with less.	Tidak ada: game ini tetap jalan tanpanya, tapi dengan kekurangan.
+({} not reported, needs {})	({} tidak dilaporkan, perlu {})
+({}: not reported, needs {})	({}: tidak dilaporkan, perlu {})
+(memory in GiB: not reported, needs {})	(memori dalam GiB: tidak dilaporkan, perlu {})
+({} reports {}, needs {})	({} melaporkan {}, perlu {})
+({}: reports {}, needs {})	({}: melaporkan {}, perlu {})
+(memory in GiB: reports {}, needs {})	(memori dalam GiB: melaporkan {}, perlu {})
+Games need it (the app itself runs on Android 12).	Game membutuhkannya (aplikasinya sendiri jalan di Android 12).
+{} runs games from Android 10.	{} menjalankan game mulai Android 10.
+{} runs games from Vulkan 1.1.	{} menjalankan game mulai Vulkan 1.1.
+{} runs games from Vulkan 1.1 (newer features through extensions).	{} menjalankan game mulai Vulkan 1.1 (fitur yang lebih baru lewat ekstensi).
+The graphics replay is written for Vulkan 1.3.	Grafis aplikasi ini dibuat untuk Vulkan 1.3.
+Everything is submitted to one such queue.	Aplikasi mengirim semuanya lewat satu antrean seperti ini.
+The game's fences are built on them.	Game memakainya untuk menunggu GPU.
+Every render pass is recorded with it.	Aplikasi menggambar semuanya dengan ini.
+Without it no picture reaches the screen.	Tanpa ini tidak ada gambar yang sampai ke layar.
+Placed memory maps need it.	Placed memory map membutuhkannya.
+The game's GPU memory is mapped at the game's own addresses; without them nothing is drawn.	Game butuh memori GPU-nya di tempat yang tetap; tanpa ini tidak ada yang digambar.
+The game's texture pools live in them.	Tekstur game disimpan di dalamnya.
+Memory: {} GiB as Android reports it.	Memori: {} GiB menurut Android.
+Missing: {}.	Tidak ada: {}.
+This GPU's own driver has no placed memory maps, so nothing is drawn: the screen stays black while the game runs. The custom drivers the app can install are for Adreno GPUs only.	Driver bawaan GPU ini tidak punya placed memory map, jadi tidak ada yang digambar: layar tetap hitam selama game jalan. Driver kustom yang bisa dipasang aplikasi hanya untuk GPU Adreno.
+This GPU's own driver has no placed memory maps, so nothing is drawn: the screen stays black while the game runs. The custom drivers the app can install are for Adreno GPUs only, so this phone cannot draw the game yet.	Driver bawaan GPU ini tidak punya placed memory map, jadi tidak ada yang digambar: layar tetap hitam selama game jalan. Driver kustom yang bisa dipasang aplikasi hanya untuk GPU Adreno, jadi HP ini belum bisa menampilkan game ini.
+With this GPU driver ({}) nothing is drawn: the screen stays black while the game runs. Pick a custom driver that has placed memory maps in Settings › GPU driver, or in the game's page › Graphics.	Dengan driver GPU ini ({}) tidak ada yang digambar: layar tetap hitam selama game jalan. Pilih driver kustom yang punya placed memory map di Pengaturan › Driver GPU, atau di halaman game › Grafis.
+With this GPU driver ({}) nothing is drawn: the screen stays black while the game runs. Pick System (the phone's own driver) in Settings › GPU driver, or in the game's page › Graphics.	Dengan driver GPU ini ({}) tidak ada yang digambar: layar tetap hitam selama game jalan. Pilih Sistem (driver bawaan HP) di Pengaturan › Driver GPU, atau di halaman game › Grafis.
+The phone's own Mali driver has no placed memory maps, so nothing is drawn: the screen stays black while the game runs. Install a PanVK driver that has them (Settings › GPU driver › Add a driver) and pick it there, or in the game's page › Graphics.	Driver Mali bawaan HP tidak punya placed memory map, jadi tidak ada yang digambar: layar tetap hitam selama game jalan. Pasang driver PanVK yang punya (Pengaturan › Driver GPU › Tambah driver) lalu pilih di sana, atau di halaman game › Grafis.
+The picked GPU driver ({}) did not load, so the phone's own Mali driver ran, and it has no placed memory maps: the screen stays black while the game runs. Try another PanVK build (Settings › GPU driver › Add a driver), there or in the game's page › Graphics.	Driver GPU yang dipilih ({}) tidak termuat, jadi driver Mali bawaan HP yang dipakai, dan itu tidak punya placed memory map: layar tetap hitam selama game jalan. Coba build PanVK lain (Pengaturan › Driver GPU › Tambah driver), di sana atau di halaman game › Grafis.
+With this GPU driver ({}) nothing is drawn: the screen stays black while the game runs. The phone's own Mali driver has no placed memory maps either. Pick a PanVK build that has them (Settings › GPU driver › Add a driver), there or in the game's page › Graphics.	Dengan driver GPU ini ({}) tidak ada yang digambar: layar tetap hitam selama game jalan. Driver Mali bawaan HP juga tidak punya placed memory map. Pilih build PanVK yang punya (Pengaturan › Driver GPU › Tambah driver), di sana atau di halaman game › Grafis.
+The game may stop or draw wrongly. A custom GPU driver (Settings › GPU driver) may help.	Game mungkin berhenti atau salah gambar. Driver GPU kustom (Pengaturan › Driver GPU) bisa membantu.
+The game may stop or draw wrongly.	Game mungkin berhenti atau salah gambar.
+Details are also in Settings › Readiness check.	Detailnya juga ada di Pengaturan › Cek kesiapan.
+Copied: {}. The old copies stay where they were: nothing was deleted.	Disalin: {}. Salinan lama tetap di tempatnya: tidak ada yang dihapus.
+Already there, the same save: {}.	Simpanan yang sama sudah ada di sana: {}.
+A different save in each place: {}. You choose next which one plays.	Ada simpanan berbeda di tiap tempat: {}. Setelah ini kamu memilih mana yang dipakai.
+A game with its own save folder (its Folders) keeps that one.	Game yang punya folder simpanan sendiri (di Folder-nya) tetap memakainya.
+Copied: {}. The save that was there is backed up: the game's Saves tab › Restore saves lists it.	Disalin: {}. Simpanan yang tadinya di sana sudah dicadangkan: lihat tab Simpanan game › Pulihkan simpanan.
+Not copied: {}. The saves folder was not changed. The one played until now is still where it was, and plays.	Tidak disalin: {}. Folder simpanan tidak diubah. Simpanan yang kamu pakai selama ini masih di tempatnya dan bisa dimainkan.
+{} is running, or a backup or restore of its save is: stop it first. The saves folder was not changed.	{} sedang jalan, atau simpanannya sedang dicadangkan atau dipulihkan: hentikan dulu. Folder simpanan tidak diubah.
+{}'s two saves could not be compared ({}). The saves folder was not changed.	Dua simpanan {} tidak bisa dibandingkan ({}). Folder simpanan tidak diubah.
+Remove {} data?	Hapus data {}?
+{} in all. This cannot be undone. Saves are never removed.	Total {}. Ini tidak bisa dibatalkan. Simpanan tidak pernah dihapus.
+{} in all. This cannot be undone. The game stays in your list; Play then needs Prepare again (or Import pack…). Your saves stay.	Total {}. Ini tidak bisa dibatalkan. Game tetap ada di daftarmu; untuk memainkannya nanti, ketuk Siapkan ulang (atau Impor paket…). Simpananmu tetap ada.
+{} is damaged: several of the game's files are only zeros, because the copy was cut. The game may open and close later. Copy it again from the original.	{} rusak: beberapa file game hanya berisi nol, karena salinannya terpotong. Game mungkin terbuka lalu tertutup. Salin lagi dari aslinya.

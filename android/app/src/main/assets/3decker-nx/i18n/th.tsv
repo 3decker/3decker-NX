@@ -5095,7 +5095,7 @@ There is no cheat file in the {}. Cheats are text files in Atmosphère or emulat
 With Atmosphère or emulator folders, or a mod's	มีโฟลเดอร์ Atmosphère หรืออีมูเลเตอร์ หรือของม็อด
 This {} was converted by an earlier version of the app, or copied without its record, so its mod kit cannot update it. Add the download from the mod's own site once more, its zip or the folder it unpacks to, not a converted copy. The new one takes its place, with the same switch and place in the order.	{}นี้แปลงโดยแอปรุ่นก่อน หรือคัดลอกโดยไม่มีบันทึก ชุดม็อดจึงอัปเดตไม่ได้ เพิ่มไฟล์ดาวน์โหลดจากเว็บของม็อดเองอีกครั้ง คือ zip หรือโฟลเดอร์ที่แตกได้ ไม่ใช่สำเนาที่แปลงแล้ว อันใหม่จะแทนที่ พร้อมสวิตช์และตำแหน่งในลำดับเดิม
 An unsigned build kit is a kit file no official kits release names, from someone else or made by you. The project has not checked it. It can make that game build or play wrongly. It cannot bring code or code patches, but it can change where the app's own hooks sit in that game's code, for that game only. Each kit file asks before it is used, and games that use one say Unsigned kit on their card, their page and in their logs.	ชุดเตรียมเกมที่ไม่ลงนามคือไฟล์ชุดที่ไม่มีรุ่นเผยแพร่ทางการระบุ จากคนอื่นหรือคุณสร้างเอง โปรเจกต์ยังไม่ได้ตรวจ อาจทำให้เกมเตรียมหรือเล่นผิด มันนำโค้ดหรือแพตช์โค้ดมาไม่ได้ แต่เปลี่ยนตำแหน่ง hook ของแอปในโค้ดของเกมนั้นได้ เฉพาะเกมนั้น ไฟล์ชุดแต่ละไฟล์จะถามก่อนใช้ และเกมที่ใช้จะบอกว่า ชุดไม่ลงนาม บนการ์ด หน้าเกม และ log
-Download {} on another device, copy it to this one, then pick it here. It is in the kits release on GitHub: Open that page.	ดาวน์โหลด {} บนเครื่องอื่น คัดลอกมาเครื่องนี้ แล้วเลือกที่นี่ อยู่ในรุ่นเผยแพร่ชุดบิลด์บน GitHub: เปิดหน้านั้น
+Download {} on another device, copy it to this one, then pick it here. It is in the kits release on GitHub: Open that page.	ดาวน์โหลด {} บนเครื่องอื่น คัดลอกมาเครื่องนี้ แล้วเลือกที่นี่ อยู่ในรุ่นเผยแพร่ชุดเตรียมเกมบน GitHub: เปิดหน้านั้น
 {} comes from its makers' site, {}. Download it there, then open the download with Add mod, or share it with 3decker-NX.	{} มาจากเว็บของผู้สร้าง {} ดาวน์โหลดที่นั่น แล้วเปิดด้วย เพิ่มม็อด หรือแชร์ให้ 3decker-NX
 The app is smaller now: it no longer carries the shader lists of all games. A new build needs the game's build kit, a small file from the kits release on GitHub.	ตอนนี้แอปเล็กลง: ไม่พกรายการเชเดอร์ของทุกเกมแล้ว การเตรียมใหม่ต้องใช้ชุดเตรียมเกมของเกม ไฟล์เล็กจากรุ่นเผยแพร่ชุดเตรียมเกมบน GitHub
 
@@ -6411,8 +6411,8 @@ Could not save: the storage is read-only. Your last save is kept.	บันท�
 Nintendo DS games (.nds) do not run in this app.	เกม Nintendo DS (.nds) รันในแอปนี้ไม่ได้
 You can also pick an already extracted game's folder or its .nup file.	เลือกโฟลเดอร์ของเกมที่แตกแล้วหรือไฟล์ .nup ของมันก็ได้
 Adding a Switch game	การเพิ่มเกม Switch
-Switch 2 games run in their own part of 3decker-NX, with their own list, settings and builds.	เกม Switch 2 รันในส่วนของตัวเองของ 3decker-NX พร้อมรายการ การตั้งค่า และบิลด์ของตัวเอง
-3decker-NX builds each Switch game for your phone the first time, then plays it.	3decker-NX บิลด์เกม Switch แต่ละเกมสำหรับโทรศัพท์ของคุณในครั้งแรก แล้วเล่น
+Switch 2 games run in their own part of 3decker-NX, with their own list, settings and builds.	เกม Switch 2 รันในส่วนของตัวเองของ 3decker-NX พร้อมรายการ การตั้งค่า และเกมที่เตรียมของตัวเอง
+3decker-NX builds each Switch game for your phone the first time, then plays it.	3decker-NX เตรียมเกม Switch แต่ละเกมสำหรับโทรศัพท์ของคุณในครั้งแรก แล้วเล่น
 A game can be an .nsp, .nsz, .xci or .xcz, a .nup, or a dump folder.	เกมเป็น .nsp, .nsz, .xci หรือ .xcz, .nup หรือโฟลเดอร์ดัมพ์ก็ได้
 A folder with your .nup: tap + and choose the option for a folder. The app adds every game in it. A .nup is read where it is, so do not move or delete it.	โฟลเดอร์ที่มี .nup ของคุณ: แตะ + แล้วเลือกตัวเลือกโฟลเดอร์ แอปจะเพิ่มทุกเกมที่อยู่ข้างใน แอปอ่าน .nup จากที่เดิม จึงอย่าย้ายหรือลบ
 A folder with your .nup: tap + and choose the game's .nup inside it. A .nup is read where it is, so do not move or delete it.	โฟลเดอร์ที่มี .nup ของคุณ: แตะ + แล้วเลือก .nup ของเกมที่อยู่ข้างใน แอปอ่าน .nup จากที่เดิม จึงอย่าย้ายหรือลบ
@@ -6937,8 +6937,8 @@ Player {}. Optional. Open. Press L and R together on a controller to join.	ผ�
 Player {}. Optional. Open. Press L and R together on a controller to join, or play with touch.	ผู้เล่น {} ไม่บังคับ ว่าง กด L และ R พร้อมกันบนคอนโทรลเลอร์เพื่อเข้าร่วม หรือเล่นด้วยการสัมผัส
 D-pad	ปุ่มทิศทาง (D-pad)
 # Library and Prepare: lines the code puts together (Lang.sentences)
-Its preparation is up to date	บิลด์เป็นปัจจุบันแล้ว
-Its preparation is up to date.	บิลด์เป็นปัจจุบันแล้ว
+Its preparation is up to date	การเตรียมเป็นปัจจุบันแล้ว
+Its preparation is up to date.	การเตรียมเป็นปัจจุบันแล้ว
 Built with {}.	บิลด์ด้วย {}
 The build goes on if you leave the app.	การเตรียมดำเนินต่อแม้คุณออกจากแอป
 Tap Retry to build again.	แตะ ลองใหม่ เพื่อเตรียมอีกครั้ง
@@ -7144,3 +7144,63 @@ Out of reach:\n{}	เข้าถึงไม่ได้:\n{}
 Out of reach:\n{}\n\nThe other saves are in {}	เข้าถึงไม่ได้:\n{}\n\nเซฟอื่นอยู่ใน {}
 Two graphics devices	อุปกรณ์กราฟิกสองตัว
 Keeps the two graphics devices this game makes apart, so that closing one does not stop the other. Untested. Restart the game to apply.	แยกอุปกรณ์กราฟิกสองตัวที่เกมนี้สร้างออกจากกัน เพื่อให้การปิดตัวหนึ่งไม่ทำให้อีกตัวหยุด ยังไม่ได้ทดสอบ เริ่มเกมใหม่เพื่อใช้
+# 3DECKER-NX: the readiness check's details and notice, the saves folder's summaries, the storage list before it removes
+Vulkan 1.3 loader	ตัวโหลด Vulkan 1.3
+Vulkan 1.3 GPU driver	ไดรเวอร์ GPU ที่มี Vulkan 1.3
+Vulkan 1.1 loader	ตัวโหลด Vulkan 1.1
+Vulkan 1.1 GPU driver	ไดรเวอร์ GPU ที่มี Vulkan 1.1
+Android 10 or newer	Android 10 หรือใหม่กว่า
+A graphics and compute queue	คิวกราฟิกและการประมวลผล
+Timeline semaphores	Timeline semaphore
+Swapchain	Swapchain
+Memory map 2	Memory map 2
+Placed memory maps	Placed memory maps
+Texture tables (update after bind)	ตารางเท็กซ์เจอร์ (update after bind)
+Texture tables (partially bound)	ตารางเท็กซ์เจอร์ (partially bound)
+Texture tables (runtime arrays)	ตารางเท็กซ์เจอร์ (runtime arrays)
+Shader draw parameters	พารามิเตอร์การวาดของเชเดอร์
+Compute shared memory	หน่วยความจำร่วมของการประมวลผล
+This device lacks it; this game needs it.	โทรศัพท์นี้ไม่มี แต่เกมนี้ต้องใช้
+Missing: this game runs without it, with less.	ไม่มี: เกมนี้เล่นได้โดยไม่มีสิ่งนี้ แต่บางอย่างจะขาดไป
+({} not reported, needs {})	({} ไม่มีข้อมูล ต้องใช้ {})
+({}: not reported, needs {})	({}: ไม่มีข้อมูล ต้องใช้ {})
+(memory in GiB: not reported, needs {})	(หน่วยความจำเป็น GiB: ไม่มีข้อมูล ต้องใช้ {})
+({} reports {}, needs {})	({} มี {} ต้องใช้ {})
+({}: reports {}, needs {})	({}: มี {} ต้องใช้ {})
+(memory in GiB: reports {}, needs {})	(หน่วยความจำเป็น GiB: มี {} ต้องใช้ {})
+Games need it (the app itself runs on Android 12).	เกมต้องใช้ (ตัวแอปเองใช้ได้บน Android 12)
+{} runs games from Android 10.	{} รันเกมได้ตั้งแต่ Android 10
+{} runs games from Vulkan 1.1.	{} รันเกมได้ตั้งแต่ Vulkan 1.1
+{} runs games from Vulkan 1.1 (newer features through extensions).	{} รันเกมได้ตั้งแต่ Vulkan 1.1 (ความสามารถใหม่กว่าผ่านส่วนขยาย)
+The graphics replay is written for Vulkan 1.3.	กราฟิกของแอปทำมาสำหรับ Vulkan 1.3
+Everything is submitted to one such queue.	แอปส่งทุกอย่างผ่านคิวแบบนี้คิวเดียว
+The game's fences are built on them.	เกมใช้สิ่งนี้เพื่อรอ GPU
+Every render pass is recorded with it.	แอปวาดทุกอย่างด้วยสิ่งนี้
+Without it no picture reaches the screen.	ถ้าไม่มี จะไม่มีภาพขึ้นจอ
+Placed memory maps need it.	Placed memory maps ต้องใช้สิ่งนี้
+The game's GPU memory is mapped at the game's own addresses; without them nothing is drawn.	เกมต้องมีหน่วยความจำ GPU อยู่ในตำแหน่งที่กำหนด ถ้าไม่มี จะไม่วาดอะไรเลย
+The game's texture pools live in them.	เท็กซ์เจอร์ของเกมเก็บไว้ในนี้
+Memory: {} GiB as Android reports it.	หน่วยความจำ: {} GiB ตามที่ Android รายงาน
+Missing: {}.	สิ่งที่ขาด: {}
+This GPU's own driver has no placed memory maps, so nothing is drawn: the screen stays black while the game runs. The custom drivers the app can install are for Adreno GPUs only.	ไดรเวอร์ของ GPU นี้เองไม่มี placed memory maps จึงไม่วาดอะไรเลย: จอจะดำขณะเกมทำงาน ไดรเวอร์แบบกำหนดเองที่แอปติดตั้งได้มีไว้สำหรับ GPU Adreno เท่านั้น
+This GPU's own driver has no placed memory maps, so nothing is drawn: the screen stays black while the game runs. The custom drivers the app can install are for Adreno GPUs only, so this phone cannot draw the game yet.	ไดรเวอร์ของ GPU นี้เองไม่มี placed memory maps จึงไม่วาดอะไรเลย: จอจะดำขณะเกมทำงาน ไดรเวอร์แบบกำหนดเองที่แอปติดตั้งได้มีไว้สำหรับ GPU Adreno เท่านั้น โทรศัพท์นี้จึงยังแสดงเกมนี้ไม่ได้
+With this GPU driver ({}) nothing is drawn: the screen stays black while the game runs. Pick a custom driver that has placed memory maps in Settings › GPU driver, or in the game's page › Graphics.	ไดรเวอร์ GPU นี้ ({}) ไม่วาดอะไรเลย: จอจะดำขณะเกมทำงาน เลือกไดรเวอร์แบบกำหนดเองที่มี placed memory maps ใน การตั้งค่า › ไดรเวอร์ GPU หรือในหน้าเกม › กราฟิก
+With this GPU driver ({}) nothing is drawn: the screen stays black while the game runs. Pick System (the phone's own driver) in Settings › GPU driver, or in the game's page › Graphics.	ไดรเวอร์ GPU นี้ ({}) ไม่วาดอะไรเลย: จอจะดำขณะเกมทำงาน เลือก ระบบ (ไดรเวอร์ของโทรศัพท์เอง) ใน การตั้งค่า › ไดรเวอร์ GPU หรือในหน้าเกม › กราฟิก
+The phone's own Mali driver has no placed memory maps, so nothing is drawn: the screen stays black while the game runs. Install a PanVK driver that has them (Settings › GPU driver › Add a driver) and pick it there, or in the game's page › Graphics.	ไดรเวอร์ Mali ของโทรศัพท์เองไม่มี placed memory maps จึงไม่วาดอะไรเลย: จอจะดำขณะเกมทำงาน ติดตั้งไดรเวอร์ PanVK ที่มี (การตั้งค่า › ไดรเวอร์ GPU › เพิ่มไดรเวอร์) แล้วเลือกที่นั่น หรือในหน้าเกม › กราฟิก
+The picked GPU driver ({}) did not load, so the phone's own Mali driver ran, and it has no placed memory maps: the screen stays black while the game runs. Try another PanVK build (Settings › GPU driver › Add a driver), there or in the game's page › Graphics.	ไดรเวอร์ GPU ที่เลือก ({}) โหลดไม่ได้ จึงใช้ไดรเวอร์ Mali ของโทรศัพท์เอง ซึ่งไม่มี placed memory maps: จอจะดำขณะเกมทำงาน ลอง PanVK บิลด์อื่น (การตั้งค่า › ไดรเวอร์ GPU › เพิ่มไดรเวอร์) ที่นั่นหรือในหน้าเกม › กราฟิก
+With this GPU driver ({}) nothing is drawn: the screen stays black while the game runs. The phone's own Mali driver has no placed memory maps either. Pick a PanVK build that has them (Settings › GPU driver › Add a driver), there or in the game's page › Graphics.	ไดรเวอร์ GPU นี้ ({}) ไม่วาดอะไรเลย: จอจะดำขณะเกมทำงาน ไดรเวอร์ Mali ของโทรศัพท์เองก็ไม่มี placed memory maps เลือก PanVK บิลด์ที่มี (การตั้งค่า › ไดรเวอร์ GPU › เพิ่มไดรเวอร์) ที่นั่นหรือในหน้าเกม › กราฟิก
+The game may stop or draw wrongly. A custom GPU driver (Settings › GPU driver) may help.	เกมอาจหยุดหรือวาดผิด ไดรเวอร์ GPU แบบกำหนดเอง (การตั้งค่า › ไดรเวอร์ GPU) อาจช่วยได้
+The game may stop or draw wrongly.	เกมอาจหยุดหรือวาดผิด
+Details are also in Settings › Readiness check.	รายละเอียดอยู่ใน การตั้งค่า › ตรวจความพร้อม ด้วย
+Copied: {}. The old copies stay where they were: nothing was deleted.	คัดลอกแล้ว: {} สำเนาเก่ายังอยู่ที่เดิม: ไม่มีอะไรถูกลบ
+Already there, the same save: {}.	มีเซฟเดียวกันอยู่แล้ว: {}
+A different save in each place: {}. You choose next which one plays.	เซฟแต่ละที่ไม่เหมือนกัน: {} ต่อไปคุณเลือกว่าจะใช้อันไหน
+A game with its own save folder (its Folders) keeps that one.	เกมที่มีโฟลเดอร์เซฟของตัวเอง (ใน โฟลเดอร์ ของเกม) ยังใช้อันนั้น
+Copied: {}. The save that was there is backed up: the game's Saves tab › Restore saves lists it.	คัดลอกแล้ว: {} เซฟที่อยู่ที่นั่นสำรองไว้แล้ว: ดูในแท็บ เซฟ ของเกม › กู้คืนเซฟ
+Not copied: {}. The saves folder was not changed. The one played until now is still where it was, and plays.	ไม่ได้คัดลอก: {} ไม่ได้เปลี่ยนโฟลเดอร์เซฟ เซฟที่ใช้มาตลอดยังอยู่ที่เดิมและเล่นได้
+{} is running, or a backup or restore of its save is: stop it first. The saves folder was not changed.	{} กำลังทำงาน หรือกำลังสำรองหรือกู้คืนเซฟของเกมนี้: หยุดก่อน ไม่ได้เปลี่ยนโฟลเดอร์เซฟ
+{}'s two saves could not be compared ({}). The saves folder was not changed.	เทียบเซฟสองอันของ {} ไม่ได้ ({}) ไม่ได้เปลี่ยนโฟลเดอร์เซฟ
+Remove {} data?	ลบข้อมูลของ {} ไหม
+{} in all. This cannot be undone. Saves are never removed.	รวม {} ย้อนกลับไม่ได้ เซฟไม่เคยถูกลบ
+{} in all. This cannot be undone. The game stays in your list; Play then needs Prepare again (or Import pack…). Your saves stay.	รวม {} ย้อนกลับไม่ได้ เกมยังอยู่ในรายการของคุณ ถ้าจะเล่นทีหลัง แตะ เตรียมใหม่ (หรือ นำเข้าแพ็ก…) เซฟของคุณยังอยู่
+{} is damaged: several of the game's files are only zeros, because the copy was cut. The game may open and close later. Copy it again from the original.	{} เสียหาย: ไฟล์ของเกมหลายไฟล์มีแต่ศูนย์ เพราะการคัดลอกถูกตัด เกมอาจเปิดแล้วปิดภายหลัง คัดลอกใหม่จากต้นฉบับ

@@ -137,10 +137,11 @@ final class StorageUi {
         List<StorageScan.Item> l = StorageScan.distinct(pick);
         StringBuilder m = new StringBuilder();
         for (StorageScan.Item it : l) m.append("· ").append(it.label).append(" (").append(StorageScan.bytes(it.bytes)).append(")\n");
+        // the whole text is asked for below: a long list passes the 600 characters Lang translates on the screen
         m.append("\n").append(StorageScan.bytes(StorageScan.total(l))).append(" in all. This cannot be undone.");
         if (note != null) m.append(" ").append(note);
         else m.append(" Saves are never removed.");
-        Ui.confirmDanger(a, title, m, "Remove", () -> {
+        Ui.confirmDanger(a, title, dev.peanuts.ui.Lang.any(a, m.toString()), "Remove", () -> {
             String why = busy(a, Game.load(a));   // something may have started while the list showed
             if (why != null) { a.error(why); return; }
             AlertDialog wait = new dev.peanuts.ui.Sheet(a).setMessage("Removing…").setCancelable(false).show();

@@ -96,6 +96,10 @@ public final class ReadinessJvmTest {
         l = Readiness.evaluate(f, game);
         Readiness.Check placed = find(l, "Placed memory maps");
         check(placed != null && placed.status == Readiness.Status.FAIL && placed.message.contains("not reported") && placed.message.startsWith("This device lacks it; this game needs it."), "placed maps fail: " + placed);
+        for (Readiness.Check c : l) {   // the screen's words, filled in English, are the report's
+            check(c.shown((en, v) -> { String s = en; for (Object o : v) s = s.replaceFirst("\\{\\}", java.util.regex.Matcher.quoteReplacement(String.valueOf(o))); return s; }).equals(c.message), "shown: " + c);
+        }
+        check(placed.shown((en, v) -> v.length == 0 ? "<" + en + ">" : "(x)").startsWith("<This device lacks it; this game needs it.> <The game's GPU memory") && placed.toString().contains("This device lacks it"), "each sentence is asked for, the report keeps its own");
         check(Readiness.of(l, Readiness.Status.FAIL).stream().filter(c -> c.title.equals("Placed memory maps")).count() == 1, "one failure per title");
         Readiness.Check cs = find(l, "Compute shared memory");
         check(cs != null && cs.status == Readiness.Status.FAIL && cs.message.contains("reports 32768, needs 49152") && cs.message.contains("Big."), "shared memory fails: " + cs);

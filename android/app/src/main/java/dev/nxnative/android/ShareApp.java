@@ -86,8 +86,8 @@ final class ShareApp {
     /** Android's share menu with the message, which the player can change in the app they pick */
     private static void share(MainActivity a) {
         Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TITLE, "3decker-NX")
-                .putExtra(Intent.EXTRA_TEXT, t(a, "I'm using 3decker-NX to play my own games from several consoles on Android. It's free and open source. See which version fits your phone: {}")
-                        .replace("{}", ShareLink.link(ShareLink.SHARE)));
+                .putExtra(Intent.EXTRA_TEXT, dev.peanuts.ui.ArabicText.plain(t(a, "I'm using 3decker-NX to play my own games from several consoles on Android. It's free and open source. See which version fits your phone: {}")
+                        .replace("{}", ShareLink.link(ShareLink.SHARE))));
         try { a.startActivity(Intent.createChooser(i, null)); }
         catch (android.content.ActivityNotFoundException e) { copy(a); }
     }
