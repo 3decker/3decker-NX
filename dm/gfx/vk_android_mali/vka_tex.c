@@ -1197,7 +1197,7 @@ static int storage_mode(const tex_t *t, const uint8_t *c, const vka_fmt *f, int 
     // through the page table and uploaded again when its mappings or those pages change (ST_SPARSE); render targets and images are GPU content. Its address is reserved, inaccessible
     // memory where nothing is mapped (no host alias on Android), so mem_any and the other checks below must not read it
     int sp = 0; unsigned pf = 0; if (t->pool && !nvn_pool_live(t->pool, &pf, &sp)) return ST_ZERO;   // a finalized pool: its memory may be unmapped (treg_dead)
-    if (sp) return sparse_sampled(t, f) ? ST_SPARSE : ST_ZERO;
+    if (sp) return sparse_sampled(t, f) || (vka_tc_vpool_sampled_image(d->flags, d->target, sampled) && VKA_ENV("DM_VK_VPOOL_IMAGE", 0)) ? ST_SPARSE : ST_ZERO;   // 3DECKER-NX: a sampled IMAGE texture the CPU fills
     int linear = (d->flags & (NVN_TEXTURE_FLAGS_LINEAR | NVN_TEXTURE_FLAGS_LINEAR_RENDER_TARGET)) != 0;
     int comp = compressed(f) || (V.mali_staging && vka_bc_is_bcn(d->format));
     int is_vid = t->mem && dm_codec_is_video_mem(t->mem, t->L.size, NULL);
