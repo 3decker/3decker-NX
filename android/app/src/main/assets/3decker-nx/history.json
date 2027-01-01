@@ -5106,14 +5106,14 @@
     "010074F013262000"
    ],
    "kind": "rendimiento",
-   "status": "mejorado",
+   "status": "en prueba",
    "tier": [
     "todas"
    ],
    "text": {
-    "es": "La memoria de las imágenes deja de crecer en sesiones largas: el juego reutiliza y libera mejor la memoria gráfica que ya no usa.",
-    "pt": "A memória das imagens para de crescer em sessões longas: o jogo reaproveita e libera melhor a memória gráfica que já não usa.",
-    "en": "Image memory stops growing in long sessions: the game now reuses and frees graphics memory it no longer needs."
+    "es": "La memoria de las imágenes deja de crecer en sesiones largas: el juego reutiliza y libera mejor la memoria gráfica que ya no usa. Lo midió quien hizo el cambio en su propio teléfono, con Turnip; nosotros no lo hemos probado.",
+    "pt": "A memória das imagens para de crescer em sessões longas: o jogo reaproveita e libera melhor a memória gráfica que já não usa. Quem fez a mudança mediu no próprio celular, com Turnip; nós não testamos.",
+    "en": "Image memory stops growing in long sessions: the game now reuses and frees graphics memory it no longer needs. Whoever made the change measured it on their own phone, with Turnip; we have not tested it."
    }
   },
   {
@@ -5142,14 +5142,14 @@
     "010074F013262000"
    ],
    "kind": "rendimiento",
-   "status": "mejorado",
+   "status": "en prueba",
    "tier": [
     "gama alta"
    ],
    "text": {
-    "es": "Continuar la partida y viajar por el mapa cargan en menos de la mitad del tiempo: el límite de fps se quita en las pantallas de carga, y la rueda de carga gira a su velocidad normal. Al jugar no cambia nada; se apaga en las opciones del juego.",
-    "pt": "Continuar a partida e viajar pelo mapa carregam em menos da metade do tempo: o limite de fps sai nas telas de carregamento, e a roda de carregamento gira na velocidade normal. Ao jogar nada muda; dá para desligar nas opções do jogo.",
-    "en": "Continuing a game and travelling on the map load in less than half the time: the frame limit is off on loading screens, and the loading wheel turns at its normal speed. Play does not change; you can turn it off in the game's options."
+    "es": "Continuar la partida y viajar por el mapa cargan en menos de la mitad del tiempo: el límite de fps se quita en las pantallas de carga, y la rueda de carga gira a su velocidad normal. Al jugar no cambia nada; se apaga en las opciones del juego. Lo midió quien hizo el cambio en su propio teléfono, con Turnip; nosotros no lo hemos probado.",
+    "pt": "Continuar a partida e viajar pelo mapa carregam em menos da metade do tempo: o limite de fps sai nas telas de carregamento, e a roda de carregamento gira na velocidade normal. Ao jogar nada muda; dá para desligar nas opções do jogo. Quem fez a mudança mediu no próprio celular, com Turnip; nós não testamos.",
+    "en": "Continuing a game and travelling on the map load in less than half the time: the frame limit is off on loading screens, and the loading wheel turns at its normal speed. Play does not change; you can turn it off in the game's options. Whoever made the change measured it on their own phone, with Turnip; we have not tested it."
    },
    "driver": "Turnip"
   },

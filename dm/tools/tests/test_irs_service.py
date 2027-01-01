@@ -73,6 +73,7 @@ static struct { uint64_t base, size, src; uint32_t state; } g_map[MAX_MAP];
 static int madvise(void *a, size_t n, int advice) { (void)a; (void)n; (void)advice; return 0; }
 static int mprotect(void *a, size_t n, int p) { assert(!((uintptr_t)a & (page - 1)) && !(n & (page - 1))); prot = p; return 0; }
 static void dm_guest_write_prepare(void *a, size_t n) { (void)a; (void)n; }
+static int maps_again(const char *what, uintptr_t a, size_t n, int *tries) { (void)what; (void)a; (void)n; (void)tries; return 0; }   // 3DECKER-NX: mprotect above never fails
 static int pmap_find(uint64_t a, uint64_t n) { (void)a; (void)n; return views; }
 static int guest_release(uintptr_t lo, uintptr_t hi) { memset((void *)lo, 0, hi - lo); released++; return 1; }
 '''
