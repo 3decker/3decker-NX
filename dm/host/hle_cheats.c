@@ -1042,6 +1042,9 @@ static void nd_step(cheat_t *c) {
 
 // ---------- the pass, the present hook and the idle thread ----------
 
+#include "cheats_master.h"   // 3DECKER-NX: which master codes wait for a cheat
+static int g_woken;            // 3DECKER-NX: some plain cheat was on in a pass of this run; from then on the master codes run to the end, as on a Switch (a cheat that wrote once may still need them)
+static int plain_cheats(void) { int n = 0; for (int i = 0; i < g_ncheat; i++) { const cheat_t *c = &g_cheat[i]; n += !c->master && !c->label && !c->broken; } return n; }
 static void states_save(void);
 
 // Does cheat c take part in a pass's half (0 = the masters, 1 = the enabled plain cheats in file order)? Not a broken,
@@ -1051,6 +1054,7 @@ static int pass_runs(const cheat_t *c, int half) {
     if (c->broken || c->dead || c->label) return 0;
     if ((half == 0) != (c->master != 0)) return 0;
     if (half == 0 && g_safe) return 0;
+    if (half == 0 && !g_woken && cm_support(c->name) && plain_cheats()) return 0;   // 3DECKER-NX: a master code waits for a cheat to be on
     if (half && !c->on) return 0;
     return 1;
 }
@@ -1079,6 +1083,7 @@ static void cheats_pass(void) {
     int fired = 0, ran = 0;
     g_held = dm_cheats_keys();
     memset(g_reg, 0, sizeof g_reg); memset(g_saved, 0, sizeof g_saved);   // the reference's once-per-pass ResetState (the loop tops: per cheat, in vm_run)
+    for (int i = 0; i < g_ncheat && !g_woken; i++) g_woken = pass_runs(&g_cheat[i], 1);   // 3DECKER-NX
     if (PN_CODE) pn_pass_begin();   // PEANUTS: code words of cheats that stopped running go back (peanuts_cheats.inc)
     for (int half = 0; half < 2; half++) for (int i = 0; i < g_ncheat; i++) {
         cheat_t *c = &g_cheat[i];
@@ -1591,6 +1596,8 @@ static void parse_file(const char *path) {
             c->broken = 1; snprintf(c->why, sizeof c->why, " (no code words: line %d is not code)", c->junk_line); continue;
         }
         if (c->nins == 0) { c->label = 1; c->on = 0; continue; }
+        const char *wrong = cm_wrong(g_build, c->ins, c->nins);   // 3DECKER-NX: a listed code known to break this build
+        if (wrong) { c->broken = 1; snprintf(c->why, sizeof c->why, " (%s)", wrong); LOG("cheats: \"%s\" stays off: %s", c->name, wrong); continue; }
         for (int a = 0; a < c->nins;) {
             ins_t in;
             int len = ins_dec(c, c->ins + a, c->nins - a, &in);
@@ -1894,6 +1901,8 @@ static void load_all(void) {
     if (other) LOG("[RED] cheats: no file for build %s, loading %s of another build on DM_CHEATS_ANY_BUILD: its addresses may be wrong", g_build, g_cand[pick]);
     LOG("cheats: %s: build %s: %d cheats (%d master, %d on, %d broken, %d runnable)%s", g_path, g_build, g_ncheat - labels, masters, on, bad, g_ncheat - labels - bad,
         g_have_meta ? ", with its meta file" : "");
+    int held = 0; for (int i = 0; i < g_ncheat; i++) held += g_cheat[i].master && !g_cheat[i].broken && !g_cheat[i].label && !g_woken && cm_support(g_cheat[i].name) && plain_cheats();   // 3DECKER-NX
+    if (held) LOG("cheats: %d master code(s) wait until a cheat is on", held);
     report_build();
     atomic_store(&g_active, g_ncheat > labels);
     if (atomic_load(&g_active)) tick_start();
@@ -2097,6 +2106,7 @@ int dm_cheat_preview(int i, char *out, size_t cap) {
         memcpy(keep, g_static, sizeof keep);
         g_held = dm_cheats_keys();
         memset(g_reg, 0, sizeof g_reg); memset(g_saved, 0, sizeof g_saved);   // the loop tops are reset per cheat by vm_run
+        int woken = g_woken; g_woken = 1;   // 3DECKER-NX: shown as it runs once it is on, with its master code before it
         g_dry = 1;
         g_dry_out = NULL;   // the predecessors' run describes nothing (dry_line returns at once) and writes nothing
         for (int half = 0, stop = 0; half < 2 && !stop; half++) for (int j = 0; j < g_ncheat && !stop; j++) {
@@ -2106,7 +2116,7 @@ int dm_cheat_preview(int i, char *out, size_t cap) {
         }
         g_dry_out = out; g_dry_len = 0; g_dry_writes = 0;
         vm_run(c);
-        g_dry = 0;
+        g_dry = 0; g_woken = woken;
         memcpy(g_static, keep, sizeof keep);
         if (!g_dry_writes && !g_dry_len) dry_line("writes nothing right now (a condition is not met, or a patch's code is not the original any more)");
     }
