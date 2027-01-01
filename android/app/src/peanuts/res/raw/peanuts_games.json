@@ -2339,13 +2339,18 @@
       "profile_name": "Assassin's Creed® Ⅲ Remastered",
       "builds": [
         {
+          "version": "v196608",
+          "number": 196608,
+          "display": "1.0.3"
+        },
+        {
           "version": "v0",
           "number": 0,
           "display": "1.0.0"
         }
       ],
-      "readme_update": "1.0.0",
-      "package": "v0",
+      "readme_update": "1.0.0, 1.0.3",
+      "package": "v196608",
       "companion": false,
       "since": null,
       "contributors": [],

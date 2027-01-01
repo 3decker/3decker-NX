@@ -1678,7 +1678,7 @@ This table has the 1187 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | ARMS | `01009B500007C000` | 5.5.1 | No |  |
 | Art of Balance | `01008EC006BE2000` | 1.1 | No |  |
 | art of rally | `0100A88012504000` | 1.1.9 | No |  |
-| Assassin's Creed® Ⅲ Remastered | `01007F600B134000` | 1.0.0 | No |  |
+| Assassin's Creed® Ⅲ Remastered | `01007F600B134000` | 1.0.0, 1.0.3 | No |  |
 | Assassin's Creed: The Rebel Collection - Assassin's Creed IV: Black Flag | `010044700DEB0000` | 1.0.0 | No |  |
 | Assassin’s Creed® The Ezio Collection | `0100670014482000` | 1.3 | No |  |
 | Assault Android Cactus+ | `0100DF200B24C000` | 1.0.2 | No |  |

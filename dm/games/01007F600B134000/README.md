@@ -2,7 +2,7 @@
 
 > **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/01007F600B134000) (002724b8, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: the opening cave, 60 fps, and the introduction of Liberation.
 >
-> - Only the base game 1.0.0 (`v0`) is accepted, with no update.
+> - The base game 1.0.0 (`v0`) and the update 1.0.3 (`v196608`, added in 2.1.8, not run here) are accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 > - **Black after the Ubisoft logo (2.1.7, not run on a phone):** the page where you pick Assassin's Creed III or Liberation is a page of the game itself. The app answered it without showing it, and the launcher asked for it again every frame (ten reports, Adreno and Mali). The app should now show it, with the controller or with touch. Android System WebView has to be turned on. It needs no new Prepare. The page comes with the game's file when 1.6.1 or later added it; if the file is older, or the game is read from a folder, add the game again from the original file.
 > - The game makes shaders when it starts (2 programs by the author's count): Prepare starts it once to save them, then finishes.
@@ -16,6 +16,14 @@ On an Apple M6 Mac running macOS 27.2.1, Assassin's Creed III reached the cave e
 - The NPDM declares no system resource. The 3.25 GiB heap region, 256 MiB alias region and 256 MiB stack region cover the Mac boot and opening.
 - The launcher checks the NVN version for equality. The host reads 53.209 from the bundled SDK. See [Older NVN minor versions from the SDK](https://github.com/seedds/nxnative/blob/main/docs/reference/nvn-objects.md#older-nvn-minor-versions-from-the-sdk).
 - The host registers 12,565 dispatch gates across the startup modules and all three NROs. See [Gate tables grow with the loaded modules](https://github.com/seedds/nxnative/blob/main/docs/reference/rewriter.md#gate-tables-grow-with-the-loaded-modules).
+
+## What ibuhs found on iOS (3decker-NX)
+
+[ibuhs/AssassinsCreed3RemasterediOS](https://github.com/ibuhs/AssassinsCreed3RemasterediOS) (MIT) played 1.0.3 on an iPhone; its `main` is `43ddf3aed0e7e500f8e1762b6846b1b7`, the other modules are those of 1.0.0. Its fixes, against this app (read in the code, not run):
+
+- **Black title and menus:** the game names its texture table in one command list and draws in others, and that host numbered those draws from the launcher's table as they were recorded. Here the lists keep the game's own numbers, and the replay adds the table the queue bound last (`vka_draw.c` `OP_SET_TEX_POOL`, kept per queue in `vka_exec.c`), as on the console. Nothing to change.
+- **Silent films:** extra sound frames ate the film's sound. Here a renderer opened without effects, as the film's is, gets none (`hle_audren.c` `ar_holds`). Nothing to change.
+- **The launcher's check of the NVN version, and the number of gates:** `nvn_own_minor on`, and room for 16,384.
 
 ## Frame rate
 
