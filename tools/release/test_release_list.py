@@ -54,7 +54,7 @@ class List(unittest.TestCase):
         cut = s.index('gh release delete-asset')
         self.assertEqual(s.count('delete-asset'), 1)
         self.assertLess(s.index('is published (branch'), cut, 'nothing is removed before the new release is out')
-        self.assertLess(s.rindex('if ($Pieces) {', 0, cut), cut)
+        self.assertLess(s.rindex('if ($Pieces) {', 0, cut), s.rindex('if ($RemoveOldPatches) { foreach', 0, cut), 'only listed unless it is asked for')
         self.assertIn(r"$f -notmatch '^update-[\w.-]+\.patch$'", s[:cut])
 
 

@@ -60,7 +60,7 @@ three whole APKs, which stay for everyone who wants one file. Use it for every v
 
 Every installed app reads the newest 30 releases in one answer and refuses it over 4 MB. Each file of a release takes about 1.5 KB of it, so `release.ps1` adds up what the list
 will weigh with the new release (`release_list.py`) and stops before anything is public when that passes 2 MB. `release_list.py --old` lists the small updates of the releases past the
-newest three versions, which can be taken off; the APKs and the `.split` files stay. It deletes nothing by itself: `release.ps1 -Pieces` prints that list and removes those files once the new release is out and checked.
+newest three versions, which can be taken off; the APKs and the `.split` files stay. It deletes nothing by itself: `release.ps1 -Pieces` prints that list once the new release is out and checked, and removes those files only with `-RemoveOldPatches`, which needs the owner's yes.
 
 ## The list of added games
 

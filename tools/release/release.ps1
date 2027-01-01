@@ -52,6 +52,7 @@ param(
   [ValidateRange(1, 20)][int]$PatchVersions = 3,   # how many earlier versions get a small update, of those whose app takes them (2.1.7 on); an APK that is missing only leaves out its own
   [string]$Bsdiff = $env:NX_BSDIFF,            # the folder bsdiff4 was installed in (pip install --target <folder> bsdiff4); without it the small updates are about twice as big
   [switch]$Pieces,      # 3DECKER-NX: the standard app lets the player choose consoles (-PnxPieces=true), and the release carries each as an APK of its own beside the whole ones (cut_pieces.py, make_piece_patches.py)
+  [switch]$RemoveOldPatches,   # 3DECKER-NX: with -Pieces, removes the small updates of older releases from GitHub; without it they are only listed. It deletes published files: only with the owner's yes
   [switch]$SkipBuild,   # check APKs already in android/app/out instead of building them
   [switch]$Force        # a dry run on a work tree with changes, a used tag or an unreleased changelog (for trying this script); never with -Publish
 )
@@ -402,7 +403,7 @@ if ($patches.Count) {
   $ErrorActionPreference = $keep
 }
 
-# 3DECKER-NX: the small updates of older releases bring nobody up to date and weigh in the list every app reads (release_list.py): with the new release out and checked above, they go.
+# 3DECKER-NX: the small updates of older releases bring nobody up to date and weigh in the list every app reads (release_list.py): with the new release out and checked above, they are listed, and with -RemoveOldPatches they go.
 # Only the .patch files that --old names, never an APK, a .split, notes or a tag; the list is printed first. One that does not go is tried again at the next release
 if ($Pieces) {
   Step 'Small updates of older releases'
@@ -410,12 +411,13 @@ if ($Pieces) {
   $old = @(& $py -u -I tools/release/release_list.py --repo $Repo --old | Where-Object { $_ })
   if ($LASTEXITCODE -ne 0) { Write-Host '  the list could not be read: nothing was removed' -ForegroundColor Yellow; $old = @() }
   $old | ForEach-Object { Write-Host "  $_" }
-  foreach ($l in $old) {
+  if ($old.Count -and -not $RemoveOldPatches) { Write-Host '  only listed: nothing was removed (-RemoveOldPatches)' -ForegroundColor Yellow }
+  if ($RemoveOldPatches) { foreach ($l in $old) {
     $t, $f = $l -split "`t"
     if ($t -eq $tag -or $t -notmatch '^v\d+\.\d+\.\d+' -or $f -notmatch '^update-[\w.-]+\.patch$') { Write-Host "  left: $l" -ForegroundColor Yellow; continue }
     & gh release delete-asset $t $f --repo $Repo --yes 2>&1 | ForEach-Object { Write-Host "$_" }
     if ($LASTEXITCODE -ne 0) { Write-Host "  not removed: $t $f" -ForegroundColor Yellow }
-  }
+  } }
   Ok "$($old.Count) listed"
   $ErrorActionPreference = $keep
 }
