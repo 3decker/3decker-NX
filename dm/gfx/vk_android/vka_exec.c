@@ -6,6 +6,7 @@
 #if defined(__ANDROID__)
 #include "../../host/bt_region.h"
 #include "vka.h"
+#include "vka_recsnap.h"   // 3DECKER-NX
 #include "../../host/plat/plat.h"   // 3DECKER-NX: plat_mem_read
 #include "vka_retire.h"
 #include "../nvn/nvn_mtl.h"
@@ -2411,9 +2412,9 @@ static int exec(const uint8_t *p, int depth) {   // 1: parked at a wait (g_pk ho
         case OP_CLEAR_COLOR: if (!S.rc_skip && g_cb) clear_color(a); break;
         case OP_CLEAR_DS: if (!S.rc_skip && g_cb) clear_ds(a); break;
         case OP_CLEAR_TEX: if (!S.rc_skip && g_cb) clear_tex(a); break;
-        case OP_COPY_B2T: if (g_cb) copy_b2t(a); break;
-        case OP_COPY_T2B: mdx_write(); if (g_cb) { vka_rw_pre(g_cb); copy_bt(a, 0); vka_rw_point(g_cb, 't', 0, 0, 0); } break;
-        case OP_COPY_T2T: if (g_cb) copy_t2t_over(a); break;
+        case OP_COPY_B2T: if (g_cb) { p_copy_b2t r; vka_rec_take(&r, a, sizeof r); copy_b2t(&r); } break;   // 3DECKER-NX: each record once (vka_recsnap.h)
+        case OP_COPY_T2B: mdx_write(); if (g_cb) { p_copy_b2t r; vka_rec_take(&r, a, sizeof r); vka_rw_pre(g_cb); copy_bt(&r, 0); vka_rw_point(g_cb, 't', 0, 0, 0); } break;
+        case OP_COPY_T2T: if (g_cb) { p_copy_t2t r; vka_rec_take(&r, a, sizeof r); copy_t2t_over(&r); } break;
         case OP_DLSS: if (!S.rc_skip && g_cb) dlss_eval(a); break;
         case OP_BARRIER: if (g_cb && !bar_kept) { int32_t bits; memcpy(&bits, a, 4); if (!vka_gbar_game(g_cb, (uint32_t)bits)) vka_barrier(g_cb); } break;   // (vka_gbar.c: between dispatches, a compute-to-compute barrier at the next one)
         case OP_DRAW: rcg_settle(); if (draw_skip()) nvn_rcs_draw(&g_rcs, S.rc_unw, !rc_out(1)); if (rc_out(draw_skip())) { vka_draw_cond(); vka_rtlog_skip(&S.rt, S.has_rt, &S.d, "skipped by a render condition"); }   // PEANUTS: draw_skip, rcg_*: DM_VK_RC_GPU
@@ -2422,9 +2423,9 @@ static int exec(const uint8_t *p, int depth) {   // 1: parked at a wait (g_pk ho
         case OP_DRAW_IDX: rcg_settle(); if (draw_skip()) nvn_rcs_draw(&g_rcs, S.rc_unw, !rc_out(1)); if (rc_out(draw_skip())) { vka_draw_cond(); vka_rtlog_skip(&S.rt, S.has_rt, &S.d, "skipped by a render condition"); }
                           if (!rc_out(draw_skip()) && g_cb) { p_draw_idx t; g_stat_draws++; mdx_before_draw(p, NULL); memu_before_draw(p, NULL); uint64_t sk = 0; if (g_oq_count) vka_draw_stats(NULL, &sk, NULL, NULL);
                           rcg_draw_begin(); vka_draw(&S.d, &S.rt, S.has_rt, &S.sc, S.has_sc, NULL, draw_idx_rec(a, h.size, &t)); rcg_draw_end(); oq_lost(sk); } else if (!rc_out(draw_skip()) && g_oq_count) g_oq_lost++; break;
-        case OP_DISPATCH: mdx_write(); rcg_settle(); { int sk = draw_skip(), go = !sk && g_cb; if (go) rcg_draw_begin(); vka_dispatch_op(&S.d, a, sk); if (go) rcg_draw_end(); } break;
+        case OP_DISPATCH: mdx_write(); rcg_settle(); { int sk = draw_skip(), go = !sk && g_cb; if (go) rcg_draw_begin(); int over = vka_dispatch_op(&S.d, a, sk); if (go) rcg_draw_end(); if (over) return 0; } break;
         case OP_TF_STATE: g_qix_n = 0; vka_tf_state(a, g_cb); break;   // PEANUTS: transform feedback's byte counts, and what was captured copied out at End / Pause (vka_tf.c); the state itself: vka_state_op above
-        case OP_DRAW_TEX: if (draw_skip()) nvn_rcs_draw(&g_rcs, S.rc_unw, !rc_out(1)); if (!rc_out(draw_skip())) { if (g_cb) draw_tex(a); if (g_oq_count) { g_oq_lost++; g_oqs_skip++; } } else vka_draw_cond(); break;   // 3DECKER-NX: drawn (vka_drawtex.inc); an occlusion count over it stays "not known"
+        case OP_DRAW_TEX: if (draw_skip()) nvn_rcs_draw(&g_rcs, S.rc_unw, !rc_out(1)); if (!rc_out(draw_skip())) { if (g_cb) { p_draw_tex r; vka_rec_take(&r, a, sizeof r); draw_tex(&r); } if (g_oq_count) { g_oq_lost++; g_oqs_skip++; } } else vka_draw_cond(); break;   // 3DECKER-NX: drawn (vka_drawtex.inc); an occlusion count over it stays "not known"
         default: break;   // state: taken by vka_state_op above
         }
         if (rct >= 0) rct_add(&g_rct, rct, now_ns() - rct_t0);

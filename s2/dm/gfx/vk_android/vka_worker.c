@@ -110,6 +110,7 @@ static void stg_free(stgs *g) {
 void vka_staging_wait(void) { if (g_stg_cur && VKA_ENV("DM_VK_STAGING_WAIT", 1)) g_stg_cur->after_event = 1; }
 const uint8_t *vka_staging_kept(const void *rec, int64_t row_st, int64_t img_st, uint64_t *n) {
     const stgs *g = g_stg_cur; if (!g) return NULL;
+    rec = vka_copy_rec(rec);   // 3DECKER-NX
     int i = g_stg_at < g->n && g->v[g_stg_at].rec == rec ? g_stg_at : -1;
     for (int k = 0; i < 0 && k < g->n; k++) if (g->v[k].rec == rec) i = k;
     if (i < 0) return NULL;
@@ -335,15 +336,15 @@ void vka_qtrace(int kind, uint64_t q, uint64_t fence, uint64_t x, uint32_t a, ui
     pthread_mutex_unlock(&g_qtmu);
 }
 static const char *qt_op(uint32_t mode) { return mode ? ">=" : "=="; }
-static void qtrace_print(const char *why, uint64_t most) {   // the last `most` events
+void vka_qtrace_dump(void) {
     if (!vka_qtrace_on()) return;
     pthread_mutex_lock(&g_qtmu);
-    uint64_t n = g_qti < g_qtn ? g_qti : g_qtn; if (n > most) n = most; uint64_t i0 = g_qti - n, now = wns();
+    uint64_t n = g_qti < g_qtn ? g_qti : g_qtn, i0 = g_qti - n, now = wns();
     qt_t *c = malloc((size_t)(n ? n : 1) * sizeof *c);
     if (c) for (uint64_t i = 0; i < n; i++) c[i] = g_qt[(i0 + i) % g_qtn];
     pthread_mutex_unlock(&g_qtmu);
     if (!c) return;
-    VRED("%s: the last %llu events of the GPU-wait trace (DM_VK_QS_TRACE), oldest first; times are before this line", why, (unsigned long long)n);
+    VRED("GPU hang: the last %llu events of the GPU-wait trace (DM_VK_QS_TRACE), oldest first; times are before this line", (unsigned long long)n);
     static const char *const src[] = {"?", "a signal queued this frame", "a signal queued in an earlier frame", "memory"};
     for (uint64_t i = 0; i < n; i++) {
         const qt_t *e = &c[i]; double ms = now > e->t ? (now - e->t) / 1e6 : 0;
@@ -377,21 +378,31 @@ static void qtrace_print(const char *why, uint64_t most) {   // the last `most` 
     }
     free(c);
 }
-void vka_qtrace_dump(void) { qtrace_print("GPU hang", UINT64_MAX); }
 // 3DECKER-NX: the replay found a list at p recorded over while it still had to read it (Ocarina of Time, reports 7877 and 6724). Once a run, what tells why: which submission reads it, when
-// the game gave that memory to a command buffer again, what had ended by then, and the scheduler's last events (each fence the game waited for, the parks, the commits)
+// the game gave that memory to a command buffer again, what had ended by then, and the scheduler's last events (each fence the game waited for, the parks, the commits). In lines of
+// their own, not the hang's "qtrace" ones: those go with a report, and these stay on the phone until the owner agrees (dm/tools/report_lines.py)
 extern nvn_grantlog nvn_grants;
 void vka_list_damage(const void *p) {
     static _Atomic int once; if (atomic_exchange(&once, 1)) return;
-    const qs_sub *s = g_qs.cur; uint64_t now = wns(), seen; const nvn_grant *g = nvn_grant_find(&nvn_grants, (uint64_t)(uintptr_t)p, 0, &seen);
+    const qs_sub *s = g_qs.cur; uint64_t seen = 0;
     VRED("list recorded over at %p: read by submission %llu of queue %llu (made in frame %llu%s); the GPU has ended up to %llu, %llu reserved, game frame %llu", p,
          (unsigned long long)atomic_load(&vka_recording_fence), (unsigned long long)(s ? s->serial : 0), (unsigned long long)(s ? s->frame : 0), !s ? ", no scheduler" : s->resumed ? ", it was parked" : s->t_park ? ", it was parked whole" : "",
          (unsigned long long)vka_done(), (unsigned long long)vka_fence_last(), (unsigned long long)vka_frame());
-    if (!g) VRED("list recorded over: none of the last %llu pieces of command memory the game gave out covers it", (unsigned long long)seen);
-    for (int k = 0; g && k < 3; g = nvn_grant_find(&nvn_grants, (uint64_t)(uintptr_t)p, ++k, &seen))
-        VRED("list recorded over: the game gave %#llx-%#llx to a command buffer %.2f ms ago, in frame %llu, after reserving submission %llu", (unsigned long long)g->lo, (unsigned long long)g->hi,
-             (now - g->ns) / 1e6, (unsigned long long)g->frame, (unsigned long long)g->fence);
-    qtrace_print("list recorded over", 64);
+    for (int k = 0; k < 3; k++) {
+        const nvn_grant *g = nvn_grant_find(&nvn_grants, (uint64_t)(uintptr_t)p, k, &seen); uint64_t t = wns();   // (the clock after the grant: another can come meanwhile)
+        if (!g) { if (!k) VRED("list recorded over: none of the last %llu pieces of command memory, the game's and the host's, covers it", (unsigned long long)seen); break; }
+        VRED("list recorded over: %#llx-%#llx, %s, went to a command buffer %.2f ms ago, in frame %llu, after submission %llu was reserved", (unsigned long long)g->lo, (unsigned long long)g->hi,
+             g->lent ? "a segment the host lent" : "the game's memory", t > g->ns ? (t - g->ns) / 1e6 : 0.0, (unsigned long long)g->frame, (unsigned long long)g->fence);
+    }
+    if (!vka_qtrace_on()) return;
+    static const char *const what[] = {"?", "taken", "parked", "wait held", "released", "gated", "all released", "signal", "committed", "part", "landed", "present", "CPU wait", "submit error", "slot", "gate opened", "gate submitted"};
+    static qt_t c[64]; pthread_mutex_lock(&g_qtmu);
+    uint64_t n = g_qti < g_qtn ? g_qti : g_qtn; if (n > 64) n = 64;
+    for (uint64_t i = 0; i < n; i++) c[i] = g_qt[(g_qti - n + i) % g_qtn];
+    pthread_mutex_unlock(&g_qtmu); uint64_t t = wns();
+    for (uint64_t i = 0; i < n; i++) { const qt_t *e = &c[i];   // (the fields as vka_qtrace_dump reads them)
+        VLOG("recorded over -%.2f ms: %s, queue %llu submission %llu x %llu, %u %u %u %u at %p", t > e->t ? (t - e->t) / 1e6 : 0.0, e->kind < sizeof what / sizeof *what ? what[e->kind] : "?", (unsigned long long)e->q,
+             (unsigned long long)e->f, (unsigned long long)e->x, e->a, e->b, e->c, e->d, (const void *)e->w); }
 }
 // A park, a release, a wait that held at once: what the replay sees and from where (a queued signal: by which submission; 0 = the word in memory)
 static void qt_wait(int kind, const qs_sub *s, const volatile uint32_t *w, uint32_t mode, uint32_t value, uint32_t a) {

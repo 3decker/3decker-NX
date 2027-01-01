@@ -4,7 +4,7 @@ kind	estabilidad
 status	en prueba
 tier	todas
 reports	7877 6724 6118
-es	El juego ya no debería cerrarse al entrar por primera vez en una zona con muchos efectos nuevos. Si vuelve a pasar lo mismo, se puede ver mal un momento, pero sigue abierto. No hay que volver a prepararlo. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».
-pt	O jogo não deve mais fechar ao entrar pela primeira vez em uma área com muitos efeitos novos. Se acontecer de novo, a imagem pode falhar por um momento, mas ele continua aberto. Não é preciso preparar de novo. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».
-en	The game should no longer close when you first enter an area with many new effects. If it happens again, the picture may look wrong for a moment, but the game stays open. No need to prepare it again. We have not tested it on a phone yet: tell us how it goes with «Report this game».
+es	El juego ya no debería cerrarse al entrar por primera vez en una zona con muchos efectos nuevos. Si vuelve a pasar lo mismo, la imagen puede verse mal un momento; el juego debería seguir abierto. No hay que volver a prepararlo. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».
+pt	O jogo não deve mais fechar ao entrar pela primeira vez em uma área com muitos efeitos novos. Se acontecer de novo, a imagem pode falhar por um momento; o jogo deve continuar aberto. Não é preciso preparar de novo. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».
+en	The game should no longer close when you first enter an area with many new effects. If it happens again, the picture may look wrong for a moment; the game should stay open. No need to prepare it again. We have not tested it on a phone yet: tell us how it goes with «Report this game».
 source	dm/gfx/vk_android, dm/gfx/vk_android_mali, s2/dm/gfx/vk_android (vka_recsnap.h); test_record_once

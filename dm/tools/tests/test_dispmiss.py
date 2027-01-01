@@ -133,10 +133,11 @@ static int vka_grid_enabled;
 '''
 
 TAIL = r'''
-static void one(int op, const p_dispatch *a) { switch (op) {
+typedef p_dispatch p_draw_tex;
+static int one(int op, const p_dispatch *a) { switch (op) {
 %(case_disp)s
 %(case_tex)s
-} }
+} return 0; }
 int main(int argc, char **argv) {
     static int cb; p_dispatch run = {8, 8, 1, 0x1000 + 0x100, 0}, lost = {8, 8, 1, 0x1000 + 0x1d4ea48, 0}; (void)argc;
     S.d.cprog = &g_prog; g_cb = &cb; int stop = atoi(argv[1]);
@@ -182,7 +183,7 @@ def program(engine):
     skip = '    if (skip) { vka_barrier(g_cb); g_dispatches++; return; }\n'
     d = cut(d, skip, '    disp_count(sh[5]->key, dp->caller'); k = d.index('\n', d.index('    disp_count(sh[5]->key, dp->caller')) + 1
     d = d[:k] + d[d.index('\n}\n', k) + 1:]
-    line = lambda op: [ln for ln in x.split('\n') if ln.lstrip().startswith(f'case {op}: ') and 'break;' in ln and ('vka_dispatch' in ln or 'draw_tex(a)' in ln)]
+    line = lambda op: [ln for ln in x.split('\n') if ln.lstrip().startswith(f'case {op}: ') and 'break;' in ln and ('vka_dispatch' in ln or 'draw_tex(&r)' in ln)]
     if engine.startswith('s2'):   # its two cases stand on lines of their own
         line = lambda op: [' '.join(m.group(0).split('\n')) for m in re.finditer(rf'^        case {op}:\n(?:            .*\n)+?            break;$', x, re.M)]
     disp, tex = line('OP_DISPATCH'), line('OP_DRAW_TEX')

@@ -424,8 +424,10 @@ static inline size_t draw_small(const p_draw *d, p_draw_small *s) {   // bytes o
     *s = (p_draw_small){d->count, (uint32_t)d->first << 12 | (uint32_t)d->prim, d->instances, (uint32_t)d->base_instance};
     return d->instances == 1 && !d->base_instance ? 8 : 16;
 }
+// 3DECKER-NX: the whole record is copied too, once (vk_android/vka_recsnap.h): the game can record over it while the draw waits for its pipeline, and an indirect draw read again as a plain
+// one would take its count from other data
 static inline const p_draw *draw_rec(const void *a, uint32_t size, p_draw *t) {
-    if (size - 8 >= sizeof *t) return a;
+    if (size - 8 >= sizeof *t) { memcpy(t, a, sizeof *t); __asm__ volatile("" : : "r"(t) : "memory"); return t; }
     memset(t, 0, sizeof *t);
     if (size - 8 > sizeof(p_draw_small)) { memcpy(t, a, size - 8); return t; }
     p_draw_small s = {.instances = 1}; memcpy(&s, a, size - 8 < sizeof s ? 8 : sizeof s);
@@ -436,7 +438,7 @@ static inline int draw_idx_small(const p_draw_idx *d, p_draw_idx_small *s) {
     *s = (p_draw_idx_small){d->count, (uint8_t)d->prim, (uint8_t)d->itype, 0, d->ibuf}; return 1;
 }
 static inline const p_draw_idx *draw_idx_rec(const void *a, uint32_t size, p_draw_idx *t) {
-    if (size - 8 >= sizeof *t) return a;
+    if (size - 8 >= sizeof *t) { memcpy(t, a, sizeof *t); __asm__ volatile("" : : "r"(t) : "memory"); return t; }
     memset(t, 0, sizeof *t);
     if (size - 8 != sizeof(p_draw_idx_small)) { memcpy(t, a, size - 8); return t; }
     const p_draw_idx_small *s = a; t->prim = s->prim; t->itype = s->itype; t->count = s->count; t->ibuf = s->ibuf; t->instances = 1; return t;

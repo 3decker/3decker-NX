@@ -5302,14 +5302,17 @@ void vka_dispatch(vka_dstate *d, const p_dispatch *dp) {
 }
 // 3DECKER-NX: one OP_DISPATCH record: run, or counted with what stopped it (vka_dispmiss.h). cond: a render condition leaves it out. The key of one stopped before its shader was
 // found is the one nvnProgramSetShaders made, never hashed here (the code may not be written yet)
-// The record is taken once (vka_recsnap.h): the game can record over it while the dispatch waits for its pipeline
-void vka_dispatch_op(vka_dstate *d, const p_dispatch *rec, int cond) {
+// The record is taken once (vka_recsnap.h): the game can record over it while the dispatch waits for its pipeline. 1: it did, and the list must not be walked on: what follows is the new
+// list's, at the old one's record lengths. A list nobody records over never gives 1
+int vka_dispatch_op(vka_dstate *d, const p_dispatch *rec, int cond) {
     p_dispatch taken; vka_rec_take(&taken, rec, sizeof taken); const p_dispatch *dp = &taken;
     g_vdm_key = 0; g_vdm_why = cond ? VKDM_COND : VKDM_NOCB;
     if (!cond && g_cb) vka_dispatch(d, dp);
     if (g_vdm_why != VKDM_RAN && !g_vdm_key) { const prog_t *p = d->cprog; uint8_t md[8]; if (p && nvn_prog_is_program(p) && (nvn_prog_snap_key(p, 0, md) || (prog_key_ready(p, 0) && prog_key(p, 0, md)))) g_vdm_key = vka_shlib_key(md); }
     vkdm_op(&g_vdm, g_vdm_why, g_vdm_key, dp->caller);
-    if (__builtin_expect(vka_rec_changed(&taken, rec, sizeof taken), 0)) { VRED_ONCE("replay: the dispatch record at %p changed while it was replayed: the game recorded over a list still in use", (const void *)rec); }
+    if (__builtin_expect(!vka_rec_changed(&taken, rec, sizeof taken), 1)) return 0;
+    VRED_ONCE("replay: the dispatch record at %p changed while it was replayed: the game recorded over a list still in use; the list ends there", (const void *)rec);
+    return 1;
 }
 void vka_draw_cond(void) { vkdm_inc(&g_vdm.cond_draws); }   // 3DECKER-NX: a draw a render condition left out
 void vka_draw_stats(uint64_t *draws, uint64_t *skipped, uint64_t *dispatches, uint64_t *pipelines) {

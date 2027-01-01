@@ -168,8 +168,8 @@ class CopyOver(unittest.TestCase):
                 self.assertIn('img_first_use(im, t, ucb ? ucb : cb, mode);', first)
                 wrap = function(ex, 'static void copy_b2t(') + function(ex, 'static void copy_t2t_over(')
                 when = 'g_cb && !S.copy_skip' if e.startswith('s2') else 'g_cb'
-                self.assertIn(f'case OP_COPY_B2T: if ({when}) copy_b2t(a);', ex)
-                self.assertIn(f'case OP_COPY_T2T: if ({when}) copy_t2t_over(a);', ex)
+                self.assertIn(f'case OP_COPY_B2T: if ({when}) ' + ('copy_b2t(copy_taken(a, h.size));' if e.startswith('s2') else '{ p_copy_b2t r; vka_rec_take(&r, a, sizeof r); copy_b2t(&r); }'), ex)
+                self.assertIn(f'case OP_COPY_T2T: if ({when}) {{ p_copy_t2t r; vka_rec_take(&r, a, sizeof r); copy_t2t_over(&r); }}', ex)
                 src = upload_result(STUB if e.startswith('dm/') else STUB.replace(UNMAPPED, UNMAPPED_S2), e) + own + MODEL.replace('@FIRST@', first).replace('@WRAP@', wrap).replace('@F@', ', 1' if e.startswith('s2') else '')
                 (Path(d) / 't.c').write_text(src, encoding='utf-8')
                 exe = str(Path(d) / 't.exe')

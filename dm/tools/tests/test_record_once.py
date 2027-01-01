@@ -61,14 +61,14 @@ int main(int argc, char **argv) {
     vka_dstate d = {.b = {1}};
     // a plain dispatch over which the game records an indirect one
     list[0] = (p_dispatch){4, 4, 1, 1, 0}; other = (p_dispatch){1, 1, 1, 2, 0x422d287100}; rewrite = 1; fflush(stdout);
-    vka_dispatch_op(&d, &list[0], 0);
-    if (copies || ran != 1 || reds != 1) { printf("recorded over: copies %%d ran %%d lines %%d\n", copies, ran, reds); return 1; }
+    int over = vka_dispatch_op(&d, &list[0], 0);
+    if (copies || ran != 1 || reds != 1 || !over) { printf("recorded over: copies %%d ran %%d lines %%d\n", copies, ran, reds); return 1; }
     // the other way: the arguments looked up are the ones copied
     zero(); list[0] = other; other = (p_dispatch){4, 4, 1, 1, 0}; vka_dispatch_op(&d, &list[0], 0);
     if (copies != 1 || ran != 1 || reds != 1) { printf("recorded over with a plain one: copies %%d ran %%d lines %%d\n", copies, ran, reds); return 2; }
     // records nobody writes over: no line, as before
-    zero(); rewrite = 0; list[0] = (p_dispatch){4, 4, 1, 1, 0}; list[1] = (p_dispatch){1, 1, 1, 2, 0x422d287100}; vka_dispatch_op(&d, &list[0], 0); vka_dispatch_op(&d, &list[1], 0);
-    if (copies != 1 || ran != 2 || reds || skips || damaged) { printf("good records: copies %%d ran %%d lines %%d skips %%d\n", copies, ran, reds, skips); return 3; }
+    zero(); rewrite = 0; list[0] = (p_dispatch){4, 4, 1, 1, 0}; list[1] = (p_dispatch){1, 1, 1, 2, 0x422d287100}; over = vka_dispatch_op(&d, &list[0], 0) + vka_dispatch_op(&d, &list[1], 0);
+    if (over || copies != 1 || ran != 2 || reds || skips || damaged) { printf("good records: copies %%d ran %%d lines %%d skips %%d\n", copies, ran, reds, skips); return 3; }
     // arguments in memory with no buffer: the dispatch is left out
     zero(); no_buffer = 1; vka_dispatch_op(&d, &list[1], 0);
     if (copies || ran || skips != 1) { printf("no buffer: copies %%d ran %%d skips %%d\n", copies, ran, skips); return 4; }
@@ -85,10 +85,56 @@ GRANTS = r"""
 static nvn_grantlog l;
 int main(void) {
     uint64_t seen; if (nvn_grant_find(&l, 0, 0, &seen) || seen) return 1;
-    for (int i = 0; i < 3000; i++) nvn_grant_add(&l, 0x1000 * (uint64_t)(i % 100 + 1), 0x1000, i, i / 10, i * 2);
+    for (int i = 0; i < 3000; i++) nvn_grant_add(&l, 0x1000 * (uint64_t)(i % 100 + 1), 0x1000, i, i / 10, i * 2, i % 100 == 50);
     const nvn_grant *g = nvn_grant_find(&l, 0x1000 * 51 + 8, 0, &seen), *h = nvn_grant_find(&l, 0x1000 * 51 + 8, 1, &seen);
-    if (!g || g->ns != 2950 || g->frame != 295 || g->fence != 5900 || !h || h->ns != 2850 || seen != NVN_GRANTS) return 2;
+    if (!g || g->ns != 2950 || g->frame != 295 || g->fence != 5900 || !g->lent || !h || h->ns != 2850 || seen != NVN_GRANTS) return 2;
     return nvn_grant_find(&l, 0x1000 * 200, 0, &seen) ? 3 : 0;
+}
+"""
+
+# vka_list_damage with what it reads, and the full draw records
+DAMAGE = r"""
+#include <pthread.h>
+#include <stdarg.h>
+#include <stdio.h>
+#include <string.h>
+#include "../nvn/nvn_grantlog.h"
+typedef struct { uint64_t serial, frame, t_park; int resumed; } qs_sub;
+typedef struct { uint64_t t, q, f, x; uint32_t a, b, c, d; const volatile void *w; uint8_t kind; } qt_t;
+static qt_t g_qt[512]; static uint32_t g_qtn = 512; static uint64_t g_qti; static pthread_mutex_t g_qtmu = PTHREAD_MUTEX_INITIALIZER;
+static struct { qs_sub *cur; } g_qs; static _Atomic uint64_t vka_recording_fence = 58623; nvn_grantlog nvn_grants;
+static int events, lines; static char out[16384]; static uint64_t now = 5000000;
+static void say(const char *f, ...) { va_list v; va_start(v, f); size_t n = strlen(out); vsnprintf(out + n, sizeof out - n, f, v); strcat(out, "\n"); va_end(v); }
+#define VRED(...) (lines++, say(__VA_ARGS__))
+#define VLOG(...) (events++, say(__VA_ARGS__))
+static uint64_t wns(void) { return now; } static uint64_t vka_done(void) { return 58619; } static uint64_t vka_fence_last(void) { return 58630; } static uint64_t vka_frame(void) { return 901; }
+static int vka_qtrace_on(void) { return 1; }
+%(fn)s
+int main(void) {
+    qs_sub s = {5, 900, 0, 1}; g_qs.cur = &s;
+    nvn_grant_add(&nvn_grants, 0x1000, 0x1000, 1000000, 898, 58600, 0); nvn_grant_add(&nvn_grants, 0x1000, 0x800, 9000000, 901, 58625, 1);   // (the second after the clock was read)
+    for (int i = 0; i < 700; i++) g_qt[g_qti++ %% 512] = (qt_t){.t = (uint64_t)i, .f = (uint64_t)i, .kind = (uint8_t)(i %% 20)};
+    vka_list_damage((void *)0x1138); int n = lines, e = events; vka_list_damage((void *)0x1138);
+    if (n != 3 || e != 64 || lines != n || events != e || strstr(out, "--") || strstr(out, "qtrace")) { puts(out); return 1; }
+    if (!strstr(out, "submission 58623 of queue 5 (made in frame 900, it was parked)") || !strstr(out, "a segment the host lent, went to a command buffer 0.00 ms ago, in frame 901") ||
+        !strstr(out, "0x1000-0x2000, the game's memory, went to a command buffer 4.00 ms ago, in frame 898, after submission 58600") || !strstr(out, "submission 699 x") || strstr(out, "submission 635 x")) { puts(out); return 2; }
+    return 0;
+}
+"""
+DRAWS = r"""
+#include <stdint.h>
+#include <string.h>
+typedef struct { int32_t prim, first, count, instances, base_instance; uint64_t ind, mdi_cnt; int32_t mdi_i, mdi_n, mdi_stride; } p_draw;
+typedef struct { int32_t prim, itype, count, instances, base_vertex, base_instance; uint64_t ibuf, ind, mdi_cnt; int32_t mdi_i, mdi_n, mdi_stride; } p_draw_idx;
+%(small)s
+%(draw)s
+%(idx)s
+int main(void) {
+    p_draw a = {.prim = 4, .count = 9, .ind = 0x1000}, t; const p_draw *d = draw_rec(&a, 8 + sizeof a, &t);
+    p_draw_idx b = {.prim = 4, .count = 7, .ind = 0x2000}, u; const p_draw_idx *e = draw_idx_rec(&b, 8 + sizeof b, &u);
+    if (memcmp(d, &a, sizeof a) || memcmp(e, &b, sizeof b)) return 1;
+    memset(&a, 0xff, sizeof a); memset(&b, 0xff, sizeof b);   // the game records over them
+    return d->ind != 0x1000 || d->count != 9 || e->ind != 0x2000 || e->count != 7 ? 2 : 0;
 }
 """
 
@@ -101,7 +147,7 @@ def part(s, a, b):
 def harness(draw, enc):
     return HARNESS % {
         'look': part(draw, '    VkBuffer ib = VK_NULL_HANDLE; VkDeviceSize io = 0;', 'skipped", (unsigned long long)dp->ind);\n').replace('g_vdm_why = VKDM_ARGS;', ''),
-        'copy': part(draw, '    if (dp->ind && c0.buf) {', '\n    }\n'), 'op': part(draw, 'void vka_dispatch_op(', '\n}\n'),
+        'copy': part(draw, '    if (dp->ind && c0.buf) {', '\n    }\n'), 'op': part(draw, 'int vka_dispatch_op(', '\n}\n'),
         'enc': part(enc, 'static void VKAPI_CALL e_vkCmdCopyBuffer(', ', rg);\n') + '}\n'}
 
 
@@ -134,6 +180,25 @@ class RecordOnce(unittest.TestCase):
     def test_the_grant_that_covers_an_address(self):
         r = self.run_c(GRANTS, 's2/dm/gfx/nvn')
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_what_the_damage_lines_say(self):
+        s = (REPO / 's2/dm/gfx/vk_android/vka_worker.c').read_text(encoding='utf-8')
+        r = self.run_c(DAMAGE % {'fn': part(s, 'void vka_list_damage(const void *p) {', '\n}\n')}, 's2/dm/gfx/vk_android')
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_a_full_draw_record_is_taken_too(self):
+        for t in ('dm', 's2/dm'):
+            with self.subTest(t):
+                s = (REPO / t / 'gfx/nvn/nvn_obj.h').read_text(encoding='utf-8'); i = s.find('typedef struct { int32_t count; uint32_t first_prim;')
+                small = '\n'.join(l for l in s[i:].split('\n')[:2]) if i >= 0 else ''
+                r = self.run_c(DRAWS % {'small': small, 'draw': part(s, 'static inline const p_draw *draw_rec(', '}\n' if i < 0 else '\n}\n'),
+                                        'idx': part(s, 'static inline const p_draw_idx *draw_idx_rec(', '}\n' if i < 0 else '\n}\n')}, t + '/gfx/vk_android')
+                self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_copies_and_draw_texture_take_their_record(self):
+        for e in ENGINES:
+            s = (REPO / e / 'vka_exec.c').read_text(encoding='utf-8')
+            for bad in ('copy_b2t(a)', 'copy_bt(a,', 'copy_t2t_over(a)', 'draw_tex(a)', 'draw_tex_plain(a)'): self.assertNotIn(bad, s, e)
 
 
 if __name__ == '__main__':
