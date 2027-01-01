@@ -353,7 +353,7 @@ $(B)/t_thread_leak: t_thread_leak.c ../thread.c ../dm.h $(GAME_H) | $(B)
 # zstd's decompressor for the NUP container tests (nup_image.h, built with DM_NUP_ZSTD as the Android host is; the Mac host is built without it)
 $(B)/zstddec.o: ../../third_party/zstd/zstddeclib.c | $(B)
 	$(CLANG) -O2 -w -c -o $@ $<
-$(B)/t_fs: t_fs.c t_fs_stub.c ../hle_fs.c ../save_sync.c ../save_sync.h ../hle_bigstack.c ../hle.h ../dm.h ../nup_image.h ../nsp_toc.h nup_fixture_zst.h $(B)/zstddec.o $(GAME_H) | $(B)
+$(B)/t_fs: t_fs.c t_fs_stub.c ../hle_fs.c ../fs_zdict.h zdict_fixture.h ../save_sync.c ../save_sync.h ../hle_bigstack.c ../hle.h ../dm.h ../nup_image.h ../nsp_toc.h nup_fixture_zst.h $(B)/zstddec.o $(GAME_H) | $(B)
 	$(CLANG) -O1 -Wno-unused-function -DDM_NUP_ZSTD -I.. $(GINC) -o $@ t_fs.c t_fs_stub.c ../hle_bigstack.c ../save_sync.c $(B)/zstddec.o
 # An LZ4B file (codec 2) of a NUP package read in place, by blocks (Cherry Native 1.2.0); with "<file>.nup:<selector> [largest MiB]" it reads a real package.
 # Its SHA-256 comes from the repository root's dm/peanuts/import/nx_crypto.c (3decker-NX): s2 has no dm/peanuts
@@ -1195,6 +1195,11 @@ $(B)/t_android_mkwhud: t_android_mkwhud.c ../android/mkw_hud.h ../android/mkw_ma
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_mkwhud.c -lm
 $(B)/t_android_mkwpic: t_android_mkwpic.c ../android/mkw_pic.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_mkwpic.c
+
+# 3DECKER-NX: Ocarina of Time's map page (../android/oot_map.c): the areas' files, what the player has, where they are; the dictionaries of a game's zstd files (the nodes of its made files live to the end)
+run: $(B)/t_android_ootmap
+$(B)/t_android_ootmap: t_android_ootmap.c ../android/oot_map.h ../android/byml_read.h ../fs_zdict.h zdict_fixture.h $(B)/zstddec.o | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_ootmap.c $(B)/zstddec.o -lm
 
 run: $(B)/t_sead_wide
 $(B)/t_sead_wide: t_sead_wide.c ../android/sead_wide.c ../android/wide_shape.h ../hle.h ../dm.h $(GAME_H) | $(B)

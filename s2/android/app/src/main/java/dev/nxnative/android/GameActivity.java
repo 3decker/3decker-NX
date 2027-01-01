@@ -2176,7 +2176,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         boolean on = rootView != null && hostRunning && KartCompanionView.test(this, titleId());
         if (raceMap != null && !on) { rootView.removeView(raceMap); raceMap = null; }
         if (raceMap != null || !on) return;
-        View v = raceMap = new KartCompanionView(this, titleId(), () -> { if (raceMap != null) { rootView.removeView(raceMap); raceMap = null; } });
+        View v = raceMap = GameMaps.view(this, titleId(), () -> { if (raceMap != null) { rootView.removeView(raceMap); raceMap = null; } });
         int h = rootView.getHeight() > 0 ? rootView.getHeight() : getResources().getDisplayMetrics().heightPixels;
         rootView.addView(v, panel != null ? rootView.indexOfChild(panel) : rootView.getChildCount(), new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, h / 2, Gravity.BOTTOM));
         Native.note("[nxlaunch] race map: the test view is over the lower half of the screen");

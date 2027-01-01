@@ -32,6 +32,7 @@ void dm_thread_service_request(void);   // an HLE call that is a blocking servic
 void dm_thread_save_request(void);      // 3DECKER-NX: the first request on a save by a woken thread waits for its waker's next instructions (hle_thread.c)
 extern void (*dm_fs_opened)(const char *path);   // called with every file the game opened (hle_fs.c), when set before the game runs: android/mkw_map.c
 uint8_t *dm_fs_read_game(const char *path, size_t *n);   // a whole file of the game by the game's own path, unpacked when it is a zstd file, malloc'd; NULL when it cannot be read (hle_fs.c). Any thread
+uint8_t *dm_fs_read_own(const char *rel, size_t *n);   // 3DECKER-NX: the same by its path in the game's own files ("Pack/…"), whatever name the game mounts them under
 uint64_t guest_ns(void);              // Guest clock (hle_os.c; does not advance while frozen, guest_clock_freeze)
 int dm_detclock_enabled(void);
 void dm_guest_clock_advanced(void);

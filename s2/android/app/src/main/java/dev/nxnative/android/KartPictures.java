@@ -50,13 +50,15 @@ final class KartPictures {
 
     /** One picture with its transparency and colours as they are; null when it cannot be had */
     static synchronized Bitmap cut(Context ctx, String rel) {
-        File dir = new File(ctx.getCacheDir(), "race_map");
+        boolean ocarina = rel.startsWith("UI/");   // OcarinaMapView's
+        File dir = new File(ctx.getCacheDir(), ocarina ? "ocarina_map" : "race_map");
         if (!dir.isDirectory() && !dir.mkdirs()) return null;
         String safe = rel.replaceAll("[^A-Za-z0-9_-]", "_");
         File png = new File(dir, safe + ".png"), raw = new File(dir, safe + ".raw"), tmp = new File(dir, safe + ".tmp");
         if (png.isFile()) { Bitmap b = BitmapFactory.decodeFile(png.getPath()); if (b != null) return b; png.delete(); }
         try {
-            int rc = Native.kartPicture(rel, raw.getPath());
+            int rc = ocarina ? Native.ootPicture(rel, raw.getPath()) : Native.kartPicture(rel, raw.getPath());
+            if (ocarina && rc == -2) return null;   // not one of the game's files: the next name is tried
             if (rc != 0) { Log.w(TAG, "race map: " + rel + " not read, " + rc); return null; }
             Bitmap b = decode(Files.readAllBytes(raw.toPath()));
             if (b == null) { Log.w(TAG, "race map: " + rel + " not decoded"); return null; }

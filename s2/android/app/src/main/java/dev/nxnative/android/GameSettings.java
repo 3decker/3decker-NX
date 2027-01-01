@@ -689,6 +689,9 @@ final class GameSettings {
             if (KartCompanionView.has(id)) advanced.add(new Ui.Setting(a, "🗺️", S2Hooks.t(a, "Race map on the lower screen"), null)
                     .toggle(a, KartCompanionView.wanted(a, id), (b, on) -> KartCompanionView.want(a, id, on))
                     .says(S2Hooks.t(a, "The course with every racer, your place, lap, coins and items"), S2Hooks.t(a, "The lower screen's usual page")));
+            if (OcarinaMapView.has(id)) advanced.add(new Ui.Setting(a, "🗺️", S2Hooks.t(a, "Map on the lower screen"), null)
+                    .toggle(a, GameMaps.wanted(a, id), (b, on) -> GameMaps.want(a, id, on))
+                    .says(S2Hooks.t(a, "Where you are and what is left to find in each area"), S2Hooks.t(a, "The lower screen's usual page")));
         }
         Ui.Setting advRow = new Ui.Setting(a, "🛠️", Tx.s(R.string.game_advanced_switches), null).chevron(a);   // every switch for this game, by area, with search (AdvancedPage.java)
         advRow.view.setOnClickListener(v -> AdvancedPage.show(a, id, g.name, again));

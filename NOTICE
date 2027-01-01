@@ -600,6 +600,9 @@ Mario Kart World's race map for a second screen (s2/dm/host/android/mkw_map.h, m
 KartPictures.java in s2/android/app/src/main/java/dev/nxnative/android, and the three t_android_mkw tests): from Alpine 2.0.840
 (https://github.com/AlpineBuilds/alpine-releases), GPL-3.0-or-later (mkw_map and mkw_hud under MIT headers of their own); the layout of the game's panes in them
 is adriadam10's mkw-recomp, MIT (https://github.com/adriadam10/mkw-recomp)
+Ocarina of Time's map for a second screen (s2/dm/host/android/oot_map.h, oot_map.c, byml_read.h, s2/dm/host/fs_zdict.h, OcarinaMap.java and OcarinaMapView.java in
+s2/android/app/src/main/java/dev/nxnative/android, and their tests): where the game keeps the area, the player's place and what they have, its map files and how they are
+read from Alpine 2.0.1021 (https://github.com/AlpineBuilds/alpine-releases), GPL-3.0-or-later (its oot_companion.c and oot_flags.h under MIT headers of their own)
 Which Switch 2 games start with which of the engine's speed switches on an Adreno 740 with Turnip, and Orbitals' memory and handheld rows
 (s2/dm/games/*/game.tsv, each named in a comment there): after the settings and measurements of Alpine 2.0.840, GPL-3.0-or-later
 The vertex input state kept across pipeline binds on Turnip (DM_VK_VIN_KEEP: vka_draw.c in dm/gfx/vk_android and s2/dm/gfx/vk_android): the idea
