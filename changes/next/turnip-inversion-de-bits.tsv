@@ -1,0 +1,10 @@
+games	-
+area	drivers
+kind	rendimiento
+status	en prueba
+tier	todas
+driver	Turnip
+es	El código de nuestro driver Turnip puede invertir bits con una sola instrucción de la GPU, para los juegos que lo hacen en muchos pasos. Es opcional y viene apagado: no cambian ni el driver que trae la app ni los ajustes de ningún juego.
+pt	O código do nosso driver Turnip pode inverter bits com uma única instrução da GPU, para os jogos que fazem isso em muitos passos. É opcional e vem desligado: não mudam nem o driver que vem com o app nem os ajustes de nenhum jogo.
+en	The source of our Turnip driver can reverse bits with a single GPU instruction, for games that do it in many steps. It is optional and off: neither the driver that comes with the app nor any game's settings change.
+source	s2/android/tools/thor-turnip/ir3-brev.patch

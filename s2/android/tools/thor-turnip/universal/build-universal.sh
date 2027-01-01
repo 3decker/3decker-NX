@@ -44,6 +44,7 @@ py a8xx/restore_gen8_profiles.py
 for s in a8xx/apply_a8xx_cat4_rpt.py a8xx/a8xx_resolve_cr_cntl.py a8xx/a8xx_lrz_color_mask.py; do py "$s"; done
 ap quickcap "$ours/quickcap.patch"
 echo "patch pcache-ref"; git -C "$src" apply "$ours/pcache-ref.patch"   # loading only: not in the build id
+echo "patch ir3-brev"; git -C "$src" apply "$ours/ir3-brev.patch"   # IR3_SHADER_DEBUG=brev: hand-written bit reversals as one instruction; off unless asked, and hashed with the flag: not in the build id
 echo "patch anon-pages"; git -C "$src" apply "$ours/anon-pages.patch"   # image memory of the app's own pages, where the app asks (DM_VK_IMG_ANON): not in the build id
 echo "patch spill-memory"; git -C "$src" apply "$ours/spill-memory.patch"   # the register allocator's tables in far less memory (same code out): not in the build id
 echo "patch shader-memory"; git -C "$src" apply "$ours/shader-memory.patch"   # one copy of each shader's code in place of two: not in the build id

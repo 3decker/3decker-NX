@@ -1,0 +1,262 @@
+diff --git a/src/freedreno/ir3/ir3_compiler.c b/src/freedreno/ir3/ir3_compiler.c
+index 966aec0a..54b9ba73 100644
+--- a/src/freedreno/ir3/ir3_compiler.c
++++ b/src/freedreno/ir3/ir3_compiler.c
+@@ -40,2 +40,3 @@ static const struct debug_named_value shader_debug_options[] = {
+    {"noaliasrt",  IR3_DBG_NOALIASRT,  "Don't use alias.rt"},
++   {"brev",       IR3_DBG_BREV,       "Replace open-coded 32-bit bit reversals with bitfield_reverse"},
+    {"asmroundtrip", IR3_DBG_ASM_ROUNDTRIP, "Disassemble, reassemble and compare every shader"},
+diff --git a/src/freedreno/ir3/ir3_compiler.h b/src/freedreno/ir3/ir3_compiler.h
+index cdd0fa4d..55375736 100644
+--- a/src/freedreno/ir3/ir3_compiler.h
++++ b/src/freedreno/ir3/ir3_compiler.h
+@@ -333,2 +333,3 @@ enum ir3_shader_debug {
+    IR3_DBG_NOALIASRT = BITFIELD_BIT(25),
++   IR3_DBG_BREV = BITFIELD_BIT(26),
+ };
+diff --git a/src/freedreno/ir3/ir3_context.c b/src/freedreno/ir3/ir3_context.c
+index 1d6acf25..f36dfda2 100644
+--- a/src/freedreno/ir3/ir3_context.c
++++ b/src/freedreno/ir3/ir3_context.c
+@@ -101,2 +101,5 @@ ir3_context_init(struct ir3_compiler *compiler, struct ir3_shader *shader,
+ 
++   if (ir3_shader_debug & IR3_DBG_BREV)
++      NIR_PASS(_, ctx->s, ir3_nir_opt_brev);
++
+    /* This must run after the last nir_opt_algebraic or it gets undone. */
+diff --git a/src/freedreno/ir3/ir3_nir.h b/src/freedreno/ir3/ir3_nir.h
+index 36784d6b..e6041406 100644
+--- a/src/freedreno/ir3/ir3_nir.h
++++ b/src/freedreno/ir3/ir3_nir.h
+@@ -66,2 +66,3 @@ bool ir3_nir_opt_branch_and_or_not(nir_shader *nir);
+ bool ir3_nir_opt_triops_bitwise(nir_shader *nir);
++bool ir3_nir_opt_brev(nir_shader *nir);
+ 
+diff --git a/src/freedreno/ir3/ir3_nir_opt_brev.c b/src/freedreno/ir3/ir3_nir_opt_brev.c
+new file mode 100644
+index 00000000..f174a02a
+--- /dev/null
++++ b/src/freedreno/ir3/ir3_nir_opt_brev.c
+@@ -0,0 +1,214 @@
++/*
++ * Copyright © 2026 jzwmvqttmd-svg
++ * SPDX-License-Identifier: MIT
++ */
++
++/* Recognizes an open-coded 32-bit bit reversal and replaces it with
++ * bitfield_reverse (one bfrev.b).
++ *
++ * The open-coded form is five swap steps, one per k in {1, 2, 4, 8, 16},
++ * each exactly once and in any order:
++ *
++ *    s' = A + B    or    s' = A | B
++ *    A  = (s & LO_k) << k    or    (s << k) & HI_k
++ *    B  = (s & HI_k) >> k    or    (s >> k) & LO_k
++ *
++ * with LO_k the mask of the bits whose index has bit log2(k) clear
++ * (0x55555555, 0x33333333, 0x0f0f0f0f, 0x00ff00ff, 0x0000ffff) and HI_k its
++ * complement. For k = 16 the masks may be left out (the shifts clear those
++ * bits by themselves). A and B have disjoint bits (A only HI_k positions, B
++ * only LO_k positions), so + and | give the same result. Each step moves bit
++ * i to bit i ^ k; the five steps together move bit i to i ^ 31 = 31 - i,
++ * whatever their order: that is bitfield_reverse, bit for bit. The NIR
++ * shifts take the amount mod 32 and the amounts here are constants below 32.
++ *
++ * nir_opt_algebraic knows three such forms (XCOM 2, UE4, Cyberpunk 2077),
++ * each with one fixed order and one combining op; Fortune's Weave's
++ * importance-sampling loops use another (rotate by 16, then k = 1, 2, 4, 8
++ * with + and mask-then-shift), which stays 21 dependent ALU ops on every
++ * loop iteration.
++ */
++
++#include "ir3_nir.h"
++#include "nir_builder.h"
++
++static const uint32_t lo_mask[5] = {
++   0x55555555, 0x33333333, 0x0f0f0f0f, 0x00ff00ff, 0x0000ffff,
++};
++
++static nir_alu_instr *
++alu_of(nir_scalar s, nir_op op)
++{
++   if (!nir_scalar_is_alu(s) || nir_scalar_alu_op(s) != op)
++      return NULL;
++   nir_alu_instr *alu = nir_def_as_alu(s.def);
++   if (alu->def.num_components != 1 || alu->def.bit_size != 32)
++      return NULL;
++   return alu;
++}
++
++static bool
++src_is_uint(nir_scalar s, uint32_t v)
++{
++   return nir_scalar_is_const(s) && nir_scalar_as_uint(s) == v;
++}
++
++static bool
++same_scalar(nir_scalar a, nir_scalar b)
++{
++   return a.def == b.def && a.comp == b.comp;
++}
++
++/* s op const, for a shift (the amount is src 1) */
++static bool
++match_shift(nir_scalar v, nir_op op, uint32_t amount, nir_scalar *x)
++{
++   /* nir_opt_algebraic writes x << 1 as x + x */
++   if (op == nir_op_ishl && amount == 1 && alu_of(v, nir_op_iadd) &&
++       same_scalar(nir_scalar_chase_alu_src(v, 0), nir_scalar_chase_alu_src(v, 1))) {
++      *x = nir_scalar_chase_alu_src(v, 0);
++      return true;
++   }
++   nir_alu_instr *alu = alu_of(v, op);
++   if (!alu || !src_is_uint(nir_scalar_chase_alu_src(v, 1), amount))
++      return false;
++   *x = nir_scalar_chase_alu_src(v, 0);
++   return true;
++}
++
++/* s & const, either operand order */
++static bool
++match_and(nir_scalar v, uint32_t mask, nir_scalar *x)
++{
++   if (!alu_of(v, nir_op_iand))
++      return false;
++   for (unsigned i = 0; i < 2; i++) {
++      if (src_is_uint(nir_scalar_chase_alu_src(v, i), mask)) {
++         *x = nir_scalar_chase_alu_src(v, 1 - i);
++         return true;
++      }
++   }
++   return false;
++}
++
++/* A = (s & LO) << k  or  (s << k) & HI */
++static bool
++match_left(nir_scalar v, unsigned step, nir_scalar *s)
++{
++   const uint32_t k = 1u << step, lo = lo_mask[step], hi = ~lo;
++   nir_scalar t;
++   if (match_shift(v, nir_op_ishl, k, &t)) {
++      if (match_and(t, lo, s))
++         return true;
++      if (step == 4) {   /* the shift clears those bits itself */
++         *s = t;
++         return true;
++      }
++      return false;
++   }
++   return match_and(v, hi, &t) && match_shift(t, nir_op_ishl, k, s);
++}
++
++/* B = (s & HI) >> k  or  (s >> k) & LO */
++static bool
++match_right(nir_scalar v, unsigned step, nir_scalar *s)
++{
++   const uint32_t k = 1u << step, lo = lo_mask[step], hi = ~lo;
++   nir_scalar t;
++   if (match_shift(v, nir_op_ushr, k, &t)) {
++      if (match_and(t, hi, s))
++         return true;
++      if (step == 4) {
++         *s = t;
++         return true;
++      }
++      return false;
++   }
++   return match_and(v, lo, &t) && match_shift(t, nir_op_ushr, k, s);
++}
++
++/* v = A + B or A | B of one swap step not yet in *used: its input in *s */
++static bool
++match_step(nir_scalar v, unsigned *used, nir_scalar *s)
++{
++   /* ir3's late algebraic folds (s & LO) << 1, written s' + s', and B into
++    * iadd3(s', s', B) */
++   if (alu_of(v, nir_op_iadd3) && !(*used & 1)) {
++      for (unsigned o = 0; o < 3; o++) {
++         nir_scalar x = nir_scalar_chase_alu_src(v, (o + 1) % 3);
++         nir_scalar a, b;
++         if (same_scalar(x, nir_scalar_chase_alu_src(v, (o + 2) % 3)) &&
++             match_and(x, lo_mask[0], &a) &&
++             match_right(nir_scalar_chase_alu_src(v, o), 0, &b) &&
++             same_scalar(a, b)) {
++            *used |= 1;
++            *s = a;
++            return true;
++         }
++      }
++      return false;
++   }
++   if (!alu_of(v, nir_op_iadd) && !alu_of(v, nir_op_ior))
++      return false;
++   for (unsigned step = 0; step < 5; step++) {
++      if (*used & (1u << step))
++         continue;
++      for (unsigned i = 0; i < 2; i++) {
++         nir_scalar a, b;
++         if (match_left(nir_scalar_chase_alu_src(v, i), step, &a) &&
++             match_right(nir_scalar_chase_alu_src(v, 1 - i), step, &b) &&
++             same_scalar(a, b)) {
++            *used |= 1u << step;
++            *s = a;
++            return true;
++         }
++      }
++   }
++   return false;
++}
++
++static bool
++try_brev(nir_builder *b, nir_alu_instr *alu)
++{
++   if (alu->op != nir_op_iadd && alu->op != nir_op_ior && alu->op != nir_op_iadd3)
++      return false;
++   if (alu->def.num_components != 1 || alu->def.bit_size != 32)
++      return false;
++
++   nir_scalar v = nir_get_scalar(&alu->def, 0);
++   unsigned used = 0;
++   for (unsigned n = 0; n < 5; n++) {
++      if (!match_step(v, &used, &v))
++         return false;
++   }
++   assert(used == 0x1f);
++
++   b->cursor = nir_after_instr(&alu->instr);
++   nir_def *rev = nir_bitfield_reverse(b, nir_channel(b, v.def, v.comp));
++   nir_def_replace(&alu->def, rev);
++   return true;
++}
++
++bool
++ir3_nir_opt_brev(nir_shader *shader)
++{
++   bool progress = false;
++
++   nir_foreach_function_impl (impl, shader) {
++      bool impl_progress = false;
++      nir_builder b = nir_builder_create(impl);
++
++      nir_foreach_block (block, impl) {
++         nir_foreach_instr_reverse_safe (instr, block) {
++            if (instr->type == nir_instr_type_alu)
++               impl_progress |= try_brev(&b, nir_instr_as_alu(instr));
++         }
++      }
++
++      progress |= nir_progress(impl_progress, impl, nir_metadata_control_flow);
++   }
++
++   if (progress)
++      NIR_PASS(_, shader, nir_opt_dce);
++   return progress;
++}
+diff --git a/src/freedreno/ir3/meson.build b/src/freedreno/ir3/meson.build
+index 6e94d2c6..1a146c01 100644
+--- a/src/freedreno/ir3/meson.build
++++ b/src/freedreno/ir3/meson.build
+@@ -112,2 +112,3 @@ libfreedreno_ir3_files = files(
+   'ir3_nir_lower_layer_id.c',
++  'ir3_nir_opt_brev.c',
+   'ir3_nir_opt_preamble.c',

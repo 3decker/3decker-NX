@@ -58,6 +58,8 @@ Then build 3decker-NX as always: `settings.gradle` includes the module when `src
 - Its Switch 1 profiles (`dm/games/01*`), its docs (but the two tables its build reads) and its images are left out.
 - Profiles shipped without shader tables (nxnative's newer ones, as Cherry Native carries them): Prepare's full split makes the tables and the app's
   unpacked copy of the profile takes them as its own (`ShaderLibs.adoptSplitTables`, called from `PackService.splitMatchesProfile`; after Cherry Native 349/350).
+- **`IR3_SHADER_DEBUG=brev`** (`ir3-brev.patch`, off by default): Turnip turns a bit reversal written out as shifts and masks into the GPU's own instruction.
+  What it gains: `peanuts-docs/reference/shaders.md`, "Bit reversals written out as shifts cost 21 instructions on Turnip".
 - **Drivers tried** (2.0.4): `GameActivity.start` gives the app each play session's driver through `S2Hooks.played` (`SessionStats.started`, kept on the phone in
   `files/perf/<title ID>.drivers`), so a Switch 2 report says how many were tried with the game, never which. A module made before it leaves the count out.
 - **Automatic save backups** (2.0.5): `AutoBackup` backs up the save of the Switch 2 game played last when Home shows again, by the app's own rules (its `AutoBackup`):
