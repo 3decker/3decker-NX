@@ -6230,6 +6230,24 @@
    }
   },
   {
+   "id": "2.1.4-age-of-calamity-carga-sin-fin",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "01002B00111A2000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Una batalla podía quedarse cargando para siempre cuando el almacenamiento del teléfono es muy rápido. Este juego pide una actualización rápida: solo su código, los shaders no se preparan otra vez. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Uma batalha podia ficar carregando para sempre quando o armazenamento do celular é muito rápido. Este jogo pede uma atualização rápida: só o código, os shaders não são preparados de novo. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "A battle could keep loading forever when the phone's storage is very fast. This game asks for a quick update: only its code, the shaders are not prepared again. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
    "id": "2.1.3-world-war-z-mundo-blanco",
    "version": "2.1.3",
    "date": "2026-12-31",

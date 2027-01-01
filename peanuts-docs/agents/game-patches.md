@@ -89,6 +89,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | `build` → `game` | interval controller: the lower bound and the GPU-time path | frame rate | gap | judgement | 1 | [The Legend of Zelda: Breath of the Wild](../../dm/games/01007EF00011E000/README.md) | sead::GameFrameworkNx's interval controller in this build; Tears of the Kingdom shares sead but not this code |
 | `build` → `game` | job pool wake-up | race | gap | judgement | 1 | [FINAL FANTASY TACTICS - The Ivalice Chronicles](../../dm/games/010038B015560000/README.md) | a lost wake-up in the game's own job pool, not a host or SDK difference |
 | `build` → `game` | job queue: a worker that finds the queue empty gives the lock back and waits again | race | gap | judgement | 1 | [Ys VIII: Lacrimosa of DANA](../../dm/games/01007F200B0C0000/README.md) | the game signals its event again when jobs are left and its workers never check that there is one: a worker that wakes late, as a thread on a phone may, finds the job taken by another; a function fingerprint could carry the check over the game's updates |
+| `game` → `engine` | KTGL read-ahead leaves room for texture uploads | race | gap | checked: nxnative: run on a Mac with 1.4.1 up to the battle that did not load; not run on a phone here, and 1.3.0 not known | 1 | [Hyrule Warriors: Age of Calamity](../../dm/games/01002B00111A2000/README.md) | the engine reads files ahead without a limit, and storage faster than the console's fills the heap its texture uploads need; the texture is dropped and its reader waits for ever |
 | `game` → `engine` | model command pool rounded to its pool size | memory | gap | checked: 1.9.0 main in nxnative (a Mac probe with the model that crashed) | 1 | [The Legend of Zelda: Breath of the Wild](../../dm/games/01007EF00011E000/README.md) | the host's command records are smaller than the console's, so gsys's allocator adds bookkeeping the model's exactly sized heap has no room for |
 | `game` → `engine` | Monolith memory regions keep their lock | race | gap | judgement | 1 | [Xenoblade Chronicles 2](../../dm/games/0100E95004038000/README.md) | the engine makes its memory regions without a lock and fills them from four loader threads, which share one core on the Switch and run side by side here |
 | `build` → `game` | movie event thread: an output-ready event of a player already gone is not read | race | gap | checked: main 2e90f0815b1f92a1cbf013b3f4d358f4 (1.3.2), on its author's Mac: 33 menu changes in one run after it, a crash before it | 1 | [Mario Strikers: Battle League](../../dm/games/010019401051C000/README.md) | the game frees the player on its main thread while its event thread may still take that player's last event, and that one path does not check the pointer |
@@ -193,7 +194,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | [Fire Emblem: Three Houses](#fire-emblem-three-houses) | 7 | 0 | 0 | 0 | 0 | `build` → `game` |
 | [GRIME II](#grime-ii) | 0 | 0 | 0 | 0 | 0 | `game` |
 | [Guilty Gear Strive](#guilty-gear-strive) | 52 | 0 | 0 | 0 | 0 | `build` → `game` |
-| [Hyrule Warriors: Age of Calamity](#hyrule-warriors-age-of-calamity) | 0 | 0 | 12 | 0 | 0 | `build` → `game` |
+| [Hyrule Warriors: Age of Calamity](#hyrule-warriors-age-of-calamity) | 0 | 0 | 12 | 0 | 0 | `build` → `game`, `game` → `engine` |
 | [Hyrule Warriors: Definitive Edition](#hyrule-warriors-definitive-edition) | 0 | 0 | 8 | 0 | 0 | `build` |
 | [Immortals Fenyx Rising](#immortals-fenyx-rising) | 0 | 0 | 0 | 0 | 0 | `game` → `engine` |
 | [JUMP FORCE - Deluxe Edition](#jump-force---deluxe-edition) | 2 | 0 | 0 | 0 | 0 | `build` → `host` |
@@ -711,9 +712,10 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 
 ### Hyrule Warriors: Age of Calamity
 
-[Hyrule Warriors: Age of Calamity](../../dm/games/01002B00111A2000/README.md), `01002B00111A2000`, [patches.tsv](../../dm/games/01002B00111A2000/patches.tsv).
+[Hyrule Warriors: Age of Calamity](../../dm/games/01002B00111A2000/README.md), `01002B00111A2000`, [patches.tsv](../../dm/games/01002B00111A2000/patches.tsv), [patches.py](../../dm/games/01002B00111A2000/patches.py).
 
 - **`build` → `game`**, frame rate, blocked: frame-step stubs have no function-matched form yet, judgement: 60 fps frame step: the KIDS frame task and frame-rate block. The game's own frame code; only the host's frame-step state page is shared. Fire Emblem: Three Houses and Taiko Risshiden V DX run on KTGL too, with other frame code
+- **`game` → `engine`**, race, gap, checked: nxnative: run on a Mac with 1.4.1 up to the battle that did not load; not run on a phone here, and 1.3.0 not known: KTGL read-ahead leaves room for texture uploads. The engine reads files ahead without a limit, and storage faster than the console's fills the heap its texture uploads need; the texture is dropped and its reader waits for ever
 
 - **1.3.0 `main`** `c3cf52bf…` ([patches.tsv:18](../../dm/games/01002B00111A2000/patches.tsv#L18))
   - frame step `+0x857d7c`: scene timeline frame advance: once a 1/30 s tick of game time (state +0x14; target 0 = every update)
@@ -3008,7 +3010,7 @@ Each profile row that sets a host switch for its game, and each patch of a profi
 | [The Legend of Zelda: Tears of the Kingdom](../../dm/games/0100F2C0115B6000/README.md) | 60 fps frame step and render scale | enhance | 60 fps and a render scale choice | — |
 | [Xenoblade Chronicles: Definitive Edition](../../dm/games/0100FF500E34A000/README.md) | party follow above 30 fps: arrive speed-cut cap | enhance | party members follow at 60 fps as they do at 30: the console runs it at 30 | — |
 
-### Profile code, the game's own defects: 47 compat
+### Profile code, the game's own defects: 48 compat
 
 Patches of a defect in the game's own code that the console's scheduling or load timing makes rare and another device can lose. No host, translator or rewriter work retires them; their only open work is their binding (a build's offsets to a fingerprint of the game's function). Not repairs: they are not counted toward the repair target.
 
@@ -3023,6 +3025,7 @@ Patches of a defect in the game's own code that the console's scheduling or load
 | [Atelier Lydie & Suelle: The Alchemists and the Mysterious Paintings DX](../../dm/games/01001A5014220000/README.md) | boot scene does not wait for the system-data message | the game's own start waits for the timer of a message that opens only when its save loads slowly (from nxnative; untested here) |
 | [Pokémon Legends: Arceus](../../dm/games/01001F5010DFA000/README.md) | two lock loops: the stack store leaves the exclusive loop | the game's own machine code: a store between an exclusive load and its store, which the Arm rules do not promise ends (words confirmed by two players in Peanuts Native's issue #363; not run here) |
 | [LUNARiA -Virtualized Moonchild-](../../dm/games/010020901D47E000/README.md) | timed LightEvent wait sleeps up to 1.05 ms instead of polling with timeout 0 | the game's own wait drops its time limit and asks again without rest, one core busy for nothing (from peanuts-native #2851; untested here) |
+| [Hyrule Warriors: Age of Calamity](../../dm/games/01002B00111A2000/README.md) | KTGL read-ahead leaves room for texture uploads | the engine's own read-ahead has no limit and counts on the console's slow storage; a full heap drops a texture and its reader waits for ever (from nxnative, run there on a Mac; not run here) |
 | [Mario + Rabbids® Sparks of Hope (0100317013770000)](../../dm/games/0100317013770000/README.md) | Snowdrop luminance histogram clear barrier | the engine's own missing barrier between the clear of its exposure histogram and its fill (from nxnative; not run here) |
 | [FINAL FANTASY TACTICS - The Ivalice Chronicles](../../dm/games/010038B015560000/README.md) | job pool wake-up | the game's job pool puts a job in one worker's own queue and signals one shared auto-clear event, assuming the worker that slept first is that worker; Horizon's condition wake (priority, then FIFO) has no target worker and the host's matches Mesosphere's (peanuts-docs/reference/threads.md, 'One auto-clear event shared by a pool's workers'; dm/tools/check_thread_cuts.py): a lost wake-up and a boot hang in 4 of 6 Mac runs, the game's own bug |
 | [The Witcher 3: Wild Hunt — Complete Edition (01003D100E9C6000)](../../dm/games/01003D100E9C6000/README.md) | REDengine 3 luminance histogram clear barrier | the engine's own missing barrier between the clear of its exposure histogram and its fill (from nxnative; not run here) |
