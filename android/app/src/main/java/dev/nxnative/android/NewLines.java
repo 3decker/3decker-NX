@@ -812,7 +812,7 @@ final class NewLines {
         "On Android 10, zenithblue's Mesa PanVK driver may bring them. Get it and pick it before you prepare the game: preparing takes a long time. Not every game works with it.",
         "On Android 10, zenithblue's Mesa PanVK driver may bring them. Get it in Settings › GPU driver › Add a driver and pick it before you prepare the game. Not every game works with it.",
         "On this device, not in use: version %s",
-        "On trial: compare the same scene with it on and off",
+        "On trial: it may show a wrong picture in some games. If so, turn it off",
         "One of its game files",
         "Only .zip packs can be added. Unpack this one on a computer and make a .zip of it.",
         "Opening the game",

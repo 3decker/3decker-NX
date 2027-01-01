@@ -13,7 +13,7 @@ import java.util.List;
 final class MaliTry {
     private MaliTry() {}
 
-    static final String KEY = "mali_try", TITLE = "Mali speed-ups", ON = "On trial: compare the same scene with it on and off", OFF = "The usual";
+    static final String KEY = "mali_try", TITLE = "Mali speed-ups", ON = "On trial: it may show a wrong picture in some games. If so, turn it off", OFF = "The usual";
 
     static boolean fits(String flavor, String id) { return "mali".equals(flavor) && id != null && id.startsWith("01"); }
     static boolean of(Context c, String id) { return Prefs.of(c).getBoolean(Prefs.gameKey("mali_try", id), false); }
