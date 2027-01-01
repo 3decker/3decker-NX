@@ -345,6 +345,7 @@ static void input_hold(int on) {
     for (int p = 0; p < DM_PLAYERS; p++) if (pad_slot_mask(&g_slots) >> p & 1) { memset(&g_pad[p], 0, sizeof g_pad[p]); g_pad[p].map = pad_map(); publish_pad(p); }
     touch_release_all();
     pthread_mutex_unlock(&g_mu);
+    dm_haptics_suspend(DM_HAPTICS_DIALOG, on);   // 3DECKER-NX: the game's thread waits for the box, so nothing would end a vibration it had just begun; on the console the applet takes it too
 }
 static int g_ui_native_wait;
 static void ui_wait_init(void) {

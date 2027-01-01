@@ -65,7 +65,7 @@ int main(int argc, char **argv) {
     return 0;
 }
 '''
-GAMES = {'0100E66010ADE000', '0100582010AE0000', '0100CD3010AE2000'}
+GAMES = {'0100E66010ADE000', '0100582010AE0000', '0100CD3010AE2000', '010027400CDC6000'}
 
 
 class LocalUdp(unittest.TestCase):
@@ -100,6 +100,13 @@ class LocalUdp(unittest.TestCase):
     def test_only_the_games_that_ask(self):
         on = {p.parent.name for p in (REPO / 'dm/games').glob('*/game.tsv') if re.search(r'option\.DM_NET_LOCAL_UDP=on', p.read_text(encoding='utf-8'))}
         self.assertLessEqual(on, GAMES)
+
+
+    def test_divinity_talks_to_itself_and_dates_its_saves(self):
+        rows = [r.split('\t') for r in (REPO / 'dm/games/010027400CDC6000/game.tsv').read_text(encoding='utf-8').splitlines()]
+        on = {s for r in rows if r[:2] == ['recommend', 'any'] for s in r[2:]}
+        for key in ('DM_NET_LOCAL_UDP', 'DM_NET_CLOCK'):
+            self.assertIn(key, [r[1] for r in rows if r[0] == 'option']); self.assertIn(f'option.{key}=on', on)
 
 
 if __name__ == '__main__': unittest.main()

@@ -655,6 +655,7 @@
     X(DM_VK_SUBGROUP_GS,         V.driver_id != VK_DRIVER_ID_MESA_TURNIP, restart, shader, "", 0, "0 / 1: 0: the geometry stage runs one-lane subgroups; 1: as the device reports; default 0 on Turnip (which...") \
     X(DM_VK_SUBGROUP_PIN,        1, restart, shader, "", 0, "=<stage mask>: the stages (VkShaderStageFlags) whose subgroup size is pinned to the shader library's; 0 none") \
     X(DM_VK_SUP_DIAG,            0, live, tex, "", 1, "1: log supersede coverage, and the writers of images sampled again before a redraw") \
+    X(DM_VK_SWAP_IMAGES,         VKS_AT_USE, env, present, "", 0, "=<n>: asks for at least n swapchain images, up to 64: a test of the drivers that make 10 or 12 (vka_swapimgs.h); read when a swapchain is made") \
     X(DM_VK_SWAP_RB,             VKS_AT_USE, env, present, "", 0, "=<n>: the present's red/blue swap (vka_present.c vka_swap_rb; default the profile's DM_GAME_SWAP_RB, else 0)") \
     X(DM_VK_SYNCLOG,             0, live, sync, "64", 0, "=<n>: logs the game's next n waits together with each submission's recording and queueing times and timestamp...") \
     X(DM_VK_SYNC_COMPILE,        0, live, sync, "", 0, "1: the time the replay waits for a shader compile does not count in a game's fence wait with a limit of a second or more") \

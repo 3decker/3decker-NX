@@ -151,6 +151,8 @@ public final class Pack {
         return out;
     }
 
+    public String madeBy() { return madeBy; }   // 3DECKER-NX
+
     /** Whether this app made the pack (its made_by row), so its code can be updated without asking when only the tools changed */
     boolean madeByApp() { return madeBy.startsWith("app "); }
 

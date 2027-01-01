@@ -5154,6 +5154,26 @@
    "driver": "Turnip"
   },
   {
+   "id": "2.1.4-vibracion-bajo-el-teclado",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "*switch1",
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si un juego vibraba justo antes de abrir el teclado o el selector de usuario, la vibración seguía hasta que lo cerrabas. Ahora se detiene al abrirse, como en la consola. No lo hemos probado en un teléfono.",
+    "pt": "Se um jogo vibrava logo antes de abrir o teclado ou o seletor de usuário, a vibração continuava até você fechá-lo. Agora ela para ao abrir, como no console. Ainda não testamos em um celular.",
+    "en": "If a game rumbled just before opening the keyboard or the user picker, the rumble went on until you closed it. Now it stops as it opens, as on the console. Not tested on a phone yet."
+   },
+   "area": "controles"
+  },
+  {
    "id": "2.1.4-version-0100e95004038000",
    "version": "2.1.4",
    "date": "-",
@@ -5340,6 +5360,49 @@
    "area": "app"
   },
   {
+   "id": "2.1.4-sky-force-reloaded-arranque",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "01006FE005B6E000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Se cerraba antes de la primera imagen. Encontramos la causa y está corregida, sin preparar nada otra vez. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Fechava antes da primeira imagem. Achamos a causa e está corrigida, sem preparar nada de novo. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It closed before the first picture. We found the cause and fixed it, with nothing to prepare again. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    3653,
+    4929,
+    5005,
+    5081,
+    5685,
+    6214
+   ]
+  },
+  {
+   "id": "2.1.4-siempre-preparar",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La app dice siempre «preparar» cuando deja un juego listo para jugar, en todos los idiomas: antes mezclaba «preparar» y «compilar». La página del juego conserva sus palabras.",
+    "pt": "O app diz sempre “preparar” quando deixa um jogo pronto para jogar, em todos os idiomas: antes misturava “preparar” e “compilar”. A página do jogo mantém as palavras dela.",
+    "en": "The app always says \"prepare\" when it makes a game ready to play, in every language: it used to mix \"prepare\" and \"build\". The game's page keeps its own words."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.4-shovel-knight-dig-partidas-largas",
    "version": "2.1.4",
    "date": "-",
@@ -5356,6 +5419,23 @@
     "pt": "Mais espaço de endereços, para que as partidas longas não acabem em um fechamento. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».",
     "en": "More address space, so long sessions do not end in a crash. We have not tested it on a phone: tell us how it goes with «Report this game»."
    }
+  },
+  {
+   "id": "2.1.4-reportes-limite-del-driver",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los reportes dicen ahora un límite más del driver del teléfono, que puede poner objetos repetidos, como hierba o personas, fuera de su sitio. Nos sirve para saber si hay que arreglarlo; los juegos van igual.",
+    "pt": "Os relatórios agora dizem mais um limite do driver do celular, que pode colocar objetos repetidos, como grama ou pessoas, fora do lugar. Serve para sabermos se é preciso corrigir; os jogos rodam igual.",
+    "en": "Reports now say one more limit of the phone's driver, which can put repeated objects, such as grass or people, out of place. It tells us if it needs a fix; games run the same."
+   },
+   "area": "reportes"
   },
   {
    "id": "2.1.4-pulsaciones-cortas-mando",
@@ -5445,6 +5525,26 @@
     "es": "Preparar un juego muy grande ya no se detiene a las 6 horas. Android 15 y posteriores cortan a esa hora el tipo de trabajo que usábamos; ahora la app usa uno sin ese límite, para juegos de Switch 1 y de Switch 2. La notificación con el avance y su botón para detener siguen igual, y en versiones anteriores de Android no cambia nada. No lo hemos probado en un teléfono.",
     "pt": "Preparar um jogo muito grande não para mais depois de 6 horas. O Android 15 e posteriores cortam nessa hora o tipo de trabalho que usávamos; agora o app usa um sem esse limite, para jogos de Switch 1 e de Switch 2. A notificação com o andamento e o botão para parar continuam iguais, e em versões anteriores do Android nada muda. Ainda não testamos em um celular.",
     "en": "Preparing a very large game no longer stops after 6 hours. Android 15 and later cut the kind of work we used at that point; the app now uses one without that limit, for Switch 1 and Switch 2 games. The notification with the progress and its button to stop stay the same, and nothing changes on older Android versions. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.1.4-preparar-de-nuevo-juegos",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "010099F013898000",
+    "0100F6C00641C000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si preparaste el juego con una versión anterior a la 2.1.3, la portada te ofrece ahora actualizarlo para que reciba los gráficos que faltaban. Antes nada lo avisaba, y «Preparar de nuevo» decía que no hacía falta nada. Puedes seguir jugando sin hacerlo. Aún no lo hemos probado en un teléfono.",
+    "pt": "Se você preparou o jogo com uma versão anterior à 2.1.3, a capa agora oferece atualizá-lo para receber os gráficos que faltavam. Antes nada avisava, e «Preparar de novo» dizia que não era preciso fazer nada. Você pode continuar jogando sem isso. Ainda não testamos em um celular.",
+    "en": "If you prepared the game with a version older than 2.1.3, its cover now offers to update it, so that it gets the graphics that were missing. Nothing said so before, and «Prepare again» answered that nothing was needed. You can go on playing without it. Not tested on a phone yet."
    },
    "area": "app"
   },
@@ -5831,6 +5931,23 @@
    }
   },
   {
+   "id": "2.1.4-mensajes-que-dicen-que-tocar",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Cuando un juego no está preparado, los mensajes dicen qué tocar en vez de hablar de «paquetes» o de programas de PC. Además, «Preguntas y respuestas» abre las respuestas de verdad.",
+    "pt": "Quando um jogo não está preparado, as mensagens dizem o que tocar em vez de falar de “packs” ou de programas de PC. Além disso, “Perguntas e respostas” abre as respostas de verdade.",
+    "en": "When a game is not prepared, the messages say what to tap instead of talking about packs or PC scripts. Also, \"Questions and answers\" now opens the answers themselves."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.4-marvel-ultimate-alliance-3-preparar",
    "version": "2.1.4",
    "date": "-",
@@ -5851,6 +5968,27 @@
     1690,
     1881,
     2476
+   ]
+  },
+  {
+   "id": "2.1.4-luigis-mansion-3-galeria-fantasma",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100DCA0064A6000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Corregimos un cierre en la Galería fantasma. Este juego pide una actualización rápida: solo su código, los shaders no se preparan otra vez. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Corrigimos um fechamento na Galeria Fantasma. Este jogo pede uma atualização rápida: só o código, os shaders não são preparados de novo. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "We fixed a crash in the Ghost Gallery. This game asks for a quick update: only its code, the shaders are not prepared again. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    4636
    ]
   },
   {
@@ -5923,6 +6061,36 @@
     "en": "When you go back to Home, the app no longer opens every .zip and disc of your older consoles again: it remembers what it read while the file stays the same. Games you add or delete still show at once. It helps most with many games on a card. Not tested on a phone yet."
    },
    "area": "app"
+  },
+  {
+   "id": "2.1.4-imagenes-de-la-pantalla-mali-g57",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "01001040220E8000",
+    "010097100EDD6000",
+    "010092A0172E4000",
+    "0100EA80032EA000",
+    "0100309016E7A000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya no debería cerrarse al mostrar la primera imagen en teléfonos con gráfica Mali-G57. Su pantalla usa más imágenes a la vez de las que la app guardaba. Vale para todos los juegos; no lo hemos probado en uno de esos teléfonos.",
+    "pt": "Não deve mais fechar ao mostrar a primeira imagem em celulares com gráfica Mali-G57. A tela deles usa mais imagens ao mesmo tempo do que o app guardava. Vale para todos os jogos; ainda não testamos em um desses celulares.",
+    "en": "Should no longer close when the first picture is shown on phones with a Mali-G57 graphics chip. Their screen uses more images at once than the app kept. It applies to every game; not tested on one of those phones yet."
+   },
+   "reports": [
+    7266,
+    6358,
+    1458,
+    1915,
+    2867,
+    4036
+   ]
   },
   {
    "id": "2.1.4-imagen-siguiente-switch2",
@@ -6048,6 +6216,53 @@
     "en": "There is a new option in the game's settings that makes each draw copy less data. With Turnip on a Snapdragon 8 Gen 2, another player went from 8 to 12 frames per second in the street of the first level. It is off until we test it on a phone: if you do not turn it on, the game runs the same."
    },
    "area": "gráficos"
+  },
+  {
+   "id": "2.1.4-divinity-original-sin-2-partida-nueva",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "010027400CDC6000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Una partida nueva se quedaba cargando para siempre y las partidas guardadas salían con fecha de 1969, así que «Continuar» podía abrir una vieja. Corregimos las dos cosas, sin preparar nada otra vez; lo ya guardado conserva su fecha. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Um jogo novo ficava carregando para sempre e os saves saíam com data de 1969, então «Continuar» podia abrir um antigo. Corrigimos as duas coisas, sem preparar nada de novo; o que já foi salvo mantém a data. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "A new game kept loading forever and saves were dated 1969, so Continue could open an old one. We fixed both, with nothing to prepare again; what is already saved keeps its date. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.4-cuadros-indirectos-gpu",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100EAE003A5A000",
+    "0100F15003E64000",
+    "0100A4C023B34000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En algunos efectos, como los ataques especiales, la app leía cantidades imposibles, pedía varios GB de memoria y el teléfono podía dejar de dibujar y cerrar el juego. Ahora descarta esos dibujos. Puede faltar algún efecto un instante. Aún no lo hemos probado en un teléfono.",
+    "pt": "Em alguns efeitos, como os ataques especiais, o app lia quantidades impossíveis, pedia vários GB de memória e o celular podia parar de desenhar e fechar o jogo. Agora ele descarta esses desenhos. Algum efeito pode faltar por um instante. Ainda não testamos em um celular.",
+    "en": "In some effects, such as special attacks, the app read impossible amounts, asked for several GB of memory, and the phone could stop drawing and close the game. It now leaves those drawings out. An effect may be missing for an instant. Not tested on a phone yet."
+   },
+   "reports": [
+    6708,
+    6759,
+    6766,
+    6774,
+    6814,
+    7421,
+    7443
+   ]
   },
   {
    "id": "2.1.4-crysis-imagen-negra",

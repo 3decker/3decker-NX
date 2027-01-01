@@ -492,6 +492,12 @@ public final class BuildPipeline {
     /** 3DECKER-NX: Prepare.addonsUnread, for the Prepare card (Ondevice) */
     public static boolean addonsUnread(Context c, File packDir, String titleId) { return Prepare.addonsUnread(c, packDir, titleId); }
 
+    /** 3DECKER-NX: Prepare.remakeDue and Prepare.failedElsewhere, for the Prepare card (Ondevice) and the cover's words (BuildEstimate) */
+    public static boolean remakeDue(Context c, File packDir, String titleId) { return Prepare.remakeDue(c, packDir, titleId); }
+    public static boolean failedElsewhere(File packDir) { return Prepare.failedElsewhere(packDir); }
+    /** 3DECKER-NX: the shaders in the pack's library, 0 without one */
+    public static int shadersIn(File packDir) { return Math.max(0, RuntimeShaders.inPack(packDir)); }
+
     private static PackFits fits;
 
     private static synchronized PackFits fits(Context c) {

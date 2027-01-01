@@ -51,7 +51,9 @@ public final class BuildEstimate {
         } catch (java.io.IOException | RuntimeException e) { code = 0; }
         try { n = updateShaders(p.shaderTotal, Pack.libraryProblem(pack, titleId) != null, Pack.deltaShaders(pack, titleId), Pack.libraryOf(pack) != null); }
         catch (RuntimeException e) { n = p.shaderTotal; }
-        return new String[] {quick(n, p.shaderTotal) ? "Quick update" : "Update needed", text(updateSeconds(n, msPerShader(c)) + codeSeconds(code))};
+        int all = p.shaderTotal;
+        if (dev.peanuts.build.BuildPipeline.remakeDue(c, pack, titleId)) n = all = Math.max(all, dev.peanuts.build.BuildPipeline.shadersIn(pack));   // 3DECKER-NX: another translator's library: all of them (a profile without shader tables has no total)
+        return new String[] {quick(n, all) ? "Quick update" : "Update needed", text(updateSeconds(n, msPerShader(c)) + codeSeconds(code))};
     }
 
     static final double CODE_S = 40, UPDATE_FIXED_S = 20;   // a code-only redo (rewrite_reuse keeps the modules that did not change); the steps around a shader redo

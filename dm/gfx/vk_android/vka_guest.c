@@ -2,6 +2,7 @@
 // The Android loader owns dispatch; the VI surface is presented through the current game window.
 #if defined(__ANDROID__)
 #include "vka.h"
+#include "vka_swapimgs.h"
 #include "vka_pcwrite.h"   // 3DECKER-NX
 #include "vk_android.h"
 #include "vka_guest_ext.h"
@@ -639,11 +640,11 @@ static VkResult create(const VkInstanceCreateInfo *in, const VkAllocationCallbac
 // swapchain has as many where Android allows it, more where it does not (Android 15 and later: at least 4). Each present goes to the real image
 // its acquire took; after a window change a present may copy into another real image (acquired by the host itself).
 // The swap extent is in the same pre-transform buffer coordinates as the VI source crop (not the display size).
-enum { GMAX = 8 };
+enum { GMAX = 8, GREAL = VKA_SWAP_IMGS };   // the guest's images at most; Android's under them (the driver may make more than asked for, vka_swapimgs.h)
 typedef struct GSurf { struct GSurf *next; VkInstance inst; VkSurfaceKHR real; uint64_t epoch; } GSurf;
 typedef struct GSwap {
     struct GSwap *next; VkDevice dev; GSurf *surf; VkSwapchainCreateInfoKHR ci; uint32_t asked, want_min;
-    VkSwapchainKHR real; uint64_t epoch; uint32_t nreal; VkImage img[GMAX]; VkSemaphore copied[GMAX], acq[GMAX]; uint32_t acq_at;
+    VkSwapchainKHR real; uint64_t epoch; uint32_t nreal; VkImage img[GREAL]; VkSemaphore copied[GREAL], acq[GREAL]; uint32_t acq_at;
     uint32_t n; VkImage proxy[GMAX]; VkDeviceMemory mem[GMAX]; VkFence done[GMAX]; int busy[GMAX];
     uint32_t family; VkQueue cq; VkCommandPool pool; VkCommandBuffer cb[GMAX];
     uint32_t turn, real_of[GMAX];   // the guest's next image; the real image each guest image was acquired from
@@ -745,7 +746,7 @@ static void swap_drop_real(GSwap *s) {
     real_lock();
     fg_idle();   // frame generation's copies into the real images
     for (uint32_t i = 0; i < s->n; i++) if (s->busy[i]) { FP_IN; fpreal_vkWaitForFences(s->dev, 1, &s->done[i], VK_TRUE, UINT64_MAX); FP_OUT; s->busy[i] = 0; }
-    for (uint32_t i = 0; i < GMAX; i++) s->img[i] = VK_NULL_HANDLE;   // the semaphores stay: a failed present still waits on its semaphore, and they serve the next swapchain
+    for (uint32_t i = 0; i < GREAL; i++) s->img[i] = VK_NULL_HANDLE;   // the semaphores stay: a failed present still waits on its semaphore, and they serve the next swapchain
     if (s->real) real_vkDestroySwapchainKHR(s->dev, s->real, NULL);
     s->real = VK_NULL_HANDLE; s->nreal = 0; s->epoch = 0; s->stale = 0;
     real_unlock();
@@ -788,6 +789,7 @@ static int swap_window_locked(GSwap *s) {
     uint32_t extra = fg_extra_images();
     if (gfg.ok) ci.presentMode = VK_PRESENT_MODE_FIFO_KHR;
     uint32_t least = 1;   // the fewest images worth asking Android for
+    { int f = VKA_ENV("DM_VK_SWAP_IMAGES", 0); if (f > 0) { least = f < GREAL ? (uint32_t)f : GREAL; if (ci.minImageCount < least) ci.minImageCount = least; } }   // a test of a driver that makes more
     if (last_physical) {   // Android lists IDENTITY / rotations and OPAQUE / INHERIT; a Switch game may ask for a transform or alpha the Android surface lacks
         VkSurfaceCapabilitiesKHR caps;
         if (real_vkGetPhysicalDeviceSurfaceCapabilitiesKHR(last_physical, ci.surface, &caps) == VK_SUCCESS) {
@@ -806,7 +808,7 @@ static int swap_window_locked(GSwap *s) {
             if (!(caps.supportedCompositeAlpha & ci.compositeAlpha))
                 ci.compositeAlpha = caps.supportedCompositeAlpha & VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR ? VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR : VK_COMPOSITE_ALPHA_INHERIT_BIT_KHR;
             // The surface's minimum is above the guest's ask (Android 15 and later: 4): asking for fewer is outside the spec and gives no fewer images
-            if (caps.minImageCount > s->asked) { least = caps.minImageCount; if (ci.minImageCount < least) ci.minImageCount = least; }
+            if (caps.minImageCount > s->asked) { if (least < caps.minImageCount) least = caps.minImageCount; if (ci.minImageCount < least) ci.minImageCount = least; }
             ci.minImageCount += extra; extra = 0;   // (counted in)
             if (caps.maxImageCount && ci.minImageCount > caps.maxImageCount) ci.minImageCount = caps.maxImageCount;
             if (!(caps.supportedUsageFlags & VK_IMAGE_USAGE_TRANSFER_DST_BIT)) VRED("guest swapchain: the Android surface lists no transfer destination use (0x%x)", caps.supportedUsageFlags);
@@ -816,7 +818,7 @@ static int swap_window_locked(GSwap *s) {
     }
     ci.minImageCount += extra;   // (no surface caps)
     extra = fg_extra_images();
-    if (ci.minImageCount > GMAX) ci.minImageCount = GMAX;
+    if (ci.minImageCount > GREAL) ci.minImageCount = GREAL;
     uint32_t floor_n = s->asked > least ? s->asked : least, asked = floor_n + extra;   // the images the game and the system need, and those with frame generation's
     FP_IN; VkResult r = real_vkCreateSwapchainKHR(s->dev, &ci, NULL, &s->real); FP_OUT;
     // The Switch gives exactly the images asked for. Android's WSI adds the compositor's undequeued buffers: ask for fewer until the count matches (crash with a 4th image, 2026-11-30)
@@ -830,8 +832,14 @@ static int swap_window_locked(GSwap *s) {
         ci.minImageCount = want;
         FP_IN; r = real_vkCreateSwapchainKHR(s->dev, &ci, NULL, &s->real); FP_OUT;
     }
-    if (r == VK_SUCCESS && (!n || n > GMAX)) { real_vkDestroySwapchainKHR(s->dev, s->real, NULL); r = VK_ERROR_INITIALIZATION_FAILED; }
-    if (r == VK_SUCCESS) { s->nreal = n; real_vkGetSwapchainImagesKHR(s->dev, s->real, &s->nreal, s->img); }
+    if (r == VK_SUCCESS) {
+        uint32_t have = n; n = GREAL; VkResult g = real_vkGetSwapchainImagesKHR(s->dev, s->real, &n, s->img);
+        if (vka_swap_all(g, n)) s->nreal = n;
+        else {
+            static int told; if (told++ < 8) VRED("guest swapchain: vkGetSwapchainImagesKHR %d: %u of %u images (at most %d): this swapchain is not used", g, n, have, GREAL);
+            real_vkDestroySwapchainKHR(s->dev, s->real, NULL); s->real = VK_NULL_HANDLE; r = VK_ERROR_INITIALIZATION_FAILED;
+        }
+    }
     VkSemaphoreCreateInfo sci = {.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO};
     for (uint32_t i = 0; r == VK_SUCCESS && i < s->nreal; i++) {
         if (!s->copied[i]) r = px_vkCreateSemaphore(s->dev, &sci, NULL, &s->copied[i]);
@@ -853,10 +861,10 @@ static int swap_window_locked(GSwap *s) {
 static void swap_free(GSwap *s) {   // under present_mu
     fg_free_for(s->dev);   // frame generation's submissions copy into this swapchain's images
     swap_drop_real(s);
-    for (uint32_t i = 0; i < GMAX; i++) {
+    for (uint32_t i = 0; i < GREAL; i++) {
         if (s->copied[i]) px_vkDestroySemaphore(s->dev, s->copied[i], NULL);
         if (s->acq[i]) px_vkDestroySemaphore(s->dev, s->acq[i], NULL);
-        if (s->ready[i]) px_vkDestroySemaphore(s->dev, s->ready[i], NULL);
+        if (i < GMAX && s->ready[i]) px_vkDestroySemaphore(s->dev, s->ready[i], NULL);
     }
     for (uint32_t i = 0; i < s->n; i++) {
         if (s->done[i]) px_vkDestroyFence(s->dev, s->done[i], NULL);
@@ -995,12 +1003,25 @@ SURFACE_QUERY(vkGetPhysicalDeviceSurfaceFormatsKHR, (VkPhysicalDevice d, VkSurfa
 SURFACE_QUERY(vkGetPhysicalDeviceSurfacePresentModesKHR, (VkPhysicalDevice d, VkSurfaceKHR s, uint32_t *n, VkPresentModeKHR *out), (d, rs, n, out))
 #undef SURFACE_QUERY
 
+// The host's own acquire semaphore sem stays signalled with nothing to wait for it: its slot gets a new one (a semaphore of the game's own is in no slot)
+static void acq_renew(GSwap *s, VkSemaphore sem) {
+    if (sem) for (uint32_t k = 0; k < GREAL; k++) if (s->acq[k] == sem) {
+        VkSemaphoreCreateInfo sci = {.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO};
+        if (px_vkCreateSemaphore(s->dev, &sci, NULL, &s->acq[k]) != VK_SUCCESS) s->acq[k] = VK_NULL_HANDLE;
+    }
+}
+// An acquire that worked gave image j of n: 1 when the swapchain listed it
+static int real_index(uint32_t j, uint32_t n) {
+    if (j < n) return 1;
+    static int told; if (told++ < 8) VRED("guest swapchain: the Android acquire gave image %u of %u", j, n);
+    return 0;
+}
 // A real image for s on the current window, made again if the window changed. idx: the real index. sem / fence: what the acquire signals.
 // VK_NOT_READY: no window now (the caller waits). Called without present_mu, takes it to (re)make the swapchain
 static VkResult real_acquire(GSwap *s, uint64_t timeout, VkSemaphore sem, VkFence f, uint32_t *idx) {
     pthread_mutex_lock(&present_mu);
     int ok = swap_window(s);
-    VkSwapchainKHR real = s->real; uint64_t e = s->epoch;
+    VkSwapchainKHR real = s->real; uint64_t e = s->epoch; uint32_t nreal = s->nreal;
     pthread_mutex_unlock(&present_mu);
     if (!ok) return VK_NOT_READY;
     if (!vka_guest_begin_wsi(e)) return VK_NOT_READY;
@@ -1011,6 +1032,10 @@ static VkResult real_acquire(GSwap *s, uint64_t timeout, VkSemaphore sem, VkFenc
         static int n; if (n++ < 8) VLOG("guest swapchain: the Android acquire gave %d: made again on the next window", r);
         pthread_mutex_lock(&present_mu); if (s->real == real) swap_drop_real(s); pthread_mutex_unlock(&present_mu);
         return VK_NOT_READY;
+    }
+    if (r == VK_SUCCESS && !real_index(*idx, nreal)) {
+        pthread_mutex_lock(&present_mu); acq_renew(s, sem); if (s->real == real) swap_drop_real(s); pthread_mutex_unlock(&present_mu);
+        return VK_ERROR_INITIALIZATION_FAILED;
     }
     return r;
 }
@@ -1382,6 +1407,11 @@ static VkResult fg_present(GSwap *s, VkQueue q, uint32_t i, uint32_t j, const Vk
         for (size_t g = 0; g < ng; g++) {
             FP_IN; VkResult ar = real_vkAcquireNextImageKHR(s->dev, s->real, to, G.fr[k].acq[g], VK_NULL_HANDLE, &kg[g]); FP_OUT;
             if (ar != VK_SUCCESS && ar != VK_SUBOPTIMAL_KHR) { static int n; if (n++ < 8) VLOG("guest frame generation: no Android image for generated frame %zu of %zu (%d)", g + 1, ng, ar); ng = g; break; }
+            if (!real_index(kg[g], s->nreal)) {   // its semaphore is signalled: a new one, and the swapchain is made again before the next frame
+                VkSemaphoreCreateInfo sci = {.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO}; VkSemaphore ns = VK_NULL_HANDLE;
+                if (px_vkCreateSemaphore(s->dev, &sci, NULL, &ns) == VK_SUCCESS) G.fr[k].acq[g] = ns;
+                s->stale = 1; ng = g; break;
+            }
         }
         G.acq_s = (now_ns() - t0) / 1e9;
     }
@@ -1497,6 +1527,7 @@ static void fgw_frame(fgw_job jb) {
             if (r != VK_TIMEOUT && r != VK_NOT_READY) break;
         }
         if (r == VK_SUBOPTIMAL_KHR) r = VK_SUCCESS;
+        if (r == VK_SUCCESS && !real_index(j, s->nreal)) { acq_renew(s, own); r = VK_ERROR_SURFACE_LOST_KHR; }   // made again before the next frame (below)
         if (r == VK_SUCCESS) {
             int xywh[4]; dm_vi_layer_crop(xywh);   // the VI source rectangle, as the game's own present does
             guest_crop_rect rect = guest_buffer_crop(xywh, s->ci.imageExtent.width, s->ci.imageExtent.height);
@@ -1664,10 +1695,7 @@ static VkResult guest_vkQueuePresentKHR(VkQueue q, const VkPresentInfoKHR *info)
     ANativeWindow *win = r == VK_SUCCESS ? vka_guest_begin_wsi(s->epoch) : NULL;
     if (r == VK_SUCCESS && !win) {   // the window went since: the host's own acquire semaphore stays signalled, so its slot gets a new one
         r = VK_ERROR_OUT_OF_DATE_KHR;
-        if (own) for (uint32_t k = 0; k < GMAX; k++) if (s->acq[k] == own) {
-            VkSemaphoreCreateInfo sci = {.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO};
-            if (px_vkCreateSemaphore(s->dev, &sci, NULL, &s->acq[k]) != VK_SUCCESS) s->acq[k] = VK_NULL_HANDLE;
-        }
+        acq_renew(s, own);
         swap_drop_real(s); r = VK_SUCCESS; win = NULL;   // dropped frame; the next acquire waits for the window
         goto done;
     }

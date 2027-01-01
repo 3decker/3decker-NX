@@ -173,6 +173,7 @@ final class Upstream {
     // A Pack's fields
     static boolean packSimulated(Object pack) { return ((Pack) pack).simulated; }
     static String packTitleId(Object pack) { return str(((Pack) pack).titleId); }
+    static String packMadeBy(Object pack) { return ((Pack) pack).madeBy(); }   // 3DECKER-NX
     static String packName(Object pack) { return str(((Pack) pack).name); }
     static List<String> packBuilds(Object pack) { return ((Pack) pack).builds; }
     static boolean packFromDumpTables(File pack, String titleId) { return Pack.fromDumpTables(pack, titleId); }   // 3DECKER-NX

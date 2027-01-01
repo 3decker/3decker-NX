@@ -13,7 +13,15 @@ Update 1.4.0 (v327680) over the base game, SDK 7.3.2 (NVN 53). Next Level Games'
 | `pad_layout full` | `game.tsv` | Luigi moves with the left stick and aims with the right; the D-pad calls up the Virtual Boo: the iPhone pad starts in the 3D layout, which has both |
 | Node area cut and 2 MB alignment of large regions (SDK 20's) | `dm/tools/sdk_patches.py` SDK-wide rules, `sdk` build `fcf93a41…` | DRAGON QUEST XI S's build, cut by the SDK-wide rules; this game has no virtual address memory |
 
-No `patches.py`.
+[`patches.py`](patches.py) holds one fix: [the crash in the Ghost Gallery](#the-crash-in-the-ghost-gallery).
+
+## The crash in the Ghost Gallery
+
+**Not run on a phone here.** Report #4636 closes at `main+0x4723a0`. `RenderManager::RenderFrame` (`main+0x464920`) draws the glows of the ghosts from the bones of their models. It reads each skeleton through the engine's handle table without checking the handle, so a ghost unloaded while its glow is still listed gives it a freed slot; and a bone that is not there is read at index −1. The stub checks the handle, its generation, the pointer and the bone count, and leaves that one glow out when any fails.
+
+From nxnative 089c1e5b (seedds and Eduard Rotaru, MIT), which read both functions in this same 1.4.0 main. The rewriter places it only where both functions match by fingerprint and agree on the table (`dm/tools/tests/test_luigis_mansion_3.py`); the log of the preparation says `matched the function at 0x464920`, or a `[RED] stub` line and no change. Only the code is written again; the shaders are kept.
+
+Not this crash: #409 and #7128 close in another function (`main+0x7a9490`, `+0x7a948c`), cause not known. Why a ghost is unloaded while its glow is still listed is not known either.
 
 ## Frame rate
 

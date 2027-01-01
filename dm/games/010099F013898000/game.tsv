@@ -41,3 +41,5 @@ local_play	0
 # ---- Shader split ----
 shader_groups	/preload/=preload /common/=common /.nrr/=nrr
 shader_note	World War Z shaders
+# 3DECKER-NX: 40 compute shaders were refused before 2.1.3 (README.md): packs of an older app are offered the update
+remake_before	2.1.3
