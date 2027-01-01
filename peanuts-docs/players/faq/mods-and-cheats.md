@@ -43,7 +43,7 @@ A mod that a mod kit knows, such as CTGP Deluxe for Mario Kart 8 Deluxe, install
 
 ### Can the app find or download mods for me?
 
-No. Peanuts Native has no mod catalog and never downloads a mod or a cheat. Download the mod from its own page yourself, then add
+No. 3decker-NX has no mod catalog and never downloads a mod or a cheat. Download the mod from its own page yourself, then add
 it in the game's **Mods & Cheats**, or straight from your browser with **Add mod**
 ([Can I add a mod straight from the browser?](#can-i-add-a-mod-straight-from-the-browser)). The one thing the app downloads for
 mods is a mod kit, a small file from the app's releases on GitHub, and only after you allow it.
@@ -80,7 +80,7 @@ Good to know while a mod is added:
   **Not now** (or **Play without them**, before a start) skips that: the game then starts without those shaders and leaves out
   what draws with them, and the next start asks again.
 
-Some games' Mods section also has **Get mods**: mods tried in Peanuts Native for the game, with who made them and how each
+Some games' Mods section also has **Get mods**: mods tried in 3decker-NX for the game, with who made them and how each
 version played. **Get** opens the mod's download page in your browser, where you download it and open it with **Add mod**.
 
 To remove a mod, tap the bin at the end of its row and confirm **Delete this mod?** with **Delete**. The mod and its files are
@@ -90,7 +90,7 @@ A large mod can take minutes to delete: its row shows how far it is.
 ### Can I add a mod straight from the browser?
 
 Yes, a mod's zip. In the browser's downloads or in a file manager, open the zip with Android's "Open with" or "Share", and pick
-**Add mod** (Peanuts Native).
+**Add mod** (3decker-NX).
 
 1. The app finds the game from the zip: a mod a mod kit knows, such as CTGP Deluxe, or the game's title ID folder in it.
 2. It asks once, **Add mod**, naming the game. **Add** adds it; **Another game** lets you pick a different one of your built games.
@@ -100,7 +100,7 @@ Yes, a mod's zip. In the browser's downloads or in a file manager, open the zip 
 
 What is not added:
 
-- A RAR or a 7z file. Extract it with a file manager, then share the zip with Peanuts Native, or add the extracted folder in the
+- A RAR or a 7z file. Extract it with a file manager, then share the zip with 3decker-NX, or add the extracted folder in the
   game's **Mods & Cheats**.
 - A file that is not a zip, or a zip that cannot be read (damaged, or still downloading).
 - A mod for a game that is not built yet. Build the game once, then add the mod again.
@@ -200,7 +200,7 @@ Native says so.
 - **Convert**: the mod was added as it is, made for another version of the game, by an app without its mod kit. Tap it, then
   **Convert**: the kit converts it where it lies, in about a minute, and you do not add it again. Its own code goes, since it
   cannot run here. **Mods & Cheats** offers this once when it opens, and **Play** asks before it starts such a mod.
-- **Add again**: an earlier Peanuts Native converted the mod without a record its kit can update. Tap it, then **Add again**, and
+- **Add again**: an earlier 3decker-NX converted the mod without a record its kit can update. Tap it, then **Add again**, and
   add the mod's own download once more (its zip or the folder it unpacks to, not a converted copy). The new one takes the old one's
   place, with the same switch and place in the order.
 

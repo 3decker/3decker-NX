@@ -12,10 +12,9 @@ When something goes wrong, start at [Troubleshooting](../troubleshooting/README.
   and [The picture is wrong](../troubleshooting/graphics.md).
 - **A cover says Wrong version:** the update you have is not one this app version supports. See
   [What does "Wrong version" mean?](library.md#what-does-wrong-version-mean-and-how-do-i-fix-it)
-- **The app closes as soon as it opens, on version 0.1.1 or 0.1.2:** on Android 13 or older those two versions close when
-  they find a newer release. Install 0.1.3 or later by hand from the project's
-  [releases page](https://github.com/igawa6/peanuts-native/releases); your games, saves and settings stay. Until then the
-  app opens with Wi-Fi off.
+- **The app closes as soon as it opens, on Android 10, with version 2.1.1, 2.1.2 or 2.1.3:** those three close there. Download
+  the newest Legacy or Mali APK from the [releases page](https://github.com/3decker/3decker-NX/releases/latest) and install it
+  over the app. Do not uninstall the app first: that can delete your games and saves.
 - **The companion is empty or keeps waiting:** see
   [Why is the companion empty or waiting?](companions.md#why-is-the-companion-empty-or-waiting)
 
@@ -30,7 +29,7 @@ When something goes wrong, start at [Troubleshooting](../troubleshooting/README.
 - [Can I go back a step, or stop in the middle of the setup?](getting-started.md#can-i-go-back-a-step-or-stop-in-the-middle-of-the-setup)
 - [Why are my games listed without covers, or not at all, before I add keys?](getting-started.md#why-are-my-games-listed-without-covers-or-not-at-all-before-i-add-keys)
 - [Will I see the setup again?](getting-started.md#will-i-see-the-setup-again)
-- [What is Peanuts Native, and is it an emulator?](getting-started.md#what-is-peanuts-native-and-is-it-an-emulator)
+- [What is 3decker-NX, and is it an emulator?](getting-started.md#what-is-3decker-nx-and-is-it-an-emulator)
 - [Which devices does it run on?](getting-started.md#which-devices-does-it-run-on)
 - [How much RAM do I need?](getting-started.md#how-much-ram-do-i-need)
 - [How much storage do I need?](getting-started.md#how-much-storage-do-i-need)

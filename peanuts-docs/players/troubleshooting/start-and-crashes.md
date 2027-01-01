@@ -132,14 +132,14 @@ These say the game did something the app does not handle like the console yet. S
 
 | Code | The notice says | What to do |
 |---|---|---|
-| `crash-host` | "Peanuts Native itself crashed. This is a bug in the app, not in your game files." | Start the game again. Share the log: it helps fix it. |
-| `crash-host-guest` | "Peanuts Native crashed while handling the game's memory. This is a bug in the app, not in your game files." | The same. |
-| `crash-abort` | "Peanuts Native stopped itself on an internal check." | The same. |
+| `crash-host` | "The app itself closed unexpectedly. This is a problem in the app, not in your game files." | Start the game again. Share the log: it helps fix it. |
+| `crash-host-guest` | "The app closed while handling the game's memory. This is a problem in the app, not in your game files." | The same. |
+| `crash-abort` | "The app stopped itself on an internal check." | The same. |
 | `app-crash` | "The app (not the game) crashed." | The same. |
 | `crash-system` | "The game crashed inside Android's own code." | The same. |
 | `crash` | "The game crashed." | The same. |
 | `not-responding` | "Android closed the game because it stopped responding." | The same. |
-| `not-supported` | "The game asked for something Peanuts Native cannot do yet." | Look for a newer version (Settings › App › **Check for updates**), then share the log. |
+| `not-supported` | "The game asked for something the app cannot do yet." | Look for a newer version (Settings › App › **Check for updates**), then share the log. |
 | `thread-slot` | "Something else on this phone uses a part of the system the app needs." | Restart the phone and start the game again. |
 
 ### Without a code

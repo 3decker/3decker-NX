@@ -14,8 +14,8 @@ You need three things from your own console first: your game dumps, your `prod.k
 the device, on its own storage or its SD card. Then:
 
 1. Install the APK and open the app. Home shows the setup in place of your library: the **Welcome** screen with the
-   app's peanut, still whole. Tap **Set up**. Four steps follow, one at a time, from **Step 1 of 4** to **Step 4 of 4**.
-2. **Allow file access**: tap **Allow access**. Android opens its All files access page for Peanuts Native. Turn the
+   app's peanut, still whole. Tap **Set up**. Five steps follow, one at a time, from **Step 1 of 5** to **Step 5 of 5**.
+2. **Allow file access**: tap **Allow access**. Android opens its All files access page for 3decker-NX. Turn the
    switch on, then come back to the app. The step now reads **File access allowed**. Tap **Continue**.
 3. **Add your keys**: tap **Choose prod.keys** and pick the `prod.keys` from your own console. The message
    **Keys loaded** shows and the step reads **prod.keys added**. Tap **Continue**.
@@ -25,13 +25,16 @@ the device, on its own storage or its SD card. Then:
 5. **Where are your games?**: tap **Add a folder** and pick the folder that holds your dumps. Add every place you keep
    games, on the phone and on the SD card. If your updates and DLC are in a folder of their own, add it with
    **Updates and DLC in a folder of their own? Add it too**. Tap **Continue**.
-6. **All set**: the peanut springs open, **Setting up Peanuts Native** shows while the app reads your folders, and
+6. **Pick the graphics driver**: the step says which driver is advised for your phone. Tap **Get the driver** (or **Use the
+   system driver**), install it on the page that opens, come back and tap **Continue**. On a phone the app has no advice for
+   yet, just tap **Continue**.
+7. **All set**: the peanut springs open, **Setting up 3decker-NX** shows while the app reads your folders, and
    Home shows your games as covers. A game that can be built reads **Not prepared yet** on its cover.
-7. Tap a cover. The game's page opens, and its main button reads **Build**. Check the game files the page lists, then
+8. Tap a cover. The game's page opens, and its main button reads **Build**. Check the game files the page lists, then
    tap **Build**. On Android 13 and newer, Android asks whether the app may send notifications: allow it, so you see
    the build's progress outside the app. [Building](building.md) explains the page and the build.
-8. Wait. The cover reads **Building** and how far it is, in percent. You can leave the app while it builds.
-9. When the build ends, the app says the game is ready to play and its cover reads **Ready**. Tap the cover to play.
+9. Wait. The cover reads **Building** and how far it is, in percent. You can leave the app while it builds.
+10. When the build ends, the app says the game is ready to play and its cover reads **Ready**. Tap the cover to play.
    [Playing](playing.md) explains the rest.
 
 The peanut cracks a little further with each step you finish; a step you leave for later cracks nothing. On a device
@@ -45,6 +48,7 @@ with a second screen, that screen explains the step you are on.
 | **Add your keys** | your `prod.keys` | Yes, with **Later**. |
 | **Add your firmware** | your firmware dump, as a folder or a `.zip` | Yes, with **Later**. |
 | **Where are your games?** | at least one game folder | No: add a folder, or tap **Create the app's games folder**. |
+| **Pick the graphics driver** | nothing of yours | Yes, with **Later**. |
 
 Keys and firmware are needed before your first build, not before the setup ends. When you leave either for later,
 the end of the setup reminds you with **Keys later: needed before your first build** or
@@ -108,7 +112,7 @@ Settings › Library, the keys and the firmware in Settings › Console.
 
 ## Basics
 
-### What is Peanuts Native, and is it an emulator?
+### What is 3decker-NX, and is it an emulator?
 
 It runs your own Nintendo Switch game dumps on an Android device. When you add a game, the app builds it once on the
 device: it rewrites the game's ARM64 code to run directly on the device's processor and translates its shaders, and
@@ -121,21 +125,31 @@ build, once per game, and that each game needs its own profile in the app. A gam
 
 ### Which devices does it run on?
 
-An Android device with a 64-bit ARM processor, Android 13 or newer, and a GPU with a Vulkan 1.3 driver. The project asks
-for a Snapdragon (Adreno) GPU and recommends 12 GB of memory ([What you need](../../../README.md#what-you-need)). It is
-developed and tested on the AYN Thor, a dual-screen handheld.
+An Android device with a 64-bit ARM processor and Android 10 or newer. Every release has three APKs, and the right one
+depends on the phone:
+
+| APK | For | Switch 1 games | Switch 2 games |
+|---|---|---|---|
+| standard | a Snapdragon (Adreno GPU) with Android 13 or newer | yes | yes |
+| **Legacy** | a Snapdragon with Android 10, 11 or 12, or an older Snapdragon whose GPU has only Vulkan 1.1 or 1.2 | yes | no |
+| **Mali** | a phone with a Mali, Immortalis or PowerVR GPU, with Android 10 or newer | yes | no |
+
+The README's [Which APK do I need?](../../../README.md#which-apk-do-i-need) helps you find out which GPU your phone has.
+The three install over each other and keep your games and saves. 12 GB of memory is recommended.
 
 - **Your device:** Settings › Help › **Readiness check** checks whether this device can run your games: Android,
   memory, file access, the GPU and its driver, and each game's needs.
-- **Android 12:** the app installs and opens, and the library, settings, imports and saves work, but games need
-  Android 13. Starting a game shows **Not ready for this game** and says what can help on that device.
-- **Older than Android 12, or not 64-bit ARM:** the app does not install.
+- **Android 12 with the standard APK:** the app installs and opens, and the library, settings, imports and saves work, but
+  Switch games need Android 13 there. Starting one shows **Not ready for this game**. Install the Legacy or the Mali APK over
+  it: Switch 1 games run with those.
+- **Android 10 or 11:** the standard APK does not install. Take Legacy or Mali.
+- **Older than Android 10, or not 64-bit ARM:** the app does not install.
 - **One screen:** games run. A game's companion, the page that shows its map, items or stats on a second screen, can
   share the screen beside the game while a controller is connected, or open from the in-game menu. See
   [Companions](companions.md).
-- **An Arm GPU (Mali, Immortalis):** the device's own driver cannot draw the games, and the screen stays black. Games
-  need a PanVK driver build that has placed memory maps; the notice at a game's start says so. See
-  [GPU drivers](gpu-drivers.md).
+- **An Arm GPU (Mali, Immortalis):** take the Mali APK, which draws Switch 1 games with the phone's own driver. With the
+  standard APK the screen stays black on that driver; the notice at a game's start says so. See
+  [GPU drivers](gpu-drivers.md#can-a-mali-or-other-non-adreno-device-use-a-custom-driver).
 
 ### How much RAM do I need?
 

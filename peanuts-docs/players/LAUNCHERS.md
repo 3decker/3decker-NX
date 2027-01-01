@@ -71,11 +71,11 @@ does exactly what a home screen shortcut does, looked up again against Home's li
 file, by the extra `game` with its path or as `ACTION_VIEW` with its URI:
 
 ```bash
-adb shell am start -n dev.nxnative.android.peanuts/dev.nxnative.android.peanuts.Launch -e game "/storage/emulated/0/ROMs/switch/Pokémon Legends Z-A [0100F43008C44000].nutshell"
+adb shell am start -n dev.threedecker.nx/dev.threedecker.nx.Launch -e game "/storage/emulated/0/ROMs/switch/Pokémon Legends Z-A [0100F43008C44000].nutshell"
 ```
 
 The app writes the entries by their path, so it needs All files access (as it does for the games); the row says when it is
-waiting for it. A frontend's player for Peanuts Native lists `nutshell` beside `nup` among its file extensions.
+waiting for it. A frontend's player for 3decker-NX lists `nutshell` beside `nup` among its file extensions.
 
 Code: `android/app/src/main/java/dev/peanuts/launch/FrontendFolder.java` (the folder, the launch's title ID) and
 `FrontendEntry.java` (names and texts, checked on the JVM by `peanuts/tests/test_frontend_folder.py`).
@@ -87,7 +87,7 @@ use either:
 
 | Component | Name | Notes |
 |---|---|---|
-| Upstream's alias | `<applicationId>/<applicationId>.Launch` | documented in `peanuts-docs/development/android/FRONTENDS.md`; the alias name itself follows the build's application ID (`dev.nxnative.android.peanuts` for Peanuts Native) |
+| Upstream's alias | `<applicationId>/<applicationId>.Launch` | documented in `peanuts-docs/development/android/FRONTENDS.md`; the alias name itself follows the build's application ID (`dev.threedecker.nx`) |
 | Peanuts' alias | `<applicationId>/dev.peanuts.launch.LaunchActivity` | the alias name is fixed; only the package before the `/` changes between builds, so a frontend's player template needs no per-build text substitution beyond that package name |
 
 Both accept the same intent forms (`peanuts-docs/development/android/FRONTENDS.md` "What the app accepts" has the full list):
@@ -112,8 +112,8 @@ only `adb` can (`peanuts-docs/development/android/TESTING.md`).
 hands the game to the Switch 2 side, which plays it or opens its own Home when something is missing. So one player template serves
 both consoles.
 
-For the test app, use `dev.nxnative.android` as the package before the `/`. For a `-PnxApp=peanuts` build,
-use `dev.nxnative.android.peanuts`.
+All three APKs (standard, Legacy and Mali) use `dev.threedecker.nx` as the package before the `/`; the test app uses
+`dev.threedecker.nx.test`.
 
 ## ES-DE
 
@@ -122,9 +122,9 @@ use `dev.nxnative.android.peanuts`.
 ```xml
 <?xml version="1.0"?>
 <ruleList>
-    <emulator name="PEANUTS-NATIVE">
+    <emulator name="3DECKER-NX">
         <rule type="androidpackage">
-            <entry>dev.nxnative.android.peanuts/dev.peanuts.launch.LaunchActivity</entry>
+            <entry>dev.threedecker.nx/dev.peanuts.launch.LaunchActivity</entry>
         </rule>
     </emulator>
 </ruleList>
@@ -137,11 +137,11 @@ use `dev.nxnative.android.peanuts`.
 <systemList>
     <system>
         <name>peanutsnative</name>
-        <fullname>Peanuts Native</fullname>
+        <fullname>3decker-NX</fullname>
         <path>%ROMPATH%/peanutsnative</path>
         <extension>.nup .NUP .nutshell .NUTSHELL</extension>
-        <command label="Peanuts Native">%EMULATOR_PEANUTS-NATIVE% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%</command>
-        <command label="Peanuts Native (path)">%EMULATOR_PEANUTS-NATIVE% %EXTRA_game%=%ROM%</command>
+        <command label="3decker-NX">%EMULATOR_3DECKER-NX% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%</command>
+        <command label="3decker-NX (path)">%EMULATOR_3DECKER-NX% %EXTRA_game%=%ROM%</command>
         <platform>switch</platform>
         <theme>switch</theme>
     </system>
@@ -153,16 +153,16 @@ command.
 
 ## Daijisho
 
-Daijisho imports a platform file; this adds Peanuts Native to the Switch platform's player list (raise
+Daijisho imports a platform file; this adds 3decker-NX to the Switch platform's player list (raise
 `revisionNumber` by one when you add this to an existing file):
 
 ```json
 {
-  "name": "switch - Peanuts Native",
-  "uniqueId": "switch.dev.peanuts.native",
+  "name": "switch - 3decker-NX",
+  "uniqueId": "switch.dev.threedecker.nx",
   "description": "Supported extensions: nup, nutshell.",
   "acceptedFilenameRegex": "^(.*)\\.(?:nup|nutshell)$",
-  "amStartArguments": "-n dev.nxnative.android.peanuts/dev.peanuts.launch.LaunchActivity\n -e game {file.path}",
+  "amStartArguments": "-n dev.threedecker.nx/dev.peanuts.launch.LaunchActivity\n -e game {file.path}",
   "killPackageProcesses": false,
   "killPackageProcessesWarning": false,
   "extra": ""
@@ -178,19 +178,19 @@ Switch platform.
 Pegasus's `metadata.pegasus.txt`:
 
 ```
-launch: am start -n dev.nxnative.android.peanuts/dev.peanuts.launch.LaunchActivity -e game "{file.path}"
+launch: am start -n dev.threedecker.nx/dev.peanuts.launch.LaunchActivity -e game "{file.path}"
 ```
 
 From a computer, with the phone on `adb`:
 
 ```bash
-adb shell am start -n dev.nxnative.android.peanuts/dev.peanuts.launch.LaunchActivity -e game /storage/emulated/0/ROMs/game.nup
+adb shell am start -n dev.threedecker.nx/dev.peanuts.launch.LaunchActivity -e game /storage/emulated/0/ROMs/game.nup
 ```
 
 Or, for a game already in the library, by its title ID instead of its file:
 
 ```bash
-adb shell am start -n dev.nxnative.android.peanuts/dev.peanuts.launch.LaunchActivity -e title_id 01007EF00011E000 -e run true
+adb shell am start -n dev.threedecker.nx/dev.peanuts.launch.LaunchActivity -e title_id 01007EF00011E000 -e run true
 ```
 
 (`--ez run true` only tells `am` the extra's type is boolean; `FrontendLaunch` itself does not read a
@@ -198,11 +198,11 @@ adb shell am start -n dev.nxnative.android.peanuts/dev.peanuts.launch.LaunchActi
 
 ## NeoStation
 
-1. In Peanuts Native, open **Settings › Library › Add folder › Frontend** and select the `switch` subfolder of a shared ROM folder.
+1. In 3decker-NX, open **Settings › Library › Add folder › Frontend** and select the `switch` subfolder of a shared ROM folder.
 2. In [NeoStation](https://github.com/misobadev/neostation-frontend), add its parent with **Settings › Directories › Add ROM Folder** and rescan.
-   Use a build of NeoStation that supports `.nutshell` files. Opening an entry starts the corresponding game in Peanuts Native.
+   Use a build of NeoStation that supports `.nutshell` files. Opening an entry starts the corresponding game in 3decker-NX.
 3. To use NeoStation's artwork, set **Settings › Directories › User Data Location** in NeoStation to a shared folder.
-   Scrape **Box Art 2D** and **Fanart** for your Switch games. Then select that folder or its `media` subfolder in Peanuts Native
+   Scrape **Box Art 2D** and **Fanart** for your Switch games. Then select that folder or its `media` subfolder in 3decker-NX
    under **Settings › Library › Add folder › Frontend pictures**.
 
 ## The frontend's pictures

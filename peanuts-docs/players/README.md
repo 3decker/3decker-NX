@@ -1,6 +1,6 @@
 # Players
 
-Using Peanuts Native: setting it up, playing, the settings, and what to do when something goes wrong.
+Using 3decker-NX: setting it up, playing, the settings, and what to do when something goes wrong.
 
 ## Start here
 
@@ -17,7 +17,7 @@ Using Peanuts Native: setting it up, playing, the settings, and what to do when 
 
 | Page | Covers |
 |---|---|
-| [Getting started](faq/getting-started.md) | The first-run setup, what Peanuts Native is, devices, RAM, storage, where files go |
+| [Getting started](faq/getting-started.md) | The first-run setup, what 3decker-NX is, devices, RAM, storage, where files go |
 | [Keys and firmware](faq/keys-and-firmware.md) | Adding your `prod.keys` and firmware, what the app takes from them, their messages |
 | [Your library](faq/library.md) | Game folders, covers and their labels, versions, updates and DLC, microSD cards, freeing storage |
 | [Building games](faq/building.md) | Building, the queue and its notifications, Rebuild, Import again, Prepare again, build kits, a PC or a Mac |

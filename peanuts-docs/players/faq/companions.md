@@ -206,7 +206,7 @@ shows the game you are on and what you can do with it:
 - after **Play**: the game's cover and "Starting the game", then "Starting the companion" for a game with one;
 - in Settings: the section or row the focus is on, explained, with its value now and the app's default. A switch can be
   flipped there by touch;
-- anything else: the Peanuts Native logo.
+- anything else: the 3decker-NX logo.
 
 With a controller connected, each button shows the controller button that does the same: A for the main action, Y for
 the second one, and X for **Settings** at the bottom. Without one, they show the app's own icons. You can always tap
@@ -272,7 +272,7 @@ next four-finger tap shows it again. When nothing of the app's is there, the tap
 - Only the AYN Thor is tested as a dual-screen device.
 - On the AYN Thor, a keyboard set to "Pin to bottom screen" in the Thor's own settings is covered by the companion, so
   a name a game asks for cannot be typed. Set the keyboard to "Auto Display" and it takes input on the top screen
-  (reported on an AYN Thor MAX, Android 12, app 0.1.9, in
+  (reported to Peanuts Native on an AYN Thor MAX, Android 12, in
   [issue 958](https://github.com/igawa6/peanuts-native/issues/958)).
 
 A companion's page that shows something wrong is a matter for the companion itself: its issues are in

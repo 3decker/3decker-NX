@@ -176,7 +176,7 @@ Build again was a row of the game's Storage tab in older app versions. The game 
 Hold the game's cover, open **Build** and tap **Rebuild**. It makes again what no longer fits this app version and updates the
 dual-screen companion. Play keeps working with the build the game has until the new one is done. You need it:
 
-- when the **Rebuild** card says "This game's graphics were prepared with Peanuts Native …": the game still plays, but misses
+- when the **Rebuild** card says "This game's graphics were prepared with app version …": the game still plays, but misses
   the graphics fixes since then;
 - when a message asks for it, for example "Parts of this companion may stay empty because the game's build is missing a file
   they need. Rebuild the game to fix that.";

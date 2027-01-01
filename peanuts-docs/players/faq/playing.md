@@ -66,7 +66,7 @@ below say how to set them up.
 
 ### What happens when I leave a game without stopping it?
 
-It stays in memory, suspended, while you use another app. Opening Peanuts Native from its icon goes back to the game, not to Home. The game
+It stays in memory, suspended, while you use another app. Opening 3decker-NX from its icon goes back to the game, not to Home. The game
 then shows **Paused** until you tap the screen (or press A or Start on a controller); turn off **Pause on return** in the game's **Advanced**
 area to have it run at once. A game that has not saved keeps its progress only in memory, so if Android closes it in the background, that
 progress is lost.
@@ -240,7 +240,7 @@ The quick menu's **Display** tab has the same rows while you play. More: [Settin
 
 ### Can I play on a TV or monitor?
 
-Yes. By default Android decides what a connected TV or monitor shows, as for any other app, and Peanuts Native never puts its own pages there:
+Yes. By default Android decides what a connected TV or monitor shows, as for any other app, and 3decker-NX never puts its own pages there:
 a TV is never taken for the second screen. Tap Settings › Screens › **TV and monitors** so it says **Play on the TV**: a game then starts full
 screen on the TV or monitor. The screen the game left goes black while it plays there, and a companion stays on the device. Tap the row again to
 follow the system.

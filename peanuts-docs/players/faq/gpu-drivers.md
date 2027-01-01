@@ -156,6 +156,9 @@ ran Crash Bandicoot N. Sane Trilogy at 60 fps (log median) and The Legend of Zel
 mode at 48 fps: 60 for its first minute, then 40 to 58 as the phone grew hot and lowered its clocks. On a PowerVR GPU the
 system driver is the only one.
 
+The **Mali** APK draws Switch 1 games with the phone's own driver, so it needs none of this: on a Mali or Immortalis phone,
+take that one first ([Which APK do I need?](../../../README.md#which-apk-do-i-need)). What follows is about the standard APK.
+
 On a Mali or Immortalis GPU, the device's own driver has no placed memory maps. Games need them to show their picture:
 without them the screen stays black while the game runs. So on these devices **System** is no way out, and not every
 PanVK build has them either. Under **Add a driver** the app says so: "Games need a PanVK build with placed memory maps,

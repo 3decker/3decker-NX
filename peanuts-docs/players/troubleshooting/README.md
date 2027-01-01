@@ -64,7 +64,7 @@ When a game has a game log and a build log, Share log asks which: **Newest game 
 
 ### Where the logs are
 
-The app keeps its logs in its own folder on the device's storage, `Android/data/dev.nxnative.android.peanuts/files/logs/`. Share log is the easy way to get them. The files in that folder are not cleaned: do not post those in public.
+The app keeps its logs in its own folder on the device's storage, `Android/data/dev.threedecker.nx/files/logs/`. Share log is the easy way to get them. The files in that folder are not cleaned: do not post those in public.
 
 | Log | File name |
 |---|---|
@@ -103,18 +103,19 @@ Never attach, offer or link game files, keys or firmware. Logs, saves and screen
 
 Quickest, with no GitHub account: report it from the app. Hold the game's cover › **Report this game**. The app takes private data out and adds your device, the driver and the log. For anything else, Settings › Help › **Ask the developer**.
 
-Open an [issue](https://github.com/igawa6/peanuts-native/issues/new/choose) and pick the form that fits. Most fields are a pick from a list; the forms say where each thing is.
+Open an [issue](https://github.com/3decker/3decker-NX/issues/new/choose) and pick the form that fits. Most fields are a pick from a list; the forms say where each thing is.
 
 | Form | For |
 |---|---|
 | **Game problem** | "A game crashes, freezes, shows a black screen, draws wrong, runs slowly, sounds wrong, or its controls or saves misbehave". It asks for the log of that run. |
 | **Build problem** | "Adding a game went wrong: the import, Prepare or the companion failed, stopped or never finished, or the app closed during it". It asks for the build log's `.zip`. |
 | **Setup or app problem** | "Keys, firmware, the game folder and library, storage, a GPU driver, a companion or mod install, saves, the second screen, or the app itself". |
-| **Desktop builder problem** | Building a game on a computer ([the desktop builder](../../development/BUILDER.md)). A problem with the Peanuts Native Builder app goes to that app's own issues, which the form links. |
+| **PC prepare tool problem** | "Preparing a game on a Windows PC with tools/pc-prep (prep.ps1) fails, or the phone does not take the pack it made". A problem with the Peanuts Native Builder app goes to [that app's own issues](https://github.com/davdxpx/peanuts-native-builder/issues). |
 | **Feature request** | One idea per post. Search first, and add a 👍 to an existing one. |
 | **Question, device report or development topic** | "Ask how something works, tell how a game runs on your device, or discuss how to build or contribute something". |
+| **It works on my device (driver and settings)** | "Tell which driver and settings run a game well on your device, so others with the same device can use them". |
 
-Requests for new games, or for another version or DLC of a game, are not accepted as issues and are closed. The games and versions the app supports are in the README's [Supported games](../../../README.md#supported-games).
+Requests for new games, or for another version or DLC of a game, are not accepted as issues and are closed: post a wish in [Discussions](https://github.com/3decker/3decker-NX/discussions/categories/ideas). The games and versions the app supports are in the README's [Supported games](../../../README.md#supported-games).
 
 A companion's page that shows something wrong goes to the [companions' own issues](https://github.com/igawa6/eden-duo-companions/issues). A companion that does not install or start is a **Setup or app problem**.
 

@@ -83,7 +83,7 @@ A label is white, or dark on a light colour such as yellow, so it stays readable
 
 **Export layout** saves everything of the on-screen controller as one `.pnc` file (Peanuts Native controller): the layout for all games with its colours, each game's own layout, your saved colour designs, the picture's place on each screen (**Top**, **Centre**, **Bottom** or where you dragged it), the settings of this page for all games and each game's own, and the skins in use, pictures included. Export always writes this format. A `.pnc` from Peanuts Native 0.2.0, which holds the layout for all games with its colours, size and opacity, is still read.
 
-**Import layout** reads the file, checks it and its skins, and asks before anything changes. You can pick several files at once, for example a profile and its skin. What the file has that Peanuts Native has no place for is named in the question, never dropped without a word. A file that cannot be used, comes from a newer version or has a wrong value changes nothing, and the message says what was wrong.
+**Import layout** reads the file, checks it and its skins, and asks before anything changes. You can pick several files at once, for example a profile and its skin. What the file has that 3decker-NX has no place for is named in the question, never dropped without a word. A file that cannot be used, comes from a newer version or has a wrong value changes nothing, and the message says what was wrong.
 
 - **A `.pnc` file** replaces the layout for all games, the colours and the settings. Each game in the file gets its own layout and settings from it; other games keep theirs. Its picture places are used on the screens it has them for. Its colour designs are added to yours; one with the same name as yours replaces it, and the question names it. Its skins are kept on this device; a skin with the same name is replaced, and the question says so.
 - **A touch profile or skin from another app** becomes the layout for all games on this screen (its portrait layout the portrait screen's), and its skin is kept on this device and used for all games. Its buttons go to the Switch button in the same place. Buttons the Switch does not have, and a game's own layouts kept for that app's games, are left out, and the question lists them. A profile and its skin can come as two files picked together or in one `.zip`.
@@ -92,14 +92,14 @@ A label is white, or dark on a light colour such as yellow, so it stays readable
 
 A converted layout keeps only the Peanuts format: controls the file does not have are hidden, and the colours, other screens and games with their own layout stay.
 
-**From another device, or a newer Peanuts Native.** A layout made on a screen of another shape, a phone's on the AYN Thor for example, is used on yours when the shapes are close: the same orientation and a similar width to height. Each control keeps its place relative to the screen. A screen you placed yourself always keeps your own. A file from a newer Peanuts Native loads too: what this version does not use is kept, never used, and goes out again with **Export layout**, so nothing is lost when the file goes back to the newer version. The question says so.
+**From another device, or a newer 3decker-NX.** A layout made on a screen of another shape, a phone's on the AYN Thor for example, is used on yours when the shapes are close: the same orientation and a similar width to height. Each control keeps its place relative to the screen. A screen you placed yourself always keeps your own. A file from a newer 3decker-NX loads too: what this version does not use is kept, never used, and goes out again with **Export layout**, so nothing is lost when the file goes back to the newer version. The question says so.
 
 ### Skins
 
 A skin restyles the on-screen controls with pictures. Only the look changes: where each control is, its size and what it presses stay as the layout says. **Look > Skin** opens the Skins page, for all games, or on a game's page for that game, where **As for all games** goes back to the skin for all games. A preview at the top shows the skin in use.
 
 - **Default** draws the controls without a skin. Each installed skin shows its preview, its name, its author, how many pictures it has and its version. Tap one for **Use** or **Delete**. **Delete** asks first; where the skin was in use, the controls get the default look again, and a game gets the skin for all games.
-- **Import a skin (.zip)** reads a skin from your device and uses it at once. If a skin with the same name is installed, it asks before it replaces it ("Replace Clean Frosted?"). Peanuts Native ships no skins and downloads none.
+- **Import a skin (.zip)** reads a skin from your device and uses it at once. If a skin with the same name is installed, it asks before it replaces it ("Replace Clean Frosted?"). 3decker-NX ships no skins and downloads none.
 - In a game, a skin that cannot be read draws the controls without it.
 
 **Making a skin.** A skin is a `.zip` with pictures (PNG, WebP or JPEG) and, if you like, a `skin.json`:

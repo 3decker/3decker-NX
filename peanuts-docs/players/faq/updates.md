@@ -41,7 +41,7 @@ whatever happens. The most common ones:
   Android's storage settings.
 - **A game is running** or **A build is running**: installing closes the app. Save in the game and close it, or wait for the
   build (or pause it in **Open Builds**), then **Install**.
-- **Installing is not allowed yet**: Android asks once whether Peanuts Native may install apps. **Open Android settings** opens
+- **Installing is not allowed yet**: Android asks once whether 3decker-NX may install apps. **Open Android settings** opens
   that switch. The download is kept.
 - **Not installed**: you or Android closed the question. The download is kept, so you can install it any time.
 - **Signed by someone else**, or **It does not fit the installed app**: the file is not from the same source as your app, and it
@@ -61,7 +61,7 @@ kept, so they show without internet after that. A newer version's page shows its
 
 ### How do I tell which version I have?
 
-Settings › **About** shows it under the app's name, for example `peanuts-native-0.2.2.1`. A test build ends in `-dev`. Every log
+Settings › **About** shows it under the app's name, for example 2.1.3. Every log
 starts with it too, so a log you share says which version made it.
 
 ## After an update
@@ -75,7 +75,7 @@ page, and read the line in the **Rebuild** card:
 - "Its preparation is up to date": nothing to do. An earlier app version may have built it: what counts is that its shaders are still the ones this version uses.
 - "Built with" an earlier version, with a note that this app version makes shaders in a new way: the game plays with the shaders
   it has until they are made again once, with **Rebuild** or **Update shaders**.
-- A warning that the game's graphics were prepared with an earlier Peanuts Native and miss the graphics fixes since then: only
+- A warning that the game's graphics were prepared with an earlier 3decker-NX and miss the graphics fixes since then: only
   **Rebuild** brings them.
 
 When the game's page shows **Shader update** with **Optional** beside the game, the game plays as it does now. Tap it, then
