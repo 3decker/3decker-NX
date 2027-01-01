@@ -33,6 +33,8 @@
 // (ShowOfflinePageArgDetail::SetDocumentPath writes kind 6, size 0xc00: the path with its query, NUL-terminated)
 #define WEB_ARG_SIZE 0x2000
 #define WEB_ARG_DOCUMENT_PATH 6
+#define WEB_ARG_CALLBACK_URL 3    // the URL that ends the page, when it is not http://localhost/
+#define WEB_ARG_FOOTER 0x19       // u8: 0 no footer under the page
 #define WEB_ARG_BACKGROUND 0x18   // u32: 0 the page's own, else the game shows through it
 // OfflineHtmlPageReturnValue: u64 exit reason at +0, the last URL at +8 (0x1000 bytes), its size at +0x1008 (the SDK's accessors read these)
 #define WEB_RV_URL 8
@@ -40,7 +42,8 @@
 #define WEB_RV_URL_SIZE 0x1008
 enum { WEB_EXIT_BACK = 2, WEB_EXIT_REQUESTED = 3, WEB_EXIT_CALLBACK_URL = 4 };
 // What ShowOfflineHtmlPage returns for the same ends (Ni no Kuni: Wrath of the White Witch, SDK 9.3.1: main+0x7fd904 and main+0xbed50c read the URL on 3)
-enum { WEB_PAGE_APPLET = 0, WEB_PAGE_BACK = 1, WEB_PAGE_LAST_URL = 3 };
+enum { WEB_PAGE_APPLET = 0, WEB_PAGE_BACK = 1, WEB_PAGE_LAST_URL = 3, WEB_PAGE_CLOSED = 4 };   // CLOSED: the page's window.close(), no URL
+#define WEB_EXIT_CLOSED 5   // the launcher's word for it (WebNx.EXIT_WINDOW_CLOSED), a page's of ShowOfflineHtmlPage only
 #define WEB_RETURN_URL "http://localhost/"
 #define WEB_DOC_ROOT "html-document/"   // the HtmlDocument RomFS's folder of offline pages (a document path is relative to it)
 #define WEB_MSG_MAX 0x2000              // one content message (the SDK's own limit is about this; longer ones are cut)
@@ -66,6 +69,17 @@ static const uint8_t *web_arg_find(const uint8_t *arg, unsigned kind, size_t *le
         o += 8 + sz;
     }
     return NULL;
+}
+
+// The kinds in an argument list, for the log: " <kind>:<size>" each, as many as fit
+static void web_arg_kinds(const uint8_t *arg, char *out, size_t cap) {
+    uint16_t n; memcpy(&n, arg, 2);
+    size_t o = 8, w = 0;
+    for (unsigned i = 0; i < n && o + 8 <= WEB_ARG_SIZE && w + 16 < cap; i++) {
+        uint16_t k, sz; memcpy(&k, arg + o, 2); memcpy(&sz, arg + o + 2, 2);
+        w += (size_t)snprintf(out + w, cap - w, " %x:%x", k, sz);
+        o += 8 + (size_t)sz;
+    }
 }
 
 // The URL the page "ends" on: WEB_RETURN_URL and the query of the document path (from '?', or none), at most cap - 1 characters; returns its length
@@ -338,8 +352,16 @@ int hle_web_show_page(uint8_t *rv, const uint8_t *arg) {
     if (found) { g_web.live = 1; g_web.page = 1; }
     pthread_mutex_unlock(&g_web_lock);
     if (was) front_web(FRONT_WEB_CLOSE, NULL, NULL);
-    if (!found) { LOG("web::ShowOfflineHtmlPage '%s': the page is not among the game's files%s", doc, pages ? "" : " (a .nup made before the importer kept the pages has none: import the game again)"); return 0; }
-    int r = front_web(FRONT_WEB_PAGE, doc, bg ? "clear" : "");
+    static _Atomic int said;   // a game that does not take the answer asks again every frame (Assassin's Creed III's launcher)
+    if (!found) { if (atomic_fetch_add(&said, 1) < 4) LOG("web::ShowOfflineHtmlPage '%s': the page is not among the game's files%s", doc, pages ? "" : " (a .nup made before the importer kept the pages has none: import the game again)"); return 0; }
+    // how the game wants it, a line each (WebNx.says); what else it asked for goes to the log
+    char cb[0x400], how[0x440], kinds[200]; cb[0] = 0; kinds[0] = 0;
+    const uint8_t *c = web_arg_find(arg, WEB_ARG_CALLBACK_URL, &len); if (c) snprintf(cb, sizeof cb, "%.*s", (int)strnlen((const char *)c, len), (const char *)c);
+    const uint8_t *f = web_arg_find(arg, WEB_ARG_FOOTER, &len); int nofooter = f && len && !*f;
+    snprintf(how, sizeof how, "%s%s%s%s", bg ? "clear" : "", nofooter ? "\nnofooter" : "", cb[0] ? "\ncallback " : "", cb);
+    web_arg_kinds(arg, kinds, sizeof kinds);
+    LOG("web::ShowOfflineHtmlPage '%s': asked with%s; callback URL '%s'", doc, kinds, cb);
+    int r = front_web(FRONT_WEB_PAGE, doc, how);
     uint32_t reason = WEB_PAGE_BACK; char url[WEB_RV_URL_MAX]; url[0] = 0; int shown = r == 1;
     if (shown) LOG("web::ShowOfflineHtmlPage '%s' (background %u): the launcher shows it", doc, bg);
     else LOG("web::ShowOfflineHtmlPage '%s': the page is there, but %s", doc, r == -2 ? "this launcher shows no pages" : "the launcher refused it");
@@ -351,6 +373,7 @@ int hle_web_show_page(uint8_t *rv, const uint8_t *arg) {
         dm_thread_native_wait(0);
         if (g_web.failed && !g_web.got) shown = 0;   // the launcher never had it up (its first message says it is)
         else if (g_web.exited && g_web.reason == WEB_EXIT_CALLBACK_URL) { reason = WEB_PAGE_LAST_URL; snprintf(url, sizeof url, "%s", g_web.url); }
+        else if (g_web.exited && g_web.reason == WEB_EXIT_CLOSED) reason = WEB_PAGE_CLOSED;
         else if (g_web.exited && g_web.reason == 0) reason = WEB_PAGE_APPLET;
     }
     was = web_close_locked();

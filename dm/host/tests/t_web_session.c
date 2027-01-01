@@ -97,8 +97,8 @@ int main(void) {
     CHECK(!hle_web_show_page(rv, ask) && rv[0] == 0xee && !g_web.live);   // a launcher that shows no pages
     CHECK(!hle_web_show_page(rv, bad));                                    // no page named
     static const struct { int how; uint64_t reason; const char *url; } ends[] = {
-        {P_URL, WEB_PAGE_LAST_URL, "http://localhost/?id=2"}, {P_BACK, WEB_PAGE_BACK, ""}, {P_APPLET, WEB_PAGE_APPLET, ""}, {P_BREAKS, WEB_PAGE_BACK, ""}};
-    for (int i = 0; i < 4; i++) {
+        {P_URL, WEB_PAGE_LAST_URL, "http://localhost/?id=2"}, {P_BACK, WEB_PAGE_BACK, ""}, {P_APPLET, WEB_PAGE_APPLET, ""}, {P_BREAKS, WEB_PAGE_BACK, ""}, {P_CLOSED, WEB_PAGE_CLOSED, ""}};
+    for (int i = 0; i < 5; i++) {
         g_page = ends[i].how; g_closed = 0; g_shown = 0; memset(rv, 0, sizeof rv);
         CHECK(hle_web_show_page(rv, ask) == 1);
         uint32_t r32; memcpy(&r32, rv, 4); memcpy(&size, rv + WEB_RV_URL_SIZE, 8);
@@ -110,6 +110,11 @@ int main(void) {
     g_page = P_NO_VIEW; CHECK(!hle_web_show_page(rv, ask));   // never up: accepted as for any other game
     uint32_t bg = 1; g_page = P_BACK; put_entry(ask, &o, WEB_ARG_BACKGROUND, &bg, 4);
     CHECK(hle_web_show_page(rv, ask) == 1 && !strcmp(g_how, "clear"));
+    // the game's own callback URL and a page without the footer go to the launcher; a list of only those has no "clear"
+    put_entry(ask, &o, WEB_ARG_FOOTER, "", 1); put_entry(ask, &o, WEB_ARG_CALLBACK_URL, "http://game.nx/end", 0x400);
+    CHECK(hle_web_show_page(rv, ask) == 1 && !strcmp(g_how, "clear\nnofooter\ncallback http://game.nx/end"));
+    char kinds[200]; kinds[0] = 0; web_arg_kinds(ask, kinds, sizeof kinds); CHECK(!strcmp(kinds, " 6:c00 18:4 19:1 3:400"));
+    kinds[0] = 0; web_arg_kinds(bad, kinds, sizeof kinds); CHECK(strlen(kinds) < sizeof kinds);   // a count past the entries
 
     printf("t_web_session: %d checks passed\n", checks);
     return 0;

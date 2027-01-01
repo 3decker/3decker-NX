@@ -1,0 +1,10 @@
+games	01007F600B134000
+area	gráficos
+kind	arreglo
+status	en prueba
+tier	todas
+reports	4899 4921 5468 5946 6010 6346 6365 6807 7553 7946
+es	Assassin's Creed III Remastered se quedaba en negro después del logo de Ubisoft. La pantalla donde eliges entre Assassin's Creed III y Liberation es una página del propio juego, y la app la respondía sin mostrarla. Ahora debería aparecer, y se usa con el mando o tocando la pantalla. No hace falta prepararlo otra vez. Si sigue en negro, añade el juego otra vez desde tu archivo original. Necesita «Android System WebView» activado. Aún no lo hemos probado en un teléfono.
+pt	Assassin's Creed III Remastered ficava em preto depois do logo da Ubisoft. A tela em que você escolhe entre Assassin's Creed III e Liberation é uma página do próprio jogo, e o app respondia sem mostrá-la. Agora ela deve aparecer, e dá para usar o controle ou o toque. Não é preciso preparar de novo. Se continuar em preto, adicione o jogo outra vez a partir do seu arquivo original. Precisa do «Android System WebView» ativado. Ainda não testamos em um celular.
+en	Assassin's Creed III Remastered stayed black after the Ubisoft logo. The screen where you pick Assassin's Creed III or Liberation is a page of the game itself, and the app answered it without showing it. It should now appear, and works with the controller or by touch. There is no need to prepare the game again. If it stays black, add the game again from your original file. Android System WebView has to be turned on. Not tested on a phone yet.
+source	3decker-NX-reports #4899; offline_pages on, WebNx.PLAIN
