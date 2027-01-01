@@ -19,7 +19,7 @@ final class Saturn {
 
     static final Small.Console ROW = new Small.Console(CONSOLE, "Sega Saturn", new String[] {".cue", ".chd", ".iso"}, R.drawable.ic_saturn, 0xFF8FA3C8, LIBRARY, "YabaSanshiro 3.4.2 848ad362e9");
 
-    static boolean present() { return BuildConfig.NX_SATURN; }
+    static boolean present() { return BuildConfig.NX_SATURN && Pieces.has("libyabasanshiro_libretro_android.so"); }
 
     static boolean hasBios(Context c) { return SaturnFiles.biosSize(new File(new File(ROW.dir(c), "system"), BIOS).length()); }
 }

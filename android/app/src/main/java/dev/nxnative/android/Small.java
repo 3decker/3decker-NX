@@ -62,7 +62,7 @@ final class Small {
             new Console(SmallFiles.PCE, OwnFolder.PC_ENGINE, new String[] {".pce", ".zip"}, R.drawable.ic_pcengine, 0xFFD9D9C8, "libmednafen_pce_fast_libretro_android.so", "Beetle PCE Fast 2e08e70fdb"),
     };
 
-    static boolean present() { return BuildConfig.NX_SMALL; }
+    static boolean present() { return BuildConfig.NX_SMALL && Pieces.has("libhandy_libretro_android.so"); }
 
     /** The small consoles of this APK; PlayStation 2, Saturn and Xbox 360, in a build asked to have them (Ps2, Saturn, X360) */
     static List<Console> all() {

@@ -74,7 +74,7 @@ class Wiring(unittest.TestCase):
         """Android's own question always; the bytes the installer gets are hashed as they are written, and nothing runs that the install would end"""
         i = read(UPDATE / 'Install.java')
         self.assertIn('setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_REQUIRED)', i)
-        self.assertLess(i.index('if (!got.equals(sha256)) throw'), i.index('s.commit('))
+        self.assertLess(i.index('if (!got.equals(p.sha256)) throw'), i.index('s.commit('))
         for what in ('ReuseCheck.gameRunning(c)', 'BuildPipeline.running() != 0', 'ModBuildPipeline.running() != 0'):
             self.assertIn(what, i)
         up = read(UPDATE / 'Updates.java')
@@ -90,15 +90,37 @@ class Wiring(unittest.TestCase):
         up, old = code[UPDATE / 'Updates.java'], code[self.UPDATER]
         self.assertEqual(sorted(f.name for f, s in code.items() if 'createSession(' in s), ['Install.java', 'Updater.java'])
         # dev.peanuts.update: Install.commit only in handOver, handOver only from the end of the backup, for the release asked for
-        self.assertEqual([f.name for f, s in code.items() for _ in re.findall(r'\bInstall\.commit\(', s)], ['Updates.java'])
+        self.assertEqual([f.name for f, s in code.items() for _ in re.findall(r'\bInstall\.commit\(', s)], ['PieceStore.java', 'Updates.java'])
         self.assertEqual(up.count('handOver('), 2, 'its declaration and one call')
         self.assertIn('private static void handOver(Activity a) {', up)
         body = up[up.index('public static void install(Activity a) {'):up.index('private static void handOver(')]
         self.assertRegex(body, r'UpdateSavesUi\.beforeInstall\(a, offer\.version, \(\) -> \{ if \(offer != null && offer\.tag\.equals\(tag\)\) handOver\(a\); \}\);')
         self.assertLess(up.index('private static void handOver('), up.index('Install.commit('))
+        # the consoles that are pieces: every step makes its own backup first (a name never used before), and the hand-over is inside what runs at its end
+        store = code[UPDATE / 'PieceStore.java']
+        self.assertRegex(store, r'UpdateSavesUi\.beforeInstall\(a, "pieces-" \+ System\.nanoTime\(\), \(\) -> new Thread\(\(\) -> \{')
+        self.assertEqual(len(re.findall(r'(?<![\w.])step\(', store)), 2, 'its declaration and one call')
+        self.assertLess(store.index('beforeInstall('), store.index('step(app, dir'))
+        self.assertLess(store.index('private static void step('), store.index('Install.commit('))
+        self.assertEqual(store.count('beforeInstall('), 1)
         # the older path, which still installs the Mali version over this one
         self.assertEqual(len(re.findall(r'(?<![\w.])commit\(', old)), 2, 'its declaration and one call')
         self.assertRegex(old, r'UpdateSavesUi\.beforeInstall\(a, apk\.getName\(\), \(\) -> \{\s*try \{ commit\(a, apk\); \}')
+
+    def test_the_whole_app_never_goes_over_an_app_in_pieces(self):
+        """3DECKER-NX: one APK in a full install takes every split out: the player's consoles would go without a word"""
+        ins, old = read(UPDATE / 'Install.java'), read(self.UPDATER)
+        self.assertRegex(ins, r'static void commit\(Context c, File apk, String sha256, Told told\) throws Problem \{\s*whole\(c\);')
+        self.assertRegex(old, r'private static void commit\(Activity a, File apk\) throws IOException \{\s*Context app = a\.getApplicationContext\(\);\s*dev\.peanuts\.update\.Install\.whole\(app\);')
+        body = old[old.index('static void switchFlavor('):]
+        self.assertLess(body.index('Install.whole(app)'), body.index('releases(app)'), 'before anything is downloaded')
+
+    def test_pieces(self):
+        with tempfile.TemporaryDirectory() as t:
+            c = javarun.run(['javac', '-encoding', 'UTF-8', '-Xlint:all', '-Werror', '-d', t, str(UPDATE / 'PieceList.java'), str(APP / 'jvmtest/java/dev/peanuts/update/PieceListJvmTest.java')], capture_output=True, text=True)
+            self.assertEqual(c.returncode, 0, c.stderr)
+            j = javarun.run(['java', '-cp', t, 'dev.peanuts.update.PieceListJvmTest'], capture_output=True, text=True)
+            self.assertEqual(j.returncode, 0, j.stdout + j.stderr)
 
     def test_one_save_backup_at_a_time(self):
         """Its page turned or closed meanwhile: no second backup, a backup that is whole counts for the next Install, and nothing is installed from a screen that is gone"""

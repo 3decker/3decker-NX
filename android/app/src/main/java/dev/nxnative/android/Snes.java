@@ -23,7 +23,7 @@ final class Snes {
     static final String FOLDERS = "snes_folders";
 
     static boolean present() {
-        return BuildConfig.NX_SNES;
+        return BuildConfig.NX_SNES && Pieces.has("libsupafaust_libretro_android.so");
     }
 
     static List<String> folders(Context c) { return Gba.folders(c, FOLDERS); }
