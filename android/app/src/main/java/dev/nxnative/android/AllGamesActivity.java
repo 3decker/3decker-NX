@@ -851,7 +851,7 @@ public final class AllGamesActivity extends Activity {
         } else if (it.s2 != null) {
             dev.peanuts.ui.Toasts.makeText(this, Lang.any(this, "Tap Report this game at the end of this page."), android.widget.Toast.LENGTH_LONG).show();
             tapPage(it);
-        } else FeedbackFlow.otherConsole(this, OtherGames.consoleWord(it.console), it.name, OtherGames.core(it.console));
+        } else FeedbackFlow.otherConsole(this, OtherGames.consoleWord(it.console), it.name, OtherGames.core(it.console), it.other == null ? "" : it.other.path);
     }
 
     // ---- 3DECKER-NX: the games folders of the consoles the app itself plays ----
@@ -1079,7 +1079,7 @@ public final class AllGamesActivity extends Activity {
         box.addView(set, el);
         // 3DECKER-NX: Report this game, as a Switch game's page has it (FeedbackFlow.otherConsole: the console and its emulator, this phone, no file names)
         Button report = Ui.button(this, Lang.any(this, "Report this game"), Ui.Kind.TONAL, v -> { if (shown[0] != null) shown[0].dismiss();
-            FeedbackFlow.otherConsole(this, OtherGames.consoleWord(it.console), it.name, OtherGames.core(it.console)); });
+            FeedbackFlow.otherConsole(this, OtherGames.consoleWord(it.console), it.name, OtherGames.core(it.console), it.other == null ? "" : it.other.path); });
         LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         rl.topMargin = Ui.dp(this, 8);
         box.addView(report, rl);

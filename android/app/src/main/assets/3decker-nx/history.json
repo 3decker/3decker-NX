@@ -5445,6 +5445,74 @@
  },
  "entries": [
   {
+   "id": "2.1.7-wiiu-registro",
+   "version": "2.1.7",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Cuando un juego de Wii U se cierra, se ve mal o va lento, tu reporte puede llevar el registro del emulador, que nos dice qué falló. Va limpio: sin nombres, carpetas, cuentas ni claves. Puedes leerlo antes de enviarlo y quitarlo con un toque. Aún no lo hemos probado en un teléfono.",
+    "pt": "Quando um jogo de Wii U fecha, aparece errado ou fica lento, seu relato pode levar o registro do emulador, que nos diz o que falhou. Ele vai limpo: sem nomes, pastas, contas nem chaves. Você pode ler antes de enviar e tirar com um toque. Ainda não testamos em um celular.",
+    "en": "When a Wii U game closes, looks wrong or runs slow, your report can carry the emulator's log, which tells us what failed. It goes clean: no names, folders, accounts or keys. You can read it before you send it and leave it out with one tap. Not tested on a phone yet."
+   },
+   "area": "consolas"
+  },
+  {
+   "id": "2.1.7-wiiu-menos-tirones",
+   "version": "2.1.7",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Menos tirones en Wii U desde la segunda vez que abres un juego: aprovecha mejor lo que ya preparó. La primera vez después de actualizar lo prepara de nuevo y puede ir a tirones un rato. Aún no lo hemos probado en un teléfono.",
+    "pt": "Menos travadas no Wii U a partir da segunda vez que você abre um jogo: ele aproveita melhor o que já preparou. Na primeira vez depois de atualizar, ele prepara tudo de novo e pode travar um pouco. Ainda não testamos em um celular.",
+    "en": "Less stutter on Wii U from the second time you open a game: it makes better use of what it already prepared. The first time after updating it prepares it again and may stutter for a while. Not tested on a phone yet."
+   },
+   "area": "consolas"
+  },
+  {
+   "id": "2.1.7-wiiu-juegos-estables",
+   "version": "2.1.7",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Cambios en Wii U para juegos que se cerraban solos: al guardar, al salir de un menú o al abrirse. También corrigen un cálculo que podía deformar personajes o dejar la imagen en negro. Tus partidas no cambian. Aún no lo hemos probado en un teléfono.",
+    "pt": "Mudanças no Wii U para jogos que fechavam sozinhos: ao salvar, ao sair de um menu ou ao abrir. Também corrigem um cálculo que podia deformar personagens ou deixar a imagem preta. Seus jogos salvos não mudam. Ainda não testamos em um celular.",
+    "en": "Changes on Wii U for games that closed by themselves: when saving, when leaving a menu or when opening. They also fix a calculation that could deform characters or leave the picture black. Your saves do not change. Not tested on a phone yet."
+   },
+   "area": "consolas"
+  },
+  {
+   "id": "2.1.7-wiiu-idioma",
+   "version": "2.1.7",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los menús de Wii U empiezan en español si tu teléfono está en español, y en portugués si está en portugués. Si ya habías cambiado algún ajuste de estos menús, siguen como estaban: elige el idioma en Ajustes, Ajustes generales. Aún no lo hemos probado en un teléfono.",
+    "pt": "Os menus do Wii U começam em português se o seu celular está em português, e em espanhol se está em espanhol. Se você já tinha mudado algum ajuste desses menus, eles continuam como estavam: escolha o idioma em Configurações, Configurações gerais. Ainda não testamos em um celular.",
+    "en": "The Wii U menus start in Spanish or Portuguese if that is your phone's language. If you had already changed a setting in these menus, they stay as they were: choose the language in Settings, General settings. Not tested on a phone yet."
+   },
+   "area": "consolas"
+  },
+  {
    "id": "2.1.7-reporte-driver-que-corrio",
    "version": "2.1.7",
    "date": "-",
@@ -5501,6 +5569,23 @@
     "pt": "Já pode ser preparado pelo app, com a atualização 1.0.6 (v393216). Nós o preparamos por inteiro em um PC e não falta nenhum shader, mas ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
     "en": "It can now be prepared in the app, with the update 1.0.6 (v393216). We prepared it from beginning to end on a PC and no shader is missing, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
    }
+  },
+  {
+   "id": "2.1.7-opciones-en-su-idioma",
+   "version": "2.1.7",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "arreglado",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Las opciones propias de cada juego ya están en tu idioma. A 36 les faltaba el nombre o la explicación y salían en inglés.",
+    "pt": "As opções próprias de cada jogo já estão no seu idioma. Em 36 faltava o nome ou a explicação, e apareciam em inglês.",
+    "en": "Each game's own options are now in your language. 36 of them lacked a name or a text and showed in English."
+   },
+   "area": "idioma"
   },
   {
    "id": "2.1.7-ocarina-lista-reescrita",

@@ -23,6 +23,7 @@ put in every APK (standard, Legacy and Mali; Cemu needs Android 11, so on Androi
 1. Cemu's Android port at tag `0.5` with its submodules, and `cemu-0.5-3decker.patch` (this folder) applied, the part under
    `dependencies/libadrenotools` inside that submodule.
    Then `cemu-0.5-fixes.patch` (this folder) on top of it: see [Later fixes from Cemu](#later-fixes-from-cemu).
+   Last, every patch of `fixes-217/` in the order of its number: see [Fixes from Cemu's other ports](#fixes-from-cemus-other-ports). Not those of `trials/`.
 2. Its build needs JDK 17 or newer, Android SDK 36, NDK 29.0.14206865 and CMake 3.25 or newer. Its native libraries come from vcpkg, which also builds
    a few tools for the computer it runs on: on Windows without Visual Studio, put a MinGW-w64 GCC on `PATH` and set
    `VCPKG_DEFAULT_HOST_TRIPLET=x64-mingw-static`. That GCC may be llvm-mingw's; if it brings no `pkg-config`, set `PKG_CONFIG` to the one vcpkg downloads
@@ -81,6 +82,38 @@ thread was stopped while it held it. Only a title that starts another one gets t
 
 The AAR has these fixes only once it is built again.
 
+## Fixes from Cemu's other ports
+
+`fixes-217/` holds one patch for each. They come from Fractal (github.com/dfdx047/Fractal) and one from Cemu Plus (github.com/danielcamilo1/cemu-plus), both MPL-2.0 in these files;
+each patch's first lines give the commit, its author and what differs here. Each fault was found in 0.5's own source before the fix was taken. None touches where the saves are or how they
+are written, apart from `truncate`, which makes a call work that stopped the game.
+
+| Patch | The fault in 0.5 | The fix |
+|---|---|---|
+| `pipeline-state` | The pipelines made from the cache when a game opens took depth, stencil and clipping from what the GPU had at that moment, not from the cached registers, so they were made again in the game | The registers given are used. The pipelines are made once more after the update |
+| `register-edge` | The recompiler dropped the load of a value kept for the next block when the block ends in a jump, and the next block read what was left in the register | The load goes before the jump, as the allocator's other path does |
+| `filecache` | When the table of a shader cache grew and its new place overlapped the old one, its own entry was written in the middle of the new table: an entry of up to 4 GB, which was then read whole | The entry goes only with the table. Entries past the end of the file are dropped when it opens. The format is the same: a sound cache is taken whole, and the version of before reads a new one |
+| `memory-4gb` | The games' heaps align the host's address, and the 4 GB for the console's memory began at any page: a game that asks for 128 KB alignment could get less | They begin at a multiple of 4 GB. If the phone does not give the 8 GB of addresses that takes (addresses, not memory), as before |
+| `truncate` | `FSTruncateFile` stopped the game | The file is cut at the game's position, if it is still the file that is open |
+| `atomics64` | A 64-bit atomic at an address that is not a multiple of 8 stopped the game on ARM | Those go through a lock; the others are as they were |
+| `fiber-tls` | A console thread can go on in another thread of the phone, and with link-time optimisation it kept using the first one's variables | They are read only in functions that are never inlined, as upstream does for the interpreter's |
+| `fetch-mask` | A vertex fetch program of 5 to 8 or 13 to 16 fetches was taken for one of the old format | The count's third bit is out of the comparison |
+
+Not brought:
+
+- `b8d27fdf` (`fsel` copies the second half of the register too). 0.5's interpreter does that and its recompiler does not, but Dolphin, whose console has the same kind of processor, leaves
+  that half alone in `fsel`, as both of Cemu's do in `fmr`. So the recompiler is probably the one that is right, and its author only saw the fault become rarer.
+- The part of `42a2fbd7` that goes on when Cemu's folders cannot be made: the game would run with no place for its saves, and the player would not know.
+
+`trials/` holds two that are not applied, each to be measured on a phone first:
+
+- `flush-to-zero` (`b385304f`): very small numbers become zero, as the console's own mode and Cemu on a PC do. 0.5 asks for it only when `__arm64__` is defined, and the NDK defines `__aarch64__`. It changes the
+  arithmetic of every game. The other two `__arm64__` of that file must stay: they choose how a thread is started.
+- `compile-threads` (`9893cf72`): one or two threads make pipelines instead of up to seven. Less work for the processor while a game runs, but what is not ready yet can take longer to show on a
+  fast phone. Its author measured it on three devices, none like ours.
+
+The AAR has these only once it is built again.
+
 ## GPU drivers
 
 The app's one driver store (`files/gpu_drivers/`, `ConsoleDrivers`) serves Cemu too. Cemu takes a folder path (`settings.xml`'s `custom_driver_path`)
@@ -96,6 +129,8 @@ Cemu's Android screens translate their texts with gettext (`tr("…")`, `common/
 **General settings › Language** when the APK has `assets/translations/<code>/cemu.po`. Upstream ships none, so `assets/translations/es/cemu.po` and
 `assets/translations/pt/cemu.po` here hold the 391 texts of tag `0.5` translated; the app build adds this `assets` folder when the AAR is there, so
 the AAR itself does not change. Cemu's `tr` formats with Java's `MessageFormat`: a translation keeps the `{0}` placeholders and has no apostrophe.
+`fixes-217`'s `phone-language` (ours): a new install starts in the phone's language when there is a translation for it, else in English. `appSettings.json` keeps its format: `GuiSettings`
+never wrote English (it is its default), so a file with no language may be a player who chose it, and stays in English. With no file yet the language is empty, which means the phone's.
 After a new Cemu version, extract the `tr("…")` and `trNoop("…")` texts again and translate the new ones.
 
 ## The GamePad on a handheld's second screen

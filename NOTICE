@@ -401,6 +401,8 @@ and dolphin-2609b-textures.patch: ours; the idea of its limit for texture packs,
 Wii U: Cemu's Android port 0.5 (https://github.com/SSimco/Cemu), MPL-2.0, by SSimco and the Cemu project,
 built as a library with the changes in android/wiiulib/cemu-0.5-3decker.patch
 and cemu-0.5-fixes.patch: Cemu's own later feb7c7b07, 5a0430b75 and 922f61793c (Exzap) and d1ca2e987, 934329f93a and f38c013b18 (Crementif), MPL-2.0, from https://github.com/cemu-project/Cemu
+and fixes-217: 69ac8320, 0d665ab9, 9b3dde81, cb5321e6, 8daaafec, 8ea62197 and 42a2fbd7 of Fractal (https://github.com/dfdx047/Fractal), by dfdx047, MPL-2.0,
+and c44f90c1 of Cemu Plus (https://github.com/danielcamilo1/cemu-plus), by danielcamilo1, MPL-2.0
 LibretroDroid's file close fix (android/gbalib/patches/libretrodroid-vfs-close.patch): 7e3f6a728 of https://github.com/Swordfish90/LibretroDroid
 by Filippo Scognamiglio, GPL-3.0
 PlayStation: a part of SwanStation's own later acbc7159b9 (android/ps1lib/patches/swanstation-fixes.patch), by the libretro team, GPL-3.0,

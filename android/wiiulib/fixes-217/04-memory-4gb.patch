@@ -1,0 +1,40 @@
+From https://github.com/dfdx047/Fractal commit cb5321e653556a7fbd01ceff32f487d3d6be94d0 by dfdx047, MPL-2.0
+Here: 3DECKER: a failed mmap gives -1, not null, so the original would have used it as memory; here the plain 4 GB reservation is tried then. No log line
+
+diff --git a/src/Cafe/HW/MMU/MMU.cpp b/src/Cafe/HW/MMU/MMU.cpp
+index 657f0247..4c71db04 100644
+--- a/src/Cafe/HW/MMU/MMU.cpp
++++ b/src/Cafe/HW/MMU/MMU.cpp
+@@ -128,8 +128,32 @@ MMURange mmuRange_HIGHMEM				{ 0xFFFFF000, 0x00001000, MMU_MEM_AREA_ID::CPU_PER_
+ void memory_init()
+ {
+ 	// reserve a continous range of 4GB
++#if !BOOST_OS_WINDOWS
++	// The coreinit heaps (MEMAllocFromExpHeapEx, MEMGetAllocatableSizeForExpHeapEx, ...) align host pointers, so a guest
++	// address only gets the requested alignment if memory_base has it too. mmap only guarantees page alignment: Watch Dogs
++	// asks for a 128 KiB aligned MEM2 arena, got one aligned to 16 KiB and its bucket allocator then freed blocks into the
++	// wrong size class (random heap corruption at boot). Reserve 8GB and keep the 4GB aligned half
++	if (!memory_base)
++	{
++		uint8* reservation = (uint8*)MemMapper::ReserveMemory(nullptr, (size_t)0x200000000, MemMapper::PAGE_PERMISSION::P_RW);
++		if (reservation && reservation != (uint8*)-1) // mmap's failure is MAP_FAILED (-1), not null: then the plain 4GB reservation below is tried
++		{
++			uint8* aligned = (uint8*)(((uintptr_t)reservation + 0xFFFFFFFFull) & ~(uintptr_t)0xFFFFFFFFull);
++			uint8* reservationEnd = reservation + 0x200000000ull;
++			if (aligned > reservation)
++				MemMapper::FreeReservation(reservation, aligned - reservation);
++			if (reservationEnd > aligned + 0x100000000ull)
++				MemMapper::FreeReservation(aligned + 0x100000000ull, reservationEnd - (aligned + 0x100000000ull));
++			memory_base = aligned;
++		}
++	}
++#endif
+ 	if(!memory_base)
+ 		memory_base = (uint8*)MemMapper::ReserveMemory(nullptr, (size_t)0x100000000, MemMapper::PAGE_PERMISSION::P_RW);
++#if !BOOST_OS_WINDOWS
++	if (memory_base == (uint8*)-1)
++		memory_base = nullptr; // ends with the message below instead of a crash on the first access
++#endif
+ 	if( !memory_base )
+ 	{
+ 		debugBreakpoint();

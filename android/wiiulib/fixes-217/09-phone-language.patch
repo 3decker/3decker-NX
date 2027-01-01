@@ -1,0 +1,99 @@
+By 3decker, MPL-2.0 as the files it changes
+
+diff --git a/src/android/app/src/main/java/info/cemu/cemu/CemuApplication.kt b/src/android/app/src/main/java/info/cemu/cemu/CemuApplication.kt
+index d8a88d1d..b8c457fc 100644
+--- a/src/android/app/src/main/java/info/cemu/cemu/CemuApplication.kt
++++ b/src/android/app/src/main/java/info/cemu/cemu/CemuApplication.kt
+@@ -5,6 +5,7 @@ import info.cemu.cemu.common.android.context.internalFolder
+ import info.cemu.cemu.common.settings.AppSettingsStore
+ import info.cemu.cemu.common.ui.localization.setLanguage
+ import info.cemu.cemu.common.ui.localization.setTranslations
++import info.cemu.cemu.common.ui.localization.shownLanguage
+ import info.cemu.cemu.nativeinterface.NativeActiveSettings.initializeActiveSettings
+ import info.cemu.cemu.nativeinterface.NativeActiveSettings.setInternalDir
+ import info.cemu.cemu.nativeinterface.NativeActiveSettings.setNativeLibDir
+@@ -56,7 +57,7 @@ class CemuApplication private constructor(private val app: Application) {
+             AppSettingsStore.dataStore.data.map { it.guiSettings.language }.first()
+         }
+ 
+-        setLanguage(language, app)
++        setLanguage(shownLanguage(language, app), app)
+     }
+ 
+     private fun saveDataFiles() {
+diff --git a/src/android/app/src/main/java/info/cemu/cemu/common/settings/Settings.kt b/src/android/app/src/main/java/info/cemu/cemu/common/settings/Settings.kt
+index 807182ff..e401588b 100644
+--- a/src/android/app/src/main/java/info/cemu/cemu/common/settings/Settings.kt
++++ b/src/android/app/src/main/java/info/cemu/cemu/common/settings/Settings.kt
+@@ -6,6 +6,7 @@ import androidx.datastore.core.MultiProcessDataStoreFactory
+ import androidx.datastore.core.Serializer
+ import androidx.datastore.dataStoreFile
+ import info.cemu.cemu.common.ui.localization.DEFAULT_LANGUAGE
++import info.cemu.cemu.common.ui.localization.PHONE_LANGUAGE
+ import kotlinx.serialization.Serializable
+ import kotlinx.serialization.json.Json
+ import java.io.InputStream
+@@ -48,7 +49,9 @@ data class AppSettings(
+ )
+ 
+ object AppSettingsSerializer : Serializer<AppSettings> {
+-    override val defaultValue: AppSettings = AppSettings()
++    // 3DECKER: no settings file yet: the phone's language. English is never written to the file (it is GuiSettings' default), so a file without a language
++    // still means English, as before: a player who chose it keeps it
++    override val defaultValue: AppSettings = AppSettings(guiSettings = GuiSettings(language = PHONE_LANGUAGE))
+ 
+     override suspend fun readFrom(input: InputStream): AppSettings = try {
+         Json.decodeFromString<AppSettings>(input.readBytes().decodeToString())
+diff --git a/src/android/app/src/main/java/info/cemu/cemu/common/ui/localization/PhoneLanguage.kt b/src/android/app/src/main/java/info/cemu/cemu/common/ui/localization/PhoneLanguage.kt
+new file mode 100644
+index 00000000..491aa81c
+--- /dev/null
++++ b/src/android/app/src/main/java/info/cemu/cemu/common/ui/localization/PhoneLanguage.kt
+@@ -0,0 +1,11 @@
++package info.cemu.cemu.common.ui.localization
++
++/** 3DECKER: what the settings hold on a new install, until the player picks a language: the phone's language is followed. An older version reads it as English */
++const val PHONE_LANGUAGE = ""
++
++/** 3DECKER: the language to show: the player's own choice as it is; with none, the phone's when there is a translation for it, else English */
++fun resolveLanguage(chosen: String, phoneLanguage: String, available: Collection<String>): String = when {
++    chosen != PHONE_LANGUAGE -> chosen
++    phoneLanguage in available -> phoneLanguage
++    else -> DEFAULT_LANGUAGE
++}
+diff --git a/src/android/app/src/main/java/info/cemu/cemu/common/ui/localization/Translation.kt b/src/android/app/src/main/java/info/cemu/cemu/common/ui/localization/Translation.kt
+index be8fd5c8..678b3625 100644
+--- a/src/android/app/src/main/java/info/cemu/cemu/common/ui/localization/Translation.kt
++++ b/src/android/app/src/main/java/info/cemu/cemu/common/ui/localization/Translation.kt
+@@ -59,6 +59,10 @@ data class Language(val code: String, val displayName: String)
+ fun getAvailableLanguages() =
+     Translations.map { Language(it.locale.language, it.locale.getDisplayName(it.locale)) }
+ 
++/** 3DECKER: resolveLanguage with the phone's first language and the translations this APK has */
++fun shownLanguage(chosen: String, context: Context): String =
++    resolveLanguage(chosen, context.resources.configuration.locales[0].language, Translations.map { it.locale.language })
++
+ fun setLanguage(languageCode: String, context: Context) {
+     val translation = Translations.firstOrNull { it.locale.language == languageCode } ?: return
+     translation.load(context)
+diff --git a/src/android/app/src/main/java/info/cemu/cemu/settings/general/GeneralSettingsScreen.kt b/src/android/app/src/main/java/info/cemu/cemu/settings/general/GeneralSettingsScreen.kt
+index 6988e710..2b7919ea 100644
+--- a/src/android/app/src/main/java/info/cemu/cemu/settings/general/GeneralSettingsScreen.kt
++++ b/src/android/app/src/main/java/info/cemu/cemu/settings/general/GeneralSettingsScreen.kt
+@@ -10,6 +10,7 @@ import info.cemu.cemu.common.settings.GamePadPosition
+ import info.cemu.cemu.common.ui.components.Button
+ import info.cemu.cemu.common.ui.components.ScreenContent
+ import info.cemu.cemu.common.ui.components.SingleSelection
++import info.cemu.cemu.common.ui.localization.shownLanguage
+ import info.cemu.cemu.common.ui.localization.tr
+ import info.cemu.cemu.nativeinterface.NativeSettings
+ 
+@@ -35,7 +36,7 @@ fun GeneralSettingsScreen(
+         )
+         SingleSelection(
+             label = tr("Language"),
+-            choice = guiSettings.language,
++            choice = shownLanguage(guiSettings.language, context),
+             onChoiceChanged = { viewModel.setLanguage(language = it, context) },
+             choiceToString = { viewModel.languageToDisplayNameMap[it] ?: it },
+             choices = viewModel.languages,

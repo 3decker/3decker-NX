@@ -764,6 +764,7 @@ final class NewLines {
         "This phone's graphics driver lacks functions that the app needs to draw: the game would close at the start.",
         "This zip has another compressed file inside. Unpack that one on a computer and make a .zip of its folder.",
         "This zip has no textures this console can use. Nothing was added.",
+        "Wii U: the last log was not kept:",
         "a key its map does not have",
         "a row without its keys",
         "an old test driver, %s (Mesa git-%s), on %s: a game closed inside it on an Adreno 735; a newer driver should do better",

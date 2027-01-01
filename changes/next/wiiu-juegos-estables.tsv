@@ -1,0 +1,9 @@
+games	-
+area	consolas
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Cambios en Wii U para juegos que se cerraban solos: al guardar, al salir de un menú o al abrirse. También corrigen un cálculo que podía deformar personajes o dejar la imagen en negro. Tus partidas no cambian. Aún no lo hemos probado en un teléfono.
+pt	Mudanças no Wii U para jogos que fechavam sozinhos: ao salvar, ao sair de um menu ou ao abrir. Também corrigem um cálculo que podia deformar personagens ou deixar a imagem preta. Seus jogos salvos não mudam. Ainda não testamos em um celular.
+en	Changes on Wii U for games that closed by themselves: when saving, when leaving a menu or when opening. They also fix a calculation that could deform characters or leave the picture black. Your saves do not change. Not tested on a phone yet.
+source	Fractal 0d665ab9, 9b3dde81, cb5321e6, 8daaafec, 8ea62197, 42a2fbd7; Cemu Plus c44f90c1 (MPL-2.0); android/wiiulib/fixes-217; needs a rebuilt Wii U library
