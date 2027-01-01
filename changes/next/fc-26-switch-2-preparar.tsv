@@ -1,0 +1,10 @@
+games	0400C460219B2000
+area	consolas
+kind	arreglo
+status	en prueba
+tier	todas
+reports	7530
+es	Preparar ya debería terminar su último paso: la app no encontraba los gráficos del juego porque están en otra carpeta y en otro formato. No hemos probado si el juego arranca.
+pt	Preparar já deve concluir a última etapa: o app não encontrava os gráficos do jogo porque estão em outra pasta e em outro formato. Ainda não testamos se o jogo abre.
+en	Prepare should now finish its last step: the app did not find the game's graphics because they are in another folder and another format. We have not tested whether the game starts.
+source	seedds/nxnative a54b63a0, MIT; s2 test_frostbite
