@@ -43,7 +43,7 @@ STANDINS = {
     'dev.nxnative.android.UpdateSavesUi': 'public class UpdateSavesUi { public static int copies; public static void beforeInstall(android.app.Activity a,String v,Runnable r){ copies++; r.run(); } }',
     'dev.peanuts.PeanutsPrefs': 'public class PeanutsPrefs { public static boolean betaUpdates(Object c){return false;} }',
     'dev.peanuts.build.ReuseCheck': 'public class ReuseCheck { public static boolean gameRunning(Object c){return false;} }',
-    'dev.peanuts.update.Install': '''final class Install { static int commits; interface Told { void ask(android.content.Intent i); void done(); void failed(Problem p); } static void free(Object c) throws Problem {} static void abandon(Object c){}
+    'dev.peanuts.update.Install': '''final class Install { static int commits; static boolean pieces; static void whole(Object c) throws Problem { if (pieces) throw new Problem(Problem.Why.PIECES, "psp"); } interface Told { void ask(android.content.Intent i); void done(); void failed(Problem p); } static void free(Object c) throws Problem {} static void abandon(Object c){}
       static void check(Object c, java.io.File f) throws Problem {} static void commit(Object c, java.io.File f, String s, Told t) throws Problem { commits++; } }''',
 }
 
@@ -95,6 +95,13 @@ public class StatesTest {
     Offer r = offer("v2.1.11", "damaged.patch"); found(r); Updates.download(a, false); worked(); Updates.discard(a); settle(); is("deleted as it failed", Updates.phase() + " " + Updates.small() + " " + Updates.size(), "FOUND false " + r.apk.size);
     Updates.download(a, false); settle(); is("the whole one", Updates.phase(), Phase.READY);
     is("nothing installed by itself", Install.commits, 0);
+    // an app in pieces: nothing of the one APK is downloaded, nor are the saves copied for one that is here already
+    Install.pieces = true; int copies = dev.nxnative.android.UpdateSavesUi.copies;
+    Updates.install(a); settle(); is("pieces, downloaded before", Updates.phase() + " " + Updates.problem().why + " " + Updates.failedIn(), "FAILED PIECES INSTALLING");
+    is("no copy, no install", dev.nxnative.android.UpdateSavesUi.copies + " " + Install.commits, copies + " 0");
+    Updates.discard(a); settle(); Updates.download(a, false); settle(); is("pieces", Updates.phase() + " " + Updates.problem().why + " " + Updates.done(), "FAILED PIECES 0");
+    for (String d : new String[] {"app-update", "app-update-small"}) { String[] l = new File(a.getCacheDir(), d).list(); is("nothing in " + d, l == null ? 0 : l.length, 0); }
+    Install.pieces = false; Updates.download(a, false); settle(); Updates.install(a); settle(); is("the one APK: as before", Updates.phase() + " " + Install.commits + " " + (dev.nxnative.android.UpdateSavesUi.copies - copies), "INSTALLING 1 1");
     System.out.println(bad == 0 ? "ok" : bad + " failed"); System.exit(bad == 0 ? 0 : 1);
   }
 }
@@ -103,6 +110,12 @@ public class StatesTest {
 
 @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
 class States(unittest.TestCase):
+    def test_no_way_by_hand_for_an_app_in_pieces(self):
+        """Its failure has no button to the release page, where the one APK is"""
+        s = (APP / 'main/java/dev/peanuts/ui/UpdatePage.java').read_text(encoding='utf-8')
+        s = s[s.index('private void failed('):]
+        self.assertLess(s.index('if (p.why == Problem.Why.PIECES) { buttons(main("Not now", this::finish)); return; }'), s.index('switch (p.why.next)'))
+
     def test_states(self):
         with tempfile.TemporaryDirectory(prefix='updatestates_') as t:
             t = Path(t); src, rel = t / 'src', t / 'rel'; rel.mkdir(); (rel / 'releases.json').write_text('[]'); (t / 'root/cache').mkdir(parents=True)

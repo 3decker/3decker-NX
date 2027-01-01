@@ -290,6 +290,7 @@ public final class Updates {
         WORK.execute(() -> {
             Problem bad = null;
             try {
+                Install.whole(app);   // 3DECKER-NX: an app in pieces: the one APK would take its consoles out, so none of it is downloaded
                 ApkDownload.Web web = TestRelease.on != null ? TestRelease.on : new HttpWeb();
                 Phone phone = new Phone(app, metered, mine);
                 if (small != null && o.tag.equals(prefs(app).getString("whole", null))) throw Problem.patch(o.apk.size, "it did not work before");   // the job before this one found out after the tap
@@ -411,6 +412,7 @@ public final class Updates {
     public static void install(Activity a) {
         if (offer == null || phase == Phase.RUNNING || phase == Phase.CHECKING) return;
         if (phase == Phase.INSTALLING) { if (confirm != null) ask(a); return; }
+        try { Install.whole(a.getApplicationContext()); } catch (Problem p) { fail(Phase.INSTALLING, p); return; }   // 3DECKER-NX: before the saves are copied (Install.commit asks again)
         String tag = offer.tag;
         dev.nxnative.android.UpdateSavesUi.beforeInstall(a, offer.version, () -> { if (offer != null && offer.tag.equals(tag)) handOver(a); });   // never another release than the one asked for
     }

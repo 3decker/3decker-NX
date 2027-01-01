@@ -391,6 +391,7 @@ public final class UpdatePage extends Activity {
         Runnable again = check ? () -> { if (source != null) Updates.check(this, source); } : install ? this::install : () -> Updates.download(this, false);
         String word = check ? "Check again" : install ? "Install" : Updates.done() > 0 ? "Go on" : "Try again";
         View page = o != null && o.page != null ? other("Open release page", () -> Updates.openPage(this)) : null;
+        if (p.why == Problem.Why.PIECES) { buttons(main("Not now", this::finish)); return; }   // 3DECKER-NX: no release page: its APK put in by hand would take the consoles out
         switch (p.why.next) {
             case ANYWAY: buttons(main("Download now", () -> Updates.download(this, true)), other("Not now", this::finish)); break;
             case STORAGE: buttons(main("Open storage", () -> Updates.openStorage(this)), other(word, again)); break;
