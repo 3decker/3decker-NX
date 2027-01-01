@@ -47,7 +47,13 @@ Where our host and nxnative (b69bc8a6), on which the game ran on a Mac, answer d
 
 - The game option **Loading crash (test)** (`DM_NVN_CTL_MEM`, off) answers as nxnative in all three. Not run on a phone.
 - The crash report now has `[dm] nvn last calls:` and `[dm] nvn last buffer` ([what they say](../../../peanuts-docs/reference/threads.md#a-crash-on-a-null-pointer-does-not-say-which-pointer)). Look there for `GetCommandMemoryUsed … = 0x8` after `EndRecording (empty)`, and for whether the game ever calls `AddControlMemory`: `control memory 0` in the second line means that it waits to be asked.
-- To check: the game with the option off and on, and a report of both.
+- To check: the game with the option on.
+
+**What six later reports show** (#4106, #4224, #4442, #5674, #5676, #5692; 1.8.5 to 2.0.8, the same `main+0x1a85b68`). They have the `nvn last calls` lines asked for above, and all say the same:
+
+- The game's callback is never asked for control memory. The last buffer has `control memory 0`, and its empty list takes 8 bytes.
+- The callback did add 64 KB of command memory (0x10000, the first size in the object), and that block is not in the three empty words. The second size, 0x4000, has no block at all. So the empty pointer is **probably** the control memory block, which we never ask for. nxnative asks for it, and there the game runs.
+- **Loading crash (test)** was off in all of them, so nobody has tried it yet. It asks for that memory. #5692 was asked to.
 
 ## Open
 
