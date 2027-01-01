@@ -5921,6 +5921,8 @@ Pause first to forget or delete.	Pause primeiro para esquecer ou apagar.
 Pick another pack folder	Escolher outra pasta de pacotes
 Prepare {}?	Preparar {}?
 Preparing {}	Preparando {}
+Preparing {} stopped	A preparação de {} parou
+Tap to see why	Toque para ver por quê
 Resume the build?	Retomar a preparação?
 The app could not save this build's progress: {}	O app não conseguiu salvar o progresso desta preparação: {}
 The app could not use this build: {}\n\nBuild: {}	O app não conseguiu usar esta preparação: {}\n\nPreparação: {}

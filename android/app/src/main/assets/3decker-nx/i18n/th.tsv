@@ -5806,6 +5806,8 @@ Pause first to forget or delete.	พักก่อนจึงจะลืม�
 Pick another pack folder	เลือกโฟลเดอร์แพ็กอื่น
 Prepare {}?	เตรียม {} ไหม
 Preparing {}	กำลังเตรียม {}
+Preparing {} stopped	การเตรียม {} หยุดแล้ว
+Tap to see why	แตะเพื่อดูสาเหตุ
 Resume the build?	ทำเตรียมต่อไหม
 The app could not save this build's progress: {}	แอปบันทึกความคืบหน้าของการเตรียมนี้ไม่ได้: {}
 The app could not use this build: {}\n\nBuild: {}	แอปใช้การเตรียมนี้ไม่ได้: {}\n\nเตรียม: {}

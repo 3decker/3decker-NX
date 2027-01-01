@@ -701,6 +701,16 @@ final class Ondevice {
 
     static void closeSheet() { if (sheetDialog != null && sheetDialog.isShowing()) sheetDialog.dismiss(); }
 
+    /** 3DECKER-NX: the sheet as soon as the panel has its job (the app's Home opened this list for it): for two seconds after the list shows */
+    static void sheetSoon(MainActivity a) { sheetSoon(a, 10); }
+    private static void sheetSoon(MainActivity a, int turns) {
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            if (a.isFinishing() || a.isDestroyed() || sheetShowing()) return;
+            if (panel != null && panel.a == a && panel.resumed && panel.view.getVisibility() == View.VISIBLE) sheet(a);
+            else if (turns > 1) sheetSoon(a, turns - 1);
+        }, 200);
+    }
+
     /** The progress card in a sheet over Home, the only place the card is shown: a game's tile that is being prepared opens it (Pause, Retry, Play, Manage and the rest of what the card has) */
     static void sheet(MainActivity a) {
         if (panel == null || panel.a != a || panel.view.getVisibility() != View.VISIBLE) return;

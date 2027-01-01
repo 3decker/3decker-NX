@@ -5805,6 +5805,8 @@ Pause first to forget or delete.	Jeda dulu untuk melupakan atau menghapus.
 Pick another pack folder	Pilih folder paket lain
 Prepare {}?	Siapkan {}?
 Preparing {}	Menyiapkan {}
+Preparing {} stopped	Persiapan {} berhenti
+Tap to see why	Ketuk untuk melihat alasannya
 Resume the build?	Lanjutkan persiapan?
 The app could not save this build's progress: {}	Aplikasi tidak bisa menyimpan progres persiapan ini: {}
 The app could not use this build: {}\n\nBuild: {}	Aplikasi tidak bisa memakai hasil persiapan ini: {}\n\nHasil persiapan: {}

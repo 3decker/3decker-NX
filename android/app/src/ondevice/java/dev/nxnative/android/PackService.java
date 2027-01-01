@@ -70,6 +70,17 @@ public final class PackService extends Service {
     static final int MSG_UPGRADE = 4, MSG_UPGRADE_DONE = 5;
     /** PEANUTS: the shaders of a game's files mods (modShaders below, dev.peanuts.mods.ModShaders): asked with replyTo, answered with MSG_MOD_SHADERS_DONE; MSG_MOD_SHADERS_STOP ends it */
     static final int MSG_MOD_SHADERS = 6, MSG_MOD_SHADERS_DONE = 7, MSG_MOD_SHADERS_STOP = 8;
+    /** 3DECKER-NX: the app's build tells how far it is (arg1: its percent, data "file": the job's), so this notification, the build's own and Home's strip say one number */
+    static final int MSG_PERCENT = 9;
+    private static final long PERCENT_MS = 15_000;   // told every 5 s at least: older than this, no build follows the job and its own count is the one
+    private volatile String percentOf;   // told on the main thread, read by the worker too
+    private volatile int percentTold;
+    private volatile long percentAt;
+
+    private int percent(Job j) {
+        boolean told = percentOf != null && percentOf.equals(j.file.getPath()) && SystemClock.elapsedRealtime() - percentAt < PERCENT_MS;
+        return told ? percentTold : (int) Math.round(j.overall() * 100);
+    }
     private static final String TAG = "nxpack", CHANNEL = "pack";
     private static final int NOTE = 1;
     /** Starts of one step the process may not live through before the job fails (Job.start) */
@@ -2045,6 +2056,11 @@ public final class PackService extends Service {
             case MSG_UNREGISTER:
                 clients.remove(m.replyTo);
                 return true;
+            case MSG_PERCENT:
+                percentOf = m.getData().getString("file");
+                percentTold = Math.max(0, Math.min(100, m.arg1));
+                percentAt = SystemClock.elapsedRealtime();
+                return true;
             case MSG_UPGRADE:   // PEANUTS: the in-place shader upgrade
                 upgrade(m);
                 return true;
@@ -2083,7 +2099,7 @@ public final class PackService extends Service {
         if (j == null) return b.setContentTitle("Building " + name + sim).setContentText("Starting…").build();
         if ((checking || checkRunning) && j == job) return b.setContentTitle("Checking " + name + "'s shaders").setContentText(dev.peanuts.build.ReuseCheck.NOTE).setOngoing(true).build();   // PEANUTS: checkKept
         String state = j.state();
-        int pct = (int) Math.round(j.overall() * 100);
+        int pct = percent(j);
         int i = j.current();
         if (state.equals("done")) return b.setContentTitle(name + " is ready to play" + sim).setContentText("Open " + getString(R.string.app_name) + " and tap Play.")   /* PEANUTS: the app's own name */.setAutoCancel(true).build();
         boolean running = state.equals("running") && worker != null;
@@ -2111,9 +2127,7 @@ public final class PackService extends Service {
             return b.build();
         }
         if (running) {
-            long d = j.stepDone(i), t = j.stepTotal(i);
-            if (t > 1) b.setProgress((int) Math.min(t, Integer.MAX_VALUE), (int) Math.min(d, t), false);
-            else b.setProgress(100, pct, false);
+            b.setProgress(100, pct, false);   // 3DECKER-NX: the whole preparation's, as the number beside it (the step's count is in the text)
             b.setContentText(j.stepText() + j.quietText()).setSubText("Step " + (i + 1) + " of " + Job.STEPS.length + ", " + pct + " %").setOngoing(true).addAction(pauseAction);   // PEANUTS: build text in the player's words (0.1.8)
         } else {
             String why = state.equals("failed") ? j.failureSummary() : "Paused: " + Job.reasonText(j.reason()) + ".";

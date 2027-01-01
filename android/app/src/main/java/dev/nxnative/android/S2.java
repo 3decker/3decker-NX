@@ -158,6 +158,21 @@ final class S2 {
         catch (ReflectiveOperationException | RuntimeException e) { Log.w(dev.peanuts.LogTags.APP, "Switch 2 side's finished games: " + e); }
     }
 
+    /** Its packer's service, for Home's strip (PrepareStrip), which only listens: a bind without BIND_AUTO_CREATE starts nothing */
+    static android.content.Intent packer(android.content.Context c) { return new android.content.Intent().setClassName(c.getPackageName(), "dev.nxnative.android.s2.PackService"); }
+
+    /**
+     * Its job as its own notification counts it (its PrepareState.of): {name, state, reason, percent, seconds left or -1, games waiting after it, when it changed};
+     * file and json as its service told them, both null: the last job from its file. Null without a job, a Switch 2 side or in a module made before it
+     */
+    static String[] prepareState(android.content.Context c, String file, String json) {
+        try { return (String[]) Class.forName("dev.nxnative.android.s2.PrepareState").getMethod("of", android.content.Context.class, String.class, String.class).invoke(null, c, file, json); }
+        catch (ReflectiveOperationException | RuntimeException e) { return null; }
+    }
+
+    /** Its list with the sheet of the game being prepared open (its MainActivity.fromIntent, tdx_prepare) */
+    static void openPrepare(Activity from) { from.startActivity(new Intent().setClassName(from, MAIN).putExtra("tdx_prepare", true)); }
+
     /** The module's games (its BuildConfig.NX_PROFILES: one line per game, title ID then name, tab-separated); "" without a Switch 2 side */
     static String profiles() {
         try { Object t = Class.forName("dev.nxnative.android.s2.BuildConfig").getField("NX_PROFILES").get(null); return t == null ? "" : t.toString(); }

@@ -31,7 +31,7 @@ import java.util.List;
  */
 final class Upstream {
     static final String ACTION_START = "dev.nxnative.android.pack.START", EXTRA_JOB = "job";
-    static final int MSG_REGISTER = 1, MSG_UNREGISTER = 2, MSG_STATE = 3;
+    static final int MSG_REGISTER = 1, MSG_UNREGISTER = 2, MSG_STATE = 3, MSG_PERCENT = 9;
 
     private Upstream() {}
 
