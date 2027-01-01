@@ -5799,6 +5799,8 @@ Pause first to forget or delete.	Pausa primero para olvidar o borrar.
 Pick another pack folder	Elegir otra carpeta de paquetes
 Prepare {}?	¿Preparar {}?
 Preparing {}	Preparando {}
+Preparing {} stopped	Se detuvo la preparación de {}
+Tap to see why	Toca para ver por qué
 Resume the build?	¿Reanudar la preparación?
 The app could not save this build's progress: {}	La app no pudo guardar el avance de esta preparación: {}
 The app could not use this build: {}\n\nBuild: {}	La app no pudo usar esta preparación: {}\n\nPreparación: {}
@@ -7719,6 +7721,3 @@ The small update did not work	La actualización pequeña no funcionó
 Nothing was installed. The whole version can be downloaded instead.	No se instaló nada. Puedes descargar la versión completa.
 Nothing was installed. The whole version can be downloaded instead: {}.	No se instaló nada. Puedes descargar la versión completa: {}.
 Version {}, putting it together	Versión {}, armándola
-# Home: the strip of a game being prepared
-Preparing {} stopped	Se detuvo la preparación de {}
-Tap to see why	Toca para ver por qué

@@ -5804,6 +5804,8 @@ Pause first to forget or delete.	أوقف مؤقتًا أولًا لتنسى أ�
 Pick another pack folder	اختيار مجلد حزم آخر
 Prepare {}?	تجهيز {}؟
 Preparing {}	جارٍ تجهيز {}
+Preparing {} stopped	توقف تجهيز {}
+Tap to see why	اضغط لمعرفة السبب
 Resume the build?	استئناف التجهيز؟
 The app could not save this build's progress: {}	تعذر على التطبيق حفظ تقدم هذا التجهيز: {}
 The app could not use this build: {}\n\nBuild: {}	تعذر على التطبيق استخدام هذا التجهيز: {}\n\nالتجهيز: {}
@@ -7959,6 +7961,3 @@ The small update did not work	لم ينجح التحديث الصغير
 Nothing was installed. The whole version can be downloaded instead.	لم يُثبَّت شيء. يمكن تنزيل الإصدار الكامل بدلًا منه.
 Nothing was installed. The whole version can be downloaded instead: {}.	لم يُثبَّت شيء. يمكن تنزيل الإصدار الكامل بدلًا منه: {}.
 Version {}, putting it together	الإصدار {}، جارٍ تجميعه
-# Home: the strip of a game being prepared
-Preparing {} stopped	توقف تجهيز {}
-Tap to see why	اضغط لمعرفة السبب

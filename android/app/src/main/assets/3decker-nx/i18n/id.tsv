@@ -5805,6 +5805,8 @@ Pause first to forget or delete.	Jeda dulu untuk melupakan atau menghapus.
 Pick another pack folder	Pilih folder paket lain
 Prepare {}?	Siapkan {}?
 Preparing {}	Menyiapkan {}
+Preparing {} stopped	Persiapan {} berhenti
+Tap to see why	Ketuk untuk melihat alasannya
 Resume the build?	Lanjutkan persiapan?
 The app could not save this build's progress: {}	Aplikasi tidak bisa menyimpan progres persiapan ini: {}
 The app could not use this build: {}\n\nBuild: {}	Aplikasi tidak bisa memakai hasil persiapan ini: {}\n\nHasil persiapan: {}
@@ -7958,6 +7960,3 @@ The small update did not work	Pembaruan kecil tidak berhasil
 Nothing was installed. The whole version can be downloaded instead.	Tidak ada yang dipasang. Versi lengkap bisa diunduh.
 Nothing was installed. The whole version can be downloaded instead: {}.	Tidak ada yang dipasang. Versi lengkap bisa diunduh: {}.
 Version {}, putting it together	Versi {}, sedang disusun
-# Home: the strip of a game being prepared
-Preparing {} stopped	Persiapan {} berhenti
-Tap to see why	Ketuk untuk melihat alasannya

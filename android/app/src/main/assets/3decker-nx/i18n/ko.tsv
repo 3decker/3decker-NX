@@ -5806,6 +5806,8 @@ Pause first to forget or delete.	잊거나 삭제하려면 먼저 일시중지�
 Pick another pack folder	다른 팩 폴더 선택
 Prepare {}?	{}을(를) 준비할까요?
 Preparing {}	{} 준비 중
+Preparing {} stopped	{} 준비가 멈췄어요
+Tap to see why	탭하면 이유를 볼 수 있어요
 Resume the build?	준비를 이어할까요?
 The app could not save this build's progress: {}	앱이 이 준비의 진행 상황을 저장할 수 없었어요: {}
 The app could not use this build: {}\n\nBuild: {}	앱이 이 준비를 사용할 수 없었어요: {}\n\n준비: {}
@@ -7962,6 +7964,3 @@ The small update did not work	작은 업데이트가 작동하지 않았습니�
 Nothing was installed. The whole version can be downloaded instead.	아무것도 설치되지 않았습니다. 대신 전체 버전을 다운로드할 수 있습니다.
 Nothing was installed. The whole version can be downloaded instead: {}.	아무것도 설치되지 않았습니다. 대신 전체 버전을 다운로드할 수 있습니다: {}.
 Version {}, putting it together	버전 {}, 조립 중
-# Home: the strip of a game being prepared
-Preparing {} stopped	{} 준비가 멈췄어요
-Tap to see why	탭하면 이유를 볼 수 있어요
