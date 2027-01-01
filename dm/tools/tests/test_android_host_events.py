@@ -100,6 +100,7 @@ KILL = r'''
 #define LOGQ(...) ((void)0)
 #define LOG_ON(g) 0
 __attribute__((unused)) static void swap_dir_meta(const char *a, const char *b) { (void)a; (void)b; }
+__attribute__((unused)) static void dir_mode(const char *p, mode_t m) { chmod(p, m & 07777); }
 __attribute__((unused)) static void note_report(const char *a, const char *b) { (void)a; (void)b; }
 @JOURNAL@
 // ---- the host around the events, stood in ----
