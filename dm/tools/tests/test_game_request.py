@@ -94,7 +94,7 @@ class Source(unittest.TestCase):
         self.assertIn('GameRequestUi.sheet(this, w, true, add, this::scan, null);', all_games)
 
     def test_library_page(self):
-        self.assertIn('dev.nxnative.android.GameRequestUi.forLibrary(a, title.titleId, title.name, title.version())', (UI / 'GameSheet.java').read_text(encoding='utf-8'))
+        self.assertIn('dev.nxnative.android.GameRequestUi.forLibrary(a, title.titleId, title.name, title.version(), title.base == null ? null : title.base.file)', (UI / 'GameSheet.java').read_text(encoding='utf-8'))
 
     def test_sheet(self):
         self.assertIn('"Request this game sends its name, title ID, version and console, the app\'s version, your phone\'s model and its GPU. Never your game files, keys or folders."', self.ui)

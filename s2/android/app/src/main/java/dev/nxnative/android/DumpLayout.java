@@ -379,7 +379,7 @@ final class DumpLayout {
 
     /** What {@link #find} found: the game and the version Prepare starts from with its modules' build IDs, or why there is none (error, a sentence) */
     /** 3DECKER-NX: the game's program is 32-bit: the generic host takes AArch64 only */
-    private static final class Bits32 extends IOException { Bits32(String m) { super(m); } }
+    private static final class Bits32 extends IOException { private static final long serialVersionUID = 1; Bits32(String m) { super(m); } }
 
     static final class Found {
         String titleId, error;
