@@ -15,6 +15,7 @@ static void *need(const char *n) { void *p = guest_sym(n); if (!p) die("host gue
 void *(*dm_guest_low_alloc)(size_t size);
 void *(*dm_guest_low_map)(size_t size);   // pages of its own below 4 GB, kept for good (not from the game's heap)
 void *(*dm_guest_low_try)(size_t size);   // 3DECKER-NX: the same, NULL when there is no room (dm_guest_low_map ends the game)
+void (*dm_guest_low_put)(void *p, size_t size);   // 3DECKER-NX: gives back pages of either, with the size asked for
 void (*dm_guest_low_free)(void *p);
 void *(*dm_guest_entry_hook)(void (*fn)(void *));
 static void *low_calloc(size_t n) { void *p = dm_guest_low_alloc ? dm_guest_low_alloc(n) : calloc(1, n); if (p && dm_guest_low_alloc) memset(p, 0, n); return p; }

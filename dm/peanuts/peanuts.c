@@ -399,53 +399,31 @@ static void rt_ranges_refresh(void) {
 // the runs of main.changed.tsv; a package's module that hashes a function to know the build, or decodes its instructions for an address, then fails on every function
 // with such a run (Fire Emblem: Three Houses: 2 of the 42 its monastery map needs, so the page waited for ever). main.orig.bin has the file's bytes of those runs, in the
 // table's order: a read by the runtime gets them in place of the rewritten ones, and a direct pointer into that part of main is refused (the caller then reads).
-// A pack made before the rewriter wrote main.orig.bin has none: the runtime reads the rewritten code, as before, until the game is built again
-typedef struct { uint64_t a; uint32_t len, pos; int ordered; } orig_run;   // ordered: exclusive loads and stores that only gained their ordering (the table's o runs)
-static orig_run *g_or; static int g_nor; static uint8_t *g_orig; static uint64_t g_or_lo, g_or_hi;
+// A pack made before the rewriter wrote main.orig.bin has none: the runtime reads the rewritten code, as before, until the game is built again. The game's extra modules
+// (NROs, nro<i>) have the same two files, read the first time a package looks at one's code (orig_code.h): The Binding of Isaac: Repentance keeps its game code in one
+#include "orig_code.h"
+static orig_table g_or;
+static void rt_orig_said(const char *name, int why, int runs, uint32_t size) {
+    if (why == ORIG_OK) __android_log_print(ANDROID_LOG_INFO, "peanuts", "companion: %s's code is read as its file has it (%d rewritten runs, %u bytes from %s.orig.bin)", name, runs, size, name);
+    else if (why != ORIG_NO_TABLE) __android_log_print(ANDROID_LOG_INFO, "peanuts", "companion: %s%s%s (%d changed runs of %s, %u bytes): the runtime reads %s's code as rewritten; build the game again for the file's own bytes",
+                            why == ORIG_NO_BYTES ? "no " : why == ORIG_NO_MEMORY ? "no memory for " : "", name, why == ORIG_NO_BYTES ? ".orig.bin in the pack" : why == ORIG_WRONG_SIZE ? ".orig.bin is not the size its changed.tsv says" : ".orig.bin", runs, name, size, name);
+}
+static orig_extras g_orx = {.said = rt_orig_said, .mu = PTHREAD_MUTEX_INITIALIZER};
 static void rt_orig_load(uint64_t main_base) {
-    const char *d = dm_main_dir(); if (!d || g_nor) return;
-    char p[900]; snprintf(p, sizeof p, "%s/main.changed.tsv", d);
-    FILE *f = fopen(p, "r"); if (!f) return;
-    int cap = 0, n = 0; orig_run *r = NULL; uint32_t pos = 0; char line[128];
-    while (fgets(line, sizeof line, f)) {
-        if (line[0] == '#') continue;
-        char *e; uint64_t off = strtoull(line, &e, 16); if (e == line) continue;
-        uint64_t len = strtoull(e, NULL, 16); if (!len || len > (1u << 24)) continue;
-        if (n == cap) { cap = cap ? cap * 2 : 1024; orig_run *nr = realloc(r, (size_t)cap * sizeof *r); if (!nr) { free(r); fclose(f); return; } r = nr; }
-        r[n++] = (orig_run){main_base + off, (uint32_t)len, pos, strstr(e, "\to") != NULL}; pos += (uint32_t)len;
-    }
-    fclose(f);
-    snprintf(p, sizeof p, "%s/main.orig.bin", d);
-    int fd = n ? open(p, O_RDONLY) : -1; uint8_t *b = fd >= 0 ? malloc(pos) : NULL;
-    ssize_t got = b ? read(fd, b, pos) : -1; char one; int more = b && read(fd, &one, 1) == 1;
-    if (fd >= 0) close(fd);
-    if (got != (ssize_t)pos || more) {
-        __android_log_print(ANDROID_LOG_INFO, "peanuts", "companion: %s (%d changed runs of main, %u bytes): the runtime reads main's code as rewritten; build the game again for the file's own bytes",
-                            fd < 0 ? "no main.orig.bin in the pack" : "main.orig.bin is not the size main.changed.tsv says", n, pos);
-        free(b); free(r); return;
-    }
-    g_or = r; g_orig = b; g_or_lo = r[0].a; g_or_hi = r[n - 1].a + r[n - 1].len; g_nor = n;
-    __android_log_print(ANDROID_LOG_INFO, "peanuts", "companion: main's code is read as its file has it (%d rewritten runs, %u bytes from main.orig.bin)", n, pos);
+    const char *d = dm_main_dir();
+    if (d && !g_or.n) { int runs; uint32_t size; int why = orig_load(&g_or, d, "main", main_base, &runs, &size); rt_orig_said("main", why, runs, size); }
+    if (g_orx.n || !(g_orx.dir = dm_module_dir())) return;   // the NROs' files lie with nro.tsv, in the pack's own folder (loader.c preload_nros)
+    for (int i = 0; i < g_nmod; i++) if (g_mod[i].nro) orig_extra_add(&g_orx, g_mod[i].name, (uint64_t)(uintptr_t)g_mod[i].base, (uint64_t)(uintptr_t)g_mod[i].base + g_mod[i].text_end);
+    orig_extra_ready(&g_orx);
 }
-static int orig_first_after(uint64_t addr) {   // the first rewritten run that ends after addr (g_nor when none does)
-    int lo = 0, hi = g_nor;
-    while (lo < hi) { int mid = (lo + hi) / 2; if (g_or[mid].a + g_or[mid].len <= addr) lo = mid + 1; else hi = mid; }
-    return lo;
-}
-static void rt_orig_apply(uint64_t addr, uint8_t *buf, size_t len) {
-    if (!g_nor || addr >= g_or_hi || addr + len <= g_or_lo) return;
-    for (int i = orig_first_after(addr); i < g_nor && g_or[i].a < addr + len; i++) {
-        uint64_t a = g_or[i].a > addr ? g_or[i].a : addr, b = g_or[i].a + g_or[i].len < addr + len ? g_or[i].a + g_or[i].len : addr + len;
-        memcpy(buf + (a - addr), g_orig + g_or[i].pos + (a - g_or[i].a), (size_t)(b - a));
-    }
-}
+static void rt_orig_apply(uint64_t addr, uint8_t *buf, size_t len) { orig_apply(&g_or, addr, buf, len); orig_extra_apply(&g_orx, addr, buf, len); }
 // For a package's load plan (rt/peanuts_helper.cpp): 1 when [addr, addr + len) holds a run of main the rewriter changed or moved, or when its list is not there. A word that only gained its ordering does what the
 // file's does: a patch may replace it
 static int rt_code_rewritten(void *u, uint64_t addr, size_t len) {
     (void)u;
-    if (!g_nor) return 1;
-    if (addr >= g_or_hi || addr + len <= g_or_lo) return 0;
-    for (int i = orig_first_after(addr); i < g_nor && g_or[i].a < addr + len; i++) if (!g_or[i].ordered) return 1;
+    if (!g_or.n) return 1;   // main only: a plan writes nowhere else
+    if (addr >= g_or.hi || addr + len <= g_or.lo) return 0;
+    for (int i = orig_first_after(&g_or, addr); i < g_or.n && g_or.r[i].a < addr + len; i++) if (!g_or.r[i].ordered) return 1;
     return 0;
 }
 // The game's heap for a module's get_heap_begin (Pokemon Sword's companion reads everything from the heap's start)
@@ -606,7 +584,7 @@ static int rt_mem_write(void *u, uint64_t addr, const void *buf, size_t len) {
 static uint8_t *rt_mem_pointer(void *u, uint64_t addr, size_t len) {
     (void)u; uint8_t b;
     if (!len) return NULL;
-    if (g_nor && addr < g_or_hi && addr + len > (g_or_lo & ~(uint64_t)0xfff)) return NULL;   // main's rewritten part: read through rt_mem_read (rt_orig_apply)
+    if (orig_covers(&g_or, addr, len) || orig_extra_covers(&g_orx, addr, len)) return NULL;   // a module's rewritten part: read through rt_mem_read (rt_orig_apply)
     if (rt_range_has(addr, len)) return (uint8_t *)(uintptr_t)addr;
     if (addr + (len - 1) < addr) return NULL;   // the span wraps
     if (plat_mem_read(addr, &b, 1) || plat_mem_read(addr + len - 1, &b, 1)) return NULL;   // both ends read: the guest block is contiguous between
@@ -757,6 +735,8 @@ static int rt_find_package(char *dir, size_t n, uint64_t *title) {
 // inside an SVC it cannot return from, or in a native wait it cannot come back from, and the host's thread lock is held until the resume. What runs between stop and
 // resume here is the runtime's check and stores: rt_mem_read / rt_mem_write, which take g_rd_mu (only ever held by this file's readers, never by a game thread), read
 // /proc/self/maps, make system calls and go through the write-prepare hooks (lock-free). Nothing of it takes the host's thread lock or a lock a stopped thread can hold.
+// The first read of an extra module's code may also open its two files and allocate here (orig_code.h orig_extra_table): a stopped game thread holds no host lock, and none
+// of the C library's, so neither can wait for one
 // The audio output, the audio renderer's thread and the GPU's workers are not game threads and keep running
 int dm_guest_stop_all(uint64_t timeout_ns);
 void dm_guest_resume_all(void);
@@ -868,6 +848,8 @@ static void rt_start(void) {
     c.log = rt_log; c.log_level = 2;
     { static int hooked; if (!hooked) { hooked = 1; dm_fault_hook_register(rt_read_fault); } }   // before the first read (rt_copy)
     g_rt = pn_rt_create(&c);
+    int pw = atomic_load(&g_panel_w), ph = atomic_load(&g_panel_h);   // told while the runtime was being made (a fold opened meanwhile): nxhost_peanuts_panel had no runtime to give it to
+    if (g_rt && pw > 0 && ph > 0) pn_rt_set_panel(g_rt, (uint32_t)pw, (uint32_t)ph);
     if (g_rt) atomic_store(&dm_pad_gate, rt_pad_gate);   // from now on the game's pad reads pass the runtime's gate (a no-op until a package turns controller focus on)
     atomic_store(&g_rt_state, g_rt ? 1 : 3);
     __android_log_print(ANDROID_LOG_INFO, "peanuts", "companion package %s (title %016" PRIx64 ", build %s, romfs %s): %s", dir, title, m->build_id,

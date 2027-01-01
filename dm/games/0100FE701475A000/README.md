@@ -1,6 +1,6 @@
 # Teenage Mutant Ninja Turtles: Shredder's Revenge (`0100FE701475A000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100FE701475A000) (db0c6fec, by seedds; MIT), not tested by us in 3decker-NX (sin probar). Players' reports are mixed: it works for two and closes at startup for three ([Open](#open)). The runs below are its author's, on a Mac.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100FE701475A000) (db0c6fec, by seedds; MIT), not yet tested in 3decker-NX (sin probar) by us. Players' reports are mixed: it works for two and closes at startup for three ([Open](#open)). The runs below are its author's, on a Mac.
 >
 > - Only the update 1.0.9 (`v589824`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.

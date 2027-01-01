@@ -28,7 +28,7 @@
 #include "common/thread.h"
 #include "core/file_sys/vfs/vfs.h"
 #include "core/memory.h"
-#include "hid_core/resources/npad/dsmod_pad_gate.h"
+#include "core/hle/service/hid/resources/npad/dsmod_pad_gate.h"
 #include "peanuts_rt.h" // PnRtRomfs (R6: OpenProviderDirectory)
 
 namespace Settings {
@@ -245,6 +245,9 @@ public:
     }
     VirtualDir GetSubdirectory(std::string_view name) const override {
         return IsPlainName(name) ? OpenHostDirectory(path / std::string{name}) : nullptr;
+    }
+    VirtualDir GetParentDirectory() const override {
+        return path.has_parent_path() ? OpenHostDirectory(path.parent_path()) : nullptr;
     }
     std::string GetFullPath() const override {
         return path.string();

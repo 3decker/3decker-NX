@@ -348,6 +348,7 @@ const char *a32_bridge_plan(a32_bridge *b, const char *name32, const char *ret, 
     memcpy(b->host, params, (size_t)hn); b->n = hn;
     char g[A32_BRIDGE_MAX + 2];
     int gn = a32_guest_params(name32, g, (int)sizeof g);
+    if (!hn) gn = 0;   /* 3DECKER-NX: a host function that reads no argument (the shop pages, which it does not open): whatever the name has. hostsigs.py gives one that reads registers itself a '?' */
     if (gn == -1) return "the 32-bit name is not one the bridge reads";
     if (gn == -2) { for (int i = 0; i < hn; i++) g[i] = from_host(params[i]); gn = hn; }
     else if (gn == hn - 1 && params[0] == 'p') { memmove(g + 1, g, (size_t)gn + 1); g[0] = 'p'; gn++; }   /* a member function: this first */

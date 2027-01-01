@@ -29,13 +29,13 @@ public class CompanionFileJvmTest {
             install(root, archive("1.0", ID, 25, null));
             File first = CompanionFile.active(root, ID);
             assert first != null && CompanionFile.version(first).equals("1.0");
-            for (byte[] invalid : new byte[][]{archive("2", ID, 26, null), archive("2", "010000000000BB00", 25, null),
+            for (byte[] invalid : new byte[][]{archive("2", ID, 28, null), archive("2", "010000000000BB00", 25, null),
                     archive("2", ID, 25, "../outside"), archive("..", ID, 25, null)}) {
                 try { install(root, invalid); throw new AssertionError(); } catch (IOException expected) { }
                 assert first.equals(CompanionFile.active(root, ID));
                 assert root.list().length == 1;
             }
-            install(root, archive("2", ID, 25, null));
+            install(root, archive("2", ID, 27, null));
             assert CompanionFile.version(CompanionFile.active(root, ID)).equals("2");
             install(root, archive("1.0", ID, 25, "dualscreen/art"));
             assert new File(CompanionFile.active(root, ID), "dualscreen/art").isFile();

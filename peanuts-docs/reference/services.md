@@ -1319,6 +1319,14 @@ Most service calls can be found before they crash, before the first boot or the 
 - **Fix:** the hook returns the six types in order with the stand-in TTFs past the header, whatever `font_skip` says (`hle_sdk16.c`).
 - **Found on:** [Rhythm Heaven Groove](../../dm/games/0100D9F01D474000/README.md) (SDK 21.4.0, one boot).
 
+### Shared fonts of a 32-bit game
+
+- **Symptom:** the game stops before its first picture; the log says `host call _ZN2nn6fontll18ScalableFontEngine8GetErrorEv … refused: the 32-bit name has another number of parameters than the host function`.
+- **Cause:** the 32-bit bridge (`dm/host/a32/a32_bridge.c`) makes a call when the parameters of the game's name agree with the host's declaration, and `hle_fontll.c` declared all 23 members of the engine with eight words. Behind it, three more that would have stopped it next: `GetSharedFont` filled 0x18 bytes per font where a 32-bit `SharedFontData` has 12 {u32 type, u32 address, u32 size}; the fonts were mapped above 4 GB; and the work memory the host gives an engine with a small buffer was too.
+- **Fix:** each member is declared with the parameters it has, as pointer-wide words. In a 32-bit game (`dm_guest_ptr4`) the fonts and that work memory come from the host's pages below 4 GB (`dm_guest_low_try`; about 17 MB for the firmware's six fonts), and the records are 12 bytes. Without room there a font counts as not found, and an engine keeps the game's own buffer. Also, a host function that takes no argument accepts any name (the shop pages and others, 34 names).
+- **Check:** `test_a32_fontll.py` plans every host function as a 32-bit game spells it: 22 of 1,412 stay refused, listed there, all with structs by value or as results. `t_shared_font.c` has the layouts. The 12 bytes are from seedds/nxnative (MIT), where the game ran on a Mac; not run on a phone.
+- **Found on:** [Rune Factory 4 Special](../../dm/games/010051D00E3A4000/README.md) (SDK 6.5.0).
+
 ### Shared font load request
 
 - **Fix:** `pl::RequestSharedFontLoad` is hooked (an SDK 20 call that reaches a service).

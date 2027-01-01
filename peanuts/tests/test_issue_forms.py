@@ -105,7 +105,7 @@ class Catalog(unittest.TestCase):
         self.assertEqual(len([ln for ln in table if ln.startswith('| ') and '`' in ln]), len(order))
         ver = self.catalog['app_version']
         later = [g for g in self.catalog['games'] if catalog_mod.upcoming(g, ver)]   # games.tsv's since column: coming in a later release
-        self.assertIn(f'the {len(order) - len(later)} Switch 1 games with a profile in Peanuts Native {ver}' + ('.' if not later else ','), table[0])
+        self.assertIn(f'the {sum(not t.startswith('04') for t in order) - len(later)} Switch 1 games with a profile in Peanuts Native {ver}' + ('.' if not later else ','), table[0])
         for g in later:   # counted apart and marked in their row
             self.assertTrue(any(ln.startswith(f'| {g["name"]} (coming in {g["since"]}) |') for ln in table), g['name'])
         for g in self.catalog['games']:
@@ -135,7 +135,10 @@ class Catalog(unittest.TestCase):
         s2 = {r[0] for r in rows if r[1] == 'Switch 2' and r[0] in here}   # a Switch 2 game that ships with the Switch 1 engine: listed as Switch 2 (issue #153)
         self.assertEqual(s2, {'0400245021D2C000'})
         self.assertEqual(len(self.catalog['games']) + others, sum(r[1] == 'Switch 1' for r in rows) + len(s2), self.warnings)
-        self.assertIn(f'is {others} higher than this table', head)
+        one = sum(r[1] == 'Switch 1' for r in rows)
+        self.assertTrue(head.startswith(f'This table has the {one - others} Switch 1 games '), (one, others, head[:80]))   # the sentence's two numbers add up to games:switch1
+        self.assertIn(f'is {others} higher than that number', head)
+        self.assertIn(f'The table also lists {len(s2)} Switch 2 game that the same engine plays, not counted here: Yoshi and the Mysterious Book. ', head)
         self.assertNotIn('higher than', catalog_mod.table({**self.catalog, 'other_programs': 0}).splitlines()[0])
 
     def test_only_the_table_is_written(self):

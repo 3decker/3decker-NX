@@ -5517,6 +5517,28 @@
    "area": "juego"
   },
   {
+   "id": "2.1.8-rune-factory-4-letras",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "010051D00E3A4000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Rune Factory 4 Special: se paraba antes de mostrar nada, al preparar las letras. Ese paso está corregido. No hay que preparar nada otra vez. No lo hemos probado en un teléfono, y puede que se pare más adelante.",
+    "pt": "Rune Factory 4 Special: parava antes de mostrar qualquer coisa, ao preparar as letras. Esse passo foi corrigido. Não é preciso preparar nada de novo. Ainda não testamos em um celular, e pode ser que pare mais adiante.",
+    "en": "Rune Factory 4 Special: it stopped before showing anything, while setting up its fonts. That step is fixed. Nothing has to be prepared again. Not tested on a phone, and it may stop further on."
+   },
+   "area": "juego",
+   "reports": [
+    7590
+   ]
+  },
+  {
    "id": "2.1.8-requiem-espera-de-sombreadores",
    "version": "2.1.8",
    "date": "-",
@@ -5745,6 +5767,25 @@
    "area": "app"
   },
   {
+   "id": "2.1.8-isaac-repentance-acompanante",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "010021C000B6A000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El acompañante de Repentance no reconocía parte del código del juego, porque lo leía ya cambiado por nuestra preparación, y por eso faltaban objetos. Ahora lo lee como viene en el juego. No hace falta volver a preparar el juego para jugar. Solo si lo preparaste antes del 14 de noviembre de 2026 y quieres este arreglo del acompañante, prepáralo otra vez; si no, todo sigue como hasta ahora. Aún no lo hemos probado en un teléfono.",
+    "pt": "O complemento de Repentance não reconhecia parte do código do jogo, porque o lia já alterado pela nossa preparação, e por isso faltavam itens. Agora ele o lê como vem no jogo. Não é preciso preparar o jogo de novo para jogar. Só se você o preparou antes de 14 de novembro de 2026 e quer esta correção do complemento, prepare-o de novo; se não, tudo continua como antes. Ainda não testamos em um celular.",
+    "en": "The Repentance companion did not recognise part of the game's code, because it read it as changed by our preparation, so items were missing. It now reads it as it comes in the game. You do not need to prepare the game again to play. Only if you prepared it before 14 November 2026 and want this companion fix, prepare it again; otherwise everything stays as it was. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.8-hogwarts-destellos-blancos",
    "version": "2.1.8",
    "date": "-",
@@ -5965,6 +6006,23 @@
    "area": "juego"
   },
   {
+   "id": "2.1.8-copia-con-tarjetas-de-triforce",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La copia de tus partidas que la app hace antes de actualizarse lleva ahora también las tarjetas y los récords de los juegos de Triforce (Mario Kart Arcade GP, F-Zero AX). Empieza con la actualización que instales desde esta versión. Las copias anteriores siguen igual. No lo hemos probado en un teléfono.",
+    "pt": "A cópia dos seus jogos salvos que o app faz antes de atualizar agora também leva os cartões e os recordes dos jogos de Triforce (Mario Kart Arcade GP, F-Zero AX). Começa com a atualização que você instalar a partir desta versão. As cópias anteriores continuam iguais. Ainda não testamos em um celular.",
+    "en": "The copy of your saves that the app makes before it updates now also has the cards and records of Triforce games (Mario Kart Arcade GP, F-Zero AX). It starts with the update you install from this version. Earlier copies stay as they are. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.8-carpeta-de-juegos-switch-2",
    "version": "2.1.8",
    "date": "-",
@@ -6053,6 +6111,44 @@
    "reports": [
     8055
    ]
+  },
+  {
+   "id": "2.1.8-acompanantes-pagina-ancha",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los acompañantes que traen una página ancha ahora la usan cuando hay sitio: en un plegable abierto o en una segunda pantalla ancha. Cambia sola al abrir y cerrar el plegable con el juego en marcha. También funcionan los acompañantes más nuevos, que antes pedían una versión que no teníamos. Aún no lo hemos probado en un teléfono.",
+    "pt": "Os complementos que trazem uma página larga agora a usam quando há espaço: em um dobrável aberto ou em uma segunda tela larga. Ela muda sozinha ao abrir e fechar o dobrável com o jogo rodando. Também funcionam os complementos mais novos, que antes pediam uma versão que não tínhamos. Ainda não testamos em um celular.",
+    "en": "Companions that come with a wide page now use it when there is room: on an open foldable or a wide second screen. It changes by itself when you open and close the foldable with the game running. The newest companions work too; they asked for a version we did not have. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.1.8-acompanantes-imagen-que-tapa",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El acompañante ya no dibuja lo que queda escondido debajo de una imagen opaca, así que las páginas con muchos paneles deberían gastar menos procesador. Aún no lo hemos probado en un teléfono.",
+    "pt": "O complemento não desenha mais o que fica escondido embaixo de uma imagem opaca, então as páginas com muitos painéis devem gastar menos processador. Ainda não testamos em um celular.",
+    "en": "The companion no longer draws what is hidden under an opaque picture, so pages with many panels should use less of the processor. Not tested on a phone yet."
+   },
+   "area": "app"
   },
   {
    "id": "2.1.7-zelda-dos-acompanantes",

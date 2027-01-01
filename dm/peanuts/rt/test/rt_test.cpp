@@ -271,7 +271,7 @@ bool CapturePng(PnRt* rt, const std::filesystem::path& out) {
 
 /// The runtime number this test expects of the lifted runtime (DualScreenRuntimeVersion in
 /// mods/mod_runtime.h). Raised by hand with every lift, see PORT.md "How to take the next runtime".
-constexpr int ExpectedRuntime = 25;
+constexpr int ExpectedRuntime = 27;
 
 /// A minimal package whose one page prints the two fake values with the built-in font.
 /// `min_runtime` > 0 is written into its manifest (the version gate test), into folder `name`.

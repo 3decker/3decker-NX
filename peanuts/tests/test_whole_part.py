@@ -38,6 +38,7 @@ public final class WholePart {
     void log(String s) { log.add(s); }
     void show(String step, int percent, String detail) { shown.add(detail); }
     String leftOutHere() { return " (left out)"; }
+    final String filesUnread = "";
 @CUT@
     void failed() throws IOException {
         int rc = -1; boolean deleted = false, again = false; String kept = ""; long importStart = System.currentTimeMillis(); long[] last = {0}; Iw iw = new Iw();
@@ -77,7 +78,7 @@ class WholePart(unittest.TestCase):
         cls.tmp = tempfile.TemporaryDirectory(prefix='whole_')
         d = Path(cls.tmp.name)
         src = SERVICE.read_text(encoding='utf-8')
-        cut = method(src, '    private void logEnd(') + method(src, '    private BuildListener.Failure importFailure(')
+        cut = method(src, '    private void logEnd(') + next(l for l in src.splitlines(keepends=True) if l.startswith('    private String forLog(')) + method(src, '    private BuildListener.Failure importFailure(')
         at = src.index('                String why = Importer.lastError();\n                log("import: the importer returned')
         block = src[at:src.index(';\n', src.index('throw importFailure(', at)) + 2]
         for n, t in (('WholePart.java', RUN.replace('@CUT@', cut).replace('@BLOCK@', block)), ('Excerpt.java', EXCERPT)): (d / n).write_text(t, encoding='utf-8')
@@ -134,7 +135,7 @@ class Wiring(unittest.TestCase):
         s = SERVICE.read_text(encoding='utf-8')
         self.assertIn('logEnd(ok, code, message);\n        return new String[] {screen == null ? message : screen,', s)
         self.assertEqual(s.count('Importer.checkWhole('), 1)
-        for m in re.findall(r'log\([^\n]*', s): self.assertNotRegex(m, r'\bwhole\b|\.screen\b|[( +]screen\b')
+        for m in re.findall(r'log\([^\n]*', s): self.assertNotRegex(re.sub(r'"(?:[^"\\]|\\.)*"', '""', m), r'\bwhole\b|\.screen\b|[( +]screen\b')
         show = method(s, '    private void show(String step, int percent, String detail) {')
         self.assertNotIn('BuildLogShare', show)
 

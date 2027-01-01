@@ -35,6 +35,7 @@
 #include <format>
 
 #include "common/logging.h"
+#include "core/mods/mod_ease.h"
 #include "core/mods/mod_ui.h"
 #include "core/mods/mod_ui_internal.h"
 #include "core/mods/mod_view_default.h"
@@ -59,26 +60,56 @@ std::string FadeBindSignature(const StateSnapshot& snapshot, const std::string& 
     return {};
 }
 
-/// WidgetType::Image: a picture (by src, bound name, table, threshold or format), whole,
-/// cropped, mirrored, turning, trembling or filled as a gauge.
-void DrawImage(const WidgetDrawContext& ctx) {
-    Canvas& canvas = ctx.canvas;
-    const Manifest& manifest = ctx.manifest;
-    const Page& page = ctx.page;
-    const StateSnapshot& snapshot = ctx.snapshot;
-    const ImageProvider& images = ctx.images;
-    const Widget& widget = ctx.widget;
-    const ViewTransform& view = ctx.view;
-    const size_t widget_index = ctx.widget_index;
-    s32& x = ctx.x;
-    s32& y = ctx.y;
-    const s32 rw = ctx.rw;
-    const s32 rh = ctx.rh;
-    const s64 value = ctx.value;
-    const s64 maximum = ctx.maximum;
-    if (!images) {
-        return;
+} // namespace
+
+// PNRT: Eden Duo pull request #57 (jaumegit123), taken early, cfb05e36a3: an opaque picture hides what is under it.
+// Cached per thread by image and region; the weak reference tells a freed image from a new one at
+// the same address.
+bool ImageRegionOpaque(const std::shared_ptr<const Image>& image, s32 sx, s32 sy, s32 sw, s32 sh) {
+    struct Key {
+        const Image* image;
+        s32 sx, sy, sw, sh;
+        bool operator==(const Key&) const = default;
+    };
+    struct KeyHash {
+        size_t operator()(const Key& k) const {
+            u64 h = reinterpret_cast<uintptr_t>(k.image);
+            for (const s32 v : {k.sx, k.sy, k.sw, k.sh}) {
+                h = (h ^ static_cast<u32>(v)) * 0x100000001B3ULL;
+            }
+            return static_cast<size_t>(h ^ (h >> 29));
+        }
+    };
+    struct Entry {
+        std::weak_ptr<const Image> image;
+        bool opaque;
+    };
+    static thread_local std::unordered_map<Key, Entry, KeyHash> cache;
+    const Key key{image.get(), sx, sy, sw, sh};
+    if (const auto it = cache.find(key); it != cache.end() && !it->second.image.expired()) {
+        return it->second.opaque;
     }
+    bool opaque = image->Valid() && sx >= 0 && sy >= 0 && sw > 0 && sh > 0 &&
+                  static_cast<u64>(sx) + static_cast<u64>(sw) <= image->w &&
+                  static_cast<u64>(sy) + static_cast<u64>(sh) <= image->h;
+    for (s32 row = 0; opaque && row < sh; ++row) {
+        const u32* const p = image->pixels.data() + static_cast<size_t>(sy + row) * image->w + sx;
+        u32 alpha_and = 0xFF000000u;
+        for (s32 i = 0; i < sw; ++i) {
+            alpha_and &= p[i];
+        }
+        opaque = (alpha_and >> 24) == 0xFF;
+    }
+    if (cache.size() >= 1024) {
+        cache.clear();
+    }
+    cache[key] = Entry{image, opaque};
+    return opaque;
+}
+
+const std::string* ResolveImageSource(const Widget& widget, s64 value,
+                                      const StateSnapshot& snapshot, const Manifest& manifest,
+                                      std::string& formatted) {
     // Images get the same linear transform as values, so an icon can be addressed as
     // "base id + upgrade level" straight out of two numbers the game keeps apart.
     s64 img_value = value;
@@ -87,20 +118,8 @@ void DrawImage(const WidgetDrawContext& ctx) {
     if (widget.div > 1)
         img_value /= widget.div;
     img_value += widget.add;
-    if (!widget.empty_src.empty()) {
-        if (const std::shared_ptr<const Image> under = images(widget.empty_src); under != nullptr) {
-            const auto& r = widget.empty_rect;
-            canvas.DrawImageRegion(
-                x, y, rw, rh, *under, static_cast<s32>(r[0] * static_cast<float>(under->w)),
-                static_cast<s32>(r[1] * static_cast<float>(under->h)),
-                std::max(1, static_cast<s32>((r[2] - r[0]) * static_cast<float>(under->w))),
-                std::max(1, static_cast<s32>((r[3] - r[1]) * static_cast<float>(under->h))),
-                widget.color);
-        }
-    }
     // Which picture, by reference: copying the key per draw cost an allocation per Image widget.
     const std::string* source = &widget.src;
-    std::string formatted; // src_format's result
     if (!widget.src_names.empty() && img_value >= 0 &&
         img_value < static_cast<s64>(widget.src_names.size())) {
         source = &widget.src_names[static_cast<size_t>(img_value)];
@@ -171,27 +190,97 @@ void DrawImage(const WidgetDrawContext& ctx) {
             }
         }
         if (formatted.empty() && source->empty()) {
-            return; // invalid/truncated format without a usable fallback source
+            return nullptr; // invalid/truncated format without a usable fallback source
         }
     }
     if (!widget.src_bind.empty()) {
         // The game names what it is showing; the package says which picture that is.
         const auto text = snapshot.texts.find(widget.src_bind);
         if (text == snapshot.texts.end()) {
-            return;
+            return nullptr;
         }
         const auto mapped = manifest.sprite_map.find(text->second);
         if (mapped == manifest.sprite_map.end()) {
             // Module-owned images use logical keys, validated by that module's decoder.
             if (!text->second.starts_with("module:")) {
-                return;
+                return nullptr;
             }
             source = &text->second;
         } else {
             source = &mapped->second;
         }
     }
-    std::shared_ptr<const Image> image = images(*source);
+    return source;
+}
+
+// What the image provider is being asked for, per thread (ImageAskScope).
+namespace {
+thread_local ImageAsk current_image_ask = ImageAsk::Other;
+} // namespace
+
+ImageAsk CurrentImageAsk() {
+    return current_image_ask;
+}
+
+ImageAskScope::ImageAskScope(ImageAsk kind) : previous{current_image_ask} {
+    current_image_ask = kind;
+}
+
+ImageAskScope::~ImageAskScope() {
+    current_image_ask = previous;
+}
+
+namespace {
+
+/// WidgetType::Image: a picture (by src, bound name, table, threshold or format), whole,
+/// cropped, mirrored, turning, trembling or filled as a gauge.
+void DrawImage(const WidgetDrawContext& ctx) {
+    Canvas& canvas = ctx.canvas;
+    const Manifest& manifest = ctx.manifest;
+    const Page& page = ctx.page;
+    const StateSnapshot& snapshot = ctx.snapshot;
+    const ImageProvider& images = ctx.images;
+    const Widget& widget = ctx.widget;
+    const ViewTransform& view = ctx.view;
+    const size_t widget_index = ctx.widget_index;
+    s32& x = ctx.x;
+    s32& y = ctx.y;
+    const s32 rw = ctx.rw;
+    const s32 rh = ctx.rh;
+    const s64 value = ctx.value;
+    const s64 maximum = ctx.maximum;
+    if (!images) {
+        return;
+    }
+    if (!widget.empty_src.empty()) {
+        std::shared_ptr<const Image> under;
+        {
+            const ImageAskScope ask{ImageAsk::Drawn};
+            under = images(widget.empty_src);
+        }
+        if (under != nullptr) {
+            const auto& r = widget.empty_rect;
+            canvas.DrawImageRegion(
+                x, y, rw, rh, *under, static_cast<s32>(r[0] * static_cast<float>(under->w)),
+                static_cast<s32>(r[1] * static_cast<float>(under->h)),
+                std::max(1, static_cast<s32>((r[2] - r[0]) * static_cast<float>(under->w))),
+                std::max(1, static_cast<s32>((r[3] - r[1]) * static_cast<float>(under->h))),
+                widget.color);
+        }
+    }
+    // Which picture, by reference (ResolveImageSource; shared with landed-picture attribution, so
+    // both name the same key).
+    std::string formatted; // src_format's result
+    const std::string* const source =
+        ResolveImageSource(widget, value, snapshot, manifest, formatted);
+    if (source == nullptr) {
+        return;
+    }
+    std::shared_ptr<const Image> image;
+    {
+        const ImageAskScope ask{ImageAsk::Drawn};
+        image = images(*source);
+    }
     // Pan and zoom on a picture is a narrower window onto it: at 2x we sample half the
     // source across the same rectangle. Panning is clamped so the content cannot be
     // dragged off its own frame and leave the user staring at nothing -- off its "pan_bounds"
@@ -401,6 +490,30 @@ void DrawRect(const WidgetDrawContext& ctx) {
     }
 }
 
+/// Runtime 27: the text zoom of a Label / Value / Button for this frame (scale_bind, about the
+/// widget's `pivot` from its rect's top-left, else the middle of the drawn text box
+/// {left, top, w, h}). A zoom of 1 leaves the canvas as it was; RenderPage resets it after the
+/// widget.
+void BeginTextZoom(const WidgetDrawContext& ctx, s32 left, s32 top, s32 w, s32 h) {
+    const float zoom = WidgetTextZoom(ctx.widget, &ctx.snapshot);
+    if (zoom == 1.0f) {
+        return;
+    }
+    float px = static_cast<float>(left) + static_cast<float>(w) * 0.5f;
+    float py = static_cast<float>(top) + static_cast<float>(h) * 0.5f;
+    if (ctx.widget.has_pivot) {
+        px = static_cast<float>(ctx.x) + ctx.widget.pivot[0];
+        py = static_cast<float>(ctx.y) + ctx.widget.pivot[1];
+    }
+    ctx.canvas.SetTextZoom(zoom, px, py);
+}
+
+/// The left edge of text drawn at `anchor_x` with `align` (0 left, 1 centred, 2 right), as
+/// DrawTextAligned places it.
+s32 AlignedLeft(s32 anchor_x, s32 text_w, s32 align) {
+    return align == 1 ? anchor_x - text_w / 2 : align == 2 ? anchor_x - text_w : anchor_x;
+}
+
 /// WidgetType::Label: text picked by value, by key, from a string point or literal.
 void DrawLabel(const WidgetDrawContext& ctx) {
     Canvas& canvas = ctx.canvas;
@@ -463,11 +576,33 @@ void DrawLabel(const WidgetDrawContext& ctx) {
                           : scale * 5 + (static_cast<s32>(lines.size()) - 1) * (scale * 5 + gap);
         ty += (widget.text_center_h - height) / 2;
     }
+    // Runtime 27: tint / tint_bind replace `color` as the text colour (no tint keys: `color`
+    // as before). Colour markup spans inside the text still override it; an outline_copy widget
+    // that declares a tint is drawn in the tint, like any other widget.
+    const u32 text_color = WidgetTint(widget, snapshot, widget.color);
     if (widget.wrap_width > 0 || shown->find('\n') != std::string::npos) {
-        canvas.DrawTextBlock(tx, ty, *shown, scale, widget.color, widget.align, widget.wrap_width,
+        if (!widget.scale_bind.empty()) {
+            // Runtime 27: the block's box (its widest line, all lines) for the default pivot.
+            const auto& lines =
+                canvas.LayoutLines(*shown, scale, widget.wrap_width, widget.max_lines);
+            s32 widest = 0;
+            for (const auto& line : lines) {
+                widest = std::max(widest, canvas.MeasureText(line, scale));
+            }
+            const s32 pitch = scale * 5 + (widget.line_gap >= 0 ? widget.line_gap : scale * 3);
+            const s32 height =
+                scale * 5 + std::max<s32>(0, static_cast<s32>(lines.size()) - 1) * pitch;
+            BeginTextZoom(ctx, AlignedLeft(tx, widest, widget.align), ty, widest, height);
+        }
+        canvas.DrawTextBlock(tx, ty, *shown, scale, text_color, widget.align, widget.wrap_width,
                              widget.max_lines, widget.line_gap);
     } else {
-        canvas.DrawTextAligned(tx, ty, *shown, scale, widget.color, widget.align);
+        if (!widget.scale_bind.empty()) {
+            // Runtime 27: the measured line's box.
+            const s32 w = canvas.MeasureText(*shown, scale);
+            BeginTextZoom(ctx, AlignedLeft(tx, w, widget.align), ty, w, scale * 5);
+        }
+        canvas.DrawTextAligned(tx, ty, *shown, scale, text_color, widget.align);
     }
     canvas.SetOutlineCopy(false);
     canvas.SetColorMarkup(false);
@@ -538,11 +673,22 @@ void DrawValue(const WidgetDrawContext& ctx) {
     if (widget.text_center_h > 0) {
         ty += (widget.text_center_h - widget.text_scale * 5) / 2;
     }
+    // Runtime 27: tint / tint_bind replace `color` as the text colour (as on a label).
+    const u32 text_color = WidgetTint(widget, ctx.snapshot, widget.color);
     if (widget.suffix.empty()) {
-        canvas.DrawTextAligned(x, ty, buf, widget.text_scale, widget.color, widget.align);
+        if (!widget.scale_bind.empty()) {
+            // Runtime 27: the measured line's box.
+            const s32 w = canvas.MeasureText(buf, widget.text_scale);
+            BeginTextZoom(ctx, AlignedLeft(x, w, widget.align), ty, w, widget.text_scale * 5);
+        }
+        canvas.DrawTextAligned(x, ty, buf, widget.text_scale, text_color, widget.align);
     } else {
-        canvas.DrawTextAligned(x, ty, std::string{buf} + widget.suffix, widget.text_scale,
-                               widget.color, widget.align);
+        const std::string line = std::string{buf} + widget.suffix;
+        if (!widget.scale_bind.empty()) {
+            const s32 w = canvas.MeasureText(line, widget.text_scale);
+            BeginTextZoom(ctx, AlignedLeft(x, w, widget.align), ty, w, widget.text_scale * 5);
+        }
+        canvas.DrawTextAligned(x, ty, line, widget.text_scale, text_color, widget.align);
     }
     canvas.SetIconSilhouette(false);
     canvas.SetOutlineCopy(false);
@@ -563,16 +709,25 @@ void DrawBar(const WidgetDrawContext& ctx) {
     canvas.FillRect(x, y, rw, rh, widget.bg);
     const s64 span = maximum > 0 ? maximum : 1;
     const s64 clamped = std::clamp<s64>(value, 0, span);
+    // Runtime 27: a Bar bound to an ease/pulse derived value fills by the float form (sub-unit
+    // steps): px = rw * value / span, truncated like the int path. Every other Bar has no
+    // value_exact and takes the integer path unchanged.
+    const auto fill_px = [&](s32 length) -> s32 {
+        if (ctx.value_exact && std::isfinite(*ctx.value_exact)) {
+            const f64 c = std::clamp(*ctx.value_exact, 0.0, static_cast<f64>(span));
+            return static_cast<s32>(static_cast<f64>(length) * c / static_cast<f64>(span));
+        }
+        return static_cast<s32>(static_cast<s64>(length) * clamped / span);
+    };
     if (widget.fill_dir == BarFillDir::Right && widget.fill_image.empty()) {
-        const s32 filled = static_cast<s32>(static_cast<s64>(rw) * clamped / span);
+        const s32 filled = fill_px(rw);
         canvas.FillRect(x, y, filled, rh, widget.color);
         canvas.FrameRect(x, y, rw, rh, widget.frame, widget.color);
         return;
     }
     // Runtime 16: the filled part, from the side `fill_dir` names.
     const bool vertical = widget.fill_dir == BarFillDir::Up || widget.fill_dir == BarFillDir::Down;
-    const s32 filled =
-        static_cast<s32>(static_cast<s64>(vertical ? rh : rw) * clamped / span);
+    const s32 filled = fill_px(vertical ? rh : rw);
     std::array<s32, 4> part{x, y, filled, rh};
     switch (widget.fill_dir) {
     case BarFillDir::Left:
@@ -782,12 +937,26 @@ void DrawButton(const WidgetDrawContext& ctx) {
         canvas.FillRect(x, y, rw, rh, widget.bg);
         canvas.FrameRect(x, y, rw, rh, border, widget.color);
     }
+    // Runtime 27: tint / tint_bind replace `color` as the caption's colour; the frame / pill
+    // border above keeps `color`.
+    const u32 text_color = WidgetTint(widget, ctx.snapshot, widget.color);
+    // Runtime 27: the caption zooms about its own middle (or `pivot`); the box and border stay.
+    const s32 caption_w =
+        widget.scale_bind.empty() ? 0 : canvas.MeasureText(widget.text, widget.text_scale);
     if (widget.align == 1) {
-        canvas.DrawTextAligned(x + rw / 2, y + (rh - widget.text_scale * 5) / 2, widget.text,
-                               widget.text_scale, widget.color, 1);
+        const s32 cy = y + (rh - widget.text_scale * 5) / 2;
+        if (!widget.scale_bind.empty()) {
+            BeginTextZoom(ctx, AlignedLeft(x + rw / 2, caption_w, 1), cy, caption_w,
+                          widget.text_scale * 5);
+        }
+        canvas.DrawTextAligned(x + rw / 2, cy, widget.text, widget.text_scale, text_color, 1);
     } else {
+        if (!widget.scale_bind.empty()) {
+            BeginTextZoom(ctx, x + widget.text_inset, y + widget.text_inset, caption_w,
+                          widget.text_scale * 5);
+        }
         canvas.DrawText(x + widget.text_inset, y + widget.text_inset, widget.text,
-                        widget.text_scale, widget.color);
+                        widget.text_scale, text_color);
     }
 }
 
@@ -1085,12 +1254,55 @@ bool RenderPage(Canvas& canvas, const Manifest& manifest, const Page& page,
     // matching the existing bbox pre-reject below's use of the same property) -- so no
     // extras/partial-specific branch is needed; the correctness argument above does not depend on
     // why RenderPage is being called.
+    // PNRT (#57): image_occludes.
+    // A static Image widget occludes like the Map above when DrawImage is certain to store an
+    // opaque texel in every pixel of its own rect: a fixed picture (no bound/indexed/formatted
+    // source, no cross-fade, no underlay), drawn as a plain region blit (no fill mode, transform,
+    // spin, shake or pan) at an opaque tint, whose source region is entirely opaque, and that
+    // stays where its rect says (no anim group, no scroll viewport). DrawImageRegion stores such a
+    // texel as is (Tint keeps alpha 0xFF; the widget draws at full opacity), so whatever lower
+    // widgets painted there is overwritten -- the panels of a page (the centre of a 9-slice) hide
+    // the translucent shadow layers stacked under them. Small pictures are not worth the check.
+    const auto image_occludes = [&](const Widget& ow) {
+        if (!images || ow.anim || ow.rect[2] < 64 || ow.rect[3] < 64 ||
+            static_cast<s64>(ow.rect[2]) * ow.rect[3] < 16384 || ow.scroll_clip[2] > 0 ||
+            ow.pan_zoom || ow.spin != 0.0f || ow.shake != 0.0f || !ow.fill_bind.empty() ||
+            ow.fill != ImageFill::Stretch || !ow.empty_src.empty() || !ow.src_names.empty() ||
+            !ow.src_thresholds.empty() || !ow.src_format.empty() || !ow.src_bind.empty() ||
+            ow.src.empty() || ow.src_fade_ms > 0) {
+            return false;
+        }
+        if ((WidgetTint(ow, snapshot, ow.color) >> 24) != 0xFFu ||
+            WidgetImageTransform(ow, ow.rect[2], ow.rect[3], &snapshot).active) {
+            return false;
+        }
+        // The occluder's own picture, asked for as DrawImage asks for it: its landing then repaints
+        // this widget, not the whole page.
+        const std::shared_ptr<const Image> image = [&] {
+            const ImageAskScope ask{ImageAsk::Drawn};
+            return images(ow.src);
+        }();
+        if (image == nullptr || !image->Valid()) {
+            return false;
+        }
+        const auto& r = ow.src_rect;
+        const bool whole = r[0] == 0.0f && r[1] == 0.0f && r[2] == 1.0f && r[3] == 1.0f &&
+                           !ow.flip_x && !ow.flip_y;
+        if (whole) {
+            return ImageRegionOpaque(image, 0, 0, static_cast<s32>(image->w),
+                                     static_cast<s32>(image->h));
+        }
+        const s32 sx = static_cast<s32>(r[0] * static_cast<float>(image->w));
+        const s32 sy = static_cast<s32>(r[1] * static_cast<float>(image->h));
+        const s32 sw = std::max(1, static_cast<s32>((r[2] - r[0]) * static_cast<float>(image->w)));
+        const s32 sh = std::max(1, static_cast<s32>((r[3] - r[1]) * static_cast<float>(image->h)));
+        return ImageRegionOpaque(image, sx, sy, sw, sh);
+    };
     std::vector<std::pair<size_t, std::array<s32, 4>>> static_occluders;
     if (draw_list == nullptr) {
         for (size_t oi = 0; oi < expanded.size(); ++oi) {
             const Widget& ow = *expanded[oi];
-            if (ow.type != WidgetType::Map || ow.anim || manifest.map_style.opacity < 1.0f ||
-                ((ow.bg >> 24) & 0xFFu) != 0xFFu) {
+            if (ow.type != WidgetType::Map && (ow.type != WidgetType::Image || oi == ghost_index)) { // PNRT: #57
                 continue;
             }
             const s32 ox0 = std::max(frame_clip[0], ow.rect[0]);
@@ -1099,6 +1311,16 @@ bool RenderPage(Canvas& canvas, const Manifest& manifest, const Page& page,
             const s32 oy1 = std::min(frame_clip[1] + frame_clip[3], ow.rect[1] + ow.rect[3]);
             if (ox1 <= ox0 || oy1 <= oy0 || WidgetHidden(ow, snapshot)) {
                 continue; // not actually painting anything (this tick) that could occlude
+            }
+            // PNRT (#57).
+            // Checked last: image_occludes asks for the picture, which a hidden or clipped widget
+            // must not do.
+            const bool occludes = ow.type == WidgetType::Map
+                                      ? !ow.anim && manifest.map_style.opacity >= 1.0f &&
+                                            ((ow.bg >> 24) & 0xFFu) == 0xFFu
+                                      : image_occludes(ow);
+            if (!occludes) {
+                continue;
             }
             static_occluders.emplace_back(oi, std::array<s32, 4>{ox0, oy0, ox1 - ox0, oy1 - oy0});
         }
@@ -1110,6 +1332,7 @@ bool RenderPage(Canvas& canvas, const Manifest& manifest, const Page& page,
         // only the rest of the clip is cleared.
         const auto& occ = static_occluders.empty() ? std::array<s32, 4>{} : static_occluders.front().second;
         if (static_occluders.empty() ||
+            expanded[static_occluders.front().first]->type != WidgetType::Map || // PNRT: #57
             expanded[static_occluders.front().first]->scroll_clip[2] > 0) {
             canvas.Clear(manifest.background);
         } else {
@@ -1377,6 +1600,55 @@ bool RenderPage(Canvas& canvas, const Manifest& manifest, const Page& page,
                                       y, rw, rh, widget_clip, widget_alpha});
             }
         }
+        // PNRT (#57).
+        // Partial occlusion: a picture or box only partly under a later occluder draws just the
+        // parts left visible -- the bands of its paint box (within this frame's clip) around the
+        // occluder, each as a clip of its own (every canvas primitive honours the clip, and these
+        // two draw functions have no state that a second call would change). Only worth it when
+        // the occluder hides a good share of the widget.
+        std::array<std::array<s32, 4>, 4> pieces{};
+        size_t piece_count = 0;
+        bool split = false;
+        if (!static_occluders.empty() && !own_clip && !is_ghost && widget.shake == 0.0f &&
+            (widget.type == WidgetType::Image || widget.type == WidgetType::Rect)) {
+            const auto b = paint_box(fixed_box());
+            const s32 bx0 = std::max(frame_clip[0], b[0]), by0 = std::max(frame_clip[1], b[1]);
+            const s32 bx1 = std::min(frame_clip[0] + frame_clip[2], b[0] + b[2]);
+            const s32 by1 = std::min(frame_clip[1] + frame_clip[3], b[1] + b[3]);
+            s64 best = 0;
+            std::array<s32, 4> o{};
+            for (const auto& [occ_index, occ_rect] : static_occluders) {
+                if (widget_index >= occ_index) {
+                    continue;
+                }
+                const s32 ox0 = std::max(bx0, occ_rect[0]), oy0 = std::max(by0, occ_rect[1]);
+                const s32 ox1 = std::min(bx1, occ_rect[0] + occ_rect[2]);
+                const s32 oy1 = std::min(by1, occ_rect[1] + occ_rect[3]);
+                const s64 area =
+                    ox1 > ox0 && oy1 > oy0 ? static_cast<s64>(ox1 - ox0) * (oy1 - oy0) : 0;
+                if (area > best) {
+                    best = area;
+                    o = {ox0, oy0, ox1, oy1};
+                }
+            }
+            const s64 box_area =
+                bx1 > bx0 && by1 > by0 ? static_cast<s64>(bx1 - bx0) * (by1 - by0) : 0;
+            if (best >= 4096 && best * 4 >= box_area) {
+                split = true;
+                const auto add = [&](s32 x0, s32 y0, s32 x1, s32 y1) {
+                    if (x1 > x0 && y1 > y0) {
+                        pieces[piece_count++] = {x0, y0, x1 - x0, y1 - y0};
+                    }
+                };
+                add(bx0, by0, bx1, o[1]);   // above
+                add(bx0, o[3], bx1, by1);   // below
+                add(bx0, o[1], o[0], o[3]); // left
+                add(o[2], o[1], bx1, o[3]); // right
+                if (piece_count == 0) {
+                    continue; // all of it is under the occluder
+                }
+            }
+        }
         const s64 maximum = widget.max_bind.empty()
                                 ? widget.max_const
                                 : snapshot.GetInt(widget.max_bind, widget.max_const);
@@ -1394,6 +1666,15 @@ bool RenderPage(Canvas& canvas, const Manifest& manifest, const Page& page,
         if (own_clip) {
             canvas.SetClip(widget_clip[0], widget_clip[1], widget_clip[2], widget_clip[3]);
             canvas.SetLayerOpacity(widget_alpha);
+        }
+        // Runtime 27: a Bar bound to an ease/pulse derived value reads the float form of its bind
+        // (see DrawBar); any other widget or bind leaves it empty.
+        std::optional<f64> value_exact;
+        if (widget.type == WidgetType::Bar && !widget.bind.empty() &&
+            manifest.IsMotionBind(widget.bind)) {
+            if (const auto it = snapshot.floats.find(widget.bind); it != snapshot.floats.end()) {
+                value_exact = it->second;
+            }
         }
         const WidgetDrawContext ctx{.canvas = canvas,
                                     .manifest = manifest,
@@ -1418,40 +1699,53 @@ bool RenderPage(Canvas& canvas, const Manifest& manifest, const Page& page,
                                     .rh = rh,
                                     .value = value,
                                     .maximum = maximum,
-                                    .image_fallback = image_fallback};
+                                    .image_fallback = image_fallback,
+                                    .value_exact = value_exact};
         canvas.SetTextEffects(widget.text_outline, widget.text_outline_px, widget.text_rise);
         canvas.SetTextSlant(widget.text_slant);
-        switch (widget.type) {
-        case WidgetType::Image:
-            DrawImage(ctx);
-            break;
-        case WidgetType::Map:
-            DrawMap(ctx);
-            break;
-        case WidgetType::Rect:
-            DrawRect(ctx);
-            break;
-        case WidgetType::Label:
-            DrawLabel(ctx);
-            break;
-        case WidgetType::Value:
-            DrawValue(ctx);
-            break;
-        case WidgetType::Bar:
-            DrawBar(ctx);
-            break;
-        case WidgetType::Pips:
-            DrawPips(ctx);
-            break;
-        case WidgetType::Button:
-            DrawButton(ctx);
-            break;
-        case WidgetType::Chart:
-            DrawChart(ctx);
-            break;
+        const auto draw_widget = [&] { // PNRT: #57: once per visible piece
+            switch (widget.type) {
+            case WidgetType::Image:
+                DrawImage(ctx);
+                break;
+            case WidgetType::Map:
+                DrawMap(ctx);
+                break;
+            case WidgetType::Rect:
+                DrawRect(ctx);
+                break;
+            case WidgetType::Label:
+                DrawLabel(ctx);
+                break;
+            case WidgetType::Value:
+                DrawValue(ctx);
+                break;
+            case WidgetType::Bar:
+                DrawBar(ctx);
+                break;
+            case WidgetType::Pips:
+                DrawPips(ctx);
+                break;
+            case WidgetType::Button:
+                DrawButton(ctx);
+                break;
+            case WidgetType::Chart:
+                DrawChart(ctx);
+                break;
+            }
+        };
+        if (split) {
+            for (size_t k = 0; k < piece_count; ++k) {
+                canvas.SetClip(pieces[k][0], pieces[k][1], pieces[k][2], pieces[k][3]);
+                draw_widget();
+            }
+            canvas.SetClip(frame_clip[0], frame_clip[1], frame_clip[2], frame_clip[3]);
+        } else {
+            draw_widget();
         }
         canvas.SetTextEffects(0, 0, 0.0f);
         canvas.SetTextSlant(0.0f);
+        canvas.SetTextZoom(1.0f, 0.0f, 0.0f); // runtime 27
         if (own_clip) {
             canvas.SetClip(frame_clip[0], frame_clip[1], frame_clip[2], frame_clip[3]);
             canvas.SetLayerOpacity(1.0f);

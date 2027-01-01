@@ -1,4 +1,4 @@
-// PNRT shim for core/frontend/framebuffer_layout.h (runtime 25).
+// AWRT shim for common/frontend/framebuffer_layout.h (core/frontend/ until runtime 25).
 //
 // video_core/dsmod/aux_routing.h includes this header for one function, InlineGamePictureRect,
 // which fits the game's picture inside its part of a window that shows the game and the companion
