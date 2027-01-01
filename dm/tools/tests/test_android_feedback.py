@@ -84,6 +84,7 @@ class Reports(unittest.TestCase):
         self.assertEqual(out['logpasses'], 'true true true true')   # the passes opened again on the same targets (vka_rp_bar_stats): on the phone only; the replay's other counts go
         self.assertEqual(out['logparts'], ' '.join(['true'] * 8))   # the draws render conditions left out, a texture over a longer one's start: on the phone only, unless logKinds has parts; the files read last before a crash: the same, reads
         self.assertEqual(out['loghid'], ' '.join(['true'] * 5))   # the names of the controller calls the host does not take over: on the phone only, unless logKinds has hid
+        self.assertEqual(out['logsticks'], ' '.join(['true'] * 4))   # how often a controller's sticks report: on the phone only, unless logKinds has sticks
         self.assertEqual(out['logwaits'], ' '.join(['true'] * 5))   # what the threads wait for once no picture comes: on the phone only, unless logKinds has waits
         self.assertEqual(out['logkinds'], ' '.join(['true'] * 7))   # Feedback.logKinds: a kind taken out stays on the phone, the others go
         self.assertEqual(out['logspam'], ' '.join(['true'] * 11))   # a repeated block of six (report #65) as one copy and a count; the useful lines kept

@@ -76,7 +76,8 @@ final class Feedback {
      *  steps (KIND_STEPS: what the GPU was at when the device was lost, vka_crumb_gpu.c, DM_VK_BREADCRUMB=2 or 3; and what it was doing at any crash, vka_crashgpu.h, always written);
      *  shaders (KIND_SHADERS: the stage, lengths and addresses of a shader the library lacks, nvn_keylook.h);
      *  waits (KIND_WAITS: what the game's threads wait for once no picture comes, hle_thread.c stopped_main, and svc_thread_dump's stack of a thread in no wait; a write that faulted for ever, nvn_dirty.c);
-     *  hid (KIND_HID: the names of the controller calls the host does not take over, hid_service.h; that a game asked for one it does not serve goes as before) */
+     *  hid (KIND_HID: the names of the controller calls the host does not take over, hid_service.h; that a game asked for one it does not serve goes as before);
+     *  sticks (KIND_STICKS: how often a controller's sticks report and what they cost, stick_rate.h) */
     static String logKinds = "hang driver save memory other";   // not final: the tests take words out
     private static final Pattern KIND_SAVE = Pattern.compile("\\[RED\\] save commit: |user's save has |\\bthe save (?:is still in use |.* is in use \\(a backup|was free after )|\\bfs rename to a read-only");
     private static final Pattern KIND_IMAGE = Pattern.compile("\\[vk\\] guest copy kind \\d+: |\\[RED\\] \\[gl\\] beside NVN: ");
@@ -84,6 +85,7 @@ final class Feedback {
     private static final Pattern KIND_SHADERS = Pattern.compile("\\[vk\\] missing shader [0-9a-f]{16}: ");   // nvn_keylook.h: the line beside "is not in the shader library", which goes as before
     private static final Pattern KIND_WAITS = Pattern.compile("\\] (?:stopped picture|write that never ended): ");
     private static final Pattern KIND_HID = Pattern.compile("\\] (?:hid service: |sf: hid )");
+    private static final Pattern KIND_STICKS = Pattern.compile("\\] input: sticks\\b");
     private static final Pattern KIND_MEMORY = Pattern.compile("no memory pool given |read through a copy|in one piece of memory: |lies across parts of |\\] copy over a new texture: |\\] texture pool slots: ");
 
     private static final Pattern UNCHANGED = Pattern.compile("; copied again unchanged \\d+ % of \\d+ MB looked at \\([^()]*\\)");   // vk_android_mali vka_mem.c vka_mali_up_share
@@ -154,6 +156,7 @@ final class Feedback {
         if (KIND_SHADERS.matcher(l).find()) return "shaders";
         if (KIND_WAITS.matcher(l).find()) return "waits";
         if (KIND_HID.matcher(l).find()) return "hid";
+        if (KIND_STICKS.matcher(l).find()) return "sticks";
         if (DRIVER.matcher(l).find()) return "driver";
         if (KIND_DISPATCHES.matcher(l).find()) return "dispatches";
         if (KIND_PASSES.matcher(l).find()) return "passes";

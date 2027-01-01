@@ -214,6 +214,12 @@ public final class FeedbackJvmTest {
             java.nio.file.Files.write(log.toPath(), hsb.append(hidl).append(hr).append("[dm] CRASH sig=11\n").toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
             String hOff = Feedback.logExcerpt(log); Feedback.logKinds = allKinds + " hid"; String hOn = Feedback.logExcerpt(log); Feedback.logKinds = allKinds; log.delete();
             System.out.println("loghid\t" + !allKinds.contains("hid") + " " + !hOff.contains("hid service: ") + " " + !hOff.contains("sf: hid ") + " " + hOff.contains("connects to service hid itself") + " " + hOn.contains("(ActivateNpad)"));
+            // 3DECKER-NX: how often a controller's sticks report and what they cost (stick_rate.h): on the phone only; the other lines on controllers go
+            String stl = "[dm] input: sticks: 250 events a second while they moved (2500), the longest space 9.0 ms; the screen's thread used 40 us of CPU for each, 1.0 % of its time\n[dm] input: sticks (DM_PAD_BATCH): 120 events a second\n", sto = "[dm] input: player 1 is a controller\n";
+            StringBuilder stb = new StringBuilder("[nxlaunch] build 3decker-nx-2.1.5\n").append(stl); for (int i = 0; i < 900; i++) stb.append("[dm] frame ").append(i).append(" ok\n");
+            java.nio.file.Files.write(log.toPath(), stb.append(stl).append(sto).append("[dm] CRASH sig=11\n").toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            String tOff = Feedback.logExcerpt(log); Feedback.logKinds = allKinds + " sticks"; String tOn = Feedback.logExcerpt(log); Feedback.logKinds = allKinds; log.delete();
+            System.out.println("logsticks\t" + !allKinds.contains("sticks") + " " + !tOff.contains("input: sticks") + " " + tOff.contains("player 1 is a controller") + " " + tOn.contains("input: sticks: 250"));
             // 3DECKER-NX: which copies a game makes and which OpenGL shader is refused: on the phone unless logKinds has "image"; with it, from the middle of the log too, all inside LOG_NEW
             StringBuilder pic = new StringBuilder("[nxlaunch] build 3decker-nx-2.0.5\n");
             for (int i = 0; i < 100; i++) pic.append("[dm] boot ").append(i).append('\n');
