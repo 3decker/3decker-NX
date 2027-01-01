@@ -50,6 +50,18 @@ pushed or uploaded.
    It first checks the `-Notes` file with `lint_notes.py` as well, then tags `v<version>`, pushes the branch and tag to the private repo and to the public one, makes the release "3decker-NX <version>" with the standard
    APK first, then Legacy and Mali, and checks that GitHub calls it the latest with all three APKs. Last, it updates the public pages (below).
 
+## Consoles to choose
+
+`-Pieces` (dry run and publish alike) builds the standard app so that the player chooses which consoles to have, cuts it by `android/app/pieces.tsv` into a base and one `.split` per console
+(`cut_pieces.py`), makes their small updates (`make_piece_patches.py`; from earlier versions when `android/app/out/pieces-<version>` is still there: keep those folders) and uploads all of it beside the
+three whole APKs, which stay for everyone who wants one file. Use it for every version after the first one that had it: an app in pieces updates only from a release that has them.
+
+## The size of the list of releases
+
+Every installed app reads the newest 30 releases in one answer and refuses it over 4 MB. Each file of a release takes about 1.5 KB of it, so `release.ps1` adds up what the list
+will weigh with the new release (`release_list.py`) and stops before anything is public when that passes 2 MB. `release_list.py --old` lists the small updates of the releases past the
+newest three versions, which can be taken off; the APKs and the `.split` files stay. It deletes nothing by itself: `release.ps1 -Pieces` prints that list once the new release is out and checked, and then removes those files and nothing else; with `-KeepOldPatches` it only lists them.
+
 ## The list of added games
 
 Every version's GitHub notes end with the full list of the games it adds, folded, in English and Spanish, and a second list of the games already there that

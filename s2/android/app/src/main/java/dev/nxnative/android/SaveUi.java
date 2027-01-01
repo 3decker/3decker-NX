@@ -284,10 +284,18 @@ final class SaveUi {
                 SaveZip.unpack(in, st);
             }
             List<File> several = SaveZip.backups(st, g.titleId);   // 3DECKER-NX: a folder of backups: the player picks one
-            return several.isEmpty() ? SaveZip.importRoot(st) : SaveZip.ready(several);
+            if (!several.isEmpty()) return SaveZip.ready(several);
+            File from = SaveZip.importRoot(st);
+            if (SaveZip.games(from) > 1) throw new IOException(SaveZip.GAMES);   // 3DECKER-NX: nothing here looks for this game's folder among them
+            return from;
         }, (r, err) -> {
             if (err != null) {
                 SaveStore.deleteTree(st);
+                if (SaveZip.UPDATE_COPY.equals(err) || SaveZip.GAMES.equals(err)) {   // 3DECKER-NX: the saves of many games, not this one's
+                    String say = S2Hooks.t(a, err).replaceFirst("\\{\\}", Folders.saveId(a, g)).replace("{}", "switch2");
+                    Ui.explain(a, Tx.s(R.string.game_not_imported), say, String.valueOf(doc)).setPositiveButton(android.R.string.ok, null).show();
+                    return;
+                }
                 Ui.explain(a, Tx.s(R.string.game_not_imported), SaveZip.SEVERAL.equals(err) ? S2Hooks.t(a, err) : tree ? Tx.s(R.string.game_folder_not_a_save) : Tx.s(R.string.game_zip_not_a_save), err + "\n" + doc).setPositiveButton(android.R.string.ok, null).show();
                 return;
             }

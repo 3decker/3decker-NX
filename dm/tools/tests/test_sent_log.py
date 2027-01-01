@@ -17,7 +17,47 @@ T = REPO / 'android/app/src/jvmtest/java/dev/nxnative/android'
 def java(n): return (J / f'{n}.java').read_text(encoding='utf-8')
 
 
+LOST = '[dm] [RED] vk: GPU hang: a submission returned -4 (the device is lost); fence 9 not reached in 0.0 s\n'
+A, B, C = 'ce45db909f0eb71c', '00000000000000a2', '04297aa0af6238f5'
+# as vka_crumb_gpu.c and vka_crashgpu.h write them (both engines have the second), and lines that are not theirs
+STEPS = (f'[dm] [vk] GPU steps: on (DM_VK_BREADCRUMB=3): the GPU notes each draw\n'
+         f'[dm] [RED] vk: GPU steps: the GPU stopped in command buffer 7 (submitted 9, timeline 4711), steps 1 to 90: done up to 3, begun up to 5; 2 command buffers wait after it\n'
+         f'[dm] [RED] vk: GPU steps: the last done: step 3, copy_buffer_to_image, 77 regions, the first 640 x 360\n'
+         f'[dm] [RED] vk: GPU steps: NOT DONE, the first (the likeliest): step 4, draw indexed, 6001 x 2, in render pass 2 (1920 x 1080), pipeline {A} vs {B} fs {C} (1 colours, the first\'s format 37; depth format 0, stencil 0; 1 samples)\n'
+         f'[dm] [RED] vk: GPU steps: begun, not done: step 5, /sdcard/My game/save.nsp of John\n'
+         f'[dm] [RED] vk: GPU steps: the last begun: step 5, dispatch of 8 x 8 x 1 groups, pipeline {B} cs {C}\n'
+         f'[dm] GPU at crash: timeline done 41, queued 45, reserved 46; 4 handed over and not done; a GPU hang was declared before (its lines are above)\n'
+         f'[dm] GPU at crash: its last part of 3: 12 draws, 4 dispatches, 0 clears / copies; last draw vs {A} fs {B}; last dispatch cs {C}; last indirect arguments at 0000004133470000\n')
+SENT = ['GPU stop: the last done: copy_buffer_to_image', f'GPU stop: NOT DONE, the first (the likeliest): draw indexed, pipeline {A} vs {B} fs {C}', f'GPU stop: the last begun: dispatch, pipeline {B} cs {C}',
+        f'GPU stop: the first work not done, last draw vs {A} fs {B}, last dispatch cs {C}']
+
+
 class SentLog(unittest.TestCase):
+    @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
+    def test_the_step_where_the_gpu_stopped(self):
+        """Only in a game's report and only when its log shows a GPU failure; the kind of step, the hash and the keys, and at most 12 lines. The window shows the same (the next test)"""
+        quiet = STEPS.replace('a GPU hang was declared before (its lines are above)', 'no GPU hang declared') + '[dm] [vk] dispatch x: drawing off or the device lost\n'
+        many = ''.join(f'[dm] [RED] vk: GPU steps: begun, not done: step {i}, draw, 3 x 1, pipeline {i:016x}\n' for i in range(40)) + f'[dm] [RED] vk: GPU steps: the last begun: step 41, draw, 3 x 1, pipeline {A}\n'
+        cases = {'lost': LOST + STEPS, 'late': STEPS + LOST, 'twice': LOST + STEPS + STEPS, 'fine': quiet, 'many': LOST + many, 'none': LOST, 'bad': LOST + f'[dm] GPU steps: the last done: step 1, draw, pipeline {A}ff\n'}
+        tmp = Path(tempfile.mkdtemp(prefix='stop_'))
+        try:
+            javarun.run(['javac', '-Xlint:all,-try', '-Werror', '-implicit:class', '-sourcepath', str(J.parents[2]), '-encoding', 'UTF-8', '-d', str(tmp / 'c'), str(J / 'Feedback.java'), str(T / 'GpuStopJvmTest.java')], check=True)
+            got = {}
+            for name, text in cases.items():
+                f = tmp / f'{name}.log'; f.write_bytes(('[nxlaunch] build 1\n' + text).encode('utf-8'))
+                javarun.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(tmp / 'c'), 'dev.nxnative.android.GpuStopJvmTest', str(f), str(tmp / 'report'), str(tmp / 'question')], check=True)
+                got[name] = (tmp / 'report').read_text(encoding='utf-8')
+                for t in (got[name], (tmp / 'question').read_text(encoding='utf-8')):
+                    for never in ('GPU steps', 'GPU at crash', '6001', '4711', '77 regions', '0000004133470000', 'My game', 'John', 'save.nsp'): self.assertNotIn(never, t, name)
+                self.assertNotIn('GPU stop', (tmp / 'question').read_text(encoding='utf-8'), name)   # a question to the developer
+        finally: shutil.rmtree(tmp, ignore_errors=True)
+        stops = {n: [l for l in t.split('\n') if 'GPU stop' in l] for n, t in got.items()}
+        for n in ('lost', 'late', 'twice'): self.assertEqual(stops[n], SENT, n)
+        self.assertEqual(stops['fine'], []); self.assertEqual(stops['none'], [])
+        self.assertEqual(stops['bad'], ['GPU stop: the last done: draw'])
+        self.assertEqual(len(stops['many']), 12); self.assertEqual(stops['many'][-1], f'GPU stop: the last begun: draw, pipeline {A}')
+        for l in sum(stops.values(), []): self.assertRegex(l, r'^GPU stop: [A-Za-z _,();\']+(?:: [a-z _]+)?(?:,? (?:pipeline|last draw|last dispatch|vs|fs|cs)(?: (?:vs|fs|cs))? [0-9a-f]{16}|,)*$')
+
     @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
     def test_shown_is_sent_byte_for_byte(self):
         long = ''.join(f'[dm] step {i} "quoted" \\ back \t tab ñ 日本 \U0001f3ae {i * 7919}\n' for i in range(3000))
@@ -28,6 +68,8 @@ class SentLog(unittest.TestCase):
             'job/logs/shaders.log': 'line\nTraceback (most recent call last):\n  File "/data/x/tool.py", line 3\nAssertionError: a\n',   # Switch 2's preparation step
             'cache/wiiu-report-log.txt': 'Init Cemu\n' + 'Mounting title 0005000010101010\n' * 900,   # Wii U: already cleaned by WiiULog's list, goes as it is
             'empty.log': '',
+            'lost.log': '[nxlaunch] build 1\n' + LOST + STEPS,
+            'longlost.log': '[nxlaunch] build 1\n' + LOST + STEPS + long + '[dm] CRASH sig=11\n',   # the steps are far from the end: they go all the same
         }
         tmp = Path(tempfile.mkdtemp(prefix='sent_'))
         try:
@@ -42,6 +84,7 @@ class SentLog(unittest.TestCase):
                     self.assertEqual(shown, sent('body'))
                     self.assertEqual(shown, sent('keptbody'))
                     self.assertEqual(bool(shown), name != 'empty.log')
+                    if 'lost' in name: self.assertEqual([l for l in shown.decode('utf-8').split('\n') if 'GPU stop' in l], SENT)   # in the window, and so in the request
                     self.assertNotIn(b'a line of later', sent('body'))   # written after the window opened
                     for l in sent('small').split(b'\n'): self.assertTrue(l in shown or b'lines not sent' in l)   # too big for the service: a part of what was shown
                     self.assertNotIn('log', json.loads((out / 'none').read_text(encoding='utf-8')))

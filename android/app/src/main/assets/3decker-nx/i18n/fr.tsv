@@ -3100,7 +3100,7 @@ Checking for updates	Recherche de mises à jour
 Confirm the installation there. Nothing is installed without your yes.	Confirmez l'installation là-bas. Rien n'est installé sans votre accord.
 Delete download	Supprimer le téléchargement
 Download again	Télécharger à nouveau
-Download now	Télécharger maintenant
+Download now	Télécharger
 Downloaded and checked	Téléchargé et vérifié
 Games, builds, saves, mods and settings stay. The app closes, and the next start is the new version.	Les jeux, préparations, sauvegardes, mods et réglages restent. L'app se ferme, et le prochain lancement ouvre la nouvelle version.
 Handing it to Android	Remise à Android
@@ -3121,6 +3121,8 @@ Android needs more space to install the update. The download is kept. Free up sp
 Location	Emplacement
 Android asks once: allow 3decker-NX to install apps. The download is kept.	Android demande une fois : autorisez 3decker-NX à installer des applications. Le téléchargement est gardé.
 Android blocked the installation	Android a bloqué l'installation
+Your app has its consoles apart	Vos consoles sont séparées
+This download is the whole app in one file, and it would change which consoles you have. Your app stays as it is.	Ce téléchargement est l’app entière en un seul fichier et changerait les consoles que vous avez. Votre app reste comme elle est.
 Android could not read the file	Android n'a pas pu lire le fichier
 Android did not finish in time	Android n'a pas terminé à temps
 Android does not install an older version over a newer one. Your app stays as it is.	Android n'installe pas une version plus ancienne par-dessus une plus récente. Votre app reste telle quelle.
@@ -3978,7 +3980,12 @@ Interrupted at {}	Interrompu à {}
 Copying your saves before the update	Copie de vos sauvegardes avant la mise à jour
 Backing up saves	Copie des sauvegardes
 Saves backed up: {}	Sauvegardes copiées : {}
-Saves not backed up: {} is more than 2 GB. Export them in Settings, Library, Saves of every game.	Sauvegardes non copiées : {} dépasse 2 Go. Exportez-les dans Paramètres, Bibliothèque, Sauvegardes de tous les jeux.
+These saves are not in the copy: {}. They were only read, never changed.	Ces sauvegardes ne sont pas dans la copie : {}. Elles ont seulement été lues, jamais modifiées.
+Export the Switch ones in Settings, Library, Saves of every game.	Exportez celles de la Switch dans Paramètres, Bibliothèque, Sauvegardes de tous les jeux.
+Others were out of reach: see Details.	D'autres étaient inaccessibles : voir Détails.
+More than 2 GB:\n{}	Plus de 2 Go :\n{}
+No room on the phone for:\n{}	Pas de place sur le téléphone pour :\n{}
+The other saves are in {}	Les autres sauvegardes sont dans {}
 Saves not backed up	Sauvegardes non copiées
 The copy of your saves could not be written. Your saves were only read, never changed.	Impossible d'écrire la copie de vos sauvegardes. Vos sauvegardes ont seulement été lues, jamais modifiées.
 Install anyway	Installer quand même
@@ -6922,6 +6929,8 @@ This phone has {} free. With so little room a game can close or not save, and RA
 The phone's storage was full, so RAM saver had no room for its files. Free at least 3 GB, then start the game again.	Le stockage du téléphone était plein : l'Économie de RAM n'avait pas de place pour ses fichiers. Libérez au moins 3 Go, puis relancez le jeu.
 The phone's storage was full while you played. Free at least 3 GB, then start the game again.	Le stockage du téléphone était plein pendant que vous jouiez. Libérez au moins 3 Go, puis relancez le jeu.
 This folder holds several backups, not one save. Pick one backup, or the folder with this game's backups.	Ce dossier contient plusieurs copies de sauvegarde, pas une seule sauvegarde. Choisissez une copie, ou le dossier avec les copies de ce jeu.
+This is the copy the app makes before an update. It holds the saves of many games, so it cannot be imported whole. Nothing was changed. Unpack the .zip with a file manager. Then choose Import save › A save folder, and pick the folder {} inside the folder {}.	C'est la copie que l'app fait avant une mise à jour. Elle contient les sauvegardes de nombreux jeux et ne peut donc pas être importée en entier. Rien n'a été modifié. Décompressez le .zip avec un gestionnaire de fichiers. Choisissez ensuite Importer une sauvegarde › Un dossier de sauvegarde, puis le dossier {} qui se trouve dans le dossier {}.
+This holds the saves of more than one game, so it cannot be imported whole. Nothing was changed. If it is a .zip, unpack it with a file manager. Then choose Import save › A save folder, and pick only this game's folder ({}).	Il y a ici les sauvegardes de plus d'un jeu, l'ensemble ne peut donc pas être importé. Rien n'a été modifié. Si c'est un .zip, décompressez-le avec un gestionnaire de fichiers. Choisissez ensuite Importer une sauvegarde › Un dossier de sauvegarde, puis seulement le dossier de ce jeu ({}).
 newest	la plus récente
 When the phone gets hot	Quand le téléphone chauffe
 Change nothing	Ne rien changer
@@ -7226,7 +7235,6 @@ Lets the graphics chip read for itself how much of an effect to draw, once that 
 Sideways Joy-Con	Joy-Con à l'horizontale
 Turns the buttons, the stick and motion the way the game expects from a Joy-Con held sideways, with L and R as SL and SR. Untested. Restart the game to apply.	Tourne les boutons, le stick et les mouvements comme le jeu les attend d'un Joy-Con tenu à l'horizontale, avec L et R comme SL et SR. Non testé. Redémarrez le jeu pour l'appliquer.
 Out of reach:\n{}	Inaccessible :\n{}
-Out of reach:\n{}\n\nThe other saves are in {}	Inaccessible :\n{}\n\nLes autres sauvegardes sont dans {}
 Two graphics devices	Deux périphériques graphiques
 Keeps the two graphics devices this game makes apart, so that closing one does not stop the other. Untested. Restart the game to apply.	Garde séparés les deux périphériques graphiques que ce jeu crée, pour que la fermeture de l’un n’arrête pas l’autre. Non testé. Redémarrez le jeu pour appliquer.
 # 3DECKER-NX: the readiness check's details and notice, the saves folder's summaries, the storage list before it removes
@@ -7998,7 +8006,6 @@ Back up your saves first. The cheat stays off until you turn it on.	Copiez d'abo
 Saves cannot be backed up while the game runs: stop the game and use Back up saves on its Saves tab first.	Impossible de copier les sauvegardes pendant que le jeu tourne : arrêtez d'abord le jeu et utilisez Copier les sauvegardes dans son onglet Sauvegardes.
 Items you already have are usually fine. One you do not have yet, as when you visit a shop or get a Mega Stone, can end up in your bag in a way the game does not accept. Then the game closes each time it loads that save.	Avec les objets que vous avez déjà, tout va bien en général. Un objet que vous n'avez pas encore, par exemple dans une boutique ou quand vous obtenez une Méga-Gemme, peut se retrouver dans le sac dans un état que le jeu n'accepte pas. Le jeu se ferme alors à chaque chargement de cette sauvegarde.
 No backup was made. Use Back up saves on the game's Saves tab.	Aucune copie n'a été faite. Utilisez Copier les sauvegardes dans l'onglet Sauvegardes du jeu.
-The other saves are in {}	Les autres sauvegardes sont dans {}
 No room on the phone for:\n{}\n\nThe other saves are in {}	Pas assez de place sur le téléphone pour :\n{}\n\nLes autres sauvegardes sont dans {}
 {} (automatic, before a restore)	{} (automatique, avant une restauration)
 {} (automatic, before the first start of a new build)	{} (automatique, avant le premier démarrage d'une nouvelle préparation)
@@ -8326,3 +8333,50 @@ Turn off this mod?	Désactiver ce mod ?
 Without a mod that changes the game's code, the game can write over the save you made with it.	Sans un mod qui change le code du jeu, le jeu peut écraser la sauvegarde faite avec lui.
 Could not turn the mods on or off: {}	Impossible d'activer ou de désactiver les mods : {}
 Add mod (.zip)	Ajouter un mod (.zip)
+# Installed consoles (ConsolesPage)
+Switch is not in your app. Add it in Settings, Installed consoles.	La Switch n'est pas dans votre app. Ajoutez-la dans Paramètres, Consoles installées.
+All the consoles	Toutes les consoles
+Android asks you and the app closes. Open it again from its icon.	Android vous demandera confirmation et l'app se fermera. Rouvrez-la depuis son icône.
+Apply changes	Appliquer
+Choose consoles	Choisir les consoles
+Choose your consoles	Choisissez vos consoles
+Classic consoles	Consoles classiques
+Close the game, or wait until it is ready.	Fermez le jeu ou attendez qu'il soit prêt.
+Download the whole app	Télécharger l'app complète
+Game Boy, DS, N64, NES, SNES, Mega Drive, PlayStation, Dreamcast and more	Game Boy, DS, N64, NES, SNES, Mega Drive, PlayStation, Dreamcast et plus
+Getting the change ready	Préparation du changement
+If this phone does not let you choose consoles, the whole app has them all in one file. Your saves and your games stay.	Si ce téléphone ne permet pas de choisir les consoles, l'app complète les contient toutes en un seul fichier. Vos sauvegardes et vos jeux restent.
+Installed consoles	Consoles installées
+It is downloaded only once.	Le téléchargement ne se fait qu'une fois.
+Leave it as it is	Laisser tel quel
+No changes	Aucun changement
+Not possible now	Pas possible maintenant
+Nothing changed. Connect, then try again.	Rien n'a changé. Connectez-vous, puis réessayez.
+Now you can choose your consoles	Vous pouvez maintenant choisir vos consoles
+See my consoles	Voir mes consoles
+Step 1	Étape 1
+The change could not be made	Le changement n'a pas pu être fait
+Tick at least one	Cochez-en au moins une
+Tick the ones you want and your games show here.	Cochez celles que vous voulez et vos jeux s'afficheront ici.
+Tick the ones you want to have.	Cochez celles que vous voulez avoir.
+Tick the ones you want. You can change it at any time in Settings.	Cochez celles que vous voulez. Vous pouvez changer à tout moment dans les Réglages.
+Which consoles do you want to play?	À quelles consoles voulez-vous jouer ?
+You can go on using the app.	Vous pouvez continuer à utiliser l'app.
+You have all of them and there is nothing you need to do.\n\nIf you do not use one, untick it and you gain space. Your saves and your games stay.	Elles sont toutes installées et vous n'avez rien à faire.\n\nSi vous n'en utilisez pas une, décochez-la pour gagner de la place. Vos sauvegardes et vos jeux restent.
+Your consoles are as they were. The download is kept.	Vos consoles sont restées telles quelles. Le téléchargement est conservé.
+Your consoles are ready	Vos consoles sont prêtes
+Your saves and your games always stay.	Vos sauvegardes et vos jeux restent toujours.
+Add the ones you want, and free the space of those you do not use	Ajoutez celles que vous voulez et libérez la place de celles que vous n'utilisez pas
+For your consoles	Pour vos consoles
+Only what changed in the consoles you have.	Seulement ce qui a changé dans les consoles que vous avez.
+Installed: {}.	Installé : {}.
+Deleted: {}. Your saves and your games are still here.	Supprimé : {}. Vos sauvegardes et vos jeux sont toujours là.
+{} is missing to open this game	Il manque {} pour ouvrir ce jeu
+Download, {}	Télécharger, {}
+They take {}. Free: {}.	Elles occupent {}. Libres : {}.
+Will be downloaded, {}	Sera téléchargée, {}
+Will be deleted, {}	Sera supprimée, {}
+Installed, {}	Installée, {}
+You ticked {}	Vous en avez coché {}
+Nothing changed. Connect to download {}.	Rien n'a changé. Connectez-vous pour télécharger {}.
+You free up {}. Your saves and your games stay.	Vous libérez {}. Vos sauvegardes et vos jeux restent.

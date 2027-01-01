@@ -88,7 +88,7 @@ class Wired(unittest.TestCase):
     def test_every_list_asks_the_table(self):
         for f in ('OtherGames', 'AllGamesActivity', 'ConsolesSheet', 'ConsoleIntro', 'MainActivity', 'EmuReportActivity', 'UpdateSavesUi', 'ShortcutLaunch', 'ConsoleShortcuts', 'HomeFront', 'OwnConsoles',
                   'GameArt', 'RetroRestore'):
-            self.assertRegex(read(NX / (f + '.java')), r'\bSmall\.(all|of|byFolder|words)\(', f)
+            self.assertRegex(read(NX / (f + '.java')), r'\bSmall\.(all|of|row|byFolder|words)\(', f)
         self.assertIn('Small.of(', read(SRC / 'gba' / PKG / 'GbaActivity.java'))
 
     def test_each_console_everywhere(self):

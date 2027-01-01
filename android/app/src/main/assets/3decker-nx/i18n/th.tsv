@@ -3121,6 +3121,8 @@ Android needs more space to install the update. The download is kept. Free up sp
 Location	ตำแหน่งที่ตั้ง
 Android asks once: allow 3decker-NX to install apps. The download is kept.	Android ถามครั้งเดียว: อนุญาตให้ 3decker-NX ติดตั้งแอป ไฟล์ดาวน์โหลดเก็บไว้
 Android blocked the installation	Android บล็อกการติดตั้ง
+Your app has its consoles apart	เครื่องเกมของคุณติดตั้งแยกกัน
+This download is the whole app in one file, and it would change which consoles you have. Your app stays as it is.	ไฟล์ดาวน์โหลดนี้คือแอปทั้งหมดในไฟล์เดียว และจะเปลี่ยนเครื่องเกมที่คุณมี แอปของคุณยังเหมือนเดิม
 Android could not read the file	Android อ่านไฟล์ไม่ได้
 Android did not finish in time	Android ไม่เสร็จในเวลา
 Android does not install an older version over a newer one. Your app stays as it is.	Android ไม่ติดตั้งเวอร์ชันเก่าทับเวอร์ชันใหม่กว่า แอปของคุณยังเหมือนเดิม
@@ -3978,7 +3980,12 @@ Interrupted at {}	ถูกขัดจังหวะที่ {}
 Copying your saves before the update	กำลังคัดลอกเซฟของคุณก่อนอัปเดต
 Backing up saves	กำลังสำรองเซฟ
 Saves backed up: {}	สำรองเซฟแล้ว: {}
-Saves not backed up: {} is more than 2 GB. Export them in Settings, Library, Saves of every game.	ไม่ได้สำรองเซฟ: {} เกิน 2 GB ส่งออกใน การตั้งค่า, คลังเกม, เซฟของทุกเกม
+These saves are not in the copy: {}. They were only read, never changed.	เซฟเหล่านี้ไม่อยู่ในสำเนา: {} เซฟถูกอ่านอย่างเดียว ไม่ได้ถูกเปลี่ยน
+Export the Switch ones in Settings, Library, Saves of every game.	ส่งออกเซฟของ Switch ใน การตั้งค่า, คลังเกม, เซฟของทุกเกม
+Others were out of reach: see Details.	เข้าถึงเซฟอื่นบางส่วนไม่ได้ ดูที่รายละเอียด
+More than 2 GB:\n{}	เกิน 2 GB:\n{}
+No room on the phone for:\n{}	โทรศัพท์ไม่มีที่ว่างสำหรับ:\n{}
+The other saves are in {}	เซฟอื่นอยู่ใน {}
 Saves not backed up	ไม่ได้สำรองเซฟ
 The copy of your saves could not be written. Your saves were only read, never changed.	เขียนสำเนาเซฟของคุณไม่ได้ เซฟถูกอ่านอย่างเดียว ไม่ได้ถูกเปลี่ยน
 Install anyway	ติดตั้งต่อไป
@@ -6922,6 +6929,8 @@ This phone has {} free. With so little room a game can close or not save, and RA
 The phone's storage was full, so RAM saver had no room for its files. Free at least 3 GB, then start the game again.	พื้นที่เก็บข้อมูลของโทรศัพท์เต็ม “ประหยัดแรม” จึงไม่มีที่เก็บไฟล์ โปรดเพิ่มพื้นที่ว่างอย่างน้อย 3 GB แล้วเริ่มเกมอีกครั้ง
 The phone's storage was full while you played. Free at least 3 GB, then start the game again.	พื้นที่เก็บข้อมูลของโทรศัพท์เต็มขณะที่คุณเล่น โปรดเพิ่มพื้นที่ว่างอย่างน้อย 3 GB แล้วเริ่มเกมอีกครั้ง
 This folder holds several backups, not one save. Pick one backup, or the folder with this game's backups.	โฟลเดอร์นี้มีข้อมูลสำรองหลายชุด ไม่ใช่เซฟเดียว เลือกข้อมูลสำรองหนึ่งชุด หรือโฟลเดอร์ที่มีข้อมูลสำรองของเกมนี้
+This is the copy the app makes before an update. It holds the saves of many games, so it cannot be imported whole. Nothing was changed. Unpack the .zip with a file manager. Then choose Import save › A save folder, and pick the folder {} inside the folder {}.	นี่คือสำเนาที่แอปสร้างก่อนอัปเดต ในนี้มีเซฟของหลายเกม จึงนำเข้าทั้งหมดไม่ได้ ไม่มีอะไรเปลี่ยน แตกไฟล์ .zip ด้วยตัวจัดการไฟล์ แล้วเลือก นำเข้าเซฟ › โฟลเดอร์เซฟ และเลือกโฟลเดอร์ {} ที่อยู่ในโฟลเดอร์ {}
+This holds the saves of more than one game, so it cannot be imported whole. Nothing was changed. If it is a .zip, unpack it with a file manager. Then choose Import save › A save folder, and pick only this game's folder ({}).	ในนี้มีเซฟของมากกว่าหนึ่งเกม จึงนำเข้าทั้งหมดไม่ได้ ไม่มีอะไรเปลี่ยน ถ้าเป็น .zip ให้แตกไฟล์ด้วยตัวจัดการไฟล์ แล้วเลือก นำเข้าเซฟ › โฟลเดอร์เซฟ และเลือกเฉพาะโฟลเดอร์ของเกมนี้ ({})
 newest	ล่าสุด
 When the phone gets hot	เมื่อโทรศัพท์ร้อน
 Change nothing	ไม่เปลี่ยนอะไร
@@ -7226,7 +7235,6 @@ Lets the graphics chip read for itself how much of an effect to draw, once that 
 Sideways Joy-Con	Joy-Con แนวนอน
 Turns the buttons, the stick and motion the way the game expects from a Joy-Con held sideways, with L and R as SL and SR. Untested. Restart the game to apply.	หมุนปุ่ม แท่งควบคุม และการเคลื่อนไหวตามที่เกมคาดหวังจาก Joy-Con ที่ถือแนวนอน โดยใช้ L และ R เป็น SL และ SR ยังไม่ได้ทดสอบ เริ่มเกมใหม่เพื่อใช้
 Out of reach:\n{}	เข้าถึงไม่ได้:\n{}
-Out of reach:\n{}\n\nThe other saves are in {}	เข้าถึงไม่ได้:\n{}\n\nเซฟอื่นอยู่ใน {}
 Two graphics devices	อุปกรณ์กราฟิกสองตัว
 Keeps the two graphics devices this game makes apart, so that closing one does not stop the other. Untested. Restart the game to apply.	แยกอุปกรณ์กราฟิกสองตัวที่เกมนี้สร้างออกจากกัน เพื่อให้การปิดตัวหนึ่งไม่ทำให้อีกตัวหยุด ยังไม่ได้ทดสอบ เริ่มเกมใหม่เพื่อใช้
 # 3DECKER-NX: the readiness check's details and notice, the saves folder's summaries, the storage list before it removes
@@ -7998,7 +8006,6 @@ Back up your saves first. The cheat stays off until you turn it on.	สำรอ
 Saves cannot be backed up while the game runs: stop the game and use Back up saves on its Saves tab first.	สำรองเซฟขณะเกมทำงานไม่ได้: หยุดเกมก่อน แล้วใช้ สำรองเซฟ ในแท็บ เซฟ
 Items you already have are usually fine. One you do not have yet, as when you visit a shop or get a Mega Stone, can end up in your bag in a way the game does not accept. Then the game closes each time it loads that save.	ไอเทมที่คุณมีอยู่แล้วมักไม่มีปัญหา แต่ไอเทมที่ยังไม่มี เช่น ตอนเข้าร้านค้าหรือได้เมก้าสโตน อาจเข้าไปอยู่ในกระเป๋าในสภาพที่เกมไม่ยอมรับ แล้วเกมจะปิดทุกครั้งที่โหลดเซฟนั้น
 No backup was made. Use Back up saves on the game's Saves tab.	ยังไม่ได้สำรองเซฟ ใช้ สำรองเซฟ ในแท็บ เซฟ ของเกม
-The other saves are in {}	เซฟอื่นอยู่ใน {}
 No room on the phone for:\n{}\n\nThe other saves are in {}	พื้นที่ในโทรศัพท์ไม่พอสำหรับ:\n{}\n\nเซฟอื่นอยู่ใน {}
 {} (automatic, before a restore)	{} (อัตโนมัติ ก่อนการกู้คืน)
 {} (automatic, before the first start of a new build)	{} (อัตโนมัติ ก่อนเริ่มเกมครั้งแรกจากการเตรียมใหม่)
@@ -8326,3 +8333,50 @@ Turn off this mod?	ปิดม็อดนี้ไหม
 Without a mod that changes the game's code, the game can write over the save you made with it.	ถ้าไม่มีม็อดที่เปลี่ยนโค้ดของเกม เกมอาจเขียนทับเซฟที่คุณทำกับม็อดนั้นได้
 Could not turn the mods on or off: {}	เปิดหรือปิดม็อดไม่ได้: {}
 Add mod (.zip)	เพิ่มม็อด (.zip)
+# Installed consoles (ConsolesPage)
+Switch is not in your app. Add it in Settings, Installed consoles.	ไม่มี Switch ในแอปของคุณ เพิ่มได้ใน การตั้งค่า, คอนโซลที่ติดตั้ง
+All the consoles	คอนโซลทั้งหมด
+Android asks you and the app closes. Open it again from its icon.	Android จะถามคุณ แล้วแอปจะปิด เปิดอีกครั้งจากไอคอน
+Apply changes	ใช้การเปลี่ยนแปลง
+Choose consoles	เลือกคอนโซล
+Choose your consoles	เลือกคอนโซลของคุณ
+Classic consoles	คอนโซลคลาสสิก
+Close the game, or wait until it is ready.	ปิดเกม หรือรอจนกว่าจะเตรียมเสร็จ
+Download the whole app	ดาวน์โหลดแอปฉบับเต็ม
+Game Boy, DS, N64, NES, SNES, Mega Drive, PlayStation, Dreamcast and more	Game Boy, DS, N64, NES, SNES, Mega Drive, PlayStation, Dreamcast และอื่น ๆ
+Getting the change ready	กำลังเตรียมการเปลี่ยนแปลง
+If this phone does not let you choose consoles, the whole app has them all in one file. Your saves and your games stay.	ถ้าโทรศัพท์นี้ไม่ให้เลือกคอนโซล แอปฉบับเต็มมีครบทุกคอนโซลในไฟล์เดียว เซฟและเกมของคุณยังอยู่
+Installed consoles	คอนโซลที่ติดตั้ง
+It is downloaded only once.	ดาวน์โหลดเพียงครั้งเดียว
+Leave it as it is	ปล่อยไว้ตามเดิม
+No changes	ไม่มีการเปลี่ยนแปลง
+Not possible now	ตอนนี้ยังทำไม่ได้
+Nothing changed. Connect, then try again.	ไม่มีอะไรเปลี่ยน เชื่อมต่ออินเทอร์เน็ตแล้วลองอีกครั้ง
+Now you can choose your consoles	ตอนนี้คุณเลือกคอนโซลได้แล้ว
+See my consoles	ดูคอนโซลของฉัน
+Step 1	ขั้นตอนที่ 1
+The change could not be made	เปลี่ยนแปลงไม่สำเร็จ
+Tick at least one	เลือกอย่างน้อยหนึ่งรายการ
+Tick the ones you want and your games show here.	เลือกที่คุณต้องการ แล้วเกมของคุณจะแสดงที่นี่
+Tick the ones you want to have.	เลือกคอนโซลที่คุณอยากมี
+Tick the ones you want. You can change it at any time in Settings.	เลือกที่คุณต้องการ เปลี่ยนได้ทุกเมื่อในการตั้งค่า
+Which consoles do you want to play?	คุณอยากเล่นคอนโซลไหน
+You can go on using the app.	คุณใช้แอปต่อได้
+You have all of them and there is nothing you need to do.\n\nIf you do not use one, untick it and you gain space. Your saves and your games stay.	คุณมีครบทุกคอนโซลแล้ว ไม่ต้องทำอะไร\n\nถ้าไม่ได้ใช้คอนโซลไหน เอาเครื่องหมายออกเพื่อเพิ่มพื้นที่ เซฟและเกมของคุณยังอยู่
+Your consoles are as they were. The download is kept.	คอนโซลของคุณยังเหมือนเดิม ไฟล์ที่ดาวน์โหลดยังเก็บไว้
+Your consoles are ready	คอนโซลของคุณพร้อมแล้ว
+Your saves and your games always stay.	เซฟและเกมของคุณยังอยู่เสมอ
+Add the ones you want, and free the space of those you do not use	เพิ่มที่คุณต้องการ และคืนพื้นที่ของที่ไม่ได้ใช้
+For your consoles	สำหรับคอนโซลของคุณ
+Only what changed in the consoles you have.	เฉพาะส่วนที่เปลี่ยนในคอนโซลที่คุณมี
+Installed: {}.	ติดตั้งแล้ว: {}
+Deleted: {}. Your saves and your games are still here.	ลบแล้ว: {} เซฟและเกมของคุณยังอยู่ที่นี่
+{} is missing to open this game	ต้องมี {} จึงจะเปิดเกมนี้ได้
+Download, {}	ดาวน์โหลด, {}
+They take {}. Free: {}.	ใช้พื้นที่ {} ว่าง: {}
+Will be downloaded, {}	จะดาวน์โหลด, {}
+Will be deleted, {}	จะถูกลบ, {}
+Installed, {}	ติดตั้งแล้ว, {}
+You ticked {}	เลือกไว้ {}
+Nothing changed. Connect to download {}.	ไม่มีอะไรเปลี่ยน เชื่อมต่ออินเทอร์เน็ตเพื่อดาวน์โหลด {}
+You free up {}. Your saves and your games stay.	คุณจะได้พื้นที่คืน {} เซฟและเกมของคุณยังอยู่

@@ -28,6 +28,8 @@ static void dm_fault_hook_register(int (*f)(void *, int, void *)) { (void)f; }
 static int dm_ue_malloc_ue4_20(void) { return 0; }
 static void dm_guest_write_prepare(void *p, size_t n) { (void)p; (void)n; }
 static uint64_t g_f; uint64_t dm_nvn_frame_count(void) { return g_f; }
+static uint64_t now_ns(void) { return 0; }   // what the grants' notes ask: no clock and no GPU here
+static uint64_t mtl_last_fence(void) { return 0; }
 #include "cmdmem_body.h"
 
 static int fails;

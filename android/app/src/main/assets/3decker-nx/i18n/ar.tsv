@@ -3121,6 +3121,8 @@ Android needs more space to install the update. The download is kept. Free up sp
 Location	الموقع
 Android asks once: allow 3decker-NX to install apps. The download is kept.	يسأل Android مرة واحدة: اسمح لـ 3decker-NX بتثبيت التطبيقات. يُحتفظ بالتنزيل.
 Android blocked the installation	حظر Android التثبيت
+Your app has its consoles apart	أجهزتك مثبّتة بشكل منفصل
+This download is the whole app in one file, and it would change which consoles you have. Your app stays as it is.	هذا التنزيل هو التطبيق كاملًا في ملف واحد، وسيغيّر الأجهزة التي لديك. يبقى تطبيقك كما هو.
 Android could not read the file	تعذر على Android قراءة الملف
 Android did not finish in time	لم ينته Android في الوقت المحدد
 Android does not install an older version over a newer one. Your app stays as it is.	لا يثبت Android إصدارًا أقدم فوق أحدث. يبقى تطبيقك كما هو.
@@ -3978,7 +3980,12 @@ Interrupted at {}	قوطع عند {}
 Copying your saves before the update	جارٍ نسخ بيانات حفظك قبل التحديث
 Backing up saves	جارٍ النسخ الاحتياطي للحفظ
 Saves backed up: {}	تم نسخ الحفظ احتياطيًا: {}
-Saves not backed up: {} is more than 2 GB. Export them in Settings, Library, Saves of every game.	لم يُنسخ الحفظ احتياطيًا: {} أكبر من 2 GB. صدّره من الإعدادات، المكتبة، حفظ كل الألعاب.
+These saves are not in the copy: {}. They were only read, never changed.	هذه الحفظات ليست في النسخة: {}. قُرئت فقط ولم تتغير.
+Export the Switch ones in Settings, Library, Saves of every game.	صدّر حفظات Switch من الإعدادات، المكتبة، حفظ كل الألعاب.
+Others were out of reach: see Details.	تعذر الوصول إلى حفظات أخرى: انظر التفاصيل.
+More than 2 GB:\n{}	أكبر من 2 GB:\n{}
+No room on the phone for:\n{}	لا مساحة في الهاتف لـ:\n{}
+The other saves are in {}	الحفظات الأخرى في {}
 Saves not backed up	لم يُنسخ الحفظ احتياطيًا
 The copy of your saves could not be written. Your saves were only read, never changed.	تعذرت كتابة نسخة حفظك. قُرئ الحفظ فقط ولم يتغير.
 Install anyway	تثبيت على أي حال
@@ -6919,6 +6926,8 @@ This phone has {} free. With so little room a game can close or not save, and RA
 The phone's storage was full, so RAM saver had no room for its files. Free at least 3 GB, then start the game again.	كانت مساحة تخزين الهاتف ممتلئة، فلم يجد «توفير RAM» مكانًا لملفاته. حرّر 3 جيجابايت على الأقل ثم شغّل اللعبة مرة أخرى.
 The phone's storage was full while you played. Free at least 3 GB, then start the game again.	امتلأت مساحة تخزين الهاتف أثناء اللعب. حرّر 3 جيجابايت على الأقل ثم شغّل اللعبة مرة أخرى.
 This folder holds several backups, not one save. Pick one backup, or the folder with this game's backups.	يحتوي هذا المجلد على عدة نسخ احتياطية، لا على حفظ واحد. اختر نسخة واحدة، أو المجلد الذي فيه نسخ هذه اللعبة.
+This is the copy the app makes before an update. It holds the saves of many games, so it cannot be imported whole. Nothing was changed. Unpack the .zip with a file manager. Then choose Import save › A save folder, and pick the folder {} inside the folder {}.	هذه هي النسخة التي ينشئها التطبيق قبل التحديث. فيها حفظ ألعاب كثيرة، لذلك لا يمكن استيرادها كاملة. لم يتغير شيء. فك ضغط ملف .zip بمدير ملفات. ثم اختر استيراد حفظ › مجلد حفظ، واختر المجلد {} الموجود داخل المجلد {}.
+This holds the saves of more than one game, so it cannot be imported whole. Nothing was changed. If it is a .zip, unpack it with a file manager. Then choose Import save › A save folder, and pick only this game's folder ({}).	هنا حفظ أكثر من لعبة واحدة، لذلك لا يمكن استيراده كاملًا. لم يتغير شيء. إذا كان ملف .zip ففك ضغطه بمدير ملفات. ثم اختر استيراد حفظ › مجلد حفظ، واختر مجلد هذه اللعبة فقط ({}).
 newest	الأحدث
 When the phone gets hot	عندما يسخن الهاتف
 Change nothing	لا تغيّر شيئًا
@@ -7223,7 +7232,6 @@ Lets the graphics chip read for itself how much of an effect to draw, once that 
 Sideways Joy-Con	Joy-Con بالعرض
 Turns the buttons, the stick and motion the way the game expects from a Joy-Con held sideways, with L and R as SL and SR. Untested. Restart the game to apply.	يدير الأزرار والعصا والحركة كما تتوقعها اللعبة من Joy-Con ممسوك بالعرض، مع L و R بدل SL و SR. لم يُختبر. أعد تشغيل اللعبة لتطبيقه.
 Out of reach:\n{}	تعذر الوصول إلى:\n{}
-Out of reach:\n{}\n\nThe other saves are in {}	تعذر الوصول إلى:\n{}\n\nالحفظات الأخرى في {}
 Two graphics devices	جهازا رسومات
 Keeps the two graphics devices this game makes apart, so that closing one does not stop the other. Untested. Restart the game to apply.	يُبقي جهازي الرسومات اللذين تنشئهما هذه اللعبة منفصلين، حتى لا يوقف إغلاق أحدهما الآخر. غير مختبر. أعد تشغيل اللعبة للتطبيق.
 # 3DECKER-NX: the readiness check's details and notice, the saves folder's summaries, the storage list before it removes
@@ -7995,7 +8003,6 @@ Back up your saves first. The cheat stays off until you turn it on.	انسخ ح�
 Saves cannot be backed up while the game runs: stop the game and use Back up saves on its Saves tab first.	لا يمكن نسخ الحفظ احتياطيًا أثناء تشغيل اللعبة: أوقف اللعبة أولًا واستخدم نسخ الحفظ احتياطيًا في تبويب الحفظ.
 Items you already have are usually fine. One you do not have yet, as when you visit a shop or get a Mega Stone, can end up in your bag in a way the game does not accept. Then the game closes each time it loads that save.	الأغراض التي تملكها بالفعل لا مشكلة فيها عادةً. أما الغرض الذي لا تملكه بعد، كما عند زيارة متجر أو الحصول على حجر ميغا، فقد يدخل حقيبتك بشكل لا تقبله اللعبة. عندها تُغلق اللعبة في كل مرة تحمّل فيها ذلك الحفظ.
 No backup was made. Use Back up saves on the game's Saves tab.	لم تُنشأ أي نسخة احتياطية. استخدم نسخ الحفظ احتياطيًا في تبويب الحفظ الخاص باللعبة.
-The other saves are in {}	الحفظات الأخرى في {}
 No room on the phone for:\n{}\n\nThe other saves are in {}	لا توجد مساحة كافية على الهاتف لـ:\n{}\n\nالحفظات الأخرى في {}
 {} (automatic, before a restore)	{} (تلقائية، قبل استعادة)
 {} (automatic, before the first start of a new build)	{} (تلقائية، قبل أول تشغيل لتجهيز جديد)
@@ -8323,3 +8330,50 @@ Turn off this mod?	إيقاف هذا التعديل؟
 Without a mod that changes the game's code, the game can write over the save you made with it.	بدون تعديل يغيّر كود اللعبة، قد تكتب اللعبة فوق الحفظ الذي صنعته به.
 Could not turn the mods on or off: {}	تعذر تفعيل التعديلات أو إيقافها: {}
 Add mod (.zip)	إضافة تعديل (.zip)
+# Installed consoles (ConsolesPage)
+Switch is not in your app. Add it in Settings, Installed consoles.	Switch ليس في تطبيقك. أضفه من الإعدادات، الأجهزة المثبَّتة.
+All the consoles	كل الأجهزة
+Android asks you and the app closes. Open it again from its icon.	سيسألك Android ثم يُغلق التطبيق. افتحه مرة أخرى من أيقونته.
+Apply changes	تطبيق التغييرات
+Choose consoles	اختيار الأجهزة
+Choose your consoles	اختر أجهزتك
+Classic consoles	الأجهزة الكلاسيكية
+Close the game, or wait until it is ready.	أغلق اللعبة أو انتظر حتى تصبح جاهزة.
+Download the whole app	تنزيل التطبيق الكامل
+Game Boy, DS, N64, NES, SNES, Mega Drive, PlayStation, Dreamcast and more	Game Boy وDS وN64 وNES وSNES وMega Drive وPlayStation وDreamcast والمزيد
+Getting the change ready	جارٍ تجهيز التغيير
+If this phone does not let you choose consoles, the whole app has them all in one file. Your saves and your games stay.	إذا كان هاتفك لا يسمح باختيار الأجهزة، فالتطبيق الكامل يضمها كلها في ملف واحد. تبقى حفظاتك وألعابك.
+Installed consoles	الأجهزة المثبَّتة
+It is downloaded only once.	يُنزَّل مرة واحدة فقط.
+Leave it as it is	ترك كل شيء كما هو
+No changes	لا تغييرات
+Not possible now	غير ممكن الآن
+Nothing changed. Connect, then try again.	لم يتغير شيء. اتصل بالإنترنت ثم حاول مرة أخرى.
+Now you can choose your consoles	يمكنك الآن اختيار أجهزتك
+See my consoles	عرض أجهزتي
+Step 1	الخطوة 1
+The change could not be made	تعذّر إجراء التغيير
+Tick at least one	حدّد جهازًا واحدًا على الأقل
+Tick the ones you want and your games show here.	حدّد ما تريده وستظهر ألعابك هنا.
+Tick the ones you want to have.	حدّد الأجهزة التي تريدها.
+Tick the ones you want. You can change it at any time in Settings.	حدّد ما تريده. يمكنك تغييره في أي وقت من الإعدادات.
+Which consoles do you want to play?	ما الأجهزة التي تريد اللعب عليها؟
+You can go on using the app.	يمكنك متابعة استخدام التطبيق.
+You have all of them and there is nothing you need to do.\n\nIf you do not use one, untick it and you gain space. Your saves and your games stay.	كلها مثبَّتة ولا يلزمك فعل شيء.\n\nإذا كنت لا تستخدم أحدها، فألغِ تحديده لتوفير مساحة. تبقى حفظاتك وألعابك.
+Your consoles are as they were. The download is kept.	بقيت أجهزتك كما كانت. التنزيل محفوظ.
+Your consoles are ready	أجهزتك جاهزة
+Your saves and your games always stay.	تبقى حفظاتك وألعابك دائمًا.
+Add the ones you want, and free the space of those you do not use	أضف ما تريده ووفّر مساحة ما لا تستخدمه
+For your consoles	لأجهزتك
+Only what changed in the consoles you have.	فقط ما تغيّر في الأجهزة التي لديك.
+Installed: {}.	تم تثبيت: {}.
+Deleted: {}. Your saves and your games are still here.	تم حذف: {}. ما زالت حفظاتك وألعابك هنا.
+{} is missing to open this game	يلزم {} لفتح هذه اللعبة
+Download, {}	تنزيل، {}
+They take {}. Free: {}.	تشغل {}. المتاح: {}.
+Will be downloaded, {}	سيُنزَّل، {}
+Will be deleted, {}	سيُحذف، {}
+Installed, {}	مثبَّت، {}
+You ticked {}	حدّدت {}
+Nothing changed. Connect to download {}.	لم يتغير شيء. اتصل بالإنترنت لتنزيل {}.
+You free up {}. Your saves and your games stay.	ستوفّر {}. تبقى حفظاتك وألعابك.

@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	En los juegos de Switch 1 y Switch 2, Importar partida ya no acepta entera la copia que la app hace antes de actualizarse, ni un .zip con partidas de varios juegos si no encuentra la del tuyo. Antes eso podía ocupar el lugar de tu partida (la anterior quedaba en Restaurar partidas). Ahora no cambia nada y te dice qué carpeta elegir. No lo hemos probado en un teléfono.
+pt	Nos jogos de Switch 1 e Switch 2, Importar salvamento não aceita mais inteira a cópia que o app faz antes de atualizar, nem um .zip com jogos salvos de vários jogos se não encontrar o do seu. Antes isso podia ocupar o lugar do seu jogo salvo (o anterior ficava nos backups). Agora nada muda e o app diz qual pasta escolher. Ainda não testamos em um celular.
+en	In Switch 1 and Switch 2 games, Import save no longer takes the whole copy the app makes before an update, nor a .zip with the saves of several games when it does not find yours. That could take your save's place (the earlier one stayed in Restore saves). Now nothing changes and it says which folder to pick. Not tested on a phone yet.
+source	test_android_saf.py

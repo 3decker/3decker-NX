@@ -26,13 +26,12 @@ import java.util.List;
 import dev.peanuts.InternalBroadcast;
 import dev.peanuts.build.BuildPipeline;
 import dev.peanuts.build.ModBuildPipeline;
-import dev.peanuts.build.ReuseCheck;
 
 /**
  * A checked update APK to Android's installer (Updates): nothing runs that an install would end, the file is this app's and its signer's (ApkCheck), and the bytes
  * the installer gets are hashed as they are written, so no file changed after its check is ever installed. Android always asks the player.
  */
-final class Install {
+public final class Install {
     private Install() {}
 
     private static final String TAG = "nxupdate", ACTION = ".APP_UPDATE_STATUS";
@@ -47,7 +46,8 @@ final class Install {
 
     /** Throws why an install would end something now: a game, or a build */
     static void free(Context c) throws Problem {
-        if (ReuseCheck.gameRunning(c)) throw new Problem(Problem.Why.GAME_RUNS, "");
+        String open = dev.nxnative.android.OpenGame.console(c);   // 3DECKER-NX: of any console, also left in the background
+        if (open != null) throw new Problem(Problem.Why.GAME_RUNS, open);
         if (BuildPipeline.running() != 0 || ModBuildPipeline.running() != 0 || packing(c)) throw new Problem(Problem.Why.BUILD_RUNS, "");
     }
 
@@ -97,30 +97,56 @@ final class Install {
 
     private static int session;   // the one whose answers count
     private static boolean receiving;
+    private static volatile Told teller;   // the last commit's
+
+    /** One APK of a session: its name there, the file and the SHA-256 it must have */
+    static final class Part {
+        final String name, sha256;
+        final File file;
+        Part(String name, File file, String sha256) { this.name = name; this.file = file; this.sha256 = sha256; }
+    }
+
+    /** 3DECKER-NX: throws when the app is installed in pieces (Pieces): one APK alone in their place would take the consoles out, or bring all of them back */
+    public static void whole(Context c) throws Problem {
+        if (PieceStore.inPieces(c)) throw new Problem(Problem.Why.PIECES, String.join(", ", PieceStore.pieces(c)));
+    }
 
     /** Hands the file to the installer, which then asks the player (off the UI thread); told gets its answers */
     static void commit(Context c, File apk, String sha256, Told told) throws Problem {
+        whole(c);
+        commit(c, true, java.util.Collections.singletonList(new Part("base.apk", apk, sha256)), java.util.Collections.emptyList(), told);
+    }
+
+    /** 3DECKER-NX: several APKs in one session, all of them or none. full: they are the whole app (the base among them); else they join what is installed, and the splits named in remove go */
+    static void commit(Context c, boolean full, List<Part> parts, List<String> remove, Told told) throws Problem {
         Context app = c.getApplicationContext();
         receive(app, told);
         PackageInstaller pi = app.getPackageManager().getPackageInstaller();
-        PackageInstaller.SessionParams sp = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+        PackageInstaller.SessionParams sp = new PackageInstaller.SessionParams(full ? PackageInstaller.SessionParams.MODE_FULL_INSTALL : PackageInstaller.SessionParams.MODE_INHERIT_EXISTING);
         sp.setAppPackageName(app.getPackageName());
-        sp.setSize(apk.length());
+        long size = 0;
+        for (Part p : parts) size += p.file.length();
+        long need = size + ApkDownload.MARGIN, free = app.getCacheDir().getUsableSpace();
+        if (free < need) throw Problem.space(need, free);   // asked first: with less, Android empties the caches, the download among them, and gives no reason
+        sp.setSize(size);
         sp.setInstallReason(PackageManager.INSTALL_REASON_USER);
         if (Build.VERSION.SDK_INT >= 31) sp.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_REQUIRED);   // 3DECKER-NX: Android 12+; before it Android always asks
-   // never without the player's yes, whatever installed the app before
+        // never without the player's yes, whatever installed the app before
         int id = 0;
         try {
             id = pi.createSession(sp);
             try (PackageInstaller.Session s = pi.openSession(id)) {
-                MessageDigest md = ApkDownload.digest();
-                try (InputStream in = new FileInputStream(apk); OutputStream out = s.openWrite("base.apk", 0, apk.length())) {
-                    byte[] b = new byte[1 << 16];
-                    for (int k; (k = in.read(b)) > 0; ) { out.write(b, 0, k); md.update(b, 0, k); }
-                    s.fsync(out);
+                for (Part p : parts) {
+                    MessageDigest md = ApkDownload.digest();
+                    try (InputStream in = new FileInputStream(p.file); OutputStream out = s.openWrite(p.name, 0, p.file.length())) {
+                        byte[] b = new byte[1 << 16];
+                        for (int k; (k = in.read(b)) > 0; ) { out.write(b, 0, k); md.update(b, 0, k); }
+                        s.fsync(out);
+                    }
+                    String got = ApkDownload.hex(md);
+                    if (!got.equals(p.sha256)) throw new Problem(Problem.Why.MISMATCH, p.name + " changed after its check (" + got + ")");
                 }
-                String got = ApkDownload.hex(md);
-                if (!got.equals(sha256)) throw new Problem(Problem.Why.MISMATCH, "the file changed after its check (" + got + ")");
+                for (String r : remove) s.removeSplit(r);
                 session = id;
                 Intent i = new Intent(app.getPackageName() + ACTION).setPackage(app.getPackageName());
                 s.commit(PendingIntent.getBroadcast(app, id, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE).getIntentSender());   // mutable: the installer adds its status
@@ -134,11 +160,13 @@ final class Install {
         Log.i(TAG, "install session " + id + " committed");
     }
 
-    private static synchronized void receive(Context app, Told told) {
+    private static synchronized void receive(Context app, Told to) {
+        teller = to;
         if (receiving) return;
         receiving = true;
         InternalBroadcast.register(app, new BroadcastReceiver() {
             @Override public void onReceive(Context c, Intent i) {
+                Told told = teller;
                 int st = i.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE), id = i.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, 0);
                 if (id != 0 && id != session) return;   // an earlier session's
                 if (st == PackageInstaller.STATUS_PENDING_USER_ACTION) {

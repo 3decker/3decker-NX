@@ -37,7 +37,7 @@ class Facts(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = Path(tempfile.mkdtemp(prefix='facts_'))
-        javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(cls.tmp)] + [str(J / f'{n}.java') for n in ('Feedback', 'SendOnce', 'NewLines')] + [str(T / 'ReportFactsJvmTest.java')], check=True)
+        javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(cls.tmp)] + [str(J / f'{n}.java') for n in ('Feedback', 'GpuStop', 'ExitNotice', 'SendOnce', 'NewLines')] + [str(T / 'ReportFactsJvmTest.java')], check=True)
 
     @classmethod
     def tearDownClass(cls): shutil.rmtree(cls.tmp, ignore_errors=True)

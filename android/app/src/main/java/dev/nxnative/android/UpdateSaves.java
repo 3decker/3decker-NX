@@ -12,14 +12,16 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Predicate;
 import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 import java.util.zip.ZipOutputStream;
 
 /**
  * Before an in-app update installs (UpdateSavesUi, from the update page's Install), every save folder the app keeps (Switch 1, Switch 2, GameCube and Wii,
  * Wii U) goes into one .zip, {@code <app storage>/backups/saves-<version>-<yyyyMMdd-HHmmss>.zip}. An update keeps app storage, so the .zip is there after it;
- * only the newest {@link #KEEP} stay, fewer when they are large ({@link #ALL}). A console whose saves are over {@link #CAP} is left out of it, or only its save states, and the others go in (the player is told). No Android classes: android/app/src/jvmtest's
+ * only the newest {@link #KEEP} stay, fewer when they are large ({@link #ALL}), and the last one with saves a later copy had to leave out ({@link #only}). A console whose saves are over {@link #CAP} is left out of it, or only its save states, and the others go in (the player is told). No Android classes: android/app/src/jvmtest's
  * UpdateSavesJvmTest runs it (dm/tools/tests/test_android_updatesaves.py). Only reads the saves; writes the .zip through a .part file
  */
 final class UpdateSaves {
@@ -30,6 +32,8 @@ final class UpdateSaves {
     static final long SMALL = 64L << 20;   // a copy up to this goes in however little room the update finds after it
     static final long ALL = 4L << 30;   // the most the kept copies take together; the newest stays whatever its size
     static final String PREFIX = "saves-", ZIP = ".zip";
+
+    private static final Pattern STATES = Pattern.compile("[^/]+/(states|resume|StateSaves)/");
 
     /** A folder to back up, under prefix (ends with /) in the .zip; or a journal's file, under its name there */
     static final class Source {
@@ -42,7 +46,7 @@ final class UpdateSaves {
         /** The console it is of: the .zip's folder */
         String console() { return prefix.substring(0, prefix.indexOf('/')); }
         /** Save states, which can be made again by playing, and can be far larger than the saves */
-        boolean states() { return prefix.matches("[^/]+/(states|resume|StateSaves)/.*"); }
+        boolean states() { return STATES.matcher(prefix).lookingAt(); }
         private boolean left(String path) { return leave != null && leave.matcher(path).matches(); }
     }
 
@@ -106,13 +110,46 @@ final class UpdateSaves {
         return l.size() <= keep ? new ArrayList<>() : new ArrayList<>(l.subList(keep, l.size()));
     }
 
-    /** The same, and those with which the kept ones pass all bytes together; never the newest */
+    /**
+     * The same, and those with which the kept ones pass all bytes together; never the newest. Choosing consoles makes a copy at every change: when the kept ones are all of one version,
+     * the last of them gives its place to the newest from before that version
+     */
     static List<File> extra(File dir, int keep, long all) {
         List<File> l = list(dir);
         int n = 0;
-        for (long sum = 0; n < l.size() && n < keep && ((sum += l.get(n).length()) <= all || n == 0); ) n++;
-        return new ArrayList<>(l.subList(n, l.size()));
+        long sum = 0;
+        while (n < l.size() && n < keep && (sum + l.get(n).length() <= all || n == 0)) sum += l.get(n++).length();
+        List<File> out = new ArrayList<>(l.subList(n, l.size()));
+        if (n < 2) return out;
+        for (File f : l.subList(0, n)) if (!version(f).equals(version(l.get(0)))) return out;
+        for (File f : l.subList(n, l.size())) if (!version(f).equals(version(l.get(0)))) {
+            if (sum - l.get(n - 1).length() + f.length() <= all) { out.remove(f); out.add(0, l.get(n - 1)); }
+            break;
+        }
+        return out;
     }
+
+    /**
+     * For what is left out of a copy, the newest earlier copy that has it: it stays besides the kept ones, whatever its size, until a copy has those saves again, for it may be the only one.
+     * newest: the copy just made; away: how the names in the .zip begin of each picked save folder that is out of reach
+     */
+    static List<File> only(File dir, File newest, List<Left> left, List<String> away) {
+        List<Predicate<String>> saves = new ArrayList<>();
+        for (Left l : left) saves.add(n -> n.startsWith(l.console + "/") && STATES.matcher(n).lookingAt() == l.states);
+        for (String a : away) saves.add(n -> n.startsWith(a));
+        List<File> out = new ArrayList<>();
+        for (Predicate<String> s : saves) for (File f : list(dir)) if (!f.equals(newest) && has(f, s)) { if (!out.contains(f)) out.add(f); break; }
+        return out;
+    }
+
+    /** Whether the copy has a file of these saves; one that cannot be read has none */
+    private static boolean has(File zip, Predicate<String> saves) {
+        try (ZipFile z = new ZipFile(zip)) {
+            return z.stream().anyMatch(e -> !e.isDirectory() && saves.test(e.getName()));
+        } catch (IOException | RuntimeException e) { return false; }
+    }
+
+    private static String version(File f) { String n = f.getName(); return n.substring(PREFIX.length(), n.length() - ZIP.length() - 16); }
 
     // A save's working folders, beside it: what a game or a restore works in, or a whole version of the save that is no longer the save (.new stays there while a Switch 2 game runs)
     private static final Pattern WORKING = Pattern.compile("([0-9A-Fa-f]{16}[^.]*)\\.(?:(work|new|re|restore)(?:\\..*)?|stale-\\d+)");
@@ -215,13 +252,14 @@ final class UpdateSaves {
     }
 
     /** Zips the sources into dir/name(version, stamp), then keeps the newest KEEP; cap: the most bytes zipped of one console's saves, and of its save states */
-    static Result run(List<Source> sources, File dir, String version, String stamp, long cap, Progress p) { return update(sources, dir, version, stamp, cap, 0, p); }
+    static Result run(List<Source> sources, File dir, String version, String stamp, long cap, Progress p) { return update(sources, dir, version, stamp, cap, 0, new ArrayList<>(), p); }
 
-    /** The same before an update that needs so many bytes more once the copy is made (the installer's own copy of it) */
-    static Result update(List<Source> sources, File dir, String version, String stamp, long cap, long update, Progress p) {
+    /** The same before an update that needs so many bytes more once the copy is made (the installer's own copy of it); away: {@link #only} */
+    static Result update(List<Source> sources, File dir, String version, String stamp, long cap, long update, List<String> away, Progress p) {
+        cut(dir);   // before the room is measured: they take some of it
         File there = dir;
         while (there != null && !there.exists()) there = there.getParentFile();
-        return run(sources, dir, version, stamp, cap, room(there == null ? 0 : there.getUsableSpace(), update), p);
+        return run(sources, dir, version, stamp, cap, room(there == null ? 0 : there.getUsableSpace(), update), away, p);
     }
 
     /**
@@ -230,8 +268,16 @@ final class UpdateSaves {
      */
     static long room(long free, long update) { return Math.max(0, Math.max(free - update - SMALL, Math.min(free - SMALL, SMALL))); }
 
+    /** Deletes the copies Android ended in the middle (many MB): no list shows them, so nothing else would */
+    private static void cut(File dir) {
+        File[] l = dir.listFiles((d, n) -> n.endsWith(".part") && stamp(n.substring(0, n.length() - 5)) != null);
+        if (l != null) for (File f : l) f.delete();
+    }
+
     /** room: the most bytes the whole .zip may take */
-    static Result run(List<Source> all, File dir, String version, String stamp, long cap, long room, Progress p) {
+    static Result run(List<Source> all, File dir, String version, String stamp, long cap, long room, Progress p) { return run(all, dir, version, stamp, cap, room, new ArrayList<>(), p); }
+
+    private static Result run(List<Source> all, File dir, String version, String stamp, long cap, long room, List<String> away, Progress p) {
         long[] sz = size(all);
         if (sz[1] == 0 && sz[2] == 0) return new Result(Outcome.EMPTY, null, 0, 0, null);
         List<Left> left = new ArrayList<>();
@@ -250,9 +296,7 @@ final class UpdateSaves {
         File out = new File(dir, name(version, stamp)), part = new File(dir, out.getName() + ".part");
         try {
             if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("cannot make " + dir);
-            // a copy Android ended in the middle (many MB): no list shows it, so nothing would ever delete it
-            File[] cut = dir.listFiles((d, n) -> n.endsWith(".part") && stamp(n.substring(0, n.length() - 5)) != null);
-            if (cut != null) for (File f : cut) f.delete();
+            cut(dir);
             long[] done = new long[2];
             try (ZipOutputStream z = new ZipOutputStream(new FileOutputStream(part))) {
                 byte[] buf = new byte[1 << 16];
@@ -260,7 +304,11 @@ final class UpdateSaves {
                 z.finish();
             }
             if (out.exists() && !out.delete() || !part.renameTo(out)) throw new IOException("cannot name " + out);
-            for (File f : extra(dir, KEEP, ALL)) if (!f.delete()) f.deleteOnExit();
+            List<File> past = extra(dir, KEEP, ALL);
+            List<String> without = new ArrayList<>(away);   // and each folder left out on its own: an earlier copy may have others of its console and not this one
+            for (Source s : all) if (!sources.contains(s)) without.add(s.prefix);
+            past.removeAll(only(dir, out, left, without));
+            for (File f : past) if (!f.delete()) f.deleteOnExit();
             Result r = new Result(Outcome.DONE, out, sz[0], (int) done[0], null);
             r.left.addAll(left);
             return r;

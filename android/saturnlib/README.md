@@ -8,7 +8,8 @@ An APK has the console when its row in [new_consoles.tsv](../app/new_consoles.ts
 (`BuildConfig.NX_SATURN`). Each console of that list is turned on or off alone, and taking one out leaves its folder and its saves in the app's storage. Without that the AAR is not packed even when it is here, and no list of the app names the console.
 
 Status: the library builds and links. On a PC two games ran on the same core: one to its character select (x86 and arm64 code), one in its first level (x86), with picture,
-buttons and sound. **Not run on a phone yet.**
+buttons and sound. On a phone (Snapdragon 8 Gen 3) one game opened, looked right, took the buttons and saved, but closing it ended in an error; the patch's second part is for that,
+and **its closing has been tried only on a PC, not yet on a phone.**
 
 arm64 only, Android 10 and up, OpenGL ES 3.1 or later.
 
@@ -33,7 +34,13 @@ powershell -File android/saturnlib/build_saturn.ps1 -Src <a folder outside the r
 It fetches the commit, applies `patches/saturn-3decker.patch`, builds the arm64-v8a core with ndk-build (`jni/Android.mk`: the source list and switches of upstream's own, NDK 28.2.13676358, 16 KB
 pages, the C++ library inside, only libretro's entry points visible) and packs the AAR, which is kept out of git. Nothing prebuilt is downloaded.
 
-The patch, marked `3DECKER-NX` in the source: a disc given as documents (`disc://3decker/...`) is read through the frontend's file interface; the core read discs only by path.
+The patch, marked `3DECKER-NX` in the source:
+
+- A disc given as documents (`disc://3decker/...`) is read through the frontend's file interface; the core read discs only by path.
+- **Closing.** LibretroDroid closes a game from the app's main thread, where there is no OpenGL context. `context_destroy` had already freed the picture's core, and `retro_unload_game` started it again
+  only so that it could be freed with the rest: without a context its shaders cannot be made, and `YglInit` aborts. It is not started again any more, nor freed twice. The save
+  (`YabauseSaveBackup`) is now written to the disk first of all, in `context_destroy` and again in `retro_unload_game`; before, a save the core could not map was written only after the
+  point where it ended. The thread that draws the rotating background is stopped before what it draws into is freed.
 
 ## What to know
 

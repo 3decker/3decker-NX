@@ -59,6 +59,13 @@ public final class RuntimeShaderMapTest {
             else if (args.length == 3 && args[2].equals("keeps-all")) System.out.println(RuntimeShaderMap.keepsAll(new FileInputStream(args[0]), args[1]));   // 3DECKER-NX
             else if (args.length == 2 && args[1].equals("capture-ms")) System.out.println(RuntimeShaderMap.captureMs(args[0]));
             else if (args.length == 3 && args[2].equals("glslc-outputs")) System.out.println(RuntimeShaderMap.glslcOutputs(new FileInputStream(args[0]), args[1]) + " " + RuntimeShaderMap.compilesAtStart(new File(args[0]).getParentFile()));   // 3DECKER-NX
+            else if (args.length == 3 && args[2].equals("glslc-whole")) System.out.println(RuntimeShaderMap.glslcWhole(new FileInputStream(args[0]), args[1]));   // 3DECKER-NX
+            else if (args.length == 8 && args[0].equals("next-whole")) {   // 3DECKER-NX: fed, have, end, used (the pack had 100 shaders then), closed, by, shaders in the pack; the record is written and read back
+                RuntimeShaderMap.Start s = new RuntimeShaderMap.Start(); s.end = args[3].equals("-") ? "" : args[3]; s.used = Integer.parseInt(args[4]); s.pack = s.used < 0 ? -1 : 100;
+                for (int i = Integer.parseInt(args[5]); i > 0; i--) s.closes(Integer.parseInt(args[2]), args[6]);
+                File f = File.createTempFile("start", ".tsv"); s.write(f); s = RuntimeShaderMap.Start.read(f); f.delete();
+                System.out.println(RuntimeShaderMap.NEXT[RuntimeShaderMap.nextWhole(Boolean.parseBoolean(args[1]), Integer.parseInt(args[2]), s, Integer.parseInt(args[7]), "2.1.8")]);
+            }
             else if (args.length == 4 && args[0].equals("settled")) System.out.println(RuntimeShaderMap.settled(Integer.parseInt(args[1]), Integer.parseInt(args[2]), Long.parseLong(args[3])));   // 3DECKER-NX
             else if (args.length == 3 && args[2].equals("addons")) System.out.println(RuntimeShaderMap.addonsUnlisted(new FileInputStream(args[0]), args[1]));   // 3DECKER-NX
             else if (args.length == 2 && args[1].equals("all-runtime")) System.out.println(RuntimeShaderMap.allRuntime(new File(args[0])));   // PEANUTS
@@ -231,6 +238,45 @@ public final class RuntimeShaderMapTest {
         self.assertEqual(run(str(archive), '0100000000000000', 'glslc-outputs'), '0 false')
         for have, need, ms, over in ((2, 2, 0, 'true'), (0, 2, 90000, 'false'), (1, 2, 29000, 'false'), (1, 2, 30000, 'true')):
             self.assertEqual(run('settled', str(have), str(need), str(ms)), over, (have, need, ms))
+
+    def test_glslc_whole(self):   # 3DECKER-NX: a game that compiles its programs as it goes on (Eastward, #8087)
+        def run(*args): return javarun.run(['java', '-cp', str(self.root), 'dev.peanuts.build.RuntimeShaderMapTest', *args], check=True, capture_output=True, text=True).stdout.strip()
+        archive, t = self.root / 'whole.zip', '010071B00F63A000'
+        shipped = (REPO / f'dm/games/{t}/game.tsv').read_text(encoding='utf-8')
+        for row, want, outputs in ((shipped, 'true', '57 '), ('glslc_outputs\t57\n', 'false', '57 '), ('glslc_outputs\t57\tother\n', 'false', '57 '), ('name\twhole\n', 'false', '0 ')):
+            with zipfile.ZipFile(archive, 'w') as z: z.writestr(f'dm/games/{t}/game.tsv', row)
+            self.assertEqual(run(str(archive), t, 'glslc-whole'), want, row[-80:])
+            self.assertTrue(run(str(archive), t, 'glslc-outputs').startswith(outputs), 'the number reads as before')
+        # every other game with the row ends its start as before, and keeps the pack it has
+        rows = {f.parent.name: l for f in (REPO / 'dm/games').glob('*/game.tsv') for l in f.read_text(encoding='utf-8').splitlines() if l.startswith('glslc_outputs\t')}
+        self.assertEqual([k for k, l in rows.items() if len(l.split('\t')) > 2], [t]); self.assertGreater(len(rows), 20)
+        self.assertEqual(run(self.capture_keys({f'dm/games/{t}/game.tsv': shipped}, t).strip('[]'), 'capture-ms'), '274000')
+        # fed, saved programs, how the last start ended, with how many the pack was made, closed by itself (times, app version), shaders in the pack
+        for args, want, why in (
+                (('false', 0, '-', -1, 0, '-', 0), 'start', 'the first time'),
+                (('true', 57, '-', -1, 0, '-', 100), 'start', 'an app that wrote no end'),
+                (('true', 20, 'quiet', -1, 0, '-', 100), 'start', '2.1.5: a pause ended it'),
+                (('true', 57, 'enough', -1, 0, '-', 100), 'start', "2.1.5: the author's number did"),
+                (('true', 70, 'limit', 70, 0, '-', 100), 'keep', 'a whole start, and the pack has it all'),
+                (('true', 70, 'cut', 57, 0, '-', 100), 'start', 'the second start was cancelled or killed after it saved some'),
+                (('true', 70, 'limit', 57, 0, '-', 100), 'rerun', 'the app died between the whole start and the new pack'),
+                (('true', 70, 'limit', -1, 0, '-', 100), 'rerun', 'the same after a pack of 2.1.5'),
+                (('false', 70, 'limit', -1, 0, '-', 0), 'rerun', 'the same the first time: the game is not started again'),
+                (('true', 70, 'limit', 70, 0, '-', 90), 'rerun', 'the pack is another one'),
+                (('true', 30, 'cut', 30, 1, '2.1.8', 100), 'start', 'it closed by itself once'),
+                (('true', 30, 'cut', 30, 2, '2.1.8', 100), 'keep', 'twice at the same point'),
+                (('true', 30, 'cut', 20, 2, '2.1.8', 100), 'rerun', 'twice, and the pack lacks some of what it saved'),
+                (('true', 30, 'cut', 30, 2, '2.1.5', 100), 'start', 'another app version tries again')):
+            self.assertEqual(run('next-whole', *map(str, args)), want, why)
+        src = (REPO / 'android/app/src/main/java/dev/peanuts/build/BuildService.java').read_text(encoding='utf-8')
+        first = src[src.index('    private File stepFirstCapture('):src.index('    /** (c) the companion')]
+        self.assertIn('if (fed && !whole) return pack;', first, 'the other games: as before')
+        self.assertIn('whole ? RuntimeShaders.ALL : need, !whole, ', first)
+        self.assertIn('i < 2 && next == RuntimeShaderMap.START', first, 'saved programs without their pack: the game is not started')
+        self.assertIn('if (!fed || cancelled) throw e;', first, 'a start that fails leaves a ready pack ready')
+        self.assertNotIn('have == before', first, 'what was there before the start says nothing of the pack')
+        self.assertLess(first.index('.made(fed, have, '), first.index('RuntimeShaders.rerun(work, jobFile);'))
+        self.assertLess(first.index('File rebuilt = stepPrepare(r, dump);'), first.index('if (whole) RuntimeShaders.made(work, rebuilt);'), 'written only once the pack is there')
 
     def test_a_map_that_names_no_addon_file(self):
         """3DECKER-NX: Xenoblade Chronicles 3's profile was made without its four add-ons: a pack of an app from before that was seen gets its shaders made again"""

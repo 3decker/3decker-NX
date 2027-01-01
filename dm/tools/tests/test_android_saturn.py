@@ -40,11 +40,11 @@ class OnItsOwn(unittest.TestCase):
 
     def test_hidden(self):
         """Every list gets it from Small's table, which has it only when the build does"""
-        self.assertIn('static boolean present() { return BuildConfig.NX_SATURN; }', read(NX / 'Saturn.java'))
+        self.assertIn('static boolean present() { return BuildConfig.NX_SATURN && Pieces.has("libyabasanshiro_libretro_android.so"); }', read(NX / 'Saturn.java'))
         small = read(NX / 'Small.java')
         self.assertIn('if (Saturn.present()) l.add(Saturn.ROW);', small)
         self.assertIn('Saturn.present() && request ==', small)
-        self.assertEqual(small.count('Saturn.ROW'), 2)
+        self.assertEqual(small.count('Saturn.ROW'), 3)   # the third is row(): only its symbol and color
         self.assertIn('case SmallFiles.SATURN: return Saturn.present();', read(NX / 'AllGamesActivity.java'))
         self.assertIn('saturn = Saturn.CONSOLE.equals(in.getStringExtra("console")) && Saturn.present();', read(SRC / 'gba' / PKG / 'GbaActivity.java'))
 
@@ -77,6 +77,17 @@ class Library(unittest.TestCase):
     def test_patch(self):
         added = '\n'.join(l[1:] for l in read(LIB / 'patches/saturn-3decker.patch').split('\n') if l.startswith('+'))
         self.assertIn('if (strstr(full_path, "://") && frontend_vfs.iface)', added)
+
+    def test_closing(self):
+        """LibretroDroid closes with no GL context: the picture's core is not started again, and the save is written before anything is freed"""
+        patch = read(LIB / 'patches/saturn-3decker.patch').replace('\r', '')
+        self.assertIn('-      VIDCore->Init();\n+      VIDCore = NULL;\n    YabauseDeInit();\n', patch)
+        for start, end in (('static void context_destroy(void)', 'VIDCore->DeInit();'), ('void retro_unload_game(void)', 'YabauseDeInit();')):
+            body = patch.split(' ' + start + '\n {\n')[1].split(end)[0]
+            self.assertIn('YabauseSaveBackup();', body)
+        self.assertIn('+  return msync(p, mmapsize, MS_SYNC);', patch)
+        thread = patch.split(' void VIDOGLDeInit(void)\n')[1]
+        self.assertLess(thread.index('YabThreadWait('), thread.index('+  YglDeInit();'))
 
     def test_licences(self):
         notes = read(LIB / 'project/saturn/src/main/assets/licenses/saturn-libraries.txt')

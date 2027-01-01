@@ -49,4 +49,7 @@ shader_note	Eastward shaders
 # ---- Controls ----
 # 3DECKER-NX: `touch_zlzr on` left out: two buttons on its own touch pad: this app draws them already
 # 3DECKER-NX: from the author's notes
-glslc_outputs	57
+# 3DECKER-NX: whole: it compiles a program when a scene first draws with it: the start ended before the title, whose 4 programs were then missing (3decker-NX-reports #8087, 1.0.0)
+glslc_outputs	57	whole
+# past the title and into a new game, on the start's own empty save: A every 4 s until 244 s. Not tried on a phone
+capture_keys	8:A*60/4

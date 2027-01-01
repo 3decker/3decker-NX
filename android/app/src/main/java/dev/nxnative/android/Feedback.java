@@ -90,7 +90,7 @@ final class Feedback {
      *  image (KIND_IMAGE: which copies between images a Vulkan game makes, vka_guest_fix.h gx_copy_seen; which shader or program the phone's OpenGL refuses in a game that uses
      *  NVN too, vka_glcheck.h). With the word image, the image lines from the middle of the log go too, inside the same LOG_NEW;
      *  engine2 (NewLines: every line the Switch 2 engine writes since 2.0.5, and the pieces its older lines got);
-     *  steps (KIND_STEPS: what the GPU was at when the device was lost, vka_crumb_gpu.c, DM_VK_BREADCRUMB=2 or 3; and what it was doing at any crash, vka_crashgpu.h, always written);
+     *  steps (KIND_STEPS: what the GPU was at when the device was lost, vka_crumb_gpu.c, DM_VK_BREADCRUMB=2 or 3; and what it was doing at any crash, vka_crashgpu.h, always written; the report of a game whose GPU failed has what GpuStop makes of them, never the lines);
      *  shaders (KIND_SHADERS: the stage, lengths and addresses of a shader the library lacks, nvn_keylook.h);
      *  perms (KIND_PERMS: the mode and owner of a save file the phone would not open, hle_fs.c open_own_again; that the open failed goes as before);
      *  waits (KIND_WAITS: what the game's threads wait for once no picture comes, hle_thread.c stopped_main, and svc_thread_dump's stack of a thread in no wait; a write that faulted for ever, nvn_dirty.c);
@@ -259,8 +259,13 @@ final class Feedback {
      *  Cut from the start of the tail when longer than LOG_MAX. Null when there is no log or it cannot be read */
     static String logExcerpt(java.io.File log) { return logExcerpt(log, LOG_MAX); }
 
+    /** 3DECKER-NX: logExcerpt for a report of a game: with the step where the GPU stopped when the log shows that it failed (GpuStop). A question to the developer has logExcerpt's */
+    static String reportLog(java.io.File log) { return logExcerpt(log, LOG_MAX, new GpuStop()); }
+
     /** 3DECKER-NX: as logExcerpt, within max characters (a smaller one when the Worker refused the first as too big; the crash header still kept) */
-    static String logExcerpt(java.io.File log, int LOG_MAX) {
+    static String logExcerpt(java.io.File log, int LOG_MAX) { return logExcerpt(log, LOG_MAX, null); }
+
+    private static String logExcerpt(java.io.File log, int LOG_MAX, GpuStop stop) {
         if (log == null || !log.isFile()) return null;
         if (log.getParentFile() != null && log.getParentFile().getName().equals("cemu")) return null;   // 3DECKER-NX: Cemu's log goes by WiiULog's list, never by these rules
         // 3DECKER-NX (reports #316, #339): a Switch 2 game's preparation has no build log: its step's own log is what the report gets
@@ -270,10 +275,10 @@ final class Feedback {
         // log has not: the summary's excerpt gets the room that is left
         String step = BUILD_LOG.matcher(log.getName()).matches() ? stepLog(log, Math.min(STEP_MAX, LOG_MAX / 3)) : null;
         if (step != null) {
-            String sum = summaryExcerpt(log, LOG_MAX - step.length() - 2);
+            String sum = summaryExcerpt(log, LOG_MAX - step.length() - 2, null);
             return sum == null ? step : sum + "\n\n" + step;
         }
-        return summaryExcerpt(log, LOG_MAX);
+        return summaryExcerpt(log, LOG_MAX, stop);
     }
 
     /** A game's build log (BuildLog.file: &lt;title ID&gt;.log, the older &lt;title ID&gt;.1.log); a game's run logs are &lt;title ID&gt;-&lt;date&gt;.log */
@@ -357,7 +362,7 @@ final class Feedback {
     private static boolean qtrace(String l) { return l.contains("[vk] qtrace "); }
 
     /** logExcerpt's head and tail of one log, within LOG_MAX characters */
-    private static String summaryExcerpt(java.io.File log, int LOG_MAX) {
+    private static String summaryExcerpt(java.io.File log, int LOG_MAX, GpuStop stop) {
         if (LOG_MAX <= 0) return null;
         java.util.List<String> head = new java.util.ArrayList<>(); java.util.ArrayDeque<String> tail = new java.util.ArrayDeque<>(); int n = 0;
         java.util.List<String> crash = new java.util.ArrayList<>(); int crashLeft = 0, traces = 0;
@@ -373,6 +378,7 @@ final class Feedback {
             Lines in = new Lines(r);   // 3DECKER-NX
             for (String raw; ; ) {
                 raw = in.read();
+                if (raw != null && stop != null) stop.line(raw);
                 if (raw != null && stays(raw)) continue;   // 3DECKER-NX: logKinds
                 if (raw == null) rep.finish(got); else rep.add(raw, got);
                 for (String l : got) {
@@ -447,7 +453,10 @@ final class Feedback {
             StringBuilder one = new StringBuilder(); clean(l, one);
             if (one.length() > 0 && !ts.contains(one) && m.length() + one.length() < room / 4) m.append(one);
         }
-        if (o.length() > 0 || m.length() > 0) {
+        String gpu = stop == null ? "" : stop.text();   // 3DECKER-NX: made from a list, nothing else of those lines
+        if (gpu.length() >= room / 4) gpu = "";
+        if (o.length() > 0 || m.length() > 0 || !gpu.isEmpty()) {
+            mid += gpu;
             if (m.length() > 0) mid += "… (the player's marks, from the lines not sent) …\n" + m;
             if (o.length() > 0) mid += "… (from the lines not sent: mods and cheats, sound, shaders and GPU faults) …\n" + o;
             mid += "… (the end of the log) …\n";

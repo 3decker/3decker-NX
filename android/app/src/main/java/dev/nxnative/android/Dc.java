@@ -23,7 +23,7 @@ final class Dc {
     static final String FOLDERS = "dc_folders";
 
     static boolean present() {
-        return BuildConfig.NX_DC;
+        return BuildConfig.NX_DC && Pieces.has("libflycast_libretro_android.so");
     }
 
     static List<String> folders(Context c) { return Gba.folders(c, FOLDERS); }

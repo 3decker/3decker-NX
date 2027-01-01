@@ -5474,6 +5474,23 @@
    "area": "app"
   },
   {
+   "id": "2.1.8-ultima-copia-de-partidas",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Antes de actualizarse, la app copia tus partidas y guarda solo las últimas copias. Si una copia nueva deja fuera partidas muy grandes, o una carpeta que elegiste y no se encuentra, la última copia que las tenía ya no se borra. La app también te dice en un solo aviso todo lo que no se copió. No lo hemos probado en un teléfono.",
+    "pt": "Antes de atualizar, o app copia seus jogos salvos e guarda só as últimas cópias. Se uma cópia nova deixa de fora jogos salvos muito grandes, ou uma pasta que você escolheu e não foi encontrada, a última cópia que os tinha não é mais apagada. O app também diz em um único aviso tudo o que não foi copiado. Ainda não testamos em um celular.",
+    "en": "Before it updates, the app copies your saves and keeps only the latest copies. When a new copy leaves out very large saves, or a folder you picked that cannot be found, the last copy that had them is no longer deleted. The app also tells you in one message everything that was not copied. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.8-todos-los-mods",
    "version": "2.1.8",
    "date": "-",
@@ -5637,6 +5654,23 @@
    "area": "app"
   },
   {
+   "id": "2.1.8-reporte-paso-del-chip-grafico",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si un juego se cierra porque falló el chip gráfico, el reporte dice también en qué paso se detuvo: el tipo de paso y los códigos de sus shaders y de su configuración gráfica, 12 líneas como máximo. Nos ayuda a encontrar la causa. Lo ves en «Ver todo lo que se envía», y si desmarcas la casilla del registro no se manda.",
+    "pt": "Se um jogo fecha porque o chip gráfico falhou, o relatório diz também em que passo ele parou: o tipo de passo e os códigos dos seus shaders e da sua configuração gráfica, 12 linhas no máximo. Isso nos ajuda a encontrar a causa. Você vê isso em «Ver tudo o que é enviado», e se desmarcar a caixa do registro não é enviado.",
+    "en": "If a game closes because the graphics chip failed, the report also says at which step it stopped: the kind of step and the codes of its shaders and its graphics setup, 12 lines at most. It helps us find the cause. You see it under \"See everything that is sent\", and if you untick the log's box it is not sent."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.8-registro-sin-decir-que-amiibo",
    "version": "2.1.8",
    "date": "-",
@@ -5784,6 +5818,23 @@
    "area": "app"
   },
   {
+   "id": "2.1.8-juego-abierto-antes-de-actualizar",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Antes de instalar una actualización, la app ahora ve si dejaste abierto un juego de cualquier consola, también en segundo plano. Te pide guardar y cerrarlo, y no lo cierra por ti. Si acabas de cerrarlo, cuenta como abierto hasta que termina de escribir la partida. Antes solo miraba los de Switch 1, y en los demás podías perder lo que no habías guardado. Vale desde la actualización que instales con esta versión. No lo hemos probado en un teléfono.",
+    "pt": "Antes de instalar uma atualização, o app agora vê se você deixou aberto um jogo de qualquer console, também em segundo plano. Ele pede para salvar e fechar o jogo, e não o fecha por você. Se você acabou de fechá-lo, ele conta como aberto até terminar de gravar o jogo salvo. Antes só olhava os de Switch 1, e nos outros você podia perder o que não tinha salvado. Vale a partir da atualização que você instalar com esta versão. Ainda não testamos em um celular.",
+    "en": "Before it installs an update, the app now sees whether you left a game of any console open, also in the background. It asks you to save and close it, and does not close it for you. One you have just closed counts as open until it has finished writing its save. It only looked at Switch 1 games before, and in the others you could lose what you had not saved. It starts with the update you install from this version. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.8-isaac-repentance-acompanante",
    "version": "2.1.8",
    "date": "-",
@@ -5799,6 +5850,23 @@
     "es": "El acompañante de Repentance no reconocía parte del código del juego, porque lo leía ya cambiado por nuestra preparación, y por eso faltaban objetos. Ahora lo lee como viene en el juego. No hace falta volver a preparar el juego para jugar. Solo si lo preparaste antes del 14 de noviembre de 2026 y quieres este arreglo del acompañante, prepáralo otra vez; si no, todo sigue como hasta ahora. Aún no lo hemos probado en un teléfono.",
     "pt": "O complemento de Repentance não reconhecia parte do código do jogo, porque o lia já alterado pela nossa preparação, e por isso faltavam itens. Agora ele o lê como vem no jogo. Não é preciso preparar o jogo de novo para jogar. Só se você o preparou antes de 14 de novembro de 2026 e quer esta correção do complemento, prepare-o de novo; se não, tudo continua como antes. Ainda não testamos em um celular.",
     "en": "The Repentance companion did not recognise part of the game's code, because it read it as changed by our preparation, so items were missing. It now reads it as it comes in the game. You do not need to prepare the game again to play. Only if you prepared it before 14 November 2026 and want this companion fix, prepare it again; otherwise everything stays as it was. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.1.8-importar-copia-entera",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En los juegos de Switch 1 y Switch 2, Importar partida ya no acepta entera la copia que la app hace antes de actualizarse, ni un .zip con partidas de varios juegos si no encuentra la del tuyo. Antes eso podía ocupar el lugar de tu partida (la anterior quedaba en Restaurar partidas). Ahora no cambia nada y te dice qué carpeta elegir. No lo hemos probado en un teléfono.",
+    "pt": "Nos jogos de Switch 1 e Switch 2, Importar salvamento não aceita mais inteira a cópia que o app faz antes de atualizar, nem um .zip com jogos salvos de vários jogos se não encontrar o do seu. Antes isso podia ocupar o lugar do seu jogo salvo (o anterior ficava nos backups). Agora nada muda e o app diz qual pasta escolher. Ainda não testamos em um celular.",
+    "en": "In Switch 1 and Switch 2 games, Import save no longer takes the whole copy the app makes before an update, nor a .zip with the saves of several games when it does not find yours. That could take your save's place (the earlier one stayed in Restore saves). Now nothing changes and it says which folder to pick. Not tested on a phone yet."
    },
    "area": "app"
   },
@@ -5955,6 +6023,25 @@
    ]
   },
   {
+   "id": "2.1.8-eastward-pantalla-negra",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "010071B00F63A000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Se quedaba en negro al llegar al título porque faltaban algunos de sus gráficos. Ahora, al prepararlo, la app lo deja abierto unos cuatro minutos y medio para guardar más. No hace falta prepararlo otra vez si te va bien; si se te queda en negro en el título, prepáralo otra vez. No lo hemos probado en un teléfono y más adelante pueden faltar otros.",
+    "pt": "Ficava preto ao chegar ao título porque faltavam alguns dos seus gráficos. Agora, ao prepará-lo, o app o deixa aberto por cerca de quatro minutos e meio para salvar mais. Não é preciso prepará-lo de novo se ele funciona bem para você; se fica preto no título, prepare-o de novo. Ainda não testamos em um celular, e mais adiante podem faltar outros.",
+    "en": "It stayed black on reaching the title because some of its graphics were missing. Now Prepare keeps it open for about four and a half minutes to save more. You do not need to prepare it again if it works for you; if it stays black at the title, prepare it again. Not tested on a phone, and others may still be missing later on."
+   },
+   "area": "juego"
+  },
+  {
    "id": "2.1.8-demon-slayer-memoria-mali",
    "version": "2.1.8",
    "date": "-",
@@ -6033,9 +6120,9 @@
     "todas"
    ],
    "text": {
-    "es": "La copia de tus partidas que la app hace antes de actualizarse lleva ahora también las tarjetas y los récords de los juegos de Triforce (Mario Kart Arcade GP, F-Zero AX). Empieza con la actualización que instales desde esta versión. Las copias anteriores siguen igual. No lo hemos probado en un teléfono.",
-    "pt": "A cópia dos seus jogos salvos que o app faz antes de atualizar agora também leva os cartões e os recordes dos jogos de Triforce (Mario Kart Arcade GP, F-Zero AX). Começa com a atualização que você instalar a partir desta versão. As cópias anteriores continuam iguais. Ainda não testamos em um celular.",
-    "en": "The copy of your saves that the app makes before it updates now also has the cards and records of Triforce games (Mario Kart Arcade GP, F-Zero AX). It starts with the update you install from this version. Earlier copies stay as they are. Not tested on a phone yet."
+    "es": "La copia de tus partidas que la app hace antes de actualizarse lleva ahora también las tarjetas y los récords de los juegos de Triforce (Mario Kart Arcade GP, F-Zero AX), los Miis y los datos compartidos de Wii, y las partidas de Game Boy Advance conectadas a un juego de GameCube. La tarjeta SD de Wii no va, porque ocupa 128 MB o más. Empieza con la actualización que instales desde esta versión. Las copias anteriores siguen igual. No lo hemos probado en un teléfono.",
+    "pt": "A cópia dos seus jogos salvos que o app faz antes de atualizar agora também leva os cartões e os recordes dos jogos de Triforce (Mario Kart Arcade GP, F-Zero AX), os Miis e os dados compartilhados do Wii, e os jogos salvos de Game Boy Advance conectados a um jogo de GameCube. O cartão SD do Wii não vai, porque ocupa 128 MB ou mais. Começa com a atualização que você instalar a partir desta versão. As cópias anteriores continuam iguais. Ainda não testamos em um celular.",
+    "en": "The copy of your saves that the app makes before it updates now also has the cards and records of Triforce games (Mario Kart Arcade GP, F-Zero AX), the Miis and shared data of the Wii, and the saves of Game Boy Advance games linked to a GameCube game. The Wii's SD card is left out, as it takes 128 MB or more. It starts with the update you install from this version. Earlier copies stay as they are. Not tested on a phone yet."
    },
    "area": "app"
   },
@@ -6884,14 +6971,14 @@
     "010051D00E3A4000"
    ],
    "kind": "arreglo",
-   "status": "en prueba",
+   "status": "problema conocido",
    "tier": [
     "todas"
    ],
    "text": {
-    "es": "Se cerraba al arrancar porque pedía OpenGL y la app no se lo daba a los juegos de 32 bits. Ahora se lo da. No hace falta prepararlo otra vez. Falta que alguien confirme en un teléfono hasta dónde llega.",
-    "pt": "Fechava ao abrir porque pedia OpenGL e o app não o oferecia aos jogos de 32 bits. Agora oferece. Não é preciso preparar o jogo outra vez. Falta alguém confirmar em um celular até onde ele chega.",
-    "en": "It closed at the start because it asked for OpenGL, which the app did not give to 32-bit games. Now it does. There is no need to prepare it again. Someone still has to confirm on a phone how far it gets."
+    "es": "Todavía no funciona. Pedía OpenGL y la app no se lo daba a los juegos de 32 bits: ahora se lo da y llega un poco más lejos, pero en nuestra prueba en un teléfono se detiene antes de mostrar una imagen. No lo prepares otra vez por este cambio.",
+    "pt": "Ainda não funciona. Ele pedia OpenGL e o app não o oferecia aos jogos de 32 bits: agora oferece e ele vai um pouco mais longe, mas no nosso teste em um celular ele para antes de mostrar uma imagem. Não o prepare outra vez por causa desta mudança.",
+    "en": "It still does not work. It asked for OpenGL, which the app did not give to 32-bit games: now it does and the game gets a little further, but in our test on a phone it stops before showing a picture. Do not prepare it again for this change."
    },
    "area": "crash"
   },
@@ -7035,7 +7122,7 @@
     "todas"
    ],
    "text": {
-    "es": "En Inicio, «Todas» tiene ahora el botón Ordenar: por última vez jugado, como hasta ahora, o por nombre de la A a la Z. Tu elección se recuerda y es la misma en la página Todas las consolas. Los nombres con acentos, y los escritos en árabe, coreano o tailandés, quedan en el orden de su idioma. No lo hemos probado en un teléfono.",
+    "es": "En Inicio, «Todos» tiene ahora el botón Ordenar: por última vez jugado, como hasta ahora, o por nombre de la A a la Z. Tu elección se recuerda y es la misma en la página Todas las consolas. Los nombres con acentos, y los escritos en árabe, coreano o tailandés, quedan en el orden de su idioma. No lo hemos probado en un teléfono.",
     "pt": "No Início, “Todos” agora tem o botão Ordenar: por último jogado, como até agora, ou por nome de A a Z. Sua escolha fica guardada e vale também na página Todos os consoles. Nomes com acentos, e os escritos em árabe, coreano ou tailandês, seguem a ordem do idioma. Ainda não testamos em um celular.",
     "en": "On Home, “All” now has the Sort button: by last played, as until now, or by name from A to Z. Your choice is remembered and is the same on the All consoles page. Names with accents, and those written in Arabic, Korean or Thai, follow the order of their language. Not tested on a phone yet."
    },
@@ -7113,9 +7200,9 @@
     "todas"
    ],
    "text": {
-    "es": "En algunos teléfonos (un AYN Thor, un vivo) estos juegos se cerraban al arrancar porque Android no dejaba un trozo de memoria bastante grande. Ahora la app recupera una parte que Android no usa. No hace falta prepararlos otra vez. Falta que alguien lo confirme en uno de esos teléfonos.",
-    "pt": "Em alguns celulares (um AYN Thor, um vivo) estes jogos fechavam ao abrir porque o Android não deixava um bloco de memória grande o bastante. Agora o app recupera uma parte que o Android não usa. Não é preciso prepará-los outra vez. Falta alguém confirmar em um desses celulares.",
-    "en": "On some phones (an AYN Thor, a vivo) these games closed at the start because Android left no piece of memory large enough. Now the app takes back a part that Android does not use. There is no need to prepare them again. Someone still has to confirm it on one of those phones."
+    "es": "En algunos teléfonos (un AYN Thor, un vivo) estos juegos se cerraban al arrancar porque Android no dejaba un trozo de memoria bastante grande. Ahora la app recupera una parte que Android no usa. No hace falta prepararlos otra vez. Falta que alguien lo confirme en uno de esos teléfonos. Rune Factory 4 Special todavía no funciona, por otro fallo.",
+    "pt": "Em alguns celulares (um AYN Thor, um vivo) estes jogos fechavam ao abrir porque o Android não deixava um bloco de memória grande o bastante. Agora o app recupera uma parte que o Android não usa. Não é preciso prepará-los outra vez. Falta alguém confirmar em um desses celulares. Rune Factory 4 Special ainda não funciona, por outra falha.",
+    "en": "On some phones (an AYN Thor, a vivo) these games closed at the start because Android left no piece of memory large enough. Now the app takes back a part that Android does not use. There is no need to prepare them again. Someone still has to confirm it on one of those phones. Rune Factory 4 Special still does not work, because of another fault."
    },
    "area": "crash"
   },
@@ -7465,9 +7552,9 @@
     "todas"
    ],
    "text": {
-    "es": "El Turnip que trae la app corrige objetos mal colocados en algunos juegos con Adreno 750 y 8xx, y datos dañados en Adreno 740. No hay que preparar nada otra vez. En un Adreno 740, los juegos que ya estaban preparados siguen igual: el arreglo llega a lo que se prepare desde ahora. No lo hemos probado en un teléfono.",
-    "pt": "O Turnip que vem com o app corrige objetos fora do lugar em alguns jogos com Adreno 750 e 8xx, e dados danificados no Adreno 740. Não é preciso preparar nada de novo. Em um Adreno 740, os jogos que já estavam prontos continuam iguais: a correção chega ao que for preparado a partir de agora. Ainda não testamos em um celular.",
-    "en": "The Turnip that comes with the app fixes objects out of place in some games on Adreno 750 and 8xx, and damaged data on Adreno 740. Nothing has to be prepared again. On an Adreno 740, games that were ready already stay as they are: the fix reaches what is prepared from now on. We have not tested it on a phone."
+    "es": "El Turnip que trae la app corrige objetos mal colocados en algunos juegos con Adreno 750 y 8xx, y datos dañados en Adreno 740. No hay que preparar nada otra vez. En un Adreno 740, los juegos que ya estaban preparados siguen igual: el arreglo llega a lo que se prepare desde ahora. En un teléfono con Adreno 750, Mario Kart World y Super Mario Odyssey van como antes; no hemos probado un juego que tuviera el fallo.",
+    "pt": "O Turnip que vem com o app corrige objetos fora do lugar em alguns jogos com Adreno 750 e 8xx, e dados danificados no Adreno 740. Não é preciso preparar nada de novo. Em um Adreno 740, os jogos que já estavam prontos continuam iguais: a correção chega ao que for preparado a partir de agora. Em um celular com Adreno 750, Mario Kart World e Super Mario Odyssey continuam como antes; não testamos um jogo que tivesse a falha.",
+    "en": "The Turnip that comes with the app fixes objects out of place in some games on Adreno 750 and 8xx, and damaged data on Adreno 740. Nothing has to be prepared again. On an Adreno 740, games that were ready already stay as they are: the fix reaches what is prepared from now on. On a phone with Adreno 750, Mario Kart World and Super Mario Odyssey run as before; we have not tested a game that had the fault."
    },
    "driver": "Turnip"
   },
@@ -9282,9 +9369,9 @@
     "todas"
    ],
    "text": {
-    "es": "Un juego ya no debería cerrarse porque el teléfono no le deja abrir su propia partida guardada, algo que puede pasar tras copiarla de otro sitio: la app le devuelve el permiso sin tocar lo que guarda. Creemos que es lo que detenía a Castlevania: Belmont's Curse. No lo hemos probado en un teléfono.",
-    "pt": "Um jogo não deve mais fechar porque o celular não deixa abrir o próprio save, o que pode acontecer depois de copiá-lo de outro lugar: o app devolve a permissão sem mexer no que está salvo. Achamos que era isso que parava Castlevania: Belmont's Curse. Ainda não testamos em um celular.",
-    "en": "A game should no longer close because the phone does not let it open its own save, which can happen after copying it from somewhere else: the app gives the permission back and leaves what is saved as it is. We think this is what stopped Castlevania: Belmont's Curse. Not tested on a phone yet."
+    "es": "Un juego ya no debería cerrarse porque el teléfono no le deja abrir su propia partida guardada, algo que puede pasar tras copiarla de otro sitio: la app le devuelve el permiso sin tocar lo que guarda. Creemos que es lo que detenía a Castlevania: Belmont's Curse. Lo probamos en un teléfono con Super Mario Odyssey; con Castlevania, no.",
+    "pt": "Um jogo não deve mais fechar porque o celular não deixa abrir o próprio save, o que pode acontecer depois de copiá-lo de outro lugar: o app devolve a permissão sem mexer no que está salvo. Achamos que era isso que parava Castlevania: Belmont's Curse. Testamos em um celular com Super Mario Odyssey; com Castlevania, não.",
+    "en": "A game should no longer close because the phone does not let it open its own save, which can happen after copying it from somewhere else: the app gives the permission back and leaves what is saved as it is. We think this is what stopped Castlevania: Belmont's Curse. We tested it on a phone with Super Mario Odyssey, not with Castlevania."
    },
    "reports": [
     7523,
@@ -9380,9 +9467,9 @@
     "todas"
    ],
    "text": {
-    "es": "Mejorar gráficos: arriba en Gráficos, en la página de cada juego, un toque lo pone Nítido, Bonito o Rápido, y Apagado deja todo como lo tenías. También está en el panel dentro del juego y en los juegos de Switch 2 (ahí sin Rápido). Viene apagado. Bonito hace trabajar más al teléfono: puede perder velocidad y calentarse. No lo hemos probado en un teléfono.",
-    "pt": "Melhorar gráficos: no alto de Gráficos, na página de cada jogo, um toque deixa Nítido, Bonito ou Rápido, e Desligado deixa tudo como você tinha. Também está no painel dentro do jogo e nos jogos de Switch 2 (ali sem Rápido). Vem desligado. Bonito faz o celular trabalhar mais: pode perder velocidade e esquentar. Ainda não testamos em um celular.",
-    "en": "Improve graphics: at the top of Graphics, on each game's page, one tap makes it Crisp, Pretty or Fast, and Off puts everything back as you had it. It is in the in-game panel and in Switch 2 games too (there without Fast). It comes off. Pretty makes the phone work harder: it can lose speed and get hot. Not tested on a phone yet."
+    "es": "Mejorar gráficos: arriba en Gráficos, en la página de cada juego, un toque lo pone Nítido, Bonito o Rápido, y Apagado deja todo como lo tenías. También está en el panel dentro del juego y en los juegos de Switch 2 (ahí sin Rápido). Viene apagado. Bonito hace trabajar más al teléfono: puede perder velocidad y calentarse. Lo probamos en un teléfono con Mario Kart World y Super Mario Odyssey.",
+    "pt": "Melhorar gráficos: no alto de Gráficos, na página de cada jogo, um toque deixa Nítido, Bonito ou Rápido, e Desligado deixa tudo como você tinha. Também está no painel dentro do jogo e nos jogos de Switch 2 (ali sem Rápido). Vem desligado. Bonito faz o celular trabalhar mais: pode perder velocidade e esquentar. Testamos em um celular com Mario Kart World e Super Mario Odyssey.",
+    "en": "Improve graphics: at the top of Graphics, on each game's page, one tap makes it Crisp, Pretty or Fast, and Off puts everything back as you had it. It is in the in-game panel and in Switch 2 games too (there without Fast). It comes off. Pretty makes the phone work harder: it can lose speed and get hot. We tested it on a phone with Mario Kart World and Super Mario Odyssey."
    },
    "area": "ajustes"
   },
@@ -9415,9 +9502,9 @@
     "todas"
    ],
    "text": {
-    "es": "La lista de mods de GameBanana ahora tiene fotos: cada mod muestra su foto, quién lo hizo, su tamaño, su fecha, si cambia el código del juego y un enlace a su página. “Gráficos” deja solo los que cambian cómo se ve el juego sin tocar su código. Está en Mods y trucos, en la lista de mods. No la hemos probado en un teléfono.",
-    "pt": "A lista de mods do GameBanana agora tem fotos: cada mod mostra a foto, quem fez, o tamanho, a data, se muda o código do jogo e um link para a página dele. “Gráficos” deixa só os que mudam a aparência do jogo sem mexer no código. Fica em Mods e trapaças, na lista de mods. Ainda não testamos em um celular.",
-    "en": "The list of mods from GameBanana now has photos: each mod shows its photo, who made it, its size, its date, whether it changes the game's code and a link to its page. “Graphics” keeps those that change how the game looks without touching its code. It is in Mods & Cheats, in the list of mods. Not tested on a phone yet."
+    "es": "La lista de mods de GameBanana ahora tiene fotos: cada mod muestra su foto, quién lo hizo, su tamaño, su fecha, si cambia el código del juego y un enlace a su página. “Gráficos” deja solo los que cambian cómo se ve el juego sin tocar su código. Está en Mods y trucos, en la lista de mods. La probamos en un teléfono con Super Mario Odyssey.",
+    "pt": "A lista de mods do GameBanana agora tem fotos: cada mod mostra a foto, quem fez, o tamanho, a data, se muda o código do jogo e um link para a página dele. “Gráficos” deixa só os que mudam a aparência do jogo sem mexer no código. Fica em Mods e trapaças, na lista de mods. Testamos em um celular com Super Mario Odyssey.",
+    "en": "The list of mods from GameBanana now has photos: each mod shows its photo, who made it, its size, its date, whether it changes the game's code and a link to its page. “Graphics” keeps those that change how the game looks without touching its code. It is in Mods & Cheats, in the list of mods. We tested it on a phone with Super Mario Odyssey."
    },
    "area": "app"
   },
@@ -9601,9 +9688,9 @@
     "todas"
    ],
    "text": {
-    "es": "Arreglo en Dreamcast para que algunas imágenes, como ciertos vídeos o pantallas de carga, no salgan movidas ni cortadas al subir la resolución. No lo hemos probado en un teléfono.",
-    "pt": "Correção no Dreamcast para que algumas imagens, como certos vídeos ou telas de carregamento, não apareçam deslocadas nem cortadas ao aumentar a resolução. Não testamos em um celular.",
-    "en": "Fix on Dreamcast so that some pictures, such as certain videos or loading screens, are not moved or cut when the resolution is raised. Not tried on a phone."
+    "es": "Arreglo en Dreamcast para que algunas imágenes, como ciertos vídeos o pantallas de carga, no salgan movidas ni cortadas al subir la resolución. En un teléfono lo probamos solo con un disco de prueba nuestro, no con un juego.",
+    "pt": "Correção no Dreamcast para que algumas imagens, como certos vídeos ou telas de carregamento, não apareçam deslocadas nem cortadas ao aumentar a resolução. Em um celular, testamos só com um disco de teste nosso, não com um jogo.",
+    "en": "Fix on Dreamcast so that some pictures, such as certain videos or loading screens, are not moved or cut when the resolution is raised. On a phone we tried it only with a test disc of ours, not with a game."
    },
    "area": "consolas"
   },
@@ -9727,9 +9814,9 @@
     "todas"
    ],
    "text": {
-    "es": "Las copias de tus partidas son más seguras. Antes de actualizar la app, la copia ya no guarda lo mismo dos o tres veces: ocupa menos y es más difícil que se quede sin hacer por tamaño. También incluye las partidas de Switch 2 que tienes en una carpeta elegida por ti; si no puede llegar a ella porque quitaste la tarjeta donde está, te avisa antes de instalar. Si cambiaste el nombre de la carpeta o la borraste, todavía no avisa. Además, la copia se hace siempre antes de instalar: hasta la 2.1.4 no se hacía si esperabas en la página de la actualización a que terminara la descarga. Y la copia automática al salir de un juego ahora compara lo que hay dentro de la partida. Antes, con las partidas en una carpeta compartida o en la tarjeta, un cambio podía quedarse sin copiar. No lo hemos probado en un teléfono.",
-    "pt": "As cópias dos seus saves estão mais seguras. Antes de atualizar o app, a cópia não guarda mais a mesma coisa duas ou três vezes: ocupa menos e é mais difícil que deixe de ser feita por causa do tamanho. Ela também inclui os saves de Switch 2 que ficam em uma pasta escolhida por você; se não conseguir chegar a ela porque você tirou o cartão em que está, avisa antes de instalar. Se você mudou o nome da pasta ou a apagou, ainda não avisa. Além disso, a cópia é sempre feita antes de instalar: até a 2.1.4 ela não era feita se você esperava na página da atualização até o download terminar. E a cópia automática ao sair de um jogo agora compara o que há dentro do save. Antes, com os saves em uma pasta compartilhada ou no cartão, uma mudança podia ficar sem cópia. Ainda não testamos em um celular.",
-    "en": "The copies of your saves are safer. Before the app updates, the copy no longer keeps the same thing two or three times: it takes less room and is less likely to be skipped for its size. It also takes in the Switch 2 saves you keep in a folder you chose; if it cannot reach that folder because you took out the card it is on, it tells you before installing. If you renamed or deleted the folder, it does not tell you yet. Also, the copy is now always made before installing: up to 2.1.4 it was not made if you waited on the update page until the download ended. And the automatic copy made when you leave a game now compares what is inside the save. Before, with saves in a shared folder or on the card, a change could be left without a copy. Not tested on a phone yet."
+    "es": "Las copias de tus partidas son más seguras. Antes de actualizar la app, la copia ya no guarda lo mismo dos o tres veces: ocupa menos y es más difícil que se quede sin hacer por tamaño. También incluye las partidas de Switch 2 que tienes en una carpeta elegida por ti; si no puede llegar a ella porque quitaste la tarjeta donde está, te avisa antes de instalar. Si cambiaste el nombre de la carpeta o la borraste, todavía no avisa. Además, la copia se hace siempre antes de instalar: hasta la 2.1.4 no se hacía si esperabas en la página de la actualización a que terminara la descarga. Y la copia automática al salir de un juego ahora compara lo que hay dentro de la partida. Antes, con las partidas en una carpeta compartida o en la tarjeta, un cambio podía quedarse sin copiar. Lo probamos en un teléfono.",
+    "pt": "As cópias dos seus saves estão mais seguras. Antes de atualizar o app, a cópia não guarda mais a mesma coisa duas ou três vezes: ocupa menos e é mais difícil que deixe de ser feita por causa do tamanho. Ela também inclui os saves de Switch 2 que ficam em uma pasta escolhida por você; se não conseguir chegar a ela porque você tirou o cartão em que está, avisa antes de instalar. Se você mudou o nome da pasta ou a apagou, ainda não avisa. Além disso, a cópia é sempre feita antes de instalar: até a 2.1.4 ela não era feita se você esperava na página da atualização até o download terminar. E a cópia automática ao sair de um jogo agora compara o que há dentro do save. Antes, com os saves em uma pasta compartilhada ou no cartão, uma mudança podia ficar sem cópia. Testamos em um celular.",
+    "en": "The copies of your saves are safer. Before the app updates, the copy no longer keeps the same thing two or three times: it takes less room and is less likely to be skipped for its size. It also takes in the Switch 2 saves you keep in a folder you chose; if it cannot reach that folder because you took out the card it is on, it tells you before installing. If you renamed or deleted the folder, it does not tell you yet. Also, the copy is now always made before installing: up to 2.1.4 it was not made if you waited on the update page until the download ended. And the automatic copy made when you leave a game now compares what is inside the save. Before, with saves in a shared folder or on the card, a change could be left without a copy. We tested it on a phone."
    }
   },
   {

@@ -52,41 +52,41 @@ Gabriel P&#46;
 ## What's new
 
 <!-- news:begin -->
-**2.1.4** (2027-01-01): Being tested: a fix for the app closing on Android 10 (Legacy and Mali, not tried on an Android 10 phone), 12 more games, Pokémon Sword and Shield (prepare them again), Mortal Kombat 11 at 30 fps, and changes for long sessions, controllers, sound, PlayStation, PSP, Dreamcast and Nintendo DS. The notes say what was tested on a phone.
+**2.1.6** (2027-01-01): A notice before preparing when the phone's driver lacks something, your own cover on other consoles, and a Sort button. Being tested: Mortal Kombat 1 1.29.0 at normal speed with 30 FPS, and fixes for Crysis Remastered (prepare it again), Luigi's Mansion 3, Pokémon Legends: Z-A, A.O.T. 2 and World War Z. The notes say what was tested on a phone.
 <!-- news:end -->
 
 <!-- stars:begin -->
 ## What players say
 
-**★ 4.6 out of 5**, from 1762 opinions sent from the app up to 2027-01-01. **885 of the 1151 people** who answered would recommend it to a friend, 204 said maybe and 62 said no. The bad ones count too, and each installation counts once from version 1.8.6 on: [read them all](https://github.com/3decker/3decker-NX-reports/issues?q=label%3Aopinion).
+**★ 4.6 out of 5**, from 1935 opinions sent from the app up to 2027-01-01. **974 of the 1267 people** who answered would recommend it to a friend, 225 said maybe and 68 said no. The bad ones count too, and each installation counts once from version 1.8.6 on: [read them all](https://github.com/3decker/3decker-NX-reports/issues?q=label%3Aopinion).
 
-Version 2.1.3 alone: **4.6 out of 5**, from 96 opinions.
+Version 2.1.5 alone: **4.7 out of 5**, from 23 opinions.
 
 <details>
 <summary>By stars and by phone</summary>
 
 | Stars | Opinions |
 |---|---|
-| ★★★★★ | 1357 |
-| ★★★★☆ | 274 |
-| ★★★☆☆ | 71 |
-| ★★☆☆☆ | 20 |
-| ★☆☆☆☆ | 40 |
+| ★★★★★ | 1485 |
+| ★★★★☆ | 304 |
+| ★★★☆☆ | 79 |
+| ★★☆☆☆ | 21 |
+| ★☆☆☆☆ | 46 |
 
 | Graphics chip | Average | Opinions |
 |---|---|---|
-| Fast Snapdragon (Adreno 740 and up) | 4.8 | 668 |
-| Other Snapdragon (Adreno) | 4.6 | 532 |
-| Mali and PowerVR | 4.5 | 497 |
-| Others (Samsung Xclipse) | 4.4 | 65 |
+| Fast Snapdragon (Adreno 740 and up) | 4.8 | 737 |
+| Other Snapdragon (Adreno) | 4.6 | 576 |
+| Mali and PowerVR | 4.5 | 551 |
+| Others (Samsung Xclipse) | 4.4 | 71 |
 
 | Main problem, from those who gave 1 to 3 stars | Opinions |
 |---|---|
-| It runs slowly | 25 |
-| A game does not open | 19 |
-| It closes by itself | 13 |
-| Picture or sound | 13 |
-| Something else | 12 |
+| It runs slowly | 27 |
+| A game does not open | 23 |
+| It closes by itself | 17 |
+| Picture or sound | 16 |
+| Something else | 13 |
 | Hard to use | 8 |
 
 </details>
@@ -117,7 +117,7 @@ Version 2.1.3 alone: **4.6 out of 5**, from 96 opinions.
 
 | | |
 |---|---|
-| 🎮 **Switch 1 and Switch 2 in one app** | <!-- games:switch1 -->1120<!-- /games --> Switch 1 games (32-bit ones too, from 1.4.3), plus <!-- games:switch2 -->57<!-- /games --> Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). Not all of them are tested: the [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) and *Does my game work?* in the app say which ones are. |
+| 🎮 **Switch 1 and Switch 2 in one app** | <!-- games:switch1 -->1207<!-- /games --> Switch 1 games (32-bit ones too, from 1.4.3), plus <!-- games:switch2 -->57<!-- /games --> Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). Not all of them are tested: the [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) and *Does my game work?* in the app say which ones are. |
 | 🕹️ **GameCube, Wii, Wii U and 3DS too** | From 1.3.4, [Dolphin](https://github.com/dolphin-emu/dolphin) (GameCube and Wii) and [Cemu's Android port](https://github.com/SSimco/Cemu) (Wii U), and from 1.3.7 [Azahar](https://github.com/azahar-emu/azahar) (Nintendo 3DS), run inside the app: one button on Home, your own game folders. From 1.7.2, **Mario Kart Arcade GP** and **GP 2** (USA) start and have a coin button. |
 | 👾 **Game Boy, Nintendo DS and Nintendo 64** | From 1.7.0, in Consoles › All consoles: Game Boy, Color and Advance (mGBA), Nintendo DS (melonDS DS, with its touch screen) and, as a first test version, Nintendo 64 (mupen64plus-next with paraLLEl-RDP: it needs Vulkan 1.1 and, on an Adreno GPU, an installed Turnip driver). On-screen buttons or a controller, a save state, and covers. From 1.7.2, their own picture settings: stretch or fill the screen, Sharp, LCD and CRT filters, the Nintendo 64's resolution and the Game Boy's colors. |
 | 🎮 **NES and Super Nintendo** | From 1.8.0, in Consoles › All consoles: NES (Nestopia) and Super Nintendo (Supafaust), with on-screen buttons or a controller, three save states, covers and picture settings. No file from the console is needed. Famicom Disk System games and the few Super Nintendo cartridges with a DSP-3, DSP-4, OBC1, S-RTC, SPC7110 or ST01x chip do not run yet. Tried on a Galaxy Z Fold 6 with free homebrew games. |
@@ -176,15 +176,17 @@ Each APK updates itself only to its own kind. To switch kind, install the other 
 ### Our changes, version by version
 
 <!-- versions:begin -->
+- **2.1.6** (2027-01-01): A notice before preparing when the phone's driver lacks something, your own cover on other consoles, and a Sort button. Being tested: Mortal Kombat 1 1.29.0 at normal speed with 30 FPS, and fixes for Crysis Remastered (prepare it again), Luigi's Mansion 3, Pokémon Legends: Z-A, A.O.T. 2 and World War Z. The notes say what was tested on a phone.
+- **2.1.5** (2027-01-01): Improve graphics with one tap, mods with pictures, and texture packs on other consoles. Being tested: more games and editions, fuller backups of Switch 2 saves, and fixes for DOOM Eternal (prepare it again), the Crysis games, Portal 2 and others. The download is smaller. The notes say what was tested on a phone.
 - **2.1.4** (2027-01-01): Being tested: a fix for the app closing on Android 10 (Legacy and Mali, not tried on an Android 10 phone), 12 more games, Pokémon Sword and Shield (prepare them again), Mortal Kombat 11 at 30 fps, and changes for long sessions, controllers, sound, PlayStation, PSP, Dreamcast and Nintendo DS. The notes say what was tested on a phone.
 - **2.1.3** (2026-12-31): Mario Kart World and Mortal Kombat 1 (1.0.0) at 30 fps at normal speed. Being tested: fixes for World War Z, Batman: Arkham, Outlast and A.O.T. 2, for Mali and PowerVR phones, sound, rumble, 3DS and Wii U, and unsigned preparation kits. The notes say what was tested on a phone. Happy New Year!
 - **2.1.2** (2026-12-31): Being tested: an option for when the app takes your TV for a second screen, Switch 2 games from ES-DE and Beacon, refused amiibo that come off by themselves, copying a removed game again, and less memory in long sessions with Turnip. The notes say what was tested on a phone.
-- **2.1.1** (2026-12-31): 71 more games and editions to try, none of them run by us; nobody says they have run 14 of them. Being tested: Bayonetta takes slightly less to prepare, and there are changes for saves, the library, controllers, touch and videos. Console mode can follow the TV, off until you choose it. The notes say what was tested on a phone.
-- **2.1.0** (2026-12-30): Back up your saves first: you cannot go back to 2.0 without uninstalling. A new engine for Switch 2 games, being tested: a game may run better or worse, and the ones already prepared update their code by themselves. A setting for when the phone gets hot. Updates and DLC in their own .nup, on Switch 1 too. We did not test everything on a phone: the notes say what.
 
 <details>
-<summary><b>Older versions (68)</b></summary>
+<summary><b>Older versions (70)</b></summary>
 
+- **2.1.1** (2026-12-31): 71 more games and editions to try, none of them run by us; nobody says they have run 14 of them. Being tested: Bayonetta takes slightly less to prepare, and there are changes for saves, the library, controllers, touch and videos. Console mode can follow the TV, off until you choose it. The notes say what was tested on a phone.
+- **2.1.0** (2026-12-30): Back up your saves first: you cannot go back to 2.0 without uninstalling. A new engine for Switch 2 games, being tested: a game may run better or worse, and the ones already prepared update their code by themselves. A setting for when the phone gets hot. Updates and DLC in their own .nup, on Switch 1 too. We did not test everything on a phone: the notes say what.
 - **2.0.8** (2026-12-30): Motion over the cable for PS4 and PS5 controllers, off until you turn it on in Controllers. We have not tried it with a controller: tell us. The Controllers page and the library, in your language. Removing a second copy of a game should no longer ask to prepare the first. A change for LEGO Star Wars: The Skywalker Saga, which looked white, being tested. Another for the black bars of Ocarina of Time on Switch 2.
 - **2.0.7** (2026-12-30): A notice before you play when the storage is almost full. When you import a save you choose which of your backups to use. Preparing shaders uses less memory, being tested. Leaving a game should no longer freeze the app. Cheats should act in 32-bit games: any you left on will start acting.
 - **2.0.6** (2026-12-30): Cheats that change the game's code, in Switch 2 games too, being tested. Share log sends a copy without paths or names. A change, being tested, so that a game does not stay waiting while saving with the phone very busy.
@@ -261,7 +263,7 @@ The files are on the [releases page](https://github.com/3decker/3decker-NX/relea
 
 ### Our changes, game by game
 
-**Switch 1 and Switch 2 in one app.** 3decker-NX has profiles for **<!-- games:switch1 -->1120<!-- /games --> Switch 1 games** (Peanuts Native's, plus the ones below) and **<!-- games:switch2 -->57<!-- /games --> Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
+**Switch 1 and Switch 2 in one app.** 3decker-NX has profiles for **<!-- games:switch1 -->1207<!-- /games --> Switch 1 games** (Peanuts Native's, plus the ones below) and **<!-- games:switch2 -->57<!-- /games --> Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
 
 <details>
 <summary><b>The Switch 2 games, with their versions</b></summary>
