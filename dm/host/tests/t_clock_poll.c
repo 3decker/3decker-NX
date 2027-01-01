@@ -1,4 +1,5 @@
-// 3DECKER-NX: DM_CLOCK_POLLS names the threads that only read the clock, from the real gate dispatch of hle.c with a clock the test holds (clock_poll.h). No game files
+// 3DECKER-NX: DM_CLOCK_POLLS names the threads that only read the clock, and DM_CLOCK_POLL=1 (or the profile's clock_poll) lets such a loop sleep between its reads, from the real gate
+// dispatch of hle.c with a clock the test holds (clock_poll.h). No game files
 #define CKP_WIN_S 1
 #include "../hle.h"
 #include <assert.h>
@@ -13,7 +14,9 @@ static const void *test_section(const char *sect, unsigned long *size) { (void)s
 struct dm_flags g_flag;
 uint64_t unimpl_stubs[MAX_STUB];
 static uint64_t g_now = 1000;
-uint64_t now_ns(void) { return 0; }
+static uint64_t g_slept, g_sleeps;   // ticks slept in the loops that wait (DM_CLOCK_POLL=1)
+uint64_t now_ns(void) { return g_now * 625 / 12; }   // 19.2 MHz
+void dm_clock_poll_sleep(uint64_t run_ns) { uint64_t d = (run_ns / 8 < 10000 ? 10000 : run_ns / 8 < 250000 ? run_ns / 8 : 250000) * 12 / 625; g_now += d; g_slept += d; g_sleeps++; }   // as hle_thread.c's
 uint64_t guest_ns(void) { return 0; }
 uint64_t guest_ticks(void) { return g_now; }
 void guest_clock_read_wait(void) {}
@@ -38,6 +41,28 @@ static int lines(const char *want) {   // the lines with want since the last cal
     fseek(g_log, 0, SEEK_SET); assert(!ftruncate(fileno(g_log), 0)); return c;
 }
 
+// Transistor's Game.Tick: each step of the counter in units of 100 ns, rounded down, until 16.67 ms are over. Returns the ticks the wait took
+static uint64_t tick_wait(void) {
+    uint64_t t0 = g_now, prev = g_now, sum = 0;
+    while (sum < 166667 && g_now - t0 < S / 10) { g_now += 1; uint64_t t = gate_dispatch(AT(0x100), g_regs); sum += (t - prev) * 10000000 / 19200000; prev = t; g_regs[20] = t; }
+    return g_now - t0;
+}
+static void waits(void) {   // DM_CLOCK_POLL=1
+    for (int i = 19; i < 29; i++) g_regs[i] = (uint64_t)i << 40;
+    uint64_t w = tick_wait();   // reads one tick apart, a live count in x20
+    assert(g_sleeps > 10 && w < S * 18 / 1000 && g_slept > w * 9 / 10);   // 16.67 ms and at most one sleep more, nearly all of it asleep
+    // none of these sleeps: a pass that moves a register on, reads more than 10 us apart, two places in turn, and an SVC or a spin wait between two reads
+    gate_dispatch(AT(0x300), g_regs); g_sleeps = 0;
+    for (int i = 0; i < 100; i++) { g_regs[21]++; rd(0x100, 1); }
+    for (int i = 0; i < 100; i++) rd(0x100, 11);
+    for (int i = 0; i < 100; i++) { rd(0x100, 1); rd(0x200, 1); }
+    for (int i = 0; i < 100; i++) { rd(0x100, 1); gate_dispatch(AT(0x300), g_regs); }
+    for (int i = 0; i < 100; i++) { rd(0x100, 1); gate_dispatch(AT(0x400), g_regs); }
+    gate_dispatch(AT(0x300), g_regs); for (int i = 0; i < CKB_MIN; i++) rd(0x100, 1);   // a few reads are no wait
+    assert(!g_sleeps); rd(0x100, 1); assert(g_sleeps == 1);
+    gate_dispatch(AT(0x300), g_regs); g_sleeps = 0; for (int i = 0; i < 100; i++) { g_pair[1] = AT(0x900 + 4 * i); rd(0x100, 1); } assert(!g_sleeps);   // another caller each time
+    g_now = 5000; rd(0x100, 1); rd(0x100, 1); assert(!g_sleeps);   // a clock that goes back
+}
 int main(int argc, char **argv) {
     int off = argc > 1 && !strcmp(argv[1], "off");
     g_log = tmpfile(); assert(g_log); int out = dup(1); dup2(fileno(g_log), 2);   // (one file offset: the lines are appended)
@@ -45,6 +70,7 @@ int main(int argc, char **argv) {
     gate_register(AT(0x100), "cntpct", 3, 0x5514); gate_register(AT(0x200), "cntpct", 3, 0x77); gate_register(AT(0x300), "svc", 1, 0x88); gate_register(AT(0x400), "spin", 0, 0x99);
     g_regs[99] = (uint64_t)(uintptr_t)g_pair; g_pair[1] = AT(0x888);
 
+    if (argc > 1 && !strcmp(argv[1], "wait")) { waits(); dprintf(out, "t_clock_poll wait: ok\n"); return 0; }
     loop(0x100, S + S / 30);   // a thread that only waits by the clock: one line a window
     assert(lines("clock polls:") == !off);
     if (off) { dprintf(out, "t_clock_poll off: ok\n"); return 0; }
@@ -68,6 +94,9 @@ int main(int argc, char **argv) {
     assert(!lines("clock polls:"));
     // 40 windows of it: the thread's first four windows were two above, so two more and then every tenth
     loop(0x100, 40ull * S); int k = lines("clock polls:"); assert(k >= 5 && k <= 7);
+    for (int i = 19; i < 29; i++) g_regs[i] = 7;
+    for (int i = 0; i < 10000; i++) rd(0x100, 1);
+    assert(!g_sleeps);   // no game sleeps there without DM_CLOCK_POLL or its profile's clock_poll
     dprintf(out, "t_clock_poll: ok (%d lines in 40 windows)\n", k);
     return 0;
 }

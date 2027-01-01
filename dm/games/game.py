@@ -259,6 +259,10 @@ def header(g):
     if mfr not in ('on', 'off'): sys.exit(f'{g.id}: movie_frame_rate must be on or off: {mfr}')   # 3DECKER-NX
     mvi = g.get('movie_video_inputs', '0')   # 3DECKER-NX: an H.264 decoder's input buffers in hle_movie.c; 0 = the host's 4 (MD_NIN)
     if not mvi.isdigit() or int(mvi) > 10 or 0 < int(mvi) < 4: sys.exit(f'{g.id}: movie_video_inputs must be 4..10: {mvi}')   # 3DECKER-NX
+    ckw = g.get('clock_poll', 'off')   # 3DECKER-NX: a loop that only reads the system counter sleeps between its reads (hle.c clock_poll_wait; DM_CLOCK_POLL overrides)
+    if ckw not in ('on', 'off'): sys.exit(f'{g.id}: clock_poll must be on or off: {ckw}')   # 3DECKER-NX
+    vil = g.get('vk_vi_layer', 'off')   # 3DECKER-NX: a guest Vulkan game finds the Switch's VK_LAYER_NN_vi_swapchain among the instance's layers (vka_guest.c)
+    if vil not in ('on', 'off'): sys.exit(f'{g.id}: vk_vi_layer must be on or off: {vil}')   # 3DECKER-NX
     a3t = g.get('a32_thumb', 'off')   # 3DECKER-NX: a 32-bit game's Thumb code is translated too (scripts/pack_android.py rewrite_a32, dm/tools/a32t); in that game's module key
     if a3t not in ('on', 'off'): sys.exit(f'{g.id}: a32_thumb must be on or off: {a3t}')   # 3DECKER-NX
     ikbd = g.get('ikb_appear_delay', '0')   # PEANUTS: Calc ticks between InlineKeyboard::Appear and prompting (hle_swkbd.c h_ikb_Appear); 0 = default (1 tick)
@@ -481,6 +485,8 @@ def header(g):
          f'#define DM_GAME_NET_IPV4_LITERAL {int(nil_k == "on")}',   # 3DECKER-NX: net_ipv4_literal (hle_net.c sk_gethost)
          f'#define DM_GAME_NET_LOCAL_SOCKETS {int(nls_k == "on")}',   # 3DECKER-NX: net_local_sockets (net_local.c)
          f'#define DM_GAME_MOVIE_VIDEO_OUTPUTS {int(mvo)}',   # PEANUTS
+         f'#define DM_GAME_CLOCK_POLL {int(ckw == "on")}',   # 3DECKER-NX: clock_poll (hle.c clock_poll_wait)
+         f'#define DM_GAME_VK_VI_LAYER {int(vil == "on")}',   # 3DECKER-NX: vk_vi_layer (vka_guest.c)
          f'#define DM_GAME_MOVIE_VIDEO_INPUTS {int(mvi)}',   # 3DECKER-NX: movie_video_inputs (hle_movie.c h_movie_Decoder)
          f'#define DM_GAME_MOVIE_FRAME_RATE {int(mfr == "on")}',   # 3DECKER-NX: movie_frame_rate (hle_movie.c md_format)
          f'#define DM_GAME_AUDIO_FOLLOW_OFF {int(auf == "off")}',   # PEANUTS

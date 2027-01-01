@@ -92,6 +92,7 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_symbols
 	$(B)/t_clock_poll
 	DM_CLOCK_POLLS=0 $(B)/t_clock_poll off
+	DM_CLOCK_POLL=1 $(B)/t_clock_poll wait
 	$(B)/t_android_av
 	$(B)/t_android_mavc $(QUIET)
 	$(B)/t_android_input
@@ -252,6 +253,7 @@ $(B)/t_clock_poll: t_clock_poll.c ../clock_poll.h ../hle.c ../loader.c ../hle.h 
 clock-poll: $(B)/t_clock_poll
 	$(B)/t_clock_poll
 	DM_CLOCK_POLLS=0 $(B)/t_clock_poll off
+	DM_CLOCK_POLL=1 $(B)/t_clock_poll wait
 run: $(B)/t_system_event
 run: $(B)/t_audren_work
 $(B)/t_audren_work: t_audren_work.c ../hle_audren.c ../hle.h ../dm.h $(GAME_H) | $(B)

@@ -2365,6 +2365,13 @@ void dm_spin_wait(uint64_t gate, uint64_t site) {
     me->spin_ret = now_ns();
     atomic_store_explicit(&me->ypoll_until, me->spin_ret - me->srun_t0 >= YIELD_IDLE_NS ? me->spin_ret + SPIN_GAP_NS : 0, memory_order_relaxed);   // a waiting spin is not busy (yield_others_idle)
 }
+// 3DECKER-NX: a loop that only reads the clock and has done so for run_ns (hle.c clock_poll_wait, for the games whose profile has clock_poll on): a back-off sleep from its start, as no
+// other thread can be what it waits for. None with the back-off off (DM_SPIN backoff=0), nor under DM_DETCLOCK, whose clock only a picture moves on
+void dm_clock_poll_sleep(uint64_t run_ns) {
+    yield_backoff_init();
+    thr_t *me = pthread_getspecific(g_keythr);
+    if (me && g_yb_cap && !dm_detclock_enabled()) { me->nyield++; yield_sleep(me, yield_sleep_ns(run_ns)); }
+}
 // Short timed waits as polls. A wait with a timeout under 20 µs (a condition variable, WaitSynchronization or WaitForAddress) that times out is a poll, as a SleepThread that short is
 // (case 0x0B): Hyrule Warriors: Definitive Edition (KTGL, SDK 3.5.1) waits out its frames in two such loops, its main thread with TimedWaitEvent(30 ns) and SleepThread(1 µs) in turn
 // (main+0x2acdc0; 3,400 passes a frame at 60 fps), its update thread with TimedWaitEvent(500 ns) alone (main+0x2ad224). The waits were SVCs between the yields, so every yield began a new run

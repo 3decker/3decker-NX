@@ -18,6 +18,18 @@ static inline uint32_t guest_layers_keep(const char *const *in, uint32_t n, cons
     return k;
 }
 
+// 3DECKER-NX: that layer in the instance's list, for a game that looks for it before it makes its instance (the profile's vk_vi_layer; Space Marshals 3). After nxnative (seedds; MIT).
+// Vulkan's two calls, over the loader's own `have` layers: *n is the game's room and becomes how many there are (list 0), or how many it was given; *at: where this one goes in its
+// array, UINT32_MAX for nowhere. 1, or 0 when the array was too small (VK_INCOMPLETE)
+#define GUEST_VI_LAYER "VK_LAYER_NN_vi_swapchain"
+static inline int guest_layer_add(uint32_t have, uint32_t *n, int list, uint32_t *at) {
+    uint32_t room = *n, all = have + 1; *at = UINT32_MAX;
+    if (!list) { *n = all; return 1; }
+    if (room > have) { *at = have; *n = all; return 1; }
+    *n = room; return 0;
+}
+static inline int guest_layer_ours(const char *layer) { return layer && !strcmp(layer, GUEST_VI_LAYER); }
+
 // The Vulkan version of a guest's instance. Turnip (Mesa) answers vkGetInstanceProcAddr for a Vulkan 1.1 core function only on an instance made for 1.1
 // or later; with VK_KHR_get_physical_device_properties2 it answers the KHR names, not the core ones. Android's loader keeps what the driver answers and
 // calls some of them itself without a check: on the Fold6 its surface format query calls vkGetPhysicalDeviceImageFormatProperties2 (the core slot) when
