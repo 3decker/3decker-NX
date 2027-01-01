@@ -268,6 +268,8 @@ final class NewLines {
         "first size 0 storage miss shader %016llx stage %d binding %u elem %u source %s reg %d off %d rw %d fallback %s",
         "first workgroup: %llu dispatches ran it before the others, %llu indirect ones could not (now %016llx; DM_VK_FIRST_GROUP)",
         "frame generation: images wait in line for the screen: %llu generated left out so far",
+        "fs: a file the game keeps cannot be opened (errno %d) nor looked at (errno %d)",
+        "fs: a file the game keeps could not be opened (errno %d, mode %o, %s, its folder %s new files): %s",
         "game asks to show ",
         "game asks to show a network service error: Result %#x",
         "game asks to show a system error whose code the host cannot read",
