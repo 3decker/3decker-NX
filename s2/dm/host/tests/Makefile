@@ -1236,12 +1236,12 @@ $(B)/t_companion: t_companion.c ../companion.c ../companion.h ../companion_servi
 	$(CLANG) -O1 -Wall -Werror -DCOMPANION_UNIT_TEST -I.. $(GINC) -I$(dir $(wildcard ../../third_party/*/aw_companion.h)) -o $@ $<
 # 32-bit games: the ARM to AArch64 translator, run on the CPU. dm/tools/tests/arm32_diff.py compares it with an independent model
 run: $(B)/t_arm32_xlate $(B)/arm32_xlate $(B)/t_arm32_suspend
-$(B)/t_arm32_suspend: t_arm32_suspend.c ../arm32_run.c ../arm32_svc.c ../arm32.h ../hle_os.c ../hle.h ../dm.h $(GAME_H) | $(B)
-	$(CLANG) -O2 -g -Wall -Werror -Wno-unused-function -Wl,-dead_strip -I.. $(GINC) -o $@ t_arm32_suspend.c ../arm32_run.c ../arm32_svc.c ../hle_os.c
+$(B)/t_arm32_suspend: t_arm32_suspend.c ../arm32_run.c ../arm32_svc.c ../arm32_entry.S ../arm32.h ../hle_os.c ../hle.h ../dm.h $(GAME_H) | $(B)
+	$(CLANG) -O2 -g -Wall -Werror -Wno-unused-function -Wl,-dead_strip -I.. $(GINC) -o $@ t_arm32_suspend.c ../arm32_run.c ../arm32_svc.c ../arm32_entry.S ../hle_os.c
 $(B)/arm32_xlate: ../../tools/arm32_xlate.c ../../tools/arm32_dsp.h ../../tools/arm32_neon.h ../../tools/arm32_thumb.h ../arm32.h | $(B)
 	$(CLANG) -O2 -Wall -Werror -Wno-unused-function -I.. -o $@ $<
 $(B)/t_arm32_xlate: t_arm32_xlate.c ../arm32_entry.S ../arm32.h | $(B)
-	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -I.. -o $@ t_arm32_xlate.c ../arm32_entry.S
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -march=armv8-a+crc -I.. -o $@ t_arm32_xlate.c ../arm32_entry.S
 # A 32-bit program built from source, translated, loaded by the real loader and run. Needs a linker for 32-bit ARM: ARM32_LLVM = a folder with clang and ld.lld (the NDK's)
 .PHONY: arm32-program
 arm32-program: $(B)/t_arm32_load $(B)/arm32_xlate
