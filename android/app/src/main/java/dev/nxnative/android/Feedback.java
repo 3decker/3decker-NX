@@ -93,7 +93,7 @@ final class Feedback {
      *  steps (KIND_STEPS: what the GPU was at when the device was lost, vka_crumb_gpu.c, DM_VK_BREADCRUMB=2 or 3; and what it was doing at any crash, vka_crashgpu.h, always written; the report of a game whose GPU failed has what GpuStop makes of them, never the lines);
      *  shaders (KIND_SHADERS: the stage, lengths and addresses of a shader the library lacks, nvn_keylook.h);
      *  perms (KIND_PERMS: the mode and owner of a save file the phone would not open, hle_fs.c open_own_again; that the open failed goes as before);
-     *  waits (KIND_WAITS: what the game's threads wait for once no picture comes, hle_thread.c stopped_main, and svc_thread_dump's stack of a thread in no wait; a write that faulted for ever, nvn_dirty.c);
+     *  waits (KIND_WAITS: what the game's threads wait for once no picture comes, hle_thread.c stopped_main, and svc_thread_dump's stack of a thread in no wait; a write that faulted for ever, nvn_dirty.c; a report's stuck_at is made of the first ones, never the lines);
      *  hid (KIND_HID: the names of the controller calls the host does not take over, hid_service.h; that a game asked for one it does not serve goes as before);
      *  sticks (KIND_STICKS: how often a controller's sticks report and what they cost, stick_rate.h);
      *  build (KIND_BUILD: how many shaders Prepare refused, ShaderCounts of the Switch 2 side; which module of a dump no build row names; a resource whose code was not read; what a game's capture start gave;
@@ -1150,9 +1150,11 @@ final class Feedback {
     // The log's own lines (kinds reads, parts, shaders) still stay on the phone: each line here is made again from the numbers and the words that its pattern knows, so nothing
     // else of a log's line can come with it. Not when the player leaves the log out (withoutLog)
 
-    /** The game's own files read just before it closed and where in them; what was left out of the picture; the shaders the game did not find; the graphics memory */
-    static final String LAST_FILES = "last_files", NOT_DRAWN = "not_drawn", MISSING_SHADERS = "missing_shaders", GRAPHICS_MEMORY = "graphics_memory";
-    static final java.util.List<String> FROM_LOG = java.util.Collections.unmodifiableList(java.util.Arrays.asList(LAST_FILES, NOT_DRAWN, MISSING_SHADERS, GRAPHICS_MEMORY));
+    /** The game's own files read just before it closed and where in them; what was left out of the picture; the shaders the game did not find or could not read; the graphics memory;
+     *  and, since 2.1.9 (the owner's yes, the same day), where in its code the game was when its picture stopped. 2.1.9 also has the share of skipped draws in not_drawn */
+    static final String LAST_FILES = "last_files", NOT_DRAWN = "not_drawn", MISSING_SHADERS = "missing_shaders", GRAPHICS_MEMORY = "graphics_memory", STUCK_AT = "stuck_at";
+    static final java.util.List<String> FROM_LOG = java.util.Collections.unmodifiableList(java.util.Arrays.asList(LAST_FILES, NOT_DRAWN, MISSING_SHADERS, GRAPHICS_MEMORY, STUCK_AT));
+    static final int STUCK_THREADS = 8, STUCK_FRAMES = 8;   // the engine names at most eight threads at a stop
     static final int FILES_MAX = 6, PARTS_MAX = 5, SHADERS_MAX = 32;   // FS_READS_last's six; the engine names a run's first 32 missing shaders
     // None of them is an address of the phone's memory or a value that could hold what is in the game's: four letters in 32 bits are 0x20202020 or more, and no number here reaches that
     // (N, F: counts, sizes, MiB; D: a picture's side; L: its levels; X: its format; AT: a place in a module of the game, not in memory). Another number: its item is left out.
@@ -1173,14 +1175,29 @@ final class Feedback {
     private static final String WHERE = "(?:(\\S{1,60})\\+(" + AT + "|0)|none|0x[0-9a-f]+ \\(in no module\\)|0 \\(in no module\\))";
     private static final Pattern SHADER = Pattern.compile("\\[vk\\] missing shader ([0-9a-f]{16}): (?:(\\?|vertex|hull|domain|geometry|pixel|compute|task|mesh), control " + N + " bytes at " + WHERE + ", code " + N + " bytes at " + WHERE
             + "|control at .{1,90} cannot be read, code at .{1,90}); key made (at SetShaders|at the first draw|when is not known)(?:, its bytes now (cannot be read|give the same key|give another key))?$");
+    private static final String STAGE = "vertex|tess control|tess evaluation|geometry|fragment|compute|task|mesh|\\?";   // vka_shader.c stage_name
+    /** A shader the library has and that does not unpack (vka_skipwarn.h vks_pack_damaged) */
+    private static final Pattern DAMAGED = Pattern.compile("\\bshader ([0-9a-f]{16}) \\((" + STAGE + ")\\): (?:zstd: |not SPIR-V \\().*; its draws are skipped");
+    private static final Pattern SKIPPED = Pattern.compile("\\] vk: (\\d{1,3}) % of draws skipped over the last \\d{1,5} frames \\(causes: ([^()]*)\\): ");
+    private static final String CAUSE = "(?:mesh draws without VK_EXT_mesh_shader|shaders refused|pipelines not made|features the device lacks|shaders missing from the pack|guest memory the GPU cannot see) \\d{1,8}";   // vks_name, both engines
+    private static final Pattern A_CAUSE = Pattern.compile("(?:^|, )(" + CAUSE + ")(?=,|$)");
+    // hle_thread.c stopped_thread: the thread's handle and name, its wait, what holds the mutex, where it runs, the return addresses on its stack. Of the handles only which thread of
+    // the list it is; no name; of the places only a module's offset
+    private static final Pattern STOPPED = Pattern.compile("\\] stopped picture: (\\d{1,5}) s: (0x[0-9a-f]{1,8}) '.{0,64}?' in (no guest wait|a mutex|a condition variable|an address|a sync object)(?= for \\d|, )(.*)$");
+    private static final Pattern STOPPED_FOR = Pattern.compile("^ for (\\d{1,6}\\.\\d) s(?:, held by (0x[0-9a-f]{1,8}) '|(, its word ))?"), STOPPED_IN = Pattern.compile("^, (?:(in a host wait)|in (svc 0x[0-9a-f]{1,2})\\b|(runs at)|(ended)|(not read))");
+    private static final Pattern PLACE = Pattern.compile("([^ ,()+]+)\\+([^ ,()+]+)|\\(host code\\)"), OFFSET = Pattern.compile(AT + "|0");
+    private static final String A_PLACE = "(?:(?:main|rtld|sdk|subsdk\\d|module)\\+(?:" + AT + ")|host|\\?)", A_THREAD = "(?:main thread|thread \\d)";
     private static final Pattern MEMORY = Pattern.compile("\\] image cache limit " + N + " MiB\\b.*?\\bimages " + N + " MiB(?:.*?\\bimage heap " + N + " MiB, budget " + N + " MiB, usage " + N + " MiB)?");
     /** What each of these lines may hold, item by item: asked again of the finished report, whoever made the line */
     private static final Map<String, Pattern> ITEM = new LinkedHashMap<>();
     static {
         ITEM.put(LAST_FILES, Pattern.compile("(" + PLAIN_NAME.pattern() + "|[A-Za-z0-9 _.+()\\[\\]#~-]{0,60}…[A-Za-z0-9 _.+()\\[\\]#~-]{0,60}) \\+" + POS + " " + LEN));
         ITEM.put(NOT_DRAWN, Pattern.compile("render conditions: " + F + " asked, " + F + " said no, " + F + " draws left out per frame|texture " + D + "x" + D + " format " + X + " levels " + L + " over one of levels " + L
-                + "|texture " + D + "x" + D + "x" + D + " format " + X + " read empty|" + N + " textures read empty with a picture made"));
-        ITEM.put(MISSING_SHADERS, Pattern.compile("[0-9a-f]{16}(?: stage \\d)?(?: (?:\\?|vertex|hull|domain|geometry|pixel|compute|task|mesh) control " + N + " at (?:main|rtld|sdk|subsdk\\d|module|none)(?:\\+" + AT + ")? code " + N
+                + "|texture " + D + "x" + D + "x" + D + " format " + X + " read empty|" + N + " textures read empty with a picture made"
+                + "|\\d{1,3} % of draws skipped(?:: " + CAUSE + "(?:, " + CAUSE + "){0,2})?"));
+        ITEM.put(STUCK_AT, Pattern.compile("no picture for \\d{1,5} s|" + A_THREAD + ": (?:(?:a mutex|a condition variable|an address|a sync object) for \\d{1,6}\\.\\d s(?: held by (?:" + A_THREAD + "|another thread|no thread))?"
+                + "|in the host|svc 0x[0-9a-f]{1,2}|runs at " + A_PLACE + "(?: from " + A_PLACE + ")?(?:, " + A_PLACE + "){0,2}|ended|not read)(?:; stack(?: " + A_PLACE + "){1," + STUCK_FRAMES + "})?"));
+        ITEM.put(MISSING_SHADERS, Pattern.compile("[0-9a-f]{16} (?:" + STAGE + ") damaged|[0-9a-f]{16}(?: stage \\d)?(?: (?:\\?|vertex|hull|domain|geometry|pixel|compute|task|mesh) control " + N + " at (?:main|rtld|sdk|subsdk\\d|module|none)(?:\\+" + AT + ")? code " + N
                 + " at (?:main|rtld|sdk|subsdk\\d|module|none)(?:\\+" + AT + ")?)?(?: made (?:set|draw|\\?))?(?: now (?:unread|same|other))?|at least"));
         ITEM.put(GRAPHICS_MEMORY, Pattern.compile("images " + N + " of " + N + " MiB(?:, used " + N + ", free " + N + ", limit " + N + ", heap " + N + " MiB)?"));
     }
@@ -1189,7 +1206,7 @@ final class Feedback {
     static Map<String, String> fromLog(java.io.File log) {
         Map<String, String> m = new LinkedHashMap<>();
         if (log == null || !log.isFile()) return m;
-        String reads = null, rc = null, atOnce = null, memory = null; boolean noMods = false, mods = false;
+        String reads = null, rc = null, atOnce = null, memory = null, skipped = null; java.util.List<String[]> stop = new java.util.ArrayList<>(); boolean noMods = false, mods = false;
         java.util.Set<String> parts = new java.util.LinkedHashSet<>(); Map<String, String> keys = new LinkedHashMap<>(), made = new LinkedHashMap<>();
         try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(new java.io.FileInputStream(log), StandardCharsets.UTF_8))) {
             for (String l; (l = r.readLine()) != null; ) {
@@ -1201,6 +1218,17 @@ final class Feedback {
                 else if (l.contains("] pool read of a null slot: ")) { Matcher x = EMPTY_READ.matcher(l); if (x.find() && parts.size() < PARTS_MAX - 2) parts.add("texture " + x.group(1) + "x" + x.group(2) + "x" + x.group(3) + " format " + x.group(4) + " read empty"); }
                 else if (l.contains("] pool slots at once: ")) { Matcher x = AT_ONCE.matcher(l); if (x.find() && !x.group(1).equals("0")) atOnce = x.group(1) + " textures read empty with a picture made"; }
                 else if (l.contains(" is not in the shader library")) { Matcher x = NO_SHADER.matcher(l); if (x.find()) keys.putIfAbsent(x.group(1), " stage " + x.group(2)); }
+                else if (l.contains("; its draws are skipped")) { Matcher x = DAMAGED.matcher(l); if (x.find()) keys.putIfAbsent(x.group(1), " " + x.group(2) + " damaged"); }
+                else if (l.contains(" of draws skipped over the last ")) { Matcher x = SKIPPED.matcher(l); if (x.find()) skipped = x.group(1) + " % of draws skipped" + causes(x.group(2)); }
+                else if (l.contains("] stopped picture: ")) {
+                    Matcher x = STOPPED.matcher(l);
+                    if (x.find()) {
+                        String[] t = {x.group(1), x.group(2), x.group(3), x.group(4)};
+                        boolean other = false; for (String[] o : stop) other |= !o[0].equals(t[0]) || o[1].equals(t[1]);
+                        if (other) stop.clear();   // another stop, or the same one later: the last one goes
+                        if (stop.size() < STUCK_THREADS) stop.add(t);
+                    }
+                }
                 else if (l.contains("[vk] missing shader ")) { Matcher x = SHADER.matcher(l); if (x.find()) { keys.putIfAbsent(x.group(1), ""); made.putIfAbsent(x.group(1), shader(x)); } }
                 else if (l.contains("] image cache limit ")) {
                     Matcher x = MEMORY.matcher(l);
@@ -1212,7 +1240,7 @@ final class Feedback {
         // only when the log says that the run took no mod: with one, a file may be the mod's, and its name its maker's or the player's
         String files = reads == null || !noMods || mods ? "" : lastFiles(reads);
         if (!files.isEmpty()) m.put(LAST_FILES, files);
-        java.util.List<String> p = new java.util.ArrayList<>(); if (rc != null) p.add(rc); if (atOnce != null) p.add(atOnce); p.addAll(parts);
+        java.util.List<String> p = new java.util.ArrayList<>(); if (skipped != null) p.add(skipped); if (rc != null) p.add(rc); if (atOnce != null) p.add(atOnce); p.addAll(parts);
         if (!p.isEmpty()) m.put(NOT_DRAWN, String.join(" | ", p));
         if (!keys.isEmpty()) {
             java.util.List<String> k = new java.util.ArrayList<>(); if (keys.size() >= SHADERS_MAX) k.add("at least");   // the engine stops naming them there
@@ -1220,7 +1248,49 @@ final class Feedback {
             m.put(MISSING_SHADERS, String.join(" | ", k));
         }
         if (memory != null) m.put(GRAPHICS_MEMORY, memory);
+        if (!stop.isEmpty()) m.put(STUCK_AT, stuckAt(stop));
         return m;
+    }
+
+    private static String causes(String said) {
+        StringBuilder b = new StringBuilder(); int n = 0; Matcher x = A_CAUSE.matcher(said);
+        while (n < 3 && x.find()) b.append(n++ == 0 ? ": " : ", ").append(x.group(1));
+        return b.toString();
+    }
+
+    /** One stop's threads, each {seconds without a picture, handle, its wait, the rest of its line} */
+    private static String stuckAt(java.util.List<String[]> stop) {
+        StringBuilder b = new StringBuilder("no picture for " + stop.get(0)[0] + " s");
+        for (int i = 0; i < stop.size(); i++) {
+            String[] t = stop.get(i); int s = t[3].lastIndexOf("; stack:"); String head = s < 0 ? t[3] : t[3].substring(0, s), what;
+            if (!t[2].equals("no guest wait")) {
+                Matcher f = STOPPED_FOR.matcher(head); if (!f.find()) continue;
+                what = t[2] + " for " + f.group(1) + " s" + (f.group(2) != null ? " held by " + thread(stop, f.group(2)) : f.group(3) != null ? " held by no thread" : "");
+            } else {
+                Matcher f = STOPPED_IN.matcher(head); if (!f.find()) continue;
+                if (f.group(3) == null) what = f.group(1) != null ? "in the host" : f.group(2) != null ? f.group(2) : f.group(4) != null ? "ended" : "not read";
+                else {
+                    java.util.List<String> at = places(head.substring(f.end()), 4); if (at.isEmpty()) continue;
+                    what = "runs at " + at.get(0) + (at.size() > 1 ? " from " + at.get(1) : "") + (at.size() > 2 ? ", " + String.join(", ", at.subList(2, at.size())) : "");
+                }
+            }
+            java.util.List<String> st = s < 0 ? java.util.List.of() : places(t[3].substring(s), STUCK_FRAMES);
+            b.append(" | ").append(thread(stop, t[1])).append(": ").append(what).append(st.isEmpty() ? "" : "; stack " + String.join(" ", st));
+        }
+        return b.toString();
+    }
+
+    /** A handle as the thread's place in the list; the console's main thread is always 0x1001 */
+    private static String thread(java.util.List<String[]> stop, String handle) {
+        if (handle.equals("0x1001")) return "main thread";
+        for (int i = 0; i < stop.size(); i++) if (stop.get(i)[1].equals(handle)) return "thread " + (i + 1);
+        return "another thread";
+    }
+
+    private static java.util.List<String> places(String s, int max) {
+        java.util.List<String> l = new java.util.ArrayList<>(); Matcher x = PLACE.matcher(s);
+        while (l.size() < max && x.find()) l.add(x.group(1) == null ? "host" : OFFSET.matcher(x.group(2)).matches() ? where(x.group(1), x.group(2)) : "?");
+        return l;
     }
 
     private static String shader(Matcher x) {
@@ -1379,7 +1449,24 @@ final class Feedback {
             if (e.getKey().equals("crash_android")) v = crashAndroid(e.getValue());
             if (!v.isEmpty()) s.append(e.getKey()).append(": ").append(v).append('\n');
         }
-        return s.toString().trim();
+        return fitted(s.toString().trim());
+    }
+
+    /** The most characters of a report's lines: the reports' service refuses a report over 12,000, and a few lines are added after this */
+    static final int REPORT_MAX = 11_000;
+
+    /** The report with the longest of the log's lines (FROM_LOG) shortened by its last items until it fits: one that is too long would not be sent at all */
+    static String fitted(String report) {
+        while (report.length() > REPORT_MAX) {
+            String[] l = report.split("\n"); int at = -1;
+            for (int i = 0; i < l.length; i++) { int c = l[i].indexOf(": "); if (c > 0 && FROM_LOG.contains(l[i].substring(0, c)) && (at < 0 || l[i].length() > l[at].length())) at = i; }
+            if (at < 0) return report;   // none of them left: as it is
+            int cut = l[at].lastIndexOf(" | ");
+            l[at] = cut < 0 ? "" : l[at].substring(0, cut);
+            StringBuilder b = new StringBuilder(); for (String x : l) if (!x.isEmpty()) b.append(b.length() > 0 ? "\n" : "").append(x);
+            report = b.toString();
+        }
+        return report;
     }
 
     /** "[Performance] Super Mario Galaxy 2 · Adreno 750 · Turnip (27.0.0) · ★★★★" */

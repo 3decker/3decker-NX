@@ -5637,6 +5637,23 @@
    "area": "app"
   },
   {
+   "id": "2.1.8-reporte-donde-se-atasca",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si un juego se queda con la imagen parada o le faltan gráficos, el reporte dice también en qué parte de su código estaba, qué porcentaje de los dibujos se saltó y por qué, y los códigos de los gráficos que no se pudieron leer. Solo son números y códigos: sin nombres, carpetas ni datos de su memoria. Lo ves en «Ver todo lo que se envía», y si desmarcas la casilla del registro no se manda.",
+    "pt": "Se um jogo fica com a imagem parada ou faltam gráficos, o relatório diz também em que parte do seu código ele estava, que porcentagem dos desenhos foi pulada e por quê, e os códigos dos gráficos que não puderam ser lidos. São só números e códigos: sem nomes, pastas nem dados da sua memória. Você vê isso em «Ver tudo o que é enviado», e se desmarcar a caixa do registro não é enviado.",
+    "en": "If a game's picture stops or graphics are missing, the report also says where in its code the game was, what percentage of the drawing was skipped and why, and the codes of the graphics that could not be read. Only numbers and codes: no names, folders or data from its memory. You see it under \"See everything that is sent\", and if you untick the log's box it is not sent."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.8-registro-sin-decir-que-amiibo",
    "version": "2.1.8",
    "date": "-",
