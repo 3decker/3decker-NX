@@ -142,6 +142,19 @@ static uint32_t h_try_new(int type, void *obj) {     // Caller holds G
     for (int i = 1; i < MAX_H; i++) if (!g_h[i].type) { g_h[i].type = type; g_h[i].obj = obj; return 0x1000 + i; }
     return 0;
 }
+// 3DECKER-NX: from asterwake bc1d03df (GPL-3.0). Both ends of a new event, or neither and the console's result: with one place left in the table CreateEvent ended the game.
+// first_kind says which end gets the lower handle (the guest's call: the write end); second NULL: that end alone
+static uint32_t event_handles(int first_kind, uint32_t *first, uint32_t *second) {
+    *first = 0; if (second) *second = 0;
+    event_t *e = calloc(1, sizeof *e); if (!e) return R_OUT_OF_RES;
+    e->refs = second ? 2 : 1;
+    pthread_mutex_lock(&G);
+    *first = h_try_new(first_kind, e);
+    if (*first && second && !(*second = h_try_new(first_kind == O_EVENT_R ? O_EVENT_W : O_EVENT_R, e))) { g_h[*first - 0x1000] = (typeof(g_h[0])){0}; *first = 0; }
+    pthread_mutex_unlock(&G);
+    if (!*first) { free(e); return R_OUT_OF_HANDLES; }
+    return 0;
+}
 static uint32_t h_new(int type, void *obj) {
     uint32_t h = h_try_new(type, obj);
     if (!h) die("handle table full");
@@ -1881,7 +1894,8 @@ static int svc_thread_impl(int num, uint64_t *regs) {
 
     case 0x34: {  // WaitForAddress(x0 address, w1 type, x2 value, x3 timeout): 0 wait if less than, 1 decrement if less than then wait, 2 wait if equal, 3 wait if the 64-bit value is equal
         // (Horizon 18; SDK 19's nn::os::WaitForAddress(const long*, long) uses it, which before fell into the 32-bit less-than test)
-        thr_t *t = cur(); uint64_t addr = regs[0]; int type = (int)regs[1]; int32_t val = (int32_t)regs[2];
+        thr_t *t = cur(); uint64_t addr = regs[0]; uint32_t type = (uint32_t)regs[1]; int32_t val = (int32_t)regs[2];
+        if (type > 3) { regs[0] = R_BAD_ENUM; return 1; }   // 3DECKER-NX: from asterwake 33a4d2a1 (GPL-3.0): an unknown operation is refused before the address is touched
         pthread_mutex_lock(&G);
         int64_t r; uint32_t v = ld32(addr);
         int ok = type == 3 ? ld64(addr) == regs[2] : type == 2 ? (int32_t)v == val : (int32_t)v < val;
@@ -1894,7 +1908,8 @@ static int svc_thread_impl(int num, uint64_t *regs) {
         regs[0] = (uint64_t)r; return 1;
     }
     case 0x35: {  // SignalToAddress(x0 address, w1 type, w2 value, w3 count): 0 wake, 1 increment if equal and wake, 2 if equal modify the value by waiter count and wake
-        uint64_t addr = regs[0]; int type = (int)regs[1]; int32_t val = (int32_t)regs[2]; int cnt = (int)regs[3];
+        uint64_t addr = regs[0]; uint32_t type = (uint32_t)regs[1]; int32_t val = (int32_t)regs[2]; int cnt = (int)regs[3];
+        if (type > 2) { regs[0] = R_BAD_ENUM; return 1; }   // 3DECKER-NX: as above
         pthread_mutex_lock(&G);
         int64_t r = 0;
         if (type != 0) {
@@ -1916,9 +1931,8 @@ static int svc_thread_impl(int num, uint64_t *regs) {
     }
 
     case 0x45: {  // CreateEvent(→w1 write end, w2 read end)
-        event_t *e = calloc(1, sizeof *e); e->refs = 2;
-        pthread_mutex_lock(&G); uint32_t hw = h_new(O_EVENT_W, e), hr = h_new(O_EVENT_R, e); pthread_mutex_unlock(&G);
-        regs[0] = 0; regs[1] = hw; regs[2] = hr; return 1;
+        uint32_t hw, hr; regs[0] = event_handles(O_EVENT_W, &hw, &hr);
+        regs[1] = hw; regs[2] = hr; return 1;
     }
     case 0x11: case 0x12: case 0x17: {  // SignalEvent(write end) / ClearEvent(either end) / ResetSignal(read end, error if not signaled)
         pthread_mutex_lock(&G);
@@ -2016,24 +2030,7 @@ uint32_t hle_new_event(uint32_t *write_end) {   // A new kernel event, as svcCre
     if (!h) die("cannot allocate event");
     return h;
 }
-uint32_t hle_try_new_event(uint32_t *write_end) {
-    if (write_end) *write_end = 0;
-    event_t *e = calloc(1, sizeof *e);
-    if (!e) return 0;
-    e->refs = write_end ? 2 : 1;
-    pthread_mutex_lock(&G);
-    uint32_t r = h_try_new(O_EVENT_R, e);
-    if (r && write_end) {
-        *write_end = h_try_new(O_EVENT_W, e);
-        if (!*write_end) {
-            g_h[r - 0x1000] = (typeof(g_h[0])){0};
-            r = 0;
-        }
-    }
-    pthread_mutex_unlock(&G);
-    if (!r) free(e);
-    return r;
-}
+uint32_t hle_try_new_event(uint32_t *write_end) { uint32_t r; event_handles(O_EVENT_R, &r, write_end); return r; }
 uint64_t hle_system_event_binding(void *ev) {
     uint64_t id = 0;
     pthread_mutex_lock(&g_se_lock);

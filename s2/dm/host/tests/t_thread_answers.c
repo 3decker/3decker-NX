@@ -32,6 +32,13 @@ static int six_cores(void) {
     for (int c = 0; c < 6; c++) { want("a thread on each core of six", make(44, c), 0); uint32_t h = (uint32_t)R[1]; masks(h, c, 1u << c); want("a mask of all six", svc(0x0F, h, (uint32_t)c, 0x3F, 0, 0, 0), 0); masks(h, c, 0x3F); }
     want("the seventh core", make(44, 6), 0xE201); return g_fails != 0;
 }
+static void address_operations(void) {   // an unknown one leaves the word alone and nobody waits or wakes
+    uint32_t word = 7; uint64_t a = (uint64_t)&word;
+    want("an unknown address wait", svc(0x34, a, 4, 8, 0, 0, 0), 0xF001); want("a negative one", svc(0x34, a, UINT32_MAX, 6, 0, 0, 0), 0xF001);
+    want("an unknown address signal", svc(0x35, a, 3, 7, 0, 0, 0), 0xF001); want("a negative one", svc(0x35, a, UINT32_MAX, 7, 0, 0, 0), 0xF001); want("the word", word, 7);
+    want("decrement and poll", svc(0x34, a, 1, 8, 0, 0, 0), 0xEA01); want("the word, one less", word, 6);
+    want("increment if equal", svc(0x35, a, 1, 6, 1, 0, 0), 0); want("the word, one more", word, 7);
+}
 int main(void) {
     alarm(30);
     pid_t six = fork(); int st = -1; if (!six) { int f = six_cores(); fflush(stdout); _exit(f); }
@@ -39,6 +46,7 @@ int main(void) {
     setenv("DM_NPDM_CORES", "0x7", 1); setenv("DM_NPDM_PRIO", "0xffffffff0000000", 1); setenv("DM_NPDM_MAIN", "45,1", 1);
     plat_slots_init(); guest_thread_init(); svc_thread_main_init();
 
+    address_operations();
     // The main thread is where the file puts it
     want("main thread's priority", (svc(0x0C, 0, SELF, 0, 0, 0, 0), R[1]), 45); masks(SELF, 1, 2);
     want("its core number", svc(0x10, 0, 0, 0, 0, 0, 0), 1);
