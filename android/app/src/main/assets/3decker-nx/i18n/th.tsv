@@ -6842,6 +6842,8 @@ More free memory (test)	หน่วยความจำว่างมาก�
 Only with "Fit in 32-bit memory" on, and only on phones short of 32-bit memory: moves part of the graphics memory out of the game's own, so the game has more left. Try it if sound is missing. Untested. Restart the game to apply.	ใช้ได้เฉพาะเมื่อเปิด ให้พอดีหน่วยความจำ 32 บิต และเฉพาะโทรศัพท์ที่หน่วยความจำ 32 บิตไม่พอ: ย้ายหน่วยความจำกราฟิกบางส่วนออกจากของเกม เพื่อให้เกมเหลือมากขึ้น ลองใช้ถ้าเสียงหาย ยังไม่ได้ทดสอบ รีสตาร์ตเกมเพื่อให้มีผล
 Blending fix	แก้การผสมสี
 Gives the game the second colour it blends some parts of the picture with. Untested. Turn it off if the picture looks worse or the game stops.	ให้สีที่สองที่เกมใช้ผสมบางส่วนของภาพ ยังไม่ได้ทดสอบ ปิดถ้าภาพแย่ลงหรือเกมหยุด
+Sign-in on the title screen	เลือกผู้เล่นที่หน้าชื่อเกม
+Lets the game choose the player on its title screen, as on the console. Turn it off only if the game does not get past that screen. Untested. Restart the game to apply.	ให้เกมเลือกผู้เล่นที่หน้าชื่อเกม เหมือนบนเครื่องคอนโซล ปิดเฉพาะเมื่อเกมไม่ผ่านหน้านั้น ยังไม่ได้ทดสอบ เริ่มเกมใหม่เพื่อให้มีผล
 Prepare shaders from gameplay	เตรียมเชเดอร์จากการเล่น
 Prepare programs learned from draws instead of all shader pairs. This avoids running out of memory at startup. New effects may pause the first time they appear. Restart the game to apply.	เตรียมเฉพาะเชเดอร์ที่เกมใช้แล้วตอนเล่น แทนทุกชุดที่เป็นไปได้ หน่วยความจำจึงไม่หมดตอนเริ่ม เอฟเฟกต์ใหม่อาจทำให้หยุดชั่วครู่เมื่อปรากฏครั้งแรก รีสตาร์ตเกมเพื่อให้มีผล
 Faster loading screens	หน้าจอโหลดเร็วขึ้น

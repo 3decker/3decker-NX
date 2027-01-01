@@ -1846,6 +1846,10 @@
    "console": "Switch 1",
    "name": "OCTOPATH TRAVELER 0"
   },
+  "010052A00B5D2000": {
+   "console": "Switch 1",
+   "name": "LEGO Harry Potter Collection"
+  },
   "010052A01E9C0000": {
    "console": "Switch 1",
    "name": "ASTLIBRA Revision GAIDEN"
@@ -3926,6 +3930,10 @@
    "console": "Switch 1",
    "name": "Kingdom: New Lands"
   },
+  "0100BDB01A0E6000": {
+   "console": "Switch 1",
+   "name": "EA SPORTS FC 24"
+  },
   "0100BDC00A664000": {
    "console": "Switch 1",
    "name": "KAMEN RIDER CLIMAX SCRAMBLE"
@@ -5528,6 +5536,45 @@
     "en": "Reports can say why the app itself stopped outside a game. They carry only the kind of reason Android gives and, if the app was not responding, which part of its code it was in. Nothing of your files, your games or other apps. You see it before sending and, if you do not attach the log, it is not sent. Not tested on a phone yet."
    },
    "area": "app"
+  },
+  {
+   "id": "2.1.8-perfil-lego-harry-potter-collection",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "010052A00B5D2000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.1 o la 1.0.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». No tenemos este juego: nunca ha corrido en esta app.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.1 ou a 1.0.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Não temos este jogo: ele nunca rodou neste app.",
+    "en": "It can now be prepared in the app, with update 1.0.1 or 1.0.2. We have not tested it on a phone yet: tell us how it goes with «Report this game». We do not have this game: it has never run in this app."
+   }
+  },
+  {
+   "id": "2.1.8-perfil-ea-sports-fc-24",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "0100BDB01A0E6000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.53.dd6d. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». No tenemos este juego: nunca ha corrido en esta app.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.53.dd6d. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Não temos este jogo: ele nunca rodou neste app.",
+    "en": "It can now be prepared in the app, with update 1.53.dd6d. We have not tested it on a phone yet: tell us how it goes with «Report this game». We do not have this game: it has never run in this app."
+   },
+   "reports": [
+    159
+   ]
   },
   {
    "id": "2.1.8-ocarina-mapa-segunda-pantalla",

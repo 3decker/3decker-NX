@@ -151,7 +151,7 @@ Not taken from nxnative, Switch 1:
   - DOOM (2016) (`0100416004C00000`): a-udp-socket-with-sock_nonblock-in-its-type-is-refused-offline, id-tech-glslc-programs-in-res-archives, subword-stores-into-halfword-aligned-storage-buffers
   - Clubhouse Games: 51 Worldwide Classics (`010047700D540000`): swipes-across-the-pictures-edge, a-controller-applet-that-does-not-take-handheld, maxwell-jump-tables-bounded-by-a-register, raw-global-memory-writes-in-another-shader-function
   - Sonic Frontiers (`01004AD014BF0000`): shaders-in-hedgehog-engine-2s-pacx-403-archives
-  - LEGO Harry Potter Collection (`010052A00B5D2000`): tt-games--double-eleven-datnx-gameplay-shaders-are-missing, depth-mode-reset-across-nvndeviceinitialize, uncompressed-pkdswitch-members
+  - LEGO Harry Potter Collection (`010052A00B5D2000`): tt-games--double-eleven-datnx-gameplay-shaders-are-missing, depth-mode-reset-across-nvndeviceinitialize, uncompressed-pkdswitch-members (taken 2027-01-01, the depth mode not checked)
   - Assassin's Creed The Ezio Collection (`0100670014482000`): a-program-of-a-multi-program-game-mounts-the-wrong-dlc, multi-program-applications-oeexecuteprogram, control-sections-and-code-areas-in-scimitar--anvil-forge-archives (taken 2026-12-28)
   - Super Mega Baseball 3 (`010067300E024000`): compute-writes-to-buffer-backed-linear-images-and-b2tq-snapshots, metalhead-phyreengine-mt--mtindex-shader-archives
   - Unrailed 2: Back on Track (`01006D00241E6000`): three-component-textures-rgb8--rgb16--rgb32, nvn-shader-caches-in-godot-4-resource-packs
@@ -380,7 +380,7 @@ Still out:
 - Aeterna Noctis's glow above 1x (Peanuts Native #3139): about 250 lines in the shared resolution scale; at 1x nothing changes.
 - FIFA 22's seven shaders with bindings chosen at run time: they need the translator, which would move the shader library of every game.
 - Absolum 1.23 (peanuts-kits #123): it loads another module list, and what that does to games already prepared was not worked out.
-- Asked for by players, with no profile in any project found: Kirby Fighters 2, Death Road to Canada, Record of Lodoss War: Deedlit in Wonder Labyrinth, Doki Doki Literature Club Plus, Harvest Moon: One World, GIGABASH, HUNTER×HUNTER NEN×IMPACT, EA SPORTS FC 24, PAW Patrol: On a Roll, Yet Another Zombie Survivors, Zumba Burn It Up, Devil May Cry 2, Trails of Cold Steel IV and WARRIORS OROCHI 4. nxnative keeps only a list of recorded pipelines for most of them, without build IDs or memory settings. Watch Dogs has no Switch release.
+- Asked for by players, with no profile in any project found: Kirby Fighters 2, Death Road to Canada, Record of Lodoss War: Deedlit in Wonder Labyrinth, Doki Doki Literature Club Plus, Harvest Moon: One World, GIGABASH, HUNTER×HUNTER NEN×IMPACT, PAW Patrol: On a Roll, Yet Another Zombie Survivors, Zumba Burn It Up, Devil May Cry 2, Trails of Cold Steel IV and WARRIORS OROCHI 4. nxnative keeps only a list of recorded pipelines for most of them, without build IDs or memory settings. Watch Dogs has no Switch release.
 - Switch 2 pipeline lists recorded by nxnative: their keys are Metal's and lack state that `vka_gkey` holds; the Switch 2 host here reads `vk_prewarm.bin` only.
 
 ## 2.0.4 (2026-12-29)
@@ -403,7 +403,7 @@ Still out:
 - Yu-Gi-Oh! Legacy of the Duelist (`010022400BE5A000`): OpenGL, and its speed follows the frame rate; two switches of nxnative's OpenGL window (`DM_GL_STRAY_SEMI`, `DM_GL_SWAP_INTERVAL`) had no equivalent here. Here since 2.1.4, untested: the first is done for every OpenGL game since 1.9.3, the second is the option `DM_GL_HALF_RATE`.
 - Cars 3 (`0100744001588000`): a reader of Octane's indexed ZIPs, and fence commands kept in the game's control memory, which is host work.
 - Ace Angler (`01007C50132C8000`): a reader of Unity bundles inside CRI CPK archives, whose type trees come from other files. That reader serves many games here, so it needs one of their dumps to prove nothing else changes.
-- LEGO Harry Potter Collection (`010052A00B5D2000`, two requests): a decoder of LZHAM, native code in the app, and a depth mode that outlives a second `nvnDeviceInitialize`.
+- LEGO Harry Potter Collection (`010052A00B5D2000`, two requests): a decoder of LZHAM, native code in the app, and a depth mode that outlives a second `nvnDeviceInitialize`. Here since 2.1.8 with the decoder, untested. So is EA SPORTS FC 24 (`0100BDB01A0E6000`), from ibuhs/FC24iOS, whose patches are MIT by its README.
 - Kingdom Come: Deliverance (`0100650018FE0000`, one request): a reader of its Oodle ZIPs, a 39-bit memory layout and host changes.
 - Wargroove (`01000F0002BB6000`) and Wargroove 2 (`0100AD401A2F0000`), one request each: their asset packs are encrypted with a key taken from the game's code. Not done here on purpose.
 - Sniper Elite V2 Remastered and Crypt Custodian (one request each), and the most asked for of the rest (FIFA 19, Attack on Titan 2, NARUTO Storm 2 and 4, EARTH DEFENSE FORCE 4.1, Capcom Fighting Collection 2): no open project has a profile. The build IDs, the module list and the memory layout can only be read from the game: a player's own survey is needed first.

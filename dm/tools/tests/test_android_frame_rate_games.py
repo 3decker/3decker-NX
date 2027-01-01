@@ -1490,6 +1490,8 @@ EXPECTED = {
     '0100FA30239FA000': ('Until Then (Japanese release)', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100FF1011870000': ('Depixtion (another edition)', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100FFA0093E8000': ('FIFA 19', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '010052A00B5D2000': ('LEGO Harry Potter Collection', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100BDB01A0E6000': ('EA SPORTS FC 24', 'target', '-', 'own,60,45,40,30,20,15', 'own,60,45,40,30,20,15', 'own,60,45,40,30,20,15', 'profile 30', '-'),
 }
 
 if __name__ == '__main__':

@@ -2472,10 +2472,19 @@ def tail_call(insl, j):
     # Nothing re-enters the frame's setup, or lands past the restore: the frame's end is what the proof rests on. A guard may skip a reload of x18 (Subnautica main+0x24f210 through x2)
     return not any(t < setup_end or insl[restore].address < t <= after_br for t in targets)
 
-def jump_bytes_far(insl, j):
+def jump_bytes_far(insl, j, straight=0):
     """The byte / halfword table form with its add further back (Octopath Traveler 0 main+0x37f9bc8: adr x18,#L; ldrb w0,[x17,x15]; add x18,x18,x0,lsl #2, then 17 register moves before br x18).
-    Up to 32 instructions back, and x18 must not change between the add and the br. Tried only where the 16-instruction search and the offset forms find nothing. Returns (base, width) or None"""
-    ctx = insl[max(0, j - 32):j]
+    Up to 32 instructions back, and x18 must not change between the add and the br. Tried only where the 16-instruction search and the offset forms find nothing. Returns (base, width) or None.
+    3DECKER-NX: straight: up to that many back, asked for right before the rewrite stops (EA SPORTS FC 24 1.0.0 main+0x1574468 has 162 vector instructions between the add and the br). The run
+    from the adr to the br must then be straight: no call or branch in it, and no direct branch of the function into it. After ibuhs/FC24iOS, patch 0002 (MIT)"""
+    ctx = insl[max(0, j - (straight or 32)):j]
+    if straight:
+        ka = next((k for k in range(len(ctx) - 1, -1, -1) if ctx[k].mnemonic == 'adr' and ctx[k].op_str.startswith('x18,')), None)
+        if ka is None: return None
+        ctx = ctx[ka:]; lo, hi = ctx[0].address, insl[j].address
+        def flow(p): return p.mnemonic in ('b', 'bl', 'br', 'blr', 'ret', 'cbz', 'cbnz', 'tbz', 'tbnz', 'svc', 'brk', 'udf') or p.mnemonic.startswith(('b.', 'bc.'))
+        if hi - lo != 4 * len(ctx) or any(flow(p) for p in ctx): return None
+        if any(p.mnemonic in ('b', 'bl', 'cbz', 'cbnz', 'tbz', 'tbnz') or p.mnemonic.startswith(('b.', 'bc.')) for p in insl if p.operands and p.operands[-1].type == ARM64_OP_IMM and lo < p.operands[-1].imm <= hi): return None
     for k in range(len(ctx) - 1, -1, -1):
         p = ctx[k]
         if p.mnemonic == 'add' and p.op_str.startswith('x18, x18,') and 'lsl #2' in p.op_str: break
@@ -2680,6 +2689,7 @@ def analyse_fn(fa, fb):
                         return any(lo < v < hi for v in loader_census.got_values(IMG).values())
                     if tail_call_proved(insl, j, *proved_ctx, why=refused, pointed=pointed):
                         tails.append(ins.address); print(f'br x18 {ins.address:x}: leaves its function, proved over it (tail_call_proved)'); continue
+                if not tgt and (far := jump_bytes_far(insl, j, straight=512)): jumps[ins.address] = far; continue   # 3DECKER-NX: EA SPORTS FC 24; last, so no module that was rewritten before changes
                 assert tgt, f'jump table {ins.address:x} ({"; ".join([proved[1].get(ins.address, "not a dispatch"), *refused])}; {" ".join(p.mnemonic for p in insl[max(0, j - 8):j + 4])}; {j} before, {len(insl) - j - 1} after)'   # the operation names, no operand: which form a report's module has
                 tabjumps[ins.address] = tgt; continue
             jumps[ins.address] = (base, width)

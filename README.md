@@ -703,6 +703,7 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | Until Then (Japanese release) | `0100FA30239FA000` | Another edition of a game already here (same program as `010019C023004000`), not tested yet in this app; update v458752 |
 | Depixtion (another edition) | `0100FF1011870000` | Another edition of a game already here (same program as `0100C9100FAE2000`), not tested yet in this app; update 1.5 |
 | FIFA 19 | `0100FFA0093E8000` | Our own profile, prepared on a PC and not tested yet on a phone; update 1.0.6 (v393216) only |
+| EA SPORTS FC 24 | `0100BDB01A0E6000` | Profile from [ibuhs/FC24iOS](https://github.com/ibuhs/FC24iOS) (45358c1d, by ibuhs; MIT), not tested yet in this app and never run on Android; update 1.53.dd6d (v131072). We do not have this game: it has never run in this app |
 
 <a id="games-183-nx"></a>
 Only run on a Mac (Switch 1):
@@ -1084,6 +1085,7 @@ Only run on a Mac (Switch 1):
 | Shantae: Risky's Revenge - Director's Cut | `0100ADA012370000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (5ddd359f, by seedds; MIT), not tested yet in this app and never run on Android; update 1.01 (v65536) |
 | Transistor | `0100BE500BEA2000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (df21d4ea, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.2 (v131072). It makes shaders when it starts: Prepare opens it once by itself to finish |
 | Space Marshals 3 | `0100FC10159EC000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (9bfceb43, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0) |
+| LEGO Harry Potter Collection | `010052A00B5D2000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (e693bb89, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.1 (v65536). We do not have this game: it has never run in this app |
 
 <a id="games-183-s2"></a>
 Only run on a Mac (Switch 2):
@@ -1619,7 +1621,7 @@ too.
 
 <!-- PEANUTS begin: the Supported games table, written by peanuts/scripts/games_catalog.py from peanuts/games.tsv, peanuts/release-titles.txt and the profiles. Edit peanuts/games.tsv, not this table -->
 
-This table has the 1187 Switch 1 games with a profile in Peanuts Native 0.2.2.1. A profile is how the app prepares a game, not a promise that it works: many of these games are untested. The [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) has what players report of each game. The count of Switch 1 profiles is 22 higher than this table's, because 22 of them are for another program of a game listed here. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
+This table has the 1189 Switch 1 games with a profile in Peanuts Native 0.2.2.1. A profile is how the app prepares a game, not a promise that it works: many of these games are untested. The [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) has what players report of each game. The count of Switch 1 profiles is 22 higher than this table's, because 22 of them are for another program of a game listed here. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
 
 | Game | Title ID | Game update | Companion | Brought by |
 |---|---|---|---|---|
@@ -1920,6 +1922,7 @@ This table has the 1187 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Dungeons of Dreadrock - The Dead King's Secret | `0100DC601B96E000` | 1.07 | No |  |
 | DUSK | `01007740160D4000` | 1.02 | No |  |
 | Dying Light Platinum Edition | `01008C8012920000` | 1.0.5 | No |  |
+| EA SPORTS FC 24 | `0100BDB01A0E6000` | 1.53.dd6d | No |  |
 | EA SPORTS FC 25 | `010054E01D878000` | 1.7e.e73a | No |  |
 | EA SPORTS FC 26 | `01004FF021942000` | 1.8b.4f9e | No |  |
 | EA Sports FC 27 | `0100C49025D3E000` | 1.8d.6523, 1.8d.f570, 1.8f.2caf | No | <a href="https://github.com/intermission88"><img src="https://img.shields.io/badge/intermission88-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="intermission88"></a> |
@@ -2107,6 +2110,7 @@ This table has the 1187 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | LEGO CITY UNDERCOVER | `010085500130A000` | 1.0.3 | No | <a href="https://github.com/intermission88"><img src="https://img.shields.io/badge/intermission88-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="intermission88"></a> |
 | LEGO® CITY UNDERCOVER | `01003A30012C0000` | 1.0.2 | No |  |
 | LEGO DC Super-Villains | `010070D009FEC000` | v0 | No |  |
+| LEGO Harry Potter Collection | `010052A00B5D2000` | 1.0.1, 1.0.2 | No |  |
 | LEGO® Horizon Adventures™ | `010073C01AF34000` | 1.4.0 | No |  |
 | LEGO® Jurassic World™ | `01001C100E772000` | 1.0.1 | No |  |
 | LEGO MARVEL Super Heroes | `01006F600FFC8000` | 1.0.1 | No | <a href="https://github.com/intermission88"><img src="https://img.shields.io/badge/intermission88-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="intermission88"></a> |

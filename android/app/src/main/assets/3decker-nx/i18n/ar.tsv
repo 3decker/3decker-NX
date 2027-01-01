@@ -6839,6 +6839,8 @@ More free memory (test)	ذاكرة حرة أكثر (اختبار)
 Only with "Fit in 32-bit memory" on, and only on phones short of 32-bit memory: moves part of the graphics memory out of the game's own, so the game has more left. Try it if sound is missing. Untested. Restart the game to apply.	فقط مع تفعيل «ملاءمة ذاكرة 32 بت»، وفقط على الهواتف التي تنقصها ذاكرة 32 بت: ينقل جزءًا من ذاكرة الرسوميات خارج ذاكرة اللعبة، فيبقى لها المزيد. جربه إذا كان الصوت مفقودًا. لم يُختبر. أعد تشغيل اللعبة للتطبيق.
 Blending fix	إصلاح مزج الألوان
 Gives the game the second colour it blends some parts of the picture with. Untested. Turn it off if the picture looks worse or the game stops.	يعطي اللعبة اللون الثاني الذي تمزج به بعض أجزاء الصورة. لم يُختبر. أوقفه إذا ساءت الصورة أو توقفت اللعبة.
+Sign-in on the title screen	اختيار اللاعب في شاشة العنوان
+Lets the game choose the player on its title screen, as on the console. Turn it off only if the game does not get past that screen. Untested. Restart the game to apply.	يتيح للعبة اختيار اللاعب في شاشة عنوانها، كما على الجهاز. أوقفه فقط إذا لم تتجاوز اللعبة تلك الشاشة. لم يُختبر. أعد تشغيل اللعبة للتطبيق.
 Prepare shaders from gameplay	تجهيز المظللات حسب اللعب
 Prepare programs learned from draws instead of all shader pairs. This avoids running out of memory at startup. New effects may pause the first time they appear. Restart the game to apply.	يجهّز فقط المظللات التي استخدمتها اللعبة أثناء اللعب، بدل كل التركيبات. بذلك لا تنفد الذاكرة عند بدء التشغيل. قد تسبب المؤثرات الجديدة توقفًا قصيرًا عند ظهورها أول مرة. أعد تشغيل اللعبة للتطبيق.
 Faster loading screens	شاشات تحميل أسرع

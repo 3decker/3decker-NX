@@ -137,6 +137,17 @@ HLE_FORCE("_ZN2nn2ro10LoadModuleEPNS0_6ModuleEPKvPvmib", "load an NRO rewritten 
 
 HLE_FORCE("_ZN2nn2ro8FinalizeEv", "Initialize opened no ldr:ro session", void, h_ro_Finalize, void) { }
 
+// 3DECKER-NX: a pointer in an NRO's data cleared right before its fini, for a module whose static destructors give back single blocks of a heap the game has reused by then. They check the
+// pointer first; the rest of the fini still runs (it returns the heap the next module needs). By the NRO's SHA-256, its first 16 hex digits. LEGO Harry Potter Collection, Years 1-4,
+// Quit To Launcher after a longer session: nro+0xe3db0 from the destructor nro+0x408480. Module, place and cause after ibuhs/LegoHarryPotterCollectioniOS, patch 0004 (MIT); not run here
+static const struct { uint64_t sha; uint32_t off; } k_fini_null[] = { { 0x5ef802d1b60be97eull, 0xd7db48 } };
+static void nro_fini_null(module_t *m) {
+    uint64_t v = 0; for (int i = 0; i < 8; i++) v = v << 8 | m->sha256[i];
+    for (unsigned k = 0; k < sizeof k_fini_null / sizeof *k_fini_null; k++) if (k_fini_null[k].sha == v && k_fini_null[k].off + 8ull <= m->size) {
+        *(uint64_t *)(m->base + k_fini_null[k].off) = 0;
+        LOG("ro::UnloadModule %s: the pointer at +%#x cleared before its fini", m->name, k_fini_null[k].off);
+    }
+}
 HLE_FORCE("_ZN2nn2ro12UnloadModuleEPNS0_6ModuleE", "unload an NRO: its fini, then out of the symbol lookups", void, h_ro_UnloadModule, void *mod) {
     ro_module *em = mod;
     if (em && em->module == &g_eos_module && em->state == 1) {
@@ -145,6 +156,7 @@ HLE_FORCE("_ZN2nn2ro12UnloadModuleEPNS0_6ModuleE", "unload an NRO: its fini, the
     }
     module_t *m = module_from(mod);
     if (!m || !m->loaded) { LOG("[RED] ro::UnloadModule: not a loaded module (%p)", mod); return; }
+    nro_fini_null(m);   // 3DECKER-NX
     if (m->fini) ((void (*)(void))(m->base + m->fini))();   // as RoModule::CallFini
     pthread_mutex_lock(&g_ro_mu);
     nro_unload(m);

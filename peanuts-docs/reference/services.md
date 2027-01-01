@@ -1677,3 +1677,18 @@ The collector also reads `.nrolz` containers, which Super Mario Sunshine 1.1.4 u
 - **Fix:** `hle_swkbd.c` now hooks the UTF-8 `InlineKeyboard` callbacks (`ikb_str_arg_u8`, converting the entered text to UTF-8) and `SetUtf8Mode`, tracks `has_words` in `SetUserWordInfo` / `UnsetUserWordInfo` behind the opt-in `game.tsv` key `ikb_word_guard` (`off` by default) so `released_due` only fires when words were actually registered for games that enable it, and supports an optional per-game `game.tsv` key `ikb_appear_delay` (`0` default = `1` tick, range `0..120`, overridden by `DM_SWKBD_INLINE_DELAY`) for games that need extra `Calc` ticks between `Appear` and the host input box.
 - **Found on:** Monster Hunter Stories 2: Wings of Ruin (`0100E21011446000`, `1.5.2`, profile in #1429).
 <!-- PEANUTS end -->
+
+### A title screen that waits for a sign-in for ever
+
+- **Symptom:** the title logo stays and no button does anything (EA SPORTS FC 24, by ibuhs's notes).
+- **Cause:** the game's control data has `startup_user_account` 0, so the console opens no user before the start, and the game waits for the event of its own sign-in. A host that gives a user to `account::TryOpenPreselectedUser` leaves nothing to sign in. The game also asks a name for a second controller's handle it never filled: answered, that user counts as signed in.
+- **Fix:** `DM_NO_PRESELECTED_USER=1`, the game's option (`dm/host/hle_account.c`): no preselected user, and 2124-0100 for the name of a Uid of no user. Off for every other game. After ibuhs/FC24iOS (MIT), which applies it by the control data and by a profile key.
+- **Found on:** [EA SPORTS FC 24](../../dm/games/0100BDB01A0E6000/README.md), not run here.
+- **Check:** `dm/host/tests/t_account.c`.
+
+### A game module's clean-up frees memory the game has reused
+
+- **Symptom:** LEGO Harry Potter Collection closed on **Quit To Launcher** after 16 minutes of Years 1–4, in the allocator of the module being unloaded (by ibuhs's notes, on an iPhone).
+- **Cause:** a static destructor of the NRO gives back a block whose memory the game has used again since. The destructors check the pool's pointer first.
+- **Fix:** `ro::UnloadModule` clears that pointer before the module's fini (`dm/host/hle_ro.c` `nro_fini_null`, by the NRO's SHA-256). The rest of the fini runs: it returns the heap the next module needs. After ibuhs/LegoHarryPotterCollectioniOS (MIT).
+- **Check:** `dm/tools/tests/test_nro_fini_null.py`; the game was not run here.

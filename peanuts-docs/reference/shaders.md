@@ -288,6 +288,14 @@ Finding, keying and translating shaders (`dm/gfx/tools/shader_split.py`, `dmsh_b
 - **Found on (version -12):** LEGO DC Super-Villains (`010070D009FEC000`): 8 archives, 13,959 shaders (13,498 from the DAT files, 461 in `main`).
 - **Version -7:** an older, little-endian index without `.CC40TAD` (LEGO Jurassic World). `dm/gfx/tools/ttv7.py` reads its `.nnx_shaders` members (stored or RFPK), and they are scanned as TT's serialized programs. Its RFPK differs from the one above in the long copy whose lowest op bit is set. From hidayat077/Polar (MIT); not run on a dump here.
 
+### Shaders in TT Games and Double Eleven's DATNX archives (LZHAM)
+
+- **Symptom:** the split of LEGO Harry Potter Collection finds the shaders of its modules and of its launcher, and none of the two games' own.
+- **Cause:** both games keep them in `.DATNX` archives whose chunks are packed with LZHAM, which Python has no decoder for; its launcher's `.pkdswitch` has members that are not compressed, which the walk over zlib streams passes by.
+- **Fix:** `dm/gfx/tools/ssr_datnx.py` reads the archives through `datnx.py`, with LZHAM's decompressor as `liblzham.so` (`lzham.py`; `android/ondevice/build.sh` `zbic` builds it, and the APK requires it). `ssr_pkd.py` reads a pack through the `.pkiswitch` beside it when the index fits the pack. A damaged resource costs only itself. After nxnative and NX 18 (MIT); LZHAM is public domain ([dm/third_party/lzham](../../dm/third_party/lzham/README.md)).
+- **Found on:** [LEGO Harry Potter Collection](../../dm/games/010052A00B5D2000/README.md), by nxnative. No file of the game was read here.
+- **Check:** `dm/tools/tests/test_split_datnx.py`: LZHAM's test streams, archives made for the test, damaged ones, and 3,000 broken streams that must stay inside their output.
+
 ### Gust's chunked zlib `.gz` files
 
 - **Symptom:** every frame black, the title screen included, while the game runs at full rate and draws (about 19,000 NVN calls a frame), with `[RED] shader … is not in the shader map` (26 keys in the first minute) and `program has no vertex shader`; the dumped shaders (`DM_NVN_SHDUMP`) match no file byte for byte, and some differ from a split shader only in the control section's compile information (+0x7d0), which is a sign of another GLSLC compile of the same source, not of a shared section.
