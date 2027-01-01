@@ -251,7 +251,7 @@ static void dynamic_resolution_tick(void) {
 // address into its type info (adrp / add of the record, then str into the type info just made by adrp / add), and the code that reads the settings asks the settings registry for the
 // instance with that type info in x1 and a cache word in x2 (adrp / add each, then bl), which keeps the instance's address. The instance holds its type info at +8, which checks the cache.
 // Both fields are written each frame they differ (the game may load its settings again), like the frame limits above
-static struct { int n; uint8_t *base; uint64_t ti, cache[8]; int ncache; uint32_t off_rate, off_max; } fb;
+static struct { int n; uint8_t *base; uint64_t ti, cache[8]; int ncache; uint32_t off_rate, off_max; int again; } fb;   // 3DECKER-NX: again: fb_again
 static int fb_name_at(uint8_t *base, uint64_t size, uint64_t p, const char *want) {   // p, a relocated pointer, points into the module at the string want
     uint64_t b = (uint64_t)(uintptr_t)base; size_t n = strlen(want);
     return p >= b && p - b + n + 1 <= size && !memcmp((const void *)(uintptr_t)p, want, n + 1);
@@ -261,6 +261,36 @@ static int64_t fb_pair(const uint32_t *t, uint64_t i, int reg) {   // the target
     if ((w & 0x9F000000u) != 0x90000000u || (int)(w & 31) != reg || (x & 0xFFC00000u) != 0x91000000u || (x & 31) != (uint32_t)reg || ((x >> 5) & 31) != (uint32_t)reg) return -1;
     int64_t imm = (int64_t)(((w >> 29) & 3) | (((w >> 5) & 0x7FFFF) << 2)); if (imm & (1 << 20)) imm -= 1 << 21;
     return (int64_t)((i * 4) & ~0xfffull) + imm * 4096 + ((x >> 10) & 0xfff);
+}
+// 3DECKER-NX: the lookup through a relocated slot (EA SPORTS FC 26 on Switch 2) after nxnative (seedds; 9a4d682b23; MIT, the notice is in NOTICE)
+static int64_t fb_adrp_page(uint32_t w, uint64_t pc) {
+    int64_t imm = (int64_t)(((w >> 29) & 3) | (((w >> 5) & 0x7FFFF) << 2)); if (imm & (1 << 20)) imm -= 1 << 21;
+    return (int64_t)(pc & ~0xfffull) + imm * 4096;
+}
+static int fb_data_slot(const module_t *m, int64_t off, uint64_t size) {
+    return m->data_off && off > 0 && !(off & 7) && (uint64_t)off >= m->data_off && (uint64_t)off + 8 <= size;
+}
+// With the registration in a constructor, the lookup loads x1 through a relocated pointer and still passes the cache in x2. Check the initialized type info
+// against the reflection record and require the readers to agree on the same type and cache. fb_tick also checks the cached instance before writing.
+static void fb_find_indirect_cache(const module_t *m, uint64_t size, uint64_t rec) {
+    const uint32_t *t = (const uint32_t *)m->base;
+    uint64_t base = (uintptr_t)m->base, ti = 0, cache = 0;
+    for (uint64_t i = 5; i + 1 < m->text_end / 4; i++) {
+        if ((t[i] & 0xffc003ffu) != 0xf9400021u || (t[i + 1] & 0xfc000000u) != 0x94000000u) continue;   // ldr x1, [x1, #lo]; bl
+        uint64_t k = i;
+        if ((t[k - 1] & 0xfffffc1fu) == 0xf9400000u) k--;   // optional ldr x0, [xR]
+        int64_t c = fb_pair(t, k - 2, 2);
+        if (!fb_data_slot(m, c, size) || (t[k - 4] & 0x9f00001fu) != 0x90000001u ||
+            (t[k - 3] & 0xffc00000u) != 0xf9400000u || (t[k - 3] & 31) == 1) continue;   // adrp x1; ldr xR; adrp/add x2
+        int64_t slot = fb_adrp_page(t[k - 4], (k - 4) * 4) + ((t[i] >> 10) & 0xfff) * 8;
+        if (!fb_data_slot(m, slot, size)) continue;
+        uint64_t key = *(const uint64_t *)(m->base + slot) - base;
+        if (key >= size || !fb_data_slot(m, key, size) || *(const uint64_t *)(m->base + key) != base + rec) continue;
+        if (ti && (ti != key || cache != (uint64_t)c)) return;
+        ti = key;
+        cache = (uint64_t)c;
+    }
+    if (ti) { fb.ti = ti; fb.cache[0] = cache; fb.ncache = 1; }
 }
 static void fb_find(void) {
     module_t *m = NULL; for (int i = 0; i < g_nmod; i++) if (!strcmp(g_mod[i].name, "main")) m = &g_mod[i];
@@ -291,8 +321,7 @@ static void fb_find(void) {
         int xt = (int)((st >> 5) & 31);
         for (uint64_t k = i >= 6 ? i - 6 : 0; k < i; k++) { int64_t ti = fb_pair(t, k, xt); if (ti > 0) fb.ti = (uint64_t)ti; }
     }
-    if (!fb.ti) { LOG("[RED] main: Frostbite's %s: its type info was not found; leaving the simulation rate", cls); return; }
-    for (uint64_t i = 8; i + 12 < nw && fb.ncache < 8; i++) {   // the readers: adrp / add x1 = type info, adrp / add x2 = cache word, near each other before a bl
+    for (uint64_t i = 8; fb.ti && i + 12 < nw && fb.ncache < 8; i++) {   // the readers: adrp / add x1 = type info, adrp / add x2 = cache word, near each other before a bl
         if (fb_pair(t, i, 1) != (int64_t)fb.ti) continue;
         for (uint64_t k = i - 8; k < i + 10; k++) {
             int64_t c = fb_pair(t, k, 2); if (c <= 0 || (uint64_t)c + 8 > m->size) continue;
@@ -301,7 +330,12 @@ static void fb_find(void) {
             break;
         }
     }
-    if (!fb.ncache) { LOG("[RED] main: Frostbite's %s: no settings lookup found; leaving the simulation rate", cls); return; }
+    if (!fb.ncache) fb_find_indirect_cache(m, size, rec);
+    if (!fb.ncache) {
+        if (fb.again++) LOG("[RED] main: Frostbite's %s: no settings lookup found; leaving the simulation rate", cls);
+        else LOG("main: Frostbite's %s: no settings lookup found yet; looked for again at the first present", cls);
+        return;
+    }
     fb.base = base; fb.n = 1;
     LOGQ(perf, "main: Frostbite %s at main+%#llx (ForceSimRate +%#x, MaxSimFps +%#x), type info main+%#llx, %d instance caches", cls, (unsigned long long)rec, fb.off_rate, fb.off_max,
         (unsigned long long)fb.ti, fb.ncache);
@@ -512,6 +546,9 @@ static void lock_find(void) {
     fb_find();
     sk_find();
 }
+// 3DECKER-NX: this form is recognized by what the class's constructor wrote, and the launcher's panel can ask for the limiters before it has run: a search that found the class but not
+// its lookup is done once more at the first present
+static void fb_again(void) { if (fb.again == 1 && !fb.n) fb_find(); }
 // Whether the host writes fps_target into an engine limiter of this main (a row for its build, NieR's frame interval, a target frame rate found by its readers, Unreal's variables or
 // fixed frame rate, Unity's frame rate, Monolith's interval, or Frostbite's simulation rate, found by name).
 // Without one, and without a frame step state page, nothing makes the game follow the cap, so the graphics layer keeps the game's own present interval (hle_nvn.c fps_present_cap):
@@ -1286,7 +1323,7 @@ void dm_fps_lock_tick(void) {
     static row_write_t saved[NROWS][2];
     if (state == -1) return;
     if (state == -2) {
-        pthread_once(&g_found, lock_find);
+        pthread_once(&g_found, lock_find); fb_again();
         if (!nrow && !nier && !fb.n && !uq.base && !sk.n && !ue_missing) { state = -1; return; }
         int t = dm_fps_target();
         if (t && ue_missing) LOG("[RED] main: Unreal %s not found by the rewriter (ue_cvar.py NAMES; game profile ue_fps_cvar): the game's own frame limit stays", ue_fps_cvar());

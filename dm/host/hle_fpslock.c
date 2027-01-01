@@ -234,7 +234,7 @@ static void dynamic_resolution_tick(void) {
 // address into its type info (adrp / add of the record, then str into the type info just made by adrp / add), and the code that reads the settings asks the settings registry for the
 // instance with that type info in x1 and a cache word in x2 (adrp / add each, then bl), which keeps the instance's address. The instance holds its type info at +8, which checks the cache.
 // Both fields are written each frame they differ (the game may load its settings again), like the frame limits above
-static struct { int n; uint8_t *base; uint64_t ti, cache[8]; int ncache; uint32_t off_rate, off_max; } fb;
+static struct { int n; uint8_t *base; uint64_t ti, cache[8]; int ncache; uint32_t off_rate, off_max; int again; uint64_t registry, reg_ptr; } fb;   // 3DECKER-NX: again: fb_again; registry, reg_ptr: fb_find_inline_registry, fb_find_reg
 static int fb_name_at(uint8_t *base, uint64_t size, uint64_t p, const char *want) {   // p, a relocated pointer, points into the module at the string want
     uint64_t b = (uint64_t)(uintptr_t)base; size_t n = strlen(want);
     return p >= b && p - b + n + 1 <= size && !memcmp((const void *)(uintptr_t)p, want, n + 1);
@@ -244,6 +244,143 @@ static int64_t fb_pair(const uint32_t *t, uint64_t i, int reg) {   // the target
     if ((w & 0x9F000000u) != 0x90000000u || (int)(w & 31) != reg || (x & 0xFFC00000u) != 0x91000000u || (x & 31) != (uint32_t)reg || ((x >> 5) & 31) != (uint32_t)reg) return -1;
     int64_t imm = (int64_t)(((w >> 29) & 3) | (((w >> 5) & 0x7FFFF) << 2)); if (imm & (1 << 20)) imm -= 1 << 21;
     return (int64_t)((i * 4) & ~0xfffull) + imm * 4096 + ((x >> 10) & 0xfff);
+}
+// 3DECKER-NX: the frame regulator, and the lookups of EA SPORTS FC 25 (inlined) and FC 26 on Switch 2 (through a relocated slot) after nxnative (seedds; 65b1523b76, e47ab90020, 9a4d682b23; MIT, the notice is in NOTICE)
+static int64_t fb_adrp_page(uint32_t w, uint64_t pc) {
+    int64_t imm = (int64_t)(((w >> 29) & 3) | (((w >> 5) & 0x7FFFF) << 2)); if (imm & (1 << 20)) imm -= 1 << 21;
+    return (int64_t)(pc & ~0xfffull) + imm * 4096;
+}
+static int fb_data_slot(const module_t *m, int64_t off, uint64_t size) {
+    return m->data_off && off > 0 && !(off & 7) && (uint64_t)off >= m->data_off && (uint64_t)off + 8 <= size;
+}
+// The offset of GameRenderSettings.Enable, which the code that sets the regulator tests first; 0: no such class
+static uint32_t fb_enable_off(uint8_t *base, uint64_t ro_off, uint64_t end, uint64_t size) {
+    static const char cls[] = "GameRenderSettings"; uint64_t b = (uint64_t)(uintptr_t)base;
+    const uint8_t *s = memmem(base + ro_off, (size_t)(end - ro_off), "\0GameRenderSettings\0", sizeof cls + 1); if (!s) return 0;
+    for (uint64_t o = (ro_off + 7) & ~7ull; o + 0x48 <= end; o += 8) {
+        if (*(uint64_t *)(base + o) != (uint64_t)(uintptr_t)(s + 1)) continue;
+        uint64_t fl = *(uint64_t *)(base + o + 0x40); if (fl < b || fl - b + 0x20 > size) continue;
+        for (uint64_t f = fl - b; f + 0x20 <= size; f += 0x20) {
+            uint64_t fn = *(uint64_t *)(base + f); if (fn < b || fn - b >= size) break;
+            if (fb_name_at(base, size, fn, "Enable")) return *(uint32_t *)(base + f + 0x10);
+        }
+    }
+    return 0;
+}
+static void fb_find_reg(const uint32_t *t, uint64_t nw, uint64_t mod_size, uint32_t en_off) {
+    if (!en_off || en_off >= 0x1000) return;
+    uint64_t found_ptr = 0, found_site = 0; int nfound = 0;
+    for (uint64_t i = 0; i < nw; i++) {
+        uint32_t w = t[i];
+        if ((w & 0xFFFFFFE0u) != 0x6F01F7C0u) continue;   // fmov vD.2d, #30.0
+        uint32_t vd = w & 31, st_want = 0x3C808000u | vd;   // stur qD, [xR, #8]
+        int has_en = 0;
+        for (uint64_t k = i >= 12 ? i - 12 : 0; k < i; k++)
+            if ((t[k] & 0xFFC00000u) == 0x39400000u && ((t[k] >> 10) & 0xFFFu) == en_off) { has_en = 1; break; }   // ldrb wW, [xS, #en_off]
+        if (!has_en) continue;
+        for (uint64_t j = i + 1; j < nw && j <= i + 8; j++) {
+            if ((t[j] & 0xFFFFFC1Fu) != st_want) continue;
+            uint32_t xr = (t[j] >> 5) & 31; if (xr == 31) continue;
+            int64_t ptr = -1;
+            for (uint64_t k = j; k-- > (j >= 10 ? j - 10 : 0) && ptr < 0; ) {
+                if ((t[k] & 0xFFC0001Fu) != (0xF9400000u | xr)) continue;   // ldr xR, [xB, #lo]
+                uint32_t xb = (t[k] >> 5) & 31, lo = ((t[k] >> 10) & 0xFFFu) * 8;
+                for (uint64_t p = k; p-- > (k >= 10 ? k - 10 : 0); ) {
+                    if ((t[p] & 0x9F00001Fu) != (0x90000000u | xb)) continue;   // adrp xB, page
+                    ptr = fb_adrp_page(t[p], p * 4) + (int64_t)lo;
+                    break;
+                }
+                break;
+            }
+            if (ptr <= 0 || (uint64_t)ptr + 8 > mod_size) continue;
+            if (!nfound) { found_ptr = (uint64_t)ptr; found_site = i * 4; nfound = 1; }
+            else if ((uint64_t)ptr != found_ptr) nfound++;
+            break;
+        }
+    }
+    if (nfound == 1) {
+        fb.reg_ptr = found_ptr;
+        LOG("main: Frostbite frame regulator at [main+%#llx]+0x8 (set at main+%#llx)", (unsigned long long)fb.reg_ptr, (unsigned long long)found_site);
+    } else if (nfound > 1) {
+        LOG("[RED] main: Frostbite frame regulator: %d globals found; leaving the frame regulator", nfound);
+    }
+}
+
+// With the registration in a constructor, the lookup loads x1 through a relocated pointer and still passes the cache in x2. Check the initialized type info
+// against the reflection record and require the readers to agree on the same type and cache. fb_tick also checks the cached instance before writing.
+static void fb_find_indirect_cache(const module_t *m, uint64_t size, uint64_t rec) {
+    const uint32_t *t = (const uint32_t *)m->base;
+    uint64_t base = (uintptr_t)m->base, ti = 0, cache = 0;
+    for (uint64_t i = 5; i + 1 < m->text_end / 4; i++) {
+        if ((t[i] & 0xffc003ffu) != 0xf9400021u || (t[i + 1] & 0xfc000000u) != 0x94000000u) continue;   // ldr x1, [x1, #lo]; bl
+        uint64_t k = i;
+        if ((t[k - 1] & 0xfffffc1fu) == 0xf9400000u) k--;   // optional ldr x0, [xR]
+        int64_t c = fb_pair(t, k - 2, 2);
+        if (!fb_data_slot(m, c, size) || (t[k - 4] & 0x9f00001fu) != 0x90000001u ||
+            (t[k - 3] & 0xffc00000u) != 0xf9400000u || (t[k - 3] & 31) == 1) continue;   // adrp x1; ldr xR; adrp/add x2
+        int64_t slot = fb_adrp_page(t[k - 4], (k - 4) * 4) + ((t[i] >> 10) & 0xfff) * 8;
+        if (!fb_data_slot(m, slot, size)) continue;
+        uint64_t key = *(const uint64_t *)(m->base + slot) - base;
+        if (key >= size || !fb_data_slot(m, key, size) || *(const uint64_t *)(m->base + key) != base + rec) continue;
+        if (ti && (ti != key || cache != (uint64_t)c)) return;
+        ti = key;
+        cache = (uint64_t)c;
+    }
+    if (ti) { fb.ti = ti; fb.cache[0] = cache; fb.ncache = 1; }
+}
+
+// Older Frostbite builds initialize the reflection record in place and inline the registry lookup. Match the type-info value used as the hash key, then walk
+// back through the lock call to the registry load. The initialized type info's first word must point to the reflected SimulationTimeSettings record.
+static void fb_find_inline_registry(const module_t *m, uint64_t size, uint64_t rec) {
+    const uint32_t *t = (const uint32_t *)m->base;
+    uint64_t nw = m->text_end / 4, registry = 0, type_info = 0;
+    for (uint64_t i = 7; i + 6 < nw; i++) {
+        uint32_t div = t[i + 3], count_load = t[i + 2], table_load = t[i + 4];
+        if ((div & 0xffe0fc00u) != 0x9ac00800u || (count_load & 0xfffffc00u) != 0xb9410000u) continue;
+        uint32_t type = (div >> 5) & 31, count = count_load & 31, index = div & 31;
+        uint32_t obj = (count_load >> 5) & 31, table = table_load & 31;
+        if (((div >> 16) & 31) != count || (table_load & 0xffffffe0u) != (0xf9407c00u | obj << 5) ||
+            t[i + 5] != (0x9b008000u | count << 16 | type << 10 | index << 5 | index) ||
+            t[i + 6] != (0xf8607800u | index << 16 | table << 5 | index)) continue;
+        int64_t ti = fb_pair(t, i, type);
+        if (!fb_data_slot(m, ti, size) || *(const uint64_t *)(m->base + ti) != (uint64_t)(uintptr_t)(m->base + rec)) continue;
+
+        uint32_t load = t[i - 4], lock = t[i - 3] & 31;
+        if ((load & 0xfffffc1fu) != (0xf9400000u | obj) || t[i - 3] != (0x91020000u | obj << 5 | lock) ||
+            t[i - 2] != (0xaa0003e0u | lock << 16) || (t[i - 1] & 0xfc000000u) != 0x94000000u) continue;
+        uint32_t slot_reg = (load >> 5) & 31;
+        int64_t slot = fb_pair(t, i - 6, slot_reg);
+        if (slot < 0 && (t[i - 5] & 0xffc00000u) == 0xb9400000u && (t[i - 5] & 31) != slot_reg)
+            slot = fb_pair(t, i - 7, slot_reg);
+        if (!fb_data_slot(m, slot, size)) continue;
+        if (registry && (registry != (uint64_t)slot || type_info != (uint64_t)ti)) return;
+        registry = (uint64_t)slot;
+        type_info = (uint64_t)ti;
+    }
+    if (!registry) return;
+    fb.registry = registry;
+    fb.ti = type_info;
+}
+
+// The older regulator setter loads its object from a materialized global, computes a scalar step, stores the two rate doubles, then stores that step to the same object.
+static void fb_find_inline_reg(const module_t *m, uint64_t size) {
+    const uint32_t *t = (const uint32_t *)m->base;
+    uint64_t nw = m->text_end / 4, found = 0, site = 0;
+    for (uint64_t i = 5; i + 3 < nw; i++) {
+        uint32_t mov = t[i], store = t[i + 1], div = t[i - 1], reg = (store >> 5) & 31;
+        if ((mov & 0xffffffe0u) != 0x6f01f7c0u || store != (0x3c808000u | reg << 5 | (mov & 31)) ||
+            (div & 0xffe0fc00u) != 0x1e201800u || (t[i + 3] & 0xffe0ffffu) != (0xbc206800u | reg << 5 | (div & 31)) ||
+            t[i - 3] != (0xf9400000u | reg << 5 | reg)) continue;
+        int64_t slot = fb_pair(t, i - 5, reg);
+        if (!fb_data_slot(m, slot, size)) continue;
+        if (found && found != (uint64_t)slot) return;
+        found = (uint64_t)slot;
+        site = i * 4;
+    }
+    if (found) {
+        fb.reg_ptr = found;
+        LOG("main: Frostbite frame regulator at [main+%#llx]+0x8 (set at main+%#llx)", (unsigned long long)found, (unsigned long long)site);
+    }
 }
 static void fb_find(void) {
     module_t *m = NULL; for (int i = 0; i < g_nmod; i++) if (!strcmp(g_mod[i].name, "main")) m = &g_mod[i];
@@ -274,8 +411,7 @@ static void fb_find(void) {
         int xt = (int)((st >> 5) & 31);
         for (uint64_t k = i >= 6 ? i - 6 : 0; k < i; k++) { int64_t ti = fb_pair(t, k, xt); if (ti > 0) fb.ti = (uint64_t)ti; }
     }
-    if (!fb.ti) { LOG("[RED] main: Frostbite's %s: its type info was not found; leaving the simulation rate", cls); return; }
-    for (uint64_t i = 8; i + 12 < nw && fb.ncache < 8; i++) {   // the readers: adrp / add x1 = type info, adrp / add x2 = cache word, near each other before a bl
+    for (uint64_t i = 8; fb.ti && i + 12 < nw && fb.ncache < 8; i++) {   // the readers: adrp / add x1 = type info, adrp / add x2 = cache word, near each other before a bl
         if (fb_pair(t, i, 1) != (int64_t)fb.ti) continue;
         for (uint64_t k = i - 8; k < i + 10; k++) {
             int64_t c = fb_pair(t, k, 2); if (c <= 0 || (uint64_t)c + 8 > m->size) continue;
@@ -284,16 +420,44 @@ static void fb_find(void) {
             break;
         }
     }
-    if (!fb.ncache) { LOG("[RED] main: Frostbite's %s: no settings lookup found; leaving the simulation rate", cls); return; }
+    if (!fb.ncache) fb_find_indirect_cache(m, size, rec);
+    if (!fb.ncache) {
+        fb_find_inline_registry(m, size, rec);
+        if (fb.registry) fb_find_inline_reg(m, size);
+        if (!fb.registry) {
+            if (fb.again++) LOG("[RED] main: Frostbite's %s: no settings lookup found; leaving the simulation rate", cls);
+            else LOG("main: Frostbite's %s: no settings lookup found yet; looked for again at the first present", cls);
+            return;
+        }
+        if (!fb.reg_ptr) { LOG("[RED] main: Frostbite's inlined settings lookup has no unique frame regulator; leaving the simulation rate"); return; }
+    }
     fb.base = base; fb.n = 1;
     LOG("main: Frostbite %s at main+%#llx (ForceSimRate +%#x, MaxSimFps +%#x), type info main+%#llx, %d instance caches", cls, (unsigned long long)rec, fb.off_rate, fb.off_max,
         (unsigned long long)fb.ti, fb.ncache);
+    if (fb.registry) LOG("main: Frostbite inlined settings registry at [main+%#llx]", (unsigned long long)fb.registry);
+    else fb_find_reg(t, nw, m->size, fb_enable_off(base, m->ro_off, end, size));
+}
+static uint64_t fb_lookup_inline(uint64_t ti) {
+    uint64_t object = 0, buckets = 0, node = 0, end = 0;
+    uint32_t count = 0;
+    if (!rd((uint64_t)(uintptr_t)(fb.base + fb.registry), &object, 8) || !object ||
+        !rd(object + 0xf8, &buckets, 8) || !buckets || !rd(object + 0x100, &count, 4) || !count || count > (1u << 20) ||
+        !rd(buckets + count * 8ull, &end, 8) || !rd(buckets + (ti % count) * 8, &node, 8)) return 0;
+    for (unsigned visited = 0; node && node != end && visited < 64; visited++) {
+        uint64_t entry[3];   // type-info key, instance, next node
+        if (!rd(node, entry, sizeof entry)) break;
+        if (entry[0] == ti) return entry[1];
+        node = entry[2];
+    }
+    return 0;
 }
 static void fb_tick(int target, const char *src) {
     static int nlog; uint64_t ti = (uint64_t)(uintptr_t)(fb.base + fb.ti);
-    for (int j = 0; j < fb.ncache; j++) {
+    for (int j = 0; j < (fb.registry ? 1 : fb.ncache); j++) {
         uint64_t inst = 0, tinfo = 0; int32_t rate; float max;
-        if (!rd((uint64_t)(uintptr_t)(fb.base + fb.cache[j]), &inst, sizeof inst) || !inst || !rd(inst + 8, &tinfo, sizeof tinfo) || tinfo != ti) continue;   // not made yet, or another word
+        if (fb.registry) inst = fb_lookup_inline(ti);
+        else if (!rd((uint64_t)(uintptr_t)(fb.base + fb.cache[j]), &inst, sizeof inst)) continue;
+        if (!inst || !rd(inst + 8, &tinfo, sizeof tinfo) || tinfo != ti) continue;   // not made yet, or another word
         if (!rd(inst + fb.off_rate, &rate, sizeof rate) || !rd(inst + fb.off_max, &max, sizeof max)) continue;
         if (rate != target) { int32_t *p = (int32_t *)(uintptr_t)(inst + fb.off_rate); dm_guest_write_prepare(p, sizeof *p); __atomic_store_n(p, target, __ATOMIC_RELAXED); }
         if (max != (float)target) { float w = (float)target, *p = (float *)(uintptr_t)(inst + fb.off_max); dm_guest_write_prepare(p, sizeof *p); __atomic_store_n((uint32_t *)p, *(uint32_t *)&w, __ATOMIC_RELAXED); }
@@ -326,8 +490,8 @@ static int ue_rows(const module_t *m, lock_t *out, int *missing) {
 }
 
 // The running main's engine limiters, found once: by the first present (dm_fps_lock_tick) or by the graphics layer's present cap, which may ask first (dm_fps_lock_engine, from the acquire)
-#define NROWS (NLOCKS + 4 + NSTEPS)   // 4: Unreal's three and the target rate
-static lock_t ue[3], target_lock, steps[NSTEPS > 0 ? NSTEPS : 1]; static const lock_t *rows[NROWS]; static int nrow, ue_missing; static uint8_t *base;
+#define NROWS (NLOCKS + 5 + NSTEPS)   // 5: Unreal's three, the target rate and Frostbite's regulator
+static lock_t ue[3], target_lock, fb_reg_lock, steps[NSTEPS > 0 ? NSTEPS : 1]; static const lock_t *rows[NROWS]; static int nrow, ue_missing; static uint8_t *base;
 static pthread_once_t g_found = PTHREAD_ONCE_INIT;
 static struct fpl_rows g_fpl; static lock_t prof_lock[FPL_MAX_ROWS];   // the profile's rows (lock_find): their names stay in g_fpl
 _Static_assert(FPL_FPS_F32 == FPS_F32 && FPL_VSYNCS_I32 == VSYNCS_I32 && FPL_MS_F32 == MS_F32 && FPL_FPS_I32 == FPS_I32 && FPL_TICKS_U32 == TICKS_U32 && FPL_SECS_F32 == SECS_F32 &&
@@ -399,6 +563,12 @@ static void skip_find(void) {   // both rows and the words, or neither row stays
     for (int r = 0; r < nrow; r++) if (rows[r]->kind != NRS_SKIP_U32 && rows[r]->kind != NRS_STATE_U32) rows[n++] = rows[r];
     nrow = n;
 }
+static void fb_reg_row(void) {   // 3DECKER-NX: the regulator found by its code, unless the profile's rows name it for this build
+    if (!fb.reg_ptr) return;
+    for (int r = 0; r < nrow; r++) if (rows[r]->kind == FPS_F64 && rows[r]->ptr_off == fb.reg_ptr) return;
+    fb_reg_lock = (lock_t){ "", "Frostbite frame regulator", fb.reg_ptr, 0x8, FPS_F64, 2, 0 };
+    base = fb.base; rows[nrow++] = &fb_reg_lock;
+}
 static void lock_find(void) {
     for (int i = 0; i < g_nmod; i++) if (!strcmp(g_mod[i].name, "main")) {
         int nl = fpl_parse(getenv("DM_FPS_LOCK_ROWS"), g_mod[i].build_id, &g_fpl);   // the profile's rows of this build, in the profile's order
@@ -419,8 +589,11 @@ static void lock_find(void) {
             rows[nrow++] = L; base = g_mod[i].base;
         }
     }
-    fb_find();
+    fb_find(); fb_reg_row();
 }
+// 3DECKER-NX: these two forms are recognized by what the class's constructor wrote, and the launcher's panel can ask for the limiters before it has run: a search that found the class but not
+// its lookup is done once more at the first present
+static void fb_again(void) { if (fb.again == 1 && !fb.n) { fb_find(); fb_reg_row(); } }
 // Whether the host writes fps_target into an engine limiter of this main (a row for its build, Unreal's variables or Frostbite's simulation rate, found by name).
 // Without one, and without a frame step state page, nothing makes the game follow the cap, so the graphics layer keeps the game's own present interval (hle_nvn.c fps_present_cap):
 // presenting at a cap the game does not step by runs a fixed-step game fast or slow (Tears of the Kingdom 1.4.2 at 2x with DM_FPS_TARGET=60)
@@ -941,7 +1114,7 @@ void dm_fps_lock_tick(void) {
     static uint32_t orig[NROWS][2]; static uint8_t have_orig[NROWS][2];   // what a row held before the host first wrote it: put back when the cap goes to 0 while the game runs
     if (state == -1) return;
     if (state == -2) {
-        lock_found();
+        lock_found(); fb_again();
         if (!nrow && !fb.n && !ue_missing) { state = -1; return; }
         int t = dm_fps_target();
         if (t && ue_missing) LOG("[RED] main: Unreal %s not found by the rewriter (ue_cvar.py NAMES; game profile ue_fps_cvar): the game's own frame limit stays", DM_GAME_UE_FPS_CVAR);
