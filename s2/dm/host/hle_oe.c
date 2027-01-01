@@ -443,8 +443,8 @@ int dm_auto_hold(void) {   // the game's own dynamic resolution: 0 left alone, 1
 // Mario Kart World's dynamic resolution keeps aiming at its own GPU time at 30: it moved nearly every frame between 1248 and 1920 pixels, and each move makes its targets again (23.7 fps;
 // 30.1 held, Adreno 750). At 30 a frame has twice the time, so the full size fits. A hot phone's GPU can need a little more (34.7 ms, 25 fps), and there the moving size is worse: 16 to 24 fps,
 // with the phone's free memory falling until Android closed the game. So the size goes back to the game, until the cap is left, only after OE_CAP_SLOW windows of play in a row with the
-// GPU's own time over OE_CAP_MS (20 fps: what the moving size gives).
-enum { OE_CAP_SLOW = 2, OE_CAP_MS = 50 };
+// GPU's own time over OE_CAP_MS. That is for a GPU far too slow for the full size: after 15 minutes at 45 C the Adreno 750 needed up to 50 ms, held, with its memory level.
+enum { OE_CAP_SLOW = 2, OE_CAP_MS = 70 };
 int dm_steps_cap30(void);   // hle_fpslock.c
 static _Atomic int g_cap_on = -1;   // (asked at every timestamp report, so the switches are read once)
 static _Atomic int g_cap_state;   // 0 not at the cap, 1 held, 2 given back
