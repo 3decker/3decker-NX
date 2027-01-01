@@ -7990,3 +7990,5 @@ Back up your saves first. The cheat stays off until you turn it on.	สำรอ
 Saves cannot be backed up while the game runs: stop the game and use Back up saves on its Saves tab first.	สำรองเซฟขณะเกมทำงานไม่ได้: หยุดเกมก่อน แล้วใช้ สำรองเซฟ ในแท็บ เซฟ
 Items you already have are usually fine. One you do not have yet, as when you visit a shop or get a Mega Stone, can end up in your bag in a way the game does not accept. Then the game closes each time it loads that save.	ไอเทมที่คุณมีอยู่แล้วมักไม่มีปัญหา แต่ไอเทมที่ยังไม่มี เช่น ตอนเข้าร้านค้าหรือได้เมก้าสโตน อาจเข้าไปอยู่ในกระเป๋าในสภาพที่เกมไม่ยอมรับ แล้วเกมจะปิดทุกครั้งที่โหลดเซฟนั้น
 No backup was made. Use Back up saves on the game's Saves tab.	ยังไม่ได้สำรองเซฟ ใช้ สำรองเซฟ ในแท็บ เซฟ ของเกม
+The other saves are in {}	เซฟอื่นอยู่ใน {}
+No room on the phone for:\n{}\n\nThe other saves are in {}	พื้นที่ในโทรศัพท์ไม่พอสำหรับ:\n{}\n\nเซฟอื่นอยู่ใน {}
