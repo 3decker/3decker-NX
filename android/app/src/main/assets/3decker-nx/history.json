@@ -6680,6 +6680,28 @@
    "area": "crash"
   },
   {
+   "id": "2.1.4-fc-26-switch-2-preparar",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0400C460219B2000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Preparar ya debería terminar su último paso: la app no encontraba los gráficos del juego porque están en otra carpeta y en otro formato. No hemos probado si el juego arranca.",
+    "pt": "Preparar já deve concluir a última etapa: o app não encontrava os gráficos do jogo porque estão em outra pasta e em outro formato. Ainda não testamos se o jogo abre.",
+    "en": "Prepare should now finish its last step: the app did not find the game's graphics because they are in another folder and another format. We have not tested whether the game starts."
+   },
+   "area": "consolas",
+   "reports": [
+    7530
+   ]
+  },
+  {
    "id": "2.1.4-espera-terminada-no-abre-switch2",
    "version": "2.1.4",
    "date": "-",

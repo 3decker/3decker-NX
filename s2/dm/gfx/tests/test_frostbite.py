@@ -42,8 +42,8 @@ def block(data, codec=0, stored=None):   # an item block: stored bytes as they a
     return struct.pack('>IBBH', len(data), codec, 0x70 | len(s) >> 16, len(s) & 0xffff) + s
 
 
-def vnvn(code, ctl):   # a CompiledBytecode resource: a 0x20-byte header, then the VNVN record (version 9, one register mapping in the first list)
-    head = b'VNVN' + struct.pack('<IHHI', 0, 9, 0, 0) + b'\0' + struct.pack('<H', 1) + bytes(4) + struct.pack('<HHHH', 0, 0, 0, 0)
+def vnvn(code, ctl, magic=b'VNVN', version=9):   # a CompiledBytecode resource: a 0x20-byte header, then the VNVN record (version 9, one register mapping in the first list)
+    head = magic + struct.pack('<IHHI', 0, version, 0, 0) + b'\0' + struct.pack('<H', 1) + bytes(4) + struct.pack('<HHHH', 0, 0, 0, 0)
     co = len(head) + 24; ko = co + len(code)
     rec = head + struct.pack('<4IQ', co, len(code), ko, len(ctl), 0) + code + ctl
     return bytes([5, 0, 8, 0]) + bytes(0x1c) + rec
@@ -100,7 +100,7 @@ class FrostbiteTests(unittest.TestCase):
         """EA SPORTS FC 27 1.0.0 alone (#4155): there is no Patch/, and walking it inside a .nup stopped the search with "no such file in the NUP\""""
         self.assertFalse(Path(self.root, 'Patch').exists())
         with self.nup() as rom:
-            self.assertEqual([re.split(r'[/\\]', p)[-1] for p in fb.tocs(rom)], ['test.toc'])
+            self.assertEqual([(plat, re.split(r'[/\\]', p)[-1]) for plat, p in fb.tocs(rom)], [('NX', 'test.toc')])
             self.assertEqual(sorted(fb.resources(rom, fb.COMPILED_BYTECODE).values()), sorted(fb.resources(self.root, fb.COMPILED_BYTECODE).values()))
 
     def test_name_hash(self):
@@ -122,6 +122,32 @@ class FrostbiteTests(unittest.TestCase):
         b = fb.read(d, off, stored, size, None)
         self.assertEqual(b, self.shader)
         self.assertEqual(fb.nvn_shader(b), (self.code, self.ctl))
+
+    def sprout(self):
+        """The test's RomFS as a Switch 2 game keeps it: Sprout in NX's place"""
+        Path(self.root, 'Data/NX').rename(Path(self.root, 'Data/Sprout'))
+
+    def test_a_switch_2_game(self):
+        """EA SPORTS FC 26 for Switch 2 (#7530): its tables and cas files are in Data/Sprout, and Prepare found no shader. The base game alone, loose and inside a .nup"""
+        want = list(fb.resources(self.root, fb.COMPILED_BYTECODE).items())
+        self.sprout(); self.assertFalse(Path(self.root, 'Patch').exists())
+        (k, v), = want; (cas, off, stored), = fb.resources(self.root, fb.COMPILED_BYTECODE)
+        self.assertEqual(Path(cas), Path(self.root, 'Data/Sprout/superbundlelayout/installpackage_00/cas_01.cas')); self.assertEqual((off, stored), k[1:])
+        with self.nup() as rom:
+            self.assertEqual([plat for plat, _ in fb.tocs(rom)], ['Sprout'])
+            self.assertEqual(list(fb.resources(rom, fb.COMPILED_BYTECODE).values()), [v])
+
+    def test_a_patch_table_that_names_a_cas_of_data(self):   # from seedds/nxnative a54b63a0
+        self.sprout(); r = Path(self.root); (r / 'Patch/Sprout').mkdir(parents=True)
+        (r / 'Data/Sprout/test.toc').rename(r / 'Patch/Sprout/test.toc')
+        (cas, _, _), = fb.resources(self.root, fb.COMPILED_BYTECODE)
+        self.assertEqual(Path(cas), r / 'Data/Sprout/superbundlelayout/installpackage_00/cas_01.cas')
+
+    def test_a_2nvn_record(self):   # from seedds/nxnative a54b63a0
+        code = bytes(0x200); ctl = bytearray(0xe0); struct.pack_into('<II', ctl, 0, 0x98761234, 0xc9); struct.pack_into('<I', ctl, 0x44, len(code))
+        b = vnvn(code, bytes(ctl), b'2NVN', 28)
+        self.assertEqual(fb.nvn_shader(b), (code, bytes(ctl)))
+        with self.assertRaisesRegex(ValueError, '2NVN record'): fb.nvn_shader(b[:-1])
 
     def test_decoded_blocks(self):   # codec 0x19 goes to the decoder with the block's raw size
         data = b'0123456789' * 10
