@@ -883,7 +883,7 @@ vka_shader *vka_shader_remap(vka_shader *s, uint64_t map) {
 static int dual_can(const vka_shader *s) {
     return s->e->stage == DMSH_VK_STAGE_FS && s->key == s->e->key && !V.qcom_old && vka_dual_shape(s->e->fout_mask, s->e->fout_types, s->e->uint_mask);
 }
-int vka_shader_dual_made(const vka_shader *s) { return VKA_ENV("DM_VK_DUAL_MAKE", 1) && dual_can(s); }
+int vka_shader_dual_made(const vka_shader *s) { return VKA_ENV("DM_VK_DUAL_MAKE", 0) && dual_can(s); }
 static const dmsh_vk_module *fs_module(const vka_shader *s, int variant, dmsh_vk_module *made) {
     const dmsh_vk_module *m = vka_shlib_module(s->lib, s->e, variant);
     if (m || variant != DMSH_VK_MOD_DUAL || !dual_can(s) || !(m = vka_shlib_module(s->lib, s->e, DMSH_VK_MOD_BASE))) return m;

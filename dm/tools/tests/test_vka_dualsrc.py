@@ -70,6 +70,11 @@ class DualSource(unittest.TestCase):
         for a, want in (((3, 0, 0), 1), ((1, 0, 0), 0), ((7, 0, 0), 0), ((3, 4, 0), 0), ((3, 0, 2), 0)):
             self.assertEqual(int(subprocess.run([str(self.exe), *map(str, a)], capture_output=True, text=True).stdout), want, a)
 
+    def test_on_for_the_two_games_and_off_for_the_others(self):
+        on = {p.parent.name for p in (REPO / 'dm/games').glob('*/game.tsv') if 'option.DM_VK_DUAL_MAKE=on' in p.read_text(encoding='utf-8')}
+        self.assertEqual(on, {'0100C56010FD8000', '010054E01D878000'})
+        for e in ('vk_android', 'vk_android_mali'): self.assertIn('VKA_ENV("DM_VK_DUAL_MAKE", 0)', (REPO / 'dm/gfx' / e / 'vka_shader.c').read_text(encoding='utf-8'))
+
     def test_both_engines_ask_for_it(self):
         for e in ('vk_android', 'vk_android_mali'):
             d = REPO / 'dm/gfx' / e; s = (d / 'vka_shader.c').read_text(encoding='utf-8'); dr = (d / 'vka_draw.c').read_text(encoding='utf-8')

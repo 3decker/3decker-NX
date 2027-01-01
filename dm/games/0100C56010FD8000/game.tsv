@@ -31,3 +31,8 @@ shader_note	Plants vs. Zombies: Battle for Neighborville shaders
 
 # 3DECKER-NX: its pixel shaders discard a fragment by the coverage mask, which the translator here does not give: without it surfaces are black
 shader_coverage_one	on
+
+# 3DECKER-NX: some of its pixel shaders blend with a second colour no table of this profile names (reports #5572, #5667; #6455, #7064): the host makes their module. Off for other games
+option	DM_VK_DUAL_MAKE	Blending fix	Gives the game the second colour it blends some parts of the picture with. Untested. Turn it off if the picture looks worse or the game stops.	live
+# peanuts-docs/reference/rendering.md, "A second blend source no list asked for": why it is on (not run on a phone)
+recommend	any	option.DM_VK_DUAL_MAKE=on
