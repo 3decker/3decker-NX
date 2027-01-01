@@ -438,7 +438,7 @@ public final class Lang {
         java.util.List<Integer> ends = new ArrayList<>();
         java.util.regex.Matcher x = SENTENCE.matcher(l);
         while (x.find()) ends.add(x.end());
-        if (ends.isEmpty() || ends.size() > 6 || !ENGLISH.matcher(l).find()) return null;
+        if (ends.isEmpty() || ends.size() > 10 || !ENGLISH.matcher(l).find()) return null;
         ends.add(l.length());
         StringBuilder b = new StringBuilder();
         int from = 0;
@@ -458,7 +458,7 @@ public final class Lang {
 
     /** A small word only English has: a text already in the player's language (every layout walks those too, the history's included) is not tried sentence by sentence, which took 6 times as long as the rest of text() */
     private static final java.util.regex.Pattern ENGLISH = java.util.regex.Pattern.compile("\\b(?:[Tt]he|[Tt]his|[Tt]hat|[Tt]hey|[Ii]t|[Ii]ts|[Yy]ou|[Yy]our|with|of|to|and|or|from|is|are|was|be|not|goes|builds|waits?)\\b");
-    private static final java.util.regex.Pattern SENTENCE = java.util.regex.Pattern.compile("[.!?] (?=\\p{Lu})");
+    private static final java.util.regex.Pattern SENTENCE = java.util.regex.Pattern.compile("[.!?] (?=[\\p{Lu}0-9])");
 
     private static String sentence(String s, Map<String, String> m) {
         String e = m.get(s);
@@ -567,6 +567,9 @@ public final class Lang {
                 if (e == null && g.startsWith("about ")) e = pattern(g, m);   // 3DECKER-NX: "It takes about 1 hour 5 minutes."
                 if (e == null && g.startsWith(" ")) { String v = m.get(g.substring(1)); if (v != null) e = " " + v; }   // 3DECKER-NX: "The build stopped.{}": a note after its space
                 if (e == null && !g.equals(l)) e = ProgressWords.text(g, k -> { String v = m.get(k); return v != null ? v : k.matches("still working.*|.*\\d.*") ? pattern(k, m) : null; });   // 3DECKER-NX: "Stopped at {}. Tap Resume…"
+                if (e == null && i > 1 && i == to.length - 1 && !g.equals(l) && g.endsWith(".") && ((boolean[]) p[3])[i - 1] && prose(g)) {   // 3DECKER-NX: "{} is ready to play. {}": the sentences after it, when all are known
+                    e = sentences(g, m); if (e == null) e = sentence(g, m);
+                }
                 if (e == null) { e = g; if (i <= x.groupCount() && !((boolean[]) p[3])[i - 1] && prose(g)) { fits = false; break; } }
                 b.append(arabic ? ArabicText.isolate(e) : e).append(to[i]);
             }

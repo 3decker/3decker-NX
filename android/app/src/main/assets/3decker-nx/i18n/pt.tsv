@@ -7198,3 +7198,46 @@ A Switch 2 game: these folders are for Switch 1 games. Open the Switch 2 section
 One of its game files could not be read while its shaders were collected, so something may be missing from the picture. You can play it. If you notice it, please send a report.	Não foi possível ler um dos arquivos do jogo ao reunir os shaders, então pode faltar algo na imagem. Você pode jogar. Se notar, envie um relatório.
 {} of its game files could not be read while its shaders were collected, so something may be missing from the picture. You can play it. If you notice it, please send a report.	Não foi possível ler {} arquivos do jogo ao reunir os shaders, então pode faltar algo na imagem. Você pode jogar. Se notar, envie um relatório.
 No log is sent with it.	Nenhum registro é enviado.
+Handheld turns off this game's motion moves.	O modo Portátil desativa os gestos de movimento deste jogo.
+Its start was cut short, so some of its shaders may be missing. Tap Prepare again to make the rest.	A inicialização dele foi interrompida antes do fim, então podem faltar alguns shaders. Toque em Preparar de novo para fazer o resto.
+{} of the shaders it makes while it runs were not made in the build, so some effects may not show.	Faltam {} dos shaders que o jogo cria enquanto roda, então alguns efeitos podem não aparecer.
+The game closes by itself while its shaders are collected, so some may be missing. Preparing it again would end the same way; the next app version tries once more.	O jogo fecha sozinho enquanto os shaders são reunidos, então podem faltar alguns. Preparar de novo terminaria do mesmo jeito; a próxima versão do app tenta mais uma vez.
+{} of its shaders were not found in its game files. If its screen stays black, please send a report.	Não foram encontrados {} dos shaders nos arquivos do jogo. Se a tela ficar preta, envie um relatório.
+{} of its {} shaders could not be made, so some effects may not show. Its build log lists them.	Não foi possível fazer {} dos {} shaders, então alguns efeitos podem não aparecer. O log da preparação diz quais são.
+Finishing graphics setup stopped with {} shaders still missing, so some text or graphics may not show.	A configuração gráfica final parou quando ainda faltavam {} shaders, então alguns textos ou gráficos podem não aparecer.
+Finishing graphics setup stopped before it got any of the {} shaders it needs.	A configuração gráfica final parou antes de obter qualquer um dos {} shaders de que precisa.
+The app could not read your keys. Add them again in Settings › Console, then tap Retry.	O app não conseguiu ler suas chaves. Adicione-as de novo em Configurações › Console e toque em Tentar de novo.
+The game's update file is missing.	O arquivo de atualização do jogo não foi encontrado.
+The game's base NSP/XCI file is missing.	O arquivo NSP/XCI base do jogo não foi encontrado.
+The game's build folder cannot be reached. Connect its storage again, or pick another Build destination, then tap Retry.	Não é possível acessar a pasta onde o jogo é preparado. Conecte o armazenamento dela de novo, ou escolha outro Destino da preparação, e toque em Tentar de novo.
+Installing the dual-screen companion stopped. {} is ready to play without it. Tap Retry to try the companion again.	A instalação da tela complementar parou. {} está pronto para jogar sem ela. Toque em Tentar de novo para tentar instalar outra vez.
+A mod is being installed, changed or deleted now. Try again when that has ended.	Um mod está sendo instalado, alterado ou apagado agora. Tente de novo quando isso terminar.
+Docked is 1080p and runs below 60 fps on some devices.	No modo Dock a imagem é 1080p e, em alguns aparelhos, fica abaixo de 60 fps.
+Docked is 1080p and dips below 60 fps on some devices.	No modo Dock a imagem é 1080p e, em alguns aparelhos, cai às vezes abaixo de 60 fps.
+Docked is 1080p; the course editor's touch controls need handheld.	No modo Dock a imagem é 1080p; os controles de toque do editor de fases precisam do modo Portátil.
+Docked: the game may ask for a TV latency check first (press A on every fourth beat).	Dock: o jogo pode pedir antes um teste de atraso da TV (aperte A a cada quarta batida).
+Its update file beside it were not taken in: a game built from a dump folder has only what the folder holds. To play with them, build the game from its NSP or XCI together with them.	O arquivo de atualização que estava ao lado não foi incluído: um jogo preparado de uma pasta de dump só tem o que há na pasta. Para jogar com ele, prepare o jogo a partir do NSP ou XCI junto com esse arquivo.
+Its DLC files beside it were not taken in: a game built from a dump folder has only what the folder holds. To play with them, build the game from its NSP or XCI together with them.	Os arquivos de DLC que estavam ao lado não foram incluídos: um jogo preparado de uma pasta de dump só tem o que há na pasta. Para jogar com eles, prepare o jogo a partir do NSP ou XCI junto com esses arquivos.
+Its update and DLC files beside it were not taken in: a game built from a dump folder has only what the folder holds. To play with them, build the game from its NSP or XCI together with them.	Os arquivos de atualização e DLC que estavam ao lado não foram incluídos: um jogo preparado de uma pasta de dump só tem o que há na pasta. Para jogar com eles, prepare o jogo a partir do NSP ou XCI junto com esses arquivos.
+Built with an unsigned build kit.	Preparado com um kit de preparação sem assinatura.
+Built with a build kit that is not checked.	Preparado com um kit de preparação não verificado.
+Built with the previous build kit. The newer one could not be downloaded.	Preparado com o kit de preparação anterior. Não foi possível baixar o mais novo.
+It plays from one .nup because it holds other games too, which playing its NSP directly leaves out.	Ele roda a partir de um único .nup porque também traz outros jogos, que ficariam de fora ao jogar o NSP diretamente.
+It plays from one .nup of about {} because it holds other games too, which playing its NSP directly leaves out.	Ele roda a partir de um único .nup de cerca de {} porque também traz outros jogos, que ficariam de fora ao jogar o NSP diretamente.
+It took {}, and {} game file were kept from before.	Levou {}, e foi aproveitado de antes: {} arquivo do jogo.
+It took {}, and {} game files were kept from before.	Levou {}, e foi aproveitado de antes: {} arquivos do jogo.
+It took {}, and {} part of the game's code were kept from before.	Levou {}, e foi aproveitado de antes: {} parte do código do jogo.
+It took {}, and {} part of the game's code and {} game file were kept from before.	Levou {}, e foi aproveitado de antes: {} parte do código do jogo e {} arquivo do jogo.
+It took {}, and {} part of the game's code and {} game files were kept from before.	Levou {}, e foi aproveitado de antes: {} parte do código do jogo e {} arquivos do jogo.
+It took {}, and {} parts of the game's code were kept from before.	Levou {}, e foi aproveitado de antes: {} partes do código do jogo.
+It took {}, and {} parts of the game's code and {} game file were kept from before.	Levou {}, e foi aproveitado de antes: {} partes do código do jogo e {} arquivo do jogo.
+It took {}, and {} parts of the game's code and {} game files were kept from before.	Levou {}, e foi aproveitado de antes: {} partes do código do jogo e {} arquivos do jogo.
+It took {}, and {} shaders were kept from before.	Levou {}, e foi aproveitado de antes: {} shaders.
+It took {}, and {} shaders and {} game file were kept from before.	Levou {}, e foi aproveitado de antes: {} shaders e {} arquivo do jogo.
+It took {}, and {} shaders and {} game files were kept from before.	Levou {}, e foi aproveitado de antes: {} shaders e {} arquivos do jogo.
+It took {}, and {} shaders and {} part of the game's code were kept from before.	Levou {}, e foi aproveitado de antes: {} shaders e {} parte do código do jogo.
+It took {}, and {} shaders, {} part of the game's code and {} game file were kept from before.	Levou {}, e foi aproveitado de antes: {} shaders, {} parte do código do jogo e {} arquivo do jogo.
+It took {}, and {} shaders, {} part of the game's code and {} game files were kept from before.	Levou {}, e foi aproveitado de antes: {} shaders, {} parte do código do jogo e {} arquivos do jogo.
+It took {}, and {} shaders and {} parts of the game's code were kept from before.	Levou {}, e foi aproveitado de antes: {} shaders e {} partes do código do jogo.
+It took {}, and {} shaders, {} parts of the game's code and {} game file were kept from before.	Levou {}, e foi aproveitado de antes: {} shaders, {} partes do código do jogo e {} arquivo do jogo.
+It took {}, and {} shaders, {} parts of the game's code and {} game files were kept from before.	Levou {}, e foi aproveitado de antes: {} shaders, {} partes do código do jogo e {} arquivos do jogo.

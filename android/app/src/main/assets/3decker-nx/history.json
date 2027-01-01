@@ -5802,6 +5802,23 @@
    ]
   },
   {
+   "id": "2.1.7-avisos-en-su-idioma",
+   "version": "2.1.7",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "arreglado",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Varios avisos que salían en inglés ya están en los siete idiomas: lo que dice la app al terminar de preparar un juego (shaders que pueden faltar, cuánto tardó), por qué se detuvo, y las notas del modo de consola de cinco juegos.",
+    "pt": "Vários avisos que apareciam em inglês agora estão nos sete idiomas: o que o app diz ao terminar de preparar um jogo (shaders que podem faltar, quanto demorou), por que parou, e as notas do modo do console de cinco jogos.",
+    "en": "Several notices that showed in English are now in the seven languages: what the app says when a game has been prepared (shaders that may be missing, how long it took), why it stopped, and the console mode notes of five games."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.7-assassins-creed-3-pagina-de-inicio",
    "version": "2.1.7",
    "date": "-",

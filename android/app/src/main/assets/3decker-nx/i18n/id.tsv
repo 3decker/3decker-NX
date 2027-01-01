@@ -7292,3 +7292,46 @@ A Switch 2 game: these folders are for Switch 1 games. Open the Switch 2 section
 One of its game files could not be read while its shaders were collected, so something may be missing from the picture. You can play it. If you notice it, please send a report.	Satu file game tidak bisa dibaca saat shadernya dikumpulkan, jadi mungkin ada yang hilang dari gambar. Game tetap bisa dimainkan. Kalau Anda melihatnya, kirim laporan.
 {} of its game files could not be read while its shaders were collected, so something may be missing from the picture. You can play it. If you notice it, please send a report.	{} file game tidak bisa dibaca saat shadernya dikumpulkan, jadi mungkin ada yang hilang dari gambar. Game tetap bisa dimainkan. Kalau Anda melihatnya, kirim laporan.
 No log is sent with it.	Tidak ada log yang dikirim bersamanya.
+Handheld turns off this game's motion moves.	Handheld mematikan gerakan sensor di game ini.
+Its start was cut short, so some of its shaders may be missing. Tap Prepare again to make the rest.	Proses mulainya terhenti lebih awal, jadi sebagian shader mungkin kurang. Ketuk Siapkan ulang untuk membuat sisanya.
+{} of the shaders it makes while it runs were not made in the build, so some effects may not show.	{} shader yang dibuat game saat berjalan belum dibuat, jadi sebagian efek mungkin tidak tampil.
+The game closes by itself while its shaders are collected, so some may be missing. Preparing it again would end the same way; the next app version tries once more.	Game menutup sendiri saat shadernya dikumpulkan, jadi sebagian mungkin kurang. Menyiapkannya lagi akan berakhir sama; versi aplikasi berikutnya akan mencoba sekali lagi.
+{} of its shaders were not found in its game files. If its screen stays black, please send a report.	{} shader tidak ditemukan di file game. Kalau layarnya tetap hitam, kirim laporan.
+{} of its {} shaders could not be made, so some effects may not show. Its build log lists them.	{} dari {} shadernya tidak bisa dibuat, jadi sebagian efek mungkin tidak tampil. Daftarnya ada di log persiapan.
+Finishing graphics setup stopped with {} shaders still missing, so some text or graphics may not show.	Penyelesaian setup grafis berhenti saat {} shader masih kurang, jadi sebagian teks atau grafis mungkin tidak tampil.
+Finishing graphics setup stopped before it got any of the {} shaders it needs.	Penyelesaian setup grafis berhenti sebelum mendapat satu pun dari {} shader yang diperlukan.
+The app could not read your keys. Add them again in Settings › Console, then tap Retry.	Aplikasi tidak bisa membaca key kamu. Tambahkan lagi di Pengaturan › Konsol, lalu ketuk Ulangi.
+The game's update file is missing.	File pembaruan game tidak ditemukan.
+The game's base NSP/XCI file is missing.	File NSP/XCI dasar game tidak ditemukan.
+The game's build folder cannot be reached. Connect its storage again, or pick another Build destination, then tap Retry.	Folder persiapan game tidak bisa diakses. Sambungkan lagi penyimpanannya, atau pilih Tujuan persiapan lain, lalu ketuk Ulangi.
+Installing the dual-screen companion stopped. {} is ready to play without it. Tap Retry to try the companion again.	Pemasangan companion layar ganda berhenti. {} siap dimainkan tanpanya. Ketuk Ulangi untuk mencoba companion lagi.
+A mod is being installed, changed or deleted now. Try again when that has ended.	Sebuah mod sedang dipasang, diubah, atau dihapus. Coba lagi setelah selesai.
+Docked is 1080p and runs below 60 fps on some devices.	Docked memakai 1080p dan berjalan di bawah 60 fps di beberapa perangkat.
+Docked is 1080p and dips below 60 fps on some devices.	Docked memakai 1080p dan kadang turun di bawah 60 fps di beberapa perangkat.
+Docked is 1080p; the course editor's touch controls need handheld.	Docked memakai 1080p; kontrol sentuh editor level memerlukan Handheld.
+Docked: the game may ask for a TV latency check first (press A on every fourth beat).	Docked: game mungkin meminta tes latensi TV dulu (tekan A di setiap ketukan keempat).
+Its update file beside it were not taken in: a game built from a dump folder has only what the folder holds. To play with them, build the game from its NSP or XCI together with them.	File pembaruan di sebelahnya tidak disertakan: game yang disiapkan dari folder dump hanya berisi isi folder itu. Untuk bermain dengannya, siapkan game dari NSP atau XCI bersama file itu.
+Its DLC files beside it were not taken in: a game built from a dump folder has only what the folder holds. To play with them, build the game from its NSP or XCI together with them.	File DLC di sebelahnya tidak disertakan: game yang disiapkan dari folder dump hanya berisi isi folder itu. Untuk bermain dengannya, siapkan game dari NSP atau XCI bersama file-file itu.
+Its update and DLC files beside it were not taken in: a game built from a dump folder has only what the folder holds. To play with them, build the game from its NSP or XCI together with them.	File pembaruan dan DLC di sebelahnya tidak disertakan: game yang disiapkan dari folder dump hanya berisi isi folder itu. Untuk bermain dengannya, siapkan game dari NSP atau XCI bersama file-file itu.
+Built with an unsigned build kit.	Disiapkan dengan kit persiapan tanpa tanda tangan.
+Built with a build kit that is not checked.	Disiapkan dengan kit persiapan yang belum diperiksa.
+Built with the previous build kit. The newer one could not be downloaded.	Disiapkan dengan kit persiapan sebelumnya. Yang lebih baru tidak bisa diunduh.
+It plays from one .nup because it holds other games too, which playing its NSP directly leaves out.	Game ini dimainkan dari satu .nup karena berisi game lain juga, yang tidak ikut kalau NSP-nya dimainkan langsung.
+It plays from one .nup of about {} because it holds other games too, which playing its NSP directly leaves out.	Game ini dimainkan dari satu .nup sekitar {} karena berisi game lain juga, yang tidak ikut kalau NSP-nya dimainkan langsung.
+It took {}, and {} game file were kept from before.	Butuh {}, dan yang dipakai lagi dari sebelumnya: {} file game.
+It took {}, and {} game files were kept from before.	Butuh {}, dan yang dipakai lagi dari sebelumnya: {} file game.
+It took {}, and {} part of the game's code were kept from before.	Butuh {}, dan yang dipakai lagi dari sebelumnya: {} bagian kode game.
+It took {}, and {} part of the game's code and {} game file were kept from before.	Butuh {}, dan yang dipakai lagi dari sebelumnya: {} bagian kode game dan {} file game.
+It took {}, and {} part of the game's code and {} game files were kept from before.	Butuh {}, dan yang dipakai lagi dari sebelumnya: {} bagian kode game dan {} file game.
+It took {}, and {} parts of the game's code were kept from before.	Butuh {}, dan yang dipakai lagi dari sebelumnya: {} bagian kode game.
+It took {}, and {} parts of the game's code and {} game file were kept from before.	Butuh {}, dan yang dipakai lagi dari sebelumnya: {} bagian kode game dan {} file game.
+It took {}, and {} parts of the game's code and {} game files were kept from before.	Butuh {}, dan yang dipakai lagi dari sebelumnya: {} bagian kode game dan {} file game.
+It took {}, and {} shaders were kept from before.	Butuh {}, dan yang dipakai lagi dari sebelumnya: {} shader.
+It took {}, and {} shaders and {} game file were kept from before.	Butuh {}, dan yang dipakai lagi dari sebelumnya: {} shader dan {} file game.
+It took {}, and {} shaders and {} game files were kept from before.	Butuh {}, dan yang dipakai lagi dari sebelumnya: {} shader dan {} file game.
+It took {}, and {} shaders and {} part of the game's code were kept from before.	Butuh {}, dan yang dipakai lagi dari sebelumnya: {} shader dan {} bagian kode game.
+It took {}, and {} shaders, {} part of the game's code and {} game file were kept from before.	Butuh {}, dan yang dipakai lagi dari sebelumnya: {} shader, {} bagian kode game dan {} file game.
+It took {}, and {} shaders, {} part of the game's code and {} game files were kept from before.	Butuh {}, dan yang dipakai lagi dari sebelumnya: {} shader, {} bagian kode game dan {} file game.
+It took {}, and {} shaders and {} parts of the game's code were kept from before.	Butuh {}, dan yang dipakai lagi dari sebelumnya: {} shader dan {} bagian kode game.
+It took {}, and {} shaders, {} parts of the game's code and {} game file were kept from before.	Butuh {}, dan yang dipakai lagi dari sebelumnya: {} shader, {} bagian kode game dan {} file game.
+It took {}, and {} shaders, {} parts of the game's code and {} game files were kept from before.	Butuh {}, dan yang dipakai lagi dari sebelumnya: {} shader, {} bagian kode game dan {} file game.
