@@ -1,0 +1,9 @@
+games	-
+area	consolas
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Cambio en Wii U para juegos que cambian su propio código mientras corren: puede evitar cierres en Mario Party 10 y Wii U Party. No lo hemos probado en un teléfono.
+pt	Mudança no Wii U para jogos que alteram o próprio código enquanto rodam: pode evitar fechamentos em Mario Party 10 e Wii U Party. Ainda não testamos em um celular.
+en	Change on Wii U for games that change their own code while they run: it may avoid crashes in Mario Party 10 and Wii U Party. Not tested on a phone yet.
+source	Cemu 922f61793c, 934329f93a and f38c013b18 (MPL-2.0); needs a rebuilt Wii U library

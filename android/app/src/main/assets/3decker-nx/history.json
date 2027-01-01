@@ -5083,6 +5083,23 @@
    }
   },
   {
+   "id": "2.1.4-wiiu-codigo-cambiado",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Cambio en Wii U para juegos que cambian su propio código mientras corren: puede evitar cierres en Mario Party 10 y Wii U Party. No lo hemos probado en un teléfono.",
+    "pt": "Mudança no Wii U para jogos que alteram o próprio código enquanto rodam: pode evitar fechamentos em Mario Party 10 e Wii U Party. Ainda não testamos em um celular.",
+    "en": "Change on Wii U for games that change their own code while they run: it may avoid crashes in Mario Party 10 and Wii U Party. Not tested on a phone yet."
+   },
+   "area": "consolas"
+  },
+  {
    "id": "2.1.4-version-0100e95004038000",
    "version": "2.1.4",
    "date": "-",
