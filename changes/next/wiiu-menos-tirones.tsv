@@ -1,0 +1,9 @@
+games	-
+area	consolas
+kind	rendimiento
+status	en prueba
+tier	todas
+es	Menos tirones en Wii U desde la segunda vez que abres un juego: aprovecha mejor lo que ya preparó. La primera vez después de actualizar lo prepara de nuevo y puede ir a tirones un rato. Aún no lo hemos probado en un teléfono.
+pt	Menos travadas no Wii U a partir da segunda vez que você abre um jogo: ele aproveita melhor o que já preparou. Na primeira vez depois de atualizar, ele prepara tudo de novo e pode travar um pouco. Ainda não testamos em um celular.
+en	Less stutter on Wii U from the second time you open a game: it makes better use of what it already prepared. The first time after updating it prepares it again and may stutter for a while. Not tested on a phone yet.
+source	Fractal 69ac8320 (MPL-2.0); android/wiiulib/fixes-217/01-pipeline-state.patch; needs a rebuilt Wii U library

@@ -1,0 +1,25 @@
+NOT APPLIED. From https://github.com/dfdx047/Fractal commit b385304f73eac71473beb5d3c9200231f3e495cd by dfdx047, MPL-2.0
+Here: a part of it, to be measured on a phone first
+
+diff --git a/src/Cafe/OS/libs/coreinit/coreinit_Thread.cpp b/src/Cafe/OS/libs/coreinit/coreinit_Thread.cpp
+index b61d4e7a..12e5fdf8 100644
+--- a/src/Cafe/OS/libs/coreinit/coreinit_Thread.cpp
++++ b/src/Cafe/OS/libs/coreinit/coreinit_Thread.cpp
+@@ -15,7 +15,7 @@
+ 
+ #include "util/helpers/helpers.h"
+ 
+-#ifdef __arm64__
++#if defined(__arm64__) || defined(__aarch64__)
+ #if defined(__clang__)
+ #include <arm_acle.h>
+ #elif defined(_MSC_VER)
+@@ -29,7 +29,7 @@ void enableFlushDenormalsToZero()
+ {
+ #if defined(ARCH_X86_64)
+ 	_mm_setcsr(_mm_getcsr() | 0x8000);
+-#elif defined(__arm64__)
++#elif defined(__arm64__) || defined(__aarch64__)
+ #if defined(__clang__)
+ 	__arm_wsr64("fpcr", __arm_rsr64("fpcr") | (1 << 24));
+ #elif defined(__GNUC__)

@@ -1,0 +1,32 @@
+NOT APPLIED. From https://github.com/dfdx047/Fractal commit 9893cf72808dc29389d114d698cfd132171cf6f5 by dfdx047, MPL-2.0
+Here: a part of it, to be measured on a phone first
+
+diff --git a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanPipelineCompiler.cpp b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanPipelineCompiler.cpp
+index a6d1f352..6a6d3f32 100644
+--- a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanPipelineCompiler.cpp
++++ b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanPipelineCompiler.cpp
+@@ -9,6 +9,9 @@
+ #include "util/helpers/helpers.h"
+ #include "util/helpers/Serializer.h"
+ #include "Cafe/HW/Latte/Common/RegisterSerializer.h"
++#if defined(__ANDROID__)
++#include <unistd.h>
++#endif
+ 
+ /* rects emulation */
+ 
+@@ -1157,6 +1160,14 @@ void PipelineCompiler::CompileThreadPool_Start()
+ 
+ 	numCompileThreads = std::min(numCompileThreads, 8u); // cap at 8
+ 
++#if defined(__ANDROID__)
++	// few fast cores on a phone, and the driver's compiler gains little from more threads: one under 6 GB of RAM, else two
++	{
++		const uint64 ramBytes = (uint64)sysconf(_SC_PHYS_PAGES) * (uint64)sysconf(_SC_PAGE_SIZE);
++		numCompileThreads = std::min(numCompileThreads, ramBytes < 6ull * 1024 * 1024 * 1024 ? 1u : 2u);
++	}
++#endif
++
+ 	for (uint32_t i = 0; i < numCompileThreads; i++)
+ 	{
+ 		s_compileThreads.emplace_back(compilePipeline_thread, i);

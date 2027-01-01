@@ -1,0 +1,206 @@
+From https://github.com/dfdx047/Fractal commit 8ea62197136840f433189cc2ea89b214e19e1ce1 by dfdx047, MPL-2.0
+Here: without the lines of a feature that 0.5 lacks
+
+diff --git a/src/Cafe/OS/libs/coreinit/coreinit_Scheduler.cpp b/src/Cafe/OS/libs/coreinit/coreinit_Scheduler.cpp
+index bb310778..adc036c1 100644
+--- a/src/Cafe/OS/libs/coreinit/coreinit_Scheduler.cpp
++++ b/src/Cafe/OS/libs/coreinit/coreinit_Scheduler.cpp
+@@ -1,6 +1,10 @@
+ #include "Cafe/OS/common/OSCommon.h"
+ #include "coreinit_Scheduler.h"
+ 
++// accessed only from the TLS_WORKAROUND_NOINLINE functions below: a PPC thread's fiber can resume on another host
++// thread, and code inlined into a caller would keep using the thread pointer read before the switch. On Android the
++// library is dlopen'ed (dynamic TLS, per-thread offsets), so that stale pointer plus the new offset is a wild address:
++// Pokken Tournament crashed in __FSUpdateQueue -> FSUnlockMutex -> __OSLockScheduler when leaving a menu
+ thread_local sint32 s_schedulerLockCount = 0;
+ 
+ #if BOOST_OS_WINDOWS
+@@ -11,7 +15,7 @@ CRITICAL_SECTION s_csSchedulerLock;
+ pthread_mutex_t s_ptmSchedulerLock;
+ #endif
+ 
+-void __OSLockScheduler(void* obj)
++TLS_WORKAROUND_NOINLINE void __OSLockScheduler(void* obj)
+ {
+ #if BOOST_OS_WINDOWS
+ 	EnterCriticalSection(&s_csSchedulerLock);
+@@ -22,12 +26,12 @@ void __OSLockScheduler(void* obj)
+ 	cemu_assert_debug(s_schedulerLockCount <= 1); // >= 2 should not happen. Scheduler lock does not allow recursion
+ }
+ 
+-bool __OSHasSchedulerLock()
++TLS_WORKAROUND_NOINLINE bool __OSHasSchedulerLock()
+ {
+ 	return s_schedulerLockCount > 0;
+ }
+ 
+-bool __OSTryLockScheduler(void* obj)
++TLS_WORKAROUND_NOINLINE bool __OSTryLockScheduler(void* obj)
+ {
+ 	bool r;
+ #if BOOST_OS_WINDOWS
+@@ -43,7 +47,7 @@ bool __OSTryLockScheduler(void* obj)
+ 	return false;
+ }
+ 
+-void __OSUnlockScheduler(void* obj)
++TLS_WORKAROUND_NOINLINE void __OSUnlockScheduler(void* obj)
+ {
+ 	s_schedulerLockCount--;
+ 	cemu_assert_debug(s_schedulerLockCount >= 0);
+diff --git a/src/Cafe/OS/libs/coreinit/coreinit_Thread.cpp b/src/Cafe/OS/libs/coreinit/coreinit_Thread.cpp
+index 7c7571f6..b61d4e7a 100644
+--- a/src/Cafe/OS/libs/coreinit/coreinit_Thread.cpp
++++ b/src/Cafe/OS/libs/coreinit/coreinit_Thread.cpp
+@@ -75,8 +75,14 @@ namespace coreinit
+ 
+ 	bool g_isMulticoreMode;
+ 
+-	thread_local uint32 t_assignedCoreIndex;
+-	thread_local Fiber* t_schedulerFiber;
++	// a PPC thread's fiber can resume on another host thread: read these only through the TLS_WORKAROUND_NOINLINE
++	// accessors, so the thread pointer is never one read before a Fiber::Switch (see s_schedulerLockCount)
++	thread_local uint32 t_assignedCoreIndexTLS;
++	thread_local Fiber* t_schedulerFiberTLS;
++	TLS_WORKAROUND_NOINLINE static uint32 __OSAssignedCoreIndex() { return t_assignedCoreIndexTLS; }
++	TLS_WORKAROUND_NOINLINE static void __OSSetAssignedCoreIndex(uint32 coreIndex) { t_assignedCoreIndexTLS = coreIndex; }
++	TLS_WORKAROUND_NOINLINE static Fiber* __OSSchedulerFiber() { return t_schedulerFiberTLS; }
++	TLS_WORKAROUND_NOINLINE static void __OSSetSchedulerFiber(Fiber* fiber) { t_schedulerFiberTLS = fiber; }
+ 
+ 	struct OSHostThread
+ 	{
+@@ -1286,8 +1292,8 @@ namespace coreinit
+ 	// this is necessary since we can't block in __OSThreadSwitchToNext() (__OSStoreThread + thread switch must happen inside same scheduler lock)
+ 	void __OSThreadCoreIdle(void* unusedParam)
+ 	{
+-		bool isMainCore = g_isMulticoreMode == false || t_assignedCoreIndex == 1;
+-		sint32 coreIndex = t_assignedCoreIndex;
++		bool isMainCore = g_isMulticoreMode == false || __OSAssignedCoreIndex() == 1;
++		sint32 coreIndex = __OSAssignedCoreIndex();
+ 		__OSUnlockScheduler();
+ 		while (true)
+ 		{
+@@ -1311,9 +1317,9 @@ namespace coreinit
+ 			else
+ 			{
+ 				// wait for semaphore (only in multicore mode)
+-				g_coreRunQueueThreadCount[t_assignedCoreIndex].waitUntilNonZero();
++				g_coreRunQueueThreadCount[__OSAssignedCoreIndex()].waitUntilNonZero();
+ 				if (!sSchedulerActive.load(std::memory_order::relaxed))
+-					Fiber::Switch(*t_schedulerFiber); // switch back to original thread to exit
++					Fiber::Switch(*__OSSchedulerFiber()); // switch back to original thread to exit
+ 			}
+ 		}
+ 	}
+@@ -1326,7 +1332,7 @@ namespace coreinit
+         cemu_assert_debug(hostThread);
+ 
+ 		//if (ppcInterpreterCurrentInstance)
+-		//	debug_printf("Core %d store thread %08x (t = %d)\n", hostThread->ppcInstance.sprNew.UPIR, memory_getVirtualOffsetFromPointer(hostThread->thread), t_assignedCoreIndex);
++		//	debug_printf("Core %d store thread %08x (t = %d)\n", hostThread->ppcInstance.sprNew.UPIR, memory_getVirtualOffsetFromPointer(hostThread->thread), __OSAssignedCoreIndex());
+ 
+ 		// store context of current thread
+ 		__OSStoreThread(OSGetCurrentThread(), &hostThread->ppcInstance);
+@@ -1335,14 +1341,14 @@ namespace coreinit
+ 		if (!sSchedulerActive.load(std::memory_order::relaxed))
+ 		{
+ 			__OSUnlockScheduler();
+-			Fiber::Switch(*t_schedulerFiber); // switch back to original thread entry for it to exit
++			Fiber::Switch(*__OSSchedulerFiber()); // switch back to original thread entry for it to exit
+ 		}
+ 		// choose core
+ 		static uint32 _coreCounter = 0;
+ 
+ 		sint32 coreIndex;
+ 		if (g_isMulticoreMode)
+-			coreIndex = t_assignedCoreIndex;
++			coreIndex = __OSAssignedCoreIndex();
+ 		else
+ 		{
+ 			coreIndex = _coreCounter;
+@@ -1350,12 +1356,12 @@ namespace coreinit
+ 		}
+ 
+ 		// if main thread then dont forget to do update checks
+-		bool isMainThread = g_isMulticoreMode == false || t_assignedCoreIndex == 1;
++		bool isMainThread = g_isMulticoreMode == false || __OSAssignedCoreIndex() == 1;
+ 
+ 		// find next thread to run
+ 		// for main thread we force switching to the idle loop since it calls __OSCheckSystemEvents()
+ 		if(isMainThread)
+-			Fiber::Switch(*g_idleLoopFiber[t_assignedCoreIndex]);
++			Fiber::Switch(*g_idleLoopFiber[__OSAssignedCoreIndex()]);
+ 		else if (OSThread_t* nextThread = __OSGetNextRunableThread(coreIndex))
+ 		{
+ 			cemu_assert_debug(nextThread->state == OSThread_t::THREAD_STATE::STATE_RUNNING);
+@@ -1363,11 +1369,11 @@ namespace coreinit
+ 		}
+ 		else
+ 		{
+-			Fiber::Switch(*g_idleLoopFiber[t_assignedCoreIndex]);
++			Fiber::Switch(*g_idleLoopFiber[__OSAssignedCoreIndex()]);
+ 		}
+ 
+ 		cemu_assert_debug(__OSHasSchedulerLock());	
+-		cemu_assert_debug(g_isMulticoreMode == false || hostThread->selectedCore == t_assignedCoreIndex);
++		cemu_assert_debug(g_isMulticoreMode == false || hostThread->selectedCore == __OSAssignedCoreIndex());
+ 
+ 		// received next time slice, load self again
+ 		__OSLoadThread(hostThread->m_thread, &hostThread->ppcInstance, hostThread->selectedCore);
+@@ -1429,7 +1435,7 @@ namespace coreinit
+ 	void OSSchedulerCoreEmulationThread(void* _assignedCoreIndex)
+ 	{
+ 		SetThreadName(fmt::format("OSSched[core={}]", (uintptr_t)_assignedCoreIndex).c_str());
+-		t_assignedCoreIndex = (sint32)(uintptr_t)_assignedCoreIndex;
++		__OSSetAssignedCoreIndex((sint32)(uintptr_t)_assignedCoreIndex);
+ 
+ 		enableFlushDenormalsToZero();
+ 
+@@ -1448,13 +1454,13 @@ namespace coreinit
+ 		}
+ #endif
+ 
+-		t_schedulerFiber = Fiber::PrepareCurrentThread();
++		__OSSetSchedulerFiber(Fiber::PrepareCurrentThread());
+ 
+ 		// create scheduler idle fiber and switch to it
+-		g_idleLoopFiber[t_assignedCoreIndex] = new Fiber(__OSThreadCoreIdle, nullptr, nullptr);
++		g_idleLoopFiber[__OSAssignedCoreIndex()] = new Fiber(__OSThreadCoreIdle, nullptr, nullptr);
+ 		cemu_assert_debug(PPCInterpreter_getCurrentInstance() == nullptr);
+ 		__OSLockScheduler();
+-		Fiber::Switch(*g_idleLoopFiber[t_assignedCoreIndex]);
++		Fiber::Switch(*g_idleLoopFiber[__OSAssignedCoreIndex()]);
+ 		// returned from scheduler loop, exit thread
+ 		cemu_assert_debug(!__OSHasSchedulerLock());
+ 	}
+diff --git a/src/util/Fiber/FiberFContext.cpp b/src/util/Fiber/FiberFContext.cpp
+index 75c59e44..bb785599 100644
+--- a/src/util/Fiber/FiberFContext.cpp
++++ b/src/util/Fiber/FiberFContext.cpp
+@@ -31,13 +31,14 @@ Fiber::~Fiber()
+ 		free(m_stackPtr);
+ }
+ 
+-Fiber* Fiber::PrepareCurrentThread(void* privateData)
++// sCurrentFiber is only touched in these functions, never inlined into callers: see s_schedulerLockCount
++TLS_WORKAROUND_NOINLINE Fiber* Fiber::PrepareCurrentThread(void* privateData)
+ {
+ 	sCurrentFiber = new Fiber(privateData);
+ 	return sCurrentFiber;
+ }
+ 
+-void Fiber::Switch(Fiber& targetFiber)
++TLS_WORKAROUND_NOINLINE void Fiber::Switch(Fiber& targetFiber)
+ {
+ 	if (&targetFiber == sCurrentFiber)
+ 		return;
+@@ -49,7 +50,7 @@ void Fiber::Switch(Fiber& targetFiber)
+ 	thisFiber->m_prevFiber->m_context = transfer.fctx;
+ }
+ 
+-void* Fiber::GetFiberPrivateData()
++TLS_WORKAROUND_NOINLINE void* Fiber::GetFiberPrivateData()
+ {
+ 	return sCurrentFiber->m_privateData;
+ }

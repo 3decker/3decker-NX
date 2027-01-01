@@ -1,0 +1,124 @@
+From https://github.com/danielcamilo1/cemu-plus commit c44f90c1254fee60289ae69a5de77e4946d8b0db by danielcamilo1, MPL-2.0
+Here: as it is; also in Fractal as c35755ec
+
+diff --git a/src/Cafe/OS/libs/coreinit/coreinit_Atomic.cpp b/src/Cafe/OS/libs/coreinit/coreinit_Atomic.cpp
+index accce552..66f54355 100644
+--- a/src/Cafe/OS/libs/coreinit/coreinit_Atomic.cpp
++++ b/src/Cafe/OS/libs/coreinit/coreinit_Atomic.cpp
+@@ -1,5 +1,6 @@
+ #include "Cafe/OS/common/OSCommon.h"
+ #include <atomic>
++#include <mutex>
+ #include "coreinit_Atomic.h"
+ 
+ namespace coreinit
+@@ -47,8 +48,54 @@ namespace coreinit
+ 
+ 	/* 64bit atomic operations */
+ 
++	// the Wii U CPU has no 64bit atomic instructions, so these work on any 4 byte aligned value and games rely on it
++	// (Star Fox Zero does). 64bit atomic instructions on ARM64 fault when the value isn't 8 byte aligned,
++	// so those values are updated under a lock instead
++	static std::mutex s_unalignedAtomic64Mutex;
++
++	static bool IsAligned64(std::atomic<uint64be>* mem)
++	{
++		return ((uintptr_t)mem & 7) == 0;
++	}
++
++	static uint64be UnalignedLoad64(std::atomic<uint64be>* mem)
++	{
++		uint64be value;
++		memcpy(&value, (void*)mem, sizeof(value));
++		return value;
++	}
++
++	static void UnalignedStore64(std::atomic<uint64be>* mem, uint64be value)
++	{
++		memcpy((void*)mem, &value, sizeof(value));
++	}
++
++	// replaces the value with what op returns for it and returns the previous value
++	template<typename TOp>
++	static uint64 UnalignedUpdate64(std::atomic<uint64be>* mem, TOp op)
++	{
++		std::scoped_lock lock(s_unalignedAtomic64Mutex);
++		uint64be previousValue = UnalignedLoad64(mem);
++		UnalignedStore64(mem, op(previousValue));
++		return previousValue;
++	}
++
++	static bool UnalignedCompareAndSwap64(std::atomic<uint64be>* mem, uint64 compareValue, uint64 swapValue, uint64be* previousValue)
++	{
++		std::scoped_lock lock(s_unalignedAtomic64Mutex);
++		uint64be currentValue = UnalignedLoad64(mem);
++		if (previousValue)
++			*previousValue = currentValue;
++		if (currentValue != compareValue)
++			return false;
++		UnalignedStore64(mem, swapValue);
++		return true;
++	}
++
+ 	uint64 OSSwapAtomic64(std::atomic<uint64be>* mem, uint64 newValue)
+ 	{
++		if (!IsAligned64(mem))
++			return UnalignedUpdate64(mem, [&](uint64be) -> uint64be { return newValue; });
+ 		uint64be _newValue = newValue;
+ 		uint64be previousValue = mem->exchange(_newValue);
+ 		return previousValue;
+@@ -61,11 +108,18 @@ namespace coreinit
+ 
+ 	uint64 OSGetAtomic64(std::atomic<uint64be>* mem)
+ 	{
++		if (!IsAligned64(mem))
++		{
++			std::scoped_lock lock(s_unalignedAtomic64Mutex);
++			return UnalignedLoad64(mem);
++		}
+ 		return mem->load();
+ 	}
+ 
+ 	uint64 OSAddAtomic64(std::atomic<uint64be>* mem, uint64 adder)
+ 	{
++		if (!IsAligned64(mem))
++			return UnalignedUpdate64(mem, [&](uint64be value) -> uint64be { return value + adder; });
+ 		uint64be knownValue;
+ 		while (true)
+ 		{
+@@ -79,6 +133,8 @@ namespace coreinit
+ 
+ 	uint64 OSAndAtomic64(std::atomic<uint64be>* mem, uint64 val)
+ 	{
++		if (!IsAligned64(mem))
++			return UnalignedUpdate64(mem, [&](uint64be value) -> uint64be { return value & val; });
+ 		uint64be knownValue;
+ 		while (true)
+ 		{
+@@ -92,6 +148,8 @@ namespace coreinit
+ 
+ 	uint64 OSOrAtomic64(std::atomic<uint64be>* mem, uint64 val)
+ 	{
++		if (!IsAligned64(mem))
++			return UnalignedUpdate64(mem, [&](uint64be value) -> uint64be { return value | val; });
+ 		uint64be knownValue;
+ 		while (true)
+ 		{
+@@ -105,6 +163,8 @@ namespace coreinit
+ 
+ 	bool OSCompareAndSwapAtomic64(std::atomic<uint64be>* mem, uint64 compareValue, uint64 swapValue)
+ 	{
++		if (!IsAligned64(mem))
++			return UnalignedCompareAndSwap64(mem, compareValue, swapValue, nullptr);
+ 		uint64be _compareValue = compareValue;
+ 		uint64be _swapValue = swapValue;
+ 		return mem->compare_exchange_strong(_compareValue, _swapValue);
+@@ -112,6 +172,8 @@ namespace coreinit
+ 
+ 	bool OSCompareAndSwapAtomicEx64(std::atomic<uint64be>* mem, uint64 compareValue, uint64 swapValue, uint64be* previousValue)
+ 	{
++		if (!IsAligned64(mem))
++			return UnalignedCompareAndSwap64(mem, compareValue, swapValue, previousValue);
+ 		uint64be _compareValue = compareValue;
+ 		uint64be _swapValue = swapValue;
+ 		bool r = mem->compare_exchange_strong(_compareValue, _swapValue);

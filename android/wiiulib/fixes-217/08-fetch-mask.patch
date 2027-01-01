@@ -1,0 +1,18 @@
+From https://github.com/dfdx047/Fractal commit 42a2fbd704d43da12bb02c2d5e66d7823fd5ba28 by dfdx047, MPL-2.0
+Here: only its FetchShader.cpp part
+
+diff --git a/src/Cafe/HW/Latte/Core/FetchShader.cpp b/src/Cafe/HW/Latte/Core/FetchShader.cpp
+index 7d724e13..26181ed9 100644
+--- a/src/Cafe/HW/Latte/Core/FetchShader.cpp
++++ b/src/Cafe/HW/Latte/Core/FetchShader.cpp
+@@ -382,7 +382,9 @@ LatteFetchShader* LatteShaderRecompiler_createFetchShader(LatteFetchShader::Cach
+ 		return newFetchShader;
+ 	}
+ 
+-	if ((fsProgramCode[0] & 1) == 0 && fsProgramCode[0] <= 0x30 && (fsProgramCode[1]&~((3 << 10)| (1 << 19))) == 0x01800000)
++	// the mask leaves out the clause instruction count: bits 10-12 plus bit 19. Bit 12 was missing, so a clause of 5-8 or
++	// 13-16 fetch instructions went to the legacy parser, which can misread it
++	if ((fsProgramCode[0] & 1) == 0 && fsProgramCode[0] <= 0x30 && (fsProgramCode[1]&~((7 << 10)| (1 << 19))) == 0x01800000)
+ 	{
+ 		// very likely a CF instruction
+ 		_fetchShaderDecompiler_parseCF(newFetchShader, contextRegister, { (uint8*)fsProgramCode, fsProgramSize });
