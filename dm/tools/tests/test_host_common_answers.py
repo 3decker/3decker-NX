@@ -46,13 +46,13 @@ static int dm_sdk_nvn1_minor(void) {{ return minor; }}
 static int dm_sdk_nvn2_item(unsigned i, int *o) {{ (void)i; (void)o; return 0; }}
 {body('dm/gfx/nvn/hle_nvn.c', 'static void nvn_api(int api[2]) {')}
 int main(void) {{
-    static const int c[][3] = {{{{5, 0, 209}}, {{7, 0, 311}}, {{10, 0, 313}}, {{4, 0, -1}}, {{16, 0, 209}}, {{20, 1, -1}}}};
-    for (int i = 0; i < 6; i++) {{ int a[2]; major = c[i][0]; ounce = c[i][1]; minor = c[i][2]; nvn_api(a); printf("%d.%d ", a[0], a[1]); }}
+    static const int c[][3] = {{{{0, 0, -1}}, {{-1, 0, -1}}, {{5, 0, 209}}, {{7, 0, 311}}, {{10, 0, 313}}, {{4, 0, -1}}, {{16, 0, 209}}, {{20, 1, -1}}}};
+    for (int i = 0; i < 8; i++) {{ int a[2]; major = c[i][0]; ounce = c[i][1]; minor = c[i][2]; nvn_api(a); printf("%d.%d ", a[0], a[1]); }}
     return 0;
 }}'''
-        # Bastion (5.4), Super Mario Odyssey (7.3), Super Mario 3D World (10.4), an sdk whose switch is not read, SDK 16, a Switch 2 game
-        self.assertEqual(run(code, '-DDM_GAME_NVN_OWN_MINOR=0'), '53.313 53.313 53.313 53.313 55.15 231.39 ')
-        self.assertEqual(run(code, '-DDM_GAME_NVN_OWN_MINOR=1'), '53.209 53.311 53.313 53.313 55.15 231.39 ')
+        # SDK 0.12 (Minecraft: Story Mode gives up on 55.15), no version, Bastion (5.4), Super Mario Odyssey (7.3), Super Mario 3D World (10.4), an sdk whose switch is not read, SDK 16, a Switch 2 game
+        self.assertEqual(run(code, '-DDM_GAME_NVN_OWN_MINOR=0'), '53.313 55.15 53.313 53.313 53.313 53.313 55.15 231.39 ')
+        self.assertEqual(run(code, '-DDM_GAME_NVN_OWN_MINOR=1'), '53.313 55.15 53.209 53.311 53.313 53.313 55.15 231.39 ')
         self.assertEqual(games_with('nvn_own_minor'), ['01007F600B134000'])
 
     def test_vulkan_row_alignment(self):

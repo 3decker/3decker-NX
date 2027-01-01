@@ -166,6 +166,12 @@ int a32_host_svc(a32_ctx *c, uint32_t num) {
     where_enter("svc", num, c->r[14], c->r[13]);
     int lk = g_locks_on && num >= 0x1A && num <= 0x1C; uint32_t a[4] = {c->r[0], c->r[1], c->r[2], c->r[3]};
     if (lk) locks_svc(num, a, (char)("ABC"[num - 0x1A]));
+    /* 3DECKER-NX: the first stack an SDK 0 game places outside the stack region: this call fails as before, and the SDK's next try finds the region (it makes 64) */
+    static _Atomic int legacy;
+    if (num == 0x04 && c->r[0] - g_os.stack_lo >= g_os.stack_size && !atomic_load(&legacy) && dm_sdk_major() == 0 && !atomic_exchange(&legacy, 1)) {
+        int k = a32_os_legacy_stack(&g_os);
+        LOG("%sa32: SDK 0 places thread stacks between fixed bounds: %s (%d)", k ? "" : "[RED] ", k ? "moved to the host's stack region" : "not found in its sdk", k);
+    }
     a32_ctx *prev = t_svc; t_svc = c; int r = a32_os_svc(&g_os, c, num); t_svc = prev;
     if (lk && num == 0x1A) locks_svc(num, a, 'a');
     where_leave(); return r; }

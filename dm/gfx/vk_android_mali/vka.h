@@ -752,6 +752,10 @@ typedef struct vka_shader {
     int8_t clip_status;                 // PEANUTS(mali-port IC-G19): cached vka_spv_clip_status
     void *clip_info;                    // PEANUTS(mali-port IC-G19): cached vka_spv_clip_info* (allocated when non-NONE or FS)
     int pins;                           // pipeline builds holding its modules now (vka_shader_pin / vka_shader_unpin, under vka_shader.c's g_mu)
+    uint8_t vsf;                        // 3DECKER-NX: a variant that runs its vertex shader's memory writes in the fragment stage (vka_vsfrag.h, DM_VK_VS_FRAG)
+    struct vka_vsf *vsf_v;              // 3DECKER-NX: that variant of it, made at its first draw that needs one
+    struct vka_vsfmod *vsf_m;           // 3DECKER-NX: such a variant's module pairs, by input and texture retypes
+    uint8_t lbase;                      // 3DECKER-NX: its modules read the layer base (vka_vslayers.h, DM_VK_VS_LAYERS)
     uint8_t keep_mods;                  // its modules cannot be made again from the library (a remapped, instanced or compute-converted copy): never given back
 } vka_shader;
 // Shader modules only while a pipeline is built from them (DM_VK_MOD_RELEASE, vka_shader.c): a build pins its shaders before it asks for modules and unpins them once
@@ -761,6 +765,13 @@ void vka_shader_unpin(vka_shader *const *sh, int n);
 // An instanced variant's key (vka_draw.c's instanced runs): its base shader's key XOR this. It is no key of the shader library, and the variant depends on the uniform
 // binding it was made for, which a pipeline key does not record: the prewarm list records the base key and the binding instead (pwrec.inst)
 #define VKA_INST_KEY_XOR 0x494e5354494e5354ull
+#define VKA_VSF_PUSH_BYTES 20   // 3DECKER-NX: the push constants of a vsf variant's layout (vka_vsfrag.h SPV_VSF_PC_BYTES), its stages VKA_VSF_PUSH_STAGES
+#define VKA_VSF_GRID 1024u      // 3DECKER-NX: its points' grid, pixels wide and high (SPV_VSF_SHIFT): VKA_VSF_GRID squared points a pass
+#define VKA_VSF_PUSH_STAGES (VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT)
+vka_shader *vka_vsf_form(vka_shader *s);   // 3DECKER-NX: vertex shader s with its memory writes made in the fragment stage (vka_shader.c); NULL = it cannot (logged once)
+vka_shader *vka_vsf_nostore(vka_shader *s);   // 3DECKER-NX: s without its memory writes, for the draw after that form made them (vka_vsnostore.h); NULL = it cannot (logged once)
+#define VKA_VSN_KEY_XOR 0x56534e4f53540000ull   // 3DECKER-NX: that variant's key: its shader's XOR this (prep_words_raw takes the writes out of its words)
+int vka_vsf_modules(vka_shader *v, uint32_t vin_u, uint32_t vin_s, uint64_t tex_u, uint64_t tex_s, VkShaderModule *vs, VkShaderModule *fs);   // 3DECKER-NX: that variant's two modules; 0 = not made (logged)
 static inline int vka_shader_is_variant(const vka_shader *s) { return s && s->e && s->key != s->e->key; }
 vka_shader *vka_inst_variant(vka_shader *s, uint32_t binding);   // the instanced variant of s for that binding (vka_draw.c), for the prewarm threads; NULL with DM_VK_INSTANCE off
 int vka_shader_variant_key(uint64_t key);   // 1 when a key is no library key but an instanced variant's (an older prewarm list's record), without a red line
@@ -835,7 +846,7 @@ int vka_static(VkDeviceSize n, VkDeviceSize align, vka_span *out);   // host-vis
 
 // ---------- Pipelines (vka_pso.c) ----------
 #include "vka_gkey.h"   // vka_gkey: what a graphics pipeline is made from beyond its shaders and layout (Vulkan-free: the prewarm list's unit test reads it)
-typedef struct { VkPipelineLayout layout; VkDescriptorSetLayout set0; int push; uint32_t ndesc; } vka_layout;
+typedef struct { VkPipelineLayout layout; VkDescriptorSetLayout set0; int push; uint32_t ndesc; VkShaderStageFlags lbase; } vka_layout;   // 3DECKER-NX: lbase: the stages that read the layer base (vka_vslayers.h), a push constant at byte 0
 int vka_layout_of(vka_shader *const sh[VKA_NSTAGE], int compute, vka_layout *out);   // the set-0 layout of these stages' records with the pools' set 1
 VkPipeline vka_gfx_pipeline(vka_shader *const sh[VKA_NSTAGE], const vka_layout *lay, const vka_gkey *k);
 VkPipeline vka_gfx_pipeline_now(vka_shader *const sh[VKA_NSTAGE], int why, long long count, uint32_t w, uint32_t h);   // PEANUTS: the last lookup's pipeline made on the frame path when a background thread was to make it (DM_VK_PSO_ASYNC; vka_psosync.h)

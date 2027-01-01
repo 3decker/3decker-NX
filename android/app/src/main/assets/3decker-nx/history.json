@@ -5485,6 +5485,39 @@
    ]
   },
   {
+   "id": "2.1.4-juegos-de-lanzamiento-sin-actualizar",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "010059C002AC2000",
+    "01007330027EE000",
+    "0100152000022000",
+    "01007EF00011E000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Cambios para juegos de los primeros meses de la consola que se cierran al arrancar si no tienen su actualización. No lo hemos probado en un teléfono y puede quedar otro fallo.",
+    "pt": "Mudanças para jogos dos primeiros meses do console que fecham ao iniciar se não tiverem a atualização. Ainda não testamos em um celular e pode haver outra falha.",
+    "en": "Changes for games from the console's first months that close at the start when they do not have their update. Not tested on a phone yet, and another fault may remain."
+   },
+   "reports": [
+    6184,
+    6120,
+    6117,
+    6065,
+    5656,
+    5291,
+    5256,
+    5252,
+    5251,
+    4115
+   ]
+  },
+  {
    "id": "2.1.4-hilos-que-miran-el-reloj",
    "version": "2.1.4",
    "date": "-",

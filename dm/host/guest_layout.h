@@ -52,3 +52,26 @@ static inline uint64_t *guest_legacy_stack(uint8_t *base, size_t data_off, size_
     uint64_t *stack = (uint64_t *)(base + off + stack_off);
     return stack[1] == 0x8000 && stack[2] == 0x80004 && stack[3] == 4 ? stack : NULL;
 }
+
+// 3DECKER-NX: SDK 0 was made for a 36-bit address space and leaves bits 36 and up of a buffer's address out of its service requests, while the host's guest block, modules and
+// stacks lie above them. The address whose low 36 bits are a and whose size bytes lie whole in one of the ranges goes to *out. Returns how many there are: 0 none, 1 found,
+// 2 or more not told apart (nothing may be read or written then). After nxnative 23cbb7212 and 7933fa7eb (seedds, th0mcat), MIT
+typedef struct { uint64_t lo, size; } gl_range;
+static inline int guest_low36(uint64_t a, uint64_t size, const gl_range *r, int nr, uint64_t *out) {
+    const uint64_t span = UINT64_C(1) << 36;
+    int n = 0;
+    for (int i = 0; i < nr; i++) {
+        if (!r[i].size || size > r[i].size) continue;
+        uint64_t last = r[i].lo + (r[i].size - size), c = (r[i].lo & ~(span - 1)) | (a & (span - 1));
+        if (c < r[i].lo) c += span;
+        for (; c <= last; c += span) if (!n || c != *out) { *out = c; n++; }
+    }
+    return n;
+}
+
+// 3DECKER-NX: the same fixed stack bounds in a 32-bit game's sdk: [0x200000, 0x40000000) in pages, the guard pages added to the end and then their number, one 32-bit word each
+// (Mario Kart 8 Deluxe 1.0.0, SDK 0.12.16: every MapMemory of its first thread's stack asks for an address in that range). The first word of the next such triple in n words, or NULL
+static inline uint32_t *guest_legacy_stack32(uint32_t *w, size_t n) {
+    for (size_t i = 0; i + 3 <= n; i++) if (w[i] == 0x200 && w[i + 1] == 0x40004 && w[i + 2] == 4) return w + i;
+    return NULL;
+}

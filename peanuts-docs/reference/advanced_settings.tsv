@@ -336,6 +336,7 @@ DM_SAVE_SYNC	internal	Game			text			both						Mac or iOS only
 DM_SAVE_WATCH	developer	Diagnostics			text			both						
 DM_SDCARD	internal	Diagnostics			text			both						set by the app
 DM_SDCARD_OVERLAY	internal	Diagnostics			text			both						set by the app
+DM_SDK_ZERO	developer	Game			text			both						
 DM_SF_TRACE	developer	Diagnostics			text			both						
 DM_SHAKE_G	internal	Game			text			both						Mac or iOS only
 DM_SHARED_FONT	developer	Diagnostics			text			both						
@@ -706,6 +707,7 @@ DM_VK_PCACHE_SAVE_S	developer	Memory			text			both
 DM_VK_PEEK_DUMP	developer	Diagnostics			text			both						
 DM_VK_PICTURE_ASPECT	developer	Graphics			text			both						
 DM_VK_PICTURE_SIZE	developer	Graphics			text			both						
+DM_VK_PIPE_MEM	developer	Diagnostics			text			both						
 DM_VK_PLACED	developer	Diagnostics			text			both						
 DM_VK_PLACED_PROBE	developer	Graphics			text			both						
 DM_VK_PLACE_JOIN_MB	developer	Diagnostics			text			both						
@@ -908,8 +910,11 @@ DM_VK_VIN_DYN	developer	Graphics			text		On where the device has it; off with Qu
 DM_VK_VIN_KEEP	developer	Graphics			text			both						
 DM_VK_VIN_SCALED_CVT	developer	Graphics			text		1 with Qualcomm's driver, 0 with others	both						
 DM_VK_VIN_SKIP	developer	Graphics			text			both						
+DM_VK_VS_FRAG	developer	Graphics			text			both						
+DM_VK_VS_LAYERS	developer	Graphics			text			both						
 DM_VK_VS_NOCLIP	developer	Diagnostics			text			both						
 DM_VK_VS_NOPAD	developer	Diagnostics			text			both						
+DM_VK_VS_PRECISE	developer	Graphics			text			both						
 DM_VK_VWIN	developer	Graphics			text			both						
 DM_VK_VWIN_SEG	developer	Graphics			text		1	both						
 DM_VK_WB_LOG	developer	Diagnostics			text			both						

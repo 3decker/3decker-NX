@@ -65,6 +65,23 @@ int main(void) {
         CHECK(!guest_legacy_stack(base, data, key, base + data));
         image[i]--;
     }
+    // 3DECKER-NX: the address bits SDK 0 leaves out of a buffer (Ultra Street Fighter II's first audio update: 0xb8f45000 for 0x40b8f45000)
+    const gl_range heap = {UINT64_C(0x40a0000000), 0x20000000}, mod = {UINT64_C(0x73ce405000), 0x7d8000}, twin = {UINT64_C(0x50b8000000), 0x2000000}, odd = {UINT64_C(0x1ffff0000), 0x20000},
+                   big = {UINT64_C(0x4000000000), UINT64_C(0x1800000000)};
+    gl_range all[] = {heap, mod};
+    uint64_t at = 1;
+    CHECK(guest_low36(0xb8f45000, 0x8000, all, 2, &at) == 1 && at == UINT64_C(0x40b8f45000));
+    CHECK(guest_low36(UINT64_C(0x3ce405000), 0x7d8000, all, 2, &at) == 1 && at == UINT64_C(0x73ce405000));   // the module, to its last byte
+    CHECK(!guest_low36(UINT64_C(0x3ce405001), 0x7d8000, all, 2, &at) && !guest_low36(0x9fffffff, 2, all, 2, &at) && !guest_low36(0x1000, 1, all, 2, &at));   // over an end, or in neither
+    all[1] = twin;
+    CHECK(guest_low36(0xb8f45000, 0x8000, all, 2, &at) == 2 && guest_low36(0xa0000000, 0x8000, all, 2, &at) == 1);   // two places with the same low bits: not told
+    CHECK(guest_low36(0x1ffff8000, 0x10000, &odd, 1, &at) == 1 && at == 0x1ffff8000);   // below 2^36 already
+    CHECK(guest_low36(0x1000, 1, &big, 1, &at) == 2 && guest_low36(UINT64_C(0x900000000), 1, &big, 1, &at) == 1);   // more than 64 GB holds some of them twice
+    all[1] = heap;
+    CHECK(guest_low36(0xb8f45000, 0x8000, all, 2, &at) == 1);   // the same place twice is one
+    // and the 32-bit sdk's fixed stack bounds: only the exact three words
+    uint32_t w32[8] = {0x200, 0x40000, 4, 0x200, 0x40004, 4, 0x200, 0x40004};
+    CHECK(guest_legacy_stack32(w32, 8) == w32 + 3 && !guest_legacy_stack32(w32, 5) && !guest_legacy_stack32(w32 + 4, 4) && !guest_legacy_stack32(w32, 0));
     printf("guest layout: %d checks, %d failed\n", checks, failed);
     return failed != 0;
 }

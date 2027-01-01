@@ -42,9 +42,10 @@ static void check(int major, uint64_t pool) {
     free(exact);
 }
 int main(void) {
-    static const int majors[] = {3, 10, 11, 20, 22, 0};
+    static const int majors[] = {0, 3, 10, 11, 20, 22, -1};
     unsigned char storage[4096];
     check_allocator();
+    assert(DM_SDK_OLD(0) && !DM_SDK_OLD(-1));   // 3DECKER-NX: SDK 0.12 is an old SDK, an unknown one is not
     for (unsigned i = 0; i < sizeof(majors) / sizeof(majors[0]); i++) {
         check(majors[i], 0);
         h_nv_Init(storage, sizeof(storage));

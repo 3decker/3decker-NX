@@ -81,6 +81,20 @@ int main(void) {
         }
     }
 
+    // 3DECKER-NX: an SDK 0 sdk's fixed stack bounds become the host's stack region, in the sdk's image only, and once
+    {
+        static uint32_t img[2][16] __attribute__((aligned(4096)));
+        if ((uintptr_t)img >> 32 == 0) {   // (a module's base is a 32-bit address)
+            for (int i = 0; i < 2; i++) { img[i][5] = 0x200; img[i][6] = 0x40004; img[i][7] = 4; img[i][8] = 0x200; }
+            a32_module ms[2] = {{.name = "main", .base = (uint32_t)(uintptr_t)img[0], .size = sizeof img[0]}, {.name = "sdk", .base = (uint32_t)(uintptr_t)img[1], .size = sizeof img[1]}};
+            a32_module *m0 = rt.mods; int n0 = rt.n_mods; rt.mods = ms; rt.n_mods = 2;
+            CHECK(a32_os_legacy_stack(&os) == 1 && img[1][5] == os.stack_lo >> 12 && img[1][6] == ((os.stack_lo + os.stack_size) >> 12) + 4 && img[1][7] == 4 && img[1][8] == 0x200, "the sdk's stack bounds: %#x %#x", img[1][5], img[1][6]);
+            CHECK(img[0][5] == 0x200 && img[0][6] == 0x40004, "another module's data is left alone");
+            CHECK(a32_os_legacy_stack(&os) == 0, "a second look finds none");
+            rt.mods = m0; rt.n_mods = n0;
+        } else printf("SKIP: the legacy stack bounds need a low image (a non-PIE build)\n");
+    }
+
     // mrrc p15, #0, r2, r3, c14 (CNTPCT): a 19.2 MHz count in r2:r3, rising; the guest resumes after it
     memset(&c, 0, sizeof c); c.next_pc = 0x1000;
     CHECK(a32_os_undef(&os, &c, 0xEC532F0E) == 1 && c.next_pc == 0x1004, "mrrc served, next_pc %#x", c.next_pc);

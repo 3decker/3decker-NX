@@ -756,7 +756,9 @@ static void cwait_enter(void) { if (cwait_mine()) ncw_enter(&g_cwait, now_ns());
 static void cwait_leave(void) { if (cwait_mine()) ncw_leave(&g_cwait, now_ns()); }
 uint64_t vka_compile_wait_ns(void) { return VKA_ENV("DM_VK_SYNC_COMPILE", 0) ? ncw_elapsed(&g_cwait, now_ns()) : NCW_OFF; }
 // 3DECKER-NX end
+void vka_pipemem_tag(uint64_t vs, uint64_t fs);   // 3DECKER-NX: vka_pipemem.h
 static int build_begin(const char *what, uint64_t vs, uint64_t fs) {
+    vka_pipemem_tag(vs, fs);   // 3DECKER-NX
     static pthread_once_t o = PTHREAD_ONCE_INIT; pthread_once(&o, build_reg);
     for (int i = 0; i < NBUILD; i++) { pid_t z = 0; if (atomic_compare_exchange_strong(&g_build[i].tid, &z, -1)) {
         atomic_store(&g_build[i].what, what); atomic_store(&g_build[i].vs, vs); atomic_store(&g_build[i].fs, fs); atomic_store(&g_build[i].px, 0); atomic_store(&g_build[i].cc, 0); atomic_store(&g_build[i].t0, now_ns()); atomic_store(&g_build[i].tid, gettid()); cwait_enter(); return i; } }

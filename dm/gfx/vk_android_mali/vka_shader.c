@@ -16,6 +16,10 @@
 #include "vka_spvpatch.h"
 #include "vka_dynsrc.h"
 #include "vka_unorm_tie.h"
+#include "../vk_android/vka_vsprecise.h"   // 3DECKER-NX: vka_spv_vs_precise
+#include "vka_vslayers.h"   // 3DECKER-NX: vka_spv_layer_base
+#include "vka_vsfrag.h"     // 3DECKER-NX: spv_vsf_fs, spv_vsf_vs
+#include "vka_vsnostore.h"  // 3DECKER-NX: vka_spv_nostore
 #include "plat/plat.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -537,19 +541,45 @@ static void unorm_tie(uint32_t *w, size_t nw, uint32_t raw_locs) {
     int c = vka_unorm_tie(w, nw, raw_locs);
     if (c) { static _Atomic int n; if (atomic_fetch_add(&n, 1) < 4) VLOG("8-bit UNORM halfway constants: %d of a pixel shader's output constants rounded to even, as the Switch writes them (DM_VK_UNORM_TIE=0: as they are)", c); }
 }
+// 3DECKER-NX: the vertex, tessellation, geometry and mesh modules keep the console's multiply and add apart (vka_vsprecise.h has the why: Super Mario Odyssey's ground in square blocks
+// on a Mali-G715). DM_VK_VS_PRECISE (restart, default 0, not compared on a phone here yet): 1 on. Every module made from the library's passes here, so both passes' shaders round alike
+static void vs_precise(uint64_t key, int stage, uint32_t **w, size_t *nb) {
+    if (stage == DMSH_VK_STAGE_FS || stage == DMSH_VK_STAGE_CS || stage == DMSH_VK_STAGE_TS || !VKA_ENV("DM_VK_VS_PRECISE", 0)) return;
+    size_t on = 0; int marked = 0; uint32_t *o = vka_spv_vs_precise(*w, *nb / 4, &on, &marked); if (!o) return;
+    static _Atomic int n; int k = atomic_fetch_add(&n, 1) + 1;
+    if (k <= 2 || !(k & (k - 1))) VLOG("%s shader %016llx: %d results rounded as the console does, multiply and add apart (DM_VK_VS_PRECISE; %d modules so far)", stage_name(stage), (unsigned long long)key, marked, k);
+    free(*w); *w = o; *nb = on * 4;
+}
+// 3DECKER-NX: a vertex shader's layer less a base, a pixel shader's plus it, where the driver drops a vertex shader's higher layers (vka_vslayers.h). DM_VK_VS_LAYERS=<n> (restart,
+// default 0 = off, not compared on a phone here yet): the layers a vertex shader reaches, 8 on Arm's driver; vka_draw.c draw_layers makes the draws
+static void layer_base(uint64_t key, int stage, uint32_t **w, size_t *nb) {
+    if ((stage != DMSH_VK_STAGE_VS && stage != DMSH_VK_STAGE_FS) || VKA_ENV("DM_VK_VS_LAYERS", 0) < 1) return;
+    size_t on = 0; uint32_t *o = vka_spv_layer_base(*w, *nb / 4, &on); if (!o) return;
+    static _Atomic int n; if (atomic_fetch_add(&n, 1) < 8) VLOG("%s shader %016llx: its layer is taken from a base (DM_VK_VS_LAYERS)", stage_name(stage), (unsigned long long)key);
+    free(*w); *w = o; *nb = on * 4;
+}
 // The library's words for a module, made ready for this device: subgroups of one lane where the stage has none (single_lane), a geometry shader's empty runs filled (gs_fill).
 // raw_locs: the pixel outputs the caller retypes next for integer targets (vka_spv_fout_retype), whose bits stay
+static int no_store(uint32_t **w, size_t *nb) {   // 3DECKER-NX: 1 = the words without their memory writes (vka_vsnostore.h)
+    size_t n = *nb / 4; uint32_t *t = n >= 5 ? malloc(2 * (size_t)(*w)[3] * 4 + 4) : NULL, *o = malloc(n * 4 + 4);
+    size_t k = t && o ? vka_spv_nostore(*w, n, t, o, n) : 0; free(t);
+    if (k) { free(*w); *w = o; *nb = k * 4; } else free(o);
+    return k != 0;
+}
 static void prep_words_raw(const dmsh_vk_entry *e, uint64_t key, uint32_t **w, size_t *nb, uint32_t raw_locs) {
+    if (key == (e->key ^ VKA_VSN_KEY_XOR)) { no_store(w, nb); key = e->key; }   // 3DECKER-NX: vka_vsf_nostore's variant; the rest as for its shader
     if (e->stage == DMSH_VK_STAGE_FS) {   // PEANUTS(upstream-candidate): apply depth precision to existing packs and every derived pixel module.
         size_t count = 0;
         uint32_t *precise = vka_spv_precise_depth(*w, *nb / sizeof **w, &count);
         if (precise) { free(*w); *w = precise; *nb = count * sizeof **w; }
     }
+    vs_precise(key, e->stage, w, nb);   // 3DECKER-NX
     if (e->flags & DMSH_VK_F_SUBGROUP) single_lane(key, e->stage, w, nb);
     if (e->flags & DMSH_VK_F_SUBGROUP) quad_shfl(key, e->stage, w, nb);   // PEANUTS: quad shuffles keep their helper lanes
     gs_fill(key, e->stage, w, nb);
     vka_tf_prep(key, w, nb);   // PEANUTS: a transform feedback capture variant's words get their capture (vka_tf.c; a key of no variant, every library key among them: untouched)
     if (e->stage == DMSH_VK_STAGE_FS) unorm_tie(*w, *nb / 4, raw_locs);   // every pixel module, the derived ones too
+    layer_base(key, e->stage, w, nb);   // 3DECKER-NX
 }
 static void prep_words(const dmsh_vk_entry *e, uint64_t key, uint32_t **w, size_t *nb) { prep_words_raw(e, key, w, nb, 0); }
 // PEANUTS begin: tables of texture handles read through the texture pool (vka_spv_table_pool has the why: the translator's 32-element arrays over Hogwarts Legacy's
@@ -1472,6 +1502,87 @@ VkShaderModule vka_shader_tex_module(vka_shader *s, const vka_texmod_key *key) {
     pthread_mutex_unlock(&g_mu);
     return mod;
 }
+// 3DECKER-NX: the variants of a vertex shader that writes memory, for a device whose vertex stage cannot (DM_VK_VS_FRAG, vka_vsfrag.h; the draws: vka_draw.c vsf_pre). The form's key
+// is the shader's XOR this, no key of the library: the prewarm list and the shader statistics pass it over, as a capture variant's
+#define VKA_VSF_KEY_XOR 0x5653465241470000ull
+struct vka_vsf { vka_shader *form, *nost; int tried; };   // tried: 1 the form, 2 nost
+struct vka_vsfmod { struct vka_vsfmod *next; uint32_t u, s; uint64_t tu, ts; VkShaderModule vs, fs; };
+_Static_assert(VKA_VSF_PUSH_BYTES == SPV_VSF_PC_BYTES && VKA_VSF_GRID == 1u << SPV_VSF_SHIFT, "vka.h and vka_vsfrag.h agree");
+// The two word lists of the form of entry e (key: the library's, whose own rewrites the words get first), malloc'd; 0 with the reason in err
+static int vsf_words(vka_shader *s, uint32_t vin_u, uint32_t vin_s, uint64_t tex_u, uint64_t tex_s, uint32_t **fw, size_t *fn, uint32_t **vw, size_t *vn, char *err, size_t errn) {
+    size_t nb = 0, on = 0; uint32_t *w = base_words(s, &nb, err, errn), *o; *fw = *vw = NULL;
+    if (w) prep_words(s->e, s->e->key, &w, &nb);
+    if (w && (vin_u | vin_s)) { o = vka_spv_vin_retype(w, nb / 4, vin_u, vin_s, &on, err, errn); free(w); w = o; nb = on * 4; }
+    if (w && (tex_u | tex_s)) { o = vka_spv_img_retype(w, nb / 4, (uint32_t)vka_shader_tex_range(s) * DMSH_VK_STAGE_BINDINGS, tex_u, tex_s, &on, err, errn); free(w); w = o; nb = on * 4; }
+    if (!w) return 0;
+    size_t n = nb / 4; spv_vsf_io io; uint32_t *tmp = n >= 5 ? malloc(2 * (size_t)w[3] * 4 + 4) : NULL;
+    *fw = malloc((n + 256) * 4); *vw = malloc(1024 * 4);
+    *fn = tmp && *fw && *vw ? spv_vsf_fs(w, n, tmp, *fw, n + 256, &io) : 0;
+    *vn = *fn ? spv_vsf_vs(&io, w[1], *vw, 1024) : 0;
+    free(tmp); free(w);
+    if (*fn && *vn) return 1;
+    free(*fw); free(*vw); *fw = *vw = NULL; snprintf(err, errn, "its module has a form the rewrite does not take (vka_vsfrag.h)");
+    return 0;
+}
+static struct vka_vsf *vsf_of(vka_shader *s, int bit, int *first) {   // (the replay thread only)
+    if (!s->vsf_v) s->vsf_v = calloc(1, sizeof *s->vsf_v);
+    *first = s->vsf_v && !(s->vsf_v->tried & bit); if (*first) s->vsf_v->tried |= bit;
+    return s->vsf_v;
+}
+// Shader s as another key, its modules to be made (they come from the library's words of s->e, as every variant's)
+static vka_shader *vsf_copy(const vka_shader *s, uint64_t x) {
+    vka_shader *c = calloc(1, sizeof *c); if (!c) return NULL;
+    c->key = s->key ^ x; c->e = s->e; c->b = s->b; c->lib = s->lib; c->c1 = s->c1; c->c1_len = s->c1_len; c->chash = s->chash; memcpy(c->fcomp, s->fcomp, sizeof c->fcomp);
+    c->rs_fb = s->rs_fb; c->idecl = s->idecl; c->idecl_views = s->idecl_views; c->rs_fetch = s->rs_fetch;
+    return c;
+}
+vka_shader *vka_vsf_form(vka_shader *s) {
+    int first; struct vka_vsf *x = vsf_of(s, 1, &first); if (!x || !first) return x ? x->form : NULL;
+    char err[256] = "it is a variant already"; uint32_t *f = NULL, *v = NULL; size_t fn = 0, vn = 0;
+    int ok = !vka_shader_is_variant(s) && vsf_words(s, 0, 0, 0, 0, &f, &fn, &v, &vn, err, sizeof err);
+    free(f); free(v);
+    vka_shader *c = ok ? vsf_copy(s, VKA_VSF_KEY_XOR) : NULL;
+    if (c) {
+        c->vsf = 1; x->form = c;
+        static _Atomic int n; if (atomic_fetch_add(&n, 1) < 32) VLOG("vertex shader %016llx: its memory writes are made in the fragment stage (DM_VK_VS_FRAG)", (unsigned long long)s->key);
+    } else VRED("vertex shader %016llx writes memory and is not run in the fragment stage: %s", (unsigned long long)s->key, err);
+    return c;
+}
+vka_shader *vka_vsf_nostore(vka_shader *s) {
+    int first; struct vka_vsf *x = vsf_of(s, 2, &first); if (!x || !first) return x ? x->nost : NULL;
+    char err[256] = "it writes an image or the raw global memory log"; int ok = !vka_shader_is_variant(s);
+    for (unsigned i = 0; i < s->e->bind_count; i++) if (s->b[i].kind == DMSH_VK_KIND_GMEM_LOG || ((s->b[i].flags & (DMSH_VK_BF_RW | DMSH_VK_BF_ATOMIC)) && s->b[i].desc != VK_DESCRIPTOR_TYPE_STORAGE_BUFFER)) ok = 0;
+    if (ok) { size_t nb = 0; uint32_t *w = base_words(s, &nb, err, sizeof err); ok = w && no_store(&w, &nb); if (w && !ok) snprintf(err, sizeof err, "its module has a form the rewrite does not take (vka_vsnostore.h)"); free(w); }
+    dmsh_vk_bind *b = ok ? malloc((s->e->bind_count ? s->e->bind_count : 1) * sizeof *b) : NULL; vka_shader *c = b ? vsf_copy(s, VKA_VSN_KEY_XOR) : NULL;
+    if (c) {   // its records: the same, read only
+        for (unsigned i = 0; i < s->e->bind_count; i++) { b[i] = s->b[i]; b[i].flags &= (uint8_t)~(DMSH_VK_BF_RW | DMSH_VK_BF_ATOMIC); }
+        c->b = b; c->lbase = s->lbase; x->nost = c;
+    } else { free(b); VRED("vertex shader %016llx: its memory writes are not taken out of its rasterized draws: %s", (unsigned long long)s->key, err); }
+    return c;
+}
+int vka_vsf_modules(vka_shader *v, uint32_t vin_u, uint32_t vin_s, uint64_t tex_u, uint64_t tex_s, VkShaderModule *vs, VkShaderModule *fs) {
+    pthread_mutex_lock(&g_mu);
+    for (struct vka_vsfmod *m = v->vsf_m; m; m = m->next) if (m->u == vin_u && m->s == vin_s && m->tu == tex_u && m->ts == tex_s) { *vs = m->vs; *fs = m->fs; pthread_mutex_unlock(&g_mu); return *fs != VK_NULL_HANDLE; }
+    pthread_mutex_unlock(&g_mu);
+    char err[256] = ""; uint32_t *f = NULL, *w = NULL; size_t fn = 0, wn = 0; *vs = *fs = VK_NULL_HANDLE;
+    if (vsf_words(v, vin_u, vin_s, tex_u, tex_s, &f, &fn, &w, &wn, err, sizeof err)) {
+        VkShaderModuleCreateInfo ci = {VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO, .codeSize = fn * 4, .pCode = f}; VkResult r = vk.vkCreateShaderModule(V.dev, &ci, NULL, fs);
+        ci.codeSize = wn * 4; ci.pCode = w; if (!r) r = vk.vkCreateShaderModule(V.dev, &ci, NULL, vs);
+        if (r) { if (*fs) vk.vkDestroyShaderModule(V.dev, *fs, NULL); *fs = *vs = VK_NULL_HANDLE; snprintf(err, sizeof err, "vkCreateShaderModule %d", r); }
+    }
+    free(f); free(w);
+    if (!*fs) VRED("vertex shader %016llx: no fragment stage module for its memory writes (inputs %#x / %#x, textures %#llx / %#llx retyped): %s", (unsigned long long)v->e->key, vin_u, vin_s, (unsigned long long)tex_u, (unsigned long long)tex_s, err);
+    struct vka_vsfmod *m = malloc(sizeof *m);
+    pthread_mutex_lock(&g_mu);
+    for (struct vka_vsfmod *o = v->vsf_m; o; o = o->next) if (o->u == vin_u && o->s == vin_s && o->tu == tex_u && o->ts == tex_s) {   // another thread made it meanwhile
+        VkShaderModule a = *vs, b = *fs; *vs = o->vs; *fs = o->fs; pthread_mutex_unlock(&g_mu); free(m);
+        if (a) vk.vkDestroyShaderModule(V.dev, a, NULL);
+        if (b) vk.vkDestroyShaderModule(V.dev, b, NULL);
+        return *fs != VK_NULL_HANDLE; }
+    if (m) { *m = (struct vka_vsfmod){v->vsf_m, vin_u, vin_s, tex_u, tex_s, *vs, *fs}; v->vsf_m = m; }
+    pthread_mutex_unlock(&g_mu);
+    return *fs != VK_NULL_HANDLE;
+}
 // ---------- Modules only while a pipeline is built (DM_VK_MOD_RELEASE) ----------
 // A VkShaderModule is the driver's copy of a stage's SPIR-V, needed only while vkCreate*Pipelines runs. Kept for the shader's life, every variant a pipeline ever asked
 // for (base, output and input retypes, texture retypes, folded constants, geometry links) stays in the driver's heap for the process: thousands of shaders, hundreds
@@ -1871,6 +1982,10 @@ vka_shader *vka_shader_make(const vka_shlib *L, uint64_t key) {
         memset(s->fcomp, 0xf, sizeof s->fcomp);
         if (m && V.memu && (e->stage == DMSH_VK_STAGE_TS || e->stage == DMSH_VK_STAGE_MS)) {}   // drawn through compute: its converted modules are made at its first draw (vka_memu.c)
         else if (m) s->mods[DMSH_VK_MOD_BASE] = spv_module(L, e, m, key, &why, err, sizeof err, e->stage == DMSH_VK_STAGE_FS && VKA_ENV("DM_VK_FOUT_COMPS", 1) ? s->fcomp : NULL, DMSH_VK_MOD_BASE, &s->ubext); // PEANUTS (PR #164)
+        if (m && !why && (e->stage == DMSH_VK_STAGE_VS || e->stage == DMSH_VK_STAGE_FS) && VKA_ENV("DM_VK_VS_LAYERS", 0) > 0) {   // 3DECKER-NX: its pipelines' layouts need the layer base
+            size_t nb = 0; char e4[96]; uint32_t *w = vka_shlib_spirv(L, m, &nb, e4, sizeof e4);
+            if (w) { s->lbase = (uint8_t)vka_spv_layer_reads_base(w, nb / 4); free(w); }
+        }
         if (m && !why && s->mods[DMSH_VK_MOD_BASE]) rs_scan(s, L, s->e, m);   // PEANUTS: DM_RES_SCALE: its use of the translator's scale code (above); every shader, as the scale can be turned on live (vka_rs_live)
         // PEANUTS: the formats its shader images declare (vka_imgdecl.h), when it has any. Not on Qualcomm's driver (512.676, Adreno 740): an R32_UINT / R32G32_UINT view
         // puts that format in the image's format list, the driver then makes the image without UBWC, and Kirby Star Allies' G-buffer, drawn uncompressed, came out in five

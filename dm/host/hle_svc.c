@@ -264,6 +264,29 @@ static int64_t alias_unmapped(uint64_t off, uint64_t n) {
     }
     return c;
 }
+// 3DECKER-NX: the whole address of a buffer whose bits 36 and up SDK 0 left out (guest_layout.h guest_low36), among what the game can have a buffer in: the open heap, the mapped
+// stacks and shared memory, the alias region's mapped pages, its modules and this thread's own stack. 1: *out is it; else 0 (none, or more than one) or more
+int dm_guest_low36(uint64_t a, uint64_t size, uint64_t *out) {
+    static __thread gl_range own;   // this thread's stack, looked up once
+    if (!own.size) {
+        pthread_attr_t at; void *lo; size_t n;
+        if (!pthread_getattr_np(pthread_self(), &at)) { if (!pthread_attr_getstack(&at, &lo, &n)) own = (gl_range){(uintptr_t)lo, n}; pthread_attr_destroy(&at); }
+    }
+    mem_init();
+    gl_range r[4] = {own}; int nr = 1; uint64_t found = 0, c = 0; int n = 0;
+    pthread_mutex_lock(&g_map_lock);
+    r[nr++] = (gl_range){(uintptr_t)g_heap, g_heap_cur};
+    gl_range al = {(uintptr_t)g_alias, g_alias_cap};
+    if (guest_low36(a, size, &al, 1, &c) == 1 && !alias_unmapped(c - al.lo, size)) r[nr++] = (gl_range){c, size};
+#define ADD(rs, k) do { uint64_t o = 0; int hits = guest_low36(a, size, rs, k, &o); if (hits && !(n && hits == 1 && o == found)) { n += hits; found = o; } } while (0)
+    ADD(r, nr);
+    for (int i = 0; i < g_nmap; i++) { gl_range m = {g_map[i].base, g_map[i].size}; ADD(&m, 1); }
+    for (int i = 0; i < g_nmod; i++) { gl_range m = {(uintptr_t)g_mod[i].base, g_mod[i].size}; ADD(&m, 1); }
+#undef ADD
+    pthread_mutex_unlock(&g_map_lock);
+    if (n == 1) *out = found;
+    return n;
+}
 static _Atomic int64_t g_alias_mapped;   // bytes mapped in the alias region (page bitmap)
 // Readers of guest memory on the host's behalf that the guest names by address (the Vulkan replay's texture uploads from pool storage): a page the guest has not mapped
 // is inaccessible here (PROT_NONE), so it is read as zeros instead. No lock: UnmapPhysicalMemory holds g_map_lock while vka_mem_release waits for GPU fences the replay thread

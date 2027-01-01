@@ -151,6 +151,19 @@ HLE_FORCE("_ZN2nn2sf4hipc6client16DuplicateSessionEPNS_3svc6HandleES4_", "contro
 HLE_FORCE("_ZN2nn2sf4hipc6client18DuplicateSessionExEPNS_3svc6HandleES4_j", "control request: clone a session (with a tag) → a new host session to the same service", Result, h_sf_DupEx,
           uint32_t *out, uint32_t h, unsigned tag) { (void)tag; return h_sf_Dup(out, h); }
 
+// 3DECKER-NX: a request's buffer as the host reads it. SDK 0 (a 36-bit process) leaves the address bits from 36 up out of it (Ultra Street Fighter II 1.0.0: the audio renderer's
+// first update read 0xb8f45004, where the heap is at 0x40a0000000), so they are put back from the memory the game has there. 0: not told, and the request is refused; after
+// nxnative 23cbb7212 and 7933fa7eb (seedds, th0mcat), MIT. A 32-bit game's addresses are whole as they are
+static int sf_whole(sf_buf *b, int n, const char *name) {
+    if (dm_guest_ptr4 || dm_sdk_major() != 0) return 1;
+    for (int i = 0; i < n; i++) {
+        if (!b[i].addr || !b[i].size || b[i].addr >> 36) continue;
+        uint64_t a = 0; int k = dm_guest_low36(b[i].addr, b[i].size, &a);
+        if (k != 1) { static _Atomic int said; if (said++ < 8) LOG("[RED] sf: %s: the buffer at %#llx (+%#llx) of an SDK 0 game is %s; request refused", name, (unsigned long long)b[i].addr, (unsigned long long)b[i].size, k ? "in more than one place" : "in no memory of the game"); return 0; }
+        b[i].addr = a;
+    }
+    return 1;
+}
 HLE_FORCE_BIG("_ZN2nn2sf4hipc15SendSyncRequestENS_3svc6HandleEPvm", "send a request on a session (svcSendSyncRequest) → answered by the host for its sessions", Result, h_sf_Send,   // PEANUTS: big stack (LOG)
           uint32_t h, uint32_t *m, uint64_t size) {
     int i = sf_slot(h);
@@ -204,6 +217,7 @@ HLE_FORCE_BIG("_ZN2nn2sf4hipc15SendSyncRequestENS_3svc6HandleEPvm", "send a requ
         uint32_t *c = (uint32_t *)(base + data) + ndw;
         for (unsigned k = 0; k < nc && (uint8_t *)(c + 2) <= base + size; k++, c += 2)
             if (k < 4) rq.c[rq.nc++] = (sf_buf){c[0] | (uint64_t)(c[1] & 0xffff) << 32, c[1] >> 16};
+        if (!sf_whole(rq.x, rq.nx, name) || !sf_whole(rq.a, rq.na, name) || !sf_whole(rq.b, rq.nb, name) || !sf_whole(rq.c, rq.nc, name)) return 0xe401u;   // 3DECKER-NX
         res = g_sf[i].serve(&rq);
         copy = rq.copy; move = rq.move; child = rq.child;
     } else

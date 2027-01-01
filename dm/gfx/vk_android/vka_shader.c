@@ -15,6 +15,7 @@
 #include "vka_spvpatch.h"
 #include "vka_dynsrc.h"
 #include "vka_unorm_tie.h"
+#include "vka_vsprecise.h"   // 3DECKER-NX: vka_spv_vs_precise
 #include "plat/plat.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -540,6 +541,15 @@ static void unorm_tie(uint32_t *w, size_t nw, uint32_t raw_locs) {
     int c = vka_unorm_tie(w, nw, raw_locs);
     if (c) { static _Atomic int n; if (atomic_fetch_add(&n, 1) < 4) VLOG("8-bit UNORM halfway constants: %d of a pixel shader's output constants rounded to even, as the Switch writes them (DM_VK_UNORM_TIE=0: as they are)", c); }
 }
+// 3DECKER-NX: the vertex, tessellation, geometry and mesh modules keep the console's multiply and add apart (vka_vsprecise.h has the why: Super Mario Odyssey's ground in square blocks
+// on a Mali-G715). DM_VK_VS_PRECISE (restart, default 0, not compared on a phone here yet): 1 on. Every module made from the library's passes here, so both passes' shaders round alike
+static void vs_precise(uint64_t key, int stage, uint32_t **w, size_t *nb) {
+    if (stage == DMSH_VK_STAGE_FS || stage == DMSH_VK_STAGE_CS || stage == DMSH_VK_STAGE_TS || !VKA_ENV("DM_VK_VS_PRECISE", 0)) return;
+    size_t on = 0; int marked = 0; uint32_t *o = vka_spv_vs_precise(*w, *nb / 4, &on, &marked); if (!o) return;
+    static _Atomic int n; int k = atomic_fetch_add(&n, 1) + 1;
+    if (k <= 2 || !(k & (k - 1))) VLOG("%s shader %016llx: %d results rounded as the console does, multiply and add apart (DM_VK_VS_PRECISE; %d modules so far)", stage_name(stage), (unsigned long long)key, marked, k);
+    free(*w); *w = o; *nb = on * 4;
+}
 // The library's words for a module, made ready for this device: subgroups of one lane where the stage has none (single_lane), a geometry shader's empty runs filled (gs_fill).
 // raw_locs: the pixel outputs the caller retypes next for integer targets (vka_spv_fout_retype), whose bits stay
 static void prep_words_raw(const dmsh_vk_entry *e, uint64_t key, uint32_t **w, size_t *nb, uint32_t raw_locs) {
@@ -548,6 +558,7 @@ static void prep_words_raw(const dmsh_vk_entry *e, uint64_t key, uint32_t **w, s
         uint32_t *precise = vka_spv_precise_depth(*w, *nb / sizeof **w, &count);
         if (precise) { free(*w); *w = precise; *nb = count * sizeof **w; }
     }
+    vs_precise(key, e->stage, w, nb);   // 3DECKER-NX
     if (e->flags & DMSH_VK_F_SUBGROUP) single_lane(key, e->stage, w, nb);
     if (e->flags & DMSH_VK_F_SUBGROUP) quad_shfl(key, e->stage, w, nb);   // PEANUTS: quad shuffles keep their helper lanes
     gs_fill(key, e->stage, w, nb);

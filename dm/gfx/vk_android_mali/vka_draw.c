@@ -3638,8 +3638,109 @@ static int bisect_drop(vka_shader *const *sh) {
     return 1;
 }
 
+// 3DECKER-NX: a draw whose vertex shader writes memory, on a device whose vertex stage cannot (DM_VK_VS_FRAG, vka_vsfrag.h). DM_VK_VS_FRAG (restart; default 0 = such draws are sent as
+// they are, not compared on a phone here yet): 1 = on a device without vertexPipelineStoresAndAtomics and with fragmentStoresAndAtomics, 2 = also with both (to compare).
+// A draw under rasterizer discard is made as points instead: the shader's fragment form once per vertex, in a pass of its own without targets. A rasterized one is made after its points,
+// with a vertex shader that writes nothing (vka_vsnostore.h)
+static struct { vka_shader *sub; int form; uint32_t pc[VKA_VSF_PUSH_BYTES / 4]; uint64_t pass; } g_vsf;   // sub: the draw being made takes this vertex shader; form: it is the points; pass: the points' last pass
+static int vsf_on(void) { static int m = -1; if (m < 0) m = VKA_ENV("DM_VK_VS_FRAG", 0); return V.fstores && (m > 1 || (m == 1 && !V.vstores)); }
+static int vsf_writes(const vka_shader *s) {
+    for (unsigned i = 0; i < s->e->bind_count; i++) if ((s->b[i].flags & (DMSH_VK_BF_RW | DMSH_VK_BF_ATOMIC)) || s->b[i].kind == DMSH_VK_KIND_GMEM_LOG) return 1;
+    return 0;
+}
+// The draw's vertices as they reach the shader: vertex indices from *vb on, *span of them, *w / *wi the same draw of points, direct. 0: not known on the CPU; -1: it draws nothing
+static int vsf_range(const vka_dstate *d, const p_draw *dw, const p_draw_idx *di, p_draw *w, p_draw_idx *wi, uint32_t *vb, uint32_t *span) {
+    uint64_t ind = dw ? dw->ind : di->ind; uint32_t r[5];
+    if (ind) {   // (as the game wrote it: a record the GPU writes in this submission reads stale)
+        if (!cpu_read(ind, r, dw ? 16 : 20)) return 0;
+        if (!r[0] || !r[1]) return -1;
+    }
+    if (dw) {
+        *w = *dw; w->prim = NVN_DRAW_PRIMITIVE_POINTS; w->ind = 0;
+        if (ind) { w->count = (int32_t)r[0]; w->instances = (int32_t)r[1]; w->first = (int32_t)r[2]; w->base_instance = (int32_t)r[3]; }
+        if (w->count <= 0) return -1;
+        *vb = (uint32_t)w->first; *span = (uint32_t)w->count; return 1;
+    }
+    if ((unsigned)di->itype > NVN_INDEX_TYPE_UNSIGNED_INT) return -1;
+    *wi = *di; wi->prim = NVN_DRAW_PRIMITIVE_POINTS; wi->ind = 0;
+    if (ind) { wi->count = (int32_t)r[0]; wi->instances = (int32_t)r[1]; wi->ibuf += (uint64_t)r[2] << di->itype; wi->base_vertex = (int32_t)r[3]; wi->base_instance = (int32_t)r[4]; }
+    if (wi->count <= 0) return -1;
+    uint32_t *ix = read_indices(wi->ibuf, wi->itype, (uint32_t)wi->count), lo = ~0u, hi = 0; int any = 0; if (!ix) return 0;
+    for (int32_t i = 0; i < wi->count; i++) if (!d->restart.on || ix[i] != d->restart.index) { any = 1; if (ix[i] < lo) lo = ix[i]; if (ix[i] > hi) hi = ix[i]; }
+    free(ix); if (!any) return -1;
+    *vb = lo + (uint32_t)wi->base_vertex; *span = hi - lo + 1; return *span != 0;
+}
+// The points of form f for that draw: the state a point needs set for them alone, the game's put back after
+static void vsf_points(vka_dstate *d, vka_shader *f, const p_draw *w, const p_draw_idx *wi, uint32_t vb, uint32_t span, uint32_t n) {
+    poly_st poly = d->poly; ds_st ds = d->ds; ms_st ms = d->ms; color_st color = d->color; float vp[4], dr[2] = {d->dr[0], d->dr[1]}; uint8_t sw[4];
+    int has_vp = d->has_vp, clamp = d->depth_clamp, rdis = d->rast_discard;
+    memcpy(vp, d->vp[0], sizeof vp); memcpy(sw, d->vp_sw[0], sizeof sw);
+    d->poly.cull = NVN_FACE_NONE; d->poly.mode = NVN_POLYGON_MODE_FILL; d->poly.offset_en = 0; d->ds.dt = d->ds.dw = d->ds.st = 0; d->ms.a2c = 0; d->color.logic_op = NVN_LOGIC_OP_COPY;
+    d->vp[0][0] = d->vp[0][1] = 0; d->vp[0][2] = d->vp[0][3] = (float)VKA_VSF_GRID; memset(d->vp_sw[0], 0, 4); d->dr[0] = 0; d->dr[1] = 1; d->has_vp = 1; d->depth_clamp = 0; d->rast_discard = 0;
+    inst_close();
+    if (R.on && vka_n_rp != g_vsf.pass) vka_rp_end();   // (points after points, with no game barrier between, share their pass)
+    g_vsf.sub = f; g_vsf.form = 1;
+    for (uint32_t b = 0; b < n; b += VKA_VSF_GRID * VKA_VSF_GRID) {
+        const uint32_t pc[5] = {vb, span, (uint32_t)(w ? w->base_instance : wi->base_instance), n, b}; memcpy(g_vsf.pc, pc, sizeof pc);
+        draw_body(d, NULL, 0, NULL, 0, w, wi);
+        if (R.on) { R.swrite = 1; g_vsf.pass = vka_n_rp; }   // (its writes are what the pass end's barrier is for)
+    }
+    g_vsf.sub = NULL; g_vsf.form = 0;
+    d->poly = poly; d->ds = ds; d->ms = ms; d->color = color; d->dr[0] = dr[0]; d->dr[1] = dr[1]; d->has_vp = has_vp; d->depth_clamp = clamp; d->rast_discard = rdis;
+    memcpy(d->vp[0], vp, sizeof vp); memcpy(d->vp_sw[0], sw, sizeof sw);
+}
+// 1: the draw is done (its writes were all there was to it); 0: still to be made, with g_vsf.sub when that is set, else as it is
+static int vsf_pre(vka_dstate *d, const p_draw *dw, const p_draw_idx *di) {
+    vka_shader *s = NULL, *o = NULL, *f; unsigned bad = 0; p_draw w; p_draw_idx wi; uint32_t vb, span;
+    if (!g_cb || !draws_on() || !statics() || !d->inited || (dw && dw->prim == NVN_PRIM_MESH)) return 0;
+    if (!resolve(d->bst[0], 0, &s, &bad) || bad || !s || !vsf_writes(s)) return 0;
+    for (int st = 2; st < 5; st++) { if (resolve(d->bst[st], st, &o, &bad) && o) { VRED_ONCE("vertex shader %016llx writes memory before a geometry or tessellation stage: sent as it is", (unsigned long long)s->key); return 0; } }
+    if (d->tf_on) { VRED_ONCE("vertex shader %016llx writes memory in a transform feedback draw: sent as it is", (unsigned long long)s->key); return 0; }
+    if (dw ? dw->mdi_cnt : di->mdi_cnt) { VRED_ONCE("vertex shader %016llx writes memory in an indirect-count multi-draw: sent as it is", (unsigned long long)s->key); return 0; }
+    if (!(f = vka_vsf_form(s))) return 0;
+    vka_shader *ns = d->rast_discard ? NULL : vka_vsf_nostore(s);
+    if (!d->rast_discard && !ns && V.vstores) return 0;   // (the vertex stage would make the writes a second time)
+    int r = vsf_range(d, dw, di, &w, &wi, &vb, &span);
+    if (r < 0) return d->rast_discard != 0;
+    if (!r) { VRED_ONCE("vertex shader %016llx writes memory in a draw whose indices or indirect record cannot be read: sent as it is", (unsigned long long)s->key); return 0; }
+    int32_t ni = dw ? w.instances : wi.instances; uint64_t n = (uint64_t)span * (uint32_t)(ni > 0 ? ni : 1);
+    if (n > 16ull * VKA_VSF_GRID * VKA_VSF_GRID) { VRED_ONCE("vertex shader %016llx writes memory for %llu vertices: too many points, sent as it is", (unsigned long long)s->key, (unsigned long long)n); return 0; }
+    vsf_points(d, f, dw ? &w : NULL, dw ? NULL : &wi, vb, span, (uint32_t)n);
+    if (d->rast_discard) return 1;
+    vka_rp_end();   // (the draw reads what its points wrote)
+    g_vsf.sub = ns; return 0;
+}
+// 3DECKER-NX: a draw whose vertex shader writes the layer, into more layers than the driver lets it reach (DM_VK_VS_LAYERS, vka_vslayers.h): made as it is, then again for each later
+// group of layers in a pass over the targets from the group's first layer on, the shader's layer less that base: the driver drops what falls below 0 or past the limit, so each primitive
+// lands once. The next draw names the game's own targets, so it begins its own pass. Not for a draw whose vertex shader writes memory (its writes would repeat)
+static int32_t g_lbase;       // the base the draw pushes
+static uint32_t g_lg_left;    // draw_body drew one such draw: its pass's layers, else 0
+static void rt_from_layer(p_set_rt *o, const p_set_rt *rt, uint32_t b) {
+    *o = *rt;
+    for (int i = 0; i <= 8; i++) {
+        view_t *v = i < 8 ? &o->cview[i] : &o->dview; uint8_t *has = i < 8 ? &o->has_cview[i] : &o->has_dview;
+        if (i < 8 ? i >= rt->n || !rt->color[i] : !rt->depth) continue;
+        if (!*has) { memset(v, 0, sizeof *v); *has = 1; }
+        if (!v->set_layers) { v->set_layers = 1; v->min_layer = v->nlayers = 0; }
+        if (v->nlayers) v->nlayers = (uint16_t)(v->nlayers > b ? v->nlayers - b : 1);   // (0: to the last)
+        v->min_layer = (uint16_t)(v->min_layer + b);
+    }
+}
+static void draw_layers(vka_dstate *d, const p_set_rt *rt, int has_rt, const p_scissor *sc, int has_sc, const p_draw *dw, const p_draw_idx *di) {
+    g_lg_left = 0; draw_body(d, rt, has_rt, sc, has_sc, dw, di);
+    uint32_t L = g_lg_left, n = (uint32_t)VKA_ENV("DM_VK_VS_LAYERS", 0); if (!L || !has_rt) return;
+    static uint64_t made; int k = 0;
+    for (uint32_t b = n; b < L; b += n, k++) { p_set_rt r; rt_from_layer(&r, rt, b); g_lbase = (int32_t)b; draw_body(d, &r, 1, sc, has_sc, dw, di); }
+    g_lbase = 0; g_lg_left = 0;
+    if (!made++) VLOG("a draw whose vertex shader writes the layer into %u layers: made %d more times, once for each %u (DM_VK_VS_LAYERS)", L, k, n);
+}
 void vka_draw(vka_dstate *d, const p_set_rt *rt, int has_rt, const p_scissor *sc, int has_sc, const p_draw *dw, const p_draw_idx *di) {
     static int tick;
+    if (vsf_on() && !g_vsf.sub) {   // 3DECKER-NX
+        if (vsf_pre(d, dw, di)) return;
+        if (g_vsf.sub) { vka_draw(d, rt, has_rt, sc, has_sc, dw, di); g_vsf.sub = NULL; return; }
+    }
+    if (VKA_ENV("DM_VK_VS_LAYERS", 0) > 0) { draw_layers(d, rt, has_rt, sc, has_sc, dw, di); return; }   // 3DECKER-NX: (not timed)
     if (!g_prof_all && (g_prof_every <= 0 || ++tick < g_prof_every)) { draw_body(d, rt, has_rt, sc, has_sc, dw, di); return; }
     tick = 0; g_prof = 1; g_pt_ph = -1;
     uint64_t t0 = cntvct();
@@ -3940,7 +4041,9 @@ static void draw_body(vka_dstate *d, const p_set_rt *rt, int has_rt, const p_sci
             sh[0] = memu_e->vs; sh[6] = sh[7] = NULL; mesh = 0;
         }
     } else {
-        for (int st = 0; st < 5; st++) if (!resolve(d->bst[st], st, &sh[st], &bad)) SKIP("draw skipped: no shader library");
+        if (g_vsf.form) sh[0] = g_vsf.sub;   // 3DECKER-NX: a vertex shader's writes as points (vsf_points): no other stage
+        else for (int st = 0; st < 5; st++) if (!resolve(d->bst[st], st, &sh[st], &bad)) SKIP("draw skipped: no shader library");
+        if (g_vsf.sub && sh[0]) sh[0] = g_vsf.sub;   // 3DECKER-NX: its memory writes were made as points
         if (bad) { g_skipped++; g_skip_dev[VKS_SHADER]++; return; }   // a refused or missing shader (logged when it was made)
         if (!sh[0]) SKIP("draw with no vertex shader bound: skipped");
         if (sh[1] && (sh[1]->e->flags & DMSH_VK_F_MESH_PRIM)) SKIP("pixel shader %016llx reads per-primitive mesh outputs and is drawn with a vertex shader: skipped", (unsigned long long)sh[1]->key);
@@ -4232,7 +4335,7 @@ static void draw_body(vka_dstate *d, const p_set_rt *rt, int has_rt, const p_sci
     // DM_VK_INSTANCE: a direct indexed draw of one instance with only vertex and pixel shaders, their base modules and no retyped inputs may join the open run (its
     // instanced pipeline stays bound) or start one (decided at the sets, below)
     VkBuffer i_ib = VK_NULL_HANDLE; VkDeviceSize i_io = 0; VkIndexType i_it = VK_INDEX_TYPE_UINT16;
-    int icand = g_inst_on && !mesh && di && !di->ind && !expand && di->instances <= 1 && d->b.base_instance == 0 && sh[1] && !sh[2] && !sh[3] && !sh[4] && !d->rast_discard && !tfc /* PEANUTS: a capture is drawn alone */
+    int icand = !lay.lbase && !g_vsf.sub && g_inst_on && !mesh && di && !di->ind && !expand && di->instances <= 1 && d->b.base_instance == 0 && sh[1] && !sh[2] && !sh[3] && !sh[4] && !d->rast_discard && !tfc /* PEANUTS: a capture is drawn alone */
                 && V.vin_dyn && !VI.instance_stream && V.max_vin_bindings > INST_BIND && V.props.limits.maxVertexInputAttributes > INST_LOC   // PEANUTS: bounded draw ranges
                 && !(k.vin_u | k.vin_s) && k.fs_variant == DMSH_VK_MOD_BASE && lay.push && vka_enc_on() && inst_ib(di, &i_ib, &i_io, &i_it);
     int ijoin = icand && RUN.open && p == RUN.base.p && DY.valid && DY.pipe == RUN.ipipe && vka_enc_total() == RUN.mark && inst_same_draw(&RUN.base, i_ib, i_io, i_it, di, d);
@@ -4403,7 +4506,7 @@ static void draw_body(vka_dstate *d, const p_set_rt *rt, int has_rt, const p_sci
     }
     DY.valid = 1;
     // A mod library's vertex hook (NULL unless one is set, dm_mod.h): it may rewrite the draw's vertices in guest memory before the GPU reads them
-    if (vka_vertex_hook && !mesh && sh[0] && d->nattr > 0 && !(di && di->ind) && !(dw && dw->ind))
+    if (vka_vertex_hook && !g_vsf.form && !mesh && sh[0] && d->nattr > 0 && !(di && di->ind) && !(dw && dw->ind))
         vka_vertex_hook(sh[0]->key, d->vbuf[0].address, d->stream[0].stride, di ? di->ibuf : 0, di ? (int)di->itype : -1, di ? di->base_vertex : 0, dw ? (int32_t)dw->first : 0,
                         dw ? (int32_t)dw->count : (int32_t)di->count, DY.vp.width, DY.vp.height < 0 ? -DY.vp.height : DY.vp.height);
     if (vka_vp_adjust.on) {   // the hook's viewport for this draw; the next draw sets its own (DY.vp holds what the GPU has)
@@ -4480,10 +4583,19 @@ static void draw_body(vka_dstate *d, const p_set_rt *rt, int has_rt, const p_sci
                  (unsigned long long)(sh[1] ? sh[1]->key : 0), DY.vp.x, DY.vp.y, DY.vp.width, DY.vp.height, DY.vp.minDepth, DY.vp.maxDepth, DY.sc.offset.x, DY.sc.offset.y, DY.sc.extent.width, DY.sc.extent.height);
     }
     g_zpart_d++;
-    vka_oq_draw();   // counting samples passed: the pass's first draw (or the first after a report, a reset or a clear) begins an occlusion query
+    if (!g_vsf.form) vka_oq_draw();   // 3DECKER-NX: (the points of vsf_points are no samples of the game's)   // counting samples passed: the pass's first draw (or the first after a report, a reset or a clear) begins an occlusion query
 
     PT(7);
     if (g_fs_sub) g_sub_drawn = 1;   // (prepass_draw: its depth reached the draw)
+    if (g_vsf.form) vk.vkCmdPushConstants(g_cb, lay.layout, VKA_VSF_PUSH_STAGES, 0, sizeof g_vsf.pc, g_vsf.pc);   // 3DECKER-NX: where the points land
+    if (lay.lbase) {   // 3DECKER-NX: the layer base (draw_layers)
+        vk.vkCmdPushConstants(g_cb, lay.layout, lay.lbase, 0, 4, &g_lbase);
+        int mem = g_wk.n[0] < 0; for (int i = 0; i < g_wk.n[0]; i++) mem |= (g_wk.r[0][i].flags & (DMSH_VK_BF_RW | DMSH_VK_BF_ATOMIC)) || g_wk.r[0][i].what == VKA_R_GMEM_LOG;
+        if ((lay.lbase & VK_SHADER_STAGE_VERTEX_BIT) && !sh[2] && !sh[3] && !sh[4] && !tfc && !d->rast_discard && R.layers > (uint32_t)VKA_ENV("DM_VK_VS_LAYERS", 0)) {
+            if (mem) VRED_ONCE("vertex shader %016llx writes memory and the layer into %u layers: drawn once, the layers past the driver's limit are not drawn", (unsigned long long)sh[0]->key, R.layers);
+            else g_lg_left = R.layers;
+        }
+    }
     // The draw
     uint32_t binst = d->b.base_instance;   // PEANUTS: bounded draw ranges
     if (vka_gp_active) vka_gp_note(mesh ? 'm' : 'v', mesh ? sh[7]->key : sh[0] ? sh[0]->key : 0, sh[1] ? sh[1]->key : 0, mesh ? (ind ? 0 : (uint64_t)dw->count) : (uint64_t)(dw ? dw->count : di->count) * inst);

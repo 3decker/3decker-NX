@@ -278,7 +278,7 @@ class SdkAnswers(unittest.TestCase):
             shutil.copy(HOST / 'tests/t_sf.c', d / 'tests')
             (d / 'hle_savestate.h').write_text('#define DM_SS_KEEP(v)\n', encoding='utf-8')
             (d / 'hle.h').write_text('#pragma once\n' + tz.HLE_H.replace('static uint64_t guest_ns', 'static __attribute__((unused)) uint64_t guest_ns').replace('static void die(const char *w)', 'static void die(const char *w, ...)')
-                                     + 'typedef struct { const void *bytes; size_t size; } hle_shmem; uint32_t hle_new_shmem(const hle_shmem *m);\n' + types + 'uint32_t hle_new_event(uint32_t *write_end);\n', encoding='utf-8')
+                                     + 'typedef struct { const void *bytes; size_t size; } hle_shmem; uint32_t hle_new_shmem(const hle_shmem *m);\n' + types + 'uint32_t hle_new_event(uint32_t *write_end); extern int dm_guest_ptr4; int dm_sdk_major(void); int dm_guest_low36(uint64_t a, uint64_t size, uint64_t *out);\n', encoding='utf-8')
             (d / 't.c').write_text('#include "tests/t_sf.c"\n', encoding='utf-8')
             r = subprocess.run([CC, '-std=gnu11', '-D_GNU_SOURCE', '-O1', '-w', '-pthread', '-o', str(d / 't.exe'), str(d / 't.c')], capture_output=True, text=True, encoding='utf-8')
             self.assertEqual(r.returncode, 0, r.stderr)

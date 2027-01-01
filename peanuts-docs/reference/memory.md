@@ -788,6 +788,17 @@ The guest address space, heaps, pools, virtual address memory and the allocators
 - **Fix:** keep the same probe limits, but count live entries before deciding whether to double. Rebuild at the same size up to half live in `plat_android.c` (`pm_rehash`, limit three quarters) and up to three eighths live in both Android versions of `vka_shader.c` (`pr_put`, limit one half). This leaves room for more insertions before the next rebuild. The separate copies that keep earlier commands replayable are unchanged. `test_program_table_churn.py` checks both replays with 32,000 program replacements.
 - **Found on:** Xenoblade Chronicles 3 v2.2.1 (AYN Thor, Turnip Mesa 26.2.6, docked). In 3decker 2.1.0, over four trips through Erythia Sea the key table went from 32,768 slots to 65,536 with 7,763 then 7,756 live keys, and the resolved table from 8,192 to 16,384 with 638 then 661 live programs. With the fix on the same version, all twelve stops had 16,384 key slots and 4,096 resolved slots (1.69 MiB less at stop four). The native heap still grew: from stop two to twelve the driver added 171 command buffers and the host kept copies for new program versions and their index. A repeated bind of an unchanged program reuses its copy.
 
+### How much driver memory each pipeline holds on Qualcomm's driver (Android)
+
+- **Symptom:** Android closes the game for lack of memory on Qualcomm's own driver, with a few GB of graphics memory that the replay's own allocations do not explain.
+- **Cause (to be measured here):** Qualcomm's driver gives a pipeline whose shaders need any scratch memory a block of its own for every fiber the GPU runs at once, held until the pipeline
+  is destroyed. The author of droidplay-core measured 12 MiB (compute) and 24 MiB (graphics) for a few spilled bytes on an Adreno 740, and 98 such pipelines at Ocarina of Time's title.
+- **Fix:** none yet. `DM_VK_PIPE_MEM=1` (restart, default 0; Qualcomm's own driver only) only logs it (`vka_pipemem.h`), from `VK_EXT_device_memory_report`.
+- **Check:** `[pipe-mem]` lines: one for each of the first 200 pipelines with a block of 4 MiB or more (its vertex / pixel or compute shader keys, when they are known, its size, how long it took), and a
+  summary every 64 pipelines with the blocks the driver holds now. `2` gives every pipeline a line. `dm/tools/tests/test_pipe_mem.py`. Not run on a phone.
+- **Open:** if the blocks are many, the fix is to destroy such a pipeline while no draw uses it and to make it again from the driver's cache.
+- **Found on:** not measured here yet.
+
 ### Pipeline cache of earlier shader libraries (Android)
 
 - **Symptom:** on Turnip (`DM_VK_DRIVER`), the game process vanishes 35-53 s after launch, before the first 3D frames, with no error line in the log; on Qualcomm's driver the same run plays. `dumpsys activity exit-info dev.nxnative.android` gives `reason=3 (LOW_MEMORY)`, logcat `lowmemorykiller: Kill 'dev.nxnative.android:game' … device is low on swap … thrashing`. `dumpsys meminfo <pid>` of the game shows `GL mtrack` at about 5.2 GB from the first seconds (Qualcomm's driver: under 1 MB), and `MemAvailable` drops by as much while the pipeline cache line (`[vk] pipeline cache …: N bytes read`) is logged.
@@ -845,6 +856,18 @@ The guest address space, heaps, pools, virtual address memory and the allocators
 - **Cause:** SDK 0.12.17 sets fixed stack bounds before the stack-region GetInfo types existed.
 - **Fix:** After Horizon startup, use the host stack reservation only if the exported resource manager lies in writable SDK data and the initialized page bounds and guard match the legacy layout.
 - **Found on:** Minecraft: Story Mode - The Complete Adventure 1.0.0.
+
+### A 32-bit launch game places its first thread's stack outside the stack region
+
+- **Platforms:** Android.
+- **Symptom:** Mario Kart 8 Deluxe without an update (SDK 0.12.16) stops at the start: `svcMapMemory` is refused (0xcc01) about 64 times, each for another address between
+  0x200000 and 0x40000000, and the game breaks.
+- **Cause:** SDK 0 does not ask for the stack region. Its sdk holds fixed bounds, `0x200` and `0x40004` in pages with 4 guard pages, and picks addresses at random between them.
+- **Fix:** the first such refused call of an SDK 0 game writes the host's stack region into those bounds (`a32_os.c` `a32_os_legacy_stack`), and the SDK's next try lands in it.
+  `DM_SDK_ZERO=0` turns it off with the rest of what follows SDK 0.
+- **Check:** `a32: SDK 0 places thread stacks between fixed bounds: moved to the host's stack region (1)` in the log. `dm/host/a32/test/a32_os_test.c`, `t_guest_layout.c`. Not run
+  on a phone.
+- **Found on:** reports 5656, 5291, 5256, 5252 and 5251.
 
 ### A 32-bit game crashes at the start on a phone with little free space below 4 GB
 

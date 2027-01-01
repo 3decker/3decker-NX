@@ -128,7 +128,8 @@ int dm_game_imports(const char *prefix) {
 
 // SDK major version, from the version string the SDK's libraries keep in the sdk module's read-only data ("NintendoSDK_nnSdk-10_4_0"; SDK 12 spells it NintendoSdk_;
 // Switch 2 SDKs name a variant first: "NintendoSdk_nnSdk-Generic_20_5_19", Donkey Kong Bananza).
-// Behaviour that follows the SDK version is decided by it (the NVN API version, the shared-font layout), not by the game profile. 0 = no sdk module or no version string
+// Behaviour that follows the SDK version is decided by it (the NVN API version, the shared-font layout), not by the game profile. -1 = no sdk module or no version string;
+// 0 is an SDK of its own, the launch games' (nnSdk-0_12_*; 3DECKER-NX: it was taken for unknown, after nxnative c2bfd3d84, MIT). DM_SDK_ZERO=0 (restart) takes it for unknown again
 static const char *g_sdk_lo; static size_t g_sdk_size;
 int dm_guest_ptr4;
 void *(*dm_guest_code)(const char *name);
@@ -142,9 +143,9 @@ static int sdk_range(const char **b, const char **e) {
     return 0;
 }
 int dm_sdk_major(void) {
-    static int major = -1;
-    if (major >= 0) return major;
-    major = 0;
+    static int major = -2;   // not looked for yet
+    if (major > -2) return major;
+    int found = -1;
     const char *b, *e;
     if (sdk_range(&b, &e)) {
         for (const char *p = b; (p = memmem(p, (size_t)(e - p), "_nnSdk-", 7)); p += 7) {
@@ -152,11 +153,13 @@ int dm_sdk_major(void) {
             const char *v = p + 7;
             while (v < e && ((*v >= 'A' && *v <= 'Z') || (*v >= 'a' && *v <= 'z'))) v++;   // a variant name ("Generic") and its '_'
             if (v > p + 7 && v < e && *v == '_') v++;
-            if (v < e && *v >= '0' && *v <= '9') { major = atoi(v); LOG("sdk: NintendoSDK nnSdk-%.20s (major %d)", p + 7, major); break; }
+            if (v < e && *v >= '0' && *v <= '9') { found = atoi(v); LOG("sdk: NintendoSDK nnSdk-%.20s (major %d)", p + 7, found); break; }
         }
     }
-    if (!major) LOG("[RED] sdk: no SDK version string in the sdk module; SDK-dependent behaviour takes the newer SDKs' side");
-    return major;
+    const char *z = getenv("DM_SDK_ZERO");
+    if (found < 0) LOG("[RED] sdk: no SDK version string in the sdk module; SDK-dependent behaviour takes the newer SDKs' side");
+    else if (!found && z && *z == '0') { found = -1; LOG("sdk: SDK 0 taken for an unknown version (DM_SDK_ZERO=0)"); }
+    return major = found;
 }
 
 // Whether the sdk module was built for the Switch 2 ("Ounce"): its file system access log line names the build spec ("FS_ACCESS: { sdk_version: 20.5.19, spec: Ounce }";

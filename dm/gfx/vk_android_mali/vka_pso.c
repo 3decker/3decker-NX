@@ -131,7 +131,7 @@ static int layout_slow(vka_shader *const sh[VKA_NSTAGE], int compute, vka_layout
             const dmsh_vk_bind *b = &s->b[i];
             if (b->set != DMSH_VK_SET_DRAW || b->kind == DMSH_VK_KIND_TEX_POOL || b->kind == DMSH_VK_KIND_SAMP_POOL) continue;
             if (k.n == MAXB) { VRED_ONCE("more than %d set-0 bindings in one pipeline", MAXB); return 0; }
-            k.b[k.n].binding = b->binding; k.b[k.n].desc = b->desc; k.b[k.n].count = b->count ? b->count : 1; k.b[k.n].stages = (uint16_t)stage_bit(s->e->stage);
+            k.b[k.n].binding = b->binding; k.b[k.n].desc = b->desc; k.b[k.n].count = b->count ? b->count : 1; k.b[k.n].stages = (uint16_t)(s->vsf ? VK_SHADER_STAGE_FRAGMENT_BIT : stage_bit(s->e->stage));   // 3DECKER-NX: vsf: its code is the fragment stage's
             ndesc += k.b[k.n].count; k.n++;
         }
         if (s->memu && k.n + 2 <= MAXB) {   // a task / mesh shader drawn through compute (vka_memu.c): the arena, and for its compute form the records and the push constant
@@ -143,6 +143,8 @@ static int layout_slow(vka_shader *const sh[VKA_NSTAGE], int compute, vka_layout
             k.b[k.n].binding = VKA_GS_CLAIM_BINDING; k.b[k.n].desc = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER; k.b[k.n].count = 1; k.b[k.n].stages = (uint16_t)stage_bit(s->e->stage); ndesc++; k.n++;
         }
     }
+    if (!compute) for (int st = 0; st < 2; st++) if (sh[st] && sh[st]->lbase) k.pc |= (uint32_t)stage_bit(sh[st]->e->stage);   // 3DECKER-NX: the layer base (vka_vslayers.h)
+    if (!compute && sh[0] && sh[0]->vsf) k.pc = VKA_VSF_PUSH_STAGES | 0x80000000u;   // 3DECKER-NX: where the vertices land (vka_vsfrag.h); the high bit keeps its longer range apart from the layer base's
     // Sorted by binding, so the same set of records gives the same key whatever the order of stages
     for (uint32_t i = 1; i < k.n; i++) for (uint32_t j = i; j > 0 && k.b[j - 1].binding > k.b[j].binding; j--) { typeof(k.b[0]) t = k.b[j]; k.b[j] = k.b[j - 1]; k.b[j - 1] = t; }
     uint64_t h = fnv(&k, sizeof k, 1469598103934665603ull);
@@ -153,6 +155,8 @@ static int layout_slow(vka_shader *const sh[VKA_NSTAGE], int compute, vka_layout
     // PEANUTS: DM_VK_PUSH_DESC=0 makes draw / compute layouts allocate and bind descriptor sets instead of pushing them. Unset: off only with the profile's
     // push_desc_qcom_old off on Qualcomm's driver before 512.800 (#888, the older fix; those drivers now write descriptors one thread at a time, DM_VK_DESC_LOCK in
     // vka_dev.c); on everywhere else, as before the switch: off cost Breath of the Wild about 45 % more replay CPU on 512.676 (peanuts-docs/reference/rendering.md)
+    int vsf = k.pc >> 31; k.pc &= 0x7fffffffu;   // 3DECKER-NX
+    if (!compute && !vsf) L->lbase = (VkShaderStageFlags)k.pc;   // 3DECKER-NX
     L->ndesc = ndesc; L->push = V.push_desc && VKA_ENV("DM_VK_PUSH_DESC", !(DM_GAME_PUSH_DESC_QCOM_OLD_OFF && V.qcom_old)) && ndesc <= V.max_push;   // PEANUTS
     VkDescriptorSetLayoutBinding *lb = calloc(k.n ? k.n : 1, sizeof *lb);
     for (uint32_t i = 0; i < k.n; i++) lb[i] = (VkDescriptorSetLayoutBinding){k.b[i].binding, (VkDescriptorType)k.b[i].desc, k.b[i].count, k.b[i].stages, NULL};
@@ -162,11 +166,12 @@ static int layout_slow(vka_shader *const sh[VKA_NSTAGE], int compute, vka_layout
     if (!r) {
         // set 1 the pool (bindless tables), set 2 the pool reads' bitmap when they are reported (vka_tex.c "Texture pool reads")
         VkDescriptorSetLayout sets[3] = {L->set0, vka_bindless_layout(), vka_pfb_layout()};
-        VkPushConstantRange pr = {(VkShaderStageFlags)k.pc, 0, VKA_MEMU_PUSH_BYTES};
+        VkPushConstantRange pr = {(VkShaderStageFlags)k.pc, 0, vsf ? VKA_VSF_PUSH_BYTES : VKA_MEMU_PUSH_BYTES};   // 3DECKER-NX: vsf
         VkPipelineLayoutCreateInfo pi = {VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO, .setLayoutCount = !sets[1] ? 1 : sets[2] ? 3 : 2, .pSetLayouts = sets, .pushConstantRangeCount = k.pc ? 1 : 0, .pPushConstantRanges = &pr};
         r = vk.vkCreatePipelineLayout(V.dev, &pi, NULL, &L->layout);
     }
     if (r) { static _Atomic int n; if (atomic_fetch_add(&n, 1) < 8) VRED("pipeline layout of %u bindings (%u descriptors): %d", k.n, ndesc, r); L->layout = VK_NULL_HANDLE; }
+    if (vsf) k.pc |= 0x80000000u;   // 3DECKER-NX: the key as it was asked for
     km_put(&g_layouts, &k, h, L); g_nlayouts++;
     *out = *L;
     pthread_mutex_unlock(&g_mu);
@@ -572,6 +577,12 @@ static int pstate_fill(pstate *P, vka_shader *const sh[VKA_NSTAGE], const vka_la
     uint64_t vs_tex_u = 0, vs_tex_s = 0, fs_tex_u = 0, fs_tex_s = 0;
     for (int i = 0; i < nord; i++) {
         vka_shader *s = sh[order[i]]; if (!s) continue;
+        if (s->vsf) {   // 3DECKER-NX: the vertex shader in the fragment stage behind its pass-through vertex shader (vka_vsfrag.h): the draw has no pixel shader
+            VkShaderModule v, f; if (!vka_vsf_modules(s, k->vin_u, k->vin_s, k->tex_u[0], k->tex_s[0], &v, &f)) return 0;
+            P->ss[P->ns++] = (VkPipelineShaderStageCreateInfo){VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO, .stage = VK_SHADER_STAGE_VERTEX_BIT, .module = v, .pName = "main"};
+            P->ss[P->ns++] = (VkPipelineShaderStageCreateInfo){VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO, .stage = VK_SHADER_STAGE_FRAGMENT_BIT, .module = f, .pName = "main"};
+            continue;
+        }
         int fs = order[i] == 1, gl = k->gl_depth && order[i] == last_pre && (s->e->flags & DMSH_VK_F_GL_DEPTH);
         uint32_t fu = 0, fsm = 0; if (fs && k->fs_variant == VKA_FS_RETYPE) fout_masks(s, k, &fu, &fsm);
         uint32_t narrow = (fs && vka_rt_narrow_on()) ? vka_rt_narrow_mask(k->cfmt, k->ncolor) : 0;
@@ -644,7 +655,7 @@ static int pstate_fill(pstate *P, vka_shader *const sh[VKA_NSTAGE], const vka_la
                 // Mandatory fail-closed admission guards (IC-G19 Section 4.7)
                 if (sh[2] || sh[3] || sh[4]) { vka_shader_clip_refusal(vkey, fkey, "intermediate_stage_gs_tcs_tes"); return 0; }
                 if (k->samples > 1) { vka_shader_clip_refusal(vkey, fkey, "msaa_gt_1"); return 0; }
-                if (sh[0]->inst_bind || sh[0]->memu || (vka_shader_is_variant(sh[0]) && !vka_tf_is_variant(sh[0]))) {
+                if (sh[0]->inst_bind || sh[0]->memu || (vka_shader_is_variant(sh[0]) && !vka_tf_is_variant(sh[0]) && sh[0]->key != (sh[0]->e->key ^ VKA_VSN_KEY_XOR) /* 3DECKER-NX: its words are made from the library's */)) {
                     vka_shader_clip_refusal(vkey, fkey, "unsupported_vs_variant"); return 0;
                 }
                 vka_spv_clip_info fsi;

@@ -634,6 +634,20 @@ The replay on Metal (`dm/gfx/nvn/nvn_mtl.m`) and the Vulkan and OpenGL layers. E
 - **Fix:** a draw whose vertex shader writes the layer opens a layered pass (`g_rp_layered` in `draw`, `g_pass.layered` in `rp_begin_ex`): the pass gets every layer the attachments have from their attached one on (3D textures: depth planes), and it is split when the next draw's shader differs. `DM_NVN_PASSDUMP` prints `L … layered pass: n layers`.
 - **Found on:** [Pokémon Legends: Z-A](../../dm/games/0100F43008C44000/README.md): the 3D scene came out black once the opening reached Lumiose. The game builds its 32×32×32 colour grading LUT with `b29f08619f379a83`, one instance per depth plane, each writing its plane through `render_target_array_index`, and tone-maps the frame through that LUT.
 
+### Arm's driver draws only the first 8 layers of a layered pass
+
+- **Platforms:** Android on Arm's Mali driver.
+- **Symptom:** a 3D scene nearly black, with dim outlines of the characters, while menus and the HUD look right. Pokémon Legends: Z-A does it from Lumiose on (reported for a Mali-G715,
+  driver 0xd803000, by the author of the fix).
+- **Cause:** the driver drops every primitive whose layer comes from a vertex shader and is 8 or more, whatever the framebuffer's layer count. Z-A fills its 32×32×32 colour grading
+  table with one instance per slice, so slices 8 to 31 stay empty. A geometry shader's layer reaches all of them.
+- **Fix:** `DM_VK_VS_LAYERS=8` (restart, default 0 = off), Mali engine: such a draw is made again for each later 8 layers, in a pass over the targets from that group's first layer on
+  (`vka_draw.c` `draw_layers`). The vertex shader writes its layer less that base and a pixel shader that reads the layer adds it back (`vka_vslayers.h`).
+- **Check:** the log says `a draw whose vertex shader writes the layer into 32 layers: made 3 more times`. `dm/tools/tests/test_vs_layers.py`. Not run on a phone here.
+- **Limits:** the later draws count on the driver dropping negative layers as well, which Vulkan leaves undefined: use it only where the symptom shows. A vertex shader that also
+  writes memory is drawn once, with a `[RED]` line.
+- **Found on:** [Pokémon Legends: Z-A](../../dm/games/0100F43008C44000/README.md).
+
 ### Passes into other layers of one texture level run as one layered pass
 
 - **Symptom:** a frame-time spike every few frames (the Metal HUD's frame-time line jumps by several ms at a regular interval) while the scene stands still; `DM_NVN_GPUPROF` over consecutive frames shows the slow frame with about 130 more render passes, each one draw into a 64x64 to 8x8 face of a cube or array level, and the next pass starting late.
@@ -1232,6 +1246,23 @@ The replay on Metal (`dm/gfx/nvn/nvn_mtl.m`) and the Vulkan and OpenGL layers. E
 - **Check:** `t_rast_discard` passes 19 checks under Metal validation: array/indexed storage writes despite an empty scissor and both faces culled, two instances, unchanged clear colours, normal rendering between two discard phases, and an ordered storage-write consumer. `test_discard.py` compiles a generated entry with side effects before two different returns for Mac and iOS, and checks which vertex shaders get one.
 - **Found on:** [Xenoblade Chronicles 3](../../dm/games/010074F013262000/README.md#files-and-shaders); its note tracks the gameplay verification.
 - **Also found on:** [Metroid Prime Remastered](../../dm/games/010012101468C000/README.md): image stores only. Its volumetric fog fills a 100×57×64 RGBA16F froxel volume with `1cbc19f806a08166`, 5,700 points with rasterization off that each write the 3D image; a full-screen pass (`1b17e5a457135e3b`) then samples the volume at each pixel's depth and blends it over the scene (colour × alpha + inscatter). Only storage buffer writes counted, so the draw was skipped, the volume stayed zero, and every scene (the Frigate's hull, the gunship in the opening) came out black while the HUD drew over it. Neither the CPU nor any other GPU operation writes the volume (its guest memory stays zero, pool flags `0x22`); `DM_NVN_TEXSNAP` showed the scene intact until the fog pass.
+
+### Arm's vertex stage writes no memory: characters skinned by a vertex shader are missing
+
+- **Platforms:** Android on a GPU without `vertexPipelineStoresAndAtomics` (Arm's Mali drivers).
+- **Symptom:** characters are missing while the scenery is there. Xenoblade Chronicles 2 does it with every character (reported for a Mali-G715, driver 0xd803000, by the author of the fix).
+- **Cause:** the game skins each character with a draw under rasterizer discard whose vertex shader writes the posed vertices to a storage buffer, and later draws read them. Arm's driver
+  has no storage writes or atomics in the vertex stage (it has them in the fragment stage), so the buffer keeps its old bytes.
+- **Fix:** `DM_VK_VS_FRAG=1` (restart, default 0 = off), Mali engine: such a draw is made as points instead (`vka_draw.c` `vsf_pre`). The whole vertex shader runs as a fragment shader,
+  once per vertex, each point on a pixel of its own in a 1024x1024 pass without targets, behind a small vertex shader that hands on its inputs (`vka_vsfrag.h`). `2` does it also on a
+  device that has both, to compare. A rasterized draw whose vertex shader writes memory has its points made first, and is then drawn with the same shader without its writes, each
+  atomic with a result a plain load (`vka_vsnostore.h`).
+- **Check:** the log says `its memory writes are made in the fragment stage`, once per shader. `dm/tools/tests/test_vs_frag.py` runs both modules on Mesa's lavapipe. Not run on a phone here.
+- **Limits:** a vertex an index buffer names twice runs twice. Each rasterized draw of this kind splits its pass, which costs a tiler a store and a load of every target. An output that
+  depends on an atomic's result sees the value after every vertex's atomic. A vertex shader that writes an image keeps its module in the rasterized draw. Draws with a geometry or tessellation stage, transform feedback or an indirect count, and draws whose indices or
+  indirect record the CPU cannot read, are sent as they are, with a `[RED]` line. Indices and records the GPU writes in the same submission read stale.
+- **Found on:** Xenoblade Chronicles 2 (0100E95004038000) and the battles of [Xenoblade Chronicles 3](../../dm/games/010074F013262000/README.md), both by the author of the fix; both make rasterized
+  draws of this kind too. Xenoblade Chronicles 3 also writes memory in transform feedback draws, which are not covered here.
 
 ### Primitive barriers order vertex storage writes
 
@@ -1858,6 +1889,13 @@ Digimon Story Cyber Sleuth: Complete Edition (Media.Vision's MVGL engine, SDK 6.
 - **Cause:** the game sometimes binds the constant buffer of its colour-grading pass (pixel shader `007291a16bcf796e`, which reads 128 bytes) with 64 bytes. Maxwell sizes a constant buffer in 256-byte units (`CB_SIZE`), so on the Switch the shader still reads the game's bytes past 64; Vulkan's robust access gives zeros, the colour table comes out black and the picture with it. Found by Shape6253 in peanuts-native's pull request 2670: 0x80 bytes bound in all 365 good tables of a trace, 0x40 in all 17 black ones.
 - **Fix:** `DM_VK_UB_ROUND=1` (live, default 0): `vka_draw.c` `ub_grow` rounds the bound size up to 256 bytes (`vka_ubround.h`) where those bytes are in the same piece of memory, or the CPU can read them for a copy; else the game's size stays. Both engines. The pull request made it a default gate; here it is a switch the profile turns on, so that the game does not take the other gates' new defaults with it.
 - **Found on:** [Crysis Remastered](../../dm/games/0100E66010ADE000/README.md). Its author's count on an Adreno 750 with Turnip 27.0.0-R2: 0 black tables in 16,341 frames with it, 20 in 3,620 without. Not run here yet.
+
+### The same ground placed by two vertex shaders, in square blocks (Android)
+
+- **Symptom:** hard-edged bright and dark squares on the ground, in other places each run: Super Mario Odyssey's Cap Kingdom seen from above, on an Arm Mali GPU.
+- **Cause:** the game draws the ground in a depth pre-pass with one vertex shader and again into its G-buffer with another, under a less-or-equal depth test. Both add the same matrix products, in another order. Maxwell rounds each `FMUL` and `FADD` on its own; the library's `OpFMul` and `OpFAdd` carry no `NoContraction`, so the driver fuses a different pair in each shader, the two depths come out a rounding apart and the second pass fails in blocks, which keep the last frame's picture. Found by enjoyerofslop in droidplay-core (22522e03). `Invariant` on the position does not help: the two shaders are not the same expression.
+- **Fix:** `DM_VK_VS_PRECISE=1` (restart, default 0), both engines: `vka_spv_vs_precise` (`vka_vsprecise.h`, called by `vka_shader.c` `vs_precise` in `prep_words`) marks every float add, subtract, multiply, negate and vector, matrix or dot product of the vertex, tessellation, geometry and mesh modules `NoContraction`. The program's own fused multiply-add (`FFMA`, a GLSL `Fma`) stays fused. Pixel modules keep [their own rule](#precision-of-fragment-depth-used-by-an-equal-depth-lighting-pass). No library is rebuilt; the driver compiles the changed modules anew, once.
+- **Check:** `test_vs_precise`: each result marked once, nothing else changed, `spirv-val`, pixel and compute modules untouched, a module cut short refused. Its author's runs on a Pixel 9 Pro XL (Mali-G715): the blocks gone in every run, back with the switch off, the same frame rate in three games. Not run on a phone here yet, so it is off.
 
 ### Games that draw with OpenGL on Android
 

@@ -14,6 +14,13 @@ static int checks, fails, events;
 Result dm_audren_serve(sf_req *r) { (void)r; return 0; } int dm_audren_served(void) { return 0; }   // PEANUTS: hle_sf.c's audio renderer service (hle_audren_svc.c), not served here
 uint32_t hle_new_event(uint32_t *write_end) { events++; if (write_end) *write_end = 0x2000 + events; return 0x1000 + events; }
 
+// 3DECKER-NX: an SDK 0 game's 36-bit buffers (sf_whole): what the host's memory has for each low address
+static int sdk_major = 20, low36; int dm_guest_ptr4;
+int dm_sdk_major(void) { return sdk_major; }
+int dm_guest_low36(uint64_t a, uint64_t size, uint64_t *out) { low36++; if (a == 0xb8f45000 && size == 0x40) { *out = a | (uint64_t)1 << 38; return 1; } return a == 0xb0000000 ? 2 : 0; }
+static sf_req seen_rq; static int seen_n;
+static Result seen_serve(sf_req *r) { if (r->cmd == SF_CLOSE) return 0; seen_rq = *r; seen_n++; return 0; }
+
 static const hle_shmem *shared;
 uint32_t hle_new_shmem(const hle_shmem *m) { shared = m; return 0x3001; }
 
@@ -121,6 +128,22 @@ int main(void) {
     CHECK(request(hd, m, 0) == RES_OK && m[6] == 0x1ba0au && !(m[1] >> 31), "hid: no applet resource, and no handle with it");
     CHECK(request(hd, m, 999) == RES_OK && m[6] == 0x1ba0au, "hid: an unknown command fails");
     h_sf_Close(hd);
+    // 3DECKER-NX: an SDK 0 game's request: an X, an A and a B buffer without the address bits from 36 up
+    for (int k = 0; k < 6; k++) {   // 0 SDK 0; 1 a newer SDK; 2 a 32-bit game; 3 an unknown SDK; 4 a buffer in two places; 5 one in none
+        uint32_t s = sf_new_session("audren:r", seen_serve), lo = k == 4 ? 0xb0000000 : k == 5 ? 0x1000 : 0xb8f45000;
+        sdk_major = k == 1 ? 20 : k == 3 ? -1 : 0; dm_guest_ptr4 = k == 2; low36 = seen_n = 0;
+        memset(m, 0, sizeof m);
+        m[0] = 4 | 1u << 16 | 1u << 20 | 1u << 24; m[1] = 8;
+        m[2] = 0x40u << 16; m[3] = 0xb8f45000;            // X
+        m[4] = 0x40; m[5] = lo; m[6] = 0;                 // A
+        m[7] = 0; m[8] = 0xb8f45000; m[9] = 0;            // B, empty: its address says nothing
+        m[12] = 0x49434653; m[14] = 7;
+        Result r = h_sf_Send(s, m, 0x100);
+        uint64_t want = k ? lo : 0x40b8f45000ull;
+        if (k < 4) CHECK(r == RES_OK && seen_n == 1 && seen_rq.cmd == 7 && seen_rq.a[0].addr == want && seen_rq.x[0].addr == want && seen_rq.b[0].addr == 0xb8f45000 && low36 == (k ? 0 : 2), "the buffers of an SDK 0 game are whole, any other's as they came");
+        else CHECK(r == 0xe401u && !seen_n, "a buffer that is in two places or in none: refused, nothing read");
+        h_sf_Close(s);
+    }
     printf("t_sf: %d checks, %d failed\n", checks, fails);
     return fails != 0;
 }
