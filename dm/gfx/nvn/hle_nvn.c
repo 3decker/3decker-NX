@@ -20,6 +20,7 @@
 #include "nvn_cmdarena.h"   // PEANUTS: rooms for empty-pool command memory grants (#807)
 #include "../tex/nvn_deswizzle.h"
 #include "nvn_mtl.h"
+#include "nvn_acqshare.h"
 #include "nvn_pace.h"
 #include "nvn_longframe.h"
 #include "nvn_fstep.h"
@@ -2633,9 +2634,15 @@ extern uint64_t g_t0_ns;   // Host process start point (main.c; same base as the
 // The fence an acquire sync waits for. The default: every commit before the acquire, as the Metal layer has it. presented: the last fence reserved when this image was
 // last presented (the commits that drew it); the Vulkan layer (vka_present.c) waits only for that
 __attribute__((weak)) uint64_t mtl_acquire_fence(uint64_t presented) { (void)presented; return mtl_last_fence(); }
+// 3DECKER-NX: DM_NVN_ACQ_SHARE=1 (restart, off): nvn_acqshare.h
+static nvn_acqshare g_acqshare = NVN_ACQSHARE_INIT;
+static int acq_share_on(void) { static int on = -1; if (on < 0) { const char *e = getenv("DM_NVN_ACQ_SHARE"); on = e && atoi(e) > 0; if (on) LOG("[nvn] a second thread's acquire gets the texture the first waits for (DM_NVN_ACQ_SHARE=1)"); } return on; }
+static void acq_sync(const win_t *o, NVNsync *s, int i) { if (s) { ((sync_t *)s)->fenced = 2; ((sync_t *)s)->fence = mtl_acquire_fence(i < 4 ? o->pfence[i] : 0); } }   // The swapchain texture becomes available once the graphics layer says (mtl_acquire_fence) (fenced 2: an acquire sync, for the wait ledger)
 NVN(nvnWindowAcquireTexture, NVNwindowAcquireTextureResult, NVNwindow *w, NVNsync *s, int *idx) {
-    win_t *o = (win_t *)w;
+    win_t *o = (win_t *)w; int shared = acq_share_on(), taken = shared ? nvn_acqshare_take(&g_acqshare, w) : -1;
+    if (taken >= 0) { *idx = taken; acq_sync(o, s, taken); if (g_acqshare.hits <= 4) LOG("[nvn] acquire shared with the thread that waits for texture %d", taken); return NVN_WINDOW_ACQUIRE_TEXTURE_RESULT_SUCCESS; }
     *idx = o->ntex ? o->next++ % o->ntex : 0;
+    if (shared) shared = nvn_acqshare_begin(&g_acqshare, w, *idx);
     // Vsync blocks here (real-device NVN: when all textures in the swapchain are waiting for display, wait for the next one to be released), not in present -- the game often calls present while holding a lock
     uint64_t at = *idx < 4 ? o->avail[*idx] : 0, now = dm_detclock_enabled() ? guest_ns() : now_ns(); if (dm_ss_on() && at > now + 1000000000ull) at = 0;   // Save states: from a save state of before the device was started
     uint64_t wait = at > now ? at - now : 0, pace_ns = 0;
@@ -2665,7 +2672,8 @@ NVN(nvnWindowAcquireTexture, NVNwindowAcquireTextureResult, NVNwindow *w, NVNsyn
     uint64_t tk = *idx < 4 ? o->ticket[*idx] : 0;
     if (tk) { uint64_t w0 = now_ns(); mtl_present_wait(tk); g_pq_wait_ns += now_ns() - w0; }
     if (dm_thread_native_wait) dm_thread_native_wait(0);   // PEANUTS
-    if (s) { ((sync_t *)s)->fenced = 2; ((sync_t *)s)->fence = mtl_acquire_fence(*idx < 4 ? o->pfence[*idx] : 0); }   // The swapchain texture becomes available once the graphics layer says (mtl_acquire_fence) (fenced 2: an acquire sync, for the wait ledger)
+    acq_sync(o, s, *idx);
+    if (shared) nvn_acqshare_end(&g_acqshare);
     if (!g_fs_start) { g_fs_start = now_ns(); g_fs_wait = pace_ns; }   // the frame starts when the first acquire after a present returns: on a display-link tick when on time
     return NVN_WINDOW_ACQUIRE_TEXTURE_RESULT_SUCCESS;
 }
