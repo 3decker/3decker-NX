@@ -379,11 +379,11 @@ final class SaveStore {
     // (the backup had no device save and the save now has one), or left the restored main save beside the old device save. After Asterwake c4f85230f (Link-248)
     private static Backup backupLocked(File save, File backups, String name, java.util.Set<String> also) throws IOException {
         recoverLocked(save);
-        return copyLocked(save, backups, name, also, null, null, null, null);
+        return copyLocked(save, backups, name, also, null, null, null);
     }
 
-    /** suffix, same, stop, after: autoBackup's (null for any other): a save that the newest backup named so holds already is not copied (null, and that backup in same) */
-    private static Backup copyLocked(File save, File backups, String name, java.util.Set<String> also, String suffix, Backup[] same, Stop stop, List<Runnable> after) throws IOException {
+    /** suffix, stop, after: autoBackup's (null for any other): a save that the newest backup named so holds already is not copied (null) */
+    private static Backup copyLocked(File save, File backups, String name, java.util.Set<String> also, String suffix, Stop stop, List<Runnable> after) throws IOException {
         Map<String, File> parts = parts(save);
         if (!save.isDirectory() && !parts.containsKey(DEVICE)) throw new IOException("there is no save folder at " + save);
         if (!save.isDirectory()) parts.remove(MAIN);
@@ -395,7 +395,7 @@ final class SaveStore {
         File tmp = new File(backups, PARTIAL + n), dir = new File(backups, n);
         Manifest want = scanParts(parts, stop);
         want.source = save.getAbsolutePath();
-        if (suffix != null && (same[0] = holding(backups, suffix, want)) != null) return null;
+        if (suffix != null && holding(backups, suffix, want) != null) return null;
         Copy copy = new Copy(WRITERS, stop);
         try {
             if (!tmp.mkdirs()) throw new IOException("cannot create " + tmp);
@@ -436,19 +436,12 @@ final class SaveStore {
     /** An automatic copy given up for a game that starts */
     static final class Stopped extends IOException { private static final long serialVersionUID = 1L; Stopped() { super("a game that starts needs the save"); } }
 
-    /** What an automatic copy did: the backup made (null: the last one holds the save as it is now), and the save's state for the next one */
-    static final class Auto {
-        final Backup backup;
-        final String state;
-        Auto(Backup b, String s) { backup = b; state = s; }
-    }
-
     /**
-     * backup for AutoBackup, named name + suffix. before: the state the last one gave (null: none). A save with the same files, sizes and times is not even read; one
-     * whose contents are those of the newest automatic backup of this save is not copied. backup is null for both. game: a lock let go with the save's (null: none). Stopped when a game wants the save: the lock is
-     * let go first and the partial copy deleted after it, so thousands of small files do not hold the start up
+     * backup for AutoBackup, named name + suffix; null when the newest automatic backup of this save holds its contents already. The save is read each time: by sizes and times alone, a
+     * save of one size, renamed over the last on shared storage (which may go on giving the old time), looked unchanged and got no copy. game: a lock let go with the save's (null: none). Stopped
+     * when a game wants the save: the lock is let go first and the partial copy deleted after it, so thousands of small files do not hold the start up
      */
-    static Auto autoBackup(File save, File backups, String name, String suffix, String before, Stop stop, Lock game) throws IOException {
+    static Backup autoBackup(File save, File backups, String name, String suffix, Stop stop, Lock game) throws IOException {
         List<Runnable> after = new ArrayList<>();
         try {
             Lock l = tryLock(save);
@@ -456,37 +449,9 @@ final class SaveStore {
             try {
                 if (stop != null) stop.clear();
                 recoverLocked(save);
-                String now = state(save, stop);
-                int cut = before == null ? -1 : before.indexOf('\n');
-                if (cut > 0 && before.substring(0, cut).equals(now)) {
-                    File last = new File(before.substring(cut + 1));
-                    if (last.isDirectory() && new File(last.getPath() + MANIFEST).isFile()) return new Auto(null, before);
-                }
-                Backup[] same = new Backup[1];
-                Backup b = copyLocked(save, backups, name + suffix, java.util.Collections.emptySet(), suffix, same, stop, after);
-                return new Auto(b, now + "\n" + (b != null ? b : same[0]).dir.getPath());
+                return copyLocked(save, backups, name + suffix, java.util.Collections.emptySet(), suffix, stop, after);
             } finally { l.close(); if (game != null) game.close(); }
         } finally { for (Runnable r : after) r.run(); }
-    }
-
-    /** The save's files, sizes and times (main and device), as one hash: no file is opened */
-    private static String state(File save, Stop stop) throws IOException {
-        StringBuilder s = new StringBuilder(save.getAbsolutePath());
-        for (Map.Entry<String, File> e : parts(save).entrySet()) if (e.getValue().isDirectory()) state(e.getValue(), e.getKey(), s, stop);
-        try { return hex(MessageDigest.getInstance("SHA-256").digest(s.toString().getBytes(StandardCharsets.UTF_8))); } catch (NoSuchAlgorithmException e) { throw new IOException(e); }
-    }
-
-    private static void state(File dir, String rel, StringBuilder s, Stop stop) throws IOException {
-        Stop.check(stop);
-        String[] names = dir.list();
-        if (names == null) throw new IOException("cannot list " + dir);
-        Arrays.sort(names);
-        s.append('\n').append(rel).append('/');
-        for (String n : names) {
-            File f = new File(dir, n);
-            if (Files.isDirectory(f.toPath(), LinkOption.NOFOLLOW_LINKS)) state(f, rel + "/" + n, s, stop);
-            else s.append('\n').append(rel).append('/').append(n).append('\t').append(f.length()).append('\t').append(f.lastModified());
-        }
     }
 
     /** The newest automatic backup of the save want was read from, when it holds the same and its files are there with their sizes; else null */

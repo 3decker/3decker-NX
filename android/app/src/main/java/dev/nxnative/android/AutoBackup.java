@@ -188,7 +188,6 @@ final class AutoBackup {
         }
         if (save == null || !save.isDirectory()) return true;   // nothing saved yet
         SaveStore.Lock game = null;   // a game holds the lock of its own save folder, whichever user plays (GameActivity.holdLock): kept too, so none starts on a save being copied
-        String key = "auto_backup_state_" + g.titleId;
         try {
             if (SaveStore.same(own, save) ? SaveStore.inUse(save) : (game = SaveStore.tryLock(own)) == null || SaveStore.inUse(save)) {   // the game runs again, or has not let go yet
                 android.util.Log.i(LogTags.APP, "automatic save backup of " + g.titleId + " waits: the save is in use");
@@ -197,13 +196,12 @@ final class AutoBackup {
             File to = SaveUi.target(c, g);   // the shared folder, or the app's own when it may not write there
             try {
                 long t0 = System.nanoTime();
-                SaveStore.Auto r = SaveStore.autoBackup(save, to, SaveUi.stamp(), SUFFIX, Prefs.of(c).getString(key, null), new SaveStore.Stop(c.getNoBackupFilesDir(), own), game);
-                Prefs.of(c).edit().putString(key, r.state).apply();
+                SaveStore.Backup made = SaveStore.autoBackup(save, to, SaveUi.stamp(), SUFFIX, new SaveStore.Stop(c.getNoBackupFilesDir(), own), game);
                 failed(c, g.titleId, null);
-                if (r.backup == null) return true;   // the save is as it was at the last automatic backup
+                if (made == null) return true;   // the save is as it was at the last automatic backup
                 Prefs.of(c).edit().putLong("auto_backup_at_" + g.titleId, System.currentTimeMillis()).apply();
                 prune(to);
-                android.util.Log.i(LogTags.APP, "automatic save backup of " + g.titleId + " in " + to + ": " + r.backup.files + " files, " + SaveStore.size(r.backup.bytes) + ", " + (System.nanoTime() - t0) / 1_000_000 + " ms");
+                android.util.Log.i(LogTags.APP, "automatic save backup of " + g.titleId + " in " + to + ": " + made.files + " files, " + SaveStore.size(made.bytes) + ", " + (System.nanoTime() - t0) / 1_000_000 + " ms");
             } catch (SaveStore.Stopped e) {
                 android.util.Log.i(LogTags.APP, "automatic save backup of " + g.titleId + " given up: " + e.getMessage());
                 return false;
