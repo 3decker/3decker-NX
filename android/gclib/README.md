@@ -27,9 +27,10 @@ library and put in every APK (standard, Legacy and Mali). Home's **GC / Wii** bu
    git apply --exclude='Externals/libadrenotools/*' <this folder>/dolphin-2609b-3decker.patch
    git -C Externals/libadrenotools apply -p3 --include='src/*' <this folder>/dolphin-2609b-3decker.patch
    git apply <this folder>/dolphin-2609b-fixes.patch
+   git apply <this folder>/dolphin-2609b-textures.patch
    ```
 
-   The last one is Dolphin's own later fixes: see [Later fixes from Dolphin](#later-fixes-from-dolphin).
+   The second to last is Dolphin's own later fixes: see [Later fixes from Dolphin](#later-fixes-from-dolphin). The last is ours: see [Memory of texture packs](#memory-of-texture-packs).
 2. Its Android build needs what its own README says (JDK 17, Android SDK 37, NDK 30.0.15729638, CMake 3.25 or newer), with `JAVA_HOME` and `ANDROID_HOME`
    set (or `sdk.dir` in `Source/Android/local.properties`): from `Source/Android`, `gradlew :app:assembleRelease`. The native build takes every core.
 3. Copy `Source/Android/app/build/outputs/aar/app-release.aar` here as `dolphin-gc.aar`.
@@ -44,6 +45,20 @@ Then build 3decker-NX as always: `android/app/build.gradle` adds the AAR and its
   ([bug 14136](https://bugs.dolphin-emu.org/issues/14136)).
 
 The AAR has it only once it is built again.
+
+## Memory of texture packs
+
+`dolphin-2609b-textures.patch` changes how Dolphin keeps the files of a texture pack (`VideoCommon/Assets`, `VideoCommon/Resources`). Dolphin 2612 and its main branch on 2027-01-01 are the
+same there as 2609b. The AAR has it only once it is built again.
+
+- **The limit.** Dolphin lets them take half of the device's memory, and always leaves 2 GiB. On Android it is now a twelfth, from 128 MiB to 1 GiB: about 340 MiB of 4 GB, 510 of 6 GB,
+  680 of 8 GB and 1 GiB from 12 GB (a phone reports a little less than it is sold with). The textures in the GPU are apart: Dolphin drops those not drawn for 64 frames.
+- **Unloading frees.** Dolphin took an unloaded texture off its count, but `TextureDataResource` kept the data: past the limit memory went on growing, so a lower limit alone would have done
+  nothing. Now it lets go of it. A texture already in the GPU stays as it is and reads nothing; one that is made again shows the game's own picture until the file is read.
+- **What was just loaded lasts for a frame**, and is the last to go. Before it was the first: a scene larger than the limit read the same files at every frame and never showed them all.
+- With Dolphin's graphics mods on, the limit is Dolphin's: their textures do not come back once unloaded. Without packs nothing changes.
+
+`dm/tools/tests/test_gc_texture_memory.py` runs Dolphin's own files with the patch and without it (`NX_CORES_SRC`). After a new Dolphin version, look at `TextureDataResource` first.
 
 ## What the patch changes in Dolphin
 

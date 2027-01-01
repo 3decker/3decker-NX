@@ -396,6 +396,8 @@ ZeroFG contributors, Apache-2.0 OR GPL-2.0-or-later (used under GPL-2.0-or-later
 GameCube and Wii: Dolphin 2609b (https://github.com/dolphin-emu/dolphin), GPL-2.0-or-later, by the Dolphin
 Emulator Project, built as a library with the changes in android/gclib/dolphin-2609b-3decker.patch
 and dolphin-2609b-fixes.patch: Dolphin's own later 1e9c7b403e (dok.slade), GPL-2.0-or-later
+and dolphin-2609b-textures.patch: ours; the idea of its limit for texture packs, a twelfth of the memory from 128 MiB to 1 GiB, from igawa6's fork of Aurora
+(https://github.com/igawa6/aurora, commit 3563ce3f), MIT, Copyright (c) 2022 Luke Street; written anew
 Wii U: Cemu's Android port 0.5 (https://github.com/SSimco/Cemu), MPL-2.0, by SSimco and the Cemu project,
 built as a library with the changes in android/wiiulib/cemu-0.5-3decker.patch
 and cemu-0.5-fixes.patch: Cemu's own later feb7c7b07, 5a0430b75 and 922f61793c (Exzap) and d1ca2e987, 934329f93a and f38c013b18 (Crementif), MPL-2.0, from https://github.com/cemu-project/Cemu
