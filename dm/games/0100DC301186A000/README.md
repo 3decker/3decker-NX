@@ -1,6 +1,6 @@
 # Life is Strange Remastered (`0100DC301186A000`)
 
-> **3decker-NX:** profile from upstream PR igawa6/peanuts-native#3317. **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are the PR author's, on Peanuts Native.
+> **3decker-NX:** profile from upstream PR igawa6/peanuts-native#3317. **Players' reports are mixed (3 that it works, 4 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are the PR author's, on Peanuts Native.
 
 > **3decker-NX, 2026-12-27:** also takes 1.0.1 (`v65536`), its build from [nxnative](https://github.com/seedds/nxnative) (b69bc8a6, MIT), not run by us. On the phone its shader tables are made from the player's own game.
 

@@ -1,6 +1,6 @@
 # Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles (`0100309016E7A000`)
 
-> **3decker-NX:** profile from [tapionallanaire/peanuts-native-fork](https://github.com/tapionallanaire/peanuts-native-fork/tree/pr/demon-slayer-profile) (835972606, by Allanaire Tapion; MIT). **Players report it working in this app; we have not run it on a phone of ours**, and more of them report problems ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native.
+> **3decker-NX:** profile from [tapionallanaire/peanuts-native-fork](https://github.com/tapionallanaire/peanuts-native-fork/tree/pr/demon-slayer-profile) (835972606, by Allanaire Tapion; MIT). **Most reports are of problems (20 that it works, 69 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native.
 
 The base title ID is `0100309016E7A000`. The Android profile targets update 1.53 (`v589824`), main build `14c878ecca9d7cb5b57e9b492b1bdb92`. The game uses Unreal Engine 4 (PAK v9 + IoStore TOC v2) with NVN and Nintendo SDK 10.4.0. It loads `main`, `subsdk0` (NintendoSDK movie), and `sdk`.
 

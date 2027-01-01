@@ -1,6 +1,6 @@
 # Another Crab's Treasure (`0100A21017C42000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100A21017C42000) (8996f229, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: five minutes, up to the opening beach.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100A21017C42000) (8996f229, by seedds; MIT). **Players' reports are mixed (1 that it works, 1 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: five minutes, up to the opening beach.
 >
 > - Only the update 2.0.001.6 (`v655360`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.

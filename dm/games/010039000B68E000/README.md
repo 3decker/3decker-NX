@@ -1,6 +1,6 @@
 <!-- PEANUTS: Android game support. -->
 
-> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #1010](https://github.com/igawa6/peanuts-native/pull/1010) (54700ba4, by codetz7; GPL-3.0-or-later). **Players report it working in this app; we have not run it on a phone of ours**, and more of them report problems ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: what this page says below.
+> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #1010](https://github.com/igawa6/peanuts-native/pull/1010) (54700ba4, by codetz7; GPL-3.0-or-later). **Most reports say it closes (2 that it works, 9 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: what this page says below.
 >
 > - Only the update 1.0.3 (`v196608`) is accepted.
 

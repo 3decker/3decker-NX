@@ -1,6 +1,6 @@
 # Resident Evil 5 (`010018100CD46000`)
 
-> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/pull/113) (19be9c304, by aldotms89; GPL-3.0-only). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native.
+> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/pull/113) (19be9c304, by aldotms89; GPL-3.0-only). **Players' reports are mixed (9 that it works, 5 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native.
 
 ## What players report (3decker-NX)
 <!-- made by tools/compat/player_marks.py -->

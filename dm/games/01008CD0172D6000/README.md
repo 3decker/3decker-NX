@@ -1,6 +1,6 @@
 # DREDGE (`01008CD0172D6000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/01008CD0172D6000) (b69bc8a6, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours**, and more of them report problems ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: the opening dock and the mayor's dialogue.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/01008CD0172D6000) (b69bc8a6, by seedds; MIT). **Most reports say it cannot be prepared (1 that it works, 2 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: the opening dock and the mayor's dialogue.
 >
 > - Only the update 1.5.3 (`v786432`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.

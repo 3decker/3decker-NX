@@ -1,6 +1,6 @@
 # Assassin's Creed: The Rebel Collection - Assassin's Creed Rogue (`010044700DEB0001`)
 
-> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/pull/134) (fefecf7c, by GJR787878; GPL-3.0-only; first posted as peanuts-native #3311). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native.
+> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/pull/134) (fefecf7c, by GJR787878; GPL-3.0-only; first posted as peanuts-native #3311). **Players' reports are mixed (1 that it works, 1 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native.
 >
 > - Only the base version 1.0.0 (`v0`) is accepted.
 > - Rogue starts from the collection's menu ([program 0](../010044700DEB0000/README.md)), which has to be prepared too.

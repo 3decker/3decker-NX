@@ -1,6 +1,6 @@
 # Disney Dreamlight Valley (`0100D39012C1A000`)
 
-> **3decker-NX:** profile from upstream PR igawa6/peanuts-native#3568. **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are the PR author's, on Peanuts Native.
+> **3decker-NX:** profile from upstream PR igawa6/peanuts-native#3568. **Most reports are of problems (1 that it works, 3 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are the PR author's, on Peanuts Native.
 <!-- games table row: build=1.25.3 | sdk=20.5.21 | engine=Unity 6000.0.62f1 IL2CPP, Wwise, FMOD | comment=PEANUTS: Peanuts-only profile -->
 
 Update 1.25.3 (v4259840) over the base game, with 4 DLC packages (`0100D39012C1B001` to `…B004`). SDK 20.5.21, Unity 6000.0.62f1 (IL2CPP) on NVN, Wwise and FMOD for the sound. Modules `main`, `subsdk0` (`NintendoSDK_movie`) and `sdk`.

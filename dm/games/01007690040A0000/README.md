@@ -1,6 +1,6 @@
 # LEGO MARVEL Super Heroes 2 (`01007690040A0000`)
 
-> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #2358](https://github.com/igawa6/peanuts-native/pull/2358) (10fddcb8, by kikamitrsh22; GPL-3.0-or-later). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: AYN Odin3 (Snapdragon 8 Elite), Turnip Gen8 V39: 18 minutes in three runs, up to the start of the first level, 30 fps and 60 with the frame limit.
+> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #2358](https://github.com/igawa6/peanuts-native/pull/2358) (10fddcb8, by kikamitrsh22; GPL-3.0-or-later). **Players' reports are mixed (7 that it works, 7 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: AYN Odin3 (Snapdragon 8 Elite), Turnip Gen8 V39: 18 minutes in three runs, up to the start of the first level, 30 fps and 60 with the frame limit.
 >
 > - Only the update 1.0.7 (`v458752`) is accepted.
 

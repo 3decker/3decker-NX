@@ -1,6 +1,6 @@
 # NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS (Japanese release) (`0100FA10190A0000`)
 
-> **3decker-NX:** a copy of the [US release's profile](../0100D2D0190A4000/README.md) for another edition players asked for. **Players report it working in this app; we have not run it on a phone of ours**, and more of them report problems ([What players report](#what-players-report-3decker-nx)).
+> **3decker-NX:** a copy of the [US release's profile](../0100D2D0190A4000/README.md) for another edition players asked for. **Most reports are of problems (3 that it works, 9 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)).
 
 ## What players report (3decker-NX)
 <!-- made by tools/compat/player_marks.py -->

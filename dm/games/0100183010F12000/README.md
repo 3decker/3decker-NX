@@ -1,6 +1,6 @@
 <!-- PEANUTS: Android bring-up of JUMP FORCE - Deluxe Edition -->
 
-> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #890](https://github.com/igawa6/peanuts-native/pull/890) (e3e6310a, by 0ore; GPL-3.0-or-later). **Players report it working in this app; we have not run it on a phone of ours**, and more of them report problems ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: Lenovo TB323FU (Adreno 840), Turnip Gen8 V39 and Qualcomm's driver: menus, Create Avatar and fights on the New York stage, 30 and 60 fps.
+> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #890](https://github.com/igawa6/peanuts-native/pull/890) (e3e6310a, by 0ore; GPL-3.0-or-later). **Most reports are of problems (24 that it works, 77 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: Lenovo TB323FU (Adreno 840), Turnip Gen8 V39 and Qualcomm's driver: menus, Create Avatar and fights on the New York stage, 30 and 60 fps.
 >
 > - Only the update 1.08 (`v458752`) is accepted.
 > - It has no online play. Only the New York stage has been played.

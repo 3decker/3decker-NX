@@ -1,6 +1,6 @@
 # No Man's Sky (`0100853015E86000`)
 
-> **3decker-NX:** imported with the Polar profiles. **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+> **3decker-NX:** imported with the Polar profiles. **Most reports say it closes (1 that it works, 2 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
 
 > **3decker-NX, shaders:** The profile came without the reader of its HGPAK archives, so up to 1.8.0 Prepare found no shader. `ssr_hgpak.py` (after Polar's) reads them since; checked on synthetic archives only, not on the game. Polar's second key for pixel shaders whose control `+0x718` the game sets at run time ("62+ missing pixel shaders" below) came later, with the option `DM_NVN_NMS`.
 

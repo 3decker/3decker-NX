@@ -1,6 +1,6 @@
 # DARK SOULS: REMASTERED (`01004AB00A260000`)
 
-> **3decker-NX:** **Players report it working in this app; we have not run it on a phone of ours**, and more of them report problems ([What players report](#what-players-report-3decker-nx)): the runs described below are from a Mac or another app, not from an Android phone with this app.
+> **3decker-NX:** **Most reports say it is slow (3 that it works, 9 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)): the runs described below are from a Mac or another app, not from an Android phone with this app.
 
 Update 1.0.3 (v196608; the base game v0 is not extracted), SDK 4.5.0, NVN API 53.313. FromSoftware's dantelion2 engine with Havok and FMOD (sound through one 6-channel AudioOut). Modules `main`, `subsdk0` (the SDK's movie library) and `sdk`. Plays at 60 fps (default) or native 30 fps (`Game owned`) and normal speed through frame-step stubs in [`patches.tsv`](patches.tsv).
 

@@ -33,10 +33,24 @@ class Count(unittest.TestCase):
         old = '# A Game\n\n> **3decker-NX:** profile (MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs are its author\'s.\n\nText.\n\n<!-- PEANUTS -->\n## Open\n'
         new = pm.page(old, r)
         self.assertFalse(pm.games_list.UNTESTED.search(new))
-        self.assertIn(pm.PLAYERS, new)
-        self.assertIn('more of them report problems', new)
+        self.assertIn('**Most reports say it closes (1 that it works, 2 of problems); ' + pm.OURS, new)
         self.assertLess(new.index(pm.TITLE), new.index('<!-- PEANUTS -->'))
         self.assertEqual(pm.page(new, r), new)
+        better = dict(r, crash='0', works='3')
+        self.assertIn('**Players report it working in this app; ' + pm.OURS, pm.page(new, better))
+        self.assertEqual(pm.page(pm.page(new, better), r), new)
+
+    def test_verdict(self):
+        def says(works, **bad):
+            return ''.join(pm.verdict({'works': works, 'crash': 0, 'graphics': 0, 'performance': 0, 'build': 0, **bad}))
+        self.assertEqual(says(2, crash=1), 'players report it working')
+        self.assertEqual(says(1, crash=1), "players' reports are mixed (1 that it works, 1 of problems)")
+        self.assertEqual(says(3, crash=2), "players' reports are mixed (3 that it works, 2 of problems)")
+        self.assertEqual(says(1, crash=5), 'most reports say it closes (1 that it works, 5 of problems)')
+        self.assertEqual(says(2, crash=2, graphics=2), 'most reports are of problems (2 that it works, 4 of problems)')
+        row = '| A | `X` | Profile, not tested by us; most reports say it closes (1 that it works, 5 of problems); update 1 (v1) |'
+        r = {'works': 9, 'crash': 0, 'graphics': 0, 'performance': 0, 'build': 0}
+        self.assertEqual(pm.readme_row(row, r), '| A | `X` | Profile, not tested by us; players report it working; update 1 (v1) |')
 
     def test_repository(self):
         self.assertEqual(pm.check(pm.rows()), [])

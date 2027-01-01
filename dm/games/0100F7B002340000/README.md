@@ -1,6 +1,6 @@
 # FIFA 18 (`0100F7B002340000`)
 
-> **3decker-NX:** profile from [peanuts-native #98](https://github.com/igawa6/peanuts-native/pull/98) (83fc63f3, by kenccc; an open pull request, GPL-3.0-or-later). **Players report it working in this app; we have not run it on a phone of ours**, and more of them report problems ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native with an AYN Odin 2 and a Retroid Pocket 6.
+> **3decker-NX:** profile from [peanuts-native #98](https://github.com/igawa6/peanuts-native/pull/98) (83fc63f3, by kenccc; an open pull request, GPL-3.0-or-later). **Most reports are of problems (15 that it works, 30 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native with an AYN Odin 2 and a Retroid Pocket 6.
 >
 > - **Only the base game 1.0.0 (`v0`) is accepted, without an update.** The game's updates (request #579 has `v458752`) have other code: this profile was never tried with one, and its `game.tsv` lists none.
 > - Known fault, on every driver tried: some faces in the kit preview and in close-ups show wrong textures. On Qualcomm's own driver the crowd can be black in the first match.

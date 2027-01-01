@@ -1,6 +1,6 @@
 # LEGO DC Super-Villains (`010070D009FEC000`)
 
-> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #1632](https://github.com/igawa6/peanuts-native/pull/1632) (0bc16adc, by stiben7; GPL-3.0-or-later). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: AYN Odin 2 Portal, Turnip T30.
+> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #1632](https://github.com/igawa6/peanuts-native/pull/1632) (0bc16adc, by stiben7; GPL-3.0-or-later). **Players' reports are mixed (5 that it works, 7 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: AYN Odin 2 Portal, Turnip T30.
 >
 > - Only the base game v0 is accepted, with no update.
 

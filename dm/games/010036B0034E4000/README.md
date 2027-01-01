@@ -1,6 +1,6 @@
 # Super Mario Party (`010036B0034E4000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010036B0034E4000) (145a51ae, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **On Android it stopped as it started up to 2.0.5 (below):** the runs below are its author's, on a Mac: the intro and the Party Plaza, 60 fps; no board and no minigame.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010036B0034E4000) (145a51ae, by seedds; MIT). **Players' reports are mixed (2 that it works, 3 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **On Android it stopped as it started up to 2.0.5 (below):** the runs below are its author's, on a Mac: the intro and the Party Plaza, 60 fps; no board and no minigame.
 >
 > - Only the update 1.1.0 (`v131072`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.

@@ -1,6 +1,6 @@
 # Sonic Frontiers (`01004AD014BF0000`)
 
-> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/01004AD014BF0000) (b46dfa1d, by aaron4567891-prog; GPL-3.0-only). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: AYN Thor (Snapdragon 8 Gen 2), Turnip 27.0.0-R2: 30 minutes in the open zone at 30 fps.
+> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/01004AD014BF0000) (b46dfa1d, by aaron4567891-prog; GPL-3.0-only). **Players' reports are mixed (2 that it works, 3 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: AYN Thor (Snapdragon 8 Gen 2), Turnip 27.0.0-R2: 30 minutes in the open zone at 30 fps.
 >
 > - Only the update 1.4.1 (`v458752`) is accepted.
 > - The app fix the author asks for below is here: the profile key `unorm_tie_rtne on` (`vka_unorm_tie.h`), ported from #1679. It has not been run in this app.

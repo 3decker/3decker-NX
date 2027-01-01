@@ -1,6 +1,6 @@
 # FIFA 22 Legacy Edition: local provisional profile
 
-> **3decker-NX:** profile from [Jeb0978/fifa22-nxnative](https://github.com/Jeb0978/fifa22-nxnative/tree/main/fifa-build-profile/0100216014472000) (81c1b91e, by Jeb0978; MIT). **Players report it working in this app; we have not run it on a phone of ours**, and more of them report problems ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on an iPhone: a full match of about 17 minutes at about 60 fps, with an earlier crash still unexplained.
+> **3decker-NX:** profile from [Jeb0978/fifa22-nxnative](https://github.com/Jeb0978/fifa22-nxnative/tree/main/fifa-build-profile/0100216014472000) (81c1b91e, by Jeb0978; MIT). **Most reports are of problems (2 that it works, 4 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on an iPhone: a full match of about 17 minutes at about 60 fps, with an earlier crash still unexplained.
 >
 > - Only the update 1.0.5 (`v327680`) is accepted.
 > - `pso_mtl4` left out: a setting of the iPhone's graphics layer.

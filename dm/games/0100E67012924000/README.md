@@ -1,6 +1,6 @@
 # The Witcher 3: Wild Hunt (`0100E67012924000`)
 
-> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/0100E67012924000) (85391108, by mrsnicoleahall; GPL-3.0-only). **Players report it working in this app; we have not run it on a phone of ours**, and more of them report problems ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: AYN Thor (Snapdragon 8 Gen 2), Turnip 27.0.0-R2: 38 minutes, only the first room of Kaer Morhen, 60 fps.
+> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/0100E67012924000) (85391108, by mrsnicoleahall; GPL-3.0-only). **Players' reports are mixed (5 that it works, 5 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: AYN Thor (Snapdragon 8 Gen 2), Turnip 27.0.0-R2: 38 minutes, only the first room of Kaer Morhen, 60 fps.
 >
 > - Only the update 4.04b (`v262144`) is accepted.
 > - This is the US edition, apart from the European one; add its three DLC too. It has only been played with a Turnip driver.

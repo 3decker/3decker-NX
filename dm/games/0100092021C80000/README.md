@@ -1,6 +1,6 @@
 # Tomb Raider: Definitive Edition (`0100092021C80000`)
 
-> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/0100092021C80000) (a9585071, by delusional-png; GPL-3.0-only). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: OnePlus Pad 2 (Adreno 750): 34 minutes with Turnip 27.0.0-R2 and 31 with Qualcomm's driver, 30 fps.
+> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/0100092021C80000) (a9585071, by delusional-png; GPL-3.0-only). **Most reports say it closes (1 that it works, 5 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: OnePlus Pad 2 (Adreno 750): 34 minutes with Turnip 27.0.0-R2 and 31 with Qualcomm's driver, 30 fps.
 >
 > - Only the update 1.0.1 (`v65536`) is accepted.
 

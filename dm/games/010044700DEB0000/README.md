@@ -1,6 +1,6 @@
 # Assassin's Creed: The Rebel Collection - Assassin's Creed IV: Black Flag (`010044700DEB0000`)
 
-> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/pull/133) (e43c9597, by GJR787878; GPL-3.0-only; first posted as peanuts-native #3311). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native.
+> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/pull/133) (e43c9597, by GJR787878; GPL-3.0-only; first posted as peanuts-native #3311). **Players' reports are mixed (22 that it works, 20 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native.
 >
 > - Only the base version 1.0.0 (`v0`) is accepted.
 > - This is the collection's card. Its menu starts Assassin's Creed Rogue as [program 1](../010044700DEB0001/README.md), a preparation of its own.

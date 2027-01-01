@@ -1,6 +1,6 @@
 # MARVEL vs. CAPCOM Fighting Collection: Arcade Classics (`010069301E220000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010069301E220000) (71efc191, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: a training match of Marvel vs. Capcom 2, 60 fps; the other six games were not tried.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010069301E220000) (71efc191, by seedds; MIT). **Players' reports are mixed (5 that it works, 3 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: a training match of Marvel vs. Capcom 2, 60 fps; the other six games were not tried.
 >
 > - Only the update 1.0.4 (`v262144`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.

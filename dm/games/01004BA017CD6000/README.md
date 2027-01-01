@@ -1,6 +1,6 @@
 # Biomutant
 
-> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #1610](https://github.com/igawa6/peanuts-native/pull/1610) (92c02a2d, by stiben7; GPL-3.0-or-later). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: AYN Odin 2 Portal (Snapdragon 8 Gen 2), Turnip T30: 60 fps; the one measured run ends at the first screen, the brightness setting.
+> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #1610](https://github.com/igawa6/peanuts-native/pull/1610) (92c02a2d, by stiben7; GPL-3.0-or-later). **Players' reports are mixed (14 that it works, 17 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: AYN Odin 2 Portal (Snapdragon 8 Gen 2), Turnip T30: 60 fps; the one measured run ends at the first screen, the brightness setting.
 >
 > - Only the update 1.0.2 (`v131072`) is accepted.
 > - Its author calls this build the base game, `v0`. Its `main` build ID is the update's in two public lists (switch-cheats-db: `v131072`; FPSLocker-Warehouse: v2, 1.0.2), and the author's RomFS

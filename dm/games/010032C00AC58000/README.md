@@ -1,6 +1,6 @@
 # Dragon's Dogma: Dark Arisen
 
-> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #1235](https://github.com/igawa6/peanuts-native/pull/1235) (36640a9b, by stiben7; GPL-3.0-or-later). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: AYN Odin 2 Portal (Snapdragon 8 Gen 2), Turnip T30: 1.0.0 past 16,000 frames and 1.0.1 past 18,000, 60 fps in 1.0.1; the 60 fps option as it ships here was not run.
+> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #1235](https://github.com/igawa6/peanuts-native/pull/1235) (36640a9b, by stiben7; GPL-3.0-or-later). **Players' reports are mixed (8 that it works, 6 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: AYN Odin 2 Portal (Snapdragon 8 Gen 2), Turnip T30: 1.0.0 past 16,000 frames and 1.0.1 past 18,000, 60 fps in 1.0.1; the 60 fps option as it ships here was not run.
 >
 > - Only the update 1.0.1 (`v65536`) is accepted.
 > - Version 1.0.0 works too, at the game's own rate. It has only been run with a Turnip driver.

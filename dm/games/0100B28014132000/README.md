@@ -1,6 +1,6 @@
 # Samurai Warriors 5 (`0100B28014132000`)
 
-> **3decker-NX:** profile from [v39192503-ux's fork of igawa6/peanuts-native](https://github.com/igawa6/peanuts-native/tree/33e999a3/dm/games/0100B28014132000) (33e999a3, by v39192503-ux; GPL-3.0-or-later). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: nothing is known: the profile came with no notes.
+> **3decker-NX:** profile from [v39192503-ux's fork of igawa6/peanuts-native](https://github.com/igawa6/peanuts-native/tree/33e999a3/dm/games/0100B28014132000) (33e999a3, by v39192503-ux; GPL-3.0-or-later). **Players' reports are mixed (2 that it works, 3 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: nothing is known: the profile came with no notes.
 >
 > - Only the update v196608 is accepted.
 > - `fps_target` is left out: nxnative's rule for it is not in this app, so the game keeps its own frame rate.

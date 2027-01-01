@@ -1,6 +1,6 @@
 # MotoGP™19 (`01004B800D0E8000`)
 
-> **3decker-NX:** profile from [xyraport/SuryaPlay](https://github.com/xyraport/SuryaPlay/tree/main/dm/games/01004B800D0E8000) (640c5f8a, by xyraport; GPL-3.0-or-later). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on SuryaPlay: its author does not say; the profile was generated and not checked by hand.
+> **3decker-NX:** profile from [xyraport/SuryaPlay](https://github.com/xyraport/SuryaPlay/tree/main/dm/games/01004B800D0E8000) (640c5f8a, by xyraport; GPL-3.0-or-later). **Players' reports are mixed (2 that it works, 3 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on SuryaPlay: its author does not say; the profile was generated and not checked by hand.
 >
 > - Only the base game 1.0.0 (`v0`) is accepted, with no update.
 > - `icon.jpg` left out: the game's own picture is not ours to pass on.

@@ -1,6 +1,6 @@
 # Stranded Deep (01004F4014C62000)
 
-> **3decker-NX:** profile from [BBlueSkyy's fork of igawa6/peanuts-native](https://github.com/igawa6/peanuts-native/tree/4223fe0e/dm/games/01004F4014C62000) (4223fe0e, by BBlueSkyy; GPL-3.0-or-later). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: what this page says below.
+> **3decker-NX:** profile from [BBlueSkyy's fork of igawa6/peanuts-native](https://github.com/igawa6/peanuts-native/tree/4223fe0e/dm/games/01004F4014C62000) (4223fe0e, by BBlueSkyy; GPL-3.0-or-later). **Players' reports are mixed (1 that it works, 1 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: what this page says below.
 >
 > - Only the update 1.03 (`v196608`) is accepted.
 

@@ -1,6 +1,6 @@
 # Ni no Kuni: Wrath of the White Witch Remastered (`0100E5600D446000`)
 
-> **3decker-NX:** profile from [davdxpx/peanuts-kits's open pull request #205](https://github.com/davdxpx/peanuts-kits/pull/205) (6919f4da, by murizada1; GPL-3.0-only). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: Retroid Pocket G2 (Adreno 735), Turnip 27.0.0-R2: from a new game to Motorville and the open world map, with saving and loading, 30 fps.
+> **3decker-NX:** profile from [davdxpx/peanuts-kits's open pull request #205](https://github.com/davdxpx/peanuts-kits/pull/205) (6919f4da, by murizada1; GPL-3.0-only). **Players' reports are mixed (5 that it works, 6 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: Retroid Pocket G2 (Adreno 735), Turnip 27.0.0-R2: from a new game to Motorville and the open world map, with saving and loading, 30 fps.
 >
 > - Only the update 1.0.2 (`v131072`) is accepted.
 > - Its agreement and its save list are pages of the game itself: Android System WebView has to be turned on.

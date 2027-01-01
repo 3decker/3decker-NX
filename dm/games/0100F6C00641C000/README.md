@@ -1,6 +1,6 @@
 # A.O.T. 2: Final Battle (`0100F6C00641C000`)
 
-> **3decker-NX:** profile from [codetz7's fork of igawa6/peanuts-native](https://github.com/igawa6/peanuts-native/tree/ee3ca2a6/dm/games/0100F6C00641C000) (ee3ca2a6, by codetz7; GPL-3.0-or-later). **Players report it working in this app; we have not run it on a phone of ours**, and more of them report problems ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: what this page says below.
+> **3decker-NX:** profile from [codetz7's fork of igawa6/peanuts-native](https://github.com/igawa6/peanuts-native/tree/ee3ca2a6/dm/games/0100F6C00641C000) (ee3ca2a6, by codetz7; GPL-3.0-or-later). **Most reports are of wrong graphics (2 that it works, 17 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: what this page says below.
 >
 > - Only the update `v917504` is accepted.
 

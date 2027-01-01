@@ -2,7 +2,7 @@
 # Yakuza Kiwami (`0100C9801FEE6000`)
 <!-- games table row: build=1.01 | sdk=18.3.2 | engine=RGG Studio's engine (before the Dragon Engine), CRIWARE -->
 
-> **3decker-NX:** profile from [peanuts-native #3524](https://github.com/igawa6/peanuts-native/pull/3524) (28a725f3, by GJR787878; an open pull request, GPL-3.0-or-later). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native with a Motorola Signature (Adreno 829) and an OPPO tablet (Adreno 830).
+> **3decker-NX:** profile from [peanuts-native #3524](https://github.com/igawa6/peanuts-native/pull/3524) (28a725f3, by GJR787878; an open pull request, GPL-3.0-or-later). **Players' reports are mixed (1 that it works, 1 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native with a Motorola Signature (Adreno 829) and an OPPO tablet (Adreno 830).
 >
 > - Only the update 1.01 (`v65536`) is accepted: give Prepare the base game and that update.
 > - It runs at 60 fps by default (30 on the Switch), with caps from 20 to 120. The author measured 60 and 120; the caps between were not measured.

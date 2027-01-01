@@ -1,6 +1,6 @@
 <!-- PEANUTS: new profile (not in Banana Native), added 2026-12-18 -->
 
-> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/01009040091E0000) (255f1045, by GJR787878; GPL-3.0-only). **Players report it working in this app; we have not run it on a phone of ours**, and more of them report problems ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: a phone with Turnip: the 3D scenes at 30 fps.
+> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/01009040091E0000) (255f1045, by GJR787878; GPL-3.0-only). **Most reports say it closes (1 that it works, 11 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: a phone with Turnip: the 3D scenes at 30 fps.
 >
 > - Only the update 1.2 (`v131072`) is accepted.
 > - Keep it at 30 fps: faster, the game runs too fast.

@@ -1,6 +1,6 @@
 # Dreadout
 
-> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/01000B202041A000) (8bc0b06b, by ridhanwara; GPL-3.0-only). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: Galaxy S23 (8 GB): 31 minutes with Qualcomm's driver and 10 with Turnip, 30 fps.
+> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/01000B202041A000) (8bc0b06b, by ridhanwara; GPL-3.0-only). **Players' reports are mixed (6 that it works, 5 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: Galaxy S23 (8 GB): 31 minutes with Qualcomm's driver and 10 with Turnip, 30 fps.
 >
 > - Only the update 1.0.3 (`v131072`) is accepted.
 

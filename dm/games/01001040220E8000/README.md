@@ -1,6 +1,6 @@
 # Troublemaker (`01001040220E8000`)
 
-> **3decker-NX:** profile from [hidayat077/Polar](https://github.com/hidayat077/Polar/tree/experimental/fixes/dm/games/01001040220E8000) (39ffc19d, by hidayat077; MIT). **Players report it working in this app; we have not run it on a phone of ours**, and more of them report problems ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Polar: Android with Turnip: smooth at 30 fps.
+> **3decker-NX:** profile from [hidayat077/Polar](https://github.com/hidayat077/Polar/tree/experimental/fixes/dm/games/01001040220E8000) (39ffc19d, by hidayat077; MIT). **Most reports say it closes (6 that it works, 94 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Polar: Android with Turnip: smooth at 30 fps.
 >
 > - Only the update 1.0.2 (`v65536`) is accepted.
 
