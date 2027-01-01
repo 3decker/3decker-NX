@@ -23,6 +23,12 @@ CORES = {
     'handy': ('Handy', 'small-consoles-libraries.txt'),
     'mednafen_pce_fast': ('Beetle PCE Fast', 'beetle-GPL-2.0.txt', 'small-consoles-libraries.txt'),
 }
+# android/app/new_consoles.tsv's, shown or not: their own notices come in their AAR
+NEW = {
+    'armsx2': ('ARMSX2', 'ps2lib/project/ps2', 'ps2-libraries.txt'),
+    'yabasanshiro': ('YabaSanshiro', 'saturnlib/project/saturn', 'saturn-libraries.txt'),
+    'xenia_edge': ('Xenia Edge', 'x360lib/project/x360', 'x360-libraries.txt'),
+}
 
 
 def read(p):
@@ -45,6 +51,22 @@ class CoreNotices(unittest.TestCase):
                     self.assertIn(f'A + "{f}"', third)
                     self.assertIn(f'`assets/licenses/{f}`', notice)
                     self.assertGreater((LICENSES / f).stat().st_size, 1000, f)
+
+    def test_the_new_consoles_are_credited(self):
+        cores = re.findall(r'\tlib(\S+)_libretro_android\.so\t', read(REPO / 'android/app/new_consoles.tsv'))
+        self.assertEqual(set(cores), set(NEW))
+        notice, about = read(REPO / 'android/NOTICE.md'), read(MAIN / 'java/dev/peanuts/ui/AboutData.java')
+        for lib, (name, folder, f) in NEW.items():
+            with self.subTest(core=lib):
+                self.assertIn(f'[{name}](https://', notice)
+                self.assertIn(f'`assets/licenses/{f}`', notice)
+                self.assertIn(f'{{"{name}", "', about)
+                self.assertIn(f'A + "{f}"', about)
+                self.assertGreater((REPO / 'android' / folder / 'src/main/assets/licenses' / f).stat().st_size, 1000)
+                lib_dir = REPO / 'android' / folder.split('/')[0]
+                patch = next((lib_dir / 'patches').glob('*-3decker.patch'))   # the source of what is changed, as the GPL asks
+                self.assertIn(f'`{patch.relative_to(REPO).as_posix()}`', notice)
+        self.assertIn('for (String[] l : AboutData.thirdParty())', read(MAIN / 'java/dev/peanuts/ui/AboutPage.java'))
 
     def test_the_nintendo_64_notices(self):
         """What android/n64lib/README.md says is inside, and that it names nobody's address"""

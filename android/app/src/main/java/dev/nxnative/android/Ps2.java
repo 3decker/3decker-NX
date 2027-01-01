@@ -5,8 +5,8 @@ import android.content.Context;
 import java.io.File;
 
 /**
- * 3DECKER-NX: PlayStation 2, a proof that is off: played by the ARMSX2 libretro core (android/ps2lib, built from source) on the Game Boy's screen, GbaActivity, in its
- * process :retro, with the PlayStation's on-screen buttons. An APK has it only when it was built for it (-PnxPs2=true): present() is the build's word. The app's lists
+ * 3DECKER-NX: PlayStation 2, experimental: played by the ARMSX2 libretro core (android/ps2lib, built from source) on the Game Boy's screen, GbaActivity, in its
+ * process :retro, with the PlayStation's on-screen buttons. An APK has it when android/app/new_consoles.tsv says so: present() is the build's word. The app's lists
  * ask Small's table, where it is one more row. The console's BIOS is needed, from the player's own console: the app asks for the file and keeps a copy
  * (ps2/system/pcsx2/bios). The memory cards are beside it, in ps2/system/pcsx2/memcards.
  */

@@ -1,11 +1,11 @@
-# Xbox 360 inside 3decker-NX (an experiment, off)
+# Xbox 360 inside 3decker-NX (an experiment)
 
 Xbox 360 games on Xenia Edge's libretro core, built from source, on the Game Boy's screen (`GbaActivity`) in its process `:retro`, over LibretroDroid's Vulkan
 ([android/n64lib](../n64lib/README.md)). The AAR is `x360-xenia.aar`: `libxenia_edge_libretro_android.so`, the notices of what is inside it and the bridge to the on-screen buttons
 (`X360Bridge`: the PlayStation's layout with the Xbox's own names, heard by [android/ps1lib](../ps1lib/README.md)'s bridge).
 
-**No published APK has it.** An APK has the console only when it is asked for, `-PnxX360=true` on Gradle's line, with the AAR here beside android/gbalib's, android/ps1lib's and android/n64lib's
-(`BuildConfig.NX_X360`). Without that the AAR is not packed even when it is here. In an APK that has it, only the phones below are shown it.
+An APK has the console when its row in [new_consoles.tsv](../app/new_consoles.tsv) says `yes` (`-PnxX360=true` or `false` goes over it for one build) and the AAR is here, beside android/gbalib's, android/ps1lib's and android/n64lib's
+(`BuildConfig.NX_X360`). Each console of that list is turned on or off alone, and taking one out leaves its folder and its saves in the app's storage. Without that the AAR is not packed even when it is here. In an APK that has it, only the phones below are shown it.
 
 Status: the library builds and links; it shows only libretro's entry points and asks Android 10 for nothing it lacks. **No game was run with it, on a phone or a PC.**
 
@@ -66,7 +66,7 @@ The patch, marked `3DECKER-NX` in the source:
 
 - A run on a phone: the console's memory (4.5 GB of addresses, most never filled) and the translated code, which needs memory both writable and runnable; picture, sound, buttons, saving,
   leaving and coming back, and what it takes of memory and heat.
-- Its rows in the About page, `tools/release/expected_libs.tsv` and `release.ps1`.
+- `yes` in `android/app/new_consoles.tsv`, and in `ConsoleIntro.onPhone` what the phone showed, in every language.
 
 The player is told that it is an experiment before the first game (`GbaActivity.tellX360`), and on a phone that cannot run it Consoles to show says so (`X360.notHere`).
 

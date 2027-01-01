@@ -1,4 +1,4 @@
-"""Sega Saturn (android/saturnlib), a proof that is off: no build has it unless asked, what a BIOS file is looked at for (SaturnFiles, on the JVM; skipped without a JDK), the pin, what the
+"""Sega Saturn (android/saturnlib), in an APK only when new_consoles.tsv or a switch of its own asks (test_android_new_consoles.py), what a BIOS file is looked at for (SaturnFiles, on the JVM; skipped without a JDK), the pin, what the
 core's patch keeps, and that the app neither carries a BIOS nor says where one is."""
 import re
 import shutil
@@ -31,15 +31,12 @@ class OnTheJvm(unittest.TestCase):
             self.assertEqual((r.returncode, r.stdout.strip()), (0, 'ok'), r.stderr)
 
 
-class Off(unittest.TestCase):
+class OnItsOwn(unittest.TestCase):
     def test_only_when_asked_for(self):
         gradle = read(REPO / 'android/app/build.gradle')
-        self.assertRegex(gradle, r"def nxSaturn = nxSmall && nxSaturnAar\.isFile\(\) && providers\.gradleProperty\('nxSaturn'\)\.getOrElse\(''\) == 'true'")
+        self.assertIn("def nxSaturn = nxSmall && nxSaturnAar.isFile() && nxNew('nxSaturn')", gradle)
         self.assertIn("buildConfigField 'boolean', 'NX_SATURN'", gradle)
         self.assertIn('if (nxSaturn) implementation files(nxSaturnAar)', gradle)
-        for p in ('android/app/gradle.properties', 'android/gradle.properties', 'tools/release/release.ps1', 'tools/release/expected_libs.tsv'):
-            if (REPO / p).is_file():
-                self.assertNotRegex(read(REPO / p), '(?i)nxSaturn|yabasanshiro', p)   # not in a release
 
     def test_hidden(self):
         """Every list gets it from Small's table, which has it only when the build does"""

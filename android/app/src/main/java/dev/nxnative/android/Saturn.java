@@ -5,8 +5,8 @@ import android.content.Context;
 import java.io.File;
 
 /**
- * 3DECKER-NX: Sega Saturn, a proof that is off: played by the YabaSanshiro libretro core (android/saturnlib, built from source) on the Game Boy's screen, GbaActivity, in
- * its process :retro, with the Saturn's own on-screen buttons (SaturnPads) and no save states (RetroPlay). An APK has it only when it was built for it (-PnxSaturn=true). The console's BIOS is needed, from the
+ * 3DECKER-NX: Sega Saturn: played by the YabaSanshiro libretro core (android/saturnlib, built from source) on the Game Boy's screen, GbaActivity, in
+ * its process :retro, with the Saturn's own on-screen buttons (SaturnPads) and no save states (RetroPlay). An APK has it when android/app/new_consoles.tsv says so. The console's BIOS is needed, from the
  * player's own console: the app asks for the file and keeps a copy (saturn/system). The console's own memory is saves/yabasanshiro/backup.bin.
  */
 final class Saturn {

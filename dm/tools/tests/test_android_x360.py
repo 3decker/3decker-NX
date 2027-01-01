@@ -1,4 +1,4 @@
-"""Xbox 360 (android/x360lib), a proof that is off: no build has it unless asked, which phones would be shown it (X360Phone, on the JVM; skipped without a JDK), the pins, what the core's
+"""Xbox 360 (android/x360lib), in an APK only when new_consoles.tsv or a switch of its own asks (test_android_new_consoles.py), which phones would be shown it (X360Phone, on the JVM; skipped without a JDK), the pins, what the core's
 patch keeps, and that no game reaches the internet on its own."""
 import re
 import shutil
@@ -31,16 +31,13 @@ class OnTheJvm(unittest.TestCase):
             self.assertEqual((r.returncode, r.stdout.strip()), (0, 'ok'), r.stderr)
 
 
-class Off(unittest.TestCase):
+class OnItsOwn(unittest.TestCase):
     def test_only_when_asked_for(self):
         gradle = read(REPO / 'android/app/build.gradle')
-        self.assertRegex(gradle, r"def nxX360 = nxPs1 && nxN64 && nxX360Aar\.isFile\(\) && providers\.gradleProperty\('nxX360'\)\.getOrElse\(''\) == 'true'")
+        self.assertIn("def nxX360 = nxPs1 && nxN64 && nxX360Aar.isFile() && nxNew('nxX360')", gradle)
         self.assertLess(gradle.index('def nxN64 ='), gradle.index('def nxX360 ='))
         self.assertIn("buildConfigField 'boolean', 'NX_X360'", gradle)
         self.assertIn('if (nxX360) implementation files(nxX360Aar)', gradle)
-        for p in ('android/app/gradle.properties', 'android/gradle.properties', 'tools/release/release.ps1', 'tools/release/expected_libs.tsv'):
-            if (REPO / p).is_file():
-                self.assertNotRegex(read(REPO / p), '(?i)x360', p)   # not in a release
 
     def test_hidden(self):
         """Every list gets it from Small's table, which has it only when the build does and the phone can"""

@@ -1,0 +1,11 @@
+# 3DECKER-NX: the consoles that are shown one at a time, each on a word of its own: "yes" here puts it in every APK, "no" leaves it out. Nothing else turns one on or off.
+# build.gradle reads it (-PnxPs2, -PnxSaturn and -PnxX360, true or false, go over it for one build); tools/release/release.ps1 asks for the library of each "yes", and
+# tools/release/check_apk_libs.py stops an APK that lacks one, or that has one of a "no". Taking a console out deletes nothing: its folder in the app's storage stays, its saves
+# still go in the copy before an update (UpdateSavesUi.NEW_CONSOLES), and they are there if it comes back.
+# key	shown	library's AAR	library	its switch
+# PlayStation 2
+ps2	no	android/ps2lib/ps2-armsx2.aar	libarmsx2_libretro_android.so	nxPs2
+# Sega Saturn
+saturn	no	android/saturnlib/saturn-yabasanshiro.aar	libyabasanshiro_libretro_android.so	nxSaturn
+# Xbox 360, only on the phones X360Phone names
+x360	no	android/x360lib/x360-xenia.aar	libxenia_edge_libretro_android.so	nxX360

@@ -178,6 +178,19 @@ final class ConsoleIntro {
                 + "\n\nOn the next screen, tap Add games folder and pick the folder with your games.";
     }
 
+    private static final String UNTESTED = "This is new: we have not tested it on a phone yet.", UNTESTED_ES = "Es nuevo: todavía no lo hemos probado en un teléfono.";
+
+    /** What a phone showed of a console of new_consoles.tsv; null for any other. One that is shown says what was seen, not UNTESTED (dm/tools/tests/test_android_new_consoles.py) */
+    static String onPhone(String key, boolean es) {
+        // PlayStation 2
+        if (SmallFiles.PS2.equals(key)) return es ? UNTESTED_ES : UNTESTED;
+        // Sega Saturn
+        if (SmallFiles.SATURN.equals(key)) return es ? UNTESTED_ES : UNTESTED;
+        // Xbox 360
+        if (SmallFiles.X360.equals(key)) return es ? UNTESTED_ES : UNTESTED;
+        return null;
+    }
+
     /** 3DECKER-NX: the small consoles (android/smalllib): which files, the buttons where they need words, and where the saves are */
     static String smallText(String key, boolean es) {
         String play = "";
@@ -229,10 +242,11 @@ final class ConsoleIntro {
                 : SmallFiles.SATURN.equals(key) ? es ? "\n\nLas partidas se guardan solas en la carpeta saturn/saves de la app. En esta consola no hay estados: guarda dentro del juego." : "\n\nGames save by themselves in the app's saturn/saves folder. This console has no save states: save inside the game."
                 : es ? "\n\nLas partidas se guardan solas en la carpeta " + key + "/saves de la app; el menú del juego (el botón ≡ o Atrás) guarda y carga un estado."
                 : "\n\nGames save by themselves in the app's " + key + "/saves folder; the game's menu (the ≡ button or Back) saves and loads a state.";
-        return play + saves + (es ? "\n\nEs nuevo: todavía no lo hemos probado en un teléfono."
+        boolean own = onPhone(key, es) != null;   // said after the rest (shown)
+        return play + saves + (es ? (own ? "" : "\n\nEs nuevo: todavía no lo hemos probado en un teléfono.")
                 + "\n\nLos juegos tienen que ser copias (dumps) de juegos que tú tienes. La app no trae ni descarga juegos."
                 + "\n\nEn la siguiente pantalla toca Agregar carpeta de juegos y elige la carpeta donde tienes tus juegos."
-                : "\n\nThis is new: we have not tested it on a phone yet."
+                : (own ? "" : "\n\nThis is new: we have not tested it on a phone yet.")
                 + "\n\nGames must be dumps of games you own. The app neither comes with games nor downloads them."
                 + "\n\nOn the next screen, tap Add games folder and pick the folder with your games.");
     }
@@ -299,7 +313,11 @@ final class ConsoleIntro {
     }
 
     /** A console's page in the app's language. Asked for here: Lang leaves a text over 600 characters on the screen as it is, and most of these are longer */
-    static String shown(android.content.Context c, String key) { return Lang.spanish(c) ? text(key, true) : Lang.any(c, text(key, false)); }
+    static String shown(android.content.Context c, String key) {
+        boolean es = Lang.spanish(c);
+        String t = es ? text(key, true) : Lang.any(c, text(key, false)), phone = onPhone(key, es);
+        return phone == null ? t : t + "\n\n" + (es ? phone : Lang.any(c, phone));
+    }
 
     private static String pref(String key) { return "console_intro_" + key; }
 

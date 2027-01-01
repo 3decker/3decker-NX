@@ -1,12 +1,12 @@
-# PlayStation 2 inside 3decker-NX (a proof, off)
+# PlayStation 2 inside 3decker-NX
 
 PlayStation 2 games on ARMSX2's libretro core, built from source, on the Game Boy's screen (`GbaActivity`, LibretroDroid 0.14.0; [android/gbalib](../gbalib/README.md)) in its process
 `:retro`, with the PlayStation's on-screen buttons ([android/ps1lib](../ps1lib/README.md)). The AAR is `ps2-armsx2.aar`: `libarmsx2_libretro_android.so` and the notices of what is inside it.
 
-**No published APK has it.** An APK has the console only when it is asked for, `-PnxPs2=true` on Gradle's line, with the AAR here beside android/gbalib's and android/ps1lib's
-(`BuildConfig.NX_PS2`). Without that the AAR is not packed even when it is here, and no list of the app names the console.
+An APK has the console when its row in [new_consoles.tsv](../app/new_consoles.tsv) says `yes` (`-PnxPs2=true` or `false` goes over it for one build) and the AAR is here, beside android/gbalib's and android/ps1lib's
+(`BuildConfig.NX_PS2`). Each console of that list is turned on or off alone, and taking one out leaves its folder and its saves in the app's storage. Without that the AAR is not packed even when it is here, and no list of the app names the console.
 
-Status: the library builds and links. **No game was run with it, on a phone or a PC**: it needs a console's BIOS, and this repository neither has one nor looks for one.
+Status: the library builds and links. On a PC, with a console's BIOS, God of War II ran on the same core's arm64 code: menu, opening scene and first level, with picture and sound. **Not run on a phone yet.**
 
 arm64 only, Android 10 and up, OpenGL ES 3.1 or later.
 
@@ -66,7 +66,7 @@ The patch, marked `3DECKER-NX` in the source:
 - A run on a phone with the player's own BIOS and games: starting, picture, sound, buttons, a memory card, a save state, leaving and coming back, a 50 Hz game.
 - The memory a save state takes (up to 68 MB, in Java's memory; about three times that while it is written or loaded).
 - Vulkan: this screen gives its cores OpenGL ES; the core's Vulkan renderer needs the bridge of [android/n64lib](../n64lib/README.md).
-- Its rows in the About page, `tools/release/expected_libs.tsv` and `release.ps1`.
+- `yes` in `android/app/new_consoles.tsv`, and in `ConsoleIntro.onPhone` what the phone showed, in every language.
 
 ## In the app
 

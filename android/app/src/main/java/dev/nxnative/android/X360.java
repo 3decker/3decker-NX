@@ -13,8 +13,8 @@ import java.io.IOException;
 import dev.peanuts.ui.Lang;
 
 /**
- * 3DECKER-NX: Xbox 360, a proof that is off: played by the Xenia Edge libretro core (android/x360lib, built from source) on the Game Boy's screen, GbaActivity, in its
- * process :retro, over LibretroDroid's Vulkan (android/n64lib). An APK has it only when it was built for it (-PnxX360=true), and then only a phone that can hope to run it
+ * 3DECKER-NX: Xbox 360, an experiment: played by the Xenia Edge libretro core (android/x360lib, built from source) on the Game Boy's screen, GbaActivity, in its
+ * process :retro, over LibretroDroid's Vulkan (android/n64lib). An APK has it when android/app/new_consoles.tsv says so, and then only a phone that can hope to run it
  * shows it (X360Phone says which and why). No file of the console is needed. Saves, title updates and add-ons are in x360/system/Xenia-Edge/content; the core has no
  * save states.
  */

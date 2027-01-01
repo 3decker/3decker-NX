@@ -1,13 +1,14 @@
-# Sega Saturn inside 3decker-NX (a proof, off)
+# Sega Saturn inside 3decker-NX
 
 Sega Saturn games on YabaSanshiro's libretro core, built from source, on the Game Boy's screen (`GbaActivity`, LibretroDroid 0.14.0; [android/gbalib](../gbalib/README.md)) in its process
 `:retro`, with the console's own buttons drawn by the small consoles' bridge ([android/smalllib](../smalllib/README.md)). The AAR is `saturn-yabasanshiro.aar`: `libyabasanshiro_libretro_android.so` and the notices of
 what is inside it.
 
-**No published APK has it.** An APK has the console only when it is asked for, `-PnxSaturn=true` on Gradle's line, with the AAR here beside android/gbalib's and android/ps1lib's
-(`BuildConfig.NX_SATURN`). Without that the AAR is not packed even when it is here, and no list of the app names the console.
+An APK has the console when its row in [new_consoles.tsv](../app/new_consoles.tsv) says `yes` (`-PnxSaturn=true` or `false` goes over it for one build) and the AAR is here, beside android/gbalib's and android/ps1lib's
+(`BuildConfig.NX_SATURN`). Each console of that list is turned on or off alone, and taking one out leaves its folder and its saves in the app's storage. Without that the AAR is not packed even when it is here, and no list of the app names the console.
 
-Status: the library builds and links. **No game was run with it, on a phone or a PC**: it needs a console's BIOS, and this repository neither has one nor looks for one.
+Status: the library builds and links. On a PC, with a console's BIOS, two games ran on the same core: Sonic R (title and character select, x86 and arm64 code) and Sonic 3D Blast (its first level, x86), with picture,
+buttons and sound. **Not run on a phone yet.**
 
 arm64 only, Android 10 and up, OpenGL ES 3.1 or later.
 
@@ -48,7 +49,7 @@ The patch, marked `3DECKER-NX` in the source: a disc given as documents (`disc:/
 
 - A run on a phone with the player's own BIOS and games: starting, picture, sound, buttons, saving, a European game's speed, leaving and coming back.
 - `SaturnFiles` tells a BIOS by its size and its first eight bytes, from what is known of the console and not from a real file: try it with the player's.
-- Its rows in the About page, `tools/release/expected_libs.tsv` and `release.ps1`.
+- `yes` in `android/app/new_consoles.tsv`, and in `ConsoleIntro.onPhone` what the phone showed, in every language.
 
 ## In the app
 
