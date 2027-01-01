@@ -109,7 +109,7 @@ static int cap_prog_rec(uint64_t *field, uint8_t *payload, uint32_t size) { uint
 
 @unittest.skipUnless(shutil.which('cc'), 'needs a C compiler')
 class SharedProgramCopies(unittest.TestCase):
-    def run_c(self, engine):
+    def run_c(self, engine, share='1'):   # 3DECKER-NX: off by default here (DM_NVN_PROG_SHARE)
         nvn, vk, plat = DM / 'gfx/nvn', DM / 'gfx' / engine, DM / 'host/plat'
         hle = nvn / 'hle_nvn.c'
         body = section(hle, '    r->prog = ps_bind(g);', '\n')
@@ -129,13 +129,18 @@ class SharedProgramCopies(unittest.TestCase):
             source.write_text('\n'.join(parts), encoding='utf-8')
             subprocess.run(['cc', '-std=gnu11', '-O1', '-pthread', '-fsanitize=address,undefined', '-fno-sanitize-recover=all',
                             '-I', str(nvn), '-I', str(nvn / 'include'), str(source), '-o', str(binary)], check=True)
-            return subprocess.run([str(binary)], text=True, capture_output=True, env=dict(os.environ, ASAN_OPTIONS='detect_leaks=0'))
+            return subprocess.run([str(binary)], text=True, capture_output=True, env=dict({k: v for k, v in os.environ.items() if k != 'DM_NVN_PROG_SHARE'}, ASAN_OPTIONS='detect_leaks=0', **({'DM_NVN_PROG_SHARE': share} if share else {})))
 
     def test_programs_with_the_same_shaders_share_a_copy(self):
         for engine in ('vk_android', 'vk_android_mali'):
             with self.subTest(engine=engine):
                 r = self.run_c(engine)
                 self.assertEqual((r.returncode, r.stdout), (0, 'copies 1205\n'), r.stdout + r.stderr[-2000:])
+
+    def test_by_default_every_program_keeps_its_own_copy(self):   # 3DECKER-NX: until a phone has run the other
+        for engine in ('vk_android', 'vk_android_mali'):
+            for share in (None, '0'):
+                with self.subTest(engine=engine, share=share): self.assertEqual(self.run_c(engine, share).stdout.split('\n')[0], 'copies 11792')
 
 
 if __name__ == '__main__':
