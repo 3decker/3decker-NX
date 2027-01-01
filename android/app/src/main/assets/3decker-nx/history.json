@@ -6155,6 +6155,23 @@
    }
   },
   {
+   "id": "2.1.4-letras-pequenas",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Las letras más pequeñas de Mods y de las estadísticas son un poco más grandes. Si ya usas la letra grande del teléfono, se ven igual que antes.",
+    "pt": "As letras menores de Mods e das estatísticas são um pouco maiores. Se você já usa a letra grande do celular, ficam como antes.",
+    "en": "The smallest letters in Mods and in the statistics are a little larger. If your phone already uses a large font size, they look as before."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.4-juegos-de-lanzamiento-sin-actualizar",
    "version": "2.1.4",
    "date": "-",

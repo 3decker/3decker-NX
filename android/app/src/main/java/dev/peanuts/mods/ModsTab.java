@@ -533,7 +533,7 @@ public final class ModsTab {
         box.setOrientation(LinearLayout.VERTICAL);
         box.addView(bar);
         b.mark = new TextView(c);   // the marker of a set number: the file's own beside it (Reset in the details brings it back)
-        b.mark.setTextSize(11);
+        dev.peanuts.ui.PUi.smallest(b.mark);
         b.mark.setTextColor(QUIET);
         b.mark.setMaxLines(1);
         b.mark.setEllipsize(TextUtils.TruncateAt.END);
@@ -849,7 +849,7 @@ public final class ModsTab {
         float dp = c.getResources().getDisplayMetrics().density;
         TextView t = new TextView(c);
         t.setText(s);
-        t.setTextSize(11);
+        dev.peanuts.ui.PUi.smallest(t);
         t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         t.setTextColor(QUIET);
         t.setSingleLine(true);
@@ -896,7 +896,7 @@ public final class ModsTab {
             l.addView(g);
             TextView t = new TextView(c);
             t.setText(x[1]);
-            t.setTextSize(11);
+            dev.peanuts.ui.PUi.smallest(t);
             t.setTextColor(QUIET);
             t.setPaddingRelative(Math.round(4 * dp), 0, Math.round(10 * dp), 0);
             l.addView(t);
