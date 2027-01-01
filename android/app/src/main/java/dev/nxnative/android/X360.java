@@ -1,5 +1,6 @@
 package dev.nxnative.android;
 
+import android.app.Activity;
 import android.content.Context;
 import android.os.Build;
 import android.util.Log;
@@ -8,6 +9,8 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
+
+import dev.peanuts.ui.Lang;
 
 /**
  * 3DECKER-NX: Xbox 360, a proof that is off: played by the Xenia Edge libretro core (android/x360lib, built from source) on the Game Boy's screen, GbaActivity, in its
@@ -21,6 +24,22 @@ final class X360 {
     static final String CONSOLE = SmallFiles.X360;
     static final String LIBRARY = "libxenia_edge_libretro_android.so";
     static final Small.Console ROW = new Small.Console(CONSOLE, "Xbox 360", new String[] {".iso", ".zar", ".xex"}, R.drawable.ic_all_consoles, 0xFF9BC84A, LIBRARY, "Xenia Edge 20261208.0 5c464e0430");
+
+    /** This APK has it; whether this phone can run it is present() */
+    static boolean built() { return BuildConfig.NX_X360; }
+
+    private static final String TOLD = "x360_told";   // in the game process's own preferences
+
+    /** Whether the player has read what to expect of it (GbaActivity, before the first game) */
+    static boolean told(Context c) { return c.getSharedPreferences(CONSOLE, Context.MODE_PRIVATE).getBoolean(TOLD, false); }
+    static void tell(Context c) { c.getSharedPreferences(CONSOLE, Context.MODE_PRIVATE).edit().putBoolean(TOLD, true).apply(); }
+
+    /** On a phone that cannot run it: why it is not among the consoles */
+    static void notHere(Activity a) {
+        new dev.peanuts.ui.Sheet(a).setTitle("Xbox 360")
+                .setMessage(Lang.any(a, "Xbox 360 is not for this phone. It needs a Snapdragon 8 Gen 2 or a newer chip of that series, 8 GB of memory and Android 10. The other consoles work as always."))
+                .setPositiveButton(Lang.any(a, "OK"), null).show();
+    }
 
     private static Boolean fits;   // this phone never changes
 

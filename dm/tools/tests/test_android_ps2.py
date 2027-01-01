@@ -51,6 +51,10 @@ class Off(unittest.TestCase):
         self.assertIn('case SmallFiles.PS2: return Ps2.present();', read(NX / 'AllGamesActivity.java'))
         self.assertIn('ps2 = Ps2.CONSOLE.equals(in.getStringExtra("console")) && Ps2.present();', read(SRC / 'gba' / PKG / 'GbaActivity.java'))
 
+    def test_no_automatic_state(self):
+        """Up to 68 MB each time the app goes to the background"""
+        self.assertIn('SmallFiles.PS2.equals(console)', read(SRC / 'gba' / PKG / 'RetroPlay.java').split('private void leave()')[1].split('return;')[0])
+
 
 class Library(unittest.TestCase):
     def test_pins_match(self):

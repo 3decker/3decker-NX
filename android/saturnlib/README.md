@@ -1,7 +1,7 @@
 # Sega Saturn inside 3decker-NX (a proof, off)
 
 Sega Saturn games on YabaSanshiro's libretro core, built from source, on the Game Boy's screen (`GbaActivity`, LibretroDroid 0.14.0; [android/gbalib](../gbalib/README.md)) in its process
-`:retro`, with the PlayStation's on-screen buttons ([android/ps1lib](../ps1lib/README.md)). The AAR is `saturn-yabasanshiro.aar`: `libyabasanshiro_libretro_android.so` and the notices of
+`:retro`, with the console's own buttons drawn by the small consoles' bridge ([android/smalllib](../smalllib/README.md)). The AAR is `saturn-yabasanshiro.aar`: `libyabasanshiro_libretro_android.so` and the notices of
 what is inside it.
 
 **No published APK has it.** An APK has the console only when it is asked for, `-PnxSaturn=true` on Gradle's line, with the AAR here beside android/gbalib's and android/ps1lib's
@@ -41,15 +41,15 @@ The patch, marked `3DECKER-NX` in the source: a disc given as documents (`disc:/
 - **Discs:** `.cue` with its tracks, `.chd`, `.iso`.
 - **Saves:** the console's memory is `saturn/saves/yabasanshiro/backup.bin`, one for all the games, as on the console.
 - **Resolution:** Picture settings, 1x, 2x or 4x, used the next time a game opens.
-- **Buttons:** A, B, X and Y are the four on the right, C and Z are L1 and R1, L and R are L2 and R2.
+- **Buttons:** X Y Z above A B C, L, R and Start, by name (`SaturnPads`). On a controller A, B and C are the left, lower and right face buttons, X, Y and Z are L1, the upper one and R1, L and R are L2 and R2.
+- **Save states:** none. The core says its own are good only until the game is closed (`RETRO_SERIALIZATION_QUIRK_SINGLE_SESSION`), and the app's are kept for later days.
 
 ## Before it can be shown
 
 - A run on a phone with the player's own BIOS and games: starting, picture, sound, buttons, saving, a European game's speed, leaving and coming back.
-- **Save states:** the core says its own are good only until the game is closed. The app keeps its states for later days: try them, and hide them for this console if they fail.
 - `SaturnFiles` tells a BIOS by its size and its first eight bytes, from what is known of the console and not from a real file: try it with the player's.
-- Buttons with the Saturn's names, an icon, the texts in the seven languages, its rows in the About page, `tools/release/expected_libs.tsv` and `release.ps1`.
+- An icon of its own, the texts in the other five languages (Spanish and Portuguese are there), its rows in the About page, `tools/release/expected_libs.tsv` and `release.ps1`.
 
 ## In the app
 
-`Saturn` (its row in `Small`'s table, which every list of the app asks), `SaturnFiles`, `GbaActivity`. Tests: `dm/tools/tests/test_android_saturn.py`.
+`Saturn` (its row in `Small`'s table, which every list of the app asks), `SaturnFiles`, `SaturnPads`, `GbaActivity`. Tests: `dm/tools/tests/test_android_saturn.py`.

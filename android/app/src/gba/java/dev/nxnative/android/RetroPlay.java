@@ -217,7 +217,7 @@ final class RetroPlay {
     /** The game is about to stop (the app goes to the background, or the game is closed) */
     private void leave() {
         leaving = null;
-        if (!ready || !keeps() || auto().isFile() && RetroState.keepOld(declined, SystemClock.elapsedRealtime() - startedAt)) return;
+        if (!ready || !keeps() || SmallFiles.PS2.equals(console) || auto().isFile() && RetroState.keepOld(declined, SystemClock.elapsedRealtime() - startedAt)) return;
         leaving = take();
         if (leaving == null) Log.w(TAG, "no automatic state: the core gave none");
     }
@@ -363,8 +363,11 @@ final class RetroPlay {
         items.add(Lang.any(a, "Fast forward speed")); acts.add(this::speeds);
     }
 
-    /** Xbox 360's emulator has no save states (X360) */
-    private boolean keeps() { return !SmallFiles.X360.equals(console); }
+    /**
+     * Xbox 360's emulator has no save states (X360), and Saturn's says its own are good only until the game is closed (RETRO_SERIALIZATION_QUIRK_SINGLE_SESSION).
+     * PlayStation 2 has the three slots, no automatic one: up to 68 MB each time the app goes to the background
+     */
+    private boolean keeps() { return !SmallFiles.X360.equals(console) && !SmallFiles.SATURN.equals(console); }
 
     private boolean any() {
         boolean any = RetroState.info(auto()) != null;

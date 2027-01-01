@@ -98,12 +98,12 @@ def nxPs2 = nxPs1 && nxPs2Aar.isFile() && providers.gradleProperty('nxPs2').getO
 // 3DECKER-NX: Xbox 360 (Xenia Edge), a proof that is off in the same way (-PnxX360=true); it draws with Vulkan, so it needs android/n64lib's LibretroDroid (android/x360lib/README.md)
 def nxX360Aar = new File(projectDir, '../x360lib/x360-xenia.aar')
 def nxX360 = nxPs1 && nxN64 && nxX360Aar.isFile() && providers.gradleProperty('nxX360').getOrElse('') == 'true'
-// 3DECKER-NX: Sega Saturn (YabaSanshiro), a proof that is off in the same way (-PnxSaturn=true; android/saturnlib/README.md)
-def nxSaturnAar = new File(projectDir, '../saturnlib/saturn-yabasanshiro.aar')
-def nxSaturn = nxPs1 && nxSaturnAar.isFile() && providers.gradleProperty('nxSaturn').getOrElse('') == 'true'
 // 3DECKER-NX: the small consoles (WonderSwan, Neo Geo Pocket, Atari Lynx, PC Engine), one AAR, the same way (android/smalllib/README.md): src/small/java, else src/nosmall/java
 def nxSmallAar = new File(projectDir, '../smalllib/small-consoles.aar')
 def nxSmall = nxGba && nxSmallAar.isFile()
+// 3DECKER-NX: Sega Saturn (YabaSanshiro), a proof that is off in the same way (-PnxSaturn=true); its buttons are drawn by android/smalllib's bridge (android/saturnlib/README.md)
+def nxSaturnAar = new File(projectDir, '../saturnlib/saturn-yabasanshiro.aar')
+def nxSaturn = nxSmall && nxSaturnAar.isFile() && providers.gradleProperty('nxSaturn').getOrElse('') == 'true'
 def nxOldAndroid = nxLegacy || nxMali   // 3DECKER-NX: Android 10 (API 29) and up
 // 3DECKER-NX: the GPU drivers the APK carries (BundledDrivers.java installs each once, selectable; System stays the default): every *.zip of -PnxBundledDrivers=<folder>,
 // default android/app/bundled_drivers/<flavor> when it exists, goes to assets/gpu_drivers/. Only Legacy has one: Turnip 27.0.0-R2 (Mesa, MIT), StevenMXZ/Adreno-Tools-Drivers

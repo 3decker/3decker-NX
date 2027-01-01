@@ -208,27 +208,31 @@ final class ConsoleIntro {
         else if (SmallFiles.SATURN.equals(key)) play = es ? "Los juegos de Sega Saturn se juegan en la app, con botones en pantalla o con un mando. Es experimental."
                 + "\n\nLee discos en .cue con sus pistas, .chd e .iso."
                 + "\n\nNecesita la BIOS de tu propia Saturn: la app te la pide al abrir el primer juego y guarda una copia. La app no la trae ni la descarga."
+                + "\n\nCon un mando, A, B y C son los botones izquierdo, de abajo y derecho; X, Y y Z son L1, el de arriba y R1; L y R son L2 y R2."
                 : "Sega Saturn games play inside the app, with on-screen buttons or a controller. This is experimental."
                 + "\n\nIt reads discs as .cue with their tracks, .chd and .iso."
-                + "\n\nIt needs your own Saturn's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it.";
+                + "\n\nIt needs your own Saturn's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it."
+                + "\n\nOn a controller, A, B and C are the left, lower and right face buttons; X, Y and Z are L1, the upper one and R1; L and R are L2 and R2.";
         else if (SmallFiles.X360.equals(key)) play = es ? "Los juegos de Xbox 360 se juegan en la app, con botones en pantalla o con un mando. Es un experimento: muchos juegos no arrancan o van lentos, y solo se ofrece en los teléfonos más potentes."
                 + "\n\nLee juegos en .iso y .zar, y un .xex con su carpeta. No hace falta ningún archivo de la consola."
-                + "\n\nNo hay estados: se guarda desde el propio juego, en la carpeta x360/system/Xenia-Edge/content. Un driver de GPU Turnip suele ir mejor que el del teléfono."
+                + "\n\nNo hay estados: se guarda desde el propio juego, en la carpeta x360/system/Xenia-Edge/content. Si se ve mal, prueba un driver de GPU Turnip."
                 : "Xbox 360 games play inside the app, with on-screen buttons or a controller. It is an experiment: many games do not start or are slow, and only the strongest phones are offered it."
                 + "\n\nIt reads games as .iso and .zar, and a .xex with its folder. No file from the console is needed."
-                + "\n\nThere are no save states: save inside the game, in the x360/system/Xenia-Edge/content folder. A Turnip GPU driver often does better than the phone's own.";
+                + "\n\nThere are no save states: save inside the game, in the x360/system/Xenia-Edge/content folder. If the picture is wrong, try a Turnip GPU driver.";
         else if (SmallFiles.PS2.equals(key)) play = es ? "Los juegos de PlayStation 2 se juegan en la app, con botones en pantalla o con un mando. Es experimental y pide un teléfono potente."
                 + "\n\nLee juegos en .iso, .chd, .cso y .zso, y .m3u para los de varios discos."
                 + "\n\nNecesita la BIOS de tu propia PlayStation 2: la app te la pide al abrir el primer juego y guarda una copia. La app no la trae ni la descarga. La memory card está en la carpeta ps2/system/pcsx2/memcards."
                 : "PlayStation 2 games play inside the app, with on-screen buttons or a controller. It is experimental and asks for a strong phone."
                 + "\n\nIt reads games as .iso, .chd, .cso and .zso, and .m3u for those of several discs."
                 + "\n\nIt needs your own PlayStation 2's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it. The memory card is in the ps2/system/pcsx2/memcards folder.";
-        return play + (es ? "\n\nLas partidas se guardan solas en la carpeta " + key + "/saves de la app; el menú del juego (el botón ≡ o Atrás) guarda y carga un estado."
-                + "\n\nEs nuevo: todavía no lo hemos probado en un teléfono."
+        String saves = SmallFiles.X360.equals(key) ? "" : SmallFiles.PS2.equals(key) ? es ? "\n\nEl menú del juego (el botón ≡ o Atrás) guarda y carga un estado." : "\n\nThe game's menu (the ≡ button or Back) saves and loads a state."
+                : SmallFiles.SATURN.equals(key) ? es ? "\n\nLas partidas se guardan solas en la carpeta saturn/saves de la app. En esta consola no hay estados: guarda dentro del juego." : "\n\nGames save by themselves in the app's saturn/saves folder. This console has no save states: save inside the game."
+                : es ? "\n\nLas partidas se guardan solas en la carpeta " + key + "/saves de la app; el menú del juego (el botón ≡ o Atrás) guarda y carga un estado."
+                : "\n\nGames save by themselves in the app's " + key + "/saves folder; the game's menu (the ≡ button or Back) saves and loads a state.";
+        return play + saves + (es ? "\n\nEs nuevo: todavía no lo hemos probado en un teléfono."
                 + "\n\nLos juegos tienen que ser copias (dumps) de juegos que tú tienes. La app no trae ni descarga juegos."
                 + "\n\nEn la siguiente pantalla toca Agregar carpeta de juegos y elige la carpeta donde tienes tus juegos."
-                : "\n\nGames save by themselves in the app's " + key + "/saves folder; the game's menu (the ≡ button or Back) saves and loads a state."
-                + "\n\nThis is new: we have not tested it on a phone yet."
+                : "\n\nThis is new: we have not tested it on a phone yet."
                 + "\n\nGames must be dumps of games you own. The app neither comes with games nor downloads them."
                 + "\n\nOn the next screen, tap Add games folder and pick the folder with your games.");
     }

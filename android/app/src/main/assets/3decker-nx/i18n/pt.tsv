@@ -6961,3 +6961,16 @@ This unsigned build kit was not used. Nothing was changed.	Este kit de preparaç
 This phone does not have enough memory for this game. Changing the GPU driver or preparing the game again will not fix it.	Este celular não tem memória suficiente para este jogo. Trocar o driver da GPU ou preparar o jogo de novo não resolve.
 Keep this game at 30 fps	Manter este jogo a 30 FPS
 Keeps the game's normal speed. Without it, everything moves twice as fast. Untested. Restart the game to apply.	Mantém a velocidade normal do jogo. Sem isto, tudo fica duas vezes mais rápido. Não testado. Reinicie o jogo para aplicar.
+# PlayStation 2, Sega Saturn and Xbox 360 (off: no build has them yet)
+{} games ({}) in these folders show here.	Os jogos de {} ({}) destas pastas aparecem aqui.
+Not for this phone	Não é para este celular
+Xbox 360 is not for this phone. It needs a Snapdragon 8 Gen 2 or a newer chip of that series, 8 GB of memory and Android 10. The other consoles work as always.	Xbox 360 não é para este celular. Precisa de um Snapdragon 8 Gen 2 ou de um mais novo dessa série, 8 GB de memória e Android 10. Os outros consoles funcionam como sempre.
+Xbox 360 is an experiment. Many games do not start, and others run slowly, look wrong or close by themselves. There are no save states: save inside the game.	Xbox 360 é um experimento. Muitos jogos não iniciam, e outros ficam lentos, aparecem com defeitos ou fecham sozinhos. Não há estados: salve dentro do jogo.
+This Xbox 360 game could not be started.	Não foi possível iniciar este jogo de Xbox 360.
+The Xbox 360 emulator stopped (error {}).	O emulador de Xbox 360 parou (erro {}).
+PlayStation 2 games need a file from your own console: its BIOS. If you have it, pick it and the app keeps a copy.	Os jogos de PlayStation 2 precisam de um arquivo do seu próprio console: a BIOS. Se você o tem, escolha-o e o app guarda uma cópia.
+This file could not be read as a PlayStation 2 game.	Não foi possível ler este arquivo como um jogo de PlayStation 2.
+The PlayStation 2 emulator stopped (error {}).	O emulador de PlayStation 2 parou (erro {}).
+Sega Saturn games need a file from your own console: its BIOS. If you have it, pick it and the app keeps a copy.	Os jogos de Sega Saturn precisam de um arquivo do seu próprio console: a BIOS. Se você o tem, escolha-o e o app guarda uma cópia.
+This file could not be read as a Sega Saturn game.	Não foi possível ler este arquivo como um jogo de Sega Saturn.
+The Sega Saturn emulator stopped (error {}).	O emulador de Sega Saturn parou (erro {}).

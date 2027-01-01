@@ -35,6 +35,11 @@ final class Small {
         /** Its extensions as the folders' page says them (".ws, .wsc") */
         String files() { return String.join(", ", java.util.Arrays.copyOf(ext, ext[ext.length - 1].equals(".zip") ? ext.length - 1 : ext.length)); }
 
+        /** Its row in the folders' window: what it reads */
+        String note(Context c) {
+            return ext[ext.length - 1].equals(".zip") ? Lang.format(c, "{} games ({}, or one in a .zip) in these folders show here.", word, files()) : Lang.format(c, "{} games ({}) in these folders show here.", word, files());
+        }
+
         File dir(Context c) { return Gba.dir(c, key); }
 
         /** The game's own console (SmallFiles.kind), a .zip's by its first entry; null when the file is none */

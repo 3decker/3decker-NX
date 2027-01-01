@@ -64,8 +64,10 @@ The patch, marked `3DECKER-NX` in the source:
 
 - A run on a phone: the console's memory (4.5 GB of addresses, most never filled) and the translated code, which needs memory both writable and runnable; picture, sound, buttons, saving,
   leaving and coming back, and what it takes of memory and heat.
-- An icon of its own (it shows the consoles' common one), the texts in the seven languages, its rows in the About page, `tools/release/expected_libs.tsv` and `release.ps1`.
-- A word to the player that it is an experiment before the first game.
+- An icon of its own (it shows the consoles' common one), the texts in the other five languages (Spanish and Portuguese are there), its rows in the About page, `tools/release/expected_libs.tsv` and `release.ps1`.
+- The on-screen buttons have the PlayStation's shapes: A, B, X and Y need android/ps1lib's bridge to take names.
+
+The player is told that it is an experiment before the first game (`GbaActivity.tellX360`), and on a phone that cannot run it Consoles to show says so (`X360.notHere`).
 
 ## In the app
 

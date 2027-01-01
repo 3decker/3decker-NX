@@ -58,15 +58,15 @@ The patch, marked `3DECKER-NX` in the source:
 - **BIOS:** needed, from the player's own console. The app asks for the file when the first game opens, looks at it (`Ps2Files`) and keeps a copy in `ps2/system/pcsx2/bios`. It neither comes with
   one nor says where to find one.
 - **Files:** `.iso`, `.chd`, `.cso`, `.zso`, and an `.m3u` for a game of several discs.
-- **Saves:** the memory cards are in `ps2/system/pcsx2/memcards`. Save states are the app's; the core asks for up to 68 MB for each.
+- **Saves:** the memory cards are in `ps2/system/pcsx2/memcards`. Save states are the app's; the core asks for up to 68 MB for each, so there is no automatic one when the player leaves (`RetroPlay`), only the three slots.
 - **Resolution:** Picture settings, 1x, 2x or 4x, used the next time a game opens.
 
 ## Before it can be shown
 
 - A run on a phone with the player's own BIOS and games: starting, picture, sound, buttons, a memory card, a save state, leaving and coming back, a 50 Hz game.
-- The memory a save state and the automatic one take (68 MB each, in Java's memory).
+- The memory a save state takes (up to 68 MB, in Java's memory; about three times that while it is written or loaded).
 - Vulkan: this screen gives its cores OpenGL ES; the core's Vulkan renderer needs the bridge of [android/n64lib](../n64lib/README.md).
-- An icon of its own (it shows the PlayStation's), the texts in the seven languages, its rows in the About page, `tools/release/expected_libs.tsv` and `release.ps1`.
+- An icon of its own (it shows the PlayStation's), the texts in the other five languages (Spanish and Portuguese are there), its rows in the About page, `tools/release/expected_libs.tsv` and `release.ps1`.
 
 ## In the app
 

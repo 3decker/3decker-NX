@@ -54,6 +54,15 @@ class Off(unittest.TestCase):
         self.assertIn('case SmallFiles.X360: return X360.present();', read(NX / 'AllGamesActivity.java'))
         self.assertIn('x360 = X360.CONSOLE.equals(in.getStringExtra("console")) && X360.present();', read(SRC / 'gba' / PKG / 'GbaActivity.java'))
 
+    def test_what_to_expect(self):
+        """Said before the first game; a phone that cannot run it is told so where the consoles are chosen"""
+        g = read(SRC / 'gba' / PKG / 'GbaActivity.java')
+        self.assertIn('if (x360 && !X360.told(this)) { tellX360(', g)
+        self.assertIn('if (X360.built() && !X360.present()) box.addView(', read(NX / 'HiddenConsoles.java'))
+        es = read(SRC / 'main/assets/3decker-nx/i18n/es.tsv')
+        for w in ('Xbox 360 is an experiment. ', 'Xbox 360 is not for this phone. ', 'Not for this phone\t'):
+            self.assertIn('\n' + w, es)
+
 
 class Library(unittest.TestCase):
     def test_pins_match(self):

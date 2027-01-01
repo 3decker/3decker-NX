@@ -34,7 +34,7 @@ class OnTheJvm(unittest.TestCase):
 class Off(unittest.TestCase):
     def test_only_when_asked_for(self):
         gradle = read(REPO / 'android/app/build.gradle')
-        self.assertRegex(gradle, r"def nxSaturn = nxPs1 && nxSaturnAar\.isFile\(\) && providers\.gradleProperty\('nxSaturn'\)\.getOrElse\(''\) == 'true'")
+        self.assertRegex(gradle, r"def nxSaturn = nxSmall && nxSaturnAar\.isFile\(\) && providers\.gradleProperty\('nxSaturn'\)\.getOrElse\(''\) == 'true'")
         self.assertIn("buildConfigField 'boolean', 'NX_SATURN'", gradle)
         self.assertIn('if (nxSaturn) implementation files(nxSaturnAar)', gradle)
         for p in ('android/app/gradle.properties', 'android/gradle.properties', 'tools/release/release.ps1', 'tools/release/expected_libs.tsv'):
@@ -50,6 +50,22 @@ class Off(unittest.TestCase):
         self.assertEqual(small.count('Saturn.ROW'), 2)
         self.assertIn('case SmallFiles.SATURN: return Saturn.present();', read(NX / 'AllGamesActivity.java'))
         self.assertIn('saturn = Saturn.CONSOLE.equals(in.getStringExtra("console")) && Saturn.present();', read(SRC / 'gba' / PKG / 'GbaActivity.java'))
+
+    def test_buttons(self):
+        """Each of the console's buttons is the RetroPad's that the core reads it from (its libretro.c), once on the screen and once on a controller"""
+        s = read(SRC / 'gba' / PKG / 'SaturnPads.java')
+        keys = dict(re.findall(r'\b([ABCXYZLR]) = KeyEvent\.KEYCODE_BUTTON_(\w+)', s))
+        self.assertEqual(keys, {'A': 'B', 'B': 'A', 'C': 'L1', 'X': 'Y', 'Y': 'X', 'Z': 'R1', 'L': 'L2', 'R': 'R2'})
+        self.assertIn('new int[] {Z, Y, X, A, B, C}, new String[] {"Z", "Y", "X", "A", "B", "C"}', s)
+        self.assertEqual(sorted(re.findall(r'return ([ABCXYZ]);', s)), list('ABCXYZ'))
+
+    def test_read_as_a_disc(self):
+        """Through startDisc, where its BIOS is asked for: as a cartridge every game failed"""
+        self.assertIn('|| sega && DiscFiles.disc(fileName) || saturn) {', read(SRC / 'gba' / PKG / 'GbaActivity.java'))
+
+    def test_no_states(self):
+        """The core's own are good only until the game is closed"""
+        self.assertIn('!SmallFiles.SATURN.equals(console)', read(SRC / 'gba' / PKG / 'RetroPlay.java').split('private boolean keeps()')[1].split('\n')[0])
 
 
 class Library(unittest.TestCase):

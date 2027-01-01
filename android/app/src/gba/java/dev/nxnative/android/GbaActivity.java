@@ -80,7 +80,7 @@ public final class GbaActivity extends ComponentActivity {
     private boolean ps2;   // 3DECKER-NX: a PlayStation 2 one (Ps2, off: in no build but one made for it)
     private boolean saturn;   // 3DECKER-NX: a Sega Saturn one (Saturn, off too)
     private boolean x360;   // 3DECKER-NX: an Xbox 360 one (X360, off too)
-    private boolean twoSticks;   // the PlayStation's buttons and two sticks (PlayStation, PlayStation 2, Saturn, Xbox 360)
+    private boolean twoSticks;   // the PlayStation's buttons and two sticks (PlayStation, PlayStation 2, Xbox 360)
     private boolean ownThread;   // the core runs the console on a thread of its own (PSP, Dreamcast, PlayStation 2, Xbox 360)
     private SmallGame small;   // 3DECKER-NX: a small console's (Small, android/smalllib); null for any other
     private String segaSub = "";   // which Sega console (DiscFiles' words)
@@ -108,7 +108,7 @@ public final class GbaActivity extends ComponentActivity {
         saturn = Saturn.CONSOLE.equals(in.getStringExtra("console")) && Saturn.present();
         x360 = X360.CONSOLE.equals(in.getStringExtra("console")) && X360.present();
         ownThread = psp || dc || ps2 || x360;
-        twoSticks = ps1 || ps2 || saturn || x360;
+        twoSticks = ps1 || ps2 || x360;
         Small.Console one = Small.of(in.getStringExtra("console"));
         if (one != null && !ps2 && !saturn && !x360) small = new SmallGame(this, one);
         if (name == null) name = file != null ? file : OtherGames.consoleWord(padKey());
@@ -144,9 +144,10 @@ public final class GbaActivity extends ComponentActivity {
             }
             if (COPY.equals(game)) { ndsCopyThenStart(file); return; }
             startNds(game);
-        } else if (ps1 || ownThread || sega && DiscFiles.disc(fileName)) {
+        } else if (ps1 || ownThread || sega && DiscFiles.disc(fileName) || saturn) {
             if (ps2 && !Ps2.hasBios(this)) { askBios(Ps2.BIOS); return; }
             if (saturn && !Saturn.hasBios(this)) { askBios(Saturn.BIOS); return; }
+            if (x360 && !X360.told(this)) { tellX360(() -> startDisc(fileName)); return; }
             startDisc(fileName);
         } else {
             waiting();
@@ -519,6 +520,19 @@ public final class GbaActivity extends ComponentActivity {
         out.putString(WANT_BIOS, wantBios);
     }
 
+    /** Before the first Xbox 360 game: what to expect of it. Said once; go: the player wants to try */
+    private void tellX360(Runnable go) {
+        boolean[] yes = {false};
+        new dev.peanuts.ui.Sheet(this).setTitle(name)
+                .setMessage(Lang.any(this, "Xbox 360 is an experiment. Many games do not start, and others run slowly, look wrong or close by themselves. There are no save states: save inside the game."))
+                .setPositiveButton(Lang.any(this, "Try anyway"), (d, w) -> yes[0] = true)
+                .setNegativeButton(Lang.any(this, "Cancel"), null)
+                .setOnDismissListener(d -> {
+                    if (isFinishing() || isDestroyed()) return;   // not answered
+                    if (yes[0]) { X360.tell(this); go.run(); } else finish();
+                }).show();
+    }
+
     /** A console's own start-up file is missing: which one, and a button to pick the player's copy */
     private void askBios(String bios) {
         wantBios = bios;
@@ -641,10 +655,10 @@ public final class GbaActivity extends ComponentActivity {
         // waits for its pictures to be drawn; the process ends instead (onDestroy). The view watches pause and resume by itself. Dreamcast: the same, for the same reason
         if (ownThread) view.onCreate(this); else getLifecycle().addObserver(view);
         root.addView(view, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        left = small != null ? small.left() : nds ? NdsPads.left(this, Lang.any(this, "Select"), Lang.any(this, "Menu"))
+        left = small != null ? small.left() : saturn ? SaturnPads.left(this) : nds ? NdsPads.left(this, Lang.any(this, "Select"), Lang.any(this, "Menu"))
                 : snes ? SnesPads.left(this, Lang.any(this, "Select"), Lang.any(this, "Menu")) : sega ? SegaPads.left(this, sixButtons(), Lang.any(this, "Menu"))
                 : psp ? PspPads.left(this, Lang.any(this, "Select"), Lang.any(this, "Menu")) : dc ? DcPads.left(this, Lang.any(this, "Menu")) : twoSticks ? Ps1Pads.left(this, Lang.any(this, "Select"), Lang.any(this, "Menu")) : GbaBridge.left(this, advance, Lang.any(this, "Select"), Lang.any(this, "Menu"));
-        right = small != null ? small.right() : nds ? NdsPads.right(this, Lang.any(this, "Start")) : snes ? SnesPads.right(this, Lang.any(this, "Start"))
+        right = small != null ? small.right() : saturn ? SaturnPads.right(this) : nds ? NdsPads.right(this, Lang.any(this, "Start")) : snes ? SnesPads.right(this, Lang.any(this, "Start"))
                 : sega ? SegaPads.right(this, sixButtons(), Lang.any(this, DiscFiles.MASTER_SYSTEM.equals(segaSub) ? "Pause" : "Start")) : psp ? PspPads.right(this, Lang.any(this, "Start")) : dc ? DcPads.right(this, Lang.any(this, "Start")) : twoSticks ? Ps1Pads.right(this, Lang.any(this, "Start")) : GbaBridge.right(this, advance, Lang.any(this, "Start"));
         root.addView(left);
         root.addView(right);
@@ -677,6 +691,19 @@ public final class GbaActivity extends ComponentActivity {
             Log.i(TAG, "started " + small.console.word + " game");
             return;
         }
+        if (saturn) {
+            SmallPads.Listener l = new SmallPads.Listener() {
+                @Override public void onButton(int key, boolean pressed) {
+                    if (key == GbaBridge.MENU) { if (!pressed) menu(); return; }
+                    view.sendKeyEvent(pressed ? KeyEvent.ACTION_DOWN : KeyEvent.ACTION_UP, key, 0);
+                }
+                @Override public void onMove(int which, float x, float y) { view.sendMotionEvent(GLRetroView.MOTION_SOURCE_DPAD, x, y, 0); }
+            };
+            SmallPads.listen(this, left, l);
+            SmallPads.listen(this, right, l);
+            Log.i(TAG, "started Saturn game");
+            return;
+        }
         if (twoSticks) {   // 3DECKER-NX: two sticks besides the cross
             Ps1Pads.Listener l = new Ps1Pads.Listener() {
                 @Override public void onButton(int key, boolean pressed) {
@@ -687,7 +714,7 @@ public final class GbaActivity extends ComponentActivity {
             };
             Ps1Pads.listen(this, left, l);
             Ps1Pads.listen(this, right, l);
-            Log.i(TAG, x360 ? "started Xbox 360 game" : saturn ? "started Saturn game" : ps2 ? "started PS2 game" : "started PS1 game");
+            Log.i(TAG, x360 ? "started Xbox 360 game" : ps2 ? "started PS2 game" : "started PS1 game");
             return;
         }
         if (psp) {   // 3DECKER-NX: one stick besides the cross
@@ -1227,7 +1254,7 @@ public final class GbaActivity extends ComponentActivity {
                     showPads(false);
                     byController = true;
                 }
-                int to = small != null ? small.key(k) : sega ? segaKey(k, sixButtons()) : twoSticks ? ps1Key(k) : dc ? dcKey(k) : retroKey(k);
+                int to = small != null ? small.key(k) : sega ? segaKey(k, sixButtons()) : saturn ? SaturnPads.key(k) : twoSticks ? ps1Key(k) : dc ? dcKey(k) : retroKey(k);
                 held.sent(e.getAction() == KeyEvent.ACTION_DOWN, to);
                 view.sendKeyEvent(e.getAction(), to, 0);
             }
@@ -1244,6 +1271,11 @@ public final class GbaActivity extends ComponentActivity {
         if (view != null && !menuOpen && (e.getSource() & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK && e.getAction() == MotionEvent.ACTION_MOVE) {
             held.axesSent();
             if (small != null) smallSticks(e);
+            if (saturn) {   // some controllers' L2 and R2 are axes only
+                boolean zt = dev.peanuts.controllers.PadView.zTriggers(e);
+                trigger(0, zt ? dev.peanuts.controllers.ZAxes.pressed(e.getAxisValue(MotionEvent.AXIS_Z)) : Math.max(e.getAxisValue(MotionEvent.AXIS_LTRIGGER), e.getAxisValue(MotionEvent.AXIS_BRAKE)), KeyEvent.KEYCODE_BUTTON_L2);
+                trigger(1, zt ? dev.peanuts.controllers.ZAxes.pressed(e.getAxisValue(MotionEvent.AXIS_RZ)) : Math.max(e.getAxisValue(MotionEvent.AXIS_RTRIGGER), e.getAxisValue(MotionEvent.AXIS_GAS)), KeyEvent.KEYCODE_BUTTON_R2);
+            }
             // the hat, else the left stick past half its travel, as the cross
             float x = e.getAxisValue(MotionEvent.AXIS_HAT_X), y = e.getAxisValue(MotionEvent.AXIS_HAT_Y);
             if (twoSticks) {   // 3DECKER-NX: the sticks are the console's own (in a game that does not know them the core makes the left one the cross); some controllers' L2 and R2 are axes only
