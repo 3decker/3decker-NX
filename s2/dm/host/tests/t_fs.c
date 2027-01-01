@@ -13,6 +13,7 @@
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <signal.h>
+#include <grp.h>
 #include "../dm.h"                // plat_clone_tree declared before the define, so only hle_fs.c's calls go to the fake
 static ssize_t fake_pwrite(int fd, const void *buf, size_t n, off_t off);
 static int fake_clone_tree(const char *src, const char *dst);
@@ -300,6 +301,8 @@ static void *sdk_sym(const char *name) {
 }
 
 int main(void) {
+    // Root deletes from a read-only folder anyway, and the cases of a leftover that cannot be cleared need one that stays: as an ordinary user, before any file is made
+    if (!geteuid() && (setgroups(0, NULL) || setgid(65534) || setuid(65534))) { perror("t_fs: as an ordinary user"); return 1; }
     char root[1024], save[1100], work[1200], p[1200];
     const char *sp = getenv("TMPDIR"); snprintf(root, sizeof root, "%s/t_fs.XXXXXX", sp ? sp : "/tmp");
     if (!mkdtemp(root)) { perror("mkdtemp"); return 1; }
