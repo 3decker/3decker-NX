@@ -300,6 +300,10 @@ static int init_once(void) {
     if (vk.vkEnumeratePhysicalDevices(V.inst, &npd, pd) < 0 || !npd) VSTOP("no Vulkan physical device");
     V.pd = pd[0];
     vk.vkGetPhysicalDeviceProperties(V.pd, &V.props); vk.vkGetPhysicalDeviceMemoryProperties(V.pd, &V.memp);
+    // 3DECKER-NX: test switch DM_VK_TEST_SHARED_KB=<KiB> (restart): the device counts as one with that much shared memory a workgroup, never more than it has, so a phone with 32 KiB runs the programs
+    // that an Adreno 610 (16) gets rewritten (vka_shader.c cs_spill_of)
+    { const char *q = getenv("DM_VK_TEST_SHARED_KB"); long kb = q ? strtol(q, NULL, 10) : 0; uint32_t *m = &V.props.limits.maxComputeSharedMemorySize;
+      if (kb > 0 && kb < (long)(*m >> 10)) { VRED("DM_VK_TEST_SHARED_KB=%ld: a test: %u bytes of shared memory a workgroup taken as %ld", kb, *m, kb << 10); *m = (uint32_t)kb << 10; } }
 #ifdef NX_VK_LEGACY
     if (V.props.apiVersion < VK_API_VERSION_1_1) VSTOP("device %s is Vulkan %u.%u: the replay needs at least 1.1", V.props.deviceName, VK_API_VERSION_MAJOR(V.props.apiVersion), VK_API_VERSION_MINOR(V.props.apiVersion));
     const int dev_v12 = V.props.apiVersion >= VK_API_VERSION_1_2, dev_v13 = V.props.apiVersion >= VK_API_VERSION_1_3;

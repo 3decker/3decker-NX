@@ -19,25 +19,39 @@ this integration.
 
 ## 3decker-NX: why the phone's preparation stops (reports #112, #128)
 
-Two gaps of this app's split, found from the code (no dump here, no phone run):
+Two gaps of this app's split, found from the code. The first is proven closed on a PC with the
+real game (1.0.3); no phone has run a preparation since.
 
 - **EASF keys.** `eabig.key_for` only knew FIFA 18's way (the key name compared in
   `main`'s code, then the key loaded by `adrp`/`add`/`ldp`). This game keeps a key
   registry in `main`'s data (`{name[8], key[16]}`, as the other app's reader below
   reads it), so every EASF member was left out without a red line and the split
   read no shader ("no shaders found"). The split now also tries the registry, in
-  every `main` of the split; still unproven on this game.
+  every `main` of the split. **Proven on a PC:** given the real 1.0.3 `main` and
+  `datax.big`, this app's split opens the archive and finds all 386 shaders (187
+  vertex, 187 pixel, 12 compute), the same keys as the profile's map, and the same
+  12 compute rows as `shader_facts.tsv`. The game's other files were not scanned.
 - **Foreign tables.** `shader_map.tsv`, `shader_pairs.tsv` and `shader_facts.tsv`
   were made by another app's reader: its sources are named
   `datax.big#…#x.fxo#NXSHADER@<program offset>`, this app's split names them
   `/datax.big/…/x.fxo#GLSLC@<offset>`, and the package indices follow each reader's
-  order. The phone compares the split's map with the profile's byte for byte
-  (`PackService.splitMatchesProfile`), so even with every key found it says the
-  shaders differ; **Try anyway** builds by key (`vk_android_build.py` reads each
-  record where its hash is), which should work if the keys match.
-- **Needed to close it:** a full split of a real dump by this app (phone or PC
-  prep tool) to regenerate the three tables, and a player's preparation log
-  (`split.log`: the `shaders:` total and any `EA BIG4` red line).
+  order. The phone first compares the maps row by row, which fails here, and then
+  by their keys alone (`ShaderLibs.sameKeys`, in the app since 1.9.3). That second
+  check passes on the real game's split, so the preparation goes on without **Try
+  anyway**; the build finds each record by its hash.
+- **The pairs are right as they are.** `shader_pairs.tsv` pairs all 187 vertex
+  shaders with one pixel shader, `02272ae66bc21088`. It is a cover, not a mistake:
+  that shader reads inputs 0 to 7, which is every input any of the 187 pixel
+  shaders reads, so each vertex shader is given a value for all of them whatever
+  it is drawn with. This app's split pairs each vertex shader with the pixel
+  shader of its own `.fxo`; no such pair lacks an input, so both tables give the
+  same picture for them, but the cover also serves a mix of two `.fxo` files.
+- **Do not replace the three tables.** They are part of the digest a prepared game
+  is checked against: with new ones, a game prepared before says its shaders are
+  of another list and asks to be prepared again before it plays. They would fix
+  nothing: the keys and the compute rows are the same and the pairs are safer.
+- **Still missing:** a player's preparation log (`split.log`: the `shaders:` total
+  and any `EA BIG4` red line).
 
 ## 3decker-NX: the crash after the controller setup (resolved)
 
@@ -171,6 +185,27 @@ shader's write; the Mali engine, which has no such rule, has 9 to 16 (#2975, #30
 profile refuse none of those. The rule stays: without the turns it only trades "never scaled" for "undone at once". So the app says in this game's settings and in the panel that the scale does nothing,
 offers no factor and sends none, until **Try the scale in this game** is on. Heat guard and AutoTune take no resolution step in it. No report has the option on with the turns (1.9.5 or later): one is
 needed, with its `res scale:` line, before they can be this game's default.
+
+## 3decker-NX: textures on phones with 16 KiB of shared memory (not tested on a phone)
+
+The BC1, BC3 and BC4 encoders (`4516b43d24132cfe`, `79c65037b18b63c8`, `7f716c67ebe8b7a2`) take 31232
+bytes of shared memory and the Adreno 610 has 16384, so they were refused. They now keep it in a storage
+buffer ([how](../../../peanuts-docs/reference/shaders.md#compute-programs-over-the-devices-shared-memory)).
+
+**Check on a phone with 32 KiB (an Adreno 750), test app, still to do:**
+
+1. A first start with no saved pipelines: clear the test app's cache (not its data).
+2. In the game's page, Advanced > Advanced switches: `DM_VK_TEST_SHARED_KB` set to `16`.
+3. The log must have `DM_VK_TEST_SHARED_KB=16: a test`, `compute program …: its 31232 bytes of shared memory,
+   over the device's 16384, kept in a storage buffer` for the encoders used, and `shared memory spill buffer`.
+   Without these lines the run proves nothing. No `not moved` and no `not made` line for them.
+4. Play to a match: the kits and the faces must be there from the start, with no block patterns. Note any
+   freeze and its length (the first compile of each encoder is waited for).
+5. Close it and start again: the same picture, and no such freeze.
+6. The same two starts with the switch on Auto, to compare. Then leave it on Auto.
+
+This shows that the rewritten programs work and what they cost there; the speed and the driver of an
+Adreno 610 are another matter.
 
 ## 3decker-NX: two threads get the same block (being tested)
 

@@ -112,3 +112,9 @@ uint32_t *vka_spv_lower_addr64(vka_addr64_res *lo, const uint32_t *spv, size_t n
 // Whether every module made goes through vka_spv_lower_addr64: sw the DM_VK_I64_ADDR_LOWER value (-1 unset, 0 off, else on), has_int64 the device's shaderInt64
 static inline int vka_spv_addr64_wanted(int sw, int has_int64) { return sw < 0 ? !has_int64 : sw != 0; }
 // PEANUTS end
+
+// 3DECKER-NX: a compute module whose shared memory, one array of 32-bit words, is over this device's limit (the Adreno 610 has 16 KiB) made to keep it in a storage buffer at
+// (set, binding), one slice of *slice bytes per workgroup: what the translator does at build time over DMSH_VK_SHARED_MAX (DMSH_VK_KIND_SHARED_SPILL), so the library stays as it
+// is. A malloc'd copy (*out_nw words); NULL with err empty when the module has no workgroup variable; NULL with the reason in err when its shared memory is used in a
+// way this does not know (nothing is rewritten: the program stays refused)
+uint32_t *vka_spv_shared_spill(const uint32_t *w, size_t nw, uint32_t set, uint32_t binding, uint32_t *slice, size_t *out_nw, char *err, size_t errn);

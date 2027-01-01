@@ -744,7 +744,7 @@ static const csimg_ent *csimg_of(const vka_shlib *L, const dmsh_vk_entry *e) {
 // PEANUTS end
 // A library module's words. With the mesh draws drawn through compute (V.memu, vka_memu.c), a pixel shader of per-primitive inputs is only ever drawn behind the generated
 // vertex shader: every module of it is made from its words with those inputs flat (vka_memu_fs_flat), so the variants and retypes made from them are too
-static uint32_t *lib_words(const vka_shlib *L, const dmsh_vk_entry *e, const dmsh_vk_module *m, size_t *nb, char *err, size_t errn) {
+static uint32_t *lib_words_kept(const vka_shlib *L, const dmsh_vk_entry *e, const dmsh_vk_module *m, size_t *nb, char *err, size_t errn) {   // 3DECKER-NX: its shared memory as built (lib_words: cs_spill)
     uint32_t *w = vka_shlib_spirv(L, m, nb, err, errn);
     if (w && m->variant == DMSH_VK_MOD_DUAL) { size_t n = *nb / 4; vka_spv_dual_source(&w, &n); *nb = n * 4; }   // 3DECKER-NX: made from the base module (fs_module); the library's own has it already
     const tp_ent *tp = w ? tabpool_of(L, e) : NULL;   // PEANUTS: its arrays over tables of handles read through the pool (above)
@@ -787,6 +787,64 @@ static uint32_t *lib_words(const vka_shlib *L, const dmsh_vk_entry *e, const dms
     }
     return w;
 }
+// 3DECKER-NX begin: a compute program over this device's shared memory (the Adreno 610 has 16 KiB; FIFA 23's BC encoders take 31232 bytes, which the library, built for
+// DMSH_VK_SHARED_MAX, keeps in workgroup memory) gets that memory in the spill buffer when its module is made (vka_spv_shared_spill), as the translator does past
+// DMSH_VK_SHARED_MAX: the shader reads a copy of its record with one binding more (DMSH_VK_KIND_SHARED_SPILL) and no shared memory, so the pipelines and dispatches are the
+// ones a library's own spill takes. Only when the device's limit is under the program's; one the pass does not know stays as it is and is refused (vka_pso.c cs_build).
+// DM_VK_SHARED_SPILL_RT=0 (restart): none
+typedef struct cs_spill { struct cs_spill *next; const dmsh_vk_entry *orig_e; dmsh_vk_entry e; dmsh_vk_bind *b; uint32_t binding; } cs_spill;   // b NULL: left as it is
+static cs_spill *_Atomic g_cspill;   // never removed: read without a lock
+static const cs_spill *cs_spill_find(const dmsh_vk_entry *e) { const cs_spill *s = atomic_load(&g_cspill); while (s && s->orig_e != e && &s->e != e) s = s->next; return s; }
+static const cs_spill *cs_spill_of(const vka_shlib *L, const dmsh_vk_entry *e) {
+    const cs_spill *s = cs_spill_find(e); if (s) return s->b ? s : NULL;
+    static int env = -1; if (env < 0) { const char *q = getenv("DM_VK_SHARED_SPILL_RT"); env = !(q && q[0] == '0'); }
+    uint32_t smax = V.props.limits.maxComputeSharedMemorySize;
+    if (!env || e->stage != DMSH_VK_STAGE_CS || !smax || e->shared <= smax) return NULL;
+    if (smax >= DMSH_VK_SHARED_MAX && vka_shlib_module(L, e, DMSH_VK_MOD_SHUFFLE_LDS)) return NULL;   // (its other module, which this device may take, has shared memory of its own)
+    const dmsh_vk_entry *be = e; const dmsh_vk_bind *bb = vka_shlib_binds(L, e);   // the record as the rewrites above leave it
+    { const tp_ent *tp = tabpool_of(L, e); if (tp) bb = tp->b; }
+    { const csimg_ent *ci = csimg_of(L, e); if (ci) { be = ci->e; bb = ci->b; } }
+    uint64_t used = 0; int has = 0;
+    for (unsigned i = 0; i < be->bind_count; i++) { if (bb[i].set == DMSH_VK_SET_DRAW && bb[i].binding < DMSH_VK_STAGE_BINDINGS) used |= 1ull << bb[i].binding; has |= bb[i].kind == DMSH_VK_KIND_SHARED_SPILL; }
+    char err[256] = ""; uint32_t slice = 0; cs_spill *n = calloc(1, sizeof *n); if (!n) return NULL;
+    n->orig_e = e; n->e = *be; n->binding = ~used ? (uint32_t)__builtin_ctzll(~used) : 0;
+    const dmsh_vk_module *m = vka_shlib_module(L, e, DMSH_VK_MOD_BASE);
+    if (has || !~used) snprintf(err, sizeof err, has ? "it has a spill already" : "no free binding");
+    else if (m) {
+        size_t nb = 0, on = 0; uint32_t *w = lib_words_kept(L, e, m, &nb, err, sizeof err), *o = w ? vka_spv_shared_spill(w, nb / 4, DMSH_VK_SET_DRAW, n->binding, &slice, &on, err, sizeof err) : NULL;
+        if (o && slice > 2 * DMSH_VK_SHARED_MAX) snprintf(err, sizeof err, "%u bytes a workgroup, more than the spill buffer is sure to hold", slice);   // (vka_draw.c spill_buf)
+        else if (o && (n->b = malloc((be->bind_count + 1u) * sizeof *n->b))) {
+            memcpy(n->b, bb, be->bind_count * sizeof *n->b);
+            n->b[be->bind_count] = (dmsh_vk_bind){.set = DMSH_VK_SET_DRAW, .kind = DMSH_VK_KIND_SHARED_SPILL, .binding = (uint16_t)n->binding, .desc = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER,
+                .flags = DMSH_VK_BF_RW, .count = 1, .reg = -1, .soff = 0xffff, .bytes = slice};
+            n->e.bind_count = (uint16_t)(be->bind_count + 1); n->e.shared = 0;
+        }
+        free(w); free(o);
+    }
+    static pthread_mutex_t mu = PTHREAD_MUTEX_INITIALIZER;
+    pthread_mutex_lock(&mu);
+    s = cs_spill_find(e);   // another thread planned it meanwhile
+    if (s) { pthread_mutex_unlock(&mu); free(n->b); free(n); return s->b ? s : NULL; }
+    n->next = atomic_load(&g_cspill); atomic_store(&g_cspill, n);
+    pthread_mutex_unlock(&mu);
+    static _Atomic int nl;
+    if ((n->b || err[0]) && atomic_fetch_add(&nl, 1) < 16) {
+        if (n->b) VLOG("compute program %016llx: its %u bytes of shared memory, over the device's %u, kept in a storage buffer (DM_VK_SHARED_SPILL_RT=0 off)", (unsigned long long)e->key, slice, smax);
+        else VLOG("compute program %016llx: its shared memory is not moved to a storage buffer: %s", (unsigned long long)e->key, err);
+    }
+    return n->b ? n : NULL;
+}
+static uint32_t *lib_words(const vka_shlib *L, const dmsh_vk_entry *e, const dmsh_vk_module *m, size_t *nb, char *err, size_t errn) {
+    const cs_spill *s = e ? cs_spill_find(e) : NULL;   // (made before any module: vka_shader_make)
+    uint32_t *w = lib_words_kept(L, s ? s->orig_e : e, m, nb, err, errn);
+    if (!w || !s || !s->b) return w;
+    size_t on = 0; uint32_t slice; char e2[200] = ""; uint32_t *o = vka_spv_shared_spill(w, *nb / 4, DMSH_VK_SET_DRAW, s->binding, &slice, &on, e2, sizeof e2);
+    if (!o && !e2[0]) return w;   // (a variant with no shared memory)
+    free(w);
+    if (o) *nb = on * 4; else snprintf(err, errn, "its shared memory: %s", e2);
+    return o;
+}
+// 3DECKER-NX end
 // Turnip/A740 intermittently interpolates the Trails SC terrain normal sideways across 16-pixel squares. // PEANUTS (PR #164)
 // In a single-sample pass centroid still uses the pixel's only covered sample. Keep the output at the same location untouched.
 static int terrain_normal_centroid(uint32_t **words, size_t *bytes) {
@@ -1174,6 +1232,7 @@ vka_shader *vka_shader_make(const vka_shlib *L, uint64_t key) {
         why = refusal(L, e);
         { const tp_ent *tp = why ? NULL : tabpool_of(L, e); if (tp) s->b = tp->b; }   // PEANUTS: its arrays over tables of handles as their samplers (tabpool, above)
         { const csimg_ent *ci = why ? NULL : csimg_of(L, e); if (ci) { s->e = ci->e; s->b = ci->b; } }   // PEANUTS: compute UBO_PTR NOSLOT storage image arrays -> scalar IMG_UBO
+        { const cs_spill *cs = why ? NULL : cs_spill_of(L, e); if (cs) { s->e = &cs->e; s->b = cs->b; s->spill_rt = 1; } }   // 3DECKER-NX: shared memory over this device's, in the spill buffer
         const dmsh_vk_module *m = why ? NULL : vka_shlib_module(L, e, DMSH_VK_MOD_BASE);
         if (!why && !m) why = "no base module";
         memset(s->fcomp, 0xf, sizeof s->fcomp);
