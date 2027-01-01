@@ -64,6 +64,7 @@ Texture copies straight from a sheet's storage, off by default (s2 vka_tex.c, vk
 Sparse arrays without the levels no view of the whole array reads, off by default (s2 vka_tex.c, vka_soft.h, t_android_soft.c) after TheRealBeaw's DM_VK_SPARSE_TRIM (a8ce786), GPL-3.0-or-later
 Keeping sparse images the texture cache does not count, off by default (s2 vka_texlimit.h, vka_tex.c, their tests) after TheRealBeaw's DM_VK_IMG_SPARSE_KEEP (5621fb3), GPL-3.0-or-later
 The guest threads' futex lock and sleeps, off by default (s2 svc_park.h, hle_thread.c, t_svc_park.c) after TheRealBeaw's DM_SVC_FAST (2013a47) and Alpine 2.0.1021's svc_park.h and test, GPL-3.0-or-later
+A limit per frame on waiting for new pipelines, off by default (s2 vka_framewait.h, vka_pso.c, test_vka_frame_wait.py) after Swap2-Native's DM_VK_PSO_FRAME_WAIT_MS (PR 66), MIT
 Prepare's compression level for a Switch 2 game's shaders (s2 PackService.java, test_vk_android_results.py) after asterwake f875e9a2 (Link-248), GPL-3.0: the level only
 The lower screen of Switch 2 games on handhelds other than the AYN Thor (s2 ThorLowerScreen.java, S2Hooks.java, their test) after asterwake #76 (ranger-blue), GPL-3.0
 The Nintendo DS's lower screen on the second display (NdsSecond.java, NdsTwo.java): the idea of melonDS Android (Rafael Caetano), GPL-3.0, no code of it

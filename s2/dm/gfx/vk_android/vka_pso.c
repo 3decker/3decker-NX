@@ -11,6 +11,7 @@
 #include "vka_pwlist.h"
 #include "vka_qsched.h"   // qs_active_ns
 #include "vka_psogate.h"
+#include "vka_framewait.h"
 #include "vka_pso_saver.h"
 #include "vka_cachefile.h"
 #include "vka_pcdelta.h"
@@ -656,7 +657,7 @@ void vka_pso_waits(uint64_t *save_ns, uint64_t *pw_wait_ns) { if (save_ns) *save
 // The map's value: the pipeline (VK_NULL_HANDLE = failed, its draws skipped), whether it is a fast-linked one, and whether a thread is still making it (busy: the frame path
 // waits for that thread instead of making it a second time). p and linked change in place when the optimized pipeline replaces the linked one
 typedef struct gval { VkPipeline p; uint8_t linked, busy, pw, late; pid_t tid; uint32_t drawn; uint64_t pw_hash;   // drawn: its draws while it is a linked one (opt_take)
-} gval;   // pw, tid: a prewarm thread is making it (busy), that thread (busy_wait); late: a dispatch has waited for it in vain (csw_wait)
+} gval;   // pw, tid: a prewarm thread is making it (busy), that thread (busy_wait); late: a dispatch or a frame has waited for it in vain (csw_wait, fw_wait)
 typedef struct { vka_shader *sh[VKA_NSTAGE]; VkPipelineLayout layout; vka_gkey k; } gkey_full;   // (sh[5], compute, stays NULL)
 // The graphics frame path can need a queued job after all. The worker only compares this hint to queued entries.
 static _Atomic(gval *) g_as_needed;
@@ -3638,9 +3639,13 @@ static void kept_target(uint64_t d) {   // (the frame path is one thread)
     }
     VLOGQ(pso, "waited for pipelines of pictures not drawn in the two frames before: %.1f s, %.1f s of them for pictures then drawn every frame; by target: %s", all / 1e9, atomic_load(&g_kept_every_ns) / 1e9, b);
 }
+static vkfw g_fw;   // the frame path's (DM_VK_PSO_FRAME_WAIT_MS, fw_wait)
+static int fw_ms(void) { return VKA_ENV("DM_VK_PSO_FRAME_WAIT_MS", 0); }
+static uint64_t fw_left(void) { return vkfw_left(&g_fw, vka_frame(), fw_ms()); }
 static void kept_time(uint64_t t0) {
     uint64_t d = now_ns() - t0, m = atomic_load(&g_as_kept_max);
     atomic_fetch_add(&g_as_kept_ns, d); while (d > m && !atomic_compare_exchange_weak(&g_as_kept_max, &m, d)) {}
+    fw_left(); vkfw_spend(&g_fw, d);
     kept_target(d);
 }
 typedef struct as_job { struct as_job *next; gval *g; size_t len; vka_shader *sh[VKA_NSTAGE]; vka_layout lay; vka_gkey k; uint64_t t0, cost; int cs; uint64_t umask, smask; } as_job;   // umask, smask: a compute job's retyped images (cs_obtain)
@@ -3680,8 +3685,9 @@ static int parts_stored(vka_shader *const sh[VKA_NSTAGE], const vka_layout *lay,
     pstate_free(P);
     return ok;
 }
+static _Atomic pid_t g_as_tid;   // the late-draw thread
 static void *as_main(void *a) {
-    (void)a; pthread_setname_np(pthread_self(), "vk-psoasync"); vka_fp_host("vk-psoasync");
+    (void)a; atomic_store(&g_as_tid, gettid()); pthread_setname_np(pthread_self(), "vk-psoasync"); vka_fp_host("vk-psoasync");
     vka_cores_self(); setpriority(PRIO_PROCESS, 0, 10);   // under the game's threads, as the prewarm threads: no frame waits for these builds (their draws are skipped instead)
     for (;;) {
         pause_point();
@@ -3779,6 +3785,33 @@ static int layer_prog(vka_shader *const sh[VKA_NSTAGE]) {
 // This draw may come late (the pass's rule, vka_pso_redrawn, is the caller's): the mode in effect, not a mesh pipeline, and the rule on the key's blend and the draw's state,
 // or a program with a shader of the run-time layer (DM_VK_PSO_ASYNC_LAYER)
 static inline int late_draw(vka_shader *const sh[VKA_NSTAGE], const vka_gkey *k) { return !sh[7] && vka_pso_late_on() && (vka_pso_defer > 0 || vklb_late_ok(k, &vka_pso_late) || layer_prog(sh)); }
+// DM_VK_PSO_FRAME_WAIT_MS=<ms> (live; default 0 = off: a draw that cannot come late waits for its pipeline however long that takes). 3DECKER-NX, after Swap2-Native PR 66 (MIT): there
+// one frame of Resident Evil Requiem waited 44 s on an empty cache, and none more than 200 ms with a bound of 200. The late-draw thread makes the pipeline and the frame waits for it
+// until it has waited ms in all its draws together; after that a draw whose pipeline is not there is left out of this frame and asks again in the next. Never left out: a draw into a
+// target the game does not draw every frame (vka_pso_redrawn: it would be missing for good; its wait counts), one that writes memory, feeds transform feedback or is a mesh draw. So the
+// first frame of a new scene can still wait longer. Without the DM_VK_PSO_ASYNC_BLEND mode it does nothing
+static _Atomic uint64_t g_fw_waits, g_fw_late, g_fw_ns;   // waits, those the pipeline was not made in, the time
+static int fw_draw(vka_shader *const sh[VKA_NSTAGE]) {
+    return fw_ms() > 0 && vka_pso_late_on() && !sh[7] && vkfw_may_skip(vka_pso_late.raster_discard, vka_pso_late.mem_writes, vka_pso_late.mesh);
+}
+static void fw_wait(gval *g) {   // g_mu held (the wait lets go of it)
+    uint64_t t0 = now_ns(), left = fw_left();
+    if (!g->busy) return;
+    if (left && !g->late) {
+        // Whoever makes it runs at nice 10: at this thread's priority while the frame stands still for it (busy_wait)
+        pid_t tid = g->pw ? g->tid : atomic_load(&g_as_tid); errno = 0; int me = getpriority(PRIO_PROCESS, 0), up = tid > 0 && !(me == -1 && errno) && !setpriority(PRIO_PROCESS, (id_t)tid, me);
+        if (!g->pw) atomic_store_explicit(&g_as_needed, g, memory_order_relaxed);
+        struct timespec dl; clock_gettime(CLOCK_REALTIME, &dl);
+        uint64_t n = (uint64_t)dl.tv_nsec + left; dl.tv_sec += (time_t)(n / 1000000000ull); dl.tv_nsec = (long)(n % 1000000000ull);
+        while (g->busy) if (pthread_cond_timedwait(&g_busy_cv, &g_mu, &dl)) break;
+        if (!g->pw) { atomic_store_explicit(&g_as_needed, NULL, memory_order_relaxed); if (up) setpriority(PRIO_PROCESS, (id_t)tid, 10); }
+        uint64_t dt = now_ns() - t0; vkfw_spend(&g_fw, dt);
+        g_create_ns += dt;   // (the frame's time: the [longframe] line's pipelines)
+        atomic_fetch_add(&g_fw_waits, 1); atomic_fetch_add(&g_fw_ns, dt);
+        g->late = g->busy;   // one that took the frame's whole time is not waited for again: each frame until it is made would stand still as long
+    }
+    if (g->busy) atomic_fetch_add(&g_fw_late, 1);
+}
 // The graphics pipelines still being made in the background; *skips: the draws skipped so far for want of one. While it is not 0 a picture may lack things and a GPU time is too low
 int vka_pso_async_open(uint64_t *skips) { if (skips) *skips = atomic_load(&g_as_skips); int d = atomic_load(&g_as_depth); return d > 0 ? d : 0; }
 void vka_pso_async_line(char *out, size_t n) {
@@ -3795,6 +3828,9 @@ void vka_pso_async_line(char *out, size_t n) {
                  (unsigned long long)atomic_load(&g_as_skips), (unsigned long long)atomic_load(&g_as_queued), (unsigned long long)atomic_load(&g_as_made), atomic_load(&g_as_ns) / 1e6,
                  atomic_load(&g_as_lat_max_ns) / 1e6, (unsigned long long)atomic_load(&g_as_kept), atomic_load(&g_as_kept_ns) / 1e6, atomic_load(&g_as_kept_max) / 1e6,
                  (unsigned long long)atomic_load(&g_lb_linked), (unsigned long long)nn);
+        size_t o = strlen(out); uint64_t fw = atomic_load(&g_fw_waits);
+        if (fw && o < n) snprintf(out + o, n - o, "; waited for under the frame's limit (DM_VK_PSO_FRAME_WAIT_MS) %llu, %.0f ms in all, draws left out past it %llu",
+                                  (unsigned long long)fw, atomic_load(&g_fw_ns) / 1e6, (unsigned long long)atomic_load(&g_fw_late));
         return;
     }
     snprintf(out, n, "asynchronous: %llu queued, %llu made (%.0f ms in all, longest wait from the miss %.0f ms), deepest queue %d, draws skipped waiting %llu, "
@@ -3817,10 +3853,13 @@ static gval *gfx_obtain(const gkey_full *fk, uint64_t h, size_t len, vka_shader 
     if (!async && !kept && !prewarm && late_draw(sh, k)) {   // DM_VK_PSO_ASYNC_BLEND: a draw that can come late, in a pass the game draws again (else it waits, counted as kept)
         if (vka_pso_defer < 0 || (!vka_pso_redrawn && !vka_pso_defer)) kept = 1; else async = lb_threads() > 0;
     }
+    int bound = !async && !kept && !prewarm && fw_draw(sh);   // DM_VK_PSO_FRAME_WAIT_MS: made by the late-draw thread too, the frame waiting only so long
+    if (bound) { if (vka_pso_defer < 0 || (!vka_pso_redrawn && !vka_pso_defer)) { kept = 1; bound = 0; } else async = bound = lb_threads() > 0; }
     pthread_mutex_lock(&g_mu);
     gval *g = km_getn(&g_gfx, fk, len, h);   // 3DECKER-NX: not the static vertex input a device with dynamic one leaves zero (len: vka_gfx_pipeline): most of the key's cache lines, cold at nearly every draw that changes its pipeline
     if (g) {
         if (!prewarm) pw_used(g);
+        if (g->busy && bound) fw_wait(g);
         if (g->busy && (prewarm || async)) { pthread_mutex_unlock(&g_mu); return prewarm ? NULL : g; }
         if (g->busy && kept) atomic_fetch_add(&g_as_kept, 1);
         if (g->busy) {
@@ -3877,6 +3916,7 @@ static gval *gfx_obtain(const gkey_full *fk, uint64_t h, size_t len, vka_shader 
         }
         if (ready) { atomic_fetch_add(&g_lb_linked, 1); *made = 1; return g; }
         as_queue(g, len, sh, lay, k, t_make);
+        if (bound) { pthread_mutex_lock(&g_mu); fw_wait(g); pthread_mutex_unlock(&g_mu); }
         *made = 1;
         return g;
     }

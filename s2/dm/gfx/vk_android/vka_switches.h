@@ -537,6 +537,7 @@
     X(DM_VK_PSO_ASYNC_FIRST,     0, live, pso, "", 0, "1: with DM_VK_PSO_ASYNC, a pass with colour and depth targets may skip draws from its first frame on, not only once...") \
     X(DM_VK_PSO_ASYNC_LAYER,     1, restart, pso, "", 0, "0: only the blend rule decides which new pipelines are made in the background; 1 a program with a shader of...") \
     X(DM_VK_PSO_FAIR_MS,         2000, restart, pso, "", 0, "=<ms>: with DM_VK_PSO_ORDER on: how long the oldest pipeline the asynchronous threads have queued waits...") \
+    X(DM_VK_PSO_FRAME_WAIT_MS,   0, live, pso, "", 0, "=<ms>: a frame waits at most this long in all for new graphics pipelines; a draw into targets drawn every frame whose...") \
     X(DM_VK_PSO_JOIN,            1, live, pso, "", 0, "0: a draw whose pipeline is new is left out until a background thread has made it, also when both its shader parts exist...") \
     X(DM_VK_PSO_LIBS_AHEAD,      0, restart, pso, "", 0, "0: a program's shader libraries are made at its first draw; 1 when the game creates a program...") \
     X(DM_VK_PSO_LIBS_AHEAD_MB,   512, restart, pso, "", 0, "=<MiB>: with DM_VK_PSO_LIBS_AHEAD: no more shader libraries are made ahead while the driver's pipeline cache...") \

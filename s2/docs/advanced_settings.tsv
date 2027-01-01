@@ -1092,6 +1092,7 @@ DM_VK_PSO_ASYNC_BLEND	developer	Performance			text			both
 DM_VK_PSO_ASYNC_FIRST	developer	Performance			text			both							
 DM_VK_PSO_ASYNC_LAYER	developer	Performance			text			both							
 DM_VK_PSO_FAIR_MS	developer	Performance			text			both							
+DM_VK_PSO_FRAME_WAIT_MS	developer	Performance			text			both							
 DM_VK_PSO_JOIN	developer	Performance			text			both							
 DM_VK_PSO_LIBS_AHEAD	developer	Performance			text			both							
 DM_VK_PSO_LIBS_AHEAD_MB	developer	Performance			text			both							

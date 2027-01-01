@@ -75,6 +75,8 @@ static int as_threads(void) { return workers; }
 static int lb_threads(void) { return g_lb_n; }
 static int vka_tf_shader(vka_shader *vs) { return vs && vs->slot; }
 static int late_draw(vka_shader *const *sh, const vka_gkey *k) { return late; }
+static int fw_draw(vka_shader *const *sh) { return 0; }   // DM_VK_PSO_FRAME_WAIT_MS off: test_vka_frame_wait.py has it on
+static void fw_wait(gval *g) {}
 static uint64_t fnv(const void *p, size_t n, uint64_t h) { return h; }
 static gval *km_getn(int *map, const void *key, size_t n, uint64_t h) { lookups++; return &entry; }
 static void pw_used(gval *g) {}
