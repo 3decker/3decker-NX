@@ -152,6 +152,22 @@ class HangDispatches(unittest.TestCase):
         t = s[s.index("g_guarded[] = {"):]; t = t[:t.index("}};")]
         self.assertGreater(t.index("0x0d9d7953d2910767ull"), t.index("0xbea118b662592711ull"), "at the end: the places of the others are bits their cached pipelines hold")
         self.assertGreater(t.index("0xf0fccfe78c982edaull"), t.index("0x0d9d7953d2910767ull"))
+        self.assertGreater(t.index("0xedd5044bf86ad0a2ull"), t.index("0xf0fccfe78c982edaull"))
+        self.assertLessEqual(len(re.findall(r"\{0x0400[0-9A-F]{12}ull, 0x[0-9a-f]{16}ull\}", t)), 15, "one word each from VKA_GUARD_SITES on; the last one is VKA_QUEUE_CTL")
+
+    def test_which_shaders_share_a_queue(self):
+        # A module that is not the queue's shape is refused by vka_spv_queue_exit itself (t_android_spvpatch); here: which ones are asked, in which game
+        s = (VKA / "vka_shader.c").read_text(encoding="utf-8")
+        g = re.sub(r"_Static_assert\(VKA_GUARD_SITES[^\n]*", "", s[s.index("enum { GUARD_LOOPS = "):s.index("static void queue_exit(")])
+        keys = ["12a52b683eec95c1", "251426e9d44fd558", "8c48c7ffd257c63d", "a39d5e8748386dea", "33a2d21b25f43392",
+                "cc1baed32a8ed2e1", "f0fccfe78c982eda", "0d9d7953d2910767", "6e9beab8951c1c7f", "80d9e67517c9dc1f", "edd5044bf86ad0a2"]
+        main = "int main(void) { const uint64_t k[] = {%s}; for (int i = 0; i < %d; i++) putchar('0' + vka_guard_queue(k[i])); return 0; }" % (", ".join("0x%sull" % k for k in keys), len(keys))
+        for program, want in (("0x0400C76024710000ull", "11110000000"), ("0x0400A58024718000ull", "00000111100"), ("0x0400DD301A686001ull", "00000000000")):
+            with tempfile.TemporaryDirectory() as tmp:
+                src = Path(tmp) / "q.c"
+                src.write_text(GUARD.replace("0x0400A58024718000ull", program) + g + main, encoding="utf-8")
+                subprocess.run(["cc", "-std=gnu11", "-Wall", "-Werror", "-Wno-unused-function", str(src), "-pthread", "-o", str(src.with_suffix(""))], check=True)
+                self.assertEqual(subprocess.run([str(src.with_suffix(""))], check=True, capture_output=True, text=True).stdout, want, program)
 
 
 if __name__ == "__main__":
