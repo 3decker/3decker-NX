@@ -8309,3 +8309,6 @@ New ways to save work on Mali phones, not measured yet. Compare one scene with i
 Found in your game folders	Trouvés dans vos dossiers de jeux
 Another file…	Un autre fichier…
 The same folders as for Switch 1 games. The Switch 2 games inside show up here.	Les mêmes dossiers que pour les jeux Switch 1. Les jeux Switch 2 qu'ils contiennent apparaissent ici.
+New ways to save work on Mali phones, not measured yet. Compare one scene with it off and on.	De nouvelles façons d’économiser du travail sur les téléphones Mali, pas encore mesurées. Comparez une scène sans et avec.
+Group small graphics jobs	Regrouper les petits travaux graphiques
+Sends the many small jobs this game gives the graphics chip together, which should raise the frame rate where it drops. Untested. Turn it off if something looks wrong. Restart the game to apply.	Envoie ensemble les nombreux petits travaux que ce jeu donne à la puce graphique, ce qui devrait augmenter les FPS là où ils chutent. Non testé. Désactivez-le si l’image est incorrecte. Redémarrez le jeu pour l’appliquer.

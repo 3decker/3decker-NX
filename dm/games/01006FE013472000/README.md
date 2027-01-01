@@ -49,6 +49,15 @@ General changes first needed here; each applies to every game:
 - **Texture and sampler pools for handles traced to no slot** (`Program.cs`, vendored `BindlessElimination.cs`, `dmsh_build.py` `pool_arrays`, `nvn_mtl.m` `pool_gpu`): [Texture handles from game memory index the pools](../../../peanuts-docs/reference/shaders.md#texture-handles-from-game-memory-index-the-pools).
 - **Argument buffer members with attributes after their id** (`dmsh_build.py` `reflect`): [Argument buffer members with attributes after their id](../../../peanuts-docs/reference/shaders.md#argument-buffer-members-with-attributes-after-their-id).
 
+## Frame rate (Android)
+
+- **Open, an option to try: split-screen minigames fall from 58 to 29 fps (report #8055, Adreno 740, app 2.1.4).** The GPU needs 9.5 ms a frame there. The replay thread needs 31, and it is not the drawing (2.2 ms for 380 draws): the game hands over about 535 submissions a frame, more than one a draw.
+  - **What a submission costs:** over that log's six `pace cost` lines (123 to 535 submissions a frame) recording takes 3.7 ms plus 0.051 ms a submission, and that line explains 99 % of the change. The parts are the wait for one of the 8 command buffer slots (11 ms), the start and the end of each command buffer (5 ms) and `vkQueueSubmit` (6 ms).
+  - **The option:** **Group small graphics jobs** (`DM_VK_SUB_MERGE=1`, off) replays up to 32 plain submissions that already wait in the queue as one. By that line, 17 submissions a frame would take 5 to 7 ms, under the GPU's own time. That is an estimate from one log: **not run on a phone in this game.** The same switch has been on in 32-bit games since Pikmin 3 Deluxe (about 1,850 a frame).
+  - **What may go wrong:** events, fences and counter reports of a submission reach the game with the last one it was joined to. Joining stops at a GPU wait, another queue and the frame's end.
+  - **What shows it working:** the line `replay worker: N submissions a frame joined the one before them`, and fewer `submissions` in `replay up to frame`.
+- **Other games with the option:** of 476 reports with that line (2,000 newest, 2027-01-01) only six reports pass 64 submissions a frame: three of this game and one each of Super Mario Party, Digimon Story Time Stranger and Nintendo World Championships. WWE 2K18 (report #8065) has 48 and waits 28 ms for a slot; WarioWare: Get It Together! gives about 200 by its README. The median game would gain nothing.
+
 ## Open
 
 - Only one board (Yoshi's Tropical Island) and two minigames (Speed Hockey, Tube It or Lose It) were played; the other boards, the other modes and most minigame NROs were not loaded.
