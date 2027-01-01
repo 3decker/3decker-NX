@@ -1096,11 +1096,29 @@ static uint32_t skip_put(uint64_t a, int on) {   // the word after it
     do now = on ? cur | SKIP_REASON : cur & ~SKIP_REASON; while (!__atomic_compare_exchange_n(p, &cur, now, 0, __ATOMIC_RELAXED, __ATOMIC_RELAXED));
     return now;
 }
+// What the game's own word is (the host's bit left out), for a player whose fights stay at 30 fps (report #8176): one line when it changes, with the second since the first
+// present. At most one each SKIP_SAY_S seconds, each SKIP_SAY_LATE_S after SKIP_SAY_N lines, and then the word as it is at that moment, so the last one always gets its line.
+// The word is read each present anyway; the clock only while it differs from the last line
+#define SKIP_SAY_S 2
+#define SKIP_SAY_LATE_S 30
+#define SKIP_SAY_N 200
+static uint64_t skip_now(void) { return now_ns(); }
+static void skip_say(uint32_t word) {
+    static uint32_t said; static uint64_t t0, last; static int n;
+    word &= ~SKIP_REASON;
+    if (!t0) t0 = skip_now();
+    if (word == said) return;
+    uint64_t now = skip_now();
+    if (n && now - last < (n < SKIP_SAY_N ? SKIP_SAY_S : SKIP_SAY_LATE_S) * 1000000000ull) return;
+    said = word; last = now; n++;
+    LOG("main: 30 fps reason of the game %#x at %llu s", word, (unsigned long long)((now - t0) / 1000000000ull));
+}
 static void skip_tick(int target, const char *src) {
     if (!g_skip.skip) return;
     uint64_t a = (uint64_t)(uintptr_t)(base + g_skip.skip->field); uint32_t word, itv, state = 2;
     if (!rd(a, &word, sizeof word) || !rd(g_skip.itv, &itv, sizeof itv) || (itv != 1 && itv != 2)) return;
     int known = rd((uint64_t)(uintptr_t)(base + g_skip.state->field), &state, sizeof state);
+    skip_say(word);
     if (word || itv == 1) g_skip.up = 1;
     int want = target == 30 && g_skip.up && known && state <= 1, held = target == 30 && known && state > 1;
     if (want && !(word & SKIP_REASON)) {

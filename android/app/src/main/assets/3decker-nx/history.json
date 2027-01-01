@@ -5751,6 +5751,28 @@
    ]
   },
   {
+   "id": "2.1.8-mortal-kombat-11-motivo-30-fps",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "0100F2200C984000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Mortal Kombat 11: si las peleas se quedan a 30 FPS, el reporte dice también cuándo cambió el juego a ese modo: un número del propio juego con el motivo y el segundo de la partida, los 12 últimos cambios como máximo. Nos ayuda a encontrar la causa. Lo ves en «Ver todo lo que se envía», y si desmarcas la casilla del registro no se manda.",
+    "pt": "Mortal Kombat 11: se as lutas ficam em 30 FPS, o relatório diz também quando o jogo mudou para esse modo: um número do próprio jogo com o motivo e o segundo da partida, as 12 últimas mudanças no máximo. Isso nos ajuda a encontrar a causa. Você vê isso em «Ver tudo o que é enviado», e se desmarcar a caixa do registro não é enviado.",
+    "en": "Mortal Kombat 11: if fights stay at 30 fps, the report also says when the game changed to that mode: a number of the game's own that gives the reason and the second of the session, the last 12 changes at most. It helps us find the cause. You see it under \"See everything that is sent\", and if you untick the log's box it is not sent."
+   },
+   "area": "app",
+   "reports": [
+    8176
+   ]
+  },
+  {
    "id": "2.1.8-mensaje-version-juego-base",
    "version": "2.1.8",
    "date": "-",

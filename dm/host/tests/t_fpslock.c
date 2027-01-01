@@ -481,6 +481,27 @@ static void skip_game(uint32_t *word, uint32_t *itv, int on, uint32_t bits) {   
 }
 static uint32_t *g_skip_w; static _Atomic int g_skip_stop;
 static void *skip_scenes(void *o) { for (int i = 0; i < 200000; i++) skip_game(g_skip_w, o, i & 1, 8); atomic_store(&g_skip_stop, 1); return NULL; }
+// The line for reports (skip_say): only on a change, never two within 2 s (30 s after 200 lines), the last state always, the host's own bit left out, and nothing written
+static int say_lines(char *last, size_t n, FILE *f) {
+    int k = 0; char l[256]; fflush(stderr); rewind(f); last[0] = 0;
+    while (fgets(l, sizeof l, f)) if (strstr(l, "30 fps reason of the game")) { k++; snprintf(last, n, "%s", l); }
+    fseek(f, 0, SEEK_END); return k;
+}
+static void skip_say_check(void) {
+    FILE *f = tmpfile(); assert(f); int err = dup(2); assert(dup2(fileno(f), 2) == 2);
+    const uint64_t s = 1000000000ull; char l[256]; g_held_ns = 100 * s;
+    for (int i = 0; i < 1000; i++) skip_say(0);
+    int none = say_lines(l, sizeof l, f);
+    g_held_ns += 5 * s; for (int i = 0; i < 1000; i++) skip_say(0x2040 | SKIP_REASON);
+    int one = say_lines(l, sizeof l, f), right = !strcmp(l, "[dm] main: 30 fps reason of the game 0x2040 at 5 s\n");
+    skip_say(SKIP_REASON); skip_say(8); int held = say_lines(l, sizeof l, f);   // 2 s not over
+    g_held_ns += 2 * s; skip_say(8); skip_say(8); int two = say_lines(l, sizeof l, f), right2 = !strcmp(l, "[dm] main: 30 fps reason of the game 0x8 at 7 s\n");
+    for (int i = 0; i < 60 * 3600; i++) { g_held_ns += s / 60; skip_say(i & 1 ? 8 : 0x40); }   // an hour of a word that changes every frame
+    int many = say_lines(l, sizeof l, f);
+    g_held_ns += 31 * s; skip_say(0); say_lines(l, sizeof l, f); int end = strstr(l, "game 0 at ") != NULL;
+    dup2(err, 2); close(err); fclose(f); g_held_ns = 0;
+    assert(none == 0 && one == 1 && right && held == 1 && two == 2 && right2); assert(many > 200 && many < 320); assert(end);
+}
 static void skip_check(int which) {
     size_t len = 0xbe60000; uint8_t *b = mmap(NULL, len, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0); assert(b != MAP_FAILED);
     g_nmod = 1; strcpy(g_mod[0].name, "main"); g_mod[0].base = b; strcpy(g_mod[0].build_id, which == 4 ? "0b1d0b1d0b1d0b1d0b1d0b1d0b1d0b1e" : NRS_BUILD);
@@ -701,6 +722,7 @@ int main(void) {
     for (int i = 0; i < 3; i++) { pid_t p = fork(); assert(p >= 0); if (!p) { steps_check(i); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }
     for (int i = 0; i < 4; i++) { pid_t p = fork(); assert(p >= 0); if (!p) { nrs_check(i); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }
     for (int i = 0; i < 13; i++) { pid_t p = fork(); assert(p >= 0); if (!p) { nrs_new_check(i); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }
+    { pid_t p = fork(); assert(p >= 0); if (!p) { skip_say_check(); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }   // 3DECKER-NX
     for (int i = 0; i < 7; i++) { pid_t p = fork(); assert(p >= 0); if (!p) { skip_check(i); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }   // 3DECKER-NX
     for (int i = 0; i < 2; i++) { pid_t p = fork(); assert(p >= 0); if (!p) { owed_check(i); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }   // 3DECKER-NX
     sead_rate_check();

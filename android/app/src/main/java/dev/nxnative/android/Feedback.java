@@ -359,6 +359,28 @@ final class Feedback {
         } catch (java.io.IOException | RuntimeException e) { return ""; }
     }
 
+    /**
+     * 3DECKER-NX: why Mortal Kombat 11 draws at 30 fps by itself, for the log's part of a report (the owner's yes, 2027-01-01): hle_fpslock.c skip_say writes the game's own number of
+     * reasons and the second of the session when it changes. That line stays on the phone (NewLines); what goes is made again here from its two numbers, the last MAX changes
+     */
+    static final class Own30 {
+        static final int MAX = 12;
+        static final String HEAD = "… (the game's own 30 fps mode: its reason and the second of the session) …\n";
+        private static final Pattern LINE = Pattern.compile("^\\[dm\\] main: 30 fps reason of the game (0|0x[0-9a-f]{1,8}) at (\\d{1,7}) s$");
+        private final java.util.ArrayDeque<String> last = new java.util.ArrayDeque<>();
+
+        void line(String raw) {
+            if (!raw.contains("30 fps reason of the game")) return;
+            java.util.regex.Matcher m = LINE.matcher(raw.trim());
+            if (!m.matches()) return;
+            last.addLast("30 fps reason: " + m.group(1) + " at " + m.group(2) + " s");
+            if (last.size() > MAX) last.removeFirst();
+        }
+
+        /** The lines, HEAD before them; "" when the game wrote none */
+        String text() { return last.isEmpty() ? "" : HEAD + String.join("\n", last) + "\n"; }
+    }
+
     private static boolean qtrace(String l) { return l.contains("[vk] qtrace "); }
 
     /** logExcerpt's head and tail of one log, within LOG_MAX characters */
@@ -366,6 +388,7 @@ final class Feedback {
         if (LOG_MAX <= 0) return null;
         java.util.List<String> head = new java.util.ArrayList<>(); java.util.ArrayDeque<String> tail = new java.util.ArrayDeque<>(); int n = 0;
         java.util.List<String> crash = new java.util.ArrayList<>(); int crashLeft = 0, traces = 0;
+        Own30 own30 = new Own30();   // 3DECKER-NX: a report only (stop), as GpuStop
         java.util.ArrayDeque<String> before = new java.util.ArrayDeque<>(), reds = new java.util.ArrayDeque<>();   // the last lines after the head, the last [RED] lines
         java.util.List<String> once = new java.util.ArrayList<>();   // the first ONCE lines after the head
         String driver = null, started = null;   // the last DRIVER line after the head; the STARTED one
@@ -378,7 +401,7 @@ final class Feedback {
             Lines in = new Lines(r);   // 3DECKER-NX
             for (String raw; ; ) {
                 raw = in.read();
-                if (raw != null && stop != null) stop.line(raw);
+                if (raw != null && stop != null) { stop.line(raw); own30.line(raw); }
                 if (raw != null && stays(raw)) continue;   // 3DECKER-NX: logKinds
                 if (raw == null) rep.finish(got); else rep.add(raw, got);
                 for (String l : got) {
@@ -455,6 +478,7 @@ final class Feedback {
         }
         String gpu = stop == null ? "" : stop.text();   // 3DECKER-NX: made from a list, nothing else of those lines
         if (gpu.length() >= room / 4) gpu = "";
+        String own = own30.text(); if (gpu.length() + own.length() < room / 4) gpu += own;
         if (o.length() > 0 || m.length() > 0 || !gpu.isEmpty()) {
             mid += gpu;
             if (m.length() > 0) mid += "… (the player's marks, from the lines not sent) …\n" + m;
