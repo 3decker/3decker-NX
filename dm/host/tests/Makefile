@@ -87,6 +87,8 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_pack_modules
 	$(B)/t_game_args
 	$(B)/t_symbols
+	$(B)/t_clock_poll
+	DM_CLOCK_POLLS=0 $(B)/t_clock_poll off
 	$(B)/t_android_av
 	$(B)/t_android_mavc $(QUIET)
 	$(B)/t_android_input
@@ -235,6 +237,14 @@ $(B)/t_symbols: t_symbols.c ../hle.c ../loader.c ../hle.h ../dm.h $(GAME_H) | $(
 .PHONY: symbols
 symbols: $(B)/t_symbols
 	$(B)/t_symbols
+# 3DECKER-NX: the threads that only read the clock (clock_poll.h, hle.c gate_dispatch; DM_CLOCK_POLLS)
+run: $(B)/t_clock_poll
+$(B)/t_clock_poll: t_clock_poll.c ../clock_poll.h ../hle.c ../loader.c ../hle.h ../dm.h $(GAME_H) | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -Wno-deprecated-declarations -I.. $(GINC) -o $@ t_clock_poll.c
+.PHONY: clock-poll
+clock-poll: $(B)/t_clock_poll
+	$(B)/t_clock_poll
+	DM_CLOCK_POLLS=0 $(B)/t_clock_poll off
 run: $(B)/t_system_event
 run: $(B)/t_audren_work
 $(B)/t_audren_work: t_audren_work.c ../hle_audren.c ../hle.h ../dm.h $(GAME_H) | $(B)

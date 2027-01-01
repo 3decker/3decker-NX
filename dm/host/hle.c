@@ -1,7 +1,9 @@
 // Import resolution (implemented ones go to the host, the rest go to named stubs) and host gate dispatch.
 #include "hle.h"
 #include <dlfcn.h>
+#include <stdatomic.h>
 #include <time.h>
+#include "clock_poll.h"   // 3DECKER-NX
 #ifdef __ANDROID__  // PEANUTS: direct guest Vulkan imports
 #ifdef NX_VK_MALI   // 3DECKER-NX: the Mali flavor's Switch 1 replay
 #include "../gfx/vk_android_mali/vk_android.h"
@@ -152,6 +154,33 @@ uint64_t svc_dispatch(int num, uint64_t *regs, uint64_t orig_addr);   // hle_svc
 // The suspend gate is hle_os.c's (dm_guest_suspend); units linked without it (host unit tests) take this one, which never suspends
 __attribute__((weak)) void dm_guest_suspend_wait(void) {}
 
+// 3DECKER-NX begin: the threads that only read the clock (clock_poll.h). DM_CLOCK_POLLS = the share of 30 s, in %, from which a thread is named (default 50; 0 = no count at all)
+__attribute__((weak)) void thr_cur_label(char *b, size_t n) { snprintf(b, n, "?"); }   // hle_thread.c: the calling guest thread's handle and name; none in the unit tests without it
+static int clock_polls_min(void) {
+    static _Atomic int v = -1; int k = atomic_load_explicit(&v, memory_order_relaxed);
+    if (k < 0) { const char *e = getenv("DM_CLOCK_POLLS"); k = e && *e ? atoi(e) : 50; if (k < 0) k = 0; if (k > 100) k = 100; atomic_store_explicit(&v, k, memory_order_relaxed); }
+    return k;
+}
+static __thread ckpoll t_ckp;
+static void clock_poll_where(char *b, size_t n, uint64_t a, uint64_t off) {   // a: in the module; off: its offset there when known (the gate's original instruction), else from a
+    const module_t *m = module_of((void *)(uintptr_t)a);
+    if (m) snprintf(b, n, "%s+%#llx", m->name, (unsigned long long)(off ? off : a - (uint64_t)(uintptr_t)m->base)); else snprintf(b, n, "%#llx", (unsigned long long)a);
+}
+static __attribute__((noinline)) void clock_poll_line(ckpoll *c, int pct, double secs) {
+    unsigned reads = c->reads; c->reads = 0;
+    if (pct < clock_polls_min() || !ckp_print(c)) return;
+    char who[80], at[80], by[80]; thr_cur_label(who, sizeof who); clock_poll_where(at, sizeof at, c->pgate, c->porig); clock_poll_where(by, sizeof by, c->plr, 0);
+    LOG("clock polls: thread %s read the clock in a loop for %d%% of the last %.0f s, at %s (called from %s), %u reads", who, pct, secs, at, by, reads);
+}
+static inline void clock_poll(const gate_t *g, const uint64_t *regs, uint64_t t) {
+    if (!clock_polls_min()) return;
+    ckpoll *c = &t_ckp; uint64_t was = c->polled; int pct; double secs;
+    int end = ckp_read(c, g->ret, t, dm_sdk_ounce() ? 31250000 : 19200000, &pct, &secs);
+    if (c->polled != was && !end) { c->porig = g->orig; c->plr = regs[99] ? ((const uint64_t *)(uintptr_t)regs[99])[1] : 0; }   // (the gate block pushed the guest's x29 and x30)
+    if (end) clock_poll_line(c, pct, secs);
+}
+static inline void clock_poll_svc(void) { if (clock_polls_min()) ckp_break(&t_ckp); }
+// 3DECKER-NX end
 uint64_t gate_dispatch(uint64_t ret_addr, uint64_t *regs) {
     for (unsigned i = gate_h(ret_addr);; i = (i + 1) & ((1u << GATE_BITS) - 1)) {
         const gate_t *g = &g_gate[i];
@@ -159,12 +188,14 @@ uint64_t gate_dispatch(uint64_t ret_addr, uint64_t *regs) {
             case G_CNTPCT: case G_CNTVCT: {
                 guest_clock_read_wait();
                 uint64_t t = guest_ticks();    // the system counter (19.2 / 31.25 MHz); original instruction mrs xN, cntpct_el0, arg = N
+                clock_poll(g, regs, t);   // 3DECKER-NX
                 regs[g->arg] = t;
                 return t;
             }
             case G_CNT_SAVED: {   // entry.S skips x18 and returns through regs[30]. The gate block pops the guest's x29/x30 from its own stack.
                 guest_clock_read_wait();
                 uint64_t t = guest_ticks();
+                clock_poll(g, regs, t);   // 3DECKER-NX
                 if (g->arg == 18) dm_slot_set(18, (void *)(uintptr_t)t);
                 else ((uint64_t *)(uintptr_t)regs[99])[g->arg - 29] = t;
                 return t;
@@ -172,9 +203,11 @@ uint64_t gate_dispatch(uint64_t ret_addr, uint64_t *regs) {
             case G_OBS: if (g_obs_fn[g->arg & 0xff]) g_obs_fn[g->arg & 0xff](regs, g->arg >> 8); return 0;   // dm_gate writes x0–x29 back: the original values, unless the callback changed one (OBS_STDALLOC_INIT)
             case G_SPIN: {   // a pass of a spin wait loop (patch_nso.py "Spin waits"), where the thread may sleep (hle_thread.c dm_spin_wait): inside an SVC frame, so that a thread paused there has its context
                 void thr_svc_enter(uint64_t *, uint64_t), thr_svc_leave(void), dm_spin_wait(uint64_t, uint64_t);
+                clock_poll_svc();   // 3DECKER-NX: this wait sleeps
                 thr_svc_enter(regs, g->orig); dm_guest_suspend_wait(); dm_spin_wait(ret_addr, g->orig); thr_svc_leave(); return 0; }
             default: {   // register the gate frame on SVC entry / exit: it is the context of a paused thread (hle_thread.c)
                 void thr_svc_enter(uint64_t *, uint64_t), thr_svc_leave(void);
+                clock_poll_svc();   // 3DECKER-NX
                 thr_svc_enter(regs, g->orig); dm_guest_suspend_wait(); uint64_t r = svc_dispatch(g->arg, regs, g->orig); thr_svc_leave(); return r; }   // a suspended app stops here (hle_os.c dm_guest_suspend)
         }
         if (!g->ret) die("unknown gate at %#llx", ret_addr);

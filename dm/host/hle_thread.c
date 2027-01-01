@@ -1699,6 +1699,10 @@ int thr_name_of(pthread_t pt, char *out, size_t n) {
     return ok;
 }
 uint32_t thr_cur_handle(void) { thr_t *t = pthread_getspecific(g_keythr); return t ? t->handle : 0; }   // Only reads TSD, usable in a signal handler
+void thr_cur_label(char *b, size_t n) {   // 3DECKER-NX: for a log line of the thread itself (hle.c clock_poll_line)
+    thr_t *t = pthread_getspecific(g_keythr); char nb[32];
+    if (t) snprintf(b, n, "%#x '%s'", t->handle, thr_name(t, nb, sizeof nb)); else snprintf(b, n, "(a host thread)");
+}
 // Find a live guest thread by thread name (used by the sampler); returns 0 if not found
 int thr_find_by_name(const char *name, pthread_t *out) {
     char nb[32]; int ok = 0;

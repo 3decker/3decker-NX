@@ -60,6 +60,7 @@ DM_CHEATS	developer	Diagnostics			text			both
 DM_CHEATS_ANY_BUILD	developer	Packing			text			both						
 DM_CHEATS_DEBUG	developer	Diagnostics			text			both						
 DM_CHEATS_ON	developer	Packing			text			both						
+DM_CLOCK_POLLS	developer	Diagnostics			text			both						
 DM_CODEC_STATS	developer	Diagnostics			text			both						
 DM_CODEC_STOP_FENCES	developer	Game			text			both						
 DM_CODEC_THREAD	developer	Performance			text			both						
