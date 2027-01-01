@@ -7213,6 +7213,10 @@ Text in the menus	النص في القوائم
 Draws the game's letters, which the processor writes into memory the app took for the GPU's. Without it, menus and numbers have no text. Restart the game to apply.	يرسم حروف اللعبة التي يكتبها المعالج في ذاكرة ظنّها التطبيق خاصة بشريحة الرسومات. بدونه تظهر القوائم والأرقام بلا نص. أعد تشغيل اللعبة للتطبيق.
 Fix for the frozen picture	إصلاح الصورة المتجمدة
 For a picture that stops for good while the sound goes on: when two parts of the game wait for each other, one is let through. Untested. Restart the game to apply.	لصورة تتوقف نهائيًا بينما يستمر الصوت: عندما ينتظر جزءان من اللعبة أحدهما الآخر، يُسمح لأحدهما بالمرور. لم يُختبر. أعد تشغيل اللعبة للتطبيق.
+White flashes fix	إصلاح الومضات البيضاء
+For the whole picture flashing white, for a moment or for seconds: clears the game's particle memory before its first use. Untested. Restart the game to apply.	عندما تومض الصورة كلها بالأبيض للحظة أو لثوانٍ: يمسح ذاكرة جسيمات اللعبة قبل أول استخدام لها. غير مُجرَّب. أعد تشغيل اللعبة لتطبيق التغيير.
+White flashes fix (old picture data)	إصلاح الومضات البيضاء (بقايا الصور)
+Clears invalid values that new pictures inherit from memory used before. Goes with the fix above. Untested. Restart the game to apply.	يمسح القيم غير الصالحة التي ترثها الصور الجديدة من ذاكرة استُخدمت من قبل. يكمّل الإصلاح السابق. غير مُجرَّب. أعد تشغيل اللعبة لتطبيق التغيير.
 Fix for crashes and endless loading	إصلاح الإغلاق والتحميل الذي لا ينتهي
 For a game that closes while you play, or a loading screen that never ends: corrects how the parts of the game's engine wait for each other. Untested. Restart the game to apply.	للعبة تُغلق أثناء اللعب، أو شاشة تحميل لا تنتهي: يصحح كيفية انتظار أجزاء محرك اللعبة بعضها لبعض. لم يُختبر. أعد تشغيل اللعبة للتطبيق.
 Fix for random crashes	إصلاح الإغلاق العشوائي

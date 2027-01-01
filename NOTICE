@@ -503,6 +503,8 @@ A compute pipeline Arm's driver refuses is tried again without its optimizer (vk
 Cherry Native 1.2.1's (vka_csretry.h), GPL-3.0
 RGB_DXT1 textures with their one-bit alpha (vka_bc1alpha.h in dm/gfx/vk_android and dm/gfx/vk_android_mali, DM_VK_BC1_ALPHA, its test): Peanuts Native's open pull
 request #2798, 7b6f1e3a by aaron4567891-prog, GPL-3.0
+Unreal's particle buffers start from zeros before their first write (vka_fbzero.h and vka_draw.c in dm/gfx/vk_android and dm/gfx/vk_android_mali, DM_VK_FRESH_BUF_ZERO): the cause and the
+rule after ibuhs/HogwartsiOS (https://github.com/ibuhs/HogwartsiOS) 17e0851c, under the MIT notice preserved below (Copyright (c) 2026 seedds)
 Non-finite texels of float textures uploaded from storage go in as 0 (vka_finite.h and vka_tex.c in dm/gfx/vk_android and dm/gfx/vk_android_mali, DM_VK_UPLOAD_FINITE,
 their test): Peanuts Native's open pull request #3609, c01eb212 by Yusfft, GPL-3.0; the cause was found by nxnative d75a2157a (https://github.com/seedds/nxnative,
 by seedds with RobiiAragon), under the MIT notice preserved below (Copyright (c) 2026 seedds)

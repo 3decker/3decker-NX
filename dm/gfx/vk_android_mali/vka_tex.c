@@ -6631,6 +6631,12 @@ int vka_tex_id_buffer(int id, uint64_t *addr, uint32_t *elems, int *format) {
     pthread_mutex_unlock(&g_tmu);
     return r;
 }
+uint64_t vka_tex_id_serial(int id) {   // 3DECKER-NX: DM_VK_FRESH_BUF_ZERO (vka_draw.c)
+    pthread_mutex_lock(&g_tmu);
+    uint64_t s = id > 0 ? treg_lookup(id)->t.serial : 0;
+    pthread_mutex_unlock(&g_tmu);
+    return s;
+}
 int vka_tex_id_nvn_image(int id) {   // 3DECKER-NX: DM_VK_IMG_DECL_NVN (vka_shader.c)
     pthread_mutex_lock(&g_tmu);
     const treg_ent *te = treg_lookup(id);

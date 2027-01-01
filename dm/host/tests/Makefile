@@ -681,7 +681,7 @@ run: notify-scheduler
 # (t_audio_spsc, t_hid and t_svc_memory have their own TSan targets above: tsan, memory-tsan)
 include ../../sanitizers/sanitizers.mk
 # 3DECKER-NX: tests that `run` built for a long time and that no line of it ran (their `run: $(B)/t_x` lines only build them)
-ALSO = t_android_bc1alpha t_android_depth_resolve t_android_fgpace t_android_finite t_android_gbmove t_android_glattr t_android_glsl_fix t_android_holes t_android_imglife \
+ALSO = t_android_bc1alpha t_android_depth_resolve t_android_fbzero t_android_fgpace t_android_finite t_android_gbmove t_android_glattr t_android_glsl_fix t_android_holes t_android_imglife \
 	t_android_mali_trimcull t_android_orphan t_android_panel t_android_pend_race t_android_psosync t_android_resscale t_android_spvpatch t_android_tbuf t_android_tf \
 	t_android_unreserve t_android_vwidx t_android_warmnote t_android_zonly t_audio_feed t_diag_dedup t_movie_vui
 .PHONY: $(ALSO:%=also-%)
@@ -1013,6 +1013,10 @@ run: $(B)/t_android_bc1alpha
 $(B)/t_android_finite: t_android_finite.c $(VKA)/vka_finite.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_finite.c
 run: $(B)/t_android_finite
+# 3DECKER-NX: which buffer textures start from zeros before their first write (vka_fbzero.h, DM_VK_FRESH_BUF_ZERO)
+$(B)/t_android_fbzero: t_android_fbzero.c $(VKA)/vka_fbzero.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -I.. -o $@ t_android_fbzero.c
+run: $(B)/t_android_fbzero
 $(B)/t_android_vwidx: t_android_vwidx.c $(VKA)/vka_vwidx.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_vwidx.c
 run: $(B)/t_android_vwidx

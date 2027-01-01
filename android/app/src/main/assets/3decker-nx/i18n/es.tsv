@@ -6975,6 +6975,10 @@ Text in the menus	Texto en los menús
 Draws the game's letters, which the processor writes into memory the app took for the GPU's. Without it, menus and numbers have no text. Restart the game to apply.	Dibuja las letras del juego, que el procesador escribe en una memoria que la app creía solo del chip gráfico. Sin esto, los menús y los números salen sin texto. Reinicia el juego para aplicarlo.
 Fix for the frozen picture	Arreglo de la imagen congelada
 For a picture that stops for good while the sound goes on: when two parts of the game wait for each other, one is let through. Untested. Restart the game to apply.	Para una imagen que se para del todo mientras el sonido sigue: cuando dos partes del juego se esperan una a otra, se deja pasar a una. Sin probar. Reinicia el juego para aplicarlo.
+White flashes fix	Corrección de destellos blancos
+For the whole picture flashing white, for a moment or for seconds: clears the game's particle memory before its first use. Untested. Restart the game to apply.	Para cuando toda la imagen destella en blanco, un momento o varios segundos: limpia la memoria de las partículas del juego antes de su primer uso. Sin probar. Reinicia el juego para aplicar.
+White flashes fix (old picture data)	Corrección de destellos blancos (restos de imagen)
+Clears invalid values that new pictures inherit from memory used before. Goes with the fix above. Untested. Restart the game to apply.	Limpia los valores no válidos que las imágenes nuevas heredan de la memoria usada antes. Acompaña a la corrección anterior. Sin probar. Reinicia el juego para aplicar.
 Fix for crashes and endless loading	Arreglo de cierres y cargas sin fin
 For a game that closes while you play, or a loading screen that never ends: corrects how the parts of the game's engine wait for each other. Untested. Restart the game to apply.	Para un juego que se cierra mientras juegas, o una pantalla de carga que no termina: corrige cómo se esperan entre sí las partes del motor del juego. Sin probar. Reinicia el juego para aplicarlo.
 Fix for random crashes	Arreglo de cierres al azar
