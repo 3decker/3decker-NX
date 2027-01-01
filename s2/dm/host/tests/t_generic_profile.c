@@ -1,5 +1,6 @@
 // Exercise the shared host's real parser with synthetic pack metadata, without JNI or game assets.
 #include "../../../android/host/generic/generic_profile.h"
+#include "../game_rt.h"
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -80,13 +81,13 @@ int main(void) {
     assert(generic_profile_read(&p, path, TITLE, MODS, "v65536\tmain=" SUB));
     fixture(MODS, reserve, pool, "0x2000000", "op_mode\thandheld\nmem_used\t83886080\n");
     assert(!read_profile() && p.used == 83886080 && !p.console && p.sys_resource == 0x2000000);
-    assert(!DM_GAME_SHADER_KEY_SKIP_LEN); // a pack surveyed before the row keeps its shader keys
+    dm_rt_take_generic(&p); assert(!dm_rt.shader_key_skip_len); // a pack surveyed before the row keeps its shader keys
     fixture(MODS, reserve, pool, "0x2000000", "op_mode\thandheld\nmem_used\t83886080\nshader_key_skip\t0x7d0+0x18\n");
     assert(read_profile());
     fixture(MODS, reserve, pool, "0x2000000", "op_mode\thandheld\nmem_used\t83886080\nshader_key_skip\t0x770+0x78\n");
     assert(!read_profile() && p.key_skip == 1);
-    dm_generic = p;
-    assert(DM_GAME_SHADER_KEY_SKIP_OFF == 0x770 && DM_GAME_SHADER_KEY_SKIP_LEN == 0x78);
+    dm_rt_take_generic(&p);   // what the host reads (game_rt.h)
+    assert(dm_rt.shader_key_skip_off == 0x770 && dm_rt.shader_key_skip_len == 0x78);
     fixture(MODS, reserve, pool, "0", "program_id\t" TITLE "\n");
     assert(read_profile());
     fixture(MODS, "184467440737095516160", pool, "0", "");

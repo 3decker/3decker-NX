@@ -9,10 +9,8 @@ static const void *g_page_arg; Result dm_web_page(void *rv, const void *arg, con
 static int checks, fails;
 #define CHECK(c, s) do { checks++; if (!(c)) { fails++; printf("✗ %s\n", s); } } while (0)
 int main(void) {
-    CHECK(h_un_ldnSetProtocol() == RES_OK && h_un_ldnSetWirelessControllerRestriction() == RES_OK && h_un_ldnSetOperationMode() == RES_OK, "local wireless settings are taken");
-    CHECK(h_un_ldnSendActionFrame() != RES_OK, "a frame is not sent");
+    CHECK(h_un_ldnSetOperationMode() == RES_OK, "a local wireless setting is taken");   // the other nn::ldn calls are hle_offline.c's (t_server_environment.c), the friend list and a profile's picture hle_friends.c's (t_friends.c)
     int n = 77; CHECK(h_un_albumGetAlbumScreenshotFileList(&n) == RES_OK && n == 0, "the album is empty");
-    n = 77; CHECK(h_un_friendsGetFriendList(&n) == RES_OK && n == 0, "the friend list is empty");
     n = 77; CHECK(h_un_irsensorGetPointingProcessorStates(NULL, &n) != RES_OK && n == 0, "the infrared camera has no states");
     uint64_t span[2] = {1, 7}; CHECK(h_un_albumGetAlbumScreenshotFileList3(span) == RES_OK && !span[1], "the album is empty, as a span");
     uint8_t needed = 1; CHECK(h_un_irsFirmware(&needed, NULL) != RES_OK && !needed, "no camera firmware update");
@@ -25,7 +23,6 @@ int main(void) {
     uint32_t got = 9, certs = 9; CHECK(h_un_sslRead(&got, NULL, &got) != RES_OK && !got && h_un_sslPending() == -1, "a secure connection reads 0 bytes");
     got = 9; CHECK(h_un_sslHandshakeCerts(NULL, &got, &certs) != RES_OK && !got && !certs, "no handshake, no certificates");
     CHECK(!h_un_skHostCancel() && g_sk_err == 50 && !h_un_skCancelHandle() && h_un_skCancel() == -1, "a look-up that can be cancelled: the network is down");
-    char url[8] = "x"; CHECK(h_un_friendsImageUrl(NULL, url) == RES_OK && !*url, "a profile picture has no address");
     static uint8_t page[0x1010]; memset(page, 7, sizeof page); CHECK(h_un_webOfflineGen0(page, page) == RES_OK && g_page_arg == page && page[0] == 1 && !page[8] && !page[0x1008], "a Switch 1 web page is closed as with B");
     memset(page, 7, sizeof page); CHECK(h_un_webSystemData(page) == RES_OK && page[0] == 1 && !page[8] && !page[0x1008], "a page from the console's own data is closed as with B");
     memset(page, 7, sizeof page); CHECK(h_un_webCalibration(page) == RES_OK && page[0] == 1 && !page[8] && !page[0x1008], "a calibration page is closed as with B");

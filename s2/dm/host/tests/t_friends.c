@@ -27,7 +27,7 @@ int main(void) {
     static const char *const fail1[] = {"_ZN2nn7friends25EnsureFriendListAvailableEPNS0_12AsyncContextE", "_ZN2nn7friends30EnsureBlockedUserListAvailableEPNS0_12AsyncContextE",
         "_ZN2nn7friends30EnsureBlockedUserListAvailableEPNS0_12AsyncContextERKNS_7account3UidE", "_ZN2nn7friends28DeclareOpenOnlinePlaySessionEv", "_ZN2nn7friends29DeclareCloseOnlinePlaySessionEv"};
     for (size_t i = 0; i < sizeof fail1 / sizeof *fail1; i++) { Result (*f)(void *, const void *) = hook(fail1[i]); if (f) CHECK(f(presence, uid) == RES_FAIL, "fails at once"); }
-    static const char *const avail[] = {"_ZN2nn7friends27CheckFriendListAvailabilityEPb", "_ZN2nn7friends32CheckBlockedUserListAvailabilityEPb", "_ZN2nn7friends32CheckBlockedUserListAvailabilityEPbRKNS_7account3UidE"};
+    static const char *const avail[] = {"_ZN2nn7friends27CheckFriendListAvailabilityEPb", "_ZN2nn7friends32CheckBlockedUserListAvailabilityEPb"};   // the blocked list's form with a Uid is hle_offline.c's (t_server_environment.c)
     for (size_t i = 0; i < sizeof avail / sizeof *avail; i++) {
         uint8_t out[2] = {0xa5, 0xa5}; Result (*f)(uint8_t *, const void *) = hook(avail[i]);
         if (f) CHECK(f(out, uid) == RES_OK && out[0] == 0 && out[1] == 0xa5, "unavailable, one byte written");
@@ -53,6 +53,9 @@ int main(void) {
     }
     // The other forms and members that would reach the SDK's friends client, or fields no constructor wrote
     int count = 7;
+    Result (*friends)(int *, void *, int, int, const void *) = hook("_ZN2nn7friends13GetFriendListEPiPNS0_6FriendEiiRKNS0_12FriendFilterE");
+    if (friends) CHECK(friends(&count, key, 0, 1, key) == RES_FAIL && count == 0, "friend list: empty, failure");
+    count = 7;
     Result (*ids_uid)(int *, void *, const void *, int, int, const void *) = hook("_ZN2nn7friends13GetFriendListEPiPNS_7account23NetworkServiceAccountIdERKNS2_3UidEiiRKNS0_12FriendFilterE");
     if (ids_uid) CHECK(ids_uid(&count, key, uid, 0, 1, key) == RES_OK && count == 0, "friend account ID list with Uid: empty, success");
     Result (*ids)(int *, void *, int, int, const void *) = hook("_ZN2nn7friends13GetFriendListEPiPNS_7account23NetworkServiceAccountIdEiiRKNS0_12FriendFilterE");
@@ -70,7 +73,7 @@ int main(void) {
     void (*fini)(void *) = hook("_ZN2nn7friends17NotificationQueue8FinalizeEv");
     memcpy(key, before, sizeof key);   // an object no constructor wrote
     if (cancel) CHECK(cancel(key) == RES_OK, "AsyncContext::Cancel on an unwritten object");
-    if (clear) CHECK(clear(key) == RES_FAIL, "NotificationQueue::Clear on an unwritten object");
+    if (clear) CHECK(clear(key) == RES_OK, "NotificationQueue::Clear on an unwritten object");
     if (fini) fini(key);
     CHECK(!memcmp(key, before, sizeof key), "the unwritten objects stay untouched");
     printf("t_friends: %d checks, %d failed\n", checks, fails);

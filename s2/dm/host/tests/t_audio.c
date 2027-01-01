@@ -197,6 +197,7 @@ static int test_not_open(void) {
     return name[0] != 0;
 }
 int main(void) {
+    setenv("DM_AUDIO_STALL_MS", "200", 1);   // the watchdog's wait of scenario 3: it is read once, at the first output's first look
     if (open_errors()) return 1;
     if (test_not_open() || test_app_volume() || test_flush() || test_surround_output() || test_output_lifetime() || test_contains() || test_microphone()) return 1;
     char out[64], ev[64]; uint8_t prm[16]; gbuf b[3]; static int16_t pcm[3][4800 * 2];
@@ -221,7 +222,7 @@ int main(void) {
 
     // Scenario 2: the real audio output sink (PCM all 0, inaudible) plays 6 blocks of 100 ms each, pausing at 150 ms (app to background / incoming call) and resuming at 350 ms.
     // Expected: during the pause the silent sink takes over and consumes in real time, all 6 blocks are released in order with 6 events; total duration ~ 600 ms (real time, neither stalled by the pause nor sped up).
-    setenv("DM_AUDIO", "1", 1); setenv("DM_AUDIO_STALL_MS", "200", 1);   // the watchdog's wait of scenario 3
+    setenv("DM_AUDIO", "1", 1);
     if (test_output_lifetime()) return 1;
     char out2[64]; gbuf b2[6]; static int16_t pcm2[6][4800 * 2]; g_sig = 0;
     if (h_au_Open(out2, ev, NULL, prm)) return 1;
@@ -243,8 +244,10 @@ int main(void) {
     printf("suspend / resume: released %d/6 in order=%d events %d (expected 6), total duration lower bound 520 ms, got %.0f ms %s\n", got2, order_ok, sig2, total, ok2 ? "✓" : "✗");
     if (!ok2) return 1;
 
-    // Scenario 3: the device stops calling back while the output plays (iOS does this when another audio session takes over, without telling the AudioUnit). 20 blocks of 100 ms; at 150 ms the AudioUnit is stopped behind the host's back.
-    // Expected: the watchdog sees no callback for 200 ms, the silent sink takes over (all 20 blocks still released in order, about 2 s plus the 200-250 ms gap), and the AudioUnit is restarted 1 s later and calls back again
+    // Scenario 3: the device stops calling back while the output plays (iOS does this when another audio session takes over, without telling the AudioUnit). 20 blocks of 100 ms; at 150 ms the AudioUnit is stopped behind the host's back,
+    // and again once it is back.
+    // Expected the first time: the watchdog sees no callback for 200 ms and opens this output's low-latency stream again through Android's mixer, at once (aa_change_mode): callbacks again, no silent sink.
+    // Expected the second time, on the mixer's stream: the watchdog sees no callback for 200 ms, the silent sink takes over (all 20 blocks still released in order, about 2 s plus the two 200-250 ms gaps), and the AudioUnit is restarted 1 s later and calls back again
     // How long all of it takes is the machine's matter (a loaded one needed 5.0 s where 5 s were allowed), so no upper bound below the 20 s of the loop: that the output goes on without its device
     // is held by the buffers released while the silent sink stands in, half of the second or more it does; order, the playback lower bound and resumed callbacks have to hold as well.
     // The virtual output of a CI Mac can also pause by itself for more than 200 ms after the restart: the watchdog then rightly stands the silent sink in again and retries 1 s later, which can fall after the
@@ -255,13 +258,20 @@ int main(void) {
     for (int i = 0; i < 20; i++) h_au_SetBuf(&b3[i], pcm3[i], sizeof pcm3[i], sizeof pcm3[i]);
     int app3 = 0; for (; app3 < 20 && h_au_Append(out3, &b3[app3]); app3++) ;
     aout *a3 = ao(out3); t0 = now_ns(); h_au_Start(out3);
-    int got3 = 0, order3 = 1, cut = 0, standins = 0, sink = 0, sunk = 0, restarted = 0, back = 0; uint64_t cb_restart = 0; double total3 = 0;
+    int got3 = 0, order3 = 1, cut = 0, mixer = 0, early = 0; uint64_t cb_mixer = 0, mixer_at = 0; int standins = 0, sink = 0, sunk = 0, restarted = 0, back = 0; uint64_t cb_restart = 0; double total3 = 0;
     while (!(got3 == 20 && back) && now_ns() - t0 < 20000000000ull) {
         uint64_t ms = (now_ns() - t0) / 1000000;
         if (!cut && ms >= 150) { AAudioStream_requestStop(a3->au->s); cut = 1; }
+        if (cut == 1) {   // from the stop to 200 ms of the mixer's callbacks
+            pthread_mutex_lock(&g_aos_lock);
+            early |= a3->backend == BK_NULL; uint64_t n = atomic_load(&a3->cb_n);
+            if (!mixer_at && a3->backend == BK_AU && a3->au->use_mixer) { mixer_at = now_ns(); cb_mixer = n; }
+            if (mixer_at && n > cb_mixer && now_ns() - mixer_at >= 200000000) { mixer = 1; AAudioStream_requestStop(a3->au->s); cut = 2; }
+            pthread_mutex_unlock(&g_aos_lock);
+        }
         // The watchdog changes the backend under g_aos_lock, and a restart comes at least 1 s after the silent sink stood in, so a 1 ms poll sees every stand-in and every restart
         pthread_mutex_lock(&g_aos_lock);
-        if (cut && a3->backend == BK_NULL && a3->stalled) { standins += !sink; sink = 1; restarted = 0; }
+        if (cut == 2 && a3->backend == BK_NULL && a3->stalled) { standins += !sink; sink = 1; restarted = 0; }
         else if (standins && a3->backend == BK_AU && !a3->stalled) {
             uint64_t n = atomic_load(&a3->cb_n); sink = 0;
             if (!restarted) { restarted = 1; cb_restart = n; } else if (n > cb_restart) back = 1;   // callbacks counted after the restart was seen
@@ -275,7 +285,7 @@ int main(void) {
     }
     double waited3 = (now_ns() - t0) / 1e6;
     h_au_Close(out3);
-    int ok3 = got3 == 20 && order3 && total3 > 1900 && sunk >= 5 && back;
-    printf("device stall: released %d/20 in order=%d in %.0f ms (expected over 1900), %d of them from the silent sink (expected 5 or more), AudioUnit restarted and calling back again=%d (silent sink stood in %d times, %.0f ms) %s\n", got3, order3, total3, sunk, back, standins, waited3, ok3 ? "✓" : "✗");
+    int ok3 = got3 == 20 && order3 && total3 > 1900 && sunk >= 5 && back && mixer && !early;
+    printf("device stall: released %d/20 in order=%d in %.0f ms (expected over 1900), %d of them from the silent sink (expected 5 or more), reopened through the mixer at once=%d, AudioUnit restarted and calling back again=%d (silent sink stood in %d times, %.0f ms) %s\n", got3, order3, total3, sunk, mixer && !early, back, standins, waited3, ok3 ? "✓" : "✗");
     return !ok3;
 }

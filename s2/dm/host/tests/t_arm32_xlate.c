@@ -10,7 +10,11 @@
 #include <sys/mman.h>
 #include <sys/wait.h>
 #include <unistd.h>
+#ifdef __APPLE__
 #include <libkern/OSCacheControl.h>
+#else
+#define sys_icache_invalidate(p, n) __builtin___clear_cache((char *)(p), (char *)(p) + (n))
+#endif
 #define DM_ARM32_IMPL
 #include "../arm32.h"
 

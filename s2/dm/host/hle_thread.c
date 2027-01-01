@@ -1584,7 +1584,7 @@ static void poll_wait_end(int64_t ns, int64_t r) {
 // gap, as a worker may also look at a stop event with a timeout of 0 between two pieces of work, and must not be slowed down
 #define ZERO_POLL_GAP_NS 2000
 static void zero_poll_end(int64_t ns, int64_t r, const uint64_t *regs, uint64_t target) {
-    if (ns || dm_detclock_enabled()) return;
+    if (ns || dm_detclock_enabled() || zero_wait_on()) return;   // DM_ZERO_WAIT_SLEEP=1: poll_wait_begin has counted this wait as a step of the run; counted again here, every wait began a new run and none ever slept
     thr_t *me = pthread_getspecific(g_keythr); if (!me) return;
     if (r != R_TIMEOUT) { me->yrun_svc = 0; return; }
     uint64_t now = now_ns(), sig = sig_mix(sig_mix(yield_sig(regs), target), regs[30]);

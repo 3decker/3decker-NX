@@ -9,6 +9,7 @@ typedef struct { uint32_t id; float x, y; } dm_touch;
 void dm_touch_set(const dm_touch *t, int n);
 void touch_range(int gestures, int w, int h);
 int touch_states(void *out, int max, int n, uint64_t now_ns, int on);
+void touch_opmode_changing(void);   // hle_oe.c calls it
 static int touch_fill(void *out, uint64_t now_ns) { touch_states(out, 16, 1, now_ns, 1); int32_t n; memcpy(&n, (uint8_t *)out + 8, 4); return n; }
 static int fails, cases;
 typedef struct { int64_t dt; uint32_t attr; int32_t fid, x, y; } want_pt;
@@ -67,7 +68,7 @@ int main(void) {
     expect("re-press: the old End first (320, 180)", T0 + 233333338, 15, 1, (want_pt[]){{16666667, 2, 3, 320, 180}});
     expect("re-press: then the new Start (640, 360)", T0 + 250000005, 16, 1, (want_pt[]){{16666667, 1, 3, 640, 360}});
     // 8 Two readers in one frame: the second, within 4 ms, gets the same sample, Start included; the history holds the samples before it, newest first
-#define OK(c, what) do { cases++; if (!(c)) fails++; printf("%s %s\n", (c) ? "✓" : "✗", what); } while (0)
+#define OK(c, what) do { int ok_ = (c); cases++; if (!ok_) fails++; printf("%s %s\n", ok_ ? "✓" : "✗", what); } while (0)   // once: a read takes a sample
     typedef struct { int64_t samp; int32_t n, pad; struct { int64_t dt; uint32_t attr; int32_t rest[7]; } p[1]; } st1;
     uint64_t t = T0 + 300000000; st1 r[20];
     dm_touch_set(NULL, 0); touch_fill((uint8_t[0x290]){0}, t); touch_fill((uint8_t[0x290]){0}, t += 16666667);   // samples 17 (End), 18 (empty)

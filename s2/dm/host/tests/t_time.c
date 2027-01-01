@@ -35,13 +35,24 @@ static int test_fsync(int fd) {
 #define fsync test_fsync
 #define plat_clock_ns test_clock_ns
 #define clock_gettime test_clock_gettime
+#ifdef __ANDROID__
+#include <sys/system_properties.h>
+static const char *zone_property = "";   // the phone's own setting
+static int test_property(const char *name, char *value) { if (strcmp(name, "persist.sys.timezone")) abort(); strcpy(value, zone_property); return (int)strlen(value); }
+#define __system_property_get test_property
+#endif
 #include "../hle_time.c"
+#ifdef __ANDROID__
+#undef __system_property_get
+#endif
 #undef fsync
 #undef clock_gettime
 #undef plat_clock_ns
 #include "../hle_net.c"   // DM_ONLINE: nifm proxy setting and nsd name resolution
 
-void dm_guest_sleep_ns(int64_t ns) { (void)ns; }   // hle_net.c (socket Poll) links these
+void dm_guest_sleep_ns(int64_t ns) { (void)ns; }   // hle_net.c (socket Poll, the blocking eventfd calls) links these
+void thr_svc_enter(uint64_t *regs, uint64_t pc) { (void)regs; (void)pc; abort(); }
+void thr_svc_leave(void) { abort(); }
 uint64_t guest_ns(void) { return test_clock_ns(CLOCK_MONOTONIC); }
 static int checks, fails;
 #define CHECK(c, msg) do { checks++; if (!(c)) { fails++; fprintf(stderr, "FAIL: %s\n", msg); } } while (0)
@@ -321,7 +332,13 @@ static void check_zone_rules(void) {
     memset(&r, 0, sizeof r); tz_parse(file, len, &r); CHECK(tz_load(path, "Asia/Tokyo", &s) == 1 && !memcmp(&r, &s, sizeof r), "from Android's file, the same rule");
     CHECK(!tz_load(path, "Asia/Seoul", &s) && !tz_load(path, "Africa/Abidjan", &s) && tz_load("/nowhere", "Asia/Tokyo", &s) == -1, "not in it, empty, no file"); unlink(path);
     for (size_t cut = 0; cut < len; cut++) tz_parse(file, cut, &s);   // a file cut short is refused or whole, never read past its end
-    unsetenv("TZ"); tzset(); h_time_LocName(name); CHECK(strchr(name, '/') || !strcmp(name, "UTC"), "without TZ, the system's setting");
+    unsetenv("TZ"); tzset();
+#ifdef __ANDROID__
+    zone_property = "America/New_York"; h_time_LocName(name); CHECK(!strcmp(name, "America/New_York"), "without TZ, the phone's setting");
+    zone_property = ""; h_time_LocName(name); CHECK(!strcmp(name, tzname[0]), "without either, the C library's name");
+#else
+    h_time_LocName(name); CHECK(strchr(name, '/') || !strcmp(name, "UTC"), "without TZ, the system's setting");
+#endif
 }
 int main(void) {
     check_steady_clock();

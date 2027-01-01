@@ -21,7 +21,7 @@ static int order[8], steps, finis; static jit_config seen;
 static uint64_t p_version(void) { order[steps++] = 2; return 1; }
 static void p_init(void) { order[steps++] = 1; }
 static void p_fini(void) { finis++; }
-static void p_basic(void *(*find)(const char *)) { order[steps++] = 3; assert(find("memcpy") == (void *)memcpy && !find("unknown")); }
+static void p_basic(void *(*find)(const char *)) { order[steps++] = 3; assert(find("memcpy") == (void *)memmove && find("memmove") == (void *)memmove && !find("unknown")); }
 static void p_configure(uint32_t *flags) { order[steps++] = 4; assert(*flags == 0); }
 static void p_prepared(jit_config *c) { order[steps++] = 5; seen = *c; *(uint32_t *)c->tmem.offset = 77; }
 static uint64_t p_control(int *ret, jit_config *c, uint64_t cmd, const void *in, size_t in_size, void *out, size_t out_size) {

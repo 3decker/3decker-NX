@@ -1,8 +1,10 @@
 // What qemu's user mode lacks of the kernel (10.2 answers ENOSYS): process_vm_readv / process_vm_writev on this very process, which plat_mem_read and plat_mem_write copy guest memory
-// with. A pipe gives the same answers: the kernel does the copy, so a page that is unmapped or protected ends it instead of a fault. No lock and no allocation, as the real ones
+// with. A pipe gives the same answers: the kernel does the copy, so a page that is unmapped or protected ends it instead of a fault. No lock and no allocation, as the real ones.
+// syscall(), not write() and read(): AddressSanitizer checks those two, and a copy of guest memory may look beside an object, which the real call allows (hle_codec.c opus_class_member)
 #include <errno.h>
 #include <fcntl.h>
 #include <stdint.h>
+#include <sys/syscall.h>
 #include <sys/uio.h>
 #include <unistd.h>
 static ssize_t copy(const struct iovec *l, unsigned long nl, const struct iovec *r, unsigned long nr, int out) {
@@ -15,7 +17,7 @@ static ssize_t copy(const struct iovec *l, unsigned long nl, const struct iovec 
         size_t pa = 4096 - ((uintptr_t)a & 4095), pb = 4096 - ((uintptr_t)b & 4095);   // within a page of each side: all of it or nothing
         if (n > pa) n = pa;
         if (n > pb) n = pb;
-        if (n && (write(p[1], out ? a : b, n) != (ssize_t)n || read(p[0], out ? b : a, n) != (ssize_t)n)) { e = errno; break; }
+        if (n && (syscall(SYS_write, p[1], out ? a : b, n) != (ssize_t)n || syscall(SYS_read, p[0], out ? b : a, n) != (ssize_t)n)) { e = errno; break; }
         done += n; lo += n; ro += n;
         if (lo == l[li].iov_len) { li++; lo = 0; }
         if (ri < nr && ro == r[ri].iov_len) { ri++; ro = 0; }

@@ -33,6 +33,7 @@ void *hlecount_wrap(const char *kind, const char *name, void *fn) { return fn; }
 uint64_t resolve_import(module_t *m, const char *name) { return 0; }
 int hle_implements(const char *name) { return 0; }
 int svc_nro_deactivate(module_t *m) { return 1; }
+int dm_host_has_pac(void) { return 1; }   // the return instructions stay as they are; this test is about the pages
 
 static int check(const char *dir, int front, size_t pg, unsigned data) {
     char path[512];
@@ -40,7 +41,7 @@ static int check(const char *dir, int front, size_t pg, unsigned data) {
     FILE *f = fopen(path, "w"); assert(f);
     unsigned ro = data == 0x3000 ? 0x2000 : 0x1000;   // executable padding before ro
     fprintf(f, "# TEXT_END\t1000\n# RO_OFF\t%x\n# DATA_OFF\t%x\n# KEY_PAGE_OFF\t8000\n# KEY_PAGE_SIZE\t4000\n"
-               "# KEY_K18_IDX\t0\n# KEY_KTLS_IDX\t1\n# KEY_KTLR_IDX\t2\n# KEY_KGATE_IDX\t3\n%s", ro, data,
+               "# TARGET_ANDROID\t%d\n# KEY_K18_IDX\t0\n# KEY_KTLS_IDX\t1\n# KEY_KTLR_IDX\t2\n# KEY_KGATE_IDX\t3\n%s", ro, data, PLAT_ANDROID,
             front ? "# PATCH_OFF\t-8000\n# FILE_IMAGE_LEN\t8000\n# IMAGE_SIZE\tc000\n" : "# PATCH_OFF\t10000\n");
     assert(!fclose(f));
     mod = (module_t){.name = "t"}; page = pg; rx = 0;

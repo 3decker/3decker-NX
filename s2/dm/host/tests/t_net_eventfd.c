@@ -3,6 +3,9 @@
 // gRPC's poller (The Legend of Zelda: Ocarina of Time) checks for an eventfd, then drains one with EAGAIN and EINTR handled as on Linux. Expected values are written by hand.
 #include "../hle_net.c"
 void dm_guest_sleep_ns(int64_t ns) { struct timespec t = {ns / 1000000000, ns % 1000000000}; nanosleep(&t, NULL); }
+static int g_in, g_waits;   // a blocking call's wait is between these, so a stop of all threads does not wait for it (hle_wait.h)
+void thr_svc_enter(uint64_t *regs, uint64_t pc) { (void)regs; (void)pc; g_in++; g_waits++; }
+void thr_svc_leave(void) { g_in--; }
 static int g_errno;
 static int *errno_loc(void) { return &g_errno; }   // the guest's __errno_location
 void *guest_sym(const char *name) { return !strcmp(name, "__errno_location") ? (void *)errno_loc : NULL; }
@@ -57,8 +60,14 @@ int main(void) {
     memset(rset, 0, sizeof rset); rset[fd >> 6] |= 1ull << (fd & 63);
     CHECK(dm_sk_select(1024, rset, NULL, NULL, tv) == 0 && !(rset[fd >> 6] >> (fd & 63) & 1), "select: an empty eventfd is cleared from the read set");
 
-    // fcntl: O_NONBLOCK on a blocking eventfd
+    // a blocking read waits for another thread's write; a read with something to take does not wait
     int b = h_sk_EventFd(0, 0);
+    g_wfd = b; pthread_create(&th, NULL, late_write, NULL); v = 0;
+    CHECK(h_sk_EventFdRead(b, &v) == 0 && v == 3 && g_waits == 1 && !g_in, "a blocking read of an empty eventfd: another thread's 3, its wait marked as one and ended");
+    pthread_join(th, NULL); h_sk_EventFdWrite(b, 4);
+    CHECK(h_sk_EventFdRead(b, &v) == 0 && v == 4 && g_waits == 1, "with a value there it returns at once");
+
+    // fcntl: O_NONBLOCK on a blocking eventfd
     CHECK(h_nsk_Fcntl(b, SK_F_GETFL, 0) == 0, "F_GETFL of a blocking eventfd: 0");
     CHECK(h_nsk_Fcntl(b, SK_F_SETFL, SK_O_NONBLOCK) == 0 && h_nsk_Fcntl(b, SK_F_GETFL, 0) == SK_O_NONBLOCK, "F_SETFL O_NONBLOCK sticks");
     CHECK(h_sk_EventFdRead(b, &v) == -1 && g_errno == LIBC_EAGAIN, "and its empty read no longer blocks");

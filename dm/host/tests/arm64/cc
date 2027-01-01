@@ -19,7 +19,8 @@ while [ $n -gt 0 ]; do
             done
             set -- "$@" "$a" ;;
         -lz) set -- "$@" "$ARM64_ROOT/usr/lib/aarch64-linux-gnu/libz.a" "-isystem" "$ARM64_ROOT/usr/include" "-isystem" "$ARM64_ROOT/usr/include/aarch64-linux-gnu" ;;
-        -Wl,-dead_strip) set -- "$@" -Wl,--gc-sections ;;
+        -Wl,-dead_strip) set -- "$@" -ffunction-sections -fdata-sections -Wl,--gc-sections ;;   # Mach-O drops single functions, and with them the symbols only they ask for
+        -fsanitize=thread) set -- "$@" -fsanitize=address,undefined ;;   # no address space of qemu's user mode has a layout ThreadSanitizer knows: run.py NO_RACES says so
         -Wl,-U,*|-undefined|dynamic_lookup) ;;
         -framework) shift; n=$((n - 1)) ;;
         *) set -- "$@" "$a" ;;

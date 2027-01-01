@@ -303,11 +303,11 @@ nro: $(B)/t_nro
 run: $(B)/t_game_opts
 $(B)/t_game_opts: t_game_opts.c ../game_opts.h | $(B)
 	$(CLANG) -O1 -g -Wall -Wextra -o $@ t_game_opts.c
-# the shared host's header with every game's build-keyed rows (game.py generic-header)
-$(B)/generic/game_profile.h: FORCE | $(B)
-	mkdir -p $(@D) && $(PYTHON) ../../games/game.py generic-header ../../../android/host/generic $@
-$(B)/t_version_extras: t_version_extras.c ../loader.c ../hle.h ../dm.h $(B)/generic/game_profile.h | $(B)
-	$(CLANG) -O1 -g -Wall -Wno-unused-function -Wno-deprecated-declarations -I.. -I$(B)/generic -I../../../android/host/generic -o $@ t_version_extras.c ../../../android/host/generic/generic_profile.c
+# the shared host's header (game.py header) with every game's build-keyed rows compiled in (extras_header.py)
+$(B)/extras/game_profile.h: FORCE | $(B)
+	mkdir -p $(@D) && $(PYTHON) extras_header.py ../../../android/host/generic $@
+$(B)/t_version_extras: t_version_extras.c ../loader.c ../hle.h ../dm.h $(B)/extras/game_profile.h | $(B)
+	$(CLANG) -O1 -g -Wall -Wno-unused-function -Wno-deprecated-declarations -I.. -I$(B)/extras -I../../../android/host/generic -o $@ t_version_extras.c
 # the cheat engine (hle_cheats.c, compiled into the test with stubs for the loader, the heap and the keys)
 PN_CHEATS = ../../../../dm/peanuts/peanuts_cheats.h ../../../../dm/peanuts/peanuts_cheats.inc
 $(B)/t_cheats: t_cheats.c ../hle_cheats.c $(PN_CHEATS) ../dm.h ../dm_input.h $(GAME_H) | $(B)
@@ -1232,10 +1232,10 @@ $(B)/t_oodle_stream: t_oodle_stream.c ../oodle_stream.h | $(B)
 .PHONY: stopworld-thor
 stopworld-thor: t_stopworld.c $(B)/stopworld/acquire_body.h ../hle_thread.c ../hle.h ../dm.h $(GAME_H) | $(B)
 	$(NDK_CC) --target=aarch64-linux-android33 -O1 -Wno-unused-function -I.. -I$(B)/stopworld -I../../gfx/nvn -I../../gfx/nvn/include $(GINC) -o $(B)/t_stopworld t_stopworld.c -lm
-# 3DECKER-NX: hle_nvn.c's nvnWindowAcquireTexture and sleep_until_ns, as they are
-$(B)/stopworld/acquire_body.h: ../../gfx/nvn/hle_nvn.c | $(B)
+# 3DECKER-NX: hle_nvn.c's window_next_index, nvnWindowAcquireTexture and sleep_until_ns, as they are
+$(B)/stopworld/acquire_body.h: ../../gfx/nvn/hle_nvn.c Makefile | $(B)
 	mkdir -p $(B)/stopworld
-	tr -d '\r' < ../../gfx/nvn/hle_nvn.c | sed -n -e '/^NVN(nvnWindowAcquireTexture,/,/^}/p' -e '/^static void sleep_until_ns(uint64_t dl) {/,/^}/p' > $@
+	tr -d '\r' < ../../gfx/nvn/hle_nvn.c | sed -n -e '/^static int window_next_index(/p' -e '/^NVN(nvnWindowAcquireTexture,/,/^}/p' -e '/^static void sleep_until_ns(uint64_t dl) {/,/^}/p' > $@
 # 3DECKER-NX: the same test in `run` where run is for arm64 Linux (make arm64)
 ifneq ($(findstring arm64/cc,$(CLANG)),)
 ALSO += t_stopworld
@@ -1249,12 +1249,12 @@ $(B)/t_companion: t_companion.c ../companion.c ../companion.h ../companion_servi
 	$(CLANG) -O1 -Wall -Werror -DCOMPANION_UNIT_TEST -I.. $(GINC) -I$(dir $(wildcard ../../third_party/*/aw_companion.h)) -o $@ $<
 # 32-bit games: the ARM to AArch64 translator, run on the CPU. dm/tools/tests/arm32_diff.py compares it with an independent model
 run: $(B)/t_arm32_xlate $(B)/arm32_xlate $(B)/t_arm32_suspend
-$(B)/t_arm32_suspend: t_arm32_suspend.c ../arm32_run.c ../arm32_svc.c ../arm32.h ../hle_os.c ../hle.h ../dm.h $(GAME_H) | $(B)
-	$(CLANG) -O2 -g -Wall -Werror -Wno-unused-function -Wl,-dead_strip -I.. $(GINC) -o $@ t_arm32_suspend.c ../arm32_run.c ../arm32_svc.c ../hle_os.c
+$(B)/t_arm32_suspend: t_arm32_suspend.c ../arm32_run.c ../arm32_svc.c ../arm32_entry.S ../arm32.h ../hle_os.c ../hle.h ../dm.h $(GAME_H) | $(B)
+	$(CLANG) -O2 -g -Wall -Werror -Wno-unused-function -Wl,-dead_strip -I.. $(GINC) -o $@ t_arm32_suspend.c ../arm32_run.c ../arm32_svc.c ../arm32_entry.S ../hle_os.c
 $(B)/arm32_xlate: ../../tools/arm32_xlate.c ../../tools/arm32_dsp.h ../../tools/arm32_neon.h ../../tools/arm32_thumb.h ../arm32.h | $(B)
 	$(CLANG) -O2 -Wall -Werror -Wno-unused-function -I.. -o $@ $<
 $(B)/t_arm32_xlate: t_arm32_xlate.c ../arm32_entry.S ../arm32.h | $(B)
-	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -I.. -o $@ t_arm32_xlate.c ../arm32_entry.S
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -march=armv8-a+crc -I.. -o $@ t_arm32_xlate.c ../arm32_entry.S
 # A 32-bit program built from source, translated, loaded by the real loader and run. Needs a linker for 32-bit ARM: ARM32_LLVM = a folder with clang and ld.lld (the NDK's)
 .PHONY: arm32-program
 arm32-program: $(B)/t_arm32_load $(B)/arm32_xlate
