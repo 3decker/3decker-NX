@@ -3,7 +3,7 @@ area	gráficos
 kind	rendimiento
 status	en prueba
 tier	todas
-es	Cada dibujo copia menos datos cuando se usa Turnip en un Snapdragon 8 Gen 2. Otro jugador pasó de 8 a 12 imágenes por segundo en la calle del primer nivel. Nosotros no lo hemos probado todavía. Se puede quitar en los ajustes del juego.
-pt	Cada desenho copia menos dados quando se usa o Turnip em um Snapdragon 8 Gen 2. Outro jogador passou de 8 para 12 quadros por segundo na rua da primeira fase. Ainda não testamos. Dá para desligar nos ajustes do jogo.
-en	Each draw copies less data when Turnip is used on a Snapdragon 8 Gen 2. Another player went from 8 to 12 frames per second in the street of the first level. We have not tested it yet. It can be turned off in the game's settings.
+es	Hay una opción nueva en los ajustes del juego para que cada dibujo copie menos datos. Con Turnip en un Snapdragon 8 Gen 2, otro jugador pasó de 8 a 12 imágenes por segundo en la calle del primer nivel. Viene apagada hasta que la probemos en un teléfono: si no la enciendes, el juego va igual.
+pt	Há uma opção nova nos ajustes do jogo para que cada desenho copie menos dados. Com o Turnip em um Snapdragon 8 Gen 2, outro jogador passou de 8 para 12 quadros por segundo na rua da primeira fase. Ela vem desligada até a testarmos em um celular: se você não a ligar, o jogo continua igual.
+en	There is a new option in the game's settings that makes each draw copy less data. With Turnip on a Snapdragon 8 Gen 2, another player went from 8 to 12 frames per second in the street of the first level. It is off until we test it on a phone: if you do not turn it on, the game runs the same.
 source	peanuts-native #2454; vka_ubext.h; DM_VK_UB_EXTENT

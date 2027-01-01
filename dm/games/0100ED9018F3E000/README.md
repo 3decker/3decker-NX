@@ -3,7 +3,7 @@
 > **3decker-NX:** profile from [boomerkuigi's fork of davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/d08b3a48/kits/0100ED9018F3E000) (d08b3a48, by boomerkuigi; GPL-3.0-only), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: OnePlus 13s (Adreno 830), Turnip Gen8 V41: 27 minutes at 30 fps and 10 minutes with the 60 fps cap, no crash.
 >
 > - Only the update 1.0.7 (`v458752`) is accepted.
-> - Short hitches are expected, and 60 fps makes the phone hot: start at 30.
+> - Short hitches are expected. The app starts it at 60 fps, which makes the phone hot: 30 can be chosen in the game's settings.
 
 Update `v458752` (display 1.0.7) over the base game, SDK 16.2.6. **Unity 2021.3.32f1** IL2CPP game, published by 505 Games, on **NVN**
 with CRIWARE (Unity's own FMOD is in `main` as well). Modules `main`, `subsdk0` (`NintendoSDK_movie`) and `sdk`.

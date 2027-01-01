@@ -3,7 +3,7 @@ kind	nuevo
 status	en prueba
 tier	todas
 reports	816
-es	Ya se puede preparar desde la app, con la actualización 1.0.7. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Puede dar tirones cortos, y a 60 FPS el teléfono se calienta: empieza a 30.
-pt	Já pode ser preparado pelo app, com a atualização 1.0.7. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Pode dar pequenos engasgos, e a 60 FPS o celular esquenta: comece a 30.
-en	It can now be prepared in the app, with update 1.0.7. We have not tested it on a phone yet: tell us how it goes with «Report this game». Short hitches are expected, and 60 fps makes the phone hot: start at 30.
+es	Ya se puede preparar desde la app, con la actualización 1.0.7. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Puede dar tirones cortos. Empieza a 60 FPS: si el teléfono se calienta, puedes elegir 30 en los ajustes del juego.
+pt	Já pode ser preparado pelo app, com a atualização 1.0.7. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Pode dar pequenos engasgos. Começa a 60 FPS: se o celular esquentar, você pode escolher 30 nos ajustes do jogo.
+en	It can now be prepared in the app, with update 1.0.7. We have not tested it on a phone yet: tell us how it goes with «Report this game». Short hitches are expected. It starts at 60 fps: if the phone gets hot, you can choose 30 in the game's settings.
 source	davdxpx/peanuts-kits d08b3a48 (GPL-3.0-only)

@@ -48,7 +48,7 @@ So the heaviest views stay under 30 whatever the resolution or detail, and the l
 
 ## Uniform buffers (3decker-NX)
 
-The game binds 64 KiB for every uniform buffer and its shaders read a few hundred bytes of each. With `DM_VK_UB_EXTENT` (`option` and `recommend` in `game.tsv`, on for the Adreno 740 with Turnip) only those are copied: [Uniform buffers of 64 KiB copied for shaders that read a few hundred bytes](../../../peanuts-docs/reference/rendering.md#uniform-buffers-of-64-kib-copied-for-shaders-that-read-a-few-hundred-bytes-android). A player's run on an AYN Odin 2 (Turnip 27.0.0-R2), at the street where Level 1 starts: 8.1 fps without, 12.5 with, the replay's CPU 116 and 70 ms, 30 minutes without a fault. Not run here. To compare: that view, standing still, with the option on and off.
+The game binds 64 KiB for every uniform buffer and its shaders read a few hundred bytes of each. With `DM_VK_UB_EXTENT` (an `option` in `game.tsv`, off on every phone until we have run it on one; the player can turn it on in the game's settings) only those are copied: [Uniform buffers of 64 KiB copied for shaders that read a few hundred bytes](../../../peanuts-docs/reference/rendering.md#uniform-buffers-of-64-kib-copied-for-shaders-that-read-a-few-hundred-bytes-android). A player's run on an AYN Odin 2 (Turnip 27.0.0-R2), at the street where Level 1 starts: 8.1 fps without, 12.5 with, the replay's CPU 116 and 70 ms, 30 minutes without a fault. Not run here. To compare: that view, standing still, with the option on and off.
 
 ## Builds
 

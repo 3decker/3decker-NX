@@ -501,7 +501,7 @@ OPTION_LEDGER = [   # (title ID, row, entry)
     ('0100B1A00D8CE000', 'DM_NVN_REPORT_VALUE_TS', {'class': 'repair', 'what': "value reports (nvnCommandBufferReportValue) also carry the GPU time at +8, as a timestamp counter report lays it out (hle_nvn.c, nvn_gpu_ts.h)",
      'why': "the game times its GPU work as [end+8] - [start+8] of two value reports and its dynamic resolution reads 0 ms without it, so it never lowers its resolution (README.md, Dynamic resolution and game clock); recommended on every phone",
      'retire': "value reports carry the GPU time at +8 for every game (DM_NVN_REPORT_VALUE_TS on by default once no profile packs value reports 4 bytes apart); the option and recommend rows go then"}),
-    ('0100B1A00D8CE000', 'DM_VK_UB_EXTENT', {'class': 'repair', 'what': "shadows of uniform buffers hold only the bytes the shader reads (vka_draw.c ub_clamp), recommended on the Adreno 740 with Turnip",
+    ('0100B1A00D8CE000', 'DM_VK_UB_EXTENT', {'class': 'repair', 'what': "shadows of uniform buffers hold only the bytes the shader reads (vka_draw.c ub_clamp), an option, off until a phone run",
      'why': "the game binds 64 KiB for each and updates them inline in every pass; measured by others at 8.1 to 12.5 fps (from peanuts-native #2454; untested here)",
      'retire': "the extent is the rule for every game, once phone runs show it"}),
     ('0100B1A00D8CE000', 'DM_VK_NO_OCCLUSION', {'class': 'choice', 'what': 'occlusion queries off: every samples-passed report writes 1 (vka_exec.c oq_on, DM_VK_OCCLUSION=0)',
