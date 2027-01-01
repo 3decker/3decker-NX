@@ -877,6 +877,8 @@ final class NewLines {
         "When the phone gets hot",
         "Where does it look wrong?",
         "Wii U: the last log was not kept:",
+        "Wii U: the saves before this engine:",
+        "Wii U: the saves were not copied:",
         "Without your file names, folders or keys.",
         "Xbox 360 on this phone: %s (%s, %s, %s MB)",
         "YabaSanshiro 3.4.2 848ad362e9",

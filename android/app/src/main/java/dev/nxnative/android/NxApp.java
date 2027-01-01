@@ -9,6 +9,7 @@ public final class NxApp extends Application {
         super.attachBaseContext(base);
         ConsoleDrivers.atStart(this);
         GcGameFixes.atStart(this);   // 3DECKER-NX: Dolphin's process only
+        WiiU.copyFirst(this);   // 3DECKER-NX: Cemu's processes only, before Cemu opens the saves; nothing with the engine of today
         WiiU.keepLog(this);   // 3DECKER-NX: Cemu's processes only, before Cemu empties its log
     }
 
