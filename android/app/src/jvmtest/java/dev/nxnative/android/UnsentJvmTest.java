@@ -67,6 +67,19 @@ public final class UnsentJvmTest {
         Files.write(place.toPath(), new byte[1]);
         try { Unsent.keep(new File(place, "x"), Feedback.Kind.CRASH, "t", "r", "", null, 0, T, false); check(false, "no place"); } catch (java.io.IOException e) { n++; }
 
+        // one kept by an older version, with the amiibo's ID and UID, a made-up name and a made-up nickname: offered and sent without them, the rest as it was; once sent it goes
+        File old = new File(a[0], "older");
+        String placed = "[dm] amiibo: 0102030405060702-04a1b2c3d4e5f6 placed (the game was searching); game data on it: 0a0b0c0d", named = "I 3decker: amiibo: Nubecita77 placed (azul) placed (found)";
+        Unsent.keep(old, Feedback.Kind.CRASH, "t", "format: 1\ncrash_line: " + placed, "", "[dm] before\n" + placed + "\n" + named + "\n[dm] amiibo: area 0a0b0c0d opened", 0, T, false);
+        check(new String(Files.readAllBytes(old.listFiles()[0].toPath()), StandardCharsets.UTF_8).contains("0102030405060702"), "kept with it, as an older version did");
+        Unsent.One m = Unsent.list(old, T + 1).get(0);
+        String go = Feedback.sendBody(Feedback.Kind.CRASH, m.title, m.report, m.what, m.log, m.cont);
+        for (String w : new String[] {"0102030405060702", "04a1b2c3d4e5f6", "Nubecita77", "azul"}) check(!go.contains(w), "which amiibo stays on the phone: " + w);
+        check(m.log.equals("[dm] before\n[dm] amiibo: <amiibo> placed (the game was searching); game data on it: 0a0b0c0d\nI 3decker: amiibo: <amiibo> placed (found)\n[dm] amiibo: area 0a0b0c0d opened"), m.log);
+        check(m.report.equals("format: 1\ncrash_line: [dm] amiibo: <amiibo> placed (the game was searching); game data on it: 0a0b0c0d"), m.report);
+        Unsent.forget(old, m.title, m.report, m.what, T + 1);
+        check(old.list().length == 0, "sent: gone");
+
         // the smaller log a Send asks for
         String part = Unsent.part(log, 16_000);
         check(part.length() <= 16_000 && part.length() > 12_000 && log.startsWith(part.substring(0, 3000)) && log.endsWith(part.substring(part.length() - 11_000)) && Unsent.part("x", 5).equals("x") && Unsent.part(null, 5) == null, "a smaller part");
