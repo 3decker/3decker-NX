@@ -63,7 +63,7 @@ class Exchange:
         up = lambda p: p.rsplit('/', 1)[0] if '/' in p else 'save/..'
         for what in ('edit', 'mixed', 'edit2', 'mixed2'):
             with self.subTest(what):
-                t = self.trace(what); x = t.index(('swap', 'save.new')); self.assertEqual(t[x + 1:x + 3], [('swap', 'save'), ('sync', 'save/..')])
+                t = self.trace(what); x = t.index(('swap', 'save')); self.assertEqual(t[x + 1:x + 3], [('swap', 'save.new'), ('sync', 'save/..')])   # the save named first: the phone's USB service drops the second name
                 last = lambda path: max((i for i, e in enumerate(t[:x]) if e == ('sync', path)), default=-1); there = {}
                 for i, (w, p) in enumerate(t[:x]):
                     if w == 'sync' or not p.startswith('save.new/') or p in ('save.new/a', 'save.new/b') and ('swap', p) in t: continue   # (the two folders the storage is asked with)
@@ -84,6 +84,9 @@ class WholeCopies(SaveRoot):
     ENV = {}
     ORDERED = ()   # (of a whole copy, hle_fs.c syncs it)
     test_a_commit_copies_only_what_changed = test_a_commit_syncs_only_what_it_changed = None
+
+    def test_the_exchange_names_the_save_first(self):
+        t = self.trace('edit'); self.assertEqual([p for w, p in t if w == 'swap' and p in ('save', 'save.new')], ['save', 'save.new'] if self.ENV.get('EXCHANGE') else [])
 
 
 @unittest.skipUnless(shutil.which('cc') and sys.platform == 'linux', 'renameat2 is Linux\'s')

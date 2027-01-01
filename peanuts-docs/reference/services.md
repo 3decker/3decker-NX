@@ -345,6 +345,14 @@ Most service calls can be found before they crash, before the first boot or the 
 - **Fix** (`plat_android.c` of both engines): an ACL is never copied (`acl_name`: a new entry takes its folder's), and a folder's mode is set only when it differs (`dir_mode`). A save written before keeps what it has until the game writes the file again; its subfolders keep their group. `DM_SAVE_DELTA=1` uses the kept version only while its folders hand on the group (`plat_save_grouped`).
 - **Check:** `t_fs_group` of both engines, as root or as a user with a second group: it fails on 2.1.4 (Switch 1) and with `DM_SAVE_DELTA=1` before this (Switch 2). Not run on a phone yet.
 
+### A Switch 2 save that is not listed over USB (Android)
+
+- **Symptom:** a PC over USB sees `<save>.work` and the `.lock` of a save in the app's folder and not the save, after the game has saved. Its group is right, and the app and `adb` see it.
+- **Cause:** the phone's USB service keeps its own list. After a `RENAME_EXCHANGE` the name given first stays in it, and the one given second is dropped. `plat_rename_swap` gave `.new` first. Seen with plain folders on a phone: three exchanges in a row with the save first kept it listed, each time with its present content.
+- **Fix:** the save is given first. An exchange is the same either way on the disk: one step, no marker, and neither the start after a forced close nor the recovery looks at the order. The name dropped is `.new`, which is deleted or read by nobody else. In a reclone it is `.work` that stays listed and `.re` that goes.
+- **Not affected:** the Switch 1 engine and shared storage without an exchange, where files are renamed one by one.
+- **Check:** `test_save_root.py` (`test_the_exchange_names_the_save_first`). The engine's own exchange has not been run on a phone since.
+
 ### Save data size queries
 
 - **Symptom:** SIGSEGV at address 0 in `nn::fs::GetSaveDataSizeMax`, about 13 minutes into a new game.

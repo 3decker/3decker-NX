@@ -747,7 +747,9 @@ static int swap_apply(const char *a, const char *b, int stage1) {
     unlink(m2); swap_dir_sync(b); return 0;
 }
 int plat_rename_swap(const char *a, const char *b) {
-    if (!syscall(SYS_renameat2, AT_FDCWD, a, AT_FDCWD, b, 2 /* RENAME_EXCHANGE */)) return 0;
+    // b, the name that stays, is given first: the disk ends up the same, but the phone's USB service goes by what the kernel tells of each of the two renames, keeps the first name in its
+    // list and drops the second. Given second, the save was not shown to a PC any more
+    if (!syscall(SYS_renameat2, AT_FDCWD, b, AT_FDCWD, a, 2 /* RENAME_EXCHANGE */)) return 0;
     if (errno != EINVAL && errno != ENOSYS && errno != EXDEV && errno != ENOTSUP) return -1;
     char m1[4200]; if (snprintf(m1, sizeof m1, "%s.pend1", b) >= (int)sizeof m1) { errno = ENAMETOOLONG; return -1; }
     // 3DECKER-NX: a save the game emptied has no file in its new version, which recovery takes for one whose stage 2 was done: a stop in stage 1 then left the old save in part.

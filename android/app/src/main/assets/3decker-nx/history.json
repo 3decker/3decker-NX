@@ -5490,6 +5490,25 @@
    "area": "app"
   },
   {
+   "id": "2.1.6-partidas-switch-2-visibles-en-el-pc",
+   "version": "2.1.6",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La carpeta de la partida ya no debería desaparecer de la lista que ve la PC por USB después de guardar. La partida nunca se perdió: solo no salía en la lista. Aún no lo hemos probado en un teléfono.",
+    "pt": "A pasta do save não deve mais sumir da lista que o PC vê por USB depois de salvar. O save nunca se perdeu: só não aparecia na lista. Ainda não testamos em um celular.",
+    "en": "The save's folder should no longer vanish from the list a PC sees over USB after saving. The save was never lost: it was only missing from the list. Not tested on a phone yet."
+   },
+   "area": "partidas"
+  },
+  {
    "id": "2.1.6-partidas-copiar-al-pc",
    "version": "2.1.6",
    "date": "-",
