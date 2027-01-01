@@ -1318,6 +1318,25 @@ static void game_missed_held(const char *path) {   // under PATH_LOCK
 }
 static Result game_missed(const char *path, Result r) { if (r == RES_PATH_NOT_FOUND) { PATH_LOCK(); game_missed_held(path); } return r; }
 static Result fs_missed(const char *path, Result r) { if (r == RES_PATH_NOT_FOUND) game_missed_held(path); return r; }   // under PATH_LOCK
+// 3DECKER-NX: a file of the save that refuses to be opened (EACCES, EPERM). One put back from a copy can come without its owner's write permission, and every copy made of it keeps that:
+// a console has no such thing, and a game that cannot open its own save stops (Castlevania: Belmont's Curse, reports #7523 and #5813). The permission is given back; where the file is not
+// this app's, a copy of it takes its place. The descriptor, or -1 with the first errno after a line with what the next report needs (never the path)
+static int open_own_again(const char *hp, int how) {
+    int e = errno; struct stat st; if (e != EACCES && e != EPERM) return -1;
+    if (lstat(hp, &st)) { LOG("fs: a file the game keeps cannot be opened (errno %d) nor looked at (errno %d)", e, errno); errno = e; return -1; }
+    if (!S_ISREG(st.st_mode)) { errno = e; return -1; }
+    int mine = st.st_uid == geteuid(), fd = -1; const char *did = "its permission given back";
+    if (!chmod(hp, (st.st_mode & 07777) | 0600)) fd = open(hp, how);
+    char t[1100]; const char *s = strrchr(hp, '/');
+    if (fd < 0 && s && snprintf(t, sizeof t, "%.*s/.dm-own", (int)(s - hp), hp) < (int)sizeof t) {
+        unlink(t); did = "a copy put in its place";
+        if (!plat_clone_tree(hp, t) && !chmod(t, (st.st_mode & 07777) | 0600) && !rename(t, hp)) fd = open(hp, how);
+        else unlink(t);
+    }
+    LOG("fs: a file the game keeps could not be opened (errno %d, mode %o, %s, its folder %s new files): %s", e, (unsigned)(st.st_mode & 07777), mine ? "this app's" : "not this app's",
+        folder_takes_files(hp) ? "takes" : "does not take", fd >= 0 ? did : "still refused");
+    errno = e; return fd;
+}
 HLE_FORCE("_ZN2nn2fs8OpenFileEPNS0_10FileHandleEPKci", "fsp-srv → open(2)", Result, h_fs_OpenFile, uint64_t *out, const char *path, int mode) { dm_thread_service_request();
     pthread_once(&g_fslog_once, fslog_init);
     int mi; int64_t k; uint64_t fst0 = now_ns();
@@ -1349,6 +1368,7 @@ HLE_FORCE("_ZN2nn2fs8OpenFileEPNS0_10FileHandleEPKci", "fsp-srv → open(2)", Re
     if (!host_path_ex(path, hp, sizeof hp, &ro, 0)) { if (w) save_change_failed(hp); return fs_missed(path, err_res("path", path)); }
     if (w) RW();
     int fd = open(hp, (mode & (MODE_WRITE | MODE_APPEND)) ? ((mode & MODE_READ) ? O_RDWR : O_WRONLY) : O_RDONLY);
+    if (fd < 0 && !ro) fd = open_own_again(hp, w ? ((mode & MODE_READ) ? O_RDWR : O_WRONLY) : O_RDONLY);   // 3DECKER-NX
     if (fd < 0) { if (w) save_change_failed(hp); return fs_missed(path, err_res("open", hp)); }
     struct stat st; fstat(fd, &st);
     if (S_ISDIR(st.st_mode)) { close(fd); return RES_PATH_NOT_FOUND; }
