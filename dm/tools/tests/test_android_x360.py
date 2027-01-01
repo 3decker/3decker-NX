@@ -47,7 +47,7 @@ class OnItsOwn(unittest.TestCase):
         small = read(NX / 'Small.java')
         self.assertIn('if (X360.present()) l.add(X360.ROW);', small)
         self.assertIn('X360.present() && request ==', small)
-        self.assertEqual(small.count('X360.ROW'), 2)
+        self.assertEqual(small.count('X360.ROW'), 3)   # the third is row(): only its symbol and color
         self.assertIn('case SmallFiles.X360: return X360.present();', read(NX / 'AllGamesActivity.java'))
         self.assertIn('x360 = X360.CONSOLE.equals(in.getStringExtra("console")) && X360.present();', read(SRC / 'gba' / PKG / 'GbaActivity.java'))
 
