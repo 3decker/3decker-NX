@@ -6,7 +6,7 @@ PlayStation 2 games on ARMSX2's libretro core, built from source, on the Game Bo
 An APK has the console when its row in [new_consoles.tsv](../app/new_consoles.tsv) says `yes` (`-PnxPs2=true` or `false` goes over it for one build) and the AAR is here, beside android/gbalib's and android/ps1lib's
 (`BuildConfig.NX_PS2`). Each console of that list is turned on or off alone, and taking one out leaves its folder and its saves in the app's storage. Without that the AAR is not packed even when it is here, and no list of the app names the console.
 
-Status: the library builds and links. On a PC, with a console's BIOS, God of War II ran on the same core's arm64 code: menu, opening scene and first level, with picture and sound. **Not run on a phone yet.**
+Status: the library builds and links. On a PC a game ran on the same core's arm64 code: menu, opening scene and first level, with picture and sound. **Not run on a phone yet.**
 
 arm64 only, Android 10 and up, OpenGL ES 3.1 or later.
 
