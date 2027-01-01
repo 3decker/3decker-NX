@@ -64,6 +64,8 @@ final class WorksNow {
 
     private static Feedback.Kind kind(Form f) { return ReportList.kind(f.e, f.answer < 0 ? "same" : ReportList.ANSWERS[f.answer]); }
 
+    private static String title(Form f, Map<String, String> facts) { return Feedback.title(kind(f), f.g.name, facts.get("gpu"), facts.get("driver"), f.stars); }
+
     /** The report's lines: follow_up and continues (the number of the first), then what every report says */
     private static String report(Form f, Map<String, String> facts) {
         Map<String, String> m = new LinkedHashMap<>();
@@ -79,7 +81,8 @@ final class WorksNow {
         FollowUp.windowIsShown();
         OpinionForm.asked(a);
         Map<String, String> facts = FeedbackFlow.facts(a, f.g);
-        java.io.File log = FeedbackFlow.lastLog(a, f.g.titleId);
+        SentLog log = SentLog.of(FeedbackFlow.lastLog(a, f.g.titleId));
+        SentLogUi logPart = new SentLogUi(a, null);
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
         box.text(t(a, ReportList.told(f.e)).replace("{}", f.g.name));
         Button[] answers = new Button[ReportList.ANSWERS.length], stars = new Button[5], send = {null};
@@ -101,7 +104,8 @@ final class WorksNow {
                 stars[i].setSelected(i == f.stars - 1);
             }
             attach.setVisibility(log != null && f.answer == 2 ? View.VISIBLE : View.GONE);   // still the same: the log of this run
-            lines.setText(report(f, facts));
+            lines.setText(dev.peanuts.ui.Lang.exact(title(f, facts) + "\n\n" + report(f, facts)));
+            logPart.show(f.answer == 2 && f.log ? log : null);
             if (send[0] != null) send[0].setEnabled(f.answer >= 0 && f.stars > 0);
         };
         for (int i = 0; i < answers.length; i++) {
@@ -136,15 +140,14 @@ final class WorksNow {
         box.group(text);
         attach.setText(t(a, "Attach the game's log (its first and last lines and some from between, without file names, folders or keys): it shows what went wrong"));
         attach.setChecked(f.log);
-        attach.setOnCheckedChangeListener((b, on) -> f.log = on);
+        attach.setOnCheckedChangeListener((b, on) -> { f.log = on; paint.run(); });
         box.group(attach);
         box.note(t(a, "It is sent as a public report on GitHub, next to your report #{}. Don't write personal data (email, phone).").replace("{}", f.e.n));
-        FeedbackFlow.fold(a, box, "See everything that is sent", lines);
+        FeedbackFlow.fold(a, box, "See everything that is sent", lines, logPart);
         dev.peanuts.ui.Sheet sh = new dev.peanuts.ui.Sheet(a);
         sh.setTitle(t(a, "Does it work now?")).setView(box);
         sh.setPositiveButton("Send", (d, w) -> {
-            Feedback.Kind k = kind(f);
-            FeedbackFlow.send(a, k, Feedback.title(k, f.g.name, facts.get("gpu"), facts.get("driver"), f.stars), report(f, facts), f.text, f.answer == 2 && f.log ? log : null, Integer.parseInt(f.e.n));
+            FeedbackFlow.send(a, kind(f), title(f, facts), report(f, facts), f.text, f.answer == 2 && f.log ? log : null, Integer.parseInt(f.e.n));
             done(a, f);   // what could not be sent offers GitHub and Save to Downloads, as every report
         });
         sh.setNegativeButton("Not now", (d, w) -> done(a, f));
