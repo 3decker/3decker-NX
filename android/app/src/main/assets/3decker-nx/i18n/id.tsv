@@ -6680,6 +6680,8 @@ There is no quick save yet.	Belum ada simpanan cepat.
 Save states are off: turn them on in this emulator's settings.	Save state sedang mati: nyalakan di pengaturan emulator ini.
 Host command overflow	Perintah di memori HP
 Keeps static command slots in host memory when they outgrow their buffer instead of jumping into a per-frame ring. Restart the game to apply.	Menyimpan daftar gambar yang tidak muat di memori HP agar tidak hilang. Mulai ulang game untuk menerapkan.
+Extra command memory	Memori tambahan untuk gambar
+Lends the game memory when a frame needs more drawing commands than it set aside, instead of letting it close. Restart the game to apply.	Meminjamkan memori ke game saat satu gambar butuh lebih banyak perintah gambar daripada yang disiapkan, agar game tidak tertutup. Mulai ulang game untuk menerapkan.
 Skip cutscenes	Lewati video cerita
 Skip every cutscene video, intro and story, straight to its level. The story continues at each cutscene's end	Melewati semua video, pembuka dan cerita, langsung ke levelnya. Cerita berlanjut dari akhir tiap adegan
 Force 1080p	Paksa 1080p

@@ -6681,6 +6681,8 @@ There is no quick save yet.	لا حفظ سريع بعد.
 Save states are off: turn them on in this emulator's settings.	الحالات المحفوظة متوقفة: فعّلها من إعدادات هذا المحاكي.
 Host command overflow	تجاوز أوامر المضيف
 Keeps static command slots in host memory when they outgrow their buffer instead of jumping into a per-frame ring. Restart the game to apply.	يبقي خانات الأوامر الثابتة في ذاكرة المضيف عندما تتجاوز مخزنها بدل القفز إلى حلقة خاصة بكل إطار. أعد تشغيل اللعبة للتطبيق.
+Extra command memory	ذاكرة أوامر إضافية
+Lends the game memory when a frame needs more drawing commands than it set aside, instead of letting it close. Restart the game to apply.	يعير اللعبة ذاكرة عندما يحتاج إطار إلى أوامر رسم أكثر مما خصصته، بدل أن تُغلق. أعد تشغيل اللعبة للتطبيق.
 Skip cutscenes	تخطي المشاهد السينمائية
 Skip every cutscene video, intro and story, straight to its level. The story continues at each cutscene's end	تخطَّ كل فيديو سينمائي ومقدمة وقصة، مباشرة إلى مرحلته. تتابع القصة عند نهاية كل مشهد
 Force 1080p	فرض 1080p

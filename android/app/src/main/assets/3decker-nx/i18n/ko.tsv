@@ -6684,6 +6684,8 @@ There is no quick save yet.	아직 빠른 저장이 없어요.
 Save states are off: turn them on in this emulator's settings.	상태 저장이 꺼져 있어요: 이 에뮬레이터 설정에서 켜세요.
 Host command overflow	호스트 명령 오버플로
 Keeps static command slots in host memory when they outgrow their buffer instead of jumping into a per-frame ring. Restart the game to apply.	정적 명령 슬롯이 버퍼보다 커지면 프레임별 링으로 넘어가지 않고 호스트 메모리에 둬요. 게임을 다시 시작하면 적용돼요.
+Extra command memory	추가 명령 메모리
+Lends the game memory when a frame needs more drawing commands than it set aside, instead of letting it close. Restart the game to apply.	한 프레임에 게임이 준비한 것보다 많은 그리기 명령이 필요하면 메모리를 빌려줘서 게임이 꺼지지 않게 해요. 게임을 다시 시작하면 적용돼요.
 Skip cutscenes	컷신 건너뛰기
 Skip every cutscene video, intro and story, straight to its level. The story continues at each cutscene's end	인트로와 스토리를 포함한 모든 컷신 영상을 건너뛰고 바로 레벨로 가요. 스토리는 각 컷신 끝에서 이어져요
 Force 1080p	1080p 강제
