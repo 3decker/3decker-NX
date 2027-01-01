@@ -34,6 +34,13 @@ public final class SwitchGamesPort {
     /** Whether Home has listed the library in this process yet: before that, list() is empty even with games (the app opened straight on All consoles) */
     public static boolean listed() { return Library.scannedOnce(); }
 
+    /** 3DECKER-NX: there are games folders this process has not listed yet: a page with list() in it is not whole. Main thread, as the two below */
+    public static boolean unlisted(android.content.Context c) { return Library.unlisted(c); }
+    /** 3DECKER-NX: the folders are being read now */
+    public static boolean listing() { return Library.listing(); }
+    /** 3DECKER-NX: has them read when nobody has and nobody does (the page is there without Home) */
+    public static void listFor(android.app.Activity a) { Library.listFor(a); }
+
     /** The cover Home shows for the game, or null when it has none loaded */
     public static Bitmap cover(String titleId) { return Library.iconNow(titleId); }
 

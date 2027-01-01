@@ -381,6 +381,7 @@ public final class HomeFront {
     }
 
     private String countWords(String k) {
+        if (ALL.equals(k) && SwitchGamesPort.unlisted(a) && HiddenConsoles.shows(a, AllGamesActivity.SWITCH)) return "";   // 3DECKER-NX: the Switch games are not in yet (libraryDrawn counts again): no number that looks whole
         int n = number(k);
         if (n == 0) return AllGamesActivity.SWITCH.equals(k) || games == null || unread.contains(k) ? "" : Lang.any(a, "No games yet");
         return Lang.pick(a, n == 1 ? "1 game" : n + " games", n == 1 ? "1 juego" : n + " juegos", n == 1 ? "1 jogo" : n + " jogos");

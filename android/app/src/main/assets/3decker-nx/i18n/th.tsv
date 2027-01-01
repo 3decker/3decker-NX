@@ -8368,3 +8368,6 @@ Installed, {}	ติดตั้งแล้ว, {}
 You ticked {}	เลือกไว้ {}
 Nothing changed. Connect to download {}.	ไม่มีอะไรเปลี่ยน เชื่อมต่ออินเทอร์เน็ตเพื่อดาวน์โหลด {}
 You free up {}. Your saves and your games stay.	คุณจะได้พื้นที่คืน {} เซฟและเกมของคุณยังอยู่
+Looking for your Switch 1 games…	กำลังหาเกม Switch 1 ของคุณ…
+Your Switch 1 games could not be listed. Open this page again to try once more.	แสดงรายการเกม Switch 1 ของคุณไม่ได้ เปิดหน้านี้อีกครั้งเพื่อลองใหม่
+A games folder could not be read: {}.	อ่านโฟลเดอร์เกมไม่ได้: {}

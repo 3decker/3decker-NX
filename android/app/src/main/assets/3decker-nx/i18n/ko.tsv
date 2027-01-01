@@ -8368,3 +8368,6 @@ Installed, {}	설치됨, {}
 You ticked {}	{}개 선택함
 Nothing changed. Connect to download {}.	바뀐 것은 없습니다. {}을(를) 다운로드하려면 인터넷에 연결하세요.
 You free up {}. Your saves and your games stay.	{}의 공간이 생깁니다. 세이브와 게임은 그대로 남습니다.
+Looking for your Switch 1 games…	Switch 1 게임 찾는 중…
+Your Switch 1 games could not be listed. Open this page again to try once more.	Switch 1 게임 목록을 불러오지 못했습니다. 다시 시도하려면 이 페이지를 다시 여세요.
+A games folder could not be read: {}.	게임 폴더를 읽을 수 없습니다: {}.

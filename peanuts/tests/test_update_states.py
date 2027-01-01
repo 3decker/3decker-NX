@@ -43,8 +43,8 @@ STANDINS = {
     'dev.nxnative.android.UpdateSavesUi': 'public class UpdateSavesUi { public static int copies; public static void beforeInstall(android.app.Activity a,String v,Runnable r){ copies++; r.run(); } }',
     'dev.peanuts.PeanutsPrefs': 'public class PeanutsPrefs { public static boolean betaUpdates(Object c){return false;} }',
     'dev.peanuts.build.ReuseCheck': 'public class ReuseCheck { public static boolean gameRunning(Object c){return false;} }',
-    'dev.peanuts.update.Install': '''final class Install { static int commits; static boolean pieces; static void whole(Object c) throws Problem { if (pieces) throw new Problem(Problem.Why.PIECES, "psp"); } interface Told { void ask(android.content.Intent i); void done(); void failed(Problem p); } static void free(Object c) throws Problem {} static void abandon(Object c){}
-      static void check(Object c, java.io.File f) throws Problem {} static void commit(Object c, java.io.File f, String s, Told t) throws Problem { commits++; }
+    'dev.peanuts.update.Install': '''final class Install { static int commits; static boolean pieces; static Told told; static void whole(Object c) throws Problem { if (pieces) throw new Problem(Problem.Why.PIECES, "psp"); } interface Told { void ask(android.content.Intent i); void done(); void failed(Problem p); } static void free(Object c) throws Problem {} static void abandon(Object c){}
+      static void check(Object c, java.io.File f) throws Problem {} static void commit(Object c, java.io.File f, String s, Told t) throws Problem { commits++; told=t; }
       static final class Part { final String name; Part(String n){name=n;} } static String last; static void commit(Object c, boolean full, java.util.List<Part> l, java.util.List<String> gone, Told t) throws Problem { last=full+""; for (Part p : l) last+=" "+p.name; commits++; } }''',
     'dev.peanuts.update.PieceStore': '''final class PieceStore { static java.util.TreeSet<String> have; static boolean inPieces(Object c){return have!=null;} static java.util.TreeSet<String> pieces(Object c){return new java.util.TreeSet<>(have);}
       static java.util.List<PieceList.Item> items(Object c, java.util.Collection<String> k, Offer o, java.io.File root, boolean small) throws java.io.IOException { java.io.File f=new java.io.File(android.content.Context.apk); return PieceList.items(k,o.pieces,java.util.Map.of(ApkDownload.sha(f,f.length(),null,()->false),f),root,small); }
@@ -124,6 +124,14 @@ public class StatesTest {
     Updates.install(a); settle(); is("all in one step", Updates.phase() + " " + Install.last + " " + Install.commits + " " + (dev.nxnative.android.UpdateSavesUi.copies - before), "INSTALLING true base.apk split_psp.apk 1 2");
     var ph = Updates.class.getDeclaredField("phase"); ph.setAccessible(true); ph.set(null, Phase.FOUND); PieceStore.have = null; Install.commits = 0; copies = dev.nxnative.android.UpdateSavesUi.copies; found(o);
     Install.pieces = false; Updates.download(a, false); settle(); Updates.install(a); settle(); is("the one APK: as before", Updates.phase() + " " + Install.commits + " " + (dev.nxnative.android.UpdateSavesUi.copies - copies), "INSTALLING 1 1");
+    // Android's question was cancelled: the download is kept, as the page says, also at the next start, which offers it without downloading; its APK is whole
+    File apk = ApkDownload.apk(new File(a.getCacheDir(), "app-update")); var tidy = Updates.class.getDeclaredMethod("tidy", android.content.Context.class); tidy.setAccessible(true);
+    Install.told.failed(new Problem(Problem.Why.ABORTED, "")); is("cancelled", Updates.phase() + " " + Updates.problem().why, "FAILED ABORTED");
+    tidy.invoke(null, a); ph.set(null, Phase.NONE); found(o); is("kept at the next start", Updates.phase() + " " + sha(apk), "READY " + o.apk.sha256);
+    Updates.install(a); settle(); is("and installs", Updates.phase() + " " + Install.commits, "INSTALLING 2"); Install.told.failed(new Problem(Problem.Why.ABORTED, ""));
+    // a newer release came meanwhile: the old one is not offered; the version in hand is that release: it goes
+    Offer v = offer("v2.1.14", "good.patch"); found(v); is("a newer one", Updates.phase() + " " + Updates.done(), "FOUND 0");
+    a.getSharedPreferences("", 0).edit().putString("installing_version", "2.1.7"); tidy.invoke(null, a); is("gone once installed", apk.exists(), false);
     System.out.println(bad == 0 ? "ok" : bad + " failed"); System.exit(bad == 0 ? 0 : 1);
   }
 }

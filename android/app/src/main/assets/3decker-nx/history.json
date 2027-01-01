@@ -5491,6 +5491,23 @@
    "area": "app"
   },
   {
+   "id": "2.1.8-todas-las-consolas-lista-completa",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En «Todas las consolas», podían faltar los juegos de Switch 1 si Android cerraba la app mientras jugabas a otra consola. Ahora la página los busca sola y avisa mientras la lista no está completa. También avisa si no puede leer una carpeta de juegos. No se borraba ningún juego ni partida. No lo hemos probado en un teléfono.",
+    "pt": "Em «Todos os consoles», podiam faltar os jogos de Switch 1 se o Android fechasse o app enquanto você jogava em outro console. Agora a página os procura sozinha e avisa enquanto a lista não está completa. Também avisa se não consegue ler uma pasta de jogos. Nenhum jogo nem save era apagado. Ainda não testamos em um celular.",
+    "en": "In \"All consoles\", Switch 1 games could be missing if Android closed the app while you played on another console. The page now looks for them by itself and says so while the list is not complete. It also says when it cannot read a games folder. No game or save was deleted. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.8-tmnt-video-inicio",
    "version": "2.1.8",
    "date": "-",

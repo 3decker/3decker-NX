@@ -486,37 +486,55 @@ public final class AllGamesActivity extends Activity {
 
     private boolean scanned;
     private boolean scannedOnce;   // the first scan's games are in items: before that no console has any, and the search box's render can come first
-    private volatile boolean switchListed, waiting;
+    private boolean switchListed, waiting;   // main thread: items has the Switch games; a wait for them runs
+    private Set<String> unread = new HashSet<>();   // the consoles whose folder the last scan could not read
+    private int scans, shownScan;   // main thread: the scans started, and the one items came from: two can run at once, and an older one that ends last is not shown
 
     /**
-     * The app opened straight on this page (Open on All consoles): Home lists the Switch games a moment after. Waits for that list (up to a minute), then scans
-     * again; the covers Home loads after its list are asked for again for a little while
+     * This page shows before this process has listed the Switch games: the app opened straight on it (Open on All consoles), or Android ended the app while a game
+     * played and brought back only this page, where no Home lists them. They are listed from here when nobody does; then the page scans again, and the covers that
+     * come after the list are asked for for a little while
      */
     private void waitForSwitch() {
-        if (waiting) return;
+        if (waiting || !SwitchGamesPort.listed() && !SwitchGamesPort.unlisted(this)) return;
         waiting = true;
-        new Thread(() -> {
-            try {
-                for (int i = 0; i < 240 && !gone && !SwitchGamesPort.listed(); i++) Thread.sleep(250);
-                if (gone || !SwitchGamesPort.listed()) return;
-                runOnUiThread(() -> { if (!gone) scan(); });
-                for (int i = 0; i < 20 && !gone; i++) {   // Home's covers come after its list
-                    Thread.sleep(1000);
-                    runOnUiThread(() -> {
-                        if (gone) return;
-                        for (Item it : items) {
-                            if (it.sw == null || it.picture != null) continue;
-                            it.picture = SwitchGamesPort.cover(it.sw.titleId);
-                            Tile t = tiles.get(it.key);
-                            if (t != null && it.picture != null) t.show(it);
-                        }
-                    });
-                }
-            } catch (InterruptedException ignored) {
-            } finally {
-                waiting = false;
+        SwitchGamesPort.listFor(this);
+        switchLook.run();
+    }
+
+    private final Runnable switchLook = new Runnable() {
+        @Override public void run() {
+            if (gone) return;
+            if (!SwitchGamesPort.listed() && SwitchGamesPort.listing()) { grid.postDelayed(this, 250); return; }   // as long as it takes
+            waiting = false;
+            if (SwitchGamesPort.listed()) { scan(); lateCovers(20); } else render();   // it failed: the page says so, and asks again when it is opened or comes back
+        }
+    };
+
+    private void lateCovers(int left) {
+        grid.postDelayed(() -> {
+            if (gone) return;
+            for (Item it : items) {
+                if (it.sw == null || it.picture != null) continue;
+                it.picture = SwitchGamesPort.cover(it.sw.titleId);
+                Tile t = tiles.get(it.key);
+                if (t != null && it.picture != null) t.show(it);
             }
-        }, "all-games-switch").start();
+            if (left > 1) lateCovers(left - 1);
+        }, 1000);
+    }
+
+    /** What the games of a chip (null: All) still lack, in words; null when they are whole */
+    private String missing(String of) {
+        if (!scannedOnce) return null;
+        boolean many = of == null || FAVORITES.equals(of);
+        List<String> out = new ArrayList<>();
+        if ((many || SWITCH.equals(of)) && !switchListed && (SwitchGamesPort.listed() || SwitchGamesPort.unlisted(this)) && HiddenConsoles.shows(this, SWITCH))   // listed: the scan that brings them is on its way
+            out.add(Lang.any(this, waiting || SwitchGamesPort.listed() ? "Looking for your Switch 1 games…" : "Your Switch 1 games could not be listed. Open this page again to try once more."));
+        List<String> not = new ArrayList<>();
+        for (String k : consoleOrder(this)) if (unread.contains(k) && (many || k.equals(of)) && HiddenConsoles.shows(this, k)) not.add(consoleLabel(k));
+        if (!not.isEmpty()) out.add(Lang.format(this, "A games folder could not be read: {}.", String.join(", ", not)));
+        return out.isEmpty() ? null : String.join(" ", out);
     }
 
     // ---- 3DECKER-NX: a Switch 2 game whose preparation ends while this page shows (the module's FinishedJobs writes its list in this process) ----
@@ -563,12 +581,14 @@ public final class AllGamesActivity extends Activity {
 
     /** The games, read on a thread: Home's Switch titles, then each emulator's */
     private void scan() {
+        int mine = ++scans;
+        boolean switches = SwitchGamesPort.listed();   // read here, with their list: both are the main thread's
+        List<SwitchGamesPort.Entry> home = SwitchGamesPort.list();
         new Thread(() -> {
             android.content.Context c = getApplicationContext();
-            switchListed = SwitchGamesPort.listed();
             List<Item> found = new ArrayList<>();
             Map<String, dev.peanuts.launch.PlayLedger.Entry> sw = dev.peanuts.launch.PlayTime.all(c);
-            for (SwitchGamesPort.Entry e : SwitchGamesPort.list()) {
+            for (SwitchGamesPort.Entry e : home) {
                 Item it = new Item(e);
                 dev.peanuts.launch.PlayLedger.Entry p = sw.get(e.titleId.toUpperCase(Locale.ROOT));
                 if (p != null) { it.ms = p.ms; it.last = p.last; }
@@ -595,9 +615,9 @@ public final class AllGamesActivity extends Activity {
                 found.add(it);
             }
             Map<String, AllGamesPlay.Entry> other = AllGamesPlay.all(c);
-            Set<String> unread = new HashSet<>();
-            List<OtherGames.Game> others = OtherGames.scan(c, unread);
-            HiddenConsoles.read(c, s2, others, unread);
+            Set<String> not = new HashSet<>();
+            List<OtherGames.Game> others = OtherGames.scan(c, not);
+            HiddenConsoles.read(c, s2, others, not);
             for (OtherGames.Game g : others) {
                 Item it = new Item(g);
                 AllGamesPlay.Entry p = other.get(it.key);
@@ -606,7 +626,11 @@ public final class AllGamesActivity extends Activity {
             }
             Set<String> hidden = reporting() ? new HashSet<>() : HiddenConsoles.of(c);   // Consoles to show; every game can still be reported
             runOnUiThread(() -> {
-                if (gone) return;
+                if (gone || mine < shownScan) return;
+                shownScan = mine;
+                switchListed = switches;
+                unread = not;
+                if (!switches) waitForSwitch();   // before the drawing, which says what is still looked for
                 found.removeIf(it -> hidden.contains(it.console) && !it.console.equals(filter));   // a page opened on a hidden console (a shortcut, its folders) shows it
                 Map<String, Item> before = new HashMap<>();
                 for (Item it : items) before.put(it.key, it);
@@ -628,7 +652,6 @@ public final class AllGamesActivity extends Activity {
                 String tapped = scanned ? null : getIntent().getStringExtra(PAGE);   // and a tap there
                 if (tapped != null) for (Item it : items) if (it.key.equals(tapped)) { tapPage(it); break; }
                 scanned = true;
-                if (!switchListed) waitForSwitch();
             });
         }, "all-games-scan").start();
     }
@@ -722,7 +745,7 @@ public final class AllGamesActivity extends Activity {
     private void render() {
         // the chips: All, then each console that has a game
         chips.removeAllViews();
-        chip(Lang.pick(this, "All", "Todos", "Todos"), null, items.size());
+        chip(Lang.pick(this, "All", "Todos", "Todos"), null, items.size());   // a list that is not whole says so below (missing)
         int favs = 0;
         for (Item it : items) if (favorites.contains(it.key)) favs++;
         if (favs > 0) chip(Lang.pick(this, "★ Favorites", "★ Favoritos", "★ Favoritos"), FAVORITES, favs);
@@ -731,12 +754,13 @@ public final class AllGamesActivity extends Activity {
             for (Item it : items) if (it.console.equals(k)) n++;
             if (n > 0) chip(consoleLabel(k), k, n);
         }
-        if (scannedOnce && filter != null) { boolean any = false; for (Item it : items) if (in(it)) any = true; if (!any) filter = null; }
+        if (scannedOnce && filter != null) { boolean any = false; for (Item it : items) if (in(it)) any = true; if (!any && missing(filter) == null) filter = null; }   // 3DECKER-NX: not while its games are still looked for or its folder cannot be read
         folderBar();
         List<Item> shown = new ArrayList<>();
         for (Item it : items) if (in(it) && (query.isEmpty() || fold(it.name).contains(query))) shown.add(it);
         sortButton.setContentDescription(Lang.any(this, "Sort") + ": " + Lang.any(this, GameOrder.LABELS[recent(this) ? 0 : 1]));
-        summary.setText(items.isEmpty()
+        String lack = missing(filter);
+        String words = lack != null && shown.isEmpty() && query.isEmpty() ? lack : items.isEmpty()
                 ? !HiddenConsoles.of(this).isEmpty() ? Lang.any(this, "No games on the consoles you show. Turn others on in Consoles to show, below.")
                 : (Sega.present() || Ps1.present() || Psp.present() || Dc.present() ? Lang.any(this, "No games yet. Switch games show once Home has listed them; GameCube, Wii, Wii U and 3DS games once their folder is added in each console; Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega, PlayStation, PSP and Dreamcast games once their folder is added below.")
                         : Nes.present() || Snes.present() ? Lang.any(this, "No games yet. Switch games show once Home has listed them; GameCube, Wii, Wii U and 3DS games once their folder is added in each console; Game Boy, Nintendo DS, Nintendo 64, NES and Super Nintendo games once their folder is added below.")
@@ -746,7 +770,8 @@ public final class AllGamesActivity extends Activity {
                         : "No games yet. Switch games show once Home has listed them; GameCube, Wii, Wii U and 3DS games once their folder is added in each console.")
                         + (Small.present() ? "\n" + Lang.format(this, "Also played here once their folder is added below: {}.", Small.words()) : "")
                 : shown.isEmpty() ? (es() ? "Ningún juego con ese nombre" : "No game by that name")
-                : shown.size() + Lang.pick(this, shown.size() == 1 ? " game" : " games", shown.size() == 1 ? " juego" : " juegos", shown.size() == 1 ? " jogo" : " jogos"));
+                : shown.size() + Lang.pick(this, shown.size() == 1 ? " game" : " games", shown.size() == 1 ? " juego" : " juegos", shown.size() == 1 ? " jogo" : " jogos");
+        summary.setText(lack == null || words.equals(lack) ? words : words + " · " + lack);
         // the grid: as many columns as fit, about 150 dp each
         grid.removeAllViews();
         tiles.clear();

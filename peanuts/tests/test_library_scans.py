@@ -17,13 +17,13 @@ LIBRARY = REPO / 'android/app/src/main/java/dev/peanuts/ui/Library.java'
 
 HEAD = r'''
 import java.io.File; import java.util.*; import java.util.concurrent.*;
-class Activity {}
+class Activity extends android.content.Context {}
 class Bitmap {}
-class android { static class util { static class Log { static void w(String t, String s) {} } } }
+class android { static class content { static class Context {} } static class util { static class Log { static void w(String t, String s) {} } } }
 class dev { static class peanuts { static class ctl { static class Ctl { static void libraryChanged() {} } } static class launch { static class FrontendFolder { static void changed(Activity a) {} } } }
     static class nxnative { static class android { static class HomeFront { static void gamesFound(Activity a) {} } static class Compat { static boolean access = true; static boolean allFiles() { return access; } }
         static class GamePagePort { static void cleared(Activity a, String id) { System.out.println("page drawn again"); } } } } }
-class PeanutsPrefs { static String gameDir(Activity a) { return "games"; } static boolean setupDone(Activity a) { return true; } static File iconsDir(Activity a) { return new File("none"); } }
+class PeanutsPrefs { static String dir = "games"; static String gameDir(Object a) { return dir; } static boolean setupDone(Activity a) { return true; } static File iconsDir(Activity a) { return new File("none"); } }
 class LogoSpark { static class Scan { static void start(Object o) {} static void stop() {} } }
 class PackImportUi { static void scanned(Activity a) {} }
 class LibrarySettings { static void scanned() {} }
@@ -81,6 +81,14 @@ public class Library {
     public static void main(String[] x) throws Exception {
         List<String> folder = LibraryScanner.folder; folder.add("One");
         if (x[0].equals("access")) { dev.nxnative.android.Compat.access = false; Activity a = open(); resumed(a); say(); resumed(a); say(); dev.nxnative.android.Compat.access = true; resumed(a); say(); resumed(a); say(); return; }
+        if (x[0].startsWith("page")) {   // a page of the app without Home
+            Activity p = new Activity(); if (x[0].contains("none")) PeanutsPrefs.dir = null; if (x[0].contains("fails")) LibraryScanner.broken = true;
+            hold(); listFor(p); listFor(p); System.out.println(unlisted(null) + " " + listing());
+            if (x[0].contains("home")) { started(1); open(); }
+            go(); say(); System.out.println(unlisted(null) + " " + lastTitles.size());
+            if (x[0].contains("fails")) { listFor(p); say(); System.out.println(unlisted(null) + " " + lastTitles.size()); }
+            listFor(p); say(); if (!x[0].contains("none")) { open(); say(); open(); say(); } return;
+        }
         if (x[0].equals("first")) { hold(); open(); started(1); open(); go(); say(); return; }   // made again during the app's first scan
         Activity a = open(); say();
         if (x[0].equals("late failure")) {   // what follows the titles fails, when the next scan runs already
@@ -110,6 +118,7 @@ def cuts(src):
     out = re.search(r'    private (?:static )?boolean scanning;[^\n]*\n', src)[0]
     if 'static void resumed(' in src:
         out += between(src, '    private static boolean hadAccess', '    /** MainActivity.onResumeViews')
+    out += between(src, '    /** 3DECKER-NX: the folders are being read now. Main thread */', '    /** Home asks for All files access')
     out += between(src, '    private static String cleared;', '    /** A game the scan found: its name')
     out += between(src, scan, '    /**\n     * The lightweight half of')
     return out, next(ln for ln in between(src, 'void fill(Activity a', '    /** Returning from a game page').split('\n') if '!everScanned' in ln)
@@ -133,6 +142,19 @@ class LibraryScans(unittest.TestCase):
         self.assertEqual(r.stdout.splitlines(), list(want))
 
     START = 'games 1, scans 1, at once 1'
+
+    def test_a_page_without_home_has_the_folders_read(self):
+        """Once, and the Home that comes later reads them once itself"""
+        self.play('page', 'true true', 'no Home, scans 1, at once 1', 'false 1', 'no Home, scans 1, at once 1', 'games 1, scans 2, at once 1', 'games 1, scans 2, at once 1')
+
+    def test_the_page_s_scan_ends_on_the_home_that_came(self):
+        self.play('page home', 'true true', 'games 1, scans 1, at once 1', 'false 1', 'games 1, scans 1, at once 1', 'games 1, scans 1, at once 1', 'games 1, scans 1, at once 1')
+
+    def test_the_page_s_scan_that_fails_can_be_asked_for_again(self):
+        self.play('page fails', 'true true', 'no Home, scans 1, at once 1', 'true 0', 'no Home, scans 2, at once 1', 'false 1', 'no Home, scans 2, at once 1', 'games 1, scans 3, at once 1', 'games 1, scans 3, at once 1')
+
+    def test_no_games_folder_nothing_to_list(self):
+        self.play('page none', 'false false', 'no Home, scans 0, at once 0', 'false 0', 'no Home, scans 0, at once 0')
 
     def test_asked_for_while_one_runs(self): self.play('asked', self.START, 'games 2, scans 3, at once 1')
 
