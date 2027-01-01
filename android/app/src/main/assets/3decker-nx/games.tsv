@@ -9,7 +9,7 @@ id	console	name	versions	status	why	added
 01004890117B2000	Switch 1	A Short Hike	1.9.21.1	untested	readme	1.8.5
 0100A3E010E56000	Switch 1	A-Train: All Aboard! Tourism	1.0.1	untested	readme	1.9.4
 0100F6C00641C000	Switch 1	A.O.T. 2: Final Battle	v917504	untested	readme	1.9.3
-0100A83022A22000	Switch 1	Absolum	1.1.1 1.1.2	untested	readme	1.7.1
+0100A83022A22000	Switch 1	Absolum	1.1.1 1.1.2 1.23	untested	readme	1.7.1
 0100C1300BBC6000	Switch 1	ABZU	v0	untested	readme	1.9.4
 0100EBE002B3E000	Switch 1	ACA NEOGEO METAL SLUG	1.0.2	untested	readme	1.9.4
 010086300486E000	Switch 1	ACA NEOGEO METAL SLUG 2	1.0.0	untested	readme	1.9.4
@@ -833,6 +833,7 @@ id	console	name	versions	status	why	added
 0100820013612000	Switch 1	Shady Part of Me	0.3	untested	readme	2.1.1
 010031101D400000	Switch 1	Shantae Advance: Risky Revolution	1.0.925387	untested	readme	1.9.1
 0100AE0003424000	Switch 1	Shantae: Half-Genie Hero	1.0.5	untested	readme	1.5.2
+0100ADA012370000	Switch 1	Shantae: Risky's Revenge - Director's Cut	1.01	untested	readme	2.1.5
 01005F0017566000	Switch 1	Shin chan: Me and the Professor on Summer Vacation -The Endless Seven-Day Journey-	1.0.0	untested	readme	1.5.2
 010049901D704000	Switch 1	Shin chan: Shiro and the Coal Town	1.0.1 1.0.2	untested	readme	1.8.2
 01003B0012DC2000	Switch 1	Shin Megami Tensei III Nocturne HD Remaster	1.0.3	untested	readme	1.8.2
@@ -870,6 +871,7 @@ id	console	name	versions	status	why	added
 01008F2005154000	Switch 1	South Park: The Fractured but Whole	1.05	untested	readme	1.5.3
 010095300B6A4000	Switch 1	South Park: The Stick of Truth	1.01	experimental	bring-up	1.4.5
 010043600B6A6000	Switch 1	South Park™: The Stick Of Truth™	1.0.0	untested	readme	1.7.1
+0100FC10159EC000	Switch 1	Space Marshals 3	1.0.0	untested	readme	2.1.5
 0100C8B00C4AE000	Switch 1	SpeedRunners	1.0.0	untested	readme	2.0.1
 01004CC023582000	Switch 1	SpeedRunners 2: King of Speed	1.2.0	untested	readme	2.0.1
 010042B015582000	Switch 1	Spelunker HD Deluxe	1.0.0	untested	readme	1.9.1
@@ -899,6 +901,7 @@ id	console	name	versions	status	why	added
 010089C01E9CA000	Switch 1	SteamWorld Heist II	1.5.1	untested	readme	1.7.1
 010016100A186000	Switch 1	SteamWorld Heist: Ultimate Edition	2.2.1	untested	readme	1.7.1
 01008BC024FDE000	Switch 1	STEINS;GATE RE:BOOT	1.0.3 1.0.4	profile		1.4.0-
+01007200201C8000	Switch 1	Stella of The End	1.0.0	untested	readme	2.1.5
 010008C00B2F2000	Switch 1	Steven Universe: Save the Light	1.0.2	profile		1.4.0-
 0100599012F08000	Switch 1	Steven Universe: Unleash the Light	4.0.2	profile		1.4.0-
 010025801CEA8000	Switch 1	stitch.	1.2	untested	readme	1.9.1
@@ -915,6 +918,7 @@ id	console	name	versions	status	why	added
 0100800015926000	Switch 1	Suika Game	2.4.3	untested	readme	1.7.3
 0100D3D02477A000	Switch 1	Suika Game Planet	1.0.2	untested	readme	1.8.5
 01004BD017080000	Switch 1	Suikoden I&II HD Remaster	1.0.3	profile		1.7.1
+0100273013ECA000	Switch 1	Summer Pockets REFLECTION BLUE	1.0.1	untested	readme	2.1.5
 01005A700ECF8000	Switch 1	Sunless Sea: Zubmariner Edition	1.0.0.6	untested	readme	2.1.3
 0100B87017D94000	Switch 1	SUPER BOMBERMAN R 2	1.3.1 1.3.2	untested	readme	1.8.2
 010049900F546000	Switch 1	Super Mario 3D All-Stars	1.1.4	tested	team	1.5.5
@@ -1050,6 +1054,7 @@ id	console	name	versions	status	why	added
 01001E9023920000	Switch 1	Trails in the Sky 1st Chapter (Asia)	1.0.6.1	profile		1.7.1
 01007A2027548000	Switch 1	Trails in the Sky 2nd Chapter	1.0.3 1.0.5	experimental	bring-up	1.4.0-
 0100E8B028B54000	Switch 1	Trails in the Sky 2nd Chapter (Asia)	v327680	profile		1.7.1
+0100BE500BEA2000	Switch 1	Transistor	1.0.2	untested	readme	2.1.5
 010011600C946000	Switch 1	Travis Strikes Again: No More Heroes	1.2.1	untested	readme	2.0.4
 0100E2D00FE90000	Switch 1	TRIALS of MANA (Korean version)	1.1.1	untested	readme	1.7.1
 0100CC80140F8000	Switch 1	TRIANGLE STRATEGY	1.1.1	profile		1.4.0-

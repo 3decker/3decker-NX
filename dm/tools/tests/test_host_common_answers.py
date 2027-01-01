@@ -142,7 +142,7 @@ int main(void) {
         self.assertEqual(run(code, '-pthread', '-w', '-DDM_GAME_MOVIE_VIDEO_INPUTS=0'), '4 4 4 4 4 f')
         self.assertEqual(run(code, '-pthread', '-w', '-DDM_GAME_MOVIE_VIDEO_INPUTS=10'), '4 4 4 4 10 3ff')
         self.assertLessEqual(10, int(re.search(r'#define MD_NIN_MAX (\d+)', s)[1]))   # game.py's most
-        self.assertEqual([p.parent.name for p in (REPO / 'dm/games').glob('*/game.tsv') if re.search(r'^movie_video_inputs\t', p.read_text(encoding='utf-8'), re.M)], [])
+        self.assertEqual([p.parent.name for p in (REPO / 'dm/games').glob('*/game.tsv') if re.search(r'^movie_video_inputs\t', p.read_text(encoding='utf-8'), re.M)], ['0100ADA012370000'])
 
     def test_movie_frame_rate(self):
         # the output format names the stream's frame-rate (Luca System's player divides by it) only for a game whose profile asks; every other game gets the keys it had
@@ -182,7 +182,7 @@ int main(void) {
 }'''
         self.assertEqual(run(code, '-pthread', '-DDM_GAME_MOVIE_FRAME_RATE=0'), '-1/12 -1/12 -1/12 -1/12 -1/2 ')
         self.assertEqual(run(code, '-pthread', '-DDM_GAME_MOVIE_FRAME_RATE=1'), '60/13 24/13 30/13 30/13 -1/2 ')   # 30 when Configure named none, also after a movie that did; none for sound
-        self.assertEqual(games_with('movie_frame_rate'), [])
+        self.assertEqual(games_with('movie_frame_rate'), ['0100273013ECA000', '01007200201C8000'])
 
 
 if __name__ == '__main__': unittest.main()

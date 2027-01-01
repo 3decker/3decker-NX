@@ -1214,6 +1214,11 @@ One row per profile; the notes are each profile's `README.md`.
 | [ROMANCE OF THE THREE KINGDOMS 8 REMAKE (Asia)](010019D01D736000/README.md) | `010019D01D736000` | 1.1.3 | 17.5.3 | Koei Tecmo's KTGL, NVN; profile from peanuts-kits, untested here | NVN |
 | [Pummel Party](01007BA01B9B2000/README.md) | `01007BA01B9B2000` | 1.14.1i | 16.2.4 | Unity 2021.3.30f1 IL2CPP; profile from peanuts-kits, untested here | NVN |
 | [NINJA GAIDEN 3: Razor's Edge](0100B250133B0000/README.md) | `0100B250133B0000` | 1.0.1 | 10.4.1 | Team Ninja's engine, NVN; profile from nxnative, untested here | NVN |
+| [Stella of The End](01007200201C8000/README.md) | `01007200201C8000` | 1.0.0 | 18.3.2 | Luca System, NVN; profile from nxnative, untested here | NVN |
+| [Summer Pockets REFLECTION BLUE](0100273013ECA000/README.md) | `0100273013ECA000` | 1.0.1 | 10.8.2 | Luca System, NVN; profile from nxnative, untested here | NVN |
+| [Shantae: Risky's Revenge - Director's Cut](0100ADA012370000/README.md) | `0100ADA012370000` | 1.01 | 9.3.1 | WayForward's engine, NVN, FMOD; profile from nxnative, untested here | NVN |
+| [Transistor](0100BE500BEA2000/README.md) | `0100BE500BEA2000` | 1.0.2 | 4.5.0 | MonoGame (Supergiant Games), NVN, FMOD, Bink 2; profile from nxnative, untested here | NVN |
+| [Space Marshals 3](0100FC10159EC000/README.md) | `0100FC10159EC000` | 1.0.0 | 13.3.5 | Pixelbite's BITE engine, guest Vulkan; profile from nxnative, untested here | Vulkan |
 
 ## Keys
 
