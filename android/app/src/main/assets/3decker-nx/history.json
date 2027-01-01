@@ -5461,9 +5461,9 @@
     "todas"
    ],
    "text": {
-    "es": "El chip gráfico debería dejar de quedarse parado al cargar. Una parte del dibujo esperaba sin fin a que otra terminara; ahora esa espera tiene un límite y no se pierde trabajo. El mismo cambio funcionó en un teléfono con otro juego del mismo motor. Con este juego no está probado y no arregla los cierres por falta de memoria.",
-    "pt": "O chip gráfico deve parar de travar ao carregar. Uma parte do desenho esperava sem fim que outra terminasse; agora essa espera tem um limite e nenhum trabalho se perde. A mesma mudança funcionou em um celular com outro jogo do mesmo motor. Com este jogo não foi testada e não resolve os fechamentos por falta de memória.",
-    "en": "The graphics chip should no longer get stuck while loading. One part of the drawing waited forever for another to finish; that wait now has a limit and no work is lost. The same change worked on a phone with another game of the same engine. It is not tested with this game and does not fix the closes for lack of memory."
+    "es": "Puede que el chip gráfico deje de quedarse parado al cargar. Creemos que una parte del dibujo esperaba sin fin a que otra terminara, y ahora esa espera tiene un límite. Lo dedujimos de los reportes: si no era eso, todo sigue como antes. El mismo cambio funcionó en un teléfono con otro juego del mismo motor. Con este juego no está probado y no arregla los cierres por falta de memoria.",
+    "pt": "O chip gráfico talvez pare de travar ao carregar. Acreditamos que uma parte do desenho esperava sem fim que outra terminasse, e agora essa espera tem um limite. Deduzimos isso dos relatórios: se não era isso, tudo continua como antes. A mesma mudança funcionou em um celular com outro jogo do mesmo motor. Com este jogo não foi testada e não resolve os fechamentos por falta de memória.",
+    "en": "The graphics chip may no longer get stuck while loading. We think one part of the drawing waited forever for another to finish, and that wait now has a limit. We worked this out from the reports: if it was something else, everything stays as before. The same change worked on a phone with another game of the same engine. It is not tested with this game and does not fix the closes for lack of memory."
    },
    "reports": [
     3760,
