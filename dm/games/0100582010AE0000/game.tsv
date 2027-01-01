@@ -27,8 +27,6 @@ sys_resource	0x1000000
 depth_mode	zero
 shader_groups	/engine/=engine /gamecrysis2/=gamecrysis2 /patch/=patch
 shader_note	Crysis 2 Remastered shaders
-# 3DECKER-NX: packs made before 2.1.6 lack the compute shader(s) the engine keeps in main (Crysis Remastered's README.md, Objects that flicker and vanish): they are offered the update
-remake_before	2.1.6
 
 # 3DECKER-NX: the 39-bit address space the game asks for
 address_space	39
