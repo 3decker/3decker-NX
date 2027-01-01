@@ -91,7 +91,7 @@ final class SidePanel extends FrameLayout {
     }
 
     // The ids of the choices a rebuild gives the focus back to (restyle)
-    private static final int ID_SIZE = 5000, ID_TEXT = 5100, ID_FIT = 5200, ID_MAP = 5300, ID_ONE = 5400, ID_LABEL = 5450, ID_RES = 5500, ID_MODE = 5560, ID_RES_PRESET = 5590;
+    private static final int ID_SIZE = 5000, ID_TEXT = 5100, ID_FIT = 5200, ID_MAP = 5300, ID_ONE = 5400, ID_LABEL = 5450, ID_RES = 5500, ID_MODE = 5560, ID_RES_PRESET = 5590, ID_PRESET = 5850 /* 3DECKER-NX: Improve graphics, 3 ids */;
 
     SidePanel(Activity a, Rows rows) {
         super(a);
@@ -765,6 +765,9 @@ final class SidePanel extends FrameLayout {
         GameUpscaler.screenRows(act, game(), box, gameScaler);
         note(act instanceof GameActivity && ((GameActivity) act).live() ? Tx.s(R.string.game_applies_from_the_next_frame_2)
                 : Tx.s(R.string.game_applies_at_the_next_start));
+        head(S2Hooks.t(act, PicturePresetUi.TITLE));   // 3DECKER-NX
+        box.addView(PicturePresetUi.choices(act, game(), ID_PRESET, this::restyle));
+        note(PicturePresetUi.panelNote(act, game()));
         head(S2Hooks.t(act, PictureFx.TITLE));   // 3DECKER-NX: live
         android.widget.Button fx = new android.widget.Button(act);
         fx.setAllCaps(false);
