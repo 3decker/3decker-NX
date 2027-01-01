@@ -1,0 +1,9 @@
+games	0100ABD01785C000
+kind	arreglo
+status	en prueba
+tier	todas
+reports	7312 5431
+es	Los cubos, los botones y otros objetos que se podían usar pero no se veían deberían verse. No hay que volver a prepararlo. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».
+pt	Os cubos, botões e outros objetos que podiam ser usados mas não apareciam devem aparecer. Não é preciso preparar de novo. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».
+en	Cubes, buttons and other objects that could be used but not seen should now show. No need to prepare it again. We have not tested it on a phone: tell us how it goes with «Report this game».
+source	dm/games/0100ABD01785C000/game.tsv render_cond off (the row retired on 2026-12-08)
