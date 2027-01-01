@@ -139,6 +139,7 @@ public final class UpdateRestoreJvmTest {
 
         refusals();
         journals();
+        card();
         stops();
         System.out.println("ok");
     }
@@ -242,6 +243,40 @@ public final class UpdateRestoreJvmTest {
         check("whole".equals(m.get(A + "/x")) && "whole y".equals(m.get(A + "/y")) && !m.containsKey(A + ".pend1") && !m.containsKey(A + "_device/d"), "the commit is finished first: " + m);
         try (ZipFile z = new ZipFile(r.aside)) { check(z.getEntry("switch/saves/" + A + "_device/d") != null, "the device save went aside"); }
         gone(t);
+    }
+
+    /** Stopped after its journal, and the folder it had a picked save ready in is gone with its card: the others go in, that one waits, and can be given up; stopped at each step too */
+    private static void card() throws Exception {
+        for (int at = 1, stops = 0; ; at++) {
+            File t = temp("card"), zip = make(t);
+            Map<String, String> was = look(new File(t, "phone"));
+            IllegalStateException cut = new IllegalStateException("cut");
+            UpdateRestore.step = () -> { if (UpdateRestore.pending(state(t))) throw cut; };
+            try { UpdateRestore.restore(zip, UpdateRestore.read(zip), places(t), env(t, "20270105-000000")); throw new AssertionError("not cut"); } catch (IllegalStateException e) { check(e == cut, "cut"); }
+            UpdateRestore.step = () -> {};
+            check(!UpdateRestore.lost(state(t)) && UpdateRestore.waiting(state(t)).size() > 3, "all wait");
+            File work = null;
+            for (File f : card(t).getParentFile().listFiles()) if (f.getName().startsWith(UpdateRestore.WORK)) work = f;
+            check(work != null, "ready on the card");
+            SaveStore.deleteTree(work);
+            for (int k = 0; k < 2; k++) try { UpdateRestore.recover(state(t)); throw new AssertionError("no card"); } catch (IOException e) { check(!(e instanceof UpdateRestore.Refused), "out of reach"); }
+            check(UpdateRestore.lost(state(t)) && UpdateRestore.waiting(state(t)).size() == 1, "one waits: " + UpdateRestore.waiting(state(t)));
+            check("A old".equals(look(app(t)).get("saves/" + A + "/slot/a.bin")), "the others are in");
+            whole(t, was, at);
+            int[] n = {at};
+            UpdateRestore.step = () -> { if (--n[0] == 0) throw new IllegalStateException("stop"); };
+            boolean whole = false;
+            try { UpdateRestore.without(state(t)); UpdateRestore.clean(state(t)); whole = true; } catch (IllegalStateException e) { stops++; } finally { UpdateRestore.step = () -> {}; }
+            whole(t, was, at);
+            if (!whole) { try { UpdateRestore.recover(state(t)); } catch (IOException e) { check(UpdateRestore.lost(state(t)), "only for the card"); } UpdateRestore.without(state(t)); UpdateRestore.clean(state(t)); }
+            check(!UpdateRestore.pending(state(t)) && UpdateRestore.waiting(state(t)).isEmpty(), "it ended");
+            String p = card(t).getPath().substring(new File(t, "phone").getPath().length() + 1).replace('\\', '/');
+            for (Map.Entry<String, String> e : was.entrySet()) if (e.getKey().startsWith(p + "/")) check(e.getValue().equals(look(new File(t, "phone")).get(e.getKey())), "the card's save stays: " + e.getKey());
+            UpdateRestore.restore(zip, pick(UpdateRestore.read(zip), "switch", A), places(t), env(t, "20270105-000001"));   // and another restore works
+            gone(t);
+            SaveStore.deleteTree(t);
+            if (whole) { check(stops > 3, "stops: " + stops); return; }
+        }
     }
 
     private static void child(File t, String stamp, int at) throws Exception {

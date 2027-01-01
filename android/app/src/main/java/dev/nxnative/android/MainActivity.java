@@ -2238,6 +2238,7 @@ public final class MainActivity extends Activity {
 
     /** switched: the start of oe::ExecuteProgram's next program (ProgramSwitchActivity.take), with its launch parameter, its user and the display of the program before */
     private void startWithDriver(Game g, ProgramSwitchActivity.Handoff switched) {
+        if (UpdateRestoreUi.holds(this, ShortcutKeys.SWITCH) != null) return;   // 3DECKER-NX: its save may be half restored
         DonateAsk.starting();
         Game.touch(this, g);   // the entry played last is the one kept if the list ever holds this game twice
         Intent intent = new Intent(this, GameActivity.class).putExtra("title_id", g.titleId).putExtra("name", g.name).putExtra("game", g.gameDir).putExtra("pack", g.packDir);

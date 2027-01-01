@@ -8400,3 +8400,8 @@ The folder of one of these saves is out of reach: check its memory card and the 
 A save changed meanwhile. Close your games and try again.	그사이 세이브가 바뀌었습니다. 게임을 닫고 다시 시도하세요.
 Made before a restore. They stay until you uninstall the app or clear its data.	복원하기 전에 만든 사본입니다. 앱을 제거하거나 데이터를 지울 때까지 남습니다.
 Version {}, {}. Tap to restore it or save it somewhere else	버전 {}, {}. 눌러서 복원하거나 다른 곳에 저장하세요
+A restore of your saves stopped half way, and some of them are out of reach: their memory card is not in the phone, or a folder was deleted. Put the card back and open the app again: it goes on by itself.	세이브 복원이 도중에 멈췄고 일부 세이브에 접근할 수 없습니다. 메모리 카드가 휴대폰에 없거나 폴더가 삭제되었습니다. 카드를 다시 넣고 앱을 다시 여세요. 이어서 저절로 진행됩니다.
+If you no longer have the card, finish without it. Its saves are not restored; what they held is in the copy made before the restore.	카드가 더 이상 없다면 카드 없이 끝내세요. 카드에 있던 세이브는 복원되지 않으며, 그 내용은 복원 전에 만든 사본에 있습니다.
+Finish without it	카드 없이 끝내기
+The restore is finished. The saves that were within reach are restored.	복원이 끝났습니다. 접근할 수 있는 세이브는 복원되었습니다.
+That is every game with its save there, not only one.	하나가 아니라 그곳에 저장하는 모든 게임이 해당됩니다.

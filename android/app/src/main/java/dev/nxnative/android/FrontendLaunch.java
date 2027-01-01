@@ -74,6 +74,8 @@ public final class FrontendLaunch extends Activity {
             if (game != null && !Frontend.same(g.game, game.getPath())) continue;
             if (card == null || g.used > card.used) card = g;
         }
+        android.app.Dialog held = UpdateRestoreUi.holds(this, ShortcutKeys.SWITCH2);
+        if (held != null) { held.setOnDismissListener(d -> finish()); return true; }
         Intent go = card != null ? card.start(this)
                 : new Intent(Intent.ACTION_MAIN).setClassName(getPackageName(), "dev.nxnative.android.s2.FrontendLaunch");
         if (card == null) { if (game != null) go.putExtra("game", game.getPath()); else go.putExtra("title_id", id); }
@@ -170,6 +172,8 @@ public final class FrontendLaunch extends Activity {
 
     private void play(Game g) {
         if (!Pieces.switch1()) { noSwitch(); return; }
+        android.app.Dialog held = UpdateRestoreUi.holds(this, ShortcutKeys.SWITCH);   // 3DECKER-NX: its save may be half restored
+        if (held != null) { held.setOnDismissListener(d -> finish()); return; }
         // 3DECKER-NX: a game of a collection whose picked save folder no start has honoured yet: Home's Play asks which save plays (Folders.askSave)
         SavePick save = Folders.saveChoice(this, g);
         if (save.ask != SavePick.Ask.NONE || !Folders.readable(this, save)) { home(new File(g.gameDir)); return; }

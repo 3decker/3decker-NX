@@ -8158,3 +8158,8 @@ The folder of one of these saves is out of reach: check its memory card and the 
 A save changed meanwhile. Close your games and try again.	Una partida cambió mientras tanto. Cierra tus juegos e inténtalo de nuevo.
 Made before a restore. They stay until you uninstall the app or clear its data.	Hechas antes de restaurar. Se quedan hasta que desinstales la app o borres sus datos.
 Version {}, {}. Tap to restore it or save it somewhere else	Versión {}, {}. Toca para restaurarla o guardarla en otro lugar
+A restore of your saves stopped half way, and some of them are out of reach: their memory card is not in the phone, or a folder was deleted. Put the card back and open the app again: it goes on by itself.	Una restauración de tus partidas se detuvo a la mitad y algunas no se pueden alcanzar: su tarjeta de memoria no está en el teléfono, o se borró una carpeta. Vuelve a poner la tarjeta y abre la app de nuevo: sigue sola.
+If you no longer have the card, finish without it. Its saves are not restored; what they held is in the copy made before the restore.	Si ya no tienes la tarjeta, termina sin ella. Sus partidas no se restauran; lo que tenían está en la copia hecha antes de restaurar.
+Finish without it	Terminar sin ella
+The restore is finished. The saves that were within reach are restored.	La restauración terminó. Las partidas que se podían alcanzar están restauradas.
+That is every game with its save there, not only one.	Son todos los juegos que guardan ahí, no solo uno.

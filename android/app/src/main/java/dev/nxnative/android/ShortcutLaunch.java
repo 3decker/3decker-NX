@@ -59,7 +59,11 @@ public final class ShortcutLaunch extends Activity {
             for (AllGamesActivity.S2Game g : AllGamesActivity.s2Games(getApplicationContext())) if (g.titleId.equals(tid) && (found == null || g.used > found.used)) found = g;
             if (found == null) return () -> gone(null, console, WHY_GONE);
             AllGamesActivity.S2Game game = found;
-            return guarded(console, false, () -> handOn(game.start(this).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)));
+            return guarded(console, false, () -> {
+                Dialog held = UpdateRestoreUi.holds(this, console);
+                if (held != null) held.setOnDismissListener(x -> finish());
+                else handOn(game.start(this).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            });
         }
         ShortcutKeys.Record r = ConsoleShortcuts.record(this, key);
         if (r == null || !r.console.equals(console)) return () -> gone(null, console, WHY_GONE);

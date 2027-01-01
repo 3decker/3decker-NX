@@ -8400,3 +8400,8 @@ The folder of one of these saves is out of reach: check its memory card and the 
 A save changed meanwhile. Close your games and try again.	Une sauvegarde a changé entre-temps. Fermez vos jeux et réessayez.
 Made before a restore. They stay until you uninstall the app or clear its data.	Faites avant une restauration. Elles restent jusqu'à ce que vous désinstalliez l'app ou effaciez ses données.
 Version {}, {}. Tap to restore it or save it somewhere else	Version {}, {}. Touchez pour la restaurer ou l'enregistrer ailleurs
+A restore of your saves stopped half way, and some of them are out of reach: their memory card is not in the phone, or a folder was deleted. Put the card back and open the app again: it goes on by itself.	Une restauration de vos sauvegardes s'est arrêtée en cours de route et certaines sont hors d'atteinte : leur carte mémoire n'est pas dans le téléphone, ou un dossier a été supprimé. Remettez la carte et rouvrez l'app : elle continue toute seule.
+If you no longer have the card, finish without it. Its saves are not restored; what they held is in the copy made before the restore.	Si vous n'avez plus la carte, terminez sans elle. Ses sauvegardes ne sont pas restaurées ; ce qu'elles contenaient est dans la copie faite avant la restauration.
+Finish without it	Terminer sans elle
+The restore is finished. The saves that were within reach are restored.	La restauration est terminée. Les sauvegardes accessibles sont restaurées.
+That is every game with its save there, not only one.	Cela concerne tous les jeux qui sauvegardent là, pas un seul.

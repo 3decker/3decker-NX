@@ -581,7 +581,7 @@ final class UpdateRestore {
         File j = new File(state, "journal"), t = new File(state, "journal.new");
         put(t, s.append(END).append('\n').toString());
         step.run();
-        if (!t.renameTo(j)) throw new IOException("cannot write " + j);
+        Files.move(t.toPath(), j.toPath(), java.nio.file.StandardCopyOption.ATOMIC_MOVE);   // takes an older one's place too (without)
         SaveStore.dirSync(j);
     }
 
@@ -610,7 +610,7 @@ final class UpdateRestore {
      * while another process does it. True when there was something to finish
      */
     static boolean recover(File state) throws IOException {
-        if (!pending(state)) return false;
+        if (!pending(state) || new File(state, "moved").exists()) return false;
         try (Turn t = turn(state)) {
             if (!pending(state) || new File(state, "moved").exists()) return false;
             move(state);
@@ -624,6 +624,45 @@ final class UpdateRestore {
         if (first != null) throw first;
         put(new File(state, "moved"), "");
         SaveStore.dirSync(new File(state, "moved"));
+    }
+
+    /** The units of a stopped restore that are not in yet, by their name in the copy; none without one, or once all are in */
+    static List<String> waiting(File state) throws IOException {
+        List<String> l = new ArrayList<>();
+        if (!pending(state) || new File(state, "moved").exists()) return l;
+        for (Op o : journal(state).ops) if (!o.in().exists() || o.ready().exists()) l.add(o.entry);
+        return l;
+    }
+
+    /** Whether a stopped restore cannot end by itself: what it had ready was on a memory card that is not there, or its folder was deleted */
+    static boolean lost(File state) throws IOException {
+        if (!pending(state) || new File(state, "moved").exists()) return false;
+        for (Op o : journal(state).ops) if (!o.base.getParentFile().isDirectory()) return true;
+        return false;
+    }
+
+    /**
+     * The player has that card no more: the restore ends without what was on it, and the rest goes in. What those saves were is in the copy made aside; nothing of them is touched
+     * here. Any other trouble is thrown and nothing is given up. What was left out, by where it was
+     */
+    static synchronized List<String> without(File state) throws IOException {
+        List<String> out = new ArrayList<>();
+        if (!pending(state)) return out;
+        try (Turn t = turn(state)) {
+            if (!pending(state) || new File(state, "moved").exists()) return out;
+            Journal j = journal(state);
+            List<Op> in = new ArrayList<>();
+            Set<File> works = new java.util.LinkedHashSet<>();
+            for (Op o : j.ops) {
+                if (!o.base.getParentFile().isDirectory()) { out.add(o.target.getPath()); continue; }
+                move(o);
+                in.add(o);
+                works.add(o.base.getParentFile());
+            }
+            journal(in, works, j.aside, state);   // in the other's place, in one move
+            move(state);
+        }
+        return out;
     }
 
     private static void move(Op o) throws IOException {
@@ -672,11 +711,17 @@ final class UpdateRestore {
         File moved = new File(state, "moved");
         if (!pending(state)) { if (moved.exists() && !moved.delete()) throw new IOException("cannot remove " + moved); return kept; }
         if (!moved.exists()) return kept;
+        try (Turn t = turn(state)) { if (pending(state) && moved.exists()) clean(state, moved, kept); }   // a process that starts now looks at the journal too
+        return kept;
+    }
+
+    private static void clean(File state, File moved, List<String> kept) throws IOException {
         Journal j = journal(state);
         ZipFile z = null;
         try {
             if (j.aside != null) try { z = new ZipFile(j.aside); } catch (IOException | RuntimeException e) { z = null; }   // cannot be read: nothing is deleted
             for (Op o : j.ops) {
+                if (!o.base.getParentFile().isDirectory()) { kept.add(o.out().getPath()); continue; }   // its card went out meanwhile: what moved out may still be there
                 List<String> left = differs(o.out(), o.entry, z);
                 if (left.isEmpty()) { step.run(); SaveStore.deleteTree(o.out()); } else kept.addAll(left);
             }
@@ -692,7 +737,6 @@ final class UpdateRestore {
         SaveStore.dirSync(moved);
         step.run();
         if (!moved.delete()) throw new IOException("cannot remove " + moved);
-        return kept;
     }
 
     /** What a restore that was stopped before its journal left: the work folders and a copy half written. The saves were never touched */

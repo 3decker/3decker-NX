@@ -1,6 +1,7 @@
 package dev.nxnative.android;
 // 3DECKER-NX: new file. Settings › Library › Saves of every game › Backups before updates › one copy: restore all its saves or one game's (UpdateRestore), or save the .zip elsewhere.
 
+import android.app.Activity;
 import android.app.ActivityManager;
 import android.app.AlertDialog;
 import android.content.Context;
@@ -98,7 +99,7 @@ final class UpdateRestoreUi {
                 box.text(Lang.format(a, "Made with version {} on {}. It has the saves of {} games.", UpdateSaves.version(zip), UpdateSavesUi.when(zip), games.size()));
                 AlertDialog[] d = {null};
                 if (!games.isEmpty()) {
-                    box.row(new Ui.Setting(a, "♻️", Lang.any(a, "Restore all its saves"), v -> { d[0].dismiss(); ask(a, zip, games, null); })
+                    box.row(new Ui.Setting(a, "♻️", Lang.any(a, "Restore all its saves"), v -> { d[0].dismiss(); ask(a, zip, games, null, false); })
                             .value(Lang.any(a, "A game that is not in this copy keeps the save it has")).chevron(a).view);
                     box.row(new Ui.Setting(a, "🎮", Lang.any(a, "Restore one game"), v -> { d[0].dismiss(); choose(a, zip, games, n); })
                             .value(Lang.any(a, "Choose it from the list")).chevron(a).view);
@@ -115,17 +116,17 @@ final class UpdateRestoreUi {
         AlertDialog[] d = {null};
         for (UpdateRestore.Saves s : games) {
             String n = names.get(s.console + s.game), console = UpdateSavesUi.label(s.console);
-            box.row(new Ui.Setting(a, "🎮", n, v -> { d[0].dismiss(); ask(a, zip, Collections.singletonList(s), n); })
+            box.row(new Ui.Setting(a, "🎮", n, v -> { d[0].dismiss(); ask(a, zip, Collections.singletonList(s), n, s.game.isEmpty()); })
                     .value((n.equals(console) ? Lang.any(a, "Memory cards and what its games share") : console) + ". " + Lang.format(a, "Saved on {}", when(s.newest))).chevron(a).view);
         }
         d[0] = Ui.sheet(a, "Restore one game", box).setNegativeButton("Cancel", null).show();
     }
 
-    private static void ask(MainActivity a, File zip, List<UpdateRestore.Saves> games, String name) {
+    private static void ask(MainActivity a, File zip, List<UpdateRestore.Saves> games, String name, boolean shared) {
         String what = name != null ? Lang.format(a, "{} goes back to the save it had on {}, with version {}.", name, UpdateSavesUi.when(zip), UpdateSaves.version(zip))
                 : Lang.format(a, "{} games go back to the saves they had on {}, with version {}.", games.size(), UpdateSavesUi.when(zip), UpdateSaves.version(zip));
         new dev.peanuts.ui.Sheet(a).setTitle("Restore these saves?")
-                .setMessage(what + "\n\n" + Lang.any(a, "What you have now is copied first, and that copy appears in the same list, so you can go back. No copy is deleted. Close your games before you go on."))
+                .setMessage(what + (shared ? " " + Lang.any(a, "That is every game with its save there, not only one.") : "") + "\n\n" + Lang.any(a, "What you have now is copied first, and that copy appears in the same list, so you can go back. No copy is deleted. Close your games before you go on."))
                 .setPositiveButton("Restore", (d, w) -> run(a, zip, games)).setNegativeButton("Cancel", null).show();
     }
 
@@ -148,19 +149,67 @@ final class UpdateRestoreUi {
             Exception bad = null;
             try { r = UpdateRestore.restore(zip, games, places(app), e); said(r.kept); } catch (IOException | RuntimeException x) { bad = x; Log.w(TAG, "restore of saves from " + zip.getName(), x); }
             finally { running = false; }
-            boolean half = bad != null && UpdateRestore.pending(e.state);
+            boolean half = bad != null && UpdateRestore.pending(e.state), lost = half && lost(app);
             UpdateRestore.Result res = r;
             Exception why = bad;
             a.runOnUiThread(() -> {
                 if (SaveUi.closed(a, d)) return;
                 a.refresh();
-                if (half) Ui.explain(a, "Not finished yet", "The restore stopped half way. No save is lost. Close the app and open it again before you play: it goes on by itself.", String.valueOf(why)).setPositiveButton("OK", null).show();
+                if (half) unfinished(a, lost, String.valueOf(why));
                 else if (why != null) failed(a, zip, why);
                 else Ui.explain(a, "Saves restored", res.aside == null ? Lang.any(a, "There was no save to copy first.")
                             : Lang.format(a, "The saves you had before are in the list, as the copy of {}.", UpdateSavesUi.when(res.aside)),
                             res.kept.isEmpty() ? null : String.join("\n", res.kept)).setPositiveButton("OK", null).show();
             });
         }, "nx-restore").start();
+    }
+
+    private static boolean lost(Context c) { try { return UpdateRestore.lost(state(c)); } catch (IOException | RuntimeException e) { return false; } }
+
+    /** A restore that stopped and could not go on. lost: what it had ready is out of reach, and the player may end it without that */
+    private static AlertDialog unfinished(Activity a, boolean lost, String detail) {
+        if (!lost) return Ui.explain(a, "Not finished yet", "The restore stopped half way. No save is lost. Close the app and open it again before you play: it goes on by itself.", detail).setPositiveButton("OK", null).show();
+        return Ui.explain(a, "Not finished yet", Lang.any(a, "A restore of your saves stopped half way, and some of them are out of reach: their memory card is not in the phone, or a folder was deleted. Put the card back and open the app again: it goes on by itself.")
+                + "\n\n" + Lang.any(a, "If you no longer have the card, finish without it. Its saves are not restored; what they held is in the copy made before the restore."), detail)
+                .setPositiveButton("Finish without it", (d, w) -> without(a)).setNegativeButton("Close", null).show();
+    }
+
+    private static void without(Activity a) {
+        if (running) return;
+        running = true;
+        Context app = a.getApplicationContext();
+        new Thread(() -> {
+            List<String> out = null;
+            Exception bad = null;
+            try { free(app); out = UpdateRestore.without(state(app)); for (String s : out) Log.w(TAG, "restore of saves: finished without " + s); said(UpdateRestore.clean(state(app))); }
+            catch (IOException | RuntimeException e) { bad = e; Log.w(TAG, "restore of saves: " + e); }
+            finally { running = false; }
+            String s = out != null ? "The restore is finished. The saves that were within reach are restored."
+                    : bad instanceof UpdateRestore.Refused ? "A game is open, or its save is being used. Close it and try again." : "The saves could not be restored.";
+            // the application's context: the shortcut's screen behind the question is gone by now
+            new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> dev.peanuts.ui.Toasts.makeText(app, Lang.any(app, s), android.widget.Toast.LENGTH_LONG).show());
+        }, "nx-restore-without").start();
+    }
+
+    /**
+     * Before a game of a console starts (ShortcutKeys' name): what is said instead when a restore is working, or stopped and could not go on with a save of that console, which
+     * may be half in; the game would begin a new one. Null: it may start
+     */
+    static android.app.Dialog holds(Activity a, String console) {
+        if (running) return new dev.peanuts.ui.Sheet(a).setMessage("Your saves are being copied or restored. Wait a moment.").setPositiveButton("OK", null).show();
+        File s = state(a);
+        if (!UpdateRestore.pending(s)) return null;
+        Exception bad = null;
+        try { UpdateRestore.recover(s); } catch (IOException | RuntimeException e) { bad = e; }   // its card may be back
+        try {
+            boolean mine = false;
+            for (String u : UpdateRestore.waiting(s)) {
+                String k = u.substring(0, u.indexOf('/'));
+                mine |= (k.equals("dolphin") ? ShortcutKeys.GC : k.equals("cemu") ? ShortcutKeys.WIIU : k).equals(console);
+            }
+            if (!mine) return null;
+        } catch (IOException | RuntimeException e) { bad = e; }   // a journal that cannot be read: no console is known to be whole
+        return unfinished(a, lost(a), String.valueOf(bad));
     }
 
     private static void damaged(MainActivity a, File zip, Exception e) {

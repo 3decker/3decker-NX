@@ -47,6 +47,18 @@ class Static(unittest.TestCase):
         self.assertLess(start.index('UpdateRestoreUi.atStart(this)'), start.index('ConsoleDrivers.atStart(this)'))   # before an emulator's own start
         self.assertIn('if (getPackageName().equals(Application.getProcessName())) UpdateRestoreUi.tidy(this);', app)
 
+    def test_no_game_opens_a_save_half_restored(self):
+        """Every start of a game asks first, before its intent; a console's own list of games does not (Dolphin's, Cemu's, Azahar's, the Switch 2 side's)"""
+        for f, sign, start in (('MainActivity', 'void startWithDriver(Game g, ProgramSwitchActivity.Handoff switched)', 'new Intent(this, GameActivity.class)'),
+                               ('FrontendLaunch', 'private void play(Game g)', 'new Intent(this, GameActivity.class)'), ('FrontendLaunch', 'private boolean switch2(', 'card.start(this)'),
+                               ('OtherGames', 'static android.app.Dialog start(Activity a, Game g, int flags)', 'new Intent()')):
+            s = read(f)
+            s = s[s.index(sign):]
+            self.assertLess(s.index('UpdateRestoreUi.holds('), s.index(start), f)
+        for f in ('AllGamesActivity', 'ConsolesSheet', 'HomeFront', 'ShortcutLaunch'):
+            s = read(f)
+            for m in re.finditer(r'startActivity\((?:it\.s2|g|e\.s2)\.start\(|handOn\(game\.start\(', s): self.assertIn('UpdateRestoreUi.holds(', s[max(0, m.start() - 260):m.start()], f)
+
     def test_nothing_deletes_a_copy(self):
         core, ui = read('UpdateRestore'), read('UpdateRestoreUi')
         self.assertNotRegex(ui, r'\.delete\(|deleteTree|UpdateSaves\.(run|update|extra)')
