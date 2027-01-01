@@ -777,3 +777,4 @@ A texture at an offset outside its memory pool has no storage (nvn_obj.h nvn_tex
 The search for Frostbite's class name ends with the file's part of main (hle_fpslock.c fb_find, both engines, and its test): from seedds/nxnative cd73c64c80 (HatsunemikuLZ and seedds), MIT (notice above).
 The 19th word of Unreal Engine 4.20 to 4.24's allocator table is kept (dm/host/hle_uemalloc.c, and its test): from seedds/nxnative 9b9b8212 (pixelrally), MIT (notice above).
 A window hands out the image acquired longest ago (s2/dm/gfx/nvn/nvn_obj.h nvn_window_image): after seedds/nxnative 8bd608fa and pull request 4290 (Gonzalo Bruna and seedds), MIT (notice above).
+Clearing a friends' notification queue that is open and empty succeeds (s2/dm/host/hle_friends.c h_fr_NqClear, and its test), as in Asterwake by Link-248 and the Asterwake contributors, GPL-3.0

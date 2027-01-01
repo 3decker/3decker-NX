@@ -63,7 +63,7 @@ HLE_FORCE("_ZNK2nn7friends7Profile18GetProfileImageUrlEPNS0_3UrlENS0_9ImageSizeE
 }
 HLE_FORCE("_ZN2nn7friends12AsyncContext6CancelEv", "async context cancel; no request (cut)", Result, h_fr_AcCancel, void *self) { (void)self; return RES_OK; }
 HLE_FORCE("_ZN2nn7friends17NotificationQueue8FinalizeEv", "notification queue has no session to close (cut)", void, h_fr_NqFini, void *self) { (void)self; }
-HLE_FORCE("_ZN2nn7friends17NotificationQueue5ClearEv", "notification queue is always empty (cut)", Result, h_fr_NqClear, void *self) { (void)self; return RES_FAIL; }
+HLE_FORCE("_ZN2nn7friends17NotificationQueue5ClearEv", "notification queue is empty already", Result, h_fr_NqClear, void *self) { (void)self; return RES_OK; }
 // Invitations
 HLE_FORCE("_ZN2nn7friends36GetFriendInvitationNotificationEventEv", "invitation notification event never fires (cut)", void *, h_fr_InvEv, void) { return quiet_event(g_ev_invite); }
 HLE_FORCE("_ZN2nn7friends38TryPopFriendInvitationNotificationInfoEPNS_7account3UidEPmPvm", "no invitations (cut)", int, h_fr_InvPop, void *uid, uint64_t *sz, void *buf, size_t n) {

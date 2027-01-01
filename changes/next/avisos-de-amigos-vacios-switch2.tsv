@@ -1,0 +1,9 @@
+games	*switch2
+area	consolas
+kind	arreglo
+status	en prueba
+tier	todas
+es	En los juegos de Switch 2, vaciar la lista de avisos de amigos ya no da un error cuando la lista está vacía. Un juego que lo comprueba podía tomarlo por un fallo. No lo hemos probado en un teléfono.
+pt	Nos jogos de Switch 2, esvaziar a lista de avisos de amigos já não dá erro quando a lista está vazia. Um jogo que verifica isso podia tomá-lo por uma falha. Ainda não testamos em um celular.
+en	In Switch 2 games, clearing the list of friend notices no longer gives an error when the list is empty. A game that checks it could take that for a failure. Not tested on a phone yet.
+source	Asterwake 2.0.1, GPL-3.0; t_friends
