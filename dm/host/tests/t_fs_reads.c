@@ -12,7 +12,7 @@ static void su(void *c, const void *p, size_t n) { nx_sha256_update(c, p, n); }
 static void sf(void *c, uint8_t o[32]) { nx_sha256_final(c, o); }
 static NxSha256 st; static const fs_sha_fn sha = {si, su, sf, &st};
 #define RECS 0x80000ull
-static const struct { const char *name; uint64_t off, size; uint8_t codec; } F[] = {{"good.bfres", 0x1000, 0x12345, 0}, {"bad.bfres", 0x20000, 0xF79B, 0}, {"packed.bin", 0x30000, 0x2000, 1}, {"last.bin", 0x40000, 0x3000, 0}};
+static const struct { const char *name; uint64_t off, size; uint8_t codec; } F[] = {{"good.bfres", 0x1000, 0x12345, 0}, {"bad.bfres", 0x20000, 0xF79B, 0}, {"packed.bin", 0x30000, 0x2000, 1}, {"last.bin", 0x40000, 0x3000, 0}, {"x/MK12-Switch.utoc", 0x50000, 0x100, 0}, {"x/global.utoc", 0x51000, 0x26D, 1}};
 static uint8_t tmp[0x50 * 3];   // smaller than the records and the files: both are read in parts
 static int during, inner; static const char *inner_why;   // during: a crash on another thread, at the second read of a check
 static int rd_crash(int fd, void *b, size_t n, uint64_t off) {
@@ -20,9 +20,9 @@ static int rd_crash(int fd, void *b, size_t n, uint64_t off) {
     return rd(fd, b, n, off);
 }
 static int info(uint64_t h, int64_t *budget, fs_file_info *f) {
-    if (!h || h > 4) return 0;
+    if (!h || h > 6) return 0;
     (void)budget; f->why = "compressed"; f->name = F[h - 1].name; f->nlen = (int)strlen(f->name); f->size = F[h - 1].size;
-    f->state = fs_file_check(3, rd, &sha, RECS, 4, F[h - 1].off, F[h - 1].size, tmp, sizeof tmp); return 1;
+    f->state = fs_file_check(3, rd, &sha, RECS, 6, F[h - 1].off, F[h - 1].size, tmp, sizeof tmp); return 1;
 }
 static int peek(uint64_t a, void *b, size_t n) { if (a < 0x1000) return 1; memcpy(b, (void *)(uintptr_t)a, n); return 0; }
 static char text[8192];
@@ -32,7 +32,7 @@ static void dump(const uint64_t *x, int n) {
 }
 int main(void) {
     for (size_t i = 0; i < sizeof file; i++) file[i] = (uint8_t)(i * 2654435761u >> 13);
-    for (int i = 0; i < 4; i++) { uint8_t *r = file + RECS + 0x50 * i; memset(r, 0, 0x50); memcpy(r + 8, &F[i].size, 8); memcpy(r + 0x10, &F[i].off, 8); r[0x40] = F[i].codec; nx_sha256(file + F[i].off, F[i].size, r + 0x20); }
+    for (int i = 0; i < 6; i++) { uint8_t *r = file + RECS + 0x50 * i; memset(r, 0, 0x50); memcpy(r + 8, &F[i].size, 8); memcpy(r + 0x10, &F[i].off, 8); r[0x40] = F[i].codec; nx_sha256(file + F[i].off, F[i].size, r + 0x20); }
     #define ST(i) fs_file_check(3, rd, &sha, RECS, 4, F[i].off, F[i].size, tmp, sizeof tmp)
     CHECK(ST(0) == FS_FILE_OK && ST(1) == FS_FILE_OK && ST(3) == FS_FILE_OK, "whole files match their stored SHA-256");
     CHECK(ST(2) == FS_FILE_UNCHECKED, "a compressed file is not checked");
@@ -80,6 +80,18 @@ int main(void) {
     fs_read_note(2, 0, z, 64); STOP("x"); CHECK(found && strstr(text, "the game file bad.bfres is damaged"), "a file that began with zeros is checked");
     fs_read_note(1, 0, z, 64); fs_read_note(1, 0, z, 64); STOP("x"); CHECK(found && strstr(text, "a file whose first bytes it read as zeros: as it was imported") && strstr(text, "bad.bfres is damaged"), "the same file twice is checked once; a whole one with zeros is told apart");
     STOP("cannot load good.bfres"); CHECK(!found && !strstr(text, "bad.bfres"), "the named file alone when there is one");
+    // Unreal's "I/O Error": the tables of the containers it opened, by their SHA-256 and by how they begin
+    for (int i = 0; i < FS_OPENS; i++) g_fsopens[i] = 0;
+    for (int i = 0; i < FS_ZEROS; i++) g_fszeros[i] = 0;
+    static const char io[] = "LowLevelFatalError [File:Unknown] [Line: 64] I/O Error ' (Not Found)'"; uint8_t u[0x90] = "-==--==--==--==-\3";
+    fs_open_note(5); fs_open_note(6); fs_read_note(5, 0, u, sizeof u); fs_read_note(6, 0, u, sizeof u);
+    STOP(io); CHECK(!found && strstr(text, "a container's table: as it was imported") && strstr(text, "a container's table: not checked: compressed"), "two tables that begin as they should: no damage");
+    STOP("out of memory"); CHECK(!found && !text[0], "another error: the tables are not looked at");
+    u[0] = 7; fs_read_note(6, 0, u, sizeof u); STOP(io);
+    CHECK(found && !strcmp(text, "[dm] [RED] fs: the game file x/global.utoc is damaged on this phone: its first bytes are not those of an Unreal container\n[dm] fs: the game stopped; a container's table: as it was imported (its SHA-256 matches)\n"), "a table without a stored hash that begins with other bytes is damaged, and it alone");
+    fs_open_note(4); fs_read_note(4, 0, u, sizeof u); STOP(io); CHECK(!strstr(text, "last.bin"), "a file that is no container's table is not looked at");
+    file[F[4].off + 9] ^= 1; u[0] = '-'; fs_read_note(6, 0, u, sizeof u); STOP(io);
+    CHECK(found && strstr(text, "MK12-Switch.utoc is damaged on this phone: its 256 bytes do not match") && !strstr(text, "global.utoc is"), "a table that begins well and does not match its SHA-256 is damaged");
     printf("%d checks, %d failures\n", checks, fails);
     return fails != 0;
 }

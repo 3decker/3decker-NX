@@ -275,8 +275,10 @@ class LauncherDigest(unittest.TestCase):
         # 3DECKER-NX: the game stops itself on a file it read as zeros (report 8143) and the host checks that file as it ends (fs_reads.h fs_stop_check): the notice says to import again
         stop = ['[dm] FATAL nn::diag abort: TeamFourCC 0: the team fourCC code does not match']
         bad = '[dm] [RED] fs: the game file Some Map.xxx is damaged on this phone: its 1014200 bytes do not match the SHA-256 stored with them'
-        for lines, want in ((stop + [bad], 'game-file-damaged'), (stop, 'game-file-bad')):
-            with self.subTest(want=want):
+        io = ["[dm] the game's fatal error: LowLevelFatalError [File:Unknown] [Line: 64] I/O Error ' (Not Found)'", '[dm] FATAL game aborted']   # Mortal Kombat 1 (report 3716): a container's table
+        utoc = '[dm] [RED] fs: the game file MK12/Content/Paks/global.utoc is damaged on this phone: its first bytes are not those of an Unreal container'
+        for lines, want in ((stop + [bad], 'game-file-damaged'), (stop, 'game-file-bad'), (io[:1] + [utoc] + io[1:], 'game-file-damaged'), (io, 'game-abort')):
+            with self.subTest(want=want, lines=lines[0]):
                 e = self.error(lines, RUN + 'state=running\n', 1, 42)
                 self.assertTrue(e[1].startswith(f'  {want}: '), e)
 

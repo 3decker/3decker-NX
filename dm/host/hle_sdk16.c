@@ -565,16 +565,16 @@ HLE_FORCE("_ZN2nn4diag6detail7PutImplERKNS0_11LogMetaDataEPKcm", "game log → h
 // Abort: report the call site (module + offset) and the guest backtrace, then exit
 __attribute__((weak)) void nvn_cmd_cb_note(void) {}   // 3DECKER-NX: hle_nvn.c; absent in the unit tests
 __attribute__((weak)) void fs_missing_say(void) {}   // hle_fs.c
-__attribute__((weak)) void fs_stop_say(void) {}   // hle_fs.c
+__attribute__((weak)) void fs_stop_say(const char *more) { (void)more; }   // hle_fs.c
 static void diag_abort(uint32_t res, void *lr) {
     module_t *m = module_of(lr);
     diag_flush_repeats(0);   // PEANUTS: #976, the repeated line's count before the abort's lines
     LOG("game called nn::diag abort: Result %#x, call site %s+%#llx", res, m ? m->name : "?", m ? (unsigned long long)((uint8_t *)lr - m->base) : (unsigned long long)(uintptr_t)lr);
-    char t[401]; if (stack_text_find((uint64_t)__builtin_frame_address(0), plat_mem_read, t, sizeof t)) LOG("the game's fatal error: %s", t);   // 3DECKER-NX: Unreal passes the abort empty strings
+    char t[401] = ""; if (stack_text_find((uint64_t)__builtin_frame_address(0), plat_mem_read, t, sizeof t)) LOG("the game's fatal error: %s", t);   // 3DECKER-NX: Unreal passes the abort empty strings
     nvn_cmd_cb_note();   // 3DECKER-NX
     fs_missing_say();   // 3DECKER-NX: Unreal names no file in its own "Not Found"
     dm_backtrace((uint64_t)__builtin_frame_address(1));
-    fs_stop_say();   // 3DECKER-NX: a damaged file the game stopped on; last, since it reads the file
+    fs_stop_say(t);   // 3DECKER-NX: a damaged file the game stopped on; last, since it reads the file
     die("game aborted");
 }
 HLE_FORCE("_ZN2nn4diag6detail9AbortImplEv", "game aborted", void, h_diag_Abort0, void) { diag_abort(0, __builtin_return_address(0)); }

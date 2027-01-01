@@ -294,6 +294,7 @@ final class NewLines {
         "frame generation: images wait in line for the screen: %llu generated left out so far",
         "fs: a file the game keeps cannot be opened (errno %d) nor looked at (errno %d)",
         "fs: a file the game keeps could not be opened (errno %d, mode %o, %s, its folder %s new files): %s (errno %d)",
+        "fs: the game file %.*s is damaged on this phone: its first bytes are not those of an Unreal container",
         "fs: the game stopped; %s: %s%s",
         "game asks to show ",
         "game asks to show a network service error: Result %#x",

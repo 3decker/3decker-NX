@@ -1705,9 +1705,10 @@ static int crash_file_info(uint64_t h, int64_t *budget, fs_file_info *f) {
 }
 void fs_crash_reads(const uint64_t *x, int n) { fs_reads_dump(x, n, crash_file_info, plat_mem_read, stderr); }
 // 3DECKER-NX: the game stopped itself (svcBreak or nn::diag abort), on its own thread: once, and 256 MiB at most
-void fs_stop_say(void) {
+void fs_stop_say(const char *more) {   // more: words of its own that are not among its log lines (Unreal passes the abort empty strings), or NULL
     static _Atomic int done; static char said[2400]; if (atomic_exchange(&done, 1)) return;
     if (hle_note_last) hle_note_last(said, sizeof said);
+    size_t k = strlen(said); if (more && *more && k + 2 < sizeof said) snprintf(said + k, sizeof said - k, "\n%s", more);
     fs_stop_check(said, 256 << 20, crash_file_info, stderr);
 }
 HLE_FORCE("_ZN2nn2fs9WriteFileENS0_10FileHandleElPKvmRKNS0_11WriteOptionE", "fsp-srv → pwrite(2)", Result, h_fs_WriteFile, uint64_t h, int64_t off, const void *buf, size_t sz, const void *opt) { dm_thread_service_request(); h = FH_IN(h);
