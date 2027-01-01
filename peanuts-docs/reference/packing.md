@@ -46,6 +46,15 @@
 - **Checked:** the rewrite of Minecraft Dungeons II's `main`, `sdk` and `subsdk0` is byte-identical to the rewrite before (`.patched.bin`, `.sites.tsv`, `.changed.tsv`, `.fixups.tsv`, `.gates.tsv`, `.obs.tsv`, `.cuts.tsv`), so the earlier `patch_nso.py` and `nso_code.py` are in `dm/tools/rewriter_equiv` and existing packs stay current; `main` took 315 s instead of about 17 minutes (load 59 s, x18 23 s, scan 22 s, functions 101 s, sites 8 s, spin 96 s). Shader libraries built from the same keys with the threads and with the workers are byte-identical (every file of the cache folder). Tests: `test_windows_parallel.py`.
 - **Found on:** [Minecraft Dungeons II](../../dm/games/0100A7C01B792000/README.md#found-on-this-game) (measured); applies to every game packed on Windows.
 
+### A preparation on Windows never ends at the functions step
+
+- **Symptom:** on a Windows PC the rewrite of `main` stays at `progress 545 1000 functions` and repeats `NameError: name 'PATCH_FILES' is not defined`, one Python process after another.
+- **Cause:** since bb78fc03d (2026-12-28) `analyse_fn` reads the jump tables a profile names from `PATCHES`. With `step_*` rows or a `patches.py` stub that dict also holds functions, which cannot be sent to a spawned worker, so the worker ran the statement that makes it, without the globals it needs. A worker whose initializer raises ends, and the pool starts another, for ever. 38 profiles have such a `PATCHES`. The phone, Linux and macOS fork their workers, and one worker (`DM_REWRITE_J=1`) needs no pool.
+- **Fix:** `dm/tools/rewrite_pool.py`: of a dict that cannot be sent whole, the entries that can are sent; a job that reads one left out stops with its `KeyError`. A worker that cannot start says why through its first job, and the rewrite stops.
+- **Prepared games:** none prepares again: `rewrite_pool.py` is not in the rewriter's key.
+- **Check:** `test_windows_parallel.py` (`RewritePool`), in real spawned workers.
+- **Found on:** [Mortal Kombat 1](../../dm/games/01006560184E6000/README.md) 1.29.0.
+
 ### The Android test APK fails to compile at `R.drawable.ic_close`
 
 - **Symptom:** `./gradlew --max-workers=12 -PnxGames=010020D01AD24000 -PnxPackEngine=fake compileReleaseJavaWithJavac` in `android/app` reports `cannot find symbol` at `R.drawable.ic_close` in `PrepareCover.java` on an affected checkout. The simulated packer lets this compile check run without game files.

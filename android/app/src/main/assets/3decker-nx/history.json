@@ -5671,6 +5671,23 @@
    "area": "app"
   },
   {
+   "id": "2.1.8-preparar-en-windows-no-acaba",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Preparar en una PC con Windows: con algunos juegos, como Mortal Kombat 1, la preparación no acababa nunca. Ahora debería terminar y, si algo falla, decir por qué. Solo cambia la preparación en Windows, no la del teléfono. No hay que volver a preparar ningún juego.",
+    "pt": "Preparar em um PC com Windows: com alguns jogos, como Mortal Kombat 1, a preparação nunca terminava. Agora ela deve terminar e, se algo falhar, dizer o motivo. Só muda a preparação no Windows, não a do celular. Não é preciso preparar nenhum jogo de novo.",
+    "en": "Preparing on a Windows PC: with some games, such as Mortal Kombat 1, the preparation never ended. Now it should finish and, if something fails, say why. Only preparing on Windows changes, not on the phone. No game has to be prepared again."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.8-perfil-lego-harry-potter-collection",
    "version": "2.1.8",
    "date": "-",
