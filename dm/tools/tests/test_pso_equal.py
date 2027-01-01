@@ -26,7 +26,8 @@ class PsoEqual(unittest.TestCase):
             s = (REPO / 'dm/gfx' / engine / 'vka_draw.c').read_text(encoding='utf-8')
             self.assertEqual(re.findall(r'q\.equal = ([^;]+);', s), ['VKA_ENV("DM_VK_PSO_EQUAL", 0) && vkps_redraw(R.df != VK_FORMAT_UNDEFINED, d->ds.dt, d->ds.dw, d->ds.df)'], engine)
         rows = {p.parent.name: p.read_text(encoding='utf-8') for p in (REPO / 'dm/games').glob('*/game.tsv') if 'DM_VK_PSO_EQUAL' in p.read_text(encoding='utf-8')}
-        self.assertEqual(set(rows), {'01000A10041EA000'}); self.assertNotIn('option.DM_VK_PSO_EQUAL=on', ''.join(rows.values()))
+        self.assertEqual(set(rows), {'01000A10041EA000', '010028D005A3C000'})   # Skyrim, and its Japanese release, which has the same profile
+        self.assertNotIn('option.DM_VK_PSO_EQUAL=on', ''.join(rows.values()))
 
 
 if __name__ == '__main__':

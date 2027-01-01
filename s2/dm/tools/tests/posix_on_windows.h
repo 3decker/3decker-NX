@@ -26,7 +26,7 @@
 #define AT_SYMLINK_NOFOLLOW 0x100
 #define st_atim win_atim
 #define st_mtim win_mtim
-struct win_stat { dev_t st_dev; ino_t st_ino; unsigned short st_mode; off_t st_size; struct timespec st_atim, st_mtim; };
+struct win_stat { dev_t st_dev; ino_t st_ino; unsigned short st_mode; off_t st_size; int st_uid; struct timespec st_atim, st_mtim; };
 static int win_stat_(const char *p, struct win_stat *o) {
     WIN32_FILE_ATTRIBUTE_DATA a;
     if (!GetFileAttributesExA(p, GetFileExInfoStandard, &a)) { errno = GetLastError() == ERROR_ACCESS_DENIED ? EACCES : ENOENT; return -1; }

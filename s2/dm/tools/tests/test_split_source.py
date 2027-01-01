@@ -376,7 +376,7 @@ class Source(unittest.TestCase):
         def pack():
             with mock.patch.object(pack_android, 'library_current', return_value=True), mock.patch.object(pack_android, 'require_shaders'), \
                  mock.patch.object(pack_android.dmsh_chain, 'inputs', return_value='x'):
-                return pack_android.pack_shaders(a, mock.Mock(get=lambda *_: ''), self.root, self.out, self.root, (None, self.exe))
+                return pack_android.pack_shaders(a, mock.Mock(get=lambda *_: '', dir=self.root), self.root, self.out, self.root, (None, self.exe))
         with self.assertRaises(pack_android.StaleSplit) as stale: pack()   # no index: not known whose it is
         self.assertEqual(stale.exception.exit_code, 4)
         split_source.write_mount(image, self.out)
