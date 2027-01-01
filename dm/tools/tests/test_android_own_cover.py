@@ -42,6 +42,18 @@ class Static(unittest.TestCase):
         picks = [int(n) for n in re.findall(r'PICK_\w+ = (\d+)', a)]
         self.assertEqual(len(picks), len(set(picks)), 'each picker its own request code')
 
+    def test_no_cover_left_behind(self):
+        o = read(NX / 'OtherGames.java')
+        self.assertIn('tidyCovers(c, ext, sorted, unread)', body(o, '    static List<Game> scan('))
+        self.assertIn('unread.contains(k)', body(o, '    private static void tidyCovers('))   # a card that is out keeps its covers
+
+    def test_nothing_until_a_picture_is_picked(self):
+        a = read(NX / 'AllGamesActivity.java')
+        self.assertNotIn('OwnCover', body(a, '    private void page(Item it)'))
+        picked = body(a, '    private void coverPicked(')
+        self.assertLess(picked.index('if (picture == null || r == null) return;'), picked.index('keepOwn('))
+        self.assertIn('own != null && own.isFile()', body(read(NX / 'GameArt.java'), '    static Bitmap picture('))
+
     def test_only_a_pinned_icon_changes(self):
         c = body(read(NX / 'ConsoleShortcuts.java'), '    static void coverChanged(')
         self.assertIn('getPinnedShortcuts()', c)

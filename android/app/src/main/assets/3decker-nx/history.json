@@ -5500,9 +5500,9 @@
     "todas"
    ],
    "text": {
-    "es": "Elige tu propia portada en los juegos de las otras consolas: está en la página del juego, en Todas las consolas. Sale también en Inicio y en el icono de la pantalla de inicio del teléfono. Aún no lo hemos probado en un teléfono.",
-    "pt": "Escolha sua própria capa nos jogos dos outros consoles: fica na página do jogo, em Todos os consoles. Ela aparece também no Início e no ícone da tela inicial do celular. Ainda não testamos em um celular.",
-    "en": "Choose your own cover for games of the other consoles: it is on the game's page, in All consoles. It also shows on Home and on the icon on the phone's home screen. Not tested on a phone yet."
+    "es": "Elige tu propia portada en los juegos de las otras consolas: está en la página del juego, en Todas las consolas. Sale también en Inicio y en el icono de la pantalla de inicio del teléfono. Si quitas el juego de la lista, su portada se borra. Aún no lo hemos probado en un teléfono.",
+    "pt": "Escolha sua própria capa nos jogos dos outros consoles: fica na página do jogo, em Todos os consoles. Ela aparece também no Início e no ícone da tela inicial do celular. Se você tirar o jogo da lista, a capa dele é apagada. Ainda não testamos em um celular.",
+    "en": "Choose your own cover for games of the other consoles: it is on the game's page, in All consoles. It also shows on Home and on the icon on the phone's home screen. If you take the game off the list, its cover is deleted. Not tested on a phone yet."
    },
    "area": "consolas"
   },
