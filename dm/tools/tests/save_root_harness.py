@@ -71,7 +71,7 @@ static int bad(const char *p, int how);
 static int t_rename(const char *a, const char *b) { step(); if (bad(b, 'r')) return -1; int r = rename(a, b); if (!r) did("from", a), did("to", b); return r; }
 static int t_exchange(const char *a, const char *b) {
 #if !defined(_WIN32) && defined(RENAME_EXCHANGE)
-    if (getenv("EXCHANGE")) { step(); if (bad(b, 'r') || bad(a, 'o')) return -1; int r = renameat2(AT_FDCWD, a, AT_FDCWD, b, RENAME_EXCHANGE); if (!r) did("swap", a), did("swap", b); step(); return r; }   // (a stop right after it too: it may be the last change there is)
+    if (getenv("EXCHANGE")) { step(); if (bad(b, 'r') || bad(a, 'r') || bad(a, 'o') || bad(b, 'o')) return -1; int r = renameat2(AT_FDCWD, a, AT_FDCWD, b, RENAME_EXCHANGE); if (!r) did("swap", a), did("swap", b); step(); return r; }   // (a stop right after it too: it may be the last change there is)
 #endif
     (void)a; (void)b; errno = ENOSYS; return -1;
 }
@@ -163,6 +163,7 @@ static void *guest_sym(const char *n) { (void)n; return NULL; }
 static const char *envdir(const char *var, const char *rel, char *buf, size_t n) { (void)rel; (void)buf; (void)n; return getenv(var); }
 int plat_rename_swap(const char *a, const char *b);
 uint64_t plat_room(const char *p);
+int plat_save_grouped(const char *b), plat_save_regroup(const char *b);
 int plat_can_exchange(const char *b, const char *tmp), plat_tree_update(const char *from, const char *to, int sync);
 int plat_delta_copy(const char *from, const char *base, const char *to, int *n), plat_delta_swap(const char *a, const char *b);
 void plat_swap_recover(const char *b);

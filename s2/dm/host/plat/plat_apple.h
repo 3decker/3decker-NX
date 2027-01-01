@@ -178,6 +178,7 @@ static inline void plat_on_signal(int sig, void (*fn)(void *), void *ctx) {
 static inline int plat_fd_path(int fd, char *out, size_t n) { char p[MAXPATHLEN] = ""; if (fcntl(fd, F_GETPATH, p) || !p[0]) return -1; snprintf(out, n, "%s", p); return 0; }
 static inline int plat_clone_tree(const char *from, const char *to) { return clonefile(from, to, 0) ? -1 : 0; }
 static inline int plat_rename_swap(const char *a, const char *b) { return renamex_np(a, b, RENAME_SWAP); }
+static inline int plat_save_grouped(const char *b) { (void)b; return 1; }
 static inline int plat_can_exchange(const char *b, const char *tmp) { (void)b; (void)tmp; return 0; }
 static inline int plat_tree_update(const char *from, const char *to, int sync) { (void)from; (void)to; (void)sync; errno = ENOTSUP; return -1; }
 static inline uint64_t plat_room(const char *p) { (void)p; return 0; }

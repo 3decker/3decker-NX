@@ -481,10 +481,15 @@ static void own_mode(const char *p, struct stat *st) {
     mode_t need = S_ISDIR(st->st_mode) ? 0700 : S_ISREG(st->st_mode) ? 0600 : 0;
     if ((st->st_mode & need) != need && (!chmod(p, (st->st_mode & 07777) | need) || S_ISREG(st->st_mode))) st->st_mode |= need;
 }
+// 3DECKER-NX: an ACL is never copied. A new file or folder takes its own from the folder it is made in, with that folder's group; and setting one on a folder clears its set-group-ID bit
+// when the app is not in the group, which on the shared storage (Android/data: ext_data_rw) it never is. What was made in that folder next got the app's own group, and neither a PC over
+// USB nor adb could read it
+static int acl_name(const char *n) { return !strncmp(n, "system.posix_acl_", 17); }
 // -1 (3DECKER-NX): the guest name (hle_fs.c FS_GUEST_NAME) did not come along, and without it the game would not find the entry. Any other attribute may stay behind
 static int copy_xattrs(const char *from, const char *to) {
     char names[1024]; ssize_t n = llistxattr(from, names, sizeof names); if (n < 0 && errno != ENOTSUP && errno != ENODATA && errno != ENOSYS) return -1;
     for (ssize_t o = 0; n > 0 && o < n; o += (ssize_t)strlen(names + o) + 1) {
+        if (acl_name(names + o)) continue;
         char v[1024]; ssize_t k = lgetxattr(from, names + o, v, sizeof v);
         if ((k < 0 || lsetxattr(to, names + o, v, (size_t)k, 0)) && !strcmp(names + o, "user.org.d2rmobile.guest-name")) return -1;
     }
@@ -742,7 +747,9 @@ static int swap_apply(const char *a, const char *b, int stage1) {
     unlink(m2); swap_dir_sync(b); return 0;
 }
 int plat_rename_swap(const char *a, const char *b) {
-    if (!syscall(SYS_renameat2, AT_FDCWD, a, AT_FDCWD, b, 2 /* RENAME_EXCHANGE */)) return 0;
+    // b, the name that stays, is given first: the disk ends up the same, but the phone's USB service goes by what the kernel tells of each of the two renames, keeps the first name in its
+    // list and drops the second. Given second, the save was not shown to a PC any more
+    if (!syscall(SYS_renameat2, AT_FDCWD, b, AT_FDCWD, a, 2 /* RENAME_EXCHANGE */)) return 0;
     if (errno != EINVAL && errno != ENOSYS && errno != EXDEV && errno != ENOTSUP) return -1;
     char m1[4200]; if (snprintf(m1, sizeof m1, "%s.pend1", b) >= (int)sizeof m1) { errno = ENAMETOOLONG; return -1; }
     // 3DECKER-NX: a save the game emptied has no file in its new version, which recovery takes for one whose stage 2 was done: a stop in stage 1 then left the old save in part.
@@ -771,6 +778,16 @@ static int delta_move(const char *a, const char *b) {
     }
     int er = errno; closedir(d); errno = er;
     return r ? -1 : swap_sync_cb(b, NULL, FTW_D, NULL);
+}
+// 3DECKER-NX: whether all of a save has the group of the folder that holds it, and its folders hand it on. That folder's set-group-ID bit says that there is such a group to have; where
+// it has none, every save does. (The host's save lock is held)
+static gid_t g_save_group;
+static int group_cb(const char *p, const struct stat *st, int f, struct FTW *w) { (void)p; (void)f; (void)w; return st->st_gid != g_save_group || (S_ISDIR(st->st_mode) && !(st->st_mode & S_ISGID)); }
+int plat_save_grouped(const char *b) {
+    char d[4200]; struct stat st; if (snprintf(d, sizeof d, "%s", b) >= (int)sizeof d) return 1;
+    char *s = strrchr(d, '/'); if (s) s[s == d] = 0; else strcpy(d, ".");
+    if (stat(d, &st) || !(st.st_mode & S_ISGID)) return 1;
+    g_save_group = st.st_gid; return !nftw(b, group_cb, 16, FTW_PHYS);
 }
 int plat_delta_swap(const char *a, const char *b) {   // a's files are on the storage (the caller). -1: with a marker of b left, the next plat_swap_recover finishes it; without, b is unchanged
     char m[4200]; if (snprintf(m, sizeof m, "%s.pend2", b) >= (int)sizeof m) { errno = ENAMETOOLONG; return -1; }

@@ -1,0 +1,9 @@
+games	*switch1
+area	partidas
+kind	arreglo
+status	en prueba
+tier	todas
+es	La PC ya debería poder copiar la partida completa por USB. En juegos que guardan en subcarpetas, algunos archivos no se dejaban copiar, aunque el juego los leía bien. Vale para lo que se guarde desde ahora. Aún no lo hemos probado en un teléfono.
+pt	O PC já deve conseguir copiar o save completo por USB. Em jogos que salvam em subpastas, alguns arquivos não se deixavam copiar, embora o jogo os lesse bem. Vale para o que for salvo a partir de agora. Ainda não testamos em um celular.
+en	A PC should now be able to copy the whole save over USB. In games that save in subfolders, some files refused to be copied, although the game read them. This is for what is saved from now on. Not tested on a phone yet.
+source	3decker-NX, phone check of 2.1.5; t_fs_group

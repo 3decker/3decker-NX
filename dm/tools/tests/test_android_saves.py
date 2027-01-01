@@ -55,7 +55,8 @@ def swap_code():
     s = PLAT.read_text(encoding='utf-8')
     a = s.index('static int swap_rm_cb'); b = s.index('// Linux keeps an application')
     helper = s.index('static struct dirent *save_next(')
-    code = s[helper:s.index('\n}', helper) + 2] + '\n' + s[a:b]   # PEANUTS: plat_rename_swap included (#485)
+    mode = s.index('static void dir_mode(')
+    code = s[helper:s.index('\n}', helper) + 2] + '\n' + s[mode:s.index('\n', mode) + 1] + s[a:b]   # PEANUTS: plat_rename_swap included (#485)
     assert 'RENAME_EXCHANGE */' not in code, 'a commit keeps the save folder itself (#485): no directory exchange'
     code = 'int plat_rename_swap(const char *a, const char *b);\n' + code
     rm = 'static int swap_rm_tree(const char *p) { return nftw(p, swap_rm_cb, 16, FTW_DEPTH | FTW_PHYS); }'

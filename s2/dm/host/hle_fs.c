@@ -1046,7 +1046,7 @@ static Result commit_mount_locked(int i, int *notify_error) {
         return RES_FAIL;
     }
     char neu[1100]; snprintf(neu, sizeof neu, "%s.new", g_mnt[i].commit);
-    // DM_SAVE_DELTA=1, off: a file it writes into the kept version can lose the group of the app's folder on the shared storage, and a PC over USB then cannot copy the save
+    // DM_SAVE_DELTA=1, off until it has been run on a phone again: in 2.1.5's tests what it wrote lost the group of the app's folder (plat_android.c acl_name, plat_save_grouped)
     static int delta_on = -1; if (delta_on < 0) { const char *e = getenv("DM_SAVE_DELTA"); delta_on = e && atoi(e); }
     // once: the storage exchanges two folders in one step, so .new is a whole save. spare: .new holds the version the last Commit took out, 2 when it was this run that put it on the storage
     int changed = 0, full = 1, once = 0, kept = 0; const int spare = g_mnt[txn].spare > 0 ? g_mnt[txn].spare : 0;   // full 0: .new holds only what this Commit changed (plat_delta_copy)
@@ -1057,8 +1057,8 @@ static Result commit_mount_locked(int i, int *notify_error) {
     else {
         g_mnt[txn].spare = 0;   // from here on, until it has been swapped in
         if (delta_on) { once = spare || plat_can_exchange(g_mnt[i].commit, neu); full = plat_delta_copy(g_mnt[i].dir, g_mnt[i].commit, once ? NULL : neu, &changed); if (once && !full) full = changed != 0; }
-        // kept: the version in .new was brought up to this one. One that cannot be (deleted from outside, or another user's files after adb) is no reason to refuse: the save is copied whole
-        kept = full > 0 && spare && !plat_tree_update(g_mnt[i].dir, neu, spare == 2);
+        // kept: the version in .new was brought up to this one. One that cannot be (deleted from outside, another user's files after adb, or folders that no longer hand on their group) is no reason to refuse: the save is copied whole
+        kept = full > 0 && spare && plat_save_grouped(neu) && !plat_tree_update(g_mnt[i].dir, neu, spare == 2);
         if (full < 0 || (full && !kept && ((spare && clear_leftover(neu)) || plat_clone_tree(g_mnt[i].dir, neu)))) { ce = errno ? errno : EIO; commit_err_log(neu, COMMIT_ERR_CLONE, ce); }
         else if (!full && !changed) g_mnt[txn].spare = spare;   // the save is this already
         else if (dm_fs_test_fail("commitsync") || (!(kept && spare == 2) && sync_tree(neu))) { ce = errno ? errno : EIO; LOG("[RED] save commit: the new version %s could not be written to the storage (fsync errno=%d; committed version unchanged)", neu, ce); rm_tree(neu); }

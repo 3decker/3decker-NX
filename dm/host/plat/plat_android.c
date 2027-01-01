@@ -501,10 +501,15 @@ static void own_mode(const char *p, struct stat *st) {
     mode_t need = S_ISDIR(st->st_mode) ? 0700 : S_ISREG(st->st_mode) ? 0600 : 0;
     if ((st->st_mode & need) != need && (!chmod(p, (st->st_mode & 07777) | need) || S_ISREG(st->st_mode))) st->st_mode |= need;
 }
+// 3DECKER-NX: an ACL is never copied. A new file or folder takes its own from the folder it is made in, with that folder's group; and setting one on a folder clears its set-group-ID bit
+// when the app is not in the group, which on the shared storage (Android/data: ext_data_rw) it never is. What was made in that folder next got the app's own group, and neither a PC over
+// USB nor adb could read it
+static int acl_name(const char *n) { return !strncmp(n, "system.posix_acl_", 17); }
 // -1 (3DECKER-NX): the guest name (hle_fs.c FS_GUEST_NAME) did not come along, and without it the game would not find the entry. Any other attribute may stay behind
 static int copy_xattrs(const char *from, const char *to) {
     char names[1024]; ssize_t n = llistxattr(from, names, sizeof names); if (n < 0 && errno != ENOTSUP && errno != ENODATA && errno != ENOSYS) return -1;
     for (ssize_t o = 0; n > 0 && o < n; o += (ssize_t)strlen(names + o) + 1) {
+        if (acl_name(names + o)) continue;
         char v[1024]; ssize_t k = lgetxattr(from, names + o, v, sizeof v);
         if ((k < 0 || lsetxattr(to, names + o, v, (size_t)k, 0)) && !strcmp(names + o, "user.org.d2rmobile.guest-name")) return -1;
     }
@@ -571,22 +576,26 @@ static int clone_tree(const char *from, const char *base, const char *to) {
 }
 int plat_clone_tree(const char *from, const char *to) { return clone_tree(from, NULL, to); }   // PEANUTS
 // PEANUTS begin: b's folder attributes (its guest name) made a's: those a lacks removed, a's copied
+static void dir_mode(const char *p, mode_t m) { struct stat st; if (lstat(p, &st) || ((st.st_mode ^ m) & 01777)) chmod(p, m & 07777); }   // 3DECKER-NX: only when it differs: a chmod takes the set-group-ID bit too
 static void swap_dir_meta(const char *a, const char *b) {
     char na[1024], nb[1024]; ssize_t n = llistxattr(a, na, sizeof na), m = llistxattr(b, nb, sizeof nb);
     for (ssize_t o = 0; m > 0 && o < m; o += (ssize_t)strlen(nb + o) + 1) {
         int keep = 0;
         for (ssize_t p = 0; n > 0 && p < n; p += (ssize_t)strlen(na + p) + 1) if (!strcmp(na + p, nb + o)) keep = 1;
-        if (!keep) lremovexattr(b, nb + o);
+        if (!keep && !acl_name(nb + o)) lremovexattr(b, nb + o);
     }
     copy_xattrs(a, b);
 }
 // PEANUTS end
 // PEANUTS begin: delta commits (#571): a commit copies only what changed since the save, listing everything it keeps in .dm-keep; a mount updates .work in place
 static int swap_rm_tree(const char *p);
+static ssize_t attrs_of(const char *p, char names[1024]) {   // 3DECKER-NX: what copy_xattrs copies
+    char all[1024]; ssize_t n = llistxattr(p, all, sizeof all), k = 0;
+    for (ssize_t o = 0, l; n > 0 && o < n; o += l) { l = (ssize_t)strlen(all + o) + 1; if (!acl_name(all + o)) { memcpy(names + k, all + o, (size_t)l); k += l; } }
+    return k;
+}
 static int xattrs_same(const char *x, const char *y) {
-    char nx[1024], ny[1024]; ssize_t a = llistxattr(x, nx, sizeof nx), b = llistxattr(y, ny, sizeof ny);
-    if (a < 0) a = 0;
-    if (b < 0) b = 0;
+    char nx[1024], ny[1024]; ssize_t a = attrs_of(x, nx), b = attrs_of(y, ny);
     if (a != b || memcmp(nx, ny, (size_t)a)) return 0;
     for (ssize_t o = 0; o < a; o += (ssize_t)strlen(nx + o) + 1) {
         char vx[1024], vy[1024]; ssize_t k = lgetxattr(x, nx + o, vx, sizeof vx), l = lgetxattr(y, nx + o, vy, sizeof vy);
@@ -684,7 +693,7 @@ static int clone_changed(const char *from, const char *base, const char *to, con
         }
         if (S_ISDIR(st.st_mode)) {
             if (keep_add(k, rr, 1)) { r = -1; break; }
-            if ((lstat(pb, &sb) || !S_ISDIR(sb.st_mode) || (st.st_mode & 07777) != (sb.st_mode & 07777) || !xattrs_same(pf, pb)) && mkdirs_like(from, to, rr)) { r = -1; break; }   // a folder whose mode or guest name changed goes too: stage 2 gives the save's folder those
+            if ((lstat(pb, &sb) || !S_ISDIR(sb.st_mode) || ((st.st_mode ^ sb.st_mode) & 01777) || !xattrs_same(pf, pb)) && mkdirs_like(from, to, rr)) { r = -1; break; }   // a folder whose mode or guest name changed goes too: stage 2 gives the save's folder those
             r = clone_changed(from, base, to, rr, k, clash);
         } else {
             if (keep_add(k, rr, 0)) { r = -1; break; }
@@ -753,7 +762,7 @@ static int update_tree(const char *from, const char *to) {
         snprintf(pf, sizeof pf, "%s/%s", from, e->d_name); snprintf(pt, sizeof pt, "%s/%s", to, e->d_name);
         if (lstat(pf, &sf)) { r = -1; break; }
         own_mode(pf, &sf);   // 3DECKER-NX
-        if (S_ISDIR(sf.st_mode)) r = lstat(pt, &st) ? plat_clone_tree(pf, pt) : (chmod(pt, sf.st_mode & 07777), update_tree(pf, pt));
+        if (S_ISDIR(sf.st_mode)) r = lstat(pt, &st) ? plat_clone_tree(pf, pt) : (dir_mode(pt, sf.st_mode), update_tree(pf, pt));
         else if (!file_same(pf, &sf, pt)) r = (unlink(pt) && errno != ENOENT) ? -1 : copy_entry(pf, &sf, pt);
     }
     int er = errno; closedir(d); errno = er; return r;
@@ -879,7 +888,7 @@ static int swap_stage2(const char *a, const char *b, int top) {   // move a's fi
         if (S_ISDIR(sa.st_mode)) {
             if (!lstat(pb, &sb) && !S_ISDIR(sb.st_mode) && swap_rm_tree(pb)) r = -1;
             else if (mkdir(pb, sa.st_mode & 07777) && errno != EEXIST) r = -1;
-            else { chmod(pb, sa.st_mode & 07777); swap_dir_meta(pa, pb); if (!(r = swap_stage2(pa, pb, 0))) rmdir(pa); }   // PEANUTS: the folder's mode and guest name (xattrs) too
+            else { dir_mode(pb, sa.st_mode); swap_dir_meta(pa, pb); if (!(r = swap_stage2(pa, pb, 0))) rmdir(pa); }   // PEANUTS: the folder's mode and guest name (xattrs) too
         }
         else if (!lstat(pb, &sb) && S_ISDIR(sb.st_mode) && swap_rm_tree(pb)) r = -1;   // PEANUTS: a file over a file is one atomic rename (a folder watcher never sees it missing)
         else r = swap_replace(pa, pb, b, e->d_name);   // PEANUTS: #1270
