@@ -107,6 +107,18 @@ public final class UpdateSavesJvmTest {
         List<String> got = new ArrayList<>();
         try (ZipFile z = new ZipFile(r.zip)) { z.stream().filter(e -> !e.isDirectory()).forEach(e -> got.add(e.getName())); }
         check(got.equals(Arrays.asList("f/My save/a", "f/My save_device/d", "f/My save" + user + "/u", "f/My save" + user + ".new/u", "f/My save" + user + ".pend2")) && r.files == 5, "the picked folder: " + got);
+
+        // that folder renamed or deleted while the one it was in is still there: nothing goes in, and it is said when a save was in it; a game without one yet is no news
+        for (String n : new String[] {"Gone save", "My"}) {
+            List<UpdateSaves.Source> gone = new ArrayList<>();
+            check(!UpdateSaves.add(gone, "f/", new File(at, n), true) && gone.isEmpty(), "said: " + n);
+            check(UpdateSaves.add(gone, "f/", new File(at, n), false) && gone.isEmpty(), "no news: " + n);
+        }
+        check(UpdateSaves.add(new ArrayList<>(), "f/", new File(at, "My save"), true), "there: nothing to say");
+        write(new File(at, "Half save.restore/a"), "1");
+        write(new File(at, "Half save.restore-set"), "1");
+        List<UpdateSaves.Source> part = new ArrayList<>();
+        check(UpdateSaves.add(part, "f/", new File(at, "Half save"), true) && !part.isEmpty(), "what a journal says goes in: " + part.size());
         System.out.println("ok");
     }
 }

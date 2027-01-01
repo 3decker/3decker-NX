@@ -75,7 +75,8 @@ public final class UpdateSavesUi {
             for (Game g : Game.load(c)) {
                 File base = Folders.save(c, g);
                 if (base == null || base.getAbsolutePath().startsWith(saves) || !seen.add(base.getAbsolutePath())) continue;
-                picked(c, l, "switch/folders/" + g.titleId.toUpperCase(Locale.ROOT) + "/", base, missed);
+                picked(c, l, "switch/folders/" + g.titleId.toUpperCase(Locale.ROOT) + "/", base,
+                        Folders.goneSave(c, g) != null || AppStorage.saveFolderProblem(c, g.titleId) != null, missed);   // gone as the game's start says it; a game without a save yet is no news
             }
         } catch (RuntimeException e) { Log.w(TAG, "save backup: the games' own save folders: " + e); missed.add(e.toString()); }
         @SuppressWarnings("deprecation") android.content.SharedPreferences s2 = c.getSharedPreferences(dev.peanuts.PrefsFiles.S2_LAUNCHER, Context.MODE_MULTI_PROCESS);
@@ -85,7 +86,7 @@ public final class UpdateSavesUi {
             if (!e.getKey().matches("folder_save_[0-9A-Fa-f]{16}") || !(e.getValue() instanceof String)) continue;   // the Switch 2 side's Folders.pickedSave
             File base = new File((String) e.getValue());
             String id = e.getKey().substring(12).toUpperCase(Locale.ROOT);
-            if (!base.getAbsolutePath().startsWith(app2) && seen.add(base.getAbsolutePath())) picked(c, l, "switch2/folders/" + id + "/", base,
+            if (!base.getAbsolutePath().startsWith(app2) && seen.add(base.getAbsolutePath())) picked(c, l, "switch2/folders/" + id + "/", base, true,
                     games2.toUpperCase(Locale.ROOT).contains(id.substring(2, 15)) ? missed : new ArrayList<>());   // (a game no longer in the list: a card that is out is no news)
         }
         // A save of the first versions, beside the game, that the game's next start copies into app storage (that side's Prefs.oldSaveDefault and SaveMigrate)
@@ -96,18 +97,21 @@ public final class UpdateSavesUi {
                 File old = up == null ? null : new File(up, d + "/" + id);
                 if (old == null || seen.contains(old.getAbsolutePath()) || !SaveMigrate.needed(old, new File(root, "s2/saves/" + id))) continue;
                 seen.add(old.getAbsolutePath());
-                picked(c, l, "switch2/beside/" + d + "/", old, missed);
+                picked(c, l, "switch2/beside/" + d + "/", old, false, missed);
             }
         }
         return l;
     }
 
-    private static void picked(Context c, List<UpdateSaves.Source> l, String prefix, File save, List<String> missed) {
-        if (SaveStore.unreachable(save, AppStorage.root(c), Compat.allFiles()) | !UpdateSaves.add(l, prefix, save)) missed.add(save.getPath());
+    private static void picked(Context c, List<UpdateSaves.Source> l, String prefix, File save, boolean expected, List<String> missed) {
+        if (SaveStore.unreachable(save, AppStorage.root(c), Compat.allFiles()) | !UpdateSaves.add(l, prefix, save, expected)) missed.add(save.getPath());
     }
 
     /** The backup first (once a process for this version), then install. Nothing is installed when the screen went away meanwhile: its Install goes on from the backup made */
-    public static void beforeInstall(Activity a, String version, Runnable install) {
+    public static void beforeInstall(Activity a, String version, Runnable install) { beforeInstall(a, version, install, null); }
+
+    /** gone: runs at the backup's end when the screen went away meanwhile and has no Install of its own to go on with (Updater); null when it has */
+    static void beforeInstall(Activity a, String version, Runnable install, Runnable gone) {
         if (version != null && version.equals(doneFor)) { install.run(); return; }
         if (running) { dev.peanuts.ui.Toasts.makeText(a, dev.peanuts.ui.Lang.any(a, "Copying your saves before the update"), Toast.LENGTH_SHORT).show(); return; }
         Context app = a.getApplicationContext();
@@ -129,7 +133,7 @@ public final class UpdateSavesUi {
             a.runOnUiThread(() -> {
                 running = false;
                 if (missed.isEmpty() && (r.outcome == UpdateSaves.Outcome.DONE || r.outcome == UpdateSaves.Outcome.EMPTY)) doneFor = version;   // else the player says it (notAll)
-                if (SaveUi.closed(a, d)) return;
+                if (SaveUi.closed(a, d)) { if (gone != null) gone.run(); return; }
                 if (!missed.isEmpty() && (r.outcome == UpdateSaves.Outcome.DONE || r.outcome == UpdateSaves.Outcome.EMPTY)) {   // never an update without a copy of them that does not say so
                     notAll(a, version, FAILED, "Out of reach:\n" + String.join("\n", missed) + (r.zip == null ? "" : "\n\nThe other saves are in " + r.zip), install);
                     return;

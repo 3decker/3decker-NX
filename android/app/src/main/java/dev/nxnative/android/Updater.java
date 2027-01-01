@@ -443,11 +443,12 @@ final class Updater {
             catch (Throwable e) { err = why(e, u.release.source.name); Log.w(TAG, "download of " + u.apk.url + " failed: " + err); }
             final File got = f; final String fail = err;
             UI.post(() -> {
-                if (d.isShowing()) d.dismiss();
+                boolean away = SaveUi.closed(a, d);
                 if (cancel[0]) return;
-                if (gone(a)) return;
-                if (fail != null) { msg(a, "Update not installed", fail); return; }
-                install(a, got);
+                Activity on = away ? front.get() : a;   // 3DECKER-NX: Home made again meanwhile (a Fold opened): the one that shows goes on
+                if (on == null || gone(on)) { pending = got; return; }   // none: the next one does (resume)
+                if (fail != null) { msg(on, "Update not installed", fail); return; }
+                install(on, got);
             });
         }, "nx-update-download").start();
     }
@@ -529,6 +530,9 @@ final class Updater {
         UpdateSavesUi.beforeInstall(a, apk.getName(), () -> {   // 3DECKER-NX: the saves first, as in Updates.install
             try { commit(a, apk); }
             catch (IOException | RuntimeException e) { Log.w(TAG, "install failed: " + e); msg(a, "Update not installed", why(e, "the installer")); }
+        }, () -> {   // Home made again while the saves were copied: a whole backup is not made twice, one that failed is, and then asks there
+            Activity on = front.get();
+            if (on == null || gone(on)) pending = apk; else install(on, apk);
         });
     }
 
