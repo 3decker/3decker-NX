@@ -2,7 +2,7 @@
 all of `make run`'s for arm64 with arm64/cc, runs each under qemu's user mode, several at a time, and prints what passed. Results and each test's output go to build/arm64/results.
 Needs a Linux with clang, lld, make, qemu-user, gcc-aarch64-linux-gnu and libc6-dev-arm64-cross. clang's arm64 sanitizer runtime cannot be installed beside the PC's own (the packages replace each
 other, and every sanitizer build of the PC breaks), so that package and the arm64 libstdc++ are only unpacked, in build/arm64/tools (ARM64_ROOT: a folder that holds them already)."""
-import argparse, glob, hashlib, os, re, shutil, subprocess, sys, time
+import argparse, glob, hashlib, os, re, shutil, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -86,8 +86,15 @@ def wrap():
             h = f.read(20)
         if h[:4] == b'\x7fELF' and h[18] == 183:   # EM_AARCH64
             p.rename(f'{p}.elf')
-            p.write_text('#!/bin/sh\nexec qemu-aarch64 -L /usr/aarch64-linux-gnu -0 "$0" "$0.elf" "$@"\n')
+            p.write_text(f'#!/bin/sh\nexec qemu-aarch64 -L /usr/aarch64-linux-gnu -0 "$0" "$0.elf" "$@"\n')
             p.chmod(0o755)
+
+
+def scratch():
+    """The folder for a test's own files (TMPDIR) where the Makefile's, the build folder, is on a Windows drive (WSL's /mnt/d, 9p): there is no file mode, no case, no fallocate and no order
+    of names and times there, and the tests are about those. None: the build folder does"""
+    t = subprocess.run(['stat', '-f', '-c', '%T', str(OUT)], capture_output=True, text=True).stdout.strip()
+    return tempfile.mkdtemp(prefix='arm64-tests-', dir='/var/tmp') if t in ('v9fs', '9p', 'drvfs', 'fuseblk') else None
 
 
 def main():
@@ -155,8 +162,11 @@ def main():
     env['ASAN_OPTIONS'] = 'detect_leaks=0:' + env.get('ASAN_OPTIONS', '')   # LeakSanitizer stops threads with ptrace, which qemu's user mode does not have
     env['UBSAN_OPTIONS'] = 'print_stacktrace=1:' + env.get('UBSAN_OPTIONS', '')
 
+    tmp = scratch()
     groups = {}
     for n, s in runs:
+        if tmp:
+            s = s.replace(f'TMPDIR="{OUT}"', f'TMPDIR="{tmp}"')
         if sel(n) and n not in unbuilt:
             groups.setdefault(n, []).append(s)
 
@@ -182,6 +192,8 @@ def main():
     for n, ok, why, _ in got:
         if not ok and n not in KNOWN:   # alone: a test that measures time may only have lacked the processor
             again[n] = one(n)
+    if tmp:
+        shutil.rmtree(tmp, ignore_errors=True)
     bad, late = [], []
     for n, ok, why, s in got:
         if n in KNOWN:
