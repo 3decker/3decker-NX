@@ -37,8 +37,7 @@ import java.util.zip.ZipInputStream;
  * <li>&lt;root&gt;/&lt;package&gt;/ - the one *active* version the host (dm/peanuts/peanuts.c rt_find_package) loads at the next game start. Exactly one folder of
  * this exact name ever exists; this is also the pre-existing on-disk shape, so old installs keep working untouched.</li>
  * <li>&lt;root&gt;/.peanuts-versions/&lt;package&gt;/&lt;version&gt;/ - every other version this device has ever downloaded, archived here so Switch to…/Roll
- * back needs no re-download. The leading dot keeps the whole tree outside rt_find_package's scan (it already skips dotfiles) and outside Companions.installed()'s
- * listing (no package.json directly inside it).</li>
+ * back needs no re-download. The leading dot keeps the whole tree outside rt_find_package's scan (it already skips dotfiles).</li>
  * <li>&lt;package&gt;.new / &lt;package&gt;.old - transient, only ever live for the moment {@link #swap} takes; a killed process can leave one behind with a
  * complete manifest (rt_find_package also refuses to ever load either, native-side belt and suspenders), and {@link #repair} completes or rolls back whichever
  * one it finds the next time this package is touched - it never leaves "no active companion" standing.</li>
@@ -97,18 +96,12 @@ public final class Installer {
         return out;
     }
 
-    /** Downloads item, verifies it, checks runtime compatibility, and activates it. Kept for callers with no known running build id and no Context to check
-     * whether the game is running (the build pipeline: a build-time install has nothing to compare build_ids against yet, and the title being built can't
-     * be running). */
-    public static String install(Catalog.Item item, File root, File cacheDir, Progress progress) throws IOException { return install(item, root, cacheDir, progress, null, null); }
-
-    /** As above, plus a build-id warning: knownBuildId (PN_BUILD_ID, 16-64 hex digits; null when not known) is checked against the package's
+    /** Downloads item, verifies it, checks runtime compatibility, and activates it. knownBuildId (PN_BUILD_ID, 16-64 hex digits; null when not known, as in the
+     * build pipeline: a build-time install has nothing to compare build_ids against yet) is checked against the package's
      * dualscreen/manifest.json "module".build_ids the same way dm/peanuts/rt/mods/mod_module.cpp does (either id accepted as a prefix of the other, never below
      * 16 digits). Returns that warning (null: none, or unknown), never silently - the caller decides how loudly to show it. Throws, and activates nothing, if the
-     * package's min_runtime is above this app's runtime ({@link #RUNTIME_VERSION}), or if it fails verification. Kept for callers with no Context. */
-    public static String install(Catalog.Item item, File root, File cacheDir, Progress progress, String knownBuildId) throws IOException { return install(item, root, cacheDir, progress, knownBuildId, null); }
-
-    /** As above, plus ctx (nullable): when given, refuses with "close the game first" if this app's own game process ({@link #gameRunning}) is alive -
+     * package's min_runtime is above this app's runtime ({@link #RUNTIME_VERSION}), or if it fails verification.
+     * ctx (nullable: the title being built can't be running): when given, refuses with "close the game first" if this app's own game process ({@link #gameRunning}) is alive -
      * swapping the active folder out from under a host that has it open would break lazily-loaded assets mid-session. */
     public static String install(Catalog.Item item, File root, File cacheDir, Progress progress, String knownBuildId, Context ctx) throws IOException {
         ReentrantLock lock = lockFor(item.packageName);
@@ -164,15 +157,8 @@ public final class Installer {
         }
     }
 
-    /** Roll back / switch to a version already on this device (localVersions()): no network, no re-extraction, just the atomic swap. Kept for callers with no
-     * known running build id and no Context. */
-    public static void activateLocalVersion(File root, String packageName, String version) throws IOException { activateLocalVersion(root, packageName, version, null, null); }
-
-    /** As above, plus the same min_runtime refusal and build-id warning install() applies - "before activating any version, install or rollback". Kept for
-     * callers with no Context. */
-    public static String activateLocalVersion(File root, String packageName, String version, String knownBuildId) throws IOException { return activateLocalVersion(root, packageName, version, knownBuildId, null); }
-
-    /** As above, plus ctx (nullable) - see install()'s overload: refuses while the game is running */
+    /** Roll back / switch to a version already on this device (localVersions()): no network, no re-extraction, just the atomic swap, with the same min_runtime
+     * refusal and build-id warning install() applies - "before activating any version, install or rollback". ctx (nullable): see install(), refuses while the game is running */
     public static String activateLocalVersion(File root, String packageName, String version, String knownBuildId, Context ctx) throws IOException {
         ReentrantLock lock = lockFor(packageName);
         lock.lock();
@@ -193,12 +179,7 @@ public final class Installer {
         }
     }
 
-    /** Kept for callers with no Context (never refuses for a running game) */
-    public static void remove(File root, String packageName) {
-        try { remove(root, packageName, null); } catch (IOException ignored) { /* ctx == null: remove(..., Context) never actually throws without one */ }
-    }
-
-    /** As above, plus ctx (nullable): refuses ("close the game first") while this app's own game process is alive, same reasoning as install()'s overload -
+    /** ctx (nullable): refuses ("close the game first") while this app's own game process is alive, same reasoning as install() -
      * removing the companion the host currently has open is the same hazard as switching it */
     public static void remove(File root, String packageName, Context ctx) throws IOException {
         ReentrantLock lock = lockFor(packageName);
@@ -428,11 +409,8 @@ public final class Installer {
     }
 
     /** Self-heal entry point for callers outside an install/switch/remove - dev.peanuts.ui.CompanionVersions.load() and dev.peanuts.settings.CompanionSection
-     * call this when their screen opens, on their own worker thread, so a half-done swap is noticed without waiting for the next install. Kept for callers
-     * with no Context (never skips for a running game - see the Context overload below for why that matters). */
-    public static void repair(File root, String packageName) { repair(root, packageName, null); }
-
-    /** As above, plus ctx (nullable). Two separate guards apply, for two different reasons:
+     * call this when their screen opens, on their own worker thread, so a half-done swap is noticed without waiting for the next install. ctx: nullable. Two
+     * separate guards apply, for two different reasons:
      * <ul>
      * <li>tryLock(): this must never run while install()/activateLocalVersion()/remove()/forgetLocalVersion() holds the package's lock - repair()'s
      * delete(newSlot) could otherwise wipe a half-extracted ".new" an install() is still writing into, or restore ".old" mid-swap and make that swap's own

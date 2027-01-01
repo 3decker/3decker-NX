@@ -471,10 +471,6 @@ public final class PeanutsPrefs {
         of(c).edit().putString(key(titleId, "dlc"), a.toString()).apply();
     }
 
-    /** The companion package the user wants installed for a title (null: none chosen) */
-    public static String companion(Context c, String titleId) { return of(c).getString(key(titleId, "companion"), null); }
-    public static void companion(Context c, String titleId, String packageName) { put(c, key(titleId, "companion"), packageName); }
-
     /** "Install the companion after the build" (the sheet's checkbox; on by default when the catalog has one: a second screen, a TV or the in-game menu shows it) */
     public static boolean installCompanion(Context c, String titleId) {   // not chosen: on with a second display only, so a phone downloads no companion it did not ask for
         String k = key(titleId, "install_companion");

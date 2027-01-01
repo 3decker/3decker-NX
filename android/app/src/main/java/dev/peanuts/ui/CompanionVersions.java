@@ -49,10 +49,7 @@ public final class CompanionVersions {
 
     private CompanionVersions(Activity act, String titleId, Runnable onClose) { this.act = act; this.titleId = titleId; this.onClose = onClose; }
 
-    /** Opens the sheet for a title (GameSheet's "Versions" row: dev.peanuts.ui.CompanionVersions.open(act, titleId)) */
-    public static void open(Activity act, String titleId) { open(act, titleId, null); }
-
-    /** As above, plus onClose: called when the sheet is dismissed, so a caller with its own installed-state cache (CompanionSection's installedKnown,
+    /** Opens the sheet for a title; onClose: called when the sheet is dismissed, so a caller with its own installed-state cache (CompanionSection's installedKnown,
      * CatalogActivity's render()) can invalidate it and redraw - a switch made in here otherwise leaves that caller showing a stale version until something
      * else happens to refresh it (found in review). */
     public static void open(Activity act, String titleId, Runnable onClose) {
