@@ -461,6 +461,7 @@ DM_PRESENT_FIFO	developer	Performance			text			both
 DM_PRESENT_HZ	developer	Performance			text			both							
 DM_PRESENT_INTERVAL	developer	Performance			text			both							
 DM_PRESENT_LATENCY	developer	Performance			text			both							
+DM_PRESENT_LEAD	developer	Performance			text			both							
 DM_PRESENT_LINK	developer	Performance			text			both							
 DM_PRESENT_SNAP	developer	Performance			text			both							
 DM_PRESENT_UPSCALE	internal	Performance			text			both						Mac or iOS only	

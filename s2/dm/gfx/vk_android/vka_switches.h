@@ -20,6 +20,7 @@
     X(DM_BUILD_COMMIT,           VKS_AT_USE, env, host, "", 0, "The commit the build was made from, which the host logs at start-up; the Android launcher sets it from the...") \
     X(DM_CODEC_PICTURE_TRACE,    0, live, host, "", 1, "=<width>: traces codec reads of pictures of that width (and half-width chroma)") \
     X(DM_CTL,                    VKS_AT_USE, restart, host, "", 0, "=<file>: the host polls the file every 100 ms and runs each appended line: button presses, shot, passdump,...") \
+    X(DM_DISPLAY_SLOW,           VKS_AT_USE, restart, present, "", 0, "0 or 1: the launcher asks the panel's 60 Hz mode for a game at a steady 60, 30, 20 or 15 fps (default: the profile's display_slow)") \
     X(DM_FG_ENGINE,               VKS_AT_USE, restart, present, "", 0, "Launcher-selected frame generation engine (fsr4 for compatible motion inputs, unavailable for a refused request, otherwise LSFG)") \
     X(DM_FPS,                    VKS_AT_USE, restart, present, "", 0, "30 or 60: pins the frame rate the display link and frame pacing aim for; otherwise it follows the game's...") \
     X(DM_FSR4_DIR,                VKS_AT_USE, restart, present, "", 0, "Android private directory holding the shader and model files, DSP libraries and versioned graph caches") \
@@ -443,6 +444,7 @@
     X(DM_VK_OQ_MIN1,             0, live, sync, "", 0, "1: a counted samples-passed report of 0 writes 1 (diagnostic: nothing is hidden by occlusion, report timing kept)") \
     X(DM_VK_OQ_SPLIT_PASS,       VKS_AT_USE, live, sync, "", 0, "0 or 1 to override closing a depth pass after an active occlusion query is reported. On Qualcomm when the...") \
     X(DM_VK_OVERLAY,             1, live, present, "", 0, "0: the launcher's overlay (build tag, frame rate and its items) is shown by Android views over the game...") \
+    X(DM_PRESENT_LEAD,           VKS_AT_USE, live, present, "", 0, "=<n>: in a 60 Hz mode a frame shown for two vsyncs or more is asked for n vsyncs past the next one; default 1 for a game that asks for the 60 Hz mode (DM_DISPLAY_SLOW), else 0 (vka_tick.c)") \
     X(DM_PRESENT_LINK,           1, live, present, "", 0, "0: the game is paced by the host's own 60 Hz clock instead of the panel's vsyncs (vka_tick.c)") \
     X(DM_VK_PACE_LOG,            5000, live, perf, "", 0, "=<ms>: a [vk] pace line every that many ms: intervals, fps, GPU busy and span p50/p90, the replay's recording...") \
     X(DM_VK_PACE_PARTS,          0, live, perf, "", 0, "1: with DM_VK_PACE_LOG, a line with what a draw's images and pass part and the scan for changed textures are made of") \
