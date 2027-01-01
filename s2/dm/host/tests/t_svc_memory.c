@@ -203,6 +203,14 @@ static void alias_lifecycle(void) {
 static void ownership(void) {
     assert(!pages(1, alias, 16 * P));
     memset((void *)alias, 0x34, 16 * P);
+    // A stack of one page: the host functions its thread calls may use 64 KB below it, up to the next stack; to the game that room is free
+    assert(!map(stack + 32 * P, alias + P, P)); assert(stack_room(stack + 32 * P) == stack + 16 * P);
+    memset((void *)(stack + 16 * P), 0x51, 16 * P);
+    assert(!query(stack + 20 * P).state);
+    assert(!map(stack + 28 * P, alias + 2 * P, P)); assert(stack_room(stack + 32 * P) == stack + 29 * P);
+    *(uint8_t *)(stack + 28 * P) = 0x52;
+    assert(!unmap(stack + 32 * P, alias + P, P)); assert(*(uint8_t *)(stack + 28 * P) == 0x52);   // the one below keeps its contents
+    assert(!unmap(stack + 28 * P, alias + 2 * P, P)); memset((void *)alias, 0x34, 16 * P);
     assert(!map(stack + P, alias + P, 2 * P));
     expect(alias + P, alias + P, 2 * P, 5, 1, 0);
     expect(alias, alias, P, 5, 0, 3);
