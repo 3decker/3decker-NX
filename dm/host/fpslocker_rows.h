@@ -503,10 +503,12 @@ static inline unsigned fpw_apply(const struct fpw_rows *rows, uint64_t base,
 // (4-aligned), which the host checks word by word first. nrs_online_u8 (one copy): the byte that is not 0 in online play, where the mode is not forced
 // nrs_skip_u32 (one copy, @0x<field>): the word of reasons of NetherRealm's Unreal Engine 3 for drawing only every second 1/60 s step (Mortal Kombat 11); its scale is the
 // offset in main of the function that sets it, checked first. nrs_state_u32 (the same form): its online state, above 1 in online play; its scale is its own online test's
+// nrs_look_u8 (one copy, always @0x4, the first request word after the byte; scale 0): nrs_mode_u8 and nrs_online_u8 for a main whose places are not known; the host looks for
+// them in its code (hle_fpslock.c nrs_look)
 #define FPL_MAX_ROWS 16
 #define FPL_WHAT 48
 enum { FPL_FPS_F32, FPL_VSYNCS_I32, FPL_MS_F32, FPL_FPS_I32, FPL_TICKS_U32, FPL_SECS_F32, FPL_MODE_U32, FPL_FPS_F64, FPL_MIN_VSYNCS_I32, FPL_STEPS_I32,
-       FPL_EXTRA_VSYNCS_U8, FPL_INTERVAL_I32, FPL_INTERVAL_MODE_U32, FPL_NRS_MODE_U8, FPL_NRS_ONLINE_U8, FPL_NRS_SKIP_U32, FPL_NRS_STATE_U32, FPL_NKINDS };
+       FPL_EXTRA_VSYNCS_U8, FPL_INTERVAL_I32, FPL_INTERVAL_MODE_U32, FPL_NRS_MODE_U8, FPL_NRS_ONLINE_U8, FPL_NRS_SKIP_U32, FPL_NRS_STATE_U32, FPL_NRS_LOOK_U8, FPL_NKINDS };
 struct fpl_row {
   char what[FPL_WHAT];
   uint64_t ptr_off;
@@ -519,12 +521,12 @@ struct fpl_rows {
   unsigned n;
 };
 static inline unsigned fpl_width(unsigned kind) {   // the bytes one copy of a kind's field takes (its alignment)
-  return kind == FPL_FPS_F64 ? 8 : kind == FPL_EXTRA_VSYNCS_U8 ? 2 : kind == FPL_NRS_MODE_U8 || kind == FPL_NRS_ONLINE_U8 ? 1 : 4;
+  return kind == FPL_FPS_F64 ? 8 : kind == FPL_EXTRA_VSYNCS_U8 ? 2 : kind == FPL_NRS_MODE_U8 || kind == FPL_NRS_ONLINE_U8 || kind == FPL_NRS_LOOK_U8 ? 1 : 4;
 }
 // The rows of build in spec (0 when none is that build's), or -1 when any row of spec is malformed (then none applies)
 static inline int fpl_parse(const char *spec, const char *build, struct fpl_rows *out) {
   static const char *const kinds[FPL_NKINDS] = {"fps_f32", "vsyncs_i32", "ms_f32", "fps_i32", "ticks_u32", "secs_f32", "mode_u32", "fps_f64",
-                                                "min_vsyncs_i32", NULL, "extra_vsyncs_u8", "interval_i32", "interval_mode_u32", "nrs_mode_u8", "nrs_online_u8", "nrs_skip_u32", "nrs_state_u32"};
+                                                "min_vsyncs_i32", NULL, "extra_vsyncs_u8", "interval_i32", "interval_mode_u32", "nrs_mode_u8", "nrs_online_u8", "nrs_skip_u32", "nrs_state_u32", "nrs_look_u8"};
   struct fpl_rows result = {0};
   char buf[FPW_SPEC_SIZE];
   if (!spec || !*spec) {
@@ -593,7 +595,9 @@ static inline int fpl_parse(const char *spec, const char *build, struct fpl_rows
       r.field = (uint32_t)v[nv - 1];
     }
     r.copies = !strcmp(f[3], "1") ? 1 : !strcmp(f[3], "2") ? 2 : 0;
-    if (!r.copies || ((kind == FPL_EXTRA_VSYNCS_U8 || kind == FPL_INTERVAL_I32 || kind == FPL_INTERVAL_MODE_U32 || kind == FPL_NRS_MODE_U8 || kind == FPL_NRS_ONLINE_U8 || kind == FPL_NRS_SKIP_U32 || kind == FPL_NRS_STATE_U32) && r.copies != 1))
+    if (!r.copies || ((kind == FPL_EXTRA_VSYNCS_U8 || kind == FPL_INTERVAL_I32 || kind == FPL_INTERVAL_MODE_U32 || kind == FPL_NRS_MODE_U8 || kind == FPL_NRS_ONLINE_U8 || kind == FPL_NRS_SKIP_U32 || kind == FPL_NRS_STATE_U32 || kind == FPL_NRS_LOOK_U8) && r.copies != 1))
+      return -1;
+    if (kind == FPL_NRS_LOOK_U8 && (!direct || r.field != 4))   // what the host looks for, not a place: always @0x4
       return -1;
     int coded = kind == FPL_NRS_MODE_U8 || kind == FPL_NRS_SKIP_U32 || kind == FPL_NRS_STATE_U32;   // a place in main, and the code that uses it as the scale
     if (coded && !direct)

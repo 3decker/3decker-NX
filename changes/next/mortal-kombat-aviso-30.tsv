@@ -1,0 +1,8 @@
+games	01006560184E6000 0100F2200C984000
+kind	rendimiento
+status	en prueba
+tier	todas
+es	Si el teléfono no llega a 60 FPS, estos dos juegos van a cámara lenta. Ahora, al salir de una partida así, la app te propone una vez el límite de 30 FPS, con el que van a velocidad normal si el teléfono mantiene 30. Solo en las versiones en las que funciona. Tú decides.
+pt	Se o celular não chega a 60 FPS, estes dois jogos ficam em câmera lenta. Agora, ao sair de uma partida assim, o app sugere uma vez o limite de 30 FPS, com o qual rodam na velocidade normal se o celular mantiver 30. Só nas versões em que funciona. Você decide.
+en	When the phone does not reach 60 FPS, these two games run in slow motion. After such a session the app now suggests the 30 FPS limit once, which gives normal speed if the phone holds 30. Only in the versions where it works. You decide.
+source	AfterPlay.offer30; FrameRateCaps.offer30; dm_fps_full30

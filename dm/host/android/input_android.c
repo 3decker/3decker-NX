@@ -866,7 +866,7 @@ void nxhost_codecs_log(void) {
 }
 
 // ---- Frame rate cap ----
-void dm_fps_target_set(int t, const char *src); int dm_fps_target(void); int dm_fps_lock_rates(void); int nvn_game_fps(void); int nxhost_fps_limit_get(void);
+void dm_fps_target_set(int t, const char *src); int dm_fps_target(void); int dm_fps_lock_rates(void); int nvn_game_fps(void); int nxhost_fps_limit_get(void); int dm_fps_full30(void);
 int dm_thermal_capped(void);   // PEANUTS: hle_nvn.c
 void nxhost_fps_cap_set(int fps) { dm_fps_target_set(fps, "the launcher's in-game panel"); }
 int dm_fpslocker_plan_skipped(void);   // loader.c
@@ -878,8 +878,9 @@ int nxhost_fps_cap_status(char *buf, int n) {
     // PEANUTS: the fifth: 1 while the thermal cap holds rates above 30 at 30 (hle_nvn.c dm_thermal_capped; opt-in, a profile's thermal_cap), for the in-game panel and the stats page
     // 3DECKER-NX: the sixth: DM_DISPLAY_SLOW (live; default: DM_VK_POWER_SAVE, so 0): 1 lets the launcher ask the panel's 60 Hz mode for a game that holds a steady 60, 30, 20 or 15 fps
     // (dev.peanuts.display.RunningDisplayMode slow), 0 keeps the fastest even mode
+    // the seventh: 1 when a cap of 30 runs this game at full speed while it is slow under 60 (hle_fpslock.c dm_fps_full30), for the question after a slow session (AfterPlay.offer30)
     const char *slow = getenv("DM_DISPLAY_SLOW"); if (!slow || !*slow) slow = getenv("DM_VK_POWER_SAVE");
-    if (buf && n > 0) snprintf(buf, (size_t)n, "%d %d %d %d %d %d", cap, rates, loaded ? nvn_game_fps() : 0, loaded ? nxhost_fps_limit_get() : 0, loaded && dm_thermal_capped(),
-                               slow && atoi(slow) > 0);   // PEANUTS: the fifth; 3DECKER-NX: the sixth
+    if (buf && n > 0) snprintf(buf, (size_t)n, "%d %d %d %d %d %d %d", cap, rates, loaded ? nvn_game_fps() : 0, loaded ? nxhost_fps_limit_get() : 0, loaded && dm_thermal_capped(),
+                               slow && atoi(slow) > 0, loaded && dm_fps_full30());   // PEANUTS: the fifth; 3DECKER-NX: the sixth and the seventh
     return cap;
 }

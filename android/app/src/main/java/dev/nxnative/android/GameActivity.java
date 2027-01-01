@@ -1314,6 +1314,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             boolean ignored = Integer.parseInt(f[0]) >= 0 && !Prefs.ownRate(this, titleId())
                     && FrameRateCaps.limitIgnored(Prefs.limited(titleId()), Prefs.steps(titleId()), Prefs.fpsCap(this, titleId()), Integer.parseInt(f[1]), Integer.parseInt(f[2]));
             if (Integer.parseInt(f[0]) >= 0 && Integer.parseInt(f[2]) > 0) { Prefs.ownRate(this, titleId(), Integer.parseInt(f[1]) == 0); Prefs.hostRates(this, titleId(), Integer.parseInt(f[1])); }   // presenting: main is loaded; PEANUTS: the rates too, for the launcher (Prefs.offeredCaps)
+            if (Integer.parseInt(f[2]) > 0) Prefs.full30(this, titleId(), FrameRateCaps.full30(f));   // 3DECKER-NX
             if (ignored) notice(FrameRateCaps.NO_LIMIT, null, null);
         } catch (RuntimeException e) { /* no answer: left as it was */ }
     }
@@ -1555,7 +1556,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             if (Prefs.rumble(this, id)) startRumble();
             // Whether this game picks its own frame rate (the host's cap status: no rate it can hold), remembered for its Game settings, which then offer no cap.
             // Read once the game has run a while (the host finds the game's limiter after it starts); the in-game panel updates it too
-            ui.postDelayed(this::noteOwnRate, 30000);
+            Prefs.full30(this, titleId(), false); ui.postDelayed(this::noteOwnRate, 30000);
             hostRunning = true;
             prewarmTick();   // PEANUTS: startup shader progress
             if ("java".equals(testCrash)) { Native.note("[RED] DM_TEST_CRASH=java: an exception on the main thread in 10 s"); ExitWatch.testCrash(ui); }   // =native: nxlaunch.c

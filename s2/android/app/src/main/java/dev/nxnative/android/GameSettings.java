@@ -1414,7 +1414,7 @@ final class GameSettings {
                           Prefs.ownRamSaver(a, g.titleId), v -> Prefs.ramSaverLevel(a, g.titleId, v), done);
     }
     private static void texDetail(MainActivity a, Game g, Runnable done) {   // soft textures (Prefs.texDetail: DM_VK_TEX_SOFT, DM_VK_TEX_SOFT_LEVELS); read when the game starts
-        StepSlider.dialog(a, Tx.s(R.string.game_texture_detail), " · " + g.name, Prefs.texDetailNames(), Prefs.texDetail(a, g.titleId), null, null, Prefs.texDetailNames()[Prefs.texDetailDefault(g.titleId)],
+        StepSlider.dialog(a, Tx.s(R.string.game_texture_detail), " · " + g.name, Prefs.texDetailNames(), Prefs.texDetail(a, g.titleId), null, null, Prefs.texDetailNames()[Prefs.texDetailDefault(a, g.titleId)],
                           Prefs.ownTexDetail(a, g.titleId), v -> Prefs.texDetail(a, g.titleId, v), done);
     }
     private static void motionSens(MainActivity a, Game g, Runnable done) {   // the phone's gyro scale (Prefs.MOTION_PCT, DM_MOTION_SENS); read when the game starts

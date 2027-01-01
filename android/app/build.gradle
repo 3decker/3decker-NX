@@ -300,7 +300,7 @@ def fpsLockerOf = { String game ->
 // PEANUTS: the profile's engine frame-limit rows (game.tsv fps_lock: build, kind, place, copies, scale, name), for DM_FPS_LOCK_ROWS: the host's lock rows (hle_fpslock.c,
 // parsed by fpslocker_rows.h fpl_parse), which follow the frame rate cap. Kinds and places as the host takes them; a malformed row fails the build
 def fpsLockOf = { String game ->
-    def kinds = ['fps_f32', 'vsyncs_i32', 'ms_f32', 'fps_i32', 'ticks_u32', 'secs_f32', 'mode_u32', 'fps_f64', 'min_vsyncs_i32', 'extra_vsyncs_u8', 'interval_i32', 'interval_mode_u32', 'nrs_mode_u8', 'nrs_online_u8', 'nrs_skip_u32', 'nrs_state_u32']
+    def kinds = ['fps_f32', 'vsyncs_i32', 'ms_f32', 'fps_i32', 'ticks_u32', 'secs_f32', 'mode_u32', 'fps_f64', 'min_vsyncs_i32', 'extra_vsyncs_u8', 'interval_i32', 'interval_mode_u32', 'nrs_mode_u8', 'nrs_online_u8', 'nrs_skip_u32', 'nrs_state_u32', 'nrs_look_u8']
     tsvRows(game, 'fps_lock').collect { c ->
         if (c.size() != 7 || !(c[1] ==~ /[0-9a-f]{32}/) || !(c[2] in kinds) || !(c[3] ==~ /@0x[0-9a-f]+|0x[0-9a-f]+(\/0x[0-9a-f]+){1,4}/) || !(c[4] in ['1', '2'])
                 || !(c[5] ==~ /[0-9]{1,10}/) || !(c[6] ==~ /[A-Za-z0-9 ._\/()'+:-]{1,47}/))
@@ -361,7 +361,7 @@ def fpsTargetOf = { String game -> tsvRows(game, 'fps_target').with { rs -> rs.i
 // The rates beyond 60, 30, 20 and 15 the host's engine rows hold for the game: "40,45" when every main the app builds has an fps_lock row of a rate kind in the profile
 // (hle_fpslock.c rate_ok: not the vsync kinds, which hold only divisors of 60; a mode switch does not set a rate). The fps_target list then offers 40 and 45 (FrameRateCaps.targetCaps)
 def lockKinds = { String game -> def m = [:].withDefault { [] }; tsvRows(game, 'fps_lock').each { c -> if (c.size() > 2) m[c[1].trim()] << c[2].trim() }; m }
-def vsyncKinds = ['vsyncs_i32', 'min_vsyncs_i32', 'extra_vsyncs_u8', 'mode_u32', 'ticks_u32', 'interval_i32', 'interval_mode_u32', 'nrs_mode_u8', 'nrs_online_u8', 'nrs_skip_u32', 'nrs_state_u32']   // PEANUTS: ticks_u32 presents in whole vsyncs (hle_fpslock.c rate_ok)
+def vsyncKinds = ['vsyncs_i32', 'min_vsyncs_i32', 'extra_vsyncs_u8', 'mode_u32', 'ticks_u32', 'interval_i32', 'interval_mode_u32', 'nrs_mode_u8', 'nrs_online_u8', 'nrs_skip_u32', 'nrs_state_u32', 'nrs_look_u8']   // PEANUTS: ticks_u32 presents in whole vsyncs (hle_fpslock.c rate_ok)
 def fpsRatesOf = { String game ->
     def only = androidBuildsOf(game)
     def kinds = lockKinds(game)

@@ -3621,6 +3621,7 @@ Resolution scale for {}	{}의 해상도 배율
 Run at a steady 30 fps?	안정적인 30 fps로 실행할까요?
 Use 30 fps	30 fps 사용
 {} averaged {} fps with many drops. A 30 fps cap gives steadier frames and keeps the phone cooler. You can change it later in the game's page › Graphics.	{}은(는) 평균 {} fps였고 끊김이 많았어요. 30 fps 제한은 프레임이 더 안정적이고 휴대폰이 덜 뜨거워져요. 나중에 게임 페이지 › 그래픽에서 바꿀 수 있어요.
+{} averaged {} fps. Below 60 fps this game runs in slow motion. With a 30 fps limit it runs at its normal speed as long as the phone holds 30. You can change it later in the game's page › Graphics.	{}은(는) 평균 {} fps였어요. 이 게임은 60 fps보다 낮으면 슬로 모션처럼 느려져요. 30 fps 제한을 쓰면 휴대폰이 30을 유지하는 동안 정상 속도로 실행돼요. 나중에 게임 페이지 › 그래픽에서 바꿀 수 있어요.
 Seasonal decoration	시즌 장식
 Seasonal icon	시즌 아이콘
 Preview season	시즌 미리 보기

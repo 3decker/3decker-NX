@@ -110,6 +110,18 @@ static void test_keep_at_move(void) {
     CHECK(vkrk_keep_at_move(2049, 1, 2048) && !vkrk_keep_at_move(2048, 1, 2048), "a part of a MiB counts as one");
 }
 
+static void test_cooling_by_itself(void) {   // bounded: a run's limit, and a try that has to help
+    const size_t p = 32u << 20; vkrk_auto a = {0}; vkrk_auto_begin(&a, 300); int n = 0;
+    while (!vkrk_auto_step(&a, p, 310)) n++;
+    CHECK(a.ended == VKRK_AUTO_NO_GAIN && n == 15 && a.all == 512ull << 20, "no gain: it ends after one try of 512 MiB");
+    CHECK(vkrk_auto_step(&a, 0, 9000) == VKRK_AUTO_NO_GAIN, "ended stays ended");
+    vkrk_auto b = {0}; vkrk_auto_begin(&b, 300); int64_t av = 300; for (n = 0; !vkrk_auto_step(&b, p, av); n++) av += 5;
+    CHECK(b.ended == VKRK_AUTO_SPENT && b.all == 2048ull << 20, "a gain each try: it goes on to the run's 2 GiB and no further");
+    vkrk_auto c = {0}; for (n = 0; n < 100 && !c.ended; n++) { vkrk_auto_begin(&c, 300); vkrk_auto_step(&c, p, 300); }
+    CHECK(c.ended == VKRK_AUTO_SPENT && c.all == 2048ull << 20, "short tries one after another count toward the run's limit");
+    vkrk_auto d = {0}; vkrk_auto_begin(&d, 300); for (n = 0; n < 1000; n++) vkrk_auto_step(&d, 0, 300);
+    CHECK(!d.ended, "nothing to cool: nothing written, nothing ended");
+}
 static void test_cooling(void) {
     CHECK(vkrk_cool_active(4095, 4096) && vkrk_cool_active(0, 4096), "cool below the threshold");
     CHECK(!vkrk_cool_active(4096, 4096) && !vkrk_cool_active(4097, 4096), "cooling stops at the threshold");
@@ -137,7 +149,7 @@ static void test_file_copies(void) {
 int main(void) {
     test_file_copies();
     test_keep_at_move();
-    test_cooling();
+    test_cooling(); test_cooling_by_itself();
     test_all_resident();
     test_run_in_middle();
     test_window_borders();

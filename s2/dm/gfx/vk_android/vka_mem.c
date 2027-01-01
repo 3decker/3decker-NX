@@ -4049,7 +4049,7 @@ void *dm_gfx_guest_memcpy(void) {
 // pagemap says swapped (bit 62: mincore reads 0 for an untouched page too, and a piece's pages there are neither). For each run of wanted pages madvise(MADV_WILLNEED), in
 // calls of at most RK_CALL (it holds the address space's lock for reading while zram decompresses): asynchronous readahead for the file, swap-in into the swap cache for
 // anonymous memory (a piece's runs are asked through the file instead, after the lock: rk_piece). At most DM_MEM_KEEP_MB (8) MiB a second; nothing is asked while MemAvailable (read at most once a second) is under DM_MEM_KEEP_FLOOR_MB (4096; 1024 until 2026-11-24: in a play session of Ocarina of Time on the AYN Thor the keeper asked 5.2 GiB back in 5 minutes for 3.0 GiB of file-backed pools, at its cap for the last three with 3.4-3.7 GiB available, so the kernel took the same pages again, while with 4.7 GiB and more what it asked back stayed: 18-150 MiB in 40 s), so the
-// keeper never pushes the phone toward the low-memory killer, and it does not look then. Below DM_MEM_COOL_BELOW_MB (0 off) the keeper starts writeback and marks
+// keeper never pushes the phone toward the low-memory killer, and it does not look then. Below DM_MEM_COOL_BELOW_MB (0 off; unset: only RAM saver Strong on 8 GB, out of RAM, vklr_cool_auto) the keeper starts writeback and marks
 // file-backed texture pages cold, up to DM_MEM_COOL_MB (256) MiB a second. Its floor for asking back is at least the cooling threshold. DM_MEM_KEEP (read once; default
 // 1 on Android; 0 off: no thread, nothing recorded). Logged every RK_LOG_S seconds when something was missing or held off; the [longframe] line has the last pass's MiB
 enum { RK_WIN = 8 << 20, RK_TICK_MS = 250, RK_SCAN = 256 << 20, RK_CALL = 1 << 20, RK_LOG_S = 5, RK_RUNS = 64 };
@@ -4094,7 +4094,8 @@ static int rk_texture_window(uintptr_t cur, uintptr_t end, size_t win, vkfb_piec
     pthread_mutex_unlock(&g_pl);
     return found;
 }
-static void rk_cool(uintptr_t *cur, size_t budget, rkst *s) {
+static size_t rk_cool(uintptr_t *cur, size_t budget, rkst *s) {   // the bytes given to writeback
+    size_t given = budget;
     uintptr_t start = *cur, end = UINTPTR_MAX;
     while (budget && *cur < end) {
         vkfb_piece w;
@@ -4119,6 +4120,7 @@ static void rk_cool(uintptr_t *cur, size_t budget, rkst *s) {
         if (!madvise((void *)w.lo, len, MADV_COLD)) s->cooled += len;
         s->cool_ns += mono_ns() - t;
     }
+    return given - budget;
 }
 static void rk_holes(uint64_t off, size_t npg, unsigned char *v) {   // pages of the file's [off, off + npg pages) with no data: not wanted (bit 0 set)
     uint64_t end = off + (uint64_t)npg * VKFB_PG, o = off;
@@ -4218,24 +4220,28 @@ static void *rk_main(void *arg) {
     vkrk_reg guest = {((uintptr_t)gb + VKFB_PG - 1) & ~(uintptr_t)(VKFB_PG - 1), ((uintptr_t)gb + gs) & ~(uintptr_t)(VKFB_PG - 1)};
     int pm = gb && gs ? open("/proc/self/pagemap", O_RDONLY | O_CLOEXEC) : -1;
     const char *cb = getenv("DM_MEM_COOL_BELOW_MB"), *cm = getenv("DM_MEM_COOL_MB");
-    int cool_below = cb && *cb ? atoi(cb) : 0, cool_mb = cm && *cm ? atoi(cm) : 256;
+    int cool_auto = !(cb && *cb) && vklr_cool_auto(VKA_ENV("DM_VK_RAM_SAVER", 0), vka_mem_total());
+    int cool_below = cb && *cb ? atoi(cb) : 0, cool_mb = cm && *cm ? atoi(cm) : cool_auto ? VKLR_COOL_AUTO_MB : 256;
     if (cool_below < 0) cool_below = 0;
-    if (cool_mb < 0) cool_mb = 256;
+    if (cool_mb < 0) cool_mb = 256;   // (cool_auto leaves the floor for asking back as it is: it is far above)
     int floor = cool_below > g_rk_floor ? cool_below : g_rk_floor, cooling = 0;
     size_t cool_budget = vkrk_cool_budget((unsigned)cool_mb, 1000 / RK_TICK_MS);
     VLOGQ(mem, "resident keeper (DM_MEM_KEEP): on, up to %d MiB a second asked back (DM_MEM_KEEP_MB), none while MemAvailable is under %d MiB (DM_MEM_KEEP_FLOOR_MB%s); file-backed pools%s",
          g_rk_mb, floor, floor > g_rk_floor ? ", raised by DM_MEM_COOL_BELOW_MB" : "", pm >= 0 ? " and the guest block's swapped pages" : " only (no guest block or /proc/self/pagemap not readable)");
     vkrk_reg *rg = NULL; int cap = 0; uintptr_t cur_f = 0, cur_g = 0; rkst s = {{0}};
-    uintptr_t cur_cool = 0;
+    uintptr_t cur_cool = 0; vkrk_auto ac = {0};
     uint64_t t_log = mono_ns(), t_mem = 0; int64_t avail = -1; size_t tick_budget = (size_t)g_rk_mb * (1u << 20) / (1000 / RK_TICK_MS);
     for (;;) {
         usleep(RK_TICK_MS * 1000);
         uint64_t now = mono_ns();
         if (now - t_mem >= 1000000000ull) { avail = rk_avail_mb(); t_mem = now; }
-        int cool = vkrk_cool_active(avail, cool_below);
+        if (cool_auto) cool_below = vklr_cool_below_mb(cooling);
+        int cool = !ac.ended && vkrk_cool_active(avail, cool_below);
         if (cool != cooling) {
             cooling = cool;
-            VLOGQ(mem, "resident keeper: texture pool cooling %s (MemAvailable %lld MiB, threshold %d MiB, up to %d MiB a second)",
+            // (by itself: words of its own, which a report does not carry, Feedback's engine2)
+            if (cool_auto) { if (cooling) vkrk_auto_begin(&ac, avail); VLOGQ(mem, "texture pools cooled by themselves (RAM saver Strong, out of RAM): %s, MemAvailable %lld MiB, %llu MiB given to storage in this run", cooling ? "on" : "off", (long long)avail, (unsigned long long)(ac.all >> 20)); }
+            else VLOGQ(mem, "resident keeper: texture pool cooling %s (MemAvailable %lld MiB, threshold %d MiB, up to %d MiB a second)",
                  cooling ? "on" : "off", (long long)avail, cool_below, cool_mb);
         }
         int ask = avail >= floor;   // (MemAvailable not read: held off)
@@ -4253,8 +4259,14 @@ static void *rk_main(void *arg) {
             if (pm >= 0) miss += rk_walk(&guest, 1, pm, &cur_g, RK_SCAN - looked, &budget, 1, v, &s, &gl);
         }
         atomic_store_explicit(&g_rk_last, miss, memory_order_relaxed);
-        if (cooling) rk_cool(&cur_cool, cool_budget, &s);
-        if (now - t_log >= RK_LOG_S * 1000000000ull) { rk_log(&s, (now - t_log) / 1e9, avail, floor, cool_below); t_log = now; }
+        if (cooling) {
+            size_t n = rk_cool(&cur_cool, cool_budget, &s);
+            if (cool_auto && vkrk_auto_step(&ac, n, avail)) {
+                cooling = 0;
+                VLOGQ(mem, "texture pools cooled by themselves: ended for this run after %llu MiB, %s (MemAvailable %lld MiB)", (unsigned long long)(ac.all >> 20), ac.ended == VKRK_AUTO_SPENT ? "its limit" : "MemAvailable did not improve", (long long)avail);
+            }
+        }
+        if (now - t_log >= RK_LOG_S * 1000000000ull) { rk_log(&s, (now - t_log) / 1e9, avail, floor, cool_auto ? 0 : cool_below); t_log = now; }
     }
     return NULL;
 }

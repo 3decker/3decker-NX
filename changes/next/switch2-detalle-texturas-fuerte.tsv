@@ -1,0 +1,9 @@
+games	-
+area	ajustes
+kind	arreglo
+status	en prueba
+tier	todas
+es	Switch 2: con el ahorro de RAM en Fuerte, Detalle de texturas decía «Completo» aunque el juego usaba el más suave. Ahora dice el que se usa de verdad. El juego se ve igual que antes.
+pt	Switch 2: com a Economia de RAM em Intensa, Nível de detalhe das texturas dizia «Completo» embora o jogo usasse o mais suave. Agora mostra o que é usado de verdade. O jogo continua com a mesma aparência.
+en	Switch 2: with RAM saver on Strong, Texture detail said "Full" although the game used the softest. It now says what is really used. The game looks the same as before.
+source	s2 Prefs.texDetail, texDetailDefault

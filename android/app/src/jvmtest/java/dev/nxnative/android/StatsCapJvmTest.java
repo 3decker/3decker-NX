@@ -22,6 +22,13 @@ public final class StatsCapJvmTest {
     static Profile line(String id, String name, String max, String modes) { return line(id, name, "", "1", max, modes, ""); }
 
     public static void main(String[] args) {
+        // 3DECKER-NX: "Run at a steady 30 fps?" after a session (AfterPlay.offer30)
+        check(FrameRateCaps.offer30(42, 45, true, false) && !FrameRateCaps.offer30(42, 45, false, false) && !FrameRateCaps.offer30(28, 29, true, false) && !FrameRateCaps.offer30(55, 60, true, false)
+                && !FrameRateCaps.offer30(0, 0, true, false), "any game: under 50 with drops, not one that stays near 30");
+        check(FrameRateCaps.offer30(28, 29, false, true) && FrameRateCaps.offer30(20, 21, true, true) && !FrameRateCaps.offer30(55, 60, true, true) && !FrameRateCaps.offer30(0, 0, true, true),
+                "a game with a 30 fps form at full speed: a phone near 30 is asked too, one near 60 is not");
+        check(FrameRateCaps.full30("60 36 29 0 0 0 1".split(" ")) && !FrameRateCaps.full30("60 36 29 0 0 0 0".split(" ")) && !FrameRateCaps.full30("60 36 29 0 0 1".split(" ")) && !FrameRateCaps.full30("-1 0 0".split(" ")),
+                "the status's seventh field; a host without it says no");
         Profile so2r = line("010065301A2E0000", "STAR OCEAN THE SECOND STORY R", "", "20,30,60");
         Profile hogwarts = line("0100F7E00C70E000", "Hogwarts Legacy", "60", "");
         for (Profile p : new Profile[] {so2r, hogwarts}) {

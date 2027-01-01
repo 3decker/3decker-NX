@@ -43,13 +43,13 @@
 // 3DECKER-NX: NRS_SKIP_U32: the same studio's Unreal Engine 3 (Mortal Kombat 11, dm/games/0100F2200C984000/README.md, Frame rate). Every step is 1/60 s; while a word of reasons is
 // not 0 the game draws every second step only and keeps each drawn frame 1/30 s on screen by itself (its menus, Fatalities, Fatal Blows). A cap of 30 adds a reason of the host's:
 // skip_tick. Never in online play (NRS_STATE_U32, the game's online state), and only when the words of the functions that use both are the ones expected (skip_find)
-enum { FPS_F32, VSYNCS_I32, MS_F32, FPS_I32, TICKS_U32, SECS_F32, MODE_U32, FPS_F64, MIN_VSYNCS_I32, STEPS_I32, EXTRA_VSYNCS_U8, INTERVAL_I32, INTERVAL_MODE_U32, NRS_MODE_U8, NRS_ONLINE_U8, NRS_SKIP_U32, NRS_STATE_U32 };
+enum { FPS_F32, VSYNCS_I32, MS_F32, FPS_I32, TICKS_U32, SECS_F32, MODE_U32, FPS_F64, MIN_VSYNCS_I32, STEPS_I32, EXTRA_VSYNCS_U8, INTERVAL_I32, INTERVAL_MODE_U32, NRS_MODE_U8, NRS_ONLINE_U8, NRS_SKIP_U32, NRS_STATE_U32, NRS_LOOK_U8 };
 #define MS_MARGIN 0.5f
 #define WEB_PAGE_FPS 30   // PEANUTS: the most presents a second while a game's offline web page shows over it (fps_limit_wait)
 static float ms_want(int fps) { return 1000.0f / (float)fps - (fps == 60 ? MS_MARGIN : 0); }
 // deref: after [main + ptr_off], nderef more pointers, each at the object reached so far + deref[i] (an object behind a global, then members)
 typedef struct { const char *build, *what; uint64_t ptr_off; uint32_t field; uint8_t kind, copies; uint32_t scale; uint8_t nderef; uint16_t deref[3]; } lock_t;
-static int nrs_kind(int kind) { return kind == NRS_MODE_U8 || kind == NRS_ONLINE_U8 || kind == NRS_SKIP_U32 || kind == NRS_STATE_U32; }   // 3DECKER-NX: nrs_tick and skip_tick write them, no other path does
+static int nrs_kind(int kind) { return kind == NRS_MODE_U8 || kind == NRS_ONLINE_U8 || kind == NRS_SKIP_U32 || kind == NRS_STATE_U32 || kind == NRS_LOOK_U8; }   // 3DECKER-NX: nrs_tick and skip_tick write them, no other path does
 static int vsync_kind(int kind) { return kind == VSYNCS_I32 || kind == MIN_VSYNCS_I32 || kind == STEPS_I32 || kind == EXTRA_VSYNCS_U8 || kind == INTERVAL_I32 || kind == INTERVAL_MODE_U32 || nrs_kind(kind); }   // PEANUTS: EXTRA_VSYNCS_U8 (see enum above)
 static int follows_game(int kind) { return kind == MIN_VSYNCS_I32 || kind == STEPS_I32 || kind == EXTRA_VSYNCS_U8 || nrs_kind(kind); }   // the game still sets its present interval itself (dm_fps_lock_engine leaves these out) — PEANUTS: EXTRA_VSYNCS_U8
 // PEANUTS: TICKS_U32 too: the frame time it writes is any rate's, but the game presents in whole vsyncs (Pokemon Sword at a 45 or 40 cap: 33.4 ms frames, the same
@@ -326,13 +326,13 @@ static int ue_rows(const module_t *m, lock_t *out, int *missing) {
 }
 
 // The running main's engine limiters, found once: by the first present (dm_fps_lock_tick) or by the graphics layer's present cap, which may ask first (dm_fps_lock_engine, from the acquire)
-#define NROWS (NLOCKS + 4 + NSTEPS)
+#define NROWS (NLOCKS + 5 + NSTEPS)   // 5: Unreal's three, the target rate, and the second row nrs_look_rows makes of one
 static lock_t ue[3], target_lock, steps[NSTEPS > 0 ? NSTEPS : 1]; static const lock_t *rows[NROWS]; static int nrow, ue_missing; static uint8_t *base;
 static pthread_once_t g_found = PTHREAD_ONCE_INIT;
 static struct fpl_rows g_fpl; static lock_t prof_lock[FPL_MAX_ROWS];   // the profile's rows (lock_find): their names stay in g_fpl
 _Static_assert(FPL_FPS_F32 == FPS_F32 && FPL_VSYNCS_I32 == VSYNCS_I32 && FPL_MS_F32 == MS_F32 && FPL_FPS_I32 == FPS_I32 && FPL_TICKS_U32 == TICKS_U32 && FPL_SECS_F32 == SECS_F32 &&
                FPL_MODE_U32 == MODE_U32 && FPL_FPS_F64 == FPS_F64 && FPL_MIN_VSYNCS_I32 == MIN_VSYNCS_I32 && FPL_STEPS_I32 == STEPS_I32 && FPL_EXTRA_VSYNCS_U8 == EXTRA_VSYNCS_U8 &&
-               FPL_INTERVAL_I32 == INTERVAL_I32 && FPL_INTERVAL_MODE_U32 == INTERVAL_MODE_U32 && FPL_NRS_MODE_U8 == NRS_MODE_U8 && FPL_NRS_ONLINE_U8 == NRS_ONLINE_U8,
+               FPL_INTERVAL_I32 == INTERVAL_I32 && FPL_INTERVAL_MODE_U32 == INTERVAL_MODE_U32 && FPL_NRS_MODE_U8 == NRS_MODE_U8 && FPL_NRS_ONLINE_U8 == NRS_ONLINE_U8 && FPL_NRS_LOOK_U8 == NRS_LOOK_U8,
                "fpslocker_rows.h fpl_parse numbers the kinds as lock_t does");
 static void lock_find(void);
 // The loader maps main before the other modules and relocates them all after: a scan then (the launcher's panel polls dm_fps_lock_rates over JNI as soon as main's build is known) read
@@ -343,7 +343,7 @@ static void lock_found(void) { if (__atomic_load_n(&dm_mods_ready, __ATOMIC_ACQU
 #define NRS_MODE_30 3    // the game's own 30 fps mode (its enum: 0 default, 1 60 fps, 2 30 fps paused, 3 30 fps, 4 unlocked)
 #define NRS_PAUSED_30 2  // the same step and interval, asked for by menus
 #define NRS_ASKED 0x7ff  // the bits of a mode's request word (the four after the byte, from +4) the game's readers test
-static struct { const lock_t *mode, *online; uint8_t in, held, asked; int nlog, nscene; } g_nrs;   // in: the byte is the host's; held: online play holds it off; asked: the game has asked for a mode
+static struct { const lock_t *mode, *online; uint8_t in, held, asked, looked; int nlog, nscene; } g_nrs;   // in: the byte is the host's; held: online play holds it off; asked: the game has asked for a mode; looked: its place was looked for, not named by the profile
 static _Atomic int g_nrs_scene;   // a cap of 60 and the game in its own 30 fps mode: read by the present, on another thread
 int dm_fps_lock_scene(void) { return atomic_load_explicit(&g_nrs_scene, memory_order_relaxed); }
 // The step count's code at main + the row's scale: adrp x8 / ldrb w8 of the byte itself, then the two factors 1.0 and 2.0 and the test for the two 30 fps modes
@@ -353,7 +353,88 @@ static int nrs_words(const lock_t *L) {
     return (w[0] & 0x9F00001Fu) == 0x90000008u && (int64_t)(L->scale & ~0xfffu) + imm == (int64_t)(L->field & ~0xfffu) &&
            w[1] == (0x39400108u | (L->field & 0xfff) << 10) && w[12] == 0x1E2E1001u && w[13] == 0x1E201002u && w[14] == 0x121F1908u && w[15] == 0x7100091Fu && w[16] == 0x1E210C42u;
 }
+// NRS_LOOK_U8: a version of the game whose main nobody here has read (Mortal Kombat 1 1.29.0). The same two places, found in its code by what the code does, whatever its registers and
+// addresses: the step count (1.0 or 2.0 by mode & 0xfe == 2, the mode from a byte B, from the request words B + 0x10 and B + 0xC, tested with 0x7ff, and 3 for the second), and after it
+// the fight's state object behind a global, whose depth count is raised before a call that first reads the byte 4 below that count: online play. One place in main that has all
+// of it, or none is used
+#define LOOK_BACK 40
+#define LOOK_AHEAD 72
+static uint64_t look_page(const uint32_t *w, int i, int reg, uint32_t at0) {   // the page the last adrp of reg before word i makes, as an offset in main; 0: none in the window
+    for (int k = i - 1; k >= 0; k--) if ((w[k] & 0x9F00001Fu) == (0x90000000u | (uint32_t)reg)) {
+        int64_t imm = (int64_t)(((uint64_t)((w[k] >> 5) & 0x7ffff) << 2 | ((w[k] >> 29) & 3)) << 43) >> 31;   // 21 bits of pages, signed
+        return (uint64_t)((int64_t)((at0 + 4 * (uint32_t)k) & ~0xfffu) + imm);
+    }
+    return 0;
+}
+static int look_at(uint32_t at, uint64_t text_end, uint64_t size, lock_t *mode, lock_t *online) {   // at: an "and wN, wM, #0xfe"
+    uint32_t w[LOOK_BACK + LOOK_AHEAD]; uint32_t at0 = at - 4 * LOOK_BACK;
+    if (at < 4 * LOOK_BACK || at + 4 * LOOK_AHEAD > text_end || !rd((uint64_t)(uintptr_t)(base + at0), w, sizeof w)) return 0;
+    int one = 0, two = 0, pick = 0, tst = 0, three = 0, m = w[LOOK_BACK] & 31;   // the registers of 1.0 and 2.0, as bits
+    for (int i = LOOK_BACK - 6; i < LOOK_BACK + 6; i++) { if ((w[i] & ~31u) == 0x1E2E1000u) one |= 1 << (w[i] & 31); if ((w[i] & ~31u) == 0x1E201000u) two |= 1 << (w[i] & 31); }
+    if (w[LOOK_BACK + 1] != (0x7100081Fu | (uint32_t)m << 5)) return 0;   // cmp wN, #2
+    for (int i = LOOK_BACK + 2; i < LOOK_BACK + 6; i++) if ((w[i] & 0xFFE0FC00u) == 0x1E200C00u && two >> ((w[i] >> 5) & 31) & 1 && one >> ((w[i] >> 16) & 31) & 1) pick = 1;   // fcsel s, two, one, eq
+    if (!pick) return 0;
+    uint64_t byte = 0, half[8]; int nh = 0;
+    for (int i = 0; i < LOOK_BACK; i++) {
+        uint32_t op = w[i] & 0xFFC00000u, imm = (w[i] >> 10) & 0xfff; int rn = (w[i] >> 5) & 31;
+        tst += (w[i] & 0xFFFFFC1Fu) == 0x7200281Fu; three |= (w[i] & ~31u) == 0x52800060u;   // tst w, #0x7ff; mov w, #3
+        if (op != 0x39400000u && op != 0x79400000u && op != 0xB9400000u) continue;
+        uint64_t page = look_page(w, i, rn, at0); if (!page) continue;
+        if (op == 0x39400000u) byte = page + imm;   // ldrb: the last before the pick
+        else if (nh < 8) half[nh++] = page + imm * (op == 0x79400000u ? 2 : 4);
+    }
+    int ask30 = 0, askfree = 0; for (int i = 0; i < nh; i++) { ask30 |= half[i] == byte + 0xC; askfree |= half[i] == byte + 0x10; }
+    if (!byte || tst < 2 || !three || !ask30 || !askfree || byte <= text_end || byte + 0x14 > size || byte > UINT32_MAX) return 0;
+    for (int i = LOOK_BACK; i < LOOK_BACK + LOOK_AHEAD - 10; i++) {
+        if ((w[i] & 0xFFC00000u) != 0xF9400000u) continue;   // ldr xO, [xP, #global]
+        int o = w[i] & 31, x0 = o == 0, up = -1, cnt = -1, r = -1; uint64_t g = look_page(w, i, (w[i] >> 5) & 31, at0); if (!g) continue;
+        g += ((w[i] >> 10) & 0xfff) * 8;
+        for (int k = i + 1; k < i + 10; k++) {
+            uint32_t v = w[k]; int imm = (int)((v >> 10) & 0xfff) * 4, rn = (v >> 5) & 31, rt = v & 31;
+            if (v == (0xAA0003E0u | (uint32_t)o << 16)) x0 = 1;
+            else if ((v & 0xFFC00000u) == 0xB9400000u && rn == o && cnt < 0) { cnt = imm; r = rt; }
+            else if (cnt >= 0 && v == (0x11000400u | (uint32_t)r << 5 | (uint32_t)r)) up = 1;
+            else if ((v & 0xFFC00000u) == 0xB9000000u && rn == o && rt == r && imm == cnt && up == 1) up = 2;
+            else if ((v & 0xFC000000u) == 0x94000000u) {   // bl f: f's first words read the byte
+                if (up != 2 || !x0 || cnt < 4) break;
+                int64_t f = (int64_t)at0 + 4 * k + ((int64_t)((uint64_t)(v & 0x3FFFFFF) << 38) >> 36); uint32_t h[12];
+                if (f <= 0 || (uint64_t)f + sizeof h > text_end || !rd((uint64_t)(uintptr_t)(base + f), h, sizeof h)) break;
+                for (int q = 0; q < 11; q++) if ((h[q] & 0xFFFFFFE0u) == (0x39400000u | (uint32_t)(cnt - 4) << 10) && (h[q + 1] & 0x7E00001Fu) == (0x34000000u | (h[q] & 31))) {
+                    if (g <= text_end || g + 8 > size || (g & 7)) return 0;
+                    *mode = (lock_t){ "", "NetherRealm frame rate mode", 0, (uint32_t)byte, NRS_MODE_U8, 1, at };
+                    *online = (lock_t){ "", "NetherRealm online play", g, (uint32_t)(cnt - 4), NRS_ONLINE_U8, 1, 0 };
+                    return 1;
+                }
+                break;
+            }
+        }
+    }
+    return 0;
+}
+static int nrs_look(const module_t *m, lock_t *mode, lock_t *online) {   // the places found: 1 is right, more is none
+    static uint32_t buf[16384]; int n = 0; lock_t a, b;   // one thread, once (g_found)
+    for (uint64_t at = 0; at + 4 <= m->text_end; at += sizeof buf) {
+        size_t len = m->text_end - at < sizeof buf ? (size_t)(m->text_end - at) & ~(size_t)3 : sizeof buf;
+        if (!rd((uint64_t)(uintptr_t)(base + at), buf, len)) continue;
+        for (size_t i = 0; i < len / 4; i++) if ((buf[i] & 0xFFFFFC00u) == 0x121F1800u && look_at((uint32_t)(at + 4 * i), m->text_end, m->size, &a, &b)) {
+            if (!n++) { *mode = a; *online = b; }
+        }
+    }
+    return n;
+}
+static void nrs_look_rows(const module_t *m) {   // the row that asks for it becomes the two it found, or goes
+    static lock_t found[2]; int at = -1, have = 0, n = 0;
+    for (int r = 0; r < nrow; r++) { if (rows[r]->kind == NRS_LOOK_U8) at = r; have |= rows[r]->kind == NRS_MODE_U8 || rows[r]->kind == NRS_ONLINE_U8; }
+    if (at < 0) return;
+    int got = have ? 0 : nrs_look(m, &found[0], &found[1]);
+    if (got == 1) LOG("main: %s: looked for and found: mode at main+%#x, online play at [main+%#llx]+%#x, step count at main+%#x", rows[at]->what, found[0].field, (unsigned long long)found[1].ptr_off, found[1].field, found[0].scale);
+    else LOG("[RED] main: %s: looked for, %d places found; the game keeps its own frame rate mode", rows[at]->what, got);
+    for (int r = 0; r < nrow; r++) if (rows[r]->kind != NRS_LOOK_U8) rows[n++] = rows[r];
+    nrow = n;
+    if (got == 1) { rows[nrow++] = &found[0]; rows[nrow++] = &found[1]; g_nrs.mode = &found[0]; g_nrs.online = &found[1]; g_nrs.looked = 1; }
+}
 static void nrs_find(void) {   // the rows of the profile are in: both kinds and the words, or neither row stays
+    if (g_nrs.looked) return;
     int n = 0; const lock_t *mode = NULL, *online = NULL;
     for (int r = 0; r < nrow; r++) { if (rows[r]->kind == NRS_MODE_U8) mode = rows[r]; if (rows[r]->kind == NRS_ONLINE_U8) online = rows[r]; }
     if (!mode && !online) return;
@@ -404,7 +485,7 @@ static void lock_find(void) {
             rows[nrow++] = &prof_lock[k]; base = g_mod[i].base;
         }
         if (nl > 0) LOG("main: %d engine frame-limit row%s of the profile for build %s (fps_lock)", nl, nl == 1 ? "" : "s", g_mod[i].build_id);
-        nrs_find(); skip_find();
+        nrs_look_rows(&g_mod[i]); nrs_find(); skip_find();
         if (target_row(&g_mod[i], &target_lock)) { rows[nrow++] = &target_lock; base = g_mod[i].base; }
         int nue = ue_rows(&g_mod[i], ue, &ue_missing);
         for (int k = 0; k < nue; k++) { rows[nrow++] = &ue[k]; base = g_mod[i].base; }
@@ -427,6 +508,7 @@ int dm_fps_lock_engine(void) { lock_found(); return (nrow || fb.n) && !floor_onl
 // Whether main is an Unreal main (the rewriter found its variables). Unreal advances its world by the time between frames, so its game time is real time at any cap and
 // whatever the frame rate it presents (peanuts.c, the game's pace for the audio output)
 int dm_fps_lock_unreal(void) { lock_found(); return ue[0].what != NULL || ue_missing; }
+int dm_fps_full30(void) { lock_found(); return g_nrs.mode || g_skip.skip; }   // 3DECKER-NX: whether this main has a 30 fps form the host holds at a cap of 30 (two 1/60 s steps a drawn frame), found and checked in its code: 30 then runs at full speed
 int dm_fps_lock_floor(void) { lock_found(); for (int r = 0; r < nrow; r++) if (follows_game(rows[r]->kind)) return 1; return 0; }   // the game picks its interval at or above a floor the host writes, or by the step count it writes
 static int steps_row(void) { lock_found(); for (int r = 0; r < nrow; r++) if (rows[r]->kind == STEPS_I32) return 1; return 0; }
 // The cap: DM_FPS_TARGET or the profile's fps_target at start, then whatever the front end sets while the game runs (dm_fps_target_set: the Android launcher's in-game panel,
@@ -891,7 +973,7 @@ static void nrs_tick(int target, const char *src) {
         if (g_nrs.nlog < 16) { g_nrs.nlog++; LOG("main: %s: back to the mode the game picks (%s)", g_nrs.mode->what, held ? "online play" : src); }
     } else if (held && !g_nrs.held && g_nrs.nlog < 16) { g_nrs.nlog++; LOG("main: %s: not used in online play", g_nrs.mode->what); }
     g_nrs.held = (uint8_t)held;
-    int m = target == 60 && rd(a, &cur, sizeof cur) ? nrs_mode(cur, ask) : 0;   // the byte as it is now: the host's own 3 is gone at 60
+    int m = target == 60 && !g_nrs.looked && rd(a, &cur, sizeof cur) ? nrs_mode(cur, ask) : 0;   // the byte as it is now: the host's own 3 is gone at 60. A place looked for changes nothing at 60
     nrs_scene_set(m == NRS_MODE_30 || m == NRS_PAUSED_30, src);
 }
 

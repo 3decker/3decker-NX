@@ -3621,6 +3621,7 @@ Resolution scale for {}	مقياس الدقة لـ {}
 Run at a steady 30 fps?	تشغيل بـ 30 إطارًا ثابتة؟
 Use 30 fps	استخدم 30 إطارًا
 {} averaged {} fps with many drops. A 30 fps cap gives steadier frames and keeps the phone cooler. You can change it later in the game's page › Graphics.	كان متوسط {} هو {} إطارًا في الثانية مع انخفاضات كثيرة. حد 30 إطارًا يعطي إطارات أكثر ثباتًا ويبقي الهاتف أبرد. يمكنك تغييره لاحقًا من صفحة اللعبة › الرسوميات.
+{} averaged {} fps. Below 60 fps this game runs in slow motion. With a 30 fps limit it runs at its normal speed as long as the phone holds 30. You can change it later in the game's page › Graphics.	كان متوسط {} هو {} إطارًا في الثانية. تحت 60 إطارًا تعمل هذه اللعبة بالحركة البطيئة. مع حد 30 إطارًا تعمل بسرعتها العادية ما دام الهاتف يحافظ على 30. يمكنك تغييره لاحقًا من صفحة اللعبة › الرسوميات.
 Seasonal decoration	زينة المواسم
 Seasonal icon	أيقونة الموسم
 Preview season	معاينة الموسم

@@ -17,6 +17,22 @@ static inline int vkrk_keep_at_move(int64_t avail_mb, uint64_t bytes, int64_t ke
 static inline int vkrk_cool_active(int64_t avail_mb, int64_t below_mb) {
     return below_mb > 0 && avail_mb >= 0 && avail_mb < below_mb;
 }
+// The cooling that starts by itself (vka_lowram.h vklr_cool_auto) writes to the phone's storage, so it is bounded: VKRK_AUTO_MAX_MB a run at most, and after each try of VKRK_AUTO_TRY_MB
+// MemAvailable has to be VKRK_AUTO_GAIN_MB over what it was when the try began, or it ends for the run. Counted by what was given to writeback, clean pages too: no more than that is written
+enum { VKRK_AUTO_MAX_MB = 2048, VKRK_AUTO_TRY_MB = 512, VKRK_AUTO_GAIN_MB = 64 };
+enum { VKRK_AUTO_GO = 0, VKRK_AUTO_NO_GAIN = 1, VKRK_AUTO_SPENT = 2 };
+typedef struct { uint64_t all, now; int64_t from; int ended; } vkrk_auto;   // bytes this run and this try, MemAvailable (MiB) at the try's start, why it ended
+static inline void vkrk_auto_begin(vkrk_auto *a, int64_t avail_mb) { a->now = 0; a->from = avail_mb; }
+static inline int vkrk_auto_step(vkrk_auto *a, size_t bytes, int64_t avail_mb) {   // after a pass that cooled bytes: VKRK_AUTO_GO, or why it ends
+    if (a->ended) return a->ended;
+    a->all += bytes; a->now += bytes;
+    if (a->now >= (uint64_t)VKRK_AUTO_TRY_MB << 20) {
+        if (avail_mb < a->from + VKRK_AUTO_GAIN_MB) return a->ended = VKRK_AUTO_NO_GAIN;
+        vkrk_auto_begin(a, avail_mb);
+    }
+    if (a->all >= (uint64_t)VKRK_AUTO_MAX_MB << 20) a->ended = VKRK_AUTO_SPENT;
+    return a->ended;
+}
 // Divide the second's budget across its passes, in whole pages.
 static inline size_t vkrk_cool_budget(unsigned mb, unsigned passes_per_sec) {
     return (size_t)(((uint64_t)mb << 20) / passes_per_sec) & ~(size_t)(VKRK_PG - 1);
