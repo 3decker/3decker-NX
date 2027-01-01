@@ -298,7 +298,7 @@ This table has the 1186 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Donkey Kong Country Returns HD | `01009D901BC56000` | 1.1.0 | No | <a href="https://github.com/aaron4567891-prog"><img src="https://img.shields.io/badge/aaron4567891--prog-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="aaron4567891-prog"></a> |
 | Donkey Kong Country: Tropical Freeze | `0100C1F0051B6000` | 1.0.2 | Yes | <a href="https://github.com/Filip722"><img src="https://img.shields.io/badge/Filip722-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Filip722"></a> |
 | DOOM 3 | `010029D00E740000` | 1.0.5 | No |  |
-| DOOM Eternal | `0100B1A00D8CE000` | 1.15 | No |  |
+| DOOM Eternal | `0100B1A00D8CE000` | 1.14, 1.15 | No |  |
 | Doraemon Story of Seasons | `010073700E412000` | 1.1.0 | No | <a href="https://github.com/Filip722"><img src="https://img.shields.io/badge/Filip722-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Filip722"></a> |
 | Doraemon Story of Seasons - Friends of the Great Kingdom | `01008EE0177A8000` | 1.1.2, 1.3.0 | No |  |
 | Doraemon Story of Seasons: Friends of the Great Kingdom | `01009B50139A8000` | 1.3.0 | No | <a href="https://github.com/Filip722"><img src="https://img.shields.io/badge/Filip722-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Filip722"></a> |

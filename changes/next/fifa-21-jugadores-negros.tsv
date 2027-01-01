@@ -1,0 +1,10 @@
+games	01000A001171A000
+area	gráficos
+kind	gráficos
+status	en prueba
+tier	todas
+reports	6844 6324
+es	Los jugadores y el balón negros deberían desaparecer. Lo más probable es que la app dejara fuera el shader que los ilumina; ahora toma los shaders de tu propio archivo del juego. No lo hemos probado en un teléfono ni con un archivo real de este juego. Si ya lo tienes preparado, puedes seguir jugando igual o aceptar la actualización que ofrece su portada.
+pt	Os jogadores e a bola pretos devem desaparecer. O mais provável é que o app deixasse de fora o shader que os ilumina; agora ele usa os shaders do seu próprio arquivo do jogo. Não testamos em um celular nem com um arquivo real deste jogo. Se ele já está preparado, você pode continuar jogando assim ou aceitar a atualização que a capa oferece.
+en	Black players and a black ball should be gone. Most likely the app left out the shader that lights them; it now takes the shaders from your own game file. We have not tested this on a phone, nor with a real file of this game. If you already have it prepared, you can go on playing as it is or accept the update its cover offers.
+source	own comparison of the shader tables of games of the same engine

@@ -3,6 +3,18 @@
 > **3decker-NX:** profile from [shirai91/nx2android](https://github.com/shirai91/nx2android/tree/main/nxnative/dm/games/01000A001171A000) (66925961, by shirai91; MIT), not yet tested in 3decker-NX (sin probar). The runs below are its author's: what this page says below.
 >
 > - Only the base game 1.0.7 (`v0`) is accepted, with no update.
+> - **Black players (#6844, and probably #6324): a fix in test, in 2.1.7.** See "Black players" below.
+> - Since 2.1.7 this profile ships no shader table: Prepare takes the shaders it finds in your own file, and the capture under "First run and runtime shader capture" is not needed here.
+> - A game prepared before 2.1.7 goes on playing as it is. Its cover offers an update, which makes the shaders again.
+
+## Black players
+
+- **Most likely cause:** the profile's shader table, made with another reader, had the wrong key for one of the 386 shaders: `475a93fe921d85fa` for `sh_irradiance_prefilter.cs`, the
+  compute shader that bakes the lighting of players and ball. The key the game asks for is `3d0b2d91c6de51fc`, the one its author had to capture on the phone. Its code starts 0x180 bytes later
+  than its header says, which that reader did not know; this app's does.
+- **Why it says so:** FIFA 22's table, made from files with the same 386 entries at the same places, differs in that key alone, and FIFA 23's names the same right key for the same effect.
+  With the wrong one Prepare stopped ("1 of 386 missing"), and Try anyway built the game without the shader.
+- **What is not known:** it was not tried on a phone, nor with a real FIFA 21 file. It was tried with the app's own code on a PC, with FIFA 22's list standing for the file's shaders.
 
 The profile `01000A001171A000` reaches the main menu and a match on Xiaomi 17
 (Android 17, Adreno 840), tested on 2026-11-17. It remains **experimental**:
@@ -21,6 +33,8 @@ Supply your own game, keys and firmware using the normal porter setup. None of
 those files, or the captured shader described below, are part of this profile.
 
 ## First run and runtime shader capture
+
+> **3decker-NX:** its author's steps for another app. Since 2.1.7 the shader is found in the game's files (see "Black players").
 
 The shared EA reader extracts 386 distinct shaders from this input's BIG/EASF/
 chunkzip archives. One additional compute shader is generated at runtime. Without
