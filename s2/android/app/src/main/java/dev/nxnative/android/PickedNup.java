@@ -193,6 +193,8 @@ final class PickedNup implements Nup.Opener {
         String u = uriOf(c, f), k = PickedPath.keyOf(AppStorage.root(c), f);
         if (u == null) return;
         for (Game g : Game.load(c)) if (!g.gameDir.equals(f.getPath()) && u.equals(uriOf(c, new File(g.gameDir)))) return;
+        java.util.function.BiPredicate<Context, String> other = S2Hooks.switch1Picked;   // 3DECKER-NX: the same file added on the Switch 1 side too (GameSettings.switch1Card)
+        if (other != null && other.test(c, k)) { prefs(c).edit().remove(k).commit(); return; }
         prefs(c).edit().remove(k).commit();
         try {
             c.getContentResolver().releasePersistableUriPermission(Uri.parse(u), Intent.FLAG_GRANT_READ_URI_PERMISSION);

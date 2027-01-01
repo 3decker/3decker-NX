@@ -3377,15 +3377,16 @@ public final class MainActivity extends Activity {
 
     /** 3DECKER-NX: a Switch 1 game picked here: the Switch 1 side is offered (toSwitch1); here: the add goes on here */
     private void switch1Offer(File game, Uri from, String id, Runnable here) {
+        String there = S2Hooks.switch1Versions(this, S2Hooks.switch1Profile(this, id));   // the version its profile is made for, before the player chooses
         new PadFocus.Builder(this).setTitle(Words.s("tdx_switch1_title", "A Switch 1 game"))
-                .setMessage(Words.s("tdx_switch1_body", "%1$s is a Nintendo Switch 1 game (%2$s). Switch 1 games run on the Switch 1 side of this app, with their own profiles and 32-bit support: add it there. Added here, it will most likely not finish preparing or not start.", game.getName(), id))
+                .setMessage(Words.s("tdx_switch1_body", "%1$s is a Nintendo Switch 1 game (%2$s). Switch 1 games run on the Switch 1 side of this app, with their own profiles and 32-bit support: add it there. Added here, it will most likely not finish preparing or not start.", game.getName(), id) + (there.isEmpty() ? "" : "\n\n" + there))
                 .setPositiveButton(Words.s("tdx_switch1_go", "Add on Switch 1"), (d, w) -> toSwitch1(game, from, id))
                 .setNegativeButton(android.R.string.cancel, null)
                 .setNeutralButton(Words.s("tdx_add_here", "Add here anyway"), (d, w) -> here.run()).show();
     }
 
     /** 3DECKER-NX: back to the Switch 1 side (its Home is under this one), which adds the game: by its path, or by the picked document */
-    private void toSwitch1(File game, Uri from, String id) {
+    void toSwitch1(File game, Uri from, String id) {
         try {   // the Switch 1 side's Home takes it (its fromSwitch2), by a call: its activity is exported, so an intent's extras could come from any app
             Class.forName("dev.nxnative.android" + ".MainActivity").getMethod("fromSwitch2", String.class, String.class)
                     .invoke(null, from == null ? game.getAbsolutePath() : null, from == null ? null : from.toString());

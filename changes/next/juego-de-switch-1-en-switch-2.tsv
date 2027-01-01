@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	nuevo
+status	en prueba
+tier	todas
+es	Si tienes un juego de Switch 1 en la parte de Switch 2 y su perfil está en la parte de Switch 1, su página lo dice y trae un botón para agregarlo allí con el mismo archivo. No se borra nada y tu partida se queda donde está. El aviso se puede ocultar. No lo hemos probado en un teléfono.
+pt	Se você tem um jogo de Switch 1 no lado Switch 2 e o perfil dele está no lado Switch 1, a página do jogo avisa e traz um botão para adicioná-lo lá com o mesmo arquivo. Nada é apagado e seu progresso fica onde está. O aviso pode ser ocultado. Ainda não testamos em um celular.
+en	If you have a Switch 1 game on the Switch 2 side and its profile is on the Switch 1 side, its page says so and has a button that adds it there with the same file. Nothing is deleted and your save stays where it is. The notice can be hidden. Not tested on a phone yet.
+source	test_android_switch1_side.py
