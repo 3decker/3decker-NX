@@ -66,6 +66,12 @@ class NewConsoles(unittest.TestCase):
             self.assertIn(d, loop)
         self.assertNotIn('Small.all()', u, 'an app without the small consoles (Pieces) would copy none of their saves')
         self.assertNotRegex(u, r'(Ps2|Saturn|X360)\.(present|ROW|content)')
+        self.assertIn('Small.row(k); return s != null ? s.word', read(NX / 'AllGamesActivity.java'), 'named by its name, not its key, though the app has not it now')
+
+    def test_no_keys_are_asked_for_without_switch(self):
+        f = read(NX / 'FirstSteps.java')
+        self.assertIn('boolean keys = !nx || ', f)
+        self.assertIn('if (nx) card.addView(row(a, keys, ', f)
 
 
 if __name__ == '__main__':

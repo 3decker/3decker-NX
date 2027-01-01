@@ -323,6 +323,7 @@ public final class UpdatePage extends Activity {
     private void consoles() {
         if (consoles == null) return;
         consoles.removeAllViews();
+        consoles.setPadding(0, Updates.consoles().isEmpty() ? 0 : PUi.dp(this, PUi.SECTION_GAP), 0, 0);   // PUi.add gives a parent's first child no gap
         if (Updates.consoles().isEmpty()) return;
         PUi.add(consoles, PUi.section(this, "For your consoles"), PUi.SECTION_GAP);
         PUi.add(consoles, dev.nxnative.android.ConsolesPage.card(this, Updates.consoles()), 8);

@@ -41,7 +41,8 @@ public final class FirstSteps {
     /** The card for Home's content (null: nothing to show). again: called after a step (Home's refresh) */
     static View card(MainActivity a, Runnable again) {
         if (Prefs.of(a).getBoolean(HIDDEN, false) || !dev.peanuts.PeanutsPrefs.setupDone(a)) return null;
-        boolean keys = dev.peanuts.PeanutsPrefs.hasKeys(a), access = Compat.allFiles(), folder = !dev.peanuts.folders.FolderKinds.GAMES.list(a).isEmpty();
+        boolean nx = AllGamesActivity.has(AllGamesActivity.SWITCH) || AllGamesActivity.has(AllGamesActivity.SWITCH2);   // 3DECKER-NX: an app without both (ConsolesPage) needs no keys
+        boolean keys = !nx || dev.peanuts.PeanutsPrefs.hasKeys(a), access = Compat.allFiles(), folder = !dev.peanuts.folders.FolderKinds.GAMES.list(a).isEmpty();
         dev.peanuts.ui.DriverAdvice.Advice adv = advice(a);
         GpuDriver.Info own = GpuDriver.selected(a);
         boolean driver = GpuDriver.chosen(a) || driverAdvised(a);
@@ -57,7 +58,7 @@ public final class FirstSteps {
         head.addView(hide);
         card.addView(head);
         card.addView(Ui.small(a, "What a game needs before it starts. Tap a step to do it."));
-        card.addView(row(a, keys, "Your console's keys", keys ? "Added" : "prod.keys from your own Switch: needed to read NSP and XCI files",
+        if (nx) card.addView(row(a, keys, "Your console's keys", keys ? "Added" : "prod.keys from your own Switch: needed to read NSP and XCI files",
                 v -> dev.peanuts.ui.LibrarySettings.pickKeys(a)));
         card.addView(row(a, access, "All files access", access ? "On" : "So the app can read your game files where they are",
                 v -> a.openAccessSettingsForSteps()));
