@@ -740,6 +740,14 @@ Most service calls can be found before they crash, before the first boot or the 
 - **Fix:** Cancel forces one more step, which writes Idle when no finger is left (`hle_touch.c` `gesture_sample`, both engines; nxnative a5ed444903). Test `t_gesture`.
 - **Found on:** reported to nxnative; no game here is named.
 
+### Taps made docked reach a Switch 2 game in handheld mode
+
+<!-- PEANUTS: an entry of this fork. -->
+- **Symptom:** after a change from docked to handheld, a Switch 2 game gets touches nobody makes: taps made on the picture while docked, however long ago.
+- **Cause:** a press waits in `hle_touch.c` until a read has seen it, and no docked read takes one.
+- **Fix:** `oe_state_set` tells `hle_touch.c` that the mode changes (`touch_opmode_changing`) and what waits there is dropped; a finger still down is a new touch. The Switch 1 engine already did it (nxnative 8a117eb32b). Tests `t_touch`, `t_gesture`.
+- **Found on:** reading the code; no game here is named.
+
 ### Touch screen states fill every entry asked for
 
 <!-- PEANUTS: touch history (hle_touch.c touch_history), first met on Brotato -->

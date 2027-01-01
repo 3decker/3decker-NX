@@ -202,6 +202,18 @@ static void gesture_sample(uint64_t now) {
     static int lg = -1, nl; if (lg < 0) lg = getenv("DM_TOUCH_LOG") != NULL;   // DM_TOUCH_LOG=1 also logs each gesture entry (up to 500 lines)
     if (lg && nl < 500) { LOG("gesture #%lld context %lld type %d (%d,%d) delta (%d,%d) points %d attributes %#x direction %d", (long long)s.samp, (long long)s.ctx, s.type, s.x, s.y, s.dx, s.dy, s.npt, s.attr, s.dir); nl++; }
 }
+// The operation mode is about to change, or the screen's reach with it (hle_oe.c oe_state_set). Presses that wait here for the game's next read are dropped: in console mode that read does
+// not take them, so a tap on the picture while docked was the first touch, and the first Tap, that the game got back in handheld mode. A finger still down is a new touch in the
+// new mode, and a gesture under way ends without a Tap. The Switch 1 engine does the same
+void touch_opmode_changing(void) {
+    pthread_mutex_lock(&g_tl);
+    for (int id = 0; id < 16; id++) {
+        g_f[id].n = g_gf[id].down; g_f[id].reported = g_gf[id].pend = 0;
+        if (g_gf[id].down) g_presses[id][g_f[id].head] = (touch_pos){g_gf[id].x, g_gf[id].y};
+    }
+    g_gtap_ok = 0;
+    pthread_mutex_unlock(&g_tl);
+}
 // Fill up to n GestureStates, newest first; returns how many
 int gesture_fill(void *out, int n, uint64_t now_ns) {
     if (n <= 0) return 0;

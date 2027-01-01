@@ -1,0 +1,9 @@
+games	*switch2
+area	consolas
+kind	arreglo
+status	en prueba
+tier	todas
+es	En los juegos de Switch 2, los toques que das en la imagen en modo TV ya no aparecen de golpe al pasar a modo portátil. No lo hemos probado en un teléfono.
+pt	Nos jogos de Switch 2, os toques que você dá na imagem no modo TV já não aparecem de repente ao passar para o modo portátil. Ainda não testamos em um celular.
+en	In Switch 2 games, taps you make on the picture in TV mode no longer show up all at once when you go to handheld mode. Not tested on a phone yet.
+source	seedds/nxnative 8a117eb32b, MIT; t_touch, t_gesture, t_oe

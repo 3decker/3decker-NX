@@ -115,6 +115,11 @@ int main(void) {
     touch_range(1, 1920, 1080);
     rd(20 * S); dm_touch_set(two, 2); rd(20 * S + 16 * MS);
     check("in 1920x1080: the point and both fingers", g[0].x == 960 && g[0].y == 540 && g[0].npt == 2 && g[0].pt[0][0] == 480 && g[0].pt[1][0] == 1440 && g[0].pt[0][1] == 540);
+    // 15 A tap made docked, where the game reads no gestures, is gone once the mode changes
+    up(); for (int i = 1; i < 5; i++) rd(20 * S + (uint64_t)(16 + 16 * i) * MS);
+    int64_t s1 = g[0].samp; check("docked: Idle before", g[0].type == IDLE);
+    one(0.5f, 0.5f); up(); touch_opmode_changing(); rd(22 * S); check("docked: no entry for a tap made docked", g[0].samp == s1);
+    one(0.5f, 0.5f); rd(23 * S); check("docked: the next tap is a new Touch", g[0].type == TOUCH && g[0].attr == NEW); up(); rd(23 * S + 16 * MS); check("docked: and a Tap", g[0].type == TAP);
     printf("== %d checks, %d failed ==\n", cases, fails);
     return fails != 0;
 }
