@@ -1039,7 +1039,9 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         if (build == null) { unknownNotes.add("[nxlaunch] Cheats: the pack names no main build; this start runs without cheats"); return; }
         File folder = CheatsUi.folder(this, id), shipped = Cheats.packFile(packDir, build);
         try {
-            List<Cheats.Entry> l = Cheats.install(shipped, folder, build, Prefs.cheatsOn(this, id));
+            java.util.Set<String> con = Prefs.cheatsOn(this, id), con0 = new java.util.LinkedHashSet<>(con);   // 3DECKER-NX: both halves of an on / off pair kept before are mended (Cheats.onePerPair)
+            List<Cheats.Entry> l = Cheats.install(shipped, folder, build, con);
+            if (!con.equals(con0)) Prefs.cheatsOn(this, id, con);
             if (l == null) { unknownNotes.add("[nxlaunch] Cheats: no cheat file for build " + build + (shipped == null ? " in the pack (Prepare again brings the game's own) and none imported" : "")); return; }
             env.addAll(Cheats.env(true, true, folder));
             cheatList = Cheats.panel(true, true, l);

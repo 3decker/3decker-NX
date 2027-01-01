@@ -766,3 +766,4 @@ Game profiles (dm/games/<ID>) brought on 2026-12-31 from davdxpx/peanuts-kits (h
 
 Game profiles (dm/games and s2/dm/games/<ID>) brought on 2026-12-31 from hidayat077/Polar (https://github.com/hidayat077/Polar, its branches, forks and open pull requests), under the MIT notice preserved below: 01001C100E772000 (82bb42da, hidayat077)
 Game profiles (dm/games/<ID>) brought on 2026-12-31 from seedds/nxnative (https://github.com/seedds/nxnative), MIT (notice above): 01003BD00CAAE000 (2b815c3a, seedds).
+An on / off pair of cheats kept as one switch (Cheats.java onOff, pair, turn and onePerPair, both apps, and its tests): from igawa6/peanuts-native pull request 4113 (montotech), GPL-3.0-or-later.

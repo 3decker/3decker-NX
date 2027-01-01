@@ -5087,6 +5087,26 @@
    "area": "controles"
   },
   {
+   "id": "2.1.3-trucos-encendido-apagado",
+   "version": "2.1.3",
+   "date": "-",
+   "games": [
+    "*switch1",
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si un truco viene en dos mitades, «encendido» y «apagado», ahora activar una desactiva la otra también para la próxima partida. Antes podían quedar las dos activas y el truco no hacía efecto. Si ya tenías las dos, se queda la última que activaste. No lo hemos probado en un teléfono.",
+    "pt": "Se um truque vem em duas metades, «ligado» e «desligado», agora ativar uma desativa a outra também para a próxima partida. Antes as duas podiam ficar ativas e o truque não fazia efeito. Se você já tinha as duas, fica a última que ativou. Ainda não testamos em um celular.",
+    "en": "When a cheat comes in two halves, \"on\" and \"off\", turning one on now turns the other off for the next start too. Before, both could stay on and the cheat had no effect. If you already had both on, the one you turned on last stays. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.3-texturas-escritas-a-tiempo",
    "version": "2.1.3",
    "date": "-",
