@@ -785,9 +785,9 @@ final class Prefs {
     static String gameLang(Context c, String titleId) { return of(c).getString(gameKey("lang", titleId), null); }
     static void gameLang(Context c, String titleId, String code) { put(c, gameKey("lang", titleId), code); }
 
-    /** The optional shader update's row (GameSettings) was dismissed for this game at this shader library version (BuildConfig.NX_DMSH_VK_CHAIN): it comes back with the next version */
     static boolean switch1Hidden(Context c, String titleId) { return of(c).getBoolean(gameKey("switch1_side_hidden", titleId), false); }   // 3DECKER-NX: GameSettings.switch1Card
     static void hideSwitch1(Context c, String titleId) { of(c).edit().putBoolean(gameKey("switch1_side_hidden", titleId), true).commit(); }
+    /** The optional shader update's row (GameSettings) was dismissed for this game at this shader library version (BuildConfig.NX_DMSH_VK_CHAIN): it comes back with the next version */
     static boolean shaderUpdateDismissed(Context c, String titleId, String chain) { return chain.equals(of(c).getString(gameKey("shader_update_dismissed", titleId), "")); }
     static void dismissShaderUpdate(Context c, String titleId, String chain) { put(c, gameKey("shader_update_dismissed", titleId), chain); }
     /** The folded row opened again (GameSettings: a tap on "Shaders: built while playing") */
