@@ -53,6 +53,7 @@ MAIN = r'''
 #include <time.h>
 #include "vka_rectime.h"
 #include "vka_bc1alpha.h"
+#include "bt_region.h"
 vkfns vk; struct vkv V;
 typedef struct { uint8_t kind, bw, bh, bpb; VkFormat vk; } vka_fmt;
 typedef struct { uint64_t serial; struct { int format; } d; vka_fmt f; uint32_t w, h, layers, depth; int samples, rsc, mali_bc_dec, mali_astc_out; VkImage img; } vka_img;
@@ -251,7 +252,7 @@ class MaliBcCopy(unittest.TestCase):
             (d / 'vka.h').write_text(STUB, encoding='utf-8')
             (d / 't.c').write_text(MAIN.replace('@COPY@', copy).replace('@HELPER@', helper), encoding='utf-8')
             shutil.copy(MALI / 'vka_bc_gpu.c', d)   # (its "vka.h" is the one above)
-            fl = ['-O1', '-w', '-D__ANDROID__', '-include', 'stddef.h', '-I', str(d), '-I', str(MALI), '-I', str(BCN), '-I', str(ROOT / 'dm/gfx/nvn'), '-I', str(ROOT / 'dm/gfx/nvn/include'),
+            fl = ['-O1', '-w', '-D__ANDROID__', '-include', 'stddef.h', '-I', str(d), '-I', str(MALI), '-I', str(BCN), '-I', str(ROOT / 'dm/host'), '-I', str(ROOT / 'dm/gfx/nvn'), '-I', str(ROOT / 'dm/gfx/nvn/include'),
                   '-I', str(ROOT / 'dm/third_party/vulkan-headers/include')]
             for f in ('t.c', 'vka_bc_gpu.c'):
                 p = subprocess.run([cc, '-std=gnu11', *fl, '-c', str(d / f), '-o', str(d / (f + '.o'))], capture_output=True, text=True)
