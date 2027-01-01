@@ -372,6 +372,17 @@ int main(void) {
       CHECK(!vktl_dead_kind(f, old, 0, 0, 0, 1, 1, 0), "an image that can be uploaded again is the limit's business, not this rule's");
       CHECK(!vktl_dead_kind(f, old, 1, 1, 0, 1, 1, 0) && !vktl_dead_kind(f, old, 1, 0, 1, 1, 1, 0), "held / busy or still in flight: live");
       CHECK(!vktl_dead_kind(f, 0, 1, 0, 0, 1, 1, 0) && !vktl_dead_kind(5, 9, 1, 0, 0, 1, 1, 0), "never used, or a frame counter behind it: live"); }
+    // 3DECKER-NX: the phone short of memory (DM_VK_IMG_HOLD, DM_VK_RAM_BUDGET_MB). An 8 GiB phone with 300 MiB free while a scene loads: the images grow by 100 MiB an update
+    { vktl_in g = {.mem_total = 8 * GIB, .mem_avail = 300 * MIB, .img_bytes = 1000 * MIB, .ws_bytes = 700 * MIB}; uint64_t free_lim = 0, held = 0, last = 0;
+      for (int i = 0; i < 10; i++, g.img_bytes += 100 * MIB) { free_lim = vktl_limit(&g, &fix, 0); last = held = vktl_hold(free_lim, last, &g, &fix, 0); }
+      CHECK(free_lim == 1900 * MIB && held == 1000 * MIB, "short of memory the rule follows the images up (%llu MiB), held it stays (%llu MiB)", (unsigned long long)(free_lim >> 20), (unsigned long long)(held >> 20));
+      g.ws_bytes = 1200 * MIB; CHECK(vktl_hold(free_lim, last, &g, &fix, 0) == 1200 * MIB, "held, but never under the working set");
+      CHECK(vktl_hold(500 * MIB, last, &g, &fix, 0) == 500 * MIB && vktl_hold(free_lim, 0, &g, &fix, 0) == free_lim, "a lower limit passes, and so does the first one");
+      g.mem_avail = 2 * GIB; CHECK(vktl_hold(free_lim, last, &g, &fix, 0) == free_lim, "with memory free again it may rise");
+      g.ws_bytes = 700 * MIB;
+      CHECK(vktl_budget(3 * GIB, 5 * GIB, 3 * GIB, &g) == 2 * GIB && vktl_budget(1 * GIB, 5 * GIB, 3 * GIB, &g) == 1 * GIB, "the process's budget: what its other memory leaves, when that is less");
+      CHECK(vktl_budget(3 * GIB, 2 * GIB, 3 * GIB, &g) == 700 * MIB, "a budget already spent: the working set");
+      CHECK(vktl_budget(3 * GIB, 0, 3 * GIB, &g) == 3 * GIB && vktl_budget(3 * GIB, 5 * GIB, 0, &g) == 3 * GIB, "no budget, or the process's memory not known: the rule's"); }
     if (!fails) printf("t_android_texlimit: ok\n");
     return fails != 0;
 }

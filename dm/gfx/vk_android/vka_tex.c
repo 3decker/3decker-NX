@@ -2731,7 +2731,7 @@ void vka_tex_join_mem(uint64_t *avail, uint64_t *reserve, int *pressed) {
 // driver only: nothing of the texture cache, no lock
 static PFN_vkGetPhysicalDeviceMemoryProperties2 g_gmp2;   // (set under g_tmu before the first reading)
 static void img_mem_read(vkms_sample *q) {
-    q->mem_total = q->mem_avail = q->heap_budget = q->heap_usage = q->local_usage = 0; q->psi = -1;
+    q->mem_total = q->mem_avail = q->heap_budget = q->heap_usage = q->local_usage = q->anon = q->swap = 0; q->psi = -1;
     if (q->want & VKMS_RAM) {
         int fd = open("/proc/meminfo", O_RDONLY | O_CLOEXEC);
         if (fd >= 0) { char buf[2048]; ssize_t n = read(fd, buf, sizeof buf - 1); close(fd);
@@ -2744,6 +2744,11 @@ static void img_mem_read(vkms_sample *q) {
         VkPhysicalDeviceMemoryProperties2 mp = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MEMORY_PROPERTIES_2, .pNext = &bp};
         g_gmp2(V.pd, &mp); q->heap_budget = bp.heapBudget[heap]; q->heap_usage = bp.heapUsage[heap];
     }
+    if (q->want & VKMS_STATUS) {   // vktl_budget
+        int fd = open("/proc/self/status", O_RDONLY | O_CLOEXEC);
+        if (fd >= 0) { char buf[4096]; ssize_t n = read(fd, buf, sizeof buf - 1); close(fd);
+                       if (n > 0) { buf[n] = 0; q->anon = meminfo_kb(buf, "RssAnon:") << 10; q->swap = meminfo_kb(buf, "VmSwap:") << 10; } }
+    }
 }
 static vkms g_ms;
 static void img_limit_update(uint64_t cur_frame) {   // caller holds g_tmu
@@ -2752,7 +2757,8 @@ static void img_limit_update(uint64_t cur_frame) {   // caller holds g_tmu
     g_img_pinned = env > 0;
     uint64_t every = g_psi.pressed ? 15 : 60;
     if (V.mem_budget && !g_gmp2) g_gmp2 = (PFN_vkGetPhysicalDeviceMemoryProperties2)vk.vkGetInstanceProcAddr(V.inst, "vkGetPhysicalDeviceMemoryProperties2");
-    int want = env > 0 ? 0 : VKMS_RAM | (cfg.psi ? VKMS_PSI : 0) | VKMS_BUDGET;
+    int bmb = env > 0 ? 0 : VKA_ENV("DM_VK_RAM_BUDGET_MB", 0);
+    int want = env > 0 ? 0 : VKMS_RAM | (cfg.psi ? VKMS_PSI : 0) | VKMS_BUDGET | (bmb > 0 ? VKMS_STATUS : 0);
     #define IMG_ASK (vkms_sample){.want = want, .frame = cur_frame, .imgs = g_img_bytes + vka_imem_zbytes(), .fb = 0}
     vkms_sample q;
     if (want && g_img_lim && VKA_ENV("DM_VK_IMG_BG", 1) && vkms_start(&g_ms, img_mem_read)) {
@@ -2777,6 +2783,14 @@ static void img_limit_update(uint64_t cur_frame) {   // caller holds g_tmu
     if (env > 0) g_psi.pressed = 0;   // (DM_VK_IMG_LIMIT_MB replaces the limit: pressure is not measured, so its state must not stay pressed: 15-frame updates, no margin)
     int was = g_psi.pressed, pressed = env <= 0 ? vktl_psi_update(&g_psi, &cfg, in.psi_some10, in.mem_total, in.mem_avail) : 0;
     uint64_t lim = env > 0 ? (uint64_t)env << 20 : vktl_limit(&in, &cfg, pressed), old = g_img_lim;
+    if (env <= 0) {   // 3DECKER-NX: both off by default (vka_texlimit.h)
+        static uint64_t last; static _Atomic int nh; uint64_t rule = lim;
+        if (VKA_ENV("DM_VK_IMG_HOLD", 0)) lim = vktl_hold(lim, last, &in, &cfg, pressed);
+        last = lim;
+        if (bmb > 0) lim = vktl_budget(lim, (uint64_t)bmb << 20, q.anon + q.swap, &in);
+        if (lim < rule && atomic_fetch_add(&nh, 1) < 8) VLOG("image cache limit held at %llu MiB, not %llu (DM_VK_IMG_HOLD / DM_VK_RAM_BUDGET_MB; images %.0f MiB, working set %.0f MiB, MemAvailable %.0f MiB, the rest of the process %.0f MiB)",
+                                                             (unsigned long long)(lim >> 20), (unsigned long long)(rule >> 20), imgs / 1048576.0, in.ws_bytes / 1048576.0, in.mem_avail / 1048576.0, (q.anon + q.swap) / 1048576.0);
+    }
     // The state vktl_pressure_limit gives RAM back in, and so the one vktl_evictable may take a GPU-written image in: the policy's own shrink mark, not a literal. With the
     // pressure term off there is no such state, so the gate stays shut, as the build before this rule had it
     g_psi_shrink = env <= 0 && cfg.psi == 1 && pressed && in.psi_some10 >= cfg.shrink;

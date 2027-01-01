@@ -1,0 +1,8 @@
+games	*switch1
+kind	estabilidad
+status	en prueba
+tier	gama baja
+es	Dos ajustes avanzados nuevos para teléfonos Adreno con poca memoria, apagados de fábrica: uno impide que las texturas sigan creciendo cuando casi no queda memoria libre, y otro pone un tope al juego entero. Podrían evitar que Android cierre el juego, a cambio de recargar texturas más a menudo. Falta probarlos en un teléfono de 8 GB.
+pt	Dois ajustes avançados novos para celulares Adreno com pouca memória, desligados de fábrica: um impede que as texturas continuem crescendo quando quase não há memória livre, e outro põe um limite para o jogo inteiro. Podem evitar que o Android feche o jogo, em troca de recarregar texturas com mais frequência. Falta testar em um celular de 8 GB.
+en	Two new advanced settings for Adreno phones short of memory, off by default: one stops textures from growing when almost no memory is free, and the other caps the whole game. They may keep Android from closing the game, at the cost of loading textures again more often. Not tested on an 8 GB phone yet.
+source	Mali engine (Asterwake 1.0.13); t_android_texlimit

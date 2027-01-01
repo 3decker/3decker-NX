@@ -111,6 +111,20 @@ static inline uint64_t vktl_limit(const vktl_in *in, const vktl_cfg *c, int pres
     if (c->psi) lim = vktl_pressure_limit(lim, in, c, pressed);
     return lim;
 }
+// 3DECKER-NX: for a phone short of memory, both off by default; the Mali engine has them in its img_limit_update (from Asterwake 1.0.13). Neither goes under the working set.
+// DM_VK_IMG_HOLD: with MemAvailable under the reserve the limit does not rise above the last one (last; 0: none yet). The RAM rule starts at the images' own bytes, so a cache that grew
+// by a scene's load grew its own limit with it
+static inline uint64_t vktl_hold(uint64_t lim, uint64_t last, const vktl_in *in, const vktl_cfg *c, int pressed) {
+    if (!last || lim <= last || !in->mem_avail || in->mem_avail >= vktl_reserve(in->mem_total, c, pressed)) return lim;
+    uint64_t held = last > in->ws_bytes ? last : in->ws_bytes;
+    return held < lim ? held : lim;
+}
+// DM_VK_RAM_BUDGET_MB: the images may take what the rest of the process (other: its anonymous memory and swap; 0: not known) leaves of the budget
+static inline uint64_t vktl_budget(uint64_t lim, uint64_t budget, uint64_t other, const vktl_in *in) {
+    if (!budget || !other) return lim;
+    uint64_t cap = vktl_sub(budget, other); if (cap < in->ws_bytes) cap = in->ws_bytes;
+    return cap < lim ? cap : lim;
+}
 // Prune down to this once over the limit. Under pressure no margin: the 16th exists so one new image does not start another prune, but while the cache holds at what
 // it has, a 16th of it (a 2 GiB cache: 128 MiB) pruned at every new image is the thrash the hold was meant to avoid. Never under the working set.
 // Both belong to the shipped policy (psi == 1) alone: with the pressure term off, the cache prunes with the margin the build before this rule had
