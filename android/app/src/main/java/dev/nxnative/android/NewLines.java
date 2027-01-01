@@ -153,6 +153,7 @@ final class NewLines {
         "a memory pool is not placed after %.0f ms: going on without it (DM_VK_PLACE_SOON=0 places on the game's thread)",
         "a module's discards could not be read: %s",
         "a pixel module with its centroid inputs was not made: a multisampled draw reads them at the pixel's centre",
+        "a pool not placed for its address (DM_VK_PLACE_LATE) is not there in time for %s: this draw goes without it",
         "a start only for shaders: the graphics chip gets nothing, %llu submissions emptied so far",
         "a texture's upload beside the recording failed (%zu bytes at %p)",
         "a view of layers %u+%u of sparse texture serial %llu (%u layers) could start finer than level %u, where DM_VK_SPARSE_TRIM starts its image",

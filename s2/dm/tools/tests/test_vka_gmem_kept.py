@@ -18,6 +18,7 @@ static struct { int valid, count; uint64_t gen, made; vka_span s; } g_gm;
 static int g_drv_memo = 1, buffers, scratches, builds; static uint64_t mem_gen, fence = 1, done;
 static uint64_t vka_map_gen(void) { return mem_gen; }
 static int vka_map_ranges(void) { return 0; } static uint64_t vka_mem_chunks_made(int max) { return 0; }   // 3DECKER-NX: DM_VK_MAP_RANGES off
+static int late; static void nvn_pools_raw(void) { if (late) { late = 0; mem_gen++; } }   // DM_VK_PLACE_LATE: a pool is placed before the table is made
 #define SPL(x) ((void)0)
 #define SPL_CNT(x) ((void)0)
 #define VRED_ONCE(...) ((void)0)
@@ -36,6 +37,8 @@ int main(void) {
     VkDescriptorBufferInfo b; uint64_t last[8] = {0}, holds[8] = {0};   // by buffer: the last fence that read it, the generation it holds
     for (int i = 0; i < 20; i++, fence++, done = fence - 1) { g_gm.valid = 0; assert(gmem_map(&b) && b.buf == 1); }
     assert(builds == 1 && buffers == 1);   // twenty submissions, one table
+    late = 1; { uint64_t was = mem_gen; assert(gmem_map(&b)); uint64_t row; memcpy(&row, g_gm.s.ptr + DMSH_GMEM_MAP_ENTRY, 8); assert(!late && mem_gen == was + 1 && row == 4096 * (mem_gen + 1)); }   // that very draw has it
+    last[b.buf] = fence; holds[b.buf] = mem_gen;
     srand(1);
     for (int i = 0; i < 20000; i++) {
         if (rand() % 3 == 0) mem_gen++;
