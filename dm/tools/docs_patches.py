@@ -383,6 +383,8 @@ OPTION_LEDGER = [   # (title ID, row, entry)
      'why': "the player's own choice, by its author (kaiyoti, peanuts-native #2538)"}),
     ('01001950137D8000', 'DM_HKM_RES1080', {'class': 'choice', 'what': 'Draws at 1920x1080 in place of 1280x720 (option_patch rows, off unless the player turns it on)',
      'why': "the player's own choice, by its author (kaiyoti, peanuts-native #2538)"}),
+    ('010074F013262000', 'DM_FAST_LOADS', {'class': 'choice', 'what': "DM_FAST_LOADS=1 for this game (hle_fpslock.c load_tick): no frame limit while a loading screen is on, recommended on every driver",
+     'why': "a measured speed-up (README.md, Loading screens without a frame limit): its loader moves on once a frame; the code plan keeps its timers and its UI at real speed, and the player may turn it off"}),
     ('010019C00E9CC000', 'pso_async=off', {'class': 'choice', 'what': 'Background pipelines off by default for this game (DM_VK_PSO_ASYNC=0): a pipeline the cache lacks is made on the frame',
      'why': _PSO_ASYNC + ': daylit walls left black with white edges; the player may still turn them on'}),
     ('01001BE01908C000', 'pso_async=off', {'class': 'choice', 'what': 'Background pipelines off by default for this game (DM_VK_PSO_ASYNC=0): a pipeline the cache lacks is made on the frame',

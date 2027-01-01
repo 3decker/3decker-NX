@@ -1,4 +1,6 @@
 # kit notes	format 1
+version	1.2.0	2026-12-31	0.2.2.1
+new	Faster loading screens: the frame limit is off while one is on, and the loading wheel keeps its speed. Play keeps its frame rate.	jzwmvqttmd-svg	168
 version	1.1.2	2026-12-31	0.2.2.1
 changed	Image memory stops growing in long sessions: the game takes the app's newer defaults.	jzwmvqttmd-svg	167
 version	1.1.1	2026-12-10	0.2.0	fe243dba9b63f9b1d6d6cad307e63ebe0f8e5bac55b361657070b9c101a28ed7

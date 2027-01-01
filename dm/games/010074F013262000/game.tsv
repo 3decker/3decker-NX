@@ -50,10 +50,11 @@ present_interval	display
 fps_limit	30
 fps_limit_min	30
 fps_modes	30,60
-# vsync_u32 writes 60 / fps to both vsync interval slots (read by presentation and the engine wait loop at main+0x124fab0); inverse_f32 sets the UI timestep to 1 / fps.
+# vsync_u32 writes 60 / fps to both vsync interval slots (read by presentation and the engine wait loop at main+0x124fab0). The UI's animations take their step from the code plan (below).
 fpslocker	82d187fe9ef9be921b8e1b1cddf7bd28	vsync_u32	@0x1b42db0	2	0
-fpslocker	82d187fe9ef9be921b8e1b1cddf7bd28	inverse_f32	0x1ba1a90/0x80	1	1:1
 fpslocker	82d187fe9ef9be921b8e1b1cddf7bd28	flag_cap_u8	@0x1ba1a98	1	1:30
+# aux+0x4: 0 on a loading screen that DM_FAST_LOADS runs without a frame limit, 1 otherwise
+fpslocker	82d187fe9ef9be921b8e1b1cddf7bd28	load_f32	%0x4	1	0:1
 # etherFix code cave (main+0x67360), clamps [x21,#0x214] to 1/30 s (0x3d088889): ldr x21,[x0]; cbz x21,+0x10; mov w8,#0x8889; movk w8,#0x3d08,lsl #16; str w8,[x21,#0x214]; ret
 fpslocker_plan	82d187fe9ef9be921b8e1b1cddf7bd28	c0x0	-	150040f9
 fpslocker_plan	82d187fe9ef9be921b8e1b1cddf7bd28	c0x4	-	950000b4
@@ -66,3 +67,56 @@ fpslocker_plan	82d187fe9ef9be921b8e1b1cddf7bd28	m0x67360	150040f9	l0x0
 fpslocker_plan	82d187fe9ef9be921b8e1b1cddf7bd28	m0x124f518	086540f9	p8:0x0
 fpslocker_plan	82d187fe9ef9be921b8e1b1cddf7bd28	m0x124f51c	00013fd6	000140bd
 fpslocker_plan	82d187fe9ef9be921b8e1b1cddf7bd28	d0x0	-	8988883c
+
+# ---- Loading screens (README.md, "Loading screens without a frame limit") ----
+# The game's own limiter spins until 1/60 s x vsyncs x 0.997 has passed (the 0.997 at main+0x124fb04): that wait x aux+0x4, so none on such a loading screen.
+# ldr s1,[aux+0x4]; fmul s0,s0,s1; fmov s1,w22 (the game's word); back
+fpslocker_plan	82d187fe9ef9be921b8e1b1cddf7bd28	d0x4	-	0000803f
+fpslocker_plan	82d187fe9ef9be921b8e1b1cddf7bd28	c0x18	-	p9:0x0
+fpslocker_plan	82d187fe9ef9be921b8e1b1cddf7bd28	c0x1c	-	210540bd
+fpslocker_plan	82d187fe9ef9be921b8e1b1cddf7bd28	c0x20	-	0008211e
+fpslocker_plan	82d187fe9ef9be921b8e1b1cddf7bd28	c0x24	-	c102271e
+fpslocker_plan	82d187fe9ef9be921b8e1b1cddf7bd28	c0x28	-	t0x124fb08
+fpslocker_plan	82d187fe9ef9be921b8e1b1cddf7bd28	m0x124fb04	c102271e	b0x18
+# Its frame time (root update, main+0xf3c0) is never less than 1 / fps, so shorter frames ran its timers fast: that floor x aux+0x4 in the compare at main+0xf414.
+# ldr s3,[aux+0x4]; fmul s3,s1,s3; fcmp s0,s3; back
+fpslocker_plan	82d187fe9ef9be921b8e1b1cddf7bd28	c0x2c	-	p9:0x0
+fpslocker_plan	82d187fe9ef9be921b8e1b1cddf7bd28	c0x30	-	230540bd
+fpslocker_plan	82d187fe9ef9be921b8e1b1cddf7bd28	c0x34	-	2308231e
+fpslocker_plan	82d187fe9ef9be921b8e1b1cddf7bd28	c0x38	-	0020231e
+fpslocker_plan	82d187fe9ef9be921b8e1b1cddf7bd28	c0x3c	-	t0xf418
+fpslocker_plan	82d187fe9ef9be921b8e1b1cddf7bd28	m0xf414	0020211e	b0x2c
+# The UI adds a fixed step to its animations each frame, 1/30 s x the clip's rate, taken when a clip starts: the loading wheel and the dots of "Loading..." turned with the
+# frame rate. Two clocks add it (a pane's tracks, main+0x101d858, and a clip's keyframes, main+0x1034084); both now add it x aux+0x8, the frame's length against 1/30 s:
+# 30 / fps in play, the measured frame time x 30 on such a loading screen. It takes the place of the community rate's UI step (1 / fps written to the renderer's +0x80), which
+# reaches only clips that start after it: one started on a loading screen would keep that screen's step in play.
+# At main+0xf440: str s0,[x19,#0x21c] (the game's word: s0 = frame time x 30); ldr w10,[aux+0x4]; cbz w10,store; ldr s1,[x19,#0x210]; scvtf s1,s1 (fps); fdiv s0,s2,s1 (s2 = 30);
+# store: str s0,[aux+0x8]; back. Nothing reads x9, x10, s0 or s1 after the site, and the flags the next word reads stay as they were
+fpslocker_plan	82d187fe9ef9be921b8e1b1cddf7bd28	d0x8	-	0000803f
+fpslocker_plan	82d187fe9ef9be921b8e1b1cddf7bd28	c0x40	-	601e02bd
+fpslocker_plan	82d187fe9ef9be921b8e1b1cddf7bd28	c0x44	-	p9:0x0
+fpslocker_plan	82d187fe9ef9be921b8e1b1cddf7bd28	c0x48	-	2a0540b9
+fpslocker_plan	82d187fe9ef9be921b8e1b1cddf7bd28	c0x4c	-	8a000034
+fpslocker_plan	82d187fe9ef9be921b8e1b1cddf7bd28	c0x50	-	611242bd
+fpslocker_plan	82d187fe9ef9be921b8e1b1cddf7bd28	c0x54	-	21d8215e
+fpslocker_plan	82d187fe9ef9be921b8e1b1cddf7bd28	c0x58	-	4018211e
+fpslocker_plan	82d187fe9ef9be921b8e1b1cddf7bd28	c0x5c	-	200900bd
+fpslocker_plan	82d187fe9ef9be921b8e1b1cddf7bd28	c0x60	-	t0xf444
+fpslocker_plan	82d187fe9ef9be921b8e1b1cddf7bd28	m0xf440	601e02bd	b0x40
+# A pane's tracks: fcsel s8,s0,s1,eq (the game's word: the step, 0 while paused); ldr s0,[aux+0x8]; fmul s8,s8,s0; back
+fpslocker_plan	82d187fe9ef9be921b8e1b1cddf7bd28	c0x64	-	080c211e
+fpslocker_plan	82d187fe9ef9be921b8e1b1cddf7bd28	c0x68	-	p9:0x0
+fpslocker_plan	82d187fe9ef9be921b8e1b1cddf7bd28	c0x6c	-	200940bd
+fpslocker_plan	82d187fe9ef9be921b8e1b1cddf7bd28	c0x70	-	0809201e
+fpslocker_plan	82d187fe9ef9be921b8e1b1cddf7bd28	c0x74	-	t0x101d7e8
+fpslocker_plan	82d187fe9ef9be921b8e1b1cddf7bd28	m0x101d7e4	080c211e	b0x64
+# A clip's keyframes: fcsel s0,s0,s1,eq (the game's word); ldr s1,[aux+0x8]; fmul s0,s0,s1; back
+fpslocker_plan	82d187fe9ef9be921b8e1b1cddf7bd28	c0x78	-	000c211e
+fpslocker_plan	82d187fe9ef9be921b8e1b1cddf7bd28	c0x7c	-	p9:0x0
+fpslocker_plan	82d187fe9ef9be921b8e1b1cddf7bd28	c0x80	-	210940bd
+fpslocker_plan	82d187fe9ef9be921b8e1b1cddf7bd28	c0x84	-	0008211e
+fpslocker_plan	82d187fe9ef9be921b8e1b1cddf7bd28	c0x88	-	t0x10155d8
+fpslocker_plan	82d187fe9ef9be921b8e1b1cddf7bd28	m0x10155d4	000c211e	b0x78
+option	DM_FAST_LOADS	Faster loading screens	Takes the frame limit off while a loading screen is on, so loads end sooner. Play keeps its frame rate. Does nothing with the frame rate set to Game owned. Restart the game to apply.	restart
+# measured on an AYN Thor (Turnip): README.md "Loading screens without a frame limit"
+recommend	any	option.DM_FAST_LOADS=on

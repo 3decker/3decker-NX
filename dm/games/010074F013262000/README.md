@@ -29,12 +29,35 @@ On the release list from 0.1.10 (`peanuts/release-titles.txt`, so in the default
 
 ### Frame rate (AYN Odin 2, Turnip 27.0.0-R2, 2026-12-01)
 
-Reviewed FPSLocker Warehouse 2.2.1 (`82D187FE9EF9BE92`) rows in `game.tsv` (each address explained there) make 60 fps selectable (`fps_modes 30,60`, default `fps_limit 30`, `present_interval display`): the vsync interval and UI timestep follow the cap, cutscenes and the title drop back to 30 fps on the game's own cutscene flag, and a code plan fixes the dynamic-resolution base frame time and clamps the ether-gathering frame time. `Game owned` skips the code plan cleanly (`0 words; Game owned`, 30.1 fps).
+Reviewed FPSLocker Warehouse 2.2.1 (`82D187FE9EF9BE92`) rows in `game.tsv` (each address explained there) make 60 fps selectable (`fps_modes 30,60`, default `fps_limit 30`, `present_interval display`): the vsync interval follows the cap and the UI's animations keep their speed ([below](#loading-screens-without-a-frame-limit)), cutscenes and the title drop back to 30 fps on the game's own cutscene flag, and a code plan fixes the dynamic-resolution base frame time and clamps the ether-gathering frame time. `Game owned` skips the code plan cleanly (`0 words; Game owned`, 30.1 fps).
 
 - Measured on AYN Odin 2 (Snapdragon 8 Gen 2 / Adreno 740, 16 GB RAM, Android 13, Turnip 27.0.0-R2, `peanuts-native-0.1.9-dev` `27b9a63d68c2`, 2.2.1 EU pack built on-device): 14 minutes (44,155 frames) through New Game, opening cutscene (auto-dropped to 30.0 fps), first battle won, Everblight Plain exploration, and Level 2 combat with no crashes and no visual glitches (`VmHWM 4,168,448 kB`). SurfaceFlinger over 63.81 s of live field and combat play measured 60.01 fps (3,830 frames, p50/p95/p99/max 16.67 ms, GPU busy 9.8 to 14.5 ms). Paired 60 fps vs 30 fps camera rotation (`RRight` 1.0 s on Everblight Plain) turned identically (1.0x speed), and live cap switching (`60 -> 30 -> 60`) worked in-session. Unsupported caps (`45`, `40`, `20`) are refused.
 - Open: Qualcomm system driver (`1a285a84ae`, `0x802a4000`, `< 512.800`) renders the title at 30 fps (`GPU 9.2 ms`) but hits `VK_ERROR_DEVICE_LOST` (`-4`) at submission 1664 upon starting New Game (after unbound storage view shape `0x81` on shader `570940180d9bb760`). Heavy ether gathering (`etherFix` trigger), later chapters, DLC, and non-EU releases remain untested at 60 fps.
 - Re-verified on 0.1.10 (`95eabf400` + runtime handoff/audio-sync/streaming-eviction/`depth_mode gl`, AYN Odin 2, Turnip 27.0.0-R2, 2026-12-03): Launch-1 shader parts built `17,648/17,648` programs in `154.3 s` for `near=-w (gl)` with 0 discarded. Across 10+ minutes of active Everblight Plain combat and movement (`36,471` frames), five 2-minute SurfaceFlinger windows measured `60.00`, `60.01`, `60.00`, `60.00`, and `60.00 fps` (`med=16.67 ms`, `p99=16.67 ms`, only 4 frames at 33.33 ms, 0 frames > 35 ms); live cap toggle measured `60 -> 30` (`30.96 fps`, `med=33.33 ms`) and `30 -> 60` (`60.01 fps`, `max=16.67 ms`). Audio: 0 underruns across 810,000 device callbacks, 0 `sound follows` drift events. Image VRAM stayed flat at `607 MiB` (`1,532` images, `2,410 MiB` total Vulkan) with >1,024 overwritten compressed streaming textures evicted.
 <!-- PEANUTS end -->
+
+### Loading screens without a frame limit
+
+The game's loader advances once a frame, so a limit of 30 made every loading screen wait. The profile recommends `DM_FAST_LOADS` (the option "Faster loading screens"; [how it knows a loading screen](../../../peanuts-docs/reference/frame-rate.md)) and changes three things of the game's own, all through the factor that a `load_f32` row keeps at 0 on such a loading screen and 1 otherwise:
+
+- **Its limiter** (`main+0x124fb04`) does not wait on a loading screen.
+- **Its frame time** (root update, `main+0xf3c0`) is not raised to 1 / fps there, so its timers go by real time.
+- **The UI's animations** (the loading wheel, the dots of "Loading...") add a fixed 1/30 s a frame, so they ran as fast as the frames came. The two clocks that add it (`main+0x101d858`, `main+0x1034084`) now follow the frame's real length on a loading screen and 30 / fps in play. This replaces the UI step of the reviewed 60 fps rows (1 / fps written to the renderer), which a clip takes only once, when it starts.
+
+Measured on an AYN Thor (Snapdragon 8 Gen 2 / Adreno 740, 16 GB RAM, Android 13, Turnip Mesa 26.2.6, 3decker-NX 2.1.0, 2.2.1 EU pack, handheld, limit 30, 2026-12-31), average of three runs with the option off and on:
+
+| Loading screen | Off | On |
+|---|---|---|
+| The game's start | 19.8 s | 14.7 s |
+| Continue, to the field | 10.6 s | 4.2 s |
+| Fast travel to Colony 9 | 13.8 s | 4.5 s |
+
+- The wheel, on screen recordings: its pictures follow those of a load with the option off at 1.0 times the speed, on Continue and on the fast travel. With the limiter let go and without the UI rows it was about 1.9 times. The dots' cycle is 1.34 s with the option off, 1.2 to 1.5 s with it on (a short load shows one full cycle, near its fade) and 0.5 to 0.8 s without the UI rows.
+- Play at 30 is as before: 29.7 fps in the field and 29.8 fps after the travel, 99th percentile frame time 34 ms, with the option off and on. Erythia Sea, the last 60 s of a walk, one run each: 29.7 fps off, 29.8 fps on.
+- Limit 60, one run each: Continue 6.0 s off and 3.8 s on, the fast travel 7.9 and 4.4 s, play 59.7 fps in both. The wheel runs at 1.0 times its speed in both, so the UI rows also hold at 60.
+- On 2.1.2, with every default gate up to 6 taken, three runs each, option off and on: the start 19.7 and 14.6 s, Continue 10.4 and 4.1 s, the fast travel 13.6 and 4.5 s. Without the gates, one run with it on: 4.1 and 4.6 s. The wheel at 0.95 to 1.05 times its speed in every load with it on, and the Erythia Sea walk at 29.8 fps.
+- `Game owned` skips the code plan, so the option does nothing there.
+- Open: Qualcomm's own driver, other phones, other releases than the European one, and loads into the DLC's areas.
 
 ## Profile and memory
 
