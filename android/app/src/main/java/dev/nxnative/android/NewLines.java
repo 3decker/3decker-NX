@@ -665,7 +665,6 @@ final class NewLines {
         "option %s: %s+%#x (%08x) %s; the game runs without it",
         "option %s: not made for %s %s; the game runs without it",
         "render conditions: per frame %.1f decided by the CPU (%.1f drawn, %.1f skipped; draws under them %.1f / %.1f), %.1f unknown and drawn (%.1f draws), %.1f on the GPU (%.1f draws); unknown by reason: switch off %.1f, no GPU path %.1f, constant %.1f, both in flight %.1f, chained count %.1f, count compare %.1f, several queries %.1f, not ordered %.1f, block %.1f, untracked %.1f; GPU results read %.1f blocks (%.1f not read): %.1f skipped on the GPU (%.1f draws); %.1f result copies",
-        "render passes split for a mesh draw, per frame, by what stopped the look-ahead before it:",
         "sparse images: %llu, %.0f MiB of address space; tiles %.1f MiB bound in %u blocks (%.0f MiB); %llu bind batches, %llu binds; %u waited for free memory, %.0f ms in all, the longest %.0f ms",
         "tex_pool_n\t0 origin_ll\t%d queue_origin_ll\t%d depth_zero\t%d nvn2\t%d gob_switch2\t%d",
         "touch sample %lld points %d",

@@ -58,7 +58,7 @@ SAME = {
 }
 SAME_HEADS = ('GPU hang: gate %llu (submission %llu) pending: ', 'sf: the game connects to service hid itself, ')
 # 2.0.6's lines, which both engines write: Feedback has a kind of their own for each (passes, dispatches, shaders, waits, hid), so its word alone says whether they go
-OWN_KINDS = ('a pass reopened on the same targets ', 'dispatches not run up to frame ', '; draws left out by a render condition ', '%s a shader with no key from ', 'missing shader ',
+OWN_KINDS = ('a pass reopened on the same targets ', 'render passes split for a mesh draw, per frame, ', 'dispatches not run up to frame ', '; draws left out by a render condition ', '%s a shader with no key from ', 'missing shader ',
              '%#llx (in no module)', 'write that never ended: ', 'hid service: ', 'sf: hid ')
 # the same for lines of the Switch 1 engine alone (sticks, parts)
 OWN_KINDS1 = ('input: sticks', 'render conditions per frame: ', 'texture serial %llu %ux%u format %#x (%u levels) begins where serial ')
