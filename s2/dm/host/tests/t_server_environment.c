@@ -79,6 +79,10 @@ int main(void) {
         int n = 7;
         CHECK(h_ldn_Init() == (203 | 22 << 9), "local wireless unavailable: 2203-0022");
         CHECK(h_ldn_OpenSta() == (203 | 37 << 9), "no station after initialization failed: 2203-0037");
+        Result (*set)(int), (*send)(uint64_t, uint64_t, const void *, uint64_t, int, uint32_t);   // settings and a frame: as the calls above, by the names the game imports
+        set = hook("_ZN2nn3ldn11SetProtocolENS0_8ProtocolE"); CHECK(set && set(1) == (203 | 37 << 9), "no protocol to choose: 2203-0037");
+        set = hook("_ZN2nn3ldn32SetWirelessControllerRestrictionENS0_29WirelessControllerRestrictionE"); CHECK(set && set(1) == (203 | 37 << 9), "no controller restriction: 2203-0037");
+        send = hook("_ZN2nn3ldn15SendActionFrameENS0_10MacAddressES1_PKvmiNS_4util10BitFlagSetILi32ENS0_11MessageFlagEEE"); CHECK(send && send(0, 0, "", 0, 1, 0) == (203 | 37 << 9), "a frame is not sent: 2203-0037");
         CHECK(h_ldn_Scan(NULL, &n, 0, NULL, 0) == (203 | 37 << 9) && !n, "no scan results: 2203-0037");
     }
     int (*type)(void) = hook("_ZN2nn3nsd35GetApplicationServerEnvironmentTypeEv");
@@ -92,6 +96,9 @@ int main(void) {
         // oe::ServerEnvironmentType 1 is lp1 (the game's enum-to-name table): the type agrees with the identifier. oe::GetServerEnvironmentType reaches it through the sdk's PLT
         CHECK(type() == 1, "the server environment type is retail lp1 (1)");
     }
+    uint8_t free_list[2] = {0xa5, 0xa5};
+    Result (*blocked)(uint8_t *, const void *) = hook("_ZN2nn7friends32CheckBlockedUserListAvailabilityEPbRKNS_7account3UidE");
+    CHECK(blocked && blocked(free_list, "") == RES_OK && !free_list[0] && free_list[1] == 0xa5, "the blocked user list with a Uid: unavailable, one byte written");
     // Address to name: a caller that ignores the error still reads terminated strings, and a buffer of size 0 is not written
     typedef int name_info32(const void *, unsigned, char *, unsigned, char *, unsigned, int);
     typedef int name_info64(const void *, unsigned, char *, size_t, char *, size_t, int);
