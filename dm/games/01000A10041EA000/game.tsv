@@ -41,3 +41,6 @@ depth_mode	zero
 # Skyrim advances by elapsed time. The display interval paces its frame loop.
 # 3DECKER-NX: fps_target left out: nothing is taken from the profile's 60 fps code, and without it the row has no use
 present_interval	display
+
+# 3DECKER-NX: the first-person hands and weapons are drawn over a depth of their own; while their pipeline is made they show in one flat colour. Off by default, not run on a phone: README.md
+option	DM_VK_PSO_EQUAL	Hands and weapons at once	Draws them at once instead of in one flat color for the first seconds. The first time each one shows, the game may pause longer. Off by default. Not tested yet. Restart the game to apply.	restart

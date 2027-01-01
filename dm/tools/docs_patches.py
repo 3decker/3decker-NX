@@ -640,6 +640,8 @@ OPTION_LEDGER = [   # (title ID, row, entry)
      'retire': "recorded holds stop counting for every game, once phone runs of this game and of others with window textures as shader images show the picture right"}),
     ('0100F2200C984000', 'pso_async=off', {'class': 'choice', 'what': 'Background pipelines off by default for this game (DM_VK_PSO_ASYNC=0): a pipeline the cache lacks is made on the frame',
      'why': "3DECKER-NX, recommend any: one player (Adreno 732, reports 809 and 822) saw stages flicker with background pipelines on and right with them off; an earlier log counts 22,963 draws left out by frame 2700. Off, a new stage may pause the first time"}),
+    ('01000A10041EA000', 'DM_VK_PSO_EQUAL', {'class': 'choice', 'what': 'a draw that tests depth EQUAL without writing it gets its pipeline on the frame (vka_psosync.h vkps_redraw), off by default',
+     'why': "3DECKER-NX: the hands and weapons show in the clear colour while their pipeline is made in the background (from droidplay-core 2fd8209e, MIT; untested here); a longer pause the first time"}),
     ('0100F2200C984000', 'DM_NET_CLOCK', {'class': 'repair', 'what': "nn::time::StandardNetworkSystemClock::GetCurrentTime answers with the user clock instead of a failure (hle_time.c h_time_NetNow)",
      'why': "3DECKER-NX, recommend any (reports 561, 688): the game can stay on Updating Game Data at the title; nx2android, where it plays, answers this call that way. A guess: no log shows that the game asks. Not run on a phone",
      'retire': "a log's [asked] lines show that the game never asks for the network clock, or phone runs show that every game takes the answer"}),
