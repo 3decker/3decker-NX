@@ -60,7 +60,7 @@ Share log sends the newest log, and the next start of the game writes a new one.
 | The start screen's card "The game stopped while starting" (with Smooth Experience) | The log of that start. |
 | A stopped or failed build's card on Home, the Prepare card, or **Share build log** | The build's log as one `.zip` ([Builds](builds.md)). |
 
-When a game has a game log and a build log, Share log asks which: **Newest game run** or **Newest build**, each with when it happened and how it ended, for example "Stopped today at 14:32 after 18 min". For a problem while playing, pick **Newest game run**.
+When a game has a game log and a build log, Share log asks which: **Newest game run** or **Newest preparation**, each with when it happened and how it ended, for example "Stopped today at 14:32 after 18 min". For a problem while playing, pick **Newest game run**.
 
 ### Where the logs are
 
@@ -95,7 +95,7 @@ For a problem with a game:
 - for a wrong picture, a screenshot or a short video;
 - for a problem at a certain place in the game, a backup of your save from just before it (hold the cover › **Saves** › **Back up saves**; [Saves and users](../faq/saves-and-users.md)).
 
-For a build that went wrong: the build's `.zip` from **Share log** › **Newest build** ([Builds](builds.md)).
+For a build that went wrong: the build's `.zip` from **Share log** › **Newest preparation** ([Builds](builds.md)).
 
 Never attach, offer or link game files, keys or firmware. Logs, saves and screenshots are fine; [look through a log](#share-log) before you post it in public.
 

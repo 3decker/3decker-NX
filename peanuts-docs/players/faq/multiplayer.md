@@ -49,7 +49,7 @@ user.
 
 ### Why can't I join a room?
 
-A room you cannot join says why in the list: **Other version**, **Different mods**, **Other game**, **Build first**, **Full**,
+A room you cannot join says why in the list: **Other version**, **Different mods**, **Other game**, **Prepare first**, **Full**,
 **Needs a newer 3decker-NX** or **Host needs to update 3decker-NX**. Tap the room for what to do. **No rooms on this Wi-Fi yet** or
 **Couldn't reach the room** usually means the devices are kept apart by the network: type the room code, or use a phone's hotspot.
 More in [When something goes wrong](../../multiplayer/local/README.md#when-something-goes-wrong).

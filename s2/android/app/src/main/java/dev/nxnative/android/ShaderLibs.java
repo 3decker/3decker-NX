@@ -283,8 +283,8 @@ final class ShaderLibs {
 
     /** {@link #LEGACY_WARNING} for a game the phone can prepare (dump), else the way a game file the phone cannot prepare gets new ones: a library built on a computer */
     static String legacyWarning(boolean dump) {
-        return dump ? LEGACY_WARNING : "This game's shaders were made before versioned shader updates. You can keep playing on them; new ones come from a computer "
-                + "(scripts/pack_android.py), added with Import a library on the game's page.";
+        return dump ? LEGACY_WARNING : "This game's shaders were made before versioned shader updates. You can keep playing on them; new ones come from a computer, "
+                + "added with Import a library on the game's page.";
     }
 
     /**

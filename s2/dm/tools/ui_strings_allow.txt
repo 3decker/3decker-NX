@@ -447,3 +447,6 @@ main/java/dev/nxnative/android/Prefs.java	Follow the TV: docked while a TV or mo
 # 3DECKER-NX: its log line, never on a screen
 main/java/dev/nxnative/android/GameActivity.java	the game's own
 main/java/dev/nxnative/android/GameActivity.java	: this host cannot change it all live, the rest at the next start
+
+# For Details: what to do on a computer. The card's own text says it without the command
+main/java/dev/nxnative/android/MainActivity.java	\nOn a computer: scripts/pack_android.py --program 1, then the app's packs/

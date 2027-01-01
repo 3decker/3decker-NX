@@ -34,7 +34,7 @@ final class BuildWarn {
         String m = due(a, titleId, have) ? GameAbout.warning(a, titleId, have) : null;
         if (m == null) { go.run(); return; }
         new Sheet(a).setTitle(name == null || name.isEmpty() ? "Before you build" : name).setMessage(m)
-                .setPositiveButton("Build anyway", (d, w) -> { answered(a, titleId, have); go.run(); })
+                .setPositiveButton("Prepare anyway", (d, w) -> { answered(a, titleId, have); go.run(); })
                 .setNegativeButton("Not now", null).show();
     }
 }

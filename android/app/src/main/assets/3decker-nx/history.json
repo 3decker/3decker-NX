@@ -5386,6 +5386,23 @@
    ]
   },
   {
+   "id": "2.1.4-siempre-preparar",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La app dice siempre «preparar» cuando deja un juego listo para jugar, en todos los idiomas: antes mezclaba «preparar» y «compilar». La página del juego conserva sus palabras.",
+    "pt": "O app diz sempre “preparar” quando deixa um jogo pronto para jogar, em todos os idiomas: antes misturava “preparar” e “compilar”. A página do jogo mantém as palavras dela.",
+    "en": "The app always says \"prepare\" when it makes a game ready to play, in every language: it used to mix \"prepare\" and \"build\". The game's page keeps its own words."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.4-shovel-knight-dig-partidas-largas",
    "version": "2.1.4",
    "date": "-",
@@ -5999,6 +6016,23 @@
     "es": "En la lista de mods de GameBanana, si el autor de un mod pide que las apps no lo descarguen, la app no lo descarga: abre su página para que lo bajes de ahí. No lo hemos probado en un teléfono.",
     "pt": "Na lista de mods do GameBanana, se o autor de um mod pede que os apps não o baixem, o app não baixa: abre a página dele para você baixar de lá. Ainda não testamos em um celular.",
     "en": "In the list of mods from GameBanana, when a mod's author asks apps not to download it, the app does not: it opens the mod's page, to download it there. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.1.4-mensajes-que-dicen-que-tocar",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Cuando un juego no está preparado, los mensajes dicen qué tocar en vez de hablar de «paquetes» o de programas de PC. Además, «Preguntas y respuestas» abre las respuestas de verdad.",
+    "pt": "Quando um jogo não está preparado, as mensagens dizem o que tocar em vez de falar de “packs” ou de programas de PC. Além disso, “Perguntas e respostas” abre as respostas de verdade.",
+    "en": "When a game is not prepared, the messages say what to tap instead of talking about packs or PC scripts. Also, \"Questions and answers\" now opens the answers themselves."
    },
    "area": "app"
   },

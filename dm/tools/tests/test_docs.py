@@ -319,10 +319,8 @@ class Layout(unittest.TestCase):
 
     def test_the_apps_faq_link_opens_a_page_here(self):   # MainActivity.WIKI_URL, the Questions and answers row and button, on main
         src = (REPO / 'android/app/src/main/java/dev/nxnative/android/MainActivity.java').read_text(encoding='utf-8')
-        if re.search(r'WIKI_URL = "https://github\.com/3decker/3decker-NX"', src):
-            return   # 3decker-NX: the link opens the fork's public page (its README), which is not in this tree
-        m = re.search(r'WIKI_URL = "https://github\.com/igawa6/peanuts-native/(?:blob|tree)/main/([^"]+)"', src)
-        assert m is not None, 'MainActivity.WIKI_URL is not a link to this repository on main nor the fork\'s public page'
+        m = re.search(r'WIKI_URL = "https://github\.com/3decker/3decker-NX/(?:blob|tree)/main/([^"]+)"', src)
+        assert m is not None, 'MainActivity.WIKI_URL is not a link to a page of this repository on main'
         url = m.group(1)
         self.assertTrue((REPO / url).is_file() or (REPO / url / 'README.md').is_file(), f'MainActivity.WIKI_URL names {url}, which is not here')
 

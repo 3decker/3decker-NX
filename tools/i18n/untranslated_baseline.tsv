@@ -26,6 +26,9 @@ android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	pt	Saves go apar
 android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	pt	This is for Switch 1 games. Start with a small game and check your free space: the .zip and the new copy each take as much as the pack. Delete nothing in Peanuts until the game works here.
 android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	pt	Your .nup files work as they are. Tap Add folder below and pick the folder they are in: there is nothing to copy.
 android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	th	Antes de empezar
+android/app/src/main/java/dev/nxnative/android/MainActivity.java	es	Game: {}\nOn a computer: scripts/pack_android.py --program 1, then the app's packs/{}
+android/app/src/main/java/dev/nxnative/android/MainActivity.java	pt	Game: {}\nOn a computer: scripts/pack_android.py --program 1, then the app's packs/{}
+android/app/src/main/java/dev/nxnative/android/NewLines.java	ar	Android's memory limit for the app: none, or not readable
 android/app/src/main/java/dev/nxnative/android/NewLines.java	ar	AudioOut %p is already open: the open fails
 android/app/src/main/java/dev/nxnative/android/NewLines.java	ar	BindProgram of %p, which has no shaders (finalized, or none set): its draws are skipped
 android/app/src/main/java/dev/nxnative/android/NewLines.java	ar	ClearTexturei requires a signed integer view
@@ -38,7 +41,9 @@ android/app/src/main/java/dev/nxnative/android/NewLines.java	ar	SetFloatBlendCla
 android/app/src/main/java/dev/nxnative/android/NewLines.java	ar	SetHeapSize past console region: req %#zx
 android/app/src/main/java/dev/nxnative/android/NewLines.java	ar	SetHeapSize: %#zx is no multiple of 2 MB or 64 GB and more, refused as Horizon does
 android/app/src/main/java/dev/nxnative/android/NewLines.java	ar	SetPointSize %g: not applied, a shader that writes no point size draws 1-pixel points
+android/app/src/main/java/dev/nxnative/android/NewLines.java	ar	TextureInitialize: %ux%ux%u format %#x at offset %#llx, outside its memory pool of %#llx bytes: no storage, the GPU's alone
 android/app/src/main/java/dev/nxnative/android/NewLines.java	ar	WriteTexels: a linear texture ends past its memory pool: left out
+android/app/src/main/java/dev/nxnative/android/NewLines.java	es	Android's memory limit for the app: none, or not readable
 android/app/src/main/java/dev/nxnative/android/NewLines.java	es	AudioOut %p is already open: the open fails
 android/app/src/main/java/dev/nxnative/android/NewLines.java	es	BindProgram of %p, which has no shaders (finalized, or none set): its draws are skipped
 android/app/src/main/java/dev/nxnative/android/NewLines.java	es	ClearTexturei requires a signed integer view
@@ -51,7 +56,9 @@ android/app/src/main/java/dev/nxnative/android/NewLines.java	es	SetFloatBlendCla
 android/app/src/main/java/dev/nxnative/android/NewLines.java	es	SetHeapSize past console region: req %#zx
 android/app/src/main/java/dev/nxnative/android/NewLines.java	es	SetHeapSize: %#zx is no multiple of 2 MB or 64 GB and more, refused as Horizon does
 android/app/src/main/java/dev/nxnative/android/NewLines.java	es	SetPointSize %g: not applied, a shader that writes no point size draws 1-pixel points
+android/app/src/main/java/dev/nxnative/android/NewLines.java	es	TextureInitialize: %ux%ux%u format %#x at offset %#llx, outside its memory pool of %#llx bytes: no storage, the GPU's alone
 android/app/src/main/java/dev/nxnative/android/NewLines.java	es	WriteTexels: a linear texture ends past its memory pool: left out
+android/app/src/main/java/dev/nxnative/android/NewLines.java	fr	Android's memory limit for the app: none, or not readable
 android/app/src/main/java/dev/nxnative/android/NewLines.java	fr	AudioOut %p is already open: the open fails
 android/app/src/main/java/dev/nxnative/android/NewLines.java	fr	BindProgram of %p, which has no shaders (finalized, or none set): its draws are skipped
 android/app/src/main/java/dev/nxnative/android/NewLines.java	fr	ClearTexturei requires a signed integer view
@@ -64,7 +71,9 @@ android/app/src/main/java/dev/nxnative/android/NewLines.java	fr	SetFloatBlendCla
 android/app/src/main/java/dev/nxnative/android/NewLines.java	fr	SetHeapSize past console region: req %#zx
 android/app/src/main/java/dev/nxnative/android/NewLines.java	fr	SetHeapSize: %#zx is no multiple of 2 MB or 64 GB and more, refused as Horizon does
 android/app/src/main/java/dev/nxnative/android/NewLines.java	fr	SetPointSize %g: not applied, a shader that writes no point size draws 1-pixel points
+android/app/src/main/java/dev/nxnative/android/NewLines.java	fr	TextureInitialize: %ux%ux%u format %#x at offset %#llx, outside its memory pool of %#llx bytes: no storage, the GPU's alone
 android/app/src/main/java/dev/nxnative/android/NewLines.java	fr	WriteTexels: a linear texture ends past its memory pool: left out
+android/app/src/main/java/dev/nxnative/android/NewLines.java	id	Android's memory limit for the app: none, or not readable
 android/app/src/main/java/dev/nxnative/android/NewLines.java	id	AudioOut %p is already open: the open fails
 android/app/src/main/java/dev/nxnative/android/NewLines.java	id	BindProgram of %p, which has no shaders (finalized, or none set): its draws are skipped
 android/app/src/main/java/dev/nxnative/android/NewLines.java	id	ClearTexturei requires a signed integer view
@@ -77,7 +86,9 @@ android/app/src/main/java/dev/nxnative/android/NewLines.java	id	SetFloatBlendCla
 android/app/src/main/java/dev/nxnative/android/NewLines.java	id	SetHeapSize past console region: req %#zx
 android/app/src/main/java/dev/nxnative/android/NewLines.java	id	SetHeapSize: %#zx is no multiple of 2 MB or 64 GB and more, refused as Horizon does
 android/app/src/main/java/dev/nxnative/android/NewLines.java	id	SetPointSize %g: not applied, a shader that writes no point size draws 1-pixel points
+android/app/src/main/java/dev/nxnative/android/NewLines.java	id	TextureInitialize: %ux%ux%u format %#x at offset %#llx, outside its memory pool of %#llx bytes: no storage, the GPU's alone
 android/app/src/main/java/dev/nxnative/android/NewLines.java	id	WriteTexels: a linear texture ends past its memory pool: left out
+android/app/src/main/java/dev/nxnative/android/NewLines.java	ko	Android's memory limit for the app: none, or not readable
 android/app/src/main/java/dev/nxnative/android/NewLines.java	ko	AudioOut %p is already open: the open fails
 android/app/src/main/java/dev/nxnative/android/NewLines.java	ko	BindProgram of %p, which has no shaders (finalized, or none set): its draws are skipped
 android/app/src/main/java/dev/nxnative/android/NewLines.java	ko	ClearTexturei requires a signed integer view
@@ -90,7 +101,9 @@ android/app/src/main/java/dev/nxnative/android/NewLines.java	ko	SetFloatBlendCla
 android/app/src/main/java/dev/nxnative/android/NewLines.java	ko	SetHeapSize past console region: req %#zx
 android/app/src/main/java/dev/nxnative/android/NewLines.java	ko	SetHeapSize: %#zx is no multiple of 2 MB or 64 GB and more, refused as Horizon does
 android/app/src/main/java/dev/nxnative/android/NewLines.java	ko	SetPointSize %g: not applied, a shader that writes no point size draws 1-pixel points
+android/app/src/main/java/dev/nxnative/android/NewLines.java	ko	TextureInitialize: %ux%ux%u format %#x at offset %#llx, outside its memory pool of %#llx bytes: no storage, the GPU's alone
 android/app/src/main/java/dev/nxnative/android/NewLines.java	ko	WriteTexels: a linear texture ends past its memory pool: left out
+android/app/src/main/java/dev/nxnative/android/NewLines.java	pt	Android's memory limit for the app: none, or not readable
 android/app/src/main/java/dev/nxnative/android/NewLines.java	pt	AudioOut %p is already open: the open fails
 android/app/src/main/java/dev/nxnative/android/NewLines.java	pt	BindProgram of %p, which has no shaders (finalized, or none set): its draws are skipped
 android/app/src/main/java/dev/nxnative/android/NewLines.java	pt	ClearTexturei requires a signed integer view
@@ -103,7 +116,9 @@ android/app/src/main/java/dev/nxnative/android/NewLines.java	pt	SetFloatBlendCla
 android/app/src/main/java/dev/nxnative/android/NewLines.java	pt	SetHeapSize past console region: req %#zx
 android/app/src/main/java/dev/nxnative/android/NewLines.java	pt	SetHeapSize: %#zx is no multiple of 2 MB or 64 GB and more, refused as Horizon does
 android/app/src/main/java/dev/nxnative/android/NewLines.java	pt	SetPointSize %g: not applied, a shader that writes no point size draws 1-pixel points
+android/app/src/main/java/dev/nxnative/android/NewLines.java	pt	TextureInitialize: %ux%ux%u format %#x at offset %#llx, outside its memory pool of %#llx bytes: no storage, the GPU's alone
 android/app/src/main/java/dev/nxnative/android/NewLines.java	pt	WriteTexels: a linear texture ends past its memory pool: left out
+android/app/src/main/java/dev/nxnative/android/NewLines.java	th	Android's memory limit for the app: none, or not readable
 android/app/src/main/java/dev/nxnative/android/NewLines.java	th	AudioOut %p is already open: the open fails
 android/app/src/main/java/dev/nxnative/android/NewLines.java	th	BindProgram of %p, which has no shaders (finalized, or none set): its draws are skipped
 android/app/src/main/java/dev/nxnative/android/NewLines.java	th	ClearTexturei requires a signed integer view
@@ -116,6 +131,7 @@ android/app/src/main/java/dev/nxnative/android/NewLines.java	th	SetFloatBlendCla
 android/app/src/main/java/dev/nxnative/android/NewLines.java	th	SetHeapSize past console region: req %#zx
 android/app/src/main/java/dev/nxnative/android/NewLines.java	th	SetHeapSize: %#zx is no multiple of 2 MB or 64 GB and more, refused as Horizon does
 android/app/src/main/java/dev/nxnative/android/NewLines.java	th	SetPointSize %g: not applied, a shader that writes no point size draws 1-pixel points
+android/app/src/main/java/dev/nxnative/android/NewLines.java	th	TextureInitialize: %ux%ux%u format %#x at offset %#llx, outside its memory pool of %#llx bytes: no storage, the GPU's alone
 android/app/src/main/java/dev/nxnative/android/NewLines.java	th	WriteTexels: a linear texture ends past its memory pool: left out
 android/app/src/main/java/dev/nxnative/android/Opinion.java	ar	Don't ask again was picked
 android/app/src/main/java/dev/nxnative/android/Opinion.java	es	Don't ask again was picked
@@ -546,122 +562,122 @@ android/app/src/n64/java/dev/nxnative/android/N64Activity.java	pt	Nintendo 64
 android/app/src/n64/java/dev/nxnative/android/N64Activity.java	th	Nintendo 64
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ar	Build stopped, built with Try anyway{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ar	Build stopped{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ar	Built, built with Try anyway{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ar	Built{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ar	Not built yet, built with Try anyway{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ar	Not built yet{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ar	Not prepared yet, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ar	Not prepared yet{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ar	Prepared, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ar	Prepared{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ar	{}, Build stopped, built with Try anyway{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ar	{}, Build stopped{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ar	{}, Building, built with Try anyway{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ar	{}, Building{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ar	{}, Built, built with Try anyway{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ar	{}, Built{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ar	{}, Not built yet, built with Try anyway{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ar	{}, Not built yet{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ar	{}, Not prepared yet, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ar	{}, Not prepared yet{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ar	{}, Paused, built with Try anyway{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ar	{}, Paused{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ar	{}, Prepared, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ar	{}, Prepared{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ar	{}, Preparing, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ar	{}, Preparing{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ar	{}Build: {}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	es	Build stopped, built with Try anyway{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	es	Build stopped{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	es	Built, built with Try anyway{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	es	Built{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	es	Not built yet, built with Try anyway{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	es	Not built yet{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	es	Not prepared yet, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	es	Not prepared yet{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	es	Prepared, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	es	Prepared{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	es	{}, Build stopped, built with Try anyway{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	es	{}, Build stopped{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	es	{}, Building, built with Try anyway{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	es	{}, Building{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	es	{}, Built, built with Try anyway{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	es	{}, Built{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	es	{}, Not built yet, built with Try anyway{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	es	{}, Not built yet{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	es	{}, Not prepared yet, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	es	{}, Not prepared yet{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	es	{}, Paused, built with Try anyway{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	es	{}, Paused{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	es	{}, Prepared, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	es	{}, Prepared{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	es	{}, Preparing, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	es	{}, Preparing{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	es	{}Build: {}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	fr	Build stopped, built with Try anyway{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	fr	Build stopped{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	fr	Built, built with Try anyway{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	fr	Built{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	fr	Not built yet, built with Try anyway{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	fr	Not built yet{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	fr	Not prepared yet, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	fr	Not prepared yet{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	fr	Prepared, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	fr	Prepared{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	fr	{}, Build stopped, built with Try anyway{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	fr	{}, Build stopped{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	fr	{}, Building, built with Try anyway{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	fr	{}, Building{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	fr	{}, Built, built with Try anyway{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	fr	{}, Built{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	fr	{}, Not built yet, built with Try anyway{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	fr	{}, Not built yet{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	fr	{}, Not prepared yet, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	fr	{}, Not prepared yet{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	fr	{}, Paused, built with Try anyway{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	fr	{}, Paused{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	fr	{}, Prepared, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	fr	{}, Prepared{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	fr	{}, Preparing, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	fr	{}, Preparing{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	fr	{}Build: {}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	id	Build stopped, built with Try anyway{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	id	Build stopped{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	id	Built, built with Try anyway{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	id	Built{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	id	Not built yet, built with Try anyway{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	id	Not built yet{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	id	Not prepared yet, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	id	Not prepared yet{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	id	Prepared, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	id	Prepared{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	id	{}, Build stopped, built with Try anyway{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	id	{}, Build stopped{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	id	{}, Building, built with Try anyway{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	id	{}, Building{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	id	{}, Built, built with Try anyway{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	id	{}, Built{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	id	{}, Not built yet, built with Try anyway{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	id	{}, Not built yet{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	id	{}, Not prepared yet, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	id	{}, Not prepared yet{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	id	{}, Paused, built with Try anyway{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	id	{}, Paused{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	id	{}, Prepared, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	id	{}, Prepared{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	id	{}, Preparing, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	id	{}, Preparing{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	id	{}Build: {}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ko	Build stopped, built with Try anyway{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ko	Build stopped{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ko	Built, built with Try anyway{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ko	Built{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ko	Not built yet, built with Try anyway{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ko	Not built yet{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ko	Not prepared yet, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ko	Not prepared yet{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ko	Prepared, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ko	Prepared{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ko	{}, Build stopped, built with Try anyway{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ko	{}, Build stopped{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ko	{}, Building, built with Try anyway{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ko	{}, Building{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ko	{}, Built, built with Try anyway{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ko	{}, Built{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ko	{}, Not built yet, built with Try anyway{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ko	{}, Not built yet{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ko	{}, Not prepared yet, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ko	{}, Not prepared yet{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ko	{}, Paused, built with Try anyway{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ko	{}, Paused{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ko	{}, Prepared, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ko	{}, Prepared{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ko	{}, Preparing, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ko	{}, Preparing{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ko	{}Build: {}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	Build stopped, built with Try anyway{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	Build stopped{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	Built, built with Try anyway{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	Built{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	Not built yet, built with Try anyway{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	Not built yet{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	Not prepared yet, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	Not prepared yet{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	Prepared, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	Prepared{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	{}, Build stopped, built with Try anyway{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	{}, Build stopped{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	{}, Building, built with Try anyway{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	{}, Building{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	{}, Built, built with Try anyway{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	{}, Built{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	{}, Not built yet, built with Try anyway{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	{}, Not built yet{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	{}, Not prepared yet, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	{}, Not prepared yet{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	{}, Paused, built with Try anyway{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	{}, Paused{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	{}, Prepared, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	{}, Prepared{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	{}, Preparing, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	{}, Preparing{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	{}Build: {}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	th	Build stopped, built with Try anyway{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	th	Build stopped{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	th	Built, built with Try anyway{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	th	Built{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	th	Not built yet, built with Try anyway{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	th	Not built yet{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	th	Not prepared yet, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	th	Not prepared yet{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	th	Prepared, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	th	Prepared{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	th	{}, Build stopped, built with Try anyway{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	th	{}, Build stopped{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	th	{}, Building, built with Try anyway{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	th	{}, Building{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	th	{}, Built, built with Try anyway{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	th	{}, Built{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	th	{}, Not built yet, built with Try anyway{}
-android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	th	{}, Not built yet{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	th	{}, Not prepared yet, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	th	{}, Not prepared yet{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	th	{}, Paused, built with Try anyway{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	th	{}, Paused{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	th	{}, Prepared, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	th	{}, Prepared{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	th	{}, Preparing, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	th	{}, Preparing{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	th	{}Build: {}
 android/app/src/ondevice/java/dev/nxnative/android/PackService.java	ar	Android has no matching exit record
 android/app/src/ondevice/java/dev/nxnative/android/PackService.java	ar	Android reports low memory (trim level {}; {})

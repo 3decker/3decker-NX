@@ -9,7 +9,7 @@ Dates and numbers: Gregorian year and Arabic digits (Lang.java).
 |---|---|
 | Prepare / Prepare again / Preparing / Prepared | เตรียม / เตรียมใหม่ / กำลังเตรียม / เตรียมแล้ว |
 | Not prepared yet (a game still to be prepared) | ยังไม่ได้เตรียม |
-| build (noun, verb) | บิลด์ |
+| build (noun, verb): a game made ready to play | การเตรียม, เตรียม (the game's page keeps บิลด์ on its own buttons) |
 | pack | แพ็ก |
 | shaders | เชเดอร์ |
 | save (game data) / to save | เซฟ / บันทึก |

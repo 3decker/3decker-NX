@@ -49,11 +49,13 @@ public final class Lang {
     static final String ASSET_TH = "3decker-nx/i18n/th.tsv";
     static final String ASSET_FR = "3decker-nx/i18n/fr.tsv";
     static final String ASSET_AR = "3decker-nx/i18n/ar.tsv";
+    /** 3DECKER-NX: the English texts of the code that players read with other words (prepare, never build). Not a language of its own: lang() stays "" in English */
+    static final String ASSET_EN = "3decker-nx/english.tsv";
     /** The middle dot between spaces, to split a line by, not to show (the launcher's own screens join with PUi.joined) */
     private static final String DOT_SEP = " " + (char) 0xB7 + " ";
     private static final String STATUS_DOT = (char) 0x25CF + "  ";   // PUi.status
 
-    private static volatile Map<String, String> es, pt, id, ko, th, fr, ar;
+    private static volatile Map<String, String> es, pt, id, ko, th, fr, ar, en;
     private static volatile Boolean on;
     /** The language shown: "es", "pt", "id", "ko", "th", "fr", "ar" or "" (English) */
     private static volatile String shown;
@@ -280,19 +282,19 @@ public final class Lang {
         if (l.equals("ko") || l.equals("th")) return en.matches("\\d+ games") ? any(c, "1 game").replace("1", en.substring(0, en.indexOf(' '))) : any(c, en);
         if (l.equals("fr")) return en.matches("\\d+ games") ? en.substring(0, en.indexOf(' ')) + any(c, " games") : any(c, en);   // French has its own plural
         if (l.equals("ar")) return en.matches("\\d+ games") ? ArabicText.counts(en.substring(0, en.indexOf(' ')) + " لعبة") : any(c, en);   // and Arabic a form for each number
-        return l.equals("pt") ? ptText : spanish(c) ? esText : en;
+        return l.equals("pt") ? ptText : spanish(c) ? esText : any(c, en);
     }
 
     /** The Spanish line for an English one, else the English one (when Spanish shows) */
     public static String t(Context c, String en) {
-        if (en == null || !translated(c)) return en;
+        if (en == null) return en;
         String s = table(c).get(en);
         return s != null ? s : en;
     }
 
     /** As t, with the table's parts and {} rows too: for text a page styles itself (Spanned), which the walk leaves as made */
     public static String any(Context c, String en) {
-        if (en == null || en.isEmpty() || !translated(c)) return en;
+        if (en == null || en.isEmpty()) return en;
         String s = cached(en, table(c));
         return s != null ? s : en;
     }
@@ -324,14 +326,14 @@ public final class Lang {
     static Map<String, String> table(Context c) {
         String l = lang(c);
         dates = l;
-        boolean p = l.equals("pt"), i = l.equals("id"), k = l.equals("ko"), h = l.equals("th"), f = l.equals("fr"), a = l.equals("ar");
-        Map<String, String> m = a ? ar : f ? fr : h ? th : k ? ko : i ? id : p ? pt : es;
+        boolean p = l.equals("pt"), i = l.equals("id"), k = l.equals("ko"), h = l.equals("th"), f = l.equals("fr"), a = l.equals("ar"), e = l.isEmpty();
+        Map<String, String> m = e ? en : a ? ar : f ? fr : h ? th : k ? ko : i ? id : p ? pt : es;
         if (m != null) return m;
         synchronized (Lang.class) {
-            m = a ? ar : f ? fr : h ? th : k ? ko : i ? id : p ? pt : es;
+            m = e ? en : a ? ar : f ? fr : h ? th : k ? ko : i ? id : p ? pt : es;
             if (m != null) return m;
-            m = parse(c, a ? ASSET_AR : f ? ASSET_FR : h ? ASSET_TH : k ? ASSET_KO : i ? ASSET_ID : p ? ASSET_PT : ASSET);
-            if (a) ar = m; else if (f) fr = m; else if (h) th = m; else if (k) ko = m; else if (i) id = m; else if (p) pt = m; else es = m;
+            m = parse(c, e ? ASSET_EN : a ? ASSET_AR : f ? ASSET_FR : h ? ASSET_TH : k ? ASSET_KO : i ? ASSET_ID : p ? ASSET_PT : ASSET);
+            if (e) en = m; else if (a) ar = m; else if (f) fr = m; else if (h) th = m; else if (k) ko = m; else if (i) id = m; else if (p) pt = m; else es = m;
             return m;
         }
     }
@@ -385,14 +387,12 @@ public final class Lang {
     private static void translated(Window w) {
         if (w == null) return;
         View root = w.getDecorView();
-        if (!translated(root.getContext())) { translate(root); return; }   // nothing to do in English; a later choice applies on the next page
         ViewTreeObserver.OnGlobalLayoutListener l = () -> translate(root);
         root.getViewTreeObserver().addOnGlobalLayoutListener(l);
         translate(root);
     }
 
     static void translate(View v) {
-        if (!translated(v.getContext())) return;
         walk(v, table(v.getContext()));
     }
 
@@ -694,7 +694,13 @@ public final class Lang {
                 || p.getSpans(0, s.length(), android.text.style.ReplacementSpan.class).length > 0;
     }
 
+    /** 3DECKER-NX: the views whose English stays as the code writes it (a game's page, whose words its owner keeps) */
+    private static final java.util.Set<View> AS_WRITTEN = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+
+    static void asWritten(View v) { AS_WRITTEN.add(v); }
+
     private static void walk(View v, Map<String, String> m) {
+        if (m == en && AS_WRITTEN.contains(v)) return;
         CharSequence d = v instanceof TextView ? null : v.getContentDescription();   // an icon button's or a card's spoken name
         if (d != null && d.length() > 0 && d.length() <= 600) { String ed = spoken(d.toString(), m); if (ed != null) v.setContentDescription(ed); }
         if (v instanceof ViewGroup) {

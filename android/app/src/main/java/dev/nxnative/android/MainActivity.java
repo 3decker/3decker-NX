@@ -319,7 +319,7 @@ public final class MainActivity extends Activity {
     private String poppedLine(long n) { return "Circuits lit: " + java.text.NumberFormat.getIntegerInstance().format(dev.peanuts.ui.Cracked.total(this)); }
 
     /** The player wiki (its pages are written and kept up to date on the project's site, so the app links to it and keeps no copy) */
-    static final String WIKI_URL = "https://github.com/3decker/3decker-NX";   // 3DECKER-NX: this app's page (was Peanuts' FAQ folder)   // PEANUTS: this fork's questions and answers, a folder of topic pages whose README is the index (upstream: Banana Native's player wiki, which describes that app's screens and games)
+    static final String WIKI_URL = "https://github.com/3decker/3decker-NX/blob/main/peanuts-docs/players/faq/README.md";   // 3DECKER-NX: the answers themselves (was the project's first page)   // PEANUTS: this fork's questions and answers, a folder of topic pages whose README is the index (upstream: Banana Native's player wiki, which describes that app's screens and games)
 
     // PEANUTS begin: FAQ, Settings and the user playing now end Home's bar (dev.peanuts.ui.HomeBar)
     private void headerButtons(LinearLayout bar) {
@@ -1008,7 +1008,7 @@ public final class MainActivity extends Activity {
             // Why it needs preparing, so the card does not only say "Needs preparing": no pack yet, one that cannot be read, code left unfinished, or a Prepare that
             // stopped part way (its job beside the dump: the button continues it rather than asking to start over)
             Job j = stoppedJob(gd, g.titleId);
-            Problem s = new Problem(j != null ? "Build not finished" : dump ? "Not built yet" : p == null ? "No build" : "Build unfinished", dump || j != null);   // PEANUTS: build text in the player's words (0.1.8)
+            Problem s = new Problem(j != null ? "Build not finished" : dump ? "Not prepared yet" : p == null ? "No build" : "Build unfinished", dump || j != null);   // PEANUTS: build text in the player's words (0.1.8)
             s.resume = j != null;
             s.reason = dump || j != null ? PrepareText.needsPreparing(pd.isDirectory() && readError != null && new File(pd, "pack.tsv").isFile(), unfinished != null, j != null)
                     : "This game has no build that fits, and these game files cannot be built from here. Pick a build on the game page under Folders.";
@@ -1595,15 +1595,14 @@ public final class MainActivity extends Activity {
                 if (k.found != null && k.found.otherBuild) { Ondevice.prepare(this, k.game, false); return; }   // a build this app does not list: Prepare says so and offers Try anyway
                 pendingGame = k.game;
                 pendingId = k.id;
-                String what = Nup.isNup(k.game) ? ".nup" : "folder";
                 // Why Prepare cannot start from it (another build than this app's, an incomplete dump), plainly; a pack made elsewhere can still be picked
                 String why = k.found != null && k.found.error != null ? k.found.error
-                        : "No pack found for this " + what + ", and it is not a dump Prepare can start from.";
+                        : "No prepared game was found here, and the app cannot prepare this one as it is. Add the game's NSP or XCI file, or its complete dump folder.";
                 if (k.found == null || k.found.error == null) { String bad = DumpLayout.damaged(k.game); if (bad != null) why = bad; }   // 3DECKER-NX: a .nup with a broken index says so
-                Ui.explain(this, "No pack for this " + what, why + "\n\nIf you have a pack folder made for exactly this " + what + " (with pack.tsv), you can pick it.",
+                Ui.explain(this, "This game is not prepared", why + "\n\nIf it was prepared before, tap Pick its folder and choose the folder that has pack.tsv in it.",
                                 k.found != null ? k.found.detail : "")
                         .setPositiveButton("OK", null)
-                        .setNeutralButton("Pick a pack folder", (d, w) -> pickFolder(PICK_PACK, "Pick the pack folder (android-pack, with pack.tsv)")).show();
+                        .setNeutralButton("Pick its folder", (d, w) -> pickFolder(PICK_PACK, "Pick the folder of the prepared game (the one with pack.tsv and shaders/)")).show();
             });
             return;
         }
@@ -1625,11 +1624,11 @@ public final class MainActivity extends Activity {
         refresh();
         StringBuilder m = new StringBuilder();
         if (!ok.isEmpty()) m.append("Added: ").append(TextUtils.join(", ", ok)).append(".");
-        if (!prepare.isEmpty()) m.append(m.length() > 0 ? "\n\n" : "").append("Needs Prepare: ").append(TextUtils.join(", ", prepare))
-                .append(". No pack that fits was found: its card's Prepare makes one on this phone (one game at a time).");
+        if (!prepare.isEmpty()) m.append(m.length() > 0 ? "\n\n" : "").append("Not prepared yet: ").append(TextUtils.join(", ", prepare))
+                .append(". Tap Prepare on each one's card. They are prepared one at a time.");
         if (!unsupported.isEmpty()) m.append(m.length() > 0 ? "\n\n" : "").append(getString(R.string.not_supported_yet)).append(": ").append(TextUtils.join(", ", unsupported))   // PEANUTS: shared unsupported-game label
                 .append(". Install a build that includes them (Settings › About lists the games this one has).");
-        if (!noPack.isEmpty()) m.append(m.length() > 0 ? "\n\n" : "").append(dev.peanuts.ui.Lang.format(this, "No pack found: {}. Add it on its own to pick its pack folder.", TextUtils.join(", ", noPack)));
+        if (!noPack.isEmpty()) m.append(m.length() > 0 ? "\n\n" : "").append(dev.peanuts.ui.Lang.format(this, "No prepared game was found for: {}. Add each one on its own, then pick the folder it was prepared in.", TextUtils.join(", ", noPack)));
         if (!failed.isEmpty()) m.append(m.length() > 0 ? "\n\n" : "").append("Not added: ").append(TextUtils.join(" ", failed));
         if (!twice.isEmpty()) m.append(m.length() > 0 ? "\n\n" : "").append(dev.peanuts.ui.Lang.format(this,
                 "Another dump of the same game was on the list already, so both cards are kept: {}. the game page › Remove game takes one away (with nothing ticked, nothing is deleted).",
@@ -1711,7 +1710,7 @@ public final class MainActivity extends Activity {
     void pickPackFor(File game, String id) {
         pendingGame = game;
         pendingId = id;
-        pickFolder(PICK_PACK, "Pick the pack folder (the one with pack.tsv and shaders/)");
+        pickFolder(PICK_PACK, "Pick the folder of the prepared game (the one with pack.tsv and shaders/)");
     }
 
     private boolean addWithPack(File game, String id, File packDir) { return addWithPack(game, id, packDir, null); }
@@ -1921,9 +1920,9 @@ public final class MainActivity extends Activity {
         if (Edition.on(this, card.titleId) && Edition.offered(card)) {   // the card's edition switch: program 1 of its set, as a game of its own (Edition.forPlay)
             Game e = Edition.forPlay(this, card);
             if (e == null) {
-                Ui.explain(this, "No pack for the Switch 2 Edition yet", Edition.name(card) + " needs its own pack (its own code and shaders). Prepare it on a computer with "
-                        + "scripts/pack_android.py --program 1 and put it in the app's packs/" + Edition.program1(new File(card.gameDir)) + ", or switch the edition back on the game's page.",
-                        "Game: " + card.gameDir).setPositiveButton("OK", null).show();
+                Ui.explain(this, "The Switch 2 Edition is not ready", dev.peanuts.ui.Lang.format(this, "{} is not prepared, and this phone cannot prepare it yet. To play now, turn off "
+                        + "the Switch 2 Edition switch on the game's page: the Switch game plays, with the same save.", Edition.name(card)),
+                        "Game: " + card.gameDir + "\nOn a computer: scripts/pack_android.py --program 1, then the app's packs/" + Edition.program1(new File(card.gameDir))).setPositiveButton("OK", null).show();
                 return;
             }
             card = e;
@@ -1969,13 +1968,13 @@ public final class MainActivity extends Activity {
         if (PackUi.busy(g.titleId)) { error("An export or import of " + g.name + "'s pack is still working: Play waits for it."); return; }
         File gd = new File(g.gameDir);
         boolean dump = Ondevice.isDump(gd);
-        Runnable pickPack = () -> { pendingGame = gd; pendingId = g.titleId; pickFolder(PICK_PACK, "Pick the pack folder (the one with pack.tsv and shaders/)"); };
+        Runnable pickPack = () -> { pendingGame = gd; pendingId = g.titleId; pickFolder(PICK_PACK, "Pick the folder of the prepared game (the one with pack.tsv and shaders/)"); };
         Pack p;
         try {
             p = Pack.read(new File(g.packDir));
         } catch (IOException e) {
-            if (dump) packProblem(g, "This game has no pack that can be used yet.", e.getMessage(), pickPack);
-            else Ui.explain(this, "No pack for this game", "This game has no pack that can be used. the game page › Folders picks one.", e.getMessage() + "\nPack: " + g.packDir)
+            if (dump) packProblem(g, "This game is not prepared yet.", e.getMessage(), pickPack);
+            else Ui.explain(this, "This game is not prepared", "Its prepared files are missing or cannot be read. Go to the game's page › Files › Folders and pick the folder they are in.", e.getMessage() + "\nPack: " + g.packDir)
                     .setPositiveButton("OK", null).show();
             return;
         }
@@ -2051,7 +2050,7 @@ public final class MainActivity extends Activity {
             AlertDialog.Builder b = new dev.peanuts.ui.Sheet(this).setTitle("Shaders missing")
                     .setMessage((dump ? Ondevice.shadersText(new File(g.packDir), g.titleId) : "Without them the game draws nothing.")
                             + "\n\n" + lp)
-                    .setNeutralButton("Pick pack folder", (d, w) -> pickPack.run()).setNegativeButton("Cancel", null);
+                    .setNeutralButton("Pick its folder", (d, w) -> pickPack.run()).setNegativeButton("Cancel", null);
             if (dump) b.setPositiveButton("Prepare", (d, w) -> Ondevice.prepare(this, gd, false, g.titleId));
             else b.setPositiveButton("Start anyway", (d, w) -> start(g));
             b.show();
@@ -2099,9 +2098,9 @@ public final class MainActivity extends Activity {
     private void packProblem(Game g, String why, String detail, Runnable pickPack) {
         File gd = new File(g.gameDir);
         boolean dump = Ondevice.isDump(gd);
-        AlertDialog.Builder b = Ui.explain(this, "The pack cannot start this game", why + (dump ? "\n\nPrepare again rewrites the game's code from your dump (a few minutes; shaders are kept)." : ""),
+        AlertDialog.Builder b = Ui.explain(this, "This game cannot start yet", why + (dump ? "\n\nPrepare again rewrites the game's code from your dump (a few minutes; shaders are kept)." : ""),
                         (detail.isEmpty() ? "" : detail + "\n") + "Pack: " + g.packDir)
-                .setNegativeButton("Cancel", null).setNeutralButton("Pick pack folder", (d, w) -> pickPack.run());
+                .setNegativeButton("Cancel", null).setNeutralButton("Pick its folder", (d, w) -> pickPack.run());
         if (dump) b.setPositiveButton("Prepare again", (d, w) -> Ondevice.prepare(this, gd, false, g.titleId));
         b.show();
     }

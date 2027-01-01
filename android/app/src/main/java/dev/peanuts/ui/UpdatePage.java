@@ -389,7 +389,7 @@ public final class UpdatePage extends Activity {
             case PAGE: buttons(page != null ? main("Open release page", () -> Updates.openPage(this)) : main(word, again), p.why == Problem.Why.BLOCKED ? other("Install", again) : null); break;
             default:
                 if (p.why == Problem.Why.NOT_ALLOWED) buttons(main("Open Android settings", () -> Updates.openPermission(this)));
-                else if (p.why == Problem.Why.BUILD_RUNS) buttons(main("Install", again), other("Open Builds", this::builds));
+                else if (p.why == Problem.Why.BUILD_RUNS) buttons(main("Install", again), other("Open Preparations", this::builds));
                 else buttons(main(word, again), p.why == Problem.Why.ABORTED || p.why == Problem.Why.GAME_RUNS ? null : page);
                 break;
         }

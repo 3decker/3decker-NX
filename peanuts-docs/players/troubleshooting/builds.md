@@ -4,12 +4,12 @@ Find the message the build shows below, then try the steps in order, cheapest fi
 
 ## Where a build says why it stopped
 
-A game whose build stopped reads **Build stopped** on its cover. Its message is in four places, with the buttons that help:
+A game whose build stopped reads **Preparing stopped** on its cover. Its message is in four places, with the buttons that help:
 
-- **Builds**: tap the game's cover and **Builds** opens at its **History** tab. The row says why in a few words, for example "Stopped: not enough space". Tap the row: it opens with the whole sentence and its buttons, then **Share build log**, **Game page** and **Dismiss**.
-- Home's **Building** tab: the game's card shows the message, **Details** (the tools' own words, with **Copy details** for a report), the button that helps, **Share log** and **Dismiss**.
+- **Preparations**: tap the game's cover and **Preparations** opens at its **History** tab. The row says why in a few words, for example "Stopped: not enough space". Tap the row: it opens with the whole sentence and its buttons, then **Share build log**, **Game page** and **Dismiss**.
+- Home's **Preparing** tab: the game's card shows the message, **Details** (the tools' own words, with **Copy details** for a report), the button that helps, **Share log** and **Dismiss**.
 - The game's page (hold the cover), its **Build** area: "The last build stopped" with the same buttons.
-- The notification "Building … stopped", with the message's first line. A tap opens **Builds**.
+- The notification "Building … stopped", with the message's first line. A tap opens **Preparations**.
 
 The card's first sentence is meant for you, and it says what to tap. **Resume** goes on from where the build stopped. **Retry** builds again and picks up what it can; on Home's card it opens the game's page, where you tap **Build**. **Dismiss** takes the card away and changes nothing else.
 
@@ -54,10 +54,10 @@ When the app itself ended three times while building the same game, the queue go
 
 ## "Paused: the phone is too hot"
 
-The build pauses while Android reports the phone too hot (thermal status severe or worse), and goes on by itself from where it stopped once it has cooled down: at once when the status is light or better, or at moderate after 2 minutes below severe. Nothing is lost. The card says "Paused: the phone is too hot. It goes on from where it stopped when it has cooled down. If the phone does not feel hot, tap Go on anyway." The game's page says "Paused: the phone is too hot", and **Builds** says "Waiting: the phone is hot".
+The build pauses while Android reports the phone too hot (thermal status severe or worse), and goes on by itself from where it stopped once it has cooled down: at once when the status is light or better, or at moderate after 2 minutes below severe. Nothing is lost. The card says "Paused: the phone is too hot. It goes on from where it stopped when it has cooled down. If the phone does not feel hot, tap Go on anyway." The game's page says "Paused: the phone is too hot", and **Preparations** says "Waiting: the phone is hot".
 
 1. Let it cool: take it off the charger, or put it on a cooler. A build on the charger heats the phone more. After two pauses in one build the card says so: "The phone keeps getting hot; building on a charger heats it more. Go on anyway builds without pausing."
-2. If the phone does not feel hot, tap **Go on anyway**. It is on the build's card, on **Builds**, on the game's page and in the notification while the queue waits for heat. The build then goes on without pausing for heat, and later builds on this device start that way too. Some devices report a hot phone at ordinary build temperatures, or keep reporting it after they cooled because their thermal report is stuck; this is for them. Only when Android reports the phone critically hot does a build still pause.
+2. If the phone does not feel hot, tap **Go on anyway**. It is on the build's card, on **Preparations**, on the game's page and in the notification while the queue waits for heat. The build then goes on without pausing for heat, and later builds on this device start that way too. Some devices report a hot phone at ordinary build temperatures, or keep reporting it after they cooled because their thermal report is stuck; this is for them. Only when Android reports the phone critically hot does a build still pause.
 
 Between two games of the queue the same wait shows as "Waiting: the phone is hot" and "The phone is hot. The next build starts when it has cooled down.", with **Go on anyway**.
 
@@ -71,11 +71,11 @@ Between two games of the queue the same wait shows as "Waiting: the phone is hot
 | "Waiting for the night" | Settings › Library › **Overnight** is on: new builds start from 23:00 to 7:00. Wait, or turn it off. |
 | "A build with mods is running. The next build starts when it has finished." | A build with mods comes first. Wait for it. |
 | "Import pack is working on the next game. Its build starts when the import has finished." | Wait for the pack's import. |
-| "The build queue is paused" | The queue was paused, for example with **Pause** on **Builds**. Nothing starts until you tap **Resume** there. |
+| "The build queue is paused" | The queue was paused, for example with **Pause** on **Preparations**. Nothing starts until you tap **Resume** there. |
 
 ## It sits at the same percentage for a long time
 
-Probably not stuck. A large game can stay on one step for many minutes. Tap its cover: **Builds** shows each step, the step's own percent and the time left. The steps are "Importing the game", "Converting the game's code", "Finding the shaders", "Making shaders for this phone", "Finishing up" and "Installing the companion".
+Probably not stuck. A large game can stay on one step for many minutes. Tap its cover: **Preparations** shows each step, the step's own percent and the time left. The steps are "Importing the game", "Converting the game's code", "Finding the shaders", "Making shaders for this phone", "Finishing up" and "Installing the companion".
 
 The app watches every build and stops one that is really stuck:
 
@@ -98,7 +98,7 @@ A build goes on when you leave the app or the screen goes off, but Android can s
 What to do:
 
 1. Open the app and tap **Resume**.
-2. Keep Settings › Screens › **Keep the screen on while preparing** on (it is on unless you turned it off): some phones stop a job once the screen goes off. For a long build, **Screens off** on **Builds** makes the screens black and keeps the device awake.
+2. Keep Settings › Screens › **Keep the screen on while preparing** on (it is on unless you turned it off): some phones stop a job once the screen goes off. For a long build, **Screens off** on **Preparations** makes the screens black and keeps the device awake.
 3. Settings › Help › **Readiness check**, **Battery**: when it says "Battery use is Restricted: Android may stop the app in the background.", tap **Open the app's settings** and allow the app to use the battery without restriction.
 4. Keep the phone on its charger for a long build.
 
@@ -169,7 +169,7 @@ A game's build kit holds its shader list and fixes. The app downloads it from it
 
 | The message says | What to do |
 |---|---|
-| "… Nothing is downloaded until you allow it, so nothing was started. Tap Allow build kit downloads, or use a kit file." | Tap **Allow build kit downloads**: the build goes on. |
+| "… Nothing is downloaded until you allow it, so nothing was started. Tap Allow build kit downloads, or use a kit file." | Tap **Allow preparation kit downloads**: the build goes on. |
 | "… There is no internet now, so nothing was started. Connect and tap Try again, or use a kit file." | Connect, then tap **Try again**. |
 | "GitHub is busy, so the build kit was not downloaded. Nothing was changed. Try again in a few minutes." | Wait a few minutes, then tap **Try again**. |
 | "The build kit for … did not match its checksum, so it was not used. Nothing was changed. Try again later." | Tap **Try again** later. |
@@ -199,8 +199,8 @@ Without internet on the phone, tap **Use a kit file…**: it names the file to d
 
 When **Retry** or **Resume** stops the same way, report the build. The build log puts everything a build of one game left into one `.zip`, small enough for an issue:
 
-1. Tap **Share log** on the game's card, **Share build log** on its row in **Builds**, or the game's page › **Help** › **Share log…** (**Share build log** for a game not built yet). Settings › Help › **Share log** works too.
-2. When the game also has a game run's log, it asks which one: pick **Newest build**. Each choice says when it ran and how it ended.
+1. Tap **Share log** on the game's card, **Share build log** on its row in **Preparations**, or the game's page › **Help** › **Share log…** (**Share build log** for a game not built yet). Settings › Help › **Share log** works too.
+2. When the game also has a game run's log, it asks which one: pick **Newest preparation**. Each choice says when it ran and how it ended.
 3. Tap **Share**, or **Save to a folder** and attach the file from there. Its name starts with `build-log-` and the game's title ID.
 
 The `.zip` holds the build's own log (what the import and the build did, from which files, with how much memory and space), each step's log, the job's settings (a value whose name looks like a key, a token or a password keeps its name only), the app's messages of the build and of crashes, and a summary: the app version, the device, its memory and free space, and how Android ended the app's processes. It never holds your keys, game files, `.nup` files, saves or packs. From version 2.0.6 on, every file in it is cleaned as [Share log](README.md#share-log) does: folder paths, file names, player names and addresses are taken out. Game names stay in it. Look through it before you post it in public.

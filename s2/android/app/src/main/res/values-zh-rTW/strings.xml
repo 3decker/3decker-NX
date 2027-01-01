@@ -529,7 +529,7 @@
     <string name="home_cannot_use_this_file">無法使用此檔案</string>
     <string name="home_cannot_use_this_nsp">無法使用此 NSP</string>
     <string name="common_remove">移除</string>
-    <string name="home_no_pack_for_the_switch">尚無 Switch 2 Edition 的遊戲包</string>
+    <string name="home_no_pack_for_the_switch">Switch 2 Edition 尚未就緒</string>
     <string name="home_game_file_gone">遊戲檔案已丟失</string>
     <string name="home_no_pack_for_this_game">此遊戲沒有遊戲包</string>
     <string name="home_this_game_has_no_pack">此遊戲沒有可用的遊戲包。可在遊戲頁面 › 儲存 › 資料夾中選擇一個。</string>
@@ -611,7 +611,7 @@
     <string name="home_pick_a_pack_folder_hint">%1$s\n\n如果你有專為此 %2$s 製作的遊戲包資料夾（包含 pack.tsv），可以選擇它。</string>
     <string name="home_remove_entry_message">只會移除列表條目。你的傾印、其遊戲包和存檔會保留在手機上；透過“新增遊戲”可將其找回。</string>
     <string name="home_remove_entry_message_save">只會移除列表條目。你的傾印、其遊戲包和存檔（%1$s）會保留在手機上；透過“新增遊戲”可將其找回。</string>
-    <string name="home_edition_needs_pack">%1$s 需要自己的遊戲包（專屬的程式碼和著色器）。請在電腦上使用 scripts/pack_android.py --program 1 準備，並放入應用程式的 packs/%2$s，或在遊戲頁面切換回原版本。</string>
+    <string name="home_edition_needs_pack">%1$s 尚未準備，這台手機暫時也無法準備它。若要現在遊玩，請在遊戲頁面關閉 Switch 2 Edition：將使用同一存檔執行 Switch 版。</string>
     <string name="home_edition_choose">此遊戲有 Nintendo Switch 2 Edition。要啟動哪個版本？兩者使用同一個存檔。之後可以在遊戲頁面中變更。</string>
     <string name="home_edition_choose_edition">Nintendo Switch 2 Edition</string>
     <string name="home_edition_choose_switch">Nintendo Switch</string>
@@ -921,7 +921,7 @@
     <string name="game_shaders_from_the_prepared_library">著色器：僅來自已準備的庫（遊玩時生成已關閉）</string>
     <string name="prepare_import_a_library_on_the">遊戲頁面上的“匯入庫”可匯入在電腦上生成的庫。</string>
     <string name="prepare_build_all_on_the_game">遊戲頁面上的“全部生成”會現在生成整套著色器。</string>
-    <string name="prepare_this_game_s_file_is">此遊戲的檔案不是手機能夠準備的類型，因此整套著色器需要在電腦上生成（scripts/pack_android.py），再用“匯入庫”新增。</string>
+    <string name="prepare_this_game_s_file_is">此遊戲的檔案不是手機能夠準備的類型，因此整套著色器需要在電腦上生成，再用“匯入庫”新增。</string>
     <string name="prepare_build_all_makes_the_whole">“全部生成”會現在生成整套著色器，需要一段時間：請保持手機充電。</string>
     <string name="prepare_the_pack_has_no_shaders">遊戲包中沒有適用於此應用程式版本的著色器。</string>
     <string name="prepare_the_pack_s_shaders_were">遊戲包中的著色器由與此應用程式版本不同的著色器表生成，因此需要重新生成。</string>
@@ -1234,7 +1234,7 @@
     <string name="err_this_game">此遊戲</string>
     <string name="err_app_supports_only">此應用程式僅支援 %1$s（%2$s）%3$s。</string>
     <string name="err_or_word">" 或 "</string>
-    <string name="prepare_build_them_there_scripts_pack">在那裡生成（scripts/pack_android.py），再用“匯入庫”新增該庫。</string>
+    <string name="prepare_build_them_there_scripts_pack">在那裡生成，再用“匯入庫”新增該庫。</string>
     <string name="prepare_the_game_plays_now_on">"遊戲現在使用舊版著色器即可遊玩；所需但庫中缺少的著色器會在遊玩時生成。 "</string>
     <string name="prepare_build_all_on_the_game_2">遊戲頁面上的“全部生成”會現在生成整套著色器，“匯入庫”可匯入在電腦上生成的庫。</string>
     <string name="prepare_a_label_at_the_top">"頂部的標籤顯示進度；由於著色器會保留，之後的啟動會快得多。 "</string>
@@ -1287,7 +1287,7 @@
     <string name="prepare_it_has_no_shaders_for">"它沒有適用於此應用程式版本的著色器：遊戲會在遊玩時生成它們。 "</string>
     <string name="prepare_the_game_plays_now_it">"遊戲現在即可遊玩。它會在你遊玩時生成所需的著色器（設定 › 儲存中將它們列為著色器快取）；首次啟動可能黑屏或畫面不完整長達數分鐘，物體也會陸續彈出一段時間。 "</string>
     <string name="prepare_or_import_a_whole_pack">或匯入完整的遊戲包（遊戲頁面 › 儲存 › 匯入遊戲包…）。</string>
-    <string name="prepare_this_game_s_file_is_2">" 此遊戲的檔案不是手機能夠準備的類型：請在電腦上生成庫（scripts/pack_android.py），再用遊戲頁面上的“匯入庫”新增，"</string>
+    <string name="prepare_this_game_s_file_is_2">" 此遊戲的檔案不是手機能夠準備的類型：請在電腦上生成庫，再用遊戲頁面上的“匯入庫”新增，"</string>
     <string name="prepare_the_game_s_code_is">；遊戲程式碼會保留）。</string>
     <string name="prepare_prepare_shaders_makes_them_from">" “準備著色器”會根據你的傾印生成它們（"</string>
     <string name="prepare_prepare_shaders_updates_them_none">" “準備著色器”會更新它們；無需再次轉換（遊戲程式碼會保留）。"</string>
@@ -1485,7 +1485,7 @@
     <string name="game_mods_none">無</string>
     <string name="game_mods_on_of">已開啟 %1$d / %2$d</string>
     <string name="game_mods_on">開</string>
-    <string name="game_mods_note">以 .zip 匯入模組。替換檔案（romfs/），例如文本、貼圖或翻譯，在下次啟動時生效。程式碼模組（exefs/ 或 exefs_patches/ 中的 .ips 修補檔）需在「使用模組建置」後生效。遊戲傾印不會被修改。暫不支援替換著色器檔案的模組。</string>
+    <string name="game_mods_note">以 .zip 匯入模組。替換檔案（romfs/），例如文本、貼圖或翻譯，在下次啟動時生效。程式碼模組（exefs/ 或 exefs_patches/ 中的 .ips 修補檔）需在「使用模組準備」後生效。遊戲傾印不會被修改。暫不支援替換著色器檔案的模組。</string>
     <string name="game_mods_title">模組 · %1$s</string>
     <string name="game_mods_import">匯入模組（.zip）…</string>
     <string name="game_mods_files">%1$d 個檔案</string>
@@ -1626,13 +1626,13 @@
     <string name="prepare_name_queued">已將 %1$s 加入準備佇列</string>
     <string name="prepare_cancel_queued_name">要將 %1$s 從準備佇列中移除嗎？</string>
     <string name="game_fps_locker">影格計時（1.2.1）</string>
-    <string name="mods_build">使用模組建置</string>
+    <string name="mods_build">使用模組準備</string>
     <string name="mods_play">使用模組遊玩</string>
     <string name="mods_play_normal">遊玩一般版本</string>
-    <string name="mods_build_first">請先使用所選模組重新建置，再開始遊戲。</string>
+    <string name="mods_build_first">請先使用所選模組重新準備，再開始遊戲。</string>
     <string name="mods_no_target">找不到符合 %1$s 的程式碼模組。請檢查模組名稱與建置 ID。</string>
-    <string name="mods_imported">已匯入 %1$s（%2$d 個檔案）。請選擇「使用模組建置」以套用程式碼變更。</string>
-    <string name="mods_busy">遊戲或建置正在執行，請在結束後重試。</string>
+    <string name="mods_imported">已匯入 %1$s（%2$d 個檔案）。請選擇「使用模組準備」以套用程式碼變更。</string>
+    <string name="mods_busy">遊戲正在執行或準備中，請在結束後重試。</string>
     <string name="mods_need_pack">請先準備一般遊戲套件。</string>
     <string name="companion_title">輔助螢幕</string>
     <string name="companion_import">匯入輔助螢幕套件…</string>

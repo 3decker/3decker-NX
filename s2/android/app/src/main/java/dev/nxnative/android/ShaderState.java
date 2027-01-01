@@ -52,7 +52,7 @@ final class ShaderState {
             else if (delta > 0) s.append(String.format(Locale.US, " Prepare shaders translates the %,d new ones (the other %,d are reused; the game's code is kept).", delta, Math.max(0, total - delta)));
             else s.append(Words.s("prepare_prepare_shaders_makes_them_from", " Prepare shaders makes them from your dump (") + minutes + Words.s("prepare_the_game_s_code_is", "; the game's code is kept)."));
         } else {
-            s.append(Words.s("prepare_this_game_s_file_is_2", " This game's file is not one the phone can prepare: build the library on a computer (scripts/pack_android.py) and add it with Import a library on the game's page, ")
+            s.append(Words.s("prepare_this_game_s_file_is_2", " This game's file is not one the phone can prepare: build the library on a computer and add it with Import a library on the game's page, ")
                     + Words.s("prepare_or_import_a_whole_pack", "or import a whole pack (the game page › Storage › Import pack…)."));
         }
         return s.toString();
@@ -62,7 +62,7 @@ final class ShaderState {
     static String onDemandText(boolean dump) {
         return Words.s("prepare_the_game_plays_now_it", "The game plays now. It builds the shaders it needs while you play (Settings › Storage lists them as the shader cache); the first start can be black or half-empty for several minutes and objects pop in for a while. ")
                 + (dump ? Words.s("prepare_build_all_makes_the_whole", "Build all makes the whole set now, which takes a while: keep the phone charging.")
-                        : Words.s("prepare_this_game_s_file_is", "This game's file is not one the phone can prepare, so the whole set comes from a computer: build it there (scripts/pack_android.py) and add it with Import a library."));
+                        : Words.s("prepare_this_game_s_file_is", "This game's file is not one the phone can prepare, so the whole set comes from a computer: build it there and add it with Import a library."));
     }
 
     /** One sentence after a pack was imported, picked or added that has no shaders for this app version and plays on the layer (PackUi, Folders, MainActivity) */

@@ -563,7 +563,7 @@
     <string name="home_cannot_use_this_file">Không dùng được tệp này</string>
     <string name="home_cannot_use_this_nsp">Không dùng được NSP này</string>
     <string name="common_remove">Xóa</string>
-    <string name="home_no_pack_for_the_switch">Chưa có gói cho Switch 2 Edition</string>
+    <string name="home_no_pack_for_the_switch">Bản Switch 2 Edition chưa sẵn sàng</string>
     <string name="home_game_file_gone">Không tìm thấy tệp trò chơi</string>
     <string name="home_no_pack_for_this_game">Không có gói cho trò chơi này</string>
     <string name="home_this_game_has_no_pack">Trò chơi này không có gói dùng được. Hãy chọn gói trên trang trò chơi › Bộ nhớ › Thư mục.</string>
@@ -645,7 +645,7 @@
     <string name="home_pick_a_pack_folder_hint">%1$s\n\nNếu có thư mục gói được tạo riêng cho đúng %2$s này (có pack.tsv), bạn có thể chọn thư mục đó.</string>
     <string name="home_remove_entry_message">Chỉ gỡ khỏi danh sách. Bản trích xuất, gói và dữ liệu lưu vẫn còn trên điện thoại. Chọn Thêm trò chơi để đưa trở lại.</string>
     <string name="home_remove_entry_message_save">Chỉ gỡ khỏi danh sách. Bản trích xuất, gói và dữ liệu lưu (%1$s) vẫn còn trên điện thoại. Chọn Thêm trò chơi để đưa trở lại.</string>
-    <string name="home_edition_needs_pack">%1$s cần gói riêng có mã và shader riêng. Điện thoại chưa tạo được gói này vì Chuẩn bị chỉ tạo gói cho trò chơi gốc. Để chơi bản Switch, hãy tắt Switch 2 Edition trên trang trò chơi. Để chơi bản Edition, hãy tạo gói trên máy tính bằng scripts/pack_android.py --program 1 rồi đặt vào packs/%2$s của ứng dụng.</string>
+    <string name="home_edition_needs_pack">%1$s chưa được chuẩn bị và điện thoại này chưa thể chuẩn bị. Để chơi ngay, hãy tắt Switch 2 Edition trên trang trò chơi: bản Switch sẽ chạy với cùng tệp lưu.</string>
     <string name="home_edition_choose">Trò chơi này có bản Nintendo Switch 2 Edition. Bạn muốn nút Chơi khởi động bản nào? Cả hai dùng chung dữ liệu lưu. Bạn có thể thay đổi sau trên trang trò chơi.</string>
     <string name="home_edition_choose_edition">Nintendo Switch 2 Edition</string>
     <string name="home_edition_choose_switch">Nintendo Switch</string>
@@ -957,7 +957,7 @@
     <string name="game_shaders_from_the_prepared_library">Shader: chỉ dùng thư viện đã chuẩn bị (đã tắt tạo shader trong khi chơi)</string>
     <string name="prepare_import_a_library_on_the">Chọn Nhập thư viện trên trang trò chơi để dùng thư viện tạo trên máy tính.</string>
     <string name="prepare_build_all_on_the_game">Chọn Tạo tất cả trên trang trò chơi để tạo ngay trọn bộ.</string>
-    <string name="prepare_this_game_s_file_is">Điện thoại không thể chuẩn bị tệp trò chơi này. Hãy tạo trọn bộ trên máy tính (scripts/pack_android.py) rồi thêm bằng Nhập thư viện.</string>
+    <string name="prepare_this_game_s_file_is">Điện thoại không thể chuẩn bị tệp trò chơi này. Hãy tạo trọn bộ trên máy tính rồi thêm bằng Nhập thư viện.</string>
     <string name="prepare_build_all_makes_the_whole">Tạo tất cả sẽ tạo ngay trọn bộ. Quá trình này mất khá lâu, hãy cắm sạc điện thoại.</string>
     <string name="prepare_the_pack_has_no_shaders">Gói không có shader cho phiên bản ứng dụng này.</string>
     <string name="prepare_the_pack_s_shaders_were">Shader của gói được tạo từ bảng shader khác với bảng của phiên bản ứng dụng này nên cần tạo lại.</string>
@@ -1270,7 +1270,7 @@
     <string name="err_this_game">trò chơi này</string>
     <string name="err_app_supports_only">Ứng dụng này chỉ hỗ trợ %1$s (%2$s) %3$s.</string>
     <string name="err_or_word">" hoặc "</string>
-    <string name="prepare_build_them_there_scripts_pack">hãy tạo trên máy tính (scripts/pack_android.py) rồi thêm bằng Nhập thư viện.</string>
+    <string name="prepare_build_them_there_scripts_pack">hãy tạo trên máy tính rồi thêm bằng Nhập thư viện.</string>
     <string name="prepare_the_game_plays_now_on">"Bạn có thể chơi ngay bằng shader cũ. Những shader cần thiết còn thiếu trong thư viện sẽ được tạo trong khi chơi. "</string>
     <string name="prepare_build_all_on_the_game_2">Chọn Tạo tất cả trên trang trò chơi để tạo ngay trọn bộ hoặc Nhập thư viện để dùng thư viện tạo trên máy tính.</string>
     <string name="prepare_a_label_at_the_top">"Nhãn ở đầu màn hình hiển thị tiến trình. Những lần khởi động sau nhanh hơn nhiều vì shader được giữ lại. "</string>
@@ -1323,7 +1323,7 @@
     <string name="prepare_it_has_no_shaders_for">"Chưa có shader cho phiên bản ứng dụng này. Trò chơi sẽ tạo shader trong khi bạn chơi. "</string>
     <string name="prepare_the_game_plays_now_it">"Bạn có thể chơi ngay. Trò chơi tạo shader cần thiết trong khi chơi (liệt kê dưới dạng bộ nhớ đệm shader trong Cài đặt › Bộ nhớ). Lần khởi động đầu có thể hiện màn hình đen hoặc thiếu nhiều hình ảnh trong vài phút và các vật thể sẽ hiện trễ một lúc. "</string>
     <string name="prepare_or_import_a_whole_pack">hoặc nhập cả gói (trang trò chơi › Bộ nhớ › Nhập gói…).</string>
-    <string name="prepare_this_game_s_file_is_2">" Điện thoại không chuẩn bị được tệp trò chơi này. Hãy tạo thư viện trên máy tính (scripts/pack_android.py) rồi thêm bằng Nhập thư viện trên trang trò chơi, "</string>
+    <string name="prepare_this_game_s_file_is_2">" Điện thoại không chuẩn bị được tệp trò chơi này. Hãy tạo thư viện trên máy tính rồi thêm bằng Nhập thư viện trên trang trò chơi, "</string>
     <string name="prepare_the_game_s_code_is">, giữ nguyên mã trò chơi).</string>
     <string name="prepare_prepare_shaders_makes_them_from">" Chuẩn bị shader sẽ tạo shader từ bản trích xuất ("</string>
     <string name="prepare_prepare_shaders_updates_them_none">" Chuẩn bị shader sẽ cập nhật shader, không cần chuyển đổi lại (giữ nguyên mã trò chơi)."</string>
@@ -1521,7 +1521,7 @@
     <string name="game_mods_none">Không có</string>
     <string name="game_mods_on_of">Đã bật %1$d/%2$d</string>
     <string name="game_mods_on">Bật</string>
-    <string name="game_mods_note">Nhập mod dưới dạng tệp .zip. Tệp thay thế (romfs/) như văn bản, kết cấu hoặc bản dịch áp dụng từ lần khởi động tiếp theo. Mod thay đổi mã (exefs/ hoặc bản vá .ips trong exefs_patches/) áp dụng sau khi chọn Tạo gói có mod. Bản trích xuất không thay đổi. Chưa hỗ trợ mod thay thế tệp shader.</string>
+    <string name="game_mods_note">Nhập mod dưới dạng tệp .zip. Tệp thay thế (romfs/) như văn bản, kết cấu hoặc bản dịch áp dụng từ lần khởi động tiếp theo. Mod thay đổi mã (exefs/ hoặc bản vá .ips trong exefs_patches/) áp dụng sau khi chọn Chuẩn bị với mod. Bản trích xuất không thay đổi. Chưa hỗ trợ mod thay thế tệp shader.</string>
     <string name="game_mods_title">Mod · %1$s</string>
     <string name="game_mods_import">Nhập mod (.zip)…</string>
     <string name="game_mods_files">%1$d tệp</string>
@@ -1658,13 +1658,13 @@
     <string name="prepare_name_queued">Đã thêm %1$s vào hàng đợi chuẩn bị</string>
     <string name="prepare_cancel_queued_name">Gỡ %1$s khỏi hàng đợi chuẩn bị?</string>
     <string name="game_fps_locker">Đồng hồ khung hình (1.2.1)</string>
-    <string name="mods_build">Tạo gói có mod</string>
+    <string name="mods_build">Chuẩn bị với mod</string>
     <string name="mods_play">Chơi với mod</string>
     <string name="mods_play_normal">Chơi bản thường</string>
-    <string name="mods_build_first">Hãy tạo lại gói với các mod đã chọn trước khi chơi.</string>
+    <string name="mods_build_first">Hãy chuẩn bị lại với các mod đã chọn trước khi chơi.</string>
     <string name="mods_no_target">Không có mô-đun mã phù hợp với %1$s. Hãy kiểm tra tên mô-đun và ID bản dựng.</string>
-    <string name="mods_imported">Đã nhập %1$s (%2$d tệp). Chọn Tạo gói có mod để áp dụng các thay đổi mã.</string>
-    <string name="mods_busy">Đang chạy trò chơi hoặc tạo gói. Hãy thử lại khi hoàn tất.</string>
+    <string name="mods_imported">Đã nhập %1$s (%2$d tệp). Chọn Chuẩn bị với mod để áp dụng các thay đổi mã.</string>
+    <string name="mods_busy">Một trò chơi đang chạy hoặc đang được chuẩn bị. Hãy thử lại khi hoàn tất.</string>
     <string name="mods_need_pack">Hãy chuẩn bị gói trò chơi thông thường trước.</string>
     <string name="companion_title">Tiện ích đồng hành</string>
     <string name="companion_import">Nhập gói tiện ích đồng hành…</string>

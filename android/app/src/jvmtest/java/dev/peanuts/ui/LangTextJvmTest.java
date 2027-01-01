@@ -113,9 +113,9 @@ public final class LangTextJvmTest {
                 "About 1 hour 5 minutes left", "About 2 hours 5 minutes left",
                 "Converting the game's code, 40 % of this step. About 20 minutes left. Before each game the queue waits while the phone is hot, the battery is low or a game runs. It goes on with the screens off.",
                 "Zelda builds now.", "Zelda builds now, and 1 game waits.", "Zelda builds now, and 3 games wait.", "3 games wait.",
-                "Added: Zelda.\n\nNeeds Prepare: Zelda. No pack that fits was found: its card's Prepare makes one on this phone (one game at a time).",
+                "Added: Zelda.\n\nNot prepared yet: Zelda. Tap Prepare on each one's card. They are prepared one at a time.",
                 "Not Supported Yet: Zelda. Install a build that includes them (Settings \u203A About lists the games this one has).",
-                "No pack found for this .nup, and it is not a dump Prepare can start from.", "No pack found for this folder, and it is not a dump Prepare can start from.",
+                "No prepared game was found here, and the app cannot prepare this one as it is. Add the game's NSP or XCI file, or its complete dump folder.",
                 "The pack is for 0100, the game .nup holds 0200.", "The pack is for 0100, the game folder holds 0200."}) {
             String e = Lang.text(s, m);
             if (e == null) throw new AssertionError(file + ": in English: " + s);

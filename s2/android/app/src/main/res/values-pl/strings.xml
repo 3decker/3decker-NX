@@ -532,7 +532,7 @@
     <string name="home_cannot_use_this_file">Nie można użyć tego pliku</string>
     <string name="home_cannot_use_this_nsp">Nie można użyć tego NSP</string>
     <string name="common_remove">Usuń</string>
-    <string name="home_no_pack_for_the_switch">Brak jeszcze pakietu dla Switch 2 Edition</string>
+    <string name="home_no_pack_for_the_switch">Switch 2 Edition nie jest gotowa</string>
     <string name="home_game_file_gone">Brak pliku gry</string>
     <string name="home_no_pack_for_this_game">Brak pakietu dla tej gry</string>
     <string name="home_this_game_has_no_pack">Ta gra nie ma pakietu, którego można użyć. Wybiera się go w: strona gry › Pamięć › Foldery.</string>
@@ -617,7 +617,7 @@
     <string name="home_pick_a_pack_folder_hint">%1$s\n\nJeśli masz folder pakietu zrobiony dokładnie dla: %2$s (z pack.tsv), możesz go wybrać.</string>
     <string name="home_remove_entry_message">Znika tylko wpis z listy. Twój zrzut, jego pakiet i zapisy zostają na telefonie; Dodaj grę przywraca go.</string>
     <string name="home_remove_entry_message_save">Znika tylko wpis z listy. Twój zrzut, jego pakiet i zapisy (%1$s) zostają na telefonie; Dodaj grę przywraca go.</string>
-    <string name="home_edition_needs_pack">%1$s potrzebuje własnego pakietu (własnego kodu i shaderów). Przygotuj go na komputerze przez scripts/pack_android.py --program 1 i umieść w packs/%2$s w aplikacji albo przełącz wersję z powrotem na stronie gry.</string>
+    <string name="home_edition_needs_pack">%1$s: gra nie jest przygotowana, a ten telefon nie potrafi jej jeszcze przygotować. Aby zagrać teraz, wyłącz Switch 2 Edition na stronie gry: uruchomi się wersja na Switch z tym samym zapisem.</string>
     <string name="home_edition_choose">Ta gra ma wersję Nintendo Switch 2 Edition. Którą wersję uruchomić? Obie korzystają z tego samego zapisu. Możesz to później zmienić na stronie gry.</string>
     <string name="home_edition_choose_edition">Nintendo Switch 2 Edition</string>
     <string name="home_edition_choose_switch">Nintendo Switch</string>
@@ -938,7 +938,7 @@
     <string name="game_shaders_from_the_prepared_library">Shadery: tylko z przygotowanej biblioteki (budowanie w trakcie gry wyłączone)</string>
     <string name="prepare_import_a_library_on_the">Importuj bibliotekę na stronie gry przyjmuje bibliotekę zbudowaną na komputerze.</string>
     <string name="prepare_build_all_on_the_game">Zbuduj wszystko na stronie gry tworzy teraz cały zestaw.</string>
-    <string name="prepare_this_game_s_file_is">Plik tej gry nie jest taki, który telefon umie przygotować, więc cały zestaw pochodzi z komputera: zbuduj go tam (scripts/pack_android.py) i dodaj przez Importuj bibliotekę.</string>
+    <string name="prepare_this_game_s_file_is">Plik tej gry nie jest taki, który telefon umie przygotować, więc cały zestaw pochodzi z komputera: zbuduj go tam i dodaj przez Importuj bibliotekę.</string>
     <string name="prepare_build_all_makes_the_whole">Zbuduj wszystko tworzy teraz cały zestaw, co chwilę trwa: trzymaj telefon na ładowarce.</string>
     <string name="prepare_the_pack_has_no_shaders">Pakiet nie ma shaderów dla tej wersji aplikacji.</string>
     <string name="prepare_the_pack_s_shaders_were">Shadery pakietu powstały z innych tablic shaderów niż w tej wersji aplikacji, więc trzeba je zrobić ponownie.</string>
@@ -1260,7 +1260,7 @@
     <string name="err_this_game">ta gra</string>
     <string name="err_app_supports_only">Ta aplikacja obsługuje tylko: %1$s (%2$s) %3$s.</string>
     <string name="err_or_word">" lub "</string>
-    <string name="prepare_build_them_there_scripts_pack">zbuduj je tam (scripts/pack_android.py) i dodaj bibliotekę przez Importuj bibliotekę.</string>
+    <string name="prepare_build_them_there_scripts_pack">zbuduj je tam i dodaj bibliotekę przez Importuj bibliotekę.</string>
     <string name="prepare_the_game_plays_now_on">"Gra działa teraz na starszych shaderach; te, których potrzebuje, a których brakuje w bibliotece, są budowane w trakcie gry. "</string>
     <string name="prepare_build_all_on_the_game_2">Zbuduj wszystko na stronie gry tworzy teraz cały zestaw, a Importuj bibliotekę tam przyjmuje bibliotekę zbudowaną na komputerze.</string>
     <string name="prepare_a_label_at_the_top">"Etykieta u góry pokazuje postęp, a kolejne uruchomienia są znacznie szybsze, bo shadery są zachowane. "</string>
@@ -1313,7 +1313,7 @@
     <string name="prepare_it_has_no_shaders_for">"Nie ma shaderów dla tej wersji aplikacji: gra działa i buduje je w trakcie gry. "</string>
     <string name="prepare_the_game_plays_now_it">"Gra działa teraz. Buduje potrzebne shadery w trakcie gry (Ustawienia › Pamięć wymienia je jako pamięć podręczną shaderów); pierwszy start może być czarny lub w połowie pusty przez kilka minut, a obiekty przez jakiś czas pojawiają się nagle. "</string>
     <string name="prepare_or_import_a_whole_pack">albo zaimportuj cały pakiet (strona gry › Pamięć › Importuj pakiet…).</string>
-    <string name="prepare_this_game_s_file_is_2">" Plik tej gry nie jest taki, który telefon umie przygotować: zbuduj bibliotekę na komputerze (scripts/pack_android.py) i dodaj ją przez Importuj bibliotekę na stronie gry, "</string>
+    <string name="prepare_this_game_s_file_is_2">" Plik tej gry nie jest taki, który telefon umie przygotować: zbuduj bibliotekę na komputerze i dodaj ją przez Importuj bibliotekę na stronie gry, "</string>
     <string name="prepare_the_game_s_code_is">; kod gry zostaje).</string>
     <string name="prepare_prepare_shaders_makes_them_from">" Przygotuj shadery tworzy je z twojego zrzutu ("</string>
     <string name="prepare_prepare_shaders_updates_them_none">" Przygotuj shadery aktualizuje je; żaden nie wymaga ponownego tłumaczenia (kod gry zostaje)."</string>
@@ -1511,7 +1511,7 @@
     <string name="game_mods_none">Brak</string>
     <string name="game_mods_on_of">Włączone: %1$d z %2$d</string>
     <string name="game_mods_on">Włączony</string>
-    <string name="game_mods_note">Zaimportuj mod jako plik .zip. Pliki zastępcze (romfs/), np. tekst, tekstury lub tłumaczenie, działają od następnego uruchomienia. Mody kodu (exefs/ lub łatki .ips w exefs_patches/) działają po użyciu „Zbuduj z modami”. Zrzut gry nie jest zmieniany. Mod zastępujący pliki shaderów nie jest jeszcze obsługiwany.</string>
+    <string name="game_mods_note">Zaimportuj mod jako plik .zip. Pliki zastępcze (romfs/), np. tekst, tekstury lub tłumaczenie, działają od następnego uruchomienia. Mody kodu (exefs/ lub łatki .ips w exefs_patches/) działają po użyciu „Przygotuj z modami”. Zrzut gry nie jest zmieniany. Mod zastępujący pliki shaderów nie jest jeszcze obsługiwany.</string>
     <string name="game_mods_title">Mody · %1$s</string>
     <string name="game_mods_import">Importuj mod (.zip)…</string>
     <string name="game_mods_files">Pliki: %1$d</string>
@@ -1649,13 +1649,13 @@
     <string name="prepare_name_queued">Dodano %1$s do kolejki przygotowania</string>
     <string name="prepare_cancel_queued_name">Usunąć %1$s z kolejki przygotowania?</string>
     <string name="game_fps_locker">Zegar klatek (1.2.1)</string>
-    <string name="mods_build">Zbuduj z modami</string>
+    <string name="mods_build">Przygotuj z modami</string>
     <string name="mods_play">Graj z modami</string>
     <string name="mods_play_normal">Graj w zwykłą wersję</string>
-    <string name="mods_build_first">Przed grą zbuduj ponownie pakiet z wybranymi modami.</string>
+    <string name="mods_build_first">Przed grą przygotuj ją ponownie z wybranymi modami.</string>
     <string name="mods_no_target">Brak modułu kodu pasującego do %1$s. Sprawdź nazwę modułu i identyfikator kompilacji.</string>
-    <string name="mods_imported">Zaimportowano %1$s (pliki: %2$d). Wybierz „Zbuduj z modami”, aby zastosować zmiany kodu.</string>
-    <string name="mods_busy">Trwa gra lub budowanie pakietu. Spróbuj ponownie po zakończeniu.</string>
+    <string name="mods_imported">Zaimportowano %1$s (pliki: %2$d). Wybierz „Przygotuj z modami”, aby zastosować zmiany kodu.</string>
+    <string name="mods_busy">Gra działa lub jest przygotowywana. Spróbuj ponownie po zakończeniu.</string>
     <string name="mods_need_pack">Najpierw przygotuj zwykły pakiet gry.</string>
     <string name="companion_title">Ekran pomocniczy</string>
     <string name="companion_import">Importuj pakiet ekranu pomocniczego…</string>

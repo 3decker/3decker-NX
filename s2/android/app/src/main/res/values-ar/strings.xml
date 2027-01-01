@@ -534,7 +534,7 @@
     <string name="home_cannot_use_this_file">تعذّر استخدام هذا الملف</string>
     <string name="home_cannot_use_this_nsp">تعذّر استخدام ملف NSP هذا</string>
     <string name="common_remove">إزالة</string>
-    <string name="home_no_pack_for_the_switch">لا توجد حزمة لإصدار Switch 2 Edition بعد</string>
+    <string name="home_no_pack_for_the_switch">إصدار Switch 2 غير جاهز</string>
     <string name="home_game_file_gone">ملف اللعبة مفقود</string>
     <string name="home_no_pack_for_this_game">لا توجد حزمة لهذه اللعبة</string>
     <string name="home_this_game_has_no_pack">ليس لهذه اللعبة حزمة صالحة للاستخدام. اختر واحدة من صفحة اللعبة › التخزين › المجلدات.</string>
@@ -621,7 +621,7 @@
     <string name="home_pick_a_pack_folder_hint">%1$s\n\nإذا كان لديك مجلد حزمة أُعدّ لـ %2$s هذا تحديدًا (ويحتوي على pack.tsv)، يمكنك اختياره.</string>
     <string name="home_remove_entry_message">يُزال إدخال القائمة فقط. يبقى التفريغ وحزمته وملفات الحفظ على الهاتف؛ و«إضافة لعبة» تعيدها.</string>
     <string name="home_remove_entry_message_save">يُزال إدخال القائمة فقط. يبقى التفريغ وحزمته وملفات الحفظ (%1$s) على الهاتف؛ و«إضافة لعبة» تعيدها.</string>
-    <string name="home_edition_needs_pack">يحتاج %1$s إلى حزمته الخاصة (رمزه ومُظلِّلاته). جهّزها على كمبيوتر باستخدام scripts/pack_android.py --program 1 وضعها في packs/%2$s داخل التطبيق، أو أعد تبديل الإصدار من صفحة اللعبة.</string>
+    <string name="home_edition_needs_pack">%1$s غير مجهز، ولا يستطيع هذا الهاتف تجهيزه بعد. للعب الآن، أوقف خيار Switch 2 Edition في صفحة اللعبة: تعمل نسخة Switch بالحفظ نفسه.</string>
     <string name="home_edition_choose">لهذه اللعبة إصدار Nintendo Switch 2 Edition. أي إصدار تريد تشغيله؟ يستخدم الإصداران حفظًا واحدًا. يمكنك تغيير ذلك لاحقًا من صفحة اللعبة.</string>
     <string name="home_edition_choose_edition">Nintendo Switch 2 Edition</string>
     <string name="home_edition_choose_switch">Nintendo Switch</string>
@@ -948,7 +948,7 @@
     <string name="game_shaders_from_the_prepared_library">المُظلِّلات: من المكتبة المجهّزة فقط (البناء أثناء اللعب متوقف)</string>
     <string name="prepare_import_a_library_on_the">«استيراد مكتبة» في صفحة اللعبة يأخذ مكتبة بُنيت على حاسوب.</string>
     <string name="prepare_build_all_on_the_game">«بناء الكل» في صفحة اللعبة يصنع المجموعة كاملة الآن.</string>
-    <string name="prepare_this_game_s_file_is">ملف هذه اللعبة ليس مما يستطيع الهاتف تجهيزه، لذا تأتي المجموعة كاملة من حاسوب: ابنِها هناك (scripts/pack_android.py) وأضفها بـ «استيراد مكتبة».</string>
+    <string name="prepare_this_game_s_file_is">ملف هذه اللعبة ليس مما يستطيع الهاتف تجهيزه، لذا تأتي المجموعة كاملة من حاسوب: ابنِها هناك وأضفها بـ «استيراد مكتبة».</string>
     <string name="prepare_build_all_makes_the_whole">«بناء الكل» يصنع المجموعة كاملة الآن، وهذا يستغرق بعض الوقت: أبقِ الهاتف قيد الشحن.</string>
     <string name="prepare_the_pack_has_no_shaders">لا توجد في الحزمة مُظلِّلات لهذا الإصدار من التطبيق.</string>
     <string name="prepare_the_pack_s_shaders_were">صُنعت مُظلِّلات الحزمة من جداول مُظلِّلات غير جداول هذا الإصدار من التطبيق، لذا تحتاج إلى صنعها من جديد.</string>
@@ -1276,7 +1276,7 @@
     <string name="err_this_game">هذه اللعبة</string>
     <string name="err_app_supports_only">هذا التطبيق يدعم %1$s (%2$s) %3$s فقط.</string>
     <string name="err_or_word">" أو "</string>
-    <string name="prepare_build_them_there_scripts_pack">ابنِها هناك (scripts/pack_android.py) وأضف المكتبة بـ «استيراد مكتبة».</string>
+    <string name="prepare_build_them_there_scripts_pack">ابنِها هناك وأضف المكتبة بـ «استيراد مكتبة».</string>
     <string name="prepare_the_game_plays_now_on">"تعمل اللعبة الآن بمُظلِّلاتها الأقدم؛ وما تحتاج إليه ولا تحويه المكتبة يُبنى أثناء اللعب. "</string>
     <string name="prepare_build_all_on_the_game_2">«بناء الكل» في صفحة اللعبة يصنع المجموعة كاملة الآن، و«استيراد مكتبة» هناك يأخذ مكتبة بُنيت على حاسوب.</string>
     <string name="prepare_a_label_at_the_top">"تُظهر تسمية في الأعلى التقدم، وتكون عمليات البدء اللاحقة أسرع بكثير لأن المُظلِّلات تُحفظ. "</string>
@@ -1329,7 +1329,7 @@
     <string name="prepare_it_has_no_shaders_for">"ليست لها مُظلِّلات لهذا الإصدار من التطبيق: تعمل اللعبة وتبنيها أثناء اللعب. "</string>
     <string name="prepare_the_game_plays_now_it">"تعمل اللعبة الآن. تبني المُظلِّلات التي تحتاج إليها أثناء اللعب (الإعدادات › التخزين تسردها كذاكرة المُظلِّلات)؛ وقد يكون أول بدء أسود أو شبه فارغ لعدة دقائق وتظهر الأجسام فجأة لبعض الوقت. "</string>
     <string name="prepare_or_import_a_whole_pack">أو استورد حزمة كاملة (صفحة اللعبة › التخزين › استيراد حزمة…).</string>
-    <string name="prepare_this_game_s_file_is_2">" ملف هذه اللعبة ليس مما يستطيع الهاتف تجهيزه: ابنِ المكتبة على حاسوب (scripts/pack_android.py) وأضفها بـ «استيراد مكتبة» في صفحة اللعبة، "</string>
+    <string name="prepare_this_game_s_file_is_2">" ملف هذه اللعبة ليس مما يستطيع الهاتف تجهيزه: ابنِ المكتبة على حاسوب وأضفها بـ «استيراد مكتبة» في صفحة اللعبة، "</string>
     <string name="prepare_the_game_s_code_is">؛ ويبقى رمز اللعبة).</string>
     <string name="prepare_prepare_shaders_makes_them_from">" «تجهيز المُظلِّلات» يصنعها من تفريغك ("</string>
     <string name="prepare_prepare_shaders_updates_them_none">" «تجهيز المُظلِّلات» يحدّثها؛ ولا شيء منها يحتاج إلى تحويل جديد (يبقى رمز اللعبة)."</string>
@@ -1527,7 +1527,7 @@
     <string name="game_mods_none">لا شيء</string>
     <string name="game_mods_on_of">%1$d من %2$d مفعّل</string>
     <string name="game_mods_on">مفعّل</string>
-    <string name="game_mods_note">استورد التعديل كملف .zip. الملفات البديلة (romfs/)، مثل النصوص أو الخامات أو الترجمة، تُطبَّق عند التشغيل التالي. تعديلات الشيفرة (exefs/ أو رقع .ips في exefs_patches/) تُطبَّق بعد «إنشاء نسخة بالتعديلات». لا يتغير تفريغ اللعبة. التعديل الذي يستبدل ملفات التظليل غير مدعوم بعد.</string>
+    <string name="game_mods_note">استورد التعديل كملف .zip. الملفات البديلة (romfs/)، مثل النصوص أو الخامات أو الترجمة، تُطبَّق عند التشغيل التالي. تعديلات الشيفرة (exefs/ أو رقع .ips في exefs_patches/) تُطبَّق بعد «تجهيز بالتعديلات». لا يتغير تفريغ اللعبة. التعديل الذي يستبدل ملفات التظليل غير مدعوم بعد.</string>
     <string name="game_mods_title">التعديلات · %1$s</string>
     <string name="game_mods_import">استيراد تعديل (.zip)…</string>
     <string name="game_mods_files">%1$d ملفات</string>
@@ -1665,13 +1665,13 @@
     <string name="prepare_name_queued">تمت إضافة %1$s إلى قائمة انتظار التحضير</string>
     <string name="prepare_cancel_queued_name">هل تريد إزالة %1$s من قائمة انتظار التحضير؟</string>
     <string name="game_fps_locker">توقيت الإطارات (1.2.1)</string>
-    <string name="mods_build">إنشاء نسخة بالتعديلات</string>
+    <string name="mods_build">تجهيز بالتعديلات</string>
     <string name="mods_play">اللعب بالتعديلات</string>
     <string name="mods_play_normal">لعب النسخة العادية</string>
-    <string name="mods_build_first">أعد إنشاء النسخة بالتعديلات المحددة قبل اللعب.</string>
+    <string name="mods_build_first">أعد التجهيز بالتعديلات المحددة قبل اللعب.</string>
     <string name="mods_no_target">لا توجد وحدة برمجية مطابقة لـ %1$s. تحقّق من اسم الوحدة ومعرّف الإصدار.</string>
-    <string name="mods_imported">تم استيراد %1$s (عدد الملفات: %2$d). اختر «إنشاء نسخة بالتعديلات» لتطبيق تغييرات الشيفرة.</string>
-    <string name="mods_busy">هناك لعبة أو عملية إنشاء قيد التشغيل. حاول مجددًا بعد انتهائها.</string>
+    <string name="mods_imported">تم استيراد %1$s (عدد الملفات: %2$d). اختر «تجهيز بالتعديلات» لتطبيق تغييرات الشيفرة.</string>
+    <string name="mods_busy">هناك لعبة تعمل أو قيد التجهيز. حاول مجددًا بعد انتهائها.</string>
     <string name="mods_need_pack">حضّر حزمة اللعبة العادية أولًا.</string>
     <string name="companion_title">الشاشة المرافقة</string>
     <string name="companion_import">استيراد حزمة مرافقة…</string>

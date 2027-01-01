@@ -36,7 +36,7 @@ final class Pack {
     private Pack(File dir, Map<String, List<String>> rows) throws IOException {
         this.dir = dir;
         String format = one(rows, "format");
-        if (!String.valueOf(FORMAT).equals(format)) throw new IOException("pack format " + format + ", this launcher reads " + FORMAT + ": pack again with this commit's scripts/pack_android.py");
+        if (!String.valueOf(FORMAT).equals(format)) throw new IOException("this game was prepared for another version of the app (pack format " + format + ", this app reads " + FORMAT + "): prepare it again");
         if (!"android".equals(one(rows, "target"))) throw new IOException("not an Android pack (target " + one(rows, "target") + ")");
         titleId = one(rows, "title_id").toUpperCase(Locale.ROOT);
         name = one(rows, "name");
@@ -315,7 +315,7 @@ final class Pack {
         Profile prof = profileFor(dir, titleId);
         Profile title = host(dir, titleId);
         if (title != null && title.generated && (prof == null || prof.shaderInputs.isEmpty()))
-            return Words.s("prepare_generated_split_missing", "This build needs a completed shader scan. Prepare it from the imported dump.");
+            return Words.s("prepare_generated_split_missing", "This game needs a completed shader scan. Prepare it from the imported dump.");
         String inputs = prof == null ? "unknown" : prof.shaderInputs;
         File lib = libraryOf(dir);
         if (lib != null && prof != null && prof.generated) {

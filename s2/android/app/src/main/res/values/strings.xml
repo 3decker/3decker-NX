@@ -30,7 +30,7 @@
     <string name="cheats_on">Cheat list in the in-game panel (General). Cheated values are stored when the game saves</string>
     <string name="cheats_off">No cheats</string>
     <string name="cheats_files_title">Cheat files</string>
-    <string name="cheats_files_note">The game\'s own file, and Atmosphère-format files you import for this game\'s build</string>
+    <string name="cheats_files_note">The game\'s own file, and Atmosphère-format files you import for this game\'s version</string>
     <string name="cheats_files_note_import">Atmosphère-format cheat files (.txt) you import for this game’s build</string>
     <string name="cheats_imported_count">%1$d imported</string>
     <string name="cheats_shipped">%1$s (comes with the app)</string>
@@ -595,7 +595,7 @@
     <string name="home_cannot_use_this_file">Cannot use this file</string>
     <string name="home_cannot_use_this_nsp">Cannot use this NSP</string>
     <string name="common_remove">Remove</string>
-    <string name="home_no_pack_for_the_switch">No pack for the Switch 2 Edition yet</string>
+    <string name="home_no_pack_for_the_switch">The Switch 2 Edition is not ready</string>
     <string name="home_game_file_gone">Game file gone</string>
     <string name="home_no_pack_for_this_game">No pack for this game</string>
     <string name="home_this_game_has_no_pack">This game has no pack that can be used. The game page › Storage › Folders picks one.</string>
@@ -683,7 +683,7 @@
     <string name="home_pick_a_pack_folder_hint">%1$s\n\nIf you have a pack folder made for exactly this %2$s (with pack.tsv), you can pick it.</string>
     <string name="home_remove_entry_message">Only the list entry goes. Your dump, its pack and your saves stay on the phone; Add game brings it back.</string>
     <string name="home_remove_entry_message_save">Only the list entry goes. Your dump, its pack and your saves (%1$s) stay on the phone; Add game brings it back.</string>
-    <string name="home_edition_needs_pack">%1$s needs its own pack (its own code and shaders), and the phone cannot make that one yet: Prepare makes the pack of the game itself only. To play the Switch version, turn the Switch 2 Edition switch off on the game\'s page. To play the Edition, make its pack on a computer with scripts/pack_android.py --program 1 and put it in the app\'s packs/%2$s.</string>
+    <string name="home_edition_needs_pack">%1$s is not prepared, and this phone cannot prepare it yet. To play now, turn off the Switch 2 Edition switch on the game\'s page: the Switch game plays, with the same save.</string>
     <string name="home_edition_choose">This game has a Nintendo Switch 2 Edition. Which version should Play start? Both use the same save. You can change this later on the game\'s page.</string>
     <string name="home_edition_choose_edition">Nintendo Switch 2 Edition</string>
     <string name="home_edition_choose_switch">Nintendo Switch</string>
@@ -1021,7 +1021,7 @@
     <string name="game_shaders_from_the_prepared_library">Shaders: from the prepared library only (building while playing is off)</string>
     <string name="prepare_import_a_library_on_the">Import a library on the game\'s page takes a library built on a computer.</string>
     <string name="prepare_build_all_on_the_game">Build all on the game\'s page makes the whole set now.</string>
-    <string name="prepare_this_game_s_file_is">This game\'s file is not one the phone can prepare, so the whole set comes from a computer: build it there (scripts/pack_android.py) and add it with Import a library.</string>
+    <string name="prepare_this_game_s_file_is">This game\'s file is not one the phone can prepare, so the whole set comes from a computer: build it there and add it with Import a library.</string>
     <string name="prepare_build_all_makes_the_whole">Build all makes the whole set now, which takes a while: keep the phone charging.</string>
     <string name="prepare_the_pack_has_no_shaders">The pack has no shaders for this app version.</string>
     <string name="prepare_the_pack_s_shaders_were">The pack\'s shaders were made from other shader tables than this app version\'s, so they need making again.</string>
@@ -1359,7 +1359,7 @@
     <string name="err_or_word">" or "</string>
 
     <!-- sentences and clauses of the long messages (Prepare, readiness, shaders ...) -->
-    <string name="prepare_build_them_there_scripts_pack">build them there (scripts/pack_android.py) and add the library with Import a library.</string>
+    <string name="prepare_build_them_there_scripts_pack">build them there and add the library with Import a library.</string>
     <string name="prepare_the_game_plays_now_on">"The game plays now on its older shaders; those it needs and the library lacks are built while you play. "</string>
     <string name="prepare_build_all_on_the_game_2">Build all on the game\'s page makes the whole set now, and Import a library there takes one built on a computer.</string>
     <string name="prepare_a_label_at_the_top">"A label at the top shows the progress, and later starts are much faster because the shaders are kept. "</string>
@@ -1412,7 +1412,7 @@
     <string name="prepare_it_has_no_shaders_for">"It has no shaders for this app version: the game plays and builds them as you play. "</string>
     <string name="prepare_the_game_plays_now_it">"The game plays now. It builds the shaders it needs while you play (Settings › Storage lists them as the shader cache); the first start can be black or half-empty for several minutes and objects pop in for a while. "</string>
     <string name="prepare_or_import_a_whole_pack">or import a whole pack (the game page › Storage › Import pack…).</string>
-    <string name="prepare_this_game_s_file_is_2">" This game's file is not one the phone can prepare: build the library on a computer (scripts/pack_android.py) and add it with Import a library on the game's page, "</string>
+    <string name="prepare_this_game_s_file_is_2">" This game's file is not one the phone can prepare: build the library on a computer and add it with Import a library on the game's page, "</string>
     <string name="prepare_the_game_s_code_is">; the game\'s code is kept).</string>
     <string name="prepare_prepare_shaders_makes_them_from">" Prepare shaders makes them from your dump ("</string>
     <string name="prepare_prepare_shaders_updates_them_none">" Prepare shaders updates them; none needs translating again (the game's code is kept)."</string>
@@ -1619,7 +1619,7 @@
     <string name="game_mods_none">None</string>
     <string name="game_mods_on_of">%1$d of %2$d on</string>
     <string name="game_mods_on">On</string>
-    <string name="game_mods_note">Import a mod as a .zip. Replacement files (romfs/), such as text, textures or a translation, apply at the next start. Code mods (exefs/, or .ips patches in exefs_patches/) apply after Build with mods. The game’s dump is not changed. Mods that replace shader files are not supported yet.</string>
+    <string name="game_mods_note">Import a mod as a .zip. Replacement files (romfs/), such as text, textures or a translation, apply at the next start. Code mods (exefs/, or .ips patches in exefs_patches/) apply after Prepare with mods. The game’s dump is not changed. Mods that replace shader files are not supported yet.</string>
     <string name="game_mods_title">Mods · %1$s</string>
     <string name="game_mods_import">Import mod (.zip)…</string>
     <string name="game_mods_files">%1$d files</string>
@@ -1643,11 +1643,11 @@
     <string name="building_pipelines">Building pipelines · %1$s</string>
     <string name="building_libraries">Building shader libraries · %1$s</string>
     <string name="compiling_shaders">Compiling shaders · %1$s</string>
-    <string name="prepare_generated_split_missing">This build needs a completed shader scan. Prepare it from the imported dump.</string>
+    <string name="prepare_generated_split_missing">This game needs a completed shader scan. Prepare it from the imported dump.</string>
     <string name="err_imported_pack_mismatch">This pack does not match the imported version and its modules. Prepare this dump again.</string>
-    <string name="prepare_imported_changed">The imported build changed. Add this dump again.</string>
-    <string name="prepare_imported_profile_missing">The imported build profile is missing. Add this dump again.</string>
-    <string name="prepare_imported_full_required">This build requires a full Prepare.</string>
+    <string name="prepare_imported_changed">The imported game changed. Add this dump again.</string>
+    <string name="prepare_imported_profile_missing">The imported game\'s profile is missing. Add this dump again.</string>
+    <string name="prepare_imported_full_required">This game needs a full Prepare.</string>
     <string name="prepare_imported_rewrite_profile_missing">The rewrite did not publish this build\'s generated profile.</string>
     <string name="prepare_imported_incomplete_shader_scan">The scan did not publish complete shader inputs.</string>
     <string name="prepare_gpu">Preparing GPU</string>
@@ -1758,13 +1758,13 @@
     <string name="prepare_name_queued">%1$s added to the Prepare queue</string>
     <string name="prepare_cancel_queued_name">Remove %1$s from the Prepare queue?</string>
     <string name="game_fps_locker">Frame clock (1.2.1)</string>
-    <string name="mods_build">Build with mods</string>
+    <string name="mods_build">Prepare with mods</string>
     <string name="mods_play">Play with mods</string>
     <string name="mods_play_normal">Play normal game</string>
-    <string name="mods_build_first">Build again with the selected mods before playing.</string>
+    <string name="mods_build_first">Prepare it again with the selected mods before playing.</string>
     <string name="mods_no_target">No matching code module for %1$s. Check the module name and build ID.</string>
-    <string name="mods_imported">Imported %1$s (%2$d files). Choose Build with mods to apply the code changes.</string>
-    <string name="mods_busy">A game or build is running. Try again when it finishes.</string>
+    <string name="mods_imported">Imported %1$s (%2$d files). Choose Prepare with mods to apply the code changes.</string>
+    <string name="mods_busy">A game is running or being prepared. Try again when it finishes.</string>
     <string name="mods_need_pack">Prepare the normal game pack first.</string>
     <string name="companion_title">Companion</string>
     <string name="companion_import">Import companion package…</string>

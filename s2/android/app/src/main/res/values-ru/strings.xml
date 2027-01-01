@@ -566,7 +566,7 @@
     <string name="home_cannot_use_this_file">Невозможно использовать этот файл</string>
     <string name="home_cannot_use_this_nsp">Невозможно использовать этот NSP</string>
     <string name="common_remove">Удалить</string>
-    <string name="home_no_pack_for_the_switch">Пока нет пакета для Switch 2 Edition</string>
+    <string name="home_no_pack_for_the_switch">Switch 2 Edition не готова</string>
     <string name="home_game_file_gone">Файл игры не найден</string>
     <string name="home_no_pack_for_this_game">Нет пакета для этой игры</string>
     <string name="home_this_game_has_no_pack">У игры нет подходящего пакета. Выберите его на странице игры в разделе «Хранилище › Папки».</string>
@@ -651,7 +651,7 @@
     <string name="home_pick_a_pack_folder_hint">%1$s\n\nЕсли у вас есть папка пакета, созданного именно для %2$s (с pack.tsv), её можно выбрать.</string>
     <string name="home_remove_entry_message">Исчезнет только запись в списке. Дамп, пакет и сохранения останутся на телефоне. Вернуть игру можно через «Добавить игру».</string>
     <string name="home_remove_entry_message_save">Исчезнет только запись в списке. Дамп, пакет и сохранения (%1$s) останутся на телефоне. Вернуть игру можно через «Добавить игру».</string>
-    <string name="home_edition_needs_pack">Для %1$s нужен отдельный пакет со своим кодом и шейдерами. Телефон пока может подготовить пакет только для основной игры. Чтобы играть в версию для Switch, отключите Switch 2 Edition на странице игры. Для запуска этого издания создайте пакет на компьютере командой scripts/pack_android.py --program 1 и поместите его в папку приложения packs/%2$s.</string>
+    <string name="home_edition_needs_pack">Игра %1$s не подготовлена, и этот телефон пока не может её подготовить. Чтобы играть сейчас, отключите Switch 2 Edition на странице игры: запустится версия для Switch с тем же сохранением.</string>
     <string name="home_edition_choose">У этой игры есть Nintendo Switch 2 Edition. Какую версию запускать кнопкой «Играть»? Сохранение у них общее. Позже выбор можно изменить на странице игры.</string>
     <string name="home_edition_choose_edition">Nintendo Switch 2 Edition</string>
     <string name="home_edition_choose_switch">Nintendo Switch</string>
@@ -972,7 +972,7 @@
     <string name="game_shaders_from_the_prepared_library">Шейдеры: только из подготовленной библиотеки (компиляция во время игры отключена)</string>
     <string name="prepare_import_a_library_on_the">Команда «Импортировать библиотеку» на странице игры позволяет загрузить библиотеку, созданную на компьютере.</string>
     <string name="prepare_build_all_on_the_game">Команда «Скомпилировать все» на странице игры создаст весь набор сейчас.</string>
-    <string name="prepare_this_game_s_file_is">Телефон не может подготовить файл этой игры. Создайте весь набор на компьютере (scripts/pack_android.py) и добавьте через «Импортировать библиотеку».</string>
+    <string name="prepare_this_game_s_file_is">Телефон не может подготовить файл этой игры. Создайте весь набор на компьютере и добавьте через «Импортировать библиотеку».</string>
     <string name="prepare_build_all_makes_the_whole">Команда «Скомпилировать все» создаст весь набор сейчас. Это займёт время, оставьте телефон на зарядке.</string>
     <string name="prepare_the_pack_has_no_shaders">В пакете нет шейдеров для этой версии приложения.</string>
     <string name="prepare_the_pack_s_shaders_were">Шейдеры пакета созданы по другим таблицам шейдеров, чем в этой версии приложения. Их нужно создать заново.</string>
@@ -1294,7 +1294,7 @@
     <string name="err_this_game">эта игра</string>
     <string name="err_app_supports_only">Приложение поддерживает только %1$s (%2$s) %3$s.</string>
     <string name="err_or_word">" или "</string>
-    <string name="prepare_build_them_there_scripts_pack">создайте их там (scripts/pack_android.py) и добавьте библиотеку через «Импортировать библиотеку».</string>
+    <string name="prepare_build_them_there_scripts_pack">создайте их там и добавьте библиотеку через «Импортировать библиотеку».</string>
     <string name="prepare_the_game_plays_now_on">"Игра уже работает со старыми шейдерами. Недостающие в библиотеке шейдеры компилируются во время игры. "</string>
     <string name="prepare_build_all_on_the_game_2">Команда «Скомпилировать все» на странице игры создаст весь набор сейчас, а «Импортировать библиотеку» позволит загрузить библиотеку с компьютера.</string>
     <string name="prepare_a_label_at_the_top">"Индикатор вверху показывает ход работы. Следующие запуски будут намного быстрее, так как шейдеры сохраняются. "</string>
@@ -1347,7 +1347,7 @@
     <string name="prepare_it_has_no_shaders_for">"Для этой версии приложения нет шейдеров. Игра запустится и будет компилировать их на ходу. "</string>
     <string name="prepare_the_game_plays_now_it">"Уже можно играть. Нужные шейдеры компилируются во время игры (в разделе «Настройки › Хранилище» они показаны как кеш шейдеров). При первом запуске экран несколько минут может быть чёрным или полупустым, а объекты некоторое время будут появляться с задержкой. "</string>
     <string name="prepare_or_import_a_whole_pack">или импортируйте весь пакет (страница игры › Хранилище › Импортировать пакет…).</string>
-    <string name="prepare_this_game_s_file_is_2">" Телефон не может подготовить файл этой игры. Создайте библиотеку на компьютере (scripts/pack_android.py) и добавьте её через «Импортировать библиотеку» на странице игры, "</string>
+    <string name="prepare_this_game_s_file_is_2">" Телефон не может подготовить файл этой игры. Создайте библиотеку на компьютере и добавьте её через «Импортировать библиотеку» на странице игры, "</string>
     <string name="prepare_the_game_s_code_is">, код игры сохраняется).</string>
     <string name="prepare_prepare_shaders_makes_them_from">" Команда «Подготовить шейдеры» создаст их из дампа ("</string>
     <string name="prepare_prepare_shaders_updates_them_none">" Команда «Подготовить шейдеры» обновит их без повторного перевода (код игры сохраняется)."</string>
@@ -1545,7 +1545,7 @@
     <string name="game_mods_none">Нет</string>
     <string name="game_mods_on_of">Включено: %1$d из %2$d</string>
     <string name="game_mods_on">Вкл.</string>
-    <string name="game_mods_note">Импортируйте мод в формате .zip. Заменённые файлы (romfs/), например текст, текстуры или перевод, применяются при следующем запуске. Моды кода (exefs/ или патчи .ips в exefs_patches/) применяются после команды «Собрать с модами». Дамп игры не меняется. Замена файлов шейдеров пока не поддерживается.</string>
+    <string name="game_mods_note">Импортируйте мод в формате .zip. Заменённые файлы (romfs/), например текст, текстуры или перевод, применяются при следующем запуске. Моды кода (exefs/ или патчи .ips в exefs_patches/) применяются после команды «Подготовить с модами». Дамп игры не меняется. Замена файлов шейдеров пока не поддерживается.</string>
     <string name="game_mods_title">Моды · %1$s</string>
     <string name="game_mods_import">Импортировать мод (.zip)…</string>
     <string name="game_mods_files">Файлов: %1$d</string>
@@ -1682,13 +1682,13 @@
     <string name="prepare_name_queued">В очередь подготовки добавлено: %1$s</string>
     <string name="prepare_cancel_queued_name">Убрать %1$s из очереди подготовки?</string>
     <string name="game_fps_locker">Таймер кадров (1.2.1)</string>
-    <string name="mods_build">Собрать с модами</string>
+    <string name="mods_build">Подготовить с модами</string>
     <string name="mods_play">Играть с модами</string>
     <string name="mods_play_normal">Играть без модов</string>
-    <string name="mods_build_first">Перед игрой выполните повторную сборку с выбранными модами.</string>
+    <string name="mods_build_first">Перед игрой подготовьте её заново с выбранными модами.</string>
     <string name="mods_no_target">Для %1$s не найден подходящий модуль кода. Проверьте имя модуля и идентификатор сборки.</string>
-    <string name="mods_imported">Импортировано: %1$s (файлов: %2$d). Чтобы применить изменения кода, выберите «Собрать с модами».</string>
-    <string name="mods_busy">Идёт игра или сборка. Повторите попытку после завершения.</string>
+    <string name="mods_imported">Импортировано: %1$s (файлов: %2$d). Чтобы применить изменения кода, выберите «Подготовить с модами».</string>
+    <string name="mods_busy">Игра запущена или подготавливается. Повторите попытку после завершения.</string>
     <string name="mods_need_pack">Сначала подготовьте обычный пакет игры.</string>
     <string name="companion_title">Вспомогательный экран</string>
     <string name="companion_import">Импортировать пакет вспомогательного экрана…</string>

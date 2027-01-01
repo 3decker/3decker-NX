@@ -255,7 +255,7 @@ next four-finger tap shows it again. When nothing of the app's is there, the tap
 - It did not load: the in-game menu's row says **Did not load**. Check the game update against the companion's
   (the warning "may fail to load" when you installed or switched it), and that the app is up to date.
 - The game's build lacks a file the companion needs: the game's page, under **Companion**, has a line
-  **Built before companions could read the game** ("Parts of this companion may stay empty") or **Direct actions are
+  **Prepared before companions could read the game** ("Parts of this companion may stay empty") or **Direct actions are
   off** (the companion presses buttons instead). Rebuild the game to fix it ([building](building.md)).
 - Its second screen is Off for that game: see [turn it off for one
   game](#how-do-i-remove-a-companion-or-turn-the-second-screen-off-for-one-game).

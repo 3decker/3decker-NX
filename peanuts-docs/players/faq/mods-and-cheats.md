@@ -75,7 +75,7 @@ between the two lists (each shows a count), and **Add** adds either. On a narrow
 opens as a page of its own.
 
 The game must be built first: cheats are made for one build of a game, and a mod is checked against the build when you add it.
-For a game that is not built, the tile reads **Build the game first: cheats are made for one build of it**.
+For a game that is not built, the tile reads **Prepare the game first: cheats are made for one exact version of it**.
 
 ### How do I add or remove a mod?
 
@@ -86,7 +86,7 @@ For a game that is not built, the tile reads **Build the game first: cheats are 
    and that it is on from the game's next start.
 
 The mod appears in the list, turned on. The line under its name says what it carries: **Files**, **Cheats**, **DLC 2 files**,
-**SD card files** or **Code: needs a build with mods**. The chip before its switch says when it applies: **Next start** for
+**SD card files** or **Code: has to be prepared with mods**. The chip before its switch says when it applies: **Next start** for
 files and cheats, **Not prepared yet** for a mod with code until its build with mods is ready, then **Built**.
 
 Good to know while a mod is added:
@@ -145,7 +145,7 @@ The build a mod with code needs. Mods of files and cheats apply to the game's no
 variant: the normal build stays as it is.
 
 You do not start that build yourself. It starts when such a mod is added, and again whenever a switch, a new order or a delete
-leaves a set of mods with code that has no build yet. A set that was built before is used again as it is. The **Build with mods**
+leaves a set of mods with code that has no build yet. A set that was built before is used again as it is. The **Prepare with mods**
 row in the **Mods** list says where it is:
 
 - "Building:" with the step and the percent.
@@ -155,8 +155,8 @@ row in the **Mods** list says where it is:
 - "Ready. Play starts the game with its code mods."
 - "Failed:" with the reason. Tap the row to read all of it.
 
-A build that failed or that you stopped does not start again by itself while the app runs. Tap **Build with mods** (or
-**Rebuild with mods** for a set that was built before) to try again, or change which mods with code are on.
+A build that failed or that you stopped does not start again by itself while the app runs. Tap **Prepare with mods** (or
+**Prepare again with mods** for a set that was built before) to try again, or change which mods with code are on.
 
 A mod that hooks the game through an `.ips` patch and a module of its own can work this way: Luminescent Platinum on Pokémon
 Brilliant Diamond builds and runs. So can a mod that patches the game's code while the game runs (an exlaunch-style hook
@@ -169,7 +169,7 @@ Once the row reads "Ready", every start of the game uses the mods that are on: t
 screen shortcut or a frontend. Turn a mod off or delete it, and the game starts without it.
 
 While mods with code are on but their build is not ready (it runs, waits or failed, or an older version of the app made it), the
-game does not start. **The build with mods is not ready** says how far the build is and when it should be ready, and starts it if
+game does not start. **The game is not prepared with its mods yet** says how far the build is and when it should be ready, and starts it if
 it has not started yet. Without its mods with code, a game can write over the save you made with them at its start, before its
 first picture shows: Pokémon Brilliant Diamond does this to a Luminescent Platinum save. **Play without mods** starts the game
 without them once, after the warning **Play without mods?**. The app backs up the save first when it changed since the last
@@ -177,7 +177,7 @@ backup, and **Restore saves** in the game's **Saves** brings it back; if that ba
 mod with code is used in such a start, not its files or its cheats either: they belong to its code. Mods of files and cheats
 apply either way.
 
-After an app update, a build with mods may have to be made again; the **Build with mods** row then says so. It starts by itself
+After an app update, a build with mods may have to be made again; the **Prepare with mods** row then says so. It starts by itself
 when you open the game's page or tap **Play**.
 
 ## Mod kits
@@ -230,7 +230,7 @@ place in the order.
 
 In Settings › App, under Updates:
 
-- In an app that downloads build kits, mod kits come with **Build kits** and its switch **Download build kits**.
+- In an app that downloads build kits, mod kits come with **Preparation kits** and its switch **Download preparation kits**.
 - In an app that brings its build kits, the row is **Mod kits**, with **Download mod kits**, **Check now** and **Use a kit file…**.
 
 Once allowed, the app looks for newer mod kits once a day, when **Mods & Cheats** opens for a game with such a mod (once a run of

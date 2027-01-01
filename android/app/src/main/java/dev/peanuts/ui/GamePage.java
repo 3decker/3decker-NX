@@ -920,13 +920,16 @@ public final class GamePage {
                 break;
             case GameAreas.BUILD:
                 buildBody = body;   // its cards and rows explain themselves on the second screen (GameSheet.explain)
+                Lang.asWritten(body);   // 3DECKER-NX: the page's own words stay (Build, Rebuild), also in what it shares with other pages
                 if (f.sheet != null) f.sheet.area(body, f.again);
                 break;   // then upstream's own Prepare rows (Prepare again, Preparing), in a group of their own
             case GameAreas.FILES:
+                Lang.asWritten(body);
                 if (f.scanned && f.sheet != null) { f.sheet.filesArea(body); return; }
                 for (View v : got.gameFiles) PUi.add(body, detach(v), body.getChildCount() == 0 ? 4 : 6);
                 break;
             case GameAreas.HELP:
+                Lang.asWritten(body);
                 if (f.scanned && f.sheet != null) { f.sheet.helpArea(body); return; }
                 break;
             case GameAreas.OPTIONS:

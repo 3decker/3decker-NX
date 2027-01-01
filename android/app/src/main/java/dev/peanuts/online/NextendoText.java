@@ -331,8 +331,8 @@ public final class NextendoText {
             case NEEDS_UPDATE:
                 return new Say(required == null ? "Needs another version" : "Needs version " + required,
                         (required == null ? "Nextendo plays another version of this game." : version(required, installed)) + " Import the update, then build the game again.",
-                        Way.BUILD, "Build");
-            case BUILD_UNKNOWN: return new Say("Build the game first", "3decker-NX doesn't know this game's build yet. Build it once, then it can go online.", Way.BUILD, "Build");
+                        Way.BUILD, "Prepare");
+            case BUILD_UNKNOWN: return new Say("Build the game first", "3decker-NX doesn't know this game's build yet. Build it once, then it can go online.", Way.BUILD, "Prepare");
             case APP_SUSPENDED: return new Say("Turned away by Nextendo", refused(reason), Way.NONE, null);
             case APP_BLOCKED: return new Say("3decker-NX is blocked on Nextendo", user + "'s Nextendo account blocked 3decker-NX. Allow it again under the account's apps.", Way.NEXTENDO, NEXTENDO);
             case EMAIL_NOT_VERIFIED: return new Say("Confirm your e-mail on Nextendo", "Nextendo needs a confirmed e-mail address before online play.", Way.NEXTENDO, NEXTENDO);
