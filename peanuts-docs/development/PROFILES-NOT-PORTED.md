@@ -453,7 +453,7 @@ Judged from each profile's own notes and a search of the tools and host here; no
     wrong lights or a GPU hang (not checked, no game files). It needs the decoder to note `SR_ORDERING_TICKET`, the pass in `s2`'s translator (Vulkan has
     `VK_EXT_fragment_shader_interlock`, not on every GPU), a rebuilt translator and the full chain procedure with a byte comparison; every Switch 2 game would translate again.
 
-## 2.1.4 (2026-12-31)
+## 2.1.4 (2027-01-01)
 
 Looked at: the forks and open pull requests of nxnative, peanuts-native, peanuts-kits, nx2android, nx2arm, Polar and cherry-native, nxhost, and public repositories that
 hold a `game.tsv`. Eight games came in, all untested here: Yu-Gi-Oh! Legacy of the Duelist: Link Evolution (nx2android, MIT), Vampyr, METAL GEAR SOLID 2, Eiyuden Chronicle, Ys Memoire: Revelations in Celceta, WWE 2K18, the Asian release of
