@@ -133,11 +133,14 @@ class Logic(unittest.TestCase):
         })
         bad = (' is damaged, so Kart was not imported. Nothing was changed. Its contents do not match the checksums inside it, so it changed when it was copied or'
                ' downloaded. Copy the file again, or dump it again from your console, then build the game again.')
+        leave = " Or leave only this DLC out: on the game's page, under Game files, tap Choose beside DLC. The game and its other DLC do not need it."
         cases.update({   # an uncompressed file whose bytes do not match its own hash layers (nx_verify.c, nximport.c; issue #561): the cut-off file's sentence shape
             'Z-A Update [0100F43008C44800][v393216].nsp: the update v393216 is damaged: the bytes at 0x11b5a0000 of its RomFS do not match their checksum':
                 'Z-A Update [0100F43008C44800][v393216].nsp' + bad,
             'Base.xci: the base game is damaged: hash level 1 of its RomFS does not match its checksum': 'Base.xci' + bad,
-            "Extra.nsp: the DLC 0100f43008c45001 is damaged: 0123.nca is 4096 bytes, its title's metadata says 8192": 'Extra.nsp' + bad,
+            "Extra.nsp: the DLC 0100f43008c45001 is damaged: 0123.nca is 4096 bytes, its title's metadata says 8192": 'Extra.nsp' + bad + leave,
+            # issue #157: five players' builds of Xenoverse 2 stopped at the same one of its DLC, and the card did not say that it can stay out
+            'X2 [DLC].nsp: the DLC 010078d000f8900a is damaged: hash level 1 of its RomFS does not match its checksum': 'X2 [DLC].nsp' + bad + leave,
             # a plain NCA inside a compressed file keeps the compressed file's words (what to do differs: compress it again)
             'Game.nsz: the base game is damaged: the bytes at 0x4000 of its ExeFS do not match their checksum':
                 'Game.nsz is damaged or incomplete, so Kart was not imported. Nothing was changed. Copy or compress the file again, or build from the uncompressed file.',

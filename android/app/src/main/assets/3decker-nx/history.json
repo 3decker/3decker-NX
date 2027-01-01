@@ -5607,6 +5607,44 @@
    "area": "gráficos"
   },
   {
+   "id": "2.1.6-dlc-danado-se-puede-dejar-fuera",
+   "version": "2.1.6",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si un DLC está dañado, el mensaje dice ahora que puedes dejar fuera solo ese y preparar el juego con los demás. Aún no lo hemos probado en un teléfono.",
+    "pt": "Se um DLC está danificado, a mensagem agora diz que você pode deixar só esse de fora e preparar o jogo com os outros. Ainda não testamos em um celular.",
+    "en": "When a DLC is damaged, the message now says that you can leave out only that one and prepare the game with the others. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.1.6-carpeta-con-juegos-switch-2",
+   "version": "2.1.6",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Un juego de Switch 2 en una carpeta de juegos de Switch 1 ya no desaparece sin aviso. Sale en «archivos no mostrados», con dónde agregarlo. Aún no lo hemos probado en un teléfono.",
+    "pt": "Um jogo de Switch 2 em uma pasta de jogos de Switch 1 não some mais sem aviso. Ele aparece em «arquivos não mostrados», com onde adicioná-lo. Ainda não testamos em um celular.",
+    "en": "A Switch 2 game in a folder of Switch 1 games no longer goes missing without a word. It shows under \"files not shown\", with where to add it. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.6-aviso-antes-de-preparar",
    "version": "2.1.6",
    "date": "-",

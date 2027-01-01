@@ -144,6 +144,7 @@ final class LibraryScanner {
     static final String NOT_UNREADABLE = "Could not read it: the file may be damaged or not finished copying, or your keys may be older than the game.",
             NOT_NO_BASE = "An update or DLC: its base game is not in your folders. Add the base game and both show as one.",
             NOT_BESIDE = "An update or DLC in another folder than its game. Put the file beside the game's .nup to use it.",
+            NOT_SWITCH2 = "A Switch 2 game: these folders are for Switch 1 games. Open the Switch 2 section, tap + and choose this file there.",
             NOT_ARCHIVE = "A compressed archive: unpack it first, then Rescan.";
     static volatile List<String[]> notShown = java.util.Collections.emptyList();
     private static final Set<String> ARCHIVE = new HashSet<>(Arrays.asList(".zip", ".rar", ".7z"));
@@ -171,6 +172,7 @@ final class LibraryScanner {
         for (Title t : titles.values()) beside(t, sources, list);
         Set<String> orphan = new HashSet<>();
         for (Source x : sources) if (x.kind != BASE && !switch2(x.appId) && !titles.containsKey(x.appId) && orphan.add(x.file.getPath())) skipped.add(new String[] { x.file.getName(), NOT_NO_BASE });
+        for (File f : switch2Waiting(sources, dev.nxnative.android.GamePagePort.switch2Listed(ctx))) skipped.add(new String[] { f.getName(), NOT_SWITCH2 });
         notShown = java.util.Collections.unmodifiableList(new ArrayList<>(skipped));
         for (Title t : titles.values()) {   // a plaintext NSP builds with its own game version (BuildService.stepImport): only what it holds itself
             if (t.base == null || !t.base.plainNsp) continue;
@@ -223,6 +225,17 @@ final class LibraryScanner {
 
     /** 3DECKER: a Switch 2 title: its title ID starts with 04 (Switch 1 titles start with 01). The Switch 2 button lists and plays it */
     static boolean switch2(String titleId) { return titleId != null && titleId.length() == 16 && titleId.startsWith("04"); }
+
+    /**
+     * 3DECKER-NX (issue #139): the Switch 2 games in these folders that the Switch 2 section does not list (listed: its title IDs in upper case; null: this APK has
+     * no such section). They were left out without a word, and a player added the same folder three times
+     */
+    static List<File> switch2Waiting(List<Source> sources, Set<String> listed) {
+        List<File> out = new ArrayList<>();
+        if (listed == null) return out;
+        for (Source s : sources) if (s.kind == BASE && switch2(s.appId) && !listed.contains(s.appId.toUpperCase(Locale.ROOT)) && !out.contains(s.file)) out.add(s.file);
+        return out;
+    }
 
     /** Sources → titles by application ID; a base that is a dump or .nup wins over an NSP/XCI of the same title (it needs no import), and an uncompressed one
      *  over a compressed one (nothing to unpack); an update or DLC found both ways is listed once, uncompressed */

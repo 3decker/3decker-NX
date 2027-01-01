@@ -7227,3 +7227,4 @@ Remove {} data?	ลบข้อมูลของ {} ไหม
 {} in all. This cannot be undone. Saves are never removed.	รวม {} ย้อนกลับไม่ได้ เซฟไม่เคยถูกลบ
 {} in all. This cannot be undone. The game stays in your list; Play then needs Prepare again (or Import pack…). Your saves stay.	รวม {} ย้อนกลับไม่ได้ เกมยังอยู่ในรายการของคุณ ถ้าจะเล่นทีหลัง แตะ เตรียมใหม่ (หรือ นำเข้าแพ็ก…) เซฟของคุณยังอยู่
 {} is damaged: several of the game's files are only zeros, because the copy was cut. The game may open and close later. Copy it again from the original.	{} เสียหาย: ไฟล์ของเกมหลายไฟล์มีแต่ศูนย์ เพราะการคัดลอกถูกตัด เกมอาจเปิดแล้วปิดภายหลัง คัดลอกใหม่จากต้นฉบับ
+A Switch 2 game: these folders are for Switch 1 games. Open the Switch 2 section, tap + and choose this file there.	เกม Switch 2: โฟลเดอร์เหล่านี้ใช้สำหรับเกม Switch 1 เปิดส่วน Switch 2 แตะ + แล้วเลือกไฟล์นี้ที่นั่น

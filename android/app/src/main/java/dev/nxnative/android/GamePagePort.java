@@ -19,6 +19,14 @@ public final class GamePagePort {
     /** 3DECKER-NX: the cover the game's page shows, from the prepared game itself: for Home, when the file the game came from is gone or cannot be read. Off the main thread */
     public static android.graphics.Bitmap icon(String gameDir) { return gameDir == null || gameDir.isEmpty() ? null : GameMeta.iconNow(new File(gameDir)); }
 
+    /** 3DECKER-NX: the title IDs the Switch 2 section lists, in upper case; null in an APK without it */
+    public static java.util.Set<String> switch2Listed(Context c) {
+        if (!S2.present()) return null;
+        java.util.Set<String> out = new java.util.HashSet<>();
+        for (AllGamesActivity.S2Game g : AllGamesActivity.s2Games(c)) out.add(g.titleId);
+        return out;
+    }
+
     private static boolean harvesting;   // upstream's page is being built off the page for its rows: the hooks stand aside
 
     /** GameSettings.build's wide line (PEANUTS hook): while its rows are taken, upstream builds its narrow column, where every section is in the page */

@@ -102,7 +102,9 @@ public final class Compressed {
         if (!compressed && m.contains(DAMAGED))
             return fileIn(message, "A game file") + " is damaged, so " + game + " was not imported." + same
                     + " Its contents do not match the checksums inside it, so it changed when it was copied or downloaded. Copy the file again, or dump it again from"
-                    + " your console, then build the game again.";
+                    + " your console, then build the game again."
+                    // 3DECKER-NX (issue #157): one DLC of many stops the whole game, and nothing said that it can stay out (nximport.c title_what: "<file>: the DLC <id>")
+                    + (m.contains(": the dlc ") ? " Or leave only this DLC out: on the game's page, under Game files, tap Choose beside DLC. The game and its other DLC do not need it." : "");
         // PEANUTS (#1697, #1745, #1750): a title's meta NCA that does not read as an NCA, which the importer tells apart by the file's other NCAs (nx_nca.c
         // meta_not_nca). The card said "Tap Retry", which never helps; one whose keys read none of the file's NCAs is Compressed.keys'
         // 3DECKER-NX: a content NCA the same way: the title's meta NCA has read with these keys by then

@@ -1,0 +1,9 @@
+games	*switch1
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Si un DLC está dañado, el mensaje dice ahora que puedes dejar fuera solo ese y preparar el juego con los demás. Aún no lo hemos probado en un teléfono.
+pt	Se um DLC está danificado, a mensagem agora diz que você pode deixar só esse de fora e preparar o jogo com os outros. Ainda não testamos em um celular.
+en	When a DLC is damaged, the message now says that you can leave out only that one and prepare the game with the others. Not tested on a phone yet.
+source	issue #157; Compressed.failure; test_compressed.py

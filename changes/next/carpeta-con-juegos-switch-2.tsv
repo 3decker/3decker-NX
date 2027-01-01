@@ -1,0 +1,9 @@
+games	*switch2
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Un juego de Switch 2 en una carpeta de juegos de Switch 1 ya no desaparece sin aviso. Sale en «archivos no mostrados», con dónde agregarlo. Aún no lo hemos probado en un teléfono.
+pt	Um jogo de Switch 2 em uma pasta de jogos de Switch 1 não some mais sem aviso. Ele aparece em «arquivos não mostrados», com onde adicioná-lo. Ainda não testamos em um celular.
+en	A Switch 2 game in a folder of Switch 1 games no longer goes missing without a word. It shows under "files not shown", with where to add it. Not tested on a phone yet.
+source	issue #139; LibraryScanner.switch2Waiting; test_switch2_waiting.py
