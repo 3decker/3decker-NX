@@ -50,7 +50,7 @@
 
 - **Symptom:** on a Windows PC the rewrite of `main` stays at `progress 545 1000 functions` and repeats `NameError: name 'PATCH_FILES' is not defined`, one Python process after another.
 - **Cause:** since bb78fc03d (2026-12-28) `analyse_fn` reads the jump tables a profile names from `PATCHES`. With `step_*` rows or a `patches.py` stub that dict also holds functions, which cannot be sent to a spawned worker, so the worker ran the statement that makes it, without the globals it needs. A worker whose initializer raises ends, and the pool starts another, for ever. 38 profiles have such a `PATCHES`. The phone, Linux and macOS fork their workers, and one worker (`DM_REWRITE_J=1`) needs no pool.
-- **Fix:** `dm/tools/rewrite_pool.py`: of a dict that cannot be sent whole, the entries that can are sent; a job that reads one left out stops with its `KeyError`. A worker that cannot start says why through its first job, and the rewrite stops.
+- **Fix:** `dm/tools/rewrite_pool.py`: of `PATCHES`, the entries that can be sent are; a job that reads one left out stops with its `KeyError`. Every other global that cannot be sent is made again in the worker, as before (`spin_nat`, the spin search's library and its pointer, must not arrive in part). A worker that cannot start says why through its first job, and the rewrite stops.
 - **Prepared games:** none prepares again: `rewrite_pool.py` is not in the rewriter's key.
 - **Check:** `test_windows_parallel.py` (`RewritePool`), in real spawned workers.
 - **Found on:** [Mortal Kombat 1](../../dm/games/01006560184E6000/README.md) 1.29.0.

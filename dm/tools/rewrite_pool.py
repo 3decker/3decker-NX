@@ -25,8 +25,9 @@ def needed(fn, g):
 
 
 def _sendable(table):
-    """3DECKER-NX: a dict without the entries that cannot be pickled. PATCHES holds a profile's functions (FRAME_STEP, MATCH_STUBS) beside the jump tables analyse_fn reads; made
-    again in the worker, its statement calls load_patches, whose own globals are not there. A job that reads an entry left out stops with its KeyError"""
+    """3DECKER-NX: PATCHES without the entries that cannot be pickled: it holds a profile's functions (FRAME_STEP, MATCH_STUBS) beside the jump tables analyse_fn reads; made
+    again in the worker, its statement calls load_patches, whose own globals are not there. A job that reads an entry left out stops with its KeyError.
+    Only PATCHES: another such dict is a state its worker must make anew (spin_nat: the spin search's library and its pointer, which is the parent's own)"""
     out = {}
     for k, v in table.items():
         try: pickle.dumps(v, pickle.HIGHEST_PROTOCOL); out[k] = v
@@ -42,7 +43,7 @@ def state(fn, g):
         if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)): continue   # the worker's imports and definitions give these
         try: data[n] = pickle.dumps(v, pickle.HIGHEST_PROTOCOL)
         except Exception:
-            if isinstance(v, dict): data[n] = pickle.dumps(_sendable(v), pickle.HIGHEST_PROTOCOL)
+            if n == 'PATCHES': data[n] = pickle.dumps(_sendable(v), pickle.HIGHEST_PROTOCOL)
             else: redo.append(n)
     return pickle.dumps(data, pickle.HIGHEST_PROTOCOL), redo
 

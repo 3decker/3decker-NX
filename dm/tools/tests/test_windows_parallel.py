@@ -61,6 +61,8 @@ NAMES = ['JUMP_TABLES', 'FRAME_STEP']
 PATCHES = load()
 def analyse(n): return PATCHES['JUMP_TABLES'].get('id', {}).get(n)
 def reads_step(n): return PATCHES['FRAME_STEP'][n]
+NATIVE = {}
+def reads_native(n): return sorted(NATIVE)
 BROKEN = missing_name
 def reads_broken(n): return BROKEN
 '''
@@ -70,6 +72,7 @@ import rewrite_pool, types
 g = {'__name__': 'script'}; src = open(sys.argv[1], encoding='utf-8').read()
 exec(compile(src.replace('BROKEN = missing_name', 'BROKEN = (x for x in ())'), sys.argv[1], 'exec'), g)
 g['PATCHES'] = {'JUMP_TABLES': {'id': {1: 'one', 2: 'two'}}, 'FRAME_STEP': {'id': lambda s: s}}
+g['NATIVE'].update(lib=(x for x in ()), st=4096)
 if __name__ == '__main__':
     fn = g[sys.argv[3]]; data, redo = rewrite_pool.state(fn, g); del sys.modules['__main__'].__file__
     with multiprocessing.get_context('spawn').Pool(2, rewrite_pool.init, (sys.argv[1], sys.path, data, redo)) as pool:
@@ -92,6 +95,9 @@ if __name__ == '__main__':
 
     def test_an_entry_left_out_stops_the_rewrite(self):
         self.assertEqual(self.run_pool('reads_step'), "KeyError 'FRAME_STEP'")
+
+    def test_a_state_of_the_parent_arrives_empty(self):   # spin_nat: the library's pointer without the library would be the parent's own
+        self.assertEqual(self.run_pool('reads_native'), '[[], [], []]')
 
     def test_a_worker_that_cannot_start_stops_the_rewrite(self):
         self.assertIn('a rewriter worker could not start: NameError', self.run_pool('reads_broken'))
