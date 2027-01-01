@@ -3977,7 +3977,12 @@ Interrupted at {}	Interrumpido en {}
 Copying your saves before the update	Copiando tus partidas antes de la actualización
 Backing up saves	Respaldando partidas
 Saves backed up: {}	Partidas respaldadas: {}
-Saves not backed up: {} is more than 2 GB. Export them in Settings, Library, Saves of every game.	No se respaldaron las partidas: {} es más de 2 GB. Expórtalas en Ajustes, Biblioteca, Partidas de todos los juegos.
+These saves are not in the copy: {}. They were only read, never changed.	Estas partidas no están en la copia: {}. Solo se leyeron, nunca se cambiaron.
+Export the Switch ones in Settings, Library, Saves of every game.	Exporta las de Switch en Ajustes, Biblioteca, Partidas de todos los juegos.
+Others were out of reach: see Details.	No se pudo llegar a otras: mira Detalles.
+More than 2 GB:\n{}	Más de 2 GB:\n{}
+No room on the phone for:\n{}	No hay espacio en el teléfono para:\n{}
+The other saves are in {}	Las demás partidas están en {}
 Saves not backed up	Partidas no respaldadas
 The copy of your saves could not be written. Your saves were only read, never changed.	No se pudo escribir la copia de tus partidas. Tus partidas solo se leyeron, nunca se cambiaron.
 Install anyway	Instalar de todos modos
@@ -6985,7 +6990,6 @@ Lets the graphics chip read for itself how much of an effect to draw, once that 
 Sideways Joy-Con	Joy-Con de lado
 Turns the buttons, the stick and motion the way the game expects from a Joy-Con held sideways, with L and R as SL and SR. Untested. Restart the game to apply.	Gira los botones, la palanca y el movimiento como el juego los espera de un Joy-Con de lado, con L y R como SL y SR. Sin probar. Reinicia el juego para aplicarlo.
 Out of reach:\n{}	No se pudo llegar a:\n{}
-Out of reach:\n{}\n\nThe other saves are in {}	No se pudo llegar a:\n{}\n\nLas demás partidas están en {}
 Two graphics devices	Dos dispositivos gráficos
 Keeps the two graphics devices this game makes apart, so that closing one does not stop the other. Untested. Restart the game to apply.	Mantiene separados los dos dispositivos gráficos que crea este juego, para que cerrar uno no pare el otro. Sin probar. Reinicia el juego para aplicarlo.
 # 3DECKER-NX: the readiness check's details and notice, the saves folder's summaries, the storage list before it removes

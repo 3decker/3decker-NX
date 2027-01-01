@@ -3978,7 +3978,12 @@ Interrupted at {}	Interrompu à {}
 Copying your saves before the update	Copie de vos sauvegardes avant la mise à jour
 Backing up saves	Copie des sauvegardes
 Saves backed up: {}	Sauvegardes copiées : {}
-Saves not backed up: {} is more than 2 GB. Export them in Settings, Library, Saves of every game.	Sauvegardes non copiées : {} dépasse 2 Go. Exportez-les dans Paramètres, Bibliothèque, Sauvegardes de tous les jeux.
+These saves are not in the copy: {}. They were only read, never changed.	Ces sauvegardes ne sont pas dans la copie : {}. Elles ont seulement été lues, jamais modifiées.
+Export the Switch ones in Settings, Library, Saves of every game.	Exportez celles de la Switch dans Paramètres, Bibliothèque, Sauvegardes de tous les jeux.
+Others were out of reach: see Details.	D'autres étaient inaccessibles : voir Détails.
+More than 2 GB:\n{}	Plus de 2 Go :\n{}
+No room on the phone for:\n{}	Pas de place sur le téléphone pour :\n{}
+The other saves are in {}	Les autres sauvegardes sont dans {}
 Saves not backed up	Sauvegardes non copiées
 The copy of your saves could not be written. Your saves were only read, never changed.	Impossible d'écrire la copie de vos sauvegardes. Vos sauvegardes ont seulement été lues, jamais modifiées.
 Install anyway	Installer quand même
@@ -7226,7 +7231,6 @@ Lets the graphics chip read for itself how much of an effect to draw, once that 
 Sideways Joy-Con	Joy-Con à l'horizontale
 Turns the buttons, the stick and motion the way the game expects from a Joy-Con held sideways, with L and R as SL and SR. Untested. Restart the game to apply.	Tourne les boutons, le stick et les mouvements comme le jeu les attend d'un Joy-Con tenu à l'horizontale, avec L et R comme SL et SR. Non testé. Redémarrez le jeu pour l'appliquer.
 Out of reach:\n{}	Inaccessible :\n{}
-Out of reach:\n{}\n\nThe other saves are in {}	Inaccessible :\n{}\n\nLes autres sauvegardes sont dans {}
 Two graphics devices	Deux périphériques graphiques
 Keeps the two graphics devices this game makes apart, so that closing one does not stop the other. Untested. Restart the game to apply.	Garde séparés les deux périphériques graphiques que ce jeu crée, pour que la fermeture de l’un n’arrête pas l’autre. Non testé. Redémarrez le jeu pour appliquer.
 # 3DECKER-NX: the readiness check's details and notice, the saves folder's summaries, the storage list before it removes
