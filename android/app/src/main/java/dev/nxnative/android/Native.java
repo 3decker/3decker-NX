@@ -19,7 +19,7 @@ public final class Native {
     static synchronized void load(String titleId, boolean states) {
         if (titleId.equals(loaded)) return;
         if (loaded != null) throw new IllegalStateException("this process runs the host of " + loaded + ", not " + titleId);
-        String why = Profile.missing(titleId, null);
+        String why = Pieces.switch1() ? Profile.missing(titleId, null) : "Switch is not installed in this app";
         if (why != null) throw new IllegalStateException(why);
         try {
             // PEANUTS: -PnxGenericHost=true builds one libnxhost.so/libnxlaunch.so for every title instead of a pair per title;

@@ -48,6 +48,7 @@ public final class ShortcutLaunch extends Activity {
     private Runnable resolve(String key, String console) {
         String tid = ShortcutKeys.titleIdOf(key);
         if (ShortcutKeys.SWITCH.equals(console)) {
+            if (!Pieces.switch1()) return () -> gone(null, console, WHY_NO_CONSOLE);
             Intent i = new Intent(Intent.ACTION_MAIN).setClassName(getPackageName(), "dev.nxnative.android.FrontendLaunch").putExtra("title_id", tid)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             return guarded(console, false, () -> handOn(i));

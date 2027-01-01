@@ -3120,6 +3120,8 @@ Android needs more space to install the update. The download is kept. Free up sp
 Location	Local
 Android asks once: allow 3decker-NX to install apps. The download is kept.	O Android pergunta uma vez: permita que o 3decker-NX instale apps. O download fica guardado.
 Android blocked the installation	O Android bloqueou a instalação
+Your app has its consoles apart	Seus consoles estão separados
+This download is the whole app in one file, and it would change which consoles you have. Your app stays as it is.	Este download é o app completo em um só arquivo e mudaria os consoles que você tem. Seu app fica como está.
 Android could not read the file	O Android não conseguiu ler o arquivo
 Android did not finish in time	O Android não terminou a tempo
 Android does not install an older version over a newer one. Your app stays as it is.	O Android não instala uma versão mais antiga sobre uma mais nova. Seu app continua como está.

@@ -3121,6 +3121,8 @@ Android needs more space to install the update. The download is kept. Free up sp
 Location	ตำแหน่งที่ตั้ง
 Android asks once: allow 3decker-NX to install apps. The download is kept.	Android ถามครั้งเดียว: อนุญาตให้ 3decker-NX ติดตั้งแอป ไฟล์ดาวน์โหลดเก็บไว้
 Android blocked the installation	Android บล็อกการติดตั้ง
+Your app has its consoles apart	เครื่องเกมของคุณติดตั้งแยกกัน
+This download is the whole app in one file, and it would change which consoles you have. Your app stays as it is.	ไฟล์ดาวน์โหลดนี้คือแอปทั้งหมดในไฟล์เดียว และจะเปลี่ยนเครื่องเกมที่คุณมี แอปของคุณยังเหมือนเดิม
 Android could not read the file	Android อ่านไฟล์ไม่ได้
 Android did not finish in time	Android ไม่เสร็จในเวลา
 Android does not install an older version over a newer one. Your app stays as it is.	Android ไม่ติดตั้งเวอร์ชันเก่าทับเวอร์ชันใหม่กว่า แอปของคุณยังเหมือนเดิม

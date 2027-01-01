@@ -90,8 +90,11 @@ public final class HomeFront {
     static boolean on(Context c) { return Prefs.of(c).getBoolean(ON, true); }
     static void on(Context c, boolean yes) { Prefs.of(c).edit().putBoolean(ON, yes).apply(); }
 
-    /** Whether Home has it: turned on, and this APK has a console beside Switch 1 */
-    public static boolean shows(Context c) { return on(c) && HiddenConsoles.present(c).size() > 1; }
+    /** Whether Home has it: turned on, and this app has a console beside Switch 1; always without Switch 1, whose library Home is otherwise (Pieces) */
+    public static boolean shows(Context c) {
+        List<String> here = HiddenConsoles.present(c);
+        return here.contains(AllGamesActivity.SWITCH) ? on(c) && here.size() > 1 : !here.isEmpty();
+    }
     static boolean wide(Context c) { return c.getResources().getConfiguration().screenWidthDp >= 600; }
     /** What the consoles' column takes of the screen's width, in dp */
     public static int railDp(Context c) { return shows(c) && wide(c) ? RAIL_DP : 0; }

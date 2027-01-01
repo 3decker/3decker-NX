@@ -108,7 +108,7 @@ public final class Install {
 
     /** 3DECKER-NX: throws when the app is installed in pieces (Pieces): one APK alone in their place would take the consoles out, or bring all of them back */
     public static void whole(Context c) throws Problem {
-        if (!PieceStore.full(c)) throw new Problem(Problem.Why.PIECES, String.join(", ", PieceStore.installed(c)));
+        if (PieceStore.inPieces(c)) throw new Problem(Problem.Why.PIECES, String.join(", ", PieceStore.installed(c)));
     }
 
     /** Hands the file to the installer, which then asks the player (off the UI thread); told gets its answers */

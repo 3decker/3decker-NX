@@ -48,11 +48,15 @@ public final class PieceStore {
         } catch (PackageManager.NameNotFoundException e) { return new TreeSet<>(); }
     }
 
-    /** Whether the app is the one APK with every console */
-    public static boolean full(Context c) {
+    /** Whether the app is the one APK with every console. An APK that cannot be read is an error: no step goes over it as if it were either */
+    private static boolean full(Context c) throws IOException {
         if (!installed(c).isEmpty()) return false;
         try (ZipFile z = new ZipFile(c.getApplicationInfo().sourceDir)) { return z.getEntry(MARK) == null; }
-        catch (IOException e) { return false; }   // not known: nothing is put in over it as if it were
+    }
+
+    /** Whether the app is known to be a base, with or without consoles beside it; an APK that cannot be read is taken for the full one, so that its updates go on */
+    public static boolean inPieces(Context c) {
+        try { return !full(c); } catch (IOException e) { Log.w(TAG, "the app's own APK: " + e); return false; }
     }
 
     /** Leaves the app with the consoles of want, from the files in dir. said gets a Problem, or null when it is done and the app still runs (mostly Android ends it) */

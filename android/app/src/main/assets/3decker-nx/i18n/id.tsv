@@ -3120,6 +3120,8 @@ Android needs more space to install the update. The download is kept. Free up sp
 Location	Lokasi
 Android asks once: allow 3decker-NX to install apps. The download is kept.	Android bertanya sekali: izinkan 3decker-NX memasang aplikasi. Unduhan disimpan.
 Android blocked the installation	Android memblokir pemasangan
+Your app has its consoles apart	Konsol Anda terpasang terpisah
+This download is the whole app in one file, and it would change which consoles you have. Your app stays as it is.	Unduhan ini adalah seluruh aplikasi dalam satu file dan akan mengubah konsol yang Anda miliki. Aplikasi Anda tetap seperti sekarang.
 Android could not read the file	Android tidak bisa membaca file
 Android did not finish in time	Android tidak selesai tepat waktu
 Android does not install an older version over a newer one. Your app stays as it is.	Android tidak memasang versi lama di atas yang baru. Aplikasimu tetap seperti semula.

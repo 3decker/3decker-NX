@@ -32,7 +32,7 @@ public final class PiecesTestActivity extends Activity {
         l.addView(state);
         File dir = new File(getExternalFilesDir(null), "piezas");
         dir.mkdirs();
-        boolean full = PieceStore.full(this);
+        boolean full = !PieceStore.inPieces(this);
         TreeSet<String> have = PieceStore.installed(this);
         String[] last = PieceStore.outcome(this);
         StringBuilder t = new StringBuilder(full ? "App completa" : "Base y piezas: " + (have.isEmpty() ? "ninguna" : String.join(", ", have)));

@@ -24,25 +24,26 @@ def table(text):
         c = l.split('\t')
         if len(c) != 3 or not re.fullmatch('[a-z0-9]{2,16}', c[0]) or c[0] == 'base' or c[0] in r: raise SystemExit(f'pieces.tsv line {n}: a key, a library and the files, each key once')
         pats = [p.strip() for p in c[2].split(',')]
-        if not any(fnmatch.fnmatchcase(LIB + c[1], p) for p in pats): raise SystemExit(f'pieces.tsv line {n}: {c[1]} is not among its files')
+        if not any(fnmatch.fnmatchcase(LIB + c[1], p) for p in pats if p[0] != '+'): raise SystemExit(f'pieces.tsv line {n}: {c[1]} is not among its files')
         r[c[0]] = (c[1], pats)
     return r
 
 
 def assign(names, rows, only=None):
-    """{key: [names]}, 'base' with the rest. A console whose library the APK lacks has no piece; a row's file that is not there, or is in two pieces, is an error"""
-    have, out, taken = set(names), {'base': []}, {}
+    """{key: [names]}, 'base' with the rest and with what a row marks +. A console whose library the APK lacks has no piece; a row's file that is not there, or is in two pieces, is an error"""
+    have, out, taken, both = set(names), {'base': []}, {}, set()
     for k, (lib, pats) in rows.items():
         if LIB + lib not in have or only is not None and k not in only: continue
         out[k] = []
         for p in pats:
-            got = [n for n in names if fnmatch.fnmatchcase(n, p)]
+            got = [n for n in names if fnmatch.fnmatchcase(n, p.lstrip('+'))]
             if not got: raise SystemExit(f'{k}: the APK has no {p}')
             for n in got:
-                if taken.setdefault(n, k) != k: raise SystemExit(f'{n} is in {taken[n]} and in {k}')
+                if p[0] == '+': both.add(n)
+                elif taken.setdefault(n, k) != k: raise SystemExit(f'{n} is in {taken[n]} and in {k}')
                 if n not in out[k]: out[k].append(n)
     if only is not None and only - set(out): raise SystemExit('not in the APK: ' + ', '.join(sorted(only - set(out))))
-    out['base'] = [n for n in names if n not in taken and not SIGNED.fullmatch(n)]
+    out['base'] = [n for n in names if (n not in taken or n in both) and not SIGNED.fullmatch(n)]
     return out
 
 
@@ -59,8 +60,11 @@ def needed(b):
 
 def dependencies(z, pieces):
     """A piece's library may need one of its own piece's or the base's only: the other consoles may not be there"""
-    where = {n[len(LIB):]: k for k, l in pieces.items() for n in l if n.startswith(LIB)}
-    bad = [f'{n} ({k}) needs {d} ({where[d]})' for n, k in where.items() for d in needed(z.read(LIB + n)) if d in where and where[d] not in (k, 'base')]
+    where = {}
+    for k, l in pieces.items():
+        for n in l:
+            if n.startswith(LIB): where.setdefault(n[len(LIB):], set()).add(k)
+    bad = [f'{n} ({k}) needs {d} ({", ".join(sorted(where[d]))})' for n, ks in where.items() for d in needed(z.read(LIB + n)) if d in where for k in ks if not where[d] & {k, 'base'}]
     if bad: raise SystemExit('a piece needs another:\n' + '\n'.join(bad))
 
 

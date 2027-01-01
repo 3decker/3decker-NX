@@ -3121,6 +3121,8 @@ Android needs more space to install the update. The download is kept. Free up sp
 Location	위치
 Android asks once: allow 3decker-NX to install apps. The download is kept.	Android가 한 번 물어요: 3decker-NX의 앱 설치를 허용하세요. 다운로드는 남아요.
 Android blocked the installation	Android가 설치를 차단했어요
+Your app has its consoles apart	콘솔이 따로 설치되어 있습니다
+This download is the whole app in one file, and it would change which consoles you have. Your app stays as it is.	이 다운로드는 앱 전체가 담긴 파일 하나라서, 설치하면 가지고 있는 콘솔이 바뀝니다. 앱은 지금 그대로입니다.
 Android could not read the file	Android가 파일을 읽지 못했어요
 Android did not finish in time	Android가 제시간에 끝내지 못했어요
 Android does not install an older version over a newer one. Your app stays as it is.	Android는 새 버전 위에 이전 버전을 설치하지 않아요. 앱은 그대로예요.
