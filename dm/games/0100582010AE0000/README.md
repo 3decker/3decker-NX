@@ -62,6 +62,10 @@ So the two threads wait for each other, as in the one run on a Mac that [Crysis 
 
 What would settle the rest is the main thread's stack while it yields. With `DM_STALL_DUMP` set to `10` the thread list now has it too (`stopped picture: 0x1001 guest stack`), and the log on the phone has it without any setting (both lines stay on the phone, no report carries them; `stopped picture: ... 0x1001 'main thread' ... in svc 0xb; stack:`, and `held by` for the mutex).
 
+## The compute shaders of `main` (3decker-NX)
+
+#5605 and #4846 count 1 dispatch a frame, #4254 3, and every one `0 compute` pipelines: the game's compute work never runs here. [Crysis Remastered](../0100E66010ADE000/README.md#objects-that-flicker-and-vanish-3decker-nx), the same engine, keeps its compute shader in a record of `main` that the split left out, and objects vanish without it. That this game's two (`fb377fcb356fecd1` and `c0e141172e76d38e` in `pso_manifest.tsv`) are left out for the same reason is likely, not shown: no game files here. The split now reads such records, and `remake_before 2.1.6` offers the update. Not run on a phone; whether it changes the stopped picture is not known.
+
 ## Open
 
 The host reported `nvnDeviceApplyDeferredFinalizes` at startup and [conservative rasterization](../../../peanuts-docs/reference/rendering.md#conservative-rasterization-remains-unimplemented) in the mission (`nvnCommandBufferSetConservativeRasterDilate`). Neither blocked the opening. Their effect on later rendering and resource lifetime is unknown. Later missions and iOS remain untested.
