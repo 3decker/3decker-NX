@@ -28,6 +28,13 @@ int main(void) {
     assert(vkdi_expanded_count(2, 4) == 5);
     assert(vkdi_expanded_count(2, UINT32_MAX - 1) == UINT32_MAX);
     assert(!vkdi_expanded_count(2, UINT32_MAX));
+    // 3DECKER-NX: an indirect record read before the GPU wrote it. The counts of the players' logs (Fire Emblem Warriors, Atelier Yumia, Nights of Azure 2) draw nothing
+    static const uint32_t bad[][2] = {{454696479, 454827292}, {253237015, 236394259}, {437656861, 471012122}, {404034326, 353834775}, {370414612, 387389208},
+        {3209842605u, 1}, {4279073535u, 1}, {0x10101010, 0x10101010}, {4, 454827292}, {4, UINT32_MAX}, {VKDI_IND_VERTS + 1, 1}, {1u << 20, 65}};
+    for (unsigned i = 0; i < sizeof bad / sizeof *bad; i++) assert(!vkdi_ind_sane(bad[i][0], bad[i][1]));
+    // ...and real ones do: a picture on two triangles, 262,144 particles as instances of a quad or as one list, the largest allowed
+    static const uint32_t good[][2] = {{4, 1}, {8, 1}, {12, 1}, {4, 262144}, {262144 * 4, 1}, {VKDI_IND_VERTS, 4}, {0, UINT32_MAX >> 8}, {4, 0}};
+    for (unsigned i = 0; i < sizeof good / sizeof *good; i++) assert(vkdi_ind_sane(good[i][0], good[i][1]));
     puts("t_android_draw_range: ok");
     return 0;
 }

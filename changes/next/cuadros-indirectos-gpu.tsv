@@ -1,0 +1,9 @@
+games	0100EAE003A5A000 0100F15003E64000 0100A4C023B34000
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	6708 6759 6766 6774 6814 7421 7443
+es	En algunos efectos, como los ataques especiales, la app leía cantidades imposibles, pedía varios GB de memoria y el teléfono podía dejar de dibujar y cerrar el juego. Ahora descarta esos dibujos. Puede faltar algún efecto un instante. Aún no lo hemos probado en un teléfono.
+pt	Em alguns efeitos, como os ataques especiais, o app lia quantidades impossíveis, pedia vários GB de memória e o celular podia parar de desenhar e fechar o jogo. Agora ele descarta esses desenhos. Algum efeito pode faltar por um instante. Ainda não testamos em um celular.
+en	In some effects, such as special attacks, the app read impossible amounts, asked for several GB of memory, and the phone could stop drawing and close the game. It now leaves those drawings out. An effect may be missing for an instant. Not tested on a phone yet.
+source	igawa6/peanuts-native 8503a32025 (GPL-3.0)

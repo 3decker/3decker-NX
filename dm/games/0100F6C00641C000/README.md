@@ -13,4 +13,5 @@ The profile came with no notes of its own.
 A key is the hash of a compiled shader, and these three are keys of [Hyrule Warriors: Definitive Edition](../0100AE00096EA000/README.md)'s and [Fire Emblem Warriors](../0100F15003E64000/README.md)' run-time shaders: 7 GLSL sources the engine compiles at boot with the game's own GLSLC. This game has Hyrule Warriors' very builds of the `sdk` (`ae34e75d…`) and of both `subsdk` modules (`798c30e1…`, `8e7d6d12…`, the GLSLC among them), and `3d793798a022d788` in its `main`, as the two others. The map has the same 7 `/glslc_capture/` rows, which Build saves on the phone by starting the game once.
 
 - The other 4 of the 7 were not seen in a log of this game. If it does not compile them, Build may stop and say how many are missing.
+- A pack of an app before 2.1.3 lacks them: its cover offers the update (`remake_before`).
 - The logs also say that 29 shaders of the game's files are missing from the library; which ones and why is not known.

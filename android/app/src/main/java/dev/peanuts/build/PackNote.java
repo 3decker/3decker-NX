@@ -24,6 +24,8 @@ import java.util.Map;
  *     reads the same files, so the game asked for its Quick update after every one (A.O.T. 2: Final Battle, 29 of 739). Kept as failed is.</li>
  * <li><b>addons</b>: the build's shaders step ran in an app that also looks in the add-ons a profile does not know (ShaderLibs.addonsUnlisted). Without the row
  *     {@link Prepare} makes the shaders of such a pack again when the player builds the game; with it, add-ons that hold no shader do not ask for that twice.</li>
+ * <li><b>shaders</b> version: the app version that ran the build's last shaders step (3DECKER-NX). pack.tsv's made_by is the app that ran the last step of any kind, so an
+ *     update of the code alone by a newer app hides who made the shaders. A pack without the row is from before it.</li>
  * </ul>
  * No Android class here: the JVM tests drive it.
  */
@@ -31,7 +33,7 @@ public final class PackNote {
     private PackNote() {}
 
     public static final String FILE = "peanuts-pack.tsv";
-    private static final String STALE = "stale", WITHOUT = "without", FAILED = "failed", ABSENT = "absent", ADDONS = "addons";
+    private static final String STALE = "stale", WITHOUT = "without", FAILED = "failed", ABSENT = "absent", ADDONS = "addons", SHADERS = "shaders";
 
     private static Map<String, String> read(File packDir) {
         Map<String, String> rows = new LinkedHashMap<>();
@@ -106,6 +108,33 @@ public final class PackNote {
         if (packDir == null || !packDir.isDirectory()) return;
         Map<String, String> rows = read(packDir);
         if (rows.put(ADDONS, "read") == null) write(packDir, rows);
+    }
+
+    /** 3DECKER-NX: a shaders step of this app version finished into this pack */
+    public static void shadersBy(File packDir, String app) throws IOException {
+        if (packDir == null || !packDir.isDirectory()) return;
+        Map<String, String> rows = read(packDir);
+        if (!app.equals(rows.put(SHADERS, app))) write(packDir, rows);
+    }
+
+    /**
+     * 3DECKER-NX: whether the pack lacks shaders that another app version could not make. This one's translator may (World War Z: 40 that 2.1.3 makes), so a build the
+     * player starts tries them once more; the same version would fail the same ones again (#1818)
+     */
+    public static boolean failedElsewhere(File packDir, String app) {
+        Map<String, String> rows = read(packDir);
+        return pair(rows.get(FAILED)) != null && !app.equals(rows.get(SHADERS));
+    }
+
+    /**
+     * 3DECKER-NX: whether the pack's shaders are of an app older than since, the first version that makes them right for this game (game.tsv remake_before). Without the
+     * shaders row: an app's pack (made_by) from before since, or one whose code a newer app updated while shaders went on missing (lacks). Another tool's pack is not judged
+     */
+    public static boolean shadersBefore(File packDir, String since, String madeBy, boolean lacks) {
+        if (since == null || since.isEmpty()) return false;
+        String by = read(packDir).get(SHADERS);
+        if (by != null) return dev.peanuts.CompanionFile.compareVersions(by, since) < 0;
+        return madeBy != null && madeBy.startsWith("app ") && (lacks || dev.peanuts.CompanionFile.compareVersions(madeBy.substring(4), since) < 0);
     }
 
     /** Whether the pack's shaders were made after a split that read the add-ons */
