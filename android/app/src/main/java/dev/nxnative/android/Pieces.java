@@ -18,6 +18,8 @@ final class Pieces {
     /** Switch 1's engine (one host for every game); an APK with a host for each game has no pieces */
     static boolean switch1() { return !BuildConfig.NX_GENERIC_HOST || has("libnxhost.so"); }
 
+    static final String NO_SWITCH1 = "Switch is not in your app. Add it in Settings, Installed consoles.";
+
     /** library: libNAME.so */
     static boolean has(String library) { return HAVE.computeIfAbsent(library, Pieces::find); }
 

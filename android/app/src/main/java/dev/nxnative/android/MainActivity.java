@@ -1278,7 +1278,12 @@ public final class MainActivity extends Activity {
     }
 
     /** Add game: the dump is a folder (base/, updates/) or one .nup file (NUP.md); the user says which, then the system picker opens for it */
-    void addGame() { ConsoleIntro.open(this, ConsoleIntro.SWITCH, this::addGameNow); }   // 3DECKER-NX: the first time, which files a game can be and the .nup's update
+    void addGame() {
+        if (!Pieces.switch1()) { new dev.peanuts.ui.Sheet(this).setMessage(dev.peanuts.ui.Lang.any(this, Pieces.NO_SWITCH1)).setPositiveButton(android.R.string.ok, null).show(); return; }
+        addSwitchGame();
+    }
+
+    private void addSwitchGame() { ConsoleIntro.open(this, ConsoleIntro.SWITCH, this::addGameNow); }   // 3DECKER-NX: the first time, which files a game can be and the .nup's update
 
     private void addGameNow() {
         if (!dev.nxnative.android.Compat.allFiles()) { addWithoutAccess(); return; }
