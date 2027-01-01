@@ -301,6 +301,7 @@ public final class Pack {
 
     /** 3DECKER-NX: whether the pack was made with add-ons (its aoc rows) */
     public static boolean hasAddons(File dir) throws IOException { return !read(dir).aoc.isEmpty(); }
+    public static boolean madeWithAddon(File dir, int index) throws IOException { return read(dir).aoc.containsKey(index); }   // 3DECKER-NX: the add-on of this index
 
     /** Why the game (titleId) would draw nothing with this pack folder, in one sentence; null when it has this APK's shader library built from that game's profile */
     public static String libraryProblem(File dir, String titleId) {
