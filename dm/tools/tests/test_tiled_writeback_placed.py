@@ -356,6 +356,7 @@ class PoolAsk(Base):
                                         'static _Atomic uint64_t g_lzgen', 'enum { NNEG = ', 'typedef struct { uint64_t gen; uintptr_t a, e; int join; } negent;', 'static __thread negent t_neg',
                                         'static __thread uint64_t t_neg_until', 'static const uint64_t REF_MIN', 'static uint64_t g_ref_until')]
         code += [function(src, 'place_pool'), ASK_MIDDLE, function(src, 'ref_note'), function(src, 'ref_held'), line(src, 'static int pool_need(')]
+        if 'static _Atomic int g_lk_fast;' in src: code.append(line(src, 'static _Atomic int g_lk_fast;'))   # 3DECKER-NX: DM_VK_MALI_LOOKUP, off here as in the app
         code += [function(src, f) for f in ('mtl_pool_need', 'vka_pool_need_nowait', 'pool_need')]
         self.run_cases(self.build(ASK_PRELUDE + ''.join(code) + ASK_MAIN, [tree]), ASK_CASES)
 

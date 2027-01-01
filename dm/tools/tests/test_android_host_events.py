@@ -205,6 +205,7 @@ class Save(unittest.TestCase):
                 # the Switch 2 engine also holds by a signal what still runs in game code half a second later (hle_thread.c): never a thread in host code, as a commit is, so its own
                 # weak stand-in, which does nothing, says the same here
                 late = re.search(r'^__attribute__\(\(weak\)\) void dm_guest_suspend_threads\(.*$', o, re.M)
+                late = late or re.search(r'^__attribute__\(\(weak\)\) void dm_guest_suspend_threads\(int on\);', read(tree / 'dm/host/dm.h'), re.M)   # 3DECKER-NX: the Switch 1 engine only declares it weak, and asks first
                 self.assertEqual(late is not None, 'dm_guest_suspend_threads(on' in o)
                 gs = (late[0] + '\n' if late else '') + re.search(r'^static pthread_mutex_t g_gs_mu.*$', o, re.M)[0] + '\n' + func(o, 'void dm_guest_suspend(int on) {') + func(o, 'void dm_guest_suspend_wait(void) {')
                 life = func(l, 'static void suspend_apply(const char *why) {') + func(l, 'void nxhost_lifecycle(int ev) {')

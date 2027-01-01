@@ -82,6 +82,11 @@ int nvn_sparse_since(const void *pool, uint64_t a, uint64_t n, uint64_t gen, uin
     if (pages.scenario <= WRITE_TEXELS && a == (uintptr_t)pages.im->mem + TILE) return 0;
     return pages.gen > gen || generation > stamp;
 }
+// 3DECKER-NX: DM_VK_DIRTY_LOG (off in these runs): the same answer with no run listed, and a look at a log that knows nothing
+int nvn_sparse_since_runs(const void *pool, uint64_t a, uint64_t n, uint64_t gen, uint64_t stamp, uint64_t (*runs)[2], int max, int *nrun) {
+    *nrun = -1; return nvn_sparse_since(pool, a, n, gen, stamp);
+}
+void nvn_dlog_begin(nvn_dlog_look *k) { k->n = -1; }
 static int begin_sparse_upload(void) {
     pages.count++;
     fail_rows = pages.fail == ROWS_FAIL && pages.count == pages.at;

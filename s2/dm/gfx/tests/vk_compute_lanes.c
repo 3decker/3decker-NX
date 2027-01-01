@@ -34,6 +34,7 @@ const dmsh_vk_module *vka_shlib_module(const vka_shlib *lib, const dmsh_vk_entry
 }
 #define vka_spv_exchanges(...) (assert(V.subgroup_size != 32 && V.subgroup_size != 64 && !expected_pin), vka_spv_exchanges(__VA_ARGS__))
 static unsigned expected_pin, expected_variant;
+static void ubo_vec(uint64_t key, int stage, uint32_t **w, size_t *nb) { (void)key; (void)stage; (void)w; (void)nb; }   // 3DECKER-NX: DM_VK_UBO_VEC, off (test_ubo_vec_copies.py)
 #include "plan.inc"
 
 // Only the fields the replay passes to vkCreateComputePipelines. The callback stands in for that call.

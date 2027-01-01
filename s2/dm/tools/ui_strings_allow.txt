@@ -447,6 +447,14 @@ main/java/dev/nxnative/android/Prefs.java	Follow the TV: docked while a TV or mo
 # 3DECKER-NX: its log line, never on a screen
 main/java/dev/nxnative/android/GameActivity.java	the game's own
 main/java/dev/nxnative/android/GameActivity.java	: this host cannot change it all live, the rest at the next start
+# 3DECKER-NX: Improve graphics: its choices and what each does, all given to S2Hooks.t as they are shown
+main/java/dev/nxnative/android/PicturePresetUi.java	Crisp
+main/java/dev/nxnative/android/PicturePresetUi.java	Off
+main/java/dev/nxnative/android/PicturePresetUi.java	Pretty
+main/java/dev/nxnative/android/PicturePresetUi.java	One tap changes how this game looks. Off puts everything back as you had it.
+main/java/dev/nxnative/android/PicturePresetUi.java	Firmer edges, and clearer ground and walls further away where the game allows it. It adds no detail: a game that draws its picture small still looks soft. Uses a little more of the graphics chip.
+main/java/dev/nxnative/android/PicturePresetUi.java	Smoother edges, and clearer ground and walls further away where the game allows it. Small letters get a little softer. Uses a little more of the graphics chip.
+main/java/dev/nxnative/android/PicturePresetUi.java	Applies at the next start.
 
 # For Details: what to do on a computer. The card's own text says it without the command
 main/java/dev/nxnative/android/MainActivity.java	\nOn a computer: scripts/pack_android.py --program 1, then the app's packs/

@@ -11,8 +11,8 @@ IMPORTS = {'nso_asm', 'struct', 'bisect', 'functools', 'nso_match', 'loader_cens
 OURS = ('nso_asm', 'nso_match', 'loader_census')
 CTX = {'here', 'emit', 'state', 'site', 'put', 'render_scale', 'limit_only', 'base', 'others', 'build_id',   # base, others: a MATCH_STUBS rule's matched function and its other functions
        'found', 'scratch'}   # found: what a rule's own search returned (108466f90); scratch: a stub's zeroed, writable page (64b37d2bf)
-# a profile that may import more, with the reason (none: Animal Crossing's pinned rows files are patches.tsv variant_rows now)
-EXCEPTIONS = {}
+# a profile that may import more, with the reason (Animal Crossing's pinned rows files are patches.tsv variant_rows now)
+EXCEPTIONS = {'01002B00111A2000': ({'re'}, "Hyrule Warriors: Age of Calamity: its search looks for several instruction patterns from every byte of main in one pass")}
 # a profile that uses more of the ctx, with the reason (none: Kirby's Dream Buffet's ctx.base / ctx.others are the MATCH_STUBS ctx patch_nso.py gives since 2026-12-21)
 CTX_EXCEPTIONS = {}
 

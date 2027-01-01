@@ -30,6 +30,7 @@ def pieces(host):
     d = REPO / HOSTS[host]
     draw, mem = ((d / f).read_text(encoding='utf-8') for f in ('vka_draw.c', 'vka_mem.c'))
     out = ['#include "%s"\n' % (d / 'vka_short.h').as_posix()]
+    out.append('static inline int nvn_pool_missed(uint64_t a) { (void)a; return 0; }\n')   # 3DECKER-NX: a pool not registered, which only the log asks for
     out.append(re.search(r'^static struct \{ int n, at; struct .*\} g_srt;[^\n]*\n', draw, re.M)[0])
     out += [function(draw, h) for h in (r'static void short_reset\(void\) ', r'static int short_copy\(', r'static int short_fix\(')]
     out.append(function(draw, r'static int ssbo_desc\('))
