@@ -1,0 +1,8 @@
+games	01001F5010DFA000
+kind	arreglo
+status	en prueba
+tier	todas
+es	Con un límite de FPS elegido, a veces el botón A no hacía nada en la pantalla de título y el juego se quedaba congelado al fabricar objetos. Está corregido para la versión 1.1.1, sin preparar los shaders otra vez. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».
+pt	Com um limite de FPS escolhido, às vezes o botão A não fazia nada na tela de título e o jogo congelava ao fabricar itens. Está corrigido para a versão 1.1.1, sem preparar os shaders de novo. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».
+en	With a frame rate cap selected, A sometimes did nothing on the title screen and the game froze while crafting items. Fixed for version 1.1.1, with no shaders to prepare again. We have not tested it on a phone: tell us how it goes with «Report this game».
+source	davdxpx/peanuts-kits c169e8b9 (Filip722, GPL-3.0-only)

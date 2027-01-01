@@ -1,5 +1,7 @@
 # Pokémon Legends: Arceus (`01001F5010DFA000`)
 
+> **3decker-NX, 2026-12-31:** the 60 fps timing plan is that of [peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/01001F5010DFA000) 1.2.5 (c169e8b9, by Filip722; GPL-3.0-only), not run in this app: the title screen could miss the A press and crafting could stay waiting for its message with a frame rate cap. The numbers in the sections below that name 1.2.5 are its author's, on an AYN Thor. Game owned never used the plan.
+
 Update 1.1.1 (`v262144`) over the base game, SDK 11.4.0. Game Freak's engine between Pokémon Sword's ([0100ABF008968000](../0100ABF008968000/README.md)) and the Trinity engine of Pokémon Scarlet and Legends: Z-A, on NVN, with Havok physics, Wwise sound and Pia / NPLN networking. Modules `main`, `subsdk0` (the movie module, which the profile does not load: `main` takes nothing from it the host does not supply), `subsdk1` (GLSLC) and `sdk`; the `sdk` build (`b39add63…`) is Kirby and the Forgotten Land's ([01004D300C5AE000](../01004D300C5AE000/README.md)). Started from the provisional profile the NSP script wrote from its survey (`dm/games/profile_guess.py`). Plays on the Mac at 30 fps, as on the Switch, from the first boot to free movement on the Obsidian Fieldlands beach (a short check, below). An unsigned IPA is built (4.2 GB); iOS is untested.
 
 ## What it needs
@@ -82,11 +84,15 @@ The flight update in 1.1.1 consumes a clock value in 30 Hz ticks. Counting a ful
 
 On AYN Thor (Adreno 740, Android 13, Turnip 27.0.0-R2) I aimed regular Poké Balls toward the ledge in the beach tutorial, held ZR for 1.45 seconds and left both sticks alone within each sequence. Frame generation was off. At 60 → 30 → 60 fps, the landing sparkle moved from y=386 to 353 to 387 in the original 960×540 recordings. With the change it landed at y=362, 358 and 360. Compare within each sequence because the camera was lined up again between runs. These are screen coordinates. I also caught Cyndaquil at 60 fps.
 
-The 300-frame samples ending at frames 32700 and 34500 measured 16.67 ms median (19.95 ms maximum) at 60 fps and 33.31 ms (33.77 ms maximum) at 30. Jet Balls ([#277](https://github.com/igawa6/peanuts-native/issues/277)), other thrown items and 90/120 fps remain unverified.
+The 300-frame samples ending at frames 32700 and 34500 measured 16.67 ms median (19.95 ms maximum) at 60 fps and 33.31 ms (33.77 ms maximum) at 30.
+
+With the 1.2.5 profile I tried [Jet Balls](https://github.com/igawa6/peanuts-native/issues/277) from the same spot in the Crimson Mirelands. With ZR held for 1.45 seconds and frame generation off, the ball was about two pixels higher at the 60 fps cap than at 30, both 0.9 and 1.0 seconds after the release ring in 960×540 recordings. The landing was out of view beyond the ridge. Other thrown items and sustained play at 90/120 fps remain unverified.
 
 ## Battles and cinematics
 
-In 1.1.1 the cinematic player adds two 60 Hz frames per update. A 60 fps cap doubles playback speed. The Android clock now publishes a whole-frame count at `d+0x38` for the three cinematic sites, carrying the fraction at `d+0x34`. This lets a 60 fps update move the camera by one frame, and a 30 fps update by two.
+In 1.1.1 the cinematic player normally advances two frames per update. At 60 fps that doubles playback speed. Kit 1.2.4 added a variable number of frames instead. With uneven timing the title could jump from frame 65 to 67, missing the cue at 66 that lets you press A ([#567](https://github.com/davdxpx/peanuts-kits/issues/567)).
+
+The three cinematic counters now advance through the original pairs of frames. The clock adds at most one 30 Hz tick per update to the cinematic carry at `d+0x34`, initially a quarter tick. Before removing a whole tick it publishes `floor(2 × min(sum, 1))` at `d+0x38`. Zero holds the current frame, one selects the intermediate odd frame and two advances to the next even frame. A late update can skip an intermediate frame but always lands on the original cue. At a sustained rate below 30 fps, playback slows with the battle sequence.
 
 Active battle sequences and timed script commands consume 30 Hz ticks. The same clock accumulates fractional ticks at `d+0x28` and publishes whether to advance at `d+0x2c`. Each runs at most once per update so commands are never skipped to catch up. Inactive sequences still report completion. The script engine keeps polling for inputs and battle results every update. Scripted movement uses the fractional step at `d+0x30` and leaves instant camera cuts alone. Game owned skips the plan.
 
@@ -98,9 +104,13 @@ I replayed the first Volo battle from the same save with Cyndaquil. From the cut
 
 I replayed [Kleavor’s entrance](https://github.com/igawa6/peanuts-native/issues/3093#issuecomment-7762998706) from the same save at Grandtree Arena on Thor with Turnip and frame generation off. I sampled 960×540 recordings at 20 Hz, from the first visible frame of the tree shot after the roar to black after the title. The original 105-word plan took about 24.3 s at 30 fps and 13.8 s with a 60 fps cap. At the higher cap the camera showed empty rocks and the title appeared over Kleavor’s legs. With the 301-word plan at 60 fps it took about 24.1 s. The camera followed the leap and framed Kleavor at the title. The game reached the battle tutorial. The original run dipped below 60 fps, so these are elapsed times.
 
+With the 1.2.5 profile bundled in Android dev `3086b5186177`, I replayed Irida’s battle and Kleavor’s entrance from the same save on Thor. The entrance took 24.45 s at the 30 fps cap and 23.8 s at the 60 fps cap by the same measure. The camera followed the leap and showed Kleavor behind the title in both runs.
+
 ## Dialogue, camera and held directions
 
-The message printer counts updates between groups of characters. At +0x2b31854 the 30 Hz tick now advances that counter. The game's own text speed still decides when to print. The camera's three calls to the turn-rate getter at +0x193c2c4 scale its return value by the fractional step at `d+0x30`. See [PLA Recomp’s camera and printer notes](https://github.com/MrWifi1143/LZA-Recomp/blob/ad3540dc69c937b0c1afdaa323a4f95213c34dbe/tools/patches.py#L76-L91) for the underlying timing issues.
+The message printer counts updates between groups of characters. At `+0x2b31854` the 30 Hz tick advances the counter for paced text. A zero delay at `printer+0x9d` means the game can finish the message in the current update. Waiting for the next tick here could leave the crafting screen polling forever, since the clock cannot advance until the printer returns. These messages use the original increment. The camera's three calls to the turn-rate getter at +0x193c2c4 scale its return value by the fractional step at `d+0x30`. See [PLA Recomp’s camera and printer notes](https://github.com/MrWifi1143/LZA-Recomp/blob/ad3540dc69c937b0c1afdaa323a4f95213c34dbe/tools/patches.py#L76-L91) for the underlying timing issues.
+
+On Thor with Turnip 27.0.0-R2 and Core 0.1.7, signed kit 1.2.4 stopped at the third Poké Ball in the crafting menu at 60 fps. The materials were gone but the confirmation never finished. With just the timing plan replaced on the same save copy I reached the field on the first A press and crafted 12 in a row at 60 fps and eight at 30 fps with ZeroFG ×2. I could close the menu and keep playing in both runs. I have not checked evolution or claiming lost items.
 
 The pad handler reloads its countdown when the button mask changes and when a repeat is due. Only its decrement at +0xc9ac44 uses the 30 Hz tick. The game still checks new presses and releases every update.
 
