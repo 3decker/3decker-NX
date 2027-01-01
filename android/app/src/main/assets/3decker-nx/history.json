@@ -1,6 +1,10 @@
 {
  "versions": [
   {
+   "version": "2.1.8",
+   "date": "-"
+  },
+  {
    "version": "2.1.7",
    "date": "2027-01-01"
   },
@@ -5444,6 +5448,24 @@
   }
  },
  "entries": [
+  {
+   "id": "2.1.8-turnip-bucles-sin-perder-hilos",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El código de nuestro driver Turnip deja un bucle como está cuando juntar sus vueltas haría que la GPU trabajara en menos cosas a la vez. Forma parte de una opción que viene apagada: no cambian ni el driver que trae la app ni los ajustes de ningún juego.",
+    "pt": "O código do nosso driver Turnip deixa um laço como está quando juntar as suas voltas faria a GPU trabalhar em menos coisas ao mesmo tempo. Faz parte de uma opção que vem desligada: não mudam nem o driver que vem com o app nem os ajustes de nenhum jogo.",
+    "en": "The source of our Turnip driver leaves a loop as it is when joining its passes would make the GPU work on fewer things at once. It is part of an option that is off: neither the driver that comes with the app nor any game's settings change."
+   },
+   "area": "drivers",
+   "driver": "Turnip"
+  },
   {
    "id": "2.1.7-zelda-dos-acompanantes",
    "version": "2.1.7",

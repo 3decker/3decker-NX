@@ -57,7 +57,7 @@ Then build 3decker-NX as always: `settings.gradle` includes the module when `src
   and loaded by those names (`dm/gfx/vk_android/vka_driver.c`, `dm/third_party/libadrenotools/src/driver.cpp`, `src/hook/hook_impl.cpp`).
 - **`IR3_SHADER_DEBUG=unroll2`** (`ir3-unroll2.patch`, off by default): Turnip runs two passes of a short counted loop as one block, so one fills the waits of the other;
   `unroll4` (`ir3-unroll4.patch`) runs four, where the count allows it.
-  Before a game's profile turns on `unroll4`, check its changed shaders for the wave count as well as for spills.
+  Both leave a loop as it is when unrolling it would cost the shader threads or make it spill.
   What it gains: `peanuts-docs/reference/shaders.md`, "Short sampling loops leave the GPU waiting on Turnip".
 - Its Switch 1 profiles (`dm/games/01*`), its docs (but the two tables its build reads) and its images are left out.
 - Profiles shipped without shader tables (nxnative's newer ones, as Cherry Native carries them): Prepare's full split makes the tables and the app's
