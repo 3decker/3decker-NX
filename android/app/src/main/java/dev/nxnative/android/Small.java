@@ -33,7 +33,7 @@ final class Small {
         String folders() { return key + "_folders"; }
 
         /** Its extensions as the folders' page says them (".ws, .wsc") */
-        String files() { return String.join(", ", java.util.Arrays.copyOf(ext, ext.length - 1)); }
+        String files() { return String.join(", ", java.util.Arrays.copyOf(ext, ext[ext.length - 1].equals(".zip") ? ext.length - 1 : ext.length)); }
 
         File dir(Context c) { return Gba.dir(c, key); }
 
@@ -59,8 +59,12 @@ final class Small {
 
     static boolean present() { return BuildConfig.NX_SMALL; }
 
-    /** The small consoles of this APK */
-    static List<Console> all() { return present() ? java.util.Arrays.asList(ALL) : new ArrayList<>(); }
+    /** The small consoles of this APK; and PlayStation 2, in a build asked to have it (Ps2) */
+    static List<Console> all() {
+        List<Console> l = present() ? new ArrayList<>(java.util.Arrays.asList(ALL)) : new ArrayList<>();
+        if (Ps2.present()) l.add(Ps2.ROW);
+        return l;
+    }
 
     /** The console by its key; null for any other, and in an APK without them */
     static Console of(String key) {
@@ -76,14 +80,17 @@ final class Small {
 
     private static int index(String key) {
         for (int i = 0; i < ALL.length; i++) if (ALL[i].key.equals(key)) return i;
-        return -1;
+        return Ps2.CONSOLE.equals(key) ? ALL.length : -1;
     }
 
     /** All consoles' request codes for a folder picked for one of them: this and up */
     private static final int PICK = 120;
 
     /** The console a folder was picked for (onActivityResult), or null */
-    static Console picked(int request) { return present() && request >= PICK && request < PICK + ALL.length ? ALL[request - PICK] : null; }
+    static Console picked(int request) {
+        if (Ps2.present() && request == PICK + ALL.length) return Ps2.ROW;
+        return present() && request >= PICK && request < PICK + ALL.length ? ALL[request - PICK] : null;
+    }
 
     static void pickFolder(Activity a, Console k) { Gba.pickFolder(a, PICK + index(k.key)); }
 

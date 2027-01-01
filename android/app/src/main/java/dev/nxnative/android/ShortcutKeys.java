@@ -16,9 +16,9 @@ final class ShortcutKeys {
 
     /** The consoles' keys, as AllGamesActivity and OtherGames name them */
     static final String SWITCH = "switch", SWITCH2 = "switch2", GC = "gc", WIIU = "wiiu", N3DS = "3ds", GBA = "gba", NDS = "nds", N64 = "n64", NES = "nes", SNES = "snes", SEGA = "sega", PS1 = "ps1", PSP = "psp", DC = "dc";
-    static final String WS = "ws", NGP = "ngp", LYNX = "lynx", PCE = "pce";   // 3DECKER-NX: android/smalllib (SmallFiles)
+    static final String WS = "ws", NGP = "ngp", LYNX = "lynx", PCE = "pce", PS2 = "ps2";   // 3DECKER-NX: android/smalllib (SmallFiles); android/ps2lib
     /** One of the small consoles, on the Game Boy's screen too */
-    private static boolean small(String console) { return WS.equals(console) || NGP.equals(console) || LYNX.equals(console) || PCE.equals(console); }
+    private static boolean small(String console) { return WS.equals(console) || NGP.equals(console) || LYNX.equals(console) || PCE.equals(console) || PS2.equals(console); }
     private static final String S1 = "s1-", S2 = "s2-";
 
     /** A Switch game's key: its title ID (16 hex digits), else null */
@@ -141,7 +141,7 @@ final class ShortcutKeys {
             case GC: return ":gc";
             case WIIU: return ":wiiu_emu";
             case N3DS: return ":n3ds";
-            case GBA: case NDS: case NES: case SNES: case SEGA: case PS1: case PSP: case DC: case WS: case NGP: case LYNX: case PCE: return ":retro";
+            case GBA: case NDS: case NES: case SNES: case SEGA: case PS1: case PSP: case DC: case WS: case NGP: case LYNX: case PCE: case PS2: return ":retro";
             case N64: return ":n64";
             default: return null;
         }

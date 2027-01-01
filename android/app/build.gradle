@@ -92,6 +92,9 @@ def nxPsp = nxGba && nxPspAar.isFile()
 // 3DECKER-NX: Dreamcast (Flycast), the same way (android/dclib/README.md): src/dc/java, else src/nodc/java
 def nxDcAar = new File(projectDir, '../dclib/dc-flycast.aar')
 def nxDc = nxGba && nxDcAar.isFile()
+// 3DECKER-NX: PlayStation 2 (ARMSX2), a proof that is off: an APK has it only when it is asked for (-PnxPs2=true) and its AAR is there. Its buttons are the PlayStation's (android/ps2lib/README.md)
+def nxPs2Aar = new File(projectDir, '../ps2lib/ps2-armsx2.aar')
+def nxPs2 = nxPs1 && nxPs2Aar.isFile() && providers.gradleProperty('nxPs2').getOrElse('') == 'true'
 // 3DECKER-NX: the small consoles (WonderSwan, Neo Geo Pocket, Atari Lynx, PC Engine), one AAR, the same way (android/smalllib/README.md): src/small/java, else src/nosmall/java
 def nxSmallAar = new File(projectDir, '../smalllib/small-consoles.aar')
 def nxSmall = nxGba && nxSmallAar.isFile()
@@ -585,6 +588,7 @@ android {
         buildConfigField 'boolean', 'NX_PS1', "$nxPs1"   // 3DECKER-NX: PlayStation (SwanStation on LibretroDroid) in this APK (Ps1.present)
         buildConfigField 'boolean', 'NX_PSP', "$nxPsp"   // 3DECKER-NX: PSP (PPSSPP on LibretroDroid) in this APK (Psp.present)
         buildConfigField 'boolean', 'NX_DC', "$nxDc"   // 3DECKER-NX: Dreamcast (Flycast on LibretroDroid) in this APK (Dc.present)
+        buildConfigField 'boolean', 'NX_PS2', "$nxPs2"   // 3DECKER-NX: PlayStation 2 (ARMSX2 on LibretroDroid) in this APK, off unless asked for (Ps2.present)
         buildConfigField 'boolean', 'NX_SMALL', "$nxSmall"   // 3DECKER-NX: the small consoles (android/smalllib on LibretroDroid) in this APK (Small.present)
         buildConfigField 'boolean', 'NX_TEST', "$nxTest"   // 3DECKER-NX: the test app beside the release (-PnxTest=true)
         buildConfigField 'boolean', 'NX_RELEASE', "$nxRelease"   // PEANUTS: the Peanuts Native release (adb control is off by default in it, as in a play build: Prefs.adbControl)
@@ -794,6 +798,7 @@ if (nxGba) {
         if (nxPs1) implementation files(nxPs1Aar)
         if (nxPsp) implementation files(nxPspAar)
         if (nxDc) implementation files(nxDcAar)
+        if (nxPs2) implementation files(nxPs2Aar)
         if (nxSmall) implementation files(nxSmallAar)
         implementation 'org.jetbrains.kotlin:kotlin-stdlib:2.4.0'
         implementation 'androidx.activity:activity:1.9.3'

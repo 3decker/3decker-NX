@@ -98,9 +98,9 @@ class Wired(unittest.TestCase):
 
     def test_screen_and_menu(self):
         s = screen()
-        for w in ('"libflycast_libretro_android.so"', 'if (psp || dc) view.onCreate(this); else getLifecycle().addObserver(view);', '(psp || dc) && view != null) android.os.Process.killProcess',
-                  '(ps1 || sega || dc) && loaded && view.getAvailableDisks(false) > 1', 'if ((psp || dc) && loaded) { items.add(Lang.any(this, "Frame skip"))',
-                  'if (psp || dc) view.queueEvent(() -> view.reset(false));', 'if (ps1 || psp || dc || sega', 'if (psp || dc) pspLook.run();'):
+        for w in ('"libflycast_libretro_android.so"', 'if (ownThread) view.onCreate(this); else getLifecycle().addObserver(view);', 'ownThread && view != null) android.os.Process.killProcess',
+                  '(ps1 || ps2 || sega || dc) && loaded && view.getAvailableDisks(false) > 1', 'if ((psp || dc) && loaded) { items.add(Lang.any(this, "Frame skip"))',
+                  'if (ownThread) view.queueEvent(() -> view.reset(false));', 'if (ps1 || ownThread || sega', 'ownThread = psp || dc || ps2;', 'if (ownThread) pspLook.run();'):
             self.assertIn(w, s)
         sizes = re.search(r'DC_SIZES = \{([^}]*)\}', s).group(1).count('"') // 2
         self.assertEqual(sizes, len(re.findall(r'"\dx"', re.search(r'SCALES = \{([^}]*)\}', read(NX / 'RetroLook.java')).group(1))))
