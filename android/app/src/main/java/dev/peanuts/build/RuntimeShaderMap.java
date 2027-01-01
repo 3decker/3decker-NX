@@ -180,10 +180,12 @@ public final class RuntimeShaderMap {
     static final String CUT = "cut", ENOUGH = "enough", QUIET = "quiet", LIMIT = "limit";
 
     /** &lt;work&gt;/capture-start.tsv: how the last start ended, and the finished pack: with how many of the saved programs it was made (used) and how many shaders it has (pack);
-     *  -1 before there is one. Counted, not taken from the files' times, which a changed clock or a copied pack makes wrong */
+     *  -1 before there is one. Counted, not taken from the files' times, which a changed clock or a copied pack makes wrong. closed: how many starts in a row the game ended by
+     *  itself with the same number of files (at), in the same app version (app) */
     static final class Start {
         String end = "";
-        int used = -1, pack = -1;
+        int used = -1, pack = -1, closed = 0, at = -1;
+        String app = "";
 
         static Start read(File f) {
             Start s = new Start();
@@ -194,6 +196,7 @@ public final class RuntimeShaderMap {
                     if (c[0].equals("end") && java.util.Arrays.asList(CUT, ENOUGH, QUIET, LIMIT).contains(c[1])) s.end = c[1];
                     if (c[0].equals("used")) s.used = Integer.parseInt(c[1]);
                     if (c[0].equals("pack")) s.pack = Integer.parseInt(c[1]);
+                    if (c[0].equals("closed") && c.length > 3) { s.closed = Integer.parseInt(c[1]); s.at = Integer.parseInt(c[2]); s.app = c[3]; }
                 }
             } catch (IOException | RuntimeException e) { return new Start(); }   // none yet, or not readable: nothing is known
             return s;
@@ -201,41 +204,57 @@ public final class RuntimeShaderMap {
 
         void write(File f) throws IOException {
             File tmp = new File(f.getPath() + ".tmp");
-            java.nio.file.Files.write(tmp.toPath(), ("end\t" + end + "\nused\t" + used + "\npack\t" + pack + "\n").getBytes(StandardCharsets.UTF_8));
+            java.nio.file.Files.write(tmp.toPath(), ("end\t" + end + "\nused\t" + used + "\npack\t" + pack + "\n" + (closed > 0 ? "closed\t" + closed + "\t" + at + "\t" + app + "\n" : "")).getBytes(StandardCharsets.UTF_8));
             java.nio.file.Files.move(tmp.toPath(), f.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
         }
+
+        /** The game ended by itself with have files, before the start was over */
+        void closes(int have, String version) { closed = at == have && app.equals(version) ? closed + 1 : 1; at = have; app = version; }
+
+        /** Whether another start would end the same way: the last two did. Another app version tries again */
+        boolean alwaysCloses(String version) { return end.equals(CUT) && closed >= 2 && app.equals(version); }
 
         /** Whether the finished pack, with inPack shaders, was made with all of the have files: another run of the job adds nothing */
         boolean made(boolean fed, int have, int inPack) { return fed && have > 0 && used == have && pack == inPack; }
     }
 
     static final int KEEP = 0, RERUN = 1, START = 2;
+    static final String[] NEXT = {"keep", "rerun", "start"};   // for the log
 
     /**
      * What the build does with a finished pack that lacks left run-time shaders of the map: KEEP it, RERUN the job with the have files that are there, or START the game.
      * keepsAll: the game's map does not name every program of its start ({@link #keepsAll}), so their number says nothing: only a start that ran its course has them all. One cut
      * after 4 of A.O.T. 2's 25 left 4 rows missing, as many as there were files, and counted as complete. adopted: the pack was made with the saved programs' own list. fed: the
-     * job's split reads the folder. A start that is known to have been cut is made again for any game, and one that got fewer files than are missing, as before
+     * job's split reads the folder. counted: how many programs the profile's author saw a whole start make, 0 when it does not say: as many files of an app that did not write how
+     * its start ended are taken for a whole one's. app: this app's version; a game that closed by itself twice at the same point is not started again by it, when its pack can draw.
+     * A start that is known to have been cut is made again for any game, and one that got fewer files than are missing, as before
      */
-    static int next(int left, int have, boolean keepsAll, boolean adopted, boolean fed, Start s, int inPack) {
+    static int next(int left, int have, boolean keepsAll, boolean adopted, boolean fed, Start s, int inPack, int counted, String app) {
         boolean cut = s.end.equals(CUT);
         if (left <= 0 && !(keepsAll && (have > 0 && !adopted || cut))) return KEEP;
-        if (have <= 0 || have < left || cut || keepsAll && s.end.isEmpty()) return START;
+        if (s.alwaysCloses(app) && inPack > left) return have <= 0 || s.made(fed, have, inPack) ? KEEP : RERUN;
+        if (have <= 0 || have < left || cut || keepsAll && s.end.isEmpty() && !(counted > 0 && have >= counted)) return START;
         return s.made(fed, have, inPack) ? KEEP : RERUN;
     }
     // 3DECKER-NX end
 
     /** 3DECKER-NX: the profile's glslc_keep_all row (game.tsv): the library also takes the programs the game compiled at its start that its map does not name (ShaderLibs.addsRuntime) */
-    static boolean keepsAll(InputStream tools, String titleId) throws IOException {
+    static boolean keepsAll(InputStream tools, String titleId) throws IOException { return keepAll(tools, titleId) >= 0; }
+
+    /** That row's count of the programs of a whole start, 0 when it has none; -1: no such row */
+    static int keepAll(InputStream tools, String titleId) throws IOException {
         try (ZipInputStream zip = new ZipInputStream(tools)) {
             for (ZipEntry e; (e = zip.getNextEntry()) != null; ) {
                 if (!e.getName().equals("dm/games/" + titleId + "/game.tsv")) continue;
                 BufferedReader r = new BufferedReader(new InputStreamReader(zip, StandardCharsets.UTF_8));
-                for (String line; (line = r.readLine()) != null; ) if (line.trim().equals("glslc_keep_all\t1")) return true;
-                return false;
+                for (String line; (line = r.readLine()) != null; ) {
+                    String[] c = line.trim().split("\t");
+                    if (c.length > 1 && c[0].equals("glslc_keep_all") && c[1].equals("1")) return c.length > 2 && c[2].matches("\\d{1,5}") ? Integer.parseInt(c[2]) : 0;
+                }
+                return -1;
             }
         }
-        return false;
+        return -1;
     }
     // PEANUTS end
 

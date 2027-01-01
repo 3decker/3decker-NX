@@ -85,6 +85,7 @@ public final class BuildService extends Service {
     // The game's build log (BuildLog, Share build log): what this run did, in <app files>/build-logs/<title ID>.log beside logcat
     private volatile String logId;
     private int notInFiles;    // 3DECKER-NX: of a game that makes shaders while it runs: those of its files that its pack lacks
+    private boolean startCloses;   // 3DECKER-NX: the same, twice at the same point: this app version does not start the game for it again
     private boolean startCut;  // 3DECKER-NX: the start that saves those was cut short: its pack may lack some that no list counts
     private int notCaptured;   // PEANUTS: run-time shaders the capture start did not reach, left out of this build's pack (stepRuntimeShaders)
     private long runStart;
@@ -585,7 +586,7 @@ public final class BuildService extends Service {
     private void logStart(BuildRequest r) {
         runStart = System.currentTimeMillis();
         notCaptured = notInFiles = 0;   // PEANUTS
-        startCut = false;
+        startCut = startCloses = false;
         logKey = "";
         logBucket = -1;
         log(BuildLog.START + "build of " + name + " (" + r.titleId + "), " + Upstream.buildTag(this) + ", engine " + dev.nxnative.android.BuildConfig.NX_PACK_ENGINE
@@ -626,6 +627,7 @@ public final class BuildService extends Service {
     /** 3DECKER-NX: the part of it that is only for the screen: the log's last line goes with a report, and this is nothing a report carried before (logEnd) */
     private String leftOutHere() {
         return (startCut ? " Its start was cut short, so some of its shaders may be missing. Tap Prepare again to make the rest." : "")
+                + (startCloses ? " The game closes by itself while its shaders are collected, so some may be missing. Preparing it again would end the same way; the next app version tries once more." : "")
                 + (notInFiles > 0 ? String.format(Locale.ROOT, " %,d of its shaders were not found in its game files. If its screen stays black, please send a report.", notInFiles) : "");
     }
 
@@ -1246,11 +1248,12 @@ public final class BuildService extends Service {
         // 3DECKER-NX begin: the game is started and the job run again only for shaders that could give. Those of the game files were counted too, so a game that lacks some
         // (A.O.T. 2: 29) went through both at every build, and failed when they changed nothing (#7661)
         int runtimeNeed = RuntimeShaders.missingInPack(this, r.titleId, pack), before = RuntimeShaders.captured(RuntimeShaders.captureDir(work));   // captures an earlier build already made
-        boolean all = RuntimeShaders.keepsAll(this, r.titleId);
+        int counted = RuntimeShaders.keepAll(this, r.titleId);
+        boolean all = counted >= 0;
         RuntimeShaderMap.Start last = RuntimeShaderMap.Start.read(RuntimeShaders.startFile(work));
-        int next = RuntimeShaderMap.next(runtimeNeed, before, all, Upstream.packFromDumpTables(pack, r.titleId), RuntimeShaders.fed(work, jobFile), last, RuntimeShaders.inPack(pack));
-        log("capture start: " + runtimeNeed + " of the list missing, " + before + " programs saved, the last start " + (last.end.isEmpty() ? "not known" : last.end) + ": "
-                + (next == RuntimeShaderMap.KEEP ? "nothing to add" : next == RuntimeShaderMap.RERUN ? "the job runs again with them" : "the game is started"));
+        int next = RuntimeShaderMap.next(runtimeNeed, before, all, Upstream.packFromDumpTables(pack, r.titleId), RuntimeShaders.fed(work, jobFile), last, RuntimeShaders.inPack(pack),
+                counted, dev.nxnative.android.BuildConfig.VERSION_NAME);
+        log("capture start: " + runtimeNeed + " of the list missing, " + before + " programs saved, the last start [" + last.end + "], next: " + RuntimeShaderMap.NEXT[next]);
         if (next == RuntimeShaderMap.KEEP) return keptPack(r, work, jobFile, pack, runtimeNeed);
         need = Math.max(need, runtimeNeed);
         if (last.end.equals(RuntimeShaderMap.CUT)) need = Math.max(need, before + runtimeNeed);   // the files of the start that was cut do not count for this one
@@ -1268,9 +1271,8 @@ public final class BuildService extends Service {
             if (cancelled) throw new IOException("Build cancelled.");
             if (!enough && RuntimeShaders.captured(RuntimeShaders.captureDir(work)) == 0 && RuntimeShaders.inPack(pack) > 0) {
                 for (String l : RuntimeShaders.lastWords(this, r.titleId)) log("  game: " + l);
-                notCaptured = all ? runtimeNeed : need;
                 log("runtime shaders: " + name + " made none in two starts; the pack is kept with the shaders of the game files");
-                return pack;
+                return keptPack(r, work, jobFile, pack, runtimeNeed);   // 3DECKER-NX: with what it lacks
             }
         }
         if (!enough) {
@@ -1299,8 +1301,11 @@ public final class BuildService extends Service {
     private File keptPack(BuildRequest r, File work, File jobFile, File pack, int runtimeLeft) {
         notCaptured = runtimeLeft;
         notInFiles = RuntimeShaders.missingFromFiles(this, r.titleId, pack, jobFile);
-        startCut = (runtimeLeft > 0 || RuntimeShaders.keepsAll(this, r.titleId)) && RuntimeShaderMap.Start.read(RuntimeShaders.startFile(work)).end.equals(RuntimeShaderMap.CUT);
-        log("capture start: the pack lacks " + runtimeLeft + " of the run-time list and " + notInFiles + " of the game files" + (startCut ? "; the start was cut short" : ""));
+        RuntimeShaderMap.Start s = RuntimeShaderMap.Start.read(RuntimeShaders.startFile(work));
+        boolean cut = (runtimeLeft > 0 || RuntimeShaders.keepAll(this, r.titleId) >= 0) && s.end.equals(RuntimeShaderMap.CUT);
+        startCloses = cut && s.alwaysCloses(dev.nxnative.android.BuildConfig.VERSION_NAME);
+        startCut = cut && !startCloses;
+        log("capture start: the pack lacks " + runtimeLeft + " of the run-time list and " + notInFiles + " of the game files; its start [" + s.end + "], closed " + s.closed);
         return pack;
     }
 

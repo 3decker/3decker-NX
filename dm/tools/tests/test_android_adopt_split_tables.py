@@ -152,7 +152,7 @@ class Adopt(unittest.TestCase):
         row = lambda key, source: f'ps_0.bin\t0\tps\t{key}\t{source}\n'   # noqa: E731
         made, other = row('00000000000000c1', '/glslc_capture/1.glslc#GLSLC@0x0'), row('00000000000000c2', '/glslc_capture/2.glslc#GLSLC@0x0')
         more = row('00000000000000c3', '/glslc_capture/3.glslc#GLSLC@0x0')
-        keep = self.folder('k1', game=game + 'glslc_keep_all\t1\n', shader_map=ROWS + row('00000000000000cc', '/y') + made + other)
+        keep = self.folder('k1', game=game + 'glslc_keep_all\t1\t25\n', shader_map=ROWS + row('00000000000000cc', '/y') + made + other)
         plain = self.folder('k2', game=game, shader_map=(keep / 'shader_map.tsv').read_text(encoding='utf-8'))
         now = lambda p: {f.name: f.read_bytes() for f in p.iterdir()}   # noqa: E731
         own = now(keep)

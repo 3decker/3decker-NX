@@ -49,10 +49,11 @@ public final class RuntimeShaderMapTest {
     public static void main(String[] args) throws Exception {
         try {
             if (args.length == 5 && args[0].equals("still-missing")) System.out.println(RuntimeShaderMap.stillMissing(Integer.parseInt(args[1]), Integer.parseInt(args[2]), Integer.parseInt(args[3]), Integer.parseInt(args[4])));   // PEANUTS
-            else if (args.length == 9 && args[0].equals("next")) {   // 3DECKER-NX: the record is written and read back, as from one build to the next
+            else if (args.length >= 9 && args[0].equals("next")) {   // 3DECKER-NX: the record is written and read back, as from one build to the next
                 RuntimeShaderMap.Start s = new RuntimeShaderMap.Start(); s.end = args[6].equals("-") ? "" : args[6]; s.used = Integer.parseInt(args[7]); s.pack = 2000;
+                for (int i = args.length > 10 ? Integer.parseInt(args[10]) : 0; i > 0; i--) s.closes(Integer.parseInt(args[2]), args[11]);
                 File f = File.createTempFile("start", ".tsv"); s.write(f); s = RuntimeShaderMap.Start.read(f); f.delete();
-                System.out.println(new String[] {"keep", "rerun", "start"}[RuntimeShaderMap.next(Integer.parseInt(args[1]), Integer.parseInt(args[2]), Boolean.parseBoolean(args[3]), Boolean.parseBoolean(args[4]), Boolean.parseBoolean(args[5]), s, Integer.parseInt(args[8]))]);
+                System.out.println(new String[] {"keep", "rerun", "start"}[RuntimeShaderMap.next(Integer.parseInt(args[1]), Integer.parseInt(args[2]), Boolean.parseBoolean(args[3]), Boolean.parseBoolean(args[4]), Boolean.parseBoolean(args[5]), s, Integer.parseInt(args[8]), args.length > 9 ? Integer.parseInt(args[9]) : 0, "2.1.6")]);
             }
             else if (args.length == 5 && args[4].equals("not-found")) System.out.println(RuntimeShaderMap.missingStatic(new FileInputStream(args[0]), args[1], new File(args[2]), null, args[3].equals("-") ? null : new File(args[3])));   // 3DECKER-NX
             else if (args.length == 3 && args[2].equals("keeps-all")) System.out.println(RuntimeShaderMap.keepsAll(new FileInputStream(args[0]), args[1]));   // 3DECKER-NX
@@ -150,7 +151,18 @@ public final class RuntimeShaderMapTest {
                                 ((3, 28, 'false', 'false', 'true', 'limit', 28, 2000), 'keep', 'and once'),
                                 ((3, 28, 'false', 'false', 'true', 'cut', 28, 2000), 'start', 'it was cut'),
                                 ((8, 1, 'false', 'false', 'true', 'limit', 1, 2000), 'start', 'fewer files than are missing: as before'),
-                                ((7, 0, 'true', 'false', 'false', '-', -1, 2000), 'start', 'the first build')):
+                                ((7, 0, 'true', 'false', 'false', '-', -1, 2000), 'start', 'the first build'),
+                                # the count of a whole start (glslc_keep_all's second value), then how many times the game closed by itself there and in which app
+                                ((1, 25, 'true', 'false', 'true', '-', -1, 2000, 25), 'rerun', 'an older app saved all 25: no other start'),
+                                ((1, 24, 'true', 'false', 'true', '-', -1, 2000, 25), 'start', 'and not all'),
+                                ((1, 25, 'true', 'false', 'true', 'cut', 25, 2000, 25), 'start', 'known to be cut: the count is of one phone'),
+                                ((3, 8, 'true', 'true', 'true', 'cut', 8, 2000, 25, 1, '2.1.6'), 'start', 'closed once'),
+                                ((3, 8, 'true', 'true', 'true', 'cut', 8, 2000, 25, 2, '2.1.6'), 'keep', 'twice at the same point'),
+                                ((3, 8, 'true', 'true', 'true', 'cut', 5, 2000, 25, 2, '2.1.6'), 'rerun', 'twice, with files the pack was not made with'),
+                                ((3, 8, 'true', 'true', 'true', 'cut', 8, 2000, 25, 2, '2.1.5'), 'start', 'in another app version'),
+                                ((7, 0, 'true', 'false', 'false', 'cut', -1, 2000, 25, 2, '2.1.6'), 'keep', 'twice without any'),
+                                ((43, 1, 'false', 'false', 'true', 'cut', 1, 1, 0, 2, '2.1.6'), 'start', 'a pack that can draw nothing is never left so'),
+                                ((8, 1, 'false', 'false', 'true', 'cut', 1, 2000, 0, 2, '2.1.6'), 'keep', 'another game')):
             self.assertEqual(self.java('next', *args), want, why)
 
     def test_a_shader_that_could_not_be_made_is_not_one_the_files_lack(self):   # 3DECKER-NX
@@ -180,9 +192,13 @@ public final class RuntimeShaderMapTest {
         self.assertIn('if (all) need = RuntimeShaders.ALL;', step, 'the 7th file of any kind does not end the start')
         self.assertLess(step.index('.made(RuntimeShaders.fed(work, jobFile)'), step.index('RuntimeShaders.rerun(work, jobFile, all && '), 'a start that gave nothing new makes no second job')
         self.assertLess(step.index('RuntimeShaders.rerun('), step.index('RuntimeShaders.made(work, rebuilt);'))
-        self.assertEqual(step.count('return keptPack('), 3, 'a kept pack says what it lacks')
+        self.assertEqual(step.count('return keptPack('), 4, 'a kept pack says what it lacks')
         self.assertIn('notCaptured = notInFiles = 0;', src)
         self.assertIn('if (anyway) o.put("try_anyway", true);', (REPO / 'android/app/src/main/java/dev/peanuts/build/RuntimeShaders.java').read_text(encoding='utf-8'))
+        none = step[step.index('made none in two starts'):]
+        self.assertTrue(none[none.index('\n'):].lstrip().startswith('return keptPack(r, work, jobFile, pack, runtimeNeed);'), 'two starts without any: what is missing, and that they were cut')
+        self.assertIn('The game closes by itself while its shaders are collected', src)
+        self.assertIn('startCut = cut && !startCloses;', src)
         self.assertIn('Its start was cut short, so some of its shaders may be missing. Tap Prepare again to make the rest.', src)
         self.assertIn('of its shaders were not found in its game files. If its screen stays black, please send a report.', src)
 

@@ -22,6 +22,7 @@ import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.*;
+class BC { static final String VERSION_NAME = "2.1.6"; }
 public class CaptureWaitTest {
     static final String TAG = "t";
     static final long START_MS = 30_000;
@@ -89,11 +90,25 @@ public class CaptureWaitTest {
         settle = false; enough = 2; run(100, NEVER, 20_000, null); is(how, "enough");
         enough = 9; run(100, NEVER, 20_000, null); is(how, "limit");
         run(100, 40_000, 20_000, null); is(how, "cut");
-        run(100, 850, NEVER, "why"); is(how, "cut"); run(NEVER, NEVER, NEVER, null); is(how, "cut");
+        run(100, 850, NEVER, "why"); is(how, "cut"); if (RuntimeShaderMap.Start.read(new File(dir.getParentFile(), "capture-start.tsv")).closed != 0) throw new AssertionError("a reason is not a close"); run(NEVER, NEVER, NEVER, null); is(how, "cut");
         // 3DECKER-NX: a game whose every program is kept (A.O.T. 2): no number of files and no pause ends its start, only its time
         enough = ALL;
         is(run(100, NEVER, 20_000, null), "151 s: true"); is(how, "limit");
         is(run(100, 40_000, 20_000, null), "40 s: false"); is(how, "cut");   // the game ended 20 s after its last one
+        // 3DECKER-NX: how often the game closed by itself at the same number of files; a start the build stopped is none of those
+        Path rec = new File(dir.getParentFile(), "capture-start.tsv").toPath(); File w = dir.getParentFile();
+        for (int i = 1; i <= 2; i++) {
+            now = 1000; starts = 1100; ends = 41_000; shaderAt = 21_000; started = killed = false; final int k = i;
+            new CaptureWaitTest().capture("0100", w, new File("g"), new File("p"), enough, settle, (p, d) -> {}, () -> false);
+            if (RuntimeShaderMap.Start.read(rec.toFile()).closed != k + 1 || !RuntimeShaderMap.Start.read(rec.toFile()).alwaysCloses("2.1.6") || RuntimeShaderMap.Start.read(rec.toFile()).alwaysCloses("2.1.7")) throw new AssertionError("closed " + i);
+        }
+        now = 1000; starts = 1100; ends = NEVER; started = killed = false;
+        new CaptureWaitTest().capture("0100", w, new File("g"), new File("p"), enough, settle, (p, d) -> {}, () -> now > 5_000);
+        is(RuntimeShaderMap.Start.read(rec.toFile()).end + " " + RuntimeShaderMap.Start.read(rec.toFile()).closed, "cut 3");
+        // 3DECKER-NX: a full disk: the end of the start before this one goes
+        RuntimeShaderMap.Start old = new RuntimeShaderMap.Start(); old.end = "limit"; old.write(rec.toFile());
+        new File(rec + ".tmp").mkdir(); new File(rec + ".tmp", "x").mkdir();
+        ends(w, "cut", null); is(RuntimeShaderMap.Start.read(rec.toFile()).end, ""); new File(rec + ".tmp", "x").delete(); new File(rec + ".tmp").delete();
         first = 20;
         is(run(100, NEVER, 60_000, null), "151 s: true"); is(how, "limit");   // the next start, with the 20 of the one that was cut
         is(run(100, NEVER, NEVER, null), "151 s: true"); is(how, "limit");   // and with none new
@@ -110,7 +125,7 @@ class ShaderCaptureWait(unittest.TestCase):
         words = cut(sc, '    private static final String NOT_READY', '    static File error(File dir)') + '    static File error(File dir) { return new File(dir, "capture-error.txt"); }\n'
         captured = cut(rs, '    static File captureDir(File work)', '    /**\n     * Captures the game')
         captured += cut(rs, '    /** 3DECKER-NX: RuntimeShaderMap.Start\'s file */', '    static File captureDir(File work)')
-        capture = cut(rs, '    boolean capture(String titleId', '    /** Points the packer')
+        capture = cut(rs, '    boolean capture(String titleId', '    /** Points the packer').replace('dev.nxnative.android.BuildConfig', 'BC')
         rm = (BUILD / 'RuntimeShaderMap.java').read_text(encoding='utf-8')
         waits = cut(rm, '    static final long SETTLE_MS', '    // PEANUTS begin: shaders still missing after') \
             + cut(rm, '    static final String CUT = ', '    static final int KEEP = 0')

@@ -569,7 +569,7 @@ final class ShaderLibs {
         return !more.isEmpty() && addonKeys(found).containsAll(more) && mayLack(profile, version).containsAll(lacked);
     }
 
-    /** game.tsv's row for {@link #addsRuntime} */
+    /** game.tsv's row for {@link #addsRuntime}; a count may follow it (RuntimeShaderMap.keepAll) */
     static final String KEEP_ALL = "glslc_keep_all\t1";
 
     /**
@@ -579,7 +579,7 @@ final class ShaderLibs {
      */
     private static boolean addsRuntime(File profile, File found, long version, boolean anyway) throws IOException {
         boolean asked = false;
-        for (String l : Files.readAllLines(new File(profile, "game.tsv").toPath(), StandardCharsets.UTF_8)) asked |= l.trim().equals(KEEP_ALL);
+        for (String l : Files.readAllLines(new File(profile, "game.tsv").toPath(), StandardCharsets.UTF_8)) asked |= (l.trim() + "\t").startsWith(KEEP_ALL + "\t");
         if (!asked) return false;
         File map = new File(profile, "shader_map.tsv");
         Set<String> own = mapKeys(map), more = mapKeys(found), lacked = new HashSet<>(own);

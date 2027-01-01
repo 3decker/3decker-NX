@@ -106,10 +106,10 @@ final class RuntimeShaders {
         catch (IOException e) { return false; }
     }
 
-    /** 3DECKER-NX: RuntimeShaderMap.keepsAll, false for an APK without the profile */
-    static boolean keepsAll(Context c, String titleId) {
-        try { return RuntimeShaderMap.keepsAll(Kits.tables(c, titleId), titleId); }
-        catch (IOException e) { Log.w(TAG, "capture start: glslc_keep_all not read"); return false; }
+    /** 3DECKER-NX: RuntimeShaderMap.keepAll, -1 for an APK without the profile */
+    static int keepAll(Context c, String titleId) {
+        try { return RuntimeShaderMap.keepAll(Kits.tables(c, titleId), titleId); }
+        catch (IOException e) { Log.w(TAG, "capture start: glslc_keep_all not read"); return -1; }
     }
 
     /** 3DECKER-NX: the shaders of the game files that the pack lacks because the job's split did not find them, by this app's list; 0 when it cannot be told. Without the split's list
@@ -152,10 +152,16 @@ final class RuntimeShaders {
      *  pause says nothing either: one that ended in it would count as complete */
     static final int ALL = Integer.MAX_VALUE;
 
-    private static void ends(File work, String how) {
+    /** app: the app's version when the game ended by itself, else null. A full disk leaves no file: how the start before this one ended must not stand for this one */
+    private static void ends(File work, String how, String app) {
         RuntimeShaderMap.Start s = RuntimeShaderMap.Start.read(startFile(work));
         s.end = how;
-        try { s.write(startFile(work)); } catch (IOException e) { Log.w(TAG, "capture start: its end is not written"); }
+        if (app != null) s.closes(captured(captureDir(work)), app);
+        else if (!how.equals(RuntimeShaderMap.CUT)) s.closed = 0;
+        try { s.write(startFile(work)); } catch (IOException e) {
+            startFile(work).delete(); new File(startFile(work).getPath() + ".tmp").delete();
+            Log.w(TAG, "capture start: its end is not written");
+        }
     }
 
     /** 3DECKER-NX: settle: need is the author's number, not a count of a map's rows: the start also ends once no output came for a while (RuntimeShaderMap.settled) */
@@ -168,7 +174,8 @@ final class RuntimeShaders {
         File save = new File(work, "shader-capture-save");
         String end = RuntimeShaderMap.CUT;   // 3DECKER-NX: until the start is over by itself; written before it too, for an app that Android ends meanwhile
         boolean whole = need == ALL;
-        ends(work, end);
+        ends(work, end, null);
+        boolean closed = false;   // 3DECKER-NX: the game ended by itself
         Files.deleteIfExists(ShaderCapture.error(dir).toPath());
         try {
             p.on(0, "Finishing graphics setup");
@@ -198,12 +205,12 @@ final class RuntimeShaders {
                 }
                 // 3DECKER-NX: the game's side said why it cannot start, or its process was over before this look: neither is a start that is still to come, and waiting
                 // 30 s for one lost the reason ("could not start the game"). Peanuts Native #3697 (thehobbit85, GPL-3.0)
-                if (ShaderCapture.error(dir).isFile()) break;
+                if (ShaderCapture.error(dir).isFile()) break;   // not counted as closed: the player can mend the reason it gives (another driver), and is told it each time
                 if (!seen) seen = ended(began);
                 long t = SystemClock.elapsedRealtime() - t0;
-                if (seen && !alive) { Log.w(TAG, "capture: the game ended with " + have + " of " + (whole ? "all" : need)); break; }
+                if (seen && !alive) { closed = true; if (whole) Log.w(TAG, "capture start: the game ended with " + have); else Log.w(TAG, "capture: the game ended with " + have + " of " + need); break; }
                 if (!seen && t > START_MS) throw new IOException("Finishing graphics setup could not start the game. " + Prepare.RETRY_SHARE);
-                if (t > limit) { end = RuntimeShaderMap.LIMIT; Log.w(TAG, "capture: " + have + " of " + (whole ? "all" : need) + " after " + t / 1000 + " s"); break; }
+                if (t > limit) { end = RuntimeShaderMap.LIMIT; if (whole) Log.w(TAG, "capture start: " + have + " in all its time"); else Log.w(TAG, "capture: " + have + " of " + need + " after " + t / 1000 + " s"); break; }
                 if (whole) p.on((int) Math.min(95, 5 + t * 90 / limit), String.format(java.util.Locale.ROOT, "Finishing graphics setup: %,d", have));
                 else p.on((int) Math.min(95, 5 + have * 90L / Math.max(1, need)), String.format(java.util.Locale.ROOT, "Finishing graphics setup: %,d of %,d", have, need));
             }
@@ -211,7 +218,7 @@ final class RuntimeShaders {
             endGame();   // also on cancellation, a start failure or timeout
         }
         File error = ShaderCapture.error(dir);
-        ends(work, error.isFile() ? RuntimeShaderMap.CUT : end);
+        ends(work, error.isFile() ? RuntimeShaderMap.CUT : end, closed && !error.isFile() ? dev.nxnative.android.BuildConfig.VERSION_NAME : null);
         if (error.isFile()) throw new IOException(ShaderCapture.failed(new String(Files.readAllBytes(error.toPath()), StandardCharsets.UTF_8)));
         return whole ? !end.equals(RuntimeShaderMap.CUT) && captured(dir) > 0 : captured(dir) >= need;
     }

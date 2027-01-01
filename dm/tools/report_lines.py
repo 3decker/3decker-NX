@@ -67,7 +67,7 @@ SAME_HEADS = ('GPU hang: gate %llu (submission %llu) pending: ', 'sf: the game c
 OWN_KINDS = ('a pass reopened on the same targets ', 'render passes split for a mesh draw, per frame, ', 'dispatches not run up to frame ', '; draws left out by a render condition ', '%s a shader with no key from ', 'missing shader ',
              '%#llx (in no module)', 'write that never ended: ', 'hid service: ', 'sf: hid ')
 # the same for lines of the Switch 1 engine alone (sticks, parts)
-OWN_KINDS1 = ('input: sticks', 'render conditions per frame: ', 'texture serial %llu %ux%u format %#x (%u levels) begins where serial ')
+OWN_KINDS1 = ('input: sticks', 'render conditions per frame: ', 'texture serial %llu %ux%u format %#x (%u levels) begins where serial ', 'pool slots at once: ', 'pool read of a null slot: ')
 
 # What writes the build log and the steps' logs. The tools as the app packs them (android/app/build.gradle, tools.zip), less the ones that only a PC runs
 TOOLS = re.compile(r'(?:s2/)?(?:scripts/[^/]+|dm/tools/(?!report_lines|docs_patches|env_switches)[^/]+|dm/games/(?:[^/]+/)?[^/]+|dm/gfx/tools/[^/]+|dm/peanuts/(?:[^/]+/)*[^/]+)\.py|(?:s2/)?android/app/src/(?:main|ondevice)/.+\.java')

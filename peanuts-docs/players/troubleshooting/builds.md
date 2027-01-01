@@ -165,6 +165,8 @@ A ready game's message can end "… of the shaders it makes while it runs were n
 
 When it says "Its start was cut short, so some of its shaders may be missing", the game closed or was closed while the shaders were collected. Tap **Prepare again** and leave the game alone until it closes by itself.
 
+When it says "The game closes by itself while its shaders are collected", it did so twice at the same point, and preparing it again would end the same way. The next app version tries once more.
+
 ## "Building … needs its build kit"
 
 A game's build kit holds its shader list and fixes. The app downloads it from its releases on GitHub to build the game, and keeps it. When it cannot, nothing is started.
