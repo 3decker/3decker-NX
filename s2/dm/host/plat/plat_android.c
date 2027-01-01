@@ -16,6 +16,7 @@
 #include "plat_guestmap.h"
 #include <sys/resource.h>
 #include <sys/stat.h>
+#include <sys/statvfs.h>
 #include <sys/syscall.h>
 #include <sys/system_properties.h>
 #include <sys/uio.h>
@@ -498,7 +499,22 @@ int plat_clone_tree(const char *from, const char *to) {
     errno = e; return r;
 }
 // ---- A Commit that copies only what changed ----
-// A full copy writes and syncs every file of the save at each Commit. Where the new version only adds and changes files, .new needs to hold just those: the journal's stage 2
+// A full copy writes and syncs every file of the save at each Commit.
+// Where two folders can be exchanged in one step (the app's own storage) that stays the swap, and .new has to be a whole save, all of it on the storage. A hard link for what did not
+// change is refused there (Android's policy gives apps no "link"), and a fresh copy has to be synced like any other. But the version the last exchange took out is whole and on the
+// storage already: hle_fs.c keeps it as the next .new, and plat_tree_update writes into it only what differs. Nothing reads it, so a stop in the middle costs nothing
+static int swap_rm_tree(const char *p), swap_sync_cb(const char *p, const struct stat *st, int f, struct FTW *w);
+uint64_t plat_room(const char *p) { struct statvfs v; return statvfs(p, &v) ? 0 : (uint64_t)v.f_bavail * v.f_frsize; }
+int plat_can_exchange(const char *b, const char *tmp) {   // (the host's save lock is held)
+    static struct { dev_t dev; int can; } seen[8]; static int n; struct stat st; if (stat(b, &st)) return 0;
+    for (int i = 0; i < n; i++) if (seen[i].dev == st.st_dev) return seen[i].can;
+    char x[1300], y[1300]; if (snprintf(x, sizeof x, "%s/a", tmp) >= (int)sizeof x || snprintf(y, sizeof y, "%s/b", tmp) >= (int)sizeof y || mkdir(tmp, 0700)) return 0;
+    const int made = !mkdir(x, 0700) && !mkdir(y, 0700), can = made && !syscall(SYS_renameat2, AT_FDCWD, x, AT_FDCWD, y, 2 /* RENAME_EXCHANGE */);
+    rmdir(x); rmdir(y); rmdir(tmp);
+    if (made && n < 8) { seen[n].dev = st.st_dev; seen[n++].can = can; }   // (folders that could not be made say nothing of the volume)
+    return can;
+}
+// Elsewhere (shared storage, an SD card) a save is changed file by file. Where the new version only adds and changes files, .new needs to hold just those: the journal's stage 2
 // (.pend2: move a's files over b's) alone makes b the new version, and what .new lacks stays. So .pend2 is written with no .pend1 before it. Every version of the host and of the
 // launcher (SaveStore.java) has always finished such a journal the same way, so the format is the same and an older version may finish it. Stage 1 (.pend1) would take what .new
 // lacks for deleted: a change that deletes something, or that stage 2 does not make, gets the full copy and plat_rename_swap
@@ -593,12 +609,38 @@ static int delta_put(const char *from, const char *to, const char *rel) {   // o
     if (copy_file(pf, pt, &st)) return -1;
     copy_xattrs(pf, pt); return 0;
 }
+static int tree_sync(const char *p) { return nftw(p, swap_sync_cb, 16, FTW_DEPTH | FTW_PHYS) ? -1 : 0; }
+int plat_tree_update(const char *from, const char *to, int sync) {
+    name_list nf = {0}, nt = {0}; int r = names_load(from, &nf) || names_load(to, &nt) ? -1 : 0, changed = 0; char pf[1300], pt[1300]; struct stat sf, st;
+    for (size_t i = 0; !r && i < nt.n; i++) if (!names_has(&nf, nt.v[i])) {   // first, so that a name in another case is free
+        if (snprintf(pt, sizeof pt, "%s/%s", to, nt.v[i]) >= (int)sizeof pt) { errno = ENAMETOOLONG; r = -1; } else r = swap_rm_tree(pt) ? -1 : 0;
+        changed = 1;
+    }
+    for (size_t i = 0; !r && i < nf.n; i++) {
+        if (snprintf(pf, sizeof pf, "%s/%s", from, nf.v[i]) >= (int)sizeof pf || snprintf(pt, sizeof pt, "%s/%s", to, nf.v[i]) >= (int)sizeof pt) { errno = ENAMETOOLONG; r = -1; break; }
+        if (lstat(pf, &sf)) { r = -1; break; }
+        if (names_has(&nt, nf.v[i])) {
+            if (lstat(pt, &st)) { r = -1; break; }
+            const int meta = (sf.st_mode & S_IFMT) == (st.st_mode & S_IFMT) && (sf.st_mode & 07777) == (st.st_mode & 07777) && attrs_same(pf, pt);
+            if (meta && S_ISDIR(sf.st_mode)) { r = plat_tree_update(pf, pt, sync); continue; }
+            if (meta && S_ISREG(sf.st_mode) && sf.st_size == st.st_size && bytes_same(pf, pt) == 1) {
+                struct timespec t[2] = {sf.st_atim, sf.st_mtim};   // as in a full copy
+                if (sf.st_mtim.tv_sec != st.st_mtim.tv_sec || sf.st_mtim.tv_nsec != st.st_mtim.tv_nsec) utimensat(AT_FDCWD, pt, t, AT_SYMLINK_NOFOLLOW);
+                continue;
+            }
+            if (swap_rm_tree(pt)) { r = -1; break; }
+        }
+        changed = 1; if (plat_clone_tree(pf, pt) || (sync && !S_ISLNK(sf.st_mode) && tree_sync(pt))) r = -1;
+    }
+    if (!r && changed && sync) r = swap_sync_cb(to, NULL, FTW_D, NULL);
+    int e = errno; names_free(&nf); names_free(&nt); errno = e; return r;
+}
 int plat_delta_copy(const char *from, const char *base, const char *to, int *n) {
     struct stat sf, sb; *n = 0;
     if (lstat(from, &sf) || (lstat(base, &sb) && errno != ENOENT)) return -1;
     if (lstat(base, &sb) || !S_ISDIR(sf.st_mode) || !S_ISDIR(sb.st_mode)) return 1;
     delta_t c = {.from = from, .base = base}; int r = delta_find(&c, "", 1) ? 1 : 0;   // what cannot be read or listed may still be replaced whole
-    for (size_t i = 0; !r && i < c.l.n; i++) r = delta_put(from, to, c.l.v[i]);
+    for (size_t i = 0; to && !r && i < c.l.n; i++) r = delta_put(from, to, c.l.v[i]);
     *n = (int)c.l.n; int e = errno; names_free(&c.l); errno = e; return r;
 }
 static int swap_rm_cb(const char *p, const struct stat *st, int f, struct FTW *w) { (void)st; (void)f; (void)w; return remove(p); }
