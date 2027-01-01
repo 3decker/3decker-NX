@@ -223,6 +223,14 @@ For a replaced DSP renderer the size query keeps the service's work-buffer contr
 
 ## AudioOut and devices
 
+### A call on an AudioOut the game has closed stops the app
+
+- **Symptom:** the app closes with `FATAL: AudioOut <address> was not created by the host` when a game appends to, asks about or closes an output it closed a moment before, or opens more than eight at once.
+- **Cause:** `ao()` (`hle_audio.c`) took an output it does not know for a fault of the host and stopped the process. A console answers such a call with a failure or an empty result.
+- **Fix:** an unknown output is logged and answered: `StartAudioOut` fails, the queries give nothing or what the object itself still holds, and a ninth output gets the service's out-of-resource result. A released queue that the game never empties refuses the next append in place of stopping.
+- **Check:** `test_audio_frozen.py` `test_closed_output_switch_1` / `_switch_2` (`t_audio_closed.c`, the host's own code); it fails on the code before. Not run on a phone.
+- **Found on:** other forks' reports for Torchlight II and MLB The Show 26.
+
 ### Periodic diagnostics outside the AudioUnit callback
 
 - **Symptom:** RealtimeSanitizer reports stdio locking in `au_render` at its 2,000-callback diagnostic boundary. A busy log writer can block that callback even when its PCM queue is full.

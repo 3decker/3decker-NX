@@ -1,0 +1,8 @@
+games	*switch1
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Ya no se cierra si el juego usa una salida de sonido que acababa de cerrar, o si abre más salidas de las que caben. Ahora la app responde como la consola y el juego sigue. No lo hemos probado en un teléfono.
+pt	Não fecha mais se o jogo usar uma saída de som que tinha acabado de fechar, ou se abrir mais saídas do que cabem. Agora o app responde como o console e o jogo continua. Ainda não testamos em um celular.
+en	No longer closes if the game uses a sound output it had just closed, or opens more outputs than fit. The app now answers as the console does and the game goes on. Not tested on a phone yet.
+source	other forks' Torchlight 2 and MLB The Show 26; t_audio_closed
