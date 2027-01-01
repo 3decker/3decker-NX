@@ -207,6 +207,7 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_android_ovl
 	$(B)/t_android_pace
 	$(B)/t_android_caphold
+	$(B)/t_android_ubround
 	$(B)/t_android_skipwarn
 	$(B)/t_android_gmem
 	$(B)/t_android_cbrenew
@@ -1260,6 +1261,10 @@ $(B)/t_android_gmem: t_android_gmem.c $(VKA)/vka_gmem.h ../../gfx/nvn/dmsh_abi.h
 # The pace line's parts (vka_pace.h)
 $(B)/t_android_pace: t_android_pace.c $(VKA)/vka_pace.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_pace.c -lm
+# 3DECKER-NX: the bound size of a uniform buffer (vka_ubround.h)
+run: $(B)/t_android_ubround
+$(B)/t_android_ubround: t_android_ubround.c $(VKA)/vka_ubround.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_ubround.c
 # 3DECKER-NX: whether a frame cap holds the game below its own rate (vka_caphold.h)
 run: $(B)/t_android_caphold
 $(B)/t_android_caphold: t_android_caphold.c $(VKA)/vka_caphold.h | $(B)

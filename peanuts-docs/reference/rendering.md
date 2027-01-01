@@ -1822,6 +1822,13 @@ Digimon Story Cyber Sleuth: Complete Edition (Media.Vision's MVGL engine, SDK 6.
 - **Check:** Odin 2 (Adreno 740), Turnip 27.0.0-R2 and the system driver: title, menus and a training fight show the 3D frame under the UI over many frames, at 30 fps (SurfaceFlinger); a docked → handheld → docked switch mid-fight shares the recreated texture each time (1600x900, 1120x630, 1600x900).
 - **Found on:** [NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS](../../dm/games/01005A20190A6000/README.md) (1.70: `main+0x972cc4` and `main+0x973824`). <!-- PEANUTS -->
 
+### A uniform buffer bound smaller than the shader reads (Android)
+
+- **Symptom:** Crysis Remastered's 3D picture goes black for a frame or several while the HUD stays: first dark palm crowns, then the whole screen, more often the longer the game runs.
+- **Cause:** the game sometimes binds the constant buffer of its colour-grading pass (pixel shader `007291a16bcf796e`, which reads 128 bytes) with 64 bytes. Maxwell sizes a constant buffer in 256-byte units (`CB_SIZE`), so on the Switch the shader still reads the game's bytes past 64; Vulkan's robust access gives zeros, the colour table comes out black and the picture with it. Found by Shape6253 in peanuts-native's pull request 2670: 0x80 bytes bound in all 365 good tables of a trace, 0x40 in all 17 black ones.
+- **Fix:** `DM_VK_UB_ROUND=1` (live, default 0): `vka_draw.c` `ub_grow` rounds the bound size up to 256 bytes (`vka_ubround.h`) where those bytes are in the same piece of memory, or the CPU can read them for a copy; else the game's size stays. Both engines. The pull request made it a default gate; here it is a switch the profile turns on, so that the game does not take the other gates' new defaults with it.
+- **Found on:** [Crysis Remastered](../../dm/games/0100E66010ADE000/README.md). Its author's count on an Adreno 750 with Turnip 27.0.0-R2: 0 black tables in 16,341 frames with it, 20 in 3,620 without. Not run here yet.
+
 ### Games that draw with OpenGL on Android
 
 <!-- 3DECKER-NX -->

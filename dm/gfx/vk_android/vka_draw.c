@@ -28,6 +28,7 @@ static void fbl_pass_begin(void);   // PEANUTS: feedback loops (below, beside DY
 #include "vka_tbuf.h"   // PEANUTS: how a texel buffer is read: in place, through the CPU's copy or through a copy the GPU makes (tbuf_view)
 #include "../nvn/nvn_dirty.h"   // PEANUTS: static texel buffers (tbuf_static): the CPU's writes as the dirty tracker sees them
 #include "vka_wbfollow.h"
+#include "vka_ubround.h"   // 3DECKER-NX: ub_grow
 #include "vka_dispmiss.h"   // 3DECKER-NX
 #include "vka_bindprog.h"   // PEANUTS: the stages a BindProgram record replaces (vka_state_op)
 #include "vka_csalias.h"   // PEANUTS: cross-format compute storage image aliasing
@@ -1384,9 +1385,18 @@ static int short_fix(uint64_t addr, uint64_t want, uint64_t run, int writes, int
     return 1;
 }
 // 3DECKER-NX end
+// 3DECKER-NX: DM_VK_UB_ROUND (live, default 0; Crysis Remastered's profile has it on): a uniform buffer's size as Maxwell reads it, in units of 256 bytes (vka_ubround.h). Crysis
+// Remastered binds its colour grading's 128 bytes with 64 in some frames; the rest read zero and the whole picture went black. ubo_desc binds this size and ub_hazard tests it
+static uint64_t ub_grow(uint64_t addr, uint64_t size) {
+    if (!(size & 255) || !VKA_ENV("DM_VK_UB_ROUND", 0)) return size;
+    uint64_t r = vka_ub_round(size, V.ub_range); if (r == size) return size;
+    VkBuffer b; VkDeviceSize o; uint8_t t[256]; uint64_t run = vka_gpu_addr_run(addr, r, &b, &o);
+    return vka_ub_bound(size, r, run, !run && cpu_read(addr + size, t, (size_t)(r - size)));
+}
 // A uniform buffer: bound in place when Vulkan's offset alignment allows (and no inline update is deferred over it in the open pass), else a scratch copy
 static int ubo_desc(uint64_t addr, uint64_t size, VkDescriptorBufferInfo *bi) {
     int decl = size != 0;   // 3DECKER-NX
+    size = ub_grow(addr, size);   // 3DECKER-NX
     if (!size || size > V.ub_range) size = size ? V.ub_range : 65536 < V.ub_range ? 65536 : V.ub_range;
     VkBuffer b; VkDeviceSize o;
     uint64_t run = vka_gpu_addr_run(addr, size, &b, &o);   // PEANUTS: resolve virtual pool UBOs
@@ -2796,7 +2806,7 @@ static int ub_hazard(const vka_dstate *d, vka_shader *const sh[VKA_NSTAGE], int 
             if (r[i].desc == VK_DESCRIPTOR_TYPE_STORAGE_BUFFER) {
                 if (ub_overlaps(r[i].addr, r[i].size ? r[i].size : V.sb_range)) return 1;
             } else if (r[i].desc == VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER) {
-                uint64_t sz = !r[i].size || r[i].size > V.ub_range ? (r[i].size ? V.ub_range : (65536 < V.ub_range ? 65536 : V.ub_range)) : r[i].size;
+                uint64_t sz = !r[i].size || r[i].size > V.ub_range ? (r[i].size ? V.ub_range : (65536 < V.ub_range ? 65536 : V.ub_range)) : ub_grow(r[i].addr, r[i].size);   // 3DECKER-NX: the size ubo_desc binds
                 if (ub_overlaps(r[i].addr, sz)) {
                     // PEANUTS: DM_VK_UB_INC: a clean shadow of this range made in the pass with no other write since says no pending opaque write or copy is over it
                     if (VKA_ENV("DM_VK_UB_INC", 1) && vka_ub_memo_prev(&UB.q, r[i].addr, sz, vka_tex_gw_other()) >= 0) { g_ubs_hz_skip++; continue; }
