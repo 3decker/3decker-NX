@@ -178,13 +178,26 @@ class MaliSave(unittest.TestCase):
             if 'return;' in line:
                 self.assertIn('free(part)', line)
 
+    def test_dear_submits_send_a_submission_whole(self):
+        # the rule itself: dm/host/tests/t_android_mali_subcost.c. Here: off by default, asked once a submission, and no part is cut in the middle of a game's submission that began whole
+        dev, ex = ((MALI / f).read_text(encoding='utf-8') for f in ('vka_dev.c', 'vka_exec.c'))
+        self.assertEqual(dev.count('"DM_VK_CHUNK_COST"'), 1)
+        self.assertIn('VKA_ENV("DM_VK_CHUNK_COST", 0)', dev)
+        self.assertIn('if (cb && g_sc_lim) { vksc_add(', dev)   # off: nothing is measured
+        self.assertEqual(ex.count('g_chunk_dear = vka_submit_dear('), 1)
+        chk = ex[ex.index('static inline void chunk_check(void) {'):]
+        chk = chk[:chk.index('\n}\n')]
+        self.assertLess(chk.index('if (g_chunk_dear) return;'), chk.index('chunk();'))
+
     def test_one_choice_turns_the_group_on(self):
         app = ROOT / 'android/app/src/main/java/dev/nxnative/android'
         t = (app / 'MaliTry.java').read_text(encoding='utf-8')
         lines = re.findall(r'"(DM_VK_[A-Z0-9_]+)=1"', t)
-        self.assertEqual(sorted(lines), sorted([f'DM_VK_MALI_{s}' for s in SWITCHES] + ['DM_VK_MALI_SW_HASH_OPT', 'DM_VK_MALI_VIN_STAMP_GUARD']))
+        self.assertEqual(sorted(lines), sorted([f'DM_VK_MALI_{s}' for s in SWITCHES] + ['DM_VK_MALI_SW_HASH_OPT', 'DM_VK_MALI_VIN_STAMP_GUARD', 'DM_VK_MALI_UPLOAD_OPT', 'DM_VK_MALI_UPLOAD_HOT']))
         known = {x.split('\t')[0] for x in (ROOT / 'peanuts-docs/reference/env_switches.tsv').read_text(encoding='utf-8').splitlines()}
         self.assertEqual(set(lines) - known, set())
+        self.assertIn('"DM_VK_CHUNK_COST=3000"', t)
+        self.assertIn('DM_VK_CHUNK_COST', known)
         self.assertIn('getBoolean(Prefs.gameKey("mali_try", id), false)', t)
         self.assertIn('!on ? Collections.<String>emptyList()', t)
         g = (app / 'GameActivity.java').read_text(encoding='utf-8')

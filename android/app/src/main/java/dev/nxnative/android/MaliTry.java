@@ -24,7 +24,8 @@ final class MaliTry {
     /** Off adds no line */
     static List<String> lines(boolean on) {
         return !on ? Collections.<String>emptyList() : Arrays.asList("DM_VK_MALI_LOCAL_UBO=1", "DM_VK_MALI_UBO_WAY2=1", "DM_VK_MALI_SET_REUSE=1", "DM_VK_MALI_BC_REUSE=1", "DM_VK_MALI_BC4_SET=1",
-                "DM_VK_MALI_COMPWAKE=1", "DM_VK_MALI_SW_HASH_OPT=1", "DM_VK_MALI_VIN_STAMP_GUARD=1");
+                "DM_VK_MALI_COMPWAKE=1", "DM_VK_MALI_SW_HASH_OPT=1", "DM_VK_MALI_VIN_STAMP_GUARD=1", "DM_VK_CHUNK_COST=3000",   // (microseconds a submit)
+                "DM_VK_MALI_UPLOAD_OPT=1", "DM_VK_MALI_UPLOAD_HOT=1");   // game memory copied again only once it changed: on for FC 27 already (GameActivity.maliDefaults)
     }
 
     static Ui.Setting row(MainActivity a, String id) {

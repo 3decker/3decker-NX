@@ -18,6 +18,7 @@
 #include "../vk_android/vka_caphold.h"   // 3DECKER-NX: vka_cap_holds
 #include "../vk_android/vka_divfirst.h"   // 3DECKER-NX: vka_div_first
 #include "vka_compwake.h"   // 3DECKER-NX
+#include "vka_subcost.h"   // 3DECKER-NX
 #include "vka_crumb.h"
 _Static_assert(VKA_DRV_QCOM == VK_DRIVER_ID_QUALCOMM_PROPRIETARY && VKA_DRV_TURNIP == VK_DRIVER_ID_MESA_TURNIP, "vka_auto.h driver IDs");
 
@@ -1025,6 +1026,12 @@ uint64_t vka_fence_queued_at(uint64_t fence) {   // 0: not queued yet, or too lo
 // Every vka_submit's time waiting for the queue's lock and in the driver's vkQueueSubmit, and the calls (cumulative; the pace cost line, vka_perf.c)
 static _Atomic uint64_t g_qs_lock_ns, g_qs_call_ns, g_qs_n;
 void vka_submit_stats(uint64_t *lock_ns, uint64_t *call_ns, uint64_t *n) { *lock_ns = g_qs_lock_ns; *call_ns = g_qs_call_ns; *n = g_qs_n; }
+// 3DECKER-NX: DM_VK_CHUNK_COST=us (live, default 0: off): the mean of the driver's time per submit, for vka_exec.c's parts. Written under the queue's lock
+static vksc_mean g_sc; static _Atomic uint64_t g_sc_ns; static _Atomic uint32_t g_sc_n; static _Atomic uint64_t g_sc_lim;
+int vka_submit_dear(uint64_t *mean_ns) {   // the replay thread, at a submission's start
+    static int was; int us = VKA_ENV("DM_VK_CHUNK_COST", 0); g_sc_lim = us > 0 ? (uint64_t)us * 1000 : 0;
+    *mean_ns = g_sc_ns; return was = vksc_dear(*mean_ns, g_sc_n, g_sc_lim, was);
+}
 // Who else holds the queue lock, and for how long (the pace cost line): the present's submission and vkQueuePresentKHR, and the GPU clock floor
 static _Atomic uint64_t g_qh_ns[4];
 void vka_qhold_add(int k, uint64_t ns) { g_qh_ns[k & 3] += ns; }
@@ -1056,7 +1063,9 @@ static VkResult submit_x(VkCommandBuffer cb, uint64_t signal, uint32_t nwait, co
     VkResult r = vka_hung() ? VK_ERROR_DEVICE_LOST : vka_submit_again(V.q, &si, hf && !fence ? hf : fence);
     if (!r && hf && fence) { VkSubmitInfo e = {VK_STRUCTURE_TYPE_SUBMIT_INFO}; r = vka_submit_again(V.q, &e, hf); }   // the caller's fence and then the host signal's (an empty submission after it)
     if (hf) tls_queued(V.tl, signal, hf, r);
-    g_qs_lock_ns += t1 - t0; g_qs_call_ns += now_ns() - t1; g_qs_n++;
+    uint64_t qc = now_ns() - t1;
+    g_qs_lock_ns += t1 - t0; g_qs_call_ns += qc; g_qs_n++;
+    if (cb && g_sc_lim) { vksc_add(&g_sc, qc, g_sc_lim); g_sc_ns = g_sc.mean_ns; g_sc_n = g_sc.n; }   // 3DECKER-NX: DM_VK_CHUNK_COST
     if (!r) vka_fence_queue(signal);
     pthread_mutex_unlock(&V.qmu);
     if (r == VK_ERROR_DEVICE_LOST) vka_device_lost("a submission");
