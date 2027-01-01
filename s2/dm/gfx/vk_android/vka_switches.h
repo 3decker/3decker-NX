@@ -385,6 +385,7 @@
     X(DM_VK_MEMU_TASK_GUARD,     1, restart, shader, "", 0, "0: restore speculative arena reads for comparison. 1: read only allocated task offsets and payload words.") \
     X(DM_VK_MEMU_VSTORE,         1, restart, shader, "", 0, "0: a mesh shader run through compute keeps a copy of its vertices in workgroup memory until its end") \
     X(DM_VK_MEM_LOCK_WHOLE,      0, restart, mem, "", 0, "1: a memory pool placement holds the segment table's write lock for its whole duration, as before 2026-11-03...") \
+    X(DM_VK_APP_MEM_LIMIT,       0, live, mem, "", 0, "1: from Android 17, what the system's memory limit for the app leaves counts as free memory when it is less than MemAvailable; 0: it is only logged") \
     X(DM_VK_MEM_TRIM,            0, live, mem, "", 0, "1: on Android's memory warnings speculative compiles and cache saves wait 10-20 s and the texture cache gives back what was not used lately") \
     X(DM_VK_MEM_TRIM_AVAIL_MB,   2048, live, mem, "", 0, "=<MiB>: with DM_VK_MEM_TRIM, a warning is ignored while this much is available, swap is under 75 % used and pressure is calm; 0: none ignored") \
     X(DM_VK_MEM_TRIM_FRAMES,     90, live, mem, "", 0, "=<n>: with DM_VK_MEM_TRIM, images used in the last n frames stay (at least 8)") \

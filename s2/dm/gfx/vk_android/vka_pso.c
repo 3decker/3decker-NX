@@ -557,7 +557,7 @@ static int trim_ignored(uint64_t *avail) {
         ssize_t n = read(fd, b, sizeof b - 1); close(fd);
         if (n > 0) {
             const char *p; b[n] = 0;
-            if ((p = strstr(b, "MemAvailable:"))) av = strtoull(p + 13, NULL, 10) << 10;
+            if ((p = strstr(b, "MemAvailable:"))) av = vka_app_mem_cap(strtoull(p + 13, NULL, 10) << 10);
             if ((p = strstr(b, "SwapTotal:"))) st = strtoull(p + 10, NULL, 10) << 10;
             if ((p = strstr(b, "SwapFree:"))) sf = strtoull(p + 9, NULL, 10) << 10;
         }
@@ -2808,7 +2808,7 @@ static int pw_wait_maps(int *tok, int heavy) {
 // MemAvailable in MiB (/proc/meminfo; 0 = not known)
 static uint64_t mem_avail_mb(void) {
     uint64_t total, avail; vka_ram_now(&total, &avail);
-    return avail >> 20;
+    return vka_app_mem_cap(avail) >> 20;   // 3DECKER-NX: Android 17's limit for the app, when that leaves less
 }
 int vka_pso_prep_slots(int limit) {
     int max = 0, maps = plat_maps_count(&max);

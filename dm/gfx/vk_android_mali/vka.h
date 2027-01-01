@@ -528,6 +528,7 @@ vka_img *vka_tex_get_src(const tex_t *t, VkCommandBuffer cb);   // PEANUTS: as v
 int vka_tex_mirror_mip(const p_copy_t2t *c, vka_img *s, vka_img *d);   // PEANUTS(upstream-candidate): a whole mip copied into both the image and its CPU backing
 uint64_t vka_tex_mem(int *n, uint64_t *gpu_written);   // bytes of image memory now: n images, of which gpu_written bytes the GPU wrote (the rest copies pool storage)
 void vka_tex_alias_stats(char *b, size_t n);        // image bytes by content (cleared, filled once, tracked) and how many of them could live on their pool storage
+uint64_t vka_app_mem_cap(uint64_t avail);   // 3DECKER-NX: bytes of MemAvailable, or what Android 17's limit for the app leaves of them (vka_tex.c)
 void vka_tex_join_mem(uint64_t *avail, uint64_t *reserve, int *pressed);   // MemAvailable, the texture cache's RAM reserve and memory pressure as it reads it, for the pool join cap (vka_mem.c join_cap)
 void vka_tex_cache_stats(char *b, size_t n);        // the texture cache's limit, images, working set, MemAvailable, PSI and reserve, and the images it made and evicted (vka_texlimit.h)
 vka_img *vka_tex_acquire_tex(const tex_t *t);       // PEANUTS(upstream-candidate): the present's pin: NULL when the serial has an image, else the image over the same storage and shape

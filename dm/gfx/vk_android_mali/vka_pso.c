@@ -1816,7 +1816,7 @@ static uint64_t mem_avail_mb(void) {
     FILE *f = fopen("/proc/meminfo", "r"); char line[128]; uint64_t kb = 0;
     while (f && fgets(line, sizeof line, f)) if (!strncmp(line, "MemAvailable:", 13)) { kb = strtoull(line + 13, NULL, 10); break; }
     if (f) fclose(f);
-    return kb >> 10;
+    return vka_app_mem_cap(kb << 10) >> 20;
 }
 // 3DECKER-NX: the phone's memory in MiB as Linux counts it (MemTotal; 0 = not known), read once
 static uint64_t mem_total_mb(void) {
