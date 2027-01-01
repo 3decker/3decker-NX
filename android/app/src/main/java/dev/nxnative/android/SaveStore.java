@@ -335,11 +335,12 @@ public final class SaveStore {
         return out;
     }
 
-    /** 3DECKER-NX: the backups whose name ends with suffix, past the newest keep of each user's save (a game's users share the backups folder): what AutoBackup deletes */
+    /** 3DECKER-NX: the backups whose name ends with suffix, past the newest keep of each user's save (a game's users share the backups folder): what AutoBackup deletes. The
+     *  copies the Switch 2 side made there, of a game tried without a profile (GameRequestUi.canTry), are another save: not counted and never deleted here (that side keeps its own number) */
     static List<Backup> beyond(File backups, String suffix, int keep) {
         List<Backup> out = new ArrayList<>();
         Map<String, Integer> kept = new TreeMap<>();
-        for (Backup b : list(backups)) if (b.name.endsWith(suffix) && kept.merge(b.user, 1, Integer::sum) > keep) out.add(b);
+        for (Backup b : list(backups)) if (b.name.endsWith(suffix) && !b.source.replace('\\', '/').contains("/s2/saves/") && kept.merge(b.user, 1, Integer::sum) > keep) out.add(b);
         return out;
     }
 

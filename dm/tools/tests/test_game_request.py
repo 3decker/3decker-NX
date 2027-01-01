@@ -51,6 +51,9 @@ class OnTheJvm(unittest.TestCase):
         self.assertEqual(self.out['id'], 'true true false false')
         self.assertEqual(self.out['count'], '12 -1 -1')
 
+    def test_place(self):   # a game tried without a profile keeps its card, out of sight, until its profile comes
+        self.assertEqual(self.out['place'], 'SHOW HIDE SHOW REMOVE REMOVE REMOVE Switch 1')
+
     def test_store(self):   # one line a card; the same title ID replaces its card and keeps whether it was requested; bad lines are skipped
         self.assertEqual(self.out['format'], '0100ABCD00010000|Switch 1|Some Game|v196608|/other.nsp|11|0~0400ABCD00020000|Switch 2|A B C||content://x/y|9|1~')
         self.assertEqual(self.out['parse'], '2 v196608 /other.nsp true A B C')
@@ -88,7 +91,7 @@ class Source(unittest.TestCase):
     def test_all_consoles_cards(self):
         all_games = (J / 'AllGamesActivity.java').read_text(encoding='utf-8')
         self.assertIn('for (GameRequest.Entry w : GameRequestUi.cards(c)) {', all_games)
-        self.assertIn('if (listed.contains(w.titleId)) { GameRequestUi.remove(c, w.titleId); continue; }', all_games, 'added again: the card goes')
+        self.assertIn('if (place == GameRequest.Place.REMOVE) GameRequestUi.remove(c, w.titleId);', all_games, 'added again: the card goes')
         self.assertIn('if (it.wanted != null && !it.supportedNow) box.setAlpha(0.45f);', all_games)
         self.assertIn('if (it.wanted != null) { wanted(it); return; }', all_games)
         self.assertIn('GameRequestUi.sheet(this, w, true, add, this::scan, null);', all_games)

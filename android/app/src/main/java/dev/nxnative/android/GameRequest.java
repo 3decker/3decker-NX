@@ -121,6 +121,19 @@ final class GameRequest {
     /** The count's address for a title ID */
     static String countUrl(String titleId) { return COUNT_URL.isEmpty() ? "" : COUNT_URL + "?id=" + titleId.toUpperCase(Locale.ROOT); }
 
+    /** What All consoles does with a card, by where the game itself is listed now: see {@link #place} */
+    enum Place { SHOW, HIDE, REMOVE }
+
+    /**
+     * A card goes once its own console's list has the game. A Switch 1 game that only the Switch 2 side lists is one tried without a profile: its card waits out of sight and
+     * comes back once this app has the profile (supported), to offer Add it now. titleIds in upper case
+     */
+    static Place place(Entry e, java.util.Set<String> onSwitch1, java.util.Set<String> onSwitch2, boolean supported) {
+        if (onSwitch1.contains(e.titleId)) return Place.REMOVE;
+        if (!onSwitch2.contains(e.titleId)) return Place.SHOW;
+        return SWITCH2.equals(e.console) ? Place.REMOVE : supported ? Place.SHOW : Place.HIDE;
+    }
+
     // ---- the cards' store: one line each ----
 
     static String format(List<Entry> list) {
