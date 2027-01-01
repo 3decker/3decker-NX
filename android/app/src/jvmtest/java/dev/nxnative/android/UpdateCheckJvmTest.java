@@ -396,11 +396,11 @@ public final class UpdateCheckJvmTest {
 
         // 3DECKER-NX: the consoles as pieces, listed before the APK: every flavor still takes its own whole APK, and only the standard one the pieces
         List<UpdateCheck.Asset> many = new java.util.ArrayList<>();
-        String host = "https://github.com/a/b/releases/download/v2.1.9/", dig = "sha256:" + "ab".repeat(32), tail = "-0123456789abcdef.patch";
+        String host = "https://github.com/a/b/releases/download/v2.1.9/", sum = "sha256:" + "ab".repeat(32), tail = "-0123456789abcdef.patch";
         for (String n : new String[] {"3decker-nx-2.1.9-base.split", "3decker-nx-2.1.9-piece-3ds.split", "update-piece-3ds-2.1.8-to-2.1.9" + tail, "update-piece-base-2.1.8-to-2.1.9" + tail, "update-2.1.8-to-2.1.9" + tail,
-                "3decker-nx-2.1.9.apk", "3decker-nx-legacy-2.1.9.apk", "3decker-nx-mali-2.1.9.apk"}) many.add(new UpdateCheck.Asset(n, host + n, 10, dig));
+                "3decker-nx-2.1.9.apk", "3decker-nx-legacy-2.1.9.apk", "3decker-nx-mali-2.1.9.apk"}) many.add(new UpdateCheck.Asset(n, host + n, 10, sum));
         many.add(new UpdateCheck.Asset("3decker-nx-2.1.9-piece-psp.split", host + "x", 10, null));
-        many.add(new UpdateCheck.Asset("3decker-nx-2.1.9-piece-gc.split", "https://elsewhere.example/x", 10, dig));
+        many.add(new UpdateCheck.Asset("3decker-nx-2.1.9-piece-gc.split", "https://elsewhere.example/x", 10, sum));
         UpdateCheck.Release pr = new UpdateCheck.Release("v2.1.9", false, false, "", many, UpdateCheck.github(UpdateCheck.REPO));
         for (String[] f : new String[][] {{"standard", "3decker-nx-2.1.9.apk"}, {"legacy", "3decker-nx-legacy-2.1.9.apk"}, {"mali", "3decker-nx-mali-2.1.9.apk"}})
             eq(f[1], UpdateCheck.pickFlavor(java.util.Arrays.asList(java.util.Arrays.asList(pr)), new int[] {2, 1, 8, 0}, f[0]).apk.name, "the whole APK beside the pieces");

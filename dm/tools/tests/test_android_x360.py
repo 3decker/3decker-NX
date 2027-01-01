@@ -42,7 +42,7 @@ class OnItsOwn(unittest.TestCase):
     def test_hidden(self):
         """Every list gets it from Small's table, which has it only when the build does and the phone can"""
         x = read(NX / 'X360.java')
-        self.assertRegex(x, r'static boolean present\(\) \{\s*if \(!BuildConfig\.NX_X360\) return false;')
+        self.assertRegex(x, r'static boolean present\(\) \{\s*return BuildConfig\.NX_X360 && Pieces\.has\("libxenia_edge_libretro_android\.so"\) && fits\(\);')
         self.assertIn('X360Phone.fits(', x)
         small = read(NX / 'Small.java')
         self.assertIn('if (X360.present()) l.add(X360.ROW);', small)
@@ -55,7 +55,7 @@ class OnItsOwn(unittest.TestCase):
         """Said before the first game; a phone that cannot run it is told so where the consoles are chosen"""
         g = read(SRC / 'gba' / PKG / 'GbaActivity.java')
         self.assertIn('if (x360 && !X360.told(this)) { tellX360(', g)
-        self.assertIn('if (X360.built() && !X360.present()) box.addView(', read(NX / 'HiddenConsoles.java'))
+        self.assertIn('if (X360.built() && !X360.fits()) box.addView(', read(NX / 'HiddenConsoles.java'))
         keys = ('PlayStation 2 games need', 'This file could not be read as a PlayStation 2 game.', 'The PlayStation 2 emulator stopped', 'PlayStation 2 games play inside',
                 'Sega Saturn games need', 'This file could not be read as a Sega Saturn game.', 'The Sega Saturn emulator stopped', 'Sega Saturn games play inside',
                 'This Xbox 360 game could not', 'The Xbox 360 emulator stopped', 'Xbox 360 games play inside', 'Xbox 360 is an experiment. ', 'Xbox 360 is not for this phone. ', 'Not for this phone\t')

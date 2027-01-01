@@ -40,7 +40,7 @@ class OnItsOwn(unittest.TestCase):
 
     def test_hidden(self):
         """Every list gets it from Small's table, which has it only when the build does"""
-        self.assertIn('static boolean present() { return BuildConfig.NX_PS2; }', read(NX / 'Ps2.java'))
+        self.assertIn('static boolean present() { return BuildConfig.NX_PS2 && Pieces.has("libarmsx2_libretro_android.so"); }', read(NX / 'Ps2.java'))
         small = read(NX / 'Small.java')
         self.assertIn('if (Ps2.present()) l.add(Ps2.ROW);', small)
         self.assertIn('Ps2.present() && request ==', small)
