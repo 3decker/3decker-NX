@@ -290,9 +290,10 @@ final class FeedbackFlow {
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
         boolean auto = !Feedback.SEND_URL.isEmpty();
         if (!auto) box.text(t(a, "GitHub opens with this filled in. Sign in, add what happened if you like, and press Create. Reports are public: they help others with your phone and help improve the settings."));
-        android.widget.TextView lines = Ui.small(a, "");   // everything that goes, as it is now: the title, the lines and (logPart) the log
-        Runnable paint = () -> lines.setText(dev.peanuts.ui.Lang.exact(title.get() + "\n\n" + report.get()));
-        paint.run();
+        android.widget.TextView lines = Ui.small(a, "");   // everything that goes, as it is now: the title, the lines, the player's words and (logPart) the log
+        android.widget.EditText what = new android.widget.EditText(a);
+        int[] cont = {0};
+        Runnable paint = () -> lines.setText(dev.peanuts.ui.Lang.exact(Feedback.shown(title.get(), report.get(), auto ? what.getText().toString() : "", cont[0])));
         SentLog sent = auto ? SentLog.of(log) : null;
         SentLogUi logPart = new SentLogUi(a, sent);
         newerVersion(a, k, box);
@@ -323,14 +324,18 @@ final class FeedbackFlow {
             for (View v : why) v.setVisibility(rating[0] > 0 && rating[0] <= ReportList.LOW ? View.VISIBLE : View.GONE);
         }
         String[] write = ReportHints.write(k);
-        android.widget.EditText what = new android.widget.EditText(a);
         what.setHint(t(a, write[1]));
         what.setMaxLines(5);
         what.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         what.setText(back.what);
+        paint.run();
+        what.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int st, int c, int af) {}
+            @Override public void onTextChanged(CharSequence s, int st, int b, int c) {}
+            @Override public void afterTextChanged(android.text.Editable e) { paint.run(); }
+        });
         if (auto) { box.group(dev.peanuts.ui.Sheet.heading(a, t(a, write[0]))); box.under(what); }
         // 3DECKER-NX: this phone's earlier report of the same game (ReportList: the list stays on the phone): the Worker links the two, so the developer reads them together
-        int[] cont = {0};
         java.util.regex.Matcher tid = java.util.regex.Pattern.compile("\\(([0-9A-Fa-f]{16})\\)$").matcher(String.valueOf(f.get("game")));
         ReportList.Entry before = auto && tid.find() ? ReportList.earlier(FollowUp.kept(a), tid.group(1), k.key) : null;
         if (before != null) {
@@ -341,6 +346,7 @@ final class FeedbackFlow {
                     .setItems(new String[] {t(a, "Yes, the same problem"), t(a, "No, another problem")}, (d, w) -> {
                         cont[0] = w == 0 ? Integer.parseInt(before.n) : 0;
                         same.setText(w == 0 ? "✓ " + t(a, "The same problem as report #{}").replace("{}", before.n) : t(a, "No, another problem"));
+                        paint.run();
                     }).setNegativeButton("Cancel", null).show());
             box.group(same);
         }

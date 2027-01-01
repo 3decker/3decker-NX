@@ -55,6 +55,9 @@ final class UnsentOffer {
         }, WAIT_MS);
     }
 
+    /** The report as sendKept sends it */
+    private static String shown(Unsent.One o, boolean withLog) { return Feedback.shown(o.title, withLog ? o.report : Feedback.withoutLog(o.report), o.what, o.cont); }
+
     private static void show(MainActivity a, Unsent.One o) {
         FollowUp.windowIsShown();
         android.util.Log.i("nxnative", "unsent report offered");
@@ -72,13 +75,12 @@ final class UnsentOffer {
                 : "Attach the game's log (its first and last lines and some from between, without file names, folders or keys): it shows what went wrong"));
         attach.setChecked(true);
         if (o.log != null) box.group(attach);
-        android.widget.TextView lines = Ui.small(a, dev.peanuts.ui.Lang.exact(o.report));
+        android.widget.TextView lines = Ui.small(a, dev.peanuts.ui.Lang.exact(shown(o, o.log != null)));
         lines.setTypeface(android.graphics.Typeface.MONOSPACE);
         lines.setTextIsSelectable(true);
         SentLog log = SentLog.kept(o.log);
         SentLogUi logPart = new SentLogUi(a, log);
-        if (o.log != null) attach.setOnCheckedChangeListener((b, on) -> { lines.setText(dev.peanuts.ui.Lang.exact(on ? o.report : Feedback.withoutLog(o.report))); logPart.show(on ? log : null); });   // 3DECKER-NX: what came from the log goes only with it
-        else lines.setText(dev.peanuts.ui.Lang.exact(Feedback.withoutLog(o.report)));   // as sendKept sends it
+        if (o.log != null) attach.setOnCheckedChangeListener((b, on) -> { lines.setText(dev.peanuts.ui.Lang.exact(shown(o, on))); logPart.show(on ? log : null); });   // 3DECKER-NX: what came from the log goes only with it
         FeedbackFlow.fold(a, box, "See everything that is sent", lines, logPart);
         box.note(t(a, "Reports are public. This one is deleted from the phone when it is sent, or after 14 days."));
         dev.peanuts.ui.Sheet sh = new dev.peanuts.ui.Sheet(a);

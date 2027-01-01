@@ -45,7 +45,23 @@ class SentLog(unittest.TestCase):
                     self.assertNotIn(b'a line of later', sent('body'))   # written after the window opened
                     for l in sent('small').split(b'\n'): self.assertTrue(l in shown or b'lines not sent' in l)   # too big for the service: a part of what was shown
                     self.assertNotIn('log', json.loads((out / 'none').read_text(encoding='utf-8')))
+                    for who in ('switch1', 'switch2', 'worksnow', 'longer', 'console'): self.every_field(who, (out / f'{who}.shown').read_text(encoding='utf-8'), json.loads((out / f'{who}.body').read_text(encoding='utf-8')), shown.decode('utf-8'))
         finally: shutil.rmtree(tmp, ignore_errors=True)
+
+    def every_field(self, who, lines, body, log):
+        """What the window says, made again from the request alone: a field added to the request and not to Feedback.shown fails here"""
+        self.assertIn(f'category: {body.pop("kind")}', body['report'].split('\n'), who)
+        self.assertEqual(body.pop('log', ''), log, who)   # SentLogUi's part
+        want = body.pop('title') + '\n\n' + body['report']
+        cont, what = body.pop('continues', 0), body.pop('what')
+        if cont and f'continues: #{cont}' not in body['report'].split('\n'): want += f'\ncontinues: #{cont}'
+        if what: want += '\n\nwhat: ' + what
+        body.pop('report')
+        self.assertEqual(body, {}, f'{who}: sent and not shown')
+        self.assertEqual(lines, want, who)
+        self.assertEqual(lines.count('continues: #1234'), 2 if who == 'longer' else 1 if cont else 0, who)   # once each (12345 begins so too)
+        for secret in ('My game', '/sdcard', 'me@example.com'): self.assertNotIn(secret, lines)   # the cleaned words, as they go
+        if who in ('switch1', 'switch2'): self.assertIn('It closes "here"', lines)
 
     def test_the_windows_show_and_send_the_same_object(self):
         f = java('FeedbackFlow')
@@ -53,12 +69,20 @@ class SentLog(unittest.TestCase):
         self.assertIn('logPart.show(on ? sent : null);', f)
         self.assertIn('attach.isChecked() ? sent : null', f)
         self.assertIn('send(a, k, title.get(), report.get(), what', f)   # the lines too: what is shown, with nothing added after
-        self.assertIn('lines.setText(dev.peanuts.ui.Lang.exact(title.get() + "\\n\\n" + report.get()))', f)
+        self.assertIn('lines.setText(dev.peanuts.ui.Lang.exact(Feedback.shown(title.get(), report.get(), auto ? what.getText().toString() : "", cont[0])))', f)
+        self.assertIn('title.get(), report.get(), what.getText().toString(), attach.isChecked() ? sent : null, cont[0])', f)
+        self.assertRegex(f, r'what\.addTextChangedListener\((?s:.{1,400}?)afterTextChanged\(android\.text\.Editable e\) \{ paint\.run\(\); \}')   # as the player writes
+        self.assertRegex(f, r'cont\[0\] = w == 0 (?s:.{1,300}?)paint\.run\(\);')   # "Is this the same problem?"
         self.assertNotIn('logExcerpt(', f)   # no second reading of the log for Send
         w = java('WorksNow')
         self.assertIn('logPart.show(f.answer == 2 && f.log ? log : null);', w)
         self.assertIn('f.text, f.answer == 2 && f.log ? log : null', w)
-        self.assertIn('logPart.show(on ? log : null)', java('UnsentOffer'))
+        self.assertIn('Lang.exact(Feedback.shown(title(f, facts), report(f, facts), f.text, Integer.parseInt(f.e.n)))', w)
+        self.assertIn('f.text = e.toString(); paint.run();', w)
+        u = java('UnsentOffer')
+        self.assertIn('logPart.show(on ? log : null)', u)
+        self.assertIn('Feedback.shown(o.title, withLog ? o.report : Feedback.withoutLog(o.report), o.what, o.cont)', u)
+        self.assertIn('o.title, log == null ? Feedback.withoutLog(o.report) : o.report, o.what, log, o.cont)', f)   # sendKept: the same
         self.assertIn('all.addAll(java.util.Arrays.asList(logPart, ', f); self.assertIn('fold(a, box, "See everything that is sent", all.toArray(', f)
         for n in ('WorksNow', 'UnsentOffer'): self.assertRegex(java(n), r'fold\(a, box, "See everything that is sent".*logPart')
 

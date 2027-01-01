@@ -104,7 +104,7 @@ final class WorksNow {
                 stars[i].setSelected(i == f.stars - 1);
             }
             attach.setVisibility(log != null && f.answer == 2 ? View.VISIBLE : View.GONE);   // still the same: the log of this run
-            lines.setText(dev.peanuts.ui.Lang.exact(title(f, facts) + "\n\n" + report(f, facts)));
+            lines.setText(dev.peanuts.ui.Lang.exact(Feedback.shown(title(f, facts), report(f, facts), f.text, Integer.parseInt(f.e.n))));
             logPart.show(f.answer == 2 && f.log ? log : null);
             if (send[0] != null) send[0].setEnabled(f.answer >= 0 && f.stars > 0);
         };
@@ -135,7 +135,7 @@ final class WorksNow {
         text.addTextChangedListener(new android.text.TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int st, int c, int af) {}
             @Override public void onTextChanged(CharSequence s, int st, int b, int c) {}
-            @Override public void afterTextChanged(android.text.Editable e) { f.text = e.toString(); }
+            @Override public void afterTextChanged(android.text.Editable e) { f.text = e.toString(); paint.run(); }
         });
         box.group(text);
         attach.setText(t(a, "Attach the game's log (its first and last lines and some from between, without file names, folders or keys): it shows what went wrong"));

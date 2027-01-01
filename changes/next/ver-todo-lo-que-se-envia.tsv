@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	En un reporte, «Ver todo lo que se envía» enseña también lo que escribiste, ya limpio, y el número del reporte anterior si dices que es el mismo problema. Lo que se envía no cambia. No lo hemos probado en un teléfono.
+pt	Em um relatório, «Ver tudo o que é enviado» também mostra o que você escreveu, já limpo, e o número do relatório anterior se você disser que é o mesmo problema. O que é enviado não muda. Ainda não testamos em um celular.
+en	In a report, "See everything that is sent" also shows what you wrote, already cleaned, and the number of your earlier report if you say it is the same problem. What is sent does not change. Not tested on a phone yet.
+source	test_sent_log.py
