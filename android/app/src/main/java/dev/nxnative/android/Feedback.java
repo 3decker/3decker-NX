@@ -616,10 +616,13 @@ final class Feedback {
     /** 3DECKER-NX: the same of an engine of before 2.1.3, which named a save's or an SD card's file too */
     private static final String OLD_MISSED = "before the abort: files it asked for that are not there";
 
-    private static final Pattern AMIIBO = Pattern.compile("(\\bamiibo: )[^\\r\\n]+( placed \\()");
+    private static final Pattern AMIIBO = Pattern.compile("(\\bamiibo: )[^\\r\\n]+( placed \\()"), AMIIBO_ID = Pattern.compile("(\\bamiibo(?:: cannot keep| picture) )[0-9a-fA-F]{16}\\b(?:-[0-9a-fA-F]+\\b)?");
 
-    /** 3DECKER-NX: a report's text without which amiibo was placed: the line names it by its ID and UID (peanuts_amiibo.c) or its name (AmiiboStand). One line or more; null stays null */
-    static String amiibo(String text) { return text == null ? null : AMIIBO.matcher(text).replaceAll("$1<amiibo>$2"); }
+    /** 3DECKER-NX: a report's or a shared copy's text without which amiibo was placed: the line names it by its ID and UID (peanuts_amiibo.c) or its name (AmiiboStand); a failure names its ID. One line or more; null stays null */
+    static String amiibo(String text) {
+        if (text == null || !text.contains("amiibo")) return text;   // most of a shared log of many MB
+        return AMIIBO_ID.matcher(AMIIBO.matcher(text).replaceAll("$1<amiibo>$2")).replaceAll("$1<amiibo>");
+    }
 
     /**
      * 3DECKER-NX: what a game had in its memory does not go in a report. A crash's registers and the words of its stack are the game's memory: eight letters fit in one (a player's name, what
@@ -764,7 +767,7 @@ final class Feedback {
     static String cleanLine(String l, int max, Folders folders) {
         boolean share = folders != null;
         if (!share && (l.contains(GAME_FILES) || l.contains(OLD_MISSED))) return null;   // 3DECKER-NX: the report's missing_files line has them
-        if (!share) l = amiibo(l);   // 3DECKER-NX: not in Share log's copy
+        l = amiibo(l);
         if (!share && (l = NoMemory.line(l)) == null) return null;   // 3DECKER-NX: not in Share log's copy
         Needs n = share ? new Needs(l) : null;   // a report's line: every pattern
         if (!share || n.words) l = who(l);
