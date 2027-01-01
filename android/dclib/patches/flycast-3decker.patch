@@ -378,6 +378,23 @@ index 7201a48..3acc891 100644
  				if (last == '"')
  					break;
  				track_filename += last;
+diff --git a/core/rend/gles/gldraw.cpp b/core/rend/gles/gldraw.cpp
+index 76bb580..fa38ef9 100644
+--- a/core/rend/gles/gldraw.cpp
++++ b/core/rend/gles/gldraw.cpp
+@@ -647,6 +647,12 @@ void OpenGLRenderer::RenderFramebuffer(const FramebufferInfo& info)
+ 	saveCurrentFramebuffer();
+ 	initVideoRoutingFrameBuffer();
+ 	getVideoShift(gl.ofbo.shiftX, gl.ofbo.shiftY);
++	if (!config::EmulateFramebuffer)
++	{
++		// 3DECKER-NX: this picture has the console's own size, and the shift came at the chosen resolution: above 1x it moved too far and lost an edge
++		gl.ofbo.shiftX /= config::RenderResolution / 480.f;
++		gl.ofbo.shiftY /= config::RenderResolution / 480.f;
++	}
+ #ifdef LIBRETRO
+ 	glBindFramebuffer(GL_FRAMEBUFFER, postProcessor.getFramebuffer(gl.dcfb.width, gl.dcfb.height));
+ 	glcache.BindTexture(GL_TEXTURE_2D, gl.dcfb.tex);
 diff --git a/core/network/netservice.cpp b/core/network/netservice.cpp
 index 889688b..3de3ff8 100644
 --- a/core/network/netservice.cpp

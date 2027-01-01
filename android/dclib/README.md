@@ -59,6 +59,7 @@ The patch, marked `3DECKER-NX` in the source:
   ended the app at start (`Verify Failed: !ctx->CpuRunning`), by chance. Save states are the same: they hold contents, not addresses.
 - **The picture.** After each frame the core left one of its vertex buffers bound, and LibretroDroid draws the screen from plain memory, which OpenGL ES then reads as places inside that buffer:
   the game ran, with sound, behind a black screen, in every game. The core now unbinds its buffers before it hands the frame over (`glsm_state_unbind`).
+- **A picture written straight to video memory** keeps its place above 1x: it has the console's own size, and the core moved it by the chosen resolution, so it went too far and lost an edge.
 - **Left out:** the network, the arcade boards' lists of games, their settings and printers' letters, and the translations. The library's name starts with `lib`.
 
 ## Later fixes

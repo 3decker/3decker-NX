@@ -5863,6 +5863,23 @@
    "area": "consolas"
   },
   {
+   "id": "2.1.4-dreamcast-imagen-movida",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Arreglo en Dreamcast para que algunas imágenes, como ciertos vídeos o pantallas de carga, no salgan movidas ni cortadas al subir la resolución. No lo hemos probado en un teléfono.",
+    "pt": "Correção no Dreamcast para que algumas imagens, como certos vídeos ou telas de carregamento, não apareçam deslocadas nem cortadas ao aumentar a resolução. Não testamos em um celular.",
+    "en": "Fix on Dreamcast so that some pictures, such as certain videos or loading screens, are not moved or cut when the resolution is raised. Not tried on a phone."
+   },
+   "area": "consolas"
+  },
+  {
    "id": "2.1.4-dreamcast-estado-danado",
    "version": "2.1.4",
    "date": "-",

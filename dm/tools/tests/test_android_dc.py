@@ -159,6 +159,12 @@ class Wired(unittest.TestCase):
         for name in ('GL_ARRAY_BUFFER', 'GL_ELEMENT_ARRAY_BUFFER'):
             self.assertIn(f'glBindBuffer({name}, 0);', gl)
 
+    def test_a_direct_picture_keeps_its_place(self):
+        """A picture written to video memory has the console's size: its shift is not the chosen resolution's"""
+        gl = patch()['core/rend/gles/gldraw.cpp']
+        for axis in 'XY':
+            self.assertIn(f'gl.ofbo.shift{axis} /= config::RenderResolution / 480.f;', gl)
+
     def test_the_patch(self):
         p = patch()
         self.assertIn('audio_taken.wait(', p['shell/libretro/audiostream.cpp'])
