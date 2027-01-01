@@ -111,7 +111,7 @@ public final class GameSheet {
         this.titleId = titleId;
         this.title = titleOf(titleId);
         this.name = title != null && !title.name.isEmpty() ? title.name : name;
-        this.companion = CompanionPort.forTitle(Library.catalogNow(), titleId);
+        this.companion = title == null ? CompanionPort.forTitle(Library.catalogNow(), titleId) : CompanionPort.forTitle(Library.catalogNow(), title);
         if (title != null) chosenUpdate = chosenOf(a, title);
         if (title == null || title.base == null || !title.base.plainNsp) {
             for (String d : PeanutsPrefs.chosenDlc(a, titleId)) extraDlc.add(new File(d));
@@ -1143,7 +1143,7 @@ public final class GameSheet {
         // Companion
         File root = title.companionRoot();
         String installed = companion == null ? null : CompanionPort.installedVersion(root, companion.packageName);
-        boolean canInstall = companion != null && !companion.version.equals(installed);
+        boolean canInstall = companion != null && (installed == null || dev.peanuts.CompanionLines.update(companion, installed));   // 3DECKER-NX: a newer one only, as the build installs
         PUi.Setting comp = new PUi.Setting(a, "🖥️", companion == null ? "Companion" : "Install the companion", null).value(companionLine());
         if (canInstall) comp.toggle(a, installCompanion, (v, on) -> {
             Haptics.toggle(v, on);
@@ -1163,7 +1163,7 @@ public final class GameSheet {
         list.addView(time.view);
         explain(time.view, () -> show(start("time", "clock", "Time", "How long builds of this size took on this device, step by step. The shader step takes the most: a game's "
                 + "shaders are made for this phone. It goes on with the screens off.", e.sentence()), keys(yKey(), new String[] {"B", "Back"})));
-        if (companion != null) PUi.add(box, PUi.button(a, "Versions…", PUi.Kind.QUIET, Haptics.on(Haptics.Word.TICK, v -> dev.peanuts.ui.CompanionVersions.open(a, titleId, this::refresh))), 4, PUi.wrap());
+        if (companion != null) PUi.add(box, PUi.button(a, "Versions…", PUi.Kind.QUIET, Haptics.on(Haptics.Word.TICK, v -> dev.peanuts.ui.CompanionVersions.open(a, titleId, null, this::refresh))), 4, PUi.wrap());
     }
 
     private static void tile(PUi.Setting s, String icon) {
@@ -1174,8 +1174,9 @@ public final class GameSheet {
     private CharSequence companionLine() {
         String installed = companion == null ? null : CompanionPort.installedVersion(title.companionRoot(), companion.packageName);
         return companion == null ? "None for this game yet"
-                : installed == null ? Lang.format(a, installCompanion ? "Version {}, {}, after the build" : "Version {}, {}, not installed", companion.version, size(companion.size))
-                : installed.equals(companion.version) ? "Version " + installed + " installed, up to date"
+                : installed == null ? PUi.joined(Lang.format(a, installCompanion ? "Version {}, {}, after the build" : "Version {}, {}, not installed", companion.version, size(companion.size)),
+                        CompanionGame.of(a, titleId).line(a, companion.notes))
+                : !dev.peanuts.CompanionLines.update(companion, installed) ? "Version " + installed + " installed, up to date"
                 : Lang.format(a, installCompanion ? "Version {} installed, version {} after the build" : "Version {} installed, version {} available", installed, companion.version);
     }
 
@@ -1609,10 +1610,10 @@ public final class GameSheet {
             LibraryScanner.Source up = storedUpdate(a, t);
             long version = up != null ? up.version : LibraryScanner.baseVersion(t);
             boolean again = differs(a, t);   // the .nup that is there does not hold what is chosen: made again first, as the page's Build and Resume do
-            if (again && up != null && t.supportedBuilds.containsKey(version)) { importAgain(a, lib, t, CompanionPort.forTitle(Library.catalogNow(), t.titleId), null); return; }   // nothing untested goes in
+            if (again && up != null && t.supportedBuilds.containsKey(version)) { importAgain(a, lib, t, CompanionPort.forTitle(Library.catalogNow(), t), null); return; }   // nothing untested goes in
             dev.nxnative.android.ApkGate.ask(a, t.titleId, "anyway", () -> askAnyway(a, t, version, () -> {
                 BuildWarn.answered(a, t.titleId, version);
-                if (again) importAgain(a, lib, t, CompanionPort.forTitle(Library.catalogNow(), t.titleId), null, null, true); else lib.tryAnyway(t);
+                if (again) importAgain(a, lib, t, CompanionPort.forTitle(Library.catalogNow(), t), null, null, true); else lib.tryAnyway(t);
             }));
         }));
     }

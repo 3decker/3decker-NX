@@ -19,6 +19,7 @@ import java.nio.file.Files;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -42,6 +43,8 @@ import java.util.zip.ZipInputStream;
  * complete manifest (rt_find_package also refuses to ever load either, native-side belt and suspenders), and {@link #repair} completes or rolls back whichever
  * one it finds the next time this package is touched - it never leaves "no active companion" standing.</li>
  * </ul>
+ * 3DECKER-NX: a game can have two companions (CompanionLines), each a package of its own. Only one is active: putting one in place files the other into the
+ * archive ({@link #setAside}), where it stays with its version and can be switched back to without a download.
  */
 public final class Installer {
     public interface Progress { void on(String what, long done, long total); }
@@ -63,6 +66,22 @@ public final class Installer {
     private static ReentrantLock lockFor(String packageName) { return LOCKS.computeIfAbsent(packageName, k -> new ReentrantLock()); }
 
     private Installer() {}
+
+    /** 3DECKER-NX: the package's module does not list the game's build, so the runtime would refuse it. Nothing was changed: the player is told and may still go on */
+    public static final class OtherGameVersion extends IOException {
+        private static final long serialVersionUID = 1L;
+        OtherGameVersion() { super("This companion is not made for your version of the game."); }
+    }
+
+    /** 3DECKER-NX: a picked file is the game's other companion and one is in use: the player is asked first. now and next: their names in words */
+    public static final class OtherInUse extends IOException {
+        private static final long serialVersionUID = 1L;
+        public final String now, next;
+        OtherInUse(String now, String next) { super(now + " is in use for this game. " + next + " would take its place, and it stays on this device."); this.now = now; this.next = next; }
+    }
+
+    /** Whether a build-id warning stops the install (no) or only comes back as a warning (yes: the player was asked) */
+    private static void refuseIfOtherVersion(String warning, boolean anyway) throws OtherGameVersion { if (warning != null && !anyway) throw new OtherGameVersion(); }
 
     public static File installedDir(File root, String packageName) { return new File(root, packageName); }
     private static File versionsRoot(File root, String packageName) { return new File(new File(root, VERSIONS_DIR), packageName); }
@@ -104,6 +123,11 @@ public final class Installer {
      * ctx (nullable: the title being built can't be running): when given, refuses with "close the game first" if this app's own game process ({@link #gameRunning}) is alive -
      * swapping the active folder out from under a host that has it open would break lazily-loaded assets mid-session. */
     public static String install(Catalog.Item item, File root, File cacheDir, Progress progress, String knownBuildId, Context ctx) throws IOException {
+        return install(item, root, cacheDir, progress, knownBuildId, true, ctx);
+    }
+
+    /** 3DECKER-NX: as above; without anyway a package that does not take the game's build is not put in place ({@link OtherGameVersion}) */
+    public static String install(Catalog.Item item, File root, File cacheDir, Progress progress, String knownBuildId, boolean anyway, Context ctx) throws IOException {
         ReentrantLock lock = lockFor(item.packageName);
         lock.lock();
         try {
@@ -113,7 +137,7 @@ public final class Installer {
             try {
                 download(item.url, zip, item.size, progress);
                 verify(zip, item, progress);   // throws on a mismatch or a missing digest - never "installs as unverified"
-                return extractAndActivate(zip, item.titleId, item.packageName, item.version, item.tag, item.url, true, root, knownBuildId, ctx, progress);
+                return extractAndActivate(zip, item.titleId, item.packageName, item.version, item.tag, item.url, true, root, knownBuildId, anyway, ctx, progress);
             } finally {
                 zip.delete();
             }
@@ -138,8 +162,12 @@ public final class Installer {
      * any game) refuses a companion of another game; an older version than the installed one is refused (CompanionFile.Refused.OLDER) unless allowOlder.
      * Off the main thread.
      */
-    public static FileInstall installFile(File zip, CompanionFile.Info info, File root, String wantTitle, String wantName, boolean allowOlder, Context ctx, Progress progress) throws IOException {
-        String pkg = CompanionFile.packageName(info, dev.peanuts.settings.CompanionSection.packageFor(root, info.titleId));
+    public static FileInstall installFile(File zip, CompanionFile.Info info, File root, String wantTitle, String wantName, boolean allowOlder, Collection<String> lines, String knownBuildId, boolean anyway,
+                                          boolean change, Context ctx, Progress progress) throws IOException {
+        String used = settle(root, info.titleId, lines, ctx);
+        String pkg = CompanionLines.folderFor(info, used, lines);   // 3DECKER-NX: its own line's folder, never the game's other companion's
+        if (used != null && !used.equals(pkg) && lines.contains(used) && lines.contains(pkg) && !change && (wantTitle == null || wantTitle.equalsIgnoreCase(info.titleId)) && info.minRuntime <= RUNTIME_VERSION)
+            throw new OtherInUse(CompanionLines.label(used, lines.iterator().next()), CompanionLines.label(pkg, lines.iterator().next()));
         ReentrantLock lock = lockFor(pkg);
         lock.lock();
         try {
@@ -149,7 +177,7 @@ public final class Installer {
             CompanionFile.Kind kind = CompanionFile.decide(info, wantTitle, wantName, have, RUNTIME_VERSION, allowOlder);
             if (kind == CompanionFile.Kind.SAME) return new FileInstall(kind, pkg, have, have, null);
             if (!root.isDirectory() && !root.mkdirs()) throw new IOException("cannot create " + root);
-            String warning = extractAndActivate(zip, info.titleId, pkg, info.version, "file", "file:" + (info.fileName == null ? "" : info.fileName), false, root, null, ctx, progress);
+            String warning = extractAndActivate(zip, info.titleId, pkg, info.version, "file", "file:" + (info.fileName == null ? "" : info.fileName), false, root, knownBuildId, anyway, ctx, progress);
             delete(versionDir(root, pkg, info.version));   // an archived copy of the version now active would list it twice under Versions
             return new FileInstall(kind, pkg, info.version, have, warning);
         } finally {
@@ -160,6 +188,11 @@ public final class Installer {
     /** Roll back / switch to a version already on this device (localVersions()): no network, no re-extraction, just the atomic swap, with the same min_runtime
      * refusal and build-id warning install() applies - "before activating any version, install or rollback". ctx (nullable): see install(), refuses while the game is running */
     public static String activateLocalVersion(File root, String packageName, String version, String knownBuildId, Context ctx) throws IOException {
+        return activateLocalVersion(root, packageName, version, knownBuildId, true, ctx);
+    }
+
+    /** 3DECKER-NX: as above; without anyway a package that does not take the game's build stays in the archive ({@link OtherGameVersion}) */
+    public static String activateLocalVersion(File root, String packageName, String version, String knownBuildId, boolean anyway, Context ctx) throws IOException {
         ReentrantLock lock = lockFor(packageName);
         lock.lock();
         try {
@@ -171,8 +204,9 @@ public final class Installer {
             if (!src.isDirectory()) throw new IOException(packageName + " " + version + " is not on this device");
             refuseIfIncompatible(src);
             String warning = buildIdWarning(src, knownBuildId);
+            refuseIfOtherVersion(warning, anyway);
             refuseIfGameRunning(ctx);   // re-check right before the swap (found in review): this window is tiny, but still a window
-            swap(root, packageName, src, version);
+            activate(root, packageName, src, version);
             return warning;
         } finally {
             lock.unlock();
@@ -267,14 +301,9 @@ public final class Installer {
             if (module == null) return null;   // asset-only package: no native module build-id gate applies
             JSONArray ids = module.optJSONArray("build_ids");
             if (ids == null || ids.length() == 0) return null;
-            String host = knownBuildId.toUpperCase(Locale.ROOT);
-            String trimmedHost = host;
-            while (trimmedHost.length() > 16 && trimmedHost.endsWith("0")) trimmedHost = trimmedHost.substring(0, trimmedHost.length() - 1);
-            for (int i = 0; i < ids.length(); i++) {
-                String b = ids.optString(i, "").toUpperCase(Locale.ROOT);
-                if (b.isEmpty()) continue;
-                if (host.startsWith(b) || b.startsWith(trimmedHost)) return null;   // a match: same prefix rule as mod_module.cpp's GameModule::Load
-            }
+            List<String> builds = new ArrayList<>();
+            for (int i = 0; i < ids.length(); i++) builds.add(ids.optString(i, ""));
+            if (CompanionFit.takes(builds, knownBuildId)) return null;   // a match: same prefix rule as mod_module.cpp's GameModule::Load
             return "this package's module does not list your game's build; it may fail to load (dualscreen/manifest.json's module.build_ids)";
         } catch (Exception e) { return null; }
     }
@@ -338,7 +367,7 @@ public final class Installer {
     }
 
     /** verified: the zip matched a publisher's digest (the catalog's install); false for a file from the device (installFile), shown as "unverified" */
-    private static String extractAndActivate(File zip, String titleId, String packageName, String version, String tag, String url, boolean verified, File root, String knownBuildId, Context ctx, Progress progress) throws IOException {
+    private static String extractAndActivate(File zip, String titleId, String packageName, String version, String tag, String url, boolean verified, File root, String knownBuildId, boolean anyway, Context ctx, Progress progress) throws IOException {
         File fresh = new File(root, packageName + ".new");
         delete(fresh);
         if (!fresh.mkdirs()) throw new IOException("cannot create " + fresh);
@@ -350,6 +379,7 @@ public final class Installer {
             if (!title.isEmpty() && !title.equals(titleId)) throw new IOException("package is for title " + title + ", not " + titleId);
             refuseIfIncompatible(fresh);   // before anything is activated - fresh is still just a staging folder, safe to abandon on throw (the finally below deletes it)
             String warning = buildIdWarning(fresh, knownBuildId);
+            refuseIfOtherVersion(warning, anyway);
             try (OutputStream o = new FileOutputStream(new File(fresh, "installed.json"))) {
                 o.write(new JSONObject().put("version", version).put("tag", tag).put("url", url).put("verified", verified).toString(2).getBytes(StandardCharsets.UTF_8));
             }
@@ -357,13 +387,121 @@ public final class Installer {
             // above can take minutes, long enough for the user to start the game in the meantime. Re-check right before the swap, which is the actual
             // hazard, rather than trust a check that is now stale.
             refuseIfGameRunning(ctx);
-            swap(root, packageName, fresh, version);
+            activate(root, packageName, fresh, version);
             return warning;
         } catch (org.json.JSONException e) {
             throw new IOException("manifest: " + e.getMessage());
         } finally {
             delete(fresh);   // a no-op once swap() has already renamed it away
         }
+    }
+
+    // ---- 3DECKER-NX: one companion a game ----
+
+    /** {@link #swap} with the game's other companions filed into the archive first, so the runtime never finds two (it would load whichever the folder lists
+     *  first). They go back when the swap fails. Called with the package's lock held; another package's is only tried, so two installs cannot wait for each other */
+    private static void activate(File root, String packageName, File source, String version) throws IOException {
+        long title = dev.peanuts.settings.CompanionSection.manifestTitle(new File(source, "dualscreen/manifest.json"));
+        List<String> others = title == 0 ? new ArrayList<>() : dev.peanuts.settings.CompanionSection.packagesFor(root, String.format(Locale.ROOT, "%016X", title));
+        others.remove(packageName);
+        List<ReentrantLock> held = new ArrayList<>();
+        List<File[]> moved = new ArrayList<>();   // {where it is now, where it was}
+        try {
+            for (String o : others) {
+                ReentrantLock l = lockFor(o);
+                if (!l.tryLock()) throw new IOException("the game's other companion is being changed right now. Try again in a moment.");
+                held.add(l);
+                moved.add(new File[] {setAside(root, o), installedDir(root, o)});
+            }
+            swap(root, packageName, source, version);
+        } catch (IOException | RuntimeException e) {
+            if (!installedDir(root, packageName).isDirectory() || version == null || !version.equals(installedVersion(root, packageName)))
+                for (File[] m : moved) if (!m[1].exists() && !m[0].renameTo(m[1])) android.util.Log.w(Companion.TAG, "could not put " + m[1] + " back; it stays on this device under Versions");
+            throw e;
+        } finally {
+            for (ReentrantLock l : held) l.unlock();
+        }
+    }
+
+    /** Files an active package into the version archive: it stays on this device and is no longer loaded. Gives its place there; throws when it will not move */
+    private static File setAside(File root, String packageName) throws IOException {
+        File active = installedDir(root, packageName);
+        File dest = versionDir(root, packageName, versionInside(active));
+        if (dest.exists()) delete(dest);   // the same version, kept from before: the one in use is the newer copy
+        File parent = dest.getParentFile();
+        if (!parent.isDirectory() && !parent.mkdirs() || !active.renameTo(dest)) throw new IOException("the game's other companion would not move aside, so nothing was changed");
+        return dest;
+    }
+
+    /** A package's version: installed.json's, else package.json's (a folder that was copied in by hand), else "0" */
+    private static String versionInside(File dir) {
+        String v = versionOf(dir);
+        if (v == null || v.equals("?")) v = packageField(dir, "version");
+        return v == null || !CompanionFile.VERSION.matcher(v).matches() || v.contains("..") ? "0" : v;
+    }
+
+    private static String packageField(File dir, String key) {
+        try { return CompanionFile.field(new String(Files.readAllBytes(new File(dir, "package.json").toPath()), StandardCharsets.UTF_8), key); }
+        catch (IOException e) { return null; }
+    }
+
+    /**
+     * Puts right what earlier versions of the app could leave for a game with two companions, and gives the package in use (null: none): one that was filed in
+     * the other's folder goes to its own, and of two that were in place at once the one installed last stays, the other goes to the archive. Nothing is deleted.
+     * lines: the game's companions in the catalog (CompanionLines.names; empty when not known). Skipped while a game runs or the packages are being changed.
+     * Off the main thread.
+     */
+    public static String settle(File root, String titleId, Collection<String> lines, Context ctx) {
+        if (root == null) return null;
+        for (String l : lines) repair(root, l, ctx);
+        List<String> in = dev.peanuts.settings.CompanionSection.packagesFor(root, titleId);
+        boolean again = false;
+        if (lines.size() > 1) for (String f : in) {
+            String line = CompanionLines.lineOf(f, packageField(installedDir(root, f), "name"), lines);
+            if (line != null && !line.equals(f)) again |= refile(root, f, line, ctx);
+        }
+        if (again) in = dev.peanuts.settings.CompanionSection.packagesFor(root, titleId);
+        if (in.size() < 2) return in.isEmpty() ? null : in.get(0);
+        String keep = in.get(0);
+        for (String f : in) if (installedAt(root, f) > installedAt(root, keep)) keep = f;
+        for (String f : in) if (!f.equals(keep)) {
+            ReentrantLock l = lockFor(f);
+            if (gameRunning(ctx) || !l.tryLock()) continue;
+            try { setAside(root, f); android.util.Log.i(Companion.TAG, "two companions of " + titleId + " were in place: " + keep + " stays, " + f + " is kept under Versions"); }
+            catch (IOException e) { android.util.Log.w(Companion.TAG, "settle " + f + ": " + e.getMessage()); }
+            finally { l.unlock(); }
+        }
+        return keep;
+    }
+
+    private static long installedAt(File root, String packageName) { return new File(installedDir(root, packageName), "installed.json").lastModified(); }
+
+    /** The game's companion in use among its lines (CompanionLines), null when none of them is: reads one small file a line */
+    public static String inUse(File root, Collection<String> lines) {
+        if (root != null) for (String l : lines) if (installedVersion(root, l) != null) return l;
+        return null;
+    }
+
+    /** Moves the package in folder from, and that package's versions kept in from's archive, to the line it belongs to. True when the active one moved */
+    private static boolean refile(File root, String from, String to, Context ctx) {
+        ReentrantLock a = lockFor(from), b = lockFor(to);
+        if (gameRunning(ctx) || !a.tryLock()) return false;
+        try {
+            if (!b.tryLock()) return false;
+            try {
+                String name = packageField(installedDir(root, from), "name");
+                File[] kept = versionsRoot(root, from).listFiles();
+                if (kept != null && name != null) for (File k : kept) {
+                    File dest = versionDir(root, to, k.getName());
+                    if (!name.equals(packageField(k, "name")) || dest.exists()) continue;
+                    File parent = dest.getParentFile();
+                    if (parent.isDirectory() || parent.mkdirs()) { if (!k.renameTo(dest)) android.util.Log.w(Companion.TAG, "settle: " + k + " would not move"); }
+                }
+                File at = installedDir(root, to);
+                if (!at.exists()) return installedDir(root, from).renameTo(at);
+                return false;   // both are there: the two-in-place rule decides which one stays
+            } finally { b.unlock(); }
+        } finally { a.unlock(); }
     }
 
     /** The one atomic activation point (install, Switch to, Roll back): archives whatever is active now (if anything) and promotes newActiveSource in its

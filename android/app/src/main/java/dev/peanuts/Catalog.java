@@ -4,6 +4,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
@@ -30,32 +31,96 @@ public final class Catalog {
     private static final Pattern SHA256_DIGEST = Pattern.compile("sha256:([0-9A-Fa-f]{64})");
 
     /** One release of one title's companion. sha256/sha256Url: see Installer.verify - at most one of them is set, both null means no digest was published anywhere */
-    public static final class Item {
+    public static final class Item implements CompanionLines.Release {
         public final String titleId, packageName, version, url, tag, gameName, date, notes, sha256, sha256Url;
         public final long size;
         Item(String titleId, String packageName, String version, String url, String tag, long size, String gameName, String date, String notes, String sha256, String sha256Url) {
             this.titleId = titleId; this.packageName = packageName; this.version = version; this.url = url; this.tag = tag; this.size = size; this.gameName = gameName;
             this.date = date == null ? "" : date; this.notes = notes == null ? "" : notes; this.sha256 = sha256; this.sha256Url = sha256Url;
         }
+        @Override public String title() { return titleId; }
+        @Override public String line() { return packageName; }
+        @Override public String number() { return version; }
+        @Override public String day() { return date; }
+
+        private static final int FIELDS = 11;
+        private String[] fields() { return new String[] {titleId, packageName, version, url, tag, Long.toString(size), gameName, date, notes, sha256, sha256Url}; }
+        private static Item of(String[] f) { return new Item(f[0], f[1], f[2], f[3], f[4], Long.parseLong(f[5]), f[6], f[7], f[8], f[9], f[10]); }
     }
 
     private Catalog() {}
 
-    /** Every title with a companion, newest release only, newest first; network, call off the main thread. Kept for existing callers; see fetchVersions() for the history */
+    // ---- 3DECKER-NX: the last good list, kept on the device (CompanionStore): used when GitHub cannot be reached, answers badly or answers with nothing ----
+
+    private static volatile File saved;
+    private static volatile long savedAt;
+
+    /** Where the last good list is kept (NxApp, in every process) */
+    public static void attach(android.content.Context c) { saved = new File(c.getFilesDir(), "companion-list.tsv"); }
+
+    /** When the list given last was saved, in milliseconds, for a list from the device; 0 for one that came from the internet just now */
+    public static long savedAt() { return savedAt; }
+
+    /** The newest release of every companion, a game's first companion before its second (CompanionLines); network, call off the main thread */
     public static List<Item> fetch() throws IOException {
         List<Item> out = new ArrayList<>();
-        for (List<Item> versions : fetchVersions().values()) if (!versions.isEmpty()) out.add(versions.get(0));
+        for (List<Item> versions : fetchVersions().values()) for (List<Item> line : CompanionLines.of(versions)) out.add(line.get(0));
         return out;
     }
 
-    /** Every release of every title with a companion, newest first per title (dev.peanuts.ui.CompanionVersions' version history); network, call off the main thread */
+    /** Every release of every title with a companion, a game's first companion before its second and newest first in each (dev.peanuts.ui.CompanionVersions'
+     *  version history). From the network (call off the main thread), else the last good list on the device ({@link #savedAt}); throws only without both */
     public static Map<String, List<Item>> fetchVersions() throws IOException {
+        File keep = saved;
+        try {
+            List<Item> all = fetchAll();
+            if (all.isEmpty()) throw new IOException("releases: the list came back empty");   // GitHub answers so now and then: no reason to forget the companions
+            List<String[]> rows = new ArrayList<>();
+            for (Item i : all) rows.add(i.fields());
+            try { if (keep != null) CompanionStore.save(keep, System.currentTimeMillis(), rows); }
+            catch (IOException e) { android.util.Log.w(Companion.TAG, "companion list not saved: " + e); }
+            savedAt = 0;
+            return byTitle(all);
+        } catch (IOException | RuntimeException e) {
+            CompanionStore.Saved s = CompanionStore.read(keep, Item.FIELDS);
+            if (s == null) throw e;
+            List<Item> all = new ArrayList<>();
+            try { for (String[] r : s.rows) all.add(Item.of(r)); } catch (RuntimeException bad) { throw e; }
+            android.util.Log.w(Companion.TAG, "companion list from the device (" + all.size() + " releases): " + e);
+            savedAt = s.at;
+            return byTitle(all);
+        }
+    }
+
+    /** The last good list as it lies on the device, every release of every companion; empty without one. No network */
+    public static List<Item> kept() {
+        CompanionStore.Saved s = CompanionStore.read(saved, Item.FIELDS);
+        List<Item> all = new ArrayList<>();
+        try { if (s != null) for (String[] r : s.rows) all.add(Item.of(r)); } catch (RuntimeException e) { all.clear(); }
+        return all;
+    }
+
+    private static Map<String, List<Item>> byTitle(List<Item> all) {
+        Map<String, List<Item>> by = new LinkedHashMap<>(), out = new LinkedHashMap<>();
+        for (Item i : all) by.computeIfAbsent(i.titleId, k -> new ArrayList<>()).add(i);
+        for (Map.Entry<String, List<Item>> e : by.entrySet()) {
+            List<Item> l = new ArrayList<>();
+            for (List<Item> line : CompanionLines.of(e.getValue())) l.addAll(line);   // newest first, independent of release listing order
+            out.put(e.getKey(), l);
+        }
+        return out;
+    }
+
+    private static List<Item> fetchAll() throws IOException {
         Map<String, String> names = new HashMap<>();
         try {
             JSONArray a = new JSONArray(get(NAMES));
             for (int i = 0; i < a.length(); i++) { JSONObject o = a.getJSONObject(i); names.put(o.optString("titleId").toUpperCase(Locale.ROOT), o.optString("name")); }
         } catch (Exception e) { android.util.Log.w(Companion.TAG, "catalog names: " + e); }
-        Map<String, List<Item>> out = new LinkedHashMap<>();
+        if (names.isEmpty()) {   // 3DECKER-NX: the names did not come: the ones of the last good list, rather than title IDs
+            for (Item i : kept()) names.put(i.titleId, i.gameName);
+        }
+        List<Item> out = new ArrayList<>();
         try {
             for (JSONObject r : allReleases()) {   // every page, newest first
                 if (r.optBoolean("draft") || r.optBoolean("prerelease")) continue;
@@ -80,13 +145,10 @@ public final class Catalog {
                         if (sib != null) sha256Url = sib.optString("browser_download_url");
                     }
                     Item it = new Item(title, pkg, ver, as.optString("browser_download_url"), r.optString("tag_name"), as.optLong("size"), names.getOrDefault(title, title), date, notes, sha256, sha256Url);
-                    out.computeIfAbsent(title, k -> new ArrayList<>()).add(it);
+                    out.add(it);
                 }
             }
         } catch (org.json.JSONException e) { throw new IOException("releases: " + e.getMessage()); }
-        for (List<Item> versions : out.values()) {
-            versions.sort((a, b) -> compareVersions(b.version, a.version));   // newest first, independent of release listing order
-        }
         return out;
     }
 

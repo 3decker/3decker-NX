@@ -7337,3 +7337,21 @@ It took {}, and {} shaders, {} parts of the game's code and {} game file were ke
 It took {}, and {} shaders, {} parts of the game's code and {} game files were kept from before.	Butuh {}, dan yang dipakai lagi dari sebelumnya: {} shader, {} bagian kode game dan {} file game.
 Finishing graphics setup: open the app to go on	Menyelesaikan setup grafis: buka aplikasi untuk melanjutkan
 The app could not open the game for the last step, so some graphics may be missing. You can play it. To complete it, tap Prepare again and keep the app on the screen.	Aplikasi tidak bisa membuka game untuk langkah terakhir, jadi sebagian grafis mungkin hilang. Game tetap bisa dimainkan. Untuk melengkapinya, ketuk Siapkan ulang dan biarkan aplikasi tetap di layar.
+For game version {}, yours is {}	Untuk game versi {}, punyamu {}
+For game version {}	Untuk game versi {}
+This companion is made for game version {}. Yours is {}.	Companion ini dibuat untuk game versi {}. Punyamu {}.
+This companion is not made for your version of the game.	Companion ini tidak dibuat untuk versi game-mu.
+Not for your game version	Bukan untuk versi game-mu
+Its pages may stay empty. The game and its saves work the same.	Halamannya mungkin tetap kosong. Game dan save-nya tetap berjalan seperti biasa.
+Change the companion?	Ganti companion?
+A game shows one companion at a time. {} takes the place of {}, which stays on this device so you can change back.	Satu game menampilkan satu companion. {} menggantikan {}, yang tetap ada di perangkat ini supaya kamu bisa kembali.
+On this device, not in use: version {}	Di perangkat ini, tidak dipakai: versi {}
+The internet list could not be read. This is the one saved on {}.	Daftar dari internet tidak bisa dibaca. Ini yang disimpan pada {}.
+Updating {}, {} of {}	Memperbarui {}, {} dari {}
+Companions updated: {}.	Companion diperbarui: {}.
+Left as they are, because the new one is for another game version: {}.	Dibiarkan, karena yang baru untuk versi game lain: {}.
+Not updated:	Tidak diperbarui:
+Update all	Perbarui semua
+Updates: {}	Pembaruan: {}
+For the companions you have installed.	Untuk companion yang sudah kamu pasang.
+The companion is for another game version, so it was not installed	Companion ini untuk versi game lain, jadi tidak dipasang

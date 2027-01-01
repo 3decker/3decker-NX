@@ -1406,11 +1406,18 @@ public final class BuildService extends Service {
         File root = companionRoot(pack, dumpWork(r, pack));
         log("companion " + r.companionPackage + " for " + r.titleId + " into " + root);
         progress("companion", percent.at(BuildPercent.COMPANION, 0, SystemClock.elapsedRealtime()), "Looking up the dual-screen companion");
-        Companions.Item item = Companions.find(Companions.fetch(), r.titleId);
+        Companions.Item item = Companions.find(Companions.fetch(), r.titleId, root, r.companionPackage);
         if (item == null) throw new BuildListener.Failure("No dual-screen companion is available for " + name + " now. The game is ready to play without one.", BuildListener.OTHER);
         String have = Companions.installedVersion(root, item.packageName);
         if (have != null && Companions.compareVersions(have, item.version) >= 0) { log("companion: " + Companions.label(item.packageName, have) + " installed already"); progress("companion", percent.finish(BuildPercent.COMPANION, SystemClock.elapsedRealtime()), name + "'s dual-screen companion is installed already, version " + have); return; }
-        Companions.install(item, root, getCacheDir(), (what, done, total) -> progress("companion", percent.at(BuildPercent.COMPANION, BuildPercent.companionFraction(what, done, total), SystemClock.elapsedRealtime()), companionStep(what)));
+        try {
+            Companions.install(item, root, getCacheDir(), (what, done, total) -> progress("companion", percent.at(BuildPercent.COMPANION, BuildPercent.companionFraction(what, done, total), SystemClock.elapsedRealtime()), companionStep(what)),
+                    dev.peanuts.ui.CompanionGame.of(this, r.titleId).build, false, null);
+        } catch (dev.peanuts.Installer.OtherGameVersion e) {   // 3DECKER-NX: never put in by itself; the game's page installs it when the player wants it anyway
+            log("companion: " + Companions.label(item.packageName, item.version) + " is not made for this version of the game: not installed");
+            progress("companion", percent.skip(BuildPercent.COMPANION, SystemClock.elapsedRealtime()), "The companion is for another game version, so it was not installed");
+            return;
+        }
         log("companion: " + Companions.label(item.packageName, item.version) + " installed");
         progress("companion", percent.finish(BuildPercent.COMPANION, SystemClock.elapsedRealtime()), name + "'s dual-screen companion is installed, version " + item.version);
     }

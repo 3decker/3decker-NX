@@ -94,6 +94,7 @@ rest of the file.
 | `share_build_log` | `-e cmd share_build_log -e title_id 0100F2C0115B6000` | Share build log without the game page: the game's `.zip`, cleaned as Share log's, into `ctl/build-logs/` (`adb pull` it). `data`: `file` (relative to `ctl/`), `path`, `bytes`, `files`, `jobs`, `mod_jobs`, `cut`. Pending while it is written; `no_build_log` when the game has no build log and no job folder. Bundles older than a day are deleted when the next one is made |
 | `companion` | `-e cmd companion -e do list` | The catalog against the library: one row a game in `data.companions` (below). With `title_id`, that game alone |
 | | `-e cmd companion -e do install -e title_id 0100F2C0115B6000` | The catalog's newest companion for the game, downloaded and checked as the catalog screen does. One that is installed and older is replaced |
+| | `-e cmd companion -e do install -e title_id 0100F2C0115B6000 -e package TearsOfTheKingdomPurahPad` | A game with two companions: the one named (`data.packages` of a list names them). Without `package` it is the one in use, else the first. Another one in use wants `-e confirm true` |
 | | `-e cmd companion -e do update -e title_id 0100F2C0115B6000` | The same, refused (`not_installed`) when the game has none |
 | | `-e cmd companion -e do install -e path /sdcard/Download/010015100B514000-SuperMarioWonderDS-1.0.1.dsmod.zip` | Settings › Dual-screen companions › Install from file with a path instead of the picker: a `.dsmod.zip` on the device, no network. The file names its game; `title_id` with it refuses another game's file (`wrong_title`). An older version than the installed one wants `-e confirm true`. See below |
 | | `-e cmd companion -e do remove -e title_id 0100F2C0115B6000 -e confirm true` | Deletes the game's companion package. The game and its saves stay |
@@ -177,7 +178,7 @@ After a change the library rows in `status.json` are read anew in the same write
 
 | Code | Meaning |
 |---|---|
-| `needs_confirm` | `remove` without `-e confirm true` |
+| `needs_confirm` | `remove` without `-e confirm true`; an `install` of a companion that is not made for the game's version, or that takes the place of the game's other companion |
 | `unknown_title` | The game is not in the library |
 | `not_built` | The game has no pack yet |
 | `no_companion` | The catalog has no companion for the game |

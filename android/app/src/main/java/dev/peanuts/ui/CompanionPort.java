@@ -30,12 +30,16 @@ final class CompanionPort {
     /** One catalog entry (Catalog.Item's fields; raw is the Item itself, handed back to Installer.install). date/notes/size are the release's; sha256/sha256Url: at
      * most one is set (a verifiable digest, or where to fetch one), both null means the release published no digest anywhere (dev.peanuts.ui.CompanionVersions shows
      * "unverified" for that version until it is installed once, the same word Installer.installedVerified() backs on disk) */
-    static final class Item {
+    static final class Item implements dev.peanuts.CompanionLines.Release {
         final String titleId, packageName, version, gameName, date, notes, sha256, sha256Url; final long size; final Object raw;
         Item(String titleId, String packageName, String version, String gameName, long size, String date, String notes, String sha256, String sha256Url, Object raw) {
             this.titleId = titleId; this.packageName = packageName; this.version = version; this.gameName = gameName; this.size = size;
             this.date = date; this.notes = notes; this.sha256 = sha256; this.sha256Url = sha256Url; this.raw = raw;
         }
+        @Override public String title() { return titleId; }
+        @Override public String line() { return packageName; }
+        @Override public String number() { return version; }
+        @Override public String day() { return date; }
     }
 
     /** Catalog.fetch(): every title with a companion, newest first per title (network: off the main thread); empty with an error logged */
@@ -71,7 +75,15 @@ final class CompanionPort {
                 str(it.date), str(it.notes), it.sha256, it.sha256Url, it);
     }
 
-    /** The catalog's entry for a title, or null */
+    /** 3DECKER-NX: the game's companion in use when it has two (or one), else its first; null without any */
+    static Item forTitle(List<Item> items, LibraryScanner.Title t) { return t == null ? null : forTitle(items, t.titleId, t.companionRoot()); }
+
+    static Item forTitle(List<Item> items, String titleId, File root) {
+        List<Item> lines = dev.peanuts.CompanionLines.ofTitle(items, titleId);
+        return lines.size() < 2 ? forTitle(items, titleId) : dev.peanuts.CompanionLines.pick(lines, Installer.inUse(root, dev.peanuts.CompanionLines.names(lines)), null);
+    }
+
+    /** The catalog's first entry for a title, or null */
     static Item forTitle(List<Item> items, String titleId) {
         for (Item i : items) if (i.titleId.equalsIgnoreCase(titleId)) return i;
         return null;
@@ -99,11 +111,11 @@ final class CompanionPort {
      * than throwing for it - only min_runtime and the sha256 check are hard refusals. ctx (nullable): refuses with "close the game first" when this app's
      * own game process is running (Installer.gameRunning). CompanionVersions passes its Activity here; it's the one screen that can switch/remove a
      * companion while a game might actually be playing. */
-    static String install(Item item, File root, File cacheDir, Progress progress, String knownBuildId, Context ctx) throws IOException {
+    static String install(Item item, File root, File cacheDir, Progress progress, String knownBuildId, boolean anyway, Context ctx) throws IOException {
         if (!root.isDirectory() && !root.mkdirs()) throw new IOException("cannot create " + root);
         Installer.Progress p = progress == null ? null : (what, done, total) -> progress.on(String.valueOf(what), done, total);
         try {
-            return Installer.install((Catalog.Item) item.raw, root, cacheDir, p, knownBuildId, ctx);
+            return Installer.install((Catalog.Item) item.raw, root, cacheDir, p, knownBuildId, anyway, ctx);
         } catch (RuntimeException e) { throw io(e); }
     }
 
@@ -133,8 +145,8 @@ final class CompanionPort {
     /** Installer.activateLocalVersion(root, package, version, knownBuildId, ctx): switches to/rolls back to a version already downloaded (localVersions()),
      * no network; refuses (throws) above this app's min_runtime the same way install() does. knownBuildId - see install(); returns the same kind of advisory
      * warning, null for none/unknown. ctx (nullable): refuses ("close the game first") while the game is running. */
-    static String activateLocalVersion(File root, String packageName, String version, String knownBuildId, Context ctx) throws IOException {
-        try { return Installer.activateLocalVersion(root, packageName, version, knownBuildId, ctx); } catch (RuntimeException e) { throw io(e); }
+    static String activateLocalVersion(File root, String packageName, String version, String knownBuildId, boolean anyway, Context ctx) throws IOException {
+        try { return Installer.activateLocalVersion(root, packageName, version, knownBuildId, anyway, ctx); } catch (RuntimeException e) { throw io(e); }
     }
 
     /** Installer.repair(root, package, ctx): completes or rolls back a swap a killed process left half-done. Called before any install/switch already, and

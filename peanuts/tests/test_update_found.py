@@ -27,7 +27,7 @@ class Wiring(unittest.TestCase):
         sheet = (APP / 'main/java/dev/peanuts/ui/GameSheet.java').read_text(encoding='utf-8')
         self.assertIn('static void importAgain(Activity a, Library lib, LibraryScanner.Title t, CompanionPort.Item companion, Runnable started, UpdateFound.Found named, boolean anyway)', sheet)
         self.assertIn('if (UpdateFound.takesWhatItNamed(named, had, p.update != null ? p.updateVersion : -1))', sheet)   # else Import again's confirmation
-        self.assertIn('GameSheet.importAgain(a, this, r.title, CompanionPort.forTitle(catalog, r.id()), null, f, false);', lib)
+        self.assertIn('GameSheet.importAgain(a, this, r.title, CompanionPort.forTitle(catalog, r.title), null, f, false);', lib)
         self.assertIn('if (f.ready) { GameSheet.takeFound(a, r.id(), f); resumeBuild(r.title); }', lib)   # 3DECKER-NX: a .nup beside the game's: a build joins it, no import
         self.assertIn('if (f.ready) buildReady(f); else importAgain(', sheet)
 

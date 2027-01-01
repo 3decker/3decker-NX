@@ -5445,6 +5445,25 @@
  },
  "entries": [
   {
+   "id": "2.1.7-zelda-dos-acompanantes",
+   "version": "2.1.7",
+   "date": "-",
+   "games": [
+    "0100F2C0115B6000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ahora puedes elegir entre sus dos acompañantes: el de siempre y Purah Pad. Cada uno tiene su fila y sus actualizaciones. Al cambiar, el otro se queda en tu equipo para volver a él sin descargarlo. Aún no lo hemos probado en un teléfono.",
+    "pt": "Agora você pode escolher entre os dois complementos dele: o de sempre e o Purah Pad. Cada um tem sua linha e suas atualizações. Ao trocar, o outro fica no seu aparelho para você voltar sem baixar de novo. Ainda não testamos em um celular.",
+    "en": "You can now choose between its two companions: the usual one and the Purah Pad. Each has its own row and its own updates. When you change, the other one stays on your device, so you can go back without a download. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.7-wiiu-registro",
    "version": "2.1.7",
    "date": "-",
@@ -5913,6 +5932,25 @@
    "reports": [
     6491
    ]
+  },
+  {
+   "id": "2.1.7-acompanantes-menos-redibujos",
+   "version": "2.1.7",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El acompañante de la segunda pantalla dibuja menos veces su página cuando tiene un mapa quieto, cuando mueves el mapa y al cambiar de página. Así le deja más tiempo del procesador al juego. Aún no lo hemos probado en un teléfono.",
+    "pt": "O complemento da segunda tela desenha a página menos vezes quando o mapa está parado, quando você move o mapa e ao trocar de página. Assim sobra mais processador para o jogo. Ainda não testamos em um celular.",
+    "en": "The second-screen companion draws its page fewer times when its map is still, while you drag the map and when you change pages. That leaves more of the processor to the game. Not tested on a phone yet."
+   },
+   "area": "app"
   },
   {
    "id": "2.1.6-world-war-z-sin-color",
