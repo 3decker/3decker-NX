@@ -55,7 +55,7 @@ class NoMemory(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = Path(tempfile.mkdtemp(prefix='nomem_'))
-        javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(cls.tmp / 'c')] + [str(J / f'{n}.java') for n in ('Feedback', 'NewLines', 'SendOnce', 'Unsent')] + [str(T / 'NoMemoryJvmTest.java')], check=True)
+        javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(cls.tmp / 'c')] + [str(J / f'{n}.java') for n in ('Feedback', 'GpuStop', 'ExitNotice', 'NewLines', 'SendOnce', 'Unsent')] + [str(T / 'NoMemoryJvmTest.java')], check=True)
 
     @classmethod
     def tearDownClass(cls): shutil.rmtree(cls.tmp, ignore_errors=True)

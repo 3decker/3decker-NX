@@ -5598,6 +5598,23 @@
    "area": "app"
   },
   {
+   "id": "2.1.8-reporte-paso-del-chip-grafico",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si un juego se cierra porque falló el chip gráfico, el reporte dice también en qué paso se detuvo: el tipo de paso y los códigos de sus shaders y de su configuración gráfica, 12 líneas como máximo. Nos ayuda a encontrar la causa. Lo ves en «Ver todo lo que se envía», y si desmarcas la casilla del registro no se manda.",
+    "pt": "Se um jogo fecha porque o chip gráfico falhou, o relatório diz também em que passo ele parou: o tipo de passo e os códigos dos seus shaders e da sua configuração gráfica, 12 linhas no máximo. Isso nos ajuda a encontrar a causa. Você vê isso em «Ver tudo o que é enviado», e se desmarcar a caixa do registro não é enviado.",
+    "en": "If a game closes because the graphics chip failed, the report also says at which step it stopped: the kind of step and the codes of its shaders and its graphics setup, 12 lines at most. It helps us find the cause. You see it under \"See everything that is sent\", and if you untick the log's box it is not sent."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.8-registro-sin-decir-que-amiibo",
    "version": "2.1.8",
    "date": "-",

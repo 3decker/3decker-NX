@@ -54,7 +54,7 @@ class Line(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = Path(tempfile.mkdtemp(prefix='appstop_'))
-        javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(cls.tmp)] + [str(J / f'{n}.java') for n in ('AppStop', 'ExitNotice', 'Feedback', 'SendOnce', 'NewLines')]
+        javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(cls.tmp)] + [str(J / f'{n}.java') for n in ('AppStop', 'ExitNotice', 'Feedback', 'GpuStop', 'SendOnce', 'NewLines')]
                     + [str(T / 'AppStopJvmTest.java')], check=True)
 
     @classmethod
