@@ -7869,7 +7869,6 @@ While you hold {} or {}, it changes the game's data through a chain of pointers.
 Writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	Escreve um número nos dados do jogo, encontrado por uma cadeia de ponteiros: {}. Nenhum código é alterado.
 While you hold {}, it writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	Enquanto você segura {}, escreve um número nos dados do jogo, encontrado por uma cadeia de ponteiros: {}. Nenhum código é alterado.
 While you hold {} or {}, it writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	Enquanto você segura {} ou {}, escreve um número nos dados do jogo, encontrado por uma cadeia de ponteiros: {}. Nenhum código é alterado.
-From {}	De {}
 From {}. In {}.	De {}. Em {}.
 From {}, your zip	De {}, seu zip
 From {}, your zip.	De {}, seu zip.
@@ -7968,7 +7967,7 @@ its index row is of another game ({})	a linha de índice dele é de outro jogo (
 it cannot add {}: {}	ele não pode adicionar {}: {}
 this app cannot read its index row	este app não consegue ler a linha de índice dele
 its build kit index row is of another app build ({} columns, this app's rows have {})	a linha de índice dele é de outra versão do app ({} colunas; as deste app têm {})
-its profile has code (patches.py), which comes only with an app update, never with a build kit	o perfil dele tem código (patches.py), que só vem com uma atualização do app, nunca com um kit
+its profile has code ({}), which comes only with an app update, never with a build kit	o perfil dele tem código ({}), que só vem com uma atualização do app, nunca com um kit
 its index row has {} rows, which write into the game's code: only a signed kit may bring them	a linha de índice dele tem linhas {}, que escrevem no código do jogo: só um kit assinado pode trazê-las
 its index row has an option with code words (option_patch {}): only a signed kit may bring them	a linha de índice dele tem uma opção com código (option_patch {}): só um kit assinado pode trazê-la
 it lacks the app's patches.tsv	falta nele o patches.tsv do app
@@ -8028,7 +8027,7 @@ The layout for all games, the colors and the settings become the file's, and so 
 The layout for all games, the colors and the settings become the file's, and so do one game's own layout and settings.	O layout de todos os jogos, as cores e as configurações passam a ser os do arquivo, e também o layout e as configurações próprios de um jogo.
 {}, build kit	{}, kit de preparação
 {} lit	{} acesos
-{} accent, from your picture	Cor {}, da sua foto
+{} accent, from your picture	Cor {}, da sua imagem
 {} accent	Cor {}
 installed {}	instalado {}
 {} update and {} DLC	{} atualização e {} DLC
@@ -8053,3 +8052,9 @@ In {}, open {}	Em {}, abra {}
 {} plays another version	{} joga com outra versão
 {} has other mods on	{} tem outros mods ativados
 not plugged in with {} % or more	não está na tomada com {} % ou mais de bateria
+From ES-DE	Do ES-DE
+From Cocoon	Do Cocoon
+From NeoStation	Do NeoStation
+Your picture, behind both screens in Game art	Sua imagem, atrás das duas telas em Arte do jogo
+None, behind both screens in Game art	Nenhuma, atrás das duas telas em Arte do jogo
+From {}, behind both screens in Game art	Do {}, atrás das duas telas em Arte do jogo

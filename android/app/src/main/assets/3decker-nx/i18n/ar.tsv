@@ -7961,7 +7961,6 @@ While you hold {} or {}, it changes the game's data through a chain of pointers.
 Writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	يكتب رقمًا واحدًا في بيانات اللعبة، عُثر عليه عبر سلسلة من المؤشرات: {}. لا يتغيّر أي كود.
 While you hold {}, it writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	أثناء ضغطك على {}، يكتب رقمًا واحدًا في بيانات اللعبة، عُثر عليه عبر سلسلة من المؤشرات: {}. لا يتغيّر أي كود.
 While you hold {} or {}, it writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	أثناء ضغطك على {} أو {}، يكتب رقمًا واحدًا في بيانات اللعبة، عُثر عليه عبر سلسلة من المؤشرات: {}. لا يتغيّر أي كود.
-From {}	من {}
 From {}. In {}.	من {}. في {}.
 From {}, your zip	من {}، ملف zip الخاص بك
 From {}, your zip.	من {}، ملف zip الخاص بك.
@@ -8060,7 +8059,7 @@ its index row is of another game ({})	صف الفهرس فيه يخص لعبة �
 it cannot add {}: {}	لا يمكنه إضافة {}: {}
 this app cannot read its index row	لا يستطيع هذا التطبيق قراءة صف الفهرس فيه
 its build kit index row is of another app build ({} columns, this app's rows have {})	صف الفهرس فيه من إصدار آخر للتطبيق (أعمدته {}، وأعمدة هذا التطبيق {})
-its profile has code (patches.py), which comes only with an app update, never with a build kit	في ملفه برمجة (patches.py)، وهي تأتي مع تحديث التطبيق فقط لا مع حزمة
+its profile has code ({}), which comes only with an app update, never with a build kit	في ملفه برمجة ({})، وهي تأتي مع تحديث التطبيق فقط لا مع حزمة
 its index row has {} rows, which write into the game's code: only a signed kit may bring them	في صف الفهرس صفوف {} تكتب في برمجة اللعبة: لا تجلبها إلا حزمة موقعة
 its index row has an option with code words (option_patch {}): only a signed kit may bring them	في صف الفهرس خيار يحوي برمجة (option_patch {}): لا تجلبه إلا حزمة موقعة
 it lacks the app's patches.tsv	ينقصه patches.tsv الخاص بالتطبيق
@@ -8144,3 +8143,9 @@ In {}, open {}	في {}، افتح {}
 {} plays another version	{}: تُلعب نسخة أخرى
 {} has other mods on	{}: تعديلات أخرى مفعّلة
 not plugged in with {} % or more	غير موصول بالشاحن ببطارية {} % أو أكثر
+From ES-DE	من ES-DE
+From Cocoon	من Cocoon
+From NeoStation	من NeoStation
+Your picture, behind both screens in Game art	صورتك، خلف الشاشتين في رسوم اللعبة
+None, behind both screens in Game art	بلا صورة، خلف الشاشتين في رسوم اللعبة
+From {}, behind both screens in Game art	من {}، خلف الشاشتين في رسوم اللعبة

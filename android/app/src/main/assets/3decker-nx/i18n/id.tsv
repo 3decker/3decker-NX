@@ -7960,7 +7960,6 @@ While you hold {} or {}, it changes the game's data through a chain of pointers.
 Writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	Menulis satu angka ke data game, ditemukan lewat rantai pointer: {}. Tidak ada kode yang diubah.
 While you hold {}, it writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	Selama kamu menahan {}, ia menulis satu angka ke data game, ditemukan lewat rantai pointer: {}. Tidak ada kode yang diubah.
 While you hold {} or {}, it writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	Selama kamu menahan {} atau {}, ia menulis satu angka ke data game, ditemukan lewat rantai pointer: {}. Tidak ada kode yang diubah.
-From {}	Dari {}
 From {}. In {}.	Dari {}. Di {}.
 From {}, your zip	Dari {}, zip kamu
 From {}, your zip.	Dari {}, zip kamu.
@@ -8059,7 +8058,7 @@ its index row is of another game ({})	baris indeksnya milik game lain ({})
 it cannot add {}: {}	tidak bisa menambahkan {}: {}
 this app cannot read its index row	aplikasi ini tidak bisa membaca baris indeksnya
 its build kit index row is of another app build ({} columns, this app's rows have {})	baris indeksnya dari versi aplikasi lain ({} kolom; milik aplikasi ini {})
-its profile has code (patches.py), which comes only with an app update, never with a build kit	profilnya punya kode (patches.py), yang hanya datang lewat update aplikasi, tidak pernah lewat kit
+its profile has code ({}), which comes only with an app update, never with a build kit	profilnya punya kode ({}), yang hanya datang lewat update aplikasi, tidak pernah lewat kit
 its index row has {} rows, which write into the game's code: only a signed kit may bring them	baris indeksnya punya baris {}, yang menulis ke kode game: hanya kit bertanda tangan yang boleh membawanya
 its index row has an option with code words (option_patch {}): only a signed kit may bring them	baris indeksnya punya opsi berisi kode (option_patch {}): hanya kit bertanda tangan yang boleh membawanya
 it lacks the app's patches.tsv	tidak ada patches.tsv milik aplikasi
@@ -8143,3 +8142,9 @@ In {}, open {}	Di {}, buka {}
 {} plays another version	{} memainkan versi lain
 {} has other mods on	{} memakai mod lain
 not plugged in with {} % or more	tidak dicolok dengan baterai {} % atau lebih
+From ES-DE	Dari ES-DE
+From Cocoon	Dari Cocoon
+From NeoStation	Dari NeoStation
+Your picture, behind both screens in Game art	Gambarmu, di belakang kedua layar di Art game
+None, behind both screens in Game art	Tidak ada, di belakang kedua layar di Art game
+From {}, behind both screens in Game art	Dari {}, di belakang kedua layar di Art game

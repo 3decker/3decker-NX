@@ -7964,7 +7964,6 @@ While you hold {} or {}, it changes the game's data through a chain of pointers.
 Writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	Écrit un nombre dans les données du jeu, trouvé par une chaîne de pointeurs : {}. Aucun code n'est changé.
 While you hold {}, it writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	Tant que vous maintenez {}, il écrit un nombre dans les données du jeu, trouvé par une chaîne de pointeurs : {}. Aucun code n'est changé.
 While you hold {} or {}, it writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	Tant que vous maintenez {} ou {}, il écrit un nombre dans les données du jeu, trouvé par une chaîne de pointeurs : {}. Aucun code n'est changé.
-From {}	De {}
 From {}. In {}.	De {}. Dans {}.
 From {}, your zip	De {}, votre zip
 From {}, your zip.	De {}, votre zip.
@@ -8063,7 +8062,7 @@ its index row is of another game ({})	sa ligne d'index est celle d'un autre jeu 
 it cannot add {}: {}	il ne peut pas ajouter {} : {}
 this app cannot read its index row	cette app ne peut pas lire sa ligne d'index
 its build kit index row is of another app build ({} columns, this app's rows have {})	sa ligne d'index vient d'une autre version de l'app ({} colonnes ; celles de cette app en ont {})
-its profile has code (patches.py), which comes only with an app update, never with a build kit	son profil a du code (patches.py), qui n'arrive qu'avec une mise à jour de l'app, jamais avec un kit
+its profile has code ({}), which comes only with an app update, never with a build kit	son profil a du code ({}), qui n'arrive qu'avec une mise à jour de l'app, jamais avec un kit
 its index row has {} rows, which write into the game's code: only a signed kit may bring them	sa ligne d'index a des lignes {}, qui écrivent dans le code du jeu : seul un kit signé peut les apporter
 its index row has an option with code words (option_patch {}): only a signed kit may bring them	sa ligne d'index a une option avec du code (option_patch {}) : seul un kit signé peut l'apporter
 it lacks the app's patches.tsv	il lui manque le patches.tsv de l'app
@@ -8147,3 +8146,9 @@ In {}, open {}	Dans {}, ouvrez {}
 {} plays another version	{} joue avec une autre version
 {} has other mods on	{} a d'autres mods activés
 not plugged in with {} % or more	pas branché avec {} % ou plus de batterie
+From ES-DE	De ES-DE
+From Cocoon	De Cocoon
+From NeoStation	De NeoStation
+Your picture, behind both screens in Game art	Votre image, derrière les deux écrans dans Illustration du jeu
+None, behind both screens in Game art	Aucune, derrière les deux écrans dans Illustration du jeu
+From {}, behind both screens in Game art	De {}, derrière les deux écrans dans Illustration du jeu

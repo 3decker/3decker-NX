@@ -7964,7 +7964,6 @@ While you hold {} or {}, it changes the game's data through a chain of pointers.
 Writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	포인터 체인으로 찾은 게임 데이터에 숫자 하나를 써요: {}. 코드는 바뀌지 않아요.
 While you hold {}, it writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	{}을(를) 누르고 있는 동안 포인터 체인으로 찾은 게임 데이터에 숫자 하나를 써요: {}. 코드는 바뀌지 않아요.
 While you hold {} or {}, it writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	{} 또는 {}을(를) 누르고 있는 동안 포인터 체인으로 찾은 게임 데이터에 숫자 하나를 써요: {}. 코드는 바뀌지 않아요.
-From {}	출처: {}
 From {}. In {}.	출처: {}. 위치: {}.
 From {}, your zip	출처: {}, 내 zip
 From {}, your zip.	출처: {}, 내 zip.
@@ -8063,7 +8062,7 @@ its index row is of another game ({})	색인 행이 다른 게임의 것이에�
 it cannot add {}: {}	{}을(를) 추가할 수 없어요: {}
 this app cannot read its index row	이 앱이 색인 행을 읽을 수 없어요
 its build kit index row is of another app build ({} columns, this app's rows have {})	색인 행이 다른 앱 버전의 것이에요 (열 {}개, 이 앱은 {}개)
-its profile has code (patches.py), which comes only with an app update, never with a build kit	프로필에 코드(patches.py)가 있어요. 코드는 키트가 아니라 앱 업데이트로만 제공돼요
+its profile has code ({}), which comes only with an app update, never with a build kit	프로필에 코드({})가 있어요. 코드는 키트가 아니라 앱 업데이트로만 제공돼요
 its index row has {} rows, which write into the game's code: only a signed kit may bring them	색인 행에 게임 코드에 쓰는 {} 행이 있어요. 서명된 키트만 가져올 수 있어요
 its index row has an option with code words (option_patch {}): only a signed kit may bring them	색인 행에 코드가 든 옵션(option_patch {})이 있어요. 서명된 키트만 가져올 수 있어요
 it lacks the app's patches.tsv	앱의 patches.tsv가 없어요
@@ -8122,7 +8121,7 @@ The layout for all games, the colors and the settings become the file's, and so 
 The layout for all games, the colors and the settings become the file's, and so do one game's own layout and settings.	모든 게임의 배치와 색, 설정이 파일의 것으로 바뀌고, 게임 1개의 전용 배치와 설정도 바뀌어요.
 {}, build kit	{}, 준비 키트
 {} lit	{}개 켜짐
-{} accent, from your picture	{} 강조색, 내 사진에서
+{} accent, from your picture	{} 강조색, 내 이미지에서
 {} accent	{} 강조색
 installed {}	설치됨 {}
 {} update and {} DLC	업데이트 {}개, DLC {}개
@@ -8147,3 +8146,9 @@ In {}, open {}	{}에서 {} 열기
 {} plays another version	{}: 다른 버전 플레이 중
 {} has other mods on	{}: 다른 모드가 켜져 있어요
 not plugged in with {} % or more	배터리 {} % 이상으로 충전 중이 아님
+From ES-DE	ES-DE에서 가져옴
+From Cocoon	Cocoon에서 가져옴
+From NeoStation	NeoStation에서 가져옴
+Your picture, behind both screens in Game art	내 이미지, 게임 아트에서 두 화면 뒤에 표시
+None, behind both screens in Game art	없음, 게임 아트에서 두 화면 뒤에 표시
+From {}, behind both screens in Game art	{}에서 가져옴, 게임 아트에서 두 화면 뒤에 표시
