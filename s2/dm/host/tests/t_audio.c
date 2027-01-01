@@ -13,7 +13,8 @@ void *objmap_del(const void *k) { for (int i = 0; i < 8; i++) if (om[i].k == k) 
 static _Atomic int g_sig;
 void hle_signal_system_event(void *g) { (void)g; atomic_fetch_add_explicit(&g_sig, 1, memory_order_seq_cst); }
 int hle_signal_bound_system_event(void *g) { hle_signal_system_event(g); return 1; }
-void hle_bind_system_event(void *g, int autoclear) { (void)g; (void)autoclear; }   // the real implementation needs a guest thread + SDK kernel event; the unit test only counts triggers
+static void *rival; static Result rival_r;
+void hle_bind_system_event(void *g, int autoclear) { (void)g; (void)autoclear; uint8_t p[8] = {0}; if (rival) { void *r = rival; rival = NULL; rival_r = h_au_OpenDef0(r, p); } }   // another open between an open's look for room and its entry in the list   // the real implementation needs a guest thread + SDK kernel event; the unit test only counts triggers
 module_t *module_of(const void *p) { (void)p; return NULL; }   // call sites in the log: no guest modules in the unit test
 int dm_guest_as_contains(uintptr_t a) { (void)a; return 0; }   // hle_svc.c: no guest address space in the unit test, so the big-stack take-overs (Start / Stop / CloseAudioOut, hle_bigstack.c) run on the calling host stack
 void dm_host_helper_qos(plat_qos_t q) { (void)q; }   // hle_thread.c: the helper threads keep the default class in the unit test
@@ -160,12 +161,13 @@ static int test_microphone(void) {   // the built-in microphone, muted
     ok &= h_is_Props(props, names[0]) == RES_OK && !strcmp((char *)props, "RawAudioIn") && props[0x10c] == 0xbb && h_is_Props(props, "Other") == RES_FAIL;
     ok &= h_is_FmtOk(names[0], &f) && !h_is_FmtOk(names[0], &bad);
     ok &= h_is_State(s) == OS_NONE && h_is_Start(s) == RES_FAIL && h_is_Read(s, pcm, 4) == 0 && h_is_GetGain(s) == 1.0f;   // never opened (Ocarina of Time)
+    const os_format *none = h_is_Format(s); ok &= none->format == OS_PCM16 && none->channels == 1 && none->rate == RATE;
     ok &= h_is_Open(s, NULL, 0, "Other", &f, 1920) == RES_FAIL && h_is_Open(s, NULL, 0, names[0], &bad, 1920) == RES_FAIL;
-    ok &= h_is_Open(s, NULL, 0, names[0], &f, 1920) == RES_OK && h_is_State(s) == OS_STOPPED && h_is_Format(s).channels == 2 && h_is_Capacity(s) == 1920;
+    ok &= h_is_Open(s, NULL, 0, names[0], &f, 1920) == RES_OK && h_is_State(s) == OS_STOPPED && h_is_Format(s)->channels == 2 && h_is_Format(s)->rate == RATE && h_is_Format(s) != none && h_is_Capacity(s) == 1920;
     ok &= h_is_Start(s) == RES_OK && h_is_State(s) == OS_STARTED && h_is_Filled(s) == 0 && h_is_Read(s, pcm, 4) == 0 && h_is_Free(s) == 1920;
     h_is_SetGain(s, 0.5f, 0); ok &= h_is_GetGain(s) == 0.5f;
     char sn[64]; h_is_SetName(s, "voice"); h_is_GetName(sn, s); ok &= !strcmp(sn, "voice");
-    h_is_Stop(s); ok &= h_is_State(s) == OS_STOPPED; h_is_Close(s); ok &= h_is_State(s) == OS_NONE;
+    h_is_Stop(s); ok &= h_is_State(s) == OS_STOPPED; h_is_Close(s); ok &= h_is_State(s) == OS_NONE && h_is_Format(s) == none;
     if (!ok) { puts("FAIL the muted built-in microphone"); return 1; }
     return 0;
 }
@@ -174,7 +176,9 @@ static int open_errors(void) {
     uint32_t a[128] = {0}, b[9][128] = {{0}}; uint8_t p[8] = {0}; int bad = 0;
     *(int32_t *)p = 1000; bad |= h_au_OpenDef0(a, p) != 0x699;            // a rate no output has: ResultInvalidSampleRate
     *(int32_t *)p = 0;
-    for (int i = 0; i < 8; i++) bad |= h_au_OpenDef0(b[i], p) != 0;
+    os_format wide = {OS_PCM16, 9, RATE}; bad |= h_os_FmtOk("AudioVirtualOutput", &wide); wide.channels = 8; bad |= !h_os_FmtOk("AudioVirtualOutput", &wide);   // the query answers as the open does
+    for (int i = 0; i < 7; i++) bad |= h_au_OpenDef0(b[i], p) != 0;
+    rival = b[8]; bad |= h_au_OpenDef(b[7], a, p) != 0 || rival_r != 0xa99 || objmap_get(b[8]);   // two at once for the last place: one gets it
     bad |= h_au_OpenDef0(b[8], p) != 0xa99;                                // one more than there is room for: ResultOutOfResource
     for (int i = 1; i < 8; i++) h_au_Close(b[i]);
     ounce = 1; bad |= h_au_OpenDef0(b[0], p) != 0x1299; ounce = 0;         // open already: ResultAlreadyOpen

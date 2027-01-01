@@ -69,6 +69,7 @@ typedef struct {
 // started a silent sink, then Start started a second one over the same single-consumer queues (or the AudioUnit beside it); a Stop racing a suspend joined a sink that never existed
 #define AOMAX 8
 static aout *g_aos[AOMAX];
+static bool g_opening[AOMAX];   // 3DECKER-NX: from asterwake 00049707 (GPL-3.0): a place taken by an open that is still setting up outside the lock
 static pthread_mutex_t g_aos_lock = PTHREAD_MUTEX_INITIALIZER;
 static int g_suspended;
 // The app's volume (DM_AUDIO_VOLUME, 0 to 100 % at the start; nxhost_audio_volume live from the in-game panel): a gain on every output, the audio renderer's too, after the
@@ -506,7 +507,7 @@ static au_status_t au_start(au_t o) {
 // Synchronous, as AudioOutputUnitStop: when it returns no callback runs, so the silent sink can take the queue over (it has one consumer)
 static void au_stop(au_t o) {
     if (!o || !o->s) return;
-    if (AAudioStream_requestStop(o->s) != AAUDIO_OK) { atomic_store(&o->lost, 1); aa_feed_stop(o); return; }   // feeder stopped, one consumer of the queue at a time
+    if (AAudioStream_requestStop(o->s) != AAUDIO_OK) { aa_close(o); atomic_store(&o->lost, 1); return; }   // 3DECKER-NX: from asterwake 54c7439c (GPL-3.0): closed, its callbacks must not read the queue beside the silent sink
     aaudio_stream_state_t st = AAudioStream_getState(o->s);
     for (int i = 0; i < 20 && st != AAUDIO_STREAM_STATE_STOPPED && st != AAUDIO_STREAM_STATE_DISCONNECTED && st != AAUDIO_STREAM_STATE_CLOSED; i++)
         if (AAudioStream_waitForStateChange(o->s, st, &st, 50000000) != AAUDIO_OK) break;
@@ -695,9 +696,9 @@ static Result au_open_at(void *g, void *ev, const char *name, const uint8_t *par
     if (rate < RATE_MIN || rate > RATE_MAX) { LOG("[RED] AudioOut sample rate %d not supported (%d to %d Hz): the open fails", rate, RATE_MIN, RATE_MAX); return AUD_BAD_RATE; }
     if (dm_sdk_ounce() && objmap_get(g)) { LOG("[RED] AudioOut %p is already open: the open fails", g); return AUD_ALREADY_OPEN; }   // as the SDK does before it asks the service (22, OpenAudioOut)
     pthread_mutex_lock(&g_aos_lock);
-    int room = 0; for (int i = 0; i < AOMAX; i++) room |= !g_aos[i];
+    int slot = -1; for (int i = 0; i < AOMAX; i++) if (!g_aos[i] && !g_opening[i]) { slot = i; g_opening[i] = true; break; }   // two opens at once for the last place: one is refused (it ended the game)
     pthread_mutex_unlock(&g_aos_lock);
-    if (!room) { LOG("[RED] more than %d AudioOuts open at once: the open fails", AOMAX); return AUD_OUT_OF_RESOURCE; }   // the SDK's answer when its own list is full (2 long in 22)
+    if (slot < 0) { LOG("[RED] more than %d AudioOuts open at once: the open fails", AOMAX); return AUD_OUT_OF_RESOURCE; }   // the SDK's answer when its own list is full (2 long in 22)
     aout *a = calloc(1, sizeof *a); a->rate = rate;
     pthread_mutex_init(&a->m, NULL); a->event = ev; a->ch = ch;
     a->host_out = !lr && name && !strcmp(name, "AudioRenderer");   // aa_open's feeder ring default
@@ -717,9 +718,7 @@ static Result au_open_at(void *g, void *ev, const char *name, const uint8_t *par
     if (use_au) au_open(a);
     objmap_put(g, a);
     pthread_mutex_lock(&g_aos_lock);
-    int slot = -1; for (int i = 0; i < AOMAX; i++) if (!g_aos[i]) { slot = i; break; }
-    if (slot < 0) die("more than %d AudioOuts open at once", AOMAX);
-    g_aos[slot] = a;
+    g_aos[slot] = a; g_opening[slot] = false;
     pthread_mutex_unlock(&g_aos_lock);
     if (use_au) { static pthread_once_t wd = PTHREAD_ONCE_INIT; pthread_once(&wd, au_watchdog_start); }
     au_info(g, rate, ch, STATE_STOPPED);
@@ -960,7 +959,7 @@ HLE_FORCE("_ZN2nn5audio32GetVirtualOutputDevicePropertiesEPNS0_23VirtualDevicePr
     return RES_OK;
 }
 // What a stream opens with: the device side converts any rate AudioOut takes, os_pcm16 every linear format. The query below gives the same answer, so a game that asks first and one that just opens agree
-static bool os_format_ok(int f, int ch, int rate) { return f >= OS_PCM8 && f <= OS_FLOAT && ch > 0 && (!rate || (rate >= RATE_MIN && rate <= RATE_MAX)); }
+static bool os_format_ok(int f, int ch, int rate) { return f >= OS_PCM8 && f <= OS_FLOAT && ch > 0 && ch <= AO_MAXCH && (!rate || (rate >= RATE_MIN && rate <= RATE_MAX)); }
 static void os_pcm16(int16_t *out, const void *data, size_t n, int fmt) {
     const uint8_t *b = data; const int32_t *w = data; const float *in = data;
     switch (fmt) {
@@ -1135,7 +1134,7 @@ HLE_FORCE("_ZN2nn5audio16CloseInputStreamEPNS0_15InputStreamTypeE", "close the i
 HLE_FORCE("_ZN2nn5audio16StartInputStreamEPNS0_15InputStreamTypeE", "start the input stream", Result, h_is_Start, void *g) { istream *s = objmap_get(g); if (!s) return RES_FAIL; s->state = OS_STARTED; return RES_OK; }
 HLE_FORCE("_ZN2nn5audio15StopInputStreamEPNS0_15InputStreamTypeE", "stop the input stream", void, h_is_Stop, void *g) { istream *s = objmap_get(g); if (s) s->state = OS_STOPPED; }
 HLE_FORCE("_ZN2nn5audio19GetInputStreamStateEPKNS0_15InputStreamTypeE", "input stream state: 0 not open, 1 stopped, 2 started", int, h_is_State, const void *g) { istream *s = objmap_get(g); return s ? s->state : OS_NONE; }
-HLE_FORCE("_ZN2nn5audio20GetInputStreamFormatEPKNS0_15InputStreamTypeE", "input stream format; 48 kHz mono PCM16 when not open", os_format, h_is_Format, const void *g) { istream *s = objmap_get(g); return s ? s->fmt : (os_format){OS_PCM16, 1, RATE}; }
+HLE_FORCE("_ZN2nn5audio20GetInputStreamFormatEPKNS0_15InputStreamTypeE", "input stream format; 48 kHz mono PCM16 when not open", const os_format *, h_is_Format, const void *g) { static const os_format none = {OS_PCM16, 1, RATE}; istream *s = objmap_get(g); return s ? &s->fmt : &none; }   // 3DECKER-NX: from asterwake e43887c8 (GPL-3.0): by reference, as the output's
 HLE_FORCE("_ZN2nn5audio15ReadInputStreamEPNS0_15InputStreamTypeEPvi", "input stream: nothing recorded", int, h_is_Read, void *g, void *buf, int frames) { (void)g; (void)buf; (void)frames; return 0; }
 HLE_FORCE("_ZN2nn5audio30GetInputStreamFilledFrameCountEPKNS0_15InputStreamTypeE", "input stream: nothing recorded", int, h_is_Filled, const void *g) { (void)g; return 0; }
 HLE_FORCE("_ZN2nn5audio16PurgeInputStreamEPNS0_15InputStreamTypeE", "input stream: nothing recorded", void, h_is_Purge, void *g) { (void)g; }

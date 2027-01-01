@@ -396,7 +396,7 @@ static au_status_t au_start(au_t o) {
 // Synchronous, as AudioOutputUnitStop: when it returns no callback runs, so the silent sink can take the queue over (it has one consumer)
 static void au_stop(au_t o) {
     if (!o || !o->s) return;
-    if (AAudioStream_requestStop(o->s) != AAUDIO_OK) { atomic_store(&o->lost, 1); aa_feed_stop(o); return; }   // PEANUTS: feeder stopped, one consumer of the queue at a time
+    if (AAudioStream_requestStop(o->s) != AAUDIO_OK) { aa_close(o); atomic_store(&o->lost, 1); return; }   // 3DECKER-NX: from asterwake 54c7439c (GPL-3.0): closed, its callbacks must not read the queue beside the silent sink
     aaudio_stream_state_t st = AAudioStream_getState(o->s);
     for (int i = 0; i < 20 && st != AAUDIO_STREAM_STATE_STOPPED && st != AAUDIO_STREAM_STATE_DISCONNECTED && st != AAUDIO_STREAM_STATE_CLOSED; i++)
         if (AAudioStream_waitForStateChange(o->s, st, &st, 50000000) != AAUDIO_OK) break;

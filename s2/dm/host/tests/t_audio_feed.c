@@ -46,9 +46,9 @@ void AAudioStreamBuilder_setDataCallback(AAudioStreamBuilder *b, AAudioStream_da
 void AAudioStreamBuilder_setErrorCallback(AAudioStreamBuilder *b, AAudioStream_errorCallback f, void *c) { (void)b; (void)f; (void)c; }
 aaudio_result_t AAudioStreamBuilder_openStream(AAudioStreamBuilder *b, AAudioStream **s) { (void)b; (void)s; return -1; }
 aaudio_result_t AAudioStreamBuilder_delete(AAudioStreamBuilder *b) { (void)b; return 0; }
-aaudio_result_t AAudioStream_close(AAudioStream *s) { (void)s; return 0; }
+static int n_closed, stop_answer; aaudio_result_t AAudioStream_close(AAudioStream *s) { (void)s; n_closed++; return 0; }
 aaudio_result_t AAudioStream_requestStart(AAudioStream *s) { (void)s; return 0; }
-aaudio_result_t AAudioStream_requestStop(AAudioStream *s) { (void)s; return 0; }
+aaudio_result_t AAudioStream_requestStop(AAudioStream *s) { (void)s; return stop_answer; }
 int32_t AAudioStream_getBufferCapacityInFrames(AAudioStream *s) { (void)s; return 0; }
 int32_t AAudioStream_getDeviceId(AAudioStream *s) { (void)s; return 0; }
 int32_t AAudioStream_getFramesPerBurst(AAudioStream *s) { (void)s; return 0; }
@@ -184,6 +184,11 @@ static void grown_live(void) {
     printf("audio feed: a ring made and made larger while the stream plays: %d wrong samples\n", wrong); fflush(stdout); assert(!wrong);
 }
 int main(void) {
+    {   // an output that refuses to stop is closed: a callback still coming would read the queue beside the silent sink
+        static struct aa_out o; int n = n_closed; o.s = (AAudioStream *)&o; stop_answer = AAUDIO_ERROR_TIMEOUT;
+        au_stop(&o); stop_answer = 0;
+        assert(!o.s && n_closed == n + 1 && atomic_load(&o.lost));
+    }
     {   // a stalled low-latency stream reopens through the mixer, once and for that output alone; a disconnect does not; a watchdog that ran late blames no stream
         static struct aa_out stalled, routed, timed;
         aa_error(NULL, &routed, AAUDIO_ERROR_DISCONNECTED);
