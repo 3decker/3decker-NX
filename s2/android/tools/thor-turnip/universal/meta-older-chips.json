@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "name": "Turnip_c5ef4bd_older_chips",
+  "description": "The bundled Turnip (Mesa c5ef4bd) with more of Mesa's fixes for older chips: hangs and wrong rendering on Adreno 6xx, 710, 720, 722, 725 and 730. Experimental: it has not been tried on those phones. It keeps shader caches of its own, so a game prepares its shaders again.",
+  "author": "Mesa contributors; StevenMXZ and contributors (device patches); Asterwake build",
+  "packageVersion": "1",
+  "vendor": "Mesa",
+  "driverVersion": "27.0.0-devel-c5ef4bd-older-chips",
+  "minApi": 30,
+  "libraryName": "libvulkan_freedreno.so",
+  "supportsQueryWaitSkip": true
+}

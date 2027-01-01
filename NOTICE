@@ -626,7 +626,8 @@ Turnip, Mesa's Vulkan driver for Adreno GPUs (https://gitlab.freedesktop.org/mes
 authors: 3decker-NX Legacy carries Turnip 27.0.0-R2 (StevenMXZ/Adreno-Tools-Drivers release v39, Turnip_v27.0.0-R2.zip,
 SHA-256 8d30be022582d0c03b1918c019540491d00439e14e9e5e1359fe0bb19004f781); the Switch 2 engine carries its own builds
 Later fixes of Turnip ported into the recipe of the driver the app carries (s2/android/tools/thor-turnip/universal/patches: indirect-draw-id, a7xx/ldc-k-sync,
-shader-rebuild), from Mesa merge requests 47671 (sergeymetallic), 47044 (Danylo Piliaiev) and 47871 (Minghao YU), MIT; each patch names its source
+shader-rebuild, older-chips), from Mesa merge requests 47671 (sergeymetallic), 47044, 47178, 45752, 47005 and 47684 (Danylo Piliaiev), 47871 (Minghao YU),
+47656 (sunshineinabox) and 47662 (Artem Peshkov), MIT; each patch names its source
 Some Switch 1 engine fixes in dm/gfx/vk_android, dm/gfx/vk_android_mali and dm/gfx/nvn, and their ports to the Switch 2 engine in
 s2/dm/gfx/vk_android, and some Android app code in android/app (the Button mapping's quick face layouts in PadMap and
 PadMapUi, AYN's built-in controller and Controller style in dev/peanuts/controllers), are ported from BananaNative

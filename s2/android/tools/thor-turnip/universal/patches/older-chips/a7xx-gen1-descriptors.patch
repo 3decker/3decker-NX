@@ -1,0 +1,70 @@
+What: ir3: no descriptor prefetch outside fragment shaders, no reused registers in alias groups.
+GPUs: a7xx gen1: Adreno 710, 720, 722, 725 and 730.
+From: Mesa MR !45752, commits 1 and 3 of 3 (draft on 2027-01-01), https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45752
+Author: Danylo Piliaiev. Licence: MIT. Ported to Mesa c5ef4bd by 3decker-NX.
+Note: Commit 2 (no branches in an early preamble) is left out: a7xx/apply_a7xx_gen1_quirks.py already turns early preambles off on these GPUs.
+
+diff --git a/src/freedreno/common/freedreno_dev_info.h b/src/freedreno/common/freedreno_dev_info.h
+--- a/src/freedreno/common/freedreno_dev_info.h
++++ b/src/freedreno/common/freedreno_dev_info.h
+@@ -523,6 +523,19 @@ struct fd_dev_info {
+        */
+       bool has_fsr_attachment_tile_mode;
+ 
++      /* On a7xx gen1 a dummy prefetch sam in a non-fragment shader preamble
++       * may cause GPU faults. The blob doesn't emit any descriptor prefetches
++       * outside of FS.
++       */
++      bool non_fs_descriptor_prefetch_quirk;
++
++      /* On a7xx gen1 alias.tex gives wrong results when the alias registers
++       * are GPRs that the shader also uses, as happens when an alias group
++       * reuses the GPRs of some of its sources. The blob only uses r40+ for
++       * alias registers there.
++       */
++      bool alias_tex_no_gpr_reuse_quirk;
++
+       /* Whether SUBPASS_FENCE can be used as a lighter-weight GMEM-only
+        * UCHE invalidate and slice-local wait for by-region barriers.
+        */
+diff --git a/src/freedreno/common/freedreno_devices.py b/src/freedreno/common/freedreno_devices.py
+--- a/src/freedreno/common/freedreno_devices.py
++++ b/src/freedreno/common/freedreno_devices.py
+@@ -809,6 +809,8 @@ a7xx_gen1 = GPUProps(
+         supports_uav_ubwc = True,
+         enable_tp_ubwc_flag_hint = True,
+         reading_shading_rate_requires_smask_quirk = True,
++        non_fs_descriptor_prefetch_quirk = True,
++        alias_tex_no_gpr_reuse_quirk = True,
+         QCTDD07824087 = True,
+         QCTDD08049535 = True,
+         QCTDD08407086 = True,
+diff --git a/src/freedreno/ir3/ir3_alias.c b/src/freedreno/ir3/ir3_alias.c
+--- a/src/freedreno/ir3/ir3_alias.c
++++ b/src/freedreno/ir3/ir3_alias.c
+@@ -395,8 +395,13 @@ alloc_alias(struct alias_table_state *state, struct ir3_instruction *instr,
+     */
+    unsigned best_reg = INVALID_REG;
+    unsigned best_num_reused = 0;
++   bool can_reuse =
++      !instr->block->shader->compiler->info->props.alias_tex_no_gpr_reuse_quirk;
+ 
+    foreach_src_in_alias_group_n (alias, alias_n, instr, first_src_n) {
++      if (!can_reuse)
++         break;
++
+       if (used_regs[alias_n] == INVALID_REG) {
+          /* No (free) GPR is used by this alias. */
+          continue;
+diff --git a/src/freedreno/ir3/ir3_nir.c b/src/freedreno/ir3/ir3_nir.c
+--- a/src/freedreno/ir3/ir3_nir.c
++++ b/src/freedreno/ir3/ir3_nir.c
+@@ -1795,6 +1795,8 @@ ir3_nir_lower_variant(struct ir3_shader_variant *so,
+    progress |= OPT(s, ir3_nir_lower_ubo_loads, so);
+ 
+    if (so->compiler->gen >= 7 &&
++       (s->info.stage == MESA_SHADER_FRAGMENT ||
++        !so->compiler->info->props.non_fs_descriptor_prefetch_quirk) &&
+        !(ir3_shader_debug & (IR3_DBG_NOPREAMBLE | IR3_DBG_NODESCPREFETCH)))
+       progress |= OPT(s, ir3_nir_opt_prefetch_descriptors, so);
+ 

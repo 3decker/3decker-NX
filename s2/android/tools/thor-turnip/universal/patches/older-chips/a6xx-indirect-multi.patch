@@ -1,0 +1,251 @@
+What: tu: no CP_DRAW_INDIRECT_MULTI in tiled passes with the a630 firmware (hangs).
+GPUs: a6xx gen1 and gen2 (605 to 619, 630, 640, 680), not 620, 702 or 704.
+From: Mesa MR !47005, commits 1 and 3 of 4 (merged), https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47005
+Author: Danylo Piliaiev. Licence: MIT. Ported to Mesa c5ef4bd by 3decker-NX.
+Note: The other two commits are for the OpenGL driver.
+
+diff --git a/src/freedreno/common/freedreno_dev_info.h b/src/freedreno/common/freedreno_dev_info.h
+--- a/src/freedreno/common/freedreno_dev_info.h
++++ b/src/freedreno/common/freedreno_dev_info.h
+@@ -163,6 +163,37 @@ struct fd_dev_info {
+        */
+       bool predicated_binning_quirk;
+ 
++      /* The a630_sqe firmware (all a6xx gen1 and gen2 GPUs except a620 and
++       * a702) can hang in a GMEM render pass when CP_DRAW_INDIRECT_MULTI has
++       * a draw with zero vertices (or indices) and one or more instances.
++       *
++       * Firmware logic for each draw of CP_DRAW_INDIRECT_MULTI:
++       *
++       *    if (instance_count == 0)
++       *       continue;
++       *    if (mode == BINNING || (mode == GMEM && !use_visibility)) {
++       *       if (vertex_count == 0)
++       *          continue;
++       *    }
++       *    if (mode == GMEM && use_visibility) {
++       *       draw_idx++;
++       *       if (!visible_in_bin(vis_stream, draw_idx))
++       *          continue;
++       *    }
++       *    execute draw;
++       *
++       * In the binning pass the empty draw is skipped, so it gets no entry in
++       * the visibility stream. In the rendering pass with visibility, the
++       * vertex count is not checked, so the empty draw increments draw_idx.
++       * After that, draw_idx and the visibility stream do not match, and the
++       * next visible draw hangs the GPU.
++       *
++       * The legacy CP_DRAW_INDIRECT and CP_DRAW_INDX_INDIRECT packets do not
++       * have this bug, but they cannot do multi-draw or indirect count, and
++       * copying the draw params for them is slow.
++       */
++      bool indirect_multi_binning_quirk;
++
+       /* On some GPUs, the depth test needs to be enabled when the
+        * depth bounds test is enabled and the depth attachment uses UBWC.
+        */
+diff --git a/src/freedreno/common/freedreno_devices.py b/src/freedreno/common/freedreno_devices.py
+--- a/src/freedreno/common/freedreno_devices.py
++++ b/src/freedreno/common/freedreno_devices.py
+@@ -151,6 +151,7 @@ a6xx_gen1_low = GPUProps(
+         reg_size_vec4 = 48,
+         instr_cache_size = 64,
+         indirect_draw_wfm_quirk = True,
++        indirect_multi_binning_quirk = True,
+         draw_auto_stale_stride_quirk = True,
+         predicated_binning_quirk = True,
+         depth_bounds_require_depth_test_quirk = True,
+@@ -172,6 +173,7 @@ a6xx_gen1 = GPUProps(
+         reg_size_vec4 = 96,
+         instr_cache_size = 64,
+         indirect_draw_wfm_quirk = True,
++        indirect_multi_binning_quirk = True,
+         draw_auto_stale_stride_quirk = True,
+         predicated_binning_quirk = True,
+         depth_bounds_require_depth_test_quirk = True,
+@@ -183,6 +185,7 @@ a6xx_gen2 = GPUProps(
+         supports_multiview_mask = True,
+         has_z24uint_s8uint = True,
+         indirect_draw_wfm_quirk = True,
++        indirect_multi_binning_quirk = True,
+         draw_auto_stale_stride_quirk = True,
+         predicated_binning_quirk = True,
+         depth_bounds_require_depth_test_quirk = True, # TODO: check if true
+@@ -362,7 +365,8 @@ add_gpus([
+     ], A6xxGPUInfo(
+         CHIP.A6XX,
+         [a6xx_base, a6xx_gen1, GPUProps(draw_auto_stale_stride_quirk = False,
+-                                         predicated_binning_quirk = False)],
++                                         predicated_binning_quirk = False,
++                                         indirect_multi_binning_quirk = False)],
+         num_ccu = 1,
+         tile_align_w = 32,
+         tile_align_h = 16,
+@@ -702,6 +706,7 @@ add_gpus([
+             is_a702 = True,
+             draw_auto_stale_stride_quirk = False,
+             predicated_binning_quirk = False,
++            indirect_multi_binning_quirk = False,
+             )
+         ],
+         num_ccu = 1,
+diff --git a/src/freedreno/vulkan/tu_autotune.cc b/src/freedreno/vulkan/tu_autotune.cc
+--- a/src/freedreno/vulkan/tu_autotune.cc
++++ b/src/freedreno/vulkan/tu_autotune.cc
+@@ -1984,6 +1984,15 @@ tu_autotune::get_tile_size_divisor(struct tu_cmd_buffer *cmd_buffer)
+    return tile_size_divisor;
+ }
+ 
++bool
++tu_autotune::sysmem_by_default() const
++{
++   /* Keep in sync with the early return in get_optimal_mode(). */
++   config_t config = active_config.load();
++   return config.is_enabled(algorithm::PREFER_SYSMEM) && !config.test(mod_flag::BIG_GMEM) &&
++          !config.test(mod_flag::PREEMPT_OPTIMIZE);
++}
++
+ void
+ tu_autotune::disable_preempt_optimize()
+ {
+diff --git a/src/freedreno/vulkan/tu_autotune.h b/src/freedreno/vulkan/tu_autotune.h
+--- a/src/freedreno/vulkan/tu_autotune.h
++++ b/src/freedreno/vulkan/tu_autotune.h
+@@ -319,6 +319,11 @@ struct tu_autotune {
+    /* Note: For preemption latency tracking to work, key_opt from emit_preempt_latency_tracking_rp_hash() must be used. */
+    render_mode get_optimal_mode(struct tu_cmd_buffer *cmd_buffer, rp_ctx_t *rp_ctx, rp_key_opt key_opt);
+ 
++   /* Returns true if the autotuner picks SYSMEM for every render pass that it
++    * decides on, for example with TU_AUTOTUNE_ALGO=prefer_sysmem.
++    */
++   bool sysmem_by_default() const;
++
+    /* Returns the optimal tile size divisor for the given CB state. */
+    uint32_t get_tile_size_divisor(struct tu_cmd_buffer *cmd_buffer);
+ 
+diff --git a/src/freedreno/vulkan/tu_cmd_buffer.cc b/src/freedreno/vulkan/tu_cmd_buffer.cc
+--- a/src/freedreno/vulkan/tu_cmd_buffer.cc
++++ b/src/freedreno/vulkan/tu_cmd_buffer.cc
+@@ -9548,6 +9548,25 @@ tu_indirect_draw_max_count(uint32_t stride)
+    return MAX2(max_fetch_size / stride, 1);
+ }
+ 
++/* See indirect_multi_binning_quirk. Returns true if legacy packets must be used. */
++template <chip CHIP>
++static bool
++tu6_indirect_draw_quirk(struct tu_cmd_buffer *cmd, bool can_use_legacy)
++{
++   if (CHIP > A6XX || !cmd->device->physical_device->info->props.indirect_multi_binning_quirk)
++      return false;
++
++   if (cmd->state.rp.disable_gmem)
++      return false;
++
++   if (can_use_legacy && cmd->device->a6xx_use_legacy_indirect_draws && !vs_params_offset(cmd))
++      return true;
++
++   cmd->state.rp.disable_gmem = true;
++   cmd->state.rp.force_render_mode_reason = "Indirect draw on a630_sqe firmware (CP_DRAW_INDIRECT_MULTI hang)";
++   return false;
++}
++
+ template <chip CHIP>
+ VKAPI_ATTR void VKAPI_CALL
+ tu_CmdDrawIndirect(VkCommandBuffer commandBuffer,
+@@ -9560,6 +9579,7 @@ tu_CmdDrawIndirect(VkCommandBuffer commandBuffer,
+    VK_FROM_HANDLE(tu_buffer, buf, _buffer);
+    struct tu_cs *cs = &cmd->draw_cs;
+ 
++   const bool legacy = tu6_indirect_draw_quirk<CHIP>(cmd, true);
+    tu6_emit_empty_vs_params<CHIP>(cmd);
+ 
+    if (cmd->device->physical_device->info->props.indirect_draw_wfm_quirk)
+@@ -9567,6 +9587,17 @@ tu_CmdDrawIndirect(VkCommandBuffer commandBuffer,
+ 
+    tu6_draw_common<CHIP>(cmd, cs, false, 0);
+ 
++   if (legacy) {
++      uint64_t indirect_va = vk_buffer_address(&buf->vk, offset);
++      for (uint32_t i = 0; i < drawCount; i++) {
++         tu_cs_emit_pkt7(cs, CP_DRAW_INDIRECT, 3);
++         tu_cs_emit(cs, tu_draw_initiator(cmd, DI_SRC_SEL_AUTO_INDEX));
++         tu_cs_emit_qw(cs, indirect_va + (uint64_t) i * stride);
++      }
++      trace_end_draw(&cmd->rp_trace, cs);
++      return;
++   }
++
+    const uint32_t dst_off = vs_params_offset(cmd);
+    const uint32_t limit = tu_indirect_draw_max_count<CHIP>(stride);
+    uint32_t remaining = drawCount;
+@@ -9607,6 +9638,7 @@ tu_CmdDrawIndexedIndirect(VkCommandBuffer commandBuffer,
+    VK_FROM_HANDLE(tu_buffer, buf, _buffer);
+    struct tu_cs *cs = &cmd->draw_cs;
+ 
++   const bool legacy = tu6_indirect_draw_quirk<CHIP>(cmd, true);
+    tu6_emit_empty_vs_params<CHIP>(cmd);
+ 
+    if (cmd->device->physical_device->info->props.indirect_draw_wfm_quirk)
+@@ -9614,6 +9646,19 @@ tu_CmdDrawIndexedIndirect(VkCommandBuffer commandBuffer,
+ 
+    tu6_draw_common<CHIP>(cmd, cs, true, 0);
+ 
++   if (legacy) {
++      uint64_t indirect_va = vk_buffer_address(&buf->vk, offset);
++      for (uint32_t i = 0; i < drawCount; i++) {
++         tu_cs_emit_pkt7(cs, CP_DRAW_INDX_INDIRECT, 6);
++         tu_cs_emit(cs, tu_draw_initiator(cmd, DI_SRC_SEL_DMA));
++         tu_cs_emit_qw(cs, cmd->state.index_va);
++         tu_cs_emit(cs, cmd->state.max_index_count);
++         tu_cs_emit_qw(cs, indirect_va + (uint64_t) i * stride);
++      }
++      trace_end_draw(&cmd->rp_trace, cs);
++      return;
++   }
++
+    const uint32_t dst_off = vs_params_offset(cmd);
+    const uint32_t limit = tu_indirect_draw_max_count<CHIP>(stride);
+    uint32_t remaining = drawCount;
+@@ -9759,6 +9804,7 @@ tu_CmdDrawIndirectCount(VkCommandBuffer commandBuffer,
+    VK_FROM_HANDLE(tu_buffer, count_buf, countBuffer);
+    struct tu_cs *cs = &cmd->draw_cs;
+ 
++   tu6_indirect_draw_quirk<CHIP>(cmd, false);
+    tu6_emit_empty_vs_params<CHIP>(cmd);
+ 
+    /* It turns out that the firmware we have for a650 only partially fixed the
+@@ -9814,6 +9860,7 @@ tu_CmdDrawIndexedIndirectCount(VkCommandBuffer commandBuffer,
+    VK_FROM_HANDLE(tu_buffer, count_buf, countBuffer);
+    struct tu_cs *cs = &cmd->draw_cs;
+ 
++   tu6_indirect_draw_quirk<CHIP>(cmd, false);
+    tu6_emit_empty_vs_params<CHIP>(cmd);
+ 
+    draw_wfm(cmd);
+diff --git a/src/freedreno/vulkan/tu_device.cc b/src/freedreno/vulkan/tu_device.cc
+--- a/src/freedreno/vulkan/tu_device.cc
++++ b/src/freedreno/vulkan/tu_device.cc
+@@ -3343,6 +3343,10 @@ tu_CreateDevice(VkPhysicalDevice physicalDevice,
+    if (autotune_disable_preempt_optimize)
+       device->autotune->disable_preempt_optimize();
+ 
++   device->a6xx_use_legacy_indirect_draws = physical_device->info->props.indirect_multi_binning_quirk &&
++                                            !TU_DEBUG(SYSMEM) &&
++                                            (TU_DEBUG(GMEM) || !device->autotune->sysmem_by_default());
++
+    result = tu_init_bin_preamble(device);
+    if (result != VK_SUCCESS)
+       goto fail_bin_preamble;
+diff --git a/src/freedreno/vulkan/tu_device.h b/src/freedreno/vulkan/tu_device.h
+--- a/src/freedreno/vulkan/tu_device.h
++++ b/src/freedreno/vulkan/tu_device.h
+@@ -471,6 +471,8 @@ struct tu_device
+ 
+    struct tu_autotune *autotune;
+ 
++   bool a6xx_use_legacy_indirect_draws;
++
+    struct breadcrumbs_context *breadcrumbs_ctx;
+ 
+    struct tu_cs *dbg_cmdbuf_stomp_cs;

@@ -1,4 +1,4 @@
-"""The bundled Turnip's recipe (android/tools/thor-turnip/universal/build-universal.sh): which patches change whose shader cache.
+"""The bundled Turnip's recipe (android/tools/thor-turnip/universal/build-universal.sh): which patches change whose shader cache, and the older chips driver.
 NX_MESA_SRC (a Mesa clone that has c5ef4bd; needs bash, git, python3, mako and PyYAML) patches a copy of it in each mode and reads the GPU table back."""
 import json
 import os
@@ -11,6 +11,7 @@ from pathlib import Path
 
 UNIVERSAL = Path(__file__).resolve().parents[3] / 'android/tools/thor-turnip/universal'
 PATCHES = UNIVERSAL / 'patches'
+OLDER = ['a650-long-fs', 'a710-a720-a722', 'a7xx-gen1-base', 'a7xx-gen1-descriptors', 'a6xx-indirect-multi', 'a6xx-prede-sync']
 MESA = 'c5ef4bdfabf2e1a76d5e41ab8e5d75ddbc121275'
 BUILD_ID = '2110d8bb21fd7257c32de89b7eea98aaa0da8d35'   # the bundled driver's: another one makes every phone prepare its shaders again
 
@@ -57,8 +58,18 @@ class Recipe(unittest.TestCase):
             part = read(PATCHES / 'shader-rebuild/fp32-mad-delay.patch').split('diff --git a/src/freedreno/ir3/' + f)[1].split('diff --git')[0]
             self.assertIn('compiler->gen >= 8', part)
 
+    def test_older_chips_is_another_driver(self):
+        block = re.search(r'^if \[ -n "\$older" \]; then\n(.*?)^fi$', self.sh, re.M | re.S).group(1)
+        self.assertEqual(re.search(r'for p in (.*?);', block).group(1).split(), OLDER)
+        self.assertIn('ap "older-chips/$p"', block)   # in the build ID: caches of its own
+        self.assertEqual({p.stem for p in (PATCHES / 'older-chips').iterdir()}, set(OLDER))
+        a, b = (json.loads(read(UNIVERSAL / m)) for m in ('meta-universal.json', 'meta-older-chips.json'))
+        self.assertEqual(a.keys(), b.keys())
+        for k in ('name', 'driverVersion', 'description'):
+            self.assertNotEqual(a[k], b[k])
+
     def test_every_new_patch_names_its_source(self):
-        for p in [PATCHES / 'indirect-draw-id.patch', PATCHES / 'a7xx/ldc-k-sync.patch', *(PATCHES / 'shader-rebuild').iterdir()]:
+        for p in [PATCHES / 'indirect-draw-id.patch', PATCHES / 'a7xx/ldc-k-sync.patch', *(PATCHES / 'older-chips').iterdir(), *(PATCHES / 'shader-rebuild').iterdir()]:
             head = read(p).split('diff --git')[0]
             for word in ('What: ', 'GPUs: ', 'From: ', 'Author: ', 'Licence: MIT'):
                 self.assertIn(word, head, p.name)
@@ -97,6 +108,26 @@ class Source(unittest.TestCase):
             self.assertIn('tu-build-id ' + BUILD_ID, out)
             self.assertIn('TU_SHADER_KEY', out)
             self.assertEqual(gpus, rebuilt)
+
+            self.assertIn('fp32-mad-delay', self.patched(tmp, '--shader-rebuild', '--older-chips')[0])
+            out, old = self.patched(tmp, '--older-chips')
+            self.assertNotIn(BUILD_ID, out)
+            gen1 = {'710', '720', '722', '725', '730'}
+            for prop in ('QCTDD07824087_alias_fp_hp', 'non_fs_descriptor_prefetch_quirk', 'alias_tex_no_gpr_reuse_quirk'):
+                self.assertEqual(self.having(old, prop), gen1, prop)
+            a7xx = self.having({k: v for k, v in old.items() if v['chip'] >= 7}, 'chip')
+            for prop in ('has_subpass_fence', 'has_fsr_attachment_tile_mode'):
+                self.assertEqual(self.having(old, prop), a7xx - gen1, prop)
+            self.assertEqual(self.having(old, 'has_bv'), a7xx - {'710', '720', '722'})
+            self.assertEqual(self.having(old, 'fs_switch_label_instrlen'), {'650'})
+            multi = self.having(old, 'indirect_multi_binning_quirk')
+            self.assertLessEqual({'610', '618', '619', '630', '640', '680'}, multi)
+            self.assertFalse({'620', '702', '704', '650', '660', '690'} & multi)
+            prede = self.having(old, 'QCTDD04741152_prede_jp_sync')
+            self.assertLessEqual({'618', '630', '640', '650', '702'}, prede)
+            self.assertFalse(({'660', '690'} | a7xx) & prede)
+            for k, v in old.items():
+                self.assertEqual(v['tile'], [32, 16] if re.search(r'\b(FD)?7(10|20|22) ', k) else gpus[k]['tile'], k)
 
 
 if __name__ == '__main__':

@@ -1,0 +1,373 @@
+What: ir3, tu: half and full alias registers apart, linear shading rate images, no SUBPASS_FENCE.
+GPUs: a7xx gen1: Adreno 710, 720, 722, 725 and 730.
+From: Mesa MR !47178 (merged), https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47178
+Author: Danylo Piliaiev. Licence: MIT. Ported to Mesa c5ef4bd by 3decker-NX.
+
+diff --git a/src/freedreno/common/freedreno_dev_info.h b/src/freedreno/common/freedreno_dev_info.h
+--- a/src/freedreno/common/freedreno_dev_info.h
++++ b/src/freedreno/common/freedreno_dev_info.h
+@@ -518,6 +518,16 @@ struct fd_dev_info {
+        */
+       bool has_resbase;
+ 
++      /* Whether GRAS_QUALITY_BUFFER_INFO.TILE_MODE exists (a740+). Without it
++       * the fragment shading rate attachment is always read as linear.
++       */
++      bool has_fsr_attachment_tile_mode;
++
++      /* Whether SUBPASS_FENCE can be used as a lighter-weight GMEM-only
++       * UCHE invalidate and slice-local wait for by-region barriers.
++       */
++      bool has_subpass_fence;
++
+       /* On a750+ SUBPASS_FENCE also implicitly does CCU_RESOLVE_CLEAN */
+       bool subpass_fence_cleans_resolve;
+ 
+@@ -536,6 +546,10 @@ struct fd_dev_info {
+        * of dst_type
+        */
+       bool QCTDD06363318_movs_half : 1;
++      /* alias.tex gives wrong results when a tex instruction has a half and
++       * a full alias register with the same number, e.g. hr40.x and r40.x.
++       */
++      bool QCTDD07824087_alias_fp_hp : 1;
+       /* On a7xx gen1/gen2, when the FS varyings in VPC take an odd number of
+        * vec4 slots (+ some conditions about number of contexts and visible
+        * prims that are impossible to detect), VPC_PS_CNTL::NUMNONPOSVAR has to
+diff --git a/src/freedreno/common/freedreno_dev_info.py b/src/freedreno/common/freedreno_dev_info.py
+--- a/src/freedreno/common/freedreno_dev_info.py
++++ b/src/freedreno/common/freedreno_dev_info.py
+@@ -41,6 +41,7 @@ class CCUColorCacheFraction(Enum):
+ 
+ quirk_names = {
+     "QCTDD06363318": "movs_half",
++    "QCTDD07824087": "alias_fp_hp",
+     "QCTDD08049535": "numnonposvar_alignment",
+     "QCTDD08407086": "cs_lock_unlock",
+     "QCTDD08517960": "fs_constlen",
+diff --git a/src/freedreno/common/freedreno_devices.py b/src/freedreno/common/freedreno_devices.py
+--- a/src/freedreno/common/freedreno_devices.py
++++ b/src/freedreno/common/freedreno_devices.py
+@@ -809,6 +809,7 @@ a7xx_gen1 = GPUProps(
+         supports_uav_ubwc = True,
+         enable_tp_ubwc_flag_hint = True,
+         reading_shading_rate_requires_smask_quirk = True,
++        QCTDD07824087 = True,
+         QCTDD08049535 = True,
+         QCTDD08407086 = True,
+         QCTDD08517960 = True,
+@@ -831,6 +832,8 @@ a7xx_gen2 = GPUProps(
+         has_64b_image_atomics = True,
+         has_implicit_fragface_fragcoord_ij_linear = True,
+         has_resbase = True,
++        has_fsr_attachment_tile_mode = True,
++        has_subpass_fence = True,
+ 
+         QCTDD08049535 = True,
+         QCTDD08901551 = True,
+@@ -868,6 +871,8 @@ a7xx_gen3 = GPUProps(
+         max_draw_states = 64,
+         has_64b_image_atomics = True,
+         has_implicit_fragface_fragcoord_ij_linear = True,
++        has_fsr_attachment_tile_mode = True,
++        has_subpass_fence = True,
+         subpass_fence_cleans_resolve = True,
+ 
+         QCTDD08901551 = False,
+diff --git a/src/freedreno/ir3/ir3_alias.c b/src/freedreno/ir3/ir3_alias.c
+--- a/src/freedreno/ir3/ir3_alias.c
++++ b/src/freedreno/ir3/ir3_alias.c
+@@ -222,6 +222,9 @@ struct alias_table_state {
+     */
+    reg_bitset full_alloc;
+    reg_bitset half_alloc;
++
++   /* QCTDD07824087: allocate half registers from full_alloc as well. */
++   bool share_half_full_alloc;
+ };
+ 
+ static void
+@@ -242,6 +245,14 @@ clear_table(struct alias_table_state *state)
+    state->num_entries = 0;
+ }
+ 
++static reg_bitset *
++get_alloc_regs(struct alias_table_state *state, struct ir3_register *reg)
++{
++   if ((reg->flags & IR3_REG_HALF) && !state->share_half_full_alloc)
++      return &state->half_alloc;
++   return &state->full_alloc;
++}
++
+ static unsigned
+ lookup_alias(struct alias_table_state *state, struct ir3_register *alias)
+ {
+@@ -363,8 +374,7 @@ alloc_alias(struct alias_table_state *state, struct ir3_instruction *instr,
+ 
+    assert(num_aliases > 0);
+ 
+-   reg_bitset *alloc_regs =
+-      (src0->flags & IR3_REG_HALF) ? &state->half_alloc : &state->full_alloc;
++   reg_bitset *alloc_regs = get_alloc_regs(state, src0);
+ 
+    /* All the GPRs used by this alias group that aren't already allocated by
+     * previous alias groups.
+@@ -540,9 +550,7 @@ alloc_aliases(struct alias_table_state *state, struct ir3_instruction *instr,
+     */
+    foreach_src (src, instr) {
+       if (can_alias_src(src) && !(src->flags & IR3_REG_ALIAS)) {
+-         reg_bitset *alloc_regs = (src->flags & IR3_REG_HALF)
+-                                     ? &state->half_alloc
+-                                     : &state->full_alloc;
++         reg_bitset *alloc_regs = get_alloc_regs(state, src);
+          BITSET_SET(*alloc_regs, src->num);
+       }
+    }
+@@ -573,7 +581,10 @@ insert_aliases(struct ir3_instruction *instr)
+ {
+    bool progress = false;
+ 
+-   struct alias_table_state state = {0};
++   struct alias_table_state state = {
++      .share_half_full_alloc =
++         IR3_QUIRK(instr->block->shader->compiler, QCTDD07824087_alias_fp_hp),
++   };
+    struct ir3_cursor cursor = ir3_before_instr(instr);
+ 
+    unsigned regs[instr->srcs_count];
+diff --git a/src/freedreno/vulkan/tu_clear_blit.cc b/src/freedreno/vulkan/tu_clear_blit.cc
+--- a/src/freedreno/vulkan/tu_clear_blit.cc
++++ b/src/freedreno/vulkan/tu_clear_blit.cc
+@@ -2453,7 +2453,7 @@ handle_buffer_unaligned_store(struct tu_cmd_buffer *cmd,
+       return;
+ 
+    if ((dst_va & 63) || (size & 63)) {
+-      tu_flush_for_access<CHIP>(&cmd->state.cache, TU_ACCESS_NONE,
++      tu_flush_for_access<CHIP>(cmd->device, &cmd->state.cache, TU_ACCESS_NONE,
+                                 TU_ACCESS_CCU_COLOR_INCOHERENT_WRITE);
+       /* Wait for invalidations to land. */
+       cmd->state.cache.flush_bits |= TU_CMD_FLAG_WAIT_FOR_IDLE;
+@@ -2468,7 +2468,7 @@ after_buffer_unaligned_buffer_store(struct tu_cmd_buffer *cmd,
+                                     bool unaligned_store)
+ {
+    if (unaligned_store) {
+-      tu_flush_for_access<CHIP>(&cmd->state.cache,
++      tu_flush_for_access<CHIP>(cmd->device, &cmd->state.cache,
+                                 TU_ACCESS_CCU_COLOR_INCOHERENT_WRITE,
+                                 TU_ACCESS_NONE);
+    }
+@@ -5024,7 +5024,7 @@ tu_emit_clear_gmem_attachment(struct tu_cmd_buffer *cmd,
+       }
+    }
+ 
+-   tu_flush_for_access<CHIP>(&cmd->state.renderpass_cache,
++   tu_flush_for_access<CHIP>(cmd->device, &cmd->state.renderpass_cache,
+                              TU_ACCESS_BLIT_WRITE_GMEM, TU_ACCESS_NONE);
+ 
+    trace_end_gmem_clear(&cmd->rp_trace, cs);
+@@ -5294,7 +5294,7 @@ tu_clear_attachments_generic(struct tu_cmd_buffer *cmd,
+ 
+    tu_emit_resolve_group<A7XX>(cmd, cs, &resolve_group);
+ 
+-   TU_CALLX(cmd->device, tu_flush_for_access)(&cmd->state.renderpass_cache, TU_ACCESS_BLIT_WRITE_GMEM, TU_ACCESS_NONE);
++   TU_CALLX(cmd->device, tu_flush_for_access)(cmd->device, &cmd->state.renderpass_cache, TU_ACCESS_BLIT_WRITE_GMEM, TU_ACCESS_NONE);
+ }
+ 
+ template <chip CHIP>
+@@ -5519,7 +5519,7 @@ tu7_generic_clear_attachment(struct tu_cmd_buffer *cmd,
+    }
+ 
+    TU_CALLX(cmd->device, tu_flush_for_access)(
+-      &cmd->state.renderpass_cache, TU_ACCESS_BLIT_WRITE_GMEM, TU_ACCESS_NONE);
++      cmd->device, &cmd->state.renderpass_cache, TU_ACCESS_BLIT_WRITE_GMEM, TU_ACCESS_NONE);
+ 
+    trace_end_generic_clear(&cmd->rp_trace, cs);
+ }
+@@ -5716,7 +5716,7 @@ tu_emit_blit(struct tu_cmd_buffer *cmd,
+       event_blit_run<CHIP>(cmd, cs, attachment, fdl_view, i, separate_stencil);
+    }
+ 
+-   tu_flush_for_access<CHIP>(&cmd->state.cache, TU_ACCESS_BLIT_WRITE_GMEM,
++   tu_flush_for_access<CHIP>(cmd->device, &cmd->state.cache, TU_ACCESS_BLIT_WRITE_GMEM,
+                              TU_ACCESS_NONE);
+ }
+ 
+diff --git a/src/freedreno/vulkan/tu_cmd_buffer.cc b/src/freedreno/vulkan/tu_cmd_buffer.cc
+--- a/src/freedreno/vulkan/tu_cmd_buffer.cc
++++ b/src/freedreno/vulkan/tu_cmd_buffer.cc
+@@ -4037,7 +4037,7 @@ tu_cmd_render_tiles(struct tu_cmd_buffer *cmd,
+     */
+    if (cmd->state.rp.read_only_input_attachments &&
+        cmd->state.rp.input_attachment_read_barrier) {
+-      tu_flush_for_access<CHIP>(&cmd->state.cache, TU_ACCESS_NONE,
++      tu_flush_for_access<CHIP>(cmd->device, &cmd->state.cache, TU_ACCESS_NONE,
+                                 TU_ACCESS_UCHE_READ);
+    }
+ 
+@@ -5829,7 +5829,8 @@ tu_CmdBindPipeline(VkCommandBuffer commandBuffer,
+ 
+ template <chip CHIP>
+ void
+-tu_flush_for_access(struct tu_cache_state *cache,
++tu_flush_for_access(struct tu_device *dev,
++                    struct tu_cache_state *cache,
+                     enum tu_cmd_access_mask src_mask,
+                     enum tu_cmd_access_mask dst_mask)
+ {
+@@ -5917,11 +5918,11 @@ tu_flush_for_access(struct tu_cache_state *cache,
+    }
+ 
+    if (dst_mask & TU_ACCESS_UCHE_READ_GMEM) {
+-      /* On a7xx+, use SUBPASS_FENCE (SUBPASS_SLICE_FENCE on a8xx) which
+-       * guarantees accesses for GMEM accesses through UCHE instead of
++      /* When available (A7XX gen2+), use SUBPASS_FENCE (SUBPASS_SLICE_FENCE on a8xx)
++       * which guarantees accesses for GMEM accesses through UCHE instead of
+        * invalidating all of UCHE.
+        */
+-      if (CHIP >= A7XX) {
++      if (dev->physical_device->info->props.has_subpass_fence) {
+          flush_bits |= TU_CMD_FLAG_CACHE_INVALIDATE_GMEM;
+       } else {
+          flush_bits |= TU_CMD_FLAG_CACHE_INVALIDATE;
+@@ -6326,7 +6327,8 @@ vk2tu_dst_stage(struct tu_device *dev,
+ 
+ template <chip CHIP>
+ static void
+-tu_flush_for_stage(struct tu_cache_state *cache,
++tu_flush_for_stage(struct tu_device *dev,
++                   struct tu_cache_state *cache,
+                    enum tu_stage src_stage, enum tu_stage dst_stage,
+                    bool by_region)
+ {
+@@ -6356,7 +6358,7 @@ tu_flush_for_stage(struct tu_cache_state *cache,
+                cache->pending_flush_bits |= TU_CMD_FLAG_WAIT_FOR_ME;
+          }
+       } else {
+-         if (CHIP >= A7XX && by_region)
++         if (by_region && dev->physical_device->info->props.has_subpass_fence)
+             cache->flush_bits |= TU_CMD_FLAG_SUBPASS_SLICE_FENCE;
+          else
+             cache->flush_bits |= TU_CMD_FLAG_WAIT_FOR_IDLE;
+@@ -6839,11 +6841,12 @@ tu_subpass_barrier(struct tu_cmd_buffer *cmd_buffer,
+          dst_flags |= TU_ACCESS_UCHE_READ;
+    }
+ 
+-   tu_flush_for_access<CHIP>(cache, src_flags, dst_flags);
++   tu_flush_for_access<CHIP>(cmd_buffer->device, cache, src_flags, dst_flags);
+ 
+    enum tu_stage src_stage = vk2tu_src_stage(cmd_buffer->device, src_stage_vk);
+    enum tu_stage dst_stage = vk2tu_dst_stage(cmd_buffer->device, dst_stage_vk);
+-   tu_flush_for_stage<CHIP>(cache, src_stage, dst_stage, !barrier->non_fb_local);
++   tu_flush_for_stage<CHIP>(cmd_buffer->device, cache, src_stage, dst_stage,
++                            !barrier->non_fb_local);
+ }
+ 
+ template <chip CHIP>
+@@ -7218,10 +7221,10 @@ template <chip CHIP>
+ static void
+ tu_feedback_invalidate(struct tu_cmd_buffer *cmd)
+ {
+-   tu_flush_for_access<CHIP>(&cmd->state.renderpass_cache,
++   tu_flush_for_access<CHIP>(cmd->device, &cmd->state.renderpass_cache,
+                              TU_ACCESS_BLIT_WRITE_GMEM,
+                              TU_ACCESS_UCHE_READ_GMEM);
+-   tu_flush_for_stage<CHIP>(&cmd->state.renderpass_cache,
++   tu_flush_for_stage<CHIP>(cmd->device, &cmd->state.renderpass_cache,
+                             TU_STAGE_BR, TU_STAGE_BR, true);
+ }
+ 
+@@ -7362,7 +7365,8 @@ tu_emit_rendering_attachment_locations(struct tu_cmd_buffer *cmd)
+     */
+    if (cmd->device->physical_device->info->chip == 6) {
+       struct tu_cache_state *cache = &cmd->state.renderpass_cache;
+-      tu_flush_for_access<CHIP>(cache, TU_ACCESS_CCU_COLOR_INCOHERENT_WRITE,
++      tu_flush_for_access<CHIP>(cmd->device, cache,
++                                TU_ACCESS_CCU_COLOR_INCOHERENT_WRITE,
+                                 TU_ACCESS_CCU_COLOR_INCOHERENT_WRITE);
+       cache->flush_bits |= TU_CMD_FLAG_WAIT_FOR_IDLE;
+    }
+@@ -11334,13 +11338,14 @@ tu_barrier(struct tu_cmd_buffer *cmd,
+    if (cmd->state.pass && (dst_flags & TU_ACCESS_UCHE_READ_GMEM))
+       cmd->state.rp.input_attachment_read_barrier = true;
+ 
+-   TU_CALLX(cmd->device, tu_flush_for_access)(cache, src_flags, dst_flags);
++   TU_CALLX(cmd->device, tu_flush_for_access)(cmd->device, cache, src_flags,
++                                              dst_flags);
+ 
+    if (!no_sync) {
+       enum tu_stage src_stage = vk2tu_src_stage(cmd->device, srcStage);
+       enum tu_stage dst_stage = vk2tu_dst_stage(cmd->device, dstStage);
+-      TU_CALLX(cmd->device, tu_flush_for_stage)(cache, src_stage, dst_stage,
+-                                                by_region);
++      TU_CALLX(cmd->device, tu_flush_for_stage)(cmd->device, cache, src_stage,
++                                                dst_stage, by_region);
+    }
+ }
+ 
+@@ -11556,7 +11561,8 @@ tu_CmdWriteBufferMarker2AMD(VkCommandBuffer commandBuffer,
+     * Flush CCU in order to make the results of previous transfer
+     * operation visible to CP.
+     */
+-   tu_flush_for_access<CHIP>(cache, TU_ACCESS_NONE, TU_ACCESS_SYSMEM_WRITE);
++   tu_flush_for_access<CHIP>(cmd->device, cache, TU_ACCESS_NONE,
++                             TU_ACCESS_SYSMEM_WRITE);
+ 
+    /* Flags that only require a top-of-pipe event. DrawIndirect parameters are
+     * read by the CP, so the draw indirect stage counts as top-of-pipe too.
+@@ -11604,7 +11610,8 @@ tu_CmdWriteBufferMarker2AMD(VkCommandBuffer commandBuffer,
+    }
+ 
+    /* Make sure the result of this write is visible to others. */
+-   tu_flush_for_access<CHIP>(cache, TU_ACCESS_CP_WRITE, TU_ACCESS_NONE);
++   tu_flush_for_access<CHIP>(cmd->device, cache, TU_ACCESS_CP_WRITE,
++                             TU_ACCESS_NONE);
+ }
+ TU_GENX(tu_CmdWriteBufferMarker2AMD);
+ 
+@@ -11630,6 +11637,7 @@ tu_flush_buffer_write_cp(VkCommandBuffer commandBuffer)
+    VK_FROM_HANDLE(tu_cmd_buffer, cmd, commandBuffer);
+ 
+    struct tu_cache_state *cache = &cmd->state.cache;
+-   TU_CALLX(cmd->device, tu_flush_for_access)(cache, TU_ACCESS_CP_WRITE,
++   TU_CALLX(cmd->device, tu_flush_for_access)(cmd->device, cache,
++                                              TU_ACCESS_CP_WRITE,
+                                               static_cast<enum tu_cmd_access_mask>(0));
+ }
+diff --git a/src/freedreno/vulkan/tu_cmd_buffer.h b/src/freedreno/vulkan/tu_cmd_buffer.h
+--- a/src/freedreno/vulkan/tu_cmd_buffer.h
++++ b/src/freedreno/vulkan/tu_cmd_buffer.h
+@@ -916,7 +916,8 @@ tu_emit_event_write(struct tu_cmd_buffer *cmd,
+ 
+ template <chip CHIP>
+ void
+-tu_flush_for_access(struct tu_cache_state *cache,
++tu_flush_for_access(struct tu_device *dev,
++                    struct tu_cache_state *cache,
+                     enum tu_cmd_access_mask src_mask,
+                     enum tu_cmd_access_mask dst_mask);
+ 
+diff --git a/src/freedreno/vulkan/tu_image.cc b/src/freedreno/vulkan/tu_image.cc
+--- a/src/freedreno/vulkan/tu_image.cc
++++ b/src/freedreno/vulkan/tu_image.cc
+@@ -580,7 +580,8 @@ tu_image_init(struct tu_device *device, struct tu_image *image,
+    /* Some kind of HW limitation. */
+    if (pCreateInfo->usage &
+           VK_IMAGE_USAGE_FRAGMENT_SHADING_RATE_ATTACHMENT_BIT_KHR &&
+-       image->vk.extent.width < 16) {
++       (image->vk.extent.width < 16 ||
++        !device->physical_device->info->props.has_fsr_attachment_tile_mode)) {
+       force_linear_tile = true;
+    }
+ 
+diff --git a/src/freedreno/vulkan/tu_query_pool.cc b/src/freedreno/vulkan/tu_query_pool.cc
+--- a/src/freedreno/vulkan/tu_query_pool.cc
++++ b/src/freedreno/vulkan/tu_query_pool.cc
+@@ -932,7 +932,7 @@ emit_copy_query_pool_results(struct tu_cmd_buffer *cmdbuf,
+    }
+ 
+    /* Make sure the result of this copy is visible to others. */
+-   tu_flush_for_access<CHIP>(&cmdbuf->state.cache, TU_ACCESS_CP_WRITE, TU_ACCESS_NONE);
++   tu_flush_for_access<CHIP>(cmdbuf->device, &cmdbuf->state.cache, TU_ACCESS_CP_WRITE, TU_ACCESS_NONE);
+ }
+ 
+ template <chip CHIP>

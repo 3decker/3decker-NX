@@ -1,5 +1,5 @@
 #!/bin/bash
-# build-universal.sh <clean mesa worktree> <work dir> [--shader-rebuild] [--patch-only]: a Turnip for Adreno 6xx/7xx/8xx (the default driver).
+# build-universal.sh <clean mesa worktree> <work dir> [--shader-rebuild] [--older-chips] [--patch-only]: a Turnip for Adreno 6xx/7xx/8xx (the default driver).
 # Mesa c5ef4bd (the commit StevenMXZ/Adreno-Tools-Drivers v40 "Turnip v27.0.0-R3" was built from) with that repo's device-support
 # patches (PICK.txt: branch A8xx with four files from v40 that fit this Mesa; its later A8xx context recovery and Gen8 profiles), minus the two
 # Adreno 740 UBWC patches behind its open reports (#13 second-screen white lines on the Thor Max, #6 flicker on the Retroid Pocket 6,
@@ -8,15 +8,16 @@
 # variant, so that mode also hashes sysmem-binning into its cache UUID.
 # --shader-rebuild: also patches/shader-rebuild (one more cycle after an FP32 MAD on A8xx), with a cache UUID of their own for the A740 family and A8xx:
 #   those phones prepare their shaders once more, every other phone keeps its caches. Without it a7xx/ldc-k-sync only reaches shaders compiled from then on.
+# --older-chips: a second driver to pick by hand, turnip-c5ef-older-chips, with patches/older-chips (A6xx, 710, 720, 722, 725, 730) and a cache ID of its own.
 # --patch-only: patch the tree, print the IDs and stop. It needs no NDK.
 # Needs ANDROID_NDK_HOME (r28), meson, ninja and bison 3 or newer on PATH. A rebuild does not reproduce the zip byte for byte: put its SHA-256 in build.gradle.
 set -euo pipefail
 MESA_COMMIT=c5ef4bdfabf2e1a76d5e41ab8e5d75ddbc121275
 API=35
-src=$1 work=$2 rebuild= patch_only=
+src=$1 work=$2 rebuild= older= patch_only=
 for o in "${@:3}"; do
   case $o in
-    --shader-rebuild) rebuild=1;; --patch-only) patch_only=1;;
+    --shader-rebuild) rebuild=1;; --older-chips) older=1;; --patch-only) patch_only=1;;
     *) echo "unknown option $o" >&2; exit 2;;
   esac
 done
@@ -57,6 +58,10 @@ if [ -n "$rebuild" ]; then
   for p in fp32-mad-delay cache-key; do echo "patch shader-rebuild/$p"; git -C "$src" apply "$base/shader-rebuild/$p.patch"; done
   shader_key=$(cat "$base/a7xx/ldc-k-sync.patch" "$base/shader-rebuild/fp32-mad-delay.patch" | shasum -a 256 | cut -c1-16)
   keys="$keys -DTU_SHADER_KEY=0x${shader_key}ULL"
+fi
+if [ -n "$older" ]; then
+  name=turnip-c5ef-older-chips meta=meta-older-chips.json
+  for p in a650-long-fs a710-a720-a722 a7xx-gen1-base a7xx-gen1-descriptors a6xx-indirect-multi a6xx-prede-sync; do ap "older-chips/$p" "$base/older-chips/$p.patch"; done
 fi
 build_id=$( { echo "$MESA_COMMIT"; cat "${ids[@]}"; } | shasum -a 1 | cut -d' ' -f1)
 echo "tu-build-id $build_id"

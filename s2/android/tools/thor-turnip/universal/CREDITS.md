@@ -3,8 +3,9 @@
 - Mesa and Freedreno contributors for Turnip.
 - Danylo Piliaiev for the Adreno 830 and 831 indexed draw workaround ([Mesa MR !47305](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47305)).
 - sergeymetallic for the draw ID fix in multi-draw indirect ([Mesa MR !47671](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47671)).
-- Danylo Piliaiev for the Adreno 740 early preamble fix ([!47044](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47044)).
+- Danylo Piliaiev for the Adreno 740 early preamble fix ([!47044](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47044)) and, in the older chips driver, for the A725 fixes ([!47178](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47178), [!45752](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45752)) and the A6xx hang and rendering fixes ([!47005](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47005), [!47684](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47684)).
 - Minghao YU for the A8xx FP32 MAD delay of `--shader-rebuild` ([!47871](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47871)).
+- sunshineinabox for the Adreno 650 long fragment shader fix ([!47656](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47656)) and Artem Peshkov for the Adreno 710, 720 and 722 fixes ([!47662](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47662)), both in the older chips driver.
 - MaxsTechReview and [WinNative-Emu/Drivers](https://github.com/WinNative-Emu/Drivers) for mesh shader and WaveSize(32) emulation, A8xx hang fixes and the Android GPU recipe.
 - whitebelyash for the A8xx Gen8 hardware work and concurrent binning workaround.
 - DVD (DiskDVD) for the Gen8 IR3 profile helpers and the earlier A825 cache configuration.
