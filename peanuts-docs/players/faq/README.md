@@ -163,6 +163,8 @@ When something goes wrong, start at [Troubleshooting](../troubleshooting/README.
 
 - [What is a companion, and what does it need?](companions.md#what-is-a-companion-and-what-does-it-need)
 - [Which games have a companion?](companions.md#which-games-have-a-companion)
+- [Can a game have two companions?](companions.md#can-a-game-have-two-companions)
+- [What if a companion is for another game version?](companions.md#what-if-a-companion-is-for-another-game-version)
 - [What can I do on a companion's pages?](companions.md#what-can-i-do-on-a-companions-pages)
 - [How do I install a companion for the first time?](companions.md#how-do-i-install-a-companion-for-the-first-time)
 - [How do I install a companion without the internet?](companions.md#how-do-i-install-a-companion-without-the-internet)
