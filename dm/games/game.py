@@ -270,6 +270,8 @@ def header(g):
     if not mvi.isdigit() or int(mvi) > 10 or 0 < int(mvi) < 4: sys.exit(f'{g.id}: movie_video_inputs must be 4..10: {mvi}')   # 3DECKER-NX
     ckw = g.get('clock_poll', 'off')   # 3DECKER-NX: a loop that only reads the system counter sleeps between its reads (hle.c clock_poll_wait; DM_CLOCK_POLL overrides)
     if ckw not in ('on', 'off'): sys.exit(f'{g.id}: clock_poll must be on or off: {ckw}')   # 3DECKER-NX
+    alr = g.get('amiibo_lift_read', 'off')   # 3DECKER-NX: an amiibo the game has mounted and keeps no data on leaves the stand by itself (peanuts_amiibo.c KEPT_NS)
+    if alr not in ('on', 'off'): sys.exit(f'{g.id}: amiibo_lift_read must be on or off: {alr}')   # 3DECKER-NX
     vil = g.get('vk_vi_layer', 'off')   # 3DECKER-NX: a guest Vulkan game finds the Switch's VK_LAYER_NN_vi_swapchain among the instance's layers (vka_guest.c)
     if vil not in ('on', 'off'): sys.exit(f'{g.id}: vk_vi_layer must be on or off: {vil}')   # 3DECKER-NX
     a3t = g.get('a32_thumb', 'off')   # 3DECKER-NX: a 32-bit game's Thumb code is translated too (scripts/pack_android.py rewrite_a32, dm/tools/a32t); in that game's module key
@@ -496,6 +498,7 @@ def header(g):
          f'#define DM_GAME_NET_LOCAL_SOCKETS {int(nls_k == "on")}',   # 3DECKER-NX: net_local_sockets (net_local.c)
          f'#define DM_GAME_MOVIE_VIDEO_OUTPUTS {int(mvo)}',   # PEANUTS
          f'#define DM_GAME_CLOCK_POLL {int(ckw == "on")}',   # 3DECKER-NX: clock_poll (hle.c clock_poll_wait)
+         f'#define DM_GAME_AMIIBO_LIFT_READ {int(alr == "on")}',   # 3DECKER-NX: amiibo_lift_read (peanuts_amiibo.c)
          f'#define DM_GAME_VK_VI_LAYER {int(vil == "on")}',   # 3DECKER-NX: vk_vi_layer (vka_guest.c)
          f'#define DM_GAME_MOVIE_VIDEO_INPUTS {int(mvi)}',   # 3DECKER-NX: movie_video_inputs (hle_movie.c h_movie_Decoder)
          f'#define DM_GAME_MOVIE_FRAME_RATE {int(mfr == "on")}',   # 3DECKER-NX: movie_frame_rate (hle_movie.c md_format)

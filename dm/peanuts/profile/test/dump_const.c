@@ -88,6 +88,7 @@ int main(void) {
     printf("movie_video_inputs=%d\n", (int)DM_GAME_MOVIE_VIDEO_INPUTS);
     printf("clock_poll=%d\n", (int)DM_GAME_CLOCK_POLL);
     printf("vk_vi_layer=%d\n", (int)DM_GAME_VK_VI_LAYER);
+    printf("amiibo_lift_read=%d\n", (int)DM_GAME_AMIIBO_LIFT_READ);
     printf("gpu_floor_fixed=%d\n", (int)DM_GAME_GPU_FLOOR_FIXED);
 // END GENERATED: scalar-dump
     { static const char *mods[] = DM_GAME_MODULES; for (int i = 0; i < DM_GAME_NMOD; i++) printf("modules[%d]=%s\n", i, mods[i]); }

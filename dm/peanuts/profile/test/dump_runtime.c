@@ -92,6 +92,7 @@ int main(int argc, char **argv) {
     printf("movie_video_inputs=%d\n", (int)p->movie_video_inputs);
     printf("clock_poll=%d\n", (int)p->clock_poll);
     printf("vk_vi_layer=%d\n", (int)p->vk_vi_layer);
+    printf("amiibo_lift_read=%d\n", (int)p->amiibo_lift_read);
     printf("gpu_floor_fixed=%d\n", (int)p->gpu_floor_fixed);
 // END GENERATED: scalar-dump
     for (int i = 0; i < (int)p->nmod; i++) printf("modules[%d]=%s\n", i, p->modules[i]);

@@ -1,9 +1,9 @@
-games	-
-area	app
+games	0100F2C0115B6000
+area	juego
 kind	arreglo
 status	en prueba
 tier	todas
-es	Un amiibo que el juego ya leyó y no suelta se retira solo a los 5 segundos, salvo que el juego guarde datos en él. Puede ayudar con el gesto repetido de Link en Zelda: Tears of the Kingdom. Sin probar aún en ese juego.
-pt	Um amiibo que o jogo já leu e não solta sai sozinho depois de 5 segundos, a não ser que o jogo guarde dados nele. Pode ajudar com o gesto repetido do Link em Zelda: Tears of the Kingdom. Ainda não testado nesse jogo.
-en	An amiibo the game has read and does not let go comes off by itself after 5 seconds, unless the game keeps data on it. It may help with Link repeating the gesture in Zelda: Tears of the Kingdom. Not tried in that game yet.
-source	issue #138; test_amiibo_host.py
+es	En Zelda: Tears of the Kingdom, un amiibo que el juego ya leyó y no suelta se retira solo a los 5 segundos. Puede ayudar cuando Link repite el gesto sin parar. Sin probar aún en el juego. No hay que preparar otra vez.
+pt	Em Zelda: Tears of the Kingdom, um amiibo que o jogo já leu e não solta sai sozinho depois de 5 segundos. Pode ajudar quando o Link repete o gesto sem parar. Ainda não testado no jogo. Não é preciso preparar de novo.
+en	In Zelda: Tears of the Kingdom, an amiibo the game has read and does not let go comes off by itself after 5 seconds. It may help when Link repeats the gesture over and over. Not tried in the game yet. No need to prepare again.
+source	issue #138; test_amiibo_host.py; amiibo_lift_read

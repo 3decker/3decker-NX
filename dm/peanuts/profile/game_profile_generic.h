@@ -106,6 +106,7 @@
 #define DM_GAME_MOVIE_VIDEO_INPUTS (g_profile.movie_video_inputs)
 #define DM_GAME_CLOCK_POLL (g_profile.clock_poll)
 #define DM_GAME_VK_VI_LAYER (g_profile.vk_vi_layer)
+#define DM_GAME_AMIIBO_LIFT_READ (g_profile.amiibo_lift_read)
 #define DM_GAME_GPU_FLOOR_FIXED (g_profile.gpu_floor_fixed)   // 3DECKER-NX: game.tsv gpu_floor fixed (vka_dev.c floor_mode: the fixed GPU clock floor by default; DM_VK_GPU_FLOOR_AUTO overrides)
 // END GENERATED: scalar-defines
 

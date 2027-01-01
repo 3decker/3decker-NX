@@ -14,7 +14,8 @@
 // 3 tag removed, 4 mounted. A tag placed while the game searches is found at once (the activate event is signalled); one placed in advance (from the quick
 // menu) is found 0.3 s after the game's next StartDetection. After the game has unmounted the tag it is taken off on its own 1 s later, as a player lifts a
 // figure off the stand (Breath of the Wild waits for that before it lets the next one in); a Mount within that second keeps it on. One it
-// mounted without asking for an area leaves 5 s after its first mount even when it is never unmounted (KEPT_NS).
+// mounted without asking for an area leaves 5 s after its first mount even when it is never unmounted, in a game whose profile
+// has amiibo_lift_read on (KEPT_NS).
 // The amiibo settings applets end at once: NicknameAndOwnerSettings as done with the tag's own register info (a virtual amiibo is always registered), the
 // eraser and the restorer as done with nothing to change (every game has an area of its own here).
 // The app reads nxhost_peanuts_amiibo_status: whether amiibo is on for this game, whether the game is searching, since when, which search it is, and what lies
@@ -59,7 +60,7 @@ enum { ST_INIT = 0, ST_SEARCH = 1, ST_FOUND = 2, ST_REMOVED = 3, ST_MOUNTED = 4 
 enum { MOUNT_ROM = 1, MOUNT_RAM = 2 };
 enum { AREA = 0xd8, AREAS = 16, WRITES = 8, FIND_NS = 300000000, LIFT_NS = 1000000000 };
 #define REFUSE_NS 3000000000ull   // 3DECKER-NX (public issue 138): a tag the game looked at and never mounted (already used today) leaves the stand this long after
-// 3DECKER-NX (public issue 138): a tag the game mounted, without asking for an application area on it, leaves the stand this long after its first mount, mounted
+// 3DECKER-NX (public issue 138), only in a game whose profile has amiibo_lift_read on: a tag the game mounted, without asking for an application area on it, leaves the stand this long after its first mount, mounted
 // or not, as a hand lifts a figure: a game that never unmounts it, or mounts it again and again, would keep it for ever. A game that asked for an area (to
 // read it, even when it has none, or to create it) keeps its tag until it unmounts: it may still write. GRACE: what a late mount gets, once, to ask for its area
 #define KEPT_NS 5000000000ull
@@ -106,7 +107,8 @@ uint32_t hle_hid_connected_npad(void);
 static Result tag_gone(void) { return NFP_RES(R_TAG_GONE); }
 static uint64_t mono_ns(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return (uint64_t)t.tv_sec * 1000000000ull + (uint64_t)t.tv_nsec; }
 
-// What the game does with the tag, in the phone's log: 60 lines a run at most, a game may do it every frame
+// What the game does with the tag, 60 lines a run at most (a game may do it every frame). These lines go with a report (the owner's yes, 2027-01-01): never say in
+// one which amiibo it is, its name, ID or UID, nor its owner
 #define STEP_LOG(...) do { if (g_steps < 60) { g_steps++; LOG(__VA_ARGS__); } } while (0)
 
 // ---------- the app's description of an amiibo ----------
@@ -208,7 +210,7 @@ static void *ticker(void *arg) {
             g_find_at = 0;
             if (g_state == ST_SEARCH && g_has_ready) { g_on = g_ready; g_has_ready = 0; g_has_on = 1; g_state = ST_FOUND; act = 1; }
         }
-        if (g_lift_at && now >= g_lift_at) { g_lift_at = 0; if (g_state == ST_FOUND || (g_state == ST_MOUNTED && !g_area)) lift_locked(&deact); }
+        if (g_lift_at && now >= g_lift_at) { g_lift_at = 0; if (g_state == ST_FOUND || (g_state == ST_MOUNTED && DM_GAME_AMIIBO_LIFT_READ && !g_area)) lift_locked(&deact); }
         if (g_nw) {
             write_t w = g_w[0]; memmove(g_w, g_w + 1, sizeof g_w[0] * (size_t)(g_nw - 1)); g_nw--;
             pthread_mutex_unlock(&g_mu); do_write(&w); pthread_mutex_lock(&g_mu);
@@ -381,7 +383,7 @@ static Result mount(int target) {
         uint64_t now = mono_ns();
         if (!g_keep_until) g_keep_until = now + KEPT_NS;
         if (!g_graced && g_keep_until < now + GRACE_NS) { g_keep_until = now + GRACE_NS; g_graced = 1; }
-        if (!g_area) { g_lift_at = g_keep_until; pthread_cond_signal(&g_cv); }
+        if (DM_GAME_AMIIBO_LIFT_READ && !g_area) { g_lift_at = g_keep_until; pthread_cond_signal(&g_cv); }
         STEP_LOG("amiibo: the game mounted the tag (target %d)", g_mount);
     }
     pthread_mutex_unlock(&g_mu);
@@ -394,7 +396,7 @@ PN_FORCE("_ZN2nn3nfp7UnmountERKNS0_12DeviceHandleE", "unmount; the tag is lifted
     pthread_mutex_lock(&g_mu);
     if (!g_has_on) r = tag_gone();
     else if (g_state != ST_MOUNTED) r = NFP_RES(R_WRONG_STATE);
-    else { g_state = ST_FOUND; g_mount = 0; g_open = -1; g_dirty = 0; g_lift_at = mono_ns() + LIFT_NS; if (!g_area && g_keep_until < g_lift_at) g_lift_at = g_keep_until; pthread_cond_signal(&g_cv); STEP_LOG("amiibo: the game unmounted the tag"); }
+    else { g_state = ST_FOUND; g_mount = 0; g_open = -1; g_dirty = 0; g_lift_at = mono_ns() + LIFT_NS; if (DM_GAME_AMIIBO_LIFT_READ && !g_area && g_keep_until < g_lift_at) g_lift_at = g_keep_until; pthread_cond_signal(&g_cv); STEP_LOG("amiibo: the game unmounted the tag"); }
     pthread_mutex_unlock(&g_mu);
     return r;
 }

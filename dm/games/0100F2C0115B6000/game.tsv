@@ -52,6 +52,10 @@ fps_limit	60
 fps_limit_max	120
 fps_step_elapsed	1
 
+# ---- amiibo ----
+# 3DECKER-NX: a figure already used today may make Link repeat the gesture (public issue #138): one the game has mounted and keeps no data on leaves the stand after 5 s. Not confirmed in the game yet
+amiibo_lift_read	on
+
 # ---- Shader split (shader_split.py) ----
 shader_groups	/Shader/ApplicationPackage=layout /Shader/=shader /Effect/=effect /UI/=layout
 shader_note	Tears of the Kingdom shaders

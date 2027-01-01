@@ -80,6 +80,7 @@ SCALAR = {
     'MOVIE_VIDEO_INPUTS': ('movie_video_inputs', 'int'),   # 3DECKER-NX: hle_movie.c h_movie_Decoder (game.tsv movie_video_inputs)
     'CLOCK_POLL': ('clock_poll', 'int'),   # 3DECKER-NX: hle_thread.c dm_clock_poll (game.tsv clock_poll)
     'VK_VI_LAYER': ('vk_vi_layer', 'int'),   # 3DECKER-NX: vka_guest.c guest_layer_list (game.tsv vk_vi_layer)
+    'AMIIBO_LIFT_READ': ('amiibo_lift_read', 'int'),   # 3DECKER-NX: peanuts_amiibo.c (game.tsv amiibo_lift_read)
     'GPU_FLOOR_FIXED': ('gpu_floor_fixed', 'int'),   # 3DECKER-NX: vka_dev.c floor_mode (game.tsv gpu_floor fixed)
 }
 # PRESENCE: macros header() emits only when the game.tsv key is set (optional; absent means "the host decides some other way", e.g. by SDK version).
@@ -145,6 +146,7 @@ LAYOUT = [
     ('movie_video_inputs', 'u32'),   # 3DECKER-NX
     ('clock_poll', 'u32'),   # 3DECKER-NX
     ('vk_vi_layer', 'u32'),   # 3DECKER-NX
+    ('amiibo_lift_read', 'u32'),   # 3DECKER-NX
 ]
 
 # 3DECKER-NX: the layouts of released versions this host still reads (profile_rt.c older_form): a build with code mods keeps the profile.bin of the version that made it, and a
@@ -152,7 +154,8 @@ LAYOUT = [
 # default, so an older file is today's without them. Not before 1.7.2: up to 1.7.1 alloc_big_align 0 meant off, now it is "not set", which is on. A new key gets its name in every
 # row here, and a layout that was released a row of its own; dev.peanuts.build.GenericProfile.OLDER holds the same schemas and sizes (test_profile_older.py compares).
 # A key whose meaning changes, or one inserted before drs_ctl, ends the list: then the rows go
-_AFTER_205 = ('movie_frame_rate', 'movie_video_inputs', 'clock_poll', 'vk_vi_layer')
+_AFTER_216 = ('amiibo_lift_read',)
+_AFTER_205 = ('movie_frame_rate', 'movie_video_inputs', 'clock_poll', 'vk_vi_layer', *_AFTER_216)
 _AFTER_203 = ('movie_video_outputs', 'audio_follow_off', 'nvn_own_minor', 'vk_row_align_one', 'offline_pages', 'mali_copy_join', *_AFTER_205)
 OLDER = [
     ('1.7.2', 0xfc124e27, ('net_ipv4_literal', 'net_local_sockets', 'unorm_tie_rtne', 'ldn_device_disabled', *_AFTER_203)),
@@ -161,6 +164,7 @@ OLDER = [
     ('2.0.3', 0x98dbf41a, _AFTER_203),
     ('2.0.4', 0x8ff3bd42, ('mali_copy_join', *_AFTER_205)),
     ('2.0.5', 0xf6f586e3, _AFTER_205),
+    ('2.1.6', 0x1766dcc8, _AFTER_216),   # 2.1.5's too
 ]
 
 
