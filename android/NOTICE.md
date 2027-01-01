@@ -246,7 +246,7 @@ PPSSPP's own font files are not carried. The complete source is the pinned commi
 
 **Dreamcast** <!-- 3DECKER-NX --> (`android/dclib`, built from source by `android/dclib/build_dc.ps1` at the commit its README pins) runs on the libretro core of
 [Flycast](https://github.com/flyinghead/flycast) by flyinghead and the Flycast contributors, GPL-2.0-or-later (`assets/licenses/flycast-GPL-2.0.txt`), with
-`android/dclib/patches/flycast-3decker.patch` and `android/dclib/patches/flycast-fixes.patch` (Flycast's own later 2a57c9ffd9 by Acts1631 and a5dc811814 by Joe Mattiello, GPL-2.0-or-later), on the same LibretroDroid and RadialGamePad. It carries xBRZ and definitions of libcdio (GPL-3.0); the other libraries' notices are in
+`android/dclib/patches/flycast-3decker.patch` and `android/dclib/patches/flycast-fixes.patch` (Flycast's own later 2a57c9ffd9 by Acts1631 and a5dc811814, 5eb52090ad and d207cd9198 by Joe Mattiello, GPL-2.0-or-later), on the same LibretroDroid and RadialGamePad. It carries xBRZ and definitions of libcdio (GPL-3.0); the other libraries' notices are in
 `assets/licenses/dc-libraries.txt`. Nothing of the console is in it: Flycast's own replacement stands in for the BIOS, and its letters come from three free fonts. The complete source is the
 pinned commit with the patch and the script here.
 

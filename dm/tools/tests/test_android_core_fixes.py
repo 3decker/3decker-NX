@@ -130,7 +130,7 @@ class Flycast(Core, unittest.TestCase):
 
     def test_sizes_are_checked_before_the_copy(self):
         f = files(self.patch)
-        self.assertEqual(sorted(f), ['core/hw/gdrom/gdromv3.cpp', 'core/hw/pvr/ta_ctx.cpp', 'core/serialize.cpp'])
+        self.assertEqual(sorted(f), ['core/hw/arm7/arm7_rec_arm64.cpp', 'core/hw/gdrom/gdromv3.cpp', 'core/hw/mem/addrspace.cpp', 'core/hw/pvr/ta_ctx.cpp', 'core/serialize.cpp'])
         drive = f['core/hw/gdrom/gdromv3.cpp']
         self.assertEqual(lines(drive, '-'), [])
         self.assertIn('+\t\tif (size > sizeof(cache))\n+\t\t\tthrow Deserializer::Exception("Invalid GD-ROM DMA buffer size");\n \t\tdeser.deserialize(&cache[0], size);', drive)
@@ -146,6 +146,21 @@ class Flycast(Core, unittest.TestCase):
         check = added.index('if (broadcast < 0 || broadcast > 4 || cable < 0 || cable > 3 || region < 0 || region > 3)')
         self.assertTrue(added[check + 1].startswith('throw Deserializer::Exception('))
         self.assertEqual(added[check + 2:], ['config::Broadcast.get() = broadcast;', 'config::Cable.get() = cable;', 'config::Region.get() = region;'])
+
+    def test_logical_operations_keep_the_overflow_flag(self):
+        part = files(self.patch)['core/hw/arm7/arm7_rec_arm64.cpp']
+        added = lines(part, '+')
+        self.assertEqual(added[0], 'if (set_carry_bit || logical_op_set_flags)')
+        keep = added.index('Ldr(w3, arm_reg_operand(RN_PSR_FLAGS));')   # what loadFlags read, still there: storeFlags comes after the operation
+        self.assertEqual([l.split(';')[0] for l in added[keep + 1:keep + 3]], ['Ubfx(w3, w3, 28, 1)', 'Bfi(x0, x3, 28, 1)'])
+        self.assertIn('if (set_carry_bit)', added)   # the carry only where there is one to put in
+        self.assertEqual(sum(l == '#ifdef STRICT_MODE' for l in lines(part, '-')), 4)
+
+    def test_the_memory_table_goes_with_the_memory(self):
+        part = files(self.patch)['core/hw/mem/addrspace.cpp']
+        self.assertEqual(lines(part, '-'), [])
+        self.assertLess(part.index(' \t\telan::RAM = nullptr;'), part.index('+\t\tmemset(memInfo_ptr, 0, sizeof(memInfo_ptr));'))
+
 
 class Ppsspp(Core, unittest.TestCase):
     lib, script, patch, src = 'psplib', 'build_psp.ps1', 'psplib/patches/ppsspp-fixes.patch', 'ppsspp'

@@ -1,3 +1,64 @@
+diff --git a/core/hw/arm7/arm7_rec_arm64.cpp b/core/hw/arm7/arm7_rec_arm64.cpp
+index 9492f6f..306ec24 100644
+--- a/core/hw/arm7/arm7_rec_arm64.cpp
++++ b/core/hw/arm7/arm7_rec_arm64.cpp
+@@ -427,32 +427,11 @@ class Arm7Compiler : public MacroAssembler
+ 				Add(rd, w0, op2);
+ 			break;
+ 		case 8:		// TST
+-#ifdef STRICT_MODE
+-			// In armv7, TST and TEQ do not affect the V flag.
+-			// This isn't the case in armv8 so we need to save
+-			// and restore it.
+-			// Since this is a bit complicated/slow, let's assume nobody
+-			// relies on this.
+-			Cset(w3, vs);
+-#endif
+ 			Tst(rn, op2);
+-#ifdef STRICT_MODE
+-			Mrs(x0, NZCV);
+-			Bfi(x0, x3, 28, 1);		// V is bit 28
+-			Msr(NZCV, x0);
+-#endif
+ 			break;
+ 		case 9:		// TEQ
+ 			Eor(w0, rn, op2);
+-#ifdef STRICT_MODE
+-			Cset(w3, vs);
+-#endif
+ 			Tst(w0, w0);
+-#ifdef STRICT_MODE
+-			Mrs(x0, NZCV);
+-			Bfi(x0, x3, 28, 1);		// V is bit 28
+-			Msr(NZCV, x0);
+-#endif
+ 			break;
+ 		case 10:	// CMP
+ 			Cmp(rn, op2);
+@@ -474,10 +453,21 @@ class Arm7Compiler : public MacroAssembler
+ 			die("invalid op");
+ 			break;
+ 		}
+-		if (set_carry_bit)
++		if (set_carry_bit || logical_op_set_flags)
+ 		{
+ 			Mrs(x0, NZCV);
+-			Bfi(x0, x14, 29, 1);		// C is bit 29 in NZCV
++			if (set_carry_bit)
++				Bfi(x0, x14, 29, 1);		// C is bit 29 in NZCV
++			if (logical_op_set_flags)
++			{
++				// ARMv7 logical ops (AND, EOR, ORR, BIC, MOV, MVN, TST, TEQ) leave V alone.
++				// The AArch64 flag-setting equivalents (ANDS, BICS, TST) clear it, so put
++				// back the V the op started with. loadFlags() ran before the op, so the
++				// saved PSR still holds it.
++				Ldr(w3, arm_reg_operand(RN_PSR_FLAGS));
++				Ubfx(w3, w3, 28, 1);		// w3 = V
++				Bfi(x0, x3, 28, 1);			// V is bit 28 in NZCV
++			}
+ 			Msr(NZCV, x0);
+ 		}
+ 	}
 diff --git a/core/hw/gdrom/gdromv3.cpp b/core/hw/gdrom/gdromv3.cpp
 index 4021a25..cada497 100644
 --- a/core/hw/gdrom/gdromv3.cpp
@@ -20,6 +81,20 @@ index 4021a25..cada497 100644
  	if (deser.version() < Deserializer::V54)
  		deser >> _data;
  	else
+diff --git a/core/hw/mem/addrspace.cpp b/core/hw/mem/addrspace.cpp
+index c08cb8e..3e4f6e7 100644
+--- a/core/hw/mem/addrspace.cpp
++++ b/core/hw/mem/addrspace.cpp
+@@ -398,6 +398,9 @@ static void termMappings()
+ 		aica::aica_ram.free();
+ 		free_pages(elan::RAM);
+ 		elan::RAM = nullptr;
++		// Don't leave the address map pointing at freed memory. A null entry
++		// routes accesses to handler 0 (not mapped), which touches nothing.
++		memset(memInfo_ptr, 0, sizeof(memInfo_ptr));
+ 	}
+ }
+ 
 diff --git a/core/hw/pvr/ta_ctx.cpp b/core/hw/pvr/ta_ctx.cpp
 index 304a330..379dc38 100644
 --- a/core/hw/pvr/ta_ctx.cpp

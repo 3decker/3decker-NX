@@ -1,0 +1,9 @@
+games	-
+area	consolas
+kind	arreglo
+status	en prueba
+tier	todas
+es	Cambio en Dreamcast: el procesador de sonido hace bien una cuenta que podía llevarlo por el camino equivocado. No lo hemos probado en un teléfono.
+pt	Mudança no Dreamcast: o processador de som faz direito uma conta que podia levá-lo pelo caminho errado. Ainda não testamos em um celular.
+en	Change on Dreamcast: the sound processor does right a calculation that could send it the wrong way. Not tested on a phone yet.
+source	Flycast 5eb52090ad and d207cd9198 (GPL-2.0-or-later); needs a rebuilt Dreamcast library

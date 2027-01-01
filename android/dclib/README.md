@@ -58,12 +58,17 @@ The patch, marked `3DECKER-NX` in the source:
 
 ## Later fixes
 
-`patches/flycast-fixes.patch` holds two fixes Flycast made after 2.7 (GPL-2.0-or-later), whole and as they were made:
+`patches/flycast-fixes.patch` holds four fixes Flycast made after 2.7 (GPL-2.0-or-later), whole and as they were made:
 
 - `2a57c9ffd9` (Acts1631): the sizes a save state names for the disc drive's two buffers and for the picture's list are checked before that many bytes are copied. A damaged state wrote past them.
 - `a5dc811814` (Joe Mattiello): a state with a broadcast, cable or region that does not exist is refused; it ended the app, with those values already in the settings.
 
-Both answer with the error `retro_unserialize` already takes: the game goes on from where it was (our patch, "Save states"). A good state loads as before. The AAR has them only once it is
+- `5eb52090ad` (Joe Mattiello): the sound processor's recompiler keeps the overflow flag over logical operations, as the ARM7 does. Arm64's own instructions clear it, so a signed branch after
+  one could go the wrong way.
+- `d207cd9198` (Joe Mattiello): the table of the console's memory is emptied when that memory is freed (only where the fast memory map could not be made); an access before the next start
+  used freed memory.
+
+The first two answer with the error `retro_unserialize` already takes: the game goes on from where it was (our patch, "Save states"). A good state loads as before. The AAR has them only once it is
 built again.
 
 ## What to know

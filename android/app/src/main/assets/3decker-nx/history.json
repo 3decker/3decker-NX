@@ -5829,6 +5829,23 @@
    "area": "drivers"
   },
   {
+   "id": "2.1.4-dreamcast-sonido-calculos",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Cambio en Dreamcast: el procesador de sonido hace bien una cuenta que podía llevarlo por el camino equivocado. No lo hemos probado en un teléfono.",
+    "pt": "Mudança no Dreamcast: o processador de som faz direito uma conta que podia levá-lo pelo caminho errado. Ainda não testamos em um celular.",
+    "en": "Change on Dreamcast: the sound processor does right a calculation that could send it the wrong way. Not tested on a phone yet."
+   },
+   "area": "consolas"
+  },
+  {
    "id": "2.1.4-dreamcast-estado-danado",
    "version": "2.1.4",
    "date": "-",

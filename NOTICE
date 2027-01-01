@@ -394,7 +394,7 @@ LibretroDroid's file close fix (android/gbalib/patches/libretrodroid-vfs-close.p
 by Filippo Scognamiglio, GPL-3.0
 PlayStation: a part of SwanStation's own later acbc7159b9 (android/ps1lib/patches/swanstation-fixes.patch), by the libretro team, GPL-3.0,
 from https://github.com/libretro/swanstation
-Dreamcast: Flycast's own later 2a57c9ffd9 (Acts1631) and a5dc811814 (Joe Mattiello) (android/dclib/patches/flycast-fixes.patch), GPL-2.0-or-later,
+Dreamcast: Flycast's own later 2a57c9ffd9 (Acts1631) and a5dc811814, 5eb52090ad and d207cd9198 (Joe Mattiello) (android/dclib/patches/flycast-fixes.patch), GPL-2.0-or-later,
 from https://github.com/flyinghead/flycast
 PSP: PPSSPP's own later 961248d03c (rawb0t), 8db0e69099, 2bd2e2b0d4, 08396c46ac and b9fe18bf84 (Henrik Rydgård)
 (android/psplib/patches/ppsspp-fixes.patch), GPL-2.0-or-later, from https://github.com/hrydgard/ppsspp
