@@ -994,7 +994,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Super Woden Rally Edge](010066C027434000/README.md) | `010066C027434000` | 1.0.0 | 21.4.7 | Unity 6000.3.17f1 IL2CPP, FMOD, NintendoSDK_movie; profile from nxnative, untested here | NVN |
 | [Art of Balance](01008EC006BE2000/README.md) | `01008EC006BE2000` | 1.1 | 5.4.0 | Shin'en's own engine; profile from nxnative, untested here | NVN |
 | [Ben 10: Power Trip](01009CD00E3AA000/README.md) | `01009CD00E3AA000` | v0 | 9.3.1 | Unity 2019.2.15f1 IL2CPP; profile from peanuts-native, untested here | NVN |
-| [LEGO MARVEL Super Heroes 2](01007690040A0000/README.md) | `01007690040A0000` | 1.0.7 | 4.4.0 | TT Games' own engine (Nu2); profile from peanuts-native, untested here | NVN |
+| [LEGO MARVEL Super Heroes 2](01007690040A0000/README.md) | `01007690040A0000` | 1.0.7 | 4.4.0 | TT Games' own engine (Nu2); profile from peanuts-native; players report it working, not run by us | NVN |
 | [Tape to Tape](0100D830204E0000/README.md) | `0100D830204E0000` | 1.0.0 | 21.4.4 | Unity 6000.0.68f1 IL2CPP, FMOD; profile from peanuts-native, untested here | NVN |
 | [Mario + Rabbids® Sparks of Hope](0100FC60185AE000/README.md) | `0100FC60185AE000` | 1.6.2 | 13.3.5 | Snowdrop; profile from peanuts-native, untested here | NVN |
 | [Romancing SaGa 3](0100D0400D27A000/README.md) | `0100D0400D27A000` | 1.0.2 | 7.3.0 | Unity 2017.4.20f2 IL2CPP, FMOD, NintendoSDK_movie; profile from nxnative, untested here | NVN |
