@@ -8314,3 +8314,15 @@ Group small graphics jobs	Regrouper les petits travaux graphiques
 Sends the many small jobs this game gives the graphics chip together, which should raise the frame rate where it drops. Untested. Turn it off if something looks wrong. Restart the game to apply.	Envoie ensemble les nombreux petits travaux que ce jeu donne à la puce graphique, ce qui devrait augmenter les FPS là où ils chutent. Non testé. Désactivez-le si l’image est incorrecte. Redémarrez le jeu pour l’appliquer.
 Get past the opening movie	Passer la vidéo d’ouverture
 The game can close when its opening movie loads. Untested. Restart the game to apply.	Le jeu peut se fermer au chargement de la vidéo d’ouverture. Non testé. Redémarrez le jeu pour l’appliquer.
+All mods	Tous les mods
+{} of {} on. Turn them all off with one tap: nothing is deleted.	{} sur {} activés. Désactivez-les tous d'un geste : rien n'est supprimé.
+{} of {} on. Turn this off and on again to bring back the {} from before too.	{} sur {} activés. Désactivez puis réactivez ici pour retrouver aussi les {} d'avant.
+All off. One tap brings back the one you had on.	Tout est désactivé. Un geste rétablit celui qui était activé.
+All off. One tap brings back the {} you had on.	Tout est désactivé. Un geste rétablit les {} qui étaient activés.
+All off. One tap turns them all on.	Tout est désactivé. Un geste les active tous.
+Changes show the next time you open the game. Deleting a mod asks first and does not touch your saves.	Les changements se voient à la prochaine ouverture du jeu. Supprimer un mod demande d'abord confirmation et ne touche pas à vos sauvegardes.
+Turn off all mods?	Désactiver tous les mods ?
+Turn off this mod?	Désactiver ce mod ?
+Without a mod that changes the game's code, the game can write over the save you made with it.	Sans un mod qui change le code du jeu, le jeu peut écraser la sauvegarde faite avec lui.
+Could not turn the mods on or off: {}	Impossible d'activer ou de désactiver les mods : {}
+Add mod (.zip)	Ajouter un mod (.zip)

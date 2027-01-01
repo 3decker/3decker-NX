@@ -8072,3 +8072,15 @@ Group small graphics jobs	Agrupar trabajos gráficos pequeños
 Sends the many small jobs this game gives the graphics chip together, which should raise the frame rate where it drops. Untested. Turn it off if something looks wrong. Restart the game to apply.	Envía juntos los muchos trabajos pequeños que este juego da al chip gráfico, lo que debería subir los FPS donde bajan. Sin probar. Apágalo si algo se ve mal. Reinicia el juego para aplicarlo.
 Get past the opening movie	Pasar del vídeo de inicio
 The game can close when its opening movie loads. Untested. Restart the game to apply.	El juego puede cerrarse al cargar el vídeo de inicio. Sin probar. Reinicia el juego para aplicarlo.
+All mods	Todos los mods
+{} of {} on. Turn them all off with one tap: nothing is deleted.	{} de {} encendidos. Apágalos todos con un toque: no se borra nada.
+{} of {} on. Turn this off and on again to bring back the {} from before too.	{} de {} encendidos. Apaga y enciende aquí para que vuelvan también los {} de antes.
+All off. One tap brings back the one you had on.	Todos apagados. Con un toque vuelve el que tenías encendido.
+All off. One tap brings back the {} you had on.	Todos apagados. Con un toque vuelven los {} que tenías encendidos.
+All off. One tap turns them all on.	Todos apagados. Con un toque se encienden todos.
+Changes show the next time you open the game. Deleting a mod asks first and does not touch your saves.	Los cambios se ven la próxima vez que abras el juego. Borrar un mod pregunta antes y no toca tus partidas.
+Turn off all mods?	¿Apagar todos los mods?
+Turn off this mod?	¿Apagar este mod?
+Without a mod that changes the game's code, the game can write over the save you made with it.	Sin un mod que cambia el código del juego, el juego puede sobrescribir la partida que hiciste con él.
+Could not turn the mods on or off: {}	No se pudieron encender o apagar los mods: {}
+Add mod (.zip)	Agregar mod (.zip)

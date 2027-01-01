@@ -8314,3 +8314,15 @@ Group small graphics jobs	รวมงานกราฟิกเล็ก ๆ
 Sends the many small jobs this game gives the graphics chip together, which should raise the frame rate where it drops. Untested. Turn it off if something looks wrong. Restart the game to apply.	ส่งงานเล็ก ๆ จำนวนมากที่เกมนี้ให้ชิปกราฟิกไปพร้อมกัน ซึ่งน่าจะเพิ่มเฟรมเรตในจุดที่ตก ยังไม่ได้ทดสอบ หากภาพผิดปกติให้ปิด เริ่มเกมใหม่เพื่อใช้งาน
 Get past the opening movie	ผ่านวิดีโอเปิดเกม
 The game can close when its opening movie loads. Untested. Restart the game to apply.	เกมอาจปิดเมื่อโหลดวิดีโอเปิดเกม ยังไม่ได้ทดสอบ เริ่มเกมใหม่เพื่อใช้
+All mods	ม็อดทั้งหมด
+{} of {} on. Turn them all off with one tap: nothing is deleted.	เปิด {} จาก {} แตะครั้งเดียวเพื่อปิดทั้งหมด ไม่มีอะไรถูกลบ
+{} of {} on. Turn this off and on again to bring back the {} from before too.	เปิด {} จาก {} ปิดแล้วเปิดใหม่ตรงนี้เพื่อให้อีก {} ม็อดก่อนหน้านี้กลับมาด้วย
+All off. One tap brings back the one you had on.	ปิดทั้งหมด แตะครั้งเดียวเพื่อให้ม็อดที่เคยเปิดไว้กลับมา
+All off. One tap brings back the {} you had on.	ปิดทั้งหมด แตะครั้งเดียวเพื่อให้ {} ม็อดที่เคยเปิดไว้กลับมา
+All off. One tap turns them all on.	ปิดทั้งหมด แตะครั้งเดียวเพื่อเปิดทั้งหมด
+Changes show the next time you open the game. Deleting a mod asks first and does not touch your saves.	การเปลี่ยนแปลงจะเห็นเมื่อเปิดเกมครั้งถัดไป การลบม็อดจะถามก่อนและไม่แตะเซฟของคุณ
+Turn off all mods?	ปิดม็อดทั้งหมดไหม
+Turn off this mod?	ปิดม็อดนี้ไหม
+Without a mod that changes the game's code, the game can write over the save you made with it.	ถ้าไม่มีม็อดที่เปลี่ยนโค้ดของเกม เกมอาจเขียนทับเซฟที่คุณทำกับม็อดนั้นได้
+Could not turn the mods on or off: {}	เปิดหรือปิดม็อดไม่ได้: {}
+Add mod (.zip)	เพิ่มม็อด (.zip)

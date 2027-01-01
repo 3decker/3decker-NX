@@ -665,9 +665,27 @@ final class Prefs {
     /** The mods the player turned off for a game (Mods.encodeOff); a mod not listed is on */
     static java.util.Set<String> modsOff(Context c, String titleId) { return Mods.decodeOff(of(c).getString(gameKey("mods_off", titleId), "")); }
     static void modOff(Context c, String titleId, String name, boolean off) {
-        java.util.Set<String> s = modsOff(c, titleId);
+        java.util.Set<String> s = modsOff(c, titleId), back = modsBack(c, titleId);
         if (off) s.add(name); else s.remove(name);
-        of(c).edit().putString(gameKey("mods_off", titleId), Mods.encodeOff(s)).commit();
+        if (off) back.remove(name); else back.clear();   // 3DECKER-NX: one turned on by hand is the player's own choice of mods: "All mods" forgets the one before
+        mods(c, titleId, s, back);
+    }
+    /** 3DECKER-NX: a mod that was deleted: its name is in neither list, so one imported later under the same name is on, as every import */
+    static void modGone(Context c, String titleId, String name) {
+        java.util.Set<String> s = modsOff(c, titleId), back = modsBack(c, titleId);
+        s.remove(name); back.remove(name);
+        mods(c, titleId, s, back);
+    }
+    /** 3DECKER-NX: the mods "All mods" turned off and brings back (Mods.comeBack) */
+    static java.util.Set<String> modsBack(Context c, String titleId) { return Mods.decodeOff(of(c).getString(gameKey("mods_back", titleId), "")); }
+    /** 3DECKER-NX: "All mods" */
+    static void allMods(Context c, String titleId, java.util.List<String> all, boolean on) {
+        java.util.Set<String> off = modsOff(c, titleId), back = modsBack(c, titleId);
+        if (on) mods(c, titleId, Mods.stillOff(all, off, back), java.util.Collections.emptySet());
+        else mods(c, titleId, new java.util.TreeSet<>(all), Mods.remember(all, off, back));
+    }
+    private static void mods(Context c, String titleId, java.util.Set<String> off, java.util.Set<String> back) {   // both in one write: an end in the middle loses neither
+        of(c).edit().putString(gameKey("mods_off", titleId), Mods.encodeOff(off)).putString(gameKey("mods_back", titleId), Mods.encodeOff(back)).commit();
     }
     static boolean cheatsGame(String titleId) { Profile p = Profile.of(titleId); return p != null && p.cheats; }
     static boolean cheats(Context c, String titleId) { return of(c).getBoolean(gameKey("cheats", titleId), false); }

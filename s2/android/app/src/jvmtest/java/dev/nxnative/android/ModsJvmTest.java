@@ -87,7 +87,7 @@ public final class ModsJvmTest {
         // off list round trip
         check(Mods.decodeOff(Mods.encodeOff(off)).equals(off) && Mods.decodeOff("").isEmpty() && Mods.decodeOff(null).isEmpty(), "off list");
 
-        check(Mods.countFiles(w.dir) == 2, "countFiles");
+        check(Mods.bytes(w.dir) > 0, "bytes");
         Mods.remove(root, "Wrapped");
         Mods.remove(root, "../Flat");
         Mods.remove(root, ".");
@@ -119,6 +119,20 @@ public final class ModsJvmTest {
         } catch (IOException expected) {
             check(Mods.list(data).size() == 1, "foreign title leaves no mod");
         }
+        // 3DECKER-NX: "All mods": A and C on, B off
+        List<String> abc = List.of("A", "B", "C");
+        Set<String> all = Set.copyOf(abc), none = Set.of(), back = Mods.remember(abc, Set.of("B"), none);
+        check(back.equals(Set.of("A", "C")), "off remembers the ones that are on");
+        check(Mods.remember(abc, all, back).equals(back), "off twice forgets none");
+        check(Mods.stillOff(abc, all, back).equals(Set.of("B")), "on brings back exactly those");
+        check(Mods.stillOff(abc, all, none).isEmpty(), "nothing remembered: all on");
+        List<String> added = List.of("A", "B", "C", "N");
+        check(Mods.comeBack(added, all, back).equals(back), "a mod added while all are off leaves the rest remembered");
+        check(Mods.remember(added, all, back).equals(Set.of("A", "C", "N")), "and off again remembers it too");
+        List<String> gone = List.of("B", "C");
+        check(Mods.comeBack(gone, all, back).equals(Set.of("C")) && Mods.stillOff(gone, all, back).equals(Set.of("B")), "a deleted one does not come back");
+        check(Mods.comeBack(List.of("B"), all, back).isEmpty() && Mods.stillOff(List.of("B"), all, back).isEmpty(), "all remembered are gone: all on");
+        check(Mods.size(1).equals("1 MB") && Mods.size(47L << 20).equals("47 MB") && Mods.size(3L << 29).equals("1.5 GB"), "sizes");
         Mods.deleteTree(tmp);
         System.out.println(fails == 0 ? "ok" : fails + " failures");
         System.exit(fails == 0 ? 0 : 1);

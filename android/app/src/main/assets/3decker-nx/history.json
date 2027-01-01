@@ -5474,6 +5474,23 @@
    "area": "app"
   },
   {
+   "id": "2.1.8-todos-los-mods",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Un solo interruptor para todos los mods de un juego. En los mods del juego, «Todos los mods» los apaga de un toque y recuerda cuáles tenías encendidos: con otro toque vuelven esos mismos. No se borra nada. Los juegos de Switch 2 tienen ahora la misma lista, con un interruptor y una papelera por mod. Apagar un mod que cambia el código del juego pregunta antes, porque sin él el juego puede sobrescribir la partida que hiciste con él. Aún no lo hemos probado en un teléfono.",
+    "pt": "Um só interruptor para todos os mods de um jogo. Nos mods do jogo, «Todos os mods» desliga todos com um toque e lembra quais estavam ligados: com outro toque voltam esses mesmos. Nada é apagado. Os jogos de Switch 2 agora têm a mesma lista, com um interruptor e uma lixeira por mod. Desligar um mod que muda o código do jogo pergunta antes, porque sem ele o jogo pode sobrescrever o salvamento que você fez com ele. Ainda não testamos em um celular.",
+    "en": "One switch for all the mods of a game. In the game's mods, All mods turns them off with one tap and remembers which were on: another tap brings back those same ones. Nothing is deleted. Switch 2 games now have the same list, with a switch and a bin for each mod. Turning off a mod that changes the game's code asks first, because without it the game can write over the save you made with it. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.8-tmnt-video-inicio",
    "version": "2.1.8",
    "date": "-",

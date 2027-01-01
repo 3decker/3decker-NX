@@ -64,6 +64,9 @@ public final class ModStoreTest {
                 System.out.println(b);
                 break;
             }
+            case "all": ModStore.setAllEnabled(modsRoot, titleId, Boolean.parseBoolean(args[3])); break;
+            case "back": System.out.println(String.join(":", ModStore.comeBack(modsRoot, titleId, ModStore.list(modsRoot, titleId)))); break;
+            case "update": System.out.println(ModStore.takePlace(modsRoot, titleId, args[3], args[4], args[5], null)); break;
             case "freeName": System.out.println(ModStore.freeName(modsRoot, titleId, args[3])); break;
             default: throw new IllegalArgumentException(cmd);
         }
@@ -117,6 +120,98 @@ public final class ModStoreTest {
     def test_disabled_code_mod_does_not_need_build(self):
         self.run_cmd('make', 'CodeMod', 'code', 'false')
         self.assertEqual(self.run_cmd('needsBuild'), 'false')
+
+    # 3DECKER-NX: "All mods"
+
+    def three(self):   # A and C on, B off
+        for n, on in (('A', 'true'), ('B', 'false'), ('C', 'true')): self.run_cmd('make', n, 'files', on)
+
+    def on(self):
+        return ''.join(sorted(l.split()[0] for l in self.run_cmd('list').splitlines() if l.split()[2] == 'true'))
+
+    def test_all_off_and_on_brings_back_exactly_those(self):
+        self.three()
+        self.run_cmd('all', 'false')
+        self.assertEqual((self.on(), self.run_cmd('back')), ('', 'A:C'))
+        self.run_cmd('all', 'false')   # twice: nothing is forgotten
+        self.run_cmd('all', 'true')
+        self.assertEqual((self.on(), self.run_cmd('back')), ('AC', ''))
+        self.assertEqual([p.name for p in self.mods_root.iterdir() if not p.is_dir()], [])
+        self.assertEqual(self.run_cmd('list').splitlines(), ['A 0 true files', 'B 1 false files', 'C 2 true files'])   # the order is as it was
+
+    def test_all_on_with_nothing_remembered_turns_every_mod_on(self):
+        for n in 'AB': self.run_cmd('make', n, 'files', 'false')
+        self.run_cmd('all', 'true')
+        self.assertEqual(self.on(), 'AB')
+
+    def test_mod_added_while_all_are_off(self):
+        self.three()
+        self.run_cmd('all', 'false')
+        self.run_cmd('make', 'N', 'files', 'true')   # on, as every install
+        self.assertEqual((self.on(), self.run_cmd('back')), ('N', 'A:C'))
+        self.run_cmd('all', 'false')
+        self.assertEqual(self.run_cmd('back'), 'A:C:N')
+        self.run_cmd('all', 'true')
+        self.assertEqual(self.on(), 'ACN')
+
+    def test_added_one_off_again_by_hand_keeps_the_rest(self):
+        self.three()
+        self.run_cmd('all', 'false')
+        self.run_cmd('make', 'N', 'files', 'true')
+        self.run_cmd('setEnabled', 'N', 'false')
+        self.run_cmd('all', 'true')
+        self.assertEqual(self.on(), 'AC')
+
+    def test_mod_deleted_while_all_are_off(self):
+        self.three()
+        self.run_cmd('all', 'false')
+        self.run_cmd('remove', 'A')
+        self.run_cmd('make', 'A', 'files', 'false')   # another one under the same name is not the one that was on
+        self.assertEqual(self.run_cmd('back'), 'C')
+        self.run_cmd('all', 'true')
+        self.assertEqual(self.on(), 'C')
+        self.run_cmd('all', 'false')
+        self.run_cmd('remove', 'C')   # all it remembers is gone
+        self.assertEqual(self.run_cmd('back'), '')
+        self.run_cmd('all', 'true')
+        self.assertEqual(self.on(), 'AB')
+
+    def test_one_turned_on_by_hand_is_a_new_choice(self):
+        self.three()
+        self.run_cmd('all', 'false')
+        self.run_cmd('setEnabled', 'B', 'true')
+        self.run_cmd('all', 'false')
+        self.run_cmd('all', 'true')
+        self.assertEqual(self.on(), 'B')
+
+    def test_update_while_all_are_off_comes_back_under_its_new_name(self):
+        self.three()
+        self.run_cmd('all', 'false')
+        self.run_cmd('make', 'New', 'files', 'true')
+        self.assertEqual(self.run_cmd('update', 'New', 'A', 'A2'), 'A2')
+        self.assertEqual((self.on(), self.run_cmd('back')), ('', 'A2:C'))
+        self.run_cmd('all', 'true')
+        self.assertEqual({l.split()[0] for l in self.run_cmd('list').splitlines() if 'true' in l}, {'A2', 'C'})
+
+    def test_end_in_the_middle_of_off_loses_none(self):
+        self.three()
+        self.run_cmd('all', 'false')
+        m = next(p for p in self.mods_root.rglob('C/mod.json'))
+        m.write_bytes(m.read_bytes().replace(b'"enabled": false', b'"enabled": true'))   # as when it ended before the last manifest
+        self.assertEqual((self.on(), self.run_cmd('back')), ('C', 'A'))
+        self.run_cmd('all', 'false')
+        self.run_cmd('all', 'true')
+        self.assertEqual(self.on(), 'AC')
+
+    def test_code_mods_off_ask_first_in_every_list(self):
+        src = REPO / 'android/app/src/main/java/dev/peanuts'
+        sec = (src / 'settings/ModsSection.java').read_text(encoding='utf-8')
+        self.assertIn('if (!on && ModStore.needsBuild(mods)) askOff(', sec)
+        self.assertIn('if (!on && m.hasCode()) askOff(', sec)
+        self.assertIn('if (!on && m.hasCode() && !sure[0])', (src / 'mods/ModsTab.java').read_text(encoding='utf-8'))
+        s2 = (REPO / 's2/android/app/src/main/java/dev/nxnative/android/ModsUi.java').read_text(encoding='utf-8')
+        self.assertIn('if (!x && !ModVariant.enabled(a, g).isEmpty()) ask(', s2)
+        self.assertIn('if (!x && code) ask(', s2)
 
     def test_free_name_avoids_collision(self):
         self.run_cmd('make', 'Retexture', 'files', 'true')
