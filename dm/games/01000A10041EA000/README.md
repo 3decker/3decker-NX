@@ -35,6 +35,10 @@ The base game built with its own 23,133 Mac shaders using a derived profile. Its
 
 In the Mac window, press J for A to open the title menu, select **New**, then acknowledge the controller notice. For the same brief smoke route from a fresh save, use `DM_KEYS=11:A,14:A,17:A`.
 
+## Hands and weapons in one flat colour
+
+3DECKER-NX, **not run on a phone, and no report of ours shows it**. On an AYN Odin 2, droidplay-core's author saw new hands and weapons in the clear colour for seconds with an empty pipeline cache: the game lays their depth down first and draws them again with depth EQUAL, and that second draw is skipped while its pipeline is made. The option `DM_VK_PSO_EQUAL`, off by default, makes those pipelines at once (`vka_psosync.h` `vkps_redraw`). The author measured the cost there: 447 ms against 144 in the worst frame. From droidplay-core 2fd8209e (enjoyerofslop, MIT). To check: load a save, draw a weapon for the first time, with the option off and on.
+
 ## Frame rate
 
 The game initializes its NVN window with present interval 2. The profile uses `present_interval display` and `fps_target 60` to pace the game at one 60 Hz presentation tick per frame. Select **Frame rate → 30 fps** to restore the two-tick cadence. This setting follows the game profile across builds. See [A present interval that is the game's only limit](https://github.com/seedds/nxnative/blob/main/docs/reference/frame-rate.md#a-present-interval-that-is-the-games-only-limit-in-display-mode).

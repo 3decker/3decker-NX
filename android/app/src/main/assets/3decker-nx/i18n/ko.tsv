@@ -7090,3 +7090,5 @@ By {}	제작: {}
 Changes the game's code	게임의 코드를 바꿔요
 Only replaces the game's files	게임의 파일만 바꿔요
 Bigger textures can make the game slower, heat the phone or close the game.	텍스처가 커지면 게임이 느려지거나 휴대폰이 뜨거워지거나 게임이 종료될 수 있어요.
+Hands and weapons at once	손과 무기 바로 표시
+Draws them at once instead of in one flat color for the first seconds. The first time each one shows, the game may pause longer. Off by default. Not tested yet. Restart the game to apply.	처음 몇 초 동안 단색으로 보이는 대신 바로 그려요. 각각 처음 나타날 때 게임이 더 오래 멈출 수 있어요. 기본으로 꺼져 있어요. 아직 테스트하지 않았어요. 게임을 다시 시작하면 적용돼요.

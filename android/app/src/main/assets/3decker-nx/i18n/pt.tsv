@@ -6992,3 +6992,5 @@ By {}	De {}
 Changes the game's code	Muda o código do jogo
 Only replaces the game's files	Só troca arquivos do jogo
 Bigger textures can make the game slower, heat the phone or close the game.	Texturas maiores podem deixar o jogo mais lento, esquentar o celular ou fechar o jogo.
+Hands and weapons at once	Mãos e armas na hora
+Draws them at once instead of in one flat color for the first seconds. The first time each one shows, the game may pause longer. Off by default. Not tested yet. Restart the game to apply.	Desenha-as logo, em vez de em uma só cor lisa nos primeiros segundos. Na primeira vez que cada uma aparece, o jogo pode pausar mais. Desativado por padrão. Ainda não testado. Reinicie o jogo para aplicar.

@@ -6846,3 +6846,5 @@ By {}	De {}
 Changes the game's code	Cambia el código del juego
 Only replaces the game's files	Solo reemplaza archivos del juego
 Bigger textures can make the game slower, heat the phone or close the game.	Las texturas más grandes pueden hacer que el juego vaya más lento, calentar el teléfono o cerrar el juego.
+Hands and weapons at once	Manos y armas al instante
+Draws them at once instead of in one flat color for the first seconds. The first time each one shows, the game may pause longer. Off by default. Not tested yet. Restart the game to apply.	Las dibuja enseguida, en vez de en un solo color liso los primeros segundos. La primera vez que aparece cada una, el juego puede pausarse más. Desactivado por defecto. Aún sin probar. Reinicia el juego para aplicarlo.

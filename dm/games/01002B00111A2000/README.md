@@ -30,6 +30,12 @@ Update 1.3.0 (v327680) or 1.4.1 (v458752) over the base game, with four DLC pack
 - Checked on the Mac: the forced 30 and the original put Link on the same spot after the same stick hold, and the opening scenes at frame 2N at 60 match the original's frame N (same subtitle, same poses).
 - x16, x17, s16–s18 and the flags are dead at the stub sites; the function uses no x16 / x17.
 
+## Battles that never finish loading
+
+3DECKER-NX, **not run on a phone, and no report of ours shows it** ([`patches.py`](patches.py)). On nxnative's Mac the battle before Vah Medoh never loaded (its issue 4663). The engine reads compressed files ahead into a graphics heap with no limit; storage faster than the console's fills it, the next texture finds no room for its upload, is dropped, and its reader waits for ever. Now a read-ahead leaves room for the uploads (16 MiB, or a third of a small heap) and otherwise takes the engine's own direct read; and an upload buffer without room is asked for again for up to a second.
+
+From nxnative 678b7ebe (seedds and Rob Young, MIT), run there with 1.4.1. Both places are searched when the code is prepared, and 1.3.0 may or may not hold them as read there: the log says `matched the function at …` or a `[RED] stub` line, and then nothing changes. Only this game's code is written again. nxnative has it for every game of the engine; here Atelier Yumia and the others wait for a phone run of this one.
+
 ## Memory
 
 - **Resolved: `nnMain` returned right after `nv::InitializeGraphics`, with no error.** The game's `nninitStartup` (`main+0x8ad318`) sizes its heap as total − used memory (`QueryMemoryInfo`), calls `SetMemoryHeapSize` and hands the block to its own malloc. The host reported 64 MB used beside the heap, but `SetHeapSize` checks a request against the real size of the loaded modules (66.6 MB, 68 MB rounded), so `SetHeapSize(pool − 64 MB)` failed with ResultLimitReached, `AllocateMemoryBlock` returned 0x1003, malloc was never set up, the 866 MB graphics heap allocation came back null (`main+0x8aeb4c`) and `nnMain` returned. Found by probing `DM_SVC=1`'s `svc 0x1` request and the `AllocateMemoryBlock` result. `mem_used` 72 MB (the image plus stacks) gives a heap of 0xc8c00000 (3212 MB), in which the game's fifteen sub-heaps (3098 MB) fit.

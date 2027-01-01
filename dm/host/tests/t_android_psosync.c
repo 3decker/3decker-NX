@@ -96,6 +96,10 @@ int main(void) {
     d = draw(0, 0, 1); CHECK(vkps_why(&d) == VKPS_WRITES, "writes memory, no target (the rasterizer off)");
     d = draw(65, 64, 1); CHECK(vkps_why(&d) == VKPS_WRITES, "writes memory, just over the small size");
     d = layered(256, 256, 6); d.writes = 1; CHECK(vkps_why(&d) == VKPS_WRITES, "writes memory, a large cube");   // PEANUTS
+    // 3DECKER-NX: a draw again over its own depth: only where the game's option asks (q.equal), and after every other reason
+    CHECK(vkps_redraw(1, 1, 0, 3), "depth EQUAL, not written"); CHECK(!vkps_redraw(0, 1, 0, 3), "no depth target"); CHECK(!vkps_redraw(1, 0, 0, 3), "no depth test");
+    CHECK(!vkps_redraw(1, 1, 1, 3), "it writes depth"); CHECK(!vkps_redraw(1, 1, 0, 2) && !vkps_redraw(1, 1, 0, 4), "LESS, LEQUAL");
+    d = draw(1280, 720, 0); CHECK(!vkps_why(&d), "not asked for"); d.equal = 1; CHECK(vkps_why(&d) == VKPS_EQUAL, "a draw again over its own depth"); d.writes = 1; CHECK(vkps_why(&d) == VKPS_WRITES, "it also writes memory");
     d = draw(16, 16, 1); CHECK(vkps_why(&d) == VKPS_SMALL, "both apply: the small target is the reason");
     d = copied_back(256, 512); d.writes = 1; CHECK(vkps_why(&d) == VKPS_WRITES, "writes memory, a copied-back target");
     d = copied_back(16, 16); CHECK(vkps_why(&d) == VKPS_SMALL, "small and copied back: the small target is the reason");

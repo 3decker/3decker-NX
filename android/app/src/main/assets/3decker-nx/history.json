@@ -5377,6 +5377,24 @@
    "area": "app"
   },
   {
+   "id": "2.1.4-skyrim-manos-y-armas",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "01000A10041EA000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Las manos y las armas nuevas pueden verse en un solo color liso los primeros segundos. En los ajustes de este juego puedes activar «Manos y armas al instante»; la primera vez la pausa puede ser más larga. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "As mãos e armas novas podem aparecer em uma só cor lisa nos primeiros segundos. Nos ajustes deste jogo você pode ativar «Mãos e armas na hora»; na primeira vez a pausa pode ser maior. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "New hands and weapons can show in one flat color for the first seconds. In this game's settings you can turn on «Hands and weapons at once»; the first time, the pause can be longer. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
    "id": "2.1.4-sky-force-reloaded-arranque",
    "version": "2.1.4",
    "date": "-",
@@ -6634,6 +6652,24 @@
     "en": "On Android 10 the app no longer closes when you open it. It did since 2.1.1, in the Legacy and Mali APKs. If this happens to you, download this version and install it over the old one: do not uninstall the app, so you keep your saves and settings. Not tested on an Android 10 phone yet."
    },
    "area": "app"
+  },
+  {
+   "id": "2.1.4-age-of-calamity-carga-sin-fin",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "01002B00111A2000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Una batalla podía quedarse cargando para siempre cuando el almacenamiento del teléfono es muy rápido. Este juego pide una actualización rápida: solo su código, los shaders no se preparan otra vez. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Uma batalha podia ficar carregando para sempre quando o armazenamento do celular é muito rápido. Este jogo pede uma atualização rápida: só o código, os shaders não são preparados de novo. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "A battle could keep loading forever when the phone's storage is very fast. This game asks for a quick update: only its code, the shaders are not prepared again. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
   },
   {
    "id": "2.1.3-world-war-z-mundo-blanco",

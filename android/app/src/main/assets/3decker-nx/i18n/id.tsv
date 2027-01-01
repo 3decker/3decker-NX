@@ -7086,3 +7086,5 @@ By {}	Oleh {}
 Changes the game's code	Mengubah kode game
 Only replaces the game's files	Hanya mengganti file game
 Bigger textures can make the game slower, heat the phone or close the game.	Tekstur yang lebih besar bisa membuat game lebih lambat, memanaskan ponsel, atau menutup game.
+Hands and weapons at once	Tangan dan senjata langsung
+Draws them at once instead of in one flat color for the first seconds. The first time each one shows, the game may pause longer. Off by default. Not tested yet. Restart the game to apply.	Langsung menggambarnya, bukan satu warna polos pada detik-detik pertama. Saat masing-masing pertama kali muncul, game bisa berhenti sejenak lebih lama. Nonaktif secara default. Belum diuji. Mulai ulang game untuk menerapkan.

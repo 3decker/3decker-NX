@@ -7087,3 +7087,5 @@ By {}	من {}
 Changes the game's code	يغيّر شيفرة اللعبة
 Only replaces the game's files	يستبدل ملفات اللعبة فقط
 Bigger textures can make the game slower, heat the phone or close the game.	قد تجعل الخامات الأكبر اللعبة أبطأ أو تسخّن الهاتف أو تغلق اللعبة.
+Hands and weapons at once	الأيدي والأسلحة فورًا
+Draws them at once instead of in one flat color for the first seconds. The first time each one shows, the game may pause longer. Off by default. Not tested yet. Restart the game to apply.	يرسمها فورًا بدلًا من لون واحد موحّد في الثواني الأولى. قد تتوقف اللعبة مدة أطول عند ظهور كل منها أول مرة. معطّل افتراضيًا. لم يُختبر بعد. أعد تشغيل اللعبة للتطبيق.

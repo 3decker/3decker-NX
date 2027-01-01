@@ -7090,3 +7090,5 @@ By {}	De {}
 Changes the game's code	Change le code du jeu
 Only replaces the game's files	Remplace seulement des fichiers du jeu
 Bigger textures can make the game slower, heat the phone or close the game.	Des textures plus grandes peuvent ralentir le jeu, chauffer le téléphone ou fermer le jeu.
+Hands and weapons at once	Mains et armes tout de suite
+Draws them at once instead of in one flat color for the first seconds. The first time each one shows, the game may pause longer. Off by default. Not tested yet. Restart the game to apply.	Les affiche aussitôt, au lieu d'une seule couleur unie pendant les premières secondes. La première fois que chacune apparaît, le jeu peut faire une pause plus longue. Désactivé par défaut. Pas encore testé. Redémarrez le jeu pour l'appliquer.

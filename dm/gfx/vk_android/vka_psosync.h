@@ -41,7 +41,7 @@ static inline int vkps_single_buffer_writer(const dmsh_vk_entry *e, const dmsh_v
     return 0;
 }
 
-enum { VKPS_SMALL = 1, VKPS_WRITES = 2, VKPS_COPYBACK = 3, VKPS_TILE = 4,   // the reason vkps_why returns
+enum { VKPS_SMALL = 1, VKPS_WRITES = 2, VKPS_COPYBACK = 3, VKPS_TILE = 4, VKPS_EQUAL = 5,   // the reason vkps_why returns
        VKPS_SMALL_PX = 64,                // a small target's side at most
        VKPS_LAYERED_PX = 128 };           // a small layered target's side at most (more than one layer; PEANUTS)
 
@@ -74,7 +74,8 @@ static inline int vkps_volume_writer(const dmsh_vk_entry *e, const dmsh_vk_bind 
 // The draw as draw_body knows it where the pipeline is looked up. w, h: the pass's target in the game's own pixels (0: not known); layers: the pass's layers
 // (0 or 1: one); writes: the shaders write memory, or the rasterizer is off
 // 3DECKER-NX: copyback: its colour target is block-compressed, drawn through a shadow copied back at the pass end (R.bc with no staging buffer, vka_draw.c bcrt_attach). After peanuts-native #3918 (GPL-3.0)
-typedef struct { int writes, copyback; uint32_t w, h, layers; const vka_gkey *key; } vkps_draw;   // key: the pipeline's, NULL: not looked at
+// equal: vkps_redraw below, asked for with DM_VK_PSO_EQUAL=1
+typedef struct { int writes, copyback, equal; uint32_t w, h, layers; const vka_gkey *key; } vkps_draw;   // key: the pipeline's, NULL: not looked at
 
 // 3DECKER-NX: from Peanuts Native #4141 (Filip722, GPL-3.0). A virtual texture tile gathers colour (sRGB) and surface data (linear) in one pass, blended, without depth; the game then
 // compresses and keeps it. A draw missed there leaves a hole in the ground even once its pipeline is there (Hogwarts Legacy: three 136x136 targets)
@@ -91,6 +92,11 @@ static inline int vkps_material_tile(const vkps_draw *d) {
     return colour && data;
 }
 
+// 3DECKER-NX: a draw that tests depth EQUAL and does not write it draws again what an earlier pass laid the depth down for. Skipped, it is not just late: that depth keeps every other draw out of
+// its pixels, so the target's clear colour shows there (Skyrim's hands and weapons, flat for seconds). After droidplay-core 2fd8209e (enjoyerofslop, MIT). Only with DM_VK_PSO_EQUAL=1,
+// an option of a game: an engine with a depth pass for its whole scene would make every pipeline on the frame
+static inline int vkps_redraw(int depth_target, int test, int write, int func) { enum { VKPS_FUNC_EQUAL = 3 }; return depth_target && test && !write && func == VKPS_FUNC_EQUAL; }   // NVN_DEPTH_FUNC_EQUAL
+
 // The reason this draw's pipeline is made on the frame path (VKPS_SMALL before VKPS_WRITES), 0 = none: the draw is skipped until the pipeline is made
 static inline int vkps_why(const vkps_draw *d) {
     uint32_t px = d->layers > 1 ? VKPS_LAYERED_PX : VKPS_SMALL_PX;   // PEANUTS: a cube map or array keeps its capture
@@ -98,7 +104,8 @@ static inline int vkps_why(const vkps_draw *d) {
     if (d->writes) return VKPS_WRITES;
     if (d->copyback) return VKPS_COPYBACK;
     if (vkps_material_tile(d)) return VKPS_TILE;
+    if (d->equal) return VKPS_EQUAL;
     return 0;
 }
-static inline const char *vkps_name(int why) { return why == VKPS_SMALL ? "a small target" : why == VKPS_WRITES ? "it writes memory" : why == VKPS_COPYBACK ? "its target is copied back" : why == VKPS_TILE ? "a material tile" : "none"; }
+static inline const char *vkps_name(int why) { return why == VKPS_SMALL ? "a small target" : why == VKPS_WRITES ? "it writes memory" : why == VKPS_COPYBACK ? "its target is copied back" : why == VKPS_TILE ? "a material tile" : why == VKPS_EQUAL ? "it draws again over its own depth" : "none"; }
 #endif

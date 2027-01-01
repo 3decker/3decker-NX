@@ -1519,6 +1519,8 @@ static NVNsyncWaitResult sync_poll_unfenced(const void *s) {
     return NVN_SYNC_WAIT_RESULT_ALREADY_SIGNALED;
 }
 #include "nvn_compwait.h"
+#include "nvn_natwait.h"   // 3DECKER-NX: DM_NVN_NATIVE_WAIT
+__attribute__((weak)) void dm_thread_native_wait(int entering);   // hle_thread.c, as below
 __attribute__((weak)) uint64_t vka_compile_wait_ns(void) { return NCW_OFF; }   // 3DECKER-NX: vka_pso.c (DM_VK_SYNC_COMPILE); none in the graphics unit tests
 // 3DECKER-NX: a fence wait whose limit does not count the replay's shader compiles (nvn_compwait.h)
 static int sync_wait_limit(int (*w)(uint64_t, uint64_t), uint64_t fence, uint64_t timeout) {
@@ -1534,10 +1536,14 @@ NVN(nvnSyncWait, NVNsyncWaitResult, const NVNsync *s, uint64_t timeout) {
     // fence to come (Little Nightmares II, above)
     if (nvn_sync_unsubmitted(o)) { atomic_fetch_add_explicit(&nvn_sync_wait_n[3], 1, memory_order_relaxed); return timeout ? NVN_SYNC_WAIT_RESULT_FAILED : NVN_SYNC_WAIT_RESULT_TIMEOUT_EXPIRED; }
     if (!o->fenced) { atomic_fetch_add_explicit(&nvn_sync_wait_n[3], 1, memory_order_relaxed); return timeout ? NVN_SYNC_WAIT_RESULT_ALREADY_SIGNALED : sync_poll_unfenced(o); }   // PEANUTS(upstream-candidate)
-    if (o->fenced == 3) return nvn_gl_sync_wait(o->fence, timeout) ? NVN_SYNC_WAIT_RESULT_CONDITION_SATISFIED : NVN_SYNC_WAIT_RESULT_TIMEOUT_EXPIRED;   // PEANUTS: a GL fence (GL interop)
+    if (o->fenced == 3) {   // PEANUTS: a GL fence (GL interop)
+        int nw = nvn_natwait_enter(dm_thread_native_wait, timeout), done = nvn_gl_sync_wait(o->fence, timeout); nvn_natwait_leave(dm_thread_native_wait, nw);
+        return done ? NVN_SYNC_WAIT_RESULT_CONDITION_SATISFIED : NVN_SYNC_WAIT_RESULT_TIMEOUT_EXPIRED;
+    }
     int (*w)(uint64_t, uint64_t) = o->fenced == 2 ? mtl_wait_acq : mtl_wait;
     if (w(o->fence, 0)) { atomic_fetch_add_explicit(&nvn_sync_wait_n[0], 1, memory_order_relaxed); return NVN_SYNC_WAIT_RESULT_ALREADY_SIGNALED; }
-    uint64_t t0 = now_ns(); int ok = sync_wait_limit(w, o->fence, timeout); uint64_t t1 = now_ns(); atomic_fetch_add(&g_sync_ns, t1 - t0);   // the frame's blocked SyncWait time (@sync_ms)
+    int nw = nvn_natwait_enter(dm_thread_native_wait, timeout);
+    uint64_t t0 = now_ns(); int ok = sync_wait_limit(w, o->fence, timeout); uint64_t t1 = now_ns(); nvn_natwait_leave(dm_thread_native_wait, nw); atomic_fetch_add(&g_sync_ns, t1 - t0);   // the frame's blocked SyncWait time (@sync_ms)
     { uint64_t q = vka_fence_queued_at(o->fence); if (!ok && !q) q = t1;   // 3DECKER-NX: a timeout with the work still not queued is all recording
       atomic_fetch_add_explicit(&g_syncw_ns, t1 - t0, memory_order_relaxed); if (q > t0) atomic_fetch_add_explicit(&g_syncw_rec_ns, (q < t1 ? q : t1) - t0, memory_order_relaxed); }
     atomic_fetch_add_explicit(&nvn_sync_wait_n[ok ? 1 : 2], 1, memory_order_relaxed);
@@ -1596,7 +1602,8 @@ NVN(nvnQueueGetTotalCommandMemoryUsed, size_t, NVNqueue *q) { (void)q; return 0;
 NVN(nvnQueueGetTotalControlMemoryUsed, size_t, NVNqueue *q) { (void)q; return 0; }
 NVN(nvnQueueGetTotalComputeMemoryUsed, size_t, NVNqueue *q) { (void)q; return 0; }
 NVN(nvnQueueResetMemoryUsageCounts, void, NVNqueue *q) { (void)q; }   // the host keeps no queue memory totals (GetTotal*MemoryUsed), so there is nothing to reset; Village in the Shade calls it every frame
-NVN(nvnQueueFinish, void, NVNqueue *q) { (void)q; atomic_fetch_add_explicit(&nvn_sync_wait_n[4], 1, memory_order_relaxed); mtl_finish(); }
+NVN(nvnQueueFinish, void, NVNqueue *q) { (void)q; atomic_fetch_add_explicit(&nvn_sync_wait_n[4], 1, memory_order_relaxed);
+    int nw = nvn_natwait_enter(dm_thread_native_wait, UINT64_MAX); mtl_finish(); nvn_natwait_leave(dm_thread_native_wait, nw); }
 
 // ---------- Command buffer: record into the game's command memory, perform CPU-visible side effects at submit ----------
 #define CB(c) ((cmd_t *)(c))

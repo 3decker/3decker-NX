@@ -4331,6 +4331,7 @@ static void draw_body(vka_dstate *d, const p_set_rt *rt, int has_rt, const p_sci
         float rf = R.rsf > 0.f ? R.rsf : 1.f;   // (the target in the game's own pixels: DM_RES_SCALE)
         vkps_draw q = {.writes = d->rast_discard || draw_writes(sh, d), .w = (uint32_t)(R.full_w / rf + 0.5f), .h = (uint32_t)(R.full_h / rf + 0.5f), .layers = R.layers, .key = &k};
         for (int i = 0; i < R.nbc && !q.copyback; i++) if (!R.bc[i].zb) q.copyback = 1;   // (bcrt_attach's shadow, copied back by bcrt_flush; zrt_attach's staging buffer zb is not this kind)
+        q.equal = VKA_ENV("DM_VK_PSO_EQUAL", 0) && vkps_redraw(R.df != VK_FORMAT_UNDEFINED, d->ds.dt, d->ds.dw, d->ds.df);   // 3DECKER-NX
         int why = vkps_why(&q);
         if (why) { p = vka_gfx_pipeline_now(sh, why, ind != 0 || mdi != 0 ? -1 : (long long)(dw ? dw->count : di->count), q.w, q.h); warm = 0; }   // (none now: refused)
     }

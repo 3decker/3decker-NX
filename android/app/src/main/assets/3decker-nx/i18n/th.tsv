@@ -7090,3 +7090,5 @@ By {}	โดย {}
 Changes the game's code	เปลี่ยนโค้ดของเกม
 Only replaces the game's files	แทนที่เฉพาะไฟล์ของเกม
 Bigger textures can make the game slower, heat the phone or close the game.	พื้นผิวที่ใหญ่ขึ้นอาจทำให้เกมช้าลง เครื่องร้อน หรือเกมปิดตัว
+Hands and weapons at once	มือและอาวุธแสดงทันที
+Draws them at once instead of in one flat color for the first seconds. The first time each one shows, the game may pause longer. Off by default. Not tested yet. Restart the game to apply.	วาดทันทีแทนที่จะเป็นสีเดียวเรียบ ๆ ในช่วงวินาทีแรก ครั้งแรกที่แต่ละชิ้นปรากฏ เกมอาจหยุดนานขึ้น ปิดไว้เป็นค่าเริ่มต้น ยังไม่ได้ทดสอบ เริ่มเกมใหม่เพื่อให้มีผล
