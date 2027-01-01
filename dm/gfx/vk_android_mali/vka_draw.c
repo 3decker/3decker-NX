@@ -1622,8 +1622,16 @@ static uint64_t ub_grow(uint64_t addr, uint64_t size) {
     VkBuffer b; VkDeviceSize o; uint8_t t[256]; uint64_t run = vka_gpu_addr_run(addr, r, &b, &o);
     return vka_ub_bound(size, r, run, !run && cpu_read(addr + size, t, (size_t)(r - size)));
 }
+// 3DECKER-NX: DM_VK_UB_EXTENT (live where it was on when the shader was made, default 0; DOOM Eternal's profile has it on): of a uniform buffer that inline updates are deferred
+// over, only the bytes the shader can read count and are copied (vka_ubext.h). DOOM Eternal declares 64 KiB for each, some 4,200 draws a frame. Not with instanced runs
+// (DM_VK_INSTANCE): their variants read the block of every draw of the run through the first one's descriptor
+static uint64_t ub_clamp(const vka_shader *sh, uint32_t binding, uint64_t size) {
+    if (!sh || !sh->ubext.n || sh->inst_bind || !VKA_ENV("DM_VK_UB_EXTENT", 0) || VKA_ENV("DM_VK_INSTANCE", 0)) return size;
+    uint32_t e = vkue_find(&sh->ubext, binding);
+    return e && e < size ? e : size;
+}
 // A uniform buffer: bound in place when Vulkan's offset alignment allows (and no inline update is deferred over it in the open pass), else a scratch copy
-static int ubo_desc(uint64_t addr, uint64_t size, VkDescriptorBufferInfo *bi) {
+static int ubo_desc(const vka_shader *sh, uint32_t binding, uint64_t addr, uint64_t size, VkDescriptorBufferInfo *bi) {   // 3DECKER-NX: sh, binding
     int decl = size != 0;   // 3DECKER-NX
     size = ub_grow(addr, size);   // 3DECKER-NX
     if (!size || size > V.ub_range) size = size ? V.ub_range : 65536 < V.ub_range ? 65536 : V.ub_range;
@@ -1646,8 +1654,10 @@ static int ubo_desc(uint64_t addr, uint64_t size, VkDescriptorBufferInfo *bi) {
     VkBuffer b; VkDeviceSize o;
     uint64_t run = vka_gpu_addr_run(addr, size, &b, &o);   // PEANUTS: resolve virtual pool UBOs
     if (decl && short_fix(addr, size, run, 0, 0, "a uniform buffer", &b, &o)) { *bi = (VkDescriptorBufferInfo){b, o, size}; return 1; }   // 3DECKER-NX
-    if (UB.q.n && ub_overlaps(addr, run ? run : size)) {   // PEANUTS
-        uint64_t sz = run && run < size ? run : size;
+    uint64_t ext = UB.q.n ? ub_clamp(sh, binding, size) : size;   // 3DECKER-NX
+    if (ext < size && ub_overlaps(addr, size)) ce = NULL;   // 3DECKER-NX: bound in place for what this shader reads; another shader of the same buffer may need the shadow
+    if (UB.q.n && ub_overlaps(addr, run && run < ext ? run : ext)) {   // PEANUTS
+        uint64_t sz = run && run < ext ? run : ext;
         // PEANUTS: a shadow made earlier in this pass is reused while no update since touched its range and no other write was recorded (vka_ub_defer.h memo)
         uint64_t oth = vka_tex_gw_other();
         int mi = vka_ub_memo_find(&UB.q, addr, sz, oth);
@@ -2508,7 +2518,7 @@ static int stage_writes(const vka_dstate *d, int st, const vka_shader *sh, const
         case VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER: case VK_DESCRIPTOR_TYPE_STORAGE_BUFFER: {
             int storage = r[i].desc == VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
             switch (r[i].what) {
-            case VKA_R_BUF: ok = storage ? ssbo_desc(r[i].addr, r[i].size, (r[i].flags & DMSH_VK_BF_RW) != 0, bi) : ubo_desc(r[i].addr, r[i].size, bi);
+            case VKA_R_BUF: ok = storage ? ssbo_desc(r[i].addr, r[i].size, (r[i].flags & DMSH_VK_BF_RW) != 0, bi) : ubo_desc(sh, r[i].binding, r[i].addr, r[i].size, bi);
                 // A storage buffer bound shorter than the game bound it (a range of a virtual pool cut at the first run of physical memory, ssbo_desc): the shader's reads past what is bound are undefined
                 if (ok && storage && r[i].size && bi->range < r[i].size) {
                     static struct { uint64_t key, addr, size; unsigned binding; } seen[64]; static int ns; int dup = 0;   // (render thread only) each distinct shader, binding and buffer once
@@ -3163,6 +3173,7 @@ static int ub_hazard(const vka_dstate *d, vka_shader *const sh[VKA_NSTAGE], int 
                 if (ub_overlaps(r[i].addr, r[i].size ? r[i].size : V.sb_range)) return 1;
             } else if (r[i].desc == VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER) {
                 uint64_t sz = !r[i].size || r[i].size > V.ub_range ? (r[i].size ? V.ub_range : (65536 < V.ub_range ? 65536 : V.ub_range)) : ub_grow(r[i].addr, r[i].size);   // 3DECKER-NX: the size ubo_desc binds
+                sz = ub_clamp(sh[st], r[i].binding, sz);   // 3DECKER-NX: and what it copies
                 if (ub_overlaps(r[i].addr, sz) && !vka_tex_gw_read(r[i].addr, sz, NULL)) return 1;
             }
         }

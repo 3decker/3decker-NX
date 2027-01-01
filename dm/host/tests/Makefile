@@ -209,6 +209,7 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_android_pace
 	$(B)/t_android_caphold
 	$(B)/t_android_ubround
+	$(B)/t_android_ubext
 	$(B)/t_android_pushsplit
 	$(B)/t_android_skipwarn
 	$(B)/t_android_gmem
@@ -1271,6 +1272,10 @@ $(B)/t_android_pace: t_android_pace.c $(VKA)/vka_pace.h | $(B)
 run: $(B)/t_android_pushsplit
 $(B)/t_android_pushsplit: t_android_pushsplit.c $(VKA)/vka_pushsplit.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_pushsplit.c
+# 3DECKER-NX: the bytes of a uniform block a shader can read (vka_ubext.h)
+run: $(B)/t_android_ubext
+$(B)/t_android_ubext: t_android_ubext.c $(VKA)/vka_ubext.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_ubext.c
 # 3DECKER-NX: the bound size of a uniform buffer (vka_ubround.h)
 run: $(B)/t_android_ubround
 $(B)/t_android_ubround: t_android_ubround.c $(VKA)/vka_ubround.h | $(B)

@@ -46,6 +46,10 @@ Why not more than 30 on this chip: the heavy views are bound by the number of dr
 
 So the heaviest views stay under 30 whatever the resolution or detail, and the lighter ones (corridors, menus) hold 30 with room to spare. A 60 cap there gives uneven pacing (16 to 60 fps from view to view) for no gain in the views that matter. The system driver is not covered (Open).
 
+## Uniform buffers (3decker-NX)
+
+The game binds 64 KiB for every uniform buffer and its shaders read a few hundred bytes of each. With `DM_VK_UB_EXTENT` (`option` and `recommend` in `game.tsv`, on for the Adreno 740 with Turnip) only those are copied: [Uniform buffers of 64 KiB copied for shaders that read a few hundred bytes](../../../peanuts-docs/reference/rendering.md#uniform-buffers-of-64-kib-copied-for-shaders-that-read-a-few-hundred-bytes-android). A player's run on an AYN Odin 2 (Turnip 27.0.0-R2), at the street where Level 1 starts: 8.1 fps without, 12.5 with, the replay's CPU 116 and 70 ms, 30 minutes without a fault. Not run here. To compare: that view, standing still, with the option on and off.
+
 ## Builds
 
 - `v983040` (1.15): `main=3aaa4d3e5a1a0f88aebdb473568ed36d`, `sdk=2217a4a3c1f3c883278de72f8b008224`.

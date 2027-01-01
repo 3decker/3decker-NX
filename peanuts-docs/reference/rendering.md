@@ -1830,6 +1830,16 @@ Digimon Story Cyber Sleuth: Complete Edition (Media.Vision's MVGL engine, SDK 6.
 - **Check:** Odin 2 (Adreno 740), Turnip 27.0.0-R2 and the system driver: title, menus and a training fight show the 3D frame under the UI over many frames, at 30 fps (SurfaceFlinger); a docked → handheld → docked switch mid-fight shares the recreated texture each time (1600x900, 1120x630, 1600x900).
 - **Found on:** [NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS](../../dm/games/01005A20190A6000/README.md) (1.70: `main+0x972cc4` and `main+0x973824`). <!-- PEANUTS -->
 
+### Uniform buffers of 64 KiB copied for shaders that read a few hundred bytes (Android)
+
+- **Symptom:** a scene of thousands of draws is slow on the CPU: `DM_VK_UB_STATS` counts many shadows of up to 64 KiB each. In DOOM Eternal the replay took 116 ms for a frame of some 4,200 draws.
+- **Cause:** inline uniform updates are deferred to the end of the render pass, and a draw whose uniform buffer they lie over gets a copy of it (a shadow). The copy had the whole size the game bound, 64 KiB, and an update anywhere in it made one necessary, whatever the shader reads.
+- **Fix:** with `DM_VK_UB_EXTENT=1` the shader's SPIR-V is read once, when it is made: a block that is one array, read only with constant indices, has a known end (`vka_ubext.h` `vkue_spv_scan`). The overlap check and the shadow take that many bytes (`vka_draw.c` `ub_clamp`, both engines). A block read with a computed index, or passed on whole, keeps the full size. From peanuts-native pull request 2454 (g0giberry).
+- **Measured by others:** DOOM Eternal, AYN Odin 2 (Adreno 740, Turnip 27.0.0-R2), same view: 8.1 to 12.5 fps, the replay's CPU 116 to 70 ms, 30 minutes played. Breath of the Wild ran with it on an AYN Odin 3, with Turnip and with Qualcomm's driver. Not run on a phone here, and never on a Mali.
+- **Different here:** off for every game but the profiles that turn it on; two variables at one binding count together; no clamp with `DM_VK_INSTANCE`; and in the Mali engine a buffer bound in place for a shader that reads little is not kept for one that reads more.
+- **Check:** `t_android_ubext`, `test_ub_extent`. To compare: one still view, `DM_VK_UB_EXTENT` 1 and 0, live, the replay's ms in the pace line and `DM_VK_UB_STATS=2000`.
+- **Found on:** [DOOM Eternal](../../dm/games/0100B1A00D8CE000/README.md).
+
 ### A uniform buffer bound smaller than the shader reads (Android)
 
 - **Symptom:** Crysis Remastered's 3D picture goes black for a frame or several while the HUD stays: first dark palm crowns, then the whole screen, more often the longer the game runs.
