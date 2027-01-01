@@ -1,3 +1,5 @@
 # kit notes	format 1
+version	1.0.1	2026-12-31	0.2.2.1
+fixed	Preparing should no longer stop with "50 shaders still missing": no phone can make those 50 from the game files.	davdxpx
 version	1.0.0	2026-12-19	0.2.2.1
 new	Builds version 4.0.1.

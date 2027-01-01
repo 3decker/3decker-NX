@@ -1,0 +1,9 @@
+games	010009800203E000
+kind	nuevo
+status	en prueba
+tier	todas
+reports	1335
+es	Ya se puede preparar desde la app, con la actualización 1.04. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Va a 30 FPS, como en la consola.
+pt	Já pode ser preparado pelo app, com a atualização 1.04. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Roda a 30 FPS, como no console.
+en	It can now be prepared in the app, with update 1.04. We have not tested it on a phone yet: tell us how it goes with «Report this game». It runs at 30 fps, as on the console.
+source	igawa6/peanuts-native aef3deca (GPL-3.0-or-later)

@@ -1,0 +1,45 @@
+# One Piece: Pirate Warriors 4 (Switch, base game + update 1.8.7 + 25 DLC), Koei Tecmo's KTGL on NVN, SDK 8.3.2.
+# Format: see dm/games/README.md
+# 3DECKER-NX: profile of seedds/nxnative d8c85cf3 (cxx1212, MIT). Not run in this app yet. No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables).
+
+# ---- Identity ----
+title_id	010089C00DA6A000
+program_id	010089C00DA6A000
+
+# ---- App ----
+name	ONE PIECE: Pirate Warriors 4 (Asia)
+ipa	OnePiecePirateWarriors4.ipa
+app_category	public.app-category.action-games
+pad_layout	full
+
+# ---- Versions ----
+build	v1179648	1.8.7	main=d50e5061674139a110c499067b2933c2	subsdk0=721b196b95fde7248f270bdbcad7ac53	sdk=0444aea83c4abc8f12a7ac7ba5c0dd3a
+package	v1179648
+shader_versions	v1179648
+
+# ---- Files ----
+# subsdk0 is NintendoSDK_movie (the webm/mp4 movies). RomFS: KTGL RDB archives under File/CMN/AssetRelease/Retail
+# (eight .rdb indexes, .rdb.bin* data split into numbered parts by the update, data/*.file, webm movies).
+modules	main subsdk0 sdk
+romfs_marker	File/CMN/AssetRelease/Retail/MaterialEditor.rdb.bin
+zip_store	.bin:.bin0:.bin1:.bin2:.bin3:.bin4:.bin5:.bin6:.bin7:.bin8:.bin9:.bin10:.bin11:.BIN:.file:.rdb:.webm:.mp4
+
+# ---- Memory ----
+# The NPDM declares no system resource. The three modules take 60.1 MB, under the 64 MB the host reports by default,
+# so no mem_used (Age of Calamity needed 72 MB at 66.6 MB of modules).
+mem_reserve	0x100000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x0
+
+# 3DECKER-NX: left out: the author's graphics, frame generation and frame rate settings (README.md), which belong to an iPhone app whose picture other code draws
+
+# ---- Shader split ----
+# NVN near = 0 at device setup (Persona 5 Strikers, same SDK and engine generation).
+depth_mode	zero
+shader_groups	/File/CMN/AssetRelease/Retail/system.rdb=system /File/CMN/AssetRelease/Retail/MaterialEditor.rdb=material /File/CMN/AssetRelease/Retail/FieldEditor4.rdb=field /File/CMN/AssetRelease/Retail/CharacterEditor.rdb=character /File/CMN/AssetRelease/Retail/RRPreview.rdb=preview /File/CMN/AssetRelease/Retail/ScreenLayout.rdb=layout /File/CMN/AssetRelease/Retail/KIDSSystemResource.rdb=kids /File/CMN/AssetRelease/Retail/SequenceEditor.rdb=sequence
+shader_note	ONE PIECE: Pirate Warriors 4 shaders
+
+# 3DECKER-NX: Mali with the system driver: as in the other release here (01008FE00E2F6000), the same engine and version
+mali_copy_join	on

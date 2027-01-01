@@ -1,0 +1,8 @@
+games	01000BF0152FA000
+kind	rendimiento
+status	en prueba
+tier	todas
+es	Ahora va a 60 FPS, con límites de hasta 120, y en pantallas anchas el mundo 3D llena la pantalla sin estirarse (versión 1.1.0). Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».
+pt	Agora roda a 60 FPS, com limites de até 120, e em telas largas o mundo 3D preenche a tela sem esticar (versão 1.1.0). Ainda não testamos em um celular: conte como foi em «Reportar este jogo».
+en	It now runs at 60 fps, with caps up to 120, and on wide screens the 3D world fills the screen without stretching (version 1.1.0). We have not tested it on a phone: tell us how it goes with «Report this game».
+source	davdxpx/peanuts-kits c690b7f4 (CarlosFGms, GPL-3.0-only)

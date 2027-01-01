@@ -25,15 +25,20 @@ zip_store	.dat:.de:.en-us:.es:.fr:.it:.ja:.ko:.nl:.pt:.ress:.ru:.zh-cn:.zh-tw
 
 # ---- Memory ----
 # The NPDM declares 16 MiB of system resource memory, enabling virtual address memory.
-# Cap StandardAllocator at 1 GiB to leave room for Unity's other reservations
-# in the iOS-sized alias region while preserving the hardware application pool.
 # 3DECKER-NX: 1 GiB more than nxnative's: this app's SDK rules leave regions of 1 GB and more aligned to 1 GB, which cost Neon White its last one
 mem_reserve	0x180000000
 mem_alias	0x158000000
 mem_stack	0x10000000
 app_pool	0xCD500000
 sys_resource	0x1000000
-stdalloc_cap	0x40000000
+# 3DECKER-NX: the three rows below from peanuts-kits (c690b7f4, nicodmus0024-rgb, GPL-3.0-only), measured on an AYN Odin2 Portal; not run here. The NPDM declares a 39-bit
+# address space: Unity maps the alias region up to +12.5 GB over a session of 33 minutes, past any region of the sizes above. nxnative's stdalloc_cap 0x40000000, made for a
+# small region, is left out
+address_space	39
+# main, sdk and subsdk0 take 114.6 MB, above the 64 MB default
+mem_used	0x8000000
+# give-backs of 5 ms and more: 66 in 33 minutes (139.7 ms at most, 14 frames lost) with sync, 1 in 10 minutes with async
+pool_giveback	async
 
 # ---- NVN ----
 # Match the game's near-zero depth mode for offline pipelines.

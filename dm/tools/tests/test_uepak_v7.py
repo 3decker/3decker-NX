@@ -18,7 +18,7 @@ def fstr(s):
 
 class PakV7(unittest.TestCase):
     def test_legacy_entries(self):
-        for version in (4, 7):
+        for version in (3, 4, 7):   # 3DECKER-NX: 3 (Vampyr)
             for compressed in (False, True):
                 with self.subTest(version=version, compressed=compressed):
                     raw = b'LSLG-test-shader' * 64
@@ -48,6 +48,8 @@ class PakV7(unittest.TestCase):
                         '<BIIQQ', 0, uepak.PAK_MAGIC,
                         version, len(body), len(index)
                     ) + hashlib.sha1(index).digest()
+                    if version < 4:   # no encrypted-index flag in front of the magic
+                        footer = footer[1:]
 
                     with tempfile.TemporaryDirectory() as tmp:
                         p = Path(tmp) / 'test.pak'

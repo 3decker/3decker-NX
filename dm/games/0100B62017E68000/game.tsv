@@ -22,8 +22,9 @@ mem_alias	0x158000000
 mem_stack	0x10000000
 app_pool	0xCD500000
 sys_resource	0x1000000
-# Leave alias space for Unity's own regions while keeping the Switch application pool.
-stdalloc_cap	0x60000000
+# 3DECKER-NX: the NPDM declares a 39-bit address space: the Switch's 64 GB alias region, reserved without commit (peanuts-kits c690b7f4, Shimirus, GPL-3.0-only). On the
+# 4.375 GiB one the mark reached +4.26 GB in 11 minutes (AYN Thor). nxnative's stdalloc_cap 0x60000000, made for that region, is left out: the allocator's 3.14 GiB fits. Not run here
+address_space	39
 
 shader_groups	/Data/=data
 shader_note	Shovel Knight Dig shaders

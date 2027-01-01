@@ -1,5 +1,7 @@
 # Life is Strange: Double Exposure (`0100B2301F4A8000`)
 
+> **3decker-NX, 2026-12-31:** the Switch's own 64 GB alias region (`address_space 39`) and Background pipelines off by default, both from [peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/0100B2301F4A8000) 1.0.1 (pwnguino, GPL-3.0-only), not run in this app. The kit plays on a OnePlus CPH2771 (Adreno 829, Turnip Gen8 V41), so the game has run on Android, in another app. The region is for the engine's 62 GiB reservation, where report #7125 stopped while starting; the setting is for the first photo of Max's camera, which came out black while its pipeline was being made.
+
 > **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100B2301F4A8000) (9a59a77b, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: the opening of Chapter 1, up to the bowling alley door, 60 fps.
 >
 > - Only the update 1.0.3 (`v196608`) is accepted.

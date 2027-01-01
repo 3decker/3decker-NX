@@ -1,0 +1,8 @@
+games	0100B62017E68000
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Más espacio de direcciones, para que las partidas largas no terminen en un cierre. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».
+pt	Mais espaço de endereços, para que as partidas longas não acabem em um fechamento. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».
+en	More address space, so long sessions do not end in a crash. We have not tested it on a phone: tell us how it goes with «Report this game».
+source	davdxpx/peanuts-kits c690b7f4 (Shimirus, GPL-3.0-only)

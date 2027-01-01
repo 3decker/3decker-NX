@@ -1,4 +1,6 @@
 # kit notes	format 1
+version	1.2.4	2026-12-31	0.2.2.1
+fixed	With a frame rate cap selected, the game could freeze after a while, A could do nothing on the title screen and crafting could never finish. The timing changes of 1.2.3 are out again: at 60 fps, throws, dialogue, battles and cinematics run faster than at 30 fps. Game owned keeps the original timing.	Filip722
 version	1.2.3	2026-12-16	0.2.2.1
 fixed	At 60 fps, dialogue, camera turns, menus, cinematics, battles and clouds move closer to their 30 fps timing. Regular Poké Balls travel about as far as at 30 fps. Corrected food timers.	Filip722	3301
 version	1.2.2	2026-12-10	0.2.0	d854ce9508edf68b1b6a5cb0866fe162b7c24a8bb91fc55879a00fbb5807b1c2

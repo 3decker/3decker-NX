@@ -1,0 +1,44 @@
+# Vampyr (Switch), update 0.4 (v131072) over the base game
+# Made from the owner's own dump: the survey (scripts/build_ipa_from_nsp.py, games/profile_guess.py) and a full shader split.
+# Unreal Engine 4 with version 3 paks, Nintendo SDK 8.2.0, NVN, Wwise sound, CRI Sofdec movies (.usm). Status: playable; README.md.
+# 3DECKER-NX: profile of davdxpx/peanuts-kits d22eb522 (pwnguino, GPL-3.0-only). Not run in this app yet.
+
+# ---- Identity ----
+title_id	01000BD00CE64000
+program_id	01000BD00CE64000
+
+# ---- App ----
+name	Vampyr
+ipa	Vampyr.ipa
+app_category	public.app-category.role-playing-games
+
+# ---- Versions ----
+build	v131072	0.4	main=e417100ffeefd1deb62edffc312a7dc0	subsdk0=8df876f80ce4ceee62360b31405c452f	sdk=3ae34e689d7a35f13cbf42bfd672af8b
+package	v131072
+shader_versions	v131072
+
+# ---- Files ----
+# subsdk0 is NintendoSDK_movie (main imports from it)
+modules	main subsdk0 sdk
+romfs_marker	AVGame/Content/Paks/GameA.pak
+zip_store	.pak:.usm
+
+# ---- Memory ----
+# nninitStartup reserves a 62 GB address region (0xf80000000, main+0x75da48), as other Unreal games do. The rewriter does not find that reservation's form (its size is stored through
+# another register than the base's), so the engine asks for the whole 62 GB: the 64 GB alias region holds it. main has no FMallocBinned3.
+mem_reserve	0x1028000000
+mem_alias	0x1000000000
+# the NPDM declares 64 MB of system resource
+sys_resource	0x4000000
+# the NPDM declares a 39-bit address space: the Switch's 64 GB alias region, reserved without commit
+address_space	39
+
+# ---- Frame rate ----
+# The game runs at 30 on the Switch: its rhi.SyncInterval is 2, which the host finds by name and sets from this key. At the launcher's default of 60 the phone drew 8 to 13 W in
+# play and its hottest sensor read 103.8 C after 10 minutes; at 30, 3 to 7 W and no thermal status in 30 minutes (OnePlus CPH2771, Adreno 829, 2026-12-31). 60 stays selectable.
+fps_target	30
+
+# ---- Shader split ----
+# Every shader is in ShaderCache.pak: the engine's GlobalShaderCache-GLSL_SWITCH.bin and DONTNOD's DNEGlobalShaderResourceCache.bin (the materials')
+shader_groups	GlobalShaderCache=global #Engine/=engine
+shader_note	Vampyr shaders

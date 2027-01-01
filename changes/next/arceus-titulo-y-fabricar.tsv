@@ -1,0 +1,8 @@
+games	01001F5010DFA000
+kind	arreglo
+status	en prueba
+tier	todas
+es	Con un límite de FPS elegido, el juego podía congelarse al rato, el botón A a veces no hacía nada en la pantalla de título y fabricar objetos podía no terminar nunca. Volvemos al ajuste de tiempos anterior, que no se congela, sin preparar los shaders otra vez. A cambio, a 60 FPS los lanzamientos, los diálogos y algunas escenas van más rápido que a 30: con «Lo decide el juego» todo va a su ritmo. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».
+pt	Com um limite de FPS escolhido, o jogo podia congelar depois de um tempo, o botão A às vezes não fazia nada na tela de título e fabricar itens podia nunca terminar. Voltamos ao ajuste de tempos anterior, que não congela, sem preparar os shaders de novo. Em troca, a 60 FPS os arremessos, os diálogos e algumas cenas ficam mais rápidos que a 30: com «O jogo decide» tudo segue no seu ritmo. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».
+en	With a frame rate cap selected, the game could freeze after a while, A sometimes did nothing on the title screen and crafting could never finish. We went back to the earlier timing, which does not freeze, with no shaders to prepare again. In exchange, at 60 FPS throws, dialogue and some scenes run faster than at 30: with «Game owned» everything keeps its pace. We have not tested it on a phone: tell us how it goes with «Report this game».
+source	davdxpx/peanuts-kits#664 1eab4b6f (GPL-3.0-only)

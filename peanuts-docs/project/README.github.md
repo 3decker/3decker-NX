@@ -32,7 +32,7 @@ too.
 
 <!-- PEANUTS begin: the Supported games table, written by peanuts/scripts/games_catalog.py from peanuts/games.tsv, peanuts/release-titles.txt and the profiles. Edit peanuts/games.tsv, not this table -->
 
-This table has the 1092 Switch 1 games with a profile in Peanuts Native 0.2.2.1. A profile is how the app prepares a game, not a promise that it works: many of these games are untested. The [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) has what players report of each game. The count of Switch 1 profiles is 17 higher than this table's, because 17 of them are for another program of a game listed here. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
+This table has the 1098 Switch 1 games with a profile in Peanuts Native 0.2.2.1. A profile is how the app prepares a game, not a promise that it works: many of these games are untested. The [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) has what players report of each game. The count of Switch 1 profiles is 18 higher than this table's, because 18 of them are for another program of a game listed here. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
 
 | Game | Title ID | Game update | Companion | Brought by |
 |---|---|---|---|---|
@@ -321,6 +321,7 @@ This table has the 1092 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | EA SPORTS FC 25 | `010054E01D878000` | 1.7e.e73a | No |  |
 | EA SPORTS FC 26 | `01004FF021942000` | 1.8b.4f9e | No |  |
 | EA Sports FC 27 | `0100C49025D3E000` | 1.8d.6523, 1.8d.f570, 1.8f.2caf | No | <a href="https://github.com/intermission88"><img src="https://img.shields.io/badge/intermission88-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="intermission88"></a> |
+| Eiyuden Chronicle: Hundred Heroes | `0100ED9018F3E000` | 1.0.7 | No |  |
 | Emio – The Smiling Man: Famicom Detective Club | `0100A9501759E000` | 1.0.0 | No |  |
 | ENDER LILIES: Quietus of the Knights | `0100CCF012E9A000` | 1.1.5c | No |  |
 | ENDER MAGNOLIA: Bloom in the Mist | `0100EF901E552000` | 1.1.1 | No |  |
@@ -657,6 +658,7 @@ This table has the 1092 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Once Upon a Katamari | `0100BDF0197C8000` | 2.0.2 | No | <a href="https://github.com/Filip722"><img src="https://img.shields.io/badge/Filip722-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Filip722"></a> |
 | One Piece Odyssey Deluxe Edition | `0100D9601A994000` | 1.0.0 | No |  |
 | One Piece: Pirate Warriors 4 | `01008FE00E2F6000` | 1.0.0, 1.8.7 | No |  |
+| ONE PIECE: Pirate Warriors 4 (Asia) | `010089C00DA6A000` | 1.8.7 | No |  |
 | Opus Magnum: Complete Edition | `0100BE1025DA8000` | 1.4.1 | No |  |
 | OPUS: The Day We Found Earth | `010049C0075F0000` | 3.1.0 | No |  |
 | Ori and the Blind Forest: Definitive Edition | `010061D00DB74000` | 1.0.2 | No | <a href="https://github.com/ltkien0105"><img src="https://img.shields.io/badge/ltkien0105-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="ltkien0105"></a> |
@@ -940,6 +942,7 @@ This table has the 1092 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | SUPER ROBOT WARS Y | `010063301BD50000` | 1.4.1 | No |  |
 | Super Smash Bros. Ultimate | `01006A800016E000` | 13.0.5 | No | <a href="https://github.com/bryan-era24"><img src="https://img.shields.io/badge/bryan--era24-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="bryan-era24"></a> |
 | Super Woden Rally Edge | `010066C027434000` | 1.0.0 | No |  |
+| SWORD ART ONLINE Fractured Daydream | `0100478018A0E000` | 1.5.0.0 | No |  |
 | System Shock 2: 25th Anniversary Remaster | `0100CD901E498000` | 1.3.0 | No |  |
 | Tactics Ogre: Reborn | `0100E12013C1A000` | 1.0.7 | No |  |
 | Taiko no Tatsujin: Drum 'n' Fun! | `01002C000B552000` | 1.4.12 | No |  |
@@ -1078,6 +1081,7 @@ This table has the 1092 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Valkyria Chronicles 4 | `0100C11009378000` | 1.0.1 | No |  |
 | Vampire Crawlers | `010040502453E000` | v1.5.1 | No |  |
 | Vampire Survivors | `010089A0197E4000` | 1.14.111 | No |  |
+| Vampyr | `01000BD00CE64000` | 0.4 | No |  |
 | Velocity 2X | `010002800B818000` | 1.0.10 | No |  |
 | Viewfinder | `0100F9D023176000` | 1.0.0 | No | <a href="https://github.com/dnyan007"><img src="https://img.shields.io/badge/dnyan007-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="dnyan007"></a> |
 | Village in the Shade | `0100254027E50000` | 1.0.0, 1.3.1 | No |  |
@@ -1106,8 +1110,9 @@ This table has the 1092 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Woodo | `01001B90277BE000` | 1.1 | No |  |
 | World War Z | `010099F013898000` | 1.0.8 | No |  |
 | Wreckfest | `0100DC0012E48000` | 1.0.2 | No |  |
+| WWE 2K18 | `010009800203E000` | 1.04 | No |  |
 | XCOM 2 Collection | `0100D0B00FB74000` | 1.0.3 | No |  |
-| Xenoblade Chronicles 2 | `0100E95004038000` | 2.1.0 | No | <a href="https://github.com/tapionallanaire"><img src="https://img.shields.io/badge/tapionallanaire-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="tapionallanaire"></a> |
+| Xenoblade Chronicles 2 | `0100E95004038000` | 2.1.0, 3.0.1 | No | <a href="https://github.com/tapionallanaire"><img src="https://img.shields.io/badge/tapionallanaire-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="tapionallanaire"></a> |
 | Xenoblade Chronicles 2 (Japan) | `0100F3400332C000` | 3.0.1 | No |  |
 | Xenoblade Chronicles 2: Torna - The Golden Country | `0100C9F009F7A000` | 2.0.1 | No |  |
 | Xenoblade Chronicles 3 | `010074F013262000` | 2.2.1 | Yes | <a href="https://github.com/tapionallanaire"><img src="https://img.shields.io/badge/tapionallanaire-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="tapionallanaire"></a> |
@@ -1122,6 +1127,7 @@ This table has the 1092 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Yoshi and the Mysterious Book | `0400245021D2C000` | 1.0.2 | No |  |
 | Yoshi's Crafted World | `01006000040C2000` | 1.0.1 | No | <a href="https://github.com/999sian"><img src="https://img.shields.io/badge/999sian-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="999sian"></a> |
 | Ys IX: Monstrum Nox | `0100E390124D8000` | 1.0.3 | No |  |
+| Ys Memoire: Revelations in Celceta | `01006E0022D04000` | 1.0.0 | No |  |
 | Ys Memoire: The Oath in Felghana | `0100F4001E3A0000` | 1.0.1 | No |  |
 | Ys VIII: Lacrimosa of DANA | `01007F200B0C0000` | 1.0.5 | No |  |
 | Ys X: Nordics | `0100BAC01E57E000` | 1.0.3 | No |  |

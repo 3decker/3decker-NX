@@ -1,0 +1,8 @@
+games	01000BD00CE64000
+kind	nuevo
+status	en prueba
+tier	todas
+es	Ya se puede preparar desde la app, con la actualización 0.4. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Al cargar, la imagen puede pararse unos segundos, y a 60 FPS el teléfono se calienta mucho.
+pt	Já pode ser preparado pelo app, com a atualização 0.4. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Ao carregar, a imagem pode parar por alguns segundos, e a 60 FPS o celular esquenta muito.
+en	It can now be prepared in the app, with update 0.4. We have not tested it on a phone yet: tell us how it goes with «Report this game». Loading can stop the picture for a few seconds, and 60 fps makes the phone very hot.
+source	davdxpx/peanuts-kits d22eb522 (GPL-3.0-only)
