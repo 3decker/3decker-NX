@@ -5163,6 +5163,12 @@ static inline vmemo *vm_slot(int id, uint8_t dim) { return &g_vm[(((unsigned)id 
 static inline int vm_hit(const vmemo *m, int id, uint8_t dim) {
     return m->id == id && m->dim == dim && g_tver && m->ver == atomic_load_explicit(&g_tver[id], memory_order_acquire) && m->gen == atomic_load_explicit(&g_tgen, memory_order_acquire) && vksm_stamp_valid(g_tmap_gen, m->stamp) && !in_fb(m->im);   // PEANUTS(upstream-candidate)
 }
+const vka_img *vka_tex_id_fb_image(int id) {   // 3DECKER-NX: the image of an ID that vka_tex_id_in_pass finds in the pass (vka_draw.c bar_why)
+    pthread_mutex_lock(&g_tmu);
+    const treg_ent *te = treg_lookup(id); smap_ent *e = te->t.serial ? map_get(te->t.serial) : NULL; const vka_img *im = e && e->im && in_fb(e->im) ? e->im : NULL;
+    pthread_mutex_unlock(&g_tmu);
+    return im;
+}
 int vka_tex_id_in_pass_rec(int id, uint8_t dim) {
     if (!g_nfb || id <= 0) return 0;
     if (id < (1 << 20) && VKA_ENV("DM_VK_TEX_MEMO", 1)) {

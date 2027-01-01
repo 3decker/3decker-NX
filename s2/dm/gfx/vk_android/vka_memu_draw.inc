@@ -43,6 +43,7 @@ static struct { int live, ntask, bars, writes, soa, search;
                 VkImageView occ_view; VkPipeline occ_pipe; VkPipelineLayout occ_pl; vka_span occ, occ_none; VkDeviceSize occ_hs, occ_bytes; } MB;
 static memu_ent *g_memu_cur;
 uint64_t vka_memu_n_cross, vka_memu_n_dropped, vka_memu_n_nbar;   // entries made past a game barrier, entries dropped at a barrier not taken in the pass, the batches' own barriers
+uint64_t vka_memu_n_bar_why[16];   // draws past a game barrier the look-ahead stopped at, by why (MEMU_BW_*)
 uint64_t vka_memu_n_cond, vka_memu_n_cskip;   // entries made under a render condition not known ahead, those whose draw the condition skipped
 uint64_t vka_memu_n_vcut;   // entries given no mesh work: draws the vegetation cut omits (DM_VK_MESH_EMU_VCUT)
 uint64_t vka_memu_n_soa, vka_memu_n_soa_no;   // entries made component-major (DM_VK_MESH_EMU_SOA), entries the switch asked for whose indices did not fit
@@ -76,17 +77,22 @@ static inline int memu_copy_args(uint64_t addr, VkBuffer dst, VkDeviceSize off) 
 // A task or mesh shader whose compute may run before draws that came before a game barrier in the pass: it writes no memory (those draws may read what it overwrites)
 // and samples no texture or image (one may be what they draw into). Earlier mesh writes stop look-ahead at the barrier. A graphics write drops entries past the
 // next barrier at the draw site, even if the pass ends early. 378 of OoT's 495 mesh shaders bind neither
-static int memu_hoistable(const vka_shader *s) {
-    if (!s || !s->e || !s->b) return 1;
+// 3DECKER-NX: memu_bar_why says what is against it (0: nothing); vka_memu_n_bar_why counts it for each draw a look-ahead stopped at past a barrier (vka_memu_stop_stats)
+enum { MEMU_BW_NO, MEMU_BW_WROTE, MEMU_BW_SHADERS, MEMU_BW_RW, MEMU_BW_TEX, MEMU_BW_POOL, MEMU_BW_TBUF, MEMU_BW_IMG, MEMU_BW_OTHER, MEMU_BW_N };
+static int memu_bar_why(const vka_shader *s) {
+    if (!s || !s->e || !s->b) return MEMU_BW_NO;
     for (unsigned i = 0; i < s->e->bind_count; i++) switch (s->b[i].kind) {
-        case DMSH_VK_KIND_SBUF: case DMSH_VK_KIND_SBUF_UBO: if (s->b[i].flags & DMSH_VK_BF_RW) return 0; break;
-        case DMSH_VK_KIND_TEX: case DMSH_VK_KIND_TBUF: case DMSH_VK_KIND_IMG: case DMSH_VK_KIND_IMG_UBO:
-        case DMSH_VK_KIND_TEX_UBO: case DMSH_VK_KIND_TEX_C2A: case DMSH_VK_KIND_TEX_POOL:
-        case DMSH_VK_KIND_GMEM_LOG: case DMSH_VK_KIND_UNKNOWN: return 0;
+        case DMSH_VK_KIND_SBUF: case DMSH_VK_KIND_SBUF_UBO: if (s->b[i].flags & DMSH_VK_BF_RW) return MEMU_BW_RW; break;
+        case DMSH_VK_KIND_TEX: case DMSH_VK_KIND_TEX_UBO: case DMSH_VK_KIND_TEX_C2A: return MEMU_BW_TEX;
+        case DMSH_VK_KIND_TEX_POOL: return MEMU_BW_POOL;
+        case DMSH_VK_KIND_TBUF: return MEMU_BW_TBUF;
+        case DMSH_VK_KIND_IMG: case DMSH_VK_KIND_IMG_UBO: return MEMU_BW_IMG;
+        case DMSH_VK_KIND_GMEM_LOG: case DMSH_VK_KIND_UNKNOWN: return MEMU_BW_OTHER;
         default: break;
     }
-    return 1;
+    return MEMU_BW_NO;
 }
+static int memu_hoistable(const vka_shader *s) { return memu_bar_why(s) == MEMU_BW_NO; }
 // A task or mesh shader whose compute may run for a draw a render condition may skip: it writes no memory (storage buffers bound read-write, images, the guest memory
 // log, bindings of unknown kind count as writes). Sampling is fine: the draw's compute reads what the draw would have read at the same point of the replay
 static int memu_writeless(const vka_shader *s) {
@@ -448,7 +454,10 @@ int vka_memu_batch(int phase, const vka_dstate *d, const p_draw *dw, const uint8
         int res = resolve(mp, 6, &ts, &bad) && resolve(mp, 7, &ms, &bad) && !bad && ms;
         // Indirect counts are copied before any task or mesh dispatch in the batch. A consumer after a game barrier
         // must wait for earlier shader writes, even if its own shaders only read. The draw site sees a replacement VS.
-        if (bars > 0 && (MB.writes || !res || !memu_hoistable(ts) || !memu_hoistable(ms))) return 0;
+        if (bars > 0 && (MB.writes || !res || !memu_hoistable(ts) || !memu_hoistable(ms))) {
+            int why = MB.writes ? MEMU_BW_WROTE : !res ? MEMU_BW_SHADERS : memu_bar_why(ms); vka_memu_n_bar_why[why ? why : memu_bar_why(ts)]++;
+            return 0;
+        }
         // Hoistable shaders are already known to be read-only. Only a prepared entry can affect later draws.
         int writes = !bars && res && (cond || !MB.writes) && (!memu_writeless(ts) || !memu_writeless(ms));
         if (cond && (!res || writes)) return -1;

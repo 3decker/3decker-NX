@@ -16,6 +16,9 @@ HARNESS = r"""
 #include <stdlib.h>
 #include <string.h>
 #include "vka_cmdhandle.h"
+#define die(...) abort()
+#define VKA_GROW_RED(w, n, s) ((void)0)
+#include "vka_grow.h"
 uint64_t dm_guest_unmapped(uintptr_t a, size_t n) { (void)a; (void)n; return 0; }
 static int reds;
 #define VRED_ONCE(...) (reds++, printf(__VA_ARGS__), printf("\n"))

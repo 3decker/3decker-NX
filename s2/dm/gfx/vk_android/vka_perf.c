@@ -294,6 +294,18 @@ static void slow_recording(void) {
 void vka_mem_lookup_counts(uint64_t *search, uint64_t *walk); void vka_tex_overlay_counts(uint64_t *calls, uint64_t *scan);
 void vka_rec_times(vka_rct_sum *o);   // vka_exec.c: the time by kind of record
 int vka_draw_parts(char *b, size_t n); void vka_tex_scan_parts(uint64_t out[5]);
+void vka_tex_event_parts(uint64_t ev[8], uint64_t n[12]);   // vka_tex.c: EV_*
+static void pace_events(uint64_t f, double nf) {   // 3DECKER-NX: what the prepare's evictions and writes are made of, and the walks over the registered texture IDs
+    static uint64_t e0[8], n0[12]; uint64_t e[8], n[12]; vka_tex_event_parts(e, n);
+#define EV(i) ((e[i] - e0[i]) / 1e6 / nf)
+#define CN(i) ((double)(n[i] - n0[i]) / nf)
+    if (nf) VLOGQ(perf, "evictions and writes up to frame %llu, a frame: texture pool reads %.2f ms (%.1f read back, %.0f IDs), moved memory and host writes %.2f, evictions %.2f, slots without an image %.2f (%.0f listed), flushed ranges %.2f, the CPU's writes %.2f, write logs %.2f, "
+                        "done GPU writes %.2f (%.1f done, %.2f images uploaded); %.0f live images; slots of released images: %.2f walks over %.0f IDs, %.3f ms; slots of evicted images: %.2f walks over %.0f IDs, %.3f ms",
+                  (unsigned long long)f, EV(0), CN(0), CN(1), EV(1), EV(2), EV(3), (double)n[11], EV(4), EV(5), EV(6), EV(7), CN(2), CN(3), (double)n[10], CN(4), CN(5), CN(6) / 1e6, CN(7), CN(8), CN(9) / 1e6);
+#undef EV
+#undef CN
+    memcpy(e0, e, sizeof e0); memcpy(n0, n, sizeof n0);
+}
 static void pace_parts(uint64_t f, double nf) {   // DM_VK_PACE_PARTS (3DECKER-NX): what the pace cost line's two largest parts are made of
     static uint64_t s0[5]; uint64_t s[5]; char b[500]; vka_tex_scan_parts(s); int any = vka_draw_parts(b, sizeof b);
     if (nf && VKA_ENV("DM_VK_PACE_PARTS", 0)) VLOGQ(perf, "recording parts up to frame %llu: a draw's images+pass+key past the walk: %s; the scan for changed textures, a frame: %.1f scans, %.0f images, %.0f of them asked for %.0f pages, uploads in it %.2f ms",
@@ -326,7 +338,7 @@ static void pace_cost(uint64_t f, double nf, uint64_t draws, double rec_ms) {
     if (nf) VLOGQ(perf, "address searches up to frame %llu, a frame: %.0f in the segment table, %.0f walks of a virtual pool's pages, %.0f reads through pending GPU writes that looked at %.0f writes; %.0f texture views looked up again, all of them expired %.1f times; the recording thread %.1f ms in the kernel, %.0f page faults; the texture prepare's locks %.2f ms, evictions and writes %.2f, changed textures %.2f, %.0f pool slots %.2f", (unsigned long long)f,
                  (double)(ls[0] - ls0[0]) / nf, (double)(ls[1] - ls0[1]) / nf, (double)(ls[2] - ls0[2]) / nf, (double)(ls[3] - ls0[3]) / nf, (double)(ls[5] - ls0[5]) / nf, (double)(ls[4] - ls0[4]) / nf, (double)(ls[6] - ls0[6]) / 1e6 / nf, (double)(ls[7] - ls0[7]) / nf,
                  (q[0] - q0[0]) / 1e6 / nf, (q[1] - q0[1]) / 1e6 / nf, (q[2] - q0[2]) / 1e6 / nf, (double)(q[4] - q0[4]) / nf, (q[3] - q0[3]) / 1e6 / nf);
-    memcpy(ls0, ls, sizeof ls0); memcpy(q0, q, sizeof q0); pace_parts(f, nf);
+    memcpy(ls0, ls, sizeof ls0); memcpy(q0, q, sizeof q0); pace_parts(f, nf); pace_events(f, nf);
     k0 = k1; rtid = rt; etid = et; if (rok) r0 = r1; if (eok) e0 = e1; b0 = bg; p0 = pr; c0 = cm; sl0 = sl; jn0 = jn; ji0 = ji; ce0 = ce; cu0 = cu; cs0 = cs; ql0 = ql; qc0 = qc; qn0 = qn; for (int i = 0; i < 4; i++) qh0[i] = qh[i];
 }
 // ---------- DM_VK_REPLAY_SPLIT (vka_split.h) ----------

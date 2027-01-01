@@ -1515,7 +1515,7 @@ static uint64_t mem_hash(const uint8_t *p, uint64_t n) { uint64_t h = 1469598103
 //     know at recording (shader stores, texture → buffer copies), and images first used before the write
 // Images whose content is the GPU's (gpu_owned: render targets, copy destinations) keep it, as for CPU writes
 // (their kinds and gw_t: vka_written.h)
-static gw_t *g_gw; static int g_ngw, g_gwcap; static uint64_t g_gwseq = 1, g_gw_over, g_gw_late;
+static gw_t *g_gw; static int g_ngw, g_gwcap; static uint64_t g_gwseq = 1, g_gw_over, g_gw_late, g_gw_dn;   // g_gw_dn: GPU writes found done (vka_tex_event_parts)
 static _Atomic uint64_t g_ub_write_epoch;
 // Where pending writes with known bytes (updates, fills, copies) lie, for vka_tex_storage_pointer: a draw asks for every buffer address it keeps in a uniform buffer
 // (PRAGMATA's shaders hold 3 on average), and nearly none is under such a write. One bit for each 256 bytes, the address taken modulo 4 MiB; ranges over 256 KiB in a list.
@@ -2801,9 +2801,12 @@ static void redirty_id(int id) {   // texture ID id written again at this submis
     if (g_tver) atomic_fetch_add_explicit(&g_tver[id], 1, memory_order_release);
     dirty(&g_tdirty, &g_ntd, &g_tdcap, &g_tdflag, 1 << 20, id);
 }
+typedef struct { uint64_t calls, ids, ns; } idw_cnt;
+static idw_cnt g_redirty_walk;   // 3DECKER-NX: (vka_tex_event_parts)
 static unsigned redirty_ids(vka_img *im) {   // the texture IDs registered with im's texture, written again at this submission (caller holds g_tmu)
     unsigned nid = 0;
     if (!im->smap_n) return 0;   // (no serial maps to it: no ID can)
+    uint64_t t0 = LOG_ON(perf) ? now_ns() : 0;
     uint64_t only = vksm_single(&g_smap, im) ? im->serial : 0;   // 3DECKER-NX: one serial, compared below instead of looked up for every ID
     for (int id = 1; id < g_ntreg; id++) {
         if (!g_treg[id].t.serial || (only && g_treg[id].t.serial != only)) continue;
@@ -2812,6 +2815,7 @@ static unsigned redirty_ids(vka_img *im) {   // the texture IDs registered with 
         redirty_id(id);
         nid++;
     }
+    g_redirty_walk.calls++; g_redirty_walk.ids += (uint64_t)g_ntreg; if (t0) g_redirty_walk.ns += now_ns() - t0;
     return nid;
 }
 static void sparse_redirty(vka_img *im) {
@@ -8313,6 +8317,18 @@ void vka_tex_prepare_parts(uint64_t out[5]) { memcpy(out, g_prep_part, sizeof g_
 static uint64_t g_scan_part[5]; static int g_scan_on;
 void vka_tex_scan_parts(uint64_t out[5]) { memcpy(out, g_scan_part, sizeof g_scan_part); }
 #define SCAN_UP(call) do { uint64_t su_ = __builtin_expect(g_scan_on, 0) ? now_ns() : 0; call; if (__builtin_expect(su_ != 0, 0)) g_scan_part[4] += now_ns() - su_; } while (0)
+// 3DECKER-NX: what its second part (evictions and writes) is made of, in ns, with the perf log on (EV_*), and the walks over every registered texture ID that a released or an evicted
+// image asks for (ID_*: walks, IDs looked at, ns), which fall in several parts (replay thread, under g_tmu)
+enum { EV_POOL, EV_MOVES, EV_EVICT, EV_NULLS, EV_FLUSH, EV_CPU, EV_LOGS, EV_DONE, EV_N };
+static uint64_t g_ev_part[EV_N];
+
+static idw_cnt g_rel_walk;
+static uint64_t ev_lap(int k, uint64_t t0) { if (!t0) return 0; uint64_t t = now_ns(); g_ev_part[k] += t - t0; return t; }
+void vka_tex_event_parts(uint64_t ev[EV_N], uint64_t n[12]) {   // (vka_perf.c)
+    memcpy(ev, g_ev_part, sizeof g_ev_part);
+    const uint64_t v[12] = {g_pfb_nrb, g_pfb_hits, g_gw_dn, g_gw_late, g_rel_walk.calls, g_rel_walk.ids, g_rel_walk.ns, g_redirty_walk.calls, g_redirty_walk.ids, g_redirty_walk.ns, (uint64_t)g_nlive, (uint64_t)g_nnp};
+    memcpy(n, v, sizeof v);
+}
 static uint64_t prep_lap(int part, uint64_t t0) { uint64_t t = now_ns(); g_prep_part[part] += t - t0; return t; }
 void vka_tex_prepare(VkCommandBuffer cb) {
     probe_frame();   // on replay: a memo hit can advance last_frame outside g_tmu
@@ -8327,7 +8343,9 @@ void vka_tex_prepare(VkCommandBuffer cb) {
         if (again) af = vka_frame();
         if (again || sc != g_scoped || ve != vep) { g_scoped = sc; vep = ve; memo_flush(); }
     }
+    uint64_t ev = LOG_ON(perf) ? lap : 0;
     pfb_consume_locked();   // completed pool reads protect their images before either eviction pass
+    ev = ev_lap(EV_POOL, ev);
     if (vka_atlas_on() && now_ns() >= g_ao.end) atlas_finish();
     vka_tex_nomem_retry_locked();   // (a texture that got no memory for its image: made again at its next use)
     img_drain_blocks(vka_frame(), cb);   // first: its moves' copies come before every upload below, which then write the moved images' new memory
@@ -8360,9 +8378,13 @@ void vka_tex_prepare(VkCommandBuffer cb) {
         }
     }
     hostwrite_match_locked(cb);
+    ev = ev_lap(EV_MOVES, ev);
     vka_tex_prune_locked(0);   // (the limit measured again every 60 frames; nothing to do under it)
+    ev = ev_lap(EV_EVICT, ev);
     { static uint64_t pruned = ~0ull; if (pruned != vka_frame()) { pruned = vka_frame(); null_pend_prune(); } }   // (housekeeping: null_pend_note and null_pend_add check what they use)
+    ev = ev_lap(EV_NULLS, ev);
     flush_drain_locked();
+    ev = ev_lap(EV_FLUSH, ev);
     int n_up = 0;
     for (int i = 0; i < g_nredo; i++) {   // CPU writes to textures that already have an image (WriteTexels): from now on they follow their storage
         smap_ent *e = map_get(g_redo[i]); vka_img *im = e ? e->im : NULL;
@@ -8443,7 +8465,9 @@ void vka_tex_prepare(VkCommandBuffer cb) {
     g_nreg_writes = g_reg_sent;
     if (any_rw) vka_barrier(cb);
     // GPU writes whose submission is done: the images over them that did not get their bytes are uploaded again (see gw_t above)
+    ev = ev_lap(EV_CPU, ev);
     gml_poll();
+    ev = ev_lap(EV_LOGS, ev);
     if (vka_nan_on()) watch_scan(cb);
     static uint64_t nprep, kinds[4], ntake; nprep++;
     if (vka_nan_on()) { for (int i = 0; i < g_ngw; i++) if (g_gw[i].fence && g_gw[i].fence <= vka_done()) kinds[g_gw[i].kind]++;
@@ -8474,6 +8498,7 @@ void vka_tex_prepare(VkCommandBuffer cb) {
         for (int i = 0; i < g_ngw; i++) {
             gw_t *w = &g_gw[i];
             if (!w->fence || w->fence > done) { g_gw[k++] = *w; continue; }
+            g_gw_dn++;
             if (diag) rc_writes(w->lo, w->hi, w->seq);
             int lo = 0, hi = nby;   // the first image starting at or after the write's end
             while (lo < hi) { int m = (lo + hi) / 2; if ((uint64_t)(uintptr_t)by[m]->mem < w->hi) lo = m + 1; else hi = m; }
@@ -8500,6 +8525,7 @@ void vka_tex_prepare(VkCommandBuffer cb) {
     // Video pictures: the scan below runs when a picture was written into a video pool or a pool came or went since the last one (before 2026-11-10 every live image
     // was asked dm_codec_is_video_mem, a lock and 64 slots, at every submission to find that out, and again in the scan: "Live images" above); an image is asked again
     // only after a pool came or went (vka_img.vep). The counts are read before the scan, so a picture written during it moves them for the next submission
+    ev_lap(EV_DONE, ev);
     lap = prep_lap(1, lap);
     static uint64_t seen, vseen, vw_seen, ve_seen; uint64_t now = nvn_dirty_now(), vnow = nvn_sparse_gen(), vw = dm_codec_video_writes(), ve = dm_codec_video_epoch();
     int vid_new = vw != vw_seen || ve != ve_seen;
@@ -8595,7 +8621,10 @@ void vka_tex_prepare(VkCommandBuffer cb) {
     nvn_pool_use(0);   // (write_tex takes it again for each ID, after letting g_tmu go: never twice on one thread)
     lap = prep_lap(2, lap); g_prep_part[4] += (uint64_t)g_ntd;
     if (!g_set) { g_ntd = g_nsd = 0; if (g_tdflag) memset(g_tdflag, 0, 1 << 20); if (g_sdflag) memset(g_sdflag, 0, 4096 * 4); pthread_mutex_unlock(&g_tmu); return; }
-    if (g_nrel || g_rel_over) rel_rewrite_locked();
+    if (g_nrel || g_rel_over) {
+        uint64_t t0 = LOG_ON(perf) ? now_ns() : 0; g_rel_walk.calls++; g_rel_walk.ids += (uint64_t)(g_ntreg < (int)g_ntex_slots ? g_ntreg : (int)g_ntex_slots);
+        rel_rewrite_locked(); if (t0) g_rel_walk.ns += now_ns() - t0;
+    }
     enum { BATCH = 64 }; VkWriteDescriptorSet w[BATCH]; VkDescriptorImageInfo ii[BATCH]; int nw = 0;
     tex_ahead_begin();
     int late[64], nlate = 0; g_prep_n++;   // (slot_late_locked: at most 64 put off at a time)
