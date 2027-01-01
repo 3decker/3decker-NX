@@ -188,7 +188,7 @@ static _Atomic uintptr_t g_crash_owner;
 static void crash_gate(int sig) {
     uintptr_t me = (uintptr_t)pthread_self(), none = 0;
     if (atomic_compare_exchange_strong(&g_crash_owner, &none, me)) { alarm(15); return; }
-    if (none == me) _exit(128 + sig);
+    if (none == me || sig == SIGALRM) _exit(128 + sig);   // SIGALRM goes to the process: the kernel gives it to the main thread, not to the one whose report hangs
     for (;;) pause();
 }
 // The text a register points at, as one line: a game that stops itself (an assertion, its heap check) ends in a BRK / UDF, and the message it had just written is often still in a
