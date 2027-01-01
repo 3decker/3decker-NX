@@ -51,6 +51,11 @@ public final class BuildHistory {
         public boolean cancelled() { return stopped() && BuildListener.CANCELLED.equals(code); }
         /** It stopped at the companion: the game itself is built and plays, without its companion */
         public boolean companionOnly() { return stopped() && stage == COMPANION; }
+        /** 3DECKER-NX: what a ready game's message adds on lines of its own (BuildReuse.unreadText), "" when nothing */
+        public String note() {
+            int i = ready() && message != null ? message.indexOf('\n') : -1;
+            return i < 0 ? "" : message.substring(i + 1).trim();
+        }
         public String name() { return name == null || name.isEmpty() ? titleId : name; }
 
         /** The time of the steps that were timed, in ms (0 when none was) */

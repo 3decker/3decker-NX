@@ -48,6 +48,22 @@ public final class BuildReuse {
         return parse(lastRun(new File(logs, "shaders.log"), since), lastRun(new File(logs, "rewrite.log"), since), lastRun(new File(logs, "split.log"), since));
     }
 
+    /**
+     * 3DECKER-NX: how many game files the last split could not read, so their shaders were left out: its "unreadable: " lines, one for each (shader_split.py write_outputs), from
+     * whichever build that split was, as the pack was made from it. Their names are in that log only
+     */
+    public static int unread(File logs) {
+        int n = 0;
+        for (String l : lastRun(new File(logs, "split.log"), 0).split("\n")) if (l.startsWith("unreadable: ")) n++;
+        return n;
+    }
+
+    /** 3DECKER-NX: what the ready message says of them, a line of its own (every language translates it by itself); "" when every file was read */
+    public static String unreadText(int n) {
+        return n <= 0 ? "" : "\n" + (n == 1 ? "One of its game files" : String.format(Locale.ROOT, "%,d of its game files", n))
+                + " could not be read while its shaders were collected, so something may be missing from the picture. You can play it. If you notice it, please send a report.";
+    }
+
     static Kept parse(String shadersLog, String rewriteLog, String splitLog) {
         long shaders = 0, files = 0;
         java.util.Set<String> modules = new java.util.TreeSet<>();

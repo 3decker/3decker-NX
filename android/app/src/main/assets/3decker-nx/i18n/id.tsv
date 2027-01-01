@@ -7230,3 +7230,5 @@ Remove {} data?	Hapus data {}?
 Choose a cover	Pilih sampul
 Use the usual cover	Pakai sampul biasa
 A Switch 2 game: these folders are for Switch 1 games. Open the Switch 2 section, tap + and choose this file there.	Game Switch 2: folder ini untuk game Switch 1. Buka bagian Switch 2, ketuk + lalu pilih file ini di sana.
+One of its game files could not be read while its shaders were collected, so something may be missing from the picture. You can play it. If you notice it, please send a report.	Satu file game tidak bisa dibaca saat shadernya dikumpulkan, jadi mungkin ada yang hilang dari gambar. Game tetap bisa dimainkan. Kalau Anda melihatnya, kirim laporan.
+{} of its game files could not be read while its shaders were collected, so something may be missing from the picture. You can play it. If you notice it, please send a report.	{} file game tidak bisa dibaca saat shadernya dikumpulkan, jadi mungkin ada yang hilang dari gambar. Game tetap bisa dimainkan. Kalau Anda melihatnya, kirim laporan.

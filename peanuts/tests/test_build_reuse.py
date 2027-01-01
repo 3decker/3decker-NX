@@ -39,6 +39,14 @@ class Lines(unittest.TestCase):
         svc = (APP / 'main/java/dev/peanuts/build/BuildService.java').read_text(encoding='utf-8')
         self.assertTrue(re.search(r'BuildReuse\.text\(BuildReuse\.read\(', svc), 'BuildService adds the sentence to the ready message')
 
+    def test_the_ready_message_counts_the_files_left_out(self):   # 3DECKER-NX
+        split = (REPO / 'dm/gfx/tools/shader_split.py').read_text(encoding='utf-8')
+        self.assertIn("for why in bad: print(f'unreadable: {why}', flush=True)", split, 'one line for each file, which BuildReuse.unread counts')
+        svc, page = ((APP / 'main/java/dev/peanuts' / n).read_text(encoding='utf-8') for n in ('build/BuildService.java', 'ui/BuildsPage.java'))
+        self.assertIn('+ nupNote + filesUnread;', svc, 'the last line: a line of its own is translated by itself')
+        self.assertIn('bigText(tx(ok ? message : firstLine(message)))', svc, 'the notification shows it')
+        self.assertIn('if (!r.note().isEmpty()) col.addView(PUi.small(a, r.note()));', page, 'and the list of what was prepared keeps it')
+
 
 @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
 class Jvm(unittest.TestCase):

@@ -7136,3 +7136,5 @@ Remove {} data?	Remover os dados de {}?
 Choose a cover	Escolher capa
 Use the usual cover	Usar a capa de sempre
 A Switch 2 game: these folders are for Switch 1 games. Open the Switch 2 section, tap + and choose this file there.	Um jogo de Switch 2: estas pastas são para jogos de Switch 1. Abra a seção de Switch 2, toque em + e escolha este arquivo lá.
+One of its game files could not be read while its shaders were collected, so something may be missing from the picture. You can play it. If you notice it, please send a report.	Não foi possível ler um dos arquivos do jogo ao reunir os shaders, então pode faltar algo na imagem. Você pode jogar. Se notar, envie um relatório.
+{} of its game files could not be read while its shaders were collected, so something may be missing from the picture. You can play it. If you notice it, please send a report.	Não foi possível ler {} arquivos do jogo ao reunir os shaders, então pode faltar algo na imagem. Você pode jogar. Se notar, envie um relatório.
