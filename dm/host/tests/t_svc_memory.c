@@ -89,7 +89,7 @@ void dm_guest_write_prepare(void *addr, size_t size) {
     }
 }
 
-static int fail_protect, fail_mmap;
+static int fail_protect, fail_mmap;   // fail_mmap: the errno mmap gives
 static uint64_t *failure_regs, failure_input[3];
 static int64_t failure_mapped;
 static size_t failure_heap;
@@ -103,7 +103,7 @@ static int memory_mprotect(void *addr, size_t size, int prot) {
     return mprotect(addr, size, prot);
 }
 static void *memory_mmap(void *addr, size_t size, int prot, int flags, int fd, off_t offset) {
-    if (fail_mmap) { errno = ENOMEM; return MAP_FAILED; }
+    if (fail_mmap) { errno = fail_mmap; return MAP_FAILED; }
     return mmap(addr, size, prot, flags, fd, offset);
 }
 static _Noreturn void memory_abort(void) {
@@ -170,8 +170,9 @@ static void fatal(unsigned svc, uint64_t x0, uint64_t x1, uint64_t x2) {
         memcpy(failure_input, r, sizeof failure_input);
         failure_mapped = g_alias_mapped; failure_heap = g_heap_cur;
         // Releases first replace the mapping, then fall back to mprotect. Both
-        // must fail to exercise the fatal path without publishing metadata.
-        failure_nmap = g_nmap; failure_prepares = prepares; fail_protect = fail_mmap = 1;
+        // must fail to exercise the fatal path without publishing metadata. Not with
+        // ENOMEM: at the limit of memory maps a release goes on (release_fallback).
+        failure_nmap = g_nmap; failure_prepares = prepares; fail_protect = 1; fail_mmap = EACCES;
         svc_dispatch(svc, r, 0); _exit(79);
     }
     int status; assert(waitpid(pid, &status, 0) == pid);
@@ -496,23 +497,23 @@ static void failures(void) {
     fatal(1, 0, 0x200000, 0);
     assert(!resize(0x200000)); fatal(1, 0, 0, 0); assert(!resize(0));
 }
-static void release_fallback(void) {
+static void release_fallback(int error) {   // EACCES: the range is closed in place; ENOMEM, the limit of memory maps: it is emptied and stays open
     size_t pg = memory_getpagesize();
     assert(!pages(1, alias, pg));
     memset((void *)alias, 0x53, pg);
-    fail_mmap = 1;
+    fail_mmap = error; fail_protect = error == ENOMEM;   // (at the limit no protection is changed either)
     assert(!pages(0, alias, pg));
     assert(!g_alias_mapped);
     expect(alias, (uintptr_t)g_as, heap - (uintptr_t)g_as, 0, 0, 0);
-    fail_mmap = 0;
+    fail_mmap = fail_protect = 0;
     // The fallback retained the old backing: recommit must still clear it.
     assert(!pages(1, alias, pg));
     for (size_t i = 0; i < pg; ++i) assert(((uint8_t *)alias)[i] == 0);
     assert(!pages(0, alias, pg));
     assert(!resize(0x200000));
-    fail_mmap = 1;
+    fail_mmap = error; fail_protect = error == ENOMEM;
     assert(!resize(0) && !g_heap_cur);
-    fail_mmap = 0;
+    fail_mmap = fail_protect = 0;
 }
 // Exercise the real host helper through SDK-shaped test entry points. Its stack
 // allocation must reach MapMemory as guest backing and outlive SDK copyback.
@@ -760,7 +761,7 @@ int main(int argc, char **argv) {
     for (unsigned i = 0; i < 8; ++i) assert(!pthread_create(&threads[i], NULL, init_worker, &addresses[i]));
     for (unsigned i = 0; i < 8; ++i) { assert(!pthread_join(threads[i], NULL)); assert(addresses[i] == addresses[0]); }
     alias = addresses[0]; stack = info(I_StackAddr); heap = info(I_HeapAddr);
-    shared_mapping(); lazy_commit(); alias_lifecycle(); ownership(); module_sources(); module_back_patch(); failures(); release_fallback(); concurrency(); unmap_gives_pages_back(); fragmented_queries();
+    shared_mapping(); lazy_commit(); alias_lifecycle(); ownership(); module_sources(); module_back_patch(); failures(); release_fallback(EACCES); release_fallback(ENOMEM); concurrency(); unmap_gives_pages_back(); fragmented_queries();
     stack_place_taken();   // 3DECKER-NX
     guest_helper(); read_mapped_race(); hook_run();   // PEANUTS: hook_run
     if (!DM_GAME_MEM_MAP_LIMIT) metadata_limit();
