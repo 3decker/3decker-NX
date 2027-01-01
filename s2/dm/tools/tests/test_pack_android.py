@@ -203,6 +203,32 @@ class Swap(unittest.TestCase):
         game = java('main/java/dev/nxnative/android/GameActivity.java')
         self.assertLess(game.index('ExitWatch.game(this'), game.index('Pack.swapping(packDir)'), 'the record is there before the game looks')
 
+    # 3DECKER-NX: a number of rewrite workers asked for (pc-prep's -RewriteJ, as DM_REWRITE_J) reaches each module's rewriter; it was replaced by the PC's threads
+    def workers(self, asked):
+        """Each module's DM_REWRITE_J, with the rewriter started as its own process"""
+        seen, modules = {}, ('main', 'sdk', 'subsdk0')
+        def popen(cmd, env=None, **kw):
+            m = cmd[4]; seen[m] = env['DM_REWRITE_J']; st = Path(cmd[3]); st.mkdir(); self.files(st, m, 'new')
+            return mock.Mock(returncode=0, poll=lambda: 0)
+        env = {k: v for k, v in os.environ.items() if k != 'DM_REWRITE_J'} | ({} if asked is None else {'DM_REWRITE_J': asked})
+        with mock.patch.dict(os.environ, env, clear=True), mock.patch.object(pack_android.os, 'cpu_count', return_value=20), \
+             mock.patch.object(pack_android.subprocess, 'Popen', popen), mock.patch.object(pack_android, 'nso_text_size', lambda src: {'main': 90, 'sdk': 9, 'subsdk0': 1}[src.name]):
+            parts = pack_android.rewrite('py', {m: Path(m) for m in modules}, self.out, 2, mock.Mock(id='0'), reuse='0')
+        self.assertEqual({m for d, m, key in parts}, set(modules))
+        return seen
+
+    def test_rewrite_workers_asked_for(self):
+        self.assertEqual(self.workers('6'), {'main': '5', 'sdk': '1', 'subsdk0': '1'})
+        self.assertEqual(self.workers('1'), {'main': '1', 'sdk': '1', 'subsdk0': '1'})
+
+    def test_rewrite_workers_without_a_number(self):
+        for none in (None, ''): self.assertEqual(self.workers(none), {'main': '6', 'sdk': '6', 'subsdk0': '6'})
+
+    def test_rewrite_workers_no_number(self):
+        for bad in ('0', '-1', 'many'):
+            with self.subTest(bad=bad), self.assertRaisesRegex(pack_android.Error, 'must be a positive integer'): self.workers(bad)
+        self.assertNotIn('pack_android.py', pack_android.REWRITER, 'no pack is rewritten for a change in this script')
+
 
 class Builds(unittest.TestCase):
     def test_every_build_row_counts(self):
