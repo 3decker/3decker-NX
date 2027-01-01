@@ -596,6 +596,7 @@ DM_TEST_WINDOW	diagnostic	`=<window>[#<anything>]` (Android, with `DM_DEVTOOLS=1
 DM_THERMAL_CAP	switch	`0` turns off the thermal cap, which holds the frame step at 30 fps while iOS reports a serious or critical thermal state (on by default)
 DM_THR	diagnostic	`=1` logs each SVC (except `SleepThread`) with its first four arguments, and each `CreateThread` with entry, stack, priority and core
 DM_THRCPU	diagnostic	`=<tsv path>[,<seconds>]` writes each thread's CPU time (100% = one core) and the total every interval (default 10 s); on iOS a relative path is under `Documents`
+DM_THREAD_TICKS_LEGACY	switch	`1` (start, default 0): a Switch 2 game is told its threads' processor time (GetInfo ThreadTickCount) in 19.2 MHz ticks, as before, instead of the 31.25 MHz of its system counter
 DM_TIME	player	`=<YYYY-MM-DDTHH:MM[:SS]>` (Android, System › Time of day) the clock the next game start hands the game: the user clock starts there and advances with the run; `DM_FIXED_TIME` wins
 DM_TIME_OFFSET	player	`=<seconds>` (Android) the user clock runs that far off the host clock, for a game with a day/night cycle; `DM_TIME` and `DM_FIXED_TIME` win
 DM_TOUCH_DOCKED	switch	`0` (read once, default 1) a docked game gets no touches and taps on the picture change nothing, as on a docked Switch; by default a game that reads touches in console mode gets them, and one that takes touch but never reads it there is tried in handheld mode after two taps in a row on the picture (`hle_hid.c` `touch_tapped_at`, `hle_oe.c` `dm_touch_frame`)

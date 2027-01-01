@@ -43,6 +43,7 @@ uint64_t now_ns(void) {
 }
 uint64_t guest_ns(void) { return now_ns(); }
 int dm_detclock_enabled(void) { return 0; }
+int dm_sdk_ounce(void) { return 0; }
 int plat_mem_read(uint64_t addr, void *out, size_t len) {
     struct iovec local = {out, len}, remote = {(void *)(uintptr_t)addr, len};
     return process_vm_readv(getpid(), &local, 1, &remote, 1, 0) == (ssize_t)len ? 0 : -1;

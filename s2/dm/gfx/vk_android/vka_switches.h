@@ -62,6 +62,7 @@
     X(DM_NVN_SHDUMP,             VKS_AT_USE, env, shader, "", 0, "=<dir>: saves programs missing from the shader map as <key>.ctl (control section) and <key>.code, to find the...") \
     X(DM_STEADY_LEGACY,          0, restart, host, "", 0, "1 uses awake seconds since boot for standard steady points and snapshots") \
     X(DM_TEMP,                   VKS_AT_USE, env, host, "", 0, "Temporary storage folder (default $DM_ROOT/run/platform/temp); stand-in system data goes in...") \
+    X(DM_THREAD_TICKS_LEGACY,    0, restart, host, "", 0, "1: a Switch 2 game is told its threads' processor time (GetInfo ThreadTickCount) in 19.2 MHz ticks, as before, instead of the 31.25 MHz of its system counter") \
     X(DM_VK_ADPF,                VKS_AT_USE, restart, perf, "", 0, "0: no ADPF performance hint session (APerformanceHint, vka_perf.c): the replay reports no work durations to...") \
     X(DM_VK_ADPF_EFFICIENT,      0, restart, perf, "", 0, "1: the ADPF session prefers power efficiency (APerformanceHint_setPreferPowerEfficiency, API 35); the launcher passes it under...") \
     X(DM_VK_ADPF_GPU,            1, live, perf, "", 0, "0: ADPF work duration reports leave out the frame's GPU time (with 1 they carry it when the platform has...") \

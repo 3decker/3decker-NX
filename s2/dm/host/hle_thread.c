@@ -1688,9 +1688,12 @@ int svc_thread(int num, uint64_t *regs) {
     if (me) { me->yield_pending = 0; me->hand_epoch++; }   // the handoff is complete: threads this one made runnable no longer hold it
     return r;
 }
+// 3DECKER-NX: in the system counter's ticks (guest_ticks): 19.2 MHz, or 31.25 MHz for a Switch 2 game, which divides by that rate and read 61 % of the time used
+// (after asterwake 2b4c9c8d). DM_THREAD_TICKS_LEGACY=1: 19.2 MHz for every game, as before
 static int64_t thread_cpu_ticks(thr_t *t) {
+    static int legacy = -1; if (legacy < 0) { const char *e = getenv("DM_THREAD_TICKS_LEGACY"); legacy = e && atoi(e); }
     int64_t us = plat_thread_cpu_us(t->mport);
-    return us > 0 ? us * 96 / 5 : 0;
+    return us <= 0 ? 0 : !legacy && dm_sdk_ounce() ? us * 125 / 4 : us * 96 / 5;
 }
 // GetInfo(ThreadTickCount): CPU ticks on the requested guest core, or on every core for UINT64_MAX.
 int64_t dm_thread_ticks(uint32_t h, uint64_t core, uint32_t *res) {

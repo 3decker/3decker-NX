@@ -59,6 +59,7 @@ A notice in place of a 50 us sleep for a thread held in a same-core handoff of a
 Which parked images go first over DM_VK_IMG_PARK_MB, the ones another image was drawn over (s2 vka_tex.c, vka_texlimit.h, test_park_cap.py) after the idea of mkw-recomp PR 468 (AngeloAscheri), MIT
 Timing vkAllocateMemory on the recording thread (s2 vka_hostmem.c, vka_alloctime.h, t_android_hostmem.c) after TheRealBeaw, GPL-3.0-or-later; the table by free memory is ours
 Giving back the last empty image block when the driver refuses memory (s2 vka_imgmem.c, vka_dev.c, test_vka_texture_replay.py) after asterwake 08621433 (Link-248), GPL-3.0
+A Switch 2 game's thread processor time at its counter's rate (s2 hle_thread.c, t_thread_answers.c) after asterwake 2b4c9c8d (Link-248), GPL-3.0
 Prepare's compression level for a Switch 2 game's shaders (s2 PackService.java, test_vk_android_results.py) after asterwake f875e9a2 (Link-248), GPL-3.0: the level only
 The lower screen of Switch 2 games on handhelds other than the AYN Thor (s2 ThorLowerScreen.java, S2Hooks.java, their test) after asterwake #76 (ranger-blue), GPL-3.0
 The Nintendo DS's lower screen on the second display (NdsSecond.java, NdsTwo.java): the idea of melonDS Android (Rafael Caetano), GPL-3.0, no code of it

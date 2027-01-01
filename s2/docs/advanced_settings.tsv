@@ -598,6 +598,7 @@ DM_TEST_WINDOW	developer	Diagnostics			text			both
 DM_THERMAL_CAP	internal	Game			text			both						Mac or iOS only	
 DM_THR	developer	Diagnostics			text			both							
 DM_THRCPU	internal	Diagnostics			text			both						Mac or iOS only	
+DM_THREAD_TICKS_LEGACY	developer	Game			text			both							
 DM_TIME	developer	Game			text			both							
 DM_TIME_OFFSET	developer	Game			text			both							
 DM_TOUCH_DOCKED	developer	Input			text			both							
