@@ -856,6 +856,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         Profile p = Profile.of(titleId());
         return p != null ? p.fpsRestart(fpsModeAtStart, onScreen(selected)) : (selected == FrameRateCaps.GAME_OWNED) != gameOwnedAtStart;
     }
+    /** 3DECKER-NX: whether a pick waits for the next start: fpsRestartRequired, or it starts the game's own code (FrameRateCaps.owned) and this run did not, or the other way round */
+    private boolean capPending(int v) { return fpsRestartRequired(v) || FrameRateCaps.owned(Profile.of(titleId()), v) != gameOwnedAtStart(); }
 
     /**
      * 3DECKER-NX: AutoTune's 40 fps step: a game whose speed does not follow its frame rate (fps_decouple, fps_steps, a frame step) with a host frame limit, on a 120 Hz
@@ -968,7 +970,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         // PEANUTS: a supported update may lack this game's reviewed FPSLocker plan.
         String mainBuild = BuildCheck.builds(pack).get("main");   // PEANUTS
         boolean hasFpsPlan = prof == null || prof.fpsLockerPlanMatches(mainBuild);   // PEANUTS
-        gameOwnedAtStart = !hasFpsPlan || Prefs.limited(id) && fpsModeAtStart == FrameRateCaps.GAME_OWNED;
+        gameOwnedAtStart = !hasFpsPlan || Prefs.limited(id) && FrameRateCaps.owned(prof, fpsModeAtStart);   // 3DECKER-NX: owned: the cap that is the game's own rate too (fps_own_rate)
         if (gameOwnedAtStart) env.add("DM_MAIN_HANDOFF_NOTIFY=0");   // PEANUTS: Game owned runs without the host's timing; the host default (on) is for host-managed pacing
         else if (prof != null && prof.threadTuningMatches(Build.MODEL, mainBuild)) env.add("DM_MAIN_HANDOFF_NOTIFY=1");   // PEANUTS
         if (prof != null && !prof.ueMalloc.isEmpty()) env.add("DM_UE_MALLOC=" + prof.ueMalloc);   // PEANUTS: the profile's ue_malloc rows; the host matches the main build (hle_uemalloc.c)
@@ -2261,7 +2263,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             @Override public int capRunning() {   // SidePanel.refresh's restart test: a pick that needs a restart leaves the start's cap running
                 int v = cap();
                 if (!Prefs.limited(titleId())) return v;
-                boolean pending = fpsRestartRequired(v) || (v == FrameRateCaps.GAME_OWNED) != gameOwnedAtStart();
+                boolean pending = capPending(v);
                 if (!pending) return onScreen(v);   // PEANUTS: a stored 120 on a 60 Hz display runs at 60
                 // the limit the host holds now (fpsCapStatus' fourth: a pick applied live since the start), else the start's
                 String[] f = Native.fpsCapStatus().split(" ");
@@ -2290,12 +2292,14 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
                 if (heldForHeat()) return Prefs.HEAT_TEXT;   // PEANUTS: the thermal cap holds the rate, whatever was picked
                 if (!Prefs.limited(titleId())) return Prefs.ownRate(act, titleId()) ? FrameRateCaps.NO_LIMIT : null;   // 3DECKER-NX: why every choice but Game owned is grey
                 int v = cap();
-                boolean pending = fpsRestartRequired(v) || (v == FrameRateCaps.GAME_OWNED) != gameOwnedAtStart();
+                boolean pending = capPending(v);
                 String restart = pending ? dev.peanuts.ui.Lang.format(act, "Restart the game to apply {}.", dev.peanuts.ui.Lang.any(act, Prefs.paceLabel(v))) + " " : "";   // 3DECKER-NX: each sentence in the app's language
                 // PEANUTS: "Above 60 fps is experimental" only where something above 60 is offered; the display's limit when it greys a cap or holds a stored one lower
                 String high = FrameRateCaps.above60(Prefs.paceOffered(act, titleId())) ? dev.peanuts.ui.Lang.any(act, "Above 60 fps is experimental.") + " " : "";
                 String runs = Prefs.screenRunsNote(act, titleId()), why = Prefs.screenNote(act, titleId());
                 if (fpsVariantMissing) restart = Prefs.FPS_VARIANT_MISSING + " " + restart;   // PEANUTS: the cap's variant is not in the build (Profile.fpsVariant)
+                String closes = FrameRateCaps.mayClose(Profile.of(titleId()), v);   // 3DECKER-NX
+                if (closes != null) restart += dev.peanuts.ui.Lang.any(act, closes) + " ";
                 return restart + (runs != null ? runs + " " : why != null ? why + " " : "") + high + dev.peanuts.ui.Lang.any(act, "Switching to or from Game owned applies on the next start.");
             }
         };
@@ -2339,7 +2343,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
      */
     private void noteCapPick(int v) {
         String id = titleId();
-        boolean limited = Prefs.limited(id), next = limited && (fpsRestartRequired(v) || (v == FrameRateCaps.GAME_OWNED) != gameOwnedAtStart());
+        boolean limited = Prefs.limited(id), next = limited && capPending(v);
         String what = "frame rate cap: " + (limited ? Prefs.paceLabel(v) : v == 0 ? "Game owned" : v + " fps") + " picked while the game runs, "
                 + (next ? "it applies at the next start" : "applied now");
         java.io.File f = new java.io.File(getDataDir(), "shared_prefs/launcher.xml");   // Prefs.of's file

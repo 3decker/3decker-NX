@@ -62,7 +62,7 @@ final class KitRow {
     }
 
     private String row() throws IOException {
-        String[] r = new String[60];
+        String[] r = new String[61];
         Arrays.fill(r, "");
         r[0] = id;
         r[1] = has("name") ? flat(rows("name").get(0)[1]) : id;
@@ -101,6 +101,7 @@ final class KitRow {
         r[53] = one("needs_firmware_fonts") ? "1" : "";
         r[56] = joined("online_play");
         r[59] = first("remake_before").matches("\\d+(\\.\\d+)*") ? first("remake_before") : "";   // 3DECKER-NX
+        r[60] = among("fps_own_rate", "20", "30");   // 3DECKER-NX
         return String.join("\t", r);
     }
 

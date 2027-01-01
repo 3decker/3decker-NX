@@ -1,0 +1,10 @@
+games	01005A20190A6000 0100D010190A8000 0100D2D0190A4000 0100FA10190A0000
+area	crash
+kind	arreglo
+status	en prueba
+tier	todas
+reports	804 827 1855 7883
+es	En Naruto x Boruto Storm Connections, el límite de 30 FPS ahora deja el juego tal como es, sin nuestro cambio de velocidad. Eso puede evitar los cierres durante los combates: es la causa más probable, pero no lo hemos probado en un teléfono. Si eliges 40, 45 o 60, la app avisa de que puede cerrarse.
+pt	Em Naruto x Boruto Storm Connections, o limite de 30 FPS agora deixa o jogo como ele é, sem a nossa mudança de velocidade. Isso pode evitar que ele feche durante as lutas: é a causa mais provável, mas não testamos em um celular. Se você escolher 40, 45 ou 60, o app avisa que ele pode fechar.
+en	In Naruto x Boruto Storm Connections, the 30 fps cap now leaves the game as it is, without our frame rate change. That may prevent the game from closing during fights: it is the most likely cause, but not tested on a phone. If you pick 40, 45 or 60, the app says that it may close.
+source	dm/games/01005A20190A6000/README.md

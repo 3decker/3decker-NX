@@ -64,6 +64,7 @@ public final class Profile {
     boolean code;   // PEANUTS: the profile has a patches.py (build.gradle codeOf): such a game comes only with an APK (Kits.overlay refuses a kit row that would add it)
     boolean kitAdded;   // PEANUTS: a game of the build kit index that the APK's own table (BuildConfig.NX_PROFILES) lacks (Kits.overlay, all)
     public String onlinePlay = "";   // game.tsv online_play (build.gradle onlinePlayOf): "tested ...", another word (offered, not tested yet) or "" (no online play); read by dev.peanuts.online.Nextendo
+    int fpsOwnRate;   // 3DECKER-NX: game.tsv fps_own_rate: the cap that is the game's own rate (it starts as Game owned does, without the code plan), 0 for none
     public String remakeBefore = "";   // 3DECKER-NX: game.tsv remake_before: the app version whose Prepare first makes this game's shaders right (dev.peanuts.build.Prepare.remakeDue)
     boolean androidUntested;   // 3DECKER-NX: build.gradle androidUntestedOf, column 57: the game's note says it was never run on Android
     String openNotes = "";   // 3DECKER-NX: build.gradle openNotesOf, column 58: the note's first open points, ';' between them
@@ -139,8 +140,10 @@ public final class Profile {
         return false;
     }
 
+    /** 3DECKER-NX: whether a saved frame limit starts the game's own code: Game owned (-2), and the cap that is the game's own rate (fps_own_rate: STORM CONNECTIONS' 30) */
+    boolean fpsOwned(int selected) { return selected == -2 || fpsOwnRate > 0 && selected == fpsOwnRate; }
     boolean fpsRestart(int started, int selected) {
-        return (started == -2) != (selected == -2) || !fpsPlan120.isEmpty() && (started == 120) != (selected == 120);
+        return fpsOwned(started) != fpsOwned(selected) || !fpsPlan120.isEmpty() && (started == 120) != (selected == 120);
     }
     // PEANUTS: native timing modes need an engine target as well as a presentation limit.
     boolean usesFpsModeTarget() {
@@ -578,6 +581,7 @@ public final class Profile {
             p.androidUntested = c.length > 57 && c[57].equals("1");   // 3DECKER-NX: the note says it was never run on Android (GameAbout)
             p.openNotes = c.length > 58 ? c[58] : "";   // 3DECKER-NX: the note's "## Open" points (GameAbout)
             p.remakeBefore = c.length > 59 ? c[59] : "";   // 3DECKER-NX: remake_before
+            p.fpsOwnRate = c.length > 60 && c[60].matches("20|30") ? Integer.parseInt(c[60]) : 0;   // 3DECKER-NX: fps_own_rate
             out.add(p);
         }
         return Collections.unmodifiableList(out);

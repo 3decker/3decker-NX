@@ -1092,6 +1092,7 @@ Restart the game to leave Fill.	รีสตาร์ตเกมเพื่อ
 Text size	ขนาดตัวอักษร
 The game runs on behind this panel. Changes apply now, except those marked for the next start, and are kept for this game, except the sections marked All games.	เกมยังทำงานอยู่หลังแผงนี้ การเปลี่ยนมีผลทันที ยกเว้นที่ระบุว่ามีผลในการเริ่มครั้งถัดไป และเก็บไว้สำหรับเกมนี้ ยกเว้นส่วนที่ระบุว่า ทุกเกม
 A frame rate limit does nothing in this game: it sets its own frame rate.	การจำกัดเฟรมเรตไม่มีผลในเกมนี้ เกมนี้เลือกเฟรมเรตของตัวเอง
+In this game it may close during fights. If it does, choose the game's own rate.	ในเกมนี้ เกมอาจปิดตัวระหว่างการต่อสู้ ถ้าเกิดขึ้น ให้เลือก เกมกำหนดเอง
 None of its pictures can be read.	อ่านรูปของมันไม่ได้สักรูป
 Adding such a game again would need Prepare again.	การเพิ่มเกมแบบนี้อีกครั้งจะต้อง เตรียมใหม่
 Build caches	แคชของการเตรียม

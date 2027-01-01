@@ -1091,6 +1091,7 @@ Restart the game to leave Fill.	Reinicia el juego para salir de Llenar.
 Text size	Tamaño del texto
 The game runs on behind this panel. Changes apply now, except those marked for the next start, and are kept for this game, except the sections marked All games.	El juego sigue corriendo detrás de este panel. Los cambios se aplican al momento, salvo los marcados para el próximo inicio, y se guardan para este juego, salvo las secciones marcadas con «Todos los juegos».
 A frame rate limit does nothing in this game: it sets its own frame rate.	El límite de FPS no hace nada en este juego: elige sus propios FPS.
+In this game it may close during fights. If it does, choose the game's own rate.	En este juego puede cerrarse durante los combates. Si pasa, elige «Lo decide el juego».
 None of its pictures can be read.	No se puede leer ninguna de sus imágenes.
 Adding such a game again would need Prepare again.	Agregar un juego así de nuevo necesitaría Preparar de nuevo.
 Build caches	Cachés de preparación
