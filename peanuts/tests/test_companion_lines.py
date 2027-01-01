@@ -97,7 +97,7 @@ class Jvm(unittest.TestCase):
             sec = read('settings/CompanionSection.java')
             part = sec[sec.index('    public static String packageFor('):sec.index('    public static String secondScreen(')]
             put('dev/peanuts/settings/CompanionSection.java', 'package dev.peanuts.settings; import java.io.File; import java.io.IOException; import java.util.List; public final class CompanionSection {\n' + part + '}')
-            files += [JAVA / (n + '.java') for n in ('Catalog', 'CompanionFile', 'CompanionFit', 'CompanionLines', 'CompanionStore', 'Installer')] + [TEST]
+            files += [JAVA / (n + '.java') for n in ('Catalog', 'CompanionFile', 'CompanionFit', 'CompanionLines', 'CompanionStore', 'Installer', 'build/Companions')] + [TEST]
             c = javarun.run(['javac', '-encoding', 'UTF-8', '-cp', str(jar()), '-d', str(d / 'c'), *map(str, files)], capture_output=True, text=True)
             self.assertEqual(c.returncode, 0, c.stdout + c.stderr)
             r = javarun.run(['java', '-cp', str(d / 'c') + os.pathsep + str(jar()), 'dev.peanuts.CompanionLinesJvmTest', str(d / 'work')], capture_output=True, text=True)
@@ -112,7 +112,8 @@ class Wiring(unittest.TestCase):
         step = build[build.index('private void stepCompanion('):build.index('private static String companionStep(')]
         self.assertIn('CompanionGame.of(this, r.titleId).build, false, null)', step)
         self.assertIn('catch (dev.peanuts.Installer.OtherGameVersion e)', step)
-        self.assertIn('Companions.find(Companions.fetch(), r.titleId, root, r.companionPackage)', step)
+        find = step.index('Companions.find(catalog, r.titleId, root, r.companionPackage)')
+        self.assertLess(step.index('dev.peanuts.Installer.settle(root, r.titleId, '), find)   # before the lookup: one left in the other's folder is found as itself
         cat = read('CatalogActivity.java')
         every = cat[cat.index('private void updateAll('):cat.index('private void render()')]
         self.assertIn('CompanionGame.of(this, n.game.titleId).build, false, this)', every)
