@@ -4539,6 +4539,9 @@ Stopped. {} The one that was downloading was not kept.	중지했어요. {} 다�
 Stopping.	중지 중.
 The unsigned kits stay on this phone, unused. Games that built with one need a signed kit: rebuild them. A game only an unsigned kit adds is not supported from the next start of the app.	서명 없는 키트는 이 휴대폰에 남지만 쓰지 않아요. 그 키트로 준비한 게임은 서명된 키트가 필요해요: 다시 준비하세요. 서명 없는 키트만 추가하는 게임은 앱의 다음 실행부터 지원되지 않아요.
 There is no Wi-Fi, and Use mobile data is off, so the build kits wait for Wi-Fi. {}	Wi-Fi가 없고 '모바일 데이터 사용'이 꺼져 있어 준비 키트가 Wi-Fi를 기다려요. {}
+{}: an old test driver. A game closed inside it on an Adreno 735. Better use another driver.	{}: 오래된 테스트용 드라이버예요. Adreno 735에서 게임이 이 드라이버 안에서 종료됐어요. 다른 드라이버를 쓰는 게 좋아요.
+This is an old test driver: on an Adreno 735 a game closed inside it, and preparing the graphics did not finish. For this phone the app suggests {}.	오래된 테스트용 드라이버예요: Adreno 735에서 게임이 이 드라이버 안에서 종료됐고, 그래픽 준비도 끝나지 않았어요. 이 휴대폰에는 앱이 {}을(를) 추천해요.
+This is an old test driver: on an Adreno 735 a game closed inside it, and preparing the graphics did not finish. A newer driver from the list should do better.	오래된 테스트용 드라이버예요: Adreno 735에서 게임이 이 드라이버 안에서 종료됐고, 그래픽 준비도 끝나지 않았어요. 목록의 더 새로운 드라이버가 나을 거예요.
 This GPU driver draws broken on this phone: the picture and the app's own screens can be striped or blink. {} or another driver works.	이 GPU 드라이버는 이 휴대폰에서 깨져서 그려져요: 게임 화면과 앱 화면에 줄무늬가 생기거나 깜빡일 수 있어요. {} 또는 다른 드라이버는 작동해요.
 {} games are in the build queue.	게임 {}개가 준비 대기열에 있어요.
 {} is in the build queue, {}.	{}이(가) 준비 대기열에 있어요, {}.

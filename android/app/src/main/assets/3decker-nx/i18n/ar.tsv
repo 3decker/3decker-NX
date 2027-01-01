@@ -4539,6 +4539,9 @@ Stopped. {} The one that was downloading was not kept.	تم الإيقاف. {} �
 Stopping.	جارٍ الإيقاف.
 The unsigned kits stay on this phone, unused. Games that built with one need a signed kit: rebuild them. A game only an unsigned kit adds is not supported from the next start of the app.	تبقى الحزم غير الموقعة على هذا الهاتف دون استخدام. الألعاب التي جُهزت بواحدة تحتاج إلى حزمة موقعة: أعد تجهيزها. اللعبة التي لا تضيفها إلا حزمة غير موقعة لا تكون مدعومة من تشغيل التطبيق التالي.
 There is no Wi-Fi, and Use mobile data is off, so the build kits wait for Wi-Fi. {}	لا يوجد Wi-Fi، و«استخدام بيانات الهاتف» متوقف، لذا تنتظر حزم التجهيز Wi-Fi. {}
+{}: an old test driver. A game closed inside it on an Adreno 735. Better use another driver.	{}: تعريف تجريبي قديم. أُغلقت لعبة بداخله على Adreno 735. الأفضل استخدام تعريف آخر.
+This is an old test driver: on an Adreno 735 a game closed inside it, and preparing the graphics did not finish. For this phone the app suggests {}.	هذا تعريف تجريبي قديم: على Adreno 735 أُغلقت لعبة بداخله، ولم يكتمل تجهيز الرسومات. لهذا الهاتف يقترح التطبيق {}.
+This is an old test driver: on an Adreno 735 a game closed inside it, and preparing the graphics did not finish. A newer driver from the list should do better.	هذا تعريف تجريبي قديم: على Adreno 735 أُغلقت لعبة بداخله، ولم يكتمل تجهيز الرسومات. من المفترض أن يعمل تعريف أحدث من القائمة بشكل أفضل.
 This GPU driver draws broken on this phone: the picture and the app's own screens can be striped or blink. {} or another driver works.	يرسم تعريف GPU هذا بشكل معطوب على هذا الهاتف: قد تكون الصورة وشاشات التطبيق نفسه مخططة أو وامضة. {} أو تعريف آخر يعمل.
 {} games are in the build queue.	عدد الألعاب في انتظار التجهيز: {}.
 {} is in the build queue, {}.	{} في انتظار التجهيز، {}.

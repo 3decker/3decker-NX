@@ -53,7 +53,7 @@ The game's picture is striped, and the app's own screens (the stats page, the in
 
 This is what a known broken driver build does on some GPUs. When a game starts with such a build, the app asks first: **GPU driver problem**, "This GPU driver draws broken on this phone: the picture and the app's own screens can be striped or blink." The GPU driver lists mark the build too: "draws broken on this phone (striped picture, broken menus). Use another driver."
 
-The one the app knows: **Turnip v27.0.0-R3** on Adreno 7xx GPUs, such as the AYN Thor's Adreno 740. The notice names what works instead: "Turnip 27.0.0-R2 or another driver works."
+The one the app knows with this fault: **Turnip v27.0.0-R3** on Adreno 7xx GPUs, such as the AYN Thor's Adreno 740. The notice names what works instead: "Turnip 27.0.0-R2 or another driver works."
 
 1. Tap **Change driver** and pick another driver ([GPU drivers](../faq/gpu-drivers.md)).
 2. If you see this with a driver the app does not mark, try another driver all the same, and report it with the driver's name and version.

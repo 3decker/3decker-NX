@@ -4644,6 +4644,9 @@ Stopped. {} The one that was downloading was not kept.	Parado. {} O que estava s
 Stopping.	Parando.
 The unsigned kits stay on this phone, unused. Games that built with one need a signed kit: rebuild them. A game only an unsigned kit adds is not supported from the next start of the app.	Os kits sem assinatura ficam neste celular, sem uso. Os jogos preparados com um deles precisam de um kit assinado: prepare-os de novo. Um jogo que só um kit sem assinatura adiciona deixa de ser suportado a partir do próximo início do app.
 There is no Wi-Fi, and Use mobile data is off, so the build kits wait for Wi-Fi. {}	Não há Wi-Fi, e Usar dados móveis está desativado, então os kits de preparação aguardam o Wi-Fi. {}
+{}: an old test driver. A game closed inside it on an Adreno 735. Better use another driver.	{}: um driver de teste antigo. Um jogo fechou dentro dele em uma Adreno 735. Melhor usar outro driver.
+This is an old test driver: on an Adreno 735 a game closed inside it, and preparing the graphics did not finish. For this phone the app suggests {}.	É um driver de teste antigo: em uma Adreno 735 um jogo fechou dentro dele, e a preparação dos gráficos não terminou. Para este celular o app sugere {}.
+This is an old test driver: on an Adreno 735 a game closed inside it, and preparing the graphics did not finish. A newer driver from the list should do better.	É um driver de teste antigo: em uma Adreno 735 um jogo fechou dentro dele, e a preparação dos gráficos não terminou. Um driver mais novo da lista deve ir melhor.
 This GPU driver draws broken on this phone: the picture and the app's own screens can be striped or blink. {} or another driver works.	Este driver de GPU desenha com defeitos neste celular: a imagem e as telas do próprio app podem ficar listradas ou piscar. {} ou outro driver funciona.
 {} games are in the build queue.	Há {} jogos na fila de preparação.
 {} is in the build queue, {}.	{} está na fila de preparação, {}.
