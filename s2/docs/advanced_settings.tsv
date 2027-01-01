@@ -568,6 +568,8 @@ DM_STALL_DUMP	developer	Diagnostics			text			both
 DM_START_IN_HAND	developer	Game			text			both							
 DM_STEADY_LEGACY	developer	Game			text			both							
 DM_SVC	developer	Diagnostics			text			both							
+DM_SVC_FAST	developer	Game			text			both							
+DM_SVC_SPIN_US	developer	Game			text			both							
 DM_SWKBD_UTF8	developer	Game			text			both							
 DM_SYMCHECK	developer	Diagnostics			text			both							
 DM_TBUF_ALIGN	internal	Diagnostics			text			both						Mac or iOS only	

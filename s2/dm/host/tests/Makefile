@@ -70,6 +70,8 @@ run: $(B)/t_android_share $(B)/t_android_used $(B)/t_oodle_stream $(B)/t_languag
 	$(B)/t_handoff_wait
 	$(B)/t_handoff_wait off
 	$(B)/t_handoff_wait look
+	$(B)/t_svc_park
+	$(B)/t_svc_park off
 	$(B)/t_sync_wait
 	$(B)/t_sync_stress
 	$(B)/t_thread_activity
@@ -502,7 +504,7 @@ $(B)/t_counter_gate: t_counter_gate.c ../hle.c ../thread.c ../entry.S ../hle.h .
 $(B)/t_thread_regs: t_thread_regs.c ../entry.S | $(B)
 	$(CLANG) -O1 -Wall -Werror -o $@ t_thread_regs.c ../entry.S
 run: $(B)/t_thread_answers
-run: $(B)/t_handoff_wait
+run: $(B)/t_handoff_wait $(B)/t_svc_park
 run: $(B)/t_sync_wait $(B)/t_sync_stress $(B)/t_thread_activity
 $(B)/t_thread_activity: t_thread_activity.c t_condvar_stub.c ../hle_thread.c ../dm.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -I.. $(GINC) -o $@ t_thread_activity.c t_condvar_stub.c
@@ -512,6 +514,8 @@ $(B)/t_sync_wait: t_sync_wait.c t_condvar_stub.c ../hle_thread.c ../dm.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -I.. $(GINC) -o $@ t_sync_wait.c t_condvar_stub.c
 $(B)/t_handoff_wait: t_handoff_wait.c t_condvar_stub.c ../hle_thread.c ../thread.c ../dm.h $(GAME_H) | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -DDM_TEST_THREAD_ENTER -DDM_TEST_REAL_THREAD -I.. $(GINC) -o $@ t_handoff_wait.c t_condvar_stub.c ../thread.c
+$(B)/t_svc_park: t_svc_park.c t_condvar_stub.c ../hle_thread.c ../svc_park.h ../thread.c ../dm.h $(GAME_H) | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -DDM_TEST_THREAD_ENTER -DDM_TEST_REAL_THREAD -I.. $(GINC) -o $@ t_svc_park.c t_condvar_stub.c ../thread.c
 $(B)/t_thread_answers: t_thread_answers.c t_condvar_stub.c ../hle_thread.c ../thread.c ../dm.h $(GAME_H) | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -DDM_TEST_THREAD_ENTER -DDM_TEST_REAL_THREAD -I.. $(GINC) -o $@ t_thread_answers.c t_condvar_stub.c ../thread.c
 run: $(B)/t_arbitrate_lock
