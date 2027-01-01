@@ -733,13 +733,14 @@ static void stack_place_taken(void) {
 // 3DECKER-NX: dm_guest_low36: a buffer of an SDK 0 game found by its low 36 bits in the open heap, a mapped alias page, a module or this thread's stack, and nowhere else
 static void sdk0_buffers(void) {
     const uint64_t low = (UINT64_C(1) << 36) - 1;
-    uint64_t at = 0, h = (uintptr_t)g_heap; volatile uint8_t local[64]; static uint8_t image[0x1000]; local[0] = 0;
+    uint64_t at = 0, h = (uintptr_t)g_heap; static uint8_t image[0x1000];
+    const uintptr_t local = (uintptr_t)__builtin_frame_address(0);   // not a local variable: AddressSanitizer keeps those off the thread's own stack (t_svc_memory_16k)
     g_nmod = 1; g_mod[0] = (module_t){.base = image, .size = sizeof image};
     assert(dm_guest_low36((h + 0x1000) & low, 0x40, &at) == 0);   // the heap is not open yet
     assert(!resize(0x200000));
     assert(dm_guest_low36((h + 0x1000) & low, 0x40, &at) == 1 && at == h + 0x1000);
     assert(dm_guest_low36((h + 0x1fffe0) & low, 0x40, &at) == 0);   // past its end
-    assert(dm_guest_low36((uintptr_t)local & low, sizeof local, &at) == 1 && at == (uintptr_t)local);
+    assert(dm_guest_low36(local & low, 64, &at) == 1 && at == local);
     assert(dm_guest_low36(((uintptr_t)image + 0x10) & low, 0x10, &at) == 1 && at == (uintptr_t)image + 0x10);
     uint64_t al = (uintptr_t)g_alias + 0x4000;
     assert(dm_guest_low36(al & low, 0x40, &at) == 0);
