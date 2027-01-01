@@ -6280,6 +6280,26 @@
    "area": "app"
   },
   {
+   "id": "2.1.3-contenido-adicional-a-la-vez",
+   "version": "2.1.3",
+   "date": "-",
+   "games": [
+    "*switch1",
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El contenido adicional ya no puede faltar ni salir repetido cuando un juego lo pide desde dos sitios a la vez al arrancar. No lo hemos probado en un teléfono.",
+    "pt": "O conteúdo adicional já não pode faltar nem aparecer repetido quando um jogo o pede de dois lugares ao mesmo tempo ao iniciar. Ainda não testamos em um celular.",
+    "en": "Add-on content can no longer be missing or listed twice when a game asks for it from two places at once as it starts. Not tested on a phone yet."
+   },
+   "area": "consolas"
+  },
+  {
    "id": "2.1.3-botones-switch-2",
    "version": "2.1.3",
    "date": "-",

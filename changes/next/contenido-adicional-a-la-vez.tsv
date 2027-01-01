@@ -1,0 +1,9 @@
+games	*switch1 *switch2
+area	consolas
+kind	arreglo
+status	en prueba
+tier	todas
+es	El contenido adicional ya no puede faltar ni salir repetido cuando un juego lo pide desde dos sitios a la vez al arrancar. No lo hemos probado en un teléfono.
+pt	O conteúdo adicional já não pode faltar nem aparecer repetido quando um jogo o pede de dois lugares ao mesmo tempo ao iniciar. Ainda não testamos em um celular.
+en	Add-on content can no longer be missing or listed twice when a game asks for it from two places at once as it starts. Not tested on a phone yet.
+source	seedds/nxnative 685b7007d6 (Eliran Zach), MIT; t_pctl

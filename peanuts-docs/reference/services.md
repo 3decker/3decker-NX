@@ -419,6 +419,14 @@ Most service calls can be found before they crash, before the first boot or the 
 - **Found on:** Hyrule Warriors: Age of Calamity (1.3.0, `01002B00111A2000`, [peanuts-native#396](https://github.com/igawa6/peanuts-native/issues/396)).
 <!-- PEANUTS end -->
 
+### Two threads ask for the add-on content at the same moment
+
+<!-- PEANUTS: an entry of this fork. -->
+- **Symptom:** owned DLC is missing, or listed twice, in some starts of a game and not in others; the log may have `aoc: reporting` twice.
+- **Cause:** `aoc_load` (`hle_misc.c`) marked the list as read before it read `DM_AOC_DIR`, so a thread that asked meanwhile got part of it, and two that came together both added to it.
+- **Fix:** `pthread_once` reads the folder, in both engines; who asks during the first query waits for its list (nxnative 685b7007d6). Test `t_pctl`.
+- **Found on:** reading the code; no game is known to ask from two threads at once.
+
 ## Input
 
 ### Controller disconnect between style and player lookup
