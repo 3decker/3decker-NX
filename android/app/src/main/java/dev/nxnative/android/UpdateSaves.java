@@ -28,7 +28,7 @@ final class UpdateSaves {
     static final long CAP = 2L << 30;   // 2 GiB
     static final String PREFIX = "saves-", ZIP = ".zip";
 
-    /** A folder to back up, under prefix (ends with /) in the .zip */
+    /** A folder to back up, under prefix (ends with /) in the .zip; or a journal's file, under its name there */
     static final class Source {
         final String prefix;
         final File dir;
@@ -92,19 +92,43 @@ final class UpdateSaves {
         if (!m.matches() || !f.isDirectory()) return false;
         String save = new File(f.getParentFile(), m.group(1)).getPath();
         if (!new File(save).isDirectory()) return false;
-        return "work".equals(m.group(2)) || !new File(save + ".pend1").exists() && !new File(save + ".pend2").exists() && !new File(save + ".restore-set").exists();
+        return "work".equals(m.group(2)) || !journal(save);
     }
 
-    /** Bytes and files of the sources (symbolic links not followed); [0] bytes, [1] files */
+    /** Whether a commit or a restore of the save was left half way, as hle_fs.c's swap_journal_left and restore_left: a device save's restore is told by the main one's set file */
+    private static boolean journal(String save) {
+        for (String s : new String[] {".pend1", ".pend2", ".restore-set"}) if (new File(save + s).exists()) return true;
+        return save.endsWith("_device") && new File(save.substring(0, save.length() - 7) + ".restore-set").exists();
+    }
+
+    /**
+     * Adds a save folder that stands on its own (picked by the player, whatever its name), with the ones beside it that are of the same game (each user's, the device save) and, under a
+     * journal, what that says. False when the folder they are in is there and cannot be listed: some of them may be missing (one that is not there: SaveStore.unreachable)
+     */
+    static boolean add(List<Source> l, String prefix, File save) {
+        File up = save.getAbsoluteFile().getParentFile();
+        File[] around = up == null ? null : up.listFiles();
+        if (around == null) { l.add(new Source(prefix + save.getName() + "/", save)); return up == null || !up.isDirectory(); }
+        Arrays.sort(around);
+        java.util.regex.Pattern own = java.util.regex.Pattern.compile("(" + java.util.regex.Pattern.quote(save.getName()) + "(?:_user_[0-9a-f]{32})?(?:_device)?)(\\.(?:new|re|restore|pend1|pend2|restore-set))?");
+        for (File f : around) {
+            java.util.regex.Matcher m = own.matcher(f.getName());
+            if (!m.matches() || (m.group(2) == null ? !f.isDirectory() : !journal(new File(f.getParentFile(), m.group(1)).getPath()))) continue;
+            l.add(new Source(prefix + f.getName() + (f.isDirectory() ? "/" : ""), f));
+        }
+        return true;
+    }
+
+    /** Bytes and files of the sources (symbolic links not followed); [0] bytes, [1] files, [2] folders that cannot be listed */
     static long[] size(List<Source> sources) {
-        long[] r = new long[2];
-        for (Source s : sources) size(s.dir, r, true);
+        long[] r = new long[3];
+        for (Source s : sources) if (s.dir.isFile()) { r[0] += s.dir.length(); r[1]++; } else size(s.dir, r, true);
         return r;
     }
 
     private static void size(File d, long[] r, boolean top) {
         File[] l = d == null ? null : d.listFiles();
-        if (l == null) return;
+        if (l == null) { if (d != null && d.isDirectory()) r[2]++; return; }
         for (File f : l) {
             if (Files.isSymbolicLink(f.toPath()) || top && working(f)) continue;
             if (f.isDirectory()) size(f, r, false);
@@ -115,7 +139,7 @@ final class UpdateSaves {
     /** Zips the sources into dir/name(version, stamp), then keeps the newest KEEP; cap: the most bytes zipped */
     static Result run(List<Source> sources, File dir, String version, String stamp, long cap, Progress p) {
         long[] sz = size(sources);
-        if (sz[1] == 0) return new Result(Outcome.EMPTY, null, 0, 0, null);
+        if (sz[1] == 0 && sz[2] == 0) return new Result(Outcome.EMPTY, null, 0, 0, null);
         if (sz[0] > cap) return new Result(Outcome.TOO_BIG, null, sz[0], (int) sz[1], null);
         File out = new File(dir, name(version, stamp)), part = new File(dir, out.getName() + ".part");
         try {
@@ -126,7 +150,7 @@ final class UpdateSaves {
             long[] done = new long[2];
             try (ZipOutputStream z = new ZipOutputStream(new FileOutputStream(part))) {
                 byte[] buf = new byte[1 << 16];
-                for (Source s : sources) if (s.dir.isDirectory()) put(z, s.prefix, s.dir, buf, done, sz[0], p, true);
+                for (Source s : sources) if (s.dir.isDirectory()) put(z, s.prefix, s.dir, buf, done, sz[0], p, true); else if (s.dir.isFile()) file(z, s.prefix, s.dir, buf, done, sz[0], p);
                 z.finish();
             }
             if (out.exists() && !out.delete() || !part.renameTo(out)) throw new IOException("cannot name " + out);
@@ -147,16 +171,20 @@ final class UpdateSaves {
         for (File f : l) {
             if (Files.isSymbolicLink(f.toPath()) || top && working(f)) continue;
             if (f.isDirectory()) { put(z, prefix + f.getName() + "/", f, buf, done, total, p, false); continue; }
-            ZipEntry e = new ZipEntry(prefix + f.getName());
-            e.setTime(f.lastModified());
-            z.putNextEntry(e);
-            try (InputStream in = new FileInputStream(f)) {
-                for (int n; (n = in.read(buf)) > 0; ) { z.write(buf, 0, n); done[1] += n; }
-            }
-            z.closeEntry();
-            done[0]++;
-            if (p != null) p.at(done[1], total);
+            file(z, prefix + f.getName(), f, buf, done, total, p);
         }
+    }
+
+    private static void file(ZipOutputStream z, String name, File f, byte[] buf, long[] done, long total, Progress p) throws IOException {
+        ZipEntry e = new ZipEntry(name);
+        e.setTime(f.lastModified());
+        z.putNextEntry(e);
+        try (InputStream in = new FileInputStream(f)) {
+            for (int n; (n = in.read(buf)) > 0; ) { z.write(buf, 0, n); done[1] += n; }
+        }
+        z.closeEntry();
+        done[0]++;
+        if (p != null) p.at(done[1], total);
     }
 
     /** "1.2 GB" etc., as SaveStore.size */

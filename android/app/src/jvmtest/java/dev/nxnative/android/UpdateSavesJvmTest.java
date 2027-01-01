@@ -91,6 +91,22 @@ public final class UpdateSavesJvmTest {
         try (ZipFile z = new ZipFile(r.zip)) { z.stream().filter(e -> !e.isDirectory()).forEach(e -> in.add(e.getName())); }
         check(in.equals(Arrays.asList("s/" + id + "/" + id + ".new/b", "s/" + id + "/a", "s/" + id + ".new.txt", "s/" + id + "_device/a", "s/" + two + "/a", "s/" + two + ".new/a", "s/" + two + ".pend2",
                 "s/" + lone + ".new/a")), "the saves and nothing twice: " + in);
+
+        // a restore left half way: the device save's copy is told by the main save's set file
+        File half = new File(t, "half");
+        for (String n : new String[] {"/a", "_device/d", ".restore/a", "_device.restore/d", ".restore-set"}) write(new File(half, id + n), "1");
+        check(UpdateSaves.size(Arrays.asList(new UpdateSaves.Source("s/", half)))[1] == 5, "all of it goes in");
+
+        // a folder the player picked, whatever its name: with the other users' and the device save beside it, and nothing else of that folder; its journal when one stands
+        File at = new File(t, "card");
+        String user = "_user_0123456789abcdef0123456789abcdef";
+        for (String n : new String[] {"My save/a", "My save.new/a", "My save.work/a", "My save.lock", "My save_device/d", "My save" + user + "/u", "My save" + user + ".new/u", "My save" + user + ".pend2", "My save 2/x", "other.txt"}) write(new File(at, n), "1");
+        List<UpdateSaves.Source> own = new ArrayList<>();
+        check(UpdateSaves.add(own, "f/", new File(at, "My save")), "listed");
+        r = UpdateSaves.run(own, dir, "1.5.7", "20261222-101500", UpdateSaves.CAP, null);
+        List<String> got = new ArrayList<>();
+        try (ZipFile z = new ZipFile(r.zip)) { z.stream().filter(e -> !e.isDirectory()).forEach(e -> got.add(e.getName())); }
+        check(got.equals(Arrays.asList("f/My save/a", "f/My save_device/d", "f/My save" + user + "/u", "f/My save" + user + ".new/u", "f/My save" + user + ".pend2")) && r.files == 5, "the picked folder: " + got);
         System.out.println("ok");
     }
 }
