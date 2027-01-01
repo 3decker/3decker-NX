@@ -57,6 +57,20 @@ int main(void) {
     CHECK(strstr(text, "the last 1 game files read: 0 damaged, 0 not checked") && !strstr(text, "[RED]"), "the ring keeps the newest reads; a file read many times is checked once");
     fs_read_note(1, 0x40, a, 0x1000); dump(x, 3);
     CHECK(strstr(text, "[dm] last reads of game files, the newest first: good.bfres +0x40 0x1000, last.bin +") && strstr(text, " +0 0x1000, last.bin +"), "the newest reads by name and place");
+    // the game stops itself: the file it names, else one it read zeros from
+    for (int i = 0; i < FS_OPENS; i++) g_fsopens[i] = 0;
+    for (int i = 0; i < FS_ZEROS; i++) g_fszeros[i] = 0;
+    #define STOP(said) do { FILE *t = tmpfile(); if (!t) return 2; found = fs_stop_check(said, 1 << 20, info, t); rewind(t); size_t k = fread(text, 1, sizeof text - 1, t); text[k] = 0; fclose(t); printf("%s", text); } while (0)
+    int found; static const char mk11[] = "Error. Please recook: (../Asset/BAD.Bfres)\nUnable to run as the team fourCC code does not match. TeamFourCC 0";
+    STOP(mk11); CHECK(!found && !text[0], "a name of no open file: nothing to say");
+    fs_open_note(2); fs_open_note(1); fs_open_note(4);
+    STOP(mk11); CHECK(found && !strcmp(text, "[dm] [RED] fs: the game file bad.bfres is damaged on this phone: its 63387 bytes do not match the SHA-256 stored with them\n"), "the file it names, whatever the case, and no other");
+    STOP("cannot load good.bfres"); CHECK(!found && strstr(text, "the file it names: as it was imported (its SHA-256 matches)") && !strstr(text, "good"), "a whole file is no damage, and its name stays out");
+    STOP("out of memory"); CHECK(!found && !text[0], "no file named and no zeros read: nothing is checked");
+    uint8_t z[0x1000] = {0}; fs_read_note(1, 0x40, z, sizeof z); fs_read_note(1, 0, a, 0x1000); fs_read_note(1, 0, z, 2); STOP("x"); CHECK(!text[0], "zeros inside a file, or two bytes of them, are no sign");
+    fs_read_note(2, 0, z, 64); STOP("x"); CHECK(found && strstr(text, "the game file bad.bfres is damaged"), "a file that began with zeros is checked");
+    fs_read_note(1, 0, z, 64); fs_read_note(1, 0, z, 64); STOP("x"); CHECK(found && strstr(text, "a file whose first bytes it read as zeros: as it was imported") && strstr(text, "bad.bfres is damaged"), "the same file twice is checked once; a whole one with zeros is told apart");
+    STOP("cannot load good.bfres"); CHECK(!found && !strstr(text, "bad.bfres"), "the named file alone when there is one");
     printf("%d checks, %d failures\n", checks, fails);
     return fails != 0;
 }

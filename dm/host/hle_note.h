@@ -7,6 +7,7 @@
 #include <stdint.h>
 typedef struct hle_note { const char *name; _Atomic uint64_t n, last_ns; _Atomic int listed; struct hle_note *next; } hle_note_t;
 __attribute__((weak)) void hle_note_hit(hle_note_t *e);
+__attribute__((weak)) void hle_note_last(char *out, size_t n);   // the newest of those lines, for fs_stop_say (hle_fs.c)
 __attribute__((weak)) void hle_note_game_line(const char *s, size_t n);   // a line the game logs itself (hle_sdk16.c): the last ones are kept
 __attribute__((weak)) void hle_note_report(void);                         // the player stops the game (hle_oe.c pn_oe_request_exit): the list, once
 #define HLE_NOTE(what) do { static hle_note_t note_ = {.name = what}; if (hle_note_hit) hle_note_hit(&note_); } while (0)

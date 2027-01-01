@@ -20,13 +20,23 @@ void hle_note_hit(hle_note_t *e) {
 #define LINE_MAX_ 200
 static char g_line[LINES][LINE_MAX_]; static uint64_t g_line_ns[LINES]; static unsigned g_nline;
 static pthread_mutex_t g_line_mu = PTHREAD_MUTEX_INITIALIZER;
+static char g_said[4][600]; static unsigned g_nsaid;   // the newest ones again, longer: no line of a report, only what hle_note_last gives the check of the game's files
 void hle_note_game_line(const char *s, size_t n) {
+    size_t m = n < sizeof g_said[0] ? n : sizeof g_said[0] - 1;
     if (n >= LINE_MAX_) { n = LINE_MAX_ - 1; while (n && ((unsigned char)s[n] & 0xc0) == 0x80) n--; }   // never half a character
     uint64_t t = now_ns();
     pthread_mutex_lock(&g_line_mu);
+    char *w = g_said[g_nsaid++ % 4]; memcpy(w, s, m); w[m] = 0;
     unsigned k = g_nline++ % LINES;
     memcpy(g_line[k], s, n); g_line[k][n] = 0; g_line_ns[k] = t;
     for (char *c = g_line[k]; *c; c++) if (*c == '\n' || *c == '\r') *c = ' ';
+    pthread_mutex_unlock(&g_line_mu);
+}
+void hle_note_last(char *out, size_t n) {   // the last four, the newest first. No wait: another thread may have the lock as the game stops
+    if (!n) return;
+    *out = 0; if (pthread_mutex_trylock(&g_line_mu)) return;
+    size_t w = 0;
+    for (unsigned i = 0; i < 4 && i < g_nsaid && w < n; i++) { int k = snprintf(out + w, n - w, "%s\n", g_said[(g_nsaid - 1 - i) % 4]); if (k < 0) break; w += (size_t)k; }
     pthread_mutex_unlock(&g_line_mu);
 }
 void hle_note_report(void) {

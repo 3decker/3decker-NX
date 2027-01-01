@@ -1568,6 +1568,7 @@ HLE_FORCE("_ZN2nn2fs8OpenFileEPNS0_10FileHandleEPKci", "fsp-srv → open(2)", Re
             if (!nup_z_get(m, ent->a, why, sizeof why)) { LOG("[RED] fs %s: cannot decompress it from %s: %s", path, ((nup_aux *)m->aux)->what, why); img_put_ref(si); return RES_FAIL; }
         }
         *out = FH_OUT(IMG_HANDLE(si, gen, k)); fh_note(*out, path, mode);   // Save states: fh_note
+        fs_open_note(IMG_HANDLE(si, gen, k));   // 3DECKER-NX
         fs_container_note(&g_fsmiss, path);
         fslog_img_open(si, k, path);   // DM_FSLOG names image files (fslog_img_open above)
         if (g_flag.fs) LOG("fs open [%.2fs] %s mode=%d → image entry %lld", (now_ns() - g_t0_ns) / 1e9, path, mode, (long long)k);
@@ -1702,6 +1703,12 @@ static int crash_file_info(uint64_t h, int64_t *budget, fs_file_info *f) {
     return 1;
 }
 void fs_crash_reads(const uint64_t *x, int n) { fs_reads_dump(x, n, crash_file_info, plat_mem_read, stderr); }
+// 3DECKER-NX: the game stopped itself (svcBreak or nn::diag abort), on its own thread: once, and 256 MiB at most
+void fs_stop_say(void) {
+    static _Atomic int done; static char said[2400]; if (atomic_exchange(&done, 1)) return;
+    if (hle_note_last) hle_note_last(said, sizeof said);
+    fs_stop_check(said, 256 << 20, crash_file_info, stderr);
+}
 HLE_FORCE("_ZN2nn2fs9WriteFileENS0_10FileHandleElPKvmRKNS0_11WriteOptionE", "fsp-srv → pwrite(2)", Result, h_fs_WriteFile, uint64_t h, int64_t off, const void *buf, size_t sz, const void *opt) { dm_thread_service_request(); h = FH_IN(h);
     if (!h || IMG_H(h)) return RES_FAIL;
     int fd = (int)h & 0xffff; uint16_t token = atomic_load(&g_ftxn[fd]); int txn = token ? token - 1 : -1;
