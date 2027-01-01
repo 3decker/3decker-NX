@@ -1,8 +1,12 @@
 {
  "versions": [
   {
-   "version": "2.1.3",
+   "version": "2.1.4",
    "date": "-"
+  },
+  {
+   "version": "2.1.3",
+   "date": "2026-12-31"
   },
   {
    "version": "2.1.2",
@@ -5057,8 +5061,8 @@
  },
  "entries": [
   {
-   "id": "2.1.3-zombie-army-4-60-fps",
-   "version": "2.1.3",
+   "id": "2.1.4-zombie-army-4-60-fps",
+   "version": "2.1.4",
    "date": "-",
    "games": [
     "01000BF0152FA000"
@@ -5075,9 +5079,334 @@
    }
   },
   {
+   "id": "2.1.4-version-0100e95004038000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100E95004038000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya acepta también la actualización 3.0.1, con su límite de 60 FPS. Si ya lo tenías listo con la versión anterior, sigue igual y no hay que prepararlo otra vez. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Agora aceita também a atualização 3.0.1, com seu limite de 60 FPS. Se você já o tinha pronto com a versão anterior, continua igual e não precisa preparar de novo. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It now takes update 3.0.1 too, with its 60 fps cap. If you already had it ready with the previous version, it stays as it is, with nothing to prepare again. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.4-shovel-knight-dig-partidas-largas",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100B62017E68000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Más espacio de direcciones, para que las partidas largas no terminen en un cierre. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Mais espaço de endereços, para que as partidas longas não acabem em um fechamento. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "More address space, so long sessions do not end in a crash. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.4-psp-cierres",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Cambios en PSP para evitar cierres: imágenes dañadas, datos que el propio juego estropea y el salto en el Nexo de la Atlántida de God of War: Ghost of Sparta. No lo hemos probado en un teléfono.",
+    "pt": "Mudanças no PSP para evitar fechamentos: imagens danificadas, dados que o próprio jogo estraga e o salto no Nexo de Atlântida de God of War: Ghost of Sparta. Ainda não testamos em um celular.",
+    "en": "Changes on PSP to avoid crashes: damaged pictures, data the game itself spoils and the jump in the Nexus of Atlantis of God of War: Ghost of Sparta. Not tested on a phone yet."
+   },
+   "area": "consolas"
+  },
+  {
+   "id": "2.1.4-ps1-memoria-fuera-de-rango",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Cambio en PlayStation para que un disco dañado o modificado no pueda leer ni escribir fuera de la memoria del juego. No lo hemos probado en un teléfono.",
+    "pt": "Mudança no PlayStation para que um disco danificado ou modificado não possa ler nem escrever fora da memória do jogo. Ainda não testamos em um celular.",
+    "en": "Change on PlayStation so that a damaged or modified disc cannot read or write outside the game's memory. Not tested on a phone yet."
+   },
+   "area": "consolas"
+  },
+  {
+   "id": "2.1.4-perfil-ys-memoire-revelations-in-celceta",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "01006E0022D04000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Su autor solo dice que funciona, no en qué teléfono.",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». O autor só diz que funciona, não em qual celular.",
+    "en": "It can now be prepared in the app, with the base version 1.0.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game». Its author says only that it works, not on which phone."
+   },
+   "reports": [
+    520
+   ]
+  },
+  {
+   "id": "2.1.4-perfil-wwe-2k18",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "010009800203E000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.04. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Va a 30 FPS, como en la consola.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.04. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Roda a 30 FPS, como no console.",
+    "en": "It can now be prepared in the app, with update 1.04. We have not tested it on a phone yet: tell us how it goes with «Report this game». It runs at 30 fps, as on the console."
+   },
+   "reports": [
+    1335
+   ]
+  },
+  {
+   "id": "2.1.4-perfil-vampyr",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "01000BD00CE64000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 0.4. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Al cargar, la imagen puede pararse unos segundos, y a 60 FPS el teléfono se calienta mucho.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 0.4. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Ao carregar, a imagem pode parar por alguns segundos, e a 60 FPS o celular esquenta muito.",
+    "en": "It can now be prepared in the app, with update 0.4. We have not tested it on a phone yet: tell us how it goes with «Report this game». Loading can stop the picture for a few seconds, and 60 fps makes the phone very hot."
+   }
+  },
+  {
+   "id": "2.1.4-perfil-sword-art-online-fractured-daydream",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100478018A0E000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.5.0.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Gran parte se juega en línea, y eso la app no lo da.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.5.0.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Boa parte é jogada online, e isso o app não oferece.",
+    "en": "It can now be prepared in the app, with update 1.5.0.0. We have not tested it on a phone yet: tell us how it goes with «Report this game». Much of it is played online, which this app does not give."
+   },
+   "reports": [
+    2278
+   ]
+  },
+  {
+   "id": "2.1.4-perfil-one-piece-pirate-warriors-4-asia",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "010089C00DA6A000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.8.7. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Es la edición asiática. Su autor la jugó en un iPhone; en Android nadie la ha probado, aunque la otra edición que tenemos sí funciona.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.8.7. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». É a edição asiática. O autor jogou em um iPhone; no Android ninguém testou, embora a outra edição que temos funcione.",
+    "en": "It can now be prepared in the app, with update 1.8.7. We have not tested it on a phone yet: tell us how it goes with «Report this game». This is the Asian release. Its author played it on an iPhone; nobody has tried it on Android, where the other release we have does play."
+   },
+   "reports": [
+    1289
+   ]
+  },
+  {
+   "id": "2.1.4-perfil-metal-gear-solid-2-sons-of-liberty",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100A4301AA0C001"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 2.1.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Es parte de una colección: ábrelo desde la primera pantalla de la colección, que le dice en qué idioma va.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 2.1.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Faz parte de uma coleção: abra-o na primeira tela da coleção, que informa o idioma.",
+    "en": "It can now be prepared in the app, with update 2.1.0. We have not tested it on a phone yet: tell us how it goes with «Report this game». It is part of a collection: start it from the collection's first screen, which tells it its language."
+   }
+  },
+  {
+   "id": "2.1.4-perfil-eiyuden-chronicle-hundred-heroes",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100ED9018F3E000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.7. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Puede dar tirones cortos, y a 60 FPS el teléfono se calienta: empieza a 30.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.7. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Pode dar pequenos engasgos, e a 60 FPS o celular esquenta: comece a 30.",
+    "en": "It can now be prepared in the app, with update 1.0.7. We have not tested it on a phone yet: tell us how it goes with «Report this game». Short hitches are expected, and 60 fps makes the phone hot: start at 30."
+   },
+   "reports": [
+    816
+   ]
+  },
+  {
+   "id": "2.1.4-marvel-ultimate-alliance-3-preparar",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "010060700AC50000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Prepararlo ya no debería detenerse porque faltan 50 shaders: son shaders que no están en los archivos del juego. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "O preparo não deve mais parar porque faltam 50 shaders: são shaders que não estão nos arquivos do jogo. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "Preparing it should no longer stop because 50 shaders are missing: those shaders are in none of the game's files. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    1690,
+    1881,
+    2476
+   ]
+  },
+  {
+   "id": "2.1.4-lis-double-exposure-arranque",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100B2301F4A8000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Cambios para que no se cierre al arrancar, y para que la primera foto con la cámara de Max no salga negra. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Mudanças para não fechar ao iniciar, e para a primeira foto com a câmera da Max não sair preta. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "Changes so it does not close while starting, and so the first photo taken with Max's camera does not come out black. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    7125
+   ]
+  },
+  {
+   "id": "2.1.4-ds-raiz-cuadrada",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Corregida una cuenta de Nintendo DS: la raíz cuadrada de números muy grandes salía mal, y un juego que la use podía calcular mal posiciones o distancias. No lo hemos probado en un teléfono.",
+    "pt": "Corrigida uma conta do Nintendo DS: a raiz quadrada de números muito grandes saía errada, e um jogo que a use podia calcular mal posições ou distâncias. Ainda não testamos em um celular.",
+    "en": "Fixed a Nintendo DS sum: the square root of very large numbers came out wrong, so a game using it could get positions or distances wrong. Not tested on a phone yet."
+   },
+   "area": "consolas"
+  },
+  {
+   "id": "2.1.4-dreamcast-estado-danado",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Cambio en Dreamcast para que un estado guardado dañado se rechace sin cerrar el juego. No lo hemos probado en un teléfono.",
+    "pt": "Mudança no Dreamcast para que um estado salvo danificado seja recusado sem fechar o jogo. Ainda não testamos em um celular.",
+    "en": "Change on Dreamcast so that a damaged save state is refused without closing the game. Not tested on a phone yet."
+   },
+   "area": "consolas"
+  },
+  {
+   "id": "2.1.4-bomberman-r2-partidas-largas",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100B87017D94000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Más espacio de direcciones para las partidas largas, y menos tirones cortos cuando el juego libera memoria. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Mais espaço de endereços para as partidas longas, e menos engasgos curtos quando o jogo libera memória. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "More address space for long sessions, and fewer short hitches when the game frees memory. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.4-arceus-titulo-y-fabricar",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "01001F5010DFA000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Con un límite de FPS elegido, el juego podía congelarse al rato, el botón A a veces no hacía nada en la pantalla de título y fabricar objetos podía no terminar nunca. Volvemos al ajuste de tiempos anterior, que no se congela, sin preparar los shaders otra vez. A cambio, a 60 FPS los lanzamientos, los diálogos y algunas escenas van más rápido que a 30: con «Lo decide el juego» todo va a su ritmo. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Com um limite de FPS escolhido, o jogo podia congelar depois de um tempo, o botão A às vezes não fazia nada na tela de título e fabricar itens podia nunca terminar. Voltamos ao ajuste de tempos anterior, que não congela, sem preparar os shaders de novo. Em troca, a 60 FPS os arremessos, os diálogos e algumas cenas ficam mais rápidos que a 30: com «O jogo decide» tudo segue no seu ritmo. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "With a frame rate cap selected, the game could freeze after a while, A sometimes did nothing on the title screen and crafting could never finish. We went back to the earlier timing, which does not freeze, with no shaders to prepare again. In exchange, at 60 FPS throws, dialogue and some scenes run faster than at 30: with «Game owned» everything keeps its pace. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
    "id": "2.1.3-world-war-z-mundo-blanco",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "010099F013898000"
    ],
@@ -5099,7 +5428,7 @@
   {
    "id": "2.1.3-wiiu-fallos-sueltos",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -5116,7 +5445,7 @@
   {
    "id": "2.1.3-vibracion-cambio-modo",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "*switch1"
    ],
@@ -5133,27 +5462,9 @@
    "area": "controles"
   },
   {
-   "id": "2.1.3-version-0100e95004038000",
-   "version": "2.1.3",
-   "date": "-",
-   "games": [
-    "0100E95004038000"
-   ],
-   "kind": "arreglo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya acepta también la actualización 3.0.1, con su límite de 60 FPS. Si ya lo tenías listo con la versión anterior, sigue igual y no hay que prepararlo otra vez. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Agora aceita também a atualização 3.0.1, com seu limite de 60 FPS. Se você já o tinha pronto com a versão anterior, continua igual e não precisa preparar de novo. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "It now takes update 3.0.1 too, with its 60 fps cap. If you already had it ready with the previous version, it stays as it is, with nothing to prepare again. We have not tested it on a phone: tell us how it goes with «Report this game»."
-   }
-  },
-  {
    "id": "2.1.3-texturas-escritas-a-tiempo",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "*switch1",
     "*switch2"
@@ -5173,7 +5484,7 @@
   {
    "id": "2.1.3-textos-traducidos",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5190,7 +5501,7 @@
   {
    "id": "2.1.3-switch-2-reintentar-shaders",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "*switch2"
    ],
@@ -5209,7 +5520,7 @@
   {
    "id": "2.1.3-sparking-zero-velocidad-normal",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "010035F022078000"
    ],
@@ -5228,7 +5539,7 @@
   {
    "id": "2.1.3-sonido-pila-pequena",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -5245,7 +5556,7 @@
   {
    "id": "2.1.3-sonido-colgado",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5262,7 +5573,7 @@
   {
    "id": "2.1.3-sombreadores-no-leidos",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -5279,7 +5590,7 @@
   {
    "id": "2.1.3-sin-memoria-probar-igualmente",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -5294,27 +5605,9 @@
    "area": "app"
   },
   {
-   "id": "2.1.3-shovel-knight-dig-partidas-largas",
-   "version": "2.1.3",
-   "date": "-",
-   "games": [
-    "0100B62017E68000"
-   ],
-   "kind": "estabilidad",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Más espacio de direcciones, para que las partidas largas no terminen en un cierre. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Mais espaço de endereços, para que as partidas longas não acabem em um fechamento. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "More address space, so long sessions do not end in a crash. We have not tested it on a phone: tell us how it goes with «Report this game»."
-   }
-  },
-  {
    "id": "2.1.3-sensores-fuera-de-imagen",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "*switch1"
    ],
@@ -5333,7 +5626,7 @@
   {
    "id": "2.1.3-rune-factory-4-no-arrancaba",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "010051D00E3A4000"
    ],
@@ -5352,7 +5645,7 @@
   {
    "id": "2.1.3-revision-shaders-motivo-switch-2",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "*switch2"
    ],
@@ -5374,7 +5667,7 @@
   {
    "id": "2.1.3-reporte-archivo-que-falta",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5392,43 +5685,9 @@
    ]
   },
   {
-   "id": "2.1.3-psp-cierres",
-   "version": "2.1.3",
-   "date": "-",
-   "games": [],
-   "kind": "estabilidad",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Cambios en PSP para evitar cierres: imágenes dañadas, datos que el propio juego estropea y el salto en el Nexo de la Atlántida de God of War: Ghost of Sparta. No lo hemos probado en un teléfono.",
-    "pt": "Mudanças no PSP para evitar fechamentos: imagens danificadas, dados que o próprio jogo estraga e o salto no Nexo de Atlântida de God of War: Ghost of Sparta. Ainda não testamos em um celular.",
-    "en": "Changes on PSP to avoid crashes: damaged pictures, data the game itself spoils and the jump in the Nexus of Atlantis of God of War: Ghost of Sparta. Not tested on a phone yet."
-   },
-   "area": "consolas"
-  },
-  {
-   "id": "2.1.3-ps1-memoria-fuera-de-rango",
-   "version": "2.1.3",
-   "date": "-",
-   "games": [],
-   "kind": "estabilidad",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Cambio en PlayStation para que un disco dañado o modificado no pueda leer ni escribir fuera de la memoria del juego. No lo hemos probado en un teléfono.",
-    "pt": "Mudança no PlayStation para que um disco danificado ou modificado não possa ler nem escrever fora da memória do jogo. Ainda não testamos em um celular.",
-    "en": "Change on PlayStation so that a damaged or modified disc cannot read or write outside the game's memory. Not tested on a phone yet."
-   },
-   "area": "consolas"
-  },
-  {
    "id": "2.1.3-preparar-descomprime-optimizado",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "*switch1"
    ],
@@ -5447,7 +5706,7 @@
   {
    "id": "2.1.3-preparar-con-poca-memoria",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "*switch2"
    ],
@@ -5465,30 +5724,9 @@
    "area": "app"
   },
   {
-   "id": "2.1.3-perfil-ys-memoire-revelations-in-celceta",
-   "version": "2.1.3",
-   "date": "-",
-   "games": [
-    "01006E0022D04000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la versión base 1.0.0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Su autor solo dice que funciona, no en qué teléfono.",
-    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». O autor só diz que funciona, não em qual celular.",
-    "en": "It can now be prepared in the app, with the base version 1.0.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game». Its author says only that it works, not on which phone."
-   },
-   "reports": [
-    520
-   ]
-  },
-  {
    "id": "2.1.3-perfil-yakuza-kiwami-2-ns2",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "04007D1024268000"
    ],
@@ -5505,30 +5743,9 @@
    "area": "consolas"
   },
   {
-   "id": "2.1.3-perfil-wwe-2k18",
-   "version": "2.1.3",
-   "date": "-",
-   "games": [
-    "010009800203E000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la actualización 1.04. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Va a 30 FPS, como en la consola.",
-    "pt": "Já pode ser preparado pelo app, com a atualização 1.04. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Roda a 30 FPS, como no console.",
-    "en": "It can now be prepared in the app, with update 1.04. We have not tested it on a phone yet: tell us how it goes with «Report this game». It runs at 30 fps, as on the console."
-   },
-   "reports": [
-    1335
-   ]
-  },
-  {
    "id": "2.1.3-perfil-wolfenstein-youngblood",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "01003BD00CAAE000"
    ],
@@ -5546,7 +5763,7 @@
   {
    "id": "2.1.3-perfil-warhammer-40-000-mechanicus",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "0100C6000EEA8000"
    ],
@@ -5564,7 +5781,7 @@
   {
    "id": "2.1.3-perfil-virtua-fighter-5-r-e-v-o-world-stage-ns2",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "0400322024480000"
    ],
@@ -5581,27 +5798,9 @@
    "area": "consolas"
   },
   {
-   "id": "2.1.3-perfil-vampyr",
-   "version": "2.1.3",
-   "date": "-",
-   "games": [
-    "01000BD00CE64000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la actualización 0.4. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Al cargar, la imagen puede pararse unos segundos, y a 60 FPS el teléfono se calienta mucho.",
-    "pt": "Já pode ser preparado pelo app, com a atualização 0.4. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Ao carregar, a imagem pode parar por alguns segundos, e a 60 FPS o celular esquenta muito.",
-    "en": "It can now be prepared in the app, with update 0.4. We have not tested it on a phone yet: tell us how it goes with «Report this game». Loading can stop the picture for a few seconds, and 60 fps makes the phone very hot."
-   }
-  },
-  {
    "id": "2.1.3-perfil-turok-2-seeds-of-evil",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "0100CDC00D8D6000"
    ],
@@ -5619,7 +5818,7 @@
   {
    "id": "2.1.3-perfil-turok",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "010085500D5F6000"
    ],
@@ -5637,7 +5836,7 @@
   {
    "id": "2.1.3-perfil-turbo-overkill",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "0100D1A01D7BA000"
    ],
@@ -5655,7 +5854,7 @@
   {
    "id": "2.1.3-perfil-the-mummy-demastered",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "0100496004194000"
    ],
@@ -5671,30 +5870,9 @@
    }
   },
   {
-   "id": "2.1.3-perfil-sword-art-online-fractured-daydream",
-   "version": "2.1.3",
-   "date": "-",
-   "games": [
-    "0100478018A0E000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la actualización 1.5.0.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Gran parte se juega en línea, y eso la app no lo da.",
-    "pt": "Já pode ser preparado pelo app, com a atualização 1.5.0.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Boa parte é jogada online, e isso o app não oferece.",
-    "en": "It can now be prepared in the app, with update 1.5.0.0. We have not tested it on a phone yet: tell us how it goes with «Report this game». Much of it is played online, which this app does not give."
-   },
-   "reports": [
-    2278
-   ]
-  },
-  {
    "id": "2.1.3-perfil-sunless-sea-zubmariner-edition",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "01005A700ECF8000"
    ],
@@ -5712,7 +5890,7 @@
   {
    "id": "2.1.3-perfil-star-wars-dark-forces-remaster",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "010082501B6E4000"
    ],
@@ -5730,7 +5908,7 @@
   {
    "id": "2.1.3-perfil-skul-the-hero-slayer",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "0100ACF013E9A000"
    ],
@@ -5748,7 +5926,7 @@
   {
    "id": "2.1.3-perfil-shadow-labyrinth",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "0100B4001E0E6000"
    ],
@@ -5766,7 +5944,7 @@
   {
    "id": "2.1.3-perfil-sam-max-save-the-world",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "0100CD301354E000"
    ],
@@ -5784,7 +5962,7 @@
   {
    "id": "2.1.3-perfil-roguebook",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "0100A4B012D72000"
    ],
@@ -5802,7 +5980,7 @@
   {
    "id": "2.1.3-perfil-quake-ii",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "010048F0195E8000"
    ],
@@ -5820,7 +5998,7 @@
   {
    "id": "2.1.3-perfil-prodeus",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "0100C3A017834000"
    ],
@@ -5838,7 +6016,7 @@
   {
    "id": "2.1.3-perfil-peglin",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "01000A101E9DA000"
    ],
@@ -5856,7 +6034,7 @@
   {
    "id": "2.1.3-perfil-pac-man-world-2-re-pac",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "0100C2801CFB8000"
    ],
@@ -5872,30 +6050,9 @@
    }
   },
   {
-   "id": "2.1.3-perfil-one-piece-pirate-warriors-4-asia",
-   "version": "2.1.3",
-   "date": "-",
-   "games": [
-    "010089C00DA6A000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la actualización 1.8.7. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Es la edición asiática. Su autor la jugó en un iPhone; en Android nadie la ha probado, aunque la otra edición que tenemos sí funciona.",
-    "pt": "Já pode ser preparado pelo app, com a atualização 1.8.7. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». É a edição asiática. O autor jogou em um iPhone; no Android ninguém testou, embora a outra edição que temos funcione.",
-    "en": "It can now be prepared in the app, with update 1.8.7. We have not tested it on a phone yet: tell us how it goes with «Report this game». This is the Asian release. Its author played it on an iPhone; nobody has tried it on Android, where the other release we have does play."
-   },
-   "reports": [
-    1289
-   ]
-  },
-  {
    "id": "2.1.3-perfil-neverawake",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "0100DA30189CA000"
    ],
@@ -5913,7 +6070,7 @@
   {
    "id": "2.1.3-perfil-mouthwashing",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "0100434022E6A000"
    ],
@@ -5929,27 +6086,9 @@
    }
   },
   {
-   "id": "2.1.3-perfil-metal-gear-solid-2-sons-of-liberty",
-   "version": "2.1.3",
-   "date": "-",
-   "games": [
-    "0100A4301AA0C001"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la actualización 2.1.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Es parte de una colección: ábrelo desde la primera pantalla de la colección, que le dice en qué idioma va.",
-    "pt": "Já pode ser preparado pelo app, com a atualização 2.1.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Faz parte de uma coleção: abra-o na primeira tela da coleção, que informa o idioma.",
-    "en": "It can now be prepared in the app, with update 2.1.0. We have not tested it on a phone yet: tell us how it goes with «Report this game». It is part of a collection: start it from the collection's first screen, which tells it its language."
-   }
-  },
-  {
    "id": "2.1.3-perfil-life-is-strange-true-colors",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "0100500012AB4000"
    ],
@@ -5967,7 +6106,7 @@
   {
    "id": "2.1.3-perfil-lego-jurassic-world",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "01001C100E772000"
    ],
@@ -5985,7 +6124,7 @@
   {
    "id": "2.1.3-perfil-i-am-an-airtraffic-controller-airport-hero-haneda-allstars",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "01002EE01BAE0000"
    ],
@@ -6001,30 +6140,9 @@
    }
   },
   {
-   "id": "2.1.3-perfil-eiyuden-chronicle-hundred-heroes",
-   "version": "2.1.3",
-   "date": "-",
-   "games": [
-    "0100ED9018F3E000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la actualización 1.0.7. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Puede dar tirones cortos, y a 60 FPS el teléfono se calienta: empieza a 30.",
-    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.7. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Pode dar pequenos engasgos, e a 60 FPS o celular esquenta: comece a 30.",
-    "en": "It can now be prepared in the app, with update 1.0.7. We have not tested it on a phone yet: tell us how it goes with «Report this game». Short hitches are expected, and 60 fps makes the phone hot: start at 30."
-   },
-   "reports": [
-    816
-   ]
-  },
-  {
    "id": "2.1.3-perfil-clubhouse-games-51-worldwide-classics-ns2",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "040047700D540000"
    ],
@@ -6043,7 +6161,7 @@
   {
    "id": "2.1.3-perfil-carrion",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "0100B1600E9AE000"
    ],
@@ -6061,7 +6179,7 @@
   {
    "id": "2.1.3-perfil-bzzzt",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "010091201A3F2000"
    ],
@@ -6079,7 +6197,7 @@
   {
    "id": "2.1.3-perfil-assault-android-cactus",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "0100DF200B24C000"
    ],
@@ -6097,7 +6215,7 @@
   {
    "id": "2.1.3-perfil-anomaly-agent",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "010004401BFDE000"
    ],
@@ -6115,7 +6233,7 @@
   {
    "id": "2.1.3-partida-solo-lectura",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "*switch1"
    ],
@@ -6134,7 +6252,7 @@
   {
    "id": "2.1.3-outlast-preparar",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "01008D4007A1E000",
     "0100DE70085E8000"
@@ -6161,7 +6279,7 @@
   {
    "id": "2.1.3-motogp-24-no-arrancaba",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "010040401D564000"
    ],
@@ -6180,7 +6298,7 @@
   {
    "id": "2.1.3-mortal-kombat-1-escenas",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "01006560184E6000"
    ],
@@ -6198,7 +6316,7 @@
   {
    "id": "2.1.3-mortal-kombat-1-30-fps",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "01006560184E6000"
    ],
@@ -6215,32 +6333,9 @@
    }
   },
   {
-   "id": "2.1.3-marvel-ultimate-alliance-3-preparar",
-   "version": "2.1.3",
-   "date": "-",
-   "games": [
-    "010060700AC50000"
-   ],
-   "kind": "arreglo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Prepararlo ya no debería detenerse porque faltan 50 shaders: son shaders que no están en los archivos del juego. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "O preparo não deve mais parar porque faltam 50 shaders: são shaders que não estão nos arquivos do jogo. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "Preparing it should no longer stop because 50 shaders are missing: those shaders are in none of the game's files. We have not tested it on a phone: tell us how it goes with «Report this game»."
-   },
-   "reports": [
-    1690,
-    1881,
-    2476
-   ]
-  },
-  {
    "id": "2.1.3-marvel-ultimate-alliance-3-30-fps",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "010060700AC50000"
    ],
@@ -6259,7 +6354,7 @@
   {
    "id": "2.1.3-mario-kart-world-30-fps",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "0400C3F00006E000"
    ],
@@ -6278,7 +6373,7 @@
   {
    "id": "2.1.3-mali-texturas-sin-push",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [],
    "kind": "gráficos",
    "status": "en prueba",
@@ -6296,7 +6391,7 @@
   {
    "id": "2.1.3-mali-cierres-al-preparar",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -6314,7 +6409,7 @@
   {
    "id": "2.1.3-luz-ambiente-negra-primera-vez",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [],
    "kind": "gráficos",
    "status": "en prueba",
@@ -6331,7 +6426,7 @@
   {
    "id": "2.1.3-luigi-2-sonido-memoria",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "010048701995E000"
    ],
@@ -6348,30 +6443,9 @@
    "area": "sonido"
   },
   {
-   "id": "2.1.3-lis-double-exposure-arranque",
-   "version": "2.1.3",
-   "date": "-",
-   "games": [
-    "0100B2301F4A8000"
-   ],
-   "kind": "arreglo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Cambios para que no se cierre al arrancar, y para que la primera foto con la cámara de Max no salga negra. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Mudanças para não fechar ao iniciar, e para a primeira foto com a câmera da Max não sair preta. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "Changes so it does not close while starting, and so the first photo taken with Max's camera does not come out black. We have not tested it on a phone: tell us how it goes with «Report this game»."
-   },
-   "reports": [
-    7125
-   ]
-  },
-  {
    "id": "2.1.3-limite-fps-sin-efecto",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "01001C8016B4E000"
    ],
@@ -6394,7 +6468,7 @@
   {
    "id": "2.1.3-lanzadores-comillas",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -6411,7 +6485,7 @@
   {
    "id": "2.1.3-kits-peanuts",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -6428,7 +6502,7 @@
   {
    "id": "2.1.3-jump-force-velocidad-normal",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "0100183010F12000"
    ],
@@ -6445,43 +6519,9 @@
    }
   },
   {
-   "id": "2.1.3-ds-raiz-cuadrada",
-   "version": "2.1.3",
-   "date": "-",
-   "games": [],
-   "kind": "arreglo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Corregida una cuenta de Nintendo DS: la raíz cuadrada de números muy grandes salía mal, y un juego que la use podía calcular mal posiciones o distancias. No lo hemos probado en un teléfono.",
-    "pt": "Corrigida uma conta do Nintendo DS: a raiz quadrada de números muito grandes saía errada, e um jogo que a use podia calcular mal posições ou distâncias. Ainda não testamos em um celular.",
-    "en": "Fixed a Nintendo DS sum: the square root of very large numbers came out wrong, so a game using it could get positions or distances wrong. Not tested on a phone yet."
-   },
-   "area": "consolas"
-  },
-  {
-   "id": "2.1.3-dreamcast-estado-danado",
-   "version": "2.1.3",
-   "date": "-",
-   "games": [],
-   "kind": "estabilidad",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Cambio en Dreamcast para que un estado guardado dañado se rechace sin cerrar el juego. No lo hemos probado en un teléfono.",
-    "pt": "Mudança no Dreamcast para que um estado salvo danificado seja recusado sem fechar o jogo. Ainda não testamos em um celular.",
-    "en": "Change on Dreamcast so that a damaged save state is refused without closing the game. Not tested on a phone yet."
-   },
-   "area": "consolas"
-  },
-  {
    "id": "2.1.3-discos-cierre-de-archivo",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -6498,7 +6538,7 @@
   {
    "id": "2.1.3-demon-slayer-2-powervr",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "0100AD80208A8000"
    ],
@@ -6520,7 +6560,7 @@
   {
    "id": "2.1.3-copias-de-texturas",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "*switch1"
    ],
@@ -6539,7 +6579,7 @@
   {
    "id": "2.1.3-botones-switch-2",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "*switch2"
    ],
@@ -6556,27 +6596,9 @@
    "area": "controles"
   },
   {
-   "id": "2.1.3-bomberman-r2-partidas-largas",
-   "version": "2.1.3",
-   "date": "-",
-   "games": [
-    "0100B87017D94000"
-   ],
-   "kind": "estabilidad",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Más espacio de direcciones para las partidas largas, y menos tirones cortos cuando el juego libera memoria. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Mais espaço de endereços para as partidas longas, e menos engasgos curtos quando o jogo libera memória. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "More address space for long sessions, and fewer short hitches when the game frees memory. We have not tested it on a phone: tell us how it goes with «Report this game»."
-   }
-  },
-  {
    "id": "2.1.3-batman-arkham-preparar",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "0100E870163CA000",
     "01003F00163CE000"
@@ -6605,7 +6627,7 @@
   {
    "id": "2.1.3-aviso-juego-cerrado",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -6622,7 +6644,7 @@
   {
    "id": "2.1.3-aviso-iniciando-switch-2",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "*switch2"
    ],
@@ -6644,7 +6666,7 @@
   {
    "id": "2.1.3-avatar-legends-no-abria",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "0100CBB027BA4000"
    ],
@@ -6661,27 +6683,9 @@
    "area": "crash"
   },
   {
-   "id": "2.1.3-arceus-titulo-y-fabricar",
-   "version": "2.1.3",
-   "date": "-",
-   "games": [
-    "01001F5010DFA000"
-   ],
-   "kind": "arreglo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Con un límite de FPS elegido, el juego podía congelarse al rato, el botón A a veces no hacía nada en la pantalla de título y fabricar objetos podía no terminar nunca. Volvemos al ajuste de tiempos anterior, que no se congela, sin preparar los shaders otra vez. A cambio, a 60 FPS los lanzamientos, los diálogos y algunas escenas van más rápido que a 30: con «Lo decide el juego» todo va a su ritmo. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Com um limite de FPS escolhido, o jogo podia congelar depois de um tempo, o botão A às vezes não fazia nada na tela de título e fabricar itens podia nunca terminar. Voltamos ao ajuste de tempos anterior, que não congela, sem preparar os shaders de novo. Em troca, a 60 FPS os arremessos, os diálogos e algumas cenas ficam mais rápidos que a 30: com «O jogo decide» tudo segue no seu ritmo. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "With a frame rate cap selected, the game could freeze after a while, A sometimes did nothing on the title screen and crafting could never finish. We went back to the earlier timing, which does not freeze, with no shaders to prepare again. In exchange, at 60 FPS throws, dialogue and some scenes run faster than at 30: with «Game owned» everything keeps its pace. We have not tested it on a phone: tell us how it goes with «Report this game»."
-   }
-  },
-  {
    "id": "2.1.3-apoyar-el-proyecto-213",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -6698,7 +6702,7 @@
   {
    "id": "2.1.3-aot-2-pantalla-negra",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "0100F6C00641C000"
    ],
@@ -6722,7 +6726,7 @@
   {
    "id": "2.1.3-android12-driver-vulkan13",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -6739,7 +6743,7 @@
   {
    "id": "2.1.3-adreno-8-turnip-cierres",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [
     "*switch2"
    ],
@@ -6759,7 +6763,7 @@
   {
    "id": "2.1.3-actualizacion-rapida-repetida",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -6779,7 +6783,7 @@
   {
    "id": "2.1.3-3ds-cuelgue-y-pausa",
    "version": "2.1.3",
-   "date": "-",
+   "date": "2026-12-31",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",

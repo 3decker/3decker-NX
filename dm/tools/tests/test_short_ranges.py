@@ -59,7 +59,7 @@ class ShortRanges(unittest.TestCase):
 
     def test_the_games_whose_copy_mode_joins(self):
         on = {p.parent.name for p in (REPO / 'dm/games').glob('*/game.tsv') if re.search(r'^mali_copy_join\ton$', p.read_text(encoding='utf-8'), re.M)}
-        self.assertEqual(on, {'01008FE00E2F6000', '010055D009F78000', '01004D300C5AE000'})   # those with reports it explains
+        self.assertEqual(on, {'01008FE00E2F6000', '010055D009F78000', '01004D300C5AE000', '010089C00DA6A000'})   # those with reports it explains, and the Asian release of the first
         for gid, want in (('01008FE00E2F6000', '1'), ('010085500130A000', '0')):
             with tempfile.TemporaryDirectory() as t:
                 h = Path(t) / 'game.h'

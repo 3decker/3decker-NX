@@ -96,6 +96,7 @@ OWNED_BEFORE = {
     '0100EB60159E4000',   # 3DECKER-NX: Aeterna Noctis, its profile's own fps rows (peanuts-native #1017); not run here
     '010070D009FEC000',   # 3DECKER-NX: LEGO DC Super-Villains, from peanuts-native #1632, which added it to this list too; not run here
     '0100F0C011A68000',   # 3DECKER-NX: Tales from the Borderlands, from upstream PR #3509 (9474c864b), fps_limit_present without fps_limit; not run here
+    '0100ED9018F3E000',   # 3DECKER-NX: Eiyuden Chronicle: Hundred Heroes, its author's own fps rows; not run here
 }
 
 
