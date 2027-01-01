@@ -10,7 +10,6 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.content.pm.ServiceInfo;
 import android.os.BatteryManager;
 import android.os.Handler;
 import android.os.IBinder;
@@ -182,8 +181,10 @@ public final class BuildService extends Service {
         try {
             BuildQueue.Item next = q.running() != null ? q.running() : q.next();
             String parkedFor = BuildPipeline.waitReason();   // a queue parked for the night keeps its wait's notification while it looks again
-            startForeground(NOTE, next == null ? note(0, "Starting") : worker == null ? parkedFor != null ? waitNote(next, parkedFor) : note(next, 0, "Starting") : current(),
-                    ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
+            android.app.Notification shown = next == null ? note(0, "Starting") : worker == null ? parkedFor != null ? waitNote(next, parkedFor) : note(next, 0, "Starting") : current();
+            // specialUse as the packer's own service: a queue under dataSync would end after 6 hours a day and take the game it prepares with it (PrepareForeground)
+            RuntimeException r = PrepareForeground.start(android.os.Build.VERSION.SDK_INT, t -> startForeground(NOTE, shown, t));
+            if (r != null) Log.w(TAG, "specialUse refused, dataSync instead: " + r);
             nm.cancel(PARKED);   // the service's own notification shows the wait now
         } catch (RuntimeException e) {   // ForegroundServiceStartNotAllowedException, or the manifest lacks the service type
             Log.w(TAG, "startForeground refused: " + e);
@@ -210,7 +211,7 @@ public final class BuildService extends Service {
         return START_STICKY;
     }
 
-    /** Android 15+'s daily limit for dataSync services: the game that runs goes back to the front of the queue, and the service ends within the seconds Android gives */
+    /** Android 15+'s daily limit for dataSync services, met only where Android refused specialUse (PrepareForeground): the game that runs goes back to the front of the queue, and the service ends within the seconds Android gives */
     @Override public void onTimeout(int startId, int fgsType) {
         Log.w(TAG, "queue: Android's daily limit for builds was reached: the queue stops and goes on when the app is opened");
         timedOut = true;

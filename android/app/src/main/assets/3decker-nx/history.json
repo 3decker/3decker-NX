@@ -5329,6 +5329,23 @@
    ]
   },
   {
+   "id": "2.1.3-preparar-sin-limite-de-6-horas",
+   "version": "2.1.3",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Preparar un juego muy grande ya no se detiene a las 6 horas. Android 15 y posteriores cortan a esa hora el tipo de trabajo que usábamos; ahora la app usa uno sin ese límite, para juegos de Switch 1 y de Switch 2. La notificación con el avance y su botón para detener siguen igual, y en versiones anteriores de Android no cambia nada. No lo hemos probado en un teléfono.",
+    "pt": "Preparar um jogo muito grande não para mais depois de 6 horas. O Android 15 e posteriores cortam nessa hora o tipo de trabalho que usávamos; agora o app usa um sem esse limite, para jogos de Switch 1 e de Switch 2. A notificação com o andamento e o botão para parar continuam iguais, e em versões anteriores do Android nada muda. Ainda não testamos em um celular.",
+    "en": "Preparing a very large game no longer stops after 6 hours. Android 15 and later cut the kind of work we used at that point; the app now uses one without that limit, for Switch 1 and Switch 2 games. The notification with the progress and its button to stop stay the same, and nothing changes on older Android versions. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.3-preparar-descomprime-optimizado",
    "version": "2.1.3",
    "date": "-",

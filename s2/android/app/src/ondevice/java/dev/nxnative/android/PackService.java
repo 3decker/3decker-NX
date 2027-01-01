@@ -12,7 +12,6 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.content.pm.ServiceInfo;
 import android.os.BatteryManager;
 import android.os.Bundle;
 import android.os.Handler;
@@ -47,7 +46,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * The on-device job (ONDEVICE.md "The service and the screen"): a foreground service of type dataSync in its own process (:pack), started by the launcher's
+ * The on-device job (ONDEVICE.md "The service and the screen"): a foreground service (PrepareForeground: specialUse, dataSync before Android 14) in its own process (:pack), started by the launcher's
  * "Prepare game". It runs the job's steps in order on one worker thread with a partial wake lock, posts an ongoing notification with the step's progress and a
  * Pause action, and goes on when the app is swiped away. Every change goes to job.json, so a killed process loses at most the step in hand (the translation not even
  * that): START_STICKY brings the service back and it resumes a job that was running; the launcher's Resume does the same after a reboot or a force stop.
@@ -60,7 +59,7 @@ import java.util.regex.Pattern;
  * <li>One of this app's games runs (Ondevice.gameRunning, looked at every 5 s, so also a game started from elsewhere and one whose process died): the tool is interrupted and
  *     the job waits like the battery pause, reason "play", so the game has the memory; it goes on by itself when the game ends. A sticky restart while a game runs does not
  *     count the ended start toward the step's failure (PackPolicy.killCounts), and a job that waits for a game is restarted like a running one.</li>
- * <li>Android 15+'s 6 hours per 24 hours for dataSync services (onTimeout): paused like Pause, reason "timeout"; the launcher's Resume, once the app is open, goes on.</li>
+ * <li>Android 15+'s 6 hours per 24 hours for dataSync services (onTimeout; only where Android refused specialUse): paused like Pause, reason "timeout"; the launcher's Resume, once the app is open, goes on.</li>
  * </ul>
  * The launcher binds with a Messenger (MSG_REGISTER with replyTo) and gets MSG_STATE messages, data "job" = job.json's text, as the job changes.
  */
@@ -397,7 +396,7 @@ public final class PackService extends Service {
                 ? START_NOT_STICKY : START_STICKY;
     }
 
-    /** Android 15+'s daily dataSync limit (6 h): pause cleanly and stop within the seconds Android gives (else it ends the app) */
+    /** Android 15+'s daily dataSync limit (6 h), met only where Android refused specialUse (PrepareForeground): pause cleanly and stop within the seconds Android gives (else it ends the app) */
     @Override public void onTimeout(int startId, int fgsType) {
         Job j = job;
         stepLog(j, "pausing: timeout: Android's daily limit for background work (6 h of dataSync) is reached; " + readings());
@@ -411,9 +410,15 @@ public final class PackService extends Service {
         stopSelf();
     }
 
+    /** startForeground with the type a preparation runs under (PrepareForeground); throws when Android refuses both types */
+    private void foreground(int id, Notification n) {
+        RuntimeException r = PrepareForeground.start(android.os.Build.VERSION.SDK_INT, t -> startForeground(id, n, t));
+        if (r != null) Log.w(TAG, "specialUse refused, dataSync instead: " + r);
+    }
+
     private boolean startForeground(Job j) {
         try {
-            startForeground(NOTE, note(j), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
+            foreground(NOTE, note(j));
             return true;
         } catch (RuntimeException e) {   // ForegroundServiceStartNotAllowedException, or the type's time limit used up
             Log.w(TAG, "startForeground refused: " + e);

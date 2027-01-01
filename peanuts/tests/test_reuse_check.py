@@ -139,7 +139,7 @@ class Starts(unittest.TestCase):
         # is not done paused "refused", and a build whose job.json was that job just then (its own start right behind) stopped with "Preparing paused"
         br = self.nothing()
         self.assertNotIn('startForeground(j)', br)
-        self.assertRegex(br, r'try \{ startForeground\(id, id == NOTE \? note\(job\) : note\(\(Job\) null\), ServiceInfo\.FOREGROUND_SERVICE_TYPE_DATA_SYNC\); \}')
+        self.assertRegex(br, r'try \{ foreground\(id, id == NOTE \? note\(job\) : note\(\(Job\) null\)\); \}')
 
     def test_a_checks_start_that_runs_nothing_takes_no_builds_notification(self):
         # answered under NOTE ("Preparing a game", then removed), it took a failed or finished build's notification away, as the check did before it had its own
@@ -289,7 +289,7 @@ class Notice(unittest.TestCase):
         fg = fg[:fg.index('\n    }\n')]
         # checkRunning too: checkKept's finally clears `checking` and then still works (CheckDue, the split's delete, seconds) before its post; a start then
         # took NOTE with the done job's "ready to play", and the post's REMOVE took that and a build's notification from before with it (found in review)
-        self.assertIn('startForeground(checking || checkRunning ? NOTE_CHECK : NOTE, note(j), ', fg)
+        self.assertIn('foreground(checking || checkRunning ? NOTE_CHECK : NOTE, note(j))', fg)
         self.assertIn('if (!checking && !checkRunning) nm.cancel(NOTE_CHECK);', fg)   # a job that waited takes the service over: no "Checking ..." stays
 
     def test_only_the_checks_job_is_shown_as_the_check(self):
