@@ -46,7 +46,7 @@ int main(void) {
     dump(x, 3);
     CHECK(strstr(text, "[dm] [RED] fs: the game file bad.bfres is damaged on this phone: its 63387 bytes do not match the SHA-256 stored with them\n"), "the damaged file is named");
     CHECK(strstr(text, "x1 is in bad.bfres") && strstr(text, "the file: DAMAGED; its first bytes 0x") && strstr(text, ", in memory: as read"), "a register into its buffer is told");
-    CHECK(!strstr(text, "good.bfres"), "a whole file no register points into is not named");
+    CHECK(!strstr(text, "good.bfres") && strstr(text, "last reads of game files, the newest first: packed (bin) +0 0x2000, bad (bfres) +0 0xf79b, good (bfres) +0 0x12345\n"), "a whole file no register points into is not named");
     CHECK(strstr(text, "the last 3 game files read: 1 damaged, 1 not checked"), "the count");
     CHECK(strstr(text, "is damaged on this phone") && !strstr(strstr(text, "is damaged on this phone") + 1, "is damaged on this phone"), "a damaged file is named once");
     x[1] = (uint64_t)(uintptr_t)c; dump(x, 3); CHECK(strstr(text, "x1 is in packed.bin") && strstr(text, "not checked: compressed"), "why a file was not checked");
@@ -55,6 +55,8 @@ int main(void) {
     for (int i = 0; i < 40; i++) fs_read_note(4, 0x1000 * (uint64_t)(i % 3), c, 0x1000);
     x[1] = 0; dump(x, 3);
     CHECK(strstr(text, "the last 1 game files read: 0 damaged, 0 not checked") && !strstr(text, "[RED]"), "the ring keeps the newest reads; a file read many times is checked once");
+    fs_read_note(1, 0x40, a, 0x1000); dump(x, 3);
+    CHECK(strstr(text, "[dm] last reads of game files, the newest first: good (bfres) +0x40 0x1000, last (") && strstr(text, " +0 0x1000, last ("), "the newest reads by name and place");
     printf("%d checks, %d failures\n", checks, fails);
     return fails != 0;
 }

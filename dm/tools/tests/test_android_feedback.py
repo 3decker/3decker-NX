@@ -49,6 +49,8 @@ class Reports(unittest.TestCase):
     def test_facts_stay(self):
         self.assertEqual(self.scrub('SIGSEGV in libnxhost.so at pc 1234'), 'SIGSEGV in libnxhost.so at pc 1234')
         self.assertEqual(self.scrub('Adreno 750, Turnip (27.0.0-R2)'), 'Adreno 750, Turnip (27.0.0-R2)')
+        t = '[dm] last reads of game files, the newest first: Mobj_Item (bfres.zst) +0 0x12000, pakchunk0-Switch (pak) +0x41a2b000 0x10000, data (bin) +0x40 0x1000'   # dm/host/fs_reads.h
+        self.assertEqual(self.scrub(t), t)
 
     def test_report_link_and_ram(self):
         out = dict(self.run_java())

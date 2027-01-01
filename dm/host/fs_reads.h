@@ -53,6 +53,21 @@ static int fs_file_check(int fd, fs_pread_fn rd, const fs_sha_fn *sha, uint64_t 
 typedef struct { const char *name; int nlen; uint64_t size; int state; const char *why; } fs_file_info;
 typedef int (*fs_info_fn)(uint64_t h, int64_t *budget, fs_file_info *out);   // 0: the file is not mounted any more. budget: the bytes it may still read
 typedef int (*fs_peek_fn)(uint64_t a, void *b, size_t n);                    // 0: read (plat_mem_read)
+// The newest reads by name and place, in one line: two players' crashes in the same function are the same one when this is, and a file of many (Unreal's .pak) is told by the offset.
+// The name without its folders, its extension apart: a report's cleaner takes a path or a file name out of a line (Feedback.java). Names and sizes alone: nothing is read from the file
+static void fs_reads_last(fs_info_fn info, FILE *out) {
+    uint32_t total = atomic_load(&g_fsreads_n), have = total < FS_READS ? total : FS_READS; int told = 0;
+    for (uint32_t i = 0; i < have && told < 6; i++) {
+        fs_read_rec r = g_fsreads[(total - 1 - i) % FS_READS]; fs_file_info f = {0}; int64_t none = -1;
+        if (!r.h || !info(r.h, &none, &f)) continue;
+        int at = f.nlen; while (at && f.name[at - 1] != '/') at--;
+        int dot = at; while (dot < f.nlen && f.name[dot] != '.') dot++;
+        fprintf(out, "%s%.*s", told++ ? ", " : "[dm] last reads of game files, the newest first: ", dot - at > 48 ? 48 : dot - at, f.name + at);
+        if (dot < f.nlen) fprintf(out, " (%.*s)", f.nlen - dot - 1 > 12 ? 12 : f.nlen - dot - 1, f.name + dot + 1);
+        fprintf(out, " +%#llx %#llx", (unsigned long long)r.off, (unsigned long long)r.len);
+    }
+    if (told) fprintf(out, "\n");
+}
 // The report's lines. x: n register values. The files the registers point into are checked first: the budget is for them, then for the newest others
 static void fs_reads_dump(const uint64_t *x, int n, fs_info_fn info, fs_peek_fn peek, FILE *out) {
     static const char *const word[] = {"", "whole on the phone (its SHA-256 matches)", "DAMAGED", "NOT READABLE"};
@@ -78,4 +93,5 @@ static void fs_reads_dump(const uint64_t *x, int n, fs_info_fn info, fs_peek_fn 
                     (unsigned long long)r.head[1], e ? "not readable" : memcmp(w, r.head, sizeof w) ? "CHANGED since the read" : "as read"); }
     }
     fprintf(out, "[dm] file reads: the last %d game files read: %d damaged, %d not checked\n", files, bad, un);
+    fs_reads_last(info, out);
 }

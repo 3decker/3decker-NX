@@ -5224,6 +5224,25 @@
    "area": "app"
   },
   {
+   "id": "2.1.4-trucos-codigo-maestro",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "01004D300C5AE000",
+    "*switch1"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Kirby y la tierra olvidada se cerraba antes de la primera imagen si tenías una lista de trucos añadida, aunque todos estuvieran apagados: su «código maestro» era de otra versión y rompía el juego. Ese código queda apagado, y en todos los juegos el código maestro espera a que enciendas un truco. No hay que preparar nada. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Kirby and the Forgotten Land fechava antes da primeira imagem se você tinha uma lista de trapaças adicionada, mesmo com todas desligadas: o «código mestre» dela era de outra versão e quebrava o jogo. Esse código fica desligado, e em todos os jogos o código mestre espera você ligar uma trapaça. Não é preciso preparar nada. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "Kirby and the Forgotten Land closed before the first picture if you had added a cheat list, even with every cheat off: its \"master code\" was for another version and broke the game. That code stays off, and in every game the master code waits until you turn a cheat on. Nothing to prepare again. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
    "id": "2.1.4-toques-en-base-switch2",
    "version": "2.1.4",
    "date": "-",
@@ -5484,6 +5503,23 @@
     "pt": "Não fecha mais se o jogo usar uma saída de som que tinha acabado de fechar, ou se abrir mais saídas do que cabem. Agora o app responde como o console e o jogo continua. Ainda não testamos em um celular.",
     "en": "No longer closes if the game uses a sound output it had just closed, or opens more outputs than fit. The app now answers as the console does and the game goes on. Not tested on a phone yet."
    }
+  },
+  {
+   "id": "2.1.4-reportes-ultimas-lecturas",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si un juego se cierra, el reporte dice ahora qué archivos del juego leyó justo antes. Así podemos encontrar antes la causa de cierres como los de Paper Mario: The Origami King y Darksiders III, que siguen sin arreglo. Los juegos van igual.",
+    "pt": "Se um jogo fecha, o relatório agora diz quais arquivos do jogo ele leu logo antes. Assim podemos achar mais cedo a causa de fechamentos como os de Paper Mario: The Origami King e Darksiders III, que seguem sem correção. Os jogos funcionam igual.",
+    "en": "If a game closes, the report now says which of the game's files it read just before. That helps us find the cause of crashes such as those of Paper Mario: The Origami King and Darksiders III, which are still not fixed. Games run the same."
+   },
+   "area": "reportes"
   },
   {
    "id": "2.1.4-reportes-limite-del-driver",
