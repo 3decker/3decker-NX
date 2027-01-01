@@ -6,8 +6,8 @@ byte for byte what build.gradle wrote: the host stamps how far it prepared a dri
 change would prepare the whole list again.
 
 The rule's cases and the zip reading run on the JVM (android/app/src/jvmtest/java/dev/peanuts/build/ProfilePairsJvmTest.java). Every profile in
-dm/games then goes through the Java code from a tools.zip stored inside a larger zip, as in the APK, and is compared with build.gradle's rule as it
-was (gradle_rule below). Skipped without a JDK."""
+dm/games then goes through the Java code from a tools.zip stored inside a larger zip, as in the APK (its tables packed by packed_table.py, and plain as in
+a build kit), and is compared with build.gradle's rule as it was (gradle_rule below). Skipped without a JDK."""
 import re
 import shutil
 import struct
@@ -25,6 +25,7 @@ import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 REPO = Path(__file__).resolve().parents[2]
 APP = REPO / 'android/app'
 SRC = APP / 'src/main/java/dev/peanuts/build/ProfilePairs.java'
+PACKED = [APP / 'src/main/java/dev/nxnative/android' / n for n in ('PackedTable.java', 'PackedPairs.java')]   # the APK's tables are packed (3DECKER-NX)
 TEST = APP / 'src/jvmtest/java/dev/peanuts/build/ProfilePairsJvmTest.java'
 GAMES = REPO / 'dm/games'
 TABLES = ('shader_pairs.tsv', 'pso_pairs.tsv')
@@ -58,7 +59,7 @@ def gradle_rule(game):
 
 
 def javac(d, *extra):
-    return javarun.run(['javac', '-Xlint:all,-serial', '-Werror', '-encoding', 'UTF-8', '-d', d, str(SRC), str(TEST), *map(str, extra)], capture_output=True, text=True)
+    return javarun.run(['javac', '-Xlint:all,-serial', '-Werror', '-encoding', 'UTF-8', '-d', d, str(SRC), *map(str, PACKED), str(TEST), *map(str, extra)], capture_output=True, text=True)
 
 
 @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
@@ -72,6 +73,12 @@ class PairsJvm(unittest.TestCase):
             self.assertEqual(r.stdout.strip(), 'ok')
 
     def test_every_profile_as_gradle_wrote_it(self):
+        self.every_profile(True)
+
+    def test_every_profile_from_plain_tables(self):
+        self.every_profile(False)
+
+    def every_profile(self, packed):
         games = sorted(g for g in GAMES.iterdir() if g.is_dir() and any((g / t).is_file() for t in TABLES))
         self.assertGreater(len(games), 50)
         with tempfile.TemporaryDirectory() as d:
@@ -82,9 +89,14 @@ class PairsJvm(unittest.TestCase):
             tools = d / 'tools.zip'
             with zipfile.ZipFile(tools, 'w', zipfile.ZIP_DEFLATED) as z:
                 for g in games:
-                    for t in ('game.tsv',) + TABLES:
+                    for t in ('game.tsv', 'pso_pairs.tsv', 'shader_map.tsv', 'shader_pairs.tsv') if packed else ('game.tsv',) + TABLES:   # by name, as the Zip task has them
                         if (g / t).is_file():
                             z.write(g / t, f'dm/games/{g.name}/{t}')
+            if packed:
+                plain, tools = tools, d / 'packed.zip'
+                r = javarun.subprocess.run([sys.executable, '-I', '-X', 'utf8', str(REPO / 'tools/pc-prep/packed_table.py'), 'zip', str(plain), str(tools)], capture_output=True, text=True)
+                self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+                self.assertLess(tools.stat().st_size, 0.6 * plain.stat().st_size)
             apk = d / 'app.apk'
             with zipfile.ZipFile(apk, 'w') as z:
                 z.writestr('AndroidManifest.xml', b'\0' * 1000, zipfile.ZIP_DEFLATED)
@@ -106,6 +118,11 @@ class PairsJvm(unittest.TestCase):
             for g in games:
                 self.assertEqual((out / f'{g.name}.pairs').read_bytes(), gradle_rule(g), g.name)
                 self.assertEqual(peanuts_build.pairs_bytes(g), gradle_rule(g), 'peanuts_build.pairs_bytes ' + g.name)
+            some = games[:12]   # read from the zip's start, as from an APK that compressed it
+            for g in some: (out / f'{g.name}.pairs').unlink()
+            r = javarun.run(['java', '-cp', str(d / 'classes'), 'dev.peanuts.build.ProfilePairsJvmTest', str(tools), 'stream', '', str(out)] + [g.name for g in some], capture_output=True, text=True, timeout=300)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            for g in some: self.assertEqual((out / f'{g.name}.pairs').read_bytes(), gradle_rule(g), g.name)
 
 
 class Wiring(unittest.TestCase):

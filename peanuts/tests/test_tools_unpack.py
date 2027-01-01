@@ -14,7 +14,7 @@ import javarun  # noqa: E402
 import packed_table  # noqa: E402
 
 ONDEVICE = 'android/app/src/ondevice/java/dev/nxnative/android'
-SRC = [REPO / ONDEVICE / 'ToolsUnpack.java', REPO / 'android/app/src/main/java/dev/nxnative/android/PackedTable.java']
+SRC = [REPO / ONDEVICE / 'ToolsUnpack.java', *(REPO / 'android/app/src/main/java/dev/nxnative/android' / n for n in ('PackedTable.java', 'PackedPairs.java'))]
 MAIN = '''package dev.nxnative.android;
 import java.io.*;
 import java.util.*;
@@ -59,13 +59,15 @@ public final class ToolsUnpackMain {
 '''
 MAP = 'package\tindex\tstage\tdm_ctl_sha16\tsource\n' + ''.join(f'vs_a.bin\t{i}\tvertex\t{i * 7919:016x}\t/Data/{i}\n' for i in range(3000))
 
+PAIRS = '# vertex\tpixel\n' + ''.join(f'{i * 7919:016x}\t{(i * 31 % 3000) * 7919:016x}\n' for i in range(3000))
+
 
 def files():
     """tools.zip: two games with tables, one without a map (its tables come from the player's files), one with tables a folder deeper"""
     out = {'scripts/pack_android.py': 'x', 'dm/tools/shader_map.tsv': 'a tool\'s own', 'dm/games/game.py': 'x', 'dm/games/D/prewarm/game.tsv': 'early'}
     for g in 'ABCD':
         out |= {f'dm/games/{g}/game.tsv': f'title_id\t{g}\n', f'dm/games/{g}/patches.tsv': 'p', f'dm/games/{g}/shader_optional.tsv': 'o'}
-        if g != 'C': out |= {f'dm/games/{g}/shader_map.tsv': MAP + g, f'dm/games/{g}/shader_pairs.tsv': g * 90000, f'dm/games/{g}/pso_manifest.tsv': g}
+        if g != 'C': out |= {f'dm/games/{g}/shader_map.tsv': MAP + g, f'dm/games/{g}/shader_pairs.tsv': PAIRS + g, f'dm/games/{g}/pso_manifest.tsv': g}
     out['dm/games/D/build_tables/ab/shader_map.tsv'] = MAP
     return {n: t.encode() for n, t in out.items()}
 
@@ -84,7 +86,9 @@ class ToolsUnpack(unittest.TestCase):
         cls.files = files()
         with zipfile.ZipFile(cls.tmp / 'python.zip', 'w') as z: z.writestr('lib/python3.14/os.py', 'x')
         with zipfile.ZipFile(cls.tmp / 'tools.zip', 'w', zipfile.ZIP_DEFLATED) as z:
-            for n, b in cls.files.items(): z.writestr(n, packed_table.pack(b) if n.startswith('dm/games/') and n.endswith('/shader_map.tsv') else b)
+            for n in packed_table.order(list(cls.files)):   # the APK's: maps and pairs packed, a map before its pairs
+                b = cls.files[n]; m = n.rsplit('/', 1)[0] + '/shader_map.tsv'
+                z.writestr(n, packed_table.pack(b) if n.startswith('dm/games/') and n == m else packed_table.pack_pairs(b, packed_table.map_keys(cls.files[m])) if n.endswith('_pairs.tsv') else b)
 
     def setUp(self):
         self.base = Path(tempfile.mkdtemp(dir=self.tmp)) / 'pack'; self.base.mkdir()

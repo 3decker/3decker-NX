@@ -134,7 +134,7 @@ def cmd_apk(apk, root):
                         if n.startswith('/') or '..' in n.split('/') or '\\' in n: raise Fail(f'tools.zip entry {n!r} points outside its folder')
                     t.extractall(tmp)
                 zf.unlink()
-                try: packed_table.unpack_tree(tmp)   # the shader maps an APK has packed (from 1.7.3), made plain as the phone does
+                try: packed_table.unpack_tree(tmp)   # the shader maps (from 1.7.3) and pairs tables (from 2.1.5) an APK has packed, made plain as the phone does
                 except packed_table.Damaged as e: raise Fail(str(e))
                 (tmp / '.unpacked').write_text(sha + '\n')
                 shutil.rmtree(tools, ignore_errors=True); tmp.rename(tools)

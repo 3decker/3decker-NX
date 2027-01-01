@@ -85,7 +85,10 @@ public final class ProfilePairsJvmTest {
         if (args.length > 0) {
             try (FileInputStream in = new FileInputStream(args[0])) {
                 FileChannel ch = in.getChannel();
-                for (int i = 4; i < args.length; i++)
+                if (args[1].equals("stream")) for (int i = 4; i < args.length; i++) try (FileInputStream s = new FileInputStream(args[0])) {
+                    Files.write(new File(args[3], args[i] + ".pairs").toPath(), ProfilePairs.fromStream(s, args[i]));
+                }
+                else for (int i = 4; i < args.length; i++)
                     Files.write(new File(args[3], args[i] + ".pairs").toPath(), ProfilePairs.fromZip(ch, Long.parseLong(args[1]), Long.parseLong(args[2]), args[i]));
             }
             System.out.println("ok");

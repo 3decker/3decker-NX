@@ -1,4 +1,5 @@
-"""3DECKER-NX: the shader maps packed in the APK (tools/pc-prep/packed_table.py) are the same bytes again on the phone (PackedTable.java) and on the PC."""
+"""3DECKER-NX: the shader maps and the pairs tables packed in the APK (tools/pc-prep/packed_table.py) are the same bytes again on the phone (PackedTable.java,
+PackedPairs.java) and on the PC."""
 import hashlib
 import os
 import random
@@ -17,6 +18,7 @@ import packed_table as pt  # noqa: E402
 
 JAVA = 'java/dev/nxnative/android/'
 SRC = REPO / 'android/app/src/main' / JAVA / 'PackedTable.java'
+PAIRS = SRC.with_name('PackedPairs.java')
 MAIN = '''package dev.nxnative.android;
 import java.io.*;
 import java.security.MessageDigest;
@@ -26,22 +28,29 @@ public final class PackedTableMain {
     public static void main(String[] a) throws Exception {
         byte[] buf = new byte[1 << 16];
         long t0 = System.nanoTime(), all = 0;
+        long[][] keys = new long[1][];
         try (ZipInputStream z = new ZipInputStream(new BufferedInputStream(new FileInputStream(a[0])))) {
             for (ZipEntry e; (e = z.getNextEntry()) != null; ) {
-                if (!e.getName().endsWith("/shader_map.tsv")) continue;
+                String n = e.getName();
+                boolean map = n.endsWith("/shader_map.tsv");
+                if (!map && !n.endsWith("_pairs.tsv")) continue;
+                if (map && a.length > 1 && a[1].equals("keys")) {   // the map of the pairs tables after it
+                    keys[0] = PackedPairs.keys(PackedTable.open(z, n));
+                    continue;
+                }
                 MessageDigest d = MessageDigest.getInstance("SHA-256");
                 String said;
                 try {
-                    InputStream in = PackedTable.open(z, e.getName());
-                    if (a.length > 1) { int b; while ((b = in.read()) >= 0) d.update((byte) b); }   // a byte at a time
-                    else for (int n; (n = in.read(buf)) > 0; all += n) d.update(buf, 0, n);
+                    InputStream in = map ? PackedTable.open(z, n) : PackedPairs.open(z, n, () -> keys[0]);
+                    if (a[a.length - 1].equals("bytes")) { int b; while ((b = in.read()) >= 0) d.update((byte) b); }   // a byte at a time
+                    else for (int k; (k = in.read(buf)) > 0; all += k) d.update(buf, 0, k);
                     if (in.read() != -1) throw new IOException("reads on after its end");
                     in.close();   // the zip stays open
                     StringBuilder s = new StringBuilder();
                     for (byte b : d.digest()) s.append(String.format("%02x", b));
                     said = s.toString();
                 } catch (IOException x) { said = "error " + x.getMessage().replace('\\n', ' '); }
-                System.out.println(e.getName() + "\\t" + said);
+                System.out.println(n + "\\t" + said);
             }
         }
         System.err.println(all / 1000000 + " MB in " + (System.nanoTime() - t0) / 1000000 + " ms");
@@ -87,7 +96,7 @@ class PackedTable(unittest.TestCase):
         cls.java = bool(shutil.which('javac') and shutil.which('java'))
         if cls.java:
             (cls.tmp / 'PackedTableMain.java').write_text(MAIN, encoding='utf-8')
-            javarun.run(['javac', '-Xlint:all', '-Werror', '-d', str(cls.tmp), str(SRC), str(cls.tmp / 'PackedTableMain.java')], check=True)
+            javarun.run(['javac', '-Xlint:all', '-Werror', '-d', str(cls.tmp), str(SRC), str(PAIRS), str(cls.tmp / 'PackedTableMain.java')], check=True)
 
     def read_java(self, tables, *mode):
         z = self.tmp / 'tables.zip'
@@ -160,14 +169,107 @@ class PackedTable(unittest.TestCase):
         for i, b in enumerate(tables.values()):
             f = next((self.tmp / f'repo/dm/games/{i}').rglob('shader_map.tsv')); self.assertEqual(f.read_bytes(), b); self.assertEqual(len(list(f.parent.iterdir())), 1 if i == 3 else 2)
 
+    # ---- the pairs tables ----
+    def pairs_java(self, jobs, *mode):
+        """jobs: [(a map's bytes, its pairs tables' bytes)], each as they lie in the zip; what each pairs table read as"""
+        z = self.tmp / 'pairs.zip'
+        with zipfile.ZipFile(z, 'w', zipfile.ZIP_DEFLATED) as o:
+            for i, (m, tables) in enumerate(jobs):
+                o.writestr(f'dm/games/{i}/shader_map.tsv', m)
+                for k, b in enumerate(tables): o.writestr(f'dm/games/{i}/{k}_pairs.tsv', b)
+        r = javarun.run(['java', '-Xmx48m', '-cp', str(self.tmp), 'dev.nxnative.android.PackedTableMain', str(z), 'keys', *mode], check=True, capture_output=True, text=True)
+        return [l.split('\t')[1] for l in r.stdout.splitlines()]
+
+    def same_pairs(self, jobs, *mode):
+        """[(a map, {name: a pairs table})], plain: packed and unpacked by both readers, with the map packed or plain; a plain table goes through as it is"""
+        forms, want, names = ([], [], []), [], []
+        for m, tables in jobs:
+            keys = pt.map_keys(m); packed = []
+            for n, b in tables.items():
+                p = pt.pack_pairs(b, keys); packed.append(p); want.append(hashlib.sha256(b).hexdigest()); names.append(n)
+                self.assertTrue(pt.is_packed_pairs(p)); self.assertFalse(pt.is_packed(p)); self.assertEqual(pt.unpack_pairs(p, keys, n), b, n)
+            forms[0].append((pt.pack(m), packed)); forms[1].append((m, packed)); forms[2].append((m, list(tables.values())))
+        if not self.java: self.skipTest('no JDK')
+        for form in forms:
+            for n, got, w in zip(names, self.pairs_java(form, *mode), want, strict=True): self.assertEqual(got, w, n)
+
+    def odd_pairs(self):
+        rnd = random.Random(9)
+        ks = sorted({rnd.getrandbits(64) for _ in range(70000)} | {0, 1, 2 ** 63, 2 ** 64 - 1})
+        m = H + ''.join(row('a.bin', i, 'vertex', k, 'x') for i, k in enumerate(rnd.sample(ks, len(ks)))) + row('b.bin', 7, 'pixel', ks[3], 'twice') + 'a.bin\t1\tvertex\tABCDEF0123456789\tx\n'
+        r = lambda a, b, end='\n': f'{a:016x}\t{b:016x}{end}'
+        few = r(ks[0], ks[5]) + r(ks[0], ks[2]) + r(ks[-1], ks[-1]) + r(ks[0], ks[0])
+        out = {
+            'empty': '', 'one newline': '\n', 'heading': '# vertex\tpixel\n', 'usual': '# vertex\tpixel\n' + few, 'no final newline': few[:-1], 'CRLF': few.replace('\n', '\r\n'), 'comment at the end': few + '# end',
+            'a key that is not in the map': few + r(ks[0], 5) + r(6, ks[0]) + few, 'capital keys': 'ABCDEF0123456789\t' + f'{ks[1]:016x}\n' + few, 'a third column': few + r(ks[0], ks[1], '\tx\n') + few,
+            'a space': few + f'{ks[0]:016x} {ks[1]:016x}\n', 'the same row twice': few + few, 'first and last': ''.join(r(ks[i % 2 - 1], ks[i // 2 % 2 - 1]) for i in range(9)),
+            'many rows': ''.join(r(a := rnd.choice(ks), rnd.choice(ks)) + r(a, rnd.choice(ks)) for _ in range(pt.ROWS + 3)), 'a long comment': few + '#' * (pt.TEXT + 9) + '\n' + few,
+        }
+        out = {k: v.encode() for k, v in out.items()}
+        out['not UTF-8'] = few.encode() + b'\xff\xfe\x00\n\x00\x93'
+        return m.encode(), out
+
+    def test_odd_pairs(self):
+        m, tables = self.odd_pairs()
+        self.same_pairs([(m, tables), (b'', {'no map keys': tables['usual'], 'no map keys, empty': b''}), (m[:-1], {'a map without its last newline': tables['usual']})])
+        self.same_pairs([(m, {k: v for k, v in tables.items() if len(v) < 100000})], 'bytes')
+
+    def test_keys_are_the_same_on_both_sides(self):
+        """What both read as a map's keys, for maps of every shape: a table packed with them reads back"""
+        few = f'{1:016x}\t{5:016x}\n'.encode()
+        self.same_pairs([(m, {n: few}) for n, m in odd().items()])
+
+    def test_shipped_pairs(self):
+        """Every profile's pairs tables, with its own map: all of them, except the largest maps without NX_ALL_TABLES=1"""
+        maps = sorted([*(REPO / 'dm/games').rglob('shader_map.tsv'), *(REPO / 's2/dm/games').rglob('shader_map.tsv')])
+        jobs = [(f, [p for p in (f.with_name(t) for t in pt.PAIRS) if p.is_file()]) for f in maps if os.environ.get('NX_ALL_TABLES') or f.stat().st_size < 12_000_000]
+        jobs = [j for j in jobs if j[1]]; self.assertGreater(len(jobs), 400)
+        for at in range(0, len(jobs), 60): self.same_pairs([(m.read_bytes(), {str(p.relative_to(REPO)): p.read_bytes() for p in ps}) for m, ps in jobs[at:at + 60]])
+
+    def test_damaged_pairs_are_an_error_that_names_the_table(self):
+        m, tables = self.odd_pairs(); m = m.split(b'\n'); m = b'\n'.join(m[:40]) + b'\n'   # a small map, so that a changed byte is often a key that is not there
+        keys = pt.map_keys(m); rows = b''.join(b'%b\t%b\n' % (keys[i % 7], keys[i * 3 % 30]) for i in range(40))
+        good = pt.pack_pairs(b'# x\n' + rows + b'# y\n', keys)
+        bad = {'cut': good[:-1], 'cut early': good[:30], 'longer': good + b'x', 'another version': good[:4] + b'\x02' + good[5:]}
+        for i in range(5, len(good)):
+            for bit in (1, 128): bad[f'byte {i} {bit}'] = good[:i] + bytes([good[i] ^ bit]) + good[i + 1:]
+        for n, b in bad.items():
+            with self.assertRaises(pt.Damaged, msg=n) as e: pt.unpack_pairs(b, keys, 'dm/games/X/shader_pairs.tsv')
+            self.assertIn('dm/games/X/shader_pairs.tsv', str(e.exception))
+        other = b'\n'.join(l for l in m.split(b'\n') if keys[3] not in l); swapped = m.replace(keys[3], b'0' * 15 + b'3')
+        for o in (other, swapped):
+            with self.assertRaises(pt.Damaged): pt.unpack_pairs(good, pt.map_keys(o))
+        if not self.java: self.skipTest('no JDK')
+        got = self.pairs_java([(m, list(bad.values())), (other, [good]), (swapped, [good])])
+        self.assertEqual(len(got), len(bad) + 2)
+        for n, g in zip([*bad, 'a map with a key less', 'another map'], got): self.assertRegex(g, r"^error The app's list for this game is damaged\. .*dm/games/\d/\d+_pairs\.tsv: ", n)
+
+    def test_zip_with_pairs(self):
+        m, tables = self.odd_pairs(); src, dst = self.tmp / 'c.zip', self.tmp / 'd.zip'
+        files = {'dm/games/A/game.tsv': b'a', 'dm/games/A/pso_pairs.tsv': tables['usual'], 'dm/games/A/shader_facts.tsv': b'f', 'dm/games/A/shader_map.tsv': m, 'dm/games/A/shader_pairs.tsv': tables['many rows'],
+                 'dm/games/B/shader_pairs.tsv': tables['usual'], 'dm/games/C/build_tables/ab/pso_pairs.tsv': b'', 'dm/games/C/build_tables/ab/shader_map.tsv': m, 'dm/tools/shader_pairs.tsv': tables['usual']}
+        with zipfile.ZipFile(src, 'w', zipfile.ZIP_DEFLATED) as z:
+            for n, b in files.items(): z.writestr(n, b)
+        pack = lambda a, b: javarun.subprocess.run([sys.executable, '-I', '-X', 'utf8', str(REPO / 'tools/pc-prep/packed_table.py'), 'zip', str(a), str(b)], capture_output=True, text=True)
+        r = pack(src, dst); self.assertEqual(r.returncode, 0, r.stdout + r.stderr); self.assertIn('2 shader maps packed', r.stdout); self.assertIn('3 pairs tables', r.stdout)
+        with zipfile.ZipFile(dst) as z:
+            names = z.namelist(); self.assertEqual(sorted(names), sorted(files))
+            self.assertEqual(names[:5], ['dm/games/A/' + n + '.tsv' for n in ('game', 'shader_facts', 'shader_map', 'shader_pairs', 'pso_pairs')], 'the map before the tables read with it')
+            self.assertEqual({n for n in names if pt.is_packed_pairs(z.read(n))}, {n for n in names if n.endswith('_pairs.tsv') and '/A/' in n or '/C/' in n and 'pairs' in n}, 'no map: as it is')
+            z.extractall(self.tmp / 'repo2')
+        self.assertEqual(pt.unpack_tree(self.tmp / 'repo2'), 5)
+        for n, b in files.items(): self.assertEqual((self.tmp / 'repo2' / n).read_bytes(), b, n)
+        r = pack(dst, self.tmp / 'e.zip'); self.assertNotEqual(r.returncode, 0); self.assertIn('packed already', r.stderr)
+
     def test_both_builds_pack_and_both_sides_read(self):
         s2 = REPO / 's2/android/app/src/main' / JAVA / 'PackedTable.java'
         self.assertEqual(s2.read_text(encoding='utf-8'), SRC.read_text(encoding='utf-8'), 'the Switch 2 side has the same reader')
+        self.assertEqual((s2.with_name('PackedPairs.java')).read_text(encoding='utf-8'), PAIRS.read_text(encoding='utf-8'))
         for side in ('', 's2/'):
             g = (REPO / side / 'android/app/build.gradle').read_text(encoding='utf-8')
             self.assertIn("tools/pc-prep/packed_table.py", g); self.assertIn("'zip', zips.get().file('tools.zip')", g)
             e = (REPO / side / 'android/app/src/ondevice' / JAVA / 'ToolsUnpack.java').read_text(encoding='utf-8')
-            self.assertIn('f.getName().equals("shader_map.tsv") ? PackedTable.open(z, n) : z', e)
+            self.assertIn('f.getName().equals("shader_map.tsv") ? PackedTable.open(z, n)', e); self.assertIn('PackedPairs.open(z, n, () -> mapKeys(f)) : z;', e)
 
 
 if __name__ == '__main__':

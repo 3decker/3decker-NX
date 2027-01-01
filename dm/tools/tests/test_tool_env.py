@@ -115,7 +115,7 @@ class TwoJobs(unittest.TestCase):
             block = between(STEP, '        File shd = dev.peanuts.build.RuntimeShaderMap.playDir(', '        if (s.equals("shaders")')
             driver = Path(d, 'src/dev/nxnative/android/ToolEnvDriver.java')
             driver.write_text(DRIVER.replace('@CLEAR_STEP@', clear(STEP)).replace('@CLEAR_UPGRADE@', clear(UPGRADE)).replace('@BLOCK@', block), encoding='utf-8')
-            src = [str(p) for p in Path(d, 'src').rglob('*.java')] + [str(p) for n in ('PackEngine.java', 'ToolEnv.java', 'ToolsUnpack.java', 'PackedTable.java') for p in (APP / n, MAIN / n) if p.is_file()]
+            src = [str(p) for p in Path(d, 'src').rglob('*.java')] + [str(p) for n in ('PackEngine.java', 'ToolEnv.java', 'ToolsUnpack.java', 'PackedTable.java', 'PackedPairs.java') for p in (APP / n, MAIN / n) if p.is_file()]
             src.append(str(REPO / 'android/app/src/main/java/dev/peanuts/build/RuntimeShaderMap.java'))   # the saved shaders' folder of a game (ade6bc53e)
             r = subprocess.run(['javac', '-encoding', 'UTF-8', '-d', f'{d}/classes', *src], capture_output=True, text=True)
             assert r.returncode == 0, r.stderr
