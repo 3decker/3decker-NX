@@ -103,7 +103,7 @@ class Script(unittest.TestCase):
     """release.ps1: a small update is never in a release's way"""
     def test_never_a_stop(self):
         s = (mp.ROOT / 'tools/release/release.ps1').read_text(encoding='utf-8-sig')
-        made = s[s.index("Step 'Small updates'"):s.index('if (-not $Publish) {\n' if '\r' not in s else 'if (-not $Publish) {\r\n')]
+        made = s[s.index("Step 'Small updates'"):s.index('# 3DECKER-NX: the consoles as pieces')]
         sent = s[s.index("Step 'Uploading the small updates'"):s.index('# ---- 6. The public pages')]
         for part in (made, sent):
             self.assertNotRegex(part, r'\b(Fail|Run|throw|exit)\b')
@@ -111,6 +111,7 @@ class Script(unittest.TestCase):
         self.assertRegex(s, r'\[int\]\$PatchVersions = 3,'); self.assertIn("'--last', $PatchVersions", made)
         self.assertLess(s.index("Step 'Checking the APKs'"), s.index("Step 'Small updates'"))
         self.assertLess(s.index('is published (branch'), s.index("Step 'Uploading the small updates'"), 'the APKs are out first')
+        self.assertLess(s.index('$pieceFiles.Count) pieces'), s.index('# ---- 4. Tag and push'), 'a piece that is not made stops it before anything is public')
 
 
 if __name__ == '__main__': unittest.main()
