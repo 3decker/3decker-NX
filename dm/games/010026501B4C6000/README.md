@@ -1,6 +1,6 @@
 # Cricket 24 (`010026501B4C6000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010026501B4C6000) (b69bc8a6, by seedds; MIT), not yet tested by us in 3decker-NX (sin probar). Players run it on Android (see [Players' reports](#players-reports-in-3decker-nx)); the runs below are its author's, on a Mac: a match in Sydney, 60 fps.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010026501B4C6000) (b69bc8a6, by seedds; MIT), not yet tested in 3decker-NX by us (sin probar). Players run it on Android (see [Players' reports](#players-reports-in-3decker-nx)); the runs below are its author's, on a Mac: a match in Sydney, 60 fps.
 >
 > - Only the update 1.2.0 (`v131072`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
