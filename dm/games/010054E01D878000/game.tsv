@@ -11,7 +11,8 @@ app_category	public.app-category.games
 build	v1703936	1.7e.e73a	main=39296bb1fd4a3f20e9e091c5a96bf397	sdk=849bbf194a39b4092420bfebf4e97323
 package	v1703936
 shader_versions	v1703936
-fps_target	60
+# 3DECKER-NX: 30, as on the console, until the player picks 60 (nxnative starts it at 60): EA SPORTS FC 27 is the same. README.md, Frame rate
+fps_target	30
 
 # The NVN renderer is an NRO collected from the RomFS at rewrite time.
 modules	main sdk

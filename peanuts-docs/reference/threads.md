@@ -252,6 +252,31 @@ Under the scheduler lock, each waiter keeps the link that points to it in the wa
 - **Check:** list the addresses taken with `ldaxr; cbnz; stlxr; cbnz` whose `adrp` / `add` is known, then the plain `str wzr` to them. In Mortal Kombat 1 that is one lock of 238.
 - **Found on:** [Mortal Kombat 1](../../dm/games/01006560184E6000/README.md#the-jump-in-rhithread-3decker-nx), by disassembly and five logs. Not run on a phone yet.
 
+### CryEngine's locks given back with a plain store
+
+- **Symptom:** a CryEngine game closes at a random place, in its small-block allocator or in code that got a block someone else holds (Crysis Remastered 1.8.0: `main+0x260f284`, the free list held a used block's data).
+- **Cause:** as in the section above, for a whole engine: locks inside objects are taken with an exclusive pair (`ldxr; cbnz` or `cmp; b.ne; stxr`, or a swap) and given back with `str wzr, [lock]`, with no barrier. ibuhs called the game's own allocator from 2 to 6 threads of a Mac: one block went to two threads within seconds in every run, never in 10 s runs with the barriers.
+- **Fix:** `DM_CRYENGINE_FIX` (at start, off; on in the three profiles below): `dm/host/guest_fix.h` looks through main as it is loaded and puts `dmb ish` before every plain 32-bit store of zero in a function that takes such a lock. Which store is the release cannot be told for each, and a barrier only takes outcomes away. It is done at load, not by the rewriter, so that nobody prepares the game again.
+- **Not covered:** a lock given back in another function than the one that takes it, or with a store of a register.
+- **Check:** `dm/host/tests/t_guest_fix.c` (made-up code, run on arm64 under qemu). The log's counts against ibuhs's: 228 functions and 774 stores in Crysis Remastered 1.8.0, 428 and 393 in Crysis 2 Remastered 1.3.0. **Not run with a game.**
+- **Found on:** [Crysis Remastered](../../dm/games/0100E66010ADE000/README.md#the-engines-locks-3decker-nx), [Crysis 2 Remastered](../../dm/games/0100582010AE0000/README.md#the-engines-locks-3decker-nx) and [Crysis 3 Remastered](../../dm/games/0100CD3010AE2000/README.md#the-engines-locks-3decker-nx), by ibuhs (MIT).
+
+### CryEngine's file threads sleep with requests left on their list
+
+- **Symptom:** a level change stays on the loading screen for good. A file thread waits for its light event with requests on its list and no streaming memory in use; the main thread waits for one of those requests (`CReadStream::Wait`).
+- **Cause:** the game's own. While more than `sys_streaming_memory_budget` (10 MB) of read data waits to be unpacked, the thread puts a request back on its list and sleeps on its event. Freeing that memory does not signal it; only a new request does.
+- **Fix:** `DM_CRYENGINE_FIX` (the section above): the call to `WaitLightEvent` at the build's place goes to a few instructions that sleep 5 ms instead while the list holds requests.
+- **Check:** `t_guest_fix.c` runs them on arm64 under qemu with an empty and a filled list. ibuhs's runs on a Mac: 4 of 6 level changes stayed without it, none of 9 with it. **Not run on a phone here.**
+- **Found on:** [Crysis Remastered](../../dm/games/0100E66010ADE000/README.md#the-engines-locks-3decker-nx) 1.8.0 (`main+0x2620a1c`), by ibuhs (MIT). [Crysis 2 Remastered](../../dm/games/0100582010AE0000/README.md#the-engines-locks-3decker-nx) 1.3.0 has the same code (`main+0x2bd3720`).
+
+### CryEngine's ended threads wait for each other
+
+- **Symptom:** a level change stays black for good. `WaterUpdate` and one `ParticleCompute` thread wait for the lock of the list of ended threads, which the other `ParticleCompute` thread holds while it waits for the first to end.
+- **Cause:** the game's own. A thread's end takes that lock and destroys the threads on the list, waiting for each. A thread that deletes itself runs its end twice, and another thread can end in between.
+- **Fix:** `DM_CRYENGINE_FIX` (two sections above): the two entry functions call the end only while the thread's ID at `+0x48` is not -1, as it is since the first run.
+- **Check:** `t_guest_fix.c` runs both calls on arm64 under qemu. ibuhs: once in about 30 level changes without it; with every thread's end held up 300 ms, at the first change without it and never with it. **Not run on a phone here.**
+- **Found on:** [Crysis 2 Remastered](../../dm/games/0100582010AE0000/README.md#the-engines-locks-3decker-nx) 1.3.0 (`main+0x43eae0`), by ibuhs (MIT). [Crysis Remastered](../../dm/games/0100E66010ADE000/README.md#the-engines-locks-3decker-nx) 1.8.0 has the same code (`main+0x265cb0`).
+
 ### Job vectors emptied by a tidy while workers take from them
 
 - **Symptom:** the picture stops (sound goes on) a few minutes in, at random places, or a job worker crashes on a null job (`CRASH sig=11 addr=0x378`, a store into the job). The thread dump shows the pool's workers `running/not waiting` with millions of mutex lock and unlock SVCs each, the pool's count of jobs not done above 0 and its job vectors empty, and the main thread waiting for the pool to go idle.

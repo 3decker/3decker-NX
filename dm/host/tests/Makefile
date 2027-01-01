@@ -423,6 +423,9 @@ $(B)/t_fpw_owed: t_fpw_owed.c ../fpw_owed.h ../fpslocker_rows.h | $(B)
 run: $(B)/t_a32_locks.ran   # 3DECKER-NX: DM_A32_LOCKS' table
 $(B)/t_a32_locks: t_a32_locks.c ../a32/a32_locks.h | $(B)
 	$(CLANG) -O2 -Wall -Wextra -Werror -o $@ t_a32_locks.c -lpthread
+run: $(B)/t_guest_fix.ran   # 3DECKER-NX: CryEngine's locks, corrected as main is loaded
+$(B)/t_guest_fix: t_guest_fix.c ../guest_fix.h | $(B)
+	$(CLANG) -O1 -Wall -Wextra -Werror -o $@ t_guest_fix.c
 run: $(B)/t_load_lift.ran   # which frames are a loading screen's (DM_FAST_LOADS)
 $(B)/t_load_lift: t_load_lift.c ../load_lift.h | $(B)
 	$(CLANG) -O1 -Wall -Wextra -Werror -o $@ t_load_lift.c
@@ -679,7 +682,7 @@ run: notify-scheduler
 # (t_audio_spsc, t_hid and t_svc_memory have their own TSan targets above: tsan, memory-tsan)
 include ../../sanitizers/sanitizers.mk
 # 3DECKER-NX: tests that `run` built for a long time and that no line of it ran (their `run: $(B)/t_x` lines only build them)
-ALSO = t_android_bc1alpha t_android_depth_resolve t_android_fgpace t_android_finite t_android_gbmove t_android_glattr t_android_glsl_fix t_android_holes t_android_imglife \
+ALSO = t_android_bc1alpha t_android_depth_resolve t_android_fbzero t_android_fgpace t_android_finite t_android_gbmove t_android_glattr t_android_glsl_fix t_android_holes t_android_imglife \
 	t_android_mali_trimcull t_android_orphan t_android_panel t_android_pend_race t_android_psosync t_android_resscale t_android_spvpatch t_android_tbuf t_android_tf \
 	t_android_unreserve t_android_vwidx t_android_warmnote t_android_zonly t_audio_feed t_diag_dedup t_movie_vui
 .PHONY: $(ALSO:%=also-%)
@@ -1015,6 +1018,10 @@ run: $(B)/t_android_bc1alpha
 $(B)/t_android_finite: t_android_finite.c $(VKA)/vka_finite.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_finite.c
 run: $(B)/t_android_finite
+# 3DECKER-NX: which buffer textures start from zeros before their first write (vka_fbzero.h, DM_VK_FRESH_BUF_ZERO)
+$(B)/t_android_fbzero: t_android_fbzero.c $(VKA)/vka_fbzero.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -I.. -o $@ t_android_fbzero.c
+run: $(B)/t_android_fbzero
 $(B)/t_android_vwidx: t_android_vwidx.c $(VKA)/vka_vwidx.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_vwidx.c
 run: $(B)/t_android_vwidx

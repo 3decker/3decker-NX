@@ -569,6 +569,127 @@ static void check_frostbite_got(int other) {
     *rate = 30; fb_tick(60, "test"); assert(writes == 3 && *rate == 60);
     fb_tick(30, "test"); assert(*rate == 30 && *max == 30);
 }
+// 3DECKER-NX: the forms nxnative found (e47ab90020, 9a4d682b23 and, the regulator, 65b1523b76; MIT): its cases
+static uint8_t *frostbite_main(int which) {
+    size_t len = 0x13000000; uint8_t *base = mmap(NULL, len, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0); assert(base != MAP_FAILED);
+    g_nmod = 1; strcpy(g_mod[0].name, "main"); g_mod[0].base = base; strcpy(g_mod[0].build_id, "0123456789abcdef0123456789abcdef");
+    setenv("DM_FPS_TARGET", which == 1 ? "0" : "60", 1);
+    return base;
+}
+static void frostbite_inline_lookup(uint32_t *t, uint32_t i, uint64_t registry) {
+    adrp_add(t, i - 7, 8, registry);
+    t[i - 5] = 0xb9400016u;   // another load between materializing and reading the registry slot
+    t[i - 4] = 0xf9400117u;   // ldr x23, [x8]
+    t[i - 3] = 0x910202f4u;   // add x20, x23, #0x80
+    t[i - 2] = 0xaa1403e0u;   // mov x0, x20
+    t[i - 1] = 0x94000000u;   // bl (registry lock)
+    adrp_add(t, i, 10, 0x40000);
+    t[i + 2] = 0xb94102e9u;   // ldr w9, [x23, #0x100]
+    t[i + 3] = 0x9ac90948u;   // udiv x8, x10, x9
+    t[i + 4] = 0xf9407eebu;   // ldr x11, [x23, #0xf8]
+    t[i + 5] = 0x9b09a908u;   // msub x8, x8, x9, x10
+    t[i + 6] = 0xf8687968u;   // ldr x8, [x11, x8, lsl #3]
+}
+
+static void check_frostbite_inline(uint8_t *base, int which) {
+    uint64_t b = (uint64_t)(uintptr_t)base, ti = b + 0x40000;
+    uint32_t *t = (uint32_t *)base;
+    uint8_t inst[64] = {0};
+    frostbite(base, inst);
+    memset(t + 100, 0, 5 * sizeof *t);   // no compact registration sequence
+    g_mod[0].data_off = 0x40000;
+    *(uint64_t *)(base + 0x40000) = b + 0x3008;
+    frostbite_inline_lookup(t, 300, 0x42000);
+    if (which == 3) frostbite_inline_lookup(t, 320, 0x42008);
+
+    uint64_t object[33] = {0}, buckets[4] = {0}, other[3] = {0}, entry[3] = {ti, (uintptr_t)inst, 0};
+    *(uint64_t *)(base + 0x42000) = (uintptr_t)object;
+    object[0xf8 / 8] = (uintptr_t)buckets;
+    object[0x100 / 8] = 3;
+    other[2] = (uintptr_t)entry;
+    buckets[ti % 3] = (uintptr_t)other;   // a hash collision, followed by the typed entry
+    if (which == 4) *(uint64_t *)(inst + 8) = 0;
+    *(float *)(inst + 0x34) = 30;
+    *(int32_t *)(inst + 0x38) = 30;
+
+    adrp_add(t, 400, 8, 0x43000);
+    t[402] = 0xf9400108u;   // ldr x8, [x8]
+    t[403] = 0x5e21d800u;   // scvtf s0, s0
+    t[404] = 0x1e201820u;   // fdiv s0, s1, s0
+    t[405] = 0x6f01f7c1u;   // fmov v1.2d, #30.0
+    t[406] = 0x3c808101u;   // stur q1, [x8, #8]
+    t[407] = 0xb869691fu;   // ldr wzr, [x8, x9]
+    t[408] = which == 2 ? 0xd503201fu : 0xbc296900u;   // str s0, [x8, x9], or missing step store
+    double rates[] = {0, 30, 30};
+    *(uint64_t *)(base + 0x43000) = (uintptr_t)rates;
+
+    
+    uint64_t made = *(uint64_t *)(base + 0x40000);
+    if (which == 5) { *(uint64_t *)(base + 0x40000) = 0; assert(!dm_fps_lock_engine() && !dm_fps_lock_rates()); *(uint64_t *)(base + 0x40000) = made; }   // asked before the constructor has run: looked for again at the first present
+    else assert(dm_fps_lock_engine() == (which != 2 && which != 3));
+    dm_fps_lock_tick(); dm_fps_lock_tick();
+    assert(dm_fps_lock_engine() == (which != 2 && which != 3));
+    int simulation = which == 0 || which == 5, regulator = which == 0 || which == 4 || which == 5;
+    assert(*(float *)(inst + 0x34) == (simulation ? 60 : 30) && *(int32_t *)(inst + 0x38) == (simulation ? 60 : 30));
+    assert(rates[1] == (regulator ? 60 : 30) && rates[2] == rates[1]);
+    assert(writes == 2 * (simulation + regulator));
+}
+
+static void check_frostbite_indirect(uint8_t *base, int which) {
+    uint32_t *t = (uint32_t *)base;
+    uint8_t inst[64] = {0};
+    frostbite(base, inst);
+    memset(t + 100, 0, 5 * sizeof *t);   // the constructor has already registered the type
+    g_mod[0].data_off = 0x40000;
+    *(uintptr_t *)(base + 0x40000) = (uintptr_t)(base + (which == 2 ? 0x3058 : 0x3008));
+    *(uintptr_t *)(base + 0x42018) = (uintptr_t)(base + 0x40000);
+    for (int i = 300; i <= 320; i += 20) {
+        adrp_add(t, i, 1, 0x42018);
+        t[i + 1] = 0xf9400108u;   // ldr x8, [x8]
+        adrp_add(t, i + 2, 2, which == 3 && i == 320 ? 0x41008 : 0x41000);
+        int j = i + 4;
+        if (i == 300) t[j++] = 0xf9400100u;   // ldr x0, [x8]
+        t[j++] = 0xf9400c21u;   // ldr x1, [x1, #0x18]
+        t[j] = 0x94000000u;
+    }
+    if (which == 4) *(uintptr_t *)(inst + 8) = 0;
+    *(float *)(inst + 0x34) = 30;
+    *(int32_t *)(inst + 0x38) = 30;
+    if (which == 1) setenv("DM_FPS_TARGET", "0", 1);
+    uint64_t made = *(uint64_t *)(base + 0x40000);
+    if (which == 5) { *(uint64_t *)(base + 0x40000) = 0; assert(!dm_fps_lock_engine() && !dm_fps_lock_rates()); *(uint64_t *)(base + 0x40000) = made; }   // asked before the constructor has run: looked for again at the first present
+    else assert(dm_fps_lock_engine() == (which != 2 && which != 3));
+    dm_fps_lock_tick(); dm_fps_lock_tick();
+    assert(dm_fps_lock_engine() == (which != 2 && which != 3));
+    int want = which == 0 || which == 5 ? 60 : 30;
+    assert(*(float *)(inst + 0x34) == want && *(int32_t *)(inst + 0x38) == want);
+    assert(writes == (which == 0 || which == 5 ? 2 : 0));
+}
+
+// The frame regulator of EA SPORTS FC 27 and FC 26, found by the code that sets it: {30.0, 30.0} at +8 behind a global, after a test of GameRenderSettings.Enable. 0: found; 1: two
+// globals; 2: no such test before the store; 3: the profile's row names it already
+static void check_frostbite_regulator(int which) {
+    uint8_t *base = frostbite_main(0), inst[64] = {0}; uint32_t *t = (uint32_t *)base; uint64_t b = (uint64_t)(uintptr_t)base;
+    if (which == 3) setenv("DM_FPS_LOCK_ROWS", "0123456789abcdef0123456789abcdef,fps_f64,0x43000/0x8,2,0,the profile's", 1);
+    frostbite(base, inst); *(float *)(inst + 0x34) = 30; *(int32_t *)(inst + 0x38) = 30;
+    memcpy(base + 0x2080, "\0GameRenderSettings\0Enable", 27);
+    *(uint64_t *)(base + 0x3200) = b + 0x2081; *(uint64_t *)(base + 0x3240) = b + 0x3300;
+    *(uint64_t *)(base + 0x3300) = b + 0x2094; *(uint32_t *)(base + 0x3310) = 0x5a;
+    for (int k = 0; k < 2; k++) {
+        uint32_t *c = t + 400 + 40 * k;
+        c[0] = which == 2 ? 0xd503201fu : 0x39400000u | 0x5au << 10 | 9 << 5 | 8;   // ldrb w8, [x9, #0x5a]
+        c[1] = 0x6f01f7c0u;   // fmov v0.2d, #30.0
+        uint32_t pc = (uint32_t)((uint8_t *)(c + 2) - base); int64_t pg = ((which == 1 && k ? 0x44000 : 0x43000) - (int64_t)(pc & ~0xfffu)) >> 12;
+        c[2] = 0x90000000u | (uint32_t)(pg & 3) << 29 | (uint32_t)((pg >> 2) & 0x7ffff) << 5 | 10;   // adrp x10
+        c[3] = 0xf9400000u | 10 << 5 | 10;   // ldr x10, [x10]
+        c[4] = 0x3c808000u | 10 << 5;   // stur q0, [x10, #8]
+    }
+    double rates[] = {0, 30, 30}; *(uint64_t *)(base + 0x43000) = (uintptr_t)rates; *(uint64_t *)(base + 0x44000) = (uintptr_t)rates;
+    dm_fps_lock_tick(); dm_fps_lock_tick();
+    assert(*(float *)(inst + 0x34) == 60 && *(int32_t *)(inst + 0x38) == 60);   // the simulation in every case
+    int on = which == 0 || which == 3;
+    assert(rates[1] == (on ? 60 : 30) && rates[2] == rates[1] && writes == 2 + 2 * on && nrow == on);
+}
 int main(void) {
     for (int i = 0; i < 2; i++) { pid_t p = fork(); assert(p >= 0); if (!p) { check_frostbite_got(i); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }   // 3DECKER-NX
     { pid_t bss = fork(); assert(bss >= 0); if (!bss) { check_frostbite_bss(); _exit(0); }
@@ -587,6 +708,9 @@ int main(void) {
     { pid_t p = fork(); assert(p >= 0); if (!p) { step_check(); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }
     { pid_t p = fork(); assert(p >= 0); if (!p) { limit_state_check(); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }
     for (int i = 0; i < 3; i++) { pid_t p = fork(); assert(p >= 0); if (!p) { fast_loads_check((const char *const[]){"0", "1", "60"}[i]); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }
+    for (int i = 0; i < 6; i++) { pid_t p = fork(); assert(p >= 0); if (!p) { check_frostbite_indirect(frostbite_main(i), i); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }   // 3DECKER-NX
+    for (int i = 0; i < 6; i++) { pid_t p = fork(); assert(p >= 0); if (!p) { check_frostbite_inline(frostbite_main(i), i); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }   // 3DECKER-NX
+    for (int i = 0; i < 4; i++) { pid_t p = fork(); assert(p >= 0); if (!p) { check_frostbite_regulator(i); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }   // 3DECKER-NX
     // Each process starts the production one-time initialization with a fresh build and target.
     for (int i = 0; i < 25; i++) {   // PEANUTS: 25 (case 22, FC 27 1.8d.f570; 23, a malformed fps_lock row; 24, FPSLocker rows first)
         // Paired Unreal variables can start at interval 1 or 2. Both must survive a cap change and return to the game's own.

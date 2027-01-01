@@ -29,6 +29,7 @@ static void fbl_pass_begin(void);   // PEANUTS: feedback loops (below, beside DY
 #include "vka_memu_abi.h"
 #include "vka_prepass.h"
 #include "vka_psosync.h"   // PEANUTS: which draws are not skipped while their pipeline is made in the background (draw_body)
+#include "../vk_android/vka_fbzero.h"   // 3DECKER-NX
 #include "vka_tbuf.h"   // PEANUTS: how a texel buffer is read: in place, through the CPU's copy or through a copy the GPU makes (tbuf_view)
 #include "../nvn/nvn_dirty.h"   // PEANUTS: static texel buffers (tbuf_static): the CPU's writes as the dirty tracker sees them
 #include "vka_wbfollow.h"
@@ -2692,6 +2693,30 @@ static void walk_all(const vka_dstate *d, vka_shader *const sh[VKA_NSTAGE]) {
     if (g_prof) g_ps[0] += cntvct() - t0_;
 }
 static int walk_has_rw_img(void) { return g_wk.has_rw_img; }   // PEANUTS(upstream-candidate)
+// 3DECKER-NX: DM_VK_FRESH_BUF_ZERO (live, default 0; Hogwarts Legacy's profile turns it on): a float buffer texture this dispatch is the first to write starts from zeros
+// (vka_fbzero.h says why). Filled by the GPU in order, after the dispatches before it: what the game's earlier work read there, it has read. No pass is open here
+static void fresh_bufs_zero(const vka_shader *cs) {
+    if (!VKA_ENV("DM_VK_FRESH_BUF_ZERO", 0)) return;
+    static vkfz_set done; static unsigned long long fills; int any = 0;   // (the replay thread's)
+    for (int i = 0; i < g_wk.n[5]; i++) {
+        const vka_res *r = &g_wk.r[5][i]; uint64_t a = 0; uint32_t elems = 0; int nf = 0;
+        if (r->what != VKA_R_IMG || !r->tid || !(r->flags & DMSH_VK_BF_RW) || !vka_tex_id_buffer(r->tid, &a, &elems, &nf)) continue;
+        if (!vkfz_kind(1, (r->flags & DMSH_VK_BF_ATOMIC) != 0, nf == NVN_FORMAT_R32F, elems)) continue;
+        uint64_t ser = vka_tex_id_serial(r->tid), n = (uint64_t)elems * 4, at = a;
+        if ((a & 3) || !vkfz_first(&done, ser)) continue;
+        if (!any) { vka_disp_settle(g_cb); any = 1; }
+        vka_tex_gw_fill(a, n, 0);
+        while (n) {
+            VkBuffer b; VkDeviceSize o; uint64_t k = vka_gpu_addr_run(at, n, &b, &o) & ~3ull;
+            if (!k) { VRED_ONCE("buffer texture at %#llx is not in placed guest RAM: not started from zeros (DM_VK_FRESH_BUF_ZERO)", (unsigned long long)at); break; }
+            vk.vkCmdFillBuffer(g_cb, b, o, k, 0); at += k; n -= k;
+        }
+        if (!(fills & (fills + 1))) VLOG("float buffer texture serial %llu (%u elements) starts from zeros before its first write, by %016llx (%llu so far; DM_VK_FRESH_BUF_ZERO=0 keeps its memory's old content)",
+                                         (unsigned long long)ser, elems, (unsigned long long)cs->key, fills + 1);
+        fills++;
+    }
+    if (any) vka_barrier(g_cb);
+}
 // PEANUTS begin: cross-format compute storage image alias copy
 static void cs_img_alias_prep(const vka_shader *cs) {
     g_csa_n = 0;
@@ -5288,6 +5313,7 @@ void vka_dispatch(vka_dstate *d, const p_dispatch *dp) {
                                             && tbuf_img_gpu(g_wk.r[5][i].tid, g_wk.r[5][i].dim))   // PEANUTS: only where the choice is upstream's copy (tbuf_img_gpu)
         tbuf_img_make(g_wk.r[5][i].tid, g_wk.r[5][i].dim, 0);   // buffer textures read as images: their copies (vka_tbuf.c; no pass is open)   // PEANUTS: tbuf_img_make (upstream: vka_tbuf_refresh when vka_tbuf_pending)
     cs_img_alias_prep(sh[5]);   // PEANUTS: cross-format compute storage image alias copy
+    fresh_bufs_zero(sh[5]);   // 3DECKER-NX: DM_VK_FRESH_BUF_ZERO
     { g_tbuf_disp = 1; int ok = bind_sets(d, sh, &lay, VK_PIPELINE_BIND_POINT_COMPUTE, &c0); g_tbuf_disp = 0; g_csa_n = 0; tbuf_gcopy_end(); if (V.fb_loop) vka_tex_fb_loop_take();   // PEANUTS: + the barrier after the texel buffer copies the GPU makes for this dispatch (tbuf_view), whether it is recorded or not
       if (!ok) { g_skipped++; return; } }
     g_vdm_why = VKDM_SWITCH;

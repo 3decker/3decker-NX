@@ -1,0 +1,9 @@
+games	01007F600B134000
+area	juego
+kind	nuevo
+status	en prueba
+tier	todas
+es	Assassin's Creed III Remastered: ya acepta la actualización 1.0.3. Lo que preparaste con la 1.0.0 sigue igual. No lo hemos probado en un teléfono.
+pt	Assassin's Creed III Remastered: agora aceita a atualização 1.0.3. O que você preparou com a 1.0.0 continua igual. Ainda não testamos em um celular.
+en	Assassin's Creed III Remastered: it now takes update 1.0.3. What you prepared with 1.0.0 stays as it is. Not tested on a phone.
+source	dm/games/01007F600B134000/game.tsv; after ibuhs (MIT)

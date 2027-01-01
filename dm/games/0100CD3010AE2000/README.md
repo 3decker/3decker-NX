@@ -61,6 +61,12 @@ The profile's author saw the same two places once in three new saves on a Mac, s
 
 **Tried here, not run on a phone:** `DM_LOCK_LEND` (`option` "Fix for the frozen picture" and `recommend` in `game.tsv`, on by default). Once the owner of the mutex has done nothing but yield for 250 ms, the render thread takes it over until it unlocks, and the main thread gets it back as it was ([A mutex whose owner polls for the thread that waits for it](../../../peanuts-docs/reference/threads.md#a-mutex-whose-owner-polls-for-the-thread-that-waits-for-it)). The console does not do this, and whether the render thread may draw that movie while the main thread stands in the middle of its update is not known: a close or a wrong picture there is possible where it only stopped before. To compare: a new save, choose the language, go on to the first mission; the option on and off. With it on, the log has `mutex ... lent to` once for each stop it ended, or `not lent` with the reason.
 
+## The engine's locks (3decker-NX)
+
+CryEngine gives a lock back with a plain store, which a phone's cores may show to another core before what the lock protects ([CryEngine's locks given back with a plain store](../../../peanuts-docs/reference/threads.md#cryengines-locks-given-back-with-a-plain-store)). From [ibuhs/Crysis3RemasterediOS](https://github.com/ibuhs/Crysis3RemasterediOS) (MIT): the engine is the one of Crysis Remastered, whose allocator gave one free block to two threads. Its work is on 1.2.0 (341 stores in 132 functions). **1.3.0, the one accepted here, was not compared:** the stores are found by their form as the game starts, and the log says how many.
+
+`DM_CRYENGINE_FIX` (`option` "Fix for crashes and endless loading" and `recommend` in `game.tsv`, on by default) puts a barrier before each of those stores as the game is loaded. The prepared game stays as it is. **Not run on a phone here.** With it on, the log says `lock releases in` with the two counts, or `the engine's locks are left as they are` with the reason.
+
 ## Command memory (3decker-NX)
 
 Report #3168 (1.9.4, Adreno 750): the picture stops after the menu, with no error, `main thread` and `RenderLoadingThread` polling. No thread list came with it, so its cause is not known (the freeze under Open, seen by the profile's author on a Mac, is another candidate). Crysis 2 Remastered, the same engine, stopped itself inside its callback for more command memory (#3160). The option is on here for that reason alone.

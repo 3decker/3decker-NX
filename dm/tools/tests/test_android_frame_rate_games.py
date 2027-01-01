@@ -834,8 +834,8 @@ EXPECTED = {
     '01001270012B6000': ('SONIC FORCES', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100001019F6E000': ('Horizon Chase 2', 'target', '-', 'own', 'own', 'own', 'profile 60', '-'),
     '010029300E5C4000': ('The Stanley Parable: Ultra Deluxe', 'target', '-', 'own', 'own', 'own', '60', '-'),
-    '01004FF021942000': ('EA SPORTS FC 26', 'target', '-', 'own', 'own', 'own', 'profile 60', '-'),
-    '010054E01D878000': ('EA SPORTS FC 25', 'target', '-', 'own', 'own', 'own', 'profile 60', '-'),
+    '01004FF021942000': ('EA SPORTS FC 26', 'target', '-', 'own', 'own', 'own', 'profile 30', '-'),   # 30 by default, 60 when picked
+    '010054E01D878000': ('EA SPORTS FC 25', 'target', '-', 'own', 'own', 'own', 'profile 30', '-'),   # 30 by default, 60 when picked
     '0100696014F4A000': ('NINJA GAIDEN Σ2', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '010073C01AF34000': ('LEGO® Horizon Adventures™', 'target', '-', 'own', 'own', 'own', 'profile 60', '-'),
     '0100F300169B6000': ('GRIME', 'target', '-', 'own', 'own', 'own', '60', '-'),

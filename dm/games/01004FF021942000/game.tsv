@@ -33,4 +33,5 @@ shader_note	EA SPORTS FC 26 shaders: Frostbite CompiledBytecode resources
 shader_key_skip	0x7d0+0x18
 
 # The shared Frostbite locator finds the simulation settings and frame regulator at runtime.
-fps_target	60
+# 3DECKER-NX: 30, as on the console, until the player picks 60 (nxnative starts it at 60): EA SPORTS FC 27 is the same. README.md, Frame rate
+fps_target	30

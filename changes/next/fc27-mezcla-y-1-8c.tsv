@@ -1,0 +1,9 @@
+games	0100C49025D3E000
+area	juego
+kind	gráficos
+status	en prueba
+tier	todas
+es	EA SPORTS FC 27: se corrigen partes de la imagen que podían faltar o verse oscuras en los partidos. Viene activado y se puede apagar en las opciones del juego. También acepta la actualización 1.8c. Lo que ya preparaste sigue igual. No lo hemos probado en un teléfono.
+pt	EA SPORTS FC 27: corrige partes da imagem que podiam faltar ou ficar escuras nas partidas. Já vem ligado e pode ser desligado nas opções do jogo. Também aceita a atualização 1.8c. O que você já preparou continua igual. Ainda não testamos em um celular.
+en	EA SPORTS FC 27: parts of the picture that could be missing or dark in matches are corrected. It comes turned on and can be turned off in the game's options. It also takes update 1.8c. What you already prepared stays as it is. Not tested on a phone.
+source	dm/games/0100C49025D3E000/game.tsv; after ibuhs (MIT)

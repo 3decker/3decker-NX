@@ -616,6 +616,43 @@ static void check_frostbite_bss(void) {
     fb_find(); assert(!fb.n);
     munmap(base, len);
 }
+// 3DECKER-NX: the forms nxnative found (e47ab90020, 9a4d682b23 and, the regulator, 65b1523b76; MIT): its cases
+static uint8_t *frostbite_main(int which) {
+    size_t len = 0x13000000; uint8_t *base = mmap(NULL, len, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0); assert(base != MAP_FAILED);
+    g_nmod = 1; strcpy(g_mod[0].name, "main"); g_mod[0].base = base; strcpy(g_mod[0].build_id, "0123456789abcdef0123456789abcdef");
+    setenv("DM_FPS_TARGET", which == 1 ? "0" : "60", 1);
+    return base;
+}
+static void check_frostbite_indirect(uint8_t *base, int which) {
+    uint32_t *t = (uint32_t *)base;
+    uint8_t inst[64] = {0};
+    frostbite(base, inst);
+    memset(t + 100, 0, 5 * sizeof *t);   // the constructor has already registered the type
+    g_mod[0].data_off = 0x40000;
+    *(uintptr_t *)(base + 0x40000) = (uintptr_t)(base + (which == 2 ? 0x3058 : 0x3008));
+    *(uintptr_t *)(base + 0x42018) = (uintptr_t)(base + 0x40000);
+    for (int i = 300; i <= 320; i += 20) {
+        adrp_add(t, i, 1, 0x42018);
+        t[i + 1] = 0xf9400108u;   // ldr x8, [x8]
+        adrp_add(t, i + 2, 2, which == 3 && i == 320 ? 0x41008 : 0x41000);
+        int j = i + 4;
+        if (i == 300) t[j++] = 0xf9400100u;   // ldr x0, [x8]
+        t[j++] = 0xf9400c21u;   // ldr x1, [x1, #0x18]
+        t[j] = 0x94000000u;
+    }
+    if (which == 4) *(uintptr_t *)(inst + 8) = 0;
+    *(float *)(inst + 0x34) = 30;
+    *(int32_t *)(inst + 0x38) = 30;
+    if (which == 1) setenv("DM_FPS_TARGET", "0", 1);
+    uint64_t made = *(uint64_t *)(base + 0x40000);
+    if (which == 5) { *(uint64_t *)(base + 0x40000) = 0; assert(!dm_fps_lock_engine() && !dm_fps_lock_rates()); *(uint64_t *)(base + 0x40000) = made; }   // asked before the constructor has run: looked for again at the first present
+    else assert(dm_fps_lock_engine() == (which != 2 && which != 3));
+    dm_fps_lock_tick(); dm_fps_lock_tick();
+    assert(dm_fps_lock_engine() == (which != 2 && which != 3));
+    int want = which == 0 || which == 5 ? 60 : 30;
+    assert(*(float *)(inst + 0x34) == want && *(int32_t *)(inst + 0x38) == want);
+    assert(writes == (which == 0 || which == 5 ? 2 : 0));
+}
 int main(void) {
     { pid_t bss = fork(); assert(bss >= 0); if (!bss) { check_frostbite_bss(); _exit(0); }
       int st; assert(waitpid(bss, &st, 0) == bss && WIFEXITED(st) && WEXITSTATUS(st) == 0); }
@@ -636,6 +673,7 @@ int main(void) {
     { pid_t p = fork(); assert(p >= 0); if (!p) { step_check(); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }
     { pid_t p = fork(); assert(p >= 0); if (!p) { sead_auto_check(); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }
     { pid_t p = fork(); assert(p >= 0); if (!p) { sead_gate_check(); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }
+    for (int i = 0; i < 6; i++) { pid_t p = fork(); assert(p >= 0); if (!p) { check_frostbite_indirect(frostbite_main(i), i); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }   // 3DECKER-NX
     // Each process starts the production one-time initialization with a fresh build and target.
     for (int i = 0; i < 41; i++) {
         pid_t p = fork(); assert(p >= 0);

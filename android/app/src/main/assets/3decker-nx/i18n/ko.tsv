@@ -7209,6 +7209,12 @@ Text in the menus	메뉴의 글자
 Draws the game's letters, which the processor writes into memory the app took for the GPU's. Without it, menus and numbers have no text. Restart the game to apply.	게임의 글자를 그려요. 프로세서가 이 글자를 쓰는 메모리를 앱이 그래픽 칩의 것으로 여겼어요. 이 옵션이 없으면 메뉴와 숫자에 글자가 나오지 않아요. 적용하려면 게임을 다시 시작하세요.
 Fix for the frozen picture	멈춘 화면 수정
 For a picture that stops for good while the sound goes on: when two parts of the game wait for each other, one is let through. Untested. Restart the game to apply.	소리는 계속 나는데 화면이 완전히 멈출 때 써요. 게임의 두 부분이 서로를 기다리면 하나를 먼저 보내요. 테스트하지 않았어요. 적용하려면 게임을 다시 시작하세요.
+White flashes fix	흰색 번쩍임 수정
+For the whole picture flashing white, for a moment or for seconds: clears the game's particle memory before its first use. Untested. Restart the game to apply.	화면 전체가 잠깐 또는 몇 초 동안 하얗게 번쩍일 때: 게임의 입자 메모리를 처음 쓰기 전에 비웁니다. 테스트되지 않음. 적용하려면 게임을 다시 시작하세요.
+White flashes fix (old picture data)	흰색 번쩍임 수정(남은 화면 데이터)
+Clears invalid values that new pictures inherit from memory used before. Goes with the fix above. Untested. Restart the game to apply.	새 이미지가 전에 쓰인 메모리에서 물려받은 잘못된 값을 지웁니다. 위의 수정과 함께 씁니다. 테스트되지 않음. 적용하려면 게임을 다시 시작하세요.
+Fix for crashes and endless loading	꺼짐과 끝없는 로딩 수정
+For a game that closes while you play, or a loading screen that never ends: corrects how the parts of the game's engine wait for each other. Untested. Restart the game to apply.	플레이 중에 게임이 꺼지거나 로딩 화면이 끝나지 않을 때 써요. 게임 엔진의 각 부분이 서로를 기다리는 방식을 바로잡아요. 테스트하지 않았어요. 적용하려면 게임을 다시 시작하세요.
 Fix for random crashes	무작위 종료 수정
 Keeps the memory the game has just let go for a little longer, for a game that closes at random. Does nothing while Save states is on. Untested. Restart the game to apply.	게임이 방금 놓은 메모리를 조금 더 오래 보관해요. 무작위로 종료되는 게임에 써요. ‘상태 저장’ 기능이 켜져 있으면 아무 효과가 없어요. 테스트하지 않았어요. 적용하려면 게임을 다시 시작하세요.
 Scene fix	장면 수정

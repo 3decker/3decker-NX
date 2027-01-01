@@ -5457,6 +5457,25 @@
  },
  "entries": [
   {
+   "id": "2.1.8-stray-carga-lenta",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "010075101EF84000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Stray: el propio juego se cerraba solo si una carga tardaba demasiado. Ahora se le pide que espere. No hay que preparar nada otra vez. No lo hemos probado en un teléfono.",
+    "pt": "Stray: o próprio jogo se fechava sozinho se um carregamento demorasse demais. Agora pedimos que ele espere. Não é preciso preparar nada de novo. Ainda não testamos em um celular.",
+    "en": "Stray: the game closed itself when a load took too long. It is now told to wait. Nothing has to be prepared again. Not tested on a phone."
+   },
+   "area": "juego"
+  },
+  {
    "id": "2.1.8-requiem-espera-de-sombreadores",
    "version": "2.1.8",
    "date": "-",
@@ -5685,6 +5704,25 @@
    "area": "app"
   },
   {
+   "id": "2.1.8-hogwarts-destellos-blancos",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "0100F7E00C70E000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Hogwarts Legacy: se corrigen dos causas de los destellos blancos en toda la imagen. Viene activado y se puede apagar en las opciones del juego. Lo que ya preparaste sigue igual. No lo hemos probado en un teléfono.",
+    "pt": "Hogwarts Legacy: corrige duas causas dos clarões brancos na imagem inteira. Já vem ligado e pode ser desligado nas opções do jogo. O que você já preparou continua igual. Ainda não testamos em um celular.",
+    "en": "Hogwarts Legacy: two causes of white flashes over the whole picture are corrected. It comes turned on and can be turned off in the game's options. What you already prepared stays as it is. Not tested on a phone."
+   },
+   "area": "juego"
+  },
+  {
    "id": "2.1.8-graficos-que-faltan",
    "version": "2.1.8",
    "date": "-",
@@ -5755,6 +5793,46 @@
    "area": "app"
   },
   {
+   "id": "2.1.8-fc27-mezcla-y-1-8c",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "0100C49025D3E000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "EA SPORTS FC 27: se corrigen partes de la imagen que podían faltar o verse oscuras en los partidos. Viene activado y se puede apagar en las opciones del juego. También acepta la actualización 1.8c. Lo que ya preparaste sigue igual. No lo hemos probado en un teléfono.",
+    "pt": "EA SPORTS FC 27: corrige partes da imagem que podiam faltar ou ficar escuras nas partidas. Já vem ligado e pode ser desligado nas opções do jogo. Também aceita a atualização 1.8c. O que você já preparou continua igual. Ainda não testamos em um celular.",
+    "en": "EA SPORTS FC 27: parts of the picture that could be missing or dark in matches are corrected. It comes turned on and can be turned off in the game's options. It also takes update 1.8c. What you already prepared stays as it is. Not tested on a phone."
+   },
+   "area": "juego"
+  },
+  {
+   "id": "2.1.8-fc25-fc26-60-fps",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "010054E01D878000",
+    "01004FF021942000",
+    "0400C460219B2000"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "EA SPORTS FC 25 y FC 26: la opción de 60 fps ya cambia el juego de verdad; antes podían quedarse en 30. El juego empieza a 30, como en la consola, y 60 solo si tú lo eliges. El reloj del partido debe ir a la misma velocidad. No lo hemos probado en un teléfono.",
+    "pt": "EA SPORTS FC 25 e FC 26: a opção de 60 fps agora muda o jogo de verdade; antes podiam ficar em 30. O jogo começa em 30, como no console, e 60 só se você escolher. O relógio da partida deve andar na mesma velocidade. Ainda não testamos em um celular.",
+    "en": "EA SPORTS FC 25 and FC 26: the 60 fps choice now really changes the game; before, they could stay at 30. The game starts at 30, as on the console, and 60 only if you choose it. The match clock should run at the same speed. Not tested on a phone."
+   },
+   "area": "juego"
+  },
+  {
    "id": "2.1.8-escritura-durante-cambio-de-memoria",
    "version": "2.1.8",
    "date": "-",
@@ -5806,6 +5884,46 @@
    ]
   },
   {
+   "id": "2.1.8-crysis-cierres-y-cargas",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "0100E66010ADE000",
+    "0100582010AE0000",
+    "0100CD3010AE2000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Crysis Remastered 1, 2 y 3: se corrigen fallos propios del motor del juego que podían cerrarlo mientras juegas. En el 1 y el 2 también se corrige la pantalla de carga que no termina al cambiar de nivel. Viene activado y se puede apagar en las opciones del juego. No hay que preparar nada otra vez. No lo hemos probado en un teléfono.",
+    "pt": "Crysis Remastered 1, 2 e 3: corrige falhas do próprio motor do jogo que podiam fechá-lo enquanto você joga. No 1 e no 2 também corrige a tela de carregamento que não termina ao mudar de fase. Já vem ligado e pode ser desligado nas opções do jogo. Não é preciso preparar nada de novo. Ainda não testamos em um celular.",
+    "en": "Crysis Remastered 1, 2 and 3: faults of the game's own engine that could close it while you play are corrected. In 1 and 2 this also corrects the loading screen that never ends when the level changes. It comes turned on and can be turned off in the game's options. Nothing has to be prepared again. Not tested on a phone."
+   },
+   "area": "juego"
+  },
+  {
+   "id": "2.1.8-cricket-24-mezcla",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "010026501B4C6000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Cricket 24: se corrigen partes de la imagen que podían faltar o verse oscuras en los partidos. Viene activado y se puede apagar en las opciones del juego. Lo que ya preparaste sigue igual. No lo hemos probado en un teléfono.",
+    "pt": "Cricket 24: corrige partes da imagem que podiam faltar ou ficar escuras nas partidas. Já vem ligado e pode ser desligado nas opções do jogo. O que você já preparou continua igual. Ainda não testamos em um celular.",
+    "en": "Cricket 24: parts of the picture that could be missing or dark in matches are corrected. It comes turned on and can be turned off in the game's options. What you already prepared stays as it is. Not tested on a phone."
+   },
+   "area": "juego"
+  },
+  {
    "id": "2.1.8-carpeta-de-juegos-switch-2",
    "version": "2.1.8",
    "date": "-",
@@ -5848,6 +5966,25 @@
     7757,
     8004
    ]
+  },
+  {
+   "id": "2.1.8-assassins-creed-3-1-0-3",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "01007F600B134000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Assassin's Creed III Remastered: ya acepta la actualización 1.0.3. Lo que preparaste con la 1.0.0 sigue igual. No lo hemos probado en un teléfono.",
+    "pt": "Assassin's Creed III Remastered: agora aceita a atualização 1.0.3. O que você preparou com a 1.0.0 continua igual. Ainda não testamos em um celular.",
+    "en": "Assassin's Creed III Remastered: it now takes update 1.0.3. What you prepared with 1.0.0 stays as it is. Not tested on a phone."
+   },
+   "area": "juego"
   },
   {
    "id": "2.1.7-zelda-dos-acompanantes",

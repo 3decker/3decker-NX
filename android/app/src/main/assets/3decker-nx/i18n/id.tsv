@@ -7205,6 +7205,12 @@ Text in the menus	Teks di menu
 Draws the game's letters, which the processor writes into memory the app took for the GPU's. Without it, menus and numbers have no text. Restart the game to apply.	Menggambar huruf game, yang ditulis prosesor ke memori yang dikira aplikasi milik chip grafis. Tanpa ini, menu dan angka tidak punya teks. Mulai ulang game untuk menerapkan.
 Fix for the frozen picture	Perbaikan gambar yang membeku
 For a picture that stops for good while the sound goes on: when two parts of the game wait for each other, one is let through. Untested. Restart the game to apply.	Untuk gambar yang berhenti total sementara suara tetap berjalan: saat dua bagian game saling menunggu, salah satunya dibiarkan lewat. Belum diuji. Mulai ulang game untuk menerapkan.
+White flashes fix	Perbaikan kilatan putih
+For the whole picture flashing white, for a moment or for seconds: clears the game's particle memory before its first use. Untested. Restart the game to apply.	Untuk seluruh gambar yang berkilat putih, sesaat atau beberapa detik: mengosongkan memori partikel game sebelum pertama kali dipakai. Belum diuji. Mulai ulang game untuk menerapkan.
+White flashes fix (old picture data)	Perbaikan kilatan putih (sisa gambar)
+Clears invalid values that new pictures inherit from memory used before. Goes with the fix above. Untested. Restart the game to apply.	Menghapus nilai tidak valid yang diwarisi gambar baru dari memori yang pernah dipakai. Melengkapi perbaikan di atas. Belum diuji. Mulai ulang game untuk menerapkan.
+Fix for crashes and endless loading	Perbaikan game tertutup dan pemuatan tanpa akhir
+For a game that closes while you play, or a loading screen that never ends: corrects how the parts of the game's engine wait for each other. Untested. Restart the game to apply.	Untuk game yang tertutup saat dimainkan, atau layar pemuatan yang tidak pernah selesai: memperbaiki cara bagian-bagian mesin game saling menunggu. Belum diuji. Mulai ulang game untuk menerapkan.
 Fix for random crashes	Perbaikan game yang tertutup acak
 Keeps the memory the game has just let go for a little longer, for a game that closes at random. Does nothing while Save states is on. Untested. Restart the game to apply.	Menyimpan sedikit lebih lama memori yang baru saja dilepas game, untuk game yang tertutup secara acak. Tidak berpengaruh saat Save state menyala. Belum diuji. Mulai ulang game untuk menerapkan.
 Scene fix	Perbaikan adegan

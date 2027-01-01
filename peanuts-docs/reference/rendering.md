@@ -2811,6 +2811,15 @@ On the Retroid Pocket Flip 2, PurpleVK T30 (`git-62ac221a33`) reports a 33.11 ns
 - **Change (3DECKER-NX, not tested on a phone):** `swap_create` tries once more without transfer usage (the picture is then drawn instead of blitted) and with the surface's other UNORM formats (`vka_swapalt.h`); each try is a log line. After three refused rounds it asks again only after 1 to 30 seconds, the launcher says that the driver cannot show the picture, and the run's report names it (`swapchain-refused`, `gpu-no-screen`).
 - **Found on:** Luigi's Mansion 3 (report #692) and Bayonetta (report #551), Mali-G615, PanVK G615 1.1.5-FC.
 
+### A particle buffer that starts with old memory (Android)
+
+- **Symptom:** the whole 3D picture flashes white for a frame or for seconds, often every second frame; menus and subtitles stay right.
+- **Cause:** Unreal's Niagara makes its particle buffers (R32F buffer textures, each attribute padded to groups of 64 particles) without clearing them. The simulation shader writes the attributes it knows; the sprite shader reads its colour from others. On the console the GPU's own earlier output lies there. Here pictures are Vulkan images, so the memory keeps older bytes, at times a colour of 1e33 that bloom spreads.
+- **Fix:** `DM_VK_FRESH_BUF_ZERO`, off by default, a profile option: `vka_dispatch` fills an R32F buffer texture of whole groups of 64 elements with zeros, in order, before the first dispatch that stores into it, once for each texture serial (`vka_fbzero.h`, `vka_draw.c` `fresh_bufs_zero`; both engines). Buffers that are only read, integer buffers, atomics and other widths are left alone.
+- **Why not for every game:** a game can fill a part of such a buffer itself before a dispatch adds to it, and one that makes a new texture over the same memory each frame would lose its particles.
+- **Check:** `t_android_fbzero` (which buffers, and once each). The fill itself is only compiled, not run.
+- **Found on:** [Hogwarts Legacy](../../dm/games/0100F7E00C70E000/README.md#rendering), by ibuhs on iOS (1,584 of 1,970 sampled sprites had such a colour before, none after). Not run on a phone here.
+
 ### White blocks from compressed RGBA8_UINT targets on Adreno 735 and 750 with Turnip (Android)
 
 - **Symptom:** (Android) white or bright blocks on sunlit ground and walls that flicker as the camera moves, on a grid of 16x4 pixels, with a Turnip driver on an Adreno 735 or 750 (Snapdragon 8 Gen 3, 7+ Gen 3). `DM_VK_UBWC=0` draws it right.

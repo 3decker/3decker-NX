@@ -47,6 +47,23 @@ Report #3144 (Crysis Remastered, 1.9.4, Adreno 750): a refused call in every sta
 
 Corrected: that call makes the socket, `GetLastErrno` gives the real error while the option is on ("try again" on an empty socket, no longer "the network is down"), and `Shutdown` takes such a socket. `test_net_local_udp.py` repeats the engine's start through these calls. **Not run on a phone**, and whether it also ends each stopped picture in the reports is not known: the freeze under Open or the one below can be behind some. A new log should have `own UDP socket` in `[asked]`, no `socket call refused (plain)`, and `Network` far from 1000 ms/s. The option "Local network stand-in" turned off gives the earlier behaviour back.
 
+## The engine's locks (3decker-NX)
+
+CryEngine gives a lock back with a plain store, which a phone's cores may show to another core before what the lock protects ([CryEngine's locks given back with a plain store](../../../peanuts-docs/reference/threads.md#cryengines-locks-given-back-with-a-plain-store)). From [ibuhs/CrysisRemasterediOS](https://github.com/ibuhs/CrysisRemasterediOS) (MIT): its own small-block allocator gave one free block to two threads within seconds on a Mac, and a run on an iPhone closed at `main+0x260f284`; with the barriers, neither. In this build that is 774 stores in 228 functions (its count).
+
+`DM_CRYENGINE_FIX` (`option` "Fix for crashes and endless loading" and `recommend` in `game.tsv`, on by default) puts a barrier before each of those stores as the game is loaded. The prepared game stays as it is. **Not run on a phone here.** With it on, the log says `lock releases in` with the two counts, or `the engine's locks are left as they are` with the reason.
+
+**The loading screen that stays for good.** The engine's file threads stop taking requests while more than 10 MB of read data waits to be unpacked, and sleep on an event that only the next request signals. The main thread waits for one of the requests left on the list and sends no other (`main+0x2620a1c`, `main+0x2628b10`). ibuhs saw 4 of 6 changes into Recovery stay there on a Mac, and none of 9 with the correction: with requests on its list the thread sleeps 5 ms and looks again. The log says `file threads look again`.
+
+**The black picture at a level change.** A thread that deletes itself runs its end twice (`main+0x265cb0`, called from `main+0x751088` and `main+0x7510dc`), and when another one ends in between, the two wait for each other. Found in [Crysis 2 Remastered](../0100582010AE0000/README.md#the-engines-locks-3decker-nx); this build has the same code, and ibuhs did not see it here in normal play. The second run is left out now. The log says `no longer take the list's lock twice`.
+
+**To check on a phone** (the game stays prepared; nothing else has to change):
+
+1. Start the game. The log has three lines: `main: 774 lock releases in 228 functions run behind a barrier`, `main: the engine's file threads look again` and `main: the engine's ended threads no longer take`. None of them starts with `[RED]`. The numbers may differ a little: note them if they do.
+2. New game, play Contact until Recovery loads. It has to finish loading; try it three times from the last save.
+3. Play 20 minutes with shooting and driving. It does not close, and the frame rate is not lower than with the option off (note both).
+4. In Crysis 2 Remastered the lines are `393 lock releases in 428 functions` and the same other two; one level change is enough.
+
 ## Command memory (3decker-NX)
 
 Report #3144 (1.9.4, Adreno 750): the menu freezes on New Game, with sound, no error and the main thread polling (its thread list, sent later with 2.0.2, is read under The stopped picture below). The sequel has the same engine and its report names one: Crysis 2 Remastered (#3160) stopped itself inside its callback for more command memory. The option is on here for that reason alone.

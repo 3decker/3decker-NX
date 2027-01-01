@@ -1680,7 +1680,7 @@ This table has the 1189 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | ARMS | `01009B500007C000` | 5.5.1 | No |  |
 | Art of Balance | `01008EC006BE2000` | 1.1 | No |  |
 | art of rally | `0100A88012504000` | 1.1.9 | No |  |
-| Assassin's Creed® Ⅲ Remastered | `01007F600B134000` | 1.0.0 | No |  |
+| Assassin's Creed® Ⅲ Remastered | `01007F600B134000` | 1.0.0, 1.0.3 | No |  |
 | Assassin's Creed: The Rebel Collection - Assassin's Creed IV: Black Flag | `010044700DEB0000` | 1.0.0 | No |  |
 | Assassin’s Creed® The Ezio Collection | `0100670014482000` | 1.3 | No |  |
 | Assault Android Cactus+ | `0100DF200B24C000` | 1.0.2 | No |  |
@@ -1925,7 +1925,7 @@ This table has the 1189 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | EA SPORTS FC 24 | `0100BDB01A0E6000` | 1.53.dd6d | No |  |
 | EA SPORTS FC 25 | `010054E01D878000` | 1.7e.e73a | No |  |
 | EA SPORTS FC 26 | `01004FF021942000` | 1.8b.4f9e | No |  |
-| EA Sports FC 27 | `0100C49025D3E000` | 1.8d.6523, 1.8d.f570, 1.8f.2caf | No | <a href="https://github.com/intermission88"><img src="https://img.shields.io/badge/intermission88-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="intermission88"></a> |
+| EA Sports FC 27 | `0100C49025D3E000` | 1.8c.cab1, 1.8d.6523, 1.8d.f570, 1.8f.2caf | No | <a href="https://github.com/intermission88"><img src="https://img.shields.io/badge/intermission88-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="intermission88"></a> |
 | Eastward | `010071B00F63A000` | 1.0.0 | No |  |
 | Eiyuden Chronicle: Hundred Heroes | `0100ED9018F3E000` | 1.0.7 | No |  |
 | Emio – The Smiling Man: Famicom Detective Club | `0100A9501759E000` | 1.0.0 | No |  |
