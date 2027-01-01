@@ -52,14 +52,15 @@ class SentLog(unittest.TestCase):
         self.assertIn('SentLog sent = auto ? SentLog.of(log) : null;', f)
         self.assertIn('logPart.show(on ? sent : null);', f)
         self.assertIn('attach.isChecked() ? sent : null', f)
-        self.assertIn('send(a, k, title, report.get(), what', f)   # the lines too: what is shown, with nothing added after
-        self.assertIn('lines.setText(dev.peanuts.ui.Lang.exact(title + "\\n\\n" + report.get()))', f)
+        self.assertIn('send(a, k, title.get(), report.get(), what', f)   # the lines too: what is shown, with nothing added after
+        self.assertIn('lines.setText(dev.peanuts.ui.Lang.exact(title.get() + "\\n\\n" + report.get()))', f)
         self.assertNotIn('logExcerpt(', f)   # no second reading of the log for Send
         w = java('WorksNow')
         self.assertIn('logPart.show(f.answer == 2 && f.log ? log : null);', w)
         self.assertIn('f.text, f.answer == 2 && f.log ? log : null', w)
         self.assertIn('logPart.show(on ? log : null)', java('UnsentOffer'))
-        for n in ('FeedbackFlow', 'WorksNow', 'UnsentOffer'): self.assertRegex(java(n), r'fold\(a, box, "See everything that is sent".*logPart')
+        self.assertIn('all.addAll(java.util.Arrays.asList(logPart, ', f); self.assertIn('fold(a, box, "See everything that is sent", all.toArray(', f)
+        for n in ('WorksNow', 'UnsentOffer'): self.assertRegex(java(n), r'fold\(a, box, "See everything that is sent".*logPart')
 
     def test_an_answer_shows_its_log_too(self):
         """The answer to the developer's question, and "still happens": the same text on the screen and in the request"""

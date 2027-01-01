@@ -1,6 +1,6 @@
 package dev.nxnative.android;
 
-/** 3DECKER-NX: the drivers tried with a game and when a report first asks for more. Prints "ok" or throws */
+/** 3DECKER-NX: the drivers tried with a game and when a report advises another. Prints "ok" or throws */
 public final class DriversTriedJvmTest {
     private static void check(boolean c, String what) { if (!c) throw new AssertionError(what); }
 
@@ -18,10 +18,9 @@ public final class DriversTriedJvmTest {
         check(DriversTried.names(many).size() == 12 && many.endsWith("d39"), "the newest are kept");
         for (Feedback.Kind k : Feedback.Kind.values()) {
             boolean gpu = k == Feedback.Kind.CRASH || k == Feedback.Kind.GRAPHICS || k == Feedback.Kind.PERFORMANCE;
-            check(DriversTried.ask(k, 2, false) == gpu, k + " with 2");
-            check(DriversTried.ask(k, -1, false) == gpu, k + " when not known");
-            check(!DriversTried.ask(k, 3, false), k + " with 3");
-            check(!DriversTried.ask(k, 0, true), k + " after Send it anyway");
+            check(DriversTried.advise(k, 2) == gpu, k + " with 2");
+            check(DriversTried.advise(k, -1) == gpu, k + " when not known");
+            check(!DriversTried.advise(k, 3), k + " with 3");
         }
         System.out.println("ok");
     }

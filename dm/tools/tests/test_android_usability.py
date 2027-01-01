@@ -1,5 +1,6 @@
 """3DECKER-NX: the launcher's usability helpers, run on the JVM (android/app/src/jvmtest): each has no Android classes."""
 import shutil
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -13,7 +14,7 @@ TESTS = REPO / 'android/app/src/jvmtest/java/dev/nxnative/android'
 
 @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
 class Usability(unittest.TestCase):
-    def run_jvm(self, test, *sources):
+    def run_jvm(self, test, *sources, args=()):
         with tempfile.TemporaryDirectory() as d:
             files = [SRC / f'{s}.java' for s in sources] + [TESTS / f'{test}.java']
             if 'Readiness' in sources:   # it reads OnlineEnv and BuildConfig
@@ -22,8 +23,9 @@ class Usability(unittest.TestCase):
                 files += [stub, REPO / 'android/app/src/main/java/dev/peanuts/online/OnlineEnv.java']
             r = javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', d, *map(str, files)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-            r = javarun.run(['java', '-cp', d, f'dev.nxnative.android.{test}'], capture_output=True, text=True)
+            r = javarun.run(['java', '-cp', d, f'dev.nxnative.android.{test}', *args], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            if args: return r.stdout.splitlines()
             self.assertEqual(r.stdout.strip(), 'ok')
 
     def test_driver_for_another_gpu(self):
@@ -52,8 +54,41 @@ class Usability(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertEqual(r.stdout.strip(), 'ok')
 
+    HINTS = ('ReportHints', 'Feedback', 'NewLines', 'Recommend', 'FrameCap', 'Upscalers', 'Readiness', 'SettingKeys', 'KnownDrivers')
+
     def test_report_answers_and_hints(self):
-        self.run_jvm('ReportHintsJvmTest', 'ReportHints', 'Feedback', 'NewLines', 'Recommend', 'FrameCap', 'Upscalers', 'Readiness', 'SettingKeys', 'KnownDrivers')
+        self.run_jvm('ReportHintsJvmTest', *self.HINTS)
+
+    def test_a_report_in_two_steps_reads_as_before(self):
+        """A problem has no stars and no line about another emulator: every reader takes it as the earlier reports, the answers say the words they always said, and what the sheet shows is
+        in every language"""
+        sys.path.insert(0, str(REPO / 'tools/compat'))
+        import community
+        import works_for
+        out = [l.split('\t') for l in self.run_jvm('ReportHintsJvmTest', *self.HINTS, args=['all']) if '\t' in l]
+        said = {'CRASH': ('crash', 'when_happened: Opening the game, before any picture'), 'GRAPHICS': ('graphics', 'looks_wrong: Black screen'), 'PERFORMANCE': ('performance', 'slow_when: All the time'),
+                'SOUND': ('performance', 'sounds_wrong: No sound at all'), 'BUILD': ('build', 'prepare_stopped: It stopped with a message'), 'WORKS': ('works', 'rating: 4')}
+        issues, kinds = [], []
+        for _, kind, title, report in (x for x in out if x[0] == 'report'):
+            lines = report.split('|')
+            self.assertEqual(lines[0], 'format: 1')
+            self.assertIn(said[kind][1], lines)
+            self.assertEqual([x for x in lines if x.startswith('rating')], ['rating: 4'] if kind == 'WORKS' else [])
+            self.assertEqual('★' in title, kind == 'WORKS')
+            kinds.append(kind)
+            issues.append({'number': len(issues) + 1, 'title': title, 'labels': [], 'state': 'open', 'created_at': '2027-01-01T00:00:00Z', 'updated_at': '2027-01-01T00:00:00Z', 'html_url': 'x', 'user': {'login': 'x'},
+                           'body': 'x\n\n```text\n' + '\n'.join(lines) + '\n```\n'})
+        self.assertEqual(sorted(kinds), sorted(said))
+        got = community.reports(issues)
+        self.assertEqual([(r['cat'], r['rating']) for r in got], [(said[k][0], 4 if k == 'WORKS' else 0) for k in kinds])
+        row, = community.table(got, {})
+        self.assertEqual((row['works'], row['problems'], row['fails'], row['stars']), (1, 3, 2, '4.0'))
+        self.assertTrue(works_for.reports(issues))
+        words = {x[1] for x in out if x[0] == 'text'}
+        self.assertGreater(len(words), 40)
+        for lang in ('ar', 'es', 'fr', 'id', 'ko', 'pt', 'th'):
+            have = {l.split('\t')[0] for l in (REPO / f'android/app/src/main/assets/3decker-nx/i18n/{lang}.tsv').read_text(encoding='utf-8').splitlines() if '\t' in l}
+            self.assertEqual(sorted(words - have), [], lang)
 
 
 class Wiring(unittest.TestCase):
@@ -117,8 +152,8 @@ class Wiring(unittest.TestCase):
 
     def test_the_report_is_what_the_sheet_shows(self):
         src = (SRC / 'FeedbackFlow.java').read_text(encoding='utf-8')
-        self.assertEqual(src.count('Feedback.url(k, title, report.get())'), 2)
-        self.assertIn('return withElsewhere(ReportHints.with(', src)
+        self.assertEqual(src.count('Feedback.url(k, title.get(), report.get())'), 2)
+        self.assertIn('return ReportHints.with(', src)
 
 
 if __name__ == '__main__':

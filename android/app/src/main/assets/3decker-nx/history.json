@@ -5479,6 +5479,23 @@
    ]
   },
   {
+   "id": "2.1.8-reportes-en-dos-pasos",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Enviar un reporte ahora son dos pasos: dices cómo te fue y, en una sola ventana, tocas qué pasó y escribes dónde. Las estrellas quedan solo para los juegos que funcionan, y ya no se pregunta por otros emuladores.",
+    "pt": "Enviar um relatório agora tem dois passos: você diz como foi e, em uma só janela, toca no que aconteceu e escreve onde. As estrelas ficam só para os jogos que funcionam, e não se pergunta mais sobre outros emuladores.",
+    "en": "Sending a report now takes two steps: say how it went and, in one window, tap what happened and write where. Stars are only for games that work, and it no longer asks about other emulators."
+   },
+   "area": "reportes"
+  },
+  {
    "id": "2.1.8-graficos-mas-corto",
    "version": "2.1.8",
    "date": "-",

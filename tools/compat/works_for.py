@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """3DECKER-NX: what worked for other players, per game and kind of phone, as works.json: the game page's "It works for others" (WorksFor.java).
 
-From the "It works well" reports of 4 or 5 stars that the app sends (3decker/3decker-NX-reports): how many players, their stars and speed, the GPU driver
+From the "It works" reports of 4 or 5 stars that the app sends (3decker/3decker-NX-reports): how many players, their stars and speed, the GPU driver
 most of them used and the settings most of them share. Two levels: the exact GPU, and phones alike (family(): the GPUs one driver build is made for, the same
 in WorksFor.java). A device model counts once a game, with its last report, so one player's five reports are one.
 
