@@ -41,3 +41,8 @@ Game settings > Display offers **Fill the screen** on 20 `aspect_plan` rows; `ga
 
 Seen on a Lenovo TB323FU (3040x1904, 1.6:1) on 2026-12-28: title, menus, pilot and partner pages, the loading pages, the opening flight of the first mission, moving, shooting and the saber, the HUD and the pause page over the whole screen; the 3D in its right shape. Menus and the HUD are drawn about 11 % taller. Open: later missions, and a screen wider than 16:9 (the rows are written for it, none was tried).
 <!-- GANUPI end -->
+
+## Mali phones of 8 GB: memory
+
+- **Closed by Android for memory (#7264, #7269, #7277, Mali-G610 MC6, 2.1.2, `lmkd`) with 2,478, 1,994 and 1,889 MiB of images;** in #7264 they started at 405 MiB. Its textures are BC with the `SPARSE` flag (formats 0x48 and 0x4b, flags 0x20), which the Mali engine unpacks. Some of them are normal maps (0x4b), which stay unpacked. No log of an Adreno phone to compare with. Android phones with more memory, or with an Adreno GPU, are as before.
+  - Since 2.1.8 the app keeps its colour textures as ASTC on Mali phones of 8 GB or less (`MemLevel.maliTextures`, `DM_VK_MALI_TEX_OUTPUT=1`; why it needs 2.1.8's engine: [Demon Slayer](../0100309016E7A000/README.md)). Nothing has to be prepared again. Normal maps and HDR textures stay unpacked, so the saving is not known. **Not run on a phone:** check the `memory:` line ("N textures as ASTC: X MiB instead of Y"), the picture, and how long a load takes. `DM_VK_MALI_TEX_OUTPUT=0` in Extra environment turns it off.
