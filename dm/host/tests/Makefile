@@ -1173,7 +1173,7 @@ android-tbstatic: $(B)/t_android_tbstatic
 # PEANUTS begin: the address index over the pending GPU writes (vka_spanix.h; vka_tex.c g_gw): its lookups against the linear scans they replace, over random runs of
 # the list's changes. Built with run; android-spanix builds and runs it
 run: $(B)/t_android_spanix
-$(B)/t_android_spanix: t_android_spanix.c $(VKA)/vka_spanix.h $(VKA)/vka_tbuf.h | $(B)
+$(B)/t_android_spanix: t_android_spanix.c $(VKA)/vka_spanix.h $(VKA)/vka_tbuf.h $(VKA)/vka_gwtop.h $(VKA)/vka_parteff.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_spanix.c
 .PHONY: android-spanix
 android-spanix: $(B)/t_android_spanix

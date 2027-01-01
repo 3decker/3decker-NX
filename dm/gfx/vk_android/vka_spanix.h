@@ -68,6 +68,16 @@ static inline void vksx_remove(vksx *ix, uint32_t i, uint64_t lo, uint64_t hi) {
     if (!vksx_cells(ix, lo, hi, &c0, &c1)) { vksx_drop(ix->wide, &ix->nwide, i); return; }
     for (uint64_t c = c0; c <= c1; c++) { vksx_cell *s = vksx_find(ix, c); if (s) vksx_drop(s->pos, &s->n, i); }
 }
+// 3DECKER-NX (Ganupi-Peanut 7c0fa219): takes out of the index every position near [lo, hi) that hidden() says it hides (it gives the position's own range, which must lie in [lo, hi)), for
+// an index of only the spans a newest-first walk can still reach (vka_gwtop.h). A span kept in cells is looked for in its cells, one of the wide list in that list
+static inline void vksx_hide(vksx *ix, uint64_t lo, uint64_t hi, int (*hidden)(const void *ctx, uint32_t pos, uint64_t *plo, uint64_t *phi), const void *ctx) {
+    uint64_t c0, c1, a, b;
+    if (!vksx_cells(ix, lo, hi, &c0, &c1)) { for (uint32_t k = ix->nwide; k-- > 0;) if (hidden(ctx, ix->wide[k], &a, &b)) ix->wide[k] = ix->wide[--ix->nwide]; return; }
+    for (uint64_t c = c0; c <= c1; c++) {
+        vksx_cell *s = vksx_find(ix, c);
+        if (s) for (uint32_t k = s->n; k-- > 0;) if (hidden(ctx, s->pos[k], &a, &b)) vksx_remove(ix, s->pos[k], a, b);   // (k then holds a position already looked at)
+    }
+}
 static inline void vksx_clear(vksx *ix) {
     if (!ix->tn && !ix->nwide && !ix->all) return;
     for (uint32_t i = 0; i < ix->tcap; i++) { ix->t[i].cell = VKSX_FREE; ix->t[i].n = 0; }

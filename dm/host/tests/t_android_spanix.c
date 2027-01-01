@@ -9,6 +9,8 @@
 #include <string.h>
 #include "../../gfx/vk_android/vka_spanix.h"
 #include "../../gfx/vk_android/vka_tbuf.h"
+#include "../../gfx/vk_android/vka_gwtop.h"   // 3DECKER-NX
+#include "../../gfx/vk_android/vka_parteff.h"
 
 static int fails;
 #define CHECK(c, ...) do { if (!(c)) { fails++; if (fails < 20) { printf("FAIL %s:%d: ", __FILE__, __LINE__); printf(__VA_ARGS__); printf("\n"); } } } while (0)
@@ -18,19 +20,24 @@ static uint64_t rnd(void) { rng ^= rng << 13; rng ^= rng >> 7; rng ^= rng << 17;
 static uint64_t below(uint64_t n) { return rnd() % n; }
 
 enum { GW_COPY, GW_FILL, GW_UPDATE, GW_OPAQUE };
-typedef struct { uint64_t lo, hi, src, seq, fence; uint32_t kind, value; uint8_t *data; uint8_t queued; } gw_t;
+typedef struct { uint64_t lo, hi, src, seq, fence; uint32_t kind, value; uint8_t *data; uint8_t queued; uint64_t part; } gw_t;   // 3DECKER-NX: part
 #define MEM (4u << 20)
 static uint8_t mem[MEM];   // guest memory: what a copy reads at its source
-static gw_t *g_gw; static int g_ngw, g_gwcap; static uint64_t g_gwseq = 1, done;
+static gw_t *g_gw; static int g_ngw, g_gwcap; static uint64_t g_gwseq = 1, done, pdone;
+static int landed(const gw_t *w) { return vka_parteff_landed(w->fence, done, w->part, pdone); }   // 3DECKER-NX: vka_tex.c gw_landed
 
 // The indexes as vka_tex.c keeps them
-enum { GWIX_ALL, GWIX_TB, GWIX_N };
-static vksx g_gwix[GWIX_N] = {{.shift = 12, .max_cells = 64}, {.shift = 12, .max_cells = 64}};
+enum { GWIX_ALL, GWIX_TB, GWIX_TOP, GWIX_N };   // 3DECKER-NX: GWIX_TOP
+static vksx g_gwix[GWIX_N] = {{.shift = 12, .max_cells = 64}, {.shift = 12, .max_cells = 64}, {.shift = 12, .max_cells = 64}};
+static int g_mixed, g_use_mixed = 1; static long g_steps, g_again;
 static uint64_t *g_gwbits[2];
 static vksx_cover g_gwcov;
-static int gwix_in(const gw_t *w, int k) { return k == GWIX_ALL || (w->kind == GW_OPAQUE && w->value); }
+static int gwix_in(const gw_t *w, int k) { return k != GWIX_TB || (w->kind == GW_OPAQUE && w->value); }
+static int gwix_hidden(const void *ctx, uint32_t p, uint64_t *lo, uint64_t *hi) { const gw_t *w = ctx, *x = &g_gw[p]; *lo = x->lo; *hi = x->hi; return x < w && vkgt_hides(w->lo, w->hi, w->fence, x->lo, x->hi, x->fence); }
 static void gwix_unindex_from(int from) { for (int j = from; j < g_ngw; j++) for (int k = 0; k < GWIX_N; k++) if (gwix_in(&g_gw[j], k)) vksx_remove(&g_gwix[k], (uint32_t)j, g_gw[j].lo, g_gw[j].hi); }
-static void gwix_index_from(int from) { for (int j = from; j < g_ngw; j++) for (int k = 0; k < GWIX_N; k++) if (gwix_in(&g_gw[j], k)) vksx_insert(&g_gwix[k], (uint32_t)j, g_gw[j].lo, g_gw[j].hi); }
+static void gwix_index_from(int from) { for (int j = from; j < g_ngw; j++) for (int k = 0; k < GWIX_N; k++) if (gwix_in(&g_gw[j], k)) {
+    if (k == GWIX_TOP) { if (vkgt_mixed(j > 0, j ? g_gw[j - 1].fence : 0, g_gw[j].fence)) g_mixed = 1; vksx_hide(&g_gwix[k], g_gw[j].lo, g_gw[j].hi, gwix_hidden, &g_gw[j]); }
+    vksx_insert(&g_gwix[k], (uint32_t)j, g_gw[j].lo, g_gw[j].hi); } }
 static const uint64_t *gwix_query(int k, int depth, uint64_t a, uint64_t b) { vksx_query(&g_gwix[k], a, b, (uint32_t)g_ngw, g_gwbits[depth]); return g_gwbits[depth]; }
 static void gw_grow(void) {
     if (g_ngw < g_gwcap) return;
@@ -44,7 +51,7 @@ static void gw_add(int kind, uint64_t dst, uint64_t n, uint64_t src, uint32_t va
     if (kind == GW_OPAQUE)
         for (int i = g_ngw - 1; i >= 0 && i >= g_ngw - 16 && !g_gw[i].fence; i--) if (g_gw[i].kind == GW_OPAQUE && g_gw[i].lo == dst && g_gw[i].hi == dst + n) {
             gwix_unindex_from(i);
-            gw_t w = g_gw[i]; memmove(&g_gw[i], &g_gw[i + 1], (size_t)(g_ngw - 1 - i) * sizeof *g_gw); w.seq = g_gwseq++; w.value |= value; g_gw[g_ngw - 1] = w;
+            gw_t w = g_gw[i]; memmove(&g_gw[i], &g_gw[i + 1], (size_t)(g_ngw - 1 - i) * sizeof *g_gw); w.seq = g_gwseq++; w.part = 0; w.value |= value; g_gw[g_ngw - 1] = w;
             gwix_index_from(i); return; }
     if (kind == GW_UPDATE)
         for (int i = g_ngw - 1; i >= 0 && i >= g_ngw - 16 && !g_gw[i].fence; i--) {
@@ -52,38 +59,41 @@ static void gw_add(int kind, uint64_t dst, uint64_t n, uint64_t src, uint32_t va
             if (g_gw[i].kind == GW_UPDATE && g_gw[i].lo == dst && g_gw[i].hi == dst + n && g_gw[i].data) {
                 memcpy(g_gw[i].data, data, (size_t)n);
                 gwix_unindex_from(i);
-                gw_t w = g_gw[i]; memmove(&g_gw[i], &g_gw[i + 1], (size_t)(g_ngw - 1 - i) * sizeof *g_gw); w.seq = g_gwseq++; g_gw[g_ngw - 1] = w;
+                gw_t w = g_gw[i]; memmove(&g_gw[i], &g_gw[i + 1], (size_t)(g_ngw - 1 - i) * sizeof *g_gw); w.seq = g_gwseq++; w.part = 0; g_gw[g_ngw - 1] = w;
                 gwix_index_from(i); return;
             }
             if (g_gw[i].lo < dst + n && dst < g_gw[i].hi) break;
         }
     uint8_t *cp = NULL; if (kind == GW_UPDATE) { cp = malloc(n); memcpy(cp, data, n); }
-    g_gw[g_ngw++] = (gw_t){dst, dst + n, src, g_gwseq++, 0, (uint32_t)kind, value, cp};
+    g_gw[g_ngw++] = (gw_t){dst, dst + n, src, g_gwseq++, 0, (uint32_t)kind, value, cp, 0, 0};
     gwix_index_from(g_ngw - 1);
 }
 static void commit(uint64_t fence) { for (int i = g_ngw - 1; i >= 0 && !g_gw[i].fence; i--) g_gw[i].fence = fence; }
+// 3DECKER-NX: a part that takes effects with it gives its number to the writes so far (vka_tex_gw_part_seq); a store log's entry comes in with its own fence (gml_entry)
+static void part_seq(uint64_t p) { for (int i = g_ngw - 1; i >= 0 && !g_gw[i].fence && !g_gw[i].part; i--) g_gw[i].part = p; }
+static void logged(uint64_t lo, uint64_t hi, uint64_t fence) { gw_grow(); g_gw[g_ngw++] = (gw_t){lo, hi, 0, g_gwseq++, fence, GW_OPAQUE, 0, NULL, 0, 0}; gwix_index_from(g_ngw - 1); }
 static void part(void) { for (int i = g_ngw - 1; i >= 0 && !g_gw[i].fence && !g_gw[i].queued; i--) g_gw[i].queued = 1; }
 static void retire(void) {   // vka_tex_prepare: the done writes leave
     int k = 0;
     for (int i = 0; i < g_ngw; i++) { gw_t *w = &g_gw[i]; if (!w->fence || w->fence > done) { g_gw[k++] = *w; continue; } free(w->data); }
-    if (k != g_ngw) { g_ngw = k; for (int x = 0; x < GWIX_N; x++) vksx_clear(&g_gwix[x]); gwix_index_from(0); }
+    if (k != g_ngw) { g_ngw = k; for (int x = 0; x < GWIX_N; x++) vksx_clear(&g_gwix[x]); g_mixed = 0; gwix_index_from(0); }
 }
 
 // ---- Before: the linear scans
 static int src_over_old(int i, uint64_t s, uint64_t n) {
-    for (int j = i + 1; j < g_ngw; j++) { const gw_t *x = &g_gw[j]; if (x->fence ? x->fence <= done : !x->queued) continue; if (x->lo < s + n && x->hi > s) return 1; }
+    for (int j = i + 1; j < g_ngw; j++) { const gw_t *x = &g_gw[j]; if (landed(x) || (!x->fence && !x->queued)) continue; if (x->lo < s + n && x->hi > s) return 1; }
     return 0;
 }
 static int overlay_old(uint64_t a, uint64_t n, uint8_t *c) {
     uint64_t b = a + n; int ok = 1;
     for (int i = 0; i < g_ngw; i++) {
         const gw_t *w = &g_gw[i];
-        if (w->fence && w->fence <= done) continue;
+        if (landed(w)) continue;
         if (w->hi <= a || w->lo >= b) continue;
         if (w->kind == GW_OPAQUE) { ok = 0; break; }
         uint64_t lo = w->lo > a ? w->lo : a, hi = w->hi < b ? w->hi : b;
         if (w->kind == GW_COPY) {
-            for (int j = 0; j < i; j++) { const gw_t *x = &g_gw[j]; if ((!x->fence || x->fence > done) && x->lo < w->src + (hi - w->lo) && x->hi > w->src + (lo - w->lo)) { ok = 0; break; } }
+            for (int j = 0; j < i; j++) { const gw_t *x = &g_gw[j]; if (!landed(x) && x->lo < w->src + (hi - w->lo) && x->hi > w->src + (lo - w->lo)) { ok = 0; break; } }
             if (!ok || src_over_old(i, w->src + (lo - w->lo), hi - lo)) { ok = 0; break; }
             if (c) memcpy(c + (lo - a), mem + w->src + (lo - w->lo), hi - lo);
         } else if (c && w->kind == GW_FILL) { for (uint64_t k = lo; k < hi; k++) { uint32_t v = w->value; c[k - a] = ((const uint8_t *)&v)[(k - w->lo) & 3]; } }
@@ -96,7 +106,7 @@ static void overlay_all(uint64_t a, uint64_t n, uint8_t *c) {
     uint64_t b = a + n;
     for (int i = 0; i < g_ngw; i++) {
         const gw_t *w = &g_gw[i];
-        if ((w->fence && w->fence <= done) || w->hi <= a || w->lo >= b) continue;
+        if (landed(w) || w->hi <= a || w->lo >= b) continue;
         uint64_t lo = w->lo > a ? w->lo : a, hi = w->hi < b ? w->hi : b;
         if (w->kind == GW_COPY) memcpy(c + (lo - a), mem + w->src + (lo - w->lo), hi - lo);
         else if (w->kind == GW_FILL) { for (uint64_t k = lo; k < hi; k++) { uint32_t v = w->value; c[k - a] = ((const uint8_t *)&v)[(k - w->lo) & 3]; } }
@@ -109,7 +119,7 @@ static int overlay_ref(uint64_t a, uint64_t n) {
     for (uint64_t k = 0; k < n; k++) last[k] = -1;
     for (int i = 0; i < g_ngw; i++) {
         const gw_t *w = &g_gw[i];
-        if ((w->fence && w->fence <= done) || w->hi <= a || w->lo >= b) continue;
+        if (landed(w) || w->hi <= a || w->lo >= b) continue;
         for (uint64_t k = (w->lo > a ? w->lo : a); k < (w->hi < b ? w->hi : b); k++) last[k - a] = i;
     }
     for (uint64_t k = 0; k < n; k++) {
@@ -118,7 +128,7 @@ static int overlay_ref(uint64_t a, uint64_t n) {
         if (w->kind == GW_OPAQUE) return 0;
         if (w->kind != GW_COPY) continue;
         uint64_t lo = w->lo > a ? w->lo : a, hi = w->hi < b ? w->hi : b;
-        for (int j = 0; j < i; j++) { const gw_t *x = &g_gw[j]; if ((!x->fence || x->fence > done) && x->lo < w->src + (hi - w->lo) && x->hi > w->src + (lo - w->lo)) return 0; }
+        for (int j = 0; j < i; j++) { const gw_t *x = &g_gw[j]; if (!landed(x) && x->lo < w->src + (hi - w->lo) && x->hi > w->src + (lo - w->lo)) return 0; }
         if (src_over_old(i, w->src + (lo - w->lo), hi - lo)) return 0;
     }
     return 1;
@@ -127,7 +137,7 @@ static uint8_t *content_old(uint64_t a, uint64_t n, uint64_t *seen) {
     uint64_t b = a + n, cap = g_gwseq - 1; uint8_t *c = NULL;
     for (int i = 0; i < g_ngw; i++) {
         gw_t *w = &g_gw[i];
-        if (w->fence && w->fence <= done) continue;
+        if (landed(w)) continue;
         if (w->hi <= a || w->lo >= b) continue;
         if (w->kind == GW_OPAQUE) { if (w->seq - 1 < cap) cap = w->seq - 1; continue; }
         if (!c) { c = malloc(n); memcpy(c, mem + a, n); }
@@ -135,7 +145,7 @@ static uint8_t *content_old(uint64_t a, uint64_t n, uint64_t *seen) {
         if (w->kind == GW_FILL) { for (uint64_t k = lo; k < hi; k++) { uint32_t v = w->value; c[k - a] = ((const uint8_t *)&v)[(k - w->lo) & 3]; } }
         else if (w->kind == GW_UPDATE) memcpy(c + (lo - a), w->data + (lo - w->lo), hi - lo);
         else {
-            for (int j = 0; j < i; j++) { const gw_t *x = &g_gw[j]; if ((!x->fence || x->fence > done) && x->lo < w->src + (hi - w->lo) && x->hi > w->src + (lo - w->lo)) { if (w->seq - 1 < cap) cap = w->seq - 1; break; } }
+            for (int j = 0; j < i; j++) { const gw_t *x = &g_gw[j]; if (!landed(x) && x->lo < w->src + (hi - w->lo) && x->hi > w->src + (lo - w->lo)) { if (w->seq - 1 < cap) cap = w->seq - 1; break; } }
             if (src_over_old(i, w->src + (lo - w->lo), hi - lo)) { if (w->seq - 1 < cap) cap = w->seq - 1; continue; }
             memmove(c + (lo - a), mem + w->src + (lo - w->lo), hi - lo);
         }
@@ -158,7 +168,7 @@ static int gw_src_overwritten(int i, uint64_t s, uint64_t n) {
     const uint64_t *cand = gwix_query(GWIX_ALL, 1, s, s + n);
     for (int j = vksx_next(cand, g_ngw, i + 1); j >= 0; j = vksx_next(cand, g_ngw, j + 1)) {
         const gw_t *x = &g_gw[j];
-        if (x->fence ? x->fence <= done : !x->queued) continue;
+        if (landed(x) || (!x->fence && !x->queued)) continue;
         if (x->lo < s + n && x->hi > s) return 1;
     }
     return 0;
@@ -168,13 +178,16 @@ static void gw_put(const gw_t *w, uint8_t *c, uint64_t a, uint64_t lo, uint64_t 
     else if (w->kind == GW_FILL) { for (uint64_t k = lo; k < hi; k++) { uint32_t v = w->value; c[k - a] = ((const uint8_t *)&v)[(k - w->lo) & 3]; } }
     else if (w->kind == GW_UPDATE) memcpy(c + (lo - a), w->data + (lo - w->lo), hi - lo);
 }
-static int overlay_new(uint64_t a, uint64_t n, uint8_t *c) {
+static int overlay_by(int ix, uint64_t a, uint64_t n, uint8_t *c) {   // 3DECKER-NX: ix
     uint64_t b = a + n; int ok = 1;
-    const uint64_t *cand = gwix_query(GWIX_ALL, 0, a, b);
+    if (ix == GWIX_TOP && g_mixed && g_use_mixed) ix = GWIX_ALL;
+    const uint64_t *cand = gwix_query(ix, 0, a, b);
     g_gwcov.n = 0;
     for (int i = vksx_prev(cand, g_ngw - 1); i >= 0; i = vksx_prev(cand, i - 1)) {
         const gw_t *w = &g_gw[i];
-        if ((w->fence && w->fence <= done) || w->hi <= a || w->lo >= b) continue;
+        g_steps++;
+        if (ix == GWIX_TOP && w->part && w->lo < b && w->hi > a && !(w->fence && w->fence <= done) && landed(w)) { g_again++; ix = GWIX_ALL; cand = gwix_query(ix, 0, a, b); g_gwcov.n = 0; i = g_ngw; continue; }
+        if (landed(w) || w->hi <= a || w->lo >= b) continue;
         uint64_t lo = w->lo > a ? w->lo : a, hi = w->hi < b ? w->hi : b;
         if (vksx_covers(&g_gwcov, lo, hi)) continue;
         if (w->kind == GW_OPAQUE) { ok = 0; break; }
@@ -182,7 +195,7 @@ static int overlay_new(uint64_t a, uint64_t n, uint8_t *c) {
             const uint64_t *before = gwix_query(GWIX_ALL, 1, w->src + (lo - w->lo), w->src + (hi - w->lo));
             for (int j = vksx_next(before, i, 0); j >= 0; j = vksx_next(before, i, j + 1)) {
                 const gw_t *x = &g_gw[j];
-                if ((!x->fence || x->fence > done) && x->lo < w->src + (hi - w->lo) && x->hi > w->src + (lo - w->lo)) { ok = 0; break; }
+                if (!landed(x) && x->lo < w->src + (hi - w->lo) && x->hi > w->src + (lo - w->lo)) { ok = 0; break; }
             }
             if (!ok || gw_src_overwritten(i, w->src + (lo - w->lo), hi - lo)) { ok = 0; break; }
         }
@@ -192,12 +205,13 @@ static int overlay_new(uint64_t a, uint64_t n, uint8_t *c) {
     }
     return ok;
 }
+static int overlay_new(uint64_t a, uint64_t n, uint8_t *c) { return overlay_by(GWIX_ALL, a, n, c); }
 static uint8_t *content_new(uint64_t a, uint64_t n, uint64_t *seen) {
     uint64_t b = a + n, cap = g_gwseq - 1; uint8_t *c = NULL;
     const uint64_t *cand = gwix_query(GWIX_ALL, 0, a, b);
     for (int i = vksx_next(cand, g_ngw, 0); i >= 0; i = vksx_next(cand, g_ngw, i + 1)) {
         gw_t *w = &g_gw[i];
-        if (w->fence && w->fence <= done) continue;
+        if (landed(w)) continue;
         if (w->hi <= a || w->lo >= b) continue;
         if (w->kind == GW_OPAQUE) { if (w->seq - 1 < cap) cap = w->seq - 1; continue; }
         if (!c) { c = malloc(n); memcpy(c, mem + a, n); }
@@ -206,7 +220,7 @@ static uint8_t *content_new(uint64_t a, uint64_t n, uint64_t *seen) {
         else if (w->kind == GW_UPDATE) memcpy(c + (lo - a), w->data + (lo - w->lo), hi - lo);
         else {
             const uint64_t *before = gwix_query(GWIX_ALL, 1, w->src + (lo - w->lo), w->src + (hi - w->lo));
-            for (int j = vksx_next(before, i, 0); j >= 0; j = vksx_next(before, i, j + 1)) { const gw_t *x = &g_gw[j]; if ((!x->fence || x->fence > done) && x->lo < w->src + (hi - w->lo) && x->hi > w->src + (lo - w->lo)) { if (w->seq - 1 < cap) cap = w->seq - 1; break; } }
+            for (int j = vksx_next(before, i, 0); j >= 0; j = vksx_next(before, i, j + 1)) { const gw_t *x = &g_gw[j]; if (!landed(x) && x->lo < w->src + (hi - w->lo) && x->hi > w->src + (lo - w->lo)) { if (w->seq - 1 < cap) cap = w->seq - 1; break; } }
             if (gw_src_overwritten(i, w->src + (lo - w->lo), hi - lo)) { if (w->seq - 1 < cap) cap = w->seq - 1; continue; }
             memmove(c + (lo - a), mem + w->src + (lo - w->lo), hi - lo);
         }
@@ -236,9 +250,9 @@ static void span(uint64_t *lo, uint64_t *hi, int hot) {
 
 static void gw_runs(void) {
     for (int i = 0; i < MEM; i++) mem[i] = (uint8_t)(i * 31 + 7);
-    long checks = 0, refused = 0, covered_early = 0, accepted_now = 0;
+    long checks = 0, refused = 0, covered_early = 0, accepted_now = 0, mixed = 0;
     for (int round = 0; round < 24; round++) {
-        uint64_t fence = 0; done = 0;
+        uint64_t fence = 0, parts = 0; done = pdone = 0;
         for (int step = 0; step < 700; step++) {
             uint64_t lo, hi; int hot = round & 1 && below(4) != 0;
             switch (below(20)) {
@@ -257,12 +271,17 @@ static void gw_runs(void) {
                     else if (k == GW_UPDATE) { uint8_t *d = malloc(n); for (uint64_t j = 0; j < n; j++) d[j] = (uint8_t)rnd(); gw_add(GW_UPDATE, l, n, 0, 0, d); free(d); } }
                 break;
             case 14: commit(++fence); break;
-            case 15: part(); break;
-            case 16: case 17: if (done < fence) done++; retire(); break;
+            case 15: part(); if (round % 3) { part_seq(++parts); if (!below(3)) { commit(++fence); pdone = parts - below(parts < 3 ? parts : 3); } } break;   // 3DECKER-NX: some parts, and the next submission begins with them done
+            case 18: if (!(round % 4) && fence && g_ngw) {   // 3DECKER-NX: a store log of an earlier submission, over a recent write; half the time with every write committed
+                const gw_t *w = &g_gw[g_ngw - 1 - below(g_ngw < 16 ? g_ngw : 16)]; lo = w->lo; hi = w->hi; if (below(2)) commit(++fence);
+                logged(lo, hi, fence - below(fence < 3 ? fence : 3)); } break;
+            case 16: case 17: if (done < fence) done++; if (below(3)) retire(); break;   // 3DECKER-NX: (done before the next prepare drops them)
             default: break;
             }
             for (int q = 0; q < 4; q++) {
-                uint64_t a, b; span(&a, &b, hot); uint64_t n = b - a;
+                uint64_t a, b; span(&a, &b, hot);
+                if (!q && g_ngw) { const gw_t *w = &g_gw[g_ngw - 1 - below(g_ngw < 32 ? g_ngw : 32)]; if (w->hi - w->lo <= 65536) { a = w->lo; b = w->hi; } }   // 3DECKER-NX: where a recent write is
+                uint64_t n = b - a;
                 // the candidates: every overlapping entry, in range, no position marked twice (a bitset cannot)
                 const uint64_t *bits = gwix_query(GWIX_ALL, 0, a, b);
                 for (int i = 0; i < g_ngw; i++) if (g_gw[i].lo < b && a < g_gw[i].hi) CHECK(bits[i >> 6] >> (i & 63) & 1, "index lost entry %d", i);
@@ -278,6 +297,9 @@ static void gw_runs(void) {
                 CHECK(overlay_new(a, n, NULL) == r2, "overlay answer without bytes");
                 refused += !r2; accepted_now += r2 && !r1;
                 free(o1); free(o2);
+                // 3DECKER-NX: over the entries no newer one covers: the same answer and the same bytes as over every entry
+                { uint8_t *o3 = malloc(n), *o4 = malloc(n); memset(o3, 0xAA, n); memset(o4, 0xAA, n); int r3 = overlay_by(GWIX_ALL, a, n, o3), r4 = overlay_by(GWIX_TOP, a, n, o4);
+                  CHECK(r3 == r4 && (!r3 || !memcmp(o3, o4, n)) && overlay_by(GWIX_TOP, a, n, NULL) == r3, "DM_VK_GW_TOP differs at %#llx+%#llx", (unsigned long long)a, (unsigned long long)n); mixed += g_mixed; free(o3); free(o4); }
                 uint64_t s1, s2; uint8_t *c1 = content_old(a, n, &s1), *c2 = content_new(a, n, &s2);
                 CHECK(s1 == s2 && !c1 == !c2 && (!c1 || !memcmp(c1, c2, n)), "upload content differs");
                 free(c1); free(c2);
@@ -289,10 +311,19 @@ static void gw_runs(void) {
             }
         }
         for (int i = 0; i < g_ngw; i++) free(g_gw[i].data);
-        g_ngw = 0; for (int x = 0; x < GWIX_N; x++) vksx_clear(&g_gwix[x]);
+        g_ngw = 0; g_mixed = 0; for (int x = 0; x < GWIX_N; x++) vksx_clear(&g_gwix[x]);
     }
+    CHECK(g_again > 100 && mixed > 100, "parts and logs: %ld walks made again, %ld mixed lists", g_again, mixed);   // 3DECKER-NX
     CHECK(checks > 60000 && refused > 1000 && covered_early > 1000 && accepted_now > 100, "too few cases: %ld checks, %ld refused, %ld covered early, %ld known only newest first", checks, refused, covered_early, accepted_now);
     printf("t_android_spanix: %ld lookups both ways (%ld refused, %ld overlays stopped once covered, %ld known only newest first)\n", checks, refused, covered_early, accepted_now);
+    // 3DECKER-NX: constants rewritten over and over (Ori and the Will of the Wisps): blocks of 256 bytes, of which each of 1,300 updates writes the first 64 to 256, and an overlay of one block or of 8 KiB after each
+    { static uint8_t d[256], o[8192]; done = pdone = 0; long st[2] = {0};
+      for (int k = 0; k < 1300; k++) {
+          d[0] = (uint8_t)k; gw_add(GW_UPDATE, 0x10000 + 256 * below(40), 64 * (1 + below(4)), 0, 0, d); uint64_t at = 0x10000 + 256 * below(40), sz = below(2) ? 256 : 8192;
+          for (int top = 0; top < 2; top++) { g_steps = 0; overlay_by(top ? GWIX_TOP : GWIX_ALL, at, sz, o); st[top] += g_steps; } }
+      printf("t_android_spanix: constants rewritten: %ld entries walked, %ld with DM_VK_GW_TOP\n", st[0], st[1]); CHECK(st[1] * 5 < st[0], "walks stay short"); }
+    for (int i = 0; i < g_ngw; i++) free(g_gw[i].data);
+    g_ngw = 0;
     for (int x = 0; x < GWIX_N; x++) vksx_free(&g_gwix[x]);
     free(g_gw); free(g_gwbits[0]); free(g_gwbits[1]); free(g_gwcov.r);
 }

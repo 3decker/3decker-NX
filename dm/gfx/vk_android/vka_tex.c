@@ -40,6 +40,7 @@
 void vka_mem_describe(uint64_t addr, char *out, size_t n);   // (vka_mem.c, diagnostics)
 #include "vka_tbuf.h"   // PEANUTS: which GPU writes keep a texel buffer from being read through the CPU's copy
 #include "vka_spanix.h"   // PEANUTS: the address indexes over g_gw (dm/host/tests/t_android_spanix.c)
+#include "vka_gwtop.h"   // 3DECKER-NX: the writes no newer one covers (GWIX_TOP)
 #include "vka_texcontent.h"   // PEANUTS: which first-sampled textures take their content from their storage, NVN2 and NVN1 (dm/host/tests/t_android_texcontent.c)
 #include "vka_texfollow.h"   // the follow rule: CPU-written textures for every game, kept off GPU-written storage (dm/host/tests/t_android_texfollow.c)
 #include "vka_wbfollow.h"
@@ -1162,16 +1163,39 @@ static int gwf_may_hit(const gw_filt *f, uint64_t addr, uint64_t n) {
 // PEANUTS begin: address indexes over g_gw (vka_spanix.h, 4 KiB cells, spans over 256 KiB in the wide list), kept in step with it under g_tmu, so a lookup visits the
 // writes near its range instead of every pending one (a game that rewrites its constants with inline updates keeps thousands pending a frame, and each uniform buffer
 // read walked them all): every entry (GWIX_ALL); a storage texel buffer's stores (GWIX_TB)
-enum { GWIX_ALL, GWIX_TB, GWIX_N };
-static vksx g_gwix[GWIX_N] = {{.shift = 12, .max_cells = 64}, {.shift = 12, .max_cells = 64}};
+enum { GWIX_ALL, GWIX_TB, GWIX_TOP, GWIX_N };   // 3DECKER-NX: GWIX_TOP: the entries no single newer one covers, for the overlay (vka_gwtop.h; kept while DM_VK_GW_TOP is on)
+static vksx g_gwix[GWIX_N] = {{.shift = 12, .max_cells = 64}, {.shift = 12, .max_cells = 64}, {.shift = 12, .max_cells = 64}};
+static int g_gwtop, g_gwtop_mixed;   // 3DECKER-NX: GWIX_TOP is kept; a store log came in behind a write without a fence, so no walk uses it until the list is compacted
 static uint64_t *g_gwbits[2];   // the candidates of a lookup, and of one made inside its walk (sized with g_gw: gw_grow)
 static vksx_cover g_gwcov;   // (vka_tex_gw_overlay)
-static int gwix_in(const gw_t *w, int k) { return k == GWIX_ALL || (w->kind == GW_OPAQUE && w->value); }
+static int gwix_in(const gw_t *w, int k) { return k == GWIX_ALL || (k == GWIX_TOP ? g_gwtop : w->kind == GW_OPAQUE && w->value); }
+static int gwix_hidden(const void *ctx, uint32_t p, uint64_t *lo, uint64_t *hi) {   // 3DECKER-NX: (vksx_hide)
+    const gw_t *w = ctx, *x = &g_gw[p]; *lo = x->lo; *hi = x->hi;
+    return x < w && vkgt_hides(w->lo, w->hi, w->fence, x->lo, x->hi, x->fence);
+}
 static void gwix_unindex_from(int from) {   // before the entries from `from` on move or change
     for (int j = from; j < g_ngw; j++) for (int k = 0; k < GWIX_N; k++) if (gwix_in(&g_gw[j], k)) vksx_remove(&g_gwix[k], (uint32_t)j, g_gw[j].lo, g_gw[j].hi);
 }
 static void gwix_index_from(int from) {
-    for (int j = from; j < g_ngw; j++) for (int k = 0; k < GWIX_N; k++) if (gwix_in(&g_gw[j], k)) vksx_insert(&g_gwix[k], (uint32_t)j, g_gw[j].lo, g_gw[j].hi);
+    for (int j = from; j < g_ngw; j++) for (int k = 0; k < GWIX_N; k++) if (gwix_in(&g_gw[j], k)) {
+        if (k == GWIX_TOP) {   // 3DECKER-NX
+            if (vkgt_mixed(j > 0, j ? g_gw[j - 1].fence : 0, g_gw[j].fence)) g_gwtop_mixed = 1;
+            vksx_hide(&g_gwix[k], g_gw[j].lo, g_gw[j].hi, gwix_hidden, &g_gw[j]);
+        }
+        vksx_insert(&g_gwix[k], (uint32_t)j, g_gw[j].lo, g_gw[j].hi);
+    }
+}
+// 3DECKER-NX: the index the overlay walks, GWIX_TOP built when the switch goes on and left when it goes off (caller holds g_tmu)
+static int gwix_overlay(void) {
+    int on = VKA_ENV("DM_VK_GW_TOP", 0) != 0;
+    if (on != g_gwtop) {
+        g_gwtop = on; g_gwtop_mixed = 0; vksx_clear(&g_gwix[GWIX_TOP]);
+        for (int j = 0; on && j < g_ngw; j++) {
+            if (vkgt_mixed(j > 0, j ? g_gw[j - 1].fence : 0, g_gw[j].fence)) g_gwtop_mixed = 1;
+            vksx_hide(&g_gwix[GWIX_TOP], g_gw[j].lo, g_gw[j].hi, gwix_hidden, &g_gw[j]); vksx_insert(&g_gwix[GWIX_TOP], (uint32_t)j, g_gw[j].lo, g_gw[j].hi);
+        }
+    }
+    return on && !g_gwtop_mixed ? GWIX_TOP : GWIX_ALL;
 }
 static const uint64_t *gwix_query(int k, int depth, uint64_t a, uint64_t b) { vksx_query(&g_gwix[k], a, b, (uint32_t)g_ngw, g_gwbits[depth]); return g_gwbits[depth]; }
 static void gw_grow(void) {
@@ -1484,11 +1508,17 @@ int vka_tex_gw_overlay(uint64_t addr, uint64_t n, void *out) {
     if (!n || !atomic_load_explicit(&g_ngw_atom, memory_order_acquire) || !gwf_may_hit(&g_gwf, addr, n)) return 1;
     pthread_mutex_lock(&g_tmu);
     { extern uint64_t g_ubs_ov_calls, g_ubs_ov_scan; g_ubs_ov_calls++; g_ubs_ov_scan += (uint64_t)g_ngw; }   // PEANUTS: DM_VK_UB_STATS (vka_draw.c)
+    extern uint64_t g_ubs_ov_step, g_ubs_ov_again;   // 3DECKER-NX: the entries walked, and the walks made again
     uint64_t a = addr, b = a + n, done = vka_done(); uint8_t *c = out; int ok = 1;
-    const uint64_t *cand = gwix_query(GWIX_ALL, 0, a, b);
+    int ix = gwix_overlay();   // 3DECKER-NX
+    const uint64_t *cand = gwix_query(ix, 0, a, b);
     g_gwcov.n = 0;
     for (int i = vksx_prev(cand, g_ngw - 1); i >= 0; i = vksx_prev(cand, i - 1)) {
-        const gw_t *w = &g_gw[i];
+        const gw_t *w = &g_gw[i]; g_ubs_ov_step++;
+        // 3DECKER-NX: done with its part, maybe before the fences of the older writes it took out of this index: all over again with every write (what was put so far is put again the same)
+        if (ix == GWIX_TOP && w->part && w->lo < b && w->hi > a && !(w->fence && w->fence <= done) && gw_landed(w, done)) {
+            g_ubs_ov_again++; ix = GWIX_ALL; cand = gwix_query(ix, 0, a, b); g_gwcov.n = 0; i = g_ngw; continue;
+        }
         if (gw_landed(w, done) || w->hi <= a || w->lo >= b) continue;
         uint64_t lo = w->lo > a ? w->lo : a, hi = w->hi < b ? w->hi : b;
         if (vksx_covers(&g_gwcov, lo, hi)) continue;   // newer writes hide all of it
@@ -6141,6 +6171,7 @@ void vka_tex_prepare(VkCommandBuffer cb, uint64_t fence) {   // PEANUTS: image r
         if (k != g_ngw) {   // PEANUTS: (gwix)
             g_ngw = k;
             for (int x = 0; x < GWIX_N; x++) vksx_clear(&g_gwix[x]);
+            g_gwtop_mixed = 0;   // 3DECKER-NX
             gwix_index_from(0);
             // PEANUTS: rebuild chunk bloom filters from remaining pending writes
             gwf_clear(&g_gwf); if (had_tb) gwf_clear(&g_gwtbf);

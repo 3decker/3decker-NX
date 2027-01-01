@@ -5936,6 +5936,25 @@
    ]
   },
   {
+   "id": "2.1.3-ori-constantes-repetidas",
+   "version": "2.1.3",
+   "date": "-",
+   "games": [
+    "01008DD013200000"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Preparamos una mejora para que el procesador repita menos trabajo en cada imagen en los teléfonos Adreno. Está apagada hasta medirla en un teléfono, así que por ahora el juego va igual.",
+    "pt": "Preparamos uma melhoria para o processador repetir menos trabalho em cada imagem nos celulares Adreno. Está desligada até ser medida em um celular, então por enquanto o jogo roda igual.",
+    "en": "We prepared a change that makes the processor repeat less work in each picture on Adreno phones. It is off until it is measured on a phone, so for now the game runs the same."
+   },
+   "area": "gráficos"
+  },
+  {
    "id": "2.1.3-opengl-version-de-escritorio",
    "version": "2.1.3",
    "date": "-",

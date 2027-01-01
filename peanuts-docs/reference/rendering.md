@@ -1830,6 +1830,16 @@ Digimon Story Cyber Sleuth: Complete Edition (Media.Vision's MVGL engine, SDK 6.
 - **Check:** Odin 2 (Adreno 740), Turnip 27.0.0-R2 and the system driver: title, menus and a training fight show the 3D frame under the UI over many frames, at 30 fps (SurfaceFlinger); a docked → handheld → docked switch mid-fight shares the recreated texture each time (1600x900, 1120x630, 1600x900).
 - **Found on:** [NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS](../../dm/games/01005A20190A6000/README.md) (1.70: `main+0x972cc4` and `main+0x973824`). <!-- PEANUTS -->
 
+### Constants rewritten all through a frame: every read walks every pending write (Android)
+
+- **Symptom:** a game with few draws is slow on the replay thread, in `vka_tex_gw_overlay`. `DM_VK_UB_STATS` shows thousands of overlay calls a frame, each with many entries walked.
+- **Cause:** a buffer read while GPU writes into it are pending takes the newest write over each byte. The index finds the writes near the range, but a game that rewrites the same few KiB all frame keeps hundreds in the same cells, nearly all covered by newer ones. Ori and the Will of the Wisps: 3.0 million entries a frame, 16,500 with only the uncovered ones, and from 48 to 60 fps together with another change (Ganupi-Peanut's figures, Adreno 840; not measured here).
+- **Fix:** `DM_VK_GW_TOP=1` (live, off by default): a second index keeps the writes no single newer one covers (`vka_gwtop.h`, `vka_tex.c` `GWIX_TOP`), and the overlay walks that. After Ganupi-Peanut `7c0fa219`.
+- **Different here:** with `DM_VK_PART_EFFECTS` a write can be done with its part while older ones still wait for their fences, and a store log can come in between writes without a fence. In both cases the walk goes over every write, so the answer is always the one of before.
+- **Mali:** its engine has no index at all: every read walks the whole list. It needs the two indexes of the standard engine first (`vka_spanix.h`; `gw_add`, the compaction in `vka_tex_prepare`, and the overlay newest first), and then this one. Nobody has measured what that gives.
+- **Check:** `t_android_spanix` compares both walks over random writes, parts, commits and store logs. To compare: one still view, `DM_VK_GW_TOP` 0 and 1, live, with `DM_VK_UB_STATS=2000`, and the replay's ms.
+- **Found on:** [Ori and the Will of the Wisps](../../dm/games/01008DD013200000/README.md).
+
 ### Uniform buffers of 64 KiB copied for shaders that read a few hundred bytes (Android)
 
 - **Symptom:** a scene of thousands of draws is slow on the CPU: `DM_VK_UB_STATS` counts many shadows of up to 64 KiB each. In DOOM Eternal the replay took 116 ms for a frame of some 4,200 draws.
