@@ -395,7 +395,8 @@ static uint64_t gdouble(gargs *a) {
 const char *a32_bridge_call(const a32_bridge *b, a32_ctx *c) {
     uint64_t x[8] = {0}, v[8] = {0}, stk[A32_BRIDGE_MAX + 1], out[2];
     uint64_t shadow[A32_BRIDGE_MAX]; uint32_t shadow_at[A32_BRIDGE_MAX]; char shadow_ptr[A32_BRIDGE_MAX];
-    uint64_t apool[64]; uint32_t napool = 0, count = 0;   /* widened arrays ('A'), counted by the last host int before them */
+    uint64_t apool[64]; uint32_t napool = 0, count = 0;   /* widened arrays ('A'), counted by the last host int before them: here, a long one on the heap */
+    void *aheap[A32_BRIDGE_MAX]; int naheap = 0;
     uint64_t spool[128]; uint8_t *sheap = NULL; size_t nspool = 0;   /* copied struct arrays (g_structs): here, a long one on the heap */
     int nx = 0, nv = 0, ns = 0, nsh = 0;
     gargs a = {c, 0, c->r[13], 0xFFFF, 0};
@@ -419,9 +420,17 @@ const char *a32_bridge_call(const a32_bridge *b, a32_ctx *c) {
                 }
             }
             if (h == 'A' && w) {
-                if (count > 64 - napool) return "an array of pointers longer than the bridge takes";
-                for (uint32_t k = 0; k < count; k++) apool[napool + k] = to_host(*(volatile uint32_t *)(uintptr_t)(w + 4 * k));
-                val = (uint64_t)(uintptr_t)&apool[napool]; napool += count;
+                uint32_t m = (int32_t)count < 0 ? 0 : count;   /* a negative count: the host function refuses it, and reads none */
+                uint64_t *dst = &apool[napool];
+                if (m <= 64 - napool) napool += m;
+                else if (m > (0u - w) / 4 || !(dst = aheap[naheap] = malloc((size_t)m * 8))) {   /* past the 4 GB, or no memory */
+                    while (naheap) free(aheap[--naheap]);
+                    free(sheap);
+                    if (b->null_ok) { c->r[0] = 0; c->next_pc = c->r[14]; return NULL; }   /* not called, as a driver without memory */
+                    return "an array of pointers longer than there is memory for";
+                } else naheap++;
+                for (uint32_t k = 0; k < m; k++) dst[k] = to_host(*(volatile uint32_t *)(uintptr_t)(w + 4 * k));
+                val = (uint64_t)(uintptr_t)dst;
             }
             if ((h == 'S' || h == 'M' || h == 'E') && w) {
                 unsigned si = 0; while (g_structs[si].kind != h) si++;
@@ -455,9 +464,10 @@ const char *a32_bridge_call(const a32_bridge *b, a32_ctx *c) {
     }
     a32_hostcall(b->fn, x, v, stk, (uint64_t)ns, out);
     free(sheap);
+    while (naheap) free(aheap[--naheap]);
     for (int i = 0; i < nsh; i++) {
         uint32_t w = (uint32_t)shadow[i];
-        if (shadow_ptr[i] && !to_guest(shadow[i], &w)) return "the host wrote a pointer above 4 GB where the guest keeps one (no stand-in for it)";
+        if (shadow_ptr[i] && !to_guest(shadow[i], &w) && (w = 0, !b->null_ok)) return "the host wrote a pointer above 4 GB where the guest keeps one (no stand-in for it)";
         *(volatile uint32_t *)(uintptr_t)shadow_at[i] = w;
     }
     switch (b->ret) {
@@ -467,7 +477,7 @@ const char *a32_bridge_call(const a32_bridge *b, a32_ctx *c) {
     case 'x': c->r[0] = (uint32_t)out[0]; c->r[1] = (uint32_t)(out[0] >> 32); break;
     case 'X': memcpy((void *)(uintptr_t)ret_at, out, 8); c->r[0] = ret_at; break;
     case 'p': case 'q': case 'Q': case 'r':
-        if (!to_guest(out[0], &c->r[0])) return "the host returned a pointer above 4 GB (no stand-in for it)";
+        if (!to_guest(out[0], &c->r[0]) && (c->r[0] = 0, !b->null_ok)) return "the host returned a pointer above 4 GB (no stand-in for it)";
         break;
     case 'f': c->d[0] = (c->d[0] & ~0xFFFFFFFFull) | (uint32_t)out[1]; break;
     case 'd': c->d[0] = out[1]; break;

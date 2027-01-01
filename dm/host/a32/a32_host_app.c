@@ -259,10 +259,26 @@ static void *gl_proc(const char *name);
 static int gl_on(void) { static int on = -1; if (on < 0) { const char *e = getenv("DM_A32_GL"); on = !e || *e != '0'; } return on; }
 static void *gl_host(const a32_glsig *sig, const char *name) {
     if (!strcmp(name, "eglGetProcAddress")) return (void *)gl_proc;
-    void *fn = vka_gl_import ? vka_gl_import(name) : NULL;
+    void *fn = vka_gl_import ? vka_gl_import(name) : NULL;   /* an OpenGL game's (gl_game) */
+    void *(*proc)(const char *) = NULL;
     unsigned long sz = 0; const hle_ent *sec = fn ? NULL : (const hle_ent *)plat_table("swhle", &sz);
-    for (unsigned long i = 0; sec && i < sz / sizeof *sec && !fn; i++) if (!strcmp(sec[i].name, name)) fn = sec[i].fn;
+    for (unsigned long i = 0; sec && i < sz / sizeof *sec && !fn; i++) if (!strcmp(sec[i].name, name)) fn = sec[i].fn; else if (!strcmp(sec[i].name, "eglGetProcAddress")) proc = (void *(*)(const char *))sec[i].fn;
+    if (!fn && proc && name[0] == 'g') fn = proc(name);   /* an NVN game's: what the 64-bit side wraps is in the table, the phone's other functions come from its eglGetProcAddress */
     return a32_gl_fn(sig->name, fn);
+}
+
+/* 3DECKER-NX: dm_game_imports for the 32-bit main, whose symbols are not in the loader's list (dm_guest_imports: what vka_glwin.inc's gl_game asks) */
+static int game_imports(const char *prefix) {
+    size_t n = strlen(prefix);
+    for (int i = 0; i < g_rt.n_mods; i++) if (!strcmp(g_rt.mods[i].name, "main")) {
+        const a32_module *m = &g_rt.mods[i];
+        for (uint32_t k = 1; k < m->nsym; k++) {
+            const uint8_t *s = (const uint8_t *)(uintptr_t)(m->symtab + 16 * k);   /* Elf32_Sym: st_name at 0, st_shndx at 14 */
+            uint32_t name; uint16_t sec; memcpy(&name, s, 4); memcpy(&sec, s + 14, 2);
+            if (!sec && !strncmp((const char *)(uintptr_t)(m->strtab + name), prefix, n)) return 1;
+        }
+    }
+    return 0;
 }
 
 static uint32_t bind(void *user, const char *name, int flags) {
@@ -280,6 +296,7 @@ static uint32_t bind(void *user, const char *name, int flags) {
     if (!n64) {
         s->why = "no module defines it and the host does not replace it";
         if (gl_on() && (s->gl = a32_gl_sig(name)) && a32_bridge_plan(&s->plan, s->gl->name, s->gl->ret, s->gl->params, NULL)) s->gl = NULL;
+        s->plan.null_ok = s->gl != NULL;
     }
     else {
         const a32_hostsig *sig = hostsig(n64);
@@ -459,7 +476,7 @@ static void *gl_proc(const char *name) {
     pthread_mutex_lock(&g_gl_mu);
     far_t *f = gl_far((uint64_t)(uintptr_t)fn);
     if (!f->host && g_nglfar < GLFAR / 2) {
-        f->name = sig->name; f->why = a32_bridge_plan(&f->plan, sig->name, sig->ret, sig->params, fn);
+        f->name = sig->name; f->why = a32_bridge_plan(&f->plan, sig->name, sig->ret, sig->params, fn); f->plan.null_ok = 1;
         __atomic_store_n(&f->host, (uint64_t)(uintptr_t)fn, __ATOMIC_RELEASE); g_nglfar++;
     }
     int ok = f->host != 0;
@@ -1104,6 +1121,8 @@ void a32_app_preload(const char *dir, const char **names, int n) {
     dm_fault_explain_register(crash_from_call);
     for (int i = 0; i < g_rt.n_mods; i++)   /* the SDK version (NVN's API version follows it) from the 32-bit sdk module */
         if (!strcmp(g_rt.mods[i].name, "sdk")) dm_sdk_image((const void *)(uintptr_t)g_rt.mods[i].base, g_rt.mods[i].size);
+    dm_guest_imports = game_imports;   /* 3DECKER-NX */
+    if (g_rt.n_mods) { const char *e = memchr((const void *)(uintptr_t)g_rt.mods[0].base, 0, g_rt.mods[0].size); if (e) a32_gl_empty(e); }
     guest_sym_fallback = sym_fallback;
     a32_bridge_set_fn_hook(callback_thunk);
     a32_bridge_set_thunk_guest(thunk_guest);

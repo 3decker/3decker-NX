@@ -25,7 +25,8 @@ uint64_t nvn_glwin_show(int slot, int interval);
 
 static int gl_game(void) {   // decided once main's symbols are known: the loader binds imports after every module is mapped
     static _Atomic int is = -1; int v = atomic_load_explicit(&is, memory_order_relaxed);
-    if (v < 0) { v = dm_game_imports("eglCreateWindowSurface") || !dm_game_imports("nvnBootstrapLoader"); atomic_store_explicit(&is, v, memory_order_relaxed); }
+    int (*has)(const char *) = dm_guest_imports ? dm_guest_imports : dm_game_imports;   // 3DECKER-NX: a 32-bit game's imports are not in the loader's list: each one was an OpenGL game
+    if (v < 0) { v = has("eglCreateWindowSurface") || !has("nvnBootstrapLoader"); atomic_store_explicit(&is, v, memory_order_relaxed); }
     return v;
 }
 

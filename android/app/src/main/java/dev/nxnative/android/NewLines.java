@@ -156,6 +156,7 @@ final class NewLines {
         "a start only for shaders: the graphics chip gets nothing, %llu submissions emptied so far",
         "a texture's upload beside the recording failed (%zu bytes at %p)",
         "a view of layers %u+%u of sparse texture serial %llu (%u layers) could start finer than level %u, where DM_VK_SPARSE_TRIM starts its image",
+        "a32: eglGetProcAddress(%.60s): %s, a null pointer",
         "account: %d user(s), the game starts with user %d",
         "address searches up to frame %llu, a frame: %.0f in the segment table, %.0f walks of a virtual pool's pages, %.0f reads through pending GPU writes that looked at %.0f writes; %.0f texture views looked up again, all of them expired %.1f times; the recording thread %.1f ms in the kernel, %.0f page faults; the texture prepare's locks %.2f ms, evictions and writes %.2f, changed textures %.2f, %.0f pool slots %.2f",
         "after a resolution change: %u images of the size before let go, %.1f MiB; %d the GPU drew stay unused, %.1f MiB; %.0f MiB of images in all (DM_VK_IMG_RESIZED %d)",

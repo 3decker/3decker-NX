@@ -133,6 +133,7 @@ int dm_game_imports(const char *prefix) {
 static const char *g_sdk_lo; static size_t g_sdk_size;
 int dm_guest_ptr4;
 void *(*dm_guest_code)(const char *name);
+int (*dm_guest_imports)(const char *prefix);   // 3DECKER-NX
 void dm_sdk_image(const void *lo, size_t size) { g_sdk_lo = lo; g_sdk_size = size; }
 // the sdk module's read-only data, data and bss: the 64-bit module's, else the image dm_sdk_image named. 0 = none
 static int sdk_range(const char **b, const char **e) {

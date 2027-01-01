@@ -28,7 +28,7 @@ const a32_glsig *a32_gl_sig(const char *name) {
 }
 
 /* The driver's strings are above 4 GB, where the game cannot read them: one copy of each below it, kept for the run. Without room, or when there are more than
-   the table holds, an empty string: a game compares these texts, a null pointer would end it */
+   the table holds, an empty string (a32_gl_empty): a game compares these texts, a null pointer would end it. The driver's own null (a name it does not know) stays one */
 #define STRINGS 1024
 #define ARENA (64u << 10)
 static void *(*g_low)(size_t);
@@ -36,6 +36,8 @@ static pthread_mutex_t g_mu = PTHREAD_MUTEX_INITIALIZER;
 static const char *g_str[STRINGS]; static int g_nstr;
 static char *g_at; static size_t g_left;
 void a32_gl_init(void *(*low)(size_t)) { g_low = low; }
+static const char *g_empty;
+void a32_gl_empty(const char *s) { g_empty = s; }
 static const char *low_string(const char *s) {
     if (!s || !((uint64_t)(uintptr_t)s >> 32)) return s;
     const char *r = NULL;
@@ -49,7 +51,7 @@ static const char *low_string(const char *s) {
         }
         if (n <= g_left) { memcpy(g_at, s, n); r = g_str[g_nstr++] = g_at; g_at += n; g_left -= n; }
     }
-    if (!r && g_nstr) r = g_str[0] + strlen(g_str[0]);
+    if (!r) r = g_nstr ? g_str[0] + strlen(g_str[0]) : g_empty;
     pthread_mutex_unlock(&g_mu);
     return r;
 }
@@ -73,11 +75,51 @@ static uint32_t egl_choose(void *d, const int32_t *attr, uint32_t *out, int32_t 
     return ok;
 }
 
+/* A game makes a sync object a frame and deletes it: their stand-ins are numbers of this table, used again after glDeleteSync. In the bridge's table, whose entries stay
+   for the run, they would fill it. Without room glFenceSync answers 0, as the driver does when it fails */
+#define SYNCS 65536
+static void *g_sync[SYNCS]; static uint32_t g_sync_next[SYNCS], g_sync_free, g_nsync;   /* number n is g_sync[n - 1]; the free ones are chained */
+static pthread_mutex_t g_sync_mu = PTHREAD_MUTEX_INITIALIZER;
+static uint32_t sync_put(void *s) {
+    pthread_mutex_lock(&g_sync_mu);
+    uint32_t n = g_sync_free;
+    if (n) g_sync_free = g_sync_next[n - 1]; else if (g_nsync < SYNCS) n = ++g_nsync;
+    if (n) g_sync[n - 1] = s;
+    pthread_mutex_unlock(&g_sync_mu);
+    return n;
+}
+static void *sync_get(uint64_t n, int drop) {   /* NULL, which the driver refuses, for a number that is none */
+    void *s = NULL;
+    pthread_mutex_lock(&g_sync_mu);
+    if (n - 1 < g_nsync && (s = g_sync[n - 1]) && drop) { g_sync[n - 1] = NULL; g_sync_next[n - 1] = g_sync_free; g_sync_free = (uint32_t)n; }
+    pthread_mutex_unlock(&g_sync_mu);
+    return s;
+}
+static void *(*r_glFenceSync)(uint32_t, uint32_t);
+static void (*r_glDeleteSync)(void *);
+static uint8_t (*r_glIsSync)(void *);
+static uint32_t (*r_glClientWaitSync)(void *, uint32_t, uint64_t);
+static void (*r_glWaitSync)(void *, uint32_t, uint64_t);
+static void (*r_glGetSynciv)(void *, uint32_t, int32_t, int32_t *, int32_t *);
+static uint64_t gl_fence(uint32_t cond, uint32_t flags) {
+    void *s = r_glFenceSync(cond, flags);
+    uint32_t n = s ? sync_put(s) : 0;
+    if (s && !n && r_glDeleteSync) r_glDeleteSync(s);
+    return n;
+}
+static void gl_delete_sync(uint64_t n) { void *s = sync_get(n, 1); if (s) r_glDeleteSync(s); }
+static uint8_t gl_is_sync(uint64_t n) { void *s = sync_get(n, 0); return s ? r_glIsSync(s) : 0; }
+static uint32_t gl_client_wait(uint64_t n, uint32_t flags, uint64_t ns) { return r_glClientWaitSync(sync_get(n, 0), flags, ns); }
+static void gl_wait(uint64_t n, uint32_t flags, uint64_t ns) { r_glWaitSync(sync_get(n, 0), flags, ns); }
+static void gl_sync_iv(uint64_t n, uint32_t name, int32_t size, int32_t *len, int32_t *v) { r_glGetSynciv(sync_get(n, 0), name, size, len, v); }
+
 static void gl_debug_callback(const void *cb, const void *user) { (void)cb; (void)user; }   /* the driver would call the game's 32-bit code, from its own threads */
 
 static const struct { const char *name; void *fn; void **real; } g_own[] = {
     {"glGetString", (void *)gl_string, (void **)&r_glGetString}, {"glGetStringi", (void *)gl_stringi, (void **)&r_glGetStringi}, {"eglQueryString", (void *)egl_string, (void **)&r_eglQueryString},
     {"eglChooseConfig", (void *)egl_choose, (void **)&r_eglChooseConfig}, {"glDebugMessageCallback", (void *)gl_debug_callback, NULL},
+    {"glFenceSync", (void *)gl_fence, (void **)&r_glFenceSync}, {"glDeleteSync", (void *)gl_delete_sync, (void **)&r_glDeleteSync}, {"glIsSync", (void *)gl_is_sync, (void **)&r_glIsSync},
+    {"glClientWaitSync", (void *)gl_client_wait, (void **)&r_glClientWaitSync}, {"glWaitSync", (void *)gl_wait, (void **)&r_glWaitSync}, {"glGetSynciv", (void *)gl_sync_iv, (void **)&r_glGetSynciv},
 };
 void *a32_gl_fn(const char *name, void *real) {
     for (size_t i = 0; real && i < sizeof g_own / sizeof *g_own; i++) if (!strcmp(g_own[i].name, name)) {

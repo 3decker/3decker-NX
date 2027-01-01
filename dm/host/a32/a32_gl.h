@@ -12,3 +12,5 @@ const a32_glsig *a32_gl_sig(const char *name);
 void *a32_gl_fn(const char *name, void *real);
 /* low: size bytes below 4 GB, never given back (the strings of glGetString); NULL without room */
 void a32_gl_init(void *(*low)(size_t size));
+/* an empty string the game can read (any 0 byte of its modules), for a text that finds no room */
+void a32_gl_empty(const char *s);
