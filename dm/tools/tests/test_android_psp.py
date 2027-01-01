@@ -86,8 +86,8 @@ class Wired(unittest.TestCase):
 
     def test_screen(self):
         s = read(SRC / 'gba' / PKG / 'GbaActivity.java')
-        for w in ('"libppsspp_libretro_android.so"', 'if (psp || dc) view.onCreate(this); else getLifecycle().addObserver(view);',   # LibretroDroid never closes the core without OpenGL
-                  'if (psp || dc) view.queueEvent(() -> view.reset(false));', 'isFinishing() || (psp || dc) && view != null) android.os.Process.killProcess'):
+        for w in ('"libppsspp_libretro_android.so"', 'if (ownThread) view.onCreate(this); else getLifecycle().addObserver(view);',   # LibretroDroid never closes the core without OpenGL
+                  'if (ownThread) view.queueEvent(() -> view.reset(false));', 'isFinishing() || ownThread && view != null) android.os.Process.killProcess'):
             self.assertIn(w, s)
         name = re.search(r'"(boot-error\.txt)"', s).group(1)   # the core writes what the screen looks for
         self.assertIn('g_Config.memStickDirectory / "' + name + '"', read(LIB / 'patches/ppsspp-3decker.patch'))

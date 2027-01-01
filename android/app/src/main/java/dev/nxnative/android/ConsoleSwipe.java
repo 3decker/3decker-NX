@@ -13,8 +13,8 @@ final class ConsoleSwipe {
     private ConsoleSwipe() {}
 
     static final String FAVORITES = "favorites";
-    /** Every console's key, in the default order: Switch 1, Switch 2, GameCube / Wii, Wii U, 3DS, Game Boy, Nintendo DS, Nintendo 64 (a prototype, N64.present), NES, Super Nintendo, Sega, PlayStation, PSP, Dreamcast, WonderSwan, Neo Geo Pocket, Atari Lynx, PC Engine */
-    static final String[] DEFAULT_ORDER = {"switch", "switch2", "gc", "wiiu", "3ds", "gba", "nds", "n64", "nes", "snes", "sega", "ps1", "psp", "dc", "ws", "ngp", "lynx", "pce"};
+    /** Every console's key, in the default order: Switch 1, Switch 2, GameCube / Wii, Wii U, 3DS, Game Boy, Nintendo DS, Nintendo 64 (a prototype, N64.present), NES, Super Nintendo, Sega, PlayStation, PSP, Dreamcast, WonderSwan, Neo Geo Pocket, Atari Lynx, PC Engine, PlayStation 2, Saturn and Xbox 360 (off, Ps2.present, Saturn.present, X360.present) */
+    static final String[] DEFAULT_ORDER = {"switch", "switch2", "gc", "wiiu", "3ds", "gba", "nds", "n64", "nes", "snes", "sega", "ps1", "psp", "dc", "ws", "ngp", "lynx", "pce", "ps2", "saturn", "x360"};
 
     /** The order kept ("switch,gc,…"): its known keys first, as kept, then any console it lacks in the default order */
     static List<String> order(String kept) {

@@ -697,6 +697,9 @@ public final class AllGamesActivity extends Activity {
             case OtherGames.PSP: return Psp.present();
             case OtherGames.DC: return Dc.present();
             case SmallFiles.WS: case SmallFiles.NGP: case SmallFiles.LYNX: case SmallFiles.PCE: return Small.present();   // 3DECKER-NX: android/smalllib
+            case SmallFiles.PS2: return Ps2.present();
+            case SmallFiles.X360: return X360.present();
+            case SmallFiles.SATURN: return Saturn.present();
             default: return true;
         }
     }
@@ -902,7 +905,7 @@ public final class AllGamesActivity extends Activity {
         for (Small.Console s : Small.all()) box.addView(new Ui.Setting(this, "🎮", Lang.format(this, "{} games folders", s.word), v -> {
             if (shown[0] != null) shown[0].dismiss();
             emulatorSettings(s.key);
-        }).note(Lang.format(this, "{} games ({}, or one in a .zip) in these folders show here.", s.word, s.files())).chevron(this).view);
+        }).note(s.note(this)).chevron(this).view);
         android.widget.ScrollView sv = new android.widget.ScrollView(this);
         sv.addView(box);
         shown[0] = new dev.peanuts.ui.Sheet(this).setTitle(Lang.any(this, "Games folders")).setView(sv).setNegativeButton(Lang.any(this, "Close"), null).show();
