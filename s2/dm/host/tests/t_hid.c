@@ -731,7 +731,7 @@ static void t_motion_live(void) {
 // 3DECKER-NX: a controller with an accelerometer and no gyroscope: the phone's gyroscope stays player 1's in automatic mode, and the controller tilts where there is no phone
 static void t_motion_accel(void) {
     g_mode = 1; dm_pad_players(3); ids((uint32_t[]){0, 1, NPAD_HANDHELD}, 3); g_phone_mode = -1;
-    uint32_t h = 0, h1 = 1u << 8; SixAxisState st[4]; float still[3] = {0}, turn[3] = {0, 0, 2 * (float)M_PI};
+    uint32_t h = 0x20003, h1 = h | 1u << 8; SixAxisState st[4]; float still[3] = {0}, turn[3] = {0, 0, 2 * (float)M_PI};
     motion_now += 1000000000;
     dm_motion_set_switch(0, (float[]){0, -1, 0}, turn); dm_motion_set_accel(0, (float[]){0.5f, 0, -0.8f}, still); dm_motion_set_accel(1, (float[]){0.5f, 0, -0.8f}, still);
     h_hid_SixState(st, &h); CHECK(st[0].acc[1] == -1 && st[0].gyro[2] > 0.1f, "accelerometer only: the phone's gyroscope still aims");
@@ -747,7 +747,7 @@ static void t_motion_accel(void) {
 // 3DECKER-NX: tilt with buttons (dm_motion_tilt): over the phone and the controller while it lasts, for its own player, and nothing left of it after
 static void t_motion_tilt(void) {
     g_mode = 1; dm_pad_players(3); ids((uint32_t[]){0, 1, NPAD_HANDHELD}, 3);
-    uint32_t h = 0, h1 = 1u << 8; SixAxisState st[8], before;
+    uint32_t h = 0x20003, h1 = h | 1u << 8; SixAxisState st[8], before;
     motion_now += 1000000000;
     dm_motion_set_switch(0, (float[]){0, -1, 0}, (float[]){0, 0, 0});
     h_hid_SixStates(&before, 1, &h);
