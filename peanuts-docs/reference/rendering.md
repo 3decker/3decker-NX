@@ -1822,6 +1822,13 @@ Digimon Story Cyber Sleuth: Complete Edition (Media.Vision's MVGL engine, SDK 6.
 - **Check:** Odin 2 (Adreno 740), Turnip 27.0.0-R2 and the system driver: title, menus and a training fight show the 3D frame under the UI over many frames, at 30 fps (SurfaceFlinger); a docked → handheld → docked switch mid-fight shares the recreated texture each time (1600x900, 1120x630, 1600x900).
 - **Found on:** [NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS](../../dm/games/01005A20190A6000/README.md) (1.70: `main+0x972cc4` and `main+0x973824`). <!-- PEANUTS -->
 
+### The same ground placed by two vertex shaders, in square blocks (Android)
+
+- **Symptom:** hard-edged bright and dark squares on the ground, in other places each run: Super Mario Odyssey's Cap Kingdom seen from above, on an Arm Mali GPU.
+- **Cause:** the game draws the ground in a depth pre-pass with one vertex shader and again into its G-buffer with another, under a less-or-equal depth test. Both add the same matrix products, in another order. Maxwell rounds each `FMUL` and `FADD` on its own; the library's `OpFMul` and `OpFAdd` carry no `NoContraction`, so the driver fuses a different pair in each shader, the two depths come out a rounding apart and the second pass fails in blocks, which keep the last frame's picture. Found by enjoyerofslop in droidplay-core (22522e03). `Invariant` on the position does not help: the two shaders are not the same expression.
+- **Fix:** `DM_VK_VS_PRECISE=1` (restart, default 0), both engines: `vka_spv_vs_precise` (`vka_vsprecise.h`, called by `vka_shader.c` `vs_precise` in `prep_words`) marks every float add, subtract, multiply, negate and vector, matrix or dot product of the vertex, tessellation, geometry and mesh modules `NoContraction`. The program's own fused multiply-add (`FFMA`, a GLSL `Fma`) stays fused. Pixel modules keep [their own rule](#precision-of-fragment-depth-used-by-an-equal-depth-lighting-pass). No library is rebuilt; the driver compiles the changed modules anew, once.
+- **Check:** `test_vs_precise`: each result marked once, nothing else changed, `spirv-val`, pixel and compute modules untouched, a module cut short refused. Its author's runs on a Pixel 9 Pro XL (Mali-G715): the blocks gone in every run, back with the switch off, the same frame rate in three games. Not run on a phone here yet, so it is off.
+
 ### Games that draw with OpenGL on Android
 
 <!-- 3DECKER-NX -->
