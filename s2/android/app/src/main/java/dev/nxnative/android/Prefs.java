@@ -733,12 +733,13 @@ final class Prefs {
     static int texDetail(Context c, String titleId) {
         strongMoved(c, titleId);   // (the game page shows this row before RAM saver's)
         String on = AdvancedSettings.effective(c, "DM_VK_TEX_SOFT", titleId);
-        if (on == null ? texDetailDefault(titleId) == 0 : "0".equals(on)) return 0;
+        boolean strong = ramSaverLevel(c, titleId) > 1;   // 3DECKER-NX: with RAM saver Strong the host itself goes to Softest where nothing is set (vka_tex.c soft_on, soft_levels)
+        if (on == null ? !strong && texDetailDefault(c, titleId) == 0 : "0".equals(on)) return 0;
         String lv = AdvancedSettings.effective(c, "DM_VK_TEX_SOFT_LEVELS", titleId);
-        return lv != null && !"1".equals(lv) ? 2 : 1;   // (2 or 3 levels show as Softest)
+        return lv == null ? strong ? 2 : 1 : "1".equals(lv) ? 1 : 2;   // (2 or 3 levels show as Softest)
     }
-    /** Full, or Softer for a profile with tex_soft on (Ocarina of Time, Mario Kart World): what the host does with no DM_VK_TEX_SOFT line */
-    static int texDetailDefault(String titleId) { Profile p = Profile.of(titleId); return p != null && p.texSoft ? 1 : 0; }
+    /** What the host does with no DM_VK_TEX_SOFT line: Softest with RAM saver Strong, Softer for a profile with tex_soft on, else Full */
+    static int texDetailDefault(Context c, String titleId) { if (ramSaverLevel(c, titleId) > 1) return 2; Profile p = Profile.of(titleId); return p != null && p.texSoft ? 1 : 0; }
     static boolean ownTexDetail(Context c, String titleId) { return AdvancedSettings.own(c, "DM_VK_TEX_SOFT", titleId) != null || AdvancedSettings.own(c, "DM_VK_TEX_SOFT_LEVELS", titleId) != null; }
     /** null: the profile's default (texDetailDefault) */
     static void texDetail(Context c, String titleId, Integer v) {

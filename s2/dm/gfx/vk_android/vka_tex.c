@@ -3804,11 +3804,7 @@ uint64_t vka_mem_total(void) {
 static PFN_vkGetPhysicalDeviceMemoryProperties2 g_gmp2;   // (set under g_tmu before the first reading)
 static void img_mem_read(vkms_sample *q) {
     q->mem_total = q->mem_avail = q->heap_budget = q->heap_usage = q->local_usage = 0; q->psi = -1;
-    if (q->want & VKMS_RAM) {
-        int fd = open("/proc/meminfo", O_RDONLY | O_CLOEXEC);
-        if (fd >= 0) { char buf[2048]; ssize_t n = read(fd, buf, sizeof buf - 1); close(fd);
-                       if (n > 0) { buf[n] = 0; q->mem_total = meminfo_kb(buf, "MemTotal:") << 10; q->mem_avail = vka_app_mem_cap(meminfo_kb(buf, "MemAvailable:") << 10); } }
-    }
+    if (q->want & VKMS_RAM) { vka_ram_now(&q->mem_total, &q->mem_avail); if (q->mem_avail) q->mem_avail = vka_app_mem_cap(q->mem_avail); }   // (with DM_MEM_PRETEND_MB, which the limit and the RAM saver's "out of RAM" did not see)
     if (q->want & VKMS_PSI) psi_read(&q->psi, NULL);
     uint32_t heap = V.local_type < V.memp.memoryTypeCount ? V.memp.memoryTypes[V.local_type].heapIndex : 0;
     if ((q->want & VKMS_BUDGET) && V.mem_budget && g_gmp2 && heap < VK_MAX_MEMORY_HEAPS) {

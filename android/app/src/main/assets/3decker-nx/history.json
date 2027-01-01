@@ -5449,11 +5449,28 @@
     "todas"
    ],
    "text": {
-    "es": "En teléfonos de 8 GB, Android podía cerrar el juego por falta de memoria en las primeras escenas. Con el ahorro de RAM en Fuerte, la app ahora ayuda a liberar memoria de texturas cuando casi no queda. Puede que no baste en todos los teléfonos, y en esos momentos puede ir algo más lento. No hace falta prepararlo otra vez.",
-    "pt": "Em celulares de 8 GB, o Android podia fechar o jogo por falta de memória nas primeiras cenas. Com a economia de RAM em Forte, o app agora ajuda a liberar memória de texturas quando quase não resta. Pode não bastar em todos os celulares, e nesses momentos pode ficar um pouco mais lento. Não é preciso preparar o jogo outra vez.",
-    "en": "On 8 GB phones, Android could close the game for lack of memory in the first scenes. With RAM saver on Strong, the app now helps free texture memory when almost none is left. It may not be enough on every phone, and it can run a little slower at those moments. There is no need to prepare it again."
+    "es": "En teléfonos de 8 GB, Android podía cerrar el juego por falta de memoria en las primeras escenas. Con el ahorro de RAM en Fuerte, la app ahora intenta liberar memoria de texturas cuando casi no queda, y lo deja si no sirve. Puede que no baste en todos los teléfonos, y en esos momentos puede ir algo más lento. No hace falta prepararlo otra vez.",
+    "pt": "Em celulares de 8 GB, o Android podia fechar o jogo por falta de memória nas primeiras cenas. Com a Economia de RAM em Intensa, o app agora tenta liberar memória de texturas quando quase não resta, e para se não adiantar. Pode não bastar em todos os celulares, e nesses momentos pode ficar um pouco mais lento. Não é preciso preparar o jogo outra vez.",
+    "en": "On 8 GB phones, Android could close the game for lack of memory in the first scenes. With RAM saver on Strong, the app now tries to free texture memory when almost none is left, and stops if it does not help. It may not be enough on every phone, and it can run a little slower at those moments. There is no need to prepare it again."
    },
    "area": "crash"
+  },
+  {
+   "id": "2.1.6-switch2-detalle-texturas-fuerte",
+   "version": "2.1.6",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Switch 2: con el ahorro de RAM en Fuerte, Detalle de texturas decía «Completo» aunque el juego usaba el más suave. Ahora dice el que se usa de verdad. El juego se ve igual que antes.",
+    "pt": "Switch 2: com a Economia de RAM em Intensa, Nível de detalhe das texturas dizia «Completo» embora o jogo usasse o mais suave. Agora mostra o que é usado de verdade. O jogo continua com a mesma aparência.",
+    "en": "Switch 2: with RAM saver on Strong, Texture detail said \"Full\" although the game used the softest. It now says what is really used. The game looks the same as before."
+   },
+   "area": "ajustes"
   },
   {
    "id": "2.1.6-rune-factory-4-opengl",
@@ -5473,6 +5490,25 @@
     "en": "It closed at the start because it asked for OpenGL, which the app did not give to 32-bit games. Now it does. There is no need to prepare it again. Someone still has to confirm on a phone how far it gets."
    },
    "area": "crash"
+  },
+  {
+   "id": "2.1.6-mortal-kombat-aviso-30",
+   "version": "2.1.6",
+   "date": "-",
+   "games": [
+    "01006560184E6000",
+    "0100F2200C984000"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si el teléfono no llega a 60 FPS, estos dos juegos van a cámara lenta. Ahora, al salir de una partida así, la app te propone una vez el límite de 30 FPS, con el que van a velocidad normal si el teléfono mantiene 30. Solo en las versiones en las que funciona. Tú decides.",
+    "pt": "Se o celular não chega a 60 FPS, estes dois jogos ficam em câmera lenta. Agora, ao sair de uma partida assim, o app sugere uma vez o limite de 30 FPS, com o qual rodam na velocidade normal se o celular mantiver 30. Só nas versões em que funciona. Você decide.",
+    "en": "When the phone does not reach 60 FPS, these two games run in slow motion. After such a session the app now suggests the 30 FPS limit once, which gives normal speed if the phone holds 30. Only in the versions where it works. You decide."
+   }
   },
   {
    "id": "2.1.6-mortal-kombat-1-1-29-0",
