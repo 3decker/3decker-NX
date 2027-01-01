@@ -179,7 +179,7 @@ class ReleaseGameCaps(unittest.TestCase):
         picked = []
         for n in names:
             i = next(k for k, l in enumerate(src) if l.startswith('def ' + n + ' '))
-            if src[i].rstrip().endswith(('->', '{')):
+            if src[i].split('   //')[0].rstrip().endswith(('->', '{')):   # 3DECKER-NX: a note may follow the arrow
                 j = next(k for k in range(i + 1, len(src)) if src[k] == '}')
                 picked += src[i:j + 1]
             else:
