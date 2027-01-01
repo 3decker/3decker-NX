@@ -115,6 +115,7 @@ RENAMED = {'DM_VK_TU_NOLRZFC': 'DM_VK_TU_NO_LRZ_FC'}   # the same switch under t
 ASPECT = {'ratio_f32', 'width_movz', 'width_u32', 'area_width_u32', 'area_height_u32', 'nop', 'ratio_fmov', 'ratio_movz', 'ratio_movk'}   # the aspect_plan kinds the loader takes (dm/tools/tests/test_aspect_plan.py)
 OPTIONS_LEFT = {'DM_VK_TBUF_GW_SB': 'a graphics switch of its own pull request that is not here, so torches and lights may flicker'}
 UNTESTED = 'not yet tested in 3decker-NX (sin probar)'
+PLAYERS = 'Players report it working in this app; we have not run it on a phone of ours'   # the other honest line of a README: reports counted, no run of ours
 
 
 def origin(r):   # (repository, licence, folder of the profiles, branch or commit page, pull request or '')
@@ -475,7 +476,8 @@ def problems():
     for i, r in rows().items():
         d = folder(r)
         if not (d / 'game.tsv').is_file(): out.append(f'{i}: no profile'); continue
-        if UNTESTED not in (d / 'README.md').read_text(encoding='utf-8') and not r['tested']: out.append(f'{i}: README.md does not say it is not tested (a phone run goes in the tested column)')
+        said = (d / 'README.md').read_text(encoding='utf-8')
+        if UNTESTED not in said and PLAYERS not in said and not r['tested']: out.append(f'{i}: README.md does not say it is not tested (a phone run goes in the tested column)')
         for p in ['README.md', 'NOTICE'] + (['peanuts/release-titles.txt', 'android/app/gradle.properties', 'dm/games/README.md'] if r['switch'] == '1' else ['s2/android/app/gradle.properties', 's2/dm/games/README.md']):
             if i not in text[p]: out.append(f'{i}: not in {p}')
     return out
