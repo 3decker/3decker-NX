@@ -1,6 +1,6 @@
 games	*switch2
 area	consolas
-kind	mejora
+kind	rendimiento
 status	en prueba
 tier	todas
 es	Los juegos de Switch 2 aprovechan mejor la memoria que ya pidieron y piden menos bloques nuevos. No hemos medido cuánta memoria ahorra. No lo hemos probado en un teléfono.
