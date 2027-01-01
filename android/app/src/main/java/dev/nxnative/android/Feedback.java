@@ -994,30 +994,34 @@ final class Feedback {
     static final String LAST_FILES = "last_files", NOT_DRAWN = "not_drawn", MISSING_SHADERS = "missing_shaders", GRAPHICS_MEMORY = "graphics_memory";
     static final java.util.List<String> FROM_LOG = java.util.Collections.unmodifiableList(java.util.Arrays.asList(LAST_FILES, NOT_DRAWN, MISSING_SHADERS, GRAPHICS_MEMORY));
     static final int FILES_MAX = 6, PARTS_MAX = 5, SHADERS_MAX = 32;   // FS_READS_last's six; the engine names a run's first 32 missing shaders
-    private static final String N = "(\\d{1,9})", F = "(-?\\d{1,9}(?:\\.\\d{1,2})?)", X = "(0|0x[0-9a-f]{1,16})";
+    // None of them is an address of the phone's memory or a value that could hold what is in the game's: four letters in 32 bits are 0x20202020 or more, and no number here reaches that
+    // (N, F: counts, sizes, MiB; D: a picture's side; L: its levels; X: its format; AT: a place in a module of the game, not in memory). Another number: its item is left out.
+    // The place and the length of a read (POS, LEN) are those of a read that the host cut to the file's own size. A shader's identifier is a hash
+    private static final String N = "(\\d{1,8})", F = "(-?\\d{1,7}(?:\\.\\d{1,2})?)", D = "(\\d{1,5})", L = "(\\d{1,2})", X = "(0|0x[0-9a-f]{1,3})", AT = "0x1?[0-9a-f]{1,7}";
+    private static final String POS = "(0|0x[0-9a-f]{1,10})", LEN = "(0|0x[0-9a-f]{1,8})";
     private static final String READS_HEAD = "[dm] last reads of game files, the newest first: ";
     /** One file of fs_reads.h's line: its name (the last part, as it is in the game's data), the place and the length read */
-    private static final Pattern READ = Pattern.compile("\\G(.{1,60}?) \\+" + X + " " + X + "(?:, |$)");
+    private static final Pattern READ = Pattern.compile("\\G(.{1,60}?) \\+" + POS + " " + LEN + "(?:, |$)");
     private static final Pattern PLAIN_NAME = Pattern.compile("[A-Za-z0-9_(\\[][A-Za-z0-9 _.+()\\[\\]#~-]{0,59}");
     /** A name as a player's own files have: never said, wherever the line got it */
     private static final Pattern PLAYERS = Pattern.compile("(?i)\\.(?:nsp|nsz|xci|xcz|nup|nca|ncz|nro|keys|sav|srm|zip|rar|7z|log)\\b");
     private static final Pattern RC = Pattern.compile("\\] render conditions per frame: " + F + " asked, " + F + " said no: " + F + " draws left out[;,] ");
-    private static final Pattern OVER = Pattern.compile("\\] texture serial \\d+ " + N + "x" + N + " format " + X + " \\(" + N + " levels\\) begins where serial \\d+ does \\(" + N + " levels");
-    private static final Pattern EMPTY_READ = Pattern.compile("\\] pool read of a null slot: seen at frame \\d+, texture ID \\d+ serial \\d+ " + N + "x" + N + "x" + N + " format " + X + " ");
+    private static final Pattern OVER = Pattern.compile("\\] texture serial \\d+ " + D + "x" + D + " format " + X + " \\(" + L + " levels\\) begins where serial \\d+ does \\(" + L + " levels");
+    private static final Pattern EMPTY_READ = Pattern.compile("\\] pool read of a null slot: seen at frame \\d+, texture ID \\d+ serial \\d+ " + D + "x" + D + "x" + D + " format " + X + " ");
     private static final Pattern AT_ONCE = Pattern.compile("\\] pool slots at once: \\d+ written .{1,80}; " + N + " null reads with an image there");
     private static final Pattern NO_SHADER = Pattern.compile("\\bshader ([0-9a-f]{16}) \\(program stage (\\d)\\) is not in the shader library");
-    private static final String WHERE = "(?:(\\S{1,60})\\+(0x[0-9a-f]{1,10}|0)|none|0x[0-9a-f]+ \\(in no module\\)|0 \\(in no module\\))";
+    private static final String WHERE = "(?:(\\S{1,60})\\+(" + AT + "|0)|none|0x[0-9a-f]+ \\(in no module\\)|0 \\(in no module\\))";
     private static final Pattern SHADER = Pattern.compile("\\[vk\\] missing shader ([0-9a-f]{16}): (?:(\\?|vertex|hull|domain|geometry|pixel|compute|task|mesh), control " + N + " bytes at " + WHERE + ", code " + N + " bytes at " + WHERE
             + "|control at .{1,90} cannot be read, code at .{1,90}); key made (at SetShaders|at the first draw|when is not known)(?:, its bytes now (cannot be read|give the same key|give another key))?$");
     private static final Pattern MEMORY = Pattern.compile("\\] image cache limit " + N + " MiB\\b.*?\\bimages " + N + " MiB(?:.*?\\bimage heap " + N + " MiB, budget " + N + " MiB, usage " + N + " MiB)?");
     /** What each of these lines may hold, item by item: asked again of the finished report, whoever made the line */
     private static final Map<String, Pattern> ITEM = new LinkedHashMap<>();
     static {
-        ITEM.put(LAST_FILES, Pattern.compile("(" + PLAIN_NAME.pattern() + "|[A-Za-z0-9 _.+()\\[\\]#~-]{0,60}…[A-Za-z0-9 _.+()\\[\\]#~-]{0,60}) \\+" + X + " " + X));
-        ITEM.put(NOT_DRAWN, Pattern.compile("render conditions: " + F + " asked, " + F + " said no, " + F + " draws left out per frame|texture " + N + "x" + N + " format " + X + " levels " + N + " over one of levels " + N
-                + "|texture " + N + "x" + N + "x" + N + " format " + X + " read empty|" + N + " textures read empty with a picture made"));
-        ITEM.put(MISSING_SHADERS, Pattern.compile("[0-9a-f]{16}(?: stage \\d)?(?: (?:\\?|vertex|hull|domain|geometry|pixel|compute|task|mesh) control " + N + " at (?:main|rtld|sdk|subsdk\\d|module|none)(?:\\+0x[0-9a-f]{1,10})? code " + N
-                + " at (?:main|rtld|sdk|subsdk\\d|module|none)(?:\\+0x[0-9a-f]{1,10})?)?(?: made (?:set|draw|\\?))?(?: now (?:unread|same|other))?|at least"));
+        ITEM.put(LAST_FILES, Pattern.compile("(" + PLAIN_NAME.pattern() + "|[A-Za-z0-9 _.+()\\[\\]#~-]{0,60}…[A-Za-z0-9 _.+()\\[\\]#~-]{0,60}) \\+" + POS + " " + LEN));
+        ITEM.put(NOT_DRAWN, Pattern.compile("render conditions: " + F + " asked, " + F + " said no, " + F + " draws left out per frame|texture " + D + "x" + D + " format " + X + " levels " + L + " over one of levels " + L
+                + "|texture " + D + "x" + D + "x" + D + " format " + X + " read empty|" + N + " textures read empty with a picture made"));
+        ITEM.put(MISSING_SHADERS, Pattern.compile("[0-9a-f]{16}(?: stage \\d)?(?: (?:\\?|vertex|hull|domain|geometry|pixel|compute|task|mesh) control " + N + " at (?:main|rtld|sdk|subsdk\\d|module|none)(?:\\+" + AT + ")? code " + N
+                + " at (?:main|rtld|sdk|subsdk\\d|module|none)(?:\\+" + AT + ")?)?(?: made (?:set|draw|\\?))?(?: now (?:unread|same|other))?|at least"));
         ITEM.put(GRAPHICS_MEMORY, Pattern.compile("images " + N + " of " + N + " MiB(?:, used " + N + ", free " + N + ", limit " + N + ", heap " + N + " MiB)?"));
     }
 

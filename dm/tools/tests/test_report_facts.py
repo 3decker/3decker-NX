@@ -60,6 +60,26 @@ class Facts(unittest.TestCase):
         self.assertEqual(without, 'format: 1\ncategory: crash')   # the log left out: none of them
         for stays in 'last reads of game', 'missing shader ', 'render conditions per', 'begins where serial', '0x7f12345678': self.assertNotIn(stays, log)   # the log's own lines stay on the phone
 
+    def test_no_number_can_hold_the_games_memory(self):
+        """Four letters read as a number (0x41424344, 1094861636) in each place of the log's lines: the item goes without it, or not at all"""
+        big, hx = '1094861636', '0x41424344'
+        for a, b in (('control 2200', 'control ' + big), ('code 4096', 'code ' + big), ('main+0x12ab', 'main+' + hx), ('subsdk1+0x99', 'subsdk1+' + hx), ('256x128', big + 'x128'), ('256x128', '256x' + big), ('format 0x26', 'format ' + hx),
+                     ('(3 levels)', f'({big} levels)'), ('(9 levels', f'({big} levels'), ('3.00 asked', big + '.00 asked'), ('12.25 draws', big + '.25 draws'), ('limit 1500', 'limit ' + big), ('usage 6000', 'usage ' + big),
+                     ('+0x41a2b000 0x10000', '+0x4142434445464748 0x10000'), ('+0x41a2b000 0x10000', '+0x41a2b000 0x414243444')):
+            with self.subTest(b):
+                self.assertIn(a, LOG); self.report(LOG.replace(a, b)); text = self.all
+                for v in (big, hx, '0x4142434445464748', '0x414243444'): self.assertNotIn(v, text.split('\n--\n')[0])
+                self.assertNotIn('0x7f12345678', text)
+        for l, v in (('not_drawn', f'texture 256x128x1 format {hx} read empty'), ('missing_shaders', f'00112233445566aa stage 1 pixel control {big} at none code 1 at none'), ('graphics_memory', f'images {big} of 1 MiB')):
+            self.assertNotIn(l, self.report(OFF + '\n', l, v)[0])   # also when something else made the line
+
+    def test_no_box_no_lines(self):
+        """A build without the service has no box to leave the log out with: those lines do not go"""
+        flow = (J / 'FeedbackFlow.java').read_text(encoding='utf-8')
+        self.assertIn('boolean[] noLog = {Feedback.SEND_URL.isEmpty()};', flow)
+        self.assertIn('ReportHints.with(noLog[0] ? Feedback.withoutLog(base) : base', flow)
+        self.assertIn('boolean auto = !Feedback.SEND_URL.isEmpty();', flow)
+
     def test_no_line_without_its_fact(self):
         self.assertEqual(set(self.report('[nxlaunch] build 1\n[dm] CRASH sig=11\n')[0]), {'format', 'category'})
 
@@ -88,10 +108,10 @@ class Facts(unittest.TestCase):
 
     def test_the_size_has_a_limit(self):
         """with the most of everything, the four lines are far under what the reports' service takes (12,000 characters a report)"""
-        key = '[RED] vk: shader {0:016x} (program stage 5) is not in the shader library\n[vk] missing shader {0:016x}: geometry, control 999999999 bytes at subsdk9+0xffffffffff, code 999999999 bytes at subsdk9+0xffffffffff; key made when is not known, its bytes now give another key\n'
-        tex = '[vk] texture serial 12 {0}x999999999 format 0x26 (3 levels) begins where serial 9 does (9 levels, the GPU\'s content)\n'
+        key = '[RED] vk: shader {0:016x} (program stage 5) is not in the shader library\n[vk] missing shader {0:016x}: geometry, control 99999999 bytes at subsdk9+0x1fffffff, code 99999999 bytes at subsdk9+0x1fffffff; key made when is not known, its bytes now give another key\n'
+        tex = '[vk] texture serial 12 {0}x99999 format 0x26 (3 levels) begins where serial 9 does (9 levels, the GPU\'s content)\n'
         log = LOG.replace('[dm] CRASH', ''.join(key.format(i) for i in range(1, 90)) + ''.join(tex.format(i) for i in range(1, 50)) + '[dm] CRASH')
-        log = log.split(READS)[0] + READS + ', '.join(f'{"n" * 59}{i % 10} +0xffffffffffffffff 0xffffffffffffffff' for i in range(12)) + '\n'
+        log = log.split(READS)[0] + READS + ', '.join(f'{"n" * 59}{i % 10} +0xffffffffff 0xffffffff' for i in range(12)) + '\n'
         m, _, _ = self.report(log)
         self.assertTrue(m['missing_shaders'].startswith('at least | ')); self.assertEqual(m['missing_shaders'].count(' | '), 32)
         self.assertEqual((m['last_files'].count(' | '), m['not_drawn'].count(' | ')), (5, 3))
@@ -106,7 +126,7 @@ class Told(unittest.TestCase):
     def test_the_player_sees_them_and_can_leave_them_out(self):
         flow = (J / 'FeedbackFlow.java').read_text(encoding='utf-8')
         self.assertIn('if (withLog(k)) f.putAll(Feedback.fromLog(log));', flow)
-        self.assertIn('noLog[0] = !on; lines.setText(report.get());', flow)
+        self.assertIn('noLog[0] = !on; paint.run(); ', flow)
         self.assertIn('noLog[0] ? Feedback.withoutLog(base) : base', flow)
         self.assertIn('log == null ? Feedback.withoutLog(o.report) : o.report', flow)   # one kept because it could not be sent, sent later without its log
         note = re.search(r'FROM_LOG_NOTE = "(.*)";', flow)[1]
