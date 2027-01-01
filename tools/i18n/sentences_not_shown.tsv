@@ -1,0 +1,36 @@
+# 3DECKER-NX: English sentences in the app's Java that have no row in the language tables and need none (tools/i18n/check_sentences.py). FILE<TAB>SENTENCE<TAB>WHY;
+# SENTENCE * = the whole file. Only for what a player does not read in the app: a sentence on a screen gets its seven rows
+Ctl.java	*	answers to commands over adb, read on a computer
+CtlPort.java	*	answers to commands over adb, read on a computer
+GameLive.java	*	answers to commands over adb, read on a computer
+CompanionCmd.java	*	answers to commands over adb, read on a computer
+Settings.java	*	answers to commands over adb, read on a computer
+PackImportUi.java	*	answers to commands over adb, read on a computer
+BuildLogShare.java	*	lines of a log or a report file
+BuildLogBundle.java	*	lines of a log or a report file
+LogDigest.java	*	lines of a log or a report file
+RomfsCheck.java	*	the technical line under Details; the sentence on the card has its row
+ReleasePage.java	*	the sample page of test builds
+ConsoleIntro.java	{}If you have them as NSP, use the base NSP or XCI together with the update's NSP (and its DLC): the app makes a new .nup with all of them in it.	put together while it runs: the sentence after the {} has its own row
+DriverGuard.java	{} while the {} GPU driver was loading.	put together while it runs: each of its whole sentences has its own row
+DumpLayout.java	{} is of {}, the game is {}.	technical line under Details and in the log
+DumpLayout.java	{} of {} has no RomFS with files, neither its own nor the base's.	technical line under Details and in the log
+DumpLayout.java	{}: no base/exefs/main and no updates/<version>/exefs/main.	technical line under Details and in the log
+DumpLayout.java	{}: no exefs/main in its base or an update package.	technical line under Details and in the log
+FirstImport.java	{}, so its shaders are not made again.	put together while it runs: each of its whole sentences has its own row
+Library.java	{} left out: {} page asks first, for a file that is gone, an untested game version or an import again.	put together while it runs: the sentence for one game and the one for several have their own rows
+ModBuild.java	Technical: modules {}, the generic host's limit is DM_PROFILE_MODULES_CAP in dm/peanuts/profile/profile_rt.h.	technical line under Details
+ModBuild.java	Technical: {} has no module slot in this game's build, which was not made with the generic host.	technical line under Details
+ModdedBuild.java	Technical: the host gives the module real writable views of the code (svcMapProcessMemory over memfd-backed modules); a hook on a word main.changed.tsv lists is a [RED] hooks line, and a far hook over such a word is written back (dm/host/hle_hooks.c).	technical line under Details
+PackService.java	A game that draws through the Vulkan or OpenGL layer says "no NVN shaders" in its profile's shader_note (dm/games/{}/game.tsv).	technical line of the preparation log and of Details; the card shows the sentence of PrepareText
+PackService.java	If you have DLC for this game: {}.	technical line of the preparation log and of Details; the card shows the sentence of PrepareText
+PackService.java	No shader was found in {}: the build would have an empty shader library.	technical line of the preparation log and of Details; the card shows the sentence of PrepareText
+PackService.java	The dump may be incomplete or modified: dump the game again, then Retry.	technical line of the preparation log and of Details; the card shows the sentence of PrepareText
+PackService.java	The {} is incomplete; one possible reason is that the game's add-on content (DLC) was not part of the {}.	technical line of the preparation log and of Details; the card shows the sentence of PrepareText
+PackService.java	{}), and it has no add-on content.	technical line of the preparation log and of Details; the card shows the sentence of PrepareText
+PackService.java	{}: {} of its {} shaders are missing ({}; {} from files that are not in the dump, which has {} add-on content package(s)).	technical line of the preparation log and of Details; the card shows the sentence of PrepareText
+PackService.java	{}: {} of its {} shaders are missing, all of them from files that are not in {} ({}), which has no add-on content.	technical line of the preparation log and of Details; the card shows the sentence of PrepareText
+PrepareText.java	One possible reason is DLC that was not part of the dump: if you have DLC for this game, set the DLC folder in Settings under Library, then tap Import again on the game page.	two halves the code never joins: dump goes with Retry, import goes with Import again, and both have their rows
+PrepareText.java	One possible reason is DLC that was not part of the import: if you have DLC for this game, dump the game again with its DLC and tap Retry.	two halves the code never joins: dump goes with Retry, import goes with Import again, and both have their rows
+Readiness.java	Qualcomm {}.	name of the graphics chip and its driver, the same in every language
+Readiness.java	Turnip {}.{}.	name of the graphics chip and its driver, the same in every language
