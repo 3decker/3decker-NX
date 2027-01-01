@@ -1,7 +1,7 @@
 games	010074F013262000
 kind	rendimiento
-status	mejorado
+status	en prueba
 tier	todas
-es	La memoria de las imágenes deja de crecer en sesiones largas: el juego reutiliza y libera mejor la memoria gráfica que ya no usa.
-pt	A memória das imagens para de crescer em sessões longas: o jogo reaproveita e libera melhor a memória gráfica que já não usa.
-en	Image memory stops growing in long sessions: the game now reuses and frees graphics memory it no longer needs.
+es	La memoria de las imágenes deja de crecer en sesiones largas: el juego reutiliza y libera mejor la memoria gráfica que ya no usa. Lo midió quien hizo el cambio en su propio teléfono, con Turnip; nosotros no lo hemos probado.
+pt	A memória das imagens para de crescer em sessões longas: o jogo reaproveita e libera melhor a memória gráfica que já não usa. Quem fez a mudança mediu no próprio celular, com Turnip; nós não testamos.
+en	Image memory stops growing in long sessions: the game now reuses and frees graphics memory it no longer needs. Whoever made the change measured it on their own phone, with Turnip; we have not tested it.
