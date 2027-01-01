@@ -794,6 +794,7 @@ if (nxGba) {
     android.sourceSets.main.java.srcDirs += nxPsp ? 'src/psp/java' : 'src/nopsp/java'   // 3DECKER-NX: PSP (android/psplib), PspPads
     android.sourceSets.main.java.srcDirs += nxDc ? 'src/dc/java' : 'src/nodc/java'   // 3DECKER-NX: Dreamcast (android/dclib), DcPads
     android.sourceSets.main.java.srcDirs += nxSmall ? 'src/small/java' : 'src/nosmall/java'   // 3DECKER-NX: the small consoles (android/smalllib), SmallPads
+    android.sourceSets.main.java.srcDirs += nxX360 ? 'src/x360/java' : 'src/nox360/java'   // 3DECKER-NX: Xbox 360 (android/x360lib), X360Pads
     tasks.matching { it.name ==~ /check\w*AarMetadata/ }.configureEach { enabled = false }
     if (nxN64) android.sourceSets.main.java.srcDirs += 'src/n64/java'
     dependencies {

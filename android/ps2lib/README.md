@@ -66,7 +66,7 @@ The patch, marked `3DECKER-NX` in the source:
 - A run on a phone with the player's own BIOS and games: starting, picture, sound, buttons, a memory card, a save state, leaving and coming back, a 50 Hz game.
 - The memory a save state takes (up to 68 MB, in Java's memory; about three times that while it is written or loaded).
 - Vulkan: this screen gives its cores OpenGL ES; the core's Vulkan renderer needs the bridge of [android/n64lib](../n64lib/README.md).
-- An icon of its own (it shows the PlayStation's), the texts in the other five languages (Spanish and Portuguese are there), its rows in the About page, `tools/release/expected_libs.tsv` and `release.ps1`.
+- Its rows in the About page, `tools/release/expected_libs.tsv` and `release.ps1`.
 
 ## In the app
 

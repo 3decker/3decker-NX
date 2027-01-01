@@ -1,1 +1,7 @@
-plugins { id 'com.android.library' version '8.13.2' apply false }
+plugins {
+    id 'com.android.library' version '8.13.2' apply false
+    id 'org.jetbrains.kotlin.android' version '2.2.10' apply false
+}
+
+// The folder with RadialGamePad's checkout (build_x360.ps1 fetches it at the pinned commit), by the name android/gbalib's :pad module reads
+ext.gbaSrc = file(providers.gradleProperty('x360Src').getOrElse('../src'))

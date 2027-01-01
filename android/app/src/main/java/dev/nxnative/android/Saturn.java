@@ -17,7 +17,7 @@ final class Saturn {
     /** The console's BIOS, in system/: the first of the names the core looks for */
     static final String BIOS = "saturn_bios.bin";
 
-    static final Small.Console ROW = new Small.Console(CONSOLE, "Sega Saturn", new String[] {".cue", ".chd", ".iso"}, R.drawable.ic_all_consoles, 0xFF8FA3C8, LIBRARY, "YabaSanshiro 3.4.2 848ad362e9");
+    static final Small.Console ROW = new Small.Console(CONSOLE, "Sega Saturn", new String[] {".cue", ".chd", ".iso"}, R.drawable.ic_saturn, 0xFF8FA3C8, LIBRARY, "YabaSanshiro 3.4.2 848ad362e9");
 
     static boolean present() { return BuildConfig.NX_SATURN; }
 

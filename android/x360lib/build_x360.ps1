@@ -1,11 +1,11 @@
-# 3DECKER-NX: makes android/x360lib's AAR (README.md, "Making the AAR") from source: x360-xenia.aar (the Xenia Edge libretro core alone; its on-screen buttons are the
-# PlayStation's, android/ps1lib). Each project is fetched from its official repository at the commit pinned here or recorded by it (git checks them) and built with the NDK.
+# 3DECKER-NX: makes android/x360lib's AAR (README.md, "Making the AAR") from source: x360-xenia.aar (the Xenia Edge libretro core and the app's bridge to its
+# on-screen buttons). Each project is fetched from its official repository at the commit pinned here or recorded by it (git checks them) and built with the NDK.
 # One prebuilt tool runs on this computer and nothing of it goes in the app: Slang's compiler, from its project's own release, checked by its SHA-256.
 # Needs: JAVA_HOME (JDK 17), the Android SDK (ANDROID_HOME) with NDK 29 (-Ndk; the other consoles' 28 lacks std::atomic_ref) and CMake 3.31.6, Git and Python 3, and a C++20 compiler for this computer (-HostCxx: clang++
 # of LLVM-MinGW, or any other CMake takes). The game screen is the Game Boy's with android/n64lib's LibretroDroid (Vulkan), and android/ps1lib's buttons.
 #   -Src    a folder for the checkouts and the build, outside the repository and with a short path
 #   -Jobs   how many files are compiled at a time
-#   -FetchOnly  stops once the sources are there; -HostOnly after the shader tool; -CoreOnly before Gradle
+#   -FetchOnly  stops once the sources are there; -HostOnly after the shader tool; -CoreOnly before Gradle; -AarOnly packs the core built before
 param(
     [string]$Src = (Join-Path $env:TEMP 'tdx-x360-src'),
     [int]$Jobs = 3,
@@ -13,7 +13,8 @@ param(
     [string]$HostCxx = 'clang++',
     [switch]$FetchOnly,
     [switch]$HostOnly,
-    [switch]$CoreOnly
+    [switch]$CoreOnly,
+    [switch]$AarOnly
 )
 $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot
@@ -34,6 +35,18 @@ $left = 'mesa', 'MoltenVK', 'SPIRV-Cross', 'DirectX-Headers', 'DirectXShaderComp
 
 New-Item -ItemType Directory -Force $Src | Out-Null
 $Src = (Resolve-Path $Src).Path
+# The on-screen gamepad's library, the commit every console's bridge is made with (android/gbalib/README.md), only to compile against
+$pad = Join-Path $Src 'RadialGamePad'
+$padCommit = 'aed3bc77661ce400f580013571840332ca5f4a22'
+if (-not (Test-Path $pad)) {
+    git init -q $pad
+    git -C $pad config core.autocrlf false
+    git -C $pad fetch -q --depth 1 https://github.com/Swordfish90/RadialGamePad.git $padCommit
+    if ($LASTEXITCODE -ne 0) { throw 'RadialGamePad was not fetched' }
+    git -C $pad -c advice.detachedHead=false checkout -q FETCH_HEAD
+}
+if ((git -C $pad rev-parse HEAD).Trim() -ne $padCommit) { throw "$pad is not at the pinned $padCommit" }
+if (-not $AarOnly) {
 $core = Join-Path $Src 'xenia-libretro'
 if (-not (Test-Path (Join-Path $core '.git'))) {
     git init -q $core
@@ -113,10 +126,12 @@ New-Item -ItemType Directory -Force $jni | Out-Null
 if ($LASTEXITCODE -ne 0) { throw 'the core was not stripped' }
 if ($CoreOnly) { Get-ChildItem $jni | Select-Object Name, Length; return }
 
+}
+
 # 3. The AAR
 Push-Location (Join-Path $here '..\app')
 try {
-    cmd /c ".\gradlew.bat -p ..\x360lib\project clean :x360:assembleRelease --console=plain"
+    cmd /c ".\gradlew.bat -p ..\x360lib\project clean :x360:assembleRelease `"-Px360Src=$Src`" --console=plain"
     if ($LASTEXITCODE -ne 0) { throw "the AAR build failed ($LASTEXITCODE)" }
 } finally { Pop-Location }
 Copy-Item (Join-Path $here 'project\x360\build\outputs\aar\x360-release.aar') (Join-Path $here 'x360-xenia.aar') -Force

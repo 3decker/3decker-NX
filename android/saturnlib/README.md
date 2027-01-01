@@ -48,7 +48,7 @@ The patch, marked `3DECKER-NX` in the source: a disc given as documents (`disc:/
 
 - A run on a phone with the player's own BIOS and games: starting, picture, sound, buttons, saving, a European game's speed, leaving and coming back.
 - `SaturnFiles` tells a BIOS by its size and its first eight bytes, from what is known of the console and not from a real file: try it with the player's.
-- An icon of its own, the texts in the other five languages (Spanish and Portuguese are there), its rows in the About page, `tools/release/expected_libs.tsv` and `release.ps1`.
+- Its rows in the About page, `tools/release/expected_libs.tsv` and `release.ps1`.
 
 ## In the app
 

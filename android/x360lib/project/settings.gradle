@@ -1,5 +1,6 @@
 // 3DECKER-NX: Xbox 360 (android/x360lib/README.md). Builds one AAR, :x360: the Xenia Edge libretro core, which build_x360.ps1 makes from source first
-// (x360/jniLibs/arm64-v8a). No code: the on-screen buttons are the PlayStation's (android/ps1lib)
+// (x360/jniLibs/arm64-v8a), and the app's bridge to RadialGamePad for its buttons. RadialGamePad itself (:pad) is android/gbalib's module, built from the checkout build_x360.ps1
+// pins (-Px360Src=<folder with RadialGamePad/>), only to compile against
 pluginManagement {
     repositories { google(); mavenCentral(); gradlePluginPortal() }
 }
@@ -8,4 +9,5 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = 'x360lib'
-include ':x360'
+include ':x360', ':pad'
+project(':pad').projectDir = file('../../gbalib/project/pad')

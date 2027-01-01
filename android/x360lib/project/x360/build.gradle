@@ -1,5 +1,8 @@
-// The Xenia Edge libretro core build_x360.ps1 built from source (jniLibs/arm64-v8a/libxenia_edge_libretro_android.so). The game screen is the Game Boy's (android/gbalib's AAR)
-plugins { id 'com.android.library' }
+// The app's bridge to RadialGamePad for the Xbox 360's buttons (Kotlin, so the app's Java needs none of its Kotlin defaults) and the Xenia Edge libretro core build_x360.ps1 built from source (jniLibs/arm64-v8a/libxenia_edge_libretro_android.so). The game screen is the Game Boy's (android/gbalib's AAR)
+plugins {
+    id 'com.android.library'
+    id 'org.jetbrains.kotlin.android'
+}
 
 if (!file('jniLibs/arm64-v8a/libxenia_edge_libretro_android.so').isFile()) throw new GradleException('no jniLibs/arm64-v8a/libxenia_edge_libretro_android.so: build_x360.ps1 builds the Xenia Edge core first')
 
@@ -9,5 +12,11 @@ android {
     defaultConfig { minSdk 29 }
     sourceSets.main.jniLibs.srcDirs = ['jniLibs']
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    kotlin { jvmToolchain(17) }
     lint { abortOnError false; checkReleaseBuilds false }
+}
+
+dependencies {
+    compileOnly project(':pad')
+    implementation 'org.jetbrains.kotlin:kotlin-stdlib:2.2.10'
 }

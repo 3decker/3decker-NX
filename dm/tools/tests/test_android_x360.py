@@ -59,9 +59,34 @@ class Off(unittest.TestCase):
         g = read(SRC / 'gba' / PKG / 'GbaActivity.java')
         self.assertIn('if (x360 && !X360.told(this)) { tellX360(', g)
         self.assertIn('if (X360.built() && !X360.present()) box.addView(', read(NX / 'HiddenConsoles.java'))
+        keys = ('PlayStation 2 games need', 'This file could not be read as a PlayStation 2 game.', 'The PlayStation 2 emulator stopped', 'PlayStation 2 games play inside',
+                'Sega Saturn games need', 'This file could not be read as a Sega Saturn game.', 'The Sega Saturn emulator stopped', 'Sega Saturn games play inside',
+                'This Xbox 360 game could not', 'The Xbox 360 emulator stopped', 'Xbox 360 games play inside', 'Xbox 360 is an experiment. ', 'Xbox 360 is not for this phone. ', 'Not for this phone\t')
+        for lang in ('pt', 'fr', 'id', 'ko', 'th', 'ar'):   # Spanish has the consoles' first pages in ConsoleIntro
+            rows = read(SRC / 'main/assets/3decker-nx/i18n' / (lang + '.tsv'))
+            for w in keys:
+                self.assertEqual(rows.count('\n' + w), 1, (lang, w))
+        self.assertIn('Lang.any(a, text(key, false))', read(NX / 'ConsoleIntro.java'))   # longer than the texts Lang changes on the screen by itself
         es = read(SRC / 'main/assets/3decker-nx/i18n/es.tsv')
         for w in ('Xbox 360 is an experiment. ', 'Xbox 360 is not for this phone. ', 'Not for this phone\t'):
             self.assertIn('\n' + w, es)
+
+
+class Buttons(unittest.TestCase):
+    def test_own_names(self):
+        """A below, B right, X left, Y above: the RetroPad's B, A, Y and X, as the core reads them"""
+        k = read(LIB / 'project/x360/src/main/java/dev/nxnative/x360/X360Bridge.kt')
+        for key, name in (('A', 'B'), ('X', 'Y'), ('Y', 'X'), ('B', 'A')):
+            self.assertIn('ButtonConfig(KeyEvent.KEYCODE_BUTTON_%s, "%s"' % (key, name), k)
+        self.assertIn("nxX360 ? 'src/x360/java' : 'src/nox360/java'", read(REPO / 'android/app/build.gradle'))
+        sig = [sorted(re.findall(r'^    static \w+ \w+\([^)]*\)', read(SRC / d / PKG / 'X360Pads.java'), re.M)) for d in ('x360', 'nox360')]
+        self.assertEqual(len(sig[0]), 2)
+        self.assertEqual(sig[0], sig[1])
+
+    def test_own_icons(self):
+        for c in ('Ps2', 'Saturn', 'X360'):
+            self.assertIn('R.drawable.ic_' + c.lower() + ',', read(NX / (c + '.java')))
+            self.assertTrue((SRC / 'main/res/drawable' / ('ic_' + c.lower() + '.xml')).is_file())
 
 
 class Library(unittest.TestCase):

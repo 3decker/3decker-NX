@@ -1,8 +1,8 @@
 # Xbox 360 inside 3decker-NX (an experiment, off)
 
 Xbox 360 games on Xenia Edge's libretro core, built from source, on the Game Boy's screen (`GbaActivity`) in its process `:retro`, over LibretroDroid's Vulkan
-([android/n64lib](../n64lib/README.md)), with the PlayStation's on-screen buttons ([android/ps1lib](../ps1lib/README.md)). The AAR is `x360-xenia.aar`:
-`libxenia_edge_libretro_android.so` and the notices of what is inside it.
+([android/n64lib](../n64lib/README.md)). The AAR is `x360-xenia.aar`: `libxenia_edge_libretro_android.so`, the notices of what is inside it and the bridge to the on-screen buttons
+(`X360Bridge`: the PlayStation's layout with the Xbox's own names, heard by [android/ps1lib](../ps1lib/README.md)'s bridge).
 
 **No published APK has it.** An APK has the console only when it is asked for, `-PnxX360=true` on Gradle's line, with the AAR here beside android/gbalib's, android/ps1lib's and android/n64lib's
 (`BuildConfig.NX_X360`). Without that the AAR is not packed even when it is here. In an APK that has it, only the phones below are shown it.
@@ -29,6 +29,7 @@ They are others' words and our caution, **not measurements of ours**. A phone te
 |---|---|---|
 | [WizzardSK/xenia-libretro](https://github.com/WizzardSK/xenia-libretro), Xenia Edge 20261208.0 | `5c464e0430cbfb915adc8f8c8a2a6e8361fb9d31` | the emulator BSD-3-Clause; the core's own files GPL-2.0-or-later |
 | [Slang](https://github.com/shader-slang/slang) 2026.8, its project's Windows release: makes shaders on this computer, nothing of it goes in the app | SHA-256 `7a3ffcbd267dbddb4818f68ade13da37e2d394dd305c7276fef964933388f184` | Apache-2.0 with LLVM exception |
+| [Swordfish90/RadialGamePad](https://github.com/Swordfish90/RadialGamePad), only to compile the bridge against | `aed3bc77661ce400f580013571840332ca5f4a22` | GPL-3.0 |
 
 The libraries inside are the core's git submodules, whose commits its own commit fixes, and the sources in its `third_party/`. Each is listed with its notice in
 `project/x360/src/main/assets/licenses/x360-libraries.txt`, which the AAR carries. All of it can go in a GPL-3.0 app.
@@ -42,7 +43,8 @@ powershell -File android/x360lib/build_x360.ps1 -Src <a folder outside the repos
 ```
 
 It fetches the commit and the submodules it needs, applies `patches/x360-3decker.patch`, builds Xenia's own shader tool for this computer (`host/CMakeLists.txt`), the arm64-v8a core with its own
-CMake files and NDK 29.0.14206865 (16 KB pages, the C++ library inside, only libretro's entry points visible), and packs the AAR, which is kept out of git. `-FetchOnly`, `-HostOnly` and `-CoreOnly` stop earlier.
+CMake files and NDK 29.0.14206865 (16 KB pages, the C++ library inside, only libretro's entry points visible), and packs the AAR, which is kept out of git. `-FetchOnly`, `-HostOnly` and `-CoreOnly` stop earlier; `-AarOnly`
+packs the core built before.
 
 The patch, marked `3DECKER-NX` in the source:
 
@@ -64,11 +66,10 @@ The patch, marked `3DECKER-NX` in the source:
 
 - A run on a phone: the console's memory (4.5 GB of addresses, most never filled) and the translated code, which needs memory both writable and runnable; picture, sound, buttons, saving,
   leaving and coming back, and what it takes of memory and heat.
-- An icon of its own (it shows the consoles' common one), the texts in the other five languages (Spanish and Portuguese are there), its rows in the About page, `tools/release/expected_libs.tsv` and `release.ps1`.
-- The on-screen buttons have the PlayStation's shapes: A, B, X and Y need android/ps1lib's bridge to take names.
+- Its rows in the About page, `tools/release/expected_libs.tsv` and `release.ps1`.
 
 The player is told that it is an experiment before the first game (`GbaActivity.tellX360`), and on a phone that cannot run it Consoles to show says so (`X360.notHere`).
 
 ## In the app
 
-`X360` (its row in `Small`'s table, which every list of the app asks), `X360Phone`, `GbaActivity`. Tests: `dm/tools/tests/test_android_x360.py`.
+`X360` (its row in `Small`'s table, which every list of the app asks), `X360Phone`, `GbaActivity`. `X360Pads`. Tests: `dm/tools/tests/test_android_x360.py`.

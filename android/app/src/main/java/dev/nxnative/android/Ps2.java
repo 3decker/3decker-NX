@@ -18,7 +18,7 @@ final class Ps2 {
     /** The console's BIOS, in system/: the core takes any file of its folder that is one */
     static final String BIOS = "pcsx2/bios/bios.bin";
 
-    static final Small.Console ROW = new Small.Console(CONSOLE, "PlayStation 2", new String[] {".iso", ".chd", ".cso", ".zso", ".m3u"}, R.drawable.ic_ps1, 0xFF6C7BD9, LIBRARY, "ARMSX2 3.1 6812270467");
+    static final Small.Console ROW = new Small.Console(CONSOLE, "PlayStation 2", new String[] {".iso", ".chd", ".cso", ".zso", ".m3u"}, R.drawable.ic_ps2, 0xFF6C7BD9, LIBRARY, "ARMSX2 3.1 6812270467");
 
     static boolean present() { return BuildConfig.NX_PS2; }
 

@@ -657,9 +657,9 @@ public final class GbaActivity extends ComponentActivity {
         root.addView(view, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         left = small != null ? small.left() : saturn ? SaturnPads.left(this) : nds ? NdsPads.left(this, Lang.any(this, "Select"), Lang.any(this, "Menu"))
                 : snes ? SnesPads.left(this, Lang.any(this, "Select"), Lang.any(this, "Menu")) : sega ? SegaPads.left(this, sixButtons(), Lang.any(this, "Menu"))
-                : psp ? PspPads.left(this, Lang.any(this, "Select"), Lang.any(this, "Menu")) : dc ? DcPads.left(this, Lang.any(this, "Menu")) : twoSticks ? Ps1Pads.left(this, Lang.any(this, "Select"), Lang.any(this, "Menu")) : GbaBridge.left(this, advance, Lang.any(this, "Select"), Lang.any(this, "Menu"));
+                : psp ? PspPads.left(this, Lang.any(this, "Select"), Lang.any(this, "Menu")) : dc ? DcPads.left(this, Lang.any(this, "Menu")) : x360 ? X360Pads.left(this, "Back", Lang.any(this, "Menu")) : twoSticks ? Ps1Pads.left(this, Lang.any(this, "Select"), Lang.any(this, "Menu")) : GbaBridge.left(this, advance, Lang.any(this, "Select"), Lang.any(this, "Menu"));
         right = small != null ? small.right() : saturn ? SaturnPads.right(this) : nds ? NdsPads.right(this, Lang.any(this, "Start")) : snes ? SnesPads.right(this, Lang.any(this, "Start"))
-                : sega ? SegaPads.right(this, sixButtons(), Lang.any(this, DiscFiles.MASTER_SYSTEM.equals(segaSub) ? "Pause" : "Start")) : psp ? PspPads.right(this, Lang.any(this, "Start")) : dc ? DcPads.right(this, Lang.any(this, "Start")) : twoSticks ? Ps1Pads.right(this, Lang.any(this, "Start")) : GbaBridge.right(this, advance, Lang.any(this, "Start"));
+                : sega ? SegaPads.right(this, sixButtons(), Lang.any(this, DiscFiles.MASTER_SYSTEM.equals(segaSub) ? "Pause" : "Start")) : psp ? PspPads.right(this, Lang.any(this, "Start")) : dc ? DcPads.right(this, Lang.any(this, "Start")) : x360 ? X360Pads.right(this, Lang.any(this, "Start")) : twoSticks ? Ps1Pads.right(this, Lang.any(this, "Start")) : GbaBridge.right(this, advance, Lang.any(this, "Start"));
         root.addView(left);
         root.addView(right);
         RetroPads.apply(this, padKey(), left, right);   // 3DECKER-NX: the player's size, opacity and place (the pause menu)

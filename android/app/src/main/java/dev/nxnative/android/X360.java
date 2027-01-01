@@ -23,7 +23,7 @@ final class X360 {
 
     static final String CONSOLE = SmallFiles.X360;
     static final String LIBRARY = "libxenia_edge_libretro_android.so";
-    static final Small.Console ROW = new Small.Console(CONSOLE, "Xbox 360", new String[] {".iso", ".zar", ".xex"}, R.drawable.ic_all_consoles, 0xFF9BC84A, LIBRARY, "Xenia Edge 20261208.0 5c464e0430");
+    static final Small.Console ROW = new Small.Console(CONSOLE, "Xbox 360", new String[] {".iso", ".zar", ".xex"}, R.drawable.ic_x360, 0xFF9BC84A, LIBRARY, "Xenia Edge 20261208.0 5c464e0430");
 
     /** This APK has it; whether this phone can run it is present() */
     static boolean built() { return BuildConfig.NX_X360; }
