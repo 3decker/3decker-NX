@@ -57,6 +57,12 @@ NXIMPORT_API int nximport_write_nup(const char *out_nup, const char **inputs, in
 typedef struct NxTake { long long update; const char *const *without; int n_without; } NxTake;
 NXIMPORT_API int nximport_write_nup_take(const char *out_nup, const char **inputs, int n_inputs, const char *base_title_id, const NxTake *take,
                         void (*progress)(void *user, const char *step, long long done, long long total), void *user);
+// 3DECKER-NX (issue #157): after a write that failed (-1) because the first hash layer of an NCA did not match, called on the same thread: that NCA whole, as it
+// lies in its file, against the SHA-256 its title's metadata (CNMT) records. A wrong key gives the same failure as altered bytes, and only this tells them apart:
+// 1 the file is as it was made (so the key that came with it, or this reader, is wrong), 2 it was altered, 0 nothing to compare (another failure, or no SHA-256
+// recorded), -1 stopped (nximport_cancel) or not readable. Reads nothing unless it has something to compare. nximport_last_error stays the failed write's.
+// progress: the step "check/<file name>" and its bytes
+NXIMPORT_API int nximport_check_whole(void (*progress)(void *user, const char *step, long long done, long long total), void *user);
 // The writer's reader threads (decrypt + decompress run in parallel; the .nup is the same whatever the count): n <= 0 = automatic (the NXIMPORT_THREADS
 // environment variable if set, else the online CPUs capped at 6). Set before nximport_write_nup; about 256 MiB of buffers are in flight whatever n.
 NXIMPORT_API void nximport_set_threads(int n);

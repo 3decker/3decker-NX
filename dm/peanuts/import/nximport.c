@@ -172,9 +172,44 @@ static int nca_checks(NxNca *n, const NxTitle *t, const NxEntry *e) {
     int padded = e->size > hs && e->size - hs < 0x4000 && !(e->size & 0x3fff);
     if (hs != e->size && !padded) { nx_err("%s is damaged: %s is %llu bytes, its header says %llu", what, e->name, (unsigned long long)e->size, (unsigned long long)hs); return -1; }
     int ex = nx_nca_find_section(n, NX_FS_PFS0), ro = nx_nca_find_section(n, NX_FS_ROMFS);
-    if (ex >= 0 && nx_sec_verify(n, ex, what)) return -1;
-    if (ro >= 0 && n->sec[ro].crypt_type != 4 && nx_sec_verify(n, ro, what)) return -1;
-    return 0;
+    int rc = ex >= 0 ? nx_sec_verify(n, ex, what) : 0;
+    if (!rc && ro >= 0 && n->sec[ro].crypt_type != 4) rc = nx_sec_verify(n, ro, what);
+    return rc;   // 3DECKER-NX: -2: the first hash layer (nximport_check_whole)
+}
+
+// 3DECKER-NX (issue #157): the NCA whose first hash layer did not match in this thread's last import, for nximport_check_whole
+static _Thread_local struct { int on; char path[1024], step[300]; uint64_t off, size, pad; uint8_t sha[32]; } nx_suspect;
+
+static void suspect(const NxContainer *c, const NxEntry *e, const uint8_t sha[32], uint64_t size) {
+    static const uint8_t none[32];
+    nx_suspect.on = size && (e->size == size || e->size + e->pad == size) && memcmp(sha, none, 32);
+    if (!nx_suspect.on) return;
+    snprintf(nx_suspect.path, sizeof nx_suspect.path, "%s", c->path); snprintf(nx_suspect.step, sizeof nx_suspect.step, "check/%s", leaf_of(c->path));
+    nx_suspect.off = e->off; nx_suspect.size = e->size; nx_suspect.pad = size - e->size; memcpy(nx_suspect.sha, sha, 32);
+}
+
+int nximport_check_whole(void (*progress)(void *, const char *, long long, long long), void *user) {
+    if (!nx_suspect.on) return 0;
+    nx_suspect.on = 0;
+    char said[512]; snprintf(said, sizeof said, "%s", nximport_last_error());   // the import's own reason stays the last error
+    NxContainer c; NxSha256 h; uint8_t sha[32], *b = malloc(NX_CHUNK); int rc = -1;
+    if (b && !nx_container_open(&c, nx_suspect.path)) {
+        uint64_t all = nx_suspect.size, o = 0; nx_sha256_init(&h);
+        while (o < all && !atomic_load(&nx_stop)) {
+            size_t k = all - o < NX_CHUNK ? (size_t)(all - o) : NX_CHUNK;
+            if (nx_pread_all(c.fd, b, k, nx_suspect.off + o)) break;
+            nx_sha256_update(&h, b, k); o += k;
+            if (progress) progress(user, nx_suspect.step, (long long)o, (long long)all);
+        }
+        if (o == all && !atomic_load(&nx_stop)) {
+            memset(b, 0, NX_CHUNK);   // the padding its table counts and the file does not hold (NxEntry.pad)
+            for (uint64_t p = nx_suspect.pad; p; ) { size_t k = p < NX_CHUNK ? (size_t)p : NX_CHUNK; nx_sha256_update(&h, b, k); p -= k; }
+            nx_sha256_final(&h, sha); rc = memcmp(sha, nx_suspect.sha, 32) ? 2 : 1;
+        }
+        nx_container_close(&c);
+    }
+    free(b); nx_err("%s", said);
+    return rc;
 }
 
 // 3DECKER-NX (reports #470, #526): the last error with the container's file name in front, unless it starts with it: an error met inside an NCA names only the NCA, and the
@@ -216,7 +251,7 @@ static NxNca *job_nca(Job *j, const NxTitle *t, const char *id, const uint8_t sh
                ? "its ticket is personalized (its title key is wrapped for one console), which cannot be read" : n->key_why, more);
         nx_nca_close(n); nx_ncz_close(z); return NULL;
     }
-    if (!z && nca_checks(n, t, e)) goto fail;
+    if (!z) { int bad = nca_checks(n, t, e); if (bad) { if (bad == -2) suspect(c, e, sha, size); goto fail; } }
     if (z) {
         uint8_t got[32];
         // its keys are the ones the ticket or prod.keys give (never a key of its own: a compressed file opens only where its uncompressed one would)
@@ -267,7 +302,7 @@ static void add_html(Job *j, const NxTitle *t, int pk, NxNca *base_html, NxNca *
     if (out) *out = NULL;
     if (!t->html[0] || pk < 0 || pk >= j->npk) return;
     Pkg *p = &j->pk[pk];
-    NxNca *hn = job_nca(j, t, t->html, t->html_sha, t->html_size);
+    NxNca *hn = job_nca(j, t, t->html, t->html_sha, t->html_size); nx_suspect.on = 0;   // its failure does not stop the import
     if (!hn) { fprintf(stderr, "nximport: %s: its offline web pages (HtmlDocument %s) are left out: %s\n", p->sel, t->html, nximport_last_error()); return; }
     int ro = nx_nca_find_section(hn, NX_FS_ROMFS);
     if (ro < 0) { fprintf(stderr, "nximport: %s: its HtmlDocument %s has no RomFS: left out\n", p->sel, t->html); return; }
@@ -678,6 +713,7 @@ int nximport_write_nup(const char *out_nup, const char **inputs, int n_inputs, c
 
 int nximport_write_nup_take(const char *out_nup, const char **inputs, int n_inputs, const char *base_title_id, const NxTake *take,
                        void (*progress)(void *user, const char *step, long long done, long long total), void *user) {
+    nx_suspect.on = 0;
     Src *src = NULL, *psrc = NULL; Job *j = NULL; int rc = -1, nprog = 0; uint64_t base_tid;
     if (!nx_keys.loaded) { nx_err("keys not loaded (nximport_keys)"); return -1; }
     if (parse_tid(base_title_id, &base_tid)) { nx_err("bad base title id %s", base_title_id ? base_title_id : "(null)"); return -1; }

@@ -111,7 +111,7 @@ int nx_sec_read_unchecked(NxNca *n, int sec, uint64_t off, void *buf, size_t len
 // checked against them as it is read (NxCheck); each block once. what names the file in the messages ("<file>: the update v131072"). 0 ok, also for a section
 // that has no hash layers this reader knows (nothing is checked then); -1 when a level does not match or cannot be read: the file is damaged or incomplete.
 // A patch (BKTR) section is set up after nx_nca_set_base: its levels are read through the patched image
-int nx_sec_verify(NxNca *n, int sec, const char *what);
+int nx_sec_verify(NxNca *n, int sec, const char *what);   // 3DECKER-NX: -2: its first hash layer does not match the fs header's hash (altered bytes, or a wrong key)
 void nx_sec_check_count(const NxNca *n, int sec, uint64_t *checked, uint64_t *blocks);   // data blocks checked so far, of how many (0, 0: no check)
 // Loads a compressed section's table now (it is otherwise loaded on the first read, which is not thread-safe). 0 ok; a plain section: nothing to do.
 int nx_sec_prepare(NxNca *n, int sec);

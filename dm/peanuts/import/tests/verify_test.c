@@ -70,6 +70,18 @@ static void refused(const char *what, const char **in, int n, uint64_t tid, cons
     CHECK(all && !exists(out), "%s: refused, no .nup (%s)", what, rc ? nximport_last_error() : "it imported");
 }
 
+// 3DECKER-NX (issue #157): refused at the first hash layer, then what the whole NCA says (nximport_check_whole): 1 as it was made, 2 altered, 0 nothing to compare
+static int ticks; static long long tick_done, tick_total; static char tick_step[300];
+static void tick(void *u, const char *step, long long done, long long total) { ticks++; tick_done = done; tick_total = total; snprintf(tick_step, sizeof tick_step, "%s", step); if (u) nximport_cancel(1); }
+static void whole(const char *what, const char **in, int n, uint64_t tid, const char *reason, int want) {
+    const char *e[] = { "is damaged: ", reason, NULL }; char why[600];
+    refused(what, in, n, tid, e); snprintf(why, sizeof why, "%s", nximport_last_error());
+    ticks = 0; int got = nximport_check_whole(tick, NULL);
+    CHECK(got == want && !strcmp(why, nximport_last_error()), "  the whole part: %d (wanted %d), the import's own reason kept", got, want);
+    CHECK(want > 0 ? ticks && tick_done == tick_total && !strncmp(tick_step, "check/", 6) : !ticks, "  %s", want > 0 ? "its progress reaches the end" : "nothing was read for it");
+    CHECK(!nximport_check_whole(tick, NULL), "  asked once more: nothing");
+}
+
 // ---- where a title's content NCA lies in its dump
 typedef struct Loc { NxContainer c; NxNca n; const NxEntry *e; } Loc;
 static void locate(const char *path, Loc *l) {
@@ -248,6 +260,27 @@ int main(void) {
       flip(p, at_sec(&l, 0, FX_HASH + 0x60)); unlocate(&l);
       char want[300]; snprintf(want, sizeof want, "dlcbad.nsp: the DLC %016llx is damaged: ", (unsigned long long)(TID + 0x1000 + 1));
       const char *din[] = { g.base, g.upd, p }; const char *e[] = { want, NULL }; refused("a byte of the add-on's RomFS", din, 3, TID, e); }
+
+    // 3DECKER-NX (issue #157): the first hash layer does not match: a byte of it changed (the file was altered), a ticket with another title key (the file is as
+    // it was made, the same message), a CNMT with no SHA-256 (nothing to compare). Then a Stop, a later layer, a good import, and the other kind of first layer
+    { const char *l1 = "hash level 1 of its RomFS does not match its checksum"; FxAddon t; const char *in[] = { g.base, g.upd, p }; size_t n; uint64_t at;
+      snprintf(p, sizeof p, "%s/l1.nsp", dir); fx_addon(&k, dir, "l1dlc", TID, 7, FX_TIK_COMMON, 3, &t);
+      Loc l; locate(t.path, &l); uint64_t first = at_sec(&l, 0, 0), mid = at_sec(&l, 0, FX_HASH + 0x60); unlocate(&l);
+      copy_file(t.path, p); flip(p, first); whole("a byte of an add-on's first hash level", in, 3, TID, l1, 2);
+      { char out[700]; snprintf(out, sizeof out, "%s/bad.nup", dir); int rc = run(out, in, 3, TID); int stopped = nximport_check_whole(tick, &n);
+        CHECK(rc && stopped == -1 && strstr(nximport_last_error(), l1), "  a Stop while it is read ends it (%d)", stopped); nximport_cancel(0); }
+      copy_file(t.path, p); { uint8_t *b = slurp(p, &n); if (!b) abort(); pfs0_row(b, n, ".tik", &at); free(b); } flip(p, at + 0x140 + 0x40);
+      whole("an add-on whose ticket has another title key", in, 3, TID, l1, 1);
+      copy_file(t.path, p); flip(p, mid); whole("a byte of its data: another check's", in, 3, TID, "do not match their checksum", 0);
+      fx_cnmt_no_sha = 1; fx_addon(&k, dir, "nosha", TID, 8, FX_TIK_COMMON, 3, &t); fx_cnmt_no_sha = 0;
+      locate(t.path, &l); first = at_sec(&l, 0, 0); unlocate(&l); copy_file(t.path, p);
+      good("an add-on whose metadata records no SHA-256", in, 3, TID); ticks = 0; CHECK(!nximport_check_whole(tick, NULL) && !ticks, "  a good import: nothing to compare, nothing read");
+      flip(p, first); whole("  the same with a byte of its first hash level changed", in, 3, TID, l1, 0);
+      fx_nca_pad = 3; fx_addon(&k, dir, "l1pad", TID, 9, FX_TIK_COMMON, 3, &t); fx_nca_pad = 0; copy_file(t.path, p);   // the padding the file lacks counts in the recorded SHA-256
+      { uint8_t *b = slurp(p, &n); if (!b) abort(); free(b); } locate(p, &l); at = 0; for (int i = 0; i < l.c.n; i++) if (strstr(l.c.e[i].name, ".tik")) at = l.c.e[i].off; unlocate(&l); if (!at) abort();
+      flip(p, at + 0x140 + 0x40); whole("another title key, over an NCA without the padding its table counts", in, 3, TID, l1, 1);
+      const char *bin[] = { bp, g.upd }; locate(g.base, &l); copy_file(g.base, bp); flip(bp, at_sec(&l, 0, 0)); unlocate(&l);
+      whole("a byte of the base's ExeFS hash table", bin, 2, TID, "the hash table of its ExeFS does not match its checksum", 2); }
 
     // 3DECKER-NX (report #3070): an add-on padded at its end to a 16 KB block imports; with a changed byte, or any other size, it is refused
     { FxAddon t; fx_nca_pad = 1; fx_addon(&k, dir, "paddlc", TID, 3, 0, 3, &t); fx_nca_pad = 0;

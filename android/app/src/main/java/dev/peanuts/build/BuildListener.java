@@ -47,6 +47,9 @@ public interface BuildListener {
     /** A failure that already knows its category, so run()'s catch does not have to pattern-match the message (Prepare/BuildService throw this at the sites that know) */
     class Failure extends IOException {
         public final String code;
-        public Failure(String message, String code) { super(message); this.code = code; }
+        /** 3DECKER-NX: what the card says; getMessage() is what the build log (and a report made from it) says. The same but for what only the player is told */
+        public final String screen;
+        public Failure(String message, String code) { this(message, code, message); }
+        public Failure(String message, String code, String screen) { super(message); this.code = code; this.screen = screen; }
     }
 }
