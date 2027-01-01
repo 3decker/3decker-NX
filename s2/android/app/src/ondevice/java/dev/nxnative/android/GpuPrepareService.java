@@ -257,12 +257,58 @@ public final class GpuPrepareService extends Service {
         }
     }
 
+    /**
+     * 3DECKER-NX: from asterwake 6003591c (GPL-3.0). A pass that gets nowhere for END_MS is ended, and a new process goes on (a phone stood at 66 % of Resident Evil Requiem for over an hour).
+     * Progress is a change of its log: the native side writes there at least once a minute while shaders get done (vka_shader.c import_alive)
+     */
+    static final class StallWatch {
+        static final int END_MS = 20 * 60_000;   // (a big game's work list alone took 7 minutes on one phone)
+        private long seen = -1, quiet, last;
+
+        /** seen: what stands for the progress made, now: a clock. True once, when END_MS passed without a change */
+        boolean poll(long seen, long now) {
+            long before = seen == this.seen ? quiet : 0;
+            quiet = seen == this.seen ? quiet + Math.min(now - last, 1000) : 0;   // (at most a second a look: time in which Android let neither process run does not count)
+            this.seen = seen;
+            last = now;
+            return before < END_MS && quiet >= END_MS;
+        }
+    }
+
+    /** "name R 12, ..." (state, processor seconds) for each thread of a /proc/PID/task directory that used a second or more */
+    static String threads(File task) {
+        StringBuilder out = new StringBuilder();
+        File[] all = task.listFiles();
+        if (all != null) for (File t : all) {
+            try {
+                String s = new String(Files.readAllBytes(new File(t, "stat").toPath()), java.nio.charset.StandardCharsets.UTF_8);
+                int end = s.lastIndexOf(')');
+                String[] f = s.substring(end + 2).split(" ");
+                long seconds = (Long.parseLong(f[11]) + Long.parseLong(f[12])) / 100;
+                if (seconds > 0) out.append(out.length() == 0 ? "" : ", ").append(s, s.indexOf('(') + 1, end).append(' ').append(f[0]).append(' ').append(seconds);
+            } catch (IOException | RuntimeException e) { /* the thread ended */ }
+        }
+        return out.length() == 0 ? "not readable" : out.toString();
+    }
+
     static Result run(Context context, Job job, BooleanSupplier cancelled) throws InterruptedException {
         Bundle data = new Bundle(); data.putString("title", job.titleId());
         data.putString("pack", job.pack().getPath());
         File log = new File(new File(job.dir(), "logs"), "gpu.log");
         data.putString("log", log.getPath());
-        Result result = run(context, data, cancelled, null);
+        StallWatch stall = new StallWatch();
+        StringBuilder note = new StringBuilder();
+        Result result = run(context, data, () -> {
+            if (cancelled.getAsBoolean()) return true;
+            if (stall.poll(log.length() * 31 + log.lastModified(), android.os.SystemClock.elapsedRealtime())) {
+                int pid = compilerPid(context);
+                note.append("\nNo progress for ").append(StallWatch.END_MS / 60_000).append(" minutes, ended; threads (state, processor seconds): ").append(threads(new File("/proc/" + pid + "/task")));
+                // Not STOP, which clears the notes of what was being made: the next process makes those shaders one at a time and leaves out the one it gets stuck on again
+                if (pid > 0) android.os.Process.killProcess(pid);
+            }
+            return false;
+        }, null);
+        if (note.length() > 0) result = new Result(result.message + note, result.cancelled ? "cancelled" : result.complete ? "complete" : result.again ? "again" : "failed");
         if (result.complete || result.cancelled) return result;
         return new Result(result.message + "\nGPU preparation log: " + log, result.again ? "again" : "failed");
     }

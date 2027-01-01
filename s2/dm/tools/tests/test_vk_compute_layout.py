@@ -9,7 +9,7 @@ from pathlib import Path
 
 DM = Path(__file__).resolve().parents[2]
 VK = DM / 'gfx/vk_android'
-RUNS = [('0', '0', '0'), ('104', '0', '0'), ('0', '1', '0'), ('104', '0', '104')]   # the shader that fails, a cache that cannot be saved, one that traces rays
+RUNS = [('0', '0', '0'), ('104', '0', '0'), ('0', '1', '0'), ('104', '0', '104'), ('0', '0', '-1')]   # the shader that fails, a cache that cannot be saved, one that traces rays (-1: two the device refuses)
 
 
 def function(source, signature):
@@ -32,7 +32,9 @@ class ComputeLayout(unittest.TestCase):
 #include "vka_psogate.h"
 #include "../nvn/dmsh_abi_vk.h"
 #define VLOGQ(...)
-#define VLOG(...)
+static int alive_lines;
+#define VLOG(...) (alive_lines += strstr(#__VA_ARGS__, "at work") != NULL)
+static uint64_t now_ns(void) { static _Atomic uint64_t t = 1ull << 40; return atomic_fetch_add(&t, 1000000000) + 1000000000; }   // (a second a look)
 #define VKA_NSTAGE 6
 typedef struct { uint64_t key; const dmsh_vk_entry *e; const void *lib; } vka_shader;
 enum { TYPED_ASK, TYPED_PASS, TYPED_PLAY };
@@ -41,7 +43,7 @@ static uint32_t cs_bytes(const vka_shader *s) { return s->key % 9 == 3 ? 2 << 20
 typedef int vka_layout;
 static dmsh_vk_header header = {.entry_count = 108};
 static dmsh_vk_entry entries[108];
-static struct { int memu, clip_ctl, memu_many, tex_raw; } V;
+static struct { int memu, clip_ctl, memu_many, tex_raw; VkDevice dev; } V;
 // Shader 30 writes an image, 31 only samples a texture, 32 samples one it treats as a float: with V.tex_raw only the first can need a second version
 static const dmsh_vk_bind binds[2] = {{.desc = VK_DESCRIPTOR_TYPE_STORAGE_IMAGE, .set = DMSH_VK_SET_DRAW, .flags = DMSH_VK_BF_RW}, {.desc = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, .set = DMSH_VK_SET_DRAW}};
 static const dmsh_vk_bind *vka_shlib_binds(const void *lib, const dmsh_vk_entry *e) { return &binds[e->bind]; }
@@ -120,9 +122,15 @@ static vka_shader *vka_shader_make(void *lib, uint64_t k) {
 }
 static int vka_layout_of(vka_shader **sh, int cs, int *out) { *out = sh[5]->key; return 1; }
 static int vka_shader_int_uses(vka_shader *s, uint64_t *all, uint64_t *buf) { *buf = 0; *all = s->key == 32 ? 0 : 1; return *all != 0; }
-static int vka_prepare_compute_pipeline(vka_shader *s, int *layout, uint64_t umask) {
+typedef struct { VkPipeline p; } gval;
+#define VKA_ENV(...) 0
+#define vka_is_ndve_key(k) 0
+#define vka_shader_img_ok(...) 1
+static void destroy(VkDevice dev, VkPipeline p, const VkAllocationCallbacks *a) { assert(p); }
+static struct { PFN_vkDestroyPipeline vkDestroyPipeline; } vk = { destroy };
+static VkResult cs_build(gval *g, vka_shader *s, const int *layout, uint64_t umask, uint64_t smask, int prewarm, int async) {
     int k = s->key;
-    if (umask) { assert(umask == 1 && seen[106] && !second[k]++); return 1; }
+    if (umask) { assert(umask == 1 && seen[106] && !second[k]++); g->p = (VkPipeline)1; return VK_SUCCESS; }
     if (k == 106) while (!seen[107]) {}   // the last group holds both kinds, in no order: here the mesh form always starts first
     assert(k == *layout && k != 22 && !atomic_exchange(&seen[k], 1));
     atomic_fetch_add(&active, 1);
@@ -138,8 +146,12 @@ static int vka_prepare_compute_pipeline(vka_shader *s, int *layout, uint64_t uma
     if (k == 12 || k == 13 || k == 20) assert(active == 1 && group == 1);
     if (large) atomic_fetch_sub(&big, 1);
     atomic_fetch_sub(&active, 1);
-    return fail == k ? -1 : 1;
+    if (fail == k) return VK_ERROR_OUT_OF_HOST_MEMORY;
+    if (rays < 0 && (k == 39 || k == 40)) return k == 39 ? VK_ERROR_FEATURE_NOT_PRESENT : VK_ERROR_UNKNOWN;
+    g->p = (VkPipeline)1;
+    return VK_SUCCESS;
 }
+PREPARE
 static int vka_prepare_mesh_pipeline(uint64_t key, int form) {
     int k = key ^ vka_memu_tag(form);
     atomic_fetch_add(&active, 1);
@@ -168,6 +180,7 @@ static int vka_cache_replace(const char *path, const char *data, size_t n) {
         source += header[header.index('typedef struct { unsigned end, skipped, kept, count; } vka_compute_update;'):header.index('unsigned vka_compute_pass_list(')]
         source += function((VK / 'vka_compute_lanes.inc').read_text(encoding='utf-8'), 'int vka_spv_exchanges(') + '\n'
         source += function(code, 'static int cs_lanes_changed(') + '\n'
+        source = source.replace('PREPARE', function((VK / 'vka_pso.c').read_text(encoding='utf-8'), 'int vka_prepare_compute_pipeline(').replace('const vka_layout *lay', 'vka_layout *lay'))
         source += code[code.index('// Keep shader and layout creation'):code.index("// For the boot hold's compute pass")]
         source += r'''
 int main(int argc, char **argv) {
@@ -193,6 +206,8 @@ int main(int argc, char **argv) {
     write_error = atoi(argv[3]); rays = atoi(argv[4]);
     int rc = nxhost_vk_prepare_compute(limit, NULL);
     unsigned cursor = compute_cursor_read(argv[1], 42, 109, 106, &skipped, &old);
+    assert(alive_lines >= 1);   // what the launcher's watch sees of a pass that goes on
+    if (rays < 0) { assert(rc == 0 && cursor == 109 && skipped == 4); return 0; }   // refused: left out, and everything after them is made and recorded
     if (rays) { assert(rc == 0 && cursor == 109 && skipped == 3); return 0; }   // left out, not failed: the preparation ends
     if (write_error) assert(rc == -3 && cursor == 11 && saved == 100);
     else if (fail) assert(rc == -2 && cursor == 100);
