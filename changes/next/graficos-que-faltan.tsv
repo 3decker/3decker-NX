@@ -1,0 +1,9 @@
+games	*switch1
+area	gráficos
+kind	nuevo
+status	en prueba
+tier	todas
+es	Nueva opción para los juegos de Switch a los que les faltan gráficos: la app los guarda mientras juegas y, al volver a Inicio, te ofrece añadirlos. No hay que preparar el juego otra vez. Viene apagada: enciéndela en los ajustes del juego, Avanzado, «Gráficos que faltan». Se quedan en tu teléfono y no van en copias ni en reportes. No lo hemos probado en un teléfono, así que no sabemos si puede frenar algún juego.
+pt	Nova opção para os jogos de Switch em que faltam gráficos: o app os guarda enquanto você joga e, ao voltar ao Início, oferece adicioná-los. Não é preciso preparar o jogo de novo. Vem desligada: ligue nos ajustes do jogo, Avançado, «Gráficos que faltam». Eles ficam no seu celular e não vão em backups nem em relatórios. Ainda não testamos em um celular, então não sabemos se pode deixar algum jogo mais lento.
+en	A new option for Switch games with missing graphics: the app saves them while you play and, back on Home, offers to add them. The game does not need to be prepared again. It is off at first: turn it on in the game's settings, Advanced, "Missing graphics". They stay on your phone and are in no backup or report. Not tested on a phone yet, so we do not know whether it can slow a game down.
+source	dm/gfx/nvn/nvn_shsave.h, dm/peanuts/mods/played_shaders.py, PlayedShaders.java; idea from igawa6/Raitchi 02520e22, no code of it taken (NOTICE)
