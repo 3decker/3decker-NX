@@ -1699,7 +1699,8 @@ static int crash_file_info(uint64_t h, int64_t *budget, fs_file_info *f) {
     f->why = x->flags & IMG_ENT_NSP ? "read straight from the player's dump" : x->flags & IMG_ENT_ZSTD ? "compressed" : !a || !a->nfiles ? "no stored hash" : cost > *budget ? "too large" : NULL;
     if (f->why) return 1;
     *budget -= cost;
-    f->state = fs_file_check(m->fd, crash_pread, &sha, a->files_at, a->nfiles, x->a, x->b, tmp, sizeof tmp); f->why = "no stored hash";
+    f->state = fs_file_check_alone(m->fd, crash_pread, &sha, a->files_at, a->nfiles, x->a, x->b, tmp, sizeof tmp, &f->why);
+    if (!g_imgs[si].in_use || g_imgs[si].gen != IMG_G(h)) return 0;   // closed by another thread during the check: what was read may not be this file
     return 1;
 }
 void fs_crash_reads(const uint64_t *x, int n) { fs_reads_dump(x, n, crash_file_info, plat_mem_read, stderr); }

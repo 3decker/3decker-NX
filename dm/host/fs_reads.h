@@ -59,6 +59,16 @@ static int fs_file_check(int fd, fs_pread_fn rd, const fs_sha_fn *sha, uint64_t 
     sha->final(sha->ctx, got);
     return memcmp(want, got, 32) ? FS_FILE_DAMAGED : FS_FILE_OK;
 }
+// fs_file_check, one at a time: the check made as the game stops itself and the crash report's share tmp and the hash's state, and another thread can crash during the first. The one that comes second
+// does not wait (it may be a signal handler) and says nothing of the file: two at once would call a good file damaged. why NULL ("?" in the lines): a new word there would go in reports with the older line
+static _Atomic int g_fs_checking;
+static int fs_file_check_alone(int fd, fs_pread_fn rd, const fs_sha_fn *sha, uint64_t recs, uint64_t nf, uint64_t off, uint64_t size, uint8_t *tmp, size_t tn, const char **why) {
+    *why = "no stored hash";
+    if (atomic_exchange(&g_fs_checking, 1)) { *why = NULL; return FS_FILE_UNCHECKED; }
+    int r = fs_file_check(fd, rd, sha, recs, nf, off, size, tmp, tn);
+    atomic_store(&g_fs_checking, 0);
+    return r;
+}
 
 // The file of a read: its name and size, and its state (FS_FILE_*, checked now), or 0 with why: the reason it was not checked
 typedef struct { const char *name; int nlen; uint64_t size; int state; const char *why; } fs_file_info;

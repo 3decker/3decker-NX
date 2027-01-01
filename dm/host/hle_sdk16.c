@@ -573,8 +573,8 @@ static void diag_abort(uint32_t res, void *lr) {
     char t[401]; if (stack_text_find((uint64_t)__builtin_frame_address(0), plat_mem_read, t, sizeof t)) LOG("the game's fatal error: %s", t);   // 3DECKER-NX: Unreal passes the abort empty strings
     nvn_cmd_cb_note();   // 3DECKER-NX
     fs_missing_say();   // 3DECKER-NX: Unreal names no file in its own "Not Found"
-    fs_stop_say();   // 3DECKER-NX: a damaged file the game stopped on
     dm_backtrace((uint64_t)__builtin_frame_address(1));
+    fs_stop_say();   // 3DECKER-NX: a damaged file the game stopped on; last, since it reads the file
     die("game aborted");
 }
 HLE_FORCE("_ZN2nn4diag6detail9AbortImplEv", "game aborted", void, h_diag_Abort0, void) { diag_abort(0, __builtin_return_address(0)); }

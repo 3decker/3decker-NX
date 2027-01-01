@@ -14,6 +14,11 @@ static NxSha256 st; static const fs_sha_fn sha = {si, su, sf, &st};
 #define RECS 0x80000ull
 static const struct { const char *name; uint64_t off, size; uint8_t codec; } F[] = {{"good.bfres", 0x1000, 0x12345, 0}, {"bad.bfres", 0x20000, 0xF79B, 0}, {"packed.bin", 0x30000, 0x2000, 1}, {"last.bin", 0x40000, 0x3000, 0}};
 static uint8_t tmp[0x50 * 3];   // smaller than the records and the files: both are read in parts
+static int during, inner; static const char *inner_why;   // during: a crash on another thread, at the second read of a check
+static int rd_crash(int fd, void *b, size_t n, uint64_t off) {
+    if (during && !--during) inner = fs_file_check_alone(3, rd, &sha, RECS, 4, F[3].off, F[3].size, tmp, sizeof tmp, &inner_why);
+    return rd(fd, b, n, off);
+}
 static int info(uint64_t h, int64_t *budget, fs_file_info *f) {
     if (!h || h > 4) return 0;
     (void)budget; f->why = "compressed"; f->name = F[h - 1].name; f->nlen = (int)strlen(f->name); f->size = F[h - 1].size;
@@ -34,6 +39,10 @@ int main(void) {
     file[F[1].off + 0x5000] ^= 1;
     CHECK(ST(1) == FS_FILE_DAMAGED, "one bit changed on the phone: damaged");
     cut = 1; CHECK(ST(3) == FS_FILE_UNREADABLE, "a file cut short cannot be read"); cut = 0;
+    { const char *why; during = 5; inner = -1;
+      int r = fs_file_check_alone(3, rd_crash, &sha, RECS, 4, F[0].off, F[0].size, tmp, sizeof tmp, &why);
+      CHECK(r == FS_FILE_OK && inner == FS_FILE_UNCHECKED && !inner_why, "a second check during the first: not checked, and the first one's good file stays good");
+      CHECK(fs_file_check_alone(3, rd, &sha, RECS, 4, F[1].off, F[1].size, tmp, sizeof tmp, &why) == FS_FILE_DAMAGED, "after the first one ended, a check runs again"); }
     CHECK(fs_file_check(3, rd, &sha, RECS, 4, 0x1000, 5, tmp, sizeof tmp) == FS_FILE_UNCHECKED, "no record of that extent and size: not checked");
 
     { uint8_t keep[32], *h = file + RECS + 0x20; memcpy(keep, h, 32); memset(h, 0, 32); CHECK(ST(0) == FS_FILE_UNCHECKED, "a record without a hash: not checked, no false alarm"); memcpy(h, keep, 32); }

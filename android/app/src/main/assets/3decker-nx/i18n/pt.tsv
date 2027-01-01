@@ -6627,7 +6627,7 @@ GPU hang fix	Correção do travamento da GPU
 Keeps the game from stopping with a GPU hang in some songs. Costs some speed. Turnip only. Restart the game to apply.	Evita que o jogo pare por um travamento da GPU em algumas músicas. Custa um pouco de velocidade. Só com Turnip. Reinicie o jogo para aplicar.
 Prepare the graphics calmly	Preparar os gráficos com calma
 Makes at most two graphics programs at once at the start, so the game does not run out of Android's memory maps and close. The start takes longer. Untested. Restart the game to apply	Prepara no máximo dois gráficos por vez ao iniciar, para o jogo não chegar a um limite de memória do Android e fechar. O início demora mais. Não testado. Reinicie o jogo para aplicar
-One of the game's prepared files is incomplete or damaged.	Um dos arquivos preparados do jogo está incompleto ou danificado.
+One of the game's files is incomplete or damaged.	Um dos arquivos do jogo está incompleto ou danificado.
 The game read one of its own data files and found zeros or other data in it, so it stopped.	O jogo leu um dos seus arquivos e ele não tinha o que esperava, então parou.
 Consoles to show	Consoles que aparecem
 All of them	Todos

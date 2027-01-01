@@ -121,7 +121,7 @@ These say the game did something the app does not handle like the console yet. S
 | `crash-game-null` | "The game read data that was never set up: something the app gives it differs from the console." |
 | `crash-game-unmapped` | "The game used memory the app had not given it." |
 | `game-file-damaged`, `crash-file-damaged` | "One of the game's files is damaged on this phone." Import the game again from your original files: preparing it again does not help. |
-| `game-file-bad` | "One of the game's prepared files is incomplete or damaged." Import the game again from your original files. |
+| `game-file-bad` | "One of the game's files is incomplete or damaged." Import the game again from your original files. |
 | `game-abort`, `game-break` | "The game stopped itself on one of its own checks." |
 | `hang` | "The game stopped responding and was closed." |
 | `crash-a32-heap-short` | "This phone is short of 32-bit memory for this game: Android leaves less free than it needs." Not your settings: a 32-bit game needs its memory below 4 GB, and on some Android 13 phones (AYN Thor, MANGMI Pocket Max) Android keeps too much of it. Share the log. |

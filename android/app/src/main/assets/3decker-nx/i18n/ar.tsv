@@ -6710,7 +6710,7 @@ Mission start fix	إصلاح بدء المهمة
 Clears the GPU's low-resolution depth buffer in full, so the first mission does not stop the game. Turnip only. Restart the game to apply.	يمسح مخزن العمق منخفض الدقة في GPU بالكامل، فلا توقف المهمة الأولى اللعبة. Turnip فقط. أعد تشغيل اللعبة للتطبيق.
 Prepare the graphics calmly	تجهيز الرسوميات بهدوء
 Makes at most two graphics programs at once at the start, so the game does not run out of Android's memory maps and close. The start takes longer. Untested. Restart the game to apply	يصنع برنامجي رسوميات على الأكثر معًا عند البدء، حتى لا تنفد خرائط ذاكرة Android وتنغلق اللعبة. يستغرق البدء أطول. لم يُختبر. أعد تشغيل اللعبة للتطبيق
-One of the game's prepared files is incomplete or damaged.	أحد ملفات اللعبة المجهزة غير كامل أو تالف.
+One of the game's files is incomplete or damaged.	أحد ملفات اللعبة غير كامل أو تالف.
 The game read one of its own data files and found zeros or other data in it, so it stopped.	قرأت اللعبة أحد ملفات بياناتها فوجدت فيه أصفارًا أو بيانات أخرى، فتوقفت.
 Consoles to show	الأجهزة المعروضة
 All of them	كلها

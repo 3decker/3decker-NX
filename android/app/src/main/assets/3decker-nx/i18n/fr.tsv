@@ -6717,7 +6717,7 @@ GPU hang fix	Correctif du blocage du GPU
 Keeps the game from stopping with a GPU hang in some songs. Costs some speed. Turnip only. Restart the game to apply.	Empêche le jeu de s'arrêter à cause d'un blocage du GPU dans certaines chansons. Coûte un peu de vitesse. Turnip uniquement. Redémarrez le jeu pour l'appliquer.
 Prepare the graphics calmly	Préparer les graphismes calmement
 Makes at most two graphics programs at once at the start, so the game does not run out of Android's memory maps and close. The start takes longer. Untested. Restart the game to apply	Crée au plus deux programmes graphiques à la fois au démarrage, pour que le jeu n'épuise pas les mappages mémoire d'Android et ne se ferme pas. Le démarrage prend plus de temps. Non testé. Redémarrez le jeu pour l'appliquer
-One of the game's prepared files is incomplete or damaged.	L'un des fichiers préparés du jeu est incomplet ou endommagé.
+One of the game's files is incomplete or damaged.	L'un des fichiers du jeu est incomplet ou endommagé.
 The game read one of its own data files and found zeros or other data in it, so it stopped.	Le jeu a lu l'un de ses propres fichiers de données et y a trouvé des zéros ou d'autres données, il s'est donc arrêté.
 Consoles to show	Consoles à afficher
 All of them	Toutes

@@ -6717,7 +6717,7 @@ GPU hang fix	GPU 멈춤 수정
 Keeps the game from stopping with a GPU hang in some songs. Costs some speed. Turnip only. Restart the game to apply.	일부 곡에서 GPU가 멈춰 게임이 종료되지 않게 해요. 속도가 조금 느려져요. Turnip 전용. 게임을 다시 시작하면 적용돼요.
 Prepare the graphics calmly	그래픽 천천히 준비
 Makes at most two graphics programs at once at the start, so the game does not run out of Android's memory maps and close. The start takes longer. Untested. Restart the game to apply	시작할 때 그래픽 프로그램을 한 번에 최대 두 개만 만들어, 게임이 Android 메모리 맵이 부족해 닫히지 않게 해요. 시작이 더 오래 걸려요. 테스트 전. 게임을 다시 시작하면 적용돼요
-One of the game's prepared files is incomplete or damaged.	게임의 준비한 파일 하나가 불완전하거나 손상됐어요.
+One of the game's files is incomplete or damaged.	게임 파일 하나가 불완전하거나 손상됐어요.
 The game read one of its own data files and found zeros or other data in it, so it stopped.	게임이 자체 데이터 파일을 읽다가 0이나 다른 데이터를 발견해 멈췄어요.
 Consoles to show	표시할 콘솔
 All of them	모두

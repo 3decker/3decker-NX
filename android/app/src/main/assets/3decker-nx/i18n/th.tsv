@@ -6717,7 +6717,7 @@ GPU hang fix	แก้ GPU ค้าง
 Keeps the game from stopping with a GPU hang in some songs. Costs some speed. Turnip only. Restart the game to apply.	ป้องกันไม่ให้เกมหยุดเพราะ GPU ค้างในบางเพลง ทำให้ช้าลงเล็กน้อย Turnip เท่านั้น รีสตาร์ตเกมเพื่อให้มีผล
 Prepare the graphics calmly	เตรียมกราฟิกอย่างใจเย็น
 Makes at most two graphics programs at once at the start, so the game does not run out of Android's memory maps and close. The start takes longer. Untested. Restart the game to apply	สร้างโปรแกรมกราฟิกครั้งละไม่เกินสองอันตอนเริ่ม เกมจึงไม่ใช้การแมปหน่วยความจำของ Android หมดแล้วปิด การเริ่มใช้เวลานานขึ้น ยังไม่ได้ทดสอบ รีสตาร์ตเกมเพื่อให้มีผล
-One of the game's prepared files is incomplete or damaged.	ไฟล์ที่เตรียมไว้ไฟล์หนึ่งของเกมไม่ครบหรือเสียหาย
+One of the game's files is incomplete or damaged.	ไฟล์หนึ่งของเกมไม่ครบหรือเสียหาย
 The game read one of its own data files and found zeros or other data in it, so it stopped.	เกมอ่านไฟล์ข้อมูลของตัวเองแล้วเจอศูนย์หรือข้อมูลอื่น จึงหยุด
 Consoles to show	คอนโซลที่จะแสดง
 All of them	ทั้งหมด

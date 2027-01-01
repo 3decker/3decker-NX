@@ -6713,7 +6713,7 @@ GPU hang fix	Perbaikan macetnya chip grafis
 Keeps the game from stopping with a GPU hang in some songs. Costs some speed. Turnip only. Restart the game to apply.	Mencegah game berhenti karena chip grafis macet di beberapa lagu. Sedikit mengurangi kecepatan. Hanya dengan Turnip. Mulai ulang game untuk menerapkan.
 Prepare the graphics calmly	Siapkan grafis dengan tenang
 Makes at most two graphics programs at once at the start, so the game does not run out of Android's memory maps and close. The start takes longer. Untested. Restart the game to apply	Menyiapkan paling banyak dua grafis sekaligus saat mulai, agar game tidak mencapai batas memori Android lalu tertutup. Awal game lebih lama. Belum diuji. Mulai ulang game untuk menerapkan
-One of the game's prepared files is incomplete or damaged.	Salah satu berkas game yang disiapkan tidak lengkap atau rusak.
+One of the game's files is incomplete or damaged.	Salah satu berkas game tidak lengkap atau rusak.
 The game read one of its own data files and found zeros or other data in it, so it stopped.	Game membaca salah satu berkasnya dan isinya bukan yang diharapkan, jadi game berhenti.
 Consoles to show	Konsol yang tampil
 All of them	Semua
