@@ -1,8 +1,12 @@
 {
  "versions": [
   {
-   "version": "2.1.6",
+   "version": "2.1.7",
    "date": "-"
+  },
+  {
+   "version": "2.1.6",
+   "date": "2027-01-01"
   },
   {
    "version": "2.1.5",
@@ -5439,7 +5443,7 @@
   {
    "id": "2.1.6-world-war-z-sin-color",
    "version": "2.1.6",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "010099F013898000"
    ],
@@ -5464,7 +5468,7 @@
   {
    "id": "2.1.6-version-0100b1a00d8ce000",
    "version": "2.1.6",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100B1A00D8CE000"
    ],
@@ -5482,7 +5486,7 @@
   {
    "id": "2.1.6-turnip-inversion-de-bits",
    "version": "2.1.6",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [],
    "kind": "rendimiento",
    "status": "en prueba",
@@ -5500,7 +5504,7 @@
   {
    "id": "2.1.6-turnip-bucles-de-dos-en-dos",
    "version": "2.1.6",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [],
    "kind": "rendimiento",
    "status": "en prueba",
@@ -5518,7 +5522,7 @@
   {
    "id": "2.1.6-turnip-bucles-de-cuatro-en-cuatro",
    "version": "2.1.6",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [],
    "kind": "rendimiento",
    "status": "en prueba",
@@ -5536,7 +5540,7 @@
   {
    "id": "2.1.6-tarjeta-actualiza-codigo",
    "version": "2.1.6",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5553,7 +5557,7 @@
   {
    "id": "2.1.6-switch2-detalle-texturas-fuerte",
    "version": "2.1.6",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5570,7 +5574,7 @@
   {
    "id": "2.1.6-rune-factory-4-opengl",
    "version": "2.1.6",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "010051D00E3A4000"
    ],
@@ -5589,7 +5593,7 @@
   {
    "id": "2.1.6-reporte-mods-trucos-al-arrancar",
    "version": "2.1.6",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -5606,7 +5610,7 @@
   {
    "id": "2.1.6-quitar-de-la-lista",
    "version": "2.1.6",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5623,7 +5627,7 @@
   {
    "id": "2.1.6-portada-propia-consolas",
    "version": "2.1.6",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -5640,7 +5644,7 @@
   {
    "id": "2.1.6-partidas-switch-2-visibles-en-el-pc",
    "version": "2.1.6",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "*switch2"
    ],
@@ -5659,7 +5663,7 @@
   {
    "id": "2.1.6-partidas-copiar-al-pc",
    "version": "2.1.6",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "*switch1"
    ],
@@ -5678,7 +5682,7 @@
   {
    "id": "2.1.6-outlast-no-abrian",
    "version": "2.1.6",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "01008D4007A1E000",
     "0100DE70085E8000"
@@ -5701,7 +5705,7 @@
   {
    "id": "2.1.6-orden-todas-las-consolas",
    "version": "2.1.6",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -5718,7 +5722,7 @@
   {
    "id": "2.1.6-mortal-kombat-aviso-30",
    "version": "2.1.6",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "01006560184E6000",
     "0100F2200C984000"
@@ -5737,7 +5741,7 @@
   {
    "id": "2.1.6-mortal-kombat-1-1-29-0",
    "version": "2.1.6",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "01006560184E6000"
    ],
@@ -5759,7 +5763,7 @@
   {
    "id": "2.1.6-memoria-32bit-juegos-sin-opcion",
    "version": "2.1.6",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "010051D00E3A4000",
     "0100E5600D446000"
@@ -5779,7 +5783,7 @@
   {
    "id": "2.1.6-luigis-mansion-3-trabajos-en-orden",
    "version": "2.1.6",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100DCA0064A6000"
    ],
@@ -5802,7 +5806,7 @@
   {
    "id": "2.1.6-leyendas-za-objeto-sin-bolsillo",
    "version": "2.1.6",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100F43008C44000"
    ],
@@ -5825,7 +5829,7 @@
   {
    "id": "2.1.6-jugar-sin-mods-sala-local",
    "version": "2.1.6",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5842,7 +5846,7 @@
   {
    "id": "2.1.6-driver-de-prueba-a735",
    "version": "2.1.6",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -5863,7 +5867,7 @@
   {
    "id": "2.1.6-doom-eternal-rayas",
    "version": "2.1.6",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100B1A00D8CE000"
    ],
@@ -5882,7 +5886,7 @@
   {
    "id": "2.1.6-dlc-danado-se-puede-dejar-fuera",
    "version": "2.1.6",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "*switch1"
    ],
@@ -5901,7 +5905,7 @@
   {
    "id": "2.1.6-crysis-objetos-parpadean",
    "version": "2.1.6",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100E66010ADE000"
    ],
@@ -5925,7 +5929,7 @@
   {
    "id": "2.1.6-copia-se-detiene-al-final",
    "version": "2.1.6",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5945,7 +5949,7 @@
   {
    "id": "2.1.6-carpeta-con-juegos-switch-2",
    "version": "2.1.6",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "*switch2"
    ],
@@ -5964,7 +5968,7 @@
   {
    "id": "2.1.6-aviso-antes-de-preparar",
    "version": "2.1.6",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -5985,7 +5989,7 @@
   {
    "id": "2.1.6-archivo-cambiado-o-llave-mala",
    "version": "2.1.6",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "*switch1"
    ],
@@ -6004,7 +6008,7 @@
   {
    "id": "2.1.6-aot2-preparar-sin-fin",
    "version": "2.1.6",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100F6C00641C000"
    ],
