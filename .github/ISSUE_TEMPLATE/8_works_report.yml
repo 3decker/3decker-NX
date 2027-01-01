@@ -1387,8 +1387,7 @@ body:
         - "2.1.5 (the newest)"
         - "2.1.4"
         - "2.1.3"
-        - "2.1.2"
-        - "2.1.1 or older"
+        - "2.1.2 or older"
         - "A test or development build (say which in \"Anything else\")"
   - type: dropdown
     id: apk

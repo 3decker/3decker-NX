@@ -597,7 +597,7 @@ id	console	name	versions	status	why	added
 0100EC70226F0000	Switch 1	Monument Valley 3	1.5.20461	untested	readme	1.8.5
 010009E0263CA000	Switch 1	Moomin: Midsummer Madness	1.0.4	untested	readme	1.8.2
 01006560184E6000	Switch 1	Mortal Kombat 1	1.0.0 1.29.0	tested	team	1.4.0-
-0100F2200C984000	Switch 1	Mortal Kombat 11	1.0.26	untested	readme	1.7.1
+0100F2200C984000	Switch 1	Mortal Kombat 11	1.0.26	tested	history	1.7.1
 01005E902232A000	Switch 1	Mortal Kombat: Legacy Kollection	1.0.2	untested	readme	1.9.4
 01004B800D0E8000	Switch 1	MotoGP 19	1.0.0	untested	readme	1.9.4
 01001FA00FBBC000	Switch 1	MotoGP 20	1.0.0	untested	readme	1.9.4
