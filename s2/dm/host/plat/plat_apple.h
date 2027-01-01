@@ -178,6 +178,11 @@ static inline void plat_on_signal(int sig, void (*fn)(void *), void *ctx) {
 static inline int plat_fd_path(int fd, char *out, size_t n) { char p[MAXPATHLEN] = ""; if (fcntl(fd, F_GETPATH, p) || !p[0]) return -1; snprintf(out, n, "%s", p); return 0; }
 static inline int plat_clone_tree(const char *from, const char *to) { return clonefile(from, to, 0) ? -1 : 0; }
 static inline int plat_rename_swap(const char *a, const char *b) { return renamex_np(a, b, RENAME_SWAP); }
+static inline int plat_can_exchange(const char *b, const char *tmp) { (void)b; (void)tmp; return 0; }
+static inline int plat_tree_update(const char *from, const char *to, int sync) { (void)from; (void)to; (void)sync; errno = ENOTSUP; return -1; }
+static inline uint64_t plat_room(const char *p) { (void)p; return 0; }
+static inline int plat_delta_copy(const char *from, const char *base, const char *to, int *n) { (void)from; (void)base; (void)to; *n = 0; return 1; }   // clonefile copies nothing
+static inline int plat_delta_swap(const char *a, const char *b) { (void)a; (void)b; errno = ENOTSUP; return -1; }
 static inline void plat_swap_recover(const char *b) { (void)b; }
 static inline ssize_t plat_getxattr(const char *path, const char *name, void *buf, size_t n) { return getxattr(path, name, buf, n, 0, XATTR_NOFOLLOW); }
 static inline int plat_setxattr(const char *path, const char *name, const void *buf, size_t n) { return setxattr(path, name, buf, n, 0, XATTR_NOFOLLOW); }

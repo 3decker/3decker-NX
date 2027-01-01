@@ -64,6 +64,7 @@ typedef struct {
     int held;                        // a save the game has mounted and not unmounted since (save_drop_emptied)
     _Atomic int poison;              // failure state belongs to this backing, not to the process
     int emptied;                     // the game deleted what the save's root held and has not committed since (of a txn_root entry): Unmount drops it (save_drop_emptied)
+    int spare, synced;               // (of a txn_root entry) .new holds the version the last Commit took out, for the next one (commit_mount_locked; -1: let go, spare_release); this run put the committed version on the storage
     _Atomic uint64_t first_write_ns;
     const char *game;                // 3DECKER-NX: the game's own files: "romfs:/" or "dlc:/" (game_mount); NULL for a save, the SD card and every other mount
 } mount_t;
@@ -180,13 +181,21 @@ static int clear_leftover(const char *p) {
     }
     errno = e; return -1;
 }
+// The version the last Commit took out is kept only to save work, so a full storage lets go of it first. Whether the change that found no room may be tried once more. errno is kept
+static int spare_release(int txn) {
+    static pthread_mutex_t m = PTHREAD_MUTEX_INITIALIZER; const int e = errno; if (txn < 0) return 0;
+    pthread_mutex_lock(&m);   // (writes hold the transaction's lock for reading: two may find the storage full at once; a Commit holds it for writing)
+    if (g_mnt[txn].spare > 0) { char neu[1100]; snprintf(neu, sizeof neu, "%s.new", g_mnt[txn].commit); g_mnt[txn].spare = -1; clear_leftover(neu); }
+    const int r = g_mnt[txn].spare < 0; pthread_mutex_unlock(&m); errno = e; return r;
+}
+static int save_room_made(int txn) { return (errno == ENOSPC || errno == EDQUOT) && spare_release(txn); }
 // Commit durability. A commit's new version is a fresh copy (.new); the swap that makes it the save is a rename (or, on shared storage, a journal of renames whose marker
 // is fsynced). Without the copy's data on the storage first, a power loss or a forced restart (the phone held off, a kernel reset) after the swap could leave the save as
 // files of the right names and sizes with their data never written: zeros, or nothing. So every file and folder of .new is fsynced before the swap, and the folder holding
 // the save after it. A filesystem that cannot sync (EINVAL, ENOTSUP, EROFS) is taken as it is; a file whose fsync fails otherwise (EIO, ENOSPC) refuses the commit
 static int sync_ok(int r) { return !r || errno == EINVAL || errno == ENOTSUP || errno == EROFS; }
-static void sync_one(const char *p) { int fd = open(p, O_RDONLY | O_DIRECTORY | O_CLOEXEC); if (fd >= 0) { fsync(fd); close(fd); } }   // a folder: best effort
-static void sync_dir_of(const char *p) { char d[1100]; snprintf(d, sizeof d, "%s", p); char *s = strrchr(d, '/'); if (s && s != d) { *s = 0; sync_one(d); } else sync_one(s ? "/" : "."); }
+static int sync_one(const char *p) { int fd = open(p, O_RDONLY | O_DIRECTORY | O_CLOEXEC), r = fd >= 0 && sync_ok(fsync(fd)); if (fd >= 0) close(fd); return r; }   // a folder: best effort; whether it was done
+static int sync_dir_of(const char *p) { char d[1100]; snprintf(d, sizeof d, "%s", p); char *s = strrchr(d, '/'); if (s && s != d) { *s = 0; return sync_one(d); } return sync_one(s ? "/" : "."); }
 static int sync_tree(const char *p) {
     struct stat st; if (lstat(p, &st)) return -1;
     if (S_ISLNK(st.st_mode)) return 0;
@@ -369,6 +378,7 @@ static Result mount_ex(const char *name, const char *dir, int ro, int txn, int s
             strlcpy(g_mnt[s].commit, dir, sizeof g_mnt[0].commit);
             g_mnt[s].txn_root = s;
             g_mnt[s].emptied = 0;
+            g_mnt[s].spare = g_mnt[s].synced = 0;
             atomic_store(&g_mnt[s].poison, 0);
             atomic_store(&g_mnt[s].first_write_ns, 0);
             strlcpy(g_mnt[s].dir, work, sizeof g_mnt[0].dir); }
@@ -943,7 +953,8 @@ uint64_t dm_fs_commit_count(void) { return atomic_load(&g_save_commits); }
 // The cloud sender's copy of a committed save (save_sync.c): a Commit holds both locks for its clone and swap, so the clone taken under them is one whole committed version
 int dm_fs_clone_committed(const char *dir, const char *to) {
     PATH_LOCK(); pthread_mutex_lock(&g_lock);
-    int r = plat_clone_tree(dir, to), e = errno;
+    if (swap_journal_left(dir)) plat_swap_recover(dir);   // a Commit that stopped part way: never a mix of two versions
+    int r = swap_journal_left(dir) ? (errno = EIO, -1) : plat_clone_tree(dir, to), e = errno;
     pthread_mutex_unlock(&g_lock);
     errno = e; return r;
 }
@@ -994,6 +1005,7 @@ static void commit_err_clear(const char *path) {
 }
 // Both Commit overloads share this transaction engine. Caller holds the path
 // and mount locks; front-end failure notification is delivered after unlocking.
+enum { SPARE_ROOM = 256 << 20 };   // less than this left on the storage: the version a Commit took out goes at once
 static Result commit_mount_locked(int i, int *notify_error) {
     int txn = g_mnt[i].txn_root;
     if (txn < 0 || txn >= g_nmnt) return RES_FAIL;
@@ -1018,6 +1030,7 @@ static Result commit_mount_locked(int i, int *notify_error) {
         // First clone the committed version into a sibling temporary directory; once that succeeds, atomically swap it with the tainted work directory and delete the swapped-out one. If any step fails, do not exit: the work directory stays and the "tainted" mark is put back
         // (the next commit is refused again and recloning is retried); the committed version is unchanged (before, the work directory was deleted first and then recloned, and a failed clone called die, so with a full disk the process exited and the work directory was gone)
         char re[1100]; snprintf(re, sizeof re, "%s.re", g_mnt[i].dir); int rerr = 0;
+        spare_release(txn);   // its room is for the reclone
         if (clear_leftover(re)) rerr = errno ? errno : EIO;
         // An earlier commit's swap stopped part way: the committed folder is half old and half new until its journal is finished, so no reclone from it (as the Switch 1 host)
         else if (swap_journal_left(g_mnt[i].commit) && (plat_swap_recover(g_mnt[i].commit), swap_journal_left(g_mnt[i].commit))) rerr = EIO;
@@ -1031,22 +1044,38 @@ static Result commit_mount_locked(int i, int *notify_error) {
         return RES_FAIL;
     }
     char neu[1100]; snprintf(neu, sizeof neu, "%s.new", g_mnt[i].commit);
+    static int delta_on = -1; if (delta_on < 0) { const char *e = getenv("DM_SAVE_DELTA"); delta_on = !e || !*e || atoi(e); }
+    // once: the storage exchanges two folders in one step, so .new is a whole save. spare: .new holds the version the last Commit took out, 2 when it was this run that put it on the storage
+    int changed = 0, full = 1, once = 0, kept = 0; const int spare = g_mnt[txn].spare > 0 ? g_mnt[txn].spare : 0;   // full 0: .new holds only what this Commit changed (plat_delta_copy)
     Result r = RES_OK; int ce = 0;   // ce: the errno of a refused commit, for the front end's notice (a full storage fails here, in the copy, as often as in a write), as the Switch 1 host
     if (swap_journal_left(g_mnt[i].commit)) plat_swap_recover(g_mnt[i].commit);   // a swap an earlier commit of this run left part way: finished first, never its .new cleared
     if (swap_journal_left(g_mnt[i].commit)) { LOG("[RED] save commit: an unfinished save swap journal is left beside %s: refused, the save and its .new are kept for the next start's recovery", g_mnt[i].commit); ce = EIO; }
-    else if (clear_leftover(neu)) { ce = errno ? errno : EIO; commit_err_log(neu, COMMIT_ERR_CLEAR, ce); }
-    else if (plat_clone_tree(g_mnt[i].dir, neu)) { ce = errno ? errno : EIO; commit_err_log(neu, COMMIT_ERR_CLONE, ce); }
-    else if (dm_fs_test_fail("commitsync") || sync_tree(neu)) { ce = errno ? errno : EIO; LOG("[RED] save commit: the new version %s could not be written to the storage (fsync errno=%d; committed version unchanged)", neu, ce); rm_tree(neu); }
-    else if (plat_rename_swap(neu, g_mnt[i].commit)) {
-        ce = errno ? errno : EIO;
-        if (swap_journal_left(g_mnt[i].commit)) LOG("[RED] save commit: the file-level swap stopped part way errno=%d: %s and its journal are kept, the next start (or commit) finishes it", ce, neu);
-        else { commit_err_log(neu, COMMIT_ERR_SWAP, ce); rm_tree(neu); }
-    } else { sync_dir_of(g_mnt[i].commit); sync_one(g_mnt[i].commit); clear_leftover(neu); }   // the swap on the storage before the old version (swapped out into .new) goes (renamed aside if it cannot be deleted)
-    // Timing readouts (integer microseconds, no floating point): how long the clone + atomic swap took; how long in total from this transaction's first save write to the end of the commit (the game writing files + the commit; 0 = no save write in this transaction)
+    else if (!spare && clear_leftover(neu)) { ce = errno ? errno : EIO; commit_err_log(neu, COMMIT_ERR_CLEAR, ce); }
+    else {
+        g_mnt[txn].spare = 0;   // from here on, until it has been swapped in
+        if (delta_on) { once = spare || plat_can_exchange(g_mnt[i].commit, neu); full = plat_delta_copy(g_mnt[i].dir, g_mnt[i].commit, once ? NULL : neu, &changed); if (once && !full) full = changed != 0; }
+        // kept: the version in .new was brought up to this one. One that cannot be (deleted from outside, or another user's files after adb) is no reason to refuse: the save is copied whole
+        kept = full > 0 && spare && !plat_tree_update(g_mnt[i].dir, neu, spare == 2);
+        if (full < 0 || (full && !kept && ((spare && clear_leftover(neu)) || plat_clone_tree(g_mnt[i].dir, neu)))) { ce = errno ? errno : EIO; commit_err_log(neu, COMMIT_ERR_CLONE, ce); }
+        else if (!full && !changed) g_mnt[txn].spare = spare;   // the save is this already
+        else if (dm_fs_test_fail("commitsync") || (!(kept && spare == 2) && sync_tree(neu))) { ce = errno ? errno : EIO; LOG("[RED] save commit: the new version %s could not be written to the storage (fsync errno=%d; committed version unchanged)", neu, ce); rm_tree(neu); }
+        else if (full ? plat_rename_swap(neu, g_mnt[i].commit) : plat_delta_swap(neu, g_mnt[i].commit)) {
+            ce = errno ? errno : EIO;
+            if (swap_journal_left(g_mnt[i].commit)) LOG("[RED] save commit: the file-level swap stopped part way errno=%d: %s and its journal are kept, the next start (or commit) finishes it", ce, neu);
+            else { commit_err_log(neu, COMMIT_ERR_SWAP, ce); rm_tree(neu); }
+        } else {
+            int there = 1; if (full) { there = sync_dir_of(g_mnt[i].commit); sync_one(g_mnt[i].commit); }   // the swap on the storage before the old version (swapped out into .new) goes or is written over
+            if (!there) {}   // else the save on the storage may still be that version: left whole, for the next Commit or start to clear
+            else if (once && plat_room(g_mnt[i].commit) >= SPARE_ROOM) g_mnt[txn].spare = 1 + g_mnt[txn].synced;   // the next start clears it (mount_ex), as any .new
+            else clear_leftover(neu);   // (renamed aside if it cannot be deleted)
+            g_mnt[txn].synced = 1;
+        }
+    }
     if (ce) { r = RES_FAIL; *notify_error = ce; } else g_mnt[txn].emptied = 0;
+    // Timing readouts (integer microseconds, no floating point): how long the clone + atomic swap took; how long in total from this transaction's first save write to the end of the commit (the game writing files + the commit; 0 = no save write in this transaction)
     static int n; if (r == RES_OK) { commit_err_clear(neu); uint64_t tc2 = plat_clock_ns(CLOCK_MONOTONIC);
-        ++n; LOGQ(save, "save commit #%d: %s swapped atomically into %s (%d save writes so far) (clone + swap %llu us, since this transaction's first write %llu us)", n, g_mnt[i].dir, g_mnt[i].commit, atomic_load(&g_save_writes),
-            (unsigned long long)((tc2 - tc1) / 1000), (unsigned long long)(tw0 ? (tc2 - tw0) / 1000 : 0)); atomic_fetch_add(&g_save_commits, 1);
+        ++n; LOGQ(save, "save commit #%d: %s swapped atomically into %s (%d save writes so far) (clone + swap %llu us, since this transaction's first write %llu us; %s)", n, g_mnt[i].dir, g_mnt[i].commit, atomic_load(&g_save_writes),
+            (unsigned long long)((tc2 - tc1) / 1000), (unsigned long long)(tw0 ? (tc2 - tw0) / 1000 : 0), full && !kept ? "the whole save copied" : "only what changed copied"); atomic_fetch_add(&g_save_commits, 1);
         save_sync_committed();   // wakes the cloud sender, which clones the committed save through dm_fs_clone_committed above (save_sync.h)
     }
     return r;
@@ -1106,7 +1135,7 @@ static void save_drop_emptied(int txn) {
     for (int i = 0; i < g_nmnt; i++) if (g_mnt[i].name[0] && g_mnt[i].txn_root == txn && g_mnt[i].held) return;
     LOG("fs unmount: the save %s was emptied and not committed: the next mount starts from the committed version", g_mnt[txn].commit);
     for (int i = 0; i < g_nmnt; i++) if (g_mnt[i].txn_root == txn) g_mnt[i].name[0] = 0;
-    g_mnt[txn].emptied = 0;
+    g_mnt[txn].emptied = g_mnt[txn].spare = 0;   // (.new is the next mount's to clear)
 }
 // Unmount of a host mount: a save's name is freed, so the next MountSaveData under it mounts that user's save (Super Mario Bros. Wonder unmounts "save" and mounts it again
 // for the user whose save file it opens: a permanent table kept the first user's save under the name, and every user's save file was the first user's). What was not committed
@@ -1130,7 +1159,8 @@ HLE_FORCE("_ZN2nn2fs7UnmountEPKc", "fsp-srv; host mounts: an add-on content moun
             if (g_mnt[i].save && !strcmp(g_mnt[i].name, name)) {
                 g_mnt[i].held = 0;
                 if (!multi && g_mnt[i].commit[0]) { save_drop_emptied(g_mnt[i].txn_root); continue; }   // no commit: mounted read-only as its work directory could not be made; the next mount tries again
-                LOGQ(fs, "fs unmount %s (save %s)", name, g_mnt[i].commit[0] ? g_mnt[i].commit : g_mnt[i].dir); g_mnt[i].name[0] = 0; }
+                LOGQ(fs, "fs unmount %s (save %s)", name, g_mnt[i].commit[0] ? g_mnt[i].commit : g_mnt[i].dir); g_mnt[i].name[0] = 0;
+                if (g_mnt[i].txn_root >= 0 && !txn_live(g_mnt[i].txn_root)) g_mnt[g_mnt[i].txn_root].spare = 0; }
         pthread_mutex_unlock(&g_lock);
         return;
     }
@@ -1410,9 +1440,9 @@ HLE_FORCE("_ZN2nn2fs9WriteFileENS0_10FileHandleElPKvmRKNS0_11WriteOptionE", "fsp
         if (g_save_kill_n && n == g_save_kill_n) { LOG("DM_TEST_KILL_AT: save write #%d, calling _exit (simulates being killed mid-write)", n); _exit(9); }
         if (g_save_fail_n && n == g_save_fail_n) { LOG("DM_TEST_FS_FAIL: save write #%d returns failure errno=%d", n, g_save_fail_e); errno = g_save_fail_e; save_poison_txn(txn, g_save_fail_e); return err_res("pwrite (injected)", "fd"); }
     }
-    while (put < sz) {
+    for (int again = 1; put < sz;) {
         ssize_t r = pwrite((int)h, (const uint8_t *)buf + put, sz - put, off + put);
-        if (r < 0) { if (errno == EINTR) continue; if (txn >= 0) save_poison_txn(txn, errno); return err_res("pwrite", "fd"); }
+        if (r < 0) { if (errno == EINTR || (again && save_room_made(txn) && again--)) continue; if (txn >= 0) save_poison_txn(txn, errno); return err_res("pwrite", "fd"); }
         if (r == 0) { errno = ENOSPC; if (txn >= 0) save_poison_txn(txn, ENOSPC); return err_res("pwrite (wrote 0 bytes)", "fd"); }   // This used to loop forever here
         put += r;
     }
@@ -1661,7 +1691,7 @@ HLE_FORCE("_ZN2nn2fs10CreateFileEPKcl", "fsp-srv → open(O_CREAT|O_EXCL)+ftrunc
     int mi; int64_t k; if (img_path(path, &mi, &k)) return k >= 0 ? RES_PATH_EXISTS : RES_FAIL;   // as RW_CREATE answers on a read-only folder
     save_request_path(path);   // 3DECKER-NX
     HP_NEW(path); RW_CREATE();
-    int fd = open(hp, O_WRONLY | O_CREAT | O_EXCL, 0644);
+    int fd = open(hp, O_WRONLY | O_CREAT | O_EXCL, 0644); if (fd < 0 && save_room_made(in_txn_dir(hp))) fd = open(hp, O_WRONLY | O_CREAT | O_EXCL, 0644);
     if (fd < 0) { save_change_failed(hp); return err_res("create", hp); }
     int rc = ftruncate(fd, sz); int e = errno; close(fd);
     if (!rc && set_guest_name(hp, path)) { rc = -1; e = errno; }
@@ -1680,7 +1710,7 @@ HLE_FORCE("_ZN2nn2fs15CreateDirectoryEPKc", "fsp-srv → mkdir(2)", Result, h_fs
     int mi; int64_t k; if (img_path(path, &mi, &k)) return k >= 0 ? RES_PATH_EXISTS : RES_FAIL;
     save_request_path(path);   // 3DECKER-NX
     HP_NEW(path); RW_CREATE();
-    if (mkdir(hp, 0755)) { save_change_failed(hp); return err_res("mkdir", hp); }
+    if (mkdir(hp, 0755) && !(save_room_made(in_txn_dir(hp)) && !mkdir(hp, 0755))) { save_change_failed(hp); return err_res("mkdir", hp); }
     if (set_guest_name(hp, path)) { int e = errno; rmdir(hp); errno = e; save_change_failed(hp); return err_res("mkdir name", hp); }
     return RES_OK; }
 static _Atomic int g_rm_n;   // entries deleted so far: tells a delete that failed in the middle from one that changed nothing

@@ -43,8 +43,8 @@ public final class UpdateSavesUi {
     /** Where the backups go: &lt;app storage&gt;/backups (an update keeps it; an uninstall deletes it) */
     public static File folder(Context c) { return new File(AppStorage.root(c), "backups"); }
 
-    /** Every save folder: the ones under app storage as whole folders, a game's own picked save folder (Folders) on its own */
-    static List<UpdateSaves.Source> sources(Context c) {
+    /** Every save folder: the ones under app storage as whole folders, a game's own picked save folder (Folders; a Switch 2 game's in that side's preferences) on its own. missed: the picked ones out of reach */
+    static List<UpdateSaves.Source> sources(Context c, List<String> missed) {
         File root = AppStorage.root(c), files = c.getFilesDir();
         List<UpdateSaves.Source> l = new ArrayList<>();
         l.add(new UpdateSaves.Source("switch/saves/", new File(root, "saves")));
@@ -74,16 +74,24 @@ public final class UpdateSavesUi {
             for (Game g : Game.load(c)) {
                 File base = Folders.save(c, g);
                 if (base == null || base.getAbsolutePath().startsWith(saves) || !seen.add(base.getAbsolutePath())) continue;
-                String tid = g.titleId.toUpperCase(Locale.ROOT), p = "switch/folders/" + tid + "/";
-                for (UserSaves.Who u : UserSaves.who(c, g)) {
-                    File s = Users.saveDir(base, u.uid);
-                    l.add(new UpdateSaves.Source(p + s.getName() + "/", s));
-                }
-                File dev = SaveStore.device(base);
-                l.add(new UpdateSaves.Source(p + dev.getName() + "/", dev));
+                picked(c, l, "switch/folders/" + g.titleId.toUpperCase(Locale.ROOT) + "/", base, missed);
             }
-        } catch (RuntimeException e) { Log.w(TAG, "save backup: the games' own save folders: " + e); }
+        } catch (RuntimeException e) { Log.w(TAG, "save backup: the games' own save folders: " + e); missed.add(e.toString()); }
+        @SuppressWarnings("deprecation") android.content.SharedPreferences s2 = c.getSharedPreferences(dev.peanuts.PrefsFiles.S2_LAUNCHER, Context.MODE_MULTI_PROCESS);
+        @SuppressWarnings("deprecation") String games2 = c.getSharedPreferences("s2_games", Context.MODE_MULTI_PROCESS).getString("list", "");
+        String app2 = new File(root, "s2/saves").getAbsolutePath() + File.separator;
+        for (java.util.Map.Entry<String, ?> e : new java.util.TreeMap<>(s2.getAll()).entrySet()) {
+            if (!e.getKey().matches("folder_save_[0-9A-Fa-f]{16}") || !(e.getValue() instanceof String)) continue;   // the Switch 2 side's Folders.pickedSave
+            File base = new File((String) e.getValue());
+            String id = e.getKey().substring(12).toUpperCase(Locale.ROOT);
+            if (!base.getAbsolutePath().startsWith(app2) && seen.add(base.getAbsolutePath())) picked(c, l, "switch2/folders/" + id + "/", base,
+                    games2.toUpperCase(Locale.ROOT).contains(id.substring(2, 15)) ? missed : new ArrayList<>());   // (a game no longer in the list: a card that is out is no news)
+        }
         return l;
+    }
+
+    private static void picked(Context c, List<UpdateSaves.Source> l, String prefix, File save, List<String> missed) {
+        if (SaveStore.unreachable(save, AppStorage.root(c), Compat.allFiles()) | !UpdateSaves.add(l, prefix, save)) missed.add(save.getPath());
     }
 
     /** The update page's Install: the backup first (once a process for this version), then install */
@@ -100,12 +108,17 @@ public final class UpdateSavesUi {
         AlertDialog d = Ui.sheet(a, "Backing up saves", box).setCancelable(false).show();
         String stamp = new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ROOT).format(new Date());
         new Thread(() -> {
-            UpdateSaves.Result r = UpdateSaves.run(sources(app), folder(app), BuildConfig.VERSION_NAME, stamp, UpdateSaves.CAP,
+            List<String> missed = new ArrayList<>();
+            UpdateSaves.Result r = UpdateSaves.run(sources(app, missed), folder(app), BuildConfig.VERSION_NAME, stamp, UpdateSaves.CAP,
                     (n, all) -> a.runOnUiThread(() -> bar.setProgress((int) (n * 1000 / Math.max(1, all)))));
             Log.i(TAG, "save backup before the update: " + r.outcome + " " + (r.zip != null ? r.zip : "") + " " + r.bytes + " bytes" + (r.detail != null ? " (" + r.detail + ")" : ""));
             a.runOnUiThread(() -> {
                 if (SaveUi.closed(a, d)) return;
                 doneFor = version;
+                if (!missed.isEmpty() && (r.outcome == UpdateSaves.Outcome.DONE || r.outcome == UpdateSaves.Outcome.EMPTY)) {   // never an update without a copy of them that does not say so
+                    notAll(a, version, "Out of reach:\n" + String.join("\n", missed) + (r.zip == null ? "" : "\n\nThe other saves are in " + r.zip), install);
+                    return;
+                }
                 switch (r.outcome) {
                     case DONE:
                         dev.peanuts.ui.Toasts.makeText(a, dev.peanuts.ui.Lang.any(a, "Saves backed up: {}").replace("{}", r.zip.getName() + ", " + UpdateSaves.size(r.zip.length())), Toast.LENGTH_LONG).show();
@@ -119,14 +132,18 @@ public final class UpdateSavesUi {
                         install.run();
                         break;
                     default:
-                        doneFor = null;
-                        Ui.explain(a, "Saves not backed up", "The copy of your saves could not be written. Your saves were only read, never changed.", r.detail)
-                                .setPositiveButton("Install anyway", (x, w) -> { doneFor = version; install.run(); })
-                                .setNegativeButton("Cancel", null).setCancelable(false).show();
+                        notAll(a, version, r.detail, install);
                         break;
                 }
             });
         }, "nx-update-saves").start();
+    }
+
+    private static void notAll(Activity a, String version, String detail, Runnable install) {
+        doneFor = null;
+        Ui.explain(a, "Saves not backed up", "The copy of your saves could not be written. Your saves were only read, never changed.", detail)
+                .setPositiveButton("Install anyway", (x, w) -> { doneFor = version; install.run(); })
+                .setNegativeButton("Cancel", null).setCancelable(false).show();
     }
 
     // ---- Settings › Library › Saves of every game › Backups before updates
