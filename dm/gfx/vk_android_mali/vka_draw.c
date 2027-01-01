@@ -121,7 +121,7 @@ void vka_dstate_moved(vka_dstate *to, const vka_dstate *from) {
 static _Atomic uint64_t g_m11_def_calls, g_m11_def_cpugpu, g_m11_def_plat, g_m11_def_fail, g_m11_def_h0, g_m11_def_hnz;
 static _Atomic uint64_t g_m11_desc_tot, g_m11_desc_tid0, g_m11_desc_noview, g_m11_desc_ph;
 static _Atomic uint64_t g_m11c_dup_passes, g_m11c_dup_slots, g_m11c_dup_dropped, g_m11c_dup_both_active, g_m11c_dup_neither_active, g_m11c_dup_split;
-static int mali_pass_dup_null_on(void) { return V.mali_staging && VKA_ENV("DM_VK_MALI_PASS_DUP_NULL", 0); }
+static int mali_pass_dup_null_on(void) { int v = VKA_ENV("DM_VK_MALI_PASS_DUP_NULL", 0); return v >= 2 ? 2 : v && V.mali_staging; }   // 3DECKER-NX: 2: on every memory path, and the empty slot's pending clears go to the other
 static int stamp_guard(void) { return V.mali_staging && VKA_ENV("DM_VK_MALI_DRV_STAMP_GUARD", 0) != 0; }   // 3DECKER-NX: a bind of what is bound already keeps the stamp (vka_bindmemo.h)
 static int vin_guard(void) { return V.mali_staging && VKA_ENV("DM_VK_MALI_VIN_STAMP_GUARD", 0) != 0; }   // 3DECKER-NX: so for the vertex attributes, streams and buffers
 int vka_state_op(vka_dstate *d, uint32_t op, const void *a) {
@@ -1099,6 +1099,7 @@ static int rp_begin(const p_set_rt *rt, int has_rt, const p_scissor *sc, int has
                         R.cf[drop] = VK_FORMAT_UNDEFINED;
                         R.ckind[drop] = 0;
                         R.dup_null |= 1u << drop;
+                        if (dup_on == 2) for (int k = 0; k < PC.n; k++) if (PC.c[k].ci == drop) PC.c[k].ci = drop == i ? j : i;   // 3DECKER-NX: in their order, as the standard tree
                         atomic_fetch_add_explicit(&g_m11c_dup_dropped, 1, memory_order_relaxed);
                         act = (!wi && !wj) ? "dropped-neither" : "dropped";
                     } else if (!wi && !wj) {
