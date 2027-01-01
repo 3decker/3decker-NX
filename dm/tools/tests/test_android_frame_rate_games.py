@@ -87,7 +87,7 @@ def columns(t, kinds):
             31: one('fps_limit_max'), 32: ';'.join(','.join(c[1:6]) for c in rows(t, 'fpslocker') + rows(t, 'fps_memory')),
             33: ';'.join(','.join(c[1:5]) for c in rows(t, 'fpslocker_plan') + rows(t, 'fps_plan')), 34: one('fps_limit_min'), 35: one('fps_modes'),
             36: ';'.join(','.join(c[1:5]) for c in rows(t, 'fps_plan_120')), 37: '1' if rows(t, 'fps_step_elapsed') else '', 38: '1' if rows(t, 'fps_owned_default') else '',
-            41: target if re.fullmatch(r'[1-9][0-9]*', target) else '', 42: rates, 54: ';'.join(','.join(c[1:7]) for c in rows(t, 'fps_lock')), 60: one('fps_own_rate'), 55: ';'.join(','.join(c[1:6]) for c in rows(t, 'drs_floor'))}
+            41: target if re.fullmatch(r'[1-9][0-9]*', target) else '', 42: rates, 54: ';'.join(','.join(c[1:7]) for c in rows(t, 'fps_lock')), 60: ' '.join(rows(t, 'fps_own_rate')[0][1:3]) if rows(t, 'fps_own_rate') else '', 55: ';'.join(','.join(c[1:6]) for c in rows(t, 'drs_floor'))}
 
 
 def release():
@@ -213,12 +213,13 @@ public final class OwnRate {
     }
 }
 """
+SHIPPED_30 = ('01006E001823C000', '0100C9302832C000', '0100D680194B2000')   # Sonic Racing CrossWorlds, K-Pop Rising, Pikmin 2: 30 by name, and nothing to warn of
 STORM = ('01005A20190A6000', '0100D010190A8000', '0100D2D0190A4000', '0100FA10190A0000')
 
 
 @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'needs a JDK')
 class OwnRate(unittest.TestCase):
-    """3DECKER-NX: fps_own_rate: STORM CONNECTIONS' cap of 30 starts the game's own code, without the plan. Every other game with a plan is as before"""
+    """3DECKER-NX: fps_own_rate: a cap of 30 starts the game's own code, without the plan; only STORM CONNECTIONS warns (may_close). Every other game with a plan is as before"""
     def rows(self):
         plans = sorted(p.parent.name for p in GAMES.glob('*/game.tsv') if rows(p.parent.name, 'fpslocker_plan') or rows(p.parent.name, 'fps_plan') or rows(p.parent.name, 'fpslocker'))
         with tempfile.TemporaryDirectory() as d:
@@ -230,14 +231,17 @@ class OwnRate(unittest.TestCase):
         self.assertEqual(sorted(got), plans)
         return got
 
-    def test_thirty_is_the_games_own_rate_in_the_four_profiles_alone(self):
+    def test_thirty_is_the_games_own_rate_in_these_profiles_alone(self):
         got = self.rows()
         self.assertGreater(len(got), 20)
         for t in STORM:
             self.assertEqual(got[t], ['-2 own kept=-2', '20 plan warns restart kept=20', '30 own kept=30', '40 plan warns restart kept=40', '45 plan warns restart kept=45', '0 plan warns restart kept=0'], t)
-        for t in sorted(set(got) - set(STORM)):
+        for t in SHIPPED_30:
+            self.assertEqual(got[t], ['-2 own kept=-2', '20 plan restart kept=0', '30 own kept=30', '40 plan restart kept=0', '45 plan restart kept=0', '0 plan restart kept=0'], t)
+        for t in sorted(set(got) - set(STORM) - set(SHIPPED_30)):
             self.assertEqual([' '.join(w for w in c.split() if not w.startswith('kept=')) for c in got[t]], ['-2 own'] + [f'{v} plan restart' for v in (20, 30, 40, 45, 0)], t)
-        self.assertEqual(sorted(p.parent.name for p in GAMES.glob('*/game.tsv') if rows(p.parent.name, 'fps_own_rate')), sorted(STORM))
+        self.assertEqual(sorted(p.parent.name for p in GAMES.glob('*/game.tsv') if rows(p.parent.name, 'fps_own_rate')), sorted(STORM + SHIPPED_30))
+        self.assertEqual(sorted(p.parent.name for p in GAMES.glob('*/game.tsv') for r in rows(p.parent.name, 'fps_own_rate') if 'may_close' in r), sorted(STORM))
 
     def test_the_start_and_the_screens_ask_the_profile(self):
         act = (JAVA / 'GameActivity.java').read_text(encoding='utf-8')
@@ -407,7 +411,7 @@ EXPECTED = {
     '0100ECD018EBE000': ('Paper Mario: The Thousand-Year Door', 'limit', 'steps', 'own,60,30', 'own,60,30', 'own,60,30', '-', '-'),
     '0100CC80140F8000': ('TRIANGLE STRATEGY', 'target', '-', 'own', 'own', 'own', 'profile 60', '-'),
     '01009CC00C97C000': ('DEAD OR ALIVE Xtreme 3 Scarlet', 'target', '-', 'own', 'own', 'own', '60', '-'),
-    '0100C9302832C000': ('K-Pop Rising - Dream to Shine', 'limit', '-', 'own,60', 'own,60', 'own,60', '-', '-'),
+    '0100C9302832C000': ('K-Pop Rising - Dream to Shine', 'limit', '-', 'own,60,30', 'own,60,30', 'own,60,30', '-', '-'),
     '0100C9600A88E000': ('PICROSS S2', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100AC30133EC000': ('PICROSS S5', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '01002CE017D26000': ('PICROSS S8', 'target', '-', 'own', 'own', 'own', '60', '-'),
@@ -749,7 +753,7 @@ EXPECTED = {
     '01002AF014F4C000': ("NINJA GAIDEN 3: Razor's Edge", 'target', '-', 'own', 'own', 'own', '60', '-'),
     '010044700DEB0001': ("Assassin's Creed: The Rebel Collection - Assassin's Creed Rogue", 'limit', '-', 'own,60,45,40,30,20', 'own,60,45,40,30,20', 'own,60,45,40,30,20', '-', '-'),
     '010044700DEB0000': ("Assassin's Creed: The Rebel Collection - Assassin's Creed IV: Black Flag", 'limit', '-', 'own,60,45,40,30,20', 'own,60,45,40,30,20', 'own,60,45,40,30,20', '-', '-'),
-    '01006E001823C000': ('Sonic Racing CrossWorlds', 'limit', '-', 'own,60', 'own,60', 'own,60', '-', '-'),
+    '01006E001823C000': ('Sonic Racing CrossWorlds', 'limit', '-', 'own,60,30', 'own,60,30', 'own,60,30', '-', '-'),
     '010018100CD46000': ('Resident Evil 5', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100309016E7A000': ('Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles', 'limit', '-', 'own,60,30', 'own,60,30', 'own,60,30', '-', '-'),
     '0100A88012504000': ('art of rally', 'target', '-', 'own', 'own', 'own', '60', '-'),
@@ -820,7 +824,7 @@ EXPECTED = {
     '010069301E220000': ('MARVEL vs. CAPCOM Fighting Collection: Arcade Classics', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '01000B900D8B0000': ('Cadence of Hyrule: Crypt of the NecroDancer featuring The Legend of Zelda', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100AA80194B0000': ('Pikmin 1', 'limit', '-', 'own,60,30', 'own,60,30', 'own,60,30', '-', '-'),
-    '0100D680194B2000': ('Pikmin 2', 'limit', '-', 'own,60', 'own,60', 'own,60', '-', '-'),
+    '0100D680194B2000': ('Pikmin 2', 'limit', '-', 'own,60,30', 'own,60,30', 'own,60,30', '-', '-'),
     '010045B018EC2000': ('WarioWare: Move It!', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100D9D00EE8C000': ('Atelier Ayesha: The Alchemist of Dusk DX', 'limit', '-', 'own,60,45,40,30,20', 'own,60,45,40,30,20', 'own,60,45,40,30,20', '-', '-'),
     '01003AD01D316000': ('Planet of Lana', 'target', '-', 'own', 'own', 'own', '60', '-'),

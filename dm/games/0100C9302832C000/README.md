@@ -19,6 +19,8 @@ Game settings offers Game owned and 60 fps. Restart the game when switching betw
 
 Display pacing alone held at 30 fps on this build. Both Unity startup paths resolve `UnityEngine.QualitySettings::set_vSyncCount(System.Int32)` and pass 2. The Android profile's code plan passes 1 at `main+0x31fc070` and `main+0x31fc380`. The loader checks the exact main build and both expected words before writing. Game owned runs the original instructions and pacing.
 
+3decker-NX: `fps_own_rate 30` puts 30 on the list too. It starts the game as Game owned does, without the plan. For phones that do not hold 60. The start of the game with the choice 30 was not run on a phone.
+
 On Turnip, the 60 fps test reached 59.8 fps in the rhythm rehearsal and responded to button and stick cues. The tester reported that 60 fps worked well on Thor. The measured 10 minute 17 second session was at the original 30 fps. A timed comparison of note and audio sync is still open.
 
 ## Builds

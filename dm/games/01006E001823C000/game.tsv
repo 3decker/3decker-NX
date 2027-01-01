@@ -41,10 +41,12 @@ shader_note	Sonic Racing CrossWorlds shaders
 # ---- Frame rate ----
 # 30 fps on the Switch, by bUseFixedFrameRate / FixedFrameRate=30 in SwitchEngine.ini, not t.MaxFPS. The game has a table of frame rate modes at main+0x5ec3c4c (README.md,
 # Frame rate): the plan rows give entry 2 (30 fps) the four words of the game's own 60 fps entry, each checked against the 30 fps word, and the two fpslocker rows keep
-# GEngine->FixedFrameRate at the cap and the present interval at 60 / cap. 60 only: the table has no mode above it, and a 30 cap would pair a 30 fps step with the 1/60 entry
+# GEngine->FixedFrameRate at the cap and the present interval at 60 / cap. No mode above 60 is in the table, and a 30 cap with the plan would pair a 30 fps step with the 1/60 entry
 fps_target	60
 present_interval	display
-fps_modes	60
+# 3DECKER-NX: 30 is the game's own rate: it starts as Game owned does, with none of the rows below and no plan, so the speed is the game's (README.md). 60 stays the one it starts with
+fps_modes	30,60
+fps_own_rate	30
 fps_limit	60
 fpslocker	d2b8094093ce27ae8c624765c054360f	target_f32	0x98ad1a0/0xaa8	1	0
 fpslocker	d2b8094093ce27ae8c624765c054360f	vsync_u32	0x98f2db0/0x234	1	0

@@ -354,7 +354,9 @@ def fpsOwnRateOf = { String game ->   // 3DECKER-NX: the cap that is the game's 
     if (rs.isEmpty()) return ''
     def value = rs[0].size() > 1 ? rs[0][1].trim() : ''
     if (!(value in ['20', '30'])) throw new GradleException("$game: fps_own_rate must be 20 or 30")
-    value
+    def more = rs[0].size() > 2 ? rs[0][2].trim() : ''
+    if (!(more in ['', 'may_close'])) throw new GradleException("$game: fps_own_rate: the word after the rate is may_close or nothing")
+    more ? value + ' ' + more : value
 }
 def fpsPlan120Of = { String game ->
     tsvRows(game, 'fps_plan_120').collect { c ->
