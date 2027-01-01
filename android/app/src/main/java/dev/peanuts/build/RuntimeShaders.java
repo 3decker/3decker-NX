@@ -148,7 +148,8 @@ final class RuntimeShaders {
         return capture(titleId, work, game, pack, need, false, p, cancelled);
     }
 
-    /** 3DECKER-NX: need for a game whose every program is kept (glslc_keep_all): no number ends the start, only RuntimeShaderMap.quiet or its time */
+    /** 3DECKER-NX: need for a game whose every program is kept (glslc_keep_all): nothing but its time ends the start. No list says how many there are, and a
+     *  pause says nothing either: one that ended in it would count as complete */
     static final int ALL = Integer.MAX_VALUE;
 
     private static void ends(File work, String how) {
@@ -183,7 +184,6 @@ final class RuntimeShaders {
             long t0 = SystemClock.elapsedRealtime();
             boolean seen = false;
             int last = captured(dir);   // 3DECKER-NX: settle
-            final int first = last;
             long lastAt = t0;
             while (!cancelled.getAsBoolean()) {
                 SystemClock.sleep(1000);
@@ -192,7 +192,7 @@ final class RuntimeShaders {
                 seen |= alive;
                 if (have != last) { last = have; lastAt = SystemClock.elapsedRealtime(); }
                 long still = SystemClock.elapsedRealtime() - lastAt;
-                if (whole ? RuntimeShaderMap.quiet(have, first, still) : settle ? RuntimeShaderMap.settled(have, need, still) : have >= need) {
+                if (!whole && (settle ? RuntimeShaderMap.settled(have, need, still) : have >= need)) {
                     end = have >= need ? RuntimeShaderMap.ENOUGH : RuntimeShaderMap.QUIET;
                     p.on(100, "Finishing graphics setup"); break;
                 }

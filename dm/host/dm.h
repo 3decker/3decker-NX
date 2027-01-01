@@ -122,7 +122,7 @@ extern void *(*dm_guest_code)(const char *name);   // a 32-bit game: where the g
 int dm_sdk_nvn1_minor(void);   // 3DECKER-NX: the minor version older NVN's own nvnDeviceGetInteger answers, or -1 when its switch is not the known one (loader.c)
 int dm_sdk_nvn2_item(unsigned item, int *out);   // a constant NVN2's own nvnDeviceGetInteger answers for item, read from the sdk module (loader.c); 0 when it has none
 #define DM_SDK_OLD(major) ((major) >= 0 && (major) <= 10)   // SDK 10 and older, 0.12 too: NVN API 53, the shared-font address points at the TTF itself
-extern int (*dm_guest_imports)(const char *prefix);   // 3DECKER-NX: a 32-bit game: the same question for its main, whose symbols the loader does not have; NULL for a 64-bit one
+extern int (*dm_guest_gl_game)(void);   // 3DECKER-NX: a 32-bit game: whether it shows its picture with OpenGL (its symbols are not in the loader's list); NULL for a 64-bit one
 int dm_game_imports(const char *prefix);   // main or an NRO imports a symbol whose name starts with prefix (loader.c)
 void *guest_sym(const char *name);
 extern void *(*guest_sym_fallback)(const char *name);

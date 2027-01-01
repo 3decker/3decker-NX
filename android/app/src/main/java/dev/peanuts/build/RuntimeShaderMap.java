@@ -138,9 +138,6 @@ public final class RuntimeShaderMap {
 
     /** 3DECKER-NX: whether a first capture start is over: every output is there, or some are and none came for SETTLE_MS (the profile's number is its author's, on a Mac) */
     static final long SETTLE_MS = 30_000;
-    /** Another start of a game whose every program is kept: the files of the one before say nothing about this one, which is quiet only after a new one (have and first: the files
-     *  now and at its start). One that adds none has its whole time */
-    static boolean quiet(int have, int first, long sinceLastMs) { return have > first && sinceLastMs >= SETTLE_MS; }
     static boolean settled(int have, int need, long sinceLastMs) { return have >= need || have > 0 && sinceLastMs >= SETTLE_MS; }
 
     private static final java.util.regex.Pattern KEY_STEP = java.util.regex.Pattern.compile("(\\d{1,4}(?:\\.\\d{1,3})?):[^*/]*(?:\\*(\\d{1,4})/(\\d{1,4}(?:\\.\\d{1,3})?))?");

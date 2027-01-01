@@ -267,7 +267,7 @@ static void *gl_host(const a32_glsig *sig, const char *name) {
     return a32_gl_fn(sig->name, fn);
 }
 
-/* 3DECKER-NX: dm_game_imports for the 32-bit main, whose symbols are not in the loader's list (dm_guest_imports: what vka_glwin.inc's gl_game asks) */
+/* 3DECKER-NX: dm_game_imports for the 32-bit main, whose symbols are not in the loader's list */
 static int game_imports(const char *prefix) {
     size_t n = strlen(prefix);
     for (int i = 0; i < g_rt.n_mods; i++) if (!strcmp(g_rt.mods[i].name, "main")) {
@@ -280,6 +280,9 @@ static int game_imports(const char *prefix) {
     }
     return 0;
 }
+/* dm_guest_gl_game (vka_glwin.inc's gl_game): a 32-bit game that imports NVN draws with it, also when it names EGL's window functions (the 64-bit rule takes such a one for an OpenGL
+   game). Its profile says otherwise with option DM_A32_GL_PICTURE and recommend any option.DM_A32_GL_PICTURE=on */
+static int gl_picture(void) { const char *e = getenv("DM_A32_GL_PICTURE"); return (e && *e == '1') || !game_imports("nvnBootstrapLoader"); }
 
 static uint32_t bind(void *user, const char *name, int flags) {
     (void)user;
@@ -1121,7 +1124,7 @@ void a32_app_preload(const char *dir, const char **names, int n) {
     dm_fault_explain_register(crash_from_call);
     for (int i = 0; i < g_rt.n_mods; i++)   /* the SDK version (NVN's API version follows it) from the 32-bit sdk module */
         if (!strcmp(g_rt.mods[i].name, "sdk")) dm_sdk_image((const void *)(uintptr_t)g_rt.mods[i].base, g_rt.mods[i].size);
-    dm_guest_imports = game_imports;   /* 3DECKER-NX */
+    dm_guest_gl_game = gl_picture;   /* 3DECKER-NX */
     if (g_rt.n_mods) { const char *e = memchr((const void *)(uintptr_t)g_rt.mods[0].base, 0, g_rt.mods[0].size); if (e) a32_gl_empty(e); }
     guest_sym_fallback = sym_fallback;
     a32_bridge_set_fn_hook(callback_thunk);

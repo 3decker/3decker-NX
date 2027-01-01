@@ -90,13 +90,13 @@ public class CaptureWaitTest {
         enough = 9; run(100, NEVER, 20_000, null); is(how, "limit");
         run(100, 40_000, 20_000, null); is(how, "cut");
         run(100, 850, NEVER, "why"); is(how, "cut"); run(NEVER, NEVER, NEVER, null); is(how, "cut");
-        // 3DECKER-NX: a game whose every program is kept (A.O.T. 2): no number of files ends its start
+        // 3DECKER-NX: a game whose every program is kept (A.O.T. 2): no number of files and no pause ends its start, only its time
         enough = ALL;
-        is(run(100, NEVER, 20_000, null), "50 s: true"); is(how, "quiet");
+        is(run(100, NEVER, 20_000, null), "151 s: true"); is(how, "limit");
         is(run(100, 40_000, 20_000, null), "40 s: false"); is(how, "cut");   // the game ended 20 s after its last one
         first = 20;
-        is(run(100, NEVER, 60_000, null), "90 s: true"); is(how, "quiet");   // the next start: the 20 of the one that was cut do not make it quiet before its own come
-        is(run(100, NEVER, NEVER, null), "151 s: true"); is(how, "limit");   // none new: all its time
+        is(run(100, NEVER, 60_000, null), "151 s: true"); is(how, "limit");   // the next start, with the 20 of the one that was cut
+        is(run(100, NEVER, NEVER, null), "151 s: true"); is(how, "limit");   // and with none new
     }
 }
 '''

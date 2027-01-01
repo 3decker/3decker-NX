@@ -54,7 +54,6 @@ public final class RuntimeShaderMapTest {
                 File f = File.createTempFile("start", ".tsv"); s.write(f); s = RuntimeShaderMap.Start.read(f); f.delete();
                 System.out.println(new String[] {"keep", "rerun", "start"}[RuntimeShaderMap.next(Integer.parseInt(args[1]), Integer.parseInt(args[2]), Boolean.parseBoolean(args[3]), Boolean.parseBoolean(args[4]), Boolean.parseBoolean(args[5]), s, Integer.parseInt(args[8]))]);
             }
-            else if (args.length == 4 && args[0].equals("quiet")) System.out.println(RuntimeShaderMap.quiet(Integer.parseInt(args[1]), Integer.parseInt(args[2]), Long.parseLong(args[3])));   // 3DECKER-NX
             else if (args.length == 5 && args[4].equals("not-found")) System.out.println(RuntimeShaderMap.missingStatic(new FileInputStream(args[0]), args[1], new File(args[2]), null, args[3].equals("-") ? null : new File(args[3])));   // 3DECKER-NX
             else if (args.length == 3 && args[2].equals("keeps-all")) System.out.println(RuntimeShaderMap.keepsAll(new FileInputStream(args[0]), args[1]));   // 3DECKER-NX
             else if (args.length == 2 && args[1].equals("capture-ms")) System.out.println(RuntimeShaderMap.captureMs(args[0]));
@@ -153,10 +152,6 @@ public final class RuntimeShaderMapTest {
                                 ((8, 1, 'false', 'false', 'true', 'limit', 1, 2000), 'start', 'fewer files than are missing: as before'),
                                 ((7, 0, 'true', 'false', 'false', '-', -1, 2000), 'start', 'the first build')):
             self.assertEqual(self.java('next', *args), want, why)
-
-    def test_a_start_is_quiet_after_a_new_program(self):   # 3DECKER-NX
-        for args, want in (((7, 0, 29000), 'false'), ((7, 0, 30000), 'true'), ((0, 0, 90000), 'false'), ((20, 20, 90000), 'false'), ((21, 20, 30000), 'true')):
-            self.assertEqual(self.java('quiet', *args), want, args)
 
     def test_a_shader_that_could_not_be_made_is_not_one_the_files_lack(self):   # 3DECKER-NX
         """Three rows of the files: one in the library, one that the split found and that could not be made, one it did not find"""

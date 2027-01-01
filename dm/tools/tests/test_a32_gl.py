@@ -130,12 +130,15 @@ int main(void) {
     /* the bridge's table full: a null pointer, and the game goes on */
     int k = 0; for (; k < 5000; k++) { c.r[0] = c.r[1] = c.r[2] = c.r[3] = 0; *(uint32_t *)(uintptr_t)c.r[13] = 0; assert(call("eglCreatePbufferFromClientBuffer", &c) == 1); if (!c.r[0]) break; }
     assert(k > 4000 && k < 4096);
-    /* what the 32-bit main imports (dm_guest_imports): an undefined symbol of it, not one it defines or another module's */
+    /* what the 32-bit main imports : an undefined symbol of it, not one it defines or another module's */
     memset(m + 0x50000, 0, 0x100); strcpy((char *)m + 0x50101, "nvnBootstrapLoader"); strcpy((char *)m + 0x50121, "eglCreateWindowSurface"); m[0x50100] = 0;
     uint32_t *sym = (uint32_t *)(m + 0x50000); sym[4] = 1; sym[8] = 0x21; sym[11] = 5 << 16;
     for (int i = 0; i < 2; i++) { g_rt.mods[i].name = i ? "main" : "rtld"; g_rt.mods[i].symtab = at32(sym); g_rt.mods[i].strtab = at32(m + 0x50100); g_rt.mods[i].nsym = 3; }
     g_rt.n_mods = 1; assert(!game_imports("nvnBootstrapLoader"));
     g_rt.n_mods = 2; assert(game_imports("nvnBootstrapLoader") && !game_imports("eglCreateWindowSurface") && !game_imports("eglGetDisplay"));
+    sym[11] = 0; assert(game_imports("eglCreateWindowSurface") && !gl_picture());   /* NVN and a window function: an NVN game, unless its profile says so */
+    setenv("DM_A32_GL_PICTURE", "1", 1); assert(gl_picture()); setenv("DM_A32_GL_PICTURE", "0", 1); assert(!gl_picture());
+    g_rt.n_mods = 1; assert(gl_picture()); unsetenv("DM_A32_GL_PICTURE");   /* no NVN import: OpenGL is all it has */
     setenv("DM_A32_GL", "0", 1); assert(!gl_on());
     return 0;
 }
@@ -152,13 +155,12 @@ class Kinds(unittest.TestCase):
         for name in glsigs.REFUSED: self.assertNotIn(name, SIGS)
 
     def test_a_32_bit_game_is_asked_for_its_own_imports(self):
-        """An NVN game that also names OpenGL functions and makes no window of its own is no OpenGL game (vka_glwin.inc's gl_game), by the rule of the 64-bit ones"""
+        """A 32-bit game answers for itself (gl_picture, run in Calls); the rule of the 64-bit ones stays"""
         inc = (REPO / 'dm/gfx/vk_android/vka_glwin.inc').read_text(encoding='utf-8')
         game = inc[inc.index('static int gl_game(void) {'):]; game = game[:game.index('\n}')]
-        self.assertIn('= dm_guest_imports ? dm_guest_imports : dm_game_imports;', game)
-        self.assertIn('has("eglCreateWindowSurface") || !has("nvnBootstrapLoader")', game)
+        self.assertIn('v = dm_guest_gl_game ? dm_guest_gl_game() : dm_game_imports("eglCreateWindowSurface") || !dm_game_imports("nvnBootstrapLoader");', game)
         app = (A32 / 'a32_host_app.c').read_text(encoding='utf-8')
-        self.assertLess(app.index('a32_load(&g_rt, dir, names'), app.index('dm_guest_imports = game_imports;'))
+        self.assertLess(app.index('a32_load(&g_rt, dir, names'), app.index('dm_guest_gl_game = gl_picture;'))
         self.assertIn('a32_gl_empty(e);', app)
         self.assertIn('s->plan.null_ok = s->gl != NULL;', app); self.assertIn('f->plan.null_ok = 1;', app)
 
