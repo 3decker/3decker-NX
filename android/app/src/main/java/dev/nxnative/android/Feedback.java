@@ -1230,10 +1230,36 @@ final class Feedback {
         return b.toString();
     }
 
-    /** A report without these lines: the player left the log out */
+    // 3DECKER-NX: why the app itself stopped, outside a game (AppStop makes the line from Android's record; agreed by the owner on 2027-01-01)
+    static final String APP_STOPPED = "app_stopped", NO_STACK = "no stack kept", NOT_OURS = "not in the app's code";   // no stack; one without the app's code
+    static final int STOP_FRAMES = 12;
+    /** The first one, an app that did not respond, is the only one with a stack */
+    static final String[] STOP_KINDS = {"not responding", "error in the app", "crash in native code", "out of memory", "over Android's memory limit for one app", "too many resources", "could not start", "ended by a signal"};
+    /** The app's own classes: their packages, and names as a compiler writes them */
+    static final String STOP_CLASS = "dev\\.(?:nxnative\\.android|peanuts)(?:\\.[a-z][a-z0-9]{0,19}){0,3}\\.[A-Z][A-Za-z0-9_]{0,39}(?:\\$[A-Za-z0-9_]{1,40}){0,3}";
+    static final String STOP_METHOD = "(?:[A-Za-z_][A-Za-z0-9_$]{0,79}|<init>|<clinit>)";
+    private static final Pattern STOP_FRAME = Pattern.compile(STOP_CLASS + "\\." + STOP_METHOD + ":\\d{1,5}");
+
+    /** That line if it is one AppStop writes, else "": asked of the finished report, whoever made it */
+    static String appStop(String line) {
+        if (line == null) return "";
+        int at = line.indexOf(" | ");
+        String kind = at < 0 ? line : line.substring(0, at);
+        boolean stack = kind.equals(STOP_KINDS[0]);
+        if (!java.util.Arrays.asList(STOP_KINDS).contains(kind) || stack != at >= 0) return "";
+        if (!stack) return kind;
+        String rest = line.substring(at + 3);
+        if (rest.equals(NO_STACK) || rest.equals(NOT_OURS)) return line;
+        String[] f = rest.split(" < ", -1);
+        if (f.length > STOP_FRAMES) return "";
+        for (String s : f) if (!STOP_FRAME.matcher(s).matches()) return "";
+        return line;
+    }
+
+    /** A report without these lines, nor why the app itself stopped (AppStop): the player left the log out */
     static String withoutLog(String report) {
         StringBuilder b = new StringBuilder();
-        for (String l : report.split("\n")) { int i = l.indexOf(": "); if (i < 0 || !FROM_LOG.contains(l.substring(0, i))) b.append(b.length() > 0 ? "\n" : "").append(l); }
+        for (String l : report.split("\n")) { int i = l.indexOf(": "); if (i < 0 || !FROM_LOG.contains(l.substring(0, i)) && !l.startsWith(APP_STOPPED + ": ")) b.append(b.length() > 0 ? "\n" : "").append(l); }
         return b.toString();
     }
 
@@ -1253,6 +1279,7 @@ final class Feedback {
             v = v.startsWith(at) ? v.substring(at.length()) : v;
             if (e.getKey().equals(MISSING)) v = names(missing(String.valueOf(e.getValue())));   // 3DECKER-NX: names of the game's own files: scrub takes any file's name out
             if (FROM_LOG.contains(e.getKey())) v = known(e.getKey(), e.getValue());
+            if (e.getKey().equals(APP_STOPPED)) v = appStop(e.getValue());
             if (!v.isEmpty()) s.append(e.getKey()).append(": ").append(v).append('\n');
         }
         return s.toString().trim();
