@@ -7847,3 +7847,6 @@ Make a folder named base in {}, move exefs and romfs into it, then Rescan and bu
 {} has no save of {}: nothing to copy.	{} n'a pas de sauvegarde de {} : rien à copier.
 {} has no save: nothing to copy.	{} n'a pas de sauvegarde : rien à copier.
 {} is {} for {}. Applies at the next start.	{} passe à {} pour {}. S'applique au prochain démarrage.
+{} is not in the library (scan first).	{} n'est pas dans la bibliothèque (lancez d'abord une recherche des jeux).
+{} is built: import a pack on its page, on the Storage tab.	{} est déjà préparé : importez un pack sur sa page, dans l'onglet Stockage.
+Rescan, then import the pack.	Relancez la recherche des jeux, puis importez le pack.

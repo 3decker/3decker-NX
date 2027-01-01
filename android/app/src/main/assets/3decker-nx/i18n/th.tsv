@@ -7847,3 +7847,6 @@ Make a folder named base in {}, move exefs and romfs into it, then Rescan and bu
 {} has no save of {}: nothing to copy.	{} ไม่มีเซฟของ {}: ไม่มีอะไรให้คัดลอก
 {} has no save: nothing to copy.	{} ไม่มีเซฟ: ไม่มีอะไรให้คัดลอก
 {} is {} for {}. Applies at the next start.	{} ตั้งเป็น {} สำหรับ {} มีผลในการเริ่มครั้งหน้า
+{} is not in the library (scan first).	ไม่มี {} ในคลังเกม (สแกนก่อน)
+{} is built: import a pack on its page, on the Storage tab.	{} เตรียมไว้แล้ว: นำเข้าแพ็กได้ในหน้าของเกม ที่แท็บพื้นที่เก็บข้อมูล
+Rescan, then import the pack.	สแกนใหม่ แล้วนำเข้าแพ็ก

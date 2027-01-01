@@ -7296,13 +7296,13 @@ A game file is no longer where it was found.	Um arquivo do jogo não está mais 
 {}, {} % of this step.	{}, {} % desta etapa.
 A .dsmod.zip on this device.	Um .dsmod.zip que esteja neste aparelho.
 No internet needed.	Não precisa de internet.
-3decker-NX cannot run this cheat: it uses a part of the cheat format the app does not run ({}).	O 3decker-NX não consegue usar este trapaça: ele usa uma parte do formato de trapaças que o app não executa ({}).
-It stays off.	Ele fica desligado.
+3decker-NX cannot run this cheat: it uses a part of the cheat format the app does not run ({}).	O 3decker-NX não consegue usar esta trapaça: ela usa uma parte do formato de trapaças que o app não executa ({}).
+It stays off.	Ela fica desligada.
 No code is changed.	Nenhum código é alterado.
 A cheat file has to say which build of the game it was made for.	Um arquivo de trapaças precisa dizer para qual versão exata do jogo foi feito.
 From {} for {} {}.	De {} para {} {}.
 From {} for {}.	De {} para {}.
-{} has the same cheats.	{} tem os mesmos trapaças.
+{} has the same cheats.	{} tem as mesmas trapaças.
 It is in the game from the next start.	Entra no jogo a partir do próximo início.
 A file in it is larger than {} KB.	Um arquivo dentro dele tem mais de {} KB.
 It holds more than {} cheat files.	Ele contém mais de {} arquivos de trapaças.
@@ -7752,3 +7752,6 @@ Make a folder named base in {}, move exefs and romfs into it, then Rescan and bu
 {} has no save of {}: nothing to copy.	{} não tem salvamento de {}: nada para copiar.
 {} has no save: nothing to copy.	{} não tem salvamento: nada para copiar.
 {} is {} for {}. Applies at the next start.	{} fica em {} para {}. Vale no próximo início.
+{} is not in the library (scan first).	{} não está na biblioteca (busque os jogos primeiro).
+{} is built: import a pack on its page, on the Storage tab.	{} já está preparado: importe um pack na página dele, na aba Armazenamento.
+Rescan, then import the pack.	Busque os jogos de novo e depois importe o pack.

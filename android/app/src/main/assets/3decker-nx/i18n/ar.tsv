@@ -7844,3 +7844,6 @@ Make a folder named base in {}, move exefs and romfs into it, then Rescan and bu
 {} has no save of {}: nothing to copy.	ليس لدى {} حفظ للعبة {}: لا شيء لنسخه.
 {} has no save: nothing to copy.	ليس لـ {} حفظ: لا شيء لنسخه.
 {} is {} for {}. Applies at the next start.	أصبح {} على {} لـ {}. يُطبّق في التشغيل التالي.
+{} is not in the library (scan first).	{} غير موجودة في المكتبة (ابحث عن الألعاب أولًا).
+{} is built: import a pack on its page, on the Storage tab.	{} جاهزة بالفعل: استورد حزمة من صفحتها، في تبويب التخزين.
+Rescan, then import the pack.	أعد البحث عن الألعاب، ثم استورد الحزمة.

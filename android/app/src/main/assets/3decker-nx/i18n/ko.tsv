@@ -7847,3 +7847,6 @@ Make a folder named base in {}, move exefs and romfs into it, then Rescan and bu
 {} has no save of {}: nothing to copy.	{}에게 {} 세이브가 없어요. 복사할 것이 없어요.
 {} has no save: nothing to copy.	{}에 세이브가 없어요. 복사할 것이 없어요.
 {} is {} for {}. Applies at the next start.	{}: {}(으)로 설정했어요({}). 다음에 시작할 때 적용돼요.
+{} is not in the library (scan first).	{}은(는) 라이브러리에 없어요(먼저 검색하세요).
+{} is built: import a pack on its page, on the Storage tab.	{}은(는) 이미 준비되었어요. 게임 페이지의 저장 공간 탭에서 팩을 가져오세요.
+Rescan, then import the pack.	다시 검색한 다음 팩을 가져오세요.

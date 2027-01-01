@@ -7843,3 +7843,6 @@ Make a folder named base in {}, move exefs and romfs into it, then Rescan and bu
 {} has no save of {}: nothing to copy.	{} tidak punya simpanan {}: tidak ada yang disalin.
 {} has no save: nothing to copy.	{} tidak punya simpanan: tidak ada yang disalin.
 {} is {} for {}. Applies at the next start.	{} disetel ke {} untuk {}. Berlaku di start berikutnya.
+{} is not in the library (scan first).	{} tidak ada di Koleksi (pindai dulu).
+{} is built: import a pack on its page, on the Storage tab.	{} sudah disiapkan: impor paket di halamannya, di tab Penyimpanan.
+Rescan, then import the pack.	Pindai ulang, lalu impor paketnya.
