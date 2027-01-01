@@ -5441,6 +5441,23 @@
    }
   },
   {
+   "id": "2.1.4-reportes-ultimas-lecturas",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si un juego se cierra, el reporte dice ahora qué archivos del juego leyó justo antes. Así podemos encontrar antes la causa de cierres como los de Paper Mario: The Origami King y Darksiders III, que siguen sin arreglo. Los juegos van igual.",
+    "pt": "Se um jogo fecha, o relatório agora diz quais arquivos do jogo ele leu logo antes. Assim podemos achar mais cedo a causa de fechamentos como os de Paper Mario: The Origami King e Darksiders III, que seguem sem correção. Os jogos funcionam igual.",
+    "en": "If a game closes, the report now says which of the game's files it read just before. That helps us find the cause of crashes such as those of Paper Mario: The Origami King and Darksiders III, which are still not fixed. Games run the same."
+   },
+   "area": "reportes"
+  },
+  {
    "id": "2.1.4-reportes-limite-del-driver",
    "version": "2.1.4",
    "date": "-",

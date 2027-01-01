@@ -59,5 +59,7 @@ No host changes or game-specific rewriter patches are needed. All engine-wide Un
 
 ## Open
 
+- 3DECKER-NX: `main+0x30ac2c8` on `FAsyncLoadingThread`, 44 minutes into a run, while a new area loads (reports 6220, 6222, 6247; 1.0.1, Adreno 725). The three carry the same log of **one** crash (the same registers, addresses and frame 50996 at 2,642.13 s), so nothing says yet that it comes back. An object just made holds null at `+72`, where the loader expects a table. Not known: which asset. Reports now give the offset of the last reads in the `.pak` (`last reads of game files`, [`fs_reads.h`](../../host/fs_reads.h)): the same offset in a second crash names it.
+
 - Final Mac `.app` (`--platform mac-app`) and iOS `.ipa` (`--platform ios`) builds were skipped as requested; iOS is untested.
 - Gameplay beyond the opening Haven area (combat against enemies/bosses, Hollow forms, Vulgrim serpent holes, later zones, audible speaker check) has not been tested.

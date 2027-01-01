@@ -43,4 +43,6 @@ Nothing new: every mechanism it needed was there. It is listed under [Same-pass 
 
 ## Open
 
+- 3DECKER-NX: one player's game (reports 7165, 7177, 7256; 1.0.1, Adreno 730) ends at `main+0x3cc53c` each time the same save is loaded, 21 to 296 s after the start, twice with cheats on and once with none. The registers agree in all three: the game looks something up by the name `CMN_ITEM_Coin1_Wait_Water` (x0), gets null (x19) and reads `+0xe70` of it. Its last 25 files were whole and none it asked for was missing. Not known: which file it looks in, and whether a new save does it. Reports now name the last files read (`last reads of game files`, [`fs_reads.h`](../../host/fs_reads.h)).
+
 - Android checks still open: Qualcomm at 60 fps, clearing the first ring battle, Toad Town, and later battles and minigames. The iPhone remains untested.
