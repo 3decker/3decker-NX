@@ -239,6 +239,26 @@ class Formula(Tree):
         (self.gdir / 'game.tsv').write_text(gone, encoding='utf-8', newline='')
         self.assertEqual(self.accepted(key_with(self.tree, self.cur, self.mod, self.gdir, PROFILE.encode()), PROFILE), (False, False))
 
+    def test_a_version_added_with_its_cuts(self):   # 3DECKER-NX: patches.tsv gained only the cuts of the version game.tsv gained: the pack's module never read them
+        bid, other = '11' * 16, '22' * 16
+        self.mod.write_bytes(nso(bid))
+        old = PROFILE.replace('main=aa', f'main={bid}'); new = old + f'build\tv2\t1.0.1\tmain={other}\tsdk=bb\n'
+        pt = self.gdir / 'patches.tsv'
+        cut = lambda b, at='0x10': f'cut\t{b}\t{at}\t00\t01\twhy\n'
+        was = 'format\t1\n' + cut(bid) + '# the end\n'
+        pt.write_text(was, encoding='utf-8', newline='')
+        keys = [key_with(self.tree, self.cur, self.mod, self.gdir, old.encode(), v1=v1) for v1 in (False, True)]
+        (self.gdir / 'game.tsv').write_text(new, encoding='utf-8', newline='')
+        for now, ok in ((was.replace('# the', cut(other) + cut(other, '0x20') + '# the'), True),
+                        (was.replace('# the', cut(bid, '0x20') + cut(other) + '# the'), False),   # a cut of the pack's own build too
+                        (was.replace(cut(bid), cut(other)), False),                               # its own cut is gone
+                        (was + cut('33' * 16), False),                                            # a build game.tsv does not name
+                        (was + '# a comment\n' + cut(other), False)):                             # any other byte
+            pt.write_text(now, encoding='utf-8', newline='')
+            for k in keys:
+                self.assertEqual(self.accepted(k, old), (ok, ok), now)
+                self.assertEqual(self.accepted(k, None), (False, False), 'no copy to compare with')
+
     def test_upgrade_leaves_other_keys(self):
         (self.pack / 'main.android.key').write_text('other target=android\n', encoding='utf-8', newline='')
         pack_android.upgrade_keys({'main': self.mod}, self.pack, types.SimpleNamespace(dir=self.gdir, id=GAME))
