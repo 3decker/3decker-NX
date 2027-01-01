@@ -1,5 +1,7 @@
 # Xenoblade Chronicles 2
 
+> **3decker-NX, 2026-12-31:** also takes the update 3.0.1 (`v1114112`), its build and its 60 fps rows from [peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/0100E95004038000) 1.2.0 (c690b7f4, AGTTEC9610, GPL-3.0-only), not run in this app; its author played it on an AYN Odin 2 Portal with Turnip T30. The shader list is the same one. A game prepared from 2.1.0 stays as it is, with nothing to prepare again.
+
 Base title ID `0100E95004038000`, update 2.1.0 (`v983040`), SDK 3.5.0,
 Monolith's engine, NVN. Modules: `main`, `subsdk0` (NintendoSDK_movie), `sdk`.
 The build IDs are in [game.tsv](game.tsv).
