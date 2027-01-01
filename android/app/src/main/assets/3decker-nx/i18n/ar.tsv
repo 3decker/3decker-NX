@@ -686,6 +686,7 @@ Split buffer fix	إصلاح المخازن المجزأة
 Copies buffer textures whose memory lies in several pieces one piece at a time, so meshes and characters that read them are not left without data. Untested. Restart the game to apply.	ينسخ خامات المخازن التي تتوزع ذاكرتها على عدة أجزاء جزءًا جزءًا، حتى لا تبقى المجسمات والشخصيات التي تقرؤها بلا بيانات. لم يُختبر. أعد تشغيل اللعبة للتطبيق.
 Missing letters fix	إصلاح الحروف المفقودة
 For menus with missing letters: keeps the letters the game draws into its text image. On by default for this game. Still to be checked in this app. Restart the game to apply.	للقوائم ذات الحروف المفقودة: يُبقي الحروف التي ترسمها اللعبة في صورة نصها. مفعل افتراضيًا لهذه اللعبة. لم يُتحقق منه بعد في هذا التطبيق. أعد تشغيل اللعبة للتطبيق.
+For menus with missing letters: keeps the letters the game draws into its text image. Not tried with this game yet. Restart the game to apply.	للقوائم ذات الحروف المفقودة: يُبقي الحروف التي ترسمها اللعبة في صورة نصها. لم يُجرَّب مع هذه اللعبة بعد. أعد تشغيل اللعبة للتطبيق.
 Holes in letters and hair fix	إصلاح الثقوب في الحروف والشعر
 Stops letters with holes and white steps along hair with the Turnip driver. Restart the game to apply.	يمنع الحروف المثقوبة والدرجات البيضاء على حواف الشعر مع برنامج التشغيل Turnip. أعد تشغيل اللعبة للتطبيق.
 Meter bar fix	إصلاح شريط العدادات

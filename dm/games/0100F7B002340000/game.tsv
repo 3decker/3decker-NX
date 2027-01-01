@@ -47,3 +47,7 @@ shader_note	FIFA 18 shaders
 # ---- Vulkan replay (Android) ----
 # integer-class shader images over RGBA8 read as raw R32 (vka_raw32.h): the GPU texture compressors load kits and faces with SULD.D .B32 (red kits and faces without it)
 image_raw32	on
+
+# ---- Options ----
+# 3DECKER-NX: off. The glyph cache is the texture of FIFA 23 (1024x1024 R8, linear), which has this option on: README.md, letters missing in the menus
+option	DM_VK_IMG_REG_CPU	Missing letters fix	For menus with missing letters: keeps the letters the game draws into its text image. Not tried with this game yet. Restart the game to apply.	restart

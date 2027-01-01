@@ -1,0 +1,9 @@
+games	0100C49025D3E000
+area	juego
+kind	gráficos
+status	en prueba
+tier	todas
+es	Si lo preparaste con una versión de la app anterior a la 2.1.7, le faltan algunas partes de la imagen. Ahora la portada te ofrece actualizarlo. No es obligatorio: sigue funcionando como está.
+pt	Se você o preparou com uma versão do app anterior à 2.1.7, faltam algumas partes da imagem. Agora a capa oferece atualizá-lo. Não é obrigatório: continua funcionando como está.
+en	If you prepared it with a version of the app before 2.1.7, some parts of the picture are missing. The cover now offers to update it. You do not have to: it plays as it is.
+source	dm/games/0100C49025D3E000/game.tsv; reports #2984 #4718 #7427 #7809

@@ -35,3 +35,7 @@ shader_key_skip	0x7d0+0x18
 # The shared Frostbite locator finds the simulation settings and frame regulator at runtime.
 # 3DECKER-NX: 30, as on the console, until the player picks 60 (nxnative starts it at 60): EA SPORTS FC 27 is the same. README.md, Frame rate
 fps_target	30
+
+# ---- Options ----
+# 3DECKER-NX: off. Four of its pixel shaders blend with a second colour that reads as zero: README.md, The second blend colour
+option	DM_VK_DUAL_MAKE	Blending fix	Gives the game the second colour it blends some parts of the picture with. Untested. Turn it off if the picture looks worse or the game stops.	live

@@ -15,6 +15,17 @@ The NPDM declares 6 MiB of system resource. The boot asks for a 1.24 GiB heap. T
 
 The shared Frostbite reader extracts `CompiledBytecode` resources from the `Data` and `Patch` superbundles and decodes them with the game's Oodle decoder. Eight shader keys missing from a diagnostic boot matched the packaged shaders after excluding the GLSLC compile metadata at `0x7d0+0x18`. The renderer shares control sections across those metadata variants. Applying the same range when splitting and at runtime reduced the map from 11,240 to 9,710 keys. All 9,710 Mac shader libraries built, and the pipeline prebuild reported zero failures. The game sets the NVN near plane to zero, which the profile also selects for prebuild. [Frostbite superbundles](../../../peanuts-docs/reference/shaders.md#compiledbytecode-resources-in-frostbite-superbundles) · [Shared control sections](../../../peanuts-docs/reference/shaders.md#control-sections-shared-among-shaders-that-differ-only-in-their-compile-information)
 
+## The second blend colour, and hands that are missing (3decker-NX)
+
+Players see hands, arms or legs missing in cutscenes and replays, on every GPU driver. The cause is not found.
+
+- **Measured:** the log of #6673 names four pixel shaders that blend with their colour output 1 and have no module for it, so the second colour reads as zero: `4fde7adbbeacbdb0`, `067eb6aa35ae6835`, `644e04d5c27b13be` and `a0b001cd5fc044dd`. In [EA SPORTS FC 27](../0100C49025D3E000/README.md) the skin of the manager's 3D head was black for that reason. Which parts of the picture the four draw here is not known.
+- **Option:** `DM_VK_DUAL_MAKE` (**Blending fix**, live, off by default) makes the module while the game runs, as in FC 25 and FC 27. Nothing to prepare again. Never on Qualcomm's driver before 512.800.
+- **Ruled out by reading:** the error ibuhs/FC27iOS corrected for FC 27's hands (a handle's row taken for the handle) is not in this app's translator.
+- **Also in #6673:** about 20 pixel shaders are not in that pack's library, two of them in `pso_manifest.tsv` (`cc6c6bfabec8ffe6`, `f72ff940bf68542a`). Their draws are left out. Why that pack lacks them is not known.
+
+To check on a phone: the same cutscene with the option on and off.
+
 ## Frame rate
 
 <!-- 3DECKER-NX --> **In this app it starts at 30, as on the console; 60 is a choice of the player.** nxnative's profile defaults to 60 FPS through the shared Frostbite timing path. The host discovers `SimulationTimeSettings` and the frame regulator from Frostbite's reflected names and code structure. The engine's interval readback remains native, and the host presents at the engine target it can apply. `DM_FPS_TARGET=0` restores native 30 FPS pacing. [Frostbite's simulation rate](../../../peanuts-docs/reference/frame-rate.md#frostbites-simulation-rate-found-by-name) <!-- 3DECKER-NX --> **Here:** until 2.1.8 this app's locator did not look for the frame regulator, so the game kept its own 30 fps with 60 chosen, at the right speed. It now has nxnative's code for it; not run on a phone. To check: an offline match must show about 60 fps, and with six-minute halves the match clock must go 1:15 in ten seconds, as at 30.

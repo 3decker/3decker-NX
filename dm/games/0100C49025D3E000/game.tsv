@@ -68,3 +68,6 @@ option	DM_VK_DUAL_MAKE	Blending fix	Gives the game the second colour it blends s
 # 3DECKER-NX: the option above, on by default for this game
 # the library stays as it is, so nothing is prepared again; not run here: README.md, The second blend colour
 recommend	any	option.DM_VK_DUAL_MAKE=on
+
+# 3DECKER-NX: packs made before 2.1.7 lack the shaders that only a version between the game and its update has (README.md, Shaders): they are offered the update, and play as they are
+remake_before	2.1.7
