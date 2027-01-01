@@ -11,7 +11,7 @@ import java.util.regex.Pattern;
  * no profile yet (Switch 1, or Switch 2) is kept on the phone as a "Not supported yet" card (GameRequestUi, All consoles); its request goes with no account to
  * the reports Worker's /request (tools/reports/worker/request.js), which keeps one issue per title ID (label pedido-juego) and counts the players who asked.
  * What is sent: the game's name (its file's name without the extension and without any [...] tag), title ID, version, console, the app's version, the phone's
- * model and its GPU; never a path, a document address or a file name with its tags. The name is the one in the app's list of games, or a .nup's own, before the file's (named).
+ * model and its GPU; never a path, a document address or a file name with its tags, or anything read from the game. The name in the app's list of games goes before the file's (named).
  * The cards: one line each, tab-separated (title ID, console, name, version, file, added, requested), in the app's settings only; the file is the path or the
  * document address the app was given, so the card can be added again when a profile ships (never sent).
  */
@@ -48,7 +48,7 @@ final class GameRequest {
             this.requested = requested;
         }
 
-        /** The same card with the name that the app's list or the game itself has: it goes before the file's. Null or empty: this one as it is */
+        /** The same card with the name that the app's list has: it goes before the file's. Null or empty: this one as it is */
         Entry named(String known) {
             String n = cleanName(known);
             if (n.isEmpty() || validId(n)) return this;

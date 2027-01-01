@@ -59,17 +59,6 @@ public final class GameRequestUi {
         return Profile.of(e.titleId) != null || !Profile.otherPrograms(e.titleId).isEmpty();
     }
 
-    /** The game's name that does not come from its file's: the app's list, else the one a .nup on the phone holds; "" for neither */
-    private static String knownName(Context c, GameRequest.Entry e) {
-        String n = GameFinder.listedName(c, e.titleId);
-        if (!n.isEmpty() || !e.file.startsWith("/")) return n;
-        try {
-            java.io.File f = new java.io.File(e.file);
-            Nup.Meta m = Nup.isNup(f) ? Nup.peek(f).gameMeta() : null;
-            return m == null || m.title == null ? "" : m.title;
-        } catch (java.io.IOException | RuntimeException x) { return ""; }
-    }
-
     // ---- the sheet ----
 
     /**
@@ -77,7 +66,7 @@ public final class GameRequestUi {
      * says where it stays; extra: a line more). A card whose game is supported now offers Add it now instead (add: the caller's way to add its file)
      */
     static void sheet(Activity a, GameRequest.Entry asAdded, boolean card, Runnable add, Runnable changed, String extra) {
-        GameRequest.Entry e = asAdded.named(knownName(a, asAdded));   // what the sheet shows is what is sent
+        GameRequest.Entry e = asAdded.named(GameFinder.listedName(a, asAdded.titleId));   // what the sheet shows is what is sent
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
         dev.peanuts.ui.Sheet sh = new dev.peanuts.ui.Sheet(a);
         if (card && supported(e)) {
