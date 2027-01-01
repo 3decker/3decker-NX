@@ -511,7 +511,7 @@ Left out:
 
 Looked at: the 161 forks and related repositories changed that day, for profiles this app lacks, and the most asked for of the requests still open.
 
-Taken, untested here: Attack on Titan 2 (`010034500641A000`, peanuts-kits #681, with the LINKDATA reader of peanuts-native #4403), Eiyuden Chronicle: Rising (#685, whose 60 fps cap is the corrected one), Super Meat Boy (#697) and BUNNY GARDEN 2 (#683).
+Taken, untested here: Attack on Titan 2 (`010034500641A000`, peanuts-kits #681; its author needed the LINKDATA reader of peanuts-native #4403, and `ssr_ktlink.py` here already reads those archives), Eiyuden Chronicle: Rising (#685, whose 60 fps cap is the corrected one), Super Meat Boy (#697) and BUNNY GARDEN 2 (#683).
 
 Left out:
 
@@ -523,7 +523,8 @@ Asked for and without a profile in any open project. The build IDs, the module l
 
 - Jujutsu Kaisen Cursed Clash (`01002FC012548000`, 32 players, and `010085401A454000`), Unreal Engine 4. A closed iOS app lists the second as playable; its profile is not public.
 - Cricket 19 (`010022D00D4F0000`, 32 players).
-- LEGO Marvel Super Heroes 2 (`0100D3A00409E000`, 24 players).
+- LEGO Marvel Super Heroes 2, **the other edition** (`0100D3A00409E000`, 24 players, newest update v393216). The one here (`01007690040A0000`) is another program, by the build IDs of `main` in
+  [blawar/titledb](https://github.com/blawar/titledb): `20cd49f2ba64744d89d3e44228401bb5` against `794534b11cf3be40a1bf048a62200a89` (1.0.7) and `e21eae8cb858104393cabdb54781452f` (v393216), so our rows do not fit it.
 - DYNASTY WARRIORS 8: Xtreme Legends Definitive Edition (`0100E9A00CB30000`, 23 players). The Japanese release is here; its program is another one.
 - EARTH DEFENSE FORCE 4.1 (`0100C7B013D18000`, 11 players), sold in Japan only.
 

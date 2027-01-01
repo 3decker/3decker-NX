@@ -1185,7 +1185,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [ONE PIECE: Pirate Warriors 4 (Asia)](010089C00DA6A000/README.md) | `010089C00DA6A000` | 1.8.7 | 8.3.2 | KTGL (Koei Tecmo), NVN; profile from nxnative, untested here | NVN |
 | [SWORD ART ONLINE Fractured Daydream](0100478018A0E000/README.md) | `0100478018A0E000` | 1.5.0.0 | 15 | Unreal Engine 5 (IoStore), CRIWARE, NVN; profile from peanuts-native, untested here | NVN |
 | [Yu-Gi-Oh! Legacy of the Duelist : Link Evolution](010022400BE5A000/README.md) | `010022400BE5A000` | 1.0.1 | 5.6 | Konami's engine, OpenGL ES, NintendoSDK_movie; profile from nx2android, untested here | OpenGL ES |
-| [KAMEN RIDER CLIMAX SCRAMBLE](0100BDC00A664000/README.md) | `0100BDC00A664000` | 1.2.0 | 4 | Unity, NVN; profile from nx2a-config-packages, untested here | NVN |
+| [KAMEN RIDER CLIMAX SCRAMBLE](0100BDC00A664000/README.md) | `0100BDC00A664000` | 1.2.0 | 4 | Unity, NVN; profile from nx2a-config-packages; players report it working, not run by us | NVN |
 | [Super Mario Bros. 35](0100277011F1A000/README.md) | `0100277011F1A000` | 1.0.2 | 9 | its own engine (.bea archives), NVN; profile from nx2a-config-packages, untested here | NVN |
 | [Winning Post 10 2026](01000AE025452000/README.md) | `01000AE025452000` | 1.0.4 | 20 | Koei Tecmo engine, NVN; profile from nx2a-config-packages, untested here | NVN |
 | [Heaven Dust](010059100D928000/README.md) | `010059100D928000` | 1.0.2 | 9 | Unity 2019.2, NVN; profile from heaven-dust-nx2android, untested here | NVN |

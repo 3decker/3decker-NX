@@ -2,6 +2,7 @@
 
 > **3decker-NX:** profile from [davdxpx/peanuts-kits's open pull request #681](https://github.com/davdxpx/peanuts-kits/pull/681) (e9a071cd, by marcinsz89; GPL-3.0-only), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: AYN Thor Max (Adreno 740), Turnip: 10 minutes at the game's 30 fps.
 >
+> - The reader its author's note asks for (peanuts-native #4403) is not needed here: `dm/gfx/tools/ssr_ktlink.py`, made for A.O.T. 2: Final Battle, reads the same archives. Not checked with this game's files.
 > - Only the update 1.0.14 (`v917504`) is accepted.
 > - It has only been played with a Turnip driver. The Final Battle DLC has not been tried.
 
