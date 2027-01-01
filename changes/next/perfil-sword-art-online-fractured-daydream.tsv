@@ -1,0 +1,9 @@
+games	0100478018A0E000
+kind	nuevo
+status	en prueba
+tier	todas
+reports	2278
+es	Ya se puede preparar desde la app, con la actualización 1.5.0.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Gran parte se juega en línea, y eso la app no lo da.
+pt	Já pode ser preparado pelo app, com a atualização 1.5.0.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Boa parte é jogada online, e isso o app não oferece.
+en	It can now be prepared in the app, with update 1.5.0.0. We have not tested it on a phone yet: tell us how it goes with «Report this game». Much of it is played online, which this app does not give.
+source	igawa6/peanuts-native d9cb5893 (MIT)

@@ -628,6 +628,10 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | LEGO® Jurassic World™ | `01001C100E772000` | Profile from [hidayat077/Polar](https://github.com/hidayat077/Polar) (82bb42da, by hidayat077; MIT), not tested yet in this app; update 1.0.1 (v65536). Its author plays it with sound at 30 fps on a Snapdragon 870 phone; longer play, the movies and the DLC are not checked |
 | Vampyr | `01000BD00CE64000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (d22eb522, by pwnguino; GPL-3.0-only), not tested yet in this app; update 0.4 (v131072). Loading can stop the picture for a few seconds, and 60 fps makes the phone very hot |
 | METAL GEAR SOLID 2: Sons of Liberty | `0100A4301AA0C001` | Profile from [NamelessSaint8/nxhost](https://github.com/NamelessSaint8/nxhost) (d86b0f5b, by NamelessSaint8; MIT), not tested yet in this app; update 2.1.0 (v720896). It is part of a collection: start it from the collection's first screen, which tells it its language |
+| Eiyuden Chronicle: Hundred Heroes | `0100ED9018F3E000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (d08b3a48, by boomerkuigi; GPL-3.0-only), not tested yet in this app; update 1.0.7 (v458752). Short hitches are expected, and 60 fps makes the phone hot: start at 30 |
+| Ys Memoire: Revelations in Celceta | `01006E0022D04000` | Profile from [ZeroNoir51/Peanuts-Native-ZN51](https://github.com/ZeroNoir51/Peanuts-Native-ZN51) (f5c4a1c1, by ZeroNoir51; GPL-3.0-or-later), not tested yet in this app; base version 1.0.0 (v0). Its author says only that it works, not on which phone |
+| WWE 2K18 | `010009800203E000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (aef3deca, by kikamitrsh22; GPL-3.0-or-later), not tested yet in this app; update 1.04 (v327680). It runs at 30 fps, as on the console |
+| SWORD ART ONLINE Fractured Daydream | `0100478018A0E000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (d9cb5893, by delusional-png; MIT), not tested yet in this app; update 1.5.0.0 (v851968). Much of it is played online, which this app does not give |
 
 <a id="games-183-nx"></a>
 Only run on a Mac (Switch 1):
@@ -984,6 +988,7 @@ Only run on a Mac (Switch 1):
 | Skul: The Hero Slayer | `0100ACF013E9A000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (2b815c3a, by seedds; MIT), not tested yet in this app and never run on Android; update 1.9.2 (v1114112) |
 | I am an Airtraffic Controller AIRPORT HERO HANEDA ALLSTARS | `01002EE01BAE0000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (2b815c3a, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.10 (v655360) |
 | Wolfenstein: Youngblood | `01003BD00CAAE000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (2b815c3a, by seedds; MIT), not tested yet in this app and never run on Android; update 1.6 (v393216). Add the game's bundled DLC files (1 to 4) too: without them it stops at a message in the main menu |
+| ONE PIECE: Pirate Warriors 4 (Asia) | `010089C00DA6A000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (d8c85cf3, by cxx1212; MIT), not tested yet in this app and never run on Android; update 1.8.7 (v1179648). This is the Asian release. Its author played it on an iPhone; nobody has tried it on Android, where the other release we have does play |
 
 <a id="games-183-s2"></a>
 Only run on a Mac (Switch 2):
@@ -1519,7 +1524,7 @@ too.
 
 <!-- PEANUTS begin: the Supported games table, written by peanuts/scripts/games_catalog.py from peanuts/games.tsv, peanuts/release-titles.txt and the profiles. Edit peanuts/games.tsv, not this table -->
 
-This table has the 1093 Switch 1 games with a profile in Peanuts Native 0.2.2.1. A profile is how the app prepares a game, not a promise that it works: many of these games are untested. The [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) has what players report of each game. The count of Switch 1 profiles is 18 higher than this table's, because 18 of them are for another program of a game listed here. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
+This table has the 1098 Switch 1 games with a profile in Peanuts Native 0.2.2.1. A profile is how the app prepares a game, not a promise that it works: many of these games are untested. The [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) has what players report of each game. The count of Switch 1 profiles is 18 higher than this table's, because 18 of them are for another program of a game listed here. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
 
 | Game | Title ID | Game update | Companion | Brought by |
 |---|---|---|---|---|
@@ -1808,6 +1813,7 @@ This table has the 1093 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | EA SPORTS FC 25 | `010054E01D878000` | 1.7e.e73a | No |  |
 | EA SPORTS FC 26 | `01004FF021942000` | 1.8b.4f9e | No |  |
 | EA Sports FC 27 | `0100C49025D3E000` | 1.8d.6523, 1.8d.f570, 1.8f.2caf | No | <a href="https://github.com/intermission88"><img src="https://img.shields.io/badge/intermission88-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="intermission88"></a> |
+| Eiyuden Chronicle: Hundred Heroes | `0100ED9018F3E000` | 1.0.7 | No |  |
 | Emio – The Smiling Man: Famicom Detective Club | `0100A9501759E000` | 1.0.0 | No |  |
 | ENDER LILIES: Quietus of the Knights | `0100CCF012E9A000` | 1.1.5c | No |  |
 | ENDER MAGNOLIA: Bloom in the Mist | `0100EF901E552000` | 1.1.1 | No |  |
@@ -2144,6 +2150,7 @@ This table has the 1093 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Once Upon a Katamari | `0100BDF0197C8000` | 2.0.2 | No | <a href="https://github.com/Filip722"><img src="https://img.shields.io/badge/Filip722-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Filip722"></a> |
 | One Piece Odyssey Deluxe Edition | `0100D9601A994000` | 1.0.0 | No |  |
 | One Piece: Pirate Warriors 4 | `01008FE00E2F6000` | 1.0.0, 1.8.7 | No |  |
+| ONE PIECE: Pirate Warriors 4 (Asia) | `010089C00DA6A000` | 1.8.7 | No |  |
 | Opus Magnum: Complete Edition | `0100BE1025DA8000` | 1.4.1 | No |  |
 | OPUS: The Day We Found Earth | `010049C0075F0000` | 3.1.0 | No |  |
 | Ori and the Blind Forest: Definitive Edition | `010061D00DB74000` | 1.0.2 | No | <a href="https://github.com/ltkien0105"><img src="https://img.shields.io/badge/ltkien0105-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="ltkien0105"></a> |
@@ -2427,6 +2434,7 @@ This table has the 1093 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | SUPER ROBOT WARS Y | `010063301BD50000` | 1.4.1 | No |  |
 | Super Smash Bros. Ultimate | `01006A800016E000` | 13.0.5 | No | <a href="https://github.com/bryan-era24"><img src="https://img.shields.io/badge/bryan--era24-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="bryan-era24"></a> |
 | Super Woden Rally Edge | `010066C027434000` | 1.0.0 | No |  |
+| SWORD ART ONLINE Fractured Daydream | `0100478018A0E000` | 1.5.0.0 | No |  |
 | System Shock 2: 25th Anniversary Remaster | `0100CD901E498000` | 1.3.0 | No |  |
 | Tactics Ogre: Reborn | `0100E12013C1A000` | 1.0.7 | No |  |
 | Taiko no Tatsujin: Drum 'n' Fun! | `01002C000B552000` | 1.4.12 | No |  |
@@ -2594,6 +2602,7 @@ This table has the 1093 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Woodo | `01001B90277BE000` | 1.1 | No |  |
 | World War Z | `010099F013898000` | 1.0.8 | No |  |
 | Wreckfest | `0100DC0012E48000` | 1.0.2 | No |  |
+| WWE 2K18 | `010009800203E000` | 1.04 | No |  |
 | XCOM 2 Collection | `0100D0B00FB74000` | 1.0.3 | No |  |
 | Xenoblade Chronicles 2 | `0100E95004038000` | 2.1.0, 3.0.1 | No | <a href="https://github.com/tapionallanaire"><img src="https://img.shields.io/badge/tapionallanaire-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="tapionallanaire"></a> |
 | Xenoblade Chronicles 2 (Japan) | `0100F3400332C000` | 3.0.1 | No |  |
@@ -2610,6 +2619,7 @@ This table has the 1093 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Yoshi and the Mysterious Book | `0400245021D2C000` | 1.0.2 | No |  |
 | Yoshi's Crafted World | `01006000040C2000` | 1.0.1 | No | <a href="https://github.com/999sian"><img src="https://img.shields.io/badge/999sian-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="999sian"></a> |
 | Ys IX: Monstrum Nox | `0100E390124D8000` | 1.0.3 | No |  |
+| Ys Memoire: Revelations in Celceta | `01006E0022D04000` | 1.0.0 | No |  |
 | Ys Memoire: The Oath in Felghana | `0100F4001E3A0000` | 1.0.1 | No |  |
 | Ys VIII: Lacrimosa of DANA | `01007F200B0C0000` | 1.0.5 | No |  |
 | Ys X: Nordics | `0100BAC01E57E000` | 1.0.3 | No |  |

@@ -1179,6 +1179,11 @@ One row per profile; the notes are each profile's `README.md`.
 | [Wolfenstein: Youngblood](01003BD00CAAE000/README.md) | `01003BD00CAAE000` | 1.6 | 8.2.0 | id Tech 6 (GLSLC), Havok, Wwise, Bink 2; profile from nxnative, untested here | NVN |
 | [Vampyr](01000BD00CE64000/README.md) | `01000BD00CE64000` | 0.4 | 8.2.0 | Unreal Engine 4 (version 3 paks), Wwise, CRIWARE; profile from peanuts-kits, untested here | NVN |
 | [METAL GEAR SOLID 2: Sons of Liberty](0100A4301AA0C001/README.md) | `0100A4301AA0C001` | 2.1.0 | 14.3.0 | Konami engine on NVN; profile from nxhost, untested here | NVN |
+| [Eiyuden Chronicle: Hundred Heroes](0100ED9018F3E000/README.md) | `0100ED9018F3E000` | 1.0.7 | 16.2.6 | Unity 2021.3 (IL2CPP), CRIWARE, NVN; profile from peanuts-kits, untested here | NVN |
+| [Ys Memoire: Revelations in Celceta](01006E0022D04000/README.md) | `01006E0022D04000` | 1.0.0 | 18.3.2 | Nihon Falcom engine, NVN; profile from Peanuts-Native-ZN51, untested here | NVN |
+| [WWE 2K18](010009800203E000/README.md) | `010009800203E000` | 1.04 | 3.4.0 | Yuke's engine, Havok, Wwise, NVN; profile from peanuts-native, untested here | NVN |
+| [ONE PIECE: Pirate Warriors 4 (Asia)](010089C00DA6A000/README.md) | `010089C00DA6A000` | 1.8.7 | 8.3.2 | KTGL (Koei Tecmo), NVN; profile from nxnative, untested here | NVN |
+| [SWORD ART ONLINE Fractured Daydream](0100478018A0E000/README.md) | `0100478018A0E000` | 1.5.0.0 | 15 | Unreal Engine 5 (IoStore), CRIWARE, NVN; profile from peanuts-native, untested here | NVN |
 
 ## Keys
 

@@ -139,3 +139,23 @@ id	what	row	why
 0400322024480000	left	mem_alias	replaced at the end of this file
 0400322024480000	added	mem_alias | 0x1000000000	64 GiB of addresses: the game reserves up to alias +34.52 GiB when it starts, which its author's Mac gives by itself and Android does not (not tried on a phone)
 0100A4301AA0C001	left	patches.py	its 60 fps code is not taken, as its author did not compare the game's speed with the console's; the game keeps the console's frame rate
+010009800203E000	left	patches.py	the author's 60 fps mode sometimes never leaves the loading screen before an entrance: the game keeps its 30 fps
+010009800203E000	left	patches.tsv	the author's 60 fps mode sometimes never leaves the loading screen before an entrance: the game keeps its 30 fps
+010009800203E000	left	fps_limit_present	the author's 60 fps mode sometimes never leaves the loading screen before an entrance: the game keeps its 30 fps
+010009800203E000	left	fps_modes	the author's 60 fps mode sometimes never leaves the loading screen before an entrance: the game keeps its 30 fps
+010009800203E000	left	variant	the author's 60 fps mode sometimes never leaves the loading screen before an entrance: the game keeps its 30 fps
+010089C00DA6A000	left	patches.py	its author's cheats, enemy density and 60 fps code: the game keeps the console's play and frame rate
+010089C00DA6A000	left	render_base	a setting of its author's iPhone app, whose picture is drawn by other code
+010089C00DA6A000	left	render_scale	a setting of its author's iPhone app, whose picture is drawn by other code
+010089C00DA6A000	left	dyn_scale	a setting of its author's iPhone app, whose picture is drawn by other code
+010089C00DA6A000	left	framegen	a setting of its author's iPhone app, whose picture is drawn by other code
+010089C00DA6A000	left	loading60	a setting of its author's iPhone app, whose picture is drawn by other code
+010089C00DA6A000	left	mip_min_lod	a setting of its author's iPhone app, whose picture is drawn by other code
+010089C00DA6A000	left	present_upscale	a setting of its author's iPhone app, whose picture is drawn by other code
+010089C00DA6A000	left	pv_mesh	a setting of its author's iPhone app, whose picture is drawn by other code
+010089C00DA6A000	left	fps_target	a setting of its author's iPhone app, whose picture is drawn by other code
+010089C00DA6A000	left	fps_hold	a setting of its author's iPhone app, whose picture is drawn by other code
+010089C00DA6A000	left	op_mode	a setting of its author's iPhone app, whose picture is drawn by other code
+010089C00DA6A000	left	nvn_cut	a setting of its author's iPhone app, whose picture is drawn by other code
+010089C00DA6A000	left	tex_mip_skip	a setting of its author's iPhone app, whose picture is drawn by other code
+010089C00DA6A000	added	mali_copy_join | on	Mali with the system driver: as in the other release here (01008FE00E2F6000), the same engine and version

@@ -38,7 +38,7 @@ Asked for by players and not taken (nxnative's profiles, MIT, at `4ceb4384`):
 | Game | Title ID | What it needs |
 |---|---|---|
 | Undertale 1.11 | `010080B00AD66000` | Taken on 2026-12-28, untested here: see "OpenGL games" below |
-| WWE 2K18 1.04 | `010009800203E000` | NVN, SDK 3.4.0. peanuts-native #2482 (kikamitrsh22, open, a draft). The rewriter reads it now (#2480: the data the game keeps below its stack pointer is taken in, its jump table is read by `jump_prove.py`; the game itself was not at hand); its 60 fps mode needs #2496 (code of a variant's own), and #2497 raises the Vulkan command buffer slots for every game |
+| WWE 2K18 1.04 | `010009800203E000` | Here since 2.1.4, untested, at the game's 30 fps (peanuts-native #2482, kikamitrsh22). Its 60 fps mode is not: it needs #2496 (code of a variant's own), and its author saw it stay on a loading screen |
 | FATAL FRAME: Maiden of Black Water | `0100BEB015604000` | No open project has a profile, only nxnative's recorded pipelines (no build IDs, modules or memory layout). A survey of a player's own dump is needed first |
 
 Taken for 1.8.0, all marked untested: Yo-kai Watch 4++, Yakuza Kiwami, FIFA 18 (base game only), Minecraft Legends, Splatoon 3,
@@ -468,3 +468,21 @@ Judged from each profile's own notes and a search of the tools and host here; no
     (`AmpereInterlock.cs`) orders them with Metal's raster order groups, and a search found nothing here that fills the counter the shader waits on, so Android may need its own form:
     wrong lights or a GPU hang (not checked, no game files). It needs the decoder to note `SR_ORDERING_TICKET`, the pass in `s2`'s translator (Vulkan has
     `VK_EXT_fragment_shader_interlock`, not on every GPU), a rebuilt translator and the full chain procedure with a byte comparison; every Switch 2 game would translate again.
+
+## 2.1.4 (2026-12-31)
+
+Looked at: the forks and open pull requests of nxnative, peanuts-native, peanuts-kits, nx2android, nx2arm, Polar and cherry-native, nxhost, and public repositories that
+hold a `game.tsv`. Seven games came in, all untested here: Vampyr, METAL GEAR SOLID 2, Eiyuden Chronicle, Ys Memoire: Revelations in Celceta, WWE 2K18, the Asian release of
+ONE PIECE: Pirate Warriors 4 and SWORD ART ONLINE Fractured Daydream. Left out:
+
+- METAL GEAR & METAL GEAR 2 (`010083801AA14001`) and METAL GEAR SOLID 3 (`010047F01AA10001`), nxhost (MIT): they play there on a Legion Y700. Each is a program its collection's menu
+  starts with a launch parameter (the language among it), and no profile of those menus (`...000`) exists anywhere. They need the menu's profile, or a profile key for the parameter
+  (nxhost sets it with `DM_LAUNCH_PARAMETER`) and the host's side of it.
+- Valkyria Chronicles (`0100CAF00B744000`), nxhost (MIT): a 32-bit game it runs with another processor engine and host services of its own. Our route rewrites the code ahead, and nobody
+  has surveyed this game's Thumb code for it: that needs the game's files.
+- Drag x Drive (`040041601D83A000`, Switch 2), nxnative: no unknown key is left in its profile, but play needs a Joy-Con 2 used as a mouse.
+- Resident Evil Revelations 2 (`010095300212A000`), peanuts-native #857: 750,531 shaders with no list of the used ones, and its archives need the reader of #855. The rewriter's part (#856) is here.
+- NARUTO SHIPPUDEN: Ultimate Ninja STORM 4 ROAD TO BORUTO (`010084D00CF5E000`), a fork of peanuts-native (MIT): a short note that claims no run, and switches set by an `env.txt` no code here reads.
+- Yu-Gi-Oh! Legacy of the Duelist (`010022400BE5A000`), nx2arm: as in 2.0.4, two OpenGL switches are missing here.
+- Parts of newer profiles of games already here, left out: `shader_key_skip` of Alien: Isolation (it changes the shader keys, so every player would prepare again, and players say it works), and
+  `d16_pass_end` and `centroid_input` of Trails in the Sky 1st and 2nd Chapter and Trails through Daybreak II (no code here reads them).

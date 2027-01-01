@@ -1,0 +1,9 @@
+games	010089C00DA6A000
+kind	nuevo
+status	en prueba
+tier	todas
+reports	1289
+es	Ya se puede preparar desde la app, con la actualización 1.8.7. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Es la edición asiática. Su autor la jugó en un iPhone; en Android nadie la ha probado, aunque la otra edición que tenemos sí funciona.
+pt	Já pode ser preparado pelo app, com a atualização 1.8.7. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». É a edição asiática. O autor jogou em um iPhone; no Android ninguém testou, embora a outra edição que temos funcione.
+en	It can now be prepared in the app, with update 1.8.7. We have not tested it on a phone yet: tell us how it goes with «Report this game». This is the Asian release. Its author played it on an iPhone; nobody has tried it on Android, where the other release we have does play.
+source	seedds/nxnative d8c85cf3 (MIT)

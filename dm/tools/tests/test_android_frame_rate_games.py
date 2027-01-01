@@ -1339,6 +1339,11 @@ EXPECTED = {
     '01003BD00CAAE000': ('Wolfenstein: Youngblood', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '01000BD00CE64000': ('Vampyr', 'target', '-', 'own', 'own', 'own', 'profile 30', '-'),
     '0100A4301AA0C001': ('METAL GEAR SOLID 2: Sons of Liberty', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100ED9018F3E000': ('Eiyuden Chronicle: Hundred Heroes', 'limit', '-', 'own,60,30', 'own,60,30', 'own,60,30', '-', '-'),
+    '01006E0022D04000': ('Ys Memoire: Revelations in Celceta', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '010009800203E000': ('WWE 2K18', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '010089C00DA6A000': ('ONE PIECE: Pirate Warriors 4 (Asia)', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100478018A0E000': ('SWORD ART ONLINE Fractured Daydream', 'target', '-', 'own', 'own', 'own', '60', '-'),
 }
 
 if __name__ == '__main__':

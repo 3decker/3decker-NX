@@ -19,6 +19,8 @@ Sources:
   <source>@<user>  a fork's own branch: <rev> is that commit, which the source repository also serves (one fork network), so the links go there.
   nx2arm     zFitness/nx2arm, its nxnative/ folder: an Android app, as nx2android. GPL-3.0-or-later.
   nxhost     NamelessSaint8/nxhost, games/<id>/: an Android app after nx2android, with an android.tsv a game and its tables. Its README says games/ is MIT, under nxnative's notice (engine/LICENSE).
+  peanuts-mit  the same repository while its LICENSE was MIT alone (2026-12-06), dm/games/<id>/.
+  zn51       ZeroNoir51/Peanuts-Native-ZN51, games/<id>/: Peanuts Native with its own additions, the files of peanuts#<n>. GPL-3.0-or-later.
   nxstudio, nxandroid, nxfifa, nxdw8, suryaplay   forks of nxnative with a repository of their own (RobiiAragon/NX-Port-Studio, triasbrata/nxnative-android, Jeb0978/fifa22-nxnative and
              ZerrionGao/nxnative, MIT; xyraport/SuryaPlay, GPL-3.0-or-later), each for the games only it has.
   polar, switchu   hidayat077/Polar (its branch experimental/fixes) and aidencantcode/SwitchUNative, dm/games/<id>/, for a game only they have a profile of: the same files, with their tables. MIT.
@@ -52,13 +54,15 @@ SOURCES = {'kits': ('davdxpx/peanuts-kits', 'GPL-3.0-only', 'kits', 'dev'), 'nxn
            'peanuts': ('igawa6/peanuts-native', 'GPL-3.0-or-later', 'games', 'dev'), 'peanuts-dm': ('igawa6/peanuts-native', 'GPL-3.0-or-later', 'dm/games', 'dev'),
            'polar': ('hidayat077/Polar', 'MIT', 'dm/games', 'experimental/fixes'), 'switchu': ('aidencantcode/SwitchUNative', 'MIT', 'dm/games', 'main'),
            'nx2arm': ('zFitness/nx2arm', 'GPL-3.0-or-later', 'nxnative/dm/games', 'main'), 'nxstudio': ('RobiiAragon/NX-Port-Studio', 'MIT', 'dm/games', 'main'),
+           'peanuts-mit': ('igawa6/peanuts-native', 'MIT', 'dm/games', 'dev'),
+           'zn51': ('ZeroNoir51/Peanuts-Native-ZN51', 'GPL-3.0-or-later', 'games', 'main'),
            'nxhost': ('NamelessSaint8/nxhost', 'MIT', 'games', 'main'),
            'nxandroid': ('triasbrata/nxnative-android', 'MIT', 'dm/games', 'main'), 'suryaplay': ('xyraport/SuryaPlay', 'GPL-3.0-or-later', 'dm/games', 'main'),
            'nxfifa': ('Jeb0978/fifa22-nxnative', 'MIT', 'fifa-build-profile', 'main'), 'nxdw8': ('ZerrionGao/nxnative', 'MIT', 'Games/dw8/profile', 'main'),
            'shellkit': ('delusional-png/shellkit', 'GPL-3.0-only', 'kits', 'main')}
 APPS = ('nx2android', 'nx2arm', 'nxhost')   # Android apps of their own, with an android.tsv a game
 MAC = {'nxnative': 'a Mac', 'nxstudio': 'a Mac', 'nxdw8': 'a Mac', 'nxfifa': 'an iPhone'}   # where the runs are of a source that has none on Android
-OWN = {'nxandroid': 'nxnative-android', 'suryaplay': 'SuryaPlay', 'kits': 'Peanuts Native', 'peanuts': 'Peanuts Native', 'peanuts-dm': 'Peanuts Native', 'polar': 'Polar', 'switchu': 'SwitchUNative', 'shellkit': 'Peanuts Native'}   # where its authors run a source's profiles on Android
+OWN = {'nxandroid': 'nxnative-android', 'suryaplay': 'SuryaPlay', 'kits': 'Peanuts Native', 'peanuts': 'Peanuts Native', 'peanuts-dm': 'Peanuts Native', 'polar': 'Polar', 'switchu': 'SwitchUNative', 'shellkit': 'Peanuts Native', 'zn51': 'Peanuts Native', 'peanuts-mit': 'Peanuts Native'}   # where its authors run a source's profiles on Android
 TABLES = {'shader_map.tsv', 'shader_map.tsv.conflicts.tsv', 'shader_facts.tsv', 'shader_facts_manual.tsv', 'shader_pairs.tsv', 'shader_pairs_optional.tsv', 'pso_pairs.tsv',
           'pso_pairs_optional.tsv', 'pso_manifest.tsv', 'shader_files.tsv', 'shader_optional.tsv', 'bf_want.tsv', 'dual_want.tsv', 'geo_mesh.tsv', 'smoke.tsv', 'patches.tsv'}
 LEFT = {'kit.toml', 'NOTES.tsv', 'tests.toml', 'runtime.toml', 'shader_seen.tsv', 'readiness.tsv', 'gl_capture.tsv'}   # the kit's own packaging; nxnative's shader_seen.tsv and gl_capture.tsv are a Mac library's selections
@@ -317,7 +321,7 @@ def files(clone, rev, r):
     root = f"{origin(r)[2]}/{r['id']}"
     have = blobs(clone, rev, root)
     if not have: raise SystemExit(f"{r['id']}: not in {rev}")
-    if kind(r) in ('peanuts', 'peanuts-dm', 'polar', 'switchu'): paths = [root]
+    if kind(r) in ('peanuts', 'peanuts-dm', 'polar', 'switchu', 'zn51', 'peanuts-mit'): paths = [root]
     else: paths = [f'{root}/profile', f'{root}/shaders'] if kind(r) in ('kits', 'shellkit') else [f'{root}/game.tsv']
     commit = git(clone, 'log', '-1', '--format=%h', '--abbrev=8', rev, '--', *paths).decode().strip()
     if kind(r) == 'shellkit': commit = have.pop('sha256').decode()[:8]
