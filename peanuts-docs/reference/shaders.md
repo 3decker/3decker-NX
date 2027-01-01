@@ -329,6 +329,15 @@ Finding, keying and translating shaders (`dm/gfx/tools/shader_split.py`, `dmsh_b
 - **Fix:** `dm/gfx/tools/ssr_databin.py` (from nxnative) takes files of those two names with the index's first words, tells the layouts apart by the spacing of the first records, allows for the update's 64 KiB padding, and reads each output by its section header first. `dm/tools/tests/test_split_databin.py` (synthetic archives).
 - **Found on:** [NINJA GAIDEN 3: Razor's Edge](../../dm/games/01002AF014F4C000/README.md) 1.0.1: 306 of its 1,179 stages, by nxnative's count.
 
+### Shaders in the compressed entries of LINKDATA archives with their index inside (A.O.T. 2: Final Battle)
+
+<!-- 3DECKER-NX -->
+
+- **Symptom:** the same 29 shaders are missing from every phone's library and no Retry gives them; the split scans every file of the game, as its table never equals the profile's.
+- **Cause:** `Linkdata/LINKDATA_*.BIN` starts with `0x77DF9`, the count of entries and the alignment, then 16 bytes an entry (offset / alignment, 0, stored length, inflated length). Half of the entries are compressed: the inflated length, then a length and one zlib stream a chunk. The split searched the file's bytes as they are, so it saw the stored entries only.
+- **Fix:** `dm/gfx/tools/ssr_ktlink.py` reads each entry. An entry in another form is read as it is stored, and the log says how many. It never finds fewer shaders than the reading of the whole file: an output outside the entries is read where it is, and a damaged entry, or entries that add up to too much, has the file read whole too. An entry may inflate to 256 MB (the largest of A.O.T. 2's: 101.5 MB).
+- **Check:** `dm/tools/tests/test_split_ktlink.py`. With the real 1.0 and v917504: 739 of 746, the other 7 made at run time; the five archives take about 30 s on a PC.
+
 ### Ubisoft Anvil's GPUCODEONLY files and version 28 .forge archives
 
 - **Symptom:** the split of a game with `.forge` archives and a root `ShaderDataNVN.bin` ends with `shaders: 0 ()`, in the targeted scan and in the full one, with no `[RED]` line: no reader takes the files, and the whole-file scan finds none of its magics in them.
