@@ -46,6 +46,18 @@ class Recipe(unittest.TestCase):
         self.assertEqual(loop.group(1).split()[-3:], ['a8xx/indexed-draw', 'indirect-draw-id', 'a7xx/ldc-k-sync'])
         self.assertNotIn('ids+=', loop.group(2))
 
+    def test_compiler_flags_are_off_and_outside_the_build_id(self):
+        names = ['ir3-brev', 'ir3-unroll2', 'ir3-unroll4']
+        lines = [l for l in self.sh.split('\n') if '/ir3-' in l]
+        self.assertEqual([re.search(r'/(ir3-\w+)\.patch', l).group(1) for l in lines], names)   # unroll4 changes what unroll2 adds
+        for name, line in zip(names, lines):
+            self.assertTrue(line.startswith('echo "patch '), line)   # not ap: the same build ID, so no phone prepares its shaders again
+            flag = 'IR3_DBG_' + name[4:].upper()
+            code = '\n'.join(added(UNIVERSAL.parent / (name + '.patch')))
+            self.assertIn('if (ir3_shader_debug & %s)\nNIR_PASS(' % flag, code)   # the pass runs only when asked
+            self.assertIn('{"%s",' % name[4:], code)
+            self.assertNotIn('ir3_shader_debug_hash_key', read(UNIVERSAL.parent / (name + '.patch')))   # Mesa's own key counts every new flag
+
     def test_the_slower_shaders_are_a_choice_with_a_key_of_their_own(self):
         block = re.search(r'^if \[ -n "\$rebuild" \]; then\n(.*?)^fi$', self.sh, re.M | re.S).group(1)
         self.assertIn('fp32-mad-delay cache-key', block)
