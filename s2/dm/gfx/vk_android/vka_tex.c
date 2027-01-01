@@ -720,6 +720,23 @@ static void park_reused_locked(const uint8_t *mem, uint64_t size) {
         if (g_park[i].keep && vktl_ranges_overlap((uintptr_t)im->mem, im->L.size, (uintptr_t)mem, size) && park_drop_locked(im)) g_park_reused++;
     }
 }
+// 3DECKER-NX: DM_VK_IMG_PARK_MB (vktl_park_over), and a line when what is parked reaches a new most, by 256 MiB, so a log says it without a switch
+static void park_cap(uint64_t cur) {
+    static uint64_t most = 256ull << 20; static uint64_t let_go;
+    uint64_t bytes = 0, cap = (uint64_t)(VKA_ENV("DM_VK_IMG_PARK_MB", 0) > 0 ? VKA_ENV("DM_VK_IMG_PARK_MB", 0) : 0) << 20;
+    for (int i = 0; i < g_npark; i++) if (!g_park[i].keep) bytes += g_park[i].im->bytes;
+    while (cap && bytes > cap) {
+        int old = -1;
+        for (int i = 0; i < g_npark; i++) if (vktl_park_over(cur, g_park[i].frame, g_park[i].keep, bytes, cap) && (old < 0 || g_park[i].frame < g_park[old].frame)) old = i;
+        if (old < 0) break;
+        uint64_t b = g_park[old].im->bytes; if (!park_drop_locked(g_park[old].im)) break;
+        bytes -= b; let_go++;
+    }
+    if (bytes < most) return;
+    most = bytes + (256ull << 20);
+    VLOG("parked images: %.0f MiB in %d that no texture names any more, each for up to %d frames (DM_VK_IMG_PARK; %llu parked so far, %llu taken again; %llu let go for DM_VK_IMG_PARK_MB %llu)",
+         bytes / 1048576.0, g_npark - g_npark_keep, park_frames(), (unsigned long long)g_park_n, (unsigned long long)g_park_revived, (unsigned long long)let_go, (unsigned long long)(cap >> 20));
+}
 // Take only an extra keep a new texture would already refuse. A clean or all-zero slot still needs the painted copy.
 static int park_once_stale(const vka_img *im, uint64_t cur, int pf) {
     for (int i = 0; i < g_npark; i++) if (g_park[i].im == im) {
@@ -748,6 +765,7 @@ static void park_expire(uint64_t cur) {   // caller holds g_tmu: parked images p
     // The kept ones hold a 64th of RAM at most (vktl_park_keep_max): past it the one parked longest goes. ponytail: one a frame, a game that parks more than it frees overshoots a little
     for (int i = 0; i < g_npark; i++) if (g_park[i].keep) { kept += g_park[i].im->bytes; if (old < 0 || g_park[i].frame < g_park[old].frame) old = i; }
     if (old >= 0 && kept > vktl_park_keep_max(g_ram_total)) park_drop_locked(g_park[old].im);
+    park_cap(cur);
 }
 
 // Textures of one memory and shape share an image (one storage, many texture objects: a clear through one and a present through another meet), and so do ones of another
