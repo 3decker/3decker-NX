@@ -128,7 +128,7 @@ class CrashAndroid(Line):
 
     def test_the_description_is_never_said(self):
         own = 'AnaSecreta com.otra.app /storage/emulated/0/Mis Juegos/x.nsp ana@correo.es deviceId=5 x=120'
-        for d, want in (('', ''), (own, ''), ('crash', ''), ('crash|J:0', ''), ('[lmkd subreason] ' + own, ', low memory killer'), ('[OOM KILL] oom ' + own, ', out of memory kill'), ('oom_kill', ', out of memory kill'),
+        for d, want in (('', ''), (own, ''), ('crash', ''), ('crash|J:0', ''), ('[lmkd subreason] ' + own, ', low memory killer'), ('[OOM KILL] oom ' + own, ', out of memory kill'), ('oom_kill', ', out of memory kill'), ('zoom room', ''),
                         ('umms1_normal_mem_pressure', ', memory pressure'), ('umms_pressure', ', memory pressure'), ('MemoryLimiter:AnonSwap', ', memory limiter'), ('[Swipe-up clean] manual_swipUpClean', ', swiped away'),
                         ('SwipeUpClean', ', swiped away'), ('OneKeyClean', ', cleaned by the phone'), ('[UNKNOWN] o-kill(40)', ', o-kill'), ('[TOO MANY EMPTY PROCS] too many empty', ', too many empty processes'),
                         (f'user request after error: Input dispatching timed out (e875c2b {own} is not responding. Waited 5001ms for MotionEvent(action=DOWN, x=120)).', ', input timed out at a touch'),

@@ -108,6 +108,12 @@ class Reports(unittest.TestCase):
         lines = ['[dm] [vk] ' + sample(f) for f, _, how in self.rows if how == 'line' and 'key' not in f.lower()][:80]
         for l, (_, text) in zip(lines, self.sent(lines, 'engine2')): self.assertNotEqual(text, '', l)
 
+    def test_androids_text_on_a_run_that_ended_stays(self):
+        """BuildService writes why Android ended the last run, with Android's description: a report has our words for it (Feedback.queueEnd)"""
+        line = "queue: the last run of A Game ended with the app's process in its rewrite step (%s, status 0%s); start 2 of 3"
+        for d, want in ((', AnaSecreta com.otra.app (x, y)', ''), (', [OOM KILL] com.otra.app', ', out of memory kill'), (', zoom, in the thread importer', ', in the thread importer'), ('', '')):
+            self.assertEqual([t for _, t in self.sent([line % ('low_memory', d)])], [line % ('low_memory', want)], d)
+
     def test_an_older_line_goes_without_its_new_pieces(self):
         pieces = [f for f, _, how in self.rows if how == 'piece' and f[0] in ';,']
         self.assertTrue(pieces)
