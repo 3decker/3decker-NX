@@ -632,6 +632,7 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | Ys Memoire: Revelations in Celceta | `01006E0022D04000` | Profile from [ZeroNoir51/Peanuts-Native-ZN51](https://github.com/ZeroNoir51/Peanuts-Native-ZN51) (f5c4a1c1, by ZeroNoir51; GPL-3.0-or-later), not tested yet in this app; base version 1.0.0 (v0). Its author says only that it works, not on which phone |
 | WWE 2K18 | `010009800203E000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (aef3deca, by kikamitrsh22; GPL-3.0-or-later), not tested yet in this app; update 1.04 (v327680). It runs at 30 fps, as on the console |
 | SWORD ART ONLINE Fractured Daydream | `0100478018A0E000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (d9cb5893, by delusional-png; MIT), not tested yet in this app; update 1.5.0.0 (v851968). Much of it is played online, which this app does not give |
+| Yu-Gi-Oh! Legacy of the Duelist : Link Evolution | `010022400BE5A000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (12e8da66, by rospec14; MIT), not tested yet in this app; update 1.0.1 (v65536). Later stories and local multiplayer were not tried by its author |
 
 <a id="games-183-nx"></a>
 Only run on a Mac (Switch 1):
@@ -1524,7 +1525,7 @@ too.
 
 <!-- PEANUTS begin: the Supported games table, written by peanuts/scripts/games_catalog.py from peanuts/games.tsv, peanuts/release-titles.txt and the profiles. Edit peanuts/games.tsv, not this table -->
 
-This table has the 1098 Switch 1 games with a profile in Peanuts Native 0.2.2.1. A profile is how the app prepares a game, not a promise that it works: many of these games are untested. The [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) has what players report of each game. The count of Switch 1 profiles is 18 higher than this table's, because 18 of them are for another program of a game listed here. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
+This table has the 1099 Switch 1 games with a profile in Peanuts Native 0.2.2.1. A profile is how the app prepares a game, not a promise that it works: many of these games are untested. The [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) has what players report of each game. The count of Switch 1 profiles is 18 higher than this table's, because 18 of them are for another program of a game listed here. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
 
 | Game | Title ID | Game update | Companion | Brought by |
 |---|---|---|---|---|
@@ -2623,6 +2624,7 @@ This table has the 1098 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Ys Memoire: The Oath in Felghana | `0100F4001E3A0000` | 1.0.1 | No |  |
 | Ys VIII: Lacrimosa of DANA | `01007F200B0C0000` | 1.0.5 | No |  |
 | Ys X: Nordics | `0100BAC01E57E000` | 1.0.3 | No |  |
+| Yu-Gi-Oh! Legacy of the Duelist : Link Evolution | `010022400BE5A000` | 1.0.1 | No |  |
 | ZENONIA 1 | `01006BE029808000` | 1.1.1 | No |  |
 | Zombie Army 4: Dead War | `01000BF0152FA000` | 1.0.0, 1.1.0 | No |  |
 | Zumba - Galactic Marble Blast | `0100E62024012000` | 1.0 | No |  |

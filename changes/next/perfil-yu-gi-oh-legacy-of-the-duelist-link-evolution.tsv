@@ -1,0 +1,9 @@
+games	010022400BE5A000
+kind	nuevo
+status	en prueba
+tier	todas
+reports	907
+es	Ya se puede preparar desde la app, con la actualización 1.0.1. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Su autor no probó las historias más avanzadas ni el multijugador local.
+pt	Já pode ser preparado pelo app, com a atualização 1.0.1. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». O autor não testou as histórias mais avançadas nem o multijogador local.
+en	It can now be prepared in the app, with update 1.0.1. We have not tested it on a phone yet: tell us how it goes with «Report this game». Later stories and local multiplayer were not tried by its author.
+source	shirai91/nx2android 12e8da66 (MIT)

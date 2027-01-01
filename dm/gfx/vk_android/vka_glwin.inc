@@ -135,6 +135,11 @@ GLW(eglSurfaceAttrib, EGLBoolean, EGLDisplay d, EGLSurface s, EGLint a, EGLint v
 // 0 (no wait) becomes 1: an engine that steps once a swap would run at whatever rate the phone reaches (#995 measured twice the speed on a 120 Hz panel)
 GLW(eglSwapInterval, EGLBoolean, EGLDisplay d, EGLint n) { (void)d; g_gw.interval = n < 1 ? 1 : n > 4 ? 4 : n; return EGL_TRUE; }
 
+// A game that never sets an interval and moves one step a frame for 30 frames a second (Yu-Gi-Oh! Legacy of the Duelist: Link Evolution): DM_GL_HALF_RATE=1, its option, keeps each
+// frame for two display ticks at least. After nx2android's DM_GL_SWAP_INTERVAL (rospec14, MIT)
+static int gw_interval(int asked, int half) { return half && asked < 2 ? 2 : asked; }
+static int gw_half(void) { static int on = -1; if (on < 0) { const char *e = getenv("DM_GL_HALF_RATE"); on = e && atoi(e) == 1; if (on) GLOG("at most half the display's 60 ticks (DM_GL_HALF_RATE)"); } return on; }
+
 static void gw_free(int gl) {   // gl: the context that made the GL names is current
     if (g_gw.open) nvn_glwin_close();
     for (int i = 0; i < GW_N; i++) {
@@ -190,7 +195,7 @@ static void gw_show(int i) {
     gw_slot *s = &g_gw.s[i];
     if (!sync_wait(s->sync, 2000000000ull)) GRED("OpenGL took more than 2 s for a frame: shown as it is");
     sync_free(s->sync); s->sync = 0;
-    s->fence = nvn_glwin_show(i, g_gw.interval);   // paces the game too, as nvnWindowAcquireTexture does
+    s->fence = nvn_glwin_show(i, gw_interval(g_gw.interval, gw_half()));   // paces the game too, as nvnWindowAcquireTexture does
 }
 GLW(eglSwapBuffers, EGLBoolean, EGLDisplay d, EGLSurface surf) {
     (void)d;

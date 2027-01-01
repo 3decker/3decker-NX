@@ -1184,6 +1184,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [WWE 2K18](010009800203E000/README.md) | `010009800203E000` | 1.04 | 3.4.0 | Yuke's engine, Havok, Wwise, NVN; profile from peanuts-native, untested here | NVN |
 | [ONE PIECE: Pirate Warriors 4 (Asia)](010089C00DA6A000/README.md) | `010089C00DA6A000` | 1.8.7 | 8.3.2 | KTGL (Koei Tecmo), NVN; profile from nxnative, untested here | NVN |
 | [SWORD ART ONLINE Fractured Daydream](0100478018A0E000/README.md) | `0100478018A0E000` | 1.5.0.0 | 15 | Unreal Engine 5 (IoStore), CRIWARE, NVN; profile from peanuts-native, untested here | NVN |
+| [Yu-Gi-Oh! Legacy of the Duelist : Link Evolution](010022400BE5A000/README.md) | `010022400BE5A000` | 1.0.1 | 5.6 | Konami's engine, OpenGL ES, NintendoSDK_movie; profile from nx2android, untested here | OpenGL ES |
 
 ## Keys
 

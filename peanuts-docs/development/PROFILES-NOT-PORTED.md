@@ -414,7 +414,7 @@ Then Ni no Kuni: Wrath of the White Witch (`0100E5600D446000`, asked for by seve
 
 Still out:
 - Chained Beasts (`0100B04026946000`): its solo mode closes and configures sockets through POSIX calls the host does not serve.
-- Yu-Gi-Oh! Legacy of the Duelist (`010022400BE5A000`): OpenGL, and its speed follows the frame rate; two switches of nxnative's OpenGL window (`DM_GL_STRAY_SEMI`, `DM_GL_SWAP_INTERVAL`) have no equivalent here.
+- Yu-Gi-Oh! Legacy of the Duelist (`010022400BE5A000`): OpenGL, and its speed follows the frame rate; two switches of nxnative's OpenGL window (`DM_GL_STRAY_SEMI`, `DM_GL_SWAP_INTERVAL`) had no equivalent here. Here since 2.1.4, untested: the first is done for every OpenGL game since 1.9.3, the second is the option `DM_GL_HALF_RATE`.
 - Cars 3 (`0100744001588000`): a reader of Octane's indexed ZIPs, and fence commands kept in the game's control memory, which is host work.
 - Ace Angler (`01007C50132C8000`): a reader of Unity bundles inside CRI CPK archives, whose type trees come from other files. That reader serves many games here, so it needs one of their dumps to prove nothing else changes.
 - LUNAR Remastered Collection (`0100DCD01E9EE000`, two requests): its CPK archives are read here. Each of its two games overwrites its own blend states and needs two instructions changed, and the launcher starts them as programs of their own; neither can be checked without the game.
@@ -472,7 +472,7 @@ Judged from each profile's own notes and a search of the tools and host here; no
 ## 2.1.4 (2026-12-31)
 
 Looked at: the forks and open pull requests of nxnative, peanuts-native, peanuts-kits, nx2android, nx2arm, Polar and cherry-native, nxhost, and public repositories that
-hold a `game.tsv`. Seven games came in, all untested here: Vampyr, METAL GEAR SOLID 2, Eiyuden Chronicle, Ys Memoire: Revelations in Celceta, WWE 2K18, the Asian release of
+hold a `game.tsv`. Eight games came in, all untested here: Yu-Gi-Oh! Legacy of the Duelist: Link Evolution (nx2android, MIT), Vampyr, METAL GEAR SOLID 2, Eiyuden Chronicle, Ys Memoire: Revelations in Celceta, WWE 2K18, the Asian release of
 ONE PIECE: Pirate Warriors 4 and SWORD ART ONLINE Fractured Daydream. Left out:
 
 - METAL GEAR & METAL GEAR 2 (`010083801AA14001`) and METAL GEAR SOLID 3 (`010047F01AA10001`), nxhost (MIT): they play there on a Legion Y700. Each is a program its collection's menu
@@ -483,6 +483,6 @@ ONE PIECE: Pirate Warriors 4 and SWORD ART ONLINE Fractured Daydream. Left out:
 - Drag x Drive (`040041601D83A000`, Switch 2), nxnative: no unknown key is left in its profile, but play needs a Joy-Con 2 used as a mouse.
 - Resident Evil Revelations 2 (`010095300212A000`), peanuts-native #857: 750,531 shaders with no list of the used ones, and its archives need the reader of #855. The rewriter's part (#856) is here.
 - NARUTO SHIPPUDEN: Ultimate Ninja STORM 4 ROAD TO BORUTO (`010084D00CF5E000`), a fork of peanuts-native (MIT): a short note that claims no run, and switches set by an `env.txt` no code here reads.
-- Yu-Gi-Oh! Legacy of the Duelist (`010022400BE5A000`), nx2arm: as in 2.0.4, two OpenGL switches are missing here.
+- Yu-Gi-Oh! Legacy of the Duelist (`010022400BE5A000`), nx2arm: as in 2.0.4, two OpenGL switches were missing here. Here since 2.1.4 (see above).
 - Parts of newer profiles of games already here, left out: `shader_key_skip` of Alien: Isolation (it changes the shader keys, so every player would prepare again, and players say it works), and
   `d16_pass_end` and `centroid_input` of Trails in the Sky 1st and 2nd Chapter and Trails through Daybreak II (no code here reads them).
