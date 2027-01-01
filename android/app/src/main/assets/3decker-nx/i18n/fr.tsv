@@ -7285,7 +7285,7 @@ Remove {} data?	Supprimer les données de {} ?
 {} is damaged: several of the game's files are only zeros, because the copy was cut. The game may open and close later. Copy it again from the original.	{} est endommagé : plusieurs des fichiers du jeu ne contiennent que des zéros, car la copie a été coupée. Le jeu peut s'ouvrir puis se fermer plus tard. Copiez-le à nouveau depuis l'original.
 Choose a cover	Choisir une jaquette
 Use the usual cover	Reprendre la jaquette habituelle
-A Switch 2 game: these folders are for Switch 1 games. Open the Switch 2 section, tap + and choose this file there.	Un jeu Switch 2 : ces dossiers sont pour les jeux Switch 1. Ouvrez la section Switch 2, touchez + et choisissez-y ce fichier.
+A Switch 2 game that was not added by itself: it has to be imported first, you removed it from the list, or this app has no profile for it. Open the Switch 2 section, tap + and choose this file there.	Un jeu Switch 2 qui n'a pas été ajouté tout seul : il faut d'abord l'importer, vous l'avez retiré de la liste, ou cette app n'a pas de profil pour lui. Ouvrez la section Switch 2, touchez + et choisissez-y ce fichier.
 One of its game files could not be read while its shaders were collected, so something may be missing from the picture. You can play it. If you notice it, please send a report.	Un des fichiers du jeu n'a pas pu être lu pendant la collecte des shaders : il peut donc manquer quelque chose à l'image. Vous pouvez y jouer. Si vous le remarquez, envoyez un signalement.
 {} of its game files could not be read while its shaders were collected, so something may be missing from the picture. You can play it. If you notice it, please send a report.	{} fichiers du jeu n'ont pas pu être lus pendant la collecte des shaders : il peut donc manquer quelque chose à l'image. Vous pouvez y jouer. Si vous le remarquez, envoyez un signalement.
 No log is sent with it.	Aucun journal n'est envoyé avec.
@@ -8300,3 +8300,6 @@ Mali speed-ups	Accélérations Mali
 On trial: it may show a wrong picture in some games. If so, turn it off	À l’essai : l’image peut être incorrecte dans certains jeux. Dans ce cas, désactivez-le
 The usual	Comme d’habitude
 New ways to save work on Mali phones, not measured yet. Compare one scene with it off and on. Some games may show a wrong picture: turn it off then.	De nouvelles façons d’économiser du travail sur les téléphones Mali, pas encore mesurées. Comparez une scène sans et avec. Dans certains jeux, l’image peut être incorrecte : désactivez-le dans ce cas.
+Found in your game folders	Trouvés dans vos dossiers de jeux
+Another file…	Un autre fichier…
+The same folders as for Switch 1 games. The Switch 2 games inside show up here.	Les mêmes dossiers que pour les jeux Switch 1. Les jeux Switch 2 qu'ils contiennent apparaissent ici.

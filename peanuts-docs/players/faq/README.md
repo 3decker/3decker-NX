@@ -58,6 +58,7 @@ When something goes wrong, start at [Troubleshooting](../troubleshooting/README.
 
 - [Where does the app look for my games?](library.md#where-does-the-app-look-for-my-games)
 - [Can I use several game folders?](library.md#can-i-use-several-game-folders)
+- [Do my game folders work for Switch 2 games too?](library.md#do-my-game-folders-work-for-switch-2-games-too)
 - [Can I build from NSZ or XCZ files?](library.md#can-i-build-from-nsz-or-xcz-files)
 - [How do updates and DLC work?](library.md#how-do-updates-and-dlc-work)
 - [A built game says an update was found. What do I do?](library.md#a-built-game-says-an-update-was-found-what-do-i-do)

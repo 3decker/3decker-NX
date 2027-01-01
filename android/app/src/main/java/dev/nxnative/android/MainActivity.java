@@ -2341,7 +2341,16 @@ public final class MainActivity extends Activity {
     /** 3DECKER-NX: the Switch 2 side's hand-over of a Switch 1 game (by reflection, from dev.nxnative.android.s2.MainActivity.toSwitch1): a path or a picked document */
     public static synchronized void fromSwitch2(String path, String uri) { fromSwitch2 = new String[] {path, uri}; }
 
+    private static boolean foldersWanted;   // 3DECKER-NX: Game folders was tapped on the Switch 2 side, taken by fromIntent
+
+    /** 3DECKER-NX: Settings › Library's folders, from the Switch 2 side's Settings (S2Hooks.gameFolders). By a call, as fromSwitch2: an intent's extras could come from any app */
+    static void gameFolders(android.app.Activity from) {
+        foldersWanted = true;
+        from.startActivity(new Intent(from, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+    }
+
     private boolean fromSwitch2Taken() {
+        if (foldersWanted) { foldersWanted = false; GamePagePort.showSettings(this, "Folders"); return true; }
         String[] h;
         synchronized (MainActivity.class) { h = fromSwitch2; fromSwitch2 = null; }
         if (h == null) return false;

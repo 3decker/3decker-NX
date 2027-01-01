@@ -30,6 +30,7 @@ final class S2 {
         catch (ClassNotFoundException e) { return; /* no Switch 2 side in this APK */ }
         catch (ReflectiveOperationException e) { Log.e(dev.peanuts.LogTags.APP, "[RED] Switch 2 side's setup failed", e); }
         look();
+        gameFolders();
         pcGuide();
     }
 
@@ -118,6 +119,14 @@ final class S2 {
         } catch (ReflectiveOperationException | RuntimeException e) { Log.w(dev.peanuts.LogTags.APP, "Switch 2 side has no search hook: " + e); }
     }
 
+    /** Game folders in its Settings: this app's own, in Settings › Library; a module made before it has no such field */
+    private static void gameFolders() {
+        try {
+            java.util.function.Consumer<Activity> folders = MainActivity::gameFolders;
+            Class.forName(HOOKS).getField("gameFolders").set(null, folders);
+        } catch (ReflectiveOperationException | RuntimeException e) { Log.w(dev.peanuts.LogTags.APP, "Switch 2 side has no game folders hook: " + e); }
+    }
+
     /** The way to the guide of 3decker-NX PC on a Switch 2 game's page (PcGuide: no hook and no row until it is announced); a module made before it has no such field */
     private static void pcGuide() {
         if (!PcGuide.ANNOUNCED) return;
@@ -172,6 +181,19 @@ final class S2 {
 
     /** Its list with the sheet of the game being prepared open (its MainActivity.fromIntent, tdx_prepare) */
     static void openPrepare(Activity from) { from.startActivity(new Intent().setClassName(from, MAIN).putExtra("tdx_prepare", true)); }
+
+    /**
+     * The Switch 2 games the library scan found ({path, title ID}; issue #139) go into the module's list (its FoundGames). Gives the paths without a card: all of them with an
+     * older module. Off the main thread, in the launcher's process
+     */
+    @SuppressWarnings("unchecked")
+    static java.util.List<String> found(android.content.Context c, java.util.List<String[]> games) {
+        try { return (java.util.List<String>) Class.forName("dev.nxnative.android.s2.FoundGames").getMethod("take", android.content.Context.class, java.util.List.class).invoke(null, c, games); }
+        catch (ReflectiveOperationException | RuntimeException e) { Log.w(dev.peanuts.LogTags.APP, "Switch 2 side's found games: " + e); }
+        java.util.List<String> all = new java.util.ArrayList<>();
+        for (String[] g : games) all.add(g[0]);
+        return all;
+    }
 
     /** The module's games (its BuildConfig.NX_PROFILES: one line per game, title ID then name, tab-separated); "" without a Switch 2 side */
     static String profiles() {

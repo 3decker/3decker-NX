@@ -1,5 +1,5 @@
 """3DECKER-NX (issue #139): a Switch 2 game in the folders of Settings › Library was left out without a word, so a player added the same folder three times. Home's
-"N files not shown" sheet now lists it and says where it goes. LibraryScanner.switch2 and switch2Waiting are cut out of the source and run on the JVM (skipped
+"N files not shown" sheet lists it and says where it goes, unless the Switch 2 section took it (2.1.8; dm/tools/tests/test_android_switch2_folder.py). LibraryScanner.switch2 and switch2Waiting are cut out of the source and run on the JVM (skipped
 without a JDK); the source check says the scan asks them, and that the sentence is translated."""
 import re
 import shutil
@@ -59,17 +59,21 @@ class Waiting(unittest.TestCase):
         src = SCANNER.read_text(encoding='utf-8')
         self.assertIn('if (switch2(s.appId)) continue;', src[src.index('Map<String, Title> group('):], 'a Switch 2 game is no title of the library')
         scan = src[src.index('    List<Title> scan() {'):]
-        lines = scan[scan.index('        Set<String> orphan'):scan.index('        notShown = ')].replace('dev.nxnative.android.GamePagePort.switch2Listed(ctx)', 'new HashSet<String>()')
-        cut = '\n'.join(method(src, h) for h in ('    static boolean switch2(', '    static List<File> switch2Waiting(') if h in src)
+        lines = scan[scan.index('        Set<String> orphan'):scan.index('        notShown = ')].replace('dev.nxnative.android.GamePagePort.switch2Listed(ctx)', 'new HashSet<String>()').replace(
+            'dev.nxnative.android.GamePagePort.switch2Found(ctx, x)', 'section(x)')
+        cut = '\n'.join(method(src, h) for h in ('    static boolean switch2(', '    static List<File> switch2Waiting(', '    static List<File> switch2Added('))
         run = RUN[:RUN.index('    static void say(')].replace('@CUT@', cut) + '''
     static final String NOT_NO_BASE = "no base", NOT_SWITCH2 = "switch 2";
+    static boolean switch2New;
+    static List<String> section(List<String[]> games) { List<String> left = new ArrayList<>(); for (String[] g : games) if (!g[1].endsWith("40000")) left.add(g[0]); return left; }   // it takes one of the two
     public static void main(String[] a) {
-        List<Source> sources = Arrays.asList(new Source("One.nsp", BASE, "0100000000010000"), new Source("Two.nsp", BASE, "0400000000020000"), new Source("Lost.nsp", UPDATE, "0100000000030000"));
+        List<Source> sources = Arrays.asList(new Source("One.nsp", BASE, "0100000000010000"), new Source("Two.nsp", BASE, "0400000000020000"), new Source("Taken.nup", BASE, "0400000000040000"), new Source("Lost.nsp", UPDATE, "0100000000030000"));
         Map<String, Object> titles = new HashMap<>();
         for (Source s : sources) if (s.kind == BASE && !switch2(s.appId)) titles.put(s.appId, s);
         List<String[]> skipped = new ArrayList<>();
 ''' + lines + '''
         for (String[] x : skipped) System.out.println(x[0] + ": " + x[1]);
+        System.out.println("home reads again: " + switch2New);
     }
 }
 '''
@@ -78,7 +82,7 @@ class Waiting(unittest.TestCase):
             c = javarun.run(['javac', '-encoding', 'UTF-8', '-d', d, str(Path(d) / 'Waiting.java')], capture_output=True, text=True)
             self.assertEqual(c.returncode, 0, c.stderr)
             r = javarun.run(['java', '-cp', d, 'Waiting'], capture_output=True, text=True)
-            self.assertEqual(r.stdout.splitlines(), ['Lost.nsp: no base', 'Two.nsp: switch 2'], r.stderr)
+            self.assertEqual(r.stdout.splitlines(), ['Lost.nsp: no base', 'Two.nsp: switch 2', 'home reads again: true'], r.stderr)
 
     def test_the_scan_says_it(self):
         src = SCANNER.read_text(encoding='utf-8')

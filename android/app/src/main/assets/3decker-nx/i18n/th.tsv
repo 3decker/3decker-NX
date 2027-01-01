@@ -7285,7 +7285,7 @@ Remove {} data?	ลบข้อมูลของ {} ไหม
 {} is damaged: several of the game's files are only zeros, because the copy was cut. The game may open and close later. Copy it again from the original.	{} เสียหาย: ไฟล์ของเกมหลายไฟล์มีแต่ศูนย์ เพราะการคัดลอกถูกตัด เกมอาจเปิดแล้วปิดภายหลัง คัดลอกใหม่จากต้นฉบับ
 Choose a cover	เลือกภาพปก
 Use the usual cover	ใช้ภาพปกเดิม
-A Switch 2 game: these folders are for Switch 1 games. Open the Switch 2 section, tap + and choose this file there.	เกม Switch 2: โฟลเดอร์เหล่านี้ใช้สำหรับเกม Switch 1 เปิดส่วน Switch 2 แตะ + แล้วเลือกไฟล์นี้ที่นั่น
+A Switch 2 game that was not added by itself: it has to be imported first, you removed it from the list, or this app has no profile for it. Open the Switch 2 section, tap + and choose this file there.	เกม Switch 2 ที่ไม่ได้เพิ่มให้เอง: ต้องนำเข้าก่อน คุณลบออกจากรายการแล้ว หรือแอปนี้ไม่มีโปรไฟล์ของเกม เปิดส่วน Switch 2 แตะ + แล้วเลือกไฟล์นี้ที่นั่น
 One of its game files could not be read while its shaders were collected, so something may be missing from the picture. You can play it. If you notice it, please send a report.	อ่านไฟล์เกมหนึ่งไฟล์ไม่ได้ตอนรวบรวมเชเดอร์ ภาพจึงอาจขาดบางส่วน ยังเล่นได้ ถ้าเห็นว่าขาด โปรดส่งรายงาน
 {} of its game files could not be read while its shaders were collected, so something may be missing from the picture. You can play it. If you notice it, please send a report.	อ่านไฟล์เกม {} ไฟล์ไม่ได้ตอนรวบรวมเชเดอร์ ภาพจึงอาจขาดบางส่วน ยังเล่นได้ ถ้าเห็นว่าขาด โปรดส่งรายงาน
 No log is sent with it.	ไม่มีการส่ง log ไปด้วย
@@ -8300,3 +8300,6 @@ Mali speed-ups	เพิ่มความเร็ว Mali
 On trial: it may show a wrong picture in some games. If so, turn it off	กำลังทดลอง: บางเกมอาจแสดงภาพผิดเพี้ยน หากเกิดขึ้นให้ปิด
 The usual	ตามปกติ
 New ways to save work on Mali phones, not measured yet. Compare one scene with it off and on. Some games may show a wrong picture: turn it off then.	วิธีใหม่ในการลดงานบนโทรศัพท์ Mali ยังไม่ได้วัดผล เทียบฉากเดียวกันตอนปิดและเปิด บางเกมอาจแสดงภาพผิดเพี้ยน หากเกิดขึ้นให้ปิด
+Found in your game folders	พบในโฟลเดอร์เกมของคุณ
+Another file…	ไฟล์อื่น…
+The same folders as for Switch 1 games. The Switch 2 games inside show up here.	โฟลเดอร์เดียวกับเกม Switch 1 เกม Switch 2 ที่อยู่ข้างในจะแสดงที่นี่

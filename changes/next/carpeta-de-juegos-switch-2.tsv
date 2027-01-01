@@ -1,0 +1,9 @@
+games	*switch2
+area	app
+kind	nuevo
+status	en prueba
+tier	todas
+es	Tus carpetas de juegos sirven ahora también para Switch 2. La app encuentra ahí los juegos de Switch 2 que tienen perfil y los pone en la sección de Switch 2, listos para que toques Preparar. No prepara ni copia nada sola. Los archivos que hay que importar primero (XCI, NSZ o NSP cifrado) salen al tocar +. Si quitas un juego de la lista, no vuelve solo; los que quitaste antes de esta versión pueden volver una vez. No lo hemos probado en un teléfono.
+pt	Suas pastas de jogos agora servem também para o Switch 2. O app encontra nelas os jogos de Switch 2 que têm perfil e os coloca na seção de Switch 2, prontos para você tocar em Preparar. Ele não prepara nem copia nada sozinho. Os arquivos que precisam ser importados primeiro (XCI, NSZ ou NSP criptografado) aparecem ao tocar em +. Se você tirar um jogo da lista, ele não volta sozinho; os que você tirou antes desta versão podem voltar uma vez. Ainda não testamos em um celular.
+en	Your game folders now work for Switch 2 too. The app finds the Switch 2 games in them that have a profile and puts them in the Switch 2 section, ready for you to tap Prepare. It prepares and copies nothing by itself. Files that have to be imported first (XCI, NSZ or an encrypted NSP) show when you tap +. A game you remove from the list does not come back by itself; one you removed before this version can come back once. Not tested on a phone yet.
+source	issue #139; test_android_switch2_folder.py; test_switch2_waiting.py

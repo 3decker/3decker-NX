@@ -1134,6 +1134,9 @@ public final class MainActivity extends Activity {
         advRow.view.setOnClickListener(v -> AdvancedPage.show(this, null, null, () -> advRow.value(AdvancedSettings.count(this, null) == 0 ? Tx.s(R.string.common_search_every_switch_each_starts) : Tx.n(R.plurals.common_n_set, AdvancedSettings.count(this, null), AdvancedSettings.count(this, null)))));
         advRow.value(AdvancedSettings.count(this, null) == 0 ? Tx.s(R.string.common_search_every_switch_each_starts) : Tx.n(R.plurals.common_n_set, AdvancedSettings.count(this, null), AdvancedSettings.count(this, null)));
         sys.addView(advRow.view);
+        java.util.function.Consumer<android.app.Activity> gf = S2Hooks.gameFolders;   // 3DECKER-NX: one list of game folders for Switch 1 and Switch 2
+        if (gf != null) sys.addView(new Ui.Setting(this, "📂", S2Hooks.t(this, "Game folders"), v -> gf.accept(this))
+                .value(S2Hooks.t(this, "The same folders as for Switch 1 games. The Switch 2 games inside show up here.")).chevron(this).view);
         sys.addView(new Ui.Setting(this, "📁", Tx.s(R.string.common_folders), v -> Folders.dialog(this)).value(Tx.s(R.string.common_game_pack_and_save_folders)).chevron(this).view);
         sys.addView(new Ui.Setting(this, "🧹", Tx.s(R.string.settings_storage), v -> StorageUi.dialog(this)).value(Tx.s(R.string.settings_remove_leftovers_and_old_files)).chevron(this).view);   // (StorageUi.java)
         workersRow = new Ui.Setting(this, "⚙️", Tx.s(R.string.settings_shader_workers), null).chevron(this);
@@ -2280,11 +2283,23 @@ public final class MainActivity extends Activity {
     /**
      * Add game: the system file picker at once, anywhere on the phone. A .nup or .nsp (NUP.md) is the game; any other file stands for the dump folder it is in
      * (documentPicked). That folder is read where it is, which needs All files access: without it, the app asks for it once and adds the folder when the user comes
-     * back with it on (dumpNeedsAccess)
+     * back with it on (dumpNeedsAccess). 3DECKER-NX: files the app found in its game folders that have to be imported first are offered before the picker (FoundGames)
      */
     void addGame() {
-        if (Environment.isExternalStorageManager()) pickNup();
-        else pickNupHere();
+        if (!Environment.isExternalStorageManager()) { pickNupHere(); return; }
+        List<File> found = FoundGames.toImport(this);
+        if (found.isEmpty()) { pickNup(); return; }
+        String[] names = new String[found.size() + 1];
+        for (int i = 0; i < found.size(); i++) names[i] = found.get(i).getName();
+        names[found.size()] = S2Hooks.t(this, "Another file…");
+        new PadFocus.Builder(this).setTitle(S2Hooks.t(this, "Found in your game folders")).setItems(names, (d, w) -> {
+            if (w == found.size()) { pickNup(); return; }
+            File f = found.get(w);
+            FoundGames.chosen(f);
+            pickedUri = null;
+            relinkFor = null;
+            gamePicked(f);
+        }).setNegativeButton(Tx.s(R.string.common_cancel), null).show();
     }
 
     /** A file of a dump folder picked without All files access, while the user is in the access settings: its folder is added on return when the access is on */
@@ -2961,8 +2976,11 @@ public final class MainActivity extends Activity {
     private void removeEntries(List<String> gameDirs) {
         synchronized (Game.class) {
             List<Game> list = Game.load(this);
-            list.removeIf(x -> gameDirs.contains(x.gameDir) && !x.nxOnly(this));
+            List<String> gone = new ArrayList<>();
+            list.removeIf(x -> { boolean goes = gameDirs.contains(x.gameDir) && !x.nxOnly(this); if (goes) gone.add(x.titleId); return goes; });
             Game.save(this, list);
+            gone.removeIf(id -> list.stream().anyMatch(x -> x.titleId.equalsIgnoreCase(id)));
+            FoundGames.removed(this, gone);   // the replaced file, when it is in the app's game folders, gets no card again before the chosen one has its pack
         }
         refresh();
     }

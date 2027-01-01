@@ -7187,7 +7187,7 @@ Remove {} data?	Remover os dados de {}?
 {} is damaged: several of the game's files are only zeros, because the copy was cut. The game may open and close later. Copy it again from the original.	{} está danificado: vários arquivos do jogo estão vazios porque a cópia foi interrompida. O jogo pode abrir e fechar depois. Copie-o de novo a partir do original.
 Choose a cover	Escolher capa
 Use the usual cover	Usar a capa de sempre
-A Switch 2 game: these folders are for Switch 1 games. Open the Switch 2 section, tap + and choose this file there.	Um jogo de Switch 2: estas pastas são para jogos de Switch 1. Abra a seção de Switch 2, toque em + e escolha este arquivo lá.
+A Switch 2 game that was not added by itself: it has to be imported first, you removed it from the list, or this app has no profile for it. Open the Switch 2 section, tap + and choose this file there.	Um jogo de Switch 2 que não foi adicionado sozinho: é preciso importá-lo primeiro, você o tirou da lista ou este app não tem perfil para ele. Abra a seção de Switch 2, toque em + e escolha este arquivo lá.
 One of its game files could not be read while its shaders were collected, so something may be missing from the picture. You can play it. If you notice it, please send a report.	Não foi possível ler um dos arquivos do jogo ao reunir os shaders, então pode faltar algo na imagem. Você pode jogar. Se notar, envie um relatório.
 {} of its game files could not be read while its shaders were collected, so something may be missing from the picture. You can play it. If you notice it, please send a report.	Não foi possível ler {} arquivos do jogo ao reunir os shaders, então pode faltar algo na imagem. Você pode jogar. Se notar, envie um relatório.
 No log is sent with it.	Nenhum registro é enviado.
@@ -8205,3 +8205,6 @@ Mali speed-ups	Melhorias de velocidade Mali
 On trial: it may show a wrong picture in some games. If so, turn it off	Em teste: pode mostrar uma imagem errada em alguns jogos. Se acontecer, desligue
 The usual	O de sempre
 New ways to save work on Mali phones, not measured yet. Compare one scene with it off and on. Some games may show a wrong picture: turn it off then.	Novas formas de poupar trabalho em telefones Mali, ainda sem medição. Compare uma cena com isto desligado e ligado. Em alguns jogos a imagem pode ficar errada: se acontecer, desligue.
+Found in your game folders	Encontrados nas suas pastas de jogos
+Another file…	Outro arquivo…
+The same folders as for Switch 1 games. The Switch 2 games inside show up here.	As mesmas pastas dos jogos de Switch 1. Os jogos de Switch 2 que estiverem nelas aparecem aqui.

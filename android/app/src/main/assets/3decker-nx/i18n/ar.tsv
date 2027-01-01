@@ -7282,7 +7282,7 @@ Remove {} data?	إزالة بيانات {}؟
 {} is damaged: several of the game's files are only zeros, because the copy was cut. The game may open and close later. Copy it again from the original.	{} تالف: عدة ملفات من اللعبة أصفار فقط، لأن النسخ انقطع. قد تفتح اللعبة ثم تنغلق. انسخها مجددًا من الأصل.
 Choose a cover	اختيار غلاف
 Use the usual cover	استخدام الغلاف المعتاد
-A Switch 2 game: these folders are for Switch 1 games. Open the Switch 2 section, tap + and choose this file there.	لعبة Switch 2: هذه المجلدات لألعاب Switch 1. افتح قسم Switch 2 واضغط + واختر هذا الملف هناك.
+A Switch 2 game that was not added by itself: it has to be imported first, you removed it from the list, or this app has no profile for it. Open the Switch 2 section, tap + and choose this file there.	لعبة Switch 2 لم تُضف تلقائيًا: يجب استيرادها أولًا، أو أزلتها من القائمة، أو ليس لها ملف في هذا التطبيق. افتح قسم Switch 2 واضغط + واختر هذا الملف هناك.
 One of its game files could not be read while its shaders were collected, so something may be missing from the picture. You can play it. If you notice it, please send a report.	تعذرت قراءة أحد ملفات اللعبة أثناء جمع المظللات، لذلك قد ينقص شيء من الصورة. يمكنك لعبها. إذا لاحظت ذلك، فأرسل بلاغًا.
 {} of its game files could not be read while its shaders were collected, so something may be missing from the picture. You can play it. If you notice it, please send a report.	تعذرت قراءة عدد من ملفات اللعبة ({}) أثناء جمع المظللات، لذلك قد ينقص شيء من الصورة. يمكنك لعبها. إذا لاحظت ذلك، فأرسل بلاغًا.
 No log is sent with it.	لا يُرسَل معه أي سجل.
@@ -8297,3 +8297,6 @@ Mali speed-ups	تسريعات Mali
 On trial: it may show a wrong picture in some games. If so, turn it off	قيد التجربة: قد تظهر صورة خاطئة في بعض الألعاب. إن حدث ذلك فأوقفه
 The usual	كالمعتاد
 New ways to save work on Mali phones, not measured yet. Compare one scene with it off and on. Some games may show a wrong picture: turn it off then.	طرق جديدة لتقليل العمل على هواتف Mali، لم تُقَس بعد. قارن مشهدًا واحدًا مع إيقافه وتشغيله. قد تظهر صورة خاطئة في بعض الألعاب: أوقفه عندها.
+Found in your game folders	وُجدت في مجلدات ألعابك
+Another file…	ملف آخر…
+The same folders as for Switch 1 games. The Switch 2 games inside show up here.	المجلدات نفسها لألعاب Switch 1. تظهر هنا ألعاب Switch 2 الموجودة فيها.
