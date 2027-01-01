@@ -19,9 +19,9 @@ arm64 only, Android 10 and up, OpenGL ES 3.1 or later.
 
 The libraries inside it are in its own tree, each listed with its notice in `project/saturn/src/main/assets/licenses/saturn-libraries.txt`, which the AAR carries.
 
-**To ask before it is shown:** the tree also has `yabause/EULA.txt`, the terms of the author's own ready-made app, which forbid changing and passing on "the Software". Every emulator file built here
-says GPL version 2 or later in its heading, except the core's two libretro files, which say nothing beside the repository's GPL `LICENSE`. That is what this builds from, and the EULA speaks of what
-the author supplies directly; still, a word from the author would settle it.
+**To ask before it is shown:** the tree also has `yabause/EULA.txt`, the terms of the author's own ready-made app, which forbid changing it. It names no files; only the computer app's installers use it
+(`yabause/CMakeLists.txt`, `src/qt/CMakeLists.txt`), and this build uses neither. The emulator's 89 files read here each say GPL version 2 "or (at your option) any later version". Three of the core's own
+say nothing, so that only the repository's `LICENSE` (the GPL, version 2) covers them: `libretro.c`, `glsym_private.c` and `glsym_private.h`. A word from the author would settle both.
 
 ## Making the AAR
 
