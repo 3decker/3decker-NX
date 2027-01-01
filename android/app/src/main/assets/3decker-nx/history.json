@@ -5198,6 +5198,23 @@
    "area": "app"
   },
   {
+   "id": "2.1.3-sonido-despues-de-una-llamada",
+   "version": "2.1.3",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si vuelves al juego durante una llamada, el sonido del juego regresa al colgar. Antes, si otra app se había quedado con el sonido mientras el juego estaba minimizado, el juego seguía mudo hasta que salías y volvías a entrar. Es para juegos de Switch 1 y de Switch 2, en Android 12 y posteriores. No lo hemos probado en un teléfono.",
+    "pt": "Se você volta ao jogo durante uma ligação, o som do jogo retorna quando ela termina. Antes, se outro app tinha ficado com o som enquanto o jogo estava minimizado, o jogo continuava mudo até você sair e entrar de novo. Vale para jogos de Switch 1 e de Switch 2, no Android 12 e posteriores. Ainda não testamos em um celular.",
+    "en": "If you come back to the game during a phone call, its sound returns when the call ends. Before, if another app had taken the sound while the game was minimized, the game stayed silent until you left and came back again. This is for Switch 1 and Switch 2 games, on Android 12 and later. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.3-sonido-colgado",
    "version": "2.1.3",
    "date": "-",
