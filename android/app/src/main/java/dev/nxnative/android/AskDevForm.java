@@ -24,7 +24,7 @@ final class AskDevForm {
     private static String t(Context c, String en) { return dev.peanuts.ui.Lang.any(c, en); }
 
     /** What will be sent */
-    private static final class Draft { String topic, topicWords, question, device, log = ""; }
+    private static final class Draft { String topic, topicWords, question, device, lang, log = ""; }
 
     static void open(MainActivity a) {
         if (URL.isEmpty()) { a.openLink(SuggestIdea.helpUrl(a)); return; }
@@ -66,6 +66,7 @@ final class AskDevForm {
             d.topicWords = topicButton.getText().toString();
             d.question = Feedback.scrubWords(question.getText().toString().trim(), AskDev.MAX);
             d.device = SuggestIdea.device(a);
+            d.lang = dev.peanuts.ui.Lang.web(a);
             dialog.hide();
             if (log == null || !attach.isChecked()) { preview(a, dialog, d); return; }
             dev.peanuts.ui.Toasts.makeText(a, t(a, "Cleaning the logs…"), Toast.LENGTH_SHORT).show();
@@ -84,7 +85,7 @@ final class AskDevForm {
         box.group(Ui.small(a, d.topicWords));
         TextView q = box.group(Ui.small(a, dev.peanuts.ui.Lang.exact(d.question)));
         q.setTextIsSelectable(true);
-        TextView device = box.group(Ui.small(a, dev.peanuts.ui.Lang.exact(d.device)));
+        TextView device = box.group(Ui.small(a, dev.peanuts.ui.Lang.exact(AskDev.about(d.device, t(a, "Language"), d.lang))));
         device.setTypeface(android.graphics.Typeface.MONOSPACE);
         if (!d.log.isEmpty()) {
             box.group(Ui.small(a, t(a, "Logs: {} KB of text, without folders, file names or keys").replace("{}", String.valueOf(Math.max(1, d.log.length() / 1024)))));
@@ -102,15 +103,14 @@ final class AskDevForm {
 
     private static void send(MainActivity a, Draft d) {
         dev.peanuts.ui.Toasts.makeText(a, t(a, "Sending…"), Toast.LENGTH_SHORT).show();
-        String lang = dev.peanuts.ui.Lang.web(a);
         String once = SendOnce.key("ask", d.topic, d.question, d.log);
         if (!SendOnce.begin(once)) return;   // 3DECKER-NX: on its way already
         new Thread(() -> {
             int[] got = {-1}; String[] reply = {""};
-            post(AskDev.sendBody(d.topic, lang, d.question, d.device, d.log), got, reply);
+            post(AskDev.sendBody(d.topic, d.lang, d.question, d.device, d.log), got, reply);
             if (got[0] == 413 && !d.log.isEmpty()) {   // too big (a Worker before 1.6.2's takes no log): a smaller part of the log, then none
-                post(AskDev.sendBody(d.topic, lang, d.question, d.device, Feedback.textExcerpt(d.log, AskDev.LOG_SMALL)), got, reply);
-                if (got[0] == 413) post(AskDev.sendBody(d.topic, lang, d.question, d.device, ""), got, reply);
+                post(AskDev.sendBody(d.topic, d.lang, d.question, d.device, Feedback.textExcerpt(d.log, AskDev.LOG_SMALL)), got, reply);
+                if (got[0] == 413) post(AskDev.sendBody(d.topic, d.lang, d.question, d.device, ""), got, reply);
             }
             SendOnce.end(once);
             a.runOnUiThread(() -> done(a, got[0], reply[0]));
