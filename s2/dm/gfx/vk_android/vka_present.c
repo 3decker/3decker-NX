@@ -824,6 +824,19 @@ static uint64_t g_pq_in, g_pq_read, g_pq_done, g_pq_fill;   // tickets: reserved
 
 static void pres_note(uint64_t n, double t) { if (!n) return; g_pres[n % PRING].n = n; g_pres[n % PRING].t = t; }
 void vka_tick_note(uint64_t shown_ns, uint64_t refresh_ns); void vka_tick_skip(void);   // vka_tick.c
+int64_t vka_tick_ask(uint64_t period_ns, int lead);
+static uint64_t g_asked[PRING];   // the vsync each ticket's image was asked for (present_lead), 0 = none. Present thread
+// DM_PRESENT_LEAD (live): the vsyncs past the next one a frame is asked for in a 60 Hz mode; 0 = off. Default 1 for a game that asks for the panel's 60 Hz mode, else 0:
+// frames paced by the panel's vsyncs reach the screen's deadline there, and about one in eight missed it (Fortune's Weave, AYN Thor)
+static int present_lead(void) {
+    const char *e = getenv("DM_DISPLAY_SLOW");
+    int slow = 0;
+#if defined(DM_GAME_DISPLAY_SLOW)
+    slow = DM_GAME_DISPLAY_SLOW;
+#endif
+    if (e && *e) slow = atoi(e) > 0;
+    return VKA_ENV("DM_PRESENT_LEAD", slow);
+}
 static void timing_poll(void) {
     if (!V.display_timing || !g_swap || !vk.vkGetPastPresentationTimingGOOGLE) return;
     VkPastPresentationTimingGOOGLE pt[16]; uint32_t n = 16;
@@ -842,7 +855,11 @@ static void timing_poll(void) {
                 g_gen_drop = 1;
                 if (++dropped == 1 || dropped % 100 == 0) VLOGQ(present, "frame generation: images wait in line for the screen: %llu generated left out so far", (unsigned long long)dropped);
             }
-        } else if (id && !g_fg_on && vka_line_add(&line, waited)) vka_tick_skip();
+        } else if (id && !g_fg_on) {
+            uint64_t asked = g_asked[id % PRING];   // the wait up to the vsync asked for is meant: only what comes after it is frames in line
+            double over = ((double)pt[i].actualPresentTime - (double)asked) / 1e6;
+            if (vka_line_add(&line, asked && over < waited ? over : waited)) vka_tick_skip();
+        }
         if (waited < low) low = waited;
         if (!id || g_filled[id % PRING].n != id || pt[i].actualPresentTime <= g_filled[id % PRING].ns) continue;
         lat[nl++] = (pt[i].actualPresentTime - g_filled[id % PRING].ns) / 1e6;
@@ -1176,8 +1193,11 @@ static int present_one(const pq_item *it, int generated) {
             // made the images, learned from the shown times, fed on itself: a late present thread learned a longer delay, 26 images a second or 180 ms on Orbitals)
             if (g_fg_on && it->first && g_last_desired && want > now + period && VKA_ENV("DM_LSFG_PACE_GAME", 1))
                 want = now + period > g_last_desired + g_refresh_ns ? now + period : g_last_desired + g_refresh_ns;
+            uint64_t asked = !g_fg_on && g_refresh_ns > 15000000 ? (uint64_t)vka_tick_ask(period, present_lead()) : 0;   // (60 Hz only: a 120 Hz mode has two refreshes a vsync)
+            if (asked) want = asked;
+            if (it->ticket) g_asked[it->ticket % PRING] = asked;
             g_last_desired = want; want -= g_refresh_ns / 2;
-        } else { g_last_desired = 0; if (it->ticket) g_due[it->ticket % PRING] = 0; }
+        } else { g_last_desired = 0; if (it->ticket) { g_due[it->ticket % PRING] = 0; g_asked[it->ticket % PRING] = 0; } }
         VkPresentTimeGOOGLE pt = {(uint32_t)it->ticket, want};
         VkPresentTimesInfoGOOGLE ptv = {VK_STRUCTURE_TYPE_PRESENT_TIMES_INFO_GOOGLE, .swapchainCount = 1, .pTimes = &pt};
         VkPresentInfoKHR pi = {VK_STRUCTURE_TYPE_PRESENT_INFO_KHR, .pNext = V.display_timing ? &ptv : NULL, .waitSemaphoreCount = 1, .pWaitSemaphores = &g_sdone[idx], .swapchainCount = 1, .pSwapchains = &g_swap, .pImageIndices = &idx};
