@@ -884,7 +884,7 @@ final class Prepare {
                 if (end.reason != 0) continue;
                 end.reason = r;
                 end.status = e.getStatus();
-                end.desc = e.getDescription() == null ? "" : e.getDescription();
+                end.desc = BuildLogBundle.oneLine(e.getDescription());
                 end.info = e;
             }
         } catch (RuntimeException e) { Log.w(TAG, "prepare: Android's record of the packer's end: " + e); }

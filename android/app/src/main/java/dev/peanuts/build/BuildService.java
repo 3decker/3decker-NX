@@ -474,7 +474,7 @@ public final class BuildService extends Service {
         int cutReason = cutEnd == null || android.os.Build.VERSION.SDK_INT < 30 ? 0 : cutEnd.getReason();   // 3DECKER-NX: lastEnd is null on Android 10
         String cutThread = cutReason == BuildWatch.CRASH_NATIVE ? crashThread(cutEnd) : null;   // the thread that crashed, from its tombstone
         if (cut) BuildLogShare.line(this, it.titleId(), "queue: the last run of " + name + " ended with the app's process in its " + (cutStep.isEmpty() ? "first" : cutStep) + " step ("
-                + (cutEnd == null || android.os.Build.VERSION.SDK_INT < 30 ? "Android has no record of why" : BuildLogBundle.reason(cutReason) + ", status " + cutEnd.getStatus() + (cutEnd.getDescription() == null ? "" : ", " + cutEnd.getDescription()))
+                + (cutEnd == null || android.os.Build.VERSION.SDK_INT < 30 ? "Android has no record of why" : BuildLogBundle.reason(cutReason) + ", status " + cutEnd.getStatus() + (cutEnd.getDescription() == null ? "" : ", " + BuildLogBundle.oneLine(cutEnd.getDescription())))
                 + (cutThread == null ? "" : ", in the thread " + cutThread) + "); start " + it.tries + " of " + BuildQueue.MAX_TRIES);
         String[] end;
         if (cut && BuildWatch.stopsAtOnce(cutReason, cutStep, cutThread)) {
