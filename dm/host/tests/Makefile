@@ -173,6 +173,7 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 # PEANUTS: uncompressed SPARSE plain-pool tracking and 2D_ARRAY mip mirroring (profile sparse_plain_all)
 	$(B)/t_android_sparse_plain
 	$(B)/t_nvn_levelof
+	$(B)/t_nvn_texmem
 	$(B)/t_nvn_syncrec
 	$(B)/t_android_pckeep
 	$(B)/t_android_pwlist
@@ -919,6 +920,10 @@ run: $(B)/t_android_cmdhandle
 $(B)/t_nvn_levelof: t_nvn_levelof.c ../../gfx/nvn/nvn_tex.c ../../gfx/nvn/nvn_tex.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -I.. -o $@ t_nvn_levelof.c ../../gfx/nvn/nvn_tex.c
 run: $(B)/t_nvn_levelof
+# A texture at an offset outside its memory pool has no storage (nvn_obj.h nvn_tex_mem)
+$(B)/t_nvn_texmem: t_nvn_texmem.c ../../gfx/nvn/nvn_obj.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -I../../gfx/nvn/include -o $@ t_nvn_texmem.c
+run: $(B)/t_nvn_texmem
 
 # A sync fenced in a command list that was not submitted yet (nvn_syncrec.h; hle_nvn.c nvnSyncWait)
 $(B)/t_nvn_syncrec: t_nvn_syncrec.c ../../gfx/nvn/nvn_syncrec.h ../../gfx/nvn/nvn_obj.h | $(B)

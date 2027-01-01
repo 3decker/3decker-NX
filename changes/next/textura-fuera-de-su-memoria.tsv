@@ -1,0 +1,9 @@
+games	*switch1 *switch2
+area	consolas
+kind	arreglo
+status	en prueba
+tier	todas
+es	Un juego que prepara una imagen sin memoria suficiente, como Hollow Knight, ya no puede cerrarse por eso. No lo hemos probado en un teléfono.
+pt	Um jogo que prepara uma imagem sem memória suficiente, como Hollow Knight, já não pode fechar por isso. Ainda não testamos em um celular.
+en	A game that sets up a picture without enough memory for it, such as Hollow Knight, can no longer close because of that. Not tested on a phone yet.
+source	seedds/nxnative pull request 4566 (ChinaChenp), MIT; t_nvn_texmem

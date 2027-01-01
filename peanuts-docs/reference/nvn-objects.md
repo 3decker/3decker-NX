@@ -977,3 +977,11 @@ Games read this count as a position in their own command memory and size their h
 - **Cause:** `nvnCommandBufferFenceSync` only recorded the fence; the sync got it at the submit. Until then `nvnSyncWait` answered for what the sync held before: nothing (`ALREADY_SIGNALED` to a wait here on Switch 1) or, recorded again without a new `Initialize`, last frame's fence, long done, on both consoles. A game that asks before it submits then writes over buffers the GPU still reads. The replay had the other half: `OP_FENCE_SYNC` wrote the submission's fence into the sync again when the worker reached it, over whatever the game had recorded, fenced or freed there since the submit.
 - **Fix:** `nvn_syncrec.h`. Recording marks the sync `NVN_SYNC_RECORDED`; until the submit a wait answers `FAILED`, as upstream, and a poll (timeout 0) `TIMEOUT_EXPIRED`, which upstream also answers with `FAILED`: a poll here already reads "not yet" for a fence to come (the entry above). The older fence stays in the object, so a GPU wait recorded before the new fence in the same list still has it (upstream drops it). The replay writes the sync only when the submission had no fence beforehand (inline, `DM_VK_WORKER=0`).
 - **Check:** `t_nvn_syncrec` (both hosts); `t_nvn.c` has the calls themselves and is not run (it links the Metal replay). Not run on a phone.
+
+### A texture at an offset outside its memory pool
+
+<!-- PEANUTS: an entry of this fork. -->
+- **Symptom:** a crash on the first use of a texture, at the address just before or after a memory pool; `outside its memory pool` in the log.
+- **Cause:** Unity's pool allocator answers -1 when a request does not fit, and Hollow Knight initializes its third swap chain texture at that offset. The host took the byte before the pool as its storage and the first upload read it.
+- **Fix:** `nvn_tex_mem` (`nvn_obj.h`, both engines) gives such a texture no storage, as in a pool that has none: no upload, no write tracking. A virtual pool's offsets past its size are left alone. Test `t_nvn_texmem`.
+- **Found on:** Hollow Knight, by nxnative pull request 4566; not tried on a phone here.

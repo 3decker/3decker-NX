@@ -22,6 +22,12 @@ typedef struct { NVNdevice *dev; void *mem; uint64_t size; uint32_t flags; } poo
 // A virtual pool (flags 0x200) keeps its sparse state in vp (hle_nvn.c struct vpool, NULL for an aliased one); vmode: 0 not mapped yet, 1 aliased onto one physical pool, 2 sparse
 typedef struct { uint32_t magic, flags; uint8_t *mem; uint64_t size; struct vpool *vp; int vmode; } pool_t;   FITS(pool_t, NVNmemoryPool);
 
+// A texture's storage at an offset of its pool, NULL when the pool has none or the offset lies outside it: Unity's pool allocator answers -1 when a request does not fit, and Hollow Knight
+// initializes its third swap chain texture there; its first upload read the byte before the pool (nxnative #4566). Such a texture is the GPU's alone, as one in a pool without storage
+static inline uint8_t *nvn_tex_mem(const pool_t *p, int64_t off) {
+    if (!p || !p->mem || off < 0 || (!(p->flags & NVN_MEMORY_POOL_FLAGS_VIRTUAL) && (uint64_t)off >= p->size)) return NULL;
+    return p->mem + off;
+}
 typedef struct { const pool_t *pool; int64_t off; int32_t n; } dpool_t;                       // Texture / sampler descriptor pool
 FITS(dpool_t, NVNtexturePool); FITS(dpool_t, NVNsamplerPool);
 

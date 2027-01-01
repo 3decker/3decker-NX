@@ -162,6 +162,7 @@ run: $(B)/t_android_share $(B)/t_android_used $(B)/t_oodle_stream $(B)/t_languag
 	$(B)/t_android_rcgpu
 	$(B)/t_android_wbfollow
 	$(B)/t_nvn_levelof
+	$(B)/t_nvn_texmem
 	$(B)/t_nvn_cmdmem
 	$(B)/t_nvn_dirty_shared
 	$(B)/t_android_rtown
@@ -848,6 +849,10 @@ run: $(B)/t_android_rcgpu
 $(B)/t_nvn_levelof: t_nvn_levelof.c ../../gfx/nvn/nvn_tex.c ../../gfx/nvn/nvn_tex.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -I.. -o $@ t_nvn_levelof.c ../../gfx/nvn/nvn_tex.c
 run: $(B)/t_nvn_levelof
+# A texture at an offset outside its memory pool has no storage (nvn_obj.h nvn_tex_mem)
+$(B)/t_nvn_texmem: t_nvn_texmem.c ../../gfx/nvn/nvn_obj.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -I../../gfx/nvn/include -o $@ t_nvn_texmem.c
+run: $(B)/t_nvn_texmem
 # 3DECKER-NX: command memory added at the last list's END, and records made inside the memory callback: hle_nvn.c's own code, cut out
 $(B)/t_nvn_cmdmem: t_nvn_cmdmem.c ../../gfx/nvn/hle_nvn.c ../../gfx/nvn/nvn_cmdmem.h ../../gfx/nvn/nvn_obj.h | $(B)
 	mkdir -p $(B)/cmdmem
