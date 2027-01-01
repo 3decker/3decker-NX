@@ -146,6 +146,8 @@ void ModRuntime::ShutdownGameModule() {
         module_asset_failed.clear();
         module_asset_completed.clear();
         module_asset_times.clear();
+        module_asset_other_asks.clear();
+        module_asset_other_overflow = false;
     }
     {
         // Shutdown-path writer of image_cache -- guarded for consistency even
@@ -545,7 +547,7 @@ void ModRuntime::InitializeGameModule() {
         auto parsed = ReadPackageJson(manifest.asset_dir->GetFile("manifest.json"));
         if (!parsed || !parsed->is_object()) {
             throw std::runtime_error(
-                "The dual-screen manifest could not be read (missing, invalid or over 4 MiB).");
+                "The dual-screen manifest could not be read (missing, invalid or over 8 MiB).");
         }
         auto config = std::move(*parsed);
         config["_build_match"] = !manifest.build_id_file.empty();
@@ -592,9 +594,91 @@ bool ModRuntime::ModuleTicksWhileHidden() const {
     return game_module->Extensions() && game_module->Extensions()->on_action;
 }
 
+ModuleSwap::Hold ModRuntime::ModuleSwapHold() const {
+    return ModuleSwap::Check(system.GetDualScreenGuestMailbox().second != 0,
+                             call_state == CallState::Idle, !spy_armed.empty());
+}
+
+void ModRuntime::PollModuleRestart(StateSnapshot& snapshot) {
+    // Runtime 27: "restart_module". Only a module that failed is restarted: module_error set and
+    // no instance running (the module was shut down when it failed). A package with no module, or
+    // a healthy one, has no error, so the request is dropped.
+    if (!module_restart.pending) {
+        return;
+    }
+    std::scoped_lock bridge_lock{guest_bridge_mutex};
+    const bool has_error = !module_error.empty() && !game_module_instance;
+    const auto decision = ModuleRestart::Step(
+        module_restart, tick_count, has_error, ModuleSwapHold(),
+        [this] {
+            // As ReloadManifest: the redraw worker reads module state (module_asset_worker in
+            // GetModuleImage), so it is stopped before the module goes away. It starts again on
+            // the next dispatched redraw (EnsureRedrawWorker).
+            return RunWithGuestStopped([this] {
+                StopRedrawWorker();
+                ShutdownGameModule();
+            });
+        },
+        [this] {
+            LOG_INFO(Core, "DSMod: restarting the module after: {}", module_error);
+            module_error.clear();
+            InitializeGameModule();
+        });
+    switch (decision) {
+    case ModuleRestart::Decision::Idle:
+    case ModuleRestart::Decision::Wait:
+    case ModuleRestart::Decision::Held:
+        return;
+    case ModuleRestart::Decision::Ignore:
+        LOG_INFO(Core, "DSMod: restart_module ignored (no failed module)");
+        return;
+    case ModuleRestart::Decision::Refuse:
+        LOG_WARNING(Core, "DSMod: restart_module refused: restart the game to reload a module "
+                          "with installed guest hooks");
+        return;
+    case ModuleRestart::Decision::Deferred:
+        LOG_WARNING(Core, "DSMod: restart_module deferred: guest suspension is busy");
+        return;
+    case ModuleRestart::Decision::Run:
+        break;
+    }
+    if (!ModuleRestart::Succeeded(module_error.empty(), game_module_instance != nullptr)) {
+        // Failed again: stay on the error page (module_error is set again, so the page shows the
+        // new message). The bind is not re-armed and the font is left alone.
+        LOG_WARNING(Core, "DSMod: restart_module failed again: {}", module_error);
+        return;
+    }
+    // A module that failed at boot never decoded its font (LoadFont latched font_ready with no
+    // instance to ask): decode again now. A font already in use stays and keeps drawing.
+    if (ModuleRestart::FontNeedsReset(true, font_metrics.Valid())) {
+        ModuleRestart::ResetFontState(font_ready, font_module_attempts, font_retry_tick,
+                                      font_redecode);
+        ui_signature_valid = false;
+    }
+    // The error bind sees this tick's value: re-armed as healthy, it fires again if the module
+    // fails later (`when_equal` only fires on a change).
+    for (size_t i = 0; i < manifest.page_binds.size() && i < page_bind_state.size(); ++i) {
+        if (manifest.page_binds[i].point == "module_error") {
+            ModuleRestart::RearmBind(page_bind_state[i], manifest.page_binds[i].equals);
+        }
+    }
+    // Leave the error page: back to the page the error bind came from, else the start page.
+    const size_t leave = ModuleRestart::LeavePage(module_restart, manifest.pages.size());
+    if (leave < manifest.pages.size() && leave != current_page) {
+        Action action;
+        action.name = "restart_module";
+        action.kind = ActionKind::Page;
+        action.page = manifest.pages[leave].id;
+        RunAction(action, snapshot);
+    }
+}
+
 void ModRuntime::RunGameModule(StateSnapshot& snapshot, bool tick) {
     if (!IsOwnerContext()) {
         return;
+    }
+    if (tick) {
+        PollModuleRestart(snapshot);
     }
     snapshot.ints["module_ready"] = game_module_instance ? 1 : 0;
     snapshot.ints["module_error"] = module_error.empty() ? 0 : 1;

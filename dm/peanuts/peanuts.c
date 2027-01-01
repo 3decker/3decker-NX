@@ -868,6 +868,8 @@ static void rt_start(void) {
     c.log = rt_log; c.log_level = 2;
     { static int hooked; if (!hooked) { hooked = 1; dm_fault_hook_register(rt_read_fault); } }   // before the first read (rt_copy)
     g_rt = pn_rt_create(&c);
+    int pw = atomic_load(&g_panel_w), ph = atomic_load(&g_panel_h);   // told while the runtime was being made (a fold opened meanwhile): nxhost_peanuts_panel had no runtime to give it to
+    if (g_rt && pw > 0 && ph > 0) pn_rt_set_panel(g_rt, (uint32_t)pw, (uint32_t)ph);
     if (g_rt) atomic_store(&dm_pad_gate, rt_pad_gate);   // from now on the game's pad reads pass the runtime's gate (a no-op until a package turns controller focus on)
     atomic_store(&g_rt_state, g_rt ? 1 : 3);
     __android_log_print(ANDROID_LOG_INFO, "peanuts", "companion package %s (title %016" PRIx64 ", build %s, romfs %s): %s", dir, title, m->build_id,

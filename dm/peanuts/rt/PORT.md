@@ -1,9 +1,10 @@
 # peanuts_rt port notes (R1a .. R8)
 
 The Eden Duo DSMod companion runtime (Eden Duo's `src/core/mods`) lifted into a standalone static
-library. **R8 (2026-11-16): the lift is Eden Duo v1.4.0 (tag `v1.4.0`, `123d552976`,
-`DualScreenRuntimeVersion = 25`).** The sections "The lift today", "Edited lifted files",
-"Runtime 25 on this host" and "How to take the next Eden runtime" describe the present state.
+library. **R9 (2027-01-01): the lift is Eden Duo v1.4.2 (tag `v1.4.2`, `7ccf38ac76`,
+`DualScreenRuntimeVersion = 27`).** The sections "The lift today", "Edited lifted files",
+"Runtime 26 and 27 on this host", "Runtime 25 on this host" and "How to take the next Eden
+runtime" describe the present state.
 Everything from "R5" down is the history of the earlier rounds (runtime 12, then 24), kept as
 written; where a statement there no longer holds it is marked *superseded*. Layout:
 
@@ -32,16 +33,12 @@ The lifted files include each other as `core/mods/<name>`; CMake creates
 `<build>/pnrt_include/core/mods -> dm/peanuts/rt/mods` (file(CREATE_LINK ... SYMBOLIC)) so no
 include line changed. Upstream sync: see "How to take the next Eden runtime".
 
-## The lift today (R8, 2026-11-16)
+## The lift today (R9, 2027-01-01)
 
-Counted by `test/check_pnrt_marks.py <v1.4.0 tree> --list` (97 files compared, 84 identical,
-13 edited, 57 hunks, every hunk marked; 2026-12-28: 3 hunks more, in `mod_redraw.cpp` and `mod_pages.cpp`):
-
-| What | Files | Identical to v1.4.0 | Edited (PNRT hunks only) |
-|---|---|---|---|
-| `mods/` (lifted from `src/core/mods`) | 90 | 78 | 12 |
-| `shim/` and `third_party/astc` verbatim copies | 7 | 6 | 1 (`aux_routing.h`) |
-| `mods/pnrt_stubs.cpp` | 1 | this port's own, no counterpart | |
+Counted by `test/check_pnrt_marks.py <v1.4.2 tree> --list`: 102 files compared, 76 identical,
+26 edited, 137 hunks, every hunk marked. 24 of the edited files are in `mods/`, 2 are verbatim
+copies under `shim/` (`aux_routing.h`, `texture_readback.h`). `mods/pnrt_stubs.cpp` is this port's
+own. The lift before it (R8, v1.4.0, runtime 25) is in this file's history.
 
 The rule: **a lifted file is byte-identical to Eden Duo's file except inside hunks that carry a
 comment containing `PNRT`**, and the comment says what the hunk changes and why. Nothing else may
@@ -51,7 +48,7 @@ differ: no reformatting, no renames, no comment edits.
 
 | Eden Duo file | Why it stays out |
 |---|---|
-| `mod_guest_bridge.cpp` | Guest calls through BRK traps. The rewritten game has no trap handling here, and Eden Duo itself turns the bridge off under NCE. Its members are stubs in `pnrt_stubs.cpp`; `ScanRange` and `ScanPattern` are copied from it (unchanged between v1.3.5.1 and v1.4.0), with two fixes marked PNRT: `ScanPattern`'s cache key also holds the mask, index and offset, and a match starting exactly at a 1 MiB chunk seam is counted once |
+| `mod_guest_bridge.cpp` | Guest calls through BRK traps. The rewritten game has no trap handling here, and Eden Duo itself turns the bridge off under NCE. Its members are stubs in `pnrt_stubs.cpp`; `ScanRange` and `ScanPattern` are copied from it (unchanged between v1.3.5.1 and v1.4.2), with two fixes marked PNRT: `ScanPattern`'s cache key also holds the mask, index and offset, and a match starting exactly at a 1 MiB chunk seam is counted once |
 | `mod_re_tools.cpp`, `mod_console.cpp` | Developer tools, compiled out by `EDEN_DSMOD_BUILD_DEV_TOOLS=0` as in Eden Duo's release build |
 | `duo_core.cmake`, `modules/README.md` | Build glue and notes of the emulator |
 
@@ -91,12 +88,12 @@ is replaced by the replay's (`dm/gfx/vk_android/vka_readback.inc`, `shim/shim_re
   a frame's time without its waits) and is absent on a driver without GPU timestamps.
 - Controller focus mode and `PadIsPushed` need pad state from the host; the pad gate needs the
   host to apply it.
-- Runtime 25: `@screen.mode` is always "physical" and the pane size is the size the host gave at
-  `pn_rt_create` (see "Runtime 25 on this host").
+- Runtime 25: `@screen.mode` is always "physical". The pane size is the page view's, given at
+  `pn_rt_create` and again with `pn_rt_set_panel` whenever the view changes.
 
-## Edited lifted files (R8 state; every hunk carries a `PNRT` marker)
+## Edited lifted files (R9 state; every hunk carries a `PNRT` marker)
 
-One line per hunk. "Hunk" is a hunk of `diff -U0` against the v1.4.0 file.
+One line per hunk. "Hunk" is a hunk of `diff -U0` against the v1.4.2 file.
 
 | File | Hunks | What each changes and why |
 |---|---|---|
@@ -107,9 +104,8 @@ One line per hunk. "Hunk" is a hunk of `diff -U0` against the v1.4.0 file.
 | `mods/mod_module_services.cpp` | 3 | (1, 2) `ResolveTitleSaveDirectory` returns the save folder the host hands over (`System::SaveRoot`); the save-data service path stays under `#else`. (3) installing a module's map areas clears the map composite memo with the other geometry caches |
 | `mods/mod_romfs_sources.cpp` | 2 | (1, 2) `base:` is the host's RomFS without the mods' folders, `aoc:` is `PnShim::AocRoot` (the lowest index of `DM_AOC_DIR`, `shim/shim_services.cpp`); Eden Duo's bodies stay under `#else` |
 | `mods/mod_module_host.cpp` | 3 | (1) five headers for the log hunks. (2) integers a module publishes whose name ends in `_failures`, `_hidden`, `_supported`, `_request` or `_version` go to the log when they change (`DM_RT_VALUES=1`: all of them): nothing else shows them on this host. (3) the same for texts ending in `.diag`. `LockMapStateUnlessRaster` is Eden Duo's again (see "The tick rate and the map lock") |
-| `mods/mod_pages.cpp` | 1 | Eden Duo a58fadaa8a (runtime 27), taken early: a page transition reuses the canvas as its "from" frame only when it has the target size |
 | `mods/mod_texture_readback.cpp` | 1 | a `static_assert` that `EDEN_DSMOD_TEXTURE_DECODE_BLOCKS` (added to `dsmod_module_extensions.h`, one flag with its comment) is the shim header's `ReadbackDecodeBlocks` |
-| `mods/mod_redraw.cpp` | 3 | (3) Eden Duo 57a1365da2 (runtime 27), taken early: a dispatched redraw clears `canvas_page`, so a page being left is drawn anew. (1, 2) a publish that `LockMapStateUnlessRaster` refused for a busy map is counted for the snapshot log line, at `PublishUi`'s two lock sites. The fade step and the publish gate are Eden Duo's |
+| `mods/mod_redraw.cpp` | 2 | (1, 2) a publish that `LockMapStateUnlessRaster` refused for a busy map is counted for the snapshot log line, at `PublishUi`'s two lock sites. The fade step and the publish gate are Eden Duo's |
 | `mods/mod_runtime.cpp` | 4 | (1, 2, 3) the manifest's `gpu_composite` flag does not turn the composite path on (this host has no compositor; the page would show no map) and the log says which path runs. (4) the snapshot log line gains the module's gates and the map counters (`ui_frames`, `map_base_rasters`, `base_ms`, `map_composites`, `incremental`, `composite_ms`, `publish_skipped`, `fade_steps`, `pulse_memo_hits`) |
 | `mods/mod_runtime.h` | 4 | (1) `friend struct PnRtAccess` for the C API. (2, 3) `MaskUnvisited` takes an optional pixel rectangle. (4) the per-area memo of the last map composite (`MapCompositeMemo`) and the map counters |
 | `mods/map_overview.h` | 3 | (1) `<array>`. (2, 3) `CompositeMapOverview` takes an optional pixel rectangle and limits its pass to it |
@@ -129,7 +125,7 @@ fixes, without the marks, are offered to Eden Duo. Every value of the 33 publish
 
 | File | Hunks added | What |
 |---|---|---|
-| `mods/mod_manifest.cpp` | 9 | the caps (`PnrtMax*`): rect coordinates and repeat offsets +-(1 << 20) in `ParseCoordinate` and the scroll region rect, canvas_w/h and canvas_alt 8192, widget repeat 65536, point and dynamic marker count 4096 |
+| `mods/mod_manifest.cpp` | 12 | the caps (`PnrtMax*`): rect coordinates and repeat offsets +-(1 << 20) in `ParseCoordinate` and the scroll region rect, canvas_w/h, canvas_alt and canvas_wide 8192, an animation's box and box_alt as the rects, widget repeat 65536, point and dynamic marker count 4096 |
 | `mods/mod_map.cpp` | 1 | `map:<area>@WxH` at most 8192 a side |
 | `mods/mod_ui_image.cpp` | 3 | `DrawImageRegion` under `#if PNRT`: its column table covers only the clip's columns (Eden Duo's function under `#else`); `DrawImageRegionRotated` clamps its box before the integer cast |
 | `mods/mod_redraw.cpp` | 5 | `RepeatTemplateUnionRect` adds in 64 bits |
@@ -138,7 +134,7 @@ fixes, without the marks, are offered to Eden Duo. Every value of the 33 publish
 | `mods/mod_msbt.cpp` | 6 | duplicate label names dropped while collecting LBL1, each TXT2 entry decoded once, decoded text at most 4 x TXT2 + 4096 bytes |
 | `mods/mod_package_io.h`, `mods/mod_module.cpp` | 2, 1 | `ParsePackageJsonBytes`: more than 512 levels of JSON refused (nlohmann's parser callback counts them), used by `ReadPackageJson` and the module loader |
 
-### Redraw fixes taken early (2027-01-01)
+### Redraw fixes taken early (2027-01-01; none of them is in v1.4.2)
 
 Three of the changes of Eden Duo's pull request #57 (jaumegit123, GPL-3.0-or-later; open when they were taken). They go out
 of this table when a lifted release has them. The times are the author's, on a desktop.
@@ -150,7 +146,7 @@ of this table when a lifted release has them. The times are the author's, on a d
 | `mods/mod_pages.cpp` | 2 | 3576959371: the target page is not drawn again during a page transition unless an image landed; the tick after it draws what changed |
 
 Not taken: af666f19a1 (the load plan's package is read once per boot) changes `DiscoverModLoadPlan` and `LoadPlanTargetModule`,
-which this host never calls (`peanuts_helper.cpp` reads the plan itself), and cfb05e36a3 needs runtime 27's 5d68420b6.
+which this host never calls (`peanuts_helper.cpp` reads the plan itself).
 
 ## The tick rate and the map lock (R8, 2026-11-16)
 
@@ -180,6 +176,24 @@ install of a module's map areas. A canvas switch clears no image cache in Eden D
 memo holds one composite per area and its size check leaves one of another size unused until the
 next composite of that area replaces it.
 
+## Runtime 26 and 27 on this host (R9)
+
+| Change | State |
+|---|---|
+| `canvas_wide` (26) | Works: lifted, and chosen from the page view's size. `test/canvas_wide_test.cpp` draws it on a normal, a wide, an upright and a changing panel and touches it. The page's buffers follow the published size (`rt_ui_rect`, `CompanionPage.poll`). Beside the game on a large screen (`BesideLayout`) the companion's area is whatever the game leaves, so a low wide area gets the wide page |
+| `@screen.canvas_alt` (26) | Lifted |
+| `ease`, `pulse`, `scale_bind`, `pivot`, text and map tint, `tint_blend`, `anim_groups`, `box_alt`, `dist`, `back_out` (27) | Lifted; nothing of the host is involved. `box` and `box_alt` are capped as the rects |
+| `restart_module` (27) | Lifted: a module's init runs again on the tick thread, as the first time |
+| Package metadata up to 8 MiB with `min_runtime` 27 | Lifted; the 512 levels of JSON stay the limit of depth |
+| A landed module picture repaints only the Image widgets that draw it (5d68420b6) | Lifted |
+| `EDEN_DSMOD_REDRAW_LOG` | Compiled out with the developer tools |
+
+Moved by Eden Duo, and moved here: `hid_core/resources/npad/dsmod_pad_gate.h` to
+`core/hle/service/hid/resources/npad/`, `core/frontend/framebuffer_layout.h` to `common/frontend/`.
+New shim: `common/uint128.h` (`Multiply64Into128`, for the wide page's aspect comparison).
+Gone from the PNRT hunks because v1.4.2 has them: a58fadaa8a (`mod_pages.cpp`) and 57a1365da2
+(`mod_redraw.cpp`).
+
 ## Runtime 25 on this host (R8)
 
 What v1.4.0 added (runtime 24 to 25), and its state here. "Lifted" means the lifted files carry it
@@ -199,13 +213,11 @@ and nothing of this host is involved.
 | Launch gate (`mod_launch_gate.{h,cpp}`, the emulator's Mode "Off") | Lifted because `mod_load_plan.cpp` includes it. Nothing on this host sets it, it defaults to "not disabled", nothing waits on it, and `peanuts_helper.cpp` reads plans through `ReadModLoadPlan`, which does not ask it. A package is never told about a mode. "Companion off" here is not calling `pn_rt_create` |
 | Touch rect follows the one-screen mode's Fit | Lifted; `panel_is_inline` is never set, so the touch rect is computed as in runtime 24 |
 
-Host work that would make the first two rows true on any device (none of it is in the lifted
-files): give `pn_rt_create` the second screen's real size in pixels, add a call that stores a new
-size in `AuxRouting::width` / `height` when the companion window changes, and send touches in the
-same pixels (the app scales a touch to page pixels today, which equals panel pixels only while the
-panel and the canvas are the same size).
+The first two rows were written while the host passed a fixed 1240x1080. Since `pn_rt_set_panel` the
+host gives the page view's real size, at the start and on every change, and sends touches in the
+same pixels, so both are true on a device (`peanuts.c` `nxhost_peanuts_panel`, `CompanionPage.tellPanel`).
 
-New shim: `shim/core/frontend/framebuffer_layout.h` (`Layout::DefaultFrameLayout` returning the
+New shim: `shim/common/frontend/framebuffer_layout.h` (under `core/frontend/` until runtime 25) (`Layout::DefaultFrameLayout` returning the
 whole rectangle). `aux_routing.h` includes it for `InlineGamePictureRect`, a function of the
 one-screen mode that no lifted file calls.
 
@@ -236,7 +248,7 @@ Checked on a PC (2026-11-16, nothing run on a device):
 
 ## How to take the next Eden runtime
 
-Three trees are needed: BASE = the Eden Duo release this lift was taken from (today `v1.4.0`),
+Three trees are needed: BASE = the Eden Duo release this lift was taken from (today `v1.4.2`),
 NEW = the release to take, and this one. Use exported or checked-out trees of the tags, not a
 working tree that other work moves.
 
@@ -264,7 +276,7 @@ working tree that other work moves.
    `peanuts/scripts/check-runtime-version.sh` compares the first two.
 8. For every change of the new runtime, decide: works from the lifted files alone, needs a value
    or a call from the host, or cannot exist here. A package must not be told of a mode this host
-   does not have. Write the table as in "Runtime 25 on this host".
+   does not have. Write the table as in "Runtime 26 and 27 on this host".
 9. Build and test: `cmake -S dm/peanuts/rt -B <build> -DPEANUTS_RT_TEST=ON`, then `aux_sink_test`,
    `rt_test <package> <out>` (compare the PNGs with step 1; a package that uses nothing new must
    draw the same; its version gate and map probe must pass), `rt_test --module <package> <out> <title> <build id> [--panel <w>x<h>] [page...]`
@@ -274,7 +286,7 @@ working tree that other work moves.
 ## R5: the v1.3.5.1 lift (runtime 24) and native modules
 
 *History. Superseded by R8 where it names the lifted release, the number of files and the edited
-files: the lift is v1.4.0 now, and "exactly four edited files" was not true after 2026-11-14.*
+files: the lift is v1.4.2 now, and "exactly four edited files" was not true after 2026-11-14.*
 
 Every file in Eden's `src/core/mods/` at v1.3.5.1 is in `mods/` **except** the ones that stay
 out by design: `mod_guest_bridge.cpp` (BRK guest-call bridge), ~~`engine_il2cpp/mercury/ichigo.cpp`~~
@@ -384,8 +396,8 @@ marker" stopped being true on 2026-11-14 (made true again in R8).*
 | common/settings.h (`language_index`) | (R1b) `Settings::Language` + `CanonicalizeEnum`; set from `PnRtConfig::language` (default American English) |
 | common/alignment.h, video_core/textures/workers.h | (R1b) `DivideUp`; `ThreadWorker` that runs astc row jobs inline (the Nx asset worker is already a thread) |
 | **R5 shims** | |
-| video_core/dsmod/aux_routing.h | (R8: v1.4.0's header, same hunks) now **Eden's v1.3.5.1 header verbatim** (wheel/pinch mailboxes, CompanionRect/FitCompanion/PanelToCanvas, SecondScreenOptions, companion_context_active, the GPU composite slots) plus PNRT-marked hunks only: a `UiSink` struct + `SetUiSink`, and a forward to it at the end of `PublishUi` / `PublishUiWith` / `PublishUiPartialRects` / `ClearUi` (34 added lines, `diff` shows them) |
-| common/dsmod_dev_tools.h, common/device_power_state.h, hid_core/resources/npad/dsmod_pad_gate.h | verbatim Eden copies (pure headers) |
+| video_core/dsmod/aux_routing.h | (R9: v1.4.2's header, same hunks) now **Eden's v1.3.5.1 header verbatim** (wheel/pinch mailboxes, CompanionRect/FitCompanion/PanelToCanvas, SecondScreenOptions, companion_context_active, the GPU composite slots) plus PNRT-marked hunks only: a `UiSink` struct + `SetUiSink`, and a forward to it at the end of `PublishUi` / `PublishUiWith` / `PublishUiPartialRects` / `ClearUi` (34 added lines, `diff` shows them) |
+| common/dsmod_dev_tools.h, common/device_power_state.h, core/hle/service/hid/resources/npad/dsmod_pad_gate.h | verbatim Eden copies (pure headers) |
 | video_core/dsmod/texture_readback.h | Eden's header plus PNRT-marked hunks: the `ReadbackDecodeBlocks` flag (known, valid only with RGBA8) and `ReadbackFormatMatches(guest, want, decode_blocks)` accepting the BC formats for it |
 | video_core/surface.h | the `PixelFormat` names texture_readback.h compares (plus the five BC kinds a decoding request may name) |
 | shim/pn_bc_decode.h | (PNRT's own) BC1 to BC5 block decoder for the readback; checked in `test/svc_test.cpp` |

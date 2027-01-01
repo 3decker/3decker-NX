@@ -20,6 +20,7 @@
 #include <vector>
 
 #include "common/common_types.h"
+#include "core/mods/mod_easing.h"
 #include "core/mods/mod_types_points.h"
 
 namespace Core::Mods {
@@ -56,27 +57,6 @@ using HapticOverride = s8;
     return widget == static_cast<HapticOverride>(HapticStrength::Off) ? widget : HapticOverride{-1};
 }
 
-/// Animation timing curves (cubic).
-enum class Easing : u8 { Linear, EaseIn, EaseOut, EaseInOut };
-[[nodiscard]] inline float ApplyEasing(Easing easing, float t) {
-    t = std::clamp(t, 0.0f, 1.0f);
-    switch (easing) {
-    case Easing::EaseIn:
-        return t * t * t;
-    case Easing::EaseOut: {
-        const float u = 1.0f - t;
-        return 1.0f - u * u * u;
-    }
-    case Easing::EaseInOut:
-        return t < 0.5f
-                   ? 4.0f * t * t * t
-                   : 1.0f - (-2.0f * t + 2.0f) * (-2.0f * t + 2.0f) * (-2.0f * t + 2.0f) / 2.0f;
-    case Easing::Linear:
-    default:
-        return t;
-    }
-}
-
 /// Grow/Shrink scale a page between the rect of the widget that opened it and the full canvas,
 /// instead of sliding a straight edge across it. Fade cross-fades the two whole-page snapshots
 /// that already exist (a page transition renders each page ONCE) by a plain alpha blend. No
@@ -95,9 +75,18 @@ struct WidgetAnim {
     /// size/position (looked up on the same page, expanded widgets, at animation start).
     std::string origin_widget;
     u32 ms{180};
+    /// Runtime 27: a right/left/top/bottom slide travels this many px instead of the box size,
+    /// fading in as it travels (0 = the box size, no fade, as before). The group's box grows by
+    /// dist on the side the widgets come from, so they stay unclipped (AnimGroupDrawBox).
+    u32 dist{0};
     Easing easing{Easing::EaseOut};
     bool has_box{false};
     std::array<s32, 4> box{};
+    /// Runtime 27: "box_alt", the group's box while the manifest's canvas_alt is the active
+    /// canvas, as a widget's rect_alt is its rect there. Unset: on that canvas the box grows to
+    /// hold every sized member's rect, so members a rect_alt moved out of it are not clipped
+    /// (AnimGroupBox).
+    std::optional<std::array<s32, 4>> box_alt;
 };
 
 /// One side of a "page_binds" rule -- what to switch to. Same shape and defaults as a
@@ -551,17 +540,23 @@ struct Widget {
     /// Image: degrees read from this published value, added to `rotate`.
     std::string rotate_bind;
     /// Image: scale x 1000 read from this published value (1000 = 1x), about `pivot`; a missing
-    /// value draws at 1x.
+    /// value draws at 1x. Runtime 27: a Label / Value / Button caption takes it too (clamped to
+    /// 0..16x; the glyphs are scaled about `pivot`, layout and taps stay at 1x).
     std::string scale_bind;
     /// Image: the rotate / scale centre, px from the rect's top-left; unset = the rect's centre.
+    /// Runtime 27: for a text widget unset = the middle of the drawn text.
     std::array<float, 2> pivot{0.0f, 0.0f};
     bool has_pivot{false};
     /// Image / Pips / Bar image: multiplies the texels (Pips: the lit pips' colour), replacing
-    /// `color` in that role. `tint_bind` picks tint_colors[value]; out of range = `tint` / `color`.
+    /// `color` in that role. Runtime 27: Label / Value / Button text: replaces `color` as the
+    /// text colour; Map: multiplies the base picture (markers, labels, pins, overlays untouched). `tint_bind` picks tint_colors[value]; out of range = `tint` / `color`.
     u32 tint{0xFFFFFFFFu};
     bool has_tint{false};
     std::string tint_bind;
     std::vector<u32> tint_colors;
+    /// Runtime 27: any widget with tint_colors: a fractional bound value blends the two
+    /// neighbouring colours per channel (alpha too) instead of truncating to an index.
+    bool tint_blend{false};
     /// Image / Bar image: how the picture fills the rect, and the 9-slice insets {l, t, r, b} in
     /// source px.
     ImageFill fill{ImageFill::Stretch};
@@ -669,6 +664,10 @@ struct Page {
     /// Runtime 17: controller focus order, widget ids (a repeat template's own "x_{i}" id stands
     /// for all its elements). Empty = geometric navigation over every tappable widget.
     std::vector<std::string> nav_order;
+    /// Runtime 27: page-level "anim_groups", in manifest order. Each entry's box picks its members
+    /// at parse time: every widget without its own "anim" whose rect lies inside the box gets the
+    /// entry as its anim (the first entry that holds it wins), so one entry moves many widgets.
+    std::vector<std::shared_ptr<const WidgetAnim>> anim_groups;
 };
 
 } // namespace Core::Mods
