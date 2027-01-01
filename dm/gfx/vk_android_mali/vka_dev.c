@@ -15,6 +15,7 @@
 #include "vka_sblk.h"
 #include "vk_android.h"   // PEANUTS: vka_guest_enabled
 #include "vka_auto.h"
+#include "../vk_android/vka_caphold.h"   // 3DECKER-NX: vka_cap_holds
 #include "vka_crumb.h"
 _Static_assert(VKA_DRV_QCOM == VK_DRIVER_ID_QUALCOMM_PROPRIETARY && VKA_DRV_TURNIP == VK_DRIVER_ID_MESA_TURNIP, "vka_auto.h driver IDs");
 
@@ -1650,6 +1651,7 @@ static double g_p90_sum; static uint64_t g_p90_n;
 // aiming at the current period (50 ms, or the 33.3 ms cap the auto floor had) sees that frame on target and never raises the clock. Aiming at the shortest period keeps the
 // clock where the game can step back up. DM_VK_GPU_FLOOR_PERIOD=<ms> (live; default 0 = the shortest period) sets it instead (33.3: the cap before 2026-11-05)
 _Atomic int64_t vka_period_min_ns;   // the shortest present period the game asked for (vka_perf.c vka_perf_frame); 0 = none yet
+_Atomic int64_t vka_period_now_ns;   // 3DECKER-NX: and the one it kept last, by the same rule (vka_cap_holds)
 // PEANUTS: a period no shorter than the active frame cap's (hle_fpslock.c dm_fps_cap_get, else the frame limit): the GPU floor's period here and the ADPF target (vka_perf.c), one rule
 int64_t vka_cap_period_clamp(int64_t ns) {
     int dm_fps_cap_get(void) __attribute__((weak)), nxhost_fps_limit_get(void) __attribute__((weak));
@@ -1665,6 +1667,12 @@ int64_t vka_floor_period_ns(void) {
     if (ms >= 4 && ms <= 200) return (int64_t)(ms * 1e6);
     int64_t m = atomic_load_explicit(&vka_period_min_ns, memory_order_relaxed), v = 16666667;
     return vka_cap_period_clamp(m >= 4000000 && m < v ? m : v);   // PEANUTS: (vka_cap_period_clamp)
+}
+// 3DECKER-NX: DM_VK_ADPF_CAP (live, default 1): whether a frame cap the player chose (hle_fpslock.c dm_fps_cap_chosen) holds the game below its own rate (vka_caphold.h); vka_perf.c span_pct
+int vka_cap_holds(void) {
+    int dm_fps_cap_chosen(void) __attribute__((weak));
+    if (!VKA_ENV("DM_VK_ADPF_CAP", 1) || !&dm_fps_cap_chosen || !dm_fps_cap_chosen()) return 0;
+    return vka_cap_held(vka_cap_period_clamp(0), atomic_load_explicit(&vka_period_min_ns, memory_order_relaxed), atomic_load_explicit(&vka_period_now_ns, memory_order_relaxed));
 }
 void vka_floor_span(uint64_t frame, uint64_t ns) {           // the completion thread: a submission of frame ended ns after the frame began
     unsigned k = frame % FSPAN;

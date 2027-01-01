@@ -169,7 +169,9 @@ int64_t vka_cap_period_clamp(int64_t ns);   // PEANUTS: the active frame cap's p
 // a light frame reads as the slack it has and the session can lower the clocks of the frame's CPU threads; 0 with no floor (DM_VK_GPU_FLOOR=0: Settings' Off, Battery saver).
 // Not measured on a phone. The Switch 2 engine made the same choice opt-in again (Keep GPU clock up, DM_VK_ADPF_SPAN_ANY) after it held the GPU clock higher in menus on an
 // Adreno 830 with the system driver (572 -> 986 MHz, s2 vka_perf.c): watch the GPU MHz of the pace line in menus. DM_VK_ADPF_SPAN=0 gives the old reports
-static int span_pct(void) { int vka_floor_on(void), vka_floor_adpf(void); return vkpace_span_pct(VKA_ENV("DM_VK_ADPF_SPAN", -1), VKA_ENV("DM_VK_POWER_SAVE", 0) > 0 ? vka_floor_on() : vka_floor_adpf()); }
+// 3DECKER-NX: unset, it is 100 as well while a frame cap the player chose holds the game below its own rate (vka_dev.c vka_cap_holds, DM_VK_ADPF_CAP): the target is then the cap's
+// whole period, and the session sees the time the cap leaves. Not measured here (the author of the idea: 10.2 -> 8.6 W at 30 fps, one game, an Adreno 840 tablet)
+static int span_pct(void) { int vka_floor_on(void), vka_floor_adpf(void), vka_cap_holds(void); return vkpace_span_pct(VKA_ENV("DM_VK_ADPF_SPAN", -1), (VKA_ENV("DM_VK_POWER_SAVE", 0) > 0 ? vka_floor_on() : vka_floor_adpf()) || vka_cap_holds()); }
 static int64_t span_target(double period_s, int pct) { (void)period_s; int64_t vka_floor_period_ns(void); return vka_floor_period_ns() * pct / 100; }
 uint64_t vka_floor_span_of(uint64_t f); uint64_t vka_frame_start_ns(uint64_t f); uint64_t now_ns(void);
 static void pace_tick(double period_s);
@@ -180,9 +182,10 @@ void vka_perf_frame(double period_s) {
         // had set the GPU floor's period for the rest of the session, so DM_VK_GPU_FLOOR_AUTO aimed at 8.3 ms in a game presenting every 16.7 ms (Super Mario Bros.
         // Wonder on the Thor, 2026-11-30); a game that steps between intervals holds each for far longer than 60 presents
         static int64_t cand; static int run;
-        extern _Atomic int64_t vka_period_min_ns; int64_t p = (int64_t)(period_s * 1e9), m = atomic_load_explicit(&vka_period_min_ns, memory_order_relaxed);
+        extern _Atomic int64_t vka_period_min_ns, vka_period_now_ns; int64_t p = (int64_t)(period_s * 1e9), m = atomic_load_explicit(&vka_period_min_ns, memory_order_relaxed);
         if (cand && p >= cand - cand / 50 && p <= cand + cand / 50) run++; else { cand = p; run = 1; }
         if (run >= 60 && (!m || cand < m)) atomic_store_explicit(&vka_period_min_ns, cand, memory_order_relaxed);
+        if (run >= 60) atomic_store_explicit(&vka_period_now_ns, cand, memory_order_relaxed);   // 3DECKER-NX: vka_cap_holds
     }
     if (!avail()) return;
     vka_perf_thread(0);

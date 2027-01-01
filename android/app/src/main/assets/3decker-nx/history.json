@@ -5087,6 +5087,23 @@
    "area": "controles"
   },
   {
+   "id": "2.1.3-tope-baja-relojes",
+   "version": "2.1.3",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si pones un límite de 30 fps, el juego ahora puede gastar menos batería y calentar menos: el teléfono sabe cuánto tiempo sobra en cada imagen y puede bajar la velocidad del procesador. Solo actúa con un límite que elijas tú. No lo hemos medido todavía en nuestros teléfonos.",
+    "pt": "Se você põe um limite de 30 fps, o jogo agora pode gastar menos bateria e esquentar menos: o celular sabe quanto tempo sobra em cada imagem e pode baixar a velocidade do processador. Só age com um limite escolhido por você. Ainda não medimos nos nossos celulares.",
+    "en": "If you set a 30 fps limit, the game can now use less battery and run cooler: the phone knows how much time is left in each picture and can lower the processor's speed. It only acts with a limit you chose yourself. Not measured on our phones yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.3-texturas-escritas-a-tiempo",
    "version": "2.1.3",
    "date": "-",
