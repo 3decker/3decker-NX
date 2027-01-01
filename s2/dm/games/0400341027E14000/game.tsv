@@ -38,5 +38,6 @@ remake_offer	older
 
 # ---- 3decker-NX ----
 option	DM_VK_CRUMBS	Note where the graphics stop	Writes down each step of the graphics chip, so a report can say what stopped it. A little slower. Restart the game to apply	restart	value=2
-# DM_VK_CRUMBS=2: the GPU writes a number before each dispatch and after each pass; after a lost device the log names the last one. Off unless the player turns it on.
-# See README.md, "the GPU hang in the opening".
+# DM_VK_CRUMBS=2: the GPU writes a number before each dispatch and after each pass; after a lost device the log names the last one. On by default while the cause of the hang is
+# not known (every report with a hang stops in the same scene); take both rows out when it is fixed. See README.md, "the GPU hang in the opening".
+recommend	any	option.DM_VK_CRUMBS=on
