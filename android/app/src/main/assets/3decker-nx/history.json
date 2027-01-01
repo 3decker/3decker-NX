@@ -5466,6 +5466,33 @@
    "area": "app"
   },
   {
+   "id": "2.1.8-demon-slayer-memoria-mali",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "0100309016E7A000",
+    "0100285016010000",
+    "01004B2016E7C000",
+    "010075101EF84000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Demon Slayer y Stray en teléfonos con GPU Mali: las texturas de color ahora se guardan comprimidas y deberían ocupar menos memoria. En Demon Slayer vale para teléfonos de 8 GB o menos, donde Android cerraba el juego al cargar después del menú. La app ya lo intentaba, pero con estos juegos no llegaba a hacerse. No hay que preparar nada otra vez. No lo hemos probado en un teléfono, y puede que con 8 GB todavía no alcance.",
+    "pt": "Demon Slayer e Stray em celulares com GPU Mali: as texturas de cor agora ficam guardadas comprimidas e devem ocupar menos memória. Em Demon Slayer vale para celulares de 8 GB ou menos, onde o Android fechava o jogo ao carregar depois do menu. O app já tentava fazer isso, mas com estes jogos não chegava a acontecer. Não é preciso preparar nada de novo. Ainda não testamos em um celular, e pode ser que 8 GB ainda não bastem.",
+    "en": "Demon Slayer and Stray on phones with a Mali GPU: colour textures are now kept compressed and should take less memory. In Demon Slayer this is for phones of 8 GB or less, where Android closed the game in the load after the menu. The app already tried this, but with these games it never happened. Nothing has to be prepared again. Not tested on a phone, and 8 GB may still not be enough."
+   },
+   "area": "gráficos",
+   "reports": [
+    7577,
+    7593,
+    7387
+   ]
+  },
+  {
    "id": "2.1.7-zelda-dos-acompanantes",
    "version": "2.1.7",
    "date": "2027-01-02",

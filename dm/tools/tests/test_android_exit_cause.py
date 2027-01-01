@@ -158,12 +158,24 @@ class Wiring(unittest.TestCase):
         sys.path.insert(0, str(REPO / 'dm/tools')); import log_digest
         src = (REPO / 'dm/gfx/vk_android_mali/vka_dev.c').read_text(encoding='utf-8')
         note = re.search(r'snprintf\(astc, sizeof astc, "([^"]+)"', src).group(1) % (900, 310, 1240)
+        left = re.search(r'snprintf\(lft, sizeof lft, "([^"]+)"', src).group(1) % (70, 10, 45, 15, 0)
         line = re.search(r'VLOG\("(memory: placed pools [^"]+)"', src).group(1)
         self.assertIn('char astc[96] = "";', src)
-        for n in ('', note):
-            t = '[dm] [vk] ' + line % (914, 1200, 4200, n, 0, 80, 5, 2194)
+        for n, m in (('', ''), (note, left), (note, '')):
+            t = '[dm] [vk] ' + line % (914, 1200, 4200, n, m, 0, 80, 5, 2194)
             self.assertEqual(log_digest.VKMEM_RX.match(t).group(1), '2194', t)
         self.assertIn('images 1200 MiB (4200; 900 textures as ASTC: 310 MiB instead of 1240 since the start), sparse', t)
+
+    def test_streamed_textures_are_packed_too(self):
+        """Unreal Engine 4 marks every texture it streams SPARSE in ordinary pools: the engine asks vka_astcpick.h, which takes them (dm/host/tests/t_android_mali_astcpick.c)"""
+        mali = REPO / 'dm/gfx/vk_android_mali'
+        tex, ex = ((mali / f).read_text(encoding='utf-8') for f in ('vka_tex.c', 'vka_exec.c'))
+        body = tex[tex.index('int vka_astc_eligible('):]; body = body[:body.index('\n}')]
+        self.assertIn('!t->pool ? 0 : pool_sparse(t->pool) ? 2 : 1', body)
+        self.assertNotIn('NVN_TEXTURE_FLAGS_SPARSE', body)
+        demote = tex[tex.index('static int vka_tex_demote_astc_locked(vka_img *im, VkCommandBuffer cb) {'):]
+        self.assertRegex(demote[:demote.index('if (!n) return 0;')], r't_astc_off = 1;[^\n]*\n\s+vka_img \*n = img_create\(&t, &uf, im->base\);\n\s+t_astc_off = 0;')
+        self.assertIn('vka_astc_copy_axis_ok(c->sr.xoffset, c->dr.xoffset, c->sr.width, aw, bw)', ex)
 
     def test_the_players_own_lines_win(self):
         """The level's lines are among the launcher's own, which start() and the readiness check put before Advanced, env.txt and the game's lines"""

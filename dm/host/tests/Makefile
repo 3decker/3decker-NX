@@ -119,6 +119,7 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_android_mali_bcbands   # 3DECKER-NX: DM_VK_MALI_BC_BANDS
 	$(B)/t_android_mali_ahbplan
 	$(B)/t_android_mali_astcmode
+	$(B)/t_android_mali_astcpick   # 3DECKER-NX: DM_VK_MALI_TEX_OUTPUT
 	$(B)/t_android_vprange
 	$(B)/t_android_linger   # PEANUTS
 	$(B)/t_android_poolread
@@ -893,6 +894,10 @@ $(B)/t_android_mali_tbufssbo: t_android_mali_tbufssbo.c ../../gfx/vk_android_mal
 run: $(B)/t_android_mali_astcmode
 $(B)/t_android_mali_astcmode: t_android_mali_astcmode.c ../../gfx/vk_android_mali/vka_astcmode.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -I.. -o $@ t_android_mali_astcmode.c
+# 3DECKER-NX: the Mali replay's DM_VK_MALI_TEX_OUTPUT (vk_android_mali/vka_astcpick.h)
+run: $(B)/t_android_mali_astcpick
+$(B)/t_android_mali_astcpick: t_android_mali_astcpick.c ../../gfx/vk_android_mali/vka_astcpick.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -I.. -o $@ t_android_mali_astcpick.c
 # 3DECKER-NX: the Mali copy mode's list of copied ranges, its invalidation by binary search (vk_android_mali/vka_ivlist.h)
 run: $(B)/t_android_mali_ivlist
 $(B)/t_android_mali_ivlist: t_android_mali_ivlist.c ../../gfx/vk_android_mali/vka_ivlist.h | $(B)
