@@ -19,14 +19,18 @@ this integration.
 
 ## 3decker-NX: why the phone's preparation stops (reports #112, #128)
 
-Two gaps of this app's split, found from the code (no dump here, no phone run):
+Two gaps of this app's split, found from the code. The first is proven closed on a PC with the
+real game (1.0.3); no phone has run a preparation since.
 
 - **EASF keys.** `eabig.key_for` only knew FIFA 18's way (the key name compared in
   `main`'s code, then the key loaded by `adrp`/`add`/`ldp`). This game keeps a key
   registry in `main`'s data (`{name[8], key[16]}`, as the other app's reader below
   reads it), so every EASF member was left out without a red line and the split
   read no shader ("no shaders found"). The split now also tries the registry, in
-  every `main` of the split; still unproven on this game.
+  every `main` of the split. **Proven on a PC:** given the real 1.0.3 `main` and
+  `datax.big`, this app's split opens the archive and finds all 386 shaders (187
+  vertex, 187 pixel, 12 compute), the same keys as the profile's map, and the same
+  12 compute rows as `shader_facts.tsv`. The game's other files were not scanned.
 - **Foreign tables.** `shader_map.tsv`, `shader_pairs.tsv` and `shader_facts.tsv`
   were made by another app's reader: its sources are named
   `datax.big#…#x.fxo#NXSHADER@<program offset>`, this app's split names them
@@ -34,10 +38,16 @@ Two gaps of this app's split, found from the code (no dump here, no phone run):
   order. The phone compares the split's map with the profile's byte for byte
   (`PackService.splitMatchesProfile`), so even with every key found it says the
   shaders differ; **Try anyway** builds by key (`vk_android_build.py` reads each
-  record where its hash is), which should work if the keys match.
-- **Needed to close it:** a full split of a real dump by this app (phone or PC
-  prep tool) to regenerate the three tables, and a player's preparation log
-  (`split.log`: the `shaders:` total and any `EA BIG4` red line).
+  record where its hash is). The keys do match; on the PC the three texture
+  compression programs were found that way and built.
+- **The pairs are placeholders.** `shader_pairs.tsv` pairs all 187 vertex shaders
+  with one pixel shader, `02272ae66bc21088` (the "cover pairs" below). This app's
+  split pairs each with the pixel shader of its own `.fxo`: 186 of the 187 differ.
+  What that changes in the picture is not known.
+- **Needed to close it:** a split of the whole game by this app to regenerate the
+  three tables, which players who already prepared it may have to follow with a new
+  preparation, and a player's preparation log (`split.log`: the `shaders:` total
+  and any `EA BIG4` red line).
 
 ## 3decker-NX: the crash after the controller setup (resolved)
 
