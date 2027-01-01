@@ -14,4 +14,6 @@ A key is the hash of a compiled shader, and these three are keys of [Hyrule Warr
 
 - The other 4 of the 7 were not seen in a log of this game. If it does not compile them, Build may stop and say how many are missing.
 - A pack of an app before 2.1.3 lacks them: its cover offers the update (`remake_before`).
-- The logs also say that 29 shaders of the game's files are missing from the library; which ones and why is not known.
+- The logs also say that 29 shaders of the game's files are missing from the library: the same 29 in every report (the first is `03c02408ea518259`, a pixel shader of `LINKDATA_A.BIN`). Why is not known.
+- **2027-01-01, reports 7661 and 7550 (Mali-G610), not run on a phone.** Build saved 25 programs at the game's start, six of the 7 rows among them, and the library took only the rows. `glslc_keep_all` takes the others too. Report 7550's black screen names three shaders of no map (`25d69b30d81e08cf`, `775fc78823e1a99a`, `0fb073a9378c6113`), which are probably of those programs.
+- Build stopped at "30 shaders still missing" at every Retry: it counted the 29 of the files, which no start can give. It now ends as ready and says how many are missing.

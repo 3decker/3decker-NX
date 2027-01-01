@@ -48,7 +48,9 @@ import java.io.*;
 public final class RuntimeShaderMapTest {
     public static void main(String[] args) throws Exception {
         try {
-            if (args.length == 6 && args[0].equals("still-missing")) System.out.println(RuntimeShaderMap.stillMissing(Integer.parseInt(args[1]), Integer.parseInt(args[2]), Integer.parseInt(args[3]), Integer.parseInt(args[4]), Integer.parseInt(args[5])));   // PEANUTS
+            if (args.length == 5 && args[0].equals("still-missing")) System.out.println(RuntimeShaderMap.stillMissing(Integer.parseInt(args[1]), Integer.parseInt(args[2]), Integer.parseInt(args[3]), Integer.parseInt(args[4])));   // PEANUTS
+            else if (args.length == 6 && args[0].equals("nothing-to-add")) System.out.println(RuntimeShaderMap.nothingToAdd(Boolean.parseBoolean(args[1]), Integer.parseInt(args[2]), Integer.parseInt(args[3]), Long.parseLong(args[4]), Long.parseLong(args[5])));   // 3DECKER-NX
+            else if (args.length == 3 && args[2].equals("keeps-all")) System.out.println(RuntimeShaderMap.keepsAll(new FileInputStream(args[0]), args[1]));   // 3DECKER-NX
             else if (args.length == 2 && args[1].equals("capture-ms")) System.out.println(RuntimeShaderMap.captureMs(args[0]));
             else if (args.length == 3 && args[2].equals("glslc-outputs")) System.out.println(RuntimeShaderMap.glslcOutputs(new FileInputStream(args[0]), args[1]) + " " + RuntimeShaderMap.compilesAtStart(new File(args[0]).getParentFile()));   // 3DECKER-NX
             else if (args.length == 4 && args[0].equals("settled")) System.out.println(RuntimeShaderMap.settled(Integer.parseInt(args[1]), Integer.parseInt(args[2]), Long.parseLong(args[3])));   // 3DECKER-NX
@@ -105,21 +107,44 @@ public final class RuntimeShaderMapTest {
                            check=True, capture_output=True, text=True)
         return r.stdout.strip()
 
-    def still_missing(self, need, before, have, left, runtime_left):   # PEANUTS
-        r = javarun.run(['java', '-cp', str(self.root), 'dev.peanuts.build.RuntimeShaderMapTest', 'still-missing', *map(str, (need, before, have, left, runtime_left))],
+    def still_missing(self, before, have, runtime_left, in_pack=2000):   # PEANUTS
+        r = javarun.run(['java', '-cp', str(self.root), 'dev.peanuts.build.RuntimeShaderMapTest', 'still-missing', *map(str, (before, have, runtime_left, in_pack))],
                            check=True, capture_output=True, text=True)
         return int(r.stdout.strip())
 
     def test_still_missing_after_the_capture(self):   # PEANUTS: issue #1764
         """BuildService.stepRuntimeShaders after the capture start: the count to stop the build for, 0 to keep the pack"""
-        self.assertEqual(self.still_missing(31, 0, 31, 0, 0), 0, 'every shader captured')
-        self.assertEqual(self.still_missing(31, 0, 28, 3, 3), 0, 'ASTLIBRA Revision: 28 of 31 in the 150 s, its presses do not lead to the other 3')
-        self.assertEqual(self.still_missing(3, 28, 28, 3, 3), 0, 'its Retry: the folder holds the 28, so no game is started')
-        self.assertEqual(self.still_missing(9, 0, 1, 8, 8), 8, 'a start cut short (Fire Emblem: Three Houses has nine at boot): a Retry starts the game again')
-        self.assertEqual(self.still_missing(31, 0, 5, 31, 31), 31, 'captures the second run did not take')
-        self.assertEqual(self.still_missing(135, 0, 9, 100, 0), 0, 'shaders not made at run time after a capture that made a difference: kept, as before')
-        self.assertEqual(self.still_missing(135, 135, 135, 135, 0), 0, 'or with the files of an earlier build, as before')
-        self.assertEqual(self.still_missing(135, 0, 9, 135, 0), 135, 'and stopped when it made none, as before')
+        self.assertEqual(self.still_missing(0, 31, 0), 0, 'every shader captured')
+        self.assertEqual(self.still_missing(0, 28, 3), 0, 'ASTLIBRA Revision: 28 of 31 in the 150 s, its presses do not lead to the other 3')
+        self.assertEqual(self.still_missing(28, 28, 3), 0, 'its Retry: the folder holds the 28, so no game is started')
+        self.assertEqual(self.still_missing(0, 1, 8), 8, 'a start cut short (Fire Emblem: Three Houses has nine at boot): a Retry starts the game again')
+        self.assertEqual(self.still_missing(1, 1, 8), 0, '3DECKER-NX: that start got no more than the first: the game plays without them')
+        self.assertEqual(self.still_missing(1, 3, 6), 6, 'it got more: once more')
+        self.assertEqual(self.still_missing(1, 1, 42, 1), 42, 'a pack that lacks more than it has draws nothing (The Binding of Isaac: every shader is made at boot)')
+        self.assertEqual(self.still_missing(0, 5, 31), 31, 'captures the second run did not take')
+        self.assertEqual(self.still_missing(25, 25, 1), 0, '3DECKER-NX: A.O.T. 2 (#7661): 25 files, one of its list not among them; its 29 file shaders are not counted')
+
+    def test_a_pack_made_with_every_capture(self):   # 3DECKER-NX
+        def done(*a): return javarun.run(['java', '-cp', str(self.root), 'dev.peanuts.build.RuntimeShaderMapTest', 'nothing-to-add', *map(str, a)], check=True, capture_output=True, text=True).stdout.strip()
+        for args, want in ((('true', 25, 1, 100, 200), 'true'), (('false', 25, 1, 100, 200), 'false'), (('true', 25, 1, 300, 200), 'false'), (('true', 1, 8, 100, 200), 'false'), (('true', 0, 0, 0, 200), 'false')):
+            self.assertEqual(done(*args), want, args)
+
+    def test_a_profile_that_keeps_every_program(self):   # 3DECKER-NX
+        aot = '0100F6C00641C000'
+        for title, text, want in ((aot, (REPO / f'dm/games/{aot}/game.tsv').read_text(encoding='utf-8'), 'true'), (aot, 'title_id\t' + aot + '\n', 'false'), (aot, 'glslc_keep_all\t0\n', 'false')):
+            archive = self.root / 'keeps.zip'
+            with zipfile.ZipFile(archive, 'w') as z: z.writestr(f'dm/games/{title}/game.tsv', text)
+            r = javarun.run(['java', '-cp', str(self.root), 'dev.peanuts.build.RuntimeShaderMapTest', str(archive), title, 'keeps-all'], check=True, capture_output=True, text=True)
+            self.assertEqual(r.stdout.strip(), want)
+
+    def test_the_build_does_not_start_the_game_for_the_files_shaders(self):   # 3DECKER-NX: the order of BuildService.stepRuntimeShaders
+        src = (REPO / 'android/app/src/main/java/dev/peanuts/build/BuildService.java').read_text(encoding='utf-8')
+        step = src[src.index('    private File stepRuntimeShaders('):src.index('    private File stepFirstCapture(')]
+        self.assertLess(step.index('if (runtimeNeed <= 0 && !join || done && !join) {'), step.index('.capture('))
+        self.assertIn('boolean enough = join && done || new RuntimeShaders(this).capture(', step)
+        self.assertEqual(step.count('notInFiles(r, work, '), 2, 'a kept pack says what it lacks')
+        self.assertIn('notCaptured = notInFiles = 0;', src)
+        self.assertIn('of its shaders were not found in its game files. If its screen stays black, please send a report.', src)
 
     def test_glslc_outputs(self):   # 3DECKER-NX: a profile without tables whose game compiles its shaders at its start
         def run(*args): return javarun.run(['java', '-cp', str(self.root), 'dev.peanuts.build.RuntimeShaderMapTest', *args], check=True, capture_output=True, text=True).stdout.strip()

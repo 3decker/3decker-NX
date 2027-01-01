@@ -106,6 +106,27 @@ final class RuntimeShaders {
         catch (IOException e) { return false; }
     }
 
+    /** 3DECKER-NX: RuntimeShaderMap.keepsAll, false for an APK without the profile */
+    static boolean keepsAll(Context c, String titleId) {
+        try { return RuntimeShaderMap.keepsAll(Kits.tables(c, titleId), titleId); }
+        catch (IOException e) { Log.w(TAG, "capture: no glslc_keep_all for " + titleId + " (" + e.getMessage() + ")"); return false; }
+    }
+
+    /** 3DECKER-NX: the shaders of the game files that the pack lacks, by this app's list; 0 when it cannot be told */
+    static int missingFromFiles(Context c, String titleId, File pack) {
+        File library = new File(pack, "shaders/v-" + dev.nxnative.android.BuildConfig.NX_DMSH_VK_CHAIN + "/dmsh_vk.lib");
+        try { return RuntimeShaderMap.missingStatic(Kits.tables(c, titleId), titleId, library, RuntimeShaderMap.playDir(c.getExternalFilesDir(null), titleId)); }
+        catch (IOException e) { Log.w(TAG, "capture: the shaders of the files of " + titleId + " (" + e.getMessage() + ")"); return 0; }
+    }
+
+    /** 3DECKER-NX: RuntimeShaderMap.nothingToAdd for this job and its pack */
+    static boolean nothingToAdd(File work, File jobFile, File pack, int runtimeLeft) {
+        long newest = 0;
+        File[] l = captureDir(work).listFiles((d, n) -> n.endsWith(".glslc"));
+        if (l != null) for (File f : l) newest = Math.max(newest, f.lastModified());
+        return RuntimeShaderMap.nothingToAdd(fed(work, jobFile), captured(captureDir(work)), runtimeLeft, newest, new File(pack, "pack.tsv").lastModified());
+    }
+
     static File captureDir(File work) { return new File(work, "glslc_capture"); }
 
     static int captured(File dir) {

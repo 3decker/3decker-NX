@@ -160,17 +160,37 @@ public final class RuntimeShaderMap {
 
     // PEANUTS begin: shaders still missing after Build's capture start (issue #1764)
     /**
-     * After Build's capture start and the job's second run (BuildService.stepRuntimeShaders): how many shaders to stop the build for, 0 to keep the pack. need: the count
-     * missing before the capture; before: the capture files an earlier build had made; have: the files there now; left: the job's missing count after the second run;
-     * runtimeLeft: the map's run-time shaders the pack still lacks.
+     * After Build's capture start and the job's second run (BuildService.stepRuntimeShaders): how many shaders to stop the build for, 0 to keep the pack. before: the
+     * capture files an earlier build had made; have: the files there now; runtimeLeft: the map's run-time shaders the pack still lacks; inPack: the shaders it has.
      * Run-time shaders: kept when the folder holds at least as many files as are missing. RuntimeShaders.capture starts no game then, so a Retry could not get further;
      * the missing ones are compiled where the profile's capture_keys do not lead (ASTLIBRA Revision: 28 of its 31 in the 150 s, every time), and the host skips their draws. With
-     * fewer files a Retry does start the game again (a start cut short: one of Fire Emblem: Three Houses' nine boot shaders), so the build stops.
-     * Others (not made at run time: Mario Kart 8 Deluxe's 135 of another version): kept after a capture that made a difference, or whose files were there before
+     * fewer files a Retry does start the game again (a start cut short: one of Fire Emblem: Three Houses' nine boot shaders), so the build stops; but not when that
+     * start got no more than the one before it, and the pack has more shaders than it lacks.
+     * 3DECKER-NX: the shaders of the game files that are not there (Mario Kart 8 Deluxe's 135 of another version) never stop it: no start of the game can give them. They
+     * were counted with the others, and A.O.T. 2 (29 of them) never got ready once its first build was cut short: 30 missing, 25 files, at every Retry (#7661)
      */
-    static int stillMissing(int need, int before, int have, int left, int runtimeLeft) {
-        if (runtimeLeft > have) return runtimeLeft;
-        return left > 0 && left >= need && before < need ? left : 0;
+    static int stillMissing(int before, int have, int runtimeLeft, int inPack) {
+        if (runtimeLeft <= have || before > 0 && have <= before && inPack > runtimeLeft) return 0;
+        return runtimeLeft;
+    }
+
+    /**
+     * 3DECKER-NX: whether a finished pack that lacks runtimeLeft run-time shaders was already made with every capture there is (fed: its split read the folder; newest and
+     * packed: the wall-clock times of the last capture file and of the pack), so that neither another start nor another run of the job could add one
+     */
+    static boolean nothingToAdd(boolean fed, int have, int runtimeLeft, long newest, long packed) { return fed && have > 0 && have >= runtimeLeft && newest <= packed; }
+
+    /** 3DECKER-NX: the profile's glslc_keep_all row (game.tsv): the library also takes the programs the game compiled at its start that its map does not name (ShaderLibs.addsRuntime) */
+    static boolean keepsAll(InputStream tools, String titleId) throws IOException {
+        try (ZipInputStream zip = new ZipInputStream(tools)) {
+            for (ZipEntry e; (e = zip.getNextEntry()) != null; ) {
+                if (!e.getName().equals("dm/games/" + titleId + "/game.tsv")) continue;
+                BufferedReader r = new BufferedReader(new InputStreamReader(zip, StandardCharsets.UTF_8));
+                for (String line; (line = r.readLine()) != null; ) if (line.trim().equals("glslc_keep_all\t1")) return true;
+                return false;
+            }
+        }
+        return false;
     }
     // PEANUTS end
 
