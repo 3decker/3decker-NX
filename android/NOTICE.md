@@ -207,7 +207,7 @@ and [RadialGamePad](https://github.com/Swordfish90/RadialGamePad) 2.0.0 by Filip
 
 **Nintendo DS** <!-- 3DECKER-NX --> (`android/ndslib`, built from source by `android/ndslib/build_nds.ps1` at the commits its README pins) runs on
 [melonDS DS](https://github.com/JesseTG/melonds-ds) 1.4.0 by Jesse Talavera-Greenberg and contributors, GPL-3.0-or-later, a libretro core around [melonDS](https://melonds.kuribo64.net)
-by the melonDS team (GPL-3.0-or-later; JesseTG's fork at the commit pinned), on the same LibretroDroid and RadialGamePad. Inside it: Teakra (MIT), FatFs
+by the melonDS team (GPL-3.0-or-later; JesseTG's fork at the commit pinned, with `android/ndslib/patches/melonds-fixes.patch`: melonDS's own later 497aa6cdd2, by Kuratius), on the same LibretroDroid and RadialGamePad. Inside it: Teakra (MIT), FatFs
 (BSD-1-Clause style), tiny-AES-c (Unlicense), code from Dolphin (GPL-2.0-or-later), the FreeBIOS replacement BIOS by Gilead Kutnick (BSD-2-Clause), {fmt} (MIT),
 GLM (MIT), pntr (Zlib), yamc (MIT), span-lite (BSL-1.0), libslirp (BSD-3-Clause), date (MIT), zlib (Zlib) and libretro-common (MIT). Their texts are in one file,
 `assets/licenses/melondsds-LICENSE.txt`, which melonDS DS's own build writes from those projects' license files.

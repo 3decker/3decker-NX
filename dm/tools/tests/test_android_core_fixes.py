@@ -177,5 +177,47 @@ class Ppsspp(Core, unittest.TestCase):
         for name, part in files(self.patch).items():
             self.assertFalse([l for l in lines(part, '+') + lines(part, '-') if re.search(r'\bDo\(p|DoState|p\.Section', l)], name)
 
+class MelonDs(Core, unittest.TestCase):
+    lib, script, patch, src = 'ndslib', 'build_nds.ps1', 'ndslib/patches/melonds-fixes.patch', 'melonds-src'
+
+    def test_two_lines(self):
+        f = files(self.patch)
+        self.assertEqual(list(f), ['src/NDS.cpp'])
+        self.assertEqual(lines(f['src/NDS.cpp'], '-'), ['u32 prod = 0;', 'prod = (res << 1) + 1;'])
+        self.assertEqual(lines(f['src/NDS.cpp'], '+'), ['u64 prod = 0;', 'prod = ((u64)res << 1) + 1;'])
+
+    def test_roots(self):
+        """The function itself against the exact root, over small numbers, every power of two and the largest"""
+        def run(fixed):
+            return self.run_cpp(HARNESS_DS.replace('@BODY@', self.function('src/NDS.cpp', 'void NDS::SqrtDone(', fixed)))
+        self.assertEqual(run(True), ['wrong32', '0', 'wrong64', '0'])
+        before = run(False)
+        self.assertEqual(before[:3], ['wrong32', '0', 'wrong64'])
+        self.assertGreater(int(before[3]), 0)
+
+
+HARNESS_DS = r"""
+#include <cstdint>
+#include <cstdio>
+#include <cstring>
+typedef uint32_t u32; typedef uint64_t u64;
+struct NDS { u32 SqrtCnt; alignas(8) u32 SqrtVal[2]; u32 SqrtRes; void SqrtDone(u32); };
+@BODY@
+static int wrong(NDS& n, u64 v, u32 mode)
+{
+    memcpy(n.SqrtVal, &v, 8); n.SqrtCnt = 0x8000 | mode; n.SqrtDone(0);
+    u64 x = mode ? v : (u32)v, r = n.SqrtRes;
+    bool ok = r * r <= x && (r == 0xFFFFFFFFu || (r + 1) * (r + 1) > x);
+    return !ok || (n.SqrtCnt & 0x8000);
+}
+int main()
+{
+    static NDS n; int a = 0, b = 0;
+    for (int i = 0; i < 64; i++) for (int d = -3; d <= 3; d++) { u64 v = (1ull << i) + d; a += wrong(n, v, 0); b += wrong(n, v, 1); }
+    for (u64 v = 0; v < 5000; v++) { a += wrong(n, v, 0); b += wrong(n, v, 1) + wrong(n, ~v, 1); }
+    printf("wrong32 %d wrong64 %d", a, b);
+}
+"""
+
 if __name__ == '__main__':
     unittest.main()

@@ -51,6 +51,19 @@ foreach ($p in $pins) {
     if ($head -ne $p.Commit) { throw "$d is at $head, not the pinned $($p.Commit) ($($p.Ref))" }
 }
 
+# melonDS's own later fixes (patches/melonds-fixes.patch; README.md, "Later fixes"). A checkout with an older copy of the patch is put back first; .tdx-patch records
+# which. The checkouts follow Git's line ends and the patch has LF: --ignore-whitespace
+$core = Join-Path $Src 'deps\melonds-src'
+$fixes = Join-Path $here 'patches\melonds-fixes.patch'
+$stamp = Join-Path $core '.tdx-patch'
+$want = (Get-FileHash $fixes -Algorithm SHA256).Hash
+if (-not (Test-Path $stamp) -or (Get-Content $stamp -Raw).Trim() -ne $want) {
+    git -C $core checkout -q -- .
+    git -C $core apply --whitespace=nowarn --ignore-whitespace $fixes
+    if ($LASTEXITCODE -ne 0) { throw 'melonDS''s later fixes do not apply' }
+    Set-Content -Path $stamp -Value $want -Encoding ascii
+}
+
 # 1. The melonDS DS libretro core, its own CMake, arm64-v8a, 16 KB pages. Software 3D renderer (LibretroDroid gives a core OpenGL ES, melonDS's renderer
 #    needs desktop OpenGL), its ARM64 JIT, no tests. Networking stays built in (v1.4.0 does not build without it); the game screen turns it off
 $mds = Join-Path $Src 'melonds-ds'

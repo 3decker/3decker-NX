@@ -1,0 +1,9 @@
+games	-
+area	consolas
+kind	arreglo
+status	en prueba
+tier	todas
+es	Corregida una cuenta de Nintendo DS: la raíz cuadrada de números muy grandes salía mal, y un juego que la use podía calcular mal posiciones o distancias. No lo hemos probado en un teléfono.
+pt	Corrigida uma conta do Nintendo DS: a raiz quadrada de números muito grandes saía errada, e um jogo que a use podia calcular mal posições ou distâncias. Ainda não testamos em um celular.
+en	Fixed a Nintendo DS sum: the square root of very large numbers came out wrong, so a game using it could get positions or distances wrong. Not tested on a phone yet.
+source	melonDS 497aa6cdd2 (GPL-3.0-or-later); needs a rebuilt Nintendo DS library
