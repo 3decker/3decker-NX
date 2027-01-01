@@ -7069,3 +7069,5 @@ It unpacks to more than {} GB, more than a mod should need. What had been unpack
 Could not extract the zip: It unpacks to more than {} GB, more than a mod should need. What had been unpacked was deleted. Download the mod again from its own page, or unpack it on a computer and add only the mod's folder.	zip을 풀 수 없었어요: 압축을 풀면 {} GB보다 커요. MOD치고는 너무 커요. 압축을 푼 파일은 삭제했어요. MOD 페이지에서 다시 다운로드하거나, 컴퓨터에서 압축을 풀고 MOD 폴더만 추가하세요.
 There is not enough free space to unpack it. What had been unpacked was deleted. Free up space and try again.	압축을 풀 공간이 부족해요. 압축을 푼 파일은 삭제했어요. 공간을 비우고 다시 시도하세요.
 Could not extract the zip: There is not enough free space to unpack it. What had been unpacked was deleted. Free up space and try again.	zip을 풀 수 없었어요: 압축을 풀 공간이 부족해요. 압축을 푼 파일은 삭제했어요. 공간을 비우고 다시 시도하세요.
+Only on its page, as its author asks	제작자의 요청에 따라 해당 페이지에서만
+The author of this mod asks apps not to download it. Download it on its page, then add the zip with “A file”.	이 MOD의 제작자는 앱이 다운로드하지 않기를 원해요. 해당 페이지에서 다운로드한 뒤 '파일'로 zip을 추가하세요.

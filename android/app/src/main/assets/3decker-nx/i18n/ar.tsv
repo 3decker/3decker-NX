@@ -7066,3 +7066,5 @@ It unpacks to more than {} GB, more than a mod should need. What had been unpack
 Could not extract the zip: It unpacks to more than {} GB, more than a mod should need. What had been unpacked was deleted. Download the mod again from its own page, or unpack it on a computer and add only the mod's folder.	تعذر استخراج ملف zip: يشغل بعد الاستخراج أكثر من {} GB، وهو أكثر مما ينبغي لتعديل. حُذف ما استُخرج. نزّل التعديل مجددًا من صفحته، أو استخرجه على حاسوب وأضف مجلد التعديل فقط.
 There is not enough free space to unpack it. What had been unpacked was deleted. Free up space and try again.	المساحة الحرة لا تكفي لاستخراجه. حُذف ما استُخرج. أفرغ مساحة وحاول مجددًا.
 Could not extract the zip: There is not enough free space to unpack it. What had been unpacked was deleted. Free up space and try again.	تعذر استخراج ملف zip: المساحة الحرة لا تكفي لاستخراجه. حُذف ما استُخرج. أفرغ مساحة وحاول مجددًا.
+Only on its page, as its author asks	على صفحته فقط، كما طلب صاحبه
+The author of this mod asks apps not to download it. Download it on its page, then add the zip with “A file”.	يطلب صاحب هذا التعديل ألا تنزله التطبيقات. نزّله من صفحته، ثم أضف ملف zip عبر «ملف».

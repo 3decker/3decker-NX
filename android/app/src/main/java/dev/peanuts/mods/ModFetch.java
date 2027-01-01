@@ -50,8 +50,8 @@ public final class ModFetch {
         Root(String path) { this.path = path; }
     }
 
-    /** What a file's contents are to this game */
-    public enum Use { OK, ARCHIVE, CODE, OTHER_GAME, NOTHING }
+    /** What a file's contents are to this game; DECLINED: its author asks apps not to download it ({@link #declines}) */
+    public enum Use { OK, DECLINED, ARCHIVE, CODE, OTHER_GAME, NOTHING }
 
     public static final class Judged {
         public Use use = Use.NOTHING;
@@ -71,6 +71,8 @@ public final class ModFetch {
         public final String name, author, kind, page;
         public final List<Download> files = new ArrayList<>();
         Mod(String name, String author, String kind, String page) { this.name = name; this.author = author; this.kind = kind; this.page = page; }
+        /** 3DECKER-NX: nothing of it is for apps to download, as its author asks: its page only */
+        public boolean declined() { for (Download d : files) if (d.judged.use == Use.DECLINED) return usable().isEmpty(); return false; }
         /** The files that can be installed here */
         public List<Download> usable() { List<Download> l = new ArrayList<>(); for (Download d : files) if (d.judged.use == Use.OK) l.add(d); return l; }
     }
@@ -184,7 +186,7 @@ public final class ModFetch {
                 Mod m;
                 try { m = f.get(); } catch (java.util.concurrent.ExecutionException e) { failed++; continue; } catch (InterruptedException e) { throw new IOException("stopped"); }
                 boolean show = false;
-                for (Download d : m.files) { show |= d.judged.use == Use.OK || d.judged.use == Use.ARCHIVE; }
+                for (Download d : m.files) { show |= d.judged.use == Use.OK || d.judged.use == Use.ARCHIVE || d.judged.use == Use.DECLINED; }
                 if (show) p.mods.add(m);
                 else for (Download d : m.files) if (d.judged.use == Use.CODE) { p.code++; break; }
             }
@@ -211,8 +213,26 @@ public final class ModFetch {
         return m;
     }
 
-    /** What the paths of a download are to this game */
+    /**
+     * 3DECKER-NX: a file named .disable_gb1click anywhere in a download is its author's request that no app installs it, GameBanana's rule for installers
+     * (its wiki page "1-Click Mod Installers"). With "_" and a name after it, it is for that app alone: another app's is not for this one
+     */
+    static boolean declines(List<String> paths) {
+        for (String raw : paths) {
+            String p = raw.trim().replace('\\', '/').toLowerCase(Locale.ROOT), name = p.substring(p.lastIndexOf('/') + 1);
+            if (name.equals(".disable_gb1click") || name.startsWith(".disable_gb1click_3decker")) return true;
+        }
+        return false;
+    }
+
+    /** What a download is to this game, by its paths */
     static Judged judge(List<String> paths, String titleId, boolean zip) {
+        Judged j = contents(paths, titleId, zip);
+        if ((j.use == Use.OK || j.use == Use.ARCHIVE) && declines(paths)) j.use = Use.DECLINED;
+        return j;
+    }
+
+    private static Judged contents(List<String> paths, String titleId, boolean zip) {
         Judged j = new Judged();
         boolean s2 = titleId.toUpperCase(Locale.ROOT).startsWith("04"), patches = false, other = false, atmosphere = false, addOn = false;
         Map<String, Root> roots = new LinkedHashMap<>();
@@ -265,6 +285,7 @@ public final class ModFetch {
 
     /** The file to a zip of the cache that {@link dev.peanuts.settings.ModsSection#installPicked} takes; root: the folder taken out of it, null for the zip as it is */
     public static void download(Download d, Root root, File to, CheatFetch.Step step) throws IOException {
+        if (d.judged.use != Use.OK) throw new IOException("not for apps to download");
         CheatFetch.download(d.url, to, step);
         if (d.md5.matches("[0-9a-fA-F]{32}") && !d.md5.equalsIgnoreCase(md5(to))) { to.delete(); throw new IOException("the file arrived damaged"); }
         if (root == null) return;

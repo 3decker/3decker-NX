@@ -170,7 +170,7 @@ public final class CheatImportUi {
             for (int i = 0; i < names.length; i++) {
                 ModFetch.Mod m = all.get(i);
                 List<ModFetch.Download> ok = m.usable();
-                names[i] = android.text.TextUtils.concat(m.name, "\n", PUi.joined(m.author, ok.isEmpty() ? "7z or RAR, only on its page" : size(a, ok.get(0).size)));
+                names[i] = android.text.TextUtils.concat(m.name, "\n", PUi.joined(m.author, m.declined() ? "Only on its page, as its author asks" : ok.isEmpty() ? "7z or RAR, only on its page" : size(a, ok.get(0).size)));
             }
             AlertDialog.Builder b = new Sheet(a).setTitle("Mods from GameBanana")
                     .setNegativeButton("Cancel", null).setNeutralButton("Search", (x, w) -> search(a, g, id[0]));
@@ -218,7 +218,7 @@ public final class CheatImportUi {
             }
         }
         if (files.isEmpty()) {
-            AlertDialog d = new Sheet(a).setTitle(m.name).setMessage("This mod comes as 7z or RAR, which the app cannot open. Download it on its page, make a zip of it, and add the zip with “A file”.").setNegativeButton("Cancel", null)
+            AlertDialog d = new Sheet(a).setTitle(m.name).setMessage(m.declined() ? "The author of this mod asks apps not to download it. Download it on its page, then add the zip with “A file”." : "This mod comes as 7z or RAR, which the app cannot open. Download it on its page, make a zip of it, and add the zip with “A file”.").setNegativeButton("Cancel", null)
                     .setPositiveButton("Open page", (x, w) -> page(a, m)).create();
             Feel.dialog(d);
             d.show();

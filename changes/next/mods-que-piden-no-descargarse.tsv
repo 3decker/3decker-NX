@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	En la lista de mods de GameBanana, si el autor de un mod pide que las apps no lo descarguen, la app no lo descarga: abre su página para que lo bajes de ahí. No lo hemos probado en un teléfono.
+pt	Na lista de mods do GameBanana, se o autor de um mod pede que os apps não o baixem, o app não baixa: abre a página dele para você baixar de lá. Ainda não testamos em um celular.
+en	In the list of mods from GameBanana, when a mod's author asks apps not to download it, the app does not: it opens the mod's page, to download it there. Not tested on a phone yet.
+source	gamebanana.com/wikis/1999
