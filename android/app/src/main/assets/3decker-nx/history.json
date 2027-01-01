@@ -5621,6 +5621,25 @@
    ]
   },
   {
+   "id": "2.1.5-rune-factory-4-opengl",
+   "version": "2.1.5",
+   "date": "-",
+   "games": [
+    "010051D00E3A4000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Se cerraba al arrancar porque pedía OpenGL y la app no se lo daba a los juegos de 32 bits. Ahora se lo da. No hace falta prepararlo otra vez. Falta que alguien confirme en un teléfono hasta dónde llega.",
+    "pt": "Fechava ao abrir porque pedia OpenGL e o app não o oferecia aos jogos de 32 bits. Agora oferece. Não é preciso preparar o jogo outra vez. Falta alguém confirmar em um celular até onde ele chega.",
+    "en": "It closed at the start because it asked for OpenGL, which the app did not give to 32-bit games. Now it does. There is no need to prepare it again. Someone still has to confirm on a phone how far it gets."
+   },
+   "area": "crash"
+  },
+  {
    "id": "2.1.5-reportes-ultimas-lecturas",
    "version": "2.1.5",
    "date": "-",
