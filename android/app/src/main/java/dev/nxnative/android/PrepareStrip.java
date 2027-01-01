@@ -48,13 +48,20 @@ final class PrepareStrip extends LinearLayout {
         String detail = "";
         int percent = -1;
         Runnable open;
+        boolean end;   // it says the preparation that stopped
+    }
+
+    /** A preparation that stopped: no screen in it, as it outlives the one that showed it (a Fold opened, light to dark) */
+    private static final class End {
+        final String side, words, name;
+        final long at;
+        final BuildHistory.Record why;   // null: Switch 2
+        long seen;   // how long it was on the screen
+        End(String side, long at, String words, String name, BuildHistory.Record why) { this.side = side; this.at = at; this.words = words; this.name = name; this.why = why; }
     }
 
     private static PrepareStrip current;
-    private static Line ended;   // the preparation that stopped, while it is being said
-    private static String endedSide;
-    private static long endedAt;
-    private static long endedSeen;   // how long it was on the screen
+    private static End ended;   // while it is being said
 
     private final Activity a;
     private final Handler h = new Handler(Looper.getMainLooper());
@@ -100,7 +107,7 @@ final class PrepareStrip extends LinearLayout {
         bar.setMax(100);
         bar.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         PUi.add(card, bar, 8);
-        Ui.focusCard(a, card, v -> { Line l = shown; if (l == null) return; if (l == ended) ended = null; l.open.run(); });
+        Ui.focusCard(a, card, v -> { Line l = shown; if (l == null) return; if (l.end) ended = null; l.open.run(); });
         LayoutParams lp = PUi.fill();
         lp.bottomMargin = PUi.dp(a, 12);
         addView(card, lp);
@@ -120,7 +127,7 @@ final class PrepareStrip extends LinearLayout {
         if (on) return;
         on = true;
         current = this;
-        if (endedSeen >= SEEN_MS) ended = null;   // it was read: not again when Home comes back
+        if (ended != null && ended.seen >= SEEN_MS) ended = null;   // it was read: not again when Home comes back
         BuildPipeline.observe(changed);
         if (S2.present()) { link = new S2Link(); link.start(); }
         news("switch1", 0);   // the first time: what stopped before this version is no news
@@ -162,7 +169,7 @@ final class PrepareStrip extends LinearLayout {
     private boolean setup() { return getParent() instanceof ViewGroup && ((ViewGroup) getParent()).getChildAt(0).getVisibility() != VISIBLE; }
 
     private void count() {
-        if (shown != null && shown == ended && shownAt > 0) endedSeen += SystemClock.elapsedRealtime() - shownAt;
+        if (shown != null && shown.end && ended != null && shownAt > 0) ended.seen += SystemClock.elapsedRealtime() - shownAt;
         shownAt = SystemClock.elapsedRealtime();
     }
 
@@ -195,9 +202,12 @@ final class PrepareStrip extends LinearLayout {
         Line l = switch1();
         if (l == null && link != null) l = link.line();
         if (l == null) l = queued();   // last: what waits may wait for one of those
-        if (l == null) return ended != null ? ended : (ended = stopped());
+        if (l == null) {
+            if (ended == null) ended = stopped();
+            return ended == null ? null : said(ended);
+        }
         if (ended != null) {   // the next game came over the one that stopped: if it was hardly seen, it is said after this one
-            if (endedSeen < SEEN_MS) told().edit().putLong(endedSide, endedAt - 1).apply();
+            if (ended.seen < SEEN_MS) told().edit().putLong(ended.side, ended.at - 1).apply();
             ended = null;
         }
         return l;
@@ -259,28 +269,30 @@ final class PrepareStrip extends LinearLayout {
         return at > last;
     }
 
-    private Line ending(String side, long at, String words, String name, Runnable open) {
-        told().edit().putLong(side, at).apply();
-        endedSide = side;
-        endedAt = at;
-        endedSeen = 0;
+    private End ending(End e) {
+        told().edit().putLong(e.side, e.at).apply();
+        return e;
+    }
+
+    private Line said(End e) {
         Line l = new Line();
-        l.title = Lang.format(a, words, name);
+        l.end = true;
+        l.title = Lang.format(a, e.words, e.name);
         l.detail = Lang.any(a, "Tap to see why");
-        l.open = open;
+        l.open = () -> { if (e.why != null) BuildsPage.openWhy(a, e.why); else S2.openPrepare(a); };
         return l;
     }
 
-    private Line stopped() {
+    private End stopped() {
         BuildHistory hist = BuildPipeline.history(a);
         List<BuildHistory.Record> all = hist == null ? null : hist.list();
         BuildHistory.Record r = null;
         if (all != null) for (BuildHistory.Record x : all) if (x.stopped() && !x.companionOnly() && hist.last(x.titleId) == x) { r = x; break; }   // the newest, unless the game was prepared since
-        if (news("switch1", r == null ? 0 : r.ended)) { BuildHistory.Record why = r; return ending("switch1", r.ended, "Preparing {} stopped", r.name, () -> BuildsPage.openWhy(a, why)); }
+        if (news("switch1", r == null ? 0 : r.ended)) return ending(new End("switch1", r.ended, "Preparing {} stopped", r.name(), r));
         String[] s = link == null ? null : link.last;
         if (s == null || !("failed".equals(s[1]) || "paused".equals(s[1]))) return null;
         long at = Long.parseLong(s[6]);
-        return news("switch2", at) ? ending("switch2", at, "failed".equals(s[1]) ? "Preparing {} stopped" : "Paused: {}", s[0], () -> S2.openPrepare(a)) : null;
+        return news("switch2", at) ? ending(new End("switch2", at, "failed".equals(s[1]) ? "Preparing {} stopped" : "Paused: {}", s[0], null)) : null;
     }
 
     // ---- The Switch 2 packer: it tells this one what it runs while it runs ----
@@ -295,6 +307,14 @@ final class PrepareStrip extends LinearLayout {
         void start() {
             try { bound = a.bindService(S2.packer(a), this, 0); } catch (RuntimeException e) { bound = false; }   // 0: only while it runs; never starts it
             file();
+        }
+
+        /** The packer stopped itself (its job ended or paused): this bind hears no later start of it, a new one does */
+        @Override public void onBindingDied(ComponentName n) {
+            if (gone) return;
+            alive = false;
+            if (bound) a.unbindService(this);
+            start();
         }
 
         void stop() {

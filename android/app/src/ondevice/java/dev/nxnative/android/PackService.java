@@ -73,9 +73,9 @@ public final class PackService extends Service {
     /** 3DECKER-NX: the app's build tells how far it is (arg1: its percent, data "file": the job's), so this notification, the build's own and Home's strip say one number */
     static final int MSG_PERCENT = 9;
     private static final long PERCENT_MS = 15_000;   // told every 5 s at least: older than this, no build follows the job and its own count is the one
-    private String percentOf;
-    private int percentTold;
-    private long percentAt;
+    private volatile String percentOf;   // told on the main thread, read by the worker too
+    private volatile int percentTold;
+    private volatile long percentAt;
 
     private int percent(Job j) {
         boolean told = percentOf != null && percentOf.equals(j.file.getPath()) && SystemClock.elapsedRealtime() - percentAt < PERCENT_MS;

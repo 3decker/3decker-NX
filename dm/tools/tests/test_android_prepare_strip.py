@@ -69,6 +69,10 @@ class Strip(unittest.TestCase):
         stop = s.split('private void stop() {')[1].split('\n    }\n')[0]
         for x in ('BuildPipeline.unobserve(changed)', 'h.removeCallbacks(look)', 'link.stop()'): self.assertIn(x, stop)
         self.assertNotIn('LongClick', s)
+        died = s.split('onBindingDied(ComponentName n) {')[1].split('\n        }\n')[0]   # the packer stopped itself: bound again, or its next start is not heard
+        self.assertLess(died.index('unbindService(this)'), died.index('start();'))
+        end = s.split('class End {')[1].split('\n    }\n')[0]   # static: no screen in it
+        self.assertNotRegex(end, r'Activity|Runnable|View')
         home = read(APP / 'main' / J / 'MainActivity.java')
         self.assertLess(home.index('Ondevice.attach(this, content'), home.index('new PrepareStrip(this)'))   # SetupPage knows the card under the header by its place
 
