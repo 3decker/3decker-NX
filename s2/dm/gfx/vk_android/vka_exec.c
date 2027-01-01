@@ -21,6 +21,7 @@
 #include "vka_rbswap.h"
 #include "vka_qsched.h"
 #include "vka_cmdhandle.h"
+#include "vka_grow.h"
 #include "vka_rtown.h"
 #include "vka_crashgpu.h"   // 3DECKER-NX
 #include "vka_passbar.h"
@@ -254,7 +255,7 @@ void vka_rp_prog_forget(const prog_t *p) {
 }
 
 static void post(pop o) {
-    if (g_npost == g_postcap) { g_postcap = g_postcap ? g_postcap * 2 : 64; g_post = realloc(g_post, (size_t)g_postcap * sizeof *g_post); }
+    vka_grow_must(&g_post, &g_postcap, g_npost + 1, 64, sizeof *g_post, "work after a submission");   // 3DECKER-NX: the game may wait for it
     g_post[g_npost++] = o;
 }
 

@@ -1729,7 +1729,7 @@ static uint8_t *hostseg_take(const cmd_t *o, size_t *pn, size_t want) {   // *pn
             g_hostseg[i] = (hostseg_t){ g_hostseg[i].mem, n, f, 1, lo, hi }; m = g_hostseg[i].mem;
         }
     if (!m && g_hostseg_bytes + n <= HOSTSEG_CAP && (m = cmdwin_take(n))) {
-        if (g_nhostseg == g_caphostseg) { g_caphostseg = g_caphostseg ? g_caphostseg * 2 : 64; g_hostseg = realloc(g_hostseg, sizeof *g_hostseg * (size_t)g_caphostseg); }
+        if (g_nhostseg == g_caphostseg) { g_caphostseg = g_caphostseg ? g_caphostseg * 2 : 64; if (!(g_hostseg = realloc(g_hostseg, sizeof *g_hostseg * (size_t)g_caphostseg))) die("recording memory table allocation failed"); }
         g_hostseg[g_nhostseg++] = (hostseg_t){ m, n, f, 1, lo, hi, cb }; g_hostseg_bytes += n;
     }
     if (m) atomic_store_explicit(&g_hostseg_any, 1, memory_order_release);

@@ -121,7 +121,7 @@ static int on = 1;
 #define gpu_drawn_over(m, n, i) (i)->over
 #define nvn_dirty_span(m, n) 1
 static vka_img *g_live[8]; static int g_nlive; static uint64_t g_live_gen;
-""" + section("static int img_by_mem(", "static void gw_grow(") + section("static uint64_t *g_redo", "void mtl_tex_cpu_written(") + r"""
+""" + section("static int img_by_mem(", "static int gw_room(void) {") + section("static uint64_t *g_redo", "void mtl_tex_cpu_written(") + r"""
 static uint8_t m[0x10000];
 static void add(vka_img *i) { i->serial = (uint64_t)g_nlive + 1; i->inited = i->samples = 1; g_live[g_nlive++] = i; g_live_gen++; }
 static int took(uint64_t off, uint64_t n) { g_nredo = 0; vka_tex_flushed(m + off, n); flush_drain_locked();

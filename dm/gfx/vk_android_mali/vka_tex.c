@@ -298,6 +298,7 @@ static vka_img **g_live; static int g_nlive, g_livecap; static uint64_t g_live_g
 // spent 160-217 ms of its own CPU time (phone, Adreno 840 at a heat-capped 2.2 GHz; the walks' share was not measured: the [longframe] line's "new images" says it now)
 #define VKA_LIVE_T vka_img
 #include "vka_livemap.h"
+#include "vka_grow.h"
 #include "../vk_android/vka_gwreach.h"   // 3DECKER-NX
 static vkl_index g_lvx;   // (under g_tmu)
 static void live_add(vka_img *im) { if (vkl_add(&g_live, &g_nlive, &g_livecap, &g_lvx, im)) g_live_gen++; }   // caller holds g_tmu
@@ -1343,9 +1344,10 @@ static _Atomic uint64_t g_gw_other;   // PEANUTS: writes to g_gw that are not in
 uint64_t vka_tex_gw_other(void) { return atomic_load_explicit(&g_gw_other, memory_order_relaxed); }
 int vka_tex_gw_has(void) { return atomic_load_explicit(&g_ngw_atom, memory_order_acquire) != 0; }   // PEANUTS
 uint64_t nvn_sparse_run(uint64_t addr, uint64_t len, uint64_t *physical);
+static int gw_room(void) { return vka_grow(&g_gw, &g_gwcap, g_ngw + 1, 256, sizeof *g_gw, "GPU writes into guest memory"); }   // 3DECKER-NX: none: the textures over that write may show what was there before
 static void gw_add_locked(int kind, uint64_t dst, uint64_t n, uint64_t src, uint32_t value, const void *data) {
     atomic_fetch_add_explicit(&g_gw_epoch, 1, memory_order_relaxed);
-    if (g_ngw == g_gwcap) { g_gwcap = g_gwcap ? 2 * g_gwcap : 256; g_gw = realloc(g_gw, (size_t)g_gwcap * sizeof *g_gw); }
+    if (!gw_room()) return;
     if (kind == GW_OPAQUE)   // the same range again in this submission (a storage buffer bound by draw after draw): one entry, at the newest place
         for (int i = g_ngw - 1; i >= 0 && i >= g_ngw - 16 && !g_gw[i].fence; i--) if (g_gw[i].kind == GW_OPAQUE && g_gw[i].lo == dst && g_gw[i].hi == dst + n) {
             gw_t w = g_gw[i]; memmove(&g_gw[i], &g_gw[i + 1], (size_t)(g_ngw - 1 - i) * sizeof *g_gw); w.seq = g_gwseq++; atomic_store_explicit(&g_gwseq_atom, g_gwseq, memory_order_release); if (value && !w.value) { atomic_fetch_add_explicit(&g_gw_tb, 1, memory_order_relaxed); gwf_add(&g_gwtbf, dst, dst + n); } w.value |= value; w.mali_synced = 0; /* PEANUTS: a storage texel buffer's flag stays (vka_tex_gw_tbuf), counted in g_gw_tb */ g_gw[g_ngw - 1] = w; return; }
@@ -1500,7 +1502,7 @@ static void mali_gw_sync_spans_locked(uint64_t done, uint64_t filter_lo, uint64_
         if (filter_hi <= filter_lo) w->mali_synced = 1;
         if (w->kind < 4) atomic_fetch_add_explicit(&g_m5b_diag.rb_kind_bytes[w->kind], hi - lo, memory_order_relaxed);
         if (w->kind == GW_OPAQUE && w->value) atomic_fetch_add_explicit(&g_m5b_diag.rb_tbuf_opaque_bytes, hi - lo, memory_order_relaxed);
-        if (nsp == sp_cap) { sp_cap = sp_cap ? sp_cap * 2 : 128; spans = realloc(spans, (size_t)sp_cap * sizeof *spans); }
+        if (!vka_grow(&spans, &sp_cap, nsp + 1, 128, sizeof *spans, "GPU writes to hand over")) { m6c_sync_span_attrib(lo, hi, src, by, nby, keep); continue; }   // 3DECKER-NX: this one alone, now
         spans[nsp++] = (m5c_gw_span_t){lo, hi};
     }
     if (!nsp) return;
@@ -1612,7 +1614,11 @@ void vka_tex_gw_sync_cpu_to_gpu(uint64_t addr, uint64_t size, int ro) {
         if (w->hi <= w->lo) continue;
         for (int qi = 0; qi < nq; qi++) {
             if (w->lo < q[qi].hi && q[qi].lo < w->hi) {
-                if (ngw_s == gw_cap) { gw_cap = gw_cap ? gw_cap * 2 : 64; gw_s = realloc(gw_s, (size_t)gw_cap * sizeof *gw_s); }
+                if (!vka_grow(&gw_s, &gw_cap, ngw_s + 1, 64, sizeof *gw_s, "GPU writes under a CPU write")) {   // 3DECKER-NX: the last one takes it in, with what lies between: the GPU's bytes are never written over
+                    if (!ngw_s) { pthread_mutex_unlock(&g_tmu); return; }
+                    m5c_gw_span_t *l = &gw_s[ngw_s - 1]; if (w->lo < l->lo) l->lo = w->lo; if (w->hi > l->hi) l->hi = w->hi;
+                    break;
+                }
                 gw_s[ngw_s++] = (m5c_gw_span_t){w->lo, w->hi};
                 break;
             }
@@ -1677,7 +1683,6 @@ int vka_tex_gml_take(VkDescriptorBufferInfo *bi) {   // 0 = no log free (the cal
     VRED_ONCE("more than %d raw global memory write logs in flight: stores of later draws are not followed into textures", GML_N);
     return 0;
 }
-static void gw_grow(void) { if (g_ngw == g_gwcap) { g_gwcap = g_gwcap ? 2 * g_gwcap : 256; g_gw = realloc(g_gw, (size_t)g_gwcap * sizeof *g_gw); } }
 typedef struct { uint64_t fence, lo[DMSH_GMEM_MAP_ENTRIES], hi[DMSH_GMEM_MAP_ENTRIES], bda[DMSH_GMEM_MAP_ENTRIES]; int nchunks; } gml_ctx;
 static void gml_entry(void *arg, int k) {   // the bitmap: table entry k (1 + the chunk's index, as gmem_map numbers them) was written through
     gml_ctx *c = arg;
@@ -1687,7 +1692,8 @@ static void gml_entry(void *arg, int k) {   // the bitmap: table entry k (1 + th
     for (int j = g_ngw - 1; j >= 0 && j >= g_ngw - 32; j--) if (g_gw[j].kind == GW_OPAQUE && g_gw[j].lo <= a && g_gw[j].hi >= b) return;
     // PEANUTS: deferred uniform updates keep several shadows (vka_ub_defer.h)
     atomic_fetch_add_explicit(&g_gw_other, 1, memory_order_relaxed);
-    gw_grow(); g_gw[g_ngw++] = (gw_t){a, b, 0, g_gwseq++, c->fence, GW_OPAQUE, 0, NULL}; g_gml_pages += (b - a) >> 12;
+    if (!gw_room()) return;
+    g_gw[g_ngw++] = (gw_t){a, b, 0, g_gwseq++, c->fence, GW_OPAQUE, 0, NULL}; g_gml_pages += (b - a) >> 12;
     atomic_fetch_add_explicit(&g_gw_epoch, 1, memory_order_relaxed);
     gwf_add(&g_gwf, a, b); atomic_store_explicit(&g_gwseq_atom, g_gwseq, memory_order_release); atomic_store_explicit(&g_ngw_atom, g_ngw, memory_order_release);   // PEANUTS
 }
@@ -1695,7 +1701,8 @@ static void gml_page(void *arg, uint64_t a) {   // the page-hash set of an older
     gml_ctx *c = arg;
     // PEANUTS: deferred uniform updates keep several shadows (vka_ub_defer.h)
     atomic_fetch_add_explicit(&g_gw_other, 1, memory_order_relaxed);
-    gw_grow(); g_gw[g_ngw++] = (gw_t){a, a + 4096, 0, g_gwseq++, c->fence, GW_OPAQUE, 0, NULL}; g_gml_pages++;
+    if (!gw_room()) return;
+    g_gw[g_ngw++] = (gw_t){a, a + 4096, 0, g_gwseq++, c->fence, GW_OPAQUE, 0, NULL}; g_gml_pages++;
     atomic_fetch_add_explicit(&g_gw_epoch, 1, memory_order_relaxed);
     gwf_add(&g_gwf, a, a + 4096); atomic_store_explicit(&g_gwseq_atom, g_gwseq, memory_order_release); atomic_store_explicit(&g_ngw_atom, g_ngw, memory_order_release);   // PEANUTS
 }
@@ -3439,7 +3446,7 @@ static void vka_tex_prune_locked(void) {
         t_prune = now_ns();
     }
     static prune_ent *c; static int ccap; int nc = 0;
-    if (ccap < g_nlive) { ccap = g_nlive + 256; c = realloc(c, (size_t)ccap * sizeof *c); }
+    if (!vka_grow(&c, &ccap, g_nlive, 256, sizeof *c, "images to evict")) return;
     uint64_t done_fence = vka_done(); int video = dm_movie_playing();
     // A texture a shader reads only through the pool (a bindless handle from a record in a storage buffer: Ocarina of Time's lightmaps) is never bound by a draw,
     // so its last_frame does not move: evicting it rewrote its slot (redirty_ids), write_tex made it again at the next submission, and the cache evicted and
@@ -5296,10 +5303,9 @@ VkDescriptorSetLayout vka_pfb_layout(void) { return atomic_load(&g_pfb) > 0 ? g_
 VkDescriptorSet vka_pfb_set(void) { return atomic_load(&g_pfb) > 0 ? g_pfb_set : VK_NULL_HANDLE; }
 
 static void dirty(int **list, int *n, int *cap, uint8_t **flag, int nslots, int id) {
-    if (!*flag) *flag = calloc((size_t)nslots, 1);
-    if ((*flag)[id]) return;
+    if (!*flag && !(*flag = calloc((size_t)nslots, 1))) { VRED_ONCE("no memory for the marks of the pool slots to write"); return; }
+    if ((*flag)[id] || !vka_grow(list, cap, *n + 1, 256, sizeof **list, "pool slots to write")) return;   // (not marked: the ID's next registration asks again)
     (*flag)[id] = 1;
-    if (*n == *cap) { *cap = *cap ? *cap * 2 : 256; *list = realloc(*list, (size_t)*cap * sizeof **list); }
     (*list)[(*n)++] = id;
 }
 static void treg(int id, const tex_t *t, const view_t *v, int img) {
@@ -5347,7 +5353,7 @@ void mtl_reg_image(int id, const tex_t *t, const view_t *v) { treg(id, t, v, 1);
 void mtl_reg_samp(int id, const samp_par *p) {
     if (id < 0 || id >= 4096 * 8) return;   // PEANUTS(upstream-candidate): 32,768 sampler IDs, every pool's span (bindless_init_once)
     tmu_lock_timed(&g_tmu_reg_ns);
-    if (id >= g_nsreg) { int n = g_nsreg ? g_nsreg : 256; while (n <= id) n *= 2; g_sreg = realloc(g_sreg, (size_t)n * sizeof *g_sreg); memset(g_sreg + g_nsreg, 0, (size_t)(n - g_nsreg) * sizeof *g_sreg); g_nsreg = n; }
+    if (!vka_grow0(&g_sreg, &g_nsreg, id + 1, 256, sizeof *g_sreg, "registered samplers")) { pthread_mutex_unlock(&g_tmu); return; }
     if (id < g_nsres) memset(g_sres[id], 0, sizeof g_sres[id]);   // PEANUTS: invalidate both variants
     g_sreg[id] = *p; dirty(&g_sdirty, &g_nsd, &g_sdcap, &g_sdflag, 4096 * 8, id);
     // PEANUTS: DM_VK_SAMP_LOG=1 (diagnostic, live): every sampler registration (ID with its pool's base, NVN wrap modes, filters, lod range), to tell a slot the game registers again from one it never changes
@@ -5403,7 +5409,9 @@ static VkSampler sampler_of(const samp_par *p) {
     } else if (p->reduction) VRED_ONCE("sampler reduction mode %d not applied: not an NVN reduction mode", p->reduction);
     VkSampler s = VK_NULL_HANDLE;
     if (vk.vkCreateSampler(V.dev, &ci, NULL, &s)) return VK_NULL_HANDLE;
-    g_samp = realloc(g_samp, (size_t)(g_nsamp + 1) * sizeof *g_samp); g_samp[g_nsamp++] = (samp_ent){*p, s};
+    samp_ent *all = realloc(g_samp, (size_t)(g_nsamp + 1) * sizeof *g_samp);
+    if (!all) { vk.vkDestroySampler(V.dev, s, NULL); VRED_ONCE("no memory for the table of samplers"); return VK_NULL_HANDLE; }   // 3DECKER-NX
+    g_samp = all; g_samp[g_nsamp++] = (samp_ent){*p, s};
     return s;
 }
 static VkComponentSwizzle swz1(int n) { return n >= 0 && n <= 5 ? (VkComponentSwizzle)(n + 1) : VK_COMPONENT_SWIZZLE_IDENTITY; }   // NVN ZERO ONE R G B A = Vulkan's minus 1
@@ -6610,7 +6618,7 @@ VkSampler vka_samp_id_rec(int id, VkFormat fmt) {
     pthread_mutex_lock(&g_tmu);
     VkSampler s = VK_NULL_HANDLE;
     if (id < g_nsreg) {   // PEANUTS: sampler chosen by the view format
-        if (id >= g_nsres) { int n = g_nsreg; g_sres = realloc(g_sres, (size_t)n * sizeof *g_sres); memset(g_sres + g_nsres, 0, (size_t)(n - g_nsres) * sizeof *g_sres); g_nsres = n; }
+        if (!vka_grow0(&g_sres, &g_nsres, id + 1, g_nsreg, sizeof *g_sres, "samplers by ID")) { pthread_mutex_unlock(&g_tmu); return s; }   // (asked again at its next use)
         const samp_par *p = &g_sreg[id];   // PEANUTS: sampler chosen by the view format
         unsigned required = fmt == VK_FORMAT_UNDEFINED ? 0 : vksf_required(p, V.minmax);
         int nearest = required && !(feats(fmt) & required);
@@ -7825,13 +7833,13 @@ void vka_tex_prepare(VkCommandBuffer cb, uint64_t fence) {   // PEANUTS: image r
         // 3DECKER-NX: each write's search stops where no earlier image reaches it (vka_gwreach.h; an image's storage size never changes either), instead of going back by the
         // largest size among those that take part, found by reading every live image at each submission with a done write
         static vkgr_ent *by; static int bycap, nall; static uint64_t by_gen = ~0ull; int nby = 0; uint64_t done = vka_done(); int k = 0, any = 0;
-        g_gw_done = done;   // PEANUTS: what counts as done until the next prepare (vka_tex_gw_tbuf_pending)
         int keep = VKA_ENV("DM_VK_GW_SORT_KEEP", 1) != 0;
         #define GW_TAKES(im) ((im)->from_mem && !(im)->gpu_owned && (im)->mem && !(im)->vpool && !img_pool_dead(im))
         #define GW_ENT(im) (vkgr_ent){(uint64_t)(uintptr_t)(im)->mem, (uint64_t)(uintptr_t)(im)->mem + (im)->L.size, 0, (im)}
         for (int i = 0; i < g_ngw && !any; i++) any = g_gw[i].fence && g_gw[i].fence <= done;
+        if (any && bycap < g_nlive) { by_gen = ~0ull; if (!vka_grow(&by, &bycap, g_nlive, 256, sizeof *by, "images by address")) { any = 0; done = 0; } }   // 3DECKER-NX: no memory for the list: the done writes wait for the next prepare
+        if (done) g_gw_done = done;   // PEANUTS: what counts as done until the next prepare (vka_tex_gw_tbuf_pending)
         if (any) {
-            if (bycap < g_nlive) { bycap = g_nlive + 256; by = realloc(by, (size_t)bycap * sizeof *by); by_gen = ~0ull; }
             if (keep) {
                 if (by_gen != g_live_gen) { nall = 0; for (int j = 0; j < g_nlive; j++) if (g_live[j]->mem) by[nall++] = GW_ENT(g_live[j]); vkgr_order(by, nall); by_gen = g_live_gen; }
                 nby = nall;

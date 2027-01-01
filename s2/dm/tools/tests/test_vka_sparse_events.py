@@ -241,7 +241,7 @@ class SparseEvents(unittest.TestCase):
             src.write_text(fixture())
             exe = src.with_suffix("")
             for flags in (["-DDM_VK_GEOM_TRIAL=1"], ["-DDM_GENERIC_HOST=1"]):
-                hostcc.run(["cc", "-std=gnu11", "-O2", "-Werror", "-fsanitize=address,undefined", *flags, "-I", VK,
+                hostcc.run(["cc", "-std=gnu11", "-O2", "-Werror", "-fsanitize=address,undefined", *flags, "-DVKA_GROW_RED(w,n,s)=((void)0)", "-include", "vka_grow.h", "-I", VK,
                                 "-I", NVN, "-I", NVN / "include", src, "-o", exe], check=True)
                 for case in ("signal", "report", "add", "order", "virtual", "physical_wait", "physical_signal",
                              "later", "remap", "backlog", "missing_signal", "missing_wait", "last", "ordinary", "unplaced", "off"):

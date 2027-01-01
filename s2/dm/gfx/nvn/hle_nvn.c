@@ -2523,7 +2523,7 @@ static uint8_t *hostseg_take(const cmd_t *o, size_t n) {
     for (int i = 0; i < g_nhostseg && !m; i++)
         if (!g_hostseg[i].busy && g_hostseg[i].n == n) { g_hostseg[i] = (hostseg_t){ g_hostseg[i].mem, n, f, 1, lo, hi, cb }; m = g_hostseg[i].mem; }
     if (!m && g_hostseg_bytes + n <= HOSTSEG_CAP && (m = malloc(n))) {
-        if (g_nhostseg == g_caphostseg) { g_caphostseg = g_caphostseg ? g_caphostseg * 2 : 64; g_hostseg = realloc(g_hostseg, sizeof *g_hostseg * (size_t)g_caphostseg); }
+        if (g_nhostseg == g_caphostseg) { g_caphostseg = g_caphostseg ? g_caphostseg * 2 : 64; if (!(g_hostseg = realloc(g_hostseg, sizeof *g_hostseg * (size_t)g_caphostseg))) die("recording memory table allocation failed"); }
         g_hostseg[g_nhostseg++] = (hostseg_t){ m, n, f, 1, lo, hi, cb }; g_hostseg_bytes += n;
     }
     unsigned t = ++total; int ns = g_nhostseg; uint64_t bytes = g_hostseg_bytes;
@@ -2560,7 +2560,7 @@ static uint8_t *keep_take(const uint8_t *rec, size_t rec_n, size_t n) {
     pthread_mutex_lock(&g_hostseg_mu);
     keep_sweep(f);
     if (g_keep_bytes + n <= KEEP_CAP && (m = malloc(n))) {
-        if (g_nkeep == g_capkeep) { g_capkeep = g_capkeep ? g_capkeep * 2 : 64; g_keepbuf = realloc(g_keepbuf, sizeof *g_keepbuf * (size_t)g_capkeep); }
+        if (g_nkeep == g_capkeep) { g_capkeep = g_capkeep ? g_capkeep * 2 : 64; if (!(g_keepbuf = realloc(g_keepbuf, sizeof *g_keepbuf * (size_t)g_capkeep))) die("kept recording table allocation failed"); }
         uintptr_t lo, hi; keep_origin(rec, rec_n, &lo, &hi);
         g_keepbuf[g_nkeep++] = (keep_t){ m, n, lo, hi, 0 }; g_keep_bytes += n;
     }
