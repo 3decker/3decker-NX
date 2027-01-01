@@ -788,6 +788,14 @@ public final class Profile {
         return versionName(v) + (ids.isEmpty() ? "" : " (" + ids + ")");
     }
 
+    /** 3DECKER-NX: whether a pack's build rows ("main=<build ID>", …) are of the profile's build v, by main alone (game.tsv may keep 16 bytes); false where either does not say it */
+    public boolean madeOf(long v, List<String> packBuilds) {
+        String want = buildMap().getOrDefault(v, Map.of()).get("main");
+        if (want == null || want.isEmpty()) return false;
+        for (String b : packBuilds) if (b.startsWith("main=")) { String have = b.substring(5).toLowerCase(Locale.ROOT); return !have.isEmpty() && (have.startsWith(want) || want.startsWith(have)); }
+        return false;
+    }
+
     /** The display version game.tsv's build row gives a build ("1.8.0"), null when it gives none */
     public String display(long v) {
         for (String b : builds.split(";")) {

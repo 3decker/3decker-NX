@@ -249,6 +249,26 @@ class OwnRate(unittest.TestCase):
         self.assertNotIn('(v == FrameRateCaps.GAME_OWNED) != gameOwnedAtStart()', act, 'a saved 30 would ask for a restart for ever')
         for n in ('GameActivity', 'GameSettings', 'SidePanel'): self.assertIn('FrameRateCaps.mayClose(', (JAVA / f'{n}.java').read_text(encoding='utf-8'), n)
 
+    def test_a_pack_of_one_version_of_the_game(self):
+        """3DECKER-NX: Profile.madeOf (remake_before <app version>@<game version>): by main, whole or its first 16 digits"""
+        code = """package dev.nxnative.android;
+public class MadeOf {
+    public static void main(String[] a) {
+        Profile p = new Profile("0100C49025D3E000", "x", 0, "", "0 main=aaaaaaaaaaaaaaaa;655360 main=731ae9feaa0c8856 sdk=bb", "", "");
+        for (String s : new String[] {"main=731AE9FEAA0C8856657F5123951CF2D2", "main=464512b32a94dd3b6517a5b5d711d0d0", "sdk=bb", "main="}) System.out.print(p.madeOf(655360, java.util.List.of(s)) + " ");
+        System.out.println(p.madeOf(7, java.util.List.of("main=731ae9feaa0c8856")));
+    }
+}
+"""
+        with tempfile.TemporaryDirectory() as d:
+            for n, t in (('BuildConfig.java', STUB), ('MadeOf.java', code)): (Path(d) / n).write_text(t, encoding='utf-8', newline='')
+            javarun.run(['javac', '-encoding', 'UTF-8', '-d', d] + [str(JAVA / n) for n in ('Profile.java', 'FrameRateCaps.java', 'FrameCap.java')] + [str(Path(d) / 'BuildConfig.java'), str(Path(d) / 'MadeOf.java')], check=True, capture_output=True, text=True)
+            r = javarun.run(['java', '-cp', d, 'dev.nxnative.android.MadeOf'], capture_output=True, text=True, check=True)
+        self.assertEqual(r.stdout.split(), ['true', 'false', 'false', 'false', 'false'])
+
+    def test_a_kit_row_keeps_may_close(self):
+        self.assertIn('r[60] = joined("fps_own_rate");', (REPO / 'android/app/src/main/java/dev/peanuts/build/KitRow.java').read_text(encoding='utf-8'))
+
     def test_the_line_is_in_the_seven_languages(self):
         line = re.search(r'MAY_CLOSE = "([^"]+)"', (JAVA / 'FrameRateCaps.java').read_text(encoding='utf-8')).group(1)
         for l in ('es', 'pt', 'fr', 'id', 'ko', 'th', 'ar'):

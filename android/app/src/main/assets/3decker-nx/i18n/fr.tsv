@@ -686,7 +686,6 @@ Split buffer fix	Correctif des buffers fragmentés
 Copies buffer textures whose memory lies in several pieces one piece at a time, so meshes and characters that read them are not left without data. Untested. Restart the game to apply.	Copie morceau par morceau les textures de buffer dont la mémoire est en plusieurs parties, pour que les maillages et les personnages qui les lisent ne restent pas sans données. Non testé. Redémarrez le jeu pour appliquer.
 Missing letters fix	Correctif des lettres manquantes
 For menus with missing letters: keeps the letters the game draws into its text image. On by default for this game. Still to be checked in this app. Restart the game to apply.	Pour les menus où des lettres manquent : garde les lettres que le jeu dessine dans son image de texte. Activé par défaut pour ce jeu. Reste à vérifier dans cette app. Redémarrez le jeu pour appliquer.
-For menus with missing letters: keeps the letters the game draws into its text image. Not tried with this game yet. Restart the game to apply.	Pour les menus où des lettres manquent : garde les lettres que le jeu dessine dans son image de texte. Pas encore essayé avec ce jeu. Redémarrez le jeu pour l'appliquer.
 Holes in letters and hair fix	Correctif des trous dans les lettres et les cheveux
 Stops letters with holes and white steps along hair with the Turnip driver. Restart the game to apply.	Évite les lettres trouées et les marches blanches au bord des cheveux avec le pilote Turnip. Redémarrez le jeu pour l'appliquer.
 Meter bar fix	Correctif des jauges

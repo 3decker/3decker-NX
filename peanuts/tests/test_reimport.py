@@ -412,15 +412,16 @@ class Wiring(unittest.TestCase):
         self.assertNotIn('failedElsewhere', cur, 'a game without the row is not offered a build for it')
         self.assertIn('|| remakeDue(c, packDir, id);', src)
         self.assertIn('if (since.length > 1 && !Upstream.packHasAddon(packDir, Integer.parseInt(since[1]))) return false;', src, 'a row for packs with one add-on')
-        self.assertIn(r'/\d+(\.\d+)*(\+\d+)?/', gradle)
-        self.assertIn(r'"\\d+(\\.\\d+)*(\\+\\d+)?"', (BUILD / 'KitRow.java').read_text(encoding='utf-8'), 'the same in a build kit')
+        self.assertIn('if (only.length > 1 && (pack == null || !p.madeOf(Long.parseLong(only[1]), Upstream.packBuilds(pack)))) return false;', src, 'a row for one version of the game')
+        self.assertIn(r'/\d+(\.\d+)*(\+\d+)?(@\d+)?/', gradle)
+        self.assertIn(r'"\\d+(\\.\\d+)*(\\+\\d+)?(@\\d+)?"', (BUILD / 'KitRow.java').read_text(encoding='utf-8'), 'the same in a build kit')
         self.assertIn('if (!code && !sh) sh = addonsUnread(c, packDir, id) || failedElsewhere(packDir);', src)
         self.assertIn('&& !failedElsewhere(Upstream.jobPack(existing))', src, 'no "Already built" for it')
         panel = (JAVA / 'ondevice/java/dev/nxnative/android/Ondevice.java').read_text(encoding='utf-8')
         self.assertIn('again && dev.peanuts.build.BuildPipeline.failedElsewhere(pd)', panel, 'Storage, Prepare again')
         self.assertIn('PackNote.shadersBy(j.pack(), BuildConfig.VERSION_NAME)', (JAVA / 'ondevice/java/dev/nxnative/android/PackService.java').read_text(encoding='utf-8'))
         rows = {p.parent.name: l.split('\t')[1] for p in (REPO / 'dm/games').glob('*/game.tsv') for l in p.read_text(encoding='utf-8').splitlines() if l.startswith('remake_before\t')}
-        self.assertEqual(rows, {'010099F013898000': '2.1.3', '0100F6C00641C000': '2.1.6', '0100E66010ADE000': '2.1.6', '01000A001171A000': '2.1.7', '0100DC301186A000': '2.1.7', '0100E2E0152E4000': '2.1.7+1', '0100C49025D3E000': '2.1.7'}, 'the games it marks')
+        self.assertEqual(rows, {'010099F013898000': '2.1.3', '0100F6C00641C000': '2.1.6', '0100E66010ADE000': '2.1.6', '01000A001171A000': '2.1.7', '0100DC301186A000': '2.1.7', '0100E2E0152E4000': '2.1.7+1', '0100C49025D3E000': '2.1.7@655360'}, 'the games it marks')
 
     def test_the_old_file_is_replaced_only_by_a_complete_one(self):
         src = (BUILD / 'BuildService.java').read_text(encoding='utf-8')

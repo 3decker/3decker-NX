@@ -65,7 +65,9 @@ Some pixel shaders blend with their colour output 1. [`dual_want.tsv`](dual_want
 
 ### Packs made before 2.1.7 (3decker-NX)
 
-Eight pixel shaders of the list come from a version between the game and its update (`/v524288/` in [`shader_map.tsv`](shader_map.tsv)). Prepare did not find them until 2.1.7, and what they draw was left out. Reports #2984, #4718, #7427 and #7809 name five of the eight: `0628165bd6eb34ed`, `19fb963254183e40`, `57d7c32f2dfe2cde`, `6959fc410c799407` and `d78529e4fc82c480`. `remake_before 2.1.7` offers such a pack the update on its cover; nobody has to, and the pack plays as it is. What the five draw is not known.
+Eight pixel shaders of the list are tagged with the version before the newest (`/v524288/` in [`shader_map.tsv`](shader_map.tsv)). With the newest update, v655360, Prepare passed over them until 2.1.7 and called them unneeded; now it looks for them in all the game's files, and says so when they are not there. Reports #2984, #4718, #7427 and #7809, all with v655360, name five of the eight, whose draws were left out: `0628165bd6eb34ed`, `19fb963254183e40`, `57d7c32f2dfe2cde`, `6959fc410c799407` and `d78529e4fc82c480`. What they draw is not known.
+
+`remake_before 2.1.7@655360` offers such a pack the update on its cover, for v655360 only. Nobody has to: the pack plays as it is. **Preparing again may not find them:** no preparation of v655360 with 2.1.7 or later has been looked at.
 
 ## Memory
 
