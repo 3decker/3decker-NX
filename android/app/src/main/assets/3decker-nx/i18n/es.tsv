@@ -6815,3 +6815,5 @@ This unsigned build kit was not used. Nothing was changed.	No se usó este kit d
 This phone does not have enough memory for this game. Changing the GPU driver or preparing the game again will not fix it.	Este teléfono no tiene memoria suficiente para este juego. Cambiar el driver de la GPU o volver a prepararlo no lo arregla.
 Keep this game at 30 fps	Mantener este juego a 30 FPS
 Keeps the game's normal speed. Without it, everything moves twice as fast. Untested. Restart the game to apply.	Mantiene la velocidad normal del juego. Sin esto, todo va al doble de rápido. Sin probar. Reinicia el juego para aplicarlo.
+A game's pack and shaders are kept while it is in your list. Remove game data… shows what it takes first.	El paquete y los shaders de un juego se conservan mientras está en tu lista. Quitar los datos del juego… muestra antes qué borra.
+A row's name, a word of what it does or its value. Advanced's switches are found too.	El nombre de un ajuste, una palabra de lo que hace o su valor. También encuentra las opciones de Avanzado.

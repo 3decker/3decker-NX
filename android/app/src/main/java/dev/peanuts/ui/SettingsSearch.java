@@ -18,6 +18,9 @@ public final class SettingsSearch {
         return s == null ? "" : ArabicText.fold(java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD).replaceAll("\\p{M}+", "").toLowerCase(Locale.ROOT));
     }
 
+    /** 3DECKER-NX: Home's Find: the name has what was typed, whatever its capitals and accents ("pokemon" finds "Pokémon") */
+    static boolean finds(String name, String typed) { return plain(name).contains(plain(typed)); }
+
     /** The query's words, lower case; none for a blank query */
     public static String[] words(String query) {
         String q = plain(query).trim();

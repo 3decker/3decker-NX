@@ -7059,3 +7059,5 @@ This unsigned build kit was not used. Nothing was changed.	서명 없는 빌드 
 This phone does not have enough memory for this game. Changing the GPU driver or preparing the game again will not fix it.	이 휴대폰은 이 게임을 하기에 메모리가 부족해요. GPU 드라이버를 바꾸거나 게임을 다시 준비해도 해결되지 않아요.
 Keep this game at 30 fps	이 게임을 30 fps로 유지
 Keeps the game's normal speed. Without it, everything moves twice as fast. Untested. Restart the game to apply.	게임의 정상 속도를 유지해요. 이 설정이 없으면 모든 것이 두 배 빠르게 움직여요. 테스트 전이에요. 적용하려면 게임을 다시 시작하세요.
+A game's pack and shaders are kept while it is in your list. Remove game data… shows what it takes first.	게임이 목록에 있는 동안 팩과 셰이더를 보관해요. 게임 데이터 삭제…를 누르면 무엇을 지우는지 먼저 보여 줘요.
+A row's name, a word of what it does or its value. Advanced's switches are found too.	설정 이름, 하는 일에 나오는 단어, 또는 설정값을 입력하세요. 고급의 스위치도 찾을 수 있어요.

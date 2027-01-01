@@ -40,6 +40,10 @@ public final class SettingsSearchJvmTest {
         eq(false, SettingsSearch.matches("FSR sharpness", SettingsSearch.words("fsr blur")));
         eq(true, SettingsSearch.matches(null, new String[0]));
 
+        // 3DECKER-NX: Home's Find, with and without accents on either side
+        for (String typed : new String[] {"pokemon", "POKÉMON", "okémon", "poke\u0301mon"}) eq(true, SettingsSearch.finds("Pokémon Violet", typed));
+        eq(true, SettingsSearch.finds("Ori", "")); eq(false, SettingsSearch.finds("Pokémon Violet", "pikmin")); eq(true, SettingsSearch.finds("ポケモン", "ポケ"));
+
         table();
         eq("[]", find(""));
         eq("[]", find("  "));

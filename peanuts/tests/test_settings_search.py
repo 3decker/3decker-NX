@@ -58,6 +58,9 @@ class Advanced(unittest.TestCase):
 
 
 class Wiring(unittest.TestCase):
+    def test_home_find(self):
+        self.assertIn('boolean shown = find.isEmpty() || SettingsSearch.finds(r.name(), find);', (UI / 'Library.java').read_text(encoding='utf-8'))
+
     def test_sheet_and_jump(self):
         page = (UI / 'SettingsPage.java').read_text(encoding='utf-8')
         self.assertIn('iconButton(a, "search", R.drawable.ic_search, "Search settings", v -> openSearch(a))', page)

@@ -1643,7 +1643,7 @@ public final class Library {
         int all = rows.size(), ready = 0, toBuild = 0, noProfile = 0;
         List<Row> bl = new ArrayList<>(), rd = new ArrayList<>(), bd = new ArrayList<>(), np = new ArrayList<>();
         for (Row r : rows) {
-            boolean shown = find.isEmpty() || r.name().toLowerCase(Locale.ROOT).contains(find.toLowerCase(Locale.ROOT));
+            boolean shown = find.isEmpty() || SettingsSearch.finds(r.name(), find);
             if (isBuilding(r)) { if (shown) bl.add(r); continue; }   // the other filters never show it
             switch (r.status()) {
                 case READY: ready++; if (shown) rd.add(r); break;

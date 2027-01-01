@@ -6072,6 +6072,23 @@
    "area": "consolas"
   },
   {
+   "id": "2.1.4-buscar-sin-acentos-inicio",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El buscador de Inicio encuentra los juegos aunque escribas sin acentos: «pokemon» encuentra «Pokémon». Además, dos textos que salían en inglés ya están en todos los idiomas.",
+    "pt": "A busca do Início encontra os jogos mesmo que você escreva sem acentos: “pokemon” encontra “Pokémon”. Além disso, dois textos que apareciam em inglês agora estão em todos os idiomas.",
+    "en": "Home's search finds games even when you type without accents: \"pokemon\" finds \"Pokémon\". Two texts that always showed in English are now in every language."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.4-bomberman-r2-partidas-largas",
    "version": "2.1.4",
    "date": "-",
