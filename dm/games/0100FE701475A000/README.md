@@ -1,6 +1,6 @@
 # Teenage Mutant Ninja Turtles: Shredder's Revenge (`0100FE701475A000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100FE701475A000) (db0c6fec, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: what this page says below.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100FE701475A000) (db0c6fec, by seedds; MIT), not tested by us in 3decker-NX (sin probar). Players' reports are mixed: it works for two and closes at startup for three ([Open](#open)). The runs below are its author's, on a Mac.
 >
 > - Only the update 1.0.9 (`v589824`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
@@ -37,5 +37,10 @@ Build the base NSP plus update with the NSP script's `--platform mac` and run it
 
 ## Open
 
+- **It closes as the opening movie's screen loads (Android; reports #4523, #5846 and #8056, Adreno 740 and 650, three Turnip builds, apps 2.0.4, 2.0.8 and 2.1.4). Cause not proven, nothing changed.** All three are the same fault:
+  - The game's last line is `Loading context 'Paris.Engine.Cutscenes.VideoContext…'`. Its loading thread, started 73 to 104 ms before, then reads address 0x40 at `main+0xfafa4`: the object it takes from its own stack (`[sp+16]`) is null. It is the game's code and not the graphics driver, and the calls that led there are the same in the three logs.
+  - Just before, that thread called BeginRecording on a command buffer that was already recording (`[RED] BeginRecording re-entered`, once in each log). The main thread was asleep. Whether this and the null object are related is not known.
+  - It works in #7060 (Adreno 810, the phone's driver, Background pipelines off) and in #3866 (Adreno 650, Turnip, Background pipelines **on**), so that option alone does not explain it. The engine had made one pipeline in each run that closed.
+  - Missing: the code around `main+0xfafa4` of 1.0.9 (we have no copy of this release), or a log from a phone where it gets past the movie, to compare.
 - The intro plays with the existing `DrawTexture with blending on` diagnostic. The tested movie frames are visible. [NVN DrawTexture](../../../peanuts-docs/reference/rendering.md#nvncommandbufferdrawtexture)
 - Online play depends on the unavailable EOS SDK. Later episodes, local co-op, DLC modes, the base build, and iPhone gameplay are untested.
