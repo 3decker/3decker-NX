@@ -1,0 +1,15 @@
+diff --git a/src/core/bus.cpp b/src/core/bus.cpp
+index 9240377..26e8205 100644
+--- a/src/core/bus.cpp
++++ b/src/core/bus.cpp
+@@ -726,6 +726,10 @@ ALWAYS_INLINE static TickCount DoUnknownEXPAccess(uint32_t address, uint32_t& va
+ template<MemoryAccessType type, MemoryAccessSize size>
+ ALWAYS_INLINE static TickCount DoMemoryControlAccess(uint32_t offset, uint32_t& value)
+ {
++  // The registers end before the range does.
++  if (offset >= sizeof(m_MEMCTRL.regs))
++    return DoInvalidAccess(type, size, MEMCTRL_BASE | offset, value);
++
+   if constexpr (type == MemoryAccessType::Read)
+   {
+     value = m_MEMCTRL.regs[FIXUP_WORD_OFFSET(size, offset) / 4];

@@ -1,0 +1,9 @@
+games	-
+area	consolas
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Cambio en Dreamcast para que un estado guardado dañado se rechace sin cerrar el juego. No lo hemos probado en un teléfono.
+pt	Mudança no Dreamcast para que um estado salvo danificado seja recusado sem fechar o jogo. Ainda não testamos em um celular.
+en	Change on Dreamcast so that a damaged save state is refused without closing the game. Not tested on a phone yet.
+source	Flycast 2a57c9ffd9 and a5dc811814 (GPL-2.0-or-later); needs a rebuilt Dreamcast library

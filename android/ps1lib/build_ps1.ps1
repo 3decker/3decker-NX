@@ -46,11 +46,15 @@ foreach ($p in $pins) {
 $sw = Join-Path $Src 'swanstation'
 $patch = Join-Path $here 'patches\swanstation-3decker.patch'
 $stamp = Join-Path $sw '.tdx-patch'
-$want = (Get-FileHash $patch -Algorithm SHA256).Hash
+# and SwanStation's own later fixes (README.md, "Later fixes"), on top of it
+$fixes = Join-Path $here 'patches\swanstation-fixes.patch'
+$want = (Get-FileHash $patch -Algorithm SHA256).Hash + '+' + (Get-FileHash $fixes -Algorithm SHA256).Hash
 if (-not (Test-Path $stamp) -or (Get-Content $stamp -Raw).Trim() -ne $want) {
     git -C $sw checkout -q -- .
     git -C $sw apply --whitespace=nowarn $patch
     if ($LASTEXITCODE -ne 0) { throw 'the SwanStation patch does not apply' }
+    git -C $sw apply --whitespace=nowarn $fixes
+    if ($LASTEXITCODE -ne 0) { throw 'SwanStation''s later fixes do not apply' }
     Set-Content -Path $stamp -Value $want -Encoding ascii
 }
 

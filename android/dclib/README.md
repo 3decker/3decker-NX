@@ -40,7 +40,7 @@ a GPL-3.0 app. The notices are in the APK: `flycast-GPL-2.0.txt`, `dc-libraries.
 powershell -File android/dclib/build_dc.ps1 -Src <a folder outside the repository> -Jobs 4
 ```
 
-It fetches the commits above, applies `patches/flycast-3decker.patch`, builds the arm64-v8a library with the core's own CMake files, NDK 28.2.13676358 and CMake 3.31.6 (16 KB pages, C++
+It fetches the commits above, applies `patches/flycast-3decker.patch` and `patches/flycast-fixes.patch` ([Later fixes](#later-fixes)), builds the arm64-v8a library with the core's own CMake files, NDK 28.2.13676358 and CMake 3.31.6 (16 KB pages, C++
 library inside, only libretro's entry points visible) and packs the AAR, which is kept out of git. Nothing prebuilt is downloaded. It needs JDK 17 and Git. `-CoreOnly` stops before Gradle.
 
 The patch, marked `3DECKER-NX` in the source:
@@ -55,6 +55,16 @@ The patch, marked `3DECKER-NX` in the source:
 - **Triggers.** L and R read how far they are pressed from the right stick's X and Y (below).
 - One controller with its memory card is plugged in from the start; the picture's buffer has the size of the chosen resolution.
 - **Left out:** the network, the arcade boards' lists of games, their settings and printers' letters, and the translations. The library's name starts with `lib`.
+
+## Later fixes
+
+`patches/flycast-fixes.patch` holds two fixes Flycast made after 2.7 (GPL-2.0-or-later), whole and as they were made:
+
+- `2a57c9ffd9` (Acts1631): the sizes a save state names for the disc drive's two buffers and for the picture's list are checked before that many bytes are copied. A damaged state wrote past them.
+- `a5dc811814` (Joe Mattiello): a state with a broadcast, cable or region that does not exist is refused; it ended the app, with those values already in the settings.
+
+Both answer with the error `retro_unserialize` already takes: the game goes on from where it was (our patch, "Save states"). A good state loads as before. The AAR has them only once it is
+built again.
 
 ## What to know
 

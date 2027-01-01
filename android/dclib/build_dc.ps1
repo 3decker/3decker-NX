@@ -56,13 +56,17 @@ if ($LASTEXITCODE -ne 0) { throw "Flycast's own parts were not fetched" }
 $core = Join-Path $Src 'flycast'
 $patch = Join-Path $here 'patches\flycast-3decker.patch'
 $stamp = Join-Path $core '.tdx-patch'
-$want = (Get-FileHash $patch -Algorithm SHA256).Hash
+# and Flycast's own later fixes (README.md, "Later fixes"), on top of it
+$fixes = Join-Path $here 'patches\flycast-fixes.patch'
+$want = (Get-FileHash $patch -Algorithm SHA256).Hash + '+' + (Get-FileHash $fixes -Algorithm SHA256).Hash
 if (-not (Test-Path $stamp) -or (Get-Content $stamp -Raw).Trim() -ne $want) {
     git -C $core checkout -q -- .
     $new = Join-Path $core 'core\hw\naomi\naomi_no_roms.cpp'   # the patch's own file
     if (Test-Path $new) { Remove-Item $new }
     git -C $core apply --whitespace=nowarn --ignore-whitespace $patch
     if ($LASTEXITCODE -ne 0) { throw 'the Flycast patch does not apply' }
+    git -C $core apply --whitespace=nowarn --ignore-whitespace $fixes
+    if ($LASTEXITCODE -ne 0) { throw 'Flycast''s later fixes do not apply' }
     Set-Content -Path $stamp -Value $want -Encoding ascii
 }
 

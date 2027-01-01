@@ -56,11 +56,15 @@ if ($LASTEXITCODE -ne 0) { throw "PPSSPP's own parts were not fetched" }
 $core = Join-Path $Src 'ppsspp'
 $patch = Join-Path $here 'patches\ppsspp-3decker.patch'
 $stamp = Join-Path $core '.tdx-patch'
-$want = (Get-FileHash $patch -Algorithm SHA256).Hash
+# and PPSSPP's own later fixes (README.md, "Later fixes"), on top of it
+$fixes = Join-Path $here 'patches\ppsspp-fixes.patch'
+$want = (Get-FileHash $patch -Algorithm SHA256).Hash + '+' + (Get-FileHash $fixes -Algorithm SHA256).Hash
 if (-not (Test-Path $stamp) -or (Get-Content $stamp -Raw).Trim() -ne $want) {
     git -C $core checkout -q -- .
     git -C $core apply --whitespace=nowarn $patch
     if ($LASTEXITCODE -ne 0) { throw 'the PPSSPP patch does not apply' }
+    git -C $core apply --whitespace=nowarn $fixes
+    if ($LASTEXITCODE -ne 0) { throw 'PPSSPP''s later fixes do not apply' }
     Set-Content -Path $stamp -Value $want -Encoding ascii
 }
 

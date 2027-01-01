@@ -302,6 +302,8 @@ static void pace_publish(pace_job *j) {
     j->inline_ = 0;
     if (!off_frame_post(&O, j)) { j->inline_ = 1; pace_write(j); }
 }
+#include "vka_headroom.h"   // 3DECKER-NX: Android 16's CPU and GPU headroom, a log line after each pace line
+static void headroom_say(const char *t) { VLOG("%s", t); }
 static void pace_tick(double period_s) {
     static vkpace P; static uint64_t sampled;
     int ms = VKA_ENV("DM_VK_PACE_LOG", 5000); if (ms <= 0) return;
@@ -325,6 +327,7 @@ static void pace_tick(double period_s) {
          (unsigned long long)f, s, itv, nf / s, vkpace_pct(P.gpu_us, P.ng, 50), vkpace_pct(P.gpu_us, P.ng, 90), vkpace_pct(P.span_us, P.ns, 50), vkpace_pct(P.span_us, P.ns, 90),
          nf ? (rec - P.rec0) / 1e6 / nf : 0.0, nf ? (cpu - P.cpu0) / 1e6 / nf : 0.0, nf ? (draws - P.draws0) / nf : 0.0, flb, adpf, wfps, hz);
     pace_publish(&j);
+    static vkhr HR; vkhr_ask(&HR, f, headroom_say);   // 3DECKER-NX: on a thread of its own
     pace_cost(f, nf, draws - P.draws0, nf ? (rec - P.rec0) / 1e6 / nf : 0.0);
     vkpace_reset(&P, now, f, draws, rec, cpu);
 }

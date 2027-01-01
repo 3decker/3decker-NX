@@ -1,0 +1,9 @@
+games	-
+area	consolas
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Cambio en PlayStation para que un disco dañado o modificado no pueda leer ni escribir fuera de la memoria del juego. No lo hemos probado en un teléfono.
+pt	Mudança no PlayStation para que um disco danificado ou modificado não possa ler nem escrever fora da memória do jogo. Ainda não testamos em um celular.
+en	Change on PlayStation so that a damaged or modified disc cannot read or write outside the game's memory. Not tested on a phone yet.
+source	SwanStation acbc7159b9, in part (GPL-3.0); needs a rebuilt PlayStation library

@@ -36,7 +36,8 @@ and android/gbalib's AARs already made (`build_gba.ps1`):
 
     powershell -File android\ndslib\build_nds.ps1 -Src <a folder outside the repository>
 
-1. It fetches melonDS DS, its dependencies and RadialGamePad into `-Src` at the pinned commits, and checks them.
+1. It fetches melonDS DS, its dependencies and RadialGamePad into `-Src` at the pinned commits, checks them, and applies `patches/melonds-fixes.patch` to melonDS
+   ([Later fixes](#later-fixes)).
 2. **melonDS DS's libretro core** with its own CMake: arm64-v8a, Android API 29, `c++_static`, 16 KB pages (`ANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES`), the software
    3D renderer only (`ENABLE_OPENGL=OFF`: melonDS's OpenGL renderer needs desktop OpenGL, LibretroDroid gives OpenGL ES), its ARM64 JIT and threaded renderer on.
    Its networking code stays in (v1.4.0 does not build without it); the game screen turns Wi-Fi off. It goes into
@@ -46,6 +47,15 @@ and android/gbalib's AARs already made (`build_gba.ps1`):
 4. The AAR is copied here.
 
 Only arm64-v8a, as every flavor's APK.
+
+## Later fixes
+
+`patches/melonds-fixes.patch` holds one fix melonDS made after the pinned commit (GPL-3.0-or-later), whole and as it was made:
+
+- `497aa6cdd2` (Kuratius): the console's square root unit, in 64-bit mode, gave a wrong result for numbers from about 2^62 up: a step of the sum was cut to 32 bits. 32-bit roots, and smaller
+  numbers, are the same as before.
+
+The AAR has it only once it is built again.
 
 ## How it runs
 

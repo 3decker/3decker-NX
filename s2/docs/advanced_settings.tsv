@@ -624,6 +624,7 @@ DM_VK_AFF_LANES	developer	Diagnostics			text			both
 DM_VK_AFF_REPLAY	developer	Diagnostics			text			both							
 DM_VK_AHEAD_GROUP	developer	Graphics			text			both							
 DM_VK_ANISO	developer	Graphics			text			both							
+DM_VK_APP_MEM_LIMIT	developer	Memory			text			both							
 DM_VK_ATLAS_OBSERVE	developer	Diagnostics			text			both							
 DM_VK_ATLAS_PREFETCH	developer	Graphics			text			both							
 DM_VK_BANDS	developer	Graphics			text			both							
@@ -1199,6 +1200,7 @@ DM_VK_SUBGROUP_PIN	developer	Performance			text			both
 DM_VK_SUP_DIAG	developer	Diagnostics			text			both							
 DM_VK_SWAP_RB	developer	Diagnostics			text			both							
 DM_VK_SYNCLOG	developer	Diagnostics			text			both							
+DM_VK_SYNC_COMPILE	developer	Graphics			text			both							
 DM_VK_TAKEOVER_LOG	developer	Diagnostics			text			both							
 DM_VK_TBUF	developer	Graphics			text			both							
 DM_VK_TBUF_DIRECT	developer	Graphics			text			both							

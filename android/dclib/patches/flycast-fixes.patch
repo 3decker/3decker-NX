@@ -1,0 +1,67 @@
+diff --git a/core/hw/gdrom/gdromv3.cpp b/core/hw/gdrom/gdromv3.cpp
+index 4021a25..cada497 100644
+--- a/core/hw/gdrom/gdromv3.cpp
++++ b/core/hw/gdrom/gdromv3.cpp
+@@ -154,6 +154,8 @@ void DmaBuffer::deserialize(Deserializer& deser)
+ 	{
+ 		index = 0;
+ 		deser >> size;
++		if (size > sizeof(cache))
++			throw Deserializer::Exception("Invalid GD-ROM DMA buffer size");
+ 		deser.deserialize(&cache[0], size);
+ 	}
+ }
+@@ -171,6 +173,8 @@ void PioBuffer::deserialize(Deserializer& deser)
+ 	deser >> next_state;
+ 	deser >> index;
+ 	deser >> size;
++	if (size > Capacity / sizeof(_data[0]) || index > size)
++		throw Deserializer::Exception("Invalid GD-ROM PIO buffer state");
+ 	if (deser.version() < Deserializer::V54)
+ 		deser >> _data;
+ 	else
+diff --git a/core/hw/pvr/ta_ctx.cpp b/core/hw/pvr/ta_ctx.cpp
+index 304a330..379dc38 100644
+--- a/core/hw/pvr/ta_ctx.cpp
++++ b/core/hw/pvr/ta_ctx.cpp
+@@ -237,9 +237,11 @@ static void deserializeContext(Deserializer& deser, TA_context **pctx)
+ 		*pctx = nullptr;
+ 		return;
+ 	}
+-	*pctx = tactx_Find(address, true);
+ 	u32 size;
+ 	deser >> size;
++	if (size > TA_DATA_SIZE)
++		throw Deserializer::Exception("Invalid TA context size");
++	*pctx = tactx_Find(address, true);
+ 	tad_context& tad = (*pctx)->tad;
+ 	deser.deserialize(tad.thd_root, size);
+ 	tad.thd_data = tad.thd_root + size;
+diff --git a/core/serialize.cpp b/core/serialize.cpp
+index 7491265..87ff605 100644
+--- a/core/serialize.cpp
++++ b/core/serialize.cpp
+@@ -85,12 +85,17 @@ void dc_deserialize(Deserializer& deser)
+ 
+ 	naomi_Deserialize(deser);
+ 
+-	deser >> config::Broadcast.get();
+-	verify(config::Broadcast >= 0 && config::Broadcast <= 4);
+-	deser >> config::Cable.get();
+-	verify(config::Cable >= 0 && config::Cable <= 3);
+-	deser >> config::Region.get();
+-	verify(config::Region >= 0 && config::Region <= 3);
++	// Validate before applying: a corrupt or incompatible state shouldn't
++	// abort the process or leave invalid settings behind.
++	int broadcast, cable, region;
++	deser >> broadcast;
++	deser >> cable;
++	deser >> region;
++	if (broadcast < 0 || broadcast > 4 || cable < 0 || cable > 3 || region < 0 || region > 3)
++		throw Deserializer::Exception("Invalid broadcast, cable or region");
++	config::Broadcast.get() = broadcast;
++	config::Cable.get() = cable;
++	config::Region.get() = region;
+ 
+ 	naomi_cart_deserialize(deser);
+ 	reios_deserialize(deser);

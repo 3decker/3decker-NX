@@ -207,7 +207,7 @@ and [RadialGamePad](https://github.com/Swordfish90/RadialGamePad) 2.0.0 by Filip
 
 **Nintendo DS** <!-- 3DECKER-NX --> (`android/ndslib`, built from source by `android/ndslib/build_nds.ps1` at the commits its README pins) runs on
 [melonDS DS](https://github.com/JesseTG/melonds-ds) 1.4.0 by Jesse Talavera-Greenberg and contributors, GPL-3.0-or-later, a libretro core around [melonDS](https://melonds.kuribo64.net)
-by the melonDS team (GPL-3.0-or-later; JesseTG's fork at the commit pinned), on the same LibretroDroid and RadialGamePad. Inside it: Teakra (MIT), FatFs
+by the melonDS team (GPL-3.0-or-later; JesseTG's fork at the commit pinned, with `android/ndslib/patches/melonds-fixes.patch`: melonDS's own later 497aa6cdd2, by Kuratius), on the same LibretroDroid and RadialGamePad. Inside it: Teakra (MIT), FatFs
 (BSD-1-Clause style), tiny-AES-c (Unlicense), code from Dolphin (GPL-2.0-or-later), the FreeBIOS replacement BIOS by Gilead Kutnick (BSD-2-Clause), {fmt} (MIT),
 GLM (MIT), pntr (Zlib), yamc (MIT), span-lite (BSL-1.0), libslirp (BSD-3-Clause), date (MIT), zlib (Zlib) and libretro-common (MIT). Their texts are in one file,
 `assets/licenses/melondsds-LICENSE.txt`, which melonDS DS's own build writes from those projects' license files.
@@ -230,21 +230,23 @@ Nintendo: [Supafaust](https://github.com/libretro/supafaust), Mednafen's snes_fa
 two libretro cores, on the same LibretroDroid and RadialGamePad. Genesis, Master System, Game Gear, Sega CD and 32X: [BlastEm](https://github.com/libretro/blastem) by Michael Pavone and the
 libretro team, GPL-3.0-or-later (`assets/licenses/blastem-GPL-3.0.txt`), with `android/segalib/patches/blastem-3decker.patch` and without its on-screen font. PlayStation:
 [SwanStation](https://github.com/libretro/swanstation) by the libretro team, a fork of Connor McLaughlin's DuckStation as it was under the GPL, GPL-3.0
-(`assets/licenses/swanstation-GPL-3.0.txt`), with `android/ps1lib/patches/swanstation-3decker.patch`; it carries [OpenBIOS](https://github.com/grumpycoders/pcsx-redux) by the PCSX-Redux authors (MIT,
+(`assets/licenses/swanstation-GPL-3.0.txt`), with `android/ps1lib/patches/swanstation-3decker.patch` and
+`android/ps1lib/patches/swanstation-fixes.patch` (a part of SwanStation's own later acbc7159b9, by the libretro team, GPL-3.0); it carries [OpenBIOS](https://github.com/grumpycoders/pcsx-redux) by the PCSX-Redux authors (MIT,
 `assets/licenses/openbios-MIT.txt`), a start-up program written anew. The libraries inside both (libchdr, dr_flac, zlib, LZMA SDK, Zstandard, xxHash, miniz, VIXL, glad, stb, libretro-common, the
 Vulkan headers) and their notices are in `assets/licenses/sega-ps1-libraries.txt`. Neither carries a console's own BIOS. The complete source of both is their pinned commit with the patch
 here; each README says how to build it.
 
 **PSP** <!-- 3DECKER-NX --> (`android/psplib`, built from source by `android/psplib/build_psp.ps1` at the commit its README pins) runs on the libretro core of
 [PPSSPP](https://github.com/hrydgard/ppsspp) by Henrik Rydgård and the PPSSPP contributors, GPL-2.0-or-later (`assets/licenses/ppsspp-GPL-2.0.txt`), with
-`android/psplib/patches/ppsspp-3decker.patch`, on the same LibretroDroid and RadialGamePad. It carries [FFmpeg](https://ffmpeg.org) 3.0.2, LGPL-2.1-or-later parts only
+`android/psplib/patches/ppsspp-3decker.patch` and `android/psplib/patches/ppsspp-fixes.patch` (PPSSPP's own later 961248d03c by rawb0t, and 8db0e69099, 2bd2e2b0d4, 08396c46ac and b9fe18bf84 by
+Henrik Rydgård, GPL-2.0-or-later), on the same LibretroDroid and RadialGamePad. It carries [FFmpeg](https://ffmpeg.org) 3.0.2, LGPL-2.1-or-later parts only
 (`assets/licenses/ffmpeg-LGPL-2.1.txt`), and libkirk, xBRZ and aemu_postoffice (GPL-3.0); the other libraries' notices are in `assets/licenses/psp-libraries.txt`. Nothing of the
 console is in it: the fonts games ask the console for are drawn by `android/psplib/fonts/make_fonts.py` from Noto Sans and Noto Serif (SIL OFL 1.1, `assets/licenses/noto-OFL-1.1.txt`), and
 PPSSPP's own font files are not carried. The complete source is the pinned commit with the patch and the scripts here.
 
 **Dreamcast** <!-- 3DECKER-NX --> (`android/dclib`, built from source by `android/dclib/build_dc.ps1` at the commit its README pins) runs on the libretro core of
 [Flycast](https://github.com/flyinghead/flycast) by flyinghead and the Flycast contributors, GPL-2.0-or-later (`assets/licenses/flycast-GPL-2.0.txt`), with
-`android/dclib/patches/flycast-3decker.patch`, on the same LibretroDroid and RadialGamePad. It carries xBRZ and definitions of libcdio (GPL-3.0); the other libraries' notices are in
+`android/dclib/patches/flycast-3decker.patch` and `android/dclib/patches/flycast-fixes.patch` (Flycast's own later 2a57c9ffd9 by Acts1631 and a5dc811814 by Joe Mattiello, GPL-2.0-or-later), on the same LibretroDroid and RadialGamePad. It carries xBRZ and definitions of libcdio (GPL-3.0); the other libraries' notices are in
 `assets/licenses/dc-libraries.txt`. Nothing of the console is in it: Flycast's own replacement stands in for the BIOS, and its letters come from three free fonts. The complete source is the
 pinned commit with the patch and the script here.
 

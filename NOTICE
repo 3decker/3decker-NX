@@ -360,6 +360,14 @@ built as a library with the changes in android/wiiulib/cemu-0.5-3decker.patch
 and cemu-0.5-fixes.patch: Cemu's own later feb7c7b07 and 5a0430b75 (Exzap) and d1ca2e987 (Crementif), MPL-2.0, from https://github.com/cemu-project/Cemu
 LibretroDroid's file close fix (android/gbalib/patches/libretrodroid-vfs-close.patch): 7e3f6a728 of https://github.com/Swordfish90/LibretroDroid
 by Filippo Scognamiglio, GPL-3.0
+PlayStation: a part of SwanStation's own later acbc7159b9 (android/ps1lib/patches/swanstation-fixes.patch), by the libretro team, GPL-3.0,
+from https://github.com/libretro/swanstation
+Dreamcast: Flycast's own later 2a57c9ffd9 (Acts1631) and a5dc811814 (Joe Mattiello) (android/dclib/patches/flycast-fixes.patch), GPL-2.0-or-later,
+from https://github.com/flyinghead/flycast
+PSP: PPSSPP's own later 961248d03c (rawb0t), 8db0e69099, 2bd2e2b0d4, 08396c46ac and b9fe18bf84 (Henrik Rydgård)
+(android/psplib/patches/ppsspp-fixes.patch), GPL-2.0-or-later, from https://github.com/hrydgard/ppsspp
+Nintendo DS: melonDS's own later 497aa6cdd2 (Kuratius) (android/ndslib/patches/melonds-fixes.patch), GPL-3.0-or-later,
+from https://github.com/melonDS-emu/melonDS
 Nintendo 3DS: Azahar 2127.1.1 (https://github.com/azahar-emu/azahar), GPL-3.0, by the Azahar and Citra projects,
 built as a library with the changes in android/3dslib/azahar-2127.1.1-3decker.patch
 and azahar-2127.1.1-wake.patch: five commits of https://github.com/Oslosziz/azahar (branch stable-wakefix, GPL-3.0) by Oslosziz,
@@ -766,3 +774,4 @@ Game profiles (dm/games/<ID>) brought on 2026-12-31 from davdxpx/peanuts-kits (h
 
 Game profiles (dm/games and s2/dm/games/<ID>) brought on 2026-12-31 from hidayat077/Polar (https://github.com/hidayat077/Polar, its branches, forks and open pull requests), under the MIT notice preserved below: 01001C100E772000 (82bb42da, hidayat077)
 Game profiles (dm/games/<ID>) brought on 2026-12-31 from seedds/nxnative (https://github.com/seedds/nxnative), MIT (notice above): 01003BD00CAAE000 (2b815c3a, seedds).
+The time of shader compiles left out of a game's fence wait (DM_VK_SYNC_COMPILE, dm/gfx/nvn/nvn_compwait.h and its copy in s2/) follows the idea of Eglantine commit 3760276429 (https://github.com/Eglantine-Community/Eglantine, snowstormxd), GPL-3.0-or-later; the code here was written anew.

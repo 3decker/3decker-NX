@@ -1513,6 +1513,15 @@ static NVNsyncWaitResult sync_poll_unfenced(const void *s) {
     static _Atomic int once; if (!atomic_exchange(&once, 1)) LOG("[nvn] SyncWait: a sync polled for %llu ms and never fenced now reads as signaled (later cases not logged)", SYNC_POLL_GRACE_NS / 1000000);
     return NVN_SYNC_WAIT_RESULT_ALREADY_SIGNALED;
 }
+#include "nvn_compwait.h"
+__attribute__((weak)) uint64_t vka_compile_wait_ns(void) { return NCW_OFF; }   // 3DECKER-NX: vka_pso.c (DM_VK_SYNC_COMPILE); none in the graphics unit tests
+// 3DECKER-NX: a fence wait whose limit does not count the replay's shader compiles (nvn_compwait.h)
+static int sync_wait_limit(int (*w)(uint64_t, uint64_t), uint64_t fence, uint64_t timeout) {
+    uint64_t added; int ok = ncw_wait(w, fence, timeout, vka_compile_wait_ns, &added);
+    static _Atomic unsigned n; if (added && atomic_fetch_add_explicit(&n, 1, memory_order_relaxed) < 32)
+        LOG("[nvn] SyncWait: a limit of %.0f ms grew by %.0f ms, the time shaders took to compile meanwhile (DM_VK_SYNC_COMPILE): %s", timeout / 1e6, added / 1e6, ok ? "the GPU's work was done in it" : "not done, the game is told so");
+    return ok;
+}
 NVN(nvnSyncWait, NVNsyncWaitResult, const NVNsync *s, uint64_t timeout) {
     if (sync_low("nvnSyncWait", s, 2, (uint64_t)__builtin_return_address(0))) return NVN_SYNC_WAIT_RESULT_ALREADY_SIGNALED;   // PEANUTS(upstream-candidate): a NULL sync is already signaled
     const sync_t *o = (const sync_t *)s;
@@ -1523,7 +1532,7 @@ NVN(nvnSyncWait, NVNsyncWaitResult, const NVNsync *s, uint64_t timeout) {
     if (o->fenced == 3) return nvn_gl_sync_wait(o->fence, timeout) ? NVN_SYNC_WAIT_RESULT_CONDITION_SATISFIED : NVN_SYNC_WAIT_RESULT_TIMEOUT_EXPIRED;   // PEANUTS: a GL fence (GL interop)
     int (*w)(uint64_t, uint64_t) = o->fenced == 2 ? mtl_wait_acq : mtl_wait;
     if (w(o->fence, 0)) { atomic_fetch_add_explicit(&nvn_sync_wait_n[0], 1, memory_order_relaxed); return NVN_SYNC_WAIT_RESULT_ALREADY_SIGNALED; }
-    uint64_t t0 = now_ns(); int ok = w(o->fence, timeout); uint64_t t1 = now_ns(); atomic_fetch_add(&g_sync_ns, t1 - t0);   // the frame's blocked SyncWait time (@sync_ms)
+    uint64_t t0 = now_ns(); int ok = sync_wait_limit(w, o->fence, timeout); uint64_t t1 = now_ns(); atomic_fetch_add(&g_sync_ns, t1 - t0);   // the frame's blocked SyncWait time (@sync_ms)
     { uint64_t q = vka_fence_queued_at(o->fence); if (!ok && !q) q = t1;   // 3DECKER-NX: a timeout with the work still not queued is all recording
       atomic_fetch_add_explicit(&g_syncw_ns, t1 - t0, memory_order_relaxed); if (q > t0) atomic_fetch_add_explicit(&g_syncw_rec_ns, (q < t1 ? q : t1) - t0, memory_order_relaxed); }
     atomic_fetch_add_explicit(&nvn_sync_wait_n[ok ? 1 : 2], 1, memory_order_relaxed);
@@ -2470,7 +2479,14 @@ NVN(nvnWindowBuilderSetTextures, void, NVNwindowBuilder *b, int n, NVNtexture *c
 }
 // PEANUTS: FPSLocker's interval mode changes the window state as well as presentation pacing.
 static int fpslocker_window_interval(void) { const char *e=getenv("DM_FPSLOCKER_INTERVAL"); return e && !strcmp(e,"1"); }
-NVN(nvnWindowBuilderSetPresentInterval, void, NVNwindowBuilder *b, int v) { WB(b)->interval = fpslocker_window_interval()?1:v; }
+// 3DECKER-NX: the present interval the game asks for, in the log when it changes (the first 32): 1 is 60 fps, 2 is 30. An FPSLocker row puts 1 in its place, which hid what was asked
+static int interval_asked(int v, int used) {
+    static _Atomic int last = INT32_MIN, n;
+    if (atomic_exchange_explicit(&last, v, memory_order_relaxed) != v && atomic_fetch_add_explicit(&n, 1, memory_order_relaxed) < 32)
+        LOG("[nvn] the game asks for present interval %d%s", v, used != v ? ", held at 1 by the frame rate row" : "");
+    return used;
+}
+NVN(nvnWindowBuilderSetPresentInterval, void, NVNwindowBuilder *b, int v) { WB(b)->interval = interval_asked(v, fpslocker_window_interval()?1:v); }
 NVN(nvnWindowBuilderGetPresentInterval, int, const NVNwindowBuilder *b) { return ((const win_builder_t *)b)->interval; }   // what SetPresentInterval stored (SetDefaults: 1), which is already 1 when an FPSLocker row owns the interval, as nvnWindowGetPresentInterval answers. Professor Layton and the New World of Steam reads it back before building its window
 // PEANUTS: a window keeps the origin the device had when it was initialized, for the orientation of its presents, as a queue keeps it for its raster flip
 // (nvnQueueInitialize). Brotato (Godot 3.6.1's NVN renderer) initializes its window under NVN's default lower-left origin and switches the device to upper-left right
@@ -2489,7 +2505,7 @@ NVN(nvnWindowInitialize, NVNboolean, NVNwindow *w, const NVNwindowBuilder *b) {
 }
 NVN(nvnWindowGetPresentInterval, int, const NVNwindow *w) { return fpslocker_window_interval()?1:((const win_t *)w)->interval; }   // Link's Awakening reads it back every frame
 NVN(nvnWindowSetPresentInterval, void, NVNwindow *w, int v) {
-    if (fpslocker_window_interval()) v=1;
+    v = interval_asked(v, fpslocker_window_interval()?1:v);
     if (((win_t *)w)->interval != v) { module_t *m = module_of(__builtin_return_address(0));
         LOG("[nvn] the game sets present interval %d → %d (from %s+%#llx)", ((win_t *)w)->interval, v, m ? m->name : "?", m ? (unsigned long long)((uint64_t)__builtin_return_address(0) - (uint64_t)m->base) : 0ULL); }
     ((win_t *)w)->interval = v;

@@ -91,6 +91,7 @@ static inline int vklr_pool_part_mb(int def_mb, uint64_t size, uint64_t mem_tota
 // The image cache's limit under a ceiling (0 = none): the smaller of the two
 static inline uint64_t vklr_ceiling(uint64_t limit, uint64_t ceiling) { return ceiling && limit > ceiling ? ceiling : limit; }
 
+uint64_t vka_app_mem_cap(uint64_t avail);   // 3DECKER-NX: bytes of MemAvailable, or what Android 17's limit for the app leaves of them (vka_tex.c)
 void vka_ram_now(uint64_t *total, uint64_t *avail);   // /proc/meminfo MemTotal and MemAvailable in bytes, 0 when not known (vka_tex.c)
 int vka_low_ram(void);                 // the predicate, decided once (vka_tex.c)
 int vka_low_ram_place_part_mb(void);   // the profile's low_ram_place_part_mb where the keys apply, else 0

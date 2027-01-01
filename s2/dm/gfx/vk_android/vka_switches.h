@@ -385,6 +385,7 @@
     X(DM_VK_MEMU_TASK_GUARD,     1, restart, shader, "", 0, "0: restore speculative arena reads for comparison. 1: read only allocated task offsets and payload words.") \
     X(DM_VK_MEMU_VSTORE,         1, restart, shader, "", 0, "0: a mesh shader run through compute keeps a copy of its vertices in workgroup memory until its end") \
     X(DM_VK_MEM_LOCK_WHOLE,      0, restart, mem, "", 0, "1: a memory pool placement holds the segment table's write lock for its whole duration, as before 2026-11-03...") \
+    X(DM_VK_APP_MEM_LIMIT,       0, live, mem, "", 0, "1: from Android 17, what the system's memory limit for the app leaves counts as free memory when it is less than MemAvailable; 0: it is only logged") \
     X(DM_VK_MEM_TRIM,            0, live, mem, "", 0, "1: on Android's memory warnings speculative compiles and cache saves wait 10-20 s and the texture cache gives back what was not used lately") \
     X(DM_VK_MEM_TRIM_AVAIL_MB,   2048, live, mem, "", 0, "=<MiB>: with DM_VK_MEM_TRIM, a warning is ignored while this much is available, swap is under 75 % used and pressure is calm; 0: none ignored") \
     X(DM_VK_MEM_TRIM_FRAMES,     90, live, mem, "", 0, "=<n>: with DM_VK_MEM_TRIM, images used in the last n frames stay (at least 8)") \
@@ -649,6 +650,7 @@
     X(DM_VK_SUP_DIAG,            0, live, tex, "", 1, "1: log supersede coverage, and the writers of images sampled again before a redraw") \
     X(DM_VK_SWAP_RB,             VKS_AT_USE, env, present, "", 0, "=<n>: the present's red/blue swap (vka_present.c vka_swap_rb; default the profile's DM_GAME_SWAP_RB, else 0)") \
     X(DM_VK_SYNCLOG,             0, live, sync, "64", 0, "=<n>: logs the game's next n waits together with each submission's recording and queueing times and timestamp...") \
+    X(DM_VK_SYNC_COMPILE,        0, live, sync, "", 0, "1: the time the replay waits for a shader compile does not count in a game's fence wait with a limit of a second or more") \
     X(DM_VK_TAKEOVER_LOG,        64, live, tex, "64", 1, "=<n> (default 64, so on in play): lines for each texture that takes over a GPU-drawn image") \
     X(DM_VK_TBUF,                1, restart, tex, "", 0, "0: binds no buffer texture (as before 2026-11-13: texel buffers and buffer textures read as images are null,...") \
     X(DM_VK_TBUF_IMAGES,         4096, live, tex, "", 0, "=<n>: the most images of buffer textures kept, 1 to 4096 (256 before); none read in the current frame goes") \

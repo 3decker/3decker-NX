@@ -49,6 +49,7 @@ static int cs_async_on(void) { return 1; }
 static void pc_open(void) {} static void pw_used(gval *g) {} static void vka_fp_host(const char *n) {}
 static void pw_note_cs(vka_shader *s, uint64_t a, uint64_t b, uint64_t ns) {} static void cs_measure(int a, int b, int c, uint64_t d, int e) {}
 static cs_result cs_create(int c, int f, vka_shader *cs, const vka_layout *l, uint64_t a, uint64_t b, int t) { return (cs_result){0}; }   // the driver's cache lacks every one
+static int cwaits; static void cwait_enter(void) { cwaits++; } static void cwait_leave(void) { cwaits--; }   // (DM_VK_SYNC_COMPILE)
 static void busy_wait(gval *g) { while (g->busy) pthread_cond_wait(&g_busy_cv, &g_mu); }
 static int vka_compiler_thread(pthread_t *t, void *(*f)(void *), void *a) { return pthread_create(t, NULL, f, a); }
 // A key's last three digits are its compile time in ms; one from 1000000 on is refused

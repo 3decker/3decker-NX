@@ -956,6 +956,14 @@ Games read this count as a position in their own command memory and size their h
 - **Fix:** return `NVN_SYNC_WAIT_RESULT_ALREADY_SIGNALED` when `!o->fenced` in `nvnSyncWait()`. Checked in `dm/gfx/tests/t_nvn.c`. A poll (timeout 0) is answered as not signaled for a while: [next entry](#a-poll-of-a-sync-never-fenced-reads-as-done).
 - **Found on:** DOOM (2016) (1.4.1, profile pending).
 
+### A fence wait with a limit runs out while the driver compiles shaders
+
+<!-- PEANUTS: an entry of this fork. -->
+- **Symptom:** a game with few or no shaders kept yet stops with its own "the GPU does not answer" error, or ends, in a scene full of new shaders. The next start, with those shaders kept, gets further.
+- **Cause:** the game waits for its frame's fence with a limit of seconds (Kirby Air Riders, 4 s), which on the console only a GPU that hangs goes past: its shaders come compiled. Here the replay thread compiles a missing shader before it submits the frame, and that time ran inside the game's limit.
+- **Fix:** `DM_VK_SYNC_COMPILE=1` (live, default 0): `vka_compile_wait_ns` (`vka_pso.c`) counts the time the replay thread waits for a compile, its own or another thread's, and `nvnSyncWait` lets a limit of 1 s or more grow by what was added during the wait (`ncw_wait`, `nvn_compwait.h`, the same file in both engines). A shorter limit is a poll and stays. A GPU that hangs is still told of, later by the compile's time. The Mali engine has no such count: its waits are as before. Checked in `dm/host/tests/t_nvn_compwait.c`. The idea is Eglantine's `3760276429`.
+- **Found on:** Kirby Air Riders, by Eglantine. Not tried on a phone here, so no profile sets it. The log line `SyncWait: a limit of ... grew by ...` says when it acts.
+
 ### A rendered light meter stays stale in guest memory
 
 - **Symptom:** (Android) the daytime sky is white, distant objects lose contrast and the ground is too bright. There is no graphics error in the log.

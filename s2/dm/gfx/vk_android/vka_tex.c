@@ -29,6 +29,10 @@
 #include "vka_texlimit.h"
 #define VKMS_THREAD_INIT() do { pthread_setname_np(pthread_self(), "vk-memread"); vka_fp_host("vk-memread"); } while (0)
 #include "vka_memsample.h"
+#include "vka_appmem.h"   // 3DECKER-NX: Android 17's limit for each app
+#ifdef __ANDROID__
+#include <android/api-level.h>
+#endif
 #include "vka_texprobe.h"
 #include "vka_rsslog.h"
 #include "vka_lowram.h"
@@ -3560,6 +3564,32 @@ static void saver_diag_log(void) {
 }
 static vktl_psi g_psi;   // the pressure policy across updates (vktl_psi_update: hysteresis, so a spike does not flap the limit)
 static uint64_t meminfo_kb(const char *buf, const char *key) { const char *p = strstr(buf, key); return p ? strtoull(p + strlen(key), NULL, 10) : 0; }
+// 3DECKER-NX: free memory as the engine may use it: avail (bytes, MemAvailable), or what Android 17's limit for the app leaves when that is less (vka_appmem.h). DM_VK_APP_MEM_LIMIT=1 (live,
+// default 0: the limit is only logged, its effect on a game is not measured). Any thread, no lock; the files are read at most every 250 ms (5 s with the switch off)
+uint64_t vka_app_mem_cap(uint64_t avail) {
+#ifdef __ANDROID__
+    static _Atomic int sdk; int v = atomic_load_explicit(&sdk, memory_order_relaxed);
+    if (!v) { v = android_get_device_api_level(); if (!v) v = -1; atomic_store_explicit(&sdk, v, memory_order_relaxed); }
+    if (v < VKAM_SDK) return avail;
+    static pthread_mutex_t mu = PTHREAD_MUTEX_INITIALIZER; static vkam m; static uint64_t at, said, low; static int lines;
+    int on = VKA_ENV("DM_VK_APP_MEM_LIMIT", 0) > 0; uint64_t t = now_ns();
+    pthread_mutex_lock(&mu);
+    if (!at || t - at > (on ? 250000000ull : 5000000000ull)) {
+        m = vkam_read("/sys/fs/cgroup", "/proc/self/cgroup", getuid());
+        int first = !at; at = t;
+        if ((first || m.limit != said || (m.limit && m.room + (512ull << 20) <= low)) && lines < 32) {   // the first look, another limit, and each 512 MiB less room
+            lines++; said = m.limit; low = m.room;
+            if (m.limit) VLOG("Android's memory limit for the app: %.0f MiB, %.0f used, %.0f left; MemAvailable %.0f MiB (%s)", m.limit / 1048576.0, m.used / 1048576.0, m.room / 1048576.0,
+                              avail / 1048576.0, on ? "the lesser counts as free: DM_VK_APP_MEM_LIMIT" : "only noted: DM_VK_APP_MEM_LIMIT=0");
+            else VLOG("Android's memory limit for the app: none, or not readable");
+        }
+    }
+    vkam c = m; pthread_mutex_unlock(&mu);
+    return on ? vkam_cap(avail, &c) : avail;
+#else
+    return avail;
+#endif
+}
 // /proc/pressure/memory: the share of the last 10 s that some (full: every) task stalled on memory, in percent (-1 = not known). Android's lmkd decides by these, not by MemAvailable
 static void psi_read(double *some, double *full) {   // either may be NULL
     if (some) *some = -1;
@@ -3712,7 +3742,7 @@ static void img_mem_read(vkms_sample *q) {
     if (q->want & VKMS_RAM) {
         int fd = open("/proc/meminfo", O_RDONLY | O_CLOEXEC);
         if (fd >= 0) { char buf[2048]; ssize_t n = read(fd, buf, sizeof buf - 1); close(fd);
-                       if (n > 0) { buf[n] = 0; q->mem_total = meminfo_kb(buf, "MemTotal:") << 10; q->mem_avail = meminfo_kb(buf, "MemAvailable:") << 10; } }
+                       if (n > 0) { buf[n] = 0; q->mem_total = meminfo_kb(buf, "MemTotal:") << 10; q->mem_avail = vka_app_mem_cap(meminfo_kb(buf, "MemAvailable:") << 10); } }
     }
     if (q->want & VKMS_PSI) psi_read(&q->psi, NULL);
     uint32_t heap = V.local_type < V.memp.memoryTypeCount ? V.memp.memoryTypes[V.local_type].heapIndex : 0;

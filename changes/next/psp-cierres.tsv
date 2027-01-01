@@ -1,0 +1,9 @@
+games	-
+area	consolas
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Cambios en PSP para evitar cierres: imágenes dañadas, datos que el propio juego estropea y el salto en el Nexo de la Atlántida de God of War: Ghost of Sparta. No lo hemos probado en un teléfono.
+pt	Mudanças no PSP para evitar fechamentos: imagens danificadas, dados que o próprio jogo estraga e o salto no Nexo de Atlântida de God of War: Ghost of Sparta. Ainda não testamos em um celular.
+en	Changes on PSP to avoid crashes: damaged pictures, data the game itself spoils and the jump in the Nexus of Atlantis of God of War: Ghost of Sparta. Not tested on a phone yet.
+source	PPSSPP 961248d03c, 8db0e69099, 2bd2e2b0d4, 08396c46ac, b9fe18bf84 (GPL-2.0-or-later); needs a rebuilt PSP library
