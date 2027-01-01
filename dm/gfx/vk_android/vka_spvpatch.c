@@ -2811,3 +2811,175 @@ done:
     return o.w;   // NULL when the module declares no Int64
 }
 // PEANUTS end
+
+// 3DECKER-NX begin: shared memory over this device's limit moved to a storage buffer at run time (vka_spvpatch.h). The same rewrite the translator makes at build time for
+// a program over DMSH_VK_SHARED_MAX (Ryujinx StructuredIr/SharedSpillInfo.cs, Declarations.GenerateSharedSpillBase, Instructions.GetSharedSpillPointer): data[slice base +
+// index], the base computed once at the start of main into a Private word, barriers that order workgroup memory ordering storage buffer memory too, the buffer Coherent
+enum { SS_OpMemoryModel = 14, SS_OpTypeVoid = 19, SS_OpTypeBool = 20, SS_OpTypeArray = 28, SS_OpTypeRuntimeArray = 29, SS_OpTypeStruct = 30, SS_OpConstant = 43, SS_OpStore = 62,
+       SS_OpLine = 8, SS_OpNoLine = 317, SS_OpArrayLength = 68, SS_OpCompositeExtract = 81, SS_OpIAdd = 128, SS_OpIMul = 132, SS_OpUDiv = 134, SS_OpUMod = 137, SS_OpSelect = 169,
+       SS_OpULessThan = 176, SS_OpControlBarrier = 224, SS_OpMemoryBarrier = 225, SS_OpAtomicLoad = 227, SS_OpAtomicStore = 228, SS_OpAtomicXor = 242, SS_OpLabel = 248,
+       SS_DecBlock = 2, SS_DecArrayStride = 6, SS_DecBuiltIn = 11, SS_DecCoherent = 23, SS_DecBinding = 33, SS_DecSet = 34, SS_DecOffset = 35,
+       SS_BINumWorkgroups = 24, SS_BIWorkgroupId = 26, SS_SCInput = 1, SS_SCWorkgroup = 4, SS_SCPrivate = 6, SS_SCStorageBuffer = 12, SS_SemUniform = 0x40, SS_SemWorkgroup = 0x100 };
+// The words of an instruction that are memory semantics ids (up to two), 0 none
+static void ss_semantics(uint32_t op, uint32_t at[2]) {
+    at[0] = at[1] = 0;
+    if (op == SS_OpControlBarrier) at[0] = 3;
+    else if (op == SS_OpMemoryBarrier) at[0] = 2;
+    else if (op == SS_OpAtomicStore) at[0] = 3;
+    else if (op >= SS_OpAtomicLoad && op <= SS_OpAtomicXor) { at[0] = 5; if (op == 230u || op == 231u) at[1] = 6; }   // OpAtomicCompareExchange(Weak): equal and unequal
+}
+uint32_t *vka_spv_shared_spill(const uint32_t *w, size_t nw, uint32_t set, uint32_t binding, uint32_t *slice, size_t *out_nw, char *err, size_t errn) {
+    if (err && errn) err[0] = 0;
+    *slice = 0; *out_nw = 0;
+    if (nw < 5 || w[0] != 0x07230203 || !w[3] || w[3] > 0x3fffff) { if (err && errn) snprintf(err, errn, "not a module"); return NULL; }
+    const uint32_t bound = w[3], ver = w[1]; const char *why = NULL;
+    uint32_t *def = calloc(bound, 4), *rty = calloc(bound, 4), *sem = calloc(bound, 4), *pos = NULL; uint8_t *ptr = calloc(bound, 1);   // ptr: 1 a pointer into the shared array
+    vec_t o = {0};
+    size_t fn0 = 0, annot = 0, body = 0, maxlen = 0;
+    uint32_t var = 0, u32 = 0, tbool = 0, uvec3 = 0, pin3 = 0, wid = 0, nwg = 0, entry = 0, words = 0, next = bound; int nentry = 0;
+    if (!def || !rty || !sem || !ptr) { why = "out of memory"; goto done; }
+    #define T(id, op_, len_) ((id) < bound && def[id] && w[def[id]] == ((uint32_t)(len_) << 16 | (op_)))
+    for (size_t i = 5; i < nw;) {
+        uint32_t len = w[i] >> 16;
+        if (!len || len > nw - i) { why = "malformed module"; goto done; }
+        if (len > maxlen) maxlen = len;
+        i += len;
+    }
+    if (!(pos = malloc((maxlen + 1) * 4))) { why = "out of memory"; goto done; }
+    for (size_t i = 5; i < nw; i += w[i] >> 16) {   // where each id is made, and its type
+        uint32_t op = w[i] & 0xffff, len = w[i] >> 16; size_t np, res, rt;
+        if (!annot && (op == OpDecorate || op == OpMemberDecorate || op == OpDecorateId || op == OpDecorateString || op == OpMemberDecorateString)) annot = i;
+        if (!fn0 && op == OpFunction) fn0 = i;
+        if (!vka_spv_ids(w + i, len, pos, &np, &res, &rt)) { why = "an instruction that is not known"; goto done; }
+        if (res) { uint32_t id = w[i + res]; if (id >= bound || def[id]) { why = "malformed module"; goto done; } def[id] = (uint32_t)i; if (rt) { if (w[i + rt] >= bound) { why = "malformed module"; goto done; } rty[id] = w[i + rt]; } }
+        if (op == OpEntryPoint && len >= 4) { nentry++; entry = w[i + 2]; if (w[i + 1] != 5u) { why = "not a compute shader"; goto done; } }
+        if (op == SS_OpMemoryModel && (len != 3 || w[i + 1] != 0 || w[i + 2] != 1u)) { why = "not the logical GLSL450 memory model"; goto done; }
+        if (op == OpTypeInt && len == 4 && w[i + 2] == 32 && !w[i + 3]) u32 = w[i + 1];
+        if (op == SS_OpTypeBool) tbool = w[i + 1];
+        if (op == OpVariable && len >= 4 && w[i + 3] == SS_SCWorkgroup) { if (var) { why = "more than one workgroup variable"; goto done; } if (len != 4) { why = "workgroup memory with a first value"; goto done; } var = w[i + 2]; }
+    }
+    if (!var) goto done;   // it uses none: nothing to move
+    if (nentry != 1 || !fn0 || !annot) { why = "not one entry point"; goto done; }
+    if (ver < 0x10300) { why = "a module older than SPIR-V 1.3"; goto done; }
+    {   // uint[words] through a Workgroup pointer
+        uint32_t pt = rty[var], at, n;
+        if (!T(pt, OpTypePointer, 4)) { why = "workgroup memory of another type"; goto done; }
+        at = w[def[pt] + 3];
+        if (!T(at, SS_OpTypeArray, 4) || w[def[at] + 2] != u32 || !u32) { why = "workgroup memory that is not an array of 32-bit words"; goto done; }
+        n = w[def[at] + 3];
+        if (!T(n, SS_OpConstant, 4) || rty[n] >= bound || !T(rty[n], OpTypeInt, 4)) { why = "workgroup memory whose size is not a constant"; goto done; }
+        words = w[def[n] + 3];
+        if (!words || words > 0x100000) { why = "workgroup memory of an unlikely size"; goto done; }
+    }
+    for (size_t i = 5; i < fn0; i += w[i] >> 16) {   // the types and built-ins it has already: a type that is no aggregate may be declared once, a built-in may be in the interface once
+        uint32_t op = w[i] & 0xffff, len = w[i] >> 16;
+        if (op == OpTypeVector && len == 4 && w[i + 2] == u32 && w[i + 3] == 3) uvec3 = w[i + 1];
+        if (op == OpDecorate && len == 4 && w[i + 2] == SS_DecBuiltIn && w[i + 1] < bound) { if (w[i + 3] == SS_BIWorkgroupId) wid = w[i + 1]; else if (w[i + 3] == SS_BINumWorkgroups) nwg = w[i + 1]; }
+        if (op == OpMemberDecorate && len == 5 && w[i + 3] == SS_DecBuiltIn && (w[i + 4] == SS_BIWorkgroupId || w[i + 4] == SS_BINumWorkgroups)) { why = "a built-in in a block"; goto done; }
+        if (op == OpDecorate && len >= 3 && w[i + 1] == var) { why = "decorated workgroup memory"; goto done; }
+    }
+    for (size_t i = 5; i < fn0; i += w[i] >> 16) if (w[i] == (4u << 16 | OpTypePointer) && w[i + 2] == SS_SCInput && uvec3 && w[i + 3] == uvec3) pin3 = w[i + 1];
+    for (int k = 0; k < 2; k++) { uint32_t v = k ? nwg : wid; if (v && (!T(v, OpVariable, 4) || !T(rty[v], OpTypePointer, 4) || w[def[rty[v]] + 2] != SS_SCInput || w[def[rty[v]] + 3] != uvec3 || !uvec3)) { why = "a built-in of another type"; goto done; } }
+    // Every use of the array is an access chain to one word, and every use of such a pointer a load, a store or an atomic operation
+    for (size_t i = fn0; i < nw; i += w[i] >> 16) {
+        uint32_t op = w[i] & 0xffff, len = w[i] >> 16;
+        if ((op == OpAccessChain || op == OpInBoundsAccessChain) && len >= 4 && w[i + 3] == var) {
+            if (len != 5 || w[i + 4] >= bound || !T(rty[w[i + 4]], OpTypeInt, 4) || w[def[rty[w[i + 4]]] + 2] != 32) { why = "shared memory indexed another way"; goto done; }
+            ptr[w[i + 2]] = 1;
+        }
+    }
+    for (size_t i = 5; i < nw; i += w[i] >> 16) {
+        uint32_t op = w[i] & 0xffff, len = w[i] >> 16, at[2]; size_t np, res, rt;
+        if (op == OpName || op == OpEntryPoint) continue;
+        vka_spv_ids(w + i, len, pos, &np, &res, &rt);
+        for (size_t k = 0; k < np; k++) {
+            uint32_t p = pos[k], id = w[i + p]; if (id >= bound) { why = "malformed module"; goto done; }
+            if (id == var && !((op == OpAccessChain || op == OpInBoundsAccessChain) && p == 3)) { why = "shared memory used whole"; goto done; }
+            if (ptr[id]) {
+                const int at3 = op == OpLoad || (op >= SS_OpAtomicLoad && op <= SS_OpAtomicXor && op != SS_OpAtomicStore), at1 = op == SS_OpStore || op == SS_OpAtomicStore;
+                if (!((at3 && p == 3) || (at1 && p == 1))) { why = "a pointer to shared memory used another way"; goto done; }
+            }
+        }
+        ss_semantics(op, at);
+        for (int k = 0; k < 2; k++) if (at[k]) {
+            uint32_t id = at[k] < len ? w[i + at[k]] : bound;
+            if (!T(id, SS_OpConstant, 4)) { why = "a barrier whose semantics are not a constant"; goto done; }
+            if ((w[def[id] + 3] & SS_SemWorkgroup) && !(w[def[id] + 3] & SS_SemUniform) && !sem[id]) sem[id] = next++;
+        }
+    }
+    if (!T(entry, OpFunction, 5)) { why = "no entry function"; goto done; }
+    body = def[entry] + 5;   // the entry function's first block: past its label and variables
+    if (body >= nw || (w[body] & 0xffff) != SS_OpLabel) { why = "no body"; goto done; }
+    for (body += w[body] >> 16; body < nw; body += w[body] >> 16) { uint32_t op = w[body] & 0xffff; if (op != OpVariable && op != SS_OpLine && op != SS_OpNoLine) break; }
+    {
+        const uint32_t ra = next++, st = next++, pst = next++, buf = next++, pw = next++, ppv = next++, base = next++, c0 = next++, c1 = next++, cw = next++;
+        const int new_v3 = !uvec3, new_p3 = !pin3, new_w = !wid, new_n = !nwg, new_b = !tbool;
+        if (new_v3) uvec3 = next++;
+        if (new_p3) pin3 = next++;
+        if (new_w) wid = next++;
+        if (new_n) nwg = next++;
+        if (new_b) tbool = next++;
+        #define PUT(...) do { const uint32_t x_[] = {__VA_ARGS__}; if (!put_n(&o, x_, sizeof x_ / 4)) { why = "out of memory"; goto done; } } while (0)
+        #define INS(op_, n_) ((uint32_t)(n_) << 16 | (op_))
+        if (!put_n(&o, w, 5)) { why = "out of memory"; goto done; }
+        for (size_t i = 5; i < nw; i += w[i] >> 16) {
+            const uint32_t *in = w + i; uint32_t op = in[0] & 0xffff, len = in[0] >> 16, at[2];
+            if (i == annot) {
+                PUT(INS(OpDecorate, 4), ra, SS_DecArrayStride, 4, INS(OpDecorate, 3), st, SS_DecBlock, INS(OpMemberDecorate, 5), st, 0, SS_DecOffset, 0);
+                PUT(INS(OpDecorate, 4), buf, SS_DecSet, set, INS(OpDecorate, 4), buf, SS_DecBinding, binding, INS(OpDecorate, 3), buf, SS_DecCoherent);
+                if (new_w) PUT(INS(OpDecorate, 4), wid, SS_DecBuiltIn, SS_BIWorkgroupId);
+                if (new_n) PUT(INS(OpDecorate, 4), nwg, SS_DecBuiltIn, SS_BINumWorkgroups);
+            }
+            if (i == fn0) {
+                PUT(INS(SS_OpTypeRuntimeArray, 3), ra, u32, INS(SS_OpTypeStruct, 3), st, ra, INS(OpTypePointer, 4), pst, SS_SCStorageBuffer, st, INS(OpVariable, 4), pst, buf, SS_SCStorageBuffer);
+                PUT(INS(OpTypePointer, 4), pw, SS_SCStorageBuffer, u32, INS(OpTypePointer, 4), ppv, SS_SCPrivate, u32, INS(OpVariable, 4), ppv, base, SS_SCPrivate);
+                PUT(INS(SS_OpConstant, 4), u32, c0, 0, INS(SS_OpConstant, 4), u32, c1, 1, INS(SS_OpConstant, 4), u32, cw, words);
+                if (new_v3) PUT(INS(OpTypeVector, 4), uvec3, u32, 3);
+                if (new_p3) PUT(INS(OpTypePointer, 4), pin3, SS_SCInput, uvec3);
+                if (new_w) PUT(INS(OpVariable, 4), pin3, wid, SS_SCInput);
+                if (new_n) PUT(INS(OpVariable, 4), pin3, nwg, SS_SCInput);
+                if (new_b) PUT(INS(SS_OpTypeBool, 2), tbool);
+                for (uint32_t id = 0; id < bound; id++) if (sem[id]) PUT(INS(SS_OpConstant, 4), rty[id], sem[id], w[def[id] + 3] | SS_SemUniform);
+            }
+            if (i == body) {   // base = (linear workgroup index mod the slices bound) x a slice's words; a buffer under one slice counts as one
+                const uint32_t id = next, n = id + 1, z = id + 2, ny = id + 3, a = id + 4, y = id + 5, b = id + 6, nx = id + 7, c = id + 8, x = id + 9, lin = id + 10,
+                               al = id + 11, q = id + 12, lt = id + 13, ns = id + 14, m = id + 15, r = id + 16; next += 17;
+                PUT(INS(OpLoad, 4), uvec3, id, wid, INS(OpLoad, 4), uvec3, n, nwg);
+                PUT(INS(SS_OpCompositeExtract, 5), u32, z, id, 2, INS(SS_OpCompositeExtract, 5), u32, ny, n, 1, INS(SS_OpIMul, 5), u32, a, z, ny);
+                PUT(INS(SS_OpCompositeExtract, 5), u32, y, id, 1, INS(SS_OpIAdd, 5), u32, b, a, y, INS(SS_OpCompositeExtract, 5), u32, nx, n, 0);
+                PUT(INS(SS_OpIMul, 5), u32, c, b, nx, INS(SS_OpCompositeExtract, 5), u32, x, id, 0, INS(SS_OpIAdd, 5), u32, lin, c, x);
+                PUT(INS(SS_OpArrayLength, 5), u32, al, buf, 0, INS(SS_OpUDiv, 5), u32, q, al, cw, INS(SS_OpULessThan, 5), tbool, lt, q, c1, INS(SS_OpSelect, 6), u32, ns, lt, c1, q);
+                PUT(INS(SS_OpUMod, 5), u32, m, lin, ns, INS(SS_OpIMul, 5), u32, r, m, cw, INS(SS_OpStore, 3), base, r);
+            }
+            if (op == OpEntryPoint) {
+                uint32_t k = 3; while (k < len && (in[k] & 0xff000000u)) k++;   // the word that ends the name
+                if (k >= len) { why = "entry point name not terminated"; goto done; }
+                size_t head = o.n; if (!put_n(&o, in, k + 1)) { why = "out of memory"; goto done; }
+                for (k++; k < len; k++) if (in[k] != var && !put(&o, in[k])) { why = "out of memory"; goto done; }
+                if (new_w) PUT(wid);
+                if (new_n) PUT(nwg);
+                if (ver >= 0x10400) PUT(buf, base);   // from 1.4 the interface lists every global variable
+                if (o.n - head > 0xffff) { why = "entry point too long"; goto done; }
+                o.w[head] = INS(OpEntryPoint, o.n - head); continue;
+            }
+            if ((op == OpName && len >= 2 && in[1] == var) || (op == OpVariable && in[2] == var)) continue;
+            if ((op == OpAccessChain || op == OpInBoundsAccessChain) && in[3] == var) {
+                const uint32_t b = next++, k = next++;
+                PUT(INS(OpLoad, 4), u32, b, base, INS(SS_OpIAdd, 5), u32, k, in[4], b, INS(op, 6), pw, in[2], buf, c0, k); continue;
+            }
+            if (!put_n(&o, in, len)) { why = "out of memory"; goto done; }
+            ss_semantics(op, at);
+            for (int k = 0; k < 2; k++) if (at[k] && sem[in[at[k]]]) o.w[o.n - len + at[k]] = sem[in[at[k]]];
+        }
+        #undef PUT
+        #undef INS
+    }
+    o.w[3] = next; *slice = words * 4; *out_nw = o.n;
+done:
+    #undef T
+    free(def); free(rty); free(sem); free(ptr); free(pos);
+    if (why) { if (err && errn) snprintf(err, errn, "%s", why); free(o.w); *slice = 0; *out_nw = 0; return NULL; }
+    if (!*out_nw) { free(o.w); return NULL; }
+    return o.w;
+}
+// 3DECKER-NX end

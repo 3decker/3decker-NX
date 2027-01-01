@@ -1,0 +1,10 @@
+games	01001C8016B4E000
+area	gráficos
+kind	arreglo
+status	en prueba
+tier	todas
+reports	6491
+es	FIFA 23 en teléfonos con Adreno 610: tres programas que comprimen texturas necesitan más memoria compartida de la que tiene esa GPU, y la app los dejaba sin usar. Ahora usan otra memoria en su lugar. No hay que preparar el juego otra vez. No lo hemos probado en un teléfono y puede ir más lento en esos momentos.
+pt	FIFA 23 em celulares com Adreno 610: três programas que comprimem texturas precisam de mais memória compartilhada do que essa GPU tem, e o app os deixava de fora. Agora eles usam outra memória no lugar. Não é preciso preparar o jogo de novo. Ainda não testamos em um celular e pode ficar mais lento nesses momentos.
+en	FIFA 23 on phones with an Adreno 610: three programs that compress textures need more shared memory than that GPU has, and the app left them out. Now they use other memory instead. No need to prepare the game again. Not tested on a phone, and it may be slower at those moments.
+source	dm/tools/tests/test_vka_shared_spill_rt.py
