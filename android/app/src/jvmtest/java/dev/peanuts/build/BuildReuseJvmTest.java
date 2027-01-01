@@ -59,6 +59,15 @@ public final class BuildReuseJvmTest {
         check(!BuildReuse.read(new File(args[0], "nothing"), start).any(), "no logs");
         put(new File(logs, "split.log"), "split reuse: 7 of 9 files kept\n", during);
         check(BuildReuse.read(logs, start).files == 7, "a log without a run line is all this run's");
+
+        // 3DECKER-NX: the files the last split left out, whenever it ran, and only of its last run; their names are not in the sentence
+        put(new File(logs, "split.log"), "== old\nunreadable: /old.bin: damaged\n== run\n[RED] 2 file(s) could not be read, their shaders are left out (first: /a.bin: x)\n"
+                + "unreadable: /a.bin: x\nunreadable: /b.bin: unreadable: y\nshaders: 5\n", before);
+        check(BuildReuse.unread(logs) == 2, "two files: " + BuildReuse.unread(logs));
+        check(BuildReuse.unreadText(2).startsWith("\n2 of its game files could not be read ") && BuildReuse.unreadText(1).startsWith("\nOne of its game files could not"), BuildReuse.unreadText(2));
+        check(BuildReuse.unreadText(1234).startsWith("\n1,234 of its game files "), BuildReuse.unreadText(1234));
+        put(new File(logs, "split.log"), "== old\nunreadable: /old.bin: damaged\n== run\nshaders: 5\n", before);
+        check(BuildReuse.unread(logs) == 0 && BuildReuse.unreadText(0).isEmpty() && BuildReuse.unread(new File(args[0], "nothing")) == 0, "every file read, or no log");
         System.out.println("ok");
     }
 }

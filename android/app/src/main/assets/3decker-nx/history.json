@@ -5777,6 +5777,26 @@
    "area": "app"
   },
   {
+   "id": "2.1.6-preparar-dice-archivos-sin-leer",
+   "version": "2.1.6",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si al preparar un juego de Switch la app no pudo leer alguno de sus archivos al reunir los shaders, ahora te lo dice al terminar, con cuántos fueron. Lo verás en la notificación y en Preparaciones, en el historial. El juego queda listo igual y no hay que hacer nada. Los nombres de los archivos no salen de tu teléfono. No lo hemos probado en un teléfono.",
+    "pt": "Se, ao preparar um jogo de Switch, o app não conseguiu ler algum dos arquivos ao reunir os shaders, agora ele avisa no final e diz quantos foram. O aviso aparece na notificação e em Preparações, no histórico. O jogo fica pronto do mesmo jeito e não é preciso fazer nada. Os nomes dos arquivos não saem do seu celular. Ainda não testamos em um celular.",
+    "en": "If the app could not read some of a Switch game's files while it collected the shaders, it now says so when it finishes, with how many there were. You see it in the notification and in Preparations, under History. The game is ready all the same and there is nothing to do. The names of the files do not leave your phone. Not tested on a phone."
+   },
+   "area": "app",
+   "reports": [
+    6633
+   ]
+  },
+  {
    "id": "2.1.6-portada-propia-consolas",
    "version": "2.1.6",
    "date": "2027-01-01",

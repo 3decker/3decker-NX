@@ -139,7 +139,7 @@ class Wiring(unittest.TestCase):
         keys = re.search(r'STEPS = (\{[^}]*\})', lc).group(1)
         self.assertIn('STEPS = ' + keys, read(APP / 'main/java/dev/peanuts/build/Prepare.java'))
         self.assertIn('log("prepare: the job failed at " + step + ": "', read(APP / 'main/java/dev/peanuts/build/Prepare.java'))
-        self.assertIn('"progress " + step + " " + percent + " %: " + detail + " ("', read(APP / 'main/java/dev/peanuts/build/BuildService.java'))
+        self.assertIn('"progress " + step + " " + percent + " %: " + forLog(detail) + " ("', read(APP / 'main/java/dev/peanuts/build/BuildService.java'))
 
 
 if __name__ == '__main__':

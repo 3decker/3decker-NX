@@ -105,6 +105,12 @@ public final class BuildHistoryJvmTest {
         same(BuildHistory.STOPPED, x.result, "result");
         same(BuildListener.OUT_OF_SPACE, x.code, "code");
         same(r.message, x.message, "message");
+        same(x.note(), "", "a stopped game's second line is its details, not a note");
+        BuildHistory.Record made = new BuildHistory.Record();   // 3DECKER-NX
+        made.message = "Pikmin 4 is ready to play.";
+        same(made.note(), "", "nothing more to say");
+        made.message += "\n2 of its game files could not be read.";
+        same(made.note(), "2 of its game files could not be read.", "what the ready message adds");
         same(BuildHistory.SHADERS, x.stage, "where it stopped");
         same(71, x.percent, "its percent");
         same(r.started, x.started, "started");

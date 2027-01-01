@@ -32,6 +32,13 @@ public final class LangTextJvmTest {
                 if (q == null || !q.contains("Pikmin 4") || !q.endsWith("\n" + m.get(keeps)) || q.contains("Here it") || q.contains("Your game") || q.contains("An app update"))
                     throw new AssertionError(a[i] + ": " + q);
             }
+            // BuildReuse.unreadText: a line of its own, in the language also when the lines before it have a sentence the table lacks
+            for (String n : new String[] {"One", "2", "1,234"}) {
+                String q = Lang.text("Pikmin 4 is ready to play. A sentence of no table is here.\n" + n + " of its game files could not be read while its shaders were collected, so something may be"
+                        + " missing from the picture. You can play it. If you notice it, please send a report.", m);
+                String last = q == null ? "" : q.substring(q.indexOf('\n') + 1);
+                if (last.isEmpty() || last.contains("could not be read") || n.equals("2") && !last.contains("2") || n.equals("1,234") && !last.contains("234")) throw new AssertionError(a[i] + ": " + q);
+            }
             library(a[i], m);
             dates(a[i], m);
             prepare(a[i], m);

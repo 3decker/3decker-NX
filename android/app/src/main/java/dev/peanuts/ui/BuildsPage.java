@@ -692,11 +692,12 @@ public final class BuildsPage {
             status.addView(t, tl);
         } else status.addView(PUi.text(a, line, 13, r.cancelled() ? R.color.bn_text_2 : R.color.bn_danger, 600));
         col.addView(status);
+        if (!r.note().isEmpty()) col.addView(PUi.small(a, r.note()));   // 3DECKER-NX: the toast and a queue's notification do not say it
         row.addView(col, PUi.weight());
         row.addView(PUi.small(a, Lang.time(a, r.ended)), PUi.wrap());
         row.setFocusable(true);
         row.setClickable(true);
-        row.setContentDescription(r.name() + ", " + line);
+        row.setContentDescription(r.name() + ", " + line + (r.note().isEmpty() ? "" : ". " + r.note()));
         LibraryScanner.Title t = GameSheet.titleOf(r.titleId);
         row.setOnClickListener(Haptics.on(Haptics.Word.TICK, v -> {
             if (r.ready()) { GameSheet.open(a, r.titleId); return; }

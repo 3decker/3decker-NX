@@ -7239,3 +7239,5 @@ Remove {} data?	{} 데이터를 삭제할까요?
 Choose a cover	커버 선택
 Use the usual cover	원래 커버 사용
 A Switch 2 game: these folders are for Switch 1 games. Open the Switch 2 section, tap + and choose this file there.	Switch 2 게임이에요: 이 폴더는 Switch 1 게임용이에요. Switch 2 섹션을 열고 +를 눌러 이 파일을 선택하세요.
+One of its game files could not be read while its shaders were collected, so something may be missing from the picture. You can play it. If you notice it, please send a report.	셰이더를 모으는 동안 게임 파일 하나를 읽을 수 없어서 화면에 빠진 부분이 있을 수 있어요. 게임은 플레이할 수 있어요. 빠진 부분이 보이면 신고를 보내 주세요.
+{} of its game files could not be read while its shaders were collected, so something may be missing from the picture. You can play it. If you notice it, please send a report.	셰이더를 모으는 동안 게임 파일 {}개를 읽을 수 없어서 화면에 빠진 부분이 있을 수 있어요. 게임은 플레이할 수 있어요. 빠진 부분이 보이면 신고를 보내 주세요.

@@ -210,7 +210,9 @@ public final class RuntimeShaderMapTest {
         lines = [l for l in (src + rs).splitlines() if '"capture start: ' in l]
         self.assertGreater(len(lines), 5)
         for l in lines: self.assertNotRegex(l, r'getMessage|\+ e\b')
-        self.assertIn('String.valueOf(message).replace(leftOutHere(), "")', src)
+        self.assertIn('String.valueOf(message).replace(leftOutHere(), "").replace(filesUnread, "")', src)
+        self.assertIn(': " + forLog(message).replace(', src[src.index('private void logEnd('):], 'the last line')
+        self.assertIn('percent + " %: " + forLog(detail) + " ("', src, 'and the line of the last step, which says the same message')
         self.assertEqual((src + rs).count('log("runtime shaders: '), 10, 'a new one needs the beginning above')
 
     def test_glslc_outputs(self):   # 3DECKER-NX: a profile without tables whose game compiles its shaders at its start

@@ -87,6 +87,7 @@ public final class BuildService extends Service {
     private int notInFiles;    // 3DECKER-NX: of a game that makes shaders while it runs: those of its files that its pack lacks
     private boolean startCloses;   // 3DECKER-NX: the same, twice at the same point: this app version does not start the game for it again
     private boolean startCut;  // 3DECKER-NX: the start that saves those was cut short: its pack may lack some that no list counts
+    private String filesUnread = "";   // 3DECKER-NX: the ready message's last line when the split left game files out (BuildReuse.unreadText)
     private int notCaptured;   // PEANUTS: run-time shaders the capture start did not reach, left out of this build's pack (stepRuntimeShaders)
     private long runStart;
     private String logKey = "";
@@ -586,6 +587,7 @@ public final class BuildService extends Service {
     private void logStart(BuildRequest r) {
         runStart = System.currentTimeMillis();
         notCaptured = notInFiles = 0;   // PEANUTS
+        filesUnread = "";   // 3DECKER-NX
         startCut = startCloses = false;
         logKey = "";
         logBucket = -1;
@@ -609,7 +611,7 @@ public final class BuildService extends Service {
     /** The run's last line ({@link BuildLog#END}): ready, stopped or failed, with the card's message and how long it took */
     private void logEnd(boolean ok, String code, String message) {
         long s = (System.currentTimeMillis() - runStart) / 1000;
-        log(BuildLog.END + (ok ? "ready" : BuildListener.CANCELLED.equals(code) ? "stopped (" + code + ")" : "failed (" + code + ")") + ": " + String.valueOf(message).replace(leftOutHere(), "").replace('\n', ' ')
+        log(BuildLog.END + (ok ? "ready" : BuildListener.CANCELLED.equals(code) ? "stopped (" + code + ")" : "failed (" + code + ")") + ": " + forLog(message).replace('\n', ' ')
                 + " (after " + s / 60 + " min " + s % 60 + " s)");
     }
 
@@ -629,6 +631,14 @@ public final class BuildService extends Service {
         return (startCut ? " Its start was cut short, so some of its shaders may be missing. Tap Prepare again to make the rest." : "")
                 + (startCloses ? " The game closes by itself while its shaders are collected, so some may be missing. Preparing it again would end the same way; the next app version tries once more." : "")
                 + (notInFiles > 0 ? String.format(Locale.ROOT, " %,d of its shaders were not found in its game files. If its screen stays black, please send a report.", notInFiles) : "");
+    }
+
+    /** 3DECKER-NX: a message as the build log has it, without what is only for the screen */
+    private String forLog(String message) { return String.valueOf(message).replace(leftOutHere(), "").replace(filesUnread, ""); }
+
+    /** 3DECKER-NX: the game files the split could not read, counted for the player; which ones stays in the split's log on the phone */
+    private String unread(BuildRequest r, File dump) {
+        try { return BuildReuse.unreadText(BuildReuse.unread(new File(Upstream.workOf(dump, r.titleId), "ondevice/logs"))); } catch (RuntimeException e) { return ""; }
     }
 
     private String shadersNotMade(BuildRequest r, File dump) {
@@ -752,7 +762,8 @@ public final class BuildService extends Service {
             String nupNote = nupForPrograms == null ? "" : " It plays from one .nup" + (nupForProgramsBytes > 0 ? " of about " + Reimport.size(nupForProgramsBytes) : "")
                     + " because it holds other games too, which playing its NSP directly leaves out.";   // #2603: why it is not played directly
             ok = true;
-            message = name + " is ready to play." + reused(r, dump) + shadersLeftOut(r, dump) + r.leftOutNote() + Kits.builtWith(this, r.titleId) + nupNote;
+            filesUnread = unread(r, dump);
+            message = name + " is ready to play." + reused(r, dump) + shadersLeftOut(r, dump) + r.leftOutNote() + Kits.builtWith(this, r.titleId) + nupNote + filesUnread;
             progress("done", 100, message);
             dev.peanuts.ui.CrackedCount.never(() -> cracked(r, dump, startedAt), e -> Log.w(TAG, "peanuts cracked: the build is not counted: " + e));   // after done; a failure in it is logged, never the build's
             startCheck(r, dump);
@@ -1419,7 +1430,7 @@ public final class BuildService extends Service {
         if (!key.equals(logKey) || percent / 5 != logBucket) {
             logKey = key;
             logBucket = percent / 5;
-            BuildLogShare.line(this, logId, "progress " + step + " " + percent + " %: " + detail + " (" + (System.currentTimeMillis() - runStart) / 1000 + " s)");
+            BuildLogShare.line(this, logId, "progress " + step + " " + percent + " %: " + forLog(detail) + " (" + (System.currentTimeMillis() - runStart) / 1000 + " s)");
         }
         show(step, percent, detail);
     }
@@ -1501,7 +1512,7 @@ public final class BuildService extends Service {
     /** One game's end (a queue of one, as before the queue) */
     private Notification done(boolean ok, String message, boolean stoppedByUser) {
         Notification.Builder b = new Notification.Builder(this, BuildPipeline.endChannel(nm, CHANNEL, stoppedByUser)).setSmallIcon(ok ? android.R.drawable.stat_sys_download_done : android.R.drawable.stat_notify_error)
-                .setContentTitle(tx(ok ? name + " is ready to play" : "Building " + name + " stopped")).setContentText(tx(firstLine(message))).setStyle(new Notification.BigTextStyle().bigText(tx(firstLine(message)))).setAutoCancel(true);
+                .setContentTitle(tx(ok ? name + " is ready to play" : "Building " + name + " stopped")).setContentText(tx(firstLine(message))).setStyle(new Notification.BigTextStyle().bigText(tx(ok ? message : firstLine(message)))).setAutoCancel(true);   // 3DECKER-NX: a ready game's other lines too (BuildReuse.unreadText)
         b.setContentIntent(openBuilds("history"));
         return b.build();
     }
