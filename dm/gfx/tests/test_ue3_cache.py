@@ -41,6 +41,11 @@ def lz4_chunk(body, block=0x20000):
     return shader_split.UE3_TAG + struct.pack('<III', block, sum(map(len, stored)), len(body)) + b''.join(struct.pack('<II', len(s), len(b)) for s, b in zip(stored, blocks)) + b''.join(stored)
 
 
+def deflate(b):
+    """zlib.compress, never of exactly the block's own size: two equal sizes mean a block stored whole (zlib and zlib-ng give different sizes)"""
+    c = zlib.compress(b); return c if len(c) != len(b) else zlib.compress(b, 0)
+
+
 def package(body, block=0x40, compress=None):
     """An Unreal Engine 3 package of file version 864: a summary, then one compressed chunk of the body in blocks of `block` bytes"""
     blocks = [body[i:i + block] for i in range(0, len(body), block)]
@@ -197,7 +202,7 @@ class ScanTests(unittest.TestCase):
         recs = [rec(i, i) for i in range(3)]
         body = shader_split.UE3_TAG + struct.pack('<HH', 864, 0) + b'names' + b''.join(struct.pack('<I', len(r)) + r for _, _, r in recs) + b'\x48\x08' * 20
         want = {shader_split.skey(ctl, code) for ctl, code, _ in recs}
-        for data in (lz4_chunk(body, 0x80000) + bytes(0x4000), package(body, compress=zlib.compress)[0]):
+        for data in (lz4_chunk(body, 0x80000) + bytes(0x4000), package(body, compress=deflate)[0]):
             _, keys, _, extra = self.scan('Startup.xxx', data)
             self.assertEqual((set(keys), extra), (want, {}))
         broken = bytearray(body); broken[body.index(recs[1][2]) + 2 * 1 + 8] ^= 0xff   # a record that does not decode is left out, the others stay
@@ -206,7 +211,7 @@ class ScanTests(unittest.TestCase):
     def test_package_of_compact_records(self):
         """Batman: Arkham City 1.0.2: packages whose records store no control section; the split found no shader in the whole game"""
         body = b'names...' + compact_record(Ue3CompactRecordTests.vs_a, b'\x5a' * 0x40, Ue3CompactRecordTests.vs_b) + compact_record(Ue3CompactRecordTests.ps, b'\x5a' * 0x40)
-        rel, keys, _, extra = self.scan('Startup.xxx', package(body, compress=zlib.compress)[0])
+        rel, keys, _, extra = self.scan('Startup.xxx', package(body, compress=deflate)[0])
         self.assertEqual((sorted(v[1] for v in keys.values()), extra), (['ps', 'vs'], {}))
 
 
