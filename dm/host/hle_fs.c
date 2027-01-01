@@ -536,6 +536,8 @@ static Result mount(const char *name, const char *dir, int ro) { return mount_ex
 // Ordinary host names are unchanged; only when a name collides on the host is a separate physical name chosen, with the guest name stored in an xattr.
 // clonefile preserves xattr, so save Commit/remount needs no separate mapping table; enumeration must not leak physical aliases.
 #define FS_GUEST_NAME "org.d2rmobile.guest-name"   // the name this host has always used: existing saves carry it, so it is kept
+#define OWN_COPY ".dm-own"   // 3DECKER-NX: open_own_again's copy before it takes its name. One a stop left there is no file of the game's: never listed, and deleted where it is met
+static int own_copy_left(DIR *d, const char *name, int ro) { if (strcmp(name, OWN_COPY)) return 0; if (!ro) unlinkat(dirfd(d), name, 0); return 1; }
 static int guest_name(const char *parent, const char *physical, char *out, size_t n) {
     // Only the physical names chosen on a case collision (.dm-case-N) carry the xattr (set_guest_name writes it only when the physical name differs from the guest name); any other physical name is the guest name,
     // so no per-entry getxattr is needed -- that was one system call per entry when listing, seconds for the 216,000 entries Engage walks in RomFS at boot
@@ -1512,6 +1514,42 @@ static void game_missed_held(const char *path) {   // under PATH_LOCK
 }
 static Result game_missed(const char *path, Result r) { if (r == RES_PATH_NOT_FOUND) { PATH_LOCK(); game_missed_held(path); } return r; }
 static Result fs_missed(const char *path, Result r) { if (r == RES_PATH_NOT_FOUND) game_missed_held(path); return r; }   // under PATH_LOCK
+// 3DECKER-NX: a file the game keeps (a save, the SD card, a cache) that refuses to be opened (EACCES, EPERM). One put back from a copy can come without its owner's permission, which a
+// console does not have, and a game that cannot open its own save stops (Castlevania: Belmont's Curse, reports #7523 and #5813). A save's are put right as it is mounted
+// (plat_android.c own_mode); this is for the rest, and for what changes while the game runs. The permission is given back; where the file is not this app's, a copy takes its place
+static int own_synced(const char *p) {   // the copy's bytes are on the storage before it has the file's name: a power cut in between would leave the name with nothing in it
+    int fd = open(p, O_RDWR | O_CLOEXEC); if (fd < 0) return -1;
+    int r = fsync(fd), e = errno; close(fd); errno = e;
+    return r && e != EINVAL && e != EROFS && e != ENOSYS && e != ENOTSUP ? -1 : 0;   // (a filesystem without fsync)
+}
+// Whether hp, what path stands for, is in the game's own folder: a mod's file (an overlay folder's) is never changed
+static int own_file(const char *path, const char *hp) {
+    const char *c = strchr(path, ':'); const size_t ln = c ? (size_t)(c - path) : 0;
+    for (int i = 0; ln && i < g_nmnt; i++) {
+        const mount_t *m = &g_mnt[i]; size_t k = strlen(m->dir); if (strlen(m->name) != ln || strncmp(m->name, path, ln)) continue;
+        if (strncmp(hp, m->dir, k) || hp[k] != '/') return 0;
+        for (const char *o = m->overlay; *o; o += k + (o[k] == ':')) if ((k = strcspn(o, ":")) && !strncmp(hp, o, k) && hp[k] == '/') return 0;
+        return 1;
+    }
+    return 0;
+}
+// The descriptor; or -1, after a line with what the next report needs (never the path), with the first errno, or with the copy's when the storage failed it: that taints the save
+static int open_own_again(const char *hp, int how) {
+    int e = errno, ce = 0; struct stat st; if (e != EACCES && e != EPERM) return -1;
+    if (lstat(hp, &st)) { LOG("fs: a file the game keeps cannot be opened (errno %d) nor looked at (errno %d)", e, errno); errno = e; return -1; }
+    if (!S_ISREG(st.st_mode)) { errno = e; return -1; }
+    int mine = st.st_uid == geteuid(), fd = -1; const char *did = "its permission given back";
+    if (!chmod(hp, (st.st_mode & 07777) | 0600)) fd = open(hp, how);
+    char t[1100]; const char *s = strrchr(hp, '/');
+    if (fd < 0 && s && snprintf(t, sizeof t, "%.*s/" OWN_COPY, (int)(s - hp), hp) < (int)sizeof t) {
+        unlink(t); did = "a copy put in its place";
+        if (plat_clone_tree(hp, t) || chmod(t, (st.st_mode & 07777) | 0600) || own_synced(t) || rename(t, hp)) { ce = errno; unlink(t); }
+        else fd = open(hp, how);
+    }
+    LOG("fs: a file the game keeps could not be opened (errno %d, mode %o, %s, its folder %s new files): %s (errno %d)", e, (unsigned)(st.st_mode & 07777), mine ? "this app's" : "not this app's",
+        folder_takes_files(hp) ? "takes" : "does not take", fd >= 0 ? did : "still refused", ce);
+    errno = ce && ce != EACCES && ce != EPERM ? ce : e; return fd;
+}
 HLE_FORCE("_ZN2nn2fs8OpenFileEPNS0_10FileHandleEPKci", "fsp-srv → open(2)", Result, h_fs_OpenFile, uint64_t *out, const char *path, int mode) { dm_thread_service_request();
     int mi, si = -1; uint16_t gen = 0; int64_t k; uint64_t fst0 = now_ns();
     { int lf = labels_open(path, mode); if (lf >= 0) { lf = fd_high(lf); g_fmode[lf] = (uint8_t)mode; *out = FH_OUT(lf); fh_note(*out, path, mode); return RES_OK; } }   // Save states: fd_high, fh_note
@@ -1542,6 +1580,7 @@ HLE_FORCE("_ZN2nn2fs8OpenFileEPNS0_10FileHandleEPKci", "fsp-srv → open(2)", Re
     if (!host_path_ex(path, hp, sizeof hp, &ro, w ? 2 : 0) && !(w && !ro && errno == ENOENT && sd_copy_up(path, hp, sizeof hp))) { if (w) save_change_failed(hp); return fs_missed(path, err_res("path", path)); }
     if (w) RW();
     int fd = open(hp, (mode & (MODE_WRITE | MODE_APPEND)) ? ((mode & MODE_READ) ? O_RDWR : O_WRONLY) : O_RDONLY);
+    if (fd < 0 && !ro && own_file(path, hp)) fd = open_own_again(hp, w ? ((mode & MODE_READ) ? O_RDWR : O_WRONLY) : O_RDONLY);   // 3DECKER-NX
     if (fd < 0) { if (w) save_change_failed(hp); return fs_missed(path, err_res("open", hp)); }
     struct stat st; fstat(fd, &st);
     if (S_ISDIR(st.st_mode)) { close(fd); return RES_PATH_NOT_FOUND; }
@@ -2020,11 +2059,16 @@ HLE_FORCE("_ZN2nn2fs15DeleteDirectoryEPKc", "fsp-srv → rmdir(2) (the directory
     HP_EX(path, 2); RW();
     if (mount_root(hp)) {   // stays (above): an empty one is as good as deleted
         DIR *d = opendir(hp); if (!d) return err_res("rmdir", hp);
-        struct dirent *e; int n = 0; while (!n && (e = readdir(d))) n = strcmp(e->d_name, ".") && strcmp(e->d_name, "..");
+        struct dirent *e; int n = 0; while (!n && (e = readdir(d))) n = strcmp(e->d_name, ".") && strcmp(e->d_name, "..") && !own_copy_left(d, e->d_name, 0);
         closedir(d);
         return n ? RES_DIR_NOT_EMPTY : RES_OK;
     }
-    if (!rmdir(hp)) return RES_OK;
+    int gone = !rmdir(hp);
+    if (!gone && (errno == ENOTEMPTY || errno == EEXIST)) {   // 3DECKER-NX: nothing but a copy a stop left (OWN_COPY), which the game does not see
+        int e = errno; char t[1100]; snprintf(t, sizeof t, "%s/" OWN_COPY, hp);
+        if (!unlink(t)) gone = !rmdir(hp); else errno = e;
+    }
+    if (gone) return RES_OK;
     // A directory that still holds entries is fs::ResultDirectoryNotEmpty on Horizon, not a generic failure (or PathAlreadyExists: POSIX lets rmdir report EEXIST for it):
     // a game that checks for it falls back to a recursive delete. After Lichii 37d0ad6018 ("fs: DeleteDirectory on a non-empty directory returned ResultUnknown")
     if (errno == ENOTEMPTY || errno == EEXIST) { if (g_flag.fs) LOG("fs rmdir %s: not empty", hp); return RES_DIR_NOT_EMPTY; }
@@ -2072,7 +2116,7 @@ HLE_FORCE("_ZN2nn2fs12GetEntryTypeEPNS0_18DirectoryEntryTypeEPKc", "fsp-srv → 
 }
 
 // ---------- Directories ----------
-typedef struct { DIR *d; char path[1024]; DIR *od; char opath[1024]; DirectoryEntry *snap; int64_t nsnap, psnap; int mode; } dirh_t;
+typedef struct { DIR *d; char path[1024]; DIR *od; char opath[1024]; DirectoryEntry *snap; int64_t nsnap, psnap; int mode, ro; } dirh_t;
 static void dir_snapshot(dirh_t *h, const mount_t *m, const char *rest) {
     char fwd[1024]; rest = fwd_slashes(rest, fwd, sizeof fwd);
     char *roots = strdup(m->overlay);
@@ -2090,7 +2134,7 @@ static void dir_snapshot(dirh_t *h, const mount_t *m, const char *rest) {
         struct dirent *e;
         while ((e = readdir(x))) {
             if (!strcmp(e->d_name, ".") || !strcmp(e->d_name, "..")) continue;
-            if (!guest_name(parent, e->d_name, guest, 0x301)) continue;
+            if (own_copy_left(x, e->d_name, ri || m->ro) || !guest_name(parent, e->d_name, guest, 0x301)) continue;
             int dup = 0; for (size_t j = 0; j < nn; j++) if (!strcmp(names[j], guest)) { dup = 1; break; }
             if (dup) continue;
             if (nn == cap && !(names = realloc(names, (cap *= 2) * sizeof *names))) die("rom overlay directory snapshot allocation failed");
@@ -2143,7 +2187,7 @@ HLE_FORCE("_ZN2nn2fs13OpenDirectoryEPNS0_15DirectoryHandleEPKci", "fsp-srv → o
     if (!d) return err_res("opendir", hp);
     dirh_t *h = calloc(1, sizeof *h);
     if (!h) { int e = errno; closedir(d); errno = e; return err_res("directory allocation", hp); }
-    h->d = d; strlcpy(h->path, hp, sizeof h->path); h->mode = mode;
+    h->d = d; strlcpy(h->path, hp, sizeof h->path); h->mode = mode; h->ro = ro;
     const char *c = strchr(path, ':');
     if (c) for (int i = 0; i < g_nmnt; i++) if (g_mnt[i].overlay[0] && strlen(g_mnt[i].name) == (size_t)(c - path) && !strncmp(g_mnt[i].name, path, (size_t)(c - path))) {
         dir_snapshot(h, &g_mnt[i], c + 1); break;
@@ -2156,7 +2200,7 @@ HLE_FORCE("_ZN2nn2fs13ReadDirectoryEPlPNS0_14DirectoryEntryENS0_15DirectoryHandl
     if (h->snap) { while (n < max && h->psnap < h->nsnap) { DirectoryEntry *src = &h->snap[h->psnap++]; if (!(h->mode & (src->type == ENT_DIR ? DIRMODE_DIR : DIRMODE_FILE))) continue; ents[n++] = *src; } *count = n; return RES_OK; }
     int dfd = dirfd(h->d);
     while (n < max && (e = readdir(h->d))) {
-        if (!strcmp(e->d_name, ".") || !strcmp(e->d_name, "..") || dm_mod_save_hidden(e->d_name)) continue;   // PEANUTS: a mod library's own file (hle_mod.c)
+        if (!strcmp(e->d_name, ".") || !strcmp(e->d_name, "..") || dm_mod_save_hidden(e->d_name) || own_copy_left(h->d, e->d_name, h->ro)) continue;   // PEANUTS: a mod library's own file (hle_mod.c)
         // a directory's type comes from d_type without stat; files need a size, taken with fstatat relative to the directory fd (following links, like the old stat)
         struct stat st; int isdir;
         if (e->d_type == DT_DIR) isdir = 1;
@@ -2201,7 +2245,7 @@ HLE_FORCE("_ZN2nn2fs22GetDirectoryEntryCountEPlNS0_15DirectoryHandleE", "fsp-srv
     DIR *d = opendir(h->path); if (!d) return err_res("opendir", h->path);
     struct dirent *e;
     while ((e = readdir(d))) {
-        if (!strcmp(e->d_name, ".") || !strcmp(e->d_name, "..") || dm_mod_save_hidden(e->d_name)) continue;   // PEANUTS: a mod library's own file (hle_mod.c)
+        if (!strcmp(e->d_name, ".") || !strcmp(e->d_name, "..") || dm_mod_save_hidden(e->d_name) || own_copy_left(d, e->d_name, h->ro)) continue;   // PEANUTS: a mod library's own file (hle_mod.c)
         char c[1280]; snprintf(c, sizeof c, "%s/%s", h->path, e->d_name);
         struct stat st; if (stat(c, &st)) continue;
         if (h->mode & (S_ISDIR(st.st_mode) ? DIRMODE_DIR : DIRMODE_FILE)) n++;

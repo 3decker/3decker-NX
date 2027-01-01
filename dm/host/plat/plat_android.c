@@ -482,7 +482,7 @@ int plat_fd_path(int fd, char *out, size_t n) {
 // No copy-on-write clone on ext4 / f2fs: a full copy of the tree, with the guest names (xattrs) and times. The target must not exist, as for clonefile
 static int copy_file(const char *from, const char *to, const struct stat *st, int times) {   // PEANUTS: times (a delta commit's copy keeps none)
     int in = open(from, O_RDONLY | O_CLOEXEC); if (in < 0) return -1;
-    int out = open(to, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, st->st_mode & 07777); if (out < 0) { int e = errno; close(in); errno = e; return -1; }
+    int out = open(to, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, (st->st_mode & 07777) | 0600); if (out < 0) { int e = errno; close(in); errno = e; return -1; }
     uint8_t b[65536]; ssize_t k; int r = 0;
     while ((k = read(in, b, sizeof b)) != 0) {
         if (k < 0) { if (errno == EINTR) continue; r = -1; break; }
@@ -490,14 +490,25 @@ static int copy_file(const char *from, const char *to, const struct stat *st, in
         if (r) break;
     }
     if (times) { struct timespec t[2] = {st->st_atim, st->st_mtim}; futimens(out, t); }   // PEANUTS
-    int e = errno; close(in); if (close(out)) r = -1; errno = e; return r;
+    int e = errno; close(in);
+    if (close(out)) { if (!r) e = errno; r = -1; }   // (the storage may tell of a failed write only here)
+    errno = e; return r;
 }
-static void copy_xattrs(const char *from, const char *to) {
-    char names[1024]; ssize_t n = llistxattr(from, names, sizeof names);
+// 3DECKER-NX: what a save's files and folders must let their owner do. One put back from a copy can lack it (reports #7523, #5813), and a console has no such thing: what is this app's
+// gets it back, and the copy of a file has it whosever the file is. Without it a copy could not take its guest name (copy_xattrs): the system sets an attribute only where its owner may
+// write. A folder of another user keeps its mode, so the copy of what is in it fails as before: a Commit could not write there
+static void own_mode(const char *p, struct stat *st) {
+    mode_t need = S_ISDIR(st->st_mode) ? 0700 : S_ISREG(st->st_mode) ? 0600 : 0;
+    if ((st->st_mode & need) != need && (!chmod(p, (st->st_mode & 07777) | need) || S_ISREG(st->st_mode))) st->st_mode |= need;
+}
+// -1 (3DECKER-NX): the guest name (hle_fs.c FS_GUEST_NAME) did not come along, and without it the game would not find the entry. Any other attribute may stay behind
+static int copy_xattrs(const char *from, const char *to) {
+    char names[1024]; ssize_t n = llistxattr(from, names, sizeof names); if (n < 0 && errno != ENOTSUP && errno != ENODATA && errno != ENOSYS) return -1;
     for (ssize_t o = 0; n > 0 && o < n; o += (ssize_t)strlen(names + o) + 1) {
         char v[1024]; ssize_t k = lgetxattr(from, names + o, v, sizeof v);
-        if (k >= 0) lsetxattr(to, names + o, v, (size_t)k, 0);
+        if ((k < 0 || lsetxattr(to, names + o, v, (size_t)k, 0)) && !strcmp(names + o, "user.org.d2rmobile.guest-name")) return -1;
     }
+    return 0;
 }
 // PEANUTS begin: a commit's changed files and their times (#1270): .work's before the copy and the copy's, logged with the time in the save once
 // plat_rename_swap has swapped that copy in. One line per changed file and commit (16 at most)
@@ -536,11 +547,14 @@ static struct dirent *save_next(DIR *d, int *r) {
 // write. Its .work time is no proof of a change: a write through Android's shared storage (FUSE) can leave it as it was, and the new save kept the old one's
 static int clone_tree(const char *from, const char *base, const char *to) {
     struct stat st; if (lstat(from, &st)) return -1;
+    own_mode(from, &st);   // 3DECKER-NX
     if (S_ISLNK(st.st_mode)) { char l[4096]; ssize_t k = readlink(from, l, sizeof l - 1); if (k < 0) return -1; l[k] = 0; return symlink(l, to); }
     if (!S_ISDIR(st.st_mode)) {   // PEANUTS: times
         int same = !base || file_same(from, &st, base);
         if (copy_file(from, to, &st, same)) return -1;
-        copy_xattrs(from, to); if (!same) note_changed(to, &st); return 0; }
+        if (copy_xattrs(from, to)) return -1;
+        if (!same) note_changed(to, &st);
+        return 0; }
     if (mkdir(to, st.st_mode & 07777)) return -1;
     DIR *d = opendir(from); if (!d) return -1;
     int r = 0;
@@ -551,7 +565,7 @@ static int clone_tree(const char *from, const char *base, const char *to) {
             || (base && snprintf(c, sizeof c, "%s/%s", base, e->d_name) >= (int)sizeof c)) { errno = ENAMETOOLONG; r = -1; break; }
         r = clone_tree(a, base ? c : NULL, b);
     }
-    int e = errno; closedir(d); copy_xattrs(from, to);
+    int e = errno; closedir(d); if (copy_xattrs(from, to) && !r) { e = errno; r = -1; }
     struct timespec t[2] = {st.st_atim, st.st_mtim}; utimensat(AT_FDCWD, to, t, AT_SYMLINK_NOFOLLOW);
     errno = e; return r;
 }
@@ -608,7 +622,7 @@ static int copy_entry(const char *from, const struct stat *st, const char *to) {
     if (S_ISDIR(st->st_mode)) return plat_clone_tree(from, to);
     if (S_ISLNK(st->st_mode)) { char l[4096]; ssize_t k = readlink(from, l, sizeof l - 1); if (k < 0) return -1; l[k] = 0; return symlink(l, to); }
     if (copy_file(from, to, st, 0)) return -1;
-    copy_xattrs(from, to); return 0;
+    return copy_xattrs(from, to);
 }
 typedef struct { char *p; size_t n, cap; } keep_buf;
 static int keep_add(keep_buf *k, const char *rel, int dir) {
@@ -626,7 +640,7 @@ static int mkdirs_like(const char *from, const char *to, const char *rel) {
         char pf[4200], pt[4200]; struct stat st;
         snprintf(pf, sizeof pf, "%s/%s", from, r); snprintf(pt, sizeof pt, "%s/%s", to, r);
         if (lstat(pf, &st) || (mkdir(pt, st.st_mode & 07777) && errno != EEXIST)) return -1;
-        copy_xattrs(pf, pt);   // PEANUTS: stage 2 gives b's folder these (swap_dir_meta), so its guest name must come along
+        if (copy_xattrs(pf, pt)) return -1;   // PEANUTS: stage 2 gives b's folder these (swap_dir_meta), so its guest name must come along
         if (!c) return 0;
         *s = c;
     }
@@ -727,6 +741,7 @@ static int update_tree(const char *from, const char *to) {
         char pf[4200], pt[4200]; struct stat sf, st;
         snprintf(pf, sizeof pf, "%s/%s", from, e->d_name); snprintf(pt, sizeof pt, "%s/%s", to, e->d_name);
         if (lstat(pt, &st)) { if (errno != ENOENT && errno != ENOTDIR) r = -1; continue; }
+        own_mode(pt, &st);   // 3DECKER-NX
         if (lstat(pf, &sf)) { r = (errno == ENOENT || errno == ENOTDIR) ? swap_rm_tree(pt) : -1; continue; }
         if (S_ISDIR(sf.st_mode) != S_ISDIR(st.st_mode) || (S_ISDIR(st.st_mode) && !xattrs_same(pf, pt))) r = swap_rm_tree(pt);
     }
@@ -737,6 +752,7 @@ static int update_tree(const char *from, const char *to) {
         char pf[4200], pt[4200]; struct stat sf, st;
         snprintf(pf, sizeof pf, "%s/%s", from, e->d_name); snprintf(pt, sizeof pt, "%s/%s", to, e->d_name);
         if (lstat(pf, &sf)) { r = -1; break; }
+        own_mode(pf, &sf);   // 3DECKER-NX
         if (S_ISDIR(sf.st_mode)) r = lstat(pt, &st) ? plat_clone_tree(pf, pt) : (chmod(pt, sf.st_mode & 07777), update_tree(pf, pt));
         else if (!file_same(pf, &sf, pt)) r = (unlink(pt) && errno != ENOENT) ? -1 : copy_entry(pf, &sf, pt);
     }
@@ -744,6 +760,7 @@ static int update_tree(const char *from, const char *to) {
 }
 int plat_update_tree(const char *from, const char *to) {
     struct stat st; if (lstat(to, &st) || !S_ISDIR(st.st_mode)) { errno = ENOENT; return -1; }
+    own_mode(to, &st); if (!lstat(from, &st)) own_mode(from, &st);   // 3DECKER-NX
     return update_tree(from, to);
 }
 // PEANUTS end

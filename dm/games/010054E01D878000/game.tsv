@@ -31,3 +31,8 @@ shader_groups	/Data/=data /Patch/=patch
 shader_note	EA SPORTS FC 25 shaders
 # The renderer shares control sections across shaders that differ only in these GLSLC compile bytes.
 shader_key_skip	0x7d0+0x18
+
+# 3DECKER-NX: some of its pixel shaders blend with a second colour no table of this profile names (reports #5572, #5667; #6455, #7064): the host makes their module. Off for other games
+option	DM_VK_DUAL_MAKE	Blending fix	Gives the game the second colour it blends some parts of the picture with. Untested. Turn it off if the picture looks worse or the game stops.	live
+# peanuts-docs/reference/rendering.md, "A second blend source no list asked for": why it is on (not run on a phone)
+recommend	any	option.DM_VK_DUAL_MAKE=on

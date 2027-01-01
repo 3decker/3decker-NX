@@ -1618,7 +1618,7 @@ The Vulkan layer (`dm/gfx/vk/hle_vk.m`) was written for Hades; Super Mario Galax
 
 - **Symptom:** parts of the picture are missing, too bright or plain boxes, and the log has `a SRC1 blend factor with no dual-source module`.
 - **Cause:** the shader library has a module with output 1 at Location 0, Index 1 only for the shaders of the profile's `dual_want.tsv`. A profile without shader tables lists none, so the second source read as zero.
-- **Fix:** the host makes that module from the one it has (`vka_dualsrc.h`, `vka_shader.c` `fs_module`), for a shader writing exactly float colours 0 and 1 with one target bound; the log has `its second blend source made from the module it has`. Not on Qualcomm's driver before 512.800, which refuses an output 1 written one component at a time: there the list is still needed. `DM_VK_DUAL_MAKE=0` is the old picture. Nothing to prepare again.
+- **Fix:** the host makes that module from the one it has (`vka_dualsrc.h`, `vka_shader.c` `fs_module`), for a shader writing exactly float colours 0 and 1 with one target bound; the log has `its second blend source made from the module it has`. Not on Qualcomm's driver before 512.800, which refuses an output 1 written one component at a time: there the list is still needed. `DM_VK_DUAL_MAKE=1`, an option of the two games below; off for the others until phone runs show it. Nothing to prepare again.
 - **Found on:** [Plants vs. Zombies: Battle for Neighborville](../../dm/games/0100C56010FD8000/README.md) (reports #5572, #5667: three shaders) and [EA SPORTS FC 25](../../dm/games/010054E01D878000/README.md) (#6455, #7064: four); not run on a phone with the fix.
 
 ### Dual-source blending from output location 1

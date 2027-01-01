@@ -66,7 +66,7 @@ class Reports(unittest.TestCase):
         for n in range(6):
             tag = ('[dm] ', '[dm] [RED] vk: ', '[dm] [vk] ', '12-29 05:01:02.003  4321  4400 I nx: [dm] ', '[dm] [RED] ', '[dm] [nvn] ')[n]
             lines = [('' if f.startswith('[nxlaunch]') else tag) + sample(f, n) for f, _, how in self.rows if how != 'piece']
-            for l, (kind, text) in zip(lines, self.sent(lines)): self.assertEqual((kind, text), ('engine2', ''), l)
+            for l, (kind, text) in zip(lines, self.sent(lines)): self.assertEqual((kind, text), ('perms' if 'fs: a file the game keeps c' in l else 'engine2', ''), l)   # perms: the line both engines have, a kind of its own
 
     def test_with_the_word_they_go(self):
         lines = ['[dm] [vk] ' + sample(f) for f, _, how in self.rows if how == 'line' and 'key' not in f.lower()][:80]

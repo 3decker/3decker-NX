@@ -75,6 +75,7 @@ final class Feedback {
      *  engine2 (NewLines: every line the Switch 2 engine writes since 2.0.5, and the pieces its older lines got);
      *  steps (KIND_STEPS: what the GPU was at when the device was lost, vka_crumb_gpu.c, DM_VK_BREADCRUMB=2 or 3; and what it was doing at any crash, vka_crashgpu.h, always written);
      *  shaders (KIND_SHADERS: the stage, lengths and addresses of a shader the library lacks, nvn_keylook.h);
+     *  perms (KIND_PERMS: the mode and owner of a save file the phone would not open, hle_fs.c open_own_again; that the open failed goes as before);
      *  waits (KIND_WAITS: what the game's threads wait for once no picture comes, hle_thread.c stopped_main, and svc_thread_dump's stack of a thread in no wait; a write that faulted for ever, nvn_dirty.c);
      *  hid (KIND_HID: the names of the controller calls the host does not take over, hid_service.h; that a game asked for one it does not serve goes as before);
      *  sticks (KIND_STICKS: how often a controller's sticks report and what they cost, stick_rate.h);
@@ -84,6 +85,7 @@ final class Feedback {
     private static final Pattern KIND_IMAGE = Pattern.compile("\\[vk\\] guest copy kind \\d+: |\\[RED\\] \\[gl\\] beside NVN: ");
     private static final Pattern KIND_STEPS = Pattern.compile("\\] (?:vk: )?GPU (?:steps|at crash): ");   // vka_crumb_gpu.c, vka_crashgpu.h
     private static final Pattern KIND_SHADERS = Pattern.compile("\\[vk\\] missing shader [0-9a-f]{16}: ");   // nvn_keylook.h: the line beside "is not in the shader library", which goes as before
+    private static final Pattern KIND_PERMS = Pattern.compile("fs: a file the game keeps c");   // hle_fs.c, both engines
     private static final Pattern KIND_WAITS = Pattern.compile("\\] (?:stopped picture|write that never ended): ");
     private static final Pattern KIND_HID = Pattern.compile("\\] (?:hid service: |sf: hid )");
     private static final Pattern KIND_STICKS = Pattern.compile("\\] input: sticks\\b");
@@ -152,6 +154,7 @@ final class Feedback {
 
     /** The kind of a line (logKinds' words), null for one that is none of them */
     static String kind(String l) {
+        if (KIND_PERMS.matcher(l).find()) return "perms";   // before engine2: the Switch 2 engine has the same line, and a yes to its lines is no yes to this
         if (engine2(l)) return "engine2";
         if (l.contains("GPU hang: ")) return HANG_BEST.matcher(l).find() || HANG_GOOD.matcher(l).find() || HANG_REST.matcher(l).find() ? "hang" : null;
         if (KIND_STEPS.matcher(l).find()) return "steps";
