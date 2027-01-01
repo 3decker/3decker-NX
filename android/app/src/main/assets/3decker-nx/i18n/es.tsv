@@ -6892,3 +6892,9 @@ Scene fix	Arreglo de la escena
 Lets the game mark which walls, floors and objects are in view, as it does on the Switch. Untested. Turn it off if the picture flickers or the game stops.	Deja que el juego marque qué paredes, suelos y objetos están a la vista, como en la Switch. Sin probar. Apágalo si la imagen parpadea o el juego se para.
 Fix for the black picture	Arreglo de la imagen negra
 Gives the game's graphics all the data they read, so that the picture does not go black for a moment while the battery gauge stays. Untested. Turn it off if the picture looks wrong.	Da a los gráficos del juego todos los datos que leen, para que la imagen no se ponga negra un momento mientras el indicador de batería sigue ahí. Sin probar. Apágalo si la imagen se ve mal.
+Effects fix	Arreglo de los efectos
+Lets the graphics chip read for itself how much of an effect to draw, once that is worked out. Untested. Turn it off if the picture looks worse or the game stops.	Deja que el chip gráfico lea él mismo cuánto dibujar de un efecto, cuando ya está calculado. Sin probar. Apágalo si la imagen se ve peor o el juego se para.
+Sideways Joy-Con	Joy-Con de lado
+Turns the buttons, the stick and motion the way the game expects from a Joy-Con held sideways, with L and R as SL and SR. Untested. Restart the game to apply.	Gira los botones, la palanca y el movimiento como el juego los espera de un Joy-Con de lado, con L y R como SL y SR. Sin probar. Reinicia el juego para aplicarlo.
+Out of reach:\n{}	No se pudo llegar a:\n{}
+Out of reach:\n{}\n\nThe other saves are in {}	No se pudo llegar a:\n{}\n\nLas demás partidas están en {}

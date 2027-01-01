@@ -507,7 +507,7 @@ static _Atomic uint64_t g_cpu_want_gate_old;
 uint64_t vka_worker_cpu_blocked_gate_old(void) { return atomic_load(&g_cpu_want_gate_old); }   // as the rule before would have it (below), for the count of the gates it would have opened (vka_dev.c)
 // The waits going on now, one a blocked thread, linked under g_mu; the worker and the gate thread read only the two highest fences, made anew as each wait ends. Kept as a
 // maximum that fell only with the last waiter, a wait that had ended went on counting while another lasted: that other one, the game's SyncWait, then opened its own gate
-// before the game had written the event (asterwake 4d27db9a). DM_VK_CPU_WAIT_LIVE=0 (live, default 1): as before
+// before the game had written the event (asterwake 4d27db9a). DM_VK_CPU_WAIT_LIVE=1 (live; 0, the default: as before, until a phone has run it)
 typedef struct cpu_wait { struct cpu_wait *next; uint64_t fence, all, gate; pthread_t thread; void *site; } cpu_wait;
 static cpu_wait *g_waits; static _Thread_local cpu_wait t_wait;
 // Who raised the CPU wait a gate opened on (vka_dev.c gate_poll_locked, sync log): the thread and the code that waited (vka_wait_done's caller, else this one's)
@@ -525,7 +525,7 @@ static void cpu_wait_max_locked(void) {
     if (!g_waits) all_old = gate_old = 0;
     if (all > all_old) all_old = all;
     if (gate > gate_old) gate_old = gate;
-    const int live = VKA_ENV("DM_VK_CPU_WAIT_LIVE", 1) != 0;
+    const int live = VKA_ENV("DM_VK_CPU_WAIT_LIVE", 0) != 0;
     atomic_store(&g_cpu_want, live ? all : all_old); atomic_store(&g_cpu_want_gate, live ? gate : gate_old); atomic_store(&g_cpu_want_gate_old, gate_old);
 }
 int vka_worker_cpu_wait(uint64_t fence, int how) {

@@ -2125,7 +2125,7 @@ static struct { uint64_t ind; VkBuffer buf; VkDeviceSize off; } g_mdx[MDX_MAX];
 static int g_mdx_n; static uint64_t g_mdx_ep = 1, g_mdx_scan_ep, g_mdx_sub = ~0ull, g_mdx_copies, g_mdx_splits, g_mdx_scans;
 static const uint8_t *g_xret[17]; static int g_nxret;   // exec's return points (the records after each OP_CALL being run), for the look-ahead
 // 3DECKER-NX: indirect quads on the GPU
-#define QIX_DEFAULT 1
+#define QIX_DEFAULT 0
 #define QIX_SYNC(a, n) ((void)0)
 #include "vka_quadind.inc"
 static void mdx_write_at(uint64_t d, uint64_t n) { if (g_mdx_n || g_qix_n || g_mdx_scan_ep == g_mdx_ep) { g_mdx_ep++; g_mdx_n = 0; } qix_drop(d, n); }   // 3DECKER-NX: the quads' records only where [d, d + n) overwrites them

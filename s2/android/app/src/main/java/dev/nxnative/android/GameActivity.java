@@ -1357,8 +1357,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             if (lacks != null) { unknownNotes.add("[nxlaunch] " + lacks); bottomNotice(lacks); }
             prepareStart();   // the compiling-shaders screen (PrepareScreen)
             layerStart();
-            // DM_TEST_CRASH (a test crash, ExitWatch): the test app only
-            if (!testApp() && user.removeIf(kv -> kv.startsWith("DM_TEST_CRASH="))) unknownNotes.add("[nxlaunch] DM_TEST_CRASH not taken: the test app only");
+            // DM_TEST_CRASH (a test crash, ExitWatch): the test app only. testApp() is false in 3decker-NX's test app too, where this side is built as a play app
+            if (TestCrash.dropOutsideTest(TestCrash.testApp(BuildConfig.NX_PLAY, BuildConfig.APPLICATION_ID), user)) unknownNotes.add(TestCrash.NOTE);
             // Per-game GPU diagnostics. Honor Debug logs and explicit user overrides.
             if (Prefs.gpuDiagnostics(this, id)) {
                 env.add("DM_VK_CRUMBS=2");

@@ -1501,8 +1501,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
                     + ": window " + Prefs.startWindow(this, id) + ", scene " + (sceneName.isEmpty() ? "the game's own palette" : sceneName);
             pinStart();   // Use fast cores (Game settings, Settings)
             skipStart();
-            // DM_TEST_CRASH (a test crash, ExitWatch): the test app only
-            if (!testApp() && user.removeIf(kv -> kv.startsWith("DM_TEST_CRASH="))) unknownNotes.add("[nxlaunch] DM_TEST_CRASH not taken: the test app only");
+            // DM_TEST_CRASH (a test crash, ExitWatch): the test app only (BuildConfig.NX_TEST; testApp() is true in every build)
+            if (TestCrash.dropOutsideTest(BuildConfig.NX_TEST, user)) unknownNotes.add(TestCrash.NOTE);
             // DM_PAD_ROUTE (a recorded smoke-test route, SmokeRoute): the test app only (BuildConfig.NX_TEST; testApp() is true in every build), from files/routes/<title ID>.route
             if (SmokeRoute.dropOutsideTest(BuildConfig.NX_TEST, user)) unknownNotes.add("[nxlaunch] DM_PAD_ROUTE not taken: the test app only");
             String routeLine = SmokeRoute.line(BuildConfig.NX_TEST, files, id);

@@ -7,7 +7,7 @@
 // pass (quad_indirect.comp) makes it the arguments of an indexed indirect draw over a shared quad index buffer, which the draw reads (vka_qix_args). Nothing waits for
 // the GPU. The records of an indirect-count multi-draw are converted one by one with its count beside them. Indexed quads and line loops still read their record on the
 // CPU, with a bound (vka_draw_range.h vkdi_ind_sane): their indices would have to be rewritten in a number only the GPU knows.
-// Nothing of this runs until a game's first such draw. DM_VK_QUAD_IND=0 (live): read on the CPU, as before. Mali: off until a phone has run it
+// Nothing of this runs until a game's first such draw. Off (DM_VK_QUAD_IND, live: read on the CPU, as before) until a phone of ours has run it; on in the games it was made for, an option
 #include "vka_draw_range.h"
 #include "vka_quad_indirect_spv.h"
 enum { QIX_MAX = 1024, QIX_QUADS = VKDI_IND_QUADS, QIX_CAP = QIX_QUADS * 6 };   // the shared index buffer: 6 MiB

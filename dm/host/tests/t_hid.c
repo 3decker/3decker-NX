@@ -991,6 +991,7 @@ static void t_sideways(void) {
     static const int16_t push[4][2] = {{-20000, 0}, {0, 20000}, {20000, 0}, {0, -20000}};   // left, up, right, down
     static const uint32_t ls[4] = {1u << 17, 1u << 18, 1u << 19, 1u << 16}, rs[4] = {1u << 23, 1u << 20, 1u << 21, 1u << 22};
     const uint32_t no1 = 0, no2 = 1; NpadState s; static char ev0[1], ev1[1];
+    CHECK(!sideways_on(), "sideways: off unless the game or the player asks (DM_PAD_SIDEWAYS)"); atomic_store(&g_sideways, 1);
     g_mode = 1; ids((uint32_t[]){0, 1}, 2); dm_pad_players(3); dm_input_set(0, 0, 0, 0, 0); dm_pad_set(0, 0, 0, 0, 0);
     h_hid_SetStyles(STYLE_JOYDUAL | STYLE_JOYLEFT | STYLE_JOYRIGHT); h_hid_BindStyleEv(&no1, ev0, 0); h_hid_BindStyleEv(&no2, ev1, 0);
     // upright: what games had before, the style and the buttons

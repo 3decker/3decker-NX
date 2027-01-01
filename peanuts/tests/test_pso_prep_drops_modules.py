@@ -110,6 +110,7 @@ static void prep_words(const dmsh_vk_entry *e, uint64_t key, uint32_t **w, size_
 static _Atomic size_t g_mod_bytes;
 #define g_mu shader_mu
 static pthread_mutex_t shader_mu = PTHREAD_MUTEX_INITIALIZER;
+static const dmsh_vk_module *fs_module(const vka_shader *s, int variant, dmsh_vk_module *made) { (void)made; return vka_shlib_module(s->lib, s->e, variant); }   /* 3DECKER-NX: no second blend source made here */
 @SHADERS@
 /* as vka_shader_make: the module made without the lock, the shader put into the table with it */
 static vka_shader *shader_get(uint32_t i) {

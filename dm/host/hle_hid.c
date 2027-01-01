@@ -433,9 +433,9 @@ static uint32_t npad_style(void) {
 // 3DECKER-NX: one Joy-Con each, held sideways (Super Mario Party), as s2/dm/host/hle_hid.c has it. What the game set: the hold (libnx HidNpadJoyHoldType: 0 upright, 1 sideways) and, per
 // npad, 0 a pair or 1 + the Joy-Con it keeps (0 left, 1 right). A pad shown as a pair becomes that single Joy-Con only while the hold is sideways; upright, games keep the answers they had
 static _Atomic uint32_t g_hold_type; static _Atomic uint8_t g_joy_assign[DM_PLAYERS];
-// DM_PAD_SIDEWAYS=0 (at start, default 1): without it, as before 2.1.5: the hold is only noted, every assignment answers "a pair" and nothing is turned
+// DM_PAD_SIDEWAYS=1 (at start, default 0, an option of Super Mario Party): without it, as before 2.1.5: the hold is only noted, every assignment answers "a pair" and nothing is turned
 static _Atomic int g_sideways = -1;
-static int sideways_on(void) { int k = atomic_load_explicit(&g_sideways, memory_order_relaxed); if (k < 0) { const char *e = getenv("DM_PAD_SIDEWAYS"); k = !e || !*e || atoi(e) > 0; atomic_store(&g_sideways, k); } return k; }
+static int sideways_on(void) { int k = atomic_load_explicit(&g_sideways, memory_order_relaxed); if (k < 0) { const char *e = getenv("DM_PAD_SIDEWAYS"); k = e && atoi(e) > 0; atomic_store(&g_sideways, k); } return k; }
 static int held_sideways(void) { return atomic_load(&g_hold_type) == 1 && sideways_on(); }
 static int single_joy(uint32_t style) { return style == STYLE_JOYLEFT || style == STYLE_JOYRIGHT; }
 static uint32_t player_style(uint32_t id) {

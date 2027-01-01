@@ -2,7 +2,7 @@ games	0100A3D008C5C000 01008F6008C5E000
 kind	gráficos
 status	en prueba
 tier	todas
-es	Posible arreglo de los escalones blancos en el borde del pelo de los personajes, con el controlador Turnip. Viene encendido y se puede apagar en las opciones del juego. Aún no lo hemos probado en un teléfono.
-pt	Possível correção dos degraus brancos na borda do cabelo dos personagens, com o driver Turnip. Vem ligada e pode ser desligada nas opções do jogo. Ainda não testamos em um celular.
-en	Possible fix for the white steps along the characters' hair with the Turnip driver. It is on by default and can be turned off in the game's options. Not tested on a phone yet.
+es	Posible arreglo de los escalones blancos en el borde del pelo de los personajes, con el controlador Turnip. Viene apagado: lo enciendes en las opciones del juego y lo reinicias. Aún no lo hemos probado en un teléfono.
+pt	Possível correção dos degraus brancos na borda do cabelo dos personagens, com o driver Turnip. Vem desligada: ligue nas opções do jogo e reinicie-o. Ainda não testamos em um celular.
+en	Possible fix for the white steps along the characters' hair with the Turnip driver. It is off from the start: turn it on in the game's options and restart the game. Not tested on a phone yet.
 source	nx2android 5d008963 (nxnative/, MIT): gfx_vk_ubo_comp.c (rospec14), #850 (ElHereward)

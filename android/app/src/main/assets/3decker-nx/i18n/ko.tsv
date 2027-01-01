@@ -7136,3 +7136,9 @@ Scene fix	장면 수정
 Lets the game mark which walls, floors and objects are in view, as it does on the Switch. Untested. Turn it off if the picture flickers or the game stops.	Switch에서처럼 게임이 어떤 벽, 바닥, 물체가 보이는지 표시하게 해요. 테스트하지 않았어요. 화면이 깜빡이거나 게임이 멈추면 끄세요.
 Fix for the black picture	검은 화면 수정
 Gives the game's graphics all the data they read, so that the picture does not go black for a moment while the battery gauge stays. Untested. Turn it off if the picture looks wrong.	게임 그래픽이 읽는 데이터를 모두 주어, 배터리 표시는 남아 있는데 화면이 잠깐 검게 되는 일을 막아요. 테스트하지 않았어요. 화면이 이상하면 끄세요.
+Effects fix	효과 수정
+Lets the graphics chip read for itself how much of an effect to draw, once that is worked out. Untested. Turn it off if the picture looks worse or the game stops.	효과를 얼마나 그릴지 계산이 끝난 뒤 그래픽 칩이 직접 읽게 합니다. 테스트하지 않았습니다. 화면이 더 나빠지거나 게임이 멈추면 끄세요.
+Sideways Joy-Con	가로로 잡은 Joy-Con
+Turns the buttons, the stick and motion the way the game expects from a Joy-Con held sideways, with L and R as SL and SR. Untested. Restart the game to apply.	버튼, 스틱, 모션을 게임이 가로로 잡은 Joy-Con에서 기대하는 방향으로 돌리고, L과 R을 SL과 SR로 씁니다. 테스트하지 않았습니다. 적용하려면 게임을 다시 시작하세요.
+Out of reach:\n{}	접근할 수 없음:\n{}
+Out of reach:\n{}\n\nThe other saves are in {}	접근할 수 없음:\n{}\n\n다른 저장 데이터는 {}에 있습니다

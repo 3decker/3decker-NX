@@ -7136,3 +7136,9 @@ Scene fix	Correctif de la scène
 Lets the game mark which walls, floors and objects are in view, as it does on the Switch. Untested. Turn it off if the picture flickers or the game stops.	Laisse le jeu marquer les murs, sols et objets visibles, comme sur la Switch. Non testé. Désactivez-le si l’image scintille ou si le jeu s’arrête.
 Fix for the black picture	Correctif de l’image noire
 Gives the game's graphics all the data they read, so that the picture does not go black for a moment while the battery gauge stays. Untested. Turn it off if the picture looks wrong.	Donne aux graphismes du jeu toutes les données qu’ils lisent, pour que l’image ne devienne pas noire un instant alors que la jauge de batterie reste. Non testé. Désactivez-le si l’image est incorrecte.
+Effects fix	Correction des effets
+Lets the graphics chip read for itself how much of an effect to draw, once that is worked out. Untested. Turn it off if the picture looks worse or the game stops.	Laisse la puce graphique lire elle-même combien dessiner d'un effet, une fois que c'est calculé. Non testé. Désactivez-le si l'image est moins bonne ou si le jeu s'arrête.
+Sideways Joy-Con	Joy-Con à l'horizontale
+Turns the buttons, the stick and motion the way the game expects from a Joy-Con held sideways, with L and R as SL and SR. Untested. Restart the game to apply.	Tourne les boutons, le stick et les mouvements comme le jeu les attend d'un Joy-Con tenu à l'horizontale, avec L et R comme SL et SR. Non testé. Redémarrez le jeu pour l'appliquer.
+Out of reach:\n{}	Inaccessible :\n{}
+Out of reach:\n{}\n\nThe other saves are in {}	Inaccessible :\n{}\n\nLes autres sauvegardes sont dans {}

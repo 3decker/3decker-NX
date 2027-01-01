@@ -8634,7 +8634,7 @@
    "version": "2.1.4",
    "date": "-",
    "games": [
-    "*switch1"
+    "010036B0034E4000"
    ],
    "kind": "controles",
    "status": "en prueba",
@@ -8642,9 +8642,9 @@
     "todas"
    ],
    "text": {
-    "es": "En los juegos de Switch 1 que piden un solo Joy-Con de lado por jugador, como Super Mario Party, los botones, la palanca y el movimiento llegan girados como el juego los espera, y L y R hacen de SL y SR. Falta probarlo con un juego.",
-    "pt": "Nos jogos de Switch 1 que pedem um só Joy-Con de lado por jogador, como Super Mario Party, os botões, o analógico e o movimento chegam girados como o jogo espera, e L e R fazem o papel de SL e SR. Falta testar com um jogo.",
-    "en": "In Switch 1 games that ask for one sideways Joy-Con per player, such as Super Mario Party, the buttons, the stick and motion arrive turned the way the game expects, and L and R act as SL and SR. Not tested with a game yet."
+    "es": "El juego pide un solo Joy-Con de lado por jugador: los botones, la palanca y el movimiento llegan ahora girados como los espera, y L y R hacen de SL y SR. Puedes apagarlo en las opciones del juego. Aún no lo hemos probado con el juego.",
+    "pt": "O jogo pede um só Joy-Con de lado por jogador: os botões, o analógico e o movimento agora chegam girados como ele espera, e L e R fazem o papel de SL e SR. Você pode desligar nas opções do jogo. Ainda não testamos com o jogo.",
+    "en": "The game asks for one sideways Joy-Con per player: the buttons, the stick and motion now arrive turned the way it expects, and L and R act as SL and SR. You can turn it off in the game's options. Not tested with the game yet."
    }
   },
   {
@@ -8857,9 +8857,9 @@
     "todas"
    ],
    "text": {
-    "es": "En los juegos de Switch 2, la gráfica ya no se adelanta al juego por una espera que ya había terminado. No sabemos qué juegos lo sufrían. No lo hemos probado en un teléfono.",
-    "pt": "Nos jogos de Switch 2, a placa gráfica não passa mais à frente do jogo por causa de uma espera que já tinha terminado. Não sabemos quais jogos sofriam com isso. Ainda não testamos em um celular.",
-    "en": "In Switch 2 games, the graphics no longer run ahead of the game because of a wait that had already ended. We do not know which games had it. Not tested on a phone yet."
+    "es": "Nuevo ajuste avanzado para los juegos de Switch 2, apagado de fábrica: la gráfica deja de adelantarse al juego por una espera que ya había terminado. No sabemos qué juegos lo sufrían. No lo hemos probado en un teléfono.",
+    "pt": "Novo ajuste avançado para os jogos de Switch 2, desligado de fábrica: a placa gráfica deixa de passar à frente do jogo por causa de uma espera que já tinha terminado. Não sabemos quais jogos sofriam com isso. Ainda não testamos em um celular.",
+    "en": "A new advanced setting for Switch 2 games, off from the start: the graphics no longer run ahead of the game because of a wait that had already ended. We do not know which games had it. Not tested on a phone yet."
    },
    "area": "consolas"
   },
@@ -8877,9 +8877,9 @@
     "todas"
    ],
    "text": {
-    "es": "Posible arreglo de los escalones blancos en el borde del pelo de los personajes, con el controlador Turnip. Viene encendido y se puede apagar en las opciones del juego. Aún no lo hemos probado en un teléfono.",
-    "pt": "Possível correção dos degraus brancos na borda do cabelo dos personagens, com o driver Turnip. Vem ligada e pode ser desligada nas opções do jogo. Ainda não testamos em um celular.",
-    "en": "Possible fix for the white steps along the characters' hair with the Turnip driver. It is on by default and can be turned off in the game's options. Not tested on a phone yet."
+    "es": "Posible arreglo de los escalones blancos en el borde del pelo de los personajes, con el controlador Turnip. Viene apagado: lo enciendes en las opciones del juego y lo reinicias. Aún no lo hemos probado en un teléfono.",
+    "pt": "Possível correção dos degraus brancos na borda do cabelo dos personagens, com o driver Turnip. Vem desligada: ligue nas opções do jogo e reinicie-o. Ainda não testamos em um celular.",
+    "en": "Possible fix for the white steps along the characters' hair with the Turnip driver. It is off from the start: turn it on in the game's options and restart the game. Not tested on a phone yet."
    }
   },
   {
@@ -9055,9 +9055,9 @@
     "todas"
    ],
    "text": {
-    "es": "En algunos efectos, como los ataques especiales, el chip gráfico lee ahora él mismo cuánto tiene que dibujar, cuando ya está calculado. Antes la app lo leía demasiado pronto, y un efecto podía faltar o salir mal. En teléfonos con chip Mali sigue como estaba. Aún no lo hemos probado en un teléfono.",
-    "pt": "Em alguns efeitos, como os ataques especiais, o próprio chip gráfico agora lê quanto tem que desenhar, quando isso já está calculado. Antes o app lia cedo demais, e um efeito podia faltar ou sair errado. Em celulares com chip Mali continua como estava. Ainda não testamos em um celular.",
-    "en": "In some effects, such as special attacks, the graphics chip now reads for itself how much it has to draw, once that has been worked out. The app used to read it too early, and an effect could be missing or come out wrong. Phones with a Mali chip stay as they were. Not tested on a phone yet."
+    "es": "En algunos efectos, como los ataques especiales, el chip gráfico lee ahora él mismo cuánto tiene que dibujar, cuando ya está calculado. Antes la app lo leía demasiado pronto, y un efecto podía faltar o salir mal. Viene encendido en este juego y puedes apagarlo en sus opciones. En teléfonos con chip Mali sigue como estaba. Aún no lo hemos probado en un teléfono.",
+    "pt": "Em alguns efeitos, como os ataques especiais, o próprio chip gráfico agora lê quanto tem que desenhar, quando isso já está calculado. Antes o app lia cedo demais, e um efeito podia faltar ou sair errado. Vem ligado neste jogo e você pode desligar nas opções dele. Em celulares com chip Mali continua como estava. Ainda não testamos em um celular.",
+    "en": "In some effects, such as special attacks, the graphics chip now reads for itself how much it has to draw, once that has been worked out. The app used to read it too early, and an effect could be missing or come out wrong. It is on in this game and you can turn it off in its options. Phones with a Mali chip stay as they were. Not tested on a phone yet."
    },
    "reports": [
     6708,

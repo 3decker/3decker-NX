@@ -70,7 +70,7 @@ __thread int guest_tls_want; int guest_tls_slot_of(const void *p) { (void)p; ret
 // ---- the test ----
 #define MAIN(o) (0x7000000000ull + (o))
 static thr_t *thread(uint32_t h, int cpu, int64_t load) {
-    thr_t *t = calloc(1, sizeof *t); t->started = t->entered = 1; t->handle = h; t->id = h + 0x5000; t->mport = (plat_thread_t)cpu; g_load[cpu] = load; g_h[h - 0x1000].type = O_THREAD; g_h[h - 0x1000].obj = t;
+    thr_t *t = calloc(1, sizeof *t); t->started = t->entered = 1; t->handle = h; t->id = h + 0x5000; t->mport = (plat_thread_t)cpu; g_load[cpu] = load; g_h[h - 0x1000].type = O_THREAD; g_h[h - 0x1000].obj = t; g_h[h - 0x1000].number = h;
     pthread_mutex_lock(&G); t->all = g_all; g_all = t; pthread_mutex_unlock(&G); return t;
 }
 static char b[STOPPED_THREADS][STOPPED_LINE]; static int n;
