@@ -1,0 +1,9 @@
+games	-
+area	consolas
+kind	arreglo
+status	en prueba
+tier	todas
+es	Wii U: el minimapa de Twilight Princess HD debería dejar de verse negro en los teléfonos con chip Snapdragon. Aún no lo hemos probado en un teléfono: cuéntanos si lo ves bien.
+pt	Wii U: o minimapa de Twilight Princess HD deve deixar de aparecer preto em celulares com chip Snapdragon. Ainda não testamos em um celular: conte se você o vê bem.
+en	Wii U: the minimap of Twilight Princess HD should no longer be black on phones with a Snapdragon chip. Not tested on a phone yet: tell us if you see it right.
+source	Fractal a95f1b41 (MPL-2.0); android/wiiulib/fixes-219/11-rect-block.patch; needs a rebuilt Wii U library

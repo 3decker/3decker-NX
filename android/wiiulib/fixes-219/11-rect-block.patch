@@ -1,0 +1,18 @@
+From https://github.com/dfdx047/Fractal commit a95f1b4158885fbebdb93bd3ba58ff5c4c5fdb9d by dfdx047, MPL-2.0
+Here: only the two declarations of the rectangle shader, without its log events
+
+diff --git a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanPipelineCompiler.cpp b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanPipelineCompiler.cpp
+index a6d1f352..d4a5b983 100644
+--- a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanPipelineCompiler.cpp
++++ b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanPipelineCompiler.cpp
+@@ -74,6 +74,10 @@ RendererShaderVk* rectsEmulationGS_generate(LatteDecompilerShader* vertexShader,
+ 	gsSrc.append("layout(triangles) in;\r\n");
+ 	gsSrc.append("layout(triangle_strip) out;\r\n");
+ 	gsSrc.append("layout(max_vertices = 4) out;\r\n");
++	// the vertex shaders declare gl_PerVertex with gl_Position alone, and the built-in blocks of the two stages have to match. With the full block that
++	// stands when none is declared, Qualcomm's driver drew nothing (Twilight Princess HD copies its minimap with such a rectangle)
++	gsSrc.append("in gl_PerVertex\r\n{\r\n	vec4 gl_Position;\r\n} gl_in[];\r\n");
++	gsSrc.append("out gl_PerVertex\r\n{\r\n	vec4 gl_Position;\r\n};\r\n");
+ 
+ 	// inputs & outputs
+ 	auto parameterMask = vertexShader->outputParameterMask;

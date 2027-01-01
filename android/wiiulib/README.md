@@ -24,6 +24,7 @@ put in every APK (standard, Legacy and Mali; Cemu needs Android 11, so on Androi
    `dependencies/libadrenotools` inside that submodule.
    Then `cemu-0.5-fixes.patch` (this folder) on top of it: see [Later fixes from Cemu](#later-fixes-from-cemu).
    Last, every patch of `fixes-217/` in the order of its number: see [Fixes from Cemu's other ports](#fixes-from-cemus-other-ports). Not those of `trials/`.
+   And then the one of `fixes-219/` (same section).
 2. Its build needs JDK 17 or newer, Android SDK 36, NDK 29.0.14206865 and CMake 3.25 or newer. Its native libraries come from vcpkg, which also builds
    a few tools for the computer it runs on: on Windows without Visual Studio, put a MinGW-w64 GCC on `PATH` and set
    `VCPKG_DEFAULT_HOST_TRIPLET=x64-mingw-static`. That GCC may be llvm-mingw's; if it brings no `pkg-config`, set `PKG_CONFIG` to the one vcpkg downloads
@@ -98,6 +99,10 @@ are written, apart from `truncate`, which makes a call work that stopped the gam
 | `atomics64` | A 64-bit atomic at an address that is not a multiple of 8 stopped the game on ARM | Those go through a lock; the others are as they were |
 | `fiber-tls` | A console thread can go on in another thread of the phone, and with link-time optimisation it kept using the first one's variables | They are read only in functions that are never inlined, as upstream does for the interpreter's |
 | `fetch-mask` | A vertex fetch program of 5 to 8 or 13 to 16 fetches was taken for one of the old format | The count's third bit is out of the comparison |
+
+`fixes-219/` goes after those, with one patch, also from Fractal (`a95f1b41`): `rect-block`. Cemu draws the console's rectangles with a geometry shader of its own, which declared no `gl_PerVertex`
+block, so it had the full one (position, point size, clip and cull distances), while the vertex shader before it declares the position alone. The two have to match. Both shaders are as
+told in 0.5's source and in the newer Cemu's. That Qualcomm's driver then draws nothing, and that Twilight Princess HD's minimap is black because of it, is what its author says: we have not seen it.
 
 Not brought:
 
