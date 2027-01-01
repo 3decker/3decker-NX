@@ -6407,9 +6407,9 @@
     "todas"
    ],
    "text": {
-    "es": "Arreglo en Dreamcast para que un juego no se quede en negro ni se cierre al abrirlo. Pasaba a veces, según dónde le tocaba la memoria. Lo seguimos probando en un teléfono.",
-    "pt": "Correção no Dreamcast para que um jogo não fique com a tela preta nem feche ao abrir. Acontecia às vezes, conforme o lugar da memória que ele recebia. Ainda estamos testando em um celular.",
-    "en": "Fix on Dreamcast so that a game does not stay black or close when it opens. It happened sometimes, depending on where its memory landed. Still being tested on a phone."
+    "es": "Arreglo en Dreamcast para la pantalla negra: los juegos funcionaban por detrás, con sonido, pero la imagen no llegaba a la pantalla. También para que un juego no se cierre al abrirlo. Lo seguimos probando en un teléfono.",
+    "pt": "Correção no Dreamcast para a tela preta: os jogos funcionavam por trás, com som, mas a imagem não chegava à tela. Também para que um jogo não feche ao abrir. Ainda estamos testando em um celular.",
+    "en": "Fix on Dreamcast for the black screen: games ran behind it, with sound, but the picture did not reach the screen. Also so that a game does not close when it opens. Still being tested on a phone."
    },
    "area": "consolas"
   },
