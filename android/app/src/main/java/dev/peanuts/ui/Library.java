@@ -4250,7 +4250,7 @@ public final class Library {
      */
     void resumeBuild(LibraryScanner.Title t) {
         if (t == null) { Haptics.play(anchor(), Haptics.Word.REJECT); Toasts.makeText(a, "Open the game from Home to resume it.", Toast.LENGTH_LONG).show(); return; }
-        dev.nxnative.android.ApkGate.ask(a, t.titleId, () -> resumeBuildAsked(t));   // 3DECKER-NX: this phone cannot run it with this APK: said first (ApkGate); Quick update comes here too
+        dev.nxnative.android.ApkGate.ask(a, t.titleId, "resume", () -> resumeBuildAsked(t));   // 3DECKER-NX: this phone cannot run it with this APK: said first (ApkGate); Quick update comes here too
     }
 
     private void resumeBuildAsked(LibraryScanner.Title t) {

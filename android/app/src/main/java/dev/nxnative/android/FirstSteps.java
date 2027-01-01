@@ -14,16 +14,19 @@ public final class FirstSteps {
     private FirstSteps() {}
 
     /** The driver advised for this phone (DriverAdvice), null while the GPU is not known */
-    public static dev.peanuts.ui.DriverAdvice.Advice advice() { return advice(null); }
+    public static dev.peanuts.ui.DriverAdvice.Advice advice(android.content.Context c) { return advice(c, null); }
 
     /** The same for one Switch game: its own driver where players' reports name one */
-    static dev.peanuts.ui.DriverAdvice.Advice advice(String titleId) {
+    public static dev.peanuts.ui.DriverAdvice.Advice advice(android.content.Context c, String titleId) {
+        String gpu = GpuDriver.gpu(c), need = ApkFit.forPhone(ApkFit.driverNeed(BuildConfig.NX_FLAVOR, Prefs.factsHere(c, Recommend.SYSTEM), gpu), gpu, Build.VERSION.SDK_INT, BuildConfig.NX_FLAVOR);
+        dev.peanuts.ui.DriverAdvice.Advice needed = dev.peanuts.ui.DriverAdvice.needed(need, gpu, Build.VERSION.SDK_INT, BuildConfig.NX_FLAVOR);
+        if (needed != null) return needed;   // a check read that no game opens with the phone's own
         return dev.peanuts.ui.DriverAdvice.advise(GpuGl.name(), Build.VERSION.SDK_INT, BuildConfig.NX_FLAVOR, titleId);
     }
 
     /** Whether the app's driver is the kind advised for this phone (the system one, or a Turnip build); true when nothing is advised */
     public static boolean driverAdvised(android.content.Context c) {
-        dev.peanuts.ui.DriverAdvice.Advice adv = advice();
+        dev.peanuts.ui.DriverAdvice.Advice adv = advice(c);
         return adv == null || adv.system == (GpuDriver.selected(c) == null);
     }
 
@@ -39,7 +42,7 @@ public final class FirstSteps {
     static View card(MainActivity a, Runnable again) {
         if (Prefs.of(a).getBoolean(HIDDEN, false) || !dev.peanuts.PeanutsPrefs.setupDone(a)) return null;
         boolean keys = dev.peanuts.PeanutsPrefs.hasKeys(a), access = Compat.allFiles(), folder = !dev.peanuts.folders.FolderKinds.GAMES.list(a).isEmpty();
-        dev.peanuts.ui.DriverAdvice.Advice adv = advice();
+        dev.peanuts.ui.DriverAdvice.Advice adv = advice(a);
         GpuDriver.Info own = GpuDriver.selected(a);
         boolean driver = GpuDriver.chosen(a) || driverAdvised(a);
         if (keys && access && folder && driver) return null;

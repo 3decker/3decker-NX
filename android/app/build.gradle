@@ -274,7 +274,7 @@ def androidThreadTuningOf = { String game ->
 def ueMallocOf = { String game ->
     tsvRows(game, 'ue_malloc').collect { c ->
         c = c.collect { it.trim() }
-        if (c.size() != 7 || !(c[1] ==~ /[0-9a-f]{32}/) || !(c[2] in ['UE5', 'UE4_27', 'UE5_6', 'UE3', 'UE4_20'])
+        if (c.size() != 7 || !(c[1] ==~ /[0-9a-f]{32}/) || !(c[2] in ['UE5', 'UE4_27', 'UE5_6', 'UE3', 'UE4_20', 'UE3_ANSI'])
                 || !c[3..5].every { it ==~ /0x[0-9a-f]{1,16}/ } || !(c[6] ==~ /0x[0-9a-f]{1,8}/))
             throw new GradleException("$game: invalid ue_malloc row")
         c[1..6].join(',')

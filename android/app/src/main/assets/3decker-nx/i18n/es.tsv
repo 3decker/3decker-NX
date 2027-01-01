@@ -6415,8 +6415,33 @@ This APK needs Vulkan 1.1, and the GPU driver in use has Vulkan {}: the game wou
 The Mali APK is the one made for this phone's GPU. It installs over this app: your games and saves stay.	La APK Mali es la que está hecha para la GPU de este teléfono. Se instala encima de esta app: tus juegos y partidas se quedan.
 Pick another driver (for example Turnip on an Adreno GPU, or PanVK on a Mali one) in Settings › GPU driver, or in the game's page › Graphics.	Elige otro controlador (por ejemplo Turnip en una GPU Adreno, o PanVK en una Mali) en Ajustes › Controlador de GPU, o en la página del juego › Gráficos.
 The drivers the app can install are not for this GPU, and no other APK is known to draw Switch games on it.	Los controladores que la app puede instalar no son para esta GPU, y no se conoce otra APK que dibuje juegos de Switch en ella.
-This GPU driver cannot draw Switch games	Este controlador de GPU no puede dibujar juegos de Switch
+This GPU driver cannot draw Switch games	Este driver de GPU no puede dibujar juegos de Switch
 This phone cannot draw Switch games yet	Este teléfono todavía no puede dibujar juegos de Switch
+This phone's own driver lacks functions that the app needs to draw, so Switch games do not open with it. This driver has them. Some games work with it and many others still fail.	El driver propio de este teléfono no tiene funciones que la app necesita para dibujar, así que los juegos de Switch no abren con él. Este driver sí las tiene. Algunos juegos funcionan con él y muchos otros siguen fallando.
+If a game fails, try another PanVK driver for that game.	Si un juego falla, prueba otro driver PanVK para ese juego.
+PanVK for Mali (JimVulkan)	PanVK for Mali (JimVulkan)
+PanVK (FristOneRR)	PanVK (FristOneRR)
+Mesa PanVK (zenithblue)	Mesa PanVK (zenithblue)
+Turnip Gen8 V41 (StevenMXZ)	Turnip Gen8 V41 (StevenMXZ)
+Turnip Gen8 (StevenMXZ)	Turnip Gen8 (StevenMXZ)
+Many PanVK drivers cannot load on Android 10. You can try zenithblue's Mesa PanVK driver, and go back to the system driver if it goes worse.	Muchos drivers PanVK no cargan en Android 10. Puedes probar el driver Mesa PanVK de zenithblue y volver al driver del sistema si va peor.
+No driver is known to help this phone with this app.	No se conoce ningún driver que ayude a este teléfono con esta app.
+If a game fails, try another Turnip for that game.	Si un juego falla, prueba otro Turnip para ese juego.
+FristOneRR's PanVK driver can bring them. Get it and pick it before you prepare the game: preparing takes a long time. Not every game works with it.	El driver PanVK de FristOneRR puede aportarlas. Consíguelo y elígelo antes de preparar el juego: preparar tarda mucho. No todos los juegos funcionan con él.
+On Android 10, zenithblue's Mesa PanVK driver may bring them. Get it and pick it before you prepare the game: preparing takes a long time. Not every game works with it.	En Android 10, el driver Mesa PanVK de zenithblue quizá las aporte. Consíguelo y elígelo antes de preparar el juego: preparar tarda mucho. No todos los juegos funcionan con él.
+The PanVK for Mali driver (JimVulkan) can bring them. Get it and pick it before you prepare the game: preparing takes a long time. Not every game works with it.	El driver PanVK for Mali (de JimVulkan) puede aportarlas. Consíguelo y elígelo antes de preparar el juego: preparar tarda mucho. No todos los juegos funcionan con él.
+A driver made for this GPU, for example Turnip, can draw Switch games. Get it and pick it before you prepare the game: preparing takes a long time. Not every game works with it.	Un driver hecho para esta GPU, por ejemplo Turnip, puede dibujar juegos de Switch. Consíguelo y elígelo antes de preparar el juego: preparar tarda mucho. No todos los juegos funcionan con él.
+The Mali APK asks less of the graphics driver, so games may open with it on this phone. They may also draw wrongly or not at all. It installs over this app: your games and saves stay.	La APK Mali le pide menos al driver gráfico, así que los juegos podrían abrir con ella en este teléfono. También podrían verse mal o no verse. Se instala encima de esta app: tus juegos y partidas se quedan.
+Switch games will not open with this APK	Los juegos de Switch no van a abrir con esta APK
+A driver that can help is already on this phone. Pick it before you prepare the game: preparing takes a long time. Not every game works with it.	Un driver que puede ayudar ya está en este teléfono. Elígelo antes de preparar el juego: preparar tarda mucho. No todos los juegos funcionan con él.
+This phone's graphics driver lacks functions that the app needs to draw: the game would close at the start.	Al driver gráfico de este teléfono le faltan funciones que la app necesita para dibujar: el juego se cerraría al empezar.
+FristOneRR's PanVK driver can bring them. Get it in Settings › GPU driver › Add a driver and pick it before you prepare the game. Not every game works with it.	El driver PanVK de FristOneRR puede aportarlas. Consíguelo en Ajustes › Driver de GPU › Agregar un driver y elígelo antes de preparar el juego. No todos los juegos funcionan con él.
+On Android 10, zenithblue's Mesa PanVK driver may bring them. Get it in Settings › GPU driver › Add a driver and pick it before you prepare the game. Not every game works with it.	En Android 10, el driver Mesa PanVK de zenithblue quizá las aporte. Consíguelo en Ajustes › Driver de GPU › Agregar un driver y elígelo antes de preparar el juego. No todos los juegos funcionan con él.
+The PanVK for Mali driver (JimVulkan) can bring them. Get it in Settings › GPU driver › Add a driver and pick it before you prepare the game. Not every game works with it.	El driver PanVK for Mali (de JimVulkan) puede aportarlas. Consíguelo en Ajustes › Driver de GPU › Agregar un driver y elígelo antes de preparar el juego. No todos los juegos funcionan con él.
+No driver that the app can install is for this GPU, and no other APK changes that.	Ningún driver que la app pueda instalar es para esta GPU, y otra APK no lo cambia.
+Switch games will not open on this phone	Los juegos de Switch no van a abrir en este teléfono
+This phone needs another GPU driver for Switch games	Este teléfono necesita otro driver de GPU para los juegos de Switch
+Preparing takes a long time. You can go back, or prepare it anyway, for another phone for example.	Preparar tarda mucho. Puedes volver atrás, o prepararlo de todos modos, por ejemplo para otro teléfono.
 No shader was found, and {} of the {} this app knows come from files that {} has, the first {}.\nLog: {}	No se encontró ningún shader, y {} de los {} que esta app conoce vienen de archivos que {} tiene; el primero, {}.\nRegistro: {}
 # The second screen's guide and magnifier, and GameCube and Wii's buttons there
 Magnifier	Lupa

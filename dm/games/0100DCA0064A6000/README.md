@@ -21,7 +21,7 @@ Update 1.4.0 (v327680) over the base game, SDK 7.3.2 (NVN 53). Next Level Games'
 
 From nxnative 089c1e5b (seedds and Eduard Rotaru, MIT), which read both functions in this same 1.4.0 main. The rewriter places it only where both functions match by fingerprint and agree on the table (`dm/tools/tests/test_luigis_mansion_3.py`); the log of the preparation says `matched the function at 0x464920`, or a `[RED] stub` line and no change. Only the code is written again; the shaders are kept.
 
-Not this crash: #409 and #7128 close in another function (`main+0x7a9490`, `+0x7a948c`), cause not known. Why a ghost is unloaded while its glow is still listed is not known either.
+Not this crash: #409, #7128 and #7725 (two Adreno 710 phones and a Samsung Xclipse) close in a worker of the game's job ring (`main+0x7a9490`, `+0x7a948c`). In each log the worker had just taken an entry that the ring counts as written (ring at `x20`: 8000 slots, then the positions of reading, of reserving and of writing at +0x38, +0x40 and +0x48, each with its lap in the upper half), and the job's address lies about 22 to 42 MB past this frame's jobs, in memory that holds other data by then: most likely what the slot held a lap before, read before the new address was seen. From the logs only: the code of the ring is not read yet, so which load or store lacks its order is not known. Exclusive loads and stores already get theirs (`exclusive_order_sites`), and two of the three reports have that. Why a ghost is unloaded while its glow is still listed is not known either.
 
 ## Frame rate
 

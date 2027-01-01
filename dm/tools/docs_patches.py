@@ -91,6 +91,10 @@ HOST_BINDING = [
     ('', '', '39adb54619956c8e93d3a37777f32ece', {'what': 'DRAGON BALL FighterZ window, camera and UI picture-shape callback in main 1.33', 'now': 'build', 'goal': 'engine', 'purpose': 'rendering',
      'why': "the callback writes the width r.SetRes's sink just parsed and the view info's aspect fields at fixed offsets, and its two gates sit at fixed addresses of this build; the UI part keys on Slate's vertex shaders, not on the build",
      'blocked': "one build on hand; the sink and CalculateProjectionMatrixGivenView are plain Unreal Engine 4 code a function fingerprint could find in other Unreal Engine 4 games"}),
+    # 3DECKER-NX: dm/host/sdk_word.h, a word of an sdk changed as it loads
+    ('k_sdk_word', '', '', {'what': "SDK 4.4.1's alignment assert turned into a return at load, for the two Outlast games", 'now': 'build', 'goal': 'game', 'purpose': 'runtime',
+     'why': "the trap at sdk+0x81d14 ends both games while they load their PhysX NROs, and the caller handles the null a return gives; at load and not in sdk_patches.tsv, whose rows are in the rewrite key, so nobody prepares again",
+     'blocked': 'what makes the pointer misaligned is not known; with that fixed the row goes'}),
     # PEANUTS: Document the two exact builds with reviewed clock hooks.
     ('', '', '4b159f0f7a360669738390ee8657b4f0', {'what': 'ASTRAL CHAIN elapsed-time step on Android', 'now': 'build', 'goal': 'game', 'purpose': 'frame rate',
      'why': 'the elapsed-time hook and its cinematic flag are verified for this build', 'blocked': 'a new build needs its clock and timer hooks checked'}),

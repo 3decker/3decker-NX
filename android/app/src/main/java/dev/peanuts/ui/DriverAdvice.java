@@ -50,6 +50,7 @@ public final class DriverAdvice {
         }
     }
 
+    static final String FRISTONERR = "FristOneRR/FristOneRR-Panvk-Driver", MALI_PANVK = "JimVulkan/mali-panvk", ZENITH = "zenithblue-oss/panvk-kbase-android";
     static final String PURPLE = "MrPurple666/purple-turnip", STEVEN = "StevenMXZ/Adreno-Tools-Drivers", KIMCHI = "K11MCH1/AdrenoToolsDrivers",
             RADV = "JimVulkan/radv-xclipse";
     /** StevenMXZ's two builds that an advice means and no other: "Turnip v27.0.0-R4-patched", "Turnip 27.0.0-R2" */
@@ -134,7 +135,7 @@ public final class DriverAdvice {
                     "Second choice, per game: Turnip Gen8 (StevenMXZ) or Mr. Purple T31.",
                     "Segunda opción, por juego: Turnip Gen8 (StevenMXZ) o Mr. Purple T31.",
                     n == 829 ? LOW : MEDIUM, STEVEN);
-            if (sdk < 30 && !legacy) return systemOnly("Adreno " + n);   // Mr. Purple's builds need Android 11
+            if (sdk < 30) return systemOnly("Adreno " + n);   // Mr. Purple's builds need Android 11, and so does the 27.0.0-R2 that Legacy brings (DriverAbi)
             if (n >= 700) {
                 // Mesa lists the 735 and, in the same entry, the 732. On 2026-12-28, 735: KIMCHI v26.0.0 R8 works in 18 of 35 (5 phones, 24 of the 35 one phone's), its GMEM build in 5 of 6 (2),
                 // T31v2 in 4 of 9 (3), all the others together in 21 of 38, the phone's own in 0 of 3 (1): the one with the most reports, no longer the best
@@ -211,15 +212,18 @@ public final class DriverAdvice {
             // and the G710 (2 of 3, one phone). The G52 and G610 have 1 of 11 and 1 of 9, the G1 and G77 none. The phone's own: G57 9 of 53, G615 16 of 55, G68 0 of 9, G720 13 of 31, G925 6 of 16
             boolean panvk = Pattern.compile("(?i)g(68|615|710|715|720|925)\\b").matcher(g).find();
             boolean g57 = Pattern.compile("(?i)g57\\b").matcher(g).find();   // FristOneRR's v4.0.1 works there in 5 of 10 (8 phones), faux123's builds in 2 of 18
+            boolean ten = sdk < 30;   // FristOneRR's and JimVulkan's builds need Android 11 (DriverAbi)
             return new Advice(true, "System driver", "Driver del sistema",
                     maliApk ? "Mali and Immortalis GPUs: start with the phone's own driver, and keep the phone's system updates current. Switch 2 games need an Adreno GPU."
                             : "Mali and Immortalis GPUs (Google Tensor in the Pixel 6 to 9 too): use the Mali APK, it is made for this GPU, and start with the phone's own driver. Switch 2 games need an Adreno GPU.",
                     maliApk ? "GPU Mali e Immortalis: empieza con el driver del propio teléfono y mantén al día las actualizaciones del sistema. Los juegos de Switch 2 necesitan una GPU Adreno."
                             : "GPU Mali e Immortalis (también Google Tensor en los Pixel 6 a 9): usa la APK Mali, está hecha para esta GPU, y empieza con el driver del propio teléfono. Los juegos de Switch 2 necesitan una GPU Adreno.",
-                    panvk ? "If a game does not start or looks wrong: a PanVK driver (faux123's, in the downloads). Players sent reports of games that work with one on Mali-G68, G615, G710, G715, G720 and G925; many other games still fail. If it goes worse, go back to the system driver."
+                    ten ? "Many PanVK drivers cannot load on Android 10. You can try zenithblue's Mesa PanVK driver, and go back to the system driver if it goes worse."
+                            : panvk ? "If a game does not start or looks wrong: a PanVK driver (faux123's, in the downloads). Players sent reports of games that work with one on Mali-G68, G615, G710, G715, G720 and G925; many other games still fail. If it goes worse, go back to the system driver."
                             : g57 ? "If a game does not start or looks wrong: FristOneRR's PanVK driver, in the downloads. In the few reports we have from Mali-G57 phones it did better than other PanVK drivers; many games still fail. If it goes worse, go back to the system driver."
                             : "Almost no player has told us that a custom driver helps this GPU. You can try a PanVK driver, and go back to the system driver if it goes worse.",
-                    panvk ? "Si un juego no inicia o se ve mal: un driver PanVK (los de faux123, en las descargas). Hay reportes de jugadores con juegos que funcionan así en Mali-G68, G615, G710, G715, G720 y G925; muchos otros juegos siguen fallando. Si va peor, vuelve al driver del sistema."
+                    ten ? "Muchos drivers PanVK no cargan en Android 10. Puedes probar el driver Mesa PanVK de zenithblue y volver al driver del sistema si va peor."
+                            : panvk ? "Si un juego no inicia o se ve mal: un driver PanVK (los de faux123, en las descargas). Hay reportes de jugadores con juegos que funcionan así en Mali-G68, G615, G710, G715, G720 y G925; muchos otros juegos siguen fallando. Si va peor, vuelve al driver del sistema."
                             : g57 ? "Si un juego no inicia o se ve mal: el driver PanVK de FristOneRR, en las descargas. En los pocos reportes que tenemos de Mali-G57 le fue mejor que a otros drivers PanVK; muchos juegos siguen fallando. Si va peor, vuelve al driver del sistema."
                             : "Casi ningún jugador nos ha dicho que un driver personalizado ayude a esta GPU. Puedes probar un driver PanVK y volver al driver del sistema si va peor.", MEDIUM, null);
         }
@@ -232,6 +236,37 @@ public final class DriverAdvice {
                 sdk >= 34 ? "Para probar, si un juego falla: RADV para Samsung Xclipse, de JimVulkan. Si va peor, vuelve al driver del sistema."
                         : "RADV para Samsung Xclipse necesita Android 14 o más nuevo.", LOW, sdk >= 34 ? RADV : null);
         return systemOnly(gpu.trim());
+    }
+
+    /**
+     * The advice when the phone's own driver lacks what every game needs (ApkFit.forPhone's "panvk-57", "panvk" and "panvk-10"): "start with the phone's own driver" is wrong there, no game
+     * opens with it. null for any other answer. Reports read on 2027-01-01, the universal kind: JimVulkan's build works in 10 of 37, zenithblue's (the source named until then) in 1 of 33 (#4427).
+     * Those counts are over every GPU, not only the phones that get this advice, and the players chose their games: hence low. On Android 10 zenithblue's is the one of the three whose library loads
+     */
+    public static Advice needed(String need) {
+        boolean g57 = "panvk-57".equals(need), ten = "panvk-10".equals(need);
+        if (!g57 && !ten && !"panvk".equals(need)) return null;
+        String name = g57 ? "PanVK (FristOneRR)" : ten ? "Mesa PanVK (zenithblue)" : "PanVK for Mali (JimVulkan)";
+        return new Advice(false, name, name,
+                "This phone's own driver lacks functions that the app needs to draw, so Switch games do not open with it. This driver has them. Some games work with it and many others still fail.",
+                "El driver propio de este teléfono no tiene funciones que la app necesita para dibujar, así que los juegos de Switch no abren con él. Este driver sí las tiene. Algunos juegos funcionan con él y muchos otros siguen fallando.",
+                "If a game fails, try another PanVK driver for that game.", "Si un juego falla, prueba otro driver PanVK para ese juego.", LOW, g57 ? FRISTONERR : ten ? ZENITH : MALI_PANVK, g57 ? "FristOneRR" : ten ? "Mesa-PanVK" : "PanVK Mali");
+    }
+
+    /**
+     * The same for "driver" too (an Adreno whose own driver cannot draw): where the table above starts with the phone's own driver and names a second choice to download, that second
+     * choice, since the first opens no game here. null where the table names a driver already, or none at all (ApkFit.forPhone's "driver-none")
+     */
+    public static Advice needed(String need, String gpu, int sdk, String flavor) {
+        int n = adreno(gpu);
+        if (!"driver".equals(need) || n < 0 || sdk < 30) return needed(need);
+        Advice first = advise(gpu, sdk, flavor);
+        if (!first.system || first.repo == null) return null;
+        String name = n == 810 ? "Turnip Gen8 V41 (StevenMXZ)" : "Turnip Gen8 (StevenMXZ)";
+        return new Advice(false, name, name,
+                "This phone's own driver lacks functions that the app needs to draw, so Switch games do not open with it. This driver has them. Some games work with it and many others still fail.",
+                "El driver propio de este teléfono no tiene funciones que la app necesita para dibujar, así que los juegos de Switch no abren con él. Este driver sí las tiene. Algunos juegos funcionan con él y muchos otros siguen fallando.",
+                "If a game fails, try another Turnip for that game.", "Si un juego falla, prueba otro Turnip para ese juego.", LOW, first.repo);
     }
 
     private static Advice systemOnly(String gpu) {
@@ -251,7 +286,9 @@ public final class DriverAdvice {
 
     /** Whether an installed driver's name fits the advice (a Turnip build for a Turnip advice) */
     public static boolean fits(Advice a, String driverName) {
-        if (a == null || a.system || driverName == null || !driverName.toLowerCase(Locale.ROOT).contains("turnip")) return false;
+        if (a == null || a.system || driverName == null) return false;
+        if (FRISTONERR.equals(a.repo) || MALI_PANVK.equals(a.repo) || ZENITH.equals(a.repo)) return driverName.toLowerCase(Locale.ROOT).contains(a.build.toLowerCase(Locale.ROOT));   // needed
+        if (!driverName.toLowerCase(Locale.ROOT).contains("turnip")) return false;
         if (driverName.toLowerCase(Locale.ROOT).startsWith("3decker-nx")) return false;   // the project's own test build (OwnDriver): never the recommended one by itself
         // the advice is that very build, not any Turnip (T31v2, the one for Switch 2 games)
         if (a.build != null) return Pattern.compile(Pattern.quote(a.build) + "(?!\\d)", Pattern.CASE_INSENSITIVE).matcher(driverName).find();

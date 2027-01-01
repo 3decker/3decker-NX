@@ -5473,6 +5473,46 @@
    "area": "crash"
   },
   {
+   "id": "2.1.6-outlast-no-abrian",
+   "version": "2.1.6",
+   "date": "-",
+   "games": [
+    "01008D4007A1E000",
+    "0100DE70085E8000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Outlast 2 se cerraba al abrir porque la app no le dejaba bastante espacio de memoria, y a los dos Outlast les faltaba una pieza de nuestra app para funcionar. No hay que prepararlos otra vez. No lo hemos probado en un teléfono y puede quedar otro fallo después.",
+    "pt": "Outlast 2 fechava ao abrir porque o app não lhe dava espaço de memória suficiente, e aos dois Outlast faltava uma peça do nosso app para funcionar. Não é preciso prepará-los de novo. Ainda não testamos em um celular e pode haver outra falha depois.",
+    "en": "Outlast 2 closed on opening because the app did not leave it enough memory space, and both Outlast games lacked a piece of our app that they need. No need to prepare them again. Not tested on a phone, and another fault may follow."
+   },
+   "area": "crash",
+   "reports": [
+    7681
+   ]
+  },
+  {
+   "id": "2.1.6-orden-todas-las-consolas",
+   "version": "2.1.6",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En Inicio, «Todas» tiene ahora el botón Ordenar: por última vez jugado, como hasta ahora, o por nombre de la A a la Z. Tu elección se recuerda y es la misma en la página Todas las consolas. Los nombres con acentos, y los escritos en árabe, coreano o tailandés, quedan en el orden de su idioma. No lo hemos probado en un teléfono.",
+    "pt": "No Início, “Todos” agora tem o botão Ordenar: por último jogado, como até agora, ou por nome de A a Z. Sua escolha fica guardada e vale também na página Todos os consoles. Nomes com acentos, e os escritos em árabe, coreano ou tailandês, seguem a ordem do idioma. Ainda não testamos em um celular.",
+    "en": "On Home, “All” now has the Sort button: by last played, as until now, or by name from A to Z. Your choice is remembered and is the same on the All consoles page. Names with accents, and those written in Arabic, Korean or Thai, follow the order of their language. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.6-mortal-kombat-aviso-30",
    "version": "2.1.6",
    "date": "-",
@@ -5531,6 +5571,27 @@
     "en": "Thin vertical lines showed on the Adreno 840 with Turnip. A player removed them with a driver setting. It is now a game option, on by default on that phone. It uses a little more memory. We have not tested it on a phone yet."
    },
    "area": "gráficos"
+  },
+  {
+   "id": "2.1.6-aviso-antes-de-preparar",
+   "version": "2.1.6",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Antes de preparar un juego de Switch, la app pregunta al driver gráfico del teléfono si tiene lo que el juego necesita para abrir. Si le falta, te lo dice antes de la espera, y qué driver puede ayudar si hay uno, con un botón para conseguirlo. Puedes volver atrás o prepararlo de todos modos. No lo hemos probado en un teléfono.",
+    "pt": "Antes de preparar um jogo de Switch, o app pergunta ao driver gráfico do celular se ele tem o que o jogo precisa para abrir. Se faltar, o app avisa antes da espera, e diz qual driver pode ajudar se houver um, com um botão para obtê-lo. Você pode voltar ou preparar mesmo assim. Ainda não testamos em um celular.",
+    "en": "Before it prepares a Switch game, the app asks the phone's graphics driver whether it has what the game needs to open. If it does not, the app says so before the wait, and names a driver that can help when there is one, with a button to get it. You can go back or prepare it anyway. Not tested on a phone."
+   },
+   "area": "app",
+   "reports": [
+    7686,
+    7688
+   ]
   },
   {
    "id": "2.1.6-aot2-preparar-sin-fin",

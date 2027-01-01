@@ -15,6 +15,7 @@ MARKS = re.compile(r'%(?:\d\$)?[sdf]|%%|</?[a-zA-Z][^>]*>|\{[a-z]+\}|\{\}')
 
 # Rows that read the same in French: names (consoles, drivers, themes) and words that are French too or that players use as they are
 SAME = {
+    'Mesa PanVK (zenithblue)', 'PanVK (FristOneRR)', 'PanVK for Mali (JimVulkan)', 'Turnip Gen8 (StevenMXZ)', 'Turnip Gen8 V41 (StevenMXZ)',
     ' · version ', '1 amiibo', '2 axes', '3 axes', '3DNX1.…', '4 axes', '5 axes', '6 axes', 'Accent', 'App', 'Auto', 'Bob-omb', 'Boomerang', 'Bronze',
     'Build kit', 'CRT', 'Capture', 'Centre', 'Cheat', 'Cheats', 'Code', 'Compact', 'Console', 'Consoles', 'Destination', 'Diagnostics', 'Dreamcast', 'Dynamic rendering',
     'Extras', 'FAQ', 'Firmware', 'Flycast 2.7 5aa091fde6 (LibretroDroid 0.14.0)', 'GNU General Public License, version 3', 'GPU', 'Game Boy Light', 'Game Boy Pocket', 'GameCube / Wii', 'Graphite', 'Guide',

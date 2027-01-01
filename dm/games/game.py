@@ -171,10 +171,10 @@ def header(g):
     mains, seen_ue = {b.get('main') for b in g.builds().values()}, set()
     for row in g.values('ue_malloc'):
         hx = lambda v, digits=16: re.fullmatch(r'0x[0-9a-f]{1,%d}' % digits, v) is not None
-        if len(row) != 6 or row[0] not in mains or row[0] in seen_ue or row[1] not in ('UE5', 'UE4_27', 'UE5_6', 'UE3', 'UE4_20') \
+        if len(row) != 6 or row[0] not in mains or row[0] in seen_ue or row[1] not in ('UE5', 'UE4_27', 'UE5_6', 'UE3', 'UE4_20', 'UE3_ANSI') \
                 or not all(hx(v) for v in row[2:5]) or not hx(row[5], 8) or int(row[5], 16) == 0 \
                 or int(row[2], 16) % 8 or int(row[3], 16) % 8 or int(row[4], 16) % 4:
-            sys.exit(f'{g.id}: ue_malloc takes <registered main build, once> <UE5 | UE4_27 | UE5_6 | UE3 | UE4_20> <object 0x…, 8-aligned> <vtable 0x…, 8-aligned> <cut 0x…, 4-aligned> <cut instruction 0x…, 32-bit, not 0>: {row}')
+            sys.exit(f'{g.id}: ue_malloc takes <registered main build, once> <UE5 | UE4_27 | UE5_6 | UE3 | UE4_20 | UE3_ANSI> <object 0x…, 8-aligned> <vtable 0x…, 8-aligned> <cut 0x…, 4-aligned> <cut instruction 0x…, 32-bit, not 0>: {row}')
         seen_ue.add(row[0])
     fh = g.get('fps_hold', 'on')   # whether the frame step may hold a frame longer than the cap's vsyncs when frames come late (hle_nvn.c fstep_tick): on / off
     if fh not in ('on', 'off'): sys.exit(f'{g.id}: fps_hold must be on or off: {fh}')

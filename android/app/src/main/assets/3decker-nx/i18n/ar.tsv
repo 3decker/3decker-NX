@@ -6450,9 +6450,6 @@ A 3DS game	لعبة 3DS
 Open GC / Wii	فتح GC / Wii
 Open Wii U	فتح Wii U
 Open 3DS	فتح 3DS
-↓ Recent	↓ الأحدث
-Order: played last first. Tap for A–Z	الترتيب: آخر ما لُعب أولًا. المس لترتيب A–Z
-Order: A–Z. Tap for recent first	الترتيب: A–Z. المس لعرض الأحدث أولًا
 No games yet. Switch games show once Home has listed them; GameCube, Wii, Wii U and 3DS games once their folder is added in each console.	لا توجد ألعاب بعد. تظهر ألعاب Switch بعد أن تعرضها «الرئيسية»؛ وألعاب GameCube وWii وWii U و3DS بعد إضافة مجلدها في كل جهاز.
 No game by that name	لا لعبة بهذا الاسم
 Not built	لم تُجهز
@@ -6639,6 +6636,31 @@ Pick another driver (for example Turnip on an Adreno GPU, or PanVK on a Mali one
 The drivers the app can install are not for this GPU, and no other APK is known to draw Switch games on it.	التعريفات التي يستطيع التطبيق تثبيتها ليست لهذه GPU، ولا يُعرف APK آخر يرسم ألعاب Switch عليها.
 This GPU driver cannot draw Switch games	لا يستطيع تعريف GPU هذا رسم ألعاب Switch
 This phone cannot draw Switch games yet	لا يستطيع هذا الهاتف رسم ألعاب Switch بعد
+This phone's own driver lacks functions that the app needs to draw, so Switch games do not open with it. This driver has them. Some games work with it and many others still fail.	تعريف هذا الهاتف الأصلي تنقصه وظائف يحتاجها التطبيق للرسم، لذلك لا تفتح ألعاب Switch به. هذا التعريف يوفرها. بعض الألعاب تعمل به وألعاب كثيرة أخرى ما زالت تفشل.
+If a game fails, try another PanVK driver for that game.	إذا فشلت لعبة، فجرّب تعريف PanVK آخر لتلك اللعبة.
+PanVK for Mali (JimVulkan)	PanVK for Mali (JimVulkan)
+PanVK (FristOneRR)	PanVK (FristOneRR)
+Mesa PanVK (zenithblue)	Mesa PanVK (zenithblue)
+Turnip Gen8 V41 (StevenMXZ)	Turnip Gen8 V41 (StevenMXZ)
+Turnip Gen8 (StevenMXZ)	Turnip Gen8 (StevenMXZ)
+Many PanVK drivers cannot load on Android 10. You can try zenithblue's Mesa PanVK driver, and go back to the system driver if it goes worse.	كثير من تعريفات PanVK لا يمكن تحميلها على Android 10. يمكنك تجربة تعريف Mesa PanVK من zenithblue، والرجوع إلى تعريف النظام إذا ساء الأمر.
+No driver is known to help this phone with this app.	لا يُعرف أي تعريف يساعد هذا الهاتف مع هذا التطبيق.
+If a game fails, try another Turnip for that game.	إذا فشلت لعبة، فجرّب Turnip آخر لتلك اللعبة.
+FristOneRR's PanVK driver can bring them. Get it and pick it before you prepare the game: preparing takes a long time. Not every game works with it.	يمكن لتعريف PanVK من FristOneRR أن يوفرها. احصل عليه واختره قبل تجهيز اللعبة: التجهيز يستغرق وقتًا طويلًا. لا تعمل كل الألعاب معه.
+On Android 10, zenithblue's Mesa PanVK driver may bring them. Get it and pick it before you prepare the game: preparing takes a long time. Not every game works with it.	على Android 10، قد يوفرها تعريف Mesa PanVK من zenithblue. احصل عليه واختره قبل تجهيز اللعبة: التجهيز يستغرق وقتًا طويلًا. لا تعمل كل الألعاب معه.
+The PanVK for Mali driver (JimVulkan) can bring them. Get it and pick it before you prepare the game: preparing takes a long time. Not every game works with it.	يمكن لتعريف PanVK for Mali (من JimVulkan) أن يوفرها. احصل عليه واختره قبل تجهيز اللعبة: التجهيز يستغرق وقتًا طويلًا. لا تعمل كل الألعاب معه.
+A driver made for this GPU, for example Turnip, can draw Switch games. Get it and pick it before you prepare the game: preparing takes a long time. Not every game works with it.	يمكن لتعريف مصنوع لهذه GPU، مثل Turnip، رسم ألعاب Switch. احصل عليه واختره قبل تجهيز اللعبة: التجهيز يستغرق وقتًا طويلًا. لا تعمل كل الألعاب معه.
+The Mali APK asks less of the graphics driver, so games may open with it on this phone. They may also draw wrongly or not at all. It installs over this app: your games and saves stay.	يطلب APK الخاص بـ Mali أقل من تعريف الرسوميات، لذلك قد تفتح الألعاب به على هذا الهاتف. وقد تظهر أيضًا بشكل خاطئ أو لا تظهر. يُثبَّت فوق هذا التطبيق: تبقى ألعابك وحفظاتك.
+Switch games will not open with this APK	لن تفتح ألعاب Switch بهذا الـ APK
+A driver that can help is already on this phone. Pick it before you prepare the game: preparing takes a long time. Not every game works with it.	يوجد على هذا الهاتف بالفعل تعريف قد يساعد. اختره قبل تجهيز اللعبة: التجهيز يستغرق وقتًا طويلًا. لا تعمل كل الألعاب معه.
+This phone's graphics driver lacks functions that the app needs to draw: the game would close at the start.	تعريف الرسوميات في هذا الهاتف تنقصه وظائف يحتاجها التطبيق للرسم: ستنغلق اللعبة عند البدء.
+FristOneRR's PanVK driver can bring them. Get it in Settings › GPU driver › Add a driver and pick it before you prepare the game. Not every game works with it.	يمكن لتعريف PanVK من FristOneRR أن يوفرها. احصل عليه من الإعدادات › تعريف GPU › إضافة تعريف واختره قبل تجهيز اللعبة. لا تعمل كل الألعاب معه.
+On Android 10, zenithblue's Mesa PanVK driver may bring them. Get it in Settings › GPU driver › Add a driver and pick it before you prepare the game. Not every game works with it.	على Android 10، قد يوفرها تعريف Mesa PanVK من zenithblue. احصل عليه من الإعدادات › تعريف GPU › إضافة تعريف واختره قبل تجهيز اللعبة. لا تعمل كل الألعاب معه.
+The PanVK for Mali driver (JimVulkan) can bring them. Get it in Settings › GPU driver › Add a driver and pick it before you prepare the game. Not every game works with it.	يمكن لتعريف PanVK for Mali (من JimVulkan) أن يوفرها. احصل عليه من الإعدادات › تعريف GPU › إضافة تعريف واختره قبل تجهيز اللعبة. لا تعمل كل الألعاب معه.
+No driver that the app can install is for this GPU, and no other APK changes that.	لا يوجد تعريف يستطيع التطبيق تثبيته لهذه GPU، ولا يغيّر ذلك APK آخر.
+Switch games will not open on this phone	لن تفتح ألعاب Switch على هذا الهاتف
+This phone needs another GPU driver for Switch games	يحتاج هذا الهاتف إلى تعريف GPU آخر لألعاب Switch
+Preparing takes a long time. You can go back, or prepare it anyway, for another phone for example.	التجهيز يستغرق وقتًا طويلًا. يمكنك الرجوع، أو تجهيزها رغم ذلك، لهاتف آخر مثلًا.
 No shader was found, and {} of the {} this app knows come from files that {} has, the first {}.\nLog: {}	لم يُعثر على مظلل، و{} من {} التي يعرفها التطبيق تأتي من ملفات موجودة في {}، وأولها {}.\nالسجل: {}
 # The second screen's guide and magnifier, and GameCube and Wii's buttons there
 Magnifier	المكبّر

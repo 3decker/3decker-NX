@@ -10,8 +10,8 @@
 #include <string.h>
 
 // The slot layouts of hle_uemalloc.c (k_lay), by the names a profile row uses
-enum { UE5, UE4_27, UE5_6, UE3, UE4_20, UE_NLAYOUT };   // PEANUTS(upstream-candidate): UE4_20
-static const char *const uem_layout_name[UE_NLAYOUT] = { [UE5] = "UE5", [UE4_27] = "UE4_27", [UE5_6] = "UE5_6", [UE3] = "UE3", [UE4_20] = "UE4_20" };
+enum { UE5, UE4_27, UE5_6, UE3, UE4_20, UE3_ANSI, UE_NLAYOUT };   // PEANUTS(upstream-candidate): UE4_20
+static const char *const uem_layout_name[UE_NLAYOUT] = { [UE5] = "UE5", [UE4_27] = "UE4_27", [UE5_6] = "UE5_6", [UE3] = "UE3", [UE4_20] = "UE4_20", [UE3_ANSI] = "UE3_ANSI" };
 
 struct uem_row { int layout; uint64_t obj, vtable, cut; uint32_t cut_insn; };
 #define UEM_SPEC_SIZE 1024
@@ -65,6 +65,8 @@ static inline const char *uem_check(const struct uem_row *r, unsigned nslot, uin
     if (text_end < 4 || !ro_off || !data_off || text_end > size || data_off > size) return "main has no segment table from the rewriter";
     if (r->cut > text_end - 4) return "its cut is not in main's code";
     if (r->vtable < ro_off || r->vtable > size || (size - r->vtable) / 8 < nslot) return "its vtable is not in main's read-only or data segments";
+    // 3DECKER-NX: UE3_ANSI's object is made at run time: the row says 0, and the gate on the GMalloc store brings it (hle_uemalloc.c row_install)
+    if (r->layout == UE3_ANSI) return r->obj ? "its object is made at run time and the row gives an address" : NULL;
     if (r->obj < data_off || r->obj > size - 8) return "its object is not in main's data";
     return NULL;
 }

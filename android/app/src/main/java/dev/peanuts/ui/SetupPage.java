@@ -635,7 +635,7 @@ final class SetupPage {
 
     /** 3DECKER-NX: the driver advised for the phone's GPU (DriverAdvice); Settings › GPU driver installs and picks it. May be left (Later) */
     private static void driver(Activity a, LinearLayout body, SetupSteps.State st, List<View> buttons) {
-        DriverAdvice.Advice adv = dev.nxnative.android.FirstSteps.advice();
+        DriverAdvice.Advice adv = dev.nxnative.android.FirstSteps.advice(a);
         boolean es = Lang.spanish(a);
         if (adv == null) {
             body.addView(PUi.text(a, "The app has no advice for this phone's chip yet: the phone's own driver is used. You can change it later in Settings.", 13, R.color.bn_text_2, 400));

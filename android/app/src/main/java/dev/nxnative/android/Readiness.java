@@ -409,7 +409,14 @@ final class Readiness {
         s.append("RAM: ").append(f.get("ram_gib")).append(" GiB; Android SDK ").append(f.get("android.sdk")).append('\n');
         for (Check c : l) s.append(c).append('\n');
         s.append("-- facts --\n");
-        for (Map.Entry<String, String> e : f.entrySet()) s.append(e.getKey()).append('=').append(e.getValue()).append('\n');
+        s.append(told(f));
+        return s.toString();
+    }
+
+    /** The facts as a report tells them. start.* (the functions an engine cannot start without, for ApkFit.lacks) stay on the phone, and so does the build of its system (Prefs.factsHere): nobody agreed to send them */
+    static String told(Map<String, String> f) {
+        StringBuilder s = new StringBuilder();
+        for (Map.Entry<String, String> e : f.entrySet()) if (!e.getKey().startsWith("start.") && !e.getKey().startsWith("vk_build")) s.append(e.getKey()).append('=').append(e.getValue()).append('\n');
         return s.toString();
     }
 }

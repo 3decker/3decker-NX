@@ -163,6 +163,18 @@ public final class GpuDriver {
         return lines;
     }
 
+    /** 3DECKER-NX: the player's own DM_VK_DRIVER (Advanced, env.txt, the game's lines), which wins over the picked driver at a start: "system", a path, or null without one. titleId: null for no game in particular */
+    static String lineDriver(Context c, String titleId) {
+        List<String> lines = new ArrayList<>(AdvancedSettings.lines(c, titleId, GameActivity.PROTECTED));
+        File files = c.getExternalFilesDir(null);
+        lines.addAll(driverFileLines(new File(files, "env.txt")));
+        if (titleId != null) {
+            lines.addAll(GameActivity.envLines(Prefs.gameEnv(c, titleId)));
+            lines.addAll(driverFileLines(new File(files, "env-" + titleId + ".txt")));
+        }
+        return DriverLaunch.line(lines);
+    }
+
     private static List<String> driverFileLines(File file) {
         try {
             return file.isFile() ? GameActivity.envLines(new String(java.nio.file.Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8)) : new ArrayList<>();

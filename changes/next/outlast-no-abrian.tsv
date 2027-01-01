@@ -1,0 +1,10 @@
+games	01008D4007A1E000 0100DE70085E8000
+area	crash
+kind	arreglo
+status	en prueba
+tier	todas
+reports	7681
+es	Outlast 2 se cerraba al abrir porque la app no le dejaba bastante espacio de memoria, y a los dos Outlast les faltaba una pieza de nuestra app para funcionar. No hay que prepararlos otra vez. No lo hemos probado en un teléfono y puede quedar otro fallo después.
+pt	Outlast 2 fechava ao abrir porque o app não lhe dava espaço de memória suficiente, e aos dois Outlast faltava uma peça do nosso app para funcionar. Não é preciso prepará-los de novo. Ainda não testamos em um celular e pode haver outra falha depois.
+en	Outlast 2 closed on opening because the app did not leave it enough memory space, and both Outlast games lacked a piece of our app that they need. No need to prepare them again. Not tested on a phone, and another fault may follow.
+source	dm/games/0100DE70085E8000/README.md; Polar (hidayat077, MIT)

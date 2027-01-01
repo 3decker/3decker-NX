@@ -239,7 +239,7 @@ public final class BuildLogShare {
 
     // ---- How the app's processes ended ----
 
-    /** The newest exits of each of the app's processes into lines, and the newest ANR trace of each into traces (file name, text) */
+    /** The newest exits of each of the app's processes (less GpuCheck's, which ends itself after each answer and builds nothing) into lines, and the newest ANR trace of each into traces (file name, text) */
     static void exits(Context c, List<String> lines, Map<String, String> traces) {
         if (Build.VERSION.SDK_INT < 30) { lines.add("Android 10 keeps no record of how the app's processes ended."); return; }   // 3DECKER-NX: ApplicationExitInfo is Android 11+
         ActivityManager am = c.getSystemService(ActivityManager.class);
@@ -249,7 +249,7 @@ public final class BuildLogShare {
         catch (RuntimeException e) { lines.add("Android did not say: " + e); return; }
         if (l == null || l.isEmpty()) { lines.add("Android has no record of an ended process of this app."); return; }
         Map<String, List<ApplicationExitInfo>> by = new LinkedHashMap<>();
-        for (ApplicationExitInfo e : l) by.computeIfAbsent(e.getProcessName() == null ? "?" : e.getProcessName(), k -> new ArrayList<>()).add(e);
+        for (ApplicationExitInfo e : l) if (!(c.getPackageName() + ":gpucheck").equals(e.getProcessName())) by.computeIfAbsent(e.getProcessName() == null ? "?" : e.getProcessName(), k -> new ArrayList<>()).add(e);
         for (Map.Entry<String, List<ApplicationExitInfo>> p : by.entrySet()) {
             List<ApplicationExitInfo> es = new ArrayList<>(p.getValue());
             es.sort(Comparator.comparingLong(ApplicationExitInfo::getTimestamp).reversed());

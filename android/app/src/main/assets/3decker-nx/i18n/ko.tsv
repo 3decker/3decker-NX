@@ -6453,9 +6453,6 @@ A 3DS game	3DS 게임
 Open GC / Wii	GC / Wii 열기
 Open Wii U	Wii U 열기
 Open 3DS	3DS 열기
-↓ Recent	↓ 최근
-Order: played last first. Tap for A–Z	순서: 최근 플레이 먼저. 탭하면 A–Z
-Order: A–Z. Tap for recent first	순서: A–Z. 탭하면 최근 먼저
 No games yet. Switch games show once Home has listed them; GameCube, Wii, Wii U and 3DS games once their folder is added in each console.	아직 게임이 없어요. Switch 게임은 홈에 나열된 뒤 보이고, GameCube, Wii, Wii U, 3DS 게임은 각 콘솔에 폴더를 추가한 뒤 보여요.
 No game by that name	그 이름의 게임이 없어요
 Not built	빌드 안 됨
@@ -6642,6 +6639,31 @@ Pick another driver (for example Turnip on an Adreno GPU, or PanVK on a Mali one
 The drivers the app can install are not for this GPU, and no other APK is known to draw Switch games on it.	앱이 설치할 수 있는 드라이버는 이 GPU용이 아니고, 여기에 Switch 게임을 그리는 다른 APK도 알려지지 않았어요.
 This GPU driver cannot draw Switch games	이 GPU 드라이버는 Switch 게임을 그릴 수 없어요
 This phone cannot draw Switch games yet	이 휴대폰은 아직 Switch 게임을 그릴 수 없어요
+This phone's own driver lacks functions that the app needs to draw, so Switch games do not open with it. This driver has them. Some games work with it and many others still fail.	이 휴대폰의 자체 드라이버에는 앱이 그리는 데 필요한 기능이 없어서 Switch 게임이 열리지 않아요. 이 드라이버에는 그 기능이 있어요. 되는 게임도 있지만 안 되는 게임이 아직 많아요.
+If a game fails, try another PanVK driver for that game.	게임이 안 되면 그 게임에 다른 PanVK 드라이버를 써 보세요.
+PanVK for Mali (JimVulkan)	PanVK for Mali (JimVulkan)
+PanVK (FristOneRR)	PanVK (FristOneRR)
+Mesa PanVK (zenithblue)	Mesa PanVK (zenithblue)
+Turnip Gen8 V41 (StevenMXZ)	Turnip Gen8 V41 (StevenMXZ)
+Turnip Gen8 (StevenMXZ)	Turnip Gen8 (StevenMXZ)
+Many PanVK drivers cannot load on Android 10. You can try zenithblue's Mesa PanVK driver, and go back to the system driver if it goes worse.	Android 10에서는 로드되지 않는 PanVK 드라이버가 많아요. zenithblue의 Mesa PanVK 드라이버를 시도해 보고, 더 나빠지면 시스템 드라이버로 돌아가세요.
+No driver is known to help this phone with this app.	이 앱에서 이 휴대폰에 도움이 된다고 알려진 드라이버가 없어요.
+If a game fails, try another Turnip for that game.	게임이 안 되면 그 게임에 다른 Turnip을 써 보세요.
+FristOneRR's PanVK driver can bring them. Get it and pick it before you prepare the game: preparing takes a long time. Not every game works with it.	FristOneRR의 PanVK 드라이버가 그 기능을 채워 줄 수 있어요. 게임을 준비하기 전에 받아서 선택하세요. 준비는 오래 걸려요. 모든 게임이 되는 것은 아니에요.
+On Android 10, zenithblue's Mesa PanVK driver may bring them. Get it and pick it before you prepare the game: preparing takes a long time. Not every game works with it.	Android 10에서는 zenithblue의 Mesa PanVK 드라이버가 그 기능을 채워 줄 수도 있어요. 게임을 준비하기 전에 받아서 선택하세요. 준비는 오래 걸려요. 모든 게임이 되는 것은 아니에요.
+The PanVK for Mali driver (JimVulkan) can bring them. Get it and pick it before you prepare the game: preparing takes a long time. Not every game works with it.	PanVK for Mali 드라이버(JimVulkan)가 그 기능을 채워 줄 수 있어요. 게임을 준비하기 전에 받아서 선택하세요. 준비는 오래 걸려요. 모든 게임이 되는 것은 아니에요.
+A driver made for this GPU, for example Turnip, can draw Switch games. Get it and pick it before you prepare the game: preparing takes a long time. Not every game works with it.	이 GPU용 드라이버(예: Turnip)는 Switch 게임을 그릴 수 있어요. 게임을 준비하기 전에 받아서 선택하세요. 준비는 오래 걸려요. 모든 게임이 되는 것은 아니에요.
+The Mali APK asks less of the graphics driver, so games may open with it on this phone. They may also draw wrongly or not at all. It installs over this app: your games and saves stay.	Mali APK는 그래픽 드라이버에 요구하는 것이 더 적어서 이 휴대폰에서 게임이 열릴 수도 있어요. 화면이 잘못 나오거나 나오지 않을 수도 있어요. 이 앱 위에 설치돼요: 게임과 세이브는 그대로예요.
+Switch games will not open with this APK	이 APK로는 Switch 게임이 열리지 않아요
+A driver that can help is already on this phone. Pick it before you prepare the game: preparing takes a long time. Not every game works with it.	도움이 될 수 있는 드라이버가 이미 이 휴대폰에 있어요. 게임을 준비하기 전에 선택하세요. 준비는 오래 걸려요. 모든 게임이 되는 것은 아니에요.
+This phone's graphics driver lacks functions that the app needs to draw: the game would close at the start.	이 휴대폰의 그래픽 드라이버에는 앱이 그리는 데 필요한 기능이 없어요: 게임이 시작할 때 닫혀요.
+FristOneRR's PanVK driver can bring them. Get it in Settings › GPU driver › Add a driver and pick it before you prepare the game. Not every game works with it.	FristOneRR의 PanVK 드라이버가 그 기능을 채워 줄 수 있어요. 설정 › GPU 드라이버 › 드라이버 추가에서 받아 게임을 준비하기 전에 선택하세요. 모든 게임이 되는 것은 아니에요.
+On Android 10, zenithblue's Mesa PanVK driver may bring them. Get it in Settings › GPU driver › Add a driver and pick it before you prepare the game. Not every game works with it.	Android 10에서는 zenithblue의 Mesa PanVK 드라이버가 그 기능을 채워 줄 수도 있어요. 설정 › GPU 드라이버 › 드라이버 추가에서 받아 게임을 준비하기 전에 선택하세요. 모든 게임이 되는 것은 아니에요.
+The PanVK for Mali driver (JimVulkan) can bring them. Get it in Settings › GPU driver › Add a driver and pick it before you prepare the game. Not every game works with it.	PanVK for Mali 드라이버(JimVulkan)가 그 기능을 채워 줄 수 있어요. 설정 › GPU 드라이버 › 드라이버 추가에서 받아 게임을 준비하기 전에 선택하세요. 모든 게임이 되는 것은 아니에요.
+No driver that the app can install is for this GPU, and no other APK changes that.	앱이 설치할 수 있는 드라이버 중 이 GPU용은 없고, 다른 APK로도 달라지지 않아요.
+Switch games will not open on this phone	이 휴대폰에서는 Switch 게임이 열리지 않아요
+This phone needs another GPU driver for Switch games	이 휴대폰은 Switch 게임에 다른 GPU 드라이버가 필요해요
+Preparing takes a long time. You can go back, or prepare it anyway, for another phone for example.	준비에는 시간이 오래 걸려요. 돌아가거나, 다른 휴대폰용 등으로 그대로 준비할 수 있어요.
 No shader was found, and {} of the {} this app knows come from files that {} has, the first {}.\nLog: {}	셰이더를 찾지 못했어요. {} / {}개(앱이 아는 것)는 {}에 있는 파일에서 와요(처음: {}).\n로그: {}
 # The second screen's guide and magnifier, and GameCube and Wii's buttons there
 Magnifier	돋보기
