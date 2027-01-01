@@ -6029,6 +6029,25 @@
    "area": "app"
   },
   {
+   "id": "2.1.3-luigi-2-sonido-memoria",
+   "version": "2.1.3",
+   "date": "-",
+   "games": [
+    "010048701995E000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En consolas portátiles y teléfonos con poca memoria para juegos de 32 bits, el sonido podía faltar. El ajuste que se lo devolvió a un jugador, «More free memory (test)», ahora viene encendido. En los demás equipos no cambia nada.",
+    "pt": "Em portáteis e celulares com pouca memória para jogos de 32 bits, o som podia faltar. O ajuste que o trouxe de volta para um jogador, “More free memory (test)”, agora vem ligado. Nos outros aparelhos nada muda.",
+    "en": "On handhelds and phones with little memory for 32-bit games, the sound could be missing. The setting that brought it back for one player, \"More free memory (test)\", is now on from the start. Nothing changes on other devices."
+   },
+   "area": "sonido"
+  },
+  {
    "id": "2.1.3-limite-fps-sin-efecto",
    "version": "2.1.3",
    "date": "-",
@@ -6248,6 +6267,25 @@
    "reports": [
     6548
    ]
+  },
+  {
+   "id": "2.1.3-avatar-legends-no-abria",
+   "version": "2.1.3",
+   "date": "-",
+   "games": [
+    "0100CBB027BA4000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El juego se cerraba al abrirlo porque la app no le dejaba bastante espacio de memoria. Ahora le da el mismo que una Switch. No lo hemos probado en un teléfono y puede quedar otro fallo después.",
+    "pt": "O jogo fechava ao abrir porque o app não lhe dava espaço de memória suficiente. Agora recebe o mesmo que em um Switch. Ainda não testamos em um celular e pode haver outra falha depois.",
+    "en": "The game closed while opening because the app did not leave it enough memory space. It now gets the same as on a Switch. Not tested on a phone, and another fault may follow."
+   },
+   "area": "crash"
   },
   {
    "id": "2.1.3-apoyar-el-proyecto-213",

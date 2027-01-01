@@ -1,0 +1,9 @@
+games	010048701995E000
+area	sonido
+kind	arreglo
+status	en prueba
+tier	todas
+es	En consolas portátiles y teléfonos con poca memoria para juegos de 32 bits, el sonido podía faltar. El ajuste que se lo devolvió a un jugador, «More free memory (test)», ahora viene encendido. En los demás equipos no cambia nada.
+pt	Em portáteis e celulares com pouca memória para jogos de 32 bits, o som podia faltar. O ajuste que o trouxe de volta para um jogador, “More free memory (test)”, agora vem ligado. Nos outros aparelhos nada muda.
+en	On handhelds and phones with little memory for 32-bit games, the sound could be missing. The setting that brought it back for one player, "More free memory (test)", is now on from the start. Nothing changes on other devices.
+source	dm/games/010048701995E000/README.md, Sound

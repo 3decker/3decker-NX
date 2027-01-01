@@ -100,7 +100,7 @@ cannot be skipped, so this start takes about five minutes; the game finds its ow
   Since the next version **Prepare's capture start puts the transient pool outside the heap by itself** on a region under 1,668 MB (`a32_fit.h` `a32_pool_asked`; it is told apart by `DM_GLSLC_CAPTURE`,
   which no play session has): 342 MB more for the heap, less the 64 MB the textures get back, so about 280 MB free where the clip player asks for 96. It needs a second free range of 342 MB: of
   the 29 different layouts with a region of 1,546-1,667 MB in the reports' logs (AYN Thor, Retroid Pocket 6, Odin2 Portal, Pocket Max, a Xiaomi), 28 show one of 452 MB or more; 3588's own list is cut. With
-  none, it goes on as before. Play is not changed: there it is still the option
+  none, it goes on as before. In play it is the option (on by itself since 2.1.3)
   "More free memory (test)", which also reaches the capture start (its environment is the game's own, less the save, the users, the sound and the buttons). The log says `a preparation's start: the transient
   memory goes outside the game's heap`. **Not run on a phone.** `DM_A32_POOL_OUT=0` in the Extra environment keeps it as before.
 - To measure more: `DM_A32_HEAP_LOG=1` logs both peaks; `DM_A32_POOL_CAP=<MB of a transient frame>,<MB of textures>` tries sizes.
@@ -116,7 +116,7 @@ cannot be skipped, so this start takes about five minutes; the game finds its ow
   `AK::EventManager` too (streamed sound), 12.8 s; the dumps of two sessions of play without a sound report (1243, 1468; 1,579 and 1,569 MB) show the same wake-ups as 2293. So on the
   silent phone almost nothing was streamed. That the refused requests are the sound's is likely, **not proven**.
 - `AK::OpusDecodingThread` never ran in any of six dumps, 2293's with streaming included: an idle Opus thread is no sign of the fault.
-- The option "More free memory (test)" (`DM_A32_POOL_OUT`, off) puts the transient pool in another free range here too, 342 MB more for the heap; the textures then keep their 450 MB. Both
+- The option "More free memory (test)" (`DM_A32_POOL_OUT`, off until 2.1.2, on by itself since 2.1.3: report 2649 got its sound back with it) puts the transient pool in another free range here too, 342 MB more for the heap; the textures then keep their 450 MB. Both
   phones have a free range of 463-483 MB for it. **Not run on a phone.** A refused request now names its callers in the log, which tells whose memory it was.
 
 ## Mali: the driver's compiler crashes (reports 2108, 2944)

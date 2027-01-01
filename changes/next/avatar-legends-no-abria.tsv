@@ -1,0 +1,9 @@
+games	0100CBB027BA4000
+area	crash
+kind	arreglo
+status	en prueba
+tier	todas
+es	El juego se cerraba al abrirlo porque la app no le dejaba bastante espacio de memoria. Ahora le da el mismo que una Switch. No lo hemos probado en un teléfono y puede quedar otro fallo después.
+pt	O jogo fechava ao abrir porque o app não lhe dava espaço de memória suficiente. Agora recebe o mesmo que em um Switch. Ainda não testamos em um celular e pode haver outra falha depois.
+en	The game closed while opening because the app did not leave it enough memory space. It now gets the same as on a Switch. Not tested on a phone, and another fault may follow.
+source	dm/games/0100CBB027BA4000/game.tsv

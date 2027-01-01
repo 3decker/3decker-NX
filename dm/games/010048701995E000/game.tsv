@@ -32,6 +32,8 @@ option	DM_A32_HEAP_FIT	Fit in 32-bit memory	On phones whose Android leaves less 
 # Android 13 on these phones leaves a 1,546-1,568 MB heap region; the game's fixed GPU pools (342 + 450 + 128 MB) do not all fit. The texture pool goes to 386 MB there (it uses 384):
 # a32_host_app.c fixed_pools_install; measured on a Galaxy Z Fold6 with DM_A32_HEAP_MB, 2026-12-23: README.md (Memory)
 recommend	any	option.DM_A32_HEAP_FIT=on
+# 3DECKER-NX: report 2649: the sound came back with it (Retroid Pocket 6); 7176 (AYN Thor) shows the same refused requests. It acts only on a short 32-bit region. README.md, Sound
+recommend	any	option.DM_A32_POOL_OUT=on
 # reports 2132, 2649: no sound, or none in the cutscenes, on 1,550-1,569 MB. Off: a test of whether more free memory brings it back. README.md, Sound
 option	DM_A32_POOL_OUT	More free memory (test)	Only with "Fit in 32-bit memory" on, and only on phones short of 32-bit memory: moves part of the graphics memory out of the game's own, so the game has more left. Try it if sound is missing. Untested. Restart the game to apply.	restart
 # reports 2108, 2944: Arm's driver (Mali-G615 r44p1, Mali-G925 r49p1) crashes compiling the pair 0221f3e7868dd089 / a4f28fb0099a1621. README.md, Mali

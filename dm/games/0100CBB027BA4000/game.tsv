@@ -21,6 +21,9 @@ mem_alias	0x118000000
 mem_stack	0x10000000
 app_pool	0xCD500000
 sys_resource	0x4000000
+# 3DECKER-NX: the Switch's 64 GB alias region. nninitStartup asks StandardAllocator for 60 GB of addresses: with the 4.375 GB region above it failed and the game aborted at start
+# on every Android phone that tried it (reports 4475, 7248). Not run on a phone
+address_space	39
 
 shader_groups	/data_packages/=datapackages /nro/=nro /.nrr/=nrr /data/=data
 shader_note	Avatar Legends™: The Fighting Game shaders
