@@ -7089,9 +7089,6 @@ Crisp	حاد
 Pretty	جميل
 Fast	سريع
 One tap changes how this game looks. Off puts everything back as you had it.	لمسة واحدة تغيّر شكل هذه اللعبة. «متوقف» يعيد كل شيء كما كان لديك.
-Sharper picture and sharper ground and walls further away. Uses a little more of the graphics chip.	صورة أوضح، وأرض وجدران أوضح في البعيد. يستخدم شريحة الرسوميات أكثر قليلًا.
-Drawn larger, with smoother edges and sharp distance. The phone works harder: the game can lose speed, the phone can get hot and the battery lasts less.	يُرسم بحجم أكبر، بحواف أنعم وبعيد أوضح. يعمل الهاتف بجهد أكبر: قد تفقد اللعبة سرعتها، وقد يسخن الهاتف وتدوم البطارية أقل.
-Drawn smaller: more speed and less heat, with a softer picture.	يُرسم بحجم أصغر: سرعة أكبر وحرارة أقل، بصورة أنعم.
 If the game is open, close it and open it again to see it all.	إذا كانت اللعبة مفتوحة، فأغلقها وافتحها من جديد لترى كل شيء.
 You changed some of it by hand since: Off leaves that as you set it.	غيّرت بعضها بيدك بعد ذلك: «متوقف» يترك ذلك كما ضبطته.
 This game draws with its own engine: these do nothing in it.	ترسم هذه اللعبة بمحركها الخاص: هذه لا تفعل شيئًا فيها.
@@ -7111,3 +7108,8 @@ This zip has another compressed file inside. Unpack that one on a computer and m
 This pack is for another game or region: it is for {}, and your game is {}. Nothing was added.	هذه الحزمة للعبة أو منطقة أخرى: هي لـ {}، ولعبتك هي {}. لم يُضَف شيء.
 Neither the game's file nor the pack says which game it is for. In the zip, put the textures in a folder named with the game's number, such as {}.	لا ملف اللعبة ولا الحزمة يوضح لأي لعبة هي. ضع الخامات داخل ملف zip في مجلد باسم رقم اللعبة، مثل {}.
 The zip could not be read: it may be damaged or half downloaded. Nothing was added.	تعذّرت قراءة ملف zip: قد يكون تالفًا أو غير مكتمل التنزيل. لم يُضَف شيء.
+Firmer edges, and clearer ground and walls further away where the game allows it. It adds no detail: a game that draws its picture small still looks soft. Uses a little more of the graphics chip.	حواف أوضح، وأرض وجدران أوضح في البعيد حيث تسمح اللعبة بذلك. لا يضيف تفاصيل: اللعبة التي ترسم صورتها صغيرة تبقى ضبابية. يستخدم شريحة الرسوميات أكثر قليلًا.
+Drawn larger where the game allows it, with smoother edges and clearer ground and walls further away. The phone works harder: the game can lose speed, the phone can get hot and the battery lasts less.	يُرسم بحجم أكبر حيث تسمح اللعبة بذلك، بحواف أنعم وأرض وجدران أوضح في البعيد. يعمل الهاتف بجهد أكبر: قد تفقد اللعبة سرعتها، وقد يسخن الهاتف وتدوم البطارية أقل.
+Drawn smaller where the game allows it, with a softer picture: less work for the graphics chip, so it can run faster and cooler.	يُرسم بحجم أصغر حيث تسمح اللعبة بذلك، بصورة أنعم: عمل أقل لشريحة الرسوميات، لذا قد تكون أسرع وأقل حرارة.
+Smoother edges, and clearer ground and walls further away where the game allows it. Small letters get a little softer. Uses a little more of the graphics chip.	حواف أنعم، وأرض وجدران أوضح في البعيد حيث تسمح اللعبة بذلك. تصبح الحروف الصغيرة أنعم قليلًا. يستخدم شريحة الرسوميات أكثر قليلًا.
+Most of it changes now. The ground and walls further away change the next time you open the game.	يتغيّر معظمه الآن. تتغيّر الأرض والجدران البعيدة في المرة القادمة التي تفتح فيها اللعبة.

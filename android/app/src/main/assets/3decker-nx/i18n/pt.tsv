@@ -6994,9 +6994,6 @@ Crisp	Nítido
 Pretty	Bonito
 Fast	Rápido
 One tap changes how this game looks. Off puts everything back as you had it.	Um toque muda a aparência deste jogo. Desligado deixa tudo como você tinha.
-Sharper picture and sharper ground and walls further away. Uses a little more of the graphics chip.	Imagem mais nítida, e chão e paredes mais nítidos ao longe. Usa um pouco mais o chip gráfico.
-Drawn larger, with smoother edges and sharp distance. The phone works harder: the game can lose speed, the phone can get hot and the battery lasts less.	Desenhado maior, com bordas mais suaves e o fundo nítido. O celular trabalha mais: o jogo pode perder velocidade, o celular pode esquentar e a bateria dura menos.
-Drawn smaller: more speed and less heat, with a softer picture.	Desenhado menor: mais velocidade e menos calor, com a imagem mais suave.
 If the game is open, close it and open it again to see it all.	Se o jogo estiver aberto, feche e abra de novo para ver tudo.
 You changed some of it by hand since: Off leaves that as you set it.	Depois você mudou algo à mão: Desligado deixa como você colocou.
 This game draws with its own engine: these do nothing in it.	Este jogo desenha com seu próprio motor: isto não faz nada nele.
@@ -7016,3 +7013,8 @@ This zip has another compressed file inside. Unpack that one on a computer and m
 This pack is for another game or region: it is for {}, and your game is {}. Nothing was added.	Este pacote é de outro jogo ou região: é para {} e o seu jogo é {}. Nada foi adicionado.
 Neither the game's file nor the pack says which game it is for. In the zip, put the textures in a folder named with the game's number, such as {}.	Nem o arquivo do jogo nem o pacote dizem para qual jogo ele é. Dentro do zip, coloque as texturas em uma pasta com o número do jogo, como {}.
 The zip could not be read: it may be damaged or half downloaded. Nothing was added.	Não foi possível ler o zip: pode estar danificado ou baixado pela metade. Nada foi adicionado.
+Firmer edges, and clearer ground and walls further away where the game allows it. It adds no detail: a game that draws its picture small still looks soft. Uses a little more of the graphics chip.	Bordas mais marcadas, e chão e paredes mais claros ao longe onde o jogo permite. Não acrescenta detalhe: um jogo que desenha a imagem pequena continua borrado. Usa um pouco mais o chip gráfico.
+Drawn larger where the game allows it, with smoother edges and clearer ground and walls further away. The phone works harder: the game can lose speed, the phone can get hot and the battery lasts less.	Desenhado maior onde o jogo permite, com bordas mais suaves e chão e paredes mais claros ao longe. O celular trabalha mais: o jogo pode perder velocidade, o celular pode esquentar e a bateria dura menos.
+Drawn smaller where the game allows it, with a softer picture: less work for the graphics chip, so it can run faster and cooler.	Desenhado menor onde o jogo permite, com a imagem mais suave: menos trabalho para o chip gráfico, então pode ficar mais rápido e esquentar menos.
+Smoother edges, and clearer ground and walls further away where the game allows it. Small letters get a little softer. Uses a little more of the graphics chip.	Bordas mais suaves, e chão e paredes mais claros ao longe onde o jogo permite. As letras pequenas ficam um pouco mais suaves. Usa um pouco mais o chip gráfico.
+Most of it changes now. The ground and walls further away change the next time you open the game.	Quase tudo muda agora. O chão e as paredes ao longe mudam na próxima vez que você abrir o jogo.

@@ -7092,9 +7092,6 @@ Crisp	선명
 Pretty	예쁘게
 Fast	빠르게
 One tap changes how this game looks. Off puts everything back as you had it.	한 번 누르면 이 게임의 모습이 바뀌어요. 끄면 모두 원래대로 돌아가요.
-Sharper picture and sharper ground and walls further away. Uses a little more of the graphics chip.	화면이 더 선명해지고 먼 곳의 바닥과 벽도 또렷해져요. 그래픽 칩을 조금 더 써요.
-Drawn larger, with smoother edges and sharp distance. The phone works harder: the game can lose speed, the phone can get hot and the battery lasts less.	더 크게 그리고 가장자리는 부드럽게, 먼 곳은 선명하게 보여 줘요. 휴대폰이 더 일하므로 게임이 느려지거나 휴대폰이 뜨거워질 수 있고 배터리가 빨리 닳아요.
-Drawn smaller: more speed and less heat, with a softer picture.	더 작게 그려요. 더 빠르고 덜 뜨겁지만 화면은 부드러워져요.
 If the game is open, close it and open it again to see it all.	게임이 열려 있다면 닫았다가 다시 열어야 모두 보여요.
 You changed some of it by hand since: Off leaves that as you set it.	이후 직접 바꾼 설정이 있어요. 꺼도 그 설정은 그대로 둬요.
 This game draws with its own engine: these do nothing in it.	이 게임은 자체 엔진으로 그리므로 이 설정이 효과가 없어요.
@@ -7114,3 +7111,8 @@ This zip has another compressed file inside. Unpack that one on a computer and m
 This pack is for another game or region: it is for {}, and your game is {}. Nothing was added.	이 팩은 다른 게임이나 지역용이에요. 팩: {}, 내 게임: {}. 아무것도 추가하지 않았어요.
 Neither the game's file nor the pack says which game it is for. In the zip, put the textures in a folder named with the game's number, such as {}.	게임 파일에도 팩에도 어느 게임용인지 나와 있지 않아요. zip 안에서 텍스처를 {}처럼 게임 번호로 된 폴더에 넣으세요.
 The zip could not be read: it may be damaged or half downloaded. Nothing was added.	zip을 읽을 수 없어요. 손상되었거나 다운로드가 덜 되었을 수 있어요. 아무것도 추가하지 않았어요.
+Firmer edges, and clearer ground and walls further away where the game allows it. It adds no detail: a game that draws its picture small still looks soft. Uses a little more of the graphics chip.	가장자리가 더 또렷해지고, 게임이 허용하면 먼 곳의 바닥과 벽도 더 잘 보여요. 세부 묘사를 더하지는 않아서 화면을 작게 그리는 게임은 여전히 흐릿해요. 그래픽 칩을 조금 더 써요.
+Drawn larger where the game allows it, with smoother edges and clearer ground and walls further away. The phone works harder: the game can lose speed, the phone can get hot and the battery lasts less.	게임이 허용하면 더 크게 그리고, 가장자리는 부드럽게, 먼 곳의 바닥과 벽은 더 잘 보이게 해요. 휴대폰이 더 일하므로 게임이 느려지거나 휴대폰이 뜨거워질 수 있고 배터리가 빨리 닳아요.
+Drawn smaller where the game allows it, with a softer picture: less work for the graphics chip, so it can run faster and cooler.	게임이 허용하면 더 작게 그려서 화면이 부드러워져요. 그래픽 칩이 덜 일하므로 더 빠르고 덜 뜨거울 수 있어요.
+Smoother edges, and clearer ground and walls further away where the game allows it. Small letters get a little softer. Uses a little more of the graphics chip.	가장자리가 부드러워지고, 게임이 허용하면 먼 곳의 바닥과 벽도 더 잘 보여요. 작은 글자는 조금 흐려져요. 그래픽 칩을 조금 더 써요.
+Most of it changes now. The ground and walls further away change the next time you open the game.	대부분 바로 바뀌어요. 먼 곳의 바닥과 벽은 다음에 게임을 열 때 바뀌어요.

@@ -7088,9 +7088,6 @@ Crisp	Tajam
 Pretty	Indah
 Fast	Cepat
 One tap changes how this game looks. Off puts everything back as you had it.	Satu ketukan mengubah tampilan game ini. Mati mengembalikan semuanya seperti semula.
-Sharper picture and sharper ground and walls further away. Uses a little more of the graphics chip.	Gambar lebih tajam, juga tanah dan dinding di kejauhan. Sedikit lebih banyak memakai chip grafis.
-Drawn larger, with smoother edges and sharp distance. The phone works harder: the game can lose speed, the phone can get hot and the battery lasts less.	Digambar lebih besar, dengan tepi lebih halus dan kejauhan yang tajam. HP bekerja lebih keras: game bisa melambat, HP bisa panas dan baterai lebih cepat habis.
-Drawn smaller: more speed and less heat, with a softer picture.	Digambar lebih kecil: lebih cepat dan lebih dingin, dengan gambar lebih lembut.
 If the game is open, close it and open it again to see it all.	Jika game sedang terbuka, tutup lalu buka lagi untuk melihat semuanya.
 You changed some of it by hand since: Off leaves that as you set it.	Sebagian sudah Anda ubah sendiri: Mati membiarkannya seperti yang Anda atur.
 This game draws with its own engine: these do nothing in it.	Game ini menggambar dengan mesinnya sendiri: ini tidak berpengaruh di dalamnya.
@@ -7110,3 +7107,8 @@ This zip has another compressed file inside. Unpack that one on a computer and m
 This pack is for another game or region: it is for {}, and your game is {}. Nothing was added.	Paket ini untuk game atau wilayah lain: untuk {}, sedangkan game Anda {}. Tidak ada yang ditambahkan.
 Neither the game's file nor the pack says which game it is for. In the zip, put the textures in a folder named with the game's number, such as {}.	File game dan paket sama-sama tidak menyebut untuk game mana. Di dalam zip, taruh tekstur di folder bernama nomor game, misalnya {}.
 The zip could not be read: it may be damaged or half downloaded. Nothing was added.	Zip tidak bisa dibaca: mungkin rusak atau belum selesai diunduh. Tidak ada yang ditambahkan.
+Firmer edges, and clearer ground and walls further away where the game allows it. It adds no detail: a game that draws its picture small still looks soft. Uses a little more of the graphics chip.	Tepi lebih tegas, serta tanah dan dinding di kejauhan lebih jelas jika game mengizinkannya. Tidak menambah detail: game yang menggambar gambarnya kecil tetap terlihat kabur. Sedikit lebih banyak memakai chip grafis.
+Drawn larger where the game allows it, with smoother edges and clearer ground and walls further away. The phone works harder: the game can lose speed, the phone can get hot and the battery lasts less.	Digambar lebih besar jika game mengizinkannya, dengan tepi lebih halus serta tanah dan dinding di kejauhan lebih jelas. HP bekerja lebih keras: game bisa melambat, HP bisa panas dan baterai lebih cepat habis.
+Drawn smaller where the game allows it, with a softer picture: less work for the graphics chip, so it can run faster and cooler.	Digambar lebih kecil jika game mengizinkannya, dengan gambar lebih lembut: kerja chip grafis berkurang, jadi bisa lebih cepat dan lebih dingin.
+Smoother edges, and clearer ground and walls further away where the game allows it. Small letters get a little softer. Uses a little more of the graphics chip.	Tepi lebih halus, serta tanah dan dinding di kejauhan lebih jelas jika game mengizinkannya. Huruf kecil jadi sedikit lebih lembut. Sedikit lebih banyak memakai chip grafis.
+Most of it changes now. The ground and walls further away change the next time you open the game.	Sebagian besar berubah sekarang. Tanah dan dinding di kejauhan berubah saat game dibuka lagi.
