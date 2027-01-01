@@ -12,7 +12,7 @@ final class Gc {
     private Gc() {}
 
     static boolean present() {
-        return BuildConfig.NX_GC;
+        return BuildConfig.NX_GC && Pieces.has("libmain.so");
     }
 
     /**

@@ -56,6 +56,7 @@ public final class Problem extends IOException {
         ABORTED("Not installed", "You or Android closed the question. The download is kept, so you can install it any time.", Next.RETRY),
         BLOCKED("Android blocked the installation", "Play Protect, another security app or the owner of this device stopped it. The download is kept.", Next.PAGE),
         CONFLICT("It does not fit the installed app", "Your app, games and saves are as they were. Do not uninstall the app to get around this: that can delete them. Report it on the release page.", Next.PAGE),
+        PIECES("Your app has its consoles apart", "This download is the whole app in one file, and it would change which consoles you have. Your app stays as it is.", Next.RETRY),   // 3DECKER-NX: Install.whole
         INVALID("Android could not read the file", "It was not installed. Download it again.", Next.AGAIN),
         TIMEOUT("Android did not finish in time", "The download is kept. Try again.", Next.RETRY),
         INSTALLER("Not installed", "Android gave no reason. The download is kept. Try again, or restart the device first.", Next.RETRY);

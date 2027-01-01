@@ -15,7 +15,7 @@ import dev.peanuts.ui.Lang;
 
 /**
  * 3DECKER-NX: PSP, experimental, played by the PPSSPP libretro core (android/psplib, built from source) on the Game Boy's screen, GbaActivity, in its process
- * :retro. An APK built without android/psplib's AAR has none: present() is the build's word. The memory stick (saves/PSP/SAVEDATA, one for every game, as on the
+ * :retro. An APK built without android/psplib's AAR has none, nor has an app without its piece (Pieces): present() says. The memory stick (saves/PSP/SAVEDATA, one for every game, as on the
  * console) and the save states live in the app's external files folder, psp/. No file from a console is needed: PPSSPP has no BIOS, and the fonts are the app's own.
  */
 final class Psp {
@@ -26,9 +26,7 @@ final class Psp {
     static final String[] EXT = {".iso", ".cso", ".chd", ".pbp"};
     static final String FOLDERS = "psp_folders";
 
-    static boolean present() {
-        return BuildConfig.NX_PSP;
-    }
+    static boolean present() { return BuildConfig.NX_PSP && Pieces.has("libppsspp_libretro_android.so"); }
 
     static List<String> folders(Context c) { return Gba.folders(c, FOLDERS); }
 

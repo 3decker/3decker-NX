@@ -41,11 +41,19 @@ public final class UpdateSavesUi {
     private static boolean running;      // a backup is being made: one at a time, also when its page closed or turned meanwhile
     private static File copying;         // the backup Save a copy writes
 
+    /** What the app weighs: its APK, and the consoles' beside it */
+    private static long size(Context c) {
+        android.content.pm.ApplicationInfo i = c.getApplicationInfo();
+        long n = new File(i.sourceDir).length();
+        if (i.splitSourceDirs != null) for (String s : i.splitSourceDirs) n += new File(s).length();
+        return n;
+    }
+
     /** Where the backups go: &lt;app storage&gt;/backups (an update keeps it; an uninstall deletes it) */
     public static File folder(Context c) { return new File(AppStorage.root(c), "backups"); }
 
-    /** The consoles that may leave an APK again (new_consoles.tsv): their saves are copied whether this one has them or not, and no folder is made for one that was never here */
-    private static final String[] NEW_CONSOLES = {SmallFiles.PS2, SmallFiles.SATURN, SmallFiles.X360};
+    /** The small consoles and the new ones, which an app may not have (Pieces, new_consoles.tsv): their saves are copied whether this one has them or not, and no folder is made for one that was never here */
+    private static final String[] MAY_BE_AWAY = {SmallFiles.WS, SmallFiles.NGP, SmallFiles.LYNX, SmallFiles.PCE, SmallFiles.PS2, SmallFiles.SATURN, SmallFiles.X360};
 
     /** Every save folder: the ones under app storage as whole folders, a game's own picked save folder (Folders; a Switch 2 game's in that side's preferences) on its own. missed: the picked ones out of reach; away: where their files are in a .zip (UpdateSaves.only) */
     static List<UpdateSaves.Source> sources(Context c, List<String> missed, List<String> away) {
@@ -73,10 +81,8 @@ public final class UpdateSavesUi {
         l.add(new UpdateSaves.Source("psp/saves/PSP/SAVEDATA/", new File(psp, "saves/PSP/SAVEDATA")));
         l.add(new UpdateSaves.Source("psp/states/", new File(psp, "states")));
         l.add(new UpdateSaves.Source("psp/resume/", new File(psp, "resume")));
-        for (Small.Console s : Small.all()) if (!java.util.Arrays.asList(NEW_CONSOLES).contains(s.key)) for (String d : new String[] {"saves", "states", "resume"})   // 3DECKER-NX: android/smalllib's consoles
-            l.add(new UpdateSaves.Source(s.key + "/" + d + "/", new File(s.dir(c), d)));
         File own = Gba.dir(c).getParentFile();
-        for (String k : NEW_CONSOLES) for (String d : new String[] {"saves", "states", "resume", "system/pcsx2/memcards", "system/Xenia-Edge/content"}) {   // Saturn's memory is in saves; PlayStation 2's cards and Xbox 360's saves are in system
+        for (String k : MAY_BE_AWAY) for (String d : new String[] {"saves", "states", "resume", "system/pcsx2/memcards", "system/Xenia-Edge/content"}) {   // Saturn's memory is in saves; PlayStation 2's cards and Xbox 360's saves are in system
             File f = new File(own, k + "/" + d);
             if (f.isDirectory()) l.add(new UpdateSaves.Source(k + "/" + d + "/", f, d.endsWith("/content") ? UpdateSaves.X360_DOWNLOADS : null));
         }
@@ -139,7 +145,7 @@ public final class UpdateSavesUi {
         new Thread(() -> {
             List<String> missed = new ArrayList<>(), away = new ArrayList<>();
             UpdateSaves.Result r = UpdateSaves.update(sources(app, missed, away), folder(app), BuildConfig.VERSION_NAME, stamp, UpdateSaves.CAP,
-                    new File(app.getApplicationInfo().sourceDir).length(),   // about what the new version is
+                    size(app),   // about what the new version is
                     away,
                     (n, all) -> a.runOnUiThread(() -> bar.setProgress((int) (n * 1000 / Math.max(1, all)))));
             Log.i(TAG, "save backup before the update: " + r.outcome + " " + (r.zip != null ? r.zip : "") + " " + r.bytes + " bytes" + (r.detail != null ? " (" + r.detail + ")" : ""));

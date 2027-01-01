@@ -3120,6 +3120,8 @@ Android needs more space to install the update. The download is kept. Free up sp
 Location	Local
 Android asks once: allow 3decker-NX to install apps. The download is kept.	O Android pergunta uma vez: permita que o 3decker-NX instale apps. O download fica guardado.
 Android blocked the installation	O Android bloqueou a instalação
+Your app has its consoles apart	Seus consoles estão separados
+This download is the whole app in one file, and it would change which consoles you have. Your app stays as it is.	Este download é o app completo em um só arquivo e mudaria os consoles que você tem. Seu app fica como está.
 Android could not read the file	O Android não conseguiu ler o arquivo
 Android did not finish in time	O Android não terminou a tempo
 Android does not install an older version over a newer one. Your app stays as it is.	O Android não instala uma versão mais antiga sobre uma mais nova. Seu app continua como está.
@@ -7906,7 +7908,6 @@ Back up your saves first. The cheat stays off until you turn it on.	Faça antes 
 Saves cannot be backed up while the game runs: stop the game and use Back up saves on its Saves tab first.	Não dá para fazer backup com o jogo aberto: antes feche o jogo e use Fazer backup dos salvamentos na aba Salvamentos.
 Items you already have are usually fine. One you do not have yet, as when you visit a shop or get a Mega Stone, can end up in your bag in a way the game does not accept. Then the game closes each time it loads that save.	Com os itens que você já tem costuma dar certo. Um que você ainda não tem, como ao entrar em uma loja ou conseguir uma Mega Pedra, pode ficar na bolsa de um jeito que o jogo não aceita. Aí o jogo fecha toda vez que carrega esse salvamento.
 No backup was made. Use Back up saves on the game's Saves tab.	Nenhum backup foi feito. Use Fazer backup dos salvamentos na aba Salvamentos do jogo.
-The other saves are in {}	Os outros jogos salvos estão em {}
 No room on the phone for:\n{}\n\nThe other saves are in {}	Não há espaço no celular para:\n{}\n\nOs outros jogos salvos estão em {}
 {} (automatic, before a restore)	{} (automático, antes de uma restauração)
 {} (automatic, before the first start of a new build)	{} (automático, antes do primeiro início de uma nova preparação)
@@ -8223,3 +8224,50 @@ Group small graphics jobs	Agrupar trabalhos gráficos pequenos
 Sends the many small jobs this game gives the graphics chip together, which should raise the frame rate where it drops. Untested. Turn it off if something looks wrong. Restart the game to apply.	Envia juntos os muitos trabalhos pequenos que este jogo dá ao chip gráfico, o que deve aumentar os FPS onde eles caem. Não testado. Desligue se algo ficar errado. Reinicie o jogo para aplicar.
 Get past the opening movie	Passar do vídeo de abertura
 The game can close when its opening movie loads. Untested. Restart the game to apply.	O jogo pode fechar ao carregar o vídeo de abertura. Não testado. Reinicie o jogo para aplicar.
+# Installed consoles (ConsolesPage)
+Switch is not in your app. Add it in Settings, Installed consoles.	O Switch não está no seu app. Adicione-o em Configurações, Consoles instalados.
+All the consoles	Todos os consoles
+Android asks you and the app closes. Open it again from its icon.	O Android vai perguntar e o app vai fechar. Abra de novo pelo ícone.
+Apply changes	Aplicar mudanças
+Choose consoles	Escolher consoles
+Choose your consoles	Escolha seus consoles
+Classic consoles	Consoles clássicos
+Close the game, or wait until it is ready.	Feche o jogo ou espere até ele ficar pronto.
+Download the whole app	Baixar o app completo
+Game Boy, DS, N64, NES, SNES, Mega Drive, PlayStation, Dreamcast and more	Game Boy, DS, N64, NES, SNES, Mega Drive, PlayStation, Dreamcast e mais
+Getting the change ready	Preparando a mudança
+If this phone does not let you choose consoles, the whole app has them all in one file. Your saves and your games stay.	Se o seu celular não permite escolher consoles, o app completo traz todos em um só arquivo. Seus saves e seus jogos ficam.
+Installed consoles	Consoles instalados
+It is downloaded only once.	É baixado uma única vez.
+Leave it as it is	Deixar como está
+No changes	Sem mudanças
+Not possible now	Agora não é possível
+Nothing changed. Connect, then try again.	Nada mudou. Conecte-se e tente de novo.
+Now you can choose your consoles	Agora você pode escolher seus consoles
+See my consoles	Ver meus consoles
+Step 1	Passo 1
+The change could not be made	Não foi possível fazer a mudança
+Tick at least one	Marque pelo menos um
+Tick the ones you want and your games show here.	Marque os que quiser e seus jogos aparecem aqui.
+Tick the ones you want to have.	Marque os que você quer ter.
+Tick the ones you want. You can change it at any time in Settings.	Marque os que quiser. Você pode mudar quando quiser em Configurações.
+Which consoles do you want to play?	Quais consoles você quer jogar?
+You can go on using the app.	Você pode continuar usando o app.
+You have all of them and there is nothing you need to do.\n\nIf you do not use one, untick it and you gain space. Your saves and your games stay.	Você tem todos instalados e não precisa fazer nada.\n\nSe não usa algum, desmarque-o e ganhe espaço. Seus saves e seus jogos ficam.
+Your consoles are as they were. The download is kept.	Seus consoles continuam como estavam. O download está guardado.
+Your consoles are ready	Seus consoles estão prontos
+Your saves and your games always stay.	Seus saves e seus jogos sempre ficam.
+Add the ones you want, and free the space of those you do not use	Adicione os que quiser e libere o espaço dos que não usa
+For your consoles	Para os seus consoles
+Only what changed in the consoles you have.	Só o que mudou nos consoles que você tem.
+Installed: {}.	Instalado: {}.
+Deleted: {}. Your saves and your games are still here.	Apagado: {}. Seus saves e seus jogos continuam aqui.
+{} is missing to open this game	Falta {} para abrir este jogo
+Download, {}	Baixar, {}
+They take {}. Free: {}.	Ocupam {}. Livres: {}.
+Will be downloaded, {}	Será baixado, {}
+Will be deleted, {}	Será apagado, {}
+Installed, {}	Instalado, {}
+You ticked {}	Você marcou {}
+Nothing changed. Connect to download {}.	Nada mudou. Conecte-se para baixar {}.
+You free up {}. Your saves and your games stay.	Você libera {}. Seus saves e seus jogos ficam.

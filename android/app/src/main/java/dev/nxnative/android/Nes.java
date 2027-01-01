@@ -25,7 +25,7 @@ final class Nes {
     static final String FOLDERS = "nes_folders";
 
     static boolean present() {
-        return BuildConfig.NX_NES;
+        return BuildConfig.NX_NES && Pieces.has("libnestopia_libretro_android.so");
     }
 
     static List<String> folders(Context c) { return Gba.folders(c, FOLDERS); }

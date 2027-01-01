@@ -1,0 +1,15 @@
+# 3DECKER-NX: the consoles that can be an APK of their own (a "split" of Android's) beside the base, so that a player has only those they want. tools/release/cut_pieces.py cuts
+# the finished full APK by this table: a file that no row names stays in the base. Pieces.java asks for the library to know whether the console is here; the full APK has them all.
+# Every console's licence texts stay in the base (About shows them), and so do the libraries more than one console loads: LibretroDroid, CPython, and libadrenotools with its hook
+# libraries. An engine looks for those hooks beside itself, and the app in the base (GpuDriver.hookDir, 3DS's GpuDriverHelper): + puts a copy in the piece, and the base keeps its own.
+# key	library that tells it is here	files (* matches anything; +: the base has it too)
+switch	libnxhost.so	assets/pack/*, lib/arm64-v8a/libnxhost.so, lib/arm64-v8a/libnxlaunch.so, lib/arm64-v8a/libdmsh_xlate.so, lib/arm64-v8a/libSPIRV-Tools-shared.so, +lib/arm64-v8a/libhook_impl.so, +lib/arm64-v8a/libmain_hook.so, +lib/arm64-v8a/libfile_redirect_hook.so, +lib/arm64-v8a/libgsl_alloc_hook.so, +lib/arm64-v8a/libhook_impl_gc.so
+switch2	libnxhost_generic.so	assets/s2/pack/*, assets/s2/thor/*, assets/s2/hostprofile/*, lib/arm64-v8a/libnxhost_generic.so, lib/arm64-v8a/libnxlaunch_generic.so, lib/arm64-v8a/lib*_s2.so, +lib/arm64-v8a/libhook_impl_s2.so, +lib/arm64-v8a/libmain_hook_s2.so, lib/arm64-v8a/libaw_companion.so, lib/arm64-v8a/libnxarchive.so
+3ds	libcitra-android.so	lib/arm64-v8a/libcitra-android.so, lib/arm64-v8a/libSPIRV-Tools-shared_3ds.so, lib/arm64-v8a/libyuv.so
+wiiu	libCemuAndroid.so	lib/arm64-v8a/libCemuAndroid.so, lib/arm64-v8a/libc++_shared.so, lib/arm64-v8a/lib*_wiiu.so, assets/resources/sharedFonts/*, assets/gameProfiles/*
+gc	libmain.so	lib/arm64-v8a/libmain.so, assets/Sys/*
+psp	libppsspp_libretro_android.so	lib/arm64-v8a/libppsspp_libretro_android.so, assets/psp-system.zip
+ps2	libarmsx2_libretro_android.so	lib/arm64-v8a/libarmsx2_libretro_android.so
+x360	libxenia_edge_libretro_android.so	lib/arm64-v8a/libxenia_edge_libretro_android.so
+saturn	libyabasanshiro_libretro_android.so	lib/arm64-v8a/libyabasanshiro_libretro_android.so
+classics	libmgba_libretro_android.so	lib/arm64-v8a/libmgba_libretro_android.so, lib/arm64-v8a/libmelondsds_libretro_android.so, lib/arm64-v8a/libmupen64plus_next_libretro_android.so, lib/arm64-v8a/libnestopia_libretro_android.so, lib/arm64-v8a/libsupafaust_libretro_android.so, lib/arm64-v8a/libblastem_libretro_android.so, lib/arm64-v8a/libswanstation_libretro_android.so, lib/arm64-v8a/libflycast_libretro_android.so, lib/arm64-v8a/libmednafen_*, lib/arm64-v8a/libhandy_libretro_android.so

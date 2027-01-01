@@ -261,6 +261,30 @@ final class UpdateCheck {
         return out;
     }
 
+    private static final Pattern PIECE = Pattern.compile("3decker-nx-[0-9.]{5,40}-(?:piece-[a-z0-9]{2,16}|base)\\.split|update-piece-[a-z0-9]{2,16}-[0-9.]{5,40}-to-[0-9.]{5,40}-[0-9a-f]{16}\\.patch");
+
+    /** 3DECKER-NX: a release's consoles as APKs of their own and the small updates to them (dev.peanuts.update.PieceList); the standard flavor's only */
+    static List<Asset> pieces(Release r) { return pieces(r, BuildConfig.NX_FLAVOR); }
+    static List<Asset> pieces(Release r, String flavor) {
+        List<Asset> out = new ArrayList<>();
+        if (r.assets != null && "standard".equals(flavor)) for (Asset a : r.assets) {
+            if (a == null || a.url == null || a.size <= 0 || a.name == null || !PIECE.matcher(a.name).matches() || !allowedAsset(a.url, r.source)) continue;
+            String sha = sha256(a.digest);
+            if (sha != null && !BAD_DIGEST.equals(sha)) out.add(a);
+        }
+        return out;
+    }
+
+    /** 3DECKER-NX: the release of exactly this version; null when the list does not have it */
+    static Update own(List<Release> l, int[] version) {
+        if (l != null && version != null) for (Release r : l) {
+            int[] v = r == null || r.draft ? null : tagVersion(r.tag);
+            Asset a = v == null || compare(v, version) != 0 ? null : apk(r);
+            if (a != null) return new Update(r, v, a, sha256(a.digest));
+        }
+        return null;
+    }
+
     /**
      * The newest release above the app's version (current), or null: drafts are skipped, pre-releases count (every release of this app is one), tags that are not
      * vX.Y.Z or vX.Y.Z.W are skipped, and so is a release without an APK. The highest version wins whatever the list's order; on a tie the first in the list (Updater lists

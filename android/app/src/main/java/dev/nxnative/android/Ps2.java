@@ -20,7 +20,7 @@ final class Ps2 {
 
     static final Small.Console ROW = new Small.Console(CONSOLE, "PlayStation 2", new String[] {".iso", ".chd", ".cso", ".zso", ".m3u"}, R.drawable.ic_ps2, 0xFF6C7BD9, LIBRARY, "ARMSX2 3.1 6812270467");
 
-    static boolean present() { return BuildConfig.NX_PS2; }
+    static boolean present() { return BuildConfig.NX_PS2 && Pieces.has("libarmsx2_libretro_android.so"); }
 
     /** Any BIOS in the core's folder, this app's copy or one the player put there */
     static boolean hasBios(Context c) {
