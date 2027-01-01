@@ -13,7 +13,7 @@ A declaration is HLE_FORCE(_BIG)?("<64-bit name>", "<why>", <return type>, <C na
   F  a function pointer (a parameter): a guest function the host may call, given as a thunk
   X  (a return) an 8-byte struct the host declares as a 64-bit integer (STRUCT_RETURNS): a 32-bit guest has it written to memory
   b  (a return) bool or uint8_t: zero-extended from its low byte
-  .  the ... of a variadic function          ?  anything else (a struct by value, an unknown type name): the bridge refuses it
+  .  the ... of a variadic function          ?  anything else (a struct by value, an unknown type name): the bridge refuses it (also a function that reads registers itself)
 A name declared twice (#if branches) with other kinds gets '?' for its return and parameters.
 
 Usage: python3 -m a32.hostsigs <out.h> [<dir>...]   (CMake runs it for the Android host; no dir: HOST_DIRS, so the table follows the host as it is)
@@ -112,6 +112,8 @@ def _split(args):
     return [a.strip() for a in out]
 
 
+NAKED = re.compile(r'\b(\w+)\s*\(\s*void\s*\)\s*__attribute__\(\(\s*naked\s*\)\)')   # it reads registers its declaration does not tell (x8: the address of a struct it returns)
+
 DEFINE = re.compile(r'^[ \t]*#[ \t]*define[ \t]+(\w+)\(([^)]*)\)((?:[^\n]*\\\n)*[^\n]*)', re.M)
 
 
@@ -143,6 +145,7 @@ def scan(dirs):
             pointers.update(pointer_typedefs(src))
             if f.suffix == '.c': srcs.append(f.read_text(encoding='utf-8', errors='replace'))
             if f.suffix == '.c': srcs += _macros(src)
+    naked = {n for src in srcs for n in NAKED.findall(src)}
     for src in srcs:
         for m in HEAD.finditer(src):
             i, depth, j = m.end(), 1, m.end()
@@ -152,6 +155,7 @@ def scan(dirs):
             if len(parts) < 3: continue
             ret, params = kind(parts[0], ret=True, pointers=pointers), parts[2:]
             ps = '' if params == ['void'] or params == [''] else _arrays(params, ''.join(kind(p, pointers=pointers) for p in params))
+            if not ps and parts[1] in naked: ps = '?'
             name = ''.join(re.findall(r'"([^"]*)"', m.group(1)))   # "a" "b": one string
             if ret == 'x' and name in STRUCT_RETURNS: ret = 'X'
             if name in seen and seen[name] != (ret, ps): seen[name] = ('?', '?')

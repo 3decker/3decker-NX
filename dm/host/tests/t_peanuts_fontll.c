@@ -128,8 +128,8 @@ void *guest_sym(const char *name) {
 }
 // The game's calls: straight into the engine (the host before) or through the take-overs
 static int g_straight;
-static void set_font(fake_eng_t *e, const char *f) { if (g_straight) fake_SetFont(e, (uintptr_t)f, 0, 0, 0, 0, 0, 0); else h_fontll_SetFont(e, (uintptr_t)f, 0, 0, 0, 0, 0, 0); }
-static const char *advance(fake_eng_t *e) { return (const char *)(uintptr_t)(g_straight ? fake_GetAdvance(e, 0, 0, 0, 0, 0, 0, 0) : h_fontll_GetAdvance(e, 0, 0, 0, 0, 0, 0, 0)); }
+static void set_font(fake_eng_t *e, const char *f) { if (g_straight) fake_SetFont(e, (uintptr_t)f, 0, 0, 0, 0, 0, 0); else h_fontll_SetFont(e, (uintptr_t)f); }
+static const char *advance(fake_eng_t *e) { return (const char *)(uintptr_t)(g_straight ? fake_GetAdvance(e, 0, 0, 0, 0, 0, 0, 0) : h_fontll_GetAdvance(e, 0, 0, 0, 0, 0, 0)); }
 
 // ---- game threads ----
 void dm_thread_enter(uint64_t entry, uint64_t arg, uint64_t sp) {   // the assembly switch to a guest stack, as a C call; the end is the game's ExitThread, through the gate
@@ -191,7 +191,7 @@ static void t_init(uint64_t arg) {
 }
 static void t_fin(uint64_t arg) {
     job_t *j = (job_t *)arg;
-    h_fontll_Finalize(j->e, 0, 0, 0, 0, 0, 0, 0); atomic_store(&j->t_done, now_ns());
+    h_fontll_Finalize(j->e); atomic_store(&j->t_done, now_ns());
     while (!atomic_load(&j->quit)) g_svc_sleep(1000000);
 }
 // hle_fontll.c's records: whether an engine has one; how many there are, free ones too
@@ -294,7 +294,7 @@ int main(void) {
     {
         static fake_eng_t e;
         advance(&e); int had = known(&e);
-        h_fontll_Finalize(&e, 0, 0, 0, 0, 0, 0, 0); int has = known(&e);
+        h_fontll_Finalize(&e); int has = known(&e);
         advance(&e);
         check(had && !has && known(&e), "7 Finalize frees the engine's record, and the engine takes one again on its next call");
     }
@@ -311,7 +311,7 @@ int main(void) {
                atomic_load(&lo.seq), atomic_load(&hi.seq), atomic_load(&g_beside), atomic_load(&g_torn), atomic_load(&hi.wrong));
         check(!atomic_load(&g_beside) && !atomic_load(&g_torn) && !atomic_load(&hi.wrong) && atomic_load(&lo.seq) && atomic_load(&hi.seq), "8 ... and the last one's calls are kept apart as in case 2");
         int before = records(), left = 0;
-        for (int i = 0; i < N; i++) { h_fontll_Finalize(&e[i], 0, 0, 0, 0, 0, 0, 0); left += known(&e[i]); }
+        for (int i = 0; i < N; i++) { h_fontll_Finalize(&e[i]); left += known(&e[i]); }
         for (int i = 0; i < N; i++) advance(&later[i]);
         check(!left && records() == before, "8 the records of 200 finalized engines go to the next 200");
         static fake_eng_t none; g_no_memory = 1; set_font(&none, FONT_A); const char *f = advance(&none); g_no_memory = 0;

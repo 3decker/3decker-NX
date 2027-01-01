@@ -1,0 +1,10 @@
+games	010051D00E3A4000
+area	juego
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	7590
+es	Rune Factory 4 Special: se paraba antes de mostrar nada, al preparar las letras. Ese paso está corregido. No hay que preparar nada otra vez. No lo hemos probado en un teléfono, y puede que se pare más adelante.
+pt	Rune Factory 4 Special: parava antes de mostrar qualquer coisa, ao preparar as letras. Esse passo foi corrigido. Não é preciso preparar nada de novo. Ainda não testamos em um celular, e pode ser que pare mais adiante.
+en	Rune Factory 4 Special: it stopped before showing anything, while setting up its fonts. That step is fixed. Nothing has to be prepared again. Not tested on a phone, and it may stop further on.
+source	dm/host/hle_fontll.c, dm/host/hle_sdk16.c, dm/host/a32/a32_bridge.c

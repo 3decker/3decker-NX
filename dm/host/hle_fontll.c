@@ -159,40 +159,49 @@ static font_fn_t font_orig(font_fn_t *cache, const char *mangled) {
     }
     return f;
 }
-// Every member of the engine that works on its font state; the arguments are integers and pointers, the result is in x0 (or none), so all of them pass as eight
-//   integer registers. Not taken over: the constructor and destructor, GetPointerToWorkBuffer (hle_sdk16.c; it reads one field), FinalizeOtfKerningTable and
+// Every member of the engine that works on its font state; the arguments are integers and pointers, the result is in x0 (or none). Each is declared with the
+//   parameters it has, one macro per number of them, as words as wide as a pointer: a 32-bit game's bridge (dm/host/a32/a32_bridge.c) places a call by this
+//   declaration and by the name, and refused all of them while they were declared with eight (Rune Factory 4 Special, GetError). The SDK's function gets zeros for
+//   the rest. Not taken over: the constructor and destructor, GetPointerToWorkBuffer (hle_sdk16.c; it reads one field), FinalizeOtfKerningTable and
 //   BinarySearchForOtfKerning (they touch only the table), PickKerningFromGposTable (static)
-#define FONT_CALL(mangled, cname, fin) \
-    HLE_FORCE(mangled, "one thread at a time in a font engine, as a Horizon core keeps it (hle_fontll.c); the engine itself stays in the SDK", uint64_t, cname, \
-              void *self, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t a4, uint64_t a5, uint64_t a6, uint64_t a7) { \
+#define FONT_WHY "one thread at a time in a font engine, as a Horizon core keeps it (hle_fontll.c); the engine itself stays in the SDK"
+#define FONT_BODY(mangled, cname, fin, ...) { \
         static font_fn_t orig; font_fn_t f = font_orig(&orig, mangled); \
         font_eng_t *e = font_enter(self, &#cname[9]);   /* the member's name, past "h_fontll_" */ \
-        uint64_t r = f(self, a1, a2, a3, a4, a5, a6, a7); \
+        uint64_t r = f(self, __VA_ARGS__); \
         if (fin && dm_fontll_finalized) dm_fontll_finalized(self);   /* before another thread can come in and initialize it again */ \
         font_leave(e, fin); \
         return r; \
     }
-FONT_CALL("_ZN2nn6fontll18ScalableFontEngine8FinalizeEv", h_fontll_Finalize, 1)
-FONT_CALL("_ZN2nn6fontll18ScalableFontEngine14GetFontMetricsEPNS0_7MetricsE", h_fontll_GetFontMetrics, 0)
-FONT_CALL("_ZN2nn6fontll18ScalableFontEngine7SetFontEPc", h_fontll_SetFont, 0)
-FONT_CALL("_ZN2nn6fontll18ScalableFontEngine8SetScaleEiiii", h_fontll_SetScale, 0)
-FONT_CALL("_ZN2nn6fontll18ScalableFontEngine13SetBoldWeightEi", h_fontll_SetBoldWeight, 0)
-FONT_CALL("_ZN2nn6fontll18ScalableFontEngine15SetOutlineWidthEt", h_fontll_SetOutlineWidth, 0)
-FONT_CALL("_ZN2nn6fontll18ScalableFontEngine8SetFlagsENS1_5FlagsE", h_fontll_SetFlags, 0)
-FONT_CALL("_ZN2nn6fontll18ScalableFontEngine11SetAutoHintEb", h_fontll_SetAutoHint, 0)
-FONT_CALL("_ZN2nn6fontll18ScalableFontEngine10GetAdvanceEPsS2_PiS3_jt", h_fontll_GetAdvance, 0)
-FONT_CALL("_ZN2nn6fontll18ScalableFontEngine10GetKerningEPiS2_jj", h_fontll_GetKerning, 0)
-FONT_CALL("_ZN2nn6fontll18ScalableFontEngine22CheckTtfKernTableExistEv", h_fontll_CheckTtfKernTableExist, 0)
-FONT_CALL("_ZN2nn6fontll18ScalableFontEngine15CheckGlyphExistEj", h_fontll_CheckGlyphExist, 0)
-FONT_CALL("_ZN2nn6fontll18ScalableFontEngine15AcquireGlyphmapEjt", h_fontll_AcquireGlyphmap, 0)
-FONT_CALL("_ZN2nn6fontll18ScalableFontEngine13ReleasesGlyphEPv", h_fontll_ReleasesGlyph, 0)
-FONT_CALL("_ZN2nn6fontll18ScalableFontEngine8GetErrorEv", h_fontll_GetError, 0)
-FONT_CALL("_ZN2nn6fontll18ScalableFontEngine25InitializeOtfKerningTableEPFPvmmS2_ES2_", h_fontll_InitKerning, 0)
-FONT_CALL("_ZN2nn6fontll18ScalableFontEngine25InitializeOtfKerningTableEPFPvmmS2_ES2_b", h_fontll_InitKerningB, 0)
-FONT_CALL("_ZN2nn6fontll18ScalableFontEngine17AcquireOtfKerningEPKNS0_15OtfKerningTableEjjj", h_fontll_AcquireOtfKerning, 0)
-FONT_CALL("_ZN2nn6fontll18ScalableFontEngine22AcquireOtfKerningFirstEPKNS0_15OtfKerningTableEjj", h_fontll_AcquireOtfKerningFirst, 0)
-FONT_CALL("_ZN2nn6fontll18ScalableFontEngine21AcquireOtfKerningLastEPKNS0_15OtfKerningTableEjj", h_fontll_AcquireOtfKerningLast, 0)
-FONT_CALL("_ZN2nn6fontll18ScalableFontEngine20AcquireRawOtfKerningEPKNS0_15OtfKerningTableEjj", h_fontll_AcquireRawOtfKerning, 0)
-FONT_CALL("_ZN2nn6fontll18ScalableFontEngine25AcquireRawOtfKerningFirstEPKNS0_15OtfKerningTableEj", h_fontll_AcquireRawOtfKerningFirst, 0)
-FONT_CALL("_ZN2nn6fontll18ScalableFontEngine24AcquireRawOtfKerningLastEPKNS0_15OtfKerningTableEj", h_fontll_AcquireRawOtfKerningLast, 0)
+#define FONT_FINALIZE(mangled, cname) HLE_FORCE(mangled, FONT_WHY, uint64_t, cname, void *self) FONT_BODY(mangled, cname, 1, 0, 0, 0, 0, 0, 0, 0)
+#define FONT_CALL0(mangled, cname) HLE_FORCE(mangled, FONT_WHY, uint64_t, cname, void *self) FONT_BODY(mangled, cname, 0, 0, 0, 0, 0, 0, 0, 0)
+#define FONT_CALL1(mangled, cname) HLE_FORCE(mangled, FONT_WHY, uint64_t, cname, void *self, size_t a) FONT_BODY(mangled, cname, 0, a, 0, 0, 0, 0, 0, 0)
+#define FONT_CALL2(mangled, cname) HLE_FORCE(mangled, FONT_WHY, uint64_t, cname, void *self, size_t a, size_t b) FONT_BODY(mangled, cname, 0, a, b, 0, 0, 0, 0, 0)
+#define FONT_CALL3(mangled, cname) HLE_FORCE(mangled, FONT_WHY, uint64_t, cname, void *self, size_t a, size_t b, size_t c) FONT_BODY(mangled, cname, 0, a, b, c, 0, 0, 0, 0)
+#define FONT_CALL4(mangled, cname) HLE_FORCE(mangled, FONT_WHY, uint64_t, cname, void *self, size_t a, size_t b, size_t c, size_t d) FONT_BODY(mangled, cname, 0, a, b, c, d, 0, 0, 0)
+#define FONT_CALL6(mangled, cname) \
+    HLE_FORCE(mangled, FONT_WHY, uint64_t, cname, void *self, size_t a, size_t b, size_t c, size_t d, size_t g, size_t h) FONT_BODY(mangled, cname, 0, a, b, c, d, g, h, 0)
+FONT_FINALIZE("_ZN2nn6fontll18ScalableFontEngine8FinalizeEv", h_fontll_Finalize)
+FONT_CALL1("_ZN2nn6fontll18ScalableFontEngine14GetFontMetricsEPNS0_7MetricsE", h_fontll_GetFontMetrics)
+FONT_CALL1("_ZN2nn6fontll18ScalableFontEngine7SetFontEPc", h_fontll_SetFont)
+FONT_CALL4("_ZN2nn6fontll18ScalableFontEngine8SetScaleEiiii", h_fontll_SetScale)
+FONT_CALL1("_ZN2nn6fontll18ScalableFontEngine13SetBoldWeightEi", h_fontll_SetBoldWeight)
+FONT_CALL1("_ZN2nn6fontll18ScalableFontEngine15SetOutlineWidthEt", h_fontll_SetOutlineWidth)
+FONT_CALL1("_ZN2nn6fontll18ScalableFontEngine8SetFlagsENS1_5FlagsE", h_fontll_SetFlags)
+FONT_CALL1("_ZN2nn6fontll18ScalableFontEngine11SetAutoHintEb", h_fontll_SetAutoHint)
+FONT_CALL6("_ZN2nn6fontll18ScalableFontEngine10GetAdvanceEPsS2_PiS3_jt", h_fontll_GetAdvance)
+FONT_CALL4("_ZN2nn6fontll18ScalableFontEngine10GetKerningEPiS2_jj", h_fontll_GetKerning)
+FONT_CALL0("_ZN2nn6fontll18ScalableFontEngine22CheckTtfKernTableExistEv", h_fontll_CheckTtfKernTableExist)
+FONT_CALL1("_ZN2nn6fontll18ScalableFontEngine15CheckGlyphExistEj", h_fontll_CheckGlyphExist)
+FONT_CALL2("_ZN2nn6fontll18ScalableFontEngine15AcquireGlyphmapEjt", h_fontll_AcquireGlyphmap)
+FONT_CALL1("_ZN2nn6fontll18ScalableFontEngine13ReleasesGlyphEPv", h_fontll_ReleasesGlyph)
+FONT_CALL0("_ZN2nn6fontll18ScalableFontEngine8GetErrorEv", h_fontll_GetError)
+FONT_CALL2("_ZN2nn6fontll18ScalableFontEngine25InitializeOtfKerningTableEPFPvmmS2_ES2_", h_fontll_InitKerning)
+FONT_CALL3("_ZN2nn6fontll18ScalableFontEngine25InitializeOtfKerningTableEPFPvmmS2_ES2_b", h_fontll_InitKerningB)
+FONT_CALL4("_ZN2nn6fontll18ScalableFontEngine17AcquireOtfKerningEPKNS0_15OtfKerningTableEjjj", h_fontll_AcquireOtfKerning)
+FONT_CALL3("_ZN2nn6fontll18ScalableFontEngine22AcquireOtfKerningFirstEPKNS0_15OtfKerningTableEjj", h_fontll_AcquireOtfKerningFirst)
+FONT_CALL3("_ZN2nn6fontll18ScalableFontEngine21AcquireOtfKerningLastEPKNS0_15OtfKerningTableEjj", h_fontll_AcquireOtfKerningLast)
+FONT_CALL3("_ZN2nn6fontll18ScalableFontEngine20AcquireRawOtfKerningEPKNS0_15OtfKerningTableEjj", h_fontll_AcquireRawOtfKerning)
+FONT_CALL2("_ZN2nn6fontll18ScalableFontEngine25AcquireRawOtfKerningFirstEPKNS0_15OtfKerningTableEj", h_fontll_AcquireRawOtfKerningFirst)
+FONT_CALL2("_ZN2nn6fontll18ScalableFontEngine24AcquireRawOtfKerningLastEPKNS0_15OtfKerningTableEj", h_fontll_AcquireRawOtfKerningLast)
 // PEANUTS end

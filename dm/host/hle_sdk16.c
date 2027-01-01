@@ -66,16 +66,27 @@ HLE_FORCE("_ZN2nn4time39AsyncEnsureNetworkClockAvailabilityTask9GetResultEv", "n
 //   (SMBW sdk +0x3093c0), which deobfuscates in place and returns address + 8. Decode first checks the first word: if it is already the "decoded" marker (little-endian 0x18029a7f) it returns address + 8 without touching the data.
 //   So the host provides the "decoded" marker + the TTF as is; the second word holds the obfuscated length as in the original (key 0x49621806: stored as bswap(length ^ key)). A raw TTF would be XORed into garbage as if it were ciphertext,
 //   and the font engine then crashes on a wild pointer (SMBW main +0x107dbc0). Games that read the address as a TTF get it past the header (font_skip below).
+// 3DECKER-NX: a 32-bit game (dm_guest_ptr4) reads the fonts itself: they lie below 4 GB then, in the host's own pages there (a32_low.h). Without room for one it counts as not found.
+//   Weak: loader.c and hle_guestthread.c have them; the tests of this file alone have neither
+__attribute__((weak)) int dm_guest_ptr4;
+__attribute__((weak)) void *(*dm_guest_low_try)(size_t size);
+__attribute__((weak)) void (*dm_guest_low_put)(void *p, size_t size);
+static void *font_pages(size_t n) {
+    if (dm_guest_ptr4) return dm_guest_low_try ? dm_guest_low_try(n) : NULL;
+    void *m = mmap(NULL, n, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
+    return m == MAP_FAILED ? NULL : m;
+}
+static void font_unmap(void *p, size_t n) { if (!dm_guest_ptr4) munmap(p, n); else if (dm_guest_low_put) dm_guest_low_put(p, n); }
 typedef struct { uint8_t *p; size_t n; char src[200]; } font_t;   // p: BFTTF header + TTF, n: both; src: the file it came from (for the log and to share one mapping between types)
 static font_t font_map(const char *p) {
     font_t f = {0}; int fd = open(p, O_RDONLY); struct stat st;
     if (fd < 0 || fstat(fd, &st)) { if (fd >= 0) close(fd); return f; }
     size_t n = (size_t)st.st_size;
-    uint8_t *m = mmap(NULL, n + 8, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
-    if (m == MAP_FAILED) { LOG("[RED] shared font memory allocation failed (%zu bytes)", n + 8); close(fd); return f; }
+    uint8_t *m = font_pages(n + 8);
+    if (!m) { LOG("[RED] shared font memory allocation failed (%zu bytes%s)", n + 8, dm_guest_ptr4 ? " below 4 GB" : ""); close(fd); return f; }
     size_t got = 0; while (got < n) { ssize_t r = pread(fd, m + 8 + got, n - got, (off_t)got); if (r <= 0) break; got += (size_t)r; }
     close(fd);
-    if (got != n) { LOG("[RED] shared font read short: %s (%zu / %zu bytes)", p, got, n); munmap(m, n + 8); return f; }
+    if (got != n) { LOG("[RED] shared font read short: %s (%zu / %zu bytes)", p, got, n); font_unmap(m, n + 8); return f; }
     uint32_t done = 0x18029a7fu, len = __builtin_bswap32((uint32_t)n ^ 0x49621806u);
     memcpy(m, &done, 4); memcpy(m + 4, &len, 4);
     f.p = m; f.n = n + 8; snprintf(f.src, sizeof f.src, "%s", p); return f;
@@ -121,7 +132,7 @@ static font_t font_first(const char *env, const char *file, const char *fallback
         font_t f = font_map(p);
         if (!f.p) continue;
         const char *why = i == 0 ? NULL : font_unusable(&f);
-        if (why) { LOG("shared font (%s): %s not used: %s", file, p, why); munmap(f.p, f.n); continue; }
+        if (why) { LOG("shared font (%s): %s not used: %s", file, p, why); font_unmap(f.p, f.n); continue; }
         LOG("shared font (%s): %s (%zu bytes, BFTTF 'decrypted' header + TTF as is%s)", file, p, f.n - 8, font_variable(&f) ? "; a variable font" : "");
         return f;
     }
@@ -170,13 +181,13 @@ static font_t font_resolve(int t) {
             font_t g = font_map(p);
             if (!g.p) continue;
             const char *why = font_unusable(&g);
-            if (why) { LOG("shared font (%s): %s not used: %s", cand[i], p, why); munmap(g.p, g.n); continue; }
+            if (why) { LOG("shared font (%s): %s not used: %s", cand[i], p, why); font_unmap(g.p, g.n); continue; }
             f = g;
         }
     }
     // PEANUTS end
     if (!f.p && t) { f = font_resolve(0); fallback = 1; }
-    else if (f.p) for (int u = 0; u < t; u++) if (type_f[u].p && !strcmp(type_f[u].src, f.src)) { munmap(f.p, f.n); f = type_f[u]; break; }
+    else if (f.p) for (int u = 0; u < t; u++) if (type_f[u].p && !strcmp(type_f[u].src, f.src)) { font_unmap(f.p, f.n); f = type_f[u]; break; }
     type_f[t] = f;
     if (f.p) LOG("shared font type %d (%s): %s, %zu bytes%s", t, FONT_TYPE[t].name, f.src, f.n - 8, fallback ? " (the standard font: nothing of its own was found)" : "");
     else LOG("shared font type %d (%s): none", t, FONT_TYPE[t].name);
@@ -231,7 +242,7 @@ HLE_FORCE("_ZN2nn6fontll18ScalableFontEngine8LoadFontEPcPKvjj", "shared font BFT
 typedef struct font_work { struct font_work *next; void *self, *game, *host; enum { FONT_WORK_USED, FONT_WORK_IDLE, FONT_WORK_GIVEN } state; } font_work_t;   // GIVEN: host is another engine's now
 static font_work_t *font_work;   // font_mu
 static font_work_t *font_work_row(void *self) { font_work_t *w = font_work; while (w && w->self != self) w = w->next; return w; }   // holding font_mu
-static void *font_work_take(void *self, void *game) {
+static void *font_work_take(void *self, void *game) {   // NULL: a 32-bit game, and no room below 4 GB, where its engine has to find it (3DECKER-NX)
     pthread_mutex_lock(&font_mu);
     font_work_t *w = font_work_row(self), *idle = font_work;
     if (!w) {
@@ -242,8 +253,12 @@ static void *font_work_take(void *self, void *game) {
         while (idle && idle->state != FONT_WORK_IDLE) idle = idle->next;
         static unsigned n;
         if (idle) { w->host = idle->host; idle->state = FONT_WORK_GIVEN; }
-        else if (!(w->host = malloc(FONT_WORK_MIN))) die("font engine work memory");
-        else if (++n >= 16 && !(n & (n - 1))) LOG("font engines: work memory of the host for %u, %u KB each", n, FONT_WORK_MIN >> 10);
+        else if (dm_guest_ptr4) {
+            void *low = dm_guest_low_try ? dm_guest_low_try(FONT_WORK_MIN) : NULL;
+            if (!low) { pthread_mutex_unlock(&font_mu); LOG("[RED] font engine: no room below 4 GB for its work memory: it keeps the game's"); return NULL; }
+            w->host = low;
+        } else if (!(w->host = malloc(FONT_WORK_MIN))) die("font engine work memory");
+        if (!idle && ++n >= 16 && !(n & (n - 1))) LOG("font engines: work memory of the host for %u, %u KB each", n, FONT_WORK_MIN >> 10);
     }
     w->state = FONT_WORK_USED; w->game = game;
     void *host = w->host;
@@ -260,8 +275,9 @@ HLE_FORCE("_ZN2nn6fontll18ScalableFontEngine10InitializeEPvj", "a work buffer th
     static void (*init)(void *, void *, unsigned);
     if (!init && !(init = guest_sym("_ZN2nn6fontll18ScalableFontEngine10InitializeEPvj"))) die("ScalableFontEngine::Initialize not found in the guest");
     void *fe = dm_fontll_enter ? dm_fontll_enter(self, "Initialize") : NULL;   // one thread at a time in an engine (hle_fontll.c), and in its row: another thread's Finalize ends before it
-    if (size < FONT_WORK_MIN) init(self, font_work_take(self, buf), FONT_WORK_MIN);
-    else { init(self, buf, size); font_work_idle(self); }   // the game's own is large enough: host memory of an engine that was here before is free
+    void *host = size < FONT_WORK_MIN ? font_work_take(self, buf) : NULL;
+    if (host) init(self, host, FONT_WORK_MIN);
+    else { init(self, buf, size); font_work_idle(self); }   // the game's own is large enough (or there is no other): host memory of an engine that was here before is free
     if (fe) dm_fontll_leave(fe);
 }
 HLE_FORCE("_ZN2nn6fontll18ScalableFontEngine22GetPointerToWorkBufferEv", "the game's own buffer, also when the engine runs on host memory", void *, h_font_WorkBuffer, void *self) {
@@ -299,11 +315,15 @@ HLE_FORCE("_ZN2nn2pl17GetSharedFontSizeENS0_14SharedFontTypeE", "shared font siz
 //   BFTTF header, and the game hands each address straight to ScalableFontEngine::LoadFont (main+0x501ff0), so this always gives the TTF itself, whatever font_skip says. Unhooked, the SDK opens the pl service and aborts
 //   in nn::sm::Initialize. All six types in their numeric order, whatever the language, as the pl service reimplementations do; types 0-4 are one font unless a CJK font was found (font_resolve)
 typedef struct { uint32_t type, pad; const void *address; size_t size; } pl_font_data_t;
+// 3DECKER-NX: a 32-bit game's SharedFontData and BuiltInFontDataNx: 12 bytes, both pointers and size_t one word (Rune Factory 4 Special, SDK 6.5.0; the layout is seedds/nxnative's, MIT)
+typedef struct { uint32_t type, address, size; } pl_font32_t;
+static pl_font32_t pl_font32(int type, const font_t *f) { return (pl_font32_t){ (uint32_t)type, (uint32_t)(uintptr_t)(f->p + 8), (uint32_t)(f->n - 8) }; }
 HLE_FORCE("_ZN2nn2pl13GetSharedFontEPiPNS0_14SharedFontDataEiNS_8settings12LanguageCodeE", "every shared font: the stand-in TTFs (past the BFTTF header), types 0-5 in order", unsigned, h_pl_GetSharedFont, int *count, pl_font_data_t *out, int max, uint64_t lang) {
     (void)lang; int n = 0;
     for (int t = 0; t < 6; t++) {
         font_t f = font_get(t); if (!f.p) continue;
-        if (n < max) out[n] = (pl_font_data_t){ (uint32_t)t, 0, f.p + 8, f.n - 8 };
+        if (n < max && dm_guest_ptr4) ((pl_font32_t *)(void *)out)[n] = pl_font32(t, &f);
+        else if (n < max) out[n] = (pl_font_data_t){ (uint32_t)t, 0, f.p + 8, f.n - 8 };
         n++;
     }
     *count = n; return n > 0;
@@ -316,6 +336,7 @@ HLE_FORCE("_ZN2nn2pl13GetSharedFontEPiPNS0_14SharedFontDataEiNS_8settings12Langu
 typedef struct { uint8_t type, flag, pad[6]; const void *address; uint64_t size; } pl_builtin_font_t;
 static unsigned pl_builtin_font(pl_builtin_font_t *out, int type) {
     font_t f = font_get(type); if (!f.p) return 0;
+    if (dm_guest_ptr4) { *(pl_font32_t *)(void *)out = pl_font32((uint8_t)type, &f); return 1; }
     *out = (pl_builtin_font_t){ .type = (uint8_t)type, .address = f.p + 8, .size = f.n - 8 };
     return 1;
 }

@@ -64,6 +64,18 @@ uint64_t hle_system_event_binding(void *ev) { (void)ev; return 1; }
 int hle_signal_system_event_binding(uint64_t binding) { (void)binding; return 1; }
 uint32_t hle_hid_connected_npad(void) { return 0; }
 void dm_host_helper_qos(plat_qos_t q) { (void)q; }
+// The host's pages below 4 GB for a 32-bit game (a32_host_app.c), as far as this test goes: room for low_room of them
+static int low_room, low_taken, low_given;
+static void *low_try(size_t n) {
+    if (!low_room) return NULL;
+    for (uintptr_t at = 0x20000000; at < 0x70000000; at += 0x1000000) {
+        void *p = mmap((void *)at, n, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
+        if (p != MAP_FAILED && !((uint64_t)(uintptr_t)p >> 32)) { low_room--; low_taken++; return p; }
+        if (p != MAP_FAILED) munmap(p, n);
+    }
+    return NULL;
+}
+static void low_put(void *p, size_t n) { low_given++; munmap(p, n); }
 int main(void) {
     unsigned long bytes = 0;
     const hle_force_ent *e = (const hle_force_ent *)plat_table("swforce", &bytes);
@@ -180,6 +192,24 @@ int main(void) {
     CHECK(font_get(5).p && !memcmp(font_get(5).p + 8, ext_b, ext_n), "type 5 stays the extension font");
     setenv("DM_SHARED_FONT_EXT", IN("cjk_kr.ttf"), 1); memset(type_f, 0, sizeof type_f); memset(type_done, 0, sizeof type_done);
     CHECK(font_get(5).p && !memcmp(font_get(5).p + 8, kr_b, kr_n), "DM_SHARED_FONT_EXT is the font of type 5");
+    // 3DECKER-NX: a 32-bit game (Rune Factory 4 Special): every font below 4 GB, 12 bytes for each, and what is not served given back; a font there is no room for counts as not found
+    dm_guest_ptr4 = 1; dm_guest_low_try = low_try; dm_guest_low_put = low_put;
+    unsetenv("DM_SHARED_FONT"); unsetenv("DM_SHARED_FONT_EXT"); memset(type_f, 0, sizeof type_f); memset(type_done, 0, sizeof type_done);
+    uint32_t rec[3 * 6 + 1]; memset(rec, 0xee, sizeof rec); cnt = 0; low_room = 100;
+    CHECK(h_pl_GetSharedFont(&cnt, (pl_font_data_t *)(void *)rec, 6, 0) && cnt == 6 && rec[18] == 0xeeeeeeeeu, "32-bit GetSharedFont: six fonts of 12 bytes, nothing past them");
+    for (int t = 0; t < 6; t++) {
+        font_t f = font_get(t);
+        CHECK(rec[3 * t] == (uint32_t)t && !((uint64_t)(uintptr_t)f.p >> 32) && rec[3 * t + 1] == (uint32_t)(uintptr_t)f.p + 8 && rec[3 * t + 2] == f.n - 8, "32-bit GetSharedFont: type, address and size, a word each, below 4 GB");
+    }
+    CHECK(!memcmp((void *)(uintptr_t)rec[1], std_b, std_n) && !memcmp((void *)(uintptr_t)rec[13], kr_b, kr_n), "... at the address, the TTF");
+    CHECK(low_taken == 6 && low_given == 2, "the refused CFF font and the second cjk_sc.ttf are given back");
+    memset(rec, 0xee, sizeof rec);
+    CHECK(h_pl_BuiltInNx((pl_builtin_font_t *)(void *)rec, 4, 0) == 1 && rec[0] == 4 && rec[1] == (uint32_t)(uintptr_t)font_get(4).p + 8 && rec[2] == kr_n && rec[3] == 0xeeeeeeeeu, "32-bit built-in font record: 12 bytes");
+    memset(type_f, 0, sizeof type_f); memset(type_done, 0, sizeof type_done); low_room = 1;
+    f0 = font_get(0); CHECK(f0.p && font_get(4).p == f0.p, "room for one font: the standard one, and the others are it");
+    memset(type_f, 0, sizeof type_f); memset(type_done, 0, sizeof type_done); low_room = 0;
+    CHECK(h_pl_GetSharedFont(&cnt, (pl_font_data_t *)(void *)rec, 6, 0) == 0 && cnt == 0, "no room at all: no font, no address the game cannot read");
+    dm_guest_ptr4 = 0; dm_guest_low_try = NULL; dm_guest_low_put = NULL;
     // Nothing usable anywhere: no font, no crash
     unsetenv("DM_SHARED_FONT"); unsetenv("DM_SHARED_FONT_EXT"); setenv("DM_FONT_DIR", "/nonexistent", 1);
     memset(type_f, 0, sizeof type_f); memset(type_done, 0, sizeof type_done);
