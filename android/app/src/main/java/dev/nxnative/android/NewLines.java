@@ -976,6 +976,7 @@ final class NewLines {
         "nxnative: 10 of 10 starts under load on a Mac with 1.3.0 and 6 of 6 with the Japanese release; not run in this app",
         "nxnative: run on a Mac with 1.4.1 up to the battle that did not load; not run on a phone here, and 1.3.0 not known",
         "one line in the log says that the save has such items; without the gate the game runs the same",
+        "open game: no mark:",
         "own cover of a %s game not deleted",
         "package is for do=install from the catalog only: one of a game's two companions",
         "played shaders: %s added, %s could not be translated",
