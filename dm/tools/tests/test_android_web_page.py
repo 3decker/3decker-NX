@@ -99,6 +99,8 @@ var did = []; window.__nxHost = {log: function () {}, back: function () { did.pu
 function say() { document.documentElement.setAttribute('data-did', did.join(' ')); }
 function tap(k) { window.__nxPad(k, true); window.__nxPad(k, false); }
 </script>@BODY@'''
+TWO_GAMES = ('<a href="#1" id="a" onclick="did.push(\'a\')">a</a><a href="#2" id="b" onclick="did.push(\'b\')">b</a><script>var was = false;'
+             ' (function f() { var a = navigator.getGamepads()[0].buttons[1].pressed; if (a && !was) { did.push("pad"); %s } was = a; setTimeout(f, 16); })();</script>')
 PAGES = {
     # links only (Ni no Kuni): the focus moves over them and A presses; B, with no job of the page's, is not taken (WebApplet ends the page)
     'links': ('<a href="#1" onclick="did.push(1)">a</a><a href="#2" onclick="did.push(2)">b</a>',
@@ -106,6 +108,18 @@ PAGES = {
     # the page reads the pad every frame and has no links: A reaches it, and B, which it ignores, ends the page after a moment
     'pad': ('<div>x</div><script>var was = false; function f() { var b = navigator.getGamepads()[0].buttons, a = b[1].pressed; if (a && !was) did.push("pad"); was = a; setTimeout(f, 16); } f();</script>',
             "tap('A'); setTimeout(function () { did.push('B' + window.__nxBack()); }, 300); setTimeout(say, 1200);", 'pad Btrue back'),
+    # the page reads the pad, draws its own cursor and has links too, as a choice between two games: A is the page's choice alone, whether it clicks the link, changes
+    # its address or only draws; the launcher's hidden focus (the first link) is never pressed with it
+    'pad and links': (TWO_GAMES % "document.getElementById('b').click();", "tap('A'); setTimeout(function () { tap('A'); }, 700); setTimeout(say, 1600);", 'pad b pad b'),
+    'pad, links, address': (TWO_GAMES % "location.hash = 'two';", "tap('A'); setTimeout(say, 900);", 'pad'),
+    'pad, links, drawing': (TWO_GAMES % "document.title = 'two';", "tap('A'); setTimeout(say, 900);", 'pad'),
+    'pad, links, held': (TWO_GAMES % "", "window.__nxPad('A', true); setTimeout(function () { did.push('held'); window.__nxPad('A', false); document.getElementById('b').click(); }, 900); setTimeout(say, 1800);", 'pad held b'),
+    # the page reads the pad but not A: the first A shows the launcher's cursor and presses nothing, the next one presses what it shows
+    'pad for other buttons': ('<a href="#1" onclick="did.push(1)">a</a><a href="#2" onclick="did.push(2)">b</a><script>(function f() { navigator.getGamepads(); setTimeout(f, 16); })();</script>',
+                              "tap('A'); setTimeout(function () { did.push(document.querySelector('a').style.outline ? 'shown' : 'hidden'); tap('DOWN'); tap('A'); }, 700); setTimeout(say, 1600);", 'shown 2'),
+    # and with the focus where the page itself put it, A presses that
+    'pad, its own focus': ('<a href="#1" onclick="did.push(1)">a</a><a href="#2" id="b" onclick="did.push(2)">b</a><script>(function f() { navigator.getGamepads(); setTimeout(f, 16); })();</script>',
+                           "document.getElementById('b').focus(); tap('A'); setTimeout(say, 900);", '2'),
     # the page listens for keys, moves the focus itself and takes A: nothing happens twice
     'keys': ('<button id="p" onclick="did.push(\'p\')">p</button><button id="q" onclick="did.push(\'q\')">q</button><button id="r" onclick="did.push(\'r\')">r</button>'
              '<script>document.addEventListener("keydown", function (e) { did.push(e.keyCode); if (e.keyCode === 39) document.getElementById("r").focus();'
