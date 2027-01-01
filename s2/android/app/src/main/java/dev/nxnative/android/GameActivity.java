@@ -1425,6 +1425,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             if (aocLine != null) Native.note(aocLine);
             for (String n : aocProblems) Native.note(n);
             if (readinessEnv > 0) Native.note("[nxlaunch] readiness check: ran with the game's " + readinessEnv + " environment lines (all but the paths), set before the GPU driver's first device");
+            String counts = ShaderCounts.read(packDir);   // not in unknownNotes: nothing to tell the player, only a report
+            if (counts != null) Native.note("[nxlaunch] " + counts);
             for (String n : unknownNotes) Native.note(n);
             if (!unknownNotes.isEmpty()) android.widget.Toast.makeText(this, unknownNotes.get(0).replace("[RED] ", ""), android.widget.Toast.LENGTH_LONG).show();
             if (!refused.isEmpty()) {
