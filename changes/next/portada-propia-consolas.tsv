@@ -1,0 +1,9 @@
+games	-
+area	consolas
+kind	nuevo
+status	en prueba
+tier	todas
+es	Elige tu propia portada en los juegos de las otras consolas: está en la página del juego, en Todas las consolas. Sale también en Inicio y en el icono de la pantalla de inicio del teléfono. Aún no lo hemos probado en un teléfono.
+pt	Escolha sua própria capa nos jogos dos outros consoles: fica na página do jogo, em Todos os consoles. Ela aparece também no Início e no ícone da tela inicial do celular. Ainda não testamos em um celular.
+en	Choose your own cover for games of the other consoles: it is on the game's page, in All consoles. It also shows on Home and on the icon on the phone's home screen. Not tested on a phone yet.
+source	issue #123; OwnCover; test_android_own_cover.py

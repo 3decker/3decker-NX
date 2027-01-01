@@ -59,6 +59,21 @@ final class ConsoleShortcuts {
         pin(c, key, g.name, cover, g.console);
     }
 
+    /** The game's icon on the home screen, when it is pinned there, with the cover it has now (the player chose another); nothing when it is not */
+    static void coverChanged(Context c, OtherGames.Game g, Bitmap cover) {
+        String key = ShortcutKeys.otherKey(g.console, g.path);
+        ShortcutManager sm = key == null ? null : c.getSystemService(ShortcutManager.class);
+        if (sm == null) return;
+        try {
+            String id = ShortcutKeys.shortcutId(key);
+            for (ShortcutInfo s : sm.getPinnedShortcuts()) if (s.getId().equals(id)) {
+                sm.updateShortcuts(Collections.singletonList(new ShortcutInfo.Builder(c, id)   // only the icon: what is not set here stays as it is
+                        .setIcon(cover != null ? dev.peanuts.launch.GameShortcuts.coverIcon(cover) : symbol(c, g.console)).build()));
+                return;
+            }
+        } catch (RuntimeException e) { android.util.Log.w("nxnative", "ConsoleShortcuts: cover of " + g.console + " not updated: " + e); }
+    }
+
     /** The game the record names, as OtherGames.start takes it */
     static OtherGames.Game game(ShortcutKeys.Record r) {
         OtherGames.Game g = new OtherGames.Game(r.console, r.name == null ? "" : r.name, r.place);
