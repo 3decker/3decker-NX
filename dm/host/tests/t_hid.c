@@ -35,6 +35,8 @@ void dm_touch_set(const dm_touch *t, int n) { touch_to(t, n); void (*o)(const dm
 void dm_touch_script(const dm_touch *t, int n) { touch_to(t, n); }
 int touch_fill_n(void *out, int max, uint64_t now) { (void)out; (void)max; (void)now; return 0; }
 int gesture_fill(void *out, int n, uint64_t now) { (void)out; (void)n; (void)now; return 0; }
+int touch_history(void *s, int N, int n, void (*read)(void *, int)) { (void)N; read(s, N); return n > 0; }   // 3DECKER-NX: these two, which hle_hid.c calls since
+void dm_state_ctl(int load, const char *path) { (void)load; (void)path; }
 void dm_gfx_shot_at(long frame, const char *path) { (void)frame; (void)path; }
 void hle_bind_system_event(void *g, int autoclear) { (void)g; (void)autoclear; }
 void hle_signal_system_event(void *g) { g_signalled = g; g_signals++; }
@@ -983,6 +985,48 @@ static void t_press_window(void) {
     CHECK(read_at(t + 3000000, 0) == 0, "press window: and not player 1");
     dm_pad_players(1);
 }
+// 3DECKER-NX: one Joy-Con each, held sideways (Super Mario Party). Expected values from devkitPro's SDL (pad_mapping_left_joy, pad_mapping_right_joy), which reads a real Joy-Con in this hold
+static void t_sideways(void) {
+    static const uint64_t face[4] = {DM_BTN_A, DM_BTN_B, DM_BTN_X, DM_BTN_Y}, lj[4] = {DM_BTN_DOWN, DM_BTN_LEFT, DM_BTN_RIGHT, DM_BTN_UP}, rj[4] = {DM_BTN_X, DM_BTN_A, DM_BTN_Y, DM_BTN_B};
+    static const int16_t push[4][2] = {{-20000, 0}, {0, 20000}, {20000, 0}, {0, -20000}};   // left, up, right, down
+    static const uint32_t ls[4] = {1u << 17, 1u << 18, 1u << 19, 1u << 16}, rs[4] = {1u << 23, 1u << 20, 1u << 21, 1u << 22};
+    const uint32_t no1 = 0, no2 = 1; NpadState s; static char ev0[1], ev1[1];
+    g_mode = 1; ids((uint32_t[]){0, 1}, 2); dm_pad_players(3); dm_input_set(0, 0, 0, 0, 0); dm_pad_set(0, 0, 0, 0, 0);
+    h_hid_SetStyles(STYLE_JOYDUAL | STYLE_JOYLEFT | STYLE_JOYRIGHT); h_hid_BindStyleEv(&no1, ev0, 0); h_hid_BindStyleEv(&no2, ev1, 0);
+    // upright: what games had before, the style and the buttons
+    h_hid_HoldType(0); g_signals = 0; h_hid_JoySingle(&no1);
+    CHECK(h_hid_GetStyle(&no1) == STYLE_JOYDUAL && h_hid_GetJoyAssign(&no1) == 0 && g_signals == 0, "upright: a pad stays a pair, whatever the assignment");
+    h_hid_HoldType(1);
+    CHECK(h_hid_GetHold() == 1 && h_hid_GetStyle(&no1) == STYLE_JOYLEFT && h_hid_GetJoyAssign(&no1) == 1 && g_signals == 1 && g_signalled == ev0, "sideways: No1 is the single Joy-Con it was assigned, its style event fires");
+    CHECK(h_hid_GetStyle(&no2) == STYLE_JOYDUAL && h_hid_GetJoyAssign(&no2) == 0, "and No2 stays a pair");
+    h_hid_JoySingleT(&no2, 1);
+    CHECK(h_hid_GetStyle(&no2) == STYLE_JOYRIGHT && h_hid_GetJoyAssign(&no2) == 1 && g_signals == 2 && g_signalled == ev1, "No2 is given the right one");
+    h_hid_JoySingleT(&no2, 1); CHECK(g_signals == 2, "set again: no event");
+    dm_pad_set_player(1, DM_BTN_A, 0, 0, 0, 0); next_frame(); fill(&s, 1, STYLE_JOYRIGHT);
+    CHECK(s.buttons == DM_BTN_X && s.attributes == (ATTR_CONNECTED | ATTR_RIGHT_CONN), "player 2's A is the X of a right Joy-Con held sideways"); dm_pad_set_player(1, 0, 0, 0, 0, 0);
+    CHECK(h_hid_Merge(&no2, &no1) == RES_OK && h_hid_GetStyle(&no2) == STYLE_JOYDUAL, "merged: a pair again");
+    h_hid_JoyDual(&no1); CHECK(h_hid_GetStyle(&no1) == STYLE_JOYDUAL && h_hid_GetJoyAssign(&no1) == 0, "assigned as a pair: a pair again");
+    h_hid_JoySingle(&no1); h_hid_SetStyles(0xffffffffu); CHECK(h_hid_GetStyle(&no1) == STYLE_FULLKEY && !h_hid_GetJoyAssign(&no1), "a game that takes a full-key controller keeps it");
+    dm_input_set(DM_BTN_A | DM_BTN_L, 20000, 0, 0, 0); next_frame(); fill(&s, 0, STYLE_FULLKEY);
+    CHECK(s.buttons == (DM_BTN_A | DM_BTN_L | 1u << 18) && s.lx == 20000, "whose buttons and stick are not turned"); dm_input_set(0, 0, 0, 0, 0); fill(&s, 0, STYLE_FULLKEY);
+    h_hid_JoyDual(&no1);
+    for (int side = 0; side < 2; side++) {
+        uint32_t st = side ? STYLE_JOYRIGHT : STYLE_JOYLEFT; h_hid_SetStyles(st);
+        for (int i = 0; i < 4; i++) {
+            dm_input_set(face[i], 0, 0, 0, 0); CHECK((next_frame(), fill(&s, 0, st), s.buttons) == (side ? rj : lj)[i], "sideways: a face button is the one in its place");
+            dm_input_set(0, push[i][0], push[i][1], 0, 0); CHECK((next_frame(), fill(&s, 0, st), s.buttons) == (side ? rs : ls)[i], "sideways: the stick's direction as the Joy-Con reports it");
+        }
+        dm_input_set(DM_BTN_L | DM_BTN_R, 0, 0, 0, 0); CHECK((next_frame(), fill(&s, 0, st), s.buttons) == (side ? 3u << 26 : 3u << 24), "sideways: L and R are SL and SR");
+        uint32_t six; SixAxisState m; dm_input_set(0, 0, 0, 0, 0); h_hid_SixHandles(&six, 1, &no1, st);
+        h_hid_SixState(&m, &six); CHECK(m.acc[2] == -1 && m.dir[0] == 1 && m.dir[4] == 1 && m.dir[8] == 1 && !m.dir[1], "sideways: flat on the table it reads as before");
+        dm_motion_set(0, (float[]){.5f, 0, -.8660254f}, (float[]){0, 0, 0}); h_hid_SixState(&m, &six);
+        CHECK(fabsf(m.acc[0]) < .01f && fabsf(m.acc[1] - (side ? .5f : -.5f)) < .01f && fabsf(m.acc[2] + .866f) < .01f, "sideways: a tilt to the right is along the Joy-Con's own long side");
+        for (int i = 0; i < 3; i++) { float d = 0; for (int j = 0; j < 3; j++) d += m.dir[3 * i + j] * (float[]){0, 0, -1}[j]; CHECK(fabsf(d - m.acc[i]) < .05f, "sideways: the direction agrees with gravity"); }
+        dm_motion_clear(0);
+    }
+    h_hid_HoldType(0); dm_input_set(DM_BTN_A, 0, 0, 0, 0); CHECK((next_frame(), fill(&s, 0, STYLE_JOYRIGHT), s.buttons) == DM_BTN_A, "upright again: A is A");
+    dm_input_set(0, 0, 0, 0, 0); fill(&s, 0, STYLE_JOYRIGHT); h_hid_SetStyles(0xffffffffu); dm_pad_players(1);
+}
 int main(void) {
     CHECK(setenv("DM_RUMBLE_LOG", "1", 1) == 0, "enable rumble diagnostics");
     t_slots();
@@ -1002,6 +1046,7 @@ int main(void) {
     t_join();
     t_assign();
     t_route();
+    t_sideways();
     t_not_presented();
     printf("hid players: %d checks, %d failed\n", checks, fails);
     return fails != 0;

@@ -730,6 +730,14 @@ Most service calls can be found before they crash, before the first boot or the 
 - **Check:** `dm/tools/tests/test_hid_service.py` (the linker names, the answers, what a party game calls), `t_sf` and `t_hid` of both hosts.
 - **Sources:** command numbers and arguments from [switchbrew](https://switchbrew.org/wiki/HID_services), layouts from libnx's `hid.h`, the answers after nxnative (MIT) and Asterwake (GPL-3.0).
 
+### One Joy-Con each, held sideways
+
+- **Symptom:** in a Switch 1 game that asks for one Joy-Con per player held sideways (Super Mario Party), SL and SR never arrive, the face buttons are a quarter turn off and so is the stick.
+- **Cause:** `hle_hid.c` only noted the hold (`SetNpadJoyHoldType`) and ignored `SetNpadJoyAssignmentModeSingle`. A console reports a sideways Joy-Con as if it were upright and the game turns it back; a whole controller, which nobody turned, was turned by the game alone.
+- **Fix:** as the Switch 2 host: with the hold sideways, a controller shown as one Joy-Con has its buttons, stick and motion turned first (`sideways_joy_fold`, `six_sideways`), L and R being SL and SR, and a pair the game assigned as single is shown as that Joy-Con, with its style event. With the hold upright, or in a game that takes a full-key controller, nothing changes.
+- **Check:** `t_sideways` in `t_hid.c`, which `dm/tools/tests/test_hid_service.py` also runs on Linux. Not run with a game yet, nor compared with a real Joy-Con's motion.
+- **Source:** the directions are those of devkitPro's SDL (`src/joystick/switch`).
+
 ### Vibration handles before a controller is reported
 
 - **Symptom:** `DM_RUMBLE_LOG=1` shows the game's startup handle request answered with none, then every vibration value sent to handle 0 and reaching no output for the whole session, although a controller with haptics (a DualSense on the Mac) is connected. A game that rumbles would stay silent.

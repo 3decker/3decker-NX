@@ -1,0 +1,8 @@
+games	*switch1
+kind	controles
+status	en prueba
+tier	todas
+es	En los juegos de Switch 1 que piden un solo Joy-Con de lado por jugador, como Super Mario Party, los botones, la palanca y el movimiento llegan girados como el juego los espera, y L y R hacen de SL y SR. Falta probarlo con un juego.
+pt	Nos jogos de Switch 1 que pedem um só Joy-Con de lado por jogador, como Super Mario Party, os botões, o analógico e o movimento chegam girados como o jogo espera, e L e R fazem o papel de SL e SR. Falta testar com um jogo.
+en	In Switch 1 games that ask for one sideways Joy-Con per player, such as Super Mario Party, the buttons, the stick and motion arrive turned the way the game expects, and L and R act as SL and SR. Not tested with a game yet.
+source	Switch 2 engine; t_hid

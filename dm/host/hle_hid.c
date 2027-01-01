@@ -430,7 +430,17 @@ static uint32_t npad_style(void) {
     uint32_t sup = g_styles_supported;
     return sup & STYLE_FULLKEY ? STYLE_FULLKEY : sup & STYLE_JOYDUAL ? STYLE_JOYDUAL : sup & STYLE_JOYRIGHT ? STYLE_JOYRIGHT : sup & STYLE_JOYLEFT ? STYLE_JOYLEFT : STYLE_FULLKEY;
 }
-static uint32_t style_for_player(uint32_t id, int p) { return p < 0 || !styles_set() ? 0 : id == NPAD_HANDHELD ? STYLE_HANDHELD : npad_style(); }   // styles_set
+// 3DECKER-NX: one Joy-Con each, held sideways (Super Mario Party), as s2/dm/host/hle_hid.c has it. What the game set: the hold (libnx HidNpadJoyHoldType: 0 upright, 1 sideways) and, per
+// npad, 0 a pair or 1 + the Joy-Con it keeps (0 left, 1 right). A pad shown as a pair becomes that single Joy-Con only while the hold is sideways; upright, games keep the answers they had
+static _Atomic uint32_t g_hold_type; static _Atomic uint8_t g_joy_assign[DM_PLAYERS];
+static int single_joy(uint32_t style) { return style == STYLE_JOYLEFT || style == STYLE_JOYRIGHT; }
+static uint32_t player_style(uint32_t id) {
+    uint32_t st = npad_style(), one = g_styles_supported & (STYLE_JOYLEFT | STYLE_JOYRIGHT); int as = id < DM_PLAYERS ? atomic_load(&g_joy_assign[id]) : 0;
+    if (st != STYLE_JOYDUAL || !as || !one || atomic_load(&g_hold_type) != 1) return st;
+    uint32_t want = as == 1 ? STYLE_JOYLEFT : STYLE_JOYRIGHT;
+    return one & want ? want : one;
+}
+static uint32_t style_for_player(uint32_t id, int p) { return p < 0 || !styles_set() ? 0 : id == NPAD_HANDHELD ? STYLE_HANDHELD : player_style(id); }   // styles_set
 static uint32_t style_of(uint32_t id) { return style_for_player(id, player_of(id)); }
 static int32_t ax(uint64_t v, int i) { return (int16_t)(v >> (16 * i)); }
 static int32_t pick(int32_t a, int32_t b) { return (a < 0 ? -a : a) >= (b < 0 ? -b : b) ? a : b; }   // whichever of two sources is deflected more
@@ -626,6 +636,20 @@ static void rec_start(void) {
     LOG("DM_REC: recording player 1's input to %s as DM_KEYS steps in presented frames", e);
 }
 
+// 3DECKER-NX: a single Joy-Con held sideways is turned until its rail with SL and SR is on top, and the console still reports it as if upright: what the player sees on the right is X on a
+// right Joy-Con and D-pad down on a left one, and a stick pushed away from the player reads left on a right one, right on a left one. The game turns that back, so a whole controller, which
+// nobody turned, is turned here first. Source: devkitPro's SDL (src/joystick/switch, zlib licence). L and R are SL and SR, ZL and ZR the two buttons at the Joy-Con's end
+enum { BTN_LEFT_SL = 1u << 24, BTN_LEFT_SR = 1u << 25, BTN_RIGHT_SL = 1u << 26, BTN_RIGHT_SR = 1u << 27 };
+static uint64_t sideways_joy_fold(int side, uint64_t b) {
+    static const uint32_t map[][4] = {   // {whole controller's left half, right half, left Joy-Con, right Joy-Con}
+        {DM_BTN_RIGHT, DM_BTN_A, DM_BTN_DOWN, DM_BTN_X}, {DM_BTN_DOWN, DM_BTN_B, DM_BTN_LEFT, DM_BTN_A}, {DM_BTN_UP, DM_BTN_X, DM_BTN_RIGHT, DM_BTN_Y}, {DM_BTN_LEFT, DM_BTN_Y, DM_BTN_UP, DM_BTN_B},
+        {DM_BTN_LS, DM_BTN_RS, DM_BTN_LS, DM_BTN_RS}, {DM_BTN_MINUS, DM_BTN_PLUS, DM_BTN_MINUS, DM_BTN_PLUS},
+        {DM_BTN_L, 0, BTN_LEFT_SL, BTN_RIGHT_SL}, {0, DM_BTN_R, BTN_LEFT_SR, BTN_RIGHT_SR}, {DM_BTN_ZL, 0, DM_BTN_L, DM_BTN_R}, {0, DM_BTN_ZR, DM_BTN_ZL, DM_BTN_ZR},
+    };
+    uint64_t f = 0;
+    for (size_t i = 0; i < sizeof map / sizeof map[0]; i++) if (b & (map[i][0] | map[i][1])) f |= map[i][2 + side];
+    return f;
+}
 static void fill(NpadState *s, uint32_t id, uint32_t style) {
     styles_now("[RED] the game reads a controller's state without having set its supported styles");   // PEANUTS: a no-op once they are set
     memset(s, 0, sizeof *s);
@@ -653,9 +677,12 @@ static void fill(NpadState *s, uint32_t id, uint32_t style) {
     // one Joy-Con has one stick: the right Joy-Con's is the right stick, the left one's the left stick; the host's sources (a pad's left stick, DM_KEYS LUp) are merged into it
     { uint32_t st = style_for_player(id, pl);
       if (st == STYLE_JOYRIGHT) { a[2] = pick(a[2], a[0]); a[3] = pick(a[3], a[1]); a[0] = a[1] = 0; }
-      else if (st == STYLE_JOYLEFT) { a[0] = pick(a[0], a[2]); a[1] = pick(a[1], a[3]); a[2] = a[3] = 0; } }
+      else if (st == STYLE_JOYLEFT) { a[0] = pick(a[0], a[2]); a[1] = pick(a[1], a[3]); a[2] = a[3] = 0; }
+      b &= 0xffffull;
+      if (single_joy(st) && atomic_load(&g_hold_type) == 1) {   // 3DECKER-NX: sideways_joy_fold
+          int side = st == STYLE_JOYRIGHT, k = 2 * side; int32_t x = a[k], y = a[k + 1];
+          a[k] = side ? -y : y; a[k + 1] = side ? x : -x; b = sideways_joy_fold(side, b); } }
     s->lx = a[0]; s->ly = a[1]; s->rx = a[2]; s->ry = a[3];
-    b &= 0xffffull;
     if (s->lx < -STICK_THRESH) b |= 1u << 16;
     if (s->ly > STICK_THRESH) b |= 1u << 17;
     if (s->lx > STICK_THRESH) b |= 1u << 18;
@@ -795,10 +822,19 @@ HLE_FORCE("_ZN2nn3hid14DisconnectNpadERKj", "disconnect a controller: the front 
     void (*fn)(int, int, int) = atomic_load(&g_assign_fn);
     if (p >= 0 && fn) { fn(DM_PAD_DISCONNECT, p, 0); if (had) style_changed(id ? *id : 0); }
 }
-static uint32_t g_hold_type;
-HLE_FORCE("_ZN2nn3hid18SetNpadJoyHoldTypeENS0_15NpadJoyHoldTypeE", "Joy-Con hold orientation; the host only records it", void, h_hid_HoldType, int t) { g_hold_type = (uint32_t)t; }
-HLE_FORCE("_ZN2nn3hid20GetNpadJoyAssignmentERKj", "Joy-Con assignment: dual", int, h_hid_GetJoyAssign, const uint32_t *id) { (void)id; return 0; }
-HLE_FORCE("_ZN2nn3hid30SetNpadJoyAssignmentModeSingleERKj", "Joy-Con single assignment; ignored by the host", void, h_hid_JoySingle, const uint32_t *id) { (void)id; }
+// 3DECKER-NX: player_style. A change that changes the style an npad is shown in fires its style event, as at a reconnect, and ends its rumble
+static void joy_set(uint32_t hold, const uint32_t *id, int as) {
+    uint32_t was[DM_PLAYERS]; for (uint32_t i = 0; i < DM_PLAYERS; i++) was[i] = style_of(i);
+    if (id && *id < DM_PLAYERS) atomic_store(&g_joy_assign[*id], (uint8_t)as);
+    if (atomic_exchange(&g_hold_type, hold) != hold) LOG("hid: single Joy-Cons are held %s", hold == 1 ? "sideways" : "upright");
+    for (uint32_t i = 0; i < DM_PLAYERS; i++) { uint32_t now = style_of(i); if (now == was[i]) continue;
+        LOG("hid: No%u is %s now", i + 1, now == STYLE_JOYLEFT ? "a left Joy-Con" : now == STYLE_JOYRIGHT ? "a right Joy-Con" : "a pair of Joy-Cons");
+        dm_haptics_clear((int)i); style_changed(i); }
+}
+static void joy_assign(const uint32_t *id, int as) { joy_set(atomic_load(&g_hold_type), id, as); }
+HLE_FORCE("_ZN2nn3hid18SetNpadJoyHoldTypeENS0_15NpadJoyHoldTypeE", "Joy-Con hold orientation: a single Joy-Con held sideways reads turned (sideways_joy_fold)", void, h_hid_HoldType, int t) { joy_set((uint32_t)t, NULL, 0); }
+HLE_FORCE("_ZN2nn3hid20GetNpadJoyAssignmentERKj", "Joy-Con assignment: single while the npad is shown as one Joy-Con, else dual", int, h_hid_GetJoyAssign, const uint32_t *id) { return id && *id < DM_PLAYERS && atomic_load(&g_joy_assign[*id]) && single_joy(style_of(*id)); }
+HLE_FORCE("_ZN2nn3hid30SetNpadJoyAssignmentModeSingleERKj", "Joy-Con single assignment: the left one stays (SwitchBrew: device type 0)", void, h_hid_JoySingle, const uint32_t *id) { joy_assign(id, 1); }
 HLE_FORCE("_ZN2nn3hid18SwapNpadAssignmentERKjS2_", "swap the controllers of two npads: the front end's players trade controllers", void, h_hid_Swap, const uint32_t *a, const uint32_t *b) {
     int pa = a ? player_of_npad(*a) : -1, pb = b ? player_of_npad(*b) : -1;
     LOG("hid: the game swaps npads %#x and %#x (players %d and %d)", a ? *a : 0, b ? *b : 0, pa + 1, pb + 1);
@@ -1072,6 +1108,19 @@ static void six_sample(SixAxisState *s, int64_t samp, int shakes) {
 // two sensors, the others one. A handle reads as connected while its controller is connected in that style; otherwise its entries are zero (not connected) and the count 0.
 // Only player 1's controller shakes (DM_BTN_SHAKE comes from the keyboard, the iPhone and DM_KEYS, all player 1)
 static int six_connected(uint32_t h) { return (h & 0xff) < 32 && (style_of(h >> 8 & 0xff) >> (h & 0xff) & 1); }
+// 3DECKER-NX: a single Joy-Con held sideways (sideways_joy_fold): the same turn for its sensor, whose axes stay the Joy-Con's own. Flat on the table it still reads the identity direction
+// ponytail: by the same rule as the stick, not checked on a console
+static void six_sideways(SixAxisState *s, int n, uint32_t h) {
+    uint32_t style = 1u << (h & 0x1f);
+    if (!single_joy(style) || atomic_load(&g_hold_type) != 1) return;
+    float k = style == STYLE_JOYRIGHT ? -1 : 1;   // x = k * y, y = -k * x
+    for (int i = 0; i < n; i++) {
+        float *v[3] = {s[i].acc, s[i].gyro, s[i].angle}, d[9], *o = s[i].dir;
+        for (int j = 0; j < 3; j++) { float x = v[j][0]; v[j][0] = k * v[j][1]; v[j][1] = -k * x; }
+        memcpy(d, o, sizeof d);
+        o[0] = d[4]; o[1] = -d[3]; o[2] = k * d[5]; o[3] = -d[1]; o[4] = d[0]; o[5] = -k * d[2]; o[6] = k * d[7]; o[7] = -k * d[6];
+    }
+}
 static int six_states(SixAxisState *out, int n, uint32_t h) {
     if (n <= 0) return 0;
     if (!six_connected(h)) { memset(out, 0, sizeof *out * (size_t)n); return 0; }
@@ -1081,9 +1130,11 @@ static int six_states(SixAxisState *out, int n, uint32_t h) {
     if (motion_live(pl, &ms)) {
         enum { HN = 40 }; motion_state hs[HN]; int hn = n > 1 ? motion_live_hist(pl, hs, n < HN ? n : HN) : 0;   // PEANUTS: each entry is the sample of its time (motion_live_hist), not the newest
         for (int i = 0; i < n; i++) six_sample_live(&out[i], samp - i, i < hn ? &hs[i] : hn ? &hs[hn - 1] : &ms, shakes);
+        six_sideways(out, n, h);
         return n;
     }
     for (int i = 0; i < n; i++) six_sample(&out[i], samp - i, shakes);
+    six_sideways(out, n, h);
     return n;
 }
 HLE_FORCE("_ZN2nn3hid23GetSixAxisSensorHandlesEPNS0_19SixAxisSensorHandleEiRKjNS_4util10BitFlagSetILi32ENS0_12NpadStyleTagEEE", "six-axis sensor handles: two for handheld / dual Joy-Cons, one otherwise",
@@ -1240,13 +1291,13 @@ HLE_FORCE("_ZN2nn3hid24GetSupportedNpadStyleSetEv", "supported controller styles
 HLE_FORCE("_ZN2nn3hid24GetNpadCommunicationModeEv", "wireless communication mode: returns the value that was set", int, h_hid_GetComm, void) { return (int)g_comm_mode; }
 HLE_FORCE("_ZN2nn3hid24SetNpadCommunicationModeENS0_21NpadCommunicationModeE", "wireless communication mode; the host only records it", void, h_hid_SetComm, int m) { g_comm_mode = (uint32_t)m; }
 // Save states: a save state carries what the game set and the sampling numbers: a game takes no input with a number below the last one it saw
-DM_SS_KEEP(g_sampling) DM_SS_KEEP(g_ids_supported) DM_SS_KEEP(g_styles_set) DM_SS_KEEP(g_styles_supported) DM_SS_KEEP(g_hold_type) DM_SS_KEEP(g_comm_mode) DM_SS_KEEP(g_hh_mode) DM_SS_KEEP(g_style_ev)
+DM_SS_KEEP(g_sampling) DM_SS_KEEP(g_ids_supported) DM_SS_KEEP(g_styles_set) DM_SS_KEEP(g_styles_supported) DM_SS_KEEP(g_hold_type) DM_SS_KEEP(g_joy_assign) DM_SS_KEEP(g_comm_mode) DM_SS_KEEP(g_hh_mode) DM_SS_KEEP(g_style_ev)
 HLE_FORCE("_ZN2nn3hid29GetNpadHandheldActivationModeEv", "handheld activation mode: returns the value that was set", int, h_hid_GetHh, void) { return (int)g_hh_mode; }
 HLE_FORCE("_ZN2nn3hid29SetNpadHandheldActivationModeENS0_26NpadHandheldActivationModeE", "handheld activation mode; the host only records it", void, h_hid_SetHh, int m) { g_hh_mode = (uint32_t)m; }
-HLE_FORCE("_ZN2nn3hid28SetNpadJoyAssignmentModeDualERKj", "Joy-Con dual assignment; ignored by the host", void, h_hid_JoyDual, const uint32_t *id) { (void)id; }
-HLE_FORCE("_ZN2nn3hid30SetNpadJoyAssignmentModeSingleERKjNS0_17NpadJoyDeviceTypeE", "Joy-Con single assignment (left or right given); ignored by the host", void, h_hid_JoySingleT, const uint32_t *id, int t) { (void)id; (void)t; }
-HLE_FORCE("_ZN2nn3hid30SetNpadJoyAssignmentModeSingleEPjRKjNS0_17NpadJoyDeviceTypeE", "Joy-Con single assignment (returning the other half); ignored by the host, there is no other half", int, h_hid_JoySingleOut, uint32_t *out, const uint32_t *id, int t) { (void)out; (void)id; (void)t; return 0; }
-HLE_FORCE("_ZN2nn3hid23MergeSingleJoyAsDualJoyERKjS2_", "merge single Joy-Cons; ignored by the host, reports success", Result, h_hid_Merge, const uint32_t *a, const uint32_t *b) { (void)a; (void)b; return RES_OK; }
+HLE_FORCE("_ZN2nn3hid28SetNpadJoyAssignmentModeDualERKj", "Joy-Con dual assignment", void, h_hid_JoyDual, const uint32_t *id) { joy_assign(id, 0); }
+HLE_FORCE("_ZN2nn3hid30SetNpadJoyAssignmentModeSingleERKjNS0_17NpadJoyDeviceTypeE", "Joy-Con single assignment (left or right given)", void, h_hid_JoySingleT, const uint32_t *id, int t) { joy_assign(id, t == 1 ? 2 : 1); }
+HLE_FORCE("_ZN2nn3hid30SetNpadJoyAssignmentModeSingleEPjRKjNS0_17NpadJoyDeviceTypeE", "Joy-Con single assignment (returning the other half); the host has no other half to give", int, h_hid_JoySingleOut, uint32_t *out, const uint32_t *id, int t) { (void)out; joy_assign(id, t == 1 ? 2 : 1); return 0; }
+HLE_FORCE("_ZN2nn3hid23MergeSingleJoyAsDualJoyERKjS2_", "merge single Joy-Cons: the first npad is a pair again, reports success", Result, h_hid_Merge, const uint32_t *a, const uint32_t *b) { (void)b; joy_assign(a, 0); return RES_OK; }
 // Bound and signalled once when its controller is connected (the hid service reports the controller already attached at start the same way), and again whenever a player's controller
 // comes or goes (dm_pad_players). Link's Awakening reads no controller state until this event has fired: without it GetNpadState was never called and the title's "Press L+R" never saw a press
 HLE_FORCE("_ZN2nn3hid27BindNpadStyleSetUpdateEventERKjPNS_2os15SystemEventTypeENS3_14EventClearModeE", "controller style update event: bound, signaled once for a connected controller and on connect / disconnect", void, h_hid_BindStyleEv,

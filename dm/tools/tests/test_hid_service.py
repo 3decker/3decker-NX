@@ -163,4 +163,37 @@ class HidService(unittest.TestCase):
             self.assertEqual([p for p in PARTY if not any(re.match(rf'_ZN2nn3hid(?:6detail)?{len(p)}{p}E', n) for n in names)], [], host)
 
 
+# What of the platform dm/host/tests/t_hid.c needs, so it runs on this computer too: its own plat.h is for Android arm64, and so is the big-stack form of a take-over
+PLAT = r'''#pragma once
+#include <pthread.h>
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
+#include <ucontext.h>
+#define PLAT_TABLE(n) __attribute__((used, section("." #n)))
+static inline void plat_sort_stable(void *b, size_t n, size_t z, int (*c)(const void *, const void *)) {
+    char *p = b, t[1024];
+    for (size_t i = 1; i < n; i++) for (size_t j = i; j && c(p + (j - 1) * z, p + j * z) > 0; j--) { memcpy(t, p + j * z, z); memcpy(p + j * z, p + (j - 1) * z, z); memcpy(p + (j - 1) * z, t, z); }
+}
+'''
+
+
+@unittest.skipUnless(sys.platform == 'linux' and shutil.which('clang'), 'needs clang on Linux')
+class Players(unittest.TestCase):
+    def test_t_hid(self):   # the players' controllers, a single Joy-Con held sideways among them
+        host = ROOT / 'dm/host'
+        with tempfile.TemporaryDirectory() as t:
+            h = Path(t) / 'host'; (h / 'tests').mkdir(parents=True); (h / 'plat').mkdir()
+            for f in [*host.glob('*.h'), host / 'hle_hid.c', host / 'hle_haptics.c', host / 'tests/t_hid.c']: shutil.copy(f, h / f.relative_to(host))
+            (h / 'plat/plat.h').write_text(PLAT, encoding='utf-8')
+            with open(h / 'hle.h', 'a', encoding='utf-8') as f: f.write('\n#undef HLE_FORCE_BIG\n#define HLE_FORCE_BIG HLE_FORCE\n')
+            subprocess.run([sys.executable, str(ROOT / 'dm/games/game.py'), 'header', '010036B0034E4000', str(h / 'game_profile.h')], check=True, capture_output=True)
+            r = subprocess.run(['clang', '-O1', '-w', '-D_GNU_SOURCE', '-I..', '-o', 't', 't_hid.c', '../hle_haptics.c', '-lm', '-lpthread'], cwd=h / 'tests', capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            r = subprocess.run([str(h / 'tests/t')], cwd=t, env={'TMPDIR': t, 'PATH': '/usr/bin:/bin'}, capture_output=True, text=True, errors='replace', timeout=120)
+            self.assertEqual(r.returncode, 0, '\n'.join(x for x in (r.stdout + r.stderr).splitlines() if 'FAIL' in x or 'checks' in x))
+
+
 if __name__ == '__main__': unittest.main()
