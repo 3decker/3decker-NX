@@ -212,6 +212,7 @@ DM_LSFG_QUALITY	developer	Performance			text			both
 DM_LSFG_SCHED	developer	Diagnostics			text			both							
 DM_LSFG_STILL	developer	Performance			text			both							
 DM_LSFG_TARGET	developer	Performance			text			both							
+DM_MAIN_HANDOFF_NOTIFY	developer	Game			text			both							
 DM_MARK_DRAWS	developer	Diagnostics			text			both							
 DM_MARK_KEYS_STOP	developer	Input			text			both							
 DM_MAX_RES	developer	Diagnostics			text			both							

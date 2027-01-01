@@ -193,7 +193,19 @@ static int thr_in_handoff(const thr_t *t, const thr_t *self) {
     return 0;
 }
 // Holding G. t blocked (a guest wait, a timed sleep, YieldToAnyThread): it gave its core back, so it no longer holds the threads whose handoff made it runnable
-static void hand_leave(thr_t *t) { t->nhand = 0; t->start_by = NULL; atomic_store(&t->wake_by, NULL); }
+// 3DECKER-NX: brought from the Switch 1 engine (dm/host/hle_thread.c DM_MAIN_HANDOFF_NOTIFY; Peanuts Native, GPL-3.0). With DM_MAIN_HANDOFF_NOTIFY=1 a thread held in a handoff
+// (dm_yield_to_core_peers) is told when its peer blocks, sleeps, is paused or ends, instead of finding out at its next look: a 50 us sleep on Android lasts longer than that
+static int g_handoff_notify;
+static pthread_cond_t g_handoff_cv;
+static int g_handoff_waiters;               // under G
+static _Atomic int g_handoff_waiters_a;     // the same for a thread that goes to sleep without taking G when nobody waits
+static void handoff_notify(void) { if (g_handoff_waiters > 0) pthread_cond_broadcast(&g_handoff_cv); }   // holding G
+static void handoff_notify_unlocked(void) {
+    if (!atomic_load_explicit(&g_handoff_waiters_a, memory_order_acquire)) return;
+    pthread_mutex_lock(&G); handoff_notify(); pthread_mutex_unlock(&G);
+}
+static void handoff_wait(void);
+static void hand_leave(thr_t *t) { t->nhand = 0; t->start_by = NULL; atomic_store(&t->wake_by, NULL); handoff_notify(); }
 // Connecting to a service takes the caller a few round trips, and threads it started on other cores run meanwhile. Mario Tennis Fever's boot stub builds its last decoder thread's arguments on its stack
 // (main+0x97c), starts that thread and calls nn::ro::Initialize, then reuses the same stack slots for a string (main+0xa04): on Horizon the thread has read them long before. The host's Initialize
 // returned at once, and the pthread started too late and read null (main+0x1dc0, once in a dozen boots on the Mac; nxnative b6dbb851). So this waits until the threads started so far have been
@@ -350,6 +362,7 @@ int dm_yield_to_core_peers(int all) {
         pthread_mutex_lock(&G);
         for (thr_t *t = g_all; t && !busy; t = t->all)
             if (t != self && t->started && !t->exited && !t->host_owned && t->mask == bit && t->prio < self->prio && thr_runnable(t) && (all || thr_in_handoff(t, self))) busy = 1;
+        if (busy && g_handoff_notify && !all) { handoff_wait(); pthread_mutex_unlock(&G); waited = 1; continue; }
         pthread_mutex_unlock(&G);
         if (!busy) return waited;
         { struct timespec ts = {0, 50000}; nanosleep(&ts, 0); } waited = 1;
@@ -425,6 +438,18 @@ static void wait_cv_init(pthread_cond_t *cv) { pthread_condattr_t a; pthread_con
 #define WAIT_CLOCK CLOCK_REALTIME
 static void wait_cv_init(pthread_cond_t *cv) { pthread_cond_init(cv, NULL); }
 #endif
+// 3DECKER-NX: G is held from the look at the peers to the wait, so a peer that leaves in between is not missed. It still looks again every 50 us, as without the notice (the Switch 1
+// engine: 1 ms): what is not told (host work of the peer, a new affinity) is then found as soon as before, never later
+#ifndef HANDOFF_LOOK_NS
+#define HANDOFF_LOOK_NS 50000
+#endif
+static void handoff_wait(void) {
+    struct timespec dl; clock_gettime(WAIT_CLOCK, &dl);
+    dl.tv_nsec += HANDOFF_LOOK_NS; if (dl.tv_nsec >= 1000000000) { dl.tv_sec++; dl.tv_nsec -= 1000000000; }
+    atomic_store_explicit(&g_handoff_waiters_a, ++g_handoff_waiters, memory_order_release);
+    pthread_cond_timedwait(&g_handoff_cv, &G, &dl);
+    atomic_store_explicit(&g_handoff_waiters_a, --g_handoff_waiters, memory_order_release);
+}
 // The [longframe] line's "ended by" thread: was it computing, blocked itself, or ready without a core during the wait? A thread's waits are nearly always ended by the
 // same thread, so the one that ended the last is read when the next begins. Called with G held; two clock reads a wait, on the presenting thread only
 static uint64_t blocked_ns(const thr_t *t, uint64_t now) { return t->blk_ns + (t->blk_t0 && now > t->blk_t0 ? now - t->blk_t0 : 0); }
@@ -747,7 +772,7 @@ static void thread_exit(thr_t *t) {
     t->exit_ns = now_ns(); t->exit_tick = dm_thread_tick_fn ? dm_thread_tick_fn() : 0;
     // No logging here: the exit happens on the guest thread's own stack (some are only a dozen or so KiB), and a printf with floating point would blow the stack (real-device smoke test: SIGBUS when LibcurlResolver exits, backtrace fprintf → __dtoa). Only the time is recorded, and it is printed later in the state dump
     pthread_mutex_lock(&G);
-    t->exited = 1;
+    t->exited = 1; handoff_notify();
     if (t->pause_req) pthread_cond_broadcast(&t->pcv);
     wake_sync_waiters(t);
     pthread_setspecific(g_keythr, NULL);
@@ -1067,6 +1092,8 @@ uint32_t svc_thread_main_init(void) {
     g_oot_short_yield = short_yield && *short_yield ? atoi(short_yield) : 2;
 #endif
     { const char *e = getenv("DM_PREEMPT"); g_core_preempt = e ? atoi(e) != 0 : DM_GAME_CORE_PREEMPT; }
+    { const char *e = getenv("DM_MAIN_HANDOFF_NOTIFY"); g_handoff_notify = e && atoi(e); }
+    if (g_handoff_notify) { wait_cv_init(&g_handoff_cv); LOG("guest threads: notified same-core handoffs (DM_MAIN_HANDOFF_NOTIFY=1)"); }
     pause_install();
     hitch_init();
     thr_t *t = calloc(1, sizeof *t);
@@ -1452,7 +1479,7 @@ static uint64_t yield_backoff_ns(uint64_t run_ns) {
 static void yield_for(thr_t *me, uint64_t run_ns, uint64_t short_sleep_ns) {
     uint64_t bo = yield_backoff_ns(run_ns);
     if (!bo) bo = short_sleep_ns;
-    if (bo) { me->nbackoff++; me->sleeping = 1; struct timespec ts = {0, (long)bo}; nanosleep(&ts, 0); me->sleeping = 0; }
+    if (bo) { me->nbackoff++; me->sleeping = 1; handoff_notify_unlocked(); struct timespec ts = {0, (long)bo}; nanosleep(&ts, 0); me->sleeping = 0; }
     else sched_yield();
 }
 // One yield SVC of the calling thread (me may be NULL); regs = the guest registers at the SVC.
@@ -1626,7 +1653,7 @@ void dm_guest_sleep_ns(int64_t ns) {
         while (guest_ns() < deadline) { struct timespec ts = {0, 1000000}; nanosleep(&ts, 0); }
         return;
     }
-    thr_t *me = pthread_getspecific(g_keythr); if (me) me->sleeping = 1;
+    thr_t *me = pthread_getspecific(g_keythr); if (me) { me->sleeping = 1; handoff_notify_unlocked(); }
     sleep_precise(now_ns() + (uint64_t)ns);
     if (me) me->sleeping = 0;
 }
@@ -1794,7 +1821,7 @@ static int svc_thread_impl(int num, uint64_t *regs) {
         else if (t == me) r = R_BUSY;
         else if (!t->started || t->exited || (act == 1) == (atomic_load(&t->pause_req) && !t->world)) r = R_BAD_STATE;   // not running yet or any more, paused twice, resumed without a pause (KThread::SetActivity)
         else if (act == 1) {
-            atomic_store(&t->pause_req, 1);
+            atomic_store(&t->pause_req, 1); handoff_notify();
             t->world = 0;   // the game's own pause takes the thread over from a stop of every thread under way (dm_guest_stop_all), whose end then leaves it paused
             int st = atomic_fetch_or(&t->svc_state, 2);
             // Set from what holds now, not left as an earlier pause had it: an SVC's exit clears it only on its slow path (thr_svc_leave), so after "paused inside an SVC,
