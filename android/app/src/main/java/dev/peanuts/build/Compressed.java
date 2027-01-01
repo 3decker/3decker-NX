@@ -114,7 +114,7 @@ public final class Compressed {
                     + " Get it again from your own copy, then build the game again." + (dlc ? LEAVE_OUT : "");
         if (!compressed && m.contains(DAMAGED) && whole == AS_MADE)
             return fileIn(message, "A game file") + " could not be opened, so " + game + " was not imported." + same + " The file is as it was made, so copying it again does not"
-                    + " help: the key that came with it is wrong, or the app reads this file wrongly. A new dump from your console brings the right key." + (dlc ? LEAVE_OUT : "");
+                    + " help: its key is wrong, or the app reads this file wrongly. Check your keys, or make a new dump from your console." + (dlc ? LEAVE_OUT : "");
         if (!compressed && m.contains(DAMAGED))
             return fileIn(message, "A game file") + " is damaged, so " + game + " was not imported." + same
                     + " Its contents do not match the checksums inside it, so it changed when it was copied or downloaded. Copy the file again, or dump it again from"

@@ -104,7 +104,8 @@ class WholePart(unittest.TestCase):
         for why, dlc in ((DLC, True), (BASE, False)):
             e = self.ends(why)
             self.assertIn('Its contents do not match the checksums inside it', e['0']['SCREEN'])   # nothing to compare: as before
-            self.assertIn('could not be opened, so Kart was not imported. Nothing was changed. The file is as it was made', e['1']['SCREEN'])
+            self.assertIn('could not be opened, so Kart was not imported. Nothing was changed. The file is as it was made, so copying it again does not help: its key is wrong, or the app reads this file'
+                          ' wrongly. Check your keys, or make a new dump from your console.', e['1']['SCREEN'])
             self.assertIn('is damaged or was changed, so Kart was not imported. Nothing was changed.', e['2']['SCREEN'])
             self.assertIn('Get it again from your own copy', e['2']['SCREEN'])
             for k in '012': self.assertEqual('leave only this DLC out' in e[k]['SCREEN'], dlc, (k, why))
@@ -121,7 +122,7 @@ class WholePart(unittest.TestCase):
             self.assertIn('does not match its checksum', text)
             self.assertIn('[end] failed (file_damaged):', text)
             self.assertIn('Its contents do not match the checksums inside it', text)   # the end's own words, as before
-            for w in ('as it was made', 'was changed, so', 'own copy', 'the key', 'Checking ', 'leave only this DLC out'): self.assertNotIn(w, text)
+            for w in ('as it was made', 'was changed, so', 'own copy', 'the key', 'its key', 'Check your keys', 'Checking ', 'leave only this DLC out'): self.assertNotIn(w, text)
 
     def test_a_stop_asks_nothing(self):
         e = self.ends(DLC)['stopped']
