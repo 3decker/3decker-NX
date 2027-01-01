@@ -42,9 +42,9 @@ final class FrameRateCaps {
 
     /** 3DECKER-NX: whether a saved frame limit starts the game's own code (Profile.fpsOwned); without a profile Game owned alone */
     static boolean owned(Profile p, int saved) { return p == null ? saved == GAME_OWNED : p.fpsOwned(saved); }
-    /** 3DECKER-NX: said beside a cap above the game's own rate in a game whose code plan for such caps may close it (fps_own_rate), null for every other game and cap */
+    /** 3DECKER-NX: said beside every cap that is not the game's own rate in a game whose code plan for such caps may close it (fps_own_rate), null for every other game and cap */
     static final String MAY_CLOSE = "In this game it may close during fights. If it does, choose the game's own rate.";
-    static String mayClose(Profile p, int saved) { return p != null && p.fpsOwnRate > 0 && limitAbove(saved, p.fpsOwnRate) ? MAY_CLOSE : null; }
+    static String mayClose(Profile p, int saved) { return p != null && p.fpsOwnRate > 0 && !p.fpsOwned(saved) ? MAY_CLOSE : null; }
 
     /** 3DECKER-NX: whether a saved frame limit runs above fps (saved 0 is 60; GAME_OWNED is no limit of ours) */
     static boolean limitAbove(int saved, int fps) { return saved != GAME_OWNED && (saved <= 0 ? 60 : saved) > fps; }

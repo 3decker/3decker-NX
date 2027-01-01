@@ -234,7 +234,7 @@ class OwnRate(unittest.TestCase):
         got = self.rows()
         self.assertGreater(len(got), 20)
         for t in STORM:
-            self.assertEqual(got[t], ['-2 own kept=-2', '20 plan restart kept=20', '30 own kept=30', '40 plan warns restart kept=40', '45 plan warns restart kept=45', '0 plan warns restart kept=0'], t)
+            self.assertEqual(got[t], ['-2 own kept=-2', '20 plan warns restart kept=20', '30 own kept=30', '40 plan warns restart kept=40', '45 plan warns restart kept=45', '0 plan warns restart kept=0'], t)
         for t in sorted(set(got) - set(STORM)):
             self.assertEqual([' '.join(w for w in c.split() if not w.startswith('kept=')) for c in got[t]], ['-2 own'] + [f'{v} plan restart' for v in (20, 30, 40, 45, 0)], t)
         self.assertEqual(sorted(p.parent.name for p in GAMES.glob('*/game.tsv') if rows(p.parent.name, 'fps_own_rate')), sorted(STORM))
