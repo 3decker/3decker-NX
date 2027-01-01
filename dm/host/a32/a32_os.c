@@ -37,6 +37,7 @@ int a32_os_init(a32_os *os, a32_rt *rt, uint32_t heap_max, uint32_t stack_size, 
 /* 3DECKER-NX: SetHeapSize and the host's taking of the heap region's top (a32_os_heap_take) */
 static pthread_mutex_t g_heap_mu = PTHREAD_MUTEX_INITIALIZER;
 
+int (*a32_os_heap_short)(a32_os *os, uint32_t want);   /* 3DECKER-NX */
 uint32_t a32_os_heap_take(a32_os *os, uint32_t size, uint32_t min, uint32_t *got) {
     uint32_t take = size > min ? size : min, at = 0;
     take = (take + 0x1FFFFFu) & ~0x1FFFFFu;
@@ -90,6 +91,7 @@ static void query(a32_os *os, uint32_t a, memory_info *mi) {
 /* GetInfo ids the OS layer answers (address-space layout); the rest go to the host */
 static int get_info(a32_os *os, uint32_t id, uint64_t *v) {
     uint64_t used = os->heap_size;
+    if (id == 4 || id == 5) os->heap_told = 1;   /* 3DECKER-NX: a32_os_heap_short */
     for (int i = 0; i < os->rt->n_mods; i++) used += os->rt->mods[i].size;
     switch (id) {
     case 2: *v = os->alias_lo; return 1;       case 3: *v = os->alias_size; return 1;
@@ -110,7 +112,8 @@ static int memory_svc(a32_os *os, a32_ctx *c, uint32_t num) {
     case 0x01:   /* SetHeapSize(size) -> r1 heap address */
         if (r[1] % 0x200000) { r[0] = R_INVALID_SIZE; return 1; }
         pthread_mutex_lock(&g_heap_mu);
-        if (r[1] > os->heap_max) { pthread_mutex_unlock(&g_heap_mu); r[0] = R_OUT_OF_MEMORY; return 1; }
+        /* 3DECKER-NX: the first heap does not fit: the region may still be moved to a larger range */
+        if (r[1] > os->heap_max && (os->heap_size || os->heap_told || !a32_os_heap_short || !a32_os_heap_short(os, r[1]) || r[1] > os->heap_max)) { pthread_mutex_unlock(&g_heap_mu); r[0] = R_OUT_OF_MEMORY; return 1; }
         if (r[1] > os->heap_size && a32_mem_commit(os->heap_lo + os->heap_size, r[1] - os->heap_size, PROT_READ | PROT_WRITE)) { pthread_mutex_unlock(&g_heap_mu); r[0] = R_OUT_OF_MEMORY; return 1; }
         if (r[1] < os->heap_size) {   /* shrinking: the memory goes back, zero when given again */
             void *at = (void *)(uintptr_t)(os->heap_lo + r[1]);

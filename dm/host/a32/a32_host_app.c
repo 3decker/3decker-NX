@@ -1038,17 +1038,17 @@ int a32_pack_is(const char *dir) {
     return yes;
 }
 
-/* 3DECKER-NX: some AYN Thors (dalvik.vm.heapsize 768m) have ART's region space at 1,536 MB, which does not fit at its usual 300 MB and lies where
+static int fit_on(void) { const char *ft = getenv("DM_A32_HEAP_FIT"); return ft && *ft && *ft != '0'; }
+static uint32_t g_heap_cap = 0x80000000u;   /* the most the heap region may have: a console's 2 GB, or DM_A32_HEAP_MB */
+/* 3DECKER-NX: for the games with DM_A32_HEAP_FIT: some AYN Thors (dalvik.vm.heapsize 768m) have ART's region space at 1,536 MB, which does not fit at its usual 300 MB and lies where
    that boot put it. In report 618 it is 0x75980000-0xd5980000 and leaves 887 MB as the largest free range. Its unused end (a32_mem_region_tail) is given back when that
    makes the largest range larger: 1,702 MB there. With the space at its usual place (1,024 MB at 300 MB, every other report) nothing larger comes of it and nothing is done.
-   For every 32-bit game while that range is below HEAP_ENOUGH, up to 1,856 MB for those with DM_A32_HEAP_FIT: Rune Factory 4 Special asks for 906 MB by a constant of its code
-   and that Thor had 902 (report 7819); a vivo with a space of 2,304 MB had 194 MB left, and Ni no Kuni did not start (report 6221).
    1: the sentinel page was given back here */
 static int region_tail_early(void) {
-    const char *ft = getenv("DM_A32_HEAP_FIT"); uint32_t enough = ft && *ft && *ft != '0' ? 0x74000000u : HEAP_ENOUGH;
+    if (!fit_on()) return 0;
     a32_gap g[256 + 2]; uint32_t lo, hi, was, now; int n = a32_mem_gaps(g, 256);
     if (n && a32_mem_has_sentinel()) g[n++] = (a32_gap){A32_ART_SENTINEL, A32_ART_SENTINEL + (uint32_t)sysconf(_SC_PAGESIZE)};   /* given back in any case, below */
-    if (!n || (was = a32_mem_largest_joined(g, n)) >= enough) return 0;
+    if (!n || (was = a32_mem_largest_joined(g, n)) >= 0x74000000u) return 0;
     const char *why;
     if (!a32_mem_region_tail(A32_ART_KEEP, &lo, &hi, &why)) { LOG("a32: nothing taken from Android's region space: %s", why); return 0; }
     g[n++] = (a32_gap){lo, hi};
@@ -1056,6 +1056,48 @@ static int region_tail_early(void) {
     int joined = a32_mem_drop_sentinel();
     LOG("a32: the unused end of Android's region space given back (%#x-%#x, %u MB): the largest free range %u MB instead of %u MB", lo, hi, (hi - lo) >> 20, now >> 20, was >> 20);
     return joined;
+}
+/* 3DECKER-NX: for every other 32-bit game the same end is given back only when the game would stop without it: no range has room for the smallest heap region at the start (report
+   6221, Ni no Kuni on a vivo with a region space of 2,304 MB: 194 MB left), or its first SetHeapSize is refused (heap_short; report 7819). A game that starts without it never gets
+   here. The runtime is not told, so a Java heap past A32_ART_KEEP in the game's process would be a crash: the line below is there to be looked for then */
+static int tail_back(uint32_t want) {
+    a32_gap g[256 + 1]; uint32_t lo, hi, was, now; int n = a32_mem_gaps(g, 256); const char *why;
+    if (!n) return 0;
+    was = a32_mem_largest_joined(g, n);
+    if (!a32_mem_region_tail(A32_ART_KEEP, &lo, &hi, &why)) { LOG("a32: nothing taken from Android's region space: %s", why); return 0; }
+    g[n++] = (a32_gap){lo, hi};
+    if ((now = a32_mem_largest_joined(g, n)) <= was || now < want + 0x200000u) {   /* 2 MB: the region's alignment */
+        LOG("a32: nothing taken from Android's region space: the largest free range would be %u MB and the game needs %u MB", now >> 20, want >> 20); return 0; }
+    if (!a32_mem_give_back(lo, hi)) { LOG("[RED] a32: the end of Android's region space could not be given back (errno %d)", errno); return 0; }
+    LOG("a32: the game would stop without it: the unused end of Android's region space given back (%#x-%#x, %u MB): the largest free range %u MB instead of %u MB", lo, hi,
+        (hi - lo) >> 20, now >> 20, was >> 20);
+    return 1;
+}
+/* a32_os_heap_short. Rune Factory 4 Special asks for 906 MB by a constant of its code and an AYN Thor had 902 in one piece: the region goes to the range the end of the region space
+   makes larger. The new one is reserved before the old one is given back, so a failure leaves all as it was */
+static int heap_short(a32_os *os, uint32_t want) {
+    if (fit_on() || want > g_heap_cap || !tail_back(want)) return 0;
+    a32_gap g[256]; int n = a32_mem_gaps(g, 256); if (!n) return 0;
+    uint32_t lo = (g[0].lo + 0x1FFFFFu) & ~0x1FFFFFu, size = g[0].hi > lo ? (g[0].hi - lo) & ~0x1FFFFFu : 0, at = 0;
+    if (size > g_heap_cap) size = g_heap_cap;
+    for (; size >= want && !(at = a32_mem_reserve(size, 0x200000)); size -= 0x200000u) {}
+    if (!at) { LOG("[RED] a32: the heap region could not be moved to the larger range"); return 0; }
+    LOG("a32: the heap region moved for the game's first heap of %u MB: %#x+%u MB instead of %#x+%u MB", want >> 20, at, size >> 20, os->heap_lo, os->heap_max >> 20);
+    a32_mem_give_back(os->heap_lo, os->heap_lo + os->heap_max);
+    os->heap_lo = at; os->heap_max = g_heap_region = size;
+    return 1;
+}
+/* The heap, stack and alias regions: the heap's size, 0 when there is no room. 3DECKER-NX: from the largest free range's size down in 2 MB steps (32 MB steps before: an AYN Thor's
+   1,549 MB range gave a 1,536 MB region, 1,546 MB now), and once more with the end of the region space when not even the smallest region fits */
+static uint32_t heap_place(void) {
+    for (int again = 0; again < 2; again++) {
+        if (again && (fit_on() || !tail_back(0x18000000u))) break;
+        a32_gap g[256]; int n = a32_mem_gaps(g, 256); uint32_t top = g_heap_cap;
+        if (n) { uint32_t lo = (g[0].lo + 0x1FFFFFu) & ~0x1FFFFFu, fit = g[0].hi > lo ? (g[0].hi - lo) & ~0x1FFFFFu : 0; if (fit && fit < top) top = fit; }
+        for (uint32_t heap = top; heap >= 0x18000000u; heap -= 0x200000u)
+            if (!a32_os_init(&g_os, &g_rt, heap, A32_STACK_REGION, A32_ALIAS_REGION)) return heap;
+    }
+    return 0;
 }
 /* 3DECKER-NX: the runtime's sentinel page is given back after the two blocks below are reserved. Where the piece behind it (325 MB) is the smallest range with room for the 16 MB,
    they went right behind the page and cut the largest range in two for good (reports 3376, 3377: 906 MB instead of 1,230 MB). The page is given back before them only when the
@@ -1139,13 +1181,11 @@ void a32_app_preload(const char *dir, const char **names, int n) {
     /* The largest that fits, up to the 2 GB a 32-bit game's heap region has on a console: a game sizes its heaps by what GetInfo says it has (Pikmin 3 Deluxe asks 0x60900000
        + 0x3400000; Luigi's Mansion 2 HD all of it, and needs more than 1,664 MB for the clips of its guide) */
     /* 3DECKER-NX: DM_A32_HEAP_MB=<MB> caps it for a test, so a phone with room for 2 GB starts as one with less does (an AYN Thor's 1,548 MB: reports 260, 263, 266) */
-    uint32_t heap_top = 0x80000000u; const char *cap = getenv("DM_A32_HEAP_MB");
-    if (cap && atoi(cap) >= 0x180 && atoi(cap) < 0x800) { heap_top = ((uint32_t)atoi(cap) << 20) & ~0x1FFFFFu; LOG("a32: heap region at most %u MB (DM_A32_HEAP_MB)", heap_top >> 20); }
-    /* 3DECKER-NX: from the largest free range's size down in 2 MB steps (32 MB steps before: an AYN Thor's 1,549 MB range gave a 1,536 MB region, 1,546 MB now) */
-    { a32_gap g1[256]; int n1 = a32_mem_gaps(g1, 256);
-        if (n1) { uint32_t lo = (g1[0].lo + 0x1FFFFFu) & ~0x1FFFFFu, fit = g1[0].hi > lo ? (g1[0].hi - lo) & ~0x1FFFFFu : 0; if (fit && fit < heap_top) heap_top = fit; } }
-    for (uint32_t heap = heap_top; heap >= 0x18000000u; heap -= 0x200000u)
-        if (!a32_os_init(&g_os, &g_rt, heap, A32_STACK_REGION, A32_ALIAS_REGION)) {
+    const char *cap = getenv("DM_A32_HEAP_MB");
+    if (cap && atoi(cap) >= 0x180 && atoi(cap) < 0x800) { g_heap_cap = ((uint32_t)atoi(cap) << 20) & ~0x1FFFFFu; LOG("a32: heap region at most %u MB (DM_A32_HEAP_MB)", g_heap_cap >> 20); }
+    a32_os_heap_short = heap_short;
+    { uint32_t heap = heap_place();
+        if (heap) {
             g_heap_region = heap;
             locks_install();
             cheats_regions();
@@ -1157,6 +1197,7 @@ void a32_app_preload(const char *dir, const char **names, int n) {
             too_short_stop();
             return;
         }
+    }
     die("a32: no room below 4 GB for the heap");
 }
 

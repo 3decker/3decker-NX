@@ -44,41 +44,75 @@ static void after(const char *what, const char *maps, uint32_t was, uint32_t now
     snprintf(t, sizeof t, "%s, heap region with the page after the blocks", what); is(t, boot(g, n, 0, 64 * MB, &s), was);
     snprintf(t, sizeof t, "%s, with the page before them", what); is(t, boot(g, n, 1, 64 * MB, &s), now);
 }
-// region_tail_early of a32_host_app.c itself, on a phone made of g_maps: what it gives back is added to the free ranges
-static a32_gap g_free[64]; static int g_nfree, g_sentinel, g_touched; static uint32_t g_space_lo, g_space_hi;
-int a32_mem_gaps(a32_gap *g, int max) { int n = g_nfree < max ? g_nfree : max; memcpy(g, g_free, (size_t)n * sizeof *g); return n; }
+// What a32_host_app.c itself does (region_tail_early, heap_place, heap_short), on a phone made of g_free: what it gives back is added, what it reserves is taken away
+static a32_gap g_free[300]; static int g_nfree, g_sentinel, g_touched, g_given; static uint32_t g_space_lo, g_space_hi;
+typedef struct a32_os { uint32_t heap_lo, heap_max; } a32_os;
+static a32_os g_os; static uint32_t g_heap_region; static int g_rt;
+static int by_size(const void *a, const void *b) { const a32_gap *x = a, *y = b; uint32_t p = x->hi - x->lo, q = y->hi - y->lo; return (p < q) - (p > q); }
+static void join(void) {
+    int k = 0, n = g_nfree; if (!n) return;
+    qsort(g_free, (size_t)n, sizeof *g_free, by_lo);
+    for (int i = 1; i < n; i++) if (g_free[i].lo <= g_free[k].hi) { if (g_free[i].hi > g_free[k].hi) g_free[k].hi = g_free[i].hi; } else g_free[++k] = g_free[i];
+    g_nfree = k + 1; qsort(g_free, (size_t)g_nfree, sizeof *g_free, by_size);
+}
+int a32_mem_gaps(a32_gap *g, int max) { join(); int n = g_nfree < max ? g_nfree : max; memcpy(g, g_free, (size_t)n * sizeof *g); return n; }
 int a32_mem_has_sentinel(void) { return g_sentinel; }
 int a32_mem_region_tail(uint32_t keep, uint32_t *lo, uint32_t *hi, const char **why) {
-    if (!g_space_hi || g_space_hi - g_space_lo < keep + 64 * MB || g_touched) { *why = "test"; return 0; }
+    *why = "test";
+    if (!g_space_hi || g_space_hi - g_space_lo < keep + 64 * MB || g_touched) return 0;
     *lo = g_space_lo + keep; *hi = g_space_hi; return 1;
 }
-int a32_mem_give_back(uint32_t lo, uint32_t hi) { g_free[g_nfree++] = (a32_gap){lo, hi}; return 1; }
-int a32_mem_drop_sentinel(void) { int s = g_sentinel; if (s) g_free[g_nfree++] = k_page; g_sentinel = 0; return s; }
+int a32_mem_give_back(uint32_t lo, uint32_t hi) {
+    if (hi == g_space_hi) { g_given = 1; g_space_hi = lo; }
+    g_free[g_nfree++] = (a32_gap){lo, hi}; join(); return 1;
+}
+int a32_mem_drop_sentinel(void) { int s = g_sentinel; if (s) a32_mem_give_back(k_page.lo, k_page.hi); g_sentinel = 0; return s; }
+uint32_t a32_mem_reserve(uint32_t size, uint32_t align) {
+    join();
+    for (int i = g_nfree - 1; i >= 0; i--) {
+        uint64_t a = ((uint64_t)g_free[i].lo + align - 1) & ~(uint64_t)(align - 1); uint32_t end = (uint32_t)a + size, hi = g_free[i].hi;
+        if (a + size > hi) continue;
+        g_free[i].hi = (uint32_t)a; if (end < hi) g_free[g_nfree++] = (a32_gap){end, hi};
+        if (g_free[i].lo == g_free[i].hi) g_free[i] = g_free[--g_nfree];
+        join(); return (uint32_t)a;
+    }
+    return 0;
+}
+static int a32_os_init(a32_os *os, int *rt, uint32_t heap, uint32_t stack, uint32_t alias) {
+    a32_gap keep[300]; int n = (join(), g_nfree); memcpy(keep, g_free, sizeof keep); (void)rt;
+    os->heap_max = heap;
+    if ((os->heap_lo = a32_mem_reserve(heap, 0x200000)) && a32_mem_reserve(stack, 0x200000) && a32_mem_reserve(alias, 0x200000) && a32_mem_reserve(0x100000, 0x10000)) return 0;
+    memcpy(g_free, keep, sizeof keep); g_nfree = n; return -1;
+}
 static long page_size(int n) { (void)n; return 0x1000; }
 #define sysconf page_size
 #define _SC_PAGESIZE 0
+#define errno 0
 static int g_quiet;
 #define LOG(...) (g_quiet ? 0 : (printf("  "), printf(__VA_ARGS__), printf("\n")))
 #include "a32_tail_body.h"   // cut from a32_host_app.c by the Makefile
 static void phone(const char *maps) {
-    g_nfree = gaps(maps, g_free); g_sentinel = strstr(maps, "Sentinel") != NULL; g_touched = 0; g_space_lo = g_space_hi = 0;
+    g_nfree = gaps(maps, g_free); g_sentinel = strstr(maps, "Sentinel") != NULL; g_touched = g_given = 0; g_space_lo = g_space_hi = 0; g_os = (a32_os){0, 0}; g_heap_cap = 0x80000000u;
     for (const char *l = maps; l && *l; l = strchr(l, '\n') ? strchr(l, '\n') + 1 : NULL) {
         const char *e = strchr(l, '\n'), *r = strstr(l, "region space"); unsigned lo, hi;
         if (r && e && r < e && sscanf(l, "%x-%x", &lo, &hi) == 2) { g_space_lo = lo; g_space_hi = hi; }
     }
 }
-// fit: the profile's DM_A32_HEAP_FIT. The heap region a start would have then
-static uint32_t started(const char *maps, const char *fit, int touched, int *given) {
-    uint32_t s; if (fit) setenv("DM_A32_HEAP_FIT", fit, 1); else unsetenv("DM_A32_HEAP_FIT");
-    phone(maps); g_touched = touched; int n = g_nfree; region_tail_early(); *given = g_nfree > n;
-    a32_gap g[64]; n = g_nfree; memcpy(g, g_free, sizeof g);
-    if (!g_sentinel) { qsort(g, (size_t)n, sizeof *g, by_lo); int k = 0; for (int i = 1; i < n; i++) if (g[i].lo <= g[k].hi) { if (g[i].hi > g[k].hi) g[k].hi = g[i].hi; } else g[++k] = g[i]; n = k + 1; }
-    return boot(g, n, 0, 74 * MB, &s);   // k_page once more is harmless: it is joined
+// A start as a32_app_preload does it (fit: the profile's DM_A32_HEAP_FIT), then the game's first SetHeapSize of want bytes as a32_os.c serves it (0: none). The heap region's size
+static uint32_t start(const char *maps, const char *fit, int touched, uint32_t want) {
+    if (fit) setenv("DM_A32_HEAP_FIT", fit, 1); else unsetenv("DM_A32_HEAP_FIT");
+    phone(maps); g_touched = touched; region_tail_early();
+    if (!a32_mem_reserve(0x10000, 0x10000) || !a32_mem_reserve(0x1000000, 0x10000)) return 0;
+    a32_mem_drop_sentinel();
+    if (!a32_mem_reserve(74 * MB, 0x200000) || !(g_heap_region = heap_place())) return 0;
+    a32_mem_reserve(9 * MB, 0x10000);   // the main thread's stack
+    if (want > g_os.heap_max) heap_short(&g_os, want);
+    return g_os.heap_max;
 }
-static void tail(const char *what, const char *maps, const char *fit, int touched, uint32_t mb, int want) {
-    int given; char t[200]; uint32_t heap = started(maps, fit, touched, &given);
-    snprintf(t, sizeof t, "%s, DM_A32_HEAP_FIT %s: heap region", what, fit ? fit : "not set"); is(t, heap, mb);
-    fails += given != want; printf("%s %s: the end of the region space %s\n", given == want ? "ok" : "FAIL", what, given ? "given back" : "left alone");
+static void tail(const char *what, const char *maps, const char *fit, int touched, uint32_t want, uint32_t mb, int given) {
+    char t[200]; uint32_t heap = start(maps, fit, touched, want * MB);
+    snprintf(t, sizeof t, "%s, DM_A32_HEAP_FIT %s, a game that asks %u MB: heap region", what, fit ? fit : "not set", want); is(t, heap, mb);
+    fails += g_given != given; printf("%s %s: the end of the region space %s\n", g_given == given ? "ok" : "FAIL", what, g_given ? "given back" : "left alone");
 }
 // Report 7819, Rune Factory 4 Special on an AYN Thor: its SetHeapSize is 906 MB, a constant of its code
 static const char k_7819[] = "00010000-38013000 rw-p 00000000 00:00 0\n70635000-76880000 rw-p 00000000 00:00 0\n"
@@ -89,15 +123,15 @@ static const char k_6221[] = "02010000-0fea0000 rw-p 00000000 00:00 0\n18000000-
 // Report 2201 and most AYN Thors: the space at 300 MB, nothing larger comes of it
 static const char k_2201[] = "12c00000-52c00000 rw-p 00000000 00:00 0 [anon:dalvik-main space (region space)]\n6f925000-9db69000 rw-p 00000000 00:00 0\n"
     "ebad6000-ebad7000 ---p 00000000 00:00 0 [anon:Sentinel fault page]\n";
-// A phone with 1,720 MB in one piece: enough for every game that does not ask for more by its profile
-static const char k_1720[] = "01000000-0d800000 rw-p 00000000 00:00 0\n20000000-80000000 rw-p 00000000 00:00 0 [anon:dalvik-main space (region space)]\n"
-    "80000000-94000000 rw-p 00000000 00:00 0\nebad6000-ebad7000 ---p 00000000 00:00 0 [anon:Sentinel fault page]\n";
 static void tails(void) {
-    tail("7819", k_7819, NULL, 0, 1684, 1); tail("7819", k_7819, "1", 0, 1684, 1);
-    tail("7819, a page in use there", k_7819, NULL, 1, 900, 0);
-    tail("6221", k_6221, NULL, 0, 1792, 1);
-    tail("2201", k_2201, NULL, 0, 1570, 0); tail("2201", k_2201, "1", 0, 1570, 0);
-    tail("1,720 MB", k_1720, NULL, 0, 1726, 0);
+    tail("7819", k_7819, NULL, 0, 906, 1360, 1);
+    tail("7819, a game that fits", k_7819, NULL, 0, 900, 900, 0);          // one that starts today: nothing is given back
+    tail("7819, a game that takes what there is", k_7819, NULL, 0, 0, 900, 0);
+    tail("7819, more than there would be", k_7819, NULL, 0, 1400, 900, 0);  // it would stop all the same
+    tail("7819, a page in use there", k_7819, NULL, 1, 906, 900, 0);
+    tail("7819", k_7819, "1", 0, 906, 1684, 1);                            // the option: at the start, as before
+    tail("6221", k_6221, NULL, 0, 0, 1792, 1);
+    tail("2201", k_2201, NULL, 0, 1824, 1570, 0); tail("2201", k_2201, "1", 0, 1824, 1570, 0);
 }
 static uint32_t g_rnd = 1;
 static uint32_t R(uint32_t m) { g_rnd = g_rnd * 1664525u + 1013904223u; return (g_rnd >> 8) % m; }
@@ -124,23 +158,26 @@ static void random_layouts(void) {
     }
     fails += bad || !early; printf("%s random layouts: the page first in %u, a larger heap region in %u, worse in %u\n", bad || !early ? "FAIL" : "ok", early, gain, bad);
 }
-// Random layouts with a region space: a game without the option never gets a smaller heap region by it, no start that worked stops, and nothing is done from 1,696 MB up
+// Random layouts and games: whoever starts today (its first heap fits, or it asks for none) has no page given back and the region it had; whoever is refused is served or is left as it was
 static void random_tails(void) {
-    uint32_t done = 0, bad = 0, high = 0;
+    uint32_t today = 0, saved = 0, stops = 0, bad = 0;
     for (int i = 0; i < 200000; i++) {
-        char m[1024] = ""; size_t at = 0; uint32_t a = 0x01000000 + R(900) * MB, space = (1024 + 512 * R(3)) * MB; int given, none;
+        char m[1024] = ""; size_t at = 0; uint32_t a = 0x01000000 + R(900) * MB, space = (1024 + 512 * R(3)) * MB;
         for (int k = 0, big = (int)R(3); k < 3; k++) {
             uint32_t len = k == big ? space : (1 + R(600)) * MB; if (a + len < a || a + len > k_page.lo) break;
             at += (size_t)snprintf(m + at, sizeof m - at, "%08x-%08x rw-p 00000000 00:00 0%s\n", a, a + len, k == big ? " [anon:dalvik-main space (region space)]" : ""); a += len + R(900) * MB; if (a >= k_page.lo) break;
         }
         snprintf(m + at, sizeof m - at, "ebad6000-ebad7000 ---p 00000000 00:00 0 [anon:Sentinel fault page]\n");
         phone(m); if (!g_space_hi) continue;
-        a32_gap g[64]; int n = a32_mem_gaps(g, 63); g[n++] = k_page; uint32_t was = a32_mem_largest_joined(g, n);
-        uint32_t h1 = started(m, NULL, 0, &given), h0 = started(m, NULL, 1, &none);
-        done += given; high += given && was >= (uint32_t)HEAP_ENOUGH;
-        if (h1 < h0 && bad++ < 5) printf("  heap %u -> %u MB:\n%s", h0 >> 20, h1 >> 20, m);
+        uint32_t want = (R(4) ? 2 * R(900) : 0) * MB, was = start(m, NULL, 1, want), lo = g_os.heap_lo, now = start(m, NULL, 0, want);   // was: with the end in use, as without this code
+        int ok;
+        if (was && want <= was) { today++; ok = !g_given && now == was && g_os.heap_lo == lo; }
+        else if (now && want <= now) { saved++; ok = g_given; }
+        else { stops++; ok = !was || (now == was && !g_given); }   // refused as before, or no start at all without it
+        if (!ok && bad++ < 5) printf("  asks %u MB, heap %u -> %u MB, given %d:\n%s", want >> 20, was >> 20, now >> 20, g_given, m);
     }
-    fails += bad || high || !done; printf("%s random region spaces: given back in %u, a smaller heap region in %u, with enough before in %u\n", bad || high || !done ? "FAIL" : "ok", done, bad, high);
+    fails += bad || !today || !saved || !stops; printf("%s random region spaces: %u start as today with nothing given back, %u start now, %u stop as before, wrong in %u\n",
+        bad || !today || !saved || !stops ? "FAIL" : "ok", today, saved, stops, bad);
 }
 int main(void) {
     // reports 3376 and 3377, OnePlus PKG110 on Android 17: the log's mappings; a7ddc000-ab624000 stands for the smaller ones it does not list

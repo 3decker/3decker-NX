@@ -9,6 +9,7 @@ typedef struct a32_os {
     a32_rt *rt;
     uint32_t heap_lo, heap_max, heap_size;   /* heap region: reserved heap_max, committed heap_size (SetHeapSize) */
     uint32_t heap_taken;                     /* 3DECKER-NX: taken from the heap region's top for the host (a32_os_heap_take); heap_max is what is left */
+    uint32_t heap_told;                      /* 3DECKER-NX: the game has asked where the heap region is, or how large (GetInfo 4, 5): it cannot be moved any more */
     uint32_t stack_lo, stack_size;           /* stack region (MapMemory destinations) */
     uint32_t alias_lo, alias_size;
     uint32_t tlr_lo, tlr_next, tlr_end;      /* ThreadLocalRegion pool */
@@ -16,6 +17,9 @@ typedef struct a32_os {
     struct { uint32_t dst, src, size; } mapped[256];   /* MapMemory'd ranges (stack region) */
 } a32_os;
 
+/* 3DECKER-NX: asked before a game is told that its first heap does not fit (SetHeapSize, want bytes), while nothing of it is placed yet: no heap set and the region's place never told.
+   1: the region was moved (heap_lo, heap_max) and the game is served; 0: refused as before. Never called for a request that fits. NULL: none */
+extern int (*a32_os_heap_short)(a32_os *os, uint32_t want);
 int a32_os_init(a32_os *os, a32_rt *rt, uint32_t heap_max, uint32_t stack_size, uint32_t alias_size);
 /* serves svc #num from c's registers: 1 if served (results in c), 0 if neither the OS layer nor the host knows it */
 int a32_os_svc(a32_os *os, a32_ctx *c, uint32_t num);

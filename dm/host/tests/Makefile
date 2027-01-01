@@ -424,7 +424,7 @@ $(B)/t_load_lift: t_load_lift.c ../load_lift.h | $(B)
 run: $(B)/t_a32_join.ran   # 3DECKER-NX: the largest free range with ART's unused ranges given back
 $(B)/t_a32_join: t_a32_join.c ../a32/a32_mem.c ../a32/a32_mem.h ../a32/a32_host_app.c | $(B)
 	sed -n '/^static int by_lo/,/^}/p;/^a32_after a32_mem_after/,/^}/p;/^int a32_mem_sentinel_first/,/^}/p' ../a32/a32_mem.c > $(B)/a32_join_body.h
-	sed -n '/^enum { HEAP_ENOUGH/p;/^static int region_tail_early/,/^}/p' ../a32/a32_host_app.c > $(B)/a32_tail_body.h
+	sed -n '/^static int fit_on/p;/^static uint32_t g_heap_cap/p;/^static int region_tail_early/,/^}/p;/^static int tail_back/,/^}/p;/^static int heap_short/,/^}/p;/^static uint32_t heap_place/,/^}/p' ../a32/a32_host_app.c > $(B)/a32_tail_body.h
 	$(CLANG) -O1 -Wall -Wextra -Werror -I$(B) -o $@ t_a32_join.c
 run: $(B)/t_a32_where.ran   # 3DECKER-NX: DM_A32_WHERE's shares
 $(B)/t_a32_where: t_a32_where.c ../a32/a32_where.h ../a32/a32_host_app.c | $(B)
