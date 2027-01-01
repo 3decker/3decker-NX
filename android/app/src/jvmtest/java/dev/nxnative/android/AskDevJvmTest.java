@@ -8,6 +8,8 @@ public final class AskDevJvmTest {
         StringBuilder longDevice = new StringBuilder();
         for (int i = 0; i < 300; i++) longDevice.append('d');
         System.out.println("device\t" + AskDev.sendBody("other", "en", "abc", longDevice.toString(), null).contains("\"device\":\"" + longDevice.substring(0, AskDev.DEVICE_MAX) + "\""));
+        for (String[] s : new String[][] {{"Phone X\nAdreno 750", "es"}, {longDevice.toString(), ""}})   // the window's text and the request with the same things
+            System.out.println("sent" + s[1] + "\t" + AskDev.about(s[0], "Idioma", s[1]).replace("\n", "|") + "\t" + AskDev.sendBody("start", s[1], "abc", s[0], "l"));
         StringBuilder longQ = new StringBuilder();
         for (int i = 0; i < 2001; i++) longQ.append('q');
         System.out.println("missing\t" + AskDev.missing(null, "hola") + "|" + AskDev.missing("start", " hi ") + "|" + AskDev.missing("start", longQ.toString()) + "|" + AskDev.missing("start", "hola"));
