@@ -36,19 +36,19 @@ public final class ResScale {
             "0100F7B002340000",  // FIFA 18 (#5466 #6481)
             "0100216014472000",  // FIFA 22 (#3432 #5370 #6332)
             "0100544020572000",  // Atelier Yumia (#2950 #4418 #5571)
-            "0100ABF008968000",  // Pokemon Sword (#2347)
+            "0100ABF008968000",  // Pokemon Sword (#2347: deduced, the same)
             "01008DB008C2C000",  // Pokemon Shield (#2586 #4661)
             "01004D300C5AE000",  // Kirby and the Forgotten Land (#905 #7333)
             "0100A8E016236000",  // Kirby's Dream Buffet (#3743)
-            "01007E3006DDA000",  // Kirby Star Allies (#8191)
+            "01007E3006DDA000",  // Kirby Star Allies (#8191: deduced, one report with no count by rule)
             "01005EA01C0FC000",  // SONIC X SHADOW GENERATIONS (#8181)
             "0100111004460000",  // SONIC FORCES (#3719)
             "01004A4010FEA000",  // Bayonetta 3 (#6938 #7953)
             "01003AE01AA76000",  // Fate/Samurai Remnant (#1272 #4280)
             "01004A600EC0A000",  // Immortals Fenyx Rising (#1071 #1104)
-            "0100965017338000",  // Super Mario Party Jamboree (#3010)
+            "0100965017338000",  // Super Mario Party Jamboree (#3010: deduced, the same)
             "010036B0034E4000",  // Super Mario Party (#7379)
-            "0100A00019DE0000",  // Hades II (#1484)
+            "0100A00019DE0000",  // Hades II (#1484: deduced from one short run, no count by rule)
             "01001C8016B4E000"));                     // EA SPORTS FIFA 23
     /** The Mali engine scales those targets always, but in these a compute shader writes them each frame and they stayed at the game's size (#2975, #3003) */
     private static final java.util.Set<String> UNSCALED_MALI = new java.util.HashSet<>(java.util.Arrays.asList(
