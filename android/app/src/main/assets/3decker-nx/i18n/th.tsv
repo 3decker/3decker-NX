@@ -7975,3 +7975,175 @@ From {}, your folder. In {}.	จาก {} โฟลเดอร์ของค�
 From {}, your file	จาก {} ไฟล์ของคุณ
 From {}, your file.	จาก {} ไฟล์ของคุณ
 From {}, your file. In {}.	จาก {} ไฟล์ของคุณ ใน {}
+This layout cannot be used: {}.	ใช้การจัดวางนี้ไม่ได้: {}
+its screens are not a list of screens	ข้อมูลหน้าจอไม่ใช่รายการหน้าจอ
+a screen has no size ({})	มีหน้าจอที่ไม่มีขนาด ({})
+screen {} has no controls	หน้าจอ {} ไม่มีปุ่มควบคุม
+a colour is not a colour ({})	มีสีที่ไม่ถูกต้อง ({})
+a colour is for a control it does not have ({})	มีสีสำหรับปุ่มที่ไม่มีอยู่ ({})
+the opacity is outside 10 to 100 %	ความทึบอยู่นอกช่วง 10 ถึง 100 %
+the overall size is outside 60 to 150 %	ขนาดโดยรวมอยู่นอกช่วง 60 ถึง 150 %
+button {} presses a button the Switch does not have ({})	ปุ่ม {} กดปุ่มที่ Switch ไม่มี ({})
+button {}'s macro does not have 1 to {} steps	มาโครของปุ่ม {} ไม่ได้มี 1 ถึง {} ขั้น
+button {}'s macro has a step that presses nothing	มาโครของปุ่ม {} มีขั้นที่ไม่กดอะไร
+button {}'s macro holds a step outside {} to {} ms	มาโครของปุ่ม {} กดค้างนอกช่วง {} ถึง {} ms
+button {}'s macro has a pause outside 0 to {} ms	มาโครของปุ่ม {} มีช่วงพักนอก 0 ถึง {} ms
+screen {} has something that is not a control	หน้าจอ {} มีสิ่งที่ไม่ใช่ปุ่มควบคุม
+it has a control this version does not know ({})	มีปุ่มควบคุมที่เวอร์ชันนี้ไม่รู้จัก ({})
+control {} is there twice on one screen	ปุ่มควบคุม {} มีซ้ำสองครั้งในหน้าจอเดียว
+control {} is of the wrong kind	ปุ่มควบคุม {} เป็นชนิดที่ผิด
+control {} is placed outside the screen	ปุ่มควบคุม {} อยู่นอกหน้าจอ
+control {} has a size outside 0.5 to 4.0	ขนาดของปุ่มควบคุม {} อยู่นอกช่วง 0.5 ถึง 4.0
+control {} is neither shown nor hidden	ปุ่มควบคุม {} ไม่ได้ระบุว่าแสดงหรือซ่อน
+button {} presses nothing	ปุ่ม {} ไม่กดอะไร
+button {} counts its turbo over a time outside 1 to {} seconds	เทอร์โบของปุ่ม {} นับเวลานอกช่วง 1 ถึง {} วินาที
+button {} has a turbo outside 0 to {} presses a second	เทอร์โบของปุ่ม {} อยู่นอกช่วง 0 ถึง {} ครั้งต่อวินาที
+button {} neither stays on after a tap nor does not	ปุ่ม {} ไม่ได้ระบุว่าแตะแล้วค้างหรือไม่
+stick {} has a mode it cannot have ({})	สติ๊ก {} มีโหมดที่ใช้ไม่ได้ ({})
+control {} has a colour that is not a colour ({})	ปุ่มควบคุม {} มีสีที่ไม่ถูกต้อง ({})
+control {} has an opacity outside 10 to 100 %	ความทึบของปุ่มควบคุม {} อยู่นอกช่วง 10 ถึง 100 %
+screen {} has more than {} controls	หน้าจอ {} มีปุ่มควบคุมมากกว่า {} ปุ่ม
+its picture places are not a list of screens	ตำแหน่งภาพไม่ใช่รายการหน้าจอ
+the picture's place on screen {} is not one	ตำแหน่งภาพบนหน้าจอ {} ไม่ถูกต้อง
+the picture's place on screen {} is outside the screen	ตำแหน่งภาพบนหน้าจอ {} อยู่นอกหน้าจอ
+a picture that fills no control ({})	ภาพที่ไม่ตรงกับปุ่มควบคุมใด ({})
+{} pictures that fill no control	ภาพ {} ภาพที่ไม่ตรงกับปุ่มควบคุมใด
+its other profiles ({})	โปรไฟล์อื่นของไฟล์ ({})
+1 game's own layout (by PlayStation 2 serial)	การจัดวางเฉพาะของ 1 เกม (ตามหมายเลข PlayStation 2)
+{} games' own layouts (by PlayStation 2 serial)	การจัดวางเฉพาะของ {} เกม (ตามหมายเลข PlayStation 2)
+{} more named layouts of a game ({} are kept)	การจัดวางที่มีชื่อของเกมอีก {} แบบ (เก็บไว้ {} แบบ)
+tap to hold on {}	แตะเพื่อกดค้างที่ {}
+rapid fire on {}	ยิงรัวที่ {}
+not removed ({})	ไม่ได้ลบ ({})
+not removed (a build of the game uses them now, or they cannot be locked): {}	ไม่ได้ลบ (การเตรียมเกมกำลังใช้อยู่ หรือล็อกไม่ได้): {}
+not all of {} could be removed: {}	ลบ {} ได้ไม่หมด: {}
+not all of {} could be deleted: {}	ลบ {} ได้ไม่หมด: {}
+not deleted ({}): {}	ไม่ได้ลบ ({}): {}
+the empty folder {} stays	โฟลเดอร์ว่าง {} ยังอยู่
+a copy that is being written now	สำเนาที่กำลังเขียนอยู่
+a copy that is being written now: {}	สำเนาที่กำลังเขียนอยู่: {}
+cannot resolve {}	หาตำแหน่ง {} ไม่พบ
+an app folder itself	เป็นโฟลเดอร์ของแอปเอง
+an app folder itself: {}	เป็นโฟลเดอร์ของแอปเอง: {}
+outside the app's folders	อยู่นอกโฟลเดอร์ของแอป
+outside the app's folders: {}	อยู่นอกโฟลเดอร์ของแอป: {}
+a save folder cannot be resolved: {}	หาโฟลเดอร์เซฟไม่พบ: {}
+a save	เป็นเซฟ
+a save: {}	เป็นเซฟ: {}
+holds a save	มีเซฟอยู่ข้างใน
+holds a save: {}	มีเซฟอยู่ข้างใน: {}
+beside a save, named after it	อยู่ข้างเซฟและใช้ชื่อเดียวกัน
+beside a save, named after it: {}	อยู่ข้างเซฟและใช้ชื่อเดียวกัน: {}
+the update picked on the game page ({})	อัปเดตที่เลือกไว้ในหน้าเกม ({})
+the update the .nup has ({})	อัปเดตที่อยู่ใน .nup ({})
+an update as new as the one the .nup has ({}; {} is {})	อัปเดตที่ใหม่เท่ากับใน .nup ({}; {} คือ {})
+{} of the DLC the .nup has	DLC {} รายการที่อยู่ใน .nup
+{} of the DLC the .nup has ({})	DLC {} รายการที่อยู่ใน .nup ({})
+the base game ({})	ตัวเกมหลัก ({})
+update {} ({})	อัปเดต {} ({})
+no update	ไม่มีอัปเดต
+no DLC	ไม่มี DLC
+it is not a build kit	ไม่ใช่ชุดเตรียมเกม
+it is not a build kit of a format this app knows	ไม่ใช่ชุดเตรียมเกมในรูปแบบที่แอปนี้รู้จัก
+its {} is too large	{} ใหญ่เกินไป
+its {} is too large, or it unpacks to more than {} MB	{} ใหญ่เกินไป หรือแตกไฟล์แล้วเกิน {} MB
+it unpacks to more than {} MB	แตกไฟล์แล้วเกิน {} MB
+this app version has no game {}	แอปเวอร์ชันนี้ไม่มีเกม {}
+this app version has no game {}, and the kit has no index row that adds it	แอปเวอร์ชันนี้ไม่มีเกม {} และชุดนี้ไม่มีแถวดัชนีที่เพิ่มเกมนี้
+it holds code ({})	มีโค้ดอยู่ ({})
+it holds code ({}). An unsigned kit may hold only data: code comes only with an app update	มีโค้ดอยู่ ({}) ชุดที่ไม่ได้ลงนามมีได้แค่ข้อมูล โค้ดมากับการอัปเดตแอปเท่านั้น
+it holds {} twice	มี {} ซ้ำสองครั้ง
+it holds a file of another game ({})	มีไฟล์ของเกมอื่น ({})
+it holds a file outside its folder ({})	มีไฟล์นอกโฟลเดอร์ของชุด ({})
+it holds a file that is not its game's ({})	มีไฟล์ที่ไม่ใช่ของเกมนี้ ({})
+it holds no game.tsv of {}	ไม่มี game.tsv ของ {}
+its game.tsv has a row that is not a key and its values (line {})	game.tsv มีแถวที่ไม่ใช่คีย์และค่า (บรรทัด {})
+its game.tsv is of another game ({})	game.tsv เป็นของเกมอื่น ({})
+its index row is of another game ({})	แถวดัชนีเป็นของเกมอื่น ({})
+it cannot add {}: {}	เพิ่ม {} ไม่ได้: {}
+this app cannot read its index row	แอปนี้อ่านแถวดัชนีไม่ได้
+its build kit index row is of another app build ({} columns, this app's rows have {})	แถวดัชนีเป็นของแอปเวอร์ชันอื่น ({} คอลัมน์ ของแอปนี้มี {})
+its profile has code (patches.py), which comes only with an app update, never with a build kit	โปรไฟล์มีโค้ด (patches.py) ซึ่งมากับการอัปเดตแอปเท่านั้น ไม่มากับชุดเตรียมเกม
+its index row has {} rows, which write into the game's code: only a signed kit may bring them	แถวดัชนีมีแถว {} ซึ่งเขียนลงโค้ดของเกม มีได้เฉพาะชุดที่ลงนามแล้ว
+its index row has an option with code words (option_patch {}): only a signed kit may bring them	แถวดัชนีมีตัวเลือกที่มีโค้ด (option_patch {}) มีได้เฉพาะชุดที่ลงนามแล้ว
+it lacks the app's patches.tsv	ไม่มี patches.tsv ของแอป
+its {} is not the app's own	{} ไม่ใช่ของแอป
+it adds {}	เพิ่ม {}
+it comes from an unsigned build kit, and Allow unsigned build kits is off (Settings › App › Build kits)	มาจากชุดที่ไม่ได้ลงนาม และอนุญาตชุดเตรียมเกมที่ไม่ได้ลงนาม ปิดอยู่ (การตั้งค่า › แอป › ชุดเตรียมเกม)
+its unsigned build kit cannot add it: {}	ชุดที่ไม่ได้ลงนามเพิ่มเกมนี้ไม่ได้: {}
+it is not a mod kit	ไม่ใช่ชุดม็อด
+it is not a zip this app reads	ไม่ใช่ zip ที่แอปนี้อ่านได้
+it holds more than its recipe ({})	มีมากกว่าสูตรของชุด ({})
+its kit.tsv is not of {}	kit.tsv ไม่ใช่ของ {}
+Failed while {}	ล้มเหลวขณะ{}
+{} percent	{} เปอร์เซ็นต์
+{}, tab	{} แท็บ
+{}, tab, selected	{} แท็บ เลือกอยู่
+Top screen	จอบน
+This handheld	เครื่องพกพานี้
+This tablet	แท็บเล็ตนี้
+This foldable	เครื่องพับนี้
+the game	เกม
+the companion	จอคู่หู
+Android's own screen	หน้าจอของ Android
+off while the game is on the TV	ปิดขณะเกมอยู่บนทีวี
+the companion beside the game, with a controller	จอคู่หูข้างเกม เมื่อใช้คอนโทรลเลอร์
+what Android sends it	สิ่งที่ Android ส่งไป
+{}. By touch: swipe in from the left edge, or the right edge for the quick menu, or Back	{} แบบสัมผัส: ปัดจากขอบซ้าย หรือขอบขวาสำหรับเมนูด่วน หรือกดกลับ
+{} and {} are one inside the other	{} กับ {} ซ้อนกันอยู่
+{} holds files already: nothing is written over	{} มีไฟล์อยู่แล้ว ไม่เขียนทับสิ่งใด
+the save in {} has an unfinished commit or restore: start the game once, which finishes it	เซฟใน {} มีการบันทึกหรือกู้คืนค้างอยู่ เปิดเกมหนึ่งครั้งเพื่อทำให้เสร็จ
+{} holds another save ({}): nothing is written over	{} มีเซฟอื่นอยู่ ({}) ไม่เขียนทับสิ่งใด
+nothing was copied into {}	ไม่ได้คัดลอกอะไรลงใน {}
+this phone	โทรศัพท์นี้
+this handheld	เครื่องพกพานี้
+this tablet	แท็บเล็ตนี้
+this foldable	เครื่องพับนี้
+checking the game files	ตรวจไฟล์เกม
+converting the game's code	แปลงโค้ดของเกม
+finding the shaders	หาเชเดอร์
+making shaders for this phone	สร้างเชเดอร์สำหรับโทรศัพท์นี้
+finishing up	ทำให้เสร็จ
+finishing graphics setup	ตั้งค่ากราฟิกให้เสร็จ
+building the game	เตรียมเกม
+importing the game files	นำเข้าไฟล์เกม
+Found: {}. These files must stay in their folders until the import is done.	พบ: {} ไฟล์เหล่านี้ต้องอยู่ในโฟลเดอร์เดิมจนกว่าการนำเข้าจะเสร็จ
+Left out, as there is no place for them here: {}.	ไม่ได้ใส่ เพราะที่นี่ไม่มีที่สำหรับ: {}
+Left out, as you chose on the game page: {}.	ไม่ได้ใส่ ตามที่คุณเลือกในหน้าเกม: {}
+· the split's kept progress and the translated shaders kept in the app's own storage with the pack inside it	· ความคืบหน้าการแบ่งที่เก็บไว้และเชเดอร์ที่แปลงแล้วในที่เก็บข้อมูลของแอป พร้อมแพ็กที่อยู่ข้างใน
+Kept: your dump ({}) and your saves. Saves are never deleted here.	เก็บไว้: ดัมพ์เกมของคุณ ({}) และเซฟของคุณ ที่นี่ไม่ลบเซฟเด็ดขาด
+Kept: your dump ({}) and your saves ({}). Saves are never deleted here.	เก็บไว้: ดัมพ์เกมของคุณ ({}) และเซฟของคุณ ({}) ที่นี่ไม่ลบเซฟเด็ดขาด
+Kept: your dump ({}) and your saves, and the pack ({}). Saves are never deleted here.	เก็บไว้: ดัมพ์เกมของคุณ ({}) เซฟของคุณ และแพ็ก ({}) ที่นี่ไม่ลบเซฟเด็ดขาด
+Kept: your dump ({}) and your saves ({}), and the pack ({}). Saves are never deleted here.	เก็บไว้: ดัมพ์เกมของคุณ ({}) เซฟของคุณ ({}) และแพ็ก ({}) ที่นี่ไม่ลบเซฟเด็ดขาด
+This makes the .nup of {} again from your game files, with the DLC found now, then builds the game again. It takes about 25 minutes, in the background.	สร้าง .nup ของ {} ใหม่จากไฟล์เกมของคุณ พร้อม DLC ที่พบตอนนี้ แล้วเตรียมเกมอีกครั้ง ใช้เวลาประมาณ 25 นาที ทำงานเบื้องหลัง
+Deleted: the .nup that is there now ({}). It is replaced only when the new one is complete: if the import fails or is stopped, the game stays as it is.	ลบ: .nup ที่มีอยู่ตอนนี้ ({}) จะถูกแทนที่เมื่อไฟล์ใหม่สมบูรณ์เท่านั้น ถ้าการนำเข้าล้มเหลวหรือถูกหยุด เกมจะคงเดิม
+Kept: your saves, mods and settings, and the built game until the new build replaces it.	เก็บไว้: เซฟ ม็อด และการตั้งค่าของคุณ และเกมที่เตรียมไว้จนกว่าการเตรียมใหม่จะมาแทน
+The layout for all games, the colors and the settings become the file's, and so do {} games' own layouts and settings.	การจัดวางสำหรับทุกเกม สี และการตั้งค่าจะเป็นตามไฟล์ รวมถึงการจัดวางและการตั้งค่าเฉพาะของ {} เกม
+The layout for all games, the colors and the settings become the file's, and so do one game's own layout and settings.	การจัดวางสำหรับทุกเกม สี และการตั้งค่าจะเป็นตามไฟล์ รวมถึงการจัดวางและการตั้งค่าเฉพาะของหนึ่งเกม
+{}, build kit	{}, ชุดเตรียมเกม
+{} lit	ติดแล้ว {}
+{} accent, from your picture	สี {} จากรูปของคุณ
+{} accent	สี {}
+installed {}	ติดตั้งแล้ว {}
+{} update and {} DLC	อัปเดต {} รายการ และ DLC {} รายการ
+{} updates and {} DLC	อัปเดต {} รายการ และ DLC {} รายการ
+DLC {} files	ไฟล์ของ DLC {}
+{} (imported {})	{} (นำเข้า {})
+the backup of {} in {}	ข้อมูลสำรองของ {} ใน {}
+the save of {} found in {}	เซฟของ {} ที่พบใน {}
+the folder holds this game's folder ({}) only as the emulator's device save or empty, and no user's save of it: pick the folder named {}, in the emulator's folder of the user who played it	โฟลเดอร์ของเกมนี้ ({}) มีแค่เซฟของเครื่องในอีมูเลเตอร์หรือว่างเปล่า ไม่มีเซฟของผู้ใช้: เลือกโฟลเดอร์ชื่อ {} ในโฟลเดอร์อีมูเลเตอร์ของผู้ใช้ที่เล่นเกมนี้
+the folder holds the saves of {} other game and none of this game ({}): pick the folder named {}, in the emulator's folder of the user who played it	โฟลเดอร์นี้มีเซฟของเกมอื่น {} เกม และไม่มีของเกมนี้ ({}): เลือกโฟลเดอร์ชื่อ {} ในโฟลเดอร์อีมูเลเตอร์ของผู้ใช้ที่เล่นเกมนี้
+the folder holds the saves of {} other games and none of this game ({}): pick the folder named {}, in the emulator's folder of the user who played it	โฟลเดอร์นี้มีเซฟของเกมอื่น {} เกม และไม่มีของเกมนี้ ({}): เลือกโฟลเดอร์ชื่อ {} ในโฟลเดอร์อีมูเลเตอร์ของผู้ใช้ที่เล่นเกมนี้
+game {} on your list uses it too	เกม {} ในรายการของคุณก็ใช้อยู่
+holds a game or key file ({})	มีไฟล์เกมหรือไฟล์คีย์อยู่ ({})
+{}: kept, because something before it could not be removed	{}: เก็บไว้ เพราะลบรายการก่อนหน้าไม่ได้
+its build did not finish: {}	การเตรียมยังไม่เสร็จ: {}
+a removed user ({})	ผู้ใช้ที่ถูกลบ ({})
+In {}, open {}	ใน {} ให้เปิด {}
+{} needs a newer 3decker-NX	{} ต้องใช้ 3decker-NX รุ่นใหม่กว่า
+{} runs an older 3decker-NX	{} ใช้ 3decker-NX รุ่นเก่ากว่า
+{} plays a game you don't have	{} กำลังเล่นเกมที่คุณไม่มี
+{} plays version {}	{} กำลังเล่นเวอร์ชัน {}
+{} plays another version	{} กำลังเล่นเวอร์ชันอื่น
+{} has other mods on	{} เปิดม็อดอื่นอยู่
+not plugged in with {} % or more	ไม่ได้เสียบชาร์จโดยมีแบตเตอรี่ {} % ขึ้นไป

@@ -7736,3 +7736,176 @@ From {}, your folder. In {}.	De {}, tu carpeta. En {}.
 From {}, your file	De {}, tu archivo
 From {}, your file.	De {}, tu archivo.
 From {}, your file. In {}.	De {}, tu archivo. En {}.
+This layout cannot be used: {}.	Esta distribución no se puede usar: {}.
+its screens are not a list of screens	sus pantallas no son una lista de pantallas
+a screen has no size ({})	una pantalla no tiene tamaño ({})
+screen {} has no controls	la pantalla {} no tiene controles
+a colour is not a colour ({})	un color no es válido ({})
+a colour is for a control it does not have ({})	un color es para un control que no tiene ({})
+the opacity is outside 10 to 100 %	la opacidad está fuera de 10 a 100 %
+the overall size is outside 60 to 150 %	el tamaño general está fuera de 60 a 150 %
+button {} presses a button the Switch does not have ({})	el botón {} pulsa un botón que la Switch no tiene ({})
+button {}'s macro does not have 1 to {} steps	la macro del botón {} no tiene de 1 a {} pasos
+button {}'s macro has a step that presses nothing	la macro del botón {} tiene un paso que no pulsa nada
+button {}'s macro holds a step outside {} to {} ms	la macro del botón {} mantiene un paso fuera de {} a {} ms
+button {}'s macro has a pause outside 0 to {} ms	la macro del botón {} tiene una pausa fuera de 0 a {} ms
+screen {} has something that is not a control	la pantalla {} tiene algo que no es un control
+it has a control this version does not know ({})	tiene un control que esta versión no conoce ({})
+control {} is there twice on one screen	el control {} está dos veces en una pantalla
+control {} is of the wrong kind	el control {} es de otro tipo
+control {} is placed outside the screen	el control {} está fuera de la pantalla
+control {} has a size outside 0.5 to 4.0	el tamaño del control {} está fuera de 0.5 a 4.0
+control {} is neither shown nor hidden	el control {} no dice si se ve o se oculta
+button {} presses nothing	el botón {} no pulsa nada
+button {} counts its turbo over a time outside 1 to {} seconds	el turbo del botón {} se cuenta en un tiempo fuera de 1 a {} segundos
+button {} has a turbo outside 0 to {} presses a second	el turbo del botón {} está fuera de 0 a {} pulsaciones por segundo
+button {} neither stays on after a tap nor does not	el botón {} no dice si queda pulsado al tocarlo
+stick {} has a mode it cannot have ({})	el stick {} tiene un modo que no puede tener ({})
+control {} has a colour that is not a colour ({})	el control {} tiene un color que no es válido ({})
+control {} has an opacity outside 10 to 100 %	la opacidad del control {} está fuera de 10 a 100 %
+screen {} has more than {} controls	la pantalla {} tiene más de {} controles
+its picture places are not a list of screens	los lugares de su imagen no son una lista de pantallas
+the picture's place on screen {} is not one	el lugar de la imagen en la pantalla {} no es válido
+the picture's place on screen {} is outside the screen	el lugar de la imagen en la pantalla {} queda fuera de la pantalla
+a picture that fills no control ({})	una imagen que no va en ningún control ({})
+{} pictures that fill no control	{} imágenes que no van en ningún control
+its other profiles ({})	sus otros perfiles ({})
+1 game's own layout (by PlayStation 2 serial)	la distribución propia de 1 juego (por número de serie de PlayStation 2)
+{} games' own layouts (by PlayStation 2 serial)	las distribuciones propias de {} juegos (por número de serie de PlayStation 2)
+{} more named layouts of a game ({} are kept)	{} distribuciones con nombre más de un juego (se guardan {})
+tap to hold on {}	mantener al tocar en {}
+rapid fire on {}	disparo rápido en {}
+not removed ({})	no se quitó ({})
+not removed (a build of the game uses them now, or they cannot be locked): {}	no se quitó (una preparación del juego los usa ahora, o no se pueden reservar): {}
+not all of {} could be removed: {}	no se pudo quitar todo de {}: {}
+not all of {} could be deleted: {}	no se pudo borrar todo de {}: {}
+not deleted ({}): {}	no se borró ({}): {}
+the empty folder {} stays	la carpeta vacía {} se queda
+a copy that is being written now	una copia que se está escribiendo ahora
+a copy that is being written now: {}	una copia que se está escribiendo ahora: {}
+cannot resolve {}	no se encuentra la ruta {}
+an app folder itself	es una carpeta de la propia app
+an app folder itself: {}	es una carpeta de la propia app: {}
+outside the app's folders	está fuera de las carpetas de la app
+outside the app's folders: {}	está fuera de las carpetas de la app: {}
+a save folder cannot be resolved: {}	no se encuentra una carpeta de partidas: {}
+a save	es una partida
+a save: {}	es una partida: {}
+holds a save	contiene una partida
+holds a save: {}	contiene una partida: {}
+beside a save, named after it	está junto a una partida y lleva su nombre
+beside a save, named after it: {}	está junto a una partida y lleva su nombre: {}
+the update picked on the game page ({})	la actualización elegida en la página del juego ({})
+the update the .nup has ({})	la actualización que tiene el .nup ({})
+an update as new as the one the .nup has ({}; {} is {})	una actualización tan nueva como la del .nup ({}; {} es {})
+{} of the DLC the .nup has	{} de los DLC que tiene el .nup
+{} of the DLC the .nup has ({})	{} de los DLC que tiene el .nup ({})
+the base game ({})	el juego base ({})
+update {} ({})	actualización {} ({})
+no update	sin actualización
+no DLC	sin DLC
+it is not a build kit	no es un kit de preparación
+it is not a build kit of a format this app knows	no es un kit de preparación de un formato que esta app conozca
+its {} is too large	su {} es demasiado grande
+its {} is too large, or it unpacks to more than {} MB	su {} es demasiado grande, o descomprimido pasa de {} MB
+it unpacks to more than {} MB	descomprimido pasa de {} MB
+this app version has no game {}	esta versión de la app no tiene el juego {}
+this app version has no game {}, and the kit has no index row that adds it	esta versión de la app no tiene el juego {}, y el kit no trae la fila de índice que lo añade
+it holds code ({})	lleva código ({})
+it holds code ({}). An unsigned kit may hold only data: code comes only with an app update	lleva código ({}). Un kit sin firma solo puede llevar datos: el código llega solo con una actualización de la app
+it holds {} twice	lleva {} dos veces
+it holds a file of another game ({})	lleva un archivo de otro juego ({})
+it holds a file outside its folder ({})	lleva un archivo fuera de su carpeta ({})
+it holds a file that is not its game's ({})	lleva un archivo que no es de su juego ({})
+it holds no game.tsv of {}	no lleva el game.tsv de {}
+its game.tsv has a row that is not a key and its values (line {})	su game.tsv tiene una fila que no es una clave con sus valores (línea {})
+its game.tsv is of another game ({})	su game.tsv es de otro juego ({})
+its index row is of another game ({})	su fila de índice es de otro juego ({})
+it cannot add {}: {}	no puede añadir {}: {}
+this app cannot read its index row	esta app no puede leer su fila de índice
+its build kit index row is of another app build ({} columns, this app's rows have {})	su fila de índice es de otra versión de la app ({} columnas; las de esta app tienen {})
+its profile has code (patches.py), which comes only with an app update, never with a build kit	su perfil lleva código (patches.py), que llega solo con una actualización de la app, nunca con un kit
+its index row has {} rows, which write into the game's code: only a signed kit may bring them	su fila de índice tiene filas {}, que escriben en el código del juego: solo un kit firmado puede traerlas
+its index row has an option with code words (option_patch {}): only a signed kit may bring them	su fila de índice tiene una opción con código (option_patch {}): solo un kit firmado puede traerla
+it lacks the app's patches.tsv	le falta el patches.tsv de la app
+its {} is not the app's own	su {} no es el de la app
+it adds {}	añade {}
+it comes from an unsigned build kit, and Allow unsigned build kits is off (Settings › App › Build kits)	viene de un kit de preparación sin firma, y Permitir kits de preparación sin firma está apagado (Ajustes › App › Kits de preparación)
+its unsigned build kit cannot add it: {}	su kit sin firma no puede añadirlo: {}
+it is not a mod kit	no es un kit de mod
+it is not a zip this app reads	no es un zip que esta app pueda leer
+it holds more than its recipe ({})	lleva más que su receta ({})
+its kit.tsv is not of {}	su kit.tsv no es de {}
+Failed while {}	Falló mientras {}
+{} percent	{} por ciento
+{}, tab	{}, pestaña
+{}, tab, selected	{}, pestaña, seleccionada
+Top screen	Pantalla superior
+This handheld	Esta consola portátil
+This tablet	Esta tableta
+This foldable	Este plegable
+the game	el juego
+the companion	el acompañante
+Android's own screen	la pantalla de Android
+off while the game is on the TV	apagada mientras el juego está en la TV
+the companion beside the game, with a controller	el acompañante junto al juego, con un mando
+what Android sends it	lo que Android le envía
+{}: color	{}: color
+{}. By touch: swipe in from the left edge, or the right edge for the quick menu, or Back	{}. Táctil: desliza desde el borde izquierdo, o desde el derecho para el menú rápido, o Atrás
+{} and {} are one inside the other	{} y {} están una dentro de la otra
+{} holds files already: nothing is written over	{} ya tiene archivos: no se escribe nada encima
+the save in {} has an unfinished commit or restore: start the game once, which finishes it	la partida de {} tiene un guardado o una restauración sin terminar: abre el juego una vez y se termina
+{} holds another save ({}): nothing is written over	{} tiene otra partida ({}): no se escribe nada encima
+nothing was copied into {}	no se copió nada en {}
+this phone	este teléfono
+this handheld	esta consola portátil
+this tablet	esta tableta
+this foldable	este plegable
+checking the game files	comprobaba los archivos del juego
+converting the game's code	convertía el código del juego
+finding the shaders	buscaba los shaders
+making shaders for this phone	hacía shaders para este teléfono
+finishing up	terminaba
+finishing graphics setup	terminaba la configuración gráfica
+building the game	preparaba el juego
+importing the game files	importaba los archivos del juego
+Found: {}. These files must stay in their folders until the import is done.	Encontrados: {}. Estos archivos deben quedarse en sus carpetas hasta que termine la importación.
+Left out, as there is no place for them here: {}.	Quedan fuera, porque aquí no tienen sitio: {}.
+Left out, as you chose on the game page: {}.	Quedan fuera, como elegiste en la página del juego: {}.
+· the split's kept progress and the translated shaders kept in the app's own storage with the pack inside it	· el avance guardado de la búsqueda de shaders y los shaders traducidos guardados en el almacenamiento de la app, con el paquete que hay dentro
+Kept: your dump ({}) and your saves. Saves are never deleted here.	Se conserva: tu copia del juego ({}) y tus partidas. Aquí nunca se borran las partidas.
+Kept: your dump ({}) and your saves ({}). Saves are never deleted here.	Se conserva: tu copia del juego ({}) y tus partidas ({}). Aquí nunca se borran las partidas.
+Kept: your dump ({}) and your saves, and the pack ({}). Saves are never deleted here.	Se conserva: tu copia del juego ({}), tus partidas y el paquete ({}). Aquí nunca se borran las partidas.
+Kept: your dump ({}) and your saves ({}), and the pack ({}). Saves are never deleted here.	Se conserva: tu copia del juego ({}), tus partidas ({}) y el paquete ({}). Aquí nunca se borran las partidas.
+This makes the .nup of {} again from your game files, with the DLC found now, then builds the game again. It takes about 25 minutes, in the background.	Esto vuelve a hacer el .nup de {} con tus archivos del juego y los DLC que se encuentran ahora, y luego prepara el juego otra vez. Tarda unos 25 minutos, en segundo plano.
+Deleted: the .nup that is there now ({}). It is replaced only when the new one is complete: if the import fails or is stopped, the game stays as it is.	Se borra: el .nup que hay ahora ({}). Solo se reemplaza cuando el nuevo está completo: si la importación falla o se detiene, el juego se queda como está.
+Kept: your saves, mods and settings, and the built game until the new build replaces it.	Se conserva: tus partidas, mods y ajustes, y el juego preparado hasta que la preparación nueva lo reemplace.
+The layout for all games, the colors and the settings become the file's, and so do {} games' own layouts and settings.	La distribución para todos los juegos, los colores y los ajustes pasan a ser los del archivo, y también las distribuciones y ajustes propios de {} juegos.
+The layout for all games, the colors and the settings become the file's, and so do one game's own layout and settings.	La distribución para todos los juegos, los colores y los ajustes pasan a ser los del archivo, y también la distribución y los ajustes propios de un juego.
+{}, build kit	{}, kit de preparación
+{} lit	{} encendidos
+{} accent, from your picture	Color {}, de tu foto
+{} accent	Color {}
+installed {}	instalado {}
+{} update and {} DLC	{} actualización y {} DLC
+{} updates and {} DLC	{} actualizaciones y {} DLC
+DLC {} files	Archivos del DLC {}
+{} (imported {})	{} (importado {})
+the backup of {} in {}	la copia de {} en {}
+the save of {} found in {}	la partida de {} encontrada en {}
+the folder holds this game's folder ({}) only as the emulator's device save or empty, and no user's save of it: pick the folder named {}, in the emulator's folder of the user who played it	la carpeta de este juego ({}) está ahí solo como guardado de la consola del emulador o vacía, sin la partida de ningún usuario: elige la carpeta llamada {}, dentro de la carpeta del emulador del usuario que lo jugó
+the folder holds the saves of {} other game and none of this game ({}): pick the folder named {}, in the emulator's folder of the user who played it	la carpeta tiene partidas de {} juego distinto y ninguna de este ({}): elige la carpeta llamada {}, dentro de la carpeta del emulador del usuario que lo jugó
+the folder holds the saves of {} other games and none of this game ({}): pick the folder named {}, in the emulator's folder of the user who played it	la carpeta tiene partidas de otros {} juegos y ninguna de este ({}): elige la carpeta llamada {}, dentro de la carpeta del emulador del usuario que lo jugó
+game {} on your list uses it too	también lo usa el juego {} de tu lista
+holds a game or key file ({})	contiene un archivo de juego o de claves ({})
+{}: kept, because something before it could not be removed	{}: se conserva, porque algo anterior no se pudo borrar
+its build did not finish: {}	su preparación no terminó: {}
+a removed user ({})	un usuario eliminado ({})
+In {}, open {}	En {}, abre {}
+{} needs a newer 3decker-NX	{} necesita un 3decker-NX más nuevo
+{} runs an older 3decker-NX	{} usa un 3decker-NX más antiguo
+{} plays a game you don't have	{} juega a un juego que no tienes
+{} plays version {}	{} juega con la versión {}
+{} plays another version	{} juega con otra versión
+{} has other mods on	{} tiene otros mods activados
+not plugged in with {} % or more	no está enchufado con {} % o más de batería

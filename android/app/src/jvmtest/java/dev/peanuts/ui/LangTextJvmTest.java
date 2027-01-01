@@ -57,6 +57,7 @@ public final class LangTextJvmTest {
             library(a[i], m);
             dates(a[i], m);
             lists(a[i], m);
+            reasons(a[i], m);
             prepare(a[i], m);
             for (String n : names) {   // a name fits as before
                 String e = Lang.text("Preparing " + n, m);
@@ -98,6 +99,30 @@ public final class LangTextJvmTest {
         }
         for (String x : new String[] {"40 Dec", "28 Dec Night", "Track 12 May", "12 Marching"}) eq(Lang.when(x, m), null);
         Lang.dates = "";
+    }
+
+    /** Why something was refused, inside the sentence that says so: the reason's own row, several of them, and nothing of it half done; a name stays */
+    private static void reasons(String file, Map<String, String> m) {
+        Pattern left = Pattern.compile("\\b(?:cannot|button|outside|colour|not|removed|deleted|holds?|its|profile|which|only|update[sd]? the|picked|missing|found|while|finding|screen|selected|the|has|kept|your)\\b");
+        for (String s : new String[] {"This layout cannot be used: button a's macro has a pause outside 0 to 2000 ms.", "This layout cannot be used: a colour is not a colour (#12).",
+                "Left out, as there is no place for them here: its other profiles (B, C), tap to hold on a, 2 pictures that fill no control.",
+                "not removed (a save: /x/y)", "not deleted (holds a save): /x/y",
+                "This app version does not include Zelda: its profile has code (patches.py), which comes only with an app update, never with a build kit.",
+                "This unsigned build kit was not used: it cannot add 0100F2200C984000: this app cannot read its index row.",
+                "Left out, as you chose on the game page: the update the .nup has (v3), 2 of the DLC the .nup has.",
+                "Found: Game.nsp", "Found: the base game (Game.nsp), update v3 (Update.nsp), 2 DLC. These files must stay in their folders until the import is done.",
+                "Failed while finding the shaders", "Top screen: off while the game is on the TV", "Library, tab, selected",
+                "Kept: your dump (/d) and your saves (/s). Saves are never deleted here."}) {
+            String e = Lang.text(s, m);
+            if (e == null) throw new AssertionError(file + ": in English: " + s);
+            java.util.regex.Matcher w = left.matcher(e);
+            if (w.find()) throw new AssertionError(file + ": \"" + w.group() + "\" left in: " + e);
+        }
+        String two = Lang.text("Import again makes the .nup from your game files, and not all of them were found. Missing: the update the .nup has (v3); 2 of the DLC the .nup has (01, 02). Looked in /a, two folders deep,"
+                + " and at the files added on the game page. Put the files back, or set their folders in Settings \u203A Library, then tap Import again. Nothing was changed.", m);
+        if (two == null || two.contains("the update") || two.contains("of the DLC") || !two.contains("01, 02")) throw new AssertionError(file + ": " + two);
+        String name = Lang.text("Goes in: From the Ashes.", m);
+        if (name == null || !name.contains("From the Ashes")) throw new AssertionError(file + ": " + name);
     }
 
     /** The lists the player picks from: their lines are joined from pieces (a backup's date, why it was made, its files, its folder), and no English word stays in them */

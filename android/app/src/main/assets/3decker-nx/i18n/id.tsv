@@ -7971,3 +7971,175 @@ From {}, your folder. In {}.	Dari {}, folder kamu. Di {}.
 From {}, your file	Dari {}, file kamu
 From {}, your file.	Dari {}, file kamu.
 From {}, your file. In {}.	Dari {}, file kamu. Di {}.
+This layout cannot be used: {}.	Tata letak ini tidak bisa dipakai: {}.
+its screens are not a list of screens	layarnya bukan daftar layar
+a screen has no size ({})	ada layar tanpa ukuran ({})
+screen {} has no controls	layar {} tidak punya kontrol
+a colour is not a colour ({})	ada warna yang tidak sah ({})
+a colour is for a control it does not have ({})	ada warna untuk kontrol yang tidak dimilikinya ({})
+the opacity is outside 10 to 100 %	opasitas di luar 10 sampai 100 %
+the overall size is outside 60 to 150 %	ukuran keseluruhan di luar 60 sampai 150 %
+button {} presses a button the Switch does not have ({})	tombol {} menekan tombol yang tidak ada di Switch ({})
+button {}'s macro does not have 1 to {} steps	makro tombol {} tidak berisi 1 sampai {} langkah
+button {}'s macro has a step that presses nothing	makro tombol {} punya langkah yang tidak menekan apa pun
+button {}'s macro holds a step outside {} to {} ms	makro tombol {} menahan satu langkah di luar {} sampai {} ms
+button {}'s macro has a pause outside 0 to {} ms	makro tombol {} punya jeda di luar 0 sampai {} ms
+screen {} has something that is not a control	layar {} berisi sesuatu yang bukan kontrol
+it has a control this version does not know ({})	ada kontrol yang tidak dikenal versi ini ({})
+control {} is there twice on one screen	kontrol {} ada dua kali di satu layar
+control {} is of the wrong kind	kontrol {} jenisnya salah
+control {} is placed outside the screen	kontrol {} berada di luar layar
+control {} has a size outside 0.5 to 4.0	ukuran kontrol {} di luar 0.5 sampai 4.0
+control {} is neither shown nor hidden	kontrol {} tidak ditandai tampil atau tersembunyi
+button {} presses nothing	tombol {} tidak menekan apa pun
+button {} counts its turbo over a time outside 1 to {} seconds	turbo tombol {} dihitung dalam waktu di luar 1 sampai {} detik
+button {} has a turbo outside 0 to {} presses a second	turbo tombol {} di luar 0 sampai {} tekanan per detik
+button {} neither stays on after a tap nor does not	tombol {} tidak ditandai tetap aktif atau tidak setelah diketuk
+stick {} has a mode it cannot have ({})	stik {} punya mode yang tidak boleh dimilikinya ({})
+control {} has a colour that is not a colour ({})	kontrol {} punya warna yang tidak sah ({})
+control {} has an opacity outside 10 to 100 %	opasitas kontrol {} di luar 10 sampai 100 %
+screen {} has more than {} controls	layar {} punya lebih dari {} kontrol
+its picture places are not a list of screens	letak gambarnya bukan daftar layar
+the picture's place on screen {} is not one	letak gambar di layar {} tidak sah
+the picture's place on screen {} is outside the screen	letak gambar di layar {} berada di luar layar
+a picture that fills no control ({})	gambar yang tidak mengisi kontrol apa pun ({})
+{} pictures that fill no control	{} gambar yang tidak mengisi kontrol apa pun
+its other profiles ({})	profil lainnya ({})
+1 game's own layout (by PlayStation 2 serial)	tata letak khusus 1 game (menurut nomor seri PlayStation 2)
+{} games' own layouts (by PlayStation 2 serial)	tata letak khusus {} game (menurut nomor seri PlayStation 2)
+{} more named layouts of a game ({} are kept)	{} tata letak bernama lagi dari satu game ({} disimpan)
+tap to hold on {}	ketuk untuk menahan pada {}
+rapid fire on {}	tembakan cepat pada {}
+not removed ({})	tidak dihapus ({})
+not removed (a build of the game uses them now, or they cannot be locked): {}	tidak dihapus (sedang dipakai persiapan game, atau tidak bisa dikunci): {}
+not all of {} could be removed: {}	tidak semua dari {} bisa dihapus: {}
+not all of {} could be deleted: {}	tidak semua dari {} bisa dihapus: {}
+not deleted ({}): {}	tidak dihapus ({}): {}
+the empty folder {} stays	folder kosong {} tetap ada
+a copy that is being written now	salinan yang sedang ditulis
+a copy that is being written now: {}	salinan yang sedang ditulis: {}
+cannot resolve {}	lokasi {} tidak bisa ditemukan
+an app folder itself	folder milik aplikasi sendiri
+an app folder itself: {}	folder milik aplikasi sendiri: {}
+outside the app's folders	di luar folder aplikasi
+outside the app's folders: {}	di luar folder aplikasi: {}
+a save folder cannot be resolved: {}	satu folder simpanan tidak bisa ditemukan: {}
+a save	sebuah simpanan
+a save: {}	sebuah simpanan: {}
+holds a save	berisi simpanan
+holds a save: {}	berisi simpanan: {}
+beside a save, named after it	di samping simpanan dan memakai namanya
+beside a save, named after it: {}	di samping simpanan dan memakai namanya: {}
+the update picked on the game page ({})	update yang dipilih di halaman game ({})
+the update the .nup has ({})	update yang ada di .nup ({})
+an update as new as the one the .nup has ({}; {} is {})	update sebaru yang ada di .nup ({}; {} adalah {})
+{} of the DLC the .nup has	{} DLC yang ada di .nup
+{} of the DLC the .nup has ({})	{} DLC yang ada di .nup ({})
+the base game ({})	game dasar ({})
+update {} ({})	update {} ({})
+no update	tanpa update
+no DLC	tanpa DLC
+it is not a build kit	bukan kit persiapan
+it is not a build kit of a format this app knows	bukan kit persiapan dengan format yang dikenal aplikasi ini
+its {} is too large	file {} di dalamnya terlalu besar
+its {} is too large, or it unpacks to more than {} MB	file {} di dalamnya terlalu besar, atau hasil ekstraknya lebih dari {} MB
+it unpacks to more than {} MB	hasil ekstraknya lebih dari {} MB
+this app version has no game {}	versi aplikasi ini tidak punya game {}
+this app version has no game {}, and the kit has no index row that adds it	versi aplikasi ini tidak punya game {}, dan kit tidak punya baris indeks yang menambahkannya
+it holds code ({})	berisi kode ({})
+it holds code ({}). An unsigned kit may hold only data: code comes only with an app update	berisi kode ({}). Kit tanpa tanda tangan hanya boleh berisi data: kode hanya datang lewat update aplikasi
+it holds {} twice	berisi {} dua kali
+it holds a file of another game ({})	berisi file game lain ({})
+it holds a file outside its folder ({})	berisi file di luar foldernya ({})
+it holds a file that is not its game's ({})	berisi file yang bukan milik game-nya ({})
+it holds no game.tsv of {}	tidak berisi game.tsv dari {}
+its game.tsv has a row that is not a key and its values (line {})	game.tsv-nya punya baris yang bukan kunci dan nilainya (baris {})
+its game.tsv is of another game ({})	game.tsv-nya milik game lain ({})
+its index row is of another game ({})	baris indeksnya milik game lain ({})
+it cannot add {}: {}	tidak bisa menambahkan {}: {}
+this app cannot read its index row	aplikasi ini tidak bisa membaca baris indeksnya
+its build kit index row is of another app build ({} columns, this app's rows have {})	baris indeksnya dari versi aplikasi lain ({} kolom; milik aplikasi ini {})
+its profile has code (patches.py), which comes only with an app update, never with a build kit	profilnya punya kode (patches.py), yang hanya datang lewat update aplikasi, tidak pernah lewat kit
+its index row has {} rows, which write into the game's code: only a signed kit may bring them	baris indeksnya punya baris {}, yang menulis ke kode game: hanya kit bertanda tangan yang boleh membawanya
+its index row has an option with code words (option_patch {}): only a signed kit may bring them	baris indeksnya punya opsi berisi kode (option_patch {}): hanya kit bertanda tangan yang boleh membawanya
+it lacks the app's patches.tsv	tidak ada patches.tsv milik aplikasi
+its {} is not the app's own	file {} di dalamnya bukan milik aplikasi
+it adds {}	menambahkan {}
+it comes from an unsigned build kit, and Allow unsigned build kits is off (Settings › App › Build kits)	berasal dari kit tanpa tanda tangan, dan Izinkan kit persiapan tanpa tanda tangan sedang mati (Pengaturan › Aplikasi › Kit persiapan)
+its unsigned build kit cannot add it: {}	kit tanpa tanda tangannya tidak bisa menambahkannya: {}
+it is not a mod kit	bukan kit mod
+it is not a zip this app reads	bukan zip yang bisa dibaca aplikasi ini
+it holds more than its recipe ({})	berisi lebih dari resepnya ({})
+its kit.tsv is not of {}	kit.tsv-nya bukan milik {}
+Failed while {}	Gagal saat {}
+{} percent	{} persen
+{}, tab	{}, tab
+{}, tab, selected	{}, tab, dipilih
+Top screen	Layar atas
+This handheld	Handheld ini
+This tablet	Tablet ini
+This foldable	HP lipat ini
+the game	game
+the companion	companion
+Android's own screen	layar Android sendiri
+off while the game is on the TV	mati selama game tampil di TV
+the companion beside the game, with a controller	companion di samping game, dengan controller
+what Android sends it	yang dikirim Android
+{}. By touch: swipe in from the left edge, or the right edge for the quick menu, or Back	{}. Dengan sentuhan: geser dari tepi kiri, atau tepi kanan untuk menu cepat, atau Kembali
+{} and {} are one inside the other	{} dan {} berada satu di dalam yang lain
+{} holds files already: nothing is written over	{} sudah berisi file: tidak ada yang ditimpa
+the save in {} has an unfinished commit or restore: start the game once, which finishes it	simpanan di {} punya penyimpanan atau pemulihan yang belum selesai: buka game sekali untuk menyelesaikannya
+{} holds another save ({}): nothing is written over	{} berisi simpanan lain ({}): tidak ada yang ditimpa
+nothing was copied into {}	tidak ada yang disalin ke {}
+this phone	HP ini
+this handheld	handheld ini
+this tablet	tablet ini
+this foldable	HP lipat ini
+checking the game files	mengecek file game
+converting the game's code	mengonversi kode game
+finding the shaders	mencari shader
+making shaders for this phone	membuat shader untuk HP ini
+finishing up	menyelesaikan
+finishing graphics setup	menyelesaikan penyiapan grafis
+building the game	menyiapkan game
+importing the game files	mengimpor file game
+Found: {}. These files must stay in their folders until the import is done.	Ditemukan: {}. File ini harus tetap di foldernya sampai impor selesai.
+Left out, as there is no place for them here: {}.	Tidak dipakai, karena tidak ada tempatnya di sini: {}.
+Left out, as you chose on the game page: {}.	Tidak disertakan, sesuai pilihanmu di halaman game: {}.
+· the split's kept progress and the translated shaders kept in the app's own storage with the pack inside it	· progres split yang disimpan dan shader terjemahan di penyimpanan aplikasi, beserta paket di dalamnya
+Kept: your dump ({}) and your saves. Saves are never deleted here.	Tetap ada: dump game-mu ({}) dan simpananmu. Simpanan tidak pernah dihapus di sini.
+Kept: your dump ({}) and your saves ({}). Saves are never deleted here.	Tetap ada: dump game-mu ({}) dan simpananmu ({}). Simpanan tidak pernah dihapus di sini.
+Kept: your dump ({}) and your saves, and the pack ({}). Saves are never deleted here.	Tetap ada: dump game-mu ({}), simpananmu, dan paketnya ({}). Simpanan tidak pernah dihapus di sini.
+Kept: your dump ({}) and your saves ({}), and the pack ({}). Saves are never deleted here.	Tetap ada: dump game-mu ({}), simpananmu ({}), dan paketnya ({}). Simpanan tidak pernah dihapus di sini.
+This makes the .nup of {} again from your game files, with the DLC found now, then builds the game again. It takes about 25 minutes, in the background.	Ini membuat ulang .nup {} dari file game-mu, dengan DLC yang ditemukan sekarang, lalu menyiapkan game lagi. Butuh sekitar 25 menit, di latar belakang.
+Deleted: the .nup that is there now ({}). It is replaced only when the new one is complete: if the import fails or is stopped, the game stays as it is.	Dihapus: .nup yang ada sekarang ({}). Hanya diganti setelah yang baru lengkap: jika impor gagal atau dihentikan, game tetap seperti sekarang.
+Kept: your saves, mods and settings, and the built game until the new build replaces it.	Tetap ada: simpanan, mod, dan pengaturanmu, serta game yang sudah disiapkan sampai hasil baru menggantikannya.
+The layout for all games, the colors and the settings become the file's, and so do {} games' own layouts and settings.	Tata letak untuk semua game, warna, dan pengaturan menjadi milik file, begitu juga tata letak dan pengaturan khusus {} game.
+The layout for all games, the colors and the settings become the file's, and so do one game's own layout and settings.	Tata letak untuk semua game, warna, dan pengaturan menjadi milik file, begitu juga tata letak dan pengaturan khusus satu game.
+{}, build kit	{}, kit penyiapan
+{} lit	{} menyala
+{} accent, from your picture	Warna {}, dari gambarmu
+{} accent	Warna {}
+installed {}	terpasang {}
+{} update and {} DLC	{} update dan {} DLC
+{} updates and {} DLC	{} update dan {} DLC
+DLC {} files	File DLC {}
+{} (imported {})	{} (diimpor {})
+the backup of {} in {}	cadangan {} di {}
+the save of {} found in {}	simpanan {} yang ditemukan di {}
+the folder holds this game's folder ({}) only as the emulator's device save or empty, and no user's save of it: pick the folder named {}, in the emulator's folder of the user who played it	folder game ini ({}) di sana hanya berupa simpanan perangkat emulator atau kosong, tanpa simpanan pengguna: pilih folder bernama {}, di folder emulator milik pengguna yang memainkannya
+the folder holds the saves of {} other game and none of this game ({}): pick the folder named {}, in the emulator's folder of the user who played it	folder ini berisi simpanan {} game lain dan tidak ada dari game ini ({}): pilih folder bernama {}, di folder emulator milik pengguna yang memainkannya
+the folder holds the saves of {} other games and none of this game ({}): pick the folder named {}, in the emulator's folder of the user who played it	folder ini berisi simpanan {} game lain dan tidak ada dari game ini ({}): pilih folder bernama {}, di folder emulator milik pengguna yang memainkannya
+game {} on your list uses it too	game {} di daftarmu juga memakainya
+holds a game or key file ({})	berisi file game atau kunci ({})
+{}: kept, because something before it could not be removed	{}: tetap ada, karena sesuatu sebelumnya tidak bisa dihapus
+its build did not finish: {}	penyiapannya tidak selesai: {}
+a removed user ({})	pengguna yang dihapus ({})
+In {}, open {}	Di {}, buka {}
+{} needs a newer 3decker-NX	{} butuh 3decker-NX yang lebih baru
+{} runs an older 3decker-NX	{} memakai 3decker-NX yang lebih lama
+{} plays a game you don't have	{} memainkan game yang tidak kamu punya
+{} plays version {}	{} memainkan versi {}
+{} plays another version	{} memainkan versi lain
+{} has other mods on	{} memakai mod lain
+not plugged in with {} % or more	tidak dicolok dengan baterai {} % atau lebih
