@@ -453,6 +453,7 @@ public final class ExitWatch {
                     });
                 }
                 showing = self[0] = b.show(); showingOn = a;
+                showing.setCanceledOnTouchOutside(false);   // 3DECKER-NX: it opens by itself, some seconds after the screen: a tap meant for Play under it does not close it unread
             });
         }, "exit-digest").start();
     }
