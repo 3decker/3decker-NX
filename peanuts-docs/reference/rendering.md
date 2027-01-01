@@ -1614,6 +1614,13 @@ The Vulkan layer (`dm/gfx/vk/hle_vk.m`) was written for Hades; Super Mario Galax
 - **Fix:** `dmsh_build.py` `fs_dual` gives a pixel shader listed in the profile's `dual_want.tsv` that writes exactly colours 0 and 1 a second entry point, `main0_d`, the same body with output 1 as `[[color(0), index(1)]]` (`entry_d` in its reflection). `pso_desc` takes it for a pipeline whose output-0 target blends with a `SRC1` factor (`pso_reads_src1`); output 1's attachment, if the pass has one, is then left unwritten, as on Maxwell. A shader without the entry point blends with zero for the second source, as an unwritten one, with a red line naming it, and `DM_NVN_DUAL_WANT=<file>` appends every such key to a file for the profile's list. Only listed shaders get the entry point: 5,474 of Arceus's 6,156 pixel shaders write exactly colours 0 and 1, nearly all for a second render target. `t_missing_src1` checks both Metal pipeline paths with the entry point.
 - **Found on:** [Pokémon Legends: Arceus](../../dm/games/01001F5010DFA000/README.md): `f4f36a03b0c6691d` (`system_resource/gfx2/shader/env/system/ha_post_effects.bnsh`, variation 4: RGBA16Float, destination factor `SRC1_ALPHA`) and `ff45da02e225f961`, in the first minute.
 
+### A second blend source no list asked for (Android)
+
+- **Symptom:** parts of the picture are missing, too bright or plain boxes, and the log has `a SRC1 blend factor with no dual-source module`.
+- **Cause:** the shader library has a module with output 1 at Location 0, Index 1 only for the shaders of the profile's `dual_want.tsv`. A profile without shader tables lists none, so the second source read as zero.
+- **Fix:** the host makes that module from the one it has (`vka_dualsrc.h`, `vka_shader.c` `fs_module`), for a shader writing exactly float colours 0 and 1 with one target bound; the log has `its second blend source made from the module it has`. Not on Qualcomm's driver before 512.800, which refuses an output 1 written one component at a time: there the list is still needed. `DM_VK_DUAL_MAKE=0` is the old picture. Nothing to prepare again.
+- **Found on:** [Plants vs. Zombies: Battle for Neighborville](../../dm/games/0100C56010FD8000/README.md) (reports #5572, #5667: three shaders) and [EA SPORTS FC 25](../../dm/games/010054E01D878000/README.md) (#6455, #7064: four); not run on a phone with the fix.
+
 ### Dual-source blending from output location 1
 
 - **Symptom:** Metal refuses the pipeline: "Fragment shader does not write to render target color(0), index(1)".

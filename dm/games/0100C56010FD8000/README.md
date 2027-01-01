@@ -5,6 +5,7 @@
 > - Only the update 1.0.4 (`v262144`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 > - Added here (`shader_coverage_one on`): its pixel shaders discard a fragment by the coverage mask, which the translator here does not give: without it surfaces are black.
+> - Three of its pixel shaders blend with a second colour (reports #5572, #5667): the host makes their module while the game runs ([why](../../../peanuts-docs/reference/rendering.md#a-second-blend-source-no-list-asked-for-android)).
 
 Update 1.0.4 (`v262144`) uses SDK 10.4.0 and NVN. The build information NRO identifies Frostbite 2018.2. The profile registers the update only. The supplied add-on is a licence with no game content.
 

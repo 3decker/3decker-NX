@@ -16,6 +16,7 @@
 #include "vka_spvpatch.h"
 #include "vka_dynsrc.h"
 #include "vka_unorm_tie.h"
+#include "../vk_android/vka_dualsrc.h"     // 3DECKER-NX: vka_spv_dual_source
 #include "../vk_android/vka_vsprecise.h"   // 3DECKER-NX: vka_spv_vs_precise
 #include "vka_vslayers.h"   // 3DECKER-NX: vka_spv_layer_base
 #include "vka_vsfrag.h"     // 3DECKER-NX: spv_vsf_fs, spv_vsf_vs
@@ -837,6 +838,7 @@ static const tas_ent *tbuf_atomic_ssbo_of(const vka_shlib *L, const dmsh_vk_entr
 // vertex shader: every module of it is made from its words with those inputs flat (vka_memu_fs_flat), so the variants and retypes made from them are too
 static uint32_t *lib_words(const vka_shlib *L, const dmsh_vk_entry *e, const dmsh_vk_module *m, size_t *nb, char *err, size_t errn) {
     uint32_t *w = vka_shlib_spirv(L, m, nb, err, errn);
+    if (w && m->variant == DMSH_VK_MOD_DUAL) { size_t n = *nb / 4; vka_spv_dual_source(&w, &n); *nb = n * 4; }   // 3DECKER-NX: made from the base module (fs_module); the library's own has it already
     if (w && !V.nu_sampled) *nb = vka_spv_drop_nonuniform(w, *nb / 4) * 4;   // the library's NonUniform marks on a device that cannot take them
     // The per-vertex block declares 8 clip distances and 1 cull distance: one more than these drivers allow together (VUID 00710), though no shader uses the last
     if (w && e && e->stage <= DMSH_VK_STAGE_GS && V.props.limits.maxCombinedClipAndCullDistances == 8 && VKA_ENV("DM_VK_MALI_TRIM_CULL", 1)) *nb = vka_spv_trim_cull(w, *nb / 4) * 4;
@@ -989,11 +991,24 @@ vka_shader *vka_shader_remap(vka_shader *s, uint64_t map) {
     pthread_mutex_unlock(&mu);
     return v;
 }
+// 3DECKER-NX: a library module of a variant, for the pipelines that blend with a second source: where the library has no MOD_DUAL (a shader its profile does not list) and the shader
+// writes exactly float colours 0 and 1, the base module (in *made), which lib_words rewrites. Never on Qualcomm's driver before 512.800, which refuses such an output written one component
+// at a time, as the translator writes it (peanuts-docs/reference/rendering.md): its draws would be lost
+static int dual_can(const vka_shader *s) {
+    return s->e->stage == DMSH_VK_STAGE_FS && s->key == s->e->key && !V.qcom_old && vka_dual_shape(s->e->fout_mask, s->e->fout_types, s->e->uint_mask);
+}
+int vka_shader_dual_made(const vka_shader *s) { return VKA_ENV("DM_VK_DUAL_MAKE", 1) && dual_can(s); }
+static const dmsh_vk_module *fs_module(const vka_shader *s, int variant, dmsh_vk_module *made) {
+    const dmsh_vk_module *m = vka_shlib_module(s->lib, s->e, variant);
+    if (m || variant != DMSH_VK_MOD_DUAL || !dual_can(s) || !(m = vka_shlib_module(s->lib, s->e, DMSH_VK_MOD_BASE))) return m;
+    static _Atomic int n; if (atomic_fetch_add(&n, 1) < 16) VLOG("pixel shader %016llx: its second blend source made from the module it has (DM_VK_DUAL_MAKE)", (unsigned long long)s->key);
+    *made = *m; made->variant = DMSH_VK_MOD_DUAL; return made;
+}
 VkShaderModule vka_shader_module(vka_shader *s, int variant) {
     if (variant < 0 || variant > VKA_MOD_TERRAIN_NORMAL) return VK_NULL_HANDLE; // PEANUTS (PR #164)
     VkShaderModule have = __atomic_load_n(&s->mods[variant], __ATOMIC_ACQUIRE);   // 3DECKER-NX: read once, another thread may be putting it there
     if (have) return have;
-    const dmsh_vk_module *m = vka_shlib_module(s->lib, s->e, variant == VKA_MOD_TERRAIN_NORMAL ? DMSH_VK_MOD_UINT_MIXED : variant); // PEANUTS (PR #164)
+    dmsh_vk_module made; const dmsh_vk_module *m = fs_module(s, variant == VKA_MOD_TERRAIN_NORMAL ? DMSH_VK_MOD_UINT_MIXED : variant, &made); // PEANUTS (PR #164)
     if (!m) return VK_NULL_HANDLE;
     const char *why = NULL; char err[256];
     VkShaderModule mod = spv_module(s->lib, s->e, m, s->key, &why, err, sizeof err, NULL, variant, NULL); // PEANUTS (PR #164)
@@ -1344,7 +1359,7 @@ VkShaderModule vka_shader_narrow_module(vka_shader *s, int variant, uint32_t nar
     for (struct vka_narrowmod *v = s->narrow_mods; v; v = v->next)
         if (v->variant == variant && v->u == 0 && v->s == 0 && v->narrow == narrow) { VkShaderModule m = v->mod; pthread_mutex_unlock(&g_mu); return m; }
     pthread_mutex_unlock(&g_mu);
-    const dmsh_vk_module *m = vka_shlib_module(s->lib, s->e, variant == VKA_MOD_TERRAIN_NORMAL ? DMSH_VK_MOD_UINT_MIXED : variant);
+    dmsh_vk_module made; const dmsh_vk_module *m = fs_module(s, variant == VKA_MOD_TERRAIN_NORMAL ? DMSH_VK_MOD_UINT_MIXED : variant, &made);
     VkShaderModule mod = VK_NULL_HANDLE; char err[256] = ""; int own = 0;
     size_t nb = 0; uint32_t *w = m ? lib_words(s->lib, s->e, m, &nb, err, sizeof err) : NULL;
     if (w) prep_words(s->e, s->key, &w, &nb);
@@ -1485,7 +1500,7 @@ VkShaderModule vka_shader_tex_module(vka_shader *s, const vka_texmod_key *key) {
     for (struct vka_texmod *v = s->tex; v; v = v->next) if (!memcmp(&v->k, &k, sizeof k)) { VkShaderModule m = v->mod; pthread_mutex_unlock(&g_mu); return m; }
     pthread_mutex_unlock(&g_mu);
     VkShaderModule mod = VK_NULL_HANDLE; char err[256] = "";
-    const dmsh_vk_module *m = vka_shlib_module(s->lib, s->e, k.variant);
+    dmsh_vk_module made; const dmsh_vk_module *m = fs_module(s, k.variant, &made);
     size_t nb = 0; uint32_t *w = m ? lib_words(s->lib, s->e, m, &nb, err, sizeof err) : NULL;
     if (!m) snprintf(err, sizeof err, "no module of variant %d", k.variant);
     if (w) prep_words_raw(s->e, s->key, &w, &nb, k.fout_u | k.fout_s);
@@ -1763,7 +1778,7 @@ VkShaderModule vka_shader_clip_module(vka_shader *s, const vka_clipmod_key *key,
 
     // Reconstruct the exact prepared SPIR-V matching every source-variant dimension in k
     char lerr[256] = "";
-    const dmsh_vk_module *m = vka_shlib_module(s->lib, s->e, k.variant == VKA_MOD_TERRAIN_NORMAL ? DMSH_VK_MOD_UINT_MIXED : k.variant);
+    dmsh_vk_module made; const dmsh_vk_module *m = fs_module(s, k.variant == VKA_MOD_TERRAIN_NORMAL ? DMSH_VK_MOD_UINT_MIXED : k.variant, &made);
     size_t nb = 0;
     uint32_t *w = m ? lib_words(s->lib, s->e, m, &nb, lerr, sizeof lerr) : NULL;
     if (!m) snprintf(lerr, sizeof lerr, "no module of variant %d", k.variant);
