@@ -269,6 +269,14 @@ Under the scheduler lock, each waiter keeps the link that points to it in the wa
 - **Check:** `t_guest_fix.c` runs them on arm64 under qemu with an empty and a filled list. ibuhs's runs on a Mac: 4 of 6 level changes stayed without it, none of 9 with it. **Not run on a phone here.**
 - **Found on:** [Crysis Remastered](../../dm/games/0100E66010ADE000/README.md#the-engines-locks-3decker-nx) 1.8.0 (`main+0x2620a1c`), by ibuhs (MIT). [Crysis 2 Remastered](../../dm/games/0100582010AE0000/README.md#the-engines-locks-3decker-nx) 1.3.0 has the same code (`main+0x2bd3720`).
 
+### CryEngine's ended threads wait for each other
+
+- **Symptom:** a level change stays black for good. `WaterUpdate` and one `ParticleCompute` thread wait for the lock of the list of ended threads, which the other `ParticleCompute` thread holds while it waits for the first to end.
+- **Cause:** the game's own. A thread's end takes that lock and destroys the threads on the list, waiting for each. A thread that deletes itself runs its end twice, and another thread can end in between.
+- **Fix:** `DM_CRYENGINE_FIX` (two sections above): the two entry functions call the end only while the thread's ID at `+0x48` is not -1, as it is since the first run.
+- **Check:** `t_guest_fix.c` runs both calls on arm64 under qemu. ibuhs: once in about 30 level changes without it; with every thread's end held up 300 ms, at the first change without it and never with it. **Not run on a phone here.**
+- **Found on:** [Crysis 2 Remastered](../../dm/games/0100582010AE0000/README.md#the-engines-locks-3decker-nx) 1.3.0 (`main+0x43eae0`), by ibuhs (MIT). [Crysis Remastered](../../dm/games/0100E66010ADE000/README.md#the-engines-locks-3decker-nx) 1.8.0 has the same code (`main+0x265cb0`).
+
 ### Job vectors emptied by a tidy while workers take from them
 
 - **Symptom:** the picture stops (sound goes on) a few minutes in, at random places, or a job worker crashes on a null job (`CRASH sig=11 addr=0x378`, a store into the job). The thread dump shows the pool's workers `running/not waiting` with millions of mutex lock and unlock SVCs each, the pool's count of jobs not done above 0 and its job vectors empty, and the main thread waiting for the pool to go idle.

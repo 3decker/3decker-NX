@@ -118,6 +118,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | `build` → `sdk` | rows the rules would add the alignment cuts to (2d369d99, 12f16103, 311deab1) | address space | blocked: the games that reach them (Pokémon Brilliant Diamond, Monster Hunter Rise, 13 Sentinels: Aegis Rim; Brain Memory Training Academy; Ace Attorney Investigations Collection) have no Mac build: run one per build with the alignment cuts | checked: the rules resolved on each build's sdk, 2026-10-29 and 2026-10-30 | 55 | [sdk_patches.tsv](../../dm/tools/sdk_patches.tsv) | the rules give these builds the same node area cut and the three alignment cuts more; each row keeps the alignment out |
 | `build` → `sdk` | VammManager node area and alignment, SDK 4.4.0 (9de92bad) | address space | blocked: one game ships it | judgement | 6 | [sdk_patches.tsv](../../dm/tools/sdk_patches.tsv) | an older implementation no rule covers (its large regions aligned to 32 MB, not the rules' 2 MB); a rule once a second game ships it |
 | `build` → `sdk` | rows of builds not on the game drive (9c73fb73, e01950c5) | address space | blocked: no copy on the drive to compare | judgement | 4 | [sdk_patches.tsv](../../dm/tools/sdk_patches.tsv) | likely what the rules give (each names one of their implementations) |
+| `build` → `engine` | the builds whose CryEngine code is corrected at load: barriers before lock releases, file threads, ended threads (DM_CRYENGINE_FIX) | runtime | blocked: two builds on hand; the two places could be found by function fingerprint in other CryEngine games | judgement | 3 | [Crysis 2 Remastered](../../dm/games/0100582010AE0000/README.md); [Crysis 3 Remastered](../../dm/games/0100CD3010AE2000/README.md); [Crysis Remastered](../../dm/games/0100E66010ADE000/README.md) | the locks are found by their form, but the two other places are this build's addresses; done at load so that prepared games stay as they are (from ibuhs, MIT; untested here) |
 | `build` → `game` | SDK 4.4.1's alignment assert turned into a return at load, for the two Outlast games | runtime | blocked: what makes the pointer misaligned is not known; with that fixed the row goes | judgement | 3 | [Outlast 2](../../dm/games/0100DE70085E8000/README.md); [Outlast: Bundle of Terror](../../dm/games/01008D4007A1E000/README.md); [The Room](../../dm/games/010079400BEE0000/README.md) | the trap at sdk+0x81d14 ends both games while they load their PhysX NROs, and the caller handles the null a return gives; at load and not in sdk_patches.tsv, whose rows are in the rewrite key, so nobody prepares again |
 | `build` → `engine` | the start-up command "t.MaxFPS 30" read as 60 | frame rate | blocked: the console-variable finder (ue_cvar.py) would need this build's registration pattern; one build on hand | checked: main 937209e79e2e0e5ddcaf0bb2505e90c8 (1.4.2): the literal and its one reference (main+0xf1d794) in the start-up function, found by disassembly | 2 | [DAEMON X MACHINA](../../dm/games/0100B6400CA56000/README.md); [DAEMON X MACHINA (Japanese and Asian release)](../../dm/games/0100CB8005B26000/README.md) | an Unreal Engine 4 game that runs a console command string at start-up can be found by its literal in any build; the value is this game's choice |
 | `build` → `game` | Game Freak's frame time of present interval 2 at a fixed address (Pokémon Sword and Shield) | frame rate | blocked: one version of each game on hand | checked: Sword main a3b75bcd3311385a and Shield main a16802625e7826bf (1.3.2): the same offset in both | 2 | [Pokémon Shield](../../dm/games/01008DB008C2C000/README.md); [Pokémon Sword](../../dm/games/0100ABF008968000/README.md) | the game's own table of frame times by present interval (16666667, 33333334, 50000000 ... ns as 64-bit words), which a search for those values could find in any build |
@@ -183,6 +184,9 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | [Atelier Lydie & Suelle: The Alchemists and the Mysterious Paintings DX](#atelier-lydie--suelle-the-alchemists-and-the-mysterious-paintings-dx) | 0 | 0 | 0 | 0 | 0 | `game` |
 | [Batman: Arkham Knight](#batman-arkham-knight) | 0 | 0 | 0 | 0 | 0 | `game` ×2 |
 | [Cardfight!! Vanguard Dear Days 2](#cardfight-vanguard-dear-days-2) | 2 | 0 | 0 | 0 | 0 | `build` → `game` |
+| [Crysis 2 Remastered](#crysis-2-remastered) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
+| [Crysis 3 Remastered](#crysis-3-remastered) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
+| [Crysis Remastered](#crysis-remastered) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
 | [Cultist Simulator: Initiate Edition](#cultist-simulator-initiate-edition) | 0 | 0 | 0 | 0 | 0 | `game` → `engine` |
 | [DAEMON X MACHINA](#daemon-x-machina) | 1 | 0 | 0 | 0 | 0 | `build` → `engine` |
 | [DAEMON X MACHINA (Japanese and Asian release)](#daemon-x-machina-japanese-and-asian-release) | 1 | 0 | 0 | 0 | 0 | `build` → `engine` |
@@ -466,6 +470,33 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 - **1.7.2 `main`** `31705d2a…` ([patches.tsv:16](../../dm/games/0100B6F01DAF6000/patches.tsv#L16))
   - cut `+0x3fa190`: frame limiter wait (thunk + padding): fsub s2,s0,s1; fmul s2,s2,s3; fcvtzu x0,s2; b nn::os::SleepThread (PLT main+0xd4dde0): sleep until the next frame is due
   - cut `+0x280654`: ResMgr idle poll: mov w0,#1 → mov w0,#4 (ms, SleepThread through main+0x3fa180)
+
+### Crysis 2 Remastered
+
+[Crysis 2 Remastered](../../dm/games/0100582010AE0000/README.md), `0100582010AE0000`.
+
+- **`build` → `engine`**, runtime, blocked: two builds on hand; the two places could be found by function fingerprint in other CryEngine games, judgement: the builds whose CryEngine code is corrected at load: barriers before lock releases, file threads, ended threads (DM_CRYENGINE_FIX). The locks are found by their form, but the two other places are this build's addresses; done at load so that prepared games stay as they are (from ibuhs, MIT; untested here)
+
+- **1.3.0 `main`** `b3967105…`
+  - host [guest_fix.h:15](../../dm/host/guest_fix.h#L15): k_gfix
+
+### Crysis 3 Remastered
+
+[Crysis 3 Remastered](../../dm/games/0100CD3010AE2000/README.md), `0100CD3010AE2000`.
+
+- **`build` → `engine`**, runtime, blocked: two builds on hand; the two places could be found by function fingerprint in other CryEngine games, judgement: the builds whose CryEngine code is corrected at load: barriers before lock releases, file threads, ended threads (DM_CRYENGINE_FIX). The locks are found by their form, but the two other places are this build's addresses; done at load so that prepared games stay as they are (from ibuhs, MIT; untested here)
+
+- **1.3.0 `main`** `53ea0196…`
+  - host [guest_fix.h:16](../../dm/host/guest_fix.h#L16): k_gfix
+
+### Crysis Remastered
+
+[Crysis Remastered](../../dm/games/0100E66010ADE000/README.md), `0100E66010ADE000`.
+
+- **`build` → `engine`**, runtime, blocked: two builds on hand; the two places could be found by function fingerprint in other CryEngine games, judgement: the builds whose CryEngine code is corrected at load: barriers before lock releases, file threads, ended threads (DM_CRYENGINE_FIX). The locks are found by their form, but the two other places are this build's addresses; done at load so that prepared games stay as they are (from ibuhs, MIT; untested here)
+
+- **1.8.0 `main`** `45ce2b66…`
+  - host [guest_fix.h:14](../../dm/host/guest_fix.h#L14): k_gfix
 
 ### Cultist Simulator: Initiate Edition
 

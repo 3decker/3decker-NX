@@ -1,0 +1,9 @@
+games	0100E66010ADE000 0100582010AE0000 0100CD3010AE2000
+area	juego
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Crysis Remastered 1, 2 y 3: se corrigen fallos propios del motor del juego que podían cerrarlo mientras juegas. En el 1 y el 2 también se corrige la pantalla de carga que no termina al cambiar de nivel. Viene activado y se puede apagar en las opciones del juego. No hay que preparar nada otra vez. No lo hemos probado en un teléfono.
+pt	Crysis Remastered 1, 2 e 3: corrige falhas do próprio motor do jogo que podiam fechá-lo enquanto você joga. No 1 e no 2 também corrige a tela de carregamento que não termina ao mudar de fase. Já vem ligado e pode ser desligado nas opções do jogo. Não é preciso preparar nada de novo. Ainda não testamos em um celular.
+en	Crysis Remastered 1, 2 and 3: faults of the game's own engine that could close it while you play are corrected. In 1 and 2 this also corrects the loading screen that never ends when the level changes. It comes turned on and can be turned off in the game's options. Nothing has to be prepared again. Not tested on a phone.
+source	dm/host/guest_fix.h, dm/host/tests/t_guest_fix.c; after ibuhs (MIT)

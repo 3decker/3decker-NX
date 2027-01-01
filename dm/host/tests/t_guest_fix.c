@@ -39,6 +39,9 @@ static void locks(void) {
     CHECK(apply() == 0 && o.why && !changed(), "an unwind table of another form: nothing is written");
     fresh(); { uint32_t big[2900] = { LDXR, CBNZ, STXR, AGAIN }; for (int i = 4; i < 2900; i++) big[i] = ZERO; fn(big, 2900); }
     CHECK(apply() == 0 && o.why && !changed(), "no room for all: nothing is written");
+    static uint8_t two[GFIX_SIZE + IMAGE]; fresh(); f = FN(LDXR, CBNZ, STXR, AGAIN, ZERO, RET); memcpy(two + GFIX_SIZE, t, IMAGE);   // the added code before the base
+    CHECK(gfix_apply(&k_gfix[2], two + GFIX_SIZE, TEXT, IMAGE, -GFIX_SIZE, &o) == 1 && o.stores == 1 && gfix_w(two + GFIX_SIZE, f + 16) == gfix_b(f + 16, GFIX_CODE - GFIX_SIZE)
+          && gfix_w(two, GFIX_CODE) == 0xD5033BBF && gfix_w(two, GFIX_CODE + 8) == gfix_b(GFIX_CODE + 8 - GFIX_SIZE, f + 20), "added code before the base");
     CHECK(!gfix_reach(0, 1u << 27) && gfix_reach(0, (1u << 27) - 4) && gfix_reach(1u << 27, 0), "a jump's reach");
 #ifdef __aarch64__   // run: takes the lock at x0, clears it and a field behind it, and returns
     fresh(); f = FN(0xaa0003f6, 0x52800028, LDXR | 0x8000, CBNZ, STXR | 0x8000, 0x35ffffa9, FIELD, ZERO, RET);
@@ -63,7 +66,7 @@ static void go(uint32_t f, void *arg, long *which, long *val) {
 }
 #endif
 static void stream(void) {
-    gfix_row r = k_gfix[0]; r.wait_event = STUB_WAIT; r.sleep_thread = STUB_SLEEP;
+    gfix_row r = k_gfix[0]; r.wait_event = STUB_WAIT; r.sleep_thread = STUB_SLEEP; r.end = 0;
     for (int k = 0; k < 4; k++) {
         fresh(); stub(STUB_WAIT); stub(STUB_SLEEP);
         uint32_t f = FN(0xAA1E03F6, 0xAA0003F3, 0x9108B000, NOP, 0xAA1603FE, RET); r.stream = f + 12;   // mov x22, x30; mov x19, x0; add x0, x0, #0x22c; the call; mov x30, x22; ret
@@ -79,8 +82,24 @@ static void stream(void) {
     }
 }
 
+static void ends(void) {
+    gfix_row r = k_gfix[0]; r.stream = 0;
+    for (int k = 0; k < 3; k++) {
+        fresh(); uint32_t e = FN(0xD2800074, 0xAA0003F5, RET), f[2];   // the end: mov x20, #3; mov x21, x0; ret
+        for (int i = 0; i < 2; i++) { f[i] = FN(0xAA1E03F6, NOP, 0xAA1603FE, RET); r.end_call[i] = f[i] + 4; w32(f[i] + 4, gfix_b(f[i] + 4, k == 1 && i ? f[0] : e) | 0x80000000u); }
+        r.end = e; memcpy(was, t, IMAGE); int n = gfix_apply(k == 2 ? &k_gfix[2] : &r, t, TEXT, IMAGE, IMAGE, &o);
+        if (k) { CHECK(n == 0 && o.ends == (k == 2 ? 0 : -1) && !changed(), "one call that is another, or a build without the places: nothing is written"); continue; }
+        CHECK(n == 1 && o.ends == 1 && !o.stream && changed() == 2, "the two calls change");
+#ifdef __aarch64__
+        for (int i = 0; i < 2; i++) { int64_t th[16] = {0}; long which, val;
+            th[9] = 0x1025; go(f[i], th, &which, &val); CHECK(which == 3 && val == (long)th, "a running thread ends as before");
+            th[9] = -1; go(f[i], th, &which, &val); CHECK(which == 0, "a thread on the list is left alone"); }
+#endif
+    }
+}
+
 int main(void) {
     CHECK(gfix_find("45ce2b6625a3577162a1015d9f358ab6") == &k_gfix[0] && !gfix_find("") && !gfix_find("45ce"), "only the builds of the table");
-    locks(); stream();
+    locks(); stream(); ends();
     puts("ok"); return 0;
 }

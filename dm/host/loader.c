@@ -110,6 +110,7 @@ module_t *module_of(const void *p) {
     for (int i = 0; i < g_nmod; i++) {
         const uint8_t *b = g_mod[i].base;
         if ((const uint8_t *)p >= b && (const uint8_t *)p < b + g_mod[i].size) return &g_mod[i];
+        if (g_mod[i].guest_fix_off < 0 && (const uint8_t *)p >= b + g_mod[i].guest_fix_off && (const uint8_t *)p < b) return &g_mod[i];   // 3DECKER-NX: code added at load (guest_fix.h)
         if (g_mod[i].patch_off < 0 && (const uint8_t *)p >= b + g_mod[i].patch_off && (const uint8_t *)p < b + g_mod[i].patch_off + g_mod[i].patch_len) return &g_mod[i];
     }
     return NULL;
@@ -1001,13 +1002,19 @@ static uint64_t guest_fix_reserve(module_t *m, uint64_t size) {
     return size + GFIX_SIZE;
 }
 static void guest_fix_install(module_t *m) {
-    const gfix_row *r = guest_fix_row(m); gfix_out o;
+    const gfix_row *r = guest_fix_row(m); gfix_out o; uint64_t image = (uint64_t)m->guest_fix_off;
     if (!r) return;
-    int n = gfix_apply(r, m->base, m->text_end, m->guest_fix_off, m->guest_fix_off, &o);
+    // a jump reaches 128 MB: behind a longer image (its bss) the added code is out of reach of the text's start, and goes to the free pages between the patch area and the base
+    if (image + GFIX_SIZE > (UINT64_C(1) << 27) && m->patch_off < 0 && (uint64_t)-m->patch_off >= m->patch_len + GFIX_SIZE) m->guest_fix_off = -(int64_t)GFIX_SIZE;
+    int n = gfix_apply(r, m->base, m->text_end, image, m->guest_fix_off, &o);
     if (o.why) LOG("[RED] main: the engine's locks are left as they are: %s (DM_CRYENGINE_FIX)", o.why);
     else LOG("main: %u lock releases in %u functions run behind a barrier (known from the console's: %u in %u) (DM_CRYENGINE_FIX)", o.stores, o.fns, r->stores, r->fns);
     if (o.stream) LOG("%smain: the engine's file threads %s (DM_CRYENGINE_FIX)", o.stream > 0 ? "" : "[RED] ", o.stream > 0 ? "look again while requests wait for memory" : "are left as they are: other code stands there");
+    if (o.ends) LOG("%smain: the engine's ended threads %s (DM_CRYENGINE_FIX)", o.ends > 0 ? "" : "[RED] ", o.ends > 0 ? "no longer take the list's lock twice" : "are left as they are: other code stands there");
     if (n) plat_icache_invalidate(m->base, m->text_end);
+}
+static void guest_fix_seal(module_t *m) {
+    if (!m->guest_fix_off) return;
     if (mprotect(m->base + m->guest_fix_off, GFIX_SIZE, PROT_READ | PROT_EXEC)) die("main mprotect added code");
     plat_icache_invalidate(m->base + m->guest_fix_off, GFIX_SIZE);
 }
@@ -1113,7 +1120,7 @@ static void map_image(module_t *m, const char *dir) {
         seal_text(m);
         if (mprotect(a, m->patch_len, PROT_READ | PROT_EXEC)) die("%s mprotect patch", m->name);
         if (pre > m->patch_len && mprotect(a + m->patch_len, pre - m->patch_len, PROT_NONE)) die("%s mprotect gap", m->name);
-        fpslocker_seal(m);
+        fpslocker_seal(m); guest_fix_seal(m);
         return;
     }
     m->size = guest_fix_reserve(m, fpslocker_reserve(m,(sz + 0x3FFF) & ~0x3FFFull));
@@ -1123,7 +1130,7 @@ static void map_image(module_t *m, const char *dir) {
     seal_text(m);
     uint64_t po = m->patch_off & ~0x3FFFull;
     if (mprotect(m->base + po, m->size - po, PROT_READ | PROT_EXEC)) die("%s mprotect patch", m->name);
-    fpslocker_seal(m);
+    fpslocker_seal(m); guest_fix_seal(m);
 }
 
 // PEANUTS begin: cross-module branches of a build with code mods (dm/tools/xmod.py, patch_nso.py --xmod). A mod made for the console may branch straight from one

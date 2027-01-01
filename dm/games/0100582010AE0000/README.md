@@ -54,6 +54,8 @@ CryEngine gives a lock back with a plain store, which a phone's cores may show t
 
 **The loading screen that stays for good.** The file threads have the same code as Crysis Remastered's (`main+0x2bd3720`), where level changes stayed on the loading screen ([its page](../0100E66010ADE000/README.md#the-engines-locks-3decker-nx)), and get the same correction. ibuhs did not see that hang in this game. The log says `file threads look again`.
 
+**The black picture at a level change that stays for good.** A thread that deletes itself (`ParticleCompute`, `ParticleCompute2`) runs its end twice (`main+0x43eae0`, called from `main+0xd07690` and `main+0xd076f4`); when another one ends in between, it waits for the first while it holds the lock the first needs, and `WaterUpdate`, the render thread and the main thread wait behind them. ibuhs saw it once in about 30 level changes on a Mac. The second run has nothing to do and is left out now. The log says `no longer take the list's lock twice`.
+
 ## Command memory (3decker-NX)
 
 Report #3160 (1.9.4, Adreno 750) closed on loading the campaign with `nn::diag` abort. Its backtrace is `sdk+0x144f18` (the abort), `main+0x2f70574`, two host frames, `main+0x2e16b80`; the host frames are `cmd_cb_call` in `hle_nvn.c` (read in that version's library), so `main+0x2f70574` is inside the game's callback for more command memory. The callback slept for some time and then stopped the game.
