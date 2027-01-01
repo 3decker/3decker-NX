@@ -23,7 +23,7 @@ public final class GameRowSearch {
     /** The text a row is found by: its title, area, group and help, each in English and in the app's language (lang), and the words it shows now */
     public static String text(String title, String area, String group, String help, String shown, UnaryOperator<String> lang) {
         StringBuilder b = new StringBuilder();
-        for (String s : new String[] {title, area, group, help}) if (s != null && !s.isEmpty()) b.append(s).append(' ').append(lang.apply(s)).append(' ');
+        for (String s : new String[] {title, area, group, GameAreas.kind(title, group), help}) if (s != null && !s.isEmpty()) b.append(s).append(' ').append(lang.apply(s)).append(' ');
         return shown == null ? b.toString() : b.append(shown).toString();
     }
 

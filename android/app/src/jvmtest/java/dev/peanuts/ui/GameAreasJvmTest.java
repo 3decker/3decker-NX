@@ -41,19 +41,19 @@ public final class GameAreasJvmTest {
         eq("x", GameAreas.step(new ArrayList<>(), "x", 1));
 
         // upstream's rows, by their titles, whatever heading they were built under
-        eq("graphics/Driver/driver", GameAreas.place("GPU driver", "Speed", "🎮"));
+        eq("graphics/Most used/driver", GameAreas.place("GPU driver", "Speed", "🎮"));
         eq("graphics/Picture/upscale", GameAreas.place("Upscaler", "Picture", "🔍"));
-        eq("graphics/Picture/scale", GameAreas.place("Resolution scale", "Picture", "🔍"));
+        eq("graphics/Most used/scale", GameAreas.place("Resolution scale", "Picture", "🔍"));
         eq("graphics/Picture/docked", GameAreas.place("Console mode", null, "📺"));
         eq("graphics/Picture/display", GameAreas.place("Display", "Picture", "📺"));
         // 3DECKER-NX: the picture's, the speed's and the driver's rows are in their own group, not at the end under More; a try of the scale right after the scale
-        for (String t : new String[] {"Picture touch-ups", "Distant textures", "CRT filter", "Try the scale in this game"}) eq("Picture", GameAreas.place(t, "Picture", "").group);
-        for (String t : new String[] {"Battery saver", "When the phone gets hot", "Frame generation (experimental)"}) eq("Speed", GameAreas.place(t, "Speed", "").group);
-        eq("Driver", GameAreas.place("Turnip render mode", "Speed", "").group);
+        for (String t : new String[] {"Picture touch-ups", "Distant textures", "CRT filter"}) eq("Picture", GameAreas.place(t, "Picture", "").group);
+        for (String t : new String[] {"Battery saver", "When the phone gets hot", "Frame generation (experimental)"}) eq("Speed and heat", GameAreas.place(t, "Speed", "").group);
+        eq("Most used", GameAreas.place("Turnip render mode", "Speed", "").group);
         eq("Controls", GameAreas.place("Invert motion", "Controls", "").group);
         eq(1, GameAreas.place("Try the scale in this game", null, null).order - GameAreas.place("Resolution scale", null, null).order);
-        eq("graphics/Speed/lock", GameAreas.place("Hold 60 fps", "Speed", "🎯"));
-        eq("graphics/Speed/frame-gen", GameAreas.place("Frame generation", "Speed", "✨"));   // on / off for this game (#893)
+        eq("graphics/Speed and heat/lock", GameAreas.place("Hold 60 fps", "Speed", "🎯"));
+        eq("graphics/Speed and heat/frame-gen", GameAreas.place("Frame generation", "Speed", "✨"));   // on / off for this game (#893)
         eq("controls/Controls/aim", GameAreas.place("Motion sensitivity", "Controls", "🎯"));
         eq("controls/Controls/aim", GameAreas.place("Tilt with buttons", "Controls", "\u2696\ufe0f"));   // 3DECKER-NX
         eq("controls/Controls/touch-controls", GameAreas.place("On-screen controller", "Controls", "🎮"));
@@ -83,11 +83,31 @@ public final class GameAreasJvmTest {
         eq("help/More/null", GameAreas.place("A new row", "More", "x"));
         eq("options/More/null", GameAreas.place("A row with no heading", null, null));
 
+        // 3DECKER-NX: Graphics' options of 2.1.7, before its rows were put in another order (and before any was folded): every one is still there, once, and none is new
+        String[] before = {"GPU driver", "Turnip render mode", "Resolution", "Window", "3D scene", "Console mode", "Resolution scale", "Try the scale in this game", "Upscaler", "Motion clarity", "Sharpness", "Temporal sharpness", "FSR sharpness",
+                "Display", "Aspect ratio", "Picture touch-ups", "Distant textures", "CRT filter", "Frame rate cap", "Hold 60 fps", "Full game speed", "Dynamic resolution", "Frame generation", "Frame generation (experimental)", "Battery saver", "When the phone gets hot"};
+        Set<String> now = new java.util.TreeSet<>();
+        for (String t : GameAreas.titles()) {
+            GameAreas.Place p = GameAreas.place(t, null, null);
+            if (!p.area.equals(GameAreas.GRAPHICS)) continue;
+            now.add(t);
+            yes(GameAreas.groups(GameAreas.GRAPHICS).contains(p.group), t + " is in a group the page shows");
+        }
+        eq(new java.util.TreeSet<>(Arrays.asList(before)), now);
+        List<String> most = new ArrayList<>();
+        for (String t : before) if (GameAreas.place(t, null, null).group.equals(GameAreas.MOST_USED)) most.add(t);
+        most.sort((x, y) -> GameAreas.place(x, null, null).order - GameAreas.place(y, null, null).order);
+        eq("[Resolution, Window, 3D scene, Resolution scale, Try the scale in this game, Frame rate cap, GPU driver, Turnip render mode]", most);
+
+        // two columns on an unfolded phone and a tablet, not on a phone on its side; without the game's panel where they would be too narrow
+        eq("false true true true false", GameAreas.columns(360, 360) + " " + GameAreas.columns(673, 673) + " " + GameAreas.columns(841, 673) + " " + GameAreas.columns(1280, 800) + " " + GameAreas.columns(853, 480));
+        eq("false true false false", GameAreas.alone(360, 360) + " " + GameAreas.alone(673, 673) + " " + GameAreas.alone(1280, 800) + " " + GameAreas.alone(853, 480));
+
         // every known row has an icon, and each title has its own (a few share a meaning: the sharpness rows, the two Share log titles)
         for (String t : GameAreas.titles()) yes(GameAreas.place(t, null, null).icon != null, t + " has an icon");
 
         // the groups of an area in their order, More last
-        eq("[Driver, Picture, Speed, More]", GameAreas.groups(GameAreas.GRAPHICS));
+        eq("[Most used, Picture, Speed and heat, More]", GameAreas.groups(GameAreas.GRAPHICS));
         eq("[Pack, On this device, More]", GameAreas.groups(GameAreas.FILES));
         eq("[Prepare, More]", GameAreas.groups(GameAreas.BUILD));   // PEANUTS: upstream's Prepare rows, in the Build area
         eq("[More]", GameAreas.groups(GameAreas.MODS));

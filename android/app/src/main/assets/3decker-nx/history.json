@@ -5449,6 +5449,23 @@
  },
  "entries": [
   {
+   "id": "2.1.8-graficos-mas-corto",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La página Gráficos de cada juego es más corta: arriba está lo que más se cambia (resolución, límite de FPS y driver) y el resto se abre con Más opciones. En un teléfono desplegado o una tableta se ve todo en dos columnas.",
+    "pt": "A página Gráficos de cada jogo ficou mais curta: no topo está o que mais se muda (resolução, limite de FPS e driver) e o resto se abre em Mais opções. Em um celular desdobrado ou um tablet, tudo aparece em duas colunas.",
+    "en": "Each game's Graphics page is shorter: what is changed most is at the top (resolution, frame rate cap and driver) and the rest opens with More options. On an unfolded phone or a tablet everything shows in two columns."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.7-zelda-dos-acompanantes",
    "version": "2.1.7",
    "date": "2027-01-02",

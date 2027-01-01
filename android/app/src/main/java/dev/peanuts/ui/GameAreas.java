@@ -20,6 +20,21 @@ public final class GameAreas {
     public static final String GRAPHICS = "graphics", MODS = "mods", SAVES = "saves", OPTIONS = "options", CONTROLS = "controls", COMPANION = "companion",
             BUILD = "build", FILES = "files", HELP = "help", ADVANCED = "advanced", AMIIBO = "amiibo", ONLINE = "online";
     public static final String MORE = "More";
+    /** 3DECKER-NX: Graphics' first group, and its group of speed and heat */
+    public static final String MOST_USED = "Most used", SPEED = "Speed and heat";
+    /** 3DECKER-NX: the line under Speed as every game has it (GameSettings); what a game adds to it is about its frame rate cap */
+    public static final String SPEED_LINE = "The in-game panel changes the frame rate cap, Hold 60 fps, Full game speed and frame generation while the game runs.";
+
+    /** 3DECKER-NX: what a row of Most used is about, so the search finds it by that word too ("speed": the frame rate cap); null for any other */
+    public static String kind(String title, String group) {
+        return !MOST_USED.equals(group) ? null : "Frame rate cap".equals(title) ? "Speed" : "GPU driver".equals(title) || "Turnip render mode".equals(title) ? "Driver" : "Picture";
+    }
+
+    /** 3DECKER-NX: whether Graphics has two columns: an unfolded phone or a tablet (smallestDp: its shorter side), not a phone on its side */
+    public static boolean columns(int widthDp, int smallestDp) { return widthDp >= 600 && smallestDp >= 600; }
+
+    /** 3DECKER-NX: whether those columns need the room of the game's panel too */
+    public static boolean alone(int widthDp, int smallestDp) { return columns(widthDp, smallestDp) && widthDp < 840; }
 
     /** One area: its key, its label on its tile and over its page, its Peanuts icon, and the line the bottom screen and a phone's page show under its name */
     public static final class Area {
@@ -81,11 +96,12 @@ public final class GameAreas {
     }
 
     static {
-        group(GRAPHICS, "Driver", "GPU driver", "driver", "Turnip render mode", "flask");
-        group(GRAPHICS, "Picture", "Resolution", "resolution", "Window", "window", "3D scene", "scene", "Console mode", "docked", "Resolution scale", "scale", "Try the scale in this game", "flask", "Upscaler", "upscale", "Motion clarity", "clarity", "Sharpness", "contrast",
+        group(GRAPHICS, MOST_USED, "Resolution", "resolution", "Window", "window", "3D scene", "scene", "Resolution scale", "scale", "Try the scale in this game", "flask", "Frame rate cap", "gauge",
+                "GPU driver", "driver", "Turnip render mode", "flask");   // 3DECKER-NX: what players change most is first; the rest is folded on a phone (GamePage.graphics)
+        group(GRAPHICS, "Picture", "Console mode", "docked", "Upscaler", "upscale", "Motion clarity", "clarity", "Sharpness", "contrast",
                 "Temporal sharpness", "contrast", "FSR sharpness", "contrast", "Display", "display", "Aspect ratio", "aspect",
                 "Picture touch-ups", "contrast", "Distant textures", "scale", "CRT filter", "crt");   // 3DECKER-NX: these were under More
-        group(GRAPHICS, "Speed", "Frame rate cap", "gauge", "Hold 60 fps", "lock", "Full game speed", "fast-forward", "Dynamic resolution", "dynamic", "Frame generation", "frame-gen",
+        group(GRAPHICS, SPEED, "Hold 60 fps", "lock", "Full game speed", "fast-forward", "Dynamic resolution", "dynamic", "Frame generation", "frame-gen",
                 "Frame generation (experimental)", "frame-gen", "Battery saver", "battery", "When the phone gets hot", "temp");
         group(OPTIONS, "Game options", "Switch 2 Edition", "cartridge", "Full vegetation", "leaf", "Hidden layers off", "layers", "Cheats", "mods",
                 "Cheat files", "folder", "Link Play", "link", "Game language", "language", "amiibo", "amiibo");

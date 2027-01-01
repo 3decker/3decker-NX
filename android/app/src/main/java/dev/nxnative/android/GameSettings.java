@@ -92,6 +92,9 @@ public final class GameSettings {
     }
 
     /** One section of the page: its rail entry and label, its card of rows, and a small line under the card */
+    /** 3DECKER-NX: the long lines Graphics' rows have, said in full in each one's own sheet; on the page a short one takes their place (SettingWords.brief). A game's own line stays */
+    private static final List<String> LONG = Arrays.asList(ResScale.NOTE, ScreenMode.NOTE, PictureFx.NOTE, PictureFx.TEX_NOTE, BatterySaver.NOTE, HeatMode.NOTE);
+
     private static final class Section {
         final String key, emoji, label;
         final LinearLayout rows;
@@ -102,7 +105,7 @@ public final class GameSettings {
 
         boolean empty() { return rows.getChildCount() == 0; }
 
-        Ui.Setting add(Ui.Setting s) { rows.addView(s.view); titles.add(s.title.getText().toString()); return s; }
+        Ui.Setting add(Ui.Setting s) { if (key.equals("picture") || key.equals("speed")) s.brief(LONG); rows.addView(s.view); titles.add(s.title.getText().toString()); return s; }
     }
 
     /** Builds the page into content (Ui.page's column); again builds it once more after a choice (keeping the place), close returns to Home */
@@ -175,7 +178,7 @@ public final class GameSettings {
                 options = new Section(a, "options", "🌿", "Game options"), controls = new Section(a, "controls", "🕹️", "Controls"),
                 advanced = new Section(a, "advanced", "🧪", "Advanced");
         picture.info = "The in-game panel changes the upscaler and the window while the game runs; the rest applies at the next start.";
-        speed.info = "The in-game panel changes the frame rate cap, Hold 60 fps, Full game speed and frame generation while the game runs.";
+        speed.info = dev.peanuts.ui.GameAreas.SPEED_LINE;
         Profile prof = Profile.of(id);
         if (prof == null || prof.options.stream().noneMatch(o -> o.live)) options.info = "These apply at the next start.";
         advanced.info = "For testing and troubleshooting.";
