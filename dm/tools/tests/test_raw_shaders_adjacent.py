@@ -220,6 +220,41 @@ class RawShaders(unittest.TestCase):
         self.assertEqual(struct.unpack_from('<I', out[0][3], 0x34)[0], 0x55555555)
         self.assertNotIn('[RED]', log)
 
+    # 3DECKER-NX: a CryEngine record ('Shader', stage, code length, control length, the rest, code area, control section) names the code area before (cry_choice).
+    # Both neighbours pass here, as they do for Crysis Remastered's compute shader, whose code area has no header
+    def cry_image(self, tag=b'Shader\0\0', code=NCODE, control=NCTL, both=False):
+        d = bytearray(image([CTL - NCODE, CTL + NCTL]))
+        for k in (CTL - NCODE, CTL + NCTL) if both else (CTL - NCODE,):
+            d[k - 24:k - 16] = tag
+            struct.pack_into('<4I', d, k - 16, 5, code, control, 0x60)
+        return bytes(d)
+
+    def test_a_cryengine_record_names_its_code_area(self):
+        out, log = self.shaders(self.cry_image())
+        self.assertEqual([(w, st) for w, st, _, _ in out], [(f'main#RAW@{CTL:#x}', 'vs')])
+        self.assertEqual(struct.unpack_from('<I', out[0][3], 0x34)[0], 0x11111111)   # the one before
+        self.assertNotIn('[RED]', log)
+
+    def test_a_compute_program_with_no_header_is_found_by_its_record(self):
+        # as in Crysis Remastered: the code starts with instructions, and what follows the control section is the next record
+        for record in (True, False):
+            d = bytearray(0x3000); k = CTL - NCODE
+            d[CTL:CTL + 4] = ss.CTL_MAGIC
+            struct.pack_into('<I', d, CTL + 0x20, NCTL); struct.pack_into('<I', d, CTL + 0x704, NCODE); struct.pack_into('<3I', d, CTL + 0x748, 8, 8, 1)
+            d[k:CTL] = b'\x77' * NCODE
+            d[CTL + NCTL:CTL + NCTL + 8] = ss.CRY_RECORD
+            if record: d[k - 24:k] = ss.CRY_RECORD + struct.pack('<4I', 5, NCODE, NCTL, 0x60)
+            out, log = self.shaders(bytes(d))
+            self.assertEqual([(st, code) for _, st, _, code in out], [('cs', b'\x77' * NCODE)] if record else [])
+            self.assertEqual('[RED]' in log, not record)
+
+    def test_what_is_no_such_record_decides_nothing(self):
+        for name, kw in (('another tag', {'tag': b'Shaders\0'}), ('another code length', {'code': NCODE + 0x10}), ('another control length', {'control': NCTL + 0x10}), ('two records', {'both': True})):
+            with self.subTest(name):
+                out, log = self.shaders(self.cry_image(**kw))
+                self.assertEqual(out, [])
+                self.assertIn(f'[RED] main control section @{CTL:#x}:', log)
+
 
 if __name__ == '__main__':
     unittest.main()

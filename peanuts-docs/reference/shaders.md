@@ -547,6 +547,13 @@ Finding, keying and translating shaders (`dm/gfx/tools/shader_split.py`, `dmsh_b
 - **Fix:** `raw_shaders` tries one more code area, the one starting exactly at the control section's end (`flush_code`), only for a control section with no built-address evidence and when neither neighbour passes the checks. A control section taken by the rule above keeps its code area.
 - **Found on:** The Elder Scrolls V: Skyrim (`01000A10041EA000`, update v393216, main `0c0cac3fcf0f0beb`): 37 of its movie player's 50 records (3 at `main+0x20e0cf0`, 48 at `main+0x21216c8`) were left out; the opening movie binds two of them.
 
+### CryEngine's program records in main
+
+- **Symptom:** objects and characters flicker, or vanish a moment after the camera stops. The log counts dispatches a frame in `pace cost` and `0 compute` in `pipelines up to frame`; the split prints `[RED] main control section @0x2d1e7d0: no code area: … left out`.
+- **Cause:** CryEngine keeps its own programs in `main` as records: `Shader` in 8 bytes, u32 stage (0 vertex, 1 pixel, 5 compute), u32 code length, u32 control length, u32 length of the rest, the code area, its control section. Nothing in the code points at them, so the neighbour rule decides. A compute code area has no header and is checked by its length alone: both neighbours pass, and the program is left out.
+- **Fix:** when both pass, `raw_shaders` takes the one such a record opens with the control section's two lengths (`cry_choice`). Without the record nothing changes. From [peanuts-native #1273](https://github.com/igawa6/peanuts-native/pull/1273) (Shape6253). Shaders made before it have to be made again.
+- **Found on:** [Crysis Remastered](../../dm/games/0100E66010ADE000/README.md#objects-that-flicker-and-vanish-3decker-nx) (reports #7814, #7821, #7826). Not run on a phone here.
+
 ### Loose compute programs in main that only the map can tell apart
 
 - **Symptom:** the split prints `[RED] main control section @…: no code area…; left out` for programs `shader_map.tsv` has, the library lacks them, and a run says `[RED] vk: shader … (program stage 0) is not in the shader library`.

@@ -67,6 +67,17 @@ What would settle the rest is the main thread's stack while it yields. With `DM_
 
 The 3D picture can go black for a frame or several while the HUD stays (reports #5428, #4969 and #4874 name flicker; that they are this fault is likely, not shown). `DM_VK_UB_ROUND` (`option` and `recommend` in `game.tsv`, on by default, live) is the correction: [A uniform buffer bound smaller than the shader reads](../../../peanuts-docs/reference/rendering.md#a-uniform-buffer-bound-smaller-than-the-shader-reads-android). Its author's run on an Adreno 750 had no black colour table in 16,341 frames with it and 20 in 3,620 without. Not run here. To compare: the palms at the start of Contact, five minutes with the option on and five with it off.
 
+## Objects that flicker and vanish (3decker-NX)
+
+Reports #7814, #7821 and #7826 (2.1.4, one tablet model, Adreno 750, three Turnip builds): objects and characters flicker, go and come back, with the black picture's fix on. **The cause is known from another app's work and fits our logs; the fix has not run on a phone.**
+
+- The engine keeps its own programs in `main`, in records (`Shader`, the stage, three lengths, the code, its control section). One is a compute shader, `9ae3702d96f08163` (`main+0x2d1e7d0`). Its code has no header, so the code after it passed the same checks, and our split left the shader out.
+- The game asks for it once a frame: every log counts 1 dispatch recorded a frame and `0 compute` pipelines made, in 2.0.5 as in 2.1.4. It is no fault of a driver, nor new.
+- [peanuts-native #1273](https://github.com/igawa6/peanuts-native/pull/1273) and [#2160](https://github.com/igawa6/peanuts-native/pull/2160) (Shape6253) found it on an Adreno 750: without it, objects, fire and characters vanished a second or two after the camera stopped; with it, the rocks and trees of the start stayed for over a minute.
+- **Fix:** the split takes the code area such a record names ([CryEngine's records in main](../../../peanuts-docs/reference/shaders.md#cryengines-program-records-in-main)). The shaders have to be made again: `remake_before 2.1.6` offers it on the cover.
+
+**What a phone has to show:** prepared again with the fix, the log says `1 compute` in `pipelines up to frame` and has a `dispatches up to frame` line. The phone's own log (no report carries the line) says under `dispatches not run up to frame` which shader is left out and why: before the fix it should name `9ae3702d96f08163` as `not in the shader library`, and after it no longer. In the picture: at the start of Contact, stand still for a minute, then turn slowly; palms, rocks and people stay. If they still flicker, `DM_VK_PART_EFFECTS=1` (advanced) is the next thing to try: the game draws by about 700 to 1,200 occlusion results a frame, which reach it only at the end of the frame's GPU work.
+
 ## Open
 
 The host reported two unimplemented NVN calls, `nvnDeviceApplyDeferredFinalizes` and [`nvnCommandBufferSetConservativeRasterDilate`](../../../peanuts-docs/reference/rendering.md#conservative-rasterization-remains-unimplemented). Neither blocked the opening. No missing shaders were logged with the compiled libraries. Later resource lifetime, rendering in the levels with tile warnings, and iOS remain unverified.

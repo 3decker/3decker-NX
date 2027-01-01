@@ -1,0 +1,10 @@
+games	0100E66010ADE000
+area	gráficos
+kind	gráficos
+status	en prueba
+tier	todas
+reports	7814 7821 7826
+es	Los objetos y personajes parpadeaban o desaparecían, seguramente porque al preparar el juego faltaba un shader. Ahora la app lo encuentra y deberían quedarse en su sitio. Hay que preparar el juego otra vez para tenerlo; la app te lo ofrece. Aún no lo hemos probado en un teléfono.
+pt	Os objetos e personagens piscavam ou sumiam, provavelmente porque faltava um shader na preparação do jogo. Agora o app o encontra e eles deveriam ficar no lugar. É preciso preparar o jogo de novo para tê-lo; o app oferece isso. Ainda não testamos em um celular.
+en	Objects and characters flickered or vanished, most likely because a shader was missing from the prepared game. The app now finds it and they should stay in place. The game has to be prepared again to get it; the app offers it. Not tested on a phone yet.
+source	peanuts-native pull request 1273; shader_split.py cry_choice

@@ -3287,6 +3287,17 @@ def raw_mapped(d, label, c, nctl, n, ctl, found, mapped):
         if st and not check(label, st, ctl, code) and skey(ctl, code) in mapped: return [(st, code, k)]
     return found
 
+CRY_RECORD = b'Shader\0\0'
+def cry_choice(d, nctl, n, found):
+    """3DECKER-NX: for raw_shaders, when both neighbours of a control section pass: the one a CryEngine record opens. CryEngine keeps its own programs in main as 'Shader' (8 bytes),
+    u32 stage, u32 code length, u32 control length, u32 length of the rest, then the code area and its control section. A compute code area has no header, so the next record's first
+    bytes pass its length check too, and Crysis Remastered's one compute shader (main+0x2d1e7d0, 9ae3702d96f08163) was left out: what the game tests for visibility with it flickered
+    and vanished (reports 7814, 7821, 7826). Only a record with this control section's two lengths decides; found as it was otherwise.
+    The cause, the record's form and the rule: igawa6/peanuts-native pull request 1273 (Shape6253), GPL-3.0-or-later"""
+    if len(found) < 2: return found
+    named = [f for f in found if f[2] >= 24 and d[f[2] - 24:f[2] - 16] == CRY_RECORD and struct.unpack_from('<2I', d, f[2] - 12) == (n, nctl)]
+    return named if len(named) == 1 else found
+
 def raw_shaders(d, label, known=(), claimed=()):   # 3DECKER-NX: claimed (shader_readers.main_spans): spans left out, none but in Yakuza Kiwami's main
     """Control sections in main that are in no GLSLC output and no BNSH file: a shader compiled offline whose control section and code area the code hands to nvnShaderData itself (Advance Wars 1+2:
     Re-Boot Camp, Unity 2020.2 with Bink 2: the movie player's 32: 2 vertex, 22 pixel and 8 compute shaders; without them its movies drew white). Most are 0x20-byte records in data {code area
@@ -3356,7 +3367,7 @@ def raw_shaders(d, label, known=(), claimed=()):   # 3DECKER-NX: claimed (shader
                 found.append((st, code, k))
                 if chosen: break
         if not chosen and not found: found = flush_code(d, label, c, nctl, n, ctl)   # PEANUTS(upstream-candidate): neither neighbour passes (flush_code)
-        if not chosen: found = raw_mapped(d, label, c, nctl, n, ctl, found, mapped)   # 3DECKER-NX
+        if not chosen: found = raw_mapped(d, label, c, nctl, n, ctl, cry_choice(d, nctl, n, found), mapped)   # 3DECKER-NX
         if not chosen and len(found) != 1: found = []   # both neighbours pass the checks, so which one the control section owns stays unknown
         for st, code, k in found: out.append((f'{label}#RAW@{c:#x}', st, ctl, code)); taken += [(c, c + nctl), (k, k + n)]; why = None
         # 3DECKER-NX: only for a profile that ships no shader_map.tsv: a shader more would no longer be the list the other profiles were made with
@@ -3373,7 +3384,7 @@ def raw_shaders(d, label, known=(), claimed=()):   # 3DECKER-NX: claimed (shader
             code = d[k:k + n]; st = glslc_stage(ctl, code)
             if st and not check(label, st, ctl, code): found.append((st, code, k))
         if not found: found = flush_code(d, label, c, nctl, n, ctl)   # PEANUTS(upstream-candidate): neither neighbour passes (flush_code)
-        found = raw_mapped(d, label, c, nctl, n, ctl, found, mapped)   # 3DECKER-NX
+        found = raw_mapped(d, label, c, nctl, n, ctl, cry_choice(d, nctl, n, found), mapped)   # 3DECKER-NX
         if len(found) != 1: continue   # no neighbour passes, or both do: taken only when exactly one passes, as for an aligned control section, and left out in silence
         st, code, k = found[0]
         out.append((f'{label}#RAW@{c:#x}', st, ctl, code)); taken += [(c, c + nctl), (k, k + n)]

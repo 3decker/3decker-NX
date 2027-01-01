@@ -62,6 +62,10 @@ So the two threads wait for each other, as in the one run on a Mac that [Crysis 
 
 What would settle the rest is the main thread's stack while it yields. With `DM_STALL_DUMP` set to `10` the thread list now has it too (`stopped picture: 0x1001 guest stack`), and the log on the phone has it without any setting (both lines stay on the phone, no report carries them; `stopped picture: ... 0x1001 'main thread' ... in svc 0xb; stack:`, and `held by` for the mutex).
 
+## The compute shaders of `main` (3decker-NX)
+
+#5605 and #4846 count 1 dispatch a frame, #4254 3, and every one `0 compute` pipelines. [Crysis Remastered](../0100E66010ADE000/README.md#objects-that-flicker-and-vanish-3decker-nx), the same engine, keeps its compute shader in a record of `main` that the split left out. This game's two (`fb377fcb356fecd1` and `c0e141172e76d38e` in `pso_manifest.tsv`) may be left out in the same way, but **that is not shown**, and the logs also speak against it: they have no mark of cut lines, and a shader the library lacks would be named in a `missing shader` line, which none has. Another reading fits as well: the movie library's shaders are left out on purpose (`DM_VK_SKIP_NDVE`), and such a dispatch counts the same way, without a pipeline. The split now reads the engine's records, so a game prepared from 2.1.6 on has whatever they hold; no update is offered for it. What settles it is the line `dispatches not run up to frame` of the phone's own log, which names each shader and why (no report carries it). Not run on a phone; nothing says it changes the stopped picture.
+
 ## Open
 
 The host reported `nvnDeviceApplyDeferredFinalizes` at startup and [conservative rasterization](../../../peanuts-docs/reference/rendering.md#conservative-rasterization-remains-unimplemented) in the mission (`nvnCommandBufferSetConservativeRasterDilate`). Neither blocked the opening. Their effect on later rendering and resource lifetime is unknown. Later missions and iOS remain untested.
