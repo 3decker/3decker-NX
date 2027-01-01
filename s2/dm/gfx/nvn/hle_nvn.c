@@ -3620,7 +3620,14 @@ NVN_NOPROTO(nvnWindowBuilderGetTexture, NVNtexture *, const NVNwindowBuilder *b,
 NVN_NOPROTO(nvnWindowBuilderSetNumActiveTextures, void, NVNwindowBuilder *b, int n) { WB(b)->active = n; }
 NVN_NOPROTO(nvnWindowBuilderGetNumActiveTextures, int, const NVNwindowBuilder *b) { return WB(b)->active; }
 #endif
-NVN(nvnWindowBuilderSetPresentInterval, void, NVNwindowBuilder *b, int v) { WB(b)->interval = dm_fpslocker_interval(v); }
+// 3DECKER-NX: the present interval the game asks for, in the log when it changes (the first 32): 1 is 60 fps, 2 is 30. An FPSLocker row puts 1 in its place, which hid what was asked
+static int interval_asked(int v, int used) {
+    static _Atomic int last = INT32_MIN, n;
+    if (atomic_exchange_explicit(&last, v, memory_order_relaxed) != v && atomic_fetch_add_explicit(&n, 1, memory_order_relaxed) < 32)
+        LOG("[nvn] the game asks for present interval %d%s", v, used != v ? ", held at 1 by the frame rate row" : "");
+    return used;
+}
+NVN(nvnWindowBuilderSetPresentInterval, void, NVNwindowBuilder *b, int v) { WB(b)->interval = interval_asked(v, dm_fpslocker_interval(v)); }
 NVN(nvnWindowBuilderGetPresentInterval, int, const NVNwindowBuilder *b) { return ((const win_builder_t *)b)->interval; }   // what SetPresentInterval stored (SetDefaults: 1). Yoshi and the Mysterious Book reads it back (Alpine 2.0.920)
 NVN(nvnWindowInitialize, NVNboolean, NVNwindow *w, const NVNwindowBuilder *b) {
     const win_builder_t *s = (const win_builder_t *)b; win_t *o = (win_t *)w;
@@ -3673,7 +3680,7 @@ NVN(nvnWindowFinalize, void, NVNwindow *w) {
 NVN(nvnWindowGetPresentInterval, int, const NVNwindow *w) { return ((const win_t *)w)->interval; }   // Link's Awakening reads it back every frame
 NVN(nvnWindowGetNativeWindow, NVNnativeWindow, const NVNwindow *w) { return ((const win_t *)w)->native; }
 NVN(nvnWindowSetPresentInterval, void, NVNwindow *w, int v) {
-    v = dm_fpslocker_interval(v);
+    v = interval_asked(v, dm_fpslocker_interval(v));
     if (((win_t *)w)->interval != v) { module_t *m = module_of(__builtin_return_address(0));
         LOGQ(perf, "[nvn] the game sets present interval %d → %d (from %s+%#llx)", ((win_t *)w)->interval, v, m ? m->name : "?", m ? (unsigned long long)((uint64_t)__builtin_return_address(0) - (uint64_t)m->base) : 0ULL); }
     ((win_t *)w)->interval = v;

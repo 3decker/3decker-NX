@@ -2479,7 +2479,14 @@ NVN(nvnWindowBuilderSetTextures, void, NVNwindowBuilder *b, int n, NVNtexture *c
 }
 // PEANUTS: FPSLocker's interval mode changes the window state as well as presentation pacing.
 static int fpslocker_window_interval(void) { const char *e=getenv("DM_FPSLOCKER_INTERVAL"); return e && !strcmp(e,"1"); }
-NVN(nvnWindowBuilderSetPresentInterval, void, NVNwindowBuilder *b, int v) { WB(b)->interval = fpslocker_window_interval()?1:v; }
+// 3DECKER-NX: the present interval the game asks for, in the log when it changes (the first 32): 1 is 60 fps, 2 is 30. An FPSLocker row puts 1 in its place, which hid what was asked
+static int interval_asked(int v, int used) {
+    static _Atomic int last = INT32_MIN, n;
+    if (atomic_exchange_explicit(&last, v, memory_order_relaxed) != v && atomic_fetch_add_explicit(&n, 1, memory_order_relaxed) < 32)
+        LOG("[nvn] the game asks for present interval %d%s", v, used != v ? ", held at 1 by the frame rate row" : "");
+    return used;
+}
+NVN(nvnWindowBuilderSetPresentInterval, void, NVNwindowBuilder *b, int v) { WB(b)->interval = interval_asked(v, fpslocker_window_interval()?1:v); }
 NVN(nvnWindowBuilderGetPresentInterval, int, const NVNwindowBuilder *b) { return ((const win_builder_t *)b)->interval; }   // what SetPresentInterval stored (SetDefaults: 1), which is already 1 when an FPSLocker row owns the interval, as nvnWindowGetPresentInterval answers. Professor Layton and the New World of Steam reads it back before building its window
 // PEANUTS: a window keeps the origin the device had when it was initialized, for the orientation of its presents, as a queue keeps it for its raster flip
 // (nvnQueueInitialize). Brotato (Godot 3.6.1's NVN renderer) initializes its window under NVN's default lower-left origin and switches the device to upper-left right
@@ -2498,7 +2505,7 @@ NVN(nvnWindowInitialize, NVNboolean, NVNwindow *w, const NVNwindowBuilder *b) {
 }
 NVN(nvnWindowGetPresentInterval, int, const NVNwindow *w) { return fpslocker_window_interval()?1:((const win_t *)w)->interval; }   // Link's Awakening reads it back every frame
 NVN(nvnWindowSetPresentInterval, void, NVNwindow *w, int v) {
-    if (fpslocker_window_interval()) v=1;
+    v = interval_asked(v, fpslocker_window_interval()?1:v);
     if (((win_t *)w)->interval != v) { module_t *m = module_of(__builtin_return_address(0));
         LOG("[nvn] the game sets present interval %d → %d (from %s+%#llx)", ((win_t *)w)->interval, v, m ? m->name : "?", m ? (unsigned long long)((uint64_t)__builtin_return_address(0) - (uint64_t)m->base) : 0ULL); }
     ((win_t *)w)->interval = v;

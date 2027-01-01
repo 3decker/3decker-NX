@@ -443,6 +443,8 @@ static void pace_diag(char *b, size_t n) {
     size_t o = 0; b[0] = 0;
     for (size_t i = 0; i < sizeof k / sizeof *k && o < n; i++) { const char *v = getenv(k[i]); if (v && atoi(v) > 0) o += (size_t)snprintf(b + o, n - o, "%s%s=%d", o ? " " : "; NOT A FAIR SPEED, diagnostics on: ", k[i], atoi(v)); }
 }
+#include "vka_headroom.h"   // 3DECKER-NX: Android 16's CPU and GPU headroom, a log line after each pace line
+static void headroom_say(const char *t) { VLOG("%s", t); }
 static void pace_tick(double period_s) {
     static vkpace P; static uint64_t sampled;
     int ms = VKA_ENV("DM_VK_PACE_LOG", 5000); if (ms <= 0) return;
@@ -466,6 +468,7 @@ static void pace_tick(double period_s) {
          "GPU clock floor %s; ADPF %s; window %d fps, panel %.2f Hz; thermal %d, headroom %.2f; CPU MHz %s; GPU MHz %s%s",
          (unsigned long long)f, s, itv, nf / s, vkpace_pct(P.gpu_us, P.ng, 50), vkpace_pct(P.gpu_us, P.ng, 90), vkpace_pct(P.span_us, P.ns, 50), vkpace_pct(P.span_us, P.ns, 90),
          nf ? (rec - P.rec0) / 1e6 / nf : 0.0, nf ? (cpu - P.cpu0) / 1e6 / nf : 0.0, nf ? (draws - P.draws0) / nf : 0.0, flb, adpf, wfps, hz, th, (double)head, cpus, gpus, dg);
+    static vkhr HR; if (LOG_ON(perf)) vkhr_ask(&HR, f, headroom_say);   // 3DECKER-NX: on a thread of its own
     pace_cost(f, nf, draws - P.draws0, nf ? (rec - P.rec0) / 1e6 / nf : 0.0);
     double per = nf ? (draws - P.draws0) / nf : 0; if (per >= VKP_SCENE_DRAWS && !nxhost_ndsr_status()) atomic_store_explicit(&g_plain, 1, memory_order_relaxed);
     static int heavy; int hv = th >= 2 ? 0 : vkpace_heavy(&heavy, &P, vkpace_pct(P.gpu_us, P.ng, 50), per); if (hv) dm_auto_hold_judge(hv == 2, vka_scene_plain() ? -1 : vka_scene_low());   // (a phone that throttles from heat says nothing about the game)
