@@ -205,7 +205,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | [LEGO MARVEL Super Heroes](#lego-marvel-super-heroes) | 0 | 0 | 0 | 0 | 0 | `game` |
 | [Library Of Ruina](#library-of-ruina) | 1 | 0 | 0 | 0 | 0 | `build` → `game` |
 | [Luigi's Mansion 2 HD](#luigis-mansion-2-hd) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
-| [Luigi's Mansion 3](#luigis-mansion-3) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
+| [Luigi's Mansion 3](#luigis-mansion-3) | 0 | 0 | 0 | 0 | 1 | `game`, `build` → `engine` |
 | [LUNARiA -Virtualized Moonchild-](#lunaria--virtualized-moonchild-) | 1 | 0 | 0 | 0 | 0 | `build` → `engine` |
 | [Lyrica](#lyrica) | 1 | 0 | 0 | 0 | 0 | `build` → `game` |
 | [Lyrica2 Stars align](#lyrica2-stars-align) | 1 | 0 | 0 | 0 | 0 | `build` → `game` |
@@ -829,8 +829,9 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 
 ### Luigi's Mansion 3
 
-[Luigi's Mansion 3](../../dm/games/0100DCA0064A6000/README.md), `0100DCA0064A6000`.
+[Luigi's Mansion 3](../../dm/games/0100DCA0064A6000/README.md), `0100DCA0064A6000`, [patches.py](../../dm/games/0100DCA0064A6000/patches.py).
 
+- **`game`**, runtime, at goal, checked: nxnative: both functions of 1.4.0 read, the whole rewrite, and a replay of valid, freed, reused, empty and missing-bone handles; not run on a phone here: billboard skeleton lookup checks its handle and skips missing bones. The game's own pass over the glows on the screen reads a skeleton's handle without its generation check, and bone -1 when a bone is missing (report 4636)
 - **`build` → `engine`**, frame rate, blocked: one game on that engine here, judgement: Next Level Games' frame limiter target at a fixed address. The studio's engine, which its other games ship
 
 - **1.4.0 `main`** `79e5950f…`
@@ -2800,7 +2801,7 @@ Profile keys (`game.tsv`) whose value changes what the host does, set away from 
 
 Each profile row that sets a host switch for its game, and each patch of a profile's code, is the player's choice or an enhancement, or a **repair**: it works around a problem of the host, the graphics replay, the translator or the rewriter, and is debt until the core work in its last column lands (peanuts-docs/project/ARCHITECTURE.md, P2 and P3). A patch may also be **compat**: it works around the game's own defect, which no host work retires; its evidence does not depend on the host, and it is listed apart. From `OPTION_LEDGER` and `PATCH_LEDGER` in `docs_patches.py`; `peanuts/scripts/game_levels.py` counts them.
 
-### Option rows: 40 choice, 80 repair
+### Option rows: 40 choice, 82 repair
 
 `option` rows of a `DM_` switch, and `recommend` rows of a setting that is one (`pso_async`).
 
@@ -2823,6 +2824,8 @@ Each profile row that sets a host switch for its game, and each patch of a profi
 | [LUNARiA -Virtualized Moonchild-](../../dm/games/010020901D47E000/README.md) | `DM_INIT_ORDER_REVERSE` | repair | the modules' constructors run from sdk to main (loader.c run_module_inits), recommended on every driver | main's constructor writes to the SDK's std::cout before the SDK's constructor made it (peanuts-native #2851; untested here) | the console's own order, once known, is the rule for every game |
 | [FIFA 22 Legacy Edition](../../dm/games/0100216014472000/README.md) | `DM_NVN_CMD_OVERFLOW_HOST` | repair | a command list that outgrows its memory goes on in a host segment instead of the memory the game's callback hands out (hle_nvn.c cmd_alloc_keep), recommended on every driver | the game gives 512 KiB of command memory, its callback for more stops the game on purpose, and a host's records are larger than the console's commands (Jeb0978/fifa22-nxnative, on an iPhone; untested here) | NVN host: records no larger than the console's commands, or a game's callback never asked for a list the console would have fitted, for every game |
 | [Yu-Gi-Oh! Legacy of the Duelist : Link Evolution](../../dm/games/010022400BE5A000/README.md) | `DM_GL_HALF_RATE` | repair | DM_GL_HALF_RATE=1 for this game (vka_glwin.inc): a frame stays for two display ticks at least, 30 fps | 3DECKER-NX, recommend any: the game sets no swap interval and moves one step a frame, so at 60 fps everything ran twice as fast on its author's phone; after nx2android's DM_GL_SWAP_INTERVAL (MIT). Untested here | a way to read the rate a game was made for from the game itself |
+| [Divinity: Original Sin 2 - Definitive Edition](../../dm/games/010027400CDC6000/README.md) | `DM_NET_LOCAL_UDP` | repair | UDP sockets that stay inside the game's process (net_localudp.h), recommended on every driver | single player is a RakNet server and a client in one process: without a socket on 127.0.0.1 the server never leaves LoadSession and New Game loads forever (from droidplay-core e5e972d0, MIT; untested here) | the local sockets are the rule offline for every game, once phone runs show it |
+| [Divinity: Original Sin 2 - Definitive Edition](../../dm/games/010027400CDC6000/README.md) | `DM_NET_CLOCK` | repair | nn::time::StandardNetworkSystemClock::GetCurrentTime answers with the user clock instead of a failure (hle_time.c h_time_NetNow) | the game dates its saves by it: without an answer each says 1969 and Continue opens any of them (from droidplay-core ec8f451f, MIT; the logs of reports 611 and 923 show the game asking; untested here) | phone runs show that every game takes the answer |
 | [SIGNALIS](../../dm/games/0100307018934000/README.md) | `pso_async=off` | choice | Background pipelines off by default for this game (DM_VK_PSO_ASYNC=0): a pipeline the cache lacks is made on the frame | 3DECKER-NX, recommend any: with background pipelines on, the profile's author saw a puzzle's screen stay blank static on a cold cache, its draw skipped (peanuts-kits 3e1fa0f1); off, a new effect may pause the first time; untested here | — |
 | [The DioField Chronicle](../../dm/games/010032B015D66000/README.md) | `pso_async=off` | choice | Background pipelines off by default for this game (DM_VK_PSO_ASYNC=0): a pipeline the cache lacks is made on the frame | Background pipelines trade first-run stalls for draws skipped while their pipelines are made (vka_draw.c g_skip_warm); this game keeps what such draws would have made, so with them on its first run draws wrong until the pipeline cache is warm: a cold start may skip draws the game keeps (from TRIANGLE STRATEGY, not seen in this game); the player may still turn them on | — |
 | [DRAGON BALL: Sparking! ZERO](../../dm/games/010035F022078000/README.md) | `DM_VK_TEX_FOLLOW_OFF` | repair | DM_VK_TEX_FOLLOW=0 for this game (vka_tex.c nvn_tex_follow): texture follow off, so its registered list stays empty | 3DECKER-NX, recommend any: with texture follow on, the registered list grew past 35,000 within minutes (a TextureInitialize on a live object registers it again without ft_del) and the game's frame work with it, into 40 to 48 fps and slow motion; three players' runs with DM_VK_TEX_FOLLOW=0 held 59 to 60 fps for 7 to 10 minutes (upstream issue #2585). The rule took nothing in this game (flushes marked 0.00) | ft_del for the old serial when nvnTextureInitialize re-initializes a live texture object (hle_nvn.c), checked with a 10-minute Sparking! ZERO run whose registered count stays flat |
@@ -3004,7 +3007,7 @@ Each profile row that sets a host switch for its game, and each patch of a profi
 | [The Legend of Zelda: Tears of the Kingdom](../../dm/games/0100F2C0115B6000/README.md) | 60 fps frame step and render scale | enhance | 60 fps and a render scale choice | — |
 | [Xenoblade Chronicles: Definitive Edition](../../dm/games/0100FF500E34A000/README.md) | party follow above 30 fps: arrive speed-cut cap | enhance | party members follow at 60 fps as they do at 30: the console runs it at 30 | — |
 
-### Profile code, the game's own defects: 46 compat
+### Profile code, the game's own defects: 47 compat
 
 Patches of a defect in the game's own code that the console's scheduling or load timing makes rare and another device can lose. No host, translator or rewriter work retires them; their only open work is their binding (a build's offsets to a fingerprint of the game's function). Not repairs: they are not counted toward the repair target.
 
@@ -3050,6 +3053,7 @@ Patches of a defect in the game's own code that the console's scheduling or load
 | [Cardfight!! Vanguard Dear Days 2](../../dm/games/0100B6F01DAF6000/README.md) | frame limiter and resource loader sleep instead of yielding | the game's own busy waits, cheap on the console and a whole big core on a phone (profile from nx2android, untested here) |
 | [Xenoblade Chronicles 2: Torna - The Golden Country](../../dm/games/0100C9F009F7A000/README.md) | Monolith memory regions keep their lock | the engine's own regions made without a lock and filled by four loader threads that share one core on the console (from nxnative; not run here) |
 | [Mighty Morphin Power Rangers: Rita's Rewind](../../dm/games/0100CAC01C2E4000/README.md) | sprite sheet loader: three empty ticks after each sheet file | the game's own loader: two large sheet files loaded in one frame do not fit in its heap, and whether they share a frame depends on how long the loading steps before them take, which no host can make the console's |
+| [Luigi's Mansion 3](../../dm/games/0100DCA0064A6000/README.md) | billboard skeleton lookup checks its handle and skips missing bones | the game's own pass over the glows reads a skeleton's handle without the check its other readers make, and bone -1 when one is missing (from nxnative; report 4636, not run here) |
 | [Library Of Ruina](../../dm/games/0100E7A019246000/README.md) | start-up order: the option data is stored without waiting for the splash screen | the game's own start-up order (a null option model when its callback comes before the splash screen's end; profile from nx2android, untested here) |
 | [Xenoblade Chronicles 2](../../dm/games/0100E95004038000/README.md) | Monolith memory regions keep their lock | the engine's own regions made without a lock and filled by four loader threads that share one core on the console (from nxnative; not run here) |
 | [NARUTO SHIPPUDEN: Ultimate Ninja STORM TRILOGY](../../dm/games/0100EC800800C000/README.md) | NUCC upload command buffer lock | the game's own missing lock: two of the four functions that share one command buffer do not take its mutex (from peanuts-native #3575; untested here) |

@@ -394,6 +394,7 @@ static void input_hold(int on) {
     for (int p = 0; p < DM_PLAYERS; p++) if (pad_slot_mask(&g_slots) >> p & 1) { memset(&g_pad[p], 0, sizeof g_pad[p]); g_pad[p].map = map_for(g_slots.owner[p]); publish_pad(p); }
     touch_release_all();
     pthread_mutex_unlock(&g_mu);
+    dm_haptics_suspend(DM_HAPTICS_DIALOG, on);   // 3DECKER-NX: the game's thread waits for the box, so nothing would end a vibration it had just begun; on the console the applet takes it too
 }
 int android_text_input(const char *title, const char *sub, const char *guide, const char *initial, int max_chars, int min_chars, char *out, int out_cap) {
     nxhost_text_input_fn fn = atomic_load(&g_ti_fn);

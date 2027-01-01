@@ -5154,6 +5154,26 @@
    "driver": "Turnip"
   },
   {
+   "id": "2.1.4-vibracion-bajo-el-teclado",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "*switch1",
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si un juego vibraba justo antes de abrir el teclado o el selector de usuario, la vibración seguía hasta que lo cerrabas. Ahora se detiene al abrirse, como en la consola. No lo hemos probado en un teléfono.",
+    "pt": "Se um jogo vibrava logo antes de abrir o teclado ou o seletor de usuário, a vibração continuava até você fechá-lo. Agora ela para ao abrir, como no console. Ainda não testamos em um celular.",
+    "en": "If a game rumbled just before opening the keyboard or the user picker, the rumble went on until you closed it. Now it stops as it opens, as on the console. Not tested on a phone yet."
+   },
+   "area": "controles"
+  },
+  {
    "id": "2.1.4-version-0100e95004038000",
    "version": "2.1.4",
    "date": "-",
@@ -5340,6 +5360,32 @@
    "area": "app"
   },
   {
+   "id": "2.1.4-sky-force-reloaded-arranque",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "01006FE005B6E000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Se cerraba antes de la primera imagen. Encontramos la causa y está corregida, sin preparar nada otra vez. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Fechava antes da primeira imagem. Achamos a causa e está corrigida, sem preparar nada de novo. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It closed before the first picture. We found the cause and fixed it, with nothing to prepare again. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    3653,
+    4929,
+    5005,
+    5081,
+    5685,
+    6214
+   ]
+  },
+  {
    "id": "2.1.4-shovel-knight-dig-partidas-largas",
    "version": "2.1.4",
    "date": "-",
@@ -5356,6 +5402,23 @@
     "pt": "Mais espaço de endereços, para que as partidas longas não acabem em um fechamento. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».",
     "en": "More address space, so long sessions do not end in a crash. We have not tested it on a phone: tell us how it goes with «Report this game»."
    }
+  },
+  {
+   "id": "2.1.4-reportes-limite-del-driver",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los reportes dicen ahora un límite más del driver del teléfono, que puede poner objetos repetidos, como hierba o personas, fuera de su sitio. Nos sirve para saber si hay que arreglarlo; los juegos van igual.",
+    "pt": "Os relatórios agora dizem mais um limite do driver do celular, que pode colocar objetos repetidos, como grama ou pessoas, fora do lugar. Serve para sabermos se é preciso corrigir; os jogos rodam igual.",
+    "en": "Reports now say one more limit of the phone's driver, which can put repeated objects, such as grass or people, out of place. It tells us if it needs a fix; games run the same."
+   },
+   "area": "reportes"
   },
   {
    "id": "2.1.4-pulsaciones-cortas-mando",
@@ -5874,6 +5937,27 @@
    ]
   },
   {
+   "id": "2.1.4-luigis-mansion-3-galeria-fantasma",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100DCA0064A6000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Corregimos un cierre en la Galería fantasma. Este juego pide una actualización rápida: solo su código, los shaders no se preparan otra vez. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Corrigimos um fechamento na Galeria Fantasma. Este jogo pede uma atualização rápida: só o código, os shaders não são preparados de novo. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "We fixed a crash in the Ghost Gallery. This game asks for a quick update: only its code, the shaders are not prepared again. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    4636
+   ]
+  },
+  {
    "id": "2.1.4-lis-double-exposure-arranque",
    "version": "2.1.4",
    "date": "-",
@@ -6098,6 +6182,24 @@
     "en": "There is a new option in the game's settings that makes each draw copy less data. With Turnip on a Snapdragon 8 Gen 2, another player went from 8 to 12 frames per second in the street of the first level. It is off until we test it on a phone: if you do not turn it on, the game runs the same."
    },
    "area": "gráficos"
+  },
+  {
+   "id": "2.1.4-divinity-original-sin-2-partida-nueva",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "010027400CDC6000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Una partida nueva se quedaba cargando para siempre y las partidas guardadas salían con fecha de 1969, así que «Continuar» podía abrir una vieja. Corregimos las dos cosas, sin preparar nada otra vez; lo ya guardado conserva su fecha. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Um jogo novo ficava carregando para sempre e os saves saíam com data de 1969, então «Continuar» podia abrir um antigo. Corrigimos as duas coisas, sem preparar nada de novo; o que já foi salvo mantém a data. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "A new game kept loading forever and saves were dated 1969, so Continue could open an old one. We fixed both, with nothing to prepare again; what is already saved keeps its date. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
   },
   {
    "id": "2.1.4-cuadros-indirectos-gpu",

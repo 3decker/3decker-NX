@@ -42,3 +42,11 @@ shader_groups	/Data/=data
 shader_note	Divinity Original Sin 2 shaders
 # The game sets near = 0 before creating its programs; use it for prebuilt bases.
 depth_mode	zero
+
+# ---- Network ----
+# 3DECKER-NX: single player is a server and a client that talk over 127.0.0.1, and the saves are dated by the network clock. Nothing leaves the phone. README.md, The network it needs offline
+option	DM_NET_LOCAL_UDP	Local network stand-in	Lets the game talk to itself inside the phone, which a new game needs to finish loading. On by default for this game. Not tested yet. Restart the game to apply.	restart
+option	DM_NET_CLOCK	Clock answer without internet	Gives the game the phone's time for its saves, so that Continue opens the newest one. On by default for this game. Not tested yet. Restart the game to apply.	restart
+# 3DECKER-NX: both options above, on by default for this game
+# on for every phone, not run on one by us: README.md
+recommend	any	option.DM_NET_LOCAL_UDP=on	option.DM_NET_CLOCK=on

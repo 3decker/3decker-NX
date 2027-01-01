@@ -1,0 +1,8 @@
+games	010027400CDC6000
+kind	arreglo
+status	en prueba
+tier	todas
+es	Una partida nueva se quedaba cargando para siempre y las partidas guardadas salían con fecha de 1969, así que «Continuar» podía abrir una vieja. Corregimos las dos cosas, sin preparar nada otra vez; lo ya guardado conserva su fecha. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».
+pt	Um jogo novo ficava carregando para sempre e os saves saíam com data de 1969, então «Continuar» podia abrir um antigo. Corrigimos as duas coisas, sem preparar nada de novo; o que já foi salvo mantém a data. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».
+en	A new game kept loading forever and saves were dated 1969, so Continue could open an old one. We fixed both, with nothing to prepare again; what is already saved keeps its date. We have not tested it on a phone: tell us how it goes with «Report this game».
+source	droidplay-core e5e972d0 and ec8f451f (MIT); dm/games/010027400CDC6000: DM_NET_LOCAL_UDP and DM_NET_CLOCK on by default

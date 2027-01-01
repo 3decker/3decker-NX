@@ -1,0 +1,9 @@
+games	*switch1 *switch2
+area	controles
+kind	arreglo
+status	en prueba
+tier	todas
+es	Si un juego vibraba justo antes de abrir el teclado o el selector de usuario, la vibración seguía hasta que lo cerrabas. Ahora se detiene al abrirse, como en la consola. No lo hemos probado en un teléfono.
+pt	Se um jogo vibrava logo antes de abrir o teclado ou o seletor de usuário, a vibração continuava até você fechá-lo. Agora ela para ao abrir, como no console. Ainda não testamos em um celular.
+en	If a game rumbled just before opening the keyboard or the user picker, the rumble went on until you closed it. Now it stops as it opens, as on the console. Not tested on a phone yet.
+source	droidplay-core 683e3f8f (enjoyerofslop), MIT; test_dialog_rumble.py

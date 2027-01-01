@@ -284,6 +284,12 @@ class SdkAnswers(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stderr)
             self.run_ok(str(d / 't.exe'))
 
+    def test_account_async_context_is_built_by_the_sdk(self):   # 3DECKER-NX: Sky Force Reloaded frees one with delete, through the vtable only the SDK's constructor writes
+        for host in (HOST, HOST.parents[1] / 's2/dm/host'):
+            over = set(re.findall(r'^HLE_FORCE\("_ZN2nn7account12AsyncContext(\w+)"', (host / 'hle_account.c').read_text(encoding='utf-8'), re.M))
+            self.assertNotIn('C1Ev', over, host); self.assertNotIn('C2Ev', over, host)
+            self.assertIn('D1Ev', over, host)   # the SDK's deleting destructor ends in this one
+
     def test_each_call_is_taken_over_once(self):
         src = ''.join(p.read_text(encoding='utf-8') for p in sorted(HOST.glob('*.c')))
         names = re.findall(r'^HLE_FORCE(?:_BIG)?\("(_ZN2nn(?:4time|3hid|2oe)[^"]+)"', src, re.M)
