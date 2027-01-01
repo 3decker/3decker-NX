@@ -732,6 +732,14 @@ Most service calls can be found before they crash, before the first boot or the 
 - **Check:** every menu, the cards, the map's drag and flick worked by touch with it. `DM_TOUCH_LOG=1` logs each gesture entry, and a `DM_CTL` line `drag <x0> <y0> <x1> <y1> [seconds]` moves a finger for testing pans and swipes on the Mac.
 - **Found on:** [Taiko Risshiden V DX](../../dm/games/0100346017304000/README.md) (SDK 12.3.3, Koei Tecmo's KTGL).
 
+### The tap after a two-finger touch is lost
+
+<!-- PEANUTS: an entry of this fork. -->
+- **Symptom:** after two fingers lift one read apart, a game that takes its taps from `GetGestureStates` ignores the next tap, however much later it comes; the one after works.
+- **Cause:** a change in the finger count wrote Cancel, and with no finger left at the next read nothing wrote Idle, so Cancel stayed the newest entry and the next touch counted as part of the cancelled gesture.
+- **Fix:** Cancel forces one more step, which writes Idle when no finger is left (`hle_touch.c` `gesture_sample`, both engines; nxnative a5ed444903). Test `t_gesture`.
+- **Found on:** reported to nxnative; no game here is named.
+
 ### Touch screen states fill every entry asked for
 
 <!-- PEANUTS: touch history (hle_touch.c touch_history), first met on Brotato -->

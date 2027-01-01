@@ -5107,6 +5107,26 @@
    "area": "app"
   },
   {
+   "id": "2.1.3-toque-tras-dos-dedos",
+   "version": "2.1.3",
+   "date": "-",
+   "games": [
+    "*switch1",
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En los juegos que usan gestos táctiles, el primer toque después de levantar dos dedos ya no se pierde. No lo hemos probado en un teléfono.",
+    "pt": "Nos jogos que usam gestos na tela, o primeiro toque depois de levantar dois dedos já não se perde. Ainda não testamos em um celular.",
+    "en": "In games that use touch gestures, the first tap after lifting two fingers is no longer lost. Not tested on a phone yet."
+   },
+   "area": "consolas"
+  },
+  {
    "id": "2.1.3-texturas-escritas-a-tiempo",
    "version": "2.1.3",
    "date": "-",
