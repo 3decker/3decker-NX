@@ -144,14 +144,14 @@ final class ConsoleIntro {
 
     /** 3DECKER-NX: PSP: that it is a test, which files, its memory stick, and that nothing of the console is needed */
     static String pspText(boolean es) {
-        return es ? "Los juegos de PSP se juegan en la app, con botones y palanca en pantalla o con un mando. Son experimentales: todavía no los hemos probado en un teléfono."
+        return es ? "Los juegos de PSP se juegan en la app, con botones y palanca en pantalla o con un mando. Son experimentales: en nuestro teléfono solo hemos abierto dos juegos caseros gratuitos. Todavía no hemos probado ningún otro."
                 + "\n\nLee juegos en .iso, .cso, .chd y .pbp, sin comprimir en .zip. Un juego de PlayStation en .pbp va en la carpeta de PlayStation."
                 + "\n\nNo hace falta BIOS ni ningún archivo de la consola."
                 + "\n\nLos juegos guardan solos en la carpeta psp/saves de la app, como en la tarjeta de la consola; el menú del juego (el botón ≡ o Atrás) guarda y carga un estado."
                 + "\n\nSi un juego va lento, prueba Saltar cuadros en su menú. El juego en línea y entre consolas no está."
                 + "\n\nLos juegos tienen que ser copias (dumps) de juegos que tú tienes. La app no trae ni descarga juegos."
                 + "\n\nEn la siguiente pantalla toca Agregar carpeta de juegos y elige la carpeta donde tienes tus juegos."
-                : "PSP games play inside the app, with on-screen buttons and a stick or a controller. They are experimental: we have not tested them on a phone yet."
+                : "PSP games play inside the app, with on-screen buttons and a stick or a controller. They are experimental: on our phone we have run only two free homemade games. We have not tested any other game yet."
                 + "\n\nIt reads games as .iso, .cso, .chd and .pbp, not inside a .zip. A PlayStation game in a .pbp goes in PlayStation's folder."
                 + "\n\nNo BIOS and no file from the console is needed."
                 + "\n\nGames save by themselves in the app's psp/saves folder, as on the console's memory stick; the game's menu (the ≡ button or Back) saves and loads a state."
@@ -162,14 +162,14 @@ final class ConsoleIntro {
 
     /** 3DECKER-NX: Dreamcast: that it is a test, which files and that a disc's go together, its memory card, and that nothing of the console is needed */
     static String dcText(boolean es) {
-        return es ? "Los juegos de Dreamcast se juegan en la app, con botones y palanca en pantalla o con un mando. Son experimentales: todavía no los hemos probado en un teléfono."
+        return es ? "Los juegos de Dreamcast se juegan en la app, con botones y palanca en pantalla o con un mando. Son experimentales: en nuestro teléfono solo hemos abierto dos discos de prueba hechos por nosotros, y los dos muestran imagen. Todavía no hemos probado ningún otro juego."
                 + "\n\nLee discos en .gdi o .cue con sus pistas (todas juntas en la misma carpeta), .chd y .cdi, sin comprimir en .zip. Para un juego de varios discos, un archivo .m3u con el nombre de cada disco en una línea: el menú del juego los cambia."
                 + "\n\nNo hace falta BIOS ni ningún archivo de la consola."
                 + "\n\nLos juegos guardan solos en su tarjeta de memoria (VMU), en la carpeta dc/saves de la app; el menú del juego (el botón ≡ o Atrás) guarda y carga un estado."
                 + "\n\nSi un juego va lento, prueba Saltar cuadros en su menú. El juego en línea no está."
                 + "\n\nLos juegos tienen que ser copias (dumps) de juegos que tú tienes. La app no trae ni descarga juegos."
                 + "\n\nEn la siguiente pantalla toca Agregar carpeta de juegos y elige la carpeta donde tienes tus juegos."
-                : "Dreamcast games play inside the app, with on-screen buttons and a stick or a controller. They are experimental: we have not tested them on a phone yet."
+                : "Dreamcast games play inside the app, with on-screen buttons and a stick or a controller. They are experimental: on our phone we have opened only two test discs of our own, and both show a picture. We have not tested any other game yet."
                 + "\n\nIt reads discs as a .gdi or .cue with its tracks (all together in the same folder), .chd and .cdi, not inside a .zip. For a game of several discs, an .m3u file with each disc's name on a line: the game's menu changes them."
                 + "\n\nNo BIOS and no file from the console is needed."
                 + "\n\nGames save by themselves on their memory card (VMU), in the app's dc/saves folder; the game's menu (the ≡ button or Back) saves and loads a state."
