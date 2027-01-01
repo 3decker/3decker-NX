@@ -1020,6 +1020,11 @@ Only run on a Mac (Switch 1):
 | The Talos Principle | `010092A00D43C000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (e6854355, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.2 (v131072) |
 | Until Then | `010019C023004000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (32959294, by Mian Muhammad; MIT), not tested yet in this app and never run on Android; update 1.0.9 (v589824). After Start it prepares its effects for a minute or two before each scene. The Afterimages DLC does not open |
 | NINJA GAIDEN 3: Razor's Edge | `0100B250133B0000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (3efb7c8a, by andyshaw2028; MIT), not tested yet in this app and never run on Android; base version 1.0.1 (v0) |
+| Stella of The End | `01007200201C8000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (0918ce1a, by seedds, zynilver; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0) |
+| Summer Pockets REFLECTION BLUE | `0100273013ECA000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (0918ce1a, by seedds, zynilver; MIT), not tested yet in this app and never run on Android; update 1.0.1 (v65536) |
+| Shantae: Risky's Revenge - Director's Cut | `0100ADA012370000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (5ddd359f, by seedds; MIT), not tested yet in this app and never run on Android; update 1.01 (v65536) |
+| Transistor | `0100BE500BEA2000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (df21d4ea, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.2 (v131072). It makes shaders when it starts: Prepare opens it once by itself to finish |
+| Space Marshals 3 | `0100FC10159EC000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (9bfceb43, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0) |
 
 <a id="games-183-s2"></a>
 Only run on a Mac (Switch 2):
@@ -1555,7 +1560,7 @@ too.
 
 <!-- PEANUTS begin: the Supported games table, written by peanuts/scripts/games_catalog.py from peanuts/games.tsv, peanuts/release-titles.txt and the profiles. Edit peanuts/games.tsv, not this table -->
 
-This table has the 1124 Switch 1 games with a profile in Peanuts Native 0.2.2.1. A profile is how the app prepares a game, not a promise that it works: many of these games are untested. The [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) has what players report of each game. The count of Switch 1 profiles is 22 higher than this table's, because 22 of them are for another program of a game listed here. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
+This table has the 1129 Switch 1 games with a profile in Peanuts Native 0.2.2.1. A profile is how the app prepares a game, not a promise that it works: many of these games are untested. The [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) has what players report of each game. The count of Switch 1 profiles is 22 higher than this table's, because 22 of them are for another program of a game listed here. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
 
 | Game | Title ID | Game update | Companion | Brought by |
 |---|---|---|---|---|
@@ -1568,7 +1573,7 @@ This table has the 1124 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | A Short Hike | `01004890117B2000` | 1.9.21.1 | No |  |
 | A-Train: All Aboard! Tourism | `0100A3E010E56000` | 1.0.1 | No |  |
 | A.O.T. 2: Final Battle | `0100F6C00641C000` | v917504 | No |  |
-| Absolum | `0100A83022A22000` | 1.1.1, 1.1.2 | No |  |
+| Absolum | `0100A83022A22000` | 1.1.1, 1.1.2, 1.23 | No |  |
 | ABZU | `0100C1300BBC6000` | v0 | No |  |
 | ACA NEOGEO METAL SLUG | `0100EBE002B3E000` | 1.0.2 | No |  |
 | ACA NEOGEO METAL SLUG 2 | `010086300486E000` | 1.0.0 | No |  |
@@ -2378,6 +2383,7 @@ This table has the 1124 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Shady Part of Me | `0100820013612000` | 0.3 | No |  |
 | Shantae Advance: Risky Revolution | `010031101D400000` | 1.0.925387 | No |  |
 | Shantae: Half-Genie Hero | `0100AE0003424000` | 1.0.5 | No |  |
+| Shantae: Risky's Revenge - Director's Cut | `0100ADA012370000` | 1.01 | No |  |
 | Shin chan: Me and the Professor on Summer Vacation -The Endless Seven-Day Journey- | `01005F0017566000` | 1.0.0 | No |  |
 | Shin chan: Shiro and the Coal Town | `010049901D704000` | 1.0.1, 1.0.2 | No |  |
 | Shin Megami Tensei III Nocturne HD Remaster | `01003B0012DC2000` | 1.0.3 | No |  |
@@ -2414,6 +2420,7 @@ This table has the 1124 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | South Park: The Fractured but Whole | `01008F2005154000` | 1.05 | No |  |
 | South Park: The Stick of Truth | `010095300B6A4000` | 1.01 | No |  |
 | South Park™: The Stick Of Truth™ | `010043600B6A6000` | 1.0.0 | No |  |
+| Space Marshals 3 | `0100FC10159EC000` | 1.0.0 | No |  |
 | SpeedRunners | `0100C8B00C4AE000` | 1.0.0 | No |  |
 | SpeedRunners 2: King of Speed | `01004CC023582000` | 1.2.0 | No |  |
 | Spelunker HD Deluxe | `010042B015582000` | 1.0.0 | No |  |
@@ -2443,6 +2450,7 @@ This table has the 1124 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | SteamWorld Heist II | `010089C01E9CA000` | 1.5.1 | No |  |
 | SteamWorld Heist: Ultimate Edition | `010016100A186000` | 2.2.1 | No |  |
 | STEINS;GATE RE:BOOT | `01008BC024FDE000` | 1.0.3, 1.0.4 | No | <a href="https://github.com/skyhong2002"><img src="https://img.shields.io/badge/skyhong2002-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="skyhong2002"></a> |
+| Stella of The End | `01007200201C8000` | 1.0.0 | No |  |
 | Steven Universe: Save the Light | `010008C00B2F2000` | 1.0.2 | No | <a href="https://github.com/JosiahHumphrey"><img src="https://img.shields.io/badge/JosiahHumphrey-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="JosiahHumphrey"></a> |
 | Steven Universe: Unleash the Light | `0100599012F08000` | 4.0.2 | No | <a href="https://github.com/JosiahHumphrey"><img src="https://img.shields.io/badge/JosiahHumphrey-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="JosiahHumphrey"></a> |
 | stitch. | `010025801CEA8000` | 1.2 | No |  |
@@ -2459,6 +2467,7 @@ This table has the 1124 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Suika Game | `0100800015926000` | 2.4.3 | No |  |
 | Suika Game Planet | `0100D3D02477A000` | 1.0.2 | No |  |
 | Suikoden I&II HD Remaster | `01004BD017080000` | 1.0.3 | No |  |
+| Summer Pockets REFLECTION BLUE | `0100273013ECA000` | 1.0.1 | No |  |
 | Sunless Sea: Zubmariner Edition | `01005A700ECF8000` | 1.0.0.6 | No |  |
 | SUPER BOMBERMAN R 2 | `0100B87017D94000` | 1.3.1, 1.3.2 | No |  |
 | Super Mario 3D All-Stars | `010049900F546000` | 1.1.4 | No |  |
@@ -2592,6 +2601,7 @@ This table has the 1124 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Trails in the Sky 1st Chapter (Asia) | `01001E9023920000` | 1.0.6.1 | No |  |
 | Trails in the Sky 2nd Chapter | `01007A2027548000` | 1.0.3, 1.0.5 | No | <a href="https://github.com/tapionallanaire"><img src="https://img.shields.io/badge/tapionallanaire-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="tapionallanaire"></a> |
 | Trails in the Sky 2nd Chapter (Asia) | `0100E8B028B54000` | 1.0.3a | No |  |
+| Transistor | `0100BE500BEA2000` | 1.0.2 | No |  |
 | Travis Strikes Again: No More Heroes | `010011600C946000` | 1.2.1 | No |  |
 | TRIALS of MANA (Korean version) | `0100E2D00FE90000` | 1.1.1 | No |  |
 | TRIANGLE STRATEGY | `0100CC80140F8000` | 1.1.1 | No | <a href="https://github.com/zelkibuilds"><img src="https://img.shields.io/badge/zelkibuilds-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="zelkibuilds"></a> |

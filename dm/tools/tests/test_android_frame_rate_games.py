@@ -1374,6 +1374,11 @@ EXPECTED = {
     '010019D01D736000': ('ROMANCE OF THE THREE KINGDOMS 8 REMAKE (Asia)', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '01007BA01B9B2000': ('Pummel Party', 'limit', '-', 'own,60,45,40,30', 'own,90,60,45,40,30', 'own,120,90,60,45,40,30', '-', 'high'),
     '0100B250133B0000': ("NINJA GAIDEN 3: Razor's Edge", 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01007200201C8000': ('Stella of The End', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100273013ECA000': ('Summer Pockets REFLECTION BLUE', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100ADA012370000': ("Shantae: Risky's Revenge - Director's Cut", 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100BE500BEA2000': ('Transistor', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100FC10159EC000': ('Space Marshals 3', 'target', '-', 'own', 'own', 'own', '60', '-'),
 }
 
 if __name__ == '__main__':

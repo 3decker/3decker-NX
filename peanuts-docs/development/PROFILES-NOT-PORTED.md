@@ -482,17 +482,16 @@ repositories found, GitLab, Codeberg, other public Git servers, gists and the pu
 A game that draws with Vulkan calls the phone's own driver here (`guest_vulkan`), so what nxnative's notes say of its Vulkan layer on Metal (subpasses, dispatches, descriptor limits, how the library is linked) is no reason to leave one out. What matters is
 whether the game asks for something a phone's driver does not have.
 
+Five games and one version were missing a small answer of the host, which is here now as a profile key for those that ask: Stella of The End and Summer Pockets REFLECTION BLUE (`movie_frame_rate`), Shantae: Risky's Revenge
+(`movie_video_inputs`), Transistor (`clock_poll`), Space Marshals 3 (`vk_vi_layer`) and Absolum 1.23 (`build_modules`; peanuts-kits #123). They came in from nxnative `272fec4f` and that request, untested here too.
+
 Still out, with what each needs:
 
-- Space Marshals 3 (`0100FC10159EC000`): it looks for the Switch's own `VK_LAYER_NN_vi_swapchain` among the instance's layers, which `vka_guest.c` does not add to the phone's list.
 - KINGDOM HEARTS - HD 1.5+2.5 ReMIX - (`010090C022978000`, the menu) and its Theater: with a profile of the menu the four games lose their own cards (`Pack.nupMembers`), and two of them are known to play.
 - DOOM + DOOM II (`01008CB01E52E000`): its shaders are compiled by its own GLSLC out of a `.kpf` archive, which no reader here names.
-- Stella of The End (`01007200201C8000`) and Summer Pockets REFLECTION BLUE (`0100273013ECA000`): the movie's `frame-rate` in the output format (`hle_movie.c`).
-- Shantae: Risky's Revenge (`0100ADA012370000`): more input buffers for a movie (`MD_NIN`, 10 there and 4 here).
-- Transistor (`0100BE500BEA2000`): a pause in its loop that reads the clock (`clock_poll`).
 - No More Heroes 1 and 2 (`0100F0400F202000`, `010071400F204000`): VFS3 archives with 64-bit offsets, and 32-bit code.
 - Bluey's Happy Snaps (`01005970258FE000`): a store Unreal's allocator makes in its constructor. Fitness Boxing 2 (`0100073011382000`): a Unity rule about renderers freed before their culling ends. Pinball FX (`0100DA70186D4000`): shader archives in its DLC.
 - PAYDAY 2 (`0100274004052000`): a reader of its bundles, and 16 GiB of address space.
 - Plants vs. Zombies: Replanted (peanuts-kits #658) and Life is Strange 2 (#663): nothing in them that the profiles here lack.
 - STAR OCEAN THE SECOND STORY R (`0100C5601A2E2000`, two requests): what exists for it has no licence.
-- Newer versions not taken: Absolum 1.2.1 (as above) and Kill la Kill - IF 1.20 (`0100A3F00C536000`, its repository has no licence).
+- Newer versions not taken: Absolum 1.2.1, whose build IDs nobody has published (1.23 came in, see below), and Kill la Kill - IF 1.20 (`0100A3F00C536000`, its repository has no licence).

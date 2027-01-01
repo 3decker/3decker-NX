@@ -190,3 +190,9 @@ id	what	row	why
 0100B250133B0000	added	sys_resource | 0x0	as the other release of the game, whose programs are the same
 0100B250133B0000	added	depth_mode | zero	as the other release of the game, whose programs are the same
 0100B250133B0000	left	shader_map.tsv	its author's tables are empty: Prepare takes the game's own
+01007200201C8000	added	movie_frame_rate | on	its player divides by the frame-rate of the movie's output format (nxnative gives it to every game)
+0100273013ECA000	added	movie_frame_rate | on	its player divides by the frame-rate of the movie's output format (nxnative gives it to every game)
+0100ADA012370000	added	movie_video_inputs | 10	its logo movie stops with four input buffers (nxnative gives every H.264 movie ten)
+0100FC10159EC000	added	vk_vi_layer | on	it looks for the Switch's swapchain layer before it makes its Vulkan instance (nxnative lists it for every game)
+0100FC10159EC000	added	guest_vulkan | 0afe1ae664d9afa10a4bbc81f28448d5	the game draws with Vulkan: on Android its calls go to the phone's own driver (the author ran it on a Mac's Vulkan layer alone)
+0100FC10159EC000	added	shader_note | Space Marshals 3 has no NVN shaders (its SPIR-V shaders go through the Vulkan layer)	Prepare splits nothing for it

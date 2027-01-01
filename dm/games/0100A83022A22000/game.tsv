@@ -16,7 +16,11 @@ app_category	public.app-category.action-games
 # ---- Versions ----
 build	v393216	1.1.1	main=916f5b8d61baa16d0939404ea047e129	subsdk2=ca1378cdd05a63438ef12ee7fbd5ca9c	sdk=f118ae1c2e7728471aaf1a0d58484968
 build	v458752	1.1.2	main=f2d7d0e177d1e60c33678a9a57ba2056	subsdk2=ca1378cdd05a63438ef12ee7fbd5ca9c	sdk=f118ae1c2e7728471aaf1a0d58484968
-package	v458752
+# 3DECKER-NX: 1.23 from davdxpx/peanuts-kits #123 (3a314918, aldotms89, GPL-3.0-only), not run here. Its movie module is subsdk0, in 1.1.2 NVIDIA's Vulkan driver (build_modules; its subsdk1 is
+# NVIDIA's OpenGL driver, not loaded either). shader_versions leaves it out: its shader tables are made from the dump (dm/games/README.md)
+build	v720896	1.23	main=43d8ffa7d13d95539ca21b040bfdce9e	subsdk0=1e59dde5383b9cfb60f3e67e92add78b	sdk=a5813da32d12ef17099152ca79c9b24d
+build_modules	v720896	main subsdk0 sdk
+package	v720896
 shader_versions	v458752
 
 # ---- Files ----

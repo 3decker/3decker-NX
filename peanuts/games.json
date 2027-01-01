@@ -1126,7 +1126,12 @@
     "0100D0B01C4F4003",
     "0100D870045B6000",
     "0100DD300CF3A000",
-    "0100FBE015910000"
+    "0100FBE015910000",
+    "01007200201C8000",
+    "0100273013ECA000",
+    "0100ADA012370000",
+    "0100BE500BEA2000",
+    "0100FC10159EC000"
   ],
   "games": [
     {
@@ -1317,6 +1322,11 @@
       "profile_name": "Absolum",
       "builds": [
         {
+          "version": "v720896",
+          "number": 720896,
+          "display": "1.23"
+        },
+        {
           "version": "v458752",
           "number": 458752,
           "display": "1.1.2"
@@ -1327,8 +1337,8 @@
           "display": "1.1.1"
         }
       ],
-      "readme_update": "1.1.1, 1.1.2",
-      "package": "v458752",
+      "readme_update": "1.1.1, 1.1.2, 1.23",
+      "package": "v720896",
       "companion": false,
       "since": null,
       "contributors": [],
@@ -18172,6 +18182,26 @@
       "note": "dm/games/0100AE0003424000/README.md"
     },
     {
+      "title_id": "0100ADA012370000",
+      "name": "Shantae: Risky's Revenge - Director's Cut",
+      "profile_name": "Shantae: Risky's Revenge - Director's Cut",
+      "builds": [
+        {
+          "version": "v65536",
+          "number": 65536,
+          "display": "1.01"
+        }
+      ],
+      "readme_update": "1.01",
+      "package": "v65536",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100ADA012370000/game.tsv",
+      "note": "dm/games/0100ADA012370000/README.md"
+    },
+    {
       "title_id": "01005F0017566000",
       "name": "Shin chan: Me and the Professor on Summer Vacation -The Endless Seven-Day Journey-",
       "profile_name": "Shin chan: Me and the Professor on Summer Vacation -The Endless Seven-Day Journey-",
@@ -18902,6 +18932,26 @@
       "note": "dm/games/010043600B6A6000/README.md"
     },
     {
+      "title_id": "0100FC10159EC000",
+      "name": "Space Marshals 3",
+      "profile_name": "Space Marshals 3",
+      "builds": [
+        {
+          "version": "v0",
+          "number": 0,
+          "display": "1.0.0"
+        }
+      ],
+      "readme_update": "1.0.0",
+      "package": "v0",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100FC10159EC000/game.tsv",
+      "note": "dm/games/0100FC10159EC000/README.md"
+    },
+    {
       "title_id": "0100C8B00C4AE000",
       "name": "SpeedRunners",
       "profile_name": "SpeedRunners",
@@ -19493,6 +19543,26 @@
       "note": "dm/games/01008BC024FDE000/README.md"
     },
     {
+      "title_id": "01007200201C8000",
+      "name": "Stella of The End",
+      "profile_name": "Stella of The End",
+      "builds": [
+        {
+          "version": "v0",
+          "number": 0,
+          "display": "1.0.0"
+        }
+      ],
+      "readme_update": "1.0.0",
+      "package": "v0",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/01007200201C8000/game.tsv",
+      "note": "dm/games/01007200201C8000/README.md"
+    },
+    {
       "title_id": "010008C00B2F2000",
       "name": "Steven Universe: Save the Light",
       "profile_name": "Steven Universe: Save the Light",
@@ -19828,6 +19898,26 @@
       "aka": [],
       "profile": "dm/games/01004BD017080000/game.tsv",
       "note": "dm/games/01004BD017080000/README.md"
+    },
+    {
+      "title_id": "0100273013ECA000",
+      "name": "Summer Pockets REFLECTION BLUE",
+      "profile_name": "Summer Pockets REFLECTION BLUE",
+      "builds": [
+        {
+          "version": "v65536",
+          "number": 65536,
+          "display": "1.0.1"
+        }
+      ],
+      "readme_update": "1.0.1",
+      "package": "v65536",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100273013ECA000/game.tsv",
+      "note": "dm/games/0100273013ECA000/README.md"
     },
     {
       "title_id": "01005A700ECF8000",
@@ -22595,6 +22685,26 @@
       "aka": [],
       "profile": "dm/games/0100E8B028B54000/game.tsv",
       "note": "dm/games/0100E8B028B54000/README.md"
+    },
+    {
+      "title_id": "0100BE500BEA2000",
+      "name": "Transistor",
+      "profile_name": "Transistor",
+      "builds": [
+        {
+          "version": "v131072",
+          "number": 131072,
+          "display": "1.0.2"
+        }
+      ],
+      "readme_update": "1.0.2",
+      "package": "v131072",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100BE500BEA2000/game.tsv",
+      "note": "dm/games/0100BE500BEA2000/README.md"
     },
     {
       "title_id": "010011600C946000",

@@ -33,6 +33,14 @@ The SDK's movie library (`movie::Decoder`, `movie::Extractor`), which the host t
 - **Fix:** the host now sets everything the SDK's `DecoderImpl::GetOutputBufferFormatFromDecoder` (SDK 19 `subsdk0+0x121f50`) does: also `nv12-uv-stride`, the luma (Y) stride as for any NV12 picture, `nv12-width` and `nv12-height` (`md_format` in `hle_movie.c`).
 - **Found on:** [DRAGON QUEST VII Reimagined](../../dm/games/0100A9D01C446000/README.md) (the grey picture); [Catherine: Full Body](../../dm/games/0100BF00112C0000/README.md) (SDK 8.2.1, CRI middleware; one boot: the crash).
 
+### `frame-rate` in the output format (`movie_frame_rate`)
+
+- **Symptom:** every movie stands on its first picture while its sound goes on.
+- **Cause:** Luca System's player (`main+0x22440c` of Stella of The End) reads `frame-rate` from `GetOutputFormat`'s `MediaData` and shows a picture for 1000 / that many ms. The host never set it; `FindInt32` left 0 and the time was infinite.
+- **Fix:** with the profile's `movie_frame_rate` on, `Configure` keeps the `frame-rate` it was told and `md_format` writes it, or 30 where there is none. Only for the games that ask: no other player is known to read it, and each was played with the keys it had. Sound decoders never name it.
+- **Found on:** Stella of The End and Summer Pockets REFLECTION BLUE, by [nxnative](https://github.com/seedds/nxnative) `0918ce1ae4` on a Mac. Not run here.
+- **Check:** `test_host_common_answers`.
+
 <!-- PEANUTS begin(upstream-candidate) -->
 ### `nv12-colorspace`: a player's YUV to RGB matrix
 
@@ -160,6 +168,14 @@ A decoder hands out as many outputs as it has slots, and while every slot is tak
 - **Cause:** this player also holds every output it is offered (16 of 16 video, 59 of 64 audio), so how far its extractor can get ahead of the picture on screen is the video slots plus the 4 queued packets. With 8 video slots that was 0.4 s, and the audio behind the next video packet, whose clock the player follows, ran dry: 86 pictures in 25 s. With 16 or 32 slots all 1,960 play at 30 fps.
 - **Fix:** a video decoder now has 16 (`MD_NOUT_VIDEO`); a slot is allocated when first used, so the 8 more cost 24 MB of NV12 at 1080p only in a player that holds them all.
 - **Found on:** [Animal Crossing: New Horizons](../../dm/games/01006F8002326000/README.md) (the in-flight movie `Movie/OpeningMovie.webm`, VP9 1080p and Vorbis through `movie::Extractor`).
+
+### More input buffers for a player that holds them all (`movie_video_inputs`)
+
+- **Symptom:** the publisher's logo movie stands on a picture while the game goes on presenting it, and its sound runs dry.
+- **Cause:** the player of Shantae: Risky's Revenge reads its MP4 in packet order. It held all 16 pictures with four video packets waiting, so `AcquireInputBufferIndex` had none left, and the sound behind the next video packet, whose clock moves the movie on, was never read. The SDK's H.264 component begins with ten inputs (`subsdk0+0x2a0058` in SDK 8.2.0, `+0x47c88` in 9.3.1).
+- **Fix:** the profile's `movie_video_inputs` (4 to 10) for an H.264 decoder that fills the game's own buffers; every other decoder, and every other game, has `MD_NIN` 4. Six more reserve 24 MB of addresses, and use memory only where a packet is written.
+- **Found on:** Shantae: Risky's Revenge, by [nxnative](https://github.com/seedds/nxnative) `5ddd359fe7` on a Mac, where every H.264 movie has ten. Not run here.
+- **Check:** `test_host_common_answers`.
 
 ### AAC decoders offer at most 32 outputs
 

@@ -153,7 +153,7 @@ static void drain(int nout) {
     md_avc_open(&d); writer w; size_t n = sps(&w, 100, 0, 1, 0); keep_ps(d.avc, w.p, n);
     for (int i = 0; i < 3; i++) queue_picture(d.avc);
     void *self[2] = { NULL, &d }; int got = 0, idx, left, inputs[MD_NIN]; int64_t pts; uint32_t flags;
-    d.ninfree = MD_NIN; for (int i = 0; i < MD_NIN; i++) d.infree[i] = i;
+    d.nin = d.ninfree = MD_NIN; for (int i = 0; i < MD_NIN; i++) d.infree[i] = i;
     for (int i = 0; i < MD_NIN; i++) assert(!h_movie_AcqIn(self, &inputs[i], &left));
     // Hold every output so the actual Send entry point queues the first EOS without decoding it. The other three inputs were already held by the client.
     for (int i = 0; i < nout; i++) d.out[i].used = 1;
@@ -223,7 +223,7 @@ static void ahead(void) {
 }
 // No output slots: submissions remain queued, so input ownership and the EOS commit can be checked independently of decode scheduling.
 static void terminal_inputs(void) {
-    mdec_t d = { .type = MD_TYPE_AVC, .fmt_sent = 1, .started = 1, .ninfree = MD_NIN };
+    mdec_t d = { .type = MD_TYPE_AVC, .fmt_sent = 1, .started = 1, .nin = MD_NIN, .ninfree = MD_NIN };
     pthread_mutex_init(&d.mu, NULL); pthread_mutex_init(&d.dmu, NULL);
     void *self[2] = { NULL, &d }; int inputs[MD_NIN], idx, left;
     for (int i = 0; i < MD_NIN; i++) d.infree[i] = i;

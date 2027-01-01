@@ -22,6 +22,16 @@ int main(void) {
     const char *none[] = {NULL};
     assert(guest_layers_keep(none, 1, out) == 1 && out[0] == NULL); checks++;   // a null name is the loader's to refuse
 
+    // the layer in the instance's list, for a game that looks for it (vk_vi_layer): the count, an array that fits, one with room to spare, and ones too small
+    static const struct { uint32_t have, room; int list, r; uint32_t n, at; } add[] = {
+        {0, 0, 0, 1, 1, UINT32_MAX}, {2, 0, 0, 1, 3, UINT32_MAX}, {0, 1, 1, 1, 1, 0}, {2, 3, 1, 1, 3, 2}, {2, 9, 1, 1, 3, 2}, {2, 2, 1, 0, 2, UINT32_MAX}, {2, 0, 1, 0, 0, UINT32_MAX}};
+    for (unsigned i = 0; i < sizeof add / sizeof *add; i++) {
+        uint32_t n = add[i].room, at; assert(guest_layer_add(add[i].have, &n, add[i].list, &at) == add[i].r && n == add[i].n && at == add[i].at); checks++;
+    }
+    assert(guest_layer_ours("VK_LAYER_NN_vi_swapchain") && !guest_layer_ours("VK_LAYER_KHRONOS_validation") && !guest_layer_ours(NULL)); checks++;
+    const char *listed[] = {GUEST_VI_LAYER};
+    assert(guest_layers_keep(listed, 1, out) == 0); checks++;   // and a game that then asks for it does not get it refused
+
     const uint32_t loader = V(1, 4) | 359;   // the Fold6's loader
     assert(guest_instance_api_for_loader(V(1, 0), loader) == V(1, 1)); checks++;            // Super Mario 64, Kingdom Hearts
     assert(guest_instance_api_for_loader(0, loader) == V(1, 1)); checks++;                  // 0 is 1.0

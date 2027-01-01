@@ -84,7 +84,7 @@ int main(void) {{ int64_t t[][2] = {{{{0, 0}}, {{0, 1}}, {{0, 500}}, {{0, 1500}}
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-typedef struct { pthread_mutex_t mu, dmu; int type, ch, rate, fmt_sent, cs_known, w, h, vhdr_n[2]; void *vhdr[2], *avc; } mdec_t;
+typedef struct { pthread_mutex_t mu, dmu; int type, ch, rate, fmt_sent, cs_known, w, h, fps, vhdr_n[2]; void *vhdr[2], *avc; } mdec_t;
 enum { MD_TYPE_AVC = 1, MD_TYPE_AAC = 5 };
 #define MD_AUDIO(d) ((d)->type >= 4)
 #define MD_TRACE(...) ((void)0)
@@ -105,7 +105,84 @@ int main(void) {
     D.type = MD_TYPE_AAC; h_movie_Configure(&D, &md); printf("%d %d ", D.ch, D.rate);
     D.type = MD_TYPE_AVC; h_movie_Configure(&D, &md); printf("%dx%d", D.w, D.h); return 0;
 }'''
-        self.assertEqual(run(code, '-pthread'), '2 48000 1280x720')
+        self.assertEqual(run(code, '-pthread', '-DDM_GAME_MOVIE_FRAME_RATE=0'), '2 48000 1280x720')
+
+    def test_movie_inputs(self):
+        # an H.264 decoder that fills the game's own buffers has the inputs its profile asks for, every other decoder and every other game 4
+        s = text('dm/host/hle_movie.c'); line = re.search(r'^    d->nin = type == .*$', s, re.M)[0]; struct = s[s.rindex('typedef struct {', 0, s.index('fmt_sent')):s.index('} mdec_t;') + 9]
+        code = '''#include <pthread.h>
+#include <assert.h>
+#include <stdatomic.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+typedef struct mavc mavc; typedef struct maac maac; typedef struct stb_vorbis stb_vorbis; typedef struct { int x; } vpx_codec_ctx_t;
+#define PLAT_APPLE 0
+#define MD_TRACE(...) ((void)0)
+#define LOG(...) ((void)0)
+#define HLE_FORCE(mangled, why, ret, cname, ...) static ret cname(__VA_ARGS__)
+#define dm_host_mutex_lock pthread_mutex_lock
+''' + '\n'.join(re.findall(r'^#define MD_(?!TRACE)\w+(?:\(d\))? .*$', s, re.M)) + '\n' + struct + '''
+static int dm_guest_ptr4; static mdec_t D; static mdec_t *md_of(void *s) { (void)s; return &D; }
+static uint64_t now_ns(void) { return 1; } static void md_defer_at(void *d, int e, uint64_t t) { (void)d; (void)e; (void)t; }
+static void set_data(void *b, void *p, size_t n) { (void)b; (void)p; (void)n; } static void set_range(void *b, int o, int n) { (void)b; (void)o; (void)n; }
+static struct { void (*set_data)(void *, void *, size_t); void (*set_range)(void *, int, int); } G = {set_data, set_range};
+static int inputs(int type, int mode) { mdec_t *d = &D;
+''' + line + '''
+ return d->nin; }
+''' + body('dm/host/hle_movie.c', 'HLE_FORCE("_ZN5movie7Decoder23AcquireInputBufferIndexE') + body('dm/host/hle_movie.c', 'HLE_FORCE("_ZN5movie7Decoder14GetInputBufferE') + '''
+int main(void) {
+    pthread_mutex_init(&D.mu, 0);
+    printf("%d %d %d %d ", inputs(MD_TYPE_AVC, MD_MODE_TEX), inputs(MD_TYPE_VP9, 1), inputs(MD_TYPE_AAC, 1), (dm_guest_ptr4 = 1, inputs(MD_TYPE_AVC, 1)));
+    dm_guest_ptr4 = 0; D.ninfree = inputs(MD_TYPE_AVC, 1); D.started = 1; for (int i = 0; i < D.nin; i++) D.infree[i] = i;
+    int n = 0, i, left, got = 0; char b[8]; while (n < 99 && !h_movie_AcqIn(&D, &i, &left)) { assert(!h_movie_GetIn(&D, i, b)); got |= 1 << i; n++; }
+    assert(h_movie_GetIn(&D, D.nin, b) == 0x100b);   // no buffer past the last one
+    printf("%d %x", n, got); return 0;
+}'''
+        self.assertEqual(run(code, '-pthread', '-w', '-DDM_GAME_MOVIE_VIDEO_INPUTS=0'), '4 4 4 4 4 f')
+        self.assertEqual(run(code, '-pthread', '-w', '-DDM_GAME_MOVIE_VIDEO_INPUTS=10'), '4 4 4 4 10 3ff')
+        self.assertLessEqual(10, int(re.search(r'#define MD_NIN_MAX (\d+)', s)[1]))   # game.py's most
+        self.assertEqual([p.parent.name for p in (REPO / 'dm/games').glob('*/game.tsv') if re.search(r'^movie_video_inputs\t', p.read_text(encoding='utf-8'), re.M)], ['0100ADA012370000'])
+
+    def test_movie_frame_rate(self):
+        # the output format names the stream's frame-rate (Luca System's player divides by it) only for a game whose profile asks; every other game gets the keys it had
+        code = '''#include <pthread.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+typedef struct { pthread_mutex_t mu, dmu; int type, ch, rate, fmt_sent, cs_known, cs709, csfull, cs_said, w, h, fps, vhdr_n[2]; void *vhdr[2], *avc; } mdec_t;
+enum { MD_TYPE_AVC = 1, MD_TYPE_AAC = 5 };
+#define MD_AUDIO(d) ((d)->type >= 4)
+#define MD_TRACE(...) ((void)0)
+#define LOG(...) ((void)0)
+#define DM_GAME_MOVIE_NV12_COLORSPACE 0
+#define HLE_FORCE(mangled, why, ret, cname, ...) static ret cname(__VA_ARGS__)
+static mdec_t D; static mdec_t *md_of(void *s) { (void)s; return &D; }
+#define dm_host_mutex_lock pthread_mutex_lock
+static int said, keys;   // the frame-rate of the format, -1 without one
+static int find_buf(const void *m, const char *k, void **b) { (void)m; (void)k; (void)b; return 0; }
+static int find_i32(const void *m, const char *k, int *v) { if (strcmp(k, "frame-rate") || !*(const int *)m) return 0; *v = *(const int *)m; return 1; }
+static void *data(void *b) { return b; } static size_t size(void *b) { (void)b; return 0; }
+static void set_i32(void *m, const char *k, int v) { (void)m; keys++; if (!strcmp(k, "frame-rate")) said = v; }
+static void set_rect(void *m, const char *k, int l, int t, int r, int b) { (void)m; (void)k; (void)l; (void)t; (void)r; (void)b; keys++; }
+static struct { int (*find_buf)(const void *, const char *, void **); int (*find_i32)(const void *, const char *, int *); void *(*data)(void *); size_t (*size)(void *);
+    void (*set_i32)(void *, const char *, int); void (*set_rect)(void *, const char *, int, int, int, int); } G = {find_buf, find_i32, data, size, set_i32, set_rect};
+static void md_avc_open(mdec_t *d) { (void)d; }
+static void mavc_param_sets(void *a, void *b, size_t n) { (void)a; (void)b; (void)n; }
+static void mavc_avcc(void *a, void *b, size_t n) { (void)a; (void)b; (void)n; }
+static int mavc_colour(void *a, int *b, int *c) { (void)a; (void)b; (void)c; return 0; }
+static int md_colorspace(const mdec_t *d) { (void)d; return 1; }
+static void md_dims(const mdec_t *d, int *w, int *h, int *s, int *l) { (void)d; *w = *s = 1280; *h = *l = 720; }
+''' + body('dm/host/hle_movie.c', 'HLE_FORCE("_ZN5movie7Decoder9ConfigureE') + body('dm/host/hle_movie.c', 'static void md_format(mdec_t *d, void *md) {') + '''
+static void format(int type, int fps) { D.type = type; h_movie_Configure(&D, &fps); said = -1; keys = 0; md_format(&D, &D); printf("%d/%d ", said, keys); }
+int main(void) {
+    pthread_mutex_init(&D.mu, 0);
+    format(MD_TYPE_AVC, 60); format(MD_TYPE_AVC, 24); format(MD_TYPE_AVC, 0); format(MD_TYPE_AVC, -5); format(MD_TYPE_AAC, 60); return 0;
+}'''
+        self.assertEqual(run(code, '-pthread', '-DDM_GAME_MOVIE_FRAME_RATE=0'), '-1/12 -1/12 -1/12 -1/12 -1/2 ')
+        self.assertEqual(run(code, '-pthread', '-DDM_GAME_MOVIE_FRAME_RATE=1'), '60/13 24/13 30/13 30/13 -1/2 ')   # 30 when Configure named none, also after a movie that did; none for sound
+        self.assertEqual(games_with('movie_frame_rate'), ['0100273013ECA000', '01007200201C8000'])
 
 
 if __name__ == '__main__': unittest.main()

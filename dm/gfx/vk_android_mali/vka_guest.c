@@ -567,6 +567,7 @@ static void open_loader(void) {
 
 static VkResult enumerate(const char *layer, uint32_t *count, VkExtensionProperties *props) {
     uint32_t asked = count ? *count : 0;
+    if (DM_GAME_VK_VI_LAYER && count && guest_layer_ours(layer)) { *count = 0; return VK_SUCCESS; }   // 3DECKER-NX: the layer of dg_vkEnumerateInstanceLayerProperties adds none
     VkResult r = enumerate_extensions(layer, count, props);
     if (props && (r == VK_SUCCESS || r == VK_INCOMPLETE)) guest_extension_names(props, *count);
     if (diag_first("call", "vkEnumerateInstanceExtensionProperties", (layer ? 2 : 0) | (props != NULL)))
@@ -1951,7 +1952,14 @@ static VkResult dg_vkEnumerateInstanceVersion(uint32_t *v) {
     return r;
 }
 static VkResult dg_vkEnumerateInstanceLayerProperties(uint32_t *n, VkLayerProperties *p) {
-    VkResult r = dg_real_vkEnumerateInstanceLayerProperties(n, p);
+    VkResult r;
+    if (DM_GAME_VK_VI_LAYER && n) {   // 3DECKER-NX: the phone's layers and the Switch's own (vka_guest_layers.h guest_layer_add)
+        uint32_t have = 0, at, got; r = dg_real_vkEnumerateInstanceLayerProperties(&have, NULL); if (r != VK_SUCCESS) have = 0;
+        got = have < *n ? have : *n;
+        if (p && got && (r = dg_real_vkEnumerateInstanceLayerProperties(&got, p)) != VK_SUCCESS && r != VK_INCOMPLETE) return r;
+        r = guest_layer_add(have, n, p != NULL, &at) ? VK_SUCCESS : VK_INCOMPLETE;
+        if (at != UINT32_MAX) p[at] = (VkLayerProperties){.layerName = GUEST_VI_LAYER, .specVersion = VK_API_VERSION_1_0, .implementationVersion = 1, .description = "NN VI swapchain"};
+    } else r = dg_real_vkEnumerateInstanceLayerProperties(n, p);
     if (diag_first("call", "vkEnumerateInstanceLayerProperties", p != NULL)) VLOG("guest vkEnumerateInstanceLayerProperties (%s): %d, %u", p ? "list" : "count", r, n ? *n : 0);
     diag_result("vkEnumerateInstanceLayerProperties", r, NULL);
     return r;

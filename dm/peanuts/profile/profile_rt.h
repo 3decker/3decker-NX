@@ -126,6 +126,10 @@ typedef struct {
     uint32_t vk_row_align_one;   // 3DECKER-NX: game.tsv vk_row_align_one on (vka_guest.c guest_limits)
     uint32_t offline_pages;   // PEANUTS: game.tsv offline_pages on (hle_offline.c h_web_Offline: the launcher shows the page the game waits for)
     uint32_t mali_copy_join;   // 3DECKER-NX: game.tsv mali_copy_join on (vka_mem.c join_shadow: the Mali engine's copy mode joins the parts of a pool)
+    uint32_t movie_frame_rate;
+    uint32_t movie_video_inputs;
+    uint32_t clock_poll;
+    uint32_t vk_vi_layer;
 // END GENERATED: struct-fields
 } dm_game_profile_t;
 

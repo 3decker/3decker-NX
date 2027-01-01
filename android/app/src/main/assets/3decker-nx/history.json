@@ -954,6 +954,10 @@
    "console": "Switch 1",
    "name": "SUPER ROBOT WARS X"
   },
+  "0100273013ECA000": {
+   "console": "Switch 1",
+   "name": "Summer Pockets REFLECTION BLUE"
+  },
   "0100273018D70000": {
    "console": "Switch 1",
    "name": "PAW Patrol World"
@@ -2358,6 +2362,10 @@
    "console": "Switch 1",
    "name": "Fire Emblem Warriors: Three Hopes"
   },
+  "01007200201C8000": {
+   "console": "Switch 1",
+   "name": "Stella of The End"
+  },
   "0100726014352000": {
    "console": "Switch 1",
    "name": "Diablo II: Resurrected"
@@ -3458,6 +3466,10 @@
    "console": "Switch 1",
    "name": "Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles 2"
   },
+  "0100ADA012370000": {
+   "console": "Switch 1",
+   "name": "Shantae: Risky's Revenge - Director's Cut"
+  },
   "0100ADE018E72000": {
    "console": "Switch 1",
    "name": "Logic Pic"
@@ -3745,6 +3757,10 @@
   "0100BE1025DA8000": {
    "console": "Switch 1",
    "name": "Opus Magnum: Complete Edition"
+  },
+  "0100BE500BEA2000": {
+   "console": "Switch 1",
+   "name": "Transistor"
   },
   "0100BE6015772000": {
    "console": "Switch 1",
@@ -4866,6 +4882,10 @@
    "console": "Switch 1",
    "name": "The Legend of Heroes: Trails to Azure"
   },
+  "0100FC10159EC000": {
+   "console": "Switch 1",
+   "name": "Space Marshals 3"
+  },
   "0100FC60185AE000": {
    "console": "Switch 1",
    "name": "Mario + Rabbids® Sparks of Hope"
@@ -5325,6 +5345,24 @@
     "es": "Ya acepta también la actualización 1.2.26. Si ya lo tenías listo con la versión anterior, sigue igual y no hay que prepararlo otra vez. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
     "pt": "Agora aceita também a atualização 1.2.26. Se você já o tinha pronto com a versão anterior, continua igual e não precisa preparar de novo. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
     "en": "It now takes update 1.2.26 too. If you already had it ready with the previous version, it stays as it is, with nothing to prepare again. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.4-version-0100a83022a22000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100A83022A22000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya acepta también la actualización 1.23. Si ya lo tenías listo con la versión anterior, sigue igual y no hay que prepararlo otra vez. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Agora aceita também a atualização 1.23. Se você já o tinha pronto com a versão anterior, continua igual e não precisa preparar de novo. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It now takes update 1.23 too. If you already had it ready with the previous version, it stays as it is, with nothing to prepare again. We have not tested it on a phone: tell us how it goes with «Report this game»."
    }
   },
   {
@@ -6120,6 +6158,24 @@
    }
   },
   {
+   "id": "2.1.4-perfil-transistor",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100BE500BEA2000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Crea shaders al arrancar: «Preparar» lo abre una vez por su cuenta para terminar.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Ele cria shaders ao iniciar: «Preparar» o abre uma vez sozinho para terminar.",
+    "en": "It can now be prepared in the app, with update 1.0.2. We have not tested it on a phone yet: tell us how it goes with «Report this game». It makes shaders when it starts: Prepare opens it once by itself to finish."
+   }
+  },
+  {
    "id": "2.1.4-perfil-timespinner",
    "version": "2.1.4",
    "date": "-",
@@ -6238,6 +6294,78 @@
    "reports": [
     5746
    ]
+  },
+  {
+   "id": "2.1.4-perfil-summer-pockets-reflection-blue",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100273013ECA000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.1. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.1. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.1. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.4-perfil-stella-of-the-end",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "01007200201C8000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the base version 1.0.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.4-perfil-space-marshals-3",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100FC10159EC000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the base version 1.0.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.4-perfil-shantae-riskys-revenge-directors-cut",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100ADA012370000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.01. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.01. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.01. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
   },
   {
    "id": "2.1.4-perfil-sam-max-beyond-time-and-space",

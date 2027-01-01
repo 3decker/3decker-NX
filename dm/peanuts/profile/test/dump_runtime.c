@@ -88,6 +88,10 @@ int main(int argc, char **argv) {
     printf("ldn_device_disabled=%d\n", (int)p->ldn_device_disabled);
     printf("offline_pages=%d\n", (int)p->offline_pages);
     printf("unorm_tie_rtne=%d\n", (int)p->unorm_tie_rtne);
+    printf("movie_frame_rate=%d\n", (int)p->movie_frame_rate);
+    printf("movie_video_inputs=%d\n", (int)p->movie_video_inputs);
+    printf("clock_poll=%d\n", (int)p->clock_poll);
+    printf("vk_vi_layer=%d\n", (int)p->vk_vi_layer);
     printf("gpu_floor_fixed=%d\n", (int)p->gpu_floor_fixed);
 // END GENERATED: scalar-dump
     for (int i = 0; i < (int)p->nmod; i++) printf("modules[%d]=%s\n", i, p->modules[i]);

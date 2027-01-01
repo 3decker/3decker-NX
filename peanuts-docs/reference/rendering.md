@@ -1718,6 +1718,14 @@ The Vulkan layer (`dm/gfx/vk/hle_vk.m`) was written for Hades; Super Mario Galax
 - Timestamps are their submit's completion time; occlusion queries count into a per-submit visibility buffer, copied to the pool when the submit completes.
 - **Found on:** [Super Mario Galaxy](../../dm/games/010099C022B96000/README.md): two timestamp pools and a 3,072-entry occlusion pool.
 
+### A game that looks for the Switch's swapchain layer (`vk_vi_layer`)
+
+- **Symptom:** a game that draws with Vulkan ends, or shows nothing, before it makes its instance; the log has `guest vkEnumerateInstanceLayerProperties` and no `guest vkCreateInstance`.
+- **Cause:** Nintendo's loader lists `VK_LAYER_NN_vi_swapchain`, and Pixelbite's engine looks for it there. Android's loader has no such layer.
+- **Fix:** with the profile's `vk_vi_layer` on, the layer comes last in the list and is said to add no extensions (`vka_guest.c`, both engines, `vka_guest_layers.h` `guest_layer_add`). It is left out again when the instance is made, as for every game: the host maps the VI surface itself. Only for a game that asks: one that plays today without it might take another path on finding it.
+- **Found on:** Space Marshals 3, by [nxnative](https://github.com/seedds/nxnative), whose own Vulkan layer lists it for every game. Not run here.
+- **Check:** `t_vk_layers`.
+
 ### Not translated in the Vulkan layer: geometry shaders
 
 - **Symptom:** GX points and lines drawn as one-pixel points and lines.

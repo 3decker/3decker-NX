@@ -24,6 +24,7 @@ PRE = r'''
 #undef assert
 #define assert(x) do { if (!(x)) { printf("FAIL line %d: %s\n", __LINE__, #x); exit(1); } } while (0)
 #define PLAT_APPLE 0
+#define DM_GAME_MOVIE_FRAME_RATE 0   // (the Switch 1 host's profile key)
 typedef struct mavc mavc; typedef struct maac maac; typedef struct stb_vorbis stb_vorbis; typedef struct { int x; } vpx_codec_ctx_t;
 #define HLE_FORCE(mangled, why, ret, cname, ...) static ret cname(__VA_ARGS__)
 #define LOG(...) do { } while (0)
@@ -64,7 +65,7 @@ static const uint8_t vp9_16[] = {0x82,0x49,0x83,0x42,0x00,0x00,0xf0,0x00,0xf6,0x
 static uint8_t inbuf[MD_NIN][64];
 static mdec_t *make(int type) {
     mdec_t *d = calloc(1, sizeof *d); pthread_mutex_init(&d->mu, NULL); pthread_mutex_init(&d->dmu, NULL);
-    d->type = type; SETCAP for (int i = 0; i < MD_NIN; i++) { d->in[i] = inbuf[i]; d->infree[i] = i; } d->ninfree = MD_NIN; memset(events, 0, sizeof events); decoded = 0; return d;
+    d->type = type; SETCAP SETNIN for (int i = 0; i < MD_NIN; i++) { d->in[i] = inbuf[i]; d->infree[i] = i; } d->ninfree = MD_NIN; memset(events, 0, sizeof events); decoded = 0; return d;
 }
 static int get(mdec_t *d, const uint8_t *p, int n) { int i = -1, left; assert(!h_movie_AcqIn((void *)d, &i, &left) && i >= 0); memcpy(inbuf[i], p, (size_t)n); return i; }
 static int put(mdec_t *d, const uint8_t *p, int n) { return h_movie_SendIn((void *)d, get(d, p, n), 0, n, 0, 0); }
@@ -110,7 +111,7 @@ def parts(path):
         i = s.index(f); out.append(s[i:s.index('\n}\n', i) + 3])
     for f in FUNCS:
         i = s.rindex('HLE_FORCE', 0, s.index(f' int, {f},')); out.append(s[i:s.index('\n}\n', i) + 3])
-    out.append(POST.replace('SETCAP', 'd->incap = 64;' if 'd->incap' in s else ''))
+    out.append(POST.replace('SETCAP', 'd->incap = 64;' if 'd->incap' in s else '').replace('SETNIN', 'd->nin = MD_NIN;' if 'd->nin =' in s else ''))
     return '\n'.join(out)
 
 

@@ -179,23 +179,37 @@ static inline void clock_poll(const gate_t *g, const uint64_t *regs, uint64_t t)
     if (c->polled != was && !end) { c->porig = g->orig; c->plr = regs[99] ? ((const uint64_t *)(uintptr_t)regs[99])[1] : 0; }   // (the gate block pushed the guest's x29 and x30)
     if (end) clock_poll_line(c, pct, secs);
 }
-static inline void clock_poll_svc(void) { if (clock_polls_min()) ckp_break(&t_ckp); }
+// DM_CLOCK_POLL=0/1, or the profile's clock_poll: such a loop sleeps between its reads (clock_poll.h ckb_read). Off in every game but those that ask
+__attribute__((weak)) void dm_clock_poll_sleep(uint64_t run_ns);   // hle_thread.c; none in the unit tests without it
+static int clock_poll_on(void) {
+    static _Atomic int v = -1; int k = atomic_load_explicit(&v, memory_order_relaxed);
+    if (k < 0) { const char *e = getenv("DM_CLOCK_POLL"); k = e && *e ? atoi(e) != 0 : DM_GAME_CLOCK_POLL != 0; atomic_store_explicit(&v, k, memory_order_relaxed); if (k) LOG("clock polls: a loop that only reads the clock sleeps between its reads (%s)", e && *e ? "DM_CLOCK_POLL" : "the game's profile"); }
+    return k;
+}
+static __thread ckback t_ckb;
+static inline void clock_poll_wait(const gate_t *g, const uint64_t *regs) {   // before the read, so that the count it gives is a fresh one
+    if (!clock_poll_on()) return;
+    ckback *c = &t_ckb; uint64_t now = now_ns();
+    if (ckb_read(c, g->ret, now, regs, (const uint64_t *)(uintptr_t)regs[99])) { if (dm_clock_poll_sleep) dm_clock_poll_sleep(now - c->t0); c->ret = now_ns(); }
+}
+static inline void clock_poll_given(uint64_t t) { if (clock_poll_on()) ckb_tick(&t_ckb, t); }
+static inline void clock_poll_svc(void) { if (clock_polls_min()) ckp_break(&t_ckp); if (clock_poll_on()) ckb_break(&t_ckb); }
 // 3DECKER-NX end
 uint64_t gate_dispatch(uint64_t ret_addr, uint64_t *regs) {
     for (unsigned i = gate_h(ret_addr);; i = (i + 1) & ((1u << GATE_BITS) - 1)) {
         const gate_t *g = &g_gate[i];
         if (g->ret == ret_addr) switch (g->kind) {
             case G_CNTPCT: case G_CNTVCT: {
-                guest_clock_read_wait();
+                guest_clock_read_wait(); clock_poll_wait(g, regs);   // 3DECKER-NX: clock_poll_wait
                 uint64_t t = guest_ticks();    // the system counter (19.2 / 31.25 MHz); original instruction mrs xN, cntpct_el0, arg = N
-                clock_poll(g, regs, t);   // 3DECKER-NX
+                clock_poll(g, regs, t); clock_poll_given(t);   // 3DECKER-NX
                 regs[g->arg] = t;
                 return t;
             }
             case G_CNT_SAVED: {   // entry.S skips x18 and returns through regs[30]. The gate block pops the guest's x29/x30 from its own stack.
-                guest_clock_read_wait();
+                guest_clock_read_wait(); clock_poll_wait(g, regs);   // 3DECKER-NX: clock_poll_wait
                 uint64_t t = guest_ticks();
-                clock_poll(g, regs, t);   // 3DECKER-NX
+                clock_poll(g, regs, t); clock_poll_given(t);   // 3DECKER-NX
                 if (g->arg == 18) dm_slot_set(18, (void *)(uintptr_t)t);
                 else ((uint64_t *)(uintptr_t)regs[99])[g->arg - 29] = t;
                 return t;
