@@ -1219,10 +1219,10 @@ $(B)/t_oodle_stream: t_oodle_stream.c ../oodle_stream.h | $(B)
 .PHONY: stopworld-thor
 stopworld-thor: t_stopworld.c $(B)/stopworld/acquire_body.h ../hle_thread.c ../hle.h ../dm.h $(GAME_H) | $(B)
 	$(NDK_CC) --target=aarch64-linux-android33 -O1 -Wno-unused-function -I.. -I$(B)/stopworld -I../../gfx/nvn -I../../gfx/nvn/include $(GINC) -o $(B)/t_stopworld t_stopworld.c -lm
-# 3DECKER-NX: hle_nvn.c's nvnWindowAcquireTexture and sleep_until_ns, as they are
-$(B)/stopworld/acquire_body.h: ../../gfx/nvn/hle_nvn.c | $(B)
+# 3DECKER-NX: hle_nvn.c's window_next_index, nvnWindowAcquireTexture and sleep_until_ns, as they are
+$(B)/stopworld/acquire_body.h: ../../gfx/nvn/hle_nvn.c Makefile | $(B)
 	mkdir -p $(B)/stopworld
-	tr -d '\r' < ../../gfx/nvn/hle_nvn.c | sed -n -e '/^NVN(nvnWindowAcquireTexture,/,/^}/p' -e '/^static void sleep_until_ns(uint64_t dl) {/,/^}/p' > $@
+	tr -d '\r' < ../../gfx/nvn/hle_nvn.c | sed -n -e '/^static int window_next_index(/p' -e '/^NVN(nvnWindowAcquireTexture,/,/^}/p' -e '/^static void sleep_until_ns(uint64_t dl) {/,/^}/p' > $@
 # 3DECKER-NX: the same test in `run` where run is for arm64 Linux (make arm64)
 ifneq ($(findstring arm64/cc,$(CLANG)),)
 ALSO += t_stopworld

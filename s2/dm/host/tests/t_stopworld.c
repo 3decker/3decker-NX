@@ -222,7 +222,7 @@ static void t_acquire(uint64_t arg) { guest_acquire((work_t *)arg); }
 static void acquire_case(int present, const char *what) {
     g_acq = mmap(NULL, 4096, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0); assert(g_acq != MAP_FAILED);
     memset(&g_acquirer, 0, sizeof g_acquirer); g_acq_ns = 60000000;
-    g_acq->win.ntex = 2; if (present) g_acq->win.ticket[0] = 7; else g_acq->win.avail[0] = now_ns() + 1000000000ull;
+    g_acq->win.ntex = g_acq->win.active = 2; for (int i = 0; i < 4; i++) g_acq->win.lru[i] = (uint8_t)i; if (present) g_acq->win.ticket[0] = 7; else g_acq->win.avail[0] = now_ns() + 1000000000ull;
     start(t_acquire, &g_acquirer); while (!atomic_load(&g_acq_waits)) usleep(50);
     int r = dm_guest_stop_all(20000000ull);   // the cheats' bound (peanuts_cheats.inc PN_STOP_NS)
     int quiet = 0; if (r == 0) { usleep(80000); quiet = !atomic_load(&g_acq_waits) && !sum(&g_acquirer); dm_guest_resume_all(); }   // the wait ends while all is stopped
