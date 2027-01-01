@@ -304,7 +304,7 @@ final class ConsoleIntro {
     static void open(Activity a, String key, Runnable go) {
         if (Prefs.of(a).getBoolean(pref(key), false)) { go.run(); return; }
         boolean es = Lang.spanish(a);
-        new dev.peanuts.ui.Sheet(a).setTitle(title(key, es)).setMessage(text(key, es))
+        new dev.peanuts.ui.Sheet(a).setTitle(title(key, es)).setMessage(es ? text(key, true) : Lang.any(a, text(key, false)))   // asked for here: Lang leaves a text this long on the screen as it is
                 .setPositiveButton(es ? "Continuar" : "Continue", (d, w) -> { Prefs.of(a).edit().putBoolean(pref(key), true).apply(); go.run(); })
                 .setNegativeButton(es ? "Ahora no" : "Not now", null)
                 .show();
