@@ -189,8 +189,8 @@ This table has the 1191 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Captain Tsubasa: Rise of New Champions | `0100EAE010560000` | 1048576 | No |  |
 | Cardfight!! Vanguard Dear Days 2 | `0100B6F01DAF6000` | 1.7.2 | No |  |
 | CARRION | `0100B1600E9AE000` | 1.0.12 | No |  |
-| Cars 3: Driven to Win | `01008D1001512000` | 1.0.0 | No |  |
-| Cars 3: Driven to Win (another edition) | `0100744001588000` | 1.0.0 | No |  |
+| Cars 3: Driven to Win | `01008D1001512000` | 1.0.0, 1.0.2 | No |  |
+| Cars 3: Driven to Win (another edition) | `0100744001588000` | 1.0.0, 1.0.2 | No |  |
 | Castlevania Dominus Collection | `0100FA501AF90000` | 1.3.1 | No |  |
 | Castlevania: Belmont's Curse | `0100BA4026E94000` | 1.1.0, 1.1.4 | Yes |  |
 | Cat Quest III | `010088501B8F2000` | 1.4.7 | No |  |

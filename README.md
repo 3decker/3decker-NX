@@ -655,7 +655,7 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | Sniper Elite 4 (Asian release) | `0100C11012C68000` | Another edition of a game already here (same program as `010007B010FCC000`), not tested yet in this app; update v131072 |
 | CRYMACHINA (NIS America release) | `010055B01AA08000` | Another edition of a game already here (same program as `01001AD01ABE8000`), not tested yet in this app; update v196608 |
 | Child of Light Ultimate Edition (standalone) | `01007D000AD8A000` | Another edition of a game already here (same program as `01006C70146A2001`), not tested yet in this app; base version 1.0 |
-| Cars 3: Driven to Win (another edition) | `0100744001588000` | Another edition of a game already here (same program as `01008D1001512000`), not tested yet in this app; base version 1.0.0 |
+| Cars 3: Driven to Win (another edition) | `0100744001588000` | Another edition of a game already here (same program as `01008D1001512000`), not tested yet in this app; versions 1.0.0 and 1.0.2 |
 | Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles 2 (Korean release) | `01001080208AA000` | Another edition of a game already here (same program as `0100AD80208A8000`), not tested yet in this app; update 1.80 |
 | SWORD ART ONLINE Fractured Daydream (Japanese release) | `010009D018A06000` | Another edition of a game already here (same program as `0100478018A0E000`), not tested yet in this app; update 1.5.0.0 |
 | PAC-MAN WORLD 2 Re-PAC (Japanese release) | `010065A01CFB6000` | Another edition of a game already here (same program as `0100C2801CFB8000`), not tested yet in this app; update 1.0.4 |
@@ -868,7 +868,7 @@ Only run on a Mac (Switch 1):
 | SEGA Genesis – Nintendo Switch Online | `0100B3C014BDA000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (db0c6fec, by seedds; MIT), not tested yet in this app and never run on Android; update 3.1.1 (v851968) |
 | The Patrick Star Game | `01008AF01AD22000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (c88bd164, by idanfilmedit-art; MIT), not tested yet in this app and never run on Android; update 1.0.1 (v1) |
 | Touhou Koumakyou: New Classic - the Embodiment of Scarlet Devil | `01007680281C2000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (6bff0afa, by BalkrishanSingh; MIT), not tested yet in this app and never run on Android; update 1.08 (v393216) |
-| Cars 3: Driven to Win | `01008D1001512000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (77f6ea95, by th0mcat; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0) |
+| Cars 3: Driven to Win | `01008D1001512000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (77f6ea95, by th0mcat; MIT), not tested yet in this app and never run on Android; versions 1.0.0 (v0) and 1.0.2 (v131072) |
 | Fit Boxing 3 | `0100AC101BFA2000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (011af6f5, by TAKAGIVEGETA; MIT), not tested yet in this app and never run on Android; update 1.3.0 (v524288) |
 | SEGA AGES OUTRUN | `0100D4D00AC62000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (749c4773, by seedds; MIT), not tested yet in this app and never run on Android; update 1.1.0 (v65536) |
 | Tale of Immortal | `0100FB701C48C000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (3a74d23f, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.9 (v131072) |
@@ -1784,8 +1784,8 @@ This table has the 1191 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Captain Tsubasa: Rise of New Champions | `0100EAE010560000` | 1048576 | No |  |
 | Cardfight!! Vanguard Dear Days 2 | `0100B6F01DAF6000` | 1.7.2 | No |  |
 | CARRION | `0100B1600E9AE000` | 1.0.12 | No |  |
-| Cars 3: Driven to Win | `01008D1001512000` | 1.0.0 | No |  |
-| Cars 3: Driven to Win (another edition) | `0100744001588000` | 1.0.0 | No |  |
+| Cars 3: Driven to Win | `01008D1001512000` | 1.0.0, 1.0.2 | No |  |
+| Cars 3: Driven to Win (another edition) | `0100744001588000` | 1.0.0, 1.0.2 | No |  |
 | Castlevania Dominus Collection | `0100FA501AF90000` | 1.3.1 | No |  |
 | Castlevania: Belmont's Curse | `0100BA4026E94000` | 1.1.0, 1.1.4 | Yes |  |
 | Cat Quest III | `010088501B8F2000` | 1.4.7 | No |  |

@@ -5469,6 +5469,28 @@
  },
  "entries": [
   {
+   "id": "2.1.8-version-01008d1001512000",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "01008D1001512000",
+    "0100744001588000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Preparar no encontraba los gráficos de este juego: ahora ya lee el archivo donde los guarda. También acepta la actualización 1.0.2. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "O preparo não encontrava os gráficos deste jogo: agora já lê o arquivo onde ele os guarda. Também aceita a atualização 1.0.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "Prepare could not find this game's graphics: it now reads the file that holds them. It also takes update 1.0.2. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    5230
+   ]
+  },
+  {
    "id": "2.1.8-ver-todo-lo-que-se-envia",
    "version": "2.1.8",
    "date": "-",

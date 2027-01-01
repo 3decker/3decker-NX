@@ -401,7 +401,7 @@ Then Ni no Kuni: Wrath of the White Witch (`0100E5600D446000`, asked for by seve
 Still out:
 - Chained Beasts (`0100B04026946000`): its solo mode closes and configures sockets through POSIX calls the host does not serve.
 - Yu-Gi-Oh! Legacy of the Duelist (`010022400BE5A000`): OpenGL, and its speed follows the frame rate; two switches of nxnative's OpenGL window (`DM_GL_STRAY_SEMI`, `DM_GL_SWAP_INTERVAL`) had no equivalent here. Here since 2.1.4, untested: the first is done for every OpenGL game since 1.9.3, the second is the option `DM_GL_HALF_RATE`.
-- Cars 3 (`0100744001588000`): a reader of Octane's indexed ZIPs, and fence commands kept in the game's control memory, which is host work.
+- Cars 3 (`0100744001588000`): brought for 2.1.9, see below.
 - Ace Angler (`01007C50132C8000`): a reader of Unity bundles inside CRI CPK archives, whose type trees come from other files. That reader serves many games here, so it needs one of their dumps to prove nothing else changes.
 - LEGO Harry Potter Collection (`010052A00B5D2000`, two requests): a decoder of LZHAM, native code in the app, and a depth mode that outlives a second `nvnDeviceInitialize`. Here since 2.1.8 with the decoder, untested. So is EA SPORTS FC 24 (`0100BDB01A0E6000`), from ibuhs/FC24iOS, whose patches are MIT by its README.
 - Kingdom Come: Deliverance (`0100650018FE0000`, one request): a reader of its Oodle ZIPs, a 39-bit memory layout and host changes.
@@ -513,3 +513,5 @@ The forks and projects above were read again for what changed since the last rou
 
 - Brought, untested: DYNASTY WARRIORS 8: Xtreme Legends Definitive Edition (`0100E9A00CB30000`) and WARRIORS OROCHI 4 Ultimate (`010016A00AEC0000`), from QuinaPort (quinaaa/quinaport-android, GPL-3.0-or-later), an Android app for these two games; and Ooblets (`0100BA101712A000`, peanuts-kits #700).
 - From QuinaPort's graphics code only the compare fix they need is here (`DM_VK_DENORM_CMP`). Left there: its resolution, camera, filter, shadow and cheat code, and its changes to clears on Mali, which its author says mend dark ground in WARRIORS OROCHI 4 on a Mali-G615.
+- Brought, untested: Cars 3: Driven to Win 1.0.2 (`v131072`, both editions), with the reader of its `shaders.zip`, which 1.0.0 lacked too. Its fence commands already have host memory here. nxnative's split of large uniform updates is not brought.
+- Newer versions seen and not taken: Pokémon Pokopia 3.0.0 (`v720896`, `main` 24b7f279…); LOLLIPOP CHAINSAW RePOP 1.22 (`v1310720`, `main` 89f76888…), a provisional profile with another layout; METAL GEAR SOLID: PEACE WALKER, Japan (`0100C6F01C4F8001`) 1.3.1 (`v196608`, `main` 623d6c46…), whose files are set up another way.

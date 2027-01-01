@@ -4344,13 +4344,18 @@
       "profile_name": "Cars 3: Driven to Win",
       "builds": [
         {
+          "version": "v131072",
+          "number": 131072,
+          "display": "1.0.2"
+        },
+        {
           "version": "v0",
           "number": 0,
           "display": "1.0.0"
         }
       ],
-      "readme_update": "1.0.0",
-      "package": "v0",
+      "readme_update": "1.0.0, 1.0.2",
+      "package": "v131072",
       "companion": false,
       "since": null,
       "contributors": [],
@@ -4364,13 +4369,18 @@
       "profile_name": "Cars 3: Driven to Win (another edition)",
       "builds": [
         {
+          "version": "v131072",
+          "number": 131072,
+          "display": "1.0.2"
+        },
+        {
           "version": "v0",
           "number": 0,
           "display": "1.0.0"
         }
       ],
-      "readme_update": "1.0.0",
-      "package": "v0",
+      "readme_update": "1.0.0, 1.0.2",
+      "package": "v131072",
       "companion": false,
       "since": null,
       "contributors": [],
