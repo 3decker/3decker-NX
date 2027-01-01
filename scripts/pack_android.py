@@ -543,6 +543,12 @@ def unregistered(g, ids):
     return {m: sorted(known[m]) for m, i in ids.items() if known.get(m) and i not in known[m]}
 
 
+def unnamed(g, mods):
+    """The modules the game loads that no build row of the profile names: nothing says whether the dump's are the ones the profile was made with (3DECKER-NX)"""
+    rows = [set(m) - {'display'} for m in g.builds().values()]
+    return [m for m in mods if rows and not any(m in r for r in rows)]
+
+
 def dump_modules(g, exe):
     """The profile's modules that a dump loads. All of them, unless the profile registers builds with different module sets (Mario Kart World: 1.8.0 has a subsdk1 that 1.0.0 lacks):
     then the modules of the build row the dump matches (the modules that row names are all there, with its build IDs, and the others are not)"""
@@ -1767,6 +1773,7 @@ def main():
         # PEANUTS end
         print(f'{app:016X} {g.get("name", "?")} version {ver}: {vdir}', flush=True)
         for m, known in unregistered(g, ids).items(): print(f'[RED] {m} build {ids[m]} is none of the profile\'s builds ({", ".join(known)}): build-gated cuts do not apply')
+        for m in unnamed(g, mods): print(f'note: {m} build {ids[m]} was not compared: the profile names no build of it')   # 3DECKER-NX
         guest_vulkan_main(g, ids.get('main'))   # PEANUTS: a version a guest Vulkan game cannot play stops here, before the rewrite (#2184)
         if a.keep_code:
             stage('checking the converted code')  # PEANUTS: build text in the player's words (0.1.8)

@@ -4,6 +4,7 @@ import importlib.util
 import os
 import sys
 import tempfile
+import types
 import unittest
 from pathlib import Path
 from typing import Any, Callable   # PEANUTS(upstream-candidate): independently loaded fixture module and optional profile hook.
@@ -68,6 +69,11 @@ class DumpModules(unittest.TestCase):
 
     def test_unregistered_set_takes_the_modules_there(self):
         self.assertEqual(pa.dump_modules(self.G, self.exefs({'main': A, 'subsdk0': D, 'sdk': C})), ['main', 'subsdk0', 'sdk'])   # ids of no row: Try anyway
+
+    def test_a_module_no_row_names_is_said(self):   # 3DECKER-NX: another edition of a game can have the profile's main and another sdk: what nobody compares is in the log
+        g = types.SimpleNamespace(builds=lambda: {'v0': {'display': '1.0', 'main': 'a', 'sdk': 'b'}, 'v1': {'display': '1.1', 'main': 'c'}})
+        self.assertEqual(pa.unnamed(g, ['main', 'subsdk0', 'sdk']), ['subsdk0'])
+        self.assertEqual(pa.unnamed(types.SimpleNamespace(builds=lambda: {}), ['main']), [])
 
     def test_no_main_is_left_to_the_caller(self):
         self.assertEqual(pa.dump_modules(self.G, self.exefs({'subsdk0': D, 'sdk': C})), ['main', 'subsdk0', 'subsdk1', 'sdk'])   # the caller says what is missing
