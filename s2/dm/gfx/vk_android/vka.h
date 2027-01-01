@@ -10,6 +10,7 @@
 #include <stdatomic.h>
 #include "../nvn/nvn_obj.h"
 #include "../nvn/nvn_syncrec.h"
+#include "../nvn/nvn_dirty.h"   // 3DECKER-NX: nvn_dlog_seen
 #include "../../host/dm.h"
 #include "vka_fmtlist.h"
 #include "vka_ctlenv.h"   // 3DECKER-NX: the switches set live (VKA_ENV_STR)
@@ -480,7 +481,7 @@ typedef struct vka_img {
     // What every prepare after a CPU write reads of every live image, thousands of them (vka_tex_prepare): side by side, with mem and L before them, in 3 cache lines
     // instead of the 7 they were spread over. Explained where the rest of their subjects are, below
     int track, gpu_owned, is_video, wbf_waiting, wb_pending, vtrack, vretry, vbind, pdead, watch, from_mem;
-    uint64_t mip_pgen, stamp, wb_fence, pgen, pfin, vep; const void *span, *pool, *vpool;
+    uint64_t mip_pgen, stamp; nvn_dlog_seen dlog; uint64_t wb_fence, pgen, pfin, vep; const void *span, *pool, *vpool;
     VkImage img; vka_imem m; vka_fmt f; VkImageUsageFlags usage; VkImageAspectFlags aspect;
     uint32_t w, h, depth, layers, levels, samples; uint64_t bytes;
     uint8_t rawv;            // PEANUTS: made uncompressed, its view list holding another texel layout (vka_tex.c img_rawview, DM_VK_UBWC_RAWVIEW); kept so a remake of the handle matches
@@ -540,6 +541,7 @@ typedef struct vka_img {
     // vtrack = re-uploaded when a mapping in its range or a physical page behind it changes, vgen = the page table's generation at the last upload
     uint64_t vgen;
     uint64_t vchk_gen, vchk_now;   // DM_VK_MAP_RANGES: nothing behind it had changed at this mapping generation and this dirty clock (vka_tex_prepare)
+    uint64_t (*vrun)[2]; int nvrun;   // 3DECKER-NX: DM_VK_DIRTY_LOG=2: the physical memory behind it, sorted and apart, as long as no mapping changed since vchk_gen (NULL: not known)
     uint64_t vfail_gen, vfail_stamp;   // only during an incomplete sparse update, to ignore unrelated writes after a retry
     // vbind: a GPU-written sparse texture's residency image (vka_tex.c sparse_gpu): its tiles follow the mappings (sparse_bind), nothing uploaded
     // base: the texture's finer levels left out of the image (vka_tex.c sparse_base): image level 0 is the texture's level base, made only of the levels where pages are mapped.

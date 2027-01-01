@@ -591,7 +591,9 @@ static vka_img *g_live[]={&im0,&im1};
 #include "vka_wbfollow.h"
 #define img_pool_dead(im) (visited++,dead)
 static _Atomic int g_tgen;
-static int g_scan_on; static uint64_t g_scan_part[5];
+static int g_scan_on; static uint64_t g_scan_part[7];
+static struct { int n; uint64_t pos; } g_dl; static int g_dl_on;   // DM_VK_DIRTY_LOG stays off here (test_dirty_log.py)
+#define nvn_dlog_begin(l) ((void)(l))
 #define SCAN_UP(call) call
 static void memo_flush(void) { g_tgen++; }
 static int g_rebase;

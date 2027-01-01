@@ -357,7 +357,7 @@ static void img_destroy(void *arg) {
     vka_img *im = arg;
     up_settle(im, 0);
     if (im->zwr) zwr_paid(im);   // (never written)
-    free(im->vmins);
+    free(im->vmins); free(im->vrun);   // 3DECKER-NX: vrun
     if (im->par) {   // a level child: its views only (the image and its memory are its parent's)
         for (view_ent *v = im->views, *n; v; v = n) { n = v->next; vk.vkDestroyImageView(V.dev, v->v, NULL); free(v); }
         free(im->snap); free(im->draw_h); free(im); return; }
@@ -929,7 +929,8 @@ uint64_t nvn_pool_fin(void);
 static int pool_sparse(const void *pool) { int sp = 0; return pool && nvn_pool_live(pool, NULL, &sp) && sp; }
 static unsigned pool_flags(const void *pool) { unsigned f = 0; nvn_pool_live(pool, &f, NULL); return f; }
 uint64_t nvn_sparse_gen(void); uint64_t nvn_sparse_copy(const void *pool, void *dst, uint64_t a, uint64_t n);   // hle_nvn.c: sparse virtual pools
-int nvn_sparse_changed(uint64_t since, uint64_t lo, uint64_t hi); int nvn_sparse_since(const void *pool, uint64_t a, uint64_t n, uint64_t gen, uint64_t stamp); void nvn_sparse_protect(const void *pool, uint64_t a, uint64_t n);
+int nvn_sparse_changed(uint64_t since, uint64_t lo, uint64_t hi); int nvn_sparse_since(const void *pool, uint64_t a, uint64_t n, uint64_t gen, uint64_t stamp);
+int nvn_sparse_since_runs(const void *pool, uint64_t a, uint64_t n, uint64_t gen, uint64_t stamp, uint64_t (*runs)[2], int max, int *nrun); void nvn_sparse_protect(const void *pool, uint64_t a, uint64_t n);
 int nvn_sparse_protect_since(const void *pool, uint64_t a, uint64_t n, uint64_t gen);
 int nvn_sparse_any(const void *pool, uint64_t a, uint64_t n); int nvn_sparse_mapped(const void *pool, uint64_t a, uint64_t n);
 static int upload(vka_img *im, const tex_t *t, VkCommandBuffer cb);
@@ -8314,15 +8315,13 @@ static uint64_t g_prep_part[5];
 void vka_tex_prepare_parts(uint64_t out[5]) { memcpy(out, g_prep_part, sizeof g_prep_part); }
 // DM_VK_PACE_PARTS (3DECKER-NX; live, off): the scan of the live images, cumulative (replay thread only): scans, images in the list, those whose pages were asked for, their
 // pages, and the ns of the uploads made in it
-static uint64_t g_scan_part[5]; static int g_scan_on;
-void vka_tex_scan_parts(uint64_t out[5]) { memcpy(out, g_scan_part, sizeof g_scan_part); }
+static uint64_t g_scan_part[7]; static int g_scan_on;   // 3DECKER-NX: [5] images the write log answered for, [6] full scans it knew nothing of
+void vka_tex_scan_parts(uint64_t out[7]) { memcpy(out, g_scan_part, sizeof g_scan_part); }
 #define SCAN_UP(call) do { uint64_t su_ = __builtin_expect(g_scan_on, 0) ? now_ns() : 0; call; if (__builtin_expect(su_ != 0, 0)) g_scan_part[4] += now_ns() - su_; } while (0)
 // 3DECKER-NX: what its second part (evictions and writes) is made of, in ns, with the perf log on (EV_*), and the walks over every registered texture ID that a released or an evicted
 // image asks for (ID_*: walks, IDs looked at, ns), which fall in several parts (replay thread, under g_tmu)
 enum { EV_POOL, EV_MOVES, EV_EVICT, EV_NULLS, EV_FLUSH, EV_CPU, EV_LOGS, EV_DONE, EV_N };
-static uint64_t g_ev_part[EV_N];
-
-static idw_cnt g_rel_walk;
+static uint64_t g_ev_part[EV_N]; static idw_cnt g_rel_walk;
 static uint64_t ev_lap(int k, uint64_t t0) { if (!t0) return 0; uint64_t t = now_ns(); g_ev_part[k] += t - t0; return t; }
 void vka_tex_event_parts(uint64_t ev[EV_N], uint64_t n[12]) {   // (vka_perf.c)
     memcpy(ev, g_ev_part, sizeof g_ev_part);
@@ -8330,6 +8329,38 @@ void vka_tex_event_parts(uint64_t ev[EV_N], uint64_t n[12]) {   // (vka_perf.c)
     memcpy(n, v, sizeof v);
 }
 static uint64_t prep_lap(int part, uint64_t t0) { uint64_t t = now_ns(); g_prep_part[part] += t - t0; return t; }
+// 3DECKER-NX: DM_VK_DIRTY_LOG: what was written since the last full scan (nvn_dirty.h), and the answers that stand for it. dlog_sparse: im, in a sparse pool, had nothing changed behind it at the
+// last scan, no mapping did since (the caller looks), and no write reached its physical memory
+static nvn_dlog_look g_dl; static int g_dl_on;
+static int dlog_sparse(const vka_img *im) {
+    if (g_dl_on < 2 || !im->vrun || !nvn_dlog_kept(&g_dl, &im->dlog, im->stamp)) return 0;
+    for (int k = 0; k < g_dl.n; k++) {   // (few spans, maybe thousands of runs)
+        int a = 0, b = im->nvrun; while (a < b) { int m = (a + b) / 2; if (im->vrun[m][1] <= g_dl.s[k][0]) a = m + 1; else b = m; }
+        if (a < im->nvrun && im->vrun[a][0] < g_dl.s[k][1]) return 0;
+    }
+    return 1;
+}
+static int run_by_lo(const void *a, const void *b) { uint64_t x = *(const uint64_t *)a, y = *(const uint64_t *)b; return (x > y) - (x < y); }
+// nvn_sparse_since, which keeps the memory it asked about when it finds nothing changed
+static int dlog_sparse_since(vka_img *im, uint64_t va) {
+    if (g_dl_on < 2) return nvn_sparse_since(im->vpool, va, im->L.size, im->vgen, im->stamp);
+    enum { RUNS = 4096 }; static uint64_t r[RUNS][2]; int n, m = 0;
+    int ch = nvn_sparse_since_runs(im->vpool, va, im->L.size, im->vgen, im->stamp, r, RUNS, &n);
+    im->nvrun = 0; nvn_dlog_note(&g_dl, &im->dlog, im->stamp, 0);
+    if (ch || n < 0) { free(im->vrun); im->vrun = NULL; return ch; }
+    qsort(r, (size_t)n, sizeof r[0], run_by_lo);
+    for (int i = 1; i < n; i++) if (r[i][0] <= r[m][1]) { if (r[i][1] > r[m][1]) r[m][1] = r[i][1]; } else { m++; r[m][0] = r[i][0]; r[m][1] = r[i][1]; }   // (a page mapped twice)
+    if (n) m++;
+    uint64_t (*v)[2] = realloc(im->vrun, (size_t)(m ? m : 1) * sizeof *v);
+    if (!v) { free(im->vrun); im->vrun = NULL; return 0; }   // (looked through again the next time)
+    memcpy(v, r, (size_t)m * sizeof *v); im->vrun = v; im->nvrun = m;
+    nvn_dlog_note(&g_dl, &im->dlog, im->stamp, 1);
+    return 0;
+}
+static void dlog_differs(const vka_img *im, const char *what) {   // DM_VK_DIRTY_LOG=3. A write in progress between the two looks may differ once; its next scan finds it either way
+    static uint64_t n; n++;
+    if (n <= 16 || !(n & (n - 1))) VRED("DM_VK_DIRTY_LOG: %s texture serial %llu %ux%u: written, and not in the write log (%llu so far)", what, (unsigned long long)im->serial, im->w, im->h, (unsigned long long)n);
+}
 void vka_tex_prepare(VkCommandBuffer cb) {
     probe_frame();   // on replay: a memo hit can advance last_frame outside g_tmu
     uint64_t lap = now_ns();
@@ -8537,6 +8568,9 @@ void vka_tex_prepare(VkCommandBuffer cb) {
         int retry = g_sparse_wait; g_sparse_wait = 0;
         if ((g_scan_on = VKA_ENV("DM_VK_PACE_PARTS", 0) != 0)) { g_scan_part[0]++; g_scan_part[1] += (uint64_t)g_nlive; }
         seen = now; vseen = vnow; vw_seen = vw; ve_seen = ve; g_wbf_wait = 0;
+        // 3DECKER-NX: the write log, read after the clock (nvn_dirty.h). Only full scans move it: an image asked in another one keeps its answer of the last full scan
+        g_dl_on = full_scan ? VKA_ENV("DM_VK_DIRTY_LOG", 0) : 0;
+        if (g_dl_on > 0) { nvn_dlog_begin(&g_dl); if (g_dl.n < 0) g_scan_part[6]++; } else if (full_scan) g_dl.pos = 0;
         static prune_ent unused[REUP_UNUSED_MAX]; int nunused = 0;
         enum { SCAN_AHEAD = 8, SCAN_BYTES = offsetof(vka_img, vpool) + sizeof(void *) };   // (each image is an allocation of its own: read ahead, or every one waits for memory)
         for (int i = 0; i < g_nlive; i++) {
@@ -8573,9 +8607,15 @@ void vka_tex_prepare(VkCommandBuffer cb) {
             // (one whose upload failed, or that can take finer levels now, is due with no change to its pages: sparse_due, img_rebase)
             if ((im->vbind || (im->vtrack && !im->gpu_owned && !im->vretry && !finer)) && im->mem) {   // its pages are looked through only if one could have changed since they last were
                 uint64_t va = (uint64_t)(uintptr_t)im->mem;
+                if (dlog_sparse(im) && !nvn_sparse_changed(im->vchk_gen, va, va + im->L.size)) {   // 3DECKER-NX
+                    if (g_dl_on != 3 || !nvn_sparse_since(im->vpool, va, im->L.size, im->vgen, im->stamp)) {
+                        im->vchk_gen = vnow; im->vchk_now = now; nvn_dlog_note(&g_dl, &im->dlog, im->stamp, 1); g_scan_part[5]++; continue;
+                    }
+                    dlog_differs(im, "sparse");
+                }
                 if (vka_map_ranges() && im->vchk_now == now && !nvn_sparse_changed(im->vchk_gen, va, va + im->L.size)) { im->vchk_gen = vnow; SPL_CNT(SPC_IMGKEEP); continue; }
                 SPL_CNT(SPC_IMG);
-                if (!nvn_sparse_since(im->vpool, va, im->L.size, im->vgen, im->stamp)) { im->vchk_gen = vnow; im->vchk_now = now; continue; }
+                if (!dlog_sparse_since(im, va)) { im->vchk_gen = vnow; im->vchk_now = now; continue; }
             }
             if (im->vbind && im->mem) { if (nvn_sparse_since(im->vpool, (uint64_t)(uintptr_t)im->mem, im->L.size, im->vgen, im->stamp)) sparse_bind(im, cb, 0); continue; }   // (GPU-written: binds only)
             if (im->vtrack && !im->gpu_owned && im->mem) {
@@ -8599,8 +8639,18 @@ void vka_tex_prepare(VkCommandBuffer cb) {
             int wbf = im->gpu_owned;   // (counted below once its pages were found written: DM_VK_WB_FOLLOW's line)
             uint64_t size = im->L.size;
             if (!im->span) im->span = nvn_dirty_span(im->mem, size);
+            int kept = 0;
+            if (g_dl_on > 0) {   // 3DECKER-NX: DM_VK_DIRTY_LOG
+                kept = nvn_dlog_kept(&g_dl, &im->dlog, im->stamp) && !nvn_dlog_hit(&g_dl, (uintptr_t)im->mem, (uintptr_t)im->mem + size);
+                if (kept && g_dl_on != 3) { im->dlog.pos = g_dl.pos; g_scan_part[5]++; continue; }
+            }
             if (__builtin_expect(g_scan_on, 0)) { g_scan_part[2]++; g_scan_part[3] += (size + 4095) >> 12; }
-            if (!nvn_dirty_since_span(im->span, im->mem, size, im->stamp)) continue;
+            if (g_dl_on > 0) {
+                int wrote = nvn_dirty_since_span(im->span, im->mem, size, im->stamp);
+                if (kept && wrote) dlog_differs(im, "");
+                nvn_dlog_note(&g_dl, &im->dlog, im->stamp, !wrote);
+                if (!wrote) continue;
+            } else if (!nvn_dirty_since_span(im->span, im->mem, size, im->stamp)) continue;
             // Written storage of an image nothing can draw ("Written images nothing can draw", reup_unused). Asked before img_edges_clean, which protects the pages again
             if (!wbf && !im->refs) { reup_dropped(im); if (park_drop_locked(im)) { g_park_stale++; i--; continue; } }   // (i--: the live list moved another image into this place)
             if (!wbf && nunused < REUP_UNUSED_MAX && reup_unused(im, done)) { unused[nunused++] = (prune_ent){.im = im}; continue; }

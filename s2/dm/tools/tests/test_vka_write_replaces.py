@@ -17,6 +17,8 @@ PRELUDE = r'''
 #include <stdlib.h>
 #include <string.h>
 #include "nvn_tex.h"
+#define VKA_GROW_RED(what, n, size) ((void)(what))
+#include "vka_grow.h"
 
 enum { ST_ZERO = 0, ST_FILL = 1, ST_TRACK = 2 };
 enum { VK_IMAGE_ASPECT_COLOR_BIT = 1, VK_IMAGE_USAGE_TRANSFER_DST_BIT = 2, NVN_TEXTURE_TARGET_3D = 2 };
@@ -153,7 +155,7 @@ class WriteReplacesDrawnImage(unittest.TestCase):
             src, out = Path(tmp) / 'replaces.c', Path(tmp) / 'replaces'
             src.write_text(PRELUDE + code + MAIN, encoding='utf-8')
             build = subprocess.run([cc, '-std=c11', '-O1', '-Wall', '-Wextra', '-Werror', '-Wno-unused-function', '-fsanitize=address,undefined', '-fno-sanitize-recover=all', '-pthread',
-                                    '-I', str(VK.parent / 'nvn'), str(src), '-o', str(out)], capture_output=True, text=True)
+                                    '-I', str(VK.parent / 'nvn'), '-I', str(VK), str(src), '-o', str(out)], capture_output=True, text=True)
             self.assertEqual(build.returncode, 0, build.stderr)
             run = subprocess.run([str(out)], capture_output=True, text=True)
             self.assertEqual(run.returncode, 0, run.stderr)

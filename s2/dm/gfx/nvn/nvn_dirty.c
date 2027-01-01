@@ -180,9 +180,39 @@ static inline uintptr_t first_written(range_t *r, uintptr_t p, uintptr_t q, uint
     }
     return q + 1;
 }
+// 3DECKER-NX: the write log (nvn_dirty.h): a ring written without locks, from the fault path too. An entry is its span and a check word made of it and of its number, so a reader
+// that meets one half written, or two writers a whole ring apart in one place, sees no entry and knows nothing of that look
+enum { DLOG = 4096 };
+static struct { _Atomic uint64_t lo, hi, chk; } g_dlog[DLOG];
+static _Atomic uint64_t g_dlog_n = 1;   // entries ever begun, and one
+static inline uint64_t dlog_chk(uint64_t lo, uint64_t hi, uint64_t i) {
+    uint64_t x = (lo ^ i * 0x9E3779B97F4A7C15ull) * 0xBF58476D1CE4E5B9ull; x ^= x >> 29; x = (x ^ hi) * 0x94D049BB133111EBull; return (x ^ x >> 32) | 1;
+}
+static void dlog_add(uintptr_t lo, uintptr_t hi) {   // after the change itself, and before the clock moves for it
+    uint64_t i = atomic_fetch_add(&g_dlog_n, 1); typeof(g_dlog[0]) *e = &g_dlog[i % DLOG];
+    atomic_store(&e->chk, 0); atomic_store(&e->lo, lo); atomic_store(&e->hi, hi); atomic_store(&e->chk, dlog_chk(lo, hi, i));
+}
+static int dlog_cmp(const void *a, const void *b) { uintptr_t x = *(const uintptr_t *)a, y = *(const uintptr_t *)b; return (x > y) - (x < y); }
+void nvn_dlog_begin(nvn_dlog_look *k) {
+    uint64_t from = k->pos, to = atomic_load(&g_dlog_n); int n = 0;
+    k->prev = from; k->pos = to; k->n = -1;
+    if (!from || to - from > DLOG) return;
+    for (uint64_t i = from; i < to; i++) {
+        typeof(g_dlog[0]) *e = &g_dlog[i % DLOG]; uint64_t c = atomic_load(&e->chk), lo = atomic_load(&e->lo), hi = atomic_load(&e->hi);
+        if (!c || c != dlog_chk(lo, hi, i)) return;
+        if (n && lo <= k->s[n - 1][1] && hi >= k->s[n - 1][0]) { if (lo < k->s[n - 1][0]) k->s[n - 1][0] = lo; if (hi > k->s[n - 1][1]) k->s[n - 1][1] = hi; continue; }   // (a page is stamped before and after its protection changes, a run in order)
+        if (n == NVN_DLOG_SPANS) return;
+        k->s[n][0] = lo; k->s[n++][1] = hi;
+    }
+    qsort(k->s, (size_t)n, sizeof k->s[0], dlog_cmp);
+    int m = 0;
+    for (int i = 1; i < n; i++) if (k->s[i][0] <= k->s[m][1]) { if (k->s[i][1] > k->s[m][1]) k->s[m][1] = k->s[i][1]; } else { m++; k->s[m][0] = k->s[i][0]; k->s[m][1] = k->s[i][1]; }
+    k->n = n ? m + 1 : 0;
+}
 static void stamp_pages(range_t *r, uintptr_t p, uintptr_t end) {   // p..end-1, one generation
-    uint64_t gen = atomic_fetch_add(&g_now, 1) + 1;
+    uint64_t gen = atomic_fetch_add(&g_now, 1) + 1; uintptr_t lo = r->base + (p << g_shift), hi = r->base + (end << g_shift);
     for (; p < end; p++) set_gen(r, p, gen);
+    dlog_add(lo, hi);   // 3DECKER-NX
     // Publish completion after the generation: a checker may have cached "clean" using the incremented clock before the generation store. Both fault and host-write paths
     // must invalidate that cached clock, as the page stays writable until the next upload protects it again.
     atomic_fetch_add(&g_now, 1);
@@ -468,6 +498,7 @@ void nvn_dirty_add_range(const void *mem, size_t size) {
     if (slot == n) atomic_store(&g_nr, n + 1);
     atomic_store_explicit(&r->live, 1, memory_order_release);
     atomic_fetch_add(&g_range_epoch, 1);
+    dlog_add(base, end); atomic_fetch_add(&g_now, 1);   // 3DECKER-NX: a span of it may be another range's from now on, or count as written (born)
     pthread_mutex_unlock(&g_slot_mu);
 }
 // Pool destruction: first restore still-protected pages to writable (the pool memory may be reused for something else once returned to the game), then mark invalid
@@ -482,7 +513,8 @@ void nvn_dirty_remove_range(const void *mem) {
     }
     if (r) { atomic_fetch_add(&g_range_epoch, 1); prep_write((void *)r->base, r->end - r->base); atomic_store_explicit(&r->live, 0, memory_order_release); atomic_fetch_sub(&g_live, 1);
              if (atomic_exchange(&r->shared, 0)) for (int i = 0, n = atomic_load(&g_nr); i < n; i++) { range_t *o = rg(i); if (live_at(i) && o->base < r->end && o->end > r->base) atomic_fetch_sub(&o->shared, 1); }
-             atomic_fetch_add(&g_range_epoch, 1); }
+             atomic_fetch_add(&g_range_epoch, 1);
+             dlog_add(r->base, r->end); }   // 3DECKER-NX: its spans count as written now, or are another range's (the clock stays: the textures of a pool that is gone are passed over)
     pthread_mutex_unlock(&g_slot_mu);
 }
 int nvn_dirty_tracked(const void *addr, size_t len) {
@@ -528,7 +560,7 @@ static int protect_shared(uintptr_t lo, uintptr_t hi) {
             atomic_store(&r->state[p], ro ? PG_PROT : PG_NONE);
         }
     }
-    if (err) atomic_fetch_add(&g_now, 1);
+    if (err) { dlog_add(lo, hi); atomic_fetch_add(&g_now, 1); }
     atomic_fetch_add(&g_shared_ep, 1);
     return err;
 }
@@ -590,7 +622,7 @@ void nvn_dirty_protect(const void *addr, size_t len) {
                     int w = !rerr || !mp(r->base + (k << g_shift), g_pg, PROT_READ | PROT_WRITE);
                     set_gen(r, k, GEN_UNPROT); atomic_store(&r->state[k], w ? PG_NONE : PG_PROT); nstuck += !w;
                 }
-                atomic_fetch_add(&g_now, 1);
+                dlog_add(ra, ra + rn); atomic_fetch_add(&g_now, 1);
                 if (!nfail++) { fa = ra; fn = rn; ferr = err; }
             }
             open = 0;

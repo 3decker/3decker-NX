@@ -293,7 +293,7 @@ static void slow_recording(void) {
 }
 void vka_mem_lookup_counts(uint64_t *search, uint64_t *walk); void vka_tex_overlay_counts(uint64_t *calls, uint64_t *scan);
 void vka_rec_times(vka_rct_sum *o);   // vka_exec.c: the time by kind of record
-int vka_draw_parts(char *b, size_t n); void vka_tex_scan_parts(uint64_t out[5]);
+int vka_draw_parts(char *b, size_t n); void vka_tex_scan_parts(uint64_t out[7]);
 void vka_tex_event_parts(uint64_t ev[8], uint64_t n[12]);   // vka_tex.c: EV_*
 static void pace_events(uint64_t f, double nf) {   // 3DECKER-NX: what the prepare's evictions and writes are made of, and the walks over the registered texture IDs
     static uint64_t e0[8], n0[12]; uint64_t e[8], n[12]; vka_tex_event_parts(e, n);
@@ -307,9 +307,9 @@ static void pace_events(uint64_t f, double nf) {   // 3DECKER-NX: what the prepa
     memcpy(e0, e, sizeof e0); memcpy(n0, n, sizeof n0);
 }
 static void pace_parts(uint64_t f, double nf) {   // DM_VK_PACE_PARTS (3DECKER-NX): what the pace cost line's two largest parts are made of
-    static uint64_t s0[5]; uint64_t s[5]; char b[500]; vka_tex_scan_parts(s); int any = vka_draw_parts(b, sizeof b);
-    if (nf && VKA_ENV("DM_VK_PACE_PARTS", 0)) VLOGQ(perf, "recording parts up to frame %llu: a draw's images+pass+key past the walk: %s; the scan for changed textures, a frame: %.1f scans, %.0f images, %.0f of them asked for %.0f pages, uploads in it %.2f ms",
-                                                   (unsigned long long)f, any ? b : "no draws timed", (double)(s[0] - s0[0]) / nf, (double)(s[1] - s0[1]) / nf, (double)(s[2] - s0[2]) / nf, (double)(s[3] - s0[3]) / nf, (double)(s[4] - s0[4]) / 1e6 / nf);
+    static uint64_t s0[7]; uint64_t s[7]; char b[500]; vka_tex_scan_parts(s); int any = vka_draw_parts(b, sizeof b);
+    if (nf && VKA_ENV("DM_VK_PACE_PARTS", 0)) VLOGQ(perf, "recording parts up to frame %llu: a draw's images+pass+key past the walk: %s; the scan for changed textures, a frame: %.1f scans, %.0f images, %.0f of them asked for %.0f pages, %.0f known from the write log (DM_VK_DIRTY_LOG; %.1f scans without it), uploads in it %.2f ms",
+                                                   (unsigned long long)f, any ? b : "no draws timed", (double)(s[0] - s0[0]) / nf, (double)(s[1] - s0[1]) / nf, (double)(s[2] - s0[2]) / nf, (double)(s[3] - s0[3]) / nf, (double)(s[5] - s0[5]) / nf, (double)(s[6] - s0[6]) / nf, (double)(s[4] - s0[4]) / 1e6 / nf);
     memcpy(s0, s, sizeof s0);
 }
 static void pace_cost(uint64_t f, double nf, uint64_t draws, double rec_ms) {
