@@ -559,11 +559,59 @@ public final class ModImporter {
         return kind == null ? null : "That file is a " + kind + " archive, and only .zip files are supported. Unpack it with a file manager app, then add the folder (Install mod › Folder), or make a .zip of it.";
     }
 
+    /** 3DECKER-NX: the most entries a mod's zip may have and bytes it may unpack to. Counted as they are written: a zip can state any size, and a small
+     *  one can unpack to fill the phone. 16 GB, the largest zip a pick takes, and not the 6 GB of Switch 2 mods: a real 1 GB mod unpacks to 3.6 GB in 65,000
+     *  files. {@link #KEEP_FREE} stays free whatever the limit */
+    static final int MAX_FILES = 200_000;
+    static final long MAX_BYTES = 16L << 30, KEEP_FREE = 512L << 20;
+
+    /** A zip stopped at a limit: its message is a whole sentence for the player */
+    static final class TooMuch extends IOException { private static final long serialVersionUID = 1; TooMuch(String m) { super(m); } }
+
+    /** What a zip has used of its limits */
+    static class Budget {
+        private final int maxFiles;
+        private final long maxBytes;
+        private final File where;
+        private int files;
+        private long bytes, looked = -1;
+        Budget(File where) { this(where, MAX_FILES, MAX_BYTES); }
+        /** where: a file or folder on the storage written to */
+        Budget(File where, int maxFiles, long maxBytes) { this.where = where; this.maxFiles = maxFiles; this.maxBytes = maxBytes; }
+        long free() {
+            File f = where.getAbsoluteFile();
+            while (f != null && !f.exists()) f = f.getParentFile();
+            return f == null ? Long.MAX_VALUE : f.getUsableSpace();
+        }
+        /** One more entry, a folder too */
+        void entry() throws IOException {
+            if (++files > maxFiles) throw new TooMuch("It holds more than " + maxFiles + " files, more than a mod should have. What had been unpacked was deleted. Download the mod again from its own page, or unpack it on a computer and add only the mod's folder.");
+        }
+        /** n more bytes, before they are written */
+        void bytes(int n) throws IOException {
+            if ((bytes += n) > maxBytes) throw new TooMuch("It unpacks to more than " + (maxBytes >> 30) + " GB, more than a mod should need. What had been unpacked was deleted. Download the mod again from its own page, or unpack it on a computer and add only the mod's folder.");
+            if (bytes >> 26 == looked) return;   // the free space, every 64 MB
+            looked = bytes >> 26;
+            if (free() < KEEP_FREE) throw new TooMuch("There is not enough free space to unpack it. What had been unpacked was deleted. Free up space and try again.");
+        }
+    }
+
     /** Extracts a zip (already copied to local disk, or read straight off a content-provider stream) into {@code staging}, rejecting path traversal
      *  entries (a {@code ..} part, or a name that resolves outside staging) outright. A name that starts with a slash lands inside staging (File(parent,
      *  child)); a link in a zip comes out as a small file holding its target, never as a link. Pure java.util.zip; no Android. {@code totalBytesHint}
-     *  (0 if unknown) only feeds progress, never a size check. */
+     *  (0 if unknown) only feeds progress, never a size check. 3DECKER-NX: within {@link #MAX_FILES} and {@link #MAX_BYTES}; when it fails, staging is deleted
+     *  with what was written. */
     public static void extractZip(java.io.InputStream in, File staging, long totalBytesHint, Progress progress) throws IOException {
+        extractZip(in, staging, totalBytesHint, progress, new Budget(staging));
+    }
+
+    static void extractZip(java.io.InputStream in, File staging, long totalBytesHint, Progress progress, Budget budget) throws IOException {
+        boolean done = false;
+        try { unzip(in, staging, totalBytesHint, progress, budget); done = true; }
+        finally { if (!done) deleteTree(staging); }
+    }
+
+    private static void unzip(java.io.InputStream in, File staging, long totalBytesHint, Progress progress, Budget budget) throws IOException {
         if (progress == null) progress = NONE;
         long done = 0;
         String root = staging.getCanonicalPath() + File.separator;
@@ -580,6 +628,7 @@ public final class ModImporter {
             java.util.zip.ZipEntry e;
             byte[] buf = new byte[1 << 16];
             while ((e = zin.getNextEntry()) != null) {
+                budget.entry();
                 String name = e.getName().replace('\\', '/');   // a zip written with Windows' separators: folders here too, not one file named "romfs\Data\…"
                 // by part: a file such as "notes..txt" is no traversal (any ".." in the name refused the whole mod)
                 for (String part : name.split("/")) if (part.equals("..")) throw new IOException("the zip has an unsafe entry name: " + e.getName());
@@ -590,7 +639,7 @@ public final class ModImporter {
                 if (parent != null) parent.mkdirs();
                 try (java.io.OutputStream os = Files.newOutputStream(out.toPath())) {
                     int n;
-                    while ((n = zin.read(buf)) > 0) { os.write(buf, 0, n); done += n; progress.onProgress(done, totalBytesHint, name); }
+                    while ((n = zin.read(buf)) > 0) { budget.bytes(n); os.write(buf, 0, n); done += n; progress.onProgress(done, totalBytesHint, name); }
                 }
                 zin.closeEntry();
             }

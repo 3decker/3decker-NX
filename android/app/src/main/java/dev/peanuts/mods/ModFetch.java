@@ -279,6 +279,7 @@ public final class ModFetch {
     static void slice(File zip, Root root, File out) throws IOException {
         String at = root.path.isEmpty() ? "" : root.path + "/";
         int n = 0;
+        ModImporter.Budget budget = new ModImporter.Budget(out);   // 3DECKER-NX: as the unpacking after it
         try (ZipFile z = open(zip); ZipOutputStream o = new ZipOutputStream(new java.io.BufferedOutputStream(Files.newOutputStream(out.toPath()), 1 << 16))) {
             o.setLevel(1);
             byte[] b = new byte[1 << 16];
@@ -293,8 +294,9 @@ public final class ModFetch {
                 if (!top.equals("romfs") && (root.sibling || !top.equals("exefs") && !top.equals("cheats"))) continue;
                 String as = top + rest.substring(c);
                 if (!made.add(as)) continue;
+                budget.entry();
                 o.putNextEntry(new ZipEntry(as));
-                try (InputStream in = z.getInputStream(x)) { for (int r; (r = in.read(b)) > 0; ) o.write(b, 0, r); }
+                try (InputStream in = z.getInputStream(x)) { for (int r; (r = in.read(b)) > 0; ) { budget.bytes(r); o.write(b, 0, r); } }
                 o.closeEntry();
                 n++;
             }
