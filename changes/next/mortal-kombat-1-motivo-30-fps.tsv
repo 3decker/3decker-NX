@@ -1,0 +1,10 @@
+games	01006560184E6000
+area	app
+kind	nuevo
+status	en prueba
+tier	todas
+reports	8227
+es	Mortal Kombat 1: con el límite de 30 FPS, el reporte dice también si el modo de 30 FPS del juego está puesto o qué lo impide, y en qué segundo cambió, los 12 últimos cambios como máximo. Nos ayuda a saber por qué el juego va a cámara lenta en algunos momentos. Lo ves en «Ver todo lo que se envía», y si desmarcas la casilla del registro no se manda.
+pt	Mortal Kombat 1: com o limite de 30 FPS, o relatório diz também se o modo de 30 FPS do jogo está ativo ou o que o impede, e em que segundo mudou, as 12 últimas mudanças no máximo. Isso nos ajuda a saber por que o jogo fica em câmera lenta em alguns momentos. Você vê isso em «Ver tudo o que é enviado», e se desmarcar a caixa do registro não é enviado.
+en	Mortal Kombat 1: at the 30 fps cap, the report also says whether the game's 30 fps mode is in or what keeps it out, and the second it changed, the last 12 changes at most. It helps us find out why the game runs in slow motion at some moments. You see it under "See everything that is sent", and if you untick the log's box it is not sent.
+source	dm/host/hle_fpslock.c nrs_why, Feedback.Own30; t_fpslock.c, test_sent_log.py; not run on a phone

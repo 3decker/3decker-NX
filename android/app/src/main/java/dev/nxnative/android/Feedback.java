@@ -360,8 +360,8 @@ final class Feedback {
     }
 
     /**
-     * 3DECKER-NX: why Mortal Kombat 11 draws at 30 fps by itself, for the log's part of a report (the owner's yes, 2027-01-01): hle_fpslock.c skip_say writes the game's own number of
-     * reasons and the second of the session when it changes. That line stays on the phone (NewLines); what goes is made again here from its two numbers, the last MAX changes
+     * 3DECKER-NX: why Mortal Kombat 11 draws at 30 fps by itself, and why Mortal Kombat 1's 30 fps mode is in or out at a cap of 30 (nrs_why), for the log's part of a report (the
+     * owner's yes, 2027-01-01): hle_fpslock.c skip_say writes the number of the reason and the second of the session when it changes. That line stays on the phone (NewLines); what goes is made again here from its two numbers, the last MAX changes
      */
     static final class Own30 {
         static final int MAX = 12;

@@ -60,10 +60,10 @@ class SentLog(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
     def test_the_games_own_30_fps(self):
-        """Mortal Kombat 11's own reasons: in a game's report only, the last 12 changes, two numbers made again from hle_fpslock.c's line; a line of another shape says nothing"""
+        """Mortal Kombat 11's own reasons, and Mortal Kombat 1's (the same line): in a game's report only, the last 12 changes, two numbers made again from hle_fpslock.c's line; a line of another shape says nothing"""
         say = lambda w, s: f'[dm] main: 30 fps reason of the game {w} at {s} s\n'
         step = ''.join(f'[dm] step {i} {i * 7919}\n' for i in range(3000))
-        cases = {'far': say('0x8', 3) + say('0', 9) + say('0x2040', 812) + step, 'many': ''.join(say(f'{i + 1:#x}', i * 2) for i in range(40)),
+        cases = {'mk1': say('0x2', 0) + say('0x1', 21) + say('0x102', 95) + say('0', 130) + step, 'far': say('0x8', 3) + say('0', 9) + say('0x2040', 812) + step, 'many': ''.join(say(f'{i + 1:#x}', i * 2) for i in range(40)),
                  'none': step, 'bad': '[dm] main: 30 fps reason of the game /sdcard/John at 3 s\n' + say('0x8', '3 s of John')}
         tmp = Path(tempfile.mkdtemp(prefix='own30_'))
         try:
@@ -78,11 +78,16 @@ class SentLog(unittest.TestCase):
                 self.assertNotIn('30 fps reason:', question, name)   # a question to the developer
                 got[name] = [l for l in report.split('\n') if l.startswith('30 fps reason')]
         finally: shutil.rmtree(tmp, ignore_errors=True)
+        self.assertEqual(got['mk1'], ['30 fps reason: 0x2 at 0 s', '30 fps reason: 0x1 at 21 s', '30 fps reason: 0x102 at 95 s', '30 fps reason: 0 at 130 s'])
         self.assertEqual(got['far'], ['30 fps reason: 0x8 at 3 s', '30 fps reason: 0 at 9 s', '30 fps reason: 0x2040 at 812 s'])
         self.assertEqual(got['many'], [f'30 fps reason: {i + 1:#x} at {i * 2} s' for i in range(28, 40)])
         self.assertEqual((got['none'], got['bad']), ([], []))
         rows = [p.parent.name for p in (REPO / 'dm/games').glob('*/game.tsv') if '\tnrs_skip_u32\t' in p.read_text(encoding='utf-8')]
-        self.assertEqual(rows, ['0100F2200C984000'])   # the privacy text names this game alone
+        self.assertEqual(rows, ['0100F2200C984000'])   # the privacy text names this game
+        rows = [p.parent.name for p in (REPO / 'dm/games').glob('*/game.tsv') if '\tnrs_mode_u8\t' in p.read_text(encoding='utf-8')]
+        self.assertEqual(rows, ['01006560184E6000'])   # and this one, no other
+        privacy = (REPO / 'PRIVACY.md').read_text(encoding='utf-8')
+        for text in ('solo en Mortal Kombat 11 y Mortal Kombat 1 y', 'only for Mortal Kombat 11 and Mortal Kombat 1 and'): self.assertIn(text, privacy)
         self.assertIn('main: 30 fps reason of the game %#x at %llu s', java('NewLines'))   # the engine's own line stays on the phone
 
     @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
