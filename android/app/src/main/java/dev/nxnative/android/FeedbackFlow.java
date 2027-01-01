@@ -120,7 +120,8 @@ final class FeedbackFlow {
         f.put("soc", Compat.socModel());
         f.put("ram_gb", Feedback.ramGb(totalRam(a)));
         f.put("android", Build.VERSION.RELEASE + " (SDK " + Build.VERSION.SDK_INT + ")");
-        f.put("driver", in.get("driver") == null ? "System driver" : in.get("driver"));
+        String ran = RunDriver.of(in.get("log") == null ? null : new java.io.File(in.get("log")));   // as for Switch 1 (facts)
+        f.put("driver", ran != null ? ran : in.get("driver") == null ? RunDriver.SYSTEM : in.get("driver"));
         int tried = SessionStats.driversTried(a, id);   // how many different drivers this game was played with (the number only), as for Switch 1: S2Hooks.played
         if (tried > 0) f.put("drivers_tried", String.valueOf(tried));
         if (in.get("settings") != null) f.put("settings", in.get("settings"));
@@ -213,6 +214,8 @@ final class FeedbackFlow {
     static void preview(MainActivity a, Game g, Feedback.Kind k, int rating, Map<String, String> extra, java.io.File log) {
         Map<String, String> f = facts(a, g);
         if (extra != null) f.putAll(extra);
+        String ran = k == Feedback.Kind.BUILD ? null : RunDriver.of(log);   // 3DECKER-NX: of the run this log is of (a crash notice's)
+        if (ran != null) f.put("driver", ran);
         show(a, g.titleId, g.name, k, rating, f, log);
     }
 
@@ -593,8 +596,9 @@ final class FeedbackFlow {
         f.put("soc", Compat.socModel());
         f.put("ram_gb", Feedback.ramGb(totalRam(c)));
         f.put("android", Build.VERSION.RELEASE + " (SDK " + Build.VERSION.SDK_INT + ")");
-        GpuDriver.Info drv = GpuDriver.selected(c, id);
-        f.put("driver", drv == null ? "System driver" : drv.label());
+        String ran = RunDriver.of(lastLog(c, id));   // 3DECKER-NX: the driver of the run, not one picked since (report #7919)
+        GpuDriver.Info drv = ran == null ? GpuDriver.selected(c, id) : null;
+        f.put("driver", ran != null ? ran : drv == null ? RunDriver.SYSTEM : drv.label());
         int tried = SessionStats.driversTried(c, id);   // 3DECKER-NX: how many different drivers this game was played with (the number only)
         if (tried > 0) f.put("drivers_tried", String.valueOf(tried));
         f.put("settings", ReportIssue.settings(c, id).replace("\n", "; "));

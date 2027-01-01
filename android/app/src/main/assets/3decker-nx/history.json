@@ -5740,6 +5740,26 @@
    "area": "app"
   },
   {
+   "id": "2.1.6-reporte-driver-que-corrio",
+   "version": "2.1.6",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si cambiabas de driver después de jugar, el reporte nombraba el nuevo y no el que usó el juego. Ahora nombra el que usó el juego. No se envía ningún dato nuevo.",
+    "pt": "Se você trocava de driver depois de jogar, o relatório dizia o novo e não o que o jogo usou. Agora diz o que o jogo usou. Nenhum dado novo é enviado.",
+    "en": "If you changed the driver after playing, the report named the new one and not the one the game had used. Now it names the one the game used. No new data is sent."
+   },
+   "area": "app",
+   "reports": [
+    7919
+   ]
+  },
+  {
    "id": "2.1.6-quitar-de-la-lista",
    "version": "2.1.6",
    "date": "2027-01-01",

@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+reports	7919
+es	Si cambiabas de driver después de jugar, el reporte nombraba el nuevo y no el que usó el juego. Ahora nombra el que usó el juego. No se envía ningún dato nuevo.
+pt	Se você trocava de driver depois de jogar, o relatório dizia o novo e não o que o jogo usou. Agora diz o que o jogo usou. Nenhum dado novo é enviado.
+en	If you changed the driver after playing, the report named the new one and not the one the game had used. Now it names the one the game used. No new data is sent.
+source	RunDriver; test_android_run_driver
