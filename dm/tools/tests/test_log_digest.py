@@ -461,6 +461,7 @@ class ErrorCatalogue(unittest.TestCase):
             'oom-android': 'end kind=out_of_memory rule=- android=low_memory status=0 bg=0',
             'oom-alloc': 'end kind=out_of_memory rule=scudo-oom android=crash_native status=6 bg=0',
             'oom-android-log': 'end kind=out_of_memory rule=lmk-kill android=signaled status=9 bg=0',
+            'game-file-damaged': 'end kind=host_fatal rule=game-file-bad android=exit_self status=42 files=damaged bg=0',
             'game-file-bad': 'end kind=host_fatal rule=game-file-bad android=exit_self status=42 bg=0',
             'game-abort': 'end kind=host_fatal rule=game-abort android=crash_native status=6 bg=0',
             'files-missing': 'end kind=host_fatal rule=fatal-open android=crash_native status=6 bg=0',

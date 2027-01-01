@@ -922,6 +922,7 @@ final class NewLines {
         "could not be opened, so %s was not imported.%s The file is as it was made, so copying it again does not help: its key is wrong, or the app reads this file wrongly. Check your keys, or make a new dump from your console.",
         "could not be read while its shaders were collected, so something may be missing from the picture. You can play it. If you notice it, please send a report.",
         "could not put %s back; it stays on this device under Versions",
+        "end kind=%s rule=%s android=%s status=%s %s%sbg=%s",
         "expected 1 ClearEvent wrapper, found %s",
         "expected 1 Peace Walker kick_render, found %s",
         "expected 1 Peace Walker render_thread, found %s",

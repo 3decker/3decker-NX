@@ -5438,7 +5438,7 @@ This phone is short of 32-bit memory for this game: Android leaves less free tha
 Changing settings or the GPU driver does not help here. Share log, so the app can look for more room.	설정이나 GPU 드라이버를 바꿔도 도움이 안 돼요. 앱이 공간을 더 찾을 수 있게 '로그 공유'를 하세요.
 One of the last files the game read does not match the hash stored when it was imported: its bytes changed on the phone.	게임이 마지막으로 읽은 파일 중 하나가 가져올 때 저장한 해시와 맞지 않아요: 휴대폰에서 바이트가 바뀌었어요.
 One of the game's files is damaged on this phone.	이 휴대폰에서 게임 파일 하나가 손상됐어요.
-Import the game again from a complete copy. If you copied the .nup file, copy it again.	완전한 사본에서 게임을 다시 가져오세요. .nup 파일을 복사했다면 다시 복사하세요.
+Import the game again from your original files: preparing it again does not help. If you copied the .nup file, copy it again.	원본 파일에서 게임을 다시 가져오세요. 다시 준비해도 해결되지 않아요. .nup 파일을 복사했다면 다시 복사하세요.
 From GameTDB, a public cover database: only each game's code is sent. Game Boy, Nintendo DS and Nintendo 64 boxes come from the libretro-thumbnails collection on GitHub: the app downloads its list of names and asks for the box by the game file's name; nothing else is sent. Off: the game's own icon, or its first letter.	공개 표지 데이터베이스 GameTDB에서: 게임 코드만 보내요. Game Boy, Nintendo DS, Nintendo 64 상자는 GitHub의 libretro-thumbnails 모음에서: 앱이 이름 목록을 다운로드하고 게임 파일 이름으로 상자를 요청해요. 그 외에는 아무것도 보내지 않아요. 끔: 게임 자체 아이콘 또는 첫 글자.
 The Mali APK is made for this phone	이 휴대폰에는 Mali APK가 맞아요
 Open the release page	릴리스 페이지 열기

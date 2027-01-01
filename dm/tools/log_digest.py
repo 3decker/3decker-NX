@@ -654,8 +654,8 @@ def exit_info(rec):
     return reason, status, bg
 
 
-def end_fact(kind, rule, reason, status, bg, unlisted=''):
-    return f"end kind={kind} rule={rule or '-'} android={REASON_NAMES.get(reason, str(reason))} status={status} {unlisted}bg={1 if bg else 0}"
+def end_fact(kind, rule, reason, status, bg, unlisted='', damaged=False):
+    return f"end kind={kind} rule={rule or '-'} android={REASON_NAMES.get(reason, str(reason))} status={status} {'files=damaged ' if damaged else ''}{unlisted}bg={1 if bg else 0}"
 
 
 def match_error(errors, fact):
@@ -924,7 +924,7 @@ class Digest:
         if v['kind'] in ('stopped', 'normal_exit'): return None
         reason, status, bg = exit_info(rec)
         c = self.crash
-        fact = crash_fact(c, self.ctx) if v['kind'] == 'crashed' else end_fact(v['kind'], v['rule'], reason, status, bg, self.ctx['unlisted'] + self.ctx['apk'])
+        fact = crash_fact(c, self.ctx) if v['kind'] == 'crashed' else end_fact(v['kind'], v['rule'], reason, status, bg, self.ctx['unlisted'] + self.ctx['apk'], self.ctx['damaged'])
         e = match_error(self.errors, fact)
         if e is None: return None
         if v['kind'] == 'crashed':

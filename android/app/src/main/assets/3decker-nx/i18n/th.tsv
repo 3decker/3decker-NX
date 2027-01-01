@@ -5438,7 +5438,7 @@ This phone is short of 32-bit memory for this game: Android leaves less free tha
 Changing settings or the GPU driver does not help here. Share log, so the app can look for more room.	การเปลี่ยนการตั้งค่าหรือไดรเวอร์ GPU ไม่ช่วยในกรณีนี้ แชร์ log เพื่อให้แอปหาพื้นที่เพิ่มได้
 One of the last files the game read does not match the hash stored when it was imported: its bytes changed on the phone.	ไฟล์ท้ายๆ ที่เกมอ่านไม่ตรงกับแฮชที่เก็บตอนนำเข้า: ไบต์เปลี่ยนบนโทรศัพท์
 One of the game's files is damaged on this phone.	ไฟล์เกมหนึ่งเสียหายบนโทรศัพท์นี้
-Import the game again from a complete copy. If you copied the .nup file, copy it again.	นำเข้าเกมอีกครั้งจากสำเนาที่ครบ ถ้าคัดลอกไฟล์ .nup ให้คัดลอกใหม่
+Import the game again from your original files: preparing it again does not help. If you copied the .nup file, copy it again.	นำเข้าเกมอีกครั้งจากไฟล์ต้นฉบับของคุณ การเตรียมใหม่ไม่ช่วย ถ้าคัดลอกไฟล์ .nup ให้คัดลอกใหม่
 From GameTDB, a public cover database: only each game's code is sent. Game Boy, Nintendo DS and Nintendo 64 boxes come from the libretro-thumbnails collection on GitHub: the app downloads its list of names and asks for the box by the game file's name; nothing else is sent. Off: the game's own icon, or its first letter.	จาก GameTDB ฐานข้อมูลปกสาธารณะ: ส่งเฉพาะรหัสของแต่ละเกม กล่อง Game Boy, Nintendo DS และ Nintendo 64 มาจากคอลเลกชัน libretro-thumbnails บน GitHub: แอปดาวน์โหลดรายชื่อและขอกล่องด้วยชื่อไฟล์เกม ไม่ส่งอย่างอื่น ปิด: ไอคอนของเกมเอง หรืออักษรตัวแรก
 The Mali APK is made for this phone	APK Mali ทำมาสำหรับโทรศัพท์นี้
 Open the release page	เปิดหน้ารุ่นเผยแพร่

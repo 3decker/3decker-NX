@@ -271,6 +271,15 @@ class LauncherDigest(unittest.TestCase):
                 e = self.error(lines)
                 self.assertTrue(e[1].startswith(f'  {want}: '), e)
 
+    def test_errors_a_damaged_file_stops_the_game(self):
+        # 3DECKER-NX: the game stops itself on a file it read as zeros (report 8143) and the host checks that file as it ends (fs_reads.h fs_stop_check): the notice says to import again
+        stop = ['[dm] FATAL nn::diag abort: TeamFourCC 0: the team fourCC code does not match']
+        bad = '[dm] [RED] fs: the game file Some Map.xxx is damaged on this phone: its 1014200 bytes do not match the SHA-256 stored with them'
+        for lines, want in ((stop + [bad], 'game-file-damaged'), (stop, 'game-file-bad')):
+            with self.subTest(want=want):
+                e = self.error(lines, RUN + 'state=running\n', 1, 42)
+                self.assertTrue(e[1].startswith(f'  {want}: '), e)
+
     def test_errors_a_pipeline_left_out(self):
         # 3DECKER-NX: Arm's compiler crashed and the next start leaves the pipeline out (vka_pso.c build_explain); made without optimization first, or not noted: the driver's crash alone
         crash = ['[dm] CRASH sig=11 addr=0x40 pc=0x769949bb18 (libGLES_mali.so+0x1c0fb18) lr=0x769949bb00 (libGLES_mali.so+0x1c0fb00) sp=0x758038e080']

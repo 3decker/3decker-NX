@@ -5436,7 +5436,7 @@ This phone is short of 32-bit memory for this game: Android leaves less free tha
 Changing settings or the GPU driver does not help here. Share log, so the app can look for more room.	تغيير الإعدادات أو تعريف GPU لا يفيد هنا. شارك السجل، ليبحث التطبيق عن مساحة أكبر.
 One of the last files the game read does not match the hash stored when it was imported: its bytes changed on the phone.	أحد آخر الملفات التي قرأتها اللعبة لا يطابق التجزئة المحفوظة عند استيرادها: تغيرت بياناته على الهاتف.
 One of the game's files is damaged on this phone.	أحد ملفات اللعبة تالف على هذا الهاتف.
-Import the game again from a complete copy. If you copied the .nup file, copy it again.	استورد اللعبة مجددًا من نسخة كاملة. إذا نسخت ملف .nup، فانسخه مجددًا.
+Import the game again from your original files: preparing it again does not help. If you copied the .nup file, copy it again.	استورد اللعبة مجددًا من ملفاتك الأصلية، فإعادة التجهيز لا تفيد. إذا نسخت ملف .nup، فانسخه مجددًا.
 From GameTDB, a public cover database: only each game's code is sent. Game Boy, Nintendo DS and Nintendo 64 boxes come from the libretro-thumbnails collection on GitHub: the app downloads its list of names and asks for the box by the game file's name; nothing else is sent. Off: the game's own icon, or its first letter.	من GameTDB، قاعدة أغلفة عامة: يُرسل رمز كل لعبة فقط. أغلفة Game Boy وNintendo DS وNintendo 64 من مجموعة libretro-thumbnails على GitHub: ينزل التطبيق قائمة أسمائها ويطلب الغلاف باسم ملف اللعبة؛ ولا يُرسل شيء آخر. متوقف: أيقونة اللعبة نفسها أو حرفها الأول.
 The Mali APK is made for this phone	ملف Mali APK مصنوع لهذا الهاتف
 Open the release page	فتح صفحة الإصدار

@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Cuando un juego de Switch 1 se detiene porque uno de sus archivos está dañado en el teléfono, la app revisa ese archivo y te dice que importes el juego otra vez desde tus archivos originales. Antes te mandaba a prepararlo de nuevo, y eso no servía. Solo puede revisar los juegos importados como .nup. No lo hemos probado en un teléfono.
+pt	Quando um jogo de Switch 1 para porque um dos arquivos dele está danificado no celular, o app verifica esse arquivo e diz para importar o jogo de novo a partir dos seus arquivos originais. Antes mandava preparar de novo, e isso não resolvia. Só pode verificar os jogos importados como .nup. Ainda não testamos em um celular.
+en	When a Switch 1 game stops because one of its files is damaged on the phone, the app checks that file and tells you to import the game again from your original files. It used to send you to prepare it again, which did not help. It can only check games imported as .nup. Not tested on a phone yet.
+source	dm/host/fs_reads.h; report 8143
