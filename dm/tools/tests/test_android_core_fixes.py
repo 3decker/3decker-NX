@@ -125,5 +125,27 @@ int main()
 """
 
 
+class Flycast(Core, unittest.TestCase):
+    lib, script, patch, src = 'dclib', 'build_dc.ps1', 'dclib/patches/flycast-fixes.patch', 'flycast'
+
+    def test_sizes_are_checked_before_the_copy(self):
+        f = files(self.patch)
+        self.assertEqual(sorted(f), ['core/hw/gdrom/gdromv3.cpp', 'core/hw/pvr/ta_ctx.cpp', 'core/serialize.cpp'])
+        drive = f['core/hw/gdrom/gdromv3.cpp']
+        self.assertEqual(lines(drive, '-'), [])
+        self.assertIn('+\t\tif (size > sizeof(cache))\n+\t\t\tthrow Deserializer::Exception("Invalid GD-ROM DMA buffer size");\n \t\tdeser.deserialize(&cache[0], size);', drive)
+        self.assertIn('if (size > Capacity / sizeof(_data[0]) || index > size)', lines(drive, '+'))
+        ta = f['core/hw/pvr/ta_ctx.cpp']
+        self.assertLess(ta.index('+\tif (size > TA_DATA_SIZE)'), ta.index('+\t*pctx = tactx_Find(address, true);'))   # no context is made for a size that is refused
+
+    def test_settings_are_written_only_when_all_three_are_right(self):
+        part = files(self.patch)['core/serialize.cpp']
+        self.assertEqual(sum(l.startswith('verify(config::') for l in lines(part, '-')), 3)
+        added = lines(part, '+')
+        self.assertFalse([l for l in added if l.startswith('verify(')])
+        check = added.index('if (broadcast < 0 || broadcast > 4 || cable < 0 || cable > 3 || region < 0 || region > 3)')
+        self.assertTrue(added[check + 1].startswith('throw Deserializer::Exception('))
+        self.assertEqual(added[check + 2:], ['config::Broadcast.get() = broadcast;', 'config::Cable.get() = cable;', 'config::Region.get() = region;'])
+
 if __name__ == '__main__':
     unittest.main()
