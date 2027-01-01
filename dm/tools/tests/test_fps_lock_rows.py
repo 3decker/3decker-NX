@@ -204,6 +204,13 @@ int main(void) { static const int caps[] = {60, 30, 20, 0}; win_t w = {1};
             subprocess.run([shutil.which('clang') or shutil.which('gcc'), '-o', str(Path(d) / 'p.exe'), str(Path(d) / 'p.c')], check=True, capture_output=True)
             self.assertEqual(subprocess.run([str(Path(d) / 'p.exe')], capture_output=True, text=True).stdout.split(), '1 2 3 1 2 2 3 1 1'.split())
 
+    def test_ea_sports_fc_starts_at_30(self):
+        """60 fps in the EA SPORTS FC games is the player's choice: no profile starts at it or recommends it"""
+        for p in ('dm/games/0100C49025D3E000', 'dm/games/010054E01D878000', 'dm/games/01004FF021942000', 's2/dm/games/0400C460219B2000'):
+            rows = [l.split('\t') for l in (REPO / p / 'game.tsv').read_text(encoding='utf-8').splitlines() if l and not l.startswith('#')]
+            self.assertEqual([r[1] for r in rows if r[0] == 'fps_target'], ['30'], p)
+            self.assertEqual([r for r in rows if r[0] == 'recommend' and 'fps' in '\t'.join(r[2:])], [], p)
+
     @unittest.skipUnless(platform.system() == 'Linux' and shutil.which('clang'), 'the Linux stand-in build')
     def test_t_fpslock(self):
         """dm/host/tests/t_fpslock.c (the host's lock rows against synthetic modules, NetherRealm's forced mode among them), built with stand-ins for the platform calls"""

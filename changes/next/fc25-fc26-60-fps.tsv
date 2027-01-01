@@ -3,7 +3,7 @@ area	juego
 kind	rendimiento
 status	en prueba
 tier	todas
-es	EA SPORTS FC 25 y FC 26: la opción de 60 fps ya cambia el juego de verdad; antes podían quedarse en 30. El reloj del partido debe ir a la misma velocidad. Si tu teléfono se calienta, elige 30. No lo hemos probado en un teléfono.
-pt	EA SPORTS FC 25 e FC 26: a opção de 60 fps agora muda o jogo de verdade; antes podiam ficar em 30. O relógio da partida deve andar na mesma velocidade. Se o celular esquentar, escolha 30. Ainda não testamos em um celular.
-en	EA SPORTS FC 25 and FC 26: the 60 fps choice now really changes the game; before, they could stay at 30. The match clock should run at the same speed. If your phone gets hot, choose 30. Not tested on a phone.
+es	EA SPORTS FC 25 y FC 26: la opción de 60 fps ya cambia el juego de verdad; antes podían quedarse en 30. El juego empieza a 30, como en la consola, y 60 solo si tú lo eliges. El reloj del partido debe ir a la misma velocidad. No lo hemos probado en un teléfono.
+pt	EA SPORTS FC 25 e FC 26: a opção de 60 fps agora muda o jogo de verdade; antes podiam ficar em 30. O jogo começa em 30, como no console, e 60 só se você escolher. O relógio da partida deve andar na mesma velocidade. Ainda não testamos em um celular.
+en	EA SPORTS FC 25 and FC 26: the 60 fps choice now really changes the game; before, they could stay at 30. The game starts at 30, as on the console, and 60 only if you choose it. The match clock should run at the same speed. Not tested on a phone.
 source	dm/host/hle_fpslock.c; after nxnative (MIT)
