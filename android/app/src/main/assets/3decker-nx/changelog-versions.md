@@ -1,5 +1,46 @@
 # Changelog de 3decker-NX
 
+## 2.1.6 (2027-01-01)
+
+**Resumen:** Aviso antes de preparar si al driver del teléfono le falta algo, portada propia en las otras consolas y botón Ordenar. En prueba: Mortal Kombat 1 1.29.0 a velocidad normal con 30 FPS, y arreglos para Crysis Remastered (prepáralo otra vez), Luigi's Mansion 3, Leyendas Pokémon: Z-A, A.O.T. 2 y World War Z. Abajo dice qué se probó en un teléfono.
+
+**Antes de actualizar:** instálala encima de la que tienes. Desinstalar borra partidas, juegos preparados y ajustes. Copia antes tus partidas. Desde la 2.1 no se puede volver a la 2.0 sin desinstalar.
+
+**La copia de tus partidas al actualizar:** si tienes la 2.1.5, se hace sola antes de instalar (sin las tarjetas de los juegos de Triforce). Si tienes una versión anterior, toca «Actualizar», sal enseguida de esa página, antes de que termine la descarga, y cuando termine vuelve por Ajustes › App › Buscar actualizaciones y toca «Instalar». De todos modos, Android conserva las partidas al actualizar.
+
+### Lo que tienes que hacer
+- **Crysis Remastered:** prepáralo otra vez (la app te lo ofrece) para que los objetos y personajes dejen de parpadear.
+- **Luigi's Mansion 3 y Leyendas Pokémon: Z-A:** nada, solo esperar. La app actualiza sola su código, una vez y en unos minutos; mientras tanto no se pueden abrir.
+- **A.O.T. 2:** la app te ofrece actualizarlo una vez. No es obligatorio.
+- **World War Z:** solo si tu driver de Qualcomm es anterior al 512.800, prueba un driver Turnip, o toca «Borrar esta preparación…» y prepáralo otra vez.
+- Los demás juegos no piden nada.
+
+### Nuevo
+- **Aviso antes de preparar:** si al driver de tu teléfono le falta algo que un juego de Switch necesita, la app te lo dice antes de la espera, y qué driver puede ayudar si hay uno.
+- **Tu propia portada** en los juegos de las otras consolas, desde la página del juego.
+- **Ordenar** en «Todos» y en Todas las consolas: por última vez jugado o de la A a la Z.
+- **Mortal Kombat 11 y Mortal Kombat 1:** si una partida fue a cámara lenta porque el teléfono no llega a 60 FPS, la app te propone una vez el límite de 30. Tú decides.
+- **Reportes:** dicen siempre si el juego arrancó con mods o trucos, y cuántos trucos; nunca sus nombres. Ya no llevan trozos de la memoria del juego ni qué amiibo pusiste.
+
+### Cambios en prueba
+- **Mortal Kombat 1 (1.29.0):** con el límite en 30 FPS, los combates deberían ir a velocidad normal y no a cámara lenta, si el teléfono mantiene 30. En el modo práctica o el tutorial puede seguir lento. En línea no se usa.
+- **Leyendas Pokémon: Z-A:** una partida con un objeto dañado por un truco ya debería abrir. Haz antes una copia en Partidas › Respaldar partidas.
+- **Luigi's Mansion 3:** un posible arreglo de los cierres en cualquier momento de la partida.
+- **A.O.T. 2:** la preparación debería terminar, y quizá se quite la pantalla negra.
+- **World War Z:** los personajes y las armas ya no deberían verse en negro.
+- **DOOM Eternal:** una opción contra las rayas verticales en Adreno 840 con Turnip, y admite también la versión 1.14.
+- **Outlast y Outlast 2:** se cerraban al abrir. Puede quedar otro fallo después.
+- **Memoria en AYN Thor y algunos vivo:** un arreglo para Ni no Kuni, que no abría. Si tienes uno, cuéntanos.
+- **Partidas por USB:** la PC ya debería ver y copiar completas las de Switch y Switch 2. Vale para lo que se guarde desde ahora.
+- **Preparar:** ya no debería pararse al final de la copia en algunos equipos; un DLC dañado se puede dejar fuera, y los mensajes de un archivo que no sirve dicen qué hacer.
+- **La lista:** la tarjeta de un juego que quitas ya no vuelve, y un juego de Switch 2 en una carpeta de Switch 1 sale en «archivos no mostrados».
+
+**Todavía no funciona:** Rune Factory 4 Special. Lo probamos en un teléfono y se detiene antes de mostrar una imagen.
+
+**Probado en un teléfono:** instalarla encima de la 2.1.5: las partidas y los ajustes siguen ahí; actualizar desde la propia app, con la copia de las partidas hecha antes de instalar y las partidas iguales después; preparar un juego nuevo de Switch; preparar un juego de Switch 2 con la app cerrada; Mario Kart World; Super Mario Odyssey con Turnip; abrir las partidas de la 2.1.5 en esta versión, en esos dos juegos.
+
+**Todavía no se probó en un teléfono:** los arreglos de juegos concretos; el aviso de que un juego necesita otro driver; los demás cambios en prueba. Tampoco Android 10, Legacy ni Mali.
+
 ## 2.1.5 (2027-01-01)
 
 **Resumen:** Mejorar gráficos con un toque, mods con fotos y paquetes de texturas. En prueba: más juegos y ediciones, copias más completas de las partidas de Switch 2, y arreglos para DOOM Eternal (prepáralo otra vez), los Crysis, Portal 2 y otros. Abajo dice qué se probó en un teléfono.
