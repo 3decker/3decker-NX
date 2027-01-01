@@ -133,6 +133,17 @@ static inline char *vkgs_fix(const char *s, size_t n, int *changes) {
     return out;
 }
 
+// 3DECKER-NX: the source defines gl_FragColor itself, for an output of its own. Ours beside it is the error "new macro body must match the old macro body": FM24 Touch's shaders,
+// whose game then stops itself (reports #6910, #6924)
+static inline int vkgs_own_frag_color(const char *s, size_t n) {
+    const char *e = s + n;
+    for (const char *c = s; c < e;) {
+        const char *w = vkgs_skip_blank(c, e), *nl = memchr(c, '\n', (size_t)(e - c));
+        if (w < e && *w == '#') { w = vkgs_skip_blank(w + 1, e); if (vkgs_is(w, e, "define") && vkgs_is(vkgs_skip_blank(w + 6, e), e, "gl_FragColor")) return 1; }
+        c = nl ? nl + 1 : e;
+    }
+    return 0;
+}
 // 3DECKER-NX begin: a desktop GLSL source (a #version line without "es": 1.10 to 4.60) for OpenGL ES 3.2's compiler, which refuses the version line itself: the line becomes
 // ES 3.20's with the extensions and default precisions desktop GLSL has no need to name; up to 1.50 the names of GLSL 1.20 (attribute, varying,
 // gl_FragColor, texture2D) become the newer ones. frag: the shader is a fragment shader. Returns a new string (malloc'd), or NULL when the source is no such one.
@@ -159,6 +170,7 @@ static inline char *vkgs_desktop(const char *s, size_t n, int frag) {
     if (old) for (const char *c = rest; c < e; c++) if ((c == s || !vkgs_word(c[-1])) && vkgs_word(*c)) {
         frag_color |= vkgs_is(c, e, "gl_FragColor"); varying |= vkgs_is(c, e, "varying"); attribute |= vkgs_is(c, e, "attribute");
     }
+    if (frag_color && vkgs_own_frag_color(s, n)) frag_color = 0;
     const char *body = rest;   // past the last #extension line
     for (const char *c = rest; c < e;) {
         const char *w = vkgs_skip_blank(c, e), *nl = memchr(c, '\n', (size_t)(e - c)); const char *le = nl ? nl + 1 : e;
@@ -193,6 +205,7 @@ static inline char *vkgs_es3_odd(const char *s, size_t n, int frag) {
         if (c > s && vkgs_word(c[-1])) continue;
         color |= frag && vkgs_is(c, e, "gl_FragColor"); odd |= vkgs_is(c, e, "precision") || (*c >= '0' && *c <= '9');
     }
+    if (color && vkgs_own_frag_color(s, n)) color = 0;
     if (!color && !odd) return NULL;
     static const char out_[] = "out highp vec4 vkgs_FragColor;\n#define gl_FragColor vkgs_FragColor\n";
     char *o = malloc(n * 3 + sizeof out_ + 1), *w = o; if (!o) return NULL;   // 0.0.xx (6) becomes vec2(0.0) (9): never three times as long

@@ -58,6 +58,18 @@ int main(void) {
     d = ODD("#version 320 es\nprecision highp sampler2D;\nprecision highp sampler2DRect;\nvoid main() {}\n", 1);
     CHECK(d && strstr(d, "sampler2D;") && !strstr(d, "Rect"), "the precision of sampler2DRect goes");
     free(d);
+    // a source that defines gl_FragColor itself keeps its own, and only that (reports #6910, #6924)
+    #define OWN "#version 300 es\n  # define gl_FragColor own_color\nout highp vec4 own_color;\n"
+    CHECK(!ODD(OWN "void main() { gl_FragColor = vec4(1.0); }\n", 1), "its own gl_FragColor: nothing to change");
+    d = ODD(OWN "void main() { gl_FragColor = vec4(0.0.xxx, 1.0); }\n", 1);
+    CHECK(d && !strstr(d, "vkgs_FragColor") && strstr(d, "vec4(vec3(0.0), 1.0)"), "its own gl_FragColor, and a number's swizzle");
+    free(d);
+    d = ODD("#version 300 es\n#define gl_FragColorful 1\nvoid main() { gl_FragColor = vec4(1.0); }\n", 1);
+    CHECK(d && strstr(d, "#define gl_FragColor vkgs_FragColor\n"), "another name that starts the same is not it");
+    free(d);
+    d = DESK("#version 150\n#define gl_FragColor own_color\nout vec4 own_color;\nvoid main() { gl_FragColor = vec4(1.0); }\n", 1);
+    CHECK(d && !strstr(d, "vkgs_FragColor"), "desktop: its own gl_FragColor");
+    free(d);
     CHECK(!ODD("#version 320 es\nprecision highp float;\nout vec4 c;\nvoid main() { c = vec4(1.0, 2., 3, a.xxx); }\n", 1) && !ODD("#version 100\nvoid main() { gl_FragColor = vec4(1.0); }\n", 1), "any other source stays");
     d = vkgs_mix_bool("#version 320 es\nprecision highp float;\nin vec4 a;\nvoid main() { c = mix(a, b, t > 0.0); }\n", 88);
     CHECK(d && strstr(d, "precision highp float;\nhighp float vkgs_mix(") && strstr(d, "#define mix vkgs_mix\nin vec4 a;"), "mix by a bool");
