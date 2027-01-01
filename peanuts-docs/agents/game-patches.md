@@ -215,7 +215,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | [LEGO MARVEL Super Heroes](#lego-marvel-super-heroes) | 0 | 0 | 0 | 0 | 0 | `game` |
 | [Library Of Ruina](#library-of-ruina) | 1 | 0 | 0 | 0 | 0 | `build` → `game` |
 | [Luigi's Mansion 2 HD](#luigis-mansion-2-hd) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
-| [Luigi's Mansion 3](#luigis-mansion-3) | 0 | 0 | 0 | 0 | 1 | `game`, `build` → `engine` |
+| [Luigi's Mansion 3](#luigis-mansion-3) | 0 | 0 | 0 | 0 | 1 | `game` ×2, `build` → `engine` |
 | [LUNAR 2: Eternal Blue Complete (Remastered Collection)](#lunar-2-eternal-blue-complete-remastered-collection) | 2 | 0 | 0 | 0 | 0 | `build` → `game` |
 | [LUNAR: Silver Star Story Complete (Remastered Collection)](#lunar-silver-star-story-complete-remastered-collection) | 2 | 0 | 0 | 0 | 0 | `build` → `game` |
 | [LUNARiA -Virtualized Moonchild-](#lunaria--virtualized-moonchild-) | 1 | 0 | 0 | 0 | 0 | `build` → `engine` |
@@ -865,6 +865,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 [Luigi's Mansion 3](../../dm/games/0100DCA0064A6000/README.md), `0100DCA0064A6000`, [patches.py](../../dm/games/0100DCA0064A6000/patches.py).
 
 - **`game`**, runtime, at goal, checked: nxnative: both functions of 1.4.0 read, the whole rewrite, and a replay of valid, freed, reused, empty and missing-bone handles; not run on a phone here: billboard skeleton lookup checks its handle and skips missing bones. The game's own pass over the glows on the screen reads a skeleton's handle without its generation check, and bone -1 when a bone is missing (report 4636)
+- **`game`**, runtime, at goal, checked: the code of 1.4.0 read, three crash logs that fit it, and the placed code replayed; not run on a phone here: job ring: a batch's limit gets a store-release and a load-acquire. The game's own ring tells its workers how many jobs a batch has with a plain store and a plain load, so a worker can run an old address (reports 409, 7128, 7725)
 - **`build` → `engine`**, frame rate, blocked: one game on that engine here, judgement: Next Level Games' frame limiter target at a fixed address. The studio's engine, which its other games ship
 
 - **1.4.0 `main`** `79e5950f…`
@@ -3152,7 +3153,7 @@ Each profile row that sets a host switch for its game, and each patch of a profi
 | [The Legend of Zelda: Tears of the Kingdom](../../dm/games/0100F2C0115B6000/README.md) | 60 fps frame step and render scale | enhance | 60 fps and a render scale choice | — |
 | [Xenoblade Chronicles: Definitive Edition](../../dm/games/0100FF500E34A000/README.md) | party follow above 30 fps: arrive speed-cut cap | enhance | party members follow at 60 fps as they do at 30: the console runs it at 30 | — |
 
-### Profile code, the game's own defects: 53 compat
+### Profile code, the game's own defects: 54 compat
 
 Patches of a defect in the game's own code that the console's scheduling or load timing makes rare and another device can lose. No host, translator or rewriter work retires them; their only open work is their binding (a build's offsets to a fingerprint of the game's function). Not repairs: they are not counted toward the repair target.
 
@@ -3205,6 +3206,7 @@ Patches of a defect in the game's own code that the console's scheduling or load
 | [Xenoblade Chronicles 2: Torna - The Golden Country](../../dm/games/0100C9F009F7A000/README.md) | Monolith memory regions keep their lock | the engine's own regions made without a lock and filled by four loader threads that share one core on the console (from nxnative; not run here) |
 | [Mighty Morphin Power Rangers: Rita's Rewind](../../dm/games/0100CAC01C2E4000/README.md) | sprite sheet loader: three empty ticks after each sheet file | the game's own loader: two large sheet files loaded in one frame do not fit in its heap, and whether they share a frame depends on how long the loading steps before them take, which no host can make the console's |
 | [Luigi's Mansion 3](../../dm/games/0100DCA0064A6000/README.md) | billboard skeleton lookup checks its handle and skips missing bones | the game's own pass over the glows reads a skeleton's handle without the check its other readers make, and bone -1 when one is missing (from nxnative; report 4636, not run here) |
+| [Luigi's Mansion 3](../../dm/games/0100DCA0064A6000/README.md) | job ring: a batch's limit gets a store-release and a load-acquire | the game's own ring tells its workers how far a batch goes with a plain store and a plain load, which other Arm cores may do out of order (reports 409, 7128, 7725; not run here) |
 | [Library Of Ruina](../../dm/games/0100E7A019246000/README.md) | start-up order: the option data is stored without waiting for the splash screen | the game's own start-up order (a null option model when its callback comes before the splash screen's end; profile from nx2android, untested here) |
 | [Xenoblade Chronicles 2](../../dm/games/0100E95004038000/README.md) | Monolith memory regions keep their lock | the engine's own regions made without a lock and filled by four loader threads that share one core on the console (from nxnative; not run here) |
 | [NARUTO SHIPPUDEN: Ultimate Ninja STORM TRILOGY](../../dm/games/0100EC800800C000/README.md) | NUCC upload command buffer lock | the game's own missing lock: two of the four functions that share one command buffer do not take its mutex (from peanuts-native #3575; untested here) |

@@ -7531,6 +7531,29 @@
    }
   },
   {
+   "id": "2.1.5-luigis-mansion-3-trabajos-en-orden",
+   "version": "2.1.5",
+   "date": "-",
+   "games": [
+    "0100DCA0064A6000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Encontramos un fallo de orden entre los hilos del juego que podía cerrarlo en cualquier momento de la partida, y lo corregimos. Debería evitar esos cierres, pero aún no lo hemos comprobado en un teléfono. La app actualiza sola el código del juego; los shaders no se preparan otra vez. Cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Encontramos uma falha de ordem entre as threads do jogo que podia fechá-lo a qualquer momento da partida, e a corrigimos. Deve evitar esses fechamentos, mas ainda não confirmamos em um celular. O app atualiza sozinho o código do jogo; os shaders não são preparados de novo. Conte como foi em «Reportar este jogo».",
+    "en": "We found an ordering fault between the game's threads that could close it at any moment of play, and fixed it. It should prevent those crashes, but we have not confirmed it on a phone yet. The app updates the game's code by itself; the shaders are not prepared again. Tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    409,
+    7128,
+    7725
+   ]
+  },
+  {
    "id": "2.1.5-lista-de-mods-con-fotos",
    "version": "2.1.5",
    "date": "-",

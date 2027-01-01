@@ -1,5 +1,6 @@
 """Luigi's Mansion 3's stub (dm/games/0100DCA0064A6000/patches.py): a skeleton handle of the glows on the screen is checked before it is read, and a missing bone skips its component.
-Placed by the real rewriter in made-up code (no game files); the replay of the placed code needs unicorn, and is skipped without it. The fix is nxnative's (MIT)."""
+Placed by the real rewriter in made-up code (no game files); the replay of the placed code needs unicorn, and is skipped without it. That fix is nxnative's (MIT).
+And its job ring (lm3_job_ring): a batch's limit is stored with a store-release and read with a load-acquire, and either fix is placed without the other."""
 import importlib
 import importlib.util
 import struct
@@ -21,21 +22,28 @@ BUILDS = [r.split('\t') for r in (GAME.parent / 'game.tsv').read_text(encoding='
 FREE, FRAME, SIZE = 0x1000, 0x4000, 0x144A0
 LOOKUP, BNE, NOT_FOUND, NEXT, TABLE = FRAME + 0xDA34, FRAME + 0xDACC, FRAME + 0xDADC, FRAME + 0xE790, 0x2468e0
 NOP, RET = stubs.NOP, stubs.RET
+SET_LIMIT, LIMIT, TAKE, PUT = 0x1200, 0x1300, 0x1400, 0x1800
+STORE, LOAD, COUNT = SET_LIMIT + 0xC, LIMIT + 0x24, 0x246930
+DONE = 0x1fffffffffffffff   # what the reader gives for a batch that is over
 
 
-def text(table=TABLE, free_table=TABLE, minus_one=0x1280001c):
+def text(table=TABLE, free_table=TABLE, minus_one=0x1280001c, store=0xf9000808):
     frame, free = [NOP] * (SIZE // 4 - 1) + [RET], [NOP] * (0xE0 // 4 - 1) + [RET]
     def put(words, at, *new): words[at // 4:at // 4 + len(new)] = new
     at = LOOKUP - FRAME
     put(frame, at, 0xb9400008, 0x92404108, nso_asm.ADRP(9, LOOKUP + 8, table), nso_asm.ADDI(9, 9, table & 0xfff), 0xf8687929, 0xb940152a)   # the handle's slot, and its bones
     put(frame, BNE - FRAME, 0x540000a1); put(frame, NOT_FOUND - FRAME, minus_one)
     put(free, 0x24, nso_asm.ADRP(9, FREE + 0x24, free_table), nso_asm.ADDI(9, 9, free_table & 0xfff))
-    return stubs.text_with_functions(0x20000, {FREE: free, FRAME: frame})
+    set_limit = [0x3100043f, 0x92fc0008, 0x9a880048, store, RET]   # cmn w1, #1; mov x8, #DONE; csel x8, x2, x8, eq; str x8, [x0, #0x10]
+    limit = [0xf9400408, 0x91002109, nso_asm.ADRP(10, LIMIT + 8, COUNT), 0x88dffd29, nso_asm.LDRX(10, 10, (COUNT & 0xfff) // 8), 0xb940014a, 0x5100054a, 0x6b0a013f,
+             0x54000069, 0xf9400900, RET, 0x92fc0000, RET]   # the batch's count (ldar) against the workers - 1; above: ldr x0, [x8, #0x10], its limit; else DONE
+    take, put_batch = [NOP] * (0x398 // 4 - 1) + [RET], [0xaa0003e0] + [NOP] * (0x148 // 4 - 2) + [RET]
+    return stubs.text_with_functions(0x20000, {FREE: free, FRAME: frame, SET_LIMIT: set_limit, LIMIT: limit, TAKE: take, PUT: put_batch})
 
 
-def source(t):   # the profile's own file with the two fingerprints of the made-up functions
-    im = Image(bytes(t), len(t), traps=True)
-    return GAME.read_text(encoding='utf-8') + f'\n_RENDER_FRAME, _HANDLE_FREE = ({SIZE}, [{im.fingerprint(FRAME)!r}]), (0xE0, [{im.fingerprint(FREE)!r}])\n'
+def source(t):   # the profile's own file with the fingerprints of the made-up functions
+    im = Image(bytes(t), len(t), traps=True); names = {'_RENDER_FRAME': FRAME, '_HANDLE_FREE': FREE, '_SET_LIMIT': SET_LIMIT, '_LIMIT': LIMIT, '_TAKE': TAKE, '_PUT': PUT}
+    return GAME.read_text(encoding='utf-8') + ''.join(f'\n{n} = ({im.functions[at] - at}, [{im.fingerprint(at)!r}])' for n, at in names.items()) + '\n'
 
 
 class LuigisMansion3(stubs.StubRewrite):
@@ -54,8 +62,39 @@ class LuigisMansion3(stubs.StubRewrite):
         for name, bad in (('two tables', text(free_table=TABLE + 0x1000)), ('another index register', text(minus_one=0x1280001b))):
             with self.subTest(name):
                 _, img, cuts, log = self.rewrite('0100deadbeef6001', bytes.fromhex('55' * 16), bad, source(bad))
-                self.assertIn('[RED] stub', log); self.assertNotIn('skeleton', cuts)
-                self.assertEqual(struct.unpack_from('<I', img, LOOKUP)[0], 0xb9400008)
+                self.assertIn("[RED] stub 'billboard skeleton lookup' left out", log); self.assertNotIn('skeleton', cuts)
+                self.assertEqual(struct.unpack_from('<I', img, LOOKUP)[0], 0xb9400008); self.assertEqual(cuts.count('job ring:'), 2)   # the other fix still goes in
+        for name, bad, src in (('another store', text(store=0xf9000c08), None), ("the game's fingerprints", t, text(store=0xf9000c08))):   # str x8, [x0, #0x18]
+            with self.subTest(name):
+                _, img, cuts, log = self.rewrite('0100deadbeef6002', bytes.fromhex('77' * 16), bad, source(src or bad))
+                self.assertIn("[RED] stub 'job ring' left out", log); self.assertNotIn('job ring', cuts); self.assertEqual(cuts.count('billboard skeleton lookup'), 3)
+                self.assertEqual(struct.unpack_from('<5I', img, SET_LIMIT), struct.unpack_from('<5I', bad, SET_LIMIT)); self.assertEqual(img[LIMIT:LIMIT + 52], bytes(bad[LIMIT:LIMIT + 52]))
+        plain = GAME.read_text(encoding='utf-8')   # neither: one red line, and the image as it was
+        _, img, cuts, log = self.rewrite('0100deadbeef6003', bytes.fromhex('88' * 16), t, plain)
+        self.assertEqual(log.count('[RED] stub'), 1); self.assertIn('job ring: ', log); self.assertNotIn('function match', cuts)
+        self.assertEqual(struct.unpack_from('<I', img, STORE)[0], 0xf9000808)
+
+    def test_the_ring_s_limit_is_ordered(self):
+        t = text(); fx, img, cuts, log = self.rewrite('0100deadbeef6004', bytes.fromhex('99' * 16), t, source(t))
+        self.assertNotIn('[RED] stub', log); self.assertEqual(cuts.count('job ring:'), 2)
+        area = int(fx['PATCH_OFF'], 16)
+        for at, words in ((STORE, (0x91004009, 0xc89ffd28, RET)), (LOAD, (0x91004108, 0xc8dffd00, RET))):   # add x9, x0, #0x10; stlr x8, [x9]; ret - add x8, x8, #0x10; ldar x0, [x8]; ret
+            to = stubs.branch_target(img, at); self.assertGreaterEqual(to, area); self.assertEqual(struct.unpack_from('<3I', img, to), words)
+        for a, b in ((SET_LIMIT, STORE), (STORE + 4, STORE + 8), (LIMIT, LOAD), (LOAD + 4, LIMIT + 52)): self.assertEqual(img[a:b], bytes(t[a:b]))   # nothing else of either
+        if uc is None: self.skipTest('no unicorn: placed, not replayed')
+        from unicorn.arm64_const import UC_ARM64_REG_LR, UC_ARM64_REG_X0, UC_ARM64_REG_X1, UC_ARM64_REG_X2
+        BATCH, LINK, WORKERS, END = 0x500000, 0x501000, 0x502000, 0x503000
+
+        def run(image, start, count=0, **regs):
+            e = uc.Uc(uc.UC_ARCH_ARM64, uc.UC_MODE_ARM); e.mem_map(0, 0x1000000); e.mem_write(0, bytes(image))
+            e.mem_write(BATCH, struct.pack('<4Q', 1, count, 0x1f00000123, 7)); e.mem_write(LINK + 8, struct.pack('<Q', BATCH)); e.mem_write(WORKERS, struct.pack('<I', 3)); e.mem_write(COUNT, struct.pack('<Q', WORKERS))
+            for r, v in ((UC_ARM64_REG_LR, END), (UC_ARM64_REG_X0, regs['x0']), (UC_ARM64_REG_X1, regs.get('x1', 0)), (UC_ARM64_REG_X2, regs.get('x2', 0))): e.reg_write(r, v)
+            e.emu_start(start, END, count=100)
+            return e.reg_read(UC_ARM64_REG_X0), struct.unpack('<4Q', e.mem_read(BATCH, 32))
+        for image in (t, img):   # the game's own words and the placed ones do the same
+            self.assertEqual(run(image, SET_LIMIT, x0=BATCH, x1=0xffffffff, x2=0x4a500000420)[1], (1, 0, 0x4a500000420, 7))
+            self.assertEqual(run(image, SET_LIMIT, x0=BATCH, x1=2, x2=0x4a500000420)[1], (1, 0, DONE, 7))
+            self.assertEqual([run(image, LIMIT, x0=LINK, count=n)[0] for n in (0, 2, 3, 40)], [DONE, DONE, 0x1f00000123, 0x1f00000123])
 
     def test_placed_and_replayed(self):
         t = text(); fx, img, cuts, log = self.rewrite('0100deadbeef6000', bytes.fromhex('66' * 16), t, source(t))
