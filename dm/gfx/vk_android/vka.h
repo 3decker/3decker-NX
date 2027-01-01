@@ -658,6 +658,7 @@ typedef struct vka_shader {
     vkid_tab idecl;                     // PEANUTS: its set 0 shader images that declare a format (vka_imgdecl.h): viewed in that format (vka_draw.c)
     uint8_t idecl_views;                // its idecl formats are also the views of those images (DM_VK_IMG_DECL); without, idecl only tells img_retype what each access is; 2: only of textures made with NVN's IMAGE flag (vkid_views)
     vkue_tab ubext;                     // 3DECKER-NX: how many bytes of its uniform blocks it can read (vka_ubext.h), where DM_VK_UB_EXTENT was on when it was made
+    uint8_t spill_rt;                   // 3DECKER-NX: its shared memory was over this device's and is in the spill buffer (vka_shader.c cs_spill_of): its dispatches are not skipped (vka_psosync.h)
     uint8_t rs_fetch;                   // PEANUTS: it reads the support buffer's render_scale[1 + i] (a fetch by pixel or a size query of a 2D texture: vka_resscale.h vkrs_spv_scan), read only while DM_RES_SCALE is on
 } vka_shader;
 // An instanced variant's key (vka_draw.c's instanced runs): its base shader's key XOR this. It is no key of the shader library, and the variant depends on the uniform

@@ -1232,7 +1232,7 @@ vka_shader *vka_shader_make(const vka_shlib *L, uint64_t key) {
         why = refusal(L, e);
         { const tp_ent *tp = why ? NULL : tabpool_of(L, e); if (tp) s->b = tp->b; }   // PEANUTS: its arrays over tables of handles as their samplers (tabpool, above)
         { const csimg_ent *ci = why ? NULL : csimg_of(L, e); if (ci) { s->e = ci->e; s->b = ci->b; } }   // PEANUTS: compute UBO_PTR NOSLOT storage image arrays -> scalar IMG_UBO
-        { const cs_spill *cs = why ? NULL : cs_spill_of(L, e); if (cs) { s->e = &cs->e; s->b = cs->b; } }   // 3DECKER-NX: shared memory over this device's, in the spill buffer
+        { const cs_spill *cs = why ? NULL : cs_spill_of(L, e); if (cs) { s->e = &cs->e; s->b = cs->b; s->spill_rt = 1; } }   // 3DECKER-NX: shared memory over this device's, in the spill buffer
         const dmsh_vk_module *m = why ? NULL : vka_shlib_module(L, e, DMSH_VK_MOD_BASE);
         if (!why && !m) why = "no base module";
         memset(s->fcomp, 0xf, sizeof s->fcomp);

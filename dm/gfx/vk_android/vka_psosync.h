@@ -53,7 +53,7 @@ static inline int vkps_small_image_writer(const dmsh_vk_entry *e, const dmsh_vk_
     enum { VKPS_STORAGE_IMAGE = 3, VKPS_UNIFORM_BUFFER = 6, VKPS_DIM_2D = 1 };   // VkDescriptorType and SPIR-V Dim
     int image = 0;
     for (unsigned i = 0; i < e->bind_count; i++) {
-        if (b[i].desc == VKPS_UNIFORM_BUFFER) continue;
+        if (b[i].desc == VKPS_UNIFORM_BUFFER || b[i].kind == DMSH_VK_KIND_SHARED_SPILL) continue;   // (its own scratch memory in a storage buffer: no output the game reads)
         if (image || b[i].desc != VKPS_STORAGE_IMAGE || b[i].count != 1 || b[i].flags != DMSH_VK_BF_RW) return 0;
         if ((b[i].dim & ~(DMSH_VK_DIM_SINT | DMSH_VK_DIM_UINT)) != VKPS_DIM_2D) return 0;
         image = 1;
@@ -69,6 +69,15 @@ static inline int vkps_volume_writer(const dmsh_vk_entry *e, const dmsh_vk_bind 
     for (unsigned i = 0; i < e->bind_count; i++)
         if ((b[i].kind == DMSH_VK_KIND_IMG || b[i].kind == DMSH_VK_KIND_IMG_UBO) && (b[i].flags & (DMSH_VK_BF_RW | DMSH_VK_BF_ATOMIC)) && (b[i].dim & DMSH_VK_DIM_MASK) == VKPS_DIM_3D) return 1;
     return 0;
+}
+
+// 3DECKER-NX: whether a dispatch is not skipped while its pipeline is made: one of the three kinds above, or a program whose shared memory was over this device's and was moved to the spill buffer as its
+// module was made (rewritten: vka_shader.c cs_spill_of; only devices under DMSH_VK_SHARED_MAX, such as the Adreno 610). Those were refused before, so they have no seed and nobody played with them
+// skipped; FIFA 23's are texture encoders in 8x8 groups that the game may run once a texture, and a texture skipped once would stay missing. The cost: the frame waits for each one's compile the first
+// time; after that the driver's cache has it
+#define VKPS_KEPT 1   // (this engine has the rule: the Mali copy, which makes no such program, does not; t_android_psosync.c)
+static inline int vkps_dispatch_kept(const dmsh_vk_entry *e, const dmsh_vk_bind *b, int x, int y, int z, uint64_t indirect, int rewritten) {
+    return rewritten || vkps_single_buffer_writer(e, b, x, y, z, indirect) || vkps_small_image_writer(e, b, x, y, z, indirect) || vkps_volume_writer(e, b);
 }
 
 // The draw as draw_body knows it where the pipeline is looked up. w, h: the pass's target in the game's own pixels (0: not known); layers: the pass's layers

@@ -51,6 +51,19 @@ int main(void) {
     CHECK(!vkps_small_image_writer(&e, b, 2, 2, 1, 0), "two outputs");
     b[0] = (dmsh_vk_bind){.desc = 1};   // combined image sampler
     CHECK(!vkps_small_image_writer(&e, b, 2, 2, 1, 0), "a filter with a sampled input");
+#ifdef VKPS_KEPT
+    // 3DECKER-NX: the same kernel with its shared memory in the spill buffer; another storage buffer still counts
+    b[0] = (dmsh_vk_bind){.desc = 7, .kind = DMSH_VK_KIND_SHARED_SPILL, .count = 1, .flags = DMSH_VK_BF_RW};   // VK_DESCRIPTOR_TYPE_STORAGE_BUFFER
+    CHECK(vkps_small_image_writer(&e, b, 2, 2, 1, 0), "its shared memory in the spill buffer");
+    CHECK(!vkps_small_image_writer(&e, b, 160, 90, 1, 0), "1280x720 with its shared memory in the spill buffer");
+    CHECK(!vkps_dispatch_kept(&e, b, 160, 90, 1, 0, 0), "a large dispatch of a library's own spill stays skipped");
+    CHECK(vkps_dispatch_kept(&e, b, 160, 90, 1, 0, 1), "a program rewritten for this device's shared memory");
+    CHECK(vkps_dispatch_kept(&e, b, 0, 0, 0, 1, 1), "the same, its size on the GPU");
+    CHECK(vkps_dispatch_kept(&e, b, 2, 2, 1, 0, 0), "a small image writer");
+    b[0].kind = DMSH_VK_KIND_SBUF;
+    CHECK(!vkps_small_image_writer(&e, b, 2, 2, 1, 0), "a second output in a storage buffer");
+    CHECK(!vkps_dispatch_kept(&e, b, 2, 2, 1, 0, 0), "a second output, not rewritten");
+#endif
 
     vkps_draw d;
     // Draws into larger targets that write no memory stay skipped: the scene, a full-screen pass, a shadow map, a cube face
