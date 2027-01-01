@@ -50,10 +50,10 @@ static int check(const char *dir, int front, size_t pg, unsigned data) {
     read_layout(&mod, dir);
     map_image(&mod, dir);
     if (data < pg) {   // code and data on one page: that page, the only one here, stays writable and executable, and nothing before it is sealed
-        int same = !rx && !rwx_at && rwx == pg; assert(!munmap(mod.base - pre, mod.size + pre));
+        int same = !rx && !rwx_at && rwx == pg && mod.text_open == pg; assert(!munmap(mod.base - pre, mod.size + pre));
         return !same;
     }
-    int bad = rx != (data < 0x4000 ? ro : 0x4000) || rx > mod.data_off || rwx;
+    int bad = rx != (data < 0x4000 ? ro : 0x4000) || rx > mod.data_off || rwx || mod.text_open;
     if (page == getpagesize()) {
         uint64_t start, len; int prot;
         assert(!plat_mem_region((uintptr_t)mod.base + data, &start, &len, &prot));

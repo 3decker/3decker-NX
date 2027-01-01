@@ -1159,6 +1159,7 @@ static void seal_text(module_t *m) {
     uint64_t ro = text_ro_len(m->text_rx_end, m->data_off, (uint64_t)plat_page_size());
     if (ro && mprotect(m->base, ro, PROT_READ | PROT_EXEC)) die("%s mprotect text", m->name);
     if (ro < m->text_rx_end && mprotect(m->base + ro, m->text_rx_end - ro, PROT_READ | PROT_WRITE | PROT_EXEC)) die("%s mprotect text and data", m->name);
+    m->text_open = m->text_rx_end - ro;
 }
 // Seal the code area immediately after copying into anonymous pages: [0, text_end) and the patch area are read-only+execute, and from then on any write to the code area crashes on the spot;
 // what lies between (ro and data on the same page can only go together) is writable
