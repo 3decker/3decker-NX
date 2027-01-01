@@ -738,7 +738,7 @@ It holds no cheat ([Name] followed by code lines).	Não tem nenhuma trapaça ([N
 It is not a text file.	Não é um arquivo de texto.
 Not a cheats export: no cheat file and no toggles.json.	Não é uma exportação de trapaças: sem arquivo de trapaças e sem toggles.json.
 This game's build ID is not known yet: Prepare the game first.	O ID de versão deste jogo ainda é desconhecido: prepare o jogo primeiro.
-Atmosphère-format cheats for this game's build: a .txt, a .zip or a folder	Cheats no formato Atmosphère para o build deste jogo: um .txt, um .zip ou uma pasta
+Atmosphère-format cheats for this game's build: a .txt, a .zip or a folder	Cheats no formato Atmosphère para a versão deste jogo: um .txt, um .zip ou uma pasta
 Import cheat folder…	Importar pasta de trapaças…
 It could not be changed. Its files are as they were.	Não foi possível alterar. Os arquivos continuam como estavam.
 It could not be kept in the app's storage. Free some space and import it again.	Não foi possível guardar no armazenamento do app. Libere espaço e importe de novo.
@@ -2624,7 +2624,7 @@ Fixed	Corrigido
 For all games	Para todos os jogos
 For my games	Para meus jogos
 From the kits release on GitHub. Off, nothing is downloaded	Da publicação de kits no GitHub. Desligado, nada é baixado
-From the kits release on GitHub. Off, nothing is downloaded, and a game builds only with a kit already here or a kit file	Da publicação de kits no GitHub. Desligado, nada é baixado, e um jogo só compila com um kit que já esteja aqui ou com um arquivo de kit
+From the kits release on GitHub. Off, nothing is downloaded, and a game builds only with a kit already here or a kit file	Da publicação de kits no GitHub. Desligado, nada é baixado, e um jogo só é preparado com um kit que já esteja aqui ou com um arquivo de kit
 Games that build with one take their signed kit again. A game only an unsigned kit adds is no longer listed from the next start. Builds stay.	Jogos que são preparados com um pegam o kit assinado de novo. Um jogo que só um kit não assinado adiciona deixa de aparecer a partir do próximo início. As preparações ficam.
 Go on	Continuar
 Mod kits, which convert a whole mod such as CTGP Deluxe, are checked with them.	Kits de mod, que convertem um mod inteiro como CTGP Deluxe, são verificados junto.
@@ -3897,7 +3897,7 @@ Where does it work?	Onde funciona?
 Works in:	Funciona em:
 Another app	Outro app (diga em «O que aconteceu?»)
 Their backups, {}.	Os backups deles, {}.
-The builds in the app's storage, {}. Every game builds again.	As compilações guardadas no app, {}. Todos os jogos são preparados de novo.
+The builds in the app's storage, {}. Every game builds again.	As preparações guardadas no app, {}. Todos os jogos são preparados de novo.
 The saves in the app's storage, {}. Your saves folder {} stays: set it again in Settings › Library afterwards, and your games play their saves from it again.	Os salvamentos guardados no app, {}. Sua pasta de salvamentos {} fica: escolha-a de novo depois em Configurações › Biblioteca e seus jogos voltam a usar os salvamentos dela.
 none	nada
 Installed and picked {}. It applies from the next game start.	Instalado e escolhido {}. Vale a partir do próximo início do jogo.
@@ -4205,7 +4205,7 @@ Waits for more free memory	Espera haver mais memória livre
 Shaders checked	Shaders verificados
 Shader build paused ({})	Criação de shaders pausada ({})
 Unsupported game version	Versão do jogo não suportada
-Shaders: built while playing · {} built · none waiting	Shaders: compilados durante o jogo · {} compilados · nenhum aguardando
+Shaders: built while playing · {} built · none waiting	Shaders: feitos durante o jogo · {} feitos · nenhum aguardando
 Part of the picture is not drawn ({} % of draws skipped).	Parte da imagem não é desenhada ({} % dos desenhos pulados).
 This GPU has no mesh shading, so some models are missing from the picture ({} % of draws skipped).	Esta GPU não tem mesh shading, então faltam alguns modelos na imagem ({} % dos desenhos pulados).
 Part of the picture is not drawn: this game's pack lacks shaders the game uses ({} % of draws skipped). Another GPU driver will not change this. Prepare the game again from a complete dump: its page › Prepare again.	Parte da imagem não é desenhada: falta no pacote deste jogo shaders que o jogo usa ({} % dos desenhos pulados). Outro driver de GPU não muda isso. Prepare o jogo de novo a partir de um dump completo: a página dele › Preparar de novo.
@@ -4332,7 +4332,7 @@ The game's base file is missing. Open the game page to pick it again.	O arquivo 
 All {} games are ready to play.	Os {} jogos estão prontos para jogar.
 None of the {} games is ready.	Nenhum dos {} jogos está pronto.
 Overnight is on. The next build starts at {}:00.	Durante a noite está ativado. A próxima preparação começa às {}:00.
-The app ended {} times while building {}, so the queue went on without it. Its build log says how far it got. Tap Retry to build it again.	O app fechou {} vezes enquanto compilava {}, então a fila continuou sem ele. O log de preparação diz até onde chegou. Toque em Tentar de novo para compilá-lo outra vez.
+The app ended {} times while building {}, so the queue went on without it. Its build log says how far it got. Tap Retry to build it again.	O app fechou {} vezes enquanto preparava {}, então a fila continuou sem ele. O log de preparação diz até onde chegou. Toque em Tentar de novo para prepará-lo outra vez.
 Invalid DLC file: {}. Remove it from the added DLC list and choose an NSP, NSZ, XCI or XCZ file.	Arquivo de DLC inválido: {}. Remova-o da lista de DLCs adicionados e escolha um arquivo NSP, NSZ, XCI ou XCZ.
 Extracting game code ({})	Extraindo o código do jogo ({})
 Game files imported earlier	Arquivos do jogo importados antes
@@ -4378,13 +4378,13 @@ The {} has them under the title ID {}, not this game's. Nothing was added.	O {} 
 The cheats could not be kept in the app's storage ({} was). Free some space and add them again.	Não foi possível guardar as trapaças no armazenamento do app ({} foi). Libere espaço e adicione-as de novo.
 The cheats could not be kept in the app's storage. Free some space and add them again.	Não foi possível guardar as trapaças no armazenamento do app. Libere espaço e adicione-as de novo.
 It does not say which build of the game it is for: name it <build ID>.txt (as Atmosphère cheat files are named) or start it with a line "build <build ID>".	Ele não diz para qual build do jogo é: nomeie-o <build ID>.txt (como os arquivos de trapaças do Atmosphère) ou comece-o com uma linha "build <build ID>".
-It is for build {}; this game is build {}. Cheats of another build write the wrong places, so it was not imported.	É para o build {}; este jogo é o build {}. Trapaças de outro build gravam nos lugares errados, então não foi importado.
+It is for build {}; this game is build {}. Cheats of another build write the wrong places, so it was not imported.	É para o build ID {}; o deste jogo é {}. Trapaças de outra versão gravam nos lugares errados, então não foi importado.
 It is larger than {} KB: not a cheat file.	Tem mais de {} KB: não é um arquivo de trapaças.
 Imported already: {}.	Já importado: {}.
 It does not say which build of the game it is for: name it <build ID>.txt (as Atmosphère cheat files are named) or start it with a line "build <build ID>". This game is build {}.	Ele não diz para qual build do jogo é: nomeie-o <build ID>.txt (como os arquivos de trapaças do Atmosphère) ou comece-o com uma linha "build <build ID>". Este jogo é o build {}.
 It is for another game ({}), not {}.	É para outro jogo ({}), não para {}.
 {} of {} on	{} de {} ativados
-Add a zip, a text file or a folder with cheats for {} (build {}), or download them.	Adicione um zip, um arquivo de texto ou uma pasta com trapaças para {} (build {}), ou baixe-as.
+Add a zip, a text file or a folder with cheats for {} (build {}), or download them.	Adicione um zip, um arquivo de texto ou uma pasta com trapaças para {} (build ID {}), ou baixe-as.
 Cheats for {}	Trapaças para {}
 Could not remove {}.	Não foi possível remover {}.
 Could not turn {} off. Its files are as they were.	Não foi possível desativar {}. Os arquivos ficam como estavam.
@@ -4410,7 +4410,7 @@ Installed {}, version {}, for {}.	{} instalado, versão {}, para {}.
 Installed the older version {} of {} for {}. Version {} stays on this device under Versions.	A versão anterior {} de {} foi instalada para {}. A versão {} fica neste dispositivo, em Versões.
 Updated {} from version {} to {}, for {}.	{} atualizado da versão {} para a {}, para {}.
 Updated {} to version {}, for {}.	{} atualizado para a versão {}, para {}.
-build the game first	compile o jogo primeiro
+build the game first	prepare o jogo primeiro
 checking the catalog…	verificando o catálogo…
 Installed version {}. It shows on the second screen the next time the game starts.	Versão {} instalada. Ela aparece na segunda tela na próxima vez que o jogo iniciar.
 {} is active	{} está ativo
@@ -4542,7 +4542,7 @@ Your save was copied into {} ({}). The old folder {} is kept as it was.	Seu salv
 Needs {} GB of memory	Precisa de {} GB de memória
 Runs best with {} GB of memory or more	Roda melhor com {} GB de memória ou mais
 Add the mod in the game's Mods & Cheats, the build kit makes it run.	Adicione o mod em Mods e trapaças do jogo; o kit de preparação o faz funcionar.
-Dump update {} (title ID {}) and add it, then build again.	Faça o dump da atualização {} (title ID {}) e adicione-a, depois compile de novo.
+Dump update {} (title ID {}) and add it, then build again.	Faça o dump da atualização {} (title ID {}) e adicione-a, depois prepare de novo.
 Show {} older versions	Mostrar {} versões anteriores
 Title ID {} copied.	Title ID {} copiado.
 Up to {} fps	Até {} fps
@@ -4633,7 +4633,7 @@ Allow unsigned build kits {}	Permitir kits de preparação sem assinatura {}
 All {} build kits are on this phone ({}).	Os {} kits de preparação estão neste celular ({}).
 All {} games, {} once	Todos os {} jogos, {} uma vez
 Build kit	Kit de preparação
-Built with {}. Version {} is ready, rebuild to use it.	Compilado com {}. A versão {} está pronta; compile de novo para usá-la.
+Built with {}. Version {} is ready, rebuild to use it.	Preparado com {}. A versão {} está pronta; prepare de novo para usá-la.
 Check now	Verificar agora
 Downloading {}	Baixando {}
 GitHub could not be reached, so nothing more was downloaded. Check the connection, then try again. {}	Não foi possível acessar o GitHub, então nada mais foi baixado. Verifique a conexão e tente de novo. {}
@@ -4642,7 +4642,7 @@ Remove unsigned kits	Remover os kits sem assinatura
 Stop using kit files that are not checked	Parar de usar arquivos de kit não verificados
 Stopped. {} The one that was downloading was not kept.	Parado. {} O que estava sendo baixado não foi mantido.
 Stopping.	Parando.
-The unsigned kits stay on this phone, unused. Games that built with one need a signed kit: rebuild them. A game only an unsigned kit adds is not supported from the next start of the app.	Os kits sem assinatura ficam neste celular, sem uso. Os jogos preparados com um deles precisam de um kit assinado: compile-os de novo. Um jogo que só um kit sem assinatura adiciona deixa de ser suportado a partir do próximo início do app.
+The unsigned kits stay on this phone, unused. Games that built with one need a signed kit: rebuild them. A game only an unsigned kit adds is not supported from the next start of the app.	Os kits sem assinatura ficam neste celular, sem uso. Os jogos preparados com um deles precisam de um kit assinado: prepare-os de novo. Um jogo que só um kit sem assinatura adiciona deixa de ser suportado a partir do próximo início do app.
 There is no Wi-Fi, and Use mobile data is off, so the build kits wait for Wi-Fi. {}	Não há Wi-Fi, e Usar dados móveis está desativado, então os kits de preparação aguardam o Wi-Fi. {}
 This GPU driver draws broken on this phone: the picture and the app's own screens can be striped or blink. {} or another driver works.	Este driver de GPU desenha com defeitos neste celular: a imagem e as telas do próprio app podem ficar listradas ou piscar. {} ou outro driver funciona.
 {} games are in the build queue.	Há {} jogos na fila de preparação.
@@ -4664,11 +4664,11 @@ Build 1 game?	Preparar 1 jogo?
 Build kit {} changes how {} is built. {} Your game files and saves stay as they are.	O kit de preparação {} muda como {} é preparado. {} Seus arquivos do jogo e salvamentos ficam como estão.
 Checking your built games: {} of {}	Verificando seus jogos preparados: {} de {}
 Every game is built and up to date with this app version.{}	Todos os jogos estão preparados e atualizados com esta versão do app.{}
-Import pack is working on {}. Wait for it to finish, then build.	Importar pack está trabalhando em {}. Espere terminar e depois compile.
+Import pack is working on {}. Wait for it to finish, then build.	Importar pack está trabalhando em {}. Espere terminar e depois prepare.
 importing the game	importando o jogo
 in progress	em andamento
 installing the dual-screen companion	instalando o complemento de tela dupla
-It was built with an unsigned build kit, and Allow unsigned build kits is off. Rebuild it with its signed kit, or turn unsigned kits on again in Settings › App › Build kits. Nothing was deleted.	Foi preparado com um kit de preparação sem assinatura, e Permitir kits de preparação sem assinatura está desativado. Compile-o de novo com o kit assinado, ou ative de novo os kits sem assinatura em Configurações › App › Kits de preparação. Nada foi apagado.
+It was built with an unsigned build kit, and Allow unsigned build kits is off. Rebuild it with its signed kit, or turn unsigned kits on again in Settings › App › Build kits. Nothing was deleted.	Foi preparado com um kit de preparação sem assinatura, e Permitir kits de preparação sem assinatura está desativado. Prepare-o de novo com o kit assinado, ou ative de novo os kits sem assinatura em Configurações › App › Kits de preparação. Nada foi apagado.
 Looking in {} folder…	Procurando em {} pasta…
 Looking in {} folders…	Procurando em {} pastas…
 making the game	fazendo o jogo
@@ -4700,13 +4700,13 @@ After the game starts, open {} and pick {}'s session.	Depois que o jogo iniciar,
 After the game starts, open its local play.{} The room stays open while the game runs. If this screen turns off, everyone leaves the room.	Depois que o jogo iniciar, abra o modo local dele.{} A sala fica aberta enquanto o jogo roda. Se esta tela desligar, todas as pessoas saem da sala.
 Couldn't reach the room. {}	Não foi possível acessar a sala. {}
 Everyone in a room needs the same mods and cheats. Turn on the same ones as the host, or turn them off on both devices.	Todas as pessoas numa sala precisam dos mesmos mods e trapaças. Ative os mesmos que o anfitrião, ou desative-os nos dois dispositivos.
-Everyone in a room needs the same version of the game. Import the same update on both devices, then build again.	Todas as pessoas numa sala precisam da mesma versão do jogo. Importe a mesma atualização nos dois dispositivos e depois compile de novo.
+Everyone in a room needs the same version of the game. Import the same update on both devices, then build again.	Todas as pessoas numa sala precisam da mesma versão do jogo. Importe a mesma atualização nos dois dispositivos e depois prepare de novo.
 Open {}'s Play together to join this room.	Abra Jogar juntos de {} para entrar nesta sala.
 Pick {}'s session. Your name in the {} is {}.	Escolha a sessão de {}. Seu nome em {} é {}.
 Play this game with others on the same Wi-Fi. Start it with Play and use the game's own local play, or host or join a room here. Every device plays its own copy with its own save.	Jogue este jogo com outras pessoas no mesmo Wi-Fi. Inicie-o com Jogar e use o modo local do próprio jogo, ou crie uma sala ou entre numa aqui. Cada dispositivo joga a própria cópia com o próprio salvamento.
 Some Wi-Fi networks keep devices apart, often guest and public ones. A phone's hotspot works: one player turns it on and everyone else connects to it.	Algumas redes Wi-Fi separam os dispositivos, muitas vezes as de convidados e as públicas. O ponto de acesso de um celular funciona: uma pessoa o ativa e as outras se conectam a ele.
 When someone hosts {} on this Wi-Fi, their room shows up here.	Quando alguém hospedar {} neste Wi-Fi, a sala aparece aqui.
-Yours is {}. Everyone in a room needs the same version of the game. Import the same update on both devices, then build again.	A sua é {}. Todas as pessoas numa sala precisam da mesma versão do jogo. Importe a mesma atualização nos dois dispositivos e depois compile de novo.
+Yours is {}. Everyone in a room needs the same version of the game. Import the same update on both devices, then build again.	A sua é {}. Todas as pessoas numa sala precisam da mesma versão do jogo. Importe a mesma atualização nos dois dispositivos e depois prepare de novo.
 Building now, started {}	Preparando agora, começou {}
 Ran out of space while {}	Ficou sem espaço enquanto {}
 Running now, started {}	Em execução agora, começou {}
@@ -4757,7 +4757,7 @@ This Mii is among your Miis already.	Este Mii já está entre os seus Miis.
 Name (up to {} characters)	Nome (até {} caracteres)
 Part on the other side	Repartição do outro lado
 You keep it to the version it was made for{}.	Você o mantém na versão para a qual foi feito{}.
-The mod replaces the game's code with a version the app has not tested, so the game may not run correctly with it. It was not built.\nTechnical: the mod's main is build {}, the app's list for this game has {}.	O mod substitui o código do jogo por uma versão que o app não testou, então o jogo pode não funcionar direito com ele. Não foi preparado.\nTécnico: o main do mod é o build {}, a lista do app para este jogo tem {}.
+The mod replaces the game's code with a version the app has not tested, so the game may not run correctly with it. It was not built.\nTechnical: the mod's main is build {}, the app's list for this game has {}.	O mod substitui o código do jogo por uma versão que o app não testou, então o jogo pode não funcionar direito com ele. Não foi preparado.\nTécnico: o main do mod é o build ID {}, a lista do app para este jogo tem {}.
 Building {} with mods	Preparando {} com mods
 Building {} with mods stopped	A preparação de {} com mods parou
 The build with mods stopped because of a problem in the app. Try again from the game's Mods section. If it stops again, share the build log with a bug report.\n{}	A preparação com mods parou por um problema no app. Tente de novo na seção Mods do jogo. Se parar outra vez, compartilhe o log de preparação com um relatório de erro.\n{}
@@ -4769,7 +4769,7 @@ No app here opens web pages. Open {} on another device.	Nenhum app aqui abre pá
 Version {} on game version {} {}	Versão {} na versão do jogo {} {}
 Works on {} with its mod kit	Funciona em {} com o kit de mod
 Needs about {} free; only {} is available.	Precisa de cerca de {} livres; só há {} disponíveis.
-This mod is for another game or another version of this game: its patches are for build {}, and this game's build is {}. Not installed. Use the mod made for this game and version.	Este mod é para outro jogo ou outra versão deste jogo: os patches são para o build {}, e o build deste jogo é {}. Não instalado. Use o mod feito para este jogo e versão.
+This mod is for another game or another version of this game: its patches are for build {}, and this game's build is {}. Not installed. Use the mod made for this game and version.	Este mod é para outro jogo ou outra versão deste jogo: os patches são para o build ID {}, e o build ID deste jogo é {}. Não instalado. Use o mod feito para este jogo e versão.
 Could not copy the zip: {}	Não foi possível copiar o zip: {}
 Could not extract the zip: {}	Não foi possível extrair o zip: {}
 Could not install the mod: {}	Não foi possível instalar o mod: {}
@@ -4820,7 +4820,7 @@ No mods installed	Nenhum mod instalado
 Not made for this version of the game	Não é feito para esta versão do jogo
 The build ended, but {}.	A preparação terminou, mas {}.
 The build with mods must be made again: {}. Until then Play waits for it.	A preparação com mods precisa ser feita de novo: {}. Até lá Jogar espera por ela.
-The game's build cannot be read: {} is missing or has no modules row. Leave this page and open it again; if it still says so, build the game again (its mods are then built by themselves).	Não é possível ler a preparação do jogo: {} está faltando ou não tem a linha de módulos. Saia desta página e abra-a de novo; se continuar assim, compile o jogo de novo (os mods dele são preparados sozinhos depois).
+The game's build cannot be read: {} is missing or has no modules row. Leave this page and open it again; if it still says so, build the game again (its mods are then built by themselves).	Não é possível ler a preparação do jogo: {} está faltando ou não tem a linha de módulos. Saia desta página e abra-a de novo; se continuar assim, prepare o jogo de novo (os mods dele são preparados sozinhos depois).
 To version {}. Until that is done, the mod stays as it is.	Para a versão {}. Até terminar, o mod fica como está.
 {}, number {}	{}, número {}
 {}, number {}, the file has {}	{}, número {}, o arquivo tem {}
@@ -4836,7 +4836,7 @@ Nextendo holds the account back: (no reason)	A Nextendo retém a conta: (sem mot
 {}'s Nextendo account plays online somewhere else right now. Here it works a few minutes after that game ends.	A conta Nextendo de {} está jogando online em outro lugar agora. Aqui ela funciona alguns minutos depois que esse jogo terminar.
 {}'s online pass needs renewing. 3decker-NX renews it while it has internet, then the game can go online.	O passe online de {} precisa ser renovado. O 3decker-NX o renova quando tem internet, e depois o jogo pode ficar online.
 {}'s sign-in to Nextendo ran out.	O login de {} na Nextendo expirou.
-3decker-NX doesn't know this game's build yet. Build it once, then it can go online.	O 3decker-NX ainda não conhece o build deste jogo. Compile-o uma vez e depois ele pode ficar online.
+3decker-NX doesn't know this game's build yet. Build it once, then it can go online.	O 3decker-NX ainda não conhece a versão deste jogo. Prepare-o uma vez e depois ele pode ficar online.
 3decker-NX hasn't read Nextendo's list of games and versions yet. It does with an internet connection.	O 3decker-NX ainda não leu a lista de jogos e versões da Nextendo. Ele faz isso com conexão à internet.
 3decker-NX is blocked on Nextendo	O 3decker-NX está bloqueado na Nextendo
 Accept {} as a friend?	Aceitar {} como amizade?
@@ -4847,7 +4847,7 @@ Nextendo account {}. Who plays is chosen on Home.	Conta Nextendo {}. Quem joga �
 Nextendo account of {}	Conta Nextendo de {}
 Nextendo doesn't know {}'s account anymore.	A Nextendo não reconhece mais a conta de {}.
 Nextendo holds {}'s account back from online play right now. nextendo.network says why.	A Nextendo está retendo a conta de {} do jogo online agora. nextendo.network diz por quê.
-Nextendo plays another version of this game. Import the update, then build the game again.	A Nextendo usa outra versão deste jogo. Importe a atualização e depois compile o jogo de novo.
+Nextendo plays another version of this game. Import the update, then build the game again.	A Nextendo usa outra versão deste jogo. Importe a atualização e depois prepare o jogo de novo.
 Nextendo plays version {}.	A Nextendo usa a versão {}.
 Nextendo plays version {}. {}	A Nextendo usa a versão {}. {}
 Nextendo suspended {}'s account. nextendo.network says more.	A Nextendo suspendeu a conta de {}. nextendo.network dá mais detalhes.
@@ -6960,3 +6960,14 @@ Keeps the game's normal speed. Without it, everything moves twice as fast. Untes
 A game's pack and shaders are kept while it is in your list. Remove game data… shows what it takes first.	O pack e os shaders de um jogo são mantidos enquanto ele está na sua lista. Remover os dados do jogo… mostra antes o que apaga.
 A row's name, a word of what it does or its value. Advanced's switches are found too.	O nome de um ajuste, uma palavra do que ele faz ou o valor dele. Também encontra as opções de Avançado.
 The game did not open. Check that its file is still in its folder, then try again.	O jogo não abriu. Verifique se o arquivo dele ainda está na pasta e tente de novo.
+Open Preparations	Abrir Preparações
+Stop preparing?	Parar a preparação?
+Prepared	Preparado
+Share preparation log	Compartilhar log da preparação
+{} is being prepared now.	{} está sendo preparado agora.
+{} leaves the queue and is not prepared. Its files do not change, and Build adds it again.	{} sai da fila de preparação e não é preparado. Os arquivos dele não mudam, e Preparar o adiciona de novo.
+Preparing {} stops. What it made so far is kept, and the next time goes on from there.	A preparação de {} para. O que foi feito até agora é mantido, e a próxima preparação continua dali.
+It is prepared when the games before it are done.	Ele é preparado quando os jogos antes dele terminarem.
+Preparations shows how far it is.	Preparações mostra o progresso.
+Prepare…	Preparar…
+Prepare again…	Preparar de novo…

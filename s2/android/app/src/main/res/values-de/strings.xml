@@ -1495,7 +1495,7 @@
     <string name="game_mods_none">Keine</string>
     <string name="game_mods_on_of">%1$d von %2$d an</string>
     <string name="game_mods_on">An</string>
-    <string name="game_mods_note">Importiere einen Mod als .zip. Ersatzdateien (romfs/), etwa Text, Texturen oder eine Übersetzung, gelten ab dem nächsten Start. Code-Mods (exefs/ oder .ips-Patches in exefs_patches/) gelten nach „Mit Mods bauen“. Der Dump des Spiels wird nicht verändert. Ein Mod, der Shader-Dateien ersetzt, wird noch nicht unterstützt.</string>
+    <string name="game_mods_note">Importiere einen Mod als .zip. Ersatzdateien (romfs/), etwa Text, Texturen oder eine Übersetzung, gelten ab dem nächsten Start. Code-Mods (exefs/ oder .ips-Patches in exefs_patches/) gelten nach „Mit Mods vorbereiten“. Der Dump des Spiels wird nicht verändert. Ein Mod, der Shader-Dateien ersetzt, wird noch nicht unterstützt.</string>
     <string name="game_mods_title">Mods · %1$s</string>
     <string name="game_mods_import">Mod importieren (.zip)…</string>
     <string name="game_mods_files">%1$d Dateien</string>
@@ -1633,13 +1633,13 @@
     <string name="prepare_name_queued">%1$s wurde zur Warteschlange hinzugefügt</string>
     <string name="prepare_cancel_queued_name">%1$s aus der Warteschlange entfernen?</string>
     <string name="game_fps_locker">Frame-Takt (1.2.1)</string>
-    <string name="mods_build">Mit Mods bauen</string>
+    <string name="mods_build">Mit Mods vorbereiten</string>
     <string name="mods_play">Mit Mods spielen</string>
     <string name="mods_play_normal">Normales Spiel starten</string>
-    <string name="mods_build_first">Erstelle vor dem Spielen einen neuen Build mit den ausgewählten Mods.</string>
+    <string name="mods_build_first">Bereite das Spiel vor dem Spielen mit den ausgewählten Mods erneut vor.</string>
     <string name="mods_no_target">Kein passendes Codemodul für %1$s. Prüfe Modulnamen und Build-ID.</string>
-    <string name="mods_imported">%1$s importiert (%2$d Dateien). Wähle „Mit Mods bauen“, um die Codeänderungen anzuwenden.</string>
-    <string name="mods_busy">Ein Spiel oder Build läuft. Versuche es danach erneut.</string>
+    <string name="mods_imported">%1$s importiert (%2$d Dateien). Wähle „Mit Mods vorbereiten“, um die Codeänderungen anzuwenden.</string>
+    <string name="mods_busy">Ein Spiel läuft oder wird vorbereitet. Versuche es danach erneut.</string>
     <string name="mods_need_pack">Bereite zuerst das normale Spielpaket vor.</string>
     <string name="companion_title">Begleitansicht</string>
     <string name="companion_import">Begleitpaket importieren…</string>

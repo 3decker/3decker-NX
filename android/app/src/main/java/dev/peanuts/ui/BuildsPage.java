@@ -324,7 +324,7 @@ public final class BuildsPage {
         col.addView(name);
         BuildQueue.Item it = n.mods ? null : q.get(n.id);
         String place = it == null ? "" : q.placeText(it);
-        String sub = n.mods ? "Made in Mods & Cheats, apart from the game's own build" : (place.isEmpty() ? "Building" : place) + (n.companion ? ", the companion installs after it" : "");
+        String sub = n.mods ? "Made in Mods & Cheats, apart from the game's own build" : (place.isEmpty() ? "Preparing" : place) + (n.companion ? ", the companion installs after it" : "");
         col.addView(PUi.small(a, sub));
         top.addView(col, PUi.weight());
         card.addView(top);
@@ -434,7 +434,7 @@ public final class BuildsPage {
     }
 
     private static void stopAsk(Activity a, BuildSteps.Now n) {
-        PUi.confirmDanger(a, "Stop the build?", "The build of " + n.name + " stops. What it made so far is kept, and the next build goes on from there.", "Stop", () -> {
+        PUi.confirmDanger(a, "Stop preparing?", "Preparing " + n.name + " stops. What it made so far is kept, and the next time goes on from there.", "Stop", () -> {
             Haptics.play(a.getWindow().getDecorView(), Haptics.Word.CLICK);
             if (n.mods) ModBuildPipeline.cancel(a); else BuildPipeline.cancel(a);
         });
@@ -581,10 +581,10 @@ public final class BuildsPage {
     }
 
     private static void removeAsk(Activity a, BuildQueue.Item i) {
-        PUi.confirmDanger(a, "Remove from the queue?", i.name() + " leaves the build queue and is not built. Its files do not change, and Build adds it again.", "Remove", () -> {
+        PUi.confirmDanger(a, "Remove from the queue?", i.name() + " leaves the queue and is not prepared. Its files do not change, and Build adds it again.", "Remove", () -> {
             boolean ok = BuildPipeline.remove(a, i.id);
             Haptics.play(a.getWindow().getDecorView(), ok ? Haptics.Word.CLICK : Haptics.Word.REJECT);
-            if (!ok) Toasts.makeText(a, i.name() + " is being built now.", Toast.LENGTH_LONG).show();
+            if (!ok) Toasts.makeText(a, i.name() + " is being prepared now.", Toast.LENGTH_LONG).show();
         });
     }
 
@@ -796,7 +796,7 @@ public final class BuildsPage {
         LinearLayout quiet = PUi.row(a);
         quiet.setGravity(Gravity.CENTER_VERTICAL);
         List<View> q = new ArrayList<>();
-        q.add(PUi.button(a, "Share build log", PUi.Kind.QUIET, Haptics.on(Haptics.Word.TICK, v -> BuildLogUi.shareLog(a, r.titleId, r.name(), null, null))));
+        q.add(PUi.button(a, "Share preparation log", PUi.Kind.QUIET, Haptics.on(Haptics.Word.TICK, v -> BuildLogUi.shareLog(a, r.titleId, r.name(), null, null))));
         boolean pageThere = false;   // a main button opens the game page already
         for (View m : main) if (m instanceof TextView && "Open the game page".contentEquals(((TextView) m).getText())) pageThere = true;
         if (!inArea && t != null && !pageThere) q.add(PUi.button(a, "Game page", PUi.Kind.QUIET, Haptics.on(Haptics.Word.CLICK, v -> GameSheet.open(a, r.titleId))));

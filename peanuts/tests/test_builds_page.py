@@ -95,10 +95,10 @@ class Wiring(unittest.TestCase):
         lib = read(UI / 'Library.java')
         self.assertIn('if (k.building) { k.tap = () -> BuildsPage.open(a, r.id());', lib, 'a cover that builds, waits or stopped: Builds')
         self.assertIn('GameSheet.open(a, t.titleId);', lib, "a game without a build: its page's Build area")
-        self.assertIn('left = PUi.button(a, "Open Builds", PUi.Kind.TONAL', lib, "Home's build card opens Builds")
+        self.assertIn('left = PUi.button(a, "Open Preparations", PUi.Kind.TONAL', lib, "Home's build card opens Builds")
         self.assertNotIn('full.add(queueCard(waiting));', lib, "Up next is the Builds page's")
         self.assertIn('i.open = () -> BuildsPage.open(a, titleId);', lib, "the bottom screen's A")
-        self.assertIn('keyButton(c, "A", "Open Builds"', read(UI / 'BottomPanel.java'))
+        self.assertIn('keyButton(c, "A", "Open Preparations"', read(UI / 'BottomPanel.java'))
         svc = read(BUILD / 'BuildService.java')
         self.assertEqual(svc.count('b.setContentIntent(openBuilds('), 4, "every build notification opens Builds")
         # each tab its own PendingIntent: extras do not tell them apart, so one request code let the newest notification's tab win for all
@@ -128,7 +128,7 @@ class Wiring(unittest.TestCase):
     def test_builds_page(self):
         page = read(UI / 'BuildsPage.java')
         for words in ('"Now", "History"', '"Up next"', '"Build next"', '"Move up"', '"Move down"', '"Remove from queue"', '"Build all…"', '"Stop all"',
-                      '"Share build log"', '"Dismiss"', '"Resume"', '"Free up space"', '"Retry"', '"Import again with DLC"', '"Try anyway"', '"Go on anyway"'):
+                      '"Share preparation log"', '"Dismiss"', '"Resume"', '"Free up space"', '"Retry"', '"Import again with DLC"', '"Try anyway"', '"Go on anyway"'):
             self.assertIn(words, page, words)
         self.assertIn('android.R.attr.progressBarStyleSmall', page, 'the step that runs turns (no hourglass)')
         self.assertIn('else if (s == n.stage) t.setText(n.stagePercent >= 0 ? n.stagePercent + " %" : "");', page, 'its own percent beside it')

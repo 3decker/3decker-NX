@@ -201,7 +201,7 @@ Mods tab	Tab mod
 App update	Pembaruan aplikasi
 Changelog	Catatan perubahan
 Beta updates	Update beta
-Build kits	Build kit
+Build kits	Kit persiapan
 Mod kits	Mod kit
 Smooth Experience	Smooth Experience
 Start screen	Layar awal
@@ -246,7 +246,7 @@ Choose firmware…	Pilih firmware…
 Firmware needed	Perlu firmware
 Make your own Miis for games	Buat Mii sendiri untuk game
 Cheats and mods in the quick menu	Cheat dan mod di menu cepat
-Allow build kit downloads	Izinkan unduh build kit
+Allow build kit downloads	Izinkan unduh kit persiapan
 Use mobile data	Pakai data seluler
 Also offer a new version on its first day, before it is a full release	Tawarkan juga versi baru di hari pertamanya, sebelum jadi rilis penuh
 Delete original dumps of games already built	Hapus dump asli game yang sudah disiapkan
@@ -738,14 +738,14 @@ It holds no cheat ([Name] followed by code lines).	Tidak ada cheat di dalamnya (
 It is not a text file.	Ini bukan file teks.
 Not a cheats export: no cheat file and no toggles.json.	Bukan ekspor cheat: tidak ada file cheat dan tidak ada toggles.json.
 This game's build ID is not known yet: Prepare the game first.	ID build game ini belum diketahui: Siapkan gamenya dulu.
-Atmosphère-format cheats for this game's build: a .txt, a .zip or a folder	Cheat format Atmosphère untuk build game ini: .txt, .zip, atau folder
+Atmosphère-format cheats for this game's build: a .txt, a .zip or a folder	Cheat format Atmosphère untuk versi game ini: .txt, .zip, atau folder
 Import cheat folder…	Impor folder cheat…
 It could not be changed. Its files are as they were.	Tidak bisa diubah. File-filenya tetap seperti sebelumnya.
 It could not be kept in the app's storage. Free some space and import it again.	Tidak bisa disimpan di penyimpanan aplikasi. Kosongkan ruang lalu impor lagi.
 It is a mod (it has romfs or exefs folders). Install it with Install mod… in the Mods section below.	Ini sebuah mod (ada folder romfs atau exefs). Pasang dengan Pasang mod… di bagian Mod di bawah.
 Its cheats leave the in-game panel from the next start, and its files are deleted from this device. The game and its saves are not changed.	Cheat-nya keluar dari panel dalam game mulai start berikutnya, dan file-nya dihapus dari perangkat ini. Game dan simpanannya tidak diubah.
 None imported yet	Belum ada yang diimpor
-None of its cheats are for this game's build: they start to work when the game is that version.	Tidak ada cheat-nya yang untuk build game ini: baru berfungsi kalau game ada di versi itu.
+None of its cheats are for this game's build: they start to work when the game is that version.	Tidak ada cheat-nya yang untuk versi game ini: baru berfungsi kalau game ada di versi itu.
 The game's own	Milik game sendiri
 There is no cheat file in it ([Name] followed by code lines).	Tidak ada file cheat di dalamnya ([Name] diikuti baris kode).
 Its cheats leave the in-game panel from the next start. The game's own file stays.	Cheat-nya keluar dari panel dalam game mulai start berikutnya. File milik game sendiri tetap ada.
@@ -1354,7 +1354,7 @@ Game code extracted (direct)	Kode game diekstrak (langsung)
 Game files imported	File game diimpor
 Game files ready	File game siap
 Game files ready (direct)	File game siap (langsung)
-Getting the build kit	Mengambil build kit
+Getting the build kit	Mengambil kit persiapan
 Installing the dual-screen companion	Memasang companion dua layar
 Loading keys	Memuat key
 Looking up the dual-screen companion	Mencari companion dua layar
@@ -1381,24 +1381,24 @@ Some of its shaders	Sebagian shader-nya
 Importing the game files	Mengimpor file game
 Reading the game files	Membaca file game
 The compressed game file	File game terkompresi
-Allow unsigned build kits is off, so the kit was not used.	Izinkan build kit tanpa tanda tangan mati, jadi kit tidak dipakai.
-Allow unsigned build kits off in Settings › App › Build kits, then build it again.	Izinkan build kit tanpa tanda tangan mati di Pengaturan › Aplikasi › Build kit, lalu siapkan lagi.
+Allow unsigned build kits is off, so the kit was not used.	Izinkan kit persiapan tanpa tanda tangan mati, jadi kit tidak dipakai.
+Allow unsigned build kits off in Settings › App › Build kits, then build it again.	Izinkan kit persiapan tanpa tanda tangan mati di Pengaturan › Aplikasi › Kit persiapan, lalu siapkan lagi.
 Connect and tap Try again, or use a kit file.	Sambungkan internet lalu ketuk Coba lagi, atau pakai file kit.
 GitHub is busy	GitHub sedang sibuk
-GitHub is busy, so the build kit was not downloaded. Nothing was changed. Try again in a few minutes.	GitHub sibuk, jadi build kit tidak diunduh. Tidak ada yang diubah. Coba lagi beberapa menit lagi.
+GitHub is busy, so the build kit was not downloaded. Nothing was changed. Try again in a few minutes.	GitHub sibuk, jadi kit persiapan tidak diunduh. Tidak ada yang diubah. Coba lagi beberapa menit lagi.
 It could not be downloaded	Tidak bisa diunduh
 Needs a signed kit	Perlu kit bertanda tangan
-Nothing is downloaded until you allow it, so nothing was started. Tap Allow build kit downloads, or use a kit file.	Tidak ada yang diunduh sampai kamu mengizinkan, jadi tidak ada yang dimulai. Ketuk Izinkan unduh build kit, atau pakai file kit.
+Nothing is downloaded until you allow it, so nothing was started. Tap Allow build kit downloads, or use a kit file.	Tidak ada yang diunduh sampai kamu mengizinkan, jadi tidak ada yang dimulai. Ketuk Izinkan unduh kit persiapan, atau pakai file kit.
 Rebuild code	Siapkan ulang kode
 Rebuild code rewrites its code and keeps its shaders.	Siapkan ulang kode menulis ulang kodenya dan menyimpan shader-nya.
 Rebuild now	Siapkan ulang sekarang
 Rebuild now keeps what did not change.	Siapkan ulang sekarang menyimpan yang tidak berubah.
-The build kit for this game is not on this phone. Build the game again, so it is downloaded.	Build kit untuk game ini tidak ada di HP ini. Siapkan game lagi supaya diunduh.
+The build kit for this game is not on this phone. Build the game again, so it is downloaded.	Kit persiapan untuk game ini tidak ada di HP ini. Siapkan game lagi supaya diunduh.
 There is no internet now	Sekarang tidak ada internet
 This file is not a kit this app knows, so it was not used.	File ini bukan kit yang dikenal aplikasi, jadi tidak dipakai.
 This file is not a mod kit this app knows, so it was not used. Download it from the kits release page, or connect once so the app can check newer kits.	File ini bukan mod kit yang dikenal aplikasi, jadi tidak dipakai. Unduh dari halaman rilis kit, atau sambungkan internet sekali supaya aplikasi bisa mengecek kit yang lebih baru.
-This unsigned build kit changed since you were asked, so it was not used.	Build kit tanpa tanda tangan ini berubah sejak kamu ditanya, jadi tidak dipakai.
-This unsigned build kit is no longer here. Pick the file again.	Build kit tanpa tanda tangan ini sudah tidak ada. Pilih file-nya lagi.
+This unsigned build kit changed since you were asked, so it was not used.	Kit persiapan tanpa tanda tangan ini berubah sejak kamu ditanya, jadi tidak dipakai.
+This unsigned build kit is no longer here. Pick the file again.	Kit persiapan tanpa tanda tangan ini sudah tidak ada. Pilih file-nya lagi.
 Unsigned kit	Kit tanpa tanda tangan
 Update shaders makes its shaders again and keeps its code.	Perbarui shader membuat ulang shader-nya dan menyimpan kodenya.
 Android did not let the build with mods start. Try again.	Android tidak mengizinkan persiapan dengan mod dimulai. Coba lagi.
@@ -1922,8 +1922,8 @@ Add cheats	Tambah cheat
 Add cheats or mods	Tambah cheat atau mod
 Added already	Sudah ditambahkan
 Build the game first	Siapkan game dulu
-Cheats are made for one build of the game, and this game's build is not known yet. Prepare the game, then add them.	Cheat dibuat untuk satu build game, dan build game ini belum diketahui. Siapkan gamenya, lalu tambahkan.
-Cheats only work on the exact build they were made for.	Cheat hanya jalan di build yang persis untuk dibuatnya.
+Cheats are made for one build of the game, and this game's build is not known yet. Prepare the game, then add them.	Cheat dibuat untuk satu versi game, dan versi game ini belum diketahui. Siapkan gamenya, lalu tambahkan.
+Cheats only work on the exact build they were made for.	Cheat hanya jalan di versi yang persis untuk dibuatnya.
 Cheats or a mod for this game: from this device, or downloaded from the community databases and GameBanana.	Cheat atau mod untuk game ini: dari perangkat ini, atau diunduh dari database komunitas dan GameBanana.
 Keep them anyway	Tetap simpan
 Kept for another version.	Disimpan untuk versi lain.
@@ -1956,9 +1956,9 @@ Add	Tambah
 Add cheats or mods from this device	Tambah cheat atau mod dari perangkat ini
 Added earlier	Ditambahkan sebelumnya
 All cheats are off.	Semua cheat mati.
-Build the game first: cheats are made for one build of it	Siapkan game dulu: cheat dibuat untuk satu build game
+Build the game first: cheats are made for one build of it	Siapkan game dulu: cheat dibuat untuk satu versi game
 Cheats and mods from this device	Cheat dan mod dari perangkat ini
-Cheats are made for one build of the game, and this game's build is not known yet. Prepare the game, then add its cheats.	Cheat dibuat untuk satu build game, dan build game ini belum diketahui. Siapkan gamenya, lalu tambah cheat-nya.
+Cheats are made for one build of the game, and this game's build is not known yet. Prepare the game, then add its cheats.	Cheat dibuat untuk satu versi game, dan versi game ini belum diketahui. Siapkan gamenya, lalu tambah cheat-nya.
 For another version	Untuk versi lain
 From a mod	Dari sebuah mod
 From your file	Dari file kamu
@@ -2540,12 +2540,12 @@ Where the game's files, its pack and its saves are.	Letak file game, paket, dan 
 Whether the companion shows on the second screen while the game runs.	Apakah companion tampil di layar kedua saat game berjalan.
 Which button of your controller presses which Switch button, for this game. Default follows Settings.	Tombol controller mana menekan tombol Switch mana, untuk game ini. Default mengikuti Pengaturan.
 Which game Play starts: the Switch game or its Switch 2 Edition. Both use one save.	Game mana yang dijalankan Main: game Switch atau Switch 2 Edition-nya. Keduanya memakai satu simpanan.
-Built with an unsigned build kit: needs a signed kit	Disiapkan dengan build kit tanpa tanda tangan: perlu kit bertanda tangan
+Built with an unsigned build kit: needs a signed kit	Disiapkan dengan kit persiapan tanpa tanda tangan: perlu kit bertanda tangan
 Import pack, home screen shortcut	Impor paket, pintasan layar utama
 Recommended	Disarankan
 Search every switch; ...	Cari semua sakelar; ...
 Starts the game's Switch 2 Edition with what is set on this page.	Memulai Switch 2 Edition game dengan yang diatur di halaman ini.
-Unsigned build kit, not checked by the project	Build kit tanpa tanda tangan, tidak dicek proyek
+Unsigned build kit, not checked by the project	Kit persiapan tanpa tanda tangan, tidak dicek proyek
 Choose a picture…	Pilih gambar…
 Fetch from the frontend again	Ambil lagi dari frontend
 From the game	Dari game
@@ -2601,24 +2601,24 @@ Not played	Belum dimainkan
 Played today	Dimainkan hari ini
 Played yesterday	Dimainkan kemarin
 Row	Baris
-Build kit checked. Builds of this game use it.	Build kit sudah dicek. Persiapan game ini memakainya.
+Build kit checked. Builds of this game use it.	Kit persiapan sudah dicek. Persiapan game ini memakainya.
 Kit file not used	File kit tidak dipakai
 This file could not be opened.	File ini tidak bisa dibuka.
 This file could not be read.	File ini tidak bisa dibaca.
-Unsigned build kit used. You said yes to this file before.	Build kit tanpa tanda tangan dipakai. Kamu sudah mengiyakan file ini sebelumnya.
-Use an unsigned build kit?	Pakai build kit tanpa tanda tangan?
+Unsigned build kit used. You said yes to this file before.	Kit persiapan tanpa tanda tangan dipakai. Kamu sudah mengiyakan file ini sebelumnya.
+Use an unsigned build kit?	Pakai kit persiapan tanpa tanda tangan?
 Use this kit	Pakai kit ini
-Allow unsigned build kits	Izinkan build kit tanpa tanda tangan
-Allow unsigned build kits?	Izinkan build kit tanpa tanda tangan?
-Built with an unsigned kit. Allow unsigned build kits is off: rebuild with a signed kit	Disiapkan dengan kit tanpa tanda tangan. Izinkan build kit tanpa tanda tangan mati: siapkan ulang dengan kit bertanda tangan
+Allow unsigned build kits	Izinkan kit persiapan tanpa tanda tangan
+Allow unsigned build kits?	Izinkan kit persiapan tanpa tanda tangan?
+Built with an unsigned kit. Allow unsigned build kits is off: rebuild with a signed kit	Disiapkan dengan kit tanpa tanda tangan. Izinkan kit persiapan tanpa tanda tangan mati: siapkan ulang dengan kit bertanda tangan
 Changed	Berubah
 Checked. There is a newer mod kit. The game's Mods & Cheats shows it.	Sudah dicek. Ada mod kit baru. Mod & Cheat milik game menampilkannya.
 Checked. There is no newer mod kit.	Sudah dicek. Tidak ada mod kit baru.
-Checking which build kits are missing.	Mengecek build kit mana yang kurang.
-Download build kits	Unduh build kit
-Download build kits is off, so nothing is downloaded.	Unduh build kit mati, jadi tidak ada yang diunduh.
+Checking which build kits are missing.	Mengecek kit persiapan mana yang kurang.
+Download build kits	Unduh kit persiapan
+Download build kits is off, so nothing is downloaded.	Unduh kit persiapan mati, jadi tidak ada yang diunduh.
 Download mod kits	Unduh mod kit
-Downloading build kits	Mengunduh build kit
+Downloading build kits	Mengunduh kit persiapan
 Each game's kit when you build it	Kit tiap game saat kamu menyiapkannya
 Fixed	Diperbaiki
 For all games	Untuk semua game
@@ -2629,21 +2629,21 @@ Games that build with one take their signed kit again. A game only an unsigned k
 Go on	Lanjut
 Mod kits, which convert a whole mod such as CTGP Deluxe, are checked with them.	Mod kit, yang mengonversi mod utuh seperti CTGP Deluxe, dicek bersamanya.
 Newer ones are downloaded on Wi-Fi	Yang lebih baru diunduh lewat Wi-Fi
-No history for this game's build kit yet.	Belum ada riwayat untuk build kit game ini.
+No history for this game's build kit yet.	Belum ada riwayat untuk kit persiapan game ini.
 No longer in it	Sudah tidak ada di dalamnya
-None of your games has a build kit to download yet.	Belum ada game kamu yang punya build kit untuk diunduh.
+None of your games has a build kit to download yet.	Belum ada game kamu yang punya kit persiapan untuk diunduh.
 Not checked, your own file	Tidak dicek, file milikmu
 Not in it	Tidak ada di dalamnya
-Nothing is downloaded until you turn on Download build kits.	Tidak ada yang diunduh sampai kamu mengaktifkan Unduh build kit.
+Nothing is downloaded until you turn on Download build kits.	Tidak ada yang diunduh sampai kamu mengaktifkan Unduh kit persiapan.
 Only when I build	Hanya saat menyiapkan
 Remove unsigned kits?	Hapus kit tanpa tanda tangan?
 The games in your library, kept up to date	Game di koleksimu, dijaga tetap terbaru
 The list of mod kits could not be downloaded. The mod kits on this device stay as they are.	Daftar mod kit tidak bisa diunduh. Mod kit di perangkat ini tetap seperti semula.
-Unsigned build kits off	Build kit tanpa tanda tangan mati
+Unsigned build kits off	Kit persiapan tanpa tanda tangan mati
 Unsigned kit, not checked by the project	Kit tanpa tanda tangan, tidak dicek proyek
 Use mobile data this time	Pakai data seluler kali ini
 Wait for Wi-Fi	Tunggu Wi-Fi
-What's new in the build kit	Yang baru di build kit
+What's new in the build kit	Yang baru di kit persiapan
 Everything in one place over the game.	Semua di satu tempat di atas game.
 For two screens	Untuk dua layar
 How should the in-game menus look?	Bagaimana tampilan menu dalam game?
@@ -2974,7 +2974,7 @@ Your games are set up	Game kamu sudah siap
 Your games show on Home now. Anything here can be changed later in Settings.	Game kamu sekarang tampil di Beranda. Semua di sini bisa diubah nanti di Pengaturan.
 Your own Switch games, built for this device. Four short steps: file access, your keys, your firmware, your games.	Game Switch milikmu sendiri, disiapkan untuk perangkat ini. Empat langkah singkat: akses file, key, firmware, dan game.
 Ask me when I build	Tanya saat aku menyiapkan
-Downloads run on Wi-Fi only. You can change it in Settings › App › Build kits.	Unduhan hanya lewat Wi-Fi. Bisa diubah di Pengaturan › Aplikasi › Build kit.
+Downloads run on Wi-Fi only. You can change it in Settings › App › Build kits.	Unduhan hanya lewat Wi-Fi. Bisa diubah di Pengaturan › Aplikasi › Kit persiapan.
 Your built game plays	Game yang sudah disiapkan bisa dimainkan
 Your games stay as they are	Game kamu tetap seperti semula
 The game stopped	Game berhenti
@@ -3456,8 +3456,8 @@ Could not read that folder: {}	Folder itu tidak bisa dibaca: {}
 Switch to Handheld	Ganti ke Handheld
 about {} s left	sekitar {} dtk lagi
 about {} min left	sekitar {} mnt lagi
-and {} other build	dan {} build lain
-and {} other builds	dan {} build lain
+and {} other build	dan {} lainnya
+and {} other builds	dan {} lainnya
 {} build without a version name	{} build tanpa nama versi
 {} builds without a version name	{} build tanpa nama versi
 This is a Switch 1 game. Add it under Consoles › Switch 1: that side runs Switch 1 games, 32-bit ones too.	Ini game Switch 1. Tambahkan di Konsol › Switch 1: di sana game Switch 1 berjalan, termasuk yang 32-bit.
@@ -4204,8 +4204,8 @@ This app version does not include this game.	Versi aplikasi ini tidak menyertaka
 This app supports version {} of the game. Add that version and prepare the game again. The pack is for {} ({}), a version this app has not been tested with.	Aplikasi ini mendukung versi {} game. Tambahkan versi itu dan siapkan game lagi. Paketnya untuk {} ({}), versi yang belum diuji dengan aplikasi ini.
 The pack is for {} {}, but the game .nup has no {}. Pick the dump that has that update, or Prepare again from this one.	Paketnya untuk {} {}, tapi .nup game tidak punya {}. Pilih dump yang punya update itu, atau Siapkan ulang dari yang ini.
 The pack is for {} {}, but the game folder has no {}. Pick the dump that has that update, or Prepare again from this one.	Paketnya untuk {} {}, tapi folder game tidak punya {}. Pilih dump yang punya update itu, atau Siapkan ulang dari yang ini.
-The pack was made from another build of {} ({} {}…) than the one in the game .nup ({}…, {}). Its code would crash with this game: Prepare again rewrites the game's code from this dump (a few minutes; shaders are kept).\n\nBuild IDs that differ: {}	Paket dibuat dari build {} yang lain ({} {}…) daripada yang di .nup game ({}…, {}). Kodenya akan crash dengan game ini: Siapkan ulang menulis ulang kode game dari dump ini (beberapa menit; shader disimpan).\n\nID build yang berbeda: {}
-The pack was made from another build of {} ({} {}…) than the one in the game folder ({}…, {}). Its code would crash with this game: Prepare again rewrites the game's code from this dump (a few minutes; shaders are kept).\n\nBuild IDs that differ: {}	Paket dibuat dari build {} yang lain ({} {}…) daripada yang di folder game ({}…, {}). Kodenya akan crash dengan game ini: Siapkan ulang menulis ulang kode game dari dump ini (beberapa menit; shader disimpan).\n\nID build yang berbeda: {}
+The pack was made from another build of {} ({} {}…) than the one in the game .nup ({}…, {}). Its code would crash with this game: Prepare again rewrites the game's code from this dump (a few minutes; shaders are kept).\n\nBuild IDs that differ: {}	Paket dibuat dari versi {} yang lain ({} {}…) daripada yang di .nup game ({}…, {}). Kodenya akan crash dengan game ini: Siapkan ulang menulis ulang kode game dari dump ini (beberapa menit; shader disimpan).\n\nID build yang berbeda: {}
+The pack was made from another build of {} ({} {}…) than the one in the game folder ({}…, {}). Its code would crash with this game: Prepare again rewrites the game's code from this dump (a few minutes; shaders are kept).\n\nBuild IDs that differ: {}	Paket dibuat dari versi {} yang lain ({} {}…) daripada yang di folder game ({}…, {}). Kodenya akan crash dengan game ini: Siapkan ulang menulis ulang kode game dari dump ini (beberapa menit; shader disimpan).\n\nID build yang berbeda: {}
 Ended by signal {}.	Diakhiri sinyal {}.
 Error	Error
 Android did not say: {}	Android tidak menyebutkan: {}
@@ -4225,8 +4225,8 @@ The app ended {} times while building {}, so the queue went on without it. Its b
 Invalid DLC file: {}. Remove it from the added DLC list and choose an NSP, NSZ, XCI or XCZ file.	File DLC tidak valid: {}. Hapus dari daftar DLC tambahan dan pilih file NSP, NSZ, XCI, atau XCZ.
 Extracting game code ({})	Mengekstrak kode game ({})
 Game files imported earlier	File game sudah diimpor sebelumnya
-Getting {} build kits, {}	Mengambil {} build kit, {}
-Getting the build kit, {} of {}	Mengambil build kit, {} dari {}
+Getting {} build kits, {}	Mengambil {} kit persiapan, {}
+Getting the build kit, {} of {}	Mengambil kit persiapan, {} dari {}
 The app crashed while importing {}'s game files, so the queue went on without it. What the import wrote was deleted. {}	Aplikasi crash saat mengimpor file game {}, jadi antrean lanjut tanpanya. Yang ditulis impor dihapus. {}
 The build stopped because of a problem in the app. {}	Persiapan berhenti karena masalah di aplikasi. {}
 The import of {} made no progress for {} and did not stop, so the app ended it and the queue went on. {}	Impor {} tidak ada kemajuan selama {} dan tidak berhenti, jadi aplikasi mengakhirinya dan antrean lanjut. {}
@@ -4267,13 +4267,13 @@ The {} has them under the title ID {}, not this game's. Nothing was added.	{} pu
 The cheats could not be kept in the app's storage ({} was). Free some space and add them again.	Cheat tidak bisa disimpan di penyimpanan aplikasi ({} bisa). Kosongkan ruang dan tambahkan lagi.
 The cheats could not be kept in the app's storage. Free some space and add them again.	Cheat tidak bisa disimpan di penyimpanan aplikasi. Kosongkan ruang dan tambahkan lagi.
 It does not say which build of the game it is for: name it <build ID>.txt (as Atmosphère cheat files are named) or start it with a line "build <build ID>".	Tidak menyebut untuk build game yang mana: beri nama <build ID>.txt (seperti penamaan file cheat Atmosphère) atau awali dengan baris "build <build ID>".
-It is for build {}; this game is build {}. Cheats of another build write the wrong places, so it was not imported.	Ini untuk build {}; game ini build {}. Cheat dari build lain menulis di tempat yang salah, jadi tidak diimpor.
+It is for build {}; this game is build {}. Cheats of another build write the wrong places, so it was not imported.	Ini untuk build ID {}; game ini build ID {}. Cheat dari versi lain menulis di tempat yang salah, jadi tidak diimpor.
 It is larger than {} KB: not a cheat file.	Lebih besar dari {} KB: bukan file cheat.
 Imported already: {}.	Sudah diimpor: {}.
 It does not say which build of the game it is for: name it <build ID>.txt (as Atmosphère cheat files are named) or start it with a line "build <build ID>". This game is build {}.	Tidak menyebut untuk build game yang mana: beri nama <build ID>.txt (seperti penamaan file cheat Atmosphère) atau awali dengan baris "build <build ID>". Game ini build {}.
 It is for another game ({}), not {}.	Ini untuk game lain ({}), bukan {}.
 {} of {} on	{} dari {} aktif
-Add a zip, a text file or a folder with cheats for {} (build {}), or download them.	Tambah zip, file teks, atau folder berisi cheat untuk {} (build {}), atau unduh.
+Add a zip, a text file or a folder with cheats for {} (build {}), or download them.	Tambah zip, file teks, atau folder berisi cheat untuk {} (build ID {}), atau unduh.
 Cheats for {}	Cheat untuk {}
 Could not remove {}.	{} tidak bisa dihapus.
 Could not turn {} off. Its files are as they were.	{} tidak bisa dimatikan. File-nya tetap seperti semula.
@@ -4365,8 +4365,8 @@ Turnip runs the most games on Adreno {}; Qualcomm's own 7xx drivers get some dyn
 GitHub's answer could not be read: {}	Jawaban GitHub tidak bisa dibaca: {}
 Reading the releases of {}…	Membaca rilis {}…
 {} (add-on {})	{} (add-on {})
-{} (direct), a build this app supports	{} (langsung), build yang didukung aplikasi ini
-a build this app supports	build yang didukung aplikasi ini
+{} (direct), a build this app supports	{} (langsung), versi yang didukung aplikasi ini
+a build this app supports	versi yang didukung aplikasi ini
 Missing source file(s) referenced by {}/{}: {}	File sumber yang dirujuk {}/{} hilang: {}
 No DLC	Tanpa DLC
 no game code of its own	tanpa kode game sendiri
@@ -4379,9 +4379,9 @@ The game files hold {}.\n{}	File game berisi {}.\n{}
 There is no game code in {}. Make it again from the game and its update.	Tidak ada kode game di {}. Buat lagi dari game dan update-nya.
 These game files hold {} this app has not been tested with. It is tested with {}. Dump that version, or use Try anyway, but the game may not start or may crash.	File game ini berisi {} yang belum diuji dengan aplikasi ini. Diuji dengan {}. Dump versi itu, atau pakai Tetap coba, tapi game mungkin tidak mulai atau crash.
 version {}, {}	versi {}, {}
-version {}, {}, a build this app supports	versi {}, {}, build yang didukung aplikasi ini
-version {}, a build this app supports	versi {}, build yang didukung aplikasi ini
-version {}, a build this app supports, a whole game (packed from an update dump)	versi {}, build yang didukung aplikasi ini, game utuh (dikemas dari dump update)
+version {}, {}, a build this app supports	versi {}, {}, versi yang didukung aplikasi ini
+version {}, a build this app supports	versi {}, versi yang didukung aplikasi ini
+version {}, a build this app supports, a whole game (packed from an update dump)	versi {}, versi yang didukung aplikasi ini, game utuh (dikemas dari dump update)
 version {}, a whole game (packed from an update dump)	versi {}, game utuh (dikemas dari dump update)
 No app can open {}	Tidak ada aplikasi yang bisa membuka {}
 Add {}'s game file to your game folder, then import the pack from its sheet.	Tambahkan file game {} ke folder game kamu, lalu impor paket dari halamannya.
@@ -4430,14 +4430,14 @@ Your save could not be copied into {} ({}). This start plays it where it is, {}.
 Your save was copied into {} ({}). The old folder {} is kept as it was.	Simpananmu disalin ke {} ({}). Folder lama {} disimpan apa adanya.
 Needs {} GB of memory	Perlu memori {} GB
 Runs best with {} GB of memory or more	Paling baik dengan memori {} GB atau lebih
-Add the mod in the game's Mods & Cheats, the build kit makes it run.	Tambah mod di Mod & Cheat game, build kit membuatnya jalan.
+Add the mod in the game's Mods & Cheats, the build kit makes it run.	Tambah mod di Mod & Cheat game, kit persiapan membuatnya jalan.
 Dump update {} (title ID {}) and add it, then build again.	Dump update {} (ID judul {}) dan tambahkan, lalu siapkan lagi.
 Show {} older versions	Tampilkan {} versi lama
 Title ID {} copied.	ID judul {} disalin.
 Up to {} fps	Sampai {} fps
 Copying {}: {} of {} GiB ({} %)\n{}\n\nKeep the app open. The copy goes to the app's own storage, so it needs no All files access.	Menyalin {}: {} dari {} GiB ({} %)\n{}\n\nBiarkan aplikasi terbuka. Salinan masuk ke penyimpanan aplikasi sendiri, jadi tidak perlu akses Semua file.
-What's new in the build kit. {}	Yang baru di build kit. {}
-What's new in the build kit. {}. {}	Yang baru di build kit. {}. {}
+What's new in the build kit. {}	Yang baru di kit persiapan. {}
+What's new in the build kit. {}. {}	Yang baru di kit persiapan. {}. {}
 No banner for this game in your frontend yet.	Belum ada banner untuk game ini di frontend kamu.
 No cover for this game in your frontend yet.	Belum ada sampul untuk game ini di frontend kamu.
 {} · needs Prepare again	{} · perlu Siapkan ulang
@@ -4513,28 +4513,28 @@ While you play	Saat kamu main
 Size {} %	Ukuran {} %
 SoC temperature (hottest CPU / GPU zone)	Suhu SoC (zona CPU / GPU terpanas)
 Mod kit {} checked. The game's Mods & Cheats offers it for the mod.	Mod kit {} sudah dicek. Mod & Cheat game menawarkannya untuk mod.
-No release names this build kit, so the app could not check where it comes from. It holds no code and only changes the game's tables, so builds of the game use it, and their card and log say so. Settings › App › Build kits stops using it.	Tidak ada rilis yang menyebut build kit ini, jadi aplikasi tidak bisa mengecek asalnya. Tidak berisi kode dan hanya mengubah tabel game, jadi persiapan game memakainya, dan kartu serta lognya menyebutkannya. Pengaturan › Aplikasi › Build kit menghentikan pemakaiannya.
-Unsigned build kit used. Builds of {} use it.	Build kit tanpa tanda tangan dipakai. Persiapan {} memakainya.
-Unsigned build kit used. Close and open the app to see {}.	Build kit tanpa tanda tangan dipakai. Tutup dan buka aplikasi untuk melihat {}.
-Allow unsigned build kits {}	Izinkan build kit tanpa tanda tangan {}
-{} build kits could not be downloaded. {}	{} build kit tidak bisa diunduh. {}
-{} of {} build kits on this phone	{} dari {} build kit ada di HP ini
-{} of {} build kits on this phone, {}.	{} dari {} build kit ada di HP ini, {}.
-1 build kit could not be downloaded. {}	1 build kit tidak bisa diunduh. {}
-All {} build kits are on this phone ({}).	Semua {} build kit ada di HP ini ({}).
+No release names this build kit, so the app could not check where it comes from. It holds no code and only changes the game's tables, so builds of the game use it, and their card and log say so. Settings › App › Build kits stops using it.	Tidak ada rilis yang menyebut kit persiapan ini, jadi aplikasi tidak bisa mengecek asalnya. Tidak berisi kode dan hanya mengubah tabel game, jadi persiapan game memakainya, dan kartu serta lognya menyebutkannya. Pengaturan › Aplikasi › Kit persiapan menghentikan pemakaiannya.
+Unsigned build kit used. Builds of {} use it.	Kit persiapan tanpa tanda tangan dipakai. Persiapan {} memakainya.
+Unsigned build kit used. Close and open the app to see {}.	Kit persiapan tanpa tanda tangan dipakai. Tutup dan buka aplikasi untuk melihat {}.
+Allow unsigned build kits {}	Izinkan kit persiapan tanpa tanda tangan {}
+{} build kits could not be downloaded. {}	{} kit persiapan tidak bisa diunduh. {}
+{} of {} build kits on this phone	{} dari {} kit persiapan ada di HP ini
+{} of {} build kits on this phone, {}.	{} dari {} kit persiapan ada di HP ini, {}.
+1 build kit could not be downloaded. {}	1 kit persiapan tidak bisa diunduh. {}
+All {} build kits are on this phone ({}).	Semua {} kit persiapan ada di HP ini ({}).
 All {} games, {} once	Semua {} game, {} sekali
-Build kit	Build kit
+Build kit	Kit persiapan
 Built with {}. Version {} is ready, rebuild to use it.	Disiapkan dengan {}. Versi {} sudah ada, siapkan ulang untuk memakainya.
 Check now	Cek sekarang
 Downloading {}	Mengunduh {}
 GitHub could not be reached, so nothing more was downloaded. Check the connection, then try again. {}	GitHub tidak bisa dijangkau, jadi tidak ada lagi yang diunduh. Cek koneksi, lalu coba lagi. {}
-None of these {} build kits is on this phone yet.	Belum ada dari {} build kit ini di HP ini.
+None of these {} build kits is on this phone yet.	Belum ada dari {} kit persiapan ini di HP ini.
 Remove unsigned kits	Hapus kit tanpa tanda tangan
 Stop using kit files that are not checked	Berhenti memakai file kit yang tidak dicek
 Stopped. {} The one that was downloading was not kept.	Dihentikan. {} Yang sedang diunduh tidak disimpan.
 Stopping.	Menghentikan.
 The unsigned kits stay on this phone, unused. Games that built with one need a signed kit: rebuild them. A game only an unsigned kit adds is not supported from the next start of the app.	Kit tanpa tanda tangan tetap di HP ini, tidak dipakai. Game yang disiapkan dengannya perlu kit bertanda tangan: siapkan ulang. Game yang hanya ditambahkan kit tanpa tanda tangan tidak didukung mulai start aplikasi berikutnya.
-There is no Wi-Fi, and Use mobile data is off, so the build kits wait for Wi-Fi. {}	Tidak ada Wi-Fi, dan Pakai data seluler mati, jadi build kit menunggu Wi-Fi. {}
+There is no Wi-Fi, and Use mobile data is off, so the build kits wait for Wi-Fi. {}	Tidak ada Wi-Fi, dan Pakai data seluler mati, jadi kit persiapan menunggu Wi-Fi. {}
 This GPU driver draws broken on this phone: the picture and the app's own screens can be striped or blink. {} or another driver works.	Driver GPU ini menggambar rusak di HP ini: gambar dan layar aplikasi sendiri bisa bergaris atau berkedip. {} atau driver lain bisa jalan.
 {} games are in the build queue.	{} game ada di antrean persiapan.
 {} is in the build queue, {}.	{} ada di antrean persiapan, {}.
@@ -4552,14 +4552,14 @@ Another game is building now, so {} builds after it, {} in the build queue.	Game
 Another game is building now, so {} builds after it.	Game lain sedang disiapkan, jadi {} disiapkan setelahnya.
 Build {} games?	Siapkan {} game?
 Build 1 game?	Siapkan 1 game?
-Build kit {} changes how {} is built. {} Your game files and saves stay as they are.	Build kit {} mengubah cara {} disiapkan. {} File game dan simpananmu tetap seperti semula.
+Build kit {} changes how {} is built. {} Your game files and saves stay as they are.	Kit persiapan {} mengubah cara {} disiapkan. {} File game dan simpananmu tetap seperti semula.
 Checking your built games: {} of {}	Mengecek game yang sudah disiapkan: {} dari {}
 Every game is built and up to date with this app version.{}	Semua game sudah disiapkan dan sesuai versi aplikasi ini.{}
 Import pack is working on {}. Wait for it to finish, then build.	Impor paket sedang mengerjakan {}. Tunggu selesai, lalu siapkan.
 importing the game	mengimpor game
 in progress	sedang berjalan
 installing the dual-screen companion	memasang companion dua layar
-It was built with an unsigned build kit, and Allow unsigned build kits is off. Rebuild it with its signed kit, or turn unsigned kits on again in Settings › App › Build kits. Nothing was deleted.	Disiapkan dengan build kit tanpa tanda tangan, dan Izinkan build kit tanpa tanda tangan mati. Siapkan ulang dengan kit bertanda tangan, atau aktifkan lagi kit tanpa tanda tangan di Pengaturan › Aplikasi › Build kit. Tidak ada yang dihapus.
+It was built with an unsigned build kit, and Allow unsigned build kits is off. Rebuild it with its signed kit, or turn unsigned kits on again in Settings › App › Build kits. Nothing was deleted.	Disiapkan dengan kit persiapan tanpa tanda tangan, dan Izinkan kit persiapan tanpa tanda tangan mati. Siapkan ulang dengan kit bertanda tangan, atau aktifkan lagi kit tanpa tanda tangan di Pengaturan › Aplikasi › Kit persiapan. Tidak ada yang dihapus.
 Looking in {} folder…	Mencari di {} folder…
 Looking in {} folders…	Mencari di {} folder…
 making the game	membuat game
@@ -4648,7 +4648,7 @@ This Mii is among your Miis already.	Mii ini sudah ada di Mii kamu.
 Name (up to {} characters)	Nama (sampai {} karakter)
 Part on the other side	Bagian di sisi lain
 You keep it to the version it was made for{}.	Kamu menahannya di versi yang jadi sasarannya{}.
-The mod replaces the game's code with a version the app has not tested, so the game may not run correctly with it. It was not built.\nTechnical: the mod's main is build {}, the app's list for this game has {}.	Mod mengganti kode game dengan versi yang belum diuji aplikasi, jadi game mungkin tidak berjalan benar dengannya. Tidak disiapkan.\nTeknis: main milik mod adalah build {}, daftar aplikasi untuk game ini punya {}.
+The mod replaces the game's code with a version the app has not tested, so the game may not run correctly with it. It was not built.\nTechnical: the mod's main is build {}, the app's list for this game has {}.	Mod mengganti kode game dengan versi yang belum diuji aplikasi, jadi game mungkin tidak berjalan benar dengannya. Tidak disiapkan.\nTeknis: main milik mod adalah build ID {}, daftar aplikasi untuk game ini punya {}.
 Building {} with mods	Menyiapkan {} dengan mod
 Building {} with mods stopped	Persiapan {} dengan mod berhenti
 The build with mods stopped because of a problem in the app. Try again from the game's Mods section. If it stops again, share the build log with a bug report.\n{}	Persiapan dengan mod berhenti karena masalah di aplikasi. Coba lagi dari bagian Mod milik game. Kalau berhenti lagi, bagikan log persiapan bersama laporan bug.\n{}
@@ -4660,7 +4660,7 @@ No app here opens web pages. Open {} on another device.	Tidak ada aplikasi di si
 Version {} on game version {} {}	Versi {} di game versi {} {}
 Works on {} with its mod kit	Jalan di {} dengan mod kit-nya
 Needs about {} free; only {} is available.	Perlu sekitar {} kosong; hanya {} tersedia.
-This mod is for another game or another version of this game: its patches are for build {}, and this game's build is {}. Not installed. Use the mod made for this game and version.	Mod ini untuk game lain atau versi lain game ini: patch-nya untuk build {}, sedangkan build game ini {}. Tidak dipasang. Pakai mod yang dibuat untuk game dan versi ini.
+This mod is for another game or another version of this game: its patches are for build {}, and this game's build is {}. Not installed. Use the mod made for this game and version.	Mod ini untuk game lain atau versi lain game ini: patch-nya untuk build ID {}, sedangkan build ID game ini {}. Tidak dipasang. Pakai mod yang dibuat untuk game dan versi ini.
 Could not copy the zip: {}	Zip tidak bisa disalin: {}
 Could not extract the zip: {}	Zip tidak bisa diekstrak: {}
 Could not install the mod: {}	Mod tidak bisa dipasang: {}
@@ -4727,7 +4727,7 @@ Nextendo holds the account back: (no reason)	Nextendo menahan akun: (tanpa alasa
 {}'s Nextendo account plays online somewhere else right now. Here it works a few minutes after that game ends.	Akun Nextendo {} sedang main online di tempat lain. Di sini bisa dipakai beberapa menit setelah game itu selesai.
 {}'s online pass needs renewing. 3decker-NX renews it while it has internet, then the game can go online.	Tiket online {} perlu diperbarui. 3decker-NX memperbaruinya selama ada internet, lalu game bisa online.
 {}'s sign-in to Nextendo ran out.	Sesi masuk Nextendo {} habis.
-3decker-NX doesn't know this game's build yet. Build it once, then it can go online.	3decker-NX belum mengenal build game ini. Siapkan sekali, lalu bisa online.
+3decker-NX doesn't know this game's build yet. Build it once, then it can go online.	3decker-NX belum mengenal versi game ini. Siapkan sekali, lalu bisa online.
 3decker-NX hasn't read Nextendo's list of games and versions yet. It does with an internet connection.	3decker-NX belum membaca daftar game dan versi Nextendo. Dibaca saat ada koneksi internet.
 3decker-NX is blocked on Nextendo	3decker-NX diblokir di Nextendo
 Accept {} as a friend?	Terima {} sebagai teman?
@@ -5091,10 +5091,10 @@ This game's graphics were prepared with app version {}. It still plays, but it m
 There is no cheat file in the {}. Cheats are text files in Atmosphère or emulator cheat folders; a mod is a zip or a folder with romfs or exefs folders.	Tidak ada file cheat di {}. Cheat adalah file teks di folder cheat Atmosphère atau emulator; mod adalah zip atau folder berisi folder romfs atau exefs.
 With Atmosphère or emulator folders, or a mod's	Dengan folder Atmosphère atau emulator, atau milik mod
 This {} was converted by an earlier version of the app, or copied without its record, so its mod kit cannot update it. Add the download from the mod's own site once more, its zip or the folder it unpacks to, not a converted copy. The new one takes its place, with the same switch and place in the order.	{} ini dikonversi oleh versi aplikasi yang lebih lama, atau disalin tanpa catatannya, jadi mod kit-nya tidak bisa memperbaruinya. Tambahkan unduhan dari situs mod itu sekali lagi, zip atau folder hasil ekstraknya, bukan salinan yang sudah dikonversi. Yang baru menggantikannya, dengan saklar dan urutan yang sama.
-An unsigned build kit is a kit file no official kits release names, from someone else or made by you. The project has not checked it. It can make that game build or play wrongly. It cannot bring code or code patches, but it can change where the app's own hooks sit in that game's code, for that game only. Each kit file asks before it is used, and games that use one say Unsigned kit on their card, their page and in their logs.	Build kit tanpa tanda tangan adalah file kit yang tidak disebut rilis kit resmi mana pun, dari orang lain atau buatanmu. Proyek belum mengeceknya. Bisa membuat game itu disiapkan atau berjalan salah. Tidak bisa membawa kode atau patch kode, tapi bisa mengubah posisi hook milik aplikasi di kode game itu, hanya untuk game itu. Tiap file kit bertanya sebelum dipakai, dan game yang memakainya menyebut Kit tanpa tanda tangan di kartunya, halamannya, dan lognya.
+An unsigned build kit is a kit file no official kits release names, from someone else or made by you. The project has not checked it. It can make that game build or play wrongly. It cannot bring code or code patches, but it can change where the app's own hooks sit in that game's code, for that game only. Each kit file asks before it is used, and games that use one say Unsigned kit on their card, their page and in their logs.	Kit persiapan tanpa tanda tangan adalah file kit yang tidak disebut rilis kit resmi mana pun, dari orang lain atau buatanmu. Proyek belum mengeceknya. Bisa membuat game itu disiapkan atau berjalan salah. Tidak bisa membawa kode atau patch kode, tapi bisa mengubah posisi hook milik aplikasi di kode game itu, hanya untuk game itu. Tiap file kit bertanya sebelum dipakai, dan game yang memakainya menyebut Kit tanpa tanda tangan di kartunya, halamannya, dan lognya.
 Download {} on another device, copy it to this one, then pick it here. It is in the kits release on GitHub: Open that page.	Unduh {} di perangkat lain, salin ke yang ini, lalu pilih di sini. Ada di rilis kit di GitHub: Buka halaman itu.
 {} comes from its makers' site, {}. Download it there, then open the download with Add mod, or share it with 3decker-NX.	{} berasal dari situs pembuatnya, {}. Unduh di sana, lalu buka unduhannya dengan Tambah mod, atau bagikan ke 3decker-NX.
-The app is smaller now: it no longer carries the shader lists of all games. A new build needs the game's build kit, a small file from the kits release on GitHub.	Aplikasi sekarang lebih kecil: tidak lagi membawa daftar shader semua game. Persiapan baru perlu build kit game, file kecil dari rilis kit di GitHub.
+The app is smaller now: it no longer carries the shader lists of all games. A new build needs the game's build kit, a small file from the kits release on GitHub.	Aplikasi sekarang lebih kecil: tidak lagi membawa daftar shader semua game. Persiapan baru perlu kit persiapan game, file kecil dari rilis kit di GitHub.
 
 # 3DECKER-NX: each game's history (HistoryCard: the game page's card, its full list, ¿Funciona mi juego?). Short labels with a number or a kind are in the code (Lang.pick)
 What has been worked on in this game	Yang sudah dikerjakan di game ini
@@ -7012,12 +7012,12 @@ It has to be the same game and the same version. If the app does not accept the 
 Saves go apart from the pack. In Peanuts: the game's page › Saves › Back up saves. Here, once the game is ready to play: the game's page › Saves › Import save › A save folder, and pick the folder with the game's code inside save-backups (or the .zip, if Peanuts made one).	Simpanan terpisah dari paket. Di Peanuts: halaman game › Saves › Back up saves. Di sini, setelah game siap dimainkan: halaman game › Simpanan › Impor simpanan › Folder simpanan, lalu pilih folder dengan kode game di dalam save-backups (atau .zip, jika Peanuts membuatnya).
 Before you start	Sebelum mulai
 This is for Switch 1 games. Start with a small game and check your free space: the .zip and the new copy each take as much as the pack. Delete nothing in Peanuts until the game works here.	Ini untuk game Switch 1. Mulai dengan game kecil dan periksa ruang kosong: .zip dan salinan baru masing-masing sebesar paketnya. Jangan hapus apa pun di Peanuts sampai game berjalan di sini.
-This build was made by the simulated engine, so it is only a placeholder and the game does not start. Play is on because the build and its shaders are complete.	Build ini dibuat oleh mesin simulasi, jadi hanya pengganti sementara dan game tidak akan mulai. Tombol Main aktif karena build dan shadernya sudah lengkap.
+This build was made by the simulated engine, so it is only a placeholder and the game does not start. Play is on because the build and its shaders are complete.	Persiapan ini dibuat oleh mesin simulasi, jadi hanya pengganti sementara dan game tidak akan mulai. Tombol Main aktif karena game dan shadernya sudah lengkap.
 # Peanuts kits (.pnk)
 This is a Peanuts kit (.pnk) of {} ({}), so it was not used. Nothing was changed.	Ini kit Peanuts (.pnk) untuk {} ({}), jadi tidak dipakai. Tidak ada yang diubah.
-This is a build kit of {} ({}), so it was not used. Nothing was changed.	Ini build kit untuk {} ({}), jadi tidak dipakai. Tidak ada yang diubah.
+This is a build kit of {} ({}), so it was not used. Nothing was changed.	Ini kit persiapan untuk {} ({}), jadi tidak dipakai. Tidak ada yang diubah.
 This app version has no game with this number.	Versi aplikasi ini tidak punya game dengan nomor ini.
-To use it, turn on Allow unsigned build kits in Settings › App › Build kits, then pick the file again.	Untuk memakainya, nyalakan Izinkan build kit tanpa tanda tangan di Pengaturan › Aplikasi › Build kit, lalu pilih file itu lagi.
+To use it, turn on Allow unsigned build kits in Settings › App › Build kits, then pick the file again.	Untuk memakainya, nyalakan Izinkan kit persiapan tanpa tanda tangan di Pengaturan › Aplikasi › Kit persiapan, lalu pilih file itu lagi.
 This Peanuts kit was not used. Nothing was changed.	Kit Peanuts ini tidak dipakai. Tidak ada yang diubah.
 It is damaged or not a kit this app can read.	File ini rusak atau bukan kit yang bisa dibaca aplikasi ini.
 It is too large.	Ukurannya terlalu besar.
@@ -7029,28 +7029,39 @@ It is not signed and changes rows of game.tsv that write into the game's code: {
 Its game.tsv has rows this app cannot build with: {}.	game.tsv-nya punya baris yang tidak bisa dipakai aplikasi ini: {}.
 Its game.tsv lacks rows a new game needs: {}.	game.tsv-nya kurang baris yang dibutuhkan game baru: {}.
 Peanuts kit (.pnk {}), signature not checked	Kit Peanuts (.pnk {}), tanda tangan tidak dicek
-This unsigned build kit was not used: its patches.tsv is not the app's own (patch tables change the game's code: only a checked kit may change them). Nothing was changed.	Build kit tanpa tanda tangan ini tidak dipakai: patches.tsv-nya bukan milik aplikasi (tabel itu mengubah kode game, hanya kit yang sudah dicek yang boleh). Tidak ada yang diubah.
+This unsigned build kit was not used: its patches.tsv is not the app's own (patch tables change the game's code: only a checked kit may change them). Nothing was changed.	Kit persiapan tanpa tanda tangan ini tidak dipakai: patches.tsv-nya bukan milik aplikasi (tabel itu mengubah kode game, hanya kit yang sudah dicek yang boleh). Tidak ada yang diubah.
 This game could not be set up from its unsigned kit: {}	Game ini tidak bisa disiapkan dari kit tanpa tanda tangannya: {}
 This app already brings this game, so it takes no kit of it.	Aplikasi ini sudah membawa game ini, jadi tidak menerima kit untuknya.
 This app cannot add Switch 2 games with a kit file.	Aplikasi ini tidak bisa menambahkan game Switch 2 dengan file kit.
 Kit files can add games	File kit bisa menambahkan game
 Off, only the games the app brings	Mati, hanya game yang dibawa aplikasi
-A game's build kit holds its shader list and fixes. A kit file can add a game this app does not bring.	Build kit sebuah game berisi daftar shader dan perbaikannya. File kit bisa menambahkan game yang tidak dibawa aplikasi ini.
+A game's build kit holds its shader list and fixes. A kit file can add a game this app does not bring.	Kit persiapan sebuah game berisi daftar shader dan perbaikannya. File kit bisa menambahkan game yang tidak dibawa aplikasi ini.
 A kit file that adds a game this app does not bring	File kit yang menambahkan game yang tidak dibawa aplikasi ini
 Off: only the games the app brings. {}	Mati: hanya game yang dibawa aplikasi. {}
-A game only an unsigned kit adds is no longer listed from the next start. Builds stay.	Game yang hanya ditambahkan oleh kit tanpa tanda tangan tidak muncul lagi mulai aplikasi dibuka berikutnya. Hasil build tetap ada.
+A game only an unsigned kit adds is no longer listed from the next start. Builds stay.	Game yang hanya ditambahkan oleh kit tanpa tanda tangan tidak muncul lagi mulai aplikasi dibuka berikutnya. Hasil persiapan tetap ada.
 The unsigned kits stay on this phone, unused. A game only an unsigned kit adds is not supported from the next start of the app.	Kit tanpa tanda tangan tetap ada di ponsel ini, tidak dipakai. Game yang hanya ditambahkan oleh kit tanpa tanda tangan tidak didukung mulai aplikasi dibuka berikutnya.
-Added with an unsigned kit. Allow unsigned build kits is off: turn it on to play it	Ditambahkan dengan kit tanpa tanda tangan. Izin build kit tanpa tanda tangan mati: nyalakan untuk memainkannya
+Added with an unsigned kit. Allow unsigned build kits is off: turn it on to play it	Ditambahkan dengan kit tanpa tanda tangan. Izin kit persiapan tanpa tanda tangan mati: nyalakan untuk memainkannya
 Unsigned kits off	Kit tanpa tanda tangan mati
 {} needs unsigned kits on	{} perlu kit tanpa tanda tangan dinyalakan
-It was added with an unsigned build kit, and Allow unsigned build kits is off. Turn it on again in Settings › App › Build kits. Nothing was deleted.	Game ini ditambahkan dengan build kit tanpa tanda tangan, dan izinnya mati. Nyalakan lagi di Settings › App › Build kits. Tidak ada yang dihapus.
-{} was added with an unsigned build kit, which is off or was removed. Turn on Allow unsigned build kits in Settings › App › Build kits, or pick the kit file again.	{} ditambahkan dengan build kit tanpa tanda tangan, yang sedang mati atau sudah dihapus. Nyalakan izinnya di Settings › App › Build kits, atau pilih lagi file kitnya.
-This build was made by another version of the app. Prepare it again.	Hasil build ini dibuat oleh versi aplikasi yang lain. Siapkan lagi.
-A game's build kit holds its shader list and fixes. Allow unsigned build kits, off unless you turn it on, takes kit files from someone else or made by you, each only after you say yes to it; the project has not checked them.	Build kit sebuah game berisi daftar shader dan perbaikannya. Izin build kit tanpa tanda tangan, mati sampai kamu menyalakannya, menerima file kit dari orang lain atau buatanmu, masing-masing hanya setelah kamu setuju; proyek belum memeriksanya.
-This unsigned build kit was not used. Nothing was changed.	Build kit tanpa tanda tangan ini tidak dipakai. Tidak ada yang diubah.
+It was added with an unsigned build kit, and Allow unsigned build kits is off. Turn it on again in Settings › App › Build kits. Nothing was deleted.	Game ini ditambahkan dengan kit persiapan tanpa tanda tangan, dan izinnya mati. Nyalakan lagi di Pengaturan › Aplikasi › Kit persiapan. Tidak ada yang dihapus.
+{} was added with an unsigned build kit, which is off or was removed. Turn on Allow unsigned build kits in Settings › App › Build kits, or pick the kit file again.	{} ditambahkan dengan kit persiapan tanpa tanda tangan, yang sedang mati atau sudah dihapus. Nyalakan izinnya di Pengaturan › Aplikasi › Kit persiapan, atau pilih lagi file kitnya.
+This build was made by another version of the app. Prepare it again.	Hasil persiapan ini dibuat oleh versi aplikasi yang lain. Siapkan lagi.
+A game's build kit holds its shader list and fixes. Allow unsigned build kits, off unless you turn it on, takes kit files from someone else or made by you, each only after you say yes to it; the project has not checked them.	Kit persiapan sebuah game berisi daftar shader dan perbaikannya. Izin kit persiapan tanpa tanda tangan, mati sampai kamu menyalakannya, menerima file kit dari orang lain atau buatanmu, masing-masing hanya setelah kamu setuju; proyek belum memeriksanya.
+This unsigned build kit was not used. Nothing was changed.	Kit persiapan tanpa tanda tangan ini tidak dipakai. Tidak ada yang diubah.
 This phone does not have enough memory for this game. Changing the GPU driver or preparing the game again will not fix it.	Memori HP ini tidak cukup untuk game ini. Mengganti driver GPU atau menyiapkan ulang game tidak akan memperbaikinya.
 Keep this game at 30 fps	Tahan game ini di 30 fps
 Keeps the game's normal speed. Without it, everything moves twice as fast. Untested. Restart the game to apply.	Menjaga kecepatan normal game. Tanpa ini, semuanya bergerak dua kali lebih cepat. Belum diuji. Mulai ulang game untuk menerapkannya.
 A game's pack and shaders are kept while it is in your list. Remove game data… shows what it takes first.	Paket dan shader sebuah game disimpan selama game itu ada di daftarmu. Hapus data game… menunjukkan dulu apa yang dihapus.
 A row's name, a word of what it does or its value. Advanced's switches are found too.	Nama pengaturan, kata tentang fungsinya, atau nilainya. Sakelar di Lanjutan juga ditemukan.
 The game did not open. Check that its file is still in its folder, then try again.	Game tidak terbuka. Pastikan filenya masih ada di foldernya, lalu coba lagi.
+Open Preparations	Buka Persiapan
+Stop preparing?	Hentikan persiapan?
+Prepared	Sudah disiapkan
+Share preparation log	Bagikan log persiapan
+{} is being prepared now.	{} sedang disiapkan sekarang.
+{} leaves the queue and is not prepared. Its files do not change, and Build adds it again.	{} keluar dari antrean persiapan dan tidak disiapkan. File-nya tidak berubah, dan Siapkan menambahkannya lagi.
+Preparing {} stops. What it made so far is kept, and the next time goes on from there.	Persiapan {} berhenti. Yang sudah dibuat disimpan, dan persiapan berikutnya lanjut dari sana.
+It is prepared when the games before it are done.	Disiapkan setelah game sebelumnya selesai.
+Preparations shows how far it is.	Persiapan menunjukkan sejauh mana.
+Prepare…	Siapkan…
+Prepare again…	Siapkan ulang…

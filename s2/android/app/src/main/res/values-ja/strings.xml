@@ -1522,7 +1522,7 @@
     <string name="game_mods_none">なし</string>
     <string name="game_mods_on_of">%1$d/%2$d件がオン</string>
     <string name="game_mods_on">オン</string>
-    <string name="game_mods_note">MODを.zipでインポートします。テキスト、テクスチャ、翻訳などの差し替えファイル（romfs/）は次回起動時から反映されます。コードMOD（exefs/またはexefs_patches/内の.ipsパッチ）は「MODを適用してビルド」後に反映されます。ダンプは変更しません。シェーダーファイルを差し替えるMODにはまだ対応していません。</string>
+    <string name="game_mods_note">MODを.zipでインポートします。テキスト、テクスチャ、翻訳などの差し替えファイル（romfs/）は次回起動時から反映されます。コードMOD（exefs/またはexefs_patches/内の.ipsパッチ）は「MODを適用して準備」後に反映されます。ダンプは変更しません。シェーダーファイルを差し替えるMODにはまだ対応していません。</string>
     <string name="game_mods_title">MOD · %1$s</string>
     <string name="game_mods_import">MODをインポート（.zip）…</string>
     <string name="game_mods_files">%1$dファイル</string>
@@ -1659,13 +1659,13 @@
     <string name="prepare_name_queued">%1$sを準備キューに追加しました</string>
     <string name="prepare_cancel_queued_name">%1$sを準備キューから外しますか？</string>
     <string name="game_fps_locker">フレームクロック（1.2.1）</string>
-    <string name="mods_build">MODを適用してビルド</string>
+    <string name="mods_build">MODを適用して準備</string>
     <string name="mods_play">MODを適用してプレイ</string>
     <string name="mods_play_normal">通常のゲームをプレイ</string>
-    <string name="mods_build_first">プレイ前に選択したMODを適用して再ビルドしてください。</string>
+    <string name="mods_build_first">プレイ前に選択したMODを適用してもう一度準備してください。</string>
     <string name="mods_no_target">%1$sに一致するコードモジュールがありません。モジュール名とビルドIDを確認してください。</string>
-    <string name="mods_imported">%1$s（%2$dファイル）をインポートしました。「MODを適用してビルド」でコードの変更を反映してください。</string>
-    <string name="mods_busy">ゲームまたはビルドを実行中です。終了後に再試行してください。</string>
+    <string name="mods_imported">%1$s（%2$dファイル）をインポートしました。「MODを適用して準備」でコードの変更を反映してください。</string>
+    <string name="mods_busy">ゲームを実行中または準備中です。終了後に再試行してください。</string>
     <string name="mods_need_pack">先に通常のゲームパックを準備してください。</string>
     <string name="companion_title">コンパニオン</string>
     <string name="companion_import">コンパニオンパッケージをインポート…</string>

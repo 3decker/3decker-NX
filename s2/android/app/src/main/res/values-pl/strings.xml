@@ -1511,7 +1511,7 @@
     <string name="game_mods_none">Brak</string>
     <string name="game_mods_on_of">Włączone: %1$d z %2$d</string>
     <string name="game_mods_on">Włączony</string>
-    <string name="game_mods_note">Zaimportuj mod jako plik .zip. Pliki zastępcze (romfs/), np. tekst, tekstury lub tłumaczenie, działają od następnego uruchomienia. Mody kodu (exefs/ lub łatki .ips w exefs_patches/) działają po użyciu „Zbuduj z modami”. Zrzut gry nie jest zmieniany. Mod zastępujący pliki shaderów nie jest jeszcze obsługiwany.</string>
+    <string name="game_mods_note">Zaimportuj mod jako plik .zip. Pliki zastępcze (romfs/), np. tekst, tekstury lub tłumaczenie, działają od następnego uruchomienia. Mody kodu (exefs/ lub łatki .ips w exefs_patches/) działają po użyciu „Przygotuj z modami”. Zrzut gry nie jest zmieniany. Mod zastępujący pliki shaderów nie jest jeszcze obsługiwany.</string>
     <string name="game_mods_title">Mody · %1$s</string>
     <string name="game_mods_import">Importuj mod (.zip)…</string>
     <string name="game_mods_files">Pliki: %1$d</string>
@@ -1649,13 +1649,13 @@
     <string name="prepare_name_queued">Dodano %1$s do kolejki przygotowania</string>
     <string name="prepare_cancel_queued_name">Usunąć %1$s z kolejki przygotowania?</string>
     <string name="game_fps_locker">Zegar klatek (1.2.1)</string>
-    <string name="mods_build">Zbuduj z modami</string>
+    <string name="mods_build">Przygotuj z modami</string>
     <string name="mods_play">Graj z modami</string>
     <string name="mods_play_normal">Graj w zwykłą wersję</string>
-    <string name="mods_build_first">Przed grą zbuduj ponownie pakiet z wybranymi modami.</string>
+    <string name="mods_build_first">Przed grą przygotuj ją ponownie z wybranymi modami.</string>
     <string name="mods_no_target">Brak modułu kodu pasującego do %1$s. Sprawdź nazwę modułu i identyfikator kompilacji.</string>
-    <string name="mods_imported">Zaimportowano %1$s (pliki: %2$d). Wybierz „Zbuduj z modami”, aby zastosować zmiany kodu.</string>
-    <string name="mods_busy">Trwa gra lub budowanie pakietu. Spróbuj ponownie po zakończeniu.</string>
+    <string name="mods_imported">Zaimportowano %1$s (pliki: %2$d). Wybierz „Przygotuj z modami”, aby zastosować zmiany kodu.</string>
+    <string name="mods_busy">Gra działa lub jest przygotowywana. Spróbuj ponownie po zakończeniu.</string>
     <string name="mods_need_pack">Najpierw przygotuj zwykły pakiet gry.</string>
     <string name="companion_title">Ekran pomocniczy</string>
     <string name="companion_import">Importuj pakiet ekranu pomocniczego…</string>

@@ -28,40 +28,40 @@ first build. Later, add or remove folders in Settings › Library; **Rescan** re
 
 ### Why does building take so long?
 
-The app rewrites all of the game's code for this device and translates every shader for its GPU. The Builds page shows the
+The app rewrites all of the game's code for this device and translates every shader for its GPU. The Preparations page shows the
 steps: **Importing the game**, **Converting the game's code**, **Finding the shaders**, **Making shaders for this phone**,
 **Finishing up** and **Installing the companion**. Making the shaders takes the most time. The size of the game, the number of
 its shaders, the device's memory and its temperature all change the time.
 
 The **Time** row of the game's **Build** area says how long builds of that size took on this device, for example "About 32
 minutes, from 4 builds on this device". Before the first build it is a first guess, and says so. While a build runs, its card
-and the Builds page show the time left.
+and the Preparations page show the time left.
 
 ### Can I use the device while it builds?
 
 Yes. The build goes on when you leave the app and with the screens off. The queue does not start its next game while you play
 a game. A game that compiles shaders while it runs is started once by its own build, to capture them.
 
-While a build runs or waits, the Builds page has a **Screens off** button in its header (on a phone held upright, also on the
-build card in Home's **Building** tab). It makes every screen of the device black at the lowest brightness and keeps the
+While a build runs or waits, the Preparations page has a **Screens off** button in its header (on a phone held upright, also on the
+build card in Home's **Preparing** tab). It makes every screen of the device black at the lowest brightness and keeps the
 device awake, so a long build does not mark an OLED panel. A tap on a screen brings the app back, and the black goes away by
 itself when no build is left.
 
 ### It sits at the same percentage for a long time. Is it stuck?
 
-Probably not. Some steps say nothing for minutes while they work. Tap the building cover: the Builds page shows the step, its
+Probably not. Some steps say nothing for minutes while they work. Tap the building cover: the Preparations page shows the step, its
 own percentage and the time left. The app stops a build by itself only when it made no progress and used no processor time for
 30 minutes, or made no progress at all for 3 hours. Its card then says "Stopped: it made no progress" and offers **Resume**,
 which goes on from where it stopped. More on [Builds that fail](../troubleshooting/builds.md).
 
 ### What happens if the build is interrupted or the device sleeps?
 
-What is made so far stays. The game's cover says **Build stopped**, its card offers **Resume** or **Retry**, and the next
+What is made so far stays. The game's cover says **Preparing stopped**, its card offers **Resume** or **Retry**, and the next
 build goes on from what was made.
 
 - If Android ends the app, its build service starts again and the game that was building goes on where it stopped. After a
   restart of the device, it goes on when you open the app. If the app ended three times while building the same game, or
-  crashed while importing its files, that game is marked **Build stopped** and the queue goes on without it.
+  crashed while importing its files, that game is marked **Preparing stopped** and the queue goes on without it.
 - When Android limits the app's background work, the card says "Paused: Android allows only so much background work a day.
   The build of … goes on when you open the app."
 - If the screen going off stops builds on your device, turn on Settings › Screens › **Keep the screen on while preparing** and
@@ -78,24 +78,24 @@ Yes. While a game builds, the yellow button of another game says **Add to queue*
 …"). The game waits in the build queue and starts when the games before it are done, one at a time. You can queue your games,
 put the device on its charger and go to sleep.
 
-**Build all** in Home's header (on a phone held upright, in the dock) shows while a game needs a build. It checks your games,
-asks once (**Build 3 games?**, naming them), and **Build all** puts them into the queue: every game that says **Not prepared yet**,
+**Prepare all** in Home's header (on a phone held upright, in the dock) shows while a game needs a build. It checks your games,
+asks once (**Prepare 3 games?**, naming them), and **Prepare all** puts them into the queue: every game that says **Not prepared yet**,
 every game whose build stopped, and every built game whose build is of an earlier app version ("part of its build is made
 again"). It leaves out a game whose page asks first: one whose file is gone, one of an untested version, or one that needs an
 import again. The question names them.
 
 - A waiting game's cover shows an hourglass and its place, such as "#2", and its words say "Queued, 2 of 5".
-- On the Builds page, tap a waiting game under **Up next** for **Build next**, **Move up**, **Move down**, **Remove from
+- On the Preparations page, tap a waiting game under **Up next** for **Prepare next**, **Move up**, **Move down**, **Remove from
   queue** and **Game page**. The game's **Build** area has **Remove from queue** too. Removing asks first and changes none of
   its files.
-- A game whose build fails, crashes or hangs, or that you stop, is marked **Build stopped**, and the next game starts by
-  itself. The Builds page says why it stopped and what helps.
+- A game whose build fails, crashes or hangs, or that you stop, is marked **Preparing stopped**, and the next game starts by
+  itself. The Preparations page says why it stopped and what helps.
 - Before a game starts, the app checks that its `.nup` fits the free space, and that its pack has at least 512 MB to be made
   in. If not, it stops that game before writing anything and goes on with the next.
-- **Stop** (on the build card, in the game's **Build** area or on the Builds page), or **Cancel** in the notification, stops
-  the game that builds; the queue goes on. **Cancel all** in the notification, or **Stop all** on the Builds page, stops
+- **Stop** (on the build card, in the game's **Build** area or on the Preparations page), or **Cancel** in the notification, stops
+  the game that builds; the queue goes on. **Cancel all** in the notification, or **Stop all** on the Preparations page, stops
   everything. What is built so far is kept either way.
-- **Pause** on the Builds page pauses the whole queue. **Resume** there goes on where it stopped.
+- **Pause** on the Preparations page pauses the whole queue. **Resume** there goes on where it stopped.
 
 ### When does the queue wait?
 
@@ -109,27 +109,27 @@ Before each game the queue waits, and goes on by itself:
 - with **Only while charging** on, until the phone charges;
 - with **Overnight** on, until 23:00.
 
-The Builds page and the notification say what it waits for, for example "Waiting: the phone is hot".
+The Preparations page and the notification say what it waits for, for example "Waiting: the phone is hot".
 
-**Only while charging** and **Overnight** are in Settings › Library, under **Builds**, both off by default. They hold only new
+**Only while charging** and **Overnight** are in Settings › Library, under **Preparations**, both off by default. They hold only new
 builds: a build that runs goes on when the phone is unplugged, or at 7:00. **Overnight** starts new builds from 23:00 to 7:00;
 on Android 14 and newer it asks once for Alarms & reminders, so the builds start on time.
 
 While a game builds, the build pauses when the phone gets too hot and goes on by itself from where it stopped once it has
 cooled. The game's **Build** area then says "Paused: the phone is too hot". If it keeps pausing (a phone on its charger heats
-up more), tap **Go on anyway** on the build card, in the **Build** area, on the Builds page or in the notification. The build
+up more), tap **Go on anyway** on the build card, in the **Build** area, on the Preparations page or in the notification. The build
 then goes on without pausing for heat, and later builds on this device do too. A phone that gets very hot still pauses. The
 pause for a low battery has no such button.
 
-### What is the Builds page?
+### What is the Preparations page?
 
 Everything about building, in one place. It opens from a building cover, from **Open Builds** on the build card in Home's
-**Building** tab or in a game's **Build** area, and from a build's notification. Its two tabs, **Now** and **History**, switch
+**Preparing** tab or in a game's **Build** area, and from a build's notification. Its two tabs, **Now** and **History**, switch
 with L1 and R1 on a controller.
 
 - **Now**: the game that builds, its steps with their times, its percentage and the time left, why the queue waits, **Pause**,
   **Stop** and **Go on anyway**. Under **Up next**, each waiting game with its place and its time, and when they will all be
-  done ("All done at about …"); **Build all…** and **Stop all**. With nothing to build it says **Nothing builds now**.
+  done ("All done at about …"); **Prepare all…** and **Stop all**. With nothing to build it says **Nothing is being prepared now**.
 - **History**: the builds that ended on this device, by day. A ready one shows how long it took. Tap a stopped one for why, in
   words, and what helps: **Resume** or **Retry**, **Free up space**, **Import again with DLC**, **Try anyway**, **Share build
   log**, **Game page** and **Dismiss**.
@@ -147,9 +147,9 @@ Its header has **Screens off** while something builds, and **Settings**, which o
   queue of several games sends one notification at its end instead: "Your games are ready to play", or "The build queue has
   finished" with which games are ready and which stopped. This one vibrates, unless you stopped the build yourself.
 
-A tap on a notification opens the Builds page. The app asks for the notification permission when you start your first build.
-Without it the build still runs, but you see no progress outside the app. Android lists the two kinds as **Building games** and
-**Build finished**, so you can silence either one.
+A tap on a notification opens the Preparations page. The app asks for the notification permission when you start your first build.
+Without it the build still runs, but you see no progress outside the app. Android lists the two kinds as **Preparing games** and
+**Preparing finished**, so you can silence either one.
 
 ## Build, Rebuild, Import again and Prepare again
 
@@ -166,7 +166,7 @@ cover (or press Y) to open its page, then open **Build**.
 | **Prepare again** | Under **Prepare**, for a game that is a dump folder or a `.nup` | Remakes what does not fit of the game's pack, from its dump. It does not import and does not touch the companion. |
 | **Build anyway** | **More ways**, for a game version this app does not list | Builds without the version check, after a question. See [Your library](library.md#what-does-build-anyway-do-and-what-can-go-wrong). |
 | **Import pack…** | **More ways** before the first build; the **Files** area of a built game | Puts in a pack made on a computer or exported from another phone. See [below](#can-i-use-a-pack-made-on-a-computer-or-on-another-phone). |
-| **Build with mods** | The game's **Mods & Cheats** area | Makes a separate build that carries code mods. See [Mods and cheats](mods-and-cheats.md). |
+| **Prepare with mods** | The game's **Mods & Cheats** area | Makes a separate build that carries code mods. See [Mods and cheats](mods-and-cheats.md). |
 
 Build again was a row of the game's Storage tab in older app versions. The game page's **Build** area took its place: its
 **Rebuild** card does what Build again led to.
@@ -180,10 +180,10 @@ dual-screen companion. Play keeps working with the build the game has until the 
   the graphics fixes since then;
 - when a message asks for it, for example "Parts of this companion may stay empty because the game's build is missing a file
   they need. Rebuild the game to fix that.";
-- when the **Build kit** row says "Built with …. Version … is ready, rebuild to use it.", or the cover says "A fix is ready";
+- when the **Preparation kit** row says "Built with …. Version … is ready, rebuild to use it.", or the cover says "A fix is ready";
 - to install a newer version of the game's companion.
 
-**Build all** also takes in the built games whose build an earlier app version made. Rebuild does not read your game files again: it uses the
+**Prepare all** also takes in the built games whose build an earlier app version made. Rebuild does not read your game files again: it uses the
 `.nup` that is there. For a newer game update or added DLC, use [Import again](#what-is-import-again-and-when-do-i-need-it).
 
 ### Does Quick update move my game to a newer version?
@@ -245,12 +245,12 @@ again**. It reads no NSP or XCI file and does not touch the companion. While ano
 
 ### Does building a game use the internet?
 
-Only for the game's build kit, and only in an app that downloads build kits: Settings › App then has **Build kits** under
+Only for the game's build kit, and only in an app that downloads build kits: Settings › App then has **Preparation kits** under
 **Updates**. An app without that row carries every game's tables and builds without the internet.
 
 A build kit is a small file with the game's shader list and fixes, from Peanuts Native's releases on GitHub. Nothing is
-downloaded until you allow it: tap **Allow build kit downloads** on the card of a build that stopped for its kit (or on the
-Builds page), or turn on **Download build kits** in Settings › App › **Build kits**. After that the app keeps the kits of your
+downloaded until you allow it: tap **Allow preparation kit downloads** on the card of a build that stopped for its kit (or on the
+Preparations page), or turn on **Download preparation kits** in Settings › App › **Preparation kits**. After that the app keeps the kits of your
 games on the phone, so a build starts at once and works without internet.
 
 - A kit holds data only, never code. The app takes the releases' list of kits only when it carries the releases' signature,
@@ -260,15 +260,15 @@ games on the phone, so a build starts at once and works without internet.
 
 ### What can I set in Settings › App › Build kits?
 
-- **Download build kits**: from Peanuts Native's releases on GitHub. Off, nothing is downloaded, and a game builds only with
+- **Download preparation kits**: from Peanuts Native's releases on GitHub. Off, nothing is downloaded, and a game builds only with
   a kit already on the phone or a kit file.
 - Which kits the phone keeps: **For my games** (the default: the games in your library, kept up to date), **For all games**,
-  or **Only when I build** (a game's kit downloads when you build it).
+  or **Only when I prepare** (a game's kit downloads when you build it).
 - **Use mobile data**: off, downloads wait for Wi-Fi.
 - **Check now**: looks for newer kits and downloads the missing ones, in a dialog. **Hide** leaves it running, **Cancel**
   stops it.
 - **Use a kit file…**: a kit downloaded on another device, for building without internet.
-- **Allow unsigned build kits** and **Remove unsigned kits**: see
+- **Allow unsigned preparation kits** and **Remove unsigned kits**: see
   [Can I use a build kit that is not from the releases?](#can-i-use-a-build-kit-that-is-not-from-the-releases)
 
 Once downloads are allowed, the app checks once a day on Wi-Fi (or on any network with **Use mobile data**), and when a scan
@@ -283,8 +283,8 @@ Native's GitHub page." **Open that page** opens the release, **Pick the file** t
 on.
 
 A kit file a release names is checked and used. A kit file no release names is used only when it holds no code and differs
-from the app's own kit in its shader tables alone. The game's **Build kit** row then says "Not checked, your own file", and
-**Stop using kit files that are not checked** in Settings › App › **Build kits** goes back to the releases' kits. Any other kit
+from the app's own kit in its shader tables alone. The game's **Preparation kit** row then says "Not checked, your own file", and
+**Stop using kit files that are not checked** in Settings › App › **Preparation kits** goes back to the releases' kits. Any other kit
 file is an [unsigned kit](#can-i-use-a-build-kit-that-is-not-from-the-releases).
 
 When a newer kit cannot be downloaded, a build of a game that was built before takes its previous kit and says so.
@@ -297,26 +297,26 @@ changes the build shows on the cover as a yellow arrow and "A fix is ready", and
 only the step it changes. Your game files and saves stay as they are.
 
 - **Update shaders** makes the game's shaders again and keeps its code.
-- **Rebuild code** rewrites the game's code and keeps its shaders.
-- **Rebuild now**, when the kit changes both (or the game was built before kits said which), does both steps and keeps what
+- **Prepare code again** rewrites the game's code and keeps its shaders.
+- **Prepare again now**, when the kit changes both (or the game was built before kits said which), does both steps and keeps what
   did not change.
 - **Play now** plays the game as it is built, and asks again the next day.
 
 While downloads are allowed, the app first brings the newer kit, so it can tell which step it changes, and asks only then.
 - **What's new** shows the kit's versions and what each one changed.
 
-The game's **Build** area shows its kit in the **Build kit** row, with its version; tap it for **What's new in the build kit**.
+The game's **Build** area shows its kit in the **Preparation kit** row, with its version; tap it for **What's new in the preparation kit**.
 The game's page shows a **What's new** line only while a newer kit is ready that its build does not have yet; it goes once you rebuild.
 
 ### Can I use a build kit that is not from the releases?
 
-Only if you turn on **Allow unsigned build kits** in Settings › App › **Build kits**. It is off by default, and turning it on
-asks once more (**Allow unsigned build kits?** › **Allow**). An unsigned build kit is a kit file no Peanuts Native release
+Only if you turn on **Allow unsigned preparation kits** in Settings › App › **Preparation kits**. It is off by default, and turning it on
+asks once more (**Allow unsigned preparation kits?** › **Allow**). An unsigned build kit is a kit file no Peanuts Native release
 names, from someone else or made by you. The project has not checked it: it can make that game build or play wrongly. It cannot
 bring code or code patches, because the app refuses a kit with either, but it can change where the app's own hooks sit in that
 game's code, for that game only.
 
-Pick it with **Use a kit file…**. The app asks **Use an unsigned build kit?** and names the file, its version and source, the
+Pick it with **Use a kit file…**. The app asks **Use an unsigned preparation kit?** and names the file, its version and source, the
 game and the start of its SHA-256. **Use this kit** is a yes for that one file; any other file asks again. A kit can also add a
 game this app version does not include: the game shows from the next start of the app.
 
@@ -332,7 +332,7 @@ Yes. When you install an app that downloads build kits over one that carried eve
 before, without a kit and without internet. At the first start the app asks once (**Your games stay as they are**): **Download
 for my games**, with their size, gets the kits of the games in your library, on Wi-Fi, and **Ask me when I build** leaves it to
 each build. You
-can change it later in Settings › App › **Build kits**.
+can change it later in Settings › App › **Preparation kits**.
 
 ## Builds made elsewhere
 

@@ -1521,7 +1521,7 @@
     <string name="game_mods_none">Tidak ada</string>
     <string name="game_mods_on_of">%1$d dari %2$d aktif</string>
     <string name="game_mods_on">Aktif</string>
-    <string name="game_mods_note">Impor mod sebagai file .zip. File pengganti (romfs/) seperti teks, tekstur, atau terjemahan berlaku saat game dimulai lagi. Mod kode (exefs/ atau patch .ips di exefs_patches/) berlaku setelah memilih Kompilasi dengan mod. Dump game tidak berubah. Mod yang mengganti file shader belum didukung.</string>
+    <string name="game_mods_note">Impor mod sebagai file .zip. File pengganti (romfs/) seperti teks, tekstur, atau terjemahan berlaku saat game dimulai lagi. Mod kode (exefs/ atau patch .ips di exefs_patches/) berlaku setelah memilih Siapkan dengan mod. Dump game tidak berubah. Mod yang mengganti file shader belum didukung.</string>
     <string name="game_mods_title">Mod · %1$s</string>
     <string name="game_mods_import">Impor mod (.zip)…</string>
     <string name="game_mods_files">%1$d file</string>
@@ -1658,13 +1658,13 @@
     <string name="prepare_name_queued">%1$s ditambahkan ke antrean persiapan</string>
     <string name="prepare_cancel_queued_name">Hapus %1$s dari antrean persiapan?</string>
     <string name="game_fps_locker">Pewaktu frame (1.2.1)</string>
-    <string name="mods_build">Kompilasi dengan mod</string>
+    <string name="mods_build">Siapkan dengan mod</string>
     <string name="mods_play">Mainkan dengan mod</string>
     <string name="mods_play_normal">Mainkan tanpa mod</string>
-    <string name="mods_build_first">Kompilasi ulang dengan mod yang dipilih sebelum bermain.</string>
+    <string name="mods_build_first">Siapkan ulang dengan mod yang dipilih sebelum bermain.</string>
     <string name="mods_no_target">Tidak ada modul kode yang cocok untuk %1$s. Periksa nama modul dan ID build.</string>
-    <string name="mods_imported">%1$s diimpor (%2$d file). Pilih Kompilasi dengan mod untuk menerapkan perubahan kode.</string>
-    <string name="mods_busy">Game atau kompilasi sedang berjalan. Coba lagi setelah selesai.</string>
+    <string name="mods_imported">%1$s diimpor (%2$d file). Pilih Siapkan dengan mod untuk menerapkan perubahan kode.</string>
+    <string name="mods_busy">Ada game yang berjalan atau sedang disiapkan. Coba lagi setelah selesai.</string>
     <string name="mods_need_pack">Siapkan paket game normal dahulu.</string>
     <string name="companion_title">Layar pendamping</string>
     <string name="companion_import">Impor paket pendamping…</string>

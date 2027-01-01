@@ -1485,7 +1485,7 @@
     <string name="game_mods_none">無</string>
     <string name="game_mods_on_of">已開啟 %1$d / %2$d</string>
     <string name="game_mods_on">開</string>
-    <string name="game_mods_note">以 .zip 匯入模組。替換檔案（romfs/），例如文本、貼圖或翻譯，在下次啟動時生效。程式碼模組（exefs/ 或 exefs_patches/ 中的 .ips 修補檔）需在「使用模組建置」後生效。遊戲傾印不會被修改。暫不支援替換著色器檔案的模組。</string>
+    <string name="game_mods_note">以 .zip 匯入模組。替換檔案（romfs/），例如文本、貼圖或翻譯，在下次啟動時生效。程式碼模組（exefs/ 或 exefs_patches/ 中的 .ips 修補檔）需在「使用模組準備」後生效。遊戲傾印不會被修改。暫不支援替換著色器檔案的模組。</string>
     <string name="game_mods_title">模組 · %1$s</string>
     <string name="game_mods_import">匯入模組（.zip）…</string>
     <string name="game_mods_files">%1$d 個檔案</string>
@@ -1626,13 +1626,13 @@
     <string name="prepare_name_queued">已將 %1$s 加入準備佇列</string>
     <string name="prepare_cancel_queued_name">要將 %1$s 從準備佇列中移除嗎？</string>
     <string name="game_fps_locker">影格計時（1.2.1）</string>
-    <string name="mods_build">使用模組建置</string>
+    <string name="mods_build">使用模組準備</string>
     <string name="mods_play">使用模組遊玩</string>
     <string name="mods_play_normal">遊玩一般版本</string>
-    <string name="mods_build_first">請先使用所選模組重新建置，再開始遊戲。</string>
+    <string name="mods_build_first">請先使用所選模組重新準備，再開始遊戲。</string>
     <string name="mods_no_target">找不到符合 %1$s 的程式碼模組。請檢查模組名稱與建置 ID。</string>
-    <string name="mods_imported">已匯入 %1$s（%2$d 個檔案）。請選擇「使用模組建置」以套用程式碼變更。</string>
-    <string name="mods_busy">遊戲或建置正在執行，請在結束後重試。</string>
+    <string name="mods_imported">已匯入 %1$s（%2$d 個檔案）。請選擇「使用模組準備」以套用程式碼變更。</string>
+    <string name="mods_busy">遊戲正在執行或準備中，請在結束後重試。</string>
     <string name="mods_need_pack">請先準備一般遊戲套件。</string>
     <string name="companion_title">輔助螢幕</string>
     <string name="companion_import">匯入輔助螢幕套件…</string>

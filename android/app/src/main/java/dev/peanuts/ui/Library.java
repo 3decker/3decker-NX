@@ -1286,7 +1286,7 @@ public final class Library {
         r.gameDir = PeanutsPrefs.homeFor(a, dump);   // the game folder that holds the file, else the first (issue #546)
         r.buildDestination = PeanutsPrefs.chosenBuildDir(a, r.titleId);
         Library l = current != null && current.a == a ? current : null;
-        if (l != null && l.building(r.titleId)) { Toasts.makeText(a, r.name + " is being built now.", Toast.LENGTH_LONG).show(); return true; }
+        if (l != null && l.building(r.titleId)) { Toasts.makeText(a, r.name + " is being prepared now.", Toast.LENGTH_LONG).show(); return true; }
         final int[] mine = {0};
         int qid = BuildPipeline.start(a, r, false, new BuildListener() {
             @Override public void progress(String step, int percent, String detail) {}
@@ -1528,10 +1528,10 @@ public final class Library {
         for (LibraryScanner.Title t : stale) s.add(t.name);
         int total = need.size() + stale.size();
         StringBuilder m = new StringBuilder();
-        if (!n.isEmpty()) m.append(n.size() == 1 ? names(n) + " needs a build." : names(n) + " need a build.");
-        if (!s.isEmpty()) m.append(m.length() > 0 ? " " : "").append(names(s)).append(s.size() == 1 ? " is built, but by an earlier app version, so part of its build is made again."
-                : " are built, but by an earlier app version, so part of each build is made again.");
-        m.append(total == 1 ? "" : " They build one after the other.").append(" Before each one the queue waits while the phone is hot, the battery is low or a game runs.").append(left);
+        if (!n.isEmpty()) m.append(n.size() == 1 ? names(n) + " needs preparing." : names(n) + " need preparing.");
+        if (!s.isEmpty()) m.append(m.length() > 0 ? " " : "").append(names(s)).append(s.size() == 1 ? " was prepared by an earlier app version, so part of it is made again."
+                : " were prepared by an earlier app version, so part of each is made again.");
+        m.append(total == 1 ? "" : " They are prepared one after the other.").append(" Before each one the queue waits while the phone is hot, the battery is low or a game runs.").append(left);
         // 3DECKER-NX: the games never run on Android, once a game (BuildWarn): Build all is their Build anyway
         List<LibraryScanner.Title> untested = new ArrayList<>();
         for (LibraryScanner.Title t : need) if (dev.nxnative.android.GameAbout.untested(t.titleId) && BuildWarn.due(a, t.titleId, -1)) untested.add(t);
@@ -1542,7 +1542,7 @@ public final class Library {
                     : " have not been tested on Android yet: they may not start, may crash or may draw wrongly.");
         }
         new Sheet(a).setTitle(total == 1 ? "Build 1 game?" : "Build " + total + " games?").setMessage(m)
-                .setPositiveButton(untested.isEmpty() ? "Build all" : "Build anyway", (d, w) -> dev.nxnative.android.ApkGate.ask(a, null, () -> {   // 3DECKER-NX: ApkGate: one message for all of them
+                .setPositiveButton(untested.isEmpty() ? "Build all" : "Prepare anyway", (d, w) -> dev.nxnative.android.ApkGate.ask(a, null, () -> {   // 3DECKER-NX: ApkGate: one message for all of them
                     for (LibraryScanner.Title t : untested) BuildWarn.answered(a, t.titleId, -1);
                     List<LibraryScanner.Title> all = new ArrayList<>(need);
                     all.addAll(stale);
@@ -1589,11 +1589,11 @@ public final class Library {
 
     /** Remove from queue: the game leaves it (nothing of its files changes); asks first */
     private void removeAsk(BuildQueue.Item i) {
-        PUi.confirmDanger(a, "Remove from the queue?", i.name() + " leaves the build queue and is not built. Its files do not change, and Build adds it again.",
+        PUi.confirmDanger(a, "Remove from the queue?", i.name() + " leaves the queue and is not prepared. Its files do not change, and Build adds it again.",
                 "Remove", () -> {
                     boolean ok = BuildPipeline.remove(a, i.id);
                     Haptics.play(anchor(), ok ? Haptics.Word.CLICK : Haptics.Word.REJECT);
-                    if (!ok) Toasts.makeText(a, i.name() + " is being built now.", Toast.LENGTH_LONG).show();
+                    if (!ok) Toasts.makeText(a, i.name() + " is being prepared now.", Toast.LENGTH_LONG).show();
                 });
     }
 
@@ -1717,7 +1717,7 @@ public final class Library {
         LinearLayout chipRow = PUi.row(a);
         if (chipsOn[ALL]) chip(chipRow, Lang.t(a, "All") + " " + all, ALL);   // 3DECKER-NX: the words through the table (they stayed English in Spanish and Portuguese)
         if (building > 0) {
-            String bw = Lang.t(a, "Building") + " ";
+            String bw = Lang.t(a, "Preparing") + " ";
             SpannableString s = new SpannableString(bw + building);
             if (filter != BUILDING) s.setSpan(new ForegroundColorSpan(PUi.col(a, R.color.bn_banana)), bw.length(), s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);   // the count in banana: something runs
             chip(chipRow, s, BUILDING);
@@ -1812,7 +1812,7 @@ public final class Library {
             if (!buildCard) {   // upstream's own Prepare card stands for the build while it makes the shaders: Builds is a button of its own
                 LinearLayout open = PUi.row(a);
                 open.setGravity(Gravity.CENTER_VERTICAL);
-                Button ob = PUi.button(a, "Open Builds", PUi.Kind.TONAL, Haptics.on(Haptics.Word.CLICK, v -> BuildsPage.open(a, b != null ? b.titleId : null)));
+                Button ob = PUi.button(a, "Open Preparations", PUi.Kind.TONAL, Haptics.on(Haptics.Word.CLICK, v -> BuildsPage.open(a, b != null ? b.titleId : null)));
                 ob.setOnKeyListener(shoulders);
                 track(ob, "open_builds", null);
                 open.addView(ob, PUi.wrap());
@@ -1956,7 +1956,7 @@ public final class Library {
     private View pinnedTabs(int all, int building, int ready, int toBuild, int noProfile, boolean[] chipsOn) {
         LinearLayout row = PUi.row(a);
         int[] which = {ALL, BUILDING, READY, BUILD, NO_PROFILE};
-        CharSequence[] words = {Lang.t(a, "All") + " " + all, Lang.t(a, "Building") + " " + building, Lang.t(a, "Ready") + " " + ready, Lang.t(a, "Not prepared yet") + " " + toBuild, notSupportedYet() + " " + noProfile};
+        CharSequence[] words = {Lang.t(a, "All") + " " + all, Lang.t(a, "Preparing") + " " + building, Lang.t(a, "Ready") + " " + ready, Lang.t(a, "Not prepared yet") + " " + toBuild, notSupportedYet() + " " + noProfile};
         for (int i = 0; i < which.length; i++) {
             boolean shows = which[i] == BUILDING ? building > 0 : chipsOn[which[i]];
             if (!shows) continue;
@@ -2521,9 +2521,9 @@ public final class Library {
         /** A, as the bottom screen's card says it; null when the game has none (listed, not supported: Game page is its Y) */
         String primaryLabel() {
             int st = r.status();
-            if (building) return "Open Builds";
-            if (st == READY) return askFound ? "Update…" : kitFix ? "Rebuild…" : update != null ? "Update" : pageFirst ? "Game page" : r.game != null ? "Play" : "Open";
-            if (st == BUILD) return "Build…";
+            if (building) return "Open Preparations";
+            if (st == READY) return askFound ? "Update…" : kitFix ? "Prepare again…" : update != null ? "Update" : pageFirst ? "Game page" : r.game != null ? "Play" : "Open";
+            if (st == BUILD) return "Prepare…";
             return r.game != null ? null : "Details";
         }
 
@@ -2568,7 +2568,7 @@ public final class Library {
         boolean fileGone = vs == LibraryScanner.VersionState.FILE_GONE, wrongVersion = vs == LibraryScanner.VersionState.UNSUPPORTED;
         String buildWords = fileGone ? "File gone" : wrongVersion ? "Wrong version" : "Not prepared yet";
         if (!fileGone && !wrongVersion) { String est = dev.nxnative.android.BuildEstimate.words(a, r.id()); if (est != null) buildWords = PUi.joined(buildWords, est).toString(); }   // 3DECKER-NX: how long its build takes here (BuildEstimate)
-        k.state = k.building ? (k.stopped || k.queueStopped ? "Build stopped" : k.queued ? queuedWords(k.qi) : PUi.joined("Building", k.ownBuild ? b.percent + " %" : "in progress"))
+        k.state = k.building ? (k.stopped || k.queueStopped ? "Build stopped" : k.queued ? queuedWords(k.qi) : PUi.joined("Preparing", k.ownBuild ? b.percent + " %" : "in progress"))
                 : st == READY ? "Ready" : st == BUILD ? buildWords : a.getString(R.string.not_supported_yet);
         k.stateColor = k.building ? (k.stopped || k.queueStopped ? R.color.bn_danger : k.queued ? R.color.bn_text_2 : R.color.bn_accent)
                 : st == READY ? R.color.bn_text : st == BUILD ? (fileGone || wrongVersion ? R.color.bn_danger : R.color.bn_accent) : R.color.bn_danger;   // Ready reads by its green check
@@ -3682,7 +3682,7 @@ public final class Library {
 
     private void askFound(Row r, UpdateFound.Found f) {
         AlertDialog.Builder d = new Sheet(a).setTitle(UpdateFound.what(f, updateName(r, f))).setMessage(UpdateFound.ask(f, r.name()))
-                .setPositiveButton("Build", (x, w) -> {
+                .setPositiveButton("Prepare", (x, w) -> {
                     if (f.ready) { GameSheet.takeFound(a, r.id(), f); resumeBuild(r.title); }   // 3DECKER-NX: a .nup beside the game's: no import
                     else GameSheet.importAgain(a, this, r.title, CompanionPort.forTitle(catalog, r.id()), null, f, false);
                 })
@@ -3705,7 +3705,7 @@ public final class Library {
                     .setMessage("It was built with an unsigned build kit, and Allow unsigned build kits is off. Rebuild it with its signed kit, or turn unsigned kits on again "
                             + "in Settings › App › Build kits. Nothing was deleted.")
                     .setNegativeButton("Cancel", null);
-            if (r.title != null) d.setPositiveButton("Rebuild", (x, w) -> resumeBuild(r.title));
+            if (r.title != null) d.setPositiveButton("Prepare again", (x, w) -> resumeBuild(r.title));
             d.show();
             return;
         }
@@ -3780,7 +3780,7 @@ public final class Library {
 
     /** Asks first, Cancel focused */
     private Runnable stopAsk(String name) {
-        return () -> PUi.confirmDanger(a, "Stop the build?", "The build of " + name + " stops. What it made so far is kept, and the next build goes on from there.",
+        return () -> PUi.confirmDanger(a, "Stop preparing?", "Preparing " + name + " stops. What it made so far is kept, and the next time goes on from there.",
                 "Stop", () -> { Haptics.play(anchor(), Haptics.Word.CLICK); BuildPipeline.cancel(a); });
     }
 
@@ -3795,8 +3795,8 @@ public final class Library {
         if (qi != null && qi.waiting()) {   // waits in the build queue (issue #348): its place, and A removes it
             k.kind = BottomScreen.Card.K_BUILD; k.queued = true;
             k.state = queuedWords(qi);
-            k.found = "It builds when the games before it are done.";
-            k.primary = tap; k.primaryLabel = "Open Builds";   // A: the cover's tap
+            k.found = "It is prepared when the games before it are done.";
+            k.primary = tap; k.primaryLabel = "Open Preparations";   // A: the cover's tap
             k.second = () -> removeAsk(qi); k.secondLabel = "Remove from queue";   // Y: as Stop is a building cover's Y
             BottomScreen.focus(k, null);
             return;
@@ -3816,14 +3816,14 @@ public final class Library {
                 boolean ask = !f.key().equals(PeanutsPrefs.foundSeen(a, r.id()));
                 k.update = UpdateFound.what(f, updateName(r, f)) + (ask ? "" : ", for later");
                 if (ask) { k.primaryLabel = "Update…"; k.primaryIcon = R.drawable.ic_build; }
-            } else if (kitFix(r)) { k.update = "A fix is ready"; k.primaryLabel = "Rebuild…"; k.primaryIcon = R.drawable.ic_build; }   // A asks, as on the cover
+            } else if (kitFix(r)) { k.update = "A fix is ready"; k.primaryLabel = "Prepare again…"; k.primaryIcon = R.drawable.ic_build; }   // A asks, as on the cover
             else { String[] u = appUpdate(r); if (u != null) { k.update = u[1] == null ? u[0] : u[0] + ", " + u[1]; k.primaryLabel = "Update"; k.primaryIcon = R.drawable.ic_build; } }   // 3DECKER-NX: as on the cover
         } else if (st == BUILD) {
             k.kind = BottomScreen.Card.K_BUILD;
             LibraryScanner.VersionState vs = r.title != null ? r.title.versionState : r.directMissing() ? LibraryScanner.VersionState.FILE_GONE : LibraryScanner.VersionState.UNKNOWN;
             k.state = vs == LibraryScanner.VersionState.FILE_GONE ? "File gone" : vs == LibraryScanner.VersionState.UNSUPPORTED ? "Wrong version" : "Not prepared yet";
             k.found = vs == LibraryScanner.VersionState.FILE_GONE ? "Its file is no longer where it was found." : found(r.title);
-            k.primary = tap; k.primaryLabel = "Build…"; k.primaryIcon = R.drawable.ic_build;   // the sheet, as the tap
+            k.primary = tap; k.primaryLabel = "Prepare…"; k.primaryIcon = R.drawable.ic_build;   // the sheet, as the tap
         } else {
             k.kind = BottomScreen.Card.K_NO_PROFILE; k.state = a.getString(R.string.not_supported_yet);
             if (r.game != null) { k.second = hold; k.secondLabel = "Game page"; }
@@ -3852,7 +3852,7 @@ public final class Library {
         i.screensOff = () -> ScreensOff.show(a);
         Build b = build;
         if (b == null || !titleId.equalsIgnoreCase(b.titleId)) {
-            i.step = PUi.joined("Building", "in progress"); i.body = "Builds shows how far it is."; i.indeterminate = true;
+            i.step = PUi.joined("Preparing", "in progress"); i.body = "Preparations shows how far it is."; i.indeterminate = true;
             return i;
         }
         return buildInfo(b, i);
@@ -3941,10 +3941,10 @@ public final class Library {
     private static CharSequence stepWords(Build b) {
         if (b.failed) return "Build stopped";
         switch (b.step) {
-            case "prepare": return PUi.joined("Building", "making the game");
-            case "companion": return PUi.joined("Building", "installing the dual-screen companion");
+            case "prepare": return PUi.joined("Preparing", "making the game");
+            case "companion": return PUi.joined("Preparing", "installing the dual-screen companion");
             case "done": return "Ready";
-            default: return PUi.joined("Building", "importing the game");
+            default: return PUi.joined("Preparing", "importing the game");
         }
     }
 
@@ -4044,7 +4044,7 @@ public final class Library {
                     right = null;
             }
         } else {
-            left = PUi.button(a, "Open Builds", PUi.Kind.TONAL, Haptics.on(Haptics.Word.CLICK, v -> BuildsPage.open(a, b.titleId)));
+            left = PUi.button(a, "Open Preparations", PUi.Kind.TONAL, Haptics.on(Haptics.Word.CLICK, v -> BuildsPage.open(a, b.titleId)));
             right = PUi.button(a, "Stop", PUi.Kind.SOFT, v -> stopAsk(name).run());
         }
         PUi.add(c, PUi.pair(a, left, right), 14);
@@ -4090,7 +4090,7 @@ public final class Library {
         if (coverPill != null && !b.failed) coverPill.percent(b.percent);   // the building cover's pill, Compact's words and the large cover's line (the Building filter not chosen)
         for (TextView w : new TextView[] {coverWords, factsBuild}) {
             if (w == null) continue;
-            w.setText(b.failed ? "Build stopped" : PUi.joined("Building", b.percent + " %"));
+            w.setText(b.failed ? "Build stopped" : PUi.joined("Preparing", b.percent + " %"));
             w.setTextColor(PUi.col(a, b.failed ? R.color.bn_danger : R.color.bn_accent));
         }
         if (buildStatus == null) return;
@@ -4186,7 +4186,7 @@ public final class Library {
 
     /** Why this game's build cannot start now, null when it can */
     private String refusal(GameSheet.State s) {
-        if (building(s.titleId)) return s.name + " is being built now. Wait for it to finish.";
+        if (building(s.titleId)) return s.name + " is being prepared now. Wait for it to finish.";
         if (dev.peanuts.pack.PackImport.busy(s.titleId)) return "Import pack is working on " + s.name + ". Wait for it to finish, then build.";   // GitHub issue #44: the import writes the pack folder this build would use
         // Keys and firmware fonts are a one-time setup requirement (owner, 2026-11-13), checked here as a cheap file-presence gate for every entry point
         // that can start a build (the sheet's Build/Build anyway/Rebuild, and Resume below): GameSheet already disables its Build button for the same
@@ -4218,7 +4218,7 @@ public final class Library {
                 if (mine[0] != 0) { listener(mine[0]).done(ok, message, code); return; }
                 if (dev.peanuts.ctl.Ctl.buildRefused(message)) return;   // a control command asked for this build: the refusal is its answer, not a dialog
                 Haptics.play(anchor(), Haptics.Word.REJECT);
-                new Sheet(a).setTitle("Build").setMessage(message).setPositiveButton("OK", null).show();
+                new Sheet(a).setTitle("Prepare").setMessage(message).setPositiveButton("OK", null).show();
             }
         };
     }
@@ -4257,7 +4257,7 @@ public final class Library {
         if (GameSheet.differs(a, t)) { GameSheet.importAgain(a, this, t, CompanionPort.forTitle(catalog, t.titleId), null); return; }   // what goes in was changed since (issue #867)
         GameSheet.State s = GameSheet.resumeState(a, t, CompanionPort.forTitle(catalog, t.titleId));
         String why = startBuild(s);
-        if (why != null) { Haptics.play(anchor(), Haptics.Word.REJECT); new Sheet(a).setTitle("Build").setMessage(why).setPositiveButton("OK", null).show(); }
+        if (why != null) { Haptics.play(anchor(), Haptics.Word.REJECT); new Sheet(a).setTitle("Prepare").setMessage(why).setPositiveButton("OK", null).show(); }
         else if (building(t.titleId)) Haptics.play(anchor(), Haptics.Word.HEAVY);   // it started (a refusal by the pipeline says so in its own dialog)
     }
 
@@ -4270,7 +4270,7 @@ public final class Library {
         GameSheet.State s = GameSheet.resumeState(a, t, CompanionPort.forTitle(catalog, t.titleId));
         s.buildAnyway = true;
         String why = startBuild(s);
-        if (why != null) { Haptics.play(anchor(), Haptics.Word.REJECT); new Sheet(a).setTitle("Build").setMessage(why).setPositiveButton("OK", null).show(); }
+        if (why != null) { Haptics.play(anchor(), Haptics.Word.REJECT); new Sheet(a).setTitle("Prepare").setMessage(why).setPositiveButton("OK", null).show(); }
         else if (building(t.titleId)) Haptics.play(anchor(), Haptics.Word.HEAVY);
     }
 }

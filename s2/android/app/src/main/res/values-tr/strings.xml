@@ -1495,7 +1495,7 @@
     <string name="game_mods_none">Yok</string>
     <string name="game_mods_on_of">%1$d / %2$d açık</string>
     <string name="game_mods_on">Açık</string>
-    <string name="game_mods_note">Modu .zip olarak içe aktarın. Metin, doku veya çeviri gibi yedek dosyalar (romfs/) bir sonraki başlatmada uygulanır. Kod modları (exefs/ veya exefs_patches/ içindeki .ips yamaları) “Modlarla derle” sonrasında uygulanır. Oyunun dökümü değişmez. Gölgelendirici dosyalarını değiştiren mod henüz desteklenmiyor.</string>
+    <string name="game_mods_note">Modu .zip olarak içe aktarın. Metin, doku veya çeviri gibi yedek dosyalar (romfs/) bir sonraki başlatmada uygulanır. Kod modları (exefs/ veya exefs_patches/ içindeki .ips yamaları) “Modlarla hazırla” sonrasında uygulanır. Oyunun dökümü değişmez. Gölgelendirici dosyalarını değiştiren mod henüz desteklenmiyor.</string>
     <string name="game_mods_title">Modlar · %1$s</string>
     <string name="game_mods_import">Mod içe aktar (.zip)…</string>
     <string name="game_mods_files">%1$d dosya</string>
@@ -1633,13 +1633,13 @@
     <string name="prepare_name_queued">%1$s hazırlama sırasına eklendi</string>
     <string name="prepare_cancel_queued_name">%1$s hazırlama sırasından çıkarılsın mı?</string>
     <string name="game_fps_locker">Kare zamanlaması (1.2.1)</string>
-    <string name="mods_build">Modlarla derle</string>
+    <string name="mods_build">Modlarla hazırla</string>
     <string name="mods_play">Modlarla oyna</string>
     <string name="mods_play_normal">Normal sürümü oyna</string>
-    <string name="mods_build_first">Oynamadan önce seçili modlarla yeniden derleyin.</string>
+    <string name="mods_build_first">Oynamadan önce seçili modlarla yeniden hazırlayın.</string>
     <string name="mods_no_target">%1$s için eşleşen kod modülü yok. Modül adını ve derleme kimliğini kontrol edin.</string>
-    <string name="mods_imported">%1$s içe aktarıldı (%2$d dosya). Kod değişikliklerini uygulamak için “Modlarla derle” seçeneğini kullanın.</string>
-    <string name="mods_busy">Bir oyun veya derleme çalışıyor. Bittiğinde tekrar deneyin.</string>
+    <string name="mods_imported">%1$s içe aktarıldı (%2$d dosya). Kod değişikliklerini uygulamak için “Modlarla hazırla” seçeneğini kullanın.</string>
+    <string name="mods_busy">Bir oyun çalışıyor veya hazırlanıyor. Bittiğinde tekrar deneyin.</string>
     <string name="mods_need_pack">Önce normal oyun paketini hazırlayın.</string>
     <string name="companion_title">Yardımcı ekran</string>
     <string name="companion_import">Yardımcı ekran paketini içe aktar…</string>

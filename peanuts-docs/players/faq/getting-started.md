@@ -33,7 +33,7 @@ the device, on its own storage or its SD card. Then:
 8. Tap a cover. The game's page opens, and its main button reads **Build**. Check the game files the page lists, then
    tap **Build**. On Android 13 and newer, Android asks whether the app may send notifications: allow it, so you see
    the build's progress outside the app. [Building](building.md) explains the page and the build.
-9. Wait. The cover reads **Building** and how far it is, in percent. You can leave the app while it builds.
+9. Wait. The cover reads **Preparing** and how far it is, in percent. You can leave the app while it builds.
 10. When the build ends, the app says the game is ready to play and its cover reads **Ready**. Tap the cover to play.
    [Playing](playing.md) explains the rest.
 
@@ -51,8 +51,8 @@ with a second screen, that screen explains the step you are on.
 | **Pick the graphics driver** | nothing of yours | Yes, with **Later**. |
 
 Keys and firmware are needed before your first build, not before the setup ends. When you leave either for later,
-the end of the setup reminds you with **Keys later: needed before your first build** or
-**Firmware later: needed before your first build**. Until both are in, a game's page shows **Add keys** or
+the end of the setup reminds you with **Keys later: needed before you prepare your first game** or
+**Firmware later: needed before you prepare your first game**. Until both are in, a game's page shows **Add keys** or
 **Choose firmware** where **Build** would be. You can add them any time in Settings › Console (**Keys**,
 **Firmware**). See [Keys and firmware](keys-and-firmware.md).
 
@@ -174,7 +174,7 @@ estimate that is ("only while the compressed game is unpacked").
 
 The app also keeps what each build made, so that the next build of the game after an update, a new DLC or an import
 again makes only what changed: at most 4 GB for every game together, the games built longest ago going first, and none
-that would leave less than 2 GB free. Settings › Library › **Storage** lists it under **Build caches**, where you can
+that would leave less than 2 GB free. Settings › Library › **Storage** lists it under **Preparation caches**, where you can
 remove it; that game's next build then takes as long as its first. Freeing space is explained in
 [Library](library.md).
 
@@ -195,7 +195,7 @@ and does not link to places that offer them ([Your keys and games](../../../READ
 - **Builds:** an NSP, XCI, NSZ or XCZ game is first imported into one `.nup` file, in a folder named after the game
   inside its game folder, and its build (its pack) goes into the app's own storage. With Settings › Library ›
   **Load NSP / XCI directly** on, an uncompressed NSP or XCI is built from the file as it is, without the `.nup` copy.
-  With a build folder (Settings › Library › **Add folder** › **Builds**), new builds go there instead, the `.nup` and
+  With a build folder (Settings › Library › **Add folder** › **Preparations**), new builds go there instead, the `.nup` and
   the pack together, one folder for each game. The first build folder is the default; a game page's **Destination**
   row picks another for that game.
 - **Keys:** your `prod.keys` is copied into the app's own storage. **Firmware:** the app keeps only the fonts and the

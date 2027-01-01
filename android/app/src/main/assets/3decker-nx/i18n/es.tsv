@@ -737,8 +737,8 @@ Pack is for another update	El paquete es para otra actualización
 It holds no cheat ([Name] followed by code lines).	No tiene ningún truco ([Nombre] seguido de líneas de código).
 It is not a text file.	No es un archivo de texto.
 Not a cheats export: no cheat file and no toggles.json.	No es una exportación de trucos: no hay archivo de trucos ni toggles.json.
-This game's build ID is not known yet: Prepare the game first.	Todavía no se conoce el ID de compilación de este juego: primero prepara el juego.
-Atmosphère-format cheats for this game's build: a .txt, a .zip or a folder	Trucos en formato Atmosphère para el build de este juego: un .txt, un .zip o una carpeta
+This game's build ID is not known yet: Prepare the game first.	Todavía no se conoce el build ID de este juego: primero prepara el juego.
+Atmosphère-format cheats for this game's build: a .txt, a .zip or a folder	Trucos en formato Atmosphère para la versión de este juego: un .txt, un .zip o una carpeta
 Import cheat folder…	Importar carpeta de trucos…
 It could not be changed. Its files are as they were.	No se pudo cambiar. Sus archivos quedan como estaban.
 It could not be kept in the app's storage. Free some space and import it again.	No se pudo guardar en el almacenamiento de la app. Libera espacio e impórtalo de nuevo.
@@ -4267,13 +4267,13 @@ The {} has them under the title ID {}, not this game's. Nothing was added.	El {}
 The cheats could not be kept in the app's storage ({} was). Free some space and add them again.	No se pudieron guardar los trucos en el almacenamiento de la app ({} sí). Libera espacio y agrégalos de nuevo.
 The cheats could not be kept in the app's storage. Free some space and add them again.	No se pudieron guardar los trucos en el almacenamiento de la app. Libera espacio y agrégalos de nuevo.
 It does not say which build of the game it is for: name it <build ID>.txt (as Atmosphère cheat files are named) or start it with a line "build <build ID>".	No dice para qué build del juego es: llámalo <build ID>.txt (como se llaman los archivos de trucos de Atmosphère) o empiézalo con una línea "build <build ID>".
-It is for build {}; this game is build {}. Cheats of another build write the wrong places, so it was not imported.	Es para el build {}; este juego es el build {}. Los trucos de otro build escriben en lugares equivocados, así que no se importó.
+It is for build {}; this game is build {}. Cheats of another build write the wrong places, so it was not imported.	Es para el build ID {}; el de este juego es {}. Los trucos de otra versión escriben en lugares equivocados, así que no se importó.
 It is larger than {} KB: not a cheat file.	Pesa más de {} KB: no es un archivo de trucos.
 Imported already: {}.	Ya importado: {}.
 It does not say which build of the game it is for: name it <build ID>.txt (as Atmosphère cheat files are named) or start it with a line "build <build ID>". This game is build {}.	No dice para qué build del juego es: llámalo <build ID>.txt (como se llaman los archivos de trucos de Atmosphère) o empiézalo con una línea "build <build ID>". Este juego es el build {}.
 It is for another game ({}), not {}.	Es para otro juego ({}), no para {}.
 {} of {} on	{} de {} activados
-Add a zip, a text file or a folder with cheats for {} (build {}), or download them.	Agrega un zip, un archivo de texto o una carpeta con trucos para {} (build {}), o descárgalos.
+Add a zip, a text file or a folder with cheats for {} (build {}), or download them.	Agrega un zip, un archivo de texto o una carpeta con trucos para {} (build ID {}), o descárgalos.
 Cheats for {}	Trucos para {}
 Could not remove {}.	No se pudo quitar {}.
 Could not turn {} off. Its files are as they were.	No se pudo desactivar {}. Sus archivos quedan como estaban.
@@ -4648,7 +4648,7 @@ This Mii is among your Miis already.	Este Mii ya está entre tus Miis.
 Name (up to {} characters)	Nombre (hasta {} caracteres)
 Part on the other side	Raya del otro lado
 You keep it to the version it was made for{}.	Lo mantienes en la versión para la que se hizo{}.
-The mod replaces the game's code with a version the app has not tested, so the game may not run correctly with it. It was not built.\nTechnical: the mod's main is build {}, the app's list for this game has {}.	El mod reemplaza el código del juego con una versión que la app no ha probado, así que el juego podría no funcionar bien con él. No se preparó.\nTécnico: el main del mod es el build {}, la lista de la app para este juego tiene {}.
+The mod replaces the game's code with a version the app has not tested, so the game may not run correctly with it. It was not built.\nTechnical: the mod's main is build {}, the app's list for this game has {}.	El mod reemplaza el código del juego con una versión que la app no ha probado, así que el juego podría no funcionar bien con él. No se preparó.\nTécnico: el main del mod es el build ID {}, la lista de la app para este juego tiene {}.
 Building {} with mods	Preparando {} con mods
 Building {} with mods stopped	Se detuvo la preparación de {} con mods
 The build with mods stopped because of a problem in the app. Try again from the game's Mods section. If it stops again, share the build log with a bug report.\n{}	La preparación con mods se detuvo por un problema de la app. Inténtalo de nuevo desde la sección Mods del juego. Si se detiene otra vez, comparte el registro de preparación con un reporte de error.\n{}
@@ -4660,7 +4660,7 @@ No app here opens web pages. Open {} on another device.	Ninguna app de aquí abr
 Version {} on game version {} {}	Versión {} en la versión del juego {} {}
 Works on {} with its mod kit	Funciona en {} con su kit de mod
 Needs about {} free; only {} is available.	Necesita unos {} libres; solo hay {} disponibles.
-This mod is for another game or another version of this game: its patches are for build {}, and this game's build is {}. Not installed. Use the mod made for this game and version.	Este mod es para otro juego u otra versión de este juego: sus parches son para el build {}, y el build de este juego es {}. No se instaló. Usa el mod hecho para este juego y versión.
+This mod is for another game or another version of this game: its patches are for build {}, and this game's build is {}. Not installed. Use the mod made for this game and version.	Este mod es para otro juego u otra versión de este juego: sus parches son para el build ID {}, y el build ID de este juego es {}. No se instaló. Usa el mod hecho para este juego y versión.
 Could not copy the zip: {}	No se pudo copiar el zip: {}
 Could not extract the zip: {}	No se pudo extraer el zip: {}
 Could not install the mod: {}	No se pudo instalar el mod: {}
@@ -4727,7 +4727,7 @@ Nextendo holds the account back: (no reason)	Nextendo retiene la cuenta: (sin mo
 {}'s Nextendo account plays online somewhere else right now. Here it works a few minutes after that game ends.	La cuenta Nextendo de {} está jugando en línea en otro lugar ahora mismo. Aquí funciona unos minutos después de que termine ese juego.
 {}'s online pass needs renewing. 3decker-NX renews it while it has internet, then the game can go online.	El pase en línea de {} necesita renovarse. 3decker-NX lo renueva cuando tiene internet, y luego el juego puede conectarse.
 {}'s sign-in to Nextendo ran out.	El inicio de sesión de {} en Nextendo caducó.
-3decker-NX doesn't know this game's build yet. Build it once, then it can go online.	3decker-NX todavía no conoce el build de este juego. Compílalo una vez y luego podrá conectarse.
+3decker-NX doesn't know this game's build yet. Build it once, then it can go online.	3decker-NX todavía no conoce la versión de este juego. Prepáralo una vez y luego podrá conectarse.
 3decker-NX hasn't read Nextendo's list of games and versions yet. It does with an internet connection.	3decker-NX todavía no leyó la lista de juegos y versiones de Nextendo. Lo hace con conexión a internet.
 3decker-NX is blocked on Nextendo	3decker-NX está bloqueado en Nextendo
 Accept {} as a friend?	¿Aceptar a {} como amistad?
@@ -6814,3 +6814,14 @@ Keeps the game's normal speed. Without it, everything moves twice as fast. Untes
 A game's pack and shaders are kept while it is in your list. Remove game data… shows what it takes first.	El paquete y los shaders de un juego se conservan mientras está en tu lista. Quitar los datos del juego… muestra antes qué borra.
 A row's name, a word of what it does or its value. Advanced's switches are found too.	El nombre de un ajuste, una palabra de lo que hace o su valor. También encuentra las opciones de Avanzado.
 The game did not open. Check that its file is still in its folder, then try again.	El juego no se abrió. Revisa que su archivo siga en su carpeta y vuelve a intentarlo.
+Open Preparations	Abrir Preparaciones
+Stop preparing?	¿Detener la preparación?
+Prepared	Preparado
+Share preparation log	Compartir registro de preparación
+{} is being prepared now.	{} se está preparando ahora.
+{} leaves the queue and is not prepared. Its files do not change, and Build adds it again.	{} sale de la cola de preparación y no se prepara. Sus archivos no cambian, y Preparar lo vuelve a agregar.
+Preparing {} stops. What it made so far is kept, and the next time goes on from there.	La preparación de {} se detiene. Lo que hizo hasta ahora se conserva, y la próxima preparación sigue desde ahí.
+It is prepared when the games before it are done.	Se prepara cuando terminen los juegos de antes.
+Preparations shows how far it is.	Preparaciones muestra cuánto falta.
+Prepare…	Preparar…
+Prepare again…	Preparar de nuevo…

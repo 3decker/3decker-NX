@@ -551,7 +551,7 @@ public final class BottomPanel extends Presentation {
         buildStop = keyButton(c, "Y", "Stop build", v -> act(v, shownBuild == null ? null : shownBuild.stop, false));
         buildOff = keyButton(c, null, "Screens off", v -> act(v, shownBuild == null ? null : shownBuild.screensOff, false));
         PUi.add(card, PUi.pair(c, buildStop, buildOff), 14);
-        buildOpen = keyButton(c, "A", "Open Builds", v -> act(v, shownBuild == null ? null : shownBuild.open, false));
+        buildOpen = keyButton(c, "A", "Open Preparations", v -> act(v, shownBuild == null ? null : shownBuild.open, false));
         PUi.add(card, buildOpen, 14);
         col.addView(card);
         return col;

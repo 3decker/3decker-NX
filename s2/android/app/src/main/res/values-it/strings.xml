@@ -1503,7 +1503,7 @@
     <string name="game_mods_none">Nessuna</string>
     <string name="game_mods_on_of">%1$d di %2$d attive</string>
     <string name="game_mods_on">Attiva</string>
-    <string name="game_mods_note">Importa una mod come .zip. I file sostitutivi (romfs/), come testo, texture o una traduzione, valgono dal prossimo avvio. Le mod di codice (exefs/ o patch .ips in exefs_patches/) valgono dopo «Compila con le mod». Il dump del gioco non viene modificato. Una mod che sostituisce file di shader non è ancora supportata.</string>
+    <string name="game_mods_note">Importa una mod come .zip. I file sostitutivi (romfs/), come testo, texture o una traduzione, valgono dal prossimo avvio. Le mod di codice (exefs/ o patch .ips in exefs_patches/) valgono dopo «Prepara con le mod». Il dump del gioco non viene modificato. Una mod che sostituisce file di shader non è ancora supportata.</string>
     <string name="game_mods_title">Mod · %1$s</string>
     <string name="game_mods_import">Importa mod (.zip)…</string>
     <string name="game_mods_files">%1$d file</string>
@@ -1641,13 +1641,13 @@
     <string name="prepare_name_queued">%1$s è stato aggiunto alla coda di preparazione</string>
     <string name="prepare_cancel_queued_name">Rimuovere %1$s dalla coda di preparazione?</string>
     <string name="game_fps_locker">Clock dei fotogrammi (1.2.1)</string>
-    <string name="mods_build">Compila con le mod</string>
+    <string name="mods_build">Prepara con le mod</string>
     <string name="mods_play">Gioca con le mod</string>
     <string name="mods_play_normal">Gioca alla versione normale</string>
-    <string name="mods_build_first">Ricompila con le mod selezionate prima di giocare.</string>
+    <string name="mods_build_first">Prepara di nuovo con le mod selezionate prima di giocare.</string>
     <string name="mods_no_target">Nessun modulo di codice corrisponde a %1$s. Controlla il nome del modulo e l’ID della build.</string>
-    <string name="mods_imported">%1$s importata (%2$d file). Scegli «Compila con le mod» per applicare le modifiche al codice.</string>
-    <string name="mods_busy">È in corso un gioco o una compilazione. Riprova al termine.</string>
+    <string name="mods_imported">%1$s importata (%2$d file). Scegli «Prepara con le mod» per applicare le modifiche al codice.</string>
+    <string name="mods_busy">Un gioco è in corso o in preparazione. Riprova al termine.</string>
     <string name="mods_need_pack">Prepara prima il pacchetto normale del gioco.</string>
     <string name="companion_title">Schermata complementare</string>
     <string name="companion_import">Importa pacchetto complementare…</string>

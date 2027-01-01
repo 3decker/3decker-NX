@@ -111,21 +111,21 @@ built keep playing as before, without a kit and without internet. A new build ne
 Peanuts Native's releases on GitHub.
 
 At the first start, **Your games stay as they are** asks once: **Download for my games** (with the size) gets the kits of your
-games now, on Wi-Fi; **Ask me when I build** leaves it to each build. Nothing is downloaded before your yes, and you can change it
-in Settings › App › **Build kits**. Android does not install an older version over a newer one.
+games now, on Wi-Fi; **Ask me when I prepare** leaves it to each build. Nothing is downloaded before your yes, and you can change it
+in Settings › App › **Preparation kits**. Android does not install an older version over a newer one.
 
 ### How do build kits get updated?
 
-In an app that downloads build kits, Settings › App › **Build kits** decides when:
+In an app that downloads build kits, Settings › App › **Preparation kits** decides when:
 
-- **Download build kits**: off, nothing is downloaded, and a game builds only with a kit already on the device or a kit file.
+- **Download preparation kits**: off, nothing is downloaded, and a game builds only with a kit already on the device or a kit file.
 - **For my games** keeps the kits of the games in your library up to date, **For all games** gets every game's kit once, and
-  **Only when I build** downloads a game's kit when you build it.
+  **Only when I prepare** downloads a game's kit when you build it.
 - **Use mobile data** lets those downloads use mobile data too; otherwise they wait for Wi-Fi.
 - **Check now** looks at once, and **Use a kit file…** takes a kit downloaded on another device, for building without internet.
 
-A newer kit changes nothing in a game that is built. The **Build kit** row in the game's **Build** area then says "Version" with the
-new number "is ready, rebuild to use it"; tap the row for **What's new in the build kit**, and tap **Rebuild** when you want it.
+A newer kit changes nothing in a game that is built. The **Preparation kit** row in the game's **Build** area then says "Version" with the
+new number "is ready, rebuild to use it"; tap the row for **What's new in the preparation kit**, and tap **Rebuild** when you want it.
 How a kit is used in a build: [Building](building.md).
 
 ### How do mod kits get updated?

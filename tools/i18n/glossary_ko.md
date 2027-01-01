@@ -7,7 +7,7 @@ After {}: particle forms that fit any word, 을(를) 이(가) 은(는) (으)로 
 |---|---|
 | Prepare / Prepare again / Preparing / Prepared | 준비 / 다시 준비 / 준비 중 / 준비됨 |
 | Not prepared yet | 아직 준비 안 됨 |
-| build (noun, verb) | 빌드 |
+| build (noun, verb): a game made ready to play | 준비 (the game's page keeps 빌드 on its own buttons) |
 | pack | 팩 |
 | shaders | 셰이더 |
 | save (game data) / to save | 세이브 / 저장 |

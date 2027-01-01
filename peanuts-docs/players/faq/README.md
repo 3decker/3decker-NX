@@ -86,7 +86,7 @@ When something goes wrong, start at [Troubleshooting](../troubleshooting/README.
 - [What happens if the build is interrupted or the device sleeps?](building.md#what-happens-if-the-build-is-interrupted-or-the-device-sleeps)
 - [Can I build several games one after the other?](building.md#can-i-build-several-games-one-after-the-other)
 - [When does the queue wait?](building.md#when-does-the-queue-wait)
-- [What is the Builds page?](building.md#what-is-the-builds-page)
+- [What is the Preparations page?](building.md#what-is-the-builds-page)
 - [What notifications does a build show?](building.md#what-notifications-does-a-build-show)
 - [What is the difference between Build, Rebuild, Import again, Build again and Prepare again?](building.md#what-is-the-difference-between-build-rebuild-import-again-build-again-and-prepare-again)
 - [When do I need Rebuild?](building.md#when-do-i-need-rebuild)

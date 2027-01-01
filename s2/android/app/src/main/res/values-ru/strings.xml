@@ -1545,7 +1545,7 @@
     <string name="game_mods_none">Нет</string>
     <string name="game_mods_on_of">Включено: %1$d из %2$d</string>
     <string name="game_mods_on">Вкл.</string>
-    <string name="game_mods_note">Импортируйте мод в формате .zip. Заменённые файлы (romfs/), например текст, текстуры или перевод, применяются при следующем запуске. Моды кода (exefs/ или патчи .ips в exefs_patches/) применяются после команды «Собрать с модами». Дамп игры не меняется. Замена файлов шейдеров пока не поддерживается.</string>
+    <string name="game_mods_note">Импортируйте мод в формате .zip. Заменённые файлы (romfs/), например текст, текстуры или перевод, применяются при следующем запуске. Моды кода (exefs/ или патчи .ips в exefs_patches/) применяются после команды «Подготовить с модами». Дамп игры не меняется. Замена файлов шейдеров пока не поддерживается.</string>
     <string name="game_mods_title">Моды · %1$s</string>
     <string name="game_mods_import">Импортировать мод (.zip)…</string>
     <string name="game_mods_files">Файлов: %1$d</string>
@@ -1682,13 +1682,13 @@
     <string name="prepare_name_queued">В очередь подготовки добавлено: %1$s</string>
     <string name="prepare_cancel_queued_name">Убрать %1$s из очереди подготовки?</string>
     <string name="game_fps_locker">Таймер кадров (1.2.1)</string>
-    <string name="mods_build">Собрать с модами</string>
+    <string name="mods_build">Подготовить с модами</string>
     <string name="mods_play">Играть с модами</string>
     <string name="mods_play_normal">Играть без модов</string>
-    <string name="mods_build_first">Перед игрой выполните повторную сборку с выбранными модами.</string>
+    <string name="mods_build_first">Перед игрой подготовьте её заново с выбранными модами.</string>
     <string name="mods_no_target">Для %1$s не найден подходящий модуль кода. Проверьте имя модуля и идентификатор сборки.</string>
-    <string name="mods_imported">Импортировано: %1$s (файлов: %2$d). Чтобы применить изменения кода, выберите «Собрать с модами».</string>
-    <string name="mods_busy">Идёт игра или сборка. Повторите попытку после завершения.</string>
+    <string name="mods_imported">Импортировано: %1$s (файлов: %2$d). Чтобы применить изменения кода, выберите «Подготовить с модами».</string>
+    <string name="mods_busy">Игра запущена или подготавливается. Повторите попытку после завершения.</string>
     <string name="mods_need_pack">Сначала подготовьте обычный пакет игры.</string>
     <string name="companion_title">Вспомогательный экран</string>
     <string name="companion_import">Импортировать пакет вспомогательного экрана…</string>

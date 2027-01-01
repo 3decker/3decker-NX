@@ -1527,7 +1527,7 @@
     <string name="game_mods_none">لا شيء</string>
     <string name="game_mods_on_of">%1$d من %2$d مفعّل</string>
     <string name="game_mods_on">مفعّل</string>
-    <string name="game_mods_note">استورد التعديل كملف .zip. الملفات البديلة (romfs/)، مثل النصوص أو الخامات أو الترجمة، تُطبَّق عند التشغيل التالي. تعديلات الشيفرة (exefs/ أو رقع .ips في exefs_patches/) تُطبَّق بعد «إنشاء نسخة بالتعديلات». لا يتغير تفريغ اللعبة. التعديل الذي يستبدل ملفات التظليل غير مدعوم بعد.</string>
+    <string name="game_mods_note">استورد التعديل كملف .zip. الملفات البديلة (romfs/)، مثل النصوص أو الخامات أو الترجمة، تُطبَّق عند التشغيل التالي. تعديلات الشيفرة (exefs/ أو رقع .ips في exefs_patches/) تُطبَّق بعد «تجهيز بالتعديلات». لا يتغير تفريغ اللعبة. التعديل الذي يستبدل ملفات التظليل غير مدعوم بعد.</string>
     <string name="game_mods_title">التعديلات · %1$s</string>
     <string name="game_mods_import">استيراد تعديل (.zip)…</string>
     <string name="game_mods_files">%1$d ملفات</string>
@@ -1665,13 +1665,13 @@
     <string name="prepare_name_queued">تمت إضافة %1$s إلى قائمة انتظار التحضير</string>
     <string name="prepare_cancel_queued_name">هل تريد إزالة %1$s من قائمة انتظار التحضير؟</string>
     <string name="game_fps_locker">توقيت الإطارات (1.2.1)</string>
-    <string name="mods_build">إنشاء نسخة بالتعديلات</string>
+    <string name="mods_build">تجهيز بالتعديلات</string>
     <string name="mods_play">اللعب بالتعديلات</string>
     <string name="mods_play_normal">لعب النسخة العادية</string>
-    <string name="mods_build_first">أعد إنشاء النسخة بالتعديلات المحددة قبل اللعب.</string>
+    <string name="mods_build_first">أعد التجهيز بالتعديلات المحددة قبل اللعب.</string>
     <string name="mods_no_target">لا توجد وحدة برمجية مطابقة لـ %1$s. تحقّق من اسم الوحدة ومعرّف الإصدار.</string>
-    <string name="mods_imported">تم استيراد %1$s (عدد الملفات: %2$d). اختر «إنشاء نسخة بالتعديلات» لتطبيق تغييرات الشيفرة.</string>
-    <string name="mods_busy">هناك لعبة أو عملية إنشاء قيد التشغيل. حاول مجددًا بعد انتهائها.</string>
+    <string name="mods_imported">تم استيراد %1$s (عدد الملفات: %2$d). اختر «تجهيز بالتعديلات» لتطبيق تغييرات الشيفرة.</string>
+    <string name="mods_busy">هناك لعبة تعمل أو قيد التجهيز. حاول مجددًا بعد انتهائها.</string>
     <string name="mods_need_pack">حضّر حزمة اللعبة العادية أولًا.</string>
     <string name="companion_title">الشاشة المرافقة</string>
     <string name="companion_import">استيراد حزمة مرافقة…</string>

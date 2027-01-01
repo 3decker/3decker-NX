@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	La app dice siempre «preparar» cuando deja un juego listo para jugar, en todos los idiomas: antes mezclaba «preparar» y «compilar». La página del juego conserva sus palabras.
+pt	O app diz sempre “preparar” quando deixa um jogo pronto para jogar, em todos os idiomas: antes misturava “preparar” e “compilar”. A página do jogo mantém as palavras dela.
+en	The app always says "prepare" when it makes a game ready to play, in every language: it used to mix "prepare" and "build". The game's page keeps its own words.
+source	test_android_player_words.py

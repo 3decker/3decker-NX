@@ -630,7 +630,7 @@ public final class BuildPipeline {
             BuildQueue.Item it = items.get(j);
             if (it == null) {   // this very game builds now
                 String nm = req.name == null || req.name.isEmpty() ? req.titleId : req.name;
-                if (l != null) MAIN.post(() -> l.done(false, nm + " is being built now. Wait for it to finish.", BuildListener.OTHER));
+                if (l != null) MAIN.post(() -> l.done(false, nm + " is being prepared now. Wait for it to finish.", BuildListener.OTHER));
                 continue;
             }
             ids[at.get(j)] = it.id;

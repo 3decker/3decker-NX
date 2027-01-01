@@ -7047,8 +7047,8 @@ The unsigned kits stay on this phone, unused. A game only an unsigned kit adds i
 Added with an unsigned kit. Allow unsigned build kits is off: turn it on to play it	Ajouté avec un kit non signé. L'autorisation des kits non signés est désactivée : activez-la pour y jouer
 Unsigned kits off	Kits non signés désactivés
 {} needs unsigned kits on	{} a besoin des kits non signés activés
-It was added with an unsigned build kit, and Allow unsigned build kits is off. Turn it on again in Settings › App › Build kits. Nothing was deleted.	Il a été ajouté avec un kit de préparation non signé, et l'autorisation des kits non signés est désactivée. Réactivez-la dans Settings › App › Build kits. Rien n'a été supprimé.
-{} was added with an unsigned build kit, which is off or was removed. Turn on Allow unsigned build kits in Settings › App › Build kits, or pick the kit file again.	{} a été ajouté avec un kit de préparation non signé, qui est désactivé ou a été retiré. Activez l'autorisation dans Settings › App › Build kits, ou choisissez à nouveau le fichier du kit.
+It was added with an unsigned build kit, and Allow unsigned build kits is off. Turn it on again in Settings › App › Build kits. Nothing was deleted.	Il a été ajouté avec un kit de préparation non signé, et l'autorisation des kits non signés est désactivée. Réactivez-la dans Paramètres › App › Kits de préparation. Rien n'a été supprimé.
+{} was added with an unsigned build kit, which is off or was removed. Turn on Allow unsigned build kits in Settings › App › Build kits, or pick the kit file again.	{} a été ajouté avec un kit de préparation non signé, qui est désactivé ou a été retiré. Activez l'autorisation dans Paramètres › App › Kits de préparation, ou choisissez à nouveau le fichier du kit.
 This build was made by another version of the app. Prepare it again.	Cette préparation vient d'une autre version de l'app. Préparez-le à nouveau.
 A game's build kit holds its shader list and fixes. Allow unsigned build kits, off unless you turn it on, takes kit files from someone else or made by you, each only after you say yes to it; the project has not checked them.	Le kit de préparation d'un jeu contient sa liste de shaders et ses correctifs. L'autorisation des kits non signés, désactivée tant que vous ne l'activez pas, accepte des fichiers de kit d'une autre personne ou faits par vous, chacun seulement après votre accord ; le projet ne les a pas vérifiés.
 This unsigned build kit was not used. Nothing was changed.	Ce kit de préparation non signé n'a pas été utilisé. Rien n'a changé.
@@ -7058,3 +7058,14 @@ Keeps the game's normal speed. Without it, everything moves twice as fast. Untes
 A game's pack and shaders are kept while it is in your list. Remove game data… shows what it takes first.	Le pack et les shaders d'un jeu sont conservés tant qu'il est dans votre liste. Retirer les données du jeu… montre d'abord ce qui sera supprimé.
 A row's name, a word of what it does or its value. Advanced's switches are found too.	Le nom d'un réglage, un mot de ce qu'il fait ou sa valeur. Les options de la page Avancé sont trouvées aussi.
 The game did not open. Check that its file is still in its folder, then try again.	Le jeu ne s'est pas ouvert. Vérifiez que son fichier est toujours dans son dossier, puis réessayez.
+Open Preparations	Ouvrir les préparations
+Stop preparing?	Arrêter la préparation ?
+Prepared	Préparé
+Share preparation log	Partager le journal de préparation
+{} is being prepared now.	{} est en cours de préparation.
+{} leaves the queue and is not prepared. Its files do not change, and Build adds it again.	{} quitte la file de préparation et n'est pas préparé. Ses fichiers ne changent pas, et Préparer le rajoute.
+Preparing {} stops. What it made so far is kept, and the next time goes on from there.	La préparation de {} s'arrête. Ce qu'elle a fait jusqu'ici est gardé, et la prochaine préparation repart de là.
+It is prepared when the games before it are done.	La préparation commencera quand les jeux qui le précèdent seront terminés.
+Preparations shows how far it is.	Préparations indique où elle en est.
+Prepare…	Préparer…
+Prepare again…	Préparer à nouveau…

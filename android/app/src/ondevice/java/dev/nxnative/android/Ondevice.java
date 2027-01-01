@@ -395,8 +395,8 @@ public final class Ondevice {
             String notIncluded = Profile.missing(job.titleId(), job.name());
             boolean failed = "failed".equals(st);
             String unsupported = a.getString(R.string.not_supported_yet);   // PEANUTS: match the Home filter
-            title.setText((metaLine != null ? metaLine + ", " : "") + (notIncluded != null ? unsupported : "done".equals(st) ? "Built" : "pending".equals(st) ? "Not built yet" : failed ? "Build stopped"
-                    : "paused".equals(st) ? "Paused" : "Building") + (job.tryAnyway() ? ", built with Try anyway" : "") + sim);
+            title.setText((metaLine != null ? metaLine + ", " : "") + (notIncluded != null ? unsupported : "done".equals(st) ? "Prepared" : "pending".equals(st) ? "Not prepared yet" : failed ? "Build stopped"
+                    : "paused".equals(st) ? "Paused" : "Preparing") + (job.tryAnyway() ? ", built with Try anyway" : "") + sim);
             status.setText(notIncluded != null ? notIncluded : failed ? job.failureSummary() : job.statusText(alive));   // PEANUTS: show the tool error beside Share build log
             int pct = (int) Math.round(job.overall() * 1000);
             bar.setProgress(pct);
@@ -636,7 +636,7 @@ public final class Ondevice {
             }
             // One job at a time: the service runs only the job it has, so a new one is not written or remembered while it runs
             if (alive() && job != null && !"done".equals(job.state())) {
-                a.error(job.name() + " is being built now. Tap Pause on its card first, then try again.");   // PEANUTS: build text in the player's words (0.1.8)
+                a.error(job.name() + " is being prepared now. Tap Pause on its card first, then try again.");   // PEANUTS: build text in the player's words (0.1.8)
                 return;
             }
             if (card && (f.pack == null || f.build != null)) return;   // an automatic update only updates the shaders of the card's own pack, when its code fits

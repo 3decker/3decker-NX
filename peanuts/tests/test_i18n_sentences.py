@@ -46,6 +46,17 @@ class Sentences(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertEqual(r.stdout.strip(), 'ok')
 
+    @unittest.skipUnless(shutil.which('javac') and jar(), 'no JDK or android.jar')
+    def test_english_on_screen(self):
+        """3DECKER-NX: english.tsv as the app shows it: the code's build as prepare, and nothing else of the English changed"""
+        ui = MAIN / 'java/dev/peanuts/ui'
+        srcs = [ui / f for f in ('Lang.java', 'ProgressWords.java', 'ArabicText.java', 'Rtl.java')] + [ROOT / 'android/app/src/jvmtest/java/dev/peanuts/ui/LangEnglishJvmTest.java']
+        with tempfile.TemporaryDirectory() as d:
+            c = javarun.run(['javac', '-encoding', 'UTF-8', '-Xlint:-deprecation', '-cp', str(jar()), '-d', d, *map(str, srcs)], capture_output=True, text=True)
+            self.assertEqual(c.returncode, 0, c.stdout + c.stderr)
+            r = javarun.run(['java', '-cp', d + os.pathsep + str(jar()), 'dev.peanuts.ui.LangEnglishJvmTest', str(MAIN / 'assets/3decker-nx/english.tsv')], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
     def test_dates_and_parts_at_the_source(self):
         """3DECKER-NX: no page writes a month in English or in the phone's language by itself, and the DLC card, the companion's line and the Folders sheet fill whole sentences of the tables"""
         J = MAIN / 'java/dev'

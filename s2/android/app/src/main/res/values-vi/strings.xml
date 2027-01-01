@@ -1521,7 +1521,7 @@
     <string name="game_mods_none">Không có</string>
     <string name="game_mods_on_of">Đã bật %1$d/%2$d</string>
     <string name="game_mods_on">Bật</string>
-    <string name="game_mods_note">Nhập mod dưới dạng tệp .zip. Tệp thay thế (romfs/) như văn bản, kết cấu hoặc bản dịch áp dụng từ lần khởi động tiếp theo. Mod thay đổi mã (exefs/ hoặc bản vá .ips trong exefs_patches/) áp dụng sau khi chọn Tạo gói có mod. Bản trích xuất không thay đổi. Chưa hỗ trợ mod thay thế tệp shader.</string>
+    <string name="game_mods_note">Nhập mod dưới dạng tệp .zip. Tệp thay thế (romfs/) như văn bản, kết cấu hoặc bản dịch áp dụng từ lần khởi động tiếp theo. Mod thay đổi mã (exefs/ hoặc bản vá .ips trong exefs_patches/) áp dụng sau khi chọn Chuẩn bị với mod. Bản trích xuất không thay đổi. Chưa hỗ trợ mod thay thế tệp shader.</string>
     <string name="game_mods_title">Mod · %1$s</string>
     <string name="game_mods_import">Nhập mod (.zip)…</string>
     <string name="game_mods_files">%1$d tệp</string>
@@ -1658,13 +1658,13 @@
     <string name="prepare_name_queued">Đã thêm %1$s vào hàng đợi chuẩn bị</string>
     <string name="prepare_cancel_queued_name">Gỡ %1$s khỏi hàng đợi chuẩn bị?</string>
     <string name="game_fps_locker">Đồng hồ khung hình (1.2.1)</string>
-    <string name="mods_build">Tạo gói có mod</string>
+    <string name="mods_build">Chuẩn bị với mod</string>
     <string name="mods_play">Chơi với mod</string>
     <string name="mods_play_normal">Chơi bản thường</string>
-    <string name="mods_build_first">Hãy tạo lại gói với các mod đã chọn trước khi chơi.</string>
+    <string name="mods_build_first">Hãy chuẩn bị lại với các mod đã chọn trước khi chơi.</string>
     <string name="mods_no_target">Không có mô-đun mã phù hợp với %1$s. Hãy kiểm tra tên mô-đun và ID bản dựng.</string>
-    <string name="mods_imported">Đã nhập %1$s (%2$d tệp). Chọn Tạo gói có mod để áp dụng các thay đổi mã.</string>
-    <string name="mods_busy">Đang chạy trò chơi hoặc tạo gói. Hãy thử lại khi hoàn tất.</string>
+    <string name="mods_imported">Đã nhập %1$s (%2$d tệp). Chọn Chuẩn bị với mod để áp dụng các thay đổi mã.</string>
+    <string name="mods_busy">Một trò chơi đang chạy hoặc đang được chuẩn bị. Hãy thử lại khi hoàn tất.</string>
     <string name="mods_need_pack">Hãy chuẩn bị gói trò chơi thông thường trước.</string>
     <string name="companion_title">Tiện ích đồng hành</string>
     <string name="companion_import">Nhập gói tiện ích đồng hành…</string>

@@ -1503,7 +1503,7 @@
     <string name="game_mods_none">Aucun</string>
     <string name="game_mods_on_of">%1$d sur %2$d activés</string>
     <string name="game_mods_on">Activé</string>
-    <string name="game_mods_note">Importez un mod au format .zip. Les fichiers de remplacement (romfs/), comme du texte, des textures ou une traduction, s’appliquent au prochain démarrage. Les mods de code (exefs/ ou correctifs .ips dans exefs_patches/) s’appliquent après « Construire avec les mods ». Le dump du jeu n’est pas modifié. Un mod qui remplace des fichiers de shaders n’est pas encore pris en charge.</string>
+    <string name="game_mods_note">Importez un mod au format .zip. Les fichiers de remplacement (romfs/), comme du texte, des textures ou une traduction, s’appliquent au prochain démarrage. Les mods de code (exefs/ ou correctifs .ips dans exefs_patches/) s’appliquent après « Préparer avec les mods ». Le dump du jeu n’est pas modifié. Un mod qui remplace des fichiers de shaders n’est pas encore pris en charge.</string>
     <string name="game_mods_title">Mods · %1$s</string>
     <string name="game_mods_import">Importer un mod (.zip)…</string>
     <string name="game_mods_files">%1$d fichiers</string>
@@ -1641,13 +1641,13 @@
     <string name="prepare_name_queued">%1$s a été ajouté à la file de préparation</string>
     <string name="prepare_cancel_queued_name">Retirer %1$s de la file de préparation ?</string>
     <string name="game_fps_locker">Horloge des images (1.2.1)</string>
-    <string name="mods_build">Construire avec les mods</string>
+    <string name="mods_build">Préparer avec les mods</string>
     <string name="mods_play">Jouer avec les mods</string>
     <string name="mods_play_normal">Jouer à la version normale</string>
-    <string name="mods_build_first">Reconstruisez le jeu avec les mods sélectionnés avant de jouer.</string>
+    <string name="mods_build_first">Préparez à nouveau le jeu avec les mods sélectionnés avant de jouer.</string>
     <string name="mods_no_target">Aucun module de code ne correspond à %1$s. Vérifiez le nom du module et son identifiant de compilation.</string>
-    <string name="mods_imported">%1$s importé (%2$d fichiers). Choisissez « Construire avec les mods » pour appliquer les modifications du code.</string>
-    <string name="mods_busy">Un jeu ou une compilation est en cours. Réessayez une fois terminé.</string>
+    <string name="mods_imported">%1$s importé (%2$d fichiers). Choisissez « Préparer avec les mods » pour appliquer les modifications du code.</string>
+    <string name="mods_busy">Un jeu est en cours ou en préparation. Réessayez une fois terminé.</string>
     <string name="mods_need_pack">Préparez d’abord le paquet normal du jeu.</string>
     <string name="companion_title">Écran compagnon</string>
     <string name="companion_import">Importer un paquet compagnon…</string>

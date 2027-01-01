@@ -1,0 +1,399 @@
+# English as players read it: the texts of the code that say build, with prepare (Lang.english). English of the code TAB English shown. The game's own page (GameSheet) keeps its words
+Build folder	Folder for prepared games
+Building, playing, updating and what to try when something fails (opens the browser)	Preparing, playing, updating and what to try when something fails (opens the browser)
+Build kits	Preparation kits
+Allow build kit downloads	Allow preparation kit downloads
+Delete original dumps of games already built	Delete original dumps of games already prepared
+A new build starts only while the phone charges	A new game is prepared only while the phone charges
+The build with mods is not ready	The game is not prepared with its mods yet
+This game's newest run or build	This game's newest run or preparation
+Build all	Prepare all
+Build all…	Prepare all…
+Builds	Preparations
+Every game is built and up to date with this app version.	Every game is prepared and up to date with this app version.
+Games, updates and DLC, builds, saves, frontend pictures, or frontend. As many as you like.	Games, updates and DLC, prepared games, saves, frontend pictures, or frontend. As many as you like.
+Build log and title ID	Preparation log and title ID
+Pack is for another build	Pack is for another version of the game
+Atmosphère-format cheats for this game's build: a .txt, a .zip or a folder	Atmosphère-format cheats for this game's version: a .txt, a .zip or a folder
+None of its cheats are for this game's build: they start to work when the game is that version.	None of its cheats are for this game's version: they start to work when the game is that version.
+One of the game's original NSP/XCI files is missing. Put it back where it was, or build the game again.	One of the game's original NSP/XCI files is missing. Put it back where it was, or prepare the game again.
+Build folder set	Folder for prepared games set
+Back up saves on the game's Saves tab, or wait for the build with mods.	Back up saves on the game's Saves tab, or wait until the game is prepared with its mods.
+Build not finished	Not finished preparing
+Build unfinished	Preparation unfinished
+No build	Not prepared
+This game has no build that fits, and these game files cannot be built from here. Pick a build on the game page under Folders.	This game has no prepared copy that fits, and these game files cannot be prepared from here. Pick a prepared copy on the game page under Folders.
+Check Settings › Updates for a newer version, or share the build log with a bug report.	Check Settings › Updates for a newer version, or share the preparation log with a bug report.
+If Android reported low memory, close other apps before retrying. If it stops again, share the build log with a bug report.	If Android reported low memory, close other apps before retrying. If it stops again, share the preparation log with a bug report.
+Not built yet. Tap Prepare to build it from your game files.	Not prepared yet. Tap Prepare to make it from your game files.
+Retry. If it stops again, share the build log with a bug report.	Retry. If it stops again, share the preparation log with a bug report.
+The build was not finished. Tap Continue preparing to go on from where it stopped.	Preparing was not finished. Tap Continue preparing to go on from where it stopped.
+The game's build cannot be read. Tap Prepare to build it again.	The prepared game cannot be read. Tap Prepare to make it again.
+The game's build was left unfinished. Tap Prepare to finish it. It takes a few minutes, and the shaders are kept.	Preparing was left unfinished. Tap Prepare to finish it. It takes a few minutes, and the shaders are kept.
+{} has code mods on and their build is not ready. Open the game's page to prepare it or turn the mods off.	{} has code mods on and is not prepared with them. Open the game's page to prepare it or turn the mods off.
+Build caches	Preparation caches
+What each game's builds keep, so that a Build after an update, an added DLC or an Import again makes only what changed. Without it the game's next build takes as long as its first.	What preparing each game keeps, so that Build after an update, an added DLC or an Import again makes only what changed. Without it the next time takes as long as the first.
+This game's build has no amiibo stand yet.	This game was prepared without an amiibo stand yet.
+Build in this app process	Preparing in this app process
+Build log	Preparation log
+No job folder was found: the build stopped before Prepare, or the job's working files were deleted.	No job folder was found: preparing stopped before its first step, or the job's working files were deleted.
+None since the app started (a build before it ended with the app's process, or was in an earlier start of the app).	None since the app started (one before it ended with the app's process, or was in an earlier start of the app).
+Add a game folder in Settings › Library, or pick a Build destination, then build.	Add a game folder in Settings › Library, or pick a folder for prepared games, then prepare.
+Android did not let the build start. Tap Build again.	Android did not let preparing start. Try again.
+Build finished	Preparing finished
+Nothing to build.	Nothing to prepare.
+The app cannot tell which game this is. Rescan your games, then build again.	The app cannot tell which game this is. Rescan your games, then prepare again.
+Import pack is working on the next game. Its build starts when the import has finished.	Import pack is working on the next game. Preparing starts when the import has finished.
+Only while charging is on. The next build starts when the phone charges.	Only while charging is on. The next game is prepared when the phone charges.
+The battery is low. The next build starts when the phone charges.	The battery is low. The next game is prepared when the phone charges.
+The phone's own sensor says it is hot, so the build has not started. Leave the phone to rest a few minutes, off the charger: it starts by itself.	The phone's own sensor says it is hot, so preparing has not started. Leave the phone to rest a few minutes, off the charger: it starts by itself.
+Add your keys first in Settings › Console, then build.	Add your keys first in Settings › Console, then prepare.
+Build cancelled.	Preparing cancelled.
+Building games	Preparing games
+Getting the build kit	Getting the preparation kit
+The build queue has finished	The queue has finished
+The build queue is paused	The queue is paused
+The build queue was stopped	The queue was stopped
+This app version cannot import NSP, NSZ, XCI or XCZ files. Build from a .nup or a dump folder instead.	This app version cannot import NSP, NSZ, XCI or XCZ files. Prepare from a .nup or a dump folder instead.
+This app version cannot read NSP or XCI files directly. Build from a .nup or a dump folder instead.	This app version cannot read NSP or XCI files directly. Prepare from a .nup or a dump folder instead.
+This plaintext NSP uses its own game version. Open the game's page and start a new build.	This plaintext NSP uses its own game version. Open the game's page and prepare it again.
+Allow unsigned build kits is off, so the kit was not used.	Allow unsigned preparation kits is off, so the kit was not used.
+Allow unsigned build kits off in Settings › App › Build kits, then build it again.	Allow unsigned preparation kits off in Settings › App › Preparation kits, then prepare it again.
+GitHub is busy, so the build kit was not downloaded. Nothing was changed. Try again in a few minutes.	GitHub is busy, so the preparation kit was not downloaded. Nothing was changed. Try again in a few minutes.
+Nothing is downloaded until you allow it, so nothing was started. Tap Allow build kit downloads, or use a kit file.	Nothing is downloaded until you allow it, so nothing was started. Tap Allow preparation kit downloads, or use a kit file.
+Rebuild code	Prepare code again
+Rebuild code rewrites its code and keeps its shaders.	Prepare code again rewrites its code and keeps its shaders.
+Rebuild now	Prepare again now
+Rebuild now keeps what did not change.	Prepare again now keeps what did not change.
+The build kit for this game is not on this phone. Build the game again, so it is downloaded.	The preparation kit for this game is not on this phone. Prepare the game again, so it is downloaded.
+This unsigned build kit changed since you were asked, so it was not used.	This unsigned preparation kit changed since you were asked, so it was not used.
+This unsigned build kit is no longer here. Pick the file again.	This unsigned preparation kit is no longer here. Pick the file again.
+Android did not let the build with mods start. Try again.	Android did not let preparing with mods start. Try again.
+No mods are enabled that need a build.	No mods are enabled that need preparing.
+The game files are missing. Build the game without mods first.	The game files are missing. Prepare the game without mods first.
+The game is not built yet. Build it without mods first, then Build with mods.	The game is not prepared yet. Prepare it without mods first, then Prepare with mods.
+The mods that are on change nothing a build can use.	The mods that are on change nothing that is prepared.
+Android did not let the build with mods start in the background. Open the app and try again.	Android did not let preparing with mods start in the background. Open the app and try again.
+Building games with mods	Preparing games with mods
+Already built	Already prepared
+Build cancelled. What it made so far is kept. Tap Resume on the game's card to go on.	Preparing cancelled. What it made so far is kept. Tap Resume on the game's card to go on.
+Build with mods finished	Preparing with mods finished
+Tap Retry. If it stops again, share the build log with a bug report.	Tap Retry. If it stops again, share the preparation log with a bug report.
+The build	The prepared game
+The build with mods	The game prepared with mods
+The game's build is up to date, nothing to do	The game is up to date, nothing to do
+The phone keeps getting hot; building on a charger heats it more. Go on anyway builds without pausing.	The phone keeps getting hot; preparing on a charger heats it more. Go on anyway prepares without pausing.
+Untested game version, building it anyway	Untested game version, preparing it anyway
+Waiting for another game's build to finish	Waiting for another game to be prepared
+You paused the build.	You paused preparing.
+Another game builds now: this one is in the build queue	Another game is being prepared now: this one is in the queue
+No build or Prepare job runs	Nothing is being prepared
+No stopped build or Prepare job	No stopped preparation
+Prepare again could not be added to the build queue.	Prepare again could not be added to the queue.
+Screens off is for a running build: nothing builds now.	Screens off is for while a game is being prepared: nothing is now.
+The build did not start.	Preparing did not start.
+The build was asked to stop (the build card's Stop): what is written so far stays; the build queue goes on with its next game.	Preparing was asked to stop (Stop on its card): what is written so far stays; the queue goes on with its next game.
+New builds go to the default folder. A game page can pick another one.	Newly prepared games go to the default folder. A game page can pick another one.
+Pick a build folder	Pick a folder for prepared games
+Turn off takes the files the app wrote out of this folder. Your games, builds and saves stay.	Turn off takes the files the app wrote out of this folder. Your games, prepared games and saves stay.
+Where new builds go, one folder for each game	Where newly prepared games go, one folder for each game
+Build first	Prepare first
+Everyone in a room needs the game. Add it to your games and build it, then join.	Everyone in a room needs the game. Add it to your games and prepare it, then join.
+Build the game first	Prepare the game first
+Cheats are made for one build of the game, and this game's build is not known yet. Prepare the game, then add them.	Cheats are made for one exact version of the game, and this game's version is not known yet. Prepare the game, then add them.
+Cheats only work on the exact build they were made for.	Cheats only work on the exact version of the game they were made for.
+This build of the game does not list the places 3decker-NX rewrote. Build the game again to use code cheats.	This prepared game does not list the places 3decker-NX rewrote. Prepare the game again to use code cheats.
+3decker-NX rewrote this place of the game's code while building it, so this cheat cannot change it.	3decker-NX rewrote this place of the game's code while preparing it, so this cheat cannot change it.
+Build the game first: cheats are made for one build of it	Prepare the game first: cheats are made for one exact version of it
+Cheats are made for one build of the game, and this game's build is not known yet. Prepare the game, then add its cheats.	Cheats are made for one exact version of the game, and this game's version is not known yet. Prepare the game, then add its cheats.
+No game is built yet. A mod goes into a game's build: build the game once, then add the mod again.	No game is prepared yet. A mod goes into a prepared game: prepare the game once, then add the mod again.
+Build the game first. The conversion needs the game's own files.	Prepare the game first. The conversion needs the game's own files.
+Built before companions could read the game	Prepared before companions could read the game
+Parts of this companion may stay empty because the game's build is missing a file they need. Rebuild the game to fix that.	Parts of this companion may stay empty because the prepared game is missing a file they need. Prepare the game again to fix that.
+This companion can act in the game directly, but the game's build is missing a file it needs for that, so it presses buttons instead. Rebuild the game to turn direct actions on.	This companion can act in the game directly, but the prepared game is missing a file it needs for that, so it presses buttons instead. Prepare the game again to turn direct actions on.
+Build the game first. Its companion is installed next to the build.	Prepare the game first. Its companion is installed next to it.
+Another game is being built with mods. Wait for it to finish.	Another game is being prepared with mods. Wait for it to finish.
+Build with mods	Prepare with mods
+Cannot build with mods	Cannot prepare with mods
+Cannot build with these mods	Cannot prepare with these mods
+Code mods need a build of their own: until it is made, Play waits for it. The normal build is kept as it is.	Code mods need preparing of their own: until it is done, Play waits for it. The game prepared without mods is kept as it is.
+Code: needs a build with mods	Code: has to be prepared with mods
+Nothing to build	Nothing to prepare
+Rebuild with mods	Prepare again with mods
+Wait for the build	Wait until it is prepared
+No game this app includes has that title ID. The list holds every game it builds.	No game this app includes has that title ID. The list holds every game it prepares.
+This file is the base game. This app builds it.	This file is the base game. This app prepares it.
+No build log of ... yet	No preparation log of ... yet
+Share the build log	Share the preparation log
+The build log is no longer there. A build log is kept for a day. Open Share log again.	The preparation log is no longer there. A preparation log is kept for a day. Open Share log again.
+The build stopped.	Preparing stopped.
+Build next	Prepare next
+It builds first.	It is prepared first.
+Made in Mods & Cheats, apart from the game's own build	Made in Mods & Cheats, apart from the game prepared without mods
+No builds yet	Nothing prepared yet
+Nothing builds now	Nothing is being prepared now
+Nothing builds now. History shows the builds that ended.	Nothing is being prepared now. History shows what ended.
+Screens off while a build runs	Screens off while preparing
+Settings: the build folder, Only while charging, Overnight	Settings: the folder for prepared games, Only while charging, Overnight
+Stop the build queue?	Stop the queue?
+The build stops now. Resume goes on where it stopped.	Preparing stops now. Resume goes on where it stopped.
+The builds that end on this device show here: how long each one took, and why one stopped and what helps.	What ends preparing on this device shows here: how long each game took, and why one stopped and what helps.
+Add your firmware first (Settings › Console), then build.	Add your firmware first (Settings › Console), then prepare.
+Add your keys first (Settings › Console), then build.	Add your keys first (Settings › Console), then prepare.
+Dump the base game. This app builds it without an update.	Dump the base game. This app prepares it without an update.
+Optional. DLC you own goes with the game into the build.	Optional. DLC you own is prepared with the game.
+Your files have an update this app does not build	Your files have an update this app does not prepare
+Sends the logs of this game's build in one .zip, for a bug report.	Sends the logs of preparing this game in one .zip, for a bug report.
+Sends the newest log of a run or a build of this game, for a bug report.	Sends the newest log of a run or of preparing this game, for a bug report.
+Built with an unsigned build kit: needs a signed kit	Prepared with an unsigned preparation kit: needs a signed kit
+Unsigned build kit, not checked by the project	Unsigned preparation kit, not checked by the project
+Build kit checked. Builds of this game use it.	Preparation kit checked. This game is prepared with it.
+Unsigned build kit used. You said yes to this file before.	Unsigned preparation kit used. You said yes to this file before.
+Use an unsigned build kit?	Use an unsigned preparation kit?
+Allow unsigned build kits	Allow unsigned preparation kits
+Allow unsigned build kits?	Allow unsigned preparation kits?
+Built with an unsigned kit. Allow unsigned build kits is off: rebuild with a signed kit	Prepared with an unsigned kit. Allow unsigned preparation kits is off: prepare again with a signed kit
+Checking which build kits are missing.	Checking which preparation kits are missing.
+Download build kits	Download preparation kits
+Download build kits is off, so nothing is downloaded.	Download preparation kits is off, so nothing is downloaded.
+Downloading build kits	Downloading preparation kits
+Each game's kit when you build it	Each game's kit when you prepare it
+From the kits release on GitHub. Off, nothing is downloaded, and a game builds only with a kit already here or a kit file	From the kits release on GitHub. Off, nothing is downloaded, and a game is prepared only with a kit already here or a kit file
+Games that build with one take their signed kit again. A game only an unsigned kit adds is no longer listed from the next start. Builds stay.	Games prepared with one take their signed kit again. A game only an unsigned kit adds is no longer listed from the next start. Prepared games stay.
+No history for this game's build kit yet.	No history for this game's preparation kit yet.
+None of your games has a build kit to download yet.	None of your games has a preparation kit to download yet.
+Nothing is downloaded until you turn on Download build kits.	Nothing is downloaded until you turn on Download preparation kits.
+Only when I build	Only when I prepare
+Unsigned build kits off	Unsigned preparation kits off
+What's new in the build kit	What's new in the preparation kit
+Add your firmware first in Settings › Console, then build.	Add your firmware first in Settings › Console, then prepare.
+Build all that need it	Prepare all that need it
+Build stopped	Preparing stopped
+The build stopped. Builds says why and what helps.	Preparing stopped. Preparations says why and what helps.
+The build stopped. Resume in Builds goes on from there.	Preparing stopped. Resume in Preparations goes on from there.
+Needed to build a game (Build asks for them). Tap to pick the prod.keys from your own console.	Needed to prepare a game (Build asks for them). Tap to pick the prod.keys from your own console.
+Nothing to free: no built game still has its original game files in your folders (or the library is still scanning).	Nothing to free: no prepared game still has its original game files in your folders (or the library is still scanning).
+These games are built, so they play and rebuild without their original dump. Keep the original if you will add a later game update: an update can only be applied to the original.	These games are prepared, so they play and can be prepared again without their original dump. Keep the original if you will add a later game update: an update can only be applied to the original.
+Needs a build with mods	Has to be prepared with mods
+Building now: the progress is on the game's card.	Preparing now: the progress is on the game's card.
+The build goes on. Tap a screen to bring it back.	Preparing goes on. Tap a screen to bring it back.
+Adds a folder with games, with updates and DLC, for builds, for your saves, with your frontend's pictures, or for a frontend: it asks what is in it, then opens the folder picker. Add several in a row, on the phone and on an SD card.	Adds a folder with games, with updates and DLC, for prepared games, for your saves, with your frontend's pictures, or for a frontend: it asks what is in it, then opens the folder picker. Add several in a row, on the phone and on an SD card.
+Builds and plays uncompressed NSP and XCI files directly without creating a .nup copy. Saves gigabytes of storage, but the original files must stay where they are and your keys must stay in the app at every start. NSZ and XCZ files still import to .nup.	Prepares and plays uncompressed NSP and XCI files directly without creating a .nup copy. Saves gigabytes of storage, but the original files must stay where they are and your keys must stay in the app at every start. NSZ and XCZ files still import to .nup.
+Deletes the original dump of a game that is built already. The game keeps playing from its build. Keep the original while a later update may come: an update needs it.	Deletes the original dump of a game that is prepared already. The game keeps playing from its prepared copy. Keep the original while a later update may come: an update needs it.
+New builds start only from 23:00 to 7:00. A build that runs at 7:00 goes on; the next one waits for the night. On Android 14 and newer it asks once for Alarms & reminders, so the builds start on time.	Games are prepared only from 23:00 to 7:00. One that is being prepared at 7:00 goes on; the next one waits for the night. On Android 14 and newer it asks once for Alarms & reminders, so it starts on time.
+Sends the newest log of a game run or of a build, for a bug report.	Sends the newest log of a game run or of preparing one, for a bug report.
+Where new builds are written, on the phone or on an SD card. The first folder is the default, and a game page can pick another.	Where newly prepared games are written, on the phone or on an SD card. The first folder is the default, and a game page can pick another.
+Your console's prod.keys. The app needs them to read inside NSP and XCI files and to build a game. They stay inside the app.	Your console's prod.keys. The app needs them to read inside NSP and XCI files and to prepare a game. They stay inside the app.
+Folders, builds and space	Folders, prepared games and space
+Game, update and DLC folders, builds, space and play time	Game, update and DLC folders, prepared games, space and play time
+Building a game	Preparing a game
+Firmware later: needed before your first build	Firmware later: needed before you prepare your first game
+Keys later: needed before your first build	Keys later: needed before you prepare your first game
+Your own Switch games, built for this device. Four short steps: file access, your keys, your firmware, your games.	Your own Switch games, prepared for this device. Four short steps: file access, your keys, your firmware, your games.
+Ask me when I build	Ask me when I prepare
+Downloads run on Wi-Fi only. You can change it in Settings › App › Build kits.	Downloads run on Wi-Fi only. You can change it in Settings › App › Preparation kits.
+Your built game plays	Your prepared game plays
+Games, builds, saves, mods and settings stay. The app closes, and the next start is the new version.	Games, prepared games, saves, mods and settings stay. The app closes, and the next start is the new version.
+Installing closes the app. Wait until the build is done, or pause it in Builds, then install.	Installing closes the app. Wait until preparing is done, or pause it in Preparations, then install.
+Builds start from {} to {}	Games are prepared from {} to {}
+It did not build or import	It could not be prepared or imported
+and {} other build	and {} other
+and {} other builds	and {} others
+Your own Switch games, built for this device. Five short steps: file access, your keys, your firmware, your games and the graphics driver.	Your own Switch games, prepared for this device. Five short steps: file access, your keys, your firmware, your games and the graphics driver.
+Shows again the bubbles that say what each part of Home does: your games, Build all, Consoles, Settings and the game's menu.	Shows again the bubbles that say what each part of Home does: your games, Prepare all, Consoles, Settings and the game's menu.
+An app update changed how {} is built. Update makes only what changed and keeps the rest of your build.	An app update changed how {} is prepared. Update makes only what changed and keeps the rest.
+Your game is {}, so it may not start or may crash. Add the update the profile is made for, then build.	Your game is {}, so it may not start or may crash. Add the update the profile is made for, then prepare.
+Before you build	Before you prepare
+Deletes {}. This can't be undone: the game needs a new build to play again.	Deletes {}. This can't be undone: the game has to be prepared again to play.
+{} is in the build queue: remove it from the queue first.	{} is in the queue: remove it from the queue first.
+The builds in the app's storage, {}. Every game builds again.	The prepared games in the app's storage, {}. Every game has to be prepared again.
+Needs about {} free on this device for the build, and {} is free now.	Needs about {} free on this device to prepare it, and {} is free now.
+About a minute, from 1 build on this device	About a minute, from 1 game prepared on this device
+About {} minutes, from 1 build on this device	About {} minutes, from 1 game prepared on this device
+About a minute, from {} builds on this device	About a minute, from {} games prepared on this device
+About {} minutes, from {} builds on this device	About {} minutes, from {} games prepared on this device
+About an hour, from {} build on this device	About an hour, from {} game prepared on this device
+About an hour, from {} builds on this device	About an hour, from {} games prepared on this device
+The game pack has no compatible graphics shaders for this app version. Tap Update shaders on the game card, or go to the game's page › Build › Prepare again to build them.	The game pack has no compatible graphics shaders for this app version. Tap Update shaders on the game card, or go to the game's page › Build › Prepare again to make them.
+Shader build paused ({})	Shaders paused ({})
+Shaders: built while playing · {} built · none waiting	Shaders: made while playing · {} made · none waiting
+This file is an update this app does not build. Dump update {}.	This file is an update this app does not prepare. Dump update {}.
+This file is update {}. This app builds it.	This file is update {}. This app prepares it.
+The pack was made from another build of {} ({} {}…) than the one in the game .nup ({}…, {}). Its code would crash with this game: Prepare again rewrites the game's code from this dump (a few minutes; shaders are kept).\n\nBuild IDs that differ: {}	The pack was made from another version of {} ({} {}…) than the one in the game .nup ({}…, {}). Its code would crash with this game: Prepare again rewrites the game's code from this dump (a few minutes; shaders are kept).\n\nBuild IDs that differ: {}
+The pack was made from another build of {} ({} {}…) than the one in the game folder ({}…, {}). Its code would crash with this game: Prepare again rewrites the game's code from this dump (a few minutes; shaders are kept).\n\nBuild IDs that differ: {}	The pack was made from another version of {} ({} {}…) than the one in the game folder ({}…, {}). Its code would crash with this game: Prepare again rewrites the game's code from this dump (a few minutes; shaders are kept).\n\nBuild IDs that differ: {}
+Build log of {}	Preparation log of {}
+Newest build	Newest preparation
+No build log of {} yet. A log is written from the next build on.	No preparation log of {} yet. A log is written the next time it is prepared.
+The build log could not be made: {}	The preparation log could not be made: {}
+Overnight is on. The next build starts at {}:00.	Overnight is on. The next game is prepared at {}:00.
+The app ended {} times while building {}, so the queue went on without it. Its build log says how far it got. Tap Retry to build it again.	The app ended {} times while preparing {}, so the queue went on without it. Its preparation log says how far it got. Tap Retry to prepare it again.
+Getting {} build kits, {}	Getting {} preparation kits, {}
+Getting the build kit, {} of {}	Getting the preparation kit, {} of {}
+The build stopped because of a problem in the app. {}	Preparing stopped because of a problem in the app. {}
+Waiting to build {}	Waiting to prepare {}
+{} builds next.	{} is prepared next.
+{} What is built so far is kept, and Build adds a game again.	{} What is prepared so far is kept, and Build adds a game again.
+{}, waits. Build next, move or remove	{}, waits. Prepare next, move or remove
+A game's page builds it, and Build all builds every game that needs it, one after the other. History shows the builds that ended.	A game's page prepares it, and Prepare all prepares every game that needs it, one after the other. History shows what ended.
+It builds after {}. It takes {}. Build next puts it right after the game that builds now.	It is prepared after {}. It takes {}. Prepare next puts it right after the game that is being prepared now.
+It builds first. It takes {}. Build next puts it right after the game that builds now.	It is prepared first. It takes {}. Prepare next puts it right after the game that is being prepared now.
+This builds {} without the shaders that come with its DLC. The base game runs, and what the DLC adds is drawn without them. Import again with DLC makes them later. Your game files and saves do not change.	This prepares {} without the shaders that come with its DLC. The base game runs, and what the DLC adds is drawn without them. Import again with DLC makes them later. Your game files and saves do not change.
+It is for build {}; this game is build {}. Cheats of another build write the wrong places, so it was not imported.	It is for build ID {}; this game is build ID {}. Cheats of another version write the wrong places, so it was not imported.
+Add a zip, a text file or a folder with cheats for {} (build {}), or download them.	Add a zip, a text file or a folder with cheats for {} (build ID {}), or download them.
+build the game first	prepare the game first
+{} (direct), a build this app supports	{} (direct), a version this app supports
+a build this app supports	a version this app supports
+version {}, {}, a build this app supports	version {}, {}, one this app supports
+version {}, a build this app supports	version {}, one this app supports
+version {}, a build this app supports, a whole game (packed from an update dump)	version {}, one this app supports, a whole game (packed from an update dump)
+The app removes the files it wrote in {}, so frontends no longer list these games after their next rescan. Your games, builds and saves stay.	The app removes the files it wrote in {}, so frontends no longer list these games after their next rescan. Your games, prepared games and saves stay.
+Build folder: {}\nShaders: v-{}	Folder for prepared games: {}\nShaders: v-{}
+Add the mod in the game's Mods & Cheats, the build kit makes it run.	Add the mod in the game's Mods & Cheats, the preparation kit makes it run.
+Dump update {} (title ID {}) and add it, then build again.	Dump update {} (title ID {}) and add it, then prepare again.
+What's new in the build kit. {}	What's new in the preparation kit. {}
+What's new in the build kit. {}. {}	What's new in the preparation kit. {}. {}
+This app supports version {} of the game. Add that version on the Update card first. Version {} is untested. The build goes on without that check, so the game may not start, may crash or may draw parts wrongly, and its first build is slower because it looks at every shader. Your game files and saves do not change.\n\n{}	This app supports version {} of the game. Add that version on the Update card first. Version {} is untested. Preparing goes on without that check, so the game may not start, may crash or may draw parts wrongly, and the first time is slower because it looks at every shader. Your game files and saves do not change.\n\n{}
+No release names this build kit, so the app could not check where it comes from. It holds no code and only changes the game's tables, so builds of the game use it, and their card and log say so. Settings › App › Build kits stops using it.	No release names this preparation kit, so the app could not check where it comes from. It holds no code and only changes the game's tables, so the game is prepared with it, and its card and log say so. Settings › App › Preparation kits stops using it.
+Unsigned build kit used. Builds of {} use it.	Unsigned preparation kit used. {} is prepared with it.
+Unsigned build kit used. Close and open the app to see {}.	Unsigned preparation kit used. Close and open the app to see {}.
+Allow unsigned build kits {}	Allow unsigned preparation kits {}
+{} build kits could not be downloaded. {}	{} preparation kits could not be downloaded. {}
+{} of {} build kits on this phone	{} of {} preparation kits on this phone
+{} of {} build kits on this phone, {}.	{} of {} preparation kits on this phone, {}.
+1 build kit could not be downloaded. {}	1 preparation kit could not be downloaded. {}
+All {} build kits are on this phone ({}).	All {} preparation kits are on this phone ({}).
+Build kit	Preparation kit
+Built with {}. Version {} is ready, rebuild to use it.	Prepared with {}. Version {} is ready, prepare again to use it.
+None of these {} build kits is on this phone yet.	None of these {} preparation kits is on this phone yet.
+The unsigned kits stay on this phone, unused. Games that built with one need a signed kit: rebuild them. A game only an unsigned kit adds is not supported from the next start of the app.	The unsigned kits stay on this phone, unused. Games prepared with one need a signed kit: prepare them again. A game only an unsigned kit adds is not supported from the next start of the app.
+There is no Wi-Fi, and Use mobile data is off, so the build kits wait for Wi-Fi. {}	There is no Wi-Fi, and Use mobile data is off, so the preparation kits wait for Wi-Fi. {}
+{} games are in the build queue.	{} games are in the queue.
+{} is in the build queue, {}.	{} is in the queue, {}.
+{} waits in the build queue.	{} waits in the queue.
+1 game is in the build queue.	1 game is in the queue.
+An app update changed how {} is built. Update makes only what changed and keeps the rest of your build.{}\nYour game files and saves stay as they are.	An app update changed how {} is prepared. Update makes only what changed and keeps the rest.{}\nYour game files and saves stay as they are.
+Another game is building now, so {} builds after it, {} in the build queue.	Another game is being prepared now, so {} is prepared after it, {} in the queue.
+Another game is building now, so {} builds after it.	Another game is being prepared now, so {} is prepared after it.
+Build {} games?	Prepare {} games?
+Build 1 game?	Prepare 1 game?
+Build kit {} changes how {} is built. {} Your game files and saves stay as they are.	Preparation kit {} changes how {} is prepared. {} Your game files and saves stay as they are.
+Checking your built games: {} of {}	Checking your prepared games: {} of {}
+Every game is built and up to date with this app version.{}	Every game is prepared and up to date with this app version.{}
+Import pack is working on {}. Wait for it to finish, then build.	Import pack is working on {}. Wait for it to finish, then prepare.
+It was built with an unsigned build kit, and Allow unsigned build kits is off. Rebuild it with its signed kit, or turn unsigned kits on again in Settings › App › Build kits. Nothing was deleted.	It was prepared with an unsigned preparation kit, and Allow unsigned preparation kits is off. Prepare it again with its signed kit, or turn unsigned kits on again in Settings › App › Preparation kits. Nothing was deleted.
+The build stopped.{}	Preparing stopped.{}
+{} ({}) is deleted. The game keeps playing from its built copy, with its saves. To add a later game update you will need this file again.	{} ({}) is deleted. The game keeps playing from its prepared copy, with its saves. To add a later game update you will need this file again.
+Builds start from {}	Games are prepared from {}
+Overnight sets an alarm for {}:00 so the builds start on time. Allow Alarms & reminders for the app. Without it the app waits in the background, and Android may stop that wait before the night.	Overnight sets an alarm for {}:00 so preparing starts on time. Allow Alarms & reminders for the app. Without it the app waits in the background, and Android may stop that wait before the night.
+Everyone in a room needs the same version of the game. Import the same update on both devices, then build again.	Everyone in a room needs the same version of the game. Import the same update on both devices, then prepare again.
+Yours is {}. Everyone in a room needs the same version of the game. Import the same update on both devices, then build again.	Yours is {}. Everyone in a room needs the same version of the game. Import the same update on both devices, then prepare again.
+Building now, started {}	Preparing now, started {}
+The mod replaces the game's code with a version the app has not tested, so the game may not run correctly with it. It was not built.\nTechnical: the mod's main is build {}, the app's list for this game has {}.	The mod replaces the game's code with a version the app has not tested, so the game may not run correctly with it. It was not prepared.\nTechnical: the mod's main is build ID {}, the app's list for this game has {}.
+Building {} with mods	Preparing {} with mods
+Building {} with mods stopped	Preparing {} with mods stopped
+The build with mods stopped because of a problem in the app. Try again from the game's Mods section. If it stops again, share the build log with a bug report.\n{}	Preparing with mods stopped because of a problem in the app. Try again from the game's Mods section. If it stops again, share the preparation log with a bug report.\n{}
+This mod is for another game or another version of this game: its patches are for build {}, and this game's build is {}. Not installed. Use the mod made for this game and version.	This mod is for another game or another version of this game: its patches are for build ID {}, and this game's build ID is {}. Not installed. Use the mod made for this game and version.
+Installed {}. It is off, as the one added before was. It took the place of {}. Its code needs a build with mods, which starts by itself: the Mods section shows how far it is.	Installed {}. It is off, as the one added before was. It took the place of {}. Its code has to be prepared with mods, which starts by itself: the Mods section shows how far it is.
+Installed {}. It is off, as the one added before was. It took the place of the one added before. Its code needs a build with mods, which starts by itself: the Mods section shows how far it is.	Installed {}. It is off, as the one added before was. It took the place of the one added before. Its code has to be prepared with mods, which starts by itself: the Mods section shows how far it is.
+Installed {}. It is off, as the one added before was. Its code needs a build with mods, which starts by itself: the Mods section shows how far it is.	Installed {}. It is off, as the one added before was. Its code has to be prepared with mods, which starts by itself: the Mods section shows how far it is.
+Installed {}. It is on from the game's next start. It took the place of {}. Its code needs a build with mods, which starts by itself: the Mods section shows how far it is.	Installed {}. It is on from the game's next start. It took the place of {}. Its code has to be prepared with mods, which starts by itself: the Mods section shows how far it is.
+Installed {}. It is on from the game's next start. It took the place of the one added before. Its code needs a build with mods, which starts by itself: the Mods section shows how far it is.	Installed {}. It is on from the game's next start. It took the place of the one added before. Its code has to be prepared with mods, which starts by itself: the Mods section shows how far it is.
+Installed {}. It is on from the game's next start. Its code needs a build with mods, which starts by itself: the Mods section shows how far it is.	Installed {}. It is on from the game's next start. Its code has to be prepared with mods, which starts by itself: the Mods section shows how far it is.
+{} and its files are deleted from this device, and the builds with mods made with it. The game and its saves are not changed.	{} and its files are deleted from this device, and what was prepared with it. The game and its saves are not changed.
+Build with mods failed	Preparing with mods failed
+Build with mods failed: {}	Preparing with mods failed: {}
+The build ended, but {}.	Preparing ended, but {}.
+The build with mods must be made again: {}. Until then Play waits for it.	It has to be prepared with mods again: {}. Until then Play waits for it.
+The game's build cannot be read: {} is missing or has no modules row. Leave this page and open it again; if it still says so, build the game again (its mods are then built by themselves).	The prepared game cannot be read: {} is missing or has no modules row. Leave this page and open it again; if it still says so, prepare the game again (its mods are then prepared by themselves).
+3decker-NX doesn't know this game's build yet. Build it once, then it can go online.	3decker-NX doesn't know this game's version yet. Prepare it once, then it can go online.
+Nextendo plays another version of this game. Import the update, then build the game again.	Nextendo plays another version of this game. Import the update, then prepare the game again.
+The pack's shader library was built from other shader tables (inputs {}) than {} ({}): its shaders need making again.	The pack's shader library was made from other shader tables (inputs {}) than {} ({}): its shaders need making again.
+Waiting for {} to finish building	Waiting for {} to be prepared
+The build stopped while {}. Tap Retry. Details says why.	Preparing stopped while {}. Tap Retry. Details says why.
+This app version's shader maker does not match the rest of the app, so Retry will not help. Install the latest release of the app, or share the build log with a bug report.	This app version's shader maker does not match the rest of the app, so Retry will not help. Install the latest release of the app, or share the preparation log with a bug report.
+This makes the .nup of {} again from your game files, with the DLC found now, then builds the game again. It takes about 25 minutes, in the background.\n\nDeleted: the .nup that is there now ({}, {}). It is replaced only when the new one is complete: if the import fails or is stopped, the game stays as it is.\n\nKept: your saves, mods and settings, and the built game until the new build replaces it.\n\n{}Found: {}. These files must stay in their folders until the import is done.	This makes the .nup of {} again from your game files, with the DLC found now, then prepares the game again. It takes about 25 minutes, in the background.\n\nDeleted: the .nup that is there now ({}, {}). It is replaced only when the new one is complete: if the import fails or is stopped, the game stays as it is.\n\nKept: your saves, mods and settings, and the prepared game until the new one replaces it.\n\n{}Found: {}. These files must stay in their folders until the import is done.
+Your {} built games play as before, also without internet.	Your {} prepared games play as before, also without internet.
+Your built game plays as before, also without internet.	Your prepared game plays as before, also without internet.
+Go on anyway: build {} without pausing for heat	Go on anyway: prepare {} without pausing for heat
+{} leaves the queue. What is built so far is kept, and Build adds a game again.	{} leaves the queue. What is prepared so far is kept, and Build adds a game again.
+{} waiting games leave the queue. What is built so far is kept, and Build adds a game again.	{} waiting games leave the queue. What is prepared so far is kept, and Build adds a game again.
+The build of {} stops, and {} leaves the queue. What is built so far is kept, and Build adds a game again.	Preparing {} stops, and {} leaves the queue. What is prepared so far is kept, and Build adds a game again.
+The build of {} stops, and {} waiting games leave the queue. What is built so far is kept, and Build adds a game again.	Preparing {} stops, and {} waiting games leave the queue. What is prepared so far is kept, and Build adds a game again.
+{} has code mods on, and their build with mods was made for another version of the app or the game. It has to be made again.	{} has code mods on, and they were prepared for another version of the app or the game. It has to be done again.
+{} has code mods on, and their build with mods is not ready yet.	{} has code mods on, and it is not prepared with them yet.
+It starts by itself when the build that is running now finishes.	It starts by itself when the game that is being prepared now finishes.
+Tap Rebuild with mods in the game's Mods & Cheats area to make it again.	Tap Prepare again with mods in the game's Mods & Cheats area to make it again.
+Builds of this game use this kit instead of the signed one, and may change how it plays.	This game is prepared with this kit instead of the signed one, and it may change how it plays.
+This game's graphics were prepared with app version {}. It still plays, but it misses the graphics fixes since then. Rebuild it to get them.	This game's graphics were prepared with app version {}. It still plays, but it misses the graphics fixes since then. Prepare it again to get them.
+An unsigned build kit is a kit file no official kits release names, from someone else or made by you. The project has not checked it. It can make that game build or play wrongly. It cannot bring code or code patches, but it can change where the app's own hooks sit in that game's code, for that game only. Each kit file asks before it is used, and games that use one say Unsigned kit on their card, their page and in their logs.	An unsigned preparation kit is a kit file no official kits release names, from someone else or made by you. The project has not checked it. It can make that game fail to prepare or play wrongly. It cannot bring code or code patches, but it can change where the app's own hooks sit in that game's code, for that game only. Each kit file asks before it is used, and games that use one say Unsigned kit on their card, their page and in their logs.
+The app is smaller now: it no longer carries the shader lists of all games. A new build needs the game's build kit, a small file from the kits release on GitHub.	The app is smaller now: it no longer carries the shader lists of all games. Preparing a game needs its preparation kit, a small file from the kits release on GitHub.
+You have to build the game again.	You have to prepare the game again.
+Building {}	Preparing {}
+Its build fits these game files: nothing needs building.	What was prepared fits these game files: nothing needs preparing.
+You have {}. {} from {}. Games, builds, saves, mods and settings stay.	You have {}. {} from {}. Games, prepared games, saves, mods and settings stay.
+You have {}, a beta. {} from {}. Games, builds, saves, mods and settings stay.	You have {}, a beta. {} from {}. Games, prepared games, saves, mods and settings stay.
+The update file you picked is for another game ({}), not {}. Pick this game's update on its page, or build without an update, then tap Retry.	The update file you picked is for another game ({}), not {}. Pick this game's update on its page, or prepare without an update, then tap Retry.
+{} draws with its own Vulkan or OpenGL shaders, and this app version cannot build that kind of game for Android yet. Retrying will not help: a later app version will say when it can.	{} draws with its own Vulkan or OpenGL shaders, and this app version cannot prepare that kind of game for Android yet. Retrying will not help: a later app version will say when it can.
+The import stopped. Tap Retry. If it stops again, share the build log with a bug report.	The import stopped. Tap Retry. If it stops again, share the preparation log with a bug report.
+{} stopped because the app ran out of memory. Tap Retry. If it stops again, share the build log with a bug report.	{} stopped because the app ran out of memory. Tap Retry. If it stops again, share the preparation log with a bug report.
+The build crashed {} times in a row at the same step ({}), so it will most likely crash there again. What it made so far is kept. Check for an app update in Settings, or share the build log with a bug report so it can be fixed. Resume tries once more.	Preparing crashed {} times in a row at the same step ({}), so it will most likely crash there again. What it made so far is kept. Check for an app update in Settings, or share the preparation log with a bug report so it can be fixed. Resume tries once more.
+The build stopped because its process ended (it crashed) and Android did not start it again. What it made so far is kept. Tap Resume on the game's card to go on.	Preparing stopped because its process ended (it crashed) and Android did not start it again. What it made so far is kept. Tap Resume on the game's card to go on.
+The build stopped because its process ended (the phone ran out of memory) and Android did not start it again. What it made so far is kept. Tap Resume on the game's card to go on.	Preparing stopped because its process ended (the phone ran out of memory) and Android did not start it again. What it made so far is kept. Tap Resume on the game's card to go on.
+The build stopped because its process ended (it stopped responding) and Android did not start it again. What it made so far is kept. Tap Resume on the game's card to go on.	Preparing stopped because its process ended (it stopped responding) and Android did not start it again. What it made so far is kept. Tap Resume on the game's card to go on.
+The build stopped because its process ended (it was ended) and Android did not start it again. What it made so far is kept. Tap Resume on the game's card to go on.	Preparing stopped because its process ended (it was ended) and Android did not start it again. What it made so far is kept. Tap Resume on the game's card to go on.
+The build stopped because its process ended and Android did not start it again. What it made so far is kept. Tap Resume on the game's card to go on.	Preparing stopped because its process ended and Android did not start it again. What it made so far is kept. Tap Resume on the game's card to go on.
+{} has no ticket, so {} was not imported. Nothing was changed. The ticket holds the key that opens the game's code, and your keys do not have it either. Dump this file again from your console with its ticket, then build the game again.	{} has no ticket, so {} was not imported. Nothing was changed. The ticket holds the key that opens the game's code, and your keys do not have it either. Dump this file again from your console with its ticket, then prepare the game again.
+{} has a ticket made for one console only, so {} was not imported. Nothing was changed. The app cannot read that kind of ticket. Dump this file again with a common ticket (many dump tools call this standard crypto), then build the game again.	{} has a ticket made for one console only, so {} was not imported. Nothing was changed. The app cannot read that kind of ticket. Dump this file again with a common ticket (many dump tools call this standard crypto), then prepare the game again.
+{} has no ticket, so {} was not imported. The ticket holds the key that opens the game's code, and your keys do not have it either. Dump this file again from your console with its ticket, then build the game again.	{} has no ticket, so {} was not imported. The ticket holds the key that opens the game's code, and your keys do not have it either. Dump this file again from your console with its ticket, then prepare the game again.
+{} has a ticket made for one console only, so {} was not imported. The app cannot read that kind of ticket. Dump this file again with a common ticket (many dump tools call this standard crypto), then build the game again.	{} has a ticket made for one console only, so {} was not imported. The app cannot read that kind of ticket. Dump this file again with a common ticket (many dump tools call this standard crypto), then prepare the game again.
+Progress while the app builds a game from your game files	Progress while the app prepares a game from your game files
+Build known shaders first	Prepare known shaders first
+Before the first start, builds the shaders another phone already needed in this game, so new places stutter less. That start takes several minutes longer, once, and you can skip it. Best with 12 GB of memory or more. Untested	Before the first start, prepares the shaders another phone already needed in this game, so new places stutter less. That start takes several minutes longer, once, and you can skip it. Best with 12 GB of memory or more. Untested
+{} does not fit the base game you picked, so {} was not imported. Nothing was changed. It changes parts that base game does not have. Pick the base game and the update of the same region, then build the game again.	{} does not fit the base game you picked, so {} was not imported. Nothing was changed. It changes parts that base game does not have. Pick the base game and the update of the same region, then prepare the game again.
+{} does not fit the base game you picked, so {} was not imported. It changes parts that base game does not have. Pick the base game and the update of the same region, then build the game again.	{} does not fit the base game you picked, so {} was not imported. It changes parts that base game does not have. Pick the base game and the update of the same region, then prepare the game again.
+{} is missing one of its parts, so {} was not imported. Nothing was changed. Its own list names a part that is not in it, so it was not dumped or copied completely. Dump it again from your console, then build the game again.	{} is missing one of its parts, so {} was not imported. Nothing was changed. Its own list names a part that is not in it, so it was not dumped or copied completely. Dump it again from your console, then prepare the game again.
+{} is missing one of its parts, so {} was not imported. Its own list names a part that is not in it, so it was not dumped or copied completely. Dump it again from your console, then build the game again.	{} is missing one of its parts, so {} was not imported. Its own list names a part that is not in it, so it was not dumped or copied completely. Dump it again from your console, then prepare the game again.
+{} uses keys newer than this app knows, so {} was not imported. Nothing was changed. Look for an app update in Settings, then build the game again.	{} uses keys newer than this app knows, so {} was not imported. Nothing was changed. Look for an app update in Settings, then prepare the game again.
+{} uses keys newer than this app knows, so {} was not imported. Look for an app update in Settings, then build the game again.	{} uses keys newer than this app knows, so {} was not imported. Look for an app update in Settings, then prepare the game again.
+{} could not be read to its end, so {} was not imported. Nothing was changed. This happens when a memory card or USB drive is taken out or fails. Copy the game files to the phone's storage, then build the game again.	{} could not be read to its end, so {} was not imported. Nothing was changed. This happens when a memory card or USB drive is taken out or fails. Copy the game files to the phone's storage, then prepare the game again.
+{} could not be read to its end, so {} was not imported. This happens when a memory card or USB drive is taken out or fails. Copy the game files to the phone's storage, then build the game again.	{} could not be read to its end, so {} was not imported. This happens when a memory card or USB drive is taken out or fails. Copy the game files to the phone's storage, then prepare the game again.
+{} holds data the app cannot read, so {} was not imported. Nothing was changed. It is damaged, or a tool changed it after it was dumped. Dump it again from your console, then build the game again. If it stops again, share the build log with a bug report: it says which part.	{} holds data the app cannot read, so {} was not imported. Nothing was changed. It is damaged, or a tool changed it after it was dumped. Dump it again from your console, then prepare the game again. If it stops again, share the preparation log with a bug report: it says which part.
+{} holds data the app cannot read, so {} was not imported. It is damaged, or a tool changed it after it was dumped. Dump it again from your console, then build the game again. If it stops again, share the build log with a bug report: it says which part.	{} holds data the app cannot read, so {} was not imported. It is damaged, or a tool changed it after it was dumped. Dump it again from your console, then prepare the game again. If it stops again, share the preparation log with a bug report: it says which part.
+The folder with this build's working files was deleted during the build. Tap Retry.	The folder with this game's working files was deleted while it was being prepared. Tap Retry.
+The folder with this build's working files was deleted during the build. Try again from the game's Mods section: hold the cover, then open the Game tab.	The folder with this game's working files was deleted while it was being prepared. Try again from the game's Mods section: hold the cover, then open the Game tab.
+Cannot build this game	Cannot prepare this game
+Resume the build?	Resume preparing?
+The app could not save this build's progress: {}	The app could not save the progress of preparing: {}
+The app could not use this build: {}\n\nBuild: {}	The app could not use what was prepared: {}\n\nPrepared game: {}
+The build could not start: {}	Preparing could not start: {}
+The build is not finished	Preparing is not finished
+built with Try anyway	prepared with Try anyway
+Clear the build of {}?	Clear what was prepared of {}?
+Looking at what this build left…	Looking at what was left…
+Clearing the build…	Clearing what was prepared…
+Build cleared	Cleared
+This game is being prepared now. Stop it first, then clear its build.	This game is being prepared now. Stop it first, then clear it.
+A game is running. Close it first, then clear the build.	A game is running. Close it first, then clear what was prepared.
+A copy of this game's files is running. Wait until it ends, then clear the build.	A copy of this game's files is running. Wait until it ends, then clear what was prepared.
+The build stopped because its process ended (it went over the memory Android allows one app) and Android did not start it again. What it made so far is kept. Tap Resume on the game's card to go on.	Preparing stopped because its process ended (it went over the memory Android allows one app) and Android did not start it again. What it made so far is kept. Tap Resume on the game's card to go on.
+This build with mods was made by another version of the app.	This game was prepared with mods by another version of the app.
+{} stopped: a file could not be read or written ({}). Tap Retry. If it stops again, share the build log with a bug report.	{} stopped: a file could not be read or written ({}). Tap Retry. If it stops again, share the preparation log with a bug report.
+The build goes on if you leave the app.	Preparing goes on if you leave the app.
+Tap Retry to build again.	Tap Retry to prepare again.
+{} builds now.	{} is being prepared now.
+{} builds now, and 1 game waits.	{} is being prepared now, and 1 game waits.
+{} builds now, and {} games wait.	{} is being prepared now, and {} games wait.
+This build was made by the simulated engine, so it is only a placeholder and the game does not start. Play is on because the build and its shaders are complete.	This game was prepared by the simulated engine, so it is only a placeholder and does not start. Play is on because the game and its shaders are complete.
+This is a build kit of {} ({}), so it was not used. Nothing was changed.	This is a preparation kit of {} ({}), so it was not used. Nothing was changed.
+To use it, turn on Allow unsigned build kits in Settings › App › Build kits, then pick the file again.	To use it, turn on Allow unsigned preparation kits in Settings › App › Preparation kits, then pick the file again.
+Its game.tsv has rows this app cannot build with: {}.	Its game.tsv has rows this app cannot prepare with: {}.
+This unsigned build kit was not used: its patches.tsv is not the app's own (patch tables change the game's code: only a checked kit may change them). Nothing was changed.	This unsigned preparation kit was not used: its patches.tsv is not the app's own (patch tables change the game's code: only a checked kit may change them). Nothing was changed.
+A game's build kit holds its shader list and fixes. A kit file can add a game this app does not bring.	A game's preparation kit holds its shader list and fixes. A kit file can add a game this app does not bring.
+A game only an unsigned kit adds is no longer listed from the next start. Builds stay.	A game only an unsigned kit adds is no longer listed from the next start. Prepared games stay.
+Added with an unsigned kit. Allow unsigned build kits is off: turn it on to play it	Added with an unsigned kit. Allow unsigned preparation kits is off: turn it on to play it
+It was added with an unsigned build kit, and Allow unsigned build kits is off. Turn it on again in Settings › App › Build kits. Nothing was deleted.	It was added with an unsigned preparation kit, and Allow unsigned preparation kits is off. Turn it on again in Settings › App › Preparation kits. Nothing was deleted.
+{} was added with an unsigned build kit, which is off or was removed. Turn on Allow unsigned build kits in Settings › App › Build kits, or pick the kit file again.	{} was added with an unsigned preparation kit, which is off or was removed. Turn on Allow unsigned preparation kits in Settings › App › Preparation kits, or pick the kit file again.
+This build was made by another version of the app. Prepare it again.	This game was prepared by another version of the app. Prepare it again.
+A game's build kit holds its shader list and fixes. Allow unsigned build kits, off unless you turn it on, takes kit files from someone else or made by you, each only after you say yes to it; the project has not checked them.	A game's preparation kit holds its shader list and fixes. Allow unsigned preparation kits, off unless you turn it on, takes kit files from someone else or made by you, each only after you say yes to it; the project has not checked them.
+This unsigned build kit was not used. Nothing was changed.	This unsigned preparation kit was not used. Nothing was changed.
+Building {} stopped	Preparing {} stopped

@@ -7,7 +7,7 @@ games on a microSD card or free up storage. How a game is built is on [Building 
 
 ### Where does the app look for my games?
 
-In every folder listed in Settings › Library: each **Game folder**, **Update and DLC folder** and **Build folder**, and in
+In every folder listed in Settings › Library: each **Game folder**, **Update and DLC folder** and **Folder for prepared games**, and in
 each of them up to two folders deep. It finds `.nsp`, `.xci`, `.nsz`, `.xcz` and `.nup` files and dump folders. A dump folder
 can be in any of these layouts:
 
@@ -38,7 +38,7 @@ Yes, and several folders for updates and DLC, and several build folders, for exa
 microSD card.
 
 1. Open Settings › Library and tap **Add folder**.
-2. The sheet asks "What is in the folder?": tap **Games**, **Updates and DLC** or **Builds**.
+2. The sheet asks "What is in the folder?": tap **Games**, **Updates and DLC** or **Preparations**.
 3. Pick the folder in Android's folder picker.
 
 The sheet comes back with the folder under **Added**, and **Add another** has a button for each kind, so you can add the next
@@ -118,7 +118,7 @@ The game's **Build** area shows the same find as a card, with **Build with updat
 
 ### Can I build on a microSD card?
 
-Yes. Add a build folder on the card: Settings › Library › **Add folder** › **Builds**. The first build folder is the default:
+Yes. Add a build folder on the card: Settings › Library › **Add folder** › **Preparations**. The first build folder is the default:
 tap another one's row and **Make default** to change it. The library finds the games in every build folder too.
 
 To choose for one game: in its **Build** area, under **Where and how**, tap **Destination**. **Build destination** lists the
@@ -148,9 +148,9 @@ under the large cover in **Row** and **Carousel**, on the card of a dual-screen 
 | A yellow tool | **Not prepared yet** | Found in your folders, not built yet. A tap opens its **Build** area. |
 | A red folder | **File gone** | A file of this game is no longer where the app found it. See [What does "File gone" mean?](#what-does-file-gone-mean) |
 | Red layers | **Wrong version** | This app version does not build the version you have. See [What does "Wrong version" mean?](#what-does-wrong-version-mean-and-how-do-i-fix-it) |
-| A yellow pill with a hammer and a percentage | **Building** and its percentage | A build runs. A tap opens the Builds page. |
+| A yellow pill with a hammer and a percentage | **Preparing** and its percentage | A build runs. A tap opens the Preparations page. |
 | An hourglass and a number such as "#2" | "Queued, 2 of 5" | It waits in the build queue; the number is its place. |
-| A red square | **Build stopped** | The build failed or was stopped. A tap opens the Builds page, which says why and what helps. |
+| A red square | **Preparing stopped** | The build failed or was stopped. A tap opens the Preparations page, which says why and what helps. |
 | A yellow arrow | "Update 3.0.4 found", "An add-on found" | A newer update or DLC is beside a built game. See [A built game says an update was found](#a-built-game-says-an-update-was-found-what-do-i-do). |
 | A yellow arrow | "A fix is ready" | A newer build kit changes how the game is built. See [Building games](building.md). |
 | The **NO SUPPORT** tape across a grey cover | **Not Supported Yet** | This app version has no profile for the game. See [What does "Not Supported Yet" mean?](#what-does-not-supported-yet-mean-and-what-can-i-do) |
@@ -163,13 +163,13 @@ Two more marks can show beside the state:
 A game built with an unsigned build kit says **Unsigned kit** in its words, or **Needs a signed kit** once unsigned kits are
 off again: see [Building games](building.md#can-i-use-a-build-kit-that-is-not-from-the-releases).
 
-A tap on a cover plays a ready game, opens the Builds page for one that builds or waits, and opens the game's page otherwise.
+A tap on a cover plays a ready game, opens the Preparations page for one that builds or waits, and opens the game's page otherwise.
 A long press (or Y on a controller) opens the game's page.
 
 ### How do I find and sort my games?
 
-The tabs above the covers are **All**, **Building**, **Ready**, **Not prepared yet** and **Not Supported Yet**, each with its
-count. A tab shows only for a state that has games, **Building** only while something builds, and there are no tabs at all
+The tabs above the covers are **All**, **Preparing**, **Ready**, **Not prepared yet** and **Not Supported Yet**, each with its
+count. A tab shows only for a state that has games, **Preparing** only while something builds, and there are no tabs at all
 when every game is in one state. **File gone** and **Wrong version** games are under **Not prepared yet**. With a controller, L
 and R step through the tabs.
 
@@ -181,7 +181,7 @@ the bar each button is an icon: with a controller, the button you move to shows 
   Recently added goes by when the library first found the game (for a game it had before, the time of its file), so
   importing a game again does not move it.
 - **View** changes how Home shows the covers: **Grid**, **Row**, **Compact**, **Carousel** or **Covers**. Hold it to choose.
-- **Build all** shows while some game needs a build: see [Building games](building.md#can-i-build-several-games-one-after-the-other).
+- **Prepare all** shows while some game needs a build: see [Building games](building.md#can-i-build-several-games-one-after-the-other).
 
 In **Sort**, **Keep Ready, Not prepared yet and Not supported yet apart** is on by default: **All** shows the ready games first,
 then the ones that need a build, then the unsupported ones, each in the chosen order. Off, **All** is one list. Games that
@@ -259,7 +259,7 @@ anyway?**), names the versions this app builds, and then builds without the vers
 - Your game files and saves do not change.
 
 It is a try, not a supported path. If it fails, use a supported update and build again. When you report a problem with a game
-built this way, say so. **Build all** leaves such a game out: its page asks first.
+built this way, say so. **Prepare all** leaves such a game out: its page asks first.
 
 ## Games the app cannot build
 
