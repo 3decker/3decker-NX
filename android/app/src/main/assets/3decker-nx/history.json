@@ -5610,6 +5610,24 @@
    "area": "app"
   },
   {
+   "id": "2.1.6-fifa-22-memoria-de-comandos",
+   "version": "2.1.6",
+   "date": "-",
+   "games": [
+    "0100216014472000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Se evita un cierre que podía ocurrir cuando un cuadro necesita más órdenes de dibujo de las que el juego reserva. Nadie nos lo ha reportado y solo lo hemos comprobado en una PC.",
+    "pt": "Evita-se um fechamento que podia ocorrer quando um quadro precisa de mais comandos de desenho do que o jogo reserva. Ninguém nos relatou isso e só o verificamos em um PC.",
+    "en": "It avoids a crash that could happen when a frame needs more drawing commands than the game sets aside. Nobody has reported it, and we have only checked this on a PC."
+   }
+  },
+  {
    "id": "2.1.6-doom-eternal-rayas",
    "version": "2.1.6",
    "date": "-",
