@@ -1,0 +1,9 @@
+games	0100C49025D3E000
+kind	arreglo
+status	en prueba
+tier	todas
+reports	2984 4718 7427 7809
+es	Con la actualización más nueva, al preparar el juego la app podía saltarse ocho shaders sin avisar, y algo podía faltar en la imagen. Ahora los busca en todos los archivos del juego y, si no los encuentra, te lo dice al terminar. Lo que ya preparaste sigue funcionando igual; solo si notas que falta algo, borra su preparación y prepáralo otra vez. Tus partidas se quedan. No lo hemos probado en un teléfono.
+pt	Com a atualização mais nova, ao preparar o jogo o app podia pular oito shaders sem avisar, e algo podia faltar na imagem. Agora ele os procura em todos os arquivos do jogo e, se não encontrar, avisa no final. O que você já preparou continua funcionando igual; só se notar que falta algo, apague a preparação e prepare de novo. Seus jogos salvos ficam. Ainda não testamos em um celular.
+en	With the newest update, the app could skip eight shaders without saying so when it prepared the game, and something could be missing from the picture. Now it looks for them in all the game's files and, if it does not find them, tells you when it finishes. What you already prepared works as before; only if you notice something missing, delete its preparation and prepare it again. Your saves stay. Not tested on a phone.
+source	shader_split.py versions_between; dm/tools/tests/test_split_versions.py

@@ -613,6 +613,16 @@ def other_version_keys(g, ver):
     return keys
 
 
+def perhaps_needed(g, ver):
+    """3DECKER-NX: of other_version_keys, those tagged with a listed version between the first and the dump's: a tag names the first version that has the key, so the dump's
+    may have it too (shader_split.py versions_between; ShaderLibs.perhapsNeeded). Not shader_optional.tsv's. None with two listed versions"""
+    listed, f = shader_versions(g), g.dir / 'shader_map.tsv'
+    between = listed[1:listed.index(f'v{ver}')] if f'v{ver}' in listed else []
+    if not between or not f.is_file(): return set()
+    with open(f, encoding='utf-8') as h: rows = [c for c in (l.rstrip('\n').split('\t') for l in h) if len(c) > 4 and c[0].endswith('.bin')]
+    return {c[3] for c in rows if any(c[4].startswith(f'/{v}/') or re.search(rf'@{v}(?![0-9])', c[4]) for v in between)} - optional_keys(g)
+
+
 def may_lack(g, ver=None, other=None):
     """The keys a dump of version ver may lack: shader_optional.tsv's, and the other listed versions' own (other_version_keys, or the caller's already read set)"""
     return optional_keys(g) | (other_version_keys(g, ver) if other is None else other)
@@ -1440,7 +1450,9 @@ def split_shaders(a, g, vdir, pkg, parts=None, aoc=(), nros=None):   # parts: th
         if hard := sorted(set(missing) - may_lack(g, ver, other)):   # PEANUTS: keys from other listed versions may be absent
             raise Error(lacking_shaders(g, rd, hard, len(want), getattr(a, 'dlc_count', None), tmp, shader_versions(g) != [f'v{ver}']))   # PEANUTS: names DLC that was not imported as a possible reason, only for tables of this one version
         # PEANUTS: the one plain line for a dump of one of the versions the tables are the union of (the phone's: PackService.splitMatchesProfile)
-        if theirs := set(missing) & other:   # PEANUTS: reuse the same version table
+        if open_ := set(missing) & perhaps_needed(g, ver):   # 3DECKER-NX
+            print(f'shaders: {len(open_):,} of {len(want):,} shaders in this app\'s table were first seen in an earlier version of the game and are not in this dump: v{ver} may ask for them ({", ".join(sorted(open_)[:8])})', flush=True)
+        if theirs := set(missing) & other - open_:   # PEANUTS: reuse the same version table
             print(f'shaders: {len(theirs):,} of {len(want):,} shaders in this app\'s table belong to other versions of the game ({", ".join(other_versions(g, ver))}): not needed for v{ver}', flush=True)
         for f in ('shader_map.tsv', 'shader_facts.tsv', 'shader_pairs.tsv'):
             if (g.dir / f).is_file() and table_lines(g.dir / f) != table_lines(tmp / f):   # the comment lines name the game and the split's wording at the time
