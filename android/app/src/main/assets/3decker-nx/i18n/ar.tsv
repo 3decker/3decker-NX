@@ -946,6 +946,7 @@ Shaders needed	المظللات مطلوبة
 Shaders up to date: nothing to translate.	المظللات محدثة: لا شيء لترجمته.
 Showing the rows made for testing: Advanced resolution, Upscaler and Dynamic resolution	تظهر الأسطر المخصصة للاختبار: الدقة المتقدمة ورافع الدقة والدقة الديناميكية
 This game cannot start yet	لا يمكن بدء هذه اللعبة بعد
+The game plays with the shaders in its pack. This app version can make better ones: Update shaders on the game's page.	تعمل اللعبة بالمظللات الموجودة في حزمتها. يمكن لإصدار التطبيق هذا إنشاء مظللات أفضل: «تحديث المظللات» في صفحة اللعبة.
 The pack has no shaders for this app version.	ليس في الحزمة مظللات لإصدار التطبيق هذا.
 The pack is for another update of this game. Prepare again rewrites the game's code (a few minutes; shaders are kept).	الحزمة لتحديث آخر لهذه اللعبة. إعادة التجهيز تعيد كتابة برمجة اللعبة (بضع دقائق؛ تبقى المظللات).
 This app version needs new shaders. Prepare shaders translates them from your dump (the game's code is kept).	يحتاج إصدار التطبيق هذا إلى مظللات جديدة. «تجهيز المظللات» يترجمها من نسختك (تبقى برمجة اللعبة).

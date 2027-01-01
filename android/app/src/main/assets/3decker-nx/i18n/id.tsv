@@ -945,6 +945,7 @@ Shaders needed	Shader diperlukan
 Shaders up to date: nothing to translate.	Shader sudah terbaru: tidak ada yang perlu diterjemahkan.
 Showing the rows made for testing: Advanced resolution, Upscaler and Dynamic resolution	Menampilkan baris untuk pengujian: Resolusi lanjutan, Upscaler, dan Resolusi dinamis
 This game cannot start yet	Game ini belum bisa dimulai
+The game plays with the shaders in its pack. This app version can make better ones: Update shaders on the game's page.	Game ini berjalan dengan shader di paketnya. Versi aplikasi ini bisa membuat shader yang lebih baik: Perbarui shader di halaman game.
 The pack has no shaders for this app version.	Paket tidak punya shader untuk versi aplikasi ini.
 The pack is for another update of this game. Prepare again rewrites the game's code (a few minutes; shaders are kept).	Paket ini untuk update lain dari game ini. Siapkan ulang menulis ulang kode game (beberapa menit; shader disimpan).
 This app version needs new shaders. Prepare shaders translates them from your dump (the game's code is kept).	Versi aplikasi ini perlu shader baru. Siapkan shader menerjemahkannya dari dump kamu (kode game disimpan).

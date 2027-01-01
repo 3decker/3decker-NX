@@ -946,6 +946,7 @@ Shaders needed	ต้องมีเชเดอร์
 Shaders up to date: nothing to translate.	เชเดอร์เป็นปัจจุบันแล้ว: ไม่มีอะไรต้องแปลง
 Showing the rows made for testing: Advanced resolution, Upscaler and Dynamic resolution	กำลังแสดงแถวสำหรับทดสอบ: ความละเอียดขั้นสูง ตัวอัปสเกล และความละเอียดแบบไดนามิก
 This game cannot start yet	เกมนี้ยังเริ่มไม่ได้
+The game plays with the shaders in its pack. This app version can make better ones: Update shaders on the game's page.	เกมเล่นด้วยเชเดอร์ในแพ็กของมัน แอปเวอร์ชันนี้สร้างเชเดอร์ที่ดีกว่าได้: อัปเดตเชเดอร์ ในหน้าเกม
 The pack has no shaders for this app version.	แพ็กไม่มีเชเดอร์สำหรับแอปเวอร์ชันนี้
 The pack is for another update of this game. Prepare again rewrites the game's code (a few minutes; shaders are kept).	แพ็กนี้สำหรับอัปเดตอื่นของเกมนี้ เตรียมใหม่ จะเขียนโค้ดเกมใหม่ (ไม่กี่นาที เชเดอร์ยังเก็บไว้)
 This app version needs new shaders. Prepare shaders translates them from your dump (the game's code is kept).	แอปเวอร์ชันนี้ต้องใช้เชเดอร์ใหม่ เตรียมเชเดอร์ จะแปลงจากดัมพ์ของคุณ (โค้ดเกมยังเก็บไว้)

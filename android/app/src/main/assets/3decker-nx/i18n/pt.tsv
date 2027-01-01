@@ -945,6 +945,7 @@ Shaders needed	Faltam shaders
 Shaders up to date: nothing to translate.	Shaders em dia: nada para traduzir.
 Showing the rows made for testing: Advanced resolution, Upscaler and Dynamic resolution	Mostrando as linhas feitas para testes: Resolução avançada, Upscaler e Resolução dinâmica
 This game cannot start yet	Este jogo ainda não pode iniciar
+The game plays with the shaders in its pack. This app version can make better ones: Update shaders on the game's page.	O jogo roda com os shaders do seu pack. Esta versão do app pode fazer outros melhores: Atualizar shaders na página do jogo.
 The pack has no shaders for this app version.	O pack não tem shaders para esta versão do app.
 The pack is for another update of this game. Prepare again rewrites the game's code (a few minutes; shaders are kept).	O pack é para outra atualização deste jogo. Preparar de novo reescreve o código do jogo (alguns minutos; os shaders são mantidos).
 This app version needs new shaders. Prepare shaders translates them from your dump (the game's code is kept).	Esta versão do app precisa de shaders novos. Preparar shaders os traduz a partir do seu dump (o código do jogo é mantido).
