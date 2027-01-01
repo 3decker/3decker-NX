@@ -193,7 +193,7 @@ static void check(int which) {
         *(int32_t *)(object + 0x64) = 1; *(uintptr_t *)(object + 0x20) = (uintptr_t)(object + 0x100);   // two levels from object + 0x100: level 1's count at +0x288
         sync = (int32_t *)(object + 0x100 + 0x100 + 0x88); *sync = which == 26 ? 0 : 2; sync[-0x40] = 3;   // and level 0's, which the host must not touch
         if (which != 27) { int32_t *t = (int32_t *)(base + 0x8d33de8); *t = which == 26 ? 30 : -1; }
-    } else if (which >= 36) {   // DYNASTY WARRIORS: ORIGINS 1.0.6: the Katana Engine's mode (2: 60 fps, 1: 30); 36 a cap of 60 over the game's 30, 37 of 30, 38 none, 39 a value that is no mode
+    } else if (which >= 36 && which <= 39) {   // DYNASTY WARRIORS: ORIGINS 1.0.6: the Katana Engine's mode (2: 60 fps, 1: 30); 36 a cap of 60 over the game's 30, 37 of 30, 38 none, 39 a value that is no mode
         strcpy(g_mod[0].build_id, "d411eb5d1f72afc403691bce8256ade8");
         sync = (int32_t *)(base + 0x37e1600); sync[-1] = 17; sync[1] = 17;
         sync[0] = which == 36 ? 1 : which == 39 ? 9 : 2;
@@ -453,7 +453,7 @@ static void sead_auto_check(void) {
     int32_t ctl[0x20] = {0}; uint64_t r[30] = {0}; const int P = 8 | 21 << 5 | 20 << 10 | 0x48 / 4 << 15;
     #define FRAME(own) (r[8] = 60, r[21] = (own), ctl[0x12] = (own), r[20] = (uintptr_t)ctl, sead_step_at(r, P))
     r[8] = 60; r[21] = 2; r[20] = (uintptr_t)ctl; ctl[0] = 1; ctl[1] = 3; writes = 0;
-    sead_step(r, P); assert(!dm_fps_state && r[21] == 2 && !writes);   // Android only
+    setenv("DM_SEAD_STEP", "0", 1); sead_step(r, P); unsetenv("DM_SEAD_STEP"); assert(!dm_fps_state && r[21] == 2 && !writes);   // switched off, as anywhere but on Android: the game's own interval
     ctl[0] = 0; FRAME(2); assert(!dm_fps_state && r[21] == 2);   // not set up yet
     ctl[0] = 3; FRAME(3); assert(!dm_fps_state && r[21] == 3);   // a 20 fps game: left alone
     static uint8_t stubs[0x48]; dm_fps_state = stubs; stubs[0x20] = 1; ctl[0] = 1; FRAME(2); assert(r[21] == 2 && !writes); dm_fps_state = NULL;   // a frame step of the main's own
@@ -478,6 +478,15 @@ static void sead_auto_check(void) {
     nxhost_fps_limit_set(30); assert(step_page(g_step_page) == 30 && dm_fps_limit_step() == 30);
     nxhost_fps_limit_set(0); assert(step_page(g_step_page) == 60);   // without a limit or a cap: the game's own rate, never 0
     #undef FRAME
+}
+
+// The gate itself, which is on by itself on Android only: it takes the same controller and hands it the host's step
+static void sead_gate_check(void) {
+    unsetenv("DM_FPS_TARGET"); unsetenv("DM_FPS_LIMIT"); unsetenv("DM_SEAD_STEP"); atomic_store(&g_target, 0); atomic_store(&g_fps_limit, 0);
+    int32_t ctl[0x20] = {1, 3}; uint64_t r[30] = {0}; const int P = 8 | 21 << 5 | 20 << 10 | 0x48 / 4 << 15;
+    r[8] = 60; r[21] = 2; r[20] = (uintptr_t)ctl; ctl[0x12] = 2; sead_step(r, P);
+    assert(dm_fps_state == (PLAT_ANDROID ? g_step_page : NULL) && r[21] == 2);   // no step handed out yet
+    *(uint32_t *)(void *)(g_step_page + 0x20) = 3; sead_step(r, P); assert(r[21] == (PLAT_ANDROID ? 3 : 2) && ctl[0x12] == (PLAT_ANDROID ? 3 : 2));
 }
 
 // A framework's fixed steps per frame (steps_tick): the cap is the steps a frame through its mode, the game's own mode comes back, the frame limit folds in, presentation follows the game
@@ -626,6 +635,7 @@ int main(void) {
     sead_rate_check();
     { pid_t p = fork(); assert(p >= 0); if (!p) { step_check(); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }
     { pid_t p = fork(); assert(p >= 0); if (!p) { sead_auto_check(); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }
+    { pid_t p = fork(); assert(p >= 0); if (!p) { sead_gate_check(); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }
     // Each process starts the production one-time initialization with a fresh build and target.
     for (int i = 0; i < 41; i++) {
         pid_t p = fork(); assert(p >= 0);
