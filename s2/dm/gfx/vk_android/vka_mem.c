@@ -2769,6 +2769,21 @@ static void ps_wait(uint64_t seq, uintptr_t a, uintptr_t e) {
     atomic_fetch_add(&g_ps_waits, 1); atomic_fetch_add(&g_ps_wait_ns, t);
     uint64_t m = atomic_load(&g_ps_wait_max); while (t > m && !atomic_compare_exchange_weak(&g_ps_wait_max, &m, t)) ;
 }
+// The replay needs a pool placed before it goes on with this draw (DM_VK_PLACE_LATE; hle_nvn.c nvn_pool_missed, nvn_pools_raw). vk-place does it: a placement may wait for a give-back,
+// which waits for submissions only the replay can finish, and then the wait ends after half a second (vkps_stuck) and the draw goes on as it would have. 1 = [a, a + n) is placed
+int vka_pool_need_now(uint64_t a, uint64_t n, const char *why) {
+    static pthread_once_t once = PTHREAD_ONCE_INIT;
+    if (!n || t_ps) return 0;
+    if (!vka_addr(a, n, NULL, NULL, NULL)) {
+        pthread_once(&once, ps_start);
+        if (!g_ps_up || !vkps_push(&g_ps, (uintptr_t)a, (uintptr_t)(a + n), why)) return 0;
+        uint64_t seq = vkps_seq(&g_ps), t0 = mono_ns();   // (tens of ms for hundreds of MiB. The helper may itself wait for a game thread that is placing this pool: half a second for that)
+        while (!vkps_wait(&g_ps, seq, (uintptr_t)a, (uintptr_t)(a + n), 1) && mono_ns() - t0 < 500000000ull) ;
+    }
+    int ok = vka_addr(a, 1, NULL, NULL, NULL) && vka_addr(a + n - 1, 1, NULL, NULL, NULL);   // (parts placed earlier stay pieces of their own)
+    if (!ok) { static _Atomic int nr; if (atomic_fetch_add(&nr, 1) < 8) VLOGQ(mem, "a pool not placed for its address (DM_VK_PLACE_LATE) is not there in time for %s: this draw goes without it", why); }
+    return ok;
+}
 void vka_place_wait(uint64_t seq) { if (atomic_load_explicit(&g_ps.out, memory_order_acquire) < seq) ps_wait(seq, 0, 0); }
 // Already sampled mode 4 indirect misses with level 5 breadcrumbs only.
 // A physical run can cross several owners. Treat those as ambiguous.
@@ -4049,7 +4064,7 @@ void *dm_gfx_guest_memcpy(void) {
 // pagemap says swapped (bit 62: mincore reads 0 for an untouched page too, and a piece's pages there are neither). For each run of wanted pages madvise(MADV_WILLNEED), in
 // calls of at most RK_CALL (it holds the address space's lock for reading while zram decompresses): asynchronous readahead for the file, swap-in into the swap cache for
 // anonymous memory (a piece's runs are asked through the file instead, after the lock: rk_piece). At most DM_MEM_KEEP_MB (8) MiB a second; nothing is asked while MemAvailable (read at most once a second) is under DM_MEM_KEEP_FLOOR_MB (4096; 1024 until 2026-11-24: in a play session of Ocarina of Time on the AYN Thor the keeper asked 5.2 GiB back in 5 minutes for 3.0 GiB of file-backed pools, at its cap for the last three with 3.4-3.7 GiB available, so the kernel took the same pages again, while with 4.7 GiB and more what it asked back stayed: 18-150 MiB in 40 s), so the
-// keeper never pushes the phone toward the low-memory killer, and it does not look then. Below DM_MEM_COOL_BELOW_MB (0 off; unset: only RAM saver Strong on 8 GB, out of RAM, vklr_cool_auto) the keeper starts writeback and marks
+// keeper never pushes the phone toward the low-memory killer, and it does not look then. Below DM_MEM_COOL_BELOW_MB (0 off; unset: only with DM_MEM_COOL_AUTO=1, RAM saver Strong on 8 GB, out of RAM, vklr_cool_auto) the keeper starts writeback and marks
 // file-backed texture pages cold, up to DM_MEM_COOL_MB (256) MiB a second. Its floor for asking back is at least the cooling threshold. DM_MEM_KEEP (read once; default
 // 1 on Android; 0 off: no thread, nothing recorded). Logged every RK_LOG_S seconds when something was missing or held off; the [longframe] line has the last pass's MiB
 enum { RK_WIN = 8 << 20, RK_TICK_MS = 250, RK_SCAN = 256 << 20, RK_CALL = 1 << 20, RK_LOG_S = 5, RK_RUNS = 64 };
@@ -4220,7 +4235,7 @@ static void *rk_main(void *arg) {
     vkrk_reg guest = {((uintptr_t)gb + VKFB_PG - 1) & ~(uintptr_t)(VKFB_PG - 1), ((uintptr_t)gb + gs) & ~(uintptr_t)(VKFB_PG - 1)};
     int pm = gb && gs ? open("/proc/self/pagemap", O_RDONLY | O_CLOEXEC) : -1;
     const char *cb = getenv("DM_MEM_COOL_BELOW_MB"), *cm = getenv("DM_MEM_COOL_MB");
-    int cool_auto = !(cb && *cb) && vklr_cool_auto(VKA_ENV("DM_VK_RAM_SAVER", 0), vka_mem_total());
+    int cool_auto = !(cb && *cb) && vklr_cool_auto(VKA_ENV("DM_MEM_COOL_AUTO", 0), VKA_ENV("DM_VK_RAM_SAVER", 0), vka_mem_total());
     int cool_below = cb && *cb ? atoi(cb) : 0, cool_mb = cm && *cm ? atoi(cm) : cool_auto ? VKLR_COOL_AUTO_MB : 256;
     if (cool_below < 0) cool_below = 0;
     if (cool_mb < 0) cool_mb = 256;   // (cool_auto leaves the floor for asking back as it is: it is far above)

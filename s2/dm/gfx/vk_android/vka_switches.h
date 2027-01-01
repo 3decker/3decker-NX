@@ -53,8 +53,9 @@
     X(DM_MEM_KEEP,               VKS_AT_USE, restart, mem, "", 0, "0: no resident keeper: by default one thread, vk-keep, looks every 250 ms at up to 256 MiB of the file-backed...") \
     X(DM_MEM_KEEP_FLOOR_MB,      VKS_AT_USE, restart, mem, "", 0, "=<MiB>: with DM_MEM_KEEP: while MemAvailable (/proc/meminfo, read at most once a second) is under it the...") \
     X(DM_MEM_KEEP_MB,            VKS_AT_USE, restart, mem, "", 0, "=<MiB>: with DM_MEM_KEEP: the most the resident keeper asks back a second (a quarter of it each 250 ms pass),...") \
-    X(DM_MEM_COOL_BELOW_MB,      VKS_AT_USE, restart, mem, "", 0, "=<MiB>: with DM_MEM_KEEP: while MemAvailable is under it the resident keeper writes file-backed texture pool pages back and marks them cold instead of asking pages back (0: off; unset: RAM saver Strong on 8 GB does it under 350 MiB, until 700)") \
-    X(DM_MEM_COOL_MB,            VKS_AT_USE, restart, mem, "", 0, "=<MiB>: with DM_MEM_COOL_BELOW_MB: the most the keeper cools a second (default 256; 128 where Strong does it by itself)") \
+    X(DM_MEM_COOL_AUTO,          VKS_AT_USE, restart, mem, "", 0, "1: with RAM saver Strong on a device of 8 GB or less, file-backed texture pools are written back and marked cold while MemAvailable is under 350 MiB, until 700, 2 GiB a run at most") \
+    X(DM_MEM_COOL_BELOW_MB,      VKS_AT_USE, restart, mem, "", 0, "=<MiB>: with DM_MEM_KEEP: while MemAvailable is under it the resident keeper writes file-backed texture pool pages back and marks them cold instead of asking pages back (0: off)") \
+    X(DM_MEM_COOL_MB,            VKS_AT_USE, restart, mem, "", 0, "=<MiB>: with DM_MEM_COOL_BELOW_MB: the most the keeper cools a second (default 256; 128 with DM_MEM_COOL_AUTO)") \
     X(DM_MEM_RSSLOG,             VKS_AT_USE, restart, mem, "", 0, "=<seconds>: one [mem] rss: line at the first presented frame and every that many seconds: the process's RSS /...") \
     X(DM_NVN_CAPTURE,            VKS_AT_USE, env, host, "", 0, "=<frame>:1:<path>: writes that frame (from its first submit to its present) to one file: pool bytes,...") \
     X(DM_NVN_CAPTURE_DRY,        VKS_AT_USE, env, host, "", 0, "1: a capture that records the frame's commands and memory but submits nothing of the frame to the GPU (no...") \
@@ -474,7 +475,7 @@
     X(DM_VK_BIG_AHEAD,           0, live, mem, "", 0, "1: a texture of 64 MiB or more gets its memory on a thread of its own as soon as the game creates it, not at its first draw...") \
     X(DM_VK_BIG_AHEAD_MB,        1536, live, mem, "", 0, "=<MiB>: the most memory got ahead for large textures at a time; 0 none") \
     X(DM_VK_PLACE_SOON,          0, live, mem, "", 0, "1: a memory pool whose address the game takes is placed on a thread of its own; the replay waits for it before the next submission...") \
-    X(DM_VK_PLACE_LATE,          0, restart, mem, "", 0, "1: with RAM saver Strong on a device of 8 GB or less, a large memory pool is not placed for its address alone, only once a buffer or a command uses it") \
+    X(DM_VK_PLACE_LATE,          0, restart, mem, "", 0, "1: with RAM saver Strong on a device of 8 GB or less, a large memory pool is not placed for its address alone, only once a buffer, a command or a shader uses it") \
     X(DM_VK_PLACE_LAZY,          1, restart, mem, "", 0, "0: every memory pool is placed when it is made, instead of when the GPU is first given an address in it...") \
     X(DM_VK_PLACE_PART_MB,       VKS_AT_USE, restart, mem, "", 0, "=<MB>: memory pools of at least this size are placed by parts of DM_VK_PLACE_GRANULE_MB instead of whole...") \
     X(DM_VK_PLACE_TOUCHED,       1, live, mem, "", 0, "0: placing a pool of 8 MiB or more reads all its pages, also those the game never touched (default 1: those are zeroed instead)") \

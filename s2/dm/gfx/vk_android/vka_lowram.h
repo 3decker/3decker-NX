@@ -56,10 +56,10 @@ static inline int vklr_need(uint64_t peak, uint64_t mem_total, double secs) {
     return peak <= mem_total / 2 && secs >= VKLR_FITS_SECS ? VKLR_FITS : 0;
 }
 static inline int vklr_tight(int saver, int was, uint64_t avail) { return vklr_strong(saver) && avail && avail < (was ? VKLR_STRONG_TIGHT_OFF : VKLR_STRONG_TIGHT_ON); }
-// Whether the resident keeper cools file-backed texture pools by itself (vka_mem.c rk_main; DM_MEM_COOL_BELOW_MB unset): Strong on a device of 8 GB or less that is out of RAM, by the same
+// Whether the resident keeper cools file-backed texture pools by itself (vka_mem.c rk_main; DM_MEM_COOL_AUTO=1, off until it is measured; DM_MEM_COOL_BELOW_MB unset): Strong on a device of 8 GB or less that is out of RAM, by the same
 // two limits. avail_mb -1 = not known: off. An explicit DM_MEM_COOL_BELOW_MB (0 = never) replaces it. At most VKLR_COOL_AUTO_MB MiB a second, unless DM_MEM_COOL_MB says otherwise
 #define VKLR_COOL_AUTO_MB 128
-static inline int vklr_cool_auto(int saver, uint64_t mem_total) { return vklr_strong(saver) && mem_total && mem_total <= 9 * 1024 * VKTL_MIB; }
+static inline int vklr_cool_auto(int sw, int saver, uint64_t mem_total) { return sw > 0 && vklr_strong(saver) && mem_total && mem_total <= 9 * 1024 * VKTL_MIB; }
 static inline int vklr_cool_below_mb(int was) { return (int)((was ? VKLR_STRONG_TIGHT_OFF : VKLR_STRONG_TIGHT_ON) / VKTL_MIB); }
 static inline int vklr_keep_frames(int saver, int tight, int frames) { int k = tight ? VKLR_STRONG_TIGHT_FRAMES : VKLR_STRONG_KEEP_FRAMES; return vklr_strong(saver) && frames > k ? k : frames; }
 // A keep-window switch read with VKS_AT_USE (NAN when unset): the window follows the out-of-RAM state as it changes. VKA_ENV keeps a call site's value until the next

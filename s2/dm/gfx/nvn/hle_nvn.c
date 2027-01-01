@@ -724,7 +724,13 @@ static void sparse_buffer_address(uint64_t, uint64_t);
 // Pools whose address alone does not place them (nvn_latepool.h). vka_pool_late: RAM saver Strong, 8 GB, a large pool, DM_VK_PLACE_LATE=1
 static nvn_lates g_pool_late = {.mu = PTHREAD_MUTEX_INITIALIZER};
 __attribute__((weak)) int vka_pool_late(uint64_t size);
-int nvn_pool_missed(uint64_t a) { return nvn_late_missed(&g_pool_late, a); }   // vka_draw.c ssbo_desc
+__attribute__((weak)) int vka_pool_need_now(uint64_t a, uint64_t n, const char *why);
+int nvn_pool_missed(uint64_t a) {   // vka_draw.c ssbo_desc: 1 = the pool at a is placed now
+    uint64_t lo, n; return nvn_late_missed(&g_pool_late, a, &lo, &n) && vka_pool_need_now && vka_pool_need_now(lo, n, "a storage buffer whose address only the game's data holds");
+}
+void nvn_pools_raw(void) {   // vka_draw.c gmem_map
+    uint64_t lo, n; while (nvn_late_next(&g_pool_late, &lo, &n)) if (vka_pool_need_now) vka_pool_need_now(lo, n, "a shader that reads addresses from memory");
+}
 static void late_place(uint64_t lo, uint64_t size) { mtl_pool_need((const void *)(uintptr_t)lo, size, "the pool's address, now that a buffer or a command uses the pool"); }
 static __attribute__((noinline)) void late_use_slow(uint64_t a, uint64_t n) { nvn_late_use(&g_pool_late, a, n, late_place); }
 static inline void late_use(uint64_t a, uint64_t n) { if (__builtin_expect(atomic_load_explicit(&g_pool_late.n, memory_order_relaxed) != 0, 0)) late_use_slow(a, n); }
@@ -4614,9 +4620,11 @@ static int as_refused(void) {
     ONCE_LOG("[RED] ray tracing is off or not available: the game's acceleration structures are not built"); return 1;
 }
 static void as_copy_rec(NVNcommandBuffer *c, uint64_t source, uint64_t destination) {
+    late_use(source, 0); late_use(destination, 0);
     if (!as_refused()) *REC(c, OP_AS_COPY, p_as_copy) = (p_as_copy){source, destination};
 }
 NVN_NOPROTO(nvnCommandBufferBuildAccelerationStructures, void, NVNcommandBuffer *c, uint64_t count, const nvn_as_build *builds, uint64_t post_count, const nvn_as_post *post) {
+    nvn_late_all(&g_pool_late, late_place);   // (the geometries' addresses lie in the game's data)
     if (count && builds && !as_refused()) *REC(c, OP_AS_BUILD, p_as_build) = (p_as_build){count, builds, post_count, post};
 }
 NVN_NOPROTO(nvnCommandBufferCopyAccelerationStructure, void, NVNcommandBuffer *c, uint64_t source, uint64_t destination) { as_copy_rec(c, source, destination); }

@@ -2080,7 +2080,8 @@ static __attribute__((cold, noinline)) void ssbo_origin(const vka_shader *sh, in
          !!(res->flags & DMSH_VK_BF_RW), V.null_desc ? "null" : "sink");
 }
 #endif
-__attribute__((weak)) int nvn_pool_missed(uint64_t a) { (void)a; return 0; }   // hle_nvn.c; the weak default is for the replay tools
+__attribute__((weak)) int nvn_pool_missed(uint64_t a) { (void)a; return 0; }   // hle_nvn.c; the weak defaults are for the replay tools
+__attribute__((weak)) void nvn_pools_raw(void) {}
 static __attribute__((cold, noinline)) void ssbo_unplaced(uint64_t addr, uint64_t size, int mapped) {
     static _Atomic int once;
     if (atomic_exchange(&once, 1)) return;
@@ -2200,6 +2201,7 @@ static int ssbo_desc(uint64_t addr, uint64_t size, int cs, int writes, VkDescrip
     uint64_t want = size && size < V.sb_range ? size : V.sb_range;
     const int use = cs ? VKA_VP_CS_SSBO : VKA_VP_SSBO, window = vka_vp_maybe(addr) && vka_vp_on(use); int whole = 1;   // (DM_VK_VPOOL: shown whole by a window)
     uint64_t run = window ? vka_buffer_range(addr, want, use, !size, &b, &o, physical, &whole) : vka_buffer_run(addr, want, &b, &o, physical);
+    if (!window && run < want && nvn_pool_missed(addr)) run = vka_buffer_run(addr, want, &b, &o, physical);   // (DM_VK_PLACE_LATE: its pool was not placed, or only in part; it is now)
     ssbo_piece = run;
     if (window && run && !whole) {
         VRED_ONCE("storage buffer at %#llx spans separate physical ranges that no window shows whole: it is not bound", (unsigned long long)addr);
@@ -2221,7 +2223,7 @@ static int ssbo_desc(uint64_t addr, uint64_t size, int cs, int writes, VkDescrip
         VRED_ONCE("storage buffer at %#llx spans separate physical ranges: it is not bound", (unsigned long long)addr);
         return 0;
     }
-    if (!run) { nvn_pool_missed(addr); ssbo_unplaced(addr, size, *physical != addr); return 0; }   // (a pool left unplaced is placed soon after)
+    if (!run) { ssbo_unplaced(addr, size, *physical != addr); return 0; }
     if (size && short_fix(addr, want, run, writes, 0, "a storage buffer", &b, &o)) run = want;   // 3DECKER-NX
     *bi = (VkDescriptorBufferInfo){b, o, run}; return 1;
 }
@@ -2328,6 +2330,7 @@ static int drv_seg(const vka_dstate *d, int st, int bank, int pool, VkDescriptor
 // (kept while no segment comes or goes and no virtual pool is mapped anew: vka_map_gen, and DM_VK_DRV_MEMO)
 static int gmem_map(VkDescriptorBufferInfo *bi) {
     size_t n = (size_t)DMSH_GMEM_MAP_ENTRIES * DMSH_GMEM_MAP_ENTRY;
+    nvn_pools_raw();   // (DM_VK_PLACE_LATE: before the table, which has only what is placed)
     uint64_t gen = vka_map_gen();
     if (g_drv_memo && g_gm.valid && g_gm.gen == gen) { *bi = (VkDescriptorBufferInfo){g_gm.s.buf, g_gm.s.off, n}; return 1; }
     SPL(SPL_TABLE);
