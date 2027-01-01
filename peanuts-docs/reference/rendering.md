@@ -1133,6 +1133,16 @@ The replay on Metal (`dm/gfx/nvn/nvn_mtl.m`) and the Vulkan and OpenGL layers. E
 - **Found on:** [Hyrule Warriors: Age of Calamity](../../dm/games/01002B00111A2000/README.md) (its GPU-driven effects are indirect quads).
 - **Check:** `DM_NVN_IXCLOG=<n>` logs the first n conversions (record → arguments) once the GPU has run them.
 
+### Indirect quads whose record the GPU writes (Android)
+
+- **Symptom:** (Android) `indirect draws of quads or a line loop read their record on the CPU at replay (first: 454696479 vertices, 454827292 instances)`, `scratch block of 7268401152 bytes not allocated`, frames of a second and more, and the GPU hangs during special attacks (Fire Emblem Warriors) or in the first hours (Atelier Ryza 3).
+- **Cause:** Vulkan has no quads, so the replay makes triangles of them, and it read an indirect draw's record on the CPU to know how many. A record that the GPU writes in the same submission is not there yet. The CPU gets what the memory held before: the counts of the logs are picture bytes and floats (`0x3F800000` indices), not counts.
+- **Guard (always on):** a record past 2^24 vertices, 2^24 instances or 2^26 of both together is not drawn and gives a red line (`vka_draw_range.h` `vkdi_ind_sane`). That is more than the console draws in a frame.
+- **Not covered by the guard:** stale bytes that look like a real count are drawn as they are.
+- **Found on:** [Fire Emblem Warriors](../../dm/games/0100F15003E64000/README.md) (3decker-NX-reports #6708, #6759, #6766, #6774, #6814) and [Atelier Ryza 3](../../dm/games/0100A4C023B34000/README.md) (#7421, #7443).
+- **Not proved:** that the hang of every one of those logs comes from such a draw. In #7421 and #7443 the last one was refused for its size before the hang.
+- **Check:** `dm/host/tests/t_android_draw_range.c`, with the counts of the logs. Not run on a phone here.
+
 ### Indirect-count multi-draws
 
 - **Symptom:** an empty G-buffer pass (the title screen showed only the UI); later, the submitting thread waiting for the GPU before each such draw (36–54 fps in Kamura Village on an iPhone).
