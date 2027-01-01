@@ -135,7 +135,7 @@ typedef struct { uint32_t on, index; } p_prim_restart;
 typedef struct { int32_t size; } p_patch_size;   // PEANUTS(upstream-candidate): OP_PATCH_SIZE
 typedef struct { int32_t on; } p_depth_clamp;   // SetDepthClamp: depth outside [near, far] is clamped instead of clipped (Metal's depth clip mode)
 typedef struct { int32_t first, n; uint8_t sw[16][4]; } p_vp_swizzle;   // SetViewportSwizzles: per viewport the source of clip x, y, z, w (NVNviewportSwizzle) XOR the identity (0, 2, 4, 6), so 0 = unchanged
-typedef struct { const prog_t *prog; int32_t stages; } p_bind_program;
+typedef struct { const prog_t *prog; uint64_t stages : 8, serial : 56; } p_bind_program;   // serial: the bound program's, for a prog that programs share (nvn_progsnap.h nvn_prog_share); 16 bytes: a game sizes its command memory for NVN's
 // kind: 0 blend 1 color 2 chmask 3 ms 4 poly 5 ds. Recorded with the state object's own bytes only (hle_nvn.c bind_state): 16 bytes with the header for color, channel mask and polygon state,
 // 24 for blend, multisample and depth-stencil, instead of 40 for all. Readers take that kind's size from bytes. Games size display-list heaps by GetCommandMemoryUsed: Super Mario Odyssey's
 // "DisplayList" GPU heap (62 MB, a bump allocator, main+0x5e8280) filled while a kingdom loaded with 40-byte state binds (39% of its bytes), and every display list after that got no memory
@@ -277,6 +277,7 @@ int nvn_tex_mirror_t2t(const tex_t *s, unsigned sl, unsigned ss, const NVNcopyRe
 // A program's per-stage shader key (hle_nvn.c): the first 8 bytes of sha256(first 0x880 bytes of the control section (its own length when shorter) + code area). Computed at SetShaders (NVN lets the caller free the control section once it returns, and Unity does);
 // a stage whose code area was not yet in any memory pool then is computed the first time it is asked for. Returns 0 = no such stage
 int prog_key(const prog_t *p, unsigned stage, uint8_t key[8]);
+int mtl_prog_keys_known(const uint8_t (*key)[8], unsigned n);   // the renderer's library has the shaders of all these keys
 int nvn_nms_fix(void);                                     // 3DECKER-NX: DM_NVN_NMS, No Man's Sky's option (hle_nvn.c)
 int nvn_key_no_earlyz(const uint8_t key[8], uint8_t alt[8]);   // 3DECKER-NX: the key the shader has with early_fragment_tests off, for a key made with it on; 0: none
 int prog_key_ready(const prog_t *p, unsigned stage);   // PEANUTS: the key was made at nvnProgramSetShaders (hle_nvn.c)

@@ -106,11 +106,11 @@ int nvn_dpool_base(const void *pool, int tex);   // hle_nvn.c: where a descripto
 int nvn_dpool_base_first(const void *pool, int tex, int *first);   // PEANUTS(upstream-candidate): hle_nvn.c: the base and the first ID with host entries (256 for a small pool), under one lock
 static int prog_ps(const prog_t *p, vka_progsh *ps);   // PEANUTS: a program's shaders by its serial (below, beside resolve)
 // The binding a BindProgram record gives the queue: its own copy of the record's program (nvn_progsnap.h nvn_prog_own), one per bind
-static const prog_t *own_prog(vka_dstate *d, const prog_t *p) {
+static const prog_t *own_prog(vka_dstate *d, const p_bind_program *b) {
     const prog_t *refs[VKA_NSTAGE + 1];
     for (int st = 0; st < VKA_NSTAGE; st++) refs[st] = d->bst[st];
     refs[VKA_NSTAGE] = d->cprog;
-    return nvn_prog_own(d->pown, VKA_NSTAGE + 2, refs, VKA_NSTAGE + 1, p);
+    return nvn_prog_own(d->pown, VKA_NSTAGE + 2, refs, VKA_NSTAGE + 1, b->prog, b->serial);
 }
 // After a queue state was copied whole from another (vka_exec.c): its bindings name the copies in its own pool, not in the one it was copied from
 void vka_dstate_moved(vka_dstate *to, const vka_dstate *from) {
@@ -126,7 +126,7 @@ int vka_state_op(vka_dstate *d, uint32_t op, const void *a) {
         if (tex) vka_bind_tex_zero = vka_tex_zero;   // 3DECKER-NX
         if (tex) d->b.tex_base = b, d->b.tex_first = lo; else d->b.samp_base = b, d->b.samp_first = lo; break; }   // PEANUTS(upstream-candidate)
     case OP_BIND_PROGRAM: { const p_bind_program *b = a;
-        const prog_t *bp = own_prog(d, b->prog);   // the queue's own copy: the record's is in the game's command memory, the binding lasts into later submissions
+        const prog_t *bp = own_prog(d, b);   // the queue's own copy: the record's is in the game's command memory, the binding lasts into later submissions
         if (b->stages & 0x20) d->cprog = bp;
         unsigned m = (unsigned)b->stages;
         // PEANUTS: a program with no vertex shader leaves the vertex stage bound (vka_bindprog.h: Maxwell cannot disable it; nn::gfx binds one-stage programs with 0x1f)
