@@ -107,7 +107,7 @@ public final class Library {
 
     /** LibrarySettings.resume: back with the access that was not there before (Android's page), the folders are read again, once */
     static void resumed(Activity a) {
-        boolean access = android.os.Environment.isExternalStorageManager();
+        boolean access = dev.nxnative.android.Compat.allFiles();   // 3DECKER-NX: Android 10 has no isExternalStorageManager: called here, it closed the app each time Home opened
         if (access && !hadAccess) {
             if (of(a) == null) return;   // not this window's library: on a later return
             if (PeanutsPrefs.gameDir(a) != null) rescan(a);   // as fill: nothing to read before the setup has a folder

@@ -19,10 +19,10 @@ HEAD = r'''
 import java.io.File; import java.util.*; import java.util.concurrent.*;
 class Activity {}
 class Bitmap {}
-class android { static class os { static class Environment { static boolean access = true; static boolean isExternalStorageManager() { return access; } } }
-    static class util { static class Log { static void w(String t, String s) {} } } }
+class android { static class util { static class Log { static void w(String t, String s) {} } } }
 class dev { static class peanuts { static class ctl { static class Ctl { static void libraryChanged() {} } } static class launch { static class FrontendFolder { static void changed(Activity a) {} } } }
-    static class nxnative { static class android { static class GamePagePort { static void cleared(Activity a, String id) { System.out.println("page drawn again"); } } } } }
+    static class nxnative { static class android { static class Compat { static boolean access = true; static boolean allFiles() { return access; } }
+        static class GamePagePort { static void cleared(Activity a, String id) { System.out.println("page drawn again"); } } } } }
 class PeanutsPrefs { static String gameDir(Activity a) { return "games"; } static boolean setupDone(Activity a) { return true; } static File iconsDir(Activity a) { return new File("none"); } }
 class LogoSpark { static class Scan { static void start(Object o) {} static void stop() {} } }
 class PackImportUi { static void scanned(Activity a) {} }
@@ -39,7 +39,7 @@ class LibraryScanner {
     LibraryScanner(Activity a) {}
     static synchronized void run(int by) { running += by; most = Math.max(most, running); }
     List<Title> scan() {   // the folders as they are when it starts
-        List<Title> t = new ArrayList<>(); if (android.os.Environment.access) for (String s : folder) t.add(new Title(s));
+        List<Title> t = new ArrayList<>(); if (dev.nxnative.android.Compat.access) for (String s : folder) t.add(new Title(s));
         run(1); scans++;
         try { hold.await(); } catch (InterruptedException e) { throw new AssertionError(e); } finally { run(-1); }
         if (broken) { broken = false; throw new IllegalStateException(); }
@@ -80,7 +80,7 @@ public class Library {
     static void go() { LibraryScanner.hold.countDown(); }
     public static void main(String[] x) throws Exception {
         List<String> folder = LibraryScanner.folder; folder.add("One");
-        if (x[0].equals("access")) { android.os.Environment.access = false; Activity a = open(); resumed(a); say(); resumed(a); say(); android.os.Environment.access = true; resumed(a); say(); resumed(a); say(); return; }
+        if (x[0].equals("access")) { dev.nxnative.android.Compat.access = false; Activity a = open(); resumed(a); say(); resumed(a); say(); dev.nxnative.android.Compat.access = true; resumed(a); say(); resumed(a); say(); return; }
         if (x[0].equals("first")) { hold(); open(); started(1); open(); go(); say(); return; }   // made again during the app's first scan
         Activity a = open(); say();
         if (x[0].equals("late failure")) {   // what follows the titles fails, when the next scan runs already

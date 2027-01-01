@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	En Android 10 la app ya no se cierra al abrirla. Pasaba desde la 2.1.1, en los APK Legacy y Mali. Si te ocurre, descarga esta versión e instálala encima: no desinstales la app, así conservas tus partidas y ajustes. No lo hemos probado en un teléfono con Android 10.
+pt	No Android 10 o app não fecha mais ao abrir. Acontecia desde a 2.1.1, nos APKs Legacy e Mali. Se acontece com você, baixe esta versão e instale por cima: não desinstale o app, assim você mantém seus saves e ajustes. Ainda não testamos em um celular com Android 10.
+en	On Android 10 the app no longer closes when you open it. It did since 2.1.1, in the Legacy and Mali APKs. If this happens to you, download this version and install it over the old one: do not uninstall the app, so you keep your saves and settings. Not tested on an Android 10 phone yet.
+source	test_android_api31.py

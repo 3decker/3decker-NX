@@ -54,6 +54,13 @@ class Android10(unittest.TestCase):   # 3DECKER-NX: Legacy and Mali start at API
             if p.name == 'Compat.java': continue
             self.assertNotRegex(p.read_text(encoding='utf-8'), r'getInsetsController\s*\(', f'{p}: use Compat.hideBars / showBars')
 
+    def test_all_files_access(self):
+        """Environment.isExternalStorageManager (API 30) only through Compat.allFiles: in Library.resumed it closed the app each time Home opened (2.1.1 to 2.1.3)"""
+        for p in sorted(SRC.glob('*/java/dev/**/*.java')):
+            if p.name == 'Compat.java': continue
+            code = re.sub(r'/\*.*?\*/|//[^\n]*', '', p.read_text(encoding='utf-8'), flags=re.S)
+            self.assertFalse('isExternalStorageManager' in code, f'{p}: use Compat.allFiles')
+
 
 def sdk_dir():
     d = os.environ.get('ANDROID_HOME') or os.environ.get('ANDROID_SDK_ROOT')
