@@ -8316,3 +8316,4 @@ Group small graphics jobs	Regrouper les petits travaux graphiques
 Sends the many small jobs this game gives the graphics chip together, which should raise the frame rate where it drops. Untested. Turn it off if something looks wrong. Restart the game to apply.	Envoie ensemble les nombreux petits travaux que ce jeu donne à la puce graphique, ce qui devrait augmenter les FPS là où ils chutent. Non testé. Désactivez-le si l’image est incorrecte. Redémarrez le jeu pour l’appliquer.
 Get past the opening movie	Passer la vidéo d’ouverture
 The game can close when its opening movie loads. Untested. Restart the game to apply.	Le jeu peut se fermer au chargement de la vidéo d’ouverture. Non testé. Redémarrez le jeu pour l’appliquer.
+This game now starts at 720p to run more smoothly. Change it in Game settings › Resolution.	Ce jeu démarre maintenant en 720p pour être plus fluide. Changez-le dans Paramètres du jeu › Résolution.

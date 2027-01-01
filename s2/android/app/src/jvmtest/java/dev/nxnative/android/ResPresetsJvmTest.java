@@ -39,6 +39,15 @@ public final class ResPresetsJvmTest {
         check(ResPresets.label(ps, ResPresets.ADVANCED).equals("Advanced"), "Advanced's label");
         check(new ResPresets.Preset("o", "O", "original", "default", 0, 0, 0, false).detail().startsWith("window the game's own ·"), "the original window");
 
+        // 3DECKER-NX: "now starts at 720p", once, only to who played before and whose start changed (ps: quality and balanced at 1080p, performance and mp at 720p)
+        check(ResPresets.tellLower(ps, 60000, false, "performance", "quality"), "played before, moved to 720p by the recommendation");
+        check(!ResPresets.tellLower(ps, 0, false, "performance", "quality"), "a new player is told nothing");
+        check(!ResPresets.tellLower(ps, 60000, true, "performance", "quality"), "a choice of their own");
+        check(!ResPresets.tellLower(ps, 60000, false, ps.get(3).id, "performance"), "it was 720p already");
+        check(!ResPresets.tellLower(ps, 60000, false, "quality", "quality"), "a phone without the recommendation");
+        check(ResPresets.tellLower(ps, 60000, false, "performance", ResPresets.ADVANCED), "the main screen's own size was in force");
+        check(ResPresets.LOWER_SINCE_219.size() == 2, "the two games");
+
         // Profile's columns 21 and 22 (build.gradle sceneOf, presetsOf) and the window rows
         Profile p = profile(SCALE, SCENES, PRESETS);
         check(ResPresets.presets(p).size() == 4 && ResPresets.presets(null).isEmpty(), "profile column 22: " + p.presets);

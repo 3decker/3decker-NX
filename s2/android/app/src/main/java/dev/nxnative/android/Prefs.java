@@ -528,13 +528,15 @@ final class Prefs {
      * The Resolution choice in force for a game with presets: a preset id or ResPresets.ADVANCED; "" for a game without presets. Nothing stored: the preset that the choices
      * from before the presets match (the game's own Game resolution or the main screen's, and Scene resolution: ResPresets.current), the profile's default without them
      */
-    static String resolutionChoice(Context c, String titleId) {
+    static String resolutionChoice(Context c, String titleId) { return resolutionChoice(c, titleId, true); }
+    /** recommended false: what the choice would be without this phone's recommended preset */
+    private static String resolutionChoice(Context c, String titleId, boolean recommended) {
         Profile p = Profile.of(titleId);
         java.util.List<ResPresets.Preset> ps = ResPresets.presets(p);
         if (ps.isEmpty()) return "";
         boolean legacy = ownWindow(c, titleId) || of(c).contains("window") || !sceneRes(c, titleId).isEmpty();
         String stored = ResPresets.mapStored(ps, p.presetFrom, resPreset(c, titleId)), r = rec(c, titleId, Recommend.RES_PRESET);
-        if (stored.isEmpty() && !ownResolution(c, titleId) && ResPresets.of(ps, r) != null) stored = r;   // nothing of the game's own: the recommended preset, before the main screen's window
+        if (recommended && stored.isEmpty() && !ownResolution(c, titleId) && ResPresets.of(ps, r) != null) stored = r;   // nothing of the game's own: the recommended preset, before the main screen's window
         return ResPresets.current(ps, p, SceneRes.presets(p), stored, legacy, gameWindow(c, titleId), sceneRes(c, titleId));
     }
     /**
@@ -548,6 +550,15 @@ final class Prefs {
     /** Whether the player chose this game's Resolution: a preset or Advanced, or (from before the presets) its own window or 3D scene */
     static boolean ownResolution(Context c, String titleId) {
         return !resPreset(c, titleId).isEmpty() || ownWindow(c, titleId) || !sceneRes(c, titleId).isEmpty();
+    }
+    /** Whether this start says that the game now starts at a lower resolution (ResPresets.tellLower): asked once a game, and never again after it */
+    static boolean tellLower(Context c, String titleId) {
+        String k = gameKey("res_lower_told", titleId);
+        if (!ResPresets.LOWER_SINCE_219.contains(titleId) || of(c).getBoolean(k, false)) return false;
+        java.util.List<ResPresets.Preset> ps = ResPresets.presets(Profile.of(titleId));
+        boolean tell = ResPresets.tellLower(ps, playedMs(c, titleId), ownResolution(c, titleId), resolutionChoice(c, titleId), resolutionChoice(c, titleId, false));
+        of(c).edit().putBoolean(k, true).apply();
+        return tell;
     }
     /** The window the game starts with: its Resolution preset's, else (Advanced, or a game without presets) Game resolution's (gameWindow) */
     static String startWindow(Context c, String titleId) {

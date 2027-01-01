@@ -8313,3 +8313,4 @@ Group small graphics jobs	تجميع مهام الرسوميات الصغيرة
 Sends the many small jobs this game gives the graphics chip together, which should raise the frame rate where it drops. Untested. Turn it off if something looks wrong. Restart the game to apply.	يرسل المهام الصغيرة الكثيرة التي تعطيها هذه اللعبة لشريحة الرسوميات معًا، ما يُفترض أن يرفع معدل الإطارات حيث ينخفض. غير مجرَّب. أوقفه إذا ظهر شيء بشكل خاطئ. أعد تشغيل اللعبة للتطبيق.
 Get past the opening movie	تجاوز فيديو البداية
 The game can close when its opening movie loads. Untested. Restart the game to apply.	قد تُغلق اللعبة عند تحميل فيديو البداية. غير مجرَّب. أعد تشغيل اللعبة للتطبيق.
+This game now starts at 720p to run more smoothly. Change it in Game settings › Resolution.	تبدأ هذه اللعبة الآن بدقة 720p لتعمل بسلاسة أكبر. يمكنك تغيير ذلك في إعدادات اللعبة › الدقة.
