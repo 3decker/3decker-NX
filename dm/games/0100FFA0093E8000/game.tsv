@@ -1,0 +1,47 @@
+# Game profile of FIFA 19 (Switch, update 1.0.6, v393216)
+# Format: see dm/games/README.md
+# 3DECKER-NX: our own profile, made and prepared from beginning to end on a PC. Not run on a phone yet (README.md)
+# EA's FIFA engine for the Switch (RNA renderer "fifarna", EAThread, MemoryFramework), SDK 5.3.0, NVN.
+
+# ---- Identity ----
+title_id	0100FFA0093E8000
+program_id	0100FFA0093E8000
+
+# ---- App ----
+name	FIFA 19
+ipa	FIFA19.ipa
+app_category	public.app-category.sports-games
+
+# ---- Versions ----
+build	v393216	1.0.6	main=8fadc54e0ac4f5385dbff9f18f92f50f	subsdk0=53f1f01c7e6e2e638f5d75aaf67dea45	sdk=59fe3459f516d13bf5cfac63d95b3cc9
+package	v393216
+shader_versions	v393216
+
+# ---- Files ----
+# load order as on Horizon. subsdk0 is NVN's GLSLC: main imports its functions, but nothing calls nn::gfx::detail::GlslcDll::GetInstance, the only way to them
+modules	main subsdk0 sdk
+romfs_marker	data3.big
+zip_store	.big:.cbac:.vp6
+
+# ---- Memory ----
+# the NPDM declares 8 MB of system resource (virtual address memory) and a 39-bit address space.
+# main's nninitStartup (main+0xa1e0) stops unless the total is at least 0xc7400000, then sets a heap of exactly 0xbd400000 (3,028 MB), whatever is free:
+# the 5 GB block has a 3 GB heap region (0x140000000 - 0x10000000 in front - 0x60000000 alias - 0x10000000 stack)
+mem_reserve	0x140000000
+mem_alias	0x60000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x800000
+# the rewritten modules (115.9 MB: main 88.9, subsdk0 14.4, sdk 12.5) are larger than the default 64 MB of used memory (profile_guess.py mem_used).
+# Heap + used = 0xc4c00000, 139 MB under the pool
+mem_used	0x7800000
+
+# ---- Shader split (shader_split.py; the NXSHADER effects in datax.big) ----
+shader_groups	/datax.big/=fifarna
+shader_note	FIFA 19 shaders
+
+# ---- Command memory ----
+# A frame has 2 MB of command memory, and 512 KB for its texture copies (main+0x134f5d4). The callback for more (main+0x1259350) prints "FATAL: out of command memory"
+# and writes to address 6 on purpose. A host's records are larger than the console's commands: memory of the host's goes on in its place (README.md)
+option	DM_NVN_CMD_OVERFLOW_HOST	Host command overflow	Keeps static command slots in host memory when they outgrow their buffer instead of jumping into a per-frame ring. Restart the game to apply.	restart
+recommend	any	option.DM_NVN_CMD_OVERFLOW_HOST=on
