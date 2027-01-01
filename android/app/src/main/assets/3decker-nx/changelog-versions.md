@@ -1,5 +1,34 @@
 # Changelog de 3decker-NX
 
+## 2.1.4 (2027-01-01)
+
+**Resumen:** En prueba: un arreglo para la app que se cerraba en Android 10 (Legacy y Mali), 12 juegos más, Pokémon Espada y Escudo (prepáralos otra vez), Mortal Kombat 11 a 30 fps, y cambios para partidas largas, mandos, sonido y otras consolas. Abajo dice qué se probó en un teléfono.
+
+**Antes de actualizar:** instálala encima de la que tienes. Desinstalar borra partidas, juegos preparados y ajustes. Copia antes tus partidas. Desde la 2.1 no se puede volver a la 2.0 sin desinstalar.
+
+### Lo que tienes que hacer
+- **Si usas Android 10:** desde la 2.1.1, las versiones Legacy y Mali se cerraban al abrirlas. Instala esta encima, sin desinstalar, y cuéntanos si abre: encontramos la causa y la corregimos, pero **no lo hemos probado en un teléfono con Android 10 de verdad**.
+- **Pokémon Espada y Pokémon Escudo (1.3.2):** prepáralos otra vez para que no se cierren al cargar un archivo, por ejemplo al capturar un Pokémon.
+- **Luigi's Mansion 3:** acepta la actualización rápida que te pide; corrige un cierre en la Galería fantasma.
+- **World War Z y A.O.T. 2:** si los preparaste antes de la 2.1.3, la portada te ofrece actualizarlos para recibir los gráficos que faltaban.
+
+### Xenoblade Chronicles 3 (2.2.1)
+- Con un driver Turnip, continuar la partida y viajar por el mapa cargan en menos de la mitad del tiempo, y la memoria de las imágenes deja de crecer en sesiones largas. Lo hizo y lo midió jzwmvqttmd-svg en su propio teléfono; nosotros no lo hemos probado.
+
+### Cambios en prueba
+- **12 juegos más para probar:** no hemos ejecutado ninguno. KAMEN RIDER CLIMAX SCRAMBLE puede salir sin personajes, y Super Mario Bros. 35 ya no tiene su servicio en línea.
+- **Velocidad:** Mortal Kombat 11 (1.0.26) a 30 fps sin ir lento, Zombie Army 4 (1.1.0) a 60 y Leyendas Pokémon: Arceus con límite de FPS sin congelarse.
+- **Juegos que fallaban:** Kirby y la tierra olvidada con una lista de trucos añadida, Sky Force Reloaded, Divinity: Original Sin 2, Crysis Remastered, Life is Strange: Double Exposure, Fire Emblem Warriors, Atelier Ryza 3 y varios más. El historial de cada juego lo explica.
+- **Menos cierres:** en teléfonos con Mali-G57, en partidas largas de Switch 1 y en PlayStation, PSP, Dreamcast y Nintendo DS. En Dreamcast, un juego a veces se quedaba en negro o se cerraba al abrirlo.
+- **Preparar juegos:** Android 15 y posteriores ya no deberían cortarlo a las 6 horas, y los de Switch 2 no deberían quedarse parados en el paso de la gráfica.
+- **Partidas guardadas:** los juegos de Switch 2 te avisan si no queda espacio para guardar.
+- **Textos de la app:** los mensajes dicen qué tocar y siempre hablan de «preparar», y las letras más pequeñas de Mods y de las estadísticas crecen un poco. La parte de Switch 2 está también en tailandés: es una traducción automática; si hablas el idioma, ayúdanos a corregirla.
+- **Más arreglos pequeños:** mandos, sonido después de una llamada, trucos, mods y el buscador, que ya encuentra juegos sin acentos.
+
+**Probado en un teléfono:** Mario Kart World, comparado con la 2.1.3; añadir, preparar y quitar juegos, instalada encima de la 2.1.3; un juego de Switch 1 con los dos drivers; guardar, cerrar y volver a abrir; un juego de PlayStation, uno de PSP y uno de Nintendo DS; abrir un juego de Dreamcast varias veces y sus estados guardados; preparar mientras se está fuera de la app.
+
+**Todavía no se probó en un teléfono:** los arreglos de juegos concretos; los 12 juegos nuevos; Xenoblade Chronicles 3, que solo probó su autor; los cambios de mandos, pantalla táctil, llamadas y trucos; los demás cambios en prueba. Tampoco Android 10, Legacy ni Mali.
+
 ## 2.1.3 (2026-12-31)
 
 **Resumen:** Mario Kart World y Mortal Kombat 1 (1.0.0) a 30 fps a velocidad normal. En prueba: arreglos para varios juegos, para teléfonos Mali y PowerVR, sonido, vibración, 3DS y Wii U, y kits de preparación sin firma. Abajo dice qué se probó en un teléfono.
