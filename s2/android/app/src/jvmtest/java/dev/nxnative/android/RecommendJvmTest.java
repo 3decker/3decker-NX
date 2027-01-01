@@ -169,6 +169,10 @@ public final class RecommendJvmTest {
         check(Recommend.prefKeys(Recommend.RAM_SAVER, false).equals(List.of("ram_saver_level", "ram_saver2")), "reset current and legacy RAM saver choices");
         check(Recommend.changedCount(List.of(Recommend.ramSaver(0, true, 2))) == 1, "a manual RAM saver change alone enables Use recommended");
         check(!Recommend.ramSaver(1, true, 1).changed() && !Recommend.ramSaver(2, false, 2).changed(), "matching and automatic RAM saver levels");
+        long gib = 1L << 30;   // 3DECKER-NX: the row's warning (report #8148)
+        check(Recommend.ramSaverNeeded(Recommend.ramSaver(0, true, 1), 11 * gib + gib / 2) == 12 && Recommend.ramSaverNeeded(Recommend.ramSaver(0, true, 2), 7 * gib + gib / 3) == 8, "off by the player where the profile turns it on");
+        check(Recommend.ramSaverNeeded(Recommend.ramSaver(1, true, 2), 7 * gib) == 0 && Recommend.ramSaverNeeded(Recommend.ramSaver(1, false, 1), 11 * gib) == 0
+                && Recommend.ramSaverNeeded(Recommend.ramSaver(0, true, 0), 15 * gib) == 0, "no warning while it is on, by default, or on a phone with more memory");
         check(Recommend.ramSaver(2, true, 0).recommended.equals("off"), "high-memory devices recommend Off");
         thorOld.put("driver.version", "0x80320040");
         check("system".equals(Recommend.driver(oot, thorOld)), "Ocarina of Time: Qualcomm 0x80320040: system driver");

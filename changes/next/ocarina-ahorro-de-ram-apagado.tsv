@@ -1,0 +1,10 @@
+games	0400486024DEC000
+area	app
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	8148
+es	Si apagas el ahorro de RAM en un teléfono donde este juego lo necesita, la opción ahora te lo dice: sin él, el juego puede ir lento y cerrarse. Tu elección no cambia.
+pt	Se você desligar a economia de RAM em um celular em que este jogo precisa dela, a opção agora avisa: sem ela, o jogo pode ficar lento e fechar. A sua escolha não muda.
+en	If you turn RAM saver off on a phone where this game needs it, the option now says so: without it, the game may slow down and close. Your choice does not change.
+source	3decker/3decker-NX-reports#8148; s2 Recommend.ramSaverNeeded, RecommendJvmTest
