@@ -4,7 +4,7 @@ package dev.nxnative.android;
 //
 // The two Switch sides' game processes (:game, :game_s2) live only for a game, also with its screen gone: the process there is the game open. The other consoles'
 // processes may stay after the game, or show the emulator's own list and settings, so there it is the game's screen that counts: from its creation to its end it holds
-// a file's lock (install, in that process), which Android lets go if the process ends any other way; and the app's tasks say it too, should the file not be writable.
+// a file's lock (install, in that process), kept until what the game was still writing is written, which Android lets go if the process ends any other way; and the app's tasks say it too, should the file not be writable.
 
 import android.app.Activity;
 import android.app.ActivityManager;
