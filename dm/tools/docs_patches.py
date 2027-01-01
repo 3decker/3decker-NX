@@ -369,6 +369,9 @@ _PSO_ASYNC = "Background pipelines trade first-run stalls for draws skipped whil
 _SUB_MERGE = {'class': 'choice', 'what': "up to 32 plain graphics submissions that already wait in the queue are replayed as one (vka_worker.c, DM_VK_SUB_MERGE=1), off by default",
     'why': "a submission costs the replay time of its own, and these games send a great many a frame: fewer should raise the frame rate (estimated from players' logs, report #8055; not run on a phone in these games)"}
 OPTION_LEDGER = [   # (title ID, row, entry)
+    ('0100FE701475A000', 'DM_NVN_ACQ_SHARE', {'class': 'repair', 'what': "a second thread's window acquire gets the texture the presenting thread is still waiting for (nvn_acqshare.h), off by default",
+     'why': "the host paces the game inside that acquire, so the thread that loads the opening movie often comes during it, and the frame that goes on meanwhile clears its render target: null read, the game closes (players' logs; not run on a phone)",
+     'retire': "the sharing is the rule for every game, once phone runs show it, or the host's pacing leaves the acquire"}),
     ('010009800203E000', 'DM_VK_SUB_MERGE', _SUB_MERGE),
     ('010036B0034E4000', 'DM_VK_SUB_MERGE', _SUB_MERGE),
     ('0100563010E0C000', 'DM_VK_SUB_MERGE', _SUB_MERGE),
