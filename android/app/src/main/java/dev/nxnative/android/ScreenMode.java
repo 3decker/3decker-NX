@@ -31,7 +31,8 @@ public final class ScreenMode {
     private static boolean free(String id) { Profile p = Profile.of(id); return p != null && p.screenModeFree; }
     /** What a mode costs in a game, said under its row (screen_mode_note), null without one */
     private static final String WHEN = "From the next start; while the game runs, its in-game panel changes it at once.";
-    static final String NOTE = "The picture size the game draws at, as on a Switch. Handheld also turns on the game's touch screen. " + WHEN;
+    static final String NOTE = "The picture size the game draws at, as on a Switch. Handheld also turns on the game's touch screen. "
+            + "From the next start; while the game runs, its in-game panel changes it at once.";   // as WHEN, whole here: its row is of the whole text
     /** The sheet's words, each sentence in the app's language: a game's own line, then when it applies */
     private static String said(Context c, String id) {
         String n = note(id);

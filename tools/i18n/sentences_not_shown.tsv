@@ -33,3 +33,5 @@ PrepareText.java	One possible reason is DLC that was not part of the dump: if yo
 PrepareText.java	One possible reason is DLC that was not part of the import: if you have DLC for this game, dump the game again with its DLC and tap Retry.	two halves the code never joins: dump goes with Retry, import goes with Import again, and both have their rows
 Readiness.java	Qualcomm {}.	name of the graphics chip and its driver, the same in every language
 Readiness.java	Turnip {}.{}.	name of the graphics chip and its driver, the same in every language
+Installer.java	{} is in use for this game.	the player is asked with the sentence of CompanionGame, which has its row
+Installer.java	{} would take its place, and it stays on this device.	the player is asked with the sentence of CompanionGame, which has its row
