@@ -979,3 +979,11 @@ The guest address space, heaps, pools, virtual address memory and the allocators
   mappings on a Linux PC: 906 MB before, 1,230 MB now, 906 MB with the page sealed (`munmap` refused). `t_a32_join` also runs random layouts: none gets worse.
 - **It is not enough for New Super Mario Bros. U Deluxe there:** 1,230 MB are below the 1,546 MB it is known to run with. What could be tried next is in
   [its README](../../dm/games/0100EA80032EA000/README.md#memory).
+
+### The first frame is seconds late in a game with a large .bss
+
+<!-- PEANUTS: an entry of this fork. -->
+- **Symptom:** the first frame comes seconds late in a game whose `main` has gigabytes of `.bss`, and all of it is read.
+- **Cause:** at the first frame `fb_find` (`hle_fpslock.c`) looks for Frostbite's class name from the read-only data to the module's end, which with the patch area before the image takes in the `.bss`.
+- **Fix:** the search ends with the file's part (`file_image_len`), where the name is, in both engines. Test `t_fpslock`. nxnative measured 5,692 ms to 4.4 ms on a Mac; not measured on a phone here.
+- **Found on:** Hatsune Miku: Project DIVA MEGA39's, by nxnative (cd73c64c80).

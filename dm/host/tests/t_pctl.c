@@ -9,11 +9,27 @@ void dm_applet_leave(void) {}
 static int unexpected, checks, fails;
 void *guest_sym(const char *name) { (void)name; unexpected++; return NULL; }
 module_t *module_of(const void *p) { (void)p; unexpected++; return NULL; }
+static void *signalled;
 void hle_bind_system_event(void *g, int autoclear) { (void)g; (void)autoclear; unexpected++; }
+void hle_signal_system_event(void *g) { signalled = g; }
+static const void *om_k; static void *om_v;   // one object is enough here
+void *objmap_get(const void *k) { return k == om_k ? om_v : NULL; }
+void objmap_put(const void *k, void *v) { om_k = k; om_v = v; }
+void *objmap_del(const void *k) { void *v = objmap_get(k); if (v) om_k = om_v = NULL; return v; }
 uint32_t dm_sf_host_session(const char *name) { (void)name; unexpected++; return 0; }   // hle_sf.c: the camera library's context (h_cam_Context), not reached here
 // hle_fs.c: whether an add-on's DM_AOC_DIR entry opens; here index 2 does not (a .nup without that add-on, a cut-off image), the rest do
 static int usable_calls;
-int dm_aoc_usable(int index) { usable_calls++; return index != 2; }
+// More threads that ask while the first query is still going through DM_AOC_DIR: they start as the scan asks for its first entry, and it goes on once they answered or 100 ms went by
+typedef struct { pthread_t th; int n, out[8]; _Atomic int done; } aoc_asker;
+static aoc_asker aoc_late[2]; static int (*aoc_count)(void), (*aoc_list)(int *, int, int);
+static void *aoc_ask(void *p) { aoc_asker *a = p; a->n = a == aoc_late ? aoc_count() : aoc_list(a->out, 0, 8); a->done = 1; return NULL; }
+int dm_aoc_usable(int index) {
+    if (!usable_calls++ && aoc_count) {
+        for (int i = 0; i < 2; i++) if (pthread_create(&aoc_late[i].th, NULL, aoc_ask, &aoc_late[i])) abort();
+        for (int ms = 0; ms < 100 && !(aoc_late[0].done && aoc_late[1].done); ms++) usleep(1000);
+    }
+    return index != 2;
+}
 // The big-stack take-overs' stubs (HLE_FORCE_BIG) jump here with the implementation in x16; off a guest stack the real entry calls it straight
 __asm__(".text\n.p2align 2\n.globl _dm_bigstack_enter\n_dm_bigstack_enter:\n    br x16\n");
 #define CHECK(c, msg) do { checks++; if (!(c)) { fails++; fprintf(stderr, "FAIL: %s\n", msg); } } while (0)
@@ -54,12 +70,28 @@ int main(void) {
         const char *names[] = {"1", "2.nup", "3.img", "notes.txt"};
         for (int i = 0; i < 4; i++) { snprintf(p, sizeof p, "%s/%s", dir, names[i]); if (i) { FILE *f = fopen(p, "w"); if (f) fclose(f); } else mkdir(p, 0755); }
         setenv("DM_AOC_DIR", dir, 1);
-        int out[8] = {0};
+        int out[8] = {0}; if (count && list) { aoc_list = list; aoc_count = count; }
         if (count) CHECK(count() == 2, "two owned: 1 and 3; 2 does not open, notes.txt is no index");
         if (list) CHECK(list(out, 0, 8) == 2 && out[0] == 1 && out[1] == 3, "the list leaves out the add-on that does not open");
         if (count) CHECK(count() == 2 && usable_calls == 3, "each numbered entry is checked once, at the first query");
+        if (count && list) {
+            pthread_join(aoc_late[0].th, NULL); pthread_join(aoc_late[1].th, NULL);
+            CHECK(aoc_late[0].n == 2, "a second thread's count during the first query is the whole one");
+            CHECK(aoc_late[1].n == 2 && aoc_late[1].out[0] == 1 && aoc_late[1].out[1] == 3, "and so is its list");
+        }
         for (int i = 0; i < 4; i++) { snprintf(p, sizeof p, "%s/%s", dir, names[i]); i ? unlink(p) : rmdir(p); }
         rmdir(dir); unsetenv("DM_AOC_DIR");
+    }
+    {   // The shop accessor offline: Initialize succeeds, a request fails, a response is complete and empty
+        uint8_t acc[0x40]; size_t n = 7;
+        h_ec_SsaCtor(acc);
+        CHECK(!h_ec_SsaAvail(acc), "a new accessor is not available");
+        CHECK(h_ec_SsaInit(acc, NULL) == RES_OK && h_ec_SsaAvail(acc), "Initialize succeeds offline");
+        CHECK(h_ec_SsaRequest(acc, NULL, NULL, 0, "", NULL, 0) == 0x70a4, "a request is refused: no internet");
+        CHECK(h_ec_ArTryWait(acc) == 1 && h_ec_ArEvent(acc) == signalled && signalled, "a response is complete, its event signalled");
+        CHECK(h_ec_ArGetSize(acc, &n) == 0x190a4 && n == 0, "and has no data");
+        CHECK(h_ec_SsaFini(acc) == RES_OK && !h_ec_SsaAvail(acc), "Finalize ends it");
+        h_ec_SsaDtor(acc);
     }
     CHECK(unexpected == 0, "no guest symbol lookup or event binding");
     printf("pctl: %d checks, %d failed\n", checks, fails);

@@ -1,0 +1,9 @@
+games	*switch1
+area	consolas
+kind	arreglo
+status	en prueba
+tier	todas
+es	En partidas muy largas, los juegos de Switch 1 que crean y borran muchos objetos ya no se van volviendo más lentos ni pueden quedarse parados por eso. No lo hemos probado en un teléfono.
+pt	Em partidas muito longas, os jogos de Switch 1 que criam e apagam muitos objetos já não ficam cada vez mais lentos nem podem travar por isso. Ainda não testamos em um celular.
+en	In very long sessions, Switch 1 games that create and delete many objects no longer get slower and slower, nor can they stop because of it. Not tested on a phone yet.
+source	seedds/nxnative pull request 2711 (Esteban-V), MIT; t_objmap

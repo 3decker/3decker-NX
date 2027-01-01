@@ -813,3 +813,11 @@ Frame pacing: the host's frame step, engine frame limiters, present intervals an
 - **What it does not do:** a frame that is late in the 60 Hz mode is late by 16.7 ms instead of 8.4 ms. A game capped at 30 fps keeps the 60 Hz mode while it runs below 30, where the frames that miss wait longer: set the row only for a game that holds its rate.
 - **Found on:** Fire Emblem: Fortune's Weave (`04007EF01F8AE000`), on the Thor.
 - **Check:** `peanuts/tests/test_running_display.py` (who asks, when it is given back). On the Thor (Turnip, handheld), a scripted battle of ten minutes at 30 fps, frames that did not stay on screen for the usual number of refreshes: 22.8 % and 16.4 % at 118.25 Hz (Mesa 26.2.6); 1.2 % at 60 Hz with the same driver, and 4.7 % with the app's own (Turnip `c5ef4bd`). Game speed 0.999 in all of them, no crash and no sound underrun after the start. Not checked: Qualcomm's driver (the game runs at about 23 fps there), a TV, other phones.
+
+### A wait on the image just shown when the number of window images changes
+
+<!-- PEANUTS: an entry of this fork. -->
+- **Symptom:** a Switch 2 game that changes `nvnWindowSetNumActiveTextures` while it runs (2 of 3 images and back) waits a frame too long at the change, and may not get from 30 back to 60 fps.
+- **Cause:** the next image was a counter modulo the number, which after a change can be the image just presented; the acquire then waits for its own present.
+- **Fix:** `nvn_window_image` (`s2/dm/gfx/nvn/nvn_obj.h`) hands out the active image acquired longest ago. With a fixed number the order is as before. Test `t_nvn_window`. The Switch 1 engine turns through all the images whatever number the game sets, so it has no such change.
+- **Found on:** nxnative 8bd608fa; no game tried here.

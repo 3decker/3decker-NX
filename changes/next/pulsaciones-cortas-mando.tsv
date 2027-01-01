@@ -1,0 +1,9 @@
+games	*switch1 *switch2
+area	consolas
+kind	arreglo
+status	en prueba
+tier	todas
+es	Con un mando, las pulsaciones muy cortas de un botón ya no se pierden en los juegos que leen el mando dos veces por imagen, como Tears of the Kingdom de Switch 2. No lo hemos probado en un teléfono.
+pt	Com um controle, os toques muito curtos em um botão já não se perdem nos jogos que leem o controle duas vezes por imagem, como Tears of the Kingdom de Switch 2. Ainda não testamos em um celular.
+en	With a controller, very short button presses are no longer lost in games that read the controller twice per frame, such as Tears of the Kingdom for Switch 2. Not tested on a phone yet.
+source	seedds/nxnative a344dea6 (quarrel07), MIT; t_hid t_press_window

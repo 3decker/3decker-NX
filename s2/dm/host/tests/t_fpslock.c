@@ -598,7 +598,18 @@ static void auto60_check(int which) {
     dm_fps_target_set(0, "the panel"); frames60(600, 25); assert(dm_fps_target() == 0 && f[0] == 30 && sync[0] == 2);   // the player's pick stays
 }
 
+// The search for Frostbite's class name stays inside the file's part of the image: the .bss after it is not read (here it cannot be)
+static void check_frostbite_bss(void) {
+    size_t len = 0x100000; uint8_t *base = mmap(NULL, len, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0); assert(base != MAP_FAILED);
+    assert(!mprotect(base + 0x8000, len - 0x8000, PROT_NONE));
+    g_nmod = 1; strcpy(g_mod[0].name, "main"); g_mod[0].base = base; g_mod[0].size = len;
+    g_mod[0].text_end = 0x1000; g_mod[0].ro_off = 0x4000; g_mod[0].file_image_len = 0x8000;
+    fb_find(); assert(!fb.n);
+    munmap(base, len);
+}
 int main(void) {
+    { pid_t bss = fork(); assert(bss >= 0); if (!bss) { check_frostbite_bss(); _exit(0); }
+      int st; assert(waitpid(bss, &st, 0) == bss && WIFEXITED(st) && WEXITSTATUS(st) == 0); }
     for (int i = 0; i < ((DM_GAME_FPS_TARGET) + (DM_GAME_FPS_LIMIT) ? 0 : 7); i++) { pid_t p = fork(); assert(p >= 0); if (!p) { auto60_check(i); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }
     {   // a version without its profile names its own Unreal limit
         module_t m = {0}; lock_t rows[4]; int missing;

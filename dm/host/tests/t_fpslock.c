@@ -472,7 +472,18 @@ static void owed_check(int rate) {
     atomic_store(&g_fps_limit, 60); owed_present(1 / 60.); assert(STEPS == 1 && *itv == 1);
 }
 
+// The search for Frostbite's class name stays inside the file's part of the image: the .bss after it is not read (here it cannot be)
+static void check_frostbite_bss(void) {
+    size_t len = 0x100000; uint8_t *base = mmap(NULL, len, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0); assert(base != MAP_FAILED);
+    assert(!mprotect(base + 0x8000, len - 0x8000, PROT_NONE));
+    g_nmod = 1; strcpy(g_mod[0].name, "main"); g_mod[0].base = base; g_mod[0].size = len;
+    g_mod[0].text_end = 0x1000; g_mod[0].ro_off = 0x4000; g_mod[0].file_image_len = 0x8000;
+    fb_find(); assert(!fb.n);
+    munmap(base, len);
+}
 int main(void) {
+    { pid_t bss = fork(); assert(bss >= 0); if (!bss) { check_frostbite_bss(); _exit(0); }
+      int st; assert(waitpid(bss, &st, 0) == bss && WIFEXITED(st) && WEXITSTATUS(st) == 0); }
     // These synthetic games use their own interval unless the case requests display pacing. A display-paced build
     // would otherwise cache its initial target in sead_rate_check before the child processes set DM_FPS_TARGET.
     setenv("DM_PRESENT_INTERVAL", "game", 1);

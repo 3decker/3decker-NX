@@ -40,6 +40,9 @@ static int test_sleep(const struct timespec *ts, struct timespec *left) {
 #undef nanosleep
 void dm_applet_enter(const char *name) { (void)name; }   // hle_oe.c: the shop stand-ins hold the game out of focus
 void dm_applet_leave(void) {}
+void *objmap_get(const void *k) { (void)k; return NULL; }   // hle_os.c: the shop accessor's state, not reached here
+void objmap_put(const void *k, void *v) { (void)k; (void)v; }
+void *objmap_del(const void *k) { (void)k; return NULL; }
 
 struct dm_flags g_flag;
 module_t *g_mod;

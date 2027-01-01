@@ -1,0 +1,9 @@
+games	*switch1 *switch2
+area	consolas
+kind	arreglo
+status	en prueba
+tier	todas
+es	Los juegos que reservan mucha memoria al arrancar, como Project DIVA MEGA39's, pueden mostrar la primera imagen antes. No lo hemos probado en un teléfono.
+pt	Os jogos que reservam muita memória ao iniciar, como Project DIVA MEGA39's, podem mostrar a primeira imagem antes. Ainda não testamos em um celular.
+en	Games that set aside a lot of memory as they start, such as Project DIVA MEGA39's, can show their first picture sooner. Not tested on a phone yet.
+source	seedds/nxnative cd73c64c80 (HatsunemikuLZ), MIT; t_fpslock

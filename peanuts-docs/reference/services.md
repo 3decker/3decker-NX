@@ -434,6 +434,14 @@ Most service calls can be found before they crash, before the first boot or the 
 - **Found on:** Hyrule Warriors: Age of Calamity (1.3.0, `01002B00111A2000`, [peanuts-native#396](https://github.com/igawa6/peanuts-native/issues/396)).
 <!-- PEANUTS end -->
 
+### Two threads ask for the add-on content at the same moment
+
+<!-- PEANUTS: an entry of this fork. -->
+- **Symptom:** owned DLC is missing, or listed twice, in some starts of a game and not in others; the log may have `aoc: reporting` twice.
+- **Cause:** `aoc_load` (`hle_misc.c`) marked the list as read before it read `DM_AOC_DIR`, so a thread that asked meanwhile got part of it, and two that came together both added to it.
+- **Fix:** `pthread_once` reads the folder, in both engines; who asks during the first query waits for its list (nxnative 685b7007d6). Test `t_pctl`.
+- **Found on:** reading the code; no game is known to ask from two threads at once.
+
 ## Input
 
 ### Controller disconnect between style and player lookup
@@ -747,6 +755,22 @@ Most service calls can be found before they crash, before the first boot or the 
 - **Check:** every menu, the cards, the map's drag and flick worked by touch with it. `DM_TOUCH_LOG=1` logs each gesture entry, and a `DM_CTL` line `drag <x0> <y0> <x1> <y1> [seconds]` moves a finger for testing pans and swipes on the Mac.
 - **Found on:** [Taiko Risshiden V DX](../../dm/games/0100346017304000/README.md) (SDK 12.3.3, Koei Tecmo's KTGL).
 
+### The tap after a two-finger touch is lost
+
+<!-- PEANUTS: an entry of this fork. -->
+- **Symptom:** after two fingers lift one read apart, a game that takes its taps from `GetGestureStates` ignores the next tap, however much later it comes; the one after works.
+- **Cause:** a change in the finger count wrote Cancel, and with no finger left at the next read nothing wrote Idle, so Cancel stayed the newest entry and the next touch counted as part of the cancelled gesture.
+- **Fix:** Cancel forces one more step, which writes Idle when no finger is left (`hle_touch.c` `gesture_sample`, both engines; nxnative a5ed444903). Test `t_gesture`.
+- **Found on:** reported to nxnative; no game here is named.
+
+### Taps made docked reach a Switch 2 game in handheld mode
+
+<!-- PEANUTS: an entry of this fork. -->
+- **Symptom:** after a change from docked to handheld, a Switch 2 game gets touches nobody makes: taps made on the picture while docked, however long ago.
+- **Cause:** a press waits in `hle_touch.c` until a read has seen it, and no docked read takes one.
+- **Fix:** `oe_state_set` tells `hle_touch.c` that the mode changes (`touch_opmode_changing`) and what waits there is dropped; a finger still down is a new touch. The Switch 1 engine already did it (nxnative 8a117eb32b). Tests `t_touch`, `t_gesture`.
+- **Found on:** reading the code; no game here is named.
+
 ### Touch screen states fill every entry asked for
 
 <!-- PEANUTS: touch history (hle_touch.c touch_history), first met on Brotato -->
@@ -792,6 +816,14 @@ Most service calls can be found before they crash, before the first boot or the 
 - **Cause:** Bezel Engine's input layer makes one (an IR camera) per controller and asks its status (`main+0x497f84`).
 - **Fix:** the IR camera (`irsensor`) answers every camera unconnected, and processors cannot run.
 - **Found on:** [Big Brain Academy: Brain vs. Brain](../../dm/games/0100620012D6E000/README.md) (SDK 11.4.3, NintendoWare Bezel Engine).
+
+### Short controller taps reach only the first read
+
+<!-- PEANUTS: an entry of this fork. -->
+- **Symptom:** with a controller, a quick tap sometimes does nothing, at any frame rate, while held presses work.
+- **Cause:** the game reads player 1 twice a frame, 2 to 5 ms apart, and acts on the second read. A press that came and went between two reads waits for the next one and was handed to that one alone.
+- **Fix:** `hle_hid.c` (`press_min`, both engines) shows a controller's press to every read for 15 ms from the first read that saw it, about one Bluetooth report; a press held longer ends when it is let go. The touch gamepad's and scripted presses keep their exact timing (nxnative a344dea6). Test `t_hid` (`t_press_window`).
+- **Found on:** The Legend of Zelda: Tears of the Kingdom (Switch 2, `0400F2C0115B6001`), by nxnative on a Mac; not tried on a phone here.
 
 ## Software keyboard and applets
 
@@ -1167,6 +1199,14 @@ Most service calls can be found before they crash, before the first boot or the 
 - **Found on:** [Mario Kart 8 Deluxe](../../dm/games/0100152000022000/README.md) 4.0.1, local play between two Android devices (2026-11-29).
 - **Check:** `t_net_coop` and `t_net_eventfd` (`dm/host/tests`).
 
+### A game ends because the shop service does not start offline
+
+<!-- PEANUTS: an entry of this fork. -->
+- **Symptom:** a game that uses `nn::ec::ShopServiceAccessor` ends itself at start (Minecraft Dungeons II: its store code aborts).
+- **Cause:** the Switch 1 engine answered `Initialize` with a failure and had no `Finalize`, `IsAvailable`, `AsyncResponse::Finalize`, `Wait` or `GetEvent`. On a console `Initialize` only makes a local object and succeeds offline; `Request` is what fails.
+- **Fix:** `dm/host/hle_misc.c` answers as the Switch 2 engine did already: `Initialize` succeeds, `Request` gives 0x70a4 (no internet request accepted), a response is complete and empty. Test `t_pctl`.
+- **Found on:** nxnative 67f11afa; no game tried here.
+
 ## Settings, languages and fonts
 
 ### Language codes
@@ -1243,6 +1283,14 @@ Most service calls can be found before they crash, before the first boot or the 
 - **Found on:** every game on iOS (general).
 
 ## C library, time and random numbers
+
+### The table of host objects fills with deleted markers in a long session
+
+<!-- PEANUTS: an entry of this fork. -->
+- **Symptom:** a Switch 1 game that creates and destroys synchronization objects all the time gets slower over hours, then one thread spins in `objmap_get` with the table's lock held and every other one waits for it.
+- **Cause:** `objmap_del` (`dm/host/hle_os.c`) left a marker in the slot, and only a `put` whose search met it used it again. Once no slot was empty, a search for a missing key had no end. A `put` also took the first marker without looking for the key further on, so one key could sit twice.
+- **Fix:** the hole is closed on deletion, as the Switch 2 engine already did: later entries of the run move back. `dm_objmap_drop_lent` uses the same step. Test `t_objmap`.
+- **Found on:** read in nxnative pull request 2711 and reproduced in the test; no game here is known to reach it.
 
 ### Time zone rules, calendar conversion and the network clock
 

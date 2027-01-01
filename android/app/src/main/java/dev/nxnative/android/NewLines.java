@@ -97,6 +97,7 @@ final class NewLines {
         "Strong: packing before load confirmation at frame %llu, %.1f MiB free in blocks",
         "Strong: quiet staging after frame %llu, returned %.1f MiB, %.1f MiB left (%.1f ready, idle cap %d MiB), %.2f ms",
         "SyncWait: a limit of %.0f ms grew by %.0f ms, the time shaders took to compile meanwhile (DM_VK_SYNC_COMPILE): %s",
+        "TextureInitialize: %ux%ux%u format %#x at offset %#llx, outside its memory pool of %#llx bytes: no storage, the GPU's alone",
         "Turnip on an Adreno 8xx: %s%s",
         "Turnip on an Adreno 8xx: the next starts of this game with this driver %s",
         "WriteTexels: a linear texture ends past its memory pool: left out",

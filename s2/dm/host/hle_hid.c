@@ -51,6 +51,25 @@ static void shake_note(void) {
     if (on) { if (t >= atomic_load(&g_shake_end)) atomic_store(&g_shake_t0, t); atomic_store(&g_shake_end, UINT64_MAX); }
     else { uint64_t t0 = atomic_load(&g_shake_t0); atomic_store(&g_shake_end, t0 + ((t - t0) / SHAKE_CYCLE_NS + 1) * SHAKE_CYCLE_NS); }
 }
+// A controller's press is shown to every read for at least 15 ms (one Bluetooth report of a Pro Controller) from the first read that saw it, so a game that reads an npad more than
+// once a frame sees a tap in each read; the latch alone hands a tap that came and went between reads to the first one only. A press held longer ends when it is let go. The touch
+// gamepad's, the keyboard's and scripted presses keep their exact timing (DM_KEYS replays). From nxnative a344dea6
+enum { PRESS_MIN_NS = 15000000 };
+typedef struct { uint64_t seen, ns[64]; } press_window;   // seen: bits a read has shown since they were pressed; ns: when the first such read was
+static press_window g_pad_win[DM_PLAYERS];
+static pthread_mutex_t g_win_lock = PTHREAD_MUTEX_INITIALIZER;
+static uint64_t press_min(press_window *w, uint64_t held) {   // held: the buttons down now or latched; the buttons this read shows
+    uint64_t now = guest_ns(), out = held;
+    pthread_mutex_lock(&g_win_lock);
+    for (uint64_t m = held & ~w->seen; m; m &= m - 1) w->ns[__builtin_ctzll(m)] = now;
+    w->seen |= held;
+    for (uint64_t m = w->seen & ~held; m; m &= m - 1) {
+        int i = __builtin_ctzll(m);
+        if (now - w->ns[i] < PRESS_MIN_NS) out |= 1ull << i; else w->seen &= ~(1ull << i);
+    }
+    pthread_mutex_unlock(&g_win_lock);
+    return out;
+}
 void dm_input_set(uint64_t buttons, int32_t lx, int32_t ly, int32_t rx, int32_t ry) {
     uint64_t old = atomic_exchange(&g_btn, buttons); atomic_fetch_or(&g_latch, buttons & ~old); atomic_store(&g_axes, pack(lx, ly, rx, ry));
     shake_note();
@@ -601,7 +620,7 @@ static void fill(NpadState *s, uint32_t id, uint32_t style) {
         uint64_t k = atomic_load(&g_axes); for (int i = 0; i < 4; i++) a[i] = ax(k, i);
     }
     for (int p = 0; p < DM_PLAYERS; p++) if (src >> p & 1) {
-        b |= atomic_load(&g_pad_btn[p]) | atomic_exchange(&g_pad_latch[p], 0);
+        b |= press_min(&g_pad_win[p], atomic_load(&g_pad_btn[p]) | atomic_exchange(&g_pad_latch[p], 0));
         uint64_t v = atomic_load(&g_pad_axes[p]); for (int i = 0; i < 4; i++) a[i] = pick(a[i], ax(v, i));
     }
     if (!pl) {   // the physical sources so far (DM_REC records them, DM_BTN_SHAKE only from player 1's own controller and the keyboard, as shake_note), then the scripted path

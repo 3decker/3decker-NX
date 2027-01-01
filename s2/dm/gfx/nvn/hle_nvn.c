@@ -1673,7 +1673,12 @@ NVN(nvnTextureInitialize, NVNboolean, NVNtexture *t, const NVNtextureBuilder *b)
     o->storage_extended = s->storage_extended;
     if (s->pool && (s->pool->flags & NVN_MEMORY_POOL_FLAGS_VIRTUAL)) vpool_texture_ref(s->pool);
 #endif
-    o->mem = s->pool && s->pool->mem ? s->pool->mem + s->off : NULL;
+    o->mem = nvn_tex_mem(s->pool, s->off);
+    if (!o->mem && s->pool && s->pool->mem) {
+        static _Atomic int nout;
+        if (atomic_fetch_add_explicit(&nout, 1, memory_order_relaxed) < 8) LOG("[RED] [nvn] TextureInitialize: %ux%ux%u format %#x at offset %#llx, outside its memory pool of %#llx bytes: no storage, the GPU's alone",
+            o->d.width, o->d.height, o->d.depth, (unsigned)o->d.format, (unsigned long long)s->off, (unsigned long long)s->pool->size);
+    }
     {   // A texture whose format is no NVN format (Nintendo Switch 2 Welcome Tour, a cold first run: 0xba27ba00 and 0x50001, open): what it is and the game's call stack, to find who set it
         int fbw, fbh; static _Atomic int nbad;
         if (!nvn_fmt_bpb((int)o->d.format, &fbw, &fbh) && atomic_fetch_add(&nbad, 1) < 6) {
@@ -1732,7 +1737,7 @@ NVN(nvnTextureGetSamples, int, const NVNtexture *t) { return CTX(t)->d.samples; 
 NVN(nvnTextureGetMemoryPool, NVNmemoryPool *, const NVNtexture *t) { return (NVNmemoryPool *)CTX(t)->pool; }
 NVN(nvnTextureGetMemoryOffset, ptrdiff_t, const NVNtexture *t) { return (ptrdiff_t)CTX(t)->off; }
 // The GPU address of the texture's storage (DRAGON QUEST XI S, Unreal Engine 4.18, asks for it at start): pool address + offset, the same address space as nvnMemoryPoolGetBufferAddress
-NVN(nvnTextureGetTextureAddress, NVNtextureAddress, const NVNtexture *t) { const tex_t *o = CTX(t); if (o->pool && o->pool->mem) mtl_pool_need(o->pool->mem + o->off, o->L.size, "a texture's address"); return o->pool ? (NVNtextureAddress)(o->pool->mem + o->off) : 0; }
+NVN(nvnTextureGetTextureAddress, NVNtextureAddress, const NVNtexture *t) { const tex_t *o = CTX(t); if (nvn_tex_mem(o->pool, o->off)) mtl_pool_need(o->pool->mem + o->off, o->L.size, "a texture's address"); return o->pool ? (NVNtextureAddress)(o->pool->mem + o->off) : 0; }
 // The size of a texture's ZCull save area (SaveZCullData / RestoreZCullData). The host does no ZCull and never touches the area, but games allocate it from their own pools, and NVN
 // does not report 0. Cuphead (Unity 2017.4) allocates one per depth target (main+0x1948060) from its pool allocator, which gives a zero-size request the offset of a live block; its
 // map of allocations then loses that block (the zero-size one's size overwrites it, and freeing the zero-size one deletes it), and the block's own free later pushes a garbage-sized
@@ -3637,6 +3642,7 @@ NVN(nvnWindowInitialize, NVNboolean, NVNwindow *w, const NVNwindowBuilder *b) {
     if (s->active < 0 || s->active > count) return 0;
     memset(o, 0, sizeof *o); o->magic = MAGIC('W', 'I', 'N', 'D'); o->native = s->native; o->ntex = count; o->interval = dm_fpslocker_interval(s->interval);
     o->active = s->active ? s->active : count;
+    for (int i = 0; i < 4; i++) o->lru[i] = (uint8_t)i;
     if (s->has_display) {
         memcpy(((win_ext_t *)w)->display, WB_DISPLAY(b), sizeof ((win_ext_t *)w)->display);
         o->has_display = 1;
@@ -3663,12 +3669,7 @@ NVN_NOPROTO(nvnWindowSetNumActiveTextures, void, NVNwindow *w, int n) {
     win_t *o = (win_t *)w;
     if (n > 0 && n <= o->ntex) o->active = n;
 }
-static int window_next_index(win_t *o) {
-    if (!o->active) return 0;
-    int idx = o->next % o->active;
-    o->next = idx + 1;
-    return idx;
-}
+static int window_next_index(win_t *o) { return nvn_window_image(o->lru, o->active); }
 NVN(nvnWindowFinalize, void, NVNwindow *w) {
     win_t *o = (win_t *)w;
     if (o->magic != MAGIC('W', 'I', 'N', 'D') || (unsigned)o->ntex > 4) return;

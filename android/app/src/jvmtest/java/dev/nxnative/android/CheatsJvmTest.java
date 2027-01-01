@@ -48,6 +48,17 @@ public final class CheatsJvmTest {
         check(Cheats.env(true, true, folder).equals(List.of("DM_CHEATS=" + folder.getPath())) && Cheats.panel(true, true, l).size() == 12, "switch on: the folder and the rows");
         check(Cheats.decodeOn(Cheats.encodeOn(new LinkedHashSet<>(List.of("x", "y #2")))).equals(Set.of("x", "y #2")) && Cheats.decodeOn("").isEmpty(), "toggles in a preference");
 
+        // ---- 3DECKER-NX: an on / off pair is one switch ----
+        Set<String> pr = new LinkedHashSet<>(List.of("A", "X - on"));
+        Cheats.turn(pr, "X - off", true); check(List.copyOf(pr).equals(List.of("A", "X - off")), "the off half on takes the on half off: " + pr);
+        Cheats.turn(pr, "X (ON)", true); check(List.copyOf(pr).equals(List.of("A", "X (ON)")), "and back, however it is written: " + pr);
+        Cheats.turn(pr, "Mooff", true); Cheats.turn(pr, "Moon", true); check(pr.size() == 4, "names that only end like one are no pair: " + pr);
+        String both = "[X - on]\n04000000 00000010 00000001\n[X - off]\n04000000 00000010 00000000\n[A]\n04000000 00000030 00000001\n";
+        File pf = new File(root, "pair.txt"), pd = new File(root, "pair"); Files.write(pf.toPath(), u(both));
+        Set<String> kept = new LinkedHashSet<>(List.of("X - off", "A", "X - on"));
+        Cheats.install(pf, pd, B, kept); Cheats.onePerPair(kept);
+        check(List.copyOf(kept).equals(List.of("A", "X - on")), "both halves kept before: the one turned on last stays: " + kept);
+
         // ---- the build gate ----
         check(Cheats.builds16("458752 main=e0f3ccfaf50065ae4ea01eb5aeb13b1a subsdk0=aa").equals(Set.of(B)), "main build of a builds column");
         check(B.equals(Cheats.buildOf("[X]\n", "e0f3ccfaf50065ae.txt")) && B.equals(Cheats.buildOf("\nbuild e0f3ccfaf50065ae4ea01eb5aeb13b1a\n[X]\n", "mine.txt")), "build by name, by build line");

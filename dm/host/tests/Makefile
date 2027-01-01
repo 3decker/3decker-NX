@@ -67,6 +67,7 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_codec_video
 	$(B)/t_movie_avc
 	$(B)/t_nv
+	$(B)/t_objmap
 	$(B)/t_nfc
 	$(B)/t_motion
 	$(B)/t_pad_motion
@@ -178,6 +179,7 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_android_headroom
 	$(B)/t_android_appmem
 	$(B)/t_nvn_compwait
+	$(B)/t_nvn_texmem
 	$(B)/t_nvn_syncrec
 	$(B)/t_android_pckeep
 	$(B)/t_android_pwlist
@@ -475,6 +477,10 @@ $(B)/t_shared_font: t_shared_font.c ../hle_sdk16.c ../hle.h ../dm.h $(GAME_H) | 
 run: $(B)/t_nv
 $(B)/t_nv: t_nv.c ../../gfx/hle_nv.c ../hle.h ../dm.h $(GAME_H) | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -I.. $(GINC) -o $@ t_nv.c
+# The guest object side table: a key put again past a deleted entry in its probe chain keeps one entry
+run: $(B)/t_objmap
+$(B)/t_objmap: t_objmap.c ../hle_os.c ../hle.h ../dm.h $(GAME_H) | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -I.. $(GINC) -o $@ t_objmap.c
 # nn::nfc answered without nfc:user (NFC disabled), beside the nfp no-tag answers
 run: $(B)/t_nfc
 $(B)/t_nfc: t_nfc.c ../hle_sdk16.c ../hle.h ../dm.h $(GAME_H) | $(B)
@@ -936,6 +942,10 @@ run: $(B)/t_android_cmdhandle
 $(B)/t_nvn_levelof: t_nvn_levelof.c ../../gfx/nvn/nvn_tex.c ../../gfx/nvn/nvn_tex.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -I.. -o $@ t_nvn_levelof.c ../../gfx/nvn/nvn_tex.c
 run: $(B)/t_nvn_levelof
+# A texture at an offset outside its memory pool has no storage (nvn_obj.h nvn_tex_mem)
+$(B)/t_nvn_texmem: t_nvn_texmem.c ../../gfx/nvn/nvn_obj.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -I../../gfx/nvn/include -o $@ t_nvn_texmem.c
+run: $(B)/t_nvn_texmem
 
 # 3DECKER-NX: the log line of Android 16's CPU and GPU headroom (vka_headroom.h), the same file in the three engines
 $(B)/t_android_headroom: t_android_headroom.c $(VKA)/vka_headroom.h $(VKA)_mali/vka_headroom.h ../../../s2/dm/gfx/vk_android/vka_headroom.h | $(B)

@@ -41,6 +41,12 @@ typedef struct { NVNdevice *dev; void *mem; uint64_t size; uint32_t flags; } poo
 // A virtual pool (flags 0x200) keeps its sparse state in vp (hle_nvn.c struct vpool, NULL for an aliased one); vmode: 0 not mapped yet, 1 aliased onto one physical pool, 2 sparse
 typedef struct { uint32_t magic, flags; uint8_t *mem; uint64_t size; struct vpool *vp; int vmode; } pool_t;   FITS(pool_t, NVNmemoryPool);
 
+// A texture's storage at an offset of its pool, NULL when the pool has none or the offset lies outside it: Unity's pool allocator answers -1 when a request does not fit, and Hollow Knight
+// initializes its third swap chain texture there; its first upload read the byte before the pool (nxnative #4566). Such a texture is the GPU's alone, as one in a pool without storage
+static inline uint8_t *nvn_tex_mem(const pool_t *p, int64_t off) {
+    if (!p || !p->mem || off < 0 || (!(p->flags & NVN_MEMORY_POOL_FLAGS_VIRTUAL) && (uint64_t)off >= p->size)) return NULL;
+    return p->mem + off;
+}
 typedef struct { const pool_t *pool; int64_t off; int32_t n; } dpool_t;                       // Texture / sampler descriptor pool
 FITS(dpool_t, NVNtexturePool); FITS(dpool_t, NVNsamplerPool);
 
@@ -125,12 +131,22 @@ _Static_assert(sizeof(win_builder_t) == 56, "legacy window builder footprint");
 typedef struct { NVNdevice *dev; void *native; int32_t ntex, interval; NVNtexture *tex[4]; } win_builder_t;
 #endif
 FITS(win_builder_t, NVNwindowBuilder);
+// The image a window hands out: of its first n (SetNumActiveTextures), the one acquired longest ago, which goes to the end of the order. With a fixed n they come round 0 to n - 1, as
+// before; a counter modulo n could hand out the image just presented when n changes, whose present the acquire then waits for (nxnative 8bd608fa)
+static inline int nvn_window_image(uint8_t lru[4], int n) {
+    if (n <= 0) return 0;
+    int at = 0; while (at < 3 && lru[at] >= n) at++;
+    int i = lru[at];
+    for (; at < 3; at++) lru[at] = lru[at + 1];
+    lru[3] = (uint8_t)i;
+    return i;
+}
 // avail[i]: time at which swapchain image i can be acquired again (ns, monotonic clock) = its display time + one present period; pace: target time of this window's present pacer
 typedef struct { uint32_t magic;
 #ifdef __ANDROID__
     uint8_t has_metadata, has_display, has_timeout, reserved;
 #endif
-    void *native; int32_t ntex, interval, next, crop[4];
+    void *native; int32_t ntex, interval; union { int32_t next; uint8_t lru[4]; }; int32_t crop[4];   // lru (Android): the images from the one acquired longest ago (nvn_window_image)
 #ifdef __ANDROID__
     int32_t active;
 #endif

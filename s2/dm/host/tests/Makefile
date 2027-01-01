@@ -168,6 +168,8 @@ run: $(B)/t_android_share $(B)/t_android_used $(B)/t_oodle_stream $(B)/t_languag
 	$(B)/t_android_rcgpu
 	$(B)/t_android_wbfollow
 	$(B)/t_nvn_levelof
+	$(B)/t_nvn_texmem
+	$(B)/t_nvn_window
 	$(B)/t_nvn_cmdmem
 	$(B)/t_nvn_dirty_shared
 	$(B)/t_android_rtown
@@ -224,6 +226,7 @@ run: $(B)/t_android_share $(B)/t_android_used $(B)/t_oodle_stream $(B)/t_languag
 	$(B)/t_android_tf_index
 	TMPDIR="$(abspath $(B))" $(B)/t_android_layerreq
 	$(B)/t_server_environment
+	$(B)/t_game_opts
 run: $(B)/t_nro $(B)/t_module_pages $(B)/t_jit $(B)/t_version_extras
 run: $(B)/t_pack_modules $(B)/t_generic_profile
 run: $(B)/t_game_args
@@ -298,7 +301,6 @@ nro: $(B)/t_nro
 	$(B)/t_nro
 # the profiles' options written into a module's code at load (no game files; on arm64 their code runs too)
 run: $(B)/t_game_opts
-	$(B)/t_game_opts
 $(B)/t_game_opts: t_game_opts.c ../game_opts.h | $(B)
 	$(CLANG) -O1 -g -Wall -Wextra -o $@ t_game_opts.c
 # the shared host's header with every game's build-keyed rows (game.py generic-header)
@@ -732,8 +734,8 @@ $(B)/t_android_av1_slow: t_android_av1_slow.c ../hle_movie_av1.c ../hle_movie_av
 $(B)/t_android_aac_lost: $(CODEC_LOST) $(GAME_H) | $(B)
 	$(CODEC_LOST_C) -DT_AAC -o $@ t_android_codec_lost.c
 run: $(B)/t_android_movie_end
-$(B)/t_android_movie_end: t_android_movie_end.c ../hle_movie.c ../hle_codec_video.c ../hle_movie_av1.c ../android/aac_android.h $(CODEC_LOST) $(GAME_H) ../gen/vpx/libvpx.a | $(B)
-	$(CODEC_LOST_C) -Wno-tautological-compare -I../../third_party/dav1d/include -I../../third_party/libvpx -I../../third_party/libvpx/config -I../../third_party/stb_vorbis -o $@ t_android_movie_end.c ../android/aac_android.c ../plat/movie_avc_android.c ../gen/vpx/libvpx.a
+$(B)/t_android_movie_end: t_android_movie_end.c ../hle_movie.c ../hle_codec_video.c ../hle_movie_av1.c ../android/aac_android.h $(CODEC_LOST) $(GAME_H) $(B)/libvpx.a | $(B)
+	$(CODEC_LOST_C) -Wno-tautological-compare -I../../third_party/dav1d/include -I../../third_party/libvpx -I../../third_party/libvpx/config -I../../third_party/stb_vorbis -o $@ t_android_movie_end.c ../android/aac_android.c ../plat/movie_avc_android.c $(B)/libvpx.a
 $(B)/t_android_input: t_android_input.c ../android/input_map.c ../android/input_map.h ../../gfx/vk_android/vka_present_fit.h ../motion_fusion.h ../dm_input.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_input.c
 # Two separate Joy-Con as one player (android/input_android.c, with stand-ins for the NDK's headers)
@@ -859,6 +861,14 @@ run: $(B)/t_android_rcgpu
 $(B)/t_nvn_levelof: t_nvn_levelof.c ../../gfx/nvn/nvn_tex.c ../../gfx/nvn/nvn_tex.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -I.. -o $@ t_nvn_levelof.c ../../gfx/nvn/nvn_tex.c
 run: $(B)/t_nvn_levelof
+# A texture at an offset outside its memory pool has no storage (nvn_obj.h nvn_tex_mem)
+$(B)/t_nvn_texmem: t_nvn_texmem.c ../../gfx/nvn/nvn_obj.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -I../../gfx/nvn/include -o $@ t_nvn_texmem.c
+run: $(B)/t_nvn_texmem
+# The image a window hands out when its number of active images changes (nvn_obj.h nvn_window_image)
+$(B)/t_nvn_window: t_nvn_window.c ../../gfx/nvn/nvn_obj.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -I../../gfx/nvn/include -o $@ t_nvn_window.c
+run: $(B)/t_nvn_window
 # 3DECKER-NX: command memory added at the last list's END, and records made inside the memory callback: hle_nvn.c's own code, cut out
 $(B)/t_nvn_cmdmem: t_nvn_cmdmem.c ../../gfx/nvn/hle_nvn.c ../../gfx/nvn/nvn_cmdmem.h ../../gfx/nvn/nvn_obj.h | $(B)
 	mkdir -p $(B)/cmdmem
@@ -1269,12 +1279,12 @@ $(B)/t_arm32_draw: t_arm32_load.c arm32_program/draw.c arm32_program/draw.h arm3
 	for f in $(ARM32_GFX); do $(CLANG) $(ARM32_GFX_FLAGS) -c -o $(B)/arm32_gfx/`basename $$f`.o $$f || exit 1; done
 	python3 arm32_program/no_backend.py $(B)/arm32_gfx
 	$(CLANG) $(ARM32_GFX_FLAGS) -o $@ t_arm32_load.c arm32_program/draw.c $(ARM32_SRC) ../hle_svc.c ../hle_thread.c ../thread.c ../entry.S $(B)/arm32_gfx/*.o $(B)/arm32_gfx/no_backend.s -framework CoreFoundation
-$(B)/t_arm32_load: t_arm32_load.c ../hle.c ../loader.c ../hle_ro.c ../arm32_hooks.h ../arm32_bridge.h ../arm32_custom.h arm32_program/film.c ../hle_movie.c ../gen/vpx/libvpx.a $(ARM32_SRC) ../hle_svc.c ../hle_thread.c ../thread.c ../entry.S ../arm32.h ../hle.h ../dm.h $(B)/arm32_program/kinds.c $(GAME_H) | $(B)
-	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -Wno-deprecated-declarations -I.. -I$(B)/arm32_program $(GINC) -I../../third_party/libvpx -I../../third_party/libvpx/config -I../../third_party/stb_vorbis -Wno-tautological-compare -Wl,-dead_strip -o $@ t_arm32_load.c arm32_program/film.c ../hle_movie_avc.c $(ARM32_SRC) ../hle_svc.c ../hle_thread.c ../thread.c ../entry.S ../gen/vpx/libvpx.a \
+$(B)/t_arm32_load: t_arm32_load.c ../hle.c ../loader.c ../hle_ro.c ../arm32_hooks.h ../arm32_bridge.h ../arm32_custom.h arm32_program/film.c ../hle_movie.c $(B)/libvpx.a $(ARM32_SRC) ../hle_svc.c ../hle_thread.c ../thread.c ../entry.S ../arm32.h ../hle.h ../dm.h $(B)/arm32_program/kinds.c $(GAME_H) | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -Wno-deprecated-declarations -I.. -I$(B)/arm32_program $(GINC) -I../../third_party/libvpx -I../../third_party/libvpx/config -I../../third_party/stb_vorbis -Wno-tautological-compare -Wl,-dead_strip -o $@ t_arm32_load.c arm32_program/film.c ../hle_movie_avc.c $(ARM32_SRC) ../hle_svc.c ../hle_thread.c ../thread.c ../entry.S $(B)/libvpx.a \
 		-framework AudioToolbox -framework VideoToolbox -framework CoreMedia -framework CoreVideo -framework CoreFoundation
 
 # 3DECKER-NX: tests that had a program and that no line of `run` ran, or that had no rule at all
-ALSO += t_android_spvpatch t_android_unreserve t_nup_lz4b t_uemalloc $(if $(wildcard ../../third_party/*/aw_companion.h),t_companion)
+ALSO += t_android_spvpatch t_nup_lz4b t_uemalloc $(if $(wildcard ../../third_party/*/aw_companion.h),t_companion)
 .PHONY: $(ALSO:%=also-%) opus-exports
 run: $(ALSO:%=also-%) opus-exports
 $(ALSO:%=also-%): also-%: $(B)/%

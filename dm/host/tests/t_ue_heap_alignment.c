@@ -8,7 +8,16 @@
 void gate_obs_set(int id, void (*fn)(uint64_t *regs, int param)) { (void)id; (void)fn; }
 module_t *g_mod; int g_nmod;
 
+// UE 4.20 to 4.24: the slot after GetDescriptiveName (17) is kept too, which GCreateMalloc calls where the build has OnMallocInitialized (nxnative 9b9b8212)
+static void initialized(void *self) { *(int *)self = 1; }
+static void ue4_20_tail(void) {
+    void *guest[19] = {0}; guest[18] = (void *)initialized;
+    fill((const uint8_t *)guest, UE4_20, "test");
+    assert(g_vt[3] == (void *)m_Malloc && g_vt[5] == (void *)m_Free);
+    int called = 0; ((void (*)(void *))g_vt[18])(&called); assert(called == 1);
+}
 int main(void) {
+    ue4_20_tail();
     ue4_page_allocations = true;
     assert(align_of(0xf000, 64) == 4096);
     assert(align_of(128 * 1024, 16) == 64 * 1024);   // 3DECKER: a whole number of 64 KB (was 16)

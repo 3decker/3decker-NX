@@ -5101,6 +5101,65 @@
    }
   },
   {
+   "id": "2.1.4-trucos-encendido-apagado",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "*switch1",
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si un truco viene en dos mitades, «encendido» y «apagado», ahora activar una desactiva la otra también para la próxima partida. Antes podían quedar las dos activas y el truco no hacía efecto. Si ya tenías las dos, se queda la última que activaste. No lo hemos probado en un teléfono.",
+    "pt": "Se um truque vem em duas metades, «ligado» e «desligado», agora ativar uma desativa a outra também para a próxima partida. Antes as duas podiam ficar ativas e o truque não fazia efeito. Se você já tinha as duas, fica a última que ativou. Ainda não testamos em um celular.",
+    "en": "When a cheat comes in two halves, \"on\" and \"off\", turning one on now turns the other off for the next start too. Before, both could stay on and the cheat had no effect. If you already had both on, the one you turned on last stays. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.1.4-toques-en-base-switch2",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En los juegos de Switch 2, los toques que das en la imagen en modo TV ya no aparecen de golpe al pasar a modo portátil. No lo hemos probado en un teléfono.",
+    "pt": "Nos jogos de Switch 2, os toques que você dá na imagem no modo TV já não aparecem de repente ao passar para o modo portátil. Ainda não testamos em um celular.",
+    "en": "In Switch 2 games, taps you make on the picture in TV mode no longer show up all at once when you go to handheld mode. Not tested on a phone yet."
+   },
+   "area": "consolas"
+  },
+  {
+   "id": "2.1.4-toque-tras-dos-dedos",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "*switch1",
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En los juegos que usan gestos táctiles, el primer toque después de levantar dos dedos ya no se pierde. No lo hemos probado en un teléfono.",
+    "pt": "Nos jogos que usam gestos na tela, o primeiro toque depois de levantar dois dedos já não se perde. Ainda não testamos em um celular.",
+    "en": "In games that use touch gestures, the first tap after lifting two fingers is no longer lost. Not tested on a phone yet."
+   },
+   "area": "consolas"
+  },
+  {
    "id": "2.1.4-tope-baja-relojes",
    "version": "2.1.4",
    "date": "-",
@@ -5118,6 +5177,25 @@
    "area": "app"
   },
   {
+   "id": "2.1.4-tienda-sin-conexion-switch1",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Algunos juegos de Switch 1 que preguntan por la tienda al arrancar ya no se cierran por jugar sin conexión. No lo hemos probado en un teléfono.",
+    "pt": "Alguns jogos de Switch 1 que consultam a loja ao iniciar já não fecham por você jogar sem conexão. Ainda não testamos em um celular.",
+    "en": "Some Switch 1 games that ask for the shop as they start no longer close because you play offline. Not tested on a phone yet."
+   },
+   "area": "consolas"
+  },
+  {
    "id": "2.1.4-texturas-sin-cambios",
    "version": "2.1.4",
    "date": "-",
@@ -5133,6 +5211,26 @@
     "en": "The app checks textures the game has not changed faster, which takes some work off the processor in heavy scenes. We have not measured the gain on our phones yet."
    },
    "area": "app"
+  },
+  {
+   "id": "2.1.4-textura-fuera-de-su-memoria",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "*switch1",
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Un juego que prepara una imagen sin memoria suficiente, como Hollow Knight, ya no puede cerrarse por eso. No lo hemos probado en un teléfono.",
+    "pt": "Um jogo que prepara uma imagem sem memória suficiente, como Hollow Knight, já não pode fechar por isso. Ainda não testamos em um celular.",
+    "en": "A game that sets up a picture without enough memory for it, such as Hollow Knight, can no longer close because of that. Not tested on a phone yet."
+   },
+   "area": "consolas"
   },
   {
    "id": "2.1.4-switch-2-preparar-comprime-rapido",
@@ -5189,6 +5287,26 @@
    }
   },
   {
+   "id": "2.1.4-pulsaciones-cortas-mando",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "*switch1",
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Con un mando, las pulsaciones muy cortas de un botón ya no se pierden en los juegos que leen el mando dos veces por imagen, como Tears of the Kingdom de Switch 2. No lo hemos probado en un teléfono.",
+    "pt": "Com um controle, os toques muito curtos em um botão já não se perdem nos jogos que leem o controle duas vezes por imagem, como Tears of the Kingdom de Switch 2. Ainda não testamos em um celular.",
+    "en": "With a controller, very short button presses are no longer lost in games that read the controller twice per frame, such as Tears of the Kingdom for Switch 2. Not tested on a phone yet."
+   },
+   "area": "consolas"
+  },
+  {
    "id": "2.1.4-psp-cierres",
    "version": "2.1.4",
    "date": "-",
@@ -5219,6 +5337,26 @@
     "es": "Cambio en PlayStation para que un disco dañado o modificado no pueda leer ni escribir fuera de la memoria del juego. No lo hemos probado en un teléfono.",
     "pt": "Mudança no PlayStation para que um disco danificado ou modificado não possa ler nem escrever fora da memória do jogo. Ainda não testamos em um celular.",
     "en": "Change on PlayStation so that a damaged or modified disc cannot read or write outside the game's memory. Not tested on a phone yet."
+   },
+   "area": "consolas"
+  },
+  {
+   "id": "2.1.4-primera-imagen-antes",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "*switch1",
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los juegos que reservan mucha memoria al arrancar, como Project DIVA MEGA39's, pueden mostrar la primera imagen antes. No lo hemos probado en un teléfono.",
+    "pt": "Os jogos que reservam muita memória ao iniciar, como Project DIVA MEGA39's, podem mostrar a primeira imagem antes. Ainda não testamos em um celular.",
+    "en": "Games that set aside a lot of memory as they start, such as Project DIVA MEGA39's, can show their first picture sooner. Not tested on a phone yet."
    },
    "area": "consolas"
   },
@@ -5450,6 +5588,25 @@
    ]
   },
   {
+   "id": "2.1.4-partidas-largas-tabla",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En partidas muy largas, los juegos de Switch 1 que crean y borran muchos objetos ya no se van volviendo más lentos ni pueden quedarse parados por eso. No lo hemos probado en un teléfono.",
+    "pt": "Em partidas muito longas, os jogos de Switch 1 que criam e apagam muitos objetos já não ficam cada vez mais lentos nem podem travar por isso. Ainda não testamos em um celular.",
+    "en": "In very long sessions, Switch 1 games that create and delete many objects no longer get slower and slower, nor can they stop because of it. Not tested on a phone yet."
+   },
+   "area": "consolas"
+  },
+  {
    "id": "2.1.4-ori-constantes-repetidas",
    "version": "2.1.4",
    "date": "-",
@@ -5564,6 +5721,25 @@
     5251,
     4115
    ]
+  },
+  {
+   "id": "2.1.4-imagen-siguiente-switch2",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En los juegos de Switch 2 que cambian de ritmo de imágenes mientras juegas, ese cambio ya no puede provocar una espera de más. No lo hemos probado en un teléfono.",
+    "pt": "Nos jogos de Switch 2 que mudam o ritmo de imagens enquanto você joga, essa mudança já não pode causar uma espera a mais. Ainda não testamos em um celular.",
+    "en": "In Switch 2 games that change their frame pace while you play, that change can no longer cause an extra wait. Not tested on a phone yet."
+   },
+   "area": "consolas"
   },
   {
    "id": "2.1.4-hilos-que-miran-el-reloj",
@@ -5689,6 +5865,26 @@
     "en": "The picture could go black for moments while the gauges stayed. The game now gets all the colour data it reads. It is on from the start and you can turn it off in Game settings. Not tested on a phone."
    },
    "area": "gráficos"
+  },
+  {
+   "id": "2.1.4-contenido-adicional-a-la-vez",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "*switch1",
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El contenido adicional ya no puede faltar ni salir repetido cuando un juego lo pide desde dos sitios a la vez al arrancar. No lo hemos probado en un teléfono.",
+    "pt": "O conteúdo adicional já não pode faltar nem aparecer repetido quando um jogo o pede de dois lugares ao mesmo tempo ao iniciar. Ainda não testamos em um celular.",
+    "en": "Add-on content can no longer be missing or listed twice when a game asks for it from two places at once as it starts. Not tested on a phone yet."
+   },
+   "area": "consolas"
   },
   {
    "id": "2.1.4-bomberman-r2-partidas-largas",

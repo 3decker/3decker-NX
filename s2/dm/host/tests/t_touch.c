@@ -104,6 +104,19 @@ int main(void) {
     expect("held press at its latest position", t += 4000000, 32, 1, (want_pt[]){{4000000, 1, 0, 1440, 540}});
     dm_touch_set(NULL, 0);
     expect("last lift", t += 4000000, 33, 1, (want_pt[]){{4000000, 2, 0, 1440, 540}});
+    // Docked: taps and a held finger that no read takes, then handheld. Only the finger still down is there, as a new touch
+    dm_touch dk[2] = {{0, 0.5f, 0.5f}, {1, 0.25f, 0.5f}};
+    OK(touch_states(r, 1, 1, t += 4000000, 0) == 1 && r[0].samp == 34 && !r[0].n, "docked: nothing");
+    dm_touch_set(dk, 1); dm_touch_set(NULL, 0); dm_touch_set(dk, 1); dm_touch_set(NULL, 0);
+    touch_opmode_changing();
+    expect("undocked: the taps made docked are gone", t += 4000000, 35, 0, NULL);
+    OK(touch_states(r, 1, 1, t += 4000000, 0) == 1 && r[0].samp == 36, "docked again");
+    dm_touch_set(dk, 2); dm_touch_set(dk + 1, 1); dk[1].x = 0.75f; dm_touch_set(dk + 1, 1);
+    touch_opmode_changing();
+    expect("undocked: the finger still down is a new touch where it is now", t += 4000000, 37, 1, (want_pt[]){{4000000, 1, 1, 1440, 540}});
+    expect("and it stays held", t += 4000000, 38, 1, (want_pt[]){{4000000, 0, 1, 1440, 540}});
+    dm_touch_set(NULL, 0);
+    expect("and lifts", t += 4000000, 39, 1, (want_pt[]){{4000000, 2, 1, 1440, 540}});
     printf("== %d checks, %d failed ==\n", cases, fails);
     return fails != 0;
 }
