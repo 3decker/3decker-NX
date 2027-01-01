@@ -1078,7 +1078,7 @@ final class Ondevice {
             // A finished job: its game goes into the list with its pack (once), and the card goes: Play is on the game's card
             if (ready && (job.gpuPhase() || !alive) && !FinishedJobs.added(a, job)) addGame(job);
             boolean was = view.getVisibility() == View.VISIBLE;
-            if (job == null || ready && !job.gpuPhase() && listed(job)) { keepScreen(false); view.setVisibility(View.GONE); placedFor = null; needSeen = null; needBase = false; closeSheet(); if (was) a.refresh(); return; }
+            if (job == null || ready && !job.gpuPhase() && listed(job) || FinishedJobs.over(a, job)) { keepScreen(false); view.setVisibility(View.GONE); placedFor = null; needSeen = null; needBase = false; closeSheet(); if (was) a.refresh(); return; }
             view.setVisibility(View.VISIBLE);
             // The list puts this card where its game's card would be. When the card switches to another game's job, the list has to be rebuilt too.
             // That happens after an APK update: the card first shows another game's finished job, then a background shader update takes it over,

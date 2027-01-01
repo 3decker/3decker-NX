@@ -104,6 +104,33 @@ public final class FinishedJobs {
         if (addedKey(job, created).equals(Prefs.open(c, "ondevice").getString("added", ""))) Prefs.open(c, "ondevice").edit().remove("added").apply();
     }
 
+    /**
+     * A finished job with nothing left to show: its game went into the list and is not there now, so the player removed it. No card then. Never a job that runs, is paused or
+     * failed, nor one whose game could not be added yet; nor the simulated engine's, whose game is never listed
+     */
+    static boolean over(Context c, Job j) {
+        return "done".equals(j.state()) && !"fake".equals(BuildConfig.NX_PACK_ENGINE) && added(c, j) && listedGame(c, j) == null;
+    }
+
+    /**
+     * The player removed this game file from the list (after the list changed): its finished jobs are forgotten, as Manage's Forget this job does. Nothing is deleted: the
+     * job's files, the prepared game, the game's file and the saves stay, so adding the game again takes what was prepared. A job not finished stays as it is
+     */
+    public static synchronized void removed(Context c, String gameDir) {
+        java.util.Set<File> jobs = new java.util.LinkedHashSet<>();
+        File last = Job.remembered(c);
+        if (last != null) jobs.add(last);
+        File[] l = dir(c).listFiles((d, n) -> n.endsWith(".job"));
+        if (l != null) for (File f : l) try { jobs.add(new File(entry(f)[1])); } catch (IOException e) { android.util.Log.w("nxpack", "receipt: " + e); }
+        for (File f : jobs) try {
+            if (!f.isFile()) continue;
+            Job j = Job.read(f);
+            if (!"done".equals(j.state()) || !GameList.samePath(j.dump().getPath(), gameDir) || listedGame(c, j) != null) continue;
+            mark(c, j.file, j.created());   // a receipt not taken yet would bring the game back
+            if (f.equals(last)) Job.remember(c, null);
+        } catch (IOException | RuntimeException e) { android.util.Log.w("nxpack", "removed: " + e); }
+    }
+
     /** The receipts of a job whose files were cleared */
     static synchronized void drop(Context c, File job) {
         File[] l = dir(c).listFiles((d, n) -> n.endsWith(".job"));

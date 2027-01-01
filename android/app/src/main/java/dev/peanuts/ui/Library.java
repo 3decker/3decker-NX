@@ -885,6 +885,7 @@ public final class Library {
         act.runOnUiThread(() -> {
             try {
                 if (!dev.nxnative.android.Game.remove(act, x -> gameDir.equals(x.gameDir))) return;   // under Game's own lock; 3DECKER-NX: the copy it had replaced comes back
+                dev.nxnative.android.FinishedJobs.removed(act, gameDir);
                 Log.i("peanuts", "[library] removed the entry of a missing game: " + gameDir);
                 rescan(act);
             } catch (RuntimeException e) {
