@@ -6537,6 +6537,23 @@
    "area": "consolas"
   },
   {
+   "id": "2.1.4-dreamcast-arranque",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Arreglo en Dreamcast para que un juego no se quede en negro ni se cierre al abrirlo. Pasaba a veces, según dónde le tocaba la memoria. Lo seguimos probando en un teléfono.",
+    "pt": "Correção no Dreamcast para que um jogo não fique com a tela preta nem feche ao abrir. Acontecia às vezes, conforme o lugar da memória que ele recebia. Ainda estamos testando em um celular.",
+    "en": "Fix on Dreamcast so that a game does not stay black or close when it opens. It happened sometimes, depending on where its memory landed. Still being tested on a phone."
+   },
+   "area": "consolas"
+  },
+  {
    "id": "2.1.4-doom-eternal-menos-copias",
    "version": "2.1.4",
    "date": "-",

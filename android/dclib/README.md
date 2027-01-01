@@ -54,6 +54,9 @@ The patch, marked `3DECKER-NX` in the source:
 - **Save states.** The size and the state come from the same moment, and a state that does not load leaves the game as it was.
 - **Triggers.** L and R read how far they are pressed from the right stick's X and Y (below).
 - One controller with its memory card is plugged in from the start; the picture's buffer has the size of the chosen resolution.
+- **Memory.** The library is linked to `libandroid`, whose `ASharedMemory_create` Flycast names weakly: without it the console's memory ("nvmem") was always off on Android. Where it cannot be had all the
+  same, loading a game no longer moves the console's context and memory: the recompiler, the interpreter and the sound chip's compiled program went on with freed addresses, which gave a black picture or
+  ended the app at start (`Verify Failed: !ctx->CpuRunning`), by chance. Save states are the same: they hold contents, not addresses.
 - **Left out:** the network, the arcade boards' lists of games, their settings and printers' letters, and the translations. The library's name starts with `lib`.
 
 ## Later fixes

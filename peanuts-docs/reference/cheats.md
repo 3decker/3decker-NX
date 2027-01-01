@@ -239,7 +239,7 @@ The host side is what [peanuts-docs/development/development.md, Cheats](../devel
 
 - **Cause:** nx-cheats-db lists for 1.1.0 the master code of 1.0.0, which fills `main+0x808b20…0x808b44`. In 1.1.0 the thread-storage destructor starts at `0x808b34`; the SDK calls it when the first `FileSetLoad` thread ends, and it is now the cave's `ldr x9, [x9]` (`F9400129`). No cheat of that list jumps into the place.
 - **Fix (`dm/host/cheats_master.h`):** that code, for that build only, stays off (`made for another version of the game`). And for every game a `{Name}` whose name says "master" waits until a cheat of the file has been on once; from then on it runs to the end, as on a Switch. A file without plain cheats, and any other `{Name}` (`{60 FPS}`), runs at once as before. The log says `N master code(s) wait until a cheat is on`. Switch 1 engine only: the Switch 2 one writes no code of main on Android.
-- **Check:** `dm/tools/tests/test_cheat_master_codes.py`.
+- **Check:** `dm/tools/tests/test_cheat_master_codes.py`, `dm/host/tests/t_cheats.c`.
 
 ### A cheat file that holds only master codes was not loaded (Android)
 
