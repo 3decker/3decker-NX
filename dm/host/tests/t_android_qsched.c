@@ -436,6 +436,9 @@ static void test_merge(void) {
     c = b; c.nwait = 1; CHECK(!qs_merges(&a, &c, 1) && !qs_merges(&c, &(qs_merge){.serial = 1, .fence = 7, .frame = 3, .nh = 1}, 1), "one with a GPU wait joined");
     c = b; c.fence = 7; CHECK(!qs_merges(&a, &c, 1), "a fence between them left out");
     CHECK(!qs_merges(&a, &b, QS_MERGE_MAX), "more handles than one submission takes");
+    CHECK(qs_merge_subs(-1, 0) == 1 && qs_merge_subs(0, 0) == 1 && qs_merge_subs(0, 1) == 1, "DM_VK_SUB_MERGE not set in a 64-bit game, or 0: each on its own");
+    CHECK(qs_merge_subs(-1, 1) == QS_MERGE_MAX && qs_merge_subs(1, 1) == QS_MERGE_MAX, "a 32-bit game: all there are, as before");
+    CHECK(qs_merge_subs(1, 0) == QS_MERGE_64 && qs_merge_subs(8, 0) == 8 && qs_merge_subs(8, 1) == 8, "a 64-bit game with 1, and a number");
     reset(); g_fence = 0;
     CHECK(qs_commit_range(&sc, 1, 4, 1) == 4, "fences 1 to 4 in one commit: 4 is signalled");
     CHECK(qs_commit(&sc, 5, 1) == 5, "the next submission's fence is signalled: none before it is missing");

@@ -317,12 +317,11 @@ static uint64_t g_merged;   // joined so far (the worker's line)
 static int sub_join(job_t *j, uint64_t *f0) {
     extern int dm_guest_ptr4;
     *f0 = j->fence;
-    int on = VKA_ENV("DM_VK_SUB_MERGE", -1);
-    if (on < 0) on = dm_guest_ptr4;   // 64-bit games replay each submission on its own, as they were checked
-    if (!on || qs_parked(&g_qs)) return 0;
+    int most = qs_merge_subs(VKA_ENV("DM_VK_SUB_MERGE", -1), dm_guest_ptr4);   // 64-bit games replay each submission on its own, as they were checked, unless it is set (a game's option)
+    if (most < 2 || qs_parked(&g_qs)) return 0;
     pthread_mutex_lock(&g_mu); uint64_t at = g_qout + 1, in = g_qin; pthread_mutex_unlock(&g_mu);   // the places up to g_qin stay as they are until g_qout passes them
     int n = 0, cap = 0;
-    for (; at < in; at++, n++) {
+    for (; at < in && n + 1 < most; at++, n++) {
         job_t *b = &g_q[at % NJOB];
         if (b->kind != J_SUB) break;
         qs_merge ka = {j->serial, j->fence, j->frame, j->origin_ll, j->nwait, j->nh}, kb = {b->serial, b->fence, b->frame, b->origin_ll, b->nwait, b->nh};
