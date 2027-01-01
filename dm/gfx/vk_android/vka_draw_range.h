@@ -28,3 +28,13 @@ static inline uint32_t vkdi_expanded_count(int expand, uint32_t count) {
 static inline int vkdi_ind_sane(uint32_t count, uint32_t instances) {
     return count <= VKDI_IND_VERTS && instances <= VKDI_IND_VERTS && (uint64_t)count * instances <= VKDI_IND_WORK;
 }
+
+// An indirect quad draw's record {count, instances, first, base instance} as indexed indirect arguments over the shared list of quad indices, cap of them: quad_indirect.comp
+// is this rule on the GPU (vka_quadind.inc). A record past the list or past VKDI_IND_WORK draws nothing
+#define VKDI_IND_QUADS (1u << 18)
+static inline int vkdi_quad_args(const uint32_t rec[4], uint32_t cap, uint32_t out[5]) {
+    uint32_t q = rec[0] >> 2, first = rec[2]; int ok = q <= cap / 6 && (!q || rec[1] <= VKDI_IND_WORK / 4 / q);
+    out[0] = ok ? q * 6 : 0; out[1] = ok ? rec[1] : 0; out[2] = 0; out[3] = first; out[4] = rec[3];
+    if (out[0] && !(first & 3) && first / 4 <= cap / 6 && first / 4 * 6 <= cap - out[0]) { out[2] = first / 4 * 6; out[3] = 0; }   // as the CPU expansion: base vertex 0
+    return ok;
+}

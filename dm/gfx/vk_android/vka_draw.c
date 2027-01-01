@@ -3638,8 +3638,10 @@ static void draw_body(vka_dstate *d, const p_set_rt *rt, int has_rt, const p_sci
     // PEANUTS(upstream-candidate): indirect quad/line-loop draws read their record on the CPU instead of being skipped; general fix (Three Houses), not Peanuts-specific.
     // Quads or a line loop drawn indirectly: the indices are made on the CPU (below), so the record is read there too, as the game wrote it before the submission (one the GPU
     // writes in this same submission reads stale: logged once). Fire Emblem: Three Houses' KTGL 2D path draws some frames this way; the draws were skipped
-    p_draw dwc; p_draw_idx dic;
-    if (expand && ind) {
+    // 3DECKER-NX: quads without indices: the GPU reads the record (vka_quadind.inc), made into arguments before the pass; the CPU reads it only where that was not possible
+    p_draw dwc; p_draw_idx dic; VkBuffer qx_b = VK_NULL_HANDLE; VkDeviceSize qx_o = 0;
+    int qx = expand == 1 && ind && dw && !dw->mdi_cnt && vka_qix_args(ind, &qx_b, &qx_o);
+    if (expand && ind && !qx) {
         uint32_t r[5] = {0};
         if (!cpu_read(ind, r, di ? 20 : 16)) SKIP("indirect draw of quads or a line loop: its record at %#llx is not readable: skipped", (unsigned long long)ind);
         if (!r[0] || !r[1]) return;   // indirect arguments have no implicit instance   // PEANUTS: bounded draw ranges
@@ -4133,6 +4135,10 @@ static void draw_body(vka_dstate *d, const p_set_rt *rt, int has_rt, const p_sci
             if ((uint32_t)dw->count > maxg) SKIPD(VKS_FEATURE, "mesh draw of %d workgroups: more than the device's %u in one dimension; skipped", dw->count, maxg);
             vk.vkCmdDrawMeshTasksEXT(g_cb, (uint32_t)dw->count, 1, 1);
         }
+    } else if (qx) {   // 3DECKER-NX: indirect quads: the shared quad indices, the arguments the GPU made of the record
+        VkBuffer qb; VkDeviceSize qo, qn; vka_qix_ib(&qb, &qo, &qn);
+        ib_bind(qb, qo, qn, VK_INDEX_TYPE_UINT32);
+        vk.vkCmdDrawIndexedIndirect(g_cb, qx_b, qx_o, 1, 20);
     } else if (expand) {   // quads or a line loop: the indices made here, 32-bit, in scratch memory
         uint32_t count = (uint32_t)(dw ? dw->count : di->count), *src = NULL;
         uint32_t nout = vkdi_expanded_count(expand, count);   // PEANUTS: bounded draw ranges

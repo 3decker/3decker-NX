@@ -163,6 +163,7 @@ int main(int argc, char **argv) {
 DRAW = r'''
 #include <assert.h>
 #include <stdint.h>
+#include "vka_draw_range.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -211,6 +212,7 @@ int main(void) {
     w.count = 3 << 20; w.first = 0; w.instances = 1; g_n = 0; assert(vsf_pre(&d, &w, NULL) == 1 && g_n == 3 && is(2, 0, 3 << 20, 2, 3 << 20, 2 << 20));   // more than a grid: once for each
     w.instances = 9; g_n = 0; assert(!vsf_pre(&d, &w, NULL) && !g_n && g_red == 1); w.count = 30; w.instances = 1;
     uint32_t rec[4] = {12, 2, 7, 1}; w.ind = (uintptr_t)rec; assert(vsf_pre(&d, &w, NULL) == 1 && is(0, 7, 12, 1, 24, 0) && !g_d[0].w.ind); rec[0] = 0; assert(vsf_pre(&d, &w, NULL) == 1 && g_n == 1);
+    rec[0] = 454696479; rec[1] = 454827292; assert(!vsf_pre(&d, &w, NULL) && g_n == 1 && g_red == 2); rec[0] = 0; rec[1] = 2; g_red = 1;   // stale bytes of a record the GPU has not written yet: not a count
     w.ind = 16; assert(!vsf_pre(&d, &w, NULL) && g_red == 2); w.ind = 0;
     uint16_t ix[6] = {3, 0xffff, 9, 4, 3, 5}; p_draw_idx i = {.prim = 6, .itype = 1, .count = 6, .base_vertex = -1, .base_instance = 4, .instances = 2, .ibuf = (uintptr_t)ix};
     d.restart.on = 1; d.restart.index = 0xffff; g_n = 0; assert(vsf_pre(&d, NULL, &i) == 1 && is(0, 2, 7, 4, 14, 0) && g_d[0].idx && g_d[0].i.prim == 0); d.restart.on = 0;
@@ -249,7 +251,7 @@ class VsFrag(unittest.TestCase):
         c = c.replace('@DRAW@', cut(mali, r'^static struct \{ vka_shader \*sub;.*?(?=^// 3DECKER-NX: a draw whose vertex shader writes the layer)'))
         with tempfile.TemporaryDirectory() as tmp:
             t = Path(tmp); (t / 't.c').write_text(c, encoding='utf-8')
-            subprocess.run([*CC, str(t / 't.c'), '-o', str(t / 't')], check=True); subprocess.run([str(t / 't')], check=True)
+            subprocess.run([*CC, '-I', str(MALI), str(t / 't.c'), '-o', str(t / 't')], check=True); subprocess.run([str(t / 't')], check=True)
 
     @unittest.skipUnless(shutil.which('cc') and shutil.which('glslangValidator') and shutil.which('spirv-val'), 'C compiler and SPIR-V tools required')
     def test_modules(self):
