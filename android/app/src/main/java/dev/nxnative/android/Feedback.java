@@ -66,7 +66,7 @@ final class Feedback {
     /** 3DECKER-NX: the kinds of these lines that go with a report. A word taken out of here keeps that kind on the phone, every line of it: hang (what the GPU was doing at a hang; that it
      *  hung and in which submission goes as before), driver (DRIVER), save (saves' errors and waits), memory (memory pools and copies), other (the rest of NEW_RED and NEW_REST).
      *  Not in it, as nobody agreed to send it yet: copies (UNCHANGED, a part of the "pace cost" line on a Mali; without the word the line goes as in 2.0.4),
-     *  passes (KIND_PASSES: how often a render pass was opened again on the same targets, vka_draw.c vka_rp_bar_stats);
+     *  passes (KIND_PASSES: how often a render pass was opened again on the same targets, vka_draw.c vka_rp_bar_stats; what split the passes before a mesh draw, vka_exec.c vka_memu_cut_stats);
      *  dispatches (KIND_DISPATCHES: which compute work a game recorded and this host did not run, and why, vka_dispmiss.h);
      *  reads (KIND_READS: the names of the game's files read last before a crash, and where in them, fs_reads.h fs_reads_last);
      *  parts (KIND_PARTS: how many draws a game's render conditions left out, nvn_rcstat.h; which texture lies over a longer one's start and is not shared with it, vka_tex.c level_child);
@@ -91,7 +91,7 @@ final class Feedback {
     private static final Pattern KIND_MEMORY = Pattern.compile("no memory pool given |read through a copy|in one piece of memory: |lies across parts of |\\] copy over a new texture: |\\] texture pool slots: ");
 
     private static final Pattern UNCHANGED = Pattern.compile("; copied again unchanged \\d+ % of \\d+ MB looked at \\([^()]*\\)");   // vk_android_mali vka_mem.c vka_mali_up_share
-    private static final Pattern KIND_PASSES = Pattern.compile("\\[vk\\] a pass reopened on the same targets ");
+    private static final Pattern KIND_PASSES = Pattern.compile("\\[vk\\] (?:a pass reopened on the same targets |render passes split for a mesh draw, )");
     private static final Pattern KIND_READS = Pattern.compile("\\] last reads of game files, ");
     private static final Pattern KIND_PARTS = Pattern.compile("\\] (?:render conditions per frame: |texture serial \\d+ .{1,80} begins where serial \\d+ does )");
     private static final Pattern KIND_DISPATCHES = Pattern.compile("\\[vk\\] dispatches not run up to frame \\d+: ");
