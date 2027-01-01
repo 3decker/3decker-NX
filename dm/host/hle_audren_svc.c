@@ -20,7 +20,9 @@
 //   mix 0x930 (a copy of the SDK's MixInfo): +0 volume, +4 rate, +8 buffer count, +0xc in use, +0x10 id (the final mix 0), +0x24 24 × 24 volumes (source buffer × 0x60 + destination ×
 //     4), +0x924 destination mix id; there is no buffer offset in it: a mix's first buffer is the sum of the buffer counts of the mixes before it (the final mix first);
 //   sink 0x140 (SinkInfo::StoreInParameter, sdk+0x15d4f8): +0 type (1 device), +1 in use, +0x20 name, +0x120 input count (at most 6), +0x124 input buffer indices of the final mix;
-//   effect 0xc0 (EffectManager::UpdateEffectsInParameter, SDK 1.6.0 sdk+0x15c4a0, a copy of the SDK's EffectInfo): +0 type (0 a free slot), +1 new, +2 enabled. Not mixed, but its state is answered.
+//   effect 0xc0 (EffectManager::UpdateEffectsInParameter, SDK 1.6.0 sdk+0x15c4a0, a copy of the SDK's EffectInfo): +0 type (0 a free slot, 1 buffer mixer, 2 aux, 3 delay,
+//     4 reverb, 5 I3DL2 reverb, 6 biquad), +1 new, +2 enabled, +4 mix id, +0x18 order in its mix, +0x20 the type's parameter: for 3, 4 and 5 six input and six output buffers of the mix (one
+//     byte each) and at +0xe (u16) the channels. No effect is computed; its state is answered, and DM_AUDREN_FX_DRY=1 passes its sound on (fx_dry).
 // Output header +4 behavior (0xb0), +8 memory pools (0x10 each: +0 state), +0xc voices (0x10 each: u64 played samples, u32 wave buffers consumed, u32 drops), +0x14 effects (0x10
 // each: u8 state), +0x1c sinks (0x20 each), +0x20 performance (0x10), +0x3c total, which must equal the client's output buffer (sdk+0x161b30); the sections follow in the order memory pools,
 // voices, effects, sinks, performance, behavior (MemoryPoolManager / VoiceInfoManager / EffectManager / SinkManager / PerformanceBufferManager / BehaviorManager UpdateOutStatus).
@@ -30,7 +32,7 @@
 // channel resource's destination volumes, added into the destination mix's buffers; the submixes are added into their destinations through their volume matrices, and the sink's
 // input buffers of the final mix are downmixed to stereo (L = FL + 0.707 FC + 0.707 BL, R = FR + 0.707 FC + 0.707 BR, no LFE) and clamped to PCM16. The voices' played samples and
 // consumed wave buffers come from this rendering, so the game's GetReleasedWaveBuffer and played sample counts move as on a console; a stopped voice gives back all its buffers.
-// Open: effects are not mixed, splitters and the performance buffer are ignored; a renderer rate other than 48000 is only
+// Open: no effect is computed (fx_dry passes the dry sound of delays and reverbs, for the games whose option asks), splitters and the performance buffer are ignored; a renderer rate other than 48000 is only
 // linearly resampled per block (peanuts-docs/reference/audio.md "An SDK with no renderer of its own")
 #include "hle.h"
 #include "hle_savestate.h"
@@ -48,7 +50,7 @@ void *dm_pcmout_released(void *k);
 void dm_pcmout_wait(void *k, int ms);
 
 enum { REN_MAX = 4, VOICE_MAX = 1024, WB = 4, IN_POOL = 0x20, IN_VOICE = 0x170, IN_EFFECT = 0xc0, IN_SINK = 0x140, IN_VRES = 0x70, IN_MIX = 0x930, OUT_BEHAVIOR = 0xb0, OUT_PERF = 0x10,
-       FRAME_NS = 5000000, FRAME_MAX = 1024, NBUF = 8, MIXBUF = 24, MIX_MAX = 32, RES_MAX = 1024, OUT_RATE = 48000, DATA_MAX = 0x40000000 };
+       FRAME_NS = 5000000, FRAME_MAX = 1024, NBUF = 8, MIXBUF = 24, MIX_MAX = 32, RES_MAX = 1024, FX_MAX = 64, OUT_RATE = 48000, DATA_MAX = 0x40000000 };
 typedef struct { void *ptr; uint64_t cap, size; } gbuf;   // same as hle_audren.c's
 typedef struct { uint64_t addr, size, ctx, ctxsz; int32_t start, end; uint8_t loop, eos; } rwb;
 typedef struct {   // one voice: its parameters from the last update, and where the render thread is in its wave buffers
@@ -60,6 +62,7 @@ typedef struct {   // one voice: its parameters from the last update, and where 
     uint8_t bq_on[2]; float bqh[2][6][4];   // enable; per filter and channel the history x1 x2 y1 y2
 } vstate;
 typedef struct { uint8_t use; int32_t id, dest; uint32_t nbuf, off; float vol, m[MIXBUF][MIXBUF]; } rmix;
+typedef struct { int32_t mix, order; uint8_t n, in[6], out[6]; } rfx;   // 3DECKER-NX: a delay or a reverb that writes to other buffers than it reads (fx_dry)
 typedef struct {
     int used, slot, kind;                    // kind 1 renderer, 2 audio device object
     unsigned obj;
@@ -74,6 +77,7 @@ typedef struct {
     rmix mix[MIX_MAX]; int nmix;
     int sink_n; int8_t sink_in[6];
     int logged;
+    rfx fx[FX_MAX]; int nfx; uint64_t fx_logged;   // 3DECKER-NX: not in a save state: the next update sets it again
     float mb[MIXBUF][FRAME_MAX], tmp[6][FRAME_MAX];   // the mix buffers of a frame, a voice's decoded channels
     int16_t pcm[NBUF][FRAME_MAX * 2]; gbuf bufs[NBUF];   // the blocks its output plays from (the output keeps the pointer until the block is released)
 } ren_t;
@@ -195,6 +199,39 @@ static int mix_depth(ren_t *r, const rmix *m) {   // hops to a mix with no desti
     int d = 0; for (const rmix *x = m; x && d < MIX_MAX; d++) x = mix_by_id(r, x->dest);
     return d;
 }
+// 3DECKER-NX: DM_AUDREN_FX_DRY=1 (the option of the ACA NEOGEO games of SDK 1.3.1): a delay, a reverb or an I3DL2 reverb (types 3, 4, 5), on or off, hands the sound of its input buffers to its output
+// buffers. The echo itself is not computed. Without this a game that sends all its sound through a reverb into other buffers, and plays those, is silent: the voices play and the output gets zeros.
+// Off for the other games: one that adds a reverb beside its dry sound would hear that sound twice. After seedds/nxnative (MIT), whose own renderer service does this for every game
+static int g_fx_dry = -1;
+static int fx_dry(void) { if (g_fx_dry < 0) { const char *e = getenv("DM_AUDREN_FX_DRY"); g_fx_dry = e && atoi(e) == 1; } return g_fx_dry; }
+static void fx_update(ren_t *r, const uint8_t *e, unsigned count) {   // the update's effects, in the order of their mix. r->mu is held
+    r->nfx = 0;
+    for (unsigned k = 0; k < count && k < FX_MAX; k++, e += IN_EFFECT) {
+        if (e[0] < 3 || e[0] > 5) continue;
+        const uint8_t *d = e + 0x20; rfx f = {0}; uint16_t ch; int moved = 0;
+        memcpy(&f.mix, e + 4, 4); memcpy(&f.order, e + 0x18, 4); memcpy(&ch, d + 0xe, 2); f.n = ch > 6 ? 6 : (uint8_t)ch;
+        memcpy(f.in, d, 6); memcpy(f.out, d + 6, 6);
+        for (int c = 0; c < f.n; c++) moved |= f.in[c] != f.out[c];
+        if (!moved) continue;
+        int at = r->nfx++; while (at > 0 && r->fx[at - 1].order > f.order) { r->fx[at] = r->fx[at - 1]; at--; }
+        r->fx[at] = f;
+        if (k < 8 && !(r->fx_logged >> k & 1)) {   // each effect once
+            r->fx_logged |= 1ull << k;
+            LOG("audren: an effect of type %u on mix %d reads %d buffers (%u %u) and writes others (%u %u), order %d, %s: %s", e[0], f.mix, f.n, f.in[0], f.in[1], f.out[0], f.out[1], f.order,
+                e[2] ? "on" : "off", fx_dry() ? "its sound is passed on without the effect" : "not passed on (DM_AUDREN_FX_DRY)");
+        }
+    }
+}
+static void fx_apply(ren_t *r, const rmix *m, int n) {   // before the mix goes to its destination, or the final mix to the sink
+    if (!r->nfx || !fx_dry()) return;
+    for (int k = 0; k < r->nfx; k++) {
+        const rfx *f = &r->fx[k]; if (f->mix != m->id) continue;
+        for (int c = 0; c < f->n; c++) {
+            uint32_t i = f->in[c], o = f->out[c];
+            if (i != o && i < m->nbuf && o < m->nbuf && m->off + i < MIXBUF && m->off + o < MIXBUF) memcpy(r->mb[m->off + o], r->mb[m->off + i], (size_t)n * sizeof(float));
+        }
+    }
+}
 // One frame (r->samples samples at the renderer's rate) into out (interleaved stereo PCM16 at 48000 Hz); returns its frames. r->mu is held.
 static int render_frame(ren_t *r, int16_t *out) {
     int n = r->samples > FRAME_MAX ? FRAME_MAX : r->samples > 0 ? r->samples : 240;
@@ -222,6 +259,7 @@ static int render_frame(ren_t *r, int16_t *out) {
         for (int k = 0; k < r->nmix; k++) {
             const rmix *m = &r->mix[k]; rmix *d;
             if (!m->use || dep[k] != depth || !(d = mix_by_id(r, m->dest))) continue;
+            fx_apply(r, m, n);   // 3DECKER-NX
             for (uint32_t s = 0; s < m->nbuf && m->off + s < MIXBUF; s++)
                 for (uint32_t b = 0; b < d->nbuf && d->off + b < MIXBUF; b++) {
                     float g = m->vol * m->m[s][b]; if (g == 0) continue;
@@ -230,6 +268,7 @@ static int render_frame(ren_t *r, int16_t *out) {
                 }
         }
     const rmix *fin = mix_by_id(r, 0);
+    if (fin) fx_apply(r, fin, n);   // 3DECKER-NX
     float l[FRAME_MAX], rr[FRAME_MAX];
     memset(l, 0, (size_t)n * sizeof(float)); memset(rr, 0, (size_t)n * sizeof(float));
     if (fin && r->sink_n > 0) {
@@ -417,6 +456,7 @@ static Result request_update(ren_t *r, sf_req *q) {
     for (unsigned k = 0; k < nvo; k++, o += 0x10)
         if ((int)k < r->nv) voice_update(r, (int)k, ib + o_voice + k * IN_VOICE, o);
     for (unsigned k = 0; k < ne; k++, o += 0x10) o[0] = effect_state(ib + o_eff + k * IN_EFFECT, atomic_load(&r->started));
+    fx_update(r, ib + o_eff, ne);   // 3DECKER-NX
     r->nmix = nmx > MIX_MAX ? MIX_MAX : (int)nmx;
     uint32_t off = 0;
     for (int k = 0; k < r->nmix; k++) {   // a mix's first buffer is the running sum of the buffer counts of the in-use mixes before it

@@ -6257,6 +6257,32 @@
    "area": "app"
   },
   {
+   "id": "2.1.8-aca-neogeo-sonido",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "010086300486E000",
+    "01008FD004DB6000",
+    "0100583001DCA000",
+    "0100B97002B44000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En METAL SLUG 2 no sonaba nada. Creemos que su sonido se perdía en un efecto de eco que la app no hace; ahora pasa sin el eco. Los otros tres juegos funcionan igual por dentro y llevan el mismo arreglo. No hace falta prepararlos otra vez. Aún no lo hemos oído en un teléfono: cuéntanos si ya suena.",
+    "pt": "Em METAL SLUG 2 não saía nenhum som. Achamos que o som se perdia em um efeito de eco que o app não faz; agora ele passa sem o eco. Os outros três jogos funcionam igual por dentro e levam a mesma correção. Não é preciso prepará-los de novo. Ainda não ouvimos em um celular: conte se já tem som.",
+    "en": "METAL SLUG 2 had no sound at all. We think its sound was lost in an echo effect that the app does not make; it now goes through without the echo. The other three games work the same way inside and have the same fix. They do not need to be prepared again. We have not heard it on a phone yet: tell us whether it has sound now."
+   },
+   "area": "juego",
+   "reports": [
+    5862,
+    8152
+   ]
+  },
+  {
    "id": "2.1.7-zelda-dos-acompanantes",
    "version": "2.1.7",
    "date": "2027-01-02",

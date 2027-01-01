@@ -47,6 +47,7 @@ DM_AUDIO_FEED_AUTO	developer	Audio			text			both
 DM_AUDIO_FEED_LOOK_US	developer	Game			text			both						
 DM_AUDIO_MUTE	internal	Audio			text			both						Mac or iOS only
 DM_AUDIO_STALL_MS	developer	Diagnostics			text			both						
+DM_AUDREN_FX_DRY	developer	Game			text			both						
 DM_AUDREN_NOBLOCK	developer	Audio			text			both						
 DM_AUDREN_PCM_END	developer	Audio			text			both						
 DM_AUDREN_TRACE	developer	Diagnostics			text			both						

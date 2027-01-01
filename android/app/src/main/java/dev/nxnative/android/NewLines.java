@@ -190,6 +190,7 @@ final class NewLines {
         "audio InputStream on ",
         "audio: %s %p is not open: the call does nothing",
         "audio: the game sets %s to volume %.3f",
+        "audren: an effect of type %u on mix %d reads %d buffers (%u %u) and writes others (%u %u), order %d, %s: %s",
         "audren:u refused: revision %#x, %u splitters, %u destinations, mode %u",
         "bad message bind size",
         "buffer copy slices out of range",

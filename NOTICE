@@ -752,6 +752,7 @@ The profile of Pokkén Tournament DX (dm/games/0100B3F000BE2000, bff6a92e) and t
 The profile of Monster Boy and the Cursed Kingdom (dm/games/01006F7001D10000, 05e9a1c0) and the reader of its .glslcobj files (dm/gfx/tools/ssr_glslcobj.py) after its glslcobj_shaders, with its test: from seedds/nxnative (https://github.com/seedds/nxnative), under the MIT notice preserved below (Copyright (c) 2026 seedds)
 
 The readers of Shin'en's Switch 1 shader objects (dm/gfx/tools/shader_split.py shn_nx1): FAST RMX's, and its music buffers played to their end (dm/host/hle_audren_svc.c, DM_AUDREN_PCM_END), from igawa6/peanuts-native pull request 3805 (Zhang), GPL-3.0-or-later; Art of Balance's from seedds/nxnative (6acd0c59), under the MIT notice preserved below.
+The dry sound of a delay or a reverb that writes to other buffers than it reads, in the audio renderer service (dm/host/hle_audren_svc.c fx_apply, DM_AUDREN_FX_DRY), after seedds/nxnative (dm/host/hle_audren_sv.c), under the MIT notice preserved below.
 
 The friends presence accepted offline (dm/host/hle_friends.c, DM_FRIENDS_PRESENCE): from igawa6/peanuts-native pull request 3794 (a96d5ac6, Gh107), GPL-3.0-or-later, and seedds/nxnative, under the MIT notice preserved below. The build row of DRAGON BALL XENOVERSE 2 1.27.00: from davdxpx/peanuts-kits pull request 125 (b11fe83b, Gh107), GPL-3.0-only.
 

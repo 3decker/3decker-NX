@@ -5,6 +5,7 @@
 > - Only the base game 1.0.0 (`v0`) is accepted, with no update.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 > - It makes shaders when it starts: Prepare opens it once by itself to finish.
+> - Nobody has told us yet how its sound is; it has the same modules and the same kind of reverb as METAL SLUG 2, which is silent on two phones. The option `DM_AUDREN_FX_DRY` (on by default) passes on the sound the game sends through its reverb, without the echo. Probable cause, not yet heard on a phone.
 
 Base game 1.0.0 (`v0`), Nintendo SDK 1.3.1. HAMSTER’s ACA NEOGEO emulator uses NVN on Switch.
 
