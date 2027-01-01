@@ -5970,6 +5970,23 @@
    ]
   },
   {
+   "id": "2.1.7-actualizaciones-pequenas",
+   "version": "2.1.7",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Las actualizaciones descargan solo lo que cambió. Con una versión reciente instalada bajan unos 10 a 25 MB en vez de más de 400. Si no se puede, la app lo dice y ofrece la versión completa. Aún no lo hemos probado en un teléfono.",
+    "pt": "As atualizações baixam só o que mudou. Com uma versão recente instalada, são uns 10 a 25 MB em vez de mais de 400. Se não der, o app avisa e oferece a versão completa. Ainda não testamos em um celular.",
+    "en": "Updates download only what changed. With a recent version installed that is about 10 to 25 MB instead of more than 400. When it cannot be done, the app says so and offers the whole version. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.7-acompanantes-menos-redibujos",
    "version": "2.1.7",
    "date": "-",

@@ -7355,3 +7355,12 @@ Update all	Perbarui semua
 Updates: {}	Pembaruan: {}
 For the companions you have installed.	Untuk companion yang sudah kamu pasang.
 The companion is for another game version, so it was not installed	Companion ini untuk versi game lain, jadi tidak dipasang
+Only what changed is downloaded; the whole version is {}.	Hanya yang berubah yang diunduh; versi lengkapnya {}.
+The whole version is downloaded: a small update does not fit the app as it is installed here.	Versi lengkap akan diunduh: pembaruan kecil tidak cocok dengan aplikasi yang terpasang di sini.
+Putting the update together	Menyusun pembaruan
+From the app you have and what was downloaded. Nothing more is downloaded, and your app stays as it is until you install.	Dari aplikasi yang Anda miliki dan yang sudah diunduh. Tidak ada unduhan lagi, dan aplikasi Anda tetap sama sampai Anda memasangnya.
+Download the whole version	Unduh versi lengkap
+The small update did not work	Pembaruan kecil tidak berhasil
+Nothing was installed. The whole version can be downloaded instead.	Tidak ada yang dipasang. Versi lengkap bisa diunduh.
+Nothing was installed. The whole version can be downloaded instead: {}.	Tidak ada yang dipasang. Versi lengkap bisa diunduh: {}.
+Version {}, putting it together	Versi {}, sedang disusun

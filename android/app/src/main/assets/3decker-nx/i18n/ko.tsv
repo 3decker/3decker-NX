@@ -7359,3 +7359,12 @@ Update all	모두 업데이트
 Updates: {}	업데이트: {}
 For the companions you have installed.	설치한 컴패니언의 업데이트예요.
 The companion is for another game version, so it was not installed	컴패니언이 다른 게임 버전용이라 설치하지 않았어요
+Only what changed is downloaded; the whole version is {}.	바뀐 부분만 다운로드합니다. 전체 버전은 {}입니다.
+The whole version is downloaded: a small update does not fit the app as it is installed here.	전체 버전을 다운로드합니다. 작은 업데이트가 여기에 설치된 앱과 맞지 않습니다.
+Putting the update together	업데이트 조립 중
+From the app you have and what was downloaded. Nothing more is downloaded, and your app stays as it is until you install.	지금 있는 앱과 다운로드한 내용으로 만듭니다. 더 다운로드하지 않으며, 설치하기 전까지 앱은 그대로입니다.
+Download the whole version	전체 버전 다운로드
+The small update did not work	작은 업데이트가 작동하지 않았습니다
+Nothing was installed. The whole version can be downloaded instead.	아무것도 설치되지 않았습니다. 대신 전체 버전을 다운로드할 수 있습니다.
+Nothing was installed. The whole version can be downloaded instead: {}.	아무것도 설치되지 않았습니다. 대신 전체 버전을 다운로드할 수 있습니다: {}.
+Version {}, putting it together	버전 {}, 조립 중

@@ -66,6 +66,9 @@ public final class Updates {
     private static boolean runningBeta;           // the version that runs is a pre-release (Source.beta at the last check)
     private static boolean again;                 // Beta updates changed while a check ran: one more when it ends
     private static boolean waiting;               // Android's question came while the app was in the background
+    private static ApkDownload.Want patch;        // 3DECKER-NX: the offer's small update to the installed APK (SmallUpdate), null: the whole version is downloaded
+    private static boolean wholeOnly;             // the release has small updates, and none is for the installed APK or it did not work
+    private static long built = -1;               // bytes of the new APK put together from the small update, -1 while none is
     private static WeakReference<Activity> front = new WeakReference<>(null);
     private static final CopyOnWriteArrayList<Runnable> LISTENERS = new CopyOnWriteArrayList<>();
 
@@ -74,15 +77,23 @@ public final class Updates {
     /** Why, in FAILED and PAUSED */
     public static Problem problem() { return problem; }
     public static Phase failedIn() { return failedIn; }
-    public static long done() { return done; }
-    public static long total() { return total; }
+    public static long done() { return built >= 0 ? built : done; }
+    public static long total() { return built >= 0 && offer != null ? offer.apk.size : total; }
+    /** 3DECKER-NX: what the offer downloads: the small update's size, or the whole APK's */
+    public static long size() { return patch != null ? patch.size : offer == null ? 0 : offer.apk.size; }
+    /** Only what changed is downloaded */
+    public static boolean small() { return patch != null; }
+    /** There are small updates, but not for this app as it is installed: the whole version is downloaded */
+    public static boolean wholeOnly() { return wholeOnly && patch == null; }
+    /** The small update is here, and the new APK is being put together from it and the installed one */
+    public static boolean building() { return built >= 0; }
     /** Whether the version that runs is a beta (a pre-release), as of the last check */
     public static boolean runningBeta() { return runningBeta; }
 
     /** Seconds the download still takes at its speed so far, -1 when it is too early to say */
     public static long left() {
         long ms = SystemClock.elapsedRealtime() - startedAt, got = done - started;
-        return phase != Phase.RUNNING || ms < 3000 || got < 1 << 20 ? -1 : (total - done) * ms / got / 1000;
+        return phase != Phase.RUNNING || built >= 0 || ms < 3000 || got < 1 << 20 ? -1 : (total - done) * ms / got / 1000;
     }
 
     /** r runs at every change, on the main thread */
@@ -102,9 +113,41 @@ public final class Updates {
     }
 
     private static File dir(Context c) { return new File(c.getCacheDir(), "app-update"); }
+    private static File patchDir(Context c) { return new File(c.getCacheDir(), "app-update-small"); }
+    private static void clear(Context c) { ApkDownload.clear(dir(c)); ApkDownload.clear(patchDir(c)); }
     private static File notesDir(Context c) { return new File(c.getFilesDir(), "peanuts/update"); }
     private static SharedPreferences prefs(Context c) { return c.getSharedPreferences("peanuts_update", Context.MODE_PRIVATE); }
     private static boolean gone(Activity a) { return a == null || a.isFinishing() || a.isDestroyed(); }
+
+    // ---- 3DECKER-NX: the small update (SmallUpdate)
+
+    /** The small update of a release to the APK that is installed, null when there is none, it did not work before, or less is left of the whole download. Reads the installed APK once (its
+     * SHA-256 is kept): off the UI thread */
+    private static ApkDownload.Want fit(Context c, Offer o) {
+        if (o == null || o.patches.isEmpty() || o.tag.equals(prefs(c).getString("whole", null))) return null;
+        android.content.pm.ApplicationInfo i = c.getApplicationInfo();
+        if (i.splitSourceDirs != null && i.splitSourceDirs.length > 0) { Log.i(TAG, "update: installed in parts: the whole version"); return null; }
+        try {
+            File apk = new File(i.sourceDir);
+            String key = apk.getPath() + "|" + apk.length() + "|" + apk.lastModified() + "|", kept = prefs(c).getString("installed_sha", "");
+            if (!kept.startsWith(key)) {
+                long t = SystemClock.elapsedRealtime();
+                kept = key + ApkDownload.sha(apk, apk.length(), null, () -> false);
+                prefs(c).edit().putString("installed_sha", kept).apply();
+                Log.i(TAG, "update: the installed APK read in " + (SystemClock.elapsedRealtime() - t) + " ms");
+            }
+            ApkDownload.Want w = SmallUpdate.pick(o.patches, o.apk, kept.substring(key.length()));
+            if (w == null) { Log.i(TAG, "update: no small update from the installed APK: the whole version"); return null; }
+            long have = ApkDownload.have(dir(c), o.apk);
+            if (have > 0 && o.apk.size - have <= w.size) return null;
+            return w;
+        } catch (IOException | RuntimeException e) { Log.w(TAG, "update: the installed APK is not readable: " + e); return null; }
+    }
+
+    /** The bytes in hand of what is downloaded */
+    private static long have(Context c) { return patch != null ? ApkDownload.have(patchDir(c), patch) : ApkDownload.have(dir(c), offer.apk); }
+
+    private static File installed(Context c) { return new File(c.getApplicationInfo().sourceDir); }
 
     // ---- The check
 
@@ -124,13 +167,13 @@ public final class Updates {
         WORK.execute(() -> {
             try { tidy(app); } catch (RuntimeException e) { Log.w(TAG, "update: " + e); }
             if (!available) return;
-            Offer got; boolean own;
-            try { got = src.newest(); own = src.beta(); }
+            Offer got; boolean own; ApkDownload.Want less;
+            try { got = src.newest(); own = src.beta(); less = fit(app, got); }
             catch (Throwable e) { Log.w(TAG, "update check failed: " + Problem.of(e, true).getMessage()); return; }   // silent: nobody asked
             UI.post(() -> {
                 if (phase != Phase.NONE) return;   // the player checked meanwhile
                 runningBeta = own;
-                found(app, got);
+                found(app, got, less);
                 if (got == null || gone(a) || got.tag.equals(prefs(app).getString("skipped", null))) return;
                 if (dev.peanuts.build.ReuseCheck.gameRunning(app)) return;
                 if (!got.tag.equals(prefs(app).getString("shown", null))) open.run();
@@ -149,13 +192,13 @@ public final class Updates {
         Phase before = phase; Problem why = problem;
         set(Phase.CHECKING, null);
         Thread t = new Thread(() -> {   // not WORK: a stopped download may still hold it
-            Offer got = null; Problem bad = null; boolean own = runningBeta;
-            try { got = src.newest(); own = src.beta(); }
+            Offer got = null; Problem bad = null; boolean own = runningBeta; ApkDownload.Want small = null;
+            try { got = src.newest(); own = src.beta(); small = fit(app, got); }
             catch (Throwable e) { bad = Problem.of(e, true); }
-            Offer o = got; Problem p = bad; boolean beta = own;
+            Offer o = got; Problem p = bad; boolean beta = own; ApkDownload.Want less = small;
             UI.post(() -> {
                 if (phase != Phase.CHECKING) return;
-                if (p == null) { runningBeta = beta; found(app, o); }
+                if (p == null) { runningBeta = beta; found(app, o, less); }
                 else if (quiet) { Log.w(TAG, "update check failed: " + p.getMessage()); if (offer == null) set(Phase.NONE, null); else set(before, why); }   // a beta dropped meanwhile leaves nothing to go back to
                 else fail(Phase.CHECKING, p);
                 if (again) { again = false; check(app, src, true); }
@@ -166,18 +209,22 @@ public final class Updates {
     }
 
     /** A check's answer: what is in hand of that release decides the state */
-    private static void found(Context c, Offer o) {
+    private static void found(Context c, Offer o, ApkDownload.Want small) {
         if (o != null && o.beta && !dev.peanuts.PeanutsPrefs.betaUpdates(c)) o = null;   // Beta updates went off while the check ran
         offer = o;
+        patch = o == null ? null : small;
+        wholeOnly = o != null && !o.patches.isEmpty();
+        built = -1;
         if (o == null) {
             done = total = 0;
-            WORK.execute(() -> ApkDownload.clear(dir(c)));   // of a version that is not newer any more
+            WORK.execute(() -> clear(c));   // of a version that is not newer any more
             set(Phase.NONE, null);
             return;
         }
-        total = o.apk.size;
-        done = o.apk.sha256 == null ? 0 : ApkDownload.have(dir(c), o.apk);
-        boolean whole = done == total && ApkDownload.apk(dir(c)).isFile();
+        boolean whole = o.apk.sha256 != null && ApkDownload.have(dir(c), o.apk) == o.apk.size && ApkDownload.apk(dir(c)).isFile();
+        if (whole) patch = null;   // nothing is left to download
+        total = size();
+        done = o.apk.sha256 == null ? 0 : have(c);
         set(whole ? Phase.READY : done > 0 ? Phase.PAUSED : Phase.FOUND, done > 0 && !whole ? new Problem(Problem.Why.CANCELLED, "from an earlier start") : null);
     }
 
@@ -190,8 +237,10 @@ public final class Updates {
         if (!on && offer != null && offer.beta) {
             Context app = c.getApplicationContext();
             job.set(true);   // a download of it stops; its end finds the state changed and leaves it
-            WORK.execute(() -> ApkDownload.clear(dir(app)));
+            WORK.execute(() -> clear(app));
             offer = null;
+            patch = null;
+            built = -1;
             done = total = 0;
             set(phase == Phase.CHECKING ? Phase.CHECKING : Phase.NONE, null);
         }
@@ -214,8 +263,14 @@ public final class Updates {
         File old = new File(c.getCacheDir(), "updates");   // where 0.1.10 and older kept a download
         File[] l = old.listFiles();
         if (l != null) { for (File f : l) if (!f.delete()) Log.w(TAG, "could not delete " + f); old.delete(); }
-        ApkDownload.Want w = ApkDownload.kept(dir(c));
-        if (w == null || w.tag.equals(prefs(c).getString("installing", null)) && BuildConfig.VERSION_NAME.equals(prefs(c).getString("installing_version", null))) ApkDownload.clear(dir(c));
+        SmallUpdate.build(dir(c)).delete();   // of a start that ended while it was put together: made again from the small update
+        drop(c, dir(c));
+        drop(c, patchDir(c));
+    }
+
+    private static void drop(Context c, File dir) {
+        ApkDownload.Want w = ApkDownload.kept(dir);
+        if (w == null || w.tag.equals(prefs(c).getString("installing", null)) && BuildConfig.VERSION_NAME.equals(prefs(c).getString("installing_version", null))) ApkDownload.clear(dir);
     }
 
     // ---- The download
@@ -225,28 +280,52 @@ public final class Updates {
         if (offer == null || phase == Phase.RUNNING || phase == Phase.INSTALLING || phase == Phase.CHECKING) return;
         Context app = c.getApplicationContext();
         Offer o = offer;
+        ApkDownload.Want small = patch;
         AtomicBoolean mine = new AtomicBoolean();
         job = mine;
         started = done;
         startedAt = SystemClock.elapsedRealtime();
+        built = -1;
         set(Phase.RUNNING, null);
         WORK.execute(() -> {
             Problem bad = null;
             try {
-                ApkDownload.run(dir(app), o.apk, o.apkHost, TestRelease.on != null ? TestRelease.on : new HttpWeb(), new Phone(app, metered, mine), (n, all) -> UI.post(() -> {
+                ApkDownload.Web web = TestRelease.on != null ? TestRelease.on : new HttpWeb();
+                Phone phone = new Phone(app, metered, mine);
+                ApkDownload.Progress p = (n, all) -> UI.post(() -> {
                     if (phase != Phase.RUNNING || job != mine) return;
                     if (n < done) { started = n; startedAt = SystemClock.elapsedRealtime(); }   // from the start again
                     done = n;
                     for (Runnable r : LISTENERS) r.run();
-                }), mine::get);
+                });
+                if (small == null) ApkDownload.run(dir(app), o.apk, o.apkHost, web, phone, p, mine::get);
+                else {
+                    long[] t = {SystemClock.elapsedRealtime(), 0};
+                    SmallUpdate.run(dir(app), patchDir(app), small, o.apk, installed(app), o.apkHost, web, phone, p, (n, all) -> {
+                        if (n == 0) { t[1] = SystemClock.elapsedRealtime(); Log.i(TAG, "update: " + small.name + ", " + small.size + " bytes, here after " + (t[1] - t[0]) + " ms"); }
+                        UI.post(() -> {
+                            if (phase != Phase.RUNNING || job != mine) return;
+                            built = n;
+                            for (Runnable r : LISTENERS) r.run();
+                        });
+                    }, mine::get);
+                    Log.i(TAG, "update: " + o.apk.size + " bytes put together and checked in " + (SystemClock.elapsedRealtime() - t[1]) + " ms");
+                }
                 Install.check(app, ApkDownload.apk(dir(app)));
             }
             catch (Problem e) { bad = e; }
             catch (RuntimeException e) { bad = Problem.of(e, false); }
             Problem p = bad;
+            if (p != null && p.why == Problem.Why.PATCH) {   // the whole version from here on, also after a restart; the player starts it
+                prefs(app).edit().putString("whole", o.tag).apply();
+                ApkDownload.clear(patchDir(app));
+            }
             UI.post(() -> {
                 if (job != mine || phase != Phase.RUNNING) return;   // paused, deleted or started again meanwhile
-                done = ApkDownload.have(dir(app), o.apk);
+                built = -1;
+                if (p == null || p.why == Problem.Why.PATCH) patch = null;   // the whole APK is here, or is to be
+                total = size();
+                done = have(app);
                 if (p == null) { set(Phase.READY, null); ready(); }
                 else if (p.why == Problem.Why.CANCELLED) set(Phase.PAUSED, p);
                 else fail(Phase.RUNNING, p);
@@ -258,6 +337,7 @@ public final class Updates {
     public static void pause() {
         if (phase != Phase.RUNNING) return;
         job.set(true);
+        built = -1;
         set(Phase.PAUSED, new Problem(Problem.Why.CANCELLED, "by the player"));
     }
 
@@ -266,7 +346,8 @@ public final class Updates {
         if (phase == Phase.INSTALLING) return;
         Context app = c.getApplicationContext();
         job.set(true);
-        WORK.execute(() -> ApkDownload.clear(dir(app)));
+        WORK.execute(() -> clear(app));
+        built = -1;
         done = 0;
         set(offer == null ? Phase.NONE : Phase.FOUND, null);
     }
@@ -344,7 +425,7 @@ public final class Updates {
             if (bad == null) return;
             if (bad.why == Problem.Why.MISMATCH) ApkDownload.clear(dir(app));
             Problem p = bad;
-            UI.post(() -> { if (phase == Phase.INSTALLING) { done = ApkDownload.have(dir(app), o.apk); fail(Phase.INSTALLING, p); } });
+            UI.post(() -> { if (phase == Phase.INSTALLING) { done = have(app); fail(Phase.INSTALLING, p); } });
         });
     }
 
@@ -466,7 +547,7 @@ public final class Updates {
     }
 
     /** Test builds: an offer that did not come from a check (UpdatePage.sample) */
-    public static void sample(Offer o) { if (!BuildConfig.NX_RELEASE && phase != Phase.RUNNING && phase != Phase.INSTALLING) { offer = o; done = 0; total = o.apk.size; set(Phase.FOUND, null); } }
+    public static void sample(Offer o) { if (!BuildConfig.NX_RELEASE && phase != Phase.RUNNING && phase != Phase.INSTALLING) { offer = o; patch = null; wholeOnly = false; built = -1; done = 0; total = o.apk.size; set(Phase.FOUND, null); } }
 
     /** True once after an update to the version that runs (its pop-up) */
     public static boolean justUpdated(Context c) {

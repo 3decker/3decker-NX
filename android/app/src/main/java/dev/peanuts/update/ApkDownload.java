@@ -133,6 +133,15 @@ public final class ApkDownload {
         return apk;
     }
 
+    /** 3DECKER-NX: made (its size and SHA-256 checked by the caller as it was written, in dir) becomes the folder's APK, as a whole download of it would (SmallUpdate) */
+    static File take(File dir, Want w, File made) throws Problem {
+        part(dir).delete();
+        write(dir, w, null);
+        try { Files.move(made.toPath(), apk(dir).toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING); }
+        catch (IOException e) { throw new Problem(Problem.Why.NOT_WRITTEN, e.toString()); }
+        return apk(dir);
+    }
+
     /** Fills the part to the release's size */
     private static void fetch(File dir, Want w, Predicate<String> host, Web web, Device d, Progress p, BooleanSupplier stop) throws Problem {
         File part = part(dir);
