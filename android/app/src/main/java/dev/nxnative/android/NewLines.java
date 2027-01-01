@@ -630,6 +630,7 @@ final class NewLines {
         "transform feedback is off or not on this device: the draw is drawn without capture",
         "unmapped message header",
         "unmapped or misaligned inline buffer update at %#llx",
+        "usage: canvas_wide_test <scratch folder>",
         "variant %s: %u of %u words are in place already; the game runs as it is",
         "variant %s: %u words of main written",
         "variant %s: main+%#x is %08x, not the game's %08x; the game runs without it",
