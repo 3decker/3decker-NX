@@ -105,6 +105,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | `game` → `engine` | Snowdrop luminance histogram clear barrier | race | gap | judgement | 1 | [Mario + Rabbids® Sparks of Hope (0100317013770000)](../../dm/games/0100317013770000/README.md) | the engine clears its exposure histogram and adds to it in two compute dispatches with no barrier between them, which the replay may run side by side |
 | `build` → `game` | start-up order: the option data is stored without waiting for the splash screen | race | gap | judgement | 1 | [Library Of Ruina](../../dm/games/0100E7A019246000/README.md) | the title's callback reads the option data that EntryScene.Update stores only once the splash screen ended; on a phone the callback comes first, the method throws and the game stays on the opening movie's last picture |
 | `build` → `game` | the loading screen's idle thread looks every 4 ms, not every 1 | power | gap | checked: its author's runs on an AYN Odin 2: 2,200 wake-ups a second became 800; not run in this app | 1 | [Atelier Escha & Logy: Alchemists of the Dusk Sky DX](../../dm/games/0100E5600EE8E000/README.md) | one thread's own sleep time; a function-matched rule could carry it to other builds |
+| `build` → `game` | uniform buffer pool: its lock is given back after a barrier | race | gap | judgement | 1 | [Mortal Kombat 1](../../dm/games/01006560184E6000/README.md) | the game gives a spin lock back with a plain store and no barrier, which every Arm core may let other threads see too early; an update needs its addresses again |
 | `game` → `engine` | Unity renderer cleanup after culling | race | gap | judgement | 1 | [Cultist Simulator: Initiate Edition](../../dm/games/01006F40119B6000/README.md) | Unity 2019.3 frees a dropped camera's renderers while the culling jobs of the same frame may still read them, and waits for those jobs only afterwards |
 | `game` → `engine` | Unreal movie end marker timing | runtime | gap | judgement | 1 | [THE LAST REMNANT Remastered](../../dm/games/0100AC800D022000/README.md) | the engine's movie player takes the empty end marker of a movie as a picture, which makes the time between pictures negative and the next movie's first time wrong |
 | `build` → `sdk` | rows the rules would add the alignment cuts to (2d369d99, 12f16103, 311deab1) | address space | blocked: the games that reach them (Pokémon Brilliant Diamond, Monster Hunter Rise, 13 Sentinels: Aegis Rim; Brain Memory Training Academy; Ace Attorney Investigations Collection) have no Mac build: run one per build with the alignment cuts | checked: the rules resolved on each build's sdk, 2026-10-29 and 2026-10-30 | 53 | [sdk_patches.tsv](../../dm/tools/sdk_patches.tsv) | the rules give these builds the same node area cut and the three alignment cuts more; each row keeps the alignment out |
@@ -213,7 +214,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | [Metroid Prime 4: Beyond](#metroid-prime-4-beyond) | 1 | 0 | 0 | 0 | 0 | `build` → `game` |
 | [Mighty Morphin Power Rangers: Rita's Rewind](#mighty-morphin-power-rangers-ritas-rewind) | 1 | 0 | 0 | 1 | 0 | `game` |
 | [Monster Hunter Rise](#monster-hunter-rise) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
-| [Mortal Kombat 1](#mortal-kombat-1) | 0 | 0 | 0 | 0 | 2 | `build` → `engine` |
+| [Mortal Kombat 1](#mortal-kombat-1) | 0 | 0 | 7 | 0 | 2 | `build` → `game`, `build` → `engine` |
 | [Mortal Kombat 11](#mortal-kombat-11) | 2 | 0 | 0 | 0 | 0 | `build` → `game` |
 | [MY HERO ONE'S JUSTICE 2](#my-hero-ones-justice-2) | 0 | 0 | 0 | 0 | 0 | `build` → unreviewed |
 | [NARUTO SHIPPUDEN: Ultimate Ninja STORM TRILOGY](#naruto-shippuden-ultimate-ninja-storm-trilogy) | 0 | 8 | 0 | 0 | 0 | `build` → unreviewed |
@@ -1470,11 +1471,19 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 
 ### Mortal Kombat 1
 
-[Mortal Kombat 1](../../dm/games/01006560184E6000/README.md), `01006560184E6000`.
+[Mortal Kombat 1](../../dm/games/01006560184E6000/README.md), `01006560184E6000`, [patches.tsv](../../dm/games/01006560184E6000/patches.tsv).
 
+- **`build` → `game`**, race, gap, judgement: uniform buffer pool: its lock is given back after a barrier. The game gives a spin lock back with a plain store and no barrier, which every Arm core may let other threads see too early; an update needs its addresses again
 - **`build` → `engine`**, frame rate, blocked: one build on hand, checked: main 08e8842919224d63 (1.0.0): fights at full speed at a cap of 30 on one phone (Adreno 750): NetherRealm's forced frame rate mode and online play bytes at fixed addresses (Mortal Kombat 1). The studio's own frame rate controller: the fight's step count reads the byte with a code shape a function fingerprint could find
 
-- **1.0.0 `main`** `08e88429…`
+- **1.0.0 `main`** `08e88429…` ([patches.tsv:8](../../dm/games/01006560184E6000/patches.tsv#L8))
+  - stub `+0xf313c0`: uniform buffer pool lock given back after a barrier: take a buffer of this size from the pool
+  - stub `+0xf31884`: uniform buffer pool lock given back after a barrier: the pool has none of this size
+  - stub `+0x139b320`: uniform buffer pool lock given back after a barrier: NVNSynchronizeUniformBuffer: the buffers left unused are given up
+  - stub `+0x19a6848`: uniform buffer pool lock given back after a barrier: a deleted buffer goes back to the pool, or is freed
+  - stub `+0x21b8dc8`: uniform buffer pool lock given back after a barrier: take a buffer (second copy of the code)
+  - stub `+0x49b4458`: uniform buffer pool lock given back after a barrier: take a buffer (third copy)
+  - stub `+0x49b4824`: uniform buffer pool lock given back after a barrier: the pool has none (third copy)
   - profile [game.tsv:31](../../dm/games/01006560184E6000/game.tsv#L31): engine frame limit set to fps_target (profile fps_lock row): NetherRealm frame rate mode
   - profile [game.tsv:32](../../dm/games/01006560184E6000/game.tsv#L32): engine frame limit set to fps_target (profile fps_lock row): NetherRealm online play
 
@@ -2983,7 +2992,7 @@ Each profile row that sets a host switch for its game, and each patch of a profi
 | [The Legend of Zelda: Tears of the Kingdom](../../dm/games/0100F2C0115B6000/README.md) | 60 fps frame step and render scale | enhance | 60 fps and a render scale choice | — |
 | [Xenoblade Chronicles: Definitive Edition](../../dm/games/0100FF500E34A000/README.md) | party follow above 30 fps: arrive speed-cut cap | enhance | party members follow at 60 fps as they do at 30: the console runs it at 30 | — |
 
-### Profile code, the game's own defects: 46 compat
+### Profile code, the game's own defects: 47 compat
 
 Patches of a defect in the game's own code that the console's scheduling or load timing makes rare and another device can lose. No host, translator or rewriter work retires them; their only open work is their binding (a build's offsets to a fingerprint of the game's function). Not repairs: they are not counted toward the repair target.
 
@@ -3006,6 +3015,7 @@ Patches of a defect in the game's own code that the console's scheduling or load
 | [Kirby and the Forgotten Land](../../dm/games/01004D300C5AE000/README.md) | HAL Basil BaseSystem initialization precedes Info setup | the game's own setup race: two jobs of one parallel batch, each reading something the other makes (from nxnative, run there on a Mac; not run here) |
 | [FINAL FANTASY RESONANCE](../../dm/games/0100606026F12000/README.md) | pipeline entry: its shaders are looked up on every use | the engine's own missing order: a shared entry is filled with plain stores and read with plain loads, which the console's cores hide and a phone's can show as a draw with no pixel shader |
 | [Digimon Story Time Stranger](../../dm/games/010062E01FE0C000/README.md) | animation job pool: the wait no longer tidies the job vectors it may empty under running workers (crash at main+0xb7f958 / +0xb7f980, the picture stopping) | the game's pool wait tidies its job vectors holding neither mutex while PoseWorker threads on other cores take and move jobs: the waiting main thread is pinned to core 0 (mask 0x1, with PoseWorker01), PoseWorker00 to core 2 (mask 0x4) and PoseWorker02 runs on any core (mask 0x7), so the tidy and the workers legally overlap on Horizon and no scheduling retires it. AYN Thor A/B, 2026-12-08: with the cut 3/3 boots clean; without it 3/4 stopped (the main thread in the wait at main+0xb7f16c); without it and with the core lock held for good (DM_CORE_PREEMPT=lock, DM_CORE_LOCK_SECS=0) 4/8 stopped the same way (peanuts-docs/reference/threads.md, 'Job vectors emptied by a tidy while workers take from them') |
+| [Mortal Kombat 1](../../dm/games/01006560184E6000/README.md) | uniform buffer pool: its lock is given back after a barrier | the game's own lock, given back with a plain store and no barrier, which the Arm rules let other threads see before what was written under it (found by disassembly; not run here) |
 | [Kirby's Return to Dream Land Deluxe](../../dm/games/01006B601380E000/README.md) | HAL Basil BaseSystem initialization precedes Info setup | the game's own setup race: two jobs of one parallel batch, each reading something the other makes (from nxnative, its place only read there; not run here) |
 | [The Legend of Zelda: Link's Awakening](../../dm/games/01006BB00C6F0000/README.md) | PhysX completion task release | a lifetime race in the game's PhysX completion task: the worker's release destroys the task after the unlock that lets the main thread rebuild it; the workers (cores 1 / 2) and the main thread (mask 0x7) legally overlap on Horizon, so no scheduling retires it (peanuts-docs/reference/threads.md, 'Late PhysX task destructor after the unlock'; dm/tools/check_thread_cuts.py replays the late release to the same null load) |
 | [Cultist Simulator: Initiate Edition](../../dm/games/01006F40119B6000/README.md) | Unity renderer cleanup after culling | the engine's own order: it frees a dropped camera's renderers before it waits for the culling jobs that read them (from nxnative; not run here) |

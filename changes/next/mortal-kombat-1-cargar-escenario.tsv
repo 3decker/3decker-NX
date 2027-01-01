@@ -1,0 +1,9 @@
+games	01006560184E6000
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	460 1919 2922 7200
+es	No debería cerrarse más al cargar un escenario con la versión 1.0.0: dos partes del juego podían quedarse con la misma pieza de memoria y borrarla dos veces. Hay que preparar el juego otra vez. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».
+pt	Não deve mais fechar ao carregar um cenário com a versão 1.0.0: duas partes do jogo podiam ficar com o mesmo pedaço de memória e apagá-lo duas vezes. É preciso preparar o jogo de novo. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».
+en	It should no longer close when a stage loads with version 1.0.0: two parts of the game could end up with the same piece of memory and delete it twice. The game has to be prepared again. We have not tested it on a phone yet: tell us how it goes with «Report this game».
+source	3decker-NX
