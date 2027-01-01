@@ -615,6 +615,134 @@ final class Feedback {
     /** 3DECKER-NX: the same of an engine of before 2.1.3, which named a save's or an SD card's file too */
     private static final String OLD_MISSED = "before the abort: files it asked for that are not there";
 
+    /**
+     * 3DECKER-NX: what a game had in its memory does not go in a report. A crash's registers and the words of its stack are the game's memory: eight letters fit in one (a player's name, what
+     * was typed), and reports are public. In a dump's line a place in a module stays as it is (main+0x12ab), a register's number stays up to 0xffff, and everything else is said by its
+     * kind: null, small, low (under 16 MB), data (as an address of the game's data), code (an address in a library), other. Of the stack only the places in modules stay. Any other line loses the numbers that
+     * read as text. The log on the phone keeps everything. Running it again on its own result changes nothing
+     */
+    static final class NoMemory {
+        private NoMemory() {}
+        private static final long SMALL = 0xFFFF, PLACE = 0x1FFFFFFFL;   // a module is under 512 MB, and four letters are 0x20202020 or more
+        /** The lines that are words of the stack or of an object and nothing else: they do not go */
+        private static final Pattern RAW = Pattern.compile("^(?:.*\\[dm\\])?\\s*(?:(?:[0-9a-f]{1,16}|\\?)\\s+){1,}(?:[0-9a-f]{1,16}|\\?)\\s*$|\\bstack sp\\+0x\\S+:|\\bbytes below sp:|\\bwaited-for object, \\d+ bytes from ");
+        /** An object's words after its first lines: cut there */
+        private static final Pattern BYTES = Pattern.compile("(\\u2192 \\d+ bytes from ).*?( \\(first 8 bytes = [^)]*\\))?:.*");
+        /** A line of memory: no number of it stays, not even a small one (several in a row may spell a word) */
+        private static final Pattern WORDS = Pattern.compile("\\*x\\d+:|\\bnull write, object |\\bfile read: |\\bstack scan |\\bpeek\\b|\\bholds (?:0x[0-9a-f]+ ){2}");
+        private static final Pattern DUMP = Pattern.compile("\\bCRASH\\b|\\bcrash (?:first|thread|again)|\\[dm\\] (?:fault|bt:|fp=|code |null |nvn last|state dump|WATCH|POLL|x\\d)|\\bhost thread 0x|\\[dm\\] thread 0x|\\[dm\\]   0x[0-9a-f]+ |\\bguest stack:"
+                + "|\\b[xX]\\d{1,2}\\s*[=:]\\s*(?:0x)?[0-9a-fA-F]+\\b|\\b(?:x\\d{1,2}|lr|sp|pst)\\s+[0-9a-f]{16}\\b|\\bsvc 0x[0-9a-f]+\\(|\\bfault addr(?:ess)?\\b"
+                + "|\\ba32: (?:guest |Break\\(|the fault |GetInfo\\(|svc |0x| *\\w+\\(0x|the game called |a game thread |stopped )|\\bUNIMPL |\\block word |\\bowner \\S+ word |\\[dm\\] +mutex |\\br\\d{1,2}\\s*[=:]");   // the last: a 32-bit game's
+        private static final Pattern TEXT = Pattern.compile("(\\[dm\\] x\\d+ text: )\".*"), QUOTED = Pattern.compile("(\\[(?:0x)?[0-9a-f]+\\])\"[^\"]*\"?");
+        private static final Pattern SAYS = Pattern.compile("(?i)assert|abort|corrupt|detected|fail|error|invalid|fatal|panic|exception|overflow|out of memory");
+        /** 3DECKER-NX: Unreal's own fatal error, copied from the stack (stack_text.h): where it stopped in the engine's source, and its words of a fault */
+        private static final Pattern FATAL = Pattern.compile("(the game's fatal error: )(.*)"), SOURCE = Pattern.compile("LowLevelFatalError|\\[Line: ?\\d{1,6}\\]|\\[File: ?(?:[^\\]]*[/\\\\])?(Unknown|\\w+\\.(?:cpp|h|inl))\\]");
+        private static final Pattern MAP = Pattern.compile("(\\bfault maps: [> ]*)([0-9a-f]{6,16})-([0-9a-f]{6,16}) ([rwxps-]{4})\\b(?: [0-9a-f]+ \\S+ \\d+)?");
+        private static final Pattern RUN = Pattern.compile("\\b(?:[0-9a-fA-F]{2} ){5,}[0-9a-fA-F]{2}\\b");
+        /** name+0x12 | +0x12= | 0x12 | a bare word of 8 to 16 digits | a long decimal number */
+        private static final Pattern NUMBER = Pattern.compile("([A-Za-z_][\\w.$:~<>-]*)\\+(0x[0-9a-fA-F]+)|(\\+0x[0-9a-fA-F]{1,4}=)|(-?)0x([0-9a-fA-F]+)|(?<![\\w.+-])([0-9a-fA-F]{8,16})(?![\\w.])|(?<![\\w.+-])((?=[a-f]*\\d)[0-9a-f]{1,7})(?![\\w.:%-])");
+        /** Not a pipeline's or a shader's identifier: the app and the driver make them */
+        private static final Pattern HEX = Pattern.compile("(?<!\\bpipeline |\\bshader )(?<!\\w)0x([0-9a-fA-F]{6,16})(?![0-9a-zA-Z])");
+
+        /** One line; null: nothing of it goes */
+        static String line(String l) {
+            if (l.isEmpty() || l.indexOf("x") < 0 && l.indexOf("[dm]") < 0 && l.indexOf("pst ") < 0 && !RUN.matcher(l).find()) return RAW.matcher(l).find() && letters(l) ? null : l;
+            if (RAW.matcher(l).find()) return null;
+            l = RUN.matcher(l).replaceAll("<bytes>");
+            l = BYTES.matcher(l).replaceFirst("$1data$2");
+            Matcher t = TEXT.matcher(l);
+            if (t.find()) {   // the game's own message may name the player: its words of a fault alone
+                return l.substring(0, t.end(1)) + says(l.substring(t.end(1)));
+            }
+            t = FATAL.matcher(l);
+            if (t.find()) {
+                StringBuilder b = new StringBuilder(); String rest = t.group(2);
+                for (Matcher s = SOURCE.matcher(rest); s.find(); ) b.append(s.group(1) != null ? "[File:" + s.group(1) + "]" : s.group()).append(' ');
+                return l.substring(0, t.end(1)) + (b + says(SOURCE.matcher(rest).replaceAll(" "))).trim();
+            }
+            l = QUOTED.matcher(l).replaceAll("$1<text>");
+            Matcher m = MAP.matcher(l);
+            if (m.find()) l = l.substring(0, m.end(1)) + kib(m.group(2), m.group(3)) + " " + m.group(4) + l.substring(m.end());
+            boolean words = WORDS.matcher(l).find(), dump = words || DUMP.matcher(l).find();
+            return dump ? numbers(l, words) : texts(l);
+        }
+
+        /** The same of several lines (a report kept from before, a tombstone's) */
+        static String text(String s) {
+            if (s == null) return null;
+            StringBuilder b = new StringBuilder(); boolean first = true;
+            for (String l : s.split("\n", -1)) { String c = line(l); if (c == null) continue; if (!first) b.append('\n'); b.append(c); first = false; }
+            return b.toString();
+        }
+
+        private static String says(String l) {
+            java.util.Set<String> had = new java.util.LinkedHashSet<>();
+            for (Matcher s = SAYS.matcher(l); s.find(); ) had.add(s.group().toLowerCase(java.util.Locale.ROOT));
+            return String.join(", ", had);
+        }
+
+        private static boolean letters(String l) { return l.trim().length() > 8; }
+
+        private static String kib(String lo, String hi) {
+            try { return ((Long.parseUnsignedLong(hi, 16) - Long.parseUnsignedLong(lo, 16)) >>> 10) + " KiB"; } catch (NumberFormatException e) { return "other"; }
+        }
+
+        private static String numbers(String l, boolean words) {
+            StringBuilder b = new StringBuilder(); int at = 0; Matcher m = NUMBER.matcher(l);
+            while (m.find()) {
+                String s = m.group(), to = s;
+                if (m.group(1) != null) to = value(m.group(2).substring(2)) > PLACE || value(m.group(2).substring(2)) < 0 ? m.group(1) + "+other" : s;
+                else if (m.group(3) != null) to = s;
+                else if (m.group(7) != null) to = !words || !value(l, m.start()) ? s : s.equals("0") ? "null" : "small";   // a small number of an object's words, written without 0x
+                else {
+                    String h = m.group(5) != null ? m.group(5) : m.group(6); long v = value(h);
+                    String before = l.substring(0, m.start());
+                    if (m.group(5) != null && !words && (v >= 0 && v <= SMALL || v >= 0xFFFF0000L && v <= 0xFFFFFFFFL || v < 0 && v >= -0x10000 && h.length() == 16)) to = s;   // a count that went under zero is small too: -1, of 32 or 64 bits
+                    else if (m.group(5) != null && !words && block(v)) to = s;
+                    else if (m.group(5) != null && handle(before, v)) to = s;
+                    else if (m.group(5) == null && before.matches(".*#\\d+ +pc ") && v > 0 && v <= PLACE) to = s;   // a tombstone's frame: a place in its library
+                    else if (before.endsWith("esr ") && v >>> 31 == 1) to = s;   // the processor's own word of a fault: its first byte is no letter
+                    else if (l.startsWith(" (", m.end()) && NUMBER.matcher(l).region(m.end() + 2, l.length()).lookingAt() && !l.startsWith("first", m.end() + 2)) to = "code";
+                    else to = v == 0 ? "null" : v > 0 && v <= SMALL ? "small" : v > 0 && v < 0x1000000 ? "low" : v >= 0x100000000L && v < 0x8000000000L ? "data" : "other";
+                }
+                b.append(l, at, m.start()).append(to); at = m.end();
+            }
+            return b.append(l, at, l.length()).toString();
+        }
+
+        /** A block's size, or the place of its last header when the block came back null (0xffffe0: Unity's allocator in a dozen games): a single bit, or that less 0x20. No text reads so */
+        private static boolean block(long v) { return v > 0 && v <= 0x100000000L && ((v & v - 1) == 0 || (v + 0x20 & v + 0x1F) == 0); }
+
+        /** Whether a number without 0x is one of an object's words, not the line's own (a count, a name's digits) */
+        private static boolean value(String l, int i) { int c = l.indexOf(':', l.indexOf("[dm]") + 4); return c >= 0 && i > c || i > 0 && l.charAt(i - 1) == '='; }
+
+        private static long value(String h) {
+            try { return h.length() > 16 ? Long.MIN_VALUE : Long.parseUnsignedLong(h, 16); } catch (NumberFormatException e) { return Long.MIN_VALUE; }
+        }
+
+        /** A thread's handle, where the engine says one: the engine makes them, and none of them has a letter in its second byte (handle_table.h: 0x1000 to 0x1fff in the low 15 bits) */
+        private static final Pattern OF = Pattern.compile("(?:\\bthread |\\[dm\\]\\s+|\\bowner |\\block word |\\bhandle |\\bhandoff of |\\bwaits for |\\bwaited for |\\bended by |\\bby )$");
+        private static boolean handle(String before, long v) { return v > 0 && v < 0x80000000L && (v & 0x7FFF) >= 0x1000 && (v & 0x7FFF) < 0x2000 && OF.matcher(before).find(); }
+
+        /** Any other line: a number that reads as four letters or more, or as two of 16 bits, is not said */
+        private static String texts(String l) {
+            StringBuilder b = null; int at = 0;
+            for (Matcher m = HEX.matcher(l); m.find(); ) {
+                if (!readable(value(m.group(1)))) continue;
+                if (b == null) b = new StringBuilder();
+                b.append(l, at, m.start()).append("other"); at = m.end();
+            }
+            return b == null ? l : b.append(l, at, l.length()).toString();
+        }
+
+        static boolean readable(long v) {
+            int run = 0, wide = 0;
+            for (int i = 0; i < 8; i++) { int c = (int) (v >>> 8 * i) & 0xFF; run = c >= 0x20 && c < 0x7F ? run + 1 : 0; if (run >= 4) return true; }
+            for (int i = 0; i < 4; i++) { int c = (int) (v >>> 16 * i) & 0xFFFF; wide = c < 0x250 && Character.isLetterOrDigit(c) ? wide + 1 : 0; if (wide >= 2) return true; }
+            return false;
+        }
+    }
+
     private static void clean(String l, StringBuilder out) {
         if (!java.util.Arrays.asList(logKinds.split(" ")).contains("engine2")) l = withoutPieces(l);
         if (l.contains("[vk] pace cost") && !java.util.Arrays.asList(logKinds.split(" ")).contains("copies")) l = UNCHANGED.matcher(l).replaceAll("");
@@ -630,6 +758,7 @@ final class Feedback {
     static String cleanLine(String l, int max, Folders folders) {
         boolean share = folders != null;
         if (!share && (l.contains(GAME_FILES) || l.contains(OLD_MISSED))) return null;   // 3DECKER-NX: the report's missing_files line has them
+        if (!share && (l = NoMemory.line(l)) == null) return null;   // 3DECKER-NX: not in Share log's copy
         Needs n = share ? new Needs(l) : null;   // a report's line: every pattern
         if (!share || n.words) l = who(l);
         if (!share || n.secret) l = secrets(l);   // first: a name may hold anything the patterns below look for
@@ -998,7 +1127,7 @@ final class Feedback {
         for (Map.Entry<String, String> e : m.entrySet()) {
             // a version of four numbers (1.0.26.0) looks like an address on its own (report #1129): scrub knows it by the words before it
             String at = e.getKey().equals("game_version") ? "game_version: " : "";
-            String v = scrub(at + e.getValue(), e.getKey().equals("settings") ? 1200 : 300);
+            String v = scrub(at + (e.getKey().startsWith("crash_") ? NoMemory.text(e.getValue()) : e.getValue()), e.getKey().equals("settings") ? 1200 : 300);
             v = v.startsWith(at) ? v.substring(at.length()) : v;
             if (e.getKey().equals(MISSING)) v = names(missing(String.valueOf(e.getValue())));   // 3DECKER-NX: names of the game's own files: scrub takes any file's name out
             if (!v.isEmpty()) s.append(e.getKey()).append(": ").append(v).append('\n');
