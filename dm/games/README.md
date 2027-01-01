@@ -1276,6 +1276,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [My Time at Sandrock (Asian release)](0100F5101C890000/README.md) | `0100F5101C890000` | v720896 | 16.2.0 | Unity 2021.3.26f1 IL2CPP, Wwise; copy of `0100B63016916000`'s profile, untested here | NVN <!-- PEANUTS: Peanuts-only profile, provisional --> |
 | [Until Then (Japanese release)](0100FA30239FA000/README.md) | `0100FA30239FA000` | v458752 | 19.3.9 | Godot 4, guest Vulkan; copy of `010019C023004000`'s profile, untested here | Vulkan |
 | [Depixtion (another edition)](0100FF1011870000/README.md) | `0100FF1011870000` | 1.5 | 10 | Unity 2019.1.5f1; copy of `0100C9100FAE2000`'s profile, untested here | NVN |
+| [FIFA 19](0100FFA0093E8000/README.md) | `0100FFA0093E8000` | 1.0.6 | 5.3.0 | EA's FIFA engine; our own profile, prepared on a PC, untested on a phone | NVN |
 
 ## Keys
 

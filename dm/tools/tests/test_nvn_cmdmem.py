@@ -42,6 +42,14 @@ class CommandMemory(unittest.TestCase):
         self.assertEqual(c.count('nvn_cmd_last_say(null_from_name);'), 1); self.assertEqual(s.count('\nvoid nvn_cmd_last_say('), 1)
         for k in ('INIT', 'CALLBACK', 'ADD_CMD', 'ADD_CTL', 'BEGIN', 'END', 'IS_REC', 'CMD_USED', 'CMD_FREE', 'CMD_SIZE', 'CTL_USED', 'CTL_FREE', 'CTL_SIZE'): self.assertRegex(s, rf'CMD_LAST\([^;]*CL_{k}\b', k)
 
+    def test_overflow_values(self):
+        """An option row passes only 1: DM_NVN_CMD_OVERFLOW_ALL=1 is the value 2, for the two games whose callback for more memory stops them; the others keep 1"""
+        s = (NVN / 'hle_nvn.c').read_text(encoding='utf-8')
+        self.assertIn('int v = e ? atoi(e) : 0; g_cmd_ovh = v > 1 || (a && atoi(a) > 0) ? 2 : v > 0;', s)
+        have = {k: {g.parent.name for g in (REPO / 'dm/games').glob('*/game.tsv') if f'\nrecommend\tany\toption.{k}=on' in g.read_text(encoding='utf-8')} for k in ('DM_NVN_CMD_OVERFLOW_ALL', 'DM_NVN_CMD_OVERFLOW_HOST')}
+        self.assertEqual(have['DM_NVN_CMD_OVERFLOW_ALL'], {'0100FFA0093E8000', '0100216014472000'})
+        self.assertFalse(have['DM_NVN_CMD_OVERFLOW_ALL'] & have['DM_NVN_CMD_OVERFLOW_HOST']); self.assertIn('010007B010FCC000', have['DM_NVN_CMD_OVERFLOW_HOST'])
+
     def test_control_memory_is_off(self):
         s = (NVN / 'hle_nvn.c').read_text(encoding='utf-8'); self.assertIn('getenv("DM_NVN_CTL_MEM"); g_ctl_mem = e && atoi(e) > 0;', s)
         g = (REPO / 'dm/games/0100FBD013AB6000/game.tsv').read_text(encoding='utf-8')

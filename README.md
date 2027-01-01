@@ -702,6 +702,7 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | My Time at Sandrock (Asian release) | `0100F5101C890000` | Another edition of a game already here (same program as `0100B63016916000`), not tested yet in this app; update v720896 |
 | Until Then (Japanese release) | `0100FA30239FA000` | Another edition of a game already here (same program as `010019C023004000`), not tested yet in this app; update v458752 |
 | Depixtion (another edition) | `0100FF1011870000` | Another edition of a game already here (same program as `0100C9100FAE2000`), not tested yet in this app; update 1.5 |
+| FIFA 19 | `0100FFA0093E8000` | Our own profile, prepared on a PC and not tested yet on a phone; update 1.0.6 (v393216) only |
 
 <a id="games-183-nx"></a>
 Only run on a Mac (Switch 1):
@@ -1618,7 +1619,7 @@ too.
 
 <!-- PEANUTS begin: the Supported games table, written by peanuts/scripts/games_catalog.py from peanuts/games.tsv, peanuts/release-titles.txt and the profiles. Edit peanuts/games.tsv, not this table -->
 
-This table has the 1186 Switch 1 games with a profile in Peanuts Native 0.2.2.1. A profile is how the app prepares a game, not a promise that it works: many of these games are untested. The [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) has what players report of each game. The count of Switch 1 profiles is 22 higher than this table's, because 22 of them are for another program of a game listed here. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
+This table has the 1187 Switch 1 games with a profile in Peanuts Native 0.2.2.1. A profile is how the app prepares a game, not a promise that it works: many of these games are untested. The [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) has what players report of each game. The count of Switch 1 profiles is 22 higher than this table's, because 22 of them are for another program of a game listed here. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
 
 | Game | Title ID | Game update | Companion | Brought by |
 |---|---|---|---|---|
@@ -1950,6 +1951,7 @@ This table has the 1186 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Fe | `0100D2600736A000` | 1.0.0 | No |  |
 | FEZ | `01008D900B984000` | 1.0.2 | No |  |
 | FIFA 18 | `0100F7B002340000` | 1.0.0 | No |  |
+| FIFA 19 | `0100FFA0093E8000` | 1.0.6 | No |  |
 | FIFA 21 Legacy Edition | `01000A001171A000` | 1.0.7 | No |  |
 | FIFA 22 Legacy Edition | `0100216014472000` | 1.0.5 | No |  |
 | FIFA 23 Legacy Edition | `01001C8016B4E000` | 1.0.0, 1.0.3 | No |  |

@@ -6688,6 +6688,8 @@ There is no quick save yet.	Il n'y a pas encore de sauvegarde rapide.
 Save states are off: turn them on in this emulator's settings.	Les états sauvegardés sont désactivés : activez-les dans les réglages de cet émulateur.
 Host command overflow	Débordement des commandes vers l'hôte
 Keeps static command slots in host memory when they outgrow their buffer instead of jumping into a per-frame ring. Restart the game to apply.	Garde les emplacements de commandes statiques dans la mémoire hôte quand ils dépassent leur tampon, au lieu de sauter dans un anneau par image. Redémarrez le jeu pour l'appliquer.
+Extra command memory	Mémoire supplémentaire pour le dessin
+Lends the game memory when a frame needs more drawing commands than it set aside, instead of letting it close. Restart the game to apply.	Prête de la mémoire au jeu quand une image demande plus de commandes de dessin qu'il n'en avait prévu, pour qu'il ne se ferme pas. Redémarrez le jeu pour l'appliquer.
 Skip cutscenes	Passer les cinématiques
 Skip every cutscene video, intro and story, straight to its level. The story continues at each cutscene's end	Passe toutes les cinématiques, intro et histoire, directement au niveau. L'histoire continue à la fin de chaque cinématique
 Force 1080p	Forcer le 1080p

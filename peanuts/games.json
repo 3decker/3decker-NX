@@ -1188,7 +1188,8 @@
     "0100F10009870000",
     "0100F5101C890000",
     "0100FA30239FA000",
-    "0100FF1011870000"
+    "0100FF1011870000",
+    "0100FFA0093E8000"
   ],
   "games": [
     {
@@ -7999,6 +8000,26 @@
       "aka": [],
       "profile": "dm/games/0100F7B002340000/game.tsv",
       "note": "dm/games/0100F7B002340000/README.md"
+    },
+    {
+      "title_id": "0100FFA0093E8000",
+      "name": "FIFA 19",
+      "profile_name": "FIFA 19",
+      "builds": [
+        {
+          "version": "v393216",
+          "number": 393216,
+          "display": "1.0.6"
+        }
+      ],
+      "readme_update": "1.0.6",
+      "package": "v393216",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100FFA0093E8000/game.tsv",
+      "note": "dm/games/0100FFA0093E8000/README.md"
     },
     {
       "title_id": "01000A001171A000",

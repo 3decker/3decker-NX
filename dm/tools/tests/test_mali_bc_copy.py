@@ -270,11 +270,11 @@ class MaliBcCopy(unittest.TestCase):
                 print(p.stdout.strip())
 
     def test_which_games_have_it(self):
-        """off by default; the app turns it on in the games whose reports show the waits, before the player's own lines"""
+        """off by default; the app turns it on in the games whose reports show the waits, and in FIFA 19, whose compressor programs are FIFA 23's, before the player's own lines"""
         self.assertIn('VKA_ENV("DM_VK_MALI_BC_COPY_GPU", 0)', (MALI / 'vka_exec.c').read_text(encoding='utf-8'))
         java = (ROOT / 'android/app/src/main/java/dev/nxnative/android/GameActivity.java').read_text(encoding='utf-8')
         games = [i for l in cut(java, 'static List<String> maliDefaults(', 'default: return').splitlines() if 'DM_VK_MALI_BC_COPY_GPU=1' in l for i in re.findall(r'case "([0-9A-F]{16})"', l)]
-        self.assertEqual(sorted(games), ['01001C8016B4E000', '0100C49025D3E000', '0100F7B002340000'])
+        self.assertEqual(sorted(games), ['01001C8016B4E000', '0100C49025D3E000', '0100F7B002340000', '0100FFA0093E8000'])
 
 
 if __name__ == '__main__':

@@ -5170,6 +5170,10 @@
    "console": "Switch 1",
    "name": "Nonograms Prophecy"
   },
+  "0100FFA0093E8000": {
+   "console": "Switch 1",
+   "name": "FIFA 19"
+  },
   "0400000000010000": {
    "console": "Switch 2",
    "name": "Super Mario Odyssey - Nintendo Switch 2 Edition"
@@ -5441,6 +5445,24 @@
  },
  "entries": [
   {
+   "id": "2.1.7-perfil-fifa-19",
+   "version": "2.1.7",
+   "date": "-",
+   "games": [
+    "0100FFA0093E8000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.6 (v393216). Lo hemos preparado entero en una PC y no falta ningún shader, pero todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.6 (v393216). Nós o preparamos por inteiro em um PC e não falta nenhum shader, mas ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the update 1.0.6 (v393216). We prepared it from beginning to end on a PC and no shader is missing, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
    "id": "2.1.7-ocarina-lista-reescrita",
    "version": "2.1.7",
    "date": "-",
@@ -5463,6 +5485,24 @@
     6724,
     6118
    ]
+  },
+  {
+   "id": "2.1.7-fifa-22-memoria-de-comandos",
+   "version": "2.1.7",
+   "date": "-",
+   "games": [
+    "0100216014472000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Se evita un cierre que podía ocurrir cuando un cuadro necesita más órdenes de dibujo de las que el juego reserva. Nadie nos lo ha reportado y solo lo hemos comprobado en una PC.",
+    "pt": "Evita-se um fechamento que podia ocorrer quando um quadro precisa de mais comandos de desenho do que o jogo reserva. Ninguém nos relatou isso e só o verificamos em um PC.",
+    "en": "It avoids a crash that could happen when a frame needs more drawing commands than the game sets aside. Nobody has reported it, and we have only checked this on a PC."
+   }
   },
   {
    "id": "2.1.7-fifa-21-iluminacion",

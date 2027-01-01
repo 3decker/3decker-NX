@@ -6688,6 +6688,8 @@ There is no quick save yet.	ยังไม่มีเซฟด่วน
 Save states are off: turn them on in this emulator's settings.	เซฟสเตตปิดอยู่: เปิดในการตั้งค่าของอีมูเลเตอร์นี้
 Host command overflow	บัฟเฟอร์คำสั่งโฮสต์ล้น
 Keeps static command slots in host memory when they outgrow their buffer instead of jumping into a per-frame ring. Restart the game to apply.	เก็บช่องคำสั่งคงที่ในหน่วยความจำโฮสต์เมื่อโตเกินบัฟเฟอร์ แทนการกระโดดเข้า ring ต่อเฟรม รีสตาร์ตเกมเพื่อให้มีผล
+Extra command memory	หน่วยความจำคำสั่งเพิ่มเติม
+Lends the game memory when a frame needs more drawing commands than it set aside, instead of letting it close. Restart the game to apply.	ให้เกมยืมหน่วยความจำเมื่อเฟรมหนึ่งต้องใช้คำสั่งวาดมากกว่าที่เกมเตรียมไว้ เพื่อไม่ให้เกมปิดตัว เริ่มเกมใหม่เพื่อใช้งาน
 Skip cutscenes	ข้ามคัตซีน
 Skip every cutscene video, intro and story, straight to its level. The story continues at each cutscene's end	ข้ามวิดีโอคัตซีน อินโทร และเนื้อเรื่องทั้งหมด ตรงไปยังด่าน เนื้อเรื่องทำต่อที่ตอนจบของแต่ละคัตซีน
 Force 1080p	บังคับ 1080p
