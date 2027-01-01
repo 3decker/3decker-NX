@@ -117,6 +117,39 @@ class Line(unittest.TestCase):
         for at, upd, yes in ((now - day, 0, 'true'), (now - 8 * day, 0, 'false'), (now - day, now - 3600_000, 'false'), (now + 1, 0, 'false')): self.assertEqual(self.java('recent', at, now, upd), yes)
 
 
+@unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
+class CrashAndroid(Line):
+    """crash_android, of a game's crash: the numbers, and words of ours for what Android's description is known to say"""
+    for _n in [n for n in dir(Line) if n.startswith('test_')]: locals()[_n] = None   # only its own
+
+    def said(self, v):
+        r = re.search(r'^crash_android: (.*)$', self.java('android', v).split('\n--\n')[0], re.M)
+        return r and r[1]
+
+    def test_the_description_is_never_said(self):
+        own = 'AnaSecreta com.otra.app /storage/emulated/0/Mis Juegos/x.nsp ana@correo.es deviceId=5 x=120'
+        for d, want in (('', ''), (own, ''), ('crash', ''), ('crash|J:0', ''), ('[lmkd subreason] ' + own, ', low memory killer'), ('[OOM KILL] oom ' + own, ', out of memory kill'), ('oom_kill', ', out of memory kill'),
+                        ('umms1_normal_mem_pressure', ', memory pressure'), ('umms_pressure', ', memory pressure'), ('MemoryLimiter:AnonSwap', ', memory limiter'), ('[Swipe-up clean] manual_swipUpClean', ', swiped away'),
+                        ('SwipeUpClean', ', swiped away'), ('OneKeyClean', ', cleaned by the phone'), ('[UNKNOWN] o-kill(40)', ', o-kill'), ('[TOO MANY EMPTY PROCS] too many empty', ', too many empty processes'),
+                        (f'user request after error: Input dispatching timed out (e875c2b {own} is not responding. Waited 5001ms for MotionEvent(action=DOWN, x=120)).', ', input timed out at a touch'),
+                        (f'Input dispatching timed out ({own} is not responding. Waited 5001ms for FocusEvent(hasFocus=false)).', ', input timed out at a focus change'),
+                        ('Input dispatching timed out (Application does not have a focused window)', ', input timed out, no focused window'),
+                        (f'Input dispatching timed out ({own}). Buffer processing is stuck due to an unsignaled fence', ', input timed out, the picture waits for the GPU'), ('Input dispatching timed out ' + own, ', input timed out')):
+            for bg in '', ', in the background':
+                line = f'reason 13, status 0{bg}'
+                self.assertEqual(self.said(line + (', ' + d if d else '')), line + want, d)
+                self.assertEqual(self.said(line + want), line + want)   # its own words again: the same
+
+    def test_only_the_form_of_the_line(self):
+        self.assertEqual(self.said('reason -1, status 139'), 'reason -1, status 139')
+        for bad in ('AnaSecreta', 'reason 5', 'reason Ana, status 0', 'AnaSecreta reason 5, status 11', 'reason 5, status 11 AnaSecreta'): self.assertIsNone(self.said(bad), bad)
+
+    def test_the_crash_groups_read_it(self):
+        """tools/reports/group_crashes.py looks at the two numbers"""
+        s = (REPO / 'tools/reports/group_crashes.py').read_text(encoding='utf-8')
+        self.assertIn('code = r.split(",")[0].replace("reason ", "")', s); self.assertIn(r'st = re.search(r"status (\d+)", r)', s)
+
+
 class Told(unittest.TestCase):
     def test_where_it_is_asked(self):
         w = (J / 'ExitWatch.java').read_text(encoding='utf-8')

@@ -1256,6 +1256,23 @@ final class Feedback {
         return line;
     }
 
+    /** 3DECKER-NX: a crash's crash_android line, from either engine's notice: the reason's and the status's numbers, and what Android's or the phone's description is known to say, in
+     *  words of ours. The description itself is free text (another app's name, a path, a touch's place) and is never sent */
+    private static final Pattern ANDROID_END = Pattern.compile("^reason (-?\\d{1,3}), status (-?\\d{1,5})(, in the background)?(?:, (.*))?$", Pattern.DOTALL);
+    private static final String[][] SAYS_END = {   // a part of the description in small letters, and what is said of it: the first one found
+            {"lmkd", "low memory killer"}, {"memorylimiter", "memory limiter"}, {"oom", "out of memory kill"}, {"mem_pressure", "memory pressure"}, {"umms_pressure", "memory pressure"},
+            {"swipeupclean", "swiped away"}, {"swipupclean", "swiped away"}, {"swipe-up clean", "swiped away"}, {"onekeyclean", "cleaned by the phone"}, {"o-kill", "o-kill"}, {"too many empty", "too many empty processes"},
+            {"unsignaled fence", "input timed out, the picture waits for the GPU"}, {"does not have a focused window", "input timed out, no focused window"}, {"for focusevent", "input timed out at a focus change"},
+            {"for motionevent", "input timed out at a touch"}, {"for keyevent", "input timed out at a button"}, {"input dispatching timed out", "input timed out"}};
+
+    static String crashAndroid(String line) {
+        Matcher m = ANDROID_END.matcher(line == null ? "" : line.trim());
+        if (!m.find()) return "";
+        String d = m.group(4) == null ? "" : m.group(4).toLowerCase(java.util.Locale.ROOT), said = "";
+        for (String[] s : SAYS_END) if (d.contains(s[0]) || d.equalsIgnoreCase(s[1])) { said = ", " + s[1]; break; }   // (its own words again: the same)
+        return "reason " + m.group(1) + ", status " + m.group(2) + (m.group(3) == null ? "" : m.group(3)) + said;
+    }
+
     /** A report without these lines, nor why the app itself stopped (AppStop): the player left the log out */
     static String withoutLog(String report) {
         StringBuilder b = new StringBuilder();
@@ -1280,6 +1297,7 @@ final class Feedback {
             if (e.getKey().equals(MISSING)) v = names(missing(String.valueOf(e.getValue())));   // 3DECKER-NX: names of the game's own files: scrub takes any file's name out
             if (FROM_LOG.contains(e.getKey())) v = known(e.getKey(), e.getValue());
             if (e.getKey().equals(APP_STOPPED)) v = appStop(e.getValue());
+            if (e.getKey().equals("crash_android")) v = crashAndroid(e.getValue());
             if (!v.isEmpty()) s.append(e.getKey()).append(": ").append(v).append('\n');
         }
         return s.toString().trim();

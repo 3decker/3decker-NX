@@ -5549,6 +5549,23 @@
    "area": "app"
   },
   {
+   "id": "2.1.7-reporte-sin-texto-de-android",
+   "version": "2.1.7",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El reporte de un juego que se cerró ya no lleva el texto que escribe Android. Lleva el número del motivo y, si lo conocemos, el motivo con palabras de la app.",
+    "pt": "O relatório de um jogo que fechou não leva mais o texto que o Android escreve. Leva o número do motivo e, se o conhecemos, o motivo com palavras do app.",
+    "en": "The report of a game that closed no longer carries the text Android writes. It carries the reason's number and, when we know it, the reason in the app's own words."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.7-reporte-que-hace-con-el-amiibo",
    "version": "2.1.7",
    "date": "-",
