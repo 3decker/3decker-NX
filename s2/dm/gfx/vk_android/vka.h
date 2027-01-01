@@ -1089,6 +1089,7 @@ void vka_clear_outside(const vka_pclear *c);         // the clear on the image, 
 int vka_rp_clear(const p_set_rt *rt, int has_rt, const vka_dstate *d, const vka_pclear *c);
 void vka_draw(vka_dstate *d, const p_set_rt *rt, int has_rt, const p_scissor *sc, int has_sc, const p_draw *dw, const p_draw_idx *di);
 void vka_dispatch(vka_dstate *d, const p_dispatch *dp);
+void vka_list_damage(const void *p);   // 3DECKER-NX: vka_worker.c, once: why the list at p was recorded over before the replay had read it
 void vka_dispatch_op(vka_dstate *d, const p_dispatch *dp, int cond);   // 3DECKER-NX: the record, counted when it does not run (vka_dispmiss.h)
 void vka_draw_cond(void);   // 3DECKER-NX
 // Whether the game is a Switch 2 one (NVN2: its compute reads the group counts at c0 + DMSH_C0_DISPATCH_NVN2): dm_sdk_ounce() unless set (the replayer sets it from the capture)

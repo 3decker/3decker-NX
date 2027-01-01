@@ -4401,7 +4401,7 @@ static int exec(const uint8_t *p, int depth) {   // 1: parked at a wait (g_pk ho
         if (g_cb && vka_hung()) abandon_recording();
         op_hdr h; memcpy(&h, p, sizeof h);
         const void *a = p + 8;
-        if (h.op != OP_END && vka_rec_bad(h.op, h.size, OP_COUNT_)) { VRED_ONCE("replay: %p in a command list (%d calls deep) is not a record (op %#x, size %#x): the list ends there", (const void *)p, depth, h.op, h.size); return 0; }
+        if (h.op != OP_END && vka_rec_bad(h.op, h.size, OP_COUNT_)) { VRED_ONCE("replay: %p in a command list (%d calls deep) is not a record (op %#x, size %#x): the list ends there", (const void *)p, depth, h.op, h.size); vka_list_damage(p); return 0; }
         if (__builtin_expect(vka_split_on, 0)) vka_split_to(split_part(h.op, a, h.size));
         if (unseen_op(h.op, a)) { p += h.size; continue; }
         if (h.op == OP_DRAW || h.op == OP_DRAW_IDX) {

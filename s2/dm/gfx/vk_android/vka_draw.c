@@ -7,6 +7,7 @@
 #if defined(__ANDROID__)
 #include "vka_share.h"
 #include "vka.h"
+#include "vka_recsnap.h"   // 3DECKER-NX
 #include "vka_short.h"   // 3DECKER-NX
 #include "vka_split.h"
 #include "vka_spvpatch.h"
@@ -6712,7 +6713,7 @@ void vka_dispatch(vka_dstate *d, const p_dispatch *dp) {
     VkBuffer ib = VK_NULL_HANDLE; VkDeviceSize io = 0;
     g_vdm_why = VKDM_ARGS;
     int args = dp->ind ? single_indirect(dp->ind, 12, &ib, &io) : 0;
-    if (dp->ind && !args) GEO_SKIP(4, "indirect dispatch arguments at %#llx are not in placed guest RAM: skipped", (unsigned long long)dp->ind);
+    if (dp->ind && (!args || !ib)) GEO_SKIP(4, "indirect dispatch arguments at %#llx are not in placed guest RAM: skipped", (unsigned long long)dp->ind);
     uint32_t sb = spill_bytes(sh[5]); uint64_t ns = 0;   // shared memory in the spill buffer: the slices this dispatch binds (spill_buf)
     if (sb) {
         g_vdm_why = VKDM_SPILL;
@@ -6990,11 +6991,14 @@ void vka_dispatch(vka_dstate *d, const p_dispatch *dp) {
 }
 // 3DECKER-NX: one OP_DISPATCH record: run, or counted with what stopped it (vka_dispmiss.h). cond: a render condition leaves it out. The key of one stopped before its shader was
 // found is the one nvnProgramSetShaders made, never hashed here (the code may not be written yet)
-void vka_dispatch_op(vka_dstate *d, const p_dispatch *dp, int cond) {
+// The record is taken once (vka_recsnap.h): the game can record over it while the dispatch waits for its pipeline
+void vka_dispatch_op(vka_dstate *d, const p_dispatch *rec, int cond) {
+    p_dispatch taken; vka_rec_take(&taken, rec, sizeof taken); const p_dispatch *dp = &taken;
     g_vdm_key = 0; g_vdm_why = cond ? VKDM_COND : VKDM_NOCB;
     if (!cond && g_cb) vka_dispatch(d, dp);
     if (g_vdm_why != VKDM_RAN && !g_vdm_key) { uint8_t md[6][8]; if (d->cprog && (nvn_prog_keys_ready(d->cprog, md) & 1)) g_vdm_key = vka_shlib_key(md[0]); }   // (a look by its address: the program may be gone)
     vkdm_op(&g_vdm, g_vdm_why, g_vdm_key, dp->caller);
+    if (__builtin_expect(vka_rec_changed(&taken, rec, sizeof taken), 0)) { VRED_ONCE("replay: the dispatch record at %p changed while it was replayed: the game recorded over a list still in use", (const void *)rec); vka_list_damage(rec); }
 }
 void vka_draw_cond(void) { vkdm_inc(&g_vdm.cond_draws); }   // 3DECKER-NX: a draw a render condition left out
 void vka_draw_stats(uint64_t *draws, uint64_t *skipped, uint64_t *dispatches, uint64_t *pipelines) {

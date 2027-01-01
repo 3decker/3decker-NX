@@ -24,6 +24,8 @@ HEAD = r'''
 #include <stdlib.h>
 #include <string.h>
 #include "vka_dispmiss.h"
+#include "vka_recsnap.h"
+#define vka_list_damage(p) ((void)0)
 enum { NOTHING, NOCB, OFF, COND, NOLIB, MISSING, REFUSED, NOSHADER, LAYOUT, PENDING, PIPE, ARGS, SPILL, WALK, BIND, UPSCALER, NDVE, SWITCH, RETYPE, HUNG };
 static int T;   // what goes wrong with this dispatch
 enum { VKA_NSTAGE = 8, VKA_BAD_MISSING = 1 << VKA_NSTAGE, VKS_SHADER = 0, VKS_PIPELINE, VKS_GUESTMEM, VKS_MISSING, UNP_INDIRECT = 0, DMSH_C0_DISPATCH = 0, DMSH_C0_DISPATCH_NVN2 = 4, OP_DISPATCH = 1, OP_DRAW_TEX,

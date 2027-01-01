@@ -21,6 +21,7 @@
 #include "vka.h"
 #include "vka_qsched.h"
 #include "vka_cmdhandle.h"
+#include "../nvn/nvn_grantlog.h"
 #include "vka_grow.h"
 #include "vka_staging.h"
 #include "../nvn/nvn_mtl.h"
@@ -334,15 +335,15 @@ void vka_qtrace(int kind, uint64_t q, uint64_t fence, uint64_t x, uint32_t a, ui
     pthread_mutex_unlock(&g_qtmu);
 }
 static const char *qt_op(uint32_t mode) { return mode ? ">=" : "=="; }
-void vka_qtrace_dump(void) {
+static void qtrace_print(const char *why, uint64_t most) {   // the last `most` events
     if (!vka_qtrace_on()) return;
     pthread_mutex_lock(&g_qtmu);
-    uint64_t n = g_qti < g_qtn ? g_qti : g_qtn, i0 = g_qti - n, now = wns();
+    uint64_t n = g_qti < g_qtn ? g_qti : g_qtn; if (n > most) n = most; uint64_t i0 = g_qti - n, now = wns();
     qt_t *c = malloc((size_t)(n ? n : 1) * sizeof *c);
     if (c) for (uint64_t i = 0; i < n; i++) c[i] = g_qt[(i0 + i) % g_qtn];
     pthread_mutex_unlock(&g_qtmu);
     if (!c) return;
-    VRED("GPU hang: the last %llu events of the GPU-wait trace (DM_VK_QS_TRACE), oldest first; times are before this line", (unsigned long long)n);
+    VRED("%s: the last %llu events of the GPU-wait trace (DM_VK_QS_TRACE), oldest first; times are before this line", why, (unsigned long long)n);
     static const char *const src[] = {"?", "a signal queued this frame", "a signal queued in an earlier frame", "memory"};
     for (uint64_t i = 0; i < n; i++) {
         const qt_t *e = &c[i]; double ms = now > e->t ? (now - e->t) / 1e6 : 0;
@@ -363,7 +364,7 @@ void vka_qtrace_dump(void) {
         case QT_PART: VLOG("qtrace -%.2f ms: submission %llu: part %u handed to the queue (a part split)", ms, f, e->a); break;
         case QT_LAND: VLOG("qtrace -%.2f ms: completion: event %p %s %u written, now %u (GPU done past %llu)", ms, (const void *)e->w, e->a ? "ADD" : "WRITE", e->b, e->c, f); break;
         case QT_PRESENT: VLOG("qtrace -%.2f ms: present %llu", ms, x); break;
-        case QT_CPU_WAIT: if (e->a) VLOG("qtrace -%.2f ms: a CPU thread blocks on fence %llu", ms, f); else VLOG("qtrace -%.2f ms: a CPU thread's fence wait ended", ms); break;
+        case QT_CPU_WAIT: if (e->a == 2) VLOG("qtrace -%.2f ms: a CPU thread gave up on fence %llu: its limit of %.1f ms ran out", ms, f, x / 1e6); else if (e->a) VLOG("qtrace -%.2f ms: a CPU thread blocks on fence %llu", ms, f); else VLOG("qtrace -%.2f ms: a CPU thread's fence wait ended", ms); break;
         case QT_SLOT: VLOG("qtrace -%.2f ms: pool table slot %u of binding %u now holds view %p instead of %p (written at %s)", ms, e->b, e->a, (const void *)e->w, (const void *)(uintptr_t)e->x,
                            e->q == 1 ? "a binding" : "a submission's start"); break;
         case QT_SUBMIT_ERR: VLOG("qtrace -%.2f ms: submission %llu: a submit returned %d", ms, f, (int)e->a); break;
@@ -375,6 +376,22 @@ void vka_qtrace_dump(void) {
         }
     }
     free(c);
+}
+void vka_qtrace_dump(void) { qtrace_print("GPU hang", UINT64_MAX); }
+// 3DECKER-NX: the replay found a list at p recorded over while it still had to read it (Ocarina of Time, reports 7877 and 6724). Once a run, what tells why: which submission reads it, when
+// the game gave that memory to a command buffer again, what had ended by then, and the scheduler's last events (each fence the game waited for, the parks, the commits)
+extern nvn_grantlog nvn_grants;
+void vka_list_damage(const void *p) {
+    static _Atomic int once; if (atomic_exchange(&once, 1)) return;
+    const qs_sub *s = g_qs.cur; uint64_t now = wns(), seen; const nvn_grant *g = nvn_grant_find(&nvn_grants, (uint64_t)(uintptr_t)p, 0, &seen);
+    VRED("list recorded over at %p: read by submission %llu of queue %llu (made in frame %llu%s); the GPU has ended up to %llu, %llu reserved, game frame %llu", p,
+         (unsigned long long)atomic_load(&vka_recording_fence), (unsigned long long)(s ? s->serial : 0), (unsigned long long)(s ? s->frame : 0), !s ? ", no scheduler" : s->resumed ? ", it was parked" : s->t_park ? ", it was parked whole" : "",
+         (unsigned long long)vka_done(), (unsigned long long)vka_fence_last(), (unsigned long long)vka_frame());
+    if (!g) VRED("list recorded over: none of the last %llu pieces of command memory the game gave out covers it", (unsigned long long)seen);
+    for (int k = 0; g && k < 3; g = nvn_grant_find(&nvn_grants, (uint64_t)(uintptr_t)p, ++k, &seen))
+        VRED("list recorded over: the game gave %#llx-%#llx to a command buffer %.2f ms ago, in frame %llu, after reserving submission %llu", (unsigned long long)g->lo, (unsigned long long)g->hi,
+             (now - g->ns) / 1e6, (unsigned long long)g->frame, (unsigned long long)g->fence);
+    qtrace_print("list recorded over", 64);
 }
 // A park, a release, a wait that held at once: what the replay sees and from where (a queued signal: by which submission; 0 = the word in memory)
 static void qt_wait(int kind, const qs_sub *s, const volatile uint32_t *w, uint32_t mode, uint32_t value, uint32_t a) {
