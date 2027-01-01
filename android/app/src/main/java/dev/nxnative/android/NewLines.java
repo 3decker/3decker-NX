@@ -891,6 +891,7 @@ final class NewLines {
         "a part ends early",
         "a part has more than the steps use",
         "a part of %s bytes, %s left",
+        "a rewriter worker could not start: %s",
         "a row without its keys",
         "a step from outside the app",
         "a step of %s bytes at",
