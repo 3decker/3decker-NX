@@ -5729,6 +5729,25 @@
    "area": "consolas"
   },
   {
+   "id": "2.1.8-nombres-sin-paginas-web",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Al pedir un juego o enviar un reporte, el nombre ya no lleva la dirección de una página web que venga en el nombre de tu archivo. Si el juego está en nuestra lista, se usa el nombre de la lista. Lo demás que se envía no cambia.",
+    "pt": "Ao pedir um jogo ou enviar um relatório, o nome não leva mais o endereço de um site que venha no nome do seu arquivo. Se o jogo está na nossa lista, é usado o nome da lista. O resto do que é enviado não muda.",
+    "en": "When you ask for a game or send a report, the name no longer carries a web site's address that came in your file's name. If the game is in our list, the list's name is used. Nothing else of what is sent changes."
+   },
+   "area": "reportes"
+  },
+  {
    "id": "2.1.8-memoria-texturas-mali",
    "version": "2.1.8",
    "date": "-",

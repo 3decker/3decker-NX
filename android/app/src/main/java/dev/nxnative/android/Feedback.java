@@ -1374,6 +1374,7 @@ final class Feedback {
             String v = scrub(at + (e.getKey().startsWith("crash_") ? NoMemory.text(amiibo(e.getValue())) : e.getValue()), e.getKey().equals("settings") ? 1200 : 300);
             v = v.startsWith(at) ? v.substring(at.length()) : v;
             if (e.getKey().equals(MISSING)) v = names(missing(String.valueOf(e.getValue())));   // 3DECKER-NX: names of the game's own files: scrub takes any file's name out
+            if (e.getKey().equals("game")) v = scrub(siteTags(e.getValue()), 300);   // 3DECKER-NX
             if (FROM_LOG.contains(e.getKey())) v = known(e.getKey(), e.getValue());
             if (e.getKey().equals(APP_STOPPED)) v = appStop(e.getValue());
             if (e.getKey().equals("crash_android")) v = crashAndroid(e.getValue());
@@ -1382,9 +1383,35 @@ final class Feedback {
         return s.toString().trim();
     }
 
+    // 3DECKER-NX: a game's name that comes from the player's file may name the web site the file is from ("Some Game [example.com]"). That never goes in a report or a request.
+    // Endings of a bare address: only the ones that are no word of a title, as Gear.Club Unlimited 2 and ESP Ra.De. are games; in brackets or after www. any usual one
+    private static final String SITE_ENDS = "com|net|org|xyz|biz|info|icu|ws|cc", SITE_ANY = SITE_ENDS + "|co|io|me|to|tv|site|online|club|top|app|pro|link|store|live|fun|vip|dev|space|website|ru|br|mx|es|pt|eu|in|us|uk|fr|de|it|pl|cn|jp|kr|id|vn|th";
+    private static final String SITE_REST = "(?:\\.[a-z]{2})?(?![A-Za-z0-9])(?:/[^\\s()\\[\\]{}]*)?";
+    private static final Pattern SITE_IN_BRACKETS = Pattern.compile("(?i)[(\\[{\u3010\uFF08\u300C][^()\\[\\]{}\u3010\u3011\uFF08\uFF09\u300C\u300D]*?(?<![a-z0-9.])(?:[a-z0-9-]+\\.){0,3}(?=[a-z0-9-]*[a-z])[a-z0-9-]{3,}\\.(?:" + SITE_ANY + ")" + SITE_REST
+            + "[^()\\[\\]{}\u3010\u3011\uFF08\uFF09\u300C\u300D]*[)\\]}\u3011\uFF09\u300D]");
+    private static final Pattern SITE_WWW = Pattern.compile("(?i)(?<![a-z0-9])(?:https?:/{0,2}(?:www\\d?\\.)?|www\\d?\\.)(?:[a-z0-9-]+\\.){1,3}(?:" + SITE_ANY + ")" + SITE_REST);
+    private static final Pattern SITE_BARE = Pattern.compile("(?i)(?:\\.|(?<![a-z0-9-]))(-*)((?=[a-z0-9-]*[a-z])[a-z0-9-]{2,}[a-z0-9])\\.(?:" + SITE_ENDS + ")" + SITE_REST + "-*");
+
+    /** A name without the web sites it names; the same text when it names none. "Game" when nothing else is in it */
+    static String siteTags(String name) {
+        if (name == null || name.indexOf('.') < 0) return name;
+        String s = SITE_WWW.matcher(SITE_IN_BRACKETS.matcher(name).replaceAll(" ")).replaceAll(" ");
+        Matcher m = SITE_BARE.matcher(s);
+        StringBuffer b = new StringBuffer();
+        while (m.find()) {   // "Some Game-example.com": only the part after the last hyphen is the site's, when the rest may be the game's (a capital, or nothing else in the name)
+            String host = m.group(2), around = s.substring(0, m.start()) + s.substring(m.end()); int cut = host.lastIndexOf('-');
+            boolean whole = cut < 0 || host.equals(host.toLowerCase(java.util.Locale.ROOT)) && around.replaceAll("\\(?0[14]00[0-9A-Fa-f]{12}\\)?", "").matches("(?s).*\\p{L}.*");
+            m.appendReplacement(b, Matcher.quoteReplacement(whole ? " " : host.substring(0, cut) + " "));
+        }
+        s = m.appendTail(b).toString();
+        if (s.equals(name)) return name;
+        s = s.replaceAll("[(\\[{]\\s*[)\\]}]", " ").replaceAll("\\s+", " ").replaceAll("^[\\s\\-\u2013\u2014_~|+\u00B7.,:@]+|[\\s\\-\u2013\u2014_~|+\u00B7,:@]+$", "");
+        return s.isEmpty() ? "Game" : s.startsWith("(0") ? "Game " + s : s;
+    }
+
     /** "[Performance] Super Mario Galaxy 2 · Adreno 750 · Turnip (27.0.0) · ★★★★" */
     static String title(Kind k, String game, String gpu, String driver, int rating) {
-        StringBuilder t = new StringBuilder("[").append(k.word).append("] ").append(scrub(game, 80));
+        StringBuilder t = new StringBuilder("[").append(k.word).append("] ").append(scrub(siteTags(game), 80));
         if (gpu != null && !gpu.isEmpty()) t.append(" · ").append(scrub(gpu, 40));
         t.append(" · ").append(driver == null || driver.isEmpty() ? "System driver" : scrub(driver, 50));
         if (rating >= 1 && rating <= 5) t.append(" · ").append(stars(rating));

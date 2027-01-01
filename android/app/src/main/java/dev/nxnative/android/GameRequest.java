@@ -11,7 +11,7 @@ import java.util.regex.Pattern;
  * no profile yet (Switch 1, or Switch 2) is kept on the phone as a "Not supported yet" card (GameRequestUi, All consoles); its request goes with no account to
  * the reports Worker's /request (tools/reports/worker/request.js), which keeps one issue per title ID (label pedido-juego) and counts the players who asked.
  * What is sent: the game's name (its file's name without the extension and without any [...] tag), title ID, version, console, the app's version, the phone's
- * model and its GPU; never a path, a document address, a file name with its tags, or anything read from the game.
+ * model and its GPU; never a path, a document address or a file name with its tags. The name is the one in the app's list of games, or a .nup's own, before the file's (named).
  * The cards: one line each, tab-separated (title ID, console, name, version, file, added, requested), in the app's settings only; the file is the path or the
  * document address the app was given, so the card can be added again when a profile ships (never sent).
  */
@@ -34,14 +34,25 @@ final class GameRequest {
         boolean requested;   // sent from this phone already (the button then says so; the Worker counts a phone once anyway)
 
         Entry(String titleId, String console, String name, String version, String file, long added, boolean requested) {
-            this.titleId = baseId(titleId == null ? "" : titleId);
-            this.part = !this.titleId.equalsIgnoreCase(titleId == null ? "" : titleId);
+            this(baseId(titleId == null ? "" : titleId), console, name, version, file, added, requested, !baseId(titleId == null ? "" : titleId).equalsIgnoreCase(titleId == null ? "" : titleId));
+        }
+
+        private Entry(String titleId, String console, String name, String version, String file, long added, boolean requested, boolean part) {
+            this.titleId = titleId;
+            this.part = part;
             this.console = SWITCH2.equals(console) || this.titleId.startsWith("04") ? SWITCH2 : SWITCH1;
             this.name = field(name);
             this.version = field(version);
             this.file = field(file);
             this.added = added;
             this.requested = requested;
+        }
+
+        /** The same card with the name that the app's list or the game itself has: it goes before the file's. Null or empty: this one as it is */
+        Entry named(String known) {
+            String n = cleanName(known);
+            if (n.isEmpty() || validId(n)) return this;
+            return new Entry(titleId, console, n, version, file, added, requested, part);
         }
 
         /** The name a card and the request show: the file's name cleaned (cleanName), else the title ID */
@@ -90,6 +101,8 @@ final class GameRequest {
         String n = name.replaceAll("(?i)\\.(nsp|xci|nup|nsz|xcz)$", "").replaceAll("\\[[^\\]]*\\]|\\{[^}]*\\}", " ").replace('_', ' ')
                 .replaceAll("[\\p{Cntrl}]", " ").replaceAll("\\s+", " ").trim();
         n = n.replaceAll("[\\s\\-+·]+$", "").trim();
+        String own = Feedback.siteTags(n);   // the web site a file names is not the game's name; a name that is only that: none
+        if (!own.equals(n)) n = own.equals("Game") ? "" : own;
         return n.length() > NAME_MAX ? n.substring(0, NAME_MAX).trim() : n;
     }
 

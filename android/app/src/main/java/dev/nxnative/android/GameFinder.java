@@ -278,6 +278,19 @@ final class GameFinder {
         return "";
     }
 
+    /** A title's name in the APK's own tables (games.tsv, else community.tsv), read as text: quick enough for a sheet that opens; "" when neither has it */
+    static String listedName(Context c, String id) {
+        for (String file : new String[] {CompatList.GAMES_ASSET, CompatList.COMMUNITY_ASSET}) {
+            String s = asset(c, file);
+            int at = id == null || id.isEmpty() ? -1 : s.indexOf("\n" + id.toUpperCase(java.util.Locale.ROOT) + "\t");
+            if (at < 0) continue;
+            int end = s.indexOf('\n', at + 1);
+            String[] f = s.substring(at + 1, end < 0 ? s.length() : end).split("\t");
+            if (f.length > 2 && !f[2].trim().isEmpty()) return f[2].trim();
+        }
+        return "";
+    }
+
     private static File cached(Context c) { return new File(c.getFilesDir(), "community.tsv"); }
 
     private static String asset(Context c, String name) {
