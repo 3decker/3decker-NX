@@ -14,9 +14,9 @@ MAIN = r'''
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
-#include <vulkan/vulkan.h>
-static char g_log[1 << 16]; static size_t g_len; static int g_lines;
-#define VLOG(...) (g_len = (size_t)snprintf(g_log, sizeof g_log, __VA_ARGS__), g_lines++)
+#include <vulkan/vulkan_core.h>
+static char g_log[1 << 16]; static int g_lines;
+#define VLOG(...) (snprintf(g_log, sizeof g_log, __VA_ARGS__), g_lines++)
 #include "vka_pipemem.h"
 #define MB(x) ((uint64_t)((x) * 1048576.0))
 static uint64_t g_id; static uint64_t g_code, g_block; static VkResult g_r;

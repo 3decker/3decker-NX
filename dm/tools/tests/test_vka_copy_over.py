@@ -148,6 +148,10 @@ def function(text, head):
     return text[i:text.index('\n}\n', i) + 3]
 
 
+UNMAPPED = 'static uint8_t *unmapped_content(const tex_t *t) { (void)t; return NULL; }'
+UNMAPPED_S2 = 'static int unmapped_content(const tex_t *t, uint8_t **c) { (void)t; *c = NULL; return 1; }'   # the Switch 2 engine's tells a copy it has no memory for apart
+
+
 class CopyOver(unittest.TestCase):
     def test_same_texels_with_fewer_uploads(self):
         cc = shutil.which('clang') or shutil.which('gcc')
@@ -166,7 +170,7 @@ class CopyOver(unittest.TestCase):
                 when = 'g_cb && !S.copy_skip' if e.startswith('s2') else 'g_cb'
                 self.assertIn(f'case OP_COPY_B2T: if ({when}) copy_b2t(a);', ex)
                 self.assertIn(f'case OP_COPY_T2T: if ({when}) copy_t2t_over(a);', ex)
-                src = upload_result(STUB, e) + own + MODEL.replace('@FIRST@', first).replace('@WRAP@', wrap).replace('@F@', ', 1' if e.startswith('s2') else '')
+                src = upload_result(STUB if e.startswith('dm/') else STUB.replace(UNMAPPED, UNMAPPED_S2), e) + own + MODEL.replace('@FIRST@', first).replace('@WRAP@', wrap).replace('@F@', ', 1' if e.startswith('s2') else '')
                 (Path(d) / 't.c').write_text(src, encoding='utf-8')
                 exe = str(Path(d) / 't.exe')
                 p = subprocess.run([cc, '-std=gnu11', '-O1', '-w', str(Path(d) / 't.c'), '-lpthread', '-o', exe], capture_output=True, text=True)

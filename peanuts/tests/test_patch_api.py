@@ -22,7 +22,7 @@ def names(module):
     out = set()
     for n in t.body:
         if isinstance(n, (ast.FunctionDef, ast.ClassDef)): out.add(n.name)
-        if isinstance(n, ast.Assign): out |= {x.id for x in n.targets if isinstance(x, ast.Name)}
+        if isinstance(n, ast.Assign): out |= {x.id for t in n.targets for x in (t.elts if isinstance(t, ast.Tuple) else [t]) if isinstance(x, ast.Name)}   # A, B = 1, 2 too
     return out
 
 

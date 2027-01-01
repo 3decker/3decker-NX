@@ -69,7 +69,10 @@ extern const uint8_t dm_gate_stubs[];
 def gate_part():
     text = (HOST / 'hle.c').read_text(encoding='utf-8')
     a = text.index('enum { G_SVC,'); b = text.index('\nuint64_t gate_dispatch('); b = text.index('\n}\n', b) + 3
-    return text[a:b]
+    part = text[a:b]
+    # 3DECKER-NX: the count of the threads that only read the clock needs the rest of the host (t_clock_poll tests it): none here
+    a = part.index('// 3DECKER-NX begin: the threads that only read the clock'); b = part.index('// 3DECKER-NX end', a)
+    return part[:a] + '#define clock_poll(g, regs, t) (void)0\n#define clock_poll_svc() (void)0\n' + part[b:]
 
 
 @unittest.skipUnless(uc and BIN, 'needs unicorn and an Android NDK')

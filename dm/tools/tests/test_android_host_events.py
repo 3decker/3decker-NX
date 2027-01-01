@@ -53,7 +53,7 @@ class Launchers(unittest.TestCase):
                 self.assertIn('Native.EVENTS.settle(HostEvents.STOP_MS) ? Native.paused()', g)
                 # two screens at once (a quick return): every event, focus and window says whose it is, and only the newest screen's counts
                 self.assertNotRegex(g, r'(?:EVENTS|SaveStates)\.lifecycle\([0-6]\)' if name == 'Switch 1' else r'EVENTS\.lifecycle\([02-6]\)')
-                self.assertEqual(len(re.findall(r'Native\.audioFocus\((?!this, )', g)), 0)
+                self.assertEqual(len(re.findall(r'Native\.audioFocus\((?!(?:GameActivity\.)?this, )', g)), 0)
                 self.assertRegex(g, r'private void hostSetup\(\) \{\n\s+Native\.EVENTS\.own\(this\);')
                 self.assertIn('boolean mine = !started || Native.EVENTS.stops(this);', stop[:stop.index('\n    }')])
                 self.assertRegex(g[g.index('protected void onDestroy()'):], r'if \(started && Native\.EVENTS\.gone\(this\)\) \{ hostInBackground = true; (?:SaveStates|Native\.EVENTS)\.lifecycle\(this, 1\); \}')
