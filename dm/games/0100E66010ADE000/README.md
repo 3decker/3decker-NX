@@ -61,6 +61,10 @@ So the two threads wait for each other, as in the one run on a Mac that [Crysis 
 
 What would settle it is the main thread's stack while it yields. With `DM_STALL_DUMP` set to `10` the thread list now has it too (`stopped picture: 0x1001 guest stack`), and the log on the phone has it without any setting (both lines stay on the phone, no report carries them; `stopped picture: ... 0x1001 'main thread' ... in svc 0xb; stack:`, and `held by` for the mutex).
 
+## The black picture (3decker-NX)
+
+The 3D picture can go black for a frame or several while the HUD stays (reports #5428, #4969 and #4874 name flicker; that they are this fault is likely, not shown). `DM_VK_UB_ROUND` (`option` and `recommend` in `game.tsv`, on by default, live) is the correction: [A uniform buffer bound smaller than the shader reads](../../../peanuts-docs/reference/rendering.md#a-uniform-buffer-bound-smaller-than-the-shader-reads-android). Its author's run on an Adreno 750 had no black colour table in 16,341 frames with it and 20 in 3,620 without. Not run here. To compare: the palms at the start of Contact, five minutes with the option on and five with it off.
+
 ## Open
 
 The host reported two unimplemented NVN calls, `nvnDeviceApplyDeferredFinalizes` and [`nvnCommandBufferSetConservativeRasterDilate`](../../../peanuts-docs/reference/rendering.md#conservative-rasterization-remains-unimplemented). Neither blocked the opening. No missing shaders were logged with the compiled libraries. Later resource lifetime, rendering in the levels with tile warnings, and iOS remain unverified.

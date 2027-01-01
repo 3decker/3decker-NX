@@ -6239,6 +6239,25 @@
    ]
   },
   {
+   "id": "2.1.3-crysis-imagen-negra",
+   "version": "2.1.3",
+   "date": "-",
+   "games": [
+    "0100E66010ADE000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La imagen podía ponerse negra por momentos mientras los indicadores seguían a la vista. Ahora el juego recibe todos los datos de color que lee. Viene encendido y puedes apagarlo en Ajustes del juego. No lo hemos probado en un teléfono.",
+    "pt": "A imagem podia ficar preta por instantes enquanto os indicadores continuavam visíveis. Agora o jogo recebe todos os dados de cor que lê. Vem ligado e você pode desligar nos Ajustes do jogo. Ainda não testamos em um celular.",
+    "en": "The picture could go black for moments while the gauges stayed. The game now gets all the colour data it reads. It is on from the start and you can turn it off in Game settings. Not tested on a phone."
+   },
+   "area": "gráficos"
+  },
+  {
    "id": "2.1.3-copias-de-texturas",
    "version": "2.1.3",
    "date": "-",
