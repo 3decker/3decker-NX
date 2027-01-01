@@ -75,7 +75,7 @@ TOOLS = re.compile(r'(?:s2/)?(?:scripts/[^/]+|dm/tools/(?!report_lines|docs_patc
 TOOL_TREES = ('scripts', 'dm/tools', 'dm/games', 'dm/gfx/tools', 'dm/peanuts', 'android/app/src/main', 'android/app/src/ondevice')
 TOLD, LONGEST = 16, 8   # letters of a tool's text, and of its longest piece between two values: it is looked for anywhere in a line, where a shorter one could be an older line's words
 SINK = re.compile(r'\b(?:log|note|stepLog|line|fail|failed|accept|[A-Z]\w*(?:Exception|Error|Problem))\s*\(|\bLog\.[a-z]+\s*\(|BuildLog')
-READERS = ('Feedback', 'NewLines', 'ExitNotice', 'LogDigest')   # what they say is what they look for in a log
+READERS = ('Feedback', 'NewLines', 'ExitNotice', 'LogDigest', 'WiiULog')   # what they say is what they look for in a log
 SCREEN = re.compile(r'^import android\.(?:view|widget|app)\b', re.M)   # a file of a screen: only what its log calls and errors say, not its labels
 # A tool's text that changed: what of it is new, for a line that says more only then
 TOOL_SAME = {'%s record: code %s+%s or control %s+%s outside its %s bytes': '2NVN record: code %s+%s or control %s+%s outside its %s bytes'}
