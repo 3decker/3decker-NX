@@ -5876,6 +5876,24 @@
    ]
   },
   {
+   "id": "2.1.4-limite-de-zonas-de-memoria",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya no se cierra cuando Android llega al límite de zonas de memoria de la app: suelta las que puede y lo intenta otra vez, como ya hacían los juegos de Switch 2. No lo hemos probado en un teléfono.",
+    "pt": "Não fecha mais quando o Android chega ao limite de zonas de memória do app: solta as que pode e tenta de novo, como os jogos de Switch 2 já faziam. Ainda não testamos em um celular.",
+    "en": "No longer closes when Android reaches its limit of memory areas for the app: it frees the ones it can and tries again, as Switch 2 games already did. Not tested on a phone yet."
+   }
+  },
+  {
    "id": "2.1.4-juegos-de-lanzamiento-sin-actualizar",
    "version": "2.1.4",
    "date": "-",
