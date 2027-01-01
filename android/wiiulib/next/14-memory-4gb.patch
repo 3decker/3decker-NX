@@ -1,0 +1,42 @@
+From https://github.com/dfdx047/Fractal commit cb5321e653556a7fbd01ceff32f487d3d6be94d0 by dfdx047, MPL-2.0
+Here: as in fixes-217, and the guard space that this Cemu keeps after the 4 GB stays
+
+diff --git a/src/Cafe/HW/MMU/MMU.cpp b/src/Cafe/HW/MMU/MMU.cpp
+index 51d086ac..56a9ebe3 100644
+--- a/src/Cafe/HW/MMU/MMU.cpp
++++ b/src/Cafe/HW/MMU/MMU.cpp
+@@ -129,8 +129,33 @@ MMURange mmuRange_HIGHMEM				{ 0xFFFFF000, 0x00001000, MMU_MEM_AREA_ID::CPU_PER_
+ void memory_init()
+ {
+ 	// reserve a continuous range of 4GB plus guard space (64KB + 1 page)
++	const size_t reserveSize = (size_t)0x100000000ULL + 0x10000ULL + MemMapper::GetPageSize();
++#if !BOOST_OS_WINDOWS
++	// The coreinit heaps (MEMAllocFromExpHeapEx, MEMGetAllocatableSizeForExpHeapEx, ...) align host pointers, so a guest
++	// address only gets the requested alignment if memory_base has it too. mmap only guarantees page alignment: Watch Dogs
++	// asks for a 128 KiB aligned MEM2 arena, got one aligned to 16 KiB and its bucket allocator then freed blocks into the
++	// wrong size class (random heap corruption at boot). Reserve 4GB more than needed and keep the part that begins at a multiple of 4GB
++	if (!memory_base)
++	{
++		uint8* reservation = (uint8*)MemMapper::ReserveMemory(nullptr, reserveSize + 0x100000000ull, MemMapper::PAGE_PERMISSION::P_RW);
++		if (reservation && reservation != (uint8*)-1) // mmap's failure is MAP_FAILED (-1), not null: then the plain 4GB reservation below is tried
++		{
++			uint8* aligned = (uint8*)(((uintptr_t)reservation + 0xFFFFFFFFull) & ~(uintptr_t)0xFFFFFFFFull);
++			uint8* reservationEnd = reservation + reserveSize + 0x100000000ull;
++			if (aligned > reservation)
++				MemMapper::FreeReservation(reservation, aligned - reservation);
++			if (reservationEnd > aligned + reserveSize)
++				MemMapper::FreeReservation(aligned + reserveSize, reservationEnd - (aligned + reserveSize));
++			memory_base = aligned;
++		}
++	}
++#endif
+ 	if(!memory_base)
+-		memory_base = (uint8*)MemMapper::ReserveMemory(nullptr, (size_t)0x100000000ULL + 0x10000ULL + MemMapper::GetPageSize(), MemMapper::PAGE_PERMISSION::P_RW);
++		memory_base = (uint8*)MemMapper::ReserveMemory(nullptr, reserveSize, MemMapper::PAGE_PERMISSION::P_RW);
++#if !BOOST_OS_WINDOWS
++	if (memory_base == (uint8*)-1)
++		memory_base = nullptr; // ends with the message below instead of a crash on the first access
++#endif
+ 	if( !memory_base )
+ 	{
+ 		debugBreakpoint();

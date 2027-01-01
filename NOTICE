@@ -415,6 +415,8 @@ and cemu-0.5-fixes.patch: Cemu's own later feb7c7b07, 5a0430b75 and 922f61793c (
 and fixes-217: 69ac8320, 0d665ab9, 9b3dde81, cb5321e6, 8daaafec, 8ea62197 and 42a2fbd7 of Fractal (https://github.com/dfdx047/Fractal), by dfdx047, MPL-2.0,
 and c44f90c1 of Cemu Plus (https://github.com/danielcamilo1/cemu-plus), by danielcamilo1, MPL-2.0
 and fixes-219: a95f1b41 of Fractal, by dfdx047, MPL-2.0
+and, as source only, android/wiiulib/next: Cemu f1e764ea by the Cemu project joined to that port after the join of HamzaDevz (https://github.com/HamzaDevz/Cemu), with its af6de619,
+and 7861a335 and 01ad9fc9 by LuismaSP89 (https://github.com/SapphireRhodonite/Cemu, WatermelonU's), all MPL-2.0
 LibretroDroid's file close fix (android/gbalib/patches/libretrodroid-vfs-close.patch): 7e3f6a728 of https://github.com/Swordfish90/LibretroDroid
 by Filippo Scognamiglio, GPL-3.0
 PlayStation: a part of SwanStation's own later acbc7159b9 (android/ps1lib/patches/swanstation-fixes.patch), by the libretro team, GPL-3.0,

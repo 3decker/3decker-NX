@@ -24,7 +24,7 @@ put in every APK (standard, Legacy and Mali; Cemu needs Android 11, so on Androi
    `dependencies/libadrenotools` inside that submodule.
    Then `cemu-0.5-fixes.patch` (this folder) on top of it: see [Later fixes from Cemu](#later-fixes-from-cemu).
    Last, every patch of `fixes-217/` in the order of its number: see [Fixes from Cemu's other ports](#fixes-from-cemus-other-ports). Not those of `trials/`.
-   And then the one of `fixes-219/` (same section).
+   And then the one of `fixes-219/` (same section). `next/` is not for this build: see [The newer Cemu](#the-newer-cemu-not-built-yet).
 2. Its build needs JDK 17 or newer, Android SDK 36, NDK 29.0.14206865 and CMake 3.25 or newer. Its native libraries come from vcpkg, which also builds
    a few tools for the computer it runs on: on Windows without Visual Studio, put a MinGW-w64 GCC on `PATH` and set
    `VCPKG_DEFAULT_HOST_TRIPLET=x64-mingw-static`. That GCC may be llvm-mingw's; if it brings no `pkg-config`, set `PKG_CONFIG` to the one vcpkg downloads
@@ -118,6 +118,32 @@ Not brought:
   fast phone. Its author measured it on three devices, none like ours.
 
 The AAR has these only once it is built again.
+
+## The newer Cemu (not built yet)
+
+`next/` holds the source step of a move from 0.5 to Cemu `f1e764ea` (December 2026). Nothing of the app uses it. `python next/make_tree.py <clone of SSimco/Cemu> <new folder>` joins that Cemu
+with the Android port, applies the patches and says whether `src/` came out as it should. HamzaDevz's own join (github.com/HamzaDevz/Cemu, `ham/odin3`) was the guide for `00-merge`; nothing of Fractal's
+disc keys, shared shader caches or save states is here.
+
+| Patches | What they are |
+|---|---|
+| `00-merge` | The files of both sides that Git cannot join alone (`merge-files.txt` are taken from Cemu first) |
+| `01` to `05` | `cemu-0.5-3decker.patch`, and what `cemu-0.5-fixes.patch` has that this Cemu lacks. The rest of that one is in it already |
+| `06-engine-name` | The asset `wiiu-engine.txt`, which starts the copy of the saves (below) |
+| `11` to `20` | `fixes-217/01` to `10`, one for one, `loader-names` included. `memory-4gb` also keeps this Cemu's guard space |
+| `31-rect-block` | `fixes-219`'s |
+| `32-fetch-format` | HamzaDevz's `af6de619`: an unknown format in a shader cache is logged, not a stop. 0.5 had no such stop |
+| `33-folder-order` | `7861a335` of LuismaSP89, from WatermelonU's fork: a folder made of a game and its update is listed by name, as on the console (ZombiU) |
+| `34-query-sync` | `01ad9fc9`, same author: a game that asks for an occlusion result waits for it. It changes timing: leave it out if a game gets slower |
+
+Each file of `src/` was only looked at by the compiler (`-fsyntax-only`), never linked or run. WatermelonU's larger changes wait until this base has run on a phone.
+
+**Saves.** From reading both sources, the save folder and its files do not change, nor the format of the shader caches, and `settings.xml` only gains three names that 0.5 ignores. Since none of that is tried,
+`WiiUCopy` copies `mlc01/usr/save` and `settings.xml` to `backups/wiiu-before-<engine>/` of the app's storage before an engine with `wiiu-engine.txt` first starts. 0.5 has no such asset, so it does
+nothing today. Without room for the copy Cemu starts all the same, the log says so, and the next start tries again.
+
+Left to do: build it (the steps above, from the new folder), raise `test_android_wiiu_log.py`'s list (three of its messages are gone in this Cemu), the texts for `cemu.po` (none is new), and compare both
+engines on a phone: the same scenes, a save of 0.5 opened, saved and opened again in both, and a `settings.xml` written by the new one read by 0.5.
 
 ## GPU drivers
 
