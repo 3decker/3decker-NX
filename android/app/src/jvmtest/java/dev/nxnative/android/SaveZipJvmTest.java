@@ -244,6 +244,9 @@ public final class SaveZipJvmTest {
         File alone = new File(t, "alone");
         SaveZip.unpack(new ByteArrayInputStream(zip(new String[][] {{id + "/slot0.bin", "a"}, {id + "/" + other + "/x", "x"}, {id + "_device/d", "d"}, {id + "_user_F255133E7DABC494CD4B3089D53DB2DB/slot0.bin", "u"}})), alone);
         check(SaveZip.games(alone) == 1, "one game, its device save and another user's");
+        File own2 = new File(t, "picked");   // a game's own folder picked itself, with folders named like other games in it
+        SaveZip.unpack(new ByteArrayInputStream(zip(new String[][] {{id + "/" + other + "/x", "x"}, {id + "/" + id + "/y", "y"}})), own2);
+        check(SaveZip.games(new File(own2, id)) == 1, "a game's own folder, picked itself");
     }
 
     static boolean refused(File stage) {
