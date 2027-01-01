@@ -19,7 +19,7 @@ import java.util.zip.ZipOutputStream;
 /**
  * Before an in-app update installs (UpdateSavesUi, from the update page's Install), every save folder the app keeps (Switch 1, Switch 2, GameCube and Wii,
  * Wii U) goes into one .zip, {@code <app storage>/backups/saves-<version>-<yyyyMMdd-HHmmss>.zip}. An update keeps app storage, so the .zip is there after it;
- * only the newest {@link #KEEP} stay. A console whose saves are over {@link #CAP} is left out of it, or only its save states, and the others go in (the player is told). No Android classes: android/app/src/jvmtest's
+ * only the newest {@link #KEEP} stay, fewer when they are large ({@link #ALL}). A console whose saves are over {@link #CAP} is left out of it, or only its save states, and the others go in (the player is told). No Android classes: android/app/src/jvmtest's
  * UpdateSavesJvmTest runs it (dm/tools/tests/test_android_updatesaves.py). Only reads the saves; writes the .zip through a .part file
  */
 final class UpdateSaves {
@@ -27,6 +27,8 @@ final class UpdateSaves {
 
     static final int KEEP = 3;
     static final long CAP = 2L << 30;   // 2 GiB
+    static final long UPDATE = 1L << 30;   // what the copy leaves free: the installer makes its own copy of the update right after it, and some more
+    static final long ALL = 4L << 30;   // the most the kept copies take together; the newest stays whatever its size
     static final String PREFIX = "saves-", ZIP = ".zip";
 
     /** A folder to back up, under prefix (ends with /) in the .zip; or a journal's file, under its name there */
@@ -102,6 +104,14 @@ final class UpdateSaves {
     static List<File> extra(File dir, int keep) {
         List<File> l = list(dir);
         return l.size() <= keep ? new ArrayList<>() : new ArrayList<>(l.subList(keep, l.size()));
+    }
+
+    /** The same, and those with which the kept ones pass all bytes together; never the newest */
+    static List<File> extra(File dir, int keep, long all) {
+        List<File> l = list(dir);
+        int n = 0;
+        for (long sum = 0; n < l.size() && n < keep && ((sum += l.get(n).length()) <= all || n == 0); ) n++;
+        return new ArrayList<>(l.subList(n, l.size()));
     }
 
     // A save's working folders, beside it: what a game or a restore works in, or a whole version of the save that is no longer the save (.new stays there while a Switch 2 game runs)
@@ -197,7 +207,7 @@ final class UpdateSaves {
     static Result run(List<Source> sources, File dir, String version, String stamp, long cap, Progress p) {
         File there = dir;
         while (there != null && !there.exists()) there = there.getParentFile();
-        return run(sources, dir, version, stamp, cap, there == null ? 0 : there.getUsableSpace() - (64L << 20), p);
+        return run(sources, dir, version, stamp, cap, there == null ? 0 : there.getUsableSpace() - UPDATE, p);
     }
 
     /** room: the most bytes the whole .zip may take */
@@ -230,7 +240,7 @@ final class UpdateSaves {
                 z.finish();
             }
             if (out.exists() && !out.delete() || !part.renameTo(out)) throw new IOException("cannot name " + out);
-            for (File f : extra(dir, KEEP)) if (!f.delete()) f.deleteOnExit();
+            for (File f : extra(dir, KEEP, ALL)) if (!f.delete()) f.deleteOnExit();
             Result r = new Result(Outcome.DONE, out, sz[0], (int) done[0], null);
             r.left.addAll(left);
             return r;

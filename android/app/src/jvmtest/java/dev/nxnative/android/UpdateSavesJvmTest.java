@@ -44,6 +44,7 @@ public final class UpdateSavesJvmTest {
         List<File> extra = UpdateSaves.extra(dir, 3);
         check(extra.size() == 1 && extra.get(0).getName().contains("1.5.1"), "the oldest goes");
         check(UpdateSaves.extra(dir, 5).isEmpty(), "few enough");
+        check(UpdateSaves.extra(dir, 3, 3).size() == 1 && UpdateSaves.extra(dir, 3, 2).size() == 2 && UpdateSaves.extra(dir, 3, 0).size() == 3, "large ones: fewer stay, the newest always");
 
         File root = new File(t, "files");
         write(new File(root, "saves/0100000000010000/save.bin"), "mario");
