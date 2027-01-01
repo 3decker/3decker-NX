@@ -89,6 +89,13 @@ Guest threads, their synchronization and how the host schedules them. Each entry
 - **Fix:** `dm_yield_to_core_peers` returns at once for a caller whose mask allows another core, and such a waker is not marked for the handoff (`note_runnable`, `hle_thread.c`); the main thread's mask is 1 (core 0). A pinned waker keeps the handoff as before. `make -C dm/host/tests GAME=<id> preempt` has the case (exclusion 7: the signaller's mask is 0x5, and it returns before the woken worker's payload).
 - **Found on:** [Batman: Arkham Knight](../../dm/games/0100ACD0163D0000/README.md): every route run froze at New Story (frame 7,800 in one, 11,700 in another); with the fix the opening cutscene plays.
 
+### A handoff ends when its waker is moved to another core
+
+- **Symptom:** two guest threads stop for good: a worker waits for work from the thread that started or woke it, and that thread sits in `svc_thread` → `dm_yield_to_core_peers`.
+- **Cause:** the [same-core handoff](#same-core-wake-handoffs) read the waker's core and affinity mask once, before its loop. The peer it waits for can change them (`SetThreadCoreMask`) and then block only after the waker has done something: on Horizon the waker goes on at once on its new core; the host held it on the old mask.
+- **Fix:** both are read again at every look, and a waker that may run on another core returns. From asterwake 6778103e.
+- **Found on:** synthetic cases in `t_preempt.c` of both engines (`starter moved from mask 1 to 2 / 3 during a handoff`); no game failure is claimed.
+
 ### Lock-free queues published without barriers
 
 - **Symptom:** the picture stops and stays (sound goes on) at random places, about one run in two: every task worker waits on its own event, and the task a waiter waits for counts a subtask that is marked queued but is in no queue (the ring's head equals its tail).
@@ -331,6 +338,13 @@ The yield back-off (`DM_SPIN=backoff=`), yield pacing (`DM_SPIN=pace=0`) and the
 - **Fix:** `hle_signal_system_event` retains lazy binding on guest threads; host threads skip an unbound event and log once. Each service-event binding gets a monotonically increasing identity. `hle_signal_system_event_binding` matches that identity and signals under the same lock as `CloseHandle`, so a stale producer cannot signal a replacement. The vi registry keeps one worker per binding identity in an allocated list; a worker whose binding closed removes only its own entry and exits. A new vi binding at reused storage gets its own worker, while repeated requests for a live binding share the existing one.
 - **Found on:** synthetic host regression cases in [`t_system_event.c`](../../dm/host/tests/t_system_event.c), using real binding and event SVCs with worker startup held until after destruction and handle reuse; no game failure is claimed.
 - **Check:** duplicate vi registration, nine rapid replacements before the first tick, storage and handle reuse by a different service, vi rebinding at reused storage, host signalling after destruction, and guest lazy binding. The capacity and unrelated-service cases fail on the original PR #202 and pass with lifetime identities and the allocated registry.
+
+### Two first requests for one service event
+
+- **Symptom:** a guest thread waits for good on a service's `SystemEvent` that the host goes on signalling.
+- **Cause:** two guest threads asked for the event for the first time at once. Both missed in the binding table and both called the SDK's `CreateSystemEvent` on the same storage: the game kept the second read handle, the host signalled the first write handle.
+- **Fix:** `hle_bind_system_event` reserves the address before it calls the SDK; other callers for the same address wait in a native HLE wait until the handle is there, and other services' events are not held up. An entry without a handle counts as not bound everywhere else, and a save state leaves it out. After asterwake 8d98c577.
+- **Found on:** `two first callers of one event` in `t_system_event.c` of both engines; no game failure is claimed.
 
 ### One auto-clear event shared by a pool's workers
 

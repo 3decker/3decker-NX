@@ -68,8 +68,13 @@ int dm_game_imports(const char *prefix) { (void)prefix; return 1; }
 module_t *module_of(const void *p) { (void)p; return NULL; }
 void dm_backtrace(uint64_t fp) { (void)fp; }
 uint32_t hle_hid_connected_npad(void) { return 0; }
+static test_event shared; static thr_t reader; static pthread_t other; static _Atomic int entered, bound; static void *second_bind(void *); static int second_waits(void);
 static uint32_t create_event(void *p, int mode, int interprocess) {
     (void)mode; assert(interprocess);
+    if (p == &shared && pthread_getspecific(g_keythr) != &reader) {
+        assert(!pthread_create(&other, NULL, second_bind, p));
+        while (!atomic_load(&entered) || (!atomic_load(&bound) && !second_waits())) sched_yield();
+    }
     uint64_t r[32] = {0}; assert(svc_thread(0x45, r) && !r[0]);
     test_event *ev = p; ev->wh = r[1]; ev->rh = r[2]; return 0;
 }
@@ -87,6 +92,23 @@ static void destroy_event(test_event *ev) {
 static int signalled(test_event *ev) {
     pthread_mutex_lock(&G); int signalled = ((event_t *)h_get(ev->wh, O_EVENT_W))->signaled; pthread_mutex_unlock(&G);
     return signalled;
+}
+// 3DECKER-NX: two guest threads ask for the same event for the first time (asterwake 8d98c577): the second arrives after the first one's lookup and before the SDK has written its handles
+static test_event shared, obsolete; static pthread_t other; static thr_t reader; static _Atomic int entered, bound;
+static void *second_bind(void *arg) {
+    pthread_setspecific(g_keythr, &reader);
+    destroy_event(&obsolete);   // closing an earlier event moves the entry being made, and another service can still bind its own
+    test_event separate = {0}; hle_bind_system_event(&separate, 0); destroy_event(&separate);
+    atomic_store(&entered, 1); hle_bind_system_event(arg, 1); atomic_store(&bound, 1);
+    return NULL;
+}
+static int second_waits(void) { pthread_mutex_lock(&G); int n = reader.native_wait; pthread_mutex_unlock(&G); return n; }
+static void first_binding(void) {
+    hle_bind_system_event(&obsolete, 0);
+    hle_bind_system_event(&shared, 1); assert(!pthread_join(other, NULL));
+    hle_signal_system_event(&shared);
+    uint64_t r[32] = {0, (uintptr_t)&shared.rh, 1, 0}; assert(svc_thread(0x18, r) && !r[0]);   // what the game waits on is what the host signals
+    assert(g_nse == 1); destroy_event(&shared); assert(!g_nse);
 }
 static void run_job(int i) {
     void *guest = pthread_getspecific(g_keythr); pthread_setspecific(g_keythr, NULL);
@@ -186,8 +208,8 @@ static void purchased_event(void) {
 int main(void) {
     setvbuf(stdout, NULL, _IONBF, 0);
     struct rlimit lim = {0, 0}; setrlimit(RLIMIT_CORE, &lim);
-    void (*tests[])(void) = {duplicate, capacity, reuse, rebind, host_signal, copied_read_end, purchased_event};
-    const char *names[] = {"duplicate vi registration", "rapid vi event replacement", "storage and handle reuse by another service", "vi rebind at reused storage", "host skip and guest lazy binding", "copied read end of a bound event", "offline purchased-item watcher"};
+    void (*tests[])(void) = {duplicate, capacity, reuse, rebind, host_signal, copied_read_end, purchased_event, first_binding};
+    const char *names[] = {"duplicate vi registration", "rapid vi event replacement", "storage and handle reuse by another service", "vi rebind at reused storage", "host skip and guest lazy binding", "copied read end of a bound event", "offline purchased-item watcher", "two first callers of one event"};
     int failed = 0;
     for (unsigned i = 0; i < sizeof tests / sizeof *tests; i++) {
         pid_t pid = fork(); assert(pid >= 0);

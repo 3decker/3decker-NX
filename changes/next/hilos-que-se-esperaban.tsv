@@ -1,0 +1,9 @@
+games	*switch1 *switch2
+area	consolas
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Dos tareas de un juego ya no pueden quedarse esperando una a la otra para siempre en dos casos raros. No sabemos qué juegos lo sufrían. No lo hemos probado en un teléfono.
+pt	Duas tarefas de um jogo não podem mais ficar esperando uma pela outra para sempre em dois casos raros. Não sabemos quais jogos sofriam com isso. Ainda não testamos em um celular.
+en	Two tasks of a game can no longer wait for each other forever in two rare cases. We do not know which games had it. Not tested on a phone yet.
+source	Asterwake 6778103e, 8d98c577 (Link-248), GPL-3.0; t_preempt, t_system_event

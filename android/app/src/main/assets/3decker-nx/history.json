@@ -6097,6 +6097,26 @@
    "area": "consolas"
   },
   {
+   "id": "2.1.4-hilos-que-se-esperaban",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "*switch1",
+    "*switch2"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Dos tareas de un juego ya no pueden quedarse esperando una a la otra para siempre en dos casos raros. No sabemos qué juegos lo sufrían. No lo hemos probado en un teléfono.",
+    "pt": "Duas tarefas de um jogo não podem mais ficar esperando uma pela outra para sempre em dois casos raros. Não sabemos quais jogos sofriam com isso. Ainda não testamos em um celular.",
+    "en": "Two tasks of a game can no longer wait for each other forever in two rare cases. We do not know which games had it. Not tested on a phone yet."
+   },
+   "area": "consolas"
+  },
+  {
    "id": "2.1.4-hilos-que-miran-el-reloj",
    "version": "2.1.4",
    "date": "-",
