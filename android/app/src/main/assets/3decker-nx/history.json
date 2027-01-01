@@ -5925,6 +5925,36 @@
    "area": "app"
   },
   {
+   "id": "2.1.4-imagenes-de-la-pantalla-mali-g57",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "01001040220E8000",
+    "010097100EDD6000",
+    "010092A0172E4000",
+    "0100EA80032EA000",
+    "0100309016E7A000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya no debería cerrarse al mostrar la primera imagen en teléfonos con gráfica Mali-G57. Su pantalla usa más imágenes a la vez de las que la app guardaba. Vale para todos los juegos; no lo hemos probado en uno de esos teléfonos.",
+    "pt": "Não deve mais fechar ao mostrar a primeira imagem em celulares com gráfica Mali-G57. A tela deles usa mais imagens ao mesmo tempo do que o app guardava. Vale para todos os jogos; ainda não testamos em um desses celulares.",
+    "en": "Should no longer close when the first picture is shown on phones with a Mali-G57 graphics chip. Their screen uses more images at once than the app kept. It applies to every game; not tested on one of those phones yet."
+   },
+   "reports": [
+    7266,
+    6358,
+    1458,
+    1915,
+    2867,
+    4036
+   ]
+  },
+  {
    "id": "2.1.4-imagen-siguiente-switch2",
    "version": "2.1.4",
    "date": "-",

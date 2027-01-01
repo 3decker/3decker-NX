@@ -25,6 +25,7 @@
 #include "vka_present_handoff.h"
 #include "vka_ovl.h"
 #include "vka_acqwait.h"
+#include "vka_swapimgs.h"
 #include "vka_tick.h"
 #include "../../host/companion.h"
 #include "../../host/audio_sync.h"
@@ -67,7 +68,7 @@ void nxhost_set_window(ANativeWindow *w) {
 }
 
 // ---------- Swapchain ----------
-enum { NFRAME = 3, MAXIMG = 8, PQ = 8, PRING = 512 };
+enum { NFRAME = 3, MAXIMG = VKA_SWAP_IMGS, PQ = 8, PRING = 512 };
 static ANativeWindow *g_win; static VkSurfaceKHR g_surf; static VkSwapchainKHR g_swap; static VkFormat g_swap_fmt; static VkExtent2D g_ext;
 static VkImage g_simg[MAXIMG]; static VkSemaphore g_sdone[MAXIMG]; static uint32_t g_nimg;
 static struct { VkCommandBuffer cb; VkFence fence; VkSemaphore acq; vka_img *held; int submitted, stale_acq; } g_fr[NFRAME];   // submitted: its fence is on the queue. stale_acq: acq was signalled for an image whose present was rejected
@@ -671,6 +672,14 @@ static void ovl_draw(VkCommandBuffer cb, unsigned k, uint32_t idx) {
     if (atomic_load(&g_ostate) == 0) { atomic_store(&g_ostate, 1); VLOGQ(present, "overlay: drawn by the present (DM_VK_OVERLAY=0: the launcher's views)"); }
 }
 
+// The images of the new swapchain sw into g_simg, their number into g_nimg. 0: the driver did not give them all (an index could then name one that is not known)
+static int swap_images(VkSwapchainKHR sw) {
+    uint32_t have = 0; vk.vkGetSwapchainImagesKHR(V.dev, sw, &have, NULL);
+    uint32_t n = MAXIMG; VkResult r = vk.vkGetSwapchainImagesKHR(V.dev, sw, &n, g_simg);
+    if (vka_swap_all(r, n)) { g_nimg = n; return 1; }
+    static int told; if (told++ < 8) VRED("vkGetSwapchainImagesKHR %d: %u of %u images (at most %d): this swapchain is not used", r, n, have, MAXIMG);
+    g_nimg = 0; return 0;
+}
 static int swap_destroy(int surface_too) {   // 0: the queue could not be confirmed idle, so nothing was destroyed (from BananaNative 23e94a6508, 25fabf6861, MIT)
     if (!V.dev) return 1;
     int idle = vka_queue_idle(); if (!idle) return 0;
@@ -722,7 +731,7 @@ static int swap_create(void) {
         else { g_dev_refused = 1; VRED_ONCE("device scaling: buffer %ux%u outside the surface's %ux%u..%ux%u: the present scales (bilinear)", bw, bh, caps.minImageExtent.width, caps.minImageExtent.height,
                        caps.maxImageExtent.width, caps.maxImageExtent.height); }
     }
-    uint32_t n = caps.minImageCount < 3 ? 3 : caps.minImageCount; if (caps.maxImageCount && n > caps.maxImageCount) n = caps.maxImageCount; if (n > MAXIMG) n = MAXIMG;
+    uint32_t n = vka_swap_ask(caps.minImageCount, caps.maxImageCount, VKA_ENV("DM_VK_SWAP_IMAGES", 0));
     VkCompositeAlphaFlagBitsKHR ca = caps.supportedCompositeAlpha & VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR ? VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR :
                                      caps.supportedCompositeAlpha & VK_COMPOSITE_ALPHA_INHERIT_BIT_KHR ? VK_COMPOSITE_ALPHA_INHERIT_BIT_KHR : (VkCompositeAlphaFlagBitsKHR)(caps.supportedCompositeAlpha & -caps.supportedCompositeAlpha);
     VkSwapchainKHR old = g_swap;
@@ -736,10 +745,10 @@ static int swap_create(void) {
         g_nimg = 0; vk.vkDestroySwapchainKHR(V.dev, old, NULL); g_swap = VK_NULL_HANDLE;
     }
     if (r) { VRED("vkCreateSwapchainKHR %ux%u format %d: %d", ext.width, ext.height, pick.format, r); return 0; }
+    if (!swap_images(sw)) { vk.vkDestroySwapchainKHR(V.dev, sw, NULL); return 0; }
     g_swap = sw; g_swap_fmt = pick.format; g_ext = ext; g_pre = pre; g_sview_fsr = fsr_wanted() || one_pass_wanted() >= 0;
     if (dev || atomic_load(&g_dev_on)) VLOGQ(present, "device scaling %s: swapchain %ux%u for the window's %dx%d", dev ? "on" : "off", ext.width, ext.height, g_win_ew, g_win_eh);
     atomic_store(&g_dev_on, dev);
-    g_nimg = MAXIMG; vk.vkGetSwapchainImagesKHR(V.dev, sw, &g_nimg, g_simg);
     VkSemaphoreCreateInfo sci = {VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO};
     if (rot_rotates(pre) || vka_swap_rb()) rot_ready(pick.format);
     for (uint32_t i = 0; i < g_nimg; i++) {
@@ -753,9 +762,10 @@ static int swap_create(void) {
     if (V.display_timing && vk.vkGetRefreshCycleDurationGOOGLE) { VkRefreshCycleDurationGOOGLE rc; if (!vk.vkGetRefreshCycleDurationGOOGLE(V.dev, sw, &rc)) g_refresh_ns = rc.refreshDuration; }
     g_last_desired = 0; g_recreate = 0;
     g_refresh_n = 0;
-    VLOGQ(present, "swapchain %ux%u, %u images, format %d, FIFO, transform %#x (surface %#x%s), refresh %.2f Hz%s", ext.width, ext.height, g_nimg, pick.format, pre, caps.currentTransform,
+    VLOGQ(present, "swapchain %ux%u, %u images, format %d, FIFO, transform %#x (surface %#x%s), refresh %.2f Hz%s; %u images asked for, the surface takes %u..%u", ext.width, ext.height, g_nimg, pick.format, pre, caps.currentTransform,
          rot_rotates(pre) ? ": pre-rotated" : rot_rotates(caps.currentTransform) ? ": the compositor rotates" : "", g_refresh_ns ? 1e9 / g_refresh_ns : 0.0,
-         V.display_timing ? ", display timing" : "");
+         V.display_timing ? ", display timing" : "", n, caps.minImageCount, caps.maxImageCount);
+    if (g_nimg != n) VLOG("swapchain: %u images made, %u asked for (the surface takes %u..%u)", g_nimg, n, caps.minImageCount, caps.maxImageCount);   // (the line above is not in a default log)
     return 1;
 }
 static uint64_t g_pq_sent;   // the newest ticket whose copy is on the queue while its present may still wait in Android (queue_buffer)
@@ -998,6 +1008,10 @@ static int present_one(const pq_item *it, int generated) {
     }
     if (r == VK_ERROR_DEVICE_LOST) vka_device_lost("vkAcquireNextImageKHR");
     if (r && r != VK_SUBOPTIMAL_KHR) { static _Atomic int n; if (atomic_fetch_add(&n, 1) < 8) VRED("vkAcquireNextImageKHR %d", r); vka_tex_drop(im); return 0; }
+    if (idx >= g_nimg) {   // an image the swapchain did not list (vka_swapimgs.h): nothing is drawn into it; a new swapchain and acquire semaphore at the next present, as for a rejected one
+        static _Atomic int n; if (atomic_fetch_add(&n, 1) < 8) VRED("vkAcquireNextImageKHR gave image %u of %u: a new swapchain", idx, g_nimg);
+        g_fr[k].stale_acq = 1; g_recreate = 1; vka_tex_drop(im); return 0;
+    }
     vk.vkResetFences(V.dev, 1, &g_fr[k].fence); g_fr[k].submitted = 0;
     VkCommandBuffer cb = g_fr[k].cb; vk.vkResetCommandBuffer(cb, 0);
     VkCommandBufferBeginInfo bi = {VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO, .flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT};
