@@ -145,6 +145,15 @@ public final class UpdateSavesJvmTest {
         check(r.files == 7 && r.left.isEmpty(), "all of it: " + r.files);
         r = UpdateSaves.run(all, dir, "1.5.8", "20261223-101503", 100, 0, null);
         check(r.outcome == UpdateSaves.Outcome.FAILED && r.zip == null && r.left.size() == 4, "no room at all");
+
+        // the room the copy may take: what the update does not need, and a small copy also on a phone too full for both
+        long mb = 1 << 20;
+        check(UpdateSaves.room(5000 * mb, 435 * mb) == (5000 - 435 - 64) * mb, "much room: all but the update's");
+        check(UpdateSaves.room(450 * mb, 435 * mb) == 64 * mb, "too full for both: a small copy still goes in");
+        check(UpdateSaves.room(100 * mb, 435 * mb) == 36 * mb, "never the last 64 MB");
+        check(UpdateSaves.room(50 * mb, 435 * mb) == 0, "full");
+        r = UpdateSaves.run(all, dir, "1.5.8", "20261223-101504", 100, UpdateSaves.room(450 * mb, 435 * mb), null);
+        check(r.outcome == UpdateSaves.Outcome.DONE && r.left.isEmpty(), "a few saves with under 1 GB free are copied");
         System.out.println("ok");
     }
 }
