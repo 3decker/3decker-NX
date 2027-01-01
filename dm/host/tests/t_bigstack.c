@@ -101,8 +101,8 @@ static int checks, fails;
 #define CHECK(c, msg) do { checks++; if (!(c)) { fails++; fprintf(stderr, "FAIL: %s\n", msg); } } while (0)
 
 int main(void) {
-    size_t guard = 16384, size = 16384;
-    uint8_t *m = mmap(NULL, guard + size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
+    size_t guard = 16384, size = 16384, above = 16384;   // above: the frames of whoever called, which every game thread has; the entry copies two slots from there
+    uint8_t *m = mmap(NULL, guard + size + above, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
     if (m == MAP_FAILED) { perror("mmap"); return 1; }
     mprotect(m, guard, PROT_NONE);
     g_lo = (uintptr_t)m; g_hi = (uintptr_t)m + guard + size;
