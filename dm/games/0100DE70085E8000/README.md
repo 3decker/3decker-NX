@@ -9,6 +9,7 @@ Base game 1.0.0 (NCM `v0`), SDK 4.4.1, NVN, Red Barrels' Unreal Engine 3 with Ww
 > the `address_space 39` row does. That the NPDM declares a 39-bit address space is inferred from that, not read from the game. (2) The allocator: `patches.tsv` cuts the game's own, and the host code that
 > puts its own in at the gate had not come with the profile; it is now the layout `UE3_ANSI` and the `ue_malloc` row. (3) The alignment trap at `sdk+0x81d14` is turned into a return as the game loads
 > (`dm/host/sdk_word.h`), not in `sdk_patches.tsv`, which would make players prepare the game again. Checked with a made-up program (`peanuts/tests/test_outlast.py`). The picture faults in Open are as they were.
+> Not proven: whether the game frees through the normal Free a block that it got from `PhysicalAlloc` (slot 5). Slot 5 stays the guest's own function, so such a free would end the game.
 
 ## What the dump holds
 

@@ -162,6 +162,7 @@ static const char *g_what;
 static _Atomic int g_taken;   // the host's allocator has Unreal's object: the gate fired, or a fixed-address row or cut put the vtable in before any guest code
 static void obj_made(uint64_t *regs, int param) {
     *(void **)(uintptr_t)regs[param] = g_vt; atomic_store(&g_taken, 1);
+    // The name is FMallocBinned3 for every game, UE3's two Outlast included: their class is FMallocAnsi, but this line goes out in reports as it is, and another text would not
     static int once; if (!once++) LOG("%s: Unreal's allocator (FMallocBinned3 at %#llx) runs on a host malloc zone", g_what, (unsigned long long)regs[param]);
     // Unreal Engine 5.8.1's constructor ends by setting GMalloc to the object and its fixed-location pointer to &GMalloc (ue_malloc.py self_stores, fixups UE_MALLOC_SELF /
     // UE_MALLOC_SELF_PTR); with the call cut the host makes both stores, so FMemory finds the object (Professor Layton and the New World of Steam: GMalloc stayed null and
