@@ -6153,6 +6153,25 @@
    "area": "crash"
   },
   {
+   "id": "2.1.4-espera-terminada-no-abre-switch2",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En los juegos de Switch 2, la gráfica ya no se adelanta al juego por una espera que ya había terminado. No sabemos qué juegos lo sufrían. No lo hemos probado en un teléfono.",
+    "pt": "Nos jogos de Switch 2, a placa gráfica não passa mais à frente do jogo por causa de uma espera que já tinha terminado. Não sabemos quais jogos sofriam com isso. Ainda não testamos em um celular.",
+    "en": "In Switch 2 games, the graphics no longer run ahead of the game because of a wait that had already ended. We do not know which games had it. Not tested on a phone yet."
+   },
+   "area": "consolas"
+  },
+  {
    "id": "2.1.4-ds-raiz-cuadrada",
    "version": "2.1.4",
    "date": "-",
