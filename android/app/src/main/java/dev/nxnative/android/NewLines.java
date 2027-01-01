@@ -702,6 +702,7 @@ final class NewLines {
 
     /** What the app and its tools write in a build's logs since the version of report_lines_base_tools.txt, anywhere in a line (kind "build") */
     static final String[] TOOLS = {
+        "#define DM_GAME_AMIIBO_LIFT_READ %s",
         "#define DM_GAME_CLOCK_POLL %s",
         "#define DM_GAME_MOVIE_FRAME_RATE %s",
         "#define DM_GAME_MOVIE_VIDEO_INPUTS %s",
@@ -716,6 +717,7 @@ final class NewLines {
         "%s texture upload buffers of KTGL (need exactly one)",
         "%s: %s shader(s) the list has from it are not in these game files, and %s may ask for them",
         "%s: a CompiledBytecode resource without a VNVN or 2NVN record; left out",
+        "%s: amiibo_lift_read must be on or off: %s",
         "%s: build_modules <version> <modules>: a build row of that version with an ID for each: %s",
         "%s: clock_poll must be on or off: %s",
         "%s: movie_frame_rate must be on or off: %s",

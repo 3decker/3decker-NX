@@ -130,6 +130,7 @@ typedef struct {
     uint32_t movie_video_inputs;
     uint32_t clock_poll;
     uint32_t vk_vi_layer;
+    uint32_t amiibo_lift_read;
 // END GENERATED: struct-fields
 } dm_game_profile_t;
 

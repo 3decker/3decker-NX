@@ -32,6 +32,8 @@ typedef struct { const char *name; void *fn; const char *why; } hle_force_ent;
 void dm_applet_enter(const char *name);
 void dm_applet_leave(void);
 #define DM_APPLET(name) dm_applet_enter(name); dm_applet_leave()
+extern int lift_read;
+#define DM_GAME_AMIIBO_LIFT_READ lift_read   /* the profile's amiibo_lift_read */
 void hle_bind_system_event(void *g, int autoclear);
 uint64_t hle_system_event_binding(void *g);
 int hle_signal_system_event_binding(uint64_t binding);
@@ -43,6 +45,7 @@ HARNESS = r'''
 #include <unistd.h>
 #include <sys/stat.h>
 
+int lift_read;
 static int checks, fails;
 #define CHECK(c, msg) do { checks++; if (!(c)) { fails++; fprintf(stderr, "FAIL: %s (line %d)\n", msg, __LINE__); } } while (0)
 static void *bound[8]; static int nbound; static int signals[8];
@@ -64,7 +67,7 @@ static int read_file(const char *name, void *buf, int n) { char p[600]; snprintf
 static char mii_hex[0x58 * 2 + 1];
 static char desc[4096];
 static void describe(const char *extra) {
-    snprintf(desc, sizeof desc, "key=test-one\nid=0102030405060702\nuid=04a1b2c3d4e5f6\nname=Testfigure\nmii=%s\ncreated=2026-01-02\nwritten=2026-03-04\n"
+    snprintf(desc, sizeof desc, "key=test-one\nid=0102030405060702\nuid=04a1b2c3d4e5f6\nname=Nubecita77\nmii=%s\ncreated=2026-01-02\nwritten=2026-03-04\n"
              "today=2026-11-24\nwrites=5\ndir=%s\ntitle=0100000000aa0000\n%s", mii_hex, dir, extra);
 }
 
@@ -155,7 +158,7 @@ int main(int argc, char **argv) {
     CHECK(h_nfp_CommonInfo(&ci, &dev) == RES_OK && ci.written.year == 2026 && ci.written.month == 3 && ci.written.day == 4 && ci.writes == 5 && ci.area_size == 0xd8,
           "common info: last write, count, area size");
     NfpRegisterInfo ri;
-    CHECK(h_nfp_RegInfo(&ri, &dev) == RES_OK && !strcmp(ri.name, "Testfigure") && ri.created.year == 2026 && ri.created.month == 1 && ri.mii[0] == 3 && ri.mii[1] == 10,
+    CHECK(h_nfp_RegInfo(&ri, &dev) == RES_OK && !strcmp(ri.name, "Nubecita77") && ri.created.year == 2026 && ri.created.month == 1 && ri.mii[0] == 3 && ri.mii[1] == 10,
           "register info: nickname, created, the owner's Mii");
 
     // areas: one from the app, one the game creates
@@ -186,7 +189,7 @@ int main(int argc, char **argv) {
 
     // the amiibo settings applet: already registered
     NfpDeviceHandle out; uint8_t registered = 0; memset(&ri, 0, sizeof ri);
-    CHECK(h_nfp_Nick(&out, &registered, &ri, NULL, &ti) == RES_OK && registered == 1 && out.id == NFP_DEVICE_ID && !strcmp(ri.name, "Testfigure"), "nickname and owner: done");
+    CHECK(h_nfp_Nick(&out, &registered, &ri, NULL, &ti) == RES_OK && registered == 1 && out.id == NFP_DEVICE_ID && !strcmp(ri.name, "Nubecita77"), "nickname and owner: done");
 
     // the game is done: unmount, and the tag leaves the stand a second later
     CHECK(h_nfp_Unmount(&dev) == RES_OK, "unmounted");
@@ -220,7 +223,63 @@ int main(int argc, char **argv) {
     CHECK(h_nfp_Start(&dev) == RES_OK && h_nfp_State(&dev) == ST_SEARCH, "the new search starts with an empty stand");
     CHECK(nxhost_peanuts_amiibo_place(desc) == 1 && h_nfp_TagInfo(&ti, &dev) == RES_OK && h_nfp_Mount(&dev, 0, 3) == RES_OK, "looked at, then mounted");
     usleep(3300000);
-    CHECK(h_nfp_State(&dev) == ST_MOUNTED, "a mounted tag stays on");
+    CHECK(h_nfp_State(&dev) == ST_MOUNTED, "a mounted tag outlives the time of a refused one");
+
+    // another game (amiibo_lift_read off): as before, a tag it mounted stays until the game unmounts it or stops, however long
+    usleep(2500000);
+    CHECK(h_nfp_State(&dev) == ST_MOUNTED, "another game: a mounted tag stays past the 5 s");
+    for (int t = 0; t < 6000; t += 700) { CHECK(h_nfp_Unmount(&dev) == RES_OK && h_nfp_Mount(&dev, 0, 3) == RES_OK, "another game: mounted again and again, it stays"); usleep(700000); }
+    h_nfp_Stop(&dev);
+    CHECK(h_nfp_Start(&dev) == RES_OK && nxhost_peanuts_amiibo_place(desc) == 1, "placed again");
+
+    // Tears of the Kingdom from here on (its profile has the key)
+    lift_read = 1;
+    CHECK(h_nfp_Mount(&dev, 0, 3) == RES_OK, "mounted");
+    usleep(3300000);
+
+    // a game that reads the figure and never unmounts it (#138): it leaves on its own, though the game goes on reading it
+    int gone = sig(1), ms = 0;
+    for (; ms < 4000 && h_nfp_State(&dev) == ST_MOUNTED; ms += 50) { h_nfp_ModelInfo(&mi, &dev); h_nfp_TagInfo(&ti, &dev); usleep(50000); }
+    CHECK(h_nfp_State(&dev) == ST_REMOVED && sig(1) == gone + 1, "kept mounted, no area asked for: lifted off, deactivate signalled");
+    CHECK(h_nfp_ModelInfo(&mi, &dev) == NFP_RES(97) && h_nfp_Unmount(&dev) == NFP_RES(97), "the game is told the tag is gone");
+    CHECK(h_nfp_Start(&dev) == RES_OK && h_nfp_State(&dev) == ST_SEARCH, "its next search finds nothing");
+
+    // mounted again within the second of each unmount, without end: it leaves too
+    CHECK(nxhost_peanuts_amiibo_place(desc) == 1, "placed for a game that mounts it in a loop");
+    for (ms = 0; ms < 9000 && h_nfp_Mount(&dev, 0, 3) == RES_OK; ms += 200) { h_nfp_ModelInfo(&mi, &dev); h_nfp_Unmount(&dev); usleep(200000); }
+    CHECK(ms > 4000 && ms < 7000 && h_nfp_State(&dev) == ST_REMOVED, "mounted in a tight loop: lifted off, not before 5 s");
+
+    // read, then mounted again to write just before the time is up: the area it asks for keeps the tag
+    CHECK(h_nfp_Start(&dev) == RES_OK && nxhost_peanuts_amiibo_place(desc) == 1 && h_nfp_Mount(&dev, 0, 3) == RES_OK, "placed for a slow game that writes");
+    usleep(4700000);
+    CHECK(h_nfp_Unmount(&dev) == RES_OK && h_nfp_Mount(&dev, 0, 3) == RES_OK, "mounted again at 4.7 s");
+    usleep(350000);
+    CHECK(h_nfp_CreateArea(&dev, &cinfo) == RES_OK, "its area is created after the 5 s");
+    usleep(1000000);
+    CHECK(h_nfp_State(&dev) == ST_MOUNTED, "and the tag stays");
+    nxhost_peanuts_amiibo_remove();
+
+    // games that write: the tag stays for as long as the game keeps it mounted
+    CHECK(h_nfp_Start(&dev) == RES_OK, "searching");
+    describe("area=00000001:a1a2a3\n");
+    CHECK(nxhost_peanuts_amiibo_place(desc) == 1 && h_nfp_Mount(&dev, 0, 3) == RES_OK && h_nfp_OpenArea(&dev, 1) == RES_OK, "a game that opens its area");
+    usleep(5800000);
+    CHECK(h_nfp_State(&dev) == ST_MOUNTED && h_nfp_SetArea(&dev, upd, sizeof upd) == RES_OK && h_nfp_Flush(&dev) == RES_OK, "a late write still lands");
+    CHECK(h_nfp_Unmount(&dev) == RES_OK && h_nfp_Mount(&dev, 0, 3) == RES_OK, "mounted again");
+    usleep(5800000);
+    CHECK(h_nfp_State(&dev) == ST_MOUNTED, "a second mount of the same figure stays as well");
+    CHECK(h_nfp_Unmount(&dev) == RES_OK && wait_for(state_is_removed, 2500), "unmounted: lifted a second later, as before");
+    CHECK(h_nfp_Start(&dev) == RES_OK && nxhost_peanuts_amiibo_place(desc) == 1 && h_nfp_Mount(&dev, 0, 3) == RES_OK
+          && h_nfp_OpenArea(&dev, 0x0a0b0c0d) == NFP_RES(128), "a game whose area the figure does not have");
+    usleep(5800000);   // the game asks the player whether to register the figure
+    CHECK(h_nfp_CreateArea(&dev, &cinfo) == RES_OK, "it can still create its area");
+    h_nfp_Unmount(&dev);
+    CHECK(wait_for(state_is_removed, 2500) && h_nfp_Start(&dev) == RES_OK && nxhost_peanuts_amiibo_place(desc) == 1 && h_nfp_Mount(&dev, 0, 3) == RES_OK, "the next figure, read only");
+    CHECK(h_nfp_State(&dev) == ST_MOUNTED && wait_for(state_is_removed, 6000), "the rule starts anew with each figure");
+    CHECK(h_nfp_Start(&dev) == RES_OK && nxhost_peanuts_amiibo_place(desc) == 1 && h_nfp_Mount(&dev, 0, 3) == RES_OK && h_nfp_Stop(&dev) == RES_OK
+          && h_nfp_State(&dev) == ST_INIT, "the game stops looking with the tag mounted");
+    usleep(5300000);
+    CHECK(h_nfp_State(&dev) == ST_INIT, "no late lift after that");
     h_nfp_Fini();
     CHECK(h_nfp_LibState() == 0, "finalized");
     CHECK(nxhost_peanuts_amiibo_wait_lib(1, 10) == 0, "the app's wait: the library is closed");
@@ -280,6 +339,10 @@ class Wiring(unittest.TestCase):
         users_page = (ROOT / 'android/app/src/main/java/dev/peanuts/users/UsersPage.java').read_text(encoding='utf-8')
         self.assertIn('PUi.add(col, tail, 0)', users_page, 'UsersPage puts them back at its end each time it draws anew')
 
+    def test_only_zelda_has_the_lift(self):
+        has = [p.parent.name for p in (ROOT / 'dm/games').glob('*/game.tsv') if re.search(r'^amiibo_lift_read\b', p.read_text(encoding='utf-8'), re.M)]
+        self.assertEqual(has, ['0100F2C0115B6000'], 'until a player confirms it')
+
     def test_host_build_and_bridge(self):
         cm = (ROOT / 'android/host/CMakeLists.txt').read_text(encoding='utf-8')
         self.assertIn('dm/peanuts/peanuts_amiibo.c', cm)
@@ -308,12 +371,16 @@ class Host(unittest.TestCase):
             self.assertEqual(cc.returncode, 0, cc.stderr[-4000:])
             env = {k: v for k, v in os.environ.items() if k != 'PN_AMIIBO'}
             for mode, line in (('off', 'amiibo host (off): '), ('on', 'amiibo host: ')):
-                run = subprocess.run([str(exe), mode, str(out)], capture_output=True, text=True, timeout=60, env=env)
+                run = subprocess.run([str(exe), mode, str(out)], capture_output=True, text=True, timeout=120, env=env)
                 self.assertEqual(run.returncode, 0, mode + ': ' + run.stdout + run.stderr[-4000:])
                 self.assertIn(line, run.stdout)
                 self.assertIn('0 failed', run.stdout)
                 if mode == 'on':   # the placed line names the game data it brings, so a report's log shows whether it came along
                     self.assertIn('placed (the game was searching); game data on it: 00000001', run.stderr)
+                    steps = [l for l in run.stderr.splitlines() if 'amiibo: the game ' in l]
+                    self.assertEqual(len(steps), 60, 'at most 60 a run')
+                    for s in ('looked at', 'mounted', 'unmounted', 'stopped looking'): self.assertTrue(any(f'the game {s}' in l for l in steps), s)
+                    for who in ('Nubecita77', 'test-one', '0102030405060702', '04a1b2c3d4e5f6'): self.assertNotIn(who, '\n'.join(steps), 'these lines go with a report')
                     self.assertIn("placed (ready for the game's next search); no game data on it", run.stderr)
 
 

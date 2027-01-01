@@ -5549,6 +5549,40 @@
    "area": "app"
   },
   {
+   "id": "2.1.7-reporte-sin-decir-que-amiibo",
+   "version": "2.1.7",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los reportes ya no dicen qué amiibo pusiste. Antes el registro del juego llevaba su número. Tampoco lo llevan los reportes que quedaron guardados sin enviar. No lo hemos probado en un teléfono.",
+    "pt": "Os relatórios não dizem mais qual amiibo você colocou. Antes o registro do jogo levava o número dele. Os relatórios que ficaram guardados sem enviar também não levam. Ainda não testamos em um celular.",
+    "en": "Reports no longer say which amiibo you placed. The game's log used to carry its number. Reports that were kept because they could not be sent do not carry it either. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.1.7-reporte-que-hace-con-el-amiibo",
+   "version": "2.1.7",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si adjuntas el registro, el reporte puede decir qué hizo el juego con un amiibo: si lo leyó, lo abrió, lo cerró o dejó de buscarlo. Nunca dice cuál es ni de quién.",
+    "pt": "Se você anexar o registro, o relatório pode dizer o que o jogo fez com um amiibo: se o leu, abriu, fechou ou parou de procurar. Nunca diz qual é nem de quem.",
+    "en": "If you attach the log, the report can say what the game did with an amiibo: whether it read it, opened it, closed it or stopped looking for it. It never says which one or whose."
+   },
+   "area": "reportes"
+  },
+  {
    "id": "2.1.7-reporte-driver-que-corrio",
    "version": "2.1.7",
    "date": "-",
@@ -5927,6 +5961,25 @@
     7553,
     7946
    ]
+  },
+  {
+   "id": "2.1.7-amiibo-que-se-queda",
+   "version": "2.1.7",
+   "date": "-",
+   "games": [
+    "0100F2C0115B6000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En Zelda: Tears of the Kingdom, un amiibo que el juego ya leyó y no suelta se retira solo a los 5 segundos. Puede ayudar cuando Link repite el gesto sin parar. Sin probar aún en el juego. No hay que preparar otra vez.",
+    "pt": "Em Zelda: Tears of the Kingdom, um amiibo que o jogo já leu e não solta sai sozinho depois de 5 segundos. Pode ajudar quando o Link repete o gesto sem parar. Ainda não testado no jogo. Não é preciso preparar de novo.",
+    "en": "In Zelda: Tears of the Kingdom, an amiibo the game has read and does not let go comes off by itself after 5 seconds. It may help when Link repeats the gesture over and over. Not tried in the game yet. No need to prepare again."
+   },
+   "area": "juego"
   },
   {
    "id": "2.1.7-adreno-610-memoria-compartida",

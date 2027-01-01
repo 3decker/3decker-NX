@@ -1,0 +1,9 @@
+games	-
+area	reportes
+kind	nuevo
+status	en prueba
+tier	todas
+es	Si adjuntas el registro, el reporte puede decir qué hizo el juego con un amiibo: si lo leyó, lo abrió, lo cerró o dejó de buscarlo. Nunca dice cuál es ni de quién.
+pt	Se você anexar o registro, o relatório pode dizer o que o jogo fez com um amiibo: se o leu, abriu, fechou ou parou de procurar. Nunca diz qual é nem de quem.
+en	If you attach the log, the report can say what the game did with an amiibo: whether it read it, opened it, closed it or stopped looking for it. It never says which one or whose.
+source	issue #138; test_report_lines.py

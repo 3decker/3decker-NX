@@ -616,6 +616,11 @@ final class Feedback {
     /** 3DECKER-NX: the same of an engine of before 2.1.3, which named a save's or an SD card's file too */
     private static final String OLD_MISSED = "before the abort: files it asked for that are not there";
 
+    private static final Pattern AMIIBO = Pattern.compile("(\\bamiibo: )[^\\r\\n]+( placed \\()");
+
+    /** 3DECKER-NX: a report's text without which amiibo was placed: the line names it by its ID and UID (peanuts_amiibo.c) or its name (AmiiboStand). One line or more; null stays null */
+    static String amiibo(String text) { return text == null ? null : AMIIBO.matcher(text).replaceAll("$1<amiibo>$2"); }
+
     /**
      * 3DECKER-NX: what a game had in its memory does not go in a report. A crash's registers and the words of its stack are the game's memory: eight letters fit in one (a player's name, what
      * was typed), and reports are public. In a dump's line a place in a module stays as it is (main+0x12ab), a register's number stays up to 0xffff, and everything else is said by its
@@ -759,6 +764,7 @@ final class Feedback {
     static String cleanLine(String l, int max, Folders folders) {
         boolean share = folders != null;
         if (!share && (l.contains(GAME_FILES) || l.contains(OLD_MISSED))) return null;   // 3DECKER-NX: the report's missing_files line has them
+        if (!share) l = amiibo(l);   // 3DECKER-NX: not in Share log's copy
         if (!share && (l = NoMemory.line(l)) == null) return null;   // 3DECKER-NX: not in Share log's copy
         Needs n = share ? new Needs(l) : null;   // a report's line: every pattern
         if (!share || n.words) l = who(l);
@@ -1243,7 +1249,7 @@ final class Feedback {
         for (Map.Entry<String, String> e : m.entrySet()) {
             // a version of four numbers (1.0.26.0) looks like an address on its own (report #1129): scrub knows it by the words before it
             String at = e.getKey().equals("game_version") ? "game_version: " : "";
-            String v = scrub(at + (e.getKey().startsWith("crash_") ? NoMemory.text(e.getValue()) : e.getValue()), e.getKey().equals("settings") ? 1200 : 300);
+            String v = scrub(at + (e.getKey().startsWith("crash_") ? NoMemory.text(amiibo(e.getValue())) : e.getValue()), e.getKey().equals("settings") ? 1200 : 300);
             v = v.startsWith(at) ? v.substring(at.length()) : v;
             if (e.getKey().equals(MISSING)) v = names(missing(String.valueOf(e.getValue())));   // 3DECKER-NX: names of the game's own files: scrub takes any file's name out
             if (FROM_LOG.contains(e.getKey())) v = known(e.getKey(), e.getValue());

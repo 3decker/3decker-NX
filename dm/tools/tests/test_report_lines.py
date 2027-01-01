@@ -37,6 +37,10 @@ class Lines(unittest.TestCase):
                                                                      '; g %d': ('s2/dm/host/x.c:7', 'piece')})
         self.assertEqual(report_lines.texts([('X.java', 'n("[nxlaunch] h " + i);\n// "[nxlaunch] no"\n')]), {'[nxlaunch] h ': ('X.java:1', 'java')})
 
+    def test_the_peanuts_files_of_the_engine_are_read(self):
+        self.assertIn('dm/peanuts/peanuts_amiibo.c', {n for n, _ in report_lines.tree_files(report_lines.OLDER)})
+        self.assertIn('amiibo: the game unmounted the tag', report_lines.texts(report_lines.tree_files(('dm/peanuts',))), 'its lines are read, so a new one is found')
+
     def test_kinds_word_is_not_there(self):
         kinds = re.search(r'static String logKinds = "([^"]*)"', (JAVA / 'main' / P / 'Feedback.java').read_text(encoding='utf-8')).group(1).split()
         for k in 'engine2', 'build': self.assertNotIn(k, kinds, "sending them needs the owner's yes")
@@ -109,6 +113,26 @@ class Reports(unittest.TestCase):
         self.assertTrue(pieces)
         got = self.sent([f'[dm] [vk] pace up to frame 300: 30.0 fps{sample(f, n)}; the rest 1.5 ms' for n in (0, 1) for f in pieces])
         for f, (kind, text) in zip(pieces * 2, got): self.assertEqual((kind, text), ('null', '[dm] [vk] pace up to frame 300: 30.0 fps; the rest 1.5 ms'), f)
+
+    def test_what_the_game_does_with_an_amiibo_goes_and_not_which(self):
+        steps = ["[dm] amiibo: the game looked at the tag's UID", '[dm] amiibo: the game mounted the tag (target 3)', '[dm] amiibo: the game unmounted the tag', '[dm] amiibo: the game stopped looking with the tag on the stand (mounted)']
+        for l, (_, text) in zip(steps, self.sent(steps)): self.assertEqual(text, l)
+        sources = (report_lines.ROOT / 'dm/peanuts/peanuts_amiibo.c').read_text(encoding='utf-8')
+        self.assertEqual(sources.count('STEP_LOG("amiibo: the game '), 4)
+        self.assertEqual(sources.count('STEP_LOG('), 5, 'another of these lines needs a look at what it says')   # and the macro
+        p = (report_lines.ROOT / 'PRIVACY.md').read_text(encoding='utf-8')
+        self.assertIn('qué hace el juego con un amiibo', p); self.assertIn('what the game does with an amiibo', p)
+        self.assertIn('no qué figura es', p); self.assertIn('not which figure it is', p)
+
+    def test_which_amiibo_was_placed_does_not_go(self):
+        lines = ['[dm] amiibo: 0102030405060702-04a1b2c3d4e5f6 placed (the game was searching); game data on it: 0a0b0c0d', 'I 3decker: amiibo: Nubecita77 (azul) placed (found)',
+                 '[dm] [RED] amiibo: cannot write /data/user/0/x/files/amiibo/0102030405060702-04a1b2c3d4e5f6/common.txt.tmp: No space left on device', "[dm] amiibo: placed in advance, found by the game's search"]
+        got = [text for _, text in self.sent(lines)]
+        for text in got:
+            for who in ('0102030405060702', '04a1b2c3d4e5f6', 'Nubecita77', 'azul'): self.assertNotIn(who, text)
+        self.assertEqual(got[0], '[dm] amiibo: <amiibo> placed (the game was searching); game data on it: 0a0b0c0d')
+        self.assertEqual(got[1], 'I 3decker: amiibo: <amiibo> placed (found)')
+        self.assertEqual(got[3], lines[3])
 
     def test_what_went_before_still_goes(self):
         lines = ['[nxlaunch] settings: x', '[dm] [vk] driver: turnip Mesa driver (Mesa 27.0.0), driver ID 18', '[dm] CRASH signal 11', '[dm] audio #1 AAudio stream: 48000 Hz',
