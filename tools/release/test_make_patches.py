@@ -77,14 +77,14 @@ class Make(unittest.TestCase):
             self.assertIn('byte for byte', mp.check(self.tool, OLD, a.out / n, mp.sha(NEW), NEW.stat().st_size))
         for f in names: (a.out / f).write_bytes(b'x')   # a broken one of an earlier run is made again
         with contextlib.redirect_stdout(io.StringIO()): self.assertEqual(mp.release(a, [self.listed('v2.1.7')]), 0)
-        self.assertEqual(len(self.release([self.listed('v2.1.7'), self.listed('v2.1.6')], last=2)[1]), 6)
+        self.assertEqual(len(self.release([self.listed('v2.1.7'), self.listed('v2.1.7.1')], last=2)[1]), 6)
 
     def test_what_cannot_be_made_is_left_out(self):
         code, names, said, _ = self.release([self.listed('v2.1.7', ('standard', 'mali'))])
         self.assertEqual((code, len(names)), (3, 2), said); self.assertIn('no such APK', said)
         code, names, said, a = self.release([self.listed('v2.1.7', digest='0' * 64)])
         self.assertEqual((code, names), (3, []), said); self.assertEqual(list(a.cache.iterdir()), [], 'a download that is another file is not kept')
-        self.assertEqual(self.release([])[:2], (3, []))
+        self.assertEqual(self.release([self.listed('v2.1.6')])[:2], (0, []), 'an app before 2.1.7 takes none')
 
 
 class Script(unittest.TestCase):

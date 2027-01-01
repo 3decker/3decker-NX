@@ -54,7 +54,7 @@ app reads its own installed APK once (the sum is kept), and takes the patch made
   tried small again. No network, no space and a stop are as for a whole download: what came is kept, and an APK half put together is made again from the patch.
 - Space: the patch, the APK it makes, Android's copy and 64 MB, asked before the download.
 
-The format is in `tools/release/make_patches.py`, which makes the patches; `release.ps1 -PatchCache <folder>` runs it after the APKs' checks, for each flavor from the version before, applies each
+The format is in `tools/release/make_patches.py`, which makes the patches; `release.ps1` runs it after the APKs' checks, for each flavor from the version before, applies each
 with the app's own `Patch` and uploads the good ones after the APKs. Nothing there stops a release. An app up to 2.1.6 does not look for them.
 
 ## The install

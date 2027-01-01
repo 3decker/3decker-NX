@@ -39,6 +39,7 @@ END, COPY, ADD, NEW = range(4)
 NESTED_MIN = 100_000          # a stored .zip inside the APK above this is taken apart too (tools.zip: thousands of files, few change)
 DIFF_MIN = 4_000
 WORTH = 0.6                   # a patch above this part of the APK is not worth a second way
+FIRST = (2, 1, 7, 0)           # the first version whose app takes small updates: from an older one they would serve nobody
 FLAVORS = ('standard', 'legacy', 'mali')
 
 
@@ -173,7 +174,7 @@ def earlier(releases, new, last):
     found = {}
     for r in releases:
         v = version(r['tag_name'])
-        if v and not r.get('draft') and v < version(new): found.setdefault(v, r)
+        if v and not r.get('draft') and FIRST <= v < version(new): found.setdefault(v, r)
     return [('.'.join(str(x) for x in (v if v[3] else v[:3])), {a['name']: a for a in found[v]['assets']}) for v in sorted(found, reverse=True)[:last]]
 
 
@@ -202,6 +203,7 @@ def release(a, releases=None):
         r = subprocess.run(['gh', 'api', f'repos/{a.repo}/releases?per_page=60'], capture_output=True, text=True, encoding='utf-8', check=True)
         releases = json.loads(r.stdout)
     before = earlier(releases, a.version, a.last)
+    if not before: print('  none: no earlier version whose app takes them (from 2.1.7 on)')
     with tempfile.TemporaryDirectory(prefix='patchtool_') as t:
         tool = compile_tool(Path(t))
         for flavor in FLAVORS:
@@ -231,7 +233,7 @@ def release(a, releases=None):
         for f in a.cache.glob('*.apk'):
             if re.match('[0-9a-f]{16}-3decker-nx-', f.name) and f.name not in used: f.unlink()
     print(f'  {len(good)} small updates, {missing} missing')
-    return 3 if missing or not good else 0
+    return 3 if missing else 0
 
 
 def main(argv=None):
