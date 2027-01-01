@@ -1054,11 +1054,16 @@ final class SidePanel extends FrameLayout {
             boolean restart = act instanceof GameActivity ? ((GameActivity)act).fpsRestartRequired(chosen) : (chosen == FrameRateCaps.GAME_OWNED) != startedOwned;
             String runs = Prefs.screenRunsNote(act, game());   // PEANUTS: a stored 90 or 120 above the display's highest rate runs at that rate
             boolean heat = f.length > 4 && f[4].equals("1");   // PEANUTS: held for heat (the thermal cap; a profile's thermal_cap)
-            fpsNow.setVisibility(heat || restart || other || runs != null ? VISIBLE : GONE);   // PEANUTS: heat
+            String closes = FrameRateCaps.mayClose(Profile.of(game()), chosen);   // 3DECKER-NX: last, and beside the restart line too
+            fpsNow.setVisibility(heat || restart || other || runs != null || closes != null ? VISIBLE : GONE);   // PEANUTS: heat
             if (heat) fpsNow.setText(Prefs.HEAT_TEXT);   // PEANUTS
-            else if (restart) fpsNow.setText("Restart the game to apply " + Prefs.paceLabel(chosen) + ".");
+            else if (restart) {
+                String apply = "Restart the game to apply " + Prefs.paceLabel(chosen) + ".";
+                fpsNow.setText(closes == null ? apply : dev.peanuts.ui.Lang.any(act, apply) + " " + dev.peanuts.ui.Lang.any(act, closes));
+            }
             else if (other) fpsNow.setText("This game moves in whole frames: " + chosen + " fps runs at " + held + " fps, at full game speed.");
             else if (runs != null) fpsNow.setText(runs);
+            else if (closes != null) fpsNow.setText(closes);
         } else {
             // PEANUTS: the caps the host holds now, 40 and 45 too (Prefs.offeredCaps, the stats page and adb take the same); its answer counts once the game presents
             int[] choices = FrameRateCaps.targetMenu(), offered = Prefs.offeredCaps(act, game(), cap >= 0 && now > 0 ? rates : -1);

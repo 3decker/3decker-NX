@@ -87,7 +87,7 @@ def columns(t, kinds):
             31: one('fps_limit_max'), 32: ';'.join(','.join(c[1:6]) for c in rows(t, 'fpslocker') + rows(t, 'fps_memory')),
             33: ';'.join(','.join(c[1:5]) for c in rows(t, 'fpslocker_plan') + rows(t, 'fps_plan')), 34: one('fps_limit_min'), 35: one('fps_modes'),
             36: ';'.join(','.join(c[1:5]) for c in rows(t, 'fps_plan_120')), 37: '1' if rows(t, 'fps_step_elapsed') else '', 38: '1' if rows(t, 'fps_owned_default') else '',
-            41: target if re.fullmatch(r'[1-9][0-9]*', target) else '', 42: rates, 54: ';'.join(','.join(c[1:7]) for c in rows(t, 'fps_lock')), 55: ';'.join(','.join(c[1:6]) for c in rows(t, 'drs_floor'))}
+            41: target if re.fullmatch(r'[1-9][0-9]*', target) else '', 42: rates, 54: ';'.join(','.join(c[1:7]) for c in rows(t, 'fps_lock')), 60: one('fps_own_rate'), 55: ';'.join(','.join(c[1:6]) for c in rows(t, 'drs_floor'))}
 
 
 def release():
@@ -98,7 +98,7 @@ def table(titles):
     kinds = lock_kinds()
     out = []
     for t in titles:
-        c = ['' for _ in range(56)]
+        c = ['' for _ in range(61)]
         c[0], c[1], c[2] = t, t, '0'
         for k, v in columns(t, kinds).items(): c[k] = v
         out.append('\t'.join(c))
@@ -174,7 +174,7 @@ class ReleaseGameCaps(unittest.TestCase):
     def test_columns_match_build_gradle(self):
         """The emulation above against build.gradle's own closures, run by Groovy, for every release game"""
         src = GRADLE.read_text(encoding='utf-8').splitlines()
-        names = ['tsvRows', 'androidBuildsOf', 'decoupleOf', 'fpsLimitOf', 'fpsLimitMaxOf', 'fpsLockerOf', 'fpsLimitMinOf', 'fpsModesOf', 'fpsPlan120Of', 'fpsLockerPlanOf',
+        names = ['tsvRows', 'androidBuildsOf', 'decoupleOf', 'fpsLimitOf', 'fpsLimitMaxOf', 'fpsLockerOf', 'fpsLimitMinOf', 'fpsModesOf', 'fpsOwnRateOf', 'fpsPlan120Of', 'fpsLockerPlanOf',
                  'presentOnlyOf', 'stepsOf', 'fpsTargetOf', 'lockKinds', 'vsyncKinds', 'fpsRatesOf', 'fpsLockOf', 'drsFloorOf']
         picked = []
         for n in names:
@@ -185,7 +185,7 @@ class ReleaseGameCaps(unittest.TestCase):
             else:
                 picked.append(src[i])
         cols = {13: 'decoupleOf', 15: 'fpsLimitOf', 17: 'presentOnlyOf', 18: 'stepsOf', 31: 'fpsLimitMaxOf', 32: 'fpsLockerOf', 33: 'fpsLockerPlanOf', 34: 'fpsLimitMinOf',
-                35: 'fpsModesOf', 36: 'fpsPlan120Of', 41: 'fpsTargetOf', 42: 'fpsRatesOf', 54: 'fpsLockOf', 55: 'drsFloorOf'}
+                35: 'fpsModesOf', 36: 'fpsPlan120Of', 41: 'fpsTargetOf', 42: 'fpsRatesOf', 54: 'fpsLockOf', 55: 'drsFloorOf', 60: 'fpsOwnRateOf'}
         script = ['class GradleException extends RuntimeException { GradleException(String m) { super(m) } }', f'def repo = new File({str(REPO)!r})'] + picked
         script.append('args.each { g -> println(([g] + [' + ', '.join(f'{f}(g)' for f in cols.values()) + "]).join('|')) }")
         with tempfile.TemporaryDirectory() as d:
@@ -198,6 +198,59 @@ class ReleaseGameCaps(unittest.TestCase):
             mine = columns(f[0], kinds)
             with self.subTest(game=f[0]):
                 self.assertEqual(f[1:], [mine[k] for k in cols])
+
+
+OWN = """package dev.nxnative.android;
+public final class OwnRate {
+    public static void main(String[] a) throws Exception {
+        for (Profile p : Profile.parse(new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(a[0])), "UTF-8"))) {
+            StringBuilder s = new StringBuilder(p.titleId);
+            for (int v : new int[] {-2, 20, 30, 40, 45, 0})
+                s.append('|').append(v).append(FrameRateCaps.owned(p, v) ? " own" : " plan").append(FrameRateCaps.mayClose(p, v) != null ? " warns" : "").append(p.fpsRestart(-2, v) ? " restart" : "")
+                 .append(p.fpsModes.isEmpty() ? "" : " kept=" + p.fpsMode(v));
+            System.out.println(s);
+        }
+    }
+}
+"""
+STORM = ('01005A20190A6000', '0100D010190A8000', '0100D2D0190A4000', '0100FA10190A0000')
+
+
+@unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'needs a JDK')
+class OwnRate(unittest.TestCase):
+    """3DECKER-NX: fps_own_rate: STORM CONNECTIONS' cap of 30 starts the game's own code, without the plan. Every other game with a plan is as before"""
+    def rows(self):
+        plans = sorted(p.parent.name for p in GAMES.glob('*/game.tsv') if rows(p.parent.name, 'fpslocker_plan') or rows(p.parent.name, 'fps_plan') or rows(p.parent.name, 'fpslocker'))
+        with tempfile.TemporaryDirectory() as d:
+            for n, t in (('BuildConfig.java', STUB), ('OwnRate.java', OWN), ('table.tsv', table(plans))): (Path(d) / n).write_text(t, encoding='utf-8', newline='')
+            javarun.run(['javac', '-encoding', 'UTF-8', '-d', d] + [str(JAVA / n) for n in ('Profile.java', 'FrameRateCaps.java', 'FrameCap.java')] + [str(Path(d) / 'BuildConfig.java'), str(Path(d) / 'OwnRate.java')],
+                        check=True, capture_output=True, text=True)
+            r = javarun.run(['java', '-cp', d, 'dev.nxnative.android.OwnRate', str(Path(d) / 'table.tsv')], capture_output=True, text=True, check=True)
+        got = {l.split('|')[0]: l.split('|')[1:] for l in r.stdout.splitlines()}
+        self.assertEqual(sorted(got), plans)
+        return got
+
+    def test_thirty_is_the_games_own_rate_in_the_four_profiles_alone(self):
+        got = self.rows()
+        self.assertGreater(len(got), 20)
+        for t in STORM:
+            self.assertEqual(got[t], ['-2 own kept=-2', '20 plan warns restart kept=20', '30 own kept=30', '40 plan warns restart kept=40', '45 plan warns restart kept=45', '0 plan warns restart kept=0'], t)
+        for t in sorted(set(got) - set(STORM)):
+            self.assertEqual([' '.join(w for w in c.split() if not w.startswith('kept=')) for c in got[t]], ['-2 own'] + [f'{v} plan restart' for v in (20, 30, 40, 45, 0)], t)
+        self.assertEqual(sorted(p.parent.name for p in GAMES.glob('*/game.tsv') if rows(p.parent.name, 'fps_own_rate')), sorted(STORM))
+
+    def test_the_start_and_the_screens_ask_the_profile(self):
+        act = (JAVA / 'GameActivity.java').read_text(encoding='utf-8')
+        self.assertIn('gameOwnedAtStart = !hasFpsPlan || Prefs.limited(id) && FrameRateCaps.owned(prof, fpsModeAtStart);', act)
+        self.assertNotIn('(v == FrameRateCaps.GAME_OWNED) != gameOwnedAtStart()', act, 'a saved 30 would ask for a restart for ever')
+        for n in ('GameActivity', 'GameSettings', 'SidePanel'): self.assertIn('FrameRateCaps.mayClose(', (JAVA / f'{n}.java').read_text(encoding='utf-8'), n)
+
+    def test_the_line_is_in_the_seven_languages(self):
+        line = re.search(r'MAY_CLOSE = "([^"]+)"', (JAVA / 'FrameRateCaps.java').read_text(encoding='utf-8')).group(1)
+        for l in ('es', 'pt', 'fr', 'id', 'ko', 'th', 'ar'):
+            table_ = dict(x.split('\t')[:2] for x in (REPO / f'android/app/src/main/assets/3decker-nx/i18n/{l}.tsv').read_text(encoding='utf-8').splitlines() if x.count('\t'))
+            self.assertTrue(table_.get(line), l)
+            self.assertIn(table_['Game owned'], table_[line], f'{l}: names the choice as the list does')
 
 
 EXPECTED = {
