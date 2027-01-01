@@ -238,7 +238,8 @@ here; each README says how to build it.
 
 **PSP** <!-- 3DECKER-NX --> (`android/psplib`, built from source by `android/psplib/build_psp.ps1` at the commit its README pins) runs on the libretro core of
 [PPSSPP](https://github.com/hrydgard/ppsspp) by Henrik Rydgård and the PPSSPP contributors, GPL-2.0-or-later (`assets/licenses/ppsspp-GPL-2.0.txt`), with
-`android/psplib/patches/ppsspp-3decker.patch`, on the same LibretroDroid and RadialGamePad. It carries [FFmpeg](https://ffmpeg.org) 3.0.2, LGPL-2.1-or-later parts only
+`android/psplib/patches/ppsspp-3decker.patch` and `android/psplib/patches/ppsspp-fixes.patch` (PPSSPP's own later 961248d03c by rawb0t, and 8db0e69099, 2bd2e2b0d4, 08396c46ac and b9fe18bf84 by
+Henrik Rydgård, GPL-2.0-or-later), on the same LibretroDroid and RadialGamePad. It carries [FFmpeg](https://ffmpeg.org) 3.0.2, LGPL-2.1-or-later parts only
 (`assets/licenses/ffmpeg-LGPL-2.1.txt`), and libkirk, xBRZ and aemu_postoffice (GPL-3.0); the other libraries' notices are in `assets/licenses/psp-libraries.txt`. Nothing of the
 console is in it: the fonts games ask the console for are drawn by `android/psplib/fonts/make_fonts.py` from Noto Sans and Noto Serif (SIL OFL 1.1, `assets/licenses/noto-OFL-1.1.txt`), and
 PPSSPP's own font files are not carried. The complete source is the pinned commit with the patch and the scripts here.

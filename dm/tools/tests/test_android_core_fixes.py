@@ -147,5 +147,35 @@ class Flycast(Core, unittest.TestCase):
         self.assertTrue(added[check + 1].startswith('throw Deserializer::Exception('))
         self.assertEqual(added[check + 2:], ['config::Broadcast.get() = broadcast;', 'config::Cable.get() = cable;', 'config::Region.get() = region;'])
 
+class Ppsspp(Core, unittest.TestCase):
+    lib, script, patch, src = 'psplib', 'build_psp.ps1', 'psplib/patches/ppsspp-fixes.patch', 'ppsspp'
+
+    def test_the_files_it_touches(self):
+        self.assertEqual(sorted(files(self.patch)), ['Core/HLE/ReplaceTables.cpp', 'Core/HLE/sceKernelInterrupt.cpp', 'Core/HLE/sceKernelMbx.cpp', 'Core/HLE/sceKernelMemory.cpp',
+                                                     'Core/HLE/sceKernelModule.cpp', 'Core/MIPS/MIPSAnalyst.cpp', 'ext/jpge/jpgd.cpp'])
+
+    def test_checks_come_before_the_use(self):
+        f = files(self.patch)
+        jpeg = f['ext/jpge/jpgd.cpp']
+        self.assertLess(jpeg.index('+\t\t\t\t\tif (m_blocks_per_mcu >= JPGD_MAX_BLOCKS_PER_MCU)'), jpeg.index('m_mcu_org[m_blocks_per_mcu++]'))
+        vpl = f['Core/HLE/sceKernelMemory.cpp']
+        self.assertLess(vpl.index('+\t\tif (!b.IsValid())'), vpl.index('b->sizeInBlocks > allocBlocks'))
+        self.assertLess(vpl.index('+\t\t\tif (splitOffset > 0xFFFFFFFF - b.ptr'), vpl.index('SplitBlock(b, allocBlocks)'))
+        irq = f['Core/HLE/sceKernelInterrupt.cpp']
+        self.assertLess(irq.index('+\tif (pendingInterrupts.empty())'), irq.index('pendingInterrupts.front()'))
+        mod = f['Core/HLE/sceKernelModule.cpp']
+        self.assertEqual(sum('GetPointerOrException(' in l for l in lines(mod, '-')), 3)
+        self.assertEqual(sum(re.match(r'if \(!Memory::IsValidRange\(\w+, sizeof\(SceKernelLMOption\)\)\)', l) is not None for l in lines(mod, '+')), 3)
+
+    def test_each_hook_has_its_function(self):
+        f = files(self.patch)
+        hooks = re.findall(r'^\+\t\{ "(gow_anim_\w+)", &Hook_', f['Core/HLE/ReplaceTables.cpp'], re.M)
+        self.assertEqual(hooks, ['gow_anim_update', 'gow_anim_sample', 'gow_anim_sample_2'])
+        self.assertEqual(re.findall(r'^\+\t\{ 0x[0-9a-f]{16}, \d+, "(\w+)"', f['Core/MIPS/MIPSAnalyst.cpp'], re.M), hooks)
+
+    def test_no_save_state_changes(self):
+        for name, part in files(self.patch).items():
+            self.assertFalse([l for l in lines(part, '+') + lines(part, '-') if re.search(r'\bDo\(p|DoState|p\.Section', l)], name)
+
 if __name__ == '__main__':
     unittest.main()

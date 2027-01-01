@@ -65,7 +65,7 @@ libkirk is PPSSPP's reimplementation of the console's cipher chip and carries th
 powershell -File android/psplib/build_psp.ps1 -Src <a folder outside the repository> -Jobs 4
 ```
 
-It fetches the commits above, applies `patches/ppsspp-3decker.patch`, builds the arm64-v8a library with the core's own CMake files, NDK 28.2.13676358 and CMake 3.31.6 (16 KB pages, C++
+It fetches the commits above, applies `patches/ppsspp-3decker.patch` and `patches/ppsspp-fixes.patch` ([Later fixes](#later-fixes)), builds the arm64-v8a library with the core's own CMake files, NDK 28.2.13676358 and CMake 3.31.6 (16 KB pages, C++
 library inside, only libretro's entry points visible), draws the fonts, packs `psp-system.zip` and then the AAR, which is kept out of git. Nothing prebuilt is downloaded. It needs JDK 17,
 Git and Python 3.14 with Pillow and fontTools. `-CoreOnly` stops before Gradle.
 
@@ -75,6 +75,18 @@ The patch, marked `3DECKER-NX` in the source:
 - A game that cannot start: the reason is written to `saves/boot-error.txt` and nothing more runs. LibretroDroid has no answer to the core's request to close.
 - No save state is taken or loaded while the game is still starting (a thread is filling the memory); one asked for then waits.
 - The library's name starts with `lib`.
+
+## Later fixes
+
+`patches/ppsspp-fixes.patch` holds five fixes PPSSPP made after 2.0.2 (GPL-2.0-or-later), whole and as they were made. No line of a save state changes in them.
+
+- `961248d03c` (rawb0t): a JPEG picture that names too many blocks is refused; it wrote past a table.
+- `8db0e69099` (Henrik Rydgård): the links and sizes of the lists the game can overwrite in its own memory (VPL and Mbx) are checked.
+- `2bd2e2b0d4` (Henrik Rydgård): the pointers a game hands to LoadModule, LoadExec and FindModuleByName are checked.
+- `08396c46ac` (Henrik Rydgård): a game that jumps to the interrupt's return address by itself is a game error, not a crash of the app.
+- `b9fe18bf84` (Henrik Rydgård): God of War: Ghost of Sparta, the jump down in the Nexus of Atlantis: three functions read an animation already unloaded. Its older protection stays.
+
+The rest of PPSSPP's later changes waits for its next version. The AAR has these only once it is built again.
 
 ## Fonts
 
