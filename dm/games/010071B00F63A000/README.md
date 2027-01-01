@@ -22,6 +22,7 @@
 > - `bf_want.tsv` left out: its 115 shaders are all made by the game as it starts (57 programs): Prepare saves them on the phone and makes the tables from them.
 > - `pso_pairs.tsv` left out: its 115 shaders are all made by the game as it starts (57 programs): Prepare saves them on the phone and makes the tables from them.
 > - `pso_manifest.tsv` left out: its 115 shaders are all made by the game as it starts (57 programs): Prepare saves them on the phone and makes the tables from them.
-> - Only the base game 1.0.0. It makes its shaders as it starts: Prepare opens it once by itself to save them.
+> - Only the base game 1.0.0. It makes its shaders as it goes on: Prepare opens it once by itself, for about four and a half minutes, to save them.
+> - **Black screen at the title** (report #8087, Adreno 740, app 2.1.5): four programs of the title scene were not in the library, and every draw with them was skipped. Two of them are in the author's list, two are not, so that list is not complete either. The start that saves the programs ended at 57 of them or after 30 s without a new one. Now it goes on for its whole time and presses A (`glslc_outputs 57 whole`, `capture_keys`). Not tried on a phone. What a later scene needs can still be missing: the game setting Missing graphics saves those while playing.
 
 The profile came with no notes of its own.
