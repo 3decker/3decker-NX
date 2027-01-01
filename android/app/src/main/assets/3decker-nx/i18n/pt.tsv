@@ -6548,6 +6548,13 @@ Pick another driver (for example Turnip on an Adreno GPU, or PanVK on a Mali one
 The drivers the app can install are not for this GPU, and no other APK is known to draw Switch games on it.	Os drivers que o app pode instalar não são para esta GPU, e não se conhece outro APK que desenhe jogos de Switch nela.
 This GPU driver cannot draw Switch games	Este driver de GPU não consegue desenhar jogos de Switch
 This phone cannot draw Switch games yet	Este celular ainda não consegue desenhar jogos de Switch
+This phone's graphics driver lacks functions that the app needs to draw: the game would close at the start.	Faltam ao driver gráfico deste celular funções de que o app precisa para desenhar: o jogo fecharia ao iniciar.
+FristOneRR's PanVK driver can bring them. Get it in Settings › GPU driver › Add a driver and pick it before you prepare the game. Not every game works with it.	O driver PanVK do FristOneRR pode trazê-las. Baixe em Configurações › Driver de GPU › Adicionar um driver e escolha esse driver antes de preparar o jogo. Nem todos os jogos funcionam com ele.
+The Mesa PanVK driver (universal) can bring them. Get it in Settings › GPU driver › Add a driver and pick it before you prepare the game. Not every game works with it.	O driver Mesa PanVK (universal) pode trazê-las. Baixe em Configurações › Driver de GPU › Adicionar um driver e escolha esse driver antes de preparar o jogo. Nem todos os jogos funcionam com ele.
+No driver that the app can install is for this GPU, and no other APK changes that.	Nenhum driver que o app pode instalar é para esta GPU, e outro APK não muda isso.
+Switch games will not open on this phone	Os jogos de Switch não vão abrir neste celular
+This phone needs another GPU driver for Switch games	Este celular precisa de outro driver de GPU para os jogos de Switch
+Preparing takes a long time. You can go back, or prepare it anyway, for another phone for example.	Preparar demora muito. Você pode voltar, ou preparar mesmo assim, por exemplo para outro celular.
 No shader was found, and {} of the {} this app knows come from files that {} has, the first {}.\nLog: {}	Nenhum shader foi encontrado, e {} dos {} que este app conhece vêm de arquivos que {} tem; o primeiro, {}.\nRegistro: {}
 # The second screen's guide and magnifier, and GameCube and Wii's buttons there
 Magnifier	Lupa

@@ -6635,6 +6635,13 @@ Pick another driver (for example Turnip on an Adreno GPU, or PanVK on a Mali one
 The drivers the app can install are not for this GPU, and no other APK is known to draw Switch games on it.	التعريفات التي يستطيع التطبيق تثبيتها ليست لهذه GPU، ولا يُعرف APK آخر يرسم ألعاب Switch عليها.
 This GPU driver cannot draw Switch games	لا يستطيع تعريف GPU هذا رسم ألعاب Switch
 This phone cannot draw Switch games yet	لا يستطيع هذا الهاتف رسم ألعاب Switch بعد
+This phone's graphics driver lacks functions that the app needs to draw: the game would close at the start.	تعريف الرسوميات في هذا الهاتف تنقصه وظائف يحتاجها التطبيق للرسم: ستنغلق اللعبة عند البدء.
+FristOneRR's PanVK driver can bring them. Get it in Settings › GPU driver › Add a driver and pick it before you prepare the game. Not every game works with it.	يمكن لتعريف PanVK من FristOneRR أن يوفرها. احصل عليه من الإعدادات › تعريف GPU › إضافة تعريف واختره قبل تجهيز اللعبة. لا تعمل كل الألعاب معه.
+The Mesa PanVK driver (universal) can bring them. Get it in Settings › GPU driver › Add a driver and pick it before you prepare the game. Not every game works with it.	يمكن لتعريف Mesa PanVK (العام) أن يوفرها. احصل عليه من الإعدادات › تعريف GPU › إضافة تعريف واختره قبل تجهيز اللعبة. لا تعمل كل الألعاب معه.
+No driver that the app can install is for this GPU, and no other APK changes that.	لا يوجد تعريف يستطيع التطبيق تثبيته لهذه GPU، ولا يغيّر ذلك APK آخر.
+Switch games will not open on this phone	لن تفتح ألعاب Switch على هذا الهاتف
+This phone needs another GPU driver for Switch games	يحتاج هذا الهاتف إلى تعريف GPU آخر لألعاب Switch
+Preparing takes a long time. You can go back, or prepare it anyway, for another phone for example.	التجهيز يستغرق وقتًا طويلًا. يمكنك الرجوع، أو تجهيزها رغم ذلك، لهاتف آخر مثلًا.
 No shader was found, and {} of the {} this app knows come from files that {} has, the first {}.\nLog: {}	لم يُعثر على مظلل، و{} من {} التي يعرفها التطبيق تأتي من ملفات موجودة في {}، وأولها {}.\nالسجل: {}
 # The second screen's guide and magnifier, and GameCube and Wii's buttons there
 Magnifier	المكبّر

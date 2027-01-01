@@ -6638,6 +6638,13 @@ Pick another driver (for example Turnip on an Adreno GPU, or PanVK on a Mali one
 The drivers the app can install are not for this GPU, and no other APK is known to draw Switch games on it.	Les pilotes que l'app peut installer ne sont pas pour ce GPU, et aucun autre APK connu ne dessine les jeux Switch dessus.
 This GPU driver cannot draw Switch games	Ce pilote GPU ne peut pas dessiner les jeux Switch
 This phone cannot draw Switch games yet	Ce téléphone ne peut pas encore dessiner les jeux Switch
+This phone's graphics driver lacks functions that the app needs to draw: the game would close at the start.	Il manque au pilote graphique de ce téléphone des fonctions dont l'app a besoin pour dessiner : le jeu se fermerait au démarrage.
+FristOneRR's PanVK driver can bring them. Get it in Settings › GPU driver › Add a driver and pick it before you prepare the game. Not every game works with it.	Le pilote PanVK de FristOneRR peut les apporter. Récupérez-le dans Paramètres › Pilote GPU › Ajouter un pilote et choisissez-le avant de préparer le jeu. Tous les jeux ne fonctionnent pas avec lui.
+The Mesa PanVK driver (universal) can bring them. Get it in Settings › GPU driver › Add a driver and pick it before you prepare the game. Not every game works with it.	Le pilote Mesa PanVK (universel) peut les apporter. Récupérez-le dans Paramètres › Pilote GPU › Ajouter un pilote et choisissez-le avant de préparer le jeu. Tous les jeux ne fonctionnent pas avec lui.
+No driver that the app can install is for this GPU, and no other APK changes that.	Aucun pilote que l'app peut installer n'est fait pour ce GPU, et un autre APK n'y change rien.
+Switch games will not open on this phone	Les jeux Switch ne s'ouvriront pas sur ce téléphone
+This phone needs another GPU driver for Switch games	Ce téléphone a besoin d'un autre pilote GPU pour les jeux Switch
+Preparing takes a long time. You can go back, or prepare it anyway, for another phone for example.	La préparation prend beaucoup de temps. Vous pouvez revenir en arrière, ou le préparer quand même, pour un autre téléphone par exemple.
 No shader was found, and {} of the {} this app knows come from files that {} has, the first {}.\nLog: {}	Aucun shader trouvé, et {} des {} que cette app connaît viennent de fichiers que {} possède, le premier {}.\nJournal : {}
 # The second screen's guide and magnifier, and GameCube and Wii's buttons there
 Magnifier	Loupe

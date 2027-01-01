@@ -13,7 +13,7 @@ final class MaliApkTip {
 
     /** Whether this APK and this GPU call for the tip (no Android classes: the flavor and the GPU are handed in) */
     static boolean wanted(String flavor, String gpuName, java.util.Map<String, String> facts) {
-        if ("mali".equals(flavor)) return false;
+        if ("mali".equals(flavor) || "no-start".equals(ApkFit.driverNeed("mali", facts, gpuName))) return false;   // that APK does not start there either
         return dev.peanuts.ui.DriverAdvice.maliApkFits(gpuName) || Readiness.maliApkFits(facts);
     }
 

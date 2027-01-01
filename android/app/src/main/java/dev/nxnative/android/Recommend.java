@@ -38,8 +38,10 @@ final class Recommend {
     /** The facts a match may read: exact keys, and prefixes. The names (gpu.name, driver.name, driver.info, driver.custom) are not among them */
     static final List<String> FACT_KEYS = Collections.unmodifiableList(Arrays.asList("gpu.vendor", "gpu.device", "driver.id", "driver.version", "vk.api"));
     static final List<String> FACT_PREFIXES = Collections.unmodifiableList(Arrays.asList("feature.", "ext.", "limit."));
-    /** 3DECKER-NX: kept too, for ApkFit.driverNeed (no recommendation row may name them): whether the check's own trial of the game's memory worked on that driver */
-    private static final List<String> DRAW_FACTS = Collections.unmodifiableList(Arrays.asList("memory.placedUsable", "memory.fdAlias"));
+    /** 3DECKER-NX: kept too, for ApkFit.driverNeed (no recommendation row may name them): whether the check's own trial of the game's memory worked on that driver,
+     *  and the functions an engine cannot start without */
+    private static final List<String> DRAW_FACTS = Collections.unmodifiableList(Arrays.asList("memory.placedUsable", "memory.fdAlias",
+            "start.timelineSemaphore", "start.dynamicRendering", "start.extendedDynamicState"));
 
     static boolean factAllowed(String k) {
         if (FACT_KEYS.contains(k)) return true;

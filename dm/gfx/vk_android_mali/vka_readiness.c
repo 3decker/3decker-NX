@@ -360,7 +360,8 @@ __attribute__((visibility("default"))) int nxhost_vk_readiness(char *buf, int n)
                       : "N/A";
       put(&o, "feature.imagelessFramebuffer=%d\nfeature.extendedDynamicState=%d\n", has_il ? 1 : 0, has_eds ? 1 : 0);
       put(&o, "mali.initCheck=%d\nmali.initReason=%s\nmali.policy=%s\n", !strcmp(init_why, "ok") ? 1 : 0, init_why, pol);
-      (void)has_dyn; }
+      // 3DECKER-NX: the functions whose lack ends vka_init, as vk_android's vka_readiness.c writes them: ApkFit tells the player before a Prepare
+      if (vkGetPhysicalDeviceFeatures2) put(&o, "start.timelineSemaphore=%d\nstart.dynamicRendering=%d\nstart.extendedDynamicState=%d\n", has_tl ? 1 : 0, has_dyn ? 1 : 0, has_eds ? 1 : 0); }
     vkDestroyInstance(inst, NULL);
     return 0;
 }

@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	nuevo
+status	en prueba
+tier	todas
+reports	7686 7688
+es	Antes de preparar un juego de Switch, la app pregunta al driver gráfico del teléfono si tiene lo que el juego necesita para abrir. Si le falta, te lo dice antes de la espera, y qué driver puede ayudar si hay uno. Puedes volver atrás o prepararlo de todos modos. No lo hemos probado en un teléfono.
+pt	Antes de preparar um jogo de Switch, o app pergunta ao driver gráfico do celular se ele tem o que o jogo precisa para abrir. Se faltar, o app avisa antes da espera, e diz qual driver pode ajudar se houver um. Você pode voltar ou preparar mesmo assim. Ainda não testamos em um celular.
+en	Before it prepares a Switch game, the app asks the phone's graphics driver whether it has what the game needs to open. If it does not, the app says so before the wait, and names a driver that can help when there is one. You can go back or prepare it anyway. Not tested on a phone.
+source	dm/tools/tests/test_readiness_start.py

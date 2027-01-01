@@ -1176,7 +1176,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             String apk = Readiness.failed(fails, "android.sdk") ? ApkFit.forOldAndroid(BuildConfig.NX_FLAVOR, Build.VERSION.SDK_INT, Readiness.maliApkFits(f)) : null;
             if (apk != null) { apkDialog(apk, details(this, fails, warns, gpu), report); return; }
             // 3DECKER-NX: the phone's own driver cannot draw with this APK, whatever is tried: what to do in plain words, the missing items under Details (reports 2878, 2867, 2816)
-            String need = Readiness.failed(fails, "vk.api") || Readiness.failed(fails, "ext.VK_EXT_map_memory_placed") || Readiness.failed(fails, "feature.memoryMapPlaced")
+            String need = Readiness.failed(fails, "vk.api") || Readiness.failed(fails, "ext.VK_EXT_map_memory_placed") || Readiness.failed(fails, "feature.memoryMapPlaced") || ApkFit.lacks(BuildConfig.NX_FLAVOR, f)
                     ? ApkFit.driverNeed(BuildConfig.NX_FLAVOR, f) : null;
             if (need != null && GpuDriver.selected(this, id) == null) { driverDialog(need, f, details(this, fails, warns, gpu), report); return; }
             StringBuilder titles = new StringBuilder(), m = new StringBuilder();   // m: a full stop after the titles, then what it means

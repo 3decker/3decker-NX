@@ -156,14 +156,14 @@ __attribute__((visibility("default"))) int nxhost_vk_readiness(char *buf, int n)
             break;
         }
     put(&o, "ext.count=%u\n", nde);
-#ifdef NX_VK_LEGACY
-    // 3DECKER-NX Legacy: the host takes timeline semaphores and dynamic rendering from their extensions on a 1.1 / 1.2 driver (vka_dev.c), so they are read there too
-    int x_tl = 0, x_dr = 0;
+    // 3DECKER-NX: what the Legacy and the Mali engine take from extensions on a 1.1 / 1.2 driver (vka_dev.c), read in every APK for the start.* facts below
+    int x_tl = 0, x_dr = 0, x_eds1 = 0, x_eds2 = 0;
     for (uint32_t i = 0; i < nde; i++) {
         x_tl |= !strcmp(de[i].extensionName, VK_KHR_TIMELINE_SEMAPHORE_EXTENSION_NAME);
         x_dr |= !strcmp(de[i].extensionName, VK_KHR_DYNAMIC_RENDERING_EXTENSION_NAME);
+        x_eds1 |= !strcmp(de[i].extensionName, VK_EXT_EXTENDED_DYNAMIC_STATE_EXTENSION_NAME);
+        x_eds2 |= !strcmp(de[i].extensionName, VK_EXT_EXTENDED_DYNAMIC_STATE_2_EXTENSION_NAME);
     }
-#endif
     free(de);
     // Placed maps the driver has but does not advertise count as present (the replay uses them the same way: vka_dev.c)
     int fd_alias = 0, placed_ok = placed_memory_probe(gipa, inst, pd, map2_ext, fd_ext, placed, &o, &fd_alias);   // PEANUTS: probe advertised drivers too
@@ -202,11 +202,11 @@ __attribute__((visibility("default"))) int nxhost_vk_readiness(char *buf, int n)
     void *chain = NULL;   // only the structures this device's version and extensions define
 #define LINK(on, st) if (on) { (st).pNext = chain; chain = &(st); }
     LINK(mesh, fms) LINK(placed, fmp) LINK(v13, f13) LINK(v12, f12) LINK(v12, f11)
-#ifdef NX_VK_LEGACY
     VkPhysicalDeviceTimelineSemaphoreFeatures ftl = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TIMELINE_SEMAPHORE_FEATURES};
     VkPhysicalDeviceDynamicRenderingFeatures fdr = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DYNAMIC_RENDERING_FEATURES};
-    LINK(!v12 && x_tl, ftl) LINK(!v13 && x_dr, fdr)
-#endif
+    VkPhysicalDeviceExtendedDynamicStateFeaturesEXT fe1 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_DYNAMIC_STATE_FEATURES_EXT};
+    VkPhysicalDeviceExtendedDynamicState2FeaturesEXT fe2 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_DYNAMIC_STATE_2_FEATURES_EXT};
+    LINK(!v12 && x_tl, ftl) LINK(!v13 && x_dr, fdr) LINK(!v13 && x_eds1, fe1) LINK(!v13 && x_eds2, fe2)
 #undef LINK
     f2.pNext = chain;
     if (vkGetPhysicalDeviceFeatures2) vkGetPhysicalDeviceFeatures2(pd, &f2);
@@ -232,6 +232,11 @@ __attribute__((visibility("default"))) int nxhost_vk_readiness(char *buf, int n)
     if (!v12 && x_tl) B("timelineSemaphore", ftl.timelineSemaphore)   // 3DECKER-NX Legacy: from the extensions (above)
     if (!v13 && x_dr) B("dynamicRendering", fdr.dynamicRendering)
 #endif
+    // 3DECKER-NX: the functions whose lack ends vka_init (vka_dev.c), always written, 0 or 1, from the version or from its extension: ApkFit tells the player before a Prepare.
+    // Only when the driver could be asked: without the call nothing is written, and nothing is said
+    if (vkGetPhysicalDeviceFeatures2)
+        put(&o, "start.timelineSemaphore=%d\nstart.dynamicRendering=%d\nstart.extendedDynamicState=%d\n", (v12 ? f12.timelineSemaphore : ftl.timelineSemaphore) ? 1 : 0,
+            (v13 ? f13.dynamicRendering : fdr.dynamicRendering) ? 1 : 0, v13 || (fe1.extendedDynamicState && fe2.extendedDynamicState2) ? 1 : 0);
     if (placed) B("memoryMapPlaced", fmp.memoryMapPlaced)
     if (placed_hidden) B("memoryMapPlaced", 1)
     if (mesh) { B("meshShader", fms.meshShader) B("taskShader", fms.taskShader) }
