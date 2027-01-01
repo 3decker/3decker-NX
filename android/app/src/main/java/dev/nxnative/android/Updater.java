@@ -88,7 +88,7 @@ final class Updater {
         java.util.Map<String, String> m = new java.util.HashMap<>();
         // PEANUTS: the Peanuts release reads no update.txt either: a file nobody checks would name where its updates come from. 3DECKER-NX: the test app
         // (dev.threedecker.nx.test, -PnxTest) does, so the update windows can be tried on a phone that already has the newest release; a published APK never has that package
-        if (BuildConfig.NX_RELEASE && !BuildConfig.APPLICATION_ID.endsWith(".test")) return m;
+        if (BuildConfig.NX_RELEASE && !BuildConfig.APPLICATION_ID.matches(".*\\.test(\\.[a-z0-9]+)?")) return m;
         File f = new File(c.getExternalFilesDir(null), "update.txt");
         try {
             if (!f.isFile()) return m;
@@ -365,8 +365,13 @@ final class Updater {
         UpdateCheck.Source s = u.release.source;
         List<dev.peanuts.update.ApkDownload.Want> small = new ArrayList<>();   // 3DECKER-NX
         for (UpdateCheck.Asset x : UpdateCheck.patches(u.release)) small.add(new dev.peanuts.update.ApkDownload.Want(u.tag(), x.name, x.url, x.size, UpdateCheck.sha256(x.digest)));
-        return new dev.peanuts.update.Offer(u.tag(), UpdateCheck.text(u.version), u.release.body, u.apk.name, u.apk.url, u.apk.size, u.sha256, s.name, s.page, u.release.prerelease, url -> UpdateCheck.allowedAsset(url, s), small);
+        dev.peanuts.update.Offer o = new dev.peanuts.update.Offer(u.tag(), UpdateCheck.text(u.version), u.release.body, u.apk.name, u.apk.url, u.apk.size, u.sha256, s.name, s.page, u.release.prerelease, url -> UpdateCheck.allowedAsset(url, s), small);
+        o.pieces = new ArrayList<>();
+        for (UpdateCheck.Asset x : UpdateCheck.pieces(u.release)) o.pieces.add(new dev.peanuts.update.ApkDownload.Want(u.tag(), x.name, x.url, x.size, UpdateCheck.sha256(x.digest)));
+        return o;
     }
+
+    static dev.peanuts.update.Updates.Source source(Context c) { return peanuts(c); }   // 3DECKER-NX: ConsolesPage
 
     private static dev.peanuts.update.Updates.Source peanuts(Context c) {
         Context app = c.getApplicationContext();
@@ -403,6 +408,16 @@ final class Updater {
                         from = s;
                         return r.body;
                     }
+                }
+                return null;
+            }
+
+            @Override public dev.peanuts.update.Offer own() throws IOException {   // 3DECKER-NX
+                int[] own = UpdateCheck.appVersion(dev.nxnative.android.BuildConfig.VERSION_NAME);
+                for (UpdateCheck.Source s : sources(app)) {
+                    String test = dev.peanuts.update.TestRelease.list(override(app));
+                    UpdateCheck.Update u = UpdateCheck.own(test != null ? UpdateCheck.parse(test, s) : releases(s), own);
+                    if (u != null) return offer(u);
                 }
                 return null;
             }

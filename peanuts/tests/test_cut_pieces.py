@@ -79,6 +79,12 @@ class App(unittest.TestCase):
         """Never .apk: an app from before the pieces takes a release's first .apk as the whole app"""
         src = (REPO / 'tools/release/cut_pieces.py').read_text(encoding='utf-8')
         self.assertIn('''f'{a.name}-{"" if k == "base" else "piece-"}{k}.split\'''', src)
+        patch = (REPO / 'tools/release/make_piece_patches.py').read_text(encoding='utf-8')
+        self.assertIn("f'update-piece-{key}-{v}-to-{a.version}-{h[:16]}.patch'", patch)
+        java = re.search(r'PIECE = Pattern\.compile\("(.+?)"\);', (JAVA / 'nxnative/android/UpdateCheck.java').read_text(encoding='utf-8')).group(1).replace('\\\\', '\\')
+        for k in [*ROWS, 'base']:
+            for n in (f'3decker-nx-2.1.9-{"" if k == "base" else "piece-"}{k}.split', f'update-piece-{k}-2.1.8-to-2.1.9-{"0f" * 8}.patch'): self.assertTrue(re.fullmatch(java, n), n)
+        self.assertFalse(re.fullmatch(java, '3decker-nx-2.1.9.apk') or re.fullmatch(java, 'update-2.1.8-to-2.1.9-0123456789abcdef.patch'))
         self.assertIn(f'MARK = "{cut.MARK}"', (JAVA / 'peanuts/update/PieceStore.java').read_text(encoding='utf-8'))
 
 

@@ -7961,3 +7961,49 @@ The small update did not work	لم ينجح التحديث الصغير
 Nothing was installed. The whole version can be downloaded instead.	لم يُثبَّت شيء. يمكن تنزيل الإصدار الكامل بدلًا منه.
 Nothing was installed. The whole version can be downloaded instead: {}.	لم يُثبَّت شيء. يمكن تنزيل الإصدار الكامل بدلًا منه: {}.
 Version {}, putting it together	الإصدار {}، جارٍ تجميعه
+# Installed consoles (ConsolesPage)
+All the consoles	كل الأجهزة
+Android asks you and the app closes. Open it again from its icon.	سيسألك Android ثم يُغلق التطبيق. افتحه مرة أخرى من أيقونته.
+Apply changes	تطبيق التغييرات
+Choose consoles	اختيار الأجهزة
+Choose your consoles	اختر أجهزتك
+Classic consoles	الأجهزة الكلاسيكية
+Close the game, or wait until it is ready.	أغلق اللعبة أو انتظر حتى تصبح جاهزة.
+Download the whole app	تنزيل التطبيق الكامل
+Game Boy, DS, N64, NES, SNES, Mega Drive, PlayStation, Dreamcast and more	Game Boy وDS وN64 وNES وSNES وMega Drive وPlayStation وDreamcast والمزيد
+Getting the change ready	جارٍ تجهيز التغيير
+If this phone does not let you choose consoles, the whole app has them all in one file. Your saves and your games stay.	إذا كان هاتفك لا يسمح باختيار الأجهزة، فالتطبيق الكامل يضمها كلها في ملف واحد. تبقى حفظاتك وألعابك.
+Installed consoles	الأجهزة المثبَّتة
+It is downloaded only once.	يُنزَّل مرة واحدة فقط.
+Leave it as it is	ترك كل شيء كما هو
+No changes	لا تغييرات
+Not possible now	غير ممكن الآن
+Nothing changed. Connect, then try again.	لم يتغير شيء. اتصل بالإنترنت ثم حاول مرة أخرى.
+Now you can choose your consoles	يمكنك الآن اختيار أجهزتك
+See my consoles	عرض أجهزتي
+Step 1	الخطوة 1
+The change could not be made	تعذّر إجراء التغيير
+Tick at least one	حدّد جهازًا واحدًا على الأقل
+Tick the ones you want and your games show here.	حدّد ما تريده وستظهر ألعابك هنا.
+Tick the ones you want to have.	حدّد الأجهزة التي تريدها.
+Tick the ones you want. You can change it at any time in Settings.	حدّد ما تريده. يمكنك تغييره في أي وقت من الإعدادات.
+Which consoles do you want to play?	ما الأجهزة التي تريد اللعب عليها؟
+You can go on using the app.	يمكنك متابعة استخدام التطبيق.
+You have all of them and there is nothing you need to do.\n\nIf you do not use one, untick it and you gain space. Your saves and your games stay.	كلها مثبَّتة ولا يلزمك فعل شيء.\n\nإذا كنت لا تستخدم أحدها، فألغِ تحديده لتوفير مساحة. تبقى حفظاتك وألعابك.
+Your consoles are as they were. The download is kept.	بقيت أجهزتك كما كانت. التنزيل محفوظ.
+Your consoles are ready	أجهزتك جاهزة
+Your saves and your games always stay.	تبقى حفظاتك وألعابك دائمًا.
+Add the ones you want, and free the space of those you do not use	أضف ما تريده ووفّر مساحة ما لا تستخدمه
+For your consoles	لأجهزتك
+Only what changed in the consoles you have.	فقط ما تغيّر في الأجهزة التي لديك.
+Installed: {}.	تم تثبيت: {}.
+Deleted: {}. Your saves and your games are still here.	تم حذف: {}. ما زالت حفظاتك وألعابك هنا.
+{} is missing to open this game	يلزم {} لفتح هذه اللعبة
+Download, {}	تنزيل، {}
+They take {}. Free: {}.	تشغل {}. المتاح: {}.
+Will be downloaded, {}	سيُنزَّل، {}
+Will be deleted, {}	سيُحذف، {}
+Installed, {}	مثبَّت، {}
+You ticked {}	حدّدت {}
+Nothing changed. Connect to download {}.	لم يتغير شيء. اتصل بالإنترنت لتنزيل {}.
+You free up {}. Your saves and your games stay.	ستوفّر {}. تبقى حفظاتك وألعابك.

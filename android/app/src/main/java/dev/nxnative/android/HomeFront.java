@@ -87,6 +87,8 @@ public final class HomeFront {
 
     // ---- On or off ----
 
+    /** This app has Switch 1 (Pieces) */
+    public static boolean switch1() { return Pieces.switch1(); }
     static boolean on(Context c) { return Prefs.of(c).getBoolean(ON, true); }
     static void on(Context c, boolean yes) { Prefs.of(c).edit().putBoolean(ON, yes).apply(); }
 
@@ -844,7 +846,7 @@ public final class HomeFront {
 
     static String label(String k) { return ALL.equals(k) ? "All" : AllGamesActivity.consoleLabel(k); }
 
-    private static int color(String k) {
+    static int color(String k) {
         switch (k) {
             case AllGamesActivity.SWITCH: return 0xFFFF7A6E;
             case AllGamesActivity.SWITCH2: return 0xFF7AB4FF;
@@ -864,7 +866,7 @@ public final class HomeFront {
         }
     }
 
-    private static int icon(String k) {
+    static int icon(String k) {
         switch (k) {
             case AllGamesActivity.SWITCH: return R.drawable.ic_switch1;
             case AllGamesActivity.SWITCH2: return R.drawable.ic_switch2;

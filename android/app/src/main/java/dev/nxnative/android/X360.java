@@ -44,7 +44,11 @@ final class X360 {
     private static Boolean fits;   // this phone never changes
 
     static boolean present() {
-        if (!BuildConfig.NX_X360 || !Pieces.has("libxenia_edge_libretro_android.so")) return false;
+        return BuildConfig.NX_X360 && Pieces.has("libxenia_edge_libretro_android.so") && fits();
+    }
+
+    /** Whether this phone can run it, also while the app does not have it (ConsolesPage) */
+    static boolean fits() {
         if (fits == null) {
             String gpu = line("/sys/class/kgsl/kgsl-3d0/gpu_model", ""), chip = Build.VERSION.SDK_INT >= 31 ? Build.SOC_MODEL : "";
             long ram = X360Phone.memory(line("/proc/meminfo", "MemTotal"));

@@ -7964,3 +7964,49 @@ The small update did not work	작은 업데이트가 작동하지 않았습니�
 Nothing was installed. The whole version can be downloaded instead.	아무것도 설치되지 않았습니다. 대신 전체 버전을 다운로드할 수 있습니다.
 Nothing was installed. The whole version can be downloaded instead: {}.	아무것도 설치되지 않았습니다. 대신 전체 버전을 다운로드할 수 있습니다: {}.
 Version {}, putting it together	버전 {}, 조립 중
+# Installed consoles (ConsolesPage)
+All the consoles	모든 콘솔
+Android asks you and the app closes. Open it again from its icon.	Android가 확인을 요청하고 앱이 닫힙니다. 아이콘을 눌러 다시 여세요.
+Apply changes	변경 사항 적용
+Choose consoles	콘솔 선택
+Choose your consoles	사용할 콘솔을 고르세요
+Classic consoles	클래식 콘솔
+Close the game, or wait until it is ready.	게임을 닫거나 준비가 끝날 때까지 기다리세요.
+Download the whole app	전체 앱 다운로드
+Game Boy, DS, N64, NES, SNES, Mega Drive, PlayStation, Dreamcast and more	Game Boy, DS, N64, NES, SNES, Mega Drive, PlayStation, Dreamcast 등
+Getting the change ready	변경 준비 중
+If this phone does not let you choose consoles, the whole app has them all in one file. Your saves and your games stay.	이 휴대전화에서 콘솔을 고를 수 없다면, 전체 앱에는 모든 콘솔이 한 파일에 들어 있습니다. 세이브와 게임은 그대로 남습니다.
+Installed consoles	설치된 콘솔
+It is downloaded only once.	한 번만 다운로드하면 됩니다.
+Leave it as it is	그대로 두기
+No changes	변경 없음
+Not possible now	지금은 할 수 없습니다
+Nothing changed. Connect, then try again.	바뀐 것은 없습니다. 인터넷에 연결한 뒤 다시 시도하세요.
+Now you can choose your consoles	이제 콘솔을 고를 수 있습니다
+See my consoles	내 콘솔 보기
+Step 1	1단계
+The change could not be made	변경하지 못했습니다
+Tick at least one	하나 이상 선택하세요
+Tick the ones you want and your games show here.	원하는 콘솔을 선택하면 게임이 여기에 표시됩니다.
+Tick the ones you want to have.	사용할 콘솔을 선택하세요.
+Tick the ones you want. You can change it at any time in Settings.	원하는 콘솔을 선택하세요. 설정에서 언제든지 바꿀 수 있습니다.
+Which consoles do you want to play?	어떤 콘솔의 게임을 하고 싶으세요?
+You can go on using the app.	앱을 계속 사용할 수 있습니다.
+You have all of them and there is nothing you need to do.\n\nIf you do not use one, untick it and you gain space. Your saves and your games stay.	모두 설치되어 있어 따로 할 일은 없습니다.\n\n쓰지 않는 콘솔은 선택을 해제하면 공간이 늘어납니다. 세이브와 게임은 그대로 남습니다.
+Your consoles are as they were. The download is kept.	콘솔은 그대로입니다. 다운로드한 내용은 보관됩니다.
+Your consoles are ready	콘솔이 준비되었습니다
+Your saves and your games always stay.	세이브와 게임은 항상 그대로 남습니다.
+Add the ones you want, and free the space of those you do not use	원하는 콘솔을 추가하고, 쓰지 않는 콘솔의 공간을 비우세요
+For your consoles	내 콘솔용
+Only what changed in the consoles you have.	가지고 있는 콘솔에서 바뀐 부분만 다운로드합니다.
+Installed: {}.	설치됨: {}.
+Deleted: {}. Your saves and your games are still here.	삭제됨: {}. 세이브와 게임은 그대로 있습니다.
+{} is missing to open this game	이 게임을 열려면 {}이(가) 필요합니다
+Download, {}	다운로드, {}
+They take {}. Free: {}.	사용 중: {}. 남은 공간: {}.
+Will be downloaded, {}	다운로드 예정, {}
+Will be deleted, {}	삭제 예정, {}
+Installed, {}	설치됨, {}
+You ticked {}	{}개 선택함
+Nothing changed. Connect to download {}.	바뀐 것은 없습니다. {}을(를) 다운로드하려면 인터넷에 연결하세요.
+You free up {}. Your saves and your games stay.	{}의 공간이 생깁니다. 세이브와 게임은 그대로 남습니다.

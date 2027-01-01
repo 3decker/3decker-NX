@@ -185,6 +185,7 @@ public final class ShortcutLaunch extends Activity {
 
     /** The game is not there any more (or its console is not in this app): All consoles on its console, with a note that says why */
     private void gone(String name, String console, String why) {
+        if (WHY_NO_CONSOLE.equals(why) && ConsolesPage.need(this, console, this::finish)) return;   // 3DECKER-NX: it can be added
         Intent i = new Intent(this, AllGamesActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra(GONE, name == null ? "" : name).putExtra(GONE_WHY, why);
         if (console != null && WHY_GONE.equals(why) && !ShortcutKeys.SWITCH.equals(console)) i.putExtra(AllGamesActivity.CONSOLE, console);
         startActivity(i);

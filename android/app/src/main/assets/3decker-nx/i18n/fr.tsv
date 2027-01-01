@@ -3100,7 +3100,7 @@ Checking for updates	Recherche de mises à jour
 Confirm the installation there. Nothing is installed without your yes.	Confirmez l'installation là-bas. Rien n'est installé sans votre accord.
 Delete download	Supprimer le téléchargement
 Download again	Télécharger à nouveau
-Download now	Télécharger maintenant
+Download now	Télécharger
 Downloaded and checked	Téléchargé et vérifié
 Games, builds, saves, mods and settings stay. The app closes, and the next start is the new version.	Les jeux, préparations, sauvegardes, mods et réglages restent. L'app se ferme, et le prochain lancement ouvre la nouvelle version.
 Handing it to Android	Remise à Android
@@ -7964,3 +7964,49 @@ The small update did not work	La petite mise à jour n'a pas fonctionné
 Nothing was installed. The whole version can be downloaded instead.	Rien n'a été installé. Vous pouvez télécharger la version complète.
 Nothing was installed. The whole version can be downloaded instead: {}.	Rien n'a été installé. Vous pouvez télécharger la version complète : {}.
 Version {}, putting it together	Version {}, assemblage en cours
+# Installed consoles (ConsolesPage)
+All the consoles	Toutes les consoles
+Android asks you and the app closes. Open it again from its icon.	Android vous demandera confirmation et l'app se fermera. Rouvrez-la depuis son icône.
+Apply changes	Appliquer
+Choose consoles	Choisir les consoles
+Choose your consoles	Choisissez vos consoles
+Classic consoles	Consoles classiques
+Close the game, or wait until it is ready.	Fermez le jeu ou attendez qu'il soit prêt.
+Download the whole app	Télécharger l'app complète
+Game Boy, DS, N64, NES, SNES, Mega Drive, PlayStation, Dreamcast and more	Game Boy, DS, N64, NES, SNES, Mega Drive, PlayStation, Dreamcast et plus
+Getting the change ready	Préparation du changement
+If this phone does not let you choose consoles, the whole app has them all in one file. Your saves and your games stay.	Si ce téléphone ne permet pas de choisir les consoles, l'app complète les contient toutes en un seul fichier. Vos sauvegardes et vos jeux restent.
+Installed consoles	Consoles installées
+It is downloaded only once.	Le téléchargement ne se fait qu'une fois.
+Leave it as it is	Laisser tel quel
+No changes	Aucun changement
+Not possible now	Pas possible maintenant
+Nothing changed. Connect, then try again.	Rien n'a changé. Connectez-vous, puis réessayez.
+Now you can choose your consoles	Vous pouvez maintenant choisir vos consoles
+See my consoles	Voir mes consoles
+Step 1	Étape 1
+The change could not be made	Le changement n'a pas pu être fait
+Tick at least one	Cochez-en au moins une
+Tick the ones you want and your games show here.	Cochez celles que vous voulez et vos jeux s'afficheront ici.
+Tick the ones you want to have.	Cochez celles que vous voulez avoir.
+Tick the ones you want. You can change it at any time in Settings.	Cochez celles que vous voulez. Vous pouvez changer à tout moment dans les Réglages.
+Which consoles do you want to play?	À quelles consoles voulez-vous jouer ?
+You can go on using the app.	Vous pouvez continuer à utiliser l'app.
+You have all of them and there is nothing you need to do.\n\nIf you do not use one, untick it and you gain space. Your saves and your games stay.	Elles sont toutes installées et vous n'avez rien à faire.\n\nSi vous n'en utilisez pas une, décochez-la pour gagner de la place. Vos sauvegardes et vos jeux restent.
+Your consoles are as they were. The download is kept.	Vos consoles sont restées telles quelles. Le téléchargement est conservé.
+Your consoles are ready	Vos consoles sont prêtes
+Your saves and your games always stay.	Vos sauvegardes et vos jeux restent toujours.
+Add the ones you want, and free the space of those you do not use	Ajoutez celles que vous voulez et libérez la place de celles que vous n'utilisez pas
+For your consoles	Pour vos consoles
+Only what changed in the consoles you have.	Seulement ce qui a changé dans les consoles que vous avez.
+Installed: {}.	Installé : {}.
+Deleted: {}. Your saves and your games are still here.	Supprimé : {}. Vos sauvegardes et vos jeux sont toujours là.
+{} is missing to open this game	Il manque {} pour ouvrir ce jeu
+Download, {}	Télécharger, {}
+They take {}. Free: {}.	Elles occupent {}. Libres : {}.
+Will be downloaded, {}	Sera téléchargée, {}
+Will be deleted, {}	Sera supprimée, {}
+Installed, {}	Installée, {}
+You ticked {}	Vous en avez coché {}
+Nothing changed. Connect to download {}.	Rien n'a changé. Connectez-vous pour télécharger {}.
+You free up {}. Your saves and your games stay.	Vous libérez {}. Vos sauvegardes et vos jeux restent.

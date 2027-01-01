@@ -7,7 +7,7 @@
 
 Every file is copied as it is stored, so a piece whose console did not change differs from the last release's only in its manifest and signature (a small update is then tiny).
 Android asks that all pieces have the base's package, version code and signer. Their names end in .split, never .apk: an app from before them takes a release's first .apk as the
-whole app (UpdateCheck.apk). OUT/pieces.tsv is the index the app reads: each file's size and SHA-256. --only leaves the other consoles in the base."""
+whole app (UpdateCheck.apk). The base lists the pieces with their sizes (MARK); OUT/pieces.tsv lists every file with its size and SHA-256. --only leaves the other consoles in the base."""
 import argparse, fnmatch, hashlib, os, re, struct, subprocess, tempfile, zipfile
 from pathlib import Path
 
@@ -138,8 +138,8 @@ def main(argv=None):
     rows = []
     with tempfile.TemporaryDirectory(dir=a.out) as t:
         t = Path(t)
-        for k, l in pieces.items():
-            if k == 'base': extra = {MARK: b'the consoles are pieces of their own\n'}
+        for k, l in sorted(pieces.items(), key=lambda p: p[0] == 'base'):   # the base last: it lists the others with their sizes
+            if k == 'base': extra = {MARK: ''.join(f'{r[0]}\t{r[2]}\n' for r in rows).encode()}
             else:
                 (t / 'm.xml').write_text(manifest(facts, k), encoding='utf-8')
                 run(aapt2, 'link', '--manifest', t / 'm.xml', '-I', jar, '-o', t / 'm.apk')

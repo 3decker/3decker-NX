@@ -7964,3 +7964,49 @@ The small update did not work	อัปเดตขนาดเล็กใช�
 Nothing was installed. The whole version can be downloaded instead.	ไม่มีการติดตั้งใด ๆ ดาวน์โหลดเวอร์ชันเต็มแทนได้
 Nothing was installed. The whole version can be downloaded instead: {}.	ไม่มีการติดตั้งใด ๆ ดาวน์โหลดเวอร์ชันเต็มแทนได้: {}
 Version {}, putting it together	เวอร์ชัน {} กำลังประกอบ
+# Installed consoles (ConsolesPage)
+All the consoles	คอนโซลทั้งหมด
+Android asks you and the app closes. Open it again from its icon.	Android จะถามคุณ แล้วแอปจะปิด เปิดอีกครั้งจากไอคอน
+Apply changes	ใช้การเปลี่ยนแปลง
+Choose consoles	เลือกคอนโซล
+Choose your consoles	เลือกคอนโซลของคุณ
+Classic consoles	คอนโซลคลาสสิก
+Close the game, or wait until it is ready.	ปิดเกม หรือรอจนกว่าจะเตรียมเสร็จ
+Download the whole app	ดาวน์โหลดแอปฉบับเต็ม
+Game Boy, DS, N64, NES, SNES, Mega Drive, PlayStation, Dreamcast and more	Game Boy, DS, N64, NES, SNES, Mega Drive, PlayStation, Dreamcast และอื่น ๆ
+Getting the change ready	กำลังเตรียมการเปลี่ยนแปลง
+If this phone does not let you choose consoles, the whole app has them all in one file. Your saves and your games stay.	ถ้าโทรศัพท์นี้ไม่ให้เลือกคอนโซล แอปฉบับเต็มมีครบทุกคอนโซลในไฟล์เดียว เซฟและเกมของคุณยังอยู่
+Installed consoles	คอนโซลที่ติดตั้ง
+It is downloaded only once.	ดาวน์โหลดเพียงครั้งเดียว
+Leave it as it is	ปล่อยไว้ตามเดิม
+No changes	ไม่มีการเปลี่ยนแปลง
+Not possible now	ตอนนี้ยังทำไม่ได้
+Nothing changed. Connect, then try again.	ไม่มีอะไรเปลี่ยน เชื่อมต่ออินเทอร์เน็ตแล้วลองอีกครั้ง
+Now you can choose your consoles	ตอนนี้คุณเลือกคอนโซลได้แล้ว
+See my consoles	ดูคอนโซลของฉัน
+Step 1	ขั้นตอนที่ 1
+The change could not be made	เปลี่ยนแปลงไม่สำเร็จ
+Tick at least one	เลือกอย่างน้อยหนึ่งรายการ
+Tick the ones you want and your games show here.	เลือกที่คุณต้องการ แล้วเกมของคุณจะแสดงที่นี่
+Tick the ones you want to have.	เลือกคอนโซลที่คุณอยากมี
+Tick the ones you want. You can change it at any time in Settings.	เลือกที่คุณต้องการ เปลี่ยนได้ทุกเมื่อในการตั้งค่า
+Which consoles do you want to play?	คุณอยากเล่นคอนโซลไหน
+You can go on using the app.	คุณใช้แอปต่อได้
+You have all of them and there is nothing you need to do.\n\nIf you do not use one, untick it and you gain space. Your saves and your games stay.	คุณมีครบทุกคอนโซลแล้ว ไม่ต้องทำอะไร\n\nถ้าไม่ได้ใช้คอนโซลไหน เอาเครื่องหมายออกเพื่อเพิ่มพื้นที่ เซฟและเกมของคุณยังอยู่
+Your consoles are as they were. The download is kept.	คอนโซลของคุณยังเหมือนเดิม ไฟล์ที่ดาวน์โหลดยังเก็บไว้
+Your consoles are ready	คอนโซลของคุณพร้อมแล้ว
+Your saves and your games always stay.	เซฟและเกมของคุณยังอยู่เสมอ
+Add the ones you want, and free the space of those you do not use	เพิ่มที่คุณต้องการ และคืนพื้นที่ของที่ไม่ได้ใช้
+For your consoles	สำหรับคอนโซลของคุณ
+Only what changed in the consoles you have.	เฉพาะส่วนที่เปลี่ยนในคอนโซลที่คุณมี
+Installed: {}.	ติดตั้งแล้ว: {}
+Deleted: {}. Your saves and your games are still here.	ลบแล้ว: {} เซฟและเกมของคุณยังอยู่ที่นี่
+{} is missing to open this game	ต้องมี {} จึงจะเปิดเกมนี้ได้
+Download, {}	ดาวน์โหลด, {}
+They take {}. Free: {}.	ใช้พื้นที่ {} ว่าง: {}
+Will be downloaded, {}	จะดาวน์โหลด, {}
+Will be deleted, {}	จะถูกลบ, {}
+Installed, {}	ติดตั้งแล้ว, {}
+You ticked {}	เลือกไว้ {}
+Nothing changed. Connect to download {}.	ไม่มีอะไรเปลี่ยน เชื่อมต่ออินเทอร์เน็ตเพื่อดาวน์โหลด {}
+You free up {}. Your saves and your games stay.	คุณจะได้พื้นที่คืน {} เซฟและเกมของคุณยังอยู่
