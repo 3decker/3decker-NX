@@ -1,0 +1,9 @@
+games	010075101EF84000
+area	juego
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Stray: el propio juego se cerraba solo si una carga tardaba demasiado. Ahora se le pide que espere. No hay que preparar nada otra vez. No lo hemos probado en un teléfono.
+pt	Stray: o próprio jogo se fechava sozinho se um carregamento demorasse demais. Agora pedimos que ele espere. Não é preciso preparar nada de novo. Ainda não testamos em um celular.
+en	Stray: the game closed itself when a load took too long. It is now told to wait. Nothing has to be prepared again. Not tested on a phone.
+source	dm/games/010075101EF84000/game.tsv game_args; after ibuhs (MIT)

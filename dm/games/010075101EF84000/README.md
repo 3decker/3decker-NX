@@ -19,6 +19,10 @@ Brought up on a POCO F7 (`Snapdragon 8s Gen 4`, Adreno 825, Android 16):
 - **Result:** Boots cleanly through logos and title screen into gameplay at 60 fps (`~2.2-2.6 GB` resident) with audio, controls, and normal game speed.
 - **Open items:** In the opening thunderstorm alcove before the storm clears, dark unlit surfaces appear mostly black until illuminated by lightning flashes; full daylight gameplay immediately following renders normally. Not tested on iOS or macOS; updates other than 1.6.0 are not registered.
 
+## The watchdog (3decker-NX)
+
+Unreal's `FThreadHeartBeat` ends the game on purpose (a write to address 3 at `main+0xbdafe0`, thread `FHeartBeatThread`) when a thread makes no progress for a while. ibuhs saw it while a save loaded on an overloaded Mac; with `game_args -nothreadtimeout`, Unreal's own argument to turn that watch off, a stall of over a minute passed and the level loaded ([ibuhs/StrayiOS](https://github.com/ibuhs/StrayiOS) 13aa4cba, MIT). In `game.tsv` since 2.1.8: the prepared game stays as it is. **Not run on a phone here.** A game that hangs for good now stays hung where it closed before.
+
 ## Mali phones: textures as ASTC
 
 The app sets `DM_VK_MALI_TEX_OUTPUT=1` for this game (`GameActivity.java`), but the engine refused textures with the `SPARSE` flag, which Unreal Engine 4 puts on all it streams, so it was without effect on them. Since 2.1.8 they are packed (see [Demon Slayer](../0100309016E7A000/README.md)). Not run on a phone: check the `memory:` line ("N textures as ASTC") and the picture. `DM_VK_MALI_TEX_OUTPUT=0` turns it off.
