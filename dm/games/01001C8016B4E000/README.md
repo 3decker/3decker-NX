@@ -186,6 +186,27 @@ profile refuse none of those. The rule stays: without the turns it only trades "
 offers no factor and sends none, until **Try the scale in this game** is on. Heat guard and AutoTune take no resolution step in it. No report has the option on with the turns (1.9.5 or later): one is
 needed, with its `res scale:` line, before they can be this game's default.
 
+## 3decker-NX: textures on phones with 16 KiB of shared memory (not tested on a phone)
+
+The BC1, BC3 and BC4 encoders (`4516b43d24132cfe`, `79c65037b18b63c8`, `7f716c67ebe8b7a2`) take 31232
+bytes of shared memory and the Adreno 610 has 16384, so they were refused. They now keep it in a storage
+buffer ([how](../../../peanuts-docs/reference/shaders.md#compute-programs-over-the-devices-shared-memory)).
+
+**Check on a phone with 32 KiB (an Adreno 750), test app, still to do:**
+
+1. A first start with no saved pipelines: clear the test app's cache (not its data).
+2. In the game's page, Advanced > Advanced switches: `DM_VK_TEST_SHARED_KB` set to `16`.
+3. The log must have `DM_VK_TEST_SHARED_KB=16: a test`, `compute program …: its 31232 bytes of shared memory,
+   over the device's 16384, kept in a storage buffer` for the encoders used, and `shared memory spill buffer`.
+   Without these lines the run proves nothing. No `not moved` and no `not made` line for them.
+4. Play to a match: the kits and the faces must be there from the start, with no block patterns. Note any
+   freeze and its length (the first compile of each encoder is waited for).
+5. Close it and start again: the same picture, and no such freeze.
+6. The same two starts with the switch on Auto, to compare. Then leave it on Auto.
+
+This shows that the rewritten programs work and what they cost there; the speed and the driver of an
+Adreno 610 are another matter.
+
 ## 3decker-NX: two threads get the same block (being tested)
 
 Players' reports #1680 and #2173 (FIFA 23, Adreno 610 and 644: `main+0xf998`) and #1654 (FIFA 18, Xclipse 940:
