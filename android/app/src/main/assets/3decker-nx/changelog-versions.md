@@ -1,5 +1,49 @@
 # Changelog de 3decker-NX
 
+## 2.1.7 (2027-01-01)
+
+**Resumen:** Esta versión todavía se descarga completa; a partir de la siguiente, las actualizaciones bajan solo lo que cambió. Nuevo: FIFA 19 y los menús de Wii U en tu idioma. En prueba: arreglos para Brothership, FIFA 21, 22 y 23, Life is Strange, Assassin's Creed III y otros, y Wii U más estable. Abajo dice qué se probó en un teléfono.
+
+**Antes de actualizar:** instálala encima de la que tienes. Desinstalar borra partidas, juegos preparados y ajustes. Copia antes tus partidas. Desde la 2.1 no se puede volver a la 2.0 sin desinstalar.
+
+**Si acabas de jugar en 3DS, GameCube, Wii o Wii U:** cierra el juego y espera un minuto antes de instalar una actualización. Así tu partida termina de guardarse.
+
+**El tamaño de las actualizaciones:** esta versión todavía se descarga completa. A partir de la siguiente, las actualizaciones bajan solo lo que cambió: calculamos entre 10 y 25 MB, en vez de más de 400, si vienes de la versión anterior. Si no se puede, la app lo dice y ofrece la versión completa.
+
+### Lo que tienes que hacer
+- Nada es obligatorio: tus juegos preparados siguen sirviendo.
+- **FIFA 21, Life is Strange Remastered 1.0.0 y DRAGON QUEST X con la Versión 2:** su portada te ofrece una actualización, que puede traer los gráficos que faltaban. Puedes seguir jugando sin ella.
+- **EA SPORTS FC 27:** solo si notas que falta algo en la imagen, borra su preparación y prepáralo otra vez.
+- **Wii U:** la primera vez que abras cada juego puede ir a tirones un rato. Es normal: prepara de nuevo sus gráficos.
+
+### Nuevo
+- **FIFA 19:** ya se puede preparar, con la actualización 1.0.6. Todavía no lo hemos jugado en un teléfono.
+- **Menús de Wii U en tu idioma:** en español o en portugués, según tu teléfono. Si ya habías cambiado esos ajustes, siguen como estaban.
+- **Zelda: Tears of the Kingdom:** puedes elegir entre sus dos acompañantes de la segunda pantalla.
+- **Todo en tu idioma:** las opciones propias de cada juego y los avisos al terminar de preparar ya no salen en inglés.
+- **Preparar avisa mejor:** si no se pudo leer algún archivo de un juego de Switch, te lo dice al terminar.
+
+### Cambios en prueba
+- **Actualizaciones más pequeñas**, desde la próxima versión.
+- **Preparar juegos de Switch:** si el último paso no logra abrir el juego, ya no se pierde todo lo preparado.
+- **Juegos que se cerraban:** Mario & Luigi: Brothership, Naruto x Boruto Storm Connections con el límite de 30 FPS, Ocarina of Time de Switch 2, FIFA 22 y Minecraft: Story Mode.
+- **Juegos que se veían mal o en negro:** FIFA 21, Life is Strange Remastered, Assassin's Creed III Remastered, EA SPORTS FC 27 y DRAGON QUEST X.
+- **Teléfonos con Adreno 610:** FIFA 23 usa todos sus programas de texturas. Otros juegos también pueden cambiar en esos teléfonos.
+- **Zelda: Tears of the Kingdom:** un amiibo que el juego no suelta se retira solo.
+- **Wii U:** menos cierres al guardar, al salir de un menú y al abrir juegos, y menos tirones desde la segunda vez.
+- **GameCube y Wii:** los paquetes de texturas usan menos memoria.
+- **Segunda pantalla:** el acompañante le deja más tiempo del procesador al juego.
+
+### Reportes
+- Llevan más datos técnicos para encontrar los fallos: lo que el juego leía antes de cerrarse, lo que no se dibujó y la memoria gráfica. En Wii U, también el registro del emulador, sin nombres, carpetas, cuentas ni claves. Si un juego usó un amiibo, dicen qué hizo con él, nunca cuál es ni de quién.
+- Nada sale sin que lo veas: puedes leerlo todo antes de enviar y quitar el registro con un toque.
+
+**Probado en un teléfono:** instalarla encima de la 2.1.6 y una carrera de Mario Kart World; Super Mario Odyssey; un juego de GameCube con un paquete de texturas; Mario Party 10 de Wii U, con su partida guardada; una actualización pequeña, entre dos apps de prueba.
+
+**Todavía no se probó en un teléfono:** FIFA 19; FIFA 23; los demás juegos de la lista, porque no los tenemos; un teléfono con Adreno 610 de verdad; salir de la app mientras termina de preparar un juego; los dos acompañantes de Tears of the Kingdom; los demás cambios en prueba. Tampoco Android 10, Legacy ni Mali.
+
+El historial de cada juego lo explica con más detalle. Si pruebas alguno, cuéntanos cómo va con **Reportar este juego**.
+
 ## 2.1.6 (2027-01-01)
 
 **Resumen:** Aviso antes de preparar si al driver del teléfono le falta algo, portada propia en las otras consolas y botón Ordenar. En prueba: Mortal Kombat 1 1.29.0 a velocidad normal con 30 FPS, y arreglos para Crysis Remastered (prepáralo otra vez), Luigi's Mansion 3, Leyendas Pokémon: Z-A, A.O.T. 2 y World War Z. Abajo dice qué se probó en un teléfono.
