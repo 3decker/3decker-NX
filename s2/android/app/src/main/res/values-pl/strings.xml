@@ -135,7 +135,7 @@
     <string name="home_ready_game_code_update_stopped">Gotowe · aktualizacja kodu gry zatrzymana, dotknij, aby ponowić</string>
     <string name="home_ready_shaders_need_one_update">Gotowe · shadery wymagają aktualizacji</string>
     <string name="home_ready_update">Gotowe · aktualizacja</string>
-    <string name="home_ready_updating_game_code">Gotowe · aktualizacja kodu gry</string>
+    <string name="home_ready_updating_game_code">Gotowe za kilka minut · aktualizacja kodu gry</string>
     <string name="home_ready_updating_shaders">Gotowe · aktualizacja shaderów</string>
     <string name="home_remakes_what_does_not_fit">Przerabia to, co nie pasuje</string>
     <string name="home_remove">Usuń</string>

@@ -938,7 +938,7 @@ Ready · game code update waits	جاهزة · تحديث برمجة اللعبة
 Ready · shader update starting	جاهزة · يبدأ تحديث المظللات
 Ready · shader update waits for the other game's preparing	جاهزة · تحديث المظللات ينتظر تجهيز اللعبة الأخرى
 Ready · shaders need one update	جاهزة · المظللات تحتاج إلى تحديث واحد
-Ready · updating game code	جاهزة · جارٍ تحديث برمجة اللعبة
+Ready in a few minutes · updating game code	جاهزة خلال بضع دقائق · جارٍ تحديث برمجة اللعبة
 Ready · updating shaders	جاهزة · جارٍ تحديث المظللات
 Reverse landscape (fixed): the game window keeps the other landscape side and never flips	أفقي معكوس (ثابت): تبقى نافذة اللعبة على الجانب الأفقي الآخر ولا تنقلب
 Shaders need one update	المظللات تحتاج إلى تحديث واحد

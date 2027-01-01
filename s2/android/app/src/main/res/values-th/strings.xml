@@ -138,7 +138,7 @@
     <string name="home_ready_game_code_update_stopped">พร้อม · การอัปเดตโค้ดเกมหยุด แตะเพื่อลองใหม่</string>
     <string name="home_ready_shaders_need_one_update">พร้อม · เชเดอร์ต้องอัปเดตหนึ่งครั้ง</string>
     <string name="home_ready_update">พร้อม · อัปเดต</string>
-    <string name="home_ready_updating_game_code">พร้อม · กำลังอัปเดตโค้ดเกม</string>
+    <string name="home_ready_updating_game_code">พร้อมในอีกไม่กี่นาที · กำลังอัปเดตโค้ดเกม</string>
     <string name="home_ready_updating_shaders">พร้อม · กำลังอัปเดตเชเดอร์</string>
     <string name="home_remakes_what_does_not_fit">สร้างใหม่สิ่งที่ไม่เข้ากัน</string>
     <string name="home_remove">นำออก</string>

@@ -135,7 +135,7 @@
     <string name="home_ready_game_code_update_stopped">جاهز · توقف تحديث رمز اللعبة، المس للمحاولة مجددًا</string>
     <string name="home_ready_shaders_need_one_update">جاهز · المُظلِّلات تحتاج إلى تحديث واحد</string>
     <string name="home_ready_update">جاهز · تحديث</string>
-    <string name="home_ready_updating_game_code">جاهز · جارٍ تحديث رمز اللعبة</string>
+    <string name="home_ready_updating_game_code">جاهز خلال بضع دقائق · جارٍ تحديث رمز اللعبة</string>
     <string name="home_ready_updating_shaders">جاهز · جارٍ تحديث المُظلِّلات</string>
     <string name="home_remakes_what_does_not_fit">يعيد إنشاء ما لا يتوافق</string>
     <string name="home_remove">إزالة</string>

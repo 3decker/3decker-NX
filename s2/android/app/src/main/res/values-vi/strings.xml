@@ -135,7 +135,7 @@
     <string name="home_ready_game_code_update_stopped">Sẵn sàng · đã dừng cập nhật mã trò chơi, chạm để thử lại</string>
     <string name="home_ready_shaders_need_one_update">Sẵn sàng · cần cập nhật shader một lần</string>
     <string name="home_ready_update">Sẵn sàng · cập nhật</string>
-    <string name="home_ready_updating_game_code">Sẵn sàng · đang cập nhật mã trò chơi</string>
+    <string name="home_ready_updating_game_code">Sẵn sàng sau vài phút · đang cập nhật mã trò chơi</string>
     <string name="home_ready_updating_shaders">Sẵn sàng · đang cập nhật shader</string>
     <string name="home_remakes_what_does_not_fit">Tạo lại những phần không tương thích</string>
     <string name="home_remove">Xóa</string>

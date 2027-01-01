@@ -151,7 +151,7 @@
     <string name="home_ready_game_code_update_stopped">Ready · game code update stopped, tap to retry</string>
     <string name="home_ready_shaders_need_one_update">Ready · shaders need one update</string>
     <string name="home_ready_update">Ready · update</string>
-    <string name="home_ready_updating_game_code">Ready · updating game code</string>
+    <string name="home_ready_updating_game_code">Ready in a few minutes · updating game code</string>
     <string name="home_ready_updating_shaders">Ready · updating shaders</string>
     <string name="home_remakes_what_does_not_fit">Remakes what does not fit</string>
     <string name="home_remove">Remove</string>

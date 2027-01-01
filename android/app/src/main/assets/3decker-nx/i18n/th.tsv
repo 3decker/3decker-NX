@@ -938,7 +938,7 @@ Ready · game code update waits	พร้อม · การอัปเดต�
 Ready · shader update starting	พร้อม · กำลังเริ่มอัปเดตเชเดอร์
 Ready · shader update waits for the other game's preparing	พร้อม · การอัปเดตเชเดอร์รอการเตรียมของเกมอื่น
 Ready · shaders need one update	พร้อม · เชเดอร์ต้องอัปเดตหนึ่งครั้ง
-Ready · updating game code	พร้อม · กำลังอัปเดตโค้ดเกม
+Ready in a few minutes · updating game code	พร้อมในอีกไม่กี่นาที · กำลังอัปเดตโค้ดเกม
 Ready · updating shaders	พร้อม · กำลังอัปเดตเชเดอร์
 Reverse landscape (fixed): the game window keeps the other landscape side and never flips	แนวนอนกลับด้าน (ล็อก): หน้าต่างเกมอยู่แนวนอนอีกด้าน ไม่พลิก
 Shaders need one update	เชเดอร์ต้องอัปเดตหนึ่งครั้ง

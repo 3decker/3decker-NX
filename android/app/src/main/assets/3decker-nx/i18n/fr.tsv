@@ -938,7 +938,7 @@ Ready · game code update waits	Prêt · mise à jour du code du jeu en attente
 Ready · shader update starting	Prêt · mise à jour des shaders au démarrage
 Ready · shader update waits for the other game's preparing	Prêt · la mise à jour des shaders attend la préparation de l'autre jeu
 Ready · shaders need one update	Prêt · les shaders ont besoin d'une mise à jour
-Ready · updating game code	Prêt · mise à jour du code du jeu
+Ready in a few minutes · updating game code	Prêt dans quelques minutes · mise à jour du code du jeu
 Ready · updating shaders	Prêt · mise à jour des shaders
 Reverse landscape (fixed): the game window keeps the other landscape side and never flips	Paysage inversé (fixe) : la fenêtre du jeu garde l'autre côté paysage et ne se retourne jamais
 Shaders need one update	Les shaders ont besoin d'une mise à jour

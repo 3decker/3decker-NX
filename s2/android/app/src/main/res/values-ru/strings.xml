@@ -135,7 +135,7 @@
     <string name="home_ready_game_code_update_stopped">Готово · обновление кода игры прервано, нажмите для повтора</string>
     <string name="home_ready_shaders_need_one_update">Готово · шейдеры нужно обновить один раз</string>
     <string name="home_ready_update">Готово · обновление</string>
-    <string name="home_ready_updating_game_code">Готово · обновление кода игры</string>
+    <string name="home_ready_updating_game_code">Готово через несколько минут · обновление кода игры</string>
     <string name="home_ready_updating_shaders">Готово · обновление шейдеров</string>
     <string name="home_remakes_what_does_not_fit">Пересоздаёт несовместимые компоненты</string>
     <string name="home_remove">Удалить</string>

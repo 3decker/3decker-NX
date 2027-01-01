@@ -937,7 +937,7 @@ Ready · game code update waits	Listo · la actualización del código del juego
 Ready · shader update starting	Listo · empezando la actualización de shaders
 Ready · shader update waits for the other game's preparing	Listo · la actualización de shaders espera a que termine de prepararse el otro juego
 Ready · shaders need one update	Listo · los shaders necesitan una actualización
-Ready · updating game code	Listo · actualizando el código del juego
+Ready in a few minutes · updating game code	Listo en unos minutos · actualizando el código del juego
 Ready · updating shaders	Listo · actualizando shaders
 Reverse landscape (fixed): the game window keeps the other landscape side and never flips	Horizontal invertido (fijo): la ventana del juego se queda en el otro lado horizontal y nunca gira
 Shaders need one update	Los shaders necesitan una actualización

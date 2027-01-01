@@ -938,7 +938,7 @@ Ready · game code update waits	준비됨 · 게임 코드 업데이트 대기
 Ready · shader update starting	준비됨 · 셰이더 업데이트 시작 중
 Ready · shader update waits for the other game's preparing	준비됨 · 다른 게임 준비가 끝나면 셰이더 업데이트
 Ready · shaders need one update	준비됨 · 셰이더 업데이트 1회 필요
-Ready · updating game code	준비됨 · 게임 코드 업데이트 중
+Ready in a few minutes · updating game code	몇 분 후 준비됨 · 게임 코드 업데이트 중
 Ready · updating shaders	준비됨 · 셰이더 업데이트 중
 Reverse landscape (fixed): the game window keeps the other landscape side and never flips	반대 가로(고정): 게임 창이 반대쪽 가로 방향을 유지하고 뒤집히지 않아요
 Shaders need one update	셰이더 업데이트 1회 필요

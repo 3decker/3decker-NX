@@ -135,7 +135,7 @@
     <string name="home_ready_game_code_update_stopped">Hazır · oyun kodu güncellemesi durdu, tekrar denemek için dokunun</string>
     <string name="home_ready_shaders_need_one_update">Hazır · gölgelendiricilerin bir güncellemeye ihtiyacı var</string>
     <string name="home_ready_update">Hazır · güncelleme</string>
-    <string name="home_ready_updating_game_code">Hazır · oyun kodu güncelleniyor</string>
+    <string name="home_ready_updating_game_code">Birkaç dakika içinde hazır · oyun kodu güncelleniyor</string>
     <string name="home_ready_updating_shaders">Hazır · gölgelendiriciler güncelleniyor</string>
     <string name="home_remakes_what_does_not_fit">Uymayanı yeniden yapar</string>
     <string name="home_remove">Kaldır</string>

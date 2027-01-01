@@ -937,7 +937,7 @@ Ready · game code update waits	Siap · update kode game menunggu
 Ready · shader update starting	Siap · update shader dimulai
 Ready · shader update waits for the other game's preparing	Siap · update shader menunggu persiapan game lain
 Ready · shaders need one update	Siap · shader perlu satu update
-Ready · updating game code	Siap · memperbarui kode game
+Ready in a few minutes · updating game code	Siap dalam beberapa menit · memperbarui kode game
 Ready · updating shaders	Siap · memperbarui shader
 Reverse landscape (fixed): the game window keeps the other landscape side and never flips	Lanskap terbalik (tetap): jendela game bertahan di sisi lanskap yang lain dan tidak pernah berbalik
 Shaders need one update	Shader perlu satu update
