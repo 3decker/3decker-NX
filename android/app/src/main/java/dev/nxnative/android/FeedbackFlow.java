@@ -40,8 +40,15 @@ final class FeedbackFlow {
     private static final Feedback.Kind[] KINDS = {Feedback.Kind.WORKS, Feedback.Kind.CRASH, Feedback.Kind.GRAPHICS, Feedback.Kind.PERFORMANCE, Feedback.Kind.SOUND, Feedback.Kind.BUILD},
             PROBLEMS = java.util.Arrays.copyOfRange(KINDS, 1, KINDS.length);
 
-    /** The way back from the report to the first step, with what was written so far */
-    private static final class Back { Runnable again; String what = ""; }
+    /** What the player has filled in so far, and the way back from the report to the first step (null: there was none): Go back, then any kind, finds it as it was left */
+    private static final class Back {
+        Runnable again;
+        String what = "";
+        final Map<String, String> answers = new LinkedHashMap<>();   // each kind's question has its own key
+        final int[] rating = {0};
+        final boolean[] low = new boolean[ReportList.REASONS.length];
+        boolean log = true;
+    }
 
     /** Step 1 for any screen: how it went, with the answers offered, all, in their order; then (kind, the way back here) to the caller */
     private static void ask(Activity a, String name, Feedback.Kind[] all, java.util.function.BiConsumer<Feedback.Kind, Back> then) {
@@ -178,12 +185,16 @@ final class FeedbackFlow {
      *  thread: with one question before it, the player can be here first */
     private static void whenReady(Activity a, java.util.concurrent.FutureTask<java.io.File> log, java.util.function.Consumer<java.io.File> then) {
         SENDING.incrementAndGet();   // EmuReportActivity stays meanwhile
+        android.app.AlertDialog[] wait = {null};
+        Runnable say = () -> { if (!log.isDone() && !a.isFinishing() && !a.isDestroyed()) wait[0] = new dev.peanuts.ui.Sheet(a).setMessage(t(a, "Reading the log…")).setCancelable(false).show(); };
+        android.os.Handler ui = new android.os.Handler(android.os.Looper.getMainLooper());
+        ui.postDelayed(say, 500);
         new Thread(() -> {
             java.io.File f = null;
             try { f = log.get(4, java.util.concurrent.TimeUnit.SECONDS); }
             catch (InterruptedException | java.util.concurrent.ExecutionException | java.util.concurrent.TimeoutException e) { /* without it */ }
             java.io.File got = f;
-            a.runOnUiThread(() -> { SENDING.decrementAndGet(); if (!a.isFinishing() && !a.isDestroyed()) then.accept(got); });
+            a.runOnUiThread(() -> { SENDING.decrementAndGet(); ui.removeCallbacks(say); if (wait[0] != null && !a.isDestroyed()) wait[0].dismiss(); if (!a.isFinishing() && !a.isDestroyed()) then.accept(got); });
         }, "report-wiiu-wait").start();
     }
 
@@ -247,25 +258,27 @@ final class FeedbackFlow {
         if (!DriversTried.advise(k, DriversTried.count(f.get("drivers_tried")))) return;
         dev.peanuts.ui.DriverAdvice.Advice adv = s2 ? null : FirstSteps.advice(a, id);   // the advice comes from reports of Switch 1 games: none is named for Switch 2
         String text = adv != null && !SessionStats.triedAdvised(a, id, adv)
-                ? t(a, "Recommended for this phone, and not tried with this game yet: {}").replace("{}", dev.peanuts.ui.Lang.pick(a, adv.en, adv.es)) : t(a, "Another GPU driver often fixes this.");
+                ? t(a, "Recommended for this phone, and not tried with this game yet: {}").replace("{}", dev.peanuts.ui.Lang.pick(a, adv.en, adv.es)) : t(a, "Another GPU driver may fix this.");
         if (a.getClass().getSimpleName().endsWith("GameActivity")) { box.note(text); return; }
-        android.widget.TextView line = box.note(text + "  ›");
+        // a button, so a controller's focus shows on it
+        android.widget.Button line = Ui.button(a, text + "  ›", Ui.Kind.QUIET, v -> { if (s2) dev.peanuts.ui.DriverActivity.openForConsole(a, "s2"); else dev.peanuts.ui.DriverActivity.openForGame(a, id, name); });
         line.setContentDescription(text);
-        line.setMinHeight(Ui.dp(a, 48));
-        line.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        line.setFocusable(true);
-        line.setOnClickListener(dev.peanuts.ui.Feel.button(v -> { if (s2) dev.peanuts.ui.DriverActivity.openForConsole(a, "s2"); else dev.peanuts.ui.DriverActivity.openForGame(a, id, name); }));
+        line.setTextSize(13);
+        line.setSingleLine(false);
+        line.setGravity(android.view.Gravity.CENTER_VERTICAL | android.view.Gravity.START);
+        box.row(line);   // its words on the sheet's edge
     }
 
     /** Step 2: the whole report on one sheet. id: the Switch game, null for another console's; facts, every fact; name, the game's name in the title */
-    private static void show(Activity a, String id, String name, Feedback.Kind k, Back back, Map<String, String> facts, java.io.File log) {
+    private static void show(Activity a, String id, String name, Feedback.Kind k, Back from, Map<String, String> facts, java.io.File log) {
+        Back back = from == null ? new Back() : from;
         Map<String, String> f = new LinkedHashMap<>(facts);   // its own: Back can lead to another kind, without this one's lines
-        String gone = withLog(k) ? Feedback.missingFiles(log) : null;   // 3DECKER-NX: the game's own files it did not find (Mortal Kombat 1, report #3126)
-        if (gone != null) f.put(Feedback.MISSING, gone);
+        String missing = withLog(k) ? Feedback.missingFiles(log) : null;   // 3DECKER-NX: the game's own files it did not find (Mortal Kombat 1, report #3126)
+        if (missing != null) f.put(Feedback.MISSING, missing);
         if (withLog(k)) f.putAll(Feedback.fromLog(log));   // 3DECKER-NX: the last, as the first ones to go from a link that is too long
-        Map<String, String> answers = new LinkedHashMap<>();
-        int[] rating = {0};   // stars for a game that works only: a problem has none
-        boolean[] low = new boolean[ReportList.REASONS.length];   // 3DECKER-NX: a game that works with 3 stars or fewer: what was wrong, to tap
+        Map<String, String> answers = back.answers;
+        int[] rating = k == Feedback.Kind.WORKS ? back.rating : new int[] {0};   // stars for a game that works only: a problem has none
+        boolean[] low = back.low;   // 3DECKER-NX: a game that works with 3 stars or fewer: what was wrong, to tap
         boolean[] noLog = {Feedback.SEND_URL.isEmpty()};   // 3DECKER-NX: the player left the log out, or there is no box to leave it out with (GitHub's form alone): nothing read from it goes
         java.util.function.Supplier<String> report = () -> {
             String base = Feedback.report(k, rating[0], f), why = rating[0] > 0 && rating[0] <= ReportList.LOW ? ReportList.reasons(low) : "";
@@ -300,18 +313,19 @@ final class FeedbackFlow {
             for (int i = 0; auto && i < low.length; i++) {
                 int n = i;
                 String word = t(a, ReportList.REASON_WORDS[i]);
-                android.widget.Button b = Ui.button(a, word, Ui.Kind.TONAL, null);
-                b.setOnClickListener(v -> { low[n] = !low[n]; b.setText(low[n] ? "✓ " + word : word); b.setContentDescription(word); b.setSelected(low[n]); paint.run(); });
+                android.widget.Button b = Ui.button(a, "", Ui.Kind.TONAL, null);
+                ReportForm.picked(b, word, low[i]);
+                b.setOnClickListener(dev.peanuts.ui.Feel.button(v -> { low[n] = !low[n]; ReportForm.picked(b, word, low[n]); paint.run(); }));
                 why.add(box.under(b));
             }
-            for (View v : why) v.setVisibility(View.GONE);
+            for (View v : why) v.setVisibility(rating[0] > 0 && rating[0] <= ReportList.LOW ? View.VISIBLE : View.GONE);
         }
         String[] write = ReportHints.write(k);
         android.widget.EditText what = new android.widget.EditText(a);
         what.setHint(t(a, write[1]));
         what.setMaxLines(5);
         what.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
-        if (back != null) what.setText(back.what);
+        what.setText(back.what);
         if (auto) { box.group(dev.peanuts.ui.Sheet.heading(a, t(a, write[0]))); box.under(what); }
         // 3DECKER-NX: this phone's earlier report of the same game (ReportList: the list stays on the phone): the Worker links the two, so the developer reads them together
         int[] cont = {0};
@@ -331,9 +345,11 @@ final class FeedbackFlow {
         android.widget.CheckBox attach = new android.widget.CheckBox(a);
         attach.setText(t(a, k == Feedback.Kind.BUILD ? "Attach the preparation log" : "Attach the game's log"));
         attach.setChecked(true);
-        attach.setOnCheckedChangeListener((v, on) -> { noLog[0] = !on; paint.run(); logPart.show(on ? sent : null); });
+        attach.setOnCheckedChangeListener((v, on) -> { back.log = on; noLog[0] = !on; paint.run(); logPart.show(on ? sent : null); });
         if (auto && log != null) {
             box.group(attach);
+            if (!back.log) attach.setChecked(false);
+            box.note(t(a, "Without your file names, folders or keys."));
             android.widget.TextView marked = Ui.small(a, "");   // 3DECKER-NX: how many times the player marked a moment in this log
             marked.setVisibility(View.GONE);
             box.under(marked);
@@ -364,10 +380,10 @@ final class FeedbackFlow {
         if (auto) {
             sh.setPositiveButton("Send", (d, w) -> send(a, k, title.get(), report.get(), what.getText().toString(), attach.isChecked() ? sent : null, cont[0]));
         } else sh.setPositiveButton("Open GitHub", (d, w) -> openLink(a, Feedback.url(k, title.get(), report.get())));
-        if (back == null) sh.setNegativeButton("Cancel", null);
+        if (from == null) sh.setNegativeButton("Cancel", null);
         else sh.setNegativeButton(t(a, "Go back"), (d, w) -> { back.what = what.getText().toString(); back.again.run(); });
         self[0] = sh.show();
-        if (k == Feedback.Kind.WORKS) self[0].getButton(android.app.AlertDialog.BUTTON_POSITIVE).setEnabled(false);   // until a star is picked: the tables of what works read it
+        if (k == Feedback.Kind.WORKS && rating[0] == 0) self[0].getButton(android.app.AlertDialog.BUTTON_POSITIVE).setEnabled(false);   // until a star is picked: the tables of what works read it
     }
 
     /** A button as wide as its words */

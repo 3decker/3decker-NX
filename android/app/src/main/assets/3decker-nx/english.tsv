@@ -196,7 +196,6 @@ Your built game plays	Your prepared game plays
 Games, builds, saves, mods and settings stay. The app closes, and the next start is the new version.	Games, prepared games, saves, mods and settings stay. The app closes, and the next start is the new version.
 Installing closes the app. Wait until the build is done, or pause it in Builds, then install.	Installing closes the app. Wait until preparing is done, or pause it in Preparations, then install.
 Builds start from {} to {}	Games are prepared from {} to {}
-It did not build or import	It could not be prepared or imported
 and {} other build	and {} other
 and {} other builds	and {} others
 Your own Switch games, built for this device. Five short steps: file access, your keys, your firmware, your games and the graphics driver.	Your own Switch games, prepared for this device. Five short steps: file access, your keys, your firmware, your games and the graphics driver.

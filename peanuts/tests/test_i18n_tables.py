@@ -13,7 +13,7 @@ NEEDED = [
     'We need more information', 'The developer has a question about your report #{}:', 'Your answer (optional)',
     'Your answer is added to the public report on GitHub.', 'Write an answer or attach the log.',
     'Thank you! Your answer was added to report #{}.', 'Could not send it. It will be asked again at the next start.',
-    'How did it go with {}?', 'Another GPU driver often fixes this.', 'The report is public: don\'t write personal data.', 'Go back',
+    'How did it go with {}?', 'Another GPU driver may fix this.', 'The report is public: don\'t write personal data.', 'Go back',
     'Its version (for example 1.2.0)',
     'Your saves, {}.', 'Their backups, {}.', 'The builds in the app\'s storage, {}. Every game builds again.',
     'The saves of the other consoles too:', 'Back them up first: they are not in Backup saves.',

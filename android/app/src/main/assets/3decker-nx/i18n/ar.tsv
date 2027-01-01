@@ -7374,7 +7374,9 @@ What did the message say?	ماذا قالت الرسالة؟
 For example: the update is missing	مثال: التحديث مفقود
 Anything to tell? (optional)	هل لديك ما تضيفه؟ (اختياري)
 For example: at 1x it runs at 60 fps	مثال: عند 1x تعمل بسرعة 60 fps
-Another GPU driver often fixes this.	غالبًا ما يحل تعريف GPU آخر هذه المشكلة.
+Another GPU driver may fix this.	قد يحل تعريف GPU آخر هذه المشكلة.
+Without your file names, folders or keys.	من دون أسماء ملفاتك أو مجلداتك أو مفاتيحك.
+Reading the log…	جارٍ قراءة السجل…
 Attach the game's log	إرفاق سجل اللعبة
 Attach the preparation log	إرفاق سجل التحضير
 The report is public: don't write personal data.	التقرير علني: لا تكتب بيانات شخصية.

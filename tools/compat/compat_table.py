@@ -237,7 +237,7 @@ def markdown(reports, team='', games=None):
     # rows of both repositories: newest first by date, then number
     head = ['# 3decker-NX compatibility', '',
             'What players report runs, on which device, with which driver and settings. Made automatically from the '
-            '"It works" reports players send from the app (**Report this game** › **It works well**, kept in '
+            '"It works" reports players send from the app (**Report this game** › **It works**, kept in '
             '[3decker-NX-reports](https://github.com/3decker/3decker-NX-reports/issues?q=label%3Aworks)) and the older '
             '[It works on my device](https://github.com/3decker/3decker-NX/issues?q=label%3Acompatibility) issues.', '',
             f'{plural(len(reports), "report")} of {plural(len(games), "game")}.', '']

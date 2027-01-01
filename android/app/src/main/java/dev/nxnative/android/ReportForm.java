@@ -50,7 +50,8 @@ final class ReportForm {
         return box;
     }
 
-    private static void picked(Button b, String word, boolean on) {
+    /** How an answer looks, picked or not */
+    static void picked(Button b, String word, boolean on) {
         b.setText(on ? "✓ " + word : word);
         b.setContentDescription(word);
         b.setSelected(on);

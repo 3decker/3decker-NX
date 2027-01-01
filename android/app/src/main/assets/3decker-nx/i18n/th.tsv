@@ -7377,7 +7377,9 @@ What did the message say?	ข้อความว่าอย่างไร
 For example: the update is missing	เช่น ไม่มีไฟล์อัปเดต
 Anything to tell? (optional)	อยากบอกอะไรเพิ่มไหม (ไม่บังคับ)
 For example: at 1x it runs at 60 fps	เช่น ที่ 1x ได้ 60 fps
-Another GPU driver often fixes this.	ไดรเวอร์ GPU ตัวอื่นมักแก้ปัญหานี้ได้
+Another GPU driver may fix this.	ไดรเวอร์ GPU ตัวอื่นอาจแก้ปัญหานี้ได้
+Without your file names, folders or keys.	ไม่มีชื่อไฟล์ โฟลเดอร์ หรือคีย์ของคุณ
+Reading the log…	กำลังอ่านบันทึก…
 Attach the game's log	แนบบันทึกของเกม
 Attach the preparation log	แนบบันทึกการเตรียมเกม
 The report is public: don't write personal data.	รายงานนี้เป็นสาธารณะ อย่าใส่ข้อมูลส่วนตัว

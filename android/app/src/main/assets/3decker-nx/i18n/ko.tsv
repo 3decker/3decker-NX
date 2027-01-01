@@ -7377,7 +7377,9 @@ What did the message say?	메시지에 뭐라고 나왔나요?
 For example: the update is missing	예: 업데이트가 없어요
 Anything to tell? (optional)	하고 싶은 말이 있나요? (선택)
 For example: at 1x it runs at 60 fps	예: 1x에서 60 fps로 돌아가요
-Another GPU driver often fixes this.	다른 GPU 드라이버를 쓰면 해결될 때가 많아요.
+Another GPU driver may fix this.	다른 GPU 드라이버로 해결될 수 있어요.
+Without your file names, folders or keys.	내 파일 이름, 폴더, 키는 빠져요.
+Reading the log…	로그를 읽는 중…
 Attach the game's log	게임 로그 첨부
 Attach the preparation log	준비 로그 첨부
 The report is public: don't write personal data.	보고서는 공개돼요. 개인 정보는 쓰지 마세요.

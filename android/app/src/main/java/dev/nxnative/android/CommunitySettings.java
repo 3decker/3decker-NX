@@ -11,7 +11,7 @@ import java.nio.charset.StandardCharsets;
 
 /**
  * 3DECKER-NX: settings that work for other players. The reports repository's weekly job (tools/weekly.py) writes community.json: for a game and a GPU, the
- * settings code (SettingsCode) that two or more "It works well" reports of 4 or 5 stars used, with how many reports and their average stars. The app keeps a
+ * settings code (SettingsCode) that two or more "It works" reports of 4 or 5 stars used, with how many reports and their average stars. The app keeps a
  * copy for a day (files/community.json) and the game page's Recommended card offers it: "Works well for N players with your Adreno 750", Use these settings.
  * Also on that card: Share my settings (the code, sent with Android's share sheet) and Import settings (a code pasted). Nothing is sent from here
  */
