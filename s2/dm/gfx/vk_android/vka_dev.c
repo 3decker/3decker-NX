@@ -59,7 +59,8 @@ static int vka_placed_probe_n(VkDeviceSize n, int adv) {
     if (type == ~0u) return 0;
     VkMemoryAllocateInfo mai = {VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO, .allocationSize = n, .memoryTypeIndex = type};
     VkDeviceMemory mem; if (vk.vkAllocateMemory(V.dev, &mai, NULL, &mem)) return 0;
-    uintptr_t al = adv && V.placed_align > 4096 ? (uintptr_t)V.placed_align : 4096;
+    const uintptr_t pg = (uintptr_t)sysconf(_SC_PAGESIZE);
+    uintptr_t al = adv && V.placed_align > pg ? (uintptr_t)V.placed_align : pg;
     void *base = mmap(NULL, n + al, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0), *at = base == MAP_FAILED ? base : (void *)(((uintptr_t)base + al - 1) & ~(al - 1));
     int ok = 0, taken = 0; void *q = NULL; VkResult r = VK_ERROR_UNKNOWN;
     if (base != MAP_FAILED) {
@@ -2191,7 +2192,7 @@ static int kg_filter_cb(struct kg_info *in, size_t sz, void *u) {   // one libra
             if ((t != 1026 && t != 1025) || !sx || strcmp((const char *)st + ((const struct kg_sym *)sy)[sx].name, "ioctl")) continue;   // JUMP_SLOT / GLOB_DAT of ioctl
             void **slot = (void **)(b + r[i].off);
             if (*slot == to) continue;
-            if (mprotect((void *)((uintptr_t)slot & ~(uintptr_t)4095), 4096, PROT_READ | PROT_WRITE)) { VRED("KGSL filter: the GOT of %s stays as it is (mprotect %d)", in->name ? in->name : "?", errno); continue; }
+            if (mprotect((void *)((uintptr_t)slot & ~((uintptr_t)sysconf(_SC_PAGESIZE) - 1)), sizeof *slot, PROT_READ | PROT_WRITE)) { VRED("KGSL filter: the GOT of %s stays as it is (mprotect %d)", in->name ? in->name : "?", errno); continue; }
             *slot = to; n++;
         }
     }

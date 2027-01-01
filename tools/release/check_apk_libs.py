@@ -5,10 +5,12 @@
 
 An engine is built into the APK only when its AAR (Dolphin, Cemu, Azahar) or generated module (Switch 2) is present, and
 leaving it out is not a build error, so a release could ship without an engine. This exits 1, naming each engine and
-library that is missing or empty, and 0 when all are there. Only lib/arm64-v8a/ is read: the APK is arm64-only.
+library that is missing or empty, and 0 when all are there. It also warns, without failing, of each library that a phone
+with 16 KB memory pages (some with Android 15 or later) could not load. Only lib/arm64-v8a/ is read: the APK is arm64-only.
 """
 import argparse
 import fnmatch
+import struct
 import sys
 import zipfile
 from pathlib import Path
@@ -96,6 +98,48 @@ def check_new(apk, tsv=NEW):
     return problems
 
 
+PAGE = 0x4000   # 16 KB
+
+
+def elf_pages(head):
+    """-> why a phone with 16 KB pages could not load the ELF file that starts with these bytes ('' when it can, or when they are no whole 64-bit header)"""
+    if len(head) < 64 or head[:5] != b'\x7fELF\x02':
+        return ''
+    off, (size, n) = struct.unpack_from('<Q', head, 32)[0], struct.unpack_from('<HH', head, 54)
+    if size < 56 or off + size * n > len(head):
+        return 'its program headers were not read'
+    segs = [struct.unpack_from('<IIQQQQQQ', head, off + i * size) for i in range(n)]   # type, flags, offset, vaddr, paddr, filesz, memsz, align
+    load = [s for s in segs if s[0] == 1]
+    if any(s[7] < PAGE or (s[2] - s[3]) % PAGE for s in load):
+        return f'its segments are aligned to {min(s[7] for s in load) // 1024} KB (link it with -Wl,-z,max-page-size=16384)'
+    for s in segs:
+        if s[0] == 0x6474E552:   # PT_GNU_RELRO: the loader makes its whole pages read-only
+            end = s[3] + s[6]
+            if any(x[1] & 2 and x[3] < -(-end // PAGE) * PAGE and x[3] + x[6] > end for x in load):
+                return 'its read-only data shares a 16 KB page with data that is written'
+    return ''
+
+
+def page_warnings(apk):
+    """-> one line for each library under lib/arm64-v8a/ that a phone with 16 KB pages could not load"""
+    out = []
+    with zipfile.ZipFile(apk) as z:
+        for i in z.infolist():
+            if not i.filename.startswith(ABI) or not i.filename.endswith('.so'):
+                continue
+            with z.open(i) as f:
+                why = elf_pages(f.read(65536))
+            if not why and i.compress_type == zipfile.ZIP_STORED and i.file_size >= 64:   # loaded from inside the APK
+                with open(apk, 'rb') as f:
+                    f.seek(i.header_offset + 26)
+                    name, extra = struct.unpack('<HH', f.read(4))
+                if (i.header_offset + 30 + name + extra) % PAGE:
+                    why = 'it is not at a 16 KB step of the APK (zipalign -P 16)'
+            if why:
+                out.append(f'{i.filename[len(ABI):]}: {why}')
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument('apk')
@@ -104,10 +148,15 @@ def main(argv=None):
     a = ap.parse_args(argv)
     try:
         problems = check(a.apk, a.flavor, a.expected) + check_new(a.apk) + check_assets(a.apk) + check_drivers(a.apk, a.flavor)
+        warnings = page_warnings(a.apk)
     except (OSError, zipfile.BadZipFile, ValueError) as e:
         print(f'check_apk_libs: {e}', file=sys.stderr)
         return 1
     name = Path(a.apk).name
+    if warnings:
+        print(f'WARNING: {name} ({a.flavor}): a phone with 16 KB memory pages could not load:')
+        for w in warnings:
+            print('  ' + w)
     if problems:
         print(f'{name} ({a.flavor}) does not carry what it must:', file=sys.stderr)
         for p in problems:

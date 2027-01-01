@@ -24,7 +24,7 @@ final class NewLines {
         "%s shader %016llx: writes its vertices without a copy in workgroup memory (DM_VK_MEMU_VSTORE; %d so far)",
         "%s: Unreal's allocator (vtable main+%#llx, layout %s, the profile's ue_malloc row) will run on a host malloc zone, from the gate on GMalloc's store",
         "%s: a render pass is split for the first time after %d uses, what it does not store is lost this once",
-        "%s: code and writable data at %#llx share a %llu KiB page; a write there stops the game",
+        "%s: code and writable data at %#llx share a %llu KiB page, which stays writable",
         "%s: the SDK's thread-local allocator runs on the host malloc zone",
         "%s: the lock word %#x at %#llx names no thread: thread %#x gets %s, as on Horizon (called from %s+%#llx)",
         "%sDM_NVN_CAPTURE: frame %d: %u submits, %llu segments, %u regions, %u textures (%llu read back, %.1f MB; %llu not captured), %llu addresses outside the pools, %llu registered textures outside them (%llu texture records written without storage, %llu textures with neither storage nor an image); %.1f MB in %.0f ms → %s%s; live digest %s (%ux%u VkFormat %u)",

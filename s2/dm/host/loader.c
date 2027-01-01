@@ -348,8 +348,8 @@ static void read_layout(module_t *m, const char *dir) {
     if (!PLAT_IOS && m->data_off && m->data_off < m->text_rx_end) {
         uint64_t pg = plat_page_size(), end = m->ro_off > m->text_end ? m->ro_off : m->text_end;
         m->text_rx_end = (end + pg - 1) & ~(pg - 1);
-        if (m->data_off < m->text_rx_end)   // a phone with 16 KiB pages cannot part them: sealed as before, so a module that never writes there still runs
-            LOG("[RED] %s: code and writable data at %#llx share a %llu KiB page; a write there stops the game", path, (unsigned long long)m->data_off, (unsigned long long)(pg >> 10));
+        if (m->data_off < m->text_rx_end)   // a phone with 16 KiB pages cannot part them: that page stays writable and executable (seal_text)
+            LOG("%s: code and writable data at %#llx share a %llu KiB page, which stays writable", path, (unsigned long long)m->data_off, (unsigned long long)(pg >> 10));
     }
     if ((int)android != PLAT_ANDROID) die("%s: rewritten for %s, this host runs on %s: rewrite the modules with dm/tools/patch_nso.py%s", path, android ? "Android" : "Apple", PLAT_ANDROID ? "Android" : "Apple", PLAT_ANDROID ? " --target android" : "");
     if (!m->patch_off || m->key_page_off % 0x4000 || m->key_page_size != 0x4000 || seen != (1u << KEY_N) - 1)
@@ -1153,6 +1153,13 @@ static uint8_t *module_mmap(const char *name, size_t len, int nro) {   // the ne
     return p;
 }
 
+// 3DECKER-NX: where the text's read-only pages end. On 16 KB pages the last of them can hold the module's writable data too: from there to text_rx_end it stays writable and executable
+static uint64_t text_ro_len(uint64_t rx_end, uint64_t data_off, uint64_t page) { return data_off && data_off < rx_end ? data_off & ~(page - 1) : rx_end; }
+static void seal_text(module_t *m) {
+    uint64_t ro = text_ro_len(m->text_rx_end, m->data_off, (uint64_t)plat_page_size());
+    if (ro && mprotect(m->base, ro, PROT_READ | PROT_EXEC)) die("%s mprotect text", m->name);
+    if (ro < m->text_rx_end && mprotect(m->base + ro, m->text_rx_end - ro, PROT_READ | PROT_WRITE | PROT_EXEC)) die("%s mprotect text and data", m->name);
+}
 // Seal the code area immediately after copying into anonymous pages: [0, text_end) and the patch area are read-only+execute, and from then on any write to the code area crashes on the spot;
 // what lies between (ro and data on the same page can only go together) is writable
 static void map_image(module_t *m, const char *dir) {
@@ -1180,7 +1187,7 @@ static void map_image(module_t *m, const char *dir) {
         uint8_t *cave = !opts ? NULL : pre >= m->patch_len + GO_CAVE ? m->base - GO_CAVE : m->base + m->size + opts_at;
         game_opts_apply(m, cave);
         if (bl && mprotect(m->base + m->back_off, bl, PROT_READ | PROT_EXEC)) die("%s mprotect back patch", m->name);
-        if (mprotect(m->base, m->text_rx_end, PROT_READ | PROT_EXEC)) die("%s mprotect text", m->name);
+        seal_text(m);
         if (mprotect(a, m->patch_len, PROT_READ | PROT_EXEC)) die("%s mprotect patch", m->name);
         if (pre > m->patch_len && mprotect(a + m->patch_len, pre - m->patch_len, PROT_NONE)) die("%s mprotect gap", m->name);
         game_opts_seal(m, cave);
@@ -1193,7 +1200,7 @@ static void map_image(module_t *m, const char *dir) {
     if (profile) fps_profile_install(m);
     uint8_t *cave = opts ? m->base + m->size + opts_at : NULL;
     game_opts_apply(m, cave); game_opts_seal(m, cave);
-    if (mprotect(m->base, m->text_rx_end, PROT_READ | PROT_EXEC)) die("%s mprotect text", m->name);
+    seal_text(m);
     uint64_t po = m->patch_off & ~0x3FFFull;
     if (mprotect(m->base + po, m->size - po, PROT_READ | PROT_EXEC)) die("%s mprotect patch", m->name);
 }

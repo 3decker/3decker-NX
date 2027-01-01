@@ -39,6 +39,10 @@
 #define SEEK_HOLE 4
 #endif
 
+// 3DECKER-NX: the phone's own page (16 KB on some Android 15 and later phones). What mmap, mremap and mprotect take is a multiple of it; VKFB_PG stays the copies' unit
+static inline uintptr_t vkfb_host_page(void) { static _Atomic long pg; long v = pg; if (v <= 0) { v = sysconf(_SC_PAGESIZE); if (v <= 0) v = VKFB_PG; pg = v; } return (uintptr_t)v; }
+// The pagemap, one entry per host page: read only where that page is VKFB_PG (else its entries are other pages', and bytes with data would be taken for untouched). -1: every page is read
+static inline int vkfb_pagemap(void) { return vkfb_host_page() == VKFB_PG ? open("/proc/self/pagemap", O_RDONLY | O_CLOEXEC) : -1; }
 typedef struct { uintptr_t lo, hi; } vkfb_run;   // a readable run of the range
 
 // An unlinked file in dir: O_TMPFILE, else a named one unlinked at once. -1 with *err set when neither works
@@ -98,7 +102,7 @@ static inline int vkfb_line_anon(const char *ln) { char share = 0; unsigned long
 static inline void *vkfb_mremap_to(void *from, size_t n, uintptr_t to) { long r = syscall(__NR_mremap, from, n, n, MREMAP_MAYMOVE | MREMAP_FIXED, to); return r == -1 ? MAP_FAILED : (void *)r; }
 static inline void *vkfb_mmap(void *a, size_t n, int flags, int fd, uint64_t off) {
     long r = syscall(__NR_mmap, a, n, PROT_READ | PROT_WRITE, flags, fd, (off_t)off); return r == -1 ? MAP_FAILED : (void *)r; }
-static inline int vkfb_mapped(uintptr_t lo, size_t n) { uintptr_t a = lo & ~(uintptr_t)(VKFB_PG - 1); return msync((void *)a, n + (lo - a), MS_ASYNC) == 0 || errno != ENOMEM; }   // (ENOMEM: a page of the range is not mapped)
+static inline int vkfb_mapped(uintptr_t lo, size_t n) { uintptr_t a = lo & ~(vkfb_host_page() - 1); return msync((void *)a, n + (lo - a), MS_ASYNC) == 0 || errno != ENOMEM; }   // (ENOMEM: a page of the range is not mapped)
 // lost_map on error: 0 for the original mapping, 1 for a restored anonymous copy,
 // -1 if the guest address is unmapped and the file holds the only copy.
 static inline int vkfb_move(void *t, uintptr_t lo, size_t n, int *lost_map) {

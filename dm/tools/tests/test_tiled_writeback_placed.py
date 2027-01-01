@@ -206,6 +206,7 @@ ASK_PRELUDE = r'''
 #include "vka_holes.h"
 #include "vka_pend.h"
 #include "vka_place.h"
+static uintptr_t vkfb_host_page(void) { return 4096; }
 #define VLOG(...) ((void)sizeof(printf(__VA_ARGS__)))
 static int g_red;
 #define VRED(...) (g_red++, VLOG(__VA_ARGS__))

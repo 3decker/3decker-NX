@@ -7,7 +7,7 @@
 #include <sys/mman.h>
 #include <unistd.h>
 
-static size_t page, rx;
+static size_t page, rx, rwx_at, rwx;
 static module_t mod;
 static jmp_buf refused;
 static _Noreturn void fail(const char *fmt, ...) {
@@ -15,7 +15,7 @@ static _Noreturn void fail(const char *fmt, ...) {
     longjmp(refused, 1);
 }
 static int protect(void *p, size_t n, int perm) {
-    assert(!((perm & PROT_WRITE) && (perm & PROT_EXEC)));
+    if ((perm & PROT_WRITE) && (perm & PROT_EXEC)) { rwx_at = (size_t)((uint8_t *)p - mod.base); rwx = n; }   // only the page that code and data share (below)
     if (p == mod.base && perm == (PROT_READ | PROT_EXEC)) rx = n;
     return page == plat_page_size() ? mprotect(p, n, perm) : 0;
 }
@@ -44,16 +44,16 @@ static int check(const char *dir, int front, size_t pg, unsigned data) {
                "# TARGET_ANDROID\t%d\n# KEY_K18_IDX\t0\n# KEY_KTLS_IDX\t1\n# KEY_KTLR_IDX\t2\n# KEY_KGATE_IDX\t3\n%s", ro, data, PLAT_ANDROID,
             front ? "# PATCH_OFF\t-8000\n# FILE_IMAGE_LEN\t8000\n# IMAGE_SIZE\tc000\n" : "# PATCH_OFF\t10000\n");
     assert(!fclose(f));
-    mod = (module_t){.name = "t"}; page = pg; rx = 0;
+    mod = (module_t){.name = "t"}; page = pg; rx = rwx = rwx_at = 0;
     if (setjmp(refused)) { fprintf(stderr, " (unexpected loader error)\n"); return 1; }
     size_t pre = front ? 0x8000 : 0;
     read_layout(&mod, dir);
     map_image(&mod, dir);
-    if (data < pg) {   // code and data on one page: loads as it always did
-        int same = rx == pg; assert(!munmap(mod.base - pre, mod.size + pre));
+    if (data < pg) {   // code and data on one page: that page, the only one here, stays writable and executable, and nothing before it is sealed
+        int same = !rx && !rwx_at && rwx == pg; assert(!munmap(mod.base - pre, mod.size + pre));
         return !same;
     }
-    int bad = rx != (data < 0x4000 ? ro : 0x4000) || rx > mod.data_off;
+    int bad = rx != (data < 0x4000 ? ro : 0x4000) || rx > mod.data_off || rwx;
     if (page == getpagesize()) {
         uint64_t start, len; int prot;
         assert(!plat_mem_region((uintptr_t)mod.base + data, &start, &len, &prot));

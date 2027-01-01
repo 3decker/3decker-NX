@@ -91,7 +91,7 @@ static _Atomic uint64_t g_maps_at;   // when that count was read (CLOCK_MONOTONI
 int vka_maps_last(int *max, uint64_t *at) { *max = atomic_load(&g_maps_max); *at = atomic_load(&g_maps_at); return atomic_load(&g_maps_n); }   // (vka_pso.c abort_note, in the signal handler)
 
 static int placed_on(void) { static int v = -1; if (v < 0) { const char *e = getenv("DM_VK_PLACED"); v = !(e && !strcmp(e, "0")); if (!v) VLOG("DM_VK_PLACED=0: memory pools stay anonymous memory (the GPU sees none)"); } return v; }
-static uintptr_t pg_align(void) { return V.placed_align > 4096 ? (uintptr_t)V.placed_align : 4096; }
+static uintptr_t pg_align(void) { uintptr_t pg = vkfb_host_page(); return V.placed_align > pg ? (uintptr_t)V.placed_align : pg; }   // 3DECKER-NX: never less than the phone's own page (16 KB on some)
 
 static int sg_find(uintptr_t a) {   // the last segment with lo <= a, or -1; caller holds g_rw
     int lo = 0, hi = g_nsg - 1, hit = -1;
@@ -581,7 +581,7 @@ static void unmap_placed(VkDeviceMemory m) { VkMemoryUnmapInfoKHR ui = {VK_STRUC
 static _Atomic uint64_t g_um_n, g_um_kept;
 static int unmap_note(const void *p) {   // 1 = kept
     if (!p) return 0;
-    atomic_fetch_add(&g_um_n, 1); if (msync((void *)((uintptr_t)p & ~(uintptr_t)4095), 4096, MS_ASYNC)) return 0;
+    atomic_fetch_add(&g_um_n, 1); if (msync((void *)((uintptr_t)p & ~(vkfb_host_page() - 1)), 4096, MS_ASYNC)) return 0;
     atomic_fetch_add(&g_um_kept, 1); return 1;
 }
 // 3DECKER-NX begin: the maps the driver leaves behind (vka_orphan.h says what and why)
@@ -666,7 +666,7 @@ enum { PLACE_TOUCHED_MIN = 8 << 20 };   // below it the read of /proc/self/maps 
 static int place_pagemap(uintptr_t lo, uintptr_t hi) {   // caller holds g_pl; before the swap (it reads the text)
     static int pm = -2;
     if (hi - lo < PLACE_TOUCHED_MIN || !VKA_ENV("DM_VK_PLACE_TOUCHED", 1)) return -1;
-    if (pm == -2) pm = sysconf(_SC_PAGESIZE) == VKFB_PG ? open("/proc/self/pagemap", O_RDONLY | O_CLOEXEC) : -1;
+    if (pm == -2) pm = vkfb_pagemap();
     if (pm < 0) return -1;
     FILE *f = fopen("/proc/self/maps", "re"); if (!f) return -1;
     char ln[512]; int err = 0; uintptr_t at = lo; prun m;
@@ -3631,7 +3631,7 @@ int dm_gfx_fresh_alias(uintptr_t lo, size_t n) {
     static int fd = -2;
     static uint64_t reserved, next;
     const uint64_t limit = 1280ull << 20;
-    if (n < 65536 || n > limit - next || ((lo | n) & 4095) || lo < g_give_region[1].lo ||
+    if (n < 65536 || n > limit - next || ((lo | n) & (vkfb_host_page() - 1)) || lo < g_give_region[1].lo ||
         lo >= g_give_region[1].hi || n > g_give_region[1].hi - lo || !vka_ok()) return 0;
     if (fd == -2) fd = fresh_alias_fd();
     if (fd < 0) return 0;
@@ -3754,7 +3754,7 @@ void dm_gfx_pool_fileback(const void *mem, uint64_t size, int kind) {   // hle_n
     int k = fb_kinds(); if (!(k & kind) || !size) return;
     if (kind == 2) { static int64_t mb = -1; if (mb < 0) { const char *e = getenv("DM_MEM_FILEBACK_MB"); mb = e && *e ? atoll(e) : 64; } if (size < (uint64_t)mb << 20) return; }
     uintptr_t lo = (uintptr_t)mem, hi = lo + size; const char *what = kind == 1 ? "shader code" : "texture";
-    if ((lo | size) & (VKFB_PG - 1)) { static _Atomic int n; if (atomic_fetch_add(&n, 1) < 4) VLOGQ(mem, "file-backed pools: pool %#lx+%#llx is not page aligned: stays anonymous", (unsigned long)lo, (unsigned long long)size); return; }
+    if ((lo | size) & (vkfb_host_page() - 1)) { static _Atomic int n; if (atomic_fetch_add(&n, 1) < 4) VLOGQ(mem, "file-backed pools: pool %#lx+%#llx is not page aligned: stays anonymous", (unsigned long)lo, (unsigned long long)size); return; }
     uint64_t t0 = mono_ns();
     pthread_mutex_lock(&g_pl);   // no placement over it meanwhile
     if (give_async()) give_map_wait(lo, hi, 0);
@@ -3769,7 +3769,7 @@ void dm_gfx_pool_fileback(const void *mem, uint64_t size, int kind) {   // hle_n
     if (g_fb_fd == -2) {
         fb_copy_init();
         const char *dir = getenv("TMPDIR"); g_fb_fd = dir && *dir ? vkfb_open(dir, &g_fb_err) : (g_fb_err = ENOENT, -1);
-        g_fb_pm = open("/proc/self/pagemap", O_RDONLY | O_CLOEXEC); g_fbs.wb0 = proc_write_bytes();
+        g_fb_pm = vkfb_pagemap(); g_fbs.wb0 = proc_write_bytes();
         if (g_fb_fd < 0) VRED("file-backed pools: no unlinked file in TMPDIR %s (%s): pools stay anonymous memory", dir ? dir : "(unset)", strerror(g_fb_err));
         else VLOGQ(mem, "file-backed pools: unlinked file in %s (descriptor %d)%s", dir, g_fb_fd, g_fb_pm < 0 ? "; /proc/self/pagemap not readable: every readable page of a pool is looked at (zero pages still skipped)" : "");
     }

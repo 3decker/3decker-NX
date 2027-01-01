@@ -58,7 +58,7 @@ fail:
 static int vka_fd_enabled(void) { const char *e = getenv("DM_VK_FD_ALIAS"); return !e || strcmp(e, "0"); }
 
 static int vka_fd_probe(vka_fns *f, VkPhysicalDevice pd, VkDevice dev, const VkPhysicalDeviceMemoryProperties *mp, int bda, char *why, size_t whyn) {
-    const size_t n = 65536; vka_fd_memory m; VkResult r = vka_fd_create(f, pd, dev, mp, n, bda, &m);
+    const size_t n = 65536, pg = (size_t)sysconf(_SC_PAGESIZE); vka_fd_memory m; VkResult r = vka_fd_create(f, pd, dev, mp, n, bda, &m);
     if (r) { snprintf(why, whyn, "export allocation failed (%d)", r); return 0; }
     void *at = mmap(NULL, n, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0); int ok = 0;
     if (at != MAP_FAILED) {
@@ -68,7 +68,7 @@ static int vka_fd_probe(vka_fns *f, VkPhysicalDevice pd, VkDevice dev, const VkP
             for (size_t i = 0; i < n / 4; i++) original[i] = (uint32_t)i ^ 0x5eed1234;
             for (size_t i = 0; i < n / 4; i++) if (alias[i] != ((uint32_t)i ^ 0x5eed1234)) { ok = 0; break; }
             for (size_t i = 0; i < n / 4; i++) alias[i] = (uint32_t)i ^ 0xc0ffee00;
-            if (mprotect((char *)a + 4096, 4096, PROT_READ) || mprotect((char *)a + 4096, 4096, PROT_READ | PROT_WRITE)) ok = 0;
+            if (mprotect((char *)a + pg, pg, PROT_READ) || mprotect((char *)a + pg, pg, PROT_READ | PROT_WRITE)) ok = 0;
             for (size_t i = 0; i < n / 4; i++) if (original[i] != ((uint32_t)i ^ 0xc0ffee00) || alias[i] != original[i]) { ok = 0; break; }
             snprintf(why, whyn, "%s bidirectional fixed alias and mprotect", ok ? "passed" : "failed");
         } else snprintf(why, whyn, "exported fd mmap failed (errno %d)", errno);

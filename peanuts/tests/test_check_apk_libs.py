@@ -2,8 +2,11 @@
 
 Runs on small zips made here: a complete APK per flavor passes; one missing an engine's library, one with an empty library, and a Switch 1-only APK
 checked as standard fail; and the expected list itself stays well formed and names every engine the build can leave out."""
+import contextlib
 import importlib.util
+import io
 import re
+import struct
 import sys
 import tempfile
 import unittest
@@ -105,6 +108,36 @@ class CheckApkLibs(unittest.TestCase):
         with self.assertRaises(ValueError):
             cal.expected(bad, 'standard')
         self.assertEqual(cal.main([str(self.apk(libs_for('mali'))), 'mali', '--expected', str(bad)]), 1)
+
+    @staticmethod
+    def elf(align, relro=0):
+        """a library's header: code at 0, written data at 0x8000 up to 0x9000, and the part of it made read-only after loading"""
+        segs = [(1, 5, 0, 0, 0, 0x5000, 0x5000, align), (1, 6, 0x8000, 0x8000, 0, 0x1000, 0x1000, align)]
+        if relro:
+            segs.append((0x6474E552, 4, 0x8000, 0x8000, 0, relro, relro, 1))
+        return b'\x7fELF\x02\x01\x01'.ljust(16, b'\0') + struct.pack('<HHIQQQIHHHHHH', 3, 183, 1, 0, 64, 0, 0, 64, 56, len(segs), 0, 0, 0) + b''.join(struct.pack('<IIQQQQQQ', *s) for s in segs)
+
+    def test_a_library_for_4_kb_pages_is_told_of(self):
+        self.assertEqual(cal.elf_pages(self.elf(0x4000)), '')
+        self.assertEqual(cal.elf_pages(self.elf(0x10000, 0x1000)), '')   # read-only to its end
+        self.assertIn('aligned to 4 KB', cal.elf_pages(self.elf(0x1000)))
+        self.assertIn('shares a 16 KB page', cal.elf_pages(self.elf(0x4000, 0x800)))
+        self.assertEqual(cal.elf_pages(b'\x7fELF'), '')
+        self.assertIn('not read', cal.elf_pages(self.elf(0x4000)[:100]))
+
+    def test_it_warns_and_does_not_fail(self):
+        a = self.apk(libs_for('mali'))
+        self.assertEqual(cal.page_warnings(a), [])
+        with zipfile.ZipFile(a, 'a') as z:
+            z.writestr(cal.ABI + 'libfour.so', self.elf(0x1000), zipfile.ZIP_DEFLATED)
+            z.writestr(cal.ABI + 'libsixteen.so', self.elf(0x4000), zipfile.ZIP_DEFLATED)
+            z.writestr(cal.ABI + 'libstored.so', self.elf(0x4000))   # stored where it fell, not at a 16 KB step
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(cal.main([str(a), 'mali']), 0)
+        self.assertEqual([w.split(':')[0] for w in cal.page_warnings(a)], ['libfour.so', 'libstored.so'])
+        self.assertIn('WARNING', out.getvalue())
+        self.assertIn('libfour.so: its segments are aligned to 4 KB', out.getvalue())
 
 
 if __name__ == '__main__':

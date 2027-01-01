@@ -36,6 +36,8 @@ static _Atomic int g_red;
 #define VRED(...) do { g_red++; printf("[RED] " __VA_ARGS__); printf("\n"); } while (0)
 #define DM_GAME_MEM_FILEBACK 1
 enum { VKFB_PG = 4096 };
+static uintptr_t vkfb_host_page(void) { return VKFB_PG; }
+static int vkfb_pagemap(void) { return -1; }
 @MALI@
 // The clock is the test's. A timed wait looks again every 0.2 ms of real time
 static _Atomic uint64_t g_clock = 1000000000ull;
