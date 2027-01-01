@@ -76,6 +76,7 @@ typedef struct {
     _Atomic int poison;              // failure state belongs to this backing, not to the process
     int emptied;                     // the game deleted what the save's root held and has not committed since (of a txn_root entry): Unmount drops it (save_drop_emptied)
     _Atomic uint64_t first_write_ns;
+    const char *game;                // 3DECKER-NX: the game's own files: "romfs:/" or "dlc:/" (game_mount); NULL for a save, the SD card and every other mount
 } mount_t;
 static mount_t g_mnt[MAX_MOUNT];   // commit non-empty = transactional save mount
 static int g_nmnt;
@@ -428,7 +429,7 @@ static Result mount_rom_ex(const char *name, const char *dir, int ro, int txn, i
     if (s == g_nmnt && g_nmnt >= MAX_MOUNT) die("mount table full");
     strlcpy(g_mnt[s].name, name, sizeof g_mnt[0].name);
     g_mnt[s].ro = ro; g_mnt[s].overlay[0] = 0; g_mnt[s].commit[0] = 0;
-    g_mnt[s].txn_root = -1; g_mnt[s].save = txn; g_mnt[s].live_ro = rom < 0; g_mnt[s].scratch = scratch; g_mnt[s].held = txn;
+    g_mnt[s].txn_root = -1; g_mnt[s].save = txn; g_mnt[s].live_ro = rom < 0; g_mnt[s].scratch = scratch; g_mnt[s].held = txn; g_mnt[s].game = NULL;
     g_mnt[s].img_slot = -1; g_mnt[s].mount_refs = txn ? 0 : 1;   // PEANUTS: non-save mount refcount and detached image slot
     atomic_store(&g_mnt[s].poison, 0);
     atomic_store(&g_mnt[s].first_write_ns, 0);
@@ -785,6 +786,18 @@ static Result err_res(const char *op, const char *path) {
 #define RW_CREATE() if (ro) { if (!access(hp, F_OK)) return RES_PATH_EXISTS; LOG("fs write to a read-only mount: %s", hp); return RES_FAIL; }
 
 // ---------- Mount ----------
+// 3DECKER-NX: says that a mount holds the game's own files (root: "romfs:/", with its update, or "dlc:/"), the only ones whose names a crash report and a player's report may give when
+// the game asks for one that is not there (game_missed). By the mount, never by the path: a name that already holds a save or another folder keeps its target, so the folder must be the
+// one asked for. Not with a mod on (an overlay, or DM_FS_MISSING set by the app, for a mod that is code alone): then a name may be the mod's
+static Result game_mount(Result r, const char *name, const char *dir, const char *root) {
+    if (r != RES_OK) return r;
+    const char *ov = getenv("DM_ROMFS_OVERLAY"), *say = getenv("DM_FS_MISSING"); int off = (ov && *ov) || (say && *say);
+    PATH_LOCK();
+    for (int i = 0; i < g_nmnt; i++) if (!strcmp(g_mnt[i].name, name)) {
+        mount_t *m = &g_mnt[i]; m->game = off || m->save || !m->ro || m->overlay[0] || strcmp(m->dir, dir) ? NULL : root; break;
+    }
+    return r;
+}
 HLE_FORCE("_ZN2nn2fs22QueryMountRomCacheSizeEPm", "fsp-srv; rom reads the host directory directly, the cache gets only the minimum size", Result, h_fs_QueryRomCache, size_t *out) { *out = 0x1000; return RES_OK; }
 HLE_FORCE("_ZN2nn2fs8MountRomEPKcPvm", "fsp-srv; rom → host RomFS directory", Result, h_fs_MountRom, const char *name, void *cache, size_t sz) { dm_thread_service_request();
     (void)cache; (void)sz; char b[1024];
@@ -797,7 +810,8 @@ HLE_FORCE("_ZN2nn2fs8MountRomEPKcPvm", "fsp-srv; rom → host RomFS directory", 
         return RES_TARGET_NOT_FOUND;
     }
     // PEANUTS: the RomFS overlay is attached inside the RomFS mount
-    return mount_rom_ex(name, nd && *nd ? nb : envdir("DM_ROMFS", "romfs", b, sizeof b), 1, 0, 0, 1, 0);   // the overlay attaches inside the mount, whatever the name
+    const char *dir = nd && *nd ? nb : envdir("DM_ROMFS", "romfs", b, sizeof b);
+    return game_mount(mount_rom_ex(name, dir, 1, 0, 0, 1, 0), name, dir, "romfs:/");   // the overlay attaches inside the mount, whatever the name
 }
 // SDK 19+ overloads with a program index after the name (Metroid Prime 4: Beyond; a Switch 2 Edition's program 1, which reads program 0's RomFS too: Super Mario Bros. Wonder
 // mounts its own as "content" and the original's as "conorig"). Index n mounts DM_ROMFS_PROGRAM_<n> (a directory or a RomFS / .nup spec, as DM_ROMFS); without one, index 0
@@ -805,7 +819,7 @@ HLE_FORCE("_ZN2nn2fs8MountRomEPKcPvm", "fsp-srv; rom → host RomFS directory", 
 HLE_FORCE("_ZN2nn2fs8MountRomEPKciPvm", "fsp-srv; rom of program index n → DM_ROMFS_PROGRAM_<n> (DM_ROMFS for 0)", Result, h_fs_MountRomIdx, const char *name, int idx, void *cache, size_t sz) {
     char key[64]; snprintf(key, sizeof key, "DM_ROMFS_PROGRAM_%d", idx);
     const char *dir = getenv(key);
-    if (dir && *dir) { dm_thread_service_request(); return mount(name, dir, 1); }
+    if (dir && *dir) { dm_thread_service_request(); return game_mount(mount(name, dir, 1), name, dir, "romfs:/"); }
     if (!idx) return h_fs_MountRom(name, cache, sz);
     LOG("[RED] fs::MountRom(%s, program index %d): %s is unset", name, idx, key);
     return RES_TARGET_NOT_FOUND;
@@ -912,7 +926,7 @@ HLE_FORCE("_ZN2nn2fs17MountAddOnContentEPKciPvm", "fsp-srv; add-on content → D
         LOG("fs mount %s: add-on content %d reads %s first", name, index, ov);
     }
     // PEANUTS end
-    return r;
+    return game_mount(r, name, dir, "dlc:/");
 }
 // System data archives are firmware content, which the host does not have. The one a game has needed so far is 0100000000000802, MiiModel (Mario Kart 8 Deluxe mounts it as MiiResource: and
 // builds Mii heads from it at boot, for the title screen's demo race): the host writes a stand-in with every part empty (hle_mii.c dm_mii_standin) into <DM_TEMP>_sysdata/<id> and mounts it
@@ -1464,22 +1478,36 @@ static int64_t img_serve(romfs_img *img, int64_t k, const char *path) {
 static int labels_open(const char *path, int mode);
 // PEANUTS begin: use detached image slot (si, gen) and img_get_handle_ref without g_path_lock
 static void img_ref_cleanup(int *si) { if (*si >= 0) img_put_ref(*si); }
-// 3DECKER-NX: what the game asked for and did not get, for the lines before its own abort (fs_missing.h)
+// 3DECKER-NX: the last of its own files the game asked for and did not get (fs_missing.h): in the log when it stops, crashes or shows an error. Reached by a failed open alone
 static fs_missing g_fsmiss = FS_MISSING_INIT;
-void fs_missing_say(void) { static char t[2048]; if (fs_missing_text(&g_fsmiss, t, sizeof t)) LOG("before the abort: %s", t); }
-static Result fs_missed(const char *path, Result r) { if (r == RES_PATH_NOT_FOUND) fs_missing_note(&g_fsmiss, path); return r; }
+void fs_missing_say(void) { static char t[640]; if (fs_container_text(&g_fsmiss, t, sizeof t)) LOG("before the abort: %s", t); }
+void fs_missing_crash(void) {   // in the signal handler (crash.c): write() alone
+    static const char head[] = "[dm] " FS_MISS_HEAD; char b[sizeof head + FS_MISS_TEXT + 1]; size_t k = fs_missing_text(&g_fsmiss, b + sizeof head - 1, FS_MISS_TEXT);
+    if (!k) return;
+    memcpy(b, head, sizeof head - 1); k += sizeof head - 1; b[k++] = '\n'; if (write(2, b, k) < 0) {}
+}
+void fs_missing_error(void) {   // the game shows an error; once until it misses another
+    static _Atomic uint64_t said; uint64_t n = atomic_load(&g_fsmiss.n); char t[FS_MISS_TEXT];
+    if (atomic_exchange(&said, n) != n && fs_missing_text(&g_fsmiss, t, sizeof t)) LOG(FS_MISS_HEAD "%s", t);
+}
+static void game_missed_held(const char *path) {   // under PATH_LOCK
+    const char *c = path ? strchr(path, ':') : NULL; if (!c) return;
+    for (int i = 0; i < g_nmnt; i++) if (strlen(g_mnt[i].name) == (size_t)(c - path) && !strncmp(g_mnt[i].name, path, (size_t)(c - path))) { if (g_mnt[i].game) fs_missing_note(&g_fsmiss, g_mnt[i].game, c + 1); return; }
+}
+static Result game_missed(const char *path, Result r) { if (r == RES_PATH_NOT_FOUND) { PATH_LOCK(); game_missed_held(path); } return r; }
+static Result fs_missed(const char *path, Result r) { if (r == RES_PATH_NOT_FOUND) game_missed_held(path); return r; }   // under PATH_LOCK
 HLE_FORCE("_ZN2nn2fs8OpenFileEPNS0_10FileHandleEPKci", "fsp-srv → open(2)", Result, h_fs_OpenFile, uint64_t *out, const char *path, int mode) { dm_thread_service_request();
     int mi, si = -1; uint16_t gen = 0; int64_t k; uint64_t fst0 = now_ns();
     { int lf = labels_open(path, mode); if (lf >= 0) { lf = fd_high(lf); g_fmode[lf] = (uint8_t)mode; *out = FH_OUT(lf); fh_note(*out, path, mode); return RES_OK; } }   // Save states: fd_high, fh_note
     if (img_path_ref(path, &mi, &k, &si, &gen)) {
-        if (k < 0) return fs_missed(path, err_res("open", path));
+        if (k < 0) return game_missed(path, err_res("open", path));
         romfs_img *m = g_imgs[si].img;
-        if (!m->e[k].type) { fs_missing_note(&g_fsmiss, path); img_put_ref(si); return RES_PATH_NOT_FOUND; }
+        if (!m->e[k].type) { img_put_ref(si); return game_missed(path, RES_PATH_NOT_FOUND); }
         if (mode & (MODE_WRITE | MODE_APPEND)) { LOG("fs write to a read-only mount: %s", path); img_put_ref(si); return RES_FAIL; }
         img_ent *ent = &m->e[k];   // a damaged file is named once, at its first open
         if ((ent->flags & IMG_ENT_DAMAGED) && !(__atomic_fetch_or(&ent->flags, IMG_ENT_REPORTED, __ATOMIC_RELAXED) & IMG_ENT_REPORTED))
             LOG("[RED] fs %s is marked damaged in its image (it failed a hash check when the image was made); its bytes may be wrong", path);
-        if ((k = img_serve(m, k, path)) < 0) { fs_missing_note(&g_fsmiss, path); img_put_ref(si); return RES_PATH_NOT_FOUND; }
+        if ((k = img_serve(m, k, path)) < 0) { img_put_ref(si); return game_missed(path, RES_PATH_NOT_FOUND); }
         ent = &m->e[k];
         if (ent->flags & IMG_ENT_ZSTD) {   // a compressed file of a NUP package: decompressed now, held until CloseFile
             char why[200] = "";

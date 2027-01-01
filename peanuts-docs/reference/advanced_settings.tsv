@@ -134,6 +134,7 @@ DM_FRIENDS_QUEUE	developer	Game			text			both
 DM_FS	developer	Diagnostics			text			both						
 DM_FSLOG	developer	Diagnostics			text			both						
 DM_FSLOG_HASH	developer	Diagnostics			text			both						
+DM_FS_MISSING	developer	Diagnostics			text			both						
 DM_GAME	developer	Game			text			both						
 DM_GAMES_DIR	developer	Diagnostics			text			both						
 DM_GAMES_FIRST	developer	Game			text			both						

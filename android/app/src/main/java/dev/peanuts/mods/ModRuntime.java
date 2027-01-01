@@ -114,6 +114,10 @@ public final class ModRuntime {
         return ModStore.contributing(mods, ModStore.playsVariant(titleId, ModStore.enabledCodeMods(mods), packDir));
     }
 
+    /** 3DECKER-NX: the line for a start that takes any mod, one of code alone too: a file it asks for may be the mod's, so neither the log's line of missing game files nor a
+     *  report names one (hle_fs.c game_mount); null for a start without mods */
+    public static String missingFilesEnv(File gameHome, String titleId, File packDir) { return forStart(gameHome, titleId, packDir).isEmpty() ? null : "DM_FS_MISSING=0"; }
+
     /** The enabled mods' romfs folders for a start of packDir, first wins: what a frame rate variant's own files are merged with (VariantMerge) */
     public static List<File> romfsDirs(File gameHome, String titleId, File packDir) { return ModStore.enabledRomfsDirs(forStart(gameHome, titleId, packDir)); }
 

@@ -574,6 +574,9 @@ final class Feedback {
         return l;
     }
 
+    /** 3DECKER-NX: the same of an engine of before 2.1.3, which named a save's or an SD card's file too */
+    private static final String OLD_MISSED = "before the abort: files it asked for that are not there";
+
     private static void clean(String l, StringBuilder out) {
         if (!java.util.Arrays.asList(logKinds.split(" ")).contains("engine2")) l = withoutPieces(l);
         if (l.contains("[vk] pace cost") && !java.util.Arrays.asList(logKinds.split(" ")).contains("copies")) l = UNCHANGED.matcher(l).replaceAll("");
@@ -588,6 +591,7 @@ final class Feedback {
      */
     static String cleanLine(String l, int max, Folders folders) {
         boolean share = folders != null;
+        if (!share && (l.contains(GAME_FILES) || l.contains(OLD_MISSED))) return null;   // 3DECKER-NX: the report's missing_files line has them
         Needs n = share ? new Needs(l) : null;   // a report's line: every pattern
         if (!share || n.words) l = who(l);
         if (!share || n.secret) l = secrets(l);   // first: a name may hold anything the patterns below look for
@@ -920,6 +924,30 @@ final class Feedback {
         return t.length() > max ? t.substring(0, max - 1).trim() + "…" : t;
     }
 
+    /** 3DECKER-NX: the host's line with the game's own files it asked for and did not get (fs_missing.h FS_MISS_HEAD): of a crash, a stop or an error the game showed */
+    static final String GAME_FILES = "[dm] game files not found, the newest first: ", MISSING = "missing_files";
+    static final int MISSING_MAX = 5, MISSING_LEN = 95;   // FS_MISS, FS_MISS_LEN
+    /** What the host writes for one: inside the game's data (romfs) or its add-on content (dlc), plain characters */
+    private static final Pattern GAME_FILE = Pattern.compile("(?:romfs|dlc):/[\\x20-\\x7e&&[^|<>\"`\\\\]]+");
+
+    /** The report's missing_files line: the last of these lines in the log's end, null without one. The host puts only the game's own files in it, by the mount each was asked from */
+    static String missingFiles(java.io.File log) {
+        if (log == null || !log.isFile()) return null;
+        String t = tailText(log, 1 << 20);
+        int at = t.lastIndexOf("\n" + GAME_FILES);
+        if (at < 0) return null;
+        int s = at + 1 + GAME_FILES.length(), e = t.indexOf('\n', s);
+        String v = missing(t.substring(s, e < 0 ? t.length() : e));
+        return v.isEmpty() ? null : v;
+    }
+
+    /** Of these names, the ones with the host's own form, within its limits */
+    private static String missing(String v) {
+        StringBuilder b = new StringBuilder(); int n = 0;
+        for (String f : v.trim().split(" \\| ")) if (n < MISSING_MAX && f.length() <= MISSING_LEN && GAME_FILE.matcher(f).matches()) b.append(n++ > 0 ? " | " : "").append(f);
+        return b.toString();
+    }
+
     /** The report's lines: format, category and rating first, then each fact (empty ones left out), each scrubbed */
     static String report(Kind k, int rating, Map<String, String> facts) {
         Map<String, String> m = new LinkedHashMap<>();
@@ -934,6 +962,7 @@ final class Feedback {
             String at = e.getKey().equals("game_version") ? "game_version: " : "";
             String v = scrub(at + e.getValue(), e.getKey().equals("settings") ? 1200 : 300);
             v = v.startsWith(at) ? v.substring(at.length()) : v;
+            if (e.getKey().equals(MISSING)) v = names(missing(String.valueOf(e.getValue())));   // 3DECKER-NX: names of the game's own files: scrub takes any file's name out
             if (!v.isEmpty()) s.append(e.getKey()).append(": ").append(v).append('\n');
         }
         return s.toString().trim();

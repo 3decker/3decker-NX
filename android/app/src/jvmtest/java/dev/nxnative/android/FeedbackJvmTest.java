@@ -334,6 +334,19 @@ public final class FeedbackJvmTest {
             System.out.println("sendlog\t" + Feedback.sendBody(Feedback.Kind.CRASH, "[Crash] G", "format: 1", "", "a\nb").endsWith(",\"log\":\"a\\nb\"}"));
             System.out.println("sendcont\t" + Feedback.sendBody(Feedback.Kind.CRASH, "[Crash] G", "format: 1", "", null, 311).endsWith(",\"what\":\"\",\"continues\":311}")
                     + " " + !Feedback.sendBody(Feedback.Kind.CRASH, "[Crash] G", "format: 1", "", "a", 0).contains("continues"));
+            // 3DECKER-NX: the game's own files that it did not find: the last such line of the log, each name checked again, and neither it nor the older engine's line in the excerpt
+            java.io.File mf = new java.io.File(logs, "missing.log"); String gf = Feedback.GAME_FILES, sd = "[dm] before the abort: files it asked for that are not there: [save:/Ana.sav]\n";
+            java.nio.file.Files.write(mf.toPath(), ("[nxlaunch] build 1\n" + gf + "romfs:/old.bin\n" + sd + "[dm] [RED] kept\n" + gf + "romfs:/Paks/pak chunk7.ucas | dlc:/a.bin\n[dm] CRASH sig=11\n").getBytes());
+            String mv = Feedback.missingFiles(mf); Map<String, String> mr = new LinkedHashMap<>(); mr.put("game", "G"); mr.put(Feedback.MISSING, mv);
+            System.out.println("missing\t" + Feedback.report(Feedback.Kind.CRASH, 0, mr).replace('\n', '|'));
+            String mx = Feedback.logExcerpt(mf);
+            System.out.println("missinglog\t" + mx.contains("CRASH sig=11") + " " + mx.contains("[RED] kept") + " " + !mx.contains("not found, the newest") + " " + !mx.contains("before the abort") + " " + !mx.contains("Ana"));
+            java.nio.file.Files.write(mf.toPath(), ("[nxlaunch] build 1\n" + gf + "/storage/emulated/0/Ana/x.pak | save:/Ana.sav | sdcard:/Ana.bin | romfs:/a`b | romfs:/<b> | C:\\Ana\\x.pak | romfs:/" + "a".repeat(88) + " | romfs:/"
+                    + "a".repeat(89) + " | romfs:/1 | romfs:/2 | romfs:/3 | dlc:/4 | romfs:/5\n").getBytes());
+            System.out.println("missingbad\t" + Feedback.missingFiles(mf)); mr.put(Feedback.MISSING, "save:/Ana.sav | /storage/emulated/0/Ana");
+            System.out.println("missingrep\t" + Feedback.report(Feedback.Kind.CRASH, 0, mr).contains("Ana"));
+            java.nio.file.Files.write(mf.toPath(), ("[nxlaunch] build 1\n[dm] guest: " + gf + "romfs:/a\n" + sd).getBytes());
+            System.out.println("missingnone\t" + Feedback.missingFiles(mf) + " " + Feedback.missingFiles(null)); mf.delete();
         } catch (java.io.IOException | java.text.ParseException e) { throw new RuntimeException(e); }
     }
 }

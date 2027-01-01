@@ -5290,6 +5290,26 @@
    ]
   },
   {
+   "id": "2.1.3-reporte-archivo-que-falta",
+   "version": "2.1.3",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los reportes dicen qué archivo del juego falta. Cuando un juego pide un archivo suyo que no está y se cierra o muestra un error, el reporte lleva el nombre, 5 como máximo. Son nombres de dentro del juego, nunca carpetas ni archivos de tu teléfono, y los ves antes de enviar. En prueba.",
+    "pt": "Os relatórios dizem qual arquivo do jogo está faltando. Quando um jogo pede um arquivo dele que não existe e fecha ou mostra um erro, o relatório leva o nome, 5 no máximo. São nomes de dentro do jogo, nunca pastas nem arquivos do seu celular, e você os vê antes de enviar. Em teste.",
+    "en": "Reports say which file of the game is missing. When a game asks for one of its own files that is not there and closes or shows an error, the report carries the name, 5 at most. They are names inside the game, never folders or files of your phone, and you see them before sending. Being tested."
+   },
+   "area": "app",
+   "reports": [
+    3126
+   ]
+  },
+  {
    "id": "2.1.3-preparar-descomprime-optimizado",
    "version": "2.1.3",
    "date": "-",

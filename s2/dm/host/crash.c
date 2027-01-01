@@ -311,6 +311,7 @@ static void crash_gpu_state(void) {
     say();
     atomic_store(&g_gpu_state_in, 0); pthread_sigmask(SIG_SETMASK, &was, 0);
 }
+__attribute__((weak)) void fs_missing_crash(void) {}   // 3DECKER-NX: hle_fs.c: the game's own files it asked for last and did not get; absent in the unit tests
 static void on_crash(int sig, siginfo_t *si, void *uc_) {
     if ((sig == SIGSEGV || sig == SIGBUS) && atomic_load(&g_gpu_state_in) == (uintptr_t)pthread_self()) siglongjmp(g_gpu_state_jb, 1);   // 3DECKER-NX: before the fault hooks, which take locks
     ucontext_t *uc = uc_;
@@ -392,6 +393,7 @@ static void on_crash(int sig, siginfo_t *si, void *uc_) {
     for (int i = 0; ftrylockfile(stderr); i++) {
         if (i < 100) { usleep(10000); continue; }
         crash_line("[dm] CRASH", sig, uc, "stderr held for 1 s, no dump");
+        fs_missing_crash();   // 3DECKER-NX: write() only
         crash_abort_note(sig);   // (write() only, as the line above)
         crash_gpu_state();
         _exit(128 + sig);
@@ -399,6 +401,7 @@ static void on_crash(int sig, siginfo_t *si, void *uc_) {
     crash_line("[dm] crash first", sig, uc, "the full report follows");   // 3DECKER-NX: before anything that can fault again (dladdr, the stdio report), so a log always has it;
     // its own prefix, not "[dm] CRASH": the log digests (LogDigest.java, log_digest.py) read and count the first CRASH line, which is the full one
     funlockfile(stderr);
+    fs_missing_crash();   // 3DECKER-NX: write() only
     fprintf(stderr, "[dm] CRASH sig=%d", sig);
     off("addr", (uint64_t)si->si_addr); off("pc", PLAT_UC_PC(uc)); off("lr", PLAT_UC_LR(uc));
     fprintf(stderr, " sp=%#llx\n", (unsigned long long)PLAT_UC_SP(uc));

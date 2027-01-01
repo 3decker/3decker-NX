@@ -84,6 +84,14 @@ class Reports(unittest.TestCase):
         self.assertEqual(out['logkinds'], ' '.join(['true'] * 7))   # Feedback.logKinds: a kind taken out stays on the phone, the others go
         self.assertEqual(out['logspam'], ' '.join(['true'] * 11))   # a repeated block of six (report #65) as one copy and a count; the useful lines kept
 
+    def test_the_games_own_missing_files(self):
+        """3DECKER-NX: the names of the game's own files that it did not find (the host's line, fs_missing.h), in a line of their own; nothing else with them, even from a changed log"""
+        out = dict(self.run_java())
+        self.assertTrue(out['missing'].endswith('|missing_files: romfs:/Paks/pak chunk7.ucas | dlc:/a.bin'), out['missing'])
+        self.assertEqual(out['missinglog'], ' '.join(['true'] * 5))
+        self.assertEqual(out['missingbad'], f"romfs:/{'a' * 88} | romfs:/1 | romfs:/2 | romfs:/3 | dlc:/4")
+        self.assertEqual((out['missingrep'], out['missingnone']), ('false', 'null null'))
+
     def test_continues_an_earlier_report(self):
         """A report may continue an earlier one: its number typed as 311 or #311 (0: none typed, -1: not a number), sent as "continues" only when there is one"""
         out = dict(self.run_java())

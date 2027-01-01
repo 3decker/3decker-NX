@@ -1448,6 +1448,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             // (hle_cheats.c reads a single flat folder by build ID); a "code" mod's exefs/exefs_patches never reach this process at all.
             String modOverlay = dev.peanuts.mods.ModRuntime.romfsOverlayEnv(this, modHome, id, sceneOverlay, packDir);   // PEANUTS: mods beside the game; packDir: a code mod's files only with its build
             if (modOverlay != null) env.add(modOverlay);
+            String noNames = dev.peanuts.mods.ModRuntime.missingFilesEnv(modHome, id, packDir);   // 3DECKER-NX
+            if (noNames != null) env.add(noNames);
             if (dev.peanuts.build.RuntimeShaderMap.PLAY.contains(id) && dev.peanuts.build.RuntimeShaderMap.newerSaved(   // 3DECKER-NX: what the last run saved is not in the pack yet
                     dev.peanuts.build.RuntimeShaderMap.playDir(getExternalFilesDir(null), id), new File(packDir, "shaders/v-" + BuildConfig.NX_DMSH_VK_CHAIN + "/dmsh_vk.lib")))
                 android.widget.Toast.makeText(this, dev.peanuts.ui.Lang.any(this, "Missing parts of the picture were saved while you played. Prepare the game again to see them."), android.widget.Toast.LENGTH_LONG).show();

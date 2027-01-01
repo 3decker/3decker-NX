@@ -219,6 +219,8 @@ final class FeedbackFlow {
     /** Step 3, the kind's first question with answers to tap (ReportHints; Skip leaves it out), then every line that will be sent. id: the Switch game, null for another
      *  console's; f, every fact; name, the game's name in the title */
     private static void show(Activity a, String id, String name, Feedback.Kind k, int rating, Map<String, String> f, java.io.File log) {
+        String missed = withLog(k) ? Feedback.missingFiles(log) : null;   // 3DECKER-NX: the game's own files it did not find (Mortal Kombat 1, report #3126)
+        if (missed != null) f.put(Feedback.MISSING, missed);
         if (triedFirst(a, id, name, k, f, () -> questions(a, id, name, k, rating, f, log))) return;
         questions(a, id, name, k, rating, f, log);
     }
@@ -350,7 +352,8 @@ final class FeedbackFlow {
         }
         lines.setTypeface(android.graphics.Typeface.MONOSPACE);
         lines.setTextIsSelectable(true);
-        android.widget.TextView none = Ui.small(a, t(a, "No file names, folders or accounts are in it."));
+        boolean missed = f.containsKey(Feedback.MISSING);
+        android.widget.TextView none = Ui.small(a, missed ? t(a, MISSING_NOTE) + "\n" + t(a, MISSING_NONE) : t(a, "No file names, folders or accounts are in it."));
         android.widget.TextView stutter = f.containsKey("stutter_count") ? Ui.small(a, t(a, STUTTER_NOTE)) : null;
         if (auto) fold(a, box, "See everything that is sent", stutter != null ? new View[] {lines, stutter, none} : new View[] {lines, none}); else { box.group(lines); if (stutter != null) box.under(stutter); box.under(none); }
         android.app.AlertDialog[] self = {null};
@@ -616,6 +619,10 @@ final class FeedbackFlow {
 
     /** What the report's stutter_* lines are (LongFrames.Sum.facts), under them */
     static final String STUTTER_NOTE = "The stutter_ lines say how the game stuttered after its first minute: how many long frames, the longest one (ms), the seconds lost, and how much of that came from preparing graphics (shaders), textures, the graphics chip (gpu), files, the processor (cpu) or an unknown cause, in percent.";
+
+    /** 3DECKER-NX: what the report's missing_files line is (Feedback.missingFiles), under it */
+    static final String MISSING_NOTE = "The missing_files line has the names of the game's own files that it asked for and did not find, 5 at most.";
+    static final String MISSING_NONE = "No other file names are in it, and no folders of your phone or accounts.";
 
     /** PowerManager's thermal status in words, with its number */
     static String thermal(String n) {

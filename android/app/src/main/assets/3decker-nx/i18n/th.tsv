@@ -6035,6 +6035,8 @@ Most of the stutters came from the graphics chip: it had too much to draw. A low
 Most of the stutters came from reading the game's files.	กระตุกส่วนใหญ่มาจากการอ่านไฟล์ของเกม
 Most of the stutters came from the processor: it had too much to do.	กระตุกส่วนใหญ่มาจากโปรเซสเซอร์: มีงานมากเกินไป
 The stutter_ lines say how the game stuttered after its first minute: how many long frames, the longest one (ms), the seconds lost, and how much of that came from preparing graphics (shaders), textures, the graphics chip (gpu), files, the processor (cpu) or an unknown cause, in percent.	บรรทัด stutter_ บอกว่าเกมกระตุกอย่างไรหลังนาทีแรก: มีเฟรมยาวกี่เฟรม เฟรมที่ยาวสุด (ms) วินาทีที่เสียไป และเท่าไรมาจากการเตรียมกราฟิก (เชเดอร์) เท็กซ์เจอร์ ชิปกราฟิก (gpu) ไฟล์ โปรเซสเซอร์ (cpu) หรือสาเหตุที่ไม่ทราบ เป็นเปอร์เซ็นต์
+The missing_files line has the names of the game's own files that it asked for and did not find, 5 at most.	บรรทัด missing_files มีชื่อไฟล์ของตัวเกมเองที่เกมเรียกหาแต่ไม่พบ สูงสุด 5 ชื่อ
+No other file names are in it, and no folders of your phone or accounts.	ไม่มีชื่อไฟล์อื่น โฟลเดอร์ในโทรศัพท์ของคุณ หรือบัญชีอยู่ในนั้น
 # The save folder of a game of a collection (Folders.question, SavePick)
 You picked a save folder for {}, but the app kept playing the save in another folder. That is corrected now, so choose which save plays.	คุณเลือกโฟลเดอร์เซฟสำหรับ {} แต่แอปยังเล่นเซฟในโฟลเดอร์อื่น ตอนนี้แก้แล้ว เลือกว่าจะเล่นเซฟไหน
 The folder you picked for {} holds a save, and so does the one the game plays now. Choose which save plays.	โฟลเดอร์ที่เลือกสำหรับ {} มีเซฟ และอันที่เกมเล่นอยู่ก็มี เลือกว่าจะเล่นเซฟไหน

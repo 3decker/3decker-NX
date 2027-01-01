@@ -5,12 +5,14 @@
 #include "arm32_hooks.h"
 #include "front.h"
 
+__attribute__((weak)) void fs_missing_error(void) {}   // hle_fs.c
 __attribute__((weak)) int front_message(const char *title, const char *text) { (void)title; (void)text; return -1; }
 
 static void err_show(const char *title, const char *text) {
     static pthread_mutex_t one = PTHREAD_MUTEX_INITIALIZER;   // one dialog at a time
     const char *keys = getenv("DM_KEYS"), *unattended = getenv("DM_UNATTENDED");
     LOG("game shows an error: %s%s%s", title, *text ? ": " : "", text);
+    fs_missing_error();   // 3DECKER-NX: its own files it did not get, if any
     const char *test = getenv("DM_TEST_WINDOW");   // (window_test.c comes through the live control, with somebody there to look)
     if (!(test && *test) && ((keys && *keys) || (unattended && !strcmp(unattended, "1")))) return;
     dm_thread_native_wait(1);
