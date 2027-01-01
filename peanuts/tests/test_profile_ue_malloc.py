@@ -23,7 +23,7 @@ GRADLE = ROOT / 'android/app/build.gradle'
 BATMAN, BATMAN_MAIN = '0100ACD0163D0000', 'feae83dc9e9fb34c77d0a62f1fa9ae9f'
 # hle_uemalloc.c's k_ue row before the move: layout UE3, object, vtable, cut, the instruction the cut leaves
 OLD_K_UE = ('UE3', 0x51818c0, 0x329a408, 0x192ec14, 0x140004a4)
-LAYOUTS = ('UE5', 'UE4_27', 'UE5_6', 'UE3', 'UE4_20')   # ue_malloc_row.h's enum order
+LAYOUTS = ('UE5', 'UE4_27', 'UE5_6', 'UE3', 'UE4_20', 'UE3_ANSI')   # ue_malloc_row.h's enum order
 
 
 def ue_malloc_of(gid):
@@ -64,10 +64,10 @@ def parse_c(cases):
 
 
 class Environment(unittest.TestCase):
-    def test_only_batman_gets_a_line(self):
+    def test_only_these_get_a_line(self):
         got = {g: ue_malloc_of(g) for g in games()}
         self.assertGreaterEqual(len(got), 218)
-        self.assertEqual(sorted(g for g, v in got.items() if v), [BATMAN], 'every other profile: no DM_UE_MALLOC, nothing changes for it')
+        self.assertEqual(sorted(g for g, v in got.items() if v), sorted([BATMAN, '01008D4007A1E000', '0100DE70085E8000']), 'every other profile: no DM_UE_MALLOC, nothing changes for it')
 
     @unittest.skipUnless(shutil.which('cc'), 'needs a C compiler')
     def test_batman_parses_to_the_old_compiled_row(self):

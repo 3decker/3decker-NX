@@ -45,6 +45,10 @@ static const struct { int name, nslot, malloc_, try_malloc, realloc_, try_reallo
     [UE4_27] = { 19, 21, 3, 4, 5, 6, 7, 8, 9, { 10, 11, 12, 16 } },
     [UE5_6] = { 26, 32, 6, 7, 8, 9, 10, 13, 14, { 15, 16, 17, 18, 19, 23 } },   // Trim, the four TLS cache calls, DumpAllocatorStats
     [UE3] = { -1, 25, 4, 0, 5, 0, 6, 3, 20, { 13, 21, 22 }, true },   // the TLS cache flush and setup, Trim
+    // 3DECKER-NX: Unreal Engine 3's FMallocAnsi (Outlast, Outlast 2), from Polar (hidayat077, MIT): 0 Exec, 1 QuantizeSize, 2 Malloc, 3 Realloc, 4 Free, 14 GetAllocationSize, 32-bit sizes.
+    // Every other slot stays the guest's, Exec above all: a host function that returns nothing there leaves the object in x0, which reads as TRUE, and the engine takes every
+    // console and input command as done (Polar 53ea1b919)
+    [UE3_ANSI] = { -1, 25, 2, 0, 3, 0, 4, 1, 14, { 0 }, true },
     [UE4_20] = { 17, 19, 3, 0, 4, 0, 5, 6, 7, { 8, 9, 10, 14 } },   // PEANUTS(upstream-candidate): Trim, the two TLS cache calls, DumpAllocatorStats; no TryMalloc / TryRealloc
 };
 _Static_assert(sizeof k_lay / sizeof k_lay[0] == UE_NLAYOUT, "ue_malloc_row.h names every slot layout");   // PEANUTS
@@ -236,8 +240,15 @@ static int row_install(const module_t *m) {
     const char *why = uem_check(&r, (unsigned)k_lay[r.layout].nslot, m->text_end, m->ro_off, m->data_off, m->size);
     if (why) { LOG("[RED] main %.8s: the profile's ue_malloc row does not fit main (%s): %s", m->build_id, why, then); return 0; }
     if (*(uint32_t *)(b + r.cut) != r.cut_insn) { LOG("[RED] main %.8s: main is rewritten without the allocator cut at main+%#llx (its patches.tsv): %s", m->build_id, (unsigned long long)r.cut, then); return 0; }
+    // 3DECKER-NX: an object made at run time (UE3_ANSI): the cut left it without a vtable, and the gate on the store of GMalloc puts the host's in
+    if (!r.obj && !gate_obs_present(OBS_UE_MALLOC)) { LOG("[RED] main %.8s: the profile's ue_malloc row needs the gate on GMalloc's store and main has none: the allocator has no vtable", m->build_id); return 0; }
     static char what[64]; snprintf(what, sizeof what, "main %.8s", m->build_id);
     fill(b + r.vtable, r.layout, what);
+    if (!r.obj) {
+        gate_obs_set(OBS_UE_MALLOC, obj_made);
+        LOG("%s: Unreal's allocator (vtable main+%#llx, layout %s, the profile's ue_malloc row) will run on a host malloc zone, from the gate on GMalloc's store", what, (unsigned long long)r.vtable, uem_layout_name[r.layout]);
+        return 1;
+    }
     *(void **)(b + r.obj) = g_vt; atomic_store(&g_taken, 1);
     LOG("%s: Unreal's allocator (main+%#llx, layout %s, the profile's ue_malloc row) runs on a host malloc zone", what, (unsigned long long)r.obj, uem_layout_name[r.layout]);
     return 1;

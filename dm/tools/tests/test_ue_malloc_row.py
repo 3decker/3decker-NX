@@ -28,6 +28,11 @@ int main(void) {
     assert(uem_parse(C ",UE5,0x10,0x20,0x30,0xd503201f;" B ",UE4_20,0x18,0x28,0x34,0x1", B, &r) == 1 && r.layout == UE4_20 && r.obj == 0x18 && r.cut_insn == 1);
     assert(uem_parse(C ",UE5_6,0x10,0x20,0x30,0xd503201f", C, &r) == 1 && r.layout == UE5_6);
     assert(uem_parse(C ",UE4_27,0x10,0x20,0x30,0xd503201f", C, &r) == 1 && r.layout == UE4_27);
+    // UE3_ANSI: the object is made at run time, so the row says 0; an address there, or 0 in any other layout, does not fit main
+    assert(uem_parse(C ",UE3_ANSI,0x0,0x1000,0xffc,0xd503201f", C, &r) == 1 && r.layout == UE3_ANSI && !r.obj && !uem_check(&r, 25, 0x1000, 0x1000, 0x2000, 0x3000));
+    r.obj = 0x2000; assert(uem_check(&r, 25, 0x1000, 0x1000, 0x2000, 0x3000));
+    r.obj = 0; r.layout = UE3; assert(uem_check(&r, 25, 0x1000, 0x1000, 0x2000, 0x3000));
+    r.layout = UE3_ANSI; r.vtable = 0xff8; assert(uem_check(&r, 25, 0x1000, 0x1000, 0x2000, 0x3000));
     // malformed: -1 whichever build asks
     static const char *bad[] = {
         B ",UE3,0x51818c0,0x329a408,0x192ec14",                       // a field short

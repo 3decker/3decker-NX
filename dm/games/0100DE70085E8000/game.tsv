@@ -33,6 +33,11 @@ mem_alias	0x20000000
 mem_stack	0x10000000
 app_pool	0xCD500000
 sys_resource	0x1000000
+# 3DECKER-NX: the Switch's 64 GB alias region. nninitStartup asks StandardAllocator for 3.14 GB of addresses, and the SDK (4.4.1) takes the first 1 GB of the region for itself: nothing
+# fitted in the 512 MB above and the game stopped at start (report 7681, Outlast 2). Polar, this profile's source, gives every game 64 GB on Android. Not run on a phone here
+address_space	39
+# Unreal Engine 3's allocator, which patches.tsv cuts, on the host's heap: the object is made at run time (0x0) and comes at the gate on GMalloc's store. From Polar (hidayat077, MIT)
+ue_malloc	f18acda7a11cb2875beda73d69d915a1	UE3_ANSI	0x0	0x34cbda0	0xf66368	0xd503201f
 
 # ---- Aspect ratio ----
 # Game settings > Aspect ratio (dm/games/README.md "Aspect ratio without a variant"): a picture shape wider

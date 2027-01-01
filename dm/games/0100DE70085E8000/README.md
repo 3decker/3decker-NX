@@ -4,6 +4,12 @@
 
 Base game 1.0.0 (NCM `v0`), SDK 4.4.1, NVN, Red Barrels' Unreal Engine 3 with Wwise. The profile was made from a survey of the user's own `.nup`, read in place (no unpack/extraction of the RomFS; only the ExeFS modules, `control.nacp` and the RomFS `.nro` files were copied out, small). Android bring-up is still open: the game now reaches its frame loop in-game at 30 fps (8,038 frames in the 2026-12-09 run, stopped by the user), with rendering faults still open (below).
 
+> **3decker-NX, 2027-01-01, not run on a phone with the game:** three things this profile counted on were not in this app.
+> (1) Address space: SDK 4.4.1 takes the first 1 GB of the alias region for itself, so nothing fitted in `mem_alias` 512 MB and the game stopped at start (report 7681). Polar gives every game 64 GB on Android; here
+> the `address_space 39` row does. That the NPDM declares a 39-bit address space is inferred from that, not read from the game. (2) The allocator: `patches.tsv` cuts the game's own, and the host code that
+> puts its own in at the gate had not come with the profile; it is now the layout `UE3_ANSI` and the `ue_malloc` row. (3) The alignment trap at `sdk+0x81d14` is turned into a return as the game loads
+> (`dm/host/sdk_word.h`), not in `sdk_patches.tsv`, which would make players prepare the game again. Checked with a made-up program (`peanuts/tests/test_outlast.py`). The picture faults in Open are as they were.
+
 ## What the dump holds
 
 - One `base` package with ExeFS, RomFS and control data, no updates or add-ons in the `.nup`. Its meta block and `control.nacp` agree: title `Outlast 2`, publisher Red Barrels, display version 1.0.0, languages en-US, en-GB, ja, fr, de, es-419, es, it, fr-CA, pt, ru, zh-Hans.

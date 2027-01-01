@@ -6,6 +6,12 @@
 
 Base game 1.0.1 (NCM version `v65536`), SDK 4.4.1, NVN, Red Barrels' Unreal Engine 3 (package version `0x364` = 864) with Wwise. The profile was made from a survey of the user's own `.nup` (read in place, no extraction). On Android (Turnip on Adreno 650) the game now boots to its frame loop at 30 fps with audio and a picture; the remaining faults below are marked open.
 
+> **3decker-NX, 2027-01-01, not run on a phone with the game:** three things this profile counted on were not in this app.
+> (1) Address space: SDK 4.4.1 takes the first 1 GB of the alias region for itself, so nothing fitted in `mem_alias` 512 MB and the game stopped at start (report 7681, Outlast 2; this game has the same values). Polar gives every game 64 GB on Android; here
+> the `address_space 39` row does. That the NPDM declares a 39-bit address space is inferred from that, not read from the game. (2) The allocator: `patches.tsv` cuts the game's own, and the host code that
+> puts its own in at the gate had not come with the profile; it is now the layout `UE3_ANSI` and the `ue_malloc` row. (3) The alignment trap at `sdk+0x81d14` is turned into a return as the game loads
+> (`dm/host/sdk_word.h`), not in `sdk_patches.tsv`, which would make players prepare the game again. Checked with a made-up program (`peanuts/tests/test_outlast.py`). The picture faults in Open are as they were.
+
 ## What the dump holds
 
 - One `base` package with ExeFS and RomFS. The `.nup` carries the game's meta block (title `Outlast`, publisher Red Barrels, version 1.0.1). The ExeFS has no `control.nacp`, so the display version comes from the meta block.

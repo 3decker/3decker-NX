@@ -979,6 +979,14 @@ static void option_apply_patches(module_t *m) {
     plat_icache_invalidate(m->base, m->text_end);
     LOG("%s: selected option code patches: %d words", m->name, n);
 }
+// 3DECKER-NX: an sdk word of a prepared game (sdk_word.h), before the code is made read-only; the pack's files stay as they are
+#include "sdk_word.h"
+static void sdk_word_install(module_t *m) {
+    if (strcmp(m->name, "sdk") || m->nro) return;
+    int n = sdk_word_apply(DM_GAME_PROGRAM_ID, m->build_id, m->base, m->text_end);
+    if (n < 0) { LOG("[RED] sdk %.8s: the word to change is not the one expected: left as it is", m->build_id); return; }
+    if (n) { plat_icache_invalidate(m->base, m->text_end); LOG("sdk %.8s: %d code word(s) changed at load (sdk_word.h)", m->build_id, n); }
+}
 static uint64_t fpslocker_reserve(module_t *m,uint64_t size) {
     if (strcmp(m->name,"main")) return size;
     // arena_reserve sizes the same allocation before map_image consumes it.
@@ -1076,7 +1084,7 @@ static void map_image(module_t *m, const char *dir) {
         if (a == MAP_FAILED) die("%s mmap %#llx", m->name, (unsigned long long)(pre + m->size));
         m->base = a + pre;
         memcpy(m->base, raw, fl); memcpy(a, raw + fl, sz - bl - fl); if (bl) memcpy(m->base + m->back_off, raw + sz - bl, bl);
-        free(raw); install_key_page(m); window_apply(m); fiber_pac_apply(m); pac_patch_text(m); option_apply_patches(m); fpslocker_apply_plan(m);
+        free(raw); install_key_page(m); window_apply(m); fiber_pac_apply(m); pac_patch_text(m); option_apply_patches(m); sdk_word_install(m); fpslocker_apply_plan(m);
         if (bl && mprotect(m->base + m->back_off, bl, PROT_READ | PROT_EXEC)) die("%s mprotect back patch", m->name);
         seal_text(m);
         if (mprotect(a, m->patch_len, PROT_READ | PROT_EXEC)) die("%s mprotect patch", m->name);
@@ -1087,7 +1095,7 @@ static void map_image(module_t *m, const char *dir) {
     m->size = fpslocker_reserve(m,(sz + 0x3FFF) & ~0x3FFFull);
     m->base = module_mmap(m->name, m->size, m->nro);   // PEANUTS: module arena (see above)
     if (m->base == MAP_FAILED) die("%s mmap", m->name);
-    memcpy(m->base, raw, sz); free(raw); install_key_page(m); window_apply(m); fiber_pac_apply(m); pac_patch_text(m); option_apply_patches(m); fpslocker_apply_plan(m);
+    memcpy(m->base, raw, sz); free(raw); install_key_page(m); window_apply(m); fiber_pac_apply(m); pac_patch_text(m); option_apply_patches(m); sdk_word_install(m); fpslocker_apply_plan(m);
     seal_text(m);
     uint64_t po = m->patch_off & ~0x3FFFull;
     if (mprotect(m->base + po, m->size - po, PROT_READ | PROT_EXEC)) die("%s mprotect patch", m->name);
