@@ -286,6 +286,8 @@ int nvn_tex_mirror_t2t(const tex_t *s, unsigned sl, unsigned ss, const NVNcopyRe
 // a stage whose code area was not yet in any memory pool then is computed the first time it is asked for. Returns 0 = no such stage
 int prog_key(const prog_t *p, unsigned stage, uint8_t key[8]);
 int mtl_prog_keys_known(const uint8_t (*key)[8], unsigned n);   // the renderer's library has the shaders of all these keys
+int mtl_shader_lacks(const uint8_t key[8]);   // 3DECKER-NX: the renderer's loaded library lacks this key (1), has it (0), or is not loaded yet (-1)
+void nvn_shader_save(const prog_t *p, unsigned st, const uint8_t key[8], int (*read)(uint64_t addr, void *out, size_t n));   // 3DECKER-NX: a missing shader's files for DM_NVN_SHDUMP (hle_nvn.c, nvn_shsave.h)
 int nvn_nms_fix(void);                                     // 3DECKER-NX: DM_NVN_NMS, No Man's Sky's option (hle_nvn.c)
 int nvn_key_no_earlyz(const uint8_t key[8], uint8_t alt[8]);   // 3DECKER-NX: the key the shader has with early_fragment_tests off, for a key made with it on; 0: none
 int prog_key_ready(const prog_t *p, unsigned stage);   // PEANUTS: the key was made at nvnProgramSetShaders (hle_nvn.c)

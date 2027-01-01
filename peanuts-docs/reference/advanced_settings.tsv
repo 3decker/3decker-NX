@@ -248,6 +248,7 @@ DM_NVN_PROG_SHARE	developer	Graphics			text			both
 DM_NVN_REPORT_VALUE_TS	developer	Graphics			text			both						
 DM_NVN_SHDUMP	developer	Diagnostics			text			both						
 DM_NVN_SHDUMP_DIR	developer	Diagnostics			text			both						
+DM_NVN_SHDUMP_MAX	developer	Diagnostics			text			both						
 DM_NVN_SHMAP	internal	Diagnostics			text			both						Mac or iOS only
 DM_NVN_SHOT	developer	Diagnostics			text			both						
 DM_NVN_TEXINFO	developer	Diagnostics			text			both						
@@ -831,6 +832,7 @@ DM_VK_SHLIB	developer	Diagnostics			text			both
 DM_VK_SHLIB_ALL	internal	Diagnostics			text			both						test harness
 DM_VK_SHLIB_CHECK	developer	Diagnostics			text			both						
 DM_VK_SHLIB_MODS	internal	Diagnostics			text			both						set by the launcher
+DM_VK_SHLIB_PLAYED	internal	Diagnostics			text			both						set by the launcher
 DM_VK_SHORT_RANGE	developer	Graphics			text			both						
 DM_VK_SHPOOL_LOG	developer	Diagnostics			text			both						
 DM_VK_SHUFFLE_LDS	developer	Graphics			text		1 (shuffles through workgroup memory) with Turnip, 0 with other drivers	both						

@@ -7359,3 +7359,17 @@ Update all	อัปเดตทั้งหมด
 Updates: {}	อัปเดต: {}
 For the companions you have installed.	สำหรับจอคู่หูที่คุณติดตั้งไว้
 The companion is for another game version, so it was not installed	จอคู่หูนี้สำหรับเกมเวอร์ชันอื่น จึงไม่ได้ติดตั้ง
+{} new graphics were found while you played. Add them? The game does not need to be prepared again.	พบกราฟิกใหม่ {} รายการขณะเล่น เพิ่มเลยไหม ไม่ต้องเตรียมเกมใหม่
+1 new graphic was found while you played. Add it? The game does not need to be prepared again.	พบกราฟิกใหม่ 1 รายการขณะเล่น เพิ่มเลยไหม ไม่ต้องเตรียมเกมใหม่
+Adding graphics	กำลังเพิ่มกราฟิก
+The game stays as it is if this is stopped.	หากหยุด เกมจะยังเหมือนเดิม
+Graphics: {} of {}	กราฟิก: {} จาก {}
+{} graphics were added. They show from the next start.	เพิ่มกราฟิก {} รายการแล้ว จะเห็นเมื่อเปิดเกมครั้งถัดไป
+1 graphic was added. It shows from the next start.	เพิ่มกราฟิก 1 รายการแล้ว จะเห็นเมื่อเปิดเกมครั้งถัดไป
+They could not be added. The game stays as it was.	เพิ่มไม่ได้ เกมยังเหมือนเดิม
+The app is preparing something else. The graphics stay saved.	แอปกำลังเตรียมอย่างอื่นอยู่ กราฟิกยังถูกบันทึกไว้
+Missing graphics	กราฟิกที่ขาดหาย
+Saved while you play, then offered	บันทึกขณะเล่น แล้วเสนอให้เพิ่ม
+Not saved	ไม่บันทึก
+Keeps the graphics the game asks for that its preparation lacks, and offers to add them when you come back. They stay on this phone.	เก็บกราฟิกที่เกมเรียกใช้แต่ไม่มีในข้อมูลที่เตรียมไว้ และเสนอให้เพิ่มเมื่อคุณกลับมา ข้อมูลอยู่ในโทรศัพท์เครื่องนี้เท่านั้น
+Graphics found while playing	กราฟิกที่พบขณะเล่น

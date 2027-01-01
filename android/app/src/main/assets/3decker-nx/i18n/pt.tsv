@@ -7261,3 +7261,17 @@ Update all	Atualizar todos
 Updates: {}	Atualizações: {}
 For the companions you have installed.	Dos complementos que você tem instalados.
 The companion is for another game version, so it was not installed	O complemento é para outra versão do jogo, por isso não foi instalado
+{} new graphics were found while you played. Add them? The game does not need to be prepared again.	Foram encontrados {} gráficos novos enquanto você jogava. Adicioná-los? Não é preciso preparar o jogo de novo.
+1 new graphic was found while you played. Add it? The game does not need to be prepared again.	Foi encontrado 1 gráfico novo enquanto você jogava. Adicioná-lo? Não é preciso preparar o jogo de novo.
+Adding graphics	Adicionando gráficos
+The game stays as it is if this is stopped.	Se você parar, o jogo fica como está.
+Graphics: {} of {}	Gráficos: {} de {}
+{} graphics were added. They show from the next start.	{} gráficos foram adicionados. Eles aparecem na próxima vez que você abrir o jogo.
+1 graphic was added. It shows from the next start.	1 gráfico foi adicionado. Ele aparece na próxima vez que você abrir o jogo.
+They could not be added. The game stays as it was.	Não foi possível adicioná-los. O jogo fica como estava.
+The app is preparing something else. The graphics stay saved.	O app está preparando outra coisa. Os gráficos continuam salvos.
+Missing graphics	Gráficos que faltam
+Saved while you play, then offered	Salvos ao jogar e depois oferecidos
+Not saved	Não são salvos
+Keeps the graphics the game asks for that its preparation lacks, and offers to add them when you come back. They stay on this phone.	Guarda os gráficos que o jogo pede e que faltam na preparação dele, e oferece adicioná-los quando você volta. Eles ficam neste celular.
+Graphics found while playing	Gráficos encontrados ao jogar

@@ -127,6 +127,8 @@ HLE_FORCE("nvnBootstrapLoader", "the NVN graphics API is replaced wholesale with
 #include "nvn_syncrec.h"   // a sync fenced in a command list not submitted yet
 #include "nvn_cmdmem.h"    // command memory added at the last END; records made inside the memory callback
 #include "nvn_progsnap.h"   // a BindProgram record's copy of the program
+#include "nvn_shsave.h"   // 3DECKER-NX: the shaders the library lacks, saved (DM_NVN_SHDUMP)
+#include <sys/statvfs.h>
 #include "nvn_capture.h"   // DM_NVN_CAPTURE hooks
 
 // ---------- Device ----------
@@ -1308,6 +1310,23 @@ int nvn_key_no_earlyz(const uint8_t key[8], uint8_t alt[8]) {
     return ok;
 }
 // 3DECKER-NX end
+// 3DECKER-NX begin: shaders the library lacks, saved while the game runs (nvn_shsave.h)
+static const char *shs_dir(void) {
+    static const char *_Atomic d; static _Atomic int init;
+    if (!atomic_load_explicit(&init, memory_order_acquire)) { const char *e = getenv("DM_NVN_SHDUMP"); atomic_store(&d, e && *e ? e : NULL); atomic_store_explicit(&init, 1, memory_order_release); }
+    return atomic_load_explicit(&d, memory_order_relaxed);
+}
+// Whether the renderer's loaded library lacks the key: 1 lacks it, 0 has it, -1 not loaded yet. Never loads it: a game may make programs before the device is there
+__attribute__((weak)) int mtl_shader_lacks(const uint8_t key[8]) { (void)key; return 0; }
+static nvn_shs_tab g_shs; static pthread_mutex_t g_shs_mu = PTHREAD_MUTEX_INITIALIZER;
+static void shs_note(const NVNshaderData *sd, int mapped, const uint8_t key[8], const uint8_t *alt, uint32_t nctl, int nvn2) {   // the key was made: its section is readable now
+    if (!mtl_shader_lacks(key) || (alt && !mtl_shader_lacks(alt))) return;
+    pthread_mutex_lock(&g_shs_mu); int want = g_shs.n < NVN_SHS_KEPT && !nvn_shs_has(&g_shs, key); pthread_mutex_unlock(&g_shs_mu);
+    uint8_t c[0x880]; uint32_t n = nvn2 ? 0xd8 : nctl;
+    if (!want || !host_copy(mapped, c, sd->control, n)) return;
+    pthread_mutex_lock(&g_shs_mu); nvn_shs_keep(&g_shs, key, c, n); pthread_mutex_unlock(&g_shs_mu);
+}
+// 3DECKER-NX end
 static int keys_hash(const NVNshaderData *sd, int mapped, uint8_t out[8]) {
     uint32_t ncode = 0, nctl; void *mb; uint64_t mo;
     if (!sd->control) return 0;
@@ -1333,12 +1352,50 @@ static int keys_hash(const NVNshaderData *sd, int mapped, uint8_t out[8]) {
     }
     if (code) plat_sha256_update(&hc, (const void *)(uintptr_t)sd->data, ncode);
     plat_sha256_final(md, &hc); memcpy(out, md, 8);
+    const uint8_t *alt = NULL;   // 3DECKER-NX
     if (nvn_nms_fix() && !nvn2_ctl(ctl) && nctl > 0x718 && ctl[0x718]) {   // 3DECKER-NX: the key of the same shader with the flag off (above)
         ctl[0x718] = 0; plat_sha256_init(&hc); plat_sha256_update(&hc, ctl, nctl);
         if (code) plat_sha256_update(&hc, (const void *)(uintptr_t)sd->data, ncode);
-        plat_sha256_final(md, &hc); ez_put(out, md);
+        plat_sha256_final(md, &hc); ez_put(out, md); alt = md;
     }
+    if (shs_dir()) shs_note(sd, mapped, out, alt, nctl, nvn2_ctl(ctl));   // 3DECKER-NX
     return 1;
+}
+// 3DECKER-NX: a stage whose draws are skipped because the library lacks its shader (vka_prog_shaders, once a program): its control section, kept when the key was made or read again now, and its
+// code go to DM_NVN_SHDUMP's folder when together they still give the key. DM_NVN_SHDUMP_MAX=<n>: at most n shaders and 32 MiB there, and nothing with less than 512 MiB free. read: the
+// replay's reader of guest memory
+void nvn_shader_save(const prog_t *p, unsigned st, const uint8_t key[8], int (*read)(uint64_t addr, void *out, size_t n)) {
+    const char *dir = shs_dir(); if (!dir || st >= p->nstage || st >= 6) return;
+    static pthread_mutex_t mu = PTHREAD_MUTEX_INITIALIZER; static nvn_shs_use use; static int state; static unsigned max, done;   // state: 0 not looked at, 1 open, -1 closed (full, or no room)
+    uint8_t ctl[0x880]; uint32_t n = 0, nctl, ncode;
+    pthread_mutex_lock(&g_shs_mu); const nvn_shs_ent *e = &g_shs.e[nvn_shs_slot(&g_shs, key)]; if (e->ctl) { n = e->n; memcpy(ctl, e->ctl, n); } pthread_mutex_unlock(&g_shs_mu);
+    if (!n) {   // not kept (the library was not loaded then, or the table was full): what is there now
+        uint64_t c = (uint64_t)(uintptr_t)p->sd[st].control;
+        if (!c || plat_mem_read(c, ctl, NVN2_KEY_CTL) || plat_mem_read(c, ctl, nvn2_ctl(ctl) ? 0xd8 : 0x708)) return;
+        nvn_ctl_lens(ctl, &nctl, &ncode); n = nvn2_ctl(ctl) ? 0xd8 : nctl;
+        if (plat_mem_read(c, ctl, n)) return;
+    }
+    nvn_ctl_lens(ctl, &nctl, &ncode);
+    if (!p->sd[st].data || !ncode || ncode >= (1u << 24)) return;
+    pthread_mutex_lock(&mu);
+    if (!state) {
+        const char *m = getenv("DM_NVN_SHDUMP_MAX"); max = m ? (unsigned)atoi(m) : 0; state = 1; mkdir(dir, 0777); use = nvn_shs_usage(dir);
+        struct statvfs v; if (max && !statvfs(dir, &v) && (uint64_t)v.f_bavail * v.f_frsize < 512ull << 20) { state = -1; LOG("[nvn] shaders of this game are not saved: too little free storage"); }
+    }
+    if (state > 0 && !nvn_shs_room(&use, max, (uint64_t)n + ncode)) { state = -1; LOG("[nvn] no more shaders of this game are saved: the folder has %u", use.files); }
+    void *code = state > 0 ? malloc(ncode) : NULL;
+    if (code && read(p->sd[st].data, code, ncode)) {
+        uint8_t k[0x880], md[32]; memcpy(k, ctl, n); plat_sha256_t hc; plat_sha256_init(&hc);   // as keys_hash: other bytes than the key's are another shader
+        if (nvn2_ctl(k)) memset(k + 0x30, 0, 4);
+        else if (DM_GAME_SHADER_KEY_SKIP_LEN && DM_GAME_SHADER_KEY_SKIP_OFF + DM_GAME_SHADER_KEY_SKIP_LEN <= nctl) memset(k + DM_GAME_SHADER_KEY_SKIP_OFF, 0, DM_GAME_SHADER_KEY_SKIP_LEN);
+        plat_sha256_update(&hc, k, nctl); plat_sha256_update(&hc, code, ncode); plat_sha256_final(md, &hc);
+        if (!memcmp(md, key, 8) && nvn_shs_write(dir, key, ctl, n, code, ncode) == 1) {
+            use.files++; use.bytes += (uint64_t)n + ncode;
+            if (!done++) LOG("[nvn] a shader that this game lacks was saved on this phone (said once)");
+        }
+    }
+    free(code);
+    pthread_mutex_unlock(&mu);
 }
 // PEANUTS: the Android replay notes what a shader's control section says it captures by transform feedback (vka_tf.c), where the shader's key is made: the section
 // is only guaranteed valid during SetShaders
@@ -1394,7 +1451,6 @@ NVN(nvnProgramSetShaders, NVNboolean, NVNprogram *p, int n, const NVNshaderData 
     if (n < 0 || n > 6) { LOG("[RED] ProgramSetShaders stage count %d", n); return 0; }
     mtl_prog_release(o); pk_drop(o); o->nstage = n; memcpy(o->sd, sd, n * sizeof *sd); o->serial = nvn_new_serial();   // PEANUTS(upstream-candidate): (the old serial's keys go as the replay's entry does)
     // The keys are computed here (see prog_key in nvn_obj.h): the control section is only guaranteed valid during this call; the code area lives in a memory pool and stays valid while the program is in use
-    static int dump = -1; if (dump < 0) dump = getenv("DM_NVN_SHDUMP") != NULL;
     static const char *trace; static int trace_init;
     if (!trace_init) { trace = getenv("DM_NVN_PROGTRACE"); trace_init = 1; }
     prog_keys_t *k = pk_get(o, 1);
@@ -1409,9 +1465,6 @@ NVN(nvnProgramSetShaders, NVNboolean, NVNprogram *p, int n, const NVNshaderData 
                 dm_backtrace((uint64_t)__builtin_frame_address(0));
             }
         }
-        // DM_NVN_SHDUMP (debugging): keep a copy of the control section so the replay layer can save shaders missing from the map (never freed)
-        // (an NVN2 section is 0xd8 bytes: only those are read, the rest of the copy is zero; a Maxwell one is 0x880 or more)
-        if (dump && sd[i].control) { void *c = calloc(1, 0x880); if (c) { memcpy(c, sd[i].control, nvn2_ctl(sd[i].control) ? 0xd8 : 0x880); o->sd[i].control = c; } }
     }
     OLOG("ProgramSetShaders %p n=%d data0=%#llx", (void *)p, n, n ? (unsigned long long)sd[0].data : 0ull);
     mtl_prog_prefetch(o);   // its libraries load in the background now, not at its first draw

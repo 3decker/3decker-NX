@@ -7359,3 +7359,17 @@ Update all	모두 업데이트
 Updates: {}	업데이트: {}
 For the companions you have installed.	설치한 컴패니언의 업데이트예요.
 The companion is for another game version, so it was not installed	컴패니언이 다른 게임 버전용이라 설치하지 않았어요
+{} new graphics were found while you played. Add them? The game does not need to be prepared again.	플레이 중 새 그래픽 {}개를 찾았습니다. 추가할까요? 게임을 다시 준비할 필요는 없습니다.
+1 new graphic was found while you played. Add it? The game does not need to be prepared again.	플레이 중 새 그래픽 1개를 찾았습니다. 추가할까요? 게임을 다시 준비할 필요는 없습니다.
+Adding graphics	그래픽 추가 중
+The game stays as it is if this is stopped.	중지해도 게임은 그대로 유지됩니다.
+Graphics: {} of {}	그래픽: {} / {}
+{} graphics were added. They show from the next start.	그래픽 {}개를 추가했습니다. 다음에 시작할 때부터 보입니다.
+1 graphic was added. It shows from the next start.	그래픽 1개를 추가했습니다. 다음에 시작할 때부터 보입니다.
+They could not be added. The game stays as it was.	추가하지 못했습니다. 게임은 그대로입니다.
+The app is preparing something else. The graphics stay saved.	앱이 다른 작업을 준비하고 있습니다. 그래픽은 저장된 상태로 유지됩니다.
+Missing graphics	누락된 그래픽
+Saved while you play, then offered	플레이 중 저장한 뒤 추가를 제안
+Not saved	저장 안 함
+Keeps the graphics the game asks for that its preparation lacks, and offers to add them when you come back. They stay on this phone.	게임이 요청하지만 준비된 데이터에 없는 그래픽을 보관하고, 돌아왔을 때 추가할지 묻습니다. 이 휴대전화에만 남습니다.
+Graphics found while playing	플레이 중 찾은 그래픽

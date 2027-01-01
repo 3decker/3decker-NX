@@ -7356,3 +7356,17 @@ Update all	تحديث الكل
 Updates: {}	التحديثات: {}
 For the companions you have installed.	للشاشات المرافقة المثبتة لديك.
 The companion is for another game version, so it was not installed	الشاشة المرافقة لإصدار آخر من اللعبة، لذلك لم تُثبت
+{} new graphics were found while you played. Add them? The game does not need to be prepared again.	عُثر على {} من الرسومات الجديدة أثناء اللعب. هل تريد إضافتها؟ لا حاجة إلى تحضير اللعبة مجددًا.
+1 new graphic was found while you played. Add it? The game does not need to be prepared again.	عُثر على رسم جديد واحد أثناء اللعب. هل تريد إضافته؟ لا حاجة إلى تحضير اللعبة مجددًا.
+Adding graphics	جارٍ إضافة الرسومات
+The game stays as it is if this is stopped.	إذا أوقفت هذا فستبقى اللعبة كما هي.
+Graphics: {} of {}	الرسومات: {} من {}
+{} graphics were added. They show from the next start.	أُضيف {} من الرسومات. ستظهر عند تشغيل اللعبة في المرة القادمة.
+1 graphic was added. It shows from the next start.	أُضيف رسم واحد. سيظهر عند تشغيل اللعبة في المرة القادمة.
+They could not be added. The game stays as it was.	تعذّرت إضافتها. تبقى اللعبة كما كانت.
+The app is preparing something else. The graphics stay saved.	التطبيق يحضّر شيئًا آخر. تبقى الرسومات محفوظة.
+Missing graphics	الرسومات الناقصة
+Saved while you play, then offered	تُحفظ أثناء اللعب ثم تُعرض عليك
+Not saved	لا تُحفظ
+Keeps the graphics the game asks for that its preparation lacks, and offers to add them when you come back. They stay on this phone.	يحفظ الرسومات التي تطلبها اللعبة وتنقص تحضيرها، ويعرض إضافتها عند عودتك. تبقى على هذا الهاتف.
+Graphics found while playing	رسومات عُثر عليها أثناء اللعب
