@@ -795,7 +795,6 @@ final class NewLines {
         "stub 'billboard skeleton lookup' left out: %s",
         "stub 'job ring' left out: %s",
         "stub 'job ring': a batch's limit is stored at %s and read at %s, both ordered now",
-        "the bag's lists are made: how many items were left out, in x22's upper half",
         "the bag's lists leave out an item without a pocket",
         "the bag's lists: an item with a count and no pocket is left out",
         "the code of 1.4.0 read, three crash logs that fit it, and the placed code replayed; not run on a phone here",
