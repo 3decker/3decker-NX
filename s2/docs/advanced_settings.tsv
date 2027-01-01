@@ -534,7 +534,7 @@ DM_RUMBLE_LOG	developer	Diagnostics			text			both
 DM_RUMBLE_MIN	developer	Input			text			both							
 DM_SAVE	internal	Diagnostics			text			both						Mac or iOS only	
 DM_SAVED_CHOICES	internal	Game			text			both						Mac or iOS only	
-DM_SAVE_DELTA	developer	Game			text			both						Android only	
+DM_SAVE_DELTA	internal	Game			text			both						off for now: a PC may not copy the saves it writes	
 DM_SAVE_SYNC	internal	Game			text			both						Mac or iOS only	
 DM_SCENE_HOLD	developer	Game			text			both							
 DM_SCHEME_NAME	developer	Game			text			both							

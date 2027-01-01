@@ -1046,7 +1046,8 @@ static Result commit_mount_locked(int i, int *notify_error) {
         return RES_FAIL;
     }
     char neu[1100]; snprintf(neu, sizeof neu, "%s.new", g_mnt[i].commit);
-    static int delta_on = -1; if (delta_on < 0) { const char *e = getenv("DM_SAVE_DELTA"); delta_on = !e || !*e || atoi(e); }
+    // DM_SAVE_DELTA=1, off: a file it writes into the kept version can lose the group of the app's folder on the shared storage, and a PC over USB then cannot copy the save
+    static int delta_on = -1; if (delta_on < 0) { const char *e = getenv("DM_SAVE_DELTA"); delta_on = e && atoi(e); }
     // once: the storage exchanges two folders in one step, so .new is a whole save. spare: .new holds the version the last Commit took out, 2 when it was this run that put it on the storage
     int changed = 0, full = 1, once = 0, kept = 0; const int spare = g_mnt[txn].spare > 0 ? g_mnt[txn].spare : 0;   // full 0: .new holds only what this Commit changed (plat_delta_copy)
     Result r = RES_OK; int ce = 0;   // ce: the errno of a refused commit, for the front end's notice (a full storage fails here, in the copy, as often as in a write), as the Switch 1 host

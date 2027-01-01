@@ -1,8 +1,8 @@
 games	0100F2200C984000
 kind	rendimiento
-status	en prueba
+status	mejorado
 tier	gama baja, gama media
-es	Los combates deberían ir a velocidad normal a 30 fps, sin cámara lenta. Sin probar en un teléfono y solo para la versión 1.0.26. Elige 30 en Límite de FPS, en Gráficos del juego. Si tu teléfono baja de 30, el combate aún se frena un poco. En línea no se usa.
-pt	As lutas devem rodar na velocidade normal a 30 fps, sem câmera lenta. Não testado em um celular e só para a versão 1.0.26. Escolha 30 em Limite de FPS, em Gráficos do jogo. Se o seu celular cair abaixo de 30, a luta ainda fica um pouco mais lenta. Não é usado online.
-en	Fights should run at normal speed at 30 fps, with no slow motion. Not tested on a phone, and only for version 1.0.26. Choose 30 in Frame rate cap, in the game's Graphics. If your phone drops below 30, the fight still slows a little. Not used online.
+es	Los combates van a velocidad normal a 30 fps, sin cámara lenta. Lo probamos en un Galaxy Z Fold 6 con la versión 1.0.26, un combate en cada uno de dos arranques: el reloj del combate corre a su ritmo. El sonido no se revisó. Si tu teléfono no llega a 60, elige 30 en Límite de FPS, en Gráficos del juego: con 60, si solo llega a 30, el combate sigue yendo a la mitad de velocidad. Si baja de 30, aún se frena un poco. En línea no se usa.
+pt	As lutas rodam na velocidade normal a 30 fps, sem câmera lenta. Testamos em um Galaxy Z Fold 6 com a versão 1.0.26, uma luta em cada uma de duas inicializações: o relógio da luta corre no ritmo certo. O som não foi conferido. Se o seu celular não chega a 60, escolha 30 em Limite de FPS, em Gráficos do jogo: com 60, se ele só chega a 30, a luta continua na metade da velocidade. Se cair abaixo de 30, ela ainda fica um pouco mais lenta. Não é usado online.
+en	Fights run at normal speed at 30 fps, with no slow motion. We tested it on a Galaxy Z Fold 6 with version 1.0.26, one fight at each of two starts: the fight clock keeps its pace. The sound was not checked. If your phone does not reach 60, choose 30 in Frame rate cap, in the game's Graphics: at 60, if it only reaches 30, the fight still runs at half speed. If it drops below 30, it still slows a little. Not used online.
 source	dm/games/0100F2200C984000/README.md, Frame rate
