@@ -3679,7 +3679,7 @@ static uint64_t as_cost(vka_shader *const sh[VKA_NSTAGE]) {
     return c;
 }
 static void gfx_build(gval *g, size_t len, vka_shader *const sh[VKA_NSTAGE], const vka_layout *lay, const vka_gkey *k, int prewarm, int async, uint64_t t_make);
-static void cs_build(gval *g, vka_shader *cs, const vka_layout *lay, uint64_t umask, uint64_t smask, int prewarm, int async);
+static VkResult cs_build(gval *g, vka_shader *cs, const vka_layout *lay, uint64_t umask, uint64_t smask, int prewarm, int async);
 // 1 = both shader parts of j are made, or stored and loaded here. *P is j's state, the caller's to free once its build is done: it holds the shaders' modules, so the build makes none again
 static int parts_ready(const as_job *j, pstate **P) {
     const vka_gkey *k = &j->k; gpl_parts G; *P = NULL;
@@ -4358,7 +4358,7 @@ static int cs_unf_cached(vka_shader *cs, const vka_layout *lay, uint64_t umask, 
     *out = probe; return 1;
 }
 // A new compute entry g (busy) made and published. async: a frame-path miss made on an asynchronous thread (cs_queue), its time not the frame's
-static void cs_build(gval *g, vka_shader *cs, const vka_layout *lay, uint64_t umask, uint64_t smask, int prewarm, int async) {
+static VkResult cs_build(gval *g, vka_shader *cs, const vka_layout *lay, uint64_t umask, uint64_t smask, int prewarm, int async) {
     pc_open();
     uint64_t t0 = now_ns();
     cs_result built = {.result = VK_ERROR_FEATURE_NOT_PRESENT};
@@ -4406,6 +4406,7 @@ static void cs_build(gval *g, vka_shader *cs, const vka_layout *lay, uint64_t um
       // (noted before the save, so the save that follows a long one has its key: until 2026-11-15 the save came first and the key waited for the next one)
       if (!prewarm && !r) pw_note_cs(cs, umask, smask, now_ns() - t0);   // (one not made stays out of the prewarm list)
       if (!prewarm && !r && ms_ > 1000) vka_pso_save(2); }
+    return r;
 }
 VkPipeline vka_cs_pipeline(vka_shader *cs, const vka_layout *lay) { int made; return cs_obtain(cs, lay, 0, &made, 0, 0, 0); }
 VkPipeline vka_cs_pipeline_spare(vka_shader *cs, const vka_layout *lay) {
@@ -4432,7 +4433,10 @@ int vka_prepare_compute_pipeline(vka_shader *cs, const vka_layout *lay, uint64_t
     if (VKA_ENV("DM_VK_SKIP_NDVE", 1) && vka_is_ndve_key(cs->key)) return 0;
     if (umask && !vka_shader_img_ok(cs, umask, 0)) return 0;   // (cannot be retyped: play takes the program as it is)
     gval temporary = {0};
-    cs_build(&temporary, cs, lay, umask, 0, 1, 0);
+    VkResult r = cs_build(&temporary, cs, lay, umask, 0, 1, 0);
+    // 3DECKER-NX: from asterwake 450b6c5a (GPL-3.0). A shader this device cannot run or its compiler refuses is that item's end, not the pass's: counted as failed it stopped the record of
+    // everything after it, and each try began there again. Lack of memory and a lost device still stop the pass
+    if (vka_importing && (r == VK_ERROR_FEATURE_NOT_PRESENT || r == VK_ERROR_UNKNOWN)) return 0;
     if (!temporary.p) return umask ? 0 : -1;
     vk.vkDestroyPipeline(V.dev, temporary.p, NULL);
     return 1;
@@ -4627,8 +4631,20 @@ static int hc_finish(unsigned made) {
          !ok ? "failed" : transfer ? "merged" : "none");
     return ok;
 }
+// 3DECKER-NX: from asterwake 612cf7e7 (GPL-3.0). exit() from inside a compile: Turnip ends the process with status 1 over a compute shader whose workgroup waits at a barrier with more waves
+// than the chip holds at once (ir3.c). Taken for a normal end, the note of what was being made went too, and the preparation came back to the same shader until it gave up. 1: this thread was
+// compiling, and the shader is noted as after a crash (left out after VKPC_LIMIT of them)
+static int build_exited(void) {
+    pid_t me = gettid();
+    for (int i = 0; i < NBUILD; i++) if (atomic_load(&g_build[i].tid) == me) {
+        VRED("the driver ended the process while it compiled shaders %016llx / %016llx", (unsigned long long)atomic_load(&g_build[i].vs), (unsigned long long)atomic_load(&g_build[i].fs));
+        build_crashed(); return 1;
+    }
+    return 0;
+}
 // A deliberate exit can kill a worker inside the driver. Its next prepare may retry the shader.
 void vka_pso_clean_exit(void) {
+    if (build_exited()) return;
     pthread_mutex_lock(&g_unf_mu);
     g_spec_exiting = 1;
     if (g_busy.n) { unlink(g_busy_path); g_busy.n = 0; }

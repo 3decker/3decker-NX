@@ -1,0 +1,9 @@
+games	*switch2
+area	consolas
+kind	arreglo
+status	en prueba
+tier	todas
+es	Preparar un juego de Switch 2 ya no se queda parado para siempre en el paso de la gráfica. Si un efecto cierra, bloquea o no le sirve al controlador del teléfono, se deja fuera y lo demás sigue; si no hay avance en 20 minutos, el paso se reinicia solo donde iba. Ese efecto puede faltar en el juego. No lo hemos probado en un teléfono.
+pt	Preparar um jogo de Switch 2 não fica mais parado para sempre na etapa da placa gráfica. Se um efeito fecha, trava ou não serve para o driver do celular, ele fica de fora e o resto continua; se não houver avanço em 20 minutos, a etapa recomeça sozinha de onde estava. Esse efeito pode faltar no jogo. Ainda não testamos em um celular.
+en	Preparing a Switch 2 game no longer stands still forever in the graphics step. If an effect closes, blocks or does not suit the phone's driver, it is left out and the rest goes on; with no progress for 20 minutes, the step restarts by itself where it was. That effect can be missing in the game. Not tested on a phone yet.
+source	Asterwake 612cf7e7, 450b6c5a, 6003591c (Link-248), GPL-3.0; test_vk_exit_in_compile, test_vk_compute_layout, test_android_gpu_prepare

@@ -5512,6 +5512,25 @@
    "area": "app"
   },
   {
+   "id": "2.1.4-preparar-siempre-termina-switch2",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Preparar un juego de Switch 2 ya no se queda parado para siempre en el paso de la gráfica. Si un efecto cierra, bloquea o no le sirve al controlador del teléfono, se deja fuera y lo demás sigue; si no hay avance en 20 minutos, el paso se reinicia solo donde iba. Ese efecto puede faltar en el juego. No lo hemos probado en un teléfono.",
+    "pt": "Preparar um jogo de Switch 2 não fica mais parado para sempre na etapa da placa gráfica. Se um efeito fecha, trava ou não serve para o driver do celular, ele fica de fora e o resto continua; se não houver avanço em 20 minutos, a etapa recomeça sozinha de onde estava. Esse efeito pode faltar no jogo. Ainda não testamos em um celular.",
+    "en": "Preparing a Switch 2 game no longer stands still forever in the graphics step. If an effect closes, blocks or does not suit the phone's driver, it is left out and the rest goes on; with no progress for 20 minutes, the step restarts by itself where it was. That effect can be missing in the game. Not tested on a phone yet."
+   },
+   "area": "consolas"
+  },
+  {
    "id": "2.1.4-preparar-de-nuevo-juegos",
    "version": "2.1.4",
    "date": "-",
@@ -6074,6 +6093,26 @@
     "es": "En los juegos de Switch 2 que cambian de ritmo de imágenes mientras juegas, ese cambio ya no puede provocar una espera de más. No lo hemos probado en un teléfono.",
     "pt": "Nos jogos de Switch 2 que mudam o ritmo de imagens enquanto você joga, essa mudança já não pode causar uma espera a mais. Ainda não testamos em um celular.",
     "en": "In Switch 2 games that change their frame pace while you play, that change can no longer cause an extra wait. Not tested on a phone yet."
+   },
+   "area": "consolas"
+  },
+  {
+   "id": "2.1.4-hilos-que-se-esperaban",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "*switch1",
+    "*switch2"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Dos tareas de un juego ya no pueden quedarse esperando una a la otra para siempre en dos casos raros. No sabemos qué juegos lo sufrían. No lo hemos probado en un teléfono.",
+    "pt": "Duas tarefas de um jogo não podem mais ficar esperando uma pela outra para sempre em dois casos raros. Não sabemos quais jogos sofriam com isso. Ainda não testamos em um celular.",
+    "en": "Two tasks of a game can no longer wait for each other forever in two rare cases. We do not know which games had it. Not tested on a phone yet."
    },
    "area": "consolas"
   },

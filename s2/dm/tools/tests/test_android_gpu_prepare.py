@@ -127,6 +127,7 @@ class TestProcess {
     static int kills;
     static void killProcess(int pid) { kills++; if (confirmKill) workers.get(pid).die(); }
 }
+class SystemClock { static volatile long t, step; static long elapsedRealtime() { return t += step; } }
 class Job {
     String titleId() { return "0400000000000000"; }
     File pack() { return new File("pack"); }
@@ -184,6 +185,18 @@ METHOD
         c = new Context(); f = start(c, new AtomicBoolean(true));
         check(f.get(3, TimeUnit.SECONDS).cancelled, "pre-cancel must stop before binding");
         check(c.unbound.getCount() == 1, "pre-cancel unexpectedly bound");
+        // A pass whose log stands still is ended, never with STOP (which clears the notes of what was being made), and a new process goes on
+        GpuPrepareService.StallWatch w = new GpuPrepareService.StallWatch(); int ends = 0; long t = 0;
+        for (int i = 0; i < 3 * 20 * 60; i++) if (w.poll(i / 1000, t += 1000)) ends++;
+        check(ends == 0, "ended a pass that goes on");
+        for (int i = 0; i < 3 * 20 * 60; i++) if (w.poll(9, t += 1000)) { ends++; check(i == 20 * 60, "ended at the wrong time: " + i); }
+        check(ends == 1, "a standing pass is ended once");
+        w = new GpuPrepareService.StallWatch(); w.poll(1, 0);
+        for (int i = 1; i < 100; i++) check(!w.poll(1, i * 3600_000L), "time in which neither process ran counts");
+        TestProcess.kills = 0; SystemClock.step = 1000000;
+        c = new Context(); f = start(c, new AtomicBoolean()); await(c.binder.requested); SystemClock.step = 1000;
+        r = f.get(300, TimeUnit.SECONDS); SystemClock.step = 0;
+        check(TestProcess.kills == 1 && r.again && !r.complete && r.message.contains("No progress for"), "a standing pass must be ended and go on: " + r.message);
         System.out.println("ok: completion, cancellation, policy clear, crash, null/refused binding, pre-cancel");
     }
 }
@@ -191,7 +204,7 @@ METHOD
 
 def client_source(service):
     method = service[service.index('    static final int STOP'):service.rfind('}')]
-    return method.replace('android.app.ActivityManager', 'ActivityManager').replace('android.os.Process', 'TestProcess')
+    return method.replace('android.app.ActivityManager', 'ActivityManager').replace('android.os.Process', 'TestProcess').replace('android.os.SystemClock', 'SystemClock')
 
 
 @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
@@ -201,6 +214,7 @@ class GpuPrepareClient(unittest.TestCase):
         method = service[service.index('    static void reapCaptureTemps'):service.index('    @Override public IBinder')] + client_source(service)
         with tempfile.TemporaryDirectory() as d:
             java = Path(d) / 'GpuPrepareService.java'
+            method = method.replace('done.await(100, TimeUnit', 'done.await(SystemClock.step == 0 ? 100 : 0, TimeUnit')   # the standing pass: 1,200 looks
             java.write_text(HARNESS.replace('METHOD', method), encoding='utf-8', newline='')
             javarun.run(['javac', '-d', d, str(java)], check=True, capture_output=True, text=True)
             r = javarun.run(['java', '-cp', d, 'GpuPrepareService'], capture_output=True, text=True, timeout=15)
