@@ -40,6 +40,9 @@ import java.util.zip.ZipOutputStream;
 public final class ModFetch {
     private ModFetch() {}
 
+    /** The one switch of everything from GameBanana: the list, its photos (ModPhotos) and its downloads. false: no row opens it and nothing asks that site */
+    public static final boolean GAMEBANANA = true;
+
     static final String API = "https://gamebanana.com/apiv11/";
     static final int PAGE = 20;
 
@@ -58,6 +61,20 @@ public final class ModFetch {
         public final List<Root> roots = new ArrayList<>();
         /** The zip goes to the install as it is (ModImporter knows its layout); else one root is taken out of it ({@link #slice}) */
         public boolean whole;
+        boolean plugin;   // a code patch or a plugin anywhere in it
+
+        /** Whether something of it changes the game's code */
+        public boolean code() { if (plugin) return true; for (Root r : roots) if (r.exefs) return true; return roots.isEmpty(); }
+
+        /** What of it only replaces the game's files (no code, no cheats), for the graphics list; null: nothing */
+        Judged files() {
+            if (plugin || use != Use.OK && use != Use.ARCHIVE && use != Use.DECLINED) return null;
+            Judged j = new Judged();
+            j.use = use;
+            for (Root r : roots) if (r.romfs && !r.exefs && !r.cheats) j.roots.add(r);
+            j.whole = whole && j.roots.size() == roots.size();
+            return j.roots.isEmpty() ? null : j;
+        }
     }
 
     public static final class Download {
@@ -69,8 +86,18 @@ public final class ModFetch {
 
     public static final class Mod {
         public final String name, author, kind, page;
+        /** Its small picture's address (ModPhotos.url), empty for none; when it was last updated, in seconds since 1970, 0 when not said */
+        public String photo = "";
+        public long updated;
         public final List<Download> files = new ArrayList<>();
         Mod(String name, String author, String kind, String page) { this.name = name; this.author = author; this.kind = kind; this.page = page; }
+        /** This mod with what of it only replaces files (Judged.files) */
+        Mod files() {
+            Mod m = new Mod(name, author, kind, page);
+            m.photo = photo; m.updated = updated;
+            for (Download d : files) { Judged j = d.judged.files(); if (j != null) m.files.add(new Download(d.file, d.url, d.md5, d.note, d.size, j)); }
+            return m;
+        }
         /** 3DECKER-NX: nothing of it is for apps to download, as its author asks: its page only */
         public boolean declined() { for (Download d : files) if (d.judged.use == Use.DECLINED) return usable().isEmpty(); return false; }
         /** The files that can be installed here */
@@ -161,37 +188,114 @@ public final class ModFetch {
         return 0;
     }
 
+    // ---- Asking less when the site does not answer ----
+
+    /** The site did not answer, or asked to slow down: seconds until it is asked again */
+    public static final class Wait extends IOException {
+        private static final long serialVersionUID = 1;
+        public final int seconds;
+        Wait(int seconds) { super("asked again in " + seconds + " s"); this.seconds = seconds; }
+    }
+
+    /** The pause after a failure: 3 s, twice as long after each one more up to a minute, what the site asks for (up to 5 minutes) when it says so */
+    static final class Backoff {
+        private int fails;
+        private long until;
+        synchronized int left(long now) { return until <= now ? 0 : (int) ((until - now + 999) / 1000); }
+        synchronized void fail(long now, int asked) {
+            if (asked <= 0 && until > now) return;   // requests that ran together fail together: one failure
+            long s = asked > 0 ? Math.min(300, asked) : Math.min(60, 3L << Math.min(fails, 5));
+            fails++;
+            until = Math.max(until, now + s * 1000);
+        }
+        synchronized void ok() { fails = 0; }
+    }
+
+    static final Backoff PAUSE = new Backoff();
+
+    private static long now() { return System.nanoTime() / 1_000_000; }
+
+    private static byte[] ask(String url) throws IOException {
+        if (!GAMEBANANA) throw new IOException("off");
+        int left = PAUSE.left(now());
+        if (left > 0) throw new Wait(left);
+        try { return CheatFetch.get(url); } catch (CheatFetch.Http e) {
+            if (e.code == 429 || e.code == 503) { PAUSE.fail(now(), e.retry > 0 ? e.retry : 30); throw new Wait(PAUSE.left(now())); }
+            throw e;
+        }
+    }
+
     // ---- The mods ----
 
-    /** Page n (from 1) of the game's mods, the most downloaded first; search: words in the name, or null */
-    public static Page page(long game, int n, String search, String titleId) throws IOException {
-        Page p = new Page();
-        String q = API + "Mod/Index?_nPerpage=" + PAGE + "&_nPage=" + n + "&_aFilters%5BGeneric_Game%5D=" + game
-                + (search == null || search.isEmpty() ? "" : "&_aFilters%5BGeneric_Name%5D=contains%2C" + enc(search)) + "&_sSort=Generic_MostDownloaded";
-        ExecutorService ex = Executors.newFixedThreadPool(6);
-        try {
-            JSONObject o = object(q);
+    private static final java.util.regex.Pattern LOOKS = java.util.regex.Pattern.compile("texture|visual|graphic|shad(e|ing)|effect|light|weather|model|skin|tileset|\\b(g?ui|hud)s?\\b");
+    private static final Map<Long, List<Long>> CATEGORIES = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Whether a category of GameBanana's is about how the game looks. The names are each game's own ("Textures", "Visual Overhaul", "ReShade Presets", "Skins", "GUIs") */
+    static boolean looks(String category) { return LOOKS.matcher(category.toLowerCase(Locale.ROOT)).find(); }
+
+    /** The game's categories about how it looks, those with the most mods first, eight at most: each is one question a page */
+    private static List<Long> categories(long game) throws IOException, JSONException {
+        List<Long> known = CATEGORIES.get(game);
+        if (known != null) return known;
+        JSONArray l = new JSONArray(new String(ask(API + "Mod/Categories?_idGameRow=" + game + "&_sSort=a_to_z&_bShowEmpty=false"), StandardCharsets.UTF_8));
+        List<JSONObject> c = new ArrayList<>();
+        for (int i = 0; i < l.length(); i++) { JSONObject o = l.getJSONObject(i); if (looks(o.optString("_sName")) && !o.optBoolean("_bIsObsolete")) c.add(o); }
+        c.sort((x, y) -> Long.compare(y.optLong("_nItemCount"), x.optLong("_nItemCount")));
+        List<Long> out = new ArrayList<>();
+        for (JSONObject o : c) if (out.size() < 8) out.add(o.optLong("_idRow"));
+        CATEGORIES.put(game, out);
+        return out;
+    }
+
+    /** Page n of the game's mods as GameBanana lists them: every category's (graphics: those about how the game looks, the most seen first) into records; whether there are more */
+    private static boolean index(long game, int n, String search, boolean graphics, List<JSONObject> records) throws IOException, JSONException {
+        List<Long> cats = graphics ? categories(game) : java.util.Collections.singletonList(0L);
+        int each = cats.isEmpty() ? PAGE : Math.max(5, (PAGE + cats.size() - 1) / cats.size());
+        boolean more = false;
+        for (long c : cats) {
+            JSONObject o = new JSONObject(new String(ask(API + "Mod/Index?_nPerpage=" + each + "&_nPage=" + n + "&_aFilters%5BGeneric_Game%5D=" + game
+                    + (c == 0 ? "" : "&_aFilters%5BGeneric_Category%5D=" + c)
+                    + (search == null || search.isEmpty() ? "" : "&_aFilters%5BGeneric_Name%5D=contains%2C" + enc(search)) + "&_sSort=Generic_MostDownloaded"), StandardCharsets.UTF_8));
             JSONArray l = o.optJSONArray("_aRecords");
             JSONObject meta = o.optJSONObject("_aMetadata");
-            p.looked = l == null ? 0 : l.length();
-            p.more = meta != null && (long) n * PAGE < meta.optLong("_nRecordCount");
+            for (int i = 0; l != null && i < l.length(); i++) records.add(l.getJSONObject(i));
+            more |= meta != null && (long) n * each < meta.optLong("_nRecordCount");
+        }
+        if (cats.size() > 1) records.sort((x, y) -> Long.compare(y.optLong("_nViewCount"), x.optLong("_nViewCount")));
+        return more;
+    }
+
+    /** Whether a record may be listed: not marked as sensitive there, nor behind a warning, and with files */
+    static boolean listed(JSONObject r) {
+        return !r.optBoolean("_bHasContentRatings") && "show".equals(r.optString("_sInitialVisibility", "show")) && r.optBoolean("_bHasFiles", true);
+    }
+
+    /** Page n (from 1) of the game's mods, the most downloaded first; search: words in the name, or null; graphics: only what changes how the game looks and nothing of its code */
+    public static Page page(long game, int n, String search, boolean graphics, String titleId) throws IOException {
+        Page p = new Page();
+        List<JSONObject> l = new ArrayList<>();
+        try { p.more = index(game, n, search, graphics, l); } catch (JSONException e) { throw new IOException("an answer that is not a list of mods"); }
+        catch (Wait e) { throw e; } catch (IOException e) { PAUSE.fail(now(), 0); throw e; }
+        ExecutorService ex = Executors.newFixedThreadPool(6);
+        try {
+            p.looked = l.size();
             List<Future<Mod>> run = new ArrayList<>();
-            for (int i = 0; i < p.looked; i++) {
-                JSONObject r = l.getJSONObject(i);
-                if (r.optBoolean("_bHasContentRatings") || !r.optBoolean("_bHasFiles", true)) continue;   // marked as sensitive there: not listed
-                run.add(ex.submit(() -> mod(r, titleId)));
-            }
+            for (JSONObject r : l) if (listed(r)) run.add(ex.submit(() -> mod(r, titleId)));
             int failed = 0;
             for (Future<Mod> f : run) {
                 Mod m;
                 try { m = f.get(); } catch (java.util.concurrent.ExecutionException e) { failed++; continue; } catch (InterruptedException e) { throw new IOException("stopped"); }
+                if (graphics) m = m.files();
                 boolean show = false;
                 for (Download d : m.files) { show |= d.judged.use == Use.OK || d.judged.use == Use.ARCHIVE || d.judged.use == Use.DECLINED; }
                 if (show) p.mods.add(m);
                 else for (Download d : m.files) if (d.judged.use == Use.CODE) { p.code++; break; }
             }
-            if (failed > 0 && failed == run.size()) throw new IOException("none of the mods' files could be read");
-        } catch (JSONException e) { throw new IOException("an answer that is not a list of mods"); } finally { ex.shutdownNow(); }
+            int left = PAUSE.left(now());
+            if (left > 0) throw new Wait(left);   // the site asked to slow down half way: part of a page would pass for all of it
+            if (failed > 0 && failed == run.size()) { PAUSE.fail(now(), 0); throw new IOException("none of the mods' files could be read"); }
+            PAUSE.ok();
+        } finally { ex.shutdownNow(); }
         return p;
     }
 
@@ -199,6 +303,8 @@ public final class ModFetch {
         JSONObject by = r.optJSONObject("_aSubmitter"), cat = r.optJSONObject("_aRootCategory");
         long id = r.getLong("_idRow");
         Mod m = new Mod(r.optString("_sName").trim(), by == null ? "" : by.optString("_sName"), cat == null ? "" : cat.optString("_sName"), "https://gamebanana.com/mods/" + id);
+        m.photo = ModPhotos.url(r.optJSONObject("_aPreviewMedia"));
+        m.updated = Math.max(r.optLong("_tsDateUpdated"), r.optLong("_tsDateAdded"));
         JSONArray files = object(API + "Mod/" + id + "/DownloadPage").optJSONArray("_aFiles");
         for (int i = 0; files != null && i < files.length() && m.files.size() < 12; i++) {
             JSONObject f = files.getJSONObject(i);
@@ -206,7 +312,7 @@ public final class ModFetch {
             boolean zip = low.endsWith(".zip");
             if (f.optBoolean("_bIsArchived") || !zip && !low.endsWith(".7z") && !low.endsWith(".rar") || !url.startsWith("https://gamebanana.com/") || "infected".equals(f.optString("_sAvResult"))) continue;
             Judged j;
-            try { j = judge(java.util.Arrays.asList(new String(CheatFetch.get(API + "File/" + f.getLong("_idRow") + "/RawFileList"), StandardCharsets.UTF_8).split("\r?\n")), titleId, zip); }
+            try { j = judge(java.util.Arrays.asList(new String(ask(API + "File/" + f.getLong("_idRow") + "/RawFileList"), StandardCharsets.UTF_8).split("\r?\n")), titleId, zip); }
             catch (IOException e) { continue; }
             m.files.add(new Download(name, url, f.optString("_sMd5Checksum"), f.optString("_sDescription"), f.optLong("_nFilesize"), j));
         }
@@ -237,6 +343,7 @@ public final class ModFetch {
         boolean s2 = titleId.toUpperCase(Locale.ROOT).startsWith("04"), patches = false, other = false, atmosphere = false, addOn = false;
         Map<String, Root> roots = new LinkedHashMap<>();
         for (String raw : paths) {
+            j.plugin |= raw.trim().toLowerCase(Locale.ROOT).matches(".*\\.(ips|ips32|pchtxt|nro|nso)");
             String[] part = raw.trim().replace('\\', '/').split("/");
             boolean theirs = true, sibling = false;
             for (int i = 0; i + 1 < part.length; i++) {
@@ -285,7 +392,7 @@ public final class ModFetch {
 
     /** The file to a zip of the cache that {@link dev.peanuts.settings.ModsSection#installPicked} takes; root: the folder taken out of it, null for the zip as it is */
     public static void download(Download d, Root root, File to, CheatFetch.Step step) throws IOException {
-        if (d.judged.use != Use.OK) throw new IOException("not for apps to download");
+        if (!GAMEBANANA || d.judged.use != Use.OK) throw new IOException("not for apps to download");
         CheatFetch.download(d.url, to, step);
         if (d.md5.matches("[0-9a-fA-F]{32}") && !d.md5.equalsIgnoreCase(md5(to))) { to.delete(); throw new IOException("the file arrived damaged"); }
         if (root == null) return;
@@ -344,5 +451,5 @@ public final class ModFetch {
 
     private static String enc(String s) throws IOException { return URLEncoder.encode(s, "UTF-8"); }
 
-    private static JSONObject object(String url) throws IOException, JSONException { return new JSONObject(new String(CheatFetch.get(url), StandardCharsets.UTF_8)); }
+    private static JSONObject object(String url) throws IOException, JSONException { return new JSONObject(new String(ask(url), StandardCharsets.UTF_8)); }
 }

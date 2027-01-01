@@ -335,6 +335,13 @@ public final class ModsSection {
         View get = dev.peanuts.ui.ModCatalogUi.row(a, (value, tap) -> icon(ui.setting("", "Get mods", value, tap), "download"), titleId, gameName, game == null ? null : game.getPath(),
                 pack.getPath(), ModStore.gameDir(ModRuntime.modsRoot(home), titleId), importTitle == null && deleteTitle == null);   // the catalogue's mods for this game
         if (get != null) body.addView(get, SectionUi.lp(0, 0));
+        if (dev.peanuts.mods.ModFetch.GAMEBANANA && !ownInstall) {   // 3DECKER-NX: the list of mods to download, one tap away and not only under Add
+            View web = icon(ui.setting("", "Download mods", "From GameBanana, ready to install", v -> dev.peanuts.mods.CheatImportUi.downloadMods(a)), "download");
+            boolean idle = importTitle == null && deleteTitle == null;
+            web.setEnabled(idle);
+            web.setAlpha(idle ? 1f : 0.5f);
+            body.addView(web, SectionUi.lp(0, 0));
+        }
         if (titleId.equals(importTitle)) body.addView(changeName == null ? ui.setting("📥", "Installing a mod", importText, null)
                 : icon(ui.setting("", changeName, importText, null), "kit"), SectionUi.lp(0, 0));
         if (deleting) body.addView(ui.setting("🗑", "Deleting " + deleteName, deleteText + " Install, the switches and Build with mods wait for it.", null), SectionUi.lp(0, 0));

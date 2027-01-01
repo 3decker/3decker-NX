@@ -24,6 +24,7 @@ STUBS = {
     public boolean has(String k) { return false; } public java.util.Iterator<String> keys() { return null; }
 }''',
     'JSONArray': '''public class JSONArray {
+    public JSONArray() { } public JSONArray(String s) throws JSONException { }
     public int length() { return 0; } public JSONObject getJSONObject(int i) throws JSONException { return null; } public JSONObject optJSONObject(int i) { return null; }
     public String optString(int i) { return ""; } public String getString(int i) throws JSONException { return ""; }
 }''',
@@ -76,7 +77,7 @@ class AuthorDeclines(unittest.TestCase):
                                                        'true 0', 'false not for apps to download', 'false 1'])
 
     def test_the_list_says_it_and_offers_the_page(self):
-        s = (MODS / 'CheatImportUi.java').read_text(encoding='utf-8')
+        s = (MODS / 'ModListUi.java').read_text(encoding='utf-8')
         pick = s[s.index('private static void pickMod('):s.index('private static void page(')]
         self.assertIn('m.declined() ? "The author of this mod asks apps not to download it.', pick)
         self.assertIn('setPositiveButton("Open page"', pick)
