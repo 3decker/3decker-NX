@@ -49,17 +49,48 @@ public final class Game implements GameList.View {
 
     private static SharedPreferences prefs(Context c) { return Prefs.open(c, "games"); }
 
-    public static List<Game> load(Context c) {
-        List<Game> out = new ArrayList<>();
-        synchronized (Game.class) {
-            try {
-                JSONArray a = new JSONArray(prefs(c).getString("list", "[]"));
-                for (int i = 0; i < a.length(); i++) out.add(fromJson(a.getJSONObject(i)));
-            } catch (JSONException e) {
-                // a damaged list starts empty
-            }
+    // ---- 3DECKER-NX: what of the list cannot be read ----
+
+    /** What a stored text holds: its entries, and the texts of those that do not read (the whole text when it is no list) */
+    private static final class Stored<T> {
+        final String text;
+        final List<T> items = new ArrayList<>();
+        final List<String> bad = new ArrayList<>();
+        Stored(String text) { this.text = text; }
+    }
+
+    private interface Reader<T> { T read(JSONObject o) throws JSONException; }
+
+    private static <T> Stored<T> read(String text, Reader<T> r) {
+        Stored<T> s = new Stored<>(text);
+        JSONArray a;
+        try { a = new JSONArray(text); } catch (JSONException e) { s.bad.add(text); return s; }
+        for (int i = 0; i < a.length(); i++) {
+            try { s.items.add(r.read(a.getJSONObject(i))); } catch (JSONException e) { s.bad.add(String.valueOf(a.opt(i))); }   // this one only: those after it stay
         }
-        return out;
+        return s;
+    }
+
+    private static Stored<Game> stored(Context c) { return read(prefs(c).getString("list", "[]"), Game::fromJson); }
+
+    /** What does not read goes from the list it was in to "unreadable" (a list of texts) in the same write: nothing of it is thrown away, and the list reads whole again */
+    private static SharedPreferences.Editor keep(Context c, SharedPreferences.Editor e, List<String> bad) {
+        if (bad.isEmpty()) return e;
+        JSONArray kept = new JSONArray();
+        String before = prefs(c).getString("unreadable", "[]");
+        try { kept = new JSONArray(before); } catch (JSONException x) { kept.put(before); }
+        for (String b : bad) {
+            boolean there = false;
+            for (int i = 0; i < kept.length() && !there; i++) there = b.equals(kept.optString(i));
+            if (!there) kept.put(b);
+        }
+        android.util.Log.w("nxnative", "Home: " + bad.size() + " entries of the game list do not read; their text is kept apart");
+        return e.putString("unreadable", kept.toString());
+    }
+
+    /** The games of the list, a list of the caller's own; an entry that does not read is passed over */
+    public static List<Game> load(Context c) {
+        synchronized (Game.class) { return new ArrayList<>(stored(c).items); }
     }
 
     public static void save(Context c, List<Game> games) {
@@ -70,7 +101,7 @@ public final class Game implements GameList.View {
             throw new IllegalStateException(e);
         }
         synchronized (Game.class) {
-            prefs(c).edit().putString("list", a.toString()).commit();
+            keep(c, prefs(c).edit().putString("list", a.toString()), stored(c).bad).commit();
         }
     }
 
@@ -144,16 +175,11 @@ public final class Game implements GameList.View {
 
     // ---- 3DECKER-NX: the entry an added copy took the place of (GameList.Replaced), kept beside the list ----
 
-    private static List<GameList.Replaced<Game>> replaced(Context c) {
-        List<GameList.Replaced<Game>> out = new ArrayList<>();
-        try {
-            JSONArray a = new JSONArray(prefs(c).getString("replaced", "[]"));
-            for (int i = 0; i < a.length(); i++) out.add(new GameList.Replaced<>(a.getJSONObject(i).getString("by"), fromJson(a.getJSONObject(i).getJSONObject("was"))));
-        } catch (JSONException e) {
-            // damaged: a removed copy then leaves the list as before
-        }
-        return out;
+    private static Stored<GameList.Replaced<Game>> storedReplaced(Context c) {
+        return read(prefs(c).getString("replaced", "[]"), o -> new GameList.Replaced<>(o.getString("by"), fromJson(o.getJSONObject("was"))));
     }
+
+    private static List<GameList.Replaced<Game>> replaced(Context c) { return storedReplaced(c).items; }
 
     private static void replaced(Context c, List<GameList.Replaced<Game>> l) {
         JSONArray a = new JSONArray();
@@ -162,7 +188,8 @@ public final class Game implements GameList.View {
         } catch (JSONException e) {
             throw new IllegalStateException(e);
         }
-        if (!a.toString().equals(prefs(c).getString("replaced", "[]"))) prefs(c).edit().putString("replaced", a.toString()).commit();
+        Stored<GameList.Replaced<Game>> was = storedReplaced(c);
+        if (!a.toString().equals(was.text)) keep(c, prefs(c).edit().putString("replaced", a.toString()), was.bad).commit();
     }
 
     /**
