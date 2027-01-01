@@ -79,6 +79,7 @@ static int resolve(const prog_t *p, int st, vka_shader **out, unsigned *bad) {  
 #define vkps_single_buffer_writer(...) 0
 #define vkps_small_image_writer(...) 0
 #define vkps_volume_writer(...) 0
+#define vkps_dispatch_kept(...) 0
 #define vkck_single_writer(...) 0
 #define vkck_keep(...) 0
 static VkPipeline pipe_of(void) { vka_pso_wait = T == PENDING || T == HUNG; return T == PENDING || T == PIPE || T == HUNG ? NULL : &g_prog; }
