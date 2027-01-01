@@ -103,7 +103,7 @@ final class CommunitySettings {
             return;
         }
         String text = dev.peanuts.ui.Lang.any(a, "My 3decker-NX settings for {}:").replace("{}", g.name) + "\n" + code;
-        android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, text);
+        android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, dev.peanuts.ui.ArabicText.plain(text));
         a.startActivity(android.content.Intent.createChooser(i, dev.peanuts.ui.Lang.any(a, "Share my settings")));
     }
 

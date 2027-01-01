@@ -123,8 +123,33 @@ public final class Rtl {
         CharSequence s = t instanceof EditText && t.length() == 0 ? t.getHint() : t.getText();
         if (!ArabicText.has(s)) return;
         if (!(t instanceof EditText)) { CharSequence m = measuredText(t.getText()); if (m != null) t.setText(m); }   // texts joined on a page, styled ones too
+        if (t.isTextSelectable() && !(t instanceof EditText) && t.getCustomSelectionActionModeCallback() == null) t.setCustomSelectionActionModeCallback(new PlainCopy(t));
         if (t.getLetterSpacing() != 0f) t.setLetterSpacing(0f);
         if (!t.getIncludeFontPadding()) t.setIncludeFontPadding(true);
+    }
+
+    /** Copy in a selectable text: without the direction characters the page puts in (ArabicText.plain), so what is pasted is what was written */
+    private static final class PlainCopy implements android.view.ActionMode.Callback {
+        private final TextView t;
+        PlainCopy(TextView t) { this.t = t; }
+        @Override public boolean onCreateActionMode(android.view.ActionMode m, android.view.Menu menu) { return true; }
+        @Override public boolean onPrepareActionMode(android.view.ActionMode m, android.view.Menu menu) { return false; }
+        @Override public void onDestroyActionMode(android.view.ActionMode m) { /* nothing held */ }
+        @Override public boolean onActionItemClicked(android.view.ActionMode m, android.view.MenuItem item) {
+            int a = Math.min(t.getSelectionStart(), t.getSelectionEnd()), b = Math.max(t.getSelectionStart(), t.getSelectionEnd());
+            if (item.getItemId() != android.R.id.copy && item.getItemId() != android.R.id.shareText || a < 0 || a == b) return false;
+            String s = ArabicText.plain(t.getText().subSequence(a, b).toString());
+            if (item.getItemId() == android.R.id.copy) {
+                android.content.ClipboardManager cm = t.getContext().getSystemService(android.content.ClipboardManager.class);
+                if (cm == null) return false;
+                cm.setPrimaryClip(android.content.ClipData.newPlainText(null, s));
+            } else {
+                try { t.getContext().startActivity(android.content.Intent.createChooser(new android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, s), null)); }
+                catch (RuntimeException e) { return false; }   // Android's own share then
+            }
+            m.finish();
+            return true;
+        }
     }
 
     /** ArabicText.measured for a text shown on a page, its styles kept; null when nothing in it has to change */

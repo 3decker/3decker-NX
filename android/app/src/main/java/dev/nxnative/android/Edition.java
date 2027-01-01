@@ -106,7 +106,7 @@ final class Edition {
         File[] places = {AppStorage.pack(c, id), new File(game.getParentFile(), id + "-work/android-pack")};
         Profile p = Profile.of(id);
         for (File d : places)
-            if (new File(d, "pack.tsv").isFile()) return new Game(id, p != null && !p.name.isEmpty() ? p.name : dev.peanuts.ui.Lang.format(c, "{} (game {})", card.name, n), card.gameDir, d.getPath());
+            if (new File(d, "pack.tsv").isFile()) return new Game(id, p != null && !p.name.isEmpty() ? p.name : dev.peanuts.ui.ArabicText.plain(dev.peanuts.ui.Lang.format(c, "{} (game {})", card.name, n)), card.gameDir, d.getPath());
         return null;
     }
 

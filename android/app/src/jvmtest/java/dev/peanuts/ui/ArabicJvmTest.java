@@ -16,6 +16,7 @@ public final class ArabicJvmTest {
     public static void main(String[] a) {
         names();
         measures();
+        extensions();
         counted();
         search();
         dates();
@@ -74,6 +75,27 @@ public final class ArabicJvmTest {
         eq(Lang.fill("بقي {} MB", 12), "بقي " + LRI + "12 MB" + PDI);
         eq(Lang.text("Speed: 60 fps", m), "السرعة: " + LRI + "60 fps" + PDI);
         eq(ArabicText.lines("لُعبت 3 h 19 min"), "لُعبت " + LRI + "3 h 19 min" + PDI);
+    }
+
+    /** A file's extension keeps its dot before it in an Arabic sentence, a file's name and a path keep their characters, and nothing that leaves the screen has a mark; | marks the isolates */
+    private static void extensions() {
+        String[] want = {"ملف |.nup| الخاص بك", "ألعاب |.3ds| و|.cci| و|.cxi|", "بصيغة |.wad|.", "(ملف |.7z|)", "|.nsp| أو |.nsz|، أو |.xci|", "ملف |.nsp/.xci| هنا", "ملف |.nup| حجمه |3.2 GB| و|.zip|",
+                // a name, a path, a version, an address, another language: as they are
+                "الملف aes_keys.txt هنا", "لعبتي.nup", "ملف/.nomedia", "افتح github.com", "الإصدار v1.0.1", "نهاية. Turnip", "خطأ...", "a .nup file", ".nup", "/storage/emulated/0/Games/.nup"};
+        for (String w : want) {
+            StringBuilder b = new StringBuilder();
+            boolean in = false;
+            for (char c : w.toCharArray()) if (c == '|') { b.append(in ? PDI : LRI); in = !in; } else b.append(c);
+            String raw = w.replace("|", ""), shown = ArabicText.measured(raw);
+            eq(shown, b.toString());
+            eq(ArabicText.measured(shown), shown);   // again at the next layout: nothing more
+            eq(ArabicText.plain(shown), raw);   // copied or shared: what was written
+            eq(ArabicText.fold(shown), ArabicText.fold(raw));   // searched: the same letters
+        }
+        eq(ArabicText.plain(Lang.fill("{} جاهزة.", "Zelda (v1)")), "Zelda (v1) جاهزة.");
+        Map<String, String> m = new HashMap<>();
+        m.put("Add a .nup to {}", "أضف ملف .nup إلى {}");
+        eq(Lang.text("Add a .nup to /sdcard/a.nup", m), "أضف ملف " + LRI + ".nup" + PDI + " إلى " + LRI + "/sdcard/a.nup" + PDI);
     }
 
     private static void counted() {

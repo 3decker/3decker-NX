@@ -53,17 +53,50 @@ public final class ArabicText {
      */
     static int[] measures(CharSequence s) {
         if (!has(s)) return NONE;
-        boolean digit = false;
-        for (int i = 0, n = s.length(); i < n && !digit; i++) digit = s.charAt(i) >= '0' && s.charAt(i) <= '9';
-        if (!digit) return NONE;
-        Matcher m = MEASURE.matcher(s);
-        int[] out = NONE;
+        boolean digit = false, dot = false;
+        for (int i = 0, n = s.length(); i < n; i++) {
+            char c = s.charAt(i), next = i + 1 < n ? s.charAt(i + 1) : ' ';
+            digit |= c >= '0' && c <= '9';
+            dot |= c == '.' && (next >= '0' && next <= '9' || next >= 'A' && next <= 'Z' || next >= 'a' && next <= 'z');
+        }
+        int[] out = digit ? found(MEASURE, s, NONE) : NONE;
+        if (!dot) return out;
+        int numbers = out.length;
+        out = found(EXTENSION, s, out);
+        if (numbers > 0 && out.length > numbers) {   // both kinds: in the order of the text
+            Integer[] at = new Integer[out.length / 2];
+            for (int i = 0; i < at.length; i++) at[i] = i * 2;
+            int[] all = out;
+            java.util.Arrays.sort(at, (a, b) -> Integer.compare(all[a], all[b]));
+            out = new int[all.length];
+            for (int i = 0; i < at.length; i++) { out[i * 2] = all[at[i]]; out[i * 2 + 1] = all[at[i] + 1]; }
+        }
+        return out;
+    }
+
+    private static int[] found(Pattern p, CharSequence s, int[] out) {
+        Matcher m = p.matcher(s);
         while (m.find()) {
             if (!loose(s, m.start())) continue;
             out = java.util.Arrays.copyOf(out, out.length + 2);
             out[out.length - 2] = m.start(); out[out.length - 1] = m.end();
         }
         return out;
+    }
+
+    private static final String EXT = "\\.(?=\\d{0,2}[A-Za-z])[A-Za-z0-9]{1,8}(?![A-Za-z0-9_])";
+    /**
+     * A file's extension on its own, or some in a row (".nup", ".nsp/.xci"): its dot took the sentence's direction and was read after it ("nup."). One letter of the sentence may be
+     * joined to it (and, in, by, for, as: "\u0648.cci"); the end of a file's name or a path is not one, so a name keeps its characters
+     */
+    private static final Pattern EXTENSION = Pattern.compile("(?:(?<=^[\u0648\u0641\u0628\u0644\u0643])|(?<=[\\s(\u060C\u00AB][\u0648\u0641\u0628\u0644\u0643])|(?<![\u2069\\p{L}\\p{M}\\d.,:_/\\\\)\\]*-]))" + EXT + "(?:(?:/|, ?)" + EXT + ")*", Pattern.MULTILINE);
+
+    /** The text without the direction characters put in here: for everything that leaves the screen (the clipboard, a shared text, a file's name) */
+    public static String plain(String s) {
+        if (s == null || s.indexOf(LRI) < 0 && s.indexOf(PDI) < 0 && s.indexOf(RLM) < 0) return s;
+        StringBuilder b = new StringBuilder(s.length());
+        for (int i = 0; i < s.length(); i++) { char c = s.charAt(i); if (c != LRI && c != PDI && c != RLM) b.append(c); }
+        return b.toString();
     }
     private static final int[] NONE = {};
 
