@@ -1110,6 +1110,7 @@ id	console	name	versions	status	why	added
 0100F4001E3A0000	Switch 1	Ys Memoire: The Oath in Felghana	1.0.1	untested	readme	1.9.4
 01007F200B0C0000	Switch 1	Ys VIII: Lacrimosa of DANA	1.0.5	untested	readme	1.5.2
 0100BAC01E57E000	Switch 1	Ys X: Nordics	1.0.3	experimental	bring-up	1.5.3
+010022400BE5A000	Switch 1	Yu-Gi-Oh! Legacy of the Duelist : Link Evolution	1.0.1	untested	readme	2.1.4
 01006BE029808000	Switch 1	ZENONIA 1	1.1.1	untested	readme	1.9.1
 01000BF0152FA000	Switch 1	Zombie Army 4: Dead War	1.0.0 1.1.0	untested	readme	1.9.4
 0100E62024012000	Switch 1	Zumba - Galactic Marble Blast	1.0	untested	readme	2.1.1

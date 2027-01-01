@@ -95,6 +95,7 @@ ANDROID_LEFT = {   # android.tsv's switches of nx2android's own graphics and mov
     'DM_LAUNCH_PARAMETER': "what the collection's first screen tells the game when it starts it, which that screen does here",
     'DM_LAUNCH_PREOPEN_USER': "the player's account, which the collection's first screen hands over here",
     'DM_TOUCH_DOCKED': 'touch while docked',
+    'DM_GL_STRAY_SEMI': 'this app does it by itself, for every OpenGL shader a phone refuses', 'DM_GL_SWAP_INTERVAL': 'the option DM_GL_HALF_RATE keeps 30 fps here',
     'DM_FPS_PIN': 'its frame pacing', 'DM_ADAPTIVE_FPS': 'its frame pacing', 'DM_ANDROID_DEFER_REPORTS': 'when it writes its log',
     'DM_LANG': "the game's language: the player's own choice here",
     'DM_PIN_REPLAY': 'which cores its drawing runs on', 'DM_VK_X_NOPRERESET': 'speed of its command buffers', 'DM_VK_PCACHE_DEFER': 'when it writes its pipeline cache',

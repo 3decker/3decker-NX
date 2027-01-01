@@ -32,7 +32,7 @@ too.
 
 <!-- PEANUTS begin: the Supported games table, written by peanuts/scripts/games_catalog.py from peanuts/games.tsv, peanuts/release-titles.txt and the profiles. Edit peanuts/games.tsv, not this table -->
 
-This table has the 1098 Switch 1 games with a profile in Peanuts Native 0.2.2.1. A profile is how the app prepares a game, not a promise that it works: many of these games are untested. The [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) has what players report of each game. The count of Switch 1 profiles is 18 higher than this table's, because 18 of them are for another program of a game listed here. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
+This table has the 1099 Switch 1 games with a profile in Peanuts Native 0.2.2.1. A profile is how the app prepares a game, not a promise that it works: many of these games are untested. The [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) has what players report of each game. The count of Switch 1 profiles is 18 higher than this table's, because 18 of them are for another program of a game listed here. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
 
 | Game | Title ID | Game update | Companion | Brought by |
 |---|---|---|---|---|
@@ -1131,6 +1131,7 @@ This table has the 1098 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Ys Memoire: The Oath in Felghana | `0100F4001E3A0000` | 1.0.1 | No |  |
 | Ys VIII: Lacrimosa of DANA | `01007F200B0C0000` | 1.0.5 | No |  |
 | Ys X: Nordics | `0100BAC01E57E000` | 1.0.3 | No |  |
+| Yu-Gi-Oh! Legacy of the Duelist : Link Evolution | `010022400BE5A000` | 1.0.1 | No |  |
 | ZENONIA 1 | `01006BE029808000` | 1.1.1 | No |  |
 | Zombie Army 4: Dead War | `01000BF0152FA000` | 1.0.0, 1.1.0 | No |  |
 | Zumba - Galactic Marble Blast | `0100E62024012000` | 1.0 | No |  |

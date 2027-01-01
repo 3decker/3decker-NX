@@ -7057,3 +7057,5 @@ This build was made by another version of the app. Prepare it again.	ผลก�
 A game's build kit holds its shader list and fixes. Allow unsigned build kits, off unless you turn it on, takes kit files from someone else or made by you, each only after you say yes to it; the project has not checked them.	ชุดคิตของเกมมีรายการเชเดอร์และการแก้ไขของเกมนั้น การอนุญาตชุดคิตไม่มีลายเซ็นปิดอยู่จนกว่าคุณจะเปิด และรับไฟล์ชุดคิตจากคนอื่นหรือที่คุณทำเอง ทีละไฟล์หลังจากคุณตอบตกลงเท่านั้น โปรเจกต์ไม่ได้ตรวจสอบ
 This unsigned build kit was not used. Nothing was changed.	ไม่ได้ใช้ชุดคิตไม่มีลายเซ็นนี้ ไม่มีอะไรเปลี่ยนแปลง
 This phone does not have enough memory for this game. Changing the GPU driver or preparing the game again will not fix it.	โทรศัพท์เครื่องนี้มีหน่วยความจำไม่พอสำหรับเกมนี้ การเปลี่ยนไดรเวอร์ GPU หรือเตรียมเกมใหม่ไม่ช่วยแก้
+Keep this game at 30 fps	คงเกมนี้ไว้ที่ 30 fps
+Keeps the game's normal speed. Without it, everything moves twice as fast. Untested. Restart the game to apply.	รักษาความเร็วปกติของเกม ถ้าไม่เปิด ทุกอย่างจะเร็วขึ้นสองเท่า ยังไม่ได้ทดสอบ รีสตาร์ตเกมเพื่อให้มีผล
