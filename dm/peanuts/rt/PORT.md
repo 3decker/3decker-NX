@@ -138,6 +138,20 @@ fixes, without the marks, are offered to Eden Duo. Every value of the 33 publish
 | `mods/mod_msbt.cpp` | 6 | duplicate label names dropped while collecting LBL1, each TXT2 entry decoded once, decoded text at most 4 x TXT2 + 4096 bytes |
 | `mods/mod_package_io.h`, `mods/mod_module.cpp` | 2, 1 | `ParsePackageJsonBytes`: more than 512 levels of JSON refused (nlohmann's parser callback counts them), used by `ReadPackageJson` and the module loader |
 
+### Redraw fixes taken early (2027-01-01)
+
+Three of the changes of Eden Duo's pull request #57 (jaumegit123, GPL-3.0-or-later; open when they were taken). They go out
+of this table when a lifted release has them. The times are the author's, on a desktop.
+
+| File | Hunks added | What |
+|---|---|---|
+| `mods/mod_map.cpp`, `mods/mod_ui.h` | 4, 1 | 3b409cd03d: a map whose picture comes from an `image_bind` text is a still picture, so an idle page with it is not redrawn 15 times a second. A fixed area passes the same checks: one with a static marker or a player icon, which blink, now animates. `test/still_map_test.cpp` holds the cases |
+| `mods/mod_redraw.cpp` | 1 | e49e7b3507: pixels under an opaque map do not count towards the 60 % at which a partial redraw becomes a whole page (23.8 to 1.6 ms per redraw while dragging Luminescent Platinum's map) |
+| `mods/mod_pages.cpp` | 2 | 3576959371: the target page is not drawn again during a page transition unless an image landed; the tick after it draws what changed |
+
+Not taken: af666f19a1 (the load plan's package is read once per boot) changes `DiscoverModLoadPlan` and `LoadPlanTargetModule`,
+which this host never calls (`peanuts_helper.cpp` reads the plan itself), and cfb05e36a3 needs runtime 27's 5d68420b6.
+
 ## The tick rate and the map lock (R8, 2026-11-16)
 
 The host ticks the runtime at 60 Hz (`PN_RT_TICK_HZ` in `peanuts_rt.h`), the rate the runtime

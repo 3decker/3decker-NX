@@ -6040,6 +6040,25 @@
    "area": "preparar"
   },
   {
+   "id": "2.1.6-acompanantes-menos-redibujos",
+   "version": "2.1.6",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El acompañante de la segunda pantalla dibuja menos veces su página cuando tiene un mapa quieto, cuando mueves el mapa y al cambiar de página. Así le deja más tiempo del procesador al juego. Aún no lo hemos probado en un teléfono.",
+    "pt": "O complemento da segunda tela desenha a página menos vezes quando o mapa está parado, quando você move o mapa e ao trocar de página. Assim sobra mais processador para o jogo. Ainda não testamos em um celular.",
+    "en": "The second-screen companion draws its page fewer times when its map is still, while you drag the map and when you change pages. That leaves more of the processor to the game. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.5-wiiu-codigo-cambiado",
    "version": "2.1.5",
    "date": "2027-01-01",

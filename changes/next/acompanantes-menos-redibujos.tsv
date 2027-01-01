@@ -1,0 +1,9 @@
+games	*switch1
+area	app
+kind	rendimiento
+status	en prueba
+tier	todas
+es	El acompañante de la segunda pantalla dibuja menos veces su página cuando tiene un mapa quieto, cuando mueves el mapa y al cambiar de página. Así le deja más tiempo del procesador al juego. Aún no lo hemos probado en un teléfono.
+pt	O complemento da segunda tela desenha a página menos vezes quando o mapa está parado, quando você move o mapa e ao trocar de página. Assim sobra mais processador para o jogo. Ainda não testamos em um celular.
+en	The second-screen companion draws its page fewer times when its map is still, while you drag the map and when you change pages. That leaves more of the processor to the game. Not tested on a phone yet.
+source	eden-duo pull request #57: 3b409cd03d, e49e7b3507, 3576959371 (jaumegit123); still_map_test.cpp
