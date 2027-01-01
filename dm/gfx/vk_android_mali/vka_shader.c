@@ -17,6 +17,7 @@
 #include "vka_dynsrc.h"
 #include "vka_unorm_tie.h"
 #include "../vk_android/vka_vsprecise.h"   // 3DECKER-NX: vka_spv_vs_precise
+#include "vka_vslayers.h"   // 3DECKER-NX: vka_spv_layer_base
 #include "plat/plat.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -547,6 +548,14 @@ static void vs_precise(uint64_t key, int stage, uint32_t **w, size_t *nb) {
     if (k <= 2 || !(k & (k - 1))) VLOG("%s shader %016llx: %d results rounded as the console does, multiply and add apart (DM_VK_VS_PRECISE; %d modules so far)", stage_name(stage), (unsigned long long)key, marked, k);
     free(*w); *w = o; *nb = on * 4;
 }
+// 3DECKER-NX: a vertex shader's layer less a base, a pixel shader's plus it, where the driver drops a vertex shader's higher layers (vka_vslayers.h). DM_VK_VS_LAYERS=<n> (restart,
+// default 0 = off, not compared on a phone here yet): the layers a vertex shader reaches, 8 on Arm's driver; vka_draw.c draw_layers makes the draws
+static void layer_base(uint64_t key, int stage, uint32_t **w, size_t *nb) {
+    if ((stage != DMSH_VK_STAGE_VS && stage != DMSH_VK_STAGE_FS) || VKA_ENV("DM_VK_VS_LAYERS", 0) < 1) return;
+    size_t on = 0; uint32_t *o = vka_spv_layer_base(*w, *nb / 4, &on); if (!o) return;
+    static _Atomic int n; if (atomic_fetch_add(&n, 1) < 8) VLOG("%s shader %016llx: its layer is taken from a base (DM_VK_VS_LAYERS)", stage_name(stage), (unsigned long long)key);
+    free(*w); *w = o; *nb = on * 4;
+}
 // The library's words for a module, made ready for this device: subgroups of one lane where the stage has none (single_lane), a geometry shader's empty runs filled (gs_fill).
 // raw_locs: the pixel outputs the caller retypes next for integer targets (vka_spv_fout_retype), whose bits stay
 static void prep_words_raw(const dmsh_vk_entry *e, uint64_t key, uint32_t **w, size_t *nb, uint32_t raw_locs) {
@@ -561,6 +570,7 @@ static void prep_words_raw(const dmsh_vk_entry *e, uint64_t key, uint32_t **w, s
     gs_fill(key, e->stage, w, nb);
     vka_tf_prep(key, w, nb);   // PEANUTS: a transform feedback capture variant's words get their capture (vka_tf.c; a key of no variant, every library key among them: untouched)
     if (e->stage == DMSH_VK_STAGE_FS) unorm_tie(*w, *nb / 4, raw_locs);   // every pixel module, the derived ones too
+    layer_base(key, e->stage, w, nb);   // 3DECKER-NX
 }
 static void prep_words(const dmsh_vk_entry *e, uint64_t key, uint32_t **w, size_t *nb) { prep_words_raw(e, key, w, nb, 0); }
 // PEANUTS begin: tables of texture handles read through the texture pool (vka_spv_table_pool has the why: the translator's 32-element arrays over Hogwarts Legacy's
@@ -1881,6 +1891,10 @@ vka_shader *vka_shader_make(const vka_shlib *L, uint64_t key) {
         memset(s->fcomp, 0xf, sizeof s->fcomp);
         if (m && V.memu && (e->stage == DMSH_VK_STAGE_TS || e->stage == DMSH_VK_STAGE_MS)) {}   // drawn through compute: its converted modules are made at its first draw (vka_memu.c)
         else if (m) s->mods[DMSH_VK_MOD_BASE] = spv_module(L, e, m, key, &why, err, sizeof err, e->stage == DMSH_VK_STAGE_FS && VKA_ENV("DM_VK_FOUT_COMPS", 1) ? s->fcomp : NULL, DMSH_VK_MOD_BASE); // PEANUTS (PR #164)
+        if (m && !why && (e->stage == DMSH_VK_STAGE_VS || e->stage == DMSH_VK_STAGE_FS) && VKA_ENV("DM_VK_VS_LAYERS", 0) > 0) {   // 3DECKER-NX: its pipelines' layouts need the layer base
+            size_t nb = 0; char e4[96]; uint32_t *w = vka_shlib_spirv(L, m, &nb, e4, sizeof e4);
+            if (w) { s->lbase = (uint8_t)vka_spv_layer_reads_base(w, nb / 4); free(w); }
+        }
         if (m && !why && s->mods[DMSH_VK_MOD_BASE]) rs_scan(s, L, s->e, m);   // PEANUTS: DM_RES_SCALE: its use of the translator's scale code (above); every shader, as the scale can be turned on live (vka_rs_live)
         // PEANUTS: the formats its shader images declare (vka_imgdecl.h), when it has any. Not on Qualcomm's driver (512.676, Adreno 740): an R32_UINT / R32G32_UINT view
         // puts that format in the image's format list, the driver then makes the image without UBWC, and Kirby Star Allies' G-buffer, drawn uncompressed, came out in five

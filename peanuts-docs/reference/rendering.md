@@ -632,6 +632,20 @@ The replay on Metal (`dm/gfx/nvn/nvn_mtl.m`) and the Vulkan and OpenGL layers. E
 - **Fix:** a draw whose vertex shader writes the layer opens a layered pass (`g_rp_layered` in `draw`, `g_pass.layered` in `rp_begin_ex`): the pass gets every layer the attachments have from their attached one on (3D textures: depth planes), and it is split when the next draw's shader differs. `DM_NVN_PASSDUMP` prints `L … layered pass: n layers`.
 - **Found on:** [Pokémon Legends: Z-A](../../dm/games/0100F43008C44000/README.md): the 3D scene came out black once the opening reached Lumiose. The game builds its 32×32×32 colour grading LUT with `b29f08619f379a83`, one instance per depth plane, each writing its plane through `render_target_array_index`, and tone-maps the frame through that LUT.
 
+### Arm's driver draws only the first 8 layers of a layered pass
+
+- **Platforms:** Android on Arm's Mali driver.
+- **Symptom:** a 3D scene nearly black, with dim outlines of the characters, while menus and the HUD look right. Pokémon Legends: Z-A does it from Lumiose on (reported for a Mali-G715,
+  driver 0xd803000, by the author of the fix).
+- **Cause:** the driver drops every primitive whose layer comes from a vertex shader and is 8 or more, whatever the framebuffer's layer count. Z-A fills its 32×32×32 colour grading
+  table with one instance per slice, so slices 8 to 31 stay empty. A geometry shader's layer reaches all of them.
+- **Fix:** `DM_VK_VS_LAYERS=8` (restart, default 0 = off), Mali engine: such a draw is made again for each later 8 layers, in a pass over the targets from that group's first layer on
+  (`vka_draw.c` `draw_layers`). The vertex shader writes its layer less that base and a pixel shader that reads the layer adds it back (`vka_vslayers.h`).
+- **Check:** the log says `a draw whose vertex shader writes the layer into 32 layers: made 3 more times`. `dm/tools/tests/test_vs_layers.py`. Not run on a phone here.
+- **Limits:** the later draws count on the driver dropping negative layers as well, which Vulkan leaves undefined: use it only where the symptom shows. A vertex shader that also
+  writes memory is drawn once, with a `[RED]` line.
+- **Found on:** [Pokémon Legends: Z-A](../../dm/games/0100F43008C44000/README.md).
+
 ### Passes into other layers of one texture level run as one layered pass
 
 - **Symptom:** a frame-time spike every few frames (the Metal HUD's frame-time line jumps by several ms at a regular interval) while the scene stands still; `DM_NVN_GPUPROF` over consecutive frames shows the slow frame with about 130 more render passes, each one draw into a 64x64 to 8x8 face of a cube or array level, and the next pass starting late.

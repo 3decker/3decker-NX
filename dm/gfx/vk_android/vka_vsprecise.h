@@ -1,7 +1,7 @@
 // 3DECKER-NX: the console's separate multiply and add kept apart in the shaders that place vertices (DM_VK_VS_PRECISE, vka_shader.c vs_precise of both engines). Maxwell rounds each
 // FMUL and FADD on its own and fuses only where the program says FFMA (a GLSL Fma in the module, which stays); a Vulkan driver may join an OpFMul and an OpFAdd as it likes. Two vertex
 // shaders that add the same products in another order then give one vertex two depths, and a pass that tests against the other's depth fails in blocks.
-// After droidplay-core 22522e03 (enjoyerofslop, dm/android/spv_precise.h), MIT, Copyright (c) 2026 seedds (NOTICE). Plain C: dm/host/tests/t_android_vsprecise.c
+// After droidplay-core 22522e03 (enjoyerofslop, dm/android/spv_precise.h), MIT, Copyright (c) 2026 seedds (NOTICE). Plain C: dm/tools/tests/test_vs_precise.py
 #ifndef VKA_VSPRECISE_H
 #define VKA_VSPRECISE_H
 #include <stddef.h>

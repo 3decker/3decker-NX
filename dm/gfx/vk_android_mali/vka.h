@@ -749,6 +749,7 @@ typedef struct vka_shader {
     int8_t clip_status;                 // PEANUTS(mali-port IC-G19): cached vka_spv_clip_status
     void *clip_info;                    // PEANUTS(mali-port IC-G19): cached vka_spv_clip_info* (allocated when non-NONE or FS)
     int pins;                           // pipeline builds holding its modules now (vka_shader_pin / vka_shader_unpin, under vka_shader.c's g_mu)
+    uint8_t lbase;                      // 3DECKER-NX: its modules read the layer base (vka_vslayers.h, DM_VK_VS_LAYERS)
     uint8_t keep_mods;                  // its modules cannot be made again from the library (a remapped, instanced or compute-converted copy): never given back
 } vka_shader;
 // Shader modules only while a pipeline is built from them (DM_VK_MOD_RELEASE, vka_shader.c): a build pins its shaders before it asks for modules and unpins them once
@@ -832,7 +833,7 @@ int vka_static(VkDeviceSize n, VkDeviceSize align, vka_span *out);   // host-vis
 
 // ---------- Pipelines (vka_pso.c) ----------
 #include "vka_gkey.h"   // vka_gkey: what a graphics pipeline is made from beyond its shaders and layout (Vulkan-free: the prewarm list's unit test reads it)
-typedef struct { VkPipelineLayout layout; VkDescriptorSetLayout set0; int push; uint32_t ndesc; } vka_layout;
+typedef struct { VkPipelineLayout layout; VkDescriptorSetLayout set0; int push; uint32_t ndesc; VkShaderStageFlags lbase; } vka_layout;   // 3DECKER-NX: lbase: the stages that read the layer base (vka_vslayers.h), a push constant at byte 0
 int vka_layout_of(vka_shader *const sh[VKA_NSTAGE], int compute, vka_layout *out);   // the set-0 layout of these stages' records with the pools' set 1
 VkPipeline vka_gfx_pipeline(vka_shader *const sh[VKA_NSTAGE], const vka_layout *lay, const vka_gkey *k);
 VkPipeline vka_gfx_pipeline_now(vka_shader *const sh[VKA_NSTAGE], int why, long long count, uint32_t w, uint32_t h);   // PEANUTS: the last lookup's pipeline made on the frame path when a background thread was to make it (DM_VK_PSO_ASYNC; vka_psosync.h)
