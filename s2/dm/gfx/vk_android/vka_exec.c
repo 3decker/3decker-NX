@@ -3273,8 +3273,31 @@ static uint32_t resolve_axis(int32_t *src, int32_t *dst, int32_t src_n, int32_t 
     *src += first; *dst += first;
     return (uint32_t)(end - first);
 }
+static void t2t_written(vka_img *d, unsigned dl, unsigned layer, unsigned layers, VkRect2D stored) {   // a copy into d was recorded
+    vka_img_written(d, VKA_SUP_COPY);
+    g_stat_ops++;
+    d->block_wrote = 1; if (d->block_writer) vka_block_store(g_cb, d, dl, layer, layers, stored);
+    vka_barrier(g_cb);
+}
+// 3DECKER-NX: a sheet the game copies out of, straight from its storage, with no image made for it (DM_VK_COPY_DIRECT; vka_tex.c). 0: the copy goes as before
+static int copy_t2t_direct(const p_copy_t2t *c) {
+    const NVNcopyRegion *s = &c->sr, *r = &c->dr;
+    if (!vka_tex_direct_kind(c->src) || c->src == c->dst || s->width <= 0 || s->height <= 0 || s->width != r->width || s->height != r->height || (r->depth > 0 && s->depth > 0 && r->depth != s->depth) ||
+        (s->xoffset | s->yoffset | s->zoffset | r->xoffset | r->yoffset | r->zoffset) < 0 || (c->flags & (NVN_COPY_FLAGS_MIRROR_X_BIT | NVN_COPY_FLAGS_MIRROR_Y_BIT | NVN_COPY_FLAGS_MIRROR_Z_BIT | DM_COPY_RESOLVE))) return 0;
+    vka_img *d = vka_tex_get(c->dst, g_cb);
+    if (!d || d->half) return 0;
+    unsigned sl = c->has_sv && c->sv.set_levels ? c->sv.base_level : 0, dl = c->has_dv && c->dv.set_levels ? c->dv.base_level : 0;
+    unsigned sz = (c->has_sv && c->sv.set_layers ? c->sv.min_layer : 0) + (unsigned)s->zoffset, dz = (c->has_dv && c->dv.set_layers ? c->dv.min_layer : 0) + (unsigned)r->zoffset, nz = s->depth > 0 ? (unsigned)s->depth : 1;
+    vka_tex_own(d, g_cb); vka_tex_soft_copy(d, (int)dl, g_cb);
+    if (d->trimmed && dl < d->base) return 0;   // (copy_t2t says so in the log)
+    if (!vka_img_lv(d, &dl)) return 1;   // (a level the destination leaves out: nothing to write, and no reason to make the sheet's image)
+    if (!vka_tex_copy_direct(c->src, sl, sz, nz, (uint32_t)s->xoffset, (uint32_t)s->yoffset, (uint32_t)s->width, (uint32_t)s->height, d, dl, dz, (uint32_t)r->xoffset, (uint32_t)r->yoffset, g_cb)) return 0;
+    t2t_written(d, dl, dz, nz, (VkRect2D){{r->xoffset, r->yoffset}, {(uint32_t)r->width, (uint32_t)r->height}});
+    return 1;
+}
 static void copy_t2t(const p_copy_t2t *c) {
     if (!c->src || !c->dst) return;
+    if (copy_t2t_direct(c)) return;
     vka_img *s = vka_tex_get(c->src, g_cb), *d = vka_tex_get(c->dst, g_cb);
     if (!s || !d) return;
     if (s->half || d->half) { VRED_ONCE("copy of a half-size shadow map (serials %llu, %llu): left out", (unsigned long long)s->serial, (unsigned long long)d->serial); return; }
@@ -3282,6 +3305,8 @@ static void copy_t2t(const p_copy_t2t *c) {
     unsigned sl = c->has_sv && c->sv.set_levels ? c->sv.base_level : 0, dl = c->has_dv && c->dv.set_levels ? c->dv.base_level : 0;
     unsigned sz0 = c->has_sv && c->sv.set_layers ? c->sv.min_layer : 0, dz0 = c->has_dv && c->dv.set_layers ? c->dv.min_layer : 0;
     vka_tex_soft_copy(s, -1, g_cb); vka_tex_soft_copy(d, (int)dl, g_cb);   // (restore a soft source or an omitted destination level)
+    if (s->trimmed && sl < s->base) VRED_ONCE("texture copy from level %u of serial %llu, which its image leaves out (it starts at %u: DM_VK_SPARSE_TRIM): nothing copied", sl, (unsigned long long)s->serial, s->base);
+    if (d->trimmed && dl < d->base) { static int n; if (n++ < 12) VLOG("texture copy into level %u layer %d of serial %llu passed over: its image starts at level %u (DM_VK_SPARSE_TRIM)", dl, (int)dz0 + c->dr.zoffset, (unsigned long long)d->serial, d->base); }
     if (!vka_img_lv(s, &sl) || !vka_img_lv(d, &dl)) return;
     VkImageAspectFlags sa = s->aspect & (s->f.kind >= 3 ? VK_IMAGE_ASPECT_DEPTH_BIT | VK_IMAGE_ASPECT_STENCIL_BIT : VK_IMAGE_ASPECT_COLOR_BIT), da = d->aspect;
     int bits = (sa == VK_IMAGE_ASPECT_COLOR_BIT) != (da == VK_IMAGE_ASPECT_COLOR_BIT);   // between a colour and a depth texture
@@ -3456,10 +3481,7 @@ bit_copy:
     }
 written:
     vka_img_read(s);
-    vka_img_written(d, VKA_SUP_COPY);
-    g_stat_ops++;
-    d->block_wrote = 1; if (d->block_writer) vka_block_store(g_cb, d, dl, ds.baseArrayLayer, ds.layerCount, stored);
-    vka_barrier(g_cb);
+    t2t_written(d, dl, ds.baseArrayLayer, ds.layerCount, stored);
 }
 // (as copy_b2t: only a plain copy, one source level's texels to as many of the destination, of one format. A source with mips is left out: its copy may be mirrored into the storage,
 // vka_tex_mirror_mip, and the destination then keeps following it)

@@ -546,6 +546,7 @@ typedef struct vka_img {
     // Texture levels in views, render targets and copies go through vka_img_lv
     // vmin: the texture level its sampled views start at (vka_tex.c sparse_base: the finest level from which every level is wholly mapped)
     uint32_t base, vmin;
+    uint8_t trimmed;         // 3DECKER-NX: base is vmin though some layers have finer levels mapped (DM_VK_SPARSE_TRIM)
     // A level child (vka_tex.c level_child): a texture whose storage is levels lvk.. of par's (nvn_tex_level_of), seen through par's image: its VkImage, geometry and levels are
     // par's, its texture level j is the image's level j + lvk (vka_img_lv, view_of), and it has no memory or upload of its own. nkids: a parent's live children (it is kept and not remade)
     struct vka_img *par; uint32_t lvk, nkids;
@@ -634,6 +635,8 @@ void vka_lrz_touch(VkCommandBuffer cb, vka_img *cur, int loads);   // Adreno LRZ
 // Restore a soft texture before reading it (dst_level = -1) or writing an omitted level.
 // The replay thread records copies of retained GPU content on cb.
 void vka_tex_soft_copy(vka_img *im, int dst_level, VkCommandBuffer cb);
+int vka_tex_direct_kind(const tex_t *t);   // 3DECKER-NX: vka_tex.c "Copies straight from a texture's storage" (DM_VK_COPY_DIRECT)
+int vka_tex_copy_direct(const tex_t *t, uint32_t lv, uint32_t ly, uint32_t nz, uint32_t sx, uint32_t sy, uint32_t w, uint32_t h, vka_img *d, uint32_t dl, uint32_t dly, uint32_t dx, uint32_t dy, VkCommandBuffer cb);
 void vka_tex_over_begin(const tex_t *t, unsigned lv, unsigned l0, const NVNcopyRegion *r);   // 3DECKER-NX: the copy about to be recorded writes this region of t: a new image it fills whole takes no old content first (DM_VK_COPY_OVER)
 void vka_tex_over_end(VkCommandBuffer cb);   // after that copy: the content is uploaded after all when it was not recorded
 void vka_tex_soft_stats(char *b, size_t n);          // soft textures now: how many, the storage bytes their finest levels take, and how many went whole

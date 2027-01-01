@@ -212,6 +212,7 @@ DM_LSFG_QUALITY	developer	Performance			text			both
 DM_LSFG_SCHED	developer	Diagnostics			text			both							
 DM_LSFG_STILL	developer	Performance			text			both							
 DM_LSFG_TARGET	developer	Performance			text			both							
+DM_MAIN_HANDOFF_NOTIFY	developer	Game			text			both							
 DM_MARK_DRAWS	developer	Diagnostics			text			both							
 DM_MARK_KEYS_STOP	developer	Input			text			both							
 DM_MAX_RES	developer	Diagnostics			text			both							
@@ -567,6 +568,8 @@ DM_STALL_DUMP	developer	Diagnostics			text			both
 DM_START_IN_HAND	developer	Game			text			both							
 DM_STEADY_LEGACY	developer	Game			text			both							
 DM_SVC	developer	Diagnostics			text			both							
+DM_SVC_FAST	developer	Game			text			both							
+DM_SVC_SPIN_US	developer	Game			text			both							
 DM_SWKBD_UTF8	developer	Game			text			both							
 DM_SYMCHECK	developer	Diagnostics			text			both							
 DM_TBUF_ALIGN	internal	Diagnostics			text			both						Mac or iOS only	
@@ -597,6 +600,7 @@ DM_TEST_WINDOW	developer	Diagnostics			text			both
 DM_THERMAL_CAP	internal	Game			text			both						Mac or iOS only	
 DM_THR	developer	Diagnostics			text			both							
 DM_THRCPU	internal	Diagnostics			text			both						Mac or iOS only	
+DM_THREAD_TICKS_LEGACY	developer	Game			text			both							
 DM_TIME	developer	Game			text			both							
 DM_TIME_OFFSET	developer	Game			text			both							
 DM_TOUCH_DOCKED	developer	Input			text			both							
@@ -623,6 +627,7 @@ DM_VK_AFF_ALL	developer	Diagnostics			text			both
 DM_VK_AFF_LANES	developer	Diagnostics			text			both							
 DM_VK_AFF_REPLAY	developer	Diagnostics			text			both							
 DM_VK_AHEAD_GROUP	developer	Graphics			text			both							
+DM_VK_ALLOC_TIME	developer	Diagnostics			text			both							
 DM_VK_ANISO	developer	Graphics			text			both							
 DM_VK_APP_MEM_LIMIT	developer	Memory			text			both							
 DM_VK_ATLAS_OBSERVE	developer	Diagnostics			text			both							
@@ -654,6 +659,7 @@ DM_VK_COALESCE_PCT	developer	Graphics			text			both
 DM_VK_COARSE	developer	Diagnostics			text			both							
 DM_VK_COARSE_PS	developer	Diagnostics			text			both							
 DM_VK_COARSE_SURFACES	developer	Graphics			text		Off	both							
+DM_VK_COPY_DIRECT	developer	Graphics			text			both							
 DM_VK_COPY_FMT	developer	Graphics			text		1	both							
 DM_VK_COPY_HOLES	developer	Graphics			text		1	both							
 DM_VK_COPY_OVER	developer	Graphics			text			both							
@@ -865,6 +871,7 @@ DM_VK_IMG_LOAD_STAGE	developer	Memory			text			both
 DM_VK_IMG_MOVE_MB	developer	Memory			text			both							
 DM_VK_IMG_PARK	advanced	Graphics	Keep freed textures	off: ground or walls turn dark or lose their texture while you walk (what the game drew once is lost)	toggle	Off=0;On=30	On	both	Off can leave parts of the ground dark in some games.				texture;dark;stutter		
 DM_VK_IMG_PARK_DRAWN_ONCE	developer	Memory			text			both							
+DM_VK_IMG_PARK_MB	developer	Memory			text			both							
 DM_VK_IMG_PARK_ONCE_MB	developer	Memory			text			both							
 DM_VK_IMG_PSI	advanced	Memory	Memory pressure guard	textures reload and stutter although the phone has free memory (Off gives the older behaviour)	toggle	Off=0;On=1	On: the texture cache shrinks when Android stalls on memory	both							
 DM_VK_IMG_PSI_EASE	developer	Diagnostics			text			both							
@@ -879,6 +886,7 @@ DM_VK_IMG_SPARE_MB	developer	Memory			text			both
 DM_VK_IMG_SPARE_S	developer	Memory			text			both							
 DM_VK_IMG_SPARE_SMALL_MB	developer	Memory			text			both							
 DM_VK_IMG_SPARE_SMALL_S	developer	Memory			text			both							
+DM_VK_IMG_SPARSE_KEEP	developer	Memory			text			both							
 DM_VK_IMG_SPV	internal	Diagnostics			text			both						test harness	
 DM_VK_IMG_SUPERSEDE	developer	Memory			text			both							
 DM_VK_IMG_UPDATE_MS	developer	Memory			text			both							
@@ -1085,6 +1093,7 @@ DM_VK_PSO_ASYNC_BLEND	developer	Performance			text			both
 DM_VK_PSO_ASYNC_FIRST	developer	Performance			text			both							
 DM_VK_PSO_ASYNC_LAYER	developer	Performance			text			both							
 DM_VK_PSO_FAIR_MS	developer	Performance			text			both							
+DM_VK_PSO_FRAME_WAIT_MS	developer	Performance			text			both							
 DM_VK_PSO_JOIN	developer	Performance			text			both							
 DM_VK_PSO_LIBS_AHEAD	developer	Performance			text			both							
 DM_VK_PSO_LIBS_AHEAD_MB	developer	Performance			text			both							
@@ -1186,6 +1195,7 @@ DM_VK_SPARSE_RES_MB	developer	Graphics			text			both
 DM_VK_SPARSE_ROOM_MB	developer	Graphics			text			both							
 DM_VK_SPARSE_ROOM_MS	developer	Graphics			text			both							
 DM_VK_SPARSE_SPLIT	developer	Graphics			text			both							
+DM_VK_SPARSE_TRIM	developer	Graphics			text			both							
 DM_VK_SPEC_FOLD	developer	Graphics			text			both							
 DM_VK_SPEC_MAPS_PCT	developer	Graphics			text			both							
 DM_VK_SPV_DIR	internal	Diagnostics			text			both						test harness	

@@ -103,11 +103,29 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     private final AudioFocus focusState = new AudioFocus();
     /** The focus listener (AudioFocus): a loss for good while the game is on screen leaves the sound on, and the log says so once per loss */
     private void focusChanged(int f) {
+        if (audioMode != null) return;   // 3DECKER-NX: a change from before the refusal (requestFocus) says nothing about the call
         boolean intr = focusState.changed(f, !stopped);
         if (f == AudioManager.AUDIOFOCUS_LOSS && !intr) Native.note("audio focus lost for good with the game on screen: its sound goes on");
         Native.audioFocus(this, intr);
     }
-    private boolean requestFocus() { boolean g = audio.requestAudioFocus(focus) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED; focusState.requested(g); return g; }
+    private boolean requestFocus() {
+        boolean call = AudioFocus.interrupts(audio.getMode());
+        boolean g = audio.requestAudioFocus(focus) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED; focusState.requested(g);
+        // 3DECKER-NX: from asterwake 307ed6d1 (Link-248, GPL-3.0). A phone call keeps the focus and Android refuses it; no gain comes at the hang-up, so the game stayed silent until it was left and opened again
+        if (g) stopWatchingCalls(); else if (call || AudioFocus.interrupts(audio.getMode())) watchCalls();
+        return g;
+    }
+    private void watchCalls() {   // the sound follows the audio mode: interrupted during a call only
+        if (audioMode != null) return;
+        audioMode = new AudioManager.OnModeChangedListener() {
+            @Override public void onModeChanged(int m) { if (audioMode == this) Native.audioFocus(GameActivity.this, AudioFocus.interrupts(m)); }   // (not one queued before its removal)
+        };
+        audio.addOnModeChangedListener(getMainExecutor(), audioMode);
+        audioMode.onModeChanged(audio.getMode());   // the call may have ended meanwhile
+    }
+    private void stopWatchingCalls() {
+        if (audioMode != null) { audio.removeOnModeChangedListener(audioMode); audioMode = null; }
+    }
     private AudioManager.OnModeChangedListener audioMode;   // Play with other apps' sound: no focus, a phone call interrupts the sound through the audio mode (AudioFocus.interrupts)
     private volatile AudioDeviceCallback route;
     private boolean routeReady;
@@ -1698,7 +1716,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         if (displays != null) displays.unregisterDisplayListener(tvWatch);
         if (audio != null) {
             if (focus != null) audio.abandonAudioFocusRequest(focus);
-            if (audioMode != null) { audio.removeOnModeChangedListener(audioMode); audioMode = null; }
+            stopWatchingCalls();
             if (route != null) { audio.unregisterAudioDeviceCallback(route); route = null; }
         }
         boolean ends = RunGuard.endsProcess(isFinishing(), isChangingConfigurations()) && (!started || Native.EVENTS.owns(this));   // 3DECKER-NX: not under a newer screen of the game (a quick return)
@@ -1972,8 +1990,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         // and only a phone call interrupts it, through the audio mode (AudioFocus.interrupts), which also ends an interruption the screen that went saw once the call is
         // over. Off: the focus request
         if (Prefs.mixAudio(this)) {
-            audioMode = m -> Native.audioFocus(this, AudioFocus.interrupts(m));
-            audio.addOnModeChangedListener(getMainExecutor(), audioMode);
+            watchCalls();
             Native.audioFocus(this, AudioFocus.interrupts(audio.getMode()));
             Native.note("audio: playing with other apps' sound, no audio focus (Settings)");
         } else {

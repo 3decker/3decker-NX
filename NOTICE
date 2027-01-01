@@ -58,6 +58,26 @@ Protections of Switch 1 saves (dm/host/hle_fs.c and their tests), after Asterwak
 A tracked page counted as written before it becomes writable (dm and s2/dm gfx/nvn/nvn_dirty.c stamp_pages, s2/dm/gfx/tests/t_upjob.c) after asterwake 20def210 (Link-248), GPL-3.0
 The free memory the preparation of a Switch 2 game wants, a share of the phone's (s2/dm/gfx/vk_android/vka_psogate.h vkpg_import_reserve, vka_pso.c, vka_parts.inc, their tests) after asterwake 0e10ecc4 (Link-248), GPL-3.0
 Which kinds of GPU work Turnip's safe set leaves out on an Adreno 8xx after the GPU stopped in a game (s2/dm/gfx/vk_android/vka_hangset.h, vka_auto.h, vka_sparse.c, vka_tex.c, vka_exec.c, vka_dev.c, their tests) after asterwake e877566d and 5823522e (Link-248), GPL-3.0
+Preparing a game as a specialUse foreground service, without Android's 6 hours a day (PrepareForeground.java in both launchers, their manifests, test_prepare_foreground.py) after c1c84d9e by klark231 (an asterwake fork), GPL-3.0
+A Switch 2 game's sound outputs: two opens for the last place, a stream that does not stop (both engines), the format of an input stream (hle_audio.c, t_audio.c, t_audio_feed.c) after asterwake 00049707, 54c7439c, e43887c8 and fd3dfd94 (Link-248), GPL-3.0
+The game's sound after a phone call that was on when the player came back (GameActivity.java in both launchers, test_call_focus.py) after asterwake 307ed6d1 (Link-248), GPL-3.0
+Answers of the Switch 2 kernel's address arbiter and CreateEvent (hle_thread.c, t_thread_answers.c, t_thread_close.c) after asterwake 33a4d2a1 and bc1d03df (Link-248), GPL-3.0
+An error for a RomFS image that ends early (s2 hle_fs.c, t_fs.c) after asterwake 6c461ef3 (Link-248), GPL-3.0
+A texture upload without memory for its copy, and its barrier after an upload batch that cannot start again (vka_tex.c, vka_dev.c, test_vka_upload_edges.py) after asterwake 857f1636 and f4b02a39 (Link-248), GPL-3.0
+A notice in place of a 50 us sleep for a thread held in a same-core handoff of a Switch 2 game (s2 hle_thread.c, t_handoff_wait.c) from our Switch 1 engine, which has it from Peanuts Native, GPL-3.0; pointed out by BananaNative 33b08d5d (UrDone4), MIT, whose 50 us look it keeps
+Which parked images go first over DM_VK_IMG_PARK_MB, the ones another image was drawn over (s2 vka_tex.c, vka_texlimit.h, test_park_cap.py) after the idea of mkw-recomp PR 468 (AngeloAscheri), MIT
+Timing vkAllocateMemory on the recording thread (s2 vka_hostmem.c, vka_alloctime.h, t_android_hostmem.c) after TheRealBeaw, GPL-3.0-or-later; the table by free memory is ours
+Giving back the last empty image block when the driver refuses memory (s2 vka_imgmem.c, vka_dev.c, test_vka_texture_replay.py) after asterwake 08621433 (Link-248), GPL-3.0
+A Switch 2 game's thread processor time at its counter's rate (s2 hle_thread.c, t_thread_answers.c) after asterwake 2b4c9c8d (Link-248), GPL-3.0
+Texture copies straight from a sheet's storage, off by default (s2 vka_tex.c, vka_copydirect.h, nvn_deswizzle_rect, their tests) after TheRealBeaw's DM_VK_COPY_DIRECT (3c47a74, 30ff1e0), GPL-3.0-or-later
+Sparse arrays without the levels no view of the whole array reads, off by default (s2 vka_tex.c, vka_soft.h, t_android_soft.c) after TheRealBeaw's DM_VK_SPARSE_TRIM (a8ce786), GPL-3.0-or-later
+Keeping sparse images the texture cache does not count, off by default (s2 vka_texlimit.h, vka_tex.c, their tests) after TheRealBeaw's DM_VK_IMG_SPARSE_KEEP (5621fb3), GPL-3.0-or-later
+The guest threads' futex lock and sleeps, off by default (s2 svc_park.h, hle_thread.c, t_svc_park.c) after TheRealBeaw's DM_SVC_FAST (2013a47) and Alpine 2.0.1021's svc_park.h and test, GPL-3.0-or-later
+A limit per frame on waiting for new pipelines, off by default (s2 vka_framewait.h, vka_pso.c, test_vka_frame_wait.py) after Swap2-Native's DM_VK_PSO_FRAME_WAIT_MS (PR 66), MIT
+Relocations of type NONE left alone (dm/host and s2/dm/host loader.c, t_nro.c) after asterwake c08990bd, GPL-3.0
+Room below a thread's stack for the host's functions (s2 hle_svc.c, t_svc_memory.c) after asterwake abd0f4b0, GPL-3.0
+MAILBOX among a Vulkan game's present modes (s2 vka_guestvk.c, test_vka_guest_modes.py) after asterwake fed15a8a by ysosrsss, GPL-3.0
+Prepare's compression level for a Switch 2 game's shaders (s2 PackService.java, test_vk_android_results.py) after asterwake f875e9a2 (Link-248), GPL-3.0: the level only
 The lower screen of Switch 2 games on handhelds other than the AYN Thor (s2 ThorLowerScreen.java, S2Hooks.java, their test) after asterwake #76 (ranger-blue), GPL-3.0
 The Nintendo DS's lower screen on the second display (NdsSecond.java, NdsTwo.java): the idea of melonDS Android (Rafael Caetano), GPL-3.0, no code of it
 The Wii U GamePad on the second screen (WiiUPad.java): the idea of WatermelonU (SapphireRhodonite), MPL-2.0, no code of it

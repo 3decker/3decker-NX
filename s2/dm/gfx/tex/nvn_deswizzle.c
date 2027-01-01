@@ -102,6 +102,26 @@ int nvn_deswizzle_rows(const nvn_texdesc *d, unsigned level, unsigned layer, con
 int nvn_deswizzle_box(const nvn_texdesc *d, unsigned level, unsigned layer, const void *src, void *dst, size_t dst_pitch, uint32_t y0, uint32_t y1, uint32_t z0, uint32_t z1) {
     return move(d, level, layer, (uint8_t *)src, (uint8_t *)dst, dst_pitch, 1, y0, y1, z0, z1, 1);
 }
+// 3DECKER-NX: after TheRealBeaw (GPL-3.0-or-later)
+int nvn_deswizzle_rect(const nvn_texdesc *d, unsigned level, unsigned layer, const void *src, void *dst, size_t dst_pitch, uint32_t g0, uint32_t g1, uint32_t y0, uint32_t y1) {
+    uint32_t row_bytes, rows, slices, bpb; uint64_t base; unsigned th, td;
+    if (nvn_deswizzle_geom(d, level, layer, &row_bytes, &rows, &slices, &base, &th, &td, &bpb) || slices != 1) return -1;
+    uint32_t lb = nvn_tex_level_gobs(d, level) * 64; if (lb < row_bytes) lb = row_bytes;   // as move() lays rows out
+    uint32_t gobs_x = (lb + 63) >> 6, brows = 8u << th;
+    if (g0 >= g1 || g1 > gobs_x || y0 > y1 || y1 > rows || dst_pitch < (size_t)(g1 - g0) * 64) return -1;
+    uint64_t block = 512ull << (th + td), band = gobs_x * block;
+    uint32_t a = gob_off(16, 0), b = gob_off(32, 0), c = gob_off(48, 0);   // a row's four pieces of 16 bytes in a GOB
+    for (uint32_t y = y0, ye; y < y1; y = ye) {   // rows [y, ye) of one row of GOBs
+        uint32_t g8 = y & ~7u; ye = g8 + 8 < y1 ? g8 + 8 : y1;
+        const uint8_t *g = (const uint8_t *)src + base + (g8 / brows) * band + (uint64_t)(g8 % brows / 8) * 512 + g0 * block;
+        for (uint32_t gx = g0; gx < g1; gx++, g += block)
+            for (uint32_t k = y; k < ye; k++) {
+                const uint8_t *s = g + gob_off(0, k); uint8_t *o = (uint8_t *)dst + (size_t)k * dst_pitch + (size_t)(gx - g0) * 64;
+                memcpy(o, s, 16); memcpy(o + 16, s + a, 16); memcpy(o + 32, s + b, 16); memcpy(o + 48, s + c, 16);
+            }
+    }
+    return 0;
+}
 int nvn_deswizzle_block_rows(const nvn_texdesc *d, unsigned level) {
     uint32_t row_bytes, rows, slices, bpb; uint64_t base; unsigned th, td;
     return nvn_deswizzle_geom(d, level, 0, &row_bytes, &rows, &slices, &base, &th, &td, &bpb) ? -1 : (int)rows;

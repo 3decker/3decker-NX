@@ -5131,6 +5131,42 @@
    "area": "app"
   },
   {
+   "id": "2.1.4-switch-2-preparar-comprime-rapido",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En juegos de Switch 2, el paso de los shaders al preparar un juego comprime de una forma mucho más ligera, como ya hacíamos con los de Switch 1. Los shaders ocupan algo más. Los juegos ya preparados siguen igual: no hay que prepararlos otra vez. No lo hemos probado en un teléfono.",
+    "pt": "Em jogos de Switch 2, a etapa dos shaders ao preparar um jogo comprime de um jeito bem mais leve, como já fazíamos nos de Switch 1. Os shaders ocupam um pouco mais. Os jogos já preparados continuam iguais: não é preciso prepará-los de novo. Ainda não testamos em um celular.",
+    "en": "In Switch 2 games, the shaders step of preparing a game compresses in a much lighter way, as we already did for Switch 1 games. The shaders take a little more space. Games already prepared stay as they are: no need to prepare them again. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.1.4-sonido-despues-de-una-llamada",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si vuelves al juego durante una llamada, el sonido del juego regresa al colgar. Antes, si otra app se había quedado con el sonido mientras el juego estaba minimizado, el juego seguía mudo hasta que salías y volvías a entrar. Es para juegos de Switch 1 y de Switch 2, en Android 12 y posteriores. No lo hemos probado en un teléfono.",
+    "pt": "Se você volta ao jogo durante uma ligação, o som do jogo retorna quando ela termina. Antes, se outro app tinha ficado com o som enquanto o jogo estava minimizado, o jogo continuava mudo até você sair e entrar de novo. Vale para jogos de Switch 1 e de Switch 2, no Android 12 e posteriores. Ainda não testamos em um celular.",
+    "en": "If you come back to the game during a phone call, its sound returns when the call ends. Before, if another app had taken the sound while the game was minimized, the game stayed silent until you left and came back again. This is for Switch 1 and Switch 2 games, on Android 12 and later. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.4-shovel-knight-dig-partidas-largas",
    "version": "2.1.4",
    "date": "-",
@@ -5181,6 +5217,23 @@
     "en": "Change on PlayStation so that a damaged or modified disc cannot read or write outside the game's memory. Not tested on a phone yet."
    },
    "area": "consolas"
+  },
+  {
+   "id": "2.1.4-preparar-sin-limite-de-6-horas",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Preparar un juego muy grande ya no se detiene a las 6 horas. Android 15 y posteriores cortan a esa hora el tipo de trabajo que usábamos; ahora la app usa uno sin ese límite, para juegos de Switch 1 y de Switch 2. La notificación con el avance y su botón para detener siguen igual, y en versiones anteriores de Android no cambia nada. No lo hemos probado en un teléfono.",
+    "pt": "Preparar um jogo muito grande não para mais depois de 6 horas. O Android 15 e posteriores cortam nessa hora o tipo de trabalho que usávamos; agora o app usa um sem esse limite, para jogos de Switch 1 e de Switch 2. A notificação com o andamento e o botão para parar continuam iguais, e em versões anteriores do Android nada muda. Ainda não testamos em um celular.",
+    "en": "Preparing a very large game no longer stops after 6 hours. Android 15 and later cut the kind of work we used at that point; the app now uses one without that limit, for Switch 1 and Switch 2 games. The notification with the progress and its button to stop stay the same, and nothing changes on older Android versions. Not tested on a phone yet."
+   },
+   "area": "app"
   },
   {
    "id": "2.1.4-pools-de-sombreadores-esperan",

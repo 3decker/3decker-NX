@@ -109,6 +109,11 @@ static inline uint64_t vktl_keep_frames(const vktl_in *in, const vktl_cfg *c, in
 static inline int vktl_skip_keep(uint64_t keep_frames, uint64_t cur_frame, uint64_t last_frame) {
     return keep_frames && last_frame && cur_frame >= last_frame && cur_frame - last_frame <= keep_frames;
 }
+// 3DECKER-NX: a sparse residency image (vka_sparse.c) counts 0 bytes in the cache, as its tiles come from blocks of their own. Letting one go takes the cache no nearer its limit and
+// costs its whole content again: the ordinary prune keeps it this many unused frames (DM_VK_IMG_SPARSE_KEEP, default 0: none), unless memory is short. After TheRealBeaw 5621fb3
+static inline int vktl_sparse_keep(int frames, int sparse, int is_short, uint64_t cur_frame, uint64_t last_frame) {
+    return frames > 0 && sparse && !is_short && vktl_skip_keep((uint64_t)frames, cur_frame, last_frame);
+}
 static inline int vktl_saver_keep_frames(int frames) { return frames > VKTL_WS_FRAMES ? frames : VKTL_WS_FRAMES + 1; }
 enum { VKTL_GONE_BITS = 12, VKTL_GONE_N = 1 << VKTL_GONE_BITS, VKTL_SHIELD_WINDOW = 1800 };   // (the gone table and window: "Images the saver evicted" below)
 // The shared prune checks fences, references and pool slots separately.
@@ -369,6 +374,14 @@ static inline int vktl_park_keep_once(uint64_t wr_frame, uint32_t wr_run, uint64
 // over its floor maps when Link moves between rooms of a dungeon and does not draw them again (on the console their storage still holds them), and a map whose image had
 // gone after 30 frames came back from its zero storage, the floor plaid (2026-12-08)
 static inline int vktl_park_expired(uint64_t cur, uint64_t parked, int park_frames, int keep) { return !park_frames || (!keep && cur - parked >= (uint64_t)park_frames); }
+// 3DECKER-NX: parked images under a byte cap (DM_VK_IMG_PARK_MB). A game whose dynamic resolution moves finalizes its targets and makes them again at another size nearly every frame:
+// no texture of the old size comes back, and each size's targets waited their 30 frames (or for the list's 256 entries, which then refused targets that do come back). Mario Kart
+// World, Adreno 750: GPU memory 3.4 -> 4.5 GB in the 26 s after its resolution began to move, until Android closed it (2026-12-31). One parked for VKTL_PARK_YOUNG frames or more is
+// not one of those a game makes again each frame, so those go, the one parked longest first, while what is parked is over the cap. cap 0: no cap. Kept ones (vktl_park_keep) never
+enum { VKTL_PARK_YOUNG = 4 };
+static inline int vktl_park_over(uint64_t cur, uint64_t parked, int keep, uint64_t bytes, uint64_t cap) { return cap && bytes > cap && !keep && cur >= parked + VKTL_PARK_YOUNG; }
+// Which of two goes first: one another image was drawn over since (vka_tex.c park_mark_over), then the one parked longest
+static inline int vktl_park_before(int over_a, uint64_t parked_a, int over_b, uint64_t parked_b) { return over_a != over_b ? over_a : parked_a < parked_b; }
 // Whether two storage ranges share a byte (a parked image drawn once goes when a new image is made over any of its storage)
 static inline int vktl_ranges_overlap(uintptr_t a, uint64_t an, uintptr_t b, uint64_t bn) { return an && bn && a < b + bn && b < a + an; }
 static inline int vktl_pack_visits(uint32_t *left, uint32_t sampled, uint32_t storage) {

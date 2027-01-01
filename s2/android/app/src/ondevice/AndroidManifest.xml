@@ -4,6 +4,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <!-- Android 14+: the type's own permission -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- a preparation longer than the 6 hours a day Android 15+ gives dataSync (PrepareForeground) -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <!-- Android 13+: the progress notification; asked for when the user starts a job (the job runs without it, the notification is then only in the task manager) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
@@ -20,12 +22,14 @@
             android:label="@string/common_preparing"
             android:theme="@android:style/Theme.DeviceDefault.Dialog" />
         <!-- The job runs in a process of its own: a crash in a tool never takes the launcher or a running game with it, and the job goes on when the app is swiped away.
-             dataSync: Android 15+ allows it 6 hours per 24 hours (onTimeout pauses the job cleanly); shortService is too short -->
+             specialUse from Android 14 on: Android 15+ allows dataSync, the type before it, 6 hours per 24 hours (PrepareForeground); shortService is too short -->
         <service
             android:name=".PackService"
             android:exported="false"
             android:process=":pack"
-            android:foregroundServiceType="dataSync" />
+            android:foregroundServiceType="dataSync|specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Prepares the player's own game on the device when they ask for it: reads it, converts its code and its shaders. A large game takes more than 6 hours on a slow phone; the notification shows its progress and can stop it." />
+        </service>
         <!-- Builds the shaders a running game asked for and its library lacks (LayerService): the same process as the Prepare job, so the packer's Python is loaded once.
              dataSync: the sampled-keep check runs in the foreground (with no game in front, a plain started service is stopped and its process frozen mid-check) -->
         <service

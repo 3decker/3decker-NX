@@ -202,7 +202,7 @@ static void *allocate(size_t n) { allocated+=n; return malloc(n); }
         code += "static struct { void (*vkCmdCopyBufferToImage)(VkCommandBuffer,VkBuffer,VkImage,VkImageLayout,int,const VkBufferImageCopy *); } vk;\n"
         code += section("enum { GW_COPY,", "static _Atomic uint64_t g_ub_write_epoch;")
         code += section("static uint8_t *gw_content(", "// A raw store's address")
-        code += section("static uint8_t *unmapped_content(", "static uint64_t ft_hash(")
+        code += section("static int unmapped_content(", "static uint64_t ft_hash(")
         code += section("static uint64_t g_st_up[", "// New images (vka_tex_get:")
         code += section("void mtl_pkg_stats(", "// The CPU wrote the texture's storage:")
         code += section("static int upload_rows_tracked(", "// A dense block-linear 2D texture")
@@ -235,7 +235,7 @@ int main(int argc, char **argv) {
         t.d.flags=NVN_TEXTURE_FLAGS_LINEAR;
         t.L.size=im.L.size=3*page;
         im.h=6; t.d.stride=page/2;
-        uint8_t *ref=unmapped_content(&t);
+        uint8_t *ref; assert(unmapped_content(&t,&ref));
         assert(ref && ref[0]==0x35 && !ref[page] && ref[2*page]==0x79);
         uint64_t total=0, first, again;
         g_reup=3;  // whole or band uploads already recorded
@@ -490,6 +490,7 @@ int main(void){
 #include <string.h>
 #include <vulkan/vulkan_core.h>
 #define VRED(...) ((void)0)
+#include "vka_soft.h"
 #define drawn_follow(...) ((void)0)
 #define VRED_ONCE(...) ((void)0)
 #define VLOGQ(...) ((void)0)
@@ -505,7 +506,7 @@ typedef struct {
     int vbind,vtrack,vretry,gpu_owned,wbf_waiting,dcap,watch,refs;
     uint32_t vmin, bfloor, usage;
     struct { uint64_t layer_size; } L;
-    uint64_t va, bneed, swap_fence; void *rs; uint8_t *vmins;
+    uint64_t va, bneed, swap_fence; void *rs; uint8_t *vmins, trimmed;
     void *mem, *vpool;
     nvn_texdesc d;
     vka_fmt f;
@@ -597,6 +598,8 @@ static int g_rebase;
 static unsigned common=2;
 #define sparse_base(p,m,d,l,v) ((*(v)=im->layers==2 ? common : im->vmin),im->layers==2 ? 0u : im->vmin)
 #define dense_floor(d,l,b) (b)
+static int trim;
+#define sparse_start(d,l,any,vmin) (trim && (vmin)>(any) ? (vmin) : (uint32_t)(any))
 #define redirty_ids(i) (invalidations++)
 #define vka_rp_cb() VK_NULL_HANDLE
 static uint64_t prep_fence=7;
@@ -689,6 +692,10 @@ int main(int argc,char **argv) {
         present[0]=4; gen++;
         sparse_refresh(&im0,(VkCommandBuffer)1,1);
         assert(!sparse_need(&im0) && invalidations==7);
+        // DM_VK_SPARSE_TRIM: pages mapped finer in some layers only leave the image where the views start; a start that moved finer, or the switch off, makes it again
+        space=1000; trim=1; gen++; sparse_refresh(&im0,(VkCommandBuffer)1,1); assert(!refreshes && im0.base==2);
+        common=1; gen++; sparse_refresh(&im0,(VkCommandBuffer)1,1); assert(refreshes==1 && im0.base==1 && im0.trimmed);
+        im0.bneed=100; trim=0; gen++; sparse_refresh(&im0,(VkCommandBuffer)1,1); assert(refreshes==2 && !im0.base && !im0.trimmed);
         free(im0.vmins);
         return 0;
     }
@@ -2114,8 +2121,9 @@ int main(void) {
 #include "vka_lowram.h"
 typedef struct {
     uint64_t last_frame, bytes, pool_frame, last_fence;
-    int holds, nkids, is_video, gpu_owned, refs, saver_recurs;
+    int holds, nkids, is_video, gpu_owned, refs, saver_recurs, gone;
     struct { void *blk; int z; } m;
+    void *rs;
 } vka_img;
 static vka_img images[96], *g_live[96];
 static int g_nlive = 10, scans, fail_alloc;
@@ -2124,11 +2132,12 @@ static int g_nlive = 10, scans, fail_alloc;
 static uint64_t frame, g_prune_dry, g_img_bytes, g_img_keep, g_img_base_lim, g_img_ws;
 static struct { uint64_t keep, cap, dry_bytes, dry_frame, keep_frames, made; } g_img_saver;
 static uint64_t g_img_made_b, pass_target;
+static int sparse_frames;
 static int keep, diag, level = 2, pressed = 1, g_img_tight, g_psi_shrink, pinned, psi = 1, trim;
 static struct { unsigned kept; } g_sd;
 static uint64_t g_ram_avail, g_ram_total = 15255 * VKTL_MIB, g_load_end_ns;
 static vktl_load g_img_load;
-#define VKA_ENV(key, def) (!strcmp(key, "DM_VK_RAM_SAVER_ROOM_KEEP") && keep >= 0 ? keep : !strcmp(key, "DM_VK_RAM_SAVER_DIAG") && diag >= 0 ? diag : (def))
+#define VKA_ENV(key, def) (!strcmp(key, "DM_VK_IMG_SPARSE_KEEP") ? sparse_frames : !strcmp(key, "DM_VK_RAM_SAVER_ROOM_KEEP") && keep >= 0 ? keep : !strcmp(key, "DM_VK_RAM_SAVER_DIAG") && diag >= 0 ? diag : (def))
 #define vka_imem_slack() 0
 #define vka_imem_spare_bytes() 0
 #define vka_imem_zbytes() 0
@@ -2158,7 +2167,7 @@ static vktl_load g_img_load;
         code += TEX[loop:TEX.index("        uint64_t before = g_img_bytes", loop)]
         code += r"""
         g_img_bytes -= bytes;
-        c[k].im->bytes = 0;
+        c[k].im->bytes = 0; c[k].im->gone = 1;
         total_bytes = g_img_bytes;
     }
     pass_target = target;
@@ -2254,8 +2263,19 @@ static void shared_room(void) {
         assert(g_sd.kept == 200);   // the diagnostic stayed off
     }
 }
+// A sparse residency image counts nothing in the cache: the oldest of all, it went first and took the cache no nearer its limit (DM_VK_IMG_SPARSE_KEEP)
+static void sparse_image(void) {
+    for (int test = 0; test < 4; test++) {   // off; kept; unused for longer; memory short
+        sparse_frames = test ? test == 2 ? 300 : 1800 : 0; pressed = test == 3; level = 0;
+        g_img_bytes = 900 * MB; g_img_ws = g_img_keep = 600 * MB; g_img_base_lim = 890 * MB; g_nlive = 3;
+        for (int i = 0; i < 3; i++) { g_live[i] = &images[i]; images[i] = (vka_img){.last_frame = 600 + i, .bytes = i ? 100 * MB : 0, .rs = i ? NULL : images}; }
+        prune(1000 + test, 0);
+        assert(images[0].gone == (test != 1) && images[1].gone && !images[0].bytes);
+    }
+}
 int main(int argc, char **argv) {
     if (argc > 1 && !strcmp(argv[1], "shared")) { shared_room(); return 0; }
+    if (argc > 1 && !strcmp(argv[1], "sparse")) { sparse_image(); return 0; }
     if (argc > 1 && !strcmp(argv[1], "start")) {
         // A miss before the first present must not cause a room pass at the next prepare.
         g_img_base_lim = 900 * MB; g_img_bytes = 800 * MB; g_nlive = 0;
@@ -2324,7 +2344,7 @@ int main(int argc, char **argv) {
     return 0;
 }
 """
-        run_fixture(code, args=((), ("dry",), ("oom",), ("start",), ("shared",), ("trim",)))
+        run_fixture(code, args=((), ("dry",), ("oom",), ("start",), ("shared",), ("trim",), ("sparse",)))
 
     def test_saver_returns(self):
         # A slot collision loses a note. Reuse of the same address and shape
@@ -2441,7 +2461,7 @@ static int mip_restore(vka_img *im, VkCommandBuffer cb) {
     memcpy(gpu,&(float){1.0f},4); im->gw_seen=1; return 1;
 }
 #define grid_source(...) ((void)0)
-#define unmapped_content(t) NULL
+#define unmapped_content(t, copy) 1
 #define g_over_now 0   // 3DECKER-NX: no copy recorded over a new texture
 #define over_skip(im, t) 0
 #define nvn_tex_linear_stride(d, l, fallback) ((d)->stride ? (d)->stride : (fallback))
@@ -3755,11 +3775,26 @@ static void sblk_free(sblk *b) {
 }
 """
         code += part("static sblk *g_ready;", "// Ready blocks:")
+        code += r"""
+static int refuse, asked; static sblk made_block = {.size = 1};
+static sblk *sblk_new(VkDeviceSize n, int indices) { return asked++ < refuse ? NULL : &made_block; }
+#define nanosleep(...) ((void)0)
+"""
+        code += part("static sblk *sblk_again(", "// Keep the usual allocator's")
         code += part("static void retire(int c,", "// ---------- Upload batches")
         code += part("static uint64_t g_n_ubatch,", "int vka_up_on(")
         code += part("void vka_up_throttle(", "void vka_up_stats(")
         code += r"""
+static void refused(void) {   // a block the driver refused: what the GPU is done with goes back first, what it still reads stays
+    sblk uploading = {.up = 1, .size = 16*MB, .fence = 4}, done = {.next = &uploading, .size = 16*MB, .fence = 7};
+    g_utl = 1; g_busy = &done; g_scratch_bytes = 32*MB;
+    timeout_on_query = 1; assert(!sblk_again(MB, 0) && !asked && done.size && g_busy == &done);   // the GPU hung at that very reading: nothing is given back
+    hung = timeout_on_query = 0;
+    assert(sblk_again(MB, 0) == &made_block && asked == 1 && !done.size && g_busy == &uploading && uploading.size);
+    g_busy = NULL; g_scratch_bytes = 0;
+}
 int main(void) {
+    refused();
     g_utl = 1; query_error = 1; assert(up_done() == 0); query_error = 0;
     sblk b[16] = {0};
     for (int i = 0; i < 16; i++) {
@@ -4176,7 +4211,7 @@ int main(void) {
 #include "vka_zshare.h"
 static uint64_t avail_mb = 8192;
 static void vka_ram_now(uint64_t *t, uint64_t *a) { *t = 16ull << 30; *a = avail_mb << 20; }
-static _Atomic int on = 1, fail, made, mine, live; static pthread_t self;
+static _Atomic int on = 1, fail, refuse_once, made, mine, live; static pthread_t self;
 static int hole_mb = 16;
 #define VKA_ENV(k,d) (!strcmp(k, "DM_VK_IMGMEM_READY") ? on : !strcmp(k, "DM_VK_IMGMEM_BLOCK_MB") ? BLOCK_MB : !strcmp(k, "DM_VK_IMGMEM_HOLE_MB") ? hole_mb : (d))
 #define VRED_ONCE(...) abort()
@@ -4189,7 +4224,7 @@ static vkz_tab Z;
 static struct { VkDevice dev; VkPhysicalDeviceProperties props; uint64_t max_alloc; } V;
 static void release(VkDevice dev, VkDeviceMemory dm, void *a) { live--; }
 static VkResult allocate(VkDevice d, const VkMemoryAllocateInfo *ai, const void *a, VkDeviceMemory *m) {
-    usleep(20000); if (fail) return VK_ERROR_OUT_OF_DEVICE_MEMORY;
+    usleep(20000); if (fail || atomic_exchange(&refuse_once, 0)) return VK_ERROR_OUT_OF_DEVICE_MEMORY;
     live++; mine += pthread_equal(self, pthread_self()) != 0; *m = (VkDeviceMemory)(uintptr_t)++made; return VK_SUCCESS;
 }
 static VkResult bind(VkDevice d, VkImage i, VkDeviceMemory m, VkDeviceSize o) { return VK_SUCCESS; }
@@ -4271,6 +4306,9 @@ int main(void) {
     for (unsigned n = 0; n < sizeof all / sizeof *all; n++) vka_imem_free(all[n]);
     assert(!S.runs && !S.run_bytes && !S.ded && S.blocks == 1);
     spare_free(1); assert(live == 1);                                                   // the one empty block
+    // refused memory: that block goes too, and the image gets its own
+    refuse_once = 1; vka_imem r = image(12 * MB, (VkImage)(uintptr_t)1); assert(!r.blk && live == 1 && !S.blocks && S.freed == 1);
+    vka_imem_free(&r);
 }
 """
         run_fixture(code)
@@ -4473,6 +4511,7 @@ typedef int nvn_texdesc;
 static _Atomic uint64_t g_ra_helper_maj, g_ra_helper_min;
 static _Atomic int visits[8];
 #define nvn_deswizzle_rows(d, lv, ly, src, dst, pitch, y0, y1) (atomic_fetch_add(&visits[y0], 1), 0)
+#define nvn_deswizzle_rect(...) -1
 """
         code += (DM / "gfx/vk_android/vka_upmt.h").read_text(encoding='utf-8')
         code += r"""

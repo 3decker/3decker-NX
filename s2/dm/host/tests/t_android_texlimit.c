@@ -694,6 +694,8 @@ int main(void) {
     CHECK(vktl_image_cap(8 * GIB, 0, GIB) == 8 * GIB && vktl_image_cap(8 * GIB, 2 * GIB, GIB) == 2 * GIB, "image cap: off, and over a small scene");
     CHECK(vktl_image_cap(8 * GIB, GIB, 2 * GIB) == 2 * GIB + 256 * MIB, "image cap: a scene that needs more keeps it, with room to load");
     CHECK(vktl_image_cap(GIB, 2 * GIB, 0) == GIB && vktl_image_cap(GIB, 512 * MIB, 4 * GIB) == GIB, "image cap: never raises the measured limit");
+    CHECK(vktl_sparse_keep(1800, 1, 0, 5000, 3200) && !vktl_sparse_keep(1800, 1, 0, 5001, 3200) && !vktl_sparse_keep(0, 1, 0, 5000, 4999), "sparse images: kept as many unused frames as asked, none by default");
+    CHECK(!vktl_sparse_keep(1800, 0, 0, 5000, 4999) && !vktl_sparse_keep(1800, 1, 1, 5000, 4999), "sparse images: no other image, and not when memory is short");
     if (!fails) printf("t_android_texlimit: ok\n");
     return fails != 0;
 }

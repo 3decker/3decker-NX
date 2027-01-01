@@ -33,8 +33,7 @@ class Wiring(unittest.TestCase):
         t = ACTIVITY.read_text(encoding='utf-8')
         i = t.index('if (Prefs.mixAudio(this)) {')
         on, off = t[i:t.index('// The callback first reports the devices', i)].split('} else {')
-        self.assertIn('Native.audioFocus(this, AudioFocus.interrupts(m))', on)              # the mode listener goes through AudioFocus
-        self.assertIn('addOnModeChangedListener(', on)
+        self.assertIn('watchCalls();', on)                                                  # the mode listener (peanuts/tests/test_call_focus.py runs it)
         self.assertNotIn('requestFocus()', on)                                              # on: no focus asked for
         self.assertIn('new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)', off)   # off: the request as before
         self.assertIn('if (requestFocus()) Native.audioFocus(this, false);', off)

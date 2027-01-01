@@ -11,7 +11,6 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.content.pm.ServiceInfo;
 import android.os.BatteryManager;
 import android.os.Bundle;
 import android.os.Handler;
@@ -43,7 +42,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * The on-device job (ONDEVICE.md "The service and the screen"): a foreground service of type dataSync in its own process (:pack), started by the launcher's
+ * The on-device job (ONDEVICE.md "The service and the screen"): a foreground service (PrepareForeground: specialUse, dataSync before Android 14) in its own process (:pack), started by the launcher's
  * "Prepare game". It runs the job's steps in order on one worker thread with a partial wake lock, posts an ongoing notification with the step's progress and a
  * Pause action, and goes on when the app is swiped away. Every change goes to job.json, so a killed process loses at most the step in hand (the translation not even
  * that): START_STICKY brings the service back and it resumes a job that was running; the launcher's Resume does the same after a reboot or a force stop.
@@ -55,7 +54,7 @@ import java.util.regex.Pattern;
  *     thermal headroom and the battery. A heat pause offers Go on anyway (ACTION_GO_ON: the card and the notification), which lifts it while this service runs the job.
  *     PEANUTS (#803): a heat pause interrupts only a step that keeps what it did (PackPolicy.heatStops); the others are held where they are (hold) and go on
  *     from there, and it goes on at LIGHT or better, or at MODERATE after PackPolicy.COOL_MS.</li>
- * <li>Android 14+'s 6 hours a day for dataSync services (onTimeout): paused like Pause, reason "timeout"; the launcher's Resume, once the app is open, goes on.</li>
+ * <li>Android 15+'s 6 hours a day for dataSync services (onTimeout; only where Android refused specialUse): paused like Pause, reason "timeout"; the launcher's Resume, once the app is open, goes on.</li>
  * </ul>
  * The launcher binds with a Messenger (MSG_REGISTER with replyTo) and gets MSG_STATE messages, data "job" = job.json's text, as the job changes.
  */
@@ -262,7 +261,7 @@ public final class PackService extends Service {
             //   the background, and a service that stops with a foreground start unanswered ends the process
             boolean ending = worker != null || !afterShortTool.isEmpty();
             int id = ending && !checkRunning ? NOTE : NOTE_CHECK;   // a job's end to post: its notification is the one in the foreground
-            try { startForeground(id, id == NOTE ? note(job) : note((Job) null), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC); }
+            try { foreground(id, id == NOTE ? note(job) : note((Job) null)); }
             catch (RuntimeException e) { Log.w(TAG, "check: startForeground refused: " + e); }
             if (!ending) { stopForeground(STOP_FOREGROUND_REMOVE); stopSelf(startId); }
             return START_NOT_STICKY;
@@ -300,7 +299,7 @@ public final class PackService extends Service {
             if (check) {
                 checking = false;
                 boolean waiting = !afterShortTool.isEmpty();   // a waiting job's foreground notification stays
-                try { startForeground(waiting ? NOTE : NOTE_CHECK, note(waiting ? job : null), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC); } catch (RuntimeException e) { Log.w(TAG, "check: startForeground refused: " + e); }
+                try { foreground(waiting ? NOTE : NOTE_CHECK, note(waiting ? job : null)); } catch (RuntimeException e) { Log.w(TAG, "check: startForeground refused: " + e); }
                 if (!waiting) { stopForeground(STOP_FOREGROUND_REMOVE); stopSelf(startId); }
                 return START_NOT_STICKY;
             }
@@ -404,7 +403,7 @@ public final class PackService extends Service {
         return START_STICKY;
     }
 
-    /** Android 14+'s daily dataSync limit (6 h): pause cleanly and stop within the seconds Android gives (else it ends the app) */
+    /** Android 15+'s daily dataSync limit (6 h), met only where Android refused specialUse (PrepareForeground): pause cleanly and stop within the seconds Android gives (else it ends the app) */
     @Override public void onTimeout(int startId, int fgsType) {
         Job j = job;
         // PEANUTS begin: the timeout stops every deferred build. Its caller waits for a terminal state in its own job.json.
@@ -435,10 +434,16 @@ public final class PackService extends Service {
         stopSelf();
     }
 
+    /** startForeground with the type a preparation runs under (PrepareForeground); throws when Android refuses both types */
+    private void foreground(int id, Notification n) {
+        RuntimeException r = dev.peanuts.build.PrepareForeground.start(android.os.Build.VERSION.SDK_INT, t -> startForeground(id, n, t));
+        if (r != null) Log.w(TAG, "specialUse refused, dataSync instead: " + r);
+    }
+
     private boolean startForeground(Job j) {
         try {
             // PEANUTS: the check's own notification from its start to its end's post (checkRunning: its finally clears `checking`, then works on for seconds)
-            startForeground(checking || checkRunning ? NOTE_CHECK : NOTE, note(j), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
+            foreground(checking || checkRunning ? NOTE_CHECK : NOTE, note(j));
             if (!checking && !checkRunning) nm.cancel(NOTE_CHECK);   // PEANUTS: a job that took the service from the check: the check's goes (Android cancels it too when the foreground id changes)
             return true;
         } catch (RuntimeException e) {   // ForegroundServiceStartNotAllowedException, or the type's time limit used up

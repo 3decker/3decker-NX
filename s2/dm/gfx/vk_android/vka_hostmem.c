@@ -9,6 +9,10 @@
 #include <dlfcn.h>
 #include <pthread.h>
 #include "vka_modmap.h"
+#include "vka_alloctime.h"
+#include <sys/sysinfo.h>
+#include <time.h>
+#include <unistd.h>
 
 static vkhm_stats g_hm;
 static vko_stats g_vo;
@@ -58,9 +62,25 @@ static int g_dms_n;
 static vka_modmap g_dmh;   // handle -> (site + 1) << 48 | size
 static pthread_mutex_t g_dmu = PTHREAD_MUTEX_INITIALIZER;
 
+// 3DECKER-NX: DM_VK_ALLOC_TIME=1 (live, a diagnostic): the call timed on the thread that records (vka_alloctime.h). Free memory is read before the call, outside the time
+static uint64_t at_ns(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return (uint64_t)t.tv_sec * 1000000000u + (uint64_t)t.tv_nsec; }
+int vka_rec_tid(void);   // vka_exec.c
+static VkResult at_alloc(VkDevice d, const VkMemoryAllocateInfo *ai, const VkAllocationCallbacks *a, VkDeviceMemory *o) {
+    static vkat at; static int said;   // (only the recorder comes here past the check)
+    struct sysinfo si;
+    if (!VKA_ENV("DM_VK_ALLOC_TIME", 0) || gettid() != vka_rec_tid() || sysinfo(&si)) return nx_vkAllocateMemory(d, ai, a, o);
+    uint64_t fr = (uint64_t)si.freeram * si.mem_unit, t = at_ns();
+    VkResult r = nx_vkAllocateMemory(d, ai, a, o);
+    uint64_t now = at_ns(); t = now - t;
+    vkat_add(&at, fr, ai->allocationSize, t);
+    if (t > 5000000 && said < 60) { said++; VLOG("GPU memory: %.1f MiB took the recording %.1f ms with %.0f MiB free (memory type %u)", ai->allocationSize / 1048576.0, t / 1e6, fr / 1048576.0, ai->memoryTypeIndex); }
+    if (vkat_due(&at, now, 10000000000ull)) { char b[700]; vkat_text(&at, b, sizeof b); VLOG("%s", b); }
+    return r;
+}
+
 static VkResult VKAPI_CALL w_vkAllocateMemory(VkDevice d, const VkMemoryAllocateInfo *ai, const VkAllocationCallbacks *a, VkDeviceMemory *o) {
     uintptr_t ra = (uintptr_t)__builtin_return_address(0);
-    VkResult r = nx_vkAllocateMemory(d, ai, a, o);
+    VkResult r = at_alloc(d, ai, a, o);
     if (r) return r;
     vko_made(&g_vo, VKO_MEMORY, 1);
     uint32_t fl = ai->memoryTypeIndex < V.memp.memoryTypeCount && (V.memp.memoryTypes[ai->memoryTypeIndex].propertyFlags & VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT);

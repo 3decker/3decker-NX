@@ -62,6 +62,7 @@
     X(DM_NVN_SHDUMP,             VKS_AT_USE, env, shader, "", 0, "=<dir>: saves programs missing from the shader map as <key>.ctl (control section) and <key>.code, to find the...") \
     X(DM_STEADY_LEGACY,          0, restart, host, "", 0, "1 uses awake seconds since boot for standard steady points and snapshots") \
     X(DM_TEMP,                   VKS_AT_USE, env, host, "", 0, "Temporary storage folder (default $DM_ROOT/run/platform/temp); stand-in system data goes in...") \
+    X(DM_THREAD_TICKS_LEGACY,    0, restart, host, "", 0, "1: a Switch 2 game is told its threads' processor time (GetInfo ThreadTickCount) in 19.2 MHz ticks, as before, instead of the 31.25 MHz of its system counter") \
     X(DM_VK_ADPF,                VKS_AT_USE, restart, perf, "", 0, "0: no ADPF performance hint session (APerformanceHint, vka_perf.c): the replay reports no work durations to...") \
     X(DM_VK_ADPF_EFFICIENT,      0, restart, perf, "", 0, "1: the ADPF session prefers power efficiency (APerformanceHint_setPreferPowerEfficiency, API 35); the launcher passes it under...") \
     X(DM_VK_ADPF_GPU,            1, live, perf, "", 0, "0: ADPF work duration reports leave out the frame's GPU time (with 1 they carry it when the platform has...") \
@@ -72,6 +73,7 @@
     X(DM_VK_AFF_LANES,           0, live, perf, "", 0, "=<digits>: one phone core for each Switch core: the game's threads pinned to Switch core 0 run on the CPU of the first digit...") \
     X(DM_VK_AFF_REPLAY,          0, live, perf, "", 0, "=<mask>: sets the replay worker thread's CPU affinity to that CPU bit mask when the value changes; -1: kept on the...") \
     X(DM_VK_AHEAD_GROUP,         1, live, tex, "", 0, "1: hint up to eight pending samples under pressure (1 MiB outstanding), 2: measure the same group without early hints") \
+    X(DM_VK_ALLOC_TIME,          0, live, mem, "", 0, "1: times every vkAllocateMemory call of the recording thread and logs, every 10 s, calls, MiB and ms per MiB by how much memory the phone had free, plus each call over 5 ms (first 60). Needs DM_VK_OBJCOUNT (default 1)") \
     X(DM_VK_ANISO,                 0, restart, tex, "", 0, "=<2..16>: the least anisotropic filtering of the samplers that filter linearly across mip levels (vka_sampboost.h)") \
     X(DM_VK_ATLAS_OBSERVE,       0, restart, tex, "", 0, "1: observe reuse of pool-named CPU images at area loads for up to 120 seconds (no cache changes)") \
     X(DM_VK_BANDS,               1, live, tex, "", 0, "0: a tracked block-linear 2D texture whose storage the CPU wrote is re-uploaded whole instead of only the...") \
@@ -99,6 +101,7 @@
     X(DM_VK_COARSE_SURFACES,     0, live, draw, "", 0, "1: depth tested draws run the pixel shader once for 2x1 pixels, 2: for 2x2; edges, depth and shaders that discard keep every pixel") \
     X(DM_VK_COARSE,              0, restart, draw, "", 0, "1 / 2: chosen pixel shaders run once for 2x1 / 2x2 pixels (PRAGMATA's lighting pass, or DM_VK_COARSE_PS), softer edges there") \
     X(DM_VK_COARSE_PS,           VKS_AT_USE, restart, draw, "", 0, "=<key,key...>: the pixel shaders DM_VK_COARSE acts on instead of its own list, 16 at most") \
+    X(DM_VK_COPY_DIRECT,         0, live, tex, "", 0, "1: a texture copy out of a block-compressed texture of at least 1 MiB that has no image of its own reads the copied part straight from its storage, and no image is made for the whole texture") \
     X(DM_VK_COPY_FMT,            1, live, tex, "", 0, "Use the texture formats for copies and convert between linear and sRGB colour") \
     X(DM_VK_COPY_OVER,           1, live, tex, "", 0, "0: a new texture's old content is uploaded also when the copy recorded right after writes all of it") \
     X(DM_VK_COPY_SLICES,         1, live, tex, "", 0, "Honor Z mirrors and copy all slices of layered textures") \
@@ -314,6 +317,7 @@
     X(DM_VK_IMG_KEEP_FRAMES,     VKS_AT_USE, live, tex, "", 0, "=<frames>: the ordinary file-backed deficit prune keeps images used within this window. Default 300, Strong 60 or 12 when low on RAM.") \
     X(DM_VK_IMG_LIMIT_MB,        0, live, tex, "", 0, "=<MiB>: the texture cache's limit instead of the measured one and of the profile's low_ram_img_cache_max_mb...") \
     X(DM_VK_IMG_PARK_DRAWN_ONCE, 1, live, tex, "", 0, "=0: a parked GPU-written image the game read long after drawing it expires after DM_VK_IMG_PARK frames like the others (its content is lost: Ocarina's plaid floor); default 1: it stays until a new image is made over its storage or its pool goes") \
+    X(DM_VK_IMG_PARK_MB,         0, live, tex, "", 0, "=<MiB> (default 0 = off) [3DECKER-NX]: while images waiting for their texture to come back (DM_VK_IMG_PARK) hold more than that, those parked for 4 frames or more go, first the ones another image was drawn over, then the longest parked") \
     X(DM_VK_IMG_PARK_ONCE_MB,    16, live, tex, "", 0, "=<MiB> (default 16, capped at 4 on Strong, 0 = off): with DM_VK_IMG_PARK_DRAWN_ONCE, parked GPU-written images of at most 1 MiB drawn in one or two frames and not read since stay too, up to that many MiB (Ocarina's far terrain maps: the road at Lon Lon Ranch streaky)") \
     X(DM_VK_IMG_PARK,           30, live, tex, "", 0, "=<frames> (default 30, 0 = off): an image whose last texture object was finalized waits that many frames and a new texture object of the same storage and shape takes it again; off, what the GPU drew into it is lost (a ridge of Hyrule Field dark)") \
     X(DM_VK_IMG_PSI,             1, live, tex, "", 0, "1 / 0: the texture cache's answer to memory pressure (/proc/pressure/memory): 1 watches it with hysteresis...") \
@@ -326,6 +330,7 @@
     X(DM_VK_IMG_RETYPE,          1, live, tex, "", 0, "0: a compute shader's float storage images bound to integer textures (an R32_UINT view of an RGB9E5 target)...") \
     X(DM_VK_IMG_SAMP_MEMO,       0, restart, tex, "", 0, "Reuse combined sampled image and sampler descriptors during recording.") \
     X(DM_VK_IMG_SPV,             VKS_AT_USE, env, host, "", 0, "(read outside vk_android) =<file>:<binding>[,…]: SPIR-V modules and the set 0 binding of a float storage image in each that...") \
+    X(DM_VK_IMG_SPARSE_KEEP,     0, live, mem, "", 0, "=<frames>: a sparse residency image unused for no longer than this is not evicted by the ordinary prune of the texture cache, where it counts 0 bytes, unless memory is short; 0: evicted as any other") \
     X(DM_VK_IMG_SUPERSEDE,      -1, live, tex, "", 0, "1 (default with RAM saver): a GPU-written image goes once the GPU drew over its storage after its last use. -1, without RAM saver: only one unused for 1800 frames, while less than a quarter of RAM is available. 0: kept") \
     X(DM_VK_IMG_UPDATE_MS,       0, live, tex, "", 0, "=<ms>: the texture cache limit is measured again once that much time went by, not only every 60 frames") \
     X(DM_VK_IMG_UPGRADE,         1, live, tex, "", 0, "0: a texture bound as a shader image without NVN's IMAGE flag is no longer remade with storage use, and an...") \
@@ -533,6 +538,7 @@
     X(DM_VK_PSO_ASYNC_FIRST,     0, live, pso, "", 0, "1: with DM_VK_PSO_ASYNC, a pass with colour and depth targets may skip draws from its first frame on, not only once...") \
     X(DM_VK_PSO_ASYNC_LAYER,     1, restart, pso, "", 0, "0: only the blend rule decides which new pipelines are made in the background; 1 a program with a shader of...") \
     X(DM_VK_PSO_FAIR_MS,         2000, restart, pso, "", 0, "=<ms>: with DM_VK_PSO_ORDER on: how long the oldest pipeline the asynchronous threads have queued waits...") \
+    X(DM_VK_PSO_FRAME_WAIT_MS,   0, live, pso, "", 0, "=<ms>: a frame waits at most this long in all for new graphics pipelines; a draw into targets drawn every frame whose...") \
     X(DM_VK_PSO_JOIN,            1, live, pso, "", 0, "0: a draw whose pipeline is new is left out until a background thread has made it, also when both its shader parts exist...") \
     X(DM_VK_PSO_LIBS_AHEAD,      0, restart, pso, "", 0, "0: a program's shader libraries are made at its first draw; 1 when the game creates a program...") \
     X(DM_VK_PSO_LIBS_AHEAD_MB,   512, restart, pso, "", 0, "=<MiB>: with DM_VK_PSO_LIBS_AHEAD: no more shader libraries are made ahead while the driver's pipeline cache...") \
@@ -636,6 +642,7 @@
     X(DM_VK_SPARSE_RES_MB,       32.0, live, tex, "", 0, "=<MiB>: the size from which a sampled sparse-pool texture's image (from its base level) is a sparse residency...") \
     X(DM_VK_SPARSE_ROOM_MB,      80, live, tex, "", 0, "=<MiB>: the free memory a sparse bind batch waits for, a short while at most; 0 never waits") \
     X(DM_VK_SPARSE_ROOM_MS,      400.0, live, tex, "", 0, "=<ms>: the longest one sparse bind batch waits for DM_VK_SPARSE_ROOM_MB") \
+    X(DM_VK_SPARSE_TRIM,         0, live, tex, "", 0, "1: the image of a large sampled sparse array starts at the level its views of all layers start at; finer levels that only some layers have mapped take no memory (32 MiB or more left out)") \
     X(DM_VK_SPARSE_SPLIT,        VKS_AT_USE, restart, tex, "", 0, "=<n>: the most binds one vkQueueBindSparse takes (default 128 on Turnip, whole batches elsewhere; 0: whole...") \
     X(DM_VK_SPEC_FOLD,           1, restart, shader, "", 0, "0: leaves task and mesh shaders' specialization constants as they are (a VkSpecializationInfo) instead of...") \
     X(DM_VK_SPEC_MAPS_PCT,       VKS_AT_USE, live, pso, "", 0, "=<n>: speculative pipeline compiles (prewarm, optimizer) wait while the memory maps are at n % of...") \
