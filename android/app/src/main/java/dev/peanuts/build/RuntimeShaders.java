@@ -128,6 +128,12 @@ final class RuntimeShaders {
         catch (IOException e) { Log.w(TAG, "capture: no glslc_outputs for " + titleId + " (" + e.getMessage() + ")"); return 0; }
     }
 
+    /** 3DECKER-NX: RuntimeShaderMap.glslcWhole, false for an APK without the profile */
+    static boolean whole(Context c, String titleId) {
+        try { return RuntimeShaderMap.glslcWhole(Kits.tables(c, titleId), titleId); }
+        catch (IOException e) { Log.w(TAG, "capture start: the word of glslc_outputs not read"); return false; }
+    }
+
     /** 3DECKER-NX: whether the job's split reads the saved outputs (rerun's line) and there are some: nothing is left to capture */
     static boolean fed(File work, File jobFile) {
         File env = new File(jobFile.getParentFile(), "env.txt");

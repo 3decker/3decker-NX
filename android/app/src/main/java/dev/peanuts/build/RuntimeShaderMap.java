@@ -121,6 +121,31 @@ public final class RuntimeShaderMap {
         return 0;
     }
 
+    /**
+     * 3DECKER-NX: the third column of that row, "whole": the game compiles each program when it first draws with it, not all of them at its start, so neither their number nor a
+     * pause ends the start, only its time ({@link #captureMs}). Eastward's first scenes need few; those of its title came after more than 20 s and were not in the pack (#8087)
+     */
+    static boolean glslcWhole(InputStream tools, String titleId) throws IOException {
+        String name = "dm/games/" + titleId + "/game.tsv";
+        try (ZipInputStream zip = new ZipInputStream(tools)) {
+            for (ZipEntry e; (e = zip.getNextEntry()) != null; ) {
+                if (!name.equals(e.getName())) continue;
+                BufferedReader r = new BufferedReader(new InputStreamReader(zip, StandardCharsets.UTF_8));
+                for (String line; (line = r.readLine()) != null; ) {
+                    String[] cols = line.split("\t");
+                    if (cols.length > 2 && cols[0].equals("glslc_outputs")) return cols[2].trim().equals("whole");
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * 3DECKER-NX: whether a game with that word is started again although its pack was made with saved programs: its last start was not a whole one (an app that stopped it at the
+     * author's number or in a pause, which wrote another word or none; or one that was cut), unless it always closes at the same point
+     */
+    static boolean wholeAgain(Start last, String app) { return !last.end.equals(LIMIT) && !last.alwaysCloses(app); }
+
     /** The same from the profile's own folder, false when it does not read */
     public static boolean compilesAtStart(File profile) {
         try (BufferedReader r = java.nio.file.Files.newBufferedReader(new File(profile, "game.tsv").toPath(), StandardCharsets.UTF_8)) {

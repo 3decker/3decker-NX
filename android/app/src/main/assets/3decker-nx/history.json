@@ -5873,6 +5873,25 @@
    ]
   },
   {
+   "id": "2.1.8-eastward-pantalla-negra",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "010071B00F63A000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Se quedaba en negro al llegar al título porque faltaban algunos de sus gráficos. Ahora, al prepararlo, la app lo deja abierto unos cuatro minutos y medio para guardar más. Si ya lo tenías, prepáralo otra vez. No lo hemos probado en un teléfono y más adelante pueden faltar otros.",
+    "pt": "Ficava preto ao chegar ao título porque faltavam alguns dos seus gráficos. Agora, ao prepará-lo, o app o deixa aberto por cerca de quatro minutos e meio para salvar mais. Se você já o tinha, prepare-o de novo. Ainda não testamos em um celular, e mais adiante podem faltar outros.",
+    "en": "It stayed black on reaching the title because some of its graphics were missing. Now Prepare keeps it open for about four and a half minutes to save more. If you already had it, prepare it again. Not tested on a phone, and others may still be missing later on."
+   },
+   "area": "juego"
+  },
+  {
    "id": "2.1.8-demon-slayer-memoria-mali",
    "version": "2.1.8",
    "date": "-",
