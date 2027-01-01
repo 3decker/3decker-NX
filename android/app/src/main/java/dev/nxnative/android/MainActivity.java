@@ -2147,8 +2147,9 @@ public final class MainActivity extends Activity {
         // A known bad build (KnownDrivers) on this GPU: asked at each start, the player decides
         KnownDrivers.Bad bad = GpuDriver.launchesSystem(this, g.titleId) ? null : GpuDriver.problem(this, GpuDriver.selected(this, g.titleId));
         if (bad != null) {
+            dev.peanuts.ui.DriverAdvice.Advice adv = FirstSteps.advice(this);   // 3DECKER-NX: for a row that names no driver instead
             new dev.peanuts.ui.Sheet(this).setTitle(KnownDrivers.NOTICE_TITLE)
-                    .setMessage(KnownDrivers.notice(bad))
+                    .setMessage(KnownDrivers.notice(bad, adv == null ? null : adv.en))
                     .setPositiveButton("Change driver", (d, w) -> {
                         gameSettings(g);
                         dev.peanuts.ui.DriverActivity.openForGame(this, g.titleId, g.name);

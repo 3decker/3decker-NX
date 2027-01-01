@@ -23,11 +23,12 @@ class Wiring(unittest.TestCase):
         m = read(SRC / 'MainActivity.java')
         start = m[m.index('private void start(Game g) {'):m.index('private void startWithDriver(Game g)')]
         self.assertIn('GpuDriver.problem(this, GpuDriver.selected(this, g.titleId))', start)
-        self.assertIn('KnownDrivers.notice(bad)', start)
+        self.assertIn('KnownDrivers.notice(bad, adv == null ? null :', start)
+        self.assertIn('FirstSteps.advice(this)', start, 'the driver advised for this phone')
         self.assertIn('setTitle(KnownDrivers.NOTICE_TITLE)', start)
         self.assertIn('"Change driver"', start)
         self.assertIn('setNeutralButton("Play anyway", (d, w) -> startWithDriver(g))', start)
-        self.assertLess(start.index('Turnip recommended'), start.index('KnownDrivers.notice(bad)'), 'the system-driver notice first: a bad build is a custom driver')
+        self.assertLess(start.index('Turnip recommended'), start.index('KnownDrivers.notice(bad'), 'the system-driver notice first: a bad build is a custom driver')
 
     def test_log_line(self):
         g = read(SRC / 'GameActivity.java')
@@ -48,7 +49,7 @@ class Wiring(unittest.TestCase):
 
     def test_documented(self):
         self.assertIn('KnownDrivers', read(REPO / 'android/README.md'))
-        self.assertIn('Turnip v27.0.0-R3', read(REPO / 'peanuts-docs/players/faq/gpu-drivers.md'))
+        for n in ('Turnip v27.0.0-R3', 'MTd v24.2.0'): self.assertIn(n, read(REPO / 'peanuts-docs/players/faq/gpu-drivers.md'))
 
 
 @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')

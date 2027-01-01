@@ -4539,6 +4539,9 @@ Stopped. {} The one that was downloading was not kept.	Dihentikan. {} Yang sedan
 Stopping.	Menghentikan.
 The unsigned kits stay on this phone, unused. Games that built with one need a signed kit: rebuild them. A game only an unsigned kit adds is not supported from the next start of the app.	Kit tanpa tanda tangan tetap di HP ini, tidak dipakai. Game yang disiapkan dengannya perlu kit bertanda tangan: siapkan ulang. Game yang hanya ditambahkan kit tanpa tanda tangan tidak didukung mulai start aplikasi berikutnya.
 There is no Wi-Fi, and Use mobile data is off, so the build kits wait for Wi-Fi. {}	Tidak ada Wi-Fi, dan Pakai data seluler mati, jadi kit persiapan menunggu Wi-Fi. {}
+{}: an old test driver. A game closed inside it on an Adreno 735. Better use another driver.	{}: driver uji coba lama. Sebuah game tertutup di dalamnya di Adreno 735. Lebih baik pakai driver lain.
+This is an old test driver: on an Adreno 735 a game closed inside it, and preparing the graphics did not finish. For this phone the app suggests {}.	Ini driver uji coba lama: di Adreno 735 sebuah game tertutup di dalamnya, dan penyiapan grafis tidak selesai. Untuk HP ini aplikasi menyarankan {}.
+This is an old test driver: on an Adreno 735 a game closed inside it, and preparing the graphics did not finish. A newer driver from the list should do better.	Ini driver uji coba lama: di Adreno 735 sebuah game tertutup di dalamnya, dan penyiapan grafis tidak selesai. Driver yang lebih baru dari daftar seharusnya lebih baik.
 This GPU driver draws broken on this phone: the picture and the app's own screens can be striped or blink. {} or another driver works.	Driver GPU ini menggambar rusak di HP ini: gambar dan layar aplikasi sendiri bisa bergaris atau berkedip. {} atau driver lain bisa jalan.
 {} games are in the build queue.	{} game ada di antrean persiapan.
 {} is in the build queue, {}.	{} ada di antrean persiapan, {}.

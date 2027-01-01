@@ -81,10 +81,28 @@ public final class KnownDriversJvmTest {
 
         // The texts
         check(KnownDrivers.pickerText(b).equals("Turnip v27.0.0-R3: draws broken on this phone (striped picture, broken menus). Use another driver."), KnownDrivers.pickerText(b));
-        check(KnownDrivers.notice(b).equals("This GPU driver draws broken on this phone: the picture and the app's own screens can be striped or blink. Turnip 27.0.0-R2 or another driver works."), KnownDrivers.notice(b));
+        check(KnownDrivers.notice(b, "Turnip X").equals("This GPU driver draws broken on this phone: the picture and the app's own screens can be striped or blink. Turnip 27.0.0-R2 or another driver works."), KnownDrivers.notice(b, null));
         String log = KnownDrivers.logLine(b, "Turnip v27.0.0-R3 (Vulkan 1.4.368)");
         check(log.startsWith("[RED] GPU driver: Turnip v27.0.0-R3 (Vulkan 1.4.368) is a known broken build") && log.contains("git-c5ef4bdfab") && log.contains("Adreno 7xx"), log);
-        for (String t : new String[] {KnownDrivers.pickerText(b), KnownDrivers.notice(b), log, KnownDrivers.NOTICE_TITLE}) check(t.indexOf('—') < 0 && t.indexOf('–') < 0, "no dashes: " + t);
+        for (String t : new String[] {KnownDrivers.pickerText(b), KnownDrivers.notice(b, null), log, KnownDrivers.NOTICE_TITLE}) check(t.indexOf('—') < 0 && t.indexOf('–') < 0, "no dashes: " + t);
+
+        // 3DECKER-NX: MTd v24.2.0, the old test driver for the Adreno 735 (#7808, #7841): by its name and version, and its hash once a check has read it
+        String mtdInfo = "Mesa 24.3.0-devel (git-a211a51a4a)";
+        String[] mtdMeta = {"MTd v24.2.0 - a735 partial support test", "", "Vulkan 1.3.291"};
+        Map<String, String> mtd = thor("18", "0x6002063", mtdInfo);
+        KnownDrivers.Bad m = KnownDrivers.find(mtd, null, mtdMeta);
+        check(m != null && m.name.equals("MTd v24.2.0"), "MTd after a check on it");
+        check(KnownDrivers.find(facts(), sysThor, mtdMeta) == m && KnownDrivers.find(null, null, mtdMeta) == m, "MTd in the pickers before any check");
+        check(KnownDrivers.find(r2, sysThor, mtdMeta) == null, "that name on another build: none");
+        check(KnownDrivers.find(mtd, null) == null && KnownDrivers.find(mtd, null, "Turnip 24.3", "", "Vulkan 1.3.291") == null, "the same commit under another name: none");
+        check(KnownDrivers.find(facts(), facts("gpu.vendor", "0x5143", "gpu.device", "0x44050a31"), mtdMeta) == null && KnownDrivers.find(facts(), facts("gpu.vendor", "0x13b5"), mtdMeta) == null, "an Adreno 840 or a Mali: none");
+        for (String other : new String[] {"MTd v24.3.0 - a735 partial support test", "MTd v24.2.0", "MTd v25.0.0", "a735 partial support test", "Turnip v24.2.0", "Turnip (KIMCHI v26.0.0 R8)", "Mesa Turnip driver v26.0.0 - R8",
+                "Turnip Adreno Driver T31v2 (@Mr_Purple_666)", "Turnip 27.0.0-R2", "Turnip v27.0.0-R4-patched", "Turnip Gen8 V41", "3decker-NX Turnip 2026.12.29", "TurnipZ v0.6.0", "Balemuni Apex Ultimate"})
+            check(KnownDrivers.find(facts(), sysThor, other, "", "Vulkan 1.3.291") == null, "another driver: " + other);
+        check(KnownDrivers.pickerText(m).equals("MTd v24.2.0: an old test driver. A game closed inside it on an Adreno 735. Better use another driver."), KnownDrivers.pickerText(m));
+        check(KnownDrivers.notice(m, "Turnip (KIMCHI v26.0.0 R8)").endsWith("For this phone the app suggests Turnip (KIMCHI v26.0.0 R8).") && KnownDrivers.notice(m, null).endsWith("A newer driver from the list should do better."), "the notice");
+        String mlog = KnownDrivers.logLine(m, mtdMeta[0]);
+        check(mlog.startsWith("[RED] GPU driver: MTd v24.2.0 - a735 partial support test is an old test driver") && mlog.contains("git-a211a51a4a") && !mlog.contains("null"), mlog);
         System.out.println("ok");
     }
 

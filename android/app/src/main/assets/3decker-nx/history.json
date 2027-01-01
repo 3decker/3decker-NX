@@ -5642,6 +5642,27 @@
    "area": "app"
   },
   {
+   "id": "2.1.6-driver-de-prueba-a735",
+   "version": "2.1.6",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La app avisa si eliges «MTd v24.2.0 - a735 partial support test», un driver de prueba antiguo con el que un juego se cerró en una Adreno 735, y sugiere el adecuado para tu teléfono. Puedes seguir usándolo si quieres.",
+    "pt": "O app avisa se você escolhe «MTd v24.2.0 - a735 partial support test», um driver de teste antigo com o qual um jogo fechou em uma Adreno 735, e sugere o adequado para o seu celular. Você pode continuar usando se quiser.",
+    "en": "The app warns you if you pick \"MTd v24.2.0 - a735 partial support test\", an old test driver in which a game closed on an Adreno 735, and suggests the right one for your phone. You can still use it if you want."
+   },
+   "area": "drivers",
+   "reports": [
+    7808,
+    7841
+   ]
+  },
+  {
    "id": "2.1.6-doom-eternal-rayas",
    "version": "2.1.6",
    "date": "-",

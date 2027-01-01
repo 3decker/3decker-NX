@@ -58,7 +58,7 @@ Developer › **Advanced**, in the game's **Advanced** area (its switches or its
 Some driver builds are known to draw wrongly on some GPUs. The app marks such a driver and asks before a game starts
 with it, but blocks nothing.
 
-The one known so far is **Turnip v27.0.0-R3** on Adreno 7xx GPUs, such as the AYN Thor's Adreno 740: the game's
+The app knows two. The first is **Turnip v27.0.0-R3** on Adreno 7xx GPUs, such as the AYN Thor's Adreno 740: the game's
 picture is striped, and the app's own screens (the stats page, the in-game menus) blink or break. Turnip 27.0.0-R2 or
 another driver works. The Turnip that comes with the app for Switch 2 games is built from the same Mesa version, but
 without the two changes suspected of the fault, so the app does not mark it.
@@ -69,6 +69,10 @@ without the two changes suspected of the fault, so the app does not mark it.
   the picture and the app's own screens can be striped or blink. Turnip 27.0.0-R2 or another driver works." **Change
   driver** opens the game's GPU driver page, **Play anyway** starts the game with it, **Cancel** stays on Home.
 - The game's log gets a line that starts with `[RED] GPU driver:` and names the build.
+
+The second is **MTd v24.2.0 - a735 partial support test**, an old test driver, on Adreno 7xx GPUs: on an Adreno 735 a game
+closed inside it and the graphics preparation did not finish. The app marks it in the same places and asks in the same
+way, and its notice suggests the driver advised for your phone. You can still play with it.
 
 The app knows the build by what the driver reports about itself, not by the name of its zip or its folder, so a
 renamed copy is marked too.
