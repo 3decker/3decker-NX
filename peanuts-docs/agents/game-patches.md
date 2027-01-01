@@ -199,7 +199,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | [DRAGON BALL FighterZ](#dragon-ball-fighterz) | 0 | 2 | 0 | 0 | 1 | `build` → `engine` ×3 |
 | [DRAGON BALL: Sparking! ZERO](#dragon-ball-sparking-zero) | 11 | 0 | 0 | 0 | 0 | `build` → unreviewed |
 | [Dragon's Dogma: Dark Arisen](#dragons-dogma-dark-arisen) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
-| [EA SPORTS FC 27](#ea-sports-fc-27) | 0 | 0 | 0 | 0 | 3 | `build` → `engine` |
+| [EA SPORTS FC 27](#ea-sports-fc-27) | 0 | 0 | 0 | 0 | 4 | `build` → `engine` |
 | [FINAL FANTASY CRYSTAL CHRONICLES Remastered Edition](#final-fantasy-crystal-chronicles-remastered-edition) | 0 | 0 | 0 | 0 | 0 | `game` |
 | [FINAL FANTASY RESONANCE](#final-fantasy-resonance) | 1 | 0 | 0 | 0 | 0 | `build` → `game` |
 | [FINAL FANTASY TACTICS - The Ivalice Chronicles](#final-fantasy-tactics---the-ivalice-chronicles) | 6 | 0 | 0 | 0 | 0 | `build` → `game` |
@@ -643,10 +643,12 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 - **`build` → `engine`**, frame rate, blocked: one Frostbite game here, judgement: Frostbite's frame regulator at a fixed pointer. Engine code other Frostbite games ship (the simulation's own rate is already set by name)
 
 - **1.8d.f570 `main`** `464512b3…`
-  - profile [game.tsv:53](../../dm/games/0100C49025D3E000/game.tsv#L53): engine frame limit set to fps_target (profile fps_lock row): FIFA frame regulator
+  - profile [game.tsv:56](../../dm/games/0100C49025D3E000/game.tsv#L56): engine frame limit set to fps_target (profile fps_lock row): FIFA frame regulator
 - **1.8d.6523 `main`** `570dc9f1…`
-  - profile [game.tsv:52](../../dm/games/0100C49025D3E000/game.tsv#L52): engine frame limit set to fps_target (profile fps_lock row): FIFA frame regulator
+  - profile [game.tsv:55](../../dm/games/0100C49025D3E000/game.tsv#L55): engine frame limit set to fps_target (profile fps_lock row): FIFA frame regulator
 - **1.8f.2caf `main`** `731ae9fe…`
+  - profile [game.tsv:57](../../dm/games/0100C49025D3E000/game.tsv#L57): engine frame limit set to fps_target (profile fps_lock row): FIFA frame regulator
+- **1.8c.cab1 `main`** `fb81983a…`
   - profile [game.tsv:54](../../dm/games/0100C49025D3E000/game.tsv#L54): engine frame limit set to fps_target (profile fps_lock row): FIFA frame regulator
 
 ### FINAL FANTASY CRYSTAL CHRONICLES Remastered Edition
@@ -2853,7 +2855,7 @@ Applied to the `sdk` of any build without CUTS, found by function fingerprint ([
 
 Dead code unless such a build is run; a candidate for removal, or for a build row in its profile.
 
-- `a48c0de3…`: [game.tsv:51](../../dm/games/0100C49025D3E000/game.tsv#L51): engine frame limit set to fps_target (profile fps_lock row): FIFA frame regulator (a build no profile registers)
+- `a48c0de3…`: [game.tsv:53](../../dm/games/0100C49025D3E000/game.tsv#L53): engine frame limit set to fps_target (profile fps_lock row): FIFA frame regulator (a build no profile registers)
 
 ## Translator rules keyed by a shader's code
 
@@ -2959,7 +2961,7 @@ Profile keys (`game.tsv`) whose value changes what the host does, set away from 
 
 Each profile row that sets a host switch for its game, and each patch of a profile's code, is the player's choice or an enhancement, or a **repair**: it works around a problem of the host, the graphics replay, the translator or the rewriter, and is debt until the core work in its last column lands (peanuts-docs/project/ARCHITECTURE.md, P2 and P3). A patch may also be **compat**: it works around the game's own defect, which no host work retires; its evidence does not depend on the host, and it is listed apart. From `OPTION_LEDGER` and `PATCH_LEDGER` in `docs_patches.py`; `peanuts/scripts/game_levels.py` counts them.
 
-### Option rows: 46 choice, 120 repair
+### Option rows: 46 choice, 121 repair
 
 `option` rows of a `DM_` switch, and `recommend` rows of a setting that is one (`pso_async`).
 
@@ -3083,6 +3085,7 @@ Each profile row that sets a host switch for its game, and each patch of a profi
 | [Splatoon 3](../../dm/games/0100C2500FC20000/README.md) | `DM_VK_UPLOAD_FINITE` | repair | DM_VK_UPLOAD_FINITE=1 for this game (vka_finite.h, vka_tex.c upload_): NaN and infinity in float textures uploaded from guest storage go in as 0 | 3DECKER-NX, recommend any: Side Order's reflection cube array comes in with NaN texels from storage a render target used before; measured by Peanuts Native pull request #3609 on an AYN Thor (Turnip, version 12.0.0), 3,541 texels set to 0 and the blotches gone; untested here | the storage under a render target holds what the GPU drew, or every game's float uploads are cleaned once phone runs show the same pictures |
 | [Sid Meier's Civilization VII](../../dm/games/0100C3601518C000/README.md) | `DM_FRIENDS_QUEUE` | repair | DM_FRIENDS_QUEUE=1 for this game (hle_friends.c h_fr_NqInit): nn::friends::NotificationQueue::Initialize succeeds, with a queue that stays empty | 3DECKER-NX, recommend any: after a failure the game reads a count of blocked users it never wrote and crashes in the main menu (main+0x33ba08); Polar (hidayat077/Polar, MIT) and nxnative (seedds, MIT) answer success. Untested here | the queue starts for every game, once phone runs of other games that make one show no change |
 | [Sid Meier's Civilization VII](../../dm/games/0100C3601518C000/README.md) | `DM_VK_MIXED_DEPTH` | repair | DM_VK_MIXED_DEPTH=1 for this game (vka_draw.c msrt_upgrade, vka_mixdepth.h): a pass of 1x colour targets with a multisampled depth target draws into multisampled shadows, resolved at the pass end | 3DECKER-NX, recommend any: core Vulkan needs one sample count in a pass, so the map was drawn without depth; after Polar (hidayat077/Polar, MIT), which had not confirmed the picture. Untested here | it is on for every game, once phone runs of other games with such passes show no change or a better picture |
+| [EA SPORTS FC 27](../../dm/games/0100C49025D3E000/README.md) | `DM_VK_DUAL_MAKE` | repair | DM_VK_DUAL_MAKE=1 for this game (vka_dualsrc.h; vka_shader.c fs_module): a pixel shader's colour output 1 as target 0's second blend source, made from the library's module while the game runs | 3DECKER-NX, recommend any: more of its pixel shaders blend with a SRC1 factor than dual_want.tsv names (from ibuhs, MIT); untested here | the module is made for every game that blends so, once phone runs show the same pictures |
 | [Plants vs. Zombies: Battle for Neighborville](../../dm/games/0100C56010FD8000/README.md) | `DM_VK_DUAL_MAKE` | repair | DM_VK_DUAL_MAKE=1 for this game (vka_dualsrc.h; vka_shader.c fs_module): a pixel shader's colour output 1 as target 0's second blend source, made from the library's module while the game runs | 3DECKER-NX, recommend any: three of its pixel shaders blend with a SRC1 factor and have no such module, so the second source read as zero (reports #5572, #5667); untested here | the module is made for every game that blends so, once phone runs show the same pictures |
 | [Europa](../../dm/games/0100C8E01DD16000/README.md) | `pso_async=off` | choice | Background pipelines off by default for this game (DM_VK_PSO_ASYNC=0): a pipeline the cache lacks is made on the frame | Background pipelines trade first-run stalls for draws skipped while their pipelines are made (vka_draw.c g_skip_warm); this game keeps what such draws would have made, so with them on its first run draws wrong until the pipeline cache is warm: the whole first level lit green and white; off it stalls up to 3.4 s on the first run instead | — |
 | [NBA 2K26](../../dm/games/0100CBF022E18000/README.md) | `DM_VK_EAGER_TEX` | repair | a texture pool slot makes and uploads its texture when the slot is written (vka_tex.c write_tex), offered as an option and recommended on every driver | the arena's one-time light-probe bake samples bindless texture pool slots on their first frame; without the uploads they read empty black and the players and crowd stay unlit | replay: an image made and uploaded for a pool slot before the first draw or dispatch that samples it, for every game, so no profile needs every registered texture made |

@@ -335,7 +335,7 @@ This table has the 1187 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Dying Light Platinum Edition | `01008C8012920000` | 1.0.5 | No |  |
 | EA SPORTS FC 25 | `010054E01D878000` | 1.7e.e73a | No |  |
 | EA SPORTS FC 26 | `01004FF021942000` | 1.8b.4f9e | No |  |
-| EA Sports FC 27 | `0100C49025D3E000` | 1.8d.6523, 1.8d.f570, 1.8f.2caf | No | <a href="https://github.com/intermission88"><img src="https://img.shields.io/badge/intermission88-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="intermission88"></a> |
+| EA Sports FC 27 | `0100C49025D3E000` | 1.8c.cab1, 1.8d.6523, 1.8d.f570, 1.8f.2caf | No | <a href="https://github.com/intermission88"><img src="https://img.shields.io/badge/intermission88-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="intermission88"></a> |
 | Eastward | `010071B00F63A000` | 1.0.0 | No |  |
 | Eiyuden Chronicle: Hundred Heroes | `0100ED9018F3E000` | 1.0.7 | No |  |
 | Emio – The Smiling Man: Famicom Detective Club | `0100A9501759E000` | 1.0.0 | No |  |
