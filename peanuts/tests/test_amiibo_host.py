@@ -220,7 +220,51 @@ int main(int argc, char **argv) {
     CHECK(h_nfp_Start(&dev) == RES_OK && h_nfp_State(&dev) == ST_SEARCH, "the new search starts with an empty stand");
     CHECK(nxhost_peanuts_amiibo_place(desc) == 1 && h_nfp_TagInfo(&ti, &dev) == RES_OK && h_nfp_Mount(&dev, 0, 3) == RES_OK, "looked at, then mounted");
     usleep(3300000);
-    CHECK(h_nfp_State(&dev) == ST_MOUNTED, "a mounted tag stays on");
+    CHECK(h_nfp_State(&dev) == ST_MOUNTED, "a mounted tag outlives the time of a refused one");
+
+    // a game that reads the figure and never unmounts it (#138): it leaves on its own, though the game goes on reading it
+    int gone = sig(1), ms = 0;
+    for (; ms < 4000 && h_nfp_State(&dev) == ST_MOUNTED; ms += 50) { h_nfp_ModelInfo(&mi, &dev); h_nfp_TagInfo(&ti, &dev); usleep(50000); }
+    CHECK(h_nfp_State(&dev) == ST_REMOVED && sig(1) == gone + 1, "kept mounted, no area asked for: lifted off, deactivate signalled");
+    CHECK(h_nfp_ModelInfo(&mi, &dev) == NFP_RES(97) && h_nfp_Unmount(&dev) == NFP_RES(97), "the game is told the tag is gone");
+    CHECK(h_nfp_Start(&dev) == RES_OK && h_nfp_State(&dev) == ST_SEARCH, "its next search finds nothing");
+
+    // mounted again within the second of each unmount, without end: it leaves too
+    CHECK(nxhost_peanuts_amiibo_place(desc) == 1, "placed for a game that mounts it in a loop");
+    for (ms = 0; ms < 9000 && h_nfp_Mount(&dev, 0, 3) == RES_OK; ms += 200) { h_nfp_ModelInfo(&mi, &dev); h_nfp_Unmount(&dev); usleep(200000); }
+    CHECK(ms > 4000 && ms < 7000 && h_nfp_State(&dev) == ST_REMOVED, "mounted in a tight loop: lifted off, not before 5 s");
+
+    // read, then mounted again to write just before the time is up: the area it asks for keeps the tag
+    CHECK(h_nfp_Start(&dev) == RES_OK && nxhost_peanuts_amiibo_place(desc) == 1 && h_nfp_Mount(&dev, 0, 3) == RES_OK, "placed for a slow game that writes");
+    usleep(4700000);
+    CHECK(h_nfp_Unmount(&dev) == RES_OK && h_nfp_Mount(&dev, 0, 3) == RES_OK, "mounted again at 4.7 s");
+    usleep(350000);
+    CHECK(h_nfp_CreateArea(&dev, &cinfo) == RES_OK, "its area is created after the 5 s");
+    usleep(1000000);
+    CHECK(h_nfp_State(&dev) == ST_MOUNTED, "and the tag stays");
+    nxhost_peanuts_amiibo_remove();
+
+    // games that write: the tag stays for as long as the game keeps it mounted
+    CHECK(h_nfp_Start(&dev) == RES_OK, "searching");
+    describe("area=00000001:a1a2a3\n");
+    CHECK(nxhost_peanuts_amiibo_place(desc) == 1 && h_nfp_Mount(&dev, 0, 3) == RES_OK && h_nfp_OpenArea(&dev, 1) == RES_OK, "a game that opens its area");
+    usleep(5800000);
+    CHECK(h_nfp_State(&dev) == ST_MOUNTED && h_nfp_SetArea(&dev, upd, sizeof upd) == RES_OK && h_nfp_Flush(&dev) == RES_OK, "a late write still lands");
+    CHECK(h_nfp_Unmount(&dev) == RES_OK && h_nfp_Mount(&dev, 0, 3) == RES_OK, "mounted again");
+    usleep(5800000);
+    CHECK(h_nfp_State(&dev) == ST_MOUNTED, "a second mount of the same figure stays as well");
+    CHECK(h_nfp_Unmount(&dev) == RES_OK && wait_for(state_is_removed, 2500), "unmounted: lifted a second later, as before");
+    CHECK(h_nfp_Start(&dev) == RES_OK && nxhost_peanuts_amiibo_place(desc) == 1 && h_nfp_Mount(&dev, 0, 3) == RES_OK
+          && h_nfp_OpenArea(&dev, 0x0a0b0c0d) == NFP_RES(128), "a game whose area the figure does not have");
+    usleep(5800000);   // the game asks the player whether to register the figure
+    CHECK(h_nfp_CreateArea(&dev, &cinfo) == RES_OK, "it can still create its area");
+    h_nfp_Unmount(&dev);
+    CHECK(wait_for(state_is_removed, 2500) && h_nfp_Start(&dev) == RES_OK && nxhost_peanuts_amiibo_place(desc) == 1 && h_nfp_Mount(&dev, 0, 3) == RES_OK, "the next figure, read only");
+    CHECK(h_nfp_State(&dev) == ST_MOUNTED && wait_for(state_is_removed, 6000), "the rule starts anew with each figure");
+    CHECK(h_nfp_Start(&dev) == RES_OK && nxhost_peanuts_amiibo_place(desc) == 1 && h_nfp_Mount(&dev, 0, 3) == RES_OK && h_nfp_Stop(&dev) == RES_OK
+          && h_nfp_State(&dev) == ST_INIT, "the game stops looking with the tag mounted");
+    usleep(5300000);
+    CHECK(h_nfp_State(&dev) == ST_INIT, "no late lift after that");
     h_nfp_Fini();
     CHECK(h_nfp_LibState() == 0, "finalized");
     CHECK(nxhost_peanuts_amiibo_wait_lib(1, 10) == 0, "the app's wait: the library is closed");
@@ -308,7 +352,7 @@ class Host(unittest.TestCase):
             self.assertEqual(cc.returncode, 0, cc.stderr[-4000:])
             env = {k: v for k, v in os.environ.items() if k != 'PN_AMIIBO'}
             for mode, line in (('off', 'amiibo host (off): '), ('on', 'amiibo host: ')):
-                run = subprocess.run([str(exe), mode, str(out)], capture_output=True, text=True, timeout=60, env=env)
+                run = subprocess.run([str(exe), mode, str(out)], capture_output=True, text=True, timeout=120, env=env)
                 self.assertEqual(run.returncode, 0, mode + ': ' + run.stdout + run.stderr[-4000:])
                 self.assertIn(line, run.stdout)
                 self.assertIn('0 failed', run.stdout)

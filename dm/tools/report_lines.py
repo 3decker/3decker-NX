@@ -32,7 +32,7 @@ BASE1 = Path(__file__).with_name('report_lines_base_s1.txt')
 BASET = Path(__file__).with_name('report_lines_base_tools.txt')
 OUT = ROOT / 'android/app/src/main/java/dev/nxnative/android/NewLines.java'
 TREES = ('s2/dm/host', 's2/dm/gfx', 's2/android/app/src/main', 's2/android/app/src/ondevice')
-OLDER = ('dm/host', 'dm/gfx', 'android/app/src/main', 'android/app/src/ondevice')   # the Switch 1 engine and the app
+OLDER = ('dm/host', 'dm/gfx', 'dm/peanuts', 'android/app/src/main', 'android/app/src/ondevice')   # the Switch 1 engine and the app
 SKIP = ('/tests/', '/tools/', '/ios/', '/mac/', '/third_party/', '/gen/', '/build/')
 KINDS = ('.c', '.h', '.inc', '.cpp', '.java')
 

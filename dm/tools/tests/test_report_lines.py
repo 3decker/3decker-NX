@@ -37,6 +37,10 @@ class Lines(unittest.TestCase):
                                                                      '; g %d': ('s2/dm/host/x.c:7', 'piece')})
         self.assertEqual(report_lines.texts([('X.java', 'n("[nxlaunch] h " + i);\n// "[nxlaunch] no"\n')]), {'[nxlaunch] h ': ('X.java:1', 'java')})
 
+    def test_the_peanuts_files_of_the_engine_are_read(self):
+        self.assertIn('dm/peanuts/peanuts_amiibo.c', {n for n, _ in report_lines.tree_files(report_lines.OLDER)})
+        self.assertIn('amiibo: the game unmounted the tag', {f for f, *_ in self.rows}, 'a new line of dm/peanuts stays on the phone')
+
     def test_kinds_word_is_not_there(self):
         kinds = re.search(r'static String logKinds = "([^"]*)"', (JAVA / 'main' / P / 'Feedback.java').read_text(encoding='utf-8')).group(1).split()
         for k in 'engine2', 'build': self.assertNotIn(k, kinds, "sending them needs the owner's yes")
