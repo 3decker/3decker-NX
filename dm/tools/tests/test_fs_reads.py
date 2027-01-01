@@ -1,5 +1,5 @@
-"""The crash report's lines about the game files read last (dm/host/fs_reads.h): dm/host/tests/t_fs_reads.c on any PC with a C compiler, and the line with the newest reads goes whole
-through the report's cleaner's patterns for a file's and a path's name (Feedback.java FILE_EXT)."""
+"""The crash report's lines about the game files read last (dm/host/fs_reads.h): dm/host/tests/t_fs_reads.c on any PC with a C compiler, and the line with the newest
+reads has each name whole, without its folders, so the report's cleaner still knows it for a file's name."""
 import re
 import shutil
 import subprocess
@@ -21,7 +21,7 @@ class Reads(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout)
         lines = [l for l in r.stdout.splitlines() if 'last reads of game files' in l]
         self.assertTrue(lines)
-        for l in lines: self.assertNotRegex(l, r'[/\\]|\.\w')
+        for l in lines: self.assertNotRegex(l, r'[/\\]'); self.assertRegex(l, r'first: \w+\.\w+ \+')
 
 
 if __name__ == '__main__':

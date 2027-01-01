@@ -33,6 +33,10 @@ app_pool	0xCD500000
 sys_resource	0x0
 
 # ---- Graphics ----
+# 3DECKER-NX: NVIDIA's occlusion culling in the game's D3D9 layer puts meshes under SetRenderEnableConditional on counters no report of the host writes. Decided when the replay records them they read
+# 0 / 0, and what they cover is left out: the vault's furniture on the Mac, cubes and buttons on phones (reports #7312, #5431). The row was here until 2026-12-08, retired with the Mac host as if only
+# that one decided so; the Vulkan replay does too. Drawing what the game would have culled changes nothing in the picture and costs some GPU time (README.md, Rendering)
+render_cond	off
 
 # ---- Shader split ----
 shader_groups	/game.zip/=game

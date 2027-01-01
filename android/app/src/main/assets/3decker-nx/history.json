@@ -5534,11 +5534,58 @@
     "todas"
    ],
    "text": {
-    "es": "Si un juego se cierra, el reporte dice ahora qué archivos del juego leyó justo antes. Así podemos encontrar antes la causa de cierres como los de Paper Mario: The Origami King y Darksiders III, que siguen sin arreglo. Los juegos van igual.",
-    "pt": "Se um jogo fecha, o relatório agora diz quais arquivos do jogo ele leu logo antes. Assim podemos achar mais cedo a causa de fechamentos como os de Paper Mario: The Origami King e Darksiders III, que seguem sem correção. Os jogos funcionam igual.",
-    "en": "If a game closes, the report now says which of the game's files it read just before. That helps us find the cause of crashes such as those of Paper Mario: The Origami King and Darksiders III, which are still not fixed. Games run the same."
+    "es": "Si un juego se cierra, el registro que queda en el teléfono dice ahora qué archivos del juego leyó justo antes. Los reportes no lo envían. Así podemos encontrar antes la causa de cierres como los de Paper Mario: The Origami King y Darksiders III, que siguen sin arreglo. Los juegos van igual.",
+    "pt": "Se um jogo fecha, o registro que fica no celular agora diz quais arquivos do jogo ele leu logo antes. Os relatórios não o enviam. Assim podemos achar mais cedo a causa de fechamentos como os de Paper Mario: The Origami King e Darksiders III, que seguem sem correção. Os jogos funcionam igual.",
+    "en": "If a game closes, the log kept on the phone now says which of the game's files it read just before. Reports do not send it. That helps us find the cause of crashes such as those of Paper Mario: The Origami King and Darksiders III, which are still not fixed. Games run the same."
    },
    "area": "reportes"
+  },
+  {
+   "id": "2.1.4-reportes-partes-que-faltan",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si en un juego faltan partes de la imagen o salen negras, el registro que queda en el teléfono dice ahora si el juego pidió no dibujarlas y si usa texturas que comparten memoria. Así podemos encontrar la causa en JoJo's Bizarre Adventure: All-Star Battle R y EA SPORTS FC 25, que siguen sin arreglo. Los reportes no lo envían. Los juegos van igual.",
+    "pt": "Se em um jogo faltam partes da imagem ou elas saem pretas, o registro que fica no celular agora diz se o jogo pediu para não desenhá-las e se usa texturas que dividem memória. Assim podemos achar a causa em JoJo's Bizarre Adventure: All-Star Battle R e EA SPORTS FC 25, que seguem sem correção. Os relatórios não o enviam. Os jogos funcionam igual.",
+    "en": "If parts of the picture are missing or black in a game, the log kept on the phone now says whether the game asked not to draw them and whether it uses textures that share memory. That helps us find the cause in JoJo's Bizarre Adventure: All-Star Battle R and EA SPORTS FC 25, which are still not fixed. Reports do not send it. Games run the same."
+   },
+   "area": "reportes",
+   "reports": [
+    7385,
+    7407,
+    7411,
+    5947
+   ]
+  },
+  {
+   "id": "2.1.4-reportes-lista-vacia",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100DD301A686000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Sigue pudiendo cerrarse en el título en algunas partidas. Si pasa, el reporte dice ahora de dónde salió la lista vacía que lo cierra, el dato que nos falta para arreglarlo. El juego va igual.",
+    "pt": "Ainda pode fechar no título em algumas partidas. Se acontecer, o relatório agora diz de onde veio a lista vazia que o fecha, o dado que falta para corrigirmos. O jogo funciona igual.",
+    "en": "It can still close at the title in some runs. If it does, the report now says where the empty list that closes it came from, the piece we lack to fix it. The game runs the same."
+   },
+   "reports": [
+    6425,
+    6136,
+    5697,
+    5809
+   ]
   },
   {
    "id": "2.1.4-reportes-limite-del-driver",
@@ -5703,6 +5750,28 @@
     "en": "Preparing a game with mods is no longer cut by the limit of 6 hours a day of Android 15 and later, as when you prepare without mods. If your phone does not allow it, it stops with a message and keeps what was done, instead of closing the app. Not tested on a phone yet."
    },
    "area": "app"
+  },
+  {
+   "id": "2.1.4-portal-2-cubos-y-botones",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100ABD01785C000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los cubos, los botones y otros objetos que se podían usar pero no se veían deberían verse. No hay que volver a prepararlo. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Os cubos, botões e outros objetos que podiam ser usados mas não apareciam devem aparecer. Não é preciso preparar de novo. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "Cubes, buttons and other objects that could be used but not seen should now show. No need to prepare it again. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    7312,
+    5431
+   ]
   },
   {
    "id": "2.1.4-pools-de-sombreadores-esperan",

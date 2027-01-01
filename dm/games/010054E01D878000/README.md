@@ -7,6 +7,12 @@
 
 Update 1.7e.e73a (`v1703936`) uses Frostbite and Nintendo SDK 17.5.0. The game loads its NVN renderer from `Engine.Render.Core2.PlatformNvn.nro`, which the NSP script collects from the RomFS.
 
+## Hands, arms and legs missing (3decker-NX, open)
+
+Reports #3356, #3998, #4318, #5947, #7399 and #7411, and ten more of EA SPORTS FC 26 (#2661, #2667, #2837, #4315, #4860 and others), which name cutscenes, replays and celebrations. They ran on several Turnips, RADV, PanVK and Qualcomm's own driver, so it is not one driver. The logs of this game have no missing shader, no failed pipeline and no occlusion query. `asynchronous: 255 queued, 206 made` is not 49 lost pipelines: the jobs the frame takes back are built there and not counted as made.
+
+The cause is not known. What is missing is whether those draws reach the GPU: the log now says `render conditions per frame: … draws left out` when a condition of the game drops them. It stays in the phone's own log; reports do not carry it (`Feedback.java`, kind `parts`). A whole log of a replay without that line rules it out.
+
 ## Memory
 
 The NPDM declares 6 MiB of system resource. The game asks for a 1.22 GiB heap, which fits in a 1.25 GiB heap region. The shared SDK rules shrink the address-region node area and align large regions to 2 MiB in the compact layout. The short Mac match test ran with a 4.25 GiB alias region. Near 15 minutes on the match clock, 622 live regions reached within 64 KiB of the top, with about 1.37 GiB in gaps and a largest gap of 126 MiB. Longer sessions and the compact layout on iOS remain unverified. [The SDK's address-region node area](../../../peanuts-docs/reference/memory.md#the-sdks-address-region-node-area)

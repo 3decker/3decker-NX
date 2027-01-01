@@ -42,4 +42,8 @@ Global shaders in the Unreal pak and material shaders inline in the IoStore expo
 
 ## A crash at the title in some runs (3decker-NX)
 
-Seven reports from 1.7.0 to 1.9.5 (#388, #387, #1655, #2983, #3058, #3127, #3199; Adreno 740, 750 and 840) stop at the same place, 46 to 57 s after the start: `RenderThread 0`, `pc=main+0x1139b7c`, a read at 0x1a4 (`x4` = 0x198, a small number where a pointer should be), called from main+0x111e76c, 0x111dc78, 0x140fff0. The same phones also report the game as working (#3061, #1671: 24 minutes), so it depends on timing. The cause is not known. 2.0.0 gives every exclusive load and store its order (`acquire_exclusives` for all games), which removes one way two threads can take the same object; a report from 2.0.0 or later says whether this crash was that.
+Thirteen reports from 1.7.0 to 2.1.0 (#388, #1655, #2983, #3058, #3127, #3199, #3885, #3887, #5697, #5809, #6107, #6136, #6425; Adreno 610, 730, 740, 750 and 840) stop at the same place: `RenderThread 0`, `pc=main+0x1139b7c`, a read at 0x1a4, called from main+0x111e76c, 0x111dc78, 0x140fff0. Other runs work (#5726, #7317; #1671: 24 minutes), so it depends on timing.
+
+- **What the registers say (the same in all of them):** x11 = 3, x12 = 0x58 and x10 = 0x108 = 3 × 0x58, then a read at x10 + 0x9c. It is item 3 of a list of 88-byte items whose start is null: the list is empty or was not made yet when the render thread reads it. x4 = 0x198, taken before for the bad pointer, is not always there (#6425).
+- **Ruled out:** the order of exclusive loads and stores. `acquire_exclusives` is on for every game since 2.0.0, and five of the reports are from 2.0.6 to 2.1.0.
+- **Not known:** which object holds that list and who should have filled it. The `null from` line said only `x10 was computed at main+0x1139b78`; it now goes on through an item's address to the object the list was read from. That line of the next report is what is missing. Not fixed.

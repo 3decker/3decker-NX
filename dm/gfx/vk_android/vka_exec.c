@@ -31,6 +31,8 @@
 #include "vka_skipwarn.h"
 #include "vka_warmnote.h"   // PEANUTS
 #include "vka_rcgpu.h"   // PEANUTS: DM_VK_RC_GPU
+#include "../nvn/nvn_rcstat.h"   // 3DECKER-NX
+static nvn_rcs g_rcs, g_rcs_was;
 #include "vka_cbrenew.h"
 #include "vka_parteff.h"   // 3DECKER-NX: DM_VK_PART_EFFECTS
 #include <math.h>
@@ -40,7 +42,7 @@
 // PEANUTS: a render condition the GPU decides (DM_VK_RC_GPU, Render conditions below): flags (VKA_RCF_*), the memory sides' device addresses a / b, the known sides' values
 // ka / kb; its predicate word off, made in submission sub (0: not yet)
 typedef struct { int on; uint32_t flags, off; uint64_t a, b, ka, kb, sub; } rcg_q;
-typedef struct { uint64_t serial; p_set_rt rt; vka_rtown rto; int has_rt; p_scissor sc; int has_sc; int64_t copy_stride, copy_img_stride; int rc_skip; rcg_q rcg; vka_dstate d; } qstate;   // what a queue keeps between submissions (d: the draw state, vka_draw.c)
+typedef struct { uint64_t serial; p_set_rt rt; vka_rtown rto; int has_rt; p_scissor sc; int has_sc; int64_t copy_stride, copy_img_stride; int rc_skip, rc_unw; rcg_q rcg; vka_dstate d; } qstate;   // what a queue keeps between submissions (d: the draw state, vka_draw.c)
 static qstate S;
 enum { NQS = 8 };
 static qstate g_qs[NQS]; static int g_nqs;
@@ -179,6 +181,7 @@ void mtl_set_frame(uint64_t f) {
           vka_rp_dfeed_stats(pb, sizeof pb, n); if (pb[0]) VLOG("%s", pb);   // PEANUTS
           vka_gbar_stats(pb, sizeof pb, n); if (pb[0]) VLOG("%s", pb);
           oq_stats(pb, sizeof pb, n); if (pb[0]) VLOG("%s", pb);
+          if (nvn_rcs_text(pb, sizeof pb, &g_rcs, &g_rcs_was, n)) VLOG("%s", pb);   // 3DECKER-NX
           pe_stats(pb, sizeof pb, n); if (pb[0]) VLOG("%s", pb);
           { char rb[1400]; vka_rs_stats(rb, sizeof rb, n); if (rb[0]) VLOG("%s", rb); }   // PEANUTS: DM_RES_SCALE (vka_resscale.inc)
           { void vka_drv_memo_stats(char *b, size_t n); vka_drv_memo_stats(pb, sizeof pb); if (pb[0]) VLOG("%s", pb); }
@@ -2392,6 +2395,8 @@ static int exec(const uint8_t *p, int depth) {   // 1: parked at a wait (g_pk ho
             if (rc->mode >= 2) S.rc_skip = rc->mode == 3;
             else if (rcg_on()) rcg_cond(rc);   // PEANUTS: DM_VK_RC_GPU
             else { uint64_t x, y; int known = rc_known(rc->addr, &x) && rc_known(rc->addr + 16, &y); S.rc_skip = known && (rc->mode ? x == y : x != y); }
+            S.rc_unw = S.rc_skip && rc->mode < 2 && !rcm_find(rc->addr) && !rcm_find(rc->addr + 16);   // 3DECKER-NX: nvn_rcstat.h
+            if (rc->mode < 2) nvn_rcs_cond(&g_rcs, draw_skip());
             break; }
         case OP_RESET_COUNTER: { uint64_t t; memcpy(&t, a, 8); if (t == NVN_COUNTER_TYPE_SAMPLES_PASSED) oq_reset(); break; }
         case OP_CLEAR_BUF: mdx_write(); if (g_cb) { const p_clear_buf *cb = a; vka_rw_pre(g_cb); buf_fill(cb->addr, cb->size, cb->value); vka_barrier(g_cb); vka_rw_point(g_cb, 'f', 0, cb->value, cb->addr); } break;
@@ -2408,10 +2413,10 @@ static int exec(const uint8_t *p, int depth) {   // 1: parked at a wait (g_pk ho
         case OP_COPY_T2T: if (g_cb) copy_t2t_over(a); break;
         case OP_DLSS: if (!S.rc_skip && g_cb) dlss_eval(a); break;
         case OP_BARRIER: if (g_cb && !bar_kept) { int32_t bits; memcpy(&bits, a, 4); if (!vka_gbar_game(g_cb, (uint32_t)bits)) vka_barrier(g_cb); } break;   // (vka_gbar.c: between dispatches, a compute-to-compute barrier at the next one)
-        case OP_DRAW: rcg_settle(); if (draw_skip()) { vka_draw_cond(); vka_rtlog_skip(&S.rt, S.has_rt, &S.d, "skipped by a render condition"); }   // PEANUTS: draw_skip, rcg_*: DM_VK_RC_GPU
+        case OP_DRAW: rcg_settle(); if (draw_skip()) { vka_draw_cond(); nvn_rcs_draw(&g_rcs, S.rc_unw); vka_rtlog_skip(&S.rt, S.has_rt, &S.d, "skipped by a render condition"); }   // PEANUTS: draw_skip, rcg_*: DM_VK_RC_GPU
                       if (!draw_skip() && g_cb) { p_draw t; const p_draw *d = draw_rec(a, h.size, &t); g_stat_draws++; mdx_before_draw(p, d); memu_before_draw(p, d); uint64_t sk = 0; if (g_oq_count) vka_draw_stats(NULL, &sk, NULL, NULL);
                           rcg_draw_begin(); vka_draw(&S.d, &S.rt, S.has_rt, &S.sc, S.has_sc, d, NULL); rcg_draw_end(); oq_lost(sk); } else if (!draw_skip() && g_oq_count) g_oq_lost++; break;
-        case OP_DRAW_IDX: rcg_settle(); if (draw_skip()) { vka_draw_cond(); vka_rtlog_skip(&S.rt, S.has_rt, &S.d, "skipped by a render condition"); }
+        case OP_DRAW_IDX: rcg_settle(); if (draw_skip()) { vka_draw_cond(); nvn_rcs_draw(&g_rcs, S.rc_unw); vka_rtlog_skip(&S.rt, S.has_rt, &S.d, "skipped by a render condition"); }
                           if (!draw_skip() && g_cb) { p_draw_idx t; g_stat_draws++; mdx_before_draw(p, NULL); memu_before_draw(p, NULL); uint64_t sk = 0; if (g_oq_count) vka_draw_stats(NULL, &sk, NULL, NULL);
                           rcg_draw_begin(); vka_draw(&S.d, &S.rt, S.has_rt, &S.sc, S.has_sc, NULL, draw_idx_rec(a, h.size, &t)); rcg_draw_end(); oq_lost(sk); } else if (!draw_skip() && g_oq_count) g_oq_lost++; break;
         case OP_DISPATCH: mdx_write(); rcg_settle(); { int sk = draw_skip(), go = !sk && g_cb; if (go) rcg_draw_begin(); vka_dispatch_op(&S.d, a, sk); if (go) rcg_draw_end(); } break;

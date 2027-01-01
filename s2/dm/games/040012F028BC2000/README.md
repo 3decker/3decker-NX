@@ -22,6 +22,12 @@ Reusing render-target descriptors on their shared heaps reduced visible hitches 
 
 On the same Apple M6 Mac mini (Kaer Morhen bedroom idle, frames 2,700–3,000, shader chain `50a00f7ea020`), eliminating the 19.165 ms/frame synchronous `WS_MDI` drain on indexed tessellation (`dm_tess_idx`), specializing `dm_sparse_off` (`DMSH_SPARSE_OFF_FC = 219`, >2× speedup on lighting shader `9d12b8f75054a4a2_b`), dynamic `g_vp_backing` growth, and deferring mid-pass CPU-clean `OP_COPY_B2B` constant updates through `g_ubd` raised delivered frame rate from 36.1 fps (frame mean 27.7 ms, p50 27.36 ms, p95 36.77 ms; GPU p50 25.82 ms; `@sub_wall_ms` p50 24.31 ms; internal DRS 1644×924–1696×952) to 42.7–42.8 fps (frame mean 23.35–23.40 ms, p50 23.61–23.74 ms, p95 26.46–26.57 ms; GPU p50 23.33–23.55 ms; `@sub_wall_ms` p50 5.92 ms; `WS_MDI` 0.000 ms/frame) while dynamic resolution scaled higher (`1696×952`–`1920×1080`, `1868×1048` steady). Mid-pass `OP_COPY_B2B` deferral cut `passes broken by copies / buffer updates` from 4,800 to 900 per 300 frames (16 → 3/frame), attachment load/store by 206 MB/frame (835/783 → 728/684 MB), and `DM_NVN_GPUPROF` encoder time from 21.35 to 19.24 ms/frame.
 
+## A pixel shader the library lacks (3decker-NX, open)
+
+Two of four reports (#1110 on 1.8.2, #7298 on 2.1.2) miss one and the same pixel shader, `ce157775e527a4fa`, about 50 to 70 s after the start. The one with the wrong picture (#7298: lines and blocks) has all the others. #1354 (wrong colours) is from 1.8.3, whose library was empty then, and keeps no such line; #1288 is Prepare out of memory, another matter. Nothing shows that this shader is the cause of the lines.
+
+The key alone does not say whether the split misses a file or the key was made from other bytes. The `missing shader` line (`nvn_keylook.h`: stage, lengths, whether the bytes give the same key now) does, and it stays on the phone: the app does not send that kind of line yet.
+
 ## Found on this game
 
 - Resolved. The game reads its startup options at `bin/commandline.txt`. See [REDengine 3 startup options at the RomFS root](../../../docs/reference/packing.md#redengine-3-startup-options-at-the-romfs-root).
