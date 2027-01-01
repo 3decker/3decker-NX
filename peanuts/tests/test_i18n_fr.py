@@ -29,7 +29,8 @@ SAME = {
 }
 # Longer than 1.4 times the Spanish and still the plain way to say it
 # the usual French word for Save has no shorter form, and "Move down {}" is only an icon button's spoken description
-LONG_OK = {'Save', 'Move down {}'}
+# "Download mods" is alone in its row, as wide as the page
+LONG_OK = {'Save', 'Move down {}', 'Download mods'}
 
 
 class French(unittest.TestCase):
