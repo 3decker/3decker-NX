@@ -80,7 +80,6 @@ public final class MncfBuild {
         Cheat(int index, String id, String name, String group, boolean master, String reason, List<String> lines) {
             this.index = index; this.id = id; this.name = name; this.group = group; this.master = master; this.reason = reason; this.lines = lines;
         }
-        public boolean refused() { return reason != null; }
     }
 
     /** The check data made ready: its cheats, or why it cannot be used at all */

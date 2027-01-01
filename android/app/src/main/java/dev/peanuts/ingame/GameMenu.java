@@ -52,8 +52,6 @@ public final class GameMenu extends FrameLayout {
         /** A value view of another menu that shows this row (GameRows) */
         public void bind(TextView v) { values.add(v); value(valueText, valueBad); }
 
-        public String valueText() { return valueText; }
-
         /** The value at the row's end (null: none); bad shows it in the colour of something that did not finish */
         public void value(String v, boolean bad) {
             valueText = v; valueBad = bad;

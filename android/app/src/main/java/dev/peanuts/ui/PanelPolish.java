@@ -241,8 +241,6 @@ public final class PanelPolish {
         s.setThumbTintList(ColorStateList.valueOf(ACCENT));
     }
 
-    private static GradientDrawable pill(int fill, int stroke, float dp) { return pill(fill, stroke, dp, 8); }
-
     private static GradientDrawable pill(int fill, int stroke, float dp, float radius) {
         GradientDrawable d = new GradientDrawable();
         d.setColor(fill);

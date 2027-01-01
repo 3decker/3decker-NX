@@ -92,18 +92,6 @@ public final class ModRuntime {
     }
 
     /**
-     * The {@code DM_ROMFS_OVERLAY} line to add to the launch env, or null when there is nothing for this method to add (no enabled mod ships a romfs
-     * and there is no scene overlay either — the caller's existing scene-overlay line, if any, is then left exactly as it was).
-     * <p>
-     * Order: enabled mods first, in their list order (list order IS priority — {@link ModStore#list}'s {@code order} field), then the 3D-scene
-     * overlay last (lowest priority) when one is active, since a mod intentionally replacing a file should win over a scene/resolution overlay that
-     * only exists to serve a higher-resolution variant of the same file. This line is added to the env list after the scene code's own
-     * {@code DM_ROMFS_OVERLAY} line, so it wins (the host's env is built with {@code setenv(..., overwrite=1)}; the last line for a given key wins —
-     * see the scene code's own comment, "a DM_ROMFS_OVERLAY line of the user's comes later and wins").
-     */
-    public static String romfsOverlayEnv(Context c, File gameHome, String titleId, File sceneOverlayDirOrNull) { return romfsOverlayEnv(c, gameHome, titleId, sceneOverlayDirOrNull, null); }
-
-    /**
      * The mods this start takes files and cheats from (ModStore.contributing): packDir is the pack being started, and a code mod counts only when that is
      * the build made for the code mods that are on (ModStore.playsVariant). With the game's own pack (their build missing, not ready, refused by the
      * launcher, still running), or without a pack to tell by (null), a code mod gives nothing: its files on the game's own code crashed the game
@@ -121,7 +109,18 @@ public final class ModRuntime {
     /** The enabled mods' romfs folders for a start of packDir, first wins: what a frame rate variant's own files are merged with (VariantMerge) */
     public static List<File> romfsDirs(File gameHome, String titleId, File packDir) { return ModStore.enabledRomfsDirs(forStart(gameHome, titleId, packDir)); }
 
-    /** As above for a start of packDir (GameActivity.start's pack folder): see {@link #forStart} */
+    /**
+     * The {@code DM_ROMFS_OVERLAY} line to add to the launch env, or null when there is nothing for this method to add (no enabled mod ships a romfs
+     * and there is no scene overlay either — the caller's existing scene-overlay line, if any, is then left exactly as it was).
+     * <p>
+     * Order: enabled mods first, in their list order (list order IS priority — {@link ModStore#list}'s {@code order} field), then the 3D-scene
+     * overlay last (lowest priority) when one is active, since a mod intentionally replacing a file should win over a scene/resolution overlay that
+     * only exists to serve a higher-resolution variant of the same file. This line is added to the env list after the scene code's own
+     * {@code DM_ROMFS_OVERLAY} line, so it wins (the host's env is built with {@code setenv(..., overwrite=1)}; the last line for a given key wins —
+     * see the scene code's own comment, "a DM_ROMFS_OVERLAY line of the user's comes later and wins").
+     * <p>
+     * For a start of packDir (GameActivity.start's pack folder): see {@link #forStart}
+     */
     public static String romfsOverlayEnv(Context c, File gameHome, String titleId, File sceneOverlayDirOrNull, File packDir) {
         List<File> dirs = ModStore.enabledRomfsDirs(forStart(gameHome, titleId, packDir));
         if (dirs.isEmpty() && sceneOverlayDirOrNull == null) return null;
@@ -161,18 +160,17 @@ public final class ModRuntime {
         return out;
     }
 
-    /**
-     * The {@code DM_CHEATS} line, staging the enabled mods' {@code cheats/*.txt} into {@code <files>/mods_stage/<titleId>/cheats} (first enabled
-     * mod wins a same-named file); null when no enabled mod ships any cheats, leaving the host's own default ({@code <DM_ROOT>/cheats}) in force.
-     * The staging folder is small (plain text cheat files), so this runs synchronously on the launch path, same as the DLC-link setup beside it.
-     */
-    public static String cheatsEnv(Context c, File gameHome, String titleId) { return cheatsEnv(c, gameHome, titleId, null); }
-
     /** The enabled mods' cheats folders for a start of packDir, first mod first: what the launcher merges into upstream's cheat list when the game has one
      *  (dev.nxnative.android.ModCheats), in place of the staged folder below */
     public static List<File> cheatsDirs(File gameHome, String titleId, File packDir) { return ModStore.enabledCheatsDirs(forStart(gameHome, titleId, packDir)); }
 
-    /** As above for a start of packDir: a code mod's cheats only with its build ({@link #forStart}) */
+    /**
+     * The {@code DM_CHEATS} line, staging the enabled mods' {@code cheats/*.txt} into {@code <files>/mods_stage/<titleId>/cheats} (first enabled
+     * mod wins a same-named file); null when no enabled mod ships any cheats, leaving the host's own default ({@code <DM_ROOT>/cheats}) in force.
+     * The staging folder is small (plain text cheat files), so this runs synchronously on the launch path, same as the DLC-link setup beside it.
+     * <p>
+     * For a start of packDir: a code mod's cheats only with its build ({@link #forStart})
+     */
     public static String cheatsEnv(Context c, File gameHome, String titleId, File packDir) {
         List<File> dirs = ModStore.enabledCheatsDirs(forStart(gameHome, titleId, packDir));
         if (dirs.isEmpty()) return null;

@@ -424,12 +424,6 @@ public final class BuildLogShare {
         return null;
     }
 
-    /** Whether a build log of this game exists (the entry points show their row for any game; this only picks words) */
-    public static boolean has(Context c, String titleId) {
-        String t = BuildLog.title(titleId);
-        return t != null && (BuildLog.file(dir(c), t).isFile() || BuildLog.older(dir(c), t).isFile());
-    }
-
     /** What Share log's choice tells of a game's builds ({@link #found}): the end of its build log, and its newest job (job.json) */
     public static final class Found {
         public String titleId;

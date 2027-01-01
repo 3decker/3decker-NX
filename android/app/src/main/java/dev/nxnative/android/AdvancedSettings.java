@@ -49,12 +49,6 @@ public final class AdvancedSettings {
     /** The value set for this game (titleId) or for every game (null); null: Auto */
     static String own(Context c, String name, String titleId) { return Prefs.of(c).getString(key(name, titleId), null); }
 
-    /** The value in effect for a game: its own, else the global one; null: Auto */
-    static String effective(Context c, String name, String titleId) {
-        String v = titleId == null ? null : own(c, name, titleId);
-        return v != null ? v : own(c, name, null);
-    }
-
     static void set(Context c, String name, String titleId, String value) {
         SharedPreferences.Editor e = Prefs.of(c).edit();
         if (value == null) e.remove(key(name, titleId)); else e.putString(key(name, titleId), value);

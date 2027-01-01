@@ -1,9 +1,6 @@
 package dev.peanuts.overlay;
 
 import android.os.SystemClock;
-import android.text.SpannableStringBuilder;
-import android.text.Spanned;
-import android.text.style.ForegroundColorSpan;
 
 import java.io.File;
 import java.util.List;
@@ -19,25 +16,11 @@ public final class SocTemp {
 
     /** No reading (SocZones.NONE), for callers outside this package */
     public static final int NONE = SocZones.NONE;
-    static final int HOT = 80;                    // °C: the line turns red
-    private static final int RED = 0xFFF44336;    // Overlay's red dot
     private static ExecutorService thread;
     private static volatile List<File> zones;     // found once, on the thread
     private static volatile int last = SocZones.NONE;
     private static volatile long askedAt;
     private static volatile boolean busy;
-
-    /** Adds the line to the overlay's text ("TEMP 52°C", red from HOT; "TEMP ?" when no zone reads; nothing before the first reading) and asks for the next one */
-    public static void append(SpannableStringBuilder s) {
-        ask();
-        if (zones == null) return;
-        int c = last;
-        if (s.length() > 0) s.append('\n');
-        if (c == SocZones.NONE) { s.append("TEMP ?"); return; }
-        int start = s.length();
-        s.append("TEMP ").append(String.valueOf(c)).append("°C");
-        if (c >= HOT) s.setSpan(new ForegroundColorSpan(RED), start, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-    }
 
     /** The last reading in °C (SocZones.NONE when there is none yet or no zone reads); asks for the next one */
     public static int celsius() {

@@ -53,10 +53,8 @@ public final class CtlPort {
     /** Whether this activity's Home was drawn (the library works on the activity that shows it) */
     public static boolean hasHome(Activity a) { return Library.of(a) != null; }
 
-    /** Home's filter chip and Find text set as a tap would (null: left as it is); returns the filter Home shows afterwards */
-    public static String view(Activity a, String filter, String find) { return view(a, filter, find, null); }
-
-    /** The same, and Home's view (grid, row, compact, carousel, covers; null: left as it is), as the View button would */
+    /** Home's filter chip and Find text set as a tap would (null: left as it is), and Home's view (grid, row, compact, carousel, covers; null: left as it is), as the View button would; returns the filter
+     *  Home shows afterwards */
     public static String view(Activity a, String filter, String find, String homeView) {
         Library l = Library.of(a);
         if (l == null) return null;

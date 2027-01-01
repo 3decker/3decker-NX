@@ -45,10 +45,8 @@ public final class Rail {
     private IntConsumer show;
     private boolean placed;
 
-    /** Takes the panel's sheet (upstream: the tab bar over the rows) apart and puts it together as rail | (header over rows). back: the header's button */
-    public Rail(Context c, LinearLayout sheet, LinearLayout tabs, View rows, Runnable back) { this(c, sheet, tabs, rows, back, null); }
-
-    /** The same with the bottom screen's Game first on the rail (game: its rows), null for the top screen's quick menu */
+    /** Takes the panel's sheet (upstream: the tab bar over the rows) apart and puts it together as rail | (header over rows). back: the header's button.
+     *  game: the bottom screen's Game, first on the rail (its rows); null for the top screen's quick menu */
     public Rail(Context c, LinearLayout sheet, LinearLayout tabs, View rows, Runnable back, GameRows game) {
         live.add(this);
         this.c = c;
@@ -246,9 +244,6 @@ public final class Rail {
         for (View v : items) if (v.isFocused()) return true;
         return false;
     }
-
-    /** Whether the bottom screen's Game shows */
-    public boolean onGame() { return onGame; }
 
     /** A tab picked on the rail: from Game back to the panel's rows, and the panel to that tab unless it shows it already */
     private void pick(int i) {

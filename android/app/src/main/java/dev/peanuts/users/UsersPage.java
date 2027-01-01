@@ -87,9 +87,6 @@ public final class UsersPage {
         return p;
     }
 
-    public String focused() { return focused; }
-    public void focus(String uid) { focused = uid; }
-
     /** Reads the users again and draws the part anew (after a picture, a rename, the editor) */
     public void refresh() {
         users = UsersPort.list(a);

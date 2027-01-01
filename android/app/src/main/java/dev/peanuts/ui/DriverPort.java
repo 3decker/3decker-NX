@@ -139,8 +139,6 @@ final class DriverPort {
     /** Driver zips in the app's own folder (Android/data/<app>/files/gpu_drivers/), by name only */
     static List<File> zips(Context c) { return GpuDriver.found(c); }
 
-    static File zipFolder(Context c) { return GpuDriver.zipFolder(c); }
-
     /** The GPU's short name ("Adreno 740"), null until the launcher has asked GLES (it does at its start) */
     static String gpu() {
         try { return GpuGl.name(); } catch (RuntimeException e) { return null; }

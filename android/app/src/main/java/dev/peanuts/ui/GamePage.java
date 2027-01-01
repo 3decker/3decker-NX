@@ -9,7 +9,6 @@ import android.graphics.Insets;
 import android.graphics.Outline;
 import android.view.FocusFinder;
 import android.view.Gravity;
-import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -620,15 +619,6 @@ public final class GamePage {
 
     static boolean isIn(View v, View group) {
         for (View x = v; x != null; x = x.getParent() instanceof View ? (View) x.getParent() : null) if (x == group) return true;
-        return false;
-    }
-
-    /** A controller is connected (the face buttons it names; touch shows none) */
-    static boolean controller() {
-        for (int id : InputDevice.getDeviceIds()) {
-            InputDevice d = InputDevice.getDevice(id);
-            if (d != null && !d.isVirtual() && (d.getSources() & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD) return true;
-        }
         return false;
     }
 

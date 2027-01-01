@@ -208,7 +208,6 @@ final class UpdateCheck {
      *  The marks a flavor's APK name carries (3decker-nx-legacy-<version>.apk, 3decker-nx-mali-<version>.apk); the standard APK carries none. Each flavor takes only
      *  the asset with exactly its own mark, so no build updates into another flavor */
     static final String[] FLAVOR_MARKS = {"legacy", "mali"};
-    static boolean ownFlavor(String name) { return ofFlavor(name, BuildConfig.NX_FLAVOR); }
     static boolean ofFlavor(String name, String flavor) {
         String n = name.toLowerCase(Locale.ROOT);
         for (String m : FLAVOR_MARKS) if (n.contains("-" + m) != m.equals(flavor)) return false;

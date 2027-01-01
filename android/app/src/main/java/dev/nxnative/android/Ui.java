@@ -387,14 +387,6 @@ public final class Ui {
         return t;
     }
 
-    /** A group's label with an action at its right ("Your games" and Add game) */
-    static LinearLayout sectionHeader(Context c, CharSequence label, View action) {
-        LinearLayout top = row(c);
-        top.addView(section(c, label), weight());
-        top.addView(action);
-        return top;
-    }
-
     // ---- Buttons ----
 
     private static void style(Context c, View b, Kind k, float radiusDp) {

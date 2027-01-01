@@ -611,9 +611,6 @@ public final class Library {
         current.scanSoon();
     }
 
-    /** The game sheet of a title (MainActivity's Manage › Build again, a cover's tap): the scanned title, else one made from upstream's list entry */
-    static void openSheet(Activity a, String titleId) { GameSheet.open(a, titleId); }
-
     /** A game the scan found: its name and the file or folder its page stands for until a build lists it (the .nup, the dump folder, else the base's file);
      *  null when the scan does not know it (dev.nxnative.android.GamePagePort.openBuild) */
     public static String[] scannedGame(String titleId) {

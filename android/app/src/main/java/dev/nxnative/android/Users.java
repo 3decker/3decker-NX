@@ -104,9 +104,6 @@ public final class Users {
         return uid.equals(FIRST) ? save : new java.io.File(save.getParentFile(), save.getName() + "_user_" + uid);
     }
 
-    /** The host's lines: DM_USERS (uid:name, the name percent-encoded) and DM_USER. Nothing for one user named Player: the host's own default, as before */
-    static List<String> env(Context c) { return env(list(c), defaultUid(c)); }
-
     static List<String> env(List<User> l, String def) {
         List<String> out = new ArrayList<>();
         if (l.size() == 1 && l.get(0).name.equals("Player")) return out;

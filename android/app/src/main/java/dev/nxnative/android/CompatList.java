@@ -28,8 +28,6 @@ final class CompatList {
     static final class Community {
         String id = "-", console = "", name = "", stars = "-", fps = "-", last = "-", gpus = "-", devices = "-";
         int works, problems, fails, elsewhereYes, elsewhereNo, otherWorks, otherFails;
-
-        int total() { return works + problems + fails; }
     }
 
     /** One game of the list: a profile of ours (status not empty), or one players reported that has none */

@@ -29,7 +29,6 @@ final class AutoTunePolicy {
     private long hotSince = -1, coolSince = -1, lastChange = Long.MIN_VALUE / 2;
 
     int depth() { return depth; }
-    int top() { return depth > 0 ? stack[depth - 1] : -1; }
     boolean holds(int k) { return count(k) > 0; }
     private int count(int k) { int n = 0; for (int i = 0; i < depth; i++) if (stack[i] == k) n++; return n; }
 

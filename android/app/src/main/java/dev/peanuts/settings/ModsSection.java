@@ -77,11 +77,6 @@ public final class ModsSection {
     public static Runnable listChanged;
     private boolean ownInstall = true;   // its own "Install mod…" button: off on Mods & Cheats, whose Add installs a mod (dev.peanuts.mods.CheatImportUi)
 
-    /**
-     * The section. gameDir and packDir are the game's entry in upstream's list (Game.gameDir, Game.packDir).
-     */
-    public static View view(Activity a, String titleId, String gameName, String gameDir, String packDir) { return view(a, titleId, gameName, gameDir, packDir, true); }
-
     /** The section; install: with its own "Install mod…" (Mods & Cheats has Add instead) */
     public static View view(Activity a, String titleId, String gameName, String gameDir, String packDir, boolean install) {
         LinearLayout box = new LinearLayout(a);

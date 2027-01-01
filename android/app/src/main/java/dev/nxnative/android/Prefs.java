@@ -54,10 +54,7 @@ public final class Prefs {
     static void rumble(Context c, String titleId, boolean on) { of(c).edit().putBoolean(gameKey("rumble", titleId), on).commit(); }
     /** Processor cores › Performance, the old Use fast cores (Native.pinThreads): the main screen's default (off: not measured yet, and it may work against the ADPF hint
      *  session of vka_perf.c), then each game's own. 3DECKER-NX: Cores keeps the choice, with Saver beside it; on is Performance and off is Auto */
-    public static boolean pinThreads(Context c) { return Cores.mode(c) == Cores.PERFORMANCE; }
-    public static void pinThreadsDefault(Context c, boolean on) { Cores.setDefault(c, on ? Cores.PERFORMANCE : Cores.AUTO); }
     public static boolean pinThreads(Context c, String titleId) { return Cores.mode(c, titleId) == Cores.PERFORMANCE; }
-    public static void pinThreads(Context c, String titleId, boolean on) { Cores.set(c, titleId, on ? Cores.PERFORMANCE : Cores.AUTO); }
     // PEANUTS begin: Xbox button label swap removed (owner 2026-11-26). Peanuts' Button mapping already maps face buttons by label (PEANUTS_PAD_MAP), which wins
     // over the swap's A/B, and its label redraw (DM_XBOX_LABELS) then drew the prompts wrong; DM_XBOX_LABELS / DM_PAD_LABELLED stay as Advanced switches. Once, at the
     // launcher's start: a saved "swap buttons A/B" (2) whose mapping is empty becomes that mapping's A/B, then every xbox_buttons key is dropped
@@ -685,7 +682,6 @@ public final class Prefs {
      *  in-game panel has no Cheats section (Cheats.env, Cheats.panel). Reset to defaults turns it off; the toggles below stay */
     static boolean cheatsGame(String titleId) { return true; }   // PEANUTS: every game takes cheats (dev.peanuts.mods, Mods & Cheats); was: its profile has cheats rows (Profile.cheats)
     static boolean cheats(Context c, String titleId) { return CheatsBridge.wanted(c, titleId, of(c).getBoolean(gameKey("cheats", titleId), false)); }   // PEANUTS: on when a cheat source is (CheatsBridge.wanted); the old switch is the app's own cheats' first state
-    static void cheats(Context c, String titleId, boolean on) { of(c).edit().putBoolean(gameKey("cheats", titleId), on).commit(); }
     /** The cheats turned on in the in-game panel, by key (Cheats.Entry.key), kept per game and written into &lt;build&gt;.enabled before each start (Cheats.install) */
     static java.util.Set<String> cheatsOn(Context c, String titleId) { return Cheats.decodeOn(of(c).getString(gameKey("cheats_on", titleId), "")); }
     static void cheatsOn(Context c, String titleId, java.util.Set<String> on) { of(c).edit().putString(gameKey("cheats_on", titleId), Cheats.encodeOn(on)).commit(); }
