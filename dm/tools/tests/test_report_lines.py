@@ -110,6 +110,16 @@ class Reports(unittest.TestCase):
         got = self.sent([f'[dm] [vk] pace up to frame 300: 30.0 fps{sample(f, n)}; the rest 1.5 ms' for n in (0, 1) for f in pieces])
         for f, (kind, text) in zip(pieces * 2, got): self.assertEqual((kind, text), ('null', '[dm] [vk] pace up to frame 300: 30.0 fps; the rest 1.5 ms'), f)
 
+    def test_which_amiibo_was_placed_does_not_go(self):
+        lines = ['[dm] amiibo: 0102030405060702-04a1b2c3d4e5f6 placed (the game was searching); game data on it: 0a0b0c0d', 'I 3decker: amiibo: Nubecita77 (azul) placed (found)',
+                 '[dm] [RED] amiibo: cannot write /data/user/0/x/files/amiibo/0102030405060702-04a1b2c3d4e5f6/common.txt.tmp: No space left on device', "[dm] amiibo: placed in advance, found by the game's search"]
+        got = [text for _, text in self.sent(lines)]
+        for text in got:
+            for who in ('0102030405060702', '04a1b2c3d4e5f6', 'Nubecita77', 'azul'): self.assertNotIn(who, text)
+        self.assertEqual(got[0], '[dm] amiibo: <amiibo> placed (the game was searching); game data on it: 0a0b0c0d')
+        self.assertEqual(got[1], 'I 3decker: amiibo: <amiibo> placed (found)')
+        self.assertEqual(got[3], lines[3])
+
     def test_what_went_before_still_goes(self):
         lines = ['[nxlaunch] settings: x', '[dm] [vk] driver: turnip Mesa driver (Mesa 27.0.0), driver ID 18', '[dm] CRASH signal 11', '[dm] audio #1 AAudio stream: 48000 Hz',
                  '[dm] [RED] vk: GPU hang: gate 5 (submission 9) pending: its event 0x7f wants 1 1 and holds 0; made 3.0 ms before; the GPU had done the work before it (tick 4, done 4) x',

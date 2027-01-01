@@ -5587,6 +5587,23 @@
    "area": "crash"
   },
   {
+   "id": "2.1.6-reporte-sin-decir-que-amiibo",
+   "version": "2.1.6",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los reportes ya no dicen qué amiibo pusiste. Antes el registro del juego llevaba su número. Tampoco lo llevan los reportes que quedaron guardados sin enviar. No lo hemos probado en un teléfono.",
+    "pt": "Os relatórios não dizem mais qual amiibo você colocou. Antes o registro do jogo levava o número dele. Os relatórios que ficaram guardados sem enviar também não levam. Ainda não testamos em um celular.",
+    "en": "Reports no longer say which amiibo you placed. The game's log used to carry its number. Reports that were kept because they could not be sent do not carry it either. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.6-reporte-mods-trucos-al-arrancar",
    "version": "2.1.6",
    "date": "-",
