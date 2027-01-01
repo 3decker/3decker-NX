@@ -7159,6 +7159,8 @@ Text in the menus	Texte des menus
 Draws the game's letters, which the processor writes into memory the app took for the GPU's. Without it, menus and numbers have no text. Restart the game to apply.	Dessine les lettres du jeu, que le processeur écrit dans une mémoire que l’app croyait réservée à la puce graphique. Sans cela, les menus et les chiffres n’ont pas de texte. Redémarrez le jeu pour appliquer.
 Fix for the frozen picture	Correctif de l’image figée
 For a picture that stops for good while the sound goes on: when two parts of the game wait for each other, one is let through. Untested. Restart the game to apply.	Pour une image qui se fige pour de bon alors que le son continue : quand deux parties du jeu s’attendent l’une l’autre, l’une passe. Non testé. Redémarrez le jeu pour appliquer.
+Fix for random crashes	Correctif des fermetures aléatoires
+Keeps the memory the game has just let go for a little longer, for a game that closes at random. Does nothing while Save states is on. Untested. Restart the game to apply.	Garde un peu plus longtemps la mémoire que le jeu vient de libérer, pour un jeu qui se ferme au hasard. Sans effet quand « États sauvegardés » est activé. Non testé. Redémarrez le jeu pour appliquer.
 Scene fix	Correctif de la scène
 Lets the game mark which walls, floors and objects are in view, as it does on the Switch. Untested. Turn it off if the picture flickers or the game stops.	Laisse le jeu marquer les murs, sols et objets visibles, comme sur la Switch. Non testé. Désactivez-le si l’image scintille ou si le jeu s’arrête.
 Fix for the black picture	Correctif de l’image noire

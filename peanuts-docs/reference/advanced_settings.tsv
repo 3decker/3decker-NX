@@ -404,6 +404,7 @@ DM_UE_FREE_CHECK	developer	Diagnostics			text			both
 DM_UE_HEAP	developer	Diagnostics			text			both						
 DM_UE_HOST	developer	Diagnostics			text			both						
 DM_UE_HOST_LIB	developer	Diagnostics			text			both						
+DM_UE_KEEP_FREED	developer	Game			text			both						
 DM_UE_MALLOC	internal	Game			text			both						Launcher-managed from the profile's ue_malloc rows.
 DM_UE_MODULES	developer	Diagnostics			text			both						
 DM_UE_SHADERS	developer	Diagnostics			text			both						
