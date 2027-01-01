@@ -497,6 +497,110 @@ int plat_clone_tree(const char *from, const char *to) {
     struct timespec t[2] = {st.st_atim, st.st_mtim}; utimensat(AT_FDCWD, to, t, AT_SYMLINK_NOFOLLOW);
     errno = e; return r;
 }
+// ---- A Commit that copies only what changed ----
+// A full copy writes and syncs every file of the save at each Commit. Where the new version only adds and changes files, .new needs to hold just those: the journal's stage 2
+// (.pend2: move a's files over b's) alone makes b the new version, and what .new lacks stays. So .pend2 is written with no .pend1 before it. Every version of the host and of the
+// launcher (SaveStore.java) has always finished such a journal the same way, so the format is the same and an older version may finish it. Stage 1 (.pend1) would take what .new
+// lacks for deleted: a change that deletes something, or that stage 2 does not make, gets the full copy and plat_rename_swap
+static int user_attrs(const char *p, char names[1024]) {   // the host's own attributes (user.*: a guest name), not the system's; -1 when they do not fit
+    char all[1024]; ssize_t n = llistxattr(p, all, sizeof all); int k = 0;
+    if (n < 0) return errno == ENOTSUP || errno == ENODATA ? 0 : -1;
+    for (ssize_t o = 0; o < n; o += (ssize_t)strlen(all + o) + 1) if (!strncmp(all + o, "user.", 5)) { strcpy(names + k, all + o); k += (int)strlen(all + o) + 1; }
+    return k;
+}
+static int attrs_same(const char *x, const char *y) {
+    char nx[1024], ny[1024]; int a = user_attrs(x, nx), b = user_attrs(y, ny);
+    if (a < 0 || a != b || memcmp(nx, ny, (size_t)a)) return 0;
+    for (int o = 0; o < a; o += (int)strlen(nx + o) + 1) {
+        char vx[1024], vy[1024]; ssize_t k = lgetxattr(x, nx + o, vx, sizeof vx), l = lgetxattr(y, nx + o, vy, sizeof vy);
+        if (k < 0 || k != l || memcmp(vx, vy, (size_t)k)) return 0;
+    }
+    return 1;
+}
+static int bytes_same(const char *x, const char *y) {   // 1, 0, or -1: one of them cannot be read
+    enum { N = 1 << 18 };
+    int fx = open(x, O_RDONLY | O_CLOEXEC), fy = open(y, O_RDONLY | O_CLOEXEC), r = fx < 0 || fy < 0 ? -1 : 1; uint8_t *b = malloc(2 * N); if (!b) r = -1;
+    while (r == 1) {
+        size_t k[2] = {0, 0};
+        for (int i = 0; i < 2 && r == 1; i++) while (k[i] < N) {
+            ssize_t n = read(i ? fy : fx, b + i * N + k[i], N - k[i]);
+            if (n < 0) { if (errno == EINTR) continue; r = -1; break; }
+            if (!n) break;
+            k[i] += (size_t)n;
+        }
+        if (r != 1) break;
+        if (k[0] != k[1] || memcmp(b, b + N, k[0])) r = 0; else if (k[0] < N) break;
+    }
+    int e = errno; if (fx >= 0) close(fx);
+    if (fy >= 0) close(fy);
+    free(b); errno = e; return r;
+}
+typedef struct { char **v; size_t n; } name_list;
+static int name_cmp(const void *x, const void *y) { return strcmp(*(char *const *)x, *(char *const *)y); }
+static void names_free(name_list *s) { for (size_t i = 0; i < s->n; i++) free(s->v[i]); free(s->v); s->v = NULL; s->n = 0; }
+static int names_add(name_list *s, size_t *cap, const char *n) {
+    if (s->n == *cap) { size_t c = *cap ? *cap * 2 : 64; char **q = realloc(s->v, c * sizeof *q); if (!q) return -1; s->v = q; *cap = c; }
+    if (!(s->v[s->n] = strdup(n))) return -1;
+    s->n++; return 0;
+}
+static int names_load(const char *dir, name_list *s) {   // sorted. The listing, not lstat, says what a folder holds: a volume that folds case finds save.dat for SAVE.DAT
+    *s = (name_list){0}; DIR *d = opendir(dir); if (!d) return -1;
+    size_t cap = 0; int r = 0;
+    for (struct dirent *e; !r && (e = save_next(d, &r));) if (strcmp(e->d_name, ".") && strcmp(e->d_name, "..") && names_add(s, &cap, e->d_name)) r = -1;
+    int e = errno; closedir(d); if (r) { names_free(s); errno = e; return -1; }
+    if (s->n) qsort(s->v, s->n, sizeof *s->v, name_cmp);
+    return 0;
+}
+static int names_has(const name_list *s, const char *n) { return s->n && bsearch(&n, s->v, s->n, sizeof *s->v, name_cmp); }
+// (1300: as long as the host makes a save's paths; a Commit runs on a 512 KB stack, one frame a folder.) What a full copy would change in base, by its path in the save, each new folder before what is in it. Nothing is written. 0, 1 (a full copy is needed) or -1
+typedef struct { const char *from, *base; name_list l; size_t cap; } delta_t;
+static int delta_find(delta_t *c, const char *rel, int old) {   // old: the save has this folder
+    char df[1300], db[1300]; name_list nf = {0}, nb = {0};
+    if (snprintf(df, sizeof df, "%s%s%s", c->from, *rel ? "/" : "", rel) >= (int)sizeof df || snprintf(db, sizeof db, "%s%s%s", c->base, *rel ? "/" : "", rel) >= (int)sizeof db) { errno = ENAMETOOLONG; return -1; }
+    // a folder of the save the app may not write in (one copied in over adb): stage 2 would stop in it, with the marker there. The full copy replaces the folder itself
+    int r = names_load(df, &nf) || (old && (names_load(db, &nb) || access(db, W_OK))) ? -1 : 0;
+    for (size_t i = 0; !r && i < nb.n; i++) if (!names_has(&nf, nb.v[i])) r = 1;   // deleted
+    for (size_t i = 0; !r && i < nf.n; i++) {
+        char q[1300], pf[1300], pb[1300], at[1024]; struct stat sf, sb; const int had = old && names_has(&nb, nf.v[i]);
+        if (snprintf(q, sizeof q, "%s%s%s", rel, *rel ? "/" : "", nf.v[i]) >= (int)sizeof q || snprintf(pf, sizeof pf, "%s/%s", df, nf.v[i]) >= (int)sizeof pf || snprintf(pb, sizeof pb, "%s/%s", db, nf.v[i]) >= (int)sizeof pb) { errno = ENAMETOOLONG; r = -1; break; }
+        if (!*rel && !strcmp(q, ".dm-keep")) { r = 1; break; }   // stage 2 leaves this name out
+        if (lstat(pf, &sf)) { r = -1; break; }
+        if (!had && old && (!lstat(pb, &sb) || (errno != ENOENT && errno != ENOTDIR))) { r = 1; break; }   // the save has it and its listing does not: the same name in another case
+        if (had && lstat(pb, &sb)) { r = -1; break; }
+        const int dir = S_ISDIR(sf.st_mode), meta = had && (sf.st_mode & 07777) == (sb.st_mode & 07777) && attrs_same(pf, pb);
+        if ((!dir && !S_ISREG(sf.st_mode)) || (had && (sf.st_mode & S_IFMT) != (sb.st_mode & S_IFMT))) { r = 1; break; }
+        if (dir) {
+            if (had ? !meta : user_attrs(pf, at) != 0) { r = 1; break; }   // stage 2 makes a folder, but gives it no attributes
+            if (!had && names_add(&c->l, &c->cap, q)) { r = -1; break; }
+            r = delta_find(c, q, had); continue;
+        }
+        int same = meta && sf.st_size == sb.st_size ? bytes_same(pf, pb) : 0;   // by the bytes: a file written twice in one tick of the clock has the same size and time
+        if (same < 0 || (!same && names_add(&c->l, &c->cap, q))) r = -1;
+    }
+    int e = errno; names_free(&nf); names_free(&nb); errno = e; return r;
+}
+static int delta_put(const char *from, const char *to, const char *rel) {   // one of them into .new, with the folders above it
+    char pf[4200], pt[4200]; struct stat st; const size_t lf = strlen(from), lt = strlen(to);
+    if (snprintf(pf, sizeof pf, "%s/%s", from, rel) >= (int)sizeof pf || snprintf(pt, sizeof pt, "%s/%s", to, rel) >= (int)sizeof pt) { errno = ENAMETOOLONG; return -1; }
+    for (size_t i = 0;; i++) {   // the root first ("": i = 0), then each folder of rel
+        if (i && rel[i] != '/') { if (!rel[i]) break; continue; }
+        const char a = pf[lf + (i ? i + 1 : 0)], b = pt[lt + (i ? i + 1 : 0)]; pf[lf + (i ? i + 1 : 0)] = pt[lt + (i ? i + 1 : 0)] = 0;
+        int r = lstat(pf, &st) || (mkdir(pt, st.st_mode & 07777) && errno != EEXIST) ? -1 : 0;
+        pf[lf + (i ? i + 1 : 0)] = a; pt[lt + (i ? i + 1 : 0)] = b; if (r) return -1;
+    }
+    if (lstat(pf, &st)) return -1;
+    if (S_ISDIR(st.st_mode)) return mkdir(pt, st.st_mode & 07777) && errno != EEXIST ? -1 : 0;
+    if (copy_file(pf, pt, &st)) return -1;
+    copy_xattrs(pf, pt); return 0;
+}
+int plat_delta_copy(const char *from, const char *base, const char *to, int *n) {
+    struct stat sf, sb; *n = 0;
+    if (lstat(from, &sf) || (lstat(base, &sb) && errno != ENOENT)) return -1;
+    if (lstat(base, &sb) || !S_ISDIR(sf.st_mode) || !S_ISDIR(sb.st_mode)) return 1;
+    delta_t c = {.from = from, .base = base}; int r = delta_find(&c, "", 1) ? 1 : 0;   // what cannot be read or listed may still be replaced whole
+    for (size_t i = 0; !r && i < c.l.n; i++) r = delta_put(from, to, c.l.v[i]);
+    *n = (int)c.l.n; int e = errno; names_free(&c.l); errno = e; return r;
+}
 static int swap_rm_cb(const char *p, const struct stat *st, int f, struct FTW *w) { (void)st; (void)f; (void)w; return remove(p); }
 static int swap_rm_tree(const char *p) { return nftw(p, swap_rm_cb, 16, FTW_DEPTH | FTW_PHYS); }
 // RENAME_EXCHANGE where the filesystem has it (app-private ext4/f2fs). Shared storage (/sdcard, a FUSE mount) answers EINVAL, and renaming a DIRECTORY there costs
@@ -591,6 +695,31 @@ int plat_rename_swap(const char *a, const char *b) {
     if (swap_marker(m1, a)) { int e = errno; unlink(m1); errno = e; return -1; }   // half written (a full disk) it would name no folder and block every later commit
     swap_dir_sync(b);                                                   // from here on the commit is rolled forward, also after a crash: its name on the storage before stage 1 deletes
     return swap_apply(a, b, 1);
+}
+// Stage 2 for a delta: each folder of b that got something is synced, the inner ones first, and a keeps its empty folders until the marker is gone: a stop anywhere leaves the
+// marker and, in a, every file not moved yet
+static int delta_move(const char *a, const char *b) {
+    DIR *d = opendir(a); if (!d) return -1;
+    int r = 0;
+    for (struct dirent *e; !r && (e = save_next(d, &r));) {
+        if (!strcmp(e->d_name, ".") || !strcmp(e->d_name, "..")) continue;
+        char pa[1308], pb[1308]; struct stat st;
+        if (snprintf(pa, sizeof pa, "%s/%s", a, e->d_name) >= (int)sizeof pa || snprintf(pb, sizeof pb, "%s/%s", b, e->d_name) >= (int)sizeof pb) { errno = ENAMETOOLONG; r = -1; break; }
+        if (lstat(pa, &st)) r = -1;
+        else if (!S_ISDIR(st.st_mode)) r = rename(pa, pb);
+        else if (mkdir(pb, st.st_mode & 07777) && errno != EEXIST) r = -1;
+        else r = delta_move(pa, pb);
+    }
+    int er = errno; closedir(d); errno = er;
+    return r ? -1 : swap_sync_cb(b, NULL, FTW_D, NULL);
+}
+int plat_delta_swap(const char *a, const char *b) {   // a's files are on the storage (the caller). -1: with a marker of b left, the next plat_swap_recover finishes it; without, b is unchanged
+    char m[4200]; if (snprintf(m, sizeof m, "%s.pend2", b) >= (int)sizeof m) { errno = ENAMETOOLONG; return -1; }
+    if (swap_marker(m, a)) { int e = errno; unlink(m); errno = e; return -1; }
+    swap_dir_sync(b);   // the marker's name on the storage before the save changes
+    if (delta_move(a, b)) return -1;
+    if (unlink(m)) return -1;
+    swap_dir_sync(b); return 0;
 }
 // The folder a marker of b may name: only b's own siblings b.new (a commit), b.re (a work directory's reclone) and b.restore (the Android launcher's save restore,
 // SaveStore.java, which keeps this journal's format and rules). Anything else is refused: the swap deletes from b what a lacks and then deletes a, so a marker naming another

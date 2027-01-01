@@ -92,6 +92,10 @@ def scenarios(root):
         s = base(r); a = copy(s, '.new', {'slot0.bin': 'newer', 'c.bin': 'c'}); (s / 'stale.bin').unlink()
         Path(str(s) + '.pend2').write_text(str(a), encoding='utf-8', newline=''); (a / 'c.bin').replace(s / 'c.bin'); return s
 
+    def pend2_delta(r):   # a Commit that only changed files and was stopped in stage 2: .new holds those alone, one already moved, and what it lacks is no deletion
+        s = base(r); a = copy(s, '.new', {'slot0.bin': 'newer', 'd/new.bin': 'n'}); (s / 'moved.bin').write_text('moved', encoding='utf-8', newline='')
+        Path(str(s) + '.pend2').write_text(str(a), encoding='utf-8', newline=''); return s
+
     def empty_pend2(r):
         s = base(r); a = copy(s, '.new', {'only.bin': 'only'}); Path(str(s) + '.pend1').write_text(str(a), encoding='utf-8', newline=''); Path(str(s) + '.pend2').write_text('', encoding='utf-8', newline=''); return s
 
@@ -115,7 +119,7 @@ def scenarios(root):
     def legacy_old(r):
         s = base(r); o = Path(str(s) + '.old'); shutil.move(str(s), str(o)); return s
 
-    return {'pend1': pend1, 'pend2_partial': pend2_partial, 'empty_pend2': empty_pend2, 'pend1_gone': pend1_gone, 'foreign': foreign, 'foreign_dir': foreign_dir,
+    return {'pend1': pend1, 'pend2_partial': pend2_partial, 'pend2_delta': pend2_delta, 'empty_pend2': empty_pend2, 'pend1_gone': pend1_gone, 'foreign': foreign, 'foreign_dir': foreign_dir,
             'legacy_old': legacy_old, 'both_markers': both_markers, 'emptied_copy': emptied_copy}
 
 
@@ -171,7 +175,7 @@ class LauncherJvm(unittest.TestCase):
             refused = {'pend1_gone', 'foreign', 'foreign_dir'}
             for name, make in scenarios(d).items():
                 with self.subTest(name):
-                    if os.name == 'nt' and name in ('pend1', 'pend2_partial', 'both_markers'): self.skipTest("a move over a file: File.renameTo replaces it on Android, not on Windows")
+                    if os.name == 'nt' and name in ('pend1', 'pend2_partial', 'pend2_delta', 'both_markers'): self.skipTest("a move over a file: File.renameTo replaces it on Android, not on Windows")
                     host, app = d / 'host' / name, d / 'app' / name
                     sh, sa = make(host), make(app)
                     before = tree(host)
@@ -185,6 +189,7 @@ class LauncherJvm(unittest.TestCase):
                         if name != 'emptied_copy': self.assertNotIn('[RED]', rh.stdout)   # the emptied copy is logged: stage 1 refused, the marker dropped
                         self.assertFalse(ra.stdout.startswith('refused'), ra.stdout)
                         if name == 'emptied_copy': self.assertEqual((sh / 'slot0.bin').read_text(encoding='utf-8'), 'slot0 new', 'the save survives')
+                        if name == 'pend2_delta': self.assertEqual({p.name: p.read_text(encoding='utf-8') for p in sh.rglob('*.bin')}, {'slot0.bin': 'newer', 'stale.bin': 'stale', 'moved.bin': 'moved', 'new.bin': 'n'})
                         if name == 'both_markers': self.assertEqual((sh / 'slot0.bin').read_text(encoding='utf-8'), 'new')
                         self.assertFalse(any(k.endswith(('.pend1', '.pend2', '.old', '.restore', '.new')) for k in tree(host)), f'{name}: {list(tree(host))}')
 

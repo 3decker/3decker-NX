@@ -943,7 +943,8 @@ uint64_t dm_fs_commit_count(void) { return atomic_load(&g_save_commits); }
 // The cloud sender's copy of a committed save (save_sync.c): a Commit holds both locks for its clone and swap, so the clone taken under them is one whole committed version
 int dm_fs_clone_committed(const char *dir, const char *to) {
     PATH_LOCK(); pthread_mutex_lock(&g_lock);
-    int r = plat_clone_tree(dir, to), e = errno;
+    if (swap_journal_left(dir)) plat_swap_recover(dir);   // a Commit that stopped part way: never a mix of two versions
+    int r = swap_journal_left(dir) ? (errno = EIO, -1) : plat_clone_tree(dir, to), e = errno;
     pthread_mutex_unlock(&g_lock);
     errno = e; return r;
 }
@@ -1031,22 +1032,26 @@ static Result commit_mount_locked(int i, int *notify_error) {
         return RES_FAIL;
     }
     char neu[1100]; snprintf(neu, sizeof neu, "%s.new", g_mnt[i].commit);
+    static int delta_on = -1; if (delta_on < 0) { const char *e = getenv("DM_SAVE_DELTA"); delta_on = !e || !*e || atoi(e); }
+    int changed = 0, full = 1;   // full: .new is the whole save; else only what this Commit changed (plat_delta_copy)
     Result r = RES_OK; int ce = 0;   // ce: the errno of a refused commit, for the front end's notice (a full storage fails here, in the copy, as often as in a write), as the Switch 1 host
     if (swap_journal_left(g_mnt[i].commit)) plat_swap_recover(g_mnt[i].commit);   // a swap an earlier commit of this run left part way: finished first, never its .new cleared
     if (swap_journal_left(g_mnt[i].commit)) { LOG("[RED] save commit: an unfinished save swap journal is left beside %s: refused, the save and its .new are kept for the next start's recovery", g_mnt[i].commit); ce = EIO; }
     else if (clear_leftover(neu)) { ce = errno ? errno : EIO; commit_err_log(neu, COMMIT_ERR_CLEAR, ce); }
-    else if (plat_clone_tree(g_mnt[i].dir, neu)) { ce = errno ? errno : EIO; commit_err_log(neu, COMMIT_ERR_CLONE, ce); }
+    else if ((delta_on && (full = plat_delta_copy(g_mnt[i].dir, g_mnt[i].commit, neu, &changed)) < 0) || (full && plat_clone_tree(g_mnt[i].dir, neu))) { ce = errno ? errno : EIO; commit_err_log(neu, COMMIT_ERR_CLONE, ce); }
+    else if (!full && !changed) {}   // the save is this already
     else if (dm_fs_test_fail("commitsync") || sync_tree(neu)) { ce = errno ? errno : EIO; LOG("[RED] save commit: the new version %s could not be written to the storage (fsync errno=%d; committed version unchanged)", neu, ce); rm_tree(neu); }
-    else if (plat_rename_swap(neu, g_mnt[i].commit)) {
+    else if (full ? plat_rename_swap(neu, g_mnt[i].commit) : plat_delta_swap(neu, g_mnt[i].commit)) {
         ce = errno ? errno : EIO;
         if (swap_journal_left(g_mnt[i].commit)) LOG("[RED] save commit: the file-level swap stopped part way errno=%d: %s and its journal are kept, the next start (or commit) finishes it", ce, neu);
         else { commit_err_log(neu, COMMIT_ERR_SWAP, ce); rm_tree(neu); }
-    } else { sync_dir_of(g_mnt[i].commit); sync_one(g_mnt[i].commit); clear_leftover(neu); }   // the swap on the storage before the old version (swapped out into .new) goes (renamed aside if it cannot be deleted)
+    } else if (!full) clear_leftover(neu);   // synced in plat_delta_swap; what is left of .new is empty folders
+    else { sync_dir_of(g_mnt[i].commit); sync_one(g_mnt[i].commit); clear_leftover(neu); }   // the swap on the storage before the old version (swapped out into .new) goes (renamed aside if it cannot be deleted)
     // Timing readouts (integer microseconds, no floating point): how long the clone + atomic swap took; how long in total from this transaction's first save write to the end of the commit (the game writing files + the commit; 0 = no save write in this transaction)
     if (ce) { r = RES_FAIL; *notify_error = ce; } else g_mnt[txn].emptied = 0;
     static int n; if (r == RES_OK) { commit_err_clear(neu); uint64_t tc2 = plat_clock_ns(CLOCK_MONOTONIC);
-        ++n; LOGQ(save, "save commit #%d: %s swapped atomically into %s (%d save writes so far) (clone + swap %llu us, since this transaction's first write %llu us)", n, g_mnt[i].dir, g_mnt[i].commit, atomic_load(&g_save_writes),
-            (unsigned long long)((tc2 - tc1) / 1000), (unsigned long long)(tw0 ? (tc2 - tw0) / 1000 : 0)); atomic_fetch_add(&g_save_commits, 1);
+        ++n; LOGQ(save, "save commit #%d: %s swapped atomically into %s (%d save writes so far) (clone + swap %llu us, since this transaction's first write %llu us; %s)", n, g_mnt[i].dir, g_mnt[i].commit, atomic_load(&g_save_writes),
+            (unsigned long long)((tc2 - tc1) / 1000), (unsigned long long)(tw0 ? (tc2 - tw0) / 1000 : 0), full ? "the whole save copied" : "only what changed copied"); atomic_fetch_add(&g_save_commits, 1);
         save_sync_committed();   // wakes the cloud sender, which clones the committed save through dm_fs_clone_committed above (save_sync.h)
     }
     return r;

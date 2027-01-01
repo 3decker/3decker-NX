@@ -9,14 +9,21 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'dm/tools/tests'))
-from save_root_harness import OtherVersionTests, SaveRootTests
+from save_root_harness import OtherVersionTests, SaveRootTests, TraceTests
 
 
 @unittest.skipUnless(shutil.which('cc') and sys.platform != 'darwin', 'no C compiler, or a Mac (renamex_np in place of the journal)')
-class SaveRoot(SaveRootTests, unittest.TestCase):
+class SaveRoot(TraceTests, SaveRootTests, unittest.TestCase):
     HOST = Path(__file__).resolve().parents[2] / 'host'
+    ORDERED = ('edit',)   # one that deletes copies the save whole, and hle_fs.c syncs that
 
     def test_a_delete_the_storage_refused_is_not_committed_as_done(self): self.own('deletes')
+
+    def test_a_commit_copies_only_what_changed(self): self.own('delta')
+
+    def test_a_commit_syncs_only_what_it_changed(self):
+        n = lambda t: sum(w == 'sync' for w, _ in t); few, many = n(self.trace('edit')), n(self.trace('edit', 'folders'))
+        self.assertEqual(few, many, 'thirty more folders cost nothing'); self.assertEqual(n(self.trace('same', 'folders')), 0)
 
 
 OLD_HOST = os.environ.get('DM_OLD_HOST')   # the s2/dm/host folder of an earlier version (a checkout of its tag)
