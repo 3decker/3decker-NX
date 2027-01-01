@@ -164,7 +164,7 @@ class GpuCheckTest(unittest.TestCase):
         prefs = (NX / 'Prefs.java').read_text(encoding='utf-8')
         cut = '\n'.join(method(prefs, h) for h in ('static void rememberFacts(', 'static java.util.Map<String, String> facts(', 'static java.util.Map<String, String> factsHere('))
         with tempfile.TemporaryDirectory() as d:
-            d = Path(d); files = [NX / f'{n}.java' for n in REAL] + [MAIN / 'dev/peanuts/ui/DriverAdvice.java', MAIN / 'dev/peanuts/online/OnlineEnv.java']
+            d = Path(d); files = [NX / f'{n}.java' for n in REAL] + [MAIN / 'dev/peanuts/ui/DriverAdvice.java', MAIN / 'dev/peanuts/online/OnlineEnv.java', MAIN / 'dev/peanuts/LogTags.java']
             own = dict(STANDINS); own['dev.nxnative.android.GateTest'] = None
             own['dev.nxnative.android.Prefs'] = 'import android.content.*;\nclass Prefs { static SharedPreferences of(Context c){return new SharedPreferences();}\n' + cut + '}'
             for name, body in own.items():
