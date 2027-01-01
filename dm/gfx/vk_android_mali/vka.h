@@ -766,6 +766,8 @@ void vka_shader_unpin(vka_shader *const *sh, int n);
 #define VKA_VSF_GRID 1024u      // 3DECKER-NX: its points' grid, pixels wide and high (SPV_VSF_SHIFT): VKA_VSF_GRID squared points a pass
 #define VKA_VSF_PUSH_STAGES (VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT)
 vka_shader *vka_vsf_form(vka_shader *s);   // 3DECKER-NX: vertex shader s with its memory writes made in the fragment stage (vka_shader.c); NULL = it cannot (logged once)
+vka_shader *vka_vsf_nostore(vka_shader *s);   // 3DECKER-NX: s without its memory writes, for the draw after that form made them (vka_vsnostore.h); NULL = it cannot (logged once)
+#define VKA_VSN_KEY_XOR 0x56534e4f53540000ull   // 3DECKER-NX: that variant's key: its shader's XOR this (prep_words_raw takes the writes out of its words)
 int vka_vsf_modules(vka_shader *v, uint32_t vin_u, uint32_t vin_s, uint64_t tex_u, uint64_t tex_s, VkShaderModule *vs, VkShaderModule *fs);   // 3DECKER-NX: that variant's two modules; 0 = not made (logged)
 static inline int vka_shader_is_variant(const vka_shader *s) { return s && s->e && s->key != s->e->key; }
 vka_shader *vka_inst_variant(vka_shader *s, uint32_t binding);   // the instanced variant of s for that binding (vka_draw.c), for the prewarm threads; NULL with DM_VK_INSTANCE off

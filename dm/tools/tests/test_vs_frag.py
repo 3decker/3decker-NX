@@ -1,8 +1,10 @@
 """DM_VK_VS_FRAG (Mali engine): a vertex shader that writes memory is run in the fragment stage, once per vertex, over points: the two modules the rewrite makes (vka_vsfrag.h), what they
-write on a real driver (Mesa's lavapipe; that part is skipped without one), and which vertices and state the draw takes (vka_draw.c vsf_range, vsf_points)."""  # 3DECKER-NX
+write on a real driver (Mesa's lavapipe; that part is skipped without one), which vertices and state the draw takes (vka_draw.c vsf_range, vsf_points), and the same shader without its
+writes for the rasterized draw after (vka_vsnostore.h)."""  # 3DECKER-NX
 from pathlib import Path
 import re
 import shutil
+import struct
 import subprocess
 import tempfile
 import unittest
@@ -19,6 +21,38 @@ void main() {
     atomicAdd(o.total, 1u); atomicAdd(o.out_[k].w, 1u);
     o.out_[k].xyz = uvec3(uint(a.x), b.y, uint(inst));
     gl_Position = a * 2.0; gl_PointSize = 1.0; v0 = gl_Position; v1 = b.x;
+}
+'''
+# The same work through a storage buffer and raw global memory, atomics whose results are read, in a function too
+STORES = '''#version 450
+#extension GL_EXT_buffer_reference : require
+#extension GL_EXT_shader_explicit_arithmetic_types_int64 : require
+#extension GL_EXT_shader_atomic_int64 : require
+layout(buffer_reference, std430) buffer P { uint a; uint c; uint64_t l; };
+layout(set = 0, binding = 0, std430) buffer B { uint total; uint n; uint64_t at; uint v[]; } o;
+layout(location = 0) flat out uint r0;
+void put(uint i) { o.v[i] = i; }
+void main() {
+    P p = P(o.at); uint t = atomicAdd(o.total, 1u); p.a = t; uint u = atomicCompSwap(p.c, 1u, 2u); uint64_t w = atomicAdd(p.l, 3ul);
+    put(t); uint loc = t + u + uint(w); r0 = loc + o.n; gl_Position = vec4(float(o.v[t])); gl_PointSize = 1.0;
+}
+'''
+NOSTORE = r'''
+#include <assert.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "vka_vsnostore.h"
+static size_t run(const uint32_t *w, size_t n, uint32_t *o, size_t cap) {
+    uint32_t *c = malloc(n * 4 + 4), *t = malloc(2 * (size_t)(n >= 5 ? w[3] : 0) * 4 + 4), *x = malloc(cap * 4 + 4); memcpy(c, w, n * 4);
+    size_t r = vka_spv_nostore(c, n, t, x, cap); if (r) memcpy(o, x, r * 4);
+    free(c); free(t); free(x); return r; }
+int main(int argc, char **argv) {
+    static uint32_t in[65536], o[65536]; FILE *f = fopen(argv[1], "rb"); size_t n = fread(in, 4, 65536, f), k; fclose(f); assert(argc == 3 && n > 20);
+    k = run(in, n, o, n); if (!k) return 7;
+    f = fopen(argv[2], "wb"); fwrite(o, 4, k, f); fclose(f); assert(!run(o, k, in + 32768, k));   // once: nothing left
+    for (size_t cut = 0; cut < n; cut++) run(in, cut, in + 32768, cut);
+    return 0;
 }
 '''
 MODS = r'''
@@ -150,7 +184,8 @@ static int VKA_ENV(const char *k, int d) { assert(!strcmp(k, "DM_VK_VS_FRAG") &&
 static int draws_on(void) { return 1; } static int statics(void) { return 1; } static void inst_close(void) { }
 static void vka_rp_end(void) { R.on = R.swrite = 0; g_ends++; }
 static int resolve(const prog_t *p, int st, vka_shader **o, unsigned *bad) { (void)st; (void)bad; *o = (vka_shader *)p; return 1; }
-static vka_shader g_form; static vka_shader *vka_vsf_form(vka_shader *s) { (void)s; return g_refuse ? NULL : &g_form; }
+static vka_shader g_form, g_nost, *g_nsr = &g_nost; static vka_shader *vka_vsf_nostore(vka_shader *s) { (void)s; return g_nsr; }
+static vka_shader *vka_vsf_form(vka_shader *s) { (void)s; return g_refuse ? NULL : &g_form; }
 static int cpu_read(uint64_t a, void *o, size_t n) { if (!a || a == 16) return 0; memcpy(o, (void *)(uintptr_t)a, n); return 1; }
 @READ@
 static void draw_body(vka_dstate *d, const p_set_rt *rt, int has_rt, const p_scissor *sc, int has_sc, const p_draw *dw, const p_draw_idx *di);
@@ -181,6 +216,10 @@ int main(void) {
     d.restart.on = 1; d.restart.index = 0xffff; g_n = 0; assert(vsf_pre(&d, NULL, &i) == 1 && is(0, 2, 7, 4, 14, 0) && g_d[0].idx && g_d[0].i.prim == 0); d.restart.on = 0;
     uint32_t irec[5] = {3, 1, 2, 10, 0}; i.ind = (uintptr_t)irec; assert(vsf_pre(&d, NULL, &i) == 1 && is(1, 13, 7, 0, 7, 0) && g_d[1].i.ibuf == (uintptr_t)(ix + 2) && g_d[1].i.count == 3); i.ind = 0;
     i.ibuf = 16; assert(!vsf_pre(&d, NULL, &i) && g_red == 3); i.ibuf = (uintptr_t)ix; g_n = 0;
+    // a rasterized draw: its points first, in a pass that has ended when the draw itself comes, without the writes
+    d.rast_discard = 0; g_ends = 0; assert(!vsf_pre(&d, &w, NULL) && g_n == 1 && g_vsf.sub == &g_nost && !g_vsf.form && !R.on && g_ends >= 1 && !d.rast_discard); g_vsf.sub = NULL;
+    g_nsr = NULL; assert(!vsf_pre(&d, &w, NULL) && g_n == 2 && !g_vsf.sub); V.vstores = 1; assert(!vsf_pre(&d, &w, NULL) && g_n == 2); V.vstores = 0; g_nsr = &g_nost;   // its writes cannot be taken out
+    w.count = 0; w.ind = (uintptr_t)rec; assert(!vsf_pre(&d, &w, NULL) && g_n == 2 && !g_vsf.sub); w.ind = 0; w.count = 30; d.rast_discard = 1; g_n = 0;   // nothing to draw: draw_body's to find
     // left as they are
     d.bst[0] = &ro; assert(!vsf_pre(&d, &w, NULL)); d.bst[0] = &vs; d.bst[2] = &gs; assert(!vsf_pre(&d, &w, NULL)); d.bst[2] = NULL; d.tf_on = 1; assert(!vsf_pre(&d, &w, NULL)); d.tf_on = 0;
     w.mdi_cnt = 1; assert(!vsf_pre(&d, &w, NULL)); w.mdi_cnt = 0; g_refuse = 1; assert(!vsf_pre(&d, &w, NULL)); g_refuse = 0; w.prim = NVN_PRIM_MESH; assert(!vsf_pre(&d, &w, NULL)); assert(!g_n);
@@ -193,7 +232,9 @@ CC = ['cc', '-g', '-fsanitize=address,undefined', '-Wall', '-Werror', '-Wno-unus
 class VsFrag(unittest.TestCase):
     def test_wired(self):
         draw, pso, ctl = ((MALI / f).read_text(encoding='utf-8') for f in ('vka_draw.c', 'vka_pso.c', 'vka_ctl.c'))
-        self.assertIn('if (vsf_on() && vsf_pre(d, dw, di)) return;', draw)
+        self.assertIn('if (vsf_pre(d, dw, di)) return;', draw)
+        self.assertIn('if (g_vsf.sub && sh[0]) sh[0] = g_vsf.sub;', draw)
+        self.assertIn('int icand = !lay.lbase && !g_vsf.sub && ', draw)
         self.assertLess(draw.index('vk.vkCmdPushConstants(g_cb, lay.layout, VKA_VSF_PUSH_STAGES, 0, sizeof g_vsf.pc, g_vsf.pc);'), draw.index('    // The draw\n'))
         self.assertIn('if (!g_vsf.form) vka_oq_draw();', draw)   # the points are not counted as the game's samples
         self.assertIn('s->vsf ? VK_SHADER_STAGE_FRAGMENT_BIT : stage_bit(s->e->stage)', pso)
@@ -227,6 +268,29 @@ class VsFrag(unittest.TestCase):
                     self.assertIn(f'draw 0: 30 runs; {want} values right\n', r.stdout)   # each vertex of each instance once
                     self.assertIn('draw 1: 12 runs; 2.4:2 2.5:1 2.6:2 2.10:1 3.4:2 3.5:1 3.6:2 3.10:1 values right\n', r.stdout)   # once per index, none for the restart index
                     self.assertRegex(r.stdout, r'validation \w+, 0 messages')
+
+    @unittest.skipUnless(shutil.which('cc') and shutil.which('glslangValidator') and shutil.which('spirv-val'), 'C compiler and SPIR-V tools required')
+    def test_without_writes(self):
+        def ops(b):
+            w = struct.unpack('<%dI' % (len(b) // 4), b); i = 5
+            while i < len(w): yield w[i] & 0xffff, w[i + 1:i + (w[i] >> 16)]; i += w[i] >> 16
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp); (t / 'n.c').write_text(NOSTORE, encoding='utf-8'); subprocess.run([*CC, '-I', str(MALI), str(t / 'n.c'), '-o', str(t / 'n')], check=True)
+            def go(src, env):
+                (t / 'i.vert').write_text(src); subprocess.run(['glslangValidator', '-V', '--target-env', env, str(t / 'i.vert'), '-o', str(t / 'i.spv')], check=True, stdout=subprocess.DEVNULL)
+                return subprocess.run([str(t / 'n'), str(t / 'i.spv'), str(t / 'o.spv')]).returncode
+            for env in ('vulkan1.1', 'vulkan1.2'):
+                for src, atomics in ((VERT, 2), (STORES, 3)):
+                    with self.subTest(env=env, atomics=atomics):
+                        self.assertEqual(go(src, env), 0); subprocess.run(['spirv-val', '--target-env', env, str(t / 'o.spv')], check=True)
+                        was, now = list(ops((t / 'i.spv').read_bytes())), list(ops((t / 'o.spv').read_bytes()))
+                        at = [a[1] for o, a in was if 227 <= o <= 242]; self.assertEqual(len(at), atomics)
+                        loads = {a[1]: a for o, a in now if o == 61}; self.assertFalse([o for o, a in now if 227 <= o <= 242]); self.assertTrue(all(x in loads for x in at))   # each atomic's result is a load now
+                        cls = {a[0]: a[1] for o, a in now if o == 32}; typ = {a[1]: a[0] for o, a in now if o in (59, 65, 66, 61, 124)}
+                        self.assertEqual({cls[typ[a[0]]] for o, a in now if o == 62} & {2, 12, 5349}, set())
+                        self.assertEqual(sum(o == 62 and cls[typ[a[0]]] in (3, 7) for o, a in was), sum(o == 62 and cls[typ[a[0]]] in (3, 7) for o, a in now))   # outputs and locals as they were
+            image = '#version 450\nlayout(set = 0, binding = 0, rgba8) uniform image2D i;\nvoid main() { imageStore(i, ivec2(0), vec4(1)); gl_Position = vec4(0); }\n'
+            self.assertEqual(go(image, 'vulkan1.1'), 7); self.assertEqual(go('#version 450\nvoid main() { gl_Position = vec4(0); }\n', 'vulkan1.1'), 7)
 
 
 if __name__ == '__main__':

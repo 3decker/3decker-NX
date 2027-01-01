@@ -1245,11 +1245,14 @@ The replay on Metal (`dm/gfx/nvn/nvn_mtl.m`) and the Vulkan and OpenGL layers. E
   has no storage writes or atomics in the vertex stage (it has them in the fragment stage), so the buffer keeps its old bytes.
 - **Fix:** `DM_VK_VS_FRAG=1` (restart, default 0 = off), Mali engine: such a draw is made as points instead (`vka_draw.c` `vsf_pre`). The whole vertex shader runs as a fragment shader,
   once per vertex, each point on a pixel of its own in a 1024x1024 pass without targets, behind a small vertex shader that hands on its inputs (`vka_vsfrag.h`). `2` does it also on a
-  device that has both, to compare.
+  device that has both, to compare. A rasterized draw whose vertex shader writes memory has its points made first, and is then drawn with the same shader without its writes, each
+  atomic with a result a plain load (`vka_vsnostore.h`).
 - **Check:** the log says `its memory writes are made in the fragment stage`, once per shader. `dm/tools/tests/test_vs_frag.py` runs both modules on Mesa's lavapipe. Not run on a phone here.
-- **Limits:** a vertex an index buffer names twice runs twice. Draws with a geometry or tessellation stage, transform feedback or an indirect count, and draws whose indices or
+- **Limits:** a vertex an index buffer names twice runs twice. Each rasterized draw of this kind splits its pass, which costs a tiler a store and a load of every target. An output that
+  depends on an atomic's result sees the value after every vertex's atomic. A vertex shader that writes an image keeps its module in the rasterized draw. Draws with a geometry or tessellation stage, transform feedback or an indirect count, and draws whose indices or
   indirect record the CPU cannot read, are sent as they are, with a `[RED]` line. Indices and records the GPU writes in the same submission read stale.
-- **Found on:** Xenoblade Chronicles 2 (0100E95004038000).
+- **Found on:** Xenoblade Chronicles 2 (0100E95004038000) and the battles of [Xenoblade Chronicles 3](../../dm/games/010074F013262000/README.md), both by the author of the fix; both make rasterized
+  draws of this kind too. Xenoblade Chronicles 3 also writes memory in transform feedback draws, which are not covered here.
 
 ### Primitive barriers order vertex storage writes
 

@@ -655,7 +655,7 @@ static int pstate_fill(pstate *P, vka_shader *const sh[VKA_NSTAGE], const vka_la
                 // Mandatory fail-closed admission guards (IC-G19 Section 4.7)
                 if (sh[2] || sh[3] || sh[4]) { vka_shader_clip_refusal(vkey, fkey, "intermediate_stage_gs_tcs_tes"); return 0; }
                 if (k->samples > 1) { vka_shader_clip_refusal(vkey, fkey, "msaa_gt_1"); return 0; }
-                if (sh[0]->inst_bind || sh[0]->memu || (vka_shader_is_variant(sh[0]) && !vka_tf_is_variant(sh[0]))) {
+                if (sh[0]->inst_bind || sh[0]->memu || (vka_shader_is_variant(sh[0]) && !vka_tf_is_variant(sh[0]) && sh[0]->key != (sh[0]->e->key ^ VKA_VSN_KEY_XOR) /* 3DECKER-NX: its words are made from the library's */)) {
                     vka_shader_clip_refusal(vkey, fkey, "unsupported_vs_variant"); return 0;
                 }
                 vka_spv_clip_info fsi;
