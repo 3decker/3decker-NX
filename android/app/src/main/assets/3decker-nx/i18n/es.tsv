@@ -8166,3 +8166,6 @@ Twice the game's starting graphics memory. Max resolution needs it	El doble de l
 Unlocked frame rate	FPS sin límite
 Game logic follows real time, so speed holds when fps changes. Does not raise fps	El juego sigue el tiempo real, así que mantiene su velocidad cuando cambian los FPS. No sube los FPS
 Makes at most two graphics programs at once at the start, so the game does not run out of Android's memory maps and close. For Turnip drivers. The first start takes several minutes longer. Untested. Restart the game to apply	Al iniciar crea como mucho dos programas gráficos a la vez, para que el juego no agote los mapas de memoria de Android y se cierre. Para drivers Turnip. El primer inicio tarda varios minutos más. Sin probar. Reinicia el juego para aplicarlo
+# Football Manager 26 Touch
+Unreadable text fix	Arreglo del texto ilegible
+For letters that cannot be read and white grass: also uses what the game writes into a texture that shares its memory with an older picture. Untested. Turn it off if the picture looks worse. Restart the game to apply.	Para letras que no se pueden leer y césped blanco: usa también lo que el juego escribe en una textura que comparte memoria con una imagen anterior. Sin probar. Apágalo si la imagen se ve peor. Reinicia el juego para aplicarlo.

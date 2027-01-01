@@ -1,0 +1,10 @@
+games	0100D4A023450000
+area	juego
+kind	gráficos
+status	en prueba
+tier	todas
+reports	801 1070 4050 4078 7015
+es	Football Manager 26 Touch: opción nueva, «Arreglo del texto ilegible», para letras que no se pueden leer y césped blanco. Viene apagada. Todavía no sabemos si es la causa: no la hemos probado en un teléfono. No hay que preparar nada otra vez.
+pt	Football Manager 26 Touch: opção nova, «Correção do texto ilegível», para letras que não dá para ler e gramado branco. Vem desligada. Ainda não sabemos se é essa a causa: não testamos em um celular. Não é preciso preparar nada de novo.
+en	Football Manager 26 Touch: a new option, "Unreadable text fix", for letters that cannot be read and white grass. It comes turned off. We do not know yet whether this is the cause: not tested on a phone. Nothing has to be prepared again.
+source	dm/gfx/nvn/hle_nvn.c, dm/games/0100D4A023450000/game.tsv

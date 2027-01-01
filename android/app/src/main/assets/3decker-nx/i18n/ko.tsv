@@ -8408,3 +8408,6 @@ Twice the game's starting graphics memory. Max resolution needs it	게임이 시
 Unlocked frame rate	프레임 속도 제한 해제
 Game logic follows real time, so speed holds when fps changes. Does not raise fps	게임이 실제 시간을 따라 FPS가 바뀌어도 속도가 유지돼요. FPS를 높이지는 않아요
 Makes at most two graphics programs at once at the start, so the game does not run out of Android's memory maps and close. For Turnip drivers. The first start takes several minutes longer. Untested. Restart the game to apply	시작할 때 그래픽 프로그램을 한 번에 최대 두 개만 만들어 Android 메모리 맵이 모자라 게임이 종료되지 않게 해요. Turnip 드라이버용이에요. 첫 시작이 몇 분 더 걸려요. 테스트 전이에요. 적용하려면 게임을 다시 시작하세요
+# Football Manager 26 Touch
+Unreadable text fix	읽을 수 없는 글자 수정
+For letters that cannot be read and white grass: also uses what the game writes into a texture that shares its memory with an older picture. Untested. Turn it off if the picture looks worse. Restart the game to apply.	글자를 읽을 수 없거나 잔디가 하얗게 보일 때: 이전 이미지와 메모리를 함께 쓰는 텍스처에 게임이 쓴 내용도 사용합니다. 테스트되지 않았습니다. 화면이 더 나빠지면 끄세요. 적용하려면 게임을 다시 시작하세요.

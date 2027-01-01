@@ -35,3 +35,8 @@ sys_resource	0x400000
 # ---- Shader split ----
 shader_groups	/sidata/=sidata /Data/=data /shared/=shared /.nrr/=nrr /Plugins/=plugins
 shader_note	Football Manager 26 Touch shaders (5,743 in the Unity asset bundles and the NRO)
+
+# ---- Options ----
+# 3DECKER-NX: text that cannot be read and a white pitch on the Adreno 618, unreadable text on a Mali-G615 too. A log of #8169 has five 256x256 R8 textures the CPU filled and
+# flushed, not uploaded because a GPU-written image lay over their storage. The switch uploads them anyway. Off: that this is the cause is not proven (README.md, Open)
+option	DM_VK_TEX_FLUSH_KEY	Unreadable text fix	For letters that cannot be read and white grass: also uses what the game writes into a texture that shares its memory with an older picture. Untested. Turn it off if the picture looks worse. Restart the game to apply.	restart
