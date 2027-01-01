@@ -42,6 +42,7 @@ shader_note	Atelier Ryza 3: Alchemist of the End & the Secret Key DX shaders
 
 # 3DECKER-NX: its effects are quads whose count the graphics chip writes (peanuts-docs/reference/rendering.md, "Indirect quads whose record the GPU writes"). Off for other games
 option	DM_VK_QUAD_IND	Effects fix	Lets the graphics chip read for itself how much of an effect to draw, once that is worked out. Untested. Turn it off if the picture looks worse or the game stops.	live
-# peanuts-docs/reference/rendering.md, the same entry: Turnip and the phone's own Qualcomm driver (not run on a phone of ours)
+# peanuts-docs/reference/rendering.md, the same entry: with Turnip (not run on a phone of ours)
 recommend	driver.id=18	option.DM_VK_QUAD_IND=on
+# peanuts-docs/reference/rendering.md, the same entry: and with the phone's own Qualcomm driver
 recommend	driver.id=8	option.DM_VK_QUAD_IND=on
