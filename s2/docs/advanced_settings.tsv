@@ -667,6 +667,7 @@ DM_VK_COPY_SLICES	developer	Graphics			text			both
 DM_VK_CORES	developer	Diagnostics			text			both							
 DM_VK_CORNERS	developer	Graphics			text		1	both							
 DM_VK_COUNT_STATS	developer	Graphics			text			both							
+DM_VK_CPU_WAIT_LIVE	developer	Graphics			text			both							
 DM_VK_CRASH_TRACE	developer	Diagnostics			text			both							
 DM_VK_CRUMBS	developer	Diagnostics			text			both							
 DM_VK_CS_AHEAD	developer	Performance			text			both							
@@ -883,6 +884,7 @@ DM_VK_IMG_RESERVE_MB	developer	Memory			text			both
 DM_VK_IMG_RESIZED	developer	Memory			text			both							
 DM_VK_IMG_RETYPE	developer	Memory			text			both							
 DM_VK_IMG_SAMP_MEMO	developer	Graphics			text			both							
+DM_VK_IMG_SMALL_KEEP	developer	Memory			text			both							
 DM_VK_IMG_SPARE_MB	developer	Memory			text			both							
 DM_VK_IMG_SPARE_S	developer	Memory			text			both							
 DM_VK_IMG_SPARE_SMALL_MB	developer	Memory			text			both							
@@ -1030,6 +1032,7 @@ DM_VK_PLACED_PROBE	developer	Graphics			text			both
 DM_VK_PLACE_GRANULE_MB	developer	Diagnostics			text			both							
 DM_VK_PLACE_GROW	developer	Diagnostics			text			both							
 DM_VK_PLACE_JOIN_MB	developer	Diagnostics			text			both							
+DM_VK_PLACE_LATE	developer	Graphics			text			both							
 DM_VK_PLACE_LAZY	developer	Graphics			text			both							
 DM_VK_PLACE_PART_MB	developer	Diagnostics			text			both							
 DM_VK_PLACE_SHADER_POOLS	developer	Memory			text			both							
@@ -1138,6 +1141,7 @@ DM_VK_RAY	advanced	Graphics	Ray tracing (experimental)	reflections, shadows or l
 DM_VK_RC_GPU	advanced	Performance	GPU occlusion culling	the game is slow where much is hidden behind walls or hills (the GPU skips hidden draws itself)	toggle	Off=0;On=1	On with Turnip, off with other drivers and after the GPU stopped in this game (Adreno 8xx)	both	Measured on Ocarina of Time with the Turnip driver only.			0100152000022000,01006F8002326000,0100B99019412000,0100F2C0115B6000,040015100B514001,0400380020056000,0400486024DEC000,040074A01BF12000,0400C3F00006E000	slow;fps		
 DM_VK_RC_LOG	developer	Diagnostics			text			both							
 DM_VK_RC_LOG_FROM	developer	Diagnostics			text			both							
+DM_VK_RC_MEASURED	developer	Graphics			text			both							
 DM_VK_RC_QUERY_MEM	developer	Diagnostics			text			both							
 DM_VK_RD_SPLIT	developer	Graphics			text			both							
 DM_VK_RD_TOUCH	developer	Graphics			text			both							

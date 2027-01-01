@@ -1,0 +1,9 @@
+games	*switch2
+area	consolas
+kind	arreglo
+status	en prueba
+tier	todas
+es	En los juegos de Switch 2, la gráfica ya no se adelanta al juego por una espera que ya había terminado. No sabemos qué juegos lo sufrían. No lo hemos probado en un teléfono.
+pt	Nos jogos de Switch 2, a placa gráfica não passa mais à frente do jogo por causa de uma espera que já tinha terminado. Não sabemos quais jogos sofriam com isso. Ainda não testamos em um celular.
+en	In Switch 2 games, the graphics no longer run ahead of the game because of a wait that had already ended. We do not know which games had it. Not tested on a phone yet.
+source	Asterwake 4d27db9a (Link-248), GPL-3.0; test_vka_completion

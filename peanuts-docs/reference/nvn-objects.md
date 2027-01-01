@@ -439,6 +439,14 @@ Games read this count as a position in their own command memory and size their h
 - **Check:** the hang of the first version came on the phone when frame generation was switched on and off; the fixed version is not yet run there. Swapchain recreation on the present thread is not covered yet.
 - **Found on:** [Super Mario Bros. Wonder - Nintendo Switch 2 Edition](../../dm/games/040015100B514001/README.md) (Adreno 740, Turnip; frame generation turned on in a run).
 
+### A gate opened by a CPU wait that had already ended (Switch 2, Android)
+
+- **Symptom:** (Android) the GPU goes past a wait for an event before the game has written it; the sync log says `gate on submission N opened by a CPU wait`, and the thread it names waits for submission N itself.
+- **Cause:** the fences CPU threads wait for were kept as one maximum that fell only when the last waiter left (`vka_worker.c`). A wait for a later fence that ended, or ran into its time limit, went on counting while the game's own `SyncWait(N)` lasted. That wait counts one fence back on purpose, so the gate of N stays shut for it; with the old maximum still there the gate opened after `DM_VK_GATE_CPU_MS`.
+- **Fix:** each wait going on is in a list, and the two highest fences are made anew when one starts or ends. After asterwake 4d27db9a.
+- **Check:** `test_vka_completion.py` `test_overlapping_fence_waits`. Not run on a phone: `DM_VK_CPU_WAIT_LIVE=0` (live, default 1) is the rule before, to compare. With the switch on, the gates that only an ended wait would have opened are counted (log group `sync`: `GPU waits for the CPU that a wait already ended would have let go …`, with the longest), and the line of a gate opened by its time says so when it was one of them; if games reach that time (200 ms) because of it, the switch goes off. Open: the Switch 1 engines (`dm/gfx/vk_android*/vka_worker.c`) keep the same kind of maximum, for gates and parks. There a wait ends before an earlier one only by its time limit (`vka_wait_done` waits for every fence up to its own), so it takes two threads and a wait that ran out; then a park or a gate can be let go early, and that frame lacks what it waited for.
+- **Found on:** synthetic cases; no game failure is claimed.
+
 ### Submissions from two queues on two threads
 
 - **Symptom:** `FATAL submit re-entered` in the first frames.

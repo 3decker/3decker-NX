@@ -4277,8 +4277,13 @@ static int overwrite_writer(const vka_img *im, vka_img **w, int nw, int from, in
     }
     return nw;
 }
+// DM_VK_IMG_SMALL_KEEP=1 (live, off): those under 2 MiB stay, the latest used first, up to vktl_small_keep_max together: letting them go frees next to nothing, and games read
+// some again (half and quarter size targets), which came back empty. After asterwake 13298e062 and d879ab18 (Link-248), GPL-3.0
+typedef struct { vka_img *im; uint64_t last; int by, one2d; } sup_small;   // by: the image drawn over it (overwrite_writer)
+static int sup_small_cmp(const void *a, const void *b) { uint64_t x = ((const sup_small *)a)->last, y = ((const sup_small *)b)->last; return (x > y) - (x < y); }
 static void img_overwritten_out(uint64_t cur) {
-    enum { EVERY = 10, MOST = 256 };
+    enum { EVERY = 10, MOST = 256, SMALL = 2 * VKTL_MIB, NSMALL = 4096 };
+    static sup_small *small;
     static uint64_t last, *wend; static vka_img **w; static int wcap;   // wend: vktl_sweep
     int due = cur - last >= EVERY, unused = due ? supersede_frames() : 0, after = due && VKA_ENV("DM_VK_IMG_RESIZED", 0) && vktl_resize_open(cur, g_resize_at);   // 3DECKER-NX: after
     if ((!unused && !after) || VKA_ENV("DM_VK_EAGER_TEX", 0)) return;
@@ -4287,7 +4292,8 @@ static void img_overwritten_out(uint64_t cur) {
         int n = g_nlive + 256; vka_img **a = realloc(w, (size_t)n * sizeof *a); if (!a) return; w = a;
         uint64_t *e = realloc(wend, (size_t)n * sizeof *e); if (!e) return; wend = e; wcap = n;
     }
-    int nw = 0, nc = 0, from = 0; prune_ent c[MOST]; uint64_t done = vka_done();
+    if (!small && VKA_ENV("DM_VK_IMG_SMALL_KEEP", 0)) small = malloc(NSMALL * sizeof *small);
+    int nw = 0, nc = 0, from = 0, nsmall = 0, keep = small && VKA_ENV("DM_VK_IMG_SMALL_KEEP", 0); prune_ent c[MOST]; uint64_t done = vka_done(), small_bytes = 0;
     by_sorted();   // (sorted again only after an image came or went)
     for (int i = 0; i < g_nby; i++) { vka_img *im = g_by[i]; if (im->gpu_owned && !im->rs && im->mode != ST_SPARSE && !im->par && !im->nkids) w[nw++] = im; }
     for (int i = 0; i < nw; i++) { uint64_t e = (uint64_t)(uintptr_t)w[i]->mem + w[i]->L.size; wend[i] = i && wend[i - 1] > e ? wend[i - 1] : e; }
@@ -4300,10 +4306,17 @@ static void img_overwritten_out(uint64_t cur) {
         from = vktl_sweep(wend, nw, from, (uint64_t)(uintptr_t)im->mem);
         int j = overwrite_writer(im, w, nw, from, one2d);
         if (j < nw && vksm_cache_only(im, im->refs)) {
+            if (keep && !resized && im->L.size < SMALL && nsmall < NSMALL) { small[nsmall++] = (sup_small){im, im->last_frame, j, one2d}; small_bytes += im->bytes; continue; }
             c[nc++] = (prune_ent){.im = im, .last = im->last_frame, .gpu = 1};
             if (resized) { g_resize_n++; g_resize_b += im->bytes; }
             if (vka_sup_diag()) sup_note(im, w, nw, j, one2d, cur);
         }
+    }
+    uint64_t small_max = nsmall ? vktl_small_keep_max(g_ram_total) : 0;
+    if (small_bytes > small_max) qsort(small, (size_t)nsmall, sizeof *small, sup_small_cmp);
+    for (int i = 0; i < nsmall && nc < MOST && small_bytes > small_max; i++) {
+        small_bytes -= small[i].im->bytes; c[nc++] = (prune_ent){.im = small[i].im, .last = small[i].last, .gpu = 1};
+        if (vka_sup_diag()) sup_note(small[i].im, w, nw, small[i].by, small[i].one2d, cur);
     }
     if (!nc) return;
     int rd = prune_ids_gather(c, nc);

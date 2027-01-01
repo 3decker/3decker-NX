@@ -1,0 +1,9 @@
+games	*switch2
+area	consolas
+kind	rendimiento
+status	en prueba
+tier	todas
+es	Los juegos de Switch 2 aprovechan mejor la memoria que ya pidieron y piden menos bloques nuevos. No hemos medido cuánta memoria ahorra. No lo hemos probado en un teléfono.
+pt	Os jogos de Switch 2 aproveitam melhor a memória que já pediram e pedem menos blocos novos. Não medimos quanta memória isso economiza. Ainda não testamos em um celular.
+en	Switch 2 games make better use of the memory they already have and ask for fewer new blocks. We have not measured how much memory it saves. Not tested on a phone yet.
+source	Asterwake 97c2fa70, ebcd0dde (Link-248), GPL-3.0; test_staging_tail, test_vka_texture_replay
