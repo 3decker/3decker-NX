@@ -1225,6 +1225,7 @@ android-imglife: $(B)/t_android_imglife
 .PHONY: fileback
 fileback: $(B)/t_android_fileback
 	TMPDIR="$(abspath $(B))" $(B)/t_android_fileback
+	TMPDIR="$(abspath $(B))" $(B)/t_android_fileback keep
 ifeq ($(shell uname -s),Linux)
 run: fileback
 endif

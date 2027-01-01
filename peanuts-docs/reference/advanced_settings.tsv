@@ -189,6 +189,7 @@ DM_MEM_FILEBACK_KEEP_MB	developer	Memory			text			both
 DM_MEM_FILEBACK_KINDS	developer	Memory			text			both						
 DM_MEM_FILEBACK_RAM_GB	developer	Memory			text			both						
 DM_MEM_FILEBACK_RESERVE_MB	developer	Memory			text			both						
+DM_MEM_FILEBACK_WAIT_MS	developer	Memory			text			both						
 DM_MEM_MAP_LIMIT	developer	Memory			text			both						
 DM_MEM_RSSLOG	developer	Memory			text			both						
 DM_METAL_HUD	internal	Game			text			both						Mac or iOS only

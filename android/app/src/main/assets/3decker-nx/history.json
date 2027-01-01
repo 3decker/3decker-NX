@@ -5383,6 +5383,31 @@
    "area": "app"
   },
   {
+   "id": "2.1.3-pools-de-sombreadores-esperan",
+   "version": "2.1.3",
+   "date": "-",
+   "games": [
+    "01006E001823C000",
+    "01001C700873E000",
+    "0100309016E7A000",
+    "010073C01AF34000",
+    "0100183010F12000",
+    "010035F022078000"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "gama baja",
+    "gama media"
+   ],
+   "text": {
+    "es": "En teléfonos con menos de 9 GB de memoria, la app copiaba al almacenamiento bloques pequeños de sombreadores que el juego borra enseguida, y eso podía dar tirones. Ahora espera 5 segundos y solo copia los que siguen en uso. No lo hemos medido en un teléfono.",
+    "pt": "Em celulares com menos de 9 GB de memória, o app copiava para o armazenamento blocos pequenos de sombreadores que o jogo apaga logo em seguida, e isso podia causar engasgos. Agora espera 5 segundos e só copia os que continuam em uso. Ainda não medimos em um celular.",
+    "en": "On phones with less than 9 GB of memory, the app copied small shader blocks to storage that the game deletes right away, which could cause stutter. It now waits 5 seconds and copies only the ones still in use. Not measured on a phone."
+   },
+   "area": "gráficos"
+  },
+  {
    "id": "2.1.3-perfil-yakuza-kiwami-2-ns2",
    "version": "2.1.3",
    "date": "-",
