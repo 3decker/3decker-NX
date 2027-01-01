@@ -59,10 +59,11 @@ final class Small {
 
     static boolean present() { return BuildConfig.NX_SMALL; }
 
-    /** The small consoles of this APK; and PlayStation 2 and Saturn, in a build asked to have them (Ps2, Saturn) */
+    /** The small consoles of this APK; PlayStation 2, Saturn and Xbox 360, in a build asked to have them (Ps2, Saturn, X360) */
     static List<Console> all() {
         List<Console> l = present() ? new ArrayList<>(java.util.Arrays.asList(ALL)) : new ArrayList<>();
         if (Ps2.present()) l.add(Ps2.ROW);
+        if (X360.present()) l.add(X360.ROW);
         if (Saturn.present()) l.add(Saturn.ROW);
         return l;
     }
@@ -81,7 +82,7 @@ final class Small {
 
     private static int index(String key) {
         for (int i = 0; i < ALL.length; i++) if (ALL[i].key.equals(key)) return i;
-        return Ps2.CONSOLE.equals(key) ? ALL.length : Saturn.CONSOLE.equals(key) ? ALL.length + 2 : -1;
+        return Ps2.CONSOLE.equals(key) ? ALL.length : Saturn.CONSOLE.equals(key) ? ALL.length + 2 : X360.CONSOLE.equals(key) ? ALL.length + 1 : -1;
     }
 
     /** All consoles' request codes for a folder picked for one of them: this and up */
@@ -90,6 +91,7 @@ final class Small {
     /** The console a folder was picked for (onActivityResult), or null */
     static Console picked(int request) {
         if (Ps2.present() && request == PICK + ALL.length) return Ps2.ROW;
+        if (X360.present() && request == PICK + ALL.length + 1) return X360.ROW;
         if (Saturn.present() && request == PICK + ALL.length + 2) return Saturn.ROW;
         return present() && request >= PICK && request < PICK + ALL.length ? ALL[request - PICK] : null;
     }

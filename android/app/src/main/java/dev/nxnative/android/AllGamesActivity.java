@@ -669,6 +669,7 @@ public final class AllGamesActivity extends Activity {
             case OtherGames.DC: return Dc.present();
             case SmallFiles.WS: case SmallFiles.NGP: case SmallFiles.LYNX: case SmallFiles.PCE: return Small.present();   // 3DECKER-NX: android/smalllib
             case SmallFiles.PS2: return Ps2.present();
+            case SmallFiles.X360: return X360.present();
             case SmallFiles.SATURN: return Saturn.present();
             default: return true;
         }

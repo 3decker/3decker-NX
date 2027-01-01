@@ -79,8 +79,9 @@ public final class GbaActivity extends ComponentActivity {
     private boolean dc;   // 3DECKER-NX: a Dreamcast one
     private boolean ps2;   // 3DECKER-NX: a PlayStation 2 one (Ps2, off: in no build but one made for it)
     private boolean saturn;   // 3DECKER-NX: a Sega Saturn one (Saturn, off too)
-    private boolean twoSticks;   // the PlayStation's buttons and two sticks (PlayStation, PlayStation 2, Saturn)
-    private boolean ownThread;   // the core runs the console on a thread of its own (PSP, Dreamcast, PlayStation 2)
+    private boolean x360;   // 3DECKER-NX: an Xbox 360 one (X360, off too)
+    private boolean twoSticks;   // the PlayStation's buttons and two sticks (PlayStation, PlayStation 2, Saturn, Xbox 360)
+    private boolean ownThread;   // the core runs the console on a thread of its own (PSP, Dreamcast, PlayStation 2, Xbox 360)
     private SmallGame small;   // 3DECKER-NX: a small console's (Small, android/smalllib); null for any other
     private String segaSub = "";   // which Sega console (DiscFiles' words)
     private String entry;          // the game's own file name: the file's, or that of a .zip's entry
@@ -105,10 +106,11 @@ public final class GbaActivity extends ComponentActivity {
         dc = Dc.CONSOLE.equals(in.getStringExtra("console")) && Dc.present();
         ps2 = Ps2.CONSOLE.equals(in.getStringExtra("console")) && Ps2.present();
         saturn = Saturn.CONSOLE.equals(in.getStringExtra("console")) && Saturn.present();
-        ownThread = psp || dc || ps2;
-        twoSticks = ps1 || ps2 || saturn;
+        x360 = X360.CONSOLE.equals(in.getStringExtra("console")) && X360.present();
+        ownThread = psp || dc || ps2 || x360;
+        twoSticks = ps1 || ps2 || saturn || x360;
         Small.Console one = Small.of(in.getStringExtra("console"));
-        if (one != null && !ps2 && !saturn) small = new SmallGame(this, one);
+        if (one != null && !ps2 && !saturn && !x360) small = new SmallGame(this, one);
         if (name == null) name = file != null ? file : OtherGames.consoleWord(padKey());
         String fileName = file != null ? file : new File(Uri.parse(path).getPath() == null ? path : Uri.parse(path).getPath()).getName();
         entry = fileName;
@@ -283,7 +285,7 @@ public final class GbaActivity extends ComponentActivity {
             RetroDiscs.Disc disc;
             try {
                 String no = psp ? pspReady() : null;
-                if (dc || ps2) //noinspection ResultOfMethodCallIgnored
+                if (dc || ps2 || x360) //noinspection ResultOfMethodCallIgnored
                     bootError().delete();
                 if (no != null) { runOnUiThread(() -> { if (!isFinishing() && !isDestroyed()) fail(no); }); return; }
                 disc = RetroDiscs.open(this, path, fileName);
@@ -317,11 +319,11 @@ public final class GbaActivity extends ComponentActivity {
         }
         play.game(RetroState.game(d.mark, d.size));
         GLRetroViewData data = new GLRetroViewData(this);
-        data.setCoreFilePath(sega ? SEGA_CORE : psp ? PSP_CORE : dc ? DC_CORE : ps2 ? Ps2.LIBRARY : saturn ? Saturn.LIBRARY : PS1_CORE);
+        data.setCoreFilePath(sega ? SEGA_CORE : psp ? PSP_CORE : dc ? DC_CORE : ps2 ? Ps2.LIBRARY : x360 ? X360.LIBRARY : saturn ? Saturn.LIBRARY : PS1_CORE);
         // descriptors only here: these cores open their files themselves (need_fullpath), so LibretroDroid's readFileAsBytes(int), the one fdsan aborts on, is not used
         if (d.path != null) data.setGameFilePath(d.path); else data.setGameVirtualFiles(d.files);
         if (ps1) analog = getSharedPreferences(PS1_PAD, MODE_PRIVATE).getBoolean(saveName, false);
-        data.setVariables(sega ? segaVariables() : psp ? pspVariables() : dc ? dcVariables() : ps2 ? ps2Variables() : saturn ? saturnVariables() : ps1Variables());
+        data.setVariables(sega ? segaVariables() : psp ? pspVariables() : dc ? dcVariables() : ps2 ? ps2Variables() : x360 ? x360Variables() : saturn ? saturnVariables() : ps1Variables());
         start(data, false);
     }
 
@@ -381,7 +383,7 @@ public final class GbaActivity extends ComponentActivity {
                 pauseGame(true);
                 fail(dc ? Lang.any(GbaActivity.this, DcDisc.why(why, true)) : unreadable());
             } else if (pspLooks++ < 60) view.postDelayed(this, 500);
-            else if (dc || ps2) view.postDelayed(this, 3000);   // its core says so too when a game stops later on
+            else if (dc || ps2 || x360) view.postDelayed(this, 3000);   // its core says so too when a game stops later on
         }
     };
 
@@ -419,6 +421,30 @@ public final class GbaActivity extends ComponentActivity {
                 new Variable("armsx2_usb1", "none", null),
                 new Variable("armsx2_usb2", "none", null),
         };
+    }
+
+    // ---- 3DECKER-NX: Xbox 360 ----
+
+    /**
+     * The Vulkan driver first (the environment names android/n64lib's bridge reads), then Xenia's options (its core option keys): Vulkan; the resolution of the Picture
+     * settings, 1x or 2x; shaders made while the game goes on
+     */
+    private Variable[] x360Variables() {
+        GpuDriver.Info driver = X360.driver(this);
+        String hooks = driver != null ? GpuDriver.hookDir(this) : null;
+        setEnv("TDX_VK_DRIVER_DIR", driver != null ? driver.dir.getPath() : "");
+        setEnv("TDX_VK_DRIVER_LIB", driver != null ? driver.library : "");
+        setEnv("TDX_VK_HOOKDIR", hooks != null ? hooks : "");
+        Log.i(TAG, "Vulkan driver: " + (driver != null ? driver.label() : "system"));
+        return new Variable[] {
+                new Variable("xenia_graphics_api", "vulkan", null),
+                new Variable("xenia_draw_resolution_scale", RetroPicture.look(this, padKey()).scale == 0 ? "1" : "2", null),
+                new Variable("xenia_async_shader_compilation", "enabled", null),
+        };
+    }
+
+    private static void setEnv(String k, String v) {
+        try { android.system.Os.setenv(k, v, true); } catch (android.system.ErrnoException e) { Log.w(TAG, "setenv " + k + ": " + e); }
     }
 
     // ---- 3DECKER-NX: Dreamcast ----
@@ -543,14 +569,14 @@ public final class GbaActivity extends ComponentActivity {
     }
 
     /** The app's folder of this game's console */
-    private File dir() { return small != null ? small.console.dir(this) : nds ? Nds.dir(this) : nes ? Nes.dir(this) : snes ? Snes.dir(this) : sega ? Sega.dir(this) : ps2 ? Ps2.ROW.dir(this) : saturn ? Saturn.ROW.dir(this) : ps1 ? Ps1.dir(this) : psp ? Psp.dir(this) : dc ? Dc.dir(this) : Gba.dir(this); }
+    private File dir() { return small != null ? small.console.dir(this) : nds ? Nds.dir(this) : nes ? Nes.dir(this) : snes ? Snes.dir(this) : sega ? Sega.dir(this) : ps2 ? Ps2.ROW.dir(this) : x360 ? X360.ROW.dir(this) : saturn ? Saturn.ROW.dir(this) : ps1 ? Ps1.dir(this) : psp ? Psp.dir(this) : dc ? Dc.dir(this) : Gba.dir(this); }
 
     /** What a file the core does not take is told as */
     private String unreadable() {
         if (small != null) return small.unreadable();
         return Lang.any(this, nds ? "This file could not be read as a Nintendo DS game." : nes ? "This file could not be read as a NES game."
                 : snes ? "This file could not be read as a Super Nintendo game." : sega ? "This file could not be read as a Sega game."
-                : saturn ? "This file could not be read as a Sega Saturn game." : ps2 ? "This file could not be read as a PlayStation 2 game." : ps1 ? "This file could not be read as a PlayStation game." : psp ? "This file could not be read as a PSP game." : dc ? DcDisc.why(whyNot(), false) : "This file could not be read as a Game Boy game.");
+                : saturn ? "This file could not be read as a Sega Saturn game." : x360 ? "This Xbox 360 game could not be started." : ps2 ? "This file could not be read as a PlayStation 2 game." : ps1 ? "This file could not be read as a PlayStation game." : psp ? "This file could not be read as a PSP game." : dc ? DcDisc.why(whyNot(), false) : "This file could not be read as a Game Boy game.");
     }
 
     /** A black screen while the game is read off the main thread; words on it only when that takes a moment */
@@ -643,7 +669,7 @@ public final class GbaActivity extends ComponentActivity {
                 play.stopped();
                 fail(code == GLRetroView.ERROR_LOAD_GAME ? unreadable() : small != null ? small.stopped(code) : Lang.format(GbaActivity.this, nds ? "The Nintendo DS emulator stopped (error {})."
                         : nes ? "The NES emulator stopped (error {})." : snes ? "The Super Nintendo emulator stopped (error {})."
-                        : sega ? "The Sega emulator stopped (error {})." : saturn ? "The Sega Saturn emulator stopped (error {})." : ps2 ? "The PlayStation 2 emulator stopped (error {})." : ps1 ? "The PlayStation emulator stopped (error {})." : psp ? "The PSP emulator stopped (error {})." : dc ? "The Dreamcast emulator stopped (error {})." : "The Game Boy emulator stopped (error {}).", code));
+                        : sega ? "The Sega emulator stopped (error {})." : saturn ? "The Sega Saturn emulator stopped (error {})." : x360 ? "The Xbox 360 emulator stopped (error {})." : ps2 ? "The PlayStation 2 emulator stopped (error {})." : ps1 ? "The PlayStation emulator stopped (error {})." : psp ? "The PSP emulator stopped (error {})." : dc ? "The Dreamcast emulator stopped (error {})." : "The Game Boy emulator stopped (error {}).", code));
             }
         });
         if (small != null) {
@@ -661,7 +687,7 @@ public final class GbaActivity extends ComponentActivity {
             };
             Ps1Pads.listen(this, left, l);
             Ps1Pads.listen(this, right, l);
-            Log.i(TAG, saturn ? "started Saturn game" : ps2 ? "started PS2 game" : "started PS1 game");
+            Log.i(TAG, x360 ? "started Xbox 360 game" : saturn ? "started Saturn game" : ps2 ? "started PS2 game" : "started PS1 game");
             return;
         }
         if (psp) {   // 3DECKER-NX: one stick besides the cross
@@ -959,7 +985,7 @@ public final class GbaActivity extends ComponentActivity {
     private boolean portrait() { return RetroScreen.portrait(this); }
 
     /** Whose button settings these are (RetroPads): the consoles' differ; also the game's console for OtherGames */
-    private String padKey() { return small != null ? small.console.key : nds ? OtherGames.NDS : nes ? OtherGames.NES : snes ? OtherGames.SNES : sega ? OtherGames.SEGA : ps2 ? Ps2.CONSOLE : saturn ? Saturn.CONSOLE : ps1 ? OtherGames.PS1 : psp ? OtherGames.PSP : dc ? OtherGames.DC : OtherGames.GBA; }
+    private String padKey() { return small != null ? small.console.key : nds ? OtherGames.NDS : nes ? OtherGames.NES : snes ? OtherGames.SNES : sega ? OtherGames.SEGA : ps2 ? Ps2.CONSOLE : x360 ? X360.CONSOLE : saturn ? Saturn.CONSOLE : ps1 ? OtherGames.PS1 : psp ? OtherGames.PSP : dc ? OtherGames.DC : OtherGames.GBA; }
 
     @Override public void onConfigurationChanged(Configuration c) {
         super.onConfigurationChanged(c);

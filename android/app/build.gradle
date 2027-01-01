@@ -95,6 +95,9 @@ def nxDc = nxGba && nxDcAar.isFile()
 // 3DECKER-NX: PlayStation 2 (ARMSX2), a proof that is off: an APK has it only when it is asked for (-PnxPs2=true) and its AAR is there. Its buttons are the PlayStation's (android/ps2lib/README.md)
 def nxPs2Aar = new File(projectDir, '../ps2lib/ps2-armsx2.aar')
 def nxPs2 = nxPs1 && nxPs2Aar.isFile() && providers.gradleProperty('nxPs2').getOrElse('') == 'true'
+// 3DECKER-NX: Xbox 360 (Xenia Edge), a proof that is off in the same way (-PnxX360=true); it draws with Vulkan, so it needs android/n64lib's LibretroDroid (android/x360lib/README.md)
+def nxX360Aar = new File(projectDir, '../x360lib/x360-xenia.aar')
+def nxX360 = nxPs1 && nxN64 && nxX360Aar.isFile() && providers.gradleProperty('nxX360').getOrElse('') == 'true'
 // 3DECKER-NX: Sega Saturn (YabaSanshiro), a proof that is off in the same way (-PnxSaturn=true; android/saturnlib/README.md)
 def nxSaturnAar = new File(projectDir, '../saturnlib/saturn-yabasanshiro.aar')
 def nxSaturn = nxPs1 && nxSaturnAar.isFile() && providers.gradleProperty('nxSaturn').getOrElse('') == 'true'
@@ -592,6 +595,7 @@ android {
         buildConfigField 'boolean', 'NX_PSP', "$nxPsp"   // 3DECKER-NX: PSP (PPSSPP on LibretroDroid) in this APK (Psp.present)
         buildConfigField 'boolean', 'NX_DC', "$nxDc"   // 3DECKER-NX: Dreamcast (Flycast on LibretroDroid) in this APK (Dc.present)
         buildConfigField 'boolean', 'NX_PS2', "$nxPs2"   // 3DECKER-NX: PlayStation 2 (ARMSX2 on LibretroDroid) in this APK, off unless asked for (Ps2.present)
+        buildConfigField 'boolean', 'NX_X360', "$nxX360"   // 3DECKER-NX: Xbox 360 (Xenia Edge on LibretroDroid's Vulkan) in this APK, off unless asked for (X360.present)
         buildConfigField 'boolean', 'NX_SATURN', "$nxSaturn"   // 3DECKER-NX: Sega Saturn (YabaSanshiro on LibretroDroid) in this APK, off unless asked for (Saturn.present)
         buildConfigField 'boolean', 'NX_SMALL', "$nxSmall"   // 3DECKER-NX: the small consoles (android/smalllib on LibretroDroid) in this APK (Small.present)
         buildConfigField 'boolean', 'NX_TEST', "$nxTest"   // 3DECKER-NX: the test app beside the release (-PnxTest=true)
@@ -803,6 +807,7 @@ if (nxGba) {
         if (nxPsp) implementation files(nxPspAar)
         if (nxDc) implementation files(nxDcAar)
         if (nxPs2) implementation files(nxPs2Aar)
+        if (nxX360) implementation files(nxX360Aar)
         if (nxSaturn) implementation files(nxSaturnAar)
         if (nxSmall) implementation files(nxSmallAar)
         implementation 'org.jetbrains.kotlin:kotlin-stdlib:2.4.0'

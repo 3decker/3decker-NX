@@ -11,6 +11,7 @@ final class SmallFiles {
 
     static final String WS = "ws", NGP = "ngp", LYNX = "lynx", PCE = "pce";
     static final String SATURN = "saturn";   // 3DECKER-NX: Saturn, off, the same
+    static final String X360 = "x360";   // 3DECKER-NX: X360, off, the same
     static final String PS2 = "ps2";   // 3DECKER-NX: Ps2, off: in the table for the app's lists, on a core of its own
 
     /** The game's own console for its box and its card's badge, by its file's extension: WonderSwan WS or WSC (Color), Neo Geo Pocket NGP or NGC (Color), Atari LYNX, PC Engine PCE. Null for another file */
@@ -21,6 +22,7 @@ final class SmallFiles {
         if (LYNX.equals(console)) return n.endsWith(".lnx") || n.endsWith(".lyx") ? "LYNX" : null;
         if (PCE.equals(console)) return n.endsWith(".pce") ? "PCE" : null;
         if (SATURN.equals(console)) return n.endsWith(".cue") || n.endsWith(".chd") || n.endsWith(".iso") ? "SAT" : null;
+        if (X360.equals(console)) return n.endsWith(".iso") || n.endsWith(".zar") || n.endsWith(".xex") ? "X360" : null;
         if (PS2.equals(console)) return n.endsWith(".iso") || n.endsWith(".chd") || n.endsWith(".cso") || n.endsWith(".zso") || n.endsWith(".m3u") ? "PS2" : null;
         return null;
     }

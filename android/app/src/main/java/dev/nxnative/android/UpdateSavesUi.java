@@ -69,6 +69,7 @@ public final class UpdateSavesUi {
         for (Small.Console s : Small.all()) for (String d : new String[] {"saves", "states", "resume"})   // 3DECKER-NX: android/smalllib's consoles
             l.add(new UpdateSaves.Source(s.key + "/" + d + "/", new File(s.dir(c), d)));
         if (Ps2.present()) l.add(new UpdateSaves.Source("ps2/system/pcsx2/memcards/", new File(Ps2.ROW.dir(c), "system/pcsx2/memcards")));
+        if (X360.present()) l.add(new UpdateSaves.Source("x360/system/Xenia-Edge/content/", X360.content(c)));
         if (Saturn.present()) l.add(new UpdateSaves.Source("saturn/saves/yabasanshiro/", new File(Saturn.ROW.dir(c), "saves/yabasanshiro")));
         Set<String> seen = new HashSet<>();
         String saves = new File(root, "saves").getAbsolutePath() + File.separator;

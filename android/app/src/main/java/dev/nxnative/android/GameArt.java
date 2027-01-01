@@ -572,7 +572,7 @@ final class GameArt {
                 : "N64".equals(sub) ? "Nintendo_-_Nintendo_64" : "NES".equals(sub) ? "Nintendo_-_Nintendo_Entertainment_System"
                 : "SNES".equals(sub) ? "Nintendo_-_Super_Nintendo_Entertainment_System"
                 : "GEN".equals(sub) ? "Sega_-_Mega_Drive_-_Genesis" : "SMS".equals(sub) ? "Sega_-_Master_System_-_Mark_III" : "GG".equals(sub) ? "Sega_-_Game_Gear"
-                : "SCD".equals(sub) ? "Sega_-_Mega-CD_-_Sega_CD" : "32X".equals(sub) ? "Sega_-_32X" : "PS1".equals(sub) ? "Sony_-_PlayStation" : "PS2".equals(sub) ? "Sony_-_PlayStation_2" : "SAT".equals(sub) ? "Sega_-_Saturn"
+                : "SCD".equals(sub) ? "Sega_-_Mega-CD_-_Sega_CD" : "32X".equals(sub) ? "Sega_-_32X" : "PS1".equals(sub) ? "Sony_-_PlayStation" : "PS2".equals(sub) ? "Sony_-_PlayStation_2" : "X360".equals(sub) ? "Microsoft_-_Xbox_360" : "SAT".equals(sub) ? "Sega_-_Saturn"
                 : "WS".equals(sub) ? "Bandai_-_WonderSwan" : "WSC".equals(sub) ? "Bandai_-_WonderSwan_Color"
                 : "NGP".equals(sub) ? "SNK_-_Neo_Geo_Pocket" : "NGC".equals(sub) ? "SNK_-_Neo_Geo_Pocket_Color"
                 : "LYNX".equals(sub) ? "Atari_-_Lynx"

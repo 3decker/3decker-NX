@@ -217,7 +217,7 @@ final class RetroPlay {
     /** The game is about to stop (the app goes to the background, or the game is closed) */
     private void leave() {
         leaving = null;
-        if (!ready || auto().isFile() && RetroState.keepOld(declined, SystemClock.elapsedRealtime() - startedAt)) return;
+        if (!ready || !keeps() || auto().isFile() && RetroState.keepOld(declined, SystemClock.elapsedRealtime() - startedAt)) return;
         leaving = take();
         if (leaving == null) Log.w(TAG, "no automatic state: the core gave none");
     }
@@ -354,12 +354,17 @@ final class RetroPlay {
 
     /** The pause menu's lines of this class */
     void menu(List<String> items, List<Runnable> acts) {
-        boolean has = any();
-        items.add(Lang.any(a, "Save state")); acts.add(() -> slots(true));
-        items.add(Lang.any(a, has ? "Load state" : "Load state (none yet)")); acts.add(() -> { if (has) slots(false); });
+        if (keeps()) {
+            boolean has = any();
+            items.add(Lang.any(a, "Save state")); acts.add(() -> slots(true));
+            items.add(Lang.any(a, has ? "Load state" : "Load state (none yet)")); acts.add(() -> { if (has) slots(false); });
+        }
         items.add(fastWords()); acts.add(this::fastToggle);
         items.add(Lang.any(a, "Fast forward speed")); acts.add(this::speeds);
     }
+
+    /** Xbox 360's emulator has no save states (X360) */
+    private boolean keeps() { return !SmallFiles.X360.equals(console); }
 
     private boolean any() {
         boolean any = RetroState.info(auto()) != null;
@@ -374,6 +379,7 @@ final class RetroPlay {
     /** The slots straight from the second screen's buttons (RetroPanel), over the running game: it stands still under them */
     void openSlots(boolean save) {
         if (view == null) return;
+        if (!keeps()) { toast(Lang.any(a, save ? "The state could not be saved" : "The state could not be loaded")); return; }
         if (!save && !any()) { toast(Lang.any(a, "Load state (none yet)")); return; }
         menuOpens();   // a save the game has finished is written first
         slots(save);
