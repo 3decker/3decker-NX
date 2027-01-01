@@ -355,6 +355,7 @@ final class ExitWatch {
         m.put("title", id == null ? "" : id);
         if (name != null) m.put("name", name);
         if (id == null) return m;
+        boolean own = Profile.curated(id) != null;   // 3DECKER-NX: with a profile of its own (a pack that says otherwise, below, is a version the profile does not list)
         try {
             for (Game g : Game.load(c)) {
                 if (!id.equalsIgnoreCase(g.titleId) || g.packDir == null) continue;
@@ -364,9 +365,12 @@ final class ExitWatch {
                 Profile pr = p.host();
                 String d = pr == null ? null : pr.display(ver);
                 m.put("version", d != null ? d : "update v" + ver);
+                if (pr != null) own = !pr.generated;
                 break;
             }
         } catch (IOException | RuntimeException e) { /* no pack to read: no version line */ }
+        String version = Profile.reportVersion(m.get("version"), own, id);
+        if (version != null) m.put("version", version);
         try {
             GpuDriver.Info drv = GpuDriver.selected(c, id);
             m.put("driver", drv == null ? "System driver" : drv.label());

@@ -677,6 +677,13 @@ final class Profile {
         }
     }
 
+    /** 3DECKER-NX: a report's game version with its mark when the game was prepared from its files alone (own false): such a report says nothing about a profile. version null: no pack to
+     *  read. A Switch 1 game here runs on this side's engine, so that is said too. One line of the report the app sends already, with nothing new of the phone or the player */
+    static String reportVersion(String version, boolean own, String id) {
+        if (own) return version;
+        return (version == null ? "" : version + ", ") + "no profile" + (id != null && id.startsWith("01") ? " (Switch 1 game on the Switch 2 side)" : "");
+    }
+
     static boolean canGenerate(String id) {
         return registry != null && id != null && id.matches("0[14]00[0-9A-F]{12}");
     }
