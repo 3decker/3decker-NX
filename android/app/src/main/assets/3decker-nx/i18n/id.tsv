@@ -8294,3 +8294,5 @@ Mali speed-ups	Percepatan Mali
 On trial: compare the same scene with it on and off	Uji coba: bandingkan adegan yang sama saat aktif dan nonaktif
 The usual	Seperti biasa
 New ways to save work on Mali phones, not measured yet. Compare one scene with it off and on.	Cara baru menghemat kerja di ponsel Mali, belum diukur. Bandingkan satu adegan saat nonaktif dan aktif.
+Group small graphics jobs	Gabungkan tugas grafis kecil
+Sends the many small jobs this game gives the graphics chip together, which should raise the frame rate where it drops. Untested. Turn it off if something looks wrong. Restart the game to apply.	Mengirim sekaligus banyak tugas kecil yang diberikan game ini ke chip grafis, yang seharusnya menaikkan FPS di tempat yang turun. Belum diuji. Matikan jika ada yang terlihat salah. Mulai ulang game untuk menerapkan.

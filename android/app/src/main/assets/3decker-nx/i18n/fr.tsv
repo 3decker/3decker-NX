@@ -8298,3 +8298,5 @@ Mali speed-ups	Accélérations Mali
 On trial: compare the same scene with it on and off	À l’essai : comparez la même scène avec et sans
 The usual	Comme d’habitude
 New ways to save work on Mali phones, not measured yet. Compare one scene with it off and on.	De nouvelles façons d’économiser du travail sur les téléphones Mali, pas encore mesurées. Comparez une scène sans et avec.
+Group small graphics jobs	Regrouper les petits travaux graphiques
+Sends the many small jobs this game gives the graphics chip together, which should raise the frame rate where it drops. Untested. Turn it off if something looks wrong. Restart the game to apply.	Envoie ensemble les nombreux petits travaux que ce jeu donne à la puce graphique, ce qui devrait augmenter les FPS là où ils chutent. Non testé. Désactivez-le si l’image est incorrecte. Redémarrez le jeu pour l’appliquer.

@@ -5797,6 +5797,33 @@
    ]
   },
   {
+   "id": "2.1.8-agrupar-trabajos-graficos",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "01006FE013472000",
+    "0100AD10185F8000",
+    "010062E01FE0C000",
+    "010036B0034E4000",
+    "0100563010E0C000",
+    "010009800203E000"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Opción nueva en seis juegos que dan al chip gráfico muchísimos trabajos pequeños: «Agrupar trabajos gráficos pequeños», en las opciones del juego. Debería subir los FPS donde bajan, como en la pantalla dividida de Mario Party Superstars. Viene apagada y aún no la hemos probado en un teléfono: cuéntanos si te ayuda.",
+    "pt": "Opção nova em seis jogos que dão ao chip gráfico muitos trabalhos pequenos: «Agrupar trabalhos gráficos pequenos», nas opções do jogo. Deve aumentar os FPS onde eles caem, como na tela dividida de Mario Party Superstars. Vem desligada e ainda não a testamos em um celular: conte se ajuda.",
+    "en": "A new option in six games that give the graphics chip a great many small jobs: \"Group small graphics jobs\", in the game's options. It should raise the frame rate where it drops, as in the split screen of Mario Party Superstars. It is off and we have not tried it on a phone yet: tell us whether it helps."
+   },
+   "area": "juego",
+   "reports": [
+    8055
+   ]
+  },
+  {
    "id": "2.1.7-zelda-dos-acompanantes",
    "version": "2.1.7",
    "date": "2027-01-02",

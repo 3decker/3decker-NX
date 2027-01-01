@@ -8298,3 +8298,5 @@ Mali speed-ups	เพิ่มความเร็ว Mali
 On trial: compare the same scene with it on and off	กำลังทดลอง: เทียบฉากเดียวกันตอนเปิดและปิด
 The usual	ตามปกติ
 New ways to save work on Mali phones, not measured yet. Compare one scene with it off and on.	วิธีใหม่ในการลดงานบนโทรศัพท์ Mali ยังไม่ได้วัดผล เทียบฉากเดียวกันตอนปิดและเปิด
+Group small graphics jobs	รวมงานกราฟิกเล็ก ๆ
+Sends the many small jobs this game gives the graphics chip together, which should raise the frame rate where it drops. Untested. Turn it off if something looks wrong. Restart the game to apply.	ส่งงานเล็ก ๆ จำนวนมากที่เกมนี้ให้ชิปกราฟิกไปพร้อมกัน ซึ่งน่าจะเพิ่มเฟรมเรตในจุดที่ตก ยังไม่ได้ทดสอบ หากภาพผิดปกติให้ปิด เริ่มเกมใหม่เพื่อใช้งาน

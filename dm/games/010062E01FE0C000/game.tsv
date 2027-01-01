@@ -60,3 +60,7 @@ fpslocker_plan	135c83cdea06aec2d858e1bc7d53d72f	d0x14	-	00005041
 fpslocker	135c83cdea06aec2d858e1bc7d53d72f	target_offset_f32	%0x0	1	2:1
 fpslocker	135c83cdea06aec2d858e1bc7d53d72f	frame_offset_ms_f32	%0x4	1	5:1
 fpslocker	135c83cdea06aec2d858e1bc7d53d72f	frame_offset_ms_f32	%0x8	1	5:0.78
+
+# ---- Many submissions a frame (3DECKER-NX) ----
+# The game gives the GPU far more small submissions than most; each costs the replay thread time of its own (README.md, or Mario Party Superstars'). Off: not run on a phone in this game yet
+option	DM_VK_SUB_MERGE	Group small graphics jobs	Sends the many small jobs this game gives the graphics chip together, which should raise the frame rate where it drops. Untested. Turn it off if something looks wrong. Restart the game to apply.	restart

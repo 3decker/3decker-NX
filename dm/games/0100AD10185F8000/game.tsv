@@ -35,3 +35,7 @@ shader_note	Nintendo World Championships: NES Edition shaders
 
 # nvnDeviceSetDepthMode sets near = 0 during startup.
 depth_mode	zero
+
+# ---- Many submissions a frame (3DECKER-NX) ----
+# The game gives the GPU far more small submissions than most; each costs the replay thread time of its own (README.md, or Mario Party Superstars'). Off: not run on a phone in this game yet
+option	DM_VK_SUB_MERGE	Group small graphics jobs	Sends the many small jobs this game gives the graphics chip together, which should raise the frame rate where it drops. Untested. Turn it off if something looks wrong. Restart the game to apply.	restart
