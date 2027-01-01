@@ -51,6 +51,11 @@ class List(unittest.TestCase):
         self.assertEqual(re.search(r'MAX_LIST = (\d+) << 20', u).group(1), str(2 * rl.LIMIT >> 20))
         s = (ROOT / 'tools/release/release.ps1').read_text(encoding='utf-8-sig')
         self.assertLess(s.index('tools/release/release_list.py'), s.index("Run git @('tag', $tag)"), 'before anything is public')
+        cut = s.index('gh release delete-asset')
+        self.assertEqual(s.count('delete-asset'), 1)
+        self.assertLess(s.index('is published (branch'), cut, 'nothing is removed before the new release is out')
+        self.assertLess(s.rindex('if ($Pieces) {', 0, cut), cut)
+        self.assertIn(r"$f -notmatch '^update-[\w.-]+\.patch$'", s[:cut])
 
 
 if __name__ == '__main__':

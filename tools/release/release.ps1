@@ -402,6 +402,24 @@ if ($patches.Count) {
   $ErrorActionPreference = $keep
 }
 
+# 3DECKER-NX: the small updates of older releases bring nobody up to date and weigh in the list every app reads (release_list.py): with the new release out and checked above, they go.
+# Only the .patch files that --old names, never an APK, a .split, notes or a tag; the list is printed first. One that does not go is tried again at the next release
+if ($Pieces) {
+  Step 'Small updates of older releases'
+  $keep = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+  $old = @(& $py -u -I tools/release/release_list.py --repo $Repo --old | Where-Object { $_ })
+  if ($LASTEXITCODE -ne 0) { Write-Host '  the list could not be read: nothing was removed' -ForegroundColor Yellow; $old = @() }
+  $old | ForEach-Object { Write-Host "  $_" }
+  foreach ($l in $old) {
+    $t, $f = $l -split "`t"
+    if ($t -eq $tag -or $t -notmatch '^v\d+\.\d+\.\d+' -or $f -notmatch '^update-[\w.-]+\.patch$') { Write-Host "  left: $l" -ForegroundColor Yellow; continue }
+    & gh release delete-asset $t $f --repo $Repo --yes 2>&1 | ForEach-Object { Write-Host "$_" }
+    if ($LASTEXITCODE -ne 0) { Write-Host "  not removed: $t $f" -ForegroundColor Yellow }
+  }
+  Ok "$($old.Count) listed"
+  $ErrorActionPreference = $keep
+}
+
 # ---- 6. The public pages: last, so nothing here can stop a release that is out
 Step 'Download page and compatibility list'
 if ($Beta) { Write-Host '  a beta: they stay on the last stable version (-Promote updates them)' }
