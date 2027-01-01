@@ -1,5 +1,7 @@
 # Shovel Knight Dig (`0100B62017E68000`)
 
+> **3decker-NX, 2026-12-31:** the Switch's own 64 GB alias region (`address_space 39`) and no `stdalloc_cap`, from [peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/0100B62017E68000) 1.0.1 (Shimirus, GPL-3.0-only), not run in this app. On an AYN Thor the 4.375 GiB region was filled up to +4.26 GB in 11 minutes, so a long session could run out of it. It is address space, not memory. What **Memory** below says about the cap is how the Mac runs were made.
+
 > **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100B62017E68000) (b69bc8a6, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: the campfire introduction and the opening scene.
 >
 > - Only the update 2.0.3 (`v458752`) is accepted.
