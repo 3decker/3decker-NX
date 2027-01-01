@@ -22,8 +22,20 @@ in #1647 found 2,695 shaders. On Linux, full and targeted splits took 9.27 s
 and 0.99 s. The four tables and generated shader packages matched byte for byte.
 
 SDK 0.12.17 needs the legacy thread-stack relocation. The game checks for
-NVN major 52 and minor 32 or later. Treating the zero major as an unknown
-SDK returns 55.15 and aborts graphics initialization.
+NVN major 52, and no other, with minor 32 or later. It stops in its graphics
+initialization otherwise (`Break` at `sdk+0xa7b00`, from `main+0x35ac5c`).
+
+- App 2.1.3 and earlier answered 55.15 (the zero major was taken for an
+  unknown SDK): reports #6184 and #7316 stop there.
+- App 2.1.4 to 2.1.6 answered 53.313, as for SDK 1 to 10: #7952 stops at the
+  same place.
+- Since 2.1.7 the profile's `nvn_own_minor` gives it 52.32. That should let it
+  start: two players ran it with that answer on Peanuts Native (its author on
+  an AYN Thor, and another on an Adreno 750 for 4 minutes 36 seconds:
+  [#2883](https://github.com/igawa6/peanuts-native/pull/2883),
+  [#1402](https://github.com/igawa6/peanuts-native/pull/1402)). Not run on a
+  phone in this app. The log should say `device API 52.32 (SDK 0)`. Nothing
+  has to be prepared again.
 
 ## Open
 
