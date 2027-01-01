@@ -5800,6 +5800,28 @@
    ]
   },
   {
+   "id": "2.1.6-life-is-strange-sin-color",
+   "version": "2.1.6",
+   "date": "-",
+   "games": [
+    "0100DC301186A000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En Life is Strange Remastered 1.0.0, los personajes y el cielo se dibujaban en negro, sin color. Lo más probable es que la app no leyera todos los archivos del juego y le faltaran shaders; ahora los lee todos, así que ya deberían verse con su color. Preparar tardará más que antes. No lo hemos probado en un teléfono. Si ya lo tienes preparado, puedes seguir jugando igual o aceptar la actualización que ofrece su portada. Si lo preparaste con la 1.0.1, no la necesitas.",
+    "pt": "Em Life is Strange Remastered 1.0.0, os personagens e o céu eram desenhados em preto, sem cor. O mais provável é que o app não lesse todos os arquivos do jogo e faltassem shaders; agora ele lê todos, então já devem aparecer com sua cor. Preparar vai demorar mais do que antes. Não testamos em um celular. Se ele já está preparado, você pode continuar jogando assim ou aceitar a atualização que a capa oferece. Se você o preparou com a 1.0.1, não precisa dela.",
+    "en": "In Life is Strange Remastered 1.0.0, characters and sky were drawn black, without colour. Most likely the app did not read all of the game's files and missed some shaders; it now reads them all, so they should be drawn with their colour. Preparing takes longer than before. We have not tested it on a phone. If you already have it prepared, you can go on playing as it is or accept the update its cover offers. If you prepared it with 1.0.1, you do not need it."
+   },
+   "reports": [
+    4545,
+    4601
+   ]
+  },
+  {
    "id": "2.1.6-leyendas-za-objeto-sin-bolsillo",
    "version": "2.1.6",
    "date": "-",

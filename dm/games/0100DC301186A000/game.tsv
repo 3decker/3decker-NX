@@ -16,10 +16,9 @@ app_category	public.app-category.games
 
 # ---- Versions ----
 build	v0	1.0.0	main=207fbcda9e4b19ddb0fa6e39187712c4	subsdk0=c9cc0a86067f8504ea9d2835233f0591	sdk=d9add76fc264863d85fbbd1d70076c76
-# 3DECKER-NX: 1.0.1 from nxnative (b69bc8a6, MIT), not run here. shader_versions leaves it out: its shader tables are made from the dump (dm/games/README.md)
+# 3DECKER-NX: 1.0.1 from nxnative (b69bc8a6, MIT), not run here
 build	v65536	1.0.1	main=ee295eaaea7d31e4d0014eda224e1dd7	subsdk0=c9cc0a86067f8504ea9d2835233f0591	sdk=d9add76fc264863d85fbbd1d70076c76
 package	v65536
-shader_versions	v0
 
 # ---- Files ----
 # every module main imports from
@@ -41,6 +40,9 @@ sys_resource	0x5000000
 # ---- Shader split ----
 shader_groups	ShaderArchive-Global-=global ShaderArchive-=game GlobalShaderCache=global #Engine/=engine #LiS/=game
 shader_note	Life is Strange Remastered shaders (Unreal Engine 4, base game)
+# 3DECKER-NX: no shader_map.tsv is shipped (the pairs are, for the preparing step): the one this profile came with was made from pakchunk0 alone, and Prepare then opened no other file of a 1.0.0 dump (README.md). Prepare takes the shaders of the player's files
+# 3DECKER-NX: packs of 1.0.0 made before 2.1.7 may lack the shaders of pakchunk1: they are offered the update, and play as they are
+remake_before	2.1.7
 # ---- Frame rate ----
 # A narrative game that holds 30 on the Switch; offer the game's own rate first
 fps_target	30

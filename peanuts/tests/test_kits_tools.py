@@ -1002,6 +1002,7 @@ class ReleaseProfiles(unittest.TestCase):
                     if (d / 'shader_map.tsv').is_file(): continue
                     # 3DECKER-NX: a profile without shader tables takes the dump's at Prepare (ShaderLibs.adoptSplitTables): none of them, and what the split needs
                     left = [f for f in ('shader_pairs.tsv', 'shader_facts.tsv', 'shader_seen.tsv', 'pso_pairs.tsv') if (d / f).is_file()]
+                    if g == '0100DC301186A000': left.remove('shader_pairs.tsv')   # Life is Strange keeps its pairs on purpose, for the preparing step (test_life_is_strange_tables)
                     self.assertEqual(left, [], f'{g}: no shader_map.tsv, but other shader tables')
                     self.assertTrue(any(c[0] == 'shader_groups' for c in rows), f'{g}: no shader_map.tsv and no shader_groups row')
 

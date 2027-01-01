@@ -417,7 +417,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('again && dev.peanuts.build.BuildPipeline.failedElsewhere(pd)', panel, 'Storage, Prepare again')
         self.assertIn('PackNote.shadersBy(j.pack(), BuildConfig.VERSION_NAME)', (JAVA / 'ondevice/java/dev/nxnative/android/PackService.java').read_text(encoding='utf-8'))
         rows = {p.parent.name: l.split('\t')[1] for p in (REPO / 'dm/games').glob('*/game.tsv') for l in p.read_text(encoding='utf-8').splitlines() if l.startswith('remake_before\t')}
-        self.assertEqual(rows, {'010099F013898000': '2.1.3', '0100F6C00641C000': '2.1.6', '0100E66010ADE000': '2.1.6'}, 'the games it marks')
+        self.assertEqual(rows, {'010099F013898000': '2.1.3', '0100F6C00641C000': '2.1.6', '0100E66010ADE000': '2.1.6', '0100DC301186A000': '2.1.7'}, 'the games it marks')
 
     def test_the_old_file_is_replaced_only_by_a_complete_one(self):
         src = (BUILD / 'BuildService.java').read_text(encoding='utf-8')
