@@ -86,6 +86,9 @@ public final class ShaderCapture {
         catch (IOException e) { android.util.Log.w("peanuts.build", "capture error: " + e); }
     }
 
+    /** 3DECKER-NX: the ready message's line for a pack kept because the game could not be opened for this step (RuntimeShaders.notOpened); a line of its own, as BuildReuse.unreadText */
+    static final String NOT_OPENED = "\nThe app could not open the game for the last step, so some graphics may be missing. You can play it. To complete it, tap Prepare again and keep the app on the screen.";
+
     private static final String NOT_READY = "This phone is not ready for the game, so its graphics setup cannot finish. ";
 
     /** 3DECKER-NX: {@link #failure}'s reason on a phone that fails the readiness check, in a player's words: missing "Missing: a, b", otherDriver whether the app has

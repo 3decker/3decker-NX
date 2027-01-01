@@ -7236,3 +7236,5 @@ Use the usual cover	원래 커버 사용
 A Switch 2 game: these folders are for Switch 1 games. Open the Switch 2 section, tap + and choose this file there.	Switch 2 게임이에요: 이 폴더는 Switch 1 게임용이에요. Switch 2 섹션을 열고 +를 눌러 이 파일을 선택하세요.
 One of its game files could not be read while its shaders were collected, so something may be missing from the picture. You can play it. If you notice it, please send a report.	셰이더를 모으는 동안 게임 파일 하나를 읽을 수 없어서 화면에 빠진 부분이 있을 수 있어요. 게임은 플레이할 수 있어요. 빠진 부분이 보이면 신고를 보내 주세요.
 {} of its game files could not be read while its shaders were collected, so something may be missing from the picture. You can play it. If you notice it, please send a report.	셰이더를 모으는 동안 게임 파일 {}개를 읽을 수 없어서 화면에 빠진 부분이 있을 수 있어요. 게임은 플레이할 수 있어요. 빠진 부분이 보이면 신고를 보내 주세요.
+Finishing graphics setup: open the app to go on	그래픽 설정 마무리 중: 계속하려면 앱을 여세요
+The app could not open the game for the last step, so some graphics may be missing. You can play it. To complete it, tap Prepare again and keep the app on the screen.	마지막 단계에서 앱이 게임을 열지 못해서 일부 그래픽이 빠져 있을 수 있어요. 게임은 플레이할 수 있어요. 마저 완료하려면 '다시 준비'를 탭하고 앱을 화면에 그대로 두세요.

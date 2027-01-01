@@ -39,6 +39,10 @@ public final class LangTextJvmTest {
                 String last = q == null ? "" : q.substring(q.indexOf('\n') + 1);
                 if (last.isEmpty() || last.contains("could not be read") || n.equals("2") && !last.contains("2") || n.equals("1,234") && !last.contains("234")) throw new AssertionError(a[i] + ": " + q);
             }
+            // ShaderCapture.NOT_OPENED, with a line of BuildReuse's after it
+            String o = Lang.text("Pikmin 4 is ready to play. A sentence of no table is here.\nThe app could not open the game for the last step, so some graphics may be missing. You can play it. To complete it, tap"
+                    + " Prepare again and keep the app on the screen.\n2 of its game files could not be read while its shaders were collected, so something may be missing from the picture. You can play it. If you notice it, please send a report.", m);
+            if (o == null || o.contains("could not") || o.split("\n").length != 3) throw new AssertionError(a[i] + ": " + o);
             library(a[i], m);
             dates(a[i], m);
             prepare(a[i], m);

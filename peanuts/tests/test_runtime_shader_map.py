@@ -188,7 +188,7 @@ public final class RuntimeShaderMapTest {
         src = (REPO / 'android/app/src/main/java/dev/peanuts/build/BuildService.java').read_text(encoding='utf-8')
         step = src[src.index('    private File stepRuntimeShaders('):src.index('    private File stepFirstCapture(')]
         self.assertLess(step.index('if (next == RuntimeShaderMap.KEEP) return keptPack('), step.index('.capture('))
-        self.assertIn('boolean enough = next == RuntimeShaderMap.RERUN || new RuntimeShaders(this).capture(', step)
+        self.assertIn('boolean enough = next == RuntimeShaderMap.RERUN || start.capture(', step)
         self.assertIn('if (all) need = RuntimeShaders.ALL;', step, 'the 7th file of any kind does not end the start')
         self.assertLess(step.index('.made(RuntimeShaders.fed(work, jobFile)'), step.index('RuntimeShaders.rerun(work, jobFile, all && '), 'a start that gave nothing new makes no second job')
         self.assertLess(step.index('RuntimeShaders.rerun('), step.index('RuntimeShaders.made(work, rebuilt);'))
@@ -198,7 +198,13 @@ public final class RuntimeShaderMapTest {
         none = step[step.index('made none in two starts'):]
         self.assertTrue(none[none.index('\n'):].lstrip().startswith('return keptPack(r, work, jobFile, pack, runtimeNeed);'), 'two starts without any: what is missing, and that they were cut')
         self.assertIn('The game closes by itself while its shaders are collected', src)
-        self.assertIn('startCut = cut && !startCloses;', src)
+        self.assertIn('startCut = cut && !startCloses && !notOpened;', src, 'one notice for a game that did not open, not two')
+        # 3DECKER-NX: a game that never opened (#7938): the pack is kept, by both kinds of start, and only one that cannot draw without them is refused
+        first = src[src.index('    private File stepFirstCapture('):src.index('    /** (c) the companion')]
+        for s in (step, first):
+            self.assertLess(s.index('RuntimeShaders.inPack(pack) > 0) {'), s.index('if (have == 0 && notOpened) throw new IOException(GAME_NOT_OPENED);'))
+        self.assertIn('if (!start.away()) enough = start.capture(', step, 'nobody came back in the whole wait: not once more')
+        self.assertIn('filesUnread = (notOpened ? ShaderCapture.NOT_OPENED : "") + unread(r, dump);', src)
         self.assertIn('Its start was cut short, so some of its shaders may be missing. Tap Prepare again to make the rest.', src)
         self.assertIn('of its shaders were not found in its game files. If its screen stays black, please send a report.', src)
 

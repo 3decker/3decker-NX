@@ -39,7 +39,7 @@ public class CaptureWaitTest {
     static boolean gameAlive() { return started && !killed && now >= starts && now < ends; }
     static boolean ended(long from) { return started && now >= ends; }   // Android's record of it
     static void endGame() { killed = true; }
-    static final class Log { static void w(String t, String m) { said.add(m); } }
+    static final class Log { static void w(String t, String m) { said.add(m); } static void i(String t, String m) { said.add(m); } }
     static List<String> said = new ArrayList<>();
     static final class Intent {}
     static final class Ctx { void startActivity(Intent i) { started = true; } }
@@ -56,14 +56,20 @@ public class CaptureWaitTest {
         WORDS
     }
     static int inPack(File p) { return 9; }
+    // 3DECKER-NX: the app's screen: in front until leaves, again from back on
+    static long leaves, back; static boolean others; static String told;
+    static boolean inFront() { return now < leaves || now >= back; }
+    static boolean othersWait() { return others; }
+    static boolean notOpened, away;
+    FRONT
     CAPTURED
     CAPTURE
     static String run(long s, long e, long shaders, String why) throws Exception {
         dir = Files.createTempDirectory("cw").toFile(); File work = new File(dir, "work"); dir = new File(work, "glslc_capture");
         now = 1000; starts = now + s; ends = now + e; shaderAt = now + shaders; reason = why; started = killed = false; said.clear();
         for (int i = 0; i < first; i++) { dir.mkdirs(); Files.write(new File(dir, "old" + i + ".glslc").toPath(), new byte[1]); }
-        long t0 = now; String r;
-        try { r = String.valueOf(new CaptureWaitTest().capture("0100", work, new File("g"), new File("p"), enough, settle, (p, d) -> {}, () -> false)); }
+        long t0 = now; String r; told = null;
+        try { r = String.valueOf(new CaptureWaitTest().capture("0100", work, new File("g"), new File("p"), enough, settle, (p, d) -> { if (d.contains("open the app")) told = d; }, () -> false)); }
         catch (IOException x) { r = x.getMessage(); }
         if (started && !killed) throw new AssertionError("the game's process is always ended");
         how = RuntimeShaderMap.Start.read(new File(work, "capture-start.tsv")).end;
@@ -81,7 +87,14 @@ public class CaptureWaitTest {
         is(ShaderCapture.notReady("Missing: Swapchain", false, "x"), "This phone is not ready for the game, so its graphics setup cannot finish. Missing: Swapchain.\nx");
         is(run(100, 850, NEVER, null), "1 s: false");   // a crash as short, without a reason: the end is seen, the caller says that it stopped before it got any
         is(run(5_000, 9_000, NEVER, null), "9 s: false");   // a start that takes its time, then ends
-        is(run(NEVER, NEVER, NEVER, null), "31 s: Finishing graphics setup could not start the game. RETRY");   // no process at all
+        is(run(NEVER, NEVER, NEVER, null), "31 s: false");   // no process at all: the caller keeps the pack (#7938)
+        if (!notOpened || away || told != null) throw new AssertionError("not opened, with the app in front");
+        is(run(100, 850, NEVER, null), "1 s: false"); if (notOpened) throw new AssertionError("a game that opened and ended");
+        // 3DECKER-NX: another app is in front: the start waits for the player, and Android is not asked before
+        back = 601_000; is(run(100, NEVER, 620_000, null), "620 s: true"); if (notOpened || told == null) throw new AssertionError("waited: " + told);
+        back = NEVER; is(run(100, NEVER, 20_000, null), "1800 s: false"); if (!notOpened || !away || started) throw new AssertionError("nobody came");
+        others = true; is(run(100, NEVER, 20_000, null), "120 s: false"); if (!away || started) throw new AssertionError("other games wait"); others = false;
+        back = 0;
         is(run(100, NEVER, NEVER, null), "151 s: false");   // it runs and compiles nothing
         settle = true; enough = 5;
         is(run(100, NEVER, 20_000, null), "50 s: false");   // two of the author's five, then none for 30 s: the start is over
@@ -124,6 +137,7 @@ class ShaderCaptureWait(unittest.TestCase):
         sc = (BUILD / 'ShaderCapture.java').read_text(encoding='utf-8')
         words = cut(sc, '    private static final String NOT_READY', '    static File error(File dir)') + '    static File error(File dir) { return new File(dir, "capture-error.txt"); }\n'
         captured = cut(rs, '    static File captureDir(File work)', '    /**\n     * Captures the game')
+        front = 'static final long AWAY' + cut(rs, '_MS = 30 * 60_000', '   // 3DECKER-NX: waitFront') + '\n' + cut(rs, '    private boolean waitFront(', '    /** The missing count from the job file')
         captured += cut(rs, '    /** 3DECKER-NX: RuntimeShaderMap.Start\'s file */', '    static File captureDir(File work)')
         capture = cut(rs, '    boolean capture(String titleId', '    /** Points the packer').replace('dev.nxnative.android.BuildConfig', 'BC')
         rm = (BUILD / 'RuntimeShaderMap.java').read_text(encoding='utf-8')
@@ -131,7 +145,7 @@ class ShaderCaptureWait(unittest.TestCase):
             + cut(rm, '    static final String CUT = ', '    static final int KEEP = 0')
         with tempfile.TemporaryDirectory(prefix='capture-wait-') as td:
             path = Path(td) / 'CaptureWaitTest.java'
-            path.write_text(HARNESS.replace('MAP\n', waits + '\n').replace('WORDS', words).replace('CAPTURED', captured).replace('CAPTURE\n', capture + '\n'), encoding='utf-8')
+            path.write_text(HARNESS.replace('MAP\n', waits + '\n').replace('FRONT\n', front + '\n').replace('WORDS', words).replace('CAPTURED', captured).replace('CAPTURE\n', capture + '\n'), encoding='utf-8')
             javarun.run(['javac', str(path)], check=True)
             r = javarun.run(['java', f'-Djava.io.tmpdir={td}', '-cp', td, 'CaptureWaitTest'], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
