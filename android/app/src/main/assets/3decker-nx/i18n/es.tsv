@@ -7708,3 +7708,5 @@ The PlayStation 2 emulator stopped (error {}).	El emulador de PlayStation 2 se d
 Sega Saturn games need a file from your own console: its BIOS. If you have it, pick it and the app keeps a copy.	Los juegos de Sega Saturn necesitan un archivo de tu propia consola: su BIOS. Si lo tienes, elígelo y la app guarda una copia.
 This file could not be read as a Sega Saturn game.	Este archivo no se pudo leer como un juego de Sega Saturn.
 The Sega Saturn emulator stopped (error {}).	El emulador de Sega Saturn se detuvo (error {}).
+This is new: we have not tested it on a phone yet.	Es nuevo: todavía no lo hemos probado en un teléfono.
+The libretro core of Xenia Edge	El núcleo libretro de Xenia Edge
