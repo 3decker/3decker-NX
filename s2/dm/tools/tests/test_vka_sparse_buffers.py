@@ -985,6 +985,7 @@ static void check_published(void) {
 _Atomic uintptr_t nvn_vp_lo = UINTPTR_MAX, nvn_vp_hi;
 static void sparse_buffer_place(uint64_t a, uint64_t n, int record) { abort(); }
 """
+        code += function(obj, "static inline uint8_t *nvn_tex_mem(")
         code += nvn[nvn.index("typedef struct { NVNmemoryPool *phys;"):nvn.index("// Samplers: the getters")]
         code += function(nvn, "static struct vpool *vpool_at(")
         code += function(nvn, "uint64_t nvn_sparse_copy(")
