@@ -22,8 +22,34 @@ int a32_host_svc64(uint32_t num, uint64_t *regs) {   // the 64-bit svc handler a
     return 0;
 }
 
+// 3DECKER-NX: the first heap that does not fit: a32_os_heap_short may move the region, once, and only while nothing of it is placed or told
+static int g_asked, g_moves;
+static int mover(a32_os *os, uint32_t want) {
+    g_asked++; if (!g_moves) return 0;
+    uint32_t at = a32_mem_reserve(want, 0x200000); munmap((void *)(uintptr_t)os->heap_lo, os->heap_max); os->heap_lo = at; os->heap_max = want; return 1;
+}
+static uint32_t set_heap(a32_os *os, uint32_t mb, uint32_t *at) {
+    a32_ctx x; memset(&x, 0, sizeof x); x.r[1] = mb << 20; CHECK(a32_os_svc(os, &x, 0x01) == 1, "SetHeapSize served"); *at = x.r[1]; return x.r[0];
+}
+static void test_heap_short(a32_rt *rt) {
+    static a32_os o; a32_ctx x; uint32_t at; a32_os_heap_short = mover;
+    CHECK(!a32_os_init(&o, rt, 64u << 20, 8u << 20, 64u << 20), "init");
+    CHECK(set_heap(&o, 80, &at) == 0xD001 && g_asked == 1 && o.heap_max == 64u << 20, "not moved: refused as before");
+    g_moves = 1; uint32_t was = o.heap_lo;
+    CHECK(set_heap(&o, 80, &at) == 0 && g_asked == 2 && at == o.heap_lo && at != was && o.heap_size == 80u << 20, "moved and served: %#x", at);
+    *(volatile uint32_t *)(uintptr_t)(at + (80u << 20) - 4) = 7;
+    CHECK(set_heap(&o, 96, &at) == 0xD001 && g_asked == 2, "a heap is placed: never asked again");
+    CHECK(!a32_os_init(&o, rt, 64u << 20, 8u << 20, 64u << 20), "init");
+    CHECK(set_heap(&o, 64, &at) == 0 && g_asked == 2, "a heap that fits: never asked");
+    CHECK(!a32_os_init(&o, rt, 64u << 20, 8u << 20, 64u << 20), "init");
+    memset(&x, 0, sizeof x); x.r[1] = 4; x.r[2] = 0xFFFF8001; a32_os_svc(&o, &x, 0x29);
+    CHECK(set_heap(&o, 80, &at) == 0xD001 && g_asked == 2, "the game knows where the region is: it stays");
+    a32_os_heap_short = NULL;
+}
+
 int main(void) {
     static a32_rt rt; static a32_os os; static a32_ctx c;
+    test_heap_short(&rt);
     CHECK(a32_os_init(&os, &rt, 64u << 20, 8u << 20, 64u << 20) == 0, "init");
 
     // GetInfo of a region id comes from the OS layer; a 64-bit value lands in r1:r2

@@ -4,6 +4,7 @@
 >
 > - Only the update 1.0.2 (`v131072`) is accepted.
 > - Its agreement and its save list are pages of the game itself: Android System WebView has to be turned on.
+> - **Memory (2.1.6, not run on a phone):** on a vivo V2361A Android left 194 MB in one piece below 4 GB and the game did not start (report 6221). The app gives back the unused end of Android's region space there, which leaves 1,792 MB ([memory.md](../../../peanuts-docs/reference/memory.md)).
 
 Update 1.0.2 (`v131072`) over the base game (`v0`). Nintendo SDK 9.3.1, 32-bit, Level-5's own engine on NVN. Modules `main`, `sdk` and `subsdk0` (NintendoSDK's movie library).
 
