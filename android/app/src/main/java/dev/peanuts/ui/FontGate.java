@@ -1,7 +1,6 @@
 package dev.peanuts.ui;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 
 import dev.peanuts.PeanutsPrefs;
 import dev.peanuts.build.GameEnv;
