@@ -7850,3 +7850,99 @@ Make a folder named base in {}, move exefs and romfs into it, then Rescan and bu
 {} is not in the library (scan first).	{} n'est pas dans la bibliothèque (lancez d'abord une recherche des jeux).
 {} is built: import a pack on its page, on the Storage tab.	{} est déjà préparé : importez un pack sur sa page, dans l'onglet Stockage.
 Rescan, then import the pack.	Relancez la recherche des jeux, puis importez le pack.
+{} (automatic, before a restore)	{} (automatique, avant une restauration)
+{} (automatic, before the first start of a new build)	{} (automatique, avant le premier démarrage d'une nouvelle préparation)
+{} files, {}	{} fichiers, {}
+{} files, {} (with the device save)	{} fichiers, {} (avec la sauvegarde de l'appareil)
+{} file, {}	{} fichier, {}
+{} file, {}, last saved {}	{} fichier, {}, dernière sauvegarde : {}
+{} files, {}, last saved {}	{} fichiers, {}, dernière sauvegarde : {}
+from {}	de {}
+{}'s save	Sauvegarde de {}
+User {}…	Utilisateur {}…
+{} (before a restore)	{} (avant une restauration)
+{} (newest)	{} (la plus récente)
+{} (before a restore) (newest)	{} (avant une restauration) (la plus récente)
+{}'s current save	Sauvegarde actuelle de {}
+Removed user {}	Utilisateur retiré {}
+{}: a backup or restore of it is working	{} : une copie ou une restauration est en cours
+{}: it is running	{} : il est en cours d'exécution
+{}: only the emulator's device save, or an empty folder	{} : seulement la sauvegarde de l'appareil de l'émulateur, ou un dossier vide
+{}: its Saves tab shows a removed user's save	{} : son onglet Sauvegardes affiche la sauvegarde d'un utilisateur retiré
+{}  ·  current	{}  ·  actuel
+{} users · games start with {}	{} utilisateurs · les jeux démarrent avec {}
+Exporting {}'s pack…	Exportation du paquet de {}…
+Importing {}'s pack…	Importation du paquet de {}…
+{} (recommended)	{} (recommandé)
+{} (default)	{} (par défaut)
+Game default ({})	Par défaut du jeu ({})
+{} axes	{} axes
+{}'s room	Salle de {}
+Couldn't reach {}'s room	Impossible de joindre la salle de {}
+{}, on this Wi-Fi	{}, sur ce Wi-Fi
+{} rooms nearby	{} salles à proximité
+1 room nearby: {}'s room	1 salle à proximité : celle de {}
+{}'s room needs a newer 3decker-NX	La salle de {} demande un 3decker-NX plus récent
+{}'s room runs an older 3decker-NX	La salle de {} utilise un 3decker-NX plus ancien
+{} is not in your games	{} n'est pas dans vos jeux
+{}'s room plays a game you don't have	La salle de {} joue à un jeu que vous n'avez pas
+{}'s room plays version {}	La salle de {} joue à la version {}
+{}'s room plays another version	La salle de {} joue à une autre version
+{}'s room has other mods on	La salle de {} a d'autres mods activés
+{}'s room is full	La salle de {} est pleine
+Build {} first	Préparez d'abord {}
+{} isn't connected yet	{} n'est pas encore connecté
+{}'s flag beside your name	Le drapeau de {} à côté de votre nom
+Version {}, downloading, {}	Version {}, téléchargement, {}
+Version {}, paused at {}	Version {}, en pause à {}
+Version {} is downloaded and ready to install	La version {} est téléchargée et prête à installer
+Version {} is being installed	La version {} est en cours d'installation
+{} versions	{} versions
+{}, ready	{}, prête
+{} games build with one	{} jeux se préparent avec un
+{} games have one	{} jeux en ont un
+{}, tested	{}, testé
+{} tested mods	{} mods testés
+{}. What's new	{}. Nouveautés
+{}, needs a newer version of 3decker-NX	{}, demande une version plus récente de 3decker-NX
+{} game options of its own	{} options propres au jeu
+{} Miis, shared by every user	{} Mii, partagés par tous les utilisateurs
+{} across {} games	{} sur {} jeux
+{} across {} game	{} sur {} jeu
+{}: {} this time	{} : {} cette fois
+{}: {} this time, {} in all	{} : {} cette fois, {} au total
+{} fit this game	{} conviennent à ce jeu
+{} of yours fit	{} des vôtres conviennent
+{} is on the stand	{} est sur le support
+{}, made for {}	{}, fait pour {}
+{} images	{} images
+1 game builds with one	1 jeu se prépare avec un
+1 game has one	1 jeu en a un
+A game option of its own	Une option propre au jeu
+1 Mii, shared by every user	1 Mii, partagé par tous les utilisateurs
+1 room nearby	1 salle à proximité
+Save\n{} file, {}	Sauvegarde\n{} fichier, {}
+Save\n{} files, {}	Sauvegarde\n{} fichiers, {}
+Save\n{} file, {}, last saved {}	Sauvegarde\n{} fichier, {}, dernière sauvegarde : {}
+Save\n{} files, {}, last saved {}	Sauvegarde\n{} fichiers, {}, dernière sauvegarde : {}
+Restore {}'s save of {} from	Restaurer la sauvegarde de {} pour {} depuis
+{} (3D view follows it; HUD and menus keep their 16:9 layout)	{} (la vue 3D le suit ; le HUD et les menus gardent leur disposition 16:9)
+{} (native: cameras and menus laid out for {})	{} (natif : caméras et menus conçus pour {})
+{}, this screen shows up to {} fps	{}, cet écran affiche jusqu'à {} fps
+{} (experimental), this screen shows up to {} fps	{} (expérimental), cet écran affiche jusqu'à {} fps
+{}, unavailable for this game	{}, indisponible pour ce jeu
+{} (experimental), unavailable for this game	{} (expérimental), indisponible pour ce jeu
+{} fps (experimental)	{} fps (expérimental)
+The base game, {}	Le jeu de base, {}
+{}, with the game	{}, avec le jeu
+{}  (the app's gpu_drivers folder)	{}  (dossier gpu_drivers de l'app)
+{} (the game's own)	{} (celle du jeu)
+the game's own	celle du jeu
+the game's own dynamic resolution	la résolution dynamique du jeu
+about {}x{}	environ {}x{}
+dynamic, at least {}	dynamique, au moins {}
+window {} · 3D {}	fenêtre {} · 3D {}
+window {} · 3D about {}	fenêtre {} · 3D environ {}
+window {} · 3D dynamic, at least {}	fenêtre {} · 3D dynamique, au moins {}
+window {} · 3D dynamic, at least about {}	fenêtre {} · 3D dynamique, au moins environ {}
+{}  ·  games start with this user	{}  ·  les jeux démarrent avec cet utilisateur

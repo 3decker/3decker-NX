@@ -7846,3 +7846,99 @@ Make a folder named base in {}, move exefs and romfs into it, then Rescan and bu
 {} is not in the library (scan first).	{} tidak ada di Koleksi (pindai dulu).
 {} is built: import a pack on its page, on the Storage tab.	{} sudah disiapkan: impor paket di halamannya, di tab Penyimpanan.
 Rescan, then import the pack.	Pindai ulang, lalu impor paketnya.
+{} (automatic, before a restore)	{} (otomatis, sebelum pemulihan)
+{} (automatic, before the first start of a new build)	{} (otomatis, sebelum persiapan baru pertama kali dijalankan)
+{} files, {}	{} file, {}
+{} files, {} (with the device save)	{} file, {} (dengan simpanan perangkat)
+{} file, {}	{} file, {}
+{} file, {}, last saved {}	{} file, {}, terakhir disimpan {}
+{} files, {}, last saved {}	{} file, {}, terakhir disimpan {}
+from {}	dari {}
+{}'s save	Simpanan {}
+User {}…	Pengguna {}…
+{} (before a restore)	{} (sebelum pemulihan)
+{} (newest)	{} (terbaru)
+{} (before a restore) (newest)	{} (sebelum pemulihan) (terbaru)
+{}'s current save	Simpanan {} saat ini
+Removed user {}	Pengguna yang dihapus {}
+{}: a backup or restore of it is working	{}: pencadangan atau pemulihannya sedang berjalan
+{}: it is running	{}: sedang berjalan
+{}: only the emulator's device save, or an empty folder	{}: hanya simpanan perangkat dari emulator, atau folder kosong
+{}: its Saves tab shows a removed user's save	{}: tab Simpanan-nya menampilkan simpanan pengguna yang dihapus
+{}  ·  current	{}  ·  saat ini
+{} users · games start with {}	{} pengguna · game dimulai dengan {}
+Exporting {}'s pack…	Mengekspor paket {}…
+Importing {}'s pack…	Mengimpor paket {}…
+{} (recommended)	{} (disarankan)
+{} (default)	{} (bawaan)
+Game default ({})	Bawaan game ({})
+{} axes	{} sumbu
+{}'s room	Ruang {}
+Couldn't reach {}'s room	Ruang {} tidak bisa dijangkau
+{}, on this Wi-Fi	{}, di Wi-Fi ini
+{} rooms nearby	{} ruang di sekitar
+1 room nearby: {}'s room	1 ruang di sekitar: ruang {}
+{}'s room needs a newer 3decker-NX	Ruang {} memerlukan 3decker-NX yang lebih baru
+{}'s room runs an older 3decker-NX	Ruang {} memakai 3decker-NX yang lebih lama
+{} is not in your games	{} tidak ada di game-mu
+{}'s room plays a game you don't have	Ruang {} memainkan game yang tidak kamu punya
+{}'s room plays version {}	Ruang {} memainkan versi {}
+{}'s room plays another version	Ruang {} memainkan versi lain
+{}'s room has other mods on	Ruang {} mengaktifkan mod lain
+{}'s room is full	Ruang {} penuh
+Build {} first	Siapkan {} dulu
+{} isn't connected yet	{} belum terhubung
+{}'s flag beside your name	Bendera {} di samping namamu
+Version {}, downloading, {}	Versi {}, mengunduh, {}
+Version {}, paused at {}	Versi {}, dijeda di {}
+Version {} is downloaded and ready to install	Versi {} sudah diunduh dan siap dipasang
+Version {} is being installed	Versi {} sedang dipasang
+{} versions	{} versi
+{}, ready	{}, siap
+{} games build with one	{} game disiapkan dengan satu
+{} games have one	{} game memilikinya
+{}, tested	{}, sudah diuji
+{} tested mods	{} mod teruji
+{}. What's new	{}. Yang baru
+{}, needs a newer version of 3decker-NX	{}, memerlukan versi 3decker-NX yang lebih baru
+{} game options of its own	{} opsi game tersendiri
+{} Miis, shared by every user	{} Mii, dipakai bersama semua pengguna
+{} across {} games	{} di {} game
+{} across {} game	{} di {} game
+{}: {} this time	{}: {} kali ini
+{}: {} this time, {} in all	{}: {} kali ini, {} total
+{} fit this game	{} cocok untuk game ini
+{} of yours fit	{} milikmu cocok
+{} is on the stand	{} ada di dudukan
+{}, made for {}	{}, dibuat untuk {}
+{} images	{} gambar
+1 game builds with one	1 game disiapkan dengan satu
+1 game has one	1 game memilikinya
+A game option of its own	Satu opsi game tersendiri
+1 Mii, shared by every user	1 Mii, dipakai bersama semua pengguna
+1 room nearby	1 ruang di sekitar
+Save\n{} file, {}	Simpanan\n{} file, {}
+Save\n{} files, {}	Simpanan\n{} file, {}
+Save\n{} file, {}, last saved {}	Simpanan\n{} file, {}, terakhir disimpan {}
+Save\n{} files, {}, last saved {}	Simpanan\n{} file, {}, terakhir disimpan {}
+Restore {}'s save of {} from	Pulihkan simpanan {} untuk {} dari
+{} (3D view follows it; HUD and menus keep their 16:9 layout)	{} (tampilan 3D mengikutinya; HUD dan menu tetap dengan tata letak 16:9)
+{} (native: cameras and menus laid out for {})	{} (asli: kamera dan menu ditata untuk {})
+{}, this screen shows up to {} fps	{}, layar ini menampilkan hingga {} fps
+{} (experimental), this screen shows up to {} fps	{} (eksperimental), layar ini menampilkan hingga {} fps
+{}, unavailable for this game	{}, tidak tersedia untuk game ini
+{} (experimental), unavailable for this game	{} (eksperimental), tidak tersedia untuk game ini
+{} fps (experimental)	{} fps (eksperimental)
+The base game, {}	Game dasar, {}
+{}, with the game	{}, bersama game-nya
+{}  (the app's gpu_drivers folder)	{}  (folder gpu_drivers milik aplikasi)
+{} (the game's own)	{} (bawaan game)
+the game's own	bawaan game
+the game's own dynamic resolution	resolusi dinamis bawaan game
+about {}x{}	sekitar {}x{}
+dynamic, at least {}	dinamis, minimal {}
+window {} · 3D {}	jendela {} · 3D {}
+window {} · 3D about {}	jendela {} · 3D sekitar {}
+window {} · 3D dynamic, at least {}	jendela {} · 3D dinamis, minimal {}
+window {} · 3D dynamic, at least about {}	jendela {} · 3D dinamis, minimal sekitar {}
+{}  ·  games start with this user	{}  ·  game dimulai dengan pengguna ini

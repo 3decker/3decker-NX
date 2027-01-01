@@ -56,6 +56,7 @@ public final class LangTextJvmTest {
             if (Lang.text("Handheld turns off this game's motion moves.", m) == null) throw new AssertionError(a[i] + ": the console mode's note");
             library(a[i], m);
             dates(a[i], m);
+            lists(a[i], m);
             prepare(a[i], m);
             for (String n : names) {   // a name fits as before
                 String e = Lang.text("Preparing " + n, m);
@@ -97,6 +98,23 @@ public final class LangTextJvmTest {
         }
         for (String x : new String[] {"40 Dec", "28 Dec Night", "Track 12 May", "12 Marching"}) eq(Lang.when(x, m), null);
         Lang.dates = "";
+    }
+
+    /** The lists the player picks from: their lines are joined from pieces (a backup's date, why it was made, its files, its folder), and no English word stays in them */
+    private static void lists(String file, Map<String, String> m) {
+        Pattern left = Pattern.compile("\\b(?:automatic|before|restore|start|new|build|files?,|with|the|device|save|saves? |from|last|saved|newest|unavailable|screen|shows|window|about|least|own)\\b(?!/)");
+        for (String s : new String[] {
+                "2026-12-31 20:15:09 (automatic, before a restore)\n2 files, 6.1 MB\nfrom saves/0100F2200C984000",
+                "Ana's save\n2026-12-31 20:15:09 (automatic, before the first start of a new build)\n12 files, 1.4 MB (with the device save)\nfrom saves/0100F2200C984000",
+                "User 12AB34CD\u2026\n1 file, 6.1 MB, last saved 2026-12-30 10:11", "Save\n3 files, 6.1 MB, last saved 2026-12-30 10:11", "Save\n1 file, 812 KB",
+                "2026-12-16 16:32 (before a restore) (newest)", "2026-12-16 16:32 (newest)", "90 fps (experimental), this screen shows up to 60 fps", "45 fps, unavailable for this game",
+                "Ultra (recommended)\nwindow 1920x1080 \u00b7 3D dynamic, at least about 960x540", "Ultra (the game's own)\nwindow the game's own \u00b7 3D the game's own dynamic resolution"}) {
+            String e = Lang.text(s, m);
+            if (e == null) throw new AssertionError(file + ": in English: " + s);
+            java.util.regex.Matcher w = left.matcher(file.endsWith("id.tsv") ? e.replace(" file,", "") : e);   // Indonesian says "file" too
+            if (w.find()) throw new AssertionError(file + ": \"" + w.group() + "\" left in: " + e);
+            if (e.split("\n").length != s.split("\n").length || s.contains("0100") && !e.contains("saves/0100F2200C984000") || s.contains("Ana") && !e.contains("Ana")) throw new AssertionError(file + ": " + e);
+        }
     }
 
     /** What GameSheet and Folders fill themselves (Lang.format): a row for each sentence, in every language */

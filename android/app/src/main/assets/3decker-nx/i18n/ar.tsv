@@ -7847,3 +7847,99 @@ Make a folder named base in {}, move exefs and romfs into it, then Rescan and bu
 {} is not in the library (scan first).	{} غير موجودة في المكتبة (ابحث عن الألعاب أولًا).
 {} is built: import a pack on its page, on the Storage tab.	{} جاهزة بالفعل: استورد حزمة من صفحتها، في تبويب التخزين.
 Rescan, then import the pack.	أعد البحث عن الألعاب، ثم استورد الحزمة.
+{} (automatic, before a restore)	{} (تلقائية، قبل استعادة)
+{} (automatic, before the first start of a new build)	{} (تلقائية، قبل أول تشغيل لتجهيز جديد)
+{} files, {}	{} ملف، {}
+{} files, {} (with the device save)	{} ملف، {} (مع حفظ الجهاز)
+{} file, {}	{} ملف، {}
+{} file, {}, last saved {}	{} ملف، {}، آخر حفظ: {}
+{} files, {}, last saved {}	{} ملف، {}، آخر حفظ: {}
+from {}	من {}
+{}'s save	حفظ {}
+User {}…	المستخدم {}…
+{} (before a restore)	{} (قبل استعادة)
+{} (newest)	{} (الأحدث)
+{} (before a restore) (newest)	{} (قبل استعادة) (الأحدث)
+{}'s current save	حفظ {} الحالي
+Removed user {}	مستخدم أُزيل {}
+{}: a backup or restore of it is working	{}: يجري نسخه احتياطيًا أو استعادته
+{}: it is running	{}: قيد التشغيل
+{}: only the emulator's device save, or an empty folder	{}: حفظ جهاز المحاكي فقط، أو مجلد فارغ
+{}: its Saves tab shows a removed user's save	{}: يعرض تبويب الحفظ حفظ مستخدم أُزيل
+{}  ·  current	{}  ·  الحالي
+{} users · games start with {}	عدد المستخدمين: {} · تبدأ الألعاب بالمستخدم {}
+Exporting {}'s pack…	جارٍ تصدير حزمة {}…
+Importing {}'s pack…	جارٍ استيراد حزمة {}…
+{} (recommended)	{} (موصى به)
+{} (default)	{} (افتراضي)
+Game default ({})	افتراضي اللعبة ({})
+{} axes	عدد المحاور: {}
+{}'s room	غرفة {}
+Couldn't reach {}'s room	تعذّر الوصول إلى غرفة {}
+{}, on this Wi-Fi	{}، على شبكة Wi-Fi هذه
+{} rooms nearby	غرف قريبة: {}
+1 room nearby: {}'s room	غرفة قريبة واحدة: غرفة {}
+{}'s room needs a newer 3decker-NX	غرفة {} تحتاج إلى إصدار أحدث من 3decker-NX
+{}'s room runs an older 3decker-NX	غرفة {} تستخدم إصدارًا أقدم من 3decker-NX
+{} is not in your games	{} ليست ضمن ألعابك
+{}'s room plays a game you don't have	غرفة {} تلعب لعبة ليست لديك
+{}'s room plays version {}	غرفة {} تلعب الإصدار {}
+{}'s room plays another version	غرفة {} تلعب إصدارًا آخر
+{}'s room has other mods on	غرفة {} تُشغّل تعديلات أخرى
+{}'s room is full	غرفة {} ممتلئة
+Build {} first	جهّز {} أولًا
+{} isn't connected yet	{} غير متصل بعد
+{}'s flag beside your name	علم {} بجانب اسمك
+Version {}, downloading, {}	الإصدار {}، جارٍ التنزيل، {}
+Version {}, paused at {}	الإصدار {}، متوقف مؤقتًا عند {}
+Version {} is downloaded and ready to install	تم تنزيل الإصدار {} وهو جاهز للتثبيت
+Version {} is being installed	يجري تثبيت الإصدار {}
+{} versions	عدد الإصدارات: {}
+{}, ready	{}، جاهز
+{} games build with one	ألعاب تُجهَّز بملف كهذا: {}
+{} games have one	ألعاب لديها حزمة كهذه: {}
+{}, tested	{}، مُختبَر
+{} tested mods	تعديلات مختبَرة: {}
+{}. What's new	{}. ما الجديد
+{}, needs a newer version of 3decker-NX	{}، يحتاج إلى إصدار أحدث من 3decker-NX
+{} game options of its own	خيارات خاصة باللعبة: {}
+{} Miis, shared by every user	عدد شخصيات Mii: {}، مشتركة بين كل المستخدمين
+{} across {} games	{} في {} من الألعاب
+{} across {} game	{} في {} من الألعاب
+{}: {} this time	{}: {} هذه المرة
+{}: {} this time, {} in all	{}: {} هذه المرة، {} إجمالًا
+{} fit this game	المناسب لهذه اللعبة: {}
+{} of yours fit	المناسب مما لديك: {}
+{} is on the stand	{} على الحامل
+{}, made for {}	{}، مصنوع من أجل {}
+{} images	عدد الصور: {}
+1 game builds with one	لعبة واحدة تُجهَّز بملف كهذا
+1 game has one	لعبة واحدة لديها حزمة كهذه
+A game option of its own	خيار خاص باللعبة
+1 Mii, shared by every user	شخصية Mii واحدة، مشتركة بين كل المستخدمين
+1 room nearby	غرفة قريبة واحدة
+Save\n{} file, {}	الحفظ\n{} ملف، {}
+Save\n{} files, {}	الحفظ\n{} ملف، {}
+Save\n{} file, {}, last saved {}	الحفظ\n{} ملف، {}، آخر حفظ: {}
+Save\n{} files, {}, last saved {}	الحفظ\n{} ملف، {}، آخر حفظ: {}
+Restore {}'s save of {} from	استعادة حفظ {} في {} من
+{} (3D view follows it; HUD and menus keep their 16:9 layout)	{} (يتبعها العرض ثلاثي الأبعاد؛ وتحتفظ الواجهة والقوائم بتخطيط 16:9)
+{} (native: cameras and menus laid out for {})	{} (أصلي: الكاميرات والقوائم مهيأة لـ {})
+{}, this screen shows up to {} fps	{}، تعرض هذه الشاشة حتى {} fps
+{} (experimental), this screen shows up to {} fps	{} (تجريبي)، تعرض هذه الشاشة حتى {} fps
+{}, unavailable for this game	{}، غير متاح لهذه اللعبة
+{} (experimental), unavailable for this game	{} (تجريبي)، غير متاح لهذه اللعبة
+{} fps (experimental)	{} fps (تجريبي)
+The base game, {}	اللعبة الأساسية، {}
+{}, with the game	{}، مع اللعبة
+{}  (the app's gpu_drivers folder)	{}  (مجلد gpu_drivers الخاص بالتطبيق)
+{} (the game's own)	{} (الخاصة باللعبة)
+the game's own	الخاصة باللعبة
+the game's own dynamic resolution	دقة اللعبة الديناميكية
+about {}x{}	نحو {}x{}
+dynamic, at least {}	ديناميكية، {} على الأقل
+window {} · 3D {}	النافذة {} · 3D {}
+window {} · 3D about {}	النافذة {} · 3D نحو {}
+window {} · 3D dynamic, at least {}	النافذة {} · 3D ديناميكية، {} على الأقل
+window {} · 3D dynamic, at least about {}	النافذة {} · 3D ديناميكية، نحو {} على الأقل
+{}  ·  games start with this user	{}  ·  تبدأ الألعاب بهذا المستخدم

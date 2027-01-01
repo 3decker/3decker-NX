@@ -7850,3 +7850,99 @@ Make a folder named base in {}, move exefs and romfs into it, then Rescan and bu
 {} is not in the library (scan first).	ไม่มี {} ในคลังเกม (สแกนก่อน)
 {} is built: import a pack on its page, on the Storage tab.	{} เตรียมไว้แล้ว: นำเข้าแพ็กได้ในหน้าของเกม ที่แท็บพื้นที่เก็บข้อมูล
 Rescan, then import the pack.	สแกนใหม่ แล้วนำเข้าแพ็ก
+{} (automatic, before a restore)	{} (อัตโนมัติ ก่อนการกู้คืน)
+{} (automatic, before the first start of a new build)	{} (อัตโนมัติ ก่อนเริ่มเกมครั้งแรกจากการเตรียมใหม่)
+{} files, {}	{} ไฟล์, {}
+{} files, {} (with the device save)	{} ไฟล์, {} (พร้อมเซฟเครื่อง)
+{} file, {}	{} ไฟล์, {}
+{} file, {}, last saved {}	{} ไฟล์, {}, บันทึกล่าสุด {}
+{} files, {}, last saved {}	{} ไฟล์, {}, บันทึกล่าสุด {}
+from {}	จาก {}
+{}'s save	เซฟของ {}
+User {}…	ผู้ใช้ {}…
+{} (before a restore)	{} (ก่อนการกู้คืน)
+{} (newest)	{} (ล่าสุด)
+{} (before a restore) (newest)	{} (ก่อนการกู้คืน) (ล่าสุด)
+{}'s current save	เซฟปัจจุบันของ {}
+Removed user {}	ผู้ใช้ที่ถูกลบ {}
+{}: a backup or restore of it is working	{}: กำลังสำรองหรือกู้คืนอยู่
+{}: it is running	{}: กำลังเปิดอยู่
+{}: only the emulator's device save, or an empty folder	{}: มีแค่เซฟของเครื่องจากอีมูเลเตอร์ หรือเป็นโฟลเดอร์ว่าง
+{}: its Saves tab shows a removed user's save	{}: แท็บเซฟกำลังแสดงเซฟของผู้ใช้ที่ถูกลบ
+{}  ·  current	{}  ·  ปัจจุบัน
+{} users · games start with {}	ผู้ใช้ {} คน · เกมเริ่มด้วย {}
+Exporting {}'s pack…	กำลังส่งออกแพ็กของ {}…
+Importing {}'s pack…	กำลังนำเข้าแพ็กของ {}…
+{} (recommended)	{} (แนะนำ)
+{} (default)	{} (ค่าเริ่มต้น)
+Game default ({})	ค่าเริ่มต้นของเกม ({})
+{} axes	{} แกน
+{}'s room	ห้องของ {}
+Couldn't reach {}'s room	เข้าถึงห้องของ {} ไม่ได้
+{}, on this Wi-Fi	{} บน Wi-Fi นี้
+{} rooms nearby	มีห้องใกล้ๆ {} ห้อง
+1 room nearby: {}'s room	มีห้องใกล้ๆ 1 ห้อง: ห้องของ {}
+{}'s room needs a newer 3decker-NX	ห้องของ {} ต้องใช้ 3decker-NX ที่ใหม่กว่า
+{}'s room runs an older 3decker-NX	ห้องของ {} ใช้ 3decker-NX ที่เก่ากว่า
+{} is not in your games	ไม่มี {} ในเกมของคุณ
+{}'s room plays a game you don't have	ห้องของ {} เล่นเกมที่คุณไม่มี
+{}'s room plays version {}	ห้องของ {} เล่นเวอร์ชัน {}
+{}'s room plays another version	ห้องของ {} เล่นคนละเวอร์ชัน
+{}'s room has other mods on	ห้องของ {} เปิดม็อดคนละชุด
+{}'s room is full	ห้องของ {} เต็มแล้ว
+Build {} first	เตรียม {} ก่อน
+{} isn't connected yet	{} ยังไม่ได้เชื่อมต่อ
+{}'s flag beside your name	ธง {} ข้างชื่อของคุณ
+Version {}, downloading, {}	เวอร์ชัน {} กำลังดาวน์โหลด {}
+Version {}, paused at {}	เวอร์ชัน {} หยุดชั่วคราวที่ {}
+Version {} is downloaded and ready to install	ดาวน์โหลดเวอร์ชัน {} แล้ว พร้อมติดตั้ง
+Version {} is being installed	กำลังติดตั้งเวอร์ชัน {}
+{} versions	{} เวอร์ชัน
+{}, ready	{} พร้อมแล้ว
+{} games build with one	{} เกมเตรียมด้วยชุดนี้
+{} games have one	{} เกมมี
+{}, tested	{} ทดสอบแล้ว
+{} tested mods	ม็อดที่ทดสอบแล้ว {} รายการ
+{}. What's new	{} มีอะไรใหม่
+{}, needs a newer version of 3decker-NX	{} ต้องใช้ 3decker-NX เวอร์ชันใหม่กว่า
+{} game options of its own	ตัวเลือกเฉพาะของเกม {} รายการ
+{} Miis, shared by every user	Mii {} ตัว ใช้ร่วมกันทุกผู้ใช้
+{} across {} games	{} ใน {} เกม
+{} across {} game	{} ใน {} เกม
+{}: {} this time	{}: ครั้งนี้ {}
+{}: {} this time, {} in all	{}: ครั้งนี้ {} รวมทั้งหมด {}
+{} fit this game	ใช้กับเกมนี้ได้ {} ตัว
+{} of yours fit	ของคุณใช้ได้ {} ตัว
+{} is on the stand	{} อยู่บนแท่น
+{}, made for {}	{} ทำมาสำหรับ {}
+{} images	{} ภาพ
+1 game builds with one	1 เกมเตรียมด้วยชุดนี้
+1 game has one	1 เกมมี
+A game option of its own	ตัวเลือกเฉพาะของเกม 1 รายการ
+1 Mii, shared by every user	Mii 1 ตัว ใช้ร่วมกันทุกผู้ใช้
+1 room nearby	มีห้องใกล้ๆ 1 ห้อง
+Save\n{} file, {}	เซฟ\n{} ไฟล์, {}
+Save\n{} files, {}	เซฟ\n{} ไฟล์, {}
+Save\n{} file, {}, last saved {}	เซฟ\n{} ไฟล์, {}, บันทึกล่าสุด {}
+Save\n{} files, {}, last saved {}	เซฟ\n{} ไฟล์, {}, บันทึกล่าสุด {}
+Restore {}'s save of {} from	กู้คืนเซฟของ {} ใน {} จาก
+{} (3D view follows it; HUD and menus keep their 16:9 layout)	{} (ภาพ 3D ปรับตาม ส่วน HUD และเมนูคงเลย์เอาต์ 16:9)
+{} (native: cameras and menus laid out for {})	{} (เนทีฟ: กล้องและเมนูจัดวางสำหรับ {})
+{}, this screen shows up to {} fps	{} หน้าจอนี้แสดงได้สูงสุด {} fps
+{} (experimental), this screen shows up to {} fps	{} (ทดลอง) หน้าจอนี้แสดงได้สูงสุด {} fps
+{}, unavailable for this game	{} ใช้กับเกมนี้ไม่ได้
+{} (experimental), unavailable for this game	{} (ทดลอง) ใช้กับเกมนี้ไม่ได้
+{} fps (experimental)	{} fps (ทดลอง)
+The base game, {}	ตัวเกมหลัก {}
+{}, with the game	{} มากับเกม
+{}  (the app's gpu_drivers folder)	{}  (โฟลเดอร์ gpu_drivers ของแอป)
+{} (the game's own)	{} (ของเกมเอง)
+the game's own	ของเกมเอง
+the game's own dynamic resolution	ความละเอียดแบบไดนามิกของเกมเอง
+about {}x{}	ประมาณ {}x{}
+dynamic, at least {}	ไดนามิก อย่างน้อย {}
+window {} · 3D {}	หน้าต่าง {} · 3D {}
+window {} · 3D about {}	หน้าต่าง {} · 3D ประมาณ {}
+window {} · 3D dynamic, at least {}	หน้าต่าง {} · 3D ไดนามิก อย่างน้อย {}
+window {} · 3D dynamic, at least about {}	หน้าต่าง {} · 3D ไดนามิก อย่างน้อยประมาณ {}
+{}  ·  games start with this user	{}  ·  เกมเริ่มด้วยผู้ใช้นี้

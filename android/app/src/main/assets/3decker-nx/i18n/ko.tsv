@@ -7850,3 +7850,99 @@ Make a folder named base in {}, move exefs and romfs into it, then Rescan and bu
 {} is not in the library (scan first).	{}은(는) 라이브러리에 없어요(먼저 검색하세요).
 {} is built: import a pack on its page, on the Storage tab.	{}은(는) 이미 준비되었어요. 게임 페이지의 저장 공간 탭에서 팩을 가져오세요.
 Rescan, then import the pack.	다시 검색한 다음 팩을 가져오세요.
+{} (automatic, before a restore)	{} (자동, 복원 전)
+{} (automatic, before the first start of a new build)	{} (자동, 새 준비의 첫 실행 전)
+{} files, {}	파일 {}개, {}
+{} files, {} (with the device save)	파일 {}개, {} (기기 세이브 포함)
+{} file, {}	파일 {}개, {}
+{} file, {}, last saved {}	파일 {}개, {}, 마지막 저장: {}
+{} files, {}, last saved {}	파일 {}개, {}, 마지막 저장: {}
+from {}	위치: {}
+{}'s save	{}의 세이브
+User {}…	사용자 {}…
+{} (before a restore)	{} (복원 전)
+{} (newest)	{} (가장 최근)
+{} (before a restore) (newest)	{} (복원 전) (가장 최근)
+{}'s current save	{}의 현재 세이브
+Removed user {}	삭제된 사용자 {}
+{}: a backup or restore of it is working	{}: 백업이나 복원이 진행 중이에요
+{}: it is running	{}: 실행 중이에요
+{}: only the emulator's device save, or an empty folder	{}: 에뮬레이터의 기기 세이브만 있거나 빈 폴더예요
+{}: its Saves tab shows a removed user's save	{}: 세이브 탭에 삭제된 사용자의 세이브가 표시되고 있어요
+{}  ·  current	{}  ·  현재
+{} users · games start with {}	사용자 {}명 · 게임 시작 사용자: {}
+Exporting {}'s pack…	{}의 팩을 내보내는 중…
+Importing {}'s pack…	{}의 팩을 가져오는 중…
+{} (recommended)	{} (권장)
+{} (default)	{} (기본값)
+Game default ({})	게임 기본값 ({})
+{} axes	축 {}개
+{}'s room	{}의 방
+Couldn't reach {}'s room	{}의 방에 연결할 수 없어요
+{}, on this Wi-Fi	{}, 이 Wi-Fi에서
+{} rooms nearby	근처에 방 {}개
+1 room nearby: {}'s room	근처에 방 1개: {}의 방
+{}'s room needs a newer 3decker-NX	{}의 방에는 더 새로운 3decker-NX가 필요해요
+{}'s room runs an older 3decker-NX	{}의 방은 이전 버전의 3decker-NX를 써요
+{} is not in your games	내 게임에 없음: {}
+{}'s room plays a game you don't have	{}의 방에서는 나에게 없는 게임을 하고 있어요
+{}'s room plays version {}	{}의 방 게임 버전: {}
+{}'s room plays another version	{}의 방은 다른 버전을 플레이해요
+{}'s room has other mods on	{}의 방에는 다른 MOD가 켜져 있어요
+{}'s room is full	{}의 방이 가득 찼어요
+Build {} first	먼저 준비할 게임: {}
+{} isn't connected yet	아직 연결되지 않음: {}
+{}'s flag beside your name	이름 옆에 {} 국기
+Version {}, downloading, {}	버전 {}, 다운로드 중, {}
+Version {}, paused at {}	버전 {}, 일시정지됨: {}
+Version {} is downloaded and ready to install	버전 {} 다운로드가 끝나 설치할 수 있어요
+Version {} is being installed	버전 {} 설치 중이에요
+{} versions	버전 {}개
+{}, ready	{}, 준비됨
+{} games build with one	게임 {}개가 이것으로 준비돼요
+{} games have one	게임 {}개에 있어요
+{}, tested	{}, 테스트됨
+{} tested mods	테스트된 MOD {}개
+{}. What's new	{}. 새로운 기능
+{}, needs a newer version of 3decker-NX	{}, 더 새로운 버전의 3decker-NX가 필요해요
+{} game options of its own	이 게임만의 옵션 {}개
+{} Miis, shared by every user	Mii {}개, 모든 사용자가 함께 써요
+{} across {} games	{}, 게임 {}개
+{} across {} game	{}, 게임 {}개
+{}: {} this time	{}: 이번에 {}
+{}: {} this time, {} in all	{}: 이번에 {}, 총 {}
+{} fit this game	이 게임에 맞는 것 {}개
+{} of yours fit	내 것 중 {}개가 맞아요
+{} is on the stand	받침대 위: {}
+{}, made for {}	{}, 대상: {}
+{} images	이미지 {}개
+1 game builds with one	게임 1개가 이것으로 준비돼요
+1 game has one	게임 1개에 있어요
+A game option of its own	이 게임만의 옵션 1개
+1 Mii, shared by every user	Mii 1개, 모든 사용자가 함께 써요
+1 room nearby	근처에 방 1개
+Save\n{} file, {}	세이브\n파일 {}개, {}
+Save\n{} files, {}	세이브\n파일 {}개, {}
+Save\n{} file, {}, last saved {}	세이브\n파일 {}개, {}, 마지막 저장: {}
+Save\n{} files, {}, last saved {}	세이브\n파일 {}개, {}, 마지막 저장: {}
+Restore {}'s save of {} from	{}의 {} 세이브를 복원할 백업:
+{} (3D view follows it; HUD and menus keep their 16:9 layout)	{}(3D 화면은 이 비율을 따르고, HUD와 메뉴는 16:9 배치를 유지해요)
+{} (native: cameras and menus laid out for {})	{}(네이티브: 카메라와 메뉴가 {}에 맞춰져 있어요)
+{}, this screen shows up to {} fps	{}, 이 화면은 최대 {} fps까지 표시해요
+{} (experimental), this screen shows up to {} fps	{}(실험적), 이 화면은 최대 {} fps까지 표시해요
+{}, unavailable for this game	{}, 이 게임에서는 쓸 수 없어요
+{} (experimental), unavailable for this game	{}(실험적), 이 게임에서는 쓸 수 없어요
+{} fps (experimental)	{} fps(실험적)
+The base game, {}	기본 게임, {}
+{}, with the game	{}, 게임과 함께 있음
+{}  (the app's gpu_drivers folder)	{}  (앱의 gpu_drivers 폴더)
+{} (the game's own)	{}(게임 자체 설정)
+the game's own	게임 자체 설정
+the game's own dynamic resolution	게임 자체 동적 해상도
+about {}x{}	약 {}x{}
+dynamic, at least {}	동적, 최소 {}
+window {} · 3D {}	창 {} · 3D {}
+window {} · 3D about {}	창 {} · 3D 약 {}
+window {} · 3D dynamic, at least {}	창 {} · 3D 동적, 최소 {}
+window {} · 3D dynamic, at least about {}	창 {} · 3D 동적, 최소 약 {}
+{}  ·  games start with this user	{}  ·  게임을 이 사용자로 시작해요

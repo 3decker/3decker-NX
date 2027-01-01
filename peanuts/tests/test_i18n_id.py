@@ -15,6 +15,7 @@ MARKS = re.compile(r'%(?:\d\$)?[sdf]|%%|</?[a-zA-Z][^>]*>|\{[a-z]+\}|\{\}')
 
 # Rows that read the same in Indonesian: names (consoles, drivers, themes, game items) and words players use as they are
 SAME = {
+    '{} file, {}',
     'Mesa PanVK (zenithblue)', 'PanVK (FristOneRR)', 'PanVK for Mali (JimVulkan)', 'Turnip Gen8 (StevenMXZ)', 'Update {}.', 'Turnip Gen8 V41 (StevenMXZ)',
     '0.5x (default)', '0.75x (default)', '1 amiibo', '1 game', '1% low', '1.25x (default)', '1.5x (default)', '1x (default)', '2x (default)', '3DNX1.…',
     '? Block', 'Banana', 'Banner', 'Bat', 'Beta', 'Bob-omb', 'Brick', 'Build kit', 'Bullet Bill', 'CRT', 'Capture', 'Cheat', 'Chip', 'Chip ▲{}°', 'Coin Shell', 'Companion',
