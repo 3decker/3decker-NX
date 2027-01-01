@@ -79,6 +79,12 @@ final class Small {
         return null;
     }
 
+    /** The console's row also when this app or this phone does not have it: its symbol and color on the page that offers it (ConsolesPage) */
+    static Console row(String key) {
+        for (Console k : new Console[] {Ps2.ROW, X360.ROW, Saturn.ROW}) if (k.key.equals(key)) return k;
+        return of(key);
+    }
+
     /** By its own folder's name in the app's games folder (OwnFolder) */
     static Console byFolder(String name) {
         for (Console k : all()) if (k.word.equals(name)) return k;

@@ -106,13 +106,26 @@ final class UpdateSaves {
         return l.size() <= keep ? new ArrayList<>() : new ArrayList<>(l.subList(keep, l.size()));
     }
 
-    /** The same, and those with which the kept ones pass all bytes together; never the newest */
+    /**
+     * The same, and those with which the kept ones pass all bytes together; never the newest. Choosing consoles makes a copy at every change: when the kept ones are all of one version,
+     * the last of them gives its place to the newest from before that version
+     */
     static List<File> extra(File dir, int keep, long all) {
         List<File> l = list(dir);
         int n = 0;
-        for (long sum = 0; n < l.size() && n < keep && ((sum += l.get(n).length()) <= all || n == 0); ) n++;
-        return new ArrayList<>(l.subList(n, l.size()));
+        long sum = 0;
+        while (n < l.size() && n < keep && (sum + l.get(n).length() <= all || n == 0)) sum += l.get(n++).length();
+        List<File> out = new ArrayList<>(l.subList(n, l.size()));
+        if (n < 2) return out;
+        for (File f : l.subList(0, n)) if (!version(f).equals(version(l.get(0)))) return out;
+        for (File f : l.subList(n, l.size())) if (!version(f).equals(version(l.get(0)))) {
+            if (sum - l.get(n - 1).length() + f.length() <= all) { out.remove(f); out.add(0, l.get(n - 1)); }
+            break;
+        }
+        return out;
     }
+
+    private static String version(File f) { String n = f.getName(); return n.substring(PREFIX.length(), n.length() - ZIP.length() - 16); }
 
     // A save's working folders, beside it: what a game or a restore works in, or a whole version of the save that is no longer the save (.new stays there while a Switch 2 game runs)
     private static final Pattern WORKING = Pattern.compile("([0-9A-Fa-f]{16}[^.]*)\\.(?:(work|new|re|restore)(?:\\..*)?|stale-\\d+)");

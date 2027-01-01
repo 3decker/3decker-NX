@@ -463,8 +463,10 @@ public final class HomeFront {
 
     /** Home's + adds to the console it shows: its games folders, or its own page, which has the button for its files; false: Switch 1's (All: too, it knows a Switch 2 file) */
     boolean add() {
-        if (AllGamesActivity.SWITCH.equals(chosen) || ALL.equals(chosen)) return false;
-        if (AllGamesActivity.folders(chosen)) AllGamesActivity.openFolders(a, chosen); else open(chosen);
+        String k = chosen;
+        if (ALL.equals(k) && !Pieces.switch1()) for (String c : HiddenConsoles.present(a)) if (!HiddenConsoles.hidden(a, c)) { k = c; break; }   // without Switch 1, the first console there is
+        if (AllGamesActivity.SWITCH.equals(k) || ALL.equals(k)) return false;
+        if (AllGamesActivity.folders(k)) AllGamesActivity.openFolders(a, k); else open(k);
         return true;
     }
 
@@ -862,7 +864,7 @@ public final class HomeFront {
             case OtherGames.PS1: return 0xFF8C9BB5;
             case OtherGames.PSP: return 0xFF5FB3A8;
             case OtherGames.DC: return 0xFFF08A3C;
-            default: return Small.of(k) != null ? Small.of(k).color : 0xFF5AD18A;   // 3DECKER-NX: android/smalllib
+            default: return Small.row(k) != null ? Small.row(k).color : 0xFF5AD18A;   // 3DECKER-NX: android/smalllib
         }
     }
 
@@ -882,7 +884,7 @@ public final class HomeFront {
             case OtherGames.PS1: return R.drawable.ic_ps1;
             case OtherGames.PSP: return R.drawable.ic_psp;
             case OtherGames.DC: return R.drawable.ic_dc;
-            default: return Small.of(k) != null ? Small.of(k).icon : R.drawable.ic_all_consoles;
+            default: return Small.row(k) != null ? Small.row(k).icon : R.drawable.ic_all_consoles;
         }
     }
 

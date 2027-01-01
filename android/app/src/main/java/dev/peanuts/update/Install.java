@@ -126,6 +126,8 @@ public final class Install {
         sp.setAppPackageName(app.getPackageName());
         long size = 0;
         for (Part p : parts) size += p.file.length();
+        long need = size + ApkDownload.MARGIN, free = app.getCacheDir().getUsableSpace();
+        if (free < need) throw Problem.space(need, free);   // asked first: with less, Android empties the caches, the download among them, and gives no reason
         sp.setSize(size);
         sp.setInstallReason(PackageManager.INSTALL_REASON_USER);
         if (Build.VERSION.SDK_INT >= 31) sp.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_REQUIRED);   // 3DECKER-NX: Android 12+; before it Android always asks
