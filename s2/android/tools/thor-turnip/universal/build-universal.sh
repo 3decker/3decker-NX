@@ -47,6 +47,7 @@ echo "patch pcache-ref"; git -C "$src" apply "$ours/pcache-ref.patch"   # loadin
 echo "patch ir3-brev"; git -C "$src" apply "$ours/ir3-brev.patch"   # IR3_SHADER_DEBUG=brev: hand-written bit reversals as one instruction; off unless asked, and hashed with the flag: not in the build id
 echo "patch anon-pages"; git -C "$src" apply "$ours/anon-pages.patch"   # image memory of the app's own pages, where the app asks (DM_VK_IMG_ANON): not in the build id
 echo "patch spill-memory"; git -C "$src" apply "$ours/spill-memory.patch"   # the register allocator's tables in far less memory (same code out): not in the build id
+echo "patch ir3-unroll2"; git -C "$src" apply "$ours/ir3-unroll2.patch"   # IR3_SHADER_DEBUG=unroll2: counted loops unrolled by two; off unless asked, and hashed with the flag: not in the build id
 echo "patch shader-memory"; git -C "$src" apply "$ours/shader-memory.patch"   # one copy of each shader's code in place of two: not in the build id
 echo "patch compute-state"; git -C "$src" apply "$ours/compute-state.patch"   # a compute program already bound is not emitted again: not in the build id
 for p in pcache-used-only cs-trim sysmem-binning query-waits a8xx/indexed-draw indirect-draw-id a7xx/ldc-k-sync; do

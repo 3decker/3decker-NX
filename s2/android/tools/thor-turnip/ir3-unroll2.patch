@@ -1,0 +1,509 @@
+diff --git a/src/freedreno/ir3/ir3_compiler.c b/src/freedreno/ir3/ir3_compiler.c
+index 54b9ba73..2db51f8c 100644
+--- a/src/freedreno/ir3/ir3_compiler.c
++++ b/src/freedreno/ir3/ir3_compiler.c
+@@ -37,2 +37,3 @@ static const struct debug_named_value shader_debug_options[] = {
+    {"nodescprefetch", IR3_DBG_NODESCPREFETCH, "Disable descriptor prefetch optimization"},
++   {"unroll2",    IR3_DBG_UNROLL2,    "Unroll counted loops with an even trip count by two, flattening their simple ifs"},
+    {"expandrpt",  IR3_DBG_EXPANDRPT,  "Expand rptN instructions"},
+diff --git a/src/freedreno/ir3/ir3_compiler.h b/src/freedreno/ir3/ir3_compiler.h
+index 55375736..d25c025c 100644
+--- a/src/freedreno/ir3/ir3_compiler.h
++++ b/src/freedreno/ir3/ir3_compiler.h
+@@ -327,2 +327,3 @@ enum ir3_shader_debug {
+    IR3_DBG_THREAD64 = BITFIELD_BIT(21),
++   IR3_DBG_UNROLL2 = BITFIELD_BIT(27),
+ 
+diff --git a/src/freedreno/ir3/ir3_context.c b/src/freedreno/ir3/ir3_context.c
+index f36dfda2..c6c26ab4 100644
+--- a/src/freedreno/ir3/ir3_context.c
++++ b/src/freedreno/ir3/ir3_context.c
+@@ -108,2 +108,5 @@ ir3_context_init(struct ir3_compiler *compiler, struct ir3_shader *shader,
+ 
++   if (ir3_shader_debug & IR3_DBG_UNROLL2)
++      NIR_PASS(_, ctx->s, ir3_nir_opt_unroll, 2);
++
+    if (compiler->has_bitwise_triops) {
+diff --git a/src/freedreno/ir3/ir3_nir.h b/src/freedreno/ir3/ir3_nir.h
+index e6041406..7a5e37a4 100644
+--- a/src/freedreno/ir3/ir3_nir.h
++++ b/src/freedreno/ir3/ir3_nir.h
+@@ -50,2 +50,3 @@ bool ir3_supports_vectorized_nir_op(nir_op op);
+ uint8_t ir3_nir_vectorize_filter(const nir_instr *instr, const void *data);
++bool ir3_nir_opt_unroll(nir_shader *shader, unsigned factor);
+ 
+diff --git a/src/freedreno/ir3/ir3_nir_opt_unroll.c b/src/freedreno/ir3/ir3_nir_opt_unroll.c
+new file mode 100644
+index 00000000..5cc23c4c
+--- /dev/null
++++ b/src/freedreno/ir3/ir3_nir_opt_unroll.c
+@@ -0,0 +1,436 @@
++/*
++ * Copyright © 2026 jzwmvqttmd-svg
++ * SPDX-License-Identifier: MIT
++ */
++
++/* Unrolls a counted innermost loop whose trip count is a multiple of a
++ * factor by that factor (F below), after flattening the simple ifs in its
++ * body, so that the scheduler sees F iterations in one block and can overlap
++ * their independent work (texture fetches, SFU ops, the latency gaps of each
++ * dependency chain). A loop unrolled once no longer matches (its latch
++ * counter is the last copy's i + 1, not the header phi's), so a caller that
++ * wants several factors tries the largest first.
++ *
++ * The loop must have this shape, and nothing else:
++ *
++ *    loop {
++ *       H                                (a block)
++ *       if c_j { T_j } else { }  P_j     (zero or more; T_j one block)
++ *       if (uge|ige)(i + 1, N) { break } else { }
++ *       (an empty block)
++ *    }
++ *
++ * with i a header phi (preheader: constant I, latch: that same i + 1),
++ * I < N, and N - I a multiple of F. H, T_j and P_j hold no jumps, no nested
++ * control flow, no intrinsic that cannot be reordered. T_j holds only instructions
++ * that can run in every lane without changing anything another instruction
++ * sees: ALU ops, constants, constant-offset constant-file loads, constant
++ * bindless handles, and the constant-offset UBO loads and explicit-lod texture
++ * samples (txl) that nir_instr_can_speculate() allows. Turnip allows one only
++ * when its descriptors (a separate sampler's too, with this pass on) are at
++ * constant indices inside bindings that are not partially bound: Vulkan then
++ * requires them to be valid whether or not the access runs. A descriptor
++ * prefetch proves less (it reads the descriptor, not through it), so it is
++ * not taken as proof. A loop whose if holds anything else is left as it is,
++ * its if included.
++ *
++ * Exactness, for every value the shader defines (a select with an undefined
++ * operand may fold to the other one; undefined values are not kept):
++ *  - Flattening: T_j's instructions move before the if; each phi in P_j,
++ *    phi(T_j: v, else: w), becomes bcsel(c_j, v, w). For a lane with c_j
++ *    true, v is computed from the same operands by the same ops as before;
++ *    with c_j false the lane gets w, as before, and v is discarded. The
++ *    moved instructions have no side effects.
++ *  - Unrolling: the block's instructions are cloned F - 1 times. Copy
++ *    f + 1 reads each header phi as its latch value in copy f, and each clone
++ *    goes after its copy-f instruction and its operands' definitions. Every
++ *    op of copy f + 1 takes the operands the next iteration took.
++ *    Accumulators keep their order: iteration Fk + f's update, then
++ *    Fk + f + 1's. No op is reassociated, fused or reordered within a
++ *    value.
++ *  - The exit tests of copies 0 .. F - 2 are dropped: in copy f,
++ *    i = I + Fk + f and i + 1 <= N - F + f + 1 <= N - 1 < N (no
++ *    wrap: I < N), so they never broke. The last copy's test breaks after
++ *    iteration N - I - 1, as before. Uses after the loop read the last copy
++ *    (the last iteration).
++ */
++
++#include "ir3_nir.h"
++#include "nir_builder.h"
++#include "nir_control_flow.h"
++
++#define MAX_BODY_INSTRS 600
++
++static bool
++instr_in_cf(nir_instr *instr, nir_cf_node *cf)
++{
++   for (nir_cf_node *n = &instr->block->cf_node; n; n = n->parent) {
++      if (n == cf)
++         return true;
++   }
++   return false;
++}
++
++static bool
++src_in_cf(nir_src *src, nir_cf_node *cf)
++{
++   if (nir_src_is_if(src)) {
++      for (nir_cf_node *n = &nir_src_use_if(src)->cf_node; n; n = n->parent) {
++         if (n == cf)
++            return true;
++      }
++      return false;
++   }
++   return instr_in_cf(nir_src_use_instr(src), cf);
++}
++
++static bool
++block_is_empty(nir_block *block)
++{
++   return exec_list_is_empty(&block->instr_list);
++}
++
++/* A block of an if branch: the branch is exactly one block. */
++static nir_block *
++only_block(struct exec_list *list)
++{
++   if (!exec_list_is_singular(list))
++      return NULL;
++   nir_cf_node *n = exec_node_data(nir_cf_node, exec_list_get_head(list), node);
++   return n->type == nir_cf_node_block ? nir_cf_node_as_block(n) : NULL;
++}
++
++/* Instructions of H and P_j: no jumps, no side effects. */
++static bool
++block_ok(nir_block *block)
++{
++   nir_foreach_instr(instr, block) {
++      switch (instr->type) {
++      case nir_instr_type_alu:
++      case nir_instr_type_load_const:
++      case nir_instr_type_undef:
++      case nir_instr_type_phi:
++      case nir_instr_type_tex:
++         break;
++      case nir_instr_type_intrinsic:
++         if (!nir_intrinsic_can_reorder(nir_instr_as_intrinsic(instr)))
++            return false;
++         break;
++      default:
++         return false;
++      }
++   }
++   return true;
++}
++
++/* Instructions of T_j: safe to run in every lane. */
++static bool
++speculatable(nir_instr *instr)
++{
++   switch (instr->type) {
++   case nir_instr_type_alu: /* derivatives are intrinsics, not admitted */
++   case nir_instr_type_load_const:
++   case nir_instr_type_undef:
++      return true;
++   case nir_instr_type_intrinsic: {
++      nir_intrinsic_instr *intr = nir_instr_as_intrinsic(instr);
++      switch (intr->intrinsic) {
++      case nir_intrinsic_bindless_resource_ir3:
++         return nir_src_is_const(intr->src[0]);
++      case nir_intrinsic_load_ubo:
++         return nir_instr_can_speculate(instr) && nir_src_is_const(intr->src[1]);
++      case nir_intrinsic_load_const_ir3:
++         return nir_src_is_const(intr->src[0]);
++      default:
++         return false;
++      }
++   }
++   case nir_instr_type_tex:
++      return nir_instr_as_tex(instr)->op == nir_texop_txl &&
++             nir_instr_can_speculate(instr);
++   default:
++      return false;
++   }
++}
++
++/* Matches the exit test: if cond { break } else { }, cond = (uge|ige)(i + 1,
++ * N), i = phi(preheader: I, latch: i + 1), I < N, N - I a multiple of
++ * factor. */
++static bool
++match_exit(nir_loop *loop, nir_if *nif, unsigned factor)
++{
++   nir_block *then_b = only_block(&nif->then_list);
++   nir_block *else_b = only_block(&nif->else_list);
++   if (!then_b || !else_b || !block_is_empty(else_b))
++      return false;
++   if (!exec_list_is_singular(&then_b->instr_list))
++      return false;
++   nir_instr *j = nir_block_first_instr(then_b);
++   if (j->type != nir_instr_type_jump || nir_instr_as_jump(j)->type != nir_jump_break)
++      return false;
++
++   nir_def *cond = nif->condition.ssa;
++   if (!nir_def_is_alu(cond))
++      return false;
++   nir_alu_instr *cmp = nir_def_as_alu(cond);
++   bool is_signed = cmp->op == nir_op_ige;
++   if (cmp->op != nir_op_uge && !is_signed)
++      return false;
++   nir_scalar lhs = nir_get_scalar(cmp->src[0].src.ssa, cmp->src[0].swizzle[0]);
++   nir_scalar rhs = nir_get_scalar(cmp->src[1].src.ssa, cmp->src[1].swizzle[0]);
++   if (lhs.def->bit_size != 32 || !nir_scalar_is_const(rhs))
++      return false;
++   int64_t n = is_signed ? nir_scalar_as_int(rhs) : (int64_t)nir_scalar_as_uint(rhs);
++
++   if (lhs.def->num_components != 1 || !nir_scalar_is_alu(lhs) ||
++       nir_scalar_alu_op(lhs) != nir_op_iadd)
++      return false;
++   nir_def *iv = NULL;
++   for (unsigned s = 0; s < 2; s++) {
++      nir_scalar a = nir_scalar_chase_alu_src(lhs, s);
++      nir_scalar b = nir_scalar_chase_alu_src(lhs, 1 - s);
++      if (nir_scalar_is_const(a) && nir_scalar_as_uint(a) == 1 &&
++          b.comp == 0 && b.def->num_components == 1)
++         iv = b.def;
++   }
++   if (!iv || nir_def_instr(iv)->type != nir_instr_type_phi)
++      return false;
++   nir_phi_instr *phi = nir_instr_as_phi(nir_def_instr(iv));
++   if (phi->instr.block != nir_loop_first_block(loop))
++      return false;
++
++   nir_block *pre = nir_cf_node_as_block(nir_cf_node_prev(&loop->cf_node));
++   nir_block *latch = nir_loop_last_block(loop);
++   nir_phi_src *init = nir_phi_get_src_from_block(phi, pre);
++   nir_phi_src *back = nir_phi_get_src_from_block(phi, latch);
++   if (!init || !back || back->src.ssa != lhs.def || !nir_src_is_const(init->src))
++      return false;
++   int64_t i0 = is_signed ? nir_src_as_int(init->src)
++                          : (int64_t)nir_src_as_uint(init->src);
++   return i0 < n && (n - i0) % factor == 0;
++}
++
++static nir_def *
++remapped(struct hash_table *remap, nir_def *d)
++{
++   struct hash_entry *e = _mesa_hash_table_search(remap, d);
++   return e ? (nir_def *)e->data : d;
++}
++
++/* A use after the loop and the def it must read instead. */
++struct outside_use {
++   nir_src *src;
++   nir_def *def;
++};
++
++static void
++collect_outside_uses(struct util_dynarray *uses, nir_loop *loop, nir_def *d,
++                     nir_def *nd)
++{
++   if (nd == d)
++      return;
++   nir_foreach_use_including_if(src, d) {
++      if (!src_in_cf(src, &loop->cf_node))
++         util_dynarray_append(uses, ((struct outside_use){src, nd}));
++   }
++}
++
++/* nir_foreach_src callback: false (stop) at a source defined by data. */
++static bool
++src_def_is_not(nir_src *src, void *data)
++{
++   return nir_def_instr(src->ssa) != (nir_instr *)data;
++}
++
++/* The latest of orig and the instructions defining the clone's sources. */
++static nir_instr *
++insert_point(nir_block *h, nir_instr *orig, nir_instr *clone)
++{
++   nir_foreach_instr_reverse(instr, h) {
++      if (instr == orig || !nir_foreach_src(clone, src_def_is_not, instr))
++         return instr;
++   }
++   UNREACHABLE("orig is in h");
++}
++
++static bool
++unroll_loop(nir_shader *shader, nir_loop *loop, unsigned factor)
++{
++   if (nir_loop_has_continue_construct(loop))
++      return false;
++
++   /* Shape: H, (if, P)*, exit if, empty block. */
++   struct exec_list *body = &loop->body;
++   nir_cf_node *last = exec_node_data(nir_cf_node, exec_list_get_tail(body), node);
++   nir_cf_node *exit_n = nir_cf_node_prev(last);
++   if (!exit_n || exit_n->type != nir_cf_node_if ||
++       !block_is_empty(nir_cf_node_as_block(last)))
++      return false;
++   nir_if *exit_if = nir_cf_node_as_if(exit_n);
++   if (!match_exit(loop, exit_if, factor))
++      return false;
++
++   unsigned count = 0;
++   foreach_list_typed(nir_cf_node, n, node, body) {
++      if (n == exit_n)
++         break;
++      if (n->type == nir_cf_node_block) {
++         if (!block_ok(nir_cf_node_as_block(n)))
++            return false;
++         count += exec_list_length(&nir_cf_node_as_block(n)->instr_list);
++      } else if (n->type == nir_cf_node_if) {
++         nir_if *nif = nir_cf_node_as_if(n);
++         nir_block *t = only_block(&nif->then_list);
++         nir_block *e = only_block(&nif->else_list);
++         if (!t || !e || !block_is_empty(e))
++            return false;
++         nir_foreach_instr(instr, t) {
++            if (!speculatable(instr))
++               return false;
++            count++;
++         }
++      } else {
++         return false;
++      }
++   }
++   if (count > MAX_BODY_INSTRS)
++      return false;
++
++   /* Flatten the ifs before the exit test. */
++   nir_cf_node *n = nir_cf_node_next(&nir_loop_first_block(loop)->cf_node);
++   while (n != exit_n) {
++      nir_if *nif = nir_cf_node_as_if(n);
++      nir_block *prev = nir_cf_node_as_block(nir_cf_node_prev(n));
++      nir_block *post = nir_cf_node_as_block(nir_cf_node_next(n));
++      nir_block *t = nir_if_first_then_block(nif);
++      nir_block *e = nir_if_first_else_block(nif);
++
++      nir_foreach_instr_safe(instr, t) {
++         exec_node_remove(&instr->node);
++         instr->block = prev;
++         exec_list_push_tail(&prev->instr_list, &instr->node);
++      }
++
++      nir_foreach_phi_safe(phi, post) {
++         nir_alu_instr *sel = nir_alu_instr_create(shader, nir_op_bcsel);
++         sel->src[0].src = nir_src_for_ssa(nif->condition.ssa);
++         memset(sel->src[0].swizzle, 0, sizeof sel->src[0].swizzle);
++         nir_foreach_phi_src(src, phi) {
++            assert(src->pred == t || src->pred == e);
++            sel->src[src->pred == t ? 1 : 2].src = nir_src_for_ssa(src->src.ssa);
++         }
++         nir_def_init(&sel->instr, &sel->def, phi->def.num_components,
++                      phi->def.bit_size);
++         nir_def_rewrite_uses(&phi->def, &sel->def);
++         nir_instr_insert_before(&phi->instr, &sel->instr);
++         nir_instr_remove(&phi->instr);
++      }
++
++      nir_cf_node_remove(n);
++      n = nir_cf_node_next(&prev->cf_node);
++   }
++
++   nir_block *h = nir_loop_first_block(loop);
++   assert(nir_cf_node_next(&h->cf_node) == exit_n);
++   nir_block *latch = nir_loop_last_block(loop);
++
++   /* The first copy: the block's instructions, phis aside. */
++   struct util_dynarray orig;
++   util_dynarray_init(&orig, NULL);
++   nir_foreach_instr(instr, h) {
++      if (instr->type != nir_instr_type_phi)
++         util_dynarray_append(&orig, instr);
++   }
++   unsigned num = util_dynarray_num_elements(&orig, nir_instr *);
++   nir_instr **prev = malloc(num * sizeof(*prev));
++   memcpy(prev, util_dynarray_begin(&orig), num * sizeof(*prev));
++
++   /* Copies 1 .. factor - 1. remap: copy 0's defs to the newest copy's. Copy
++    * f + 1 reads each header phi as copy f's latch value. Each clone goes
++    * right after its copy-f instruction or the last instruction defining one
++    * of its sources, whichever comes later, so the block lists the copies
++    * interleaved (the scheduler breaks ties by this order). Only sources
++    * decide the order: nothing here has side effects. */
++   struct hash_table *remap = _mesa_pointer_hash_table_create(NULL);
++   for (unsigned f = 1; f < factor; f++) {
++      struct hash_table *next = _mesa_pointer_hash_table_create(NULL);
++      nir_foreach_phi(phi, h) {
++         nir_phi_src *back = nir_phi_get_src_from_block(phi, latch);
++         _mesa_hash_table_insert(next, &phi->def, remapped(remap, back->src.ssa));
++      }
++      for (unsigned k = 0; k < num; k++) {
++         nir_instr *o = ((nir_instr **)util_dynarray_begin(&orig))[k];
++         nir_instr *c = nir_instr_clone_deep(shader, o, next);
++         nir_instr_insert(nir_after_instr(insert_point(h, prev[k], c)), c);
++         prev[k] = c;
++      }
++      _mesa_hash_table_destroy(remap, NULL);
++      remap = next;
++   }
++   free(prev);
++
++   /* Uses after the loop read the last iteration: the last copy. Header
++    * phis included: the last iteration read them as copy factor - 2's latch
++    * values. With a factor of two that is a def of the first copy, or another
++    * header phi, which has uses of its own to move: all are collected before
++    * any is rewritten, so that each moves once. */
++   struct util_dynarray uses;
++   util_dynarray_init(&uses, NULL);
++   nir_foreach_phi(phi, h)
++      collect_outside_uses(&uses, loop, &phi->def, remapped(remap, &phi->def));
++   util_dynarray_foreach(&orig, nir_instr *, ip) {
++      nir_def *d = nir_instr_def(*ip);
++      if (d)
++         collect_outside_uses(&uses, loop, d, remapped(remap, d));
++   }
++   util_dynarray_foreach(&uses, struct outside_use, u)
++      nir_src_rewrite(u->src, u->def);
++   util_dynarray_fini(&uses);
++   util_dynarray_fini(&orig);
++
++   /* The exit test and the latch values come from the last copy. */
++   nir_src_rewrite(&exit_if->condition, remapped(remap, exit_if->condition.ssa));
++   nir_foreach_phi(phi, h) {
++      nir_phi_src *back = nir_phi_get_src_from_block(phi, latch);
++      nir_src_rewrite(&back->src, remapped(remap, back->src.ssa));
++   }
++
++   _mesa_hash_table_destroy(remap, NULL);
++   return true;
++}
++
++static bool
++opt_unroll_impl(nir_function_impl *impl, unsigned factor)
++{
++   bool progress = false;
++
++   /* Collect first: unrolling edits the CF tree. */
++   nir_loop *loops[16];
++   unsigned num = 0;
++   nir_foreach_block(block, impl) {
++      nir_cf_node *next = nir_cf_node_next(&block->cf_node);
++      if (next && next->type == nir_cf_node_loop && num < ARRAY_SIZE(loops)) {
++         /* unroll_loop's shape check admits only innermost loops. */
++         loops[num++] = nir_cf_node_as_loop(next);
++      }
++   }
++
++   for (unsigned i = 0; i < num; i++) {
++      if (unroll_loop(impl->function->shader, loops[i], factor)) {
++         progress = true;
++      }
++   }
++
++   return nir_progress(progress, impl, nir_metadata_none);
++}
++
++bool
++ir3_nir_opt_unroll(nir_shader *shader, unsigned factor)
++{
++   bool progress = false;
++   nir_foreach_function_impl(impl, shader)
++      progress |= opt_unroll_impl(impl, factor);
++   if (progress)
++      nir_opt_dce(shader);
++   return progress;
++}
+diff --git a/src/freedreno/ir3/meson.build b/src/freedreno/ir3/meson.build
+index 1a146c01..1e57400e 100644
+--- a/src/freedreno/ir3/meson.build
++++ b/src/freedreno/ir3/meson.build
+@@ -114,2 +114,3 @@ libfreedreno_ir3_files = files(
+   'ir3_nir_opt_preamble.c',
++  'ir3_nir_opt_unroll.c',
+   'ir3_opt_predicates.c',
+diff --git a/src/freedreno/vulkan/tu_shader.cc b/src/freedreno/vulkan/tu_shader.cc
+index af75883d..8d6bc3d5 100644
+--- a/src/freedreno/vulkan/tu_shader.cc
++++ b/src/freedreno/vulkan/tu_shader.cc
+@@ -1052,3 +1052,3 @@ lower_tex_impl(nir_builder *b, nir_tex_instr *tex, struct tu_device *dev,
+ {
+-   bool descriptor_valid = true;
++   bool descriptor_valid = true, sampler_valid = true;
+    int sampler_src_idx = nir_tex_instr_src_index(tex, ref ? nir_tex_src_sampler_2_deref : nir_tex_src_sampler_deref);
+@@ -1059,3 +1059,4 @@ lower_tex_impl(nir_builder *b, nir_tex_instr *tex, struct tu_device *dev,
+                                          dynamic_renderpass,
+-                                         &descriptor_valid);
++                                         &sampler_valid);
++      descriptor_valid = sampler_valid;
+       nir_src_rewrite(&tex->src[sampler_src_idx].src, bindless);
+@@ -1084,3 +1085,8 @@ lower_tex_impl(nir_builder *b, nir_tex_instr *tex, struct tu_device *dev,
+ 
+-   if (!descriptor_valid)
++   /* descriptor_valid is the texture's verdict alone when there is one: a
++    * separate sampler of a partially bound binding may still be unwritten.
++    * Asked only for ir3_nir_opt_unroll, so that other shaders compile as before.
++    */
++   if (!descriptor_valid ||
++       (!sampler_valid && (ir3_shader_debug & IR3_DBG_UNROLL2)))
+       tex->can_speculate = false;

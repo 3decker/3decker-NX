@@ -1,0 +1,10 @@
+games	-
+area	drivers
+kind	rendimiento
+status	en prueba
+tier	todas
+driver	Turnip
+es	El código de nuestro driver Turnip puede ejecutar de dos en dos las vueltas de los bucles cortos, para que la GPU espere menos. Es opcional y viene apagado: no cambian ni el driver que trae la app ni los ajustes de ningún juego.
+pt	O código do nosso driver Turnip pode executar de duas em duas as voltas dos laços curtos, para a GPU esperar menos. É opcional e vem desligado: não mudam nem o driver que vem com o app nem os ajustes de nenhum jogo.
+en	The source of our Turnip driver can run the passes of short loops two at a time, so the GPU waits less. It is optional and off: neither the driver that comes with the app nor any game's settings change.
+source	s2/android/tools/thor-turnip/ir3-unroll2.patch
