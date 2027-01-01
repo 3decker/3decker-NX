@@ -8368,3 +8368,5 @@ Installed, {}	설치됨, {}
 You ticked {}	{}개 선택함
 Nothing changed. Connect to download {}.	바뀐 것은 없습니다. {}을(를) 다운로드하려면 인터넷에 연결하세요.
 You free up {}. Your saves and your games stay.	{}의 공간이 생깁니다. 세이브와 게임은 그대로 남습니다.
+Stage loading fix	스테이지 로딩 수정
+For version 1.29.0, when the game closes while a stage or a scene loads. Untested. It changes nothing in other versions. Turn it off if the game does not start. Restart the game to apply.	1.29.0 버전에서 스테이지나 장면을 불러오는 중 게임이 종료될 때 사용합니다. 테스트되지 않았습니다. 다른 버전에서는 아무것도 바뀌지 않습니다. 게임이 시작되지 않으면 끄세요. 적용하려면 게임을 다시 시작하세요.

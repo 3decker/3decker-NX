@@ -8365,3 +8365,5 @@ Installed, {}	مثبَّت، {}
 You ticked {}	حدّدت {}
 Nothing changed. Connect to download {}.	لم يتغير شيء. اتصل بالإنترنت لتنزيل {}.
 You free up {}. Your saves and your games stay.	ستوفّر {}. تبقى حفظاتك وألعابك.
+Stage loading fix	إصلاح تحميل الساحات
+For version 1.29.0, when the game closes while a stage or a scene loads. Untested. It changes nothing in other versions. Turn it off if the game does not start. Restart the game to apply.	للإصدار 1.29.0، عندما تُغلق اللعبة أثناء تحميل ساحة أو مشهد. لم تُجرَّب. لا تغيّر شيئًا في الإصدارات الأخرى. أوقفها إذا لم تبدأ اللعبة. أعد تشغيل اللعبة للتطبيق.

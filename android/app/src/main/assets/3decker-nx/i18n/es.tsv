@@ -8126,3 +8126,5 @@ Installed, {}	Instalada, {}
 You ticked {}	Marcaste {}
 Nothing changed. Connect to download {}.	No cambió nada. Conéctate para descargar {}.
 You free up {}. Your saves and your games stay.	Liberas {}. Tus partidas y tus juegos se quedan.
+Stage loading fix	Arreglo de carga de escenarios
+For version 1.29.0, when the game closes while a stage or a scene loads. Untested. It changes nothing in other versions. Turn it off if the game does not start. Restart the game to apply.	Para la versión 1.29.0, cuando el juego se cierra al cargar un escenario o una escena. Sin probar. No cambia nada en otras versiones. Apágalo si el juego no arranca. Reinicia el juego para aplicarlo.
