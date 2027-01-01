@@ -11241,7 +11241,7 @@
       ],
       "readme_update": "1.0.3",
       "package": "v196608",
-      "companion": null,
+      "companion": false,
       "since": null,
       "contributors": [],
       "aka": [],
