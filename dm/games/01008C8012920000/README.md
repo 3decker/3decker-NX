@@ -36,6 +36,14 @@ Reports #1479 (1.8.3, Adreno 640), #3877 (2.0.2, Adreno 750) and #4006 (2.0.3, A
 
 A thread like that either loops in the game's code or repeats one write that faults for ever. The second was possible here: the write tracker answered "run it again" without end for a page left read-only that it did not hold as protected (`nvn_dirty.c`). Now such a page is made writable after 0.2 s, with the line `write that never ended`. **Whether that is this game's stop is not known**: no log says where the main thread runs. The next one does, on the phone: `stopped picture: ... 0x1001 'main thread' ... runs at main+...`, three times 20 ms apart.
 
+## The stop and a crash in later versions (3decker-NX, 2027-01-01)
+
+- **#7842 (2.1.4, Adreno 750, Turnip) is the same stop, and not in a movie:** 16 minutes in, the picture stops with the main thread at 997 ms/s and not one system call more (54,280,382 in both lines, 30 s apart), its two workers asleep from `main+0x260d24` and the sound silent. The last movie had ended some 15 minutes earlier. This version has the fix for a write that faults for ever, and the part of the log that was sent has no `write that never ended`: that explanation loses weight, and a loop in the game's own code gains it. Not proven: nothing sent says where the thread runs.
+- **#7478 (2.1.3, Adreno 750, Turnip) is a crash, not the stop:** SIGSEGV reading address 0xb at `main+0x732cbc` (return address `main+0x274bac`), in a loader thread while a level loads. The code is next to the 12 GB region's constructor (`main+0x730348`), so it looks like the engine's own memory allocator, and the bad pointer was read from a page that holds float data. The thread's last eight system calls are all MapPhysicalMemory.
+- **A possible link, not proven:** an allocator whose lists are damaged can crash in one run and go round for ever in another.
+- **Read and ruled out on the host's side:** the movie's writes stay inside the frame (1920 x 1080 x 1.5 = 3,110,400 bytes, no 1088 rows); memory that is mapped again reads as zeros (a released range gets a fresh anonymous mapping, and a page opened before is cleared, `alias_initialize`).
+- **What settles it:** the line `stopped picture: ... 'main thread' ... runs at main+...` of one stop.
+
 ## Open
 
 - The Warehouse's dynamic-resolution timings are not taken. The game keeps its 30 fps targets, so it never lowers its resolution at a higher cap. The rows need an auxiliary data page (`fpslocker_plan` with relocations).

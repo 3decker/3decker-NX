@@ -52,3 +52,12 @@ The step count row is `vsync_owed_u32` with at most 3 steps: a phone that does n
 ## Opened on the Switch 2 side (3decker-NX)
 
 Reports #3317 (1.9.1, Adreno 825), #3976 and #3977 (2.0.3, Adreno 840, one session): the game closes before its first picture, reading address 0 at `main+0x278eab0`. That is the online client that was never made (above): `patches.tsv`'s two cuts belong to this profile, and the Switch 2 side, which has no profile for this game, does not apply them while its SSL service refuses the certificate imports too. The game has to be added on the Switch 1 side; the app offers that when a Switch 1 game is picked on the other one.
+
+## Black screen: several faults, not one (3decker-NX, 2027-01-01)
+
+Six of the game's 116 reports say black screen. They come from four phones, and their logs do not share one cause.
+
+- **#4982 (Mali-G720 MC7, PanVK 27.0.0-devel, app 2.0.4): proven.** The driver refuses the screen's images in every format and usage tried (`vkCreateSwapchainKHR` -1000072003), so the game runs and nothing is shown. The same phone model plays with the system driver (#2271). The app says so on screen once a run and names the setting (`GameActivity.screenRefusedNotice`); there is nothing to fix in the game's profile.
+- **#3464, #3469, #3477 (one phone, Adreno 735): probably its prepared game.** About half the draws are left out. It is neither the age of the pack nor the GPU model alone: #2271, #3178 (also Adreno 735), #3439 and #6517 run packs made by the same app 1.8.3 and leave out 0 to 0.1 a frame; and the three reports used two driver families. Preparing the game again is what settles it.
+- **#5533 (Adreno 710, Mesa Turnip v27.0.0-20261117-r3, app 2.0.6): the driver is suspected, not proven.** No draw is left out and 104 movie pictures were made. The same phone with the same pack and settings plays with another Turnip build (#5506, T31v2). One run with that build again, from the same place, settles it.
+- **#3923 (Mali-G57, app 2.0.3): not known.** 2.7 of 512 draws a frame left out, the phone hot, 0.5x resolution.
