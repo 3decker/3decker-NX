@@ -104,6 +104,7 @@ class Wiring(unittest.TestCase):
     def test_first_after_a_session(self):
         src = (J / 'AfterPlay.java').read_text(encoding='utf-8')
         self.assertLess(src.index('if (WorksNow.ask(a, g, m)) return true;'), src.index('if (offer30(a, g, m)) return true;'))
+        self.assertIn('With a 30 fps limit it should run at its normal speed', src); self.assertNotIn('it runs at its normal speed', src)   # measured in two versions only, and the message is every version's
 
 
 if __name__ == '__main__':
