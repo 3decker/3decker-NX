@@ -129,6 +129,8 @@ Cemu's Android screens translate their texts with gettext (`tr("…")`, `common/
 **General settings › Language** when the APK has `assets/translations/<code>/cemu.po`. Upstream ships none, so `assets/translations/es/cemu.po` and
 `assets/translations/pt/cemu.po` here hold the 391 texts of tag `0.5` translated; the app build adds this `assets` folder when the AAR is there, so
 the AAR itself does not change. Cemu's `tr` formats with Java's `MessageFormat`: a translation keeps the `{0}` placeholders and has no apostrophe.
+`fixes-217`'s `phone-language` (ours): a new install starts in the phone's language when there is a translation for it, else in English. `appSettings.json` keeps its format: `GuiSettings`
+never wrote English (it is its default), so a file with no language may be a player who chose it, and stays in English. With no file yet the language is empty, which means the phone's.
 After a new Cemu version, extract the `tr("…")` and `trNoop("…")` texts again and translate the new ones.
 
 ## The GamePad on a handheld's second screen

@@ -5496,6 +5496,23 @@
    "area": "consolas"
   },
   {
+   "id": "2.1.6-wiiu-idioma",
+   "version": "2.1.6",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los menús de Wii U empiezan en español si tu teléfono está en español, y en portugués si está en portugués. Si ya habías cambiado algún ajuste de estos menús, siguen como estaban: elige el idioma en Ajustes, Ajustes generales. Aún no lo hemos probado en un teléfono.",
+    "pt": "Os menus do Wii U começam em português se o seu celular está em português, e em espanhol se está em espanhol. Se você já tinha mudado algum ajuste desses menus, eles continuam como estavam: escolha o idioma em Configurações, Configurações gerais. Ainda não testamos em um celular.",
+    "en": "The Wii U menus start in Spanish or Portuguese if that is your phone's language. If you had already changed a setting in these menus, they stay as they were: choose the language in Settings, General settings. Not tested on a phone yet."
+   },
+   "area": "consolas"
+  },
+  {
    "id": "2.1.6-version-0100b1a00d8ce000",
    "version": "2.1.6",
    "date": "-",

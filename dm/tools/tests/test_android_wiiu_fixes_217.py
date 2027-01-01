@@ -36,7 +36,7 @@ def touched(text):
 class Patches(unittest.TestCase):
     def test_the_set(self):
         self.assertEqual([p.stem for p in SET], ['01-pipeline-state', '02-register-edge', '03-filecache', '04-memory-4gb', '05-truncate', '06-atomics64', '07-fiber-tls',
-                                                 '08-fetch-mask'])
+                                                 '08-fetch-mask', '09-phone-language'])
         self.assertEqual([p.stem for p in TRIALS], ['compile-threads', 'flush-to-zero'])
 
     def test_source_and_licence(self):
@@ -47,7 +47,7 @@ class Patches(unittest.TestCase):
             name = p.stem[3:] if p in SET else p.stem
             self.assertTrue(f'`{name}`' in readme, name)
             sha = re.search(r'commit ([0-9a-f]{40})', head)
-            if p in SET:
+            if p in SET and p.stem != '09-phone-language':
                 self.assertTrue(sha[1][:8] in notice, sha[1])
         for p in TRIALS:
             self.assertTrue(read(p).startswith('NOT APPLIED'))
@@ -252,6 +252,31 @@ int main()
 }
 """
 
+KOTLIN = r"""
+package androidx.datastore.core
+interface Serializer<T> { val defaultValue: T; suspend fun readFrom(input: java.io.InputStream): T; suspend fun writeTo(t: T, output: java.io.OutputStream) }
+"""
+KOTLIN_MAIN = r"""
+import info.cemu.cemu.common.settings.*
+import info.cemu.cemu.common.ui.localization.*
+import kotlin.coroutines.*
+fun <T> now(f: suspend () -> T): T { var r: Result<T>? = null; f.startCoroutine(Continuation(EmptyCoroutineContext) { r = it }); return r!!.getOrThrow() }
+fun save(s: AppSettings): ByteArray = java.io.ByteArrayOutputStream().also { o -> now { AppSettingsSerializer.writeTo(s, o) } }.toByteArray()
+fun load(b: ByteArray): AppSettings = now { AppSettingsSerializer.readFrom(b.inputStream()) }
+fun main() {
+    val have = listOf("en", "es", "pt")
+    fun shown(s: AppSettings, phone: String) = resolveLanguage(s.guiSettings.language, phone, have)
+    fun pick(s: AppSettings, l: String) = load(save(s.copy(guiSettings = s.guiSettings.copy(language = l))))
+    val new = AppSettingsSerializer.defaultValue
+    println("new " + listOf("es", "pt", "fr", "en").map { shown(new, it) })
+    println("another setting saved " + shown(load(save(new.copy(emulationSettings = EmulationSettings(1)))), "es"))
+    println("chose " + listOf("en", "es", "pt").map { shown(pick(new, it), "es") } + shown(pick(pick(new, "pt"), "en"), "es"))
+    println("files of before " + listOf("{}", "{\"emulationSettings\":{\"gamePadPosition\":1}}", "{\"guiSettings\":{\"language\":\"pt\"}}").map { shown(load(it.toByteArray()), "es") })
+    println("kept " + load("{\"emulationSettings\":{\"gamePadPosition\":7}}".toByteArray()).emulationSettings.gamePadPosition)
+}
+"""
+
+
 def function(source, start):
     body = source[source.index(start):]
     return body.split('\n}\n', 1)[0] + '\n}\n'
@@ -398,6 +423,37 @@ class Run(unittest.TestCase):
             for f in re.split(r'^(?=\S.*\)\s*$)', s, flags=re.M)[1:]:
                 if re.search(rf'\b{var}\b', f.split('\n}\n', 1)[0]):
                     self.assertTrue(f.startswith('TLS_WORKAROUND_NOINLINE'), f.split('\n', 1)[0])
+
+    def test_the_language_at_the_start(self):
+        """New install on a phone in Spanish, Portuguese and a language with no translation; a player who chose; settings files of before. With Cemu's own settings class"""
+        repo = Path.home() / '.gradle/caches/modules-2/files-2.1'
+        jar = lambda g, a, v: next(iter(repo.glob(f'{g}/{a}/{v}/*/{a}-{v}.jar')), None)
+        kt = 'org.jetbrains.kotlin'
+        v = '2.3.20'
+        tool = [jar(kt, a, v) for a in ('kotlin-compiler-embeddable', 'kotlin-stdlib', 'kotlin-script-runtime', 'kotlin-daemon-embeddable')]
+        tool += [next(iter(repo.glob(f'{g}/{a}/*/*/{a}-*[0-9].jar')), None) for g, a in ((kt, 'kotlin-reflect'), ('org.jetbrains.kotlinx', 'kotlinx-coroutines-core-jvm'), ('org.jetbrains', 'annotations'))]
+        plugin = jar(kt, 'kotlin-serialization-compiler-plugin-embeddable', v)
+        libs = [jar(kt, 'kotlin-stdlib', v)] + [jar('org.jetbrains.kotlinx', a, '1.11.0') for a in ('kotlinx-serialization-core-jvm', 'kotlinx-serialization-json-jvm')]
+        if not shutil.which('java') or not all(tool + libs + [plugin]):
+            self.skipTest('no Kotlin compiler in the Gradle cache')
+        base = 'src/android/app/src/main/java/info/cemu/cemu/common/'
+        s = self.source('new', base + 'settings/Settings.kt')
+        s = s[:s.index('object AppSettingsStore')]
+        s = re.sub(r'^import android\..*\n|^import androidx.datastore.(?!core.Serializer$).*\n', '', s, flags=re.M)
+        s = re.sub(r'@Serializable\ndata class InputOverlay.*?\n\)\n', '', s, flags=re.S)   # the types of other files, not about the language
+        s = re.sub(r'.*(inputOverlaySettings|hotkeySettings):.*\n', '', s).replace('GamePadPosition = GamePadPosition.RIGHT', 'Int = 0')
+        d = self.t / 'kt'
+        d.mkdir()
+        (d / 'Settings.kt').write_text(s, encoding='utf-8')
+        (d / 'Phone.kt').write_text(self.source('new', base + 'ui/localization/PhoneLanguage.kt') + '\nconst val DEFAULT_LANGUAGE = "en"\n', encoding='utf-8')
+        (d / 'Store.kt').write_text(KOTLIN)
+        (d / 'Main.kt').write_text(KOTLIN_MAIN, encoding='utf-8')
+        cp = lambda js: os.pathsep.join(map(str, js))
+        r = subprocess.run(['java', '-Xmx512m', '-cp', cp(tool), 'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler', '-no-stdlib', '-no-reflect', '-nowarn', f'-Xplugin={plugin}', '-cp', cp(libs),
+                            '-d', str(d / 'out'), *map(str, d.glob('*.kt'))], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr[-3000:])
+        r = subprocess.run(['java', '-cp', cp([d / 'out'] + libs), 'MainKt'], capture_output=True, text=True)
+        self.assertEqual(r.stdout.replace('\r', '').strip().split('\n'), ['new [es, pt, en, en]', 'another setting saved es', 'chose [en, es, pt]en', 'files of before [en, en, pt]', 'kept 7'], r.stderr)
 
 
 if __name__ == '__main__':
