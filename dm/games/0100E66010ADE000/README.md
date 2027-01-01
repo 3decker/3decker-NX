@@ -47,6 +47,12 @@ Report #3144 (Crysis Remastered, 1.9.4, Adreno 750): a refused call in every sta
 
 Corrected: that call makes the socket, `GetLastErrno` gives the real error while the option is on ("try again" on an empty socket, no longer "the network is down"), and `Shutdown` takes such a socket. `test_net_local_udp.py` repeats the engine's start through these calls. **Not run on a phone**, and whether it also ends each stopped picture in the reports is not known: the freeze under Open or the one below can be behind some. A new log should have `own UDP socket` in `[asked]`, no `socket call refused (plain)`, and `Network` far from 1000 ms/s. The option "Local network stand-in" turned off gives the earlier behaviour back.
 
+## The engine's locks (3decker-NX)
+
+CryEngine gives a lock back with a plain store, which a phone's cores may show to another core before what the lock protects ([CryEngine's locks given back with a plain store](../../../peanuts-docs/reference/threads.md#cryengines-locks-given-back-with-a-plain-store)). From [ibuhs/CrysisRemasterediOS](https://github.com/ibuhs/CrysisRemasterediOS) (MIT): its own small-block allocator gave one free block to two threads within seconds on a Mac, and a run on an iPhone closed at `main+0x260f284`; with the barriers, neither. In this build that is 774 stores in 228 functions (its count).
+
+`DM_CRYENGINE_FIX` (`option` "Fix for crashes and endless loading" and `recommend` in `game.tsv`, on by default) puts a barrier before each of those stores as the game is loaded. The prepared game stays as it is. **Not run on a phone here.** With it on, the log says `lock releases in` with the two counts, or `the engine's locks are left as they are` with the reason.
+
 ## Command memory (3decker-NX)
 
 Report #3144 (1.9.4, Adreno 750): the menu freezes on New Game, with sound, no error and the main thread polling (its thread list, sent later with 2.0.2, is read under The stopped picture below). The sequel has the same engine and its report names one: Crysis 2 Remastered (#3160) stopped itself inside its callback for more command memory. The option is on here for that reason alone.

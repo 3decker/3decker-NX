@@ -252,6 +252,15 @@ Under the scheduler lock, each waiter keeps the link that points to it in the wa
 - **Check:** list the addresses taken with `ldaxr; cbnz; stlxr; cbnz` whose `adrp` / `add` is known, then the plain `str wzr` to them. In Mortal Kombat 1 that is one lock of 238.
 - **Found on:** [Mortal Kombat 1](../../dm/games/01006560184E6000/README.md#the-jump-in-rhithread-3decker-nx), by disassembly and five logs. Not run on a phone yet.
 
+### CryEngine's locks given back with a plain store
+
+- **Symptom:** a CryEngine game closes at a random place, in its small-block allocator or in code that got a block someone else holds (Crysis Remastered 1.8.0: `main+0x260f284`, the free list held a used block's data).
+- **Cause:** as in the section above, for a whole engine: locks inside objects are taken with an exclusive pair (`ldxr; cbnz` or `cmp; b.ne; stxr`, or a swap) and given back with `str wzr, [lock]`, with no barrier. ibuhs called the game's own allocator from 2 to 6 threads of a Mac: one block went to two threads within seconds in every run, never in 10 s runs with the barriers.
+- **Fix:** `DM_CRYENGINE_FIX` (at start, off; on in the three profiles below): `dm/host/guest_fix.h` looks through main as it is loaded and puts `dmb ish` before every plain 32-bit store of zero in a function that takes such a lock. Which store is the release cannot be told for each, and a barrier only takes outcomes away. It is done at load, not by the rewriter, so that nobody prepares the game again.
+- **Not covered:** a lock given back in another function than the one that takes it, or with a store of a register.
+- **Check:** `dm/host/tests/t_guest_fix.c` (made-up code, run on arm64 under qemu). The log's counts against ibuhs's: 228 functions and 774 stores in Crysis Remastered 1.8.0, 428 and 393 in Crysis 2 Remastered 1.3.0. **Not run with a game.**
+- **Found on:** [Crysis Remastered](../../dm/games/0100E66010ADE000/README.md#the-engines-locks-3decker-nx), [Crysis 2 Remastered](../../dm/games/0100582010AE0000/README.md#the-engines-locks-3decker-nx) and [Crysis 3 Remastered](../../dm/games/0100CD3010AE2000/README.md#the-engines-locks-3decker-nx), by ibuhs (MIT).
+
 ### Job vectors emptied by a tidy while workers take from them
 
 - **Symptom:** the picture stops (sound goes on) a few minutes in, at random places, or a job worker crashes on a null job (`CRASH sig=11 addr=0x378`, a store into the job). The thread dump shows the pool's workers `running/not waiting` with millions of mutex lock and unlock SVCs each, the pool's count of jobs not done above 0 and its job vectors empty, and the main thread waiting for the pool to go idle.

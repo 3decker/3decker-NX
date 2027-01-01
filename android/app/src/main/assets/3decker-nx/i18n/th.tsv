@@ -7216,6 +7216,8 @@ Text in the menus	ข้อความในเมนู
 Draws the game's letters, which the processor writes into memory the app took for the GPU's. Without it, menus and numbers have no text. Restart the game to apply.	วาดตัวอักษรของเกม ซึ่งโปรเซสเซอร์เขียนลงในหน่วยความจำที่แอปคิดว่าเป็นของชิปกราฟิก หากไม่เปิด เมนูและตัวเลขจะไม่มีข้อความ รีสตาร์ตเกมเพื่อให้มีผล
 Fix for the frozen picture	แก้ภาพค้าง
 For a picture that stops for good while the sound goes on: when two parts of the game wait for each other, one is let through. Untested. Restart the game to apply.	สำหรับภาพที่หยุดนิ่งถาวรขณะที่เสียงยังเล่นอยู่: เมื่อสองส่วนของเกมรอกันและกัน จะปล่อยส่วนหนึ่งผ่านไป ยังไม่ได้ทดสอบ รีสตาร์ตเกมเพื่อให้มีผล
+Fix for crashes and endless loading	แก้เกมปิดเองและโหลดไม่จบ
+For a game that closes while you play, or a loading screen that never ends: corrects how the parts of the game's engine wait for each other. Untested. Restart the game to apply.	สำหรับเกมที่ปิดเองขณะเล่น หรือหน้าจอโหลดที่ไม่จบสิ้น: แก้วิธีที่ส่วนต่าง ๆ ของเอนจินเกมรอกันและกัน ยังไม่ได้ทดสอบ รีสตาร์ตเกมเพื่อให้มีผล
 Fix for random crashes	แก้เกมปิดเองแบบสุ่ม
 Keeps the memory the game has just let go for a little longer, for a game that closes at random. Does nothing while Save states is on. Untested. Restart the game to apply.	เก็บหน่วยความจำที่เกมเพิ่งปล่อยไว้นานขึ้นอีกเล็กน้อย สำหรับเกมที่ปิดเองแบบสุ่ม ไม่มีผลเมื่อเปิด “เซฟสเตต” อยู่ ยังไม่ได้ทดสอบ เริ่มเกมใหม่เพื่อใช้
 Scene fix	แก้ฉาก

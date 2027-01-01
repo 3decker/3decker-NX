@@ -6975,6 +6975,8 @@ Text in the menus	Texto en los menús
 Draws the game's letters, which the processor writes into memory the app took for the GPU's. Without it, menus and numbers have no text. Restart the game to apply.	Dibuja las letras del juego, que el procesador escribe en una memoria que la app creía solo del chip gráfico. Sin esto, los menús y los números salen sin texto. Reinicia el juego para aplicarlo.
 Fix for the frozen picture	Arreglo de la imagen congelada
 For a picture that stops for good while the sound goes on: when two parts of the game wait for each other, one is let through. Untested. Restart the game to apply.	Para una imagen que se para del todo mientras el sonido sigue: cuando dos partes del juego se esperan una a otra, se deja pasar a una. Sin probar. Reinicia el juego para aplicarlo.
+Fix for crashes and endless loading	Arreglo de cierres y cargas sin fin
+For a game that closes while you play, or a loading screen that never ends: corrects how the parts of the game's engine wait for each other. Untested. Restart the game to apply.	Para un juego que se cierra mientras juegas, o una pantalla de carga que no termina: corrige cómo se esperan entre sí las partes del motor del juego. Sin probar. Reinicia el juego para aplicarlo.
 Fix for random crashes	Arreglo de cierres al azar
 Keeps the memory the game has just let go for a little longer, for a game that closes at random. Does nothing while Save states is on. Untested. Restart the game to apply.	Guarda un poco más la memoria que el juego acaba de soltar, para un juego que se cierra al azar. No hace nada con «Guardar estados» encendido. Sin probar. Reinicia el juego para aplicarlo.
 Scene fix	Arreglo de la escena

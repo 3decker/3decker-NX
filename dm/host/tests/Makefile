@@ -422,6 +422,9 @@ $(B)/t_fpw_owed: t_fpw_owed.c ../fpw_owed.h ../fpslocker_rows.h | $(B)
 run: $(B)/t_a32_locks.ran   # 3DECKER-NX: DM_A32_LOCKS' table
 $(B)/t_a32_locks: t_a32_locks.c ../a32/a32_locks.h | $(B)
 	$(CLANG) -O2 -Wall -Wextra -Werror -o $@ t_a32_locks.c -lpthread
+run: $(B)/t_guest_fix.ran   # 3DECKER-NX: CryEngine's locks, corrected as main is loaded
+$(B)/t_guest_fix: t_guest_fix.c ../guest_fix.h | $(B)
+	$(CLANG) -O1 -Wall -Wextra -Werror -o $@ t_guest_fix.c
 run: $(B)/t_load_lift.ran   # which frames are a loading screen's (DM_FAST_LOADS)
 $(B)/t_load_lift: t_load_lift.c ../load_lift.h | $(B)
 	$(CLANG) -O1 -Wall -Wextra -Werror -o $@ t_load_lift.c

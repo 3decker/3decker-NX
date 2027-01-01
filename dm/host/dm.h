@@ -64,6 +64,7 @@ typedef struct {
     uint64_t fps_state_off;    // frame step state page (patch_nso.py FRAME_STEP: Tears of the Kingdom 1.4.3 and Breath of the Wild 1.9.0 main); 0 = none
     uint64_t fps_limit_state_off;   // selected host limit without an engine frame step
     uint64_t fpslocker_code_off, fpslocker_data_off;   // reviewed loader code/data pages; no on-disk ABI
+    uint64_t guest_fix_off;   // 3DECKER-NX: the page of code added at load (guest_fix.h); 0: none
     unsigned fpslocker_active, fpslocker_clock;
     void *fpslocker_plan;
     int64_t patch_off;         // patch area relative to the base; negative = before the base (image too large, see patch_nso.py FAR), and size does not include it

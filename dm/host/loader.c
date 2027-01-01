@@ -928,11 +928,12 @@ static void rtld_standin(uint8_t *p) {
 }
 // PEANUTS end
 static uint64_t fpslocker_reserve(module_t *m, uint64_t size);
+static uint64_t guest_fix_reserve(module_t *m, uint64_t size);   // 3DECKER-NX
 static size_t module_span(module_t *m, const char *dir) {   // what map_image maps for m, before it runs
     char path[1024]; snprintf(path, sizeof path, "%s/%s.patched.bin", dir, m->name);
     struct stat st; if (stat(path, &st)) die("stat %s", path);
     size_t image = m->patch_off < 0 ? m->image_size : ((size_t)st.st_size + 0x3FFF) & ~(size_t)0x3FFF;
-    return fpslocker_reserve(m, image) + (m->patch_off < 0 ? (size_t)-m->patch_off : 0);
+    return guest_fix_reserve(m, fpslocker_reserve(m, image)) + (m->patch_off < 0 ? (size_t)-m->patch_off : 0);
 }
 #include "hle_savestate.h"
 #define MODULES_AT 0x3f00000000ull   // Save states
@@ -987,6 +988,27 @@ static void sdk_word_install(module_t *m) {
     int n = sdk_word_apply(DM_GAME_PROGRAM_ID, m->build_id, m->base, m->text_end);
     if (n < 0) { LOG("[RED] sdk %.8s: the word to change is not the one expected: left as it is", m->build_id); return; }
     if (n) { plat_icache_invalidate(m->base, m->text_end); LOG("sdk %.8s: %d code word(s) changed at load (sdk_word.h)", m->build_id, n); }
+}
+// 3DECKER-NX: DM_CRYENGINE_FIX=1 (guest_fix.h): the added code gets pages of its own behind main. Asked twice, as fpslocker_reserve: for the arena and by map_image
+#include "guest_fix.h"
+static const gfix_row *guest_fix_row(const module_t *m) {
+    const char *e = getenv("DM_CRYENGINE_FIX");
+    return e && atoi(e) > 0 && !strcmp(m->name, "main") && !m->nro ? gfix_find(m->build_id) : NULL;
+}
+static uint64_t guest_fix_reserve(module_t *m, uint64_t size) {
+    if (!guest_fix_row(m)) return size;
+    m->guest_fix_off = size;
+    return size + GFIX_SIZE;
+}
+static void guest_fix_install(module_t *m) {
+    const gfix_row *r = guest_fix_row(m); gfix_out o;
+    if (!r) return;
+    int n = gfix_apply(r, m->base, m->text_end, m->guest_fix_off, m->guest_fix_off, &o);
+    if (o.why) LOG("[RED] main: the engine's locks are left as they are: %s (DM_CRYENGINE_FIX)", o.why);
+    else LOG("main: %u lock releases in %u functions run behind a barrier (known from the console's: %u in %u) (DM_CRYENGINE_FIX)", o.stores, o.fns, r->stores, r->fns);
+    if (n) plat_icache_invalidate(m->base, m->text_end);
+    if (mprotect(m->base + m->guest_fix_off, GFIX_SIZE, PROT_READ | PROT_EXEC)) die("main mprotect added code");
+    plat_icache_invalidate(m->base + m->guest_fix_off, GFIX_SIZE);
 }
 static uint64_t fpslocker_reserve(module_t *m,uint64_t size) {
     if (strcmp(m->name,"main")) return size;
@@ -1079,13 +1101,13 @@ static void map_image(module_t *m, const char *dir) {
         // With a back patch area (patch_nso.py TWO) the file ends with it, BACK_LEN bytes, copied to BACK_OFF in the image
         uint64_t pre = (uint64_t)-m->patch_off, fl = m->file_image_len, bl = m->back_len;
         if (sz < fl + bl) die("%s is shorter than FILE_IMAGE_LEN %#llx + BACK_LEN %#llx", path, (unsigned long long)fl, (unsigned long long)bl);
-        m->size = fpslocker_reserve(m,m->image_size); m->patch_len = (sz - bl - fl + 0x3FFF) & ~0x3FFFull;
+        m->size = guest_fix_reserve(m, fpslocker_reserve(m,m->image_size)); m->patch_len = (sz - bl - fl + 0x3FFF) & ~0x3FFFull;
         if (m->patch_len > pre) die("%s patch area of %#llx bytes does not fit in the %#llx before the base", path, (unsigned long long)m->patch_len, (unsigned long long)pre);
         uint8_t *a = module_mmap(m->name, pre + m->size, m->nro);   // PEANUTS: module arena (see above)
         if (a == MAP_FAILED) die("%s mmap %#llx", m->name, (unsigned long long)(pre + m->size));
         m->base = a + pre;
         memcpy(m->base, raw, fl); memcpy(a, raw + fl, sz - bl - fl); if (bl) memcpy(m->base + m->back_off, raw + sz - bl, bl);
-        free(raw); install_key_page(m); window_apply(m); fiber_pac_apply(m); pac_patch_text(m); option_apply_patches(m); sdk_word_install(m); fpslocker_apply_plan(m);
+        free(raw); install_key_page(m); window_apply(m); fiber_pac_apply(m); pac_patch_text(m); option_apply_patches(m); sdk_word_install(m); fpslocker_apply_plan(m); guest_fix_install(m);
         if (bl && mprotect(m->base + m->back_off, bl, PROT_READ | PROT_EXEC)) die("%s mprotect back patch", m->name);
         seal_text(m);
         if (mprotect(a, m->patch_len, PROT_READ | PROT_EXEC)) die("%s mprotect patch", m->name);
@@ -1093,10 +1115,10 @@ static void map_image(module_t *m, const char *dir) {
         fpslocker_seal(m);
         return;
     }
-    m->size = fpslocker_reserve(m,(sz + 0x3FFF) & ~0x3FFFull);
+    m->size = guest_fix_reserve(m, fpslocker_reserve(m,(sz + 0x3FFF) & ~0x3FFFull));
     m->base = module_mmap(m->name, m->size, m->nro);   // PEANUTS: module arena (see above)
     if (m->base == MAP_FAILED) die("%s mmap", m->name);
-    memcpy(m->base, raw, sz); free(raw); install_key_page(m); window_apply(m); fiber_pac_apply(m); pac_patch_text(m); option_apply_patches(m); sdk_word_install(m); fpslocker_apply_plan(m);
+    memcpy(m->base, raw, sz); free(raw); install_key_page(m); window_apply(m); fiber_pac_apply(m); pac_patch_text(m); option_apply_patches(m); sdk_word_install(m); fpslocker_apply_plan(m); guest_fix_install(m);
     seal_text(m);
     uint64_t po = m->patch_off & ~0x3FFFull;
     if (mprotect(m->base + po, m->size - po, PROT_READ | PROT_EXEC)) die("%s mprotect patch", m->name);
