@@ -109,6 +109,15 @@ final class ExitNotice {
     }
 
     /**
+     * 3DECKER-NX: the log says the GPU stopped. Not by these words alone: every crash report has a line "GPU at crash: ... no GPU hang declared" (vka_crashgpu.h), which blamed the
+     * driver for crashes of the game's own code (report #7634); a dispatch left out says "drawing off or the device lost", and a file dropped "the device lost power"
+     */
+    static boolean gpuLost(String log) {
+        String l = log.replace("no GPU hang declared", "").replace("drawing off or the device lost", "").replace("the device lost power", "");
+        return l.contains("GPU hang") || l.contains("VK_ERROR_DEVICE_LOST") || l.contains("device lost") || l.contains("the device is lost");
+    }
+
+    /**
      * The sentence for a run's end, or null when there is nothing to tell (the player stopped it, swiped it away, the app was updated, the game ended by itself).
      * reason / status / desc: the process's ApplicationExitInfo (reason NONE without one); background: Android's importance for it was below visible; logTail: the
      * end of the run's log ("" without one)
@@ -116,7 +125,7 @@ final class ExitNotice {
     static String cause(Map<String, String> rec, int reason, int status, String desc, boolean background, String logTail) {
         if (!pending(rec)) return null;
         String st = rec.get("state"), log = logTail == null ? "" : logTail;
-        boolean gpu = log.contains("GPU hang") || log.contains("VK_ERROR_DEVICE_LOST") || log.contains("device lost");
+        boolean gpu = gpuLost(log);
         boolean crashLine = log.contains("CRASH sig="), fatal = log.contains("FATAL ");
         boolean oomLine = log.toLowerCase(Locale.ROOT).replace("out of memory?", "").contains("out of memory");   // 3DECKER-NX: not the shader step's question about an earlier run (report #351)
         // What the player did or an update: no notice
