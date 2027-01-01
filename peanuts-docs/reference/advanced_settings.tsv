@@ -270,6 +270,7 @@ DM_OPUS_SDK	developer	Diagnostics			text			both
 DM_OVERLAY	developer	Game			text			both						
 DM_PACKER_COMMIT	developer	Diagnostics			text			both						
 DM_PAD_ANTI_DEADZONE	developer	Input			text			both						
+DM_PAD_BATCH	developer	Input			text			both						
 DM_PAD_DEADZONE	developer	Input			text			both						
 DM_PAD_LABELLED	developer	Input			text			both						
 DM_PAD_MAP	developer	Input			text			both						
@@ -928,6 +929,7 @@ DM_VK_VIN_DYN	developer	Graphics			text		On where the device has it; off with Qu
 DM_VK_VIN_KEEP	developer	Graphics			text			both						
 DM_VK_VIN_SCALED_CVT	developer	Graphics			text		1 with Qualcomm's driver, 0 with others	both						
 DM_VK_VIN_SKIP	developer	Graphics			text			both						
+DM_VK_VPOOL_IMAGE	developer	Memory			text			both						
 DM_VK_VS_FRAG	developer	Graphics			text			both						
 DM_VK_VS_LAYERS	developer	Graphics			text			both						
 DM_VK_VS_NOCLIP	developer	Diagnostics			text			both						
