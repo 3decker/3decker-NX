@@ -490,7 +490,9 @@ static int copy_file(const char *from, const char *to, const struct stat *st, in
         if (r) break;
     }
     if (times) { struct timespec t[2] = {st->st_atim, st->st_mtim}; futimens(out, t); }   // PEANUTS
-    int e = errno; close(in); if (close(out)) r = -1; errno = e; return r;
+    int e = errno; close(in);
+    if (close(out)) { if (!r) e = errno; r = -1; }   // (the storage may tell of a failed write only here)
+    errno = e; return r;
 }
 // 3DECKER-NX: what a save's files and folders must let their owner do. One put back from a copy can lack it (reports #7523, #5813), and a console has no such thing: what is this app's
 // gets it back, and the copy of a file has it whosever the file is. Without it a copy could not take its guest name (copy_xattrs): the system sets an attribute only where its owner may
@@ -501,7 +503,7 @@ static void own_mode(const char *p, struct stat *st) {
 }
 // -1 (3DECKER-NX): the guest name (hle_fs.c FS_GUEST_NAME) did not come along, and without it the game would not find the entry. Any other attribute may stay behind
 static int copy_xattrs(const char *from, const char *to) {
-    char names[1024]; ssize_t n = llistxattr(from, names, sizeof names); if (n < 0 && errno == ERANGE) return -1;
+    char names[1024]; ssize_t n = llistxattr(from, names, sizeof names); if (n < 0 && errno != ENOTSUP && errno != ENODATA && errno != ENOSYS) return -1;
     for (ssize_t o = 0; n > 0 && o < n; o += (ssize_t)strlen(names + o) + 1) {
         char v[1024]; ssize_t k = lgetxattr(from, names + o, v, sizeof v);
         if ((k < 0 || lsetxattr(to, names + o, v, (size_t)k, 0)) && !strcmp(names + o, "user.org.d2rmobile.guest-name")) return -1;

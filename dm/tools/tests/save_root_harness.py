@@ -89,6 +89,9 @@ static int t_open(const char *p, int f, ...) {
 // foreign: a path holding it is another user's: its mode cannot be changed. 'x': how a guest name that cannot be set is asked for (bad_how)
 static const char *foreign; static int t_chmod(const char *p, int m) { size_t l = strlen(p); if (foreign && strstr(p, foreign) && (l < 7 || strcmp(p + l - 7, ".dm-own"))) { errno = EPERM; return -1; } return chmod(p, (mode_t)m); }
 static int t_lsetxattr(const char *p, const char *k, const void *v, size_t n, int f) { return bad(p, 'x') ? -1 : lsetxattr(p, k, v, n, f); }
+// bad_how 'c': the file opened last, whose close fails though it is closed; 'n': what cannot list its attributes
+static int t_close(int fd) { int b = fd == last_fd && bad(last_path, 'c'), e = errno, r = close(fd); if (b) errno = e; return b ? -1 : r; }
+static ssize_t t_llistxattr(const char *p, char *o, size_t n) { return bad(p, 'n') ? -1 : llistxattr(p, o, n); }
 static int t_ftruncate(int fd, off_t n) { return bad(t_opened, 't') ? -1 : ftruncate(fd, n); }
 static DIR *t_opendir(const char *p) {
     DIR *d = bad(p, 'l') ? NULL : opendir(p); size_t l = strlen(p), k = cut_name ? strlen(cut_name) : 0;
@@ -109,6 +112,9 @@ static struct dirent *t_readdir(DIR *d) { struct dirent *e = readdir(d); if (d =
 #define pwrite t_pwrite
 #undef open
 #define open t_open
+#undef close
+#define close t_close
+#define llistxattr t_llistxattr
 #define ftruncate t_ftruncate
 #undef chmod
 #define chmod t_chmod
@@ -705,7 +711,7 @@ def source(host):
               between(fs, 'HLE_FORCE("_ZN2nn2fs15DeleteDirectoryEPKc"', 'HLE_FORCE("_ZN2nn2fs12GetEntryTypeE')]
     if not s1: parts.append(between(fs, '#define FH_OUT(', 'typedef struct {') + between(fs, 'HLE_FORCE("_ZN2nn2fs9WriteFileE', 'HLE_FORCE("_ZN2nn2fs11GetFileSizeE'))
     opened = between(fs, '    int w = mode &' if s1 else '    const int w = mode &', '    struct stat st; fstat(fd, &st);')   # OpenFile past its image mounts
-    parts.append(between(fs, 'static int own_synced(', 'HLE_FORCE('))
+    if 'static int own_synced(' in fs: parts.append(between(fs, 'static int own_synced(', 'HLE_FORCE('))   # (an earlier version has none)
     parts.append('static int sd_copy_up(const char *p, char *o, size_t n) { (void)p; (void)o; (void)n; return 0; }\n'
                  'static Result fs_missed(const char *p, Result r) { (void)p; return r; }\n'
                  'static Result open_file(int *out, const char *path, int mode) {\n' + opened + '    *out = fd; return RES_OK;\n}\n')

@@ -40,6 +40,8 @@ static void name_lost(void) {   // the storage does not take the name: a copy wi
     CHECK(g_mnt[0].ro && has("save:/Z") && is(".dm-case-1", "upper") && !strcmp(name_of(p), "Z"), "the save can be read, and is as it was"); clean();
     restart(); mount_save(); CHECK(!g_mnt[0].ro && has("save:/Z"), "writable again"); put("save:/Z", "more");
     bad_name = ".new"; bad_how = 'x'; bad_e = ENOSPC; notices = 0; Result r = h_fs_Commit("save"); CHECK(r && is(".dm-case-1", "upper") && old_whole(), "nor does a Commit go through without it"); clean();
+    h_fs_Unmount("save"); restart(); rm_tree(w); bad_name = "/.dm-case-1"; bad_how = 'n'; bad_e = EIO; mount_save(); CHECK(g_mnt[0].ro && !strcmp(name_of(p), "Z"), "one whose attributes cannot be listed is not taken for one without"); clean();
+    restart(); rm_tree(w); bad_name = "/save"; bad_how = 'n'; bad_e = ENOTSUP; mount_save(); CHECK(!g_mnt[0].ro, "on storage that has none at all it mounts"); clean();
 }
 static void ours(void) {   // files that cannot be read or written and folders that cannot be listed or written in, all this app's
     static const struct { const char *rel; int mode; } way[] = {{"/a", 0444}, {"/a", 0200}, {"/a", 0}, {"/d", 0555}, {"/d", 0300}, {"/d", 0}, {"/d/b", 0}, {"", 0555}};
@@ -57,12 +59,19 @@ static void theirs(void) {   // another user's: nothing of theirs is changed, an
     CHECK(g_mnt[0].ro && old_whole() && mode_of(p) == 0555, "a folder of theirs that cannot be written in: the save is read only, as it was"); foreign = NULL; chmod(p, 0755);
 }
 static char hp_[1024]; static const char *work_of(const char *g) { PATH_LOCK(); return host_path_ex(g, hp_, sizeof hp_, NULL, 0) ? hp_ : "?"; }
+static void closed(void) {   // the storage tells of a failed write only as the copy is closed: no Commit has one file without the other
+    for (int k = 0; k < 2; k++) {
+        make_old(); foreign = NULL; chmod(work_of("save:/a"), 0444); foreign = "/a"; bad_name = ".dm-own"; bad_how = 'c'; bad_e = k ? EIO : ENOSPC;
+        CHECK(put("save:/a", "half"), "the game is told"); clean(); foreign = NULL; CHECK(!put("save:/z", "other"), "the other file is written");
+        CHECK(h_fs_Commit("save") && old_whole(), "the Commit is refused, and both files are the old ones"); h_fs_Unmount("save"); restart();
+    }
+}
 static void running(void) {   // it changes while the game runs
     char w[1200]; make_old(); snprintf(w, sizeof w, "%s", work_of("save:/a"));
     chmod(w, 0444); CHECK(goes_on("one"), "its permission is given back");
     chmod(w, 0444); foreign = "/a"; CHECK(goes_on("two"), "another user's: a copy takes its place");
     // the storage fails the copy, at each step of it: the save is tainted and the old one stays
-    static const struct { const char *name; int how, e; } way[] = {{".dm-own", 'o', ENOSPC}, {".dm-own", 'w', EIO}, {"/a", 'r', EIO}};
+    static const struct { const char *name; int how, e; } way[] = {{".dm-own", 'o', ENOSPC}, {".dm-own", 'w', EIO}, {".dm-own", 'c', ENOSPC}, {".dm-own", 'c', EIO}, {"/a", 'r', EIO}};
     for (int k = 0; k < N(way) + 1; k++) {
         foreign = NULL; chmod(work_of("save:/a"), 0444); foreign = "/a"; notices = 0; int f = k == N(way); if (!f) bad_name = way[k].name, bad_how = way[k].how, bad_e = way[k].e; else sync_at = syncs + 1;
         Result r = put("save:/a", "half"); CHECK(r, "the game is told"); put("save:/z", "other"); clean(); sync_at = -1; foreign = NULL; snprintf(w, sizeof w, "%s.work/.dm-own", S); CHECK(!there(w), "no copy is left");
@@ -100,7 +109,7 @@ static int cut(int argc, char **argv) {   // no save: cut <folder> <stop> <forei
 }
 int main(int argc, char **argv) {
     snprintf(S, sizeof S, "%s", argv[2]); if (!geteuid() && (setegid(65534) || seteuid(65534))) return 76;   // root may open anything
-    static const struct { const char *what; void (*run)(void); } t[] = {{"names", names}, {"name_lost", name_lost}, {"ours", ours}, {"theirs", theirs}, {"running", running}, {"others", others}};
+    static const struct { const char *what; void (*run)(void); } t[] = {{"names", names}, {"name_lost", name_lost}, {"closed", closed}, {"ours", ours}, {"theirs", theirs}, {"running", running}, {"others", others}};
     if (!strcmp(argv[1], "cut")) return cut(argc, argv);
     for (int i = 0; i < N(t); i++) if (!strcmp(argv[1], t[i].what)) { t[i].run(); fprintf(stderr, "%d checks, %d failed\n", checks, fails); return fails || !checks; }
     return 3;
@@ -139,6 +148,8 @@ class SaveFileMode(unittest.TestCase):
     def test_a_name_kept_as_an_attribute_is_never_lost(self): self.own('names')
 
     def test_a_copy_without_that_name_is_no_copy(self): self.own('name_lost')
+
+    def test_a_copy_that_fails_as_it_is_closed_stops_the_commit(self): self.own('closed')
 
     def test_a_save_of_ours_without_permissions_is_used_as_any_other(self): self.own('ours')
 
