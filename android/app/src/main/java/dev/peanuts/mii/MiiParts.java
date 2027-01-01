@@ -99,10 +99,6 @@ public final class MiiParts {
         return n + index;
     }
 
-    /** How many parts of a texture kind the file has (the console's: 62 eyes, 37 mouths, ...) */
-    public static int textures(int kind) { return kind >= 0 && kind < TEX_COUNT.length ? TEX_COUNT[kind] : 0; }
-    public static int shapes(int kind) { return kind >= 0 && kind < SHAPE_COUNT.length ? SHAPE_COUNT[kind] : 0; }
-
     /** A face part as a picture, or null when the firmware has none at that index (an absent part has size 0: no beard, no mole) */
     public Texture texture(int kind, int index) throws IOException {
         int e = entry(TEX_COUNT, kind, index);

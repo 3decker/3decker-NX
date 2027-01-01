@@ -6,8 +6,6 @@ import android.content.res.Configuration;
 import android.os.Bundle;
 import android.view.View;
 import android.view.Window;
-import android.view.WindowInsets;
-import android.view.WindowInsetsController;
 
 /**
  * Android's status and navigation bars on the launcher's windows: hidden in landscape as a game hides them (GameActivity.immersive), a swipe from the

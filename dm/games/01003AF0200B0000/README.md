@@ -21,7 +21,7 @@
 ### Frame rate
 
 - **Handheld mode and the game's 30 fps setting are highly recommended on mid-range devices** (such as the Odin 2,
-  Snapdragon 8 Gen 2). With them and the profile's `DM_GPU_TURBO=1`, Spring Village holds 30 fps: about 29 ms of GPU
+  Snapdragon 8 Gen 2). With them and nx2android's `DM_GPU_TURBO=1` (3decker-NX has no such switch), Spring Village holds 30 fps: about 29 ms of GPU
   work a frame, frame work p50 28.9 ms and p95 29.3 ms, no long frames.
 - Docked: in the Spring Village shrine courtyard the Odin 2 now holds 30 fps at the full 1920x1080 (frame time p50 about
   33.5 ms, p95 38-40 ms; GPU time p95 about 33-35 ms). Earlier builds measured 21-25 fps there. The game is still close to
@@ -43,7 +43,7 @@
   picture stays as sharp. Both builds hold 30 fps in Spring Village. Handheld measures the same with and without the row
   (GPU time p95 about 27-30 ms). In Docked the row gives slightly more headroom (GPU time p95 about 33 ms against 35 ms,
   frame time p95 about 37.7 ms against 39.5 ms), within the scene's variance.
-- `DM_GPU_TURBO=1` holds the GPU at its highest clock. It uses more power; `DM_GPU_TURBO=0` in `env.txt` turns it off.
+- nx2android's `DM_GPU_TURBO=1` holds the GPU at its highest clock and uses more power. 3decker-NX has no such switch.
 
 ### Tested devices
 

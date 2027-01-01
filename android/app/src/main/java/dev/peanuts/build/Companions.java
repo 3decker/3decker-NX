@@ -60,16 +60,6 @@ public final class Companions {
         }
     }
 
-    /** The package folders in root that hold a companion (package.json), by name */
-    public static List<String> installed(File root) {
-        List<String> out = new ArrayList<>();
-        File[] dirs = root == null ? null : root.listFiles();
-        if (dirs == null) return out;
-        for (File d : dirs) if (d.isDirectory() && !d.getName().endsWith(".new") && !d.getName().endsWith(".old") && new File(d, "package.json").isFile()) out.add(d.getName());
-        java.util.Collections.sort(out, String.CASE_INSENSITIVE_ORDER);
-        return out;
-    }
-
     /** Installer.installedVerified(root, package): true when the installed version was checked against a publisher-provided digest (its sha256, or a sibling
      * .sha256 asset), false for "unverified" (no digest was published anywhere, so only this device's own first-install fingerprint is on file) or not installed */
     public static boolean installedVerified(File root, String packageName) {
@@ -82,11 +72,7 @@ public final class Companions {
     }
 
     /** Installer.repair(root, package): completes or rolls back a swap a killed process left half-done (no single app-startup hook reaches dev.peanuts from
-     * here, so this is called opportunistically wherever a package is touched - CompanionSection's refreshInstalled() calls it). Kept for callers with no
-     * Context (never skips for a running game). */
-    public static void repair(File root, String packageName) { repair(root, packageName, null); }
-
-    /** As above, plus ctx (nullable): skips entirely while this app's own game process is running - see dev.peanuts.ui.CompanionPort's matching overload */
+     * here, so this is called opportunistically wherever a package is touched - CompanionSection's refreshInstalled() calls it). ctx (nullable): skips entirely while this app's own game process is running - see dev.peanuts.ui.CompanionPort's matching overload */
     public static void repair(File root, String packageName, Context ctx) {
         if (root == null) return;
         try {
@@ -114,10 +100,7 @@ public final class Companions {
         dev.peanuts.Installer.install(item.raw, root, cacheDir, (what, done, total) -> { if (progress != null) progress.on(what, done, total); }, null, ctx);
     }
 
-    /** Never refuses for a running game (no Context) */
-    public static void remove(File root, String packageName) throws IOException { remove(root, packageName, null); }
-
-    /** As above, plus ctx (nullable): refuses ("close the game first") while the game is running - see install()'s overload */
+    /** ctx (nullable): refuses ("close the game first") while the game is running - see install()'s overload */
     public static void remove(File root, String packageName, Context ctx) throws IOException {
         dev.peanuts.Installer.remove(root, packageName, ctx);
     }

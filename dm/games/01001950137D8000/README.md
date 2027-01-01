@@ -88,7 +88,7 @@ The levels differ only in `textureQuality` (full vs half). Changing the level ch
 
 ## Skip intro
 
-The boot plays scene 0 (`Init`, `untoldtales_intro.webm`) and scene 1 (`IntroVideos`, `Intro_Logos.webm`) before `MainMenuFinal`, about 20 s. Both use `CutsceneVideoPlayerBase`, which loads its `LevelToLoad` when the video ends; the story cutscenes (scenes 39–47) use the same class. The profile's `DM_HKM_SKIPINTRO` option (update v65536 only) replaces the `Debug.Log` at the end of `CutsceneVideoPlayerBase.Start` (main+0x401c60) with a check of the active scene's build index: for 0 or 1 it calls `SkipCutscene`, which loads the next scene at once. On the Odin 3 (Turnip, 2026-11-21) the menu showed about 9 s after launch, with no logos. Story cutscenes were not replayed with the option on.
+The boot plays scene 0 (`Init`, `untoldtales_intro.webm`) and scene 1 (`IntroVideos`, `Intro_Logos.webm`) before `MainMenuFinal`, about 20 s. Both use `CutsceneVideoPlayerBase`, which loads its `LevelToLoad` when the video ends; the story cutscenes (scenes 39–47) use the same class. This profile's option is `DM_HKM_SKIPALL`, which skips the story cutscenes too. An earlier one for the intro alone, `DM_HKM_SKIPINTRO` (update v65536 only), is not in it; it replaces the `Debug.Log` at the end of `CutsceneVideoPlayerBase.Start` (main+0x401c60) with a check of the active scene's build index: for 0 or 1 it calls `SkipCutscene`, which loads the next scene at once. On the Odin 3 (Turnip, 2026-11-21) the menu showed about 9 s after launch, with no logos. Story cutscenes were not replayed with the option on.
 
 ## Saves
 

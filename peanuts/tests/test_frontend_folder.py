@@ -64,8 +64,8 @@ class UpstreamNames(unittest.TestCase):
         self.assertIn('return new Game(o.getString("title_id"), o.getString("name"), o.getString("game"), o.getString("pack"), o.optLong("used", 0));', game)
         self.assertRegex(game, r'\n\s+(public )?static boolean ready\(Game g\) \{')
         self.assertIn('private static SharedPreferences prefs(Context c) { return Prefs.open(c, "games"); }', game)
-        self.assertIn('new JSONArray(prefs(c).getString("list", "[]"))', game)
-        self.assertIn('prefs(c).edit().putString("list", a.toString()).commit();', game)
+        self.assertIn('prefs(c).getString("list", "[]")', game)
+        self.assertIn('prefs(c).edit().putString("list", a.toString())', game)
         self.assertIn('static SharedPreferences open(Context c, String name) { return c.getSharedPreferences(name, Context.MODE_MULTI_PROCESS); }',
                       read(UP / 'Prefs.java'))
         folder = read(LAUNCH / 'FrontendFolder.java')
@@ -84,7 +84,7 @@ class UpstreamNames(unittest.TestCase):
     def test_a_list_that_does_not_read_whole_changes_nothing(self):
         folder = read(LAUNCH / 'FrontendFolder.java')
         listed = folder[folder.index('private static Map<String, Listed> listed('):folder.index('/** Title ID → name of every game')]
-        self.assertNotIn('"load"', listed, 'Game.load gives the cards before a damaged one: the list is read strictly instead')
+        self.assertNotIn('"load"', listed, 'Game.load passes over a damaged card: the list is read strictly instead')
         self.assertIn('new JSONArray(', listed)
         self.assertIn('list.getJSONObject(i)', listed)
         run = folder[folder.index('private static void syncNow('):folder.index('/** The folders turned off or swapped for another')]

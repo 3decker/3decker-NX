@@ -110,7 +110,7 @@ def cuts(src):
     out = re.search(r'    private (?:static )?boolean scanning;[^\n]*\n', src)[0]
     if 'static void resumed(' in src:
         out += between(src, '    private static boolean hadAccess', '    /** MainActivity.onResumeViews')
-    out += between(src, '    private static String cleared;', '    /** The game sheet of a title')
+    out += between(src, '    private static String cleared;', '    /** A game the scan found: its name')
     out += between(src, scan, '    /**\n     * The lightweight half of')
     return out, next(ln for ln in between(src, 'void fill(Activity a', '    /** Returning from a game page').split('\n') if '!everScanned' in ln)
 

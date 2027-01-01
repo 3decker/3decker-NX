@@ -1485,7 +1485,6 @@ final class TouchControls extends View {
     }
 
     // ---- Drawing ----
-    private int alpha(float a) { return Math.max(0, Math.min(255, Math.round(255 * a * opacity))); }
 
     private LinearGradient sample;   // without a host: the dark sample picture where the game's picture goes
     private android.graphics.Bitmap backdrop;   // without a host: a game's last frame or the player's picture there instead (EditorBackdrop)

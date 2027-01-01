@@ -19,14 +19,4 @@
         <item name="pnIconInk">@color/bn_on_banana</item>
         <item name="pnIconKernel">@color/bn_on_banana</item>
     </style>
-
-    <!-- The drawer of the sections on a phone (dev.peanuts.ui.SettingsPage): it slides in a little from the left and fades in (Motion.ENTER), out with a fade -->
-    <style name="PeanutsDrawer">
-        <item name="android:windowEnterAnimation">@anim/peanuts_drawer_in</item>
-        <item name="android:windowExitAnimation">@anim/peanuts_drawer_out</item>
-    </style>
-    <style name="PeanutsDrawerReduced">
-        <item name="android:windowEnterAnimation">@anim/peanuts_fade_in</item>
-        <item name="android:windowExitAnimation">@anim/peanuts_fade_out</item>
-    </style>
 </resources>

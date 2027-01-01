@@ -8,7 +8,6 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 import android.view.Gravity;
-import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
@@ -19,7 +18,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.function.Consumer;
 
-import dev.nxnative.android.R;
 import dev.peanuts.ui.Feel;
 import dev.peanuts.ui.PUi;
 import dev.peanuts.users.UsersPort;

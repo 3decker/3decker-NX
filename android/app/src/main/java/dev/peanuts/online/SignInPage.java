@@ -51,10 +51,7 @@ final class SignInPage {
 
     // ---- Parts ----
 
-    /** The user's picture with the globe badge; ring: one slow yellow ring around it that breathes once (no ring and no motion where animations are off) */
-    static View picture(Context c, UsersPort.User u, int index, int sizeDp, boolean ring) { return picture(c, u, index, sizeDp, ring, true); }
-
-    /** The same; badge false: without the globe (the account page's second screen, where the line under the name says it) */
+    /** The user's picture with the globe badge; ring: one slow yellow ring around it that breathes once (no ring and no motion where animations are off); badge false: without the globe (the account page's second screen, where the line under the name says it) */
     static View picture(Context c, UsersPort.User u, int index, int sizeDp, boolean ring, boolean badge) {
         FrameLayout f = new FrameLayout(c);
         View pic = UserFace.box(c, u.name, UserPictures.of(c.getFilesDir(), u.uid, index), sizeDp, Math.max(14, sizeDp / 7), false);

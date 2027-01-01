@@ -137,9 +137,6 @@ public final class Rtl {
         return b;
     }
 
-    /** Letter spacing for text drawn by hand: none when it has Arabic letters */
-    public static float spacing(CharSequence s, float em) { return ArabicText.has(s) ? 0f : em; }
-
     // ---- Places
 
     /** setMargins by start and end */

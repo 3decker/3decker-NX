@@ -16,7 +16,6 @@ import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.WindowInsets;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -255,18 +254,6 @@ public final class PUi {
         box.text(message);
         if (detail != null && detail.length() > 0) box.add(details(a, detail), Sheet.LABEL);
         return new Sheet(a).setTitle(title).setView(box);
-    }
-
-    /** A small warning chip ("! Pack from other tools") whose tap shows the whole sentence in a small dialog */
-    public static TextView warnChip(Activity a, CharSequence s, CharSequence title, CharSequence message) {
-        TextView t = text(a, "!  " + s, 12, R.color.bn_text, 600);
-        t.setBackground(ThemeParts.pressable(a, ThemeParts.Part.PILL, col(a, R.color.bn_warn_tint), dp(a, 999), 0, 0));
-        t.setPaddingRelative(dp(a, 10), dp(a, 5), dp(a, 12), dp(a, 5));
-        t.setSingleLine(true);
-        t.setEllipsize(TextUtils.TruncateAt.END);
-        t.setContentDescription(s + ": tap for details");
-        t.setOnClickListener(v -> new Sheet(a).setTitle(title).setMessage(message).setPositiveButton("OK", null).show());
-        return t;
     }
 
     /** A game's tile: the first letter of its name on banana yellow, rounded */

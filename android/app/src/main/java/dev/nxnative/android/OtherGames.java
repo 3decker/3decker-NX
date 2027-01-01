@@ -93,10 +93,7 @@ final class OtherGames {
         return m.find() ? m.group(1).trim() : null;
     }
 
-    /** Every game found, by console, then by name; on a thread of its own (it reads folders) */
-    static List<Game> scan(Context c) { return scan(c, new java.util.HashSet<>()); }
-
-    /** The same; unread gets the consoles with a folder that could not be read now (right after an app update the document provider can refuse a moment, a card can be out):
+    /** Every game found, by console, then by name; on a thread of its own (it reads folders). unread gets the consoles with a folder that could not be read now (right after an app update the document provider can refuse a moment, a card can be out):
      *  none found there does not mean that the player has no games */
     static List<Game> scan(Context c, java.util.Set<String> unread) {
         List<Game> out = new ArrayList<>();

@@ -154,9 +154,6 @@ public final class Pack {
     /** Whether this app made the pack (its made_by row), so its code can be updated without asking when only the tools changed */
     boolean madeByApp() { return madeBy.startsWith("app "); }
 
-    /** The shader library this APK's host loads from the pack: shaders/v-<DMSH_VK_CHAIN>/dmsh_vk.lib (vka_shader.c makes the path itself; pack.tsv's row is not read), null when missing */
-    File library() { return libraryOf(dir); }
-
     static File libraryOf(File dir) {
         File f = new File(dir, "shaders/v-" + BuildConfig.NX_DMSH_VK_CHAIN + "/dmsh_vk.lib");
         return f.isFile() ? f : null;

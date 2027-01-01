@@ -39,7 +39,7 @@ Read the profile's porting log in the comment header of [`android.tsv`](https://
 ## Frame rate
 
 - 30 fps, as on the Switch. The game runs at the same speed at 30 and at 60.
-- 60 fps works on the Odin 2: port with `--fps60`, or put `DM_FPS_CEILING=0` in the data pack's `env.txt`. It held 60 in the town and in the atelier, for about a third more battery current (about 850 mA instead of 640 mA in the atelier).
+- 60 fps works on the Odin 2: in nx2android, with its `--fps60` or `DM_FPS_CEILING=0`, which 3decker-NX does not have. It held 60 in the town and in the atelier, for about a third more battery current (about 850 mA instead of 640 mA in the atelier).
 
 ## Tested devices
 

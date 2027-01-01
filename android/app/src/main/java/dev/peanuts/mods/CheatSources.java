@@ -332,15 +332,6 @@ public final class CheatSources {
         }
     }
 
-    /**
-     * The check data of each source's file of this build, where it is not recorded yet (MncfConvert.check with the game's own main of the build, the pack's).
-     * Never on the main thread: it reads the game's main and searches it, seconds for a large game. A file the converter cannot read gets a .none mark, so it
-     * is not tried again; the source works as on 0.1.8 either way. Returns how many were recorded
-     */
-    public static int record(File folder, String titleId, String build, File pack) {
-        synchronized (CHECKING) { return record(folder, titleId, build, new Main(pack, build)); }
-    }
-
     private static int record(File folder, String titleId, String build, Main main) {
         int n = 0;
         String b = build == null ? null : build.toUpperCase(Locale.ROOT);

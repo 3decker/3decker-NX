@@ -5,7 +5,6 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.net.Uri;
-import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.OpenableColumns;
@@ -213,7 +212,7 @@ public final class FrontendFolder {
 
     /**
      * The games of Home's list this APK runs, by title ID (the first card of a title: the one a title ID launch starts), in the list's order. The list is read
-     * strictly, card by card as Game.fromJson reads one: a list that does not read whole (Game.load would give the cards before the damage, or none) throws, so
+     * strictly, card by card as Game.fromJson reads one: a list that does not read whole (Game.load passes over what it cannot read) throws, so
      * no entry is taken away for a game that is still on Home
      */
     private static Map<String, Listed> listed(Context c) throws JSONException {
@@ -222,7 +221,7 @@ public final class FrontendFolder {
         Map<String, Listed> out = new LinkedHashMap<>();
         for (int i = 0; i < list.length(); i++) {
             JSONObject o = list.getJSONObject(i);
-            dev.nxnative.android.Game g = dev.nxnative.android.Game.fromJson(o);   // throws as Game.load would stop: a card without its title ID, name, game or pack
+            dev.nxnative.android.Game g = dev.nxnative.android.Game.fromJson(o);   // throws where Game.load passes over it: a card without its title ID, name, game or pack
             String tid = o.getString("title_id").toUpperCase(Locale.ROOT);
             if (!profiles.containsKey(tid) || out.containsKey(tid)) continue;
             String n = o.getString("name");

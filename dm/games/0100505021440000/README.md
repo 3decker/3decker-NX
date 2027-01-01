@@ -22,7 +22,7 @@
 ### Frame rate
 
 - Up to 60 fps, with the frame-rate governor stepping between 60, 40 and 30. On the tested device handheld (1280x720) reaches 60 fps on the overworld and 40 in the village; docked (1920x1080) holds 30, at a higher SoC temperature. The game itself caps Unreal at 30 and asks for present interval 2; the profile lifts both (`fps_locks.tsv`). The operation mode is the pause menu's own setting, and it decides the render resolution.
-- The GPU is asked for its high clocks while it is the limit (`DM_GPU_TURBO=auto`). Without that, a held frame rate lets the GPU governor lower the clock until the work fills the longer frame: measured at ~22 fps with a cool SoC, against 30 fps held once the clocks were asked for. A low temperature alongside a low frame rate is that downclocking, not headroom.
+- The GPU is asked for its high clocks while it is the limit (nx2android's `DM_GPU_TURBO=auto`; 3decker-NX has no such switch). Without that, a held frame rate lets the GPU governor lower the clock until the work fills the longer frame: measured at ~22 fps with a cool SoC, against 30 fps held once the clocks were asked for. A low temperature alongside a low frame rate is that downclocking, not headroom.
 
 ### Tested devices
 

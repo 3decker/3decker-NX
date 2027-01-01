@@ -1,5 +1,7 @@
 # Shaders
 
+> **3decker-NX:** this page also tells of the Mac and iPhone host, which was removed, and of other projects. A `DM_` switch listed in [env_switches_absent.tsv](env_switches_absent.tsv) does nothing in the Switch 1 engine.
+
 Finding, keying and translating shaders (`dm/gfx/tools/shader_split.py`, `dmsh_build.py`, `dmsh_xlate`, `Program.cs`) and their pipelines. Each entry: symptom, cause, fix, the games it was found on. The [symptom index](../agents/symptoms.md) lists every symptom.
 
 ## Containers by engine

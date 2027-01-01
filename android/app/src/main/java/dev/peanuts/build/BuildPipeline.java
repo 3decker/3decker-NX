@@ -399,9 +399,6 @@ public final class BuildPipeline {
         return am != null && dev.nxnative.android.Compat.canExactAlarms(am);
     }
 
-    /** The game the queue waits to start, 0 when it does not wait */
-    public static int waitingFor() { return waitingFor; }
-
     /** The service: the queue waits for reason before the game of id (null, 0: it waits no more) */
     static void waiting(String reason, int id) {
         String was = waitReason;
@@ -593,9 +590,6 @@ public final class BuildPipeline {
         return CHANNEL_DONE;
     }
 
-    /** Starts the build, or puts it into the queue; returns its id (for {@link #attach}/{@link #cancel}), or 0 when the request is not buildable (the listener is told why) */
-    public static int start(Context ctx, BuildRequest req, BuildListener l) { return start(ctx, req, false, l); }
-
     /**
      * Same, with buildAnyway: the player's explicit "Build anyway" on the sheet's Version row (P1) for a dump whose version is not
      * one of the profile's builds. Without it, a job that turns out to need that relaxation stops and asks instead of trying it on its own (Prepare.run).
@@ -692,8 +686,6 @@ public final class BuildPipeline {
         LISTENERS.put(id, l);
         if (running == id) { String s = lastStep, d = lastDetail; int p = lastPercent; MAIN.post(() -> l.progress(s, p, d)); }
     }
-
-    public static void detach(int id) { LISTENERS.remove(id); }
 
     public static void cancel(Context ctx) {
         try { ctx.startService(new android.content.Intent(ctx, BuildService.class).setAction(BuildService.ACTION_CANCEL).putExtra("from", "the app")); } catch (RuntimeException e) { Log.w(TAG, "cancel: " + e); }

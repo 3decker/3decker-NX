@@ -46,6 +46,18 @@ class LedgerOptions(unittest.TestCase):
         self.assertEqual(reads.get('DM_VK_TU_FLUSHALL'), {'dm/gfx/vk_android/vka_dev.c', 'dm/gfx/vk_android_mali/vka_dev.c'}, 'an option the replay reads keeps its row, read where the code reads it')
 
 
+class Absent(unittest.TestCase):
+    """3DECKER-NX: a switch the docs name and nothing reads is in env_switches_absent.tsv, with where it is; a kept `where` stays and an unknown one is told"""
+    def test_rows(self):
+        with tempfile.TemporaryDirectory() as t:
+            f = Path(t) / 'absent.tsv'
+            f.write_text(env_switches.ABSENT_HEAD + 'DM_A\tmac\nDM_BACK\tother\nDM_C\tnowhere\n', encoding='utf-8', newline='')
+            with mock.patch.object(env_switches, 'ABSENT', f):
+                text, bad = env_switches.absent(['DM_A', 'DM_C', 'DM_CAP_HOLD', 'DM_NEW'])
+        self.assertEqual(text, env_switches.ABSENT_HEAD + 'DM_A\tmac\nDM_C\tnowhere\nDM_CAP_HOLD\ts2\nDM_NEW\tother\n', 'a switch something reads again loses its row')
+        self.assertEqual(bad, ['DM_C'])
+
+
 class Gates(unittest.TestCase):
     def test_columns(self):
         self.assertEqual(env_switches.gate_problems({'DM_VK_FSR': ('3', '0.5', '2027-01-04')}), [])

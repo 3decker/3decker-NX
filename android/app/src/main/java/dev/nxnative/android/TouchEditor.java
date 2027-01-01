@@ -18,7 +18,6 @@ import android.view.WindowManager;
 public final class TouchEditor extends Activity {
     private TouchControls controls;
 
-    static void open(Activity a) { open(a, null); }
     /** titleId: a game's page (its own layout, This game / All games along the top), or null for every game */
     static void open(Activity a, String titleId) { a.startActivity(new Intent(a, TouchEditor.class).putExtra("title_id", titleId)); }
 

@@ -14,7 +14,6 @@ import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.WindowInsets;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -385,14 +384,6 @@ public final class Ui {
         t.setBackground(ThemeParts.surface(c, ThemeParts.Part.PILL, col(c, R.color.bn_tint), dp(c, 999), col(c, R.color.bn_card_stroke), dp(c, 1)));
         t.setPaddingRelative(dp(c, 10), dp(c, 4), dp(c, 12), dp(c, 4));
         return t;
-    }
-
-    /** A group's label with an action at its right ("Your games" and Add game) */
-    static LinearLayout sectionHeader(Context c, CharSequence label, View action) {
-        LinearLayout top = row(c);
-        top.addView(section(c, label), weight());
-        top.addView(action);
-        return top;
     }
 
     // ---- Buttons ----

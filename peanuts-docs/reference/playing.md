@@ -1,5 +1,7 @@
 # Playing
 
+> **3decker-NX:** this page also tells of the Mac and iPhone host, which was removed, and of other projects. A `DM_` switch listed in [env_switches_absent.tsv](env_switches_absent.tsv) does nothing in the Switch 1 engine.
+
 How to build and install a game: [nxnative's README](nxnative.md#how-to-play).
 
 - **Settings:** a screen before the game starts sets frame rate, resolution, docked or handheld mode, language, rumble and more. Tap **Play**; your choices are remembered. What each one does: [Settings](settings.md).

@@ -167,12 +167,6 @@ public final class FolderKinds {
 
     public static final List<FolderKind> ALL = Collections.unmodifiableList(Arrays.asList(GAMES, ADDONS, BUILDS, SAVES, MEDIA, FRONTEND));
 
-    /** The kind of this key, else null */
-    public static FolderKind of(String key) {
-        for (FolderKind k : ALL) if (k.key.equals(key)) return k;
-        return null;
-    }
-
     /** The kind whose picker this request code is, else null */
     public static FolderKind ofRequest(int request) {
         for (FolderKind k : ALL) if (k.request == request) return k;

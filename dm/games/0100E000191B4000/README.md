@@ -26,7 +26,7 @@
 
 ### Quirks and known issues
 
-- The name entry rejected every name ("This name cannot be used") until the profile set `DM_NGC_CONTENT_VERSION=1`. The host has no word list, so the filter's version read 0 and the game treated every name as blocked. Reading 1 fixes it. The row is a profile-scope switch, so no other game is affected.
+- The name entry rejected every name ("This name cannot be used") until nx2android's profile set `DM_NGC_CONTENT_VERSION=1`. 3decker-NX needs no switch: its word list is always version 1 (`hle_misc.c`). The host has no word list, so the filter's version read 0 and the game treated every name as blocked. Reading 1 fixes it.
 - The game ran out of address space at boot with the default memory layout; `game.tsv` now sets an 8 GB alias region and a 2 GB pool.
 - No graphical glitches seen. A 30 minute soak was not run.
 

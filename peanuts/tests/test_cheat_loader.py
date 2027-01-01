@@ -58,15 +58,9 @@ class Sources(unittest.TestCase):
         prefs = (LAUNCHER / 'Prefs.java').read_text(encoding='utf-8')
         self.assertRegex(prefs, r'static boolean cheatsGame\(String titleId\) \{ return true; \}\s+// PEANUTS')
 
-    def test_the_cheat_rows_read_the_sources(self):
-        ui = (LAUNCHER / 'CheatsUi.java').read_text(encoding='utf-8')
-        self.assertRegex(ui, r'add\.accept\(CheatsBridge\.filesRow\(a, g, again\)\);\s+// PEANUTS')
-        lib = (APP / 'main/java/dev/peanuts/ui/LibrarySettings.java').read_text(encoding='utf-8')
-        self.assertIn('dev.nxnative.android.CheatsBridge.result(a, request, result, data)', lib, "the sheet's pickers come back through LibrarySettings.result")
+    def test_the_old_imports_become_sources(self):
         mc = (LAUNCHER / 'ModCheats.java').read_text(encoding='utf-8')
         self.assertIn('CheatSources.migrate(', mc, "upstream's imported/ files become sources")
-        bridge = (LAUNCHER / 'CheatsBridge.java').read_text(encoding='utf-8')
-        self.assertIn('Icons.tile(row.tile, "folder")', bridge, "the Cheat files row's tile is the Peanuts folder icon, no emoji")
 
     def test_the_page_replaces_the_rows(self):   # Part D
         prefs = (LAUNCHER / 'Prefs.java').read_text(encoding='utf-8')
@@ -78,8 +72,6 @@ class Sources(unittest.TestCase):
         self.assertIn('dev.peanuts.mods.CheatsPage.stepTab(', settings)
         page = (MODS / 'CheatsPage.java').read_text(encoding='utf-8')
         self.assertIn('stick(content, top);', page, "the page's top stays while the rest scrolls under it (the canvas)")
-        lib = (APP / 'main/java/dev/peanuts/ui/LibrarySettings.java').read_text(encoding='utf-8')
-        self.assertLess(lib.index('CheatImportUi.result('), lib.index('CheatsBridge.result('), "the page's Add is asked before the rows' sheet (the same request codes)")
 
     def test_the_panel_has_a_mods_tab(self):   # Part E
         panel = (LAUNCHER / 'SidePanel.java').read_text(encoding='utf-8')

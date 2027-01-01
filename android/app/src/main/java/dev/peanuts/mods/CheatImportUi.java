@@ -34,9 +34,9 @@ import dev.peanuts.ui.Sheet;
 public final class CheatImportUi {
     private CheatImportUi() {}
 
-    public static final int REQ_FILE = CheatsBridge.REQ_FILE, REQ_FOLDER = CheatsBridge.REQ_FOLDER;   // the cheat rows' codes: this page replaces those rows
+    public static final int REQ_FILE = CheatsBridge.REQ_FILE, REQ_FOLDER = CheatsBridge.REQ_FOLDER;
     private static final int REQ_SAVE = 93;
-    private static boolean waiting;   // a pick of this page is open (the rows' sheet uses the same codes)
+    private static boolean waiting;   // a pick of this page is open (false after the app was killed under the picker: the result is left)
     private static android.content.Context lang;   // for tx's templates
     private static String saving;     // the source whose zip the open picker is for
 
@@ -333,7 +333,8 @@ public final class CheatImportUi {
             if (result == Activity.RESULT_OK && data != null && data.getData() != null) save(a, data.getData());
             return true;
         }
-        if (request != REQ_FILE && request != REQ_FOLDER || !waiting) return false;
+        if (request != REQ_FILE && request != REQ_FOLDER) return false;
+        if (!waiting) return true;
         waiting = false;
         if (result != Activity.RESULT_OK || data == null || data.getData() == null) return true;
         CheatsPage.Game g = CheatsPage.shown();

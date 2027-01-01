@@ -111,10 +111,7 @@ final class ReleaseNotes {
         for (String[] im : images) out.add(new Block(Kind.IMAGE, 0, null, im[1], new ArrayList<>(), im[0]));
     }
 
-    /** Inline Markdown of s appended to t as plain text, its styles to spans (positions in t) */
-    static void inline(String s, StringBuilder t, List<Span> spans) { inline(s, t, spans, new ArrayList<>()); }
-
-    /** The same; the images met go to images as { https url, alt } in order (other links are dropped) */
+    /** Inline Markdown of s appended to t as plain text, its styles to spans (positions in t); the images met go to images as { https url, alt } in order (other links are dropped) */
     private static void inline(String s, StringBuilder t, List<Span> spans, List<String[]> images) {
         int i = 0, n = s.length();
         while (i < n) {

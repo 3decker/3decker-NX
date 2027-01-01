@@ -132,16 +132,6 @@ public final class Compat {
         return a.getWindowManager().getDefaultDisplay();
     }
 
-    /** 3DECKER-NX: Context.getDisplay for any context: an activity's own display, else the default display (Android 10) */
-    @SuppressWarnings("deprecation")
-    public static Display display(Context c) {
-        if (c == null) return null;
-        if (c instanceof Activity) return display((Activity) c);
-        if (Build.VERSION.SDK_INT >= 30) return c.getDisplay();
-        android.view.WindowManager wm = (android.view.WindowManager) c.getSystemService(Context.WINDOW_SERVICE);
-        return wm != null ? wm.getDefaultDisplay() : null;
-    }
-
     /** The window's bounds (WindowManager.getCurrentWindowMetrics) */
     @SuppressWarnings("deprecation")
     public static Rect windowBounds(Activity a) {

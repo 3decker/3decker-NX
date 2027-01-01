@@ -59,9 +59,6 @@ public final class PadPrefs {
 
     public static void put(Context c, InputDevice d, PadSetup p) { write(c, "setup:", d, p.encode()); }
 
-    /** Back to the defaults for its kind: kept as such, so neither the copy for AYN's service nor an old key's setup comes back */
-    public static void reset(Context c, InputDevice d) { put(c, d, fresh(d)); }
-
     /** The parts the set-up found (keycode name to part), "" for the drawing's own (PadSetup.parts) */
     public static String parts(Context c, InputDevice d) { String s = read(c, "parts:", d); return s == null ? "" : s; }
     public static void parts(Context c, InputDevice d, String s) { write(c, "parts:", d, s); }

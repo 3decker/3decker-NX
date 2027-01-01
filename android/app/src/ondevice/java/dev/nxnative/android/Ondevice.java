@@ -141,8 +141,6 @@ public final class Ondevice {
 
     static void pause(MainActivity a) { if (panel != null && panel.a == a) panel.pause(); }
 
-    /** Whether Home shows the preparing card now */
-    static boolean showing() { return panel != null && panel.view.getVisibility() == View.VISIBLE; }
     /** The progress card when it shows (MainActivity puts it into the game list: at its game's place, or first for a game not listed yet), else null */
     static View cardView() { return panel != null && panel.view.getVisibility() == View.VISIBLE ? panel.view : null; }
     /** The job's own Manage sheet (Forget, the deletes), from the game's ⋯ while its card is the progress card */

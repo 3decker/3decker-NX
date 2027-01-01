@@ -23,8 +23,6 @@ public final class GpuGl {
     /** The GPU's short name (Readiness.gpuName), null until known */
     public static String name() { return Readiness.gpuName(renderer); }
 
-    static boolean done() { return done; }
-
     /** Asks once a process; then keeps the stand-in facts (Prefs.rememberGlFacts) and runs then on the main thread */
     static synchronized void probe(Context c, Runnable then) {
         if (started) return;

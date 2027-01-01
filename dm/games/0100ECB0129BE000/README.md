@@ -34,7 +34,7 @@ The device's own Qualcomm driver runs the port too, but its replay took 40-55 ms
 ### Quirks and known issues
 
 - The battle's 30 fps is the game's own frame rate (present interval 2), not a port limit.
-- The heaviest battle animations miss 30 fps on the Y700 (GPU about 32 ms a frame); the GPU's highest clock (DM_GPU_TURBO=1) is being tried for them.
+- The heaviest battle animations miss 30 fps on the Y700 (GPU about 32 ms a frame); the GPU's highest clock (`DM_GPU_TURBO=1`, a switch of nx2android that 3decker-NX does not have) is being tried for them.
 - There is no 60 fps patch yet: the battle's frame rate and its clock would have to be raised together.
 
 ## Open
