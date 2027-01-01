@@ -29,7 +29,7 @@ import java.util.Set;
 /**
  * Before the download is handed to Android (dev.peanuts.update.Updates.install, and Updater for the Mali version), every save folder in the app's storage, and each game's own save
  * folder picked elsewhere, goes into one .zip in {@link #folder} (UpdateSaves), with a progress window; a toast says the result and the install goes on. A
- * failure asks: Install anyway or Cancel. Saves over 2 GB are not zipped, and the player is told. Once a process for a version: Install again after a refusal does
+ * failure asks: Install anyway or Cancel. A console with more than 2 GB of saves is left out, the others are copied, and the player is told. Once a process for a version: Install again after a refusal does
  * not zip again. 3DS saves are not in it: Azahar keeps them in the folder the player picked in its setup, which no update changes.
  */
 public final class UpdateSavesUi {
@@ -75,7 +75,7 @@ public final class UpdateSavesUi {
         File own = Gba.dir(c).getParentFile();
         for (String k : NEW_CONSOLES) for (String d : new String[] {"saves", "states", "resume", "system/pcsx2/memcards", "system/Xenia-Edge/content"}) {   // Saturn's memory is in saves; PlayStation 2's cards and Xbox 360's saves are in system
             File f = new File(own, k + "/" + d);
-            if (f.isDirectory()) l.add(new UpdateSaves.Source(k + "/" + d + "/", f));
+            if (f.isDirectory()) l.add(new UpdateSaves.Source(k + "/" + d + "/", f, d.endsWith("/content") ? UpdateSaves.X360_DOWNLOADS : null));
         }
         Set<String> seen = new HashSet<>();
         String saves = new File(root, "saves").getAbsolutePath() + File.separator;
@@ -146,6 +146,13 @@ public final class UpdateSavesUi {
                     notAll(a, version, FAILED, "Out of reach:\n" + String.join("\n", missed) + (r.zip == null ? "" : "\n\nThe other saves are in " + r.zip), install);
                     return;
                 }
+                if (r.outcome == UpdateSaves.Outcome.DONE && !r.left.isEmpty()) {   // the others are in the .zip: what is not is said by its name
+                    List<String> big = new ArrayList<>(), room = new ArrayList<>();
+                    for (UpdateSaves.Left x : r.left) (x.room ? room : big).add(label(x.console) + (x.states ? ", " + dev.peanuts.ui.Lang.any(a, "Save states") : "") + ": " + UpdateSaves.size(x.bytes));
+                    notAll(a, version, big.isEmpty() ? FAILED : dev.peanuts.ui.Lang.any(a, TOO_BIG).replace("{}", String.join(", ", big)),
+                            (room.isEmpty() ? "" : "No room on the phone for:\n" + String.join("\n", room) + "\n\n") + "The other saves are in " + r.zip, install);
+                    return;
+                }
                 switch (r.outcome) {
                     case DONE:
                         dev.peanuts.ui.Toasts.makeText(a, dev.peanuts.ui.Lang.any(a, "Saves backed up: {}").replace("{}", r.zip.getName() + ", " + UpdateSaves.size(r.zip.length())), Toast.LENGTH_LONG).show();
@@ -155,7 +162,7 @@ public final class UpdateSavesUi {
                         install.run();
                         break;
                     case TOO_BIG:
-                        notAll(a, version, dev.peanuts.ui.Lang.any(a, "Saves not backed up: {} is more than 2 GB. Export them in Settings, Library, Saves of every game.").replace("{}", UpdateSaves.size(r.bytes)),
+                        notAll(a, version, dev.peanuts.ui.Lang.any(a, TOO_BIG).replace("{}", UpdateSaves.size(r.bytes)),
                                 missed.isEmpty() ? null : "Out of reach:\n" + String.join("\n", missed), install);
                         break;
                     default:
@@ -166,6 +173,10 @@ public final class UpdateSavesUi {
         }, "nx-update-saves").start();
     }
 
+    /** A console by the name of its folder in the .zip */
+    private static String label(String k) { return "dolphin".equals(k) ? "GameCube / Wii" : "cemu".equals(k) ? "Wii U" : AllGamesActivity.consoleLabel(k); }
+
+    private static final String TOO_BIG = "Saves not backed up: {} is more than 2 GB. Export them in Settings, Library, Saves of every game.";
     private static final String FAILED = "The copy of your saves could not be written. Your saves were only read, never changed.";
 
     /** The update waits for the player: what was not copied, Install anyway or Cancel */

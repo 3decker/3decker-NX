@@ -910,6 +910,7 @@ final class NewLines {
         "missing unique nn::os event thunks for Peace Walker handshake",
         "move(k, d); var again = function () { move(k, d); timer = setTimeout(again, 130); }; timer = setTimeout(again, 380);",
         "mtd v24.2.0 - a735 partial support test",
+        "no room on the phone:",
         "not one this app reads",
         "not reported, needs %s)",
         "not run on a phone here",

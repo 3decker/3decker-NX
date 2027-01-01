@@ -403,14 +403,6 @@ public final class GbaActivity extends ComponentActivity {
      * ARMSX2's options (its core option keys): OpenGL ES through LibretroDroid (this screen has no Vulkan); the resolution of the Picture settings; the game at once, not
      * the console's own start; no cheats and no camera
      */
-    private Variable[] saturnVariables() {
-        return new Variable[] {   // YabaSanshiro's option names; the resolution is the Picture settings
-                new Variable("yabasanshiro_resolution_mode", new String[] {"original", "2x", "4x"}[Math.max(0, Math.min(2, RetroPicture.look(this, padKey()).scale))], null),
-                new Variable("yabasanshiro_sh2coretype", "dynarec", null),
-                new Variable("yabasanshiro_system_language", Lang.spanish(this) ? "spanish" : "english", null),
-        };
-    }
-
     private Variable[] ps2Variables() {
         int scale = RetroPicture.look(this, padKey()).scale;
         return new Variable[] {
@@ -421,6 +413,16 @@ public final class GbaActivity extends ComponentActivity {
                 new Variable("armsx2_cheats", "disabled", null),
                 new Variable("armsx2_usb1", "none", null),
                 new Variable("armsx2_usb2", "none", null),
+        };
+    }
+
+    // ---- 3DECKER-NX: Sega Saturn ----
+
+    private Variable[] saturnVariables() {
+        return new Variable[] {   // YabaSanshiro's option names; the resolution is the Picture settings
+                new Variable("yabasanshiro_resolution_mode", new String[] {"original", "2x", "4x"}[Math.max(0, Math.min(2, RetroPicture.look(this, padKey()).scale))], null),
+                new Variable("yabasanshiro_sh2coretype", "dynarec", null),
+                new Variable("yabasanshiro_system_language", Lang.spanish(this) ? "spanish" : "english", null),
         };
     }
 

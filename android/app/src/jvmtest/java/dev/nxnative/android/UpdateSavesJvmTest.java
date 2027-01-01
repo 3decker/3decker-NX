@@ -20,6 +20,12 @@ public final class UpdateSavesJvmTest {
         try (FileOutputStream o = new FileOutputStream(f)) { o.write(s.getBytes(StandardCharsets.UTF_8)); }
     }
 
+    private static List<String> names(File zip) throws IOException {
+        List<String> l = new ArrayList<>();
+        try (ZipFile z = new ZipFile(zip)) { z.stream().filter(e -> !e.isDirectory()).forEach(e -> l.add(e.getName())); }
+        return l;
+    }
+
     public static void main(String[] args) throws IOException {
         check("saves-1.5.5-20261220-101500.zip".equals(UpdateSaves.name("1.5.5", "20261220-101500")), "name");
         check("saves-1.5_5_beta_-20261220-101500.zip".equals(UpdateSaves.name("1.5 5/beta?", "20261220-101500")), "odd version: " + UpdateSaves.name("1.5 5/beta?", "20261220-101500"));
@@ -38,6 +44,7 @@ public final class UpdateSavesJvmTest {
         List<File> extra = UpdateSaves.extra(dir, 3);
         check(extra.size() == 1 && extra.get(0).getName().contains("1.5.1"), "the oldest goes");
         check(UpdateSaves.extra(dir, 5).isEmpty(), "few enough");
+        check(UpdateSaves.extra(dir, 3, 3).size() == 1 && UpdateSaves.extra(dir, 3, 2).size() == 2 && UpdateSaves.extra(dir, 3, 0).size() == 3, "large ones: fewer stay, the newest always");
 
         File root = new File(t, "files");
         write(new File(root, "saves/0100000000010000/save.bin"), "mario");
@@ -51,7 +58,7 @@ public final class UpdateSavesJvmTest {
         long[] sz = UpdateSaves.size(src);
         check(sz[0] == 10 && sz[1] == 2, "size " + sz[0] + "/" + sz[1]);
 
-        check(UpdateSaves.run(src, dir, "1.5.5", "20261220-101500", 9, null).outcome == UpdateSaves.Outcome.TOO_BIG, "over the cap");
+        check(UpdateSaves.run(src, dir, "1.5.5", "20261220-101500", 4, null).outcome == UpdateSaves.Outcome.TOO_BIG, "over the cap");
         check(UpdateSaves.list(dir).size() == 4, "nothing written over the cap");
         List<UpdateSaves.Source> none = new ArrayList<>();
         none.add(new UpdateSaves.Source("dolphin/GC/", new File(root, "dolphin/GC")));
@@ -119,6 +126,25 @@ public final class UpdateSavesJvmTest {
         write(new File(at, "Half save.restore-set"), "1");
         List<UpdateSaves.Source> part = new ArrayList<>();
         check(UpdateSaves.add(part, "f/", new File(at, "Half save"), true) && !part.isEmpty(), "what a journal says goes in: " + part.size());
+
+        // one console over the limit does not keep the others' saves out of the copy (Xbox 360's add-ons, a PlayStation 2 with many states)
+        File big = new File(t, "big");
+        for (String n : new String[] {"ps1/saves/a", "ps2/system/pcsx2/memcards/Mcd001.ps2", "ps2/states/g/1", "ps2/states/g/2", "x360/c/E0/4D5307E6/00000001/save/a", "x360/c/E0/4D5307E6/Headers/00000002/h",
+                "x360/c/00/4D5307E6/00000002/dlc/a", "x360/c/00/4D5307E6/000b0000/tu/a", "x360/c/00/4D5307E6/00007000/game/a", "x360/c/E0/FFFE07D1/00010000/E0/Account"}) write(new File(big, n), "12345");
+        List<UpdateSaves.Source> all = new ArrayList<>();
+        for (String n : new String[] {"ps1/saves/", "ps2/states/", "ps2/system/pcsx2/memcards/"}) all.add(new UpdateSaves.Source(n, new File(big, n)));
+        all.add(new UpdateSaves.Source("x360/c/", new File(big, "x360/c"), UpdateSaves.X360_DOWNLOADS));
+        check(UpdateSaves.size(all.subList(3, 4))[1] == 3, "Xbox 360: saves, profile and the small headers, no downloads");
+        r = UpdateSaves.run(all, dir, "1.5.8", "20261223-101500", 9, Long.MAX_VALUE, null);
+        List<String> kept = names(r.zip);
+        check(r.outcome == UpdateSaves.Outcome.DONE && kept.equals(Arrays.asList("ps1/saves/a", "ps2/system/pcsx2/memcards/Mcd001.ps2")), "the others go in: " + kept);
+        check(r.left.size() == 2 && r.left.get(0).console.equals("x360") && !r.left.get(0).states && r.left.get(1).console.equals("ps2") && r.left.get(1).states && !r.left.get(1).room && r.left.get(1).bytes == 10, "and what is left out is said");
+        r = UpdateSaves.run(all, dir, "1.5.8", "20261223-101501", 100, 26, null);   // room for the saves of all, not for the states
+        check(r.files == 5 && r.left.size() == 1 && r.left.get(0).states && r.left.get(0).room, "the states are the first to give way: " + r.files);
+        r = UpdateSaves.run(all, dir, "1.5.8", "20261223-101502", 100, 30 + 5, null);
+        check(r.files == 7 && r.left.isEmpty(), "all of it: " + r.files);
+        r = UpdateSaves.run(all, dir, "1.5.8", "20261223-101503", 100, 0, null);
+        check(r.outcome == UpdateSaves.Outcome.FAILED && r.zip == null && r.left.size() == 4, "no room at all");
         System.out.println("ok");
     }
 }
