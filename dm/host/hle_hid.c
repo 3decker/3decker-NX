@@ -433,10 +433,14 @@ static uint32_t npad_style(void) {
 // 3DECKER-NX: one Joy-Con each, held sideways (Super Mario Party), as s2/dm/host/hle_hid.c has it. What the game set: the hold (libnx HidNpadJoyHoldType: 0 upright, 1 sideways) and, per
 // npad, 0 a pair or 1 + the Joy-Con it keeps (0 left, 1 right). A pad shown as a pair becomes that single Joy-Con only while the hold is sideways; upright, games keep the answers they had
 static _Atomic uint32_t g_hold_type; static _Atomic uint8_t g_joy_assign[DM_PLAYERS];
+// DM_PAD_SIDEWAYS=0 (at start, default 1): without it, as before 2.1.5: the hold is only noted, every assignment answers "a pair" and nothing is turned
+static _Atomic int g_sideways = -1;
+static int sideways_on(void) { int k = atomic_load_explicit(&g_sideways, memory_order_relaxed); if (k < 0) { const char *e = getenv("DM_PAD_SIDEWAYS"); k = !e || !*e || atoi(e) > 0; atomic_store(&g_sideways, k); } return k; }
+static int held_sideways(void) { return atomic_load(&g_hold_type) == 1 && sideways_on(); }
 static int single_joy(uint32_t style) { return style == STYLE_JOYLEFT || style == STYLE_JOYRIGHT; }
 static uint32_t player_style(uint32_t id) {
     uint32_t st = npad_style(), one = g_styles_supported & (STYLE_JOYLEFT | STYLE_JOYRIGHT); int as = id < DM_PLAYERS ? atomic_load(&g_joy_assign[id]) : 0;
-    if (st != STYLE_JOYDUAL || !as || !one || atomic_load(&g_hold_type) != 1) return st;
+    if (st != STYLE_JOYDUAL || !as || !one || !held_sideways()) return st;
     uint32_t want = as == 1 ? STYLE_JOYLEFT : STYLE_JOYRIGHT;
     return one & want ? want : one;
 }
@@ -679,7 +683,7 @@ static void fill(NpadState *s, uint32_t id, uint32_t style) {
       if (st == STYLE_JOYRIGHT) { a[2] = pick(a[2], a[0]); a[3] = pick(a[3], a[1]); a[0] = a[1] = 0; }
       else if (st == STYLE_JOYLEFT) { a[0] = pick(a[0], a[2]); a[1] = pick(a[1], a[3]); a[2] = a[3] = 0; }
       b &= 0xffffull;
-      if (single_joy(st) && atomic_load(&g_hold_type) == 1) {   // 3DECKER-NX: sideways_joy_fold
+      if (single_joy(st) && held_sideways()) {   // 3DECKER-NX: sideways_joy_fold
           int side = st == STYLE_JOYRIGHT, k = 2 * side; int32_t x = a[k], y = a[k + 1];
           a[k] = side ? -y : y; a[k + 1] = side ? x : -x; b = sideways_joy_fold(side, b); } }
     s->lx = a[0]; s->ly = a[1]; s->rx = a[2]; s->ry = a[3];
@@ -833,7 +837,7 @@ static void joy_set(uint32_t hold, const uint32_t *id, int as) {
 }
 static void joy_assign(const uint32_t *id, int as) { joy_set(atomic_load(&g_hold_type), id, as); }
 HLE_FORCE("_ZN2nn3hid18SetNpadJoyHoldTypeENS0_15NpadJoyHoldTypeE", "Joy-Con hold orientation: a single Joy-Con held sideways reads turned (sideways_joy_fold)", void, h_hid_HoldType, int t) { joy_set((uint32_t)t, NULL, 0); }
-HLE_FORCE("_ZN2nn3hid20GetNpadJoyAssignmentERKj", "Joy-Con assignment: single while the npad is shown as one Joy-Con, else dual", int, h_hid_GetJoyAssign, const uint32_t *id) { return id && *id < DM_PLAYERS && atomic_load(&g_joy_assign[*id]) && single_joy(style_of(*id)); }
+HLE_FORCE("_ZN2nn3hid20GetNpadJoyAssignmentERKj", "Joy-Con assignment: single while the npad is shown as one Joy-Con, else dual", int, h_hid_GetJoyAssign, const uint32_t *id) { return id && *id < DM_PLAYERS && atomic_load(&g_joy_assign[*id]) && sideways_on() && single_joy(style_of(*id)); }
 HLE_FORCE("_ZN2nn3hid30SetNpadJoyAssignmentModeSingleERKj", "Joy-Con single assignment: the left one stays (SwitchBrew: device type 0)", void, h_hid_JoySingle, const uint32_t *id) { joy_assign(id, 1); }
 HLE_FORCE("_ZN2nn3hid18SwapNpadAssignmentERKjS2_", "swap the controllers of two npads: the front end's players trade controllers", void, h_hid_Swap, const uint32_t *a, const uint32_t *b) {
     int pa = a ? player_of_npad(*a) : -1, pb = b ? player_of_npad(*b) : -1;
@@ -1112,7 +1116,7 @@ static int six_connected(uint32_t h) { return (h & 0xff) < 32 && (style_of(h >> 
 // ponytail: by the same rule as the stick, not checked on a console
 static void six_sideways(SixAxisState *s, int n, uint32_t h) {
     uint32_t style = 1u << (h & 0x1f);
-    if (!single_joy(style) || atomic_load(&g_hold_type) != 1) return;
+    if (!single_joy(style) || !held_sideways()) return;
     float k = style == STYLE_JOYRIGHT ? -1 : 1;   // x = k * y, y = -k * x
     for (int i = 0; i < n; i++) {
         float *v[3] = {s[i].acc, s[i].gyro, s[i].angle}, d[9], *o = s[i].dir;
