@@ -92,12 +92,14 @@ class NoMemory(unittest.TestCase):
                 f'[dm] a32: Break({h}, {h}, {h}) from main+0x10; stack {stack}', f'[dm] a32: the fault (write {h}) is in the translation of main+0x1234 (guest {h})', f'[dm] a32:   nvnBufferMap({h}, {h}, {h}, {h})',
                 f'[dm] a32: GetInfo({h}, 0xffff8001, {h}) = 0, {h}:{h}', f'[dm] a32: svc 0x1a({h}, {h}, {h}, {h}) = 0xe401', f'[dm] UNIMPL nvnFoo (r0={h} r1={h} r2={h})', f'[dm] UNIMPL nvnFoo (x0={h} x1={h} x2={h})',
                 f'[dm]   lock word {h} as nn::os::MutexType {h}: state {h} level {h} nest 1 owner {h} word {h}', f'[dm]     LockMutex a by {h} -0.000001s nest 1 owner {h} word {h} waited 0.000 ms from main+0x5', f'[dm]   mutex {h}: not in the trace (0 events lost to a full table)',
+                f'[dm] lock {h} not lent: its owner 0x19052 has only yielded, but it is no nn::os::Mutex (state 0x1, count {v}, owner {h}) (DM_LOCK_LEND)', f'[dm] invalid handle {h} (wanted type 3): svc 0x1a from main+0x10, thread 0x11050', f'[dm] event SVC 0x12 invalid handle {h}',
                 f"[dm] a32: a game thread (entry {h}) stopped at a fault at main+0x10, lr main+0x20, r0-r3 {h} {h} {h} {h}", f'[dm] a32: stopped at a fault during main at {h} (main+0x10), lr {h}, exit arg {h}', f'    lr  {v:016x}  sp  {v:016x}  pc  {v:016x}  pst {v:016x}']
             r = self.run_on('\n'.join(['[nxlaunch] build 1'] + lines) + '\n')
             for where in ('excerpt', 'picked', 'report', 'unsent'): self.assertNotRegex(r[where], f'(?i)0*{v:x}', where)
             self.assertEqual(r['excerpt'], r['again'])
             self.assertIn('[dm] a32: guest r0-r3 %s 0x5 0 ' % ('low' if v < 1 << 24 else 'other'), r['excerpt']); self.assertIn('the translation of main+0x1234 (guest ', r['excerpt'])
-            self.assertIn('from main+0x10; stack ' + stack, r['excerpt']); self.assertIn(', 0xffff8001, ', r['excerpt'])
+            self.assertIn('from main+0x10; stack ' + stack, r['excerpt']); self.assertIn(', 0xffff8001, ', r['excerpt']); self.assertIn('its owner 0x19052 has', r['report']); self.assertIn('thread 0x11050', r['excerpt'])
+            self.assertNotIn(str(v), r['report'])
 
     def test_unreal_says_where_and_not_what(self):
         x = self.run_on("""[nxlaunch] build 1

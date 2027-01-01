@@ -630,10 +630,10 @@ final class Feedback {
         /** An object's words after its first lines: cut there */
         private static final Pattern BYTES = Pattern.compile("(\\u2192 \\d+ bytes from ).*?( \\(first 8 bytes = [^)]*\\))?:.*");
         /** A line of memory: no number of it stays, not even a small one (several in a row may spell a word) */
-        private static final Pattern WORDS = Pattern.compile("\\*x\\d+:|\\bnull write, object |\\bfile read: |\\bstack scan |\\bpeek\\b|\\bholds (?:0x[0-9a-f]+ ){2}");
+        private static final Pattern WORDS = Pattern.compile("\\*x\\d+:|\\bnull write, object |\\bfile read: |\\bstack scan |\\bpeek\\b|\\block \\S+ not lent|\\bholds (?:0x[0-9a-f]+ ){2}");
         private static final Pattern DUMP = Pattern.compile("\\bCRASH\\b|\\bcrash (?:first|thread|again)|\\[dm\\] (?:fault|bt:|fp=|code |null |nvn last|state dump|WATCH|POLL|x\\d)|\\bhost thread 0x|\\[dm\\] thread 0x|\\[dm\\]   0x[0-9a-f]+ |\\bguest stack:"
                 + "|\\b[xX]\\d{1,2}\\s*[=:]\\s*(?:0x)?[0-9a-fA-F]+\\b|\\b(?:x\\d{1,2}|lr|sp|pst)\\s+[0-9a-f]{16}\\b|\\bsvc 0x[0-9a-f]+\\(|\\bfault addr(?:ess)?\\b"
-                + "|\\ba32: (?:guest |Break\\(|the fault |GetInfo\\(|svc |0x| *\\w+\\(0x|the game called |a game thread |stopped )|\\bUNIMPL |\\block word |\\bowner \\S+ word |\\[dm\\] +mutex |\\br\\d{1,2}\\s*[=:]");   // the last: a 32-bit game's
+                + "|\\ba32: (?:guest |Break\\(|the fault |GetInfo\\(|svc |0x| *\\w+\\(0x|the game called |a game thread |stopped )|\\bUNIMPL |\\block word |\\bowner \\S+ word |\\[dm\\] +mutex |\\binvalid handle |\\br\\d{1,2}\\s*[=:]");   // the last: a 32-bit game's
         private static final Pattern TEXT = Pattern.compile("(\\[dm\\] x\\d+ text: )\".*"), QUOTED = Pattern.compile("(\\[(?:0x)?[0-9a-f]+\\])\"[^\"]*\"?");
         private static final Pattern SAYS = Pattern.compile("(?i)assert|abort|corrupt|detected|fail|error|invalid|fatal|panic|exception|overflow|out of memory");
         /** 3DECKER-NX: Unreal's own fatal error, copied from the stack (stack_text.h): where it stopped in the engine's source, and its words of a fault */
