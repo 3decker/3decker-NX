@@ -47,6 +47,11 @@ CONV = re.compile(r'%(?:%|[-+ #0]*(?:\*|\d+)?(?:\.(?:\*|\d+))?(?:hh|h|ll|l|z|j|t
 # Lines whose words changed and which tell what the base's line told, or less: they go as before
 SAME = {
     '[nxlaunch] this start: mods ',   # not a line whose words changed: new in 2.1.6, with the owner's yes (2027-01-01) to send on or off and the number of cheats
+    # new in 2.1.7, with the owner's yes (2027-01-01): what the game does with an amiibo, never which one or whose
+    "amiibo: the game looked at the tag's UID",
+    'amiibo: the game mounted the tag (target %d)',
+    'amiibo: the game unmounted the tag',
+    'amiibo: the game stopped looking with the tag on the stand (%s)',
     'NVN address lookup of an unknown name: %s: the game gets no function',
     'queue idle: tick %llu not reached in %.1f s (%d): not waited for',
     'GPU hang: %s; fence %llu not reached in %.1f s (done up to %llu, %llu handed to the queue, %llu reserved): nothing more is submitted, every fence reads as done',

@@ -616,6 +616,9 @@ final class Feedback {
     /** 3DECKER-NX: the same of an engine of before 2.1.3, which named a save's or an SD card's file too */
     private static final String OLD_MISSED = "before the abort: files it asked for that are not there";
 
+    /** 3DECKER-NX: peanuts_amiibo.c and AmiiboStand name the amiibo placed by its ID and UID, or its name */
+    private static final Pattern AMIIBO = Pattern.compile("(\\bamiibo: ).+?( placed \\()");
+
     private static void clean(String l, StringBuilder out) {
         if (!java.util.Arrays.asList(logKinds.split(" ")).contains("engine2")) l = withoutPieces(l);
         if (l.contains("[vk] pace cost") && !java.util.Arrays.asList(logKinds.split(" ")).contains("copies")) l = UNCHANGED.matcher(l).replaceAll("");
@@ -630,6 +633,7 @@ final class Feedback {
      */
     static String cleanLine(String l, int max, Folders folders) {
         boolean share = folders != null;
+        if (!share) l = AMIIBO.matcher(l).replaceAll("$1<amiibo>$2");   // 3DECKER-NX: that one was placed, never which (PRIVACY.md)
         if (!share && (l.contains(GAME_FILES) || l.contains(OLD_MISSED))) return null;   // 3DECKER-NX: the report's missing_files line has them
         Needs n = share ? new Needs(l) : null;   // a report's line: every pattern
         if (!share || n.words) l = who(l);

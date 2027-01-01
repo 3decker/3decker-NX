@@ -171,10 +171,6 @@ final class NewLines {
         "after a resolution change: %u images of the size before let go, %.1f MiB; %d the GPU drew stay unused, %.1f MiB; %.0f MiB of images in all (DM_VK_IMG_RESIZED %d)",
         "album: a picture of %zu bytes, size %d, is not saved",
         "album: the current picture goes to %s",
-        "amiibo: the game looked at the tag's UID",
-        "amiibo: the game mounted the tag (target %d)",
-        "amiibo: the game stopped looking with the tag on the stand (%s)",
-        "amiibo: the game unmounted the tag",
         "arm32 Break at %s+%#x lr=%s+%#x r0=%#x r1=%#x(*=%#x) r2=%#x fp=%#x sp=%#x",
         "arm32 stack:%s",
         "arm32: %s has no host function, answered 0 (called from %s+%#x)",
@@ -705,6 +701,7 @@ final class NewLines {
 
     /** What the app and its tools write in a build's logs since the version of report_lines_base_tools.txt, anywhere in a line (kind "build") */
     static final String[] TOOLS = {
+        "#define DM_GAME_AMIIBO_LIFT_READ %s",
         "#define DM_GAME_CLOCK_POLL %s",
         "#define DM_GAME_MOVIE_FRAME_RATE %s",
         "#define DM_GAME_MOVIE_VIDEO_INPUTS %s",
@@ -718,6 +715,7 @@ final class NewLines {
         "%s texture upload buffers of KTGL (need exactly one)",
         "%s: %s shader(s) the list has from it are not in these game files, and %s may ask for them",
         "%s: a CompiledBytecode resource without a VNVN or 2NVN record; left out",
+        "%s: amiibo_lift_read must be on or off: %s",
         "%s: build_modules <version> <modules>: a build row of that version with an ID for each: %s",
         "%s: clock_poll must be on or off: %s",
         "%s: movie_frame_rate must be on or off: %s",
