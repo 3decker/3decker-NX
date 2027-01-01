@@ -23,8 +23,11 @@ static void capture(const void *obj) {
     uint64_t h = 0xcbf29ce484222325ull; for (uint32_t i = 0; i < n; i++) h = (h ^ out[i]) * 0x100000001b3ull;
     char path[1024]; snprintf(path, sizeof path, "%s/%016llx.glslc", dir, (unsigned long long)h);
     struct stat st; if (!stat(path, &st)) return;
-    FILE *f = fopen(path, "wb"); if (!f) { LOG("[RED] glslc: cannot write %s", path); return; }
-    fwrite(out, 1, n, f); fclose(f);
+    // 3DECKER-NX: under another name until it is whole: the build ends the game at any moment, and a part of a file would count as a saved program for good
+    char tmp[1100]; snprintf(tmp, sizeof tmp, "%s.%llx.tmp", path, (unsigned long long)(uintptr_t)tmp);   // its own address: another thread has another
+    FILE *f = fopen(tmp, "wb"); if (!f) { LOG("[RED] glslc: cannot write %s", path); return; }
+    int whole = fwrite(out, 1, n, f) == n; whole = !fclose(f) && whole;
+    if (!whole || rename(tmp, path)) { remove(tmp); LOG("[RED] glslc: cannot write %s", path); return; }
     LOG("glslc: saved a run-time compile output %s (%u bytes)", path, n);
 }
 

@@ -891,6 +891,7 @@ final class NewLines {
         "capture start: %s of the list missing, %s programs saved, the last start [%s], next:",
         "capture start: a whole one wanted, [%s], %s saved before it, %s after",
         "capture start: glslc_keep_all not read",
+        "capture start: it failed, and the pack was ready before it",
         "capture start: its end is not written",
         "capture start: the game did not open",
         "capture start: the game ended with",

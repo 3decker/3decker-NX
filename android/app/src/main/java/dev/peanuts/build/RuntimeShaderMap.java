@@ -141,10 +141,14 @@ public final class RuntimeShaderMap {
     }
 
     /**
-     * 3DECKER-NX: whether a game with that word is started again although its pack was made with saved programs: its last start was not a whole one (an app that stopped it at the
-     * author's number or in a pause, which wrote another word or none; or one that was cut), unless it always closes at the same point
+     * 3DECKER-NX: what the build does with the pack of a game with that word: START the game when its last start was not a whole one (cut, or an app that stopped it at the author's
+     * number or in a pause, which wrote another word or none), unless it always closes at the same point; RERUN the job when there are saved programs that the pack was not made
+     * with (a build that was stopped after its start); else KEEP it. fed: the job's split reads the folder; have: the programs in it; inPack: the pack's shaders
      */
-    static boolean wholeAgain(Start last, String app) { return !last.end.equals(LIMIT) && !last.alwaysCloses(app); }
+    static int nextWhole(boolean fed, int have, Start s, int inPack, String app) {
+        if (have <= 0 || !s.end.equals(LIMIT) && !s.alwaysCloses(app)) return START;
+        return s.made(fed, have, inPack) ? KEEP : RERUN;
+    }
 
     /** The same from the profile's own folder, false when it does not read */
     public static boolean compilesAtStart(File profile) {

@@ -3,7 +3,7 @@ area	juego
 kind	gráficos
 status	en prueba
 tier	todas
-es	Se quedaba en negro al llegar al título porque faltaban algunos de sus gráficos. Ahora, al prepararlo, la app lo deja abierto unos cuatro minutos y medio para guardar más. Si ya lo tenías, prepáralo otra vez. No lo hemos probado en un teléfono y más adelante pueden faltar otros.
-pt	Ficava preto ao chegar ao título porque faltavam alguns dos seus gráficos. Agora, ao prepará-lo, o app o deixa aberto por cerca de quatro minutos e meio para salvar mais. Se você já o tinha, prepare-o de novo. Ainda não testamos em um celular, e mais adiante podem faltar outros.
-en	It stayed black on reaching the title because some of its graphics were missing. Now Prepare keeps it open for about four and a half minutes to save more. If you already had it, prepare it again. Not tested on a phone, and others may still be missing later on.
+es	Se quedaba en negro al llegar al título porque faltaban algunos de sus gráficos. Ahora, al prepararlo, la app lo deja abierto unos cuatro minutos y medio para guardar más. No hace falta prepararlo otra vez si te va bien; si se te queda en negro en el título, prepáralo otra vez. No lo hemos probado en un teléfono y más adelante pueden faltar otros.
+pt	Ficava preto ao chegar ao título porque faltavam alguns dos seus gráficos. Agora, ao prepará-lo, o app o deixa aberto por cerca de quatro minutos e meio para salvar mais. Não é preciso prepará-lo de novo se ele funciona bem para você; se fica preto no título, prepare-o de novo. Ainda não testamos em um celular, e mais adiante podem faltar outros.
+en	It stayed black on reaching the title because some of its graphics were missing. Now Prepare keeps it open for about four and a half minutes to save more. You do not need to prepare it again if it works for you; if it stays black at the title, prepare it again. Not tested on a phone, and others may still be missing later on.
 source	3decker-NX-reports #8087; dm/games/010071B00F63A000/game.tsv glslc_outputs, capture_keys

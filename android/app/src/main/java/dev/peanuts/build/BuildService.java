@@ -1342,17 +1342,28 @@ public final class BuildService extends Service {
     /**
      * 3DECKER-NX: (b2) for a profile shipped without shader tables whose game compiles programs at its start (game.tsv glslc_outputs: ACA NEOGEO, Cave Story+): the first
      * pack has only the shaders of the files, often none; the game is started once to save the others, and the job runs again from its split, which then finds them.
-     * A pack made with saved outputs is left as it is, but for a game that makes them as it goes on (RuntimeShaderMap.glslcWhole) whose start was not a whole one
+     * A pack made with saved outputs is left as it is, but for a game that makes them as it goes on (RuntimeShaderMap.glslcWhole) whose start was not a whole one,
+     * or that has saved more than the pack was made with (RuntimeShaderMap.nextWhole)
      */
     private File stepFirstCapture(BuildRequest r, File dump, File pack, File work, File jobFile) throws IOException {
         boolean fed = RuntimeShaders.fed(work, jobFile), whole = RuntimeShaders.whole(this, r.titleId);
+        if (fed && !whole) return pack;
         int before = RuntimeShaders.captured(RuntimeShaders.captureDir(work));
-        if (fed && !(whole && RuntimeShaderMap.wholeAgain(RuntimeShaderMap.Start.read(RuntimeShaders.startFile(work)), dev.nxnative.android.BuildConfig.VERSION_NAME))) return pack;
+        int next = whole ? RuntimeShaderMap.nextWhole(fed, before, RuntimeShaderMap.Start.read(RuntimeShaders.startFile(work)), RuntimeShaders.inPack(pack), dev.nxnative.android.BuildConfig.VERSION_NAME) : RuntimeShaderMap.START;
+        if (next == RuntimeShaderMap.KEEP) return wholePack(work, pack, false);
         int need = RuntimeShaders.outputs(this, r.titleId);
-        log("runtime shaders: " + name + " compiles about " + need + " programs at its start: capturing");
+        if (next == RuntimeShaderMap.START) log("runtime shaders: " + name + " compiles about " + need + " programs at its start: capturing");
         RuntimeShaders start = new RuntimeShaders(this);
-        for (int i = 0; i < 2; i++) {   // a game that did not open is tried once more
-            start.capture(r.titleId, work, dump, pack, whole ? RuntimeShaders.ALL : need, !whole, (pct, detail) -> progress("prepare", percent.at(BuildPercent.CAPTURE, pct / 100.0, SystemClock.elapsedRealtime()), detail), () -> cancelled);
+        boolean failed = false;
+        for (int i = 0; i < 2 && next == RuntimeShaderMap.START; i++) {   // a game that did not open is tried once more
+            try {
+                start.capture(r.titleId, work, dump, pack, whole ? RuntimeShaders.ALL : need, !whole, (pct, detail) -> progress("prepare", percent.at(BuildPercent.CAPTURE, pct / 100.0, SystemClock.elapsedRealtime()), detail), () -> cancelled);
+            } catch (IOException e) {
+                if (!fed || cancelled) throw e;   // fed: the pack was ready before this start, and stays so
+                failed = true;
+                log("capture start: it failed, and the pack was ready before it");
+                break;
+            }
             if (cancelled) throw new IOException("Build cancelled.");
             if (!start.notOpened()) break;
             log("capture start: the game did not open" + (start.away() ? ": the app was not on the screen" : ""));
@@ -1367,17 +1378,25 @@ public final class BuildService extends Service {
         }
         if (have == 0 && notOpened) throw new IOException(GAME_NOT_OPENED);
         if (have == 0) throw new IOException(String.format(Locale.ROOT, "Finishing graphics setup stopped before it got any of the %,d shaders it needs. ", need) + Prepare.RETRY_SHARE);
-        if (whole) {   // the ready message says it when this start was cut short, as keptPack does
-            RuntimeShaderMap.Start s = RuntimeShaderMap.Start.read(RuntimeShaders.startFile(work));
-            startCloses = s.alwaysCloses(dev.nxnative.android.BuildConfig.VERSION_NAME);
-            startCut = s.end.equals(RuntimeShaderMap.CUT) && !startCloses && !notOpened;
-            log("capture start: a whole one wanted, [" + s.end + "], " + before + " saved before it, " + have + " after");
-            if (fed && have == before) return pack;   // nothing new: the same pack again
+        if (whole) {
+            wholePack(work, pack, failed);
+            log("capture start: a whole one wanted, [" + RuntimeShaderMap.Start.read(RuntimeShaders.startFile(work)).end + "], " + before + " saved before it, " + have + " after");
+            if (RuntimeShaderMap.Start.read(RuntimeShaders.startFile(work)).made(fed, have, RuntimeShaders.inPack(pack))) return pack;   // made with all of them: the same pack again
         }
         log("runtime shaders: " + have + " captured (the profile's author counted " + need + "); running the job again with them");
         RuntimeShaders.rerun(work, jobFile);
         progress("prepare", percent.finish(BuildPercent.CAPTURE, SystemClock.elapsedRealtime()), "Finishing graphics setup");
-        return stepPrepare(r, dump);
+        File rebuilt = stepPrepare(r, dump);
+        if (whole) RuntimeShaders.made(work, rebuilt);
+        return rebuilt;
+    }
+
+    /** 3DECKER-NX: the pack of a game that makes its programs as it goes on; the ready message says when its start was cut short, as keptPack does */
+    private File wholePack(File work, File pack, boolean failed) {
+        RuntimeShaderMap.Start s = RuntimeShaderMap.Start.read(RuntimeShaders.startFile(work));
+        startCloses = s.alwaysCloses(dev.nxnative.android.BuildConfig.VERSION_NAME);
+        startCut = (failed || s.end.equals(RuntimeShaderMap.CUT)) && !startCloses && !notOpened;
+        return pack;
     }
 
     /** (c) the companion beside the pack: <title ID>-work/peanuts/<Name>/ */
