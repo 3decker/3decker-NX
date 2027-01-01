@@ -463,6 +463,11 @@ final class Updater {
     static void switchFlavor(Activity a, String flavor, Runnable failed) {
         Context app = a.getApplicationContext();
         int[] cur = UpdateCheck.appVersion(version(app));
+        try { dev.peanuts.update.Install.whole(app); }
+        catch (dev.peanuts.update.Problem p) {   // not failed: the release page's APK would take the consoles out just the same
+            new dev.peanuts.ui.Sheet(a).setTitle(dev.peanuts.ui.Lang.any(a, p.why.title)).setMessage(dev.peanuts.ui.Lang.any(a, p.text)).setPositiveButton(android.R.string.ok, null).show();
+            return;
+        }
         if (cur == null || !available(app)) { failed.run(); return; }
         AlertDialog wait = new dev.peanuts.ui.Sheet(a).setMessage("Checking for updates…").setCancelable(false).create();
         wait.show();
@@ -553,6 +558,7 @@ final class Updater {
 
     private static void commit(Activity a, File apk) throws IOException {
         Context app = a.getApplicationContext();
+        dev.peanuts.update.Install.whole(app);   // never over an app in pieces
         receiver(app);
         PackageInstaller pi = app.getPackageManager().getPackageInstaller();
         PackageInstaller.SessionParams sp = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);

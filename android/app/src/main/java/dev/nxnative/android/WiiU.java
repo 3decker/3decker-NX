@@ -14,7 +14,7 @@ final class WiiU {
     private WiiU() {}
 
     static boolean present() {
-        return BuildConfig.NX_WIIU && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R;
+        return BuildConfig.NX_WIIU && Pieces.has("libCemuAndroid.so") && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R;
     }
 
     /** Cemu's game list (its own screen, in the process :wiiu, started there by its ThreeDeckerInit) */

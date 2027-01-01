@@ -20,7 +20,7 @@ final class S2 {
     private S2() {}
 
     static boolean present() {
-        try { Class.forName(MAIN); return true; } catch (ClassNotFoundException e) { return false; }
+        try { Class.forName(MAIN); return Pieces.has("libnxhost_generic.so"); } catch (ClassNotFoundException e) { return false; }
     }
 
     /** Asterwake's Application setup, in every process (its components run in this app's processes and in its own :*_s2 ones) */

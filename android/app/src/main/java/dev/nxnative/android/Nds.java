@@ -24,7 +24,7 @@ final class Nds {
     static final String FOLDERS = "nds_folders";
 
     static boolean present() {
-        return BuildConfig.NX_NDS;
+        return BuildConfig.NX_NDS && Pieces.has("libmelondsds_libretro_android.so");
     }
 
     static List<String> folders(Context c) { return Gba.folders(c, FOLDERS); }

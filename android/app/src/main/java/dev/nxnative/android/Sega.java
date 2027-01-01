@@ -29,7 +29,7 @@ final class Sega {
     static final String[] X32_BIOS = {"32X_M_BIOS.bin", "32X_S_BIOS.bin", "32X_G_BIOS.bin"};
 
     static boolean present() {
-        return BuildConfig.NX_SEGA;
+        return BuildConfig.NX_SEGA && Pieces.has("libblastem_libretro_android.so");
     }
 
     static List<String> folders(Context c) { return Gba.folders(c, FOLDERS); }
