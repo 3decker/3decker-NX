@@ -40,6 +40,7 @@ final class Languages {
         new Lang("ru", R.string.lang_ru),
         new Lang("id", R.string.lang_id),
         new Lang("vi", R.string.lang_vi),
+        new Lang("th", R.string.lang_th),
     };
 
     /** The language the player picked, or null for System default */

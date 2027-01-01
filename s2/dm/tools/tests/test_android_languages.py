@@ -42,6 +42,10 @@ class Resources(unittest.TestCase):
         r = subprocess.run([sys.executable, str(REPO / 'dm/tools/i18n_xml.py'), 'check'], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
+    def test_references_stay_references(self):   # "\\@string/x" would show those letters on the screen
+        self.assertEqual(X.esc('@string/game_off'), '@string/game_off'); self.assertEqual(X.esc('@home'), '\\@home')
+        for d in RES.glob('values-*/strings.xml'): self.assertNotIn('\\@string/', d.read_text(encoding='utf-8'), d.parent.name)
+
     def test_languages_agree(self):
         cfg = set(re.findall(r'android:name="([^"]+)"', (RES / 'xml/locales_config.xml').read_text(encoding='utf-8')))
         lst = set(re.findall(r'new Lang\("([^"]+)"', (APP / 'main/java/dev/nxnative/android/Languages.java').read_text(encoding='utf-8')))
