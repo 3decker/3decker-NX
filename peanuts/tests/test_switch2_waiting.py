@@ -53,6 +53,33 @@ class Waiting(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual(r.stdout.split('\n')[:4], ['none listed [Two.nup, Three.nup]', 'one listed [Three.nup]', 'lower case []', 'no section []'])
 
+    @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
+    def test_no_silent_drop(self):
+        """The scan's own lines: every file it leaves out of the library has a line in "not shown". Before #139 the Switch 2 game had none (the list was empty)."""
+        src = SCANNER.read_text(encoding='utf-8')
+        self.assertIn('if (switch2(s.appId)) continue;', src[src.index('Map<String, Title> group('):], 'a Switch 2 game is no title of the library')
+        scan = src[src.index('    List<Title> scan() {'):]
+        lines = scan[scan.index('        Set<String> orphan'):scan.index('        notShown = ')].replace('dev.nxnative.android.GamePagePort.switch2Listed(ctx)', 'new HashSet<String>()')
+        cut = '\n'.join(method(src, h) for h in ('    static boolean switch2(', '    static List<File> switch2Waiting(') if h in src)
+        run = RUN[:RUN.index('    static void say(')].replace('@CUT@', cut) + '''
+    static final String NOT_NO_BASE = "no base", NOT_SWITCH2 = "switch 2";
+    public static void main(String[] a) {
+        List<Source> sources = Arrays.asList(new Source("One.nsp", BASE, "0100000000010000"), new Source("Two.nsp", BASE, "0400000000020000"), new Source("Lost.nsp", UPDATE, "0100000000030000"));
+        Map<String, Object> titles = new HashMap<>();
+        for (Source s : sources) if (s.kind == BASE && !switch2(s.appId)) titles.put(s.appId, s);
+        List<String[]> skipped = new ArrayList<>();
+''' + lines + '''
+        for (String[] x : skipped) System.out.println(x[0] + ": " + x[1]);
+    }
+}
+'''
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / 'Waiting.java').write_text(run, encoding='utf-8')
+            c = javarun.run(['javac', '-encoding', 'UTF-8', '-d', d, str(Path(d) / 'Waiting.java')], capture_output=True, text=True)
+            self.assertEqual(c.returncode, 0, c.stderr)
+            r = javarun.run(['java', '-cp', d, 'Waiting'], capture_output=True, text=True)
+            self.assertEqual(r.stdout.splitlines(), ['Lost.nsp: no base', 'Two.nsp: switch 2'], r.stderr)
+
     def test_the_scan_says_it(self):
         src = SCANNER.read_text(encoding='utf-8')
         scan = src[src.index('    List<Title> scan() {'):]
