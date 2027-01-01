@@ -54,7 +54,7 @@ class Usability(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertEqual(r.stdout.strip(), 'ok')
 
-    HINTS = ('ReportHints', 'Feedback', 'NewLines', 'Recommend', 'FrameCap', 'Upscalers', 'Readiness', 'SettingKeys', 'KnownDrivers')
+    HINTS = ('ReportHints', 'Feedback', 'GpuStop', 'ExitNotice', 'NewLines', 'Recommend', 'FrameCap', 'Upscalers', 'Readiness', 'SettingKeys', 'KnownDrivers')
 
     def test_report_answers_and_hints(self):
         self.run_jvm('ReportHintsJvmTest', *self.HINTS)

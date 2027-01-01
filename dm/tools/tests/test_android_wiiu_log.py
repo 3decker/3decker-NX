@@ -352,7 +352,7 @@ class Wiring(unittest.TestCase):
         self.assertNotIn('put("log', other)
         self.assertIn('attach.isChecked() ? sent : null', f)
         self.assertIn('"See the logs"', self.read('SentLogUi.java'))
-        self.assertIn('WiiULog.cleaned(log) ? WiiULog.read(log) : Feedback.logExcerpt(log)', self.read('SentLog.java'))   # what was seen is what goes
+        self.assertIn('WiiULog.cleaned(log) ? WiiULog.read(log) : Feedback.reportLog(log)', self.read('SentLog.java'))   # what was seen is what goes
         self.assertIn('OtherGames.core(k), null);', self.read('EmuReportActivity.java'))
 
     def test_kept_before_cemu_starts(self):

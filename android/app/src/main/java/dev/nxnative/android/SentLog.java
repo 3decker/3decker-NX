@@ -15,10 +15,10 @@ final class SentLog {
 
     private SentLog(String name, FutureTask<String> text) { this.name = name; this.text = text; }
 
-    /** A log's part (Feedback.logExcerpt; a Wii U game's is already cleaned, by WiiULog's list), made off the main thread; null: no log */
+    /** A log's part (Feedback.reportLog; a Wii U game's is already cleaned, by WiiULog's list), made off the main thread; null: no log */
     static SentLog of(File log) {
         if (log == null) return null;
-        FutureTask<String> t = new FutureTask<>(() -> WiiULog.cleaned(log) ? WiiULog.read(log) : Feedback.logExcerpt(log));
+        FutureTask<String> t = new FutureTask<>(() -> WiiULog.cleaned(log) ? WiiULog.read(log) : Feedback.reportLog(log));
         new Thread(t, "report-log").start();
         return new SentLog(log.toString(), t);
     }
