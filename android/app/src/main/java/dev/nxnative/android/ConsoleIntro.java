@@ -33,6 +33,7 @@ final class ConsoleIntro {
             case SmallFiles.LYNX: return "Atari Lynx";
             case SmallFiles.PCE: return "PC Engine";
             case SmallFiles.PS2: return "PlayStation 2";
+            case SmallFiles.SATURN: return "Sega Saturn";
             default: return "Nintendo 3DS";
         }
     }
@@ -203,6 +204,12 @@ final class ConsoleIntro {
                 : "PC Engine and TurboGrafx-16 games play inside the app, with on-screen buttons or a controller."
                 + "\n\nIt reads games as .pce, or one inside a .zip. No BIOS is needed."
                 + "\n\nOnly cartridge games (HuCard): CD games do not open. The console's I button is A, II is B and Run is Start (+). For a game made for the six-button controller, tap Six buttons in its menu.";
+        else if (SmallFiles.SATURN.equals(key)) play = es ? "Los juegos de Sega Saturn se juegan en la app, con botones en pantalla o con un mando. Es experimental."
+                + "\n\nLee discos en .cue con sus pistas, .chd e .iso."
+                + "\n\nNecesita la BIOS de tu propia Saturn: la app te la pide al abrir el primer juego y guarda una copia. La app no la trae ni la descarga."
+                : "Sega Saturn games play inside the app, with on-screen buttons or a controller. This is experimental."
+                + "\n\nIt reads discs as .cue with their tracks, .chd and .iso."
+                + "\n\nIt needs your own Saturn's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it.";
         else if (SmallFiles.PS2.equals(key)) play = es ? "Los juegos de PlayStation 2 se juegan en la app, con botones en pantalla o con un mando. Es experimental y pide un teléfono potente."
                 + "\n\nLee juegos en .iso, .chd, .cso y .zso, y .m3u para los de varios discos."
                 + "\n\nNecesita la BIOS de tu propia PlayStation 2: la app te la pide al abrir el primer juego y guarda una copia. La app no la trae ni la descarga. La memory card está en la carpeta ps2/system/pcsx2/memcards."
@@ -228,7 +235,7 @@ final class ConsoleIntro {
         if (PS1.equals(key)) return ps1Text(es);
         if (PSP.equals(key)) return pspText(es);
         if (DC.equals(key)) return dcText(es);
-        if (SmallFiles.WS.equals(key) || SmallFiles.NGP.equals(key) || SmallFiles.LYNX.equals(key) || SmallFiles.PCE.equals(key) || SmallFiles.PS2.equals(key)) return smallText(key, es);
+        if (SmallFiles.WS.equals(key) || SmallFiles.NGP.equals(key) || SmallFiles.LYNX.equals(key) || SmallFiles.PCE.equals(key) || SmallFiles.PS2.equals(key) || SmallFiles.SATURN.equals(key)) return smallText(key, es);
         if (NES.equals(key) || SNES.equals(key)) return nesText(SNES.equals(key), es);
         String files, add, extra = "";
         switch (key) {

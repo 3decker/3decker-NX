@@ -57,7 +57,7 @@ final class RetroPicture {
         // LibretroDroid's upscaling filters (CUT) are left out: on a phone they doubled a Game Boy game's edges and drew over the space around the DS's screens
         box.under(Sheet.tabs(a, words(a, "Normal", "Sharp", "LCD", "CRT"), v[1], i -> { v[1] = i; save.run(); }));
         box.note(Lang.any(a, "Sharp shows clean pixels. LCD draws a handheld's grid and CRT an old TV's lines."));
-        if (n64 || ps1 || psp || dc || Ps2.CONSOLE.equals(console)) {
+        if (n64 || ps1 || psp || dc || Ps2.CONSOLE.equals(console) || Saturn.CONSOLE.equals(console)) {
             box.group(Sheet.heading(a, Lang.any(a, "Resolution")));
             box.under(Sheet.tabs(a, RetroLook.SCALES, v[2], i -> { v[2] = i; save.run(); }));
             box.note(Lang.any(a, ps1 ? "Higher looks sharper, uses the phone's graphics chip and is a test here: if a game shows wrong, go back to 1x. It changes the next time you open a game."
