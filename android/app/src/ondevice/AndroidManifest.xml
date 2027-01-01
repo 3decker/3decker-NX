@@ -22,7 +22,9 @@
         <service android:name="dev.peanuts.build.BuildService" android:exported="false" android:foregroundServiceType="dataSync|specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Prepares the player's own game on the device when they ask for it: reads it, converts its code and its shaders. A large game takes more than 6 hours on a slow phone; the notification shows its progress and can stop it." />
         </service>   <!-- PEANUTS: the library's build service (import → Prepare → companion) -->
-        <service android:name="dev.peanuts.build.ModBuildService" android:exported="false" android:foregroundServiceType="dataSync" />   <!-- PEANUTS: the modded-variant build (DESIGN-MODS.md "Code injection"), the Mods section's "Build with mods" -->
+        <service android:name="dev.peanuts.build.ModBuildService" android:exported="false" android:foregroundServiceType="dataSync|specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Prepares the player's own game on the device when they ask for it: reads it, converts its code and its shaders. A large game takes more than 6 hours on a slow phone; the notification shows its progress and can stop it." />
+        </service>   <!-- PEANUTS: the modded-variant build (DESIGN-MODS.md "Code injection"), the Mods section's "Build with mods" -->
         <service android:name="dev.peanuts.mods.ModImportHold" android:exported="false" android:foregroundServiceType="dataSync" />   <!-- PEANUTS: holds the process while a mod is added (Add mod, Install mod) -->
     </application>
 </manifest>

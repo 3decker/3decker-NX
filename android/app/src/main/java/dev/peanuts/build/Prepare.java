@@ -745,6 +745,9 @@ final class Prepare {
     }
 
     /** A pause that ends the build, as the card's first sentence: "You paused the build.", "Paused: the app was updated, so the shaders are made again." */
+    /** A build with mods that Android's daily limit stopped (ModBuildService.onTimeout), as when the packer's own limit does */
+    static String modsTimedOut() { return pausedText("timeout") + " " + MODS_AGAIN; }
+
     private static String pausedText(String r) {
         return r.equals("user") ? "You paused the build." : "Paused: " + reasonText(r) + ".";
     }

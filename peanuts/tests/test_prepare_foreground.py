@@ -68,7 +68,7 @@ class PrepareForeground(unittest.TestCase):
         self.assertEqual({n for n, s in have.items() if 'specialUse' in (s.get(A + 'foregroundServiceType') or '')}, set(names))
 
     def test_manifests(self):
-        self.declared(ET.parse(S1 / 'ondevice/AndroidManifest.xml').getroot(), ['.PackService', 'dev.peanuts.build.BuildService'], ['dev.peanuts.build.ModBuildService', 'dev.peanuts.mods.ModImportHold'])
+        self.declared(ET.parse(S1 / 'ondevice/AndroidManifest.xml').getroot(), ['.PackService', 'dev.peanuts.build.BuildService', 'dev.peanuts.build.ModBuildService'], ['dev.peanuts.mods.ModImportHold'])
         self.declared(ET.parse(S2 / 'ondevice/AndroidManifest.xml').getroot(), ['.PackService'], ['.LayerService', '.Job$ModBuildService'])
 
     def test_switch_2_module_keeps_it(self):
@@ -78,12 +78,13 @@ class PrepareForeground(unittest.TestCase):
         self.declared(root, ['dev.nxnative.android.s2.PackService'], ['dev.nxnative.android.s2.LayerService'])
 
     def test_services_use_it(self):
-        for p in (S1 / 'ondevice/java/dev/nxnative/android/PackService.java', S1 / 'main/java/dev/peanuts/build/BuildService.java', S2 / 'ondevice/java/dev/nxnative/android/PackService.java'):
+        for p in (S1 / 'ondevice/java/dev/nxnative/android/PackService.java', S1 / 'main/java/dev/peanuts/build/BuildService.java', S1 / 'main/java/dev/peanuts/build/ModBuildService.java',
+                  S2 / 'ondevice/java/dev/nxnative/android/PackService.java'):
             t = p.read_text(encoding='utf-8'); code = re.sub(r'//[^\n]*|/\*.*?\*/', '', t, flags=re.S)
             self.assertNotIn('FOREGROUND_SERVICE_TYPE_DATA_SYNC', code, p.name)
             self.assertEqual(len(re.findall(r'PrepareForeground\.start\(', code)), 1, p.name)
             self.assertIn('public void onTimeout(int startId, int fgsType)', code, p.name)   # still there for the second try's dataSync
-            self.assertIn('ACTION_PAUSE', code, p.name)   # the notification's button
+            self.assertIn('ACTION_CANCEL' if p.name == 'ModBuildService.java' else 'ACTION_PAUSE', code, p.name)   # the notification's button
 
 
 if __name__ == '__main__': unittest.main()

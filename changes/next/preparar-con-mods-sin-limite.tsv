@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Preparar un juego con mods ya no se corta por el límite de 6 horas al día de Android 15 y posteriores, igual que al preparar sin mods. Si tu teléfono no lo permite, se detiene con un aviso y conserva lo hecho, en vez de cerrar la app. No lo hemos probado en un teléfono.
+pt	Preparar um jogo com mods não é mais interrompido pelo limite de 6 horas por dia do Android 15 e posteriores, como ao preparar sem mods. Se o seu celular não permitir, o trabalho para com um aviso e guarda o que já foi feito, em vez de fechar o app. Ainda não testamos em um celular.
+en	Preparing a game with mods is no longer cut by the limit of 6 hours a day of Android 15 and later, as when you prepare without mods. If your phone does not allow it, it stops with a message and keeps what was done, instead of closing the app. Not tested on a phone yet.
+source	test_prepare_foreground.py

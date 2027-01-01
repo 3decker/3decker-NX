@@ -7,7 +7,6 @@ import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.ServiceInfo;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
@@ -33,7 +32,7 @@ public final class ModBuildService extends Service {
     private NotificationManager nm;
     private Thread worker;
     private volatile Prepare prepare;
-    private volatile boolean cancelled;
+    private volatile boolean cancelled, timedOut;
     private int id;
     private String name = "";
 
@@ -84,8 +83,12 @@ public final class ModBuildService extends Service {
         id = reqId;
         name = r.name == null || r.name.isEmpty() ? r.titleId : r.name;
         cancelled = false;
+        timedOut = false;
         try {
-            startForeground(NOTE, note(0, "Starting"), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
+            // 3DECKER-NX: specialUse, as the other builds: under dataSync Android 15 and later end the app after 6 hours a day (PrepareForeground)
+            Notification shown = note(0, "Starting");
+            RuntimeException refused = PrepareForeground.start(android.os.Build.VERSION.SDK_INT, t -> startForeground(NOTE, shown, t));
+            if (refused != null) Log.w(TAG, "specialUse refused, dataSync instead: " + refused);
         } catch (RuntimeException e) {
             Log.w(TAG, "startForeground refused (modded): " + e);
             ModBuildPipeline.finish(id, false, "Android did not let the build with mods start in the background. Open the app and try again.", BuildListener.OTHER);
@@ -95,6 +98,18 @@ public final class ModBuildService extends Service {
         worker = new Thread(() -> run(r), "peanuts-mod-build");
         worker.start();
         return START_NOT_STICKY;
+    }
+
+    /** Android 15+'s daily limit for dataSync services, met only where Android refused specialUse: the build stops as with Cancel (what it made is kept) within the seconds Android gives, else it ends the app */
+    @Override public void onTimeout(int startId, int fgsType) {
+        Log.w(TAG, "modded build " + name + ": Android's daily limit for builds was reached");
+        timedOut = true;
+        Prepare p = prepare;
+        if (p != null) p.cancel();
+        Thread w = worker;
+        if (w != null) w.interrupt();
+        stopForeground(STOP_FOREGROUND_REMOVE);
+        stopSelf();
     }
 
     private void run(ModBuildRequest r) {
@@ -126,7 +141,7 @@ public final class ModBuildService extends Service {
             BuildLogShare.line(this, r.titleId, "mods: the build is " + pack);
             progress(100, message);
         } catch (IOException e) {
-            message = e.getMessage() == null ? e.toString() : e.getMessage();
+            message = timedOut ? Prepare.modsTimedOut() : e.getMessage() == null ? e.toString() : e.getMessage();
             if (e instanceof BuildListener.Failure) code = ((BuildListener.Failure) e).code;
             Log.w(TAG, "modded build " + name + ": " + message);
         } catch (RuntimeException e) {
