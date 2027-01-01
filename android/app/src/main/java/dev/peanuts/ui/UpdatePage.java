@@ -395,11 +395,8 @@ public final class UpdatePage extends Activity {
         }
     }
 
-    /** 3DECKER-NX: Install, the saves backed up first (UpdateSavesUi, once a process for the version) */
-    private void install() {
-        Offer o = Updates.offer();
-        dev.nxnative.android.UpdateSavesUi.beforeInstall(this, o == null ? null : o.version, () -> Updates.install(this));
-    }
+    /** Install: Updates.install backs the saves up first */
+    private void install() { Updates.install(this); }
 
     /** The Builds page, as a build's notification opens it */
     private void builds() {
