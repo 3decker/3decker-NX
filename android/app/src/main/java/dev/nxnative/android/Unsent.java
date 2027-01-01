@@ -43,7 +43,7 @@ final class Unsent {
             this.kind = kind; this.title = title; this.report = report; this.what = what; this.log = log; this.cont = cont; this.at = at; this.tried = tried; this.sending = sending; this.file = file;
         }
 
-        boolean same(String title, String report, String what) { return this.title.equals(title) && this.report.equals(report) && this.what.equals(words(what)); }
+        boolean same(String title, String report, String what) { return this.title.equals(title) && Feedback.withoutLog(this.report).equals(Feedback.withoutLog(report)) && this.what.equals(words(what)); }
     }
 
     private static String words(String what) { return Feedback.scrubWords(what == null ? "" : what.trim(), 3000); }

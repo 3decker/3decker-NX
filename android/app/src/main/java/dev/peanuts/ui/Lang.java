@@ -683,6 +683,8 @@ public final class Lang {
         x.setSpan(new Made(), 0, x.length(), Spanned.SPAN_INCLUSIVE_INCLUSIVE);
         return x;
     }
+    /** 3DECKER-NX: what is going to be sent, shown byte for byte: a log or a report's line with a word of the app in it ("cheats off") is not put in the language */
+    public static CharSequence exact(String s) { return name(s); }
     private static final class Made extends android.text.style.CharacterStyle { @Override public void updateDrawState(android.text.TextPaint p) { /* the mark alone */ } }
 
     /** Text with a style or a link in it; a selectable text's own selection marks are not a style */

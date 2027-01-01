@@ -158,7 +158,7 @@ class StaticWiring(unittest.TestCase):
     def test_the_phones_own_report_is_offered(self):
         src = (REPO / 'android/app/src/main/java/dev/nxnative/android/FeedbackFlow.java').read_text(encoding='utf-8')
         self.assertIn('ReportList.earlier(FollowUp.kept(a), tid.group(1), k.key)', src)
-        self.assertIn('log != null && attach.isChecked() ? log : null, cont[0]));', src)
+        self.assertIn('attach.isChecked() ? sent : null, cont[0]));', src)
         self.assertEqual(src.count('cont), got0, body0)'), 3, 'every retry of the send keeps the number')
 
     def test_every_form_sends_once(self):

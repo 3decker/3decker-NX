@@ -350,9 +350,9 @@ class Wiring(unittest.TestCase):
         other = f.split('static void otherConsole(')[1].split('\n    }\n')[0]
         self.assertIn('OtherGames.consoleWord(OtherGames.WIIU).equals(console) ? wiiuLog(a, path) : null', other)
         self.assertNotIn('put("log', other)
-        self.assertIn('log != null && attach.isChecked() ? log : null', f)
-        self.assertIn('if (WiiULog.cleaned(log)) box.under(Ui.button(a, t(a, "See the logs")', f)
-        self.assertIn('WiiULog.cleaned(log) ? WiiULog.cut(WiiULog.read(log), max) : Feedback.logExcerpt(log, max)', f)   # what was seen is what goes
+        self.assertIn('attach.isChecked() ? sent : null', f)
+        self.assertIn('"See the logs"', self.read('SentLogUi.java'))
+        self.assertIn('WiiULog.cleaned(log) ? WiiULog.read(log) : Feedback.logExcerpt(log)', self.read('SentLog.java'))   # what was seen is what goes
         self.assertIn('OtherGames.core(k), null);', self.read('EmuReportActivity.java'))
 
     def test_kept_before_cemu_starts(self):

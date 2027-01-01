@@ -242,6 +242,7 @@ final class FeedbackFlow {
     private static void show(Activity a, String id, String name, Feedback.Kind k, int rating, Map<String, String> f, java.io.File log) {
         String missed = withLog(k) ? Feedback.missingFiles(log) : null;   // 3DECKER-NX: the game's own files it did not find (Mortal Kombat 1, report #3126)
         if (missed != null) f.put(Feedback.MISSING, missed);
+        if (withLog(k)) f.putAll(Feedback.fromLog(log));   // 3DECKER-NX: the last, as the first ones to go from a link that is too long
         if (triedFirst(a, id, name, k, f, () -> questions(a, id, name, k, rating, f, log))) return;
         questions(a, id, name, k, rating, f, log);
     }
@@ -289,20 +290,29 @@ final class FeedbackFlow {
     private static void show(Activity a, String id, String name, Feedback.Kind k, int rating, Map<String, String> f, java.io.File log, Map<String, String> answers) {
         String base = Feedback.report(k, rating, f);
         boolean[] low = new boolean[ReportList.REASONS.length];   // 3DECKER-NX: a game that works with 3 stars or fewer: what was wrong, to tap
-        java.util.function.Supplier<String> report = () -> { String why = ReportList.reasons(low); return ReportHints.with(base, k, answers) + (why.isEmpty() ? "" : "\nlow_reasons: " + why); };
+        boolean[] noLog = {Feedback.SEND_URL.isEmpty()};   // 3DECKER-NX: the player left the log out, or there is no box to leave it out with (GitHub's form alone): nothing read from it goes
+        // 3DECKER-NX: whether the game works in another emulator (with its version and fps when it does): a lead to a fix; one report line, works_elsewhere
+        String[] other = {null};
+        android.widget.EditText otherVer = new android.widget.EditText(a), otherFps = new android.widget.EditText(a);
+        java.util.function.Supplier<String> report = () -> { String why = ReportList.reasons(low); return withElsewhere(ReportHints.with(noLog[0] ? Feedback.withoutLog(base) : base, k, answers)
+                + (why.isEmpty() ? "" : "\nlow_reasons: " + why), other[0], otherVer.getText().toString(), otherFps.getText().toString()); };
         String title = Feedback.title(k, name, f.get("gpu"), f.get("driver"), rating);
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
         boolean auto = !Feedback.SEND_URL.isEmpty();
         box.text(t(a, auto ? "Tap Send: no account is needed. Reports are public: they help others with your phone and help improve the settings."
                 : "GitHub opens with this filled in. Sign in, add what happened if you like, and press Create. Reports are public: they help others with your phone and help improve the settings."));
-        android.widget.TextView lines = Ui.small(a, report.get());
+        android.widget.TextView lines = Ui.small(a, "");   // everything that goes, as it is now: the title, the lines and (logPart) the log
+        Runnable paint = () -> lines.setText(dev.peanuts.ui.Lang.exact(title + "\n\n" + report.get()));
+        paint.run();
+        SentLog sent = auto ? SentLog.of(log) : null;
+        SentLogUi logPart = new SentLogUi(a, sent);
         newerVersion(a, k, box);
         fixesOff(a, id, k, box);
         WorksFor.hint(a, id, name, k, box);   // 3DECKER-NX: how it runs for others with this phone, before a report
         for (ReportHints.Question q : ReportHints.questions(k)) {   // 3DECKER-NX: each can be answered or changed here too
             String had = answers.get(q.key);
             android.widget.Button b = Ui.button(a, t(a, had == null ? q.words : had), Ui.Kind.TONAL, null);
-            b.setOnClickListener(v -> answer(a, q, "Cancel", x -> { answers.put(q.key, x); b.setText(t(a, x)); lines.setText(report.get()); }));
+            b.setOnClickListener(v -> answer(a, q, "Cancel", x -> { answers.put(q.key, x); b.setText(t(a, x)); paint.run(); }));
             box.group(b);
         }
         if (auto && k == Feedback.Kind.WORKS && rating > 0 && rating <= ReportList.LOW) {
@@ -311,7 +321,7 @@ final class FeedbackFlow {
                 int n = i;
                 String word = t(a, ReportList.REASON_WORDS[i]);
                 android.widget.Button b = Ui.button(a, word, Ui.Kind.TONAL, null);
-                b.setOnClickListener(v -> { low[n] = !low[n]; b.setText(low[n] ? "✓ " + word : word); b.setContentDescription(word); b.setSelected(low[n]); lines.setText(report.get()); });
+                b.setOnClickListener(v -> { low[n] = !low[n]; b.setText(low[n] ? "✓ " + word : word); b.setContentDescription(word); b.setSelected(low[n]); paint.run(); });
                 box.under(b);
             }
         }
@@ -337,9 +347,6 @@ final class FeedbackFlow {
                     }).setNegativeButton("Cancel", null).show());
             box.group(same);
         }
-        // 3DECKER-NX: whether the game works in another emulator (with its version and fps when it does): a lead to a fix; one report line, works_elsewhere
-        String[] other = {null};
-        android.widget.EditText otherVer = new android.widget.EditText(a), otherFps = new android.widget.EditText(a);
         if (auto && k != Feedback.Kind.WORKS) {
             otherVer.setHint(t(a, "Its version (for example 1.2.0)")); otherVer.setSingleLine(true); otherVer.setVisibility(View.GONE);
             otherFps.setHint(t(a, "fps there (optional)")); otherFps.setSingleLine(true); otherFps.setVisibility(View.GONE);
@@ -353,14 +360,21 @@ final class FeedbackFlow {
                     pick.setText(words[w]);
                     int there = w == 0 ? View.VISIBLE : View.GONE;   // version and fps only for "Yes"
                     otherVer.setVisibility(there); otherFps.setVisibility(there);
+                    paint.run();
                 }).setNegativeButton("Cancel", null).show();
             });
             fold(a, box, "More details (optional)", pick, otherVer, otherFps);
+            for (android.widget.EditText e : new android.widget.EditText[] {otherVer, otherFps}) e.addTextChangedListener(new android.text.TextWatcher() {
+                @Override public void beforeTextChanged(CharSequence s, int st, int c, int af) {}
+                @Override public void onTextChanged(CharSequence s, int st, int b, int c) {}
+                @Override public void afterTextChanged(android.text.Editable s) { paint.run(); }
+            });
         }
         android.widget.CheckBox attach = new android.widget.CheckBox(a);
         attach.setText(t(a, k == Feedback.Kind.BUILD ? "Attach the preparation log (its first and last lines and some from between, without file names, folders or keys): it shows where it stopped"
                 : "Attach the game's log (its first and last lines and some from between, without file names, folders or keys): it shows what went wrong"));
         attach.setChecked(true);
+        attach.setOnCheckedChangeListener((v, on) -> { noLog[0] = !on; paint.run(); logPart.show(on ? sent : null); });
         if (auto && log != null) {
             box.group(attach);
             android.widget.TextView marked = Ui.small(a, "");   // 3DECKER-NX: how many times the player marked a moment in this log
@@ -370,24 +384,19 @@ final class FeedbackFlow {
                 int n = Feedback.marks(log);
                 if (n > 0) a.runOnUiThread(() -> { marked.setText(t(a, "Marks in this log: {}").replace("{}", String.valueOf(n))); marked.setVisibility(View.VISIBLE); });
             }, "report-marks").start();
-            if (WiiULog.cleaned(log)) box.under(Ui.button(a, t(a, "See the logs"), Ui.Kind.QUIET, v -> {   // 3DECKER-NX: the very text that goes, all of it
-                android.widget.TextView l = Ui.small(a, String.valueOf(WiiULog.read(log)));
-                l.setTypeface(android.graphics.Typeface.MONOSPACE);
-                l.setTextIsSelectable(true);
-                new dev.peanuts.ui.Sheet(a).setTitle(t(a, "The logs as they will be sent")).setView(l).setPositiveButton("OK", null).show();
-            }));
         }
         lines.setTypeface(android.graphics.Typeface.MONOSPACE);
         lines.setTextIsSelectable(true);
-        boolean missed = f.containsKey(Feedback.MISSING);
-        android.widget.TextView none = Ui.small(a, missed ? t(a, MISSING_NOTE) + "\n" + t(a, MISSING_NONE) : t(a, "No file names, folders or accounts are in it."));
+        boolean missed = f.containsKey(Feedback.MISSING), more = auto && !java.util.Collections.disjoint(f.keySet(), Feedback.FROM_LOG);
+        android.widget.TextView none = Ui.small(a, (more ? t(a, FROM_LOG_NOTE) + "\n" : "") + (missed ? t(a, MISSING_NOTE) + "\n" : "")
+                + (missed || auto && f.containsKey(Feedback.LAST_FILES) ? t(a, MISSING_NONE) : t(a, "No file names, folders or accounts are in it.")));
         android.widget.TextView stutter = f.containsKey("stutter_count") ? Ui.small(a, t(a, STUTTER_NOTE)) : null;
-        if (auto) fold(a, box, "See everything that is sent", stutter != null ? new View[] {lines, stutter, none} : new View[] {lines, none}); else { box.group(lines); if (stutter != null) box.under(stutter); box.under(none); }
+        if (auto) fold(a, box, "See everything that is sent", stutter != null ? new View[] {lines, stutter, none, logPart} : new View[] {lines, none, logPart}); else { box.group(lines); if (stutter != null) box.under(stutter); box.under(none); }
         android.app.AlertDialog[] self = {null};
         if (auto) {   // 3DECKER-NX (reports #668, #702): GitHub's form takes no log, so it is not beside Send
-            android.widget.TextView noLog = Ui.small(a, t(a, log != null ? "GitHub's page needs an account and does not take the log: with Send it goes." : "GitHub's page needs an account."));
+            android.widget.TextView needs = Ui.small(a, t(a, log != null ? "GitHub's page needs an account and does not take the log: with Send it goes." : "GitHub's page needs an account."));
             android.widget.Button github = Ui.button(a, t(a, "Open GitHub"), Ui.Kind.QUIET, v -> { if (self[0] != null) self[0].dismiss(); openLink(a, Feedback.url(k, title, report.get())); });
-            fold(a, box, "Other ways", noLog, github);
+            fold(a, box, "Other ways", needs, github);
         }
         // 3DECKER-NX: what is sent, kept and for how long (PRIVACY.md, in the APK)
         android.widget.Button privacy = Ui.button(a, t(a, "Privacy"), Ui.Kind.QUIET, v -> dev.peanuts.ui.LegalText.privacy(a));
@@ -396,8 +405,7 @@ final class FeedbackFlow {
         dev.peanuts.ui.Sheet sh = new dev.peanuts.ui.Sheet(a);
         sh.setTitle(t(a, auto ? "Send a report" : "This is what will be sent")).setView(box);
         if (auto) {
-            sh.setPositiveButton("Send", (d, w) -> send(a, k, title, withElsewhere(report.get(), other[0], otherVer.getText().toString(), otherFps.getText().toString()),
-                    what.getText().toString(), log != null && attach.isChecked() ? log : null, cont[0]));
+            sh.setPositiveButton("Send", (d, w) -> send(a, k, title, report.get(), what.getText().toString(), attach.isChecked() ? sent : null, cont[0]));
         } else sh.setPositiveButton("Open GitHub", (d, w) -> openLink(a, Feedback.url(k, title, report.get())));
         self[0] = sh.setNegativeButton("Cancel", null).show();
     }
@@ -482,31 +490,27 @@ final class FeedbackFlow {
 
     static boolean sending() { return SENDING.get() > 0; }
 
-    static void send(Activity a, Feedback.Kind k, String title, String report, String what, java.io.File log, int cont) {
-        send(a, k, title, report, what, String.valueOf(log), max -> WiiULog.cleaned(log) ? WiiULog.cut(WiiULog.read(log), max) : Feedback.logExcerpt(log, max), cont);
-    }
-
     /** 3DECKER-NX: Send on a report kept because it could not be sent (UnsentOffer): the same request, with the log's excerpt that was kept */
     static void sendKept(Activity a, Unsent.One o, boolean withLog) {
-        String log = withLog ? o.log : null;
-        send(a, Feedback.Kind.valueOf(o.kind), o.title, o.report, o.what, log == null ? "null" : "kept", max -> Unsent.part(log, max), o.cont);
+        SentLog log = withLog ? SentLog.kept(o.log) : null;
+        send(a, Feedback.Kind.valueOf(o.kind), o.title, log == null ? Feedback.withoutLog(o.report) : o.report, o.what, log, o.cont);
     }
 
-    /** log: the excerpt of the log within so many characters, null when none goes; from: what names it for SendOnce */
-    private static void send(Activity a, Feedback.Kind k, String title, String report, String what, String from, java.util.function.IntFunction<String> log, int cont) {
+    /** log: the part of the log that goes, the one its window showed; null: none */
+    static void send(Activity a, Feedback.Kind k, String title, String report, String what, SentLog log, int cont) {
         android.widget.Toast.makeText(a, t(a, "Sending…"), android.widget.Toast.LENGTH_SHORT).show();
-        String once = SendOnce.key("report", title, report, what, from, String.valueOf(cont));
+        String once = SendOnce.key("report", title, report, what, log == null ? "null" : log.name, String.valueOf(cont));
         if (!SendOnce.begin(once)) return;   // 3DECKER-NX: this very report is on its way (a second tap: reports #512 and #513)
         SENDING.incrementAndGet();
         Context app = a.getApplicationContext();
         new Thread(() -> {
-            String full = log.apply(Feedback.LOG_MAX);
+            String full = log == null ? null : log.text();
             String[] ex = {full};
             UnsentOffer.keep(app, k, title, report, what, full, cont, true);   // 3DECKER-NX (report #1179): on the phone until it is sent, also when the app closes meanwhile
             int[] got0 = {-1}; String[] body0 = {""};
             post(Feedback.sendBody(k, title, report, what, ex[0], cont), got0, body0);
-            if (ex[0] != null && got0[0] == 413) {   // 3DECKER-NX: too big: a smaller part of the log (the crash header kept) before giving the log up
-                String small = log.apply(16_000);
+            if (ex[0] != null && got0[0] == 413) {   // 3DECKER-NX: too big: a smaller part of that same text before giving the log up
+                String small = Unsent.part(full, 16_000);
                 if (small != null) { post(Feedback.sendBody(k, title, report, what, small, cont), got0, body0); if (got0[0] / 100 == 2) ex[0] = small; }
             }
             if (ex[0] != null && (got0[0] == 400 || got0[0] == 413)) post(Feedback.sendBody(k, title, report, what, null, cont), got0, body0);   // a Worker without logs yet: the report alone
@@ -651,6 +655,9 @@ final class FeedbackFlow {
     /** 3DECKER-NX: what the report's missing_files line is (Feedback.missingFiles), under it */
     static final String MISSING_NOTE = "The missing_files line has the names of the game's own files that it asked for and did not find, 5 at most.";
     static final String MISSING_NONE = "No other file names are in it, and no folders of your phone or accounts.";
+
+    /** 3DECKER-NX: what the lines of Feedback.fromLog are, under them */
+    static final String FROM_LOG_NOTE = "These lines come from the game's log, and do not go if you leave the log out: last_files, the game's own files it read just before it closed; not_drawn, what was left out of the picture; missing_shaders, the graphics (shaders) the game did not find; graphics_memory, how much graphics memory was used, free and allowed.";
 
     /** PowerManager's thermal status in words, with its number */
     static String thermal(String n) {

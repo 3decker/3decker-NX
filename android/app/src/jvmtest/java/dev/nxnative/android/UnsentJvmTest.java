@@ -56,6 +56,15 @@ public final class UnsentJvmTest {
         // Delete, and a report that was sent: gone from the phone, the others stay
         Unsent.forget(dir, "t2", "r2", null, T + 10);
         check(Unsent.list(dir, T + 10).size() == 2 && Unsent.due(dir, T + 10, T + 9).title.equals("t3"), "deleted, that one alone");
+        // sent without its log: the lines that came from the log are left out, and it is still the same report, so it is not offered again
+        String whole = "game: G\nlast_files: a.pak 0x10+0x20\nphone: P", bare = Feedback.withoutLog(whole);
+        check(bare.equals("game: G\nphone: P"), "without what came from the log");
+        int before = Unsent.list(dir, T + 10).size();
+        Unsent.keep(dir, Feedback.Kind.CRASH, "t4", whole, "w", "log", 0, T + 9, false);
+        Unsent.keep(dir, Feedback.Kind.CRASH, "t4", bare, "w", null, 0, T + 10, true);
+        check(Unsent.list(dir, T + 10).size() == before + 1, "kept once");
+        Unsent.forget(dir, "t4", bare, "w", T + 10);
+        check(Unsent.list(dir, T + 10).size() == before, "gone once it was sent");
         Unsent.forget(dir, "t3", "another", "", T + 10);
         check(Unsent.list(dir, T + 10).size() == 2, "another report is not touched");
 

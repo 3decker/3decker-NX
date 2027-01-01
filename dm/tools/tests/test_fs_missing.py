@@ -53,7 +53,7 @@ class Missing(unittest.TestCase):
     def test_the_player_is_told(self):
         flow = (JAVA / 'nxnative/android/FeedbackFlow.java').read_text(encoding='utf-8')
         self.assertIn('f.put(Feedback.MISSING, missed);', flow)
-        self.assertIn('t(a, MISSING_NOTE) + "\\n" + t(a, MISSING_NONE)', flow)
+        self.assertIn('(missed ? t(a, MISSING_NOTE) + "\\n" : "")', flow)
         texts = re.findall(r'MISSING_NO(?:TE|NE) = "(.*)";', flow); self.assertEqual(len(texts), 2)
         for lang in ('ar', 'es', 'fr', 'id', 'ko', 'pt', 'th'):
             rows = dict(l.split('\t', 1) for l in read(f'android/app/src/main/assets/3decker-nx/i18n/{lang}.tsv').splitlines() if '\t' in l)
