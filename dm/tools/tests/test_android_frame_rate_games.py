@@ -18,7 +18,7 @@ REPO = Path(__file__).resolve().parents[3]
 JAVA = REPO / 'android/app/src/main/java/dev/nxnative/android'
 GRADLE = REPO / 'android/app/build.gradle'
 GAMES = REPO / 'dm/games'
-VSYNC_KINDS = {'vsyncs_i32', 'min_vsyncs_i32', 'extra_vsyncs_u8', 'mode_u32', 'ticks_u32', 'interval_i32', 'interval_mode_u32', 'nrs_mode_u8', 'nrs_online_u8', 'nrs_skip_u32', 'nrs_state_u32'}   # build.gradle vsyncKinds (ticks_u32 presents in whole vsyncs)
+VSYNC_KINDS = {'vsyncs_i32', 'min_vsyncs_i32', 'extra_vsyncs_u8', 'mode_u32', 'ticks_u32', 'interval_i32', 'interval_mode_u32', 'nrs_mode_u8', 'nrs_online_u8', 'nrs_skip_u32', 'nrs_state_u32', 'nrs_look_u8'}   # build.gradle vsyncKinds (ticks_u32 presents in whole vsyncs)
 STUB = 'package dev.nxnative.android;\npublic final class BuildConfig { public static final String NX_PROFILES = ""; }\n'
 HARNESS = r'''package dev.nxnative.android;
 import java.nio.file.*;

@@ -385,6 +385,8 @@ final class NewLines {
         "lock %#llx not lent: its owner %#x has only yielded, but it is no nn::os::Mutex (state %#x, count %d, owner %#llx) (DM_LOCK_LEND)",
         "low bits: %llu modules with integer results made constant (%d in this one; DM_VK_LOW_BITS=0 leaves them)",
         "main guest thread QoS %#x (priority %d, core %d)",
+        "main: %s: looked for and found: mode at main+%#x, online play at [main+%#llx]+%#x, step count at main+%#x",
+        "main: %s: looked for, %d places found; the game keeps its own frame rate mode",
         "main: Unreal steps by a fixed frame time: the game's own frame rate",
         "main: Unreal's garbage collection still waits after %d s more: the game ends itself",
         "main: Unreal's garbage collection waited 10 s for the render thread: it waits on, %u so far (object %#llx)",

@@ -447,6 +447,50 @@ static void nrs_check(int which) {
     munmap(b, len);
 }
 
+// 3DECKER-NX: the same byte and online play in a main whose places are not known (nrs_look): the shape of the step count at other addresses, in other registers. 0: found, the cap of 30
+// and back, and nothing at 60; 1: no 3 for the 30 fps request; 2: a count that is not 4 above the byte the call reads; 3: two such places; 4: the constants the other way round
+// (2.0 for the 60 fps mode); 5: on a block's edge of the search; 6: the words of 1.0.0 itself, whose places are known
+#define LOOK_ROW NRS_BUILD ",nrs_look_u8,@0x4,1,0,NetherRealm frame rate mode"
+static uint32_t enc_adrp(uint32_t at, int r, uint64_t target) { uint32_t t[0x400]; adrp_add(t, (at & 0xfff) / 4, r, target - (at & ~0xfffull)); return t[(at & 0xfff) / 4]; }
+static void look_code(uint8_t *b, uint32_t at, int which) {
+    const uint32_t byte = 0x8d10b40, glob = 0x8d21338, f = at + 0x4000; uint32_t *c = (uint32_t *)(b + at); int n = 0;
+    #define ADRP(r, to) (c[n] = enc_adrp(at + 4 * (uint32_t)n, r, to), n++)
+    ADRP(9, byte); c[n++] = 0x39400000u | (byte & 0xfff) << 10 | 9 << 5 | 10; c[n++] = 0x35000000u | 9 << 5 | 10;   // ldrb w10, [x9, #byte]; cbnz w10
+    ADRP(11, byte); c[n++] = 0x79400000u | ((byte + 0x10) & 0xfff) / 2 << 10 | 11 << 5 | 11; c[n++] = 0x7200281Fu | 11 << 5; c[n++] = 0x54000001;
+    ADRP(11, byte); c[n++] = 0x79400000u | ((byte + 0xC) & 0xfff) / 2 << 10 | 11 << 5 | 11; c[n++] = 0x7200281Fu | 11 << 5; c[n++] = 0x54000000;
+    c[n++] = which == 1 ? 0x52800080u | 10 : 0x52800060u | 10;   // mov w10, #3
+    c[n++] = 0x1E201000u | 3; c[n++] = 0x1E2E1000u | 4;   // fmov s3, #2.0; fmov s4, #1.0
+    c[n++] = 0x121F1800u | 10 << 5 | 12; c[n++] = 0x7100081Fu | 12 << 5; c[n++] = which == 4 ? 0x1E200C00u | 3 << 16 | 4 << 5 | 3 : 0x1E200C00u | 4 << 16 | 3 << 5 | 3;
+    for (int i = 0; i < 9; i++) c[n++] = 0xD503201F;
+    ADRP(25, glob); c[n++] = 0xD503201F; c[n++] = 0xF9400000u | (glob & 0xfff) / 8 << 10 | 25 << 5 | 21;   // ldr x21, [x25, #glob]
+    c[n++] = 0xB9400000u | 0xb44 / 4 << 10 | 21 << 5 | 9; c[n++] = 0xAA0003E0u | 21 << 16; c[n++] = 0x11000400u | 9 << 5 | 9; c[n++] = 0xB9000000u | 0xb44 / 4 << 10 | 21 << 5 | 9;
+    c[n] = 0x94000000u | (((f - (at + 4 * (uint32_t)n)) >> 2) & 0x3FFFFFF); n++;
+    #undef ADRP
+    uint32_t *h = (uint32_t *)(b + f); h[0] = 0xD503201F; h[1] = 0xD503201F; h[2] = 0x39400000u | (which == 2 ? 0xb41 : 0xb40) << 10 | 8; h[3] = 0x35000000u | 8 << 5 | 8;
+}
+static void look_check(int which) {
+    size_t len = 0xb000000; uint8_t *b = mmap(NULL, len, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0); assert(b != MAP_FAILED);
+    if (which == 6) {
+        static const uint32_t a[] = {0x90044688, 0x394b3108, 0x35000148, 0x90044688, 0x7945b908, 0x7200291f, 0x54005f21, 0x90044688, 0x7945b108, 0x7200291f, 0x54001d60, 0x52800068, 0x1e2e1001, 0x1e201002, 0x121f1908,
+            0x7100091f, 0x1e210c42, 0x1e220800, 0x1e214800, 0x1e38001a, 0x71000754, 0x5400096b, 0xd0037c48, 0x2f00e5e9, 0x2a1f03f5, 0xbd470908, 0xf00446db, 0xf0044698, 0xf0044bdc, 0xf00446d7, 0xf9403f76, 0xaa1603e0,
+            0xb94a26c8, 0x11000508, 0xb90a26c8, 0x940003a2}, h[] = {0x39688008, 0x350000c8};   // ldrb w8, [x0, #0xa20]; cbnz w8
+        memcpy(b + 0x121c03c, a, sizeof a); memcpy(b + 0x121cf60, h, sizeof h); g_mod[0].text_end = 0x5b510d0; g_mod[0].size = len; lock_t m, o;
+        g_mod[0].base = base = b; assert(nrs_look(&g_mod[0], &m, &o) == 1 && m.field == 0x9aec2cc && o.ptr_off == 0x9af7078 && o.field == 0xa20); munmap(b, len); return;
+    }
+    g_nmod = 1; strcpy(g_mod[0].name, "main"); g_mod[0].base = b; g_mod[0].size = len; g_mod[0].text_end = 0x5000100; strcpy(g_mod[0].build_id, NRS_BUILD);
+    setenv("DM_FPS_LOCK_ROWS", LOOK_ROW, 1); setenv("DM_FPS_LIMIT", "0", 1); setenv("DM_FPS_TARGET", "30", 1);
+    look_code(b, which == 5 ? 0x1350000 - 4 * 14 : 0x1352a1c, which); if (which == 3) look_code(b, 0x2352a1c, 0);   // 5: its "and" is the first word of a block
+    static uint8_t object[0xb60]; int32_t itv[2] = {1, 1}; cvar("rhi.SyncInterval", 0xa000000); *(uintptr_t *)(b + 0xa000010) = (uintptr_t)itv;
+    uint8_t *mode = b + 0x8d10b40, *online = object + 0xb40; uint32_t *ask = (uint32_t *)(mode + 4); ask[0] = 1; *(uintptr_t *)(b + 0x8d21338) = (uintptr_t)object; writes = 0;
+    dm_fps_lock_tick();
+    if (which && which != 5) { assert(*mode == 0 && itv[0] == 2 && writes == 2 && dm_fps_lock_engine() && !dm_fps_lock_floor()); munmap(b, len); return; }   // as without the row
+    assert(*mode == 3 && itv[0] == 2 && writes == 3 && dm_fps_lock_floor() && dm_fps_lock_rates() & 4);
+    *online = 1; dm_fps_lock_tick(); assert(*mode == 0); *online = 0; dm_fps_lock_tick(); assert(*mode == 3);
+    dm_fps_target_set(60, "test"); dm_fps_lock_tick(); assert(*mode == 0 && itv[0] == 1);
+    int w = writes; ask[2] = 1; dm_fps_lock_tick(); assert(*mode == 0 && itv[0] == 1 && !dm_fps_lock_scene() && writes == w);   // at 60 a place looked for changes nothing
+    munmap(b, len);
+}
+
 // 3DECKER-NX: the host's reason in Mortal Kombat 11's word of reasons (skip_tick): the word at main+0xac66ad8 and its present interval at main+0xa6e78e8, both behind the pointers the
 // game's own function loads, and the online state at main+0xbe5a9a8. 0: the cap of 30 and back; 1: another word in the function; 2: the function loads another word; 3: no online
 // row; 4: another build; 5: the game's thread changes its own reasons at the same time; 6: a cap of 60 only
@@ -539,6 +583,7 @@ int main(void) {
     setenv("DM_FPS_LIMIT", "0", 1);   // nor a frame limit of the profile this is built with (GAME); a case that wants one sets it
     for (int i = 0; i < 3; i++) { pid_t p = fork(); assert(p >= 0); if (!p) { steps_check(i); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }
     for (int i = 0; i < 4; i++) { pid_t p = fork(); assert(p >= 0); if (!p) { nrs_check(i); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }
+    for (int i = 0; i < 7; i++) { pid_t p = fork(); assert(p >= 0); if (!p) { look_check(i); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }
     for (int i = 0; i < 7; i++) { pid_t p = fork(); assert(p >= 0); if (!p) { skip_check(i); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }   // 3DECKER-NX
     for (int i = 0; i < 2; i++) { pid_t p = fork(); assert(p >= 0); if (!p) { owed_check(i); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }   // 3DECKER-NX
     sead_rate_check();
