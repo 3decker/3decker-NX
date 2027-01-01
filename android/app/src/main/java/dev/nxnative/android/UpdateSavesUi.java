@@ -57,6 +57,7 @@ public final class UpdateSavesUi {
         l.add(new UpdateSaves.Source("switch2/save/", new File(root, "s2/save")));
         l.add(new UpdateSaves.Source("switch2/private-saves/", new File(files, "s2/saves")));
         l.add(new UpdateSaves.Source("dolphin/GC/", new File(root, "dolphin/GC")));
+        UpdateSaves.triforce(l, new File(root, "dolphin/Triforce"));
         l.add(new UpdateSaves.Source("dolphin/Wii/title/", new File(root, "dolphin/Wii/title")));
         l.add(new UpdateSaves.Source("dolphin/StateSaves/", new File(root, "dolphin/StateSaves")));
         l.add(new UpdateSaves.Source("cemu/mlc01/usr/save/", new File(root, "cemu/mlc01/usr/save")));
