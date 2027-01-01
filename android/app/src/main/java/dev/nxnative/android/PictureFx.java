@@ -90,7 +90,7 @@ final class PictureFx {
         if (t == TEX_NAMES.length - 1) env.add("DM_VK_LOD_BIAS=-0.5");
     }
 
-    private static void push(Context c, String titleId) {
+    static void push(Context c, String titleId) {
         File ext = c.getExternalFilesDir(null);   // GameActivity's DM_CTL: <app files>/ctl.txt (only the running game reads it)
         if (ext == null) return;
         String v = value(c, titleId);

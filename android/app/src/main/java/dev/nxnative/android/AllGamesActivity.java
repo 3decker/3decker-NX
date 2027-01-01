@@ -308,7 +308,7 @@ public final class AllGamesActivity extends Activity {
 
     // ---- 3DECKER-NX: Add game here: one button for every console; the file says which console it is for ----
 
-    private static final int PICK_ANY = 41, PICK_GBA = 42, PICK_NDS = 43, PICK_N64 = 44, PICK_NES = 45, PICK_SNES = 46, PICK_SEGA = 47, PICK_PS1 = 48, PICK_PSP = 49, PICK_DC = 50;
+    private static final int PICK_ANY = 41, PICK_GBA = 42, PICK_NDS = 43, PICK_N64 = 44, PICK_NES = 45, PICK_SNES = 46, PICK_SEGA = 47, PICK_PS1 = 48, PICK_PSP = 49, PICK_DC = 50, PICK_TEX = 52;
 
     private View addButton() {
         ImageView b = new ImageView(this);
@@ -341,6 +341,7 @@ public final class AllGamesActivity extends Activity {
 
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
+        if (request == PICK_TEX) { TexPackUi.picked(this, result == RESULT_OK && data != null ? data.getData() : null); return; }   // 3DECKER-NX: a game's texture pack
         if (request == PICK_N64) {   // 3DECKER-NX: a Nintendo 64 games folder (prototype)
             if (result == RESULT_OK && data != null && data.getData() != null) { N64.addFolder(this, data.getData()); filter = OtherGames.N64K; scan(); }
             return;
@@ -1033,6 +1034,12 @@ public final class AllGamesActivity extends Activity {
             LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             bl.topMargin = Ui.dp(this, 8);
             box.addView(back, bl);
+        }
+        View tex = TexPackUi.part(this, it.other, PICK_TEX, () -> { if (shown[0] != null) shown[0].dismiss(); });   // 3DECKER-NX: PSP, Dreamcast, GameCube and Wii
+        if (tex != null) {
+            LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            tl.topMargin = Ui.dp(this, 8);
+            box.addView(tex, tl);
         }
         Button set = Ui.button(this, Lang.any(this, "Emulator settings"), Ui.Kind.TONAL, v -> { if (shown[0] != null) shown[0].dismiss(); emulatorSettings(it.console); });
         LinearLayout.LayoutParams el = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);

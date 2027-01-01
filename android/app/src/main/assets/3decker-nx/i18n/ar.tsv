@@ -7091,3 +7091,35 @@ Only replaces the game's files	يستبدل ملفات اللعبة فقط
 Bigger textures can make the game slower, heat the phone or close the game.	قد تجعل الخامات الأكبر اللعبة أبطأ أو تسخّن الهاتف أو تغلق اللعبة.
 Hands and weapons at once	الأيدي والأسلحة فورًا
 Draws them at once instead of in one flat color for the first seconds. The first time each one shows, the game may pause longer. Off by default. Not tested yet. Restart the game to apply.	يرسمها فورًا بدلًا من لون واحد موحّد في الثواني الأولى. قد تتوقف اللعبة مدة أطول عند ظهور كل منها أول مرة. معطّل افتراضيًا. لم يُختبر بعد. أعد تشغيل اللعبة للتطبيق.
+Draws the picture with the lines of an old TV. It changes at once in a running game.	يرسم الصورة بخطوط تلفاز قديم. يتغير فورًا في لعبة تعمل.
+Cooler and longer on the battery, with the graphics chip held back. From the next start.	حرارة أقل وبطارية تدوم أطول، مع الحد من شريحة الرسوميات. من التشغيل التالي.
+What this game does shortly before the phone slows down. It goes back once the phone has cooled.	ما تفعله هذه اللعبة قبيل أن يبطئ الهاتف. تعود كما كانت عندما يبرد الهاتف.
+How the Turnip driver draws this game. Change it only if the picture looks wrong. From the next start.	كيف يرسم تعريف Turnip هذه اللعبة. غيّره فقط إذا بدت الصورة خاطئة. من التشغيل التالي.
+Turns the motion controls around, for the phone and for controllers. From the next start.	يعكس التحكم بالحركة، للهاتف ولأذرع التحكم. من التشغيل التالي.
+Improve graphics	تحسين الرسوميات
+Crisp	حاد
+Pretty	جميل
+Fast	سريع
+One tap changes how this game looks. Off puts everything back as you had it.	لمسة واحدة تغيّر شكل هذه اللعبة. «متوقف» يعيد كل شيء كما كان لديك.
+Sharper picture and sharper ground and walls further away. Uses a little more of the graphics chip.	صورة أوضح، وأرض وجدران أوضح في البعيد. يستخدم شريحة الرسوميات أكثر قليلًا.
+Drawn larger, with smoother edges and sharp distance. The phone works harder: the game can lose speed, the phone can get hot and the battery lasts less.	يُرسم بحجم أكبر، بحواف أنعم وبعيد أوضح. يعمل الهاتف بجهد أكبر: قد تفقد اللعبة سرعتها، وقد يسخن الهاتف وتدوم البطارية أقل.
+Drawn smaller: more speed and less heat, with a softer picture.	يُرسم بحجم أصغر: سرعة أكبر وحرارة أقل، بصورة أنعم.
+If the game is open, close it and open it again to see it all.	إذا كانت اللعبة مفتوحة، فأغلقها وافتحها من جديد لترى كل شيء.
+You changed some of it by hand since: Off leaves that as you set it.	غيّرت بعضها بيدك بعد ذلك: «متوقف» يترك ذلك كما ضبطته.
+This game draws with its own engine: these do nothing in it.	ترسم هذه اللعبة بمحركها الخاص: هذه لا تفعل شيئًا فيها.
+Texture pack	حزمة خامات
+Add texture pack	إضافة حزمة خامات
+Textures redrawn by other players, from a .zip you already have on the phone. You can turn it off whenever you want.	خامات أعاد رسمها لاعبون آخرون، من ملف .zip لديك على الهاتف. يمكنك إيقافها متى شئت.
+A large pack uses a lot of memory and the phone can get hotter. If the game closes or gets slow, turn it off. If the game is open, close it and open it again.	الحزمة الكبيرة تستهلك ذاكرة كثيرة وقد يسخن الهاتف أكثر. إذا أُغلقت اللعبة أو أصبحت بطيئة، فأوقفها. وإذا كانت اللعبة مفتوحة، فأغلقها وافتحها من جديد.
+The pack could not be moved. Close the game and try again.	تعذّر نقل الحزمة. أغلق اللعبة وحاول مرة أخرى.
+Delete this texture pack?	حذف حزمة الخامات هذه؟
+The game goes back to its own textures. Your saves are not touched.	تعود اللعبة إلى خاماتها الأصلية. لا تُمَس ملفات الحفظ.
+Adding the texture pack… A large one takes some minutes.	تجري إضافة حزمة الخامات… الحزمة الكبيرة تستغرق بضع دقائق.
+Texture pack added and on: {} textures, {}. Open the game again to see it.	أُضيفت حزمة الخامات وهي مفعّلة: {} خامة، {}. افتح اللعبة من جديد لتراها.
+This pack is too large, or there is not enough free space for it. Nothing was added. Free up space and try again.	هذه الحزمة كبيرة جدًا، أو لا توجد مساحة كافية لها. لم يُضَف شيء. أفرغ بعض المساحة وحاول مرة أخرى.
+Only .zip packs can be added. Unpack this one on a computer and make a .zip of it.	يمكن إضافة حزم .zip فقط. فُكّ ضغط هذه على حاسوب واجعلها ملف .zip.
+This zip has no textures this console can use. Nothing was added.	لا يحتوي ملف zip هذا على خامات يمكن لهذا الجهاز استخدامها. لم يُضَف شيء.
+This zip has another compressed file inside. Unpack that one on a computer and make a .zip of its folder.	يحتوي ملف zip هذا على ملف مضغوط آخر. فُكّ ضغط ذلك الملف على حاسوب واجعل مجلده ملف .zip.
+This pack is for another game or region: it is for {}, and your game is {}. Nothing was added.	هذه الحزمة للعبة أو منطقة أخرى: هي لـ {}، ولعبتك هي {}. لم يُضَف شيء.
+Neither the game's file nor the pack says which game it is for. In the zip, put the textures in a folder named with the game's number, such as {}.	لا ملف اللعبة ولا الحزمة يوضح لأي لعبة هي. ضع الخامات داخل ملف zip في مجلد باسم رقم اللعبة، مثل {}.
+The zip could not be read: it may be damaged or half downloaded. Nothing was added.	تعذّرت قراءة ملف zip: قد يكون تالفًا أو غير مكتمل التنزيل. لم يُضَف شيء.

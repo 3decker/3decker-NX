@@ -916,7 +916,8 @@ public final class GamePage {
                 for (View v : got.saves) PUi.add(body, detach(v), body.getChildCount() == 0 ? 4 : 8);
                 return;
             case GameAreas.GRAPHICS:
-                if (got.recommend != null) PUi.add(body, detach(got.recommend), 4);
+                if (f.missing == null) PUi.add(body, PageGuard.part(a, () -> dev.nxnative.android.PicturePresetUi.card(a, f.titleId, f.again)), 4);   // 3DECKER-NX: Improve graphics
+                if (got.recommend != null) PUi.add(body, detach(got.recommend), f.missing == null ? 10 : 4);
                 break;
             case GameAreas.BUILD:
                 buildBody = body;   // its cards and rows explain themselves on the second screen (GameSheet.explain)
@@ -1041,6 +1042,7 @@ public final class GamePage {
             out.add(new Found(ar.label, key, GameRowSearch.text(ar.label, null, null, ar.line, line == null ? null : String.valueOf(parts(a, line)), lang), null, ar.icon, false));
             Map<String, List<View>> gs = g.rows.get(key);
             LinearLayout own = new LinearLayout(a);   // rows the page draws itself, made off it
+            if (key.equals(GameAreas.GRAPHICS) && f.missing == null) out.add(found(ar, dev.nxnative.android.PicturePresetUi.TITLE, null, "One tap changes how this game looks. Off puts everything back as you had it.", null, "picture", lang));   // 3DECKER-NX
             if (key.equals(GameAreas.OPTIONS)) GamePictures.rows(a, own, f.titleId, f.again);
             if (f.scanned && f.sheet != null && key.equals(GameAreas.FILES)) f.sheet.filesArea(own);
             if (f.scanned && f.sheet != null && key.equals(GameAreas.HELP)) f.sheet.helpArea(own);

@@ -63,7 +63,8 @@ public final class GameRowSearchJvmTest {
         }
         // what a row does: the game page's words first, Settings' for a row only it explains
         eq(GameHelp.of("Upscaler"), GameRowSearch.help("Upscaler"));
-        eq(SettingsHelp.of("CRT filter").text, GameRowSearch.help("CRT filter"));
+        eq(GameHelp.of("CRT filter"), GameRowSearch.help("CRT filter"));   // 3DECKER-NX: the page has its own line for it now
+        eq(SettingsHelp.of("Heat guard").text, GameRowSearch.help("Heat guard"));
         eq(null, GameRowSearch.help("No such row"));
         eq(null, GameRowSearch.help(null));
         // where it is

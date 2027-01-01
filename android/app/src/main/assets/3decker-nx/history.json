@@ -6156,6 +6156,23 @@
    }
   },
   {
+   "id": "2.1.4-paquetes-de-texturas",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Paquetes de texturas en PSP, Dreamcast, GameCube y Wii: en la página del juego, Agregar paquete de texturas toma un .zip que ya tengas. Se apaga y se enciende con un toque sin borrarlo. Uno grande usa mucha memoria y puede calentar el teléfono. No lo hemos probado en un teléfono.",
+    "pt": "Pacotes de texturas no PSP, Dreamcast, GameCube e Wii: na página do jogo, Adicionar pacote de texturas usa um .zip que você já tenha. Liga e desliga com um toque, sem apagar. Um grande usa muita memória e pode esquentar o celular. Ainda não testamos em um celular.",
+    "en": "Texture packs on PSP, Dreamcast, GameCube and Wii: on the game's page, Add texture pack takes a .zip you already have. One tap turns it off and on without deleting it. A large one uses a lot of memory and can heat the phone. Not tested on a phone yet."
+   },
+   "area": "consolas"
+  },
+  {
    "id": "2.1.4-ori-constantes-repetidas",
    "version": "2.1.4",
    "date": "-",
@@ -6300,6 +6317,23 @@
     "en": "Switch 2 games that draw with Vulkan and manage their own memory no longer mix that memory with the phone driver's, which could close them. We do not know which games had it. Not tested on a phone yet."
    },
    "area": "consolas"
+  },
+  {
+   "id": "2.1.4-mejorar-graficos",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Mejorar gráficos: arriba en Gráficos, en la página de cada juego, un toque lo pone Nítido, Bonito o Rápido, y Apagado deja todo como lo tenías. Viene apagado. Bonito hace trabajar más al teléfono: puede perder velocidad y calentarse. No lo hemos probado en un teléfono.",
+    "pt": "Melhorar gráficos: no alto de Gráficos, na página de cada jogo, um toque deixa Nítido, Bonito ou Rápido, e Desligado deixa tudo como você tinha. Vem desligado. Bonito faz o celular trabalhar mais: pode perder velocidade e esquentar. Ainda não testamos em um celular.",
+    "en": "Improve graphics: at the top of Graphics, on each game's page, one tap makes it Crisp, Pretty or Fast, and Off puts everything back as you had it. It comes off. Pretty makes the phone work harder: it can lose speed and get hot. Not tested on a phone yet."
+   },
+   "area": "ajustes"
   },
   {
    "id": "2.1.4-marvel-ultimate-alliance-3-preparar",
@@ -7027,6 +7061,23 @@
     "en": "On Android 10 the app no longer closes when you open it. It did since 2.1.1, in the Legacy and Mali APKs. If this happens to you, download this version and install it over the old one: do not uninstall the app, so you keep your saves and settings. Not tested on an Android 10 phone yet."
    },
    "area": "app"
+  },
+  {
+   "id": "2.1.4-ajustes-fuera-de-mas",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En los Gráficos de cada juego, Retoques de imagen, Texturas lejanas, Filtro CRT, Ahorro y otros ya no están al final, en “Más”: cada uno está en su grupo. Lo que tenías puesto no cambia.",
+    "pt": "Nos Gráficos de cada jogo, retoques de imagem, texturas distantes, filtro CRT, Economia e outros não ficam mais no final, em “Mais”: cada um está no seu grupo. O que você tinha configurado não muda.",
+    "en": "In each game's Graphics, Picture touch-ups, Distant textures, CRT filter, Battery saver and others are no longer at the end under “More”: each is in its own group. What you had set does not change."
+   },
+   "area": "ajustes"
   },
   {
    "id": "2.1.4-age-of-calamity-carga-sin-fin",

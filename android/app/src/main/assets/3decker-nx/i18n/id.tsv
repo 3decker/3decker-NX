@@ -7090,3 +7090,35 @@ Only replaces the game's files	Hanya mengganti file game
 Bigger textures can make the game slower, heat the phone or close the game.	Tekstur yang lebih besar bisa membuat game lebih lambat, memanaskan ponsel, atau menutup game.
 Hands and weapons at once	Tangan dan senjata langsung
 Draws them at once instead of in one flat color for the first seconds. The first time each one shows, the game may pause longer. Off by default. Not tested yet. Restart the game to apply.	Langsung menggambarnya, bukan satu warna polos pada detik-detik pertama. Saat masing-masing pertama kali muncul, game bisa berhenti sejenak lebih lama. Nonaktif secara default. Belum diuji. Mulai ulang game untuk menerapkan.
+Draws the picture with the lines of an old TV. It changes at once in a running game.	Menggambar tampilan dengan garis seperti TV lama. Langsung berubah di game yang sedang berjalan.
+Cooler and longer on the battery, with the graphics chip held back. From the next start.	Lebih dingin dan baterai lebih awet, dengan chip grafis ditahan. Mulai start berikutnya.
+What this game does shortly before the phone slows down. It goes back once the phone has cooled.	Yang dilakukan game ini sesaat sebelum HP melambat. Kembali seperti semula setelah HP dingin.
+How the Turnip driver draws this game. Change it only if the picture looks wrong. From the next start.	Cara driver Turnip menggambar game ini. Ubah hanya jika gambarnya salah. Mulai start berikutnya.
+Turns the motion controls around, for the phone and for controllers. From the next start.	Membalik kontrol gerak, untuk HP dan kontroler. Mulai start berikutnya.
+Improve graphics	Perbagus grafis
+Crisp	Tajam
+Pretty	Indah
+Fast	Cepat
+One tap changes how this game looks. Off puts everything back as you had it.	Satu ketukan mengubah tampilan game ini. Mati mengembalikan semuanya seperti semula.
+Sharper picture and sharper ground and walls further away. Uses a little more of the graphics chip.	Gambar lebih tajam, juga tanah dan dinding di kejauhan. Sedikit lebih banyak memakai chip grafis.
+Drawn larger, with smoother edges and sharp distance. The phone works harder: the game can lose speed, the phone can get hot and the battery lasts less.	Digambar lebih besar, dengan tepi lebih halus dan kejauhan yang tajam. HP bekerja lebih keras: game bisa melambat, HP bisa panas dan baterai lebih cepat habis.
+Drawn smaller: more speed and less heat, with a softer picture.	Digambar lebih kecil: lebih cepat dan lebih dingin, dengan gambar lebih lembut.
+If the game is open, close it and open it again to see it all.	Jika game sedang terbuka, tutup lalu buka lagi untuk melihat semuanya.
+You changed some of it by hand since: Off leaves that as you set it.	Sebagian sudah Anda ubah sendiri: Mati membiarkannya seperti yang Anda atur.
+This game draws with its own engine: these do nothing in it.	Game ini menggambar dengan mesinnya sendiri: ini tidak berpengaruh di dalamnya.
+Texture pack	Paket tekstur
+Add texture pack	Tambah paket tekstur
+Textures redrawn by other players, from a .zip you already have on the phone. You can turn it off whenever you want.	Tekstur yang digambar ulang oleh pemain lain, dari file .zip yang sudah ada di HP. Bisa dimatikan kapan saja.
+A large pack uses a lot of memory and the phone can get hotter. If the game closes or gets slow, turn it off. If the game is open, close it and open it again.	Paket besar memakai banyak memori dan HP bisa lebih panas. Jika game tertutup sendiri atau melambat, matikan. Jika game sedang terbuka, tutup lalu buka lagi.
+The pack could not be moved. Close the game and try again.	Paket tidak bisa dipindahkan. Tutup game lalu coba lagi.
+Delete this texture pack?	Hapus paket tekstur ini?
+The game goes back to its own textures. Your saves are not touched.	Game kembali ke teksturnya sendiri. Data simpanan Anda tidak disentuh.
+Adding the texture pack… A large one takes some minutes.	Menambahkan paket tekstur… Paket besar perlu beberapa menit.
+Texture pack added and on: {} textures, {}. Open the game again to see it.	Paket tekstur ditambahkan dan aktif: {} tekstur, {}. Buka lagi game untuk melihatnya.
+This pack is too large, or there is not enough free space for it. Nothing was added. Free up space and try again.	Paket ini terlalu besar, atau ruang kosong tidak cukup. Tidak ada yang ditambahkan. Kosongkan ruang lalu coba lagi.
+Only .zip packs can be added. Unpack this one on a computer and make a .zip of it.	Hanya paket .zip yang bisa ditambahkan. Ekstrak paket ini di komputer lalu jadikan .zip.
+This zip has no textures this console can use. Nothing was added.	Zip ini tidak berisi tekstur yang bisa dipakai konsol ini. Tidak ada yang ditambahkan.
+This zip has another compressed file inside. Unpack that one on a computer and make a .zip of its folder.	Zip ini berisi file terkompresi lain. Ekstrak file itu di komputer lalu jadikan foldernya .zip.
+This pack is for another game or region: it is for {}, and your game is {}. Nothing was added.	Paket ini untuk game atau wilayah lain: untuk {}, sedangkan game Anda {}. Tidak ada yang ditambahkan.
+Neither the game's file nor the pack says which game it is for. In the zip, put the textures in a folder named with the game's number, such as {}.	File game dan paket sama-sama tidak menyebut untuk game mana. Di dalam zip, taruh tekstur di folder bernama nomor game, misalnya {}.
+The zip could not be read: it may be damaged or half downloaded. Nothing was added.	Zip tidak bisa dibaca: mungkin rusak atau belum selesai diunduh. Tidak ada yang ditambahkan.

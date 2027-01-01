@@ -7094,3 +7094,35 @@ Only replaces the game's files	แทนที่เฉพาะไฟล์ข�
 Bigger textures can make the game slower, heat the phone or close the game.	พื้นผิวที่ใหญ่ขึ้นอาจทำให้เกมช้าลง เครื่องร้อน หรือเกมปิดตัว
 Hands and weapons at once	มือและอาวุธแสดงทันที
 Draws them at once instead of in one flat color for the first seconds. The first time each one shows, the game may pause longer. Off by default. Not tested yet. Restart the game to apply.	วาดทันทีแทนที่จะเป็นสีเดียวเรียบ ๆ ในช่วงวินาทีแรก ครั้งแรกที่แต่ละชิ้นปรากฏ เกมอาจหยุดนานขึ้น ปิดไว้เป็นค่าเริ่มต้น ยังไม่ได้ทดสอบ เริ่มเกมใหม่เพื่อให้มีผล
+Draws the picture with the lines of an old TV. It changes at once in a running game.	วาดภาพให้มีเส้นแบบทีวีรุ่นเก่า เปลี่ยนทันทีในเกมที่เปิดอยู่
+Cooler and longer on the battery, with the graphics chip held back. From the next start.	เครื่องเย็นลงและแบตเตอรี่อยู่ได้นานขึ้น โดยจำกัดชิปกราฟิก มีผลเมื่อเปิดครั้งถัดไป
+What this game does shortly before the phone slows down. It goes back once the phone has cooled.	สิ่งที่เกมนี้ทำก่อนที่โทรศัพท์จะช้าลง และกลับเป็นเหมือนเดิมเมื่อเครื่องเย็นลง
+How the Turnip driver draws this game. Change it only if the picture looks wrong. From the next start.	วิธีที่ไดรเวอร์ Turnip วาดเกมนี้ เปลี่ยนเฉพาะเมื่อภาพผิดปกติ มีผลเมื่อเปิดครั้งถัดไป
+Turns the motion controls around, for the phone and for controllers. From the next start.	กลับทิศการควบคุมด้วยการเคลื่อนไหว ทั้งของโทรศัพท์และจอย มีผลเมื่อเปิดครั้งถัดไป
+Improve graphics	ปรับภาพให้สวยขึ้น
+Crisp	คมชัด
+Pretty	สวย
+Fast	เร็ว
+One tap changes how this game looks. Off puts everything back as you had it.	แตะครั้งเดียวเพื่อเปลี่ยนภาพของเกมนี้ ปิดเพื่อให้ทุกอย่างกลับเป็นเหมือนเดิม
+Sharper picture and sharper ground and walls further away. Uses a little more of the graphics chip.	ภาพคมขึ้น พื้นและผนังที่อยู่ไกลก็คมขึ้น ใช้ชิปกราฟิกเพิ่มเล็กน้อย
+Drawn larger, with smoother edges and sharp distance. The phone works harder: the game can lose speed, the phone can get hot and the battery lasts less.	วาดภาพใหญ่ขึ้น ขอบเรียบขึ้น และภาพไกลคมชัด โทรศัพท์ทำงานหนักขึ้น เกมอาจช้าลง เครื่องอาจร้อน และแบตเตอรี่หมดเร็วขึ้น
+Drawn smaller: more speed and less heat, with a softer picture.	วาดภาพเล็กลง เร็วขึ้นและร้อนน้อยลง แต่ภาพจะนุ่มลง
+If the game is open, close it and open it again to see it all.	ถ้าเกมเปิดอยู่ ให้ปิดแล้วเปิดใหม่เพื่อดูผลทั้งหมด
+You changed some of it by hand since: Off leaves that as you set it.	คุณปรับบางอย่างเองภายหลัง เมื่อปิด ค่านั้นจะยังเป็นตามที่คุณตั้งไว้
+This game draws with its own engine: these do nothing in it.	เกมนี้วาดภาพด้วยเอนจินของตัวเอง ตัวเลือกเหล่านี้จึงไม่มีผล
+Texture pack	ชุดพื้นผิว
+Add texture pack	เพิ่มชุดพื้นผิว
+Textures redrawn by other players, from a .zip you already have on the phone. You can turn it off whenever you want.	พื้นผิวที่ผู้เล่นคนอื่นวาดใหม่ จากไฟล์ .zip ที่มีอยู่ในโทรศัพท์แล้ว ปิดได้ทุกเมื่อ
+A large pack uses a lot of memory and the phone can get hotter. If the game closes or gets slow, turn it off. If the game is open, close it and open it again.	ชุดขนาดใหญ่ใช้หน่วยความจำมากและเครื่องอาจร้อนขึ้น ถ้าเกมปิดเองหรือช้าลง ให้ปิดชุดนี้ ถ้าเกมเปิดอยู่ ให้ปิดแล้วเปิดใหม่
+The pack could not be moved. Close the game and try again.	ย้ายชุดพื้นผิวไม่ได้ ปิดเกมแล้วลองใหม่
+Delete this texture pack?	ลบชุดพื้นผิวนี้ไหม
+The game goes back to its own textures. Your saves are not touched.	เกมจะกลับไปใช้พื้นผิวเดิม เซฟของคุณไม่ถูกแตะต้อง
+Adding the texture pack… A large one takes some minutes.	กำลังเพิ่มชุดพื้นผิว… ชุดใหญ่ใช้เวลาหลายนาที
+Texture pack added and on: {} textures, {}. Open the game again to see it.	เพิ่มและเปิดชุดพื้นผิวแล้ว: {} ภาพ, {} เปิดเกมใหม่เพื่อดูผล
+This pack is too large, or there is not enough free space for it. Nothing was added. Free up space and try again.	ชุดนี้ใหญ่เกินไปหรือพื้นที่ว่างไม่พอ ยังไม่ได้เพิ่มอะไร เพิ่มพื้นที่ว่างแล้วลองใหม่
+Only .zip packs can be added. Unpack this one on a computer and make a .zip of it.	เพิ่มได้เฉพาะชุดแบบ .zip แตกไฟล์นี้ในคอมพิวเตอร์แล้วทำเป็น .zip
+This zip has no textures this console can use. Nothing was added.	ไฟล์ zip นี้ไม่มีพื้นผิวที่เครื่องนี้ใช้ได้ ยังไม่ได้เพิ่มอะไร
+This zip has another compressed file inside. Unpack that one on a computer and make a .zip of its folder.	ไฟล์ zip นี้มีไฟล์บีบอัดอีกไฟล์อยู่ข้างใน แตกไฟล์นั้นในคอมพิวเตอร์แล้วทำโฟลเดอร์ของมันเป็น .zip
+This pack is for another game or region: it is for {}, and your game is {}. Nothing was added.	ชุดนี้เป็นของเกมหรือภูมิภาคอื่น: สำหรับ {} แต่เกมของคุณคือ {} ยังไม่ได้เพิ่มอะไร
+Neither the game's file nor the pack says which game it is for. In the zip, put the textures in a folder named with the game's number, such as {}.	ทั้งไฟล์เกมและชุดพื้นผิวไม่ได้บอกว่าเป็นของเกมใด ใน zip ให้ใส่พื้นผิวไว้ในโฟลเดอร์ที่ตั้งชื่อตามหมายเลขเกม เช่น {}
+The zip could not be read: it may be damaged or half downloaded. Nothing was added.	อ่านไฟล์ zip ไม่ได้ อาจเสียหายหรือดาวน์โหลดไม่ครบ ยังไม่ได้เพิ่มอะไร

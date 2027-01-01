@@ -189,6 +189,32 @@ scene or their next start.
 A few games are fixed to Handheld because they need the touch screen or the pointer: their row says **Handheld: this game needs it (touch or
 pointer)**. Games whose own **Resolution** sets the mode have no Console mode row.
 
+### Can I make a game look better with one tap?
+
+Yes. Open the game's page, then **Graphics**. At the top, **Improve graphics** has four choices for that game:
+
+- **Crisp**: a sharper picture, and sharper ground and walls further away. Uses a little more of the graphics chip.
+- **Pretty**: the game is drawn larger, with smoother edges. The phone works harder: the game can lose speed, the phone can get hot and the
+  battery lasts less.
+- **Fast**: the game is drawn smaller, for more speed and less heat, with a softer picture.
+- **Off**: everything back as you had it. This is how every game starts.
+
+They change settings the page already has (**Resolution scale**, **Picture touch-ups** and **Distant textures**), so nothing is prepared
+again. If you change one of those by hand afterwards, Off leaves it as you set it. Close the game and open it again to see it all. A game
+that draws with its own engine, or that stays at its own size, shows only the choices that do something in it, or says that none does.
+
+### Can I add a texture pack to a PSP, Dreamcast, GameCube or Wii game?
+
+Yes, one made by other players that you already have on the phone as a .zip. In All consoles, open the game's page (tap the game), then tap
+**Add texture pack** and pick the .zip. The app does not bring or look for packs.
+
+- The switch on that page turns the pack off and on without deleting it. **Delete** removes it, and the game goes back to its own textures.
+- Close the game and open it again after a change.
+- A large pack uses a lot of memory and the phone can get hotter. If the game closes or gets slow, turn the pack off.
+- A pack made for another game or region is not added: the app says which game it is for. Packs in 7z or RAR have to be made a .zip first.
+- For a Dreamcast game in .chd or .cdi, or a PSP game in .chd, the app cannot read the game's number, so the pack has to say it: its
+  textures in a folder named with that number, as most packs have.
+
 ### Can I make a game sharper, or lighter, than its own resolution?
 
 Yes. **Resolution scale** is in Settings › Graphics and in the game's **Graphics** area. It draws the game's picture at a multiple of the size

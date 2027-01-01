@@ -35,6 +35,16 @@ public final class GameHelp {
         m.put("Full game speed", "Keeps the game at its normal speed when the frame rate drops. Off, it slows down with the frame rate, as on the console.");
         m.put("Dynamic resolution", "Lets the game draw smaller while a scene is heavy, so its frame rate holds.");
         m.put("Frame generation", "Draws frames between the game's own: smoother motion, a little more input delay. Built in, or your Lossless.dll. Default follows Settings.");
+        // 3DECKER-NX begin: these rows were under More, with no line of their own
+        m.put("Frame generation (experimental)", m.get("Frame generation"));
+        m.put("Picture touch-ups", "Sharpness, colors, dark areas, color blindness, smoother edges and color bands. Off by default; each one on uses a little of the graphics chip.");
+        m.put("Distant textures", "Keeps the ground and walls sharp further away. Uses a little more of the graphics chip, more noticeable on weak phones. From the next start.");
+        m.put("Try the scale in this game", "A test. Scales pictures this game keeps at its own size. Turn it off if something looks wrong. From the next start.");
+        m.put("CRT filter", "Draws the picture with the lines of an old TV. It changes at once in a running game.");
+        m.put("Battery saver", "Cooler and longer on the battery, with the graphics chip held back. From the next start.");
+        m.put("When the phone gets hot", "What this game does shortly before the phone slows down. It goes back once the phone has cooled.");
+        m.put("Turnip render mode", "How the Turnip driver draws this game. Change it only if the picture looks wrong. From the next start.");
+        // 3DECKER-NX end
         // Game options
         m.put("Switch 2 Edition", "Which game Play starts: the Switch game or its Switch 2 Edition. Both use one save.");
         m.put("Full vegetation", "All grass and foliage, or less of it for less work on the GPU.");
@@ -47,6 +57,7 @@ public final class GameHelp {
         m.put("On-screen controller", "The touch buttons for this game: its own Show, Size, sticks and layout. What is not set here follows Settings.");
         m.put("Tilt with buttons", "L2 and R2, or the right stick, tilt the console, for games that ask for it and controllers without motion. The game does not get the ones you choose.");   // 3DECKER-NX
         m.put("Motion sensitivity", "How far the phone's gyro turns the aim. From the next start.");
+        m.put("Invert motion", "Turns the motion controls around, for the phone and for controllers. From the next start.");   // 3DECKER-NX
         m.put("amiibo", "Lets this game find your amiibo on 3decker-NX's own stand. Off, it finds none, as before. Default follows Settings › Users › amiibo. From the next start.");
         // Companion
         m.put("Dual-screen companion", "The second screen's page made for this game: install it, update it or remove it.");

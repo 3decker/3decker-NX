@@ -46,6 +46,12 @@ public final class GameAreasJvmTest {
         eq("graphics/Picture/scale", GameAreas.place("Resolution scale", "Picture", "🔍"));
         eq("graphics/Picture/docked", GameAreas.place("Console mode", null, "📺"));
         eq("graphics/Picture/display", GameAreas.place("Display", "Picture", "📺"));
+        // 3DECKER-NX: the picture's, the speed's and the driver's rows are in their own group, not at the end under More; a try of the scale right after the scale
+        for (String t : new String[] {"Picture touch-ups", "Distant textures", "CRT filter", "Try the scale in this game"}) eq("Picture", GameAreas.place(t, "Picture", "").group);
+        for (String t : new String[] {"Battery saver", "When the phone gets hot", "Frame generation (experimental)"}) eq("Speed", GameAreas.place(t, "Speed", "").group);
+        eq("Driver", GameAreas.place("Turnip render mode", "Speed", "").group);
+        eq("Controls", GameAreas.place("Invert motion", "Controls", "").group);
+        eq(1, GameAreas.place("Try the scale in this game", null, null).order - GameAreas.place("Resolution scale", null, null).order);
         eq("graphics/Speed/lock", GameAreas.place("Hold 60 fps", "Speed", "🎯"));
         eq("graphics/Speed/frame-gen", GameAreas.place("Frame generation", "Speed", "✨"));   // on / off for this game (#893)
         eq("controls/Controls/aim", GameAreas.place("Motion sensitivity", "Controls", "🎯"));

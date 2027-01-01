@@ -19,6 +19,12 @@
         <exclude domain="external" path="sega/system" />
         <exclude domain="external" path="ps1/system" />
         <exclude domain="external" path="psp/system" />
+        <exclude domain="external" path="psp/saves/PSP/TEXTURES" />
+        <exclude domain="external" path="psp/saves/PSP/TEXTURES.off" />
+        <exclude domain="external" path="psp/saves/PSP/TEXTURES.new" />
+        <exclude domain="external" path="dolphin/Load/Textures" />
+        <exclude domain="external" path="dolphin/Load/Textures.off" />
+        <exclude domain="external" path="dolphin/Load/Textures.new" />
         <exclude domain="external" path="dc/system" />
         <exclude domain="external" path="ws/system" />
         <exclude domain="external" path="ngp/system" />
@@ -42,6 +48,12 @@
         <exclude domain="external" path="sega/system" />
         <exclude domain="external" path="ps1/system" />
         <exclude domain="external" path="psp/system" />
+        <exclude domain="external" path="psp/saves/PSP/TEXTURES" />
+        <exclude domain="external" path="psp/saves/PSP/TEXTURES.off" />
+        <exclude domain="external" path="psp/saves/PSP/TEXTURES.new" />
+        <exclude domain="external" path="dolphin/Load/Textures" />
+        <exclude domain="external" path="dolphin/Load/Textures.off" />
+        <exclude domain="external" path="dolphin/Load/Textures.new" />
         <exclude domain="external" path="dc/system" />
         <exclude domain="external" path="ws/system" />
         <exclude domain="external" path="ngp/system" />

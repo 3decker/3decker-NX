@@ -78,7 +78,10 @@ built again.
 - **Resolution:** Picture settings, 1x (640 x 480), 2x or 4x, used the next time a game opens. **Frame skip:** the game's menu, off to 3, kept for each game.
 - **L and R:** a controller's triggers count by how far they are pressed (`DcTriggers`); the on-screen ones, and a controller's buttons, press them whole. LibretroDroid has no call for a trigger's travel,
   so the app sends it as the right stick's X and Y, which the console's controller does not have, and the patch reads them there.
-- **Not there:** online play, cheats, texture packs, light gun, keyboard and mouse, a second player.
+- **Texture packs:** a pack (`.png` or `.jpg` files named by their texture's hash) the player puts in `dc/system/dc/textures/<the disc's number, spaces as _>/` is used from the next start
+  (`TexPacks`: the core's `reicast_custom_textures` is on only while a folder there has something in it). Each picture is unpacked whole into graphics memory. Not tried on a phone. There is no
+  screen for it yet, and most file managers cannot reach the folder.
+- **Not there:** online play, cheats, light gun, keyboard and mouse, a second player.
 
 ## In the app
 

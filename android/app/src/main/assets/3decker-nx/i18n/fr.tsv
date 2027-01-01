@@ -7094,3 +7094,35 @@ Only replaces the game's files	Remplace seulement des fichiers du jeu
 Bigger textures can make the game slower, heat the phone or close the game.	Des textures plus grandes peuvent ralentir le jeu, chauffer le téléphone ou fermer le jeu.
 Hands and weapons at once	Mains et armes tout de suite
 Draws them at once instead of in one flat color for the first seconds. The first time each one shows, the game may pause longer. Off by default. Not tested yet. Restart the game to apply.	Les affiche aussitôt, au lieu d'une seule couleur unie pendant les premières secondes. La première fois que chacune apparaît, le jeu peut faire une pause plus longue. Désactivé par défaut. Pas encore testé. Redémarrez le jeu pour l'appliquer.
+Draws the picture with the lines of an old TV. It changes at once in a running game.	Dessine l'image avec les lignes d'une vieille télé. Le changement est immédiat dans un jeu en cours.
+Cooler and longer on the battery, with the graphics chip held back. From the next start.	Moins de chaleur et plus d'autonomie, avec la puce graphique retenue. À partir du prochain lancement.
+What this game does shortly before the phone slows down. It goes back once the phone has cooled.	Ce que fait ce jeu peu avant que le téléphone ralentisse. Tout revient quand le téléphone a refroidi.
+How the Turnip driver draws this game. Change it only if the picture looks wrong. From the next start.	La façon dont le pilote Turnip dessine ce jeu. À changer seulement si l'image est mauvaise. À partir du prochain lancement.
+Turns the motion controls around, for the phone and for controllers. From the next start.	Inverse les commandes de mouvement, du téléphone et des manettes. À partir du prochain lancement.
+Improve graphics	Améliorer les graphismes
+Crisp	Net
+Pretty	Beau
+Fast	Rapide
+One tap changes how this game looks. Off puts everything back as you had it.	Un appui change l'apparence de ce jeu. Désactivé remet tout comme vous l'aviez.
+Sharper picture and sharper ground and walls further away. Uses a little more of the graphics chip.	Image plus nette, et sols et murs plus nets au loin. Utilise un peu plus la puce graphique.
+Drawn larger, with smoother edges and sharp distance. The phone works harder: the game can lose speed, the phone can get hot and the battery lasts less.	Dessiné plus grand, avec des bords plus doux et des lointains nets. Le téléphone travaille plus : le jeu peut ralentir, le téléphone peut chauffer et la batterie dure moins.
+Drawn smaller: more speed and less heat, with a softer picture.	Dessiné plus petit : plus de vitesse et moins de chaleur, avec une image plus douce.
+If the game is open, close it and open it again to see it all.	Si le jeu est ouvert, fermez-le et rouvrez-le pour tout voir.
+You changed some of it by hand since: Off leaves that as you set it.	Vous en avez changé une partie à la main depuis : Désactivé la laisse comme vous l'avez réglée.
+This game draws with its own engine: these do nothing in it.	Ce jeu dessine avec son propre moteur : ceci n'y change rien.
+Texture pack	Pack de textures
+Add texture pack	Ajouter un pack de textures
+Textures redrawn by other players, from a .zip you already have on the phone. You can turn it off whenever you want.	Des textures redessinées par d'autres joueurs, depuis un .zip déjà sur le téléphone. Vous pouvez le désactiver quand vous voulez.
+A large pack uses a lot of memory and the phone can get hotter. If the game closes or gets slow, turn it off. If the game is open, close it and open it again.	Un gros pack utilise beaucoup de mémoire et le téléphone peut chauffer davantage. Si le jeu se ferme ou ralentit, désactivez-le. Si le jeu est ouvert, fermez-le et rouvrez-le.
+The pack could not be moved. Close the game and try again.	Le pack n'a pas pu être déplacé. Fermez le jeu et réessayez.
+Delete this texture pack?	Supprimer ce pack de textures ?
+The game goes back to its own textures. Your saves are not touched.	Le jeu retrouve ses propres textures. Vos sauvegardes ne sont pas touchées.
+Adding the texture pack… A large one takes some minutes.	Ajout du pack de textures… Un gros pack prend quelques minutes.
+Texture pack added and on: {} textures, {}. Open the game again to see it.	Pack de textures ajouté et activé : {} textures, {}. Rouvrez le jeu pour le voir.
+This pack is too large, or there is not enough free space for it. Nothing was added. Free up space and try again.	Ce pack est trop gros, ou il n'y a pas assez d'espace libre. Rien n'a été ajouté. Libérez de l'espace et réessayez.
+Only .zip packs can be added. Unpack this one on a computer and make a .zip of it.	Seuls les packs .zip peuvent être ajoutés. Décompressez celui-ci sur un ordinateur et faites-en un .zip.
+This zip has no textures this console can use. Nothing was added.	Ce zip ne contient aucune texture utilisable par cette console. Rien n'a été ajouté.
+This zip has another compressed file inside. Unpack that one on a computer and make a .zip of its folder.	Ce zip contient un autre fichier compressé. Décompressez-le sur un ordinateur et faites un .zip de son dossier.
+This pack is for another game or region: it is for {}, and your game is {}. Nothing was added.	Ce pack est pour un autre jeu ou une autre région : il est pour {}, et votre jeu est {}. Rien n'a été ajouté.
+Neither the game's file nor the pack says which game it is for. In the zip, put the textures in a folder named with the game's number, such as {}.	Ni le fichier du jeu ni le pack n'indiquent pour quel jeu il est. Dans le zip, mettez les textures dans un dossier portant le numéro du jeu, comme {}.
+The zip could not be read: it may be damaged or half downloaded. Nothing was added.	Le zip n'a pas pu être lu : il est peut-être abîmé ou téléchargé à moitié. Rien n'a été ajouté.
