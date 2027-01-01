@@ -61,6 +61,15 @@ class SentLog(unittest.TestCase):
         self.assertIn('logPart.show(on ? log : null)', java('UnsentOffer'))
         for n in ('FeedbackFlow', 'WorksNow', 'UnsentOffer'): self.assertRegex(java(n), r'fold\(a, box, "See everything that is sent".*logPart')
 
+    def test_an_answer_shows_its_log_too(self):
+        """The answer to the developer's question, and "still happens": the same text on the screen and in the request"""
+        f = java('FollowUp')
+        self.assertIn('SentLog sent = SentLog.of(log);', f)
+        self.assertIn('logPart.show(on ? sent : null)', f)
+        self.assertIn('attach.isChecked() ? sent : null, false)', f)
+        self.assertIn('String excerpt = log == null ? null : log.text();', f)
+        self.assertNotIn('logExcerpt(log', f)
+
     def test_one_way_to_see_a_log_and_none_is_cut(self):
         self.assertEqual([p.name for p in sorted(J.glob('*.java')) if '"See the logs")' in p.read_text(encoding='utf-8')], ['SentLogUi.java'])
         self.assertIn('SentLogUi.button(a, d.log)', java('AskDevForm'))
