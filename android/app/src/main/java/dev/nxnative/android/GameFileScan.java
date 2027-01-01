@@ -51,7 +51,7 @@ final class GameFileScan {
                 String msg = bad.isEmpty()
                         ? (es ? files.size() + " archivos de juego revisados: ninguno tiene problemas." : files.size() + " game files checked: none has a problem.")
                         : (es ? bad.size() + " de " + files.size() + " archivos tienen un problema:\n\n" : bad.size() + " of " + files.size() + " files have a problem:\n\n") + String.join("\n\n", bad);
-                new dev.peanuts.ui.Sheet(a).setTitle(es ? "Revisar mis juegos" : "Check my game files").setMessage(msg).setPositiveButton("OK", null).show();
+                new dev.peanuts.ui.Sheet(a).setTitle(es ? "Revisar mis juegos" : "Check my game files").setMessage(es ? msg : dev.peanuts.ui.Lang.any(a, msg)).setPositiveButton("OK", null).show();   // asked for here: three damaged files pass the 600 characters Lang translates on the screen
             });
         }, "nx-filescan").start();
     }
