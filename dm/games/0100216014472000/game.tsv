@@ -58,7 +58,7 @@ app_pool	0xcd500000
 # address regions: 2026-11-07, not checked (no Mac host on this PC) (rewrite 4257887568c8)
 
 # 3DECKER-NX: the game's command memory is too small for a host's records, and the game then stops itself (README.md)
-option	DM_NVN_CMD_OVERFLOW_HOST	Host command overflow	Keeps static command slots in host memory when they outgrow their buffer instead of jumping into a per-frame ring. Restart the game to apply.	restart
+option	DM_NVN_CMD_OVERFLOW_ALL	Extra command memory	Lends the game memory when a frame needs more drawing commands than it set aside, instead of letting it close. Restart the game to apply.	restart
 
 # 3DECKER-NX: on, as its author has it (README.md)
-recommend	any	option.DM_NVN_CMD_OVERFLOW_HOST=on
+recommend	any	option.DM_NVN_CMD_OVERFLOW_ALL=on

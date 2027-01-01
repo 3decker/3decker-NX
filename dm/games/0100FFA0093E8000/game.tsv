@@ -25,6 +25,7 @@ zip_store	.big:.cbac:.vp6
 
 # ---- Memory ----
 # the NPDM declares 8 MB of system resource (virtual address memory) and a 39-bit address space.
+# address_space 39 is left out: main reserves no address region of its own, and FIFA 23 plays with this layout without it.
 # main's nninitStartup (main+0xa1e0) stops unless the total is at least 0xc7400000, then sets a heap of exactly 0xbd400000 (3,028 MB), whatever is free:
 # the 5 GB block has a 3 GB heap region (0x140000000 - 0x10000000 in front - 0x60000000 alias - 0x10000000 stack)
 mem_reserve	0x140000000
@@ -33,7 +34,8 @@ mem_stack	0x10000000
 app_pool	0xCD500000
 sys_resource	0x800000
 # the rewritten modules (115.9 MB: main 88.9, subsdk0 14.4, sdk 12.5) are larger than the default 64 MB of used memory (profile_guess.py mem_used).
-# Heap + used = 0xc4c00000, 139 MB under the pool
+# The main thread's stack is not counted, as FIFA 22 does: the SDK only takes it off this number once, without a check, and main only prints what it gives (README.md)
+# Heap + used = 0xc4c00000, 137 MiB under the pool
 mem_used	0x7800000
 
 # ---- Shader split (shader_split.py; the NXSHADER effects in datax.big) ----
@@ -43,5 +45,5 @@ shader_note	FIFA 19 shaders
 # ---- Command memory ----
 # A frame has 2 MB of command memory, and 512 KB for its texture copies (main+0x134f5d4). The callback for more (main+0x1259350) prints "FATAL: out of command memory"
 # and writes to address 6 on purpose. A host's records are larger than the console's commands: memory of the host's goes on in its place (README.md)
-option	DM_NVN_CMD_OVERFLOW_HOST	Host command overflow	Keeps static command slots in host memory when they outgrow their buffer instead of jumping into a per-frame ring. Restart the game to apply.	restart
-recommend	any	option.DM_NVN_CMD_OVERFLOW_HOST=on
+option	DM_NVN_CMD_OVERFLOW_ALL	Extra command memory	Lends the game memory when a frame needs more drawing commands than it set aside, instead of letting it close. Restart the game to apply.	restart
+recommend	any	option.DM_NVN_CMD_OVERFLOW_ALL=on

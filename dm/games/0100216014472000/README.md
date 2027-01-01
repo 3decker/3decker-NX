@@ -6,7 +6,7 @@
 > - `pso_mtl4` left out: a setting of the iPhone's graphics layer.
 > - `tex_dyn_slots` left out: this app picks textures at run time in every game.
 > - `cmd_host_overflow` left out: this app has its own switch for it, below.
-> - Added here (`option DM_NVN_CMD_OVERFLOW_HOST`): the game's command memory is too small for a host's records, and the game then stops itself (README.md).
+> - Added here (`option DM_NVN_CMD_OVERFLOW_ALL`, on): the game's command memory is too small for a host's records, and the game then stops itself (README.md). Until 2.1.6 it was `DM_NVN_CMD_OVERFLOW_HOST`, which still asked the game when the memory ended just before a list's first command. No report shows that crash; the change was tested on a PC only.
 > - Added here (`recommend any`): on, as its author has it (README.md).
 > - Offline only. Its author had one crash with no known cause.
 

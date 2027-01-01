@@ -25,7 +25,7 @@ Prepared on a PC, not run anywhere:
 
 - RomFS: 70 files, nearly all EA BIG4 archives (`data0` … `data7`, `datax`, `patch`, one or more per language, with `.bh` tables beside them).
 - The shaders are NXSHADER effects (`.fxo`) in `data/fifarna/shader.big` and `shaderboot.big` inside `datax.big`, encrypted and compressed as in FIFA 18 ([reference](../../../peanuts-docs/reference/shaders.md#nxshader-effects-in-ea-big4-archives-behind-easf-and-chunkzip)). No other archive has a member named for shaders. The key is found in `main` when the split runs and is stored nowhere.
-- **Its nearest relatives are FIFA 21, 22 and 23, not FIFA 18.** 373 of the 380 shaders are in FIFA 23's and FIFA 22's maps, and 372 in FIFA 21's; only 1 is in FIFA 18's.
+- **Its nearest relatives are FIFA 21, 22 and 23, not FIFA 18.** 372 of the 380 shaders are in FIFA 23's and FIFA 22's maps, and 371 in FIFA 21's old one; none is in FIFA 18's.
 
 ## What was supposed, and what the files say
 
@@ -37,13 +37,16 @@ Prepared on a PC, not run anywhere:
 
 - The NPDM declares 8 MB of system resource (virtual address memory) and a 39-bit address space.
 - `nninitStartup` (`main+0xa1e0`) stops if the total memory is under `0xc7400000`, then sets a heap of exactly `0xbd400000` (3,028 MB). FIFA 21 and 22 ask for `0xba400000`: their number was not copied. `mem_alias 0x60000000` leaves a heap region of 3 GB, which holds it.
-- `mem_used` comes from the size of the Android rewrite (115.9 MB). It is not a measured peak.
+- **A phone with little RAM may close the game:** it asks for those 3,028 MB at its start, whatever is free.
+- `mem_used` comes from the size of the Android rewrite (115.9 MB). It is not a measured peak. Heap and `mem_used` leave 137 MiB of the pool.
+- **The main thread's stack is not counted in it.** FIFA 22's profile counts 64 MB for it. Here the NPDM gives that thread 4 MB. The SDK's `QueryMemoryInfo` takes the stack it recorded and the heap off the used memory once, without a check, to tell the program's size: with the host's 64 MB stack 56 MB are left, so the number does not go below zero. `main` asks for it in three places (`main+0xa1f8`, `0xa8a4`, `0xe34090`) and only prints what it gets, except the total.
+- **`address_space 39` is left out, though the NPDM declares 39 bits.** It would reserve the Switch's 64 GB alias region. `main` imports no function that reserves an address region, and FIFA 23 plays on phones with this layout without the key.
 
 ## Command memory
 
 - **Cause:** `RNA::DevicePlatC::initFrameData` gives each frame 2 MB of command memory, and 512 KB for its texture copies (the sizes are set at `main+0x134f5d4`). When either is used up, the callback at `main+0x1259350` prints "FATAL: out of command memory" and **writes to address 6 on purpose**. It never hands out more.
 - A host's records are larger than the console's commands, so a game can reach that limit here and not on a console. FIFA 22, with a 512 KB budget and the same callback, closed this way on its author's phone.
-- **What this profile does:** `DM_NVN_CMD_OVERFLOW_HOST` is on, so the list goes on in the host's memory and the callback is not called. That this game would reach the limit without it was not seen.
+- **What this profile does:** `DM_NVN_CMD_OVERFLOW_ALL` is on, so the list goes on in the host's memory and the callback is not called, also when the memory ends just before a list's first command. Sniper Elite 4's switch, `DM_NVN_CMD_OVERFLOW_HOST`, still asks the game there. That this game would reach the limit without it was not seen.
 
 ## To check on a phone
 
@@ -62,4 +65,4 @@ Prepared on a PC, not run anywhere:
 
 ## Mali phones
 
-The compressors write blocks to a buffer and a copy brings them into the texture, as in FIFA 23. Mali phones have no such formats and decode the copy, so `DM_VK_MALI_BC_COPY_GPU` is on in this game as well (decoded on the GPU, without a wait for each copy). Not tested.
+The compressors write blocks to a buffer and a copy brings them into the texture, as in FIFA 23. Mali phones have no such formats and decode the copy, so `DM_VK_MALI_BC_COPY_GPU` is on in this game as well (decoded on the GPU, without a wait for each copy). By likeness with FIFA 23, not tested.
