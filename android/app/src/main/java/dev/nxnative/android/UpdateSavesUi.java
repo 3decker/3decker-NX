@@ -41,6 +41,14 @@ public final class UpdateSavesUi {
     private static boolean running;      // a backup is being made: one at a time, also when its page closed or turned meanwhile
     private static File copying;         // the backup Save a copy writes
 
+    /** What the app weighs: its APK, and the consoles' beside it */
+    private static long size(Context c) {
+        android.content.pm.ApplicationInfo i = c.getApplicationInfo();
+        long n = new File(i.sourceDir).length();
+        if (i.splitSourceDirs != null) for (String s : i.splitSourceDirs) n += new File(s).length();
+        return n;
+    }
+
     /** Where the backups go: &lt;app storage&gt;/backups (an update keeps it; an uninstall deletes it) */
     public static File folder(Context c) { return new File(AppStorage.root(c), "backups"); }
 
@@ -134,7 +142,7 @@ public final class UpdateSavesUi {
         new Thread(() -> {
             List<String> missed = new ArrayList<>();
             UpdateSaves.Result r = UpdateSaves.update(sources(app, missed), folder(app), BuildConfig.VERSION_NAME, stamp, UpdateSaves.CAP,
-                    new File(app.getApplicationInfo().sourceDir).length(),   // about what the new version is
+                    size(app),   // about what the new version is
                     (n, all) -> a.runOnUiThread(() -> bar.setProgress((int) (n * 1000 / Math.max(1, all)))));
             Log.i(TAG, "save backup before the update: " + r.outcome + " " + (r.zip != null ? r.zip : "") + " " + r.bytes + " bytes" + (r.detail != null ? " (" + r.detail + ")" : ""));
             a.runOnUiThread(() -> {
