@@ -71,6 +71,7 @@ final class Updater {
 
     private static boolean checkedThisStart;   // one check per app start (process)
     private static File pending;   // a verified download waiting for "install unknown apps" (resume)
+    private static String failed;   // 3DECKER-NX: why a download ended while no Home was there: said by the next one (resume)
 
     /** The download waiting for its install, or null (Settings › Storage leaves it alone) */
     static File pending() { return pending; }
@@ -446,7 +447,7 @@ final class Updater {
                 boolean away = SaveUi.closed(a, d);
                 if (cancel[0]) return;
                 Activity on = away ? front.get() : a;   // 3DECKER-NX: Home made again meanwhile (a Fold opened): the one that shows goes on
-                if (on == null || gone(on)) { pending = got; return; }   // none: the next one does (resume)
+                if (on == null || gone(on)) { pending = got; failed = fail; return; }   // none: the next one does (resume)
                 if (fail != null) { msg(on, "Update not installed", fail); return; }
                 install(on, got);
             });
@@ -540,6 +541,7 @@ final class Updater {
     static void resume(Activity a) {
         front = new WeakReference<>(a);
         dev.peanuts.ui.UpdatePage.remindAgain(a);   // 3DECKER-NX: the update reminder back after Home was made again (a Fold opened)
+        if (failed != null) { String why = failed; failed = null; msg(a, "Update not installed", why); }
         File f = pending;
         if (f == null) return;
         if (!f.isFile()) { pending = null; return; }

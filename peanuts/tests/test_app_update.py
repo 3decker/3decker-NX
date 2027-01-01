@@ -111,7 +111,7 @@ class Wiring(unittest.TestCase):
     def test_a_picked_save_folder_that_is_gone_is_said(self):
         """3DECKER-NX: one renamed or deleted, with the folder it was in still there, was left out of the backup without a word (UpdateSavesJvmTest has the decision)"""
         s = read(APP / 'main/java/dev/nxnative/android/UpdateSavesUi.java')
-        self.assertIn('Folders.goneSave(c, g) != null || AppStorage.saveFolderProblem(c, g.titleId) != null, missed);', s)
+        self.assertIn('Folders.goneSave(c, g) != null || Folders.savesFolderProblem(c, g) != null, missed);', s)
         self.assertRegex(s, r'"switch2/folders/" \+ id \+ "/", base, true,')
         self.assertIn('| !UpdateSaves.add(l, prefix, save, expected)) missed.add(save.getPath());', s)
 
@@ -119,11 +119,12 @@ class Wiring(unittest.TestCase):
         """3DECKER-NX: the screen gone at the end of the download or of the backup stopped the install without a word: Home goes on, the one there or the next (Updater.resume)"""
         u = read(self.UPDATER)
         dl = u[u.index('private static void download(Activity a'):u.index('static void switchFlavor(')]
-        self.assertIn('if (on == null || gone(on)) { pending = got; return; }', dl)
+        self.assertIn('if (on == null || gone(on)) { pending = got; failed = fail; return; }', dl)
         self.assertNotIn('if (gone(a)) return;', dl)
         ins = u[u.index('private static void install(Activity a, File apk)'):u.index('static void resume(Activity a)')]
         self.assertIn('if (on == null || gone(on)) pending = apk; else install(on, apk);', ins)
         self.assertLess(u.index('front = new WeakReference<>(a);', u.index('static void resume(')), u.index('File f = pending;'))
+        self.assertIn('if (failed != null) { String why = failed; failed = null; msg(a, "Update not installed", why); }', u)
 
     def test_every_next_step_has_its_button(self):
         p, page = read(UPDATE / 'Problem.java'), read(self.UI / 'UpdatePage.java')

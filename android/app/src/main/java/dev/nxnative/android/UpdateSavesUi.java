@@ -76,7 +76,7 @@ public final class UpdateSavesUi {
                 File base = Folders.save(c, g);
                 if (base == null || base.getAbsolutePath().startsWith(saves) || !seen.add(base.getAbsolutePath())) continue;
                 picked(c, l, "switch/folders/" + g.titleId.toUpperCase(Locale.ROOT) + "/", base,
-                        Folders.goneSave(c, g) != null || AppStorage.saveFolderProblem(c, g.titleId) != null, missed);   // gone as the game's start says it; a game without a save yet is no news
+                        Folders.goneSave(c, g) != null || Folders.savesFolderProblem(c, g) != null, missed);   // gone as the game's start says it; a game without a save yet is no news
             }
         } catch (RuntimeException e) { Log.w(TAG, "save backup: the games' own save folders: " + e); missed.add(e.toString()); }
         @SuppressWarnings("deprecation") android.content.SharedPreferences s2 = c.getSharedPreferences(dev.peanuts.PrefsFiles.S2_LAUNCHER, Context.MODE_MULTI_PROCESS);
