@@ -757,6 +757,9 @@ final class Ondevice {
         if (i.getBooleanExtra("ondevice_go_on", false) && panel != null) panel.goOnAnyway("adb");
     }
 
+    /** 3DECKER-NX: Home shows and its panel follows the job (FinishedJobs.Ended) */
+    static boolean watching() { Panel p = panel; return p != null && p.resumed; }
+
     private static final class Panel implements ServiceConnection {
         final MainActivity a;
         final LinearLayout view, card;
@@ -768,8 +771,6 @@ final class Ondevice {
         final Ui.Action play;
         final View more;
         final Button queueButton;
-        /** The job (file and creation time) whose game this app put into the list ("added" in the ondevice prefs): once per job, so a game the user removed stays removed */
-        static String addedKey(Job j) { return j.file.getPath() + "@" + j.created(); }
         final Handler h = new Handler(Looper.getMainLooper());
         final Messenger client = new Messenger(new Handler(Looper.getMainLooper(), this::onMessage));
         Messenger service;
@@ -956,17 +957,7 @@ final class Ondevice {
         }
 
         void collectCompleted() {
-            File[] receipts = Job.completedDir(a).listFiles((dir, name) -> name.endsWith(".job"));
-            if (receipts == null) return;
-            for (File receipt : receipts) {
-                try {
-                    Job done = Job.readCompleted(receipt);
-                    if (done != null && ready(done) && !addedKey(done).equals(Prefs.open(a, "ondevice").getString("added", ""))) addGame(done);
-                    java.nio.file.Files.deleteIfExists(receipt.toPath());
-                } catch (IOException e) {
-                    android.util.Log.w("nxpack", "Could not read finished Prepare", e);
-                }
-            }
+            if (FinishedJobs.collect(a, this::isReady) > 0) a.refresh();
         }
 
         /** Look only at queued work. The service rereads the job and receipt before taking ownership. */
@@ -1085,7 +1076,7 @@ final class Ondevice {
             boolean alive = job != null && alive();
             boolean ready = job != null && ready(job);
             // A finished job: its game goes into the list with its pack (once), and the card goes: Play is on the game's card
-            if (ready && (job.gpuPhase() || !alive) && !addedKey(job).equals(Prefs.open(a, "ondevice").getString("added", ""))) addGame(job);
+            if (ready && (job.gpuPhase() || !alive) && !FinishedJobs.added(a, job)) addGame(job);
             boolean was = view.getVisibility() == View.VISIBLE;
             if (job == null || ready && !job.gpuPhase() && listed(job)) { keepScreen(false); view.setVisibility(View.GONE); placedFor = null; needSeen = null; needBase = false; closeSheet(); if (was) a.refresh(); return; }
             view.setVisibility(View.VISIBLE);
@@ -1221,42 +1212,28 @@ final class Ondevice {
             show();
             startService(j);
         }
-        /** The list's card of this job's game with its pack; for a job of program n &gt; 0 (prepareProgram) the dump's card, whose edition switch plays that pack (Edition.forPlay) */
-        Game listedGame(Job j) {
-            for (Game g : Game.load(a)) if (GameList.samePath(g.gameDir, j.dump().getPath()) && (j.program() > 0 || GameList.samePath(g.packDir, j.pack().getPath()))) return g;
-            return null;
-        }
+        Game listedGame(Job j) { return FinishedJobs.listedGame(a, j); }
 
         /** Whether the list has this job's game with its pack (listedGame) */
         boolean listed(Job j) { return listedGame(j) != null; }
 
-        /** The finished job's game into the list (its dump and pack); a picked pack folder (Folders) follows to the new pack */
+        /** The finished job's game into the list (FinishedJobs.add), said once */
         void addGame(Job j) {
-            Prefs.open(a, "ondevice").edit().putString("added", addedKey(j)).apply();
-            if (j.program() > 0) {   // program n's pack: no card of its own (it would replace the game's card, the same dump: GameList); the game's card plays it (Edition.forPlay)
-                Game c = listedGame(j);
-                if (c != null) android.widget.Toast.makeText(a, Tx.s(R.string.prepare_name_is_ready, Edition.name(c)), android.widget.Toast.LENGTH_LONG).show();
-                return;
-            }
-            if (listed(j)) return;
-            Pack p;
-            try { p = Pack.read(j.pack()); } catch (IOException e) { return; }
-            if (p.simulated) return;
-            Game g = new Game(j.titleId(), p.name.isEmpty() || j.buildKey() != null && p.name.equals(j.titleId()) ? j.name() : p.name, j.dump().getPath(), j.pack().getPath());
-            Game.put(a, g);   // one card per game: replaces the entries of the same file or the same title and build (GameList)
-            String picked = Folders.pickedPack(a, g.titleId);
-            if (picked != null && !picked.equals(g.packDir)) Folders.pickedPack(a, g.titleId, g.packDir);
-            a.refresh();
+            Game g = FinishedJobs.add(a, j);
+            if (j.program() > 0) g = listedGame(j);   // program n's pack: the game's card plays it
+            else if (g != null) a.refresh();
+            if (g != null) isReady(j, g);
+        }
+
+        private void isReady(Job j, Game g) {
+            if (j.program() > 0) { android.widget.Toast.makeText(a, Tx.s(R.string.prepare_name_is_ready, Edition.name(g)), android.widget.Toast.LENGTH_LONG).show(); return; }
             long[] miss = j.shadersMissing();   // Try anyway on a game version the profile was not made from: say briefly what it lacks and which version has it all
             Profile prof = Profile.of(j.titleId());
             android.widget.Toast.makeText(a, Tx.s(R.string.prepare_name_is_ready, g.name) + (!j.codeOnly() ? "" : ShaderLibs.layerCovers(j.titleId(), Prefs.layerEnv(a, j.titleId())) ? Tx.s(R.string.prepare_it_builds_shaders_while_you) : Tx.s(R.string.prepare_it_plays_on_its_older_shaders)) + (miss[0] > 0 && prof != null ? " " + PrepareText.missingShadersText(miss[0], miss[1], prof.supportedShort()) : ""),
                     android.widget.Toast.LENGTH_LONG).show();
         }
 
-        /** Play needs the pack (Pack.read: pack.tsv and its modules) and its shader library of this APK's version; a code-only job (Job.codeOnly) needs no library: the game builds its shaders while it plays */
-        boolean ready(Job j) {
-            return ("done".equals(j.state()) || j.gpuPhase()) && !j.apkChanged() && j.publishedPack();
-        }
+        boolean ready(Job j) { return FinishedJobs.ready(j); }
 
         /** What a background check found beside a picked dump */
         static final class Found {
@@ -1532,7 +1509,7 @@ final class Ondevice {
                 j.save();
                 select(j);
                 if (code || shaders) { show(); startService(j, card); return; }
-                Prefs.open(a, "ondevice").edit().putString("added", addedKey(j)).apply();
+                FinishedJobs.mark(a, j.file, j.created());
                 Pack p = Pack.read(packDir);
                 Game g = new Game(r.titleId, p.name.isEmpty() || j.buildKey() != null && p.name.equals(j.titleId()) ? j.name() : p.name, r.dump.getPath(), packDir.getPath());
                 if (r.program == 0) Game.put(a, g);   // one card per game (GameList); program n's pack is played by the game's card (addGame)
@@ -1593,6 +1570,7 @@ final class Ondevice {
                 if (!automatic) picked(j.dump(), false, null, false, false, false, j.program());
                 return;
             }
+            if (!automatic && !listed(j)) FinishedJobs.again(a, j.file, j.created());   // 3DECKER-NX: removed from the list since, and prepared again
             silentGpu = null;
             if (userAsked) { userAsked = false;
                 if (!sheetShowing() && job != null && job.file.equals(j.file)) h.post(() -> sheet(a));

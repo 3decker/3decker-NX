@@ -227,7 +227,7 @@ class GpuPrepareClient(unittest.TestCase):
         worker = (java / 'PackService.java').read_text(encoding='utf-8')
         finish = worker[worker.index('    private boolean finishGpu('):worker.index('    /**', worker.index('    private boolean finishGpu('))]
         panel = (java / 'Ondevice.java').read_text(encoding='utf-8')
-        ready = panel[panel.index('        boolean ready(Job j)'):panel.index('        /**', panel.index('        boolean ready(Job j)'))]
+        ready = next(line for line in (java / 'FinishedJobs.java').read_text(encoding='utf-8').splitlines() if 'static boolean ready(Job j)' in line)
         job = (java / 'Job.java').read_text(encoding='utf-8')
         phase = next(line for line in job.splitlines() if 'synchronized boolean gpuPhase()' in line)
         eligibility = job[job.index('    synchronized boolean interruptedGpuPass()'):job.index('    synchronized void startGpuRecheck()')]
@@ -289,6 +289,7 @@ public class Handoff {
         PHASE
         ELIGIBILITY
     }
+    static class FinishedJobs { static void record(Handoff h, Job j) { check(j.next() >= 0 || h.ready(j)); } }   // the pack is playable before the optional pass
     static class Ondevice { static boolean game; static boolean gameRunning(Handoff h) { return game; } }
     static class DumpLayout {
         static class Found { String error, titleId="id"; JobProfile profile=new JobProfile(); }

@@ -338,6 +338,9 @@ final class Upstream {
         return false;
     }
 
+    /** 3DECKER-NX: a job the player starts again, its game removed from the list since: its end adds it again (FinishedJobs) */
+    static void again(Context c, Object job) { if (!listed(c, jobDump(job), jobPack(job))) dev.nxnative.android.FinishedJobs.again(c, jobFile(job), jobCreated(job)); }
+
     /** The launcher's list rows of one title: {name, gameDir, packDir} each (Share build log finds the game's work folders from them) */
     static List<String[]> listedGames(Context c, String titleId) {
         List<String[]> out = new java.util.ArrayList<>();
@@ -371,7 +374,7 @@ final class Upstream {
      */
     static String addGame(Context c, Object job) {
         File jf = jobFile(job);
-        prefs(c, "ondevice").edit().putString("added", jf.getPath() + "@" + jobCreated(job)).apply();
+        dev.nxnative.android.FinishedJobs.mark(c, jf, jobCreated(job));
         File dump = jobDump(job), pack = jobPack(job);
         if (listed(c, dump, pack)) return jobName(job);
         Object p = packRead(pack);

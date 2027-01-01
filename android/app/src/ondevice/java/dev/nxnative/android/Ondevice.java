@@ -139,6 +139,9 @@ public final class Ondevice {
     static boolean isDump(File dir) { return Pack.isDump(dir); }
     static void resume(MainActivity a) { if (panel != null && panel.a == a) panel.resume(); }
 
+    /** 3DECKER-NX: Home shows and its panel follows the job (FinishedJobs.Ended) */
+    static boolean watching() { Panel p = panel; return p != null && p.resumed; }
+
     static void pause(MainActivity a) { if (panel != null && panel.a == a) panel.pause(); }
 
     /** The progress card when it shows (MainActivity puts it into the game list: at its game's place, or first for a game not listed yet), else null */
@@ -185,8 +188,6 @@ public final class Ondevice {
         final Ui.Details why;   // a failed job's technical part (the tool's error, the folders, the logs), closed by default
         final Ui.Action play;
         final View more;
-        /** The job (file and creation time) whose game this app put into the list ("added" in the ondevice prefs): once per job, so a game the user removed stays removed */
-        static String addedKey(Job j) { return j.file.getPath() + "@" + j.created(); }
         final Handler h = new Handler(Looper.getMainLooper());
         final Messenger client = new Messenger(new Handler(Looper.getMainLooper(), this::onMessage));
         Messenger service;
@@ -362,7 +363,7 @@ public final class Ondevice {
             boolean alive = job != null && alive();
             boolean ready = job != null && ready(job);
             // A finished job: its game goes into the list with its pack (once), and the card goes: Play is on the game's card
-            if (ready && !alive && !addedKey(job).equals(Prefs.open(a, "ondevice").getString("added", ""))) addGame(job);
+            if (ready && !alive && !FinishedJobs.added(a, job)) addGame(job);
             // The panel's own flag, not the view's visibility: Home's setup page hides the card while it shows and shows it again after (SetupPage.chrome).
             // Read from the view, every tick and progress message took the hidden card for a new one and rebuilt Home (a.refresh), once a second or more,
             // and the setup page lost the taps on its buttons after an update that left a build job behind
@@ -447,32 +448,10 @@ public final class Ondevice {
             if (now - oldAt > 5000) { oldAt = now; oldOk = listedGame(j) != null && Pack.playableLibrary(j.pack(), j.titleId()) != null; }
             return oldOk;
         }
-        Game listedGame(Job j) {
-            for (Game g : Game.load(a)) if (GameList.samePath(g.gameDir, j.dump().getPath()) && GameList.samePath(g.packDir, j.pack().getPath())) return g;
-            return null;
-        }
+        Game listedGame(Job j) { return FinishedJobs.listedGame(a, j); }
 
         /** Whether the list has this job's game with its pack */
-        boolean listed(Job j) {
-            for (Game g : Game.load(a)) if (GameList.samePath(g.gameDir, j.dump().getPath()) && GameList.samePath(g.packDir, j.pack().getPath())) return true;
-            return false;
-        }
-
-        /**
-         * PEANUTS: a finished program n job (PackService.nextProgram, built after the game's own): the application's card, with program 0's pack, if the list does
-         * not have it yet (the screen followed the program's job, so the game's own job was never seen done here)
-         */
-        void addApplication(Job j) {
-            Prefs.open(a, "ondevice").edit().putString("added", addedKey(j)).apply();
-            String app = j.titleId().substring(0, 14) + "00";
-            File appPack = AppStorage.pack(a, app);
-            for (Game g : Game.load(a)) if (GameList.samePath(g.gameDir, j.dump().getPath())) return;
-            Pack p;
-            try { p = Pack.read(appPack); } catch (IOException e) { return; }
-            if (p.simulated) return;
-            Game.put(a, new Game(app, p.name.isEmpty() ? app : p.name, j.dump().getPath(), appPack.getPath()));
-            a.refresh();
-        }
+        boolean listed(Job j) { return listedGame(j) != null; }
 
         /**
          * PEANUTS: a job for the first program n &gt; 0 of a .nup game that this app has a profile for and that has no build in the app's packs/ nor beside the game
@@ -498,36 +477,19 @@ public final class Ondevice {
             return null;
         }
 
-        /** The finished job's game into the list (its dump and pack); a picked pack folder (Folders) follows to the new pack */
+        /** The finished job's game into the list (FinishedJobs.add), said once */
         void addGame(Job j) {
-            if (!j.modArgs().isEmpty()) return;   // PEANUTS: a build with code mods has a pack of its own, never the game's list entry (onMessage)
-            if (j.program() > 0 && Pack.nupMembers(j.dump()).isEmpty()) { addApplication(j); return; }   // PEANUTS: program n is started from its application's card (Edition.program); a collection's game has a card of its own
-            Prefs.open(a, "ondevice").edit().putString("added", addedKey(j)).apply();
-            if (listed(j)) return;
-            Pack p;
-            try { p = Pack.read(j.pack()); } catch (IOException e) { return; }
-            if (p.simulated) return;
-            Game g = new Game(j.titleId(), p.name.isEmpty() ? j.name() : p.name, j.dump().getPath(), j.pack().getPath());
-            Game.put(a, g);   // one card per game: replaces the entries of the same file or the same title and build (GameList)
-            String picked = Folders.pickedPack(a, g.titleId);
-            if (picked != null && !picked.equals(g.packDir)) Folders.pickedPack(a, g.titleId, g.packDir);
+            Game g = FinishedJobs.add(a, j);
+            if (g == null) return;
             a.refresh();
+            if (!g.titleId.equals(j.titleId())) return;   // the application's card, for its program n
             long[] miss = j.shadersMissing();   // Try anyway on a game version the profile was not made from: say briefly what it lacks and which version has it all
             Profile prof = Profile.of(j.titleId());
             android.widget.Toast.makeText(a, g.name + " is ready to play." + (miss[0] > 0 && prof != null ? " " + PrepareText.missingShadersText(miss[0], miss[1], prof.supportedShort()) : ""),
                     android.widget.Toast.LENGTH_LONG).show();
         }
 
-        /** Play needs the pack (Pack.read: pack.tsv and its modules) and its shader library of this APK's version */
-        boolean ready(Job j) {
-            if (!"done".equals(j.state()) || j.apkChanged()) return false;
-            try {
-                Pack p = Pack.read(j.pack());
-                return Pack.libraryProblem(j.pack(), j.titleId()) == null && p.unfinishedModule() == null && p.titleId.equals(j.titleId());
-            } catch (IOException e) {
-                return false;
-            }
-        }
+        boolean ready(Job j) { return FinishedJobs.ready(j); }
 
         /** What a background check found beside a picked dump */
         static final class Found {
@@ -714,7 +676,7 @@ public final class Ondevice {
                 Job.remember(a, j.file);
                 job = j;
                 if (code || shaders) { show(); startService(j); return; }
-                Prefs.open(a, "ondevice").edit().putString("added", addedKey(j)).apply();
+                FinishedJobs.mark(a, j.file, j.created());
                 Pack p = Pack.read(packDir);
                 Game g = new Game(r.titleId, p.name.isEmpty() ? j.name() : p.name, r.dump.getPath(), packDir.getPath());
                 Game.put(a, g);   // one card per game (GameList)
@@ -752,6 +714,7 @@ public final class Ondevice {
         }
 
         public void startService(Job j) {
+            if (!listed(j)) FinishedJobs.again(a, j.file, j.created());   // 3DECKER-NX: removed from the list since, and prepared again
             // Android 13+: the progress notification needs the user's yes; the job runs either way (without it the notification shows only in the task manager)
             if (android.os.Build.VERSION.SDK_INT >= 33 && a.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)   // PEANUTS: Android 12 has no such permission: nothing to ask
                 a.requestPermissions(new String[] {Manifest.permission.POST_NOTIFICATIONS}, ASK_NOTIFY);

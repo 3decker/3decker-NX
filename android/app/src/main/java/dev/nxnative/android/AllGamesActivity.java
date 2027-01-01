@@ -519,6 +519,19 @@ public final class AllGamesActivity extends Activity {
         }, "all-games-switch").start();
     }
 
+    // ---- 3DECKER-NX: a Switch 2 game whose preparation ends while this page shows (the module's FinishedJobs writes its list in this process) ----
+
+    private volatile int s2Seen = -1;
+    private final Runnable s2Look = () -> { if (!gone && scanned && s2Games(this).size() != s2Seen) scan(); };
+    private final android.content.SharedPreferences.OnSharedPreferenceChangeListener s2Changed = (p, key) -> {
+        if (!"list".equals(key) || grid == null) return;
+        grid.removeCallbacks(s2Look);
+        grid.postDelayed(s2Look, 300);
+    };
+    @SuppressWarnings("deprecation") private android.content.SharedPreferences s2List() { return getSharedPreferences("s2_games", MODE_MULTI_PROCESS); }
+    @Override protected void onStart() { super.onStart(); s2List().registerOnSharedPreferenceChangeListener(s2Changed); }
+    @Override protected void onStop() { s2List().unregisterOnSharedPreferenceChangeListener(s2Changed); super.onStop(); }
+
     @Override protected void onRestart() { super.onRestart(); if (scanned) scan(); }   // back from a game: its time and place in the order
 
     private boolean recent() { return !AZ.equals(prefs(this).getString(SORT, RECENT)); }
@@ -549,7 +562,9 @@ public final class AllGamesActivity extends Activity {
                 found.add(it);
             }
             @SuppressWarnings("deprecation") android.content.SharedPreferences s2time = c.getSharedPreferences("s2_play_time", MODE_MULTI_PROCESS);
+            S2.finished(c);   // a game prepared while the app was closed
             List<S2Game> s2 = s2Games(c);
+            s2Seen = s2.size();
             for (S2Game g : s2) {
                 Item it = new Item(g);
                 it.ms = Math.max(s2time.getLong(g.rawId, 0), s2time.getLong(g.titleId, 0));

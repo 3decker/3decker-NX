@@ -148,6 +148,16 @@ final class S2 {
     /** The Switch 2 games whose last automatic save backup failed, by name (the module's AutoBackup.TROUBLE in its settings file); "" for none */
     static String backupTrouble(android.content.Context c) { return c.getSharedPreferences("s2_launcher", android.content.Context.MODE_MULTI_PROCESS).getString("auto_backup_trouble", ""); }
 
+    /**
+     * The games whose preparation ended while no Switch 2 page showed go into its list (its FinishedJobs.collect; launcher's process only). Reads files: off the main
+     * thread. Nothing without a Switch 2 side or with an older module
+     */
+    static void finished(android.content.Context c) {
+        if (!present()) return;
+        try { Class.forName("dev.nxnative.android.s2.FinishedJobs").getMethod("collect", android.content.Context.class).invoke(null, c); }
+        catch (ReflectiveOperationException | RuntimeException e) { Log.w(dev.peanuts.LogTags.APP, "Switch 2 side's finished games: " + e); }
+    }
+
     /** The module's games (its BuildConfig.NX_PROFILES: one line per game, title ID then name, tab-separated); "" without a Switch 2 side */
     static String profiles() {
         try { Object t = Class.forName("dev.nxnative.android.s2.BuildConfig").getField("NX_PROFILES").get(null); return t == null ? "" : t.toString(); }

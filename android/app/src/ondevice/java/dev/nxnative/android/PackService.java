@@ -879,6 +879,7 @@ public final class PackService extends Service {
         Job j = job;
         worker = null;
         publish(j, true);
+        FinishedJobs.record(this, j);   // 3DECKER-NX: the app may be closed: its game goes into the list all the same
         // PEANUTS: the next program of a multi-program .nup (NUP.md, Programs), built after the game's own, while the service is still in the foreground
         Job next = nextProgram(j);
         if (next != null) {
