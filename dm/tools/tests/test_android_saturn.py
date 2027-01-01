@@ -40,11 +40,11 @@ class OnItsOwn(unittest.TestCase):
 
     def test_hidden(self):
         """Every list gets it from Small's table, which has it only when the build does"""
-        self.assertIn('static boolean present() { return BuildConfig.NX_SATURN; }', read(NX / 'Saturn.java'))
+        self.assertIn('static boolean present() { return BuildConfig.NX_SATURN && Pieces.has("libyabasanshiro_libretro_android.so"); }', read(NX / 'Saturn.java'))
         small = read(NX / 'Small.java')
         self.assertIn('if (Saturn.present()) l.add(Saturn.ROW);', small)
         self.assertIn('Saturn.present() && request ==', small)
-        self.assertEqual(small.count('Saturn.ROW'), 2)
+        self.assertEqual(small.count('Saturn.ROW'), 3)   # the third is row(): only its symbol and color
         self.assertIn('case SmallFiles.SATURN: return Saturn.present();', read(NX / 'AllGamesActivity.java'))
         self.assertIn('saturn = Saturn.CONSOLE.equals(in.getStringExtra("console")) && Saturn.present();', read(SRC / 'gba' / PKG / 'GbaActivity.java'))
 

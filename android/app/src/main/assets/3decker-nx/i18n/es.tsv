@@ -3120,6 +3120,8 @@ Android needs more space to install the update. The download is kept. Free up sp
 Location	Ubicación
 Android asks once: allow 3decker-NX to install apps. The download is kept.	Android pregunta una vez: permite que 3decker-NX instale apps. La descarga se guarda.
 Android blocked the installation	Android bloqueó la instalación
+Your app has its consoles apart	Tus consolas están por separado
+This download is the whole app in one file, and it would change which consoles you have. Your app stays as it is.	Esta descarga es la app completa en un solo archivo y cambiaría las consolas que tienes. Tu app se queda como está.
 Android could not read the file	Android no pudo leer el archivo
 Android did not finish in time	Android no terminó a tiempo
 Android does not install an older version over a newer one. Your app stays as it is.	Android no instala una versión más vieja sobre una más nueva. Tu app se queda como está.
@@ -3977,7 +3979,12 @@ Interrupted at {}	Interrumpido en {}
 Copying your saves before the update	Copiando tus partidas antes de la actualización
 Backing up saves	Respaldando partidas
 Saves backed up: {}	Partidas respaldadas: {}
-Saves not backed up: {} is more than 2 GB. Export them in Settings, Library, Saves of every game.	No se respaldaron las partidas: {} es más de 2 GB. Expórtalas en Ajustes, Biblioteca, Partidas de todos los juegos.
+These saves are not in the copy: {}. They were only read, never changed.	Estas partidas no están en la copia: {}. Solo se leyeron, nunca se cambiaron.
+Export the Switch ones in Settings, Library, Saves of every game.	Exporta las de Switch en Ajustes, Biblioteca, Partidas de todos los juegos.
+Others were out of reach: see Details.	No se pudo llegar a otras: mira Detalles.
+More than 2 GB:\n{}	Más de 2 GB:\n{}
+No room on the phone for:\n{}	No hay espacio en el teléfono para:\n{}
+The other saves are in {}	Las demás partidas están en {}
 Saves not backed up	Partidas no respaldadas
 The copy of your saves could not be written. Your saves were only read, never changed.	No se pudo escribir la copia de tus partidas. Tus partidas solo se leyeron, nunca se cambiaron.
 Install anyway	Instalar de todos modos
@@ -6987,7 +6994,6 @@ Lets the graphics chip read for itself how much of an effect to draw, once that 
 Sideways Joy-Con	Joy-Con de lado
 Turns the buttons, the stick and motion the way the game expects from a Joy-Con held sideways, with L and R as SL and SR. Untested. Restart the game to apply.	Gira los botones, la palanca y el movimiento como el juego los espera de un Joy-Con de lado, con L y R como SL y SR. Sin probar. Reinicia el juego para aplicarlo.
 Out of reach:\n{}	No se pudo llegar a:\n{}
-Out of reach:\n{}\n\nThe other saves are in {}	No se pudo llegar a:\n{}\n\nLas demás partidas están en {}
 Two graphics devices	Dos dispositivos gráficos
 Keeps the two graphics devices this game makes apart, so that closing one does not stop the other. Untested. Restart the game to apply.	Mantiene separados los dos dispositivos gráficos que crea este juego, para que cerrar uno no pare el otro. Sin probar. Reinicia el juego para aplicarlo.
 # 3DECKER-NX: the readiness check's details and notice, the saves folder's summaries, the storage list before it removes
@@ -7757,7 +7763,6 @@ Back up your saves first. The cheat stays off until you turn it on.	Respalda ant
 Saves cannot be backed up while the game runs: stop the game and use Back up saves on its Saves tab first.	Las partidas no se pueden respaldar con el juego abierto: antes cierra el juego y usa Respaldar partidas en su pestaña Partidas.
 Items you already have are usually fine. One you do not have yet, as when you visit a shop or get a Mega Stone, can end up in your bag in a way the game does not accept. Then the game closes each time it loads that save.	Con los objetos que ya tienes suele ir bien. Uno que aún no tienes, como al entrar en una tienda o conseguir una megapiedra, puede quedar en la bolsa de una forma que el juego no acepta. Entonces el juego se cierra cada vez que carga esa partida.
 No backup was made. Use Back up saves on the game's Saves tab.	No se hizo ningún respaldo. Usa Respaldar partidas en la pestaña Partidas del juego.
-The other saves are in {}	Las demás partidas están en {}
 No room on the phone for:\n{}\n\nThe other saves are in {}	No hay espacio en el teléfono para:\n{}\n\nLas demás partidas están en {}
 {} (automatic, before a restore)	{} (automática, antes de una restauración)
 {} (automatic, before the first start of a new build)	{} (automática, antes del primer inicio de una preparación nueva)
@@ -8074,3 +8079,50 @@ Group small graphics jobs	Agrupar trabajos gráficos pequeños
 Sends the many small jobs this game gives the graphics chip together, which should raise the frame rate where it drops. Untested. Turn it off if something looks wrong. Restart the game to apply.	Envía juntos los muchos trabajos pequeños que este juego da al chip gráfico, lo que debería subir los FPS donde bajan. Sin probar. Apágalo si algo se ve mal. Reinicia el juego para aplicarlo.
 Get past the opening movie	Pasar del vídeo de inicio
 The game can close when its opening movie loads. Untested. Restart the game to apply.	El juego puede cerrarse al cargar el vídeo de inicio. Sin probar. Reinicia el juego para aplicarlo.
+# Installed consoles (ConsolesPage)
+Switch is not in your app. Add it in Settings, Installed consoles.	Switch no está en tu app. Añádelo en Ajustes, Consolas instaladas.
+All the consoles	Todas las consolas
+Android asks you and the app closes. Open it again from its icon.	Android te preguntará y la app se cerrará. Ábrela otra vez desde su icono.
+Apply changes	Aplicar cambios
+Choose consoles	Elegir consolas
+Choose your consoles	Elige tus consolas
+Classic consoles	Consolas clásicas
+Close the game, or wait until it is ready.	Cierra el juego o espera a que termine de prepararse.
+Download the whole app	Descargar la app completa
+Game Boy, DS, N64, NES, SNES, Mega Drive, PlayStation, Dreamcast and more	Game Boy, DS, N64, NES, SNES, Mega Drive, PlayStation, Dreamcast y más
+Getting the change ready	Preparando el cambio
+If this phone does not let you choose consoles, the whole app has them all in one file. Your saves and your games stay.	Si tu teléfono no permite elegir consolas, la app completa las trae todas en un solo archivo. Tus partidas y tus juegos se quedan.
+Installed consoles	Consolas instaladas
+It is downloaded only once.	Se descarga una sola vez.
+Leave it as it is	Dejar todo igual
+No changes	Sin cambios
+Not possible now	Ahora no se puede
+Nothing changed. Connect, then try again.	No cambió nada. Conéctate e inténtalo otra vez.
+Now you can choose your consoles	Ahora puedes elegir tus consolas
+See my consoles	Ver mis consolas
+Step 1	Paso 1
+The change could not be made	No se pudo hacer el cambio
+Tick at least one	Marca al menos una
+Tick the ones you want and your games show here.	Marca las que quieras y aquí saldrán tus juegos.
+Tick the ones you want to have.	Marca las que quieras tener.
+Tick the ones you want. You can change it at any time in Settings.	Marca las que quieras. Puedes cambiarlo cuando quieras en Ajustes.
+Which consoles do you want to play?	¿A qué consolas quieres jugar?
+You can go on using the app.	Puedes seguir usando la app.
+You have all of them and there is nothing you need to do.\n\nIf you do not use one, untick it and you gain space. Your saves and your games stay.	Las tienes todas instaladas y no tienes que hacer nada.\n\nSi no usas alguna, desmárcala y ganas espacio. Tus partidas y tus juegos se quedan.
+Your consoles are as they were. The download is kept.	Tus consolas siguen como estaban. La descarga está guardada.
+Your consoles are ready	Tus consolas están listas
+Your saves and your games always stay.	Tus partidas y tus juegos siempre se quedan.
+Add the ones you want, and free the space of those you do not use	Añade las que quieras y libera el espacio de las que no uses
+For your consoles	Para tus consolas
+Only what changed in the consoles you have.	Solo lo que cambió en las consolas que tienes.
+Installed: {}.	Se instaló: {}.
+Deleted: {}. Your saves and your games are still here.	Se borró: {}. Tus partidas y tus juegos siguen aquí.
+{} is missing to open this game	Falta {} para abrir este juego
+Download, {}	Descargar, {}
+They take {}. Free: {}.	Ocupan {}. Libres: {}.
+Will be downloaded, {}	Se descargará, {}
+Will be deleted, {}	Se borrará, {}
+Installed, {}	Instalada, {}
+You ticked {}	Marcaste {}
+Nothing changed. Connect to download {}.	No cambió nada. Conéctate para descargar {}.
+You free up {}. Your saves and your games stay.	Liberas {}. Tus partidas y tus juegos se quedan.

@@ -10,7 +10,7 @@ import javarun  # noqa: E402
 
 APP = Path(__file__).resolve().parents[2] / 'android/app/src'
 UPDATE = APP / 'main/java/dev/peanuts/update'
-REAL = ('Updates', 'Problem', 'ApkDownload', 'Patch', 'SmallUpdate', 'Offer', 'HttpWeb', 'TestRelease')
+REAL = ('Updates', 'Problem', 'ApkDownload', 'Patch', 'SmallUpdate', 'PieceList', 'Offer', 'HttpWeb', 'TestRelease')
 
 STANDINS = {
     'android.app.Activity': '''public class Activity extends android.content.Context { public boolean isFinishing(){return false;} public boolean isDestroyed(){return false;}
@@ -43,8 +43,13 @@ STANDINS = {
     'dev.nxnative.android.UpdateSavesUi': 'public class UpdateSavesUi { public static int copies; public static void beforeInstall(android.app.Activity a,String v,Runnable r){ copies++; r.run(); } }',
     'dev.peanuts.PeanutsPrefs': 'public class PeanutsPrefs { public static boolean betaUpdates(Object c){return false;} }',
     'dev.peanuts.build.ReuseCheck': 'public class ReuseCheck { public static boolean gameRunning(Object c){return false;} }',
-    'dev.peanuts.update.Install': '''final class Install { static int commits; interface Told { void ask(android.content.Intent i); void done(); void failed(Problem p); } static void free(Object c) throws Problem {} static void abandon(Object c){}
-      static void check(Object c, java.io.File f) throws Problem {} static void commit(Object c, java.io.File f, String s, Told t) throws Problem { commits++; } }''',
+    'dev.peanuts.update.Install': '''final class Install { static int commits; static boolean pieces; static void whole(Object c) throws Problem { if (pieces) throw new Problem(Problem.Why.PIECES, "psp"); } interface Told { void ask(android.content.Intent i); void done(); void failed(Problem p); } static void free(Object c) throws Problem {} static void abandon(Object c){}
+      static void check(Object c, java.io.File f) throws Problem {} static void commit(Object c, java.io.File f, String s, Told t) throws Problem { commits++; }
+      static final class Part { final String name; Part(String n){name=n;} } static String last; static void commit(Object c, boolean full, java.util.List<Part> l, java.util.List<String> gone, Told t) throws Problem { last=full+""; for (Part p : l) last+=" "+p.name; commits++; } }''',
+    'dev.peanuts.update.PieceStore': '''final class PieceStore { static java.util.TreeSet<String> have; static boolean inPieces(Object c){return have!=null;} static java.util.TreeSet<String> pieces(Object c){return new java.util.TreeSet<>(have);}
+      static java.util.List<PieceList.Item> items(Object c, java.util.Collection<String> k, Offer o, java.io.File root, boolean small) throws java.io.IOException { java.io.File f=new java.io.File(android.content.Context.apk); return PieceList.items(k,o.pieces,java.util.Map.of(ApkDownload.sha(f,f.length(),null,()->false),f),root,small); }
+      static void clear(java.io.File root){ java.io.File[] l=root.listFiles(); if (l!=null) for (java.io.File d : l) { ApkDownload.clear(d); d.delete(); } }
+      static java.util.List<Install.Part> parts(Object c, java.util.List<PieceList.Item> l) throws Problem { java.util.List<Install.Part> o=new java.util.ArrayList<>(); for (PieceList.Item i : l) { if (!i.here()) throw new Problem(Problem.Why.MISMATCH, i.key); o.add(new Install.Part(i.apk())); } return o; } }''',
 }
 
 TEST = r'''package dev.peanuts.update;
@@ -64,7 +69,7 @@ public class StatesTest {
     return new Offer(tag, tag.substring(1), "", "3decker-nx.apk", "https://github.com/x/new.zip", n.length(), sha(n), "GitHub", null, false, u -> u.startsWith("https://github.com/x/"), List.of(want(tag, patch, "update-2.1.7-to-" + tag.substring(1) + "-" + from + ".patch")));
   }
   static void found(Offer o) throws Exception {
-    Updates.check(a, new Updates.Source() { public Offer newest() { return o; } public boolean beta() { return false; } public String notes() { return null; } public void picture(android.content.Context c, String u, int m, java.util.function.Consumer<android.graphics.Bitmap> g) { } });
+    Updates.check(a, new Updates.Source() { public Offer newest() { return o; } public Offer own() { return null; } public boolean beta() { return false; } public String notes() { return null; } public void picture(android.content.Context c, String u, int m, java.util.function.Consumer<android.graphics.Bitmap> g) { } });
     for (long t = System.currentTimeMillis(); Updates.phase() == Phase.CHECKING && System.currentTimeMillis() - t < 30000; ) { Runnable r = Handler.Q.poll(1, TimeUnit.SECONDS); if (r != null) r.run(); }
   }
   static void whole(String what, Offer o) { is(what + ": said", Updates.phase() + " " + (Updates.problem() == null ? null : Updates.problem().why), "FAILED PATCH"); is(what + ": small", Updates.small(), false); is(what + ": size", Updates.size(), o.apk.size); is(what + ": total", Updates.total(), o.apk.size); }
@@ -95,6 +100,30 @@ public class StatesTest {
     Offer r = offer("v2.1.11", "damaged.patch"); found(r); Updates.download(a, false); worked(); Updates.discard(a); settle(); is("deleted as it failed", Updates.phase() + " " + Updates.small() + " " + Updates.size(), "FOUND false " + r.apk.size);
     Updates.download(a, false); settle(); is("the whole one", Updates.phase(), Phase.READY);
     is("nothing installed by itself", Install.commits, 0);
+    // an app in pieces: nothing of the one APK is downloaded, nor are the saves copied for one that is here already
+    Install.pieces = true; int copies = dev.nxnative.android.UpdateSavesUi.copies;
+    Updates.install(a); settle(); is("pieces, downloaded before", Updates.phase() + " " + Updates.problem().why + " " + Updates.failedIn(), "FAILED PIECES INSTALLING");
+    is("no copy, no install", dev.nxnative.android.UpdateSavesUi.copies + " " + Install.commits, copies + " 0");
+    Updates.discard(a); settle(); Updates.download(a, false); settle(); is("pieces", Updates.phase() + " " + Updates.problem().why + " " + Updates.done(), "FAILED PIECES 0");
+    for (String d : new String[] {"app-update", "app-update-small"}) { String[] l = new File(a.getCacheDir(), d).list(); is("nothing in " + d, l == null ? 0 : l.length, 0); }
+    // the same app and a release with its pieces: each comes as it can, and all of them go in together, with the consoles the app has and no other
+    PieceStore.have = new TreeSet<>(List.of("psp")); String from = sha(new File(x[2])).substring(0, 16);
+    Offer s = offer("v2.1.12", "good.patch"); s.pieces = List.of(want("v2.1.12", "base.split", "3decker-nx-2.1.12-base.split"), want("v2.1.12", "new.zip", "3decker-nx-2.1.12-piece-psp.split"), want("v2.1.12", "base.split", "3decker-nx-2.1.12-piece-gc.split"),
+        want("v2.1.12", "good.patch", "update-piece-psp-2.1.7-to-2.1.12-" + from + ".patch"));
+    long base = new File(rel, "base.split").length(); found(s); is("pieces found", Updates.phase() + " " + Updates.size() + " " + Updates.consoles(), "FOUND " + (small + base) + " [psp]");
+    int before = dev.nxnative.android.UpdateSavesUi.copies;
+    Updates.download(a, false); settle(); is("pieces ready", Updates.phase() + " " + Updates.done(), "READY " + (small + base));
+    Updates.discard(a); settle(); is("pieces deleted", Updates.phase() + " " + Updates.done(), "FOUND 0");
+    Updates.download(a, false); settle(); found(s); is("pieces after a start", Updates.phase(), Phase.READY);
+    PieceStore.have.add("gc"); Updates.install(a); settle(); is("a console came meanwhile", Updates.phase() + " " + Updates.problem().why + " " + Install.commits, "FAILED PIECES 0");
+    found(s); is("one more to get", Updates.phase() + " " + (Updates.size() - Updates.done()), "PAUSED " + base); PieceStore.have.remove("gc"); found(s);
+    // a small update that does not work: said, and then the whole piece
+    Offer u = offer("v2.1.13", "good.patch"); u.pieces = List.of(want("v2.1.13", "base.split", "3decker-nx-2.1.13-base.split"), want("v2.1.13", "new.zip", "3decker-nx-2.1.13-piece-psp.split"), want("v2.1.13", "damaged2.patch", "update-piece-psp-2.1.7-to-2.1.13-" + from + ".patch"));
+    found(u); Updates.download(a, false); settle(); is("a bad small piece", Updates.phase() + " " + Updates.problem().why + " " + Updates.size(), "FAILED PATCH " + (new File(rel, "new.zip").length() + base));
+    Updates.download(a, false); settle(); is("the whole piece", Updates.phase(), Phase.READY);
+    Updates.install(a); settle(); is("all in one step", Updates.phase() + " " + Install.last + " " + Install.commits + " " + (dev.nxnative.android.UpdateSavesUi.copies - before), "INSTALLING true base.apk split_psp.apk 1 2");
+    var ph = Updates.class.getDeclaredField("phase"); ph.setAccessible(true); ph.set(null, Phase.FOUND); PieceStore.have = null; Install.commits = 0; copies = dev.nxnative.android.UpdateSavesUi.copies; found(o);
+    Install.pieces = false; Updates.download(a, false); settle(); Updates.install(a); settle(); is("the one APK: as before", Updates.phase() + " " + Install.commits + " " + (dev.nxnative.android.UpdateSavesUi.copies - copies), "INSTALLING 1 1");
     System.out.println(bad == 0 ? "ok" : bad + " failed"); System.exit(bad == 0 ? 0 : 1);
   }
 }
@@ -103,9 +132,15 @@ public class StatesTest {
 
 @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
 class States(unittest.TestCase):
+    def test_no_way_by_hand_for_an_app_in_pieces(self):
+        """Its failure has no button to the release page, where the one APK is"""
+        s = (APP / 'main/java/dev/peanuts/ui/UpdatePage.java').read_text(encoding='utf-8')
+        s = s[s.index('private void failed('):]
+        self.assertLess(s.index('if (p.why == Problem.Why.PIECES) { buttons(main("Not now", this::finish)); return; }'), s.index('switch (p.why.next)'))
+
     def test_states(self):
         with tempfile.TemporaryDirectory(prefix='updatestates_') as t:
-            t = Path(t); src, rel = t / 'src', t / 'rel'; rel.mkdir(); (rel / 'releases.json').write_text('[]'); (t / 'root/cache').mkdir(parents=True)
+            t = Path(t); src, rel = t / 'src', t / 'rel'; rel.mkdir(); (rel / 'releases.json').write_text('[]'); (rel / 'base.split').write_bytes(b'the base' * 50); (t / 'root/cache').mkdir(parents=True)
             fix = APP / 'jvmtest/resources/patch'
             shutil.copyfile(fix / 'new.zip', rel / 'new.zip'); good = (fix / 'update.patch').read_bytes(); (rel / 'good.patch').write_bytes(good)
             for n in ('damaged.patch', 'damaged2.patch'): (rel / n).write_bytes(good[:-40] + bytes(40))   # what the release lists, and no patch

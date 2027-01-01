@@ -22,7 +22,7 @@ class Unsent(unittest.TestCase):
     @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
     def test_storage(self):
         with tempfile.TemporaryDirectory(prefix='unsent_') as t:
-            javarun.run(['javac', '-encoding', 'UTF-8', '-d', t + '/classes', *(str(SRC / f'{n}.java') for n in ('Feedback', 'NewLines', 'Unsent')), str(TEST)], check=True)
+            javarun.run(['javac', '-encoding', 'UTF-8', '-d', t + '/classes', *(str(SRC / f'{n}.java') for n in ('Feedback', 'GpuStop', 'ExitNotice', 'NewLines', 'Unsent')), str(TEST)], check=True)
             run = Path(t, 'run'); run.mkdir()
             r = javarun.run(['java', '-Dfile.encoding=UTF-8', '-cp', t + '/classes', 'dev.nxnative.android.UnsentJvmTest', str(run)], capture_output=True, encoding='utf-8')
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)

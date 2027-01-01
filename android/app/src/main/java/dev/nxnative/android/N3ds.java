@@ -12,7 +12,7 @@ final class N3ds {
     private N3ds() {}
 
     static boolean present() {
-        return BuildConfig.NX_3DS;
+        return BuildConfig.NX_3DS && Pieces.has("libcitra-android.so");
     }
 
     /** 3DECKER-NX: Azahar's own Settings (its SettingsActivity with the menu tag "config", as its Home's Settings), for Home's Consoles sheet; false when it could not be opened */

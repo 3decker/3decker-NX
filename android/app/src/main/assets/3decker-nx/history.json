@@ -5474,6 +5474,23 @@
    "area": "app"
   },
   {
+   "id": "2.1.8-ultima-copia-de-partidas",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Antes de actualizarse, la app copia tus partidas y guarda solo las últimas copias. Si una copia nueva deja fuera partidas muy grandes, o una carpeta que elegiste y no se encuentra, la última copia que las tenía ya no se borra. La app también te dice en un solo aviso todo lo que no se copió. No lo hemos probado en un teléfono.",
+    "pt": "Antes de atualizar, o app copia seus jogos salvos e guarda só as últimas cópias. Se uma cópia nova deixa de fora jogos salvos muito grandes, ou uma pasta que você escolheu e não foi encontrada, a última cópia que os tinha não é mais apagada. O app também diz em um único aviso tudo o que não foi copiado. Ainda não testamos em um celular.",
+    "en": "Before it updates, the app copies your saves and keeps only the latest copies. When a new copy leaves out very large saves, or a folder you picked that cannot be found, the last copy that had them is no longer deleted. The app also tells you in one message everything that was not copied. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.8-tmnt-video-inicio",
    "version": "2.1.8",
    "date": "-",
@@ -5616,6 +5633,23 @@
     "es": "Los reportes pueden decir por qué se detuvo la propia app fuera de un juego. Solo llevan el tipo de motivo que da Android y, si la app no respondía, en qué parte de su código estaba. Nada de tus archivos, tus juegos ni otras apps. Lo ves antes de enviar y, si no adjuntas el registro, no se manda. No lo hemos probado en un teléfono.",
     "pt": "Os relatórios podem dizer por que o próprio app parou fora de um jogo. Levam só o tipo de motivo que o Android informa e, se o app não respondia, em que parte do código dele estava. Nada dos seus arquivos, dos seus jogos nem de outros apps. Você vê isso antes de enviar e, se não anexar o registro, não é enviado. Ainda não testamos em um celular.",
     "en": "Reports can say why the app itself stopped outside a game. They carry only the kind of reason Android gives and, if the app was not responding, which part of its code it was in. Nothing of your files, your games or other apps. You see it before sending and, if you do not attach the log, it is not sent. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.1.8-reporte-paso-del-chip-grafico",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si un juego se cierra porque falló el chip gráfico, el reporte dice también en qué paso se detuvo: el tipo de paso y los códigos de sus shaders y de su configuración gráfica, 12 líneas como máximo. Nos ayuda a encontrar la causa. Lo ves en «Ver todo lo que se envía», y si desmarcas la casilla del registro no se manda.",
+    "pt": "Se um jogo fecha porque o chip gráfico falhou, o relatório diz também em que passo ele parou: o tipo de passo e os códigos dos seus shaders e da sua configuração gráfica, 12 linhas no máximo. Isso nos ajuda a encontrar a causa. Você vê isso em «Ver tudo o que é enviado», e se desmarcar a caixa do registro não é enviado.",
+    "en": "If a game closes because the graphics chip failed, the report also says at which step it stopped: the kind of step and the codes of its shaders and its graphics setup, 12 lines at most. It helps us find the cause. You see it under \"See everything that is sent\", and if you untick the log's box it is not sent."
    },
    "area": "app"
   },
@@ -5938,6 +5972,25 @@
    ]
   },
   {
+   "id": "2.1.8-eastward-pantalla-negra",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "010071B00F63A000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Se quedaba en negro al llegar al título porque faltaban algunos de sus gráficos. Ahora, al prepararlo, la app lo deja abierto unos cuatro minutos y medio para guardar más. No hace falta prepararlo otra vez si te va bien; si se te queda en negro en el título, prepáralo otra vez. No lo hemos probado en un teléfono y más adelante pueden faltar otros.",
+    "pt": "Ficava preto ao chegar ao título porque faltavam alguns dos seus gráficos. Agora, ao prepará-lo, o app o deixa aberto por cerca de quatro minutos e meio para salvar mais. Não é preciso prepará-lo de novo se ele funciona bem para você; se fica preto no título, prepare-o de novo. Ainda não testamos em um celular, e mais adiante podem faltar outros.",
+    "en": "It stayed black on reaching the title because some of its graphics were missing. Now Prepare keeps it open for about four and a half minutes to save more. You do not need to prepare it again if it works for you; if it stays black at the title, prepare it again. Not tested on a phone, and others may still be missing later on."
+   },
+   "area": "juego"
+  },
+  {
    "id": "2.1.8-demon-slayer-memoria-mali",
    "version": "2.1.8",
    "date": "-",
@@ -6016,9 +6069,9 @@
     "todas"
    ],
    "text": {
-    "es": "La copia de tus partidas que la app hace antes de actualizarse lleva ahora también las tarjetas y los récords de los juegos de Triforce (Mario Kart Arcade GP, F-Zero AX). Empieza con la actualización que instales desde esta versión. Las copias anteriores siguen igual. No lo hemos probado en un teléfono.",
-    "pt": "A cópia dos seus jogos salvos que o app faz antes de atualizar agora também leva os cartões e os recordes dos jogos de Triforce (Mario Kart Arcade GP, F-Zero AX). Começa com a atualização que você instalar a partir desta versão. As cópias anteriores continuam iguais. Ainda não testamos em um celular.",
-    "en": "The copy of your saves that the app makes before it updates now also has the cards and records of Triforce games (Mario Kart Arcade GP, F-Zero AX). It starts with the update you install from this version. Earlier copies stay as they are. Not tested on a phone yet."
+    "es": "La copia de tus partidas que la app hace antes de actualizarse lleva ahora también las tarjetas y los récords de los juegos de Triforce (Mario Kart Arcade GP, F-Zero AX), los Miis y los datos compartidos de Wii, y las partidas de Game Boy Advance conectadas a un juego de GameCube. La tarjeta SD de Wii no va, porque ocupa 128 MB o más. Empieza con la actualización que instales desde esta versión. Las copias anteriores siguen igual. No lo hemos probado en un teléfono.",
+    "pt": "A cópia dos seus jogos salvos que o app faz antes de atualizar agora também leva os cartões e os recordes dos jogos de Triforce (Mario Kart Arcade GP, F-Zero AX), os Miis e os dados compartilhados do Wii, e os jogos salvos de Game Boy Advance conectados a um jogo de GameCube. O cartão SD do Wii não vai, porque ocupa 128 MB ou mais. Começa com a atualização que você instalar a partir desta versão. As cópias anteriores continuam iguais. Ainda não testamos em um celular.",
+    "en": "The copy of your saves that the app makes before it updates now also has the cards and records of Triforce games (Mario Kart Arcade GP, F-Zero AX), the Miis and shared data of the Wii, and the saves of Game Boy Advance games linked to a GameCube game. The Wii's SD card is left out, as it takes 128 MB or more. It starts with the update you install from this version. Earlier copies stay as they are. Not tested on a phone yet."
    },
    "area": "app"
   },

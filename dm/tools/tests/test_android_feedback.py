@@ -18,7 +18,7 @@ class Reports(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = Path(tempfile.mkdtemp(prefix='feedback_'))
-        javarun.run(['javac', '-encoding', 'UTF-8', '-d', str(cls.tmp / 'classes'), str(SRC), str(SRC.with_name('SendOnce.java')), str(SRC.with_name('NewLines.java')), str(TEST)], check=True)
+        javarun.run(['javac', '-encoding', 'UTF-8', '-d', str(cls.tmp / 'classes'), str(SRC), str(SRC.with_name('SendOnce.java')), str(SRC.with_name('NewLines.java')), str(SRC.with_name('GpuStop.java')), str(SRC.with_name('ExitNotice.java')), str(TEST)], check=True)
 
     @classmethod
     def tearDownClass(cls):

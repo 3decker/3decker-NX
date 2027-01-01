@@ -66,7 +66,7 @@ class Reports(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = Path(tempfile.mkdtemp(prefix='reportlines_'))
-        srcs = [JAVA / 'main' / P / f'{n}.java' for n in ('Feedback', 'SendOnce', 'NewLines')] + [JAVA / 'jvmtest' / P / 'ReportLinesJvmTest.java']
+        srcs = [JAVA / 'main' / P / f'{n}.java' for n in ('Feedback', 'GpuStop', 'ExitNotice', 'SendOnce', 'NewLines')] + [JAVA / 'jvmtest' / P / 'ReportLinesJvmTest.java']
         javarun.run(['javac', '-encoding', 'UTF-8', '-d', str(cls.tmp / 'classes'), *map(str, srcs)], check=True)
         cls.rows, cls.tools = report_lines.new_texts(), report_lines.new_tool_texts()
 
