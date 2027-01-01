@@ -942,6 +942,27 @@ def library_from_dump(lib_dir, g):
     return not (g.dir / 'shader_map.tsv').is_file() or (g.dir / 'shader_tables_adopted').is_file()
 
 
+MADE_WITH = 'profile.tsv'   # ShaderLibs.MADE_WITH
+
+def made_with(g):
+    """3DECKER-NX: for a profile that ships no shader tables, its inputs digest without the dump's adopted ones: what the app has for it (Profile.shaderInputs), which
+    moves only with the profile's keys. None for a profile with tables: its library's own digest says it"""
+    if (g.dir / 'shader_map.tsv').is_file() and not (g.dir / 'shader_tables_adopted').is_file(): return None
+    adopted = {'shader_map.tsv', 'shader_facts.tsv', 'shader_pairs.tsv', 'pso_pairs.tsv'}   # ShaderLibs.adoptSplitTables
+    class Shipped:
+        rows = g.rows
+        def table(self, name): return g.dir / ('.not-shipped' if name in adopted else name)
+    return dmsh_chain.inputs(Shipped())
+
+
+def note_made_with(lib, dst, g):
+    """3DECKER-NX: the profile a library was made with, beside it in the pack, so the launcher can offer a better one later (game.tsv remake_offer older). A library made now
+    (current: the dump's tables are still the profile's) gets this profile's; the pack's own from before keeps what it has"""
+    digest = made_with(g) if library_current(lib, g) else None
+    if digest: write_lf(dst / MADE_WITH, f'inputs\t{digest}\n')
+    elif lib.resolve() != dst.resolve(): (dst / MADE_WITH).unlink(missing_ok=True)
+
+
 def library_missing(lib_dir, g):
     """3DECKER-NX: why the pack step on the phone, which builds no library, cannot take the one in lib_dir, in one sentence for the log and the report"""
     if not (lib_dir / VK_LIB).is_file(): return f'no shader library in {lib_dir}: the shaders step has to make it first'
@@ -1174,6 +1195,7 @@ def pack_shaders(a, g, work, out, vdir, parts=None, aoc=(), generated=False):
         pack_dump.settle()
         os.replace(tmp, d_)   # replace: Windows' rename does not take an existing name
         if f == VK_LIB: library_replaced = True
+    note_made_with(lib, dst, g)
     if (lib / FAILED).is_file(): copy_file(lib / FAILED, dst / (FAILED + '.partial')); os.replace(dst / (FAILED + '.partial'), dst / FAILED)
     else: (dst / FAILED).unlink(missing_ok=True)   # an earlier library's
     for name_ in PAIR_LISTS:

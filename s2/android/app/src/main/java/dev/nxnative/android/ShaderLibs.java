@@ -259,6 +259,31 @@ final class ShaderLibs {
     static File playable(File packDir, String titleId, String current, String abi) { return playable(packDir, titleId, current, abi, null); }
 
     /**
+     * 3DECKER-NX: this version's own library made from older tables of the profile (inputs: what the profile has now) that the profile says still play (from: game.tsv
+     * remake_offer, digests with a space between), null when it is not such a one. The host loads this version's library whatever its inputs, so nothing holds Play back: the
+     * new shaders are offered (Pack.shaderUpdateAvailable). "older" instead of digests is for a profile without shader tables (adoptSplitTables): its libraries carry the
+     * dump's tables in their digest, which no app knows, so the pack step notes the profile a library was made with beside it ({@link #MADE_WITH}); any other note, or none, is older
+     */
+    static File offered(File packDir, String titleId, String current, String abi, String inputs, String from) {
+        if (from == null || from.isEmpty() || inputs == null || !inputs.matches("[0-9a-f]{12}")) return null;
+        File lib = new File(packDir, "shaders/v-" + current + "/dmsh_vk.lib");
+        Header h = header(lib);
+        if (h == null || !titleId.equals(h.game) || !current.equals(h.vkChain) || !abi.equals(h.abi) || inputs.equals(h.inputs)) return null;
+        if (from.equals("older")) return inputs.equals(madeWith(lib)) ? null : lib;
+        return java.util.Arrays.asList(from.trim().split("\\s+")).contains(h.inputs) ? lib : null;
+    }
+
+    /** Beside a library of a profile without shader tables: "inputs\t&lt;that profile's digest&gt;" (pack_android.py made_with), what Profile.shaderInputs was when it was made */
+    static final String MADE_WITH = "profile.tsv";
+
+    private static String madeWith(File lib) {
+        try {
+            for (String l : Files.readAllLines(new File(lib.getParentFile(), MADE_WITH).toPath(), StandardCharsets.UTF_8)) if (l.startsWith("inputs\t")) return l.substring(7).trim();
+        } catch (IOException e) { /* made before there was a note */ }
+        return "";
+    }
+
+    /**
      * A library of another version made before the header's abi field (no ABI: whether the host reads it the same is not known), the newest; null when none. The host plays
      * it as a last resort, after any library of its ABI (vka_shader.c lib_load), with a warning instead of drawing nothing; the launcher does not block Play on it and
      * suggests one more shader update, after which updates are deltas of the same ABI

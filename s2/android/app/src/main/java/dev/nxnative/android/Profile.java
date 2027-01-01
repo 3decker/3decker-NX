@@ -29,6 +29,7 @@ final class Profile {
     String buildKey;
     File gamesDir;
     String delta = "";   // the shader delta manifest's "from" rows: "version=shaders to translate", ',' between them (ShaderLibs.toTranslate)
+    String remakeOffer = "";   // 3DECKER-NX: game.tsv remake_offer: inputs digests of this game's older libraries that still play, the new one offered (Pack.remakeOffered)
     String stamp = "";   // its "stamp" rows: "version:old SHA-256:new SHA-256", ';' between them (ShaderLibs.restamp)
     String resolution = "";   // what Game resolution sets (build.gradle resolutionOf): "window", "scale:<choice>=<scale>/<console|handheld>,…" or "" (nothing: not offered)
     String gpuTs = "submission";   // game.tsv gpu_timestamps (build.gradle gpuTsOf): "segment" or "submission", what the host does without DM_NVN_GPU_TS (Game settings › GPU timing)
@@ -637,6 +638,7 @@ final class Profile {
             p.texSoft = c.length > 33 && c[33].equals("1");
             p.ramSaver = c.length > 34 && c[34].equals("1");
             p.optionGroups = parseOptionGroups(c.length > 35 ? c[35] : "");
+            p.remakeOffer = c.length > 36 ? c[36] : "";
             if (c.length > 32 && !c[32].isEmpty()) {
                 p.fpsProfileCaps = java.util.Arrays.stream(c[32].split(" +")).mapToInt(Integer::parseInt).toArray();
             }

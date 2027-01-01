@@ -68,7 +68,7 @@ class OptionTsv(unittest.TestCase):
         self.assertIn("implies=", gradle)
         self.assertIn("needs=", gradle)
         self.assertIn("'group=' + group", gradle)
-        self.assertIn('optionGroupsOf(g)].join(', gradle)   # the last column (Profile.parse c[35])
+        self.assertIn('optionGroupsOf(g), remakeOfferOf(g)].join(', gradle)   # the last columns (Profile.parse c[35], c[36])
 
     def test_a_group_asks_before_a_warned_choice(self):
         ui = (REPO / 'android/app/src/main/java/dev/nxnative/android/GameSettings.java').read_text(encoding='utf-8')

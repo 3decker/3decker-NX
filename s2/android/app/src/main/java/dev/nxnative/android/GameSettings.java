@@ -123,7 +123,7 @@ final class GameSettings {
         boolean optional = Pack.shaderUpdateOptional(new File(g.packDir), g.titleId, Prefs.layerEnv(a, g.titleId));
         // one small row for every older library the game plays on (same ABI and inputs, or another ABI or tables the host still plays): never a big card that stays on top.
         // Not now hides the offer on the page and tile for this shader library version. Storage › Prepare again can still build it.
-        if (Prefs.shaderUpdateDismissed(a, g.titleId, BuildConfig.NX_DMSH_VK_CHAIN)) return;
+        if (Prefs.shaderUpdateDismissed(a, g.titleId, Pack.offerId(new File(g.packDir), g.titleId))) return;
         LinearLayout card = Ui.add(content, Ui.card(a), 12);
         card.setPadding(Ui.dp(a, 14), Ui.dp(a, 12), Ui.dp(a, 14), Ui.dp(a, 12));
         boolean fills = Pack.shaderLayerFills(new File(g.packDir), g.titleId, Prefs.layerEnv(a, g.titleId));   // the layer builds what the older library lacks: a small row, Play never held
@@ -140,7 +140,7 @@ final class GameSettings {
                 new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.topMargin = Ui.dp(a, 6);
-        b.addView(Ui.action(a, 0, Tx.s(R.string.game_not_now), Ui.Kind.QUIET, v -> { Prefs.dismissShaderUpdate(a, g.titleId, BuildConfig.NX_DMSH_VK_CHAIN); again.run(); }), lp);
+        b.addView(Ui.action(a, 0, Tx.s(R.string.game_not_now), Ui.Kind.QUIET, v -> { Prefs.dismissShaderUpdate(a, g.titleId, Pack.offerId(new File(g.packDir), g.titleId)); again.run(); }), lp);
     }
 
     /**
@@ -265,7 +265,7 @@ final class GameSettings {
     private static void olderShadersRow(MainActivity a, LinearLayout content, Game g, Runnable again) {
         File pd = new File(g.packDir);
         if (Pack.libraryProblem(pd, g.titleId) == null || Pack.playableLibrary(pd, g.titleId) == null && Pack.legacyLibrary(pd, g.titleId) == null) return;
-        if (Prefs.shaderUpdateDismissed(a, g.titleId, BuildConfig.NX_DMSH_VK_CHAIN)) return;
+        if (Prefs.shaderUpdateDismissed(a, g.titleId, Pack.offerId(new File(g.packDir), g.titleId))) return;
         LinearLayout card = Ui.add(content, Ui.card(a), 12);
         card.setPadding(Ui.dp(a, 14), Ui.dp(a, 12), Ui.dp(a, 14), Ui.dp(a, 12));
         boolean fills = Pack.shaderLayerFills(pd, g.titleId, Prefs.layerEnv(a, g.titleId));
@@ -276,7 +276,7 @@ final class GameSettings {
         b.addView(Ui.action(a, 0, Tx.s(R.string.game_import_a_library), Ui.Kind.TONAL, v -> PackUi.importLibraryPick(a, g, again)), Ui.weight());
         LinearLayout.LayoutParams lp = Ui.weight();
         lp.setMarginStart(Ui.dp(a, 8));
-        b.addView(Ui.action(a, 0, Tx.s(R.string.game_not_now), Ui.Kind.QUIET, v -> { Prefs.dismissShaderUpdate(a, g.titleId, BuildConfig.NX_DMSH_VK_CHAIN); again.run(); }), lp);
+        b.addView(Ui.action(a, 0, Tx.s(R.string.game_not_now), Ui.Kind.QUIET, v -> { Prefs.dismissShaderUpdate(a, g.titleId, Pack.offerId(new File(g.packDir), g.titleId)); again.run(); }), lp);
     }
 
     /**
@@ -289,7 +289,7 @@ final class GameSettings {
         } catch (java.io.IOException e) {
             return false;
         }
-        return Pack.libraryProblem(pd, titleId) != null && (Pack.libraryOf(pd) != null || Pack.playableLibrary(pd, titleId) == null && Pack.legacyLibrary(pd, titleId) == null);
+        return Pack.libraryProblem(pd, titleId) != null && (Pack.libraryOf(pd) != null && Pack.remakeOffered(pd, titleId) == null || Pack.playableLibrary(pd, titleId) == null && Pack.legacyLibrary(pd, titleId) == null);
     }
 
     /**

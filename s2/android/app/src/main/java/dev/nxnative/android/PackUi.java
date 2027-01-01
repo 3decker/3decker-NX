@@ -130,6 +130,7 @@ final class PackUi {
                 java.nio.file.Files.write(stTmp.toPath(), ("# the game and the profile inputs this library was built from (dm/gfx/tools/dmsh_chain.py inputs)\ngame\t" + h.game + "\ninputs\t" + h.inputs + "\n")
                         .getBytes(java.nio.charset.StandardCharsets.UTF_8));
                 if (!stTmp.renameTo(st)) throw new IOException("the library's stamp cannot be written in " + dir);
+                new File(dir, ShaderLibs.MADE_WITH).delete();   // 3DECKER-NX: the note of the library this one replaces
                 if (!tmp.renameTo(lib)) throw new IOException("the library cannot be moved into " + dir);
                 return h.vkChain;
             } finally {

@@ -59,6 +59,23 @@ class OptionalShaders(unittest.TestCase):
         self.assertIn('a.in_process and not generated and library_from_dump(lib, g)', src)
         self.assertNotIn('does not build one yet', src)
 
+    def test_the_note_of_the_profile_a_library_was_made_with(self):
+        """3DECKER-NX (game.tsv remake_offer older): the digest without the dump's tables, as the app has it; written for a library made now, kept as it is for the pack's own"""
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d); prof = d / 'prof'; prof.mkdir(); lib, dst = d / 'cache', d / 'pack'; lib.mkdir(); dst.mkdir(); note = dst / 'profile.tsv'
+            g = types.SimpleNamespace(id='0400000000000000', dir=prof, rows=[('shader_uniform_handles', ['on'])], table=lambda n: prof / n)
+            shipped = pack_android.dmsh_chain.inputs(g)
+            (prof / 'shader_map.tsv').write_text('a', encoding='utf-8'); self.assertIsNone(pack_android.made_with(g), 'a profile with tables of its own')
+            (prof / 'shader_tables_adopted').write_text('x', encoding='utf-8')
+            self.assertEqual(pack_android.made_with(g), shipped); self.assertNotEqual(pack_android.dmsh_chain.inputs(g), shipped)
+            (lib / pack_android.VK_LIB).write_bytes(b'x'); stamp = lib / 'inputs.tsv'
+            stamp.write_text(f'game\t{g.id}\ninputs\t{pack_android.dmsh_chain.inputs(g)}\n', encoding='utf-8')
+            pack_android.note_made_with(lib, dst, g); self.assertEqual(note.read_bytes(), f'inputs\t{shipped}\n'.encode())
+            g.rows = [('shader_uniform_handles', ['spilled'])]; self.assertNotEqual(pack_android.made_with(g), shipped)
+            (dst / pack_android.VK_LIB).write_bytes(b'x'); (dst / 'inputs.tsv').write_bytes(stamp.read_bytes())
+            pack_android.note_made_with(dst, dst, g); self.assertEqual(note.read_bytes(), f'inputs\t{shipped}\n'.encode(), "a code update: the pack's own library stays an older one")
+            pack_android.note_made_with(lib, dst, g); self.assertFalse(note.exists(), 'another library took its place')
+
     def test_pack_carries_programs_from_split_through_a_cached_repack(self):
         g = game.load('040074A01BF12000')
         with tempfile.TemporaryDirectory() as d, mock.patch.object(pack_android, 'library_current', return_value=True):

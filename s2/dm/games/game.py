@@ -278,6 +278,8 @@ def header(g, runtime=False):
     if tds not in ('on', 'off'): sys.exit(f'{g.id}: tex_dyn_slots must be on or off: {tds}')
     tsf = g.get('tex_soft', 'off')   # large block-compressed packaged textures kept without their finest level (Android: vka_tex.c "Soft textures", vka_soft.h; from plumber-racer-2's nvn_mtl.m tex_soft): on / off
     if tsf not in ('on', 'off'): sys.exit(f'{g.id}: tex_soft must be on or off: {tsf}')
+    for r in g.values('remake_offer'):   # Android: inputs digests of this game's older shader libraries that still play; the new one is offered (Pack.remakeOffered)
+        if r != ['older'] and (not r or not all(re.fullmatch('[0-9a-f]{12}', d) for d in r)): sys.exit(f'{g.id}: remake_offer takes inputs digests (12 hex digits, dmsh_chain.py --inputs), or older: {r}')
     rsv = g.get('ram_saver', 'off')   # Android: RAM saver starts on for this game on devices of 12 GB or less (Strong on 8 GB; Prefs.ramSaverDefault): on / off
     if rsv not in ('on', 'off'): sys.exit(f'{g.id}: ram_saver must be on or off: {rsv}')
     evw = g.get('event_wait', 'on')   # Android: GPU event and sync waits across NVN queues honoured by the Vulkan replay (vka_worker.c qs_on; DM_VK_EVENT_WAIT overrides): on / off

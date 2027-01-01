@@ -14,6 +14,7 @@ import java.util.List;
  * samplecand &lt;pack&gt; &lt;title ID&gt; &lt;current&gt; &lt;abi&gt; &lt;inputs&gt; [env]  → "samplecand &lt;v-V folder&gt;" or "samplecand none" (ShaderLibs.sampleCandidate); samplesize [env]; sampleresult &lt;pack&gt; &lt;current&gt;
  * layer &lt;title ID&gt; [env]                               → "layer true|false" (ShaderLibs.layerCovers)
  * ondemand &lt;pack&gt; &lt;title ID&gt; &lt;current&gt; &lt;abi&gt; [compat|-] [env]  → "ondemand true|false" (ShaderLibs.onDemand)
+ * offered &lt;pack&gt; &lt;title ID&gt; &lt;current&gt; &lt;abi&gt; &lt;inputs&gt; &lt;digests&gt;  → "offered true|false" (ShaderLibs.offered)
  * legacy &lt;pack&gt; &lt;title ID&gt; &lt;current&gt;                   → "legacy &lt;the v-V folder's name&gt;" or "legacy none"
  * older &lt;pack&gt; &lt;title ID&gt; &lt;current&gt;                    → "older &lt;versions, sorted, comma-separated&gt;"
  * translate &lt;delta rows&gt; &lt;versions, comma-separated&gt;   → "translate &lt;n&gt;"
@@ -47,6 +48,7 @@ public final class ShaderLibsJvmTest {
                 System.out.println("playable " + (f == null ? "none" : f.getParentFile().getName()));
                 break;
             }
+            case "offered": System.out.println("offered " + (ShaderLibs.offered(new File(a[1]), a[2], a[3], a[4], a[5], a[6]) != null)); break;
             case "optional": {
                 File f = ShaderLibs.optionalUpdate(new File(a[1]), a[2], a[3], a[4], a[5], a.length > 6 ? a[6] : null);
                 System.out.println("optional " + (f == null ? "none" : f.getParentFile().getName()));
