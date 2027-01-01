@@ -1,8 +1,16 @@
 # NieR:Automata The End of YoRHa Edition (`010056B015FE8000`)
 
-> **3decker-NX:** not yet tested in 3decker-NX (sin probar): the runs described below are from a Mac or another app, not from an Android phone with this app.
+> **3decker-NX:** **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)): the runs described below are from a Mac or another app, not from an Android phone with this app.
 
 Update 1.0.3 (v131072) over the base cartridge dump; update 1.0.2 (v65536) is registered too ([Update 1.0.2](#update-102)). PlatinumGames' engine, SDK 12.3.9, NVN, CRI CPK archives and Sofdec USM movies, Wwise audio through `AudioOut`. Modules `main`, `subsdk0` (NintendoSDK_movie) and `sdk`. Mac and iPhone gameplay have been tested; platform-specific performance and integration results are recorded below.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 5 reports of 4 or 5 stars from 4 device models** (Adreno 740, Adreno 730, Adreno 732, Adreno 830), app 1.8.0 to 2.1.2. The longest run is of 31 minutes. #885, #4113, #5048, #5616, #7377.
+- **Problems: 3 reports**: 1 that it closed or got stuck, 1 of wrong graphics, 1 that it is slow. 1 device model sent only problems.
 
 ## What it needs
 

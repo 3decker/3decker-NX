@@ -1,12 +1,20 @@
 # Dragon Quest Monsters: The Dark Prince
 
-> **3decker-NX, 2026-12-27:** also takes 1.0.6 (`v393216`), its build from [nxnative](https://github.com/seedds/nxnative) (48ae4668, MIT), not run in this app. On the phone its shader tables are made from the player's own game when they are not this folder's ([`shader_versions`](../README.md)). A game prepared from 1.0.0 stays as it is.
+> **3decker-NX, 2026-12-27:** also takes 1.0.6 (`v393216`), its build from [nxnative](https://github.com/seedds/nxnative) (48ae4668, MIT), not run by us. On the phone its shader tables are made from the player's own game when they are not this folder's ([`shader_versions`](../README.md)). A game prepared from 1.0.0 stays as it is.
 
-> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/0100A77018EA0000) (3e8e21c6, by tapionallanaire; GPL-3.0-only), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: AYN Thor, Turnip and Qualcomm's driver: about 11 minutes each at 30 fps.
+> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/0100A77018EA0000) (3e8e21c6, by tapionallanaire; GPL-3.0-only). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: AYN Thor, Turnip and Qualcomm's driver: about 11 minutes each at 30 fps.
 >
 > - Only the base game 1.0.0 (`v0`) is accepted, with no update.
 
 Unity **2020.3.32f1**, Nintendo SDK 13.3.5, 64-bit (the NPDM declares AArch64), rendering with **NVN**. Base game only, display version 1.0.0.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 3 reports of 4 or 5 stars from 1 device model** (Adreno 740), app 2.1.3. The longest run is of 42 minutes. #7739, #7750, #7781.
+- No report of a problem.
 
 ## Status
 

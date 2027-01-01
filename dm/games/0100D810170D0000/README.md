@@ -1,10 +1,19 @@
 # Nine Sols (`0100D810170D0000`)
 
-> **3decker-NX:** profile from upstream PR igawa6/peanuts-native#3336, not yet tested in 3decker-NX (sin probar). The runs below are the PR author's, on Peanuts Native.
+> **3decker-NX:** profile from upstream PR igawa6/peanuts-native#3336. **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are the PR author's, on Peanuts Native.
 
 Update 1.5 (v327680) over the base game, SDK 18.3.2. Unity 2022.3.33f1 IL2CPP with FMOD and Wwise on NVN. Modules `main`,
 `subsdk0` (NintendoSDK_movie) and `sdk`. Update 1.5 differs from 1.4 (v262144) only in `exefs/main.npdm`: the `main`,
 `sdk` and `subsdk0` build IDs and all 1,017 RomFS files (size and SHA-256) are the same.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 13 reports of 4 or 5 stars from 9 device models** (Adreno 732, Adreno 740, Adreno 830, Mali-G57 MC2, Mali-G720-Immortalis MC12, Adreno 650 and others), app 1.7.2 to 2.1.3. The longest run is of 20 minutes. The last 8: #3079, #3605, #3614, #3620, #5114, #5565, #7362, #7383.
+- It runs, with 1 to 3 stars: 1 report.
+- **Problems: 3 reports**: 1 that it closed or got stuck, 1 of wrong graphics, 1 that it is slow. 2 device models sent only problems.
 
 ## Status
 

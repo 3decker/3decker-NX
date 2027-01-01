@@ -1,8 +1,16 @@
 # Shin Megami Tensei III Nocturne HD Remaster (`01003B0012DC2000`)
 
-> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/01003B0012DC2000) (814c20d2, by ydorb-design; GPL-3.0-only), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: AYN Thor (Snapdragon 8 Gen 2), Turnip 27.0.0-R2: 12 minutes from a new game, 30 fps.
+> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/01003B0012DC2000) (814c20d2, by ydorb-design; GPL-3.0-only). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: AYN Thor (Snapdragon 8 Gen 2), Turnip 27.0.0-R2: 12 minutes from a new game, 30 fps.
 >
 > - Only the update 1.0.3 (`v196608`) is accepted.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 2 reports of 4 or 5 stars from 2 device models** (Adreno 740), app 2.0.2 to 2.1.2. The longest run is of 12 minutes. #3770, #7216.
+- No report of a problem.
 
 ## Status
 

@@ -1,11 +1,19 @@
 # Yo-kai Gakuen Y: Waiwai Gakuen Seikatsu
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010051D010FC2000) (b69bc8a6, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: the opening.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010051D010FC2000) (b69bc8a6, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: the opening.
 >
 > - Only the update 4.0.0 (`v655360`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 
 The [profile](game.tsv) registers Switch update 4.0.0 (`v655360`) over the base game. Level-5's engine uses NVN through Nintendo SDK 10.4.1 and CRIWARE for files, audio and movies. The NSP build includes 11 license-only DLC entries. The game offers Japanese, Simplified Chinese and Traditional Chinese.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 642L), app 1.9.5. The longest run is of 2 minutes. #3276.
+- No report of a problem.
 
 ## Shaders
 

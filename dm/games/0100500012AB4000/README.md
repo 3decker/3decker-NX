@@ -1,10 +1,18 @@
 # Life is Strange: True Colors (`0100500012AB4000`)
 
-> **3decker-NX:** profile from [davdxpx/peanuts-kits's open pull request #623](https://github.com/davdxpx/peanuts-kits/pull/623) (6be9a705, by pwnguino; GPL-3.0-only), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: OnePlus CPH2771 (Adreno 829), Turnip: 70 and 15 minutes, 30 fps.
+> **3decker-NX:** profile from [davdxpx/peanuts-kits's open pull request #623](https://github.com/davdxpx/peanuts-kits/pull/623) (6be9a705, by pwnguino; GPL-3.0-only). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: OnePlus CPH2771 (Adreno 829), Turnip: 70 and 15 minutes, 30 fps.
 >
 > - Only the update 1.0.4 (`v262144`) is accepted.
 
 Update 1.0.4 (v262144) over the base game (v0), SDK 10.4.0, NVN. Modules `main`, `subsdk0` (NintendoSDK_movie) and `sdk`. Made on the owner's own PC (Linux) from their own dump: the dump was unpacked and surveyed there, and the full shader split ran there.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 2 reports of 4 or 5 stars from 1 device model** (), app 2.1.4. The longest run is of 13 minutes. #7861, #7868.
+- No report of a problem.
 
 ## Status
 

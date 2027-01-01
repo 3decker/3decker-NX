@@ -1,11 +1,19 @@
 # TetherGeist (`0100B05026436000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100B05026436000) (b69bc8a6, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: what this page says below.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100B05026436000) (b69bc8a6, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: what this page says below.
 >
 > - Only the update 1.0.8 (`v262144`) is accepted.
 > - It draws with OpenGL ES: the phone's own OpenGL driver runs it whatever Vulkan driver is chosen, and it has no save states yet.
 
 The [profile](game.tsv) registers Switch update 1.0.8 (`v262144`). The GameMaker Studio 2 2024.14.3.260 runner reads `game.win` and uses Nintendo SDK 20.5.19. It creates an OpenGL ES 3.2 context through EGL. The host supplies EGL and runs its GL calls on Metal. The rewriter processes `main`, `subsdk1` (NintendoSDK_movie) and `sdk`.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 2 reports of 4 or 5 stars from 1 device model** (Adreno 740), app 2.0.4 to 2.0.8. The longest run is of 35 minutes. #5453, #5951.
+- **Problems: 1 report**: 1 that it could not be prepared. All from device models where it also works.
 
 ## Build and boot
 

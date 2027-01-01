@@ -1,11 +1,20 @@
 # Cricket 24 (`010026501B4C6000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010026501B4C6000) (b69bc8a6, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: a match in Sydney, 60 fps.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010026501B4C6000) (b69bc8a6, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: a match in Sydney, 60 fps.
 >
 > - Only the update 1.2.0 (`v131072`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 
 Switch update `1.2.0` (`v131072`) over the base game (`v0`) uses Big Ant Studios' engine, Wwise, Nintendo SDK `16.2.3`, and NVN. The [profile](game.tsv) loads `main` and `sdk` (plus the runtime NRO `nro/party.nro` via `nn::ro`) with no game-specific code patches.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 19 reports of 4 or 5 stars from 13 device models** (Adreno 825, Adreno 720, Adreno 735, Adreno 829, Adreno 830, Adreno 619 and others), app 2.0.8 to 2.1.4. The longest run is of 79 minutes. The last 8: #7798, #7801, #7945, #7996, #7999, #8006, #8010, #8030.
+- It runs, with 1 to 3 stars: 6 reports.
+- **Problems: 18 reports**: 10 that it closed or got stuck, 1 of wrong graphics, 7 that it is slow. 10 device models sent only problems.
 
 ## What it needs
 

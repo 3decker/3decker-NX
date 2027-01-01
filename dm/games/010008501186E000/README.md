@@ -1,12 +1,21 @@
 # Life is Strange: Before the Storm Remastered (`010008501186E000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010008501186E000) (b69bc8a6, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: the opening.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010008501186E000) (b69bc8a6, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: the opening.
 >
 > - Only the base game 1.0 (`v0`) is accepted, with no update.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 > - The alias region is 5.375 GiB here instead of 4.375 (`game.tsv` says why). It is address space, not memory.
 
 The [profile](game.tsv) registers the Switch base game 1.0 (`v0`). It uses Unity 2019.4.36f1 IL2CPP, CRIWARE, Nintendo SDK 13.3.5 and NVN 55.15. The movie module is `subsdk0`.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 2 reports of 4 or 5 stars from 2 device models** (Adreno 735, Adreno 740), app 1.9.2 to 2.0.8. The longest run is of 2 minutes. #3009, #5948.
+- It runs, with 1 to 3 stars: 1 report.
+- No report of a problem.
 
 ## Memory and graphics
 

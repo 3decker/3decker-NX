@@ -1,8 +1,16 @@
 # Dreadout
 
-> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/01000B202041A000) (8bc0b06b, by ridhanwara; GPL-3.0-only), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: Galaxy S23 (8 GB): 31 minutes with Qualcomm's driver and 10 with Turnip, 30 fps.
+> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/01000B202041A000) (8bc0b06b, by ridhanwara; GPL-3.0-only). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: Galaxy S23 (8 GB): 31 minutes with Qualcomm's driver and 10 with Turnip, 30 fps.
 >
 > - Only the update 1.0.3 (`v131072`) is accepted.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 6 reports of 4 or 5 stars from 5 device models** (Adreno 825, Adreno 730, Adreno 732, Adreno 830, Mali-G615 MC2), app 1.8.3 to 2.1.0. The longest run is of 47 minutes. #1401, #1612, #3295, #5270, #5773, #6528.
+- **Problems: 5 reports**: 2 that it closed or got stuck, 1 that it is slow, 2 that it could not be prepared. 2 device models sent only problems.
 
 ## Status
 

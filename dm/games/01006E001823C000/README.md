@@ -1,11 +1,20 @@
 # Sonic Racing CrossWorlds (`01006E001823C000`)
 
-> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/pull/138) (8afb53ab, by aaron4567891-prog; GPL-3.0-only; first posted as [peanuts-native #2796](https://github.com/igawa6/peanuts-native/pull/2796)), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native.
+> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/pull/138) (8afb53ab, by aaron4567891-prog; GPL-3.0-only; first posted as [peanuts-native #2796](https://github.com/igawa6/peanuts-native/pull/2796)). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native.
 >
 > - Only the update 2.00 (`v786432`) is accepted; the update holds the whole game.
 > - The shaders are Oodle-compressed. This app decodes them as it does for its other Unreal Engine games, and takes them only when every key is in `shader_map.tsv`.
 
 Update 2.00 (`v786432`), SDK 18.3.1. Unreal Engine 4 on NVN, with CRIWARE. Modules `main`, `subsdk0` (NintendoSDK_movie) and `sdk`.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 30 reports of 4 or 5 stars from 11 device models** (Adreno 740, Adreno 830, Adreno 810, Adreno 750, Adreno 650, Adreno 720), app 1.8.0 to 2.1.4. The longest run is of 37 minutes. The last 8: #4170, #4486, #4618, #5569, #5617, #5884, #5958, #7752.
+- It runs, with 1 to 3 stars: 2 reports.
+- **Problems: 13 reports**: 2 that it closed or got stuck, 6 of wrong graphics, 4 that it is slow, 1 that it could not be prepared. 8 device models sent only problems.
 
 ## Status
 

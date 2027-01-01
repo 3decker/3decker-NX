@@ -1,6 +1,6 @@
 # ほの暮しの庭（静谧田园）/ `01001BA027DD8000`
 
-> **3decker-NX:** profile from [zxhzxhz's fork of seedds/nxnative](https://github.com/seedds/nxnative/tree/98f28dab/dm/games/01001BA027DD8000) (98f28dab, by zxhzxhz; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on an iPhone or iPad: 60 fps, with a coloured band over the title screen.
+> **3decker-NX:** profile from [zxhzxhz's fork of seedds/nxnative](https://github.com/seedds/nxnative/tree/98f28dab/dm/games/01001BA027DD8000) (98f28dab, by zxhzxhz; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on an iPhone or iPad: 60 fps, with a coloured band over the title screen.
 >
 > - Only the update 1.2.0 (`v393216`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
@@ -10,6 +10,14 @@
 2026-11-01 三版：v1 只有 RomFS 的 198 个着色器 → **装上去有声有操作、画面全黑**；v2 补上 NRO 里的 918 个 →
 1,116 个 metallib（库 `b-8878ca0a4c67`），**实测 60 fps / 无缺失 shader**；v3 = v2 + 回填的 `pso_manifest.tsv`，
 IPA 3,978 MiB。
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 2 reports of 4 or 5 stars from 1 device model** (Adreno 830), app 2.1.3 to 2.1.4. The longest run is of 144 minutes. #7823, #7990.
+- No report of a problem.
 
 ## 引擎与文件
 

@@ -1,8 +1,16 @@
 # ULTRA STREET FIGHTER II: The Final Challengers (`01007330027EE000`)
 
-> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+> **3decker-NX:** imported with the Polar profiles. **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
 
 Version 1.1.1 (v131072), Capcom's MT Framework on NVN, SDK 1.3.1. `main` loads beside `subsdk0` (movie), `subsdk1` (libcurl), `subsdk2` (NVN), `subsdk3` (`nn::sf`) and `sdk`.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 3 reports of 4 or 5 stars from 3 device models** (Adreno 650, Adreno 735, Adreno 830), app 1.6.3 to 2.1.0. The longest run is of 36 minutes. #318, #1844, #6591.
+- **Problems: 1 report**: 1 that it could not be prepared. 1 device model sent only problems.
 
 ## What it needs
 

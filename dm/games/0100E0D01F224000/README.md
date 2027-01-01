@@ -1,6 +1,15 @@
 # Tales of Berseria Remastered (Japanese release) (`0100E0D01F224000`)
 
-> **3decker-NX:** a copy of [`0100C2801F22C000`](../0100C2801F22C000/README.md) for another edition a player asked for, not yet tested in 3decker-NX (sin probar). Never been run on Android.
+> **3decker-NX:** a copy of [`0100C2801F22C000`](../0100C2801F22C000/README.md) for another edition a player asked for. **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)).
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 5 reports of 4 or 5 stars from 3 device models** (Adreno 740, Mali-G610 MC6, Adreno 750), app 2.1.0 to 2.1.3. The longest run is of 119 minutes. #6429, #7149, #7380, #7440, #7501.
+- It runs, with 1 to 3 stars: 1 report.
+- No report of a problem.
 
 ## Why the copy
 

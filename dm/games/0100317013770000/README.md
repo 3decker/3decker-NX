@@ -1,8 +1,16 @@
 # Mario + Rabbids Sparks of Hope (`0100317013770000`)
 
-> **3decker-NX:** not yet tested in 3decker-NX (sin probar): the runs described below are from a Mac or another app, not from an Android phone with this app.
+> **3decker-NX:** **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)): the runs described below are from a Mac or another app, not from an Android phone with this app.
 
 Update 1.6.2225577 (v393216) over the base game, SDK 13.3.5, Ubisoft's Snowdrop engine on NVN, with Havok and Wwise. The ExeFS loads `main` and `sdk`; the seven supplied DLC NSPs are indices 1–7. **Mac: playable opening exploration, including a saved campaign reload. iOS remains unvalidated.**
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 3 reports of 4 or 5 stars from 3 device models** (Adreno 740, Adreno 750, Mali-G615 MC6), app 1.8.4 to 2.1.5. The longest run is of 7 minutes. #2283, #5513, #8096.
+- **Problems: 5 reports**: 1 that it closed or got stuck, 3 of wrong graphics, 1 that it is slow. 3 device models sent only problems.
 
 ## Memory
 

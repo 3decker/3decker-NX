@@ -1,11 +1,19 @@
 # Nintendo Entertainment System – Nintendo Classics (`0100D870045B6000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100D870045B6000) (e6854355, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: the library and the opening of Ikari Warriors, about 60 fps; no other game, suspend point or rewind.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100D870045B6000) (e6854355, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: the library and the opening of Ikari Warriors, about 60 fps; no other game, suspend point or rewind.
 >
 > - Only the update 9.1.0 (`v2621440`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 
 The supplied NSPs use the older **Nintendo Entertainment System – Nintendo Switch Online** name. Update 9.1.0 (`v2621440`) uses SDK 20.5.21. Nintendo's NES emulator and Lua library interface render through NVN.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 650), app 2.1.5. The longest run is of 4 minutes. #8137.
+- No report of a problem.
 
 ## What it needs
 

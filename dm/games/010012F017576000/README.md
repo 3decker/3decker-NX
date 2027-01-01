@@ -1,11 +1,19 @@
 # Game Boy Advance – Nintendo Classics (`010012F017576000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010012F017576000) (b69bc8a6, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: the emulator's menu and a game.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010012F017576000) (b69bc8a6, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: the emulator's menu and a game.
 >
 > - Only the update 3.2.0 (`v983040`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 
 The supplied NSPs use the older **Game Boy Advance – Nintendo Switch Online** name. Update 3.2.0 (`v983040`) uses Nintendo SDK 20.5.3. Nintendo's Game Boy Advance emulator and its Lua library interface render through NVN.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 2 reports of 4 or 5 stars from 2 device models** (Adreno 619, Mali-G710 MC10), app 2.0.3 to 2.1.2. The longest run is of 8 minutes. #4227, #7147.
+- No report of a problem.
 
 ## What it needs
 

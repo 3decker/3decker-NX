@@ -1,6 +1,6 @@
 # Harvest Moon: Echoes of Teradea (`0100839022642000`)
 
-> **3decker-NX:** profile from [triasbrata/nxnative-android](https://github.com/triasbrata/nxnative-android/tree/main/dm/games/0100839022642000) (4cd47825, by triasbrata; MIT), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on nxnative-android: a Xiaomi tablet (Adreno): title, character creation and the intro at the game's 30 fps.
+> **3decker-NX:** profile from [triasbrata/nxnative-android](https://github.com/triasbrata/nxnative-android/tree/main/dm/games/0100839022642000) (4cd47825, by triasbrata; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on nxnative-android: a Xiaomi tablet (Adreno): title, character creation and the intro at the game's 30 fps.
 >
 > - Only the update 1.2.0 (`v131072`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
@@ -8,6 +8,14 @@
 
 Update 1.2.0 (v131072, over the base v0). Unity 6000.3.7f1 IL2CPP, FMOD, SDK 20.5.24, NVN. Modules `main`, `subsdk0` (NintendoSDK_movie) and `sdk`.
 Plays on the Mac from the title through character creation and the intro into the first forest. Android: plays on the Xiaomi tablet (the user played it; title, character creation, the intro) at the game's 30 fps. iOS: untested.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 3 reports of 4 or 5 stars from 3 device models** (Adreno 825, Adreno 840, Mali-G1-Ultra MC12), app 1.9.5 to 2.1.1. The longest run is of 34 minutes. #3401, #6637, #7307.
+- No report of a problem.
 
 ## What it needs
 

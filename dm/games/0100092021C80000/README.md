@@ -1,12 +1,21 @@
 # Tomb Raider: Definitive Edition (`0100092021C80000`)
 
-> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/0100092021C80000) (a9585071, by delusional-png; GPL-3.0-only), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: OnePlus Pad 2 (Adreno 750): 34 minutes with Turnip 27.0.0-R2 and 31 with Qualcomm's driver, 30 fps.
+> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/0100092021C80000) (a9585071, by delusional-png; GPL-3.0-only). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: OnePlus Pad 2 (Adreno 750): 34 minutes with Turnip 27.0.0-R2 and 31 with Qualcomm's driver, 30 fps.
 >
 > - Only the update 1.0.1 (`v65536`) is accepted.
 
-> **3decker-NX, 2026-12-27:** also takes 1.0.4 (`v262144`), its build from [nxnative](https://github.com/seedds/nxnative) (b69bc8a6, MIT), not run in this app. On the phone its shader tables are made from the player's own game when they are not this folder's ([`shader_versions`](../README.md)). A game prepared from 1.0.1 stays as it is.
+> **3decker-NX, 2026-12-27:** also takes 1.0.4 (`v262144`), its build from [nxnative](https://github.com/seedds/nxnative) (b69bc8a6, MIT), not run by us. On the phone its shader tables are made from the player's own game when they are not this folder's ([`shader_versions`](../README.md)). A game prepared from 1.0.1 stays as it is.
 
 Update `1.0.1` (`v65536`), SDK 19. Crystal Dynamics Foundation engine on NVN, with TAFS v3 / DRM v22 / CDRM `.tiger` archives (`Priority0.000.tiger` to `Priority0.004.tiger`) and NROs (`nro/kitt-Switch-shipping.nro`, `nro/kitt_support-Switch-shipping.nro`).
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 740), app 2.1.0. The longest run is of 10 minutes. #6172.
+- It runs, with 1 to 3 stars: 1 report.
+- **Problems: 5 reports**: 5 that it closed or got stuck. 1 device model sent only problems.
 
 ## Status
 

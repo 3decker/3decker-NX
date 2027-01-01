@@ -1,10 +1,18 @@
 # Mario Party Superstars (`01006FE013472000`)
 
-> **3decker-NX:** not yet tested in 3decker-NX (sin probar): the runs described below are from a Mac or another app, not from an Android phone with this app.
+> **3decker-NX:** **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)): the runs described below are from a Mac or another app, not from an Android phone with this app.
 
 Update 1.1.1 (`v131072`), SDK 11.4.3. NintendoWare Bezel Engine 1.55 on NVN, by NDcube; the `sdk`, `subsdk0` (GLSLC, imported and never called) and `subsdk1` (NintendoSDK_movie) modules are the same builds as [Big Brain Academy: Brain vs. Brain](../0100620012D6E000/README.md)'s, as is `nninitStartup`'s choice of memory setup. The boards and minigames are 126 NROs (`nro/NX_Release/*.nro`, one NRR) that the game loads with `ro::LoadModule`. No `patches.py`: the standard rewriter covers `main`, `sdk` and every NRO, and no game code is cut.
 
 On the Mac (Apple M6, headless, docked): from a fresh save the play-style menu (Offline Play), the player count, the opening scene (skippable with −/+), the title, the plaza with its NPCs, Mario Party with Koopa Troopa's rules, CPU opponents and settings, Yoshi's Tropical Island: the intro, the turn-order roll, turn 1 (dice, a blue space, the CPUs' moves, the Thwomp), a minigame after it (Speed Hockey in one run, Tube It or Lose It in another: rules, practice, the match, results), turn 2 with the game's save and turn 3 (Toadette's Star, a Boo). 60 fps throughout (frame time p50 16.66 ms, p95 about 17.3 ms on the board), with sound, no crash and no `[RED]` line beyond the one below. A short gameplay test, at the user's request: one board, two minigames. Not tested: the other boards and modes, more minigames, local and online play, the iPhone (no IPA built).
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 10 reports of 4 or 5 stars from 9 device models** (Adreno 825, Adreno 830, Xclipse 550, Adreno 650, Adreno 740, Adreno 750 and others), app 1.7.1 to 2.1.4. The longest run is of 22 minutes. The last 8: #1131, #1365, #3342, #5058, #5357, #5384, #5921, #7850.
+- **Problems: 10 reports**: 3 that it closed or got stuck, 6 that it is slow, 1 that it could not be prepared. 7 device models sent only problems.
 
 ## What it needs
 

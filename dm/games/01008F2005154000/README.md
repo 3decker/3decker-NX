@@ -1,10 +1,19 @@
 # South Park: The Fractured but Whole (`01008F2005154000`)
 
-> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+> **3decker-NX:** imported with the Polar profiles. **Players report it working in this app; we have not run it on a phone of ours**, and more of them report problems ([What players report](#what-players-report-3decker-nx)). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
 
 Snapshot v327680 (display version 1.05), SDK 3.5.1, Unreal Engine 4 with Havok and Wwise, on NVN. Ubisoft. Modules `main`, `subsdk0` (GLSLC, NVN's run-time shader compiler) and `sdk`; `rtld` is replaced by the host. The dump came from a plaintext NSP-Box NSP, which is a complete snapshot of v327680 rather than the base game alone.
 
 Status: plays on a phone (2026-11-22, Turnip, 1080x2400, about 30 fps, 579 draws a frame). No Mac was used; both bring-up fixes are in the profile and the shader library, not in `env.txt` or a side layer. The profile was started from the survey's provisional keys, with [`0100AE00096EA000`](../0100AE00096EA000/README.md) (Hyrule Warriors: Definitive Edition — SDK 3.5.1 and a GLSLC `subsdk0`) as the closest reference.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Xclipse 550), app 2.0.4. The longest run is of 15 minutes. #4488.
+- It runs, with 1 to 3 stars: 1 report.
+- **Problems: 3 reports**: 2 of wrong graphics, 1 that it is slow. 3 device models sent only problems.
 
 ## What it needs
 

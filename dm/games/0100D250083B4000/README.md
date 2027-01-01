@@ -1,8 +1,16 @@
 # Salt and Sanctuary (`0100D250083B4000`)
 
-> **3decker-NX:** profile from upstream PR igawa6/peanuts-native#3372, not yet tested in 3decker-NX (sin probar). The runs below are the PR author's, on Peanuts Native.
+> **3decker-NX:** profile from upstream PR igawa6/peanuts-native#3372. **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are the PR author's, on Peanuts Native.
 
 Update 1.0.3 (`v196608`) over the base game (`v0`). Nintendo SDK 4.5.0, Ska Studios' C# game on MonoGame (Microsoft.Xna.Framework over NVN), sound through the audio renderer. Modules `main` and `sdk`; `sdk` is the SDK 4.5.0 build of [Steven Universe: Save the Light](../010008C00B2F2000/README.md), [SteamWorld Heist: Ultimate Edition](../010016100A186000/README.md) and [DARK SOULS: REMASTERED](../01004AB00A260000/README.md). Brought up with no host change.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 740), app 1.8.4. The longest run is of 12 minutes. #2372.
+- No report of a problem.
 
 ## Status
 

@@ -1,6 +1,6 @@
 # High On Life (`0100C1101EE5A000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100C1101EE5A000) (b69bc8a6, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: the opening.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100C1101EE5A000) (b69bc8a6, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: the opening.
 >
 > - Only the update 1.0.5 (`v327680`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
@@ -8,6 +8,15 @@
 Update `v327680` (display version `1.0.5`). Unreal Engine 4 (`4.26 / 4.27` `FMallocBinned3`, project `Oregon`), Wwise, Bink 2, `NintendoSDK_movie`, Nintendo SDK 18.3.2, and NVN 55.15. The [profile](game.tsv) loads `main`, `subsdk0` (`NintendoSDK_movie`), and `sdk`.
 
 **Mac opening verified.** On 2026-12-25, the Mac development build (`Xcode 27.3` / `27C47`, Apple M4 Pro `Mac16,7`, macOS 27.3.1, `2560×1440` drawable with a `1920×1080` swapchain, `DM_WINDOW=1 DM_AUDIO=1 DM_METAL_HUD=1 DM_SHOW_FPS=1 DM_FPS_TARGET=60 DM_ALIAS_SIZE=0x118000000`) booted cleanly from a fresh save through the splash logos, Bink 2 intro videos, the *Buck Thunder II: Xenoslaughter* title screen and difficulty menu, and into live 3D first-person opening gameplay with the elevator doors opening onto the first corridor and HUD control prompts. The run logged zero `[RED]` diagnostics, zero crashes, persisted save files (`Slot0` and `Slot0_Swap`), and clean audio across `audren` (`audio #0`, 8 channels) and `OutputStream` (`audio #1`, 2 channels, 0 underruns across 18,000 callbacks on each). Resident memory settled at `3,886 MB` (`1,259 MB` GPU allocated) in opening gameplay. Later gameplay, combat, the base game alone (`v0`), final Mac app and iOS IPA builds, and iOS device runs remain unverified.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 2 reports of 4 or 5 stars from 2 device models** (Adreno 730, Adreno 830), app 2.0.3 to 2.0.5. The longest run is of 56 minutes. #4201, #6749.
+- It runs, with 1 to 3 stars: 1 report.
+- No report of a problem.
 
 ## Frame rate
 

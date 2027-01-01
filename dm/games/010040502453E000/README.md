@@ -1,12 +1,20 @@
 # Vampire Crawlers (`010040502453E000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010040502453E000) (b69bc8a6, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: the opening.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010040502453E000) (b69bc8a6, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: the opening.
 >
 > - Only the update 1.5.1 (`v262144`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 > - The alias region is 5.375 GiB here instead of 4.375 (`game.tsv` says why). It is address space, not memory.
 
 Switch update v1.5.1 (`v262144`) uses Unity 6000.0.62f1 IL2CPP with FMOD, Nintendo SDK 20.5.19 and NVN.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 3 reports of 4 or 5 stars from 1 device model** (Adreno 740), app 2.0.6 to 2.1.0. The longest run is of 30 minutes. #5695, #6695, #6802.
+- No report of a problem.
 
 ## What it needs
 

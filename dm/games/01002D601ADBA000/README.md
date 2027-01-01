@@ -1,12 +1,20 @@
 # RAIDOU Remastered: The Mystery of the Soulless Army (`01002D601ADBA000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/01002D601ADBA000) (1b201153, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: the opening, up to the training hall.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/01002D601ADBA000) (1b201153, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: the opening, up to the training hall.
 >
 > - Only the update 1.10 (`v262144`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 > - The alias region is 5.375 GiB here instead of 4.375 (`game.tsv` says why). It is address space, not memory.
 
 The [profile](game.tsv) registers Switch version `1.10` (base `v0` + update `v262144`; 9 DLC packages `01002D601ADBB001`–`009`). The game uses Unity 2022.3.47f1 IL2CPP, Nintendo SDK 18.3.2, NVN (`device API 55.15`), CRIWARE, and FMOD. `subsdk0` supplies `NintendoSDK_movie`, and both `subsdk0` and `sdk` share the exact build IDs of [Atelier Ryza: Ever Darkness & the Secret Hideout DX](../0100199023B2E000/README.md) and [DRAGON QUEST I & II HD-2D Remake](../0100D7C01F254000/README.md). The shared rewriter's SDK-wide function patches match the `sdk` AddressRegionManager node-area cut (`1 GB → 62 MB`) and 2 MiB large-region alignment automatically, and `main` needs no game-specific patches.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 3 reports of 4 or 5 stars from 1 device model** (Adreno 740), app 2.0.8 to 2.1.4. The longest run is of 122 minutes. #5965, #7004, #7811.
+- **Problems: 4 reports**: 3 of wrong graphics, 1 that it could not be prepared. All from device models where it also works.
 
 ## Address space and shaders
 

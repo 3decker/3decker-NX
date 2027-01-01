@@ -1,6 +1,6 @@
 # Atelier Resleriana: The Red Alchemist & the White Guardian (`01000F9020CD4000`)
 
-> **3decker-NX:** profile from [seedds/nxnative's open pull request #438](https://github.com/seedds/nxnative/pull/438) (2c57706e, by Tanner; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on an iPhone 18 Pro Max: about 20 minutes at 30 fps.
+> **3decker-NX:** profile from [seedds/nxnative's open pull request #438](https://github.com/seedds/nxnative/pull/438) (2c57706e, by Tanner; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on an iPhone 18 Pro Max: about 20 minutes at 30 fps.
 >
 > - Only the update 1.4b (`v524288`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
@@ -14,6 +14,14 @@
 > - `present_interval` left out: nothing is taken for 60 fps: the game keeps the console's frame rate.
 
 Update 1.4b (v524288) over the base game, SDK 19.3.5, Unity 2022.3.56f1 IL2CPP with FMOD on NVN. Modules `main`, `subsdk0` and `sdk`. Tested on iPhone 18 Pro Max (iPhone19,7), iOS 27.0.1: sustained gameplay through frame 29400 and at least 19m53s without allocation failures or crashes after the fixes below. Recent frame pacing was 30 fps. The Mac build is untested (the build machine was Intel). Initial validation used nxnative `15805ef`. A subsequent build based on upstream `659c69d` plus these fixes launched and passed approximately 15 minutes of user-reported gameplay without issues. Both builds used Xcode 26.3; the newer build used `--allow-other-metal` because Xcode 27.1 is incompatible with the build machine's macOS. The expected Xcode 27.1 configuration remains untested.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 2 reports of 4 or 5 stars from 2 device models** (Adreno 640, Adreno 725), app 2.0.3 to 2.1.0. The longest run is of 36 minutes. #4089, #6407.
+- No report of a problem.
 
 ## What it needs
 

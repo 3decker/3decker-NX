@@ -1,11 +1,19 @@
 # MARVEL vs. CAPCOM Fighting Collection: Arcade Classics (`010069301E220000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010069301E220000) (71efc191, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: a training match of Marvel vs. Capcom 2, 60 fps; the other six games were not tried.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010069301E220000) (71efc191, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: a training match of Marvel vs. Capcom 2, 60 fps; the other six games were not tried.
 >
 > - Only the update 1.0.4 (`v262144`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 
 Switch update 1.0.4 (`v262144`) over the base NSP. The game uses Capcom's MT Framework on NVN with Nintendo SDK 16.2.4. The shared host and rewriter load `main` and `sdk`. [Game profile](game.tsv)
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 5 reports of 4 or 5 stars from 4 device models** (Adreno 660, Adreno 650, Adreno 722, Adreno 830), app 2.0.3 to 2.1.3. The longest run is of 29 minutes. #3876, #4424, #5398, #5896, #7603.
+- **Problems: 3 reports**: 3 that it closed or got stuck. 2 device models sent only problems.
 
 ## Profile and shaders
 

@@ -1,6 +1,6 @@
 # Valkyria Chronicles 4 (`01005C600AC68000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/01005C600AC68000) (b4c6942d, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: what this page says below.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/01005C600AC68000) (b4c6942d, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: what this page says below.
 >
 > - Only the base game 1.0.0 (`v0`) is accepted, with no update.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
@@ -9,6 +9,14 @@
 > - `fps_target` left out: nothing is taken from the profile's 60 fps code, and without it the row has no use.
 
 The registered build is the Western Switch base game, 1.0.0 (`v0`). It uses Sega's Fenrir engine with CRIWARE, Nintendo SDK 4.5.0 and NVN. The host loads `main`, `subsdk0` (NintendoSDK_movie) and `sdk`.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 740), app 2.1.0. The longest run is of 4 minutes. #6563.
+- No report of a problem.
 
 ## What it needs
 

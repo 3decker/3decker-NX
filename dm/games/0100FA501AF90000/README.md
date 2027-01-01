@@ -1,11 +1,19 @@
 # Castlevania Dominus Collection (`0100FA501AF90000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100FA501AF90000) (b69bc8a6, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: the collection menu, the start of its games and Stage 1 of Haunted Castle Revisited.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100FA501AF90000) (b69bc8a6, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: the collection menu, the start of its games and Stage 1 of Haunted Castle Revisited.
 >
 > - Only the update 1.3.1 (`v196608`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 
 Switch update 1.3.1 (`v196608`) over the base NSP. M2's collection uses NVN and Nintendo SDK 17.5.4, including `NintendoSDK_movie`. [Game profile](game.tsv)
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 830), app 2.0.3. The longest run is of 2 minutes. #4746.
+- No report of a problem.
 
 ## Build and boot
 

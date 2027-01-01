@@ -1,10 +1,18 @@
 # The Planet of Lana
 
-> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #2578](https://github.com/igawa6/peanuts-native/pull/2578) (9419e64c, by ngilles; GPL-3.0-or-later), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: AYANEO Pocket FIT (Snapdragon G3 Gen 3): the first chapters in almost 2 hours with Turnip and 15 minutes with Qualcomm's driver, 60 fps.
+> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #2578](https://github.com/igawa6/peanuts-native/pull/2578) (9419e64c, by ngilles; GPL-3.0-or-later). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: AYANEO Pocket FIT (Snapdragon G3 Gen 3): the first chapters in almost 2 hours with Turnip and 15 minutes with Qualcomm's driver, 60 fps.
 >
 > - Only the update 1.2.3.0 (`v65536`) is accepted.
 
 The files are from a base + update dump of this title (`base/`, `updates/65536/`, each with `exefs/` and `romfs/`). The dump is not in the repository.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (), app 1.8.2. The longest run is of 13 minutes. #1096.
+- No report of a problem.
 
 ## Status
 

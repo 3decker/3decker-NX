@@ -1,8 +1,16 @@
 # SIGNALIS (`0100307018934000`)
 
-> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/0100307018934000) (3e1fa0f1, by marcinsz89; GPL-3.0-only), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: AYN Thor (Snapdragon 8 Gen 2), Turnip T31 and Qualcomm's driver: about 15 minutes, 30 fps.
+> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/0100307018934000) (3e1fa0f1, by marcinsz89; GPL-3.0-only). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: AYN Thor (Snapdragon 8 Gen 2), Turnip T31 and Qualcomm's driver: about 15 minutes, 30 fps.
 >
 > - Only the update 1.4 (`v262144`) is accepted.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 2 reports of 4 or 5 stars from 1 device model** (Adreno 740), app 1.9.5 to 2.0.8. The longest run is of 6 minutes. #4479, #6027.
+- No report of a problem.
 
 ## Status
 

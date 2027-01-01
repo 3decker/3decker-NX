@@ -1,6 +1,14 @@
 # Rune Factory 5 (`01002F7013224000`)
 
-> **3decker-NX:** profile from [nx2android](https://github.com/shirai91/nx2android) (its `nxnative/` folder, 0ea0c5c; by rospec14, MIT), not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+> **3decker-NX:** profile from [nx2android](https://github.com/shirai91/nx2android) (its `nxnative/` folder, 0ea0c5c; by rospec14, MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 850), app 2.0.4. The longest run is of 4 minutes. #4796.
+- **Problems: 1 report**: 1 that it closed or got stuck. 1 device model sent only problems.
 
 ## Status
 

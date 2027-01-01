@@ -1,11 +1,19 @@
 # Katana ZERO (`010029600D56A000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010029600D56A000) (b69bc8a6, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: what this page says below.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010029600D56A000) (b69bc8a6, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: what this page says below.
 >
 > - Only the update 1.0.5 (`v262144`) is accepted.
 > - It draws with OpenGL ES: the phone's own OpenGL driver runs it whatever Vulkan driver is chosen, and it has no save states yet.
 
 The [profile](game.tsv) registers Switch update **1.0.5** (`v262144`). The GameMaker runner reads `game.win`, uses Nintendo SDK **5.4.0** and creates an OpenGL ES 3.2 context through EGL. The host supplies EGL and OpenGL ES on Metal. The rewriter processes `main`, `subsdk1` (NintendoSDK_movie) and `sdk`.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 3 reports of 4 or 5 stars from 3 device models** (Adreno 722, Adreno 740, Adreno 825), app 2.0.5 to 2.1.3. The longest run is of 69 minutes. #4904, #6464, #7743.
+- **Problems: 1 report**: 1 that it could not be prepared. All from device models where it also works.
 
 ## Build and boot
 

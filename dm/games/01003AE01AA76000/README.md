@@ -1,6 +1,14 @@
 # Fate/Samurai Remnant (`01003AE01AA76000`)
 
-> **3decker-NX:** profile from [nx2android](https://github.com/shirai91/nx2android) (its `nxnative/` folder, c9745b1; by rospec14, MIT), not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+> **3decker-NX:** profile from [nx2android](https://github.com/shirai91/nx2android) (its `nxnative/` folder, c9745b1; by rospec14, MIT). **Players report it working in this app; we have not run it on a phone of ours**, and more of them report problems ([What players report](#what-players-report-3decker-nx)). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 2 reports of 4 or 5 stars from 2 device models** (Adreno 650, Adreno 830), app 2.0.4 to 2.0.5. The longest run is of 5 minutes. #4490, #6138.
+- **Problems: 3 reports**: 2 that it is slow, 1 that it could not be prepared. 3 device models sent only problems.
 
 ## Status
 

@@ -1,6 +1,6 @@
 # NARUTO SHIPPUDEN: Ultimate Ninja STORM 3 Full Burst (`01006BB00800A000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/01006BB00800A000) (db0c6fec, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: what this page says below.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/01006BB00800A000) (db0c6fec, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: what this page says below.
 >
 > - Only the update 1.0.1 (`v65536`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
@@ -9,6 +9,14 @@
 > - Added here (`recommend any`): the option above, on by default for this game.
 
 Switch update 1.0.1 (v65536), SDK 4.4.0, `main` build `1f3bde8d5e55742767b332bc9308074f`. CyberConnect2's engine renders through NVN and uses CRIWARE.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 660), app 2.1.0. The longest run is of 4 minutes. #7090.
+- No report of a problem.
 
 ## What it needs
 

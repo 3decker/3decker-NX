@@ -1,9 +1,18 @@
 # Metal Gear Solid: Master Collection Version
 
-> **3decker-NX:** profile from [NamelessSaint8's fork of shirai91/nx2android](https://github.com/shirai91/nx2android/tree/51cf5dd3/nxnative/dm/games/0100C1301A9C2000) (51cf5dd3, by NamelessSaint8; MIT), not yet tested in 3decker-NX (sin probar). The runs below are its author's: what this page says below.
+> **3decker-NX:** profile from [NamelessSaint8's fork of shirai91/nx2android](https://github.com/shirai91/nx2android/tree/51cf5dd3/nxnative/dm/games/0100C1301A9C2000) (51cf5dd3, by NamelessSaint8; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's: what this page says below.
 >
 > - Only the update 3.0.0 (`v458752`) is accepted.
 > - `DM_FRAME_RATE_MENU=game` left out: a frame rate choice in its menu.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 740), app 2.1.0. The longest run is of 13 minutes. #6323.
+- It runs, with 1 to 3 stars: 1 report.
+- No report of a problem.
 
 ## Android 3.0.0
 

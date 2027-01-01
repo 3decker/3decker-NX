@@ -12,7 +12,7 @@ Counted on 2027-01-01, all with update 1.04. **None of these runs is ours, and n
 
 - **#7775 (2.1.4, Adreno 735, Turnip T31v2), sent as a crash: it is stuck, not closed.** The player left a loading screen ("stopped by the user"). For the last 1,000 frames and more the game draws 3 things a frame at a steady 30 fps, reads nothing and plays no sound;
   its last missing file was asked for 128 s before. The author met a load that never ends too ([Open](#open)), but only with the 60 fps variant, which is not here. Cause not known: a thread list of a stuck run would show whether the movie thread waits, as in the author's.
-- **#8130 (2.1.5, Adreno 825, Turnip R4), slow: not for lack of power.** It holds 30 fps, the game's own rate, with the GPU busy 5 ms a frame. From frame 4,000 to 5,300 it draws the same 52 things with no sound, so it may be stuck as well. Asked.
+- **#8130 (2.1.5, Adreno 825, Turnip R4), slow: not for lack of power.** At the end of the log it holds 30 fps, the game's own rate, with the GPU busy 5 ms a frame; over the whole run the average is 26.8 (lowest 6, 4.9 s lost in stutters). From frame 4,000 to 5,300 it draws the same 52 things with no sound, so it may be stuck as well. Asked.
 - **#8065 (the log is of 2.1.4, Adreno 619, Mesa), closed after 36 minutes: cause not known, the log is cut.** It played matches, 17 to 22 fps at 0.75 of the resolution. The GPU is the limit, busy 40 to 45 ms a frame. Memory was steady (1,750 MiB).
   The replay also waits 19 to 28 ms a frame for one of its 8 command buffer slots: the game hands over 44 to 48 submissions a frame. `DM_VK_SUB_MERGE` (the game's option, off) joins them, so it is the first thing to try; `DM_VK_SUBMIT_SLOTS=24` is the other. Neither has run in this game.
 

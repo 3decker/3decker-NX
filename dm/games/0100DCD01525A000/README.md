@@ -1,6 +1,6 @@
 # Persona 3 Portable (`0100DCD01525A000`)
 
-> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/0100DCD01525A000) (c78f7286, by ydorb-design, Gh107; GPL-3.0-only), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: AYN Thor (Snapdragon 8 Gen 2): 12 minutes with Turnip and 10 with Qualcomm's driver, 60 fps.
+> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/0100DCD01525A000) (c78f7286, by ydorb-design, Gh107; GPL-3.0-only). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: AYN Thor (Snapdragon 8 Gen 2): 12 minutes with Turnip and 10 with Qualcomm's driver, 60 fps.
 >
 > - Only the update 1.0.2 (`v131072`) is accepted.
 
@@ -10,6 +10,14 @@ Update 1.0.2 (`v131072`), SDK 14.3.0. Atlus's own engine with CRI middleware
 (`2aef2cff…`) and `subsdk0` (`c781dd63…`, NintendoSDK_movie) are the same
 builds. Modules `main`, `subsdk0` and `sdk`. No rewriter cuts, patches or
 host rules.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 610), app 2.0.3. The longest run is of 5 minutes. #4266.
+- No report of a problem.
 
 ## Status
 

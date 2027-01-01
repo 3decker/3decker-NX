@@ -1,10 +1,19 @@
 <!-- PEANUTS: Android game support. -->
 
-> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #1010](https://github.com/igawa6/peanuts-native/pull/1010) (54700ba4, by codetz7; GPL-3.0-or-later), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: what this page says below.
+> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #1010](https://github.com/igawa6/peanuts-native/pull/1010) (54700ba4, by codetz7; GPL-3.0-or-later). **Players report it working in this app; we have not run it on a phone of ours**, and more of them report problems ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: what this page says below.
 >
 > - Only the update 1.0.3 (`v196608`) is accepted.
 
 # MY HERO ONE'S JUSTICE
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 2 reports of 4 or 5 stars from 2 device models** (Adreno 735, Mali-G615 MC6), app 2.0.4 to 2.1.1. The longest run is of 12 minutes. #4666, #6912.
+- It runs, with 1 to 3 stars: 7 reports.
+- **Problems: 9 reports**: 6 that it closed or got stuck, 3 that it is slow. 8 device models sent only problems.
 
 ## Status
 

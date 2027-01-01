@@ -1,12 +1,20 @@
 # Plants vs. Zombies: Replanted (`01008C50239BE000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/01008C50239BE000) (0dfd81e4, by seedds; MIT), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on a Mac. [iTriedGit's kit](https://github.com/davdxpx/peanuts-kits/pull/658) played the same version at 60 fps on an AYN Thor (Adreno 740, Turnip): menus, saves and about 15 minutes of levels up to 5-10.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/01008C50239BE000) (0dfd81e4, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on a Mac. [iTriedGit's kit](https://github.com/davdxpx/peanuts-kits/pull/658) played the same version at 60 fps on an AYN Thor (Adreno 740, Turnip): menus, saves and about 15 minutes of levels up to 5-10.
 >
 > - Only the update 1.5.1 (`v393216`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 > - The alias region is 5.375 GiB here instead of 4.375 (`game.tsv` says why). It is address space, not memory.
 
 Switch update 1.5.1 (`v393216`) over the base NSP uses Unity 6000.0.52f1 IL2CPP, FMOD and NVN 55.15 from Nintendo SDK 20.5.17. The [profile](game.tsv) loads `main`, `subsdk0` (NintendoSDK_movie) and `sdk`.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 7 reports of 4 or 5 stars from 5 device models** (Adreno 740, Xclipse 550, Adreno 650, Adreno 810, Mali-G615 MC2), app 1.8.2 to 2.1.0. The longest run is of 18 minutes. #1148, #1359, #1489, #3053, #3521, #4829, #7287.
+- No report of a problem.
 
 ## Build and boot
 

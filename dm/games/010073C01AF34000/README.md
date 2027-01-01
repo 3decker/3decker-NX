@@ -1,11 +1,20 @@
 # LEGO Horizon Adventures (`010073C01AF34000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010073C01AF34000) (b69bc8a6, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: the Mother's Heart prologue, 60 fps.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010073C01AF34000) (b69bc8a6, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: the Mother's Heart prologue, 60 fps.
 >
 > - Only the update 1.4.0 (`v262144`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 
 Update 1.4.0 (`v262144`) over the base game (`v0`), with two licence-only add-on contents (`010073C01AF35001`, `010073C01AF35002`), SDK 16.2.0. Guerrilla / Studio Gobo's Unreal Engine 5 (`Glow`, IoStore, Oodle, Wwise, Bink 2) on NVN. Modules `main`, `subsdk0` (`NintendoSDK_movie`), and `sdk`. Plays on the Mac at 60 fps: PlayStation Studios / Studio Gobo intro logos and Bink 2 movie, initial data-collection prompt, title screen, Save Menu, Difficulty Mode selection, save creation, 3D opening cinematic, and playable 3D prologue in Mother's Heart (movement, camera follow, HUD, objective marker). iOS is untested.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 14 reports of 4 or 5 stars from 9 device models** (Adreno 735, Adreno 830, Adreno 740, Adreno 650, Adreno 825), app 1.9.3 to 2.1.4. The longest run is of 75 minutes. The last 8: #6233, #6691, #7045, #7084, #7533, #7915, #7997, #8081.
+- It runs, with 1 to 3 stars: 1 report.
+- **Problems: 4 reports**: 1 that it closed or got stuck, 3 of wrong graphics. 3 device models sent only problems.
 
 ## What it needs
 

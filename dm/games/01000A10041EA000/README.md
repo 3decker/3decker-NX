@@ -1,6 +1,6 @@
 # The Elder Scrolls V: Skyrim (`01000A10041EA000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/01000A10041EA000) (db0c6fec, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: what this page says below.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/01000A10041EA000) (db0c6fec, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: what this page says below.
 >
 > - Only the update 1.1.404.0 (`v393216`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
@@ -8,6 +8,14 @@
 > - `fps_target` left out: nothing is taken from the profile's 60 fps code, and without it the row has no use.
 
 Update 1.1.404.0 (`v393216`) over the base game. Bethesda's Creation Engine uses Havok, Bink movies and NVN on SDK 14.3.0. The modules are `main` and `sdk`. The merged RomFS is 12.4 GiB and contains 89 BSA archives, game and add-on data, and the Bink startup movie.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 2 reports of 4 or 5 stars from 2 device models** (Adreno 619, Adreno 740), app 1.9.5 to 2.1.1. The longest run is of 7 minutes. #3263, #6971.
+- No report of a problem.
 
 ## What it needs
 

@@ -1,10 +1,18 @@
 # HOT WHEELS UNLEASHED 2 - Turbocharged (`01001BE01908C000`)
 
-> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/01001BE01908C000) (df4a9b4c, by nicodmus0024-rgb; GPL-3.0-only), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: Android, Turnip and Qualcomm's driver: 60 and 30 fps caps, no crashes.
+> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/01001BE01908C000) (df4a9b4c, by nicodmus0024-rgb; GPL-3.0-only). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: Android, Turnip and Qualcomm's driver: 60 and 30 fps caps, no crashes.
 >
 > - Only the update 1.0.9 (`v589824`) is accepted.
 
 Update `1.0.9` (`v589824`) over the base game (`v0`), tested with 6 DLC unlock packs (`01001BE01908D001`–`01001BE01908D006`), SDK `15.3.0`, NVN. Milestone S.r.l., Unreal Engine `4.27.2` (`FMallocBinned2`, PhysX `3.4.0`), Wwise audio, `subsdk0` (`NintendoSDK_movie`) and `sdk`. `nro/EOSSDK-Switch-Shipping.nro` (Epic Online Services) stays offline.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 2 reports of 4 or 5 stars from 2 device models** (Adreno 830), app 2.0.8 to 2.1.4. The longest run is of 9 minutes. #5817, #7810.
+- **Problems: 1 report**: 1 that it is slow. 1 device model sent only problems.
 
 ## Status
 

@@ -1,6 +1,14 @@
 # Bayonetta Origins: Cereza and the Lost Demon
 
-> **3decker-NX:** profile from upstream PR igawa6/peanuts-native#3571, not yet tested in 3decker-NX (sin probar). The runs below are the PR author's, on Peanuts Native.
+> **3decker-NX:** profile from upstream PR igawa6/peanuts-native#3571. **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are the PR author's, on Peanuts Native.
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 4 reports of 4 or 5 stars from 3 device models** (Adreno 740, Adreno 710), app 1.6.0 to 2.1.5. The longest run is of 20 minutes. #195, #441, #7451, #8094.
+- **Problems: 1 report**: 1 of wrong graphics. All from device models where it also works.
+
 <!-- games table row: sdk=13.3.2 | engine=PlatinumGames -->
 
 ## Status

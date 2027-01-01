@@ -1,6 +1,6 @@
 # Biomutant
 
-> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #1610](https://github.com/igawa6/peanuts-native/pull/1610) (92c02a2d, by stiben7; GPL-3.0-or-later), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: AYN Odin 2 Portal (Snapdragon 8 Gen 2), Turnip T30: 60 fps; the one measured run ends at the first screen, the brightness setting.
+> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #1610](https://github.com/igawa6/peanuts-native/pull/1610) (92c02a2d, by stiben7; GPL-3.0-or-later). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: AYN Odin 2 Portal (Snapdragon 8 Gen 2), Turnip T30: 60 fps; the one measured run ends at the first screen, the brightness setting.
 >
 > - Only the update 1.0.2 (`v131072`) is accepted.
 > - Its author calls this build the base game, `v0`. Its `main` build ID is the update's in two public lists (switch-cheats-db: `v131072`; FPSLocker-Warehouse: v2, 1.0.2), and the author's RomFS
@@ -9,6 +9,15 @@
 > - It has only been run with a Turnip driver, and the one measured run ends at the brightness screen.
 
 Update 1.0.2 (`v131072`; the author wrote `v0`), SDK 15.3.0. **Unreal Engine 4.26** on **NVN**, with a movie player in `subsdk0` (`NintendoSDK_movie`). Modules `main`, `subsdk0` and `sdk`. The RomFS is 162 files, 5.6 GB: two paks (`Biomutant-Switch.pak` and the update's `Biomutant-Switch_0_P.pak`, pak version 11, the index not encrypted) and 151 `.mp4` movies.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 14 reports of 4 or 5 stars from 13 device models** (Adreno 650, Adreno 750, Adreno 642L, Adreno 710, Adreno 740, Adreno 825 and others), app 1.8.2 to 2.1.5. The longest run is of 64 minutes. The last 8: #3731, #5531, #5938, #5967, #6503, #6715, #7858, #8093.
+- It runs, with 1 to 3 stars: 4 reports.
+- **Problems: 17 reports**: 12 that it closed or got stuck, 4 that it is slow, 1 that it could not be prepared. 7 device models sent only problems.
 
 ## Status
 

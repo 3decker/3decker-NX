@@ -1,6 +1,14 @@
 # Phoenix Wright: Ace Attorney Trilogy (`0100CB000A142000`)
 
-> **3decker-NX:** profile from [nx2android](https://github.com/shirai91/nx2android) (its `nxnative/` folder, e45448c; by ElHereward, MIT), not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+> **3decker-NX:** profile from [nx2android](https://github.com/shirai91/nx2android) (its `nxnative/` folder, e45448c; by ElHereward, MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 7 reports of 4 or 5 stars from 1 device model** (Adreno 750), app 2.0.4 to 2.0.8. The longest run is of 90 minutes. #4808, #4858, #5153, #5269, #5557, #5810, #5926.
+- No report of a problem.
 
 ## Status
 

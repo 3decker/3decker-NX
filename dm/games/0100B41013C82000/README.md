@@ -1,10 +1,18 @@
 # Cruis'n Blast (`0100B41013C82000`)
 
-> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/0100B41013C82000) (a5bcdf30, by marcinsz89; GPL-3.0-only), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: AYN Thor Max, PurpleVK: about 11 minutes at 60 fps.
+> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/0100B41013C82000) (a5bcdf30, by marcinsz89; GPL-3.0-only). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: AYN Thor Max, PurpleVK: about 11 minutes at 60 fps.
 >
 > - Only the update 1.07 (`v131072`) is accepted.
 
 Switch update `1.07` (`v131072`) uses **Unity 2019.4.18f1** (IL2CPP), Nintendo SDK 10.4.1, **NVN**, and FMOD. The profile loads `main`, `subsdk0` (`NintendoSDK_movie`), and `sdk`.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 740), app 2.0.4. The longest run is of 3 minutes. #4397.
+- No report of a problem.
 
 ## Status
 

@@ -1,6 +1,6 @@
 # Mario Strikers: Battle League (`010019401051C000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010019401051C000) (d9ae7471, by seedds, Diego; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: a Quick Battle at Lava Castle up to its first goal, 60 fps; menus at 30 fps.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010019401051C000) (d9ae7471, by seedds, Diego; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: a Quick Battle at Lava Castle up to its first goal, 60 fps; menus at 30 fps.
 >
 > - Only the update 1.3.2 (`v393216`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
@@ -9,6 +9,15 @@
 > - [`patches.tsv`](patches.tsv) has one cut of Diego's own profile of the game (nxnative pull request #459) for a close on the way into some menus, which the notes below still call open.
 
 Update 1.3.2 (`v393216`) over the base game. Next Level Games' engine uses SDK 13.3.0 (NVN 55.15), NintendoWare UI and fonts, Havok and Wwise. The host loads `main`, `subsdk0` (NintendoSDK_movie) and `sdk`.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 32 reports of 4 or 5 stars from 23 device models** (Adreno 730, Adreno 740, Adreno 830, Adreno 735, Adreno 750, Adreno 840 and others), app 1.8.3 to 2.1.4. The longest run is of 70 minutes. The last 8: #5344, #5411, #5414, #5423, #6535, #7083, #7419, #7761.
+- It runs, with 1 to 3 stars: 1 report.
+- **Problems: 7 reports**: 3 that it closed or got stuck, 2 of wrong graphics, 1 that it is slow, 1 that it could not be prepared. 4 device models sent only problems.
 
 ## What it needs
 

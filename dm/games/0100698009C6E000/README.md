@@ -1,8 +1,16 @@
 # Blasphemous (`0100698009C6E000`)
 
-> **3decker-NX:** not yet tested in 3decker-NX (sin probar): the runs described below are from a Mac or another app, not from an Android phone with this app.
+> **3decker-NX:** **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)): the runs described below are from a Mac or another app, not from an Android phone with this app.
 
 Update 1.0.8 (v524288) over the base game, SDK 8.3.1, Unity 2017.4.28f1 IL2CPP with FMOD on NVN. Modules `main`, `subsdk0` (NintendoSDK_movie) and `sdk`. Plays on the Mac: title, patch notes, new game, opening H.264 cinematic, awakening, healing, movement, jumping and a sword swing in the first room. Gameplay testing deliberately stops there. iPhone/iPad validation remains open.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 6 reports of 4 or 5 stars from 5 device models** (Adreno 732, Adreno 740, Adreno 22), app 1.7.1 to 2.0.6. The longest run is of 14 minutes. #556, #588, #2920, #3842, #5353, #5536.
+- No report of a problem.
 
 ## What it needs
 

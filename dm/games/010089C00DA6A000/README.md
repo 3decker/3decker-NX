@@ -1,6 +1,6 @@
 # ONE PIECE: Pirate Warriors 4 (`010089C00DA6A000`)
 
-> **3decker-NX:** profile from [cxx1212's fork of seedds/nxnative](https://github.com/seedds/nxnative/tree/d8c85cf3/dm/games/010089C00DA6A000) (d8c85cf3, by cxx1212; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on an iPhone 15 Pro: battles play and saves persist.
+> **3decker-NX:** profile from [cxx1212's fork of seedds/nxnative](https://github.com/seedds/nxnative/tree/d8c85cf3/dm/games/010089C00DA6A000) (d8c85cf3, by cxx1212; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on an iPhone 15 Pro: battles play and saves persist.
 >
 > - Only the update 1.8.7 (`v1179648`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
@@ -8,9 +8,17 @@
 > - Left out, as settings of its author's iPhone app, whose picture is drawn by other code: `render_base`, `render_scale`, `dyn_scale`, `framegen`, `loading60`, `mip_min_lod`, `present_upscale`, `pv_mesh`, `fps_target`, `fps_hold`, `op_mode`, `nvn_cut`, `tex_mip_skip`.
 > - Added here (`mali_copy_join on`): Mali with the system driver: as in the other release here (01008FE00E2F6000), the same engine and version.
 > - The sections on frame rate, cheats and running below speak of its author's iPhone build, not of this app. `tex_flush_upload` and `vconv_range` are not in the profile its author publishes; the other release here plays without them.
-> - This is the Asian release. Its author played it on an iPhone; nobody has tried it on Android, where the other release we have does play.
+> - This is the Asian release. Its author played it on an iPhone.
 
 Base game plus update 1.8.7 (`v1179648`) and 25 DLC, SDK 8.3.2. Koei Tecmo's KTGL on NVN. Modules `main`, `subsdk0` (NintendoSDK_movie) and `sdk`; `sdk` and `subsdk0` are the same builds Persona 5 Strikers ships. Two DLC (12 and 37) carry music data; the other 23 are license stubs.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 740), app 2.1.4. The longest run is of 11 minutes. #8015.
+- No report of a problem.
 
 ## Status
 

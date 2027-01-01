@@ -1,12 +1,20 @@
 # Roguebook (`0100A4B012D72000`)
 
-> **3decker-NX:** profile from [davdxpx/peanuts-kits's open pull request #638](https://github.com/davdxpx/peanuts-kits/pull/638) (9cf92abd, by marcinsz89; GPL-3.0-only), not yet tested in 3decker-NX (sin probar). The runs below are its author's: AYN Thor Max (Adreno 740), Turnip, in a Devnuts 0.1-bringup build: about 12 minutes, 60 fps.
+> **3decker-NX:** profile from [davdxpx/peanuts-kits's open pull request #638](https://github.com/davdxpx/peanuts-kits/pull/638) (9cf92abd, by marcinsz89; GPL-3.0-only). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's: AYN Thor Max (Adreno 740), Turnip, in a Devnuts 0.1-bringup build: about 12 minutes, 60 fps.
 >
 > - Only the update 1.2.0 (`v131072`) is accepted.
 
 - **Engine:** Unity 2020.3.17f1 (IL2CPP) + FMOD on NVN, Nintendo SDK 12.3.9 (`main`, `subsdk0` `NintendoSDK_movie`, `sdk`)
 - **Supported build:** `1.2.0` (`v131072`, `main=936ac45ef07b7085b94af256171d0c22`, `subsdk0=be1ee79a9968a35a6b63fc8f1036a6d4`, `sdk=e8cdceb1e77a8465fe20f21928e8d296`)
 - **Shaders:** 11,642 shaders (14,006 modules, 5,774 variation pairs, 82 RomFS shader files)
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 740), app 2.1.3. The longest run is of 3 minutes. #7619.
+- No report of a problem.
 
 ## Profile Notes
 

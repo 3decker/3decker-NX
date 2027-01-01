@@ -1,12 +1,20 @@
 # Atari 50: The Anniversary Celebration (`010099801870E000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010099801870E000) (6a9292e2, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: what this page says below.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010099801870E000) (6a9292e2, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: what this page says below.
 >
 > - Only the update 1.0.11 (`v720896`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 > - It makes shaders when it starts: Prepare opens it once by itself to finish.
 
 The [profile](game.tsv) registers Switch update 1.0.11 (`v720896`). Digital Eclipse's Bakesale Engine draws with NVN from Nintendo SDK 20.5.14. The standard rewriter processes `main`, the GLSLC compiler in `subsdk1`, `sdk` and the 17 emulator modules registered by the RomFS NRR.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 740), app 2.1.4. The longest run is of 4 minutes. #7961.
+- No report of a problem.
 
 ## Build and boot
 

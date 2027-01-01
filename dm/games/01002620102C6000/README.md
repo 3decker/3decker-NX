@@ -1,6 +1,6 @@
 # BioShock 2 Remastered (`01002620102C6000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/01002620102C6000) (b69bc8a6, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: the legal pages of a new save and the game past them, 30 fps.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/01002620102C6000) (b69bc8a6, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: the legal pages of a new save and the game past them, 30 fps.
 >
 > - Only the update 1.0.2 (`v65536`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
@@ -15,6 +15,14 @@ in two caches of its own.
 own 30 fps with no `[RED]` line and no shader-map miss in headless runs. It was also played in a Mac window: the game
 loads, plays, and the first level is walked through. The current profile targets [60 fps](#frame-rate). The memory split
 is the survey's, not measured against hardware ([What is open](#what-is-open)). Nothing here was run on an iPhone.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 722), app 2.0.8. The longest run is of 4 minutes. #5960.
+- No report of a problem.
 
 ## What it needs
 

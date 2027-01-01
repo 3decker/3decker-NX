@@ -1,12 +1,20 @@
 # Star Overdrive — Android bring-up
 
-> **3decker-NX:** profile from [Ravi9733's fork of igawa6/peanuts-native](https://github.com/igawa6/peanuts-native/tree/1ea461fb/dm/games/010047E01EA24000) (1ea461fb, by Ravi9733; GPL-3.0-or-later), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: what this page says below.
+> **3decker-NX:** profile from [Ravi9733's fork of igawa6/peanuts-native](https://github.com/igawa6/peanuts-native/tree/1ea461fb/dm/games/010047E01EA24000) (1ea461fb, by Ravi9733; GPL-3.0-or-later). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: what this page says below.
 >
 > - Only the base game base (`v0`) is accepted, with no update.
 
 Base title ID: `010047E01EA24000`
 Update title ID: `010047E01EA24800`
 User-reported update version: `v1.0.7` (`458752`)
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 3 reports of 4 or 5 stars from 2 device models** (Adreno 740, Adreno 750), app 2.0.6 to 2.1.2. The longest run is of 35 minutes. #5646, #7157, #7173.
+- No report of a problem.
 
 ## Status
 

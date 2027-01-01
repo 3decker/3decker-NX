@@ -1,8 +1,16 @@
 # Iron Meat (`0100367012A7E000`)
 
-> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/0100367012A7E000) (1cd10b52, by marcinsz89; GPL-3.0-only), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: AYN Thor Max, Turnip.
+> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/0100367012A7E000) (1cd10b52, by marcinsz89; GPL-3.0-only). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: AYN Thor Max, Turnip.
 >
 > - Only the update 1.1.0 (`v327680`) is accepted.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 740), app 2.0.5. The longest run is of 6 minutes. #5261.
+- No report of a problem.
 
 ## Status
 Build kit for update `1.1.0` (`v327680`); device test report recorded in `tests.toml`.

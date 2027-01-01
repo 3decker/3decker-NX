@@ -1,14 +1,22 @@
 # Shovel Knight Dig (`0100B62017E68000`)
 
-> **3decker-NX, 2026-12-31:** the Switch's own 64 GB alias region (`address_space 39`) and no `stdalloc_cap`, from [peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/0100B62017E68000) 1.0.1 (Shimirus, GPL-3.0-only), not run in this app. On an AYN Thor the 4.375 GiB region was filled up to +4.26 GB in 11 minutes, so a long session could run out of it. It is address space, not memory. What **Memory** below says about the cap is how the Mac runs were made.
+> **3decker-NX, 2026-12-31:** the Switch's own 64 GB alias region (`address_space 39`) and no `stdalloc_cap`, from [peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/0100B62017E68000) 1.0.1 (Shimirus, GPL-3.0-only), not run by us. On an AYN Thor the 4.375 GiB region was filled up to +4.26 GB in 11 minutes, so a long session could run out of it. It is address space, not memory. What **Memory** below says about the cap is how the Mac runs were made.
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100B62017E68000) (b69bc8a6, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: the campfire introduction and the opening scene.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100B62017E68000) (b69bc8a6, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: the campfire introduction and the opening scene.
 >
 > - Only the update 2.0.3 (`v458752`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 > - The alias region is 5.375 GiB here instead of 4.375 (`game.tsv` says why). It is address space, not memory.
 
 The [game profile](game.tsv) registers Switch update 2.0.3 (`v458752`) over the base package. It uses Unity 2021.3.4f1 IL2CPP and FMOD on NVN 55.15 with Nintendo SDK 14.3.0. The shared host and rewriter load `main`, `subsdk0` (NintendoSDK_movie) and `sdk`.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 2 reports of 4 or 5 stars from 1 device model** (Adreno 740), app 2.1.0 to 2.1.1. The longest run is of 9 minutes. #6370, #6888.
+- No report of a problem.
 
 ## Profile and shaders
 

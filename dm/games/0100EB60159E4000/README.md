@@ -1,12 +1,21 @@
 # Aeterna Noctis (`0100EB60159E4000`)
 
-> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #1017](https://github.com/igawa6/peanuts-native/pull/1017) (4e912d0e, by steinpdh; GPL-3.0-or-later), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: what this page says below.
+> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #1017](https://github.com/igawa6/peanuts-native/pull/1017) (4e912d0e, by steinpdh; GPL-3.0-or-later). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: what this page says below.
 >
 > - Only the update 3.2.000 (`v458752`) is accepted.
 
 <!-- PEANUTS: a Peanuts Native profile and note (Banana Native has none for this title). Provisional: not on the release list. -->
 
 Update 3.2.000 (v458752) over the base game, SDK 15.3.2. Unity 2022.2.5f1 IL2CPP on NVN, with FMOD. Modules `main`, `subsdk0` (NintendoSDK_movie) and `sdk`; the `sdk` and `subsdk0` builds are Blasphemous 2's ([its note](../010040801A4C8000/README.md)), so the SDK-wide patches that apply there apply here. The profile is the provisional one from `scripts/build_ipa_from_nsp.py`, except for its memory layout and frame rate rows.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 2 reports of 4 or 5 stars from 1 device model** (Adreno 740), app 2.0.3. The longest run is of 9 minutes. #3939, #4132.
+- It runs, with 1 to 3 stars: 1 report.
+- **Problems: 1 report**: 1 that it closed or got stuck. 1 device model sent only problems.
 
 ## Status
 

@@ -1,12 +1,20 @@
 # A Short Hike (`01004890117B2000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/01004890117B2000) (b69bc8a6, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: a fresh game to the cabin.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/01004890117B2000) (b69bc8a6, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: a fresh game to the cabin.
 >
 > - Only the update 1.9.21.1 (`v524288`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 > - The alias region is 5.375 GiB here instead of 4.375 (`game.tsv` says why). It is address space, not memory.
 
 The [profile](game.tsv) registers Switch update 1.9.21.1 (`v524288`) over the base NSP. It uses Unity 2019.4.29f1 IL2CPP, FMOD, Nintendo SDK 12.3.9 and NVN 55.15. `subsdk0` is NintendoSDK_movie. The shared rewriter matches the SDK's address-region node area and large-region alignment rules. [The SDK's address-region node area](../../../peanuts-docs/reference/memory.md#the-sdks-address-region-node-area)
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 2 reports of 4 or 5 stars from 2 device models** (Adreno 619, Adreno 740), app 2.0.3 to 2.0.4. The longest run is of 77 minutes. #4283, #4472.
+- No report of a problem.
 
 ## Memory and shaders
 

@@ -1,11 +1,19 @@
 # Darksiders III (`0100F8F014190000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100F8F014190000) (85c916c3, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: Fury in Haven, the opening area, 60 fps.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100F8F014190000) (85c916c3, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: Fury in Haven, the opening area, 60 fps.
 >
 > - Only the update 1.0.1 (`v65536`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 
 Update 1.0.1 (`v65536`) over the base game (`v0`), SDK 11.4.0. Gunfire Games' Unreal Engine 4 (PhysX, Oodle, `nn::audio` AudioRenderer, Hydra5 NRO) on NVN. Modules `main`, `subsdk0` (`NintendoSDK_movie`), `sdk`, and runtime NRO `nro/hydra5-NX64.nro`. Plays on the Mac at 60 fps: THQ Nordic intro logo, animated title screen, New Game / Continue / Difficulty / Nightmare Mode menus, 1080p opening lore movie (`Darksiders_Intro.mp4`), 3D Charred Council and Haven arrival cutscenes, and active playable control of Fury in Haven (running, camera rotation, barbed whip combat, jumping, tutorial HUD). iOS is untested.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 735), app 2.1.0. The longest run is of 4 minutes. #6132.
+- **Problems: 5 reports**: 4 that it closed or got stuck, 1 that it is slow. 1 device model sent only problems.
 
 ## What it needs
 

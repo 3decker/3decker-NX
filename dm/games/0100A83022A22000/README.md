@@ -1,12 +1,20 @@
 # Absolum (`0100A83022A22000`)
 
-> **3decker-NX:** not yet tested in 3decker-NX (sin probar): the runs described below are from a Mac or another app, not from an Android phone with this app.
+> **3decker-NX:** **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)): the runs described below are from a Mac or another app, not from an Android phone with this app.
 
-> **3decker-NX, 2027-01-01:** also takes 1.23 (`v720896`), its build from [davdxpx/peanuts-kits #123](https://github.com/davdxpx/peanuts-kits/pull/123) (3a314918, aldotms89; GPL-3.0-only). Its author played it on an AYN Thor with Turnip and another app: the logo, the intro and into the first level, 59 fps; no fights, and no save loaded again. Not run in this app. Its movie module sits in `subsdk0`, where 1.1.2 has NVIDIA's Vulkan driver ([`build_modules`](../README.md)). On the phone its shader tables are made from the player's own game ([`shader_versions`](../README.md)), which also has 126 shaders of `shaders.ounce.bin`, by its author's guess the Switch 2 build's: whether Prepare takes them without a word is open. A game prepared from 1.1.1 or 1.1.2 stays as it is, with nothing to prepare again.
+> **3decker-NX, 2027-01-01:** also takes 1.23 (`v720896`), its build from [davdxpx/peanuts-kits #123](https://github.com/davdxpx/peanuts-kits/pull/123) (3a314918, aldotms89; GPL-3.0-only). Its author played it on an AYN Thor with Turnip and another app: the logo, the intro and into the first level, 59 fps; no fights, and no save loaded again. Not run by us. Its movie module sits in `subsdk0`, where 1.1.2 has NVIDIA's Vulkan driver ([`build_modules`](../README.md)). On the phone its shader tables are made from the player's own game ([`shader_versions`](../README.md)), which also has 126 shaders of `shaders.ounce.bin`, by its author's guess the Switch 2 build's: whether Prepare takes them without a word is open. A game prepared from 1.1.1 or 1.1.2 stays as it is, with nothing to prepare again.
 
 Update 1.1.2 (v458752) over the base game (v0), SDK 18.3.2. FNA (XNA 4 reimplemented in C#) compiled with .NET NativeAOT (NativeAOT-NX; its own GC, regions enabled), SDL3, FNA3D's NVN driver (`FNA3D_Driver_NVN.cpp`), Wwise. Modules `main`, `subsdk2` (the movie module, for FNA3D's video player: H.264 logos) and `sdk`; NVIDIA's Vulkan and OpenGL drivers (`subsdk0`, `subsdk1`) are not loaded. Epic Online Services comes as an NRO the host does not load; the game plays offline without it. Playable on an iPhone.
 
 Status: brought up on 1.1.2 on the Mac: the logo movie, the licence agreement, the main menu, the campfire character select, the `WOF_Intro` intro movie and into the first level (the story's intro blurbs past, no error to frame 17,400 of a 300 s scripted route), at 60 fps with real sound and saves; about 2.5 GB resident (2531 MB at frame 14,700).
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 750), app 2.1.4. The longest run is of 15 minutes. #7727.
+- No report of a problem.
 
 ## What it needs
 

@@ -1,11 +1,19 @@
 # Borderlands 2 (`010096F00FF22000`)
 
-> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #3480](https://github.com/igawa6/peanuts-native/pull/3480) (d078e75b, by Sirojepa; GPL-3.0-or-later), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: Retroid Pocket 5, Turnip: the opening at 30 fps.
+> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #3480](https://github.com/igawa6/peanuts-native/pull/3480) (d078e75b, by Sirojepa; GPL-3.0-or-later). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: Retroid Pocket 5, Turnip: the opening at 30 fps.
 >
 > - Only the update 1.0.0 (`v9895936`) is accepted.
 > - Use a Turnip driver: with the system one its author saw a black screen.
 
 Game of the Year Edition `v983036` (`1.0.2`). SDK 9.3.0. Unreal Engine 3 with NVN graphics and Oodle-compressed `.xxx` packages.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 2 reports of 4 or 5 stars from 1 device model** (Adreno 740), app 1.9.1 to 2.0.3. The longest run is of 18 minutes. #2953, #4091.
+- No report of a problem.
 
 ## Status
 

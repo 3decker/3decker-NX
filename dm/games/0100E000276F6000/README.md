@@ -1,6 +1,6 @@
 # The Wolf Among Us Remastered (`0100E000276F6000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100E000276F6000) (05bdd9ef, by seedds; MIT), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on a Mac: the opening of Episode 1, 60 fps; version 1.0.0 also ran for 26 minutes on an AYN Thor Max (Snapdragon 8 Gen 2) with Turnip, in Peanuts Native.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100E000276F6000) (05bdd9ef, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on a Mac: the opening of Episode 1, 60 fps; version 1.0.0 also ran for 26 minutes on an AYN Thor Max (Snapdragon 8 Gen 2) with Turnip, in Peanuts Native.
 >
 > - The update 1.0.1 (`v65536`) and the base version 1.0.0 are accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
@@ -8,6 +8,14 @@
 > - Added here (`mem_used 0x4a00000`): the modules take 70 MiB, more than the default 64: the game stopped at its start on a phone (the same kit).
 
 Nintendo Switch update 1.0.1 (`v65536`) uses Telltale Tool, Nintendo SDK 22.2.5, NVN and FMOD. The host loads `main`, the Nintendo movie module (`subsdk0`) and `sdk`. The standard 4 GiB layout fits the 3.14 GiB heap request in its 3.25 GiB heap region. The game selects NVN depth near = 0 and a one-tick present interval.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 740), app 2.0.8. The longest run is of 34 minutes. #5964.
+- No report of a problem.
 
 ## Mac validation
 

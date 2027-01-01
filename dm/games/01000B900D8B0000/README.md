@@ -1,11 +1,19 @@
 # Cadence of Hyrule: Crypt of the NecroDancer featuring The Legend of Zelda (`01000B900D8B0000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/01000B900D8B0000) (db0c6fec, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: the opening, up to the first dialogue, 60 fps.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/01000B900D8B0000) (db0c6fec, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: the opening, up to the first dialogue, 60 fps.
 >
 > - Only the update 1.5.0 (`v458752`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 
 Switch update 1.5.0 (`v458752`) over the base NSP, with Nintendo SDK 6.5.0, NVN and FMOD. The [profile](game.tsv) loads `main`, `subsdk0` (NintendoSDK_movie), `subsdk1` (GLSLC) and `sdk` through the shared rewriter and host.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 5 reports of 4 or 5 stars from 2 device models** (Adreno 740, Adreno 830), app 1.8.3 to 2.0.6. The longest run is of 10 minutes. #1434, #1436, #1789, #4809, #5375.
+- **Problems: 1 report**: 1 that it closed or got stuck. All from device models where it also works.
 
 ## Profile and shaders
 

@@ -1,8 +1,16 @@
 # Planet of Lana II (`010015401F89E000`)
 
-> **3decker-NX:** profile from upstream PR igawa6/peanuts-native#3403, not yet tested in 3decker-NX (sin probar). The runs below are the PR author's, on Peanuts Native.
+> **3decker-NX:** profile from upstream PR igawa6/peanuts-native#3403. **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are the PR author's, on Peanuts Native.
 
 Update 1.0.3 (v196608, `010015401F89E800`) over the base game (`010015401F89E000`), SDK 20.5.28, Wishfully's Unity 6000.0.61f1 (IL2CPP) with FMOD, on NVN. The NSP's control data names it "Planet of Lana 2". Modules `main`, `subsdk0` (NintendoSDK_movie) and `sdk`.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (), app 1.8.1. The longest run is of 2 minutes. #1011.
+- No report of a problem.
 
 ## Status
 

@@ -1,12 +1,20 @@
 # Ni no Kuni: Wrath of the White Witch Remastered (`0100E5600D446000`)
 
-> **3decker-NX:** profile from [davdxpx/peanuts-kits's open pull request #205](https://github.com/davdxpx/peanuts-kits/pull/205) (6919f4da, by murizada1; GPL-3.0-only), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: Retroid Pocket G2 (Adreno 735), Turnip 27.0.0-R2: from a new game to Motorville and the open world map, with saving and loading, 30 fps.
+> **3decker-NX:** profile from [davdxpx/peanuts-kits's open pull request #205](https://github.com/davdxpx/peanuts-kits/pull/205) (6919f4da, by murizada1; GPL-3.0-only). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: Retroid Pocket G2 (Adreno 735), Turnip 27.0.0-R2: from a new game to Motorville and the open world map, with saving and loading, 30 fps.
 >
 > - Only the update 1.0.2 (`v131072`) is accepted.
 > - Its agreement and its save list are pages of the game itself: Android System WebView has to be turned on.
 > - **Memory (2.1.6, not run on a phone):** on a vivo V2361A Android left 194 MB in one piece below 4 GB and the game did not start (report 6221). The app gives back the unused end of Android's region space there, which leaves 1,792 MB ([memory.md](../../../peanuts-docs/reference/memory.md)).
 
 Update 1.0.2 (`v131072`) over the base game (`v0`). Nintendo SDK 9.3.1, 32-bit, Level-5's own engine on NVN. Modules `main`, `sdk` and `subsdk0` (NintendoSDK's movie library).
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 5 reports of 4 or 5 stars from 4 device models** (Adreno 740, Adreno 650, Adreno 722), app 2.0.4 to 2.1.4. The longest run is of 48 minutes. #4550, #5791, #5888, #7024, #7935.
+- **Problems: 6 reports**: 6 that it closed or got stuck. 2 device models sent only problems.
 
 ## What it needs
 

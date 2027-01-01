@@ -1,12 +1,20 @@
 # SHINOBI: Art of Vengeance (`010046701B488000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010046701B488000) (a8950fca; MIT), never run on Android and not yet tested in 3decker-NX (sin probar). The runs below are its author's, on a Mac.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010046701B488000) (a8950fca; MIT), never run on Android by its author. **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on a Mac.
 >
 > - It ships no shader tables. Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding the shaders takes longer than in most games.
 > - `pso_manifest.tsv` is nxnative's list of the pipelines its players recorded, one row for each program: the preparing step before the first start compiles those.
 > - The same version was played for over ten minutes on another Android app with a kit of its own (AYN Thor Max, Snapdragon 8 Gen 2, Turnip T31v2, about 60 fps; peanuts-kits, by marcinsz89). Its largest alias mapping was 2.50 GB, which fits the region here.
 
 The [game profile](game.tsv) registers Switch update 1.21 (`v262144`) over the base package. It uses Unity 2021.3.45f2 IL2CPP and Wwise on NVN with Nintendo SDK 18.3.5. The shared host and rewriter load `main`, `subsdk0` (NintendoSDK_movie) and `sdk`.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 7 reports of 4 or 5 stars from 5 device models** (Adreno 740, Adreno 830, Adreno 840, Adreno 750), app 1.8.0 to 2.1.0. The longest run is of 25 minutes. #958, #1927, #2016, #3338, #6605, #6621, #7384.
+- No report of a problem.
 
 ## Profile and shaders
 

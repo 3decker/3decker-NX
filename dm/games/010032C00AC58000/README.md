@@ -1,6 +1,6 @@
 # Dragon's Dogma: Dark Arisen
 
-> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #1235](https://github.com/igawa6/peanuts-native/pull/1235) (36640a9b, by stiben7; GPL-3.0-or-later), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: AYN Odin 2 Portal (Snapdragon 8 Gen 2), Turnip T30: 1.0.0 past 16,000 frames and 1.0.1 past 18,000, 60 fps in 1.0.1; the 60 fps option as it ships here was not run.
+> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #1235](https://github.com/igawa6/peanuts-native/pull/1235) (36640a9b, by stiben7; GPL-3.0-or-later). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: AYN Odin 2 Portal (Snapdragon 8 Gen 2), Turnip T30: 1.0.0 past 16,000 frames and 1.0.1 past 18,000, 60 fps in 1.0.1; the 60 fps option as it ships here was not run.
 >
 > - Only the update 1.0.1 (`v65536`) is accepted.
 > - Version 1.0.0 works too, at the game's own rate. It has only been run with a Turnip driver.
@@ -8,6 +8,15 @@
 <!-- PEANUTS: a Peanuts Native profile and note (Banana Native has none for this title). -->
 
 Base game `v0` (1.0.0) and update `v65536` (1.0.1), SDK 6.4.0. Capcom's MT Framework on NVN, with a movie player in `subsdk0`. Modules `main`, `subsdk0` and `sdk`; only `main` differs between the versions. The tables were made on 1.0.1.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 8 reports of 4 or 5 stars from 6 device models** (Adreno 650, Adreno 618, Adreno 740, Adreno 750, Adreno 810, Mali-G68), app 2.0.3 to 2.1.2. The longest run is of 68 minutes. #4265, #5456, #5551, #5552, #6030, #6660, #6969, #7201.
+- It runs, with 1 to 3 stars: 1 report.
+- **Problems: 6 reports**: 1 that it closed or got stuck, 1 that it is slow, 4 that it could not be prepared. 2 device models sent only problems.
 
 ## Status
 

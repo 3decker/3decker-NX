@@ -1,6 +1,6 @@
 # Splatoon 2
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/01003BC0000A0000) (6d5672de, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: what this page says below.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/01003BC0000A0000) (6d5672de, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: what this page says below.
 >
 > - Only the update 5.5.2 (`v3342336`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
@@ -9,6 +9,15 @@
 Base title ID `01003BC0000A0000`, American release 5.5.2 (`v3342336`),
 SDK 3.4.1, Nintendo EPD's sead / agl / gsys engine, and NVN 53.313.
 The application loads `main` and `sdk`. [Build IDs and profile settings](game.tsv).
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 2 reports of 4 or 5 stars from 2 device models** (Adreno 710, Adreno 830), app 2.1.1 to 2.1.5. The longest run is of 43 minutes. #8071, #8092.
+- It runs, with 1 to 3 stars: 1 report.
+- **Problems: 2 reports**: 1 of wrong graphics, 1 that it is slow. 2 device models sent only problems.
 
 ## Current status
 

@@ -1,12 +1,20 @@
 # Super Mario Party (`010036B0034E4000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010036B0034E4000) (145a51ae, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **On Android it stopped as it started up to 2.0.5 (below):** the runs below are its author's, on a Mac: the intro and the Party Plaza, 60 fps; no board and no minigame.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010036B0034E4000) (145a51ae, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **On Android it stopped as it started up to 2.0.5 (below):** the runs below are its author's, on a Mac: the intro and the Party Plaza, 60 fps; no board and no minigame.
 >
 > - Only the update 1.1.0 (`v131072`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 > - The game makes shaders when it starts (3 programs by the author's count): Prepare starts it once to save them, then finishes.
 
 The [game profile](game.tsv) registers Switch update 1.1.0 (`v131072`) over the base NSP. It uses NintendoWare Bezel Engine 1.21.1 on NVN with Nintendo SDK 9.4.0. The standard rewriter handled `main`, the two `subsdk` modules, `sdk`, and all 20 registered NROs under `nro/NX_Master`.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 2 reports of 4 or 5 stars from 2 device models** (Adreno 750, Adreno 825), app 2.0.8 to 2.1.0. The longest run is of 20 minutes. #6043, #6350.
+- **Problems: 3 reports**: 2 that it closed or got stuck, 1 that it is slow. 2 device models sent only problems.
 
 ## Profile and shaders
 

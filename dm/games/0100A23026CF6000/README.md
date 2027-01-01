@@ -1,10 +1,19 @@
 # Slots & Daggers (`0100A23026CF6000`)
 
-> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/0100A23026CF6000) (ecc89f6c, by rossmessing; GPL-3.0-only), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: Adreno 740, Qualcomm's driver: title to game over at 30 fps.
+> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/0100A23026CF6000) (ecc89f6c, by rossmessing; GPL-3.0-only). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: Adreno 740, Qualcomm's driver: title to game over at 30 fps.
 >
 > - Only the update 1.0.2 (`v131072`) is accepted.
 
 Update 1.0.2 (`v131072`). Unity `6000.3.8f1` (IL2CPP) on NVN, with FMOD and Nintendo SDK `21.4.3`. Modules: `main`, `subsdk0` (`NintendoSDK_movie`) and `sdk`.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 2 reports of 4 or 5 stars from 1 device model** (Adreno 740), app 2.0.5. The longest run is of 4 minutes. #5098, #5104.
+- It runs, with 1 to 3 stars: 2 reports.
+- No report of a problem.
 
 ## Status
 

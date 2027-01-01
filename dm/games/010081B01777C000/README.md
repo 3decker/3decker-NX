@@ -1,12 +1,20 @@
 # THEATRHYTHM FINAL BAR LINE (`010081B01777C000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010081B01777C000) (c9529408, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: the menus and the start of Series Quests, 60 fps; no song was played.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010081B01777C000) (c9529408, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: the menus and the start of Series Quests, 60 fps; no song was played.
 >
 > - Only the update 1.0.5 (`v327680`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 > - The alias region is 5.375 GiB here instead of 4.375 (`game.tsv` says why). It is address space, not memory.
 
 Update `v327680` displays version 1.0.5 (tested with all 18 DLC packs `010081B01777D001`–`D012`, recognized on the title screen as **PREMIUM DIGITAL DELUXE EDITION**). The game uses Unity 2021.2.19f1 IL2CPP (Universal Render Pipeline), FMOD, Nintendo SDK 13.3.5, and NVN 55.15. The [profile](game.tsv) loads `main`, `subsdk0` (`NintendoSDK_movie`), and `sdk`.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 2 reports of 4 or 5 stars from 1 device model** (Adreno 740), app 2.0.2 to 2.0.3. The longest run is of 16 minutes. #3975, #4223.
+- No report of a problem.
 
 ## What it needs
 

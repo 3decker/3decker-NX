@@ -1,6 +1,6 @@
 # Assassin's Creed: The Rebel Collection - Assassin's Creed Rogue (`010044700DEB0001`)
 
-> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/pull/134) (fefecf7c, by GJR787878; GPL-3.0-only; first posted as peanuts-native #3311), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native.
+> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/pull/134) (fefecf7c, by GJR787878; GPL-3.0-only; first posted as peanuts-native #3311). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native.
 >
 > - Only the base version 1.0.0 (`v0`) is accepted.
 > - Rogue starts from the collection's menu ([program 0](../010044700DEB0000/README.md)), which has to be prepared too.
@@ -10,6 +10,15 @@
 > - Of the engine changes its author had, two are here as options this profile turns on, on Adreno phones (`DM_VK_TBUF_ALIGN`, #2062; `DM_VK_CUBE_ALIAS`, a part of #2266). The shadow for storage texel buffers (#2035) is not: with Qualcomm's own driver characters may be missing, so use Turnip.
 
 Program 1 of the multi-program package *Assassin's Creed: The Rebel Collection*. It is submitted together with **Assassin's Creed IV: Black Flag** (`010044700DEB0000`, program 0) in PR #3311: the two games are one *Assassin's Creed: The Rebel Collection* collection, are two programs under the same collection launcher/application package, and share the same add-on layout (add-ons 1 and 9).  Display version 1.0.0, SDK 8.2.0, **Scimitar engine**, rendering with **NVN**. Modules `main` and `sdk`; `main` build `3def0e36aa8c659218c86f040cba74e0`, `sdk` build `3ae34e689d7a35f13cbf42bfd672af8b`. Its base RomFS holds mostly videos (`videos/secretfiles/Cross.bik` is the marker); the game's shader archives are in add-on `010044700DEB1001` (about 7.15 GB, tagged `aoc/1`), with video add-on `010044700DEB1009` (`aoc/9`).
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Xclipse 540), app 1.9.3. The longest run is of 8 minutes. #3066.
+- It runs, with 1 to 3 stars: 3 reports.
+- **Problems: 1 report**: 1 that it is slow. 1 device model sent only problems.
 
 ## Status
 

@@ -1,6 +1,6 @@
 # FIFA 18 (`0100F7B002340000`)
 
-> **3decker-NX:** profile from [peanuts-native #98](https://github.com/igawa6/peanuts-native/pull/98) (83fc63f3, by kenccc; an open pull request, GPL-3.0-or-later), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native with an AYN Odin 2 and a Retroid Pocket 6.
+> **3decker-NX:** profile from [peanuts-native #98](https://github.com/igawa6/peanuts-native/pull/98) (83fc63f3, by kenccc; an open pull request, GPL-3.0-or-later). **Players report it working in this app; we have not run it on a phone of ours**, and more of them report problems ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native with an AYN Odin 2 and a Retroid Pocket 6.
 >
 > - **Only the base game 1.0.0 (`v0`) is accepted, without an update.** The game's updates (request #579 has `v458752`) have other code: this profile was never tried with one, and its `game.tsv` lists none.
 > - Known fault, on every driver tried: some faces in the kit preview and in close-ups show wrong textures. On Qualcomm's own driver the crowd can be black in the first match.
@@ -12,6 +12,15 @@
 Base game 1.0.0 (v0), no update tested. SDK 3.4.0, NVN. EA's FIFA engine for the Switch (EA basekit: AssetStream, the RNA renderer `fifarna`, Apt UI, EAThread). Modules `main`, `subsdk0` (NVN's GLSLC, which `main` imports but never calls: `nn::gfx::detail::GlslcDll` is linked and unused) and `sdk`. The RomFS ships `fifazf.nss`, an unstripped ELF of `main` (symbols and DWARF), which makes every crash report and every disassembly readable by name.
 
 Uses the EA BIG4 reader of `shader_split.py` (its shaders) and the profile key `image_raw32` (the close-up kits and faces).
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 15 reports of 4 or 5 stars from 13 device models** (Adreno 830, Adreno 650, Adreno 735, Mali-G57 MC2, Mali-G615 MC6, Adreno 644 and others), app 1.8.3 to 2.1.0. The longest run is of 54 minutes. The last 8: #4574, #4727, #4828, #5134, #5176, #5963, #6753, #7247.
+- It runs, with 1 to 3 stars: 1 report.
+- **Problems: 30 reports**: 5 that it closed or got stuck, 19 of wrong graphics, 4 that it is slow, 2 that it could not be prepared. 14 device models sent only problems.
 
 ## Status
 

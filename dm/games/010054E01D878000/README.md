@@ -1,11 +1,20 @@
 # EA SPORTS FC 25 (`010054E01D878000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010054E01D878000) (b69bc8a6, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: an offline Kick Off match to 15:04 on the match clock.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010054E01D878000) (b69bc8a6, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours**, and more of them report problems ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: an offline Kick Off match to 15:04 on the match clock.
 >
 > - Only the update 1.7e.e73a (`v1703936`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 
 Update 1.7e.e73a (`v1703936`) uses Frostbite and Nintendo SDK 17.5.0. The game loads its NVN renderer from `Engine.Render.Core2.PlatformNvn.nro`, which the NSP script collects from the RomFS.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 2 reports of 4 or 5 stars from 2 device models** (Adreno 650, Mali-G615 MC6), app 1.8.6 to 2.1.0. The longest run is of 18 minutes. #6349, #6501.
+- It runs, with 1 to 3 stars: 4 reports.
+- **Problems: 11 reports**: 3 that it closed or got stuck, 7 of wrong graphics, 1 that it could not be prepared. 5 device models sent only problems.
 
 ## Hands, arms and legs missing (3decker-NX, open)
 

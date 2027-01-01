@@ -1,10 +1,18 @@
 # Resident Evil Revelations (`0100643002136000`)
 
-> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/0100643002136000) (44174bb5, by GJR787878; GPL-3.0-only), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: OPPO Pad 4 Pro (Snapdragon 8 Elite), Turnip: indoor and outdoor play, 60 fps.
+> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/0100643002136000) (44174bb5, by GJR787878; GPL-3.0-only). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: OPPO Pad 4 Pro (Snapdragon 8 Elite), Turnip: indoor and outdoor play, 60 fps.
 >
 > - Only the update 1.0.1 (`v65536`) is accepted.
 
 Update 1.0.1 (v65536), the complete package (full RomFS, 16,275 files, 12.02 GB), SDK 1.6.0. Capcom's MT Framework on NVN. Modules `main`, `subsdk0` (NintendoSDK_libcurl), `subsdk1` (NintendoSDK_movie), `subsdk2` (nn::swkbd), `subsdk3` (NintendoSDK_NVN), `subsdk4` (nn::sf) and `sdk`; the NPDM declares a 39-bit address space and 0 MB of system resource. All files are under `nativeNXx64/` (2,853 MT Framework ARC archives, 9,677 Opus sound files, 915 `.gmd` texts, 85 movies).
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 5 reports of 4 or 5 stars from 4 device models** (Adreno 619, Adreno 740, Adreno 644), app 2.0.4 to 2.1.2. The longest run is of 28 minutes. #4401, #4799, #5405, #7089, #7270.
+- **Problems: 2 reports**: 2 that it is slow. All from device models where it also works.
 
 ## Status
 

@@ -1,11 +1,19 @@
 # Darksiders Warmastered Edition (`0100E1400BA96000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100E1400BA96000) (b69bc8a6, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: the opening in the burning city.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100E1400BA96000) (b69bc8a6, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: the opening in the burning city.
 >
 > - Only the base game 1.0.0 (`v0`) is accepted, with no update.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 
 Base release 1.0.0 (`v0`), SDK 5.6.0. Vigil Games / Kaiko's engine (Keen framework, Havok, FMOD, Scaleform) on NVN. Modules `main`, `subsdk0` (`NintendoSDK_movie`) and `sdk`. Plays on the Mac with a 60 fps target in High Quality (1920×1080): intro logo movies, title screen, Main Menu, New Game / Difficulty selection, Autosave prompt, opening lore movie with subtitles, active playable control of War in the burning city (movement, camera, Chaoseater combat, Pause and Options menus), and Continue reload from autosave. iOS is untested.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 7 reports of 4 or 5 stars from 5 device models** (Adreno 830, Adreno 735, Adreno 750), app 1.9.0 to 2.1.4. The longest run is of 32 minutes. #2824, #3846, #4292, #4546, #4589, #6141, #7867.
+- **Problems: 1 report**: 1 that it closed or got stuck. 1 device model sent only problems.
 
 ## What it needs
 

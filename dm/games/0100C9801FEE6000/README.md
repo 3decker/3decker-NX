@@ -2,7 +2,7 @@
 # Yakuza Kiwami (`0100C9801FEE6000`)
 <!-- games table row: build=1.01 | sdk=18.3.2 | engine=RGG Studio's engine (before the Dragon Engine), CRIWARE -->
 
-> **3decker-NX:** profile from [peanuts-native #3524](https://github.com/igawa6/peanuts-native/pull/3524) (28a725f3, by GJR787878; an open pull request, GPL-3.0-or-later), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native with a Motorola Signature (Adreno 829) and an OPPO tablet (Adreno 830).
+> **3decker-NX:** profile from [peanuts-native #3524](https://github.com/igawa6/peanuts-native/pull/3524) (28a725f3, by GJR787878; an open pull request, GPL-3.0-or-later). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native with a Motorola Signature (Adreno 829) and an OPPO tablet (Adreno 830).
 >
 > - Only the update 1.01 (`v65536`) is accepted: give Prepare the base game and that update.
 > - It runs at 60 fps by default (30 on the Switch), with caps from 20 to 120. The author measured 60 and 120; the caps between were not measured.
@@ -10,6 +10,14 @@
 > - `pso_manifest.tsv` is [nxnative](https://github.com/seedds/nxnative)'s list of the pipelines recorded on a Mac (MIT), one row for each program: the preparing step before the first start compiles those.
 
 Update v65536 (1.01), SDK 18.3.2. RGG Studio's engine from before the Dragon Engine, on **NVN**, with CRI sound and USM movies; `main` carries the PC port's graphics settings code (`GraphicsSettings`, `VSyncEnabled`, `FullFramerateCutscenes`). The ExeFS holds `main`, `sdk` and `subsdk0` (NintendoSDK_movie). `main` loads one NRO, the minigame module (`data/module/nnx/lexus_minigame_nnx_retail.nro`).
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (), app 2.1.2. The longest run is of 12 minutes. #7546.
+- **Problems: 1 report**: 1 that it closed or got stuck. 1 device model sent only problems.
 
 ## Status
 

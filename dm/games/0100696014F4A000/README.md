@@ -1,11 +1,19 @@
 # NINJA GAIDEN Σ2 (`0100696014F4A000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100696014F4A000) (b69bc8a6, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: the first fight in Sky City Tokyo, on Acolyte.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100696014F4A000) (b69bc8a6, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: the first fight in Sky City Tokyo, on Acolyte.
 >
 > - Only the update 1.0.2 (`v131072`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 
 Switch update 1.0.2 (`v131072`), Nintendo SDK 10.9.0, Team Ninja's KTGL on NVN and KTSL audio. The host loads `main`, `subsdk0` (NintendoSDK_movie) and `sdk`. Startup requests a 3.14 GiB heap. The game uses an upper-left window origin and a near depth of zero, which the profile also selects for offline pipelines.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 6 reports of 4 or 5 stars from 5 device models** (Adreno 740, Adreno 640, Adreno 650, Adreno 710, Adreno 840), app 1.9.0 to 2.1.0. The longest run is of 15 minutes. #2838, #3060, #4877, #4887, #6007, #7160.
+- **Problems: 1 report**: 1 that it closed or got stuck. All from device models where it also works.
 
 ## Mac verification
 

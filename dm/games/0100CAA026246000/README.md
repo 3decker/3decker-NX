@@ -1,10 +1,18 @@
 # Warhammer Survivors (`0100CAA026246000`)
 
-> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+> **3decker-NX:** imported with the Polar profiles. **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
 
 Base game 1.0.0 (v0), SDK 21.4.7 (its own `sdk` build `ab3835b2a37b1916e296f27e82dd4e36`). Unity 6000.0.74f1 IL2CPP with FMOD, on NVN. Modules `main` (`8684ba349faec7f25c7f7b061dd46f30`), `subsdk0` (`92a5f1a1e8d50e4d05b2212f564bf226`, NintendoSDK_movie) and `sdk`. Plays on the Mac (Mac app 765.5 MB); 60 fps.
 
 On the Mac: boot, the opening video and cinematics, the title screen, menus, character selection, and gameplay with FMOD audio. Runs at 60 fps (frame time p50 16.66 ms, p95 16.94 ms; GPU ~0.4 ms a frame, CPU ~38% on one core), memory flat at ~2.1 GB resident and ~1.9 GB GPU allocated; 0 audio underruns.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 740), app 1.7.4. The longest run is of 25 minutes. #773.
+- **Problems: 1 report**: 1 that it closed or got stuck. All from device models where it also works.
 
 ## What it needs
 

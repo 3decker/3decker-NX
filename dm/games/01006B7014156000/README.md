@@ -1,12 +1,20 @@
 <!-- PEANUTS: new profile, provisional -->
 
-> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #2905](https://github.com/igawa6/peanuts-native/pull/2905) (ee53053d, by SeverusQT; GPL-3.0-or-later), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: AYN Thor: starts and plays, one session.
+> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #2905](https://github.com/igawa6/peanuts-native/pull/2905) (ee53053d, by SeverusQT; GPL-3.0-or-later). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: AYN Thor: starts and plays, one session.
 >
 > - Only the update 1.2.0 (`v196608`) is accepted.
 
 # FINAL FANTASY II (Pixel Remaster) (`01006B7014156000`)
 
 SQUARE ENIX CO., LTD. **Unity 2020.3.37f1** (`SDK MW+UnityTechnologies+Unity-2020_3_37_f1` in `main`), rendering with **NVN**, 64-bit. SDK 14.3.0, from the NCA headers of the base and the update and from every `SDK MW+Nintendo+…-14_3_0-Release` string in `main`, `subsdk0` and `sdk`. Modules `main`, `subsdk0` and `sdk`. The same engine build as [FINAL FANTASY (Pixel Remaster)](../01000EA014150000/README.md), whose settings this profile takes.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 750), app 2.1.0. The longest run is of 25 minutes. #6182.
+- No report of a problem.
 
 ## Status
 

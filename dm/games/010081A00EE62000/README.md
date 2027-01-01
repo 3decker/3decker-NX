@@ -1,8 +1,16 @@
 # Boomerang Fu (`010081A00EE62000`)
 
-> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/010081A00EE62000) (b3221476, by machouchefarid1996-ctrl; GPL-3.0-only), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: Realme GT 6 (Snapdragon 8 Gen 3), Turnip: boots and plays into gameplay.
+> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/010081A00EE62000) (b3221476, by machouchefarid1996-ctrl; GPL-3.0-only). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: Realme GT 6 (Snapdragon 8 Gen 3), Turnip: boots and plays into gameplay.
 >
 > - Only the update 1.4.0 (`v1507328`) is accepted.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 5 reports of 4 or 5 stars from 3 device models** (Adreno 618, Adreno 740, Adreno 735), app 2.0.0 to 2.0.5. The longest run is of 22 minutes. #3436, #4744, #4850, #4879, #4997.
+- No report of a problem.
 
 ## Status
 
