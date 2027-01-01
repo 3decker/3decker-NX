@@ -986,6 +986,117 @@ final class Feedback {
         return b.toString();
     }
 
+    // ---- 3DECKER-NX: what the owner agreed on 2027-01-01 that a report may say of the run's log, as lines of the report, which the player reads before sending.
+    // The log's own lines (kinds reads, parts, shaders) still stay on the phone: each line here is made again from the numbers and the words that its pattern knows, so nothing
+    // else of a log's line can come with it. Not when the player leaves the log out (withoutLog)
+
+    /** The game's own files read just before it closed and where in them; what was left out of the picture; the shaders the game did not find; the graphics memory */
+    static final String LAST_FILES = "last_files", NOT_DRAWN = "not_drawn", MISSING_SHADERS = "missing_shaders", GRAPHICS_MEMORY = "graphics_memory";
+    static final java.util.List<String> FROM_LOG = java.util.Collections.unmodifiableList(java.util.Arrays.asList(LAST_FILES, NOT_DRAWN, MISSING_SHADERS, GRAPHICS_MEMORY));
+    static final int FILES_MAX = 6, PARTS_MAX = 5, SHADERS_MAX = 32;   // FS_READS_last's six; the engine names a run's first 32 missing shaders
+    private static final String N = "(\\d{1,9})", F = "(-?\\d{1,9}(?:\\.\\d{1,2})?)", X = "(0|0x[0-9a-f]{1,16})";
+    private static final String READS_HEAD = "[dm] last reads of game files, the newest first: ";
+    /** One file of fs_reads.h's line: its name (the last part, as it is in the game's data), the place and the length read */
+    private static final Pattern READ = Pattern.compile("\\G(.{1,60}?) \\+" + X + " " + X + "(?:, |$)");
+    private static final Pattern PLAIN_NAME = Pattern.compile("[A-Za-z0-9_(\\[][A-Za-z0-9 _.+()\\[\\]#~-]{0,59}");
+    /** A name as a player's own files have: never said, wherever the line got it */
+    private static final Pattern PLAYERS = Pattern.compile("(?i)\\.(?:nsp|nsz|xci|xcz|nup|nca|ncz|nro|keys|sav|srm|zip|rar|7z|log)\\b");
+    private static final Pattern RC = Pattern.compile("\\] render conditions per frame: " + F + " asked, " + F + " said no: " + F + " draws left out[;,] ");
+    private static final Pattern OVER = Pattern.compile("\\] texture serial \\d+ " + N + "x" + N + " format " + X + " \\(" + N + " levels\\) begins where serial \\d+ does \\(" + N + " levels");
+    private static final Pattern EMPTY_READ = Pattern.compile("\\] pool read of a null slot: seen at frame \\d+, texture ID \\d+ serial \\d+ " + N + "x" + N + "x" + N + " format " + X + " ");
+    private static final Pattern AT_ONCE = Pattern.compile("\\] pool slots at once: \\d+ written .{1,80}; " + N + " null reads with an image there");
+    private static final Pattern NO_SHADER = Pattern.compile("\\bshader ([0-9a-f]{16}) \\(program stage (\\d)\\) is not in the shader library");
+    private static final String WHERE = "(?:(\\S{1,60})\\+(0x[0-9a-f]{1,10}|0)|none|0x[0-9a-f]+ \\(in no module\\)|0 \\(in no module\\))";
+    private static final Pattern SHADER = Pattern.compile("\\[vk\\] missing shader ([0-9a-f]{16}): (?:(\\?|vertex|hull|domain|geometry|pixel|compute|task|mesh), control " + N + " bytes at " + WHERE + ", code " + N + " bytes at " + WHERE
+            + "|control at .{1,90} cannot be read, code at .{1,90}); key made (at SetShaders|at the first draw|when is not known)(?:, its bytes now (cannot be read|give the same key|give another key))?$");
+    private static final Pattern MEMORY = Pattern.compile("\\] image cache limit " + N + " MiB\\b.*?\\bimages " + N + " MiB(?:.*?\\bimage heap " + N + " MiB, budget " + N + " MiB, usage " + N + " MiB)?");
+    /** What each of these lines may hold, item by item: asked again of the finished report, whoever made the line */
+    private static final Map<String, Pattern> ITEM = new LinkedHashMap<>();
+    static {
+        ITEM.put(LAST_FILES, Pattern.compile("(" + PLAIN_NAME.pattern() + "|[A-Za-z0-9 _.+()\\[\\]#~-]{0,60}…[A-Za-z0-9 _.+()\\[\\]#~-]{0,60}) \\+" + X + " " + X));
+        ITEM.put(NOT_DRAWN, Pattern.compile("render conditions: " + F + " asked, " + F + " said no, " + F + " draws left out per frame|texture " + N + "x" + N + " format " + X + " levels " + N + " over one of levels " + N
+                + "|texture " + N + "x" + N + "x" + N + " format " + X + " read empty|" + N + " textures read empty with a picture made"));
+        ITEM.put(MISSING_SHADERS, Pattern.compile("[0-9a-f]{16}(?: stage \\d)?(?: (?:\\?|vertex|hull|domain|geometry|pixel|compute|task|mesh) control " + N + " at (?:main|rtld|sdk|subsdk\\d|module|none)(?:\\+0x[0-9a-f]{1,10})? code " + N
+                + " at (?:main|rtld|sdk|subsdk\\d|module|none)(?:\\+0x[0-9a-f]{1,10})?)?(?: made (?:set|draw|\\?))?(?: now (?:unread|same|other))?|at least"));
+        ITEM.put(GRAPHICS_MEMORY, Pattern.compile("images " + N + " of " + N + " MiB(?:, used " + N + ", free " + N + ", limit " + N + ", heap " + N + " MiB)?"));
+    }
+
+    /** These lines of a run's log, the ones it has; none for no log */
+    static Map<String, String> fromLog(java.io.File log) {
+        Map<String, String> m = new LinkedHashMap<>();
+        if (log == null || !log.isFile()) return m;
+        String reads = null, rc = null, atOnce = null, memory = null; boolean noMods = false, mods = false;
+        java.util.Set<String> parts = new java.util.LinkedHashSet<>(); Map<String, String> keys = new LinkedHashMap<>(), made = new LinkedHashMap<>();
+        try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(new java.io.FileInputStream(log), StandardCharsets.UTF_8))) {
+            for (String l; (l = r.readLine()) != null; ) {
+                if (l.length() > 2000) continue;
+                if (l.startsWith(READS_HEAD)) { reads = l.substring(READS_HEAD.length()); continue; }
+                if (l.contains(STARTED)) { if (l.contains(STARTED + "off")) noMods = true; else mods = true; continue; }
+                if (l.contains("render conditions per frame: ")) { Matcher x = RC.matcher(l); if (x.find()) rc = "render conditions: " + x.group(1) + " asked, " + x.group(2) + " said no, " + x.group(3) + " draws left out per frame"; }
+                else if (l.contains(" begins where serial ")) { Matcher x = OVER.matcher(l); if (x.find() && parts.size() < PARTS_MAX - 2) parts.add("texture " + x.group(1) + "x" + x.group(2) + " format " + x.group(3) + " levels " + x.group(4) + " over one of levels " + x.group(5)); }
+                else if (l.contains("] pool read of a null slot: ")) { Matcher x = EMPTY_READ.matcher(l); if (x.find() && parts.size() < PARTS_MAX - 2) parts.add("texture " + x.group(1) + "x" + x.group(2) + "x" + x.group(3) + " format " + x.group(4) + " read empty"); }
+                else if (l.contains("] pool slots at once: ")) { Matcher x = AT_ONCE.matcher(l); if (x.find() && !x.group(1).equals("0")) atOnce = x.group(1) + " textures read empty with a picture made"; }
+                else if (l.contains(" is not in the shader library")) { Matcher x = NO_SHADER.matcher(l); if (x.find()) keys.putIfAbsent(x.group(1), " stage " + x.group(2)); }
+                else if (l.contains("[vk] missing shader ")) { Matcher x = SHADER.matcher(l); if (x.find()) { keys.putIfAbsent(x.group(1), ""); made.putIfAbsent(x.group(1), shader(x)); } }
+                else if (l.contains("] image cache limit ")) {
+                    Matcher x = MEMORY.matcher(l);
+                    if (x.find()) memory = "images " + x.group(2) + " of " + x.group(1) + " MiB" + (x.group(3) == null || x.group(4).equals("0") ? "" : ", used " + x.group(5) + ", free "
+                            + Math.max(0, Integer.parseInt(x.group(4)) - Integer.parseInt(x.group(5))) + ", limit " + x.group(4) + ", heap " + x.group(3) + " MiB");
+                }
+            }
+        } catch (java.io.IOException | RuntimeException e) { return new LinkedHashMap<>(); }
+        // only when the log says that the run took no mod: with one, a file may be the mod's, and its name its maker's or the player's
+        String files = reads == null || !noMods || mods ? "" : lastFiles(reads);
+        if (!files.isEmpty()) m.put(LAST_FILES, files);
+        java.util.List<String> p = new java.util.ArrayList<>(); if (rc != null) p.add(rc); if (atOnce != null) p.add(atOnce); p.addAll(parts);
+        if (!p.isEmpty()) m.put(NOT_DRAWN, String.join(" | ", p));
+        if (!keys.isEmpty()) {
+            java.util.List<String> k = new java.util.ArrayList<>(); if (keys.size() >= SHADERS_MAX) k.add("at least");   // the engine stops naming them there
+            for (Map.Entry<String, String> e : keys.entrySet()) if (k.size() < SHADERS_MAX + 1) k.add(e.getKey() + e.getValue() + made.getOrDefault(e.getKey(), ""));
+            m.put(MISSING_SHADERS, String.join(" | ", k));
+        }
+        if (memory != null) m.put(GRAPHICS_MEMORY, memory);
+        return m;
+    }
+
+    private static String shader(Matcher x) {
+        String at = x.group(2) == null ? "" : " " + x.group(2) + " control " + x.group(3) + " at " + where(x.group(4), x.group(5)) + " code " + x.group(6) + " at " + where(x.group(7), x.group(8));
+        String now = x.group(10);
+        return at + " made " + (x.group(9).equals("at SetShaders") ? "set" : x.group(9).equals("at the first draw") ? "draw" : "?") + (now == null ? "" : " now " + (now.equals("cannot be read") ? "unread" : now.equals("give the same key") ? "same" : "other"));
+    }
+
+    /** The console's own names for a game's modules; any other one is "module" (a mod may bring it); an address in none is not said */
+    private static String where(String module, String at) {
+        if (module == null) return "none";
+        return (module.matches("main|rtld|sdk|subsdk\\d") ? module : "module") + "+" + (at.equals("0") ? "0x0" : at);
+    }
+
+    /** The names of fs_reads.h's line that are plain names and have nothing a player could be known by: the others are left out, and all of them from where the line is not as the host writes it */
+    private static String lastFiles(String line) {
+        StringBuilder b = new StringBuilder(); int n = 0, end = 0; Matcher x = READ.matcher(line);
+        while (x.find() && n < FILES_MAX) {
+            end = x.end(); String f = x.group(1).trim();
+            if (!PLAIN_NAME.matcher(f).matches() || !f.equals(names(f)) || PLAYERS.matcher(f).find() || MAIL.matcher(f).find() || IP.matcher(f).find() || MAC.matcher(f).find()) continue;
+            for (Matcher h; (h = HEX32.matcher(f)).find(); ) f = f.substring(0, h.start() + 8) + "…" + f.substring(h.end());   // a bundle's name by its hash: its start tells it
+            b.append(n++ > 0 ? " | " : "").append(f).append(" +").append(x.group(2)).append(' ').append(x.group(3));
+        }
+        return b.toString();
+    }
+
+    /** One of these lines' value, with only the items that have its form */
+    private static String known(String key, String v) {
+        StringBuilder b = new StringBuilder(); int n = 0;
+        for (String s : String.valueOf(v).split(" \\| ")) if (n <= SHADERS_MAX && ITEM.get(key).matcher(s).matches()) b.append(n++ > 0 ? " | " : "").append(s);
+        return b.toString();
+    }
+
+    /** A report without these lines: the player left the log out */
+    static String withoutLog(String report) {
+        StringBuilder b = new StringBuilder();
+        for (String l : report.split("\n")) { int i = l.indexOf(": "); if (i < 0 || !FROM_LOG.contains(l.substring(0, i))) b.append(b.length() > 0 ? "\n" : "").append(l); }
+        return b.toString();
+    }
+
     /** The report's lines: format, category and rating first, then each fact (empty ones left out), each scrubbed */
     static String report(Kind k, int rating, Map<String, String> facts) {
         Map<String, String> m = new LinkedHashMap<>();
@@ -1001,6 +1112,7 @@ final class Feedback {
             String v = scrub(at + e.getValue(), e.getKey().equals("settings") ? 1200 : 300);
             v = v.startsWith(at) ? v.substring(at.length()) : v;
             if (e.getKey().equals(MISSING)) v = names(missing(String.valueOf(e.getValue())));   // 3DECKER-NX: names of the game's own files: scrub takes any file's name out
+            if (FROM_LOG.contains(e.getKey())) v = known(e.getKey(), e.getValue());
             if (!v.isEmpty()) s.append(e.getKey()).append(": ").append(v).append('\n');
         }
         return s.toString().trim();

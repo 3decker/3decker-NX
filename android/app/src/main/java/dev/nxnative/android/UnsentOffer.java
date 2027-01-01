@@ -75,6 +75,7 @@ final class UnsentOffer {
         android.widget.TextView lines = Ui.small(a, o.report);
         lines.setTypeface(android.graphics.Typeface.MONOSPACE);
         lines.setTextIsSelectable(true);
+        if (o.log != null) attach.setOnCheckedChangeListener((b, on) -> lines.setText(on ? o.report : Feedback.withoutLog(o.report)));   // 3DECKER-NX: what came from the log goes only with it
         FeedbackFlow.fold(a, box, "See everything that is sent", lines);
         box.note(t(a, "Reports are public. This one is deleted from the phone when it is sent, or after 14 days."));
         dev.peanuts.ui.Sheet sh = new dev.peanuts.ui.Sheet(a);

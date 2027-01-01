@@ -221,6 +221,7 @@ final class FeedbackFlow {
     private static void show(Activity a, String id, String name, Feedback.Kind k, int rating, Map<String, String> f, java.io.File log) {
         String missed = withLog(k) ? Feedback.missingFiles(log) : null;   // 3DECKER-NX: the game's own files it did not find (Mortal Kombat 1, report #3126)
         if (missed != null) f.put(Feedback.MISSING, missed);
+        if (withLog(k)) f.putAll(Feedback.fromLog(log));   // 3DECKER-NX: the last, as the first ones to go from a link that is too long
         if (triedFirst(a, id, name, k, f, () -> questions(a, id, name, k, rating, f, log))) return;
         questions(a, id, name, k, rating, f, log);
     }
@@ -268,7 +269,8 @@ final class FeedbackFlow {
     private static void show(Activity a, String id, String name, Feedback.Kind k, int rating, Map<String, String> f, java.io.File log, Map<String, String> answers) {
         String base = Feedback.report(k, rating, f);
         boolean[] low = new boolean[ReportList.REASONS.length];   // 3DECKER-NX: a game that works with 3 stars or fewer: what was wrong, to tap
-        java.util.function.Supplier<String> report = () -> { String why = ReportList.reasons(low); return ReportHints.with(base, k, answers) + (why.isEmpty() ? "" : "\nlow_reasons: " + why); };
+        boolean[] noLog = {false};   // 3DECKER-NX: the player left the log out: nothing read from it goes
+        java.util.function.Supplier<String> report = () -> { String why = ReportList.reasons(low); return ReportHints.with(noLog[0] ? Feedback.withoutLog(base) : base, k, answers) + (why.isEmpty() ? "" : "\nlow_reasons: " + why); };
         String title = Feedback.title(k, name, f.get("gpu"), f.get("driver"), rating);
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
         boolean auto = !Feedback.SEND_URL.isEmpty();
@@ -340,6 +342,7 @@ final class FeedbackFlow {
         attach.setText(t(a, k == Feedback.Kind.BUILD ? "Attach the preparation log (its first and last lines and some from between, without file names, folders or keys): it shows where it stopped"
                 : "Attach the game's log (its first and last lines and some from between, without file names, folders or keys): it shows what went wrong"));
         attach.setChecked(true);
+        attach.setOnCheckedChangeListener((v, on) -> { noLog[0] = !on; lines.setText(report.get()); });
         if (auto && log != null) {
             box.group(attach);
             android.widget.TextView marked = Ui.small(a, "");   // 3DECKER-NX: how many times the player marked a moment in this log
@@ -352,15 +355,16 @@ final class FeedbackFlow {
         }
         lines.setTypeface(android.graphics.Typeface.MONOSPACE);
         lines.setTextIsSelectable(true);
-        boolean missed = f.containsKey(Feedback.MISSING);
-        android.widget.TextView none = Ui.small(a, missed ? t(a, MISSING_NOTE) + "\n" + t(a, MISSING_NONE) : t(a, "No file names, folders or accounts are in it."));
+        boolean missed = f.containsKey(Feedback.MISSING), more = !java.util.Collections.disjoint(f.keySet(), Feedback.FROM_LOG);
+        android.widget.TextView none = Ui.small(a, (more ? t(a, FROM_LOG_NOTE) + "\n" : "") + (missed ? t(a, MISSING_NOTE) + "\n" : "")
+                + (missed || f.containsKey(Feedback.LAST_FILES) ? t(a, MISSING_NONE) : t(a, "No file names, folders or accounts are in it.")));
         android.widget.TextView stutter = f.containsKey("stutter_count") ? Ui.small(a, t(a, STUTTER_NOTE)) : null;
         if (auto) fold(a, box, "See everything that is sent", stutter != null ? new View[] {lines, stutter, none} : new View[] {lines, none}); else { box.group(lines); if (stutter != null) box.under(stutter); box.under(none); }
         android.app.AlertDialog[] self = {null};
         if (auto) {   // 3DECKER-NX (reports #668, #702): GitHub's form takes no log, so it is not beside Send
-            android.widget.TextView noLog = Ui.small(a, t(a, log != null ? "GitHub's page needs an account and does not take the log: with Send it goes." : "GitHub's page needs an account."));
+            android.widget.TextView needs = Ui.small(a, t(a, log != null ? "GitHub's page needs an account and does not take the log: with Send it goes." : "GitHub's page needs an account."));
             android.widget.Button github = Ui.button(a, t(a, "Open GitHub"), Ui.Kind.QUIET, v -> { if (self[0] != null) self[0].dismiss(); openLink(a, Feedback.url(k, title, report.get())); });
-            fold(a, box, "Other ways", noLog, github);
+            fold(a, box, "Other ways", needs, github);
         }
         // 3DECKER-NX: what is sent, kept and for how long (PRIVACY.md, in the APK)
         android.widget.Button privacy = Ui.button(a, t(a, "Privacy"), Ui.Kind.QUIET, v -> dev.peanuts.ui.LegalText.privacy(a));
@@ -462,7 +466,7 @@ final class FeedbackFlow {
     /** 3DECKER-NX: Send on a report kept because it could not be sent (UnsentOffer): the same request, with the log's excerpt that was kept */
     static void sendKept(Activity a, Unsent.One o, boolean withLog) {
         String log = withLog ? o.log : null;
-        send(a, Feedback.Kind.valueOf(o.kind), o.title, o.report, o.what, log == null ? "null" : "kept", max -> Unsent.part(log, max), o.cont);
+        send(a, Feedback.Kind.valueOf(o.kind), o.title, log == null ? Feedback.withoutLog(o.report) : o.report, o.what, log == null ? "null" : "kept", max -> Unsent.part(log, max), o.cont);
     }
 
     /** log: the excerpt of the log within so many characters, null when none goes; from: what names it for SendOnce */
@@ -623,6 +627,9 @@ final class FeedbackFlow {
     /** 3DECKER-NX: what the report's missing_files line is (Feedback.missingFiles), under it */
     static final String MISSING_NOTE = "The missing_files line has the names of the game's own files that it asked for and did not find, 5 at most.";
     static final String MISSING_NONE = "No other file names are in it, and no folders of your phone or accounts.";
+
+    /** 3DECKER-NX: what the lines of Feedback.fromLog are, under them */
+    static final String FROM_LOG_NOTE = "These lines come from the game's log, and do not go if you leave the log out: last_files, the game's own files it read just before it closed; not_drawn, what was left out of the picture; missing_shaders, the graphics (shaders) the game did not find; graphics_memory, how much graphics memory was used, free and allowed.";
 
     /** PowerManager's thermal status in words, with its number */
     static String thermal(String n) {
