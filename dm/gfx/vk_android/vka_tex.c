@@ -2946,6 +2946,16 @@ static vka_img *level_child(const tex_t *t, const vka_fmt *f) {
             return c;
         }
     }
+    // 3DECKER-NX: not shared, and the longer one's content is the GPU's: the shorter one may have nothing in it (black characters in the Storm games). The phone's log says whether another game does this
+    if (!prefix) {
+        int lk; unsigned kk = 0; static _Atomic int ns;
+        for (vka_img *p = live_first(t->mem, &lk); p; p = live_next(p, t->mem, &lk)) {
+            if (p->mem != t->mem || p->levels <= cn || p->par || p->base || p->is_video || !p->gpu_owned || p->f.vk != f->vk || !nvn_tex_level_of(&p->d, &t->d, 0, &kk) || kk) continue;
+            if (atomic_fetch_add(&ns, 1) < 6) VLOG("texture serial %llu %ux%u format %#x (%u levels) begins where serial %llu does (%u levels, the GPU's content): an image of its own, not shared (DM_VK_MIP_PREFIX=1 shares it)",
+                                                   (unsigned long long)t->serial, t->d.width, t->d.height, t->d.format, cn, (unsigned long long)p->serial, p->levels);
+            break;
+        }
+    }
     return NULL;
 }
 

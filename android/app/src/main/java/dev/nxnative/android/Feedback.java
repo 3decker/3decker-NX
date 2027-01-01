@@ -68,6 +68,7 @@ final class Feedback {
      *  Not in it, as nobody agreed to send it yet: copies (UNCHANGED, a part of the "pace cost" line on a Mali; without the word the line goes as in 2.0.4),
      *  passes (KIND_PASSES: how often a render pass was opened again on the same targets, vka_draw.c vka_rp_bar_stats);
      *  dispatches (KIND_DISPATCHES: which compute work a game recorded and this host did not run, and why, vka_dispmiss.h);
+     *  parts (KIND_PARTS: how many draws a game's render conditions left out, nvn_rcstat.h; which texture lies over a longer one's start and is not shared with it, vka_tex.c level_child);
      *  image (KIND_IMAGE: which copies between images a Vulkan game makes, vka_guest_fix.h gx_copy_seen; which shader or program the phone's OpenGL refuses in a game that uses
      *  NVN too, vka_glcheck.h). With the word image, the image lines from the middle of the log go too, inside the same LOG_NEW;
      *  engine2 (NewLines: every line the Switch 2 engine writes since 2.0.5, and the pieces its older lines got);
@@ -86,6 +87,7 @@ final class Feedback {
 
     private static final Pattern UNCHANGED = Pattern.compile("; copied again unchanged \\d+ % of \\d+ MB looked at \\([^()]*\\)");   // vk_android_mali vka_mem.c vka_mali_up_share
     private static final Pattern KIND_PASSES = Pattern.compile("\\[vk\\] a pass reopened on the same targets ");
+    private static final Pattern KIND_PARTS = Pattern.compile("\\] (?:render conditions per frame: |texture serial \\d+ .{1,80} begins where serial \\d+ does )");
     private static final Pattern KIND_DISPATCHES = Pattern.compile("\\[vk\\] dispatches not run up to frame \\d+: ");
 
     // ---- NewLines: the texts are formats as in C; a line is looked up by its first letters ----
@@ -153,6 +155,7 @@ final class Feedback {
         if (DRIVER.matcher(l).find()) return "driver";
         if (KIND_DISPATCHES.matcher(l).find()) return "dispatches";
         if (KIND_PASSES.matcher(l).find()) return "passes";
+        if (KIND_PARTS.matcher(l).find()) return "parts";
         if (!NEW_RED.matcher(l).find() && !NEW_REST.matcher(l).find()) return null;
         return KIND_IMAGE.matcher(l).find() ? "image" : KIND_SAVE.matcher(l).find() ? "save" : KIND_MEMORY.matcher(l).find() ? "memory" : "other";
     }

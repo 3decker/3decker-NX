@@ -8,6 +8,17 @@
 
 Switch update 2.3.3 (`v1048576`) uses CyberConnect2's engine, CRIWARE and NVN from Nintendo SDK 13.3.2. The [profile](game.tsv) loads `main`, NintendoSDK_movie (`subsdk0`) and `sdk` through the standard rewriter.
 
+## Characters black or missing on phones (3decker-NX, open)
+
+Six reports (#5542, #5974, #6798, #7303, #7385, #7407; 2.0.6 to 2.1.3) show fights with black or missing fighters, sometimes with only the face and the effects. They ran on two Turnips, RADV and Qualcomm's own driver, so it is not one driver. Their logs have no missing shader, no failed pipeline and no occlusion query. The Mac drew the fighters (below).
+
+Two causes fit and neither is proven:
+
+- **A shorter texture over a longer one.** CyberConnect2's Storm games copy a picture into a texture of N levels and sample another of fewer levels over the same memory, which has an image of its own with nothing in it here: black characters. They have `DM_VK_MIP_PREFIX` for it. This game also copies one level past the end of 59 textures (below). The log now says `texture serial … begins where serial … does … not shared` when a game does this.
+- **Render conditions on counters the game's own GPU work writes**, as in Marvel Ultimate Alliance 3. The log now says `render conditions per frame: … draws left out`.
+
+Both lines stay in the phone's own log; reports do not carry them (`Feedback.java`, kind `parts`). One whole log from a fight, or a run with `DM_VK_MIP_PREFIX=1` and one with `DM_RENDER_COND=0` in the game's extra environment, tells which one it is, or that it is neither.
+
 ## Profile
 
 - The NPDM declares 32 MiB of system resource. The game requests a 2.01 GiB heap, which fits in the profile's 2.125 GiB heap region. The startup address-region check found no additional reservations to size.

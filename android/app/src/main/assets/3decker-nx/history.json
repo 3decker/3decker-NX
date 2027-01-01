@@ -5458,6 +5458,29 @@
    "area": "reportes"
   },
   {
+   "id": "2.1.4-reportes-partes-que-faltan",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si en un juego faltan partes de la imagen o salen negras, el registro que queda en el teléfono dice ahora si el juego pidió no dibujarlas y si usa texturas que comparten memoria. Así podemos encontrar la causa en JoJo's Bizarre Adventure: All-Star Battle R y EA SPORTS FC 25, que siguen sin arreglo. Los reportes no lo envían. Los juegos van igual.",
+    "pt": "Se em um jogo faltam partes da imagem ou elas saem pretas, o registro que fica no celular agora diz se o jogo pediu para não desenhá-las e se usa texturas que dividem memória. Assim podemos achar a causa em JoJo's Bizarre Adventure: All-Star Battle R e EA SPORTS FC 25, que seguem sem correção. Os relatórios não o enviam. Os jogos funcionam igual.",
+    "en": "If parts of the picture are missing or black in a game, the log kept on the phone now says whether the game asked not to draw them and whether it uses textures that share memory. That helps us find the cause in JoJo's Bizarre Adventure: All-Star Battle R and EA SPORTS FC 25, which are still not fixed. Reports do not send it. Games run the same."
+   },
+   "area": "reportes",
+   "reports": [
+    7385,
+    7407,
+    7411,
+    5947
+   ]
+  },
+  {
    "id": "2.1.4-reportes-lista-vacia",
    "version": "2.1.4",
    "date": "-",

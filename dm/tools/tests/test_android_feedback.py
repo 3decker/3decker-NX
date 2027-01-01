@@ -81,6 +81,7 @@ class Reports(unittest.TestCase):
         self.assertEqual(out['logcrash'], ' '.join(['true'] * 6))   # what the GPU was doing at a crash, a missing shader's second line: on the phone only, unless logKinds has steps, shaders
         self.assertEqual(out['logdispatches'], 'true true true true')   # the dispatches a game recorded that did not run (vka_dispmiss.h): on the phone only; what went before goes
         self.assertEqual(out['logpasses'], 'true true true true')   # the passes opened again on the same targets (vka_rp_bar_stats): on the phone only; the replay's other counts go
+        self.assertEqual(out['logparts'], ' '.join(['true'] * 5))   # the draws render conditions left out, a texture over a longer one's start: on the phone only, unless logKinds has parts
         self.assertEqual(out['loghid'], ' '.join(['true'] * 5))   # the names of the controller calls the host does not take over: on the phone only, unless logKinds has hid
         self.assertEqual(out['logwaits'], ' '.join(['true'] * 5))   # what the threads wait for once no picture comes: on the phone only, unless logKinds has waits
         self.assertEqual(out['logkinds'], ' '.join(['true'] * 7))   # Feedback.logKinds: a kind taken out stays on the phone, the others go

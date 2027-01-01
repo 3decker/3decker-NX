@@ -191,6 +191,14 @@ public final class FeedbackJvmTest {
             java.nio.file.Files.write(log.toPath(), psb.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
             String pOff = Feedback.logExcerpt(log); Feedback.logKinds = allKinds + " passes"; String pOn = Feedback.logExcerpt(log); Feedback.logKinds = allKinds; log.delete();
             System.out.println("logpasses\t" + !allKinds.contains("passes") + " " + !pOff.contains("a pass reopened") + " " + (pOff.split("replay per frame", -1).length >= 3) + " " + pOn.contains("a pass reopened"));
+            // 3DECKER-NX: the draws a game's render conditions left out (nvn_rcstat.h) and a texture over a longer one's start (vka_tex.c level_child) stay on the phone, at the log's start, its end and before a crash
+            String rl = "[dm] [vk] render conditions per frame: 4.0 asked, 2.0 said no: 2.0 draws left out, 2.0 of them on counters no report wrote, read from memory (DM_RENDER_COND=0 draws everything)\n"
+                    + "[dm] [vk] texture serial 12 512x512 format 0x42 (1 levels) begins where serial 9 does (10 levels, the GPU's content): an image of its own, not shared (DM_VK_MIP_PREFIX=1 shares it)\n";
+            StringBuilder rsb = new StringBuilder("[nxlaunch] build 3decker-nx-2.0.6\n").append(po).append(rl); for (int i = 0; i < 900; i++) rsb.append("[dm] frame ").append(i).append(" ok\n");
+            rsb.append(po).append(rl).append("[dm] CRASH sig=11\n").append(rl);
+            java.nio.file.Files.write(log.toPath(), rsb.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            String rOff = Feedback.logExcerpt(log); Feedback.logKinds = allKinds + " parts"; String rOn = Feedback.logExcerpt(log); Feedback.logKinds = allKinds; log.delete();
+            System.out.println("logparts\t" + !allKinds.contains("parts") + " " + !rOff.contains("render conditions per") + " " + !rOff.contains("begins where serial") + " " + (rOff.split("replay per frame", -1).length >= 3) + " " + (rOn.contains("render conditions per") && rOn.contains("begins where serial")));
             // 3DECKER-NX: what the threads wait for once no picture comes (hle_thread.c stopped_main) and a write that faulted for ever (nvn_dirty.c): on the phone only; the line on the same stop that went before still goes
             String wl = "[dm] stopped picture: 21 s: 0x1001 'main thread' in no guest wait, runs at main+0x10 (from main+0x20), main+0x10, main+0x10; stack: main+0x30\n[dm] write that never ended: page 0x7000 was read-only with no range holding it so; made writable (1 so far)\n[dm] stopped picture: 0x1001 guest stack: [8]main+0x30 | x19=0\n",
                     wn = "[dm] no new picture for 23 s: 0x1001 'main thread' svc 14, in no guest wait, last svc 0x34 from sdk+0x1; stack:\n";
