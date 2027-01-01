@@ -335,7 +335,7 @@ Finding, keying and translating shaders (`dm/gfx/tools/shader_split.py`, `dmsh_b
 
 - **Symptom:** the same 29 shaders are missing from every phone's library and no Retry gives them; the split scans every file of the game, as its table never equals the profile's.
 - **Cause:** `Linkdata/LINKDATA_*.BIN` starts with `0x77DF9`, the count of entries and the alignment, then 16 bytes an entry (offset / alignment, 0, stored length, inflated length). Half of the entries are compressed: the inflated length, then a length and one zlib stream a chunk. The split searched the file's bytes as they are, so it saw the stored entries only.
-- **Fix:** `dm/gfx/tools/ssr_ktlink.py` reads each entry. An entry in another form is read as it is stored, and the log says how many.
+- **Fix:** `dm/gfx/tools/ssr_ktlink.py` reads each entry. An entry in another form is read as it is stored, and the log says how many. It never finds fewer shaders than the reading of the whole file: an output outside the entries is read where it is, and a damaged entry, or entries that add up to too much, has the file read whole too. An entry may inflate to 256 MB (the largest of A.O.T. 2's: 101.5 MB).
 - **Check:** `dm/tools/tests/test_split_ktlink.py`. With the real 1.0 and v917504: 739 of 746, the other 7 made at run time; the five archives take about 30 s on a PC.
 
 ### Ubisoft Anvil's GPUCODEONLY files and version 28 .forge archives

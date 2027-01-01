@@ -4,6 +4,7 @@ import io
 import struct
 import tempfile
 import unittest
+import unittest.mock
 import zlib
 from pathlib import Path
 
@@ -66,6 +67,45 @@ class KtLink(unittest.TestCase):
             e = d[:]; struct.pack_into('<I', e, at, v); self.assertFalse(kl.takes(ss, '', NAME, bytes(e[:16]), ()), at)
         for at, v in ((4, 1 << 20), (16, 1 << 20), (20, 1)):   # an index or an entry past the end
             e = d[:]; struct.pack_into('<I', e, at, v); self.assertIsNone(kl.scan(ss, self.file(e), NAME, bytes(e[:16]), (), [], {}), at)
+
+    def test_never_fewer_than_the_whole_file(self):
+        """What the reading of the whole file finds is found too: each archive is read both ways"""
+        cut = len(self.vs) // 2; gap = archive([(self.vs, 0), (b'x' * 700, 0)])
+        bad = b'SARC' + b'\x14\0\xff\xfe' + b'\xff' * 40
+        bnsh = b'BNSH' + bytes(4) + b'\xff' * 0x100
+        split = archive([(self.vs[:cut], 0), (self.vs[cut:], 0)], align=16)   # one output over two entries
+        cases = {'a damaged SARC': archive([(self.vs, 0), (bad, 0), (self.ps, 0)]), 'a damaged BNSH': archive([(self.vs, 0), (bnsh, 0), (self.ps, 0)]),
+                 'after the last entry': gap + self.ps, 'before the first': self.before(), 'over two entries': split,
+                 'in the bytes of a compressed one': archive([(packed(b'a' * 50) + self.ps, 50), (self.vs, 0)]), 'in one that does not inflate': archive([(bytes(20) + self.ps, 99), (self.vs, 0)])}
+        for what, d in cases.items():
+            with self.subTest(what):
+                res, rows, _ = scan(d); old = ss.Shaders()
+                with contextlib.redirect_stdout(io.StringIO()): ss.scan_whole(self.file(d), NAME, d[:16], old, {})
+                self.assertTrue(old.uniq); self.assertLessEqual(old.uniq.keys(), res[1].keys())
+        self.assertEqual([r[0] for r in scan(cases['after the last entry'])[1]], [f'/{NAME}#0#GLSLC@0x0', f'/{NAME}#GLSLC@{len(gap):#x}'])
+
+    def before(self):
+        d = bytearray(archive([(self.vs, 0)], align=16)); n = -len(self.ps) % 16 + len(self.ps); at = struct.unpack_from('<I', d, 16)[0]
+        struct.pack_into('<I', d, 16, at + n // 16); return bytes(d[:at * 16] + self.ps.ljust(n, b'\0') + d[at * 16:])
+
+    def test_a_damaged_entry_keeps_the_compressed_ones(self):
+        bad = b'SARC' + b'\x14\0\xff\xfe' + b'\xff' * 40; d = packed(self.ps)
+        res, rows, said = scan(archive([(self.vs, 0), (bad, 0), (d, len(self.ps))]))
+        self.assertEqual([r[0] for r in rows], [f'/{NAME}#0#GLSLC@0x0', f'/{NAME}#2#GLSLC@0x0']); self.assertIn('read whole too (entry 1', said)
+
+    def test_an_entry_over_the_limit_is_not_inflated(self):
+        big = struct.pack('<I', kl.ENTRY_MAX + 1) + struct.pack('<I', 8) + bytes(8)
+        with unittest.mock.patch.object(kl.zlib, 'decompressobj', side_effect=AssertionError): self.assertIsNone(kl.inflated(big, kl.ENTRY_MAX + 1))
+        res, rows, said = scan(archive([(big, kl.ENTRY_MAX + 1), (self.vs, 0)]))
+        self.assertEqual([r[0] for r in rows], [f'/{NAME}#1#GLSLC@0x0']); self.assertIn('1 compressed entries of 2', said)
+
+    def test_entries_over_the_same_bytes_end(self):
+        """Entries that differ only in their lengths, over one place: the limit stops them, and the whole file is read"""
+        d = bytearray(archive([(self.vs + bytes(4000), 0)] * 40)); at = struct.unpack_from('<I', d, 16)[0]
+        for i in range(40): struct.pack_into('<4I', d, 16 + 16 * i, at, 0, len(self.vs) + i, 0)
+        with unittest.mock.patch.object(kl, 'ENTRY_MAX', 0), unittest.mock.patch.object(kl, 'TOTAL_TIMES', 0.05), unittest.mock.patch.object(kl.Archive, 'entry', autospec=True, side_effect=kl.Archive.entry) as one:
+            res, rows, said = scan(bytes(d))
+        self.assertLess(one.call_count, 40); self.assertEqual(len(rows), 1); self.assertIn('add up to more than', said)
 
     def file(self, d):
         t = tempfile.NamedTemporaryFile(delete=False); self.addCleanup(Path(t.name).unlink); t.write(d); t.close(); return t.name
