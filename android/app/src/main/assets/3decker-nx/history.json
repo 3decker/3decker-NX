@@ -5029,6 +5029,24 @@
  },
  "entries": [
   {
+   "id": "2.1.3-xenoblade-3-memoria-imagenes",
+   "version": "2.1.3",
+   "date": "-",
+   "games": [
+    "010074F013262000"
+   ],
+   "kind": "rendimiento",
+   "status": "mejorado",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La memoria de las imágenes deja de crecer en sesiones largas: el juego reutiliza y libera mejor la memoria gráfica que ya no usa.",
+    "pt": "A memória das imagens para de crescer em sessões longas: o jogo reaproveita e libera melhor a memória gráfica que já não usa.",
+    "en": "Image memory stops growing in long sessions: the game now reuses and frees graphics memory it no longer needs."
+   }
+  },
+  {
    "id": "2.1.3-xenoblade-3-copias-programas",
    "version": "2.1.3",
    "date": "-",

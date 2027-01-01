@@ -163,6 +163,44 @@ iPad gameplay and DLC content beyond those menus remain unvalidated.
   was the former cut layout; with the 64 GB alias region the arena is the
   original 4 GB one, whose window the 390 MB buffer fits.)
 
+## Image memory and default gates
+
+The profile takes `baseline 6`, so it has the default gates of epochs 1 to 6
+([Default gates](../../../peanuts-docs/development/development.md)). Gate 6 is the reason: image
+memory stays level in long sessions. What each gate changes in this game, an NVN one:
+
+| Epoch | Switches | Here |
+|---|---|---|
+| 1 | `DM_VK_IMG_DECL_REMAKE` | Where storage images are declared by the shader (non-Qualcomm drivers), an image missing the declared format is remade by ending the pass early. No visible effect seen. |
+| 2 | `DM_VK_IMG_DEAD`, `DM_VK_TEX_LINGER_FRESH` | Acts. The game keeps a set of screen images per dynamic resolution; superseded ones are now freed (`dead GPU-written images` in the log). A not yet drawn render target also outlives its texture object; no visible effect seen. |
+| 3 | `DM_VK_IMG_GPU_ONCE`, `DM_VK_REUP_SAME`, `DM_VK_UB_INC` | Re-uploads of identical bytes are skipped (`hold the same bytes` in the log). Images drawn once are kept under memory pressure. Uniform shadows are built incrementally. |
+| 4 | `DM_VK_GUEST_SPV_STRIDES`, `DM_VK_GUEST_SURFACE_CAPS`, `DM_VK_UBO_NONUNIFORM`, `DM_VK_PRESENT_CATCH_UP` | The first three are for guest Vulkan games: nothing here. Presentation can now work off a late frame's delay by one refresh, once 30 frames in a row were ready early. |
+| 5 | `DM_VK_GUEST_PASS_COPY` | Guest Vulkan games only: nothing here. |
+| 6 | `DM_VK_IMGMEM_PACK` | Image memory blocks are 16 MiB and filled oldest first, so newer ones empty and are freed. |
+
+Checked on an AYN Thor (Adreno 740), 3decker-NX 2.1.2 (`6fa4feb42`), update 2.2.1, Turnip
+(Mesa 26.2.6), 2026-12-31. Each A/B pair ran the same route with the profile's gates on, then with their
+switches set to 0.
+
+| 20 minute loop, Erythia Sea | Image memory, on | Image memory, off | Process PSS at the end, on / off | Late frames of 37,490, on / off |
+|---|---|---|---|---|
+| Docked | 441 MB, level | 617 MB, level | 4155 / 4283 MB | 79 / 63 |
+| Handheld | 359 then 375 MB | 487 MB, level | 4038 / 4155 MB | 75 / 62 |
+
+- Image memory is `GL mtrack`. Process memory outside it still crept up a little in all four loops.
+  Frames over 100 ms: 29 / 28 docked, 28 / 28 handheld.
+- Short runs (the walk and the opening battle, both modes, on and off): no crash, at least 99.5 % of
+  frames shown at their refresh, sampled pictures alike.
+- Earlier, on 2.0.5 with all six gates on, four docked hours held 441 MB from the first round to the 48th;
+  without the fix one docked hour grew from 624 to 695 MB.
+- The phone's own Qualcomm driver (`69e13475cb`; the app asks before playing with it) is unstable on
+  this route with the gates on and off. Docked walk: on, one of three ran to the end (one crash in the
+  driver's shader compiler, `libllvm-qgl.so+0x98ed5c`, one GPU hang); off, three of three. Handheld: one
+  GPU hang on, one off, about 2,350 frames in. Docked runs that ended showed 94 to 95 % of frames at
+  their refresh, on and off. Too few runs to say whether the gates change how often it fails; play it on
+  Turnip.
+- A loop of an hour or more on 2.1.2, DLC, later chapters and other GPUs were not run.
+
 ## Mac validation and remaining work
 
 `boot33compact512` uses the complete shader set, the corrected compact modules
