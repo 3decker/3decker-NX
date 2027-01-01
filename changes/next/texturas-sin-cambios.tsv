@@ -3,7 +3,7 @@ area	app
 kind	rendimiento
 status	en prueba
 tier	todas
-es	La app revisa más rápido las texturas que el juego no ha cambiado, y eso deja algo de trabajo libre al procesador en escenas cargadas. Aún no hemos medido cuánto se gana en nuestros teléfonos.
-pt	O app confere mais rápido as texturas que o jogo não mudou, e isso alivia um pouco o processador em cenas pesadas. Ainda não medimos quanto se ganha nos nossos celulares.
-en	The app checks textures the game has not changed faster, which takes some work off the processor in heavy scenes. We have not measured the gain on our phones yet.
+es	Preparamos una mejora para que la app revise más rápido las texturas que el juego no ha cambiado, y deje algo de trabajo libre al procesador en escenas cargadas. Está apagada hasta medirla en un teléfono, así que por ahora los juegos van igual.
+pt	Preparamos uma melhoria para o app conferir mais rápido as texturas que o jogo não mudou e aliviar um pouco o processador em cenas pesadas. Está desligada até ser medida em um celular, então por enquanto os jogos continuam iguais.
+en	We prepared an improvement so that the app checks textures the game has not changed faster, which takes some work off the processor in heavy scenes. It is off until it is measured on a phone, so for now games run the same.
 source	Ganupi-Peanut 17ca025d; nvn_dirty.c max_clean; DM_DIRTY_MAX

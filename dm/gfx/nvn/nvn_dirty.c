@@ -51,7 +51,14 @@ typedef struct { uintptr_t base, end, mem; _Atomic uint8_t *state; _Atomic uint6
 typedef struct { uintptr_t base, end, mem; _Atomic uint8_t *state; _Atomic uint64_t *gen, *cgen; uint8_t *ever; _Atomic uint8_t *edge; size_t ecap, cap, ccap; _Atomic int live, red, shared; _Atomic uint64_t born, max_gen; } range_t;   // PEANUTS(upstream-candidate): red: a write protection in it failed (logged once)
 static int g_chunk_on = 1;   // DM_DIRTY_CHUNK=0 turns the chunk generations off
 #endif /* NX_VK_MALI */
-static int g_max_on = 1;   // 3DECKER-NX: DM_DIRTY_MAX=0: every question looks at the pages, as before
+// 3DECKER-NX: DM_DIRTY_MAX: 1 = a pool nobody wrote to since is answered without a look at its pages, 0 = every question looks at them. The Mali engine has always had it on;
+// the standard one has it off until a phone has run it
+#ifdef NX_VK_MALI
+enum { DIRTY_MAX = 1 };
+#else
+enum { DIRTY_MAX = 0 };
+#endif
+static int g_max_on = DIRTY_MAX;
 static _Atomic(range_t *) g_blk[NBLK];
 static inline range_t *rg(int i) { return &atomic_load_explicit(&g_blk[i >> BLK_SHIFT], memory_order_acquire)[i & (BLK - 1)]; }
 static _Atomic int g_nr;
@@ -458,7 +465,7 @@ void nvn_dirty_add_range(const void *mem, size_t size) {
 #ifdef NX_VK_MALI   // 3DECKER-NX
         { const char *e = getenv("DM_DIRTY_CHUNK"); g_chunk_on = !(e && !strcmp(e, "0")); }
 #endif /* NX_VK_MALI */
-        { const char *e = getenv("DM_DIRTY_MAX"); g_max_on = !(e && !strcmp(e, "0")); }   // 3DECKER-NX
+        { const char *e = getenv("DM_DIRTY_MAX"); g_max_on = e && *e ? *e != '0' : DIRTY_MAX; }   // 3DECKER-NX
         { const char *e = getenv("DM_DIRTY_BLOCK_KB"); size_t kb = e ? strtoul(e, NULL, 0) : DIRTY_BLOCK_KB; size_t b = kb << 10;   // a power of two of at least a page, else by the page
           g_bwant = b > g_pg && !(b & (b - 1)) ? b - 1 : 0;
           e = getenv("DM_DIRTY_BLOCK_AT"); g_block_at = e ? strtoull(e, NULL, 0) : 8192;
