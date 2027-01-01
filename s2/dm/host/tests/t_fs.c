@@ -300,12 +300,24 @@ static void *sdk_sym(const char *name) {
     return NULL;
 }
 
+// What a Commit leaves beside the save: where two folders can be exchanged, .new holds the version it took out, whole (a = its text), for the next Commit; with DM_SAVE_DELTA=0, nothing
+// A test folder that cannot exchange two folders, or with less than SPARE_ROOM free, keeps none either: said in a [!] line (main), and .new must then be gone as with DM_SAVE_DELTA=0
+static int no_spare_here;
+static int spare_on(void) { const char *e = getenv("DM_SAVE_DELTA"); return !no_spare_here && (!e || !*e || atoi(e)); }
+static int spare_is(const char *save, const char *text) {
+    char n[1200], a[1300]; snprintf(n, sizeof n, "%s.new", save); snprintf(a, sizeof a, "%s/a", n);
+    return spare_on() ? g_mnt[0].spare > 0 && same(a, text) : g_mnt[0].spare <= 0 && access(n, F_OK) != 0;
+}
 int main(void) {
     // Root deletes from a read-only folder anyway, and the cases of a leftover that cannot be cleared need one that stays: as an ordinary user, before any file is made
     if (!geteuid() && (setgroups(0, NULL) || setgid(65534) || setuid(65534))) { perror("t_fs: as an ordinary user"); return 1; }
     char root[1024], save[1100], work[1200], p[1200];
     const char *sp = getenv("TMPDIR"); snprintf(root, sizeof root, "%s/t_fs.XXXXXX", sp ? sp : "/tmp");
     if (!mkdtemp(root)) { perror("mkdtemp"); return 1; }
+    {   char x[1100]; snprintf(x, sizeof x, "%s/x.new", root); const int can = plat_can_exchange(root, x); const unsigned long long mb = plat_room(root) >> 20;
+        no_spare_here = !can || mb < SPARE_ROOM >> 20;
+        if (no_spare_here) printf("[!] %s %s (%llu MB free, %d needed): the version a Commit takes out is not kept here, so its checks are NOT made. Set TMPDIR to another folder\n", root,
+                                  can ? "has too little room" : "cannot exchange two folders", mb, SPARE_ROOM >> 20); }
     char rom[1100], overlay[1100], rdata[1200], odata[1200], fn[1300], got[64];
     snprintf(rom, sizeof rom, "%s/rom", root); snprintf(overlay, sizeof overlay, "%s/overlay", root); snprintf(rdata, sizeof rdata, "%s/data", rom); snprintf(odata, sizeof odata, "%s/data", overlay);
     mkdir(rom, 0755); mkdir(overlay, 0755); mkdir(rdata, 0755); mkdir(odata, 0755);
@@ -459,7 +471,7 @@ int main(void) {
     snprintf(p, sizeof p, "%s/a", save); CHECK(same(p, "old"), "before Commit the committed directory is still old");
     CHECK(h_fs_Commit("save") == RES_OK, "Commit");
     CHECK(same(p, "new"), "after Commit the committed directory is new");
-    snprintf(p, sizeof p, "%s.new", save); CHECK(access(p, F_OK) != 0, "the swapped-out old version is deleted (no .new left)");
+    CHECK(spare_is(save, "old"), "the swapped-out old version is kept whole in .new for the next Commit (DM_SAVE_DELTA=0: no .new left)");
 
     printf("④ DM_TEST_FS_FAIL=write:5:28\n");
     CHECK(write_save("save:/b", "4") == RES_PATH_NOT_FOUND, "(b does not exist: open fails, not counted as a write)");
@@ -600,7 +612,7 @@ int main(void) {
         // at a commit: the same leftover appears while the save is mounted
         mkdir(neu, 0755); mkdir(sub, 0755); put(f, "foreign"); chmod(sub, 0555);
         CHECK(write_save("save:/a", "again") == RES_OK && h_fs_Commit("save") == RES_OK && same(p, "again"), "a commit that finds one goes through (a = again)");
-        CHECK(access(neu, F_OK) != 0, "and leaves no .new behind");
+        CHECK(spare_is(save, "after") && access(sub, F_OK) != 0, "and .new holds the version before it and nothing of the leftover (DM_SAVE_DELTA=0: no .new left)");
         snprintf(cmd2, sizeof cmd2, "chmod -R u+w '%s'.new.stale-* 2>/dev/null; ls -d '%s'.new.stale-* >/dev/null 2>&1", save, save);
         CHECK(system(cmd2) == 0, "the leftovers are kept beside the save as .new.stale-<n>");
     }
@@ -612,6 +624,8 @@ int main(void) {
         snprintf(neu, sizeof neu, "%s.new", save);
         snprintf(neuc, sizeof neuc, "%s/stuck", neu);
         snprintf(out, sizeof out, "%s/commit_dedup.txt", root);
+        // found by the first commit after a mount: no version of ours is in .new (spare 0), so it has to go before anything is copied
+        rm_tree(neu); g_nmnt = 0; CHECK(h_fs_MountSave("save", NULL) == RES_OK && !g_mnt[0].ro && g_mnt[0].spare == 0, "mounted, with no version kept in .new");
         mkdir(neu, 0755); put(neuc, "x"); chmod(neu, 0555);
         fflush(NULL); pid_t pid = fork();
         if (!pid) {
@@ -627,6 +641,32 @@ int main(void) {
         }
         int st = 0; waitpid(pid, &st, 0);
         chmod(neu, 0755); rm_tree(neu);
+        // the same while .new is the version the last commit took out: a commit with nothing to write needs no .new and passes, one with a change is refused until .new can go
+        {   char q[1100], out2[1100]; snprintf(q, sizeof q, "%s/a", save); snprintf(out2, sizeof out2, "%s/commit_dedup2.txt", root);
+            CHECK(write_save("save:/a", "kept") == RES_OK && h_fs_Commit("save") == RES_OK && same(q, "kept"), "a commit (a = kept)");
+            const int kept = spare_on(); if (!kept) mkdir(neu, 0755);
+            put(neuc, "x"); chmod(neu, 0555); fflush(NULL); pid_t pid2 = fork();
+            if (!pid2) {
+                freopen(out2, "w", stderr);
+                for (int k = 0; kept && k < 25; k++) if (h_fs_Commit("save") != RES_OK || !same(q, "kept") || !same(neuc, "x")) _exit(2);
+                if (write_save("save:/a", "changed") != RES_OK) _exit(3);
+                for (int k = 0; k < 25; k++) if (h_fs_Commit("save") != RES_FAIL || !same(q, "kept")) _exit(4);
+                chmod(neu, 0755);
+                if (h_fs_Commit("save") != RES_OK || !same(q, "changed")) _exit(5);
+                char n2[1200]; snprintf(n2, sizeof n2, "%s/stuck", save); if (!access(n2, F_OK) || !access(neuc, F_OK)) _exit(6);
+                fflush(stderr); _exit(0);
+            }
+            int st2 = 0; waitpid(pid2, &st2, 0); chmod(neu, 0755); rm_tree(neu); g_mnt[0].spare = 0;
+            CHECK(WIFEXITED(st2) && WEXITSTATUS(st2) == 0, "a .new that cannot be changed: 25 commits with nothing to write pass, 25 with a change are refused with the save as it was, then it is saved (step %d)", WEXITSTATUS(st2));
+            char b2[8192] = {0}; FILE *f2 = fopen(out2, "r"); if (f2) { fread(b2, 1, sizeof b2 - 1, f2); fclose(f2); }
+            int a1 = 0, a2 = 0, a3 = 0, a4 = 0; const char *cl = kept ? "cleared after 24 failed attempts" : "cleared after 25 failed attempts";
+            for (const char *x = b2; (x = strstr(x, "save commit: clonefile")); x++) a1++;
+            for (const char *x = b2; (x = strstr(x, "cannot clear the")); x++) a2++;
+            for (const char *x = b2; (x = strstr(x, "still failing")); x++) a3++;
+            for (const char *x = b2; (x = strstr(x, cl)); x++) a4++;
+            CHECK(a1 == kept && a2 == 1 && a3 == 1 && a4 == 1, "its log: clone=%d cannot_clear=%d still_failing=%d cleared=%d (expected %d, 1, 1, 1)", a1, a2, a3, a4, kept);
+            write_save("save:/a", "again"); CHECK(h_fs_Commit("save") == RES_OK, "a = again once more");
+        }
         snprintf(cmd3, sizeof cmd3, "chmod -R u+w '%s'.new.stale-* 2>/dev/null; rm -rf '%s'.new.stale-*", save, save); system(cmd3);
         char buf[8192] = {0}; FILE *f = fopen(out, "r");
         if (f) { fread(buf, 1, sizeof buf - 1, f); fclose(f); }
@@ -663,7 +703,7 @@ int main(void) {
         mkdir(neu, 0755); put(nf, "finished"); put(m1, neu); g_nmnt = 0;
         CHECK(h_fs_MountSave("save", NULL) == RES_OK && !g_mnt[0].ro && same(p, "finished") && access(m1, F_OK) && access(neu, F_OK), "a mount finishes the interrupted swap: the new version is the save, journal and .new gone");
         mkdir(neu, 0755); put(nf, "half"); put(m1, neu);
-        CHECK(write_save("save:/a", "last") == RES_OK && h_fs_Commit("save") == RES_OK && same(p, "last") && access(m1, F_OK) && access(neu, F_OK), "a commit finishes the swap left part way first, then goes through");
+        CHECK(write_save("save:/a", "last") == RES_OK && h_fs_Commit("save") == RES_OK && same(p, "last") && access(m1, F_OK) && spare_is(save, "half"), "a commit finishes the swap left part way first, then goes through");
 #endif
     }
 
