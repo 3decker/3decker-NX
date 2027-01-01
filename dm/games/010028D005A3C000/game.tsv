@@ -1,0 +1,48 @@
+# 3DECKER-NX: The Elder Scrolls V: Skyrim (Japanese release): the profile of 01000A10041EA000 with this edition's title ID (same program as the edition we support; not tried). tools/profiles/editions.py writes it
+# What is said below of runs and measures is of that edition.
+# The Elder Scrolls V: Skyrim 1.1.404.0, Creation Engine, SDK 14.3.0, NVN.
+# 3DECKER-NX: profile of seedds/nxnative db0c6fec (seedds, MIT).  No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables).
+
+# ---- Identity ----
+title_id	010028D005A3C000
+program_id	010028D005A3C000
+
+# ---- App ----
+name	The Elder Scrolls V: Skyrim (Japanese release)
+ipa	TheElderScrollsVSkyrimJapaneserelease005A3C000.ipa
+app_category	public.app-category.role-playing-games
+
+# ---- Versions ----
+build	v393216	1.1.404.0	main=0c0cac3fcf0f0beb9dcf79cb68e30739	sdk=2aef2cffb104ee7c9e212fd2f4c731e9
+package	v393216
+shader_versions	v393216
+
+# ---- Files ----
+modules	main sdk
+romfs_marker	Data/Skyrim.esm
+zip_store	.bik:.bsa:.esm
+
+# ---- Memory ----
+# The boot reserves through alias +6.92 GiB. Keep 8 GiB of alias space and the
+# survey's existing stack and heap partition. This reservation needs extended VA on iOS.
+mem_reserve	0x228000000
+mem_alias	0x200000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+# The NPDM declares 8 MiB of system resource.
+sys_resource	0x800000
+
+# ---- Shader split ----
+shader_groups	/Data/=data
+shader_note	The Elder Scrolls V: Skyrim shaders
+
+# ---- Graphics ----
+# nvnDeviceSetDepthMode selects near zero at boot.
+depth_mode	zero
+
+# Skyrim advances by elapsed time. The display interval paces its frame loop.
+# 3DECKER-NX: fps_target left out: nothing is taken from the profile's 60 fps code, and without it the row has no use
+present_interval	display
+
+# 3DECKER-NX: the first-person hands and weapons are drawn over a depth of their own; while their pipeline is made they show in one flat colour. Off by default, not run on a phone: README.md
+option	DM_VK_PSO_EQUAL	Hands and weapons at once	Draws them at once instead of in one flat color for the first seconds. The first time each one shows, the game may pause longer. Off by default. Not tested yet. Restart the game to apply.	restart

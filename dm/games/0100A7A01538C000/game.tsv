@@ -1,0 +1,41 @@
+# 3DECKER-NX: Alba (Japanese release): the profile of 01007FB013B10000 with this edition's title ID (same program as the edition we support; not tried). tools/profiles/editions.py writes it
+# What is said below of runs and measures is of that edition.
+# Alba 1.2.3, Unity 2019.4.13f1 IL2CPP, Nintendo SDK 10.4.1, NVN.
+# 3DECKER-NX: profile of seedds/nxnative b69bc8a6 (seedds, MIT).  No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables).
+
+# ---- Identity ----
+title_id	0100A7A01538C000
+program_id	0100A7A01538C000
+
+# ---- App ----
+name	Alba (Japanese release)
+ipa	AlbaJapaneserelease01538C000.ipa
+app_category	public.app-category.games
+
+# ---- Versions ----
+build	v65536	1.0.1	main=e0a4ab13942d904c8a847409864d9e65	subsdk0=84e50460493a12f26100e5150fbff271	sdk=d9add76fc264863d85fbbd1d70076c76
+# 3DECKER-NX: 1.0.1 from peanuts-native (2ad9cdc4, GPL-3.0-or-later), not run here. shader_versions leaves it out: its shader tables are made from the dump (dm/games/README.md)
+package	v65536
+shader_versions	v65536
+
+# ---- Files ----
+modules	main subsdk0 sdk
+romfs_marker	Data/data.unity3d
+zip_store	.bnk:.dat:.resource:.unity3d
+
+# ---- Memory ----
+# The NPDM requests 16 MiB of system resources. Unity uses SDK address regions.
+# 3DECKER-NX: 1 GiB more than nxnative's: this app's SDK rules leave regions of 1 GB and more aligned to 1 GB, which cost Neon White its last one
+mem_reserve	0x180000000
+mem_alias	0x158000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x1000000
+
+# 3DECKER-NX: fps_target left out: nxnative's rule for Unity's frame limit (unity_fps.py) is not in this app
+
+# ---- Shaders ----
+shader_groups	/Data/=data
+shader_note	Alba shaders
+# NVN initialization sets near-zero depth.
+depth_mode	zero

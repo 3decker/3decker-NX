@@ -842,6 +842,14 @@ PATCH_LEDGER = [   # (title ID, the BINDING entry's 'what', entry {'class', 'why
 ]
 
 
+def of_editions(table, root=REPO):   # the rows of a base's profile for each copy of it under another edition's title ID (tools/profiles/editions.tsv): one reason for both
+    lines = [l.split('\t') for l in (pathlib.Path(root) / 'tools/profiles/editions.tsv').read_text(encoding='utf-8').splitlines() if l and not l.startswith(('#', 'id\t'))]
+    return [(c[0], row, e) for c in lines for t, row, e in table if t == c[1]]
+
+
+OPTION_LEDGER += of_editions(OPTION_LEDGER); PATCH_LEDGER += of_editions(PATCH_LEDGER)
+
+
 def profile_option_rows(d):   # the ledgered rows of a profile folder's game.tsv, in order: `option` rows of a DM_ switch, and `recommend` rows of an OPTION_SETTINGS setting
     out = []
     for line in (pathlib.Path(d) / 'game.tsv').read_text(encoding='utf-8', errors='replace').splitlines():

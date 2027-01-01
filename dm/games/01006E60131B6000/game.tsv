@@ -1,0 +1,62 @@
+# 3DECKER-NX: Immortals Fenyx Rising (Asian release): the profile of 01004A600EC0A000 with this edition's title ID (same program as the edition we support; not tried). tools/profiles/editions.py writes it
+# What is said below of runs and measures is of that edition.
+# Immortals Fenyx Rising (Ubisoft), base game 1.3.4, Ubisoft's Anvil engine on NVN with Havok and Wwise, SDK 10.4.0.
+# Profile made from a survey of the user's own .nup (read in place, no extraction); bring-up and on-device validation are still open. See README.md.
+# Format: see dm/games/README.md.
+
+# ---- Identity ----
+title_id	01006E60131B6000
+program_id	01006E60131B6000
+
+# ---- App ----
+name	Immortals Fenyx Rising (Asian release)
+ipa	ImmortalsFenyxRisingAsianrelease0131B6000.ipa
+app_category	public.app-category.adventure-games
+
+# ---- Versions ----
+build	v720896	?	main=70f3f6751d73c644bce904ccb414e35b	sdk=fc02570343694bff3f20e87d6d0318d1
+package	v720896
+shader_versions	v720896
+
+# ---- Files ----
+# main imports only from sdk (no subsdk on this build).
+modules	main sdk
+romfs_marker	ShaderDataNVN.bin
+zip_store	.forge:.pck:.webm
+
+# ---- Memory ----
+# From the survey: the NPDM declares 8 MB of system resource (virtual address memory) and main never sets
+# a heap, so the game maps its memory itself in a 4.375 GB alias region; refine these on a real boot.
+mem_reserve	0x140000000
+mem_alias	0x118000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x800000
+
+# ---- Graphics ----
+# The game selects near = 0 through nvnDeviceSetDepthMode (upstream nxnative).
+depth_mode	zero
+# Anvil submits from multiple TaskThreads and reuses indirect/guest buffers concurrently if vk-replay runs async
+# (DM_VK_WORKER=0 eliminates the KGSL VK_ERROR_DEVICE_LOST hang). Polar also set DM_VK_WALK_MEMO=0 and DM_VK_WRITE_MEMO=0
+# against rings around the moon; this replay has no such switches (nothing reads them), so they are not set here: README.md.
+# 3DECKER-NX: a game_env row only answers the game's own getenv (hle_os.c), never the host's, so Polar's game_env DM_VK_WORKER=0 did nothing here;
+# an option recommended on every phone instead, so it is on by default as Polar had it (DM_VK_WORKER_OFF, vka_worker.c: an option row can only pass 1).
+# Measured in Polar's engine only (README.md, Bring-up: the async replay-worker VK_ERROR_DEVICE_LOST); untested in this replay
+option	DM_VK_WORKER_OFF	Replay on game thread	Replays the graphics on the game's own thread instead of a separate one, against hangs where the screen freezes and the game stops. Slower. Untested. Restart the game to apply.	restart
+# On by default as in Polar's bring-up (README.md, Bring-up: the async replay-worker VK_ERROR_DEVICE_LOST)
+recommend	any	option.DM_VK_WORKER_OFF=on
+# 3DECKER-NX: buffer textures in several runs of a sparse virtual pool (DM_VK_TBUF_RUNS, vka_tbuf.c copy_runs; after Polar's vka_addr_next_phys). Off by default,
+# a player option: untested in this replay, README.md
+option	DM_VK_TBUF_RUNS	Split buffer fix	Copies buffer textures whose memory lies in several pieces one piece at a time, so meshes and characters that read them are not left without data. Untested. Restart the game to apply.	restart
+
+# 3DECKER-NX: index buffers in several pieces of a sparse virtual pool: such a draw was skipped, or read past its first piece when indirect (DM_VK_IB_VWIN, vka_mem.c
+# vka_vwin_index). Polar found the need on this game and copies them together; that these are the objects missing on a player's phone is not known. README.md
+option	DM_VK_IB_VWIN	Missing objects fix	For objects that are not drawn: also draws those whose geometry lists lie in several pieces of memory. Needs a driver with sparse memory, and does nothing without it. On by default for this game. Untested. Restart the game to apply.	restart
+# README.md, In testing: objects missing: not run on a phone; it acts only on draws that were skipped or cut
+recommend	any	option.DM_VK_IB_VWIN=on
+
+# ---- Shaders ----
+# All NVN programs are in the root ShaderDataNVN.bin: repeated GPUCODEONLY code-only blobs whose control
+# sections pair with the code area ending four bytes before each (graphics headed, compute headerless).
+shader_groups	ShaderDataNVN=global
+shader_note	Immortals Fenyx Rising shaders

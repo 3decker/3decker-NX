@@ -1,0 +1,23 @@
+# 3DECKER-NX: Danganronpa V3: Killing Harmony Anniversary Edition (Chinese release): the profile of 01001AB0140F2000 with this edition's title ID (same program as the edition we support; not tried). tools/profiles/editions.py writes it
+# What is said below of runs and measures is of that edition.
+# 3DECKER-NX: profile of igawa6/peanuts-native 4f2e52d6 (giftederic, GPL-3.0-or-later).
+baseline	2
+title_id	01000F5014620000
+program_id	01000F5014620000
+name	Danganronpa V3: Killing Harmony Anniversary Edition (Chinese release)
+build	v131072	1.0.2	main=6cbee0573826ff73225754b85f3b7cb4	subsdk0=84e50460493a12f26100e5150fbff271	sdk=d9add76fc264863d85fbbd1d70076c76
+package	v131072
+shader_versions	v131072
+modules	main subsdk0 sdk
+romfs_marker	Data/globalgamemanagers
+zip_store	.assets:.dat:.mp4:.resource:.ress:.tp:.wad
+# guess: the layout used for the RP6 startup check; independent heap measurements are pending.
+mem_reserve	0x140000000
+# guess: the layout used for the RP6 startup check; independent heap measurements are pending.
+mem_alias	0x118000000
+address_space	39
+sys_resource	0x1000000
+# guess: the layout used for the RP6 startup check; independent heap measurements are pending.
+mem_used	0x5000000
+shader_groups	/Data/=data
+shader_note	Danganronpa V3 Anniversary Edition Unity NVN shaders

@@ -84,6 +84,7 @@ def tsv_rows(path):
 # The games that started Game owned until a pick before 0.1.8's release (FrameRateCaps.ownedBefore: opt-in present pacing, fps_limit_present with no fps_limit
 # and not paced, or fps_owned_default); since then they start at FrameRateCaps.defaultLimit (60 fps), the owner's call of 2026-11-24
 OWNED_BEFORE = {
+    '010032F00C04A000',   # 3DECKER-NX: Diablo III, Japanese edition: the same program and profile as 01001B300B9BE000 below; not run here
     '01001B300B9BE000', '01002C9022770000', '01004D300C5AE000', '01006000040C2000', '010065301A2E0000', '010069401ADB8000', '01006AE02236C000',
     '01006F600FFC8000', '01006F8002326000', '01007A2027548000', '010085500130A000', '010097F018538000', '0100DAE01E4C8000', '0100F7E00C70E000',
     '01007690040A0000',   # LEGO MARVEL Super Heroes 2 (peanuts-native #2358): its author ran it 7 minutes at 60 with normal speed; untested here

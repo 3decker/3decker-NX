@@ -495,3 +495,14 @@ Still out, with what each needs:
 - Plants vs. Zombies: Replanted (peanuts-kits #658) and Life is Strange 2 (#663): nothing in them that the profiles here lack.
 - STAR OCEAN THE SECOND STORY R (`0100C5601A2E2000`, two requests): what exists for it has no licence.
 - Newer versions not taken: Absolum 1.2.1, whose build IDs nobody has published (1.23 came in, see below), and Kill la Kill - IF 1.20 (`0100A3F00C536000`, its repository has no licence).
+
+### Other editions of games already here
+
+57 editions (another region or package) whose main program is, by its full build ID, one a profile here already takes: `tools/profiles/editions.tsv`, written by `tools/profiles/editions.py`. None was tried. The IDs of `main` are also those
+of [blawar/titledb](https://github.com/blawar/titledb) (MIT). Whether an edition's `sdk`, `subsdk` and files are the same is only known when somebody prepares it: with another module Prepare stops and names it, and no shader table is shipped for them.
+
+Left out:
+
+- Metro: Last Light (`0100F0400E850000`): its name does not fit the profile whose program it would share. Piczle Colors (`010002A00D168000`): a demo.
+- No source gives the name of `010016C00F474000`, `01009EB00EBAA000` and `01002E800E9D4000` (programs of The Witcher 3), `01003B701D174000` and `0100FCC01CC40000` (THE KING OF FIGHTERS XIII) and `0100787024044000` (Trails beyond the Horizon).
+- Every edition whose build IDs are of versions no profile here takes, one of them The Witcher 3 (`0100BFE00E9CA000`, one request).
