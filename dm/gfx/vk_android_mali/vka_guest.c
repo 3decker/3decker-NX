@@ -11,6 +11,7 @@
 #include "vka_guest_crop.h"
 #include "../vk_android/vka_guest_layers.h"
 #include "../vk_android/vka_guest_pool.h"
+#include "../vk_android/vka_guest_devs.h"   // 3DECKER-NX: the live devices and their physical devices
 #include "game_profile.h"
 #include <dlfcn.h>
 #include <stdio.h>
@@ -251,6 +252,7 @@ GUEST_BIGSTACK(fp_vkQueueWaitIdle)
 // 20 s after new pipelines were made. A file of another driver or GPU is left out (its header's IDs). DM_VK_GUEST_PCACHE=0 (Game settings › Shader cache, per
 // game; restart): no cache, as before
 static struct { VkDevice dev; VkPipelineCache pc; char path[1024]; _Atomic int dirty; int gap; size_t bytes; PFN_vkGetPipelineCacheData get; } GPC;
+static pthread_mutex_t gpc_mu = PTHREAD_MUTEX_INITIALIZER;   // 3DECKER-NX: the saving thread against the device going
 static VkPipelineCache gpc_for(VkDevice d, VkPipelineCache c) {
     if (!GPC.pc || d != GPC.dev) return c;
     atomic_store_explicit(&GPC.dirty, 1, memory_order_relaxed);
@@ -281,7 +283,8 @@ static void *gpc_main(void *arg) {
     pthread_setname_np(pthread_self(), "guest-pcache");
     for (;;) {
         sleep(20); if (GPC.gap > 20) sleep((unsigned)GPC.gap - 20);
-        if (atomic_exchange_explicit(&GPC.dirty, 0, memory_order_relaxed)) gpc_save();
+        if (!atomic_exchange_explicit(&GPC.dirty, 0, memory_order_relaxed)) continue;
+        pthread_mutex_lock(&gpc_mu); if (GPC.pc) gpc_save(); pthread_mutex_unlock(&gpc_mu);   // 3DECKER-NX
     }
     return NULL;
 }
@@ -315,13 +318,13 @@ static void gpc_open(VkPhysicalDevice p, VkDevice dev) {
     if (r != VK_SUCCESS) { GPC.pc = VK_NULL_HANDLE; VRED("guest pipeline cache: vkCreatePipelineCache %d: pipelines are made without one", r); return; }
     GPC.dev = dev; GPC.bytes = n;
     VLOG("guest pipeline cache %s: %zu bytes read%s", GPC.path, n, n ? " (pipelines of earlier runs)" : "");
-    pthread_t th;
-    if (!pthread_create(&th, NULL, gpc_main, NULL)) pthread_detach(th);
+    static int started; pthread_t th;   // 3DECKER-NX: one thread, when a second device takes the cache
+    if (!started && !pthread_create(&th, NULL, gpc_main, NULL)) { started = 1; pthread_detach(th); }
 }
 
 // vkCreateDevice also remembers the device's physical device: the swapchain wrapper checks the game's transform and alpha against the Android surface.
 static PFN_vkCreateDevice fpreal_vkCreateDevice;
-static VkPhysicalDevice last_physical; static VkDevice last_device;
+static VkPhysicalDevice last_physical; static VkDevice last_device;   // of the newest live device (3DECKER-NX: vka_guest_devs.h)
 
 // PEANUTS: frame generation on a guest Vulkan game's own device (Lossless Scaling's LSFG, as vka_framegen.c on the replay's; the present below, "Frame generation").
 // The chain's shaders need shaderFloat16, shaderStorageImageExtendedFormats, shaderStorageImageWriteWithoutFormat, null descriptors (VK_EXT_robustness2) and storage
@@ -511,7 +514,7 @@ static VkResult fp_vkCreateDevice(VkPhysicalDevice p, const VkDeviceCreateInfo *
 #endif
     VLOG("guest vkCreateDevice: %d (%u queue families, %u extensions; uniform block arrays marked NonUniform: %s, frame generation: %s, instance API 0x%x)", r, ci ? ci->queueCreateInfoCount : 0,
          ci ? ci->enabledExtensionCount : 0, ubo_nonuniform ? "yes" : "no", gfg.ok ? (gfg.timing ? "ready, display timing" : "ready") : "no", guest_instance_api);
-    if (r == VK_SUCCESS) { last_physical = p; last_device = *out; gpc_open(p, *out); }
+    if (r == VK_SUCCESS) { guest_devs_add(*out, p); last_physical = p; last_device = *out; pthread_mutex_lock(&gpc_mu); gpc_open(p, *out); pthread_mutex_unlock(&gpc_mu); }
     // 3DECKER-NX: what Turnip got from the launcher (a game option such as Super Mario Galaxy's sysmem, Turnip render mode, a line of the player's); the host
     // device's line (vka_dev.c) never runs for a guest Vulkan game. Only Turnip reads TU_DEBUG
     if (r == VK_SUCCESS && getenv("TU_AUTOTUNE_ALGO")) VLOG("guest vkCreateDevice: TU_AUTOTUNE_ALGO=%s (read by Turnip only)", getenv("TU_AUTOTUNE_ALGO"));   // 3DECKER-NX
@@ -791,9 +794,10 @@ static int swap_window_locked(GSwap *s) {
     uint32_t extra = fg_extra_images();
     if (gfg.ok) ci.presentMode = VK_PRESENT_MODE_FIFO_KHR;
     uint32_t least = 1;   // the fewest images worth asking Android for
-    if (last_physical) {   // Android lists IDENTITY / rotations and OPAQUE / INHERIT; a Switch game may ask for a transform or alpha the Android surface lacks
+    VkPhysicalDevice phys = guest_devs_phys(s->dev);   // 3DECKER-NX: this swapchain's, not the last made
+    if (phys) {   // Android lists IDENTITY / rotations and OPAQUE / INHERIT; a Switch game may ask for a transform or alpha the Android surface lacks
         VkSurfaceCapabilitiesKHR caps;
-        if (real_vkGetPhysicalDeviceSurfaceCapabilitiesKHR(last_physical, ci.surface, &caps) == VK_SUCCESS) {
+        if (real_vkGetPhysicalDeviceSurfaceCapabilitiesKHR(phys, ci.surface, &caps) == VK_SUCCESS) {
             if (!(caps.supportedTransforms & ci.preTransform)) ci.preTransform = caps.currentTransform;
             {   // PEANUTS: the window's shape as the user sees it (a quarter turn swaps the extent), for Zoom to fill
                 int q = !!(caps.currentTransform & (VK_SURFACE_TRANSFORM_ROTATE_90_BIT_KHR | VK_SURFACE_TRANSFORM_ROTATE_270_BIT_KHR | VK_SURFACE_TRANSFORM_HORIZONTAL_MIRROR_ROTATE_90_BIT_KHR | VK_SURFACE_TRANSFORM_HORIZONTAL_MIRROR_ROTATE_270_BIT_KHR));
@@ -897,7 +901,8 @@ static VkResult guest_vkCreateSwapchainKHR(VkDevice d, const VkSwapchainCreateIn
         .samples = VK_SAMPLE_COUNT_1_BIT, .tiling = VK_IMAGE_TILING_OPTIMAL, .usage = ci->imageUsage | VK_IMAGE_USAGE_TRANSFER_SRC_BIT,
         .sharingMode = VK_SHARING_MODE_EXCLUSIVE, .initialLayout = VK_IMAGE_LAYOUT_UNDEFINED};
     VkPhysicalDeviceMemoryProperties mp = {0};
-    if (last_physical) px_vkGetPhysicalDeviceMemoryProperties(last_physical, &mp);
+    VkPhysicalDevice phys = guest_devs_phys(d);   // 3DECKER-NX: as in swap_window
+    if (phys) px_vkGetPhysicalDeviceMemoryProperties(phys, &mp);
     VkFenceCreateInfo fci = {.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO};
     VkResult r = VK_SUCCESS;
     for (uint32_t i = 0; r == VK_SUCCESS && i < s->n; i++) {
@@ -1116,7 +1121,7 @@ static VkResult copy_submit(GSwap *s, VkQueue q, uint32_t i, uint32_t j, const V
     if (!s->pool) {
         // The copy goes on a queue whose family runs transfer commands: the present's if it does, else one the game took of a graphics family
         VkQueueFamilyProperties fp[16]; uint32_t nf = 16;
-        px_vkGetPhysicalDeviceQueueFamilyProperties(last_physical, &nf, fp);
+        px_vkGetPhysicalDeviceQueueFamilyProperties(guest_devs_phys(s->dev), &nf, fp);   // 3DECKER-NX
         uint32_t fam = UINT32_MAX; VkQueue cq = VK_NULL_HANDLE; unsigned nq = atomic_load(&nqueues);
         const VkQueueFlags runs = VK_QUEUE_GRAPHICS_BIT | VK_QUEUE_COMPUTE_BIT | VK_QUEUE_TRANSFER_BIT;
         for (unsigned k = 0; k < nq; k++) if (queues[k].q == q && queues[k].family < nf && (fp[queues[k].family].queueFlags & runs)) { cq = q; fam = queues[k].family; }
@@ -1260,11 +1265,11 @@ static int fg_chain(GSwap *s, int flow, VkExtent2D e) {   // e: the picture's si
 #define GD(f) G.fn.f = (PFN_##f)real_gdpa(s->dev, #f);
         VKA_DEVICE_FNS(GD)
 #undef GD
-        px_vkGetPhysicalDeviceMemoryProperties(last_physical, &G.mp);
+        px_vkGetPhysicalDeviceMemoryProperties(guest_devs_phys(s->dev), &G.mp);   // 3DECKER-NX
         G.dev = s->dev;
     }
     PFN_vkGetPhysicalDeviceProperties props = (PFN_vkGetPhysicalDeviceProperties)dlsym(loader, "vkGetPhysicalDeviceProperties");
-    VkPhysicalDeviceProperties pp = {0}; if (props) props(last_physical, &pp);
+    VkPhysicalDeviceProperties pp = {0}; if (props) props(guest_devs_phys(s->dev), &pp);   // 3DECKER-NX
     G.d = (lsfg_dev){s->dev, s->cq, s->family, queue_lock(s->cq), pp.limits.minUniformBufferOffsetAlignment ? pp.limits.minUniformBufferOffsetAlignment : 256, &G.fn, gd_mem_type, gd_queue_idle, NULL};
     VkResult r = VK_SUCCESS;
     for (int i = 0; i < LSFG_MAX_GENERATIONS && r == VK_SUCCESS; i++) {
@@ -1746,6 +1751,25 @@ typedef void (*na_self_fn)(void *, const void *);
 #define NA_D(f) static na_destroy_fn na_real_##f; static void na_##f(void *d, uint64_t h, const void *a) { (void)a; na_real_##f(d, h, NULL); }
 #define NA_S(f) static na_self_fn na_real_##f; static void na_##f(void *d, const void *a) { (void)a; na_real_##f(d, NULL); }
 NA_CREATE(NA_C) NA_DESTROY(NA_D) NA_DESTROY_SELF(NA_S)
+// 3DECKER-NX: a device going takes nothing of the host's with it: the newest other one stands for it where no device is at hand, and gets the pipeline cache kept between runs
+static void gone_vkDestroyDevice(void *d, const void *a) __attribute__((used));
+static void gone_vkDestroyDevice(void *d, const void *a) {
+    (void)a; if (!d) return;
+    guest_dev left = guest_devs_drop(d);
+    pthread_mutex_lock(&gpc_mu);
+    if (GPC.pc && GPC.dev == d) {
+        atomic_store_explicit(&GPC.dirty, 0, memory_order_relaxed);   // (no save here: an exit does not wait for one)
+        PFN_vkDestroyPipelineCache drop = (PFN_vkDestroyPipelineCache)real_gdpa((VkDevice)d, "vkDestroyPipelineCache");
+        if (drop) { FP_IN; drop((VkDevice)d, GPC.pc, NULL); FP_OUT; }
+        GPC.pc = VK_NULL_HANDLE; GPC.dev = VK_NULL_HANDLE;
+        if (left.dev) gpc_open((VkPhysicalDevice)left.phys, (VkDevice)left.dev);
+    }
+    pthread_mutex_unlock(&gpc_mu);
+    if (last_device == (VkDevice)d) { last_device = (VkDevice)left.dev; last_physical = (VkPhysicalDevice)left.phys; }
+    VLOG("guest vkDestroyDevice%s", left.dev ? ": another one is left" : "");
+    na_real_vkDestroyDevice(d, NULL);
+}
+GUEST_BIGSTACK(gone_vkDestroyDevice)
 // The guest's descriptor pools with VK_DESCRIPTOR_POOL_CREATE_FREE_DESCRIPTOR_SET_BIT (vka_guest_pool.h; DM_VK_GUEST_POOL_FREE=0: as asked)
 static VkResult pool_vkCreateDescriptorPool(void *d, const void *ci, const void *a, void *o) {
     (void)a;
@@ -2157,6 +2181,7 @@ static void *wrapped(const char *name) {
 #undef TR_W
 #define NA_W(f) if (!strcmp(name, #f)) return na_real_##f ? (void *)na_##f : NULL;
     if (!strcmp(name, "vkCreateDescriptorPool")) return na_real_vkCreateDescriptorPool ? (void *)pool_vkCreateDescriptorPool : NULL;
+    if (!strcmp(name, "vkDestroyDevice")) return na_real_vkDestroyDevice ? (void *)gone_vkDestroyDevice_bs : NULL;   // 3DECKER-NX
     NA_CREATE(NA_W) NA_DESTROY(NA_W) NA_DESTROY_SELF(NA_W)
 #undef NA_W
 #define WRAPPED(f) if (!strcmp(name, #f)) return (void *)guest_##f##_bs;
