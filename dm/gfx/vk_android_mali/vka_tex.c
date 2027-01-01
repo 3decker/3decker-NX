@@ -66,6 +66,7 @@ void vka_mem_describe(uint64_t addr, char *out, size_t n);   // (vka_mem.c, diag
 #include "vka_bc_dec.h"
 #include "vka_bc_alias.h"
 #include "vka_bc_gpu.h"
+#include "vka_mali_save.h"   // 3DECKER-NX
 // 3DECKER-NX: a BCn slice decoded on the CPU, a big one by the upload threads too (DM_VK_MALI_BC_BANDS, live, default 1; 0: this thread only, as before)
 static void bc_decode_mt(int fmt, const uint8_t *src, uint8_t *dst, uint32_t w, uint32_t h) {
     int fail = 0;
@@ -3996,7 +3997,8 @@ static void upload_(vka_img *im, const tex_t *t, VkCommandBuffer cb, uint64_t *n
     uint64_t bytes = 0;
     // A sparse pool's texture: gathered from its page table by bands, unmapped ones as zero texels (until 2026-11-03 a copy of its whole range was made first)
     if (im->vpool) { if (!im->vbind) upload_sparse_parts(im, cb, 0, 0, 1, 0); return; }   // (a GPU-written one's content is the GPU's: sparse_bind)
-    uint8_t *part = NULL; const uint8_t *src = t->mem;
+    uint8_t *part = NULL; const uint8_t *src = t->mem; size_t part_cap = 0;
+    const int reuse = V.mali_staging && VKA_ENV("DM_VK_MALI_BC_REUSE", 0);   // 3DECKER-NX: one buffer (part) for the blocks of every level and layer (vka_mali_save.h)
     for (uint32_t lv = 0; lv < (linear ? 1 : im->levels); lv++) {
         uint32_t w = im->w >> lv ? im->w >> lv : 1, h = im->h >> lv ? im->h >> lv : 1, z = is3d ? (im->depth >> lv ? im->depth >> lv : 1) : 1;
         uint32_t bx = (w + f->bw - 1) / f->bw, by = (h + f->bh - 1) / f->bh;
@@ -4081,7 +4083,7 @@ static void upload_(vka_img *im, const tex_t *t, VkCommandBuffer cb, uint64_t *n
                     continue;
                 }
 
-                uint8_t *bc_linear = malloc(bc_piece);
+                uint8_t *bc_linear = reuse ? vkbr_take(&part, &part_cap, bc_piece) : malloc(bc_piece), *bc_own = reuse ? NULL : bc_linear;   // 3DECKER-NX
                 if (!bc_linear) { free(part); return; }
                 uint64_t bc_rb_t0 = now_ns();
                 if (linear) {
@@ -4091,13 +4093,13 @@ static void upload_(vka_img *im, const tex_t *t, VkCommandBuffer cb, uint64_t *n
                     for (uint32_t y = 0; y < bc_by; y++) memcpy(bc_linear + y * bc_pitch, src + y * st, bc_pitch);
                 } else if (nvn_deswizzle(d, lv + im->base, ly, src, bc_linear, bc_pitch)) {
                     VRED_ONCE("texture serial %llu format %#x target %d: no CPU deswizzle", (unsigned long long)t->serial, d->format, d->target);
-                    free(bc_linear); free(part); return;
+                    free(bc_own); free(part); return;
                 }
                 uint64_t bc_rb_ns = now_ns() - bc_rb_t0;
                 vka_span s;
                 VkDeviceSize s_align = im->mali_astc_out ? (V.sb_align ? V.sb_align : 256) : 16;
                 if (!vka_scratch(dec_piece, s_align, &s)) {
-                    free(bc_linear); free(part); return;
+                    free(bc_own); free(part); return;
                 }
                 uint64_t bc_cpu_t0 = now_ns();
                 for (uint32_t iz = 0; iz < z; iz++) {
@@ -4107,7 +4109,7 @@ static void upload_(vka_img *im, const tex_t *t, VkCommandBuffer cb, uint64_t *n
                 }
                 uint64_t bc_cpu_ns = now_ns() - bc_cpu_t0;
                 vka_bc_prof_note(VKA_BC_SITE_UPLOAD, t->serial, d->format, w, h, bc_piece, dec_piece, bc_cpu_ns, bc_rb_ns);
-                free(bc_linear);
+                free(bc_own);
                 if (im->mali_astc_out) {
                     if (!vka_astc_encode_and_copy(cb, im, &s, lv, ly, w, h, z, 0, 0, 0, 0, &bytes)) {
                         static _Atomic int _astc_uc_fb;

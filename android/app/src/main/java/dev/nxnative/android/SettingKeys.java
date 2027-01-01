@@ -101,6 +101,7 @@ public final class SettingKeys {
             k("vk_guest_pcache", 'b', GAME_ONLY, R, "own, on"),
             k("vk_instance", 'b', GAME_ONLY, R, "own, off"),
             k("vk_classic_rp", 'b', GAME_ONLY, R, "own, off"),
+            k("mali_try", 'b', GAME_ONLY, R, "own, off"),   // 3DECKER-NX: MaliTry
             k("motion_pct", 'i', GAME_ONLY, R, "own, 50"),
             k("motion_invert", 's', GAME_ONLY, R, "own, none"),
             k("tilt_buttons", 'i', GAME_ONLY, R | S2, "own, off"),   // 3DECKER-NX: TiltButtons

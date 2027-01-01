@@ -43,6 +43,7 @@ static void fbl_pass_begin(void);   // PEANUTS: feedback loops (below, beside DY
 #include "vka_spvpatch.h"   // PEANUTS: VKA_VIN_CVT (vin_build)
 #include "../../host/dm_mod.h"   // the vertex hook and the viewport request a mod library may set (vka_vertex_hook, vka_vp_adjust)
 #include "vka_bindmemo.h"   // 3DECKER-NX
+#include "vka_mali_save.h"   // 3DECKER-NX
 #include <math.h>
 #include <stdio.h>
 #include <stddef.h>
@@ -238,6 +239,9 @@ static sw_buf_ent_t g_sw_buf[SW_BUF_CACHE_N];
 static uint64_t g_sw_sub = 1, g_sw_hit, g_sw_miss;
 static int g_sw_cache_on = 1, g_sw_hash;
 _Static_assert(SW_BUF_CACHE_N == VKBM_SLOTS, "vkbm_slot");
+// 3DECKER-NX: MaliPeanutGPT-G720's Opt1-Opt3 (vka_mali_save.h), as this submission read their switches; all off by default, copy mode only
+static vkul_tab g_lub; static int g_lub_on, g_lub_two;   // DM_VK_MALI_LOCAL_UBO, DM_VK_MALI_UBO_WAY2
+static vkdr g_msr;   // DM_VK_MALI_SET_REUSE
 
 static int g_tbs_on; static uint64_t g_tbs_sub = 1;   // PEANUTS: static texel buffers (tbuf_static): DM_VK_TBUF_STATIC as this submission read it, and the submissions recorded with it on
 static int g_ph_ask;   // 3DECKER-NX: vka_draw_sub_begin is asking for the 1x1 zero images (placeholder)
@@ -246,6 +250,8 @@ void vka_draw_sub_begin(VkCommandBuffer cb, unsigned slot) {
     g_sw_sub++;
     g_sw_cache_on = V.mali_staging && VKA_ENV("DM_VK_MALI_SW_CACHE", 1);
     { int h = VKA_ENV("DM_VK_MALI_SW_HASH_OPT", 0) != 0; if (h != g_sw_hash) { memset(g_sw_buf, 0, sizeof g_sw_buf); g_sw_hash = h; } }   // 3DECKER-NX: vka_bindmemo.h
+    g_lub_on = V.mali_staging && VKA_ENV("DM_VK_MALI_LOCAL_UBO", 0) && !VKA_ENV("DM_VK_MALI_UPLOAD_ATTRIB", 0); g_lub_two = VKA_ENV("DM_VK_MALI_UBO_WAY2", 0) != 0;   // 3DECKER-NX: (that diagnostic counts every copy)
+    vkdr_begin(&g_msr, V.mali_staging && VKA_ENV("DM_VK_MALI_SET_REUSE", 0));   // 3DECKER-NX: the last submission's sets go with the slot's pools, below
     rp_miss_reset();
     vka_mali_sync_reset();
     { void vka_mem_rec_thread(void); vka_mem_rec_thread(); }   // the address lookups' cache outside TLS for the recording thread (vka_mem.c)
@@ -766,6 +772,7 @@ static VkImageView zrt_attach(const p_set_rt *rt, int i, vka_img *im, const vka_
     return v;
 }
 // PEANUTS end
+#include "vka_bc4_set.inc"   // 3DECKER-NX
 static void bcrt_flush(void) {   // the shadows' blocks into their textures (after the pass's barrier)
     if (!R.nbc) return;
     for (int k = 0; k < R.nbc; k++) {
@@ -803,7 +810,9 @@ static void bcrt_flush(void) {   // the shadows' blocks into their textures (aft
             VkBufferImageCopy sh_to_buf = {s_in.off, 0, 0, {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, nl}, {0, 0, 0}, {bw, bh, 1}};
             vk.vkCmdCopyImageToBuffer(g_cb, sh->img, VK_IMAGE_LAYOUT_GENERAL, s_in.buf, 1, &sh_to_buf);
             vka_barrier(g_cb);
-            if (!vka_bc_gpu_dispatch(g_cb, im->d.format, s_in.buf, s_in.off, bc_total,
+            const int b4 = im->d.format == 0x49 && V.mali_staging && !V.push_desc && VKA_ENV("DM_VK_MALI_BC4_SET", 0);   // 3DECKER-NX: BC4 (vka_bc4_set.inc)
+            if (b4 ? !bc4_decode(g_cb, (VkDescriptorBufferInfo){s_in.buf, s_in.off, bc_total}, (VkDescriptorBufferInfo){s_dec.buf, s_dec.off, dec_total}, mw, mh, nl, bw, bh) :
+                !vka_bc_gpu_dispatch(g_cb, im->d.format, s_in.buf, s_in.off, bc_total,
                                      s_dec.buf, s_dec.off, dec_total, mw, mh, nl, bw, bh)) {
                 atomic_fetch_add_explicit(&g_bcrt_addr_fail, 1, memory_order_relaxed);
                 VRED_ONCE("bcrt_flush: GPU BCn decode failed for texture serial %llu (fmt %#x)",
@@ -1639,7 +1648,12 @@ static int ubo_desc(const vka_shader *sh, uint32_t binding, uint64_t addr, uint6
     if (!size || size > V.ub_range) size = size ? V.ub_range : 65536 < V.ub_range ? 65536 : V.ub_range;
     int ro_opt = vka_mali_upload_opt_on() ? 1 : 0;
     uint64_t gw_ep = 0; uint32_t iv_gen = 0, seg_gen = 0; sw_buf_ent_t *ce = NULL;
-    if (g_sw_cache_on && ro_opt) {
+    vkul_key lk; int local = g_lub_on;   // 3DECKER-NX: DM_VK_MALI_LOCAL_UBO, in the place of the table below
+    if (local) {
+        lk = (vkul_key){addr, size, g_sw_sub, vka_tex_gw_epoch(), vka_mali_iv_gen(), atomic_load_explicit(&vka_seg_gen, memory_order_relaxed), UB.q.seq};
+        const uint64_t *v = vkul_find(&g_lub, &lk, g_lub_two);
+        if (v) { *bi = (VkDescriptorBufferInfo){(VkBuffer)v[0], v[1], v[2]}; return 1; }
+    } else if (g_sw_cache_on && ro_opt) {
         gw_ep = vka_tex_gw_epoch();
         iv_gen = vka_mali_iv_gen();
         seg_gen = atomic_load_explicit(&vka_seg_gen, memory_order_relaxed);
@@ -1657,7 +1671,7 @@ static int ubo_desc(const vka_shader *sh, uint32_t binding, uint64_t addr, uint6
     uint64_t run = vka_gpu_addr_run(addr, size, &b, &o);   // PEANUTS: resolve virtual pool UBOs
     if (decl && short_fix(addr, size, run, 0, 0, "a uniform buffer", &b, &o)) { *bi = (VkDescriptorBufferInfo){b, o, size}; return 1; }   // 3DECKER-NX
     uint64_t ext = UB.q.n ? ub_clamp(sh, binding, size) : size;   // 3DECKER-NX
-    if (ext < size && ub_overlaps(addr, size)) ce = NULL;   // 3DECKER-NX: bound in place for what this shader reads; another shader of the same buffer may need the shadow
+    if (ext < size && ub_overlaps(addr, size)) { ce = NULL; local = 0; }   // 3DECKER-NX: kept in neither table: bound in place for what this shader reads; another shader of the same buffer may need the shadow
     if (UB.q.n && ub_overlaps(addr, run && run < ext ? run : ext)) {   // PEANUTS
         uint64_t sz = run && run < ext ? run : ext;
         // PEANUTS: a shadow made earlier in this pass is reused while no update since touched its range and no other write was recorded (vka_ub_defer.h memo)
@@ -1677,6 +1691,7 @@ static int ubo_desc(const vka_shader *sh, uint32_t binding, uint64_t addr, uint6
     if (run && !(o % V.ub_align) && !(addr % V.ub_align)) {
         *bi = (VkDescriptorBufferInfo){b, o, run};
         if (ce) *ce = (sw_buf_ent_t){addr, size, g_sw_sub, gw_ep, iv_gen, seg_gen, UB.q.seq, 0, 1, *bi};
+        if (local) vkul_put(&g_lub, &lk, g_lub_two, (uint64_t)b, o, run);   // 3DECKER-NX
         return 1;
     }
     vka_span s; if (!vka_scratch(size, V.ub_align, &s)) return 0;
@@ -2781,6 +2796,12 @@ void vka_drv_memo_stats(char *b, size_t n) {
              g_pd_delta_all ? 100.0 * g_pd_delta_w / (double)g_pd_delta_all : 0.0,
              sh + sm ? 100.0 * sh / (double)(sh + sm) : 0.0, (unsigned long long)sh, (unsigned long long)(sh + sm));
     g_pd_delta_w = g_pd_delta_all = 0;
+    if (g_lub.looks | g_msr.all) {   // 3DECKER-NX: since the last line, only with their switches on
+        size_t at = strlen(b); if (at < n) snprintf(b + at, n - at, "; uniform buffers %.0f %% found again (%llu/%llu, %llu in the second place); sets %.0f %% bound again (%llu/%llu)",
+            g_lub.looks ? 100.0 * g_lub.hits / (double)g_lub.looks : 0.0, (unsigned long long)g_lub.hits, (unsigned long long)g_lub.looks, (unsigned long long)g_lub.hits2,
+            g_msr.all ? 100.0 * g_msr.found / (double)g_msr.all : 0.0, (unsigned long long)g_msr.found, (unsigned long long)g_msr.all);
+        g_lub.looks = g_lub.hits = g_lub.hits2 = 0; g_msr.all = g_msr.found = 0;
+    }
     VLOG("M11B_STEP0 tex_diag: defer(calls=%llu cpugpu=%llu plat=%llu fail=%llu h0=%llu hnz=%llu) desc(tot=%llu tid0=%llu noview=%llu ph=%llu)",
          (unsigned long long)atomic_load_explicit(&g_m11_def_calls, memory_order_relaxed),
          (unsigned long long)atomic_load_explicit(&g_m11_def_cpugpu, memory_order_relaxed),
@@ -2879,6 +2900,19 @@ static void set_no_nulls(void) {
         }
     }
 }
+// 3DECKER-NX: g_w as the words that decide a set's contents (vka_mali_save.h); 0 = a set that is not looked for (none or too many writes, or one of another shape)
+static int set_words(vkdr_w *o) {
+    if (!g_w.n || g_w.n > VKDR_MAX) return 0;
+    for (uint32_t i = 0; i < g_w.n; i++) {
+        const VkWriteDescriptorSet *w = &g_w.w[i]; if (w->pNext || w->descriptorCount != 1) return 0;
+        o[i] = (vkdr_w){{(uint64_t)w->dstBinding << 32 | w->dstArrayElement, (uint64_t)w->descriptorType}};
+        if (w->pBufferInfo) { o[i].w[2] = (uint64_t)w->pBufferInfo->buffer; o[i].w[3] = w->pBufferInfo->offset; o[i].w[4] = w->pBufferInfo->range; }
+        else if (w->pImageInfo) { o[i].w[2] = (uint64_t)w->pImageInfo->sampler; o[i].w[3] = (uint64_t)w->pImageInfo->imageView; o[i].w[4] = (uint64_t)w->pImageInfo->imageLayout; }
+        else if (w->pTexelBufferView) o[i].w[2] = (uint64_t)*w->pTexelBufferView;
+        else return 0;
+    }
+    return 1;
+}
 // The writes of g_w bound: pushed (only what changed since the last push) or as a set, and the texture pool set
 static int sets_push(const vka_layout *lay, VkPipelineBindPoint bp, int any_pool) {
     uint64_t t2_ = g_prof ? cntvct() : 0;
@@ -2887,10 +2921,15 @@ static int sets_push(const vka_layout *lay, VkPipelineBindPoint bp, int any_pool
                      else if (ps == 2) vk.vkCmdPushDescriptorSetKHR(g_cb, bp, lay->layout, 0, g_dwn, g_dw); }
     else {
         g_pd[bp == VK_PIPELINE_BIND_POINT_COMPUTE].n = 0;   // set 0 bound as a set: the last push is no longer what the draws see
-        VkDescriptorSet set = set_alloc(lay->set0); if (!set) return 0;
-        for (uint32_t i = 0; i < g_w.n; i++) g_w.w[i].dstSet = set;
         set_no_nulls();
-        if (g_w.n) vk.vkUpdateDescriptorSets(V.dev, g_w.n, g_w.w, 0, NULL);
+        vkdr_w mw[VKDR_MAX]; const int look = g_msr.on && bp == VK_PIPELINE_BIND_POINT_GRAPHICS && set_words(mw);   // 3DECKER-NX: DM_VK_MALI_SET_REUSE
+        VkDescriptorSet set = look ? (VkDescriptorSet)vkdr_find(&g_msr, (uint64_t)lay->set0, g_w.n, mw) : VK_NULL_HANDLE;
+        if (!set) {
+            set = set_alloc(lay->set0); if (!set) return 0;
+            for (uint32_t i = 0; i < g_w.n; i++) g_w.w[i].dstSet = set;
+            if (g_w.n) vk.vkUpdateDescriptorSets(V.dev, g_w.n, g_w.w, 0, NULL);
+            if (look) vkdr_put(&g_msr, (uint64_t)lay->set0, g_w.n, mw, (uint64_t)set);
+        }
         vk.vkCmdBindDescriptorSets(g_cb, bp, lay->layout, 0, 1, &set, 0, NULL);
     }
     if (g_prof) g_ps[2] += cntvct() - t2_;
