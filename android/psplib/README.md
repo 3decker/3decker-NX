@@ -101,7 +101,10 @@ one Korean and the dialogs' atlas. Latin text is about 16% narrower than with PP
   a `.pbp` is left to PlayStation. Title and picture come from the game itself (`PARAM.SFO`, `ICON0.PNG`; `PspDisc`); a `.chd` shows its file's name. No cover is downloaded.
 - **Saves:** the console's memory stick is `psp/saves/PSP/SAVEDATA` in the app's external files folder, one for all games. Save states and the autosave are the app's (`psp/states`, `psp/resume`).
 - **Resolution:** Picture settings, 1x (480 x 272), 2x or 4x, used the next time a game opens. **Frame skip:** the game's menu, off to 3, kept for each game.
-- **Not there:** online and console-to-console play, sign-in, cheats, texture packs.
+- **Texture packs:** a pack the player puts in `psp/saves/PSP/TEXTURES/<the game's code, ULUS10000>/` (unpacked, or whole as `textures.zip`) is used from the next start
+  (`TexPacks`: the core's `ppsspp_texture_replacement` is on only while a folder there has something in it). A `.ktx2` takes about a quarter of a `.png`'s graphics memory; `.dds` is for PCs. The
+  phone's own backup leaves the folder out. Not tried on a phone. There is no screen for it yet, and most file managers cannot reach the folder.
+- **Not there:** online and console-to-console play, sign-in, cheats.
 - **Closing:** the core draws from a thread of its own, so `GbaActivity` never lets LibretroDroid close it without OpenGL: the process ends with the screen.
 
 ## In the app

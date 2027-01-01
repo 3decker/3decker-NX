@@ -391,7 +391,7 @@ public final class GbaActivity extends ComponentActivity {
 
     /**
      * Flycast's options (its core option keys): its own replacement of the BIOS; a memory card for each game in saves/; drawing on the app's thread with the console
-     * on another, which the app's patch paces by the sound; nothing of the network
+     * on another, which the app's patch paces by the sound; nothing of the network; the player's texture packs when there is one (TexPacks)
      */
     private Variable[] dcVariables() {
         skip = Math.max(0, Math.min(3, getSharedPreferences(DC_GAMES, MODE_PRIVATE).getInt("skip " + saveName, 0)));
@@ -407,12 +407,13 @@ public final class GbaActivity extends ComponentActivity {
                 new Variable("reicast_emulate_bba", "disabled", null),
                 new Variable("reicast_upnp", "disabled", null),
                 new Variable("reicast_dcnet", "disabled", null),
+                new Variable("reicast_custom_textures", TexPacks.word(TexPacks.dc(dir())), null),
         };
     }
 
     /**
      * PPSSPP's options (its core option keys): OpenGL ES through LibretroDroid; the resolution of the Picture settings; nothing of the network (no Wi-Fi switch, no
-     * server, no UPnP) and no cheats
+     * server, no UPnP) and no cheats; the player's texture packs when there is one (TexPacks)
      */
     private Variable[] pspVariables() {
         skip = Math.max(0, Math.min(3, getSharedPreferences(PSP_GAMES, MODE_PRIVATE).getInt("skip " + saveName, 0)));
@@ -426,6 +427,7 @@ public final class GbaActivity extends ComponentActivity {
                 new Variable("ppsspp_enable_builtin_pro_ad_hoc_server", "disabled", null),
                 new Variable("ppsspp_enable_upnp", "disabled", null),
                 new Variable("ppsspp_cheats", "disabled", null),
+                new Variable("ppsspp_texture_replacement", TexPacks.word(TexPacks.psp(dir())), null),
         };
     }
 

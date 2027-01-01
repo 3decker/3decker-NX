@@ -17,6 +17,7 @@
     <exclude domain="external" path="sega/system" />
     <exclude domain="external" path="ps1/system" />
     <exclude domain="external" path="psp/system" />
+    <exclude domain="external" path="psp/saves/PSP/TEXTURES" />
     <exclude domain="external" path="dc/system" />
     <exclude domain="external" path="ws/system" />
     <exclude domain="external" path="ngp/system" />
