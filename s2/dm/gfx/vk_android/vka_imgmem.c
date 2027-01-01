@@ -165,7 +165,13 @@ static VkDeviceMemory ahead_take(uint32_t type, uint64_t size) {
         VLOGQ(mem, "large texture ahead: %.0f MiB made for serial %llu taken %.0f ms after it was ready, waited %.1f ms", size / 1048576.0, (unsigned long long)e.serial, (t1 - e.t) / 1e6, (t1 - t0) / 1e6); }
     return (VkDeviceMemory)(uintptr_t)e.mem;
 }
-static int spare_free(int drop) { return (drop ? ready_drop() + ahead_free(0, 0) : 0) + spare_free_tab(&g_sp, drop) + spare_free_tab(&g_sps, drop); }
+static int ready_on(void);
+// drop: 0 what is old, 1 the system is short of memory, 2 an allocation was refused. Without blocks made ahead (RAM saver) a type keeps one empty block even when the system is short;
+// only a refused allocation needs that one too (after asterwake 08621433)
+static int spare_free(int drop) {
+    int n = drop > 1 || (drop && ready_on()) ? ready_drop() : 0;
+    return n + (drop ? ahead_free(0, 0) : 0) + spare_free_tab(&g_sp, drop) + spare_free_tab(&g_sps, drop);
+}
 static _Atomic int g_sp_freeing;
 static void *spare_free_main(void *drop) { spare_free(drop != NULL); atomic_store(&g_sp_freeing, 0); return NULL; }
 // Called at each prune. drop: the system is short of memory. Freed on a thread of its own: giving back hundreds of MiB takes tens of ms
@@ -207,7 +213,7 @@ static VkResult dedicated(VkImage img, uint32_t type, int kind, const VkMemoryRe
     if (!m->dm) {
         uint64_t t0 = now_ns();
         r = vk.vkAllocateMemory(V.dev, &ai, NULL, &m->dm);
-        if (r && spare_free(1)) r = vk.vkAllocateMemory(V.dev, &ai, NULL, &m->dm);
+        if (r && spare_free(2)) r = vk.vkAllocateMemory(V.dev, &ai, NULL, &m->dm);
         atomic_fetch_add_explicit(&g_ded_ns, now_ns() - t0, memory_order_relaxed);
         if (r) { m->dm = VK_NULL_HANDLE; return r; }
         atomic_fetch_add_explicit(&g_ded_n, 1, memory_order_relaxed); atomic_fetch_add_explicit(&g_ded_b, mr->size, memory_order_relaxed);
@@ -526,7 +532,6 @@ void vka_imem_stats(char *o, size_t n) {
 }
 static int ready_drop(void) {   // frees the empty blocks
     iblock *gone = NULL; int n = 0;
-    if (!ready_on()) return 0;
     pthread_mutex_lock(&g_imu);
     for (int t = 0; t < VK_MAX_MEMORY_TYPES; t++) for (iblock **p = &g_blocks[t]; *p;) {
         iblock *b = *p;

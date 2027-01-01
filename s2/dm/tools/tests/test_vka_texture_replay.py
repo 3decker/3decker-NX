@@ -3755,11 +3755,26 @@ static void sblk_free(sblk *b) {
 }
 """
         code += part("static sblk *g_ready;", "// Ready blocks:")
+        code += r"""
+static int refuse, asked; static sblk made_block = {.size = 1};
+static sblk *sblk_new(VkDeviceSize n, int indices) { return asked++ < refuse ? NULL : &made_block; }
+#define nanosleep(...) ((void)0)
+"""
+        code += part("static sblk *sblk_again(", "// Keep the usual allocator's")
         code += part("static void retire(int c,", "// ---------- Upload batches")
         code += part("static uint64_t g_n_ubatch,", "int vka_up_on(")
         code += part("void vka_up_throttle(", "void vka_up_stats(")
         code += r"""
+static void refused(void) {   // a block the driver refused: what the GPU is done with goes back first, what it still reads stays
+    sblk uploading = {.up = 1, .size = 16*MB, .fence = 4}, done = {.next = &uploading, .size = 16*MB, .fence = 7};
+    g_utl = 1; g_busy = &done; g_scratch_bytes = 32*MB;
+    timeout_on_query = 1; assert(!sblk_again(MB, 0) && !asked && done.size && g_busy == &done);   // the GPU hung at that very reading: nothing is given back
+    hung = timeout_on_query = 0;
+    assert(sblk_again(MB, 0) == &made_block && asked == 1 && !done.size && g_busy == &uploading && uploading.size);
+    g_busy = NULL; g_scratch_bytes = 0;
+}
 int main(void) {
+    refused();
     g_utl = 1; query_error = 1; assert(up_done() == 0); query_error = 0;
     sblk b[16] = {0};
     for (int i = 0; i < 16; i++) {
@@ -4176,7 +4191,7 @@ int main(void) {
 #include "vka_zshare.h"
 static uint64_t avail_mb = 8192;
 static void vka_ram_now(uint64_t *t, uint64_t *a) { *t = 16ull << 30; *a = avail_mb << 20; }
-static _Atomic int on = 1, fail, made, mine, live; static pthread_t self;
+static _Atomic int on = 1, fail, refuse_once, made, mine, live; static pthread_t self;
 static int hole_mb = 16;
 #define VKA_ENV(k,d) (!strcmp(k, "DM_VK_IMGMEM_READY") ? on : !strcmp(k, "DM_VK_IMGMEM_BLOCK_MB") ? BLOCK_MB : !strcmp(k, "DM_VK_IMGMEM_HOLE_MB") ? hole_mb : (d))
 #define VRED_ONCE(...) abort()
@@ -4189,7 +4204,7 @@ static vkz_tab Z;
 static struct { VkDevice dev; VkPhysicalDeviceProperties props; uint64_t max_alloc; } V;
 static void release(VkDevice dev, VkDeviceMemory dm, void *a) { live--; }
 static VkResult allocate(VkDevice d, const VkMemoryAllocateInfo *ai, const void *a, VkDeviceMemory *m) {
-    usleep(20000); if (fail) return VK_ERROR_OUT_OF_DEVICE_MEMORY;
+    usleep(20000); if (fail || atomic_exchange(&refuse_once, 0)) return VK_ERROR_OUT_OF_DEVICE_MEMORY;
     live++; mine += pthread_equal(self, pthread_self()) != 0; *m = (VkDeviceMemory)(uintptr_t)++made; return VK_SUCCESS;
 }
 static VkResult bind(VkDevice d, VkImage i, VkDeviceMemory m, VkDeviceSize o) { return VK_SUCCESS; }
@@ -4271,6 +4286,9 @@ int main(void) {
     for (unsigned n = 0; n < sizeof all / sizeof *all; n++) vka_imem_free(all[n]);
     assert(!S.runs && !S.run_bytes && !S.ded && S.blocks == 1);
     spare_free(1); assert(live == 1);                                                   // the one empty block
+    // refused memory: that block goes too, and the image gets its own
+    refuse_once = 1; vka_imem r = image(12 * MB, (VkImage)(uintptr_t)1); assert(!r.blk && live == 1 && !S.blocks && S.freed == 1);
+    vka_imem_free(&r);
 }
 """
         run_fixture(code)

@@ -1584,8 +1584,9 @@ static sblk *sblk_new(VkDeviceSize n, int indices) {
     if (t == UINT32_MAX) t = vka_mem_type(mr.memoryTypeBits, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT, 0);
     VkMemoryAllocateInfo ai = {VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO, .allocationSize = mr.size, .memoryTypeIndex = t};
     void *p = NULL;
-    if (t == UINT32_MAX || vk.vkAllocateMemory(V.dev, &ai, NULL, &b->mem) || vk.vkBindBufferMemory(V.dev, b->buf, b->mem, 0) || vk.vkMapMemory(V.dev, b->mem, 0, VK_WHOLE_SIZE, 0, &p)) {
-        VRED("scratch block of %llu bytes not allocated", (unsigned long long)n); if (b->mem) vk.vkFreeMemory(V.dev, b->mem, NULL); vk.vkDestroyBuffer(V.dev, b->buf, NULL); free(b); return NULL; }
+    VkResult r = t == UINT32_MAX ? VK_ERROR_FEATURE_NOT_PRESENT : vk.vkAllocateMemory(V.dev, &ai, NULL, &b->mem);
+    if (r || vk.vkBindBufferMemory(V.dev, b->buf, b->mem, 0) || vk.vkMapMemory(V.dev, b->mem, 0, VK_WHOLE_SIZE, 0, &p)) {
+        VRED("scratch block of %llu bytes not allocated", (unsigned long long)n); if (!r) vk.vkFreeMemory(V.dev, b->mem, NULL); vk.vkDestroyBuffer(V.dev, b->buf, NULL); free(b); return NULL; }
     b->ptr = p; atomic_fetch_add(&g_scratch_bytes, n); atomic_fetch_add(&g_scratch_n, 1); vka_mem_grew(n); return b;
 }
 uint64_t vka_scratch_bytes(uint32_t *blocks) { if (blocks) *blocks = atomic_load(&g_scratch_n); return atomic_load(&g_scratch_bytes); }
@@ -1679,6 +1680,7 @@ static sblk *sblk_again(VkDeviceSize n, int indices) {
     for (int i = 0; i < (full ? 1 : 3) && !b && !vka_hung(); i++) {
         if (i) { struct timespec ts = {0, 50000000}; nanosleep(&ts, NULL); }
         uint64_t done = vka_done(), udone = up_done();
+        if (vka_hung()) break;   // (read after a timeout, the values can say done what the GPU still reads)
         for (sblk **pp = &g_busy; *pp;) { sblk *o = *pp; if (sblk_idle(o, done, udone)) { *pp = o->next; sblk_free(o); } else pp = &o->next; }
         b = sblk_new((n + 0xFFFF) & ~(VkDeviceSize)0xFFFF, indices);
     }
