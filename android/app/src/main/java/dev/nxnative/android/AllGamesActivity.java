@@ -683,6 +683,7 @@ public final class AllGamesActivity extends Activity {
     /** Whether this APK has the console at all (Console order lists only those) */
     static boolean has(String k) {
         switch (k) {
+            case SWITCH: return Pieces.switch1();
             case SWITCH2: return S2.present();
             case OtherGames.GC: return Gc.present();
             case OtherGames.WIIU: return WiiU.present();

@@ -42,7 +42,7 @@ public final class UpdatePage extends Activity {
     /** Home's start: the check, once a process; the page opens for a release it was not shown for yet */
     public static boolean onStart(Activity a, Updates.Source src, boolean available) {
         source = src;
-        Updates.onStart(a, src, available && dev.peanuts.PeanutsPrefs.setupDone(a), () -> { Updates.shown(a); open(a); }, o -> remind(a, o));   // marked before it opens, so a page that fails comes once, not at every start; not over the first-run setup
+        Updates.onStart(a, src, available && (dev.peanuts.PeanutsPrefs.setupDone(a) || !dev.nxnative.android.HomeFront.switch1()), () -> { Updates.shown(a); open(a); }, o -> remind(a, o));   // marked before it opens, so a page that fails comes once, not at every start; not over the first-run setup
         if (Updates.justUpdated(a)) a.getWindow().getDecorView().post(() -> Popups.success(a, "3decker-NX " + BuildConfig.VERSION_NAME + " is installed. Its changelog is in Settings, App.", "updated"));
         return true;
     }
@@ -196,6 +196,8 @@ public final class UpdatePage extends Activity {
         LinearLayout column = new LinearLayout(this);
         column.setOrientation(LinearLayout.VERTICAL);
         notesScroll.addView(column, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        consoles = new LinearLayout(this);
+        consoles.setOrientation(LinearLayout.VERTICAL);
         if (wide) {
             LinearLayout side = new LinearLayout(this);
             side.setOrientation(LinearLayout.VERTICAL);
@@ -215,12 +217,14 @@ public final class UpdatePage extends Activity {
             root.addView(notesScroll, rp);
             headBeta = beta();   // over the notes: the buttons at the left stay in reach
             PUi.add(column, headBeta, 0);
+            PUi.add(column, consoles, 0);
             PUi.add(column, whats, PUi.SECTION_GAP);
             PUi.add(column, notes, 8);
         } else {
             PUi.add(column, header, 0);
             if (!notesOnly) {
                 PUi.add(column, head(), 8);
+                PUi.add(column, consoles, 0);
                 PUi.add(column, whats, PUi.SECTION_GAP);
             }
             PUi.add(column, notes, 8);
@@ -256,6 +260,7 @@ public final class UpdatePage extends Activity {
     /** A phone held upright: the version and its facts over the notes (the state with its buttons is the bar below) */
     private TextView headTitle, headLine;
     private View headBeta;
+    private LinearLayout consoles;   // 3DECKER-NX
 
     private View head() {
         LinearLayout card = PUi.card(this);
@@ -302,7 +307,7 @@ public final class UpdatePage extends Activity {
         Offer o = Updates.offer();
         Problem p = Updates.problem();
         String sig = Updates.phase() + "|" + (o == null ? "" : o.tag) + "|" + (p == null ? "" : p.text) + "|" + Updates.asks() + "|" + Updates.building() + "|" + Updates.small();
-        if (!sig.equals(shown)) { shown = sig; state(o, p); }
+        if (!sig.equals(shown)) { shown = sig; state(o, p); consoles(); }
         numbers();
         if (headTitle != null && !wide) {
             headTitle.setText(o == null ? "3decker-NX " + BuildConfig.VERSION_NAME : "Version " + version(o));
@@ -314,10 +319,19 @@ public final class UpdatePage extends Activity {
         else if (o == null && notesOf == null && Updates.phase() != Updates.Phase.CHECKING) { notesOf = ""; changelog(); }
     }
 
+    /** 3DECKER-NX: an app in pieces: its consoles, over the notes */
+    private void consoles() {
+        if (consoles == null) return;
+        consoles.removeAllViews();
+        if (Updates.consoles().isEmpty()) return;
+        PUi.add(consoles, PUi.section(this, "For your consoles"), PUi.SECTION_GAP);
+        PUi.add(consoles, dev.nxnative.android.ConsolesPage.card(this, Updates.consoles()), 8);
+    }
+
     private String facts(Offer o) {
         return Lang.format(this, Updates.runningBeta() ? "You have {}, a beta. {} from {}. Games, builds, saves, mods and settings stay."
                 : "You have {}. {} from {}. Games, builds, saves, mods and settings stay.", haveVersion(), Problem.mb(Updates.size()), o.sourceName)
-                + (Updates.small() ? " " + Lang.format(this, "Only what changed is downloaded; the whole version is {}.", Problem.mb(o.apk.size))
+                + (Updates.inPieces() ? " " + Lang.any(this, "Only what changed in the consoles you have.") : Updates.small() ? " " + Lang.format(this, "Only what changed is downloaded; the whole version is {}.", Problem.mb(o.apk.size))
                 : Updates.wholeOnly() ? " " + Lang.any(this, "The whole version is downloaded: a small update does not fit the app as it is installed here.") : "");   // 3DECKER-NX
     }
 
@@ -391,6 +405,7 @@ public final class UpdatePage extends Activity {
         Runnable again = check ? () -> { if (source != null) Updates.check(this, source); } : install ? this::install : () -> Updates.download(this, false);
         String word = check ? "Check again" : install ? "Install" : Updates.done() > 0 ? "Go on" : "Try again";
         View page = o != null && o.page != null ? other("Open release page", () -> Updates.openPage(this)) : null;
+        if (p.why == Problem.Why.PIECES) { buttons(main("Not now", this::finish)); return; }   // 3DECKER-NX: no release page: its APK put in by hand would take the consoles out
         switch (p.why.next) {
             case ANYWAY: buttons(main("Download now", () -> Updates.download(this, true)), other("Not now", this::finish)); break;
             case STORAGE: buttons(main("Open storage", () -> Updates.openStorage(this)), other(word, again)); break;

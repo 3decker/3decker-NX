@@ -29,9 +29,10 @@ class Folders(unittest.TestCase):
         ui = (SRC.parent / 'UpdateSavesUi.java').read_text(encoding='utf-8')
         clear = (REPO / 'android/app/src/main/java/dev/peanuts/ui/ClearDataPage.java').read_text(encoding='utf-8')
         self.assertIn('UpdateSaves.triforce(l, new File(root, "dolphin/Triforce"));', ui)
-        for d in ('dolphin/GC', 'dolphin/Triforce', 'dolphin/Wii/title', 'dolphin/StateSaves'):
+        for d in ('dolphin/GC', 'dolphin/Triforce', 'dolphin/Wii/title', 'dolphin/Wii/shared2', 'dolphin/GBA/Saves', 'dolphin/StateSaves'):
             if not d.endswith('Triforce'): self.assertIn(f'new UpdateSaves.Source("{d}/", new File(root, "{d}"))', ui)
-            self.assertIn(f'new File(root, "{d.removesuffix("/title")}")', clear)
+            self.assertIn(f'new File(root, "{d.removesuffix("/title").removesuffix("/shared2")}")', clear)
+        self.assertNotIn('"dolphin/Load', ui)   # WiiSD.raw: 128 MB when Dolphin makes it, more when the player's own
 
 
 if __name__ == '__main__':

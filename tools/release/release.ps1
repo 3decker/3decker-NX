@@ -51,6 +51,7 @@ param(
   [string]$PatchCache = $(if ($env:NX_PATCH_CACHE) { $env:NX_PATCH_CACHE } else { Join-Path $PSScriptRoot '..\..\android\app\out\published' }),   # 3DECKER-NX: a folder for the earlier versions' APKs (about 1.3 GB a version, downloaded from GitHub): the small updates from them are made and uploaded (make_patches.py)
   [ValidateRange(1, 20)][int]$PatchVersions = 3,   # how many earlier versions get a small update, of those whose app takes them (2.1.7 on); an APK that is missing only leaves out its own
   [string]$Bsdiff = $env:NX_BSDIFF,            # the folder bsdiff4 was installed in (pip install --target <folder> bsdiff4); without it the small updates are about twice as big
+  [switch]$Pieces,      # 3DECKER-NX: the standard app lets the player choose consoles (-PnxPieces=true), and the release carries each as an APK of its own beside the whole ones (cut_pieces.py, make_piece_patches.py)
   [switch]$SkipBuild,   # check APKs already in android/app/out instead of building them
   [switch]$Force        # a dry run on a work tree with changes, a used tag or an unreleased changelog (for trying this script); never with -Publish
 )
@@ -268,7 +269,7 @@ if (-not $SkipBuild) {
       $log = Join-Path $out "build-$fl-$Version.log"
       New-Item -ItemType Directory -Force $out | Out-Null
       Write-Host "  building $fl (log: $log)"
-      cmd /c ".\gradlew.bat apk -PnxApp=peanuts -PnxRelease=true -PnxVersion=$Version $($flag -join ' ') `"-PnxPackStage=$PackStage`" --console=plain > `"$log`" 2>&1"
+      cmd /c ".\gradlew.bat apk -PnxApp=peanuts -PnxRelease=true -PnxVersion=$Version $($flag -join ' ')$(if ($Pieces -and $fl -eq 'standard') { ' -PnxPieces=true' }) `"-PnxPackStage=$PackStage`" --console=plain > `"$log`" 2>&1"
       if ($LASTEXITCODE -ne 0) { Fail "the $fl build failed: see $log" }
       Ok "$fl built"
     }
@@ -327,6 +328,25 @@ try {
 } catch { $patches = @(); Write-Host "  none: $_" -ForegroundColor Yellow }
 $ErrorActionPreference = $keep
 
+# 3DECKER-NX: the consoles as pieces. Not an extra: an app that offers to choose consoles needs them, so a piece that is not made stops the release before anything is public
+$pieceFiles = @()
+if ($Pieces) {
+  Step 'Consoles as pieces'
+  if (-not $env:NX_SIGN_STORE) { Fail 'no release key for the pieces: NX_SIGN_STORE, NX_SIGN_ALIAS and NX_SIGN_PASS (or -SignFile)' }
+  $pd = Join-Path $out "pieces-$Version"
+  if (Test-Path $pd) { Remove-Item -Recurse -Force $pd }
+  & $py -u -I tools/release/cut_pieces.py $apks[0] $pd --name "3decker-nx-$Version" --sdk $sdk --ks $env:NX_SIGN_STORE --alias $env:NX_SIGN_ALIAS --pass-env NX_SIGN_PASS
+  if ($LASTEXITCODE -ne 0) { Fail 'the pieces were not made (above)' }
+  $pieceFiles = @(Get-ChildItem $pd -Filter '*.split' | ForEach-Object FullName)
+  $pa = @('-u', '-I', 'tools/release/make_piece_patches.py', '--version', $Version, '--full', $apks[0], '--pieces', $pd)
+  if ($Bsdiff) { $pa += @('--bsdiff', $Bsdiff) }
+  foreach ($d in Get-ChildItem $out -Directory -Filter 'pieces-*' | Where-Object { $_.Name -match '^pieces-(\d+\.\d+\.\d+)$' -and [version]$Matches[1] -lt [version]$Version } | Sort-Object { [version]$_.Name.Substring(7) } | Select-Object -Last $PatchVersions) { $pa += @('--before', "$($d.Name.Substring(7))=$($d.FullName)") }
+  & $py @pa
+  if ($LASTEXITCODE -notin 0, 3) { Fail 'the small updates of the pieces were not made (above)' }
+  $patches += @(Get-Content (Join-Path $pd 'patches.txt') | Where-Object { $_ } | ForEach-Object { Join-Path $pd $_ })
+  Ok "$($pieceFiles.Count) pieces"
+}
+
 if (-not $Publish) {
   Write-Host "`nDry run done: everything checks out. Nothing was tagged, pushed or uploaded. Add -Publish -Notes <file> to publish $Version." -ForegroundColor Yellow
   exit 0
@@ -347,7 +367,7 @@ Ok 'pushed to the public repo'
 $kind = if ($Beta) { @('--prerelease', '--latest=false') } else { @('--latest') }   # 3DECKER-NX: a beta is a pre-release, and the latest stays the last stable one
 Run gh (@('release', 'create', $tag, $apks[0], '--repo', $Repo, '--title', $(if ($Beta) { "3decker-NX $Version (beta)" } else { "3decker-NX $Version" }), '--notes-file', $Notes, '--target', 'main') + $kind)
 Ok "release $tag with $(Split-Path $apks[0] -Leaf)"
-foreach ($f in $apks | Select-Object -Skip 1) {
+foreach ($f in @($apks | Select-Object -Skip 1) + $pieceFiles) {
   Run gh @('release', 'upload', $tag, $f, '--repo', $Repo)
   Ok "uploaded $(Split-Path $f -Leaf)"
 }
@@ -357,7 +377,7 @@ if ($Beta) {
   if ((gh release view $tag --repo $Repo --json isPrerelease --jq '.isPrerelease') -ne 'true') { Fail "$tag is not marked a pre-release" }
 } elseif ($latest -ne $tag) { Fail "GitHub's latest release is $latest, not $tag" }
 $names = (gh release view $tag --repo $Repo --json assets --jq '.assets[].name') -join ','   # one name a line: Windows PowerShell 5.1 strips the quotes inside a native argument (join(",") reached jq as join(,))
-foreach ($f in $apks) { if ($names -notmatch [regex]::Escape((Split-Path $f -Leaf))) { Fail "the release lacks $(Split-Path $f -Leaf)" } }
+foreach ($f in $apks + $pieceFiles) { if ($names -notmatch [regex]::Escape((Split-Path $f -Leaf))) { Fail "the release lacks $(Split-Path $f -Leaf)" } }
 Ok $(if ($Beta) { "GitHub: $tag is a beta (pre-release), with $($apks.Count) APKs; promote it later with -Promote" } else { "GitHub: $tag is the latest release, with $($apks.Count) APKs" })
 Write-Host "`n$Version is published (branch $branch)." -ForegroundColor Green
 

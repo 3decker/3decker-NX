@@ -41,14 +41,22 @@ public final class UpdateSavesUi {
     private static boolean running;      // a backup is being made: one at a time, also when its page closed or turned meanwhile
     private static File copying;         // the backup Save a copy writes
 
+    /** What the app weighs: its APK, and the consoles' beside it */
+    private static long size(Context c) {
+        android.content.pm.ApplicationInfo i = c.getApplicationInfo();
+        long n = new File(i.sourceDir).length();
+        if (i.splitSourceDirs != null) for (String s : i.splitSourceDirs) n += new File(s).length();
+        return n;
+    }
+
     /** Where the backups go: &lt;app storage&gt;/backups (an update keeps it; an uninstall deletes it) */
     public static File folder(Context c) { return new File(AppStorage.root(c), "backups"); }
 
-    /** The consoles that may leave an APK again (new_consoles.tsv): their saves are copied whether this one has them or not, and no folder is made for one that was never here */
-    private static final String[] NEW_CONSOLES = {SmallFiles.PS2, SmallFiles.SATURN, SmallFiles.X360};
+    /** The small consoles and the new ones, which an app may not have (Pieces, new_consoles.tsv): their saves are copied whether this one has them or not, and no folder is made for one that was never here */
+    private static final String[] MAY_BE_AWAY = {SmallFiles.WS, SmallFiles.NGP, SmallFiles.LYNX, SmallFiles.PCE, SmallFiles.PS2, SmallFiles.SATURN, SmallFiles.X360};
 
-    /** Every save folder: the ones under app storage as whole folders, a game's own picked save folder (Folders; a Switch 2 game's in that side's preferences) on its own. missed: the picked ones out of reach */
-    static List<UpdateSaves.Source> sources(Context c, List<String> missed) {
+    /** Every save folder: the ones under app storage as whole folders, a game's own picked save folder (Folders; a Switch 2 game's in that side's preferences) on its own. missed: the picked ones out of reach; away: where their files are in a .zip (UpdateSaves.only) */
+    static List<UpdateSaves.Source> sources(Context c, List<String> missed, List<String> away) {
         File root = AppStorage.root(c), files = c.getFilesDir();
         List<UpdateSaves.Source> l = new ArrayList<>();
         l.add(new UpdateSaves.Source("switch/saves/", new File(root, "saves")));
@@ -59,6 +67,8 @@ public final class UpdateSavesUi {
         l.add(new UpdateSaves.Source("dolphin/GC/", new File(root, "dolphin/GC")));
         UpdateSaves.triforce(l, new File(root, "dolphin/Triforce"));
         l.add(new UpdateSaves.Source("dolphin/Wii/title/", new File(root, "dolphin/Wii/title")));
+        l.add(new UpdateSaves.Source("dolphin/Wii/shared2/", new File(root, "dolphin/Wii/shared2")));   // the Miis and what Wii games share. Load/WiiSD.raw (the Wii's SD card) stays out: 128 MB or more
+        l.add(new UpdateSaves.Source("dolphin/GBA/Saves/", new File(root, "dolphin/GBA/Saves")));   // Game Boy Advance games linked to a GameCube one
         l.add(new UpdateSaves.Source("dolphin/StateSaves/", new File(root, "dolphin/StateSaves")));
         l.add(new UpdateSaves.Source("cemu/mlc01/usr/save/", new File(root, "cemu/mlc01/usr/save")));
         for (File d : new File[] {Gba.dir(c), Nds.dir(c), N64.dir(c), Nes.dir(c), Snes.dir(c), Sega.dir(c), Ps1.dir(c), Dc.dir(c)}) {   // Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega, PlayStation, Dreamcast (its memory cards): battery saves (with their backups) and save states
@@ -71,10 +81,8 @@ public final class UpdateSavesUi {
         l.add(new UpdateSaves.Source("psp/saves/PSP/SAVEDATA/", new File(psp, "saves/PSP/SAVEDATA")));
         l.add(new UpdateSaves.Source("psp/states/", new File(psp, "states")));
         l.add(new UpdateSaves.Source("psp/resume/", new File(psp, "resume")));
-        for (Small.Console s : Small.all()) if (!java.util.Arrays.asList(NEW_CONSOLES).contains(s.key)) for (String d : new String[] {"saves", "states", "resume"})   // 3DECKER-NX: android/smalllib's consoles
-            l.add(new UpdateSaves.Source(s.key + "/" + d + "/", new File(s.dir(c), d)));
         File own = Gba.dir(c).getParentFile();
-        for (String k : NEW_CONSOLES) for (String d : new String[] {"saves", "states", "resume", "system/pcsx2/memcards", "system/Xenia-Edge/content"}) {   // Saturn's memory is in saves; PlayStation 2's cards and Xbox 360's saves are in system
+        for (String k : MAY_BE_AWAY) for (String d : new String[] {"saves", "states", "resume", "system/pcsx2/memcards", "system/Xenia-Edge/content"}) {   // Saturn's memory is in saves; PlayStation 2's cards and Xbox 360's saves are in system
             File f = new File(own, k + "/" + d);
             if (f.isDirectory()) l.add(new UpdateSaves.Source(k + "/" + d + "/", f, d.endsWith("/content") ? UpdateSaves.X360_DOWNLOADS : null));
         }
@@ -85,9 +93,9 @@ public final class UpdateSavesUi {
                 File base = Folders.save(c, g);
                 if (base == null || base.getAbsolutePath().startsWith(saves) || !seen.add(base.getAbsolutePath())) continue;
                 picked(c, l, "switch/folders/" + g.titleId.toUpperCase(Locale.ROOT) + "/", base,
-                        Folders.goneSave(c, g) != null || Folders.savesFolderProblem(c, g) != null, missed);   // gone as the game's start says it; a game without a save yet is no news
+                        Folders.goneSave(c, g) != null || Folders.savesFolderProblem(c, g) != null, missed, away);   // gone as the game's start says it; a game without a save yet is no news
             }
-        } catch (RuntimeException e) { Log.w(TAG, "save backup: the games' own save folders: " + e); missed.add(e.toString()); }
+        } catch (RuntimeException e) { Log.w(TAG, "save backup: the games' own save folders: " + e); missed.add(e.toString()); away.add("switch/folders/"); }
         @SuppressWarnings("deprecation") android.content.SharedPreferences s2 = c.getSharedPreferences(dev.peanuts.PrefsFiles.S2_LAUNCHER, Context.MODE_MULTI_PROCESS);
         @SuppressWarnings("deprecation") String games2 = c.getSharedPreferences("s2_games", Context.MODE_MULTI_PROCESS).getString("list", "");
         String app2 = new File(root, "s2/saves").getAbsolutePath() + File.separator;
@@ -95,8 +103,8 @@ public final class UpdateSavesUi {
             if (!e.getKey().matches("folder_save_[0-9A-Fa-f]{16}") || !(e.getValue() instanceof String)) continue;   // the Switch 2 side's Folders.pickedSave
             File base = new File((String) e.getValue());
             String id = e.getKey().substring(12).toUpperCase(Locale.ROOT);
-            if (!base.getAbsolutePath().startsWith(app2) && seen.add(base.getAbsolutePath())) picked(c, l, "switch2/folders/" + id + "/", base, true,
-                    games2.toUpperCase(Locale.ROOT).contains(id.substring(2, 15)) ? missed : new ArrayList<>());   // (a game no longer in the list: a card that is out is no news)
+            boolean listed = games2.toUpperCase(Locale.ROOT).contains(id.substring(2, 15));
+            if (!base.getAbsolutePath().startsWith(app2) && seen.add(base.getAbsolutePath())) picked(c, l, "switch2/folders/" + id + "/", base, true, listed ? missed : new ArrayList<>(), away);   // (a game no longer in the list: a card that is out is no news)
         }
         // A save of the first versions, beside the game, that the game's next start copies into app storage (that side's Prefs.oldSaveDefault and SaveMigrate)
         for (AllGamesActivity.S2Game g : AllGamesActivity.s2Games(c)) {
@@ -106,14 +114,14 @@ public final class UpdateSavesUi {
                 File old = up == null ? null : new File(up, d + "/" + id);
                 if (old == null || seen.contains(old.getAbsolutePath()) || !SaveMigrate.needed(old, new File(root, "s2/saves/" + id))) continue;
                 seen.add(old.getAbsolutePath());
-                picked(c, l, "switch2/beside/" + d + "/", old, false, missed);
+                picked(c, l, "switch2/beside/" + d + "/", old, false, missed, away);
             }
         }
         return l;
     }
 
-    private static void picked(Context c, List<UpdateSaves.Source> l, String prefix, File save, boolean expected, List<String> missed) {
-        if (SaveStore.unreachable(save, AppStorage.root(c), Compat.allFiles()) | !UpdateSaves.add(l, prefix, save, expected)) missed.add(save.getPath());
+    private static void picked(Context c, List<UpdateSaves.Source> l, String prefix, File save, boolean expected, List<String> missed, List<String> away) {
+        if (SaveStore.unreachable(save, AppStorage.root(c), Compat.allFiles()) | !UpdateSaves.add(l, prefix, save, expected)) { missed.add(save.getPath()); away.add(prefix + save.getName()); }
     }
 
     /** The backup first (once a process for this version), then install. Nothing is installed when the screen went away meanwhile: its Install goes on from the backup made */
@@ -135,40 +143,24 @@ public final class UpdateSavesUi {
         running = true;
         String stamp = new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ROOT).format(new Date());
         new Thread(() -> {
-            List<String> missed = new ArrayList<>();
-            UpdateSaves.Result r = UpdateSaves.update(sources(app, missed), folder(app), BuildConfig.VERSION_NAME, stamp, UpdateSaves.CAP,
-                    new File(app.getApplicationInfo().sourceDir).length(),   // about what the new version is
+            List<String> missed = new ArrayList<>(), away = new ArrayList<>();
+            UpdateSaves.Result r = UpdateSaves.update(sources(app, missed, away), folder(app), BuildConfig.VERSION_NAME, stamp, UpdateSaves.CAP,
+                    size(app),   // about what the new version is
+                    away,
                     (n, all) -> a.runOnUiThread(() -> bar.setProgress((int) (n * 1000 / Math.max(1, all)))));
             Log.i(TAG, "save backup before the update: " + r.outcome + " " + (r.zip != null ? r.zip : "") + " " + r.bytes + " bytes" + (r.detail != null ? " (" + r.detail + ")" : ""));
             a.runOnUiThread(() -> {
                 running = false;
                 if (missed.isEmpty() && (r.outcome == UpdateSaves.Outcome.DONE || r.outcome == UpdateSaves.Outcome.EMPTY)) doneFor = version;   // else the player says it (notAll)
                 if (SaveUi.closed(a, d)) { if (gone != null) gone.run(); return; }
-                if (!missed.isEmpty() && (r.outcome == UpdateSaves.Outcome.DONE || r.outcome == UpdateSaves.Outcome.EMPTY)) {   // never an update without a copy of them that does not say so
-                    notAll(a, version, FAILED, "Out of reach:\n" + String.join("\n", missed) + (r.zip == null ? "" : "\n\nThe other saves are in " + r.zip), install);
-                    return;
-                }
-                if (r.outcome == UpdateSaves.Outcome.DONE && !r.left.isEmpty()) {   // the others are in the .zip: what is not is said by its name
-                    List<String> big = new ArrayList<>(), room = new ArrayList<>();
-                    for (UpdateSaves.Left x : r.left) (x.room ? room : big).add(label(x.console) + (x.states ? ", " + dev.peanuts.ui.Lang.any(a, "Save states") : "") + ": " + UpdateSaves.size(x.bytes));
-                    notAll(a, version, big.isEmpty() ? FAILED : dev.peanuts.ui.Lang.any(a, TOO_BIG).replace("{}", String.join(", ", big)),
-                            (room.isEmpty() ? "" : "No room on the phone for:\n" + String.join("\n", room) + "\n\n") + "The other saves are in " + r.zip, install);
-                    return;
-                }
+                if (!missed.isEmpty() || !r.left.isEmpty() || r.outcome == UpdateSaves.Outcome.FAILED) { notAll(a, version, r, missed, install); return; }   // never an update without a copy of them that does not say so
                 switch (r.outcome) {
                     case DONE:
                         dev.peanuts.ui.Toasts.makeText(a, dev.peanuts.ui.Lang.any(a, "Saves backed up: {}").replace("{}", r.zip.getName() + ", " + UpdateSaves.size(r.zip.length())), Toast.LENGTH_LONG).show();
                         install.run();
                         break;
-                    case EMPTY:
+                    default:   // no saves yet
                         install.run();
-                        break;
-                    case TOO_BIG:
-                        notAll(a, version, dev.peanuts.ui.Lang.any(a, TOO_BIG).replace("{}", UpdateSaves.size(r.bytes)),
-                                missed.isEmpty() ? null : "Out of reach:\n" + String.join("\n", missed), install);
-                        break;
-                    default:
-                        notAll(a, version, FAILED, r.detail, install);
                         break;
                 }
             });
@@ -178,13 +170,31 @@ public final class UpdateSavesUi {
     /** A console by the name of its folder in the .zip */
     private static String label(String k) { return "dolphin".equals(k) ? "GameCube / Wii" : "cemu".equals(k) ? "Wii U" : AllGamesActivity.consoleLabel(k); }
 
-    private static final String TOO_BIG = "Saves not backed up: {} is more than 2 GB. Export them in Settings, Library, Saves of every game.";
     private static final String FAILED = "The copy of your saves could not be written. Your saves were only read, never changed.";
 
     /** The update waits for the player: what was not copied, Install anyway or Cancel */
-    private static void notAll(Activity a, String version, String what, String detail, Runnable install) {
+    private static void notAll(Activity a, String version, UpdateSaves.Result r, List<String> missed, Runnable install) {
         doneFor = null;
-        Ui.explain(a, "Saves not backed up", what, detail)
+        List<String> big = new ArrayList<>(), room = new ArrayList<>(), all = new ArrayList<>(), more = new ArrayList<>();
+        boolean sw = false;
+        for (UpdateSaves.Left x : r.left) {
+            String s = label(x.console) + (x.states ? ", " + dev.peanuts.ui.Lang.any(a, "Save states") : "") + ": " + UpdateSaves.size(x.bytes);
+            all.add(s);
+            (x.room ? room : big).add(s);
+            sw |= x.console.equals("switch");
+        }
+        String what = dev.peanuts.ui.Lang.any(a, FAILED);
+        if (!all.isEmpty()) {
+            what = dev.peanuts.ui.Lang.format(a, "These saves are not in the copy: {}. They were only read, never changed.", String.join("; ", all));
+            if (sw) what += " " + dev.peanuts.ui.Lang.any(a, "Export the Switch ones in Settings, Library, Saves of every game.");   // SaveBulk.export: Switch 1's only
+            if (!missed.isEmpty()) what += " " + dev.peanuts.ui.Lang.any(a, "Others were out of reach: see Details.");
+        }
+        if (!big.isEmpty()) more.add(dev.peanuts.ui.Lang.format(a, "More than 2 GB:\n{}", String.join("\n", big)));
+        if (!room.isEmpty()) more.add(dev.peanuts.ui.Lang.format(a, "No room on the phone for:\n{}", String.join("\n", room)));
+        if (!missed.isEmpty()) more.add(dev.peanuts.ui.Lang.format(a, "Out of reach:\n{}", String.join("\n", missed)));
+        if (r.zip != null) more.add(dev.peanuts.ui.Lang.format(a, "The other saves are in {}", r.zip.getPath()));
+        if (r.detail != null) more.add(r.detail);
+        Ui.explain(a, "Saves not backed up", what, String.join("\n\n", more))
                 .setPositiveButton("Install anyway", (x, w) -> { doneFor = version; install.run(); })
                 .setNegativeButton("Cancel", null).setCancelable(false).show();
     }

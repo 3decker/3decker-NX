@@ -20,6 +20,8 @@ import java.lang.ref.WeakReference;
 import java.net.HttpURLConnection;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.List;
+import java.util.TreeSet;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -51,6 +53,8 @@ public final class Updates {
         boolean beta();
         /** The notes of this app's own version, null when the sources do not list it (network: off the UI thread) */
         String notes() throws IOException;
+        /** 3DECKER-NX: this app's own version in the sources, with its pieces (PieceList); null when they do not list it (network: off the UI thread) */
+        Offer own() throws IOException;
         /** A picture of the notes, from a host the release's source allows; got runs on the main thread, with null when it cannot be had */
         void picture(Context c, String url, int maxEdge, java.util.function.Consumer<android.graphics.Bitmap> got);
     }
@@ -61,12 +65,14 @@ public final class Updates {
     private static long done, total, started, startedAt;
     private static Phase failedIn = Phase.NONE;   // what a FAILED state was doing: CHECKING, RUNNING or INSTALLING
     private static Intent confirm;                // Android's question, not yet shown or closed without an answer
+    private static java.util.function.Consumer<Problem> unasked = p -> { };   // 3DECKER-NX: told when its screen does not open
     private static AtomicBoolean job = new AtomicBoolean();   // the download's stop, one object each: a stopped one that still ends is known by it
     private static boolean checkedThisStart, askedPermission, resumed;
     private static boolean runningBeta;           // the version that runs is a pre-release (Source.beta at the last check)
     private static boolean again;                 // Beta updates changed while a check ran: one more when it ends
     private static boolean waiting;               // Android's question came while the app was in the background
     private static ApkDownload.Want patch;        // 3DECKER-NX: the offer's small update to the installed APK (SmallUpdate), null: the whole version is downloaded
+    private static List<PieceList.Item> parts;    // 3DECKER-NX: an app in pieces: what the offer downloads for them, null for the full app
     private static boolean wholeOnly;             // the release has small updates, and none is for the installed APK or it did not work
     private static long built = -1;               // bytes of the new APK put together from the small update, -1 while none is
     private static WeakReference<Activity> front = new WeakReference<>(null);
@@ -80,11 +86,14 @@ public final class Updates {
     public static long done() { return built >= 0 ? built : done; }
     public static long total() { return built >= 0 && offer != null ? offer.apk.size : total; }
     /** 3DECKER-NX: what the offer downloads: the small update's size, or the whole APK's */
-    public static long size() { return patch != null ? patch.size : offer == null ? 0 : offer.apk.size; }
+    public static long size() { return parts != null ? PieceList.size(parts) : patch != null ? patch.size : offer == null ? 0 : offer.apk.size; }
     /** Only what changed is downloaded */
-    public static boolean small() { return patch != null; }
+    public static boolean small() { return patch != null || parts != null; }
+    /** The consoles the offer brings up to date, none when it is the whole app */
+    public static TreeSet<String> consoles() { TreeSet<String> t = new TreeSet<>(); if (parts != null) for (PieceList.Item i : parts) if (!PieceList.BASE.equals(i.key)) t.add(i.key); return t; }
+    public static boolean inPieces() { return parts != null; }
     /** There are small updates, but not for this app as it is installed: the whole version is downloaded */
-    public static boolean wholeOnly() { return wholeOnly && patch == null; }
+    public static boolean wholeOnly() { return wholeOnly && patch == null && parts == null; }
     /** The small update is here, and the new APK is being put together from it and the installed one */
     public static boolean building() { return built >= 0; }
     /** Whether the version that runs is a beta (a pre-release), as of the last check */
@@ -114,12 +123,29 @@ public final class Updates {
 
     private static File dir(Context c) { return new File(c.getCacheDir(), "app-update"); }
     private static File patchDir(Context c) { return new File(c.getCacheDir(), "app-update-small"); }
-    private static void clear(Context c) { ApkDownload.clear(dir(c)); ApkDownload.clear(patchDir(c)); }
+    private static void clear(Context c) { ApkDownload.clear(dir(c)); ApkDownload.clear(patchDir(c)); PieceStore.clear(piecesDir(c)); }
+    private static File piecesDir(Context c) { return new File(c.getCacheDir(), "app-update-pieces"); }
     private static File notesDir(Context c) { return new File(c.getFilesDir(), "peanuts/update"); }
     private static SharedPreferences prefs(Context c) { return c.getSharedPreferences("peanuts_update", Context.MODE_PRIVATE); }
     private static boolean gone(Activity a) { return a == null || a.isFinishing() || a.isDestroyed(); }
 
     // ---- 3DECKER-NX: the small update (SmallUpdate)
+
+    /** What of a release this app downloads, as it is installed: a small update, its pieces, or neither (the whole APK) */
+    private static final class Less {
+        final ApkDownload.Want patch; final List<PieceList.Item> parts;
+        Less(ApkDownload.Want patch, List<PieceList.Item> parts) { this.patch = patch; this.parts = parts; }
+    }
+
+    /** Off the UI thread. A release without the pieces this app has leaves the whole APK, which Install.whole refuses with its reason */
+    private static Less less(Context c, Offer o) {
+        if (o == null) return new Less(null, null);
+        if (!PieceStore.inPieces(c)) return new Less(fit(c, o), null);
+        TreeSet<String> keys = PieceStore.pieces(c);
+        keys.add(PieceList.BASE);
+        try { return new Less(null, PieceStore.items(c, keys, o, piecesDir(c), !o.tag.equals(prefs(c).getString("whole", null)))); }
+        catch (IOException | RuntimeException e) { Log.w(TAG, "update: no pieces: " + e); return new Less(null, null); }
+    }
 
     /** The small update of a release to the APK that is installed, null when there is none, it did not work before, or less is left of the whole download. Reads the installed APK once (its
      * SHA-256 is kept): off the UI thread */
@@ -145,7 +171,7 @@ public final class Updates {
     }
 
     /** The bytes in hand of what is downloaded */
-    private static long have(Context c) { return patch != null ? ApkDownload.have(patchDir(c), patch) : ApkDownload.have(dir(c), offer.apk); }
+    private static long have(Context c) { return parts != null ? PieceList.have(parts) : patch != null ? ApkDownload.have(patchDir(c), patch) : ApkDownload.have(dir(c), offer.apk); }
 
     private static File installed(Context c) { return new File(c.getApplicationInfo().sourceDir); }
 
@@ -167,8 +193,8 @@ public final class Updates {
         WORK.execute(() -> {
             try { tidy(app); } catch (RuntimeException e) { Log.w(TAG, "update: " + e); }
             if (!available) return;
-            Offer got; boolean own; ApkDownload.Want less;
-            try { got = src.newest(); own = src.beta(); less = fit(app, got); }
+            Offer got; boolean own; Less less;
+            try { got = src.newest(); own = src.beta(); less = less(app, got); }
             catch (Throwable e) { Log.w(TAG, "update check failed: " + Problem.of(e, true).getMessage()); return; }   // silent: nobody asked
             UI.post(() -> {
                 if (phase != Phase.NONE) return;   // the player checked meanwhile
@@ -192,10 +218,10 @@ public final class Updates {
         Phase before = phase; Problem why = problem;
         set(Phase.CHECKING, null);
         Thread t = new Thread(() -> {   // not WORK: a stopped download may still hold it
-            Offer got = null; Problem bad = null; boolean own = runningBeta; ApkDownload.Want small = null;
-            try { got = src.newest(); own = src.beta(); small = fit(app, got); }
+            Offer got = null; Problem bad = null; boolean own = runningBeta; Less small = null;
+            try { got = src.newest(); own = src.beta(); small = less(app, got); }
             catch (Throwable e) { bad = Problem.of(e, true); }
-            Offer o = got; Problem p = bad; boolean beta = own; ApkDownload.Want less = small;
+            Offer o = got; Problem p = bad; boolean beta = own; Less less = small;
             UI.post(() -> {
                 if (phase != Phase.CHECKING) return;
                 if (p == null) { runningBeta = beta; found(app, o, less); }
@@ -209,10 +235,11 @@ public final class Updates {
     }
 
     /** A check's answer: what is in hand of that release decides the state */
-    private static void found(Context c, Offer o, ApkDownload.Want small) {
+    private static void found(Context c, Offer o, Less small) {
         if (o != null && o.beta && !dev.peanuts.PeanutsPrefs.betaUpdates(c)) o = null;   // Beta updates went off while the check ran
         offer = o;
-        patch = o == null ? null : small;
+        patch = o == null ? null : small.patch;
+        parts = o == null ? null : small.parts;
         wholeOnly = o != null && !o.patches.isEmpty();
         built = -1;
         if (o == null) {
@@ -221,10 +248,10 @@ public final class Updates {
             set(Phase.NONE, null);
             return;
         }
-        boolean whole = o.apk.sha256 != null && ApkDownload.have(dir(c), o.apk) == o.apk.size && ApkDownload.apk(dir(c)).isFile();
+        boolean whole = parts != null ? PieceList.here(parts) : o.apk.sha256 != null && ApkDownload.have(dir(c), o.apk) == o.apk.size && ApkDownload.apk(dir(c)).isFile();
         if (whole) patch = null;   // nothing is left to download
         total = size();
-        done = o.apk.sha256 == null ? 0 : have(c);
+        done = parts == null && o.apk.sha256 == null ? 0 : have(c);
         set(whole ? Phase.READY : done > 0 ? Phase.PAUSED : Phase.FOUND, done > 0 && !whole ? new Problem(Problem.Why.CANCELLED, "from an earlier start") : null);
     }
 
@@ -240,6 +267,7 @@ public final class Updates {
             WORK.execute(() -> clear(app));
             offer = null;
             patch = null;
+            parts = null;
             built = -1;
             done = total = 0;
             set(phase == Phase.CHECKING ? Phase.CHECKING : Phase.NONE, null);
@@ -266,6 +294,8 @@ public final class Updates {
         SmallUpdate.build(dir(c)).delete();   // of a start that ended while it was put together: made again from the small update
         drop(c, dir(c));
         drop(c, patchDir(c));
+        File[] p = piecesDir(c).listFiles();
+        if (p != null) for (File f : p) drop(c, f);
     }
 
     private static void drop(Context c, File dir) {
@@ -281,6 +311,7 @@ public final class Updates {
         Context app = c.getApplicationContext();
         Offer o = offer;
         ApkDownload.Want small = patch;
+        List<PieceList.Item> pieces = parts;
         AtomicBoolean mine = new AtomicBoolean();
         job = mine;
         started = done;
@@ -289,9 +320,11 @@ public final class Updates {
         set(Phase.RUNNING, null);
         WORK.execute(() -> {
             Problem bad = null;
+            Less next = null;
             try {
-                ApkDownload.Web web = TestRelease.on != null ? TestRelease.on : new HttpWeb();
-                Phone phone = new Phone(app, metered, mine);
+                if (pieces == null) Install.whole(app);   // 3DECKER-NX: an app in pieces: the one APK would take its consoles out, so none of it is downloaded
+                ApkDownload.Web web = web();
+                ApkDownload.Device phone = phone(app, metered, mine);
                 if (small != null && o.tag.equals(prefs(app).getString("whole", null))) throw Problem.patch(o.apk.size, "it did not work before");   // the job before this one found out after the tap
                 ApkDownload.Progress p = (n, all) -> UI.post(() -> {
                     if (phase != Phase.RUNNING || job != mine) return;
@@ -299,7 +332,8 @@ public final class Updates {
                     done = n;
                     for (Runnable r : LISTENERS) r.run();
                 });
-                if (small == null) ApkDownload.run(dir(app), o.apk, o.apkHost, web, phone, p, mine::get);
+                if (pieces != null) PieceList.run(pieces, o.apkHost, web, phone, p, mine::get);
+                else if (small == null) ApkDownload.run(dir(app), o.apk, o.apkHost, web, phone, p, mine::get);
                 else {
                     long[] t = {SystemClock.elapsedRealtime(), 0};
                     SmallUpdate.run(dir(app), patchDir(app), small, o.apk, installed(app), o.apkHost, web, phone, p, (n, all) -> {
@@ -312,7 +346,7 @@ public final class Updates {
                     }, mine::get);
                     Log.i(TAG, "update: " + o.apk.size + " bytes put together and checked in " + (SystemClock.elapsedRealtime() - t[1]) + " ms");
                 }
-                Install.check(app, ApkDownload.apk(dir(app)));
+                if (pieces != null) PieceStore.parts(app, pieces); else Install.check(app, ApkDownload.apk(dir(app)));
             }
             catch (Problem e) { bad = e; }
             catch (RuntimeException e) { bad = Problem.of(e, false); }
@@ -320,12 +354,15 @@ public final class Updates {
             if (p != null && p.why == Problem.Why.PATCH) {   // the whole version from here on, also after a restart; the player starts it
                 prefs(app).edit().putString("whole", o.tag).apply();
                 ApkDownload.clear(patchDir(app));
+                if (pieces != null) next = less(app, o);
             }
+            Less again = next;
             UI.post(() -> {
                 boolean useless = p != null && p.why == Problem.Why.PATCH && phase == Phase.PAUSED && offer != null && offer.tag.equals(o.tag);   // paused just as the small update failed: there is nothing to go on with
                 if ((job != mine || phase != Phase.RUNNING) && !useless) return;   // paused, deleted or started again meanwhile
                 built = -1;
                 if (p == null || p.why == Problem.Why.PATCH) patch = null;   // the whole APK is here, or is to be
+                if (again != null) parts = again.parts;
                 total = size();
                 done = have(app);
                 if (p == null) { set(Phase.READY, null); ready(); }
@@ -351,10 +388,11 @@ public final class Updates {
         job.set(true);
         WORK.execute(() -> {
             clear(app);
-            ApkDownload.Want less = fit(app, o);   // a finished download left none to ask for; the next one may be small again
+            Less less = less(app, o);   // a finished download left none to ask for; the next one may be small again
             UI.post(() -> {
                 if (offer != o || phase != Phase.FOUND) return;
-                patch = less;
+                patch = less.patch;
+                parts = less.parts;
                 total = size();
                 for (Runnable r : LISTENERS) r.run();
             });
@@ -374,6 +412,9 @@ public final class Updates {
     private static boolean onPage;
     /** The update's page shows (the download's end goes on to Android's question) */
     public static void onPage(boolean on) { onPage = on; }
+
+    static ApkDownload.Web web() { return TestRelease.on != null ? TestRelease.on : new HttpWeb(); }
+    static ApkDownload.Device phone(Context c, boolean metered, AtomicBoolean stop) { return new Phone(c, metered, stop); }
 
     private static final class Phone implements ApkDownload.Device {
         private final Context c;
@@ -411,6 +452,7 @@ public final class Updates {
     public static void install(Activity a) {
         if (offer == null || phase == Phase.RUNNING || phase == Phase.CHECKING) return;
         if (phase == Phase.INSTALLING) { if (confirm != null) ask(a); return; }
+        if (parts == null) try { Install.whole(a.getApplicationContext()); } catch (Problem p) { fail(Phase.INSTALLING, p); return; }   // 3DECKER-NX: before the saves are copied (Install.commit asks again)
         String tag = offer.tag;
         dev.nxnative.android.UpdateSavesUi.beforeInstall(a, offer.version, () -> { if (offer != null && offer.tag.equals(tag)) handOver(a); });   // never another release than the one asked for
     }
@@ -420,6 +462,7 @@ public final class Updates {
         if (offer == null || phase == Phase.RUNNING || phase == Phase.INSTALLING || phase == Phase.CHECKING) return;
         Context app = a.getApplicationContext();
         Offer o = offer;
+        List<PieceList.Item> pieces = parts;
         try { Install.free(app); } catch (Problem p) { fail(Phase.INSTALLING, p); return; }
         if (!app.getPackageManager().canRequestPackageInstalls()) { fail(Phase.INSTALLING, new Problem(Problem.Why.NOT_ALLOWED, "")); return; }
         set(Phase.INSTALLING, null);
@@ -429,32 +472,50 @@ public final class Updates {
             Problem bad = null;
             File apk = ApkDownload.apk(dir(app));
             try {
-                if (!apk.isFile() || apk.length() != o.apk.size) throw new Problem(Problem.Why.MISMATCH, "the file is gone");   // Android may empty the cache
-                Install.check(app, apk);
-                Install.commit(app, apk, o.apk.sha256, TOLD);
+                List<Install.Part> l = null;
+                if (pieces != null) {   // 3DECKER-NX: all of them in one step, and only those this app has now
+                    l = PieceStore.parts(app, pieces);
+                    TreeSet<String> have = PieceStore.pieces(app), got = new TreeSet<>();
+                    for (PieceList.Item i : pieces) got.add(i.key);
+                    have.add(PieceList.BASE);
+                    if (!got.equals(have)) throw new Problem(Problem.Why.PIECES, "downloaded " + got + ", installed " + have);
+                } else {
+                    if (!apk.isFile() || apk.length() != o.apk.size) throw new Problem(Problem.Why.MISMATCH, "the file is gone");   // Android may empty the cache
+                    Install.check(app, apk);
+                }
+                if (l == null) Install.commit(app, apk, o.apk.sha256, TOLD);
+                else Install.commit(app, true, l, java.util.Collections.emptyList(), TOLD);
             }
             catch (Problem e) { bad = e; }
             catch (RuntimeException e) { bad = new Problem(Problem.Why.INSTALLER, e.toString()); }
             if (bad == null) return;
-            if (bad.why == Problem.Why.MISMATCH) ApkDownload.clear(dir(app));
+            if (bad.why == Problem.Why.MISMATCH) { if (pieces != null) PieceStore.clear(piecesDir(app)); else ApkDownload.clear(dir(app)); }
             Problem p = bad;
             UI.post(() -> { if (phase == Phase.INSTALLING) { done = have(app); fail(Phase.INSTALLING, p); } });
         });
     }
 
     private static final Install.Told TOLD = new Install.Told() {
-        @Override public void ask(Intent i) {
-            confirm = i;
-            Activity a = front.get();
-            if (resumed && !gone(a)) Updates.ask(a); else waiting = true;   // when the app is in front again: Android drops a screen opened from the background
-        }
+        @Override public void ask(Intent i) { Updates.ask(i, p -> fail(Phase.INSTALLING, p)); }
         @Override public void done() { confirm = null; Log.i(TAG, "update installed"); }
         @Override public void failed(Problem p) { confirm = null; if (phase == Phase.INSTALLING) fail(Phase.INSTALLING, p); }
     };
 
+    /** Android's question i, of an update or of a change of consoles (PieceStore) */
+    static void ask(Intent i, java.util.function.Consumer<Problem> failed) {
+        confirm = i;
+        unasked = failed;
+        Activity a = front.get();
+        if (resumed && !gone(a)) Updates.ask(a); else waiting = true;   // when the app is in front again: Android drops a screen opened from the background
+    }
+    /** It was answered */
+    static void answered() { confirm = null; waiting = false; }
+    /** The question of a change of consoles again */
+    static void askAgain(Activity a) { if (confirm != null) ask(a); }
+
     private static void ask(Activity a) {
         try { a.startActivity(confirm); }
-        catch (RuntimeException e) { confirm = null; fail(Phase.INSTALLING, new Problem(Problem.Why.INSTALLER, e.toString())); }
+        catch (RuntimeException e) { confirm = null; unasked.accept(new Problem(Problem.Why.INSTALLER, e.toString())); }
     }
 
     /** Android's question waits for an answer (the page's button shows it again) */
@@ -465,7 +526,7 @@ public final class Updates {
         @Override public void onActivityResumed(Activity a) {
             front = new WeakReference<>(a);
             resumed = true;
-            if (waiting) { waiting = false; if (asks()) ask(a); return; }
+            if (waiting) { waiting = false; if (confirm != null) ask(a); return; }
             if (!askedPermission) return;
             askedPermission = false;
             if (phase == Phase.FAILED && problem.why == Problem.Why.NOT_ALLOWED && a.getPackageManager().canRequestPackageInstalls()) install(a);
@@ -560,7 +621,7 @@ public final class Updates {
     }
 
     /** Test builds: an offer that did not come from a check (UpdatePage.sample) */
-    public static void sample(Offer o) { if (!BuildConfig.NX_RELEASE && phase != Phase.RUNNING && phase != Phase.INSTALLING) { offer = o; patch = null; wholeOnly = false; built = -1; done = 0; total = o.apk.size; set(Phase.FOUND, null); } }
+    public static void sample(Offer o) { if (!BuildConfig.NX_RELEASE && phase != Phase.RUNNING && phase != Phase.INSTALLING) { offer = o; patch = null; parts = null; wholeOnly = false; built = -1; done = 0; total = o.apk.size; set(Phase.FOUND, null); } }
 
     /** True once after an update to the version that runs (its pop-up) */
     public static boolean justUpdated(Context c) {

@@ -84,7 +84,7 @@ class WholePart(unittest.TestCase):
         for n, t in (('WholePart.java', RUN.replace('@CUT@', cut).replace('@BLOCK@', block)), ('Excerpt.java', EXCERPT)): (d / n).write_text(t, encoding='utf-8')
         (d / 'c').mkdir()
         c = javarun.run(['javac', '-encoding', 'UTF-8', '-d', str(d / 'c')] + [str(p) for p in (
-            d / 'WholePart.java', d / 'Excerpt.java', BUILD / 'Compressed.java', BUILD / 'BuildListener.java', BUILD / 'BuildLog.java', NX / 'Feedback.java', NX / 'NewLines.java',
+            d / 'WholePart.java', d / 'Excerpt.java', BUILD / 'Compressed.java', BUILD / 'BuildListener.java', BUILD / 'BuildLog.java', NX / 'Feedback.java', NX / 'GpuStop.java', NX / 'ExitNotice.java', NX / 'NewLines.java',
             NX / 'SendOnce.java')], capture_output=True, text=True)
         assert c.returncode == 0, c.stderr
 

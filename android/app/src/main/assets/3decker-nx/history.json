@@ -5474,6 +5474,23 @@
    "area": "app"
   },
   {
+   "id": "2.1.8-ultima-copia-de-partidas",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Antes de actualizarse, la app copia tus partidas y guarda solo las últimas copias. Si una copia nueva deja fuera partidas muy grandes, o una carpeta que elegiste y no se encuentra, la última copia que las tenía ya no se borra. La app también te dice en un solo aviso todo lo que no se copió. No lo hemos probado en un teléfono.",
+    "pt": "Antes de atualizar, o app copia seus jogos salvos e guarda só as últimas cópias. Se uma cópia nova deixa de fora jogos salvos muito grandes, ou uma pasta que você escolheu e não foi encontrada, a última cópia que os tinha não é mais apagada. O app também diz em um único aviso tudo o que não foi copiado. Ainda não testamos em um celular.",
+    "en": "Before it updates, the app copies your saves and keeps only the latest copies. When a new copy leaves out very large saves, or a folder you picked that cannot be found, the last copy that had them is no longer deleted. The app also tells you in one message everything that was not copied. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.8-tmnt-video-inicio",
    "version": "2.1.8",
    "date": "-",
@@ -6052,9 +6069,9 @@
     "todas"
    ],
    "text": {
-    "es": "La copia de tus partidas que la app hace antes de actualizarse lleva ahora también las tarjetas y los récords de los juegos de Triforce (Mario Kart Arcade GP, F-Zero AX). Empieza con la actualización que instales desde esta versión. Las copias anteriores siguen igual. No lo hemos probado en un teléfono.",
-    "pt": "A cópia dos seus jogos salvos que o app faz antes de atualizar agora também leva os cartões e os recordes dos jogos de Triforce (Mario Kart Arcade GP, F-Zero AX). Começa com a atualização que você instalar a partir desta versão. As cópias anteriores continuam iguais. Ainda não testamos em um celular.",
-    "en": "The copy of your saves that the app makes before it updates now also has the cards and records of Triforce games (Mario Kart Arcade GP, F-Zero AX). It starts with the update you install from this version. Earlier copies stay as they are. Not tested on a phone yet."
+    "es": "La copia de tus partidas que la app hace antes de actualizarse lleva ahora también las tarjetas y los récords de los juegos de Triforce (Mario Kart Arcade GP, F-Zero AX), los Miis y los datos compartidos de Wii, y las partidas de Game Boy Advance conectadas a un juego de GameCube. La tarjeta SD de Wii no va, porque ocupa 128 MB o más. Empieza con la actualización que instales desde esta versión. Las copias anteriores siguen igual. No lo hemos probado en un teléfono.",
+    "pt": "A cópia dos seus jogos salvos que o app faz antes de atualizar agora também leva os cartões e os recordes dos jogos de Triforce (Mario Kart Arcade GP, F-Zero AX), os Miis e os dados compartilhados do Wii, e os jogos salvos de Game Boy Advance conectados a um jogo de GameCube. O cartão SD do Wii não vai, porque ocupa 128 MB ou mais. Começa com a atualização que você instalar a partir desta versão. As cópias anteriores continuam iguais. Ainda não testamos em um celular.",
+    "en": "The copy of your saves that the app makes before it updates now also has the cards and records of Triforce games (Mario Kart Arcade GP, F-Zero AX), the Miis and shared data of the Wii, and the saves of Game Boy Advance games linked to a GameCube game. The Wii's SD card is left out, as it takes 128 MB or more. It starts with the update you install from this version. Earlier copies stay as they are. Not tested on a phone yet."
    },
    "area": "app"
   },

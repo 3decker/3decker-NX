@@ -25,7 +25,7 @@ final class N64 {
     static final String FOLDERS = "n64_folders";
 
     static boolean present() {
-        return BuildConfig.NX_N64;
+        return BuildConfig.NX_N64 && Pieces.has("libmupen64plus_next_libretro_android.so");
     }
 
     /** A save's name: the game file's name without its extension (pure) */
