@@ -171,5 +171,23 @@ class Pack(unittest.TestCase):
         self.assertEqual(self.scan(members), self.scan(members, index=False))   # Red Dead Redemption's map names them
         self.assertEqual(self.scan(members), self.scan(members, change=lambda i: i[:20]))   # an index that is not this pack's: the walk
 
+    def test_an_index_whose_members_do_not_fit(self):
+        """Red Dead Redemption's pack was read from stream to stream before the index was: a member that is not what the index says sends it back there"""
+        members = [(b'BMF font', True), (fz.glslc([fz.VS]), True), (fz.glslc([fz.PS]), True)]
+        longer = lambda i: i[:12] + struct.pack('<I', 9) + i[16:]     # the first member's length
+        shorter = lambda i: i[:12] + struct.pack('<I', 7) + i[16:]
+        inside = lambda i: i[:20] + struct.pack('<I', 14) + i[24:]    # its offset: no zlib stream there
+        for change in (longer, shorter, inside): self.assertEqual(self.scan(members, change=change), self.scan(members, index=False))
+
+    def test_another_head(self):
+        """A .pkdswitch that is no PKD pack: this reader takes it only with an index that describes it, and a member that does not fit leaves it to the plain scan"""
+        members = [(fz.glslc([fz.VS]), False), (fz.glslc([fz.PS]), False), (b'BMF font', True)]
+        want = {ss.skey(*fz.VS), ss.skey(*fz.PS)}; bad = lambda i: i[:12 + 32] + struct.pack('<I', 9) + i[12 + 36:]
+        for kw in ({'index': False}, {'change': lambda i: i[:20]}, {'change': bad}, {}):
+            _, keys, _, extra = self.scan(members, head=bytes(8), **kw); self.assertEqual((set(keys), extra), (want, {}), kw)
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / 'a.pkdswitch'; p.write_bytes(bytes(64)); p.with_suffix('.pkiswitch').write_bytes(bytes(64))
+            self.assertFalse(ssr_pkd.takes(ss, str(p), 'a.pkdswitch', bytes(16), ()))
+
 
 if __name__ == '__main__': unittest.main()

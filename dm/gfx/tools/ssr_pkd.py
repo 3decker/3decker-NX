@@ -21,7 +21,13 @@ def index_of(ss, path):   # the .pkiswitch beside a .pkdswitch, or None
 
 
 def takes(ss, path, rel, head, args):
-    return rel.endswith('.pkdswitch') and (head[:8] == PKD or index_of(ss, path) is not None)
+    return rel.endswith('.pkdswitch') and (head[:8] == PKD or members_of(ss, path) is not None)   # another head: only with an index that describes the pack
+
+
+def members_of(ss, path):   # pki_members of the .pkiswitch beside the pack, or None
+    p = index_of(ss, path)
+    if not p: return None
+    with ss.open(p, 'rb') as f: return pki_members(f.read(), ss.os.path.getsize(path))
 
 
 def pki_members(idx, size):
@@ -37,14 +43,15 @@ def pki_members(idx, size):
     return [out[o] for o in sorted(out)]
 
 
-def indexed_shaders(ss, d, rel, members):
+def indexed_shaders(ss, d, rel, members):   # ValueError: the members are not what the index says
     found = []
     for off, n, packed, length in members:
         m = d[off:off + n]
         if packed:
-            try: m = zlib.decompress(m)
-            except zlib.error as e: ss.red(f'{rel}: member at {off:#x} is not a zlib stream ({e})')
-            if len(m) != length: ss.red(f'{rel}: member at {off:#x} has {len(m)} bytes, its index says {length}')
+            z = zlib.decompressobj()
+            try: m = z.decompress(m, length + 1)   # (no more than the index says, and one byte to tell)
+            except zlib.error as e: raise ValueError(f'member at {off:#x} is not a zlib stream ({e})') from e
+            if len(m) != length: raise ValueError(f'member at {off:#x} has {"more" if len(m) > length else len(m)} bytes, its index says {length}')
         if GLSLC in m: found += ss.glslc_shaders(m, f'/{rel}#{"ZLIB" if packed else "RAW"}@{off:#x}', need=False)
     return found
 
@@ -63,10 +70,12 @@ def pkd_shaders(ss, d, rel):
 
 def scan(ss, path, rel, head, args, found, trees):
     with ss.open(path, 'rb') as f: d = f.read()
-    members, p = None, index_of(ss, path)
-    if p:
-        with ss.open(p, 'rb') as f: members = pki_members(f.read(), len(d))
-    if members is not None: found += indexed_shaders(ss, d, rel, members)
-    elif head[:8] == PKD: found += pkd_shaders(ss, d, rel)
-    else: ss.red(f'{rel}: its index does not describe it')
+    members = members_of(ss, path)
+    try:
+        if members is None: raise ValueError('no index that describes it')
+        found += indexed_shaders(ss, d, rel, members)
+    except ValueError as e:   # read as before the index was: from stream to stream, or as a file of no reader's
+        if members is not None: print(f'{rel}: {e}; read without its index', flush=True)
+        if head[:8] != PKD: return ss.scan_whole(path, rel, head, found, trees)
+        found += pkd_shaders(ss, d, rel)
     return rel, ss.uniq_keys(found), ss.var_pairs(found), trees
