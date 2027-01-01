@@ -36,8 +36,8 @@ VERBATIM = [
     (RT / "shim/video_core/dsmod/texture_readback.h", "video_core/dsmod/texture_readback.h"),
     (RT / "shim/common/dsmod_dev_tools.h", "common/dsmod_dev_tools.h"),
     (RT / "shim/common/device_power_state.h", "common/device_power_state.h"),
-    (RT / "shim/hid_core/resources/npad/dsmod_pad_gate.h",
-     "hid_core/resources/npad/dsmod_pad_gate.h"),
+    (RT / "shim/core/hle/service/hid/resources/npad/dsmod_pad_gate.h",
+     "core/hle/service/hid/resources/npad/dsmod_pad_gate.h"),
     (RT.parent / "third_party/astc/video_core/textures/astc.cpp", "video_core/textures/astc.cpp"),
     (RT.parent / "third_party/astc/video_core/textures/astc.h", "video_core/textures/astc.h"),
 ]

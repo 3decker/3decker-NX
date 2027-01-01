@@ -29,6 +29,7 @@
 #include "core/mods/dsmod_module_extensions.h"
 #include "core/mods/mod_module.h"
 #include "core/mods/mod_package_io.h"
+#include "core/mods/mod_runtime.h"
 
 namespace Core::Mods {
 namespace {
@@ -196,10 +197,22 @@ std::unique_ptr<GameModule> GameModule::Load(FileSys::VirtualDir assets, u64 tit
         return nullptr;
     }
     try {
-        const auto raw = ReadBounded(assets->GetFile("manifest.json"), MaxPackageMetadataBytes);
+        const auto manifest_file = assets->GetFile("manifest.json");
+        const auto raw = ReadBounded(manifest_file, MaxPackageMetadataBytes);
         const auto manifest = ParsePackageJsonBytes(raw); // PNRT: depth-limited (mod_package_io.h)
         if (manifest.is_discarded()) {
             throw std::runtime_error("manifest.json is not valid JSON or is nested too deeply");
+        }
+        // Runtime 27: over 4 MiB only when the package declares min_runtime 27, as in Discover.
+        // package.json sits next to dualscreen/, as ReloadManifest and Discover read it.
+        const auto package_parent = assets->GetParentDirectory();
+        const auto package_json =
+            ReadPackageJson(package_parent ? package_parent->GetFile("package.json") : nullptr);
+        if (!PackageMetadataFits(manifest_file,
+                                 PackageMinRuntime(&manifest,
+                                                   package_json ? &*package_json : nullptr))) {
+            throw std::runtime_error("dual-screen manifest is over its size limit; a package over "
+                                     "4 MiB must declare \"min_runtime\": 27");
         }
         if (!manifest.contains("module")) {
             if (manifest.value("requires_module", false)) {

@@ -9,6 +9,9 @@
 //   - PublishUi, the publish stage: PumpNxAssets, the ~30 Hz throttle, the signature gate, page
 //     transitions (DrivePageTransition, mod_pages.cpp), then DispatchRedraw -- or a synchronous
 //     render into `canvas` for the debug page and EDEN_DSMOD_SYNC_REDRAW.
+//     EDEN_DSMOD_REDRAW_LOG=1|2 (dev-tools builds only): one log line per published frame, with
+//     the reason and the repainted rects, plus a 5 s summary (2: also one per dirty widget); the
+//     formatting is in mod_redraw_log.h, EmitRedrawLog is here.
 //   - The worker: DispatchRedraw (single coalescing mailbox), EnsureRedrawWorker /
 //     StopRedrawWorker, RedrawWorkerMain ("DSModRedraw"), RunRedrawJob (renders into
 //     worker_canvas, drops stale generations, publishes).
@@ -40,6 +43,7 @@
 #include "common/dsmod_dev_tools.h"
 #include "common/logging.h"
 #include "common/thread.h"
+#include "common/uint128.h"
 #include "core/core.h"
 #include "core/mods/mod_font_pages.h"
 #include "core/mods/mod_runtime.h"
@@ -61,6 +65,10 @@ constexpr u64 MixHash(u64 x) {
     x ^= x >> 33;
     return x;
 }
+
+/// Runtime 27: a tint_blend widget's bound float is hashed in steps of 1/64 (a colour step is
+/// 1.0), finer than the generic quarter-unit quantisation, so eased colour changes repaint.
+constexpr double kTintBlendSteps = 64.0;
 
 /// The snapshot RenderPage is drawing on this thread (the redraw worker's job), for LookupBoundInt.
 /// Set and cleared by RunRedrawJob. Both stay in this file: the variable has internal linkage, so a
@@ -174,6 +182,19 @@ u64 ModRuntime::UiSignature(const StateSnapshot& s, u32 target_w, u32 target_h) 
     // redraws.
     for (const auto& [k, v] : s.floats)
         sig ^= mix(hs(k) ^ mix(static_cast<u64>(std::llround(v * 0.25))));
+    // Runtime 27: an eased/pulsed derived value moves by sub-unit steps (its int form is truncated and
+    // the coarse fold above ignores < 4 units), so each motion entry's float is also folded at
+    // 1/1024 unit: a Bar over a small span (0..1, 0..3) still redraws every visible fill step and
+    // its settled frame. Motion values are deterministic (no jitter), so the fine step costs
+    // nothing at rest. Only packages with ease/pulse entries pay this loop.
+    for (const auto& d : manifest.derived) {
+        if (!d.IsMotion()) {
+            continue;
+        }
+        if (const auto it = s.floats.find(d.name); it != s.floats.end()) {
+            sig ^= mix(hs(d.name) ^ mix(static_cast<u64>(std::llround(it->second * 1024.0))) ^ 0x6A);
+        }
+    }
     sig ^= mix(water_gen * 0x100000001B3ULL + wall_gen * 0x9E3779B1u +
                zone_gen * 0xA24BAED4963EE407ULL + marker_gen * 0x2545F4914F6CDD1DULL + 0x1234);
     // Only pages with visible time-dependent content receive an animation epoch. The previous
@@ -187,6 +208,15 @@ u64 ModRuntime::UiSignature(const StateSnapshot& s, u32 target_w, u32 target_h) 
             }
             visible_map = visible_map || widget.type == WidgetType::Map;
             animating = animating || WidgetSelfAnimates(widget, IsPictureMapWidget(widget, s));
+            // Runtime 27: the floats above are quantised to 4 units, a blended tint index moves
+            // in fractions, so a visible tint_blend widget's bound float goes in finer.
+            if (widget.tint_blend && !widget.tint_bind.empty()) {
+                if (const auto it = s.floats.find(widget.tint_bind); it != s.floats.end()) {
+                    sig ^= mix(hs(widget.tint_bind) ^
+                               mix(static_cast<u64>(std::llround(it->second * kTintBlendSteps))) ^
+                               0x71B1);
+                }
+            }
         }
     }
     if (animating) {
@@ -332,6 +362,14 @@ u64 ModRuntime::WidgetDependencyHash(const Widget& w, const StateSnapshot& s,
     // on Widget is named close to `bind` but this one picks text out of `text_map` instead of
     // formatting a number. ---
     add(w.bind);
+    // Runtime 27: a Bar bound to an ease/pulse derived value fills by its float form (sub-unit
+    // steps), which `add` above skips when the int form exists; fold the float at 1/1024 unit
+    // too (a coarser step skips fill changes and the settled frame on a small-span bar).
+    if (w.type == WidgetType::Bar && !w.bind.empty() && manifest.IsMotionBind(w.bind)) {
+        if (const auto it = s.floats.find(w.bind); it != s.floats.end()) {
+            fold(MixHash(static_cast<u64>(std::llround(it->second * 1024.0))) ^ 5);
+        }
+    }
     add(w.max_bind);
     add(w.bind_text);
     add(w.fill_bind);
@@ -383,6 +421,13 @@ u64 ModRuntime::WidgetDependencyHash(const Widget& w, const StateSnapshot& s,
     add(w.rotate_bind);
     add(w.scale_bind);
     add(w.tint_bind);
+    // Runtime 27: tint_blend reads the bound float itself, so a fraction of the index (1/64 of a
+    // colour step, kTintBlendSteps) is a different colour; `add` above only sees quarter steps.
+    if (w.tint_blend && !w.tint_bind.empty()) {
+        if (const auto it = s.floats.find(w.tint_bind); it != s.floats.end()) {
+            fold(MixHash(static_cast<u64>(std::llround(it->second * kTintBlendSteps))) ^ 5);
+        }
+    }
     // Runtime 17: a chart redraws when its ring buffer takes a sample (ChartSampler publishes the
     // sample count as "@chart:<key>").
     if (w.chart) {
@@ -703,6 +748,35 @@ std::array<s32, 4> ModRuntime::RepeatElementsRect(const StateSnapshot& s, u32 cw
 // debounce and the widget rect/rect_alt swap live on ModRuntime, called from PublishUi just below
 // where target_w/target_h were computed directly before runtime 25.
 
+namespace {
+/// a * b > c * d for u64 factors, exact (128-bit products).
+bool ProductGreater(u64 a, u64 b, u64 c, u64 d) noexcept {
+    const u128 lhs = Common::Multiply64Into128(a, b);
+    const u128 rhs = Common::Multiply64Into128(c, d);
+    return lhs[1] != rhs[1] ? lhs[1] > rhs[1] : lhs[0] > rhs[0];
+}
+
+/// Runtime 26 "wide": pane strictly wider than the default canvas, and its aspect above the
+/// geometric mean of the default and alternate aspects:
+///   pw*dh > ph*dw  &&  pw*pw*dh*ah > ph*ph*dw*aw   (strict: ties keep the default)
+/// A pane taller than wide (or square) never qualifies, whatever the canvases say.
+bool WideEligible(u32 pw, u32 ph, u32 dw, u32 dh, u32 aw, u32 ah) noexcept {
+    if (ph >= pw) {
+        return false;
+    }
+    if (static_cast<u64>(pw) * dh <= static_cast<u64>(ph) * dw) {
+        return false;
+    }
+    return ProductGreater(static_cast<u64>(pw) * pw, static_cast<u64>(dh) * ah,
+                          static_cast<u64>(ph) * ph, static_cast<u64>(dw) * aw);
+}
+} // namespace
+
+bool WideCanvasValid(u32 canvas_w, u32 canvas_h, u32 alt_w, u32 alt_h) noexcept {
+    return canvas_w != 0 && canvas_h != 0 && alt_w != 0 && alt_h != 0 &&
+           static_cast<u64>(alt_w) * canvas_h > static_cast<u64>(alt_h) * canvas_w;
+}
+
 CanvasChoice SelectCanvasAspect(u32 panel_w, u32 panel_h, u32 canvas_w, u32 canvas_h, u32 alt_w,
                                 u32 alt_h, CanvasAltWhen when) noexcept {
     const u32 default_w = canvas_w != 0 ? canvas_w : panel_w;
@@ -710,44 +784,72 @@ CanvasChoice SelectCanvasAspect(u32 panel_w, u32 panel_h, u32 canvas_w, u32 canv
     if (alt_w == 0 || alt_h == 0 || panel_w == 0 || panel_h == 0) {
         return {default_w, default_h, false};
     }
-    const bool eligible =
-        when == CanvasAltWhen::Portrait
-            ? panel_h > panel_w
-            // Pane aspect (h/w) wider-than-tall comparison, cross-multiplied like FitCompanion's
-            // frame_cross/canvas_cross: true when the pane is narrower (relatively taller) than
-            // the default canvas's own shape.
-            : static_cast<u64>(panel_h) * default_w > static_cast<u64>(panel_w) * default_h;
+    bool eligible = false;
+    switch (when) {
+    case CanvasAltWhen::Portrait:
+        eligible = panel_h > panel_w;
+        break;
+    case CanvasAltWhen::Narrow:
+        // Pane aspect (h/w) wider-than-tall comparison, cross-multiplied like FitCompanion's
+        // frame_cross/canvas_cross: true when the pane is narrower (relatively taller) than
+        // the default canvas's own shape.
+        eligible = static_cast<u64>(panel_h) * default_w > static_cast<u64>(panel_w) * default_h;
+        break;
+    case CanvasAltWhen::Wide:
+        // A pane-sized default (canvas_w/h 0) has the pane's own aspect: never strictly wider.
+        eligible = WideEligible(panel_w, panel_h, default_w, default_h, alt_w, alt_h);
+        break;
+    }
     return eligible ? CanvasChoice{alt_w, alt_h, true} : CanvasChoice{default_w, default_h, false};
 }
 
-CanvasChoice ModRuntime::SelectCanvas(u32 panel_w, u32 panel_h) {
+bool CanvasAltSwitch::Step(bool raw_alt, bool pane_known, std::chrono::steady_clock::time_point now,
+                           std::chrono::milliseconds debounce) noexcept {
+    // The first known pane (nothing pending yet): no layout is on screen to protect from a resize
+    // in flight, so its choice commits at once -- debouncing it drew the default canvas for one
+    // debounce period first (a portrait pane flashed the landscape layout).
+    const bool first = pending_since == std::chrono::steady_clock::time_point{} && pane_known;
+    if (raw_alt != pending || first) {
+        pending = raw_alt;
+        pending_since = now;
+    }
+    if (pending != active && (first || now - pending_since >= debounce)) {
+        active = pending;
+        return true;
+    }
+    return false;
+}
+
+CanvasStep StepCanvasSelection(const Manifest& manifest, CanvasAltSwitch& state, HostValues& host,
+                               u32 panel_w, u32 panel_h, std::chrono::steady_clock::time_point now,
+                               std::chrono::milliseconds debounce) {
+    const u32 default_w = manifest.canvas_w != 0 ? manifest.canvas_w : panel_w;
+    const u32 default_h = manifest.canvas_h != 0 ? manifest.canvas_h : panel_h;
     if (!manifest.HasCanvasAlt()) {
-        // No canvas_alt declared: always the default canvas, byte-identical to runtime <= 24.
-        return {manifest.canvas_w != 0 ? manifest.canvas_w : panel_w,
-                manifest.canvas_h != 0 ? manifest.canvas_h : panel_h, false};
+        // No alternate declared: always the default canvas, byte-identical to runtime <= 24.
+        host.SetCanvasAlt(false);
+        return {{default_w, default_h, false}, false};
     }
     const CanvasChoice raw =
         SelectCanvasAspect(panel_w, panel_h, manifest.canvas_w, manifest.canvas_h,
                            manifest.canvas_alt_w, manifest.canvas_alt_h, manifest.canvas_alt_when);
-    const auto now = std::chrono::steady_clock::now();
-    // The first known pane (nothing pending yet): no layout is on screen to protect from a resize
-    // in flight, so its choice commits at once -- debouncing it drew the default canvas for one
-    // debounce period first (a portrait pane flashed the landscape layout).
-    const bool first = canvas_alt_pending_since == std::chrono::steady_clock::time_point{} &&
-                       panel_w != 0 && panel_h != 0;
-    if (raw.alt != canvas_alt_pending || first) {
-        canvas_alt_pending = raw.alt;
-        canvas_alt_pending_since = now;
+    const bool edge = state.Step(raw.alt, panel_w != 0 && panel_h != 0, now, debounce);
+    // Runtime 26 "@screen.canvas_alt": the COMMITTED choice, stored before the caller swaps the
+    // rects and redraws, so a gate on it and the rects it gates always agree.
+    host.SetCanvasAlt(state.active);
+    return {state.active ? CanvasChoice{manifest.canvas_alt_w, manifest.canvas_alt_h, true}
+                         : CanvasChoice{default_w, default_h, false},
+            edge};
+}
+
+CanvasChoice ModRuntime::SelectCanvas(u32 panel_w, u32 panel_h) {
+    const CanvasStep step =
+        StepCanvasSelection(manifest, canvas_alt_switch, host_values, panel_w, panel_h,
+                            std::chrono::steady_clock::now(), CanvasAltDebounce);
+    if (step.committed_edge) {
+        ApplyCanvasVariant(step.choice.alt);
     }
-    if (canvas_alt_pending != canvas_alt_active &&
-        (first || now - canvas_alt_pending_since >= CanvasAltDebounce)) {
-        canvas_alt_active = canvas_alt_pending;
-        ApplyCanvasVariant(canvas_alt_active);
-    }
-    return canvas_alt_active
-               ? CanvasChoice{manifest.canvas_alt_w, manifest.canvas_alt_h, true}
-               : CanvasChoice{manifest.canvas_w != 0 ? manifest.canvas_w : panel_w,
-                              manifest.canvas_h != 0 ? manifest.canvas_h : panel_h, false};
+    return step.choice;
 }
 
 void ModRuntime::ApplyCanvasVariant(bool alt) {
@@ -833,7 +935,7 @@ void ModRuntime::ApplyCanvasVariant(bool alt) {
     LOG_INFO(Core, "DSMod: canvas_alt {}", alt ? "on" : "off");
 }
 
-void ModRuntime::PublishUi(const StateSnapshot& snapshot) {
+void ModRuntime::PublishUi(StateSnapshot& snapshot) {
     PumpNxAssets(snapshot); // land decoded game art, drive composites (never blocks)
     if (font_pages != nullptr && font_pages->TakeLanded()) {
         // Runtime 17: a font page landed -- text on it drew blank until now: repaint all, as for
@@ -905,7 +1007,10 @@ void ModRuntime::PublishUi(const StateSnapshot& snapshot) {
     // throttle no longer needs trading away for it. This gate still only decides how often a redraw
     // is ATTEMPTED; the dirty-flag/signature check right below still drops idle ticks to 0 Hz
     // regardless of this rate.
-    const bool animating_now = page_anim.active || page_anim_request.has_value() || group_moving;
+    // Runtime 27: a derived ease / pulse that is still moving (derived_motion) counts like a group
+    // slide: republish at anim_hz, and stop (idle cost 0) once every one has settled.
+    const bool animating_now =
+        page_anim.active || page_anim_request.has_value() || group_moving || derived_motion;
     const bool publish_tick = (tick_count % 2) == 0;
     if (!publish_tick && !(animating_now && manifest.anim_hz >= 60)) {
         return; // ~30 Hz republish (composite too): presenting the aux every frame halves fps.
@@ -917,6 +1022,11 @@ void ModRuntime::PublishUi(const StateSnapshot& snapshot) {
     // (ApplyCanvasVariant), so nothing past this point needs to know about it. A manifest
     // without canvas_alt gets exactly the old ternary back (SelectCanvas's early-out).
     const CanvasChoice canvas_choice = SelectCanvas(panel_w, panel_h);
+    if (manifest.uses_host_keys) {
+        // Runtime 26: this tick's snapshot was published before the choice above committed; the
+        // page drawn below must see the same "@screen.canvas_alt" as the rects it now has.
+        snapshot.ints[HostKeys::CanvasAlt] = canvas_choice.alt ? 1 : 0;
+    }
     const u32 target_w = canvas_choice.w;
     const u32 target_h = canvas_choice.h;
     if (target_w == 0 || target_h == 0 || manifest.pages.empty()) {
@@ -964,7 +1074,10 @@ void ModRuntime::PublishUi(const StateSnapshot& snapshot) {
     // the whole page is repainted whatever the dirty scan finds -- the scan tracks bound values,
     // not these.
     const bool full_owed = !ui_signature_valid;
-    const bool sig_changed = full_owed || sig != last_ui_signature || render_extras.glide_owed;
+    // Module pictures that landed for Image widgets only (DrainModuleImages) leave the
+    // signature valid; BuildRenderExtras repaints the widgets drawing them.
+    const bool sig_changed = full_owed || sig != last_ui_signature || render_extras.glide_owed ||
+                             !module_landed_keys.empty();
     if ((page_anim.active || page_anim_request.has_value()) &&
         DrivePageTransition(snapshot, sig, target_w, target_h)) {
         return; // this tick's transition frame is published
@@ -978,6 +1091,11 @@ void ModRuntime::PublishUi(const StateSnapshot& snapshot) {
     const bool rebaselined =
         widget_sig_page != current_page || current_page >= manifest.pages.size() ||
         widget_sig.size() != manifest.pages[current_page].widgets.size();
+#if EDEN_DSMOD_BUILD_DEV_TOOLS
+    // BuildRenderExtras moves widget_sig_page; the redraw log wants to know afterwards whether this
+    // frame is a page change.
+    const bool log_new_page = widget_sig_page != current_page;
+#endif
     const std::array<s32, 4> anim_dirty =
         BuildRenderExtras(snapshot, sig_changed, target_w, target_h);
     map_lock.unlock();
@@ -1186,6 +1304,52 @@ void ModRuntime::PublishUi(const StateSnapshot& snapshot) {
     const RuntimeStageTimer draw_timer{partial ? anim_stats : draw_stats,
                                        partial ? "anim-frame (partial)" : "page-draw"};
     const auto frame_start = std::chrono::steady_clock::now();
+#if EDEN_DSMOD_BUILD_DEV_TOOLS
+    // EDEN_DSMOD_REDRAW_LOG: the decision of this frame, built only when a log level is on. The draw
+    // time is filled where the draw runs: by RedrawWorkerMain for a dispatched job, below for the
+    // synchronous path.
+    RedrawLogEntry log_entry;
+    if (RedrawLogLevel() != 0) {
+        log_entry.enabled = true;
+        log_entry.partial = partial;
+        if (partial) {
+            log_entry.reason = "partial";
+        } else if (log_new_page) {
+            log_entry.reason = "new-page";
+        } else if (rebaselined) {
+            log_entry.reason = "rebaseline";
+        } else if (full_owed || images_landed) {
+            log_entry.reason = "invalidated";
+        } else if (snapshot.drag.active) {
+            log_entry.reason = "drag";
+        } else if (hard_changed) {
+            log_entry.reason = "hard-change";
+        } else if (!continuity) {
+            log_entry.reason = "no-continuity";
+        } else if (area_cutover) {
+            log_entry.reason = "area-cutover";
+        } else {
+            log_entry.reason = "soft-change";
+        }
+        log_entry.canvas_px = canvas_area;
+        if (partial || area_cutover) {
+            if (render_extras.clips.empty()) {
+                log_entry.boxes.push_back(anim_dirty);
+            } else {
+                for (const auto& r : render_extras.clips) {
+                    log_entry.boxes.push_back(r);
+                }
+            }
+            log_entry.area_px = dirty_area;
+        } else {
+            log_entry.boxes.push_back({0, 0, static_cast<s32>(target_w), static_cast<s32>(target_h)});
+            log_entry.area_px = canvas_area;
+        }
+        log_entry.page = page.id;
+        log_entry.tick = snapshot.tick;
+        log_entry.worker = will_dispatch;
+    }
+#endif
     // The ordinary canvas-path redraw: handed to the worker (`DispatchRedraw`) when
     // `will_dispatch`, else the synchronous `RenderPageTo` call (the debug page, or the
     // EDEN_DSMOD_SYNC_REDRAW kill switch above).
@@ -1223,7 +1387,7 @@ void ModRuntime::PublishUi(const StateSnapshot& snapshot) {
                 spare_snapshot.reset();
             }
         }
-        job.snapshot = snapshot; // a copy: `snapshot` is a const ref this function does not own
+        job.snapshot = snapshot; // a copy: `snapshot` is the tick's, which this function does not own
         job.extras = render_extras;
         if (dl != nullptr) {
             job.extras.maps.clear(); // the GPU path is never narrowed
@@ -1251,6 +1415,13 @@ void ModRuntime::PublishUi(const StateSnapshot& snapshot) {
         job.target_w = target_w;
         job.target_h = target_h;
         job.page_index = current_page; // captured now -- see RedrawJob's own field comment
+#if EDEN_DSMOD_BUILD_DEV_TOOLS
+        if (log_entry.enabled) {
+            // The worker times the draw and emits this (RedrawWorkerMain).
+            log_entry.generation = job.generation;
+            job.log = std::move(log_entry);
+        }
+#endif
         DispatchRedraw(std::move(job));
         // A group's one settle frame is now in a dispatched job (published even if superseded,
         // runtime 13): stop adding its box, or a settled group would redraw its box every tick.
@@ -1263,6 +1434,12 @@ void ModRuntime::PublishUi(const StateSnapshot& snapshot) {
         dispatch_page = current_page;
         dispatch_w = target_w;
         dispatch_h = target_h;
+        // This frame is drawn into worker_canvas, not canvas: canvas still holds whatever a
+        // transition or a synchronous redraw last put there (for a page entered by a transition,
+        // the page as it looked on ARRIVAL). Leaving canvas_page set let DrivePageTransition
+        // (mod_pages.cpp) reuse that canvas as its "from" frame, so every change made on the page
+        // snapped back while it animated out. Clear it, so the page being left is drawn fresh.
+        canvas_page = ~size_t{0};
     } else {
         if (!RenderPageRects(page, snapshot, dl, &animating, &map_draw_records,
                              groups_dirty || !render_extras.groups.empty() ? &render_extras
@@ -1309,6 +1486,15 @@ void ModRuntime::PublishUi(const StateSnapshot& snapshot) {
                 aux.PublishUi(canvas.Width(), canvas.Height(), canvas.Pixels());
             }
         }
+#if EDEN_DSMOD_BUILD_DEV_TOOLS
+        if (log_entry.enabled) {
+            // The synchronous path draws on this thread, so the time is measured here.
+            log_entry.draw_ms = std::chrono::duration<double, std::milli>(
+                                    std::chrono::steady_clock::now() - frame_start)
+                                    .count();
+            EmitRedrawLog(log_entry);
+        }
+#endif
     }
     // The group-animation settle-timing/log block below (and DumpAnimFrame) is scoped to
     // the synchronous carve-out only -- it measures `canvas`'s own pixels/wall-clock cost, neither
@@ -1439,6 +1625,27 @@ void ModRuntime::StopRedrawWorker() {
     }
 }
 
+#if EDEN_DSMOD_BUILD_DEV_TOOLS
+void ModRuntime::EmitRedrawLog(const RedrawLogEntry& entry) {
+    // EDEN_DSMOD_REDRAW_LOG: one line per published frame, plus the summary once the window is
+    // over. Called from the redraw worker (dispatched jobs), the tick thread (synchronous path,
+    // page transitions): the same style as "DSMod transition ... frame avg ... max".
+    LOG_INFO(Core, "{}", FormatRedrawLog(entry));
+    std::scoped_lock lock{redraw_log_mutex};
+    const auto now = std::chrono::steady_clock::now();
+    if (redraw_log_window == std::chrono::steady_clock::time_point{}) {
+        redraw_log_window = now;
+    }
+    redraw_log_summary.Add(entry);
+    const double seconds = std::chrono::duration<double>(now - redraw_log_window).count();
+    if (seconds >= 5.0) {
+        LOG_INFO(Core, "{}", FormatRedrawSummary(redraw_log_summary, seconds));
+        redraw_log_summary.Reset();
+        redraw_log_window = now;
+    }
+}
+#endif // EDEN_DSMOD_BUILD_DEV_TOOLS
+
 void ModRuntime::DispatchRedraw(RedrawJob&& job) {
     EnsureRedrawWorker();
     std::scoped_lock lock{redraw_job_mutex};
@@ -1514,6 +1721,31 @@ void ModRuntime::DispatchRedraw(RedrawJob&& job) {
             }
         }
     }
+#if EDEN_DSMOD_BUILD_DEV_TOOLS
+    if (redraw_pending_job && job.log.enabled) {
+        // The redraw log describes the merged job once, with the jobs it folded in.
+        const RedrawLogEntry& old_log = redraw_pending_job->log;
+        job.log.merged += old_log.merged + 1;
+        if (job.partial) {
+            // Both partial on the same page: the merged dirty rects (as handed to the worker).
+            job.log.boxes.clear();
+            if (job.extras.clips.empty()) {
+                job.log.boxes.push_back(job.extras.clip);
+            } else {
+                job.log.boxes = job.extras.clips;
+            }
+            job.log.area_px = RectsArea(job.log.boxes);
+        } else if (job.log.partial) {
+            // The newer job was partial but the merge repaints everything: say why, from the older
+            // full job when it carried a reason.
+            job.log.partial = false;
+            job.log.reason = old_log.enabled && !old_log.partial ? old_log.reason : "coalesced";
+            job.log.boxes.assign(
+                1, {0, 0, static_cast<s32>(job.target_w), static_cast<s32>(job.target_h)});
+            job.log.area_px = job.log.canvas_px;
+        }
+    }
+#endif
     if (redraw_pending_job && !spare_snapshot) {
         spare_snapshot = std::move(redraw_pending_job->snapshot); // superseded: recycle its nodes
     }
@@ -1554,7 +1786,22 @@ void ModRuntime::RedrawWorkerMain(std::stop_token stop) {
         redraw_pending_job.reset();
         redraw_job_running = true;
         lock.unlock();
+#if EDEN_DSMOD_BUILD_DEV_TOOLS
+        if (job.log.enabled) {
+            // The real draw (+ publish) time of this job, logged as one line keyed by its
+            // generation (the tick thread only decided what to draw).
+            const auto draw_start = std::chrono::steady_clock::now();
+            RunRedrawJob(job);
+            job.log.draw_ms = std::chrono::duration<double, std::milli>(
+                                  std::chrono::steady_clock::now() - draw_start)
+                                  .count();
+            EmitRedrawLog(job.log);
+        } else {
+            RunRedrawJob(job);
+        }
+#else
         RunRedrawJob(job);
+#endif
         lock.lock();
         redraw_job_running = false;
         spare_snapshot = std::move(job.snapshot); // the next job copies into its nodes
@@ -2003,6 +2250,9 @@ void ModRuntime::RunRedrawJob(RedrawJob& job) {
         // excluded by PublishUi's own target_w/h == 0 early-return before a job can ever be
         // dispatched -- this path is not expected to be reachable in practice, handled anyway
         // rather than assumed away.
+#if EDEN_DSMOD_BUILD_DEV_TOOLS
+        job.log.published = false; // the redraw log marks it stale=1
+#endif
         return;
     }
     // Has the tick thread taken authority
@@ -2042,6 +2292,9 @@ void ModRuntime::RunRedrawJob(RedrawJob& job) {
         // superseded this one only repaints (and publishes) its own dirty region: remember ours
         // so the next published job publishes it as well (UnpublishedRegions).
         worker_unpublished.Note(job.extras, job.partial);
+#if EDEN_DSMOD_BUILD_DEV_TOOLS
+        job.log.published = false; // the redraw log marks it stale=1
+#endif
         return; // see the staleness check above -- do not publish superseded pixels
     }
     // The actual publish, off the tick thread -- safe because AuxRouting's publish boundary is
@@ -2069,6 +2322,16 @@ void ModRuntime::RunRedrawJob(RedrawJob& job) {
     if (partial && !worker_unpublished.Empty()) {
         partial = worker_unpublished.Apply(job.extras, static_cast<s32>(worker_canvas.Width()),
                                            static_cast<s32>(worker_canvas.Height()));
+#if EDEN_DSMOD_BUILD_DEV_TOOLS
+        if (!partial && job.log.enabled) {
+            // A skipped job's pixels owed to the screen widened this publish.
+            job.log.partial = false;
+            job.log.reason = "stale-recovery";
+            job.log.boxes.assign(1, {0, 0, static_cast<s32>(worker_canvas.Width()),
+                                     static_cast<s32>(worker_canvas.Height())});
+            job.log.area_px = job.log.canvas_px;
+        }
+#endif
     }
     if (partial) {
         PublishPartial(aux, worker_canvas, job.extras);
@@ -2372,6 +2635,73 @@ std::array<s32, 4> RectsBox(const std::vector<std::array<s32, 4>>& rects) {
 }
 } // namespace
 
+LandedImageRepaint AttributeLandedImages(const std::vector<const Widget*>& widgets,
+                                         const StateSnapshot& snapshot, const Manifest& manifest,
+                                         const std::vector<std::string>& keys, u32 canvas_w,
+                                         u32 canvas_h, const FontMetrics* font,
+                                         const RenderExtras* extras) {
+    // A landed module picture repaints only the Image widgets that draw it.
+    LandedImageRepaint out;
+    std::vector<bool> named(keys.size(), false);
+    const auto key_index = [&keys](const std::string& source) -> size_t {
+        for (size_t k = 0; k < keys.size(); ++k) {
+            if (keys[k] == source) {
+                return k;
+            }
+        }
+        return keys.size();
+    };
+    for (const Widget* const wp : widgets) {
+        if (wp == nullptr || wp->type != WidgetType::Image) {
+            continue;
+        }
+        const Widget& w = *wp;
+        // The same key DrawImage asks for (empty_src, then the resolved source).
+        const s64 value = w.bind.empty() ? 0 : snapshot.GetInt(w.bind);
+        std::string formatted;
+        const std::string* const source =
+            ResolveImageSource(w, value, snapshot, manifest, formatted);
+        size_t hit_source = source != nullptr && !source->empty() ? key_index(*source) : keys.size();
+        size_t hit_under = !w.empty_src.empty() ? key_index(w.empty_src) : keys.size();
+        if (hit_source == keys.size() && hit_under == keys.size()) {
+            continue;
+        }
+        for (const size_t k : {hit_source, hit_under}) {
+            if (k < keys.size()) {
+                named[k] = true;
+            }
+        }
+        // Visibility exactly as RenderPage decides it: a hidden widget repaints nothing.
+        const RenderAnimGroup* const group =
+            extras != nullptr && w.anim ? extras->Find(w.anim->key) : nullptr;
+        const bool hidden = group != nullptr
+                                ? !group->shown ||
+                                      WidgetHiddenHolding(w, snapshot, w.anim->gate.point)
+                                : WidgetHidden(w, snapshot);
+        if (hidden) {
+            continue;
+        }
+        auto r = WidgetEffectiveRect(w, canvas_w, canvas_h, snapshot, manifest, font, true);
+        // Mid-slide: the group's widgets draw at this frame's offset (an unsized picture is drawn
+        // centred on the canvas, without it).
+        if (group != nullptr && group->moving && (w.rect[2] != 0 || w.rect[3] != 0)) {
+            r[0] += group->dx;
+            r[1] += group->dy;
+        }
+        if (r[2] > 0 && r[3] > 0) {
+            out.rects.push_back(r);
+        }
+    }
+    for (const bool n : named) {
+        if (!n) {
+            out.attributed = false; // a font, composite layer, map raster, bar, pips, ... key
+            out.rects.clear();
+            break;
+        }
+    }
+    return out;
+}
+
 std::array<s32, 4> ModRuntime::BuildRenderExtras(const StateSnapshot& snapshot,
                                                  bool widgets_may_be_dirty, u32 target_w,
                                                  u32 target_h) {
@@ -2418,42 +2748,7 @@ std::array<s32, 4> ModRuntime::BuildRenderExtras(const StateSnapshot& snapshot,
         rg.shown = g->second.open || g->second.pos > 0.0f;
         if (rg.moving) {
             const float e = ApplyEasing(def.anim->easing, g->second.pos);
-            const float hidden_part = 1.0f - e;
-            switch (def.anim->from) {
-            case WidgetAnim::From::Right:
-                rg.dx = static_cast<s32>(std::lround(static_cast<float>(def.box[2]) * hidden_part));
-                break;
-            case WidgetAnim::From::Left:
-                rg.dx =
-                    -static_cast<s32>(std::lround(static_cast<float>(def.box[2]) * hidden_part));
-                break;
-            case WidgetAnim::From::Top:
-                rg.dy =
-                    -static_cast<s32>(std::lround(static_cast<float>(def.box[3]) * hidden_part));
-                break;
-            case WidgetAnim::From::Bottom:
-                rg.dy = static_cast<s32>(std::lround(static_cast<float>(def.box[3]) * hidden_part));
-                break;
-            case WidgetAnim::From::Fade:
-                rg.alpha = e;
-                break;
-            case WidgetAnim::From::Widget: {
-                // Grows out of / shrinks into origin_box: the widgets keep their real (final)
-                // rect and only the clip box lerps from the origin to the group's own box, so the
-                // group appears to expand from the origin widget rather than a straight edge --
-                // at zero extra per-frame cost over the box-redraw every other style already pays
-                // (no pixel scaling: it is the same "redraw the box, clipped" draw as the other
-                // styles, just clipped to a smaller, moving rect while e < 1).
-                const auto& o = def.origin_box;
-                const auto lerp = [e](s32 a, s32 b) {
-                    return static_cast<s32>(
-                        std::lround(static_cast<float>(a) + static_cast<float>(b - a) * e));
-                };
-                rg.box = {lerp(o[0], def.box[0]), lerp(o[1], def.box[1]), lerp(o[2], def.box[2]),
-                          lerp(o[3], def.box[3])};
-                break;
-            }
-            }
+            AnimGroupPose(*def.anim, def.box, def.origin_box, e, rg);
         }
         if ((rg.moving || g->second.settle_pending) && def.box[2] > 0 && def.box[3] > 0) {
             add_rect(def.box[0], def.box[1], def.box[2], def.box[3]);
@@ -2468,6 +2763,43 @@ std::array<s32, 4> ModRuntime::BuildRenderExtras(const StateSnapshot& snapshot,
         VideoCore::DSMod::DsmodEnvFlag("EDEN_DSMOD_FORCE_FULL_REDRAW", false);
     if (force_full_redraw) {
         render_extras.maps.clear();
+    }
+    // Module pictures that landed since the last publish and only Image widgets asked for
+    // (DrainModuleImages). Repaint the visible Image widgets drawing them (at this frame's group
+    // offsets, computed above) instead of the whole page; a key only hidden widgets name repaints
+    // nothing. A key no Image widget of this page names, a page change or the force-full kill
+    // switch keeps the whole-page repaint (as a non-Image landing does).
+    if (!module_landed_keys.empty()) {
+        bool attributed = false;
+        if (!force_full_redraw && current_page < manifest.pages.size() && target_w > 0 &&
+            target_h > 0 && widget_sig_page == current_page &&
+            widget_sig.size() == manifest.pages[current_page].widgets.size()) {
+            const auto& page = manifest.pages[current_page];
+            std::vector<Widget> slots;
+            std::vector<const Widget*> refs;
+            ExpandWidgetRefsInto(page, snapshot, slots, refs);
+            const LandedImageRepaint repaint = AttributeLandedImages(
+                refs, snapshot, manifest, module_landed_keys, target_w, target_h,
+                font_metrics.Valid() ? &font_metrics : nullptr, &render_extras);
+            if (repaint.attributed) {
+                attributed = true;
+                for (const auto& r : repaint.rects) {
+                    add_rect(r[0], r[1], r[2], r[3]);
+                }
+                // These landings are accounted for: the dirty scan below must not turn them into a
+                // whole-canvas rect (it would, on a later redraw, for an epoch it has not seen).
+                if (widget_sig_asset_epoch + module_landed_bumps == asset_epoch) {
+                    widget_sig_asset_epoch = asset_epoch;
+                }
+            }
+        }
+        if (!attributed) {
+            // The whole page, this publish.
+            module_images_landed = true;
+            add_rect(0, 0, static_cast<s32>(target_w), static_cast<s32>(target_h));
+        }
+        module_landed_keys.clear();
+        module_landed_bumps = 0;
     }
     if (!force_full_redraw && current_page < manifest.pages.size() && target_w > 0 &&
         target_h > 0) {
@@ -2558,6 +2890,35 @@ std::array<s32, 4> ModRuntime::BuildRenderExtras(const StateSnapshot& snapshot,
                 if (h == widget_sig[i]) {
                     continue;
                 }
+#if EDEN_DSMOD_BUILD_DEV_TOOLS
+                // EDEN_DSMOD_REDRAW_LOG=2: one line per dirty widget (the level is read only for a
+                // widget that is dirty, so a quiet scan pays nothing).
+                if (RedrawLogLevel() >= 2) {
+                    std::string dep = "hash";
+                    std::array<s32, 4> logged = widget_last_rect[i];
+                    if (repeat_template && i < repeat_state.size()) {
+                        const auto& st = repeat_state[i];
+                        if (st.valid && st.level == repeat_hash_level &&
+                            st.hash.size() == repeat_hash_elem.size()) {
+                            for (size_t k = 0; k < st.hash.size(); ++k) {
+                                if (st.hash[k] != repeat_hash_elem[k]) {
+                                    dep = std::format("repeat-row {}", k);
+                                    break;
+                                }
+                            }
+                        }
+                    } else if (candidate(i) != nullptr) {
+                        dep = "marker-candidate";
+                    }
+                    if (!repeat_template) {
+                        logged = WidgetEffectiveRect(w, target_w, target_h, snapshot, manifest,
+                                                     text_font, false);
+                    }
+                    LOG_INFO(Core, "{}",
+                             FormatRedrawWidgetLog(page.id, i, w.id, w.type, logged, dep,
+                                                   snapshot.tick));
+                }
+#endif
                 if (repeat_template && i < repeat_state.size()) {
                     // The same elements as last time, list-level inputs unchanged: repaint only
                     // the rows whose own hash moved (their old and new boxes).

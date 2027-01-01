@@ -1682,4 +1682,11 @@ pause-native-wait: $(B)/t_pause_native_wait
 peanuts-host: pause-native-wait
 $(B)/t_pause_native_wait: t_pause_native_wait.c ../hle_thread.c ../hle_oe.c ../hle.h ../dm.h $(GAME_H) | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-format -Wno-unused-function -Wno-unused-variable $(PN_ASIF) -DDM_TEST_THREAD_ENTER -I.. $(GINC) -o $@ t_pause_native_wait.c -lpthread -lm
+# t_peanuts_origcode: a companion's reads of the game's code as its file has it (dm/peanuts/orig_code.h): main's table, one for each extra module (NRO), files missing or wrong
+.PHONY: peanuts-origcode
+peanuts-origcode: $(B)/t_peanuts_origcode
+	$(B)/t_peanuts_origcode
+peanuts-host: peanuts-origcode
+$(B)/t_peanuts_origcode: t_peanuts_origcode.c ../../peanuts/orig_code.h | $(B)
+	$(CLANG) -std=gnu11 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -o $@ t_peanuts_origcode.c -lpthread
 # PEANUTS end

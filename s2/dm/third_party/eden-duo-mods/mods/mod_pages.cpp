@@ -110,7 +110,14 @@ void ModRuntime::DrivePageBinds(const StateSnapshot& snapshot) {
         action.easing = target.easing;
         action.shadow = target.shadow;
         action.origin = target.origin;
+        const size_t from_page = current_page;
         const ActionResult result = RunAction(action, snapshot);
+        if (bind.point == "module_error") {
+            // Runtime 27: remember where the error page was entered from ("restart_module").
+            // Only the edge into the error state: the healthy-side branch fires this too.
+            ModuleRestart::NoteErrorBind(module_restart, from_page, current_page,
+                                         std::fabs(*v) >= 0.5);
+        }
         LOG_INFO(Core, "DSMod: page_bind '{}' {} {:g} -> page '{}' ({})", bind.point,
                  st.pending_equal ? "==" : "!=", bind.equals, target.page,
                  result == ActionResult::Done ? "done" : "skipped");
@@ -188,7 +195,9 @@ void ModRuntime::UpdateGroupAnims(const StateSnapshot& snapshot) {
                 })) {
                 continue;
             }
-            GroupDef def{w.anim, AnimGroupBox(widgets, w.anim->key)};
+            // Runtime 27: a dist slide's box grows on the side it comes from (AnimGroupDrawBox).
+            GroupDef def{w.anim, AnimGroupDrawBox(*w.anim, AnimGroupBox(widgets, w.anim->key,
+                                                                        canvas_alt_switch.active))};
             if (def.box[2] <= 0 || def.box[3] <= 0) {
                 LOG_WARNING(Core,
                             "DSMod: anim group '{}' has no box (give \"box\" or sized widgets)",
@@ -315,9 +324,11 @@ bool ModRuntime::DrivePageTransition(const StateSnapshot& snapshot, u64 sig, u32
         // 1. The page being left, frozen as it was on screen: the canvas already holds it after a
         //    CPU frame (or the previous target, when a transition is interrupted); otherwise
         //    (GPU path, HUD-only canvas) it is drawn once on the CPU.
+        //    Either way only when the canvas has the target size: a canvas switch in the same tick
+        //    leaves a resized, blank canvas behind.
         const bool reuse =
-            page_anim.active || (canvas_page == req.from && !canvas_hud &&
-                                 canvas.Width() == target_w && canvas.Height() == target_h);
+            (page_anim.active || (canvas_page == req.from && !canvas_hud)) &&
+            canvas.Width() == target_w && canvas.Height() == target_h;
         if (!reuse) {
             RenderPageTo(pages[req.from], snapshot, nullptr, nullptr, nullptr, nullptr);
         }
@@ -484,6 +495,23 @@ bool ModRuntime::DrivePageTransition(const StateSnapshot& snapshot, u64 sig, u32
     ++page_anim.frames;
     page_anim.compose_ms += ms;
     page_anim.compose_max_ms = std::max(page_anim.compose_max_ms, ms);
+#if EDEN_DSMOD_BUILD_DEV_TOOLS
+    if (RedrawLogLevel() != 0) {
+        // EDEN_DSMOD_REDRAW_LOG: a transition frame is a whole-canvas publish drawn on this
+        // thread (ms = the optional target redraw + the compose and publish of this frame).
+        RedrawLogEntry entry;
+        entry.enabled = true;
+        entry.partial = false;
+        entry.reason = "transition";
+        entry.canvas_px = static_cast<s64>(target_w) * static_cast<s64>(target_h);
+        entry.area_px = entry.canvas_px;
+        entry.boxes.push_back({0, 0, static_cast<s32>(target_w), static_cast<s32>(target_h)});
+        entry.draw_ms = ms;
+        entry.page = manifest.pages[current_page].id;
+        entry.tick = snapshot.tick;
+        EmitRedrawLog(entry);
+    }
+#endif
     if (t >= 1.0f) {
         page_anim.active = false;
         const std::string line = std::format(

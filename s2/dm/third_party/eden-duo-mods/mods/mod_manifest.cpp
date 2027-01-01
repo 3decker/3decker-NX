@@ -404,6 +404,8 @@ void ParsePoints(const nlohmann::json& points_json, Manifest& manifest) {
     }
 }
 
+Easing ParseEasing(const nlohmann::json& j, const char* key, Easing fallback);
+
 /// "derived": [{"name", "terms": [[src, factor], ...], "add", "floor"|"round"} or
 /// {"name", "hold_last_nonzero": src, "hold_gate": gate}]. An entry replaces an earlier one of
 /// the same name, which is how the data file (parsed after the manifest) wins a clash.
@@ -522,6 +524,28 @@ void ParseDerived(const nlohmann::json& list, std::vector<DerivedPoint>& out) {
                 LOG_WARNING(Core, "DSMod: derived '{}': expr \"{}\": {} (publishes 0)", entry.name,
                             entry.expr, entry.expr_program->error);
             }
+        }
+        // Runtime 27: "ease": "<source>" and "pulse": "<source>" (mod_ease.h) with "ms" (default
+        // 200), "easing" (default ease_out; linear / ease_in / ease_out / ease_in_out / back_out)
+        // and, for a pulse, "from" (1000), "peak" (1150) and "peak_at" (0..1, default 0.4).
+        // "floor" / "round" above apply to the published value.
+        const bool has_ease = d.contains("ease") && d.at("ease").is_string() &&
+                              !d.at("ease").get<std::string>().empty();
+        const bool has_pulse = d.contains("pulse") && d.at("pulse").is_string() &&
+                               !d.at("pulse").get<std::string>().empty();
+        if (has_ease || has_pulse) {
+            if (has_ease) {
+                entry.ease_source = d.at("ease").get<std::string>();
+            } else {
+                entry.pulse_source = d.at("pulse").get<std::string>();
+            }
+            entry.motion_ms = static_cast<u32>(
+                std::clamp(d.contains("ms") ? number(d.at("ms"), 200.0) : 200.0, 0.0, 60000.0));
+            entry.motion_easing = ParseEasing(d, "easing", Easing::EaseOut);
+            entry.pulse_from = d.contains("from") ? number(d.at("from"), 1000.0) : 1000.0;
+            entry.pulse_peak = d.contains("peak") ? number(d.at("peak"), 1150.0) : 1150.0;
+            entry.pulse_peak_at = std::clamp(
+                d.contains("peak_at") ? number(d.at("peak_at"), 0.4) : 0.4, 0.0, 1.0);
         }
         const auto same = std::ranges::find(out, entry.name, &DerivedPoint::name);
         if (same != out.end()) {
@@ -685,8 +709,14 @@ Easing ParseEasing(const nlohmann::json& j, const char* key, Easing fallback) {
     if (text == "ease_in_out") {
         return Easing::EaseInOut;
     }
-    LOG_WARNING(Core, "DSMod: easing '{}' not understood (linear/ease_in/ease_out/ease_in_out)",
-                text);
+    // Runtime 27: overshoots the end once and settles (an older runtime warns and keeps the
+    // fallback).
+    if (text == "back_out") {
+        return Easing::BackOut;
+    }
+    LOG_WARNING(
+        Core, "DSMod: easing '{}' not understood (linear/ease_in/ease_out/ease_in_out/back_out)",
+        text);
     return fallback;
 }
 
@@ -773,7 +803,10 @@ void ParseNav(const nlohmann::json& json, NavConfig& out) {
 
 /// Runtime 16: image transforms and fills ("rotate", "rotate_bind", "pivot", "scale_bind",
 /// "tint", "tint_bind", "tint_colors", "fill", "slice", "fill_dir", Bar "image"). Every key is
-/// optional and its absence leaves the widget exactly as before runtime 16.
+/// optional and its absence leaves the widget exactly as before runtime 16. Runtime 27: it runs
+/// for every widget type, so "scale_bind" and "pivot" also reach a Label / Value / Button (their
+/// text zoom, see WidgetTextZoom), "tint_blend" is added, and tint / tint_bind / tint_colors
+/// also colour Label / Value / Button text and tint a Map's base picture; no type gate here.
 void ParseImageStyleKeys(const nlohmann::json& w, Widget& widget) {
     const auto number = [](const nlohmann::json& v) {
         return v.is_number() ? v.get<f64>() : static_cast<f64>(ParseNumber(v));
@@ -796,6 +829,9 @@ void ParseImageStyleKeys(const nlohmann::json& w, Widget& widget) {
         widget.has_tint = true;
     }
     widget.tint_bind = StringOr(w, "tint_bind");
+    // Runtime 27: "tint_blend": true blends fractional tint_bind values between tint_colors.
+    widget.tint_blend = w.contains("tint_blend") && w.at("tint_blend").is_boolean() &&
+                        w.at("tint_blend").get<bool>();
     if (w.contains("tint_colors") && w.at("tint_colors").is_array()) {
         for (const auto& c : w.at("tint_colors")) {
             nlohmann::json wrap = nlohmann::json::object();
@@ -857,12 +893,8 @@ std::shared_ptr<const ChartSpec> ParseChartSpec(const nlohmann::json& w, const W
     return spec;
 }
 
-/// A widget's "anim" (null when absent or unusable).
-std::shared_ptr<const WidgetAnim> ParseWidgetAnim(const nlohmann::json& w) {
-    if (!w.contains("anim") || !w.at("anim").is_object()) {
-        return nullptr;
-    }
-    const auto& a = w.at("anim");
+/// One anim object: a widget's "anim" or a page's "anim_groups" entry (null when unusable).
+std::shared_ptr<WidgetAnim> ParseAnimObject(const nlohmann::json& a) {
     auto anim = std::make_shared<WidgetAnim>();
     anim->gate = ParseGate(a, "bind");
     if (anim->gate.Empty()) {
@@ -897,6 +929,9 @@ std::shared_ptr<const WidgetAnim> ParseWidgetAnim(const nlohmann::json& w) {
     if (a.contains("ms") && a.at("ms").is_number()) {
         anim->ms = static_cast<u32>(std::clamp(a.at("ms").get<f64>(), 0.0, 5000.0));
     }
+    if (a.contains("dist") && a.at("dist").is_number()) { // runtime 27
+        anim->dist = static_cast<u32>(std::clamp(a.at("dist").get<f64>(), 0.0, 4096.0));
+    }
     anim->easing = ParseEasing(a, "easing", Easing::EaseOut);
     if (a.contains("box") && a.at("box").is_array() && a.at("box").size() == 4) {
         for (size_t i = 0; i < 4; ++i) {
@@ -904,7 +939,65 @@ std::shared_ptr<const WidgetAnim> ParseWidgetAnim(const nlohmann::json& w) {
         }
         anim->has_box = anim->box[2] > 0 && anim->box[3] > 0;
     }
+    if (a.contains("box_alt") && a.at("box_alt").is_array() && a.at("box_alt").size() == 4) {
+        std::array<s32, 4> alt{};
+        for (size_t i = 0; i < 4; ++i) {
+            alt[i] = static_cast<s32>(ParseNumber(a.at("box_alt")[i]));
+        }
+        if (alt[2] > 0 && alt[3] > 0) {
+            anim->box_alt = alt;
+        }
+    }
     return anim;
+}
+
+/// A widget's "anim" (null when absent or unusable).
+std::shared_ptr<const WidgetAnim> ParseWidgetAnim(const nlohmann::json& w) {
+    if (!w.contains("anim") || !w.at("anim").is_object()) {
+        return nullptr;
+    }
+    return ParseAnimObject(w.at("anim"));
+}
+
+/// Runtime 27: a page's "anim_groups". Each entry is an anim object whose "box" is required: it is
+/// both the group's box and the area that picks the members. A widget without its own "anim" whose
+/// rect lies inside the box joins the first entry that holds it (an unsized text widget by its
+/// anchor point; an unsized rect / image spans the canvas and joins none). Members are picked by
+/// their default-canvas rects; "box_alt" only sets the box while canvas_alt is active.
+void ParsePageAnimGroups(const nlohmann::json& page_json, Page& page) {
+    if (!page_json.contains("anim_groups") || !page_json.at("anim_groups").is_array()) {
+        return;
+    }
+    for (const auto& a : page_json.at("anim_groups")) {
+        if (!a.is_object()) {
+            continue;
+        }
+        auto anim = ParseAnimObject(a);
+        if (!anim) {
+            continue;
+        }
+        if (!anim->has_box) {
+            LOG_WARNING(Core,
+                        "DSMod: page '{}' anim_groups entry '{}' without a sized \"box\" ignored",
+                        page.id, anim->key);
+            continue;
+        }
+        page.anim_groups.push_back(std::move(anim));
+    }
+    if (page.anim_groups.empty()) {
+        return;
+    }
+    for (auto& w : page.widgets) {
+        if (w.anim) {
+            continue; // a widget's own anim wins
+        }
+        for (const auto& g : page.anim_groups) {
+            if (AnimGroupHolds(g->box, w)) {
+                w.anim = g;
+                break;
+            }
+        }
+    }
 }
 
 /// One branch of a "page_binds" entry ("when_equal" / "when_not_equal"): the same transition keys
@@ -1472,23 +1565,56 @@ void ParseManifestJson(const nlohmann::json& json, Manifest& manifest) {
     manifest.format = json.value("format", 1u);
     manifest.name = json.value("name", std::string{"dual screen mod"});
     manifest.poll_hz = json.value("poll_hz", 60u);
-    manifest.canvas_w = json.value("canvas_w", 0u);
-    manifest.canvas_h = json.value("canvas_h", 0u);
+    manifest.canvas_w = std::min(json.value("canvas_w", 0u), 8192u); // AWRT: capped at 8192 (as alt_w, alt_h below): a page of any size a package asks for was allocated whole
+    manifest.canvas_h = std::min(json.value("canvas_h", 0u), 8192u);
     // "canvas_alt" (runtime 25): {"w", "h", "when": "portrait" (default) | "narrow"}. Malformed,
     // not an object, or zero w/h is ignored (logged), leaving canvas selection exactly as before.
+    // Runtime 26 also reads "when": "wide" as an alias of "canvas_wide" below (same checks);
+    // packages should use "canvas_wide", which runtime 25 ignores instead of reading as portrait.
     if (json.contains("canvas_alt")) {
         const auto& ca = json.at("canvas_alt");
-        const u32 alt_w = ca.is_object() ? ca.value("w", 0u) : 0u;
-        const u32 alt_h = ca.is_object() ? ca.value("h", 0u) : 0u;
+        const u32 alt_w = ca.is_object() ? std::min(ca.value("w", 0u), 8192u) : 0u; // AWRT: capped
+        const u32 alt_h = ca.is_object() ? std::min(ca.value("h", 0u), 8192u) : 0u;
         if (ca.is_object() && alt_w != 0 && alt_h != 0) {
-            manifest.canvas_alt_w = alt_w;
-            manifest.canvas_alt_h = alt_h;
-            manifest.canvas_alt_when = ca.value("when", std::string{"portrait"}) == "narrow"
-                                           ? CanvasAltWhen::Narrow
-                                           : CanvasAltWhen::Portrait;
+            const std::string when = ca.value("when", std::string{"portrait"});
+            if (when != "wide") {
+                manifest.canvas_alt_w = alt_w;
+                manifest.canvas_alt_h = alt_h;
+                manifest.canvas_alt_when =
+                    when == "narrow" ? CanvasAltWhen::Narrow : CanvasAltWhen::Portrait;
+            } else if (WideCanvasValid(manifest.canvas_w, manifest.canvas_h, alt_w, alt_h)) {
+                manifest.canvas_alt_w = alt_w;
+                manifest.canvas_alt_h = alt_h;
+                manifest.canvas_alt_when = CanvasAltWhen::Wide;
+            } else {
+                LOG_WARNING(Core, "DSMod: canvas_alt \"wide\" needs a non-zero canvas_w/canvas_h "
+                                  "and an alternate wider in aspect than it; ignored");
+            }
         } else {
             LOG_WARNING(Core,
                         "DSMod: canvas_alt needs an object with non-zero 'w' and 'h'; ignored");
+        }
+    }
+    // "canvas_wide" (runtime 26): {"w", "h"}, an alternate canvas for panes wider than the
+    // default (SelectCanvasAspect's Wide rule). It reuses the one alternate slot, so a package
+    // that also has a canvas_alt keeps that one. Ignored (logged) unless w/h are non-zero, the
+    // default canvas_w/canvas_h are non-zero and the alternate's aspect is strictly wider than
+    // the default's.
+    if (json.contains("canvas_wide")) {
+        const auto& cw = json.at("canvas_wide");
+        const u32 alt_w = cw.is_object() ? std::min(cw.value("w", 0u), 8192u) : 0u; // AWRT: capped
+        const u32 alt_h = cw.is_object() ? std::min(cw.value("h", 0u), 8192u) : 0u;
+        if (manifest.HasCanvasAlt()) {
+            LOG_WARNING(Core, "DSMod: canvas_wide and canvas_alt both given; only one alternate "
+                              "canvas is supported, keeping canvas_alt");
+        } else if (cw.is_object() &&
+                   WideCanvasValid(manifest.canvas_w, manifest.canvas_h, alt_w, alt_h)) {
+            manifest.canvas_alt_w = alt_w;
+            manifest.canvas_alt_h = alt_h;
+            manifest.canvas_alt_when = CanvasAltWhen::Wide;
+        } else {
+            LOG_WARNING(Core, "DSMod: canvas_wide needs an object with non-zero 'w' and 'h', a "
+                              "non-zero canvas_w/canvas_h and a wider aspect than it; ignored");
         }
     }
     manifest.debug_page = Common::DSMod::DevToolsEnabled && json.value("debug_page", false);
@@ -1971,6 +2097,7 @@ void ParseManifestJson(const nlohmann::json& json, Manifest& manifest) {
                     }
                 }
             }
+            ParsePageAnimGroups(page_json, page); // runtime 27
             manifest.pages.push_back(std::move(page));
         }
     }
@@ -2168,6 +2295,7 @@ void ParseManifestJson(const nlohmann::json& json, Manifest& manifest) {
     if (json.contains("derived")) {
         ParseDerived(json.at("derived"), manifest.derived);
     }
+    manifest.IndexMotionDerived();
     if (json.contains("enforce")) {
         for (const auto& e : json.at("enforce")) {
             EnforceRule rule;
@@ -2386,6 +2514,12 @@ void ParseManifestJson(const nlohmann::json& json, Manifest& manifest) {
                 if (a.contains("factor") && a.at("factor").is_number()) {
                     action.zoom_factor = a.at("factor").get<f64>();
                 }
+            } else if (kind == "restart_module") {
+                // Runtime 27: only sets a pending flag (RunAction); the next tick restarts a
+                // module that failed (PollModuleRestart, mod_module_host.cpp). A runtime before 27
+                // leaves an unknown kind as ActionKind::None and drops it, so a package using it
+                // must declare "min_runtime": 27 (PackageMinRuntime refuses it there).
+                action.kind = ActionKind::RestartModule;
             }
             if (action.kind != ActionKind::None) {
                 manifest.actions.emplace(name, std::move(action));
@@ -2685,18 +2819,19 @@ std::optional<Manifest> ModRuntime::Discover(System& system, u64 title_id,
                 LOG_WARNING(Core, "DSMod: malformed package metadata in {}", subdir->GetName());
                 continue;
             }
-            {
-                const u32 required =
-                    PackageMinRuntime(&*manifest_json, package_json ? &*package_json : nullptr);
-                if (required > DualScreenRuntimeVersion) {
-                    LOG_WARNING(
-                        Core,
-                        "DSMod: '{}' needs dual-screen runtime {} (this Eden has {}): "
-                        "This package needs a newer Eden (runtime {}, have {}). Update Eden.",
-                        subdir->GetName(), required, DualScreenRuntimeVersion, required,
-                        DualScreenRuntimeVersion);
-                    return UpdateRequiredManifest(title_id, required, subdir->GetName());
-                }
+            const u32 required =
+                PackageMinRuntime(&*manifest_json, package_json ? &*package_json : nullptr);
+            if (required > DualScreenRuntimeVersion) {
+                LOG_WARNING(Core,
+                            "DSMod: '{}' needs dual-screen runtime {} (this Eden has {}): "
+                            "This package needs a newer Eden (runtime {}, have {}). Update Eden.",
+                            subdir->GetName(), required, DualScreenRuntimeVersion, required,
+                            DualScreenRuntimeVersion);
+                return UpdateRequiredManifest(title_id, required, subdir->GetName());
+            }
+            if (!PackageMetadataFits(ds_dir->GetFile("manifest.json"), required) ||
+                !PackageMetadataFits(package_file, required)) {
+                continue;
             }
             if (manifest_json->value("format", 1u) != 1u) {
                 LOG_WARNING(Core, "DSMod: '{}' uses an unsupported package format",
@@ -2731,7 +2866,11 @@ std::optional<Manifest> ModRuntime::Discover(System& system, u64 title_id,
             }
             for (const auto& candidate :
                  {build_id_short + ".json", build_id_lower + ".json", std::string{"data.json"}}) {
-                const auto data_json = ReadPackageJson(ds_dir->GetFile(candidate));
+                const auto data_file = ds_dir->GetFile(candidate);
+                if (!PackageMetadataFits(data_file, required)) {
+                    continue;
+                }
+                const auto data_json = ReadPackageJson(data_file);
                 if (!data_json) {
                     continue;
                 }
@@ -2745,6 +2884,7 @@ std::optional<Manifest> ModRuntime::Discover(System& system, u64 title_id,
                 }
                 if (data_json->contains("derived")) {
                     ParseDerived(data_json->at("derived"), manifest.derived);
+                    manifest.IndexMotionDerived();
                 }
                 // Symbols let a manifest stay version-independent: only this file changes per
                 // build.
@@ -2888,14 +3028,16 @@ std::optional<Manifest> ModRuntime::Discover(System& system, u64 title_id,
 /// Console "reload" (dev-tools builds only).
 void ModRuntime::ReloadManifest() {
     std::scoped_lock bridge_lock{guest_bridge_mutex};
-    if (system.GetDualScreenGuestMailbox().second != 0) {
+    switch (ModuleSwapHold()) {
+    case ModuleSwap::Hold::HooksInstalled:
         LOG_WARNING(Core,
                     "DSMod: restart the game to replace a package with installed guest hooks");
         return;
-    }
-    if (call_state != CallState::Idle || !spy_armed.empty()) {
+    case ModuleSwap::Hold::BridgeBusy:
         LOG_WARNING(Core, "DSMod reload skipped: guest bridge is active; retry after it completes");
         return;
+    case ModuleSwap::Hold::None:
+        break;
     }
     if (!manifest.asset_dir) {
         LOG_WARNING(Core, "DSMod reload: no asset dir");
@@ -2915,10 +3057,15 @@ void ModRuntime::ReloadManifest() {
         LOG_WARNING(Core, "DSMod reload skipped: invalid package.json");
         return;
     }
-    if (const u32 required = PackageMinRuntime(&*mj, package_json ? &*package_json : nullptr);
-        required > DualScreenRuntimeVersion) {
+    const u32 required = PackageMinRuntime(&*mj, package_json ? &*package_json : nullptr);
+    if (required > DualScreenRuntimeVersion) {
         LOG_WARNING(Core, "DSMod reload skipped: package needs runtime {} (have {}); restart",
                     required, DualScreenRuntimeVersion);
+        return;
+    }
+    if (!PackageMetadataFits(manifest.asset_dir->GetFile("manifest.json"), required) ||
+        !PackageMetadataFits(package_file, required)) {
+        LOG_WARNING(Core, "DSMod reload skipped: package metadata is over its size limit");
         return;
     }
     Manifest replacement;
@@ -2941,8 +3088,10 @@ void ModRuntime::ReloadManifest() {
         // Runtime 25: the freshly parsed widgets are the authored default, not whatever the old
         // manifest's canvas_alt last swapped them to -- forget the old debounce state so
         // SelectCanvas re-derives and re-applies it from scratch (mod_redraw.cpp).
-        canvas_alt_active = false;
-        canvas_alt_pending = false;
+        canvas_alt_switch.active = false;
+        canvas_alt_switch.pending = false;
+        canvas_alt_switch.pending_since = {};
+        host_values.SetCanvasAlt(false); // runtime 26: follows the (now default) widgets
         derived_order_list = nullptr;
         shared_page.reset();
         if (!mj->contains("nav")) {
@@ -2955,8 +3104,11 @@ void ModRuntime::ReloadManifest() {
             }
         }
     }
-    if (!manifest.data_file.empty()) {
-        if (const auto dj = ReadPackageJson(manifest.asset_dir->GetFile(manifest.data_file))) {
+    if (const auto data_file = manifest.data_file.empty()
+                                   ? nullptr
+                                   : manifest.asset_dir->GetFile(manifest.data_file);
+        data_file && PackageMetadataFits(data_file, required)) {
+        if (const auto dj = ReadPackageJson(data_file)) {
             manifest.uses_clock_keys = manifest.uses_clock_keys || JsonReferencesClockKeys(*dj);
             manifest.uses_host_keys = manifest.uses_host_keys || JsonReferencesHostKeys(*dj);
             if (dj->contains("points")) {
@@ -2965,6 +3117,7 @@ void ModRuntime::ReloadManifest() {
             }
             if (dj->contains("derived")) {
                 ParseDerived(dj->at("derived"), manifest.derived);
+                manifest.IndexMotionDerived();
             }
             if (dj->contains("sprite_map")) {
                 manifest.sprite_map.clear();
@@ -3058,6 +3211,8 @@ void ModRuntime::ReloadManifest() {
     }
     derived_index.clear();
     derived_held.clear();
+    derived_ease.clear(); // runtime 27: ease / pulse state belongs to the old manifest
+    derived_motion = false;
     // Caches keyed by the old manifest's objects or its symbols.
     text_scan_cache.clear();
     text_scan_attempt.clear();
@@ -3066,6 +3221,7 @@ void ModRuntime::ReloadManifest() {
     symbol_cache.clear();
     method_info_cache.clear();
     page_bind_state.clear(); // re-arm cold against the fresh manifest.page_binds
+    module_restart = {};     // runtime 27: no pending restart or remembered page across a reload
     chart_sampler.Reset();   // runtime 17: chart keys follow the new pages
     ResetInteraction("reload");
     CancelAnimations("reload");

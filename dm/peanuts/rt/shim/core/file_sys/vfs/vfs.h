@@ -58,6 +58,10 @@ public:
     [[nodiscard]] virtual std::string GetFullPath() const {
         return GetName();
     }
+    /// The directory this one is in, for a directory on disk (a package's package.json beside its dualscreen/, runtime 27); nullptr for the others.
+    [[nodiscard]] virtual VirtualDir GetParentDirectory() const {
+        return nullptr;
+    }
     /// "a/b/c.png" relative to this directory (nullptr when missing).
     [[nodiscard]] VirtualFile GetFileRelative(std::string_view path) const;
     [[nodiscard]] VirtualDir GetDirectoryRelative(std::string_view path) const;

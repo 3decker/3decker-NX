@@ -1,4 +1,4 @@
-# peanuts_rt: the Eden Duo DSMod companion runtime (v1.4.0, runtime 25) lifted out of the emulator (dm/peanuts/rt/mods,
+# peanuts_rt: the Eden Duo DSMod companion runtime (v1.4.2, runtime 27) lifted out of the emulator (dm/peanuts/rt/mods,
 # original file names) behind a set of shim headers (dm/peanuts/rt/shim) and a tiny C API
 # (peanuts_rt.h). Builds as a static library for Linux hosts and arm64 Android (NDK toolchain).
 #
@@ -176,6 +176,18 @@ if(PEANUTS_RT_TEST)
   target_include_directories(still_map_test PRIVATE ${PNRT_DIR}/shim ${PNRT_INC_ROOT} ${PNRT_THIRD_PARTY})
   target_compile_definitions(still_map_test PRIVATE PNRT=1 EDEN_DSMOD_BUILD_DEV_TOOLS=0)
   add_test(NAME still_map_test COMMAND still_map_test)
+  # An opaque picture hides the widgets under it (Eden Duo pull request #57)
+  add_executable(image_occlusion_test test/image_occlusion_test.cpp)
+  target_link_libraries(image_occlusion_test PRIVATE peanuts_rt)
+  target_include_directories(image_occlusion_test PRIVATE ${PNRT_DIR}/shim ${PNRT_INC_ROOT} ${PNRT_THIRD_PARTY})
+  target_compile_definitions(image_occlusion_test PRIVATE PNRT=1 EDEN_DSMOD_BUILD_DEV_TOOLS=0)
+  add_test(NAME image_occlusion_test COMMAND image_occlusion_test)
+  # A package with a wide page on a normal, a wide and a changing panel: the canvas chosen, its rects, and where a touch lands
+  add_executable(canvas_wide_test test/canvas_wide_test.cpp)
+  target_link_libraries(canvas_wide_test PRIVATE peanuts_rt)
+  target_include_directories(canvas_wide_test PRIVATE ${PNRT_DIR}/shim ${PNRT_DIR} ${PNRT_INC_ROOT} ${PNRT_THIRD_PARTY})
+  target_compile_definitions(canvas_wide_test PRIVATE PNRT=1 EDEN_DSMOD_BUILD_DEV_TOOLS=0)
+  add_test(NAME canvas_wide_test COMMAND canvas_wide_test ${CMAKE_CURRENT_BINARY_DIR}/canvas_wide_test.scratch)
   # R6: the host's .nup RomFS provider (dm/peanuts/peanuts_nup.c over dm/host/nup_image.h) read on this PC. nup_image.h
   # includes dm/host/plat/plat.h, which refuses any target but Apple / Android arm64: the provider unit alone is compiled
   # as if for Android (declarations only; nothing of plat.h is called but plat_sha256, which nup_test defines over the
