@@ -3328,7 +3328,6 @@ For testing. Every switch at Auto	สำหรับทดสอบ ทุกส
 {} switch set. For testing	ตั้งสวิตช์ไว้ {} รายการ สำหรับทดสอบ
 {} switches set. For testing	ตั้งสวิตช์ไว้ {} รายการ สำหรับทดสอบ
 It closed or froze	ปิดตัวหรือค้าง
-It did not build or import	เตรียมหรือนำเข้าไม่ได้
 It draws wrong	วาดผิด
 It runs slowly or stutters	เล่นช้าหรือกระตุก
 It works well	ใช้ได้ดี
@@ -3337,7 +3336,6 @@ Poor	แย่
 Playable	เล่นได้
 Good	ดี
 Great	ดีมาก
-What happened with {}?	เกิดอะไรขึ้นกับ {}
 How did it run overall?	โดยรวมเล่นเป็นอย่างไร
 Send a report	ส่งรายงาน
 This is what will be sent	นี่คือสิ่งที่จะส่ง
@@ -3784,13 +3782,7 @@ Thank you! Your answer was added to report #{}.	ขอบคุณ เพิ่�
 Could not send it. It will be asked again at the next start.	ส่งไม่ได้ จะถามอีกในการเริ่มครั้งถัดไป
 The saves of the other consoles too:	เซฟของคอนโซลอื่นด้วย:
 Back them up first: they are not in Backup saves.	สำรองก่อน: ไม่รวมอยู่ใน สำรองเซฟ
-Works in another emulator?	ใช้ได้ในอีมูเลเตอร์อื่นไหม
-Does it work in another emulator?	ใช้ได้ในอีมูเลเตอร์อื่นไหม
-Yes, in another emulator	ใช่ ในอีมูเลเตอร์อื่น
 Its version (for example 1.2.0)	เวอร์ชันของมัน (เช่น 1.2.0)
-fps there (optional)	fps ที่นั่น (ไม่บังคับ)
-No, it does not work in another emulator either	ไม่ ใช้ในอีมูเลเตอร์อื่นก็ไม่ได้
-I did not try	ไม่ได้ลอง
 Your saves, {}.	เซฟของคุณ {}
 Their backups, {}.	ข้อมูลสำรองของมัน {}
 The builds in the app's storage, {}. Every game builds again.	เกมที่เตรียมในพื้นที่ของแอป {} ทุกเกมจะต้องเตรียมใหม่
@@ -5898,7 +5890,6 @@ Use the games you have there without preparing them all again	ใช้เกม
 How to bring your games, packs and saves from Peanuts Native, step by step, without preparing every game again.	วิธีนำเกม แพ็ก และเซฟจาก Peanuts Native มา ทีละขั้น โดยไม่ต้องเตรียมทุกเกมใหม่
 A save folder	โฟลเดอร์เซฟ
 A .zip (from Back up saves, or a zipped save folder)	ไฟล์ .zip (จาก สำรองเซฟ หรือโฟลเดอร์เซฟที่บีบอัด)
-Tap Send: no account is needed. Reports are public: they help others with your phone and help improve the settings.	แตะ ส่ง: ไม่ต้องมีบัญชี รายงานเป็นสาธารณะ: ช่วยคนอื่นที่ใช้โทรศัพท์แบบคุณและช่วยปรับการตั้งค่า
 The sound is wrong	เสียงผิด
 Sound	เสียง
 What do you hear?	ได้ยินอะไร
@@ -5918,9 +5909,7 @@ Is this the same problem as your report #{}?	นี่เป็นปัญห�
 Yes, the same problem	ใช่ ปัญหาเดียวกัน
 No, another problem	ไม่ ปัญหาอื่น
 The same problem as report #{}	ปัญหาเดียวกับรายงาน #{}
-More details (optional)	รายละเอียดเพิ่มเติม (ไม่บังคับ)
 See everything that is sent	ดูทุกอย่างที่จะส่ง
-Other ways	วิธีอื่น
 GitHub's page needs an account and does not take the log: with Send it goes.	หน้าของ GitHub ต้องมีบัญชีและไม่รับ log: กด ส่ง จะมีไปด้วย
 GitHub's page needs an account.	หน้าของ GitHub ต้องมีบัญชี
 Report #{} was sent. It shows players with a phone like yours how this game runs.	ส่งรายงาน #{} แล้ว จะแสดงให้ผู้เล่นที่ใช้โทรศัพท์แบบคุณเห็นว่าเกมนี้ทำงานอย่างไร
@@ -6777,11 +6766,6 @@ L2 and R2, or the right stick, tilt the console, for games that ask for it and c
 From the controller, tilt only	จากคอนโทรลเลอร์ เฉพาะการเอียง
 This controller gives no motion. Games use this device's. To tilt with the controller, turn on Tilt with buttons in the game's settings.	คอนโทรลเลอร์นี้ไม่ส่งการเคลื่อนไหว เกมจะใช้ของเครื่องนี้ หากต้องการเอียงด้วยคอนโทรลเลอร์ ให้เปิด เอียงด้วยปุ่ม ในการตั้งค่าของเกม
 This controller gives no motion. To tilt with it, turn on Tilt with buttons in the game's settings.	คอนโทรลเลอร์นี้ไม่ส่งการเคลื่อนไหว หากต้องการเอียงด้วยคอนโทรลเลอร์นี้ ให้เปิด เอียงด้วยปุ่ม ในการตั้งค่าของเกม
-Did you try other drivers?	ลองไดรเวอร์อื่นแล้วหรือยัง
-Many problems go away with another GPU driver. Try the game with at least 3 different drivers first: that way we know it is a real fault. You can change it on the game's page, under GPU driver.	ปัญหาหลายอย่างหายไปเมื่อใช้ไดรเวอร์ GPU ตัวอื่น ลองเล่นเกมด้วยไดรเวอร์ที่ต่างกันอย่างน้อย 3 ตัวก่อน เราจะได้รู้ว่าเป็นข้อผิดพลาดจริง เปลี่ยนได้ที่หน้าเกม ตรงไดรเวอร์ GPU
-Different drivers tried with this game: {}	จำนวนไดรเวอร์ที่ลองกับเกมนี้แล้ว: {}
-Send it anyway	ส่งเลย
-Choose another driver	เลือกไดรเวอร์อื่น
 Invert motion is on	เปิดกลับด้านการเคลื่อนไหวอยู่
 PlayStation and Nintendo controllers now move the right way, so the inversion saved for this game may make them aim or tilt the wrong way. If you turned it on to correct your controller, turn it off. If you use it for this device's own motion, keep it on.\n\nYou can change it at any time in Game settings › Controls.	ตอนนี้คอนโทรลเลอร์ PlayStation และ Nintendo เคลื่อนไหวถูกทิศทางแล้ว การกลับด้านที่บันทึกไว้สำหรับเกมนี้จึงอาจทำให้เล็งหรือเอียงผิดทาง หากคุณเปิดไว้เพื่อแก้ทิศทางของคอนโทรลเลอร์ ให้ปิด หากใช้กับการเคลื่อนไหวของเครื่องนี้ ให้เปิดไว้ต่อไป\n\nคุณเปลี่ยนได้ทุกเมื่อที่ การตั้งค่าเกม › การควบคุม
 Turn it off	ปิด
@@ -7359,3 +7343,42 @@ Update all	อัปเดตทั้งหมด
 Updates: {}	อัปเดต: {}
 For the companions you have installed.	สำหรับจอคู่หูที่คุณติดตั้งไว้
 The companion is for another game version, so it was not installed	จอคู่หูนี้สำหรับเกมเวอร์ชันอื่น จึงไม่ได้ติดตั้ง
+# A report in two steps
+It works	เล่นได้
+It could not be prepared	เตรียมเกมไม่ได้
+How did it go with {}?	เล่น {} แล้วเป็นอย่างไรบ้าง
+Opening the game	ตอนเปิดเกม
+In the menu	ในเมนู
+In a video	ตอนเล่นวิดีโอ
+It flickers	ภาพกะพริบ
+Things or characters are missing	สิ่งของหรือตัวละครหายไป
+Lines or blocks	มีเส้นหรือบล็อก
+The picture is cut	ภาพถูกตัด
+In some places	บางที่ในเกม
+Short stutters	กระตุกสั้น ๆ
+When it gets hot	ตอนเครื่องร้อน
+Voices or sounds are missing	เสียงพูดหรือเสียงบางอย่างหาย
+Late or slow	เสียงช้าหรือมาไม่ทัน
+Noise	มีเสียงรบกวน
+A message came up	มีข้อความขึ้นมา
+The app closed	แอปปิดไปเอง
+It stayed at one step	ค้างอยู่ที่ขั้นเดียว
+I left the app	ฉันออกจากแอป
+It got very hot	เครื่องร้อนมาก
+What were you doing?	ตอนนั้นคุณทำอะไรอยู่
+For example: entering the second cave	เช่น ตอนเข้าถ้ำที่สอง
+Where does it look wrong?	ภาพผิดปกติที่ตรงไหน
+For example: in the village, looking at the sea	เช่น ในหมู่บ้าน ตอนมองทะเล
+In which part of the game?	ในส่วนไหนของเกม
+For example: in the market with many people	เช่น ในตลาดที่มีคนเยอะ
+At what moment?	ตอนไหน
+For example: in the videos	เช่น ตอนเล่นวิดีโอ
+What did the message say?	ข้อความว่าอย่างไร
+For example: the update is missing	เช่น ไม่มีไฟล์อัปเดต
+Anything to tell? (optional)	อยากบอกอะไรเพิ่มไหม (ไม่บังคับ)
+For example: at 1x it runs at 60 fps	เช่น ที่ 1x ได้ 60 fps
+Another GPU driver often fixes this.	ไดรเวอร์ GPU ตัวอื่นมักแก้ปัญหานี้ได้
+Attach the game's log	แนบบันทึกของเกม
+Attach the preparation log	แนบบันทึกการเตรียมเกม
+The report is public: don't write personal data.	รายงานนี้เป็นสาธารณะ อย่าใส่ข้อมูลส่วนตัว
+Go back	ย้อนกลับ

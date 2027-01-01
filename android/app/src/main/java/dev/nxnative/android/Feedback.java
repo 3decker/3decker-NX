@@ -1033,12 +1033,12 @@ final class Feedback {
     /** A report's category: its key (the summary's), the issue form, the title's word and the player's words for it */
     enum Kind {
         CRASH("crash", "1_crash.yml", "Crash", "It closed or froze"),
-        BUILD("build", "2_build.yml", "Build", "It did not build or import"),
+        BUILD("build", "2_build.yml", "Build", "It could not be prepared"),
         GRAPHICS("graphics", "3_graphics.yml", "Graphics", "It draws wrong"),
         PERFORMANCE("performance", "4_performance.yml", "Performance", "It runs slowly or stutters"),
         /** 3DECKER-NX: sent as the kind performance, which every reader of the reports knows, with the line "problem: sound" (the Worker adds the label sonido) */
         SOUND("performance", "4_performance.yml", "Sound", "The sound is wrong"),
-        WORKS("works", "5_works.yml", "Works", "It works well");
+        WORKS("works", "5_works.yml", "Works", "It works");
 
         final String key, form, word, words;
         Kind(String key, String form, String word, String words) { this.key = key; this.form = form; this.word = word; this.words = words; }

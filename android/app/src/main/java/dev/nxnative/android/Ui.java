@@ -400,6 +400,9 @@ public final class Ui {
         b.setBackground(ThemeParts.pressable(c, k == Kind.PRIMARY ? ThemeParts.Part.PRIMARY : ThemeParts.Part.BUTTON, fill, dp(c, radiusDp), stroke, stroke != 0 ? dp(c, 1.5f) : 0));
     }
 
+    /** 3DECKER-NX: a button takes another look (an answer that is picked) */
+    static void kind(Button b, Kind k) { style(b.getContext(), b, k, 14); b.setTextColor(col(b.getContext(), textColor(k))); }
+
     private static int textColor(Kind k) {
         switch (k) {
             case PRIMARY: return R.color.bn_on_banana;

@@ -3327,7 +3327,6 @@ For testing. Every switch at Auto	Para testes. Tudo em Auto
 {} switch set. For testing	{} opção alterada. Para testes
 {} switches set. For testing	{} opções alteradas. Para testes
 It closed or froze	Fechou ou travou
-It did not build or import	Não preparou ou não importou
 It draws wrong	Mostra errado
 It runs slowly or stutters	Roda lento ou engasga
 It works well	Funciona bem
@@ -3336,7 +3335,6 @@ Poor	Ruim
 Playable	Jogável
 Good	Bom
 Great	Ótimo
-What happened with {}?	O que aconteceu com {}?
 How did it run overall?	Como rodou no geral?
 Send a report	Enviar relatório
 This is what will be sent	Isto é o que será enviado
@@ -3886,13 +3884,7 @@ Thank you! Your answer was added to report #{}.	Obrigado! Sua resposta foi adici
 Could not send it. It will be asked again at the next start.	Não foi possível enviar. Será perguntado de novo na próxima vez que abrir o app.
 The saves of the other consoles too:	Também os salvamentos dos outros consoles:
 Back them up first: they are not in Backup saves.	Copie-os antes: eles não estão no Backup de salvamentos.
-Works in another emulator?	Funciona em outro emulador?
-Does it work in another emulator?	Funciona em outro emulador?
-Yes, in another emulator	Sim, em outro emulador
 Its version (for example 1.2.0)	A versão (por exemplo 1.2.0)
-fps there (optional)	fps lá (opcional)
-No, it does not work in another emulator either	Não, também não funciona em outro emulador
-I did not try	Não testei
 Your saves, {}.	Seus salvamentos, {}.
 Works in another app?	Funciona em outro app?
 Where does it work?	Onde funciona?
@@ -6013,7 +6005,6 @@ Use the games you have there without preparing them all again	Use os jogos que v
 How to bring your games, packs and saves from Peanuts Native, step by step, without preparing every game again.	Como trazer seus jogos, packs e salvamentos do Peanuts Native, passo a passo, sem preparar cada jogo de novo.
 A save folder	Uma pasta de salvamento
 A .zip (from Back up saves, or a zipped save folder)	Um .zip (de Fazer backup dos salvamentos, ou uma pasta de salvamento compactada)
-Tap Send: no account is needed. Reports are public: they help others with your phone and help improve the settings.	Toque em Enviar: não precisa de conta. Os relatórios são públicos: ajudam outros com o mesmo celular e ajudam a melhorar as configurações.
 The sound is wrong	O som está errado
 Sound	Som
 What do you hear?	O que se ouve?
@@ -6033,9 +6024,7 @@ Is this the same problem as your report #{}?	É o mesmo problema do seu relatór
 Yes, the same problem	Sim, o mesmo problema
 No, another problem	Não, é outro problema
 The same problem as report #{}	O mesmo problema do relatório #{}
-More details (optional)	Mais detalhes (opcional)
 See everything that is sent	Ver tudo o que é enviado
-Other ways	Outras formas
 GitHub's page needs an account and does not take the log: with Send it goes.	A página do GitHub pede uma conta e não leva o log: com Enviar ele vai.
 GitHub's page needs an account.	A página do GitHub pede uma conta.
 Report #{} was sent. It shows players with a phone like yours how this game runs.	O relatório #{} foi enviado. Ele mostra a jogadores com um celular como o seu como este jogo funciona.
@@ -6688,11 +6677,6 @@ L2 and R2, or the right stick, tilt the console, for games that ask for it and c
 From the controller, tilt only	Do controle, só inclinação
 This controller gives no motion. Games use this device's. To tilt with the controller, turn on Tilt with buttons in the game's settings.	Este controle não envia movimento. Os jogos usam o deste dispositivo. Para inclinar com o controle, ligue Inclinar com botões nas configurações do jogo.
 This controller gives no motion. To tilt with it, turn on Tilt with buttons in the game's settings.	Este controle não envia movimento. Para inclinar com ele, ligue Inclinar com botões nas configurações do jogo.
-Did you try other drivers?	Você testou outros drivers?
-Many problems go away with another GPU driver. Try the game with at least 3 different drivers first: that way we know it is a real fault. You can change it on the game's page, under GPU driver.	Muitos problemas somem com outro driver de GPU. Teste antes o jogo com pelo menos 3 drivers diferentes: assim sabemos que é uma falha de verdade. Você muda na página do jogo, em Driver de GPU.
-Different drivers tried with this game: {}	Drivers diferentes testados com este jogo: {}
-Send it anyway	Enviar mesmo assim
-Choose another driver	Escolher outro driver
 Invert motion is on	Inverter movimento está ligado
 PlayStation and Nintendo controllers now move the right way, so the inversion saved for this game may make them aim or tilt the wrong way. If you turned it on to correct your controller, turn it off. If you use it for this device's own motion, keep it on.\n\nYou can change it at any time in Game settings › Controls.	Os controles de PlayStation e Nintendo agora se movem no sentido certo, então a inversão salva para este jogo pode fazer com que mirem ou inclinem ao contrário. Se você a ligou para corrigir o controle, desligue. Se você a usa para o movimento deste dispositivo, deixe ligada.\n\nVocê pode mudar quando quiser em Configurações do jogo › Controles.
 Turn it off	Desligar
@@ -7261,3 +7245,42 @@ Update all	Atualizar todos
 Updates: {}	Atualizações: {}
 For the companions you have installed.	Dos complementos que você tem instalados.
 The companion is for another game version, so it was not installed	O complemento é para outra versão do jogo, por isso não foi instalado
+# A report in two steps
+It works	Funciona
+It could not be prepared	Não foi possível preparar
+How did it go with {}?	Como foi com {}?
+Opening the game	Ao abrir o jogo
+In the menu	No menu
+In a video	Em um vídeo
+It flickers	Pisca
+Things or characters are missing	Faltam coisas ou personagens
+Lines or blocks	Linhas ou blocos
+The picture is cut	Imagem cortada
+In some places	Em alguns lugares
+Short stutters	Travadinhas
+When it gets hot	Quando esquenta
+Voices or sounds are missing	Faltam vozes ou sons
+Late or slow	Atrasado ou lento
+Noise	Ruído
+A message came up	Apareceu uma mensagem
+The app closed	O app fechou
+It stayed at one step	Parou em uma etapa
+I left the app	Saí do app
+It got very hot	Esquentou muito
+What were you doing?	O que você estava fazendo?
+For example: entering the second cave	Por exemplo: ao entrar na segunda caverna
+Where does it look wrong?	Onde fica errado?
+For example: in the village, looking at the sea	Por exemplo: na vila, ao olhar para o mar
+In which part of the game?	Em que parte do jogo?
+For example: in the market with many people	Por exemplo: no mercado com muita gente
+At what moment?	Em que momento?
+For example: in the videos	Por exemplo: nos vídeos
+What did the message say?	O que dizia a mensagem?
+For example: the update is missing	Por exemplo: falta a atualização
+Anything to tell? (optional)	Quer contar algo? (opcional)
+For example: at 1x it runs at 60 fps	Por exemplo: em 1x roda a 60 fps
+Another GPU driver often fixes this.	Outro driver de GPU costuma resolver isso.
+Attach the game's log	Anexar o registro do jogo
+Attach the preparation log	Anexar o registro da preparação
+The report is public: don't write personal data.	O relatório é público: não escreva dados pessoais.
+Go back	Voltar

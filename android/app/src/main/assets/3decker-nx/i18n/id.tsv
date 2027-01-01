@@ -3327,7 +3327,6 @@ For testing. Every switch at Auto	Untuk pengujian. Semua sakelar di Otomatis
 {} switch set. For testing	{} sakelar diatur. Untuk pengujian
 {} switches set. For testing	{} sakelar diatur. Untuk pengujian
 It closed or froze	Tertutup sendiri atau macet
-It did not build or import	Tidak bisa disiapkan atau diimpor
 It draws wrong	Salah gambar
 It runs slowly or stutters	Lambat atau tersendat
 It works well	Berjalan baik
@@ -3336,7 +3335,6 @@ Poor	Buruk
 Playable	Bisa dimainkan
 Good	Bagus
 Great	Sangat bagus
-What happened with {}?	Apa yang terjadi dengan {}?
 How did it run overall?	Secara keseluruhan bagaimana jalannya?
 Send a report	Kirim laporan
 This is what will be sent	Ini yang akan dikirim
@@ -3783,13 +3781,7 @@ Thank you! Your answer was added to report #{}.	Terima kasih! Jawabanmu sudah di
 Could not send it. It will be asked again at the next start.	Tidak bisa dikirim. Akan ditanyakan lagi di start berikutnya.
 The saves of the other consoles too:	Simpanan konsol lain juga:
 Back them up first: they are not in Backup saves.	Cadangkan dulu: tidak termasuk di Cadangkan simpanan.
-Works in another emulator?	Jalan di emulator lain?
-Does it work in another emulator?	Apakah jalan di emulator lain?
-Yes, in another emulator	Ya, di emulator lain
 Its version (for example 1.2.0)	Versinya (misalnya 1.2.0)
-fps there (optional)	fps di sana (opsional)
-No, it does not work in another emulator either	Tidak, di emulator lain juga tidak jalan
-I did not try	Aku tidak mencoba
 Your saves, {}.	Simpananmu, {}.
 Their backups, {}.	Cadangannya, {}.
 The builds in the app's storage, {}. Every game builds again.	Hasil persiapan di penyimpanan aplikasi, {}. Semua game disiapkan lagi.
@@ -5897,7 +5889,6 @@ Use the games you have there without preparing them all again	Pakai game yang ad
 How to bring your games, packs and saves from Peanuts Native, step by step, without preparing every game again.	Cara membawa game, paket, dan simpanan dari Peanuts Native, langkah demi langkah, tanpa menyiapkan tiap game lagi.
 A save folder	Folder simpanan
 A .zip (from Back up saves, or a zipped save folder)	Sebuah .zip (dari Cadangkan simpanan, atau folder simpanan yang di-zip)
-Tap Send: no account is needed. Reports are public: they help others with your phone and help improve the settings.	Ketuk Kirim: tidak perlu akun. Laporan bersifat publik: membantu orang lain dengan HP seperti milikmu dan membantu memperbaiki pengaturan.
 The sound is wrong	Suaranya salah
 Sound	Suara
 What do you hear?	Apa yang kamu dengar?
@@ -5917,9 +5908,7 @@ Is this the same problem as your report #{}?	Apakah ini masalah yang sama dengan
 Yes, the same problem	Ya, masalah yang sama
 No, another problem	Tidak, masalah lain
 The same problem as report #{}	Masalah yang sama dengan laporan #{}
-More details (optional)	Detail lain (opsional)
 See everything that is sent	Lihat semua yang dikirim
-Other ways	Cara lain
 GitHub's page needs an account and does not take the log: with Send it goes.	Halaman GitHub perlu akun dan tidak menerima log: dengan Kirim, log ikut.
 GitHub's page needs an account.	Halaman GitHub perlu akun.
 Report #{} was sent. It shows players with a phone like yours how this game runs.	Laporan #{} terkirim. Ini menunjukkan ke pemain dengan HP seperti milikmu bagaimana game ini berjalan.
@@ -6773,11 +6762,6 @@ L2 and R2, or the right stick, tilt the console, for games that ask for it and c
 From the controller, tilt only	Dari controller, hanya kemiringan
 This controller gives no motion. Games use this device's. To tilt with the controller, turn on Tilt with buttons in the game's settings.	Controller ini tidak memberi data gerak. Game memakai gerak perangkat ini. Untuk memiringkan dengan controller, aktifkan Miringkan dengan tombol di pengaturan game.
 This controller gives no motion. To tilt with it, turn on Tilt with buttons in the game's settings.	Controller ini tidak memberi data gerak. Untuk memiringkan dengannya, aktifkan Miringkan dengan tombol di pengaturan game.
-Did you try other drivers?	Sudah mencoba driver lain?
-Many problems go away with another GPU driver. Try the game with at least 3 different drivers first: that way we know it is a real fault. You can change it on the game's page, under GPU driver.	Banyak masalah hilang dengan driver GPU lain. Coba dulu game ini dengan minimal 3 driver berbeda: dengan begitu kami tahu ini memang kesalahan. Gantinya di halaman game, di Driver GPU.
-Different drivers tried with this game: {}	Driver berbeda yang sudah dicoba dengan game ini: {}
-Send it anyway	Tetap kirim
-Choose another driver	Pilih driver lain
 Invert motion is on	Balik gerak sedang aktif
 PlayStation and Nintendo controllers now move the right way, so the inversion saved for this game may make them aim or tilt the wrong way. If you turned it on to correct your controller, turn it off. If you use it for this device's own motion, keep it on.\n\nYou can change it at any time in Game settings › Controls.	Controller PlayStation dan Nintendo kini bergerak ke arah yang benar, jadi pembalikan yang tersimpan untuk game ini bisa membuat bidikan atau kemiringannya terbalik. Jika kamu mengaktifkannya untuk membetulkan controller, matikan. Jika kamu memakainya untuk gerak perangkat ini, biarkan aktif.\n\nKamu bisa mengubahnya kapan saja di Pengaturan game › Kontrol.
 Turn it off	Matikan
@@ -7355,3 +7339,42 @@ Update all	Perbarui semua
 Updates: {}	Pembaruan: {}
 For the companions you have installed.	Untuk companion yang sudah kamu pasang.
 The companion is for another game version, so it was not installed	Companion ini untuk versi game lain, jadi tidak dipasang
+# A report in two steps
+It works	Berjalan
+It could not be prepared	Tidak bisa disiapkan
+How did it go with {}?	Bagaimana hasilnya dengan {}?
+Opening the game	Saat membuka game
+In the menu	Di menu
+In a video	Saat video
+It flickers	Berkedip
+Things or characters are missing	Ada benda atau karakter yang hilang
+Lines or blocks	Garis atau kotak
+The picture is cut	Gambar terpotong
+In some places	Di beberapa tempat
+Short stutters	Tersendat sebentar
+When it gets hot	Saat HP panas
+Voices or sounds are missing	Ada suara yang hilang
+Late or slow	Terlambat atau lambat
+Noise	Berisik
+A message came up	Muncul pesan
+The app closed	Aplikasi tertutup
+It stayed at one step	Berhenti di satu langkah
+I left the app	Saya keluar dari aplikasi
+It got very hot	HP jadi sangat panas
+What were you doing?	Apa yang sedang kamu lakukan?
+For example: entering the second cave	Contoh: saat masuk gua kedua
+Where does it look wrong?	Di mana gambarnya salah?
+For example: in the village, looking at the sea	Contoh: di desa, saat melihat laut
+In which part of the game?	Di bagian mana dari game?
+For example: in the market with many people	Contoh: di pasar yang ramai
+At what moment?	Kapan tepatnya?
+For example: in the videos	Contoh: di video
+What did the message say?	Apa isi pesannya?
+For example: the update is missing	Contoh: update tidak ada
+Anything to tell? (optional)	Ada yang ingin diceritakan? (opsional)
+For example: at 1x it runs at 60 fps	Contoh: di 1x berjalan 60 fps
+Another GPU driver often fixes this.	Driver GPU lain sering mengatasinya.
+Attach the game's log	Lampirkan log game
+Attach the preparation log	Lampirkan log persiapan
+The report is public: don't write personal data.	Laporan ini publik: jangan tulis data pribadi.
+Go back	Kembali

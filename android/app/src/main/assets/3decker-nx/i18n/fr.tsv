@@ -3328,7 +3328,6 @@ For testing. Every switch at Auto	Pour les tests. Toutes les options sur Auto
 {} switch set. For testing	{} option réglée. Pour les tests
 {} switches set. For testing	{} options réglées. Pour les tests
 It closed or froze	Il s'est fermé ou figé
-It did not build or import	Il n'a pas été préparé ou importé
 It draws wrong	Il s'affiche mal
 It runs slowly or stutters	Il tourne lentement ou saccade
 It works well	Il fonctionne bien
@@ -3337,7 +3336,6 @@ Poor	Médiocre
 Playable	Jouable
 Good	Bon
 Great	Excellent
-What happened with {}?	Que s'est-il passé avec {} ?
 How did it run overall?	Comment a-t-il tourné dans l'ensemble ?
 Send a report	Signaler
 This is what will be sent	Voici ce qui sera envoyé
@@ -3784,13 +3782,7 @@ Thank you! Your answer was added to report #{}.	Merci ! Votre réponse a été 
 Could not send it. It will be asked again at the next start.	Envoi impossible. La question sera reposée au prochain lancement.
 The saves of the other consoles too:	Les sauvegardes des autres consoles aussi :
 Back them up first: they are not in Backup saves.	Copiez-les d'abord : elles ne sont pas dans Faire une copie des sauvegardes.
-Works in another emulator?	Fonctionne dans un autre émulateur ?
-Does it work in another emulator?	Fonctionne-t-il dans un autre émulateur ?
-Yes, in another emulator	Oui, dans un autre émulateur
 Its version (for example 1.2.0)	Sa version (par exemple 1.2.0)
-fps there (optional)	FPS là-bas (facultatif)
-No, it does not work in another emulator either	Non, il ne fonctionne pas non plus dans un autre émulateur
-I did not try	Je n'ai pas essayé
 Your saves, {}.	Vos sauvegardes, {}.
 Their backups, {}.	Leurs copies de secours, {}.
 The builds in the app's storage, {}. Every game builds again.	Les préparations dans le stockage de l'app, {}. Chaque jeu sera préparé à nouveau.
@@ -5898,7 +5890,6 @@ Use the games you have there without preparing them all again	Utiliser les jeux 
 How to bring your games, packs and saves from Peanuts Native, step by step, without preparing every game again.	Comment reprendre vos jeux, packs et sauvegardes de Peanuts Native, étape par étape, sans préparer à nouveau chaque jeu.
 A save folder	Un dossier de sauvegarde
 A .zip (from Back up saves, or a zipped save folder)	Un .zip (de Faire une copie des sauvegardes, ou un dossier de sauvegarde compressé)
-Tap Send: no account is needed. Reports are public: they help others with your phone and help improve the settings.	Touchez Envoyer : aucun compte n'est nécessaire. Les signalements sont publics : ils aident les autres utilisateurs de votre téléphone et à améliorer les réglages.
 The sound is wrong	Le son est incorrect
 Sound	Son
 What do you hear?	Qu'entendez-vous ?
@@ -5918,9 +5909,7 @@ Is this the same problem as your report #{}?	Est-ce le même problème que votre
 Yes, the same problem	Oui, le même problème
 No, another problem	Non, un autre problème
 The same problem as report #{}	Le même problème que le signalement nº {}
-More details (optional)	Plus de détails (facultatif)
 See everything that is sent	Voir tout ce qui est envoyé
-Other ways	Autres moyens
 GitHub's page needs an account and does not take the log: with Send it goes.	La page de GitHub demande un compte et ne prend pas le journal : avec Envoyer, il part.
 GitHub's page needs an account.	La page de GitHub demande un compte.
 Report #{} was sent. It shows players with a phone like yours how this game runs.	Le signalement nº {} a été envoyé. Il montre aux joueurs ayant un téléphone comme le vôtre comment tourne ce jeu.
@@ -6777,11 +6766,6 @@ L2 and R2, or the right stick, tilt the console, for games that ask for it and c
 From the controller, tilt only	Depuis la manette, inclinaison seulement
 This controller gives no motion. Games use this device's. To tilt with the controller, turn on Tilt with buttons in the game's settings.	Cette manette ne donne pas de mouvement. Les jeux utilisent celui de cet appareil. Pour incliner avec la manette, activez Incliner avec les boutons dans les réglages du jeu.
 This controller gives no motion. To tilt with it, turn on Tilt with buttons in the game's settings.	Cette manette ne donne pas de mouvement. Pour incliner avec elle, activez Incliner avec les boutons dans les réglages du jeu.
-Did you try other drivers?	Avez-vous essayé d'autres pilotes ?
-Many problems go away with another GPU driver. Try the game with at least 3 different drivers first: that way we know it is a real fault. You can change it on the game's page, under GPU driver.	Beaucoup de problèmes disparaissent avec un autre pilote GPU. Essayez d'abord le jeu avec au moins 3 pilotes différents : nous saurons ainsi que c'est un vrai défaut. Le choix se fait sur la page du jeu, dans Pilote GPU.
-Different drivers tried with this game: {}	Pilotes différents essayés avec ce jeu : {}
-Send it anyway	Envoyer quand même
-Choose another driver	Choisir un autre pilote
 Invert motion is on	Inverser les mouvements est activé
 PlayStation and Nintendo controllers now move the right way, so the inversion saved for this game may make them aim or tilt the wrong way. If you turned it on to correct your controller, turn it off. If you use it for this device's own motion, keep it on.\n\nYou can change it at any time in Game settings › Controls.	Les manettes PlayStation et Nintendo bougent maintenant dans le bon sens. L'inversion enregistrée pour ce jeu peut donc les faire viser ou s'incliner à l'envers. Si vous l'aviez activée pour corriger votre manette, désactivez-la. Si vous l'utilisez pour les mouvements de cet appareil, gardez-la.\n\nVous pouvez la changer à tout moment dans Paramètres du jeu › Commandes.
 Turn it off	Désactiver
@@ -7359,3 +7343,42 @@ Update all	Tout mettre à jour
 Updates: {}	Mises à jour : {}
 For the companions you have installed.	Pour les compagnons que vous avez installés.
 The companion is for another game version, so it was not installed	Le compagnon est pour une autre version du jeu, il n'a donc pas été installé
+# A report in two steps
+It works	Ça marche
+It could not be prepared	La préparation a échoué
+How did it go with {}?	Comment ça s'est passé avec {} ?
+Opening the game	À l'ouverture du jeu
+In the menu	Dans le menu
+In a video	Dans une vidéo
+It flickers	L'image clignote
+Things or characters are missing	Il manque des objets ou des personnages
+Lines or blocks	Lignes ou blocs
+The picture is cut	Image coupée
+In some places	À certains endroits
+Short stutters	Petites saccades
+When it gets hot	Quand il chauffe
+Voices or sounds are missing	Il manque des voix ou des sons
+Late or slow	En retard ou ralenti
+Noise	Du bruit
+A message came up	Un message s'est affiché
+The app closed	L'appli s'est fermée
+It stayed at one step	Bloqué à une étape
+I left the app	J'ai quitté l'appli
+It got very hot	Il a beaucoup chauffé
+What were you doing?	Que faisiez-vous ?
+For example: entering the second cave	Par exemple : en entrant dans la deuxième grotte
+Where does it look wrong?	Où l'image est-elle mauvaise ?
+For example: in the village, looking at the sea	Par exemple : au village, en regardant la mer
+In which part of the game?	Dans quelle partie du jeu ?
+For example: in the market with many people	Par exemple : au marché avec beaucoup de monde
+At what moment?	À quel moment ?
+For example: in the videos	Par exemple : dans les vidéos
+What did the message say?	Que disait le message ?
+For example: the update is missing	Par exemple : il manque la mise à jour
+Anything to tell? (optional)	Quelque chose à ajouter ? (facultatif)
+For example: at 1x it runs at 60 fps	Par exemple : en 1x, ça tourne à 60 fps
+Another GPU driver often fixes this.	Un autre pilote GPU règle souvent ce problème.
+Attach the game's log	Joindre le journal du jeu
+Attach the preparation log	Joindre le journal de la préparation
+The report is public: don't write personal data.	Le rapport est public : n'écrivez pas de données personnelles.
+Go back	Retour

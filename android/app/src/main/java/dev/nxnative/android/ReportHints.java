@@ -6,38 +6,58 @@ import java.util.Map;
 
 /**
  * 3DECKER-NX: what a report says without typing. Most crash reports came with no text, and the first question back was always "when does it happen?" or "what do you
- * see?" (reports #362, #448, #465), so FeedbackFlow asks that one question with answers to tap. An answer is one more "key: value" line of the report, in English
+ * see?" (reports #362, #448, #465), so the report's sheet has that one question with answers to tap, and one to write. An answer is one more "key: value" line of the report, in English
  * whatever the app's language is; a report without it is as before. Also the lines for active cheats and mods (reports #405, #407, #408: five cheats on) and for a
  * recommended option the player has off (#362). No Android classes (JVM test).
  */
 final class ReportHints {
     private ReportHints() {}
 
+    /** answers: what the report says, in English (the tools and the older reports know these words); chips: the same answers as the sheet shows them, shorter */
     static final class Question {
-        final String key, words; final String[] answers;
-        Question(String key, String words, String... answers) { this.key = key; this.words = words; this.answers = answers; }
+        final String key, words; final String[] answers, chips;
+        Question(String key, String words, String[] answers, String... chips) { this.key = key; this.words = words; this.answers = answers; this.chips = chips; }
     }
 
-    static final Question WHEN = new Question("when_happened", "When does it happen?",
-            "Opening the game, before any picture", "On the title screen or the menus", "On a loading screen", "While playing", "In a cutscene or video");
-    static final Question LOOKS = new Question("looks_wrong", "What do you see?",
-            "Black screen", "Flickering or flashing", "Characters or objects are missing", "Wrong colors or textures", "Lines, blocks or stripes", "The picture is cut or the wrong size");
-    static final Question SLOW = new Question("slow_when", "When does it run slowly?",
-            "All the time", "Only in some places", "Short stutters now and then", "After playing for a while, when the phone is hot", "After changing a setting");
-    static final Question SOUNDS = new Question("sounds_wrong", "What do you hear?",
-            "No sound at all", "It cuts out or crackles", "Some sounds or voices are missing", "It is late or too slow", "Noise or distorted sound");
-    static final Question STOPPED = new Question("prepare_stopped", "What happened?",
-            "It stopped with a message", "The app closed by itself", "It stayed at the same step for a long time", "I left the app or the screen turned off",
-            "The phone ran out of space", "The phone got very hot or turned off");
+    private static String[] said(String... answers) { return answers; }
 
-    /** The questions of a kind of report: the first is asked before the preview, each can be answered or changed there */
+    static final Question WHEN = new Question("when_happened", "When does it happen?",
+            said("Opening the game, before any picture", "On the title screen or the menus", "On a loading screen", "While playing", "In a cutscene or video"),
+            "Opening the game", "In the menu", "On a loading screen", "While playing", "In a video");
+    static final Question LOOKS = new Question("looks_wrong", "What do you see?",
+            said("Black screen", "Flickering or flashing", "Characters or objects are missing", "Wrong colors or textures", "Lines, blocks or stripes", "The picture is cut or the wrong size"),
+            "Black screen", "It flickers", "Things or characters are missing", "Wrong colors or textures", "Lines or blocks", "The picture is cut");
+    static final Question SLOW = new Question("slow_when", "When does it run slowly?",
+            said("All the time", "Only in some places", "Short stutters now and then", "After playing for a while, when the phone is hot", "After changing a setting"),
+            "Always", "In some places", "Short stutters", "When it gets hot", "After changing a setting");
+    static final Question SOUNDS = new Question("sounds_wrong", "What do you hear?",
+            said("No sound at all", "It cuts out or crackles", "Some sounds or voices are missing", "It is late or too slow", "Noise or distorted sound"),
+            "No sound at all", "It cuts out or crackles", "Voices or sounds are missing", "Late or slow", "Noise");
+    static final Question STOPPED = new Question("prepare_stopped", "What happened?",
+            said("It stopped with a message", "The app closed by itself", "It stayed at the same step for a long time", "I left the app or the screen turned off",
+                    "The phone ran out of space", "The phone got very hot or turned off"),
+            "A message came up", "The app closed", "It stayed at one step", "I left the app", "No space left", "It got very hot");
+
+    /** The question of a kind of report, its answers to tap on the sheet; none for a game that works */
     static List<Question> questions(Feedback.Kind k) {
         if (k == Feedback.Kind.CRASH) return List.of(WHEN);
-        if (k == Feedback.Kind.GRAPHICS) return List.of(LOOKS, WHEN);
+        if (k == Feedback.Kind.GRAPHICS) return List.of(LOOKS);
         if (k == Feedback.Kind.PERFORMANCE) return List.of(SLOW);
         if (k == Feedback.Kind.SOUND) return List.of(SOUNDS);
         if (k == Feedback.Kind.BUILD) return List.of(STOPPED);
         return List.of();
+    }
+
+    /** What to write for a kind of report, and an example for the empty box: the detail the developer had to ask for afterwards */
+    static String[] write(Feedback.Kind k) {
+        switch (k) {
+            case CRASH: return said("What were you doing?", "For example: entering the second cave");
+            case GRAPHICS: return said("Where does it look wrong?", "For example: in the village, looking at the sea");
+            case PERFORMANCE: return said("In which part of the game?", "For example: in the market with many people");
+            case SOUND: return said("At what moment?", "For example: in the videos");
+            case BUILD: return said("What did the message say?", "For example: the update is missing");
+            default: return said("Anything to tell? (optional)", "For example: at 1x it runs at 60 fps");
+        }
     }
 
     /** The report with a line for each answer, in the questions' order; the same report when nothing was answered */

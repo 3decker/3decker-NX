@@ -3328,7 +3328,6 @@ For testing. Every switch at Auto	للاختبار. كل مفتاح على «ت�
 {} switch set. For testing	{} مفتاح مضبوط. للاختبار
 {} switches set. For testing	{} مفاتيح مضبوطة. للاختبار
 It closed or froze	انغلقت أو تجمدت
-It did not build or import	لم تُجهز أو لم تُستورد
 It draws wrong	تُرسم بشكل خاطئ
 It runs slowly or stutters	تعمل ببطء أو تتقطع
 It works well	تعمل جيدًا
@@ -3337,7 +3336,6 @@ Poor	سيئة
 Playable	تُلعب
 Good	جيدة
 Great	ممتازة
-What happened with {}?	ماذا حدث مع {}؟
 How did it run overall?	كيف عملت عمومًا؟
 Send a report	إرسال بلاغ
 This is what will be sent	هذا ما سيُرسل
@@ -3784,13 +3782,7 @@ Thank you! Your answer was added to report #{}.	شكرًا لك! أُضيفت إ
 Could not send it. It will be asked again at the next start.	تعذر إرسالها. سيُطلب منك مجددًا عند التشغيل التالي.
 The saves of the other consoles too:	حفظ الأجهزة الأخرى أيضًا:
 Back them up first: they are not in Backup saves.	انسخها احتياطيًا أولًا: ليست ضمن «نسخ الحفظ احتياطيًا».
-Works in another emulator?	تعمل في محاكٍ آخر؟
-Does it work in another emulator?	هل تعمل في محاكٍ آخر؟
-Yes, in another emulator	نعم، في محاكٍ آخر
 Its version (for example 1.2.0)	إصداره (مثل 1.2.0)
-fps there (optional)	عدد الإطارات هناك (اختياري)
-No, it does not work in another emulator either	لا، لا تعمل في محاكٍ آخر أيضًا
-I did not try	لم أجرب
 Your saves, {}.	حفظك، {}.
 Their backups, {}.	نسخها الاحتياطية، {}.
 The builds in the app's storage, {}. Every game builds again.	التجهيزات في تخزين التطبيق، {}. تُجهز كل لعبة من جديد.
@@ -5896,7 +5888,6 @@ Use the games you have there without preparing them all again	استخدم ال�
 How to bring your games, packs and saves from Peanuts Native, step by step, without preparing every game again.	كيف تنقل ألعابك وحزمك وبيانات حفظك من Peanuts Native، خطوة خطوة، دون تجهيز كل لعبة من جديد.
 A save folder	مجلد حفظ
 A .zip (from Back up saves, or a zipped save folder)	ملف .zip (من «نسخ بيانات الحفظ احتياطيًا»، أو مجلد حفظ مضغوط)
-Tap Send: no account is needed. Reports are public: they help others with your phone and help improve the settings.	المس «إرسال»: لا حاجة لحساب. البلاغات علنية: تساعد من لديهم هاتف مثلك وتساعد في تحسين الإعدادات.
 The sound is wrong	الصوت خطأ
 Sound	الصوت
 What do you hear?	ماذا تسمع؟
@@ -5916,9 +5907,7 @@ Is this the same problem as your report #{}?	هل هذه المشكلة نفسه
 Yes, the same problem	نعم، المشكلة نفسها
 No, another problem	لا، مشكلة أخرى
 The same problem as report #{}	المشكلة نفسها في البلاغ رقم {}
-More details (optional)	تفاصيل أكثر (اختياري)
 See everything that is sent	رؤية كل ما يُرسل
-Other ways	طرق أخرى
 GitHub's page needs an account and does not take the log: with Send it goes.	صفحة GitHub تحتاج إلى حساب ولا تأخذ السجل: مع «إرسال» يذهب السجل.
 GitHub's page needs an account.	صفحة GitHub تحتاج إلى حساب.
 Report #{} was sent. It shows players with a phone like yours how this game runs.	أُرسل البلاغ رقم {}. يُظهر للاعبين الذين لديهم هاتف مثلك كيف تعمل هذه اللعبة.
@@ -6774,11 +6763,6 @@ Missing blocks fix	إصلاح المربعات المفقودة
 Keeps parts of the stage and the singers from turning black in some songs. Turnip only. Restart the game to apply.	يمنع أن تسودّ أجزاء من المسرح والمغنين في بعض الأغاني. Turnip فقط. أعد تشغيل اللعبة للتطبيق.
 GPU hang fix	إصلاح تعليق GPU
 Keeps the game from stopping with a GPU hang in some songs. Costs some speed. Turnip only. Restart the game to apply.	يمنع توقف اللعبة بسبب تعليق GPU في بعض الأغاني. يقلل السرعة قليلًا. Turnip فقط. أعد تشغيل اللعبة للتطبيق.
-Did you try other drivers?	هل جرّبت تعريفات أخرى؟
-Many problems go away with another GPU driver. Try the game with at least 3 different drivers first: that way we know it is a real fault. You can change it on the game's page, under GPU driver.	تختفي مشكلات كثيرة مع تعريف GPU آخر. جرّب اللعبة أولًا بثلاثة تعريفات مختلفة على الأقل: هكذا نعرف أنه خلل حقيقي. يمكنك تغييره من صفحة اللعبة، في تعريف GPU.
-Different drivers tried with this game: {}	التعريفات المختلفة التي جُرّبت مع هذه اللعبة: {}
-Send it anyway	إرسال على أي حال
-Choose another driver	اختيار تعريف آخر
 Invert motion is on	عكس الحركة مفعّل
 PlayStation and Nintendo controllers now move the right way, so the inversion saved for this game may make them aim or tilt the wrong way. If you turned it on to correct your controller, turn it off. If you use it for this device's own motion, keep it on.\n\nYou can change it at any time in Game settings › Controls.	تتحرك الآن أيدي تحكم PlayStation وNintendo في الاتجاه الصحيح، لذلك قد يجعلها العكس المحفوظ لهذه اللعبة تصوّب أو تميل في الاتجاه الخطأ. إذا فعّلته لتصحيح يد التحكم، فأوقفه. وإذا كنت تستخدمه لحركة هذا الجهاز نفسه، فأبقه مفعّلًا.\n\nيمكنك تغييره في أي وقت من إعدادات اللعبة › التحكم.
 Turn it off	إيقافه
@@ -7356,3 +7340,42 @@ Update all	تحديث الكل
 Updates: {}	التحديثات: {}
 For the companions you have installed.	للشاشات المرافقة المثبتة لديك.
 The companion is for another game version, so it was not installed	الشاشة المرافقة لإصدار آخر من اللعبة، لذلك لم تُثبت
+# A report in two steps
+It works	تعمل
+It could not be prepared	تعذّر تحضيرها
+How did it go with {}?	كيف كانت تجربتك مع {}؟
+Opening the game	عند فتح اللعبة
+In the menu	في القائمة
+In a video	أثناء مقطع فيديو
+It flickers	الصورة تومض
+Things or characters are missing	أشياء أو شخصيات مفقودة
+Lines or blocks	خطوط أو مربعات
+The picture is cut	الصورة مقطوعة
+In some places	في بعض الأماكن
+Short stutters	تقطعات قصيرة
+When it gets hot	عندما يسخن الهاتف
+Voices or sounds are missing	أصوات مفقودة
+Late or slow	متأخر أو بطيء
+Noise	ضجيج
+A message came up	ظهرت رسالة
+The app closed	أُغلق التطبيق
+It stayed at one step	توقف عند خطوة واحدة
+I left the app	خرجت من التطبيق
+It got very hot	سخن الهاتف كثيرًا
+What were you doing?	ماذا كنت تفعل؟
+For example: entering the second cave	مثال: عند دخول الكهف الثاني
+Where does it look wrong?	أين تظهر الصورة بشكل خاطئ؟
+For example: in the village, looking at the sea	مثال: في القرية عند النظر إلى البحر
+In which part of the game?	في أي جزء من اللعبة؟
+For example: in the market with many people	مثال: في السوق المزدحم
+At what moment?	في أي لحظة؟
+For example: in the videos	مثال: في مقاطع الفيديو
+What did the message say?	ماذا قالت الرسالة؟
+For example: the update is missing	مثال: التحديث مفقود
+Anything to tell? (optional)	هل لديك ما تضيفه؟ (اختياري)
+For example: at 1x it runs at 60 fps	مثال: عند 1x تعمل بسرعة 60 fps
+Another GPU driver often fixes this.	غالبًا ما يحل تعريف GPU آخر هذه المشكلة.
+Attach the game's log	إرفاق سجل اللعبة
+Attach the preparation log	إرفاق سجل التحضير
+The report is public: don't write personal data.	التقرير علني: لا تكتب بيانات شخصية.
+Go back	رجوع

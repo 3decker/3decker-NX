@@ -3327,16 +3327,14 @@ For testing. Every switch at Auto	Para pruebas. Todo en Automático
 {} switch set. For testing	{} opción cambiada. Para pruebas
 {} switches set. For testing	{} opciones cambiadas. Para pruebas
 It closed or froze	Se cerró o se congeló
-It did not build or import	No preparó o no se importó
 It draws wrong	Se ve mal
-It runs slowly or stutters	Va lento o da tirones
+It runs slowly or stutters	Va lento o a tirones
 It works well	Funciona bien
 Unplayable	Injugable
 Poor	Mal
 Playable	Jugable
 Good	Bien
 Great	Excelente
-What happened with {}?	¿Qué pasó con {}?
 How did it run overall?	¿Cómo funcionó en general?
 Send a report	Enviar reporte
 This is what will be sent	Esto es lo que se enviará
@@ -3783,13 +3781,7 @@ Thank you! Your answer was added to report #{}.	¡Gracias! Tu respuesta se añad
 Could not send it. It will be asked again at the next start.	No se pudo enviar. Se volverá a preguntar la próxima vez que abras la app.
 The saves of the other consoles too:	También las partidas de las otras consolas:
 Back them up first: they are not in Backup saves.	Cópialas antes: no están en Copia de seguridad de partidas.
-Works in another emulator?	¿Funciona en otro emulador?
-Does it work in another emulator?	¿Funciona en otro emulador?
-Yes, in another emulator	Sí, en otro emulador
 Its version (for example 1.2.0)	Su versión (por ejemplo 1.2.0)
-fps there (optional)	fps allí (opcional)
-No, it does not work in another emulator either	No, tampoco funciona en otro emulador
-I did not try	No lo probé
 Your saves, {}.	Tus partidas, {}.
 Their backups, {}.	Sus copias de seguridad, {}.
 The builds in the app's storage, {}. Every game builds again.	Las preparaciones guardadas en la app, {}. Todos los juegos se vuelven a preparar.
@@ -5477,7 +5469,7 @@ On the title screen or the menus	En la pantalla de título o los menús
 On a loading screen	En una pantalla de carga
 While playing	Mientras juego
 In a cutscene or video	En una cinemática o video
-What do you see?	¿Qué se ve?
+What do you see?	¿Qué ves?
 Black screen	Pantalla negra
 Flickering or flashing	Parpadeos o destellos
 Characters or objects are missing	Faltan personajes u objetos
@@ -5891,12 +5883,11 @@ Use the games you have there without preparing them all again	Usa los juegos que
 How to bring your games, packs and saves from Peanuts Native, step by step, without preparing every game again.	Cómo traer tus juegos, paquetes y partidas de Peanuts Native, paso a paso, sin preparar cada juego otra vez.
 A save folder	Una carpeta de partida
 A .zip (from Back up saves, or a zipped save folder)	Un .zip (de Respaldar partidas, o una carpeta de partida comprimida)
-Tap Send: no account is needed. Reports are public: they help others with your phone and help improve the settings.	Toca Enviar: no hace falta una cuenta. Los reportes son públicos: ayudan a otros con tu mismo teléfono y a mejorar los ajustes.
-The sound is wrong	El sonido está mal
+The sound is wrong	El sonido falla
 Sound	Sonido
-What do you hear?	¿Qué se oye?
+What do you hear?	¿Qué oyes?
 No sound at all	Nada de sonido
-It cuts out or crackles	Se corta o chasquea
+It cuts out or crackles	Se corta o cruje
 Some sounds or voices are missing	Faltan algunos sonidos o voces
 It is late or too slow	Va atrasado o demasiado lento
 Noise or distorted sound	Ruido o sonido distorsionado
@@ -5911,9 +5902,7 @@ Is this the same problem as your report #{}?	¿Es el mismo problema que tu repor
 Yes, the same problem	Sí, el mismo problema
 No, another problem	No, es otro problema
 The same problem as report #{}	El mismo problema que el reporte #{}
-More details (optional)	Más detalles (opcional)
 See everything that is sent	Ver todo lo que se envía
-Other ways	Otras formas
 GitHub's page needs an account and does not take the log: with Send it goes.	La página de GitHub pide una cuenta y no lleva el log: con Enviar sí va.
 GitHub's page needs an account.	La página de GitHub pide una cuenta.
 Report #{} was sent. It shows players with a phone like yours how this game runs.	El reporte #{} se envió. Muestra a jugadores con un teléfono como el tuyo cómo funciona este juego.
@@ -6556,11 +6545,6 @@ L2 and R2, or the right stick, tilt the console, for games that ask for it and c
 From the controller, tilt only	Desde el mando, solo inclinación
 This controller gives no motion. Games use this device's. To tilt with the controller, turn on Tilt with buttons in the game's settings.	Este mando no da movimiento. Los juegos usan el de este equipo. Para inclinar con el mando, activa Inclinar con botones en los ajustes del juego.
 This controller gives no motion. To tilt with it, turn on Tilt with buttons in the game's settings.	Este mando no da movimiento. Para inclinar con él, activa Inclinar con botones en los ajustes del juego.
-Did you try other drivers?	¿Probaste otros drivers?
-Many problems go away with another GPU driver. Try the game with at least 3 different drivers first: that way we know it is a real fault. You can change it on the game's page, under GPU driver.	Muchos problemas se arreglan con otro driver de GPU. Prueba antes el juego con al menos 3 drivers diferentes: así sabemos que es un fallo de verdad. Se cambia en la página del juego, en Driver de GPU.
-Different drivers tried with this game: {}	Drivers diferentes probados con este juego: {}
-Send it anyway	Enviar de todos modos
-Choose another driver	Elegir otro driver
 Invert motion is on	Invertir movimiento está activado
 PlayStation and Nintendo controllers now move the right way, so the inversion saved for this game may make them aim or tilt the wrong way. If you turned it on to correct your controller, turn it off. If you use it for this device's own motion, keep it on.\n\nYou can change it at any time in Game settings › Controls.	Los mandos de PlayStation y Nintendo ya se mueven en el sentido correcto, así que la inversión guardada para este juego puede hacer que apunten o se inclinen al revés. Si la activaste para corregir tu mando, desactívala. Si la usas para el movimiento de este equipo, déjala activada.\n\nPuedes cambiarla cuando quieras en Ajustes del juego › Controles.
 Turn it off	Desactivar
@@ -7117,3 +7101,42 @@ Update all	Actualizar todos
 Updates: {}	Actualizaciones: {}
 For the companions you have installed.	De los acompañantes que tienes instalados.
 The companion is for another game version, so it was not installed	El acompañante es para otra versión del juego, así que no se instaló
+# A report in two steps
+It works	Funciona
+It could not be prepared	No se pudo preparar
+How did it go with {}?	¿Cómo te fue con {}?
+Opening the game	Al abrir el juego
+In the menu	En el menú
+In a video	En un video
+It flickers	Parpadea
+Things or characters are missing	Faltan cosas o personajes
+Lines or blocks	Líneas o bloques
+The picture is cut	Imagen cortada
+In some places	En algunos lugares
+Short stutters	Tirones cortos
+When it gets hot	Cuando se calienta
+Voices or sounds are missing	Faltan voces o sonidos
+Late or slow	Llega tarde o lento
+Noise	Ruido
+A message came up	Salió un mensaje
+The app closed	La app se cerró
+It stayed at one step	Se quedó en un paso
+I left the app	Salí de la app
+It got very hot	Se calentó mucho
+What were you doing?	¿Qué estabas haciendo?
+For example: entering the second cave	Por ejemplo: al entrar en la segunda cueva
+Where does it look wrong?	¿Dónde se ve mal?
+For example: in the village, looking at the sea	Por ejemplo: en el pueblo, al mirar al mar
+In which part of the game?	¿En qué parte del juego?
+For example: in the market with many people	Por ejemplo: en el mercado con mucha gente
+At what moment?	¿En qué momento?
+For example: in the videos	Por ejemplo: en los videos
+What did the message say?	¿Qué decía el mensaje?
+For example: the update is missing	Por ejemplo: falta la actualización
+Anything to tell? (optional)	¿Algo que contar? (opcional)
+For example: at 1x it runs at 60 fps	Por ejemplo: a 1x va a 60 fps
+Another GPU driver often fixes this.	Otro driver de GPU suele arreglarlo.
+Attach the game's log	Adjuntar el registro del juego
+Attach the preparation log	Adjuntar el registro de la preparación
+The report is public: don't write personal data.	El reporte es público: no escribas datos personales.
+Go back	Volver
