@@ -1,0 +1,9 @@
+games	*switch2
+area	consolas
+kind	arreglo
+status	en prueba
+tier	todas
+es	En los juegos de Switch 2 que cambian de ritmo de imágenes mientras juegas, ese cambio ya no puede provocar una espera de más. No lo hemos probado en un teléfono.
+pt	Nos jogos de Switch 2 que mudam o ritmo de imagens enquanto você joga, essa mudança já não pode causar uma espera a mais. Ainda não testamos em um celular.
+en	In Switch 2 games that change their frame pace while you play, that change can no longer cause an extra wait. Not tested on a phone yet.
+source	seedds/nxnative 8bd608fa and pull request 4290 (Gonzalo Bruna), MIT; t_nvn_window

@@ -131,12 +131,22 @@ _Static_assert(sizeof(win_builder_t) == 56, "legacy window builder footprint");
 typedef struct { NVNdevice *dev; void *native; int32_t ntex, interval; NVNtexture *tex[4]; } win_builder_t;
 #endif
 FITS(win_builder_t, NVNwindowBuilder);
+// The image a window hands out: of its first n (SetNumActiveTextures), the one acquired longest ago, which goes to the end of the order. With a fixed n they come round 0 to n - 1, as
+// before; a counter modulo n could hand out the image just presented when n changes, whose present the acquire then waits for (nxnative 8bd608fa)
+static inline int nvn_window_image(uint8_t lru[4], int n) {
+    if (n <= 0) return 0;
+    int at = 0; while (at < 3 && lru[at] >= n) at++;
+    int i = lru[at];
+    for (; at < 3; at++) lru[at] = lru[at + 1];
+    lru[3] = (uint8_t)i;
+    return i;
+}
 // avail[i]: time at which swapchain image i can be acquired again (ns, monotonic clock) = its display time + one present period; pace: target time of this window's present pacer
 typedef struct { uint32_t magic;
 #ifdef __ANDROID__
     uint8_t has_metadata, has_display, has_timeout, reserved;
 #endif
-    void *native; int32_t ntex, interval, next, crop[4];
+    void *native; int32_t ntex, interval; union { int32_t next; uint8_t lru[4]; }; int32_t crop[4];   // lru (Android): the images from the one acquired longest ago (nvn_window_image)
 #ifdef __ANDROID__
     int32_t active;
 #endif

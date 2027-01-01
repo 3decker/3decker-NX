@@ -3626,6 +3626,7 @@ NVN(nvnWindowInitialize, NVNboolean, NVNwindow *w, const NVNwindowBuilder *b) {
     if (s->active < 0 || s->active > count) return 0;
     memset(o, 0, sizeof *o); o->magic = MAGIC('W', 'I', 'N', 'D'); o->native = s->native; o->ntex = count; o->interval = dm_fpslocker_interval(s->interval);
     o->active = s->active ? s->active : count;
+    for (int i = 0; i < 4; i++) o->lru[i] = (uint8_t)i;
     if (s->has_display) {
         memcpy(((win_ext_t *)w)->display, WB_DISPLAY(b), sizeof ((win_ext_t *)w)->display);
         o->has_display = 1;
@@ -3652,12 +3653,7 @@ NVN_NOPROTO(nvnWindowSetNumActiveTextures, void, NVNwindow *w, int n) {
     win_t *o = (win_t *)w;
     if (n > 0 && n <= o->ntex) o->active = n;
 }
-static int window_next_index(win_t *o) {
-    if (!o->active) return 0;
-    int idx = o->next % o->active;
-    o->next = idx + 1;
-    return idx;
-}
+static int window_next_index(win_t *o) { return nvn_window_image(o->lru, o->active); }
 NVN(nvnWindowFinalize, void, NVNwindow *w) {
     win_t *o = (win_t *)w;
     if (o->magic != MAGIC('W', 'I', 'N', 'D') || (unsigned)o->ntex > 4) return;
