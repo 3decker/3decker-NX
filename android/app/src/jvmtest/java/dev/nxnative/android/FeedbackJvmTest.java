@@ -176,6 +176,13 @@ public final class FeedbackJvmTest {
             String cOff = Feedback.logExcerpt(log); Feedback.logKinds = allKinds + " steps"; String cGpu = Feedback.logExcerpt(log); Feedback.logKinds = allKinds + " shaders"; String cSh = Feedback.logExcerpt(log); Feedback.logKinds = allKinds; log.delete();
             System.out.println("logcrash\t" + !allKinds.contains("shaders") + " " + !cOff.contains("GPU at crash") + " " + !cOff.contains("missing shader") + " " + (cOff.contains("is not in the shader library") && cOff.contains("stack scan"))
                     + " " + (cGpu.contains("GPU at crash") && !cGpu.contains("missing shader")) + " " + (cSh.contains("missing shader") && !cSh.contains("GPU at crash")));
+            // 3DECKER-NX: the mode and owner of a save file the phone would not open (hle_fs.c open_own_again): on the phone only, with the Switch 2 engine's lines allowed too; the failed open goes as before
+            String prmO = "[dm] fs: a file the game keeps could not be opened (errno 13, mode 444, this app's, its folder takes new files): still refused\n[dm] fs: a file the game keeps cannot be opened (errno 13) nor looked at (errno 2)\n", prmF = "[dm] fs open x failed errno=13\n";
+            StringBuilder prmB = new StringBuilder("[nxlaunch] build 3decker-nx-2.1.5\n").append(prmO).append(prmF); for (int i = 0; i < 900; i++) prmB.append("[dm] frame ").append(i).append(" ok\n");
+            prmB.append(prmO).append(prmF).append("[dm] CRASH sig=6\n").append(prmO);
+            java.nio.file.Files.write(log.toPath(), prmB.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            Feedback.logKinds = allKinds + " engine2"; String prmOff = Feedback.logExcerpt(log); Feedback.logKinds = allKinds + " perms"; String prmOn = Feedback.logExcerpt(log); Feedback.logKinds = allKinds; log.delete();
+            System.out.println("logperms\t" + !allKinds.contains("perms") + " " + !prmOff.contains("a file the game keeps") + " " + prmOff.contains("failed errno=13") + " " + prmOn.contains("mode 444"));
             // 3DECKER-NX: the dispatches not run (vka_dispmiss.h) stay on the phone, at the log's start, its end and before a crash; the census of those that ran and the [RED] lines beside it go as before
             String dn = "[dm] [vk] dispatches not run up to frame 1800: 2.0 a frame of 23.0 recorded; 04297aa0af6238f5 from main+0x1d4ea48 2.0 a frame: not in the shader library\n", dr = "[dm] [vk] dispatches up to frame 1800: 21.0 a frame; most: x\n",
                     de = "[dm] [RED] vk: shader 04297aa0af6238f5 (program stage 0) is not in the shader library\n";
