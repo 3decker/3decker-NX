@@ -6853,6 +6853,8 @@ More free memory (test)	여유 메모리 늘리기 (시험)
 Only with "Fit in 32-bit memory" on, and only on phones short of 32-bit memory: moves part of the graphics memory out of the game's own, so the game has more left. Try it if sound is missing. Untested. Restart the game to apply.	'32비트 메모리에 맞추기'가 켜져 있고 32비트 메모리가 부족한 휴대폰에서만: 그래픽 메모리 일부를 게임 메모리 밖으로 옮겨 게임이 쓸 메모리를 늘려요. 소리가 안 나면 켜 보세요. 아직 테스트하지 않았어요. 게임을 다시 시작하면 적용돼요.
 Blending fix	색 혼합 수정
 Gives the game the second colour it blends some parts of the picture with. Untested. Turn it off if the picture looks worse or the game stops.	게임이 화면 일부를 섞을 때 쓰는 두 번째 색을 줘요. 아직 테스트하지 않았어요. 화면이 더 나빠지거나 게임이 멈추면 끄세요.
+Sign-in on the title screen	타이틀 화면에서 사용자 선택
+Lets the game choose the player on its title screen, as on the console. Turn it off only if the game does not get past that screen. Untested. Restart the game to apply.	콘솔처럼 게임이 타이틀 화면에서 사용자를 고르게 해요. 게임이 그 화면에서 넘어가지 않을 때만 끄세요. 아직 테스트하지 않았어요. 적용하려면 게임을 다시 시작하세요.
 Prepare shaders from gameplay	플레이에서 나온 셰이더 준비
 Prepare programs learned from draws instead of all shader pairs. This avoids running out of memory at startup. New effects may pause the first time they appear. Restart the game to apply.	모든 조합 대신 플레이 중에 실제로 쓰인 셰이더만 준비해요. 그래서 시작할 때 메모리가 부족해지지 않아요. 새 효과는 처음 나타날 때 잠깐 멈출 수 있어요. 게임을 다시 시작하면 적용돼요.
 Faster loading screens	더 빠른 로딩 화면

@@ -196,3 +196,13 @@ id	what	row	why
 0100FC10159EC000	added	vk_vi_layer | on	it looks for the Switch's swapchain layer before it makes its Vulkan instance (nxnative lists it for every game)
 0100FC10159EC000	added	guest_vulkan | 0afe1ae664d9afa10a4bbc81f28448d5	the game draws with Vulkan: on Android its calls go to the phone's own driver (the author ran it on a Mac's Vulkan layer alone)
 0100FC10159EC000	added	shader_note | Space Marshals 3 has no NVN shaders (its SPIR-V shaders go through the Vulkan layer)	Prepare splits nothing for it
+010052A00B5D2000	added	build | v131072 | 1.0.2 | main=01c46c3e39c5370f76f985004a872366	the update 1.0.2 has the same main and the same 7,294 shaders, by ibuhs/LegoHarryPotterCollectioniOS (MIT); its sdk's build ID is not known here
+0100BDB01A0E6000	left	tables_from	NX 18's way to say there are no shader tables: here Prepare sees it
+0100BDB01A0E6000	left	preselected_user	NX 18's key: here it is the option DM_NO_PRESELECTED_USER
+0100BDB01A0E6000	left	fps_target	the author's 60: the game keeps its own 30 until the player chooses 60, as in EA SPORTS FC 27's profile
+0100BDB01A0E6000	added	fps_target | 30	the console's rate; the frame rate menu offers 60 (README.md, Frame rate)
+0100BDB01A0E6000	added	fps_lock | a8d4fee18023f15cc937d3a117657910 | fps_f64 | 0xb89be98/0x8 | 2 | 0 | FIFA frame regulator	Frostbite's frame regulator in this build, by ibuhs's patch 0004 (hle_fpslock.c); the simulation rate's place is there too
+0100BDB01A0E6000	added	option | DM_NO_PRESELECTED_USER | Sign-in on the title screen | Lets the game choose the player on its title screen, as on the console. Turn it off only if the game does not get past that screen. Untested. Restart the game to apply. | restart	no user is open before the title screen asks for one (hle_account.c; README.md, Sign-in)
+0100BDB01A0E6000	added	recommend | any | option.DM_NO_PRESELECTED_USER=on	on for every phone: without it the title never ended for its author (README.md, Sign-in)
+0100BDB01A0E6000	added	option | DM_VK_DUAL_MAKE | Blending fix | Gives the game the second colour it blends some parts of the picture with. Untested. Turn it off if the picture looks worse or the game stops. | live	as in EA SPORTS FC 25, the same renderer, for the shaders dual_want.tsv does not name
+0100BDB01A0E6000	added	recommend | any | option.DM_VK_DUAL_MAKE=on	peanuts-docs/reference/rendering.md, "A second blend source no list asked for": why it is on (not run on a phone)

@@ -1,0 +1,67 @@
+# EA SPORTS FC 24 (Frostbite), SDK 15.3.2, NVN in the renderer NRO Engine.Render.Core2.PlatformNvn.nro. Depth mode and shader key skip as upstream NXNative's
+# FC 25 profile (the same engine one year on), the address space as FC 27's. Played on the Mac: README.md.
+# 3DECKER-NX: profile of ibuhs/FC24iOS 45358c1d (ibuhs, MIT). Not run in this app yet. No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables).
+
+# ---- Identity ----
+title_id	0100BDB01A0E6000
+program_id	0100BDB01A0E6000
+
+# ---- App ----
+name	EA SPORTS FC 24
+ipa	EaSportsFc24.ipa
+app_category	public.app-category.sports-games
+
+# ---- Versions ----
+build	v131072	1.53.dd6d	main=a8d4fee18023f15cc937d3a117657910	sdk=8618895246b420329b77746b960a66ab
+package	v131072
+shader_versions	v131072
+
+# ---- Files ----
+modules	main sdk
+romfs_marker	Data/NX/superbundlelayout/installpackage_07/cas_03.cas
+zip_store	.cas:.nrs
+
+# ---- Memory ----
+# A match's regions reach alias +4.00 GB within 18 minutes of match time: 5.25 GB, as for FC 27 (4.25 GB was nearly full)
+mem_reserve	0x1c0000000
+mem_alias	0x150000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+# the NPDM declares 6 MB of system resource; the game asks for a 1.14 GB heap
+sys_resource	0x600000
+
+# ---- Graphics ----
+depth_mode	zero
+
+# ---- Shader split ----
+shader_groups	/Data/=data /Patch/=patch
+shader_note	EA SPORTS FC 24 shaders: Frostbite CompiledBytecode resources
+shader_key_skip	0x7d0+0x18
+# 3DECKER-NX: tables_from left out: NX 18's way to say there are no shader tables: here Prepare sees it
+
+# ---- Frame rate ----
+# 30 on the Switch. The simulation rate's place is a row of hle_fpslock.c, the frame regulator's the fps_lock row below; the present interval of 2 is ignored, as for FC 27
+# 3DECKER-NX: fps_target left out: the author's 60: the game keeps its own 30 until the player chooses 60, as in EA SPORTS FC 27's profile
+present_interval	display
+
+# ---- User ----
+# control.nacp's startup_user_account is 0: the game opens its user itself from the title screen; with one already open its profile load never ends
+# 3DECKER-NX: preselected_user left out: NX 18's key: here it is the option DM_NO_PRESELECTED_USER
+
+# 3DECKER-NX: the console's rate; the frame rate menu offers 60 (README.md, Frame rate)
+fps_target	30
+
+# 3DECKER-NX: Frostbite's frame regulator in this build, by ibuhs's patch 0004 (hle_fpslock.c); the simulation rate's place is there too
+fps_lock	a8d4fee18023f15cc937d3a117657910	fps_f64	0xb89be98/0x8	2	0	FIFA frame regulator
+
+# 3DECKER-NX: no user is open before the title screen asks for one (hle_account.c; README.md, Sign-in)
+option	DM_NO_PRESELECTED_USER	Sign-in on the title screen	Lets the game choose the player on its title screen, as on the console. Turn it off only if the game does not get past that screen. Untested. Restart the game to apply.	restart
+
+# 3DECKER-NX: on for every phone: without it the title never ended for its author (README.md, Sign-in)
+recommend	any	option.DM_NO_PRESELECTED_USER=on
+
+# 3DECKER-NX: as in EA SPORTS FC 25, the same renderer, for the shaders dual_want.tsv does not name
+option	DM_VK_DUAL_MAKE	Blending fix	Gives the game the second colour it blends some parts of the picture with. Untested. Turn it off if the picture looks worse or the game stops.	live
+
+# 3DECKER-NX: peanuts-docs/reference/rendering.md, "A second blend source no list asked for": why it is on (not run on a phone)
+recommend	any	option.DM_VK_DUAL_MAKE=on
