@@ -15,7 +15,9 @@ app_category	public.app-category.games
 build	v0	?	main=3e7443aca182388f98e13069311fb51f	sdk=f118ae1c2e7728471aaf1a0d58484968
 # 3DECKER-NX: 1.4.1 from nx2android (f78e3958, MIT), not run here. shader_versions leaves it out: its shader tables are made from the dump (dm/games/README.md)
 build	v262144	1.4.1	main=3f3713a6149c24fa0d3c6ef3d9fc1f0b	sdk=f118ae1c2e7728471aaf1a0d58484968
-package	v262144
+# 3DECKER-NX: 1.4.4 (the Japanese collection) from seedds/nxnative (e6854355, MIT), not run here: its main is v0's, so the 60 fps rule of patches.tsv is the same
+build	v393216	1.4.4	main=3e7443aca182388f98e13069311fb51f	sdk=f118ae1c2e7728471aaf1a0d58484968
+package	v393216
 shader_versions	v0
 
 # ---- Files ----

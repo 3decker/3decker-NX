@@ -1,0 +1,8 @@
+games	01007BA01B9B2000
+kind	nuevo
+status	en prueba
+tier	todas
+es	Ya se puede preparar desde la app, con la actualización 1.14.1i. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Tiene 276.000 shaders: prepararlo tarda bastante.
+pt	Já pode ser preparado pelo app, com a atualização 1.14.1i. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Tem 276.000 shaders: prepará-lo demora bastante.
+en	It can now be prepared in the app, with update 1.14.1i. We have not tested it on a phone yet: tell us how it goes with «Report this game». It has 276,000 shaders: preparing it takes long.
+source	davdxpx/peanuts-kits a4b58d91 (GPL-3.0-only)

@@ -1,0 +1,52 @@
+# Game profile for Eastward (Nintendo Switch, SDK 12, Title ID 010071B00F63A000)
+# 3DECKER-NX: profile of Itsneslab/Eastward-Custom-Android 3f077251 (Itsneslab, GPL-3.0-or-later). Not run in this app yet. No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables).
+
+# ---- Identity ----
+title_id	010071B00F63A000
+program_id	010071B00F63A000
+
+# ---- App ----
+# 3DECKER-NX: `app_repo github.com/Itsneslab/Eastward-Custom-Android` left out: a page for its own launcher
+# 3DECKER-NX: `app_icon f5c428 161820` left out: colours for its own launcher
+# 3DECKER-NX: `app_name Eastward Custom` left out: a name for its own launcher
+name	Eastward
+ipa	Eastward.ipa
+app_category	public.app-category.games
+
+# ---- Versions ----
+build	v0	1.0.0	main=fde22f70f9f05a68f15ba5767bf6215d	subsdk1=3019c6c5a7da506e82ca2dee72b07651	sdk=2217a4a3c1f3c883278de72f8b008224
+package	v0
+shader_versions	v0
+
+# ---- Files ----
+# not loaded, main takes nothing from them the host does not supply: subsdk0 (NintendoSDK_OpenGL)
+modules	main subsdk1 sdk
+romfs_marker	game/audio/d8ef0cabb7fdb2fdf7595daa87ab0f8a/Build/Switch/Music.bank
+zip_store	.bank:.g:.png
+
+# ---- Memory ----
+# main sets a heap of at most the pool − 64 MB: a 3328 MB heap region
+mem_reserve	0x100000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+# the NPDM declares 0 MB of system resource: IsVirtualAddressMemoryEnabled is false, as on Horizon (Big Brain Academy: Brain vs. Brain sets a heap only then)
+sys_resource	0x0
+
+# ---- Shader split ----
+shader_groups	/game/=game
+# 3DECKER-NX: `shader_glslc_capture on` left out: its name for this app's `glslc_outputs`
+shader_note	Eastward shaders
+
+# ---- NVN driver constant segments (standard NVN 55+ / translator built-in layout) ----
+# 3DECKER-NX: `nvn_tex_base 0x20` left out: the places every game has here (`dm/gfx/nvn/dmsh_abi.h`)
+# 3DECKER-NX: `nvn_tex_slots 32` left out: the places every game has here (`dm/gfx/nvn/dmsh_abi.h`)
+# 3DECKER-NX: `nvn_samp_base 0x568` left out: the places every game has here (`dm/gfx/nvn/dmsh_abi.h`)
+# 3DECKER-NX: `nvn_img_base 0x120` left out: the places every game has here (`dm/gfx/nvn/dmsh_abi.h`)
+# 3DECKER-NX: `nvn_img_slots 8` left out: the places every game has here (`dm/gfx/nvn/dmsh_abi.h`)
+# 3DECKER-NX: `nvn_ssbo_bases vs=0x110 ps=0x510 cs=0x310` left out: the places every game has here (`dm/gfx/nvn/dmsh_abi.h`)
+
+# ---- Controls ----
+# 3DECKER-NX: `touch_zlzr on` left out: two buttons on its own touch pad: this app draws them already
+# 3DECKER-NX: from the author's notes
+glslc_outputs	57

@@ -589,7 +589,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [SpongeBob SquarePants: The Cosmic Shake](01009FB0172F4000/README.md) | `01009FB0172F4000` | 1.0.7 | 14.3.0 | Unreal Engine 4; profile from peanuts-kits, untested here | NVN |
 | [Terraria](0100E46006708000/README.md) | `0100E46006708000` | 4.6.0 | 18.3.5 | Unity 2021.3.44f1 IL2CPP, FMOD; profile from nxnative, untested here | NVN |
 | [Vampire Survivors](010089A0197E4000/README.md) | `010089A0197E4000` | 1.14.111 | 19.3.13 | Unity 6000.0.36f1 IL2CPP, FMOD; profile from nxnative, untested here | NVN |
-| [Enter the Gungeon](01009D60076F6000/README.md) | `01009D60076F6000` | 2.1.92 | 4.5.0 | Unity 2017.4.3f1 IL2CPP, Wwise; profile from nxnative, untested here | NVN |
+| [Enter the Gungeon](01009D60076F6000/README.md) | `01009D60076F6000` | 2.1.92, 2.1.93 | 4.5.0 | Unity 2017.4.3f1 IL2CPP, Wwise; profile from nxnative, untested here | NVN |
 | [Death's Door](0100B31015AF8000/README.md) | `0100B31015AF8000` | 1.1.6a | 12.3.6 | Unity 2019.4.29f1 IL2CPP, Wwise; profile from nxnative, untested here | NVN |
 | [Rogue Legacy 2](01007DA0134C0000/README.md) | `01007DA0134C0000` | 1.2.2 | 16.2.0 | Unity 2020.3.47f1 IL2CPP, FMOD; profile from nxnative, untested here | NVN |
 | [Core Keeper](010070201D1BA000/README.md) | `010070201D1BA000` | 1.3.0.5 | 20.5.21 | Unity 6000.0.59f2 IL2CPP, FMOD; profile from nxnative, untested here | NVN |
@@ -769,7 +769,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Citizen Sleeper](0100A650179CA000/README.md) | `0100A650179CA000` | 1.4.9 | 16.2.6 | Unity 2021.3.33f1 IL2CPP, FMOD; profile from peanuts-kits, untested here | NVN |
 | [Emio – The Smiling Man: Famicom Detective Club](0100A9501759E000/README.md) | `0100A9501759E000` | 1.0.0 | 16.2.6 | MAGES engine, Spine; profile from peanuts-kits, untested here | NVN |
 | [CloverPit](0100ABA02501A000/README.md) | `0100ABA02501A000` | 1.4.2 | 20.5.19 | Unity 6000.2.6f2 IL2CPP, FMOD; profile from peanuts-kits, untested here | NVN |
-| [Citizen Sleeper 2: Starward Vector](0100B4001F81C000/README.md) | `0100B4001F81C000` | 1.1.14 | 18.3.2 | Unity 2022.3.40f1 IL2CPP, FMOD; profile from peanuts-kits, untested here | NVN |
+| [Citizen Sleeper 2: Starward Vector](0100B4001F81C000/README.md) | `0100B4001F81C000` | 1.1.14, 1.2.26 | 18.3.2 | Unity 2022.3.40f1 IL2CPP, FMOD; profile from peanuts-kits, untested here | NVN |
 | [Cruis'n Blast](0100B41013C82000/README.md) | `0100B41013C82000` | 1.07 | 10.4.1 | Unity 2019.4.18f1 IL2CPP; profile from peanuts-kits, untested here | NVN |
 | [Dog Man: Mission Impawsible](0100D90020486000/README.md) | `0100D90020486000` | v327680 | 18.3.2 | Unity 2022.3.32f1; profile from peanuts-kits, untested here | NVN |
 | [GRIS](0100E1700C31C000/README.md) | `0100E1700C31C000` | 2.0.1 | 5.5.0 | Unity; profile from peanuts-kits, untested here | NVN |
@@ -819,7 +819,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [The Expanse: A Telltale Series - Deluxe Edition](01001DD020796000/README.md) | `01001DD020796000` | 1.0.0 | 17.5.8 | Unreal Engine 4, Telltale; profile from peanuts-native, untested here | NVN |
 | [Borderlands 2](010096F00FF22000/README.md) | `010096F00FF22000` | 1.0.0 | 9.3.0 | Unreal Engine 3, NVN; profile from peanuts-native, untested here | NVN |
 | [Tactics Ogre: Reborn](0100E12013C1A000/README.md) | `0100E12013C1A000` | 1.0.7 | 13.3.0 | the bl engine, NVN; profile from peanuts-native, untested here | NVN |
-| [METAL GEAR SOLID 4: Guns of the Patriots](0100D0B01C4F4002/README.md) | `0100D0B01C4F4002` | v0, 1.4.1 | 18 | Konami engine on NVN; profile from peanuts-native, untested here | NVN |
+| [METAL GEAR SOLID 4: Guns of the Patriots](0100D0B01C4F4002/README.md) | `0100D0B01C4F4002` | v0, 1.4.1, 1.4.4 | 18 | Konami engine on NVN; profile from peanuts-native, untested here | NVN |
 | [NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS (Japanese release)](0100FA10190A0000/README.md) | `0100FA10190A0000` | 1.70, 1.7.1 | 14.3.0 | CyberConnect2 NUCC, Scaleform GFx on OpenGL; copy of `0100D2D0190A4000`'s profile, untested here | NVN |
 | [NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS (Asian release)](0100D010190A8000/README.md) | `0100D010190A8000` | 1.70, 1.7.1 | 14.3.0 | CyberConnect2 NUCC, Scaleform GFx on OpenGL; copy of `0100D2D0190A4000`'s profile, untested here | NVN |
 | [Danganronpa V3: Killing Harmony Anniversary Edition](010083A016192000/README.md) | `010083A016192000` | 1.0.2 | 10.4.1 | Unity 2020.1.17f1 IL2CPP; copy of `01001AB0140F2000`'s profile, untested here | NVN |
@@ -1188,6 +1188,27 @@ One row per profile; the notes are each profile's `README.md`.
 | [LUNAR Remastered Collection](0100DCD01E9EE000/README.md) | `0100DCD01E9EE000` | 1.0.3 | 18.3.2 | Custom engine, CRIWARE, NVN; profile from nxnative, untested here | NVN |
 | [LUNAR: Silver Star Story Complete (Remastered Collection)](0100DCD01E9EE001/README.md) | `0100DCD01E9EE001` | 1.0.3 | 18.3.2 | Custom engine, CRIWARE, NVN; profile from nxnative, untested here | NVN |
 | [LUNAR 2: Eternal Blue Complete (Remastered Collection)](0100DCD01E9EE002/README.md) | `0100DCD01E9EE002` | 1.0.3 | 18.3.2 | Custom engine, CRIWARE, NVN; profile from nxnative, untested here | NVN |
+| [Sam & Max: Beyond Time and Space](0100855015500000/README.md) | `0100855015500000` | 2.0.0 | not recorded | Telltale Tool (Skunkape Games); profile from peanuts-kits, untested here | NVN |
+| [The Legend of Heroes: Trails from Zero](01001920156C2000/README.md) | `01001920156C2000` | 1.5.8 | 22.2.8 | Falcom engine, Direct3D 11 through DXVK, guest Vulkan; profile from peanuts-kits, untested here | Vulkan |
+| [The Legend of Heroes: Trails to Azure](0100FBE015910000/README.md) | `0100FBE015910000` | 1.2.8 | 22.2.8 | Falcom engine, Direct3D 11 through DXVK, guest Vulkan; profile from peanuts-kits, untested here | Vulkan |
+| [METAL GEAR SOLID: Peace Walker - Master Collection Version (Japan)](0100C6F01C4F8000/README.md) | `0100C6F01C4F8000` | 1.3.0 | 19.3.11 | Unity 6, IL2CPP (the launcher); profile from nxnative, untested here | NVN |
+| [METAL GEAR SOLID: Peace Walker (Japan)](0100C6F01C4F8001/README.md) | `0100C6F01C4F8001` | 1.3.0 | 19.3.11 | Konami's Peace Walker HD engine, NVN; profile from nxnative, untested here | NVN |
+| [METAL GEAR SOLID: Peace Walker - Master Collection Version](010099801C4FA000/README.md) | `010099801C4FA000` | 1.3.0 | 19.3.11 | Unity 6, IL2CPP (the launcher); profile from nxnative, untested here | NVN |
+| [METAL GEAR SOLID: Peace Walker](010099801C4FA001/README.md) | `010099801C4FA001` | 1.3.0 | 19.3.11 | Konami's Peace Walker HD engine, NVN; profile from nxnative, untested here | NVN |
+| [Eastward](010071B00F63A000/README.md) | `010071B00F63A000` | 1.0.0 | 12.3.1 | Pixpil's engine, NVN; profile from Eastward-Custom-Android, untested here | NVN |
+| [Pokémon FireRed Version](0100554023408000/README.md) | `0100554023408000` | 1.0.0 | 20.5.19 | Nintendo's Game Boy Advance player; profile from nxnative, untested here | NVN |
+| [Pokémon LeafGreen Version](010034D02340E000/README.md) | `010034D02340E000` | 1.0.0 | 20.5.19 | Nintendo's Game Boy Advance player; profile from nxnative, untested here | NVN |
+| [Nintendo Entertainment System – Nintendo Classics](0100D870045B6000/README.md) | `0100D870045B6000` | 9.1.0 | 20.5.21 | Nintendo's NES emulator and Lua menus; profile from nxnative, untested here | NVN |
+| [Timespinner](0100DD300CF3A000/README.md) | `0100DD300CF3A000` | 1.0.2 | 19.3.3 | FNA on .NET NativeAOT, SDL GPU, guest Vulkan; profile from nxnative, untested here | Vulkan |
+| [Crypt of the NecroDancer](0100CEA007D08000/README.md) | `0100CEA007D08000` | 4.2.1-b5668 | 21.4.0 | Vortex Buffer engine, bgfx, guest Vulkan; profile from nxnative, untested here | Vulkan |
+| [METAL GEAR SOLID 4: Guns of the Patriots (MGS1 flashback)](0100D0B01C4F4003/README.md) | `0100D0B01C4F4003` | 1.4.4 | 18.3.2 | Konami's MGS1 emulator, NVN; profile from nxnative, untested here | NVN |
+| [Return to Monkey Island](010021101831E000/README.md) | `010021101831E000` | 1.1.1a | 14.3.0 | Terrible Toybox's engine (Zipline), guest Vulkan; profile from nxnative, untested here | Vulkan |
+| [Re:ZERO -Starting Life in Another World- The Prophecy of the Throne](01000B20117B8000/README.md) | `01000B20117B8000` | 1.0.0 | 9.5.0 | The Forge, guest Vulkan; profile from nxnative, untested here | Vulkan |
+| [Unavowed](0100C18014DC0000/README.md) | `0100C18014DC0000` | 1.1.0 | 10.4.1 | Adventure Game Studio, bgfx, guest Vulkan; profile from nxnative, untested here | Vulkan |
+| [The Talos Principle](010092A00D43C000/README.md) | `010092A00D43C000` | 1.0.2 | 6.5.0 | Croteam's Serious Engine, guest Vulkan; profile from nxnative, untested here | Vulkan |
+| [Until Then](010019C023004000/README.md) | `010019C023004000` | 1.0.9 | 19.3.9 | Godot 4, guest Vulkan; profile from nxnative, untested here | Vulkan |
+| [ROMANCE OF THE THREE KINGDOMS 8 REMAKE (Asia)](010019D01D736000/README.md) | `010019D01D736000` | 1.1.3 | 17.5.3 | Koei Tecmo's KTGL, NVN; profile from peanuts-kits, untested here | NVN |
+| [Pummel Party](01007BA01B9B2000/README.md) | `01007BA01B9B2000` | 1.14.1i | 16.2.4 | Unity 2021.3.30f1 IL2CPP; profile from peanuts-kits, untested here | NVN |
 
 ## Keys
 

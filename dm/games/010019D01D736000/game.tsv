@@ -1,0 +1,33 @@
+# 3DECKER-NX: profile of davdxpx/peanuts-kits a4b58d91 (isairz, GPL-3.0-only). Not run in this app yet.
+title_id	010019D01D736000
+program_id	010019D01D736000
+
+name	ROMANCE OF THE THREE KINGDOMS 8 REMAKE (Asia)
+ipa	RomanceOfTheThreeKingdoms8RemakeAsia.ipa
+app_category	public.app-category.strategy-games
+
+build	v851968	1.1.3	main=b02fc04bb9b9ad3c694d28b6af62725c	subsdk0=2f9e7f4ec017bb00e214af7c2fd70f4b	sdk=311deab1f062b504f3d646a49ddcd4e8
+package	v851968
+shader_versions	v851968
+
+modules	main subsdk0 sdk
+romfs_marker	0002/root.rdb
+zip_store	.fdata:.file:.rdb:.webm
+
+# guess: Memory layout and allowance follow the other regional build.
+mem_reserve	0x100000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x0
+mem_used	0x5000000
+
+shader_groups	/0002/=rdb
+shader_note	ROMANCE OF THE THREE KINGDOMS 8 REMAKE (Asia) shaders
+
+# Keep the NVN interval and KTGL scheduler in the same timing mode at startup.
+option	DM_ROTK8_60FPS	60 FPS (experimental)	Use the game's 60 Hz timing mode instead of 30 FPS. Restart the game to apply.	restart
+option_patch	DM_ROTK8_60FPS	b02fc04bb9b9ad3c694d28b6af62725c	0xf730	f503022a	35008052
+option_patch	DM_ROTK8_60FPS	b02fc04bb9b9ad3c694d28b6af62725c	0x4d93b0	08014739	2a008052
+option_patch	DM_ROTK8_60FPS	b02fc04bb9b9ad3c694d28b6af62725c	0x4d93bc	1f090071	0a010739
+option_patch	DM_ROTK8_60FPS	b02fc04bb9b9ad3c694d28b6af62725c	0x4d93c0	08319f9a	e8030a2a

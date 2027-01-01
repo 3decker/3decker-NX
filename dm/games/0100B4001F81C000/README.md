@@ -2,7 +2,9 @@
 
 > **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/0100B4001F81C000) (e82a28ec, by rossmessing; GPL-3.0-only), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: Adreno 740: nothing drawn wrong, 60 fps in quiet scenes.
 >
-> - Only the update 1.1.14 (`v196608`) is accepted.
+> - Only the updates 1.1.14 (`v196608`) and 1.2.26 (`v786432`) are accepted.
+
+> **3decker-NX, 2027-01-01:** also takes 1.2.26 (`v786432`), its build from [zxhzxhz/ns2ios-shell](https://github.com/zxhzxhz/ns2ios-shell/tree/431cb0bc) (MIT). It is another Unity (6000.3.5f2, SDK 20), whose shaders this app now reads; nobody has run it, its author only prepared it. On the phone its shader tables are made from the player's own game when they are not this folder's ([`shader_versions`](../README.md)). A game prepared from 1.1.14 stays as it is, with nothing to prepare again.
 
 Update 1.1.14 (`v196608`). Unity `2022.3.40f1` (IL2CPP) on NVN, with FMOD and Nintendo SDK `18.3.2`. Modules: `main`, `subsdk0` (`NintendoSDK_movie`) and `sdk`.
 

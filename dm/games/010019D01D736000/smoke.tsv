@@ -1,0 +1,7 @@
+# Fresh save on Android, through the title and the new game guide to the new game selection screen.
+android_save	new
+android_keys	f300:A,f450:A,f600:A,f750:A,f900:A,f1050:A,f1200:A,f1350:A
+android_secs	76
+android_reach	1200@55
+android_window	45	20
+android_shots	33,55,65

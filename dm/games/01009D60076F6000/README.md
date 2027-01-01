@@ -2,8 +2,10 @@
 
 > **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/01009D60076F6000) (2c959ba6, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: the Breach, 60 fps; no combat.
 >
-> - Only the update 2.1.92 (`v983040`) is accepted.
+> - Only the updates 2.1.92 (`v983040`) and 2.1.93 (`v1048576`) are accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
+
+> **3decker-NX, 2027-01-01:** also takes 2.1.93 (`v1048576`), its build from [romeperotti2990/peanuts-native](https://github.com/romeperotti2990/peanuts-native/tree/460f0afb) (GPL-3.0-or-later; pull request #4349 of igawa6/peanuts-native), the same code files as 2.1.92. Its author played it on an AYN Thor at 60 fps with another app; not run in this app. On the phone its shader tables are made from the player's own game when they are not this folder's ([`shader_versions`](../README.md)). A game prepared from 2.1.92 stays as it is, with nothing to prepare again.
 
 The [profile](game.tsv) registers Switch update 2.1.92 (`v983040`) over the base game. It uses Unity 2017.4.3f1 IL2CPP, Wwise, Nintendo SDK 4.5.0 and NVN 53.313. The title screen displays 2.1.9.
 

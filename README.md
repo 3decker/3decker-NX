@@ -634,6 +634,12 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | WWE 2K18 | `010009800203E000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (aef3deca, by kikamitrsh22; GPL-3.0-or-later), not tested yet in this app; update 1.04 (v327680). It runs at 30 fps, as on the console |
 | SWORD ART ONLINE Fractured Daydream | `0100478018A0E000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (d9cb5893, by delusional-png; MIT), not tested yet in this app; update 1.5.0.0 (v851968). Much of it is played online, which this app does not give |
 | Yu-Gi-Oh! Legacy of the Duelist : Link Evolution | `010022400BE5A000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (12e8da66, by rospec14; MIT), not tested yet in this app; update 1.0.1 (v65536). Later stories and local multiplayer were not tried by its author |
+| Sam & Max: Beyond Time and Space | `0100855015500000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (c70cfc0c, by delusional-png; GPL-3.0-only), not tested yet in this app; update 2.0.0 (v393216) |
+| The Legend of Heroes: Trails from Zero | `01001920156C2000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (a4b58d91, by ydorb-design; GPL-3.0-only), not tested yet in this app; update 1.5.8 (v458752). Its author played it with the Turnip driver |
+| The Legend of Heroes: Trails to Azure | `0100FBE015910000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (a4b58d91, by ydorb-design; GPL-3.0-only), not tested yet in this app; update 1.2.8 (v393216). Its author played it with the Turnip driver |
+| Eastward | `010071B00F63A000` | Profile from [Itsneslab/Eastward-Custom-Android](https://github.com/Itsneslab/Eastward-Custom-Android) (3f077251, by Itsneslab; GPL-3.0-or-later), not tested yet in this app; base version 1.0.0 (v0). Only the base game 1.0.0. It makes its shaders as it starts: Prepare opens it once by itself to save them |
+| ROMANCE OF THE THREE KINGDOMS 8 REMAKE (Asia) | `010019D01D736000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (a4b58d91, by isairz; GPL-3.0-only), not tested yet in this app; update 1.1.3 (v851968). It has a 60 fps option, experimental and off at first |
+| Pummel Party | `01007BA01B9B2000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (a4b58d91, by GJR787878; GPL-3.0-only), not tested yet in this app; update 1.14.1i (v65536). It has 276,000 shaders: preparing it takes long |
 
 <a id="games-183-nx"></a>
 Only run on a Mac (Switch 1):
@@ -994,6 +1000,21 @@ Only run on a Mac (Switch 1):
 | LUNAR Remastered Collection | `0100DCD01E9EE000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (e6854355, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.3 (v196608). It is a collection: Prepare also prepares the games it starts |
 | LUNAR: Silver Star Story Complete (Remastered Collection) | `0100DCD01E9EE001` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (e6854355, by seedds; MIT), not tested yet in this app; update 1.0.3 (v196608). It is part of a collection: start it from the collection's first screen, or from its own card |
 | LUNAR 2: Eternal Blue Complete (Remastered Collection) | `0100DCD01E9EE002` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (e6854355, by seedds; MIT), not tested yet in this app; update 1.0.3 (v196608). It is part of a collection: start it from the collection's first screen, or from its own card |
+| METAL GEAR SOLID: Peace Walker - Master Collection Version (Japan) | `0100C6F01C4F8000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (e6854355, by seedds; MIT), not tested yet in this app and never run on Android; update 1.3.0 (v131072). It is a collection: Prepare also prepares the game it starts |
+| METAL GEAR SOLID: Peace Walker (Japan) | `0100C6F01C4F8001` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (e6854355, by seedds; MIT), not tested yet in this app and never run on Android; update 1.3.0 (v131072). Start it from the collection's first screen, not from its own card. It runs at 30 fps |
+| METAL GEAR SOLID: Peace Walker - Master Collection Version | `010099801C4FA000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (e6854355, by seedds; MIT), not tested yet in this app and never run on Android; update 1.3.0 (v131072). It is a collection: Prepare also prepares the game it starts |
+| METAL GEAR SOLID: Peace Walker | `010099801C4FA001` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (e6854355, by seedds; MIT), not tested yet in this app and never run on Android; update 1.3.0 (v131072). Start it from the collection's first screen, not from its own card. It runs at 30 fps |
+| Pokémon FireRed Version | `0100554023408000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (e6854355, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0). It makes shaders when it starts: Prepare opens it once by itself to finish |
+| Pokémon LeafGreen Version | `010034D02340E000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (e6854355, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0). It makes shaders when it starts: Prepare opens it once by itself to finish |
+| Nintendo Entertainment System – Nintendo Classics | `0100D870045B6000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (e6854355, by seedds; MIT), not tested yet in this app and never run on Android; update 9.1.0 (v2621440) |
+| Timespinner | `0100DD300CF3A000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (e6854355, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.2 (v131072) |
+| Crypt of the NecroDancer | `0100CEA007D08000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (e6854355, by seedds; MIT), not tested yet in this app and never run on Android; update 4.2.1-b5668 (v720896) |
+| METAL GEAR SOLID 4: Guns of the Patriots (MGS1 flashback) | `0100D0B01C4F4003` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (e6854355, by seedds; MIT), not tested yet in this app and never run on Android; update 1.4.4 (v393216). A part of METAL GEAR SOLID 4: the flashback its story starts. Prepare it too if you play the story |
+| Return to Monkey Island | `010021101831E000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (e6854355, by seedds; MIT), not tested yet in this app and never run on Android; update 1.1.1a (v458752) |
+| Re:ZERO -Starting Life in Another World- The Prophecy of the Throne | `01000B20117B8000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (e6854355, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0) |
+| Unavowed | `0100C18014DC0000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (e6854355, by seedds; MIT), not tested yet in this app and never run on Android; update 1.1.0 (v65536) |
+| The Talos Principle | `010092A00D43C000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (e6854355, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.2 (v131072) |
+| Until Then | `010019C023004000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (32959294, by Mian Muhammad; MIT), not tested yet in this app and never run on Android; update 1.0.9 (v589824). After Start it prepares its effects for a minute or two before each scene. The Afterimages DLC does not open |
 
 <a id="games-183-s2"></a>
 Only run on a Mac (Switch 2):
@@ -1529,7 +1550,7 @@ too.
 
 <!-- PEANUTS begin: the Supported games table, written by peanuts/scripts/games_catalog.py from peanuts/games.tsv, peanuts/release-titles.txt and the profiles. Edit peanuts/games.tsv, not this table -->
 
-This table has the 1100 Switch 1 games with a profile in Peanuts Native 0.2.2.1. A profile is how the app prepares a game, not a promise that it works: many of these games are untested. The [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) has what players report of each game. The count of Switch 1 profiles is 20 higher than this table's, because 20 of them are for another program of a game listed here. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
+This table has the 1119 Switch 1 games with a profile in Peanuts Native 0.2.2.1. A profile is how the app prepares a game, not a promise that it works: many of these games are untested. The [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) has what players report of each game. The count of Switch 1 profiles is 22 higher than this table's, because 22 of them are for another program of a game listed here. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
 
 | Game | Title ID | Game update | Companion | Brought by |
 |---|---|---|---|---|
@@ -1699,7 +1720,7 @@ This table has the 1100 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Circuit Superstars | `010001000EB0C000` | 1.6.0 | No |  |
 | Cities: Skylines - Nintendo Switch Edition | `0100D8800B87C000` | 1.0.3.37670 | No |  |
 | Citizen Sleeper | `0100A650179CA000` | 1.4.9 | No |  |
-| Citizen Sleeper 2: Starward Vector | `0100B4001F81C000` | 1.1.14 | No |  |
+| Citizen Sleeper 2: Starward Vector | `0100B4001F81C000` | 1.1.14, 1.2.26 | No |  |
 | CloverPit | `0100ABA02501A000` | 1.4.2 | No |  |
 | CONERU -DIMENSION GIRL- | `010008A021BF4000` | 1.6.0 | No |  |
 | Constance | `010030B01DC52000` | 1.1.2.18259 | No |  |
@@ -1719,6 +1740,7 @@ This table has the 1100 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | CrossCode | `01003D90058FC000` | 1.0.19 | No |  |
 | Cruis'n Blast | `0100B41013C82000` | 1.07 | No |  |
 | CRYMACHINA | `01001AD01ABE8000` | 1.2.0 | No |  |
+| Crypt of the NecroDancer | `0100CEA007D08000` | 4.2.1-b5668 | No |  |
 | Crysis 2 Remastered | `0100582010AE0000` | 1.3.0 | No |  |
 | Crysis 3 Remastered | `0100CD3010AE2000` | 1.3.0 | No |  |
 | Crysis Remastered | `0100E66010ADE000` | 1.8.0 | No |  |
@@ -1818,12 +1840,13 @@ This table has the 1100 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | EA SPORTS FC 25 | `010054E01D878000` | 1.7e.e73a | No |  |
 | EA SPORTS FC 26 | `01004FF021942000` | 1.8b.4f9e | No |  |
 | EA Sports FC 27 | `0100C49025D3E000` | 1.8d.6523, 1.8d.f570, 1.8f.2caf | No | <a href="https://github.com/intermission88"><img src="https://img.shields.io/badge/intermission88-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="intermission88"></a> |
+| Eastward | `010071B00F63A000` | 1.0.0 | No |  |
 | Eiyuden Chronicle: Hundred Heroes | `0100ED9018F3E000` | 1.0.7 | No |  |
 | Emio – The Smiling Man: Famicom Detective Club | `0100A9501759E000` | 1.0.0 | No |  |
 | ENDER LILIES: Quietus of the Knights | `0100CCF012E9A000` | 1.1.5c | No |  |
 | ENDER MAGNOLIA: Bloom in the Mist | `0100EF901E552000` | 1.1.1 | No |  |
 | Endless Ocean Luminous | `010067B017588000` | 1.0.0 | No |  |
-| Enter the Gungeon | `01009D60076F6000` | 2.1.92 | No |  |
+| Enter the Gungeon | `01009D60076F6000` | 2.1.92, 2.1.93 | No |  |
 | ESCHATOS | `0100D11013E6A000` | 1.0.0 | No |  |
 | ESP Ra.De. Ψ | `0100F9600E746000` | 1.4.1 | No |  |
 | Eternal Palace Sakura | `0100BC402704C000` | 1.0.1 | No |  |
@@ -2052,7 +2075,10 @@ This table has the 1100 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | MELTY BLOOD: TYPE LUMINA | `01001E30126A0000` | 1.4.6 | No |  |
 | METAL GEAR SOLID - Master Collection Version | `0100C1301A9C2000` | 3.0.0 | No |  |
 | METAL GEAR SOLID 2: Sons of Liberty - Master Collection Version | `0100A4301AA0C000` | 2.1.0 | No |  |
-| METAL GEAR SOLID 4: Guns of the Patriots | `0100D0B01C4F4002` | v0, 1.4.1 | No |  |
+| METAL GEAR SOLID 4: Guns of the Patriots | `0100D0B01C4F4002` | v0, 1.4.1, 1.4.4 | No |  |
+| METAL GEAR SOLID 4: Guns of the Patriots (MGS1 flashback) | `0100D0B01C4F4003` | 1.4.4 | No |  |
+| METAL GEAR SOLID: Peace Walker - Master Collection Version | `010099801C4FA000` | 1.3.0 | No |  |
+| METAL GEAR SOLID: Peace Walker - Master Collection Version (Japan) | `0100C6F01C4F8000` | 1.3.0 | No |  |
 | Metal Slug Tactics | `0100BE6015772000` | 1.0.4 | No |  |
 | Metallic Child | `01009DE014D6E000` | 1.3.0.10 | No |  |
 | Metro 2033 Redux | `0100D4900E82C000` | 1.0.0 | No |  |
@@ -2136,6 +2162,7 @@ This table has the 1100 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | NINJA GAIDEN 3: Razor's Edge | `01002AF014F4C000` | 1.0.1 | No |  |
 | NINJA GAIDEN: Ragebound | `0100781020710000` | 1.0.7 | No |  |
 | Nintendo 64 – Nintendo Switch Online | `0100C9A00ECE6000` | 4.2.0 | No |  |
+| Nintendo Entertainment System – Nintendo Classics | `0100D870045B6000` | 9.1.0 | No |  |
 | Nintendo Switch Sports | `0100D2F00D5C0000` | 1.5.0 | No |  |
 | Nintendo World Championships: NES Edition | `0100AD10185F8000` | 1.1.1 | No |  |
 | No Man's Sky | `0100853015E86000` | 7.10.0 | No |  |
@@ -2234,6 +2261,8 @@ This table has the 1100 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Pocky & Rocky Reshrined | `01000AF015596000` | 1.0.1 | No |  |
 | Pode | `01009440095FE000` | 2.0.0 | No |  |
 | Pokémon Brilliant Diamond | `0100000011D90000` | 1.3.0 | Yes |  |
+| Pokémon FireRed Version | `0100554023408000` | 1.0.0 | No |  |
+| Pokémon LeafGreen Version | `010034D02340E000` | 1.0.0 | No |  |
 | Pokémon Legends: Arceus | `01001F5010DFA000` | 1.1.1 | Yes |  |
 | Pokémon Legends: Z-A | `0100F43008C44000` | 2.0.2 | Yes |  |
 | Pokémon Mystery Dungeon: Rescue Team DX | `01003D200BAA2000` | 1.0.0, 1.0.2 | Yes | <a href="https://github.com/shamonj03"><img src="https://img.shields.io/badge/shamonj03-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="shamonj03"></a> |
@@ -2255,6 +2284,7 @@ This table has the 1100 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Prodeus | `0100C3A017834000` | 1.0.0.9 | No |  |
 | Professor Layton and the New World of Steam | `01007E301AA90000` | 1.0.1 | No |  |
 | PSYVARIAR DELTA | `0100EC100A790000` | 1.3 | No |  |
+| Pummel Party | `01007BA01B9B2000` | 1.14.1i | No |  |
 | Puppy Cross | `0100A2B013C4E000` | 1.0.2 | No |  |
 | Puyo Puyo Tetris 2 | `010038E011940000` | 1.3.2 | No |  |
 | Puyo Puyo Tetris 2 | `0100F5801190A000` | 1.3.1 | No |  |
@@ -2267,6 +2297,7 @@ This table has the 1100 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Ravenswatch | `0100E6701DF4E000` | 1.20.0 | No |  |
 | Rayman Legends: Definitive Edition | `01005FF002E2A000` | 1.2 | No |  |
 | Re:ZERO -Starting Life in Another World- The Prophecy of the Throne | `0100D800117F4000` | 1.0.2 | No |  |
+| Re:ZERO -Starting Life in Another World- The Prophecy of the Throne | `01000B20117B8000` | 1.0.0 | No |  |
 | Red Dead Redemption | `01007820196A6000` | 1.0.7 | No |  |
 | Refunct | `01007A800D520000` | 11.1 | No |  |
 | Remothered: Broken Porcelain | `0100FBD00F5F6000` | v589824 | No |  |
@@ -2277,6 +2308,7 @@ This table has the 1100 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Resident Evil 6 | `01002A000CD48000` | 2.0.0 | No | <a href="https://github.com/aldotms89"><img src="https://img.shields.io/badge/aldotms89-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="aldotms89"></a> |
 | Resident Evil Revelations | `0100643002136000` | 1.0.1 | No |  |
 | Return of the Obra Dinn | `010032E00E6E2000` | 1.0.1 | No |  |
+| Return to Monkey Island | `010021101831E000` | 1.1.1a | No |  |
 | Réussir : Code de la route | `0100EA300DE6E000` | 1.0.1 | No |  |
 | Rhythm Heaven Groove | `0100D9F01D474000` | 1.0.0 | Yes | <a href="https://github.com/Coolaaron88"><img src="https://img.shields.io/badge/Coolaaron88-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Coolaaron88"></a> |
 | RichMan 10 | `0100C1E01666E000` | 1.0.0 | No |  |
@@ -2294,6 +2326,7 @@ This table has the 1100 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Rogue Robots | `0100F3B010F56000` | 1.0.1 | No |  |
 | Roguebook | `0100A4B012D72000` | 1.2.0 | No |  |
 | ROMANCE OF THE THREE KINGDOMS 8 REMAKE | `0100C2A01A730000` | 1.1.3 | No |  |
+| ROMANCE OF THE THREE KINGDOMS 8 REMAKE (Asia) | `010019D01D736000` | 1.1.3 | No |  |
 | Romance of the Three Kingdoms XIV with Power Up Kit (KR) | `01006C5012DCE000` | 1.0.8 | No |  |
 | ROMANCE OF THE THREE KINGDOMS XIV: Diplomacy and Strategy Expansion Pack | `0100ED7012DB2000` | 1.0.10 | No |  |
 | ROMANCE OF THE THREE KINGDOMS XIV: Diplomacy and Strategy Expansion Pack Bundle (Asian version) | `0100CD4012DCA000` | 1.1.1 | No |  |
@@ -2312,6 +2345,7 @@ This table has the 1100 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Sally Face | `0100BBF0122B4000` | 1.5.50 | No |  |
 | Salt and Sanctuary | `0100D250083B4000` | 1.0.0, 1.0.3 | No |  |
 | Sam & Max Save the World | `0100CD301354E000` | 1.0.0, 2.2.0 | No |  |
+| Sam & Max: Beyond Time and Space | `0100855015500000` | 1.0.0, 2.0.0 | No |  |
 | Sam & Max: The Devil's Playhouse | `0100D5501857E000` | 1.8.0 | No |  |
 | Samurai Jack: Battle Through Time | `01006C600E46E000` | 1.0.0, 1.0.3 | No |  |
 | SAMURAI MAIDEN | `01003CE018AF6000` | 1.60 | No |  |
@@ -2488,9 +2522,11 @@ This table has the 1100 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | The Last Campfire | `0100449011506000` | 1.0.5 | No |  |
 | THE LAST REMNANT Remastered | `0100AC800D022000` | 1.0.1 | No |  |
 | The Legend of Heroes: Trails beyond the Horizon | `01007B102141A000` | 1.0.6 | No | <a href="https://github.com/tapionallanaire"><img src="https://img.shields.io/badge/tapionallanaire-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="tapionallanaire"></a> |
+| The Legend of Heroes: Trails from Zero | `01001920156C2000` | 1.5.8 | No |  |
 | The Legend of Heroes: Trails into Reverie | `01008CB0156BC000` | 1.0.4 | No |  |
 | The Legend of Heroes: Trails through Daybreak | `010040C01D248000` | 1.0.1 | No |  |
 | The Legend of Heroes: Trails through Daybreak II | `0100F6701FED4000` | 1.0.0 | No | <a href="https://github.com/tapionallanaire"><img src="https://img.shields.io/badge/tapionallanaire-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="tapionallanaire"></a> |
+| The Legend of Heroes: Trails to Azure | `0100FBE015910000` | 1.2.8 | No |  |
 | The Legend of Zelda: Breath of the Wild | `01007EF00011E000` | 1.6.0, 1.9.0 | Yes |  |
 | The Legend of Zelda: Echoes of Wisdom | `01008CF01BAAC000` | 1.1.0 | Yes |  |
 | The Legend of Zelda: Link's Awakening | `01006BB00C6F0000` | 1.1.0 | Yes |  |
@@ -2515,6 +2551,7 @@ This table has the 1100 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | The Sokoban | `01003B4015BE4000` | 1.0.0 | No |  |
 | The Stanley Parable: Ultra Deluxe | `010029300E5C4000` | 1.10 | No |  |
 | The Stretchers | `0100AA400A238000` | 1.0.0 | No |  |
+| The Talos Principle | `010092A00D43C000` | 1.0.2 | No |  |
 | The Walking Dead: The Complete First Season | `010029200B6AA000` | 1.0.1 | No |  |
 | The Walking Dead: The Final Season | `010060F00AA70000` | 1.0.3 | No |  |
 | The War of Genesis: Remnants of Gray | `0100276019E96000` | 1.0.0, 1.1.0 | No |  |
@@ -2530,6 +2567,7 @@ This table has the 1100 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Thronebreaker: The Witcher Tales | `0100E910103B4000` | 1.0.2 | No |  |
 | Ticket To Ride | `010081D01E246000` | 1.10.0 | No |  |
 | Tiebreak: Official Game of the ATP and WTA | `010008301AA96000` | 1.5.0 | No |  |
+| Timespinner | `0100DD300CF3A000` | 1.0.2 | No |  |
 | Tinykin | `0100A73016576000` | 1.1.1 | No |  |
 | Tomb Raider: Definitive Edition | `0100092021C80000` | 1.0.1, 1.0.4 | No |  |
 | Tomodachi Life: Living the Dream | `010051F0207B2000` | 1.0.4 | No | <a href="https://github.com/intermission88"><img src="https://img.shields.io/badge/intermission88-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="intermission88"></a><br><a href="https://github.com/davdxpx"><img src="https://img.shields.io/badge/davdxpx-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="davdxpx"></a> |
@@ -2561,6 +2599,7 @@ This table has the 1100 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Ultra Kaiju Monster Rancher | `01008E0019388000` | 1.0.1 | No |  |
 | ULTRA STREET FIGHTER II: The Final Challengers | `01007330027EE000` | 1.1.1 | No |  |
 | Umineko When They Cry Saku: Symphony of Catbox and Dreams | `01006A300BA2C000` | 1.0.3 | No |  |
+| Unavowed | `0100C18014DC0000` | 1.1.0 | No |  |
 | Uncharted Waters IV with Power-Up Kit HD Version | `0100F0E0136BE000` | 1.0.2 | No |  |
 | UNDER NIGHT IN-BIRTH Exe:Late[cl-r] | `010038C00EC34000` | 1.0.3 | No |  |
 | UNDER NIGHT IN-BIRTH II Sys:Celes | `0100BD401D18A000` | 1.42 | No |  |
@@ -2570,6 +2609,7 @@ This table has the 1100 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | UnMetal | `01008F4014A74000` | 1.2.0 | No |  |
 | Unpacking | `0100701015846000` | 2.01 | No |  |
 | Unravel Two | `0100E5D00CC0C000` | 1.0.1 | No |  |
+| Until Then | `010019C023004000` | 1.0.7, 1.0.9 | No |  |
 | Untitled Goose Game | `010082400BCC6000` | 458752 | No | <a href="https://github.com/Alliance-Sky"><img src="https://img.shields.io/badge/Alliance--Sky-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Alliance-Sky"></a> |
 | Urban Jungle | `0100304027592000` | 1.0.1 | No |  |
 | Urban Myth Dissolution Center | `0100B2401D2A8000` | 1.3.0 | No |  |

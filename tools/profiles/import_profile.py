@@ -59,11 +59,12 @@ SOURCES = {'kits': ('davdxpx/peanuts-kits', 'GPL-3.0-only', 'kits', 'dev'), 'nxn
            'nxhost': ('NamelessSaint8/nxhost', 'MIT', 'games', 'main'),
            'nxandroid': ('triasbrata/nxnative-android', 'MIT', 'dm/games', 'main'), 'suryaplay': ('xyraport/SuryaPlay', 'GPL-3.0-or-later', 'dm/games', 'main'),
            'nxfifa': ('Jeb0978/fifa22-nxnative', 'MIT', 'fifa-build-profile', 'main'), 'nxdw8': ('ZerrionGao/nxnative', 'MIT', 'Games/dw8/profile', 'main'),
+           'eastward': ('Itsneslab/Eastward-Custom-Android', 'GPL-3.0-or-later', 'dm/games', 'main'),
            'shellkit': ('delusional-png/shellkit', 'GPL-3.0-only', 'kits', 'main')}
 APPS = ('nx2android', 'nx2arm', 'nxhost')   # Android apps of their own, with an android.tsv a game
 MAC = {'nxnative': 'a Mac', 'nxstudio': 'a Mac', 'nxdw8': 'a Mac', 'nxfifa': 'an iPhone'}   # where the runs are of a source that has none on Android
 TOO = 'on Android too: '   # how `ran` starts when another app ran the same build on Android from a profile of its own
-OWN = {'nxandroid': 'nxnative-android', 'suryaplay': 'SuryaPlay', 'kits': 'Peanuts Native', 'peanuts': 'Peanuts Native', 'peanuts-dm': 'Peanuts Native', 'polar': 'Polar', 'switchu': 'SwitchUNative', 'shellkit': 'Peanuts Native', 'zn51': 'Peanuts Native', 'peanuts-mit': 'Peanuts Native'}   # where its authors run a source's profiles on Android
+OWN = {'eastward': 'Eastward Custom', 'nxandroid': 'nxnative-android', 'suryaplay': 'SuryaPlay', 'kits': 'Peanuts Native', 'peanuts': 'Peanuts Native', 'peanuts-dm': 'Peanuts Native', 'polar': 'Polar', 'switchu': 'SwitchUNative', 'shellkit': 'Peanuts Native', 'zn51': 'Peanuts Native', 'peanuts-mit': 'Peanuts Native'}   # where its authors run a source's profiles on Android
 TABLES = {'shader_map.tsv', 'shader_map.tsv.conflicts.tsv', 'shader_facts.tsv', 'shader_facts_manual.tsv', 'shader_pairs.tsv', 'shader_pairs_optional.tsv', 'pso_pairs.tsv',
           'pso_pairs_optional.tsv', 'pso_manifest.tsv', 'shader_files.tsv', 'shader_optional.tsv', 'bf_want.tsv', 'dual_want.tsv', 'geo_mesh.tsv', 'smoke.tsv', 'patches.tsv'}
 LEFT = {'kit.toml', 'NOTES.tsv', 'tests.toml', 'runtime.toml', 'shader_seen.tsv', 'readiness.tsv', 'gl_capture.tsv'}   # the kit's own packaging; nxnative's shader_seen.tsv and gl_capture.tsv are a Mac library's selections
@@ -76,6 +77,9 @@ KEYS_LEFT = {   # game.tsv keys of other projects this app can do without, and w
     'fps_max': 'the highest rate its own launcher offers',
     'fps_ceiling': 'the first choice of its own frame rate menu',
     'display_name': 'a name for its own launcher', 'name_ko': 'a name for its own launcher',
+    'app_repo': 'a page for its own launcher', 'app_icon': 'colours for its own launcher', 'app_name': 'a name for its own launcher',
+    'shader_glslc_capture': "its name for this app's `glslc_outputs`", 'touch_zlzr': 'two buttons on its own touch pad: this app draws them already',
+    **dict.fromkeys(('nvn_tex_base', 'nvn_tex_slots', 'nvn_samp_base', 'nvn_img_base', 'nvn_img_slots', 'nvn_ssbo_bases'), 'the places every game has here (`dm/gfx/nvn/dmsh_abi.h`)'),
     'sb_unbounded': 'speed alone, on its own graphics layer',
 }
 # keys whose author says the shader tables are a sample of the game's shaders, or were merged by rules this app does not have
@@ -86,7 +90,7 @@ FILES_LEFT = {   # files of other projects this app can do without, and why
     'fps_locks.tsv': "the author's frame rate change: the game keeps its own rate", 'vk_prewarm.bin': 'pipelines to build before the first picture: they are built when first drawn',
     'launcher_theme.json': "the colours of its author's own launcher", 'costumes.inc': "costumes of a mod, added by its author's own app",
     'runtime_android.c': "code of its author's own app: a mod's costumes and one switch for heavy scenes",
-    'vk_delta.tsv': None, 'pc_build.tsv': None, 'INPUT_ASSESSMENT.md': None, 'shader_answers.tsv': None, 'edges.tsv': None}   # None: the author's own bookkeeping, nothing to say
+    'dmsh_chain.h': None, 'vk_capture.tsv': None, 'vk_delta.tsv': None, 'pc_build.tsv': None, 'INPUT_ASSESSMENT.md': None, 'shader_answers.tsv': None, 'edges.tsv': None}   # None: the author's own bookkeeping, nothing to say
 ANDROID_LEFT = {   # android.tsv's switches of nx2android's own graphics and movie code, which is not ours, and what they are for there
     'DM_FPS_CHOICE': 'a frame rate choice in its menu', 'DM_FRAME_RATE_MENU': 'a frame rate choice in its menu', 'DM_VK_GPL_PREP_MAX': 'how many pipelines it prepares ahead',
     'DM_VK_INVAL_KEEP': 'speed of its memory copies', 'DM_VK_X_FENCES': 'speed of its waits', 'DM_VK_ASYNC_PIPE': 'its pipelines built aside', 'DM_VK_DEFER_CLEAR': 'speed of its clears',
@@ -122,6 +126,9 @@ def kind(r): return r['source'].partition('#')[0].partition('@')[0]
 
 
 def bare(r): return kind(r) in ('nxnative', 'nxandroid') or any(k == 'shader_map.tsv' for _, k, _ in changes(r['id'], 'left'))   # no shader tables come along
+
+
+def vulkan(r): return 'guest Vulkan' in r['engine']   # the game brings its own SPIR-V: no tables and no split
 
 
 def forked(r): return r['source'].partition('@')[2]   # the fork's owner, or ''
@@ -200,7 +207,7 @@ def game_tsv(r, text, commit, said=()):
     repo, licence = origin(r)[:2]
     lines, unity = text.rstrip('\n').split('\n'), 'Unity' in r['engine']
     head = [f"# 3DECKER-NX: profile of {repo} {commit} ({r['authors']}, {licence}). Not run in this app yet."]
-    if bare(r) and not opengl(r): head[0] += " No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables)."
+    if bare(r) and not opengl(r) and not vulkan(r): head[0] += " No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables)."
     alias = (unity or 'Next Level Games' in r['engine']) and kind(r) in ('nxnative', 'nxandroid') and int(value(text, 'sys_resource') or '0', 16) and value(text, 'mem_alias') == '0x118000000' and value(text, 'mem_reserve') == '0x140000000'
     out = []
     wide = {l.split('\t')[2] for l in lines if l.startswith('aspect_plan\t')} - ASPECT   # the rows work together: all or none
@@ -272,7 +279,7 @@ def note(r, text, commit):
     out.append(f"> - Only {'the base game' if v == 'v0' else 'the update'} {shown}{'' if shown == v else f' (`{v}`)'} is accepted{', with no update' if v == 'v0' and r['switch'] == '1' else ''}.")
     if kind(r) == 'shellkit': out[-1] = f"> - These versions are accepted: {', '.join(f'{b} (`{a}`)' for a, b in builds(text))}."
     if 'OpenGL' in r['engine']: out.append("> - It draws with OpenGL ES: the phone's own OpenGL driver runs it whatever Vulkan driver is chosen, and it has no save states yet.")
-    if not opengl(r) and (bare(r) or not (folder(r) / 'shader_map.tsv').is_file() and 'left out: with the author' in text): out.append("> - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.")
+    if not opengl(r) and not vulkan(r) and (bare(r) or not (folder(r) / 'shader_map.tsv').is_file() and 'left out: with the author' in text): out.append("> - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.")
     if '# 3DECKER-NX: fps_target left out: nxnative' in text: out.append("> - `fps_target` is left out: nxnative's rule for it is not in this app, so the game keeps its own frame rate.")
     if '# 3DECKER-NX: 1 GiB more' in text: out.append('> - The alias region is 5.375 GiB here instead of 4.375 (`game.tsv` says why). It is address space, not memory.')
     out += [f'> - {m[1][0].upper() + m[1][1:]}.' for m in re.finditer(r'^# 3DECKER-NX: (`[^`]+` left out: .*)$', text, re.M)]
@@ -422,7 +429,7 @@ def lists(which):
             edit('android/app/gradle.properties', lambda t: add_games(t, i))
             notes = REPO / f'peanuts/kits/games/{i}.tsv'
             if not notes.exists(): notes.write_bytes(f"# kit notes\tformat 1\nversion\t1.0.0\t{r['date']}\t0.2.2.1\nnew\tBuilds version {shown}.\n".encode())
-            edit('dm/games/README.md', lambda t: table_row(t, i, f"| [{name}]({i}/README.md) | `{i}` | {shown} | {r['sdk']} | {r['engine']}; profile from {repo.split('/')[1]}, untested here | {'OpenGL ES' if opengl(r) else 'NVN'} |", '| Game | Title ID'))
+            edit('dm/games/README.md', lambda t: table_row(t, i, f"| [{name}]({i}/README.md) | `{i}` | {shown} | {r['sdk']} | {r['engine']}; profile from {repo.split('/')[1]}, untested here | {'OpenGL ES' if opengl(r) else 'Vulkan' if 'guest Vulkan' in r['engine'] else 'NVN'} |", '| Game | Title ID'))
         else:
             edit('s2/android/app/gradle.properties', lambda t: add_games(t, i))
             edit('s2/dm/games/README.md', lambda t: table_row(t, i, f"| [{name}]({i}/README.md) | `{i}` | {shown} (Switch 2; from {repo.split('/')[1]}, untested here) | {r['sdk']} (Ounce) | {r['engine']} | NVN2 |", '| Game | Title ID'))

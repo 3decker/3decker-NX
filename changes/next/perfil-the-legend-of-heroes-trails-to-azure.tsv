@@ -1,0 +1,9 @@
+games	0100FBE015910000
+kind	nuevo
+status	en prueba
+tier	todas
+reports	2497
+es	Ya se puede preparar desde la app, con la actualización 1.2.8. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Su autor lo jugó con el controlador Turnip.
+pt	Já pode ser preparado pelo app, com a atualização 1.2.8. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». O autor jogou com o driver Turnip.
+en	It can now be prepared in the app, with update 1.2.8. We have not tested it on a phone yet: tell us how it goes with «Report this game». Its author played it with the Turnip driver.
+source	davdxpx/peanuts-kits a4b58d91 (GPL-3.0-only)
