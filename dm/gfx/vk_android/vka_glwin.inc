@@ -84,7 +84,7 @@ GLW(eglCreateContext, EGLContext, EGLDisplay d, EGLConfig cfg, EGLContext share,
     for (int i = 0; attr && attr[i] != EGL_NONE; i += 2) { if (attr[i] == VKG_CONTEXT_MAJOR_VERSION) maj = attr[i + 1]; if (attr[i] == VKG_CONTEXT_MINOR_VERSION) min = attr[i + 1]; }
     EGLContext c = h_eglCreateContext(d, cfg, share, attr);
     GLOG("eglCreateContext: the game asked %s %d.%d (-1: not named)%s", g_desktop_api ? "OpenGL" : "OpenGL ES", maj, min, c == EGL_NO_CONTEXT ? ": refused" : "");
-    int tma, tmi; if (c != EGL_NO_CONTEXT && g_desktop_api && vkg_desktop_text(maj, min, &tma, &tmi)) { g_desk_major = tma; g_desk_minor = tmi; }
+    int tma, tmi; if (c != EGL_NO_CONTEXT && g_desktop_api && (maj >= 4 || gl_low_es3()) && vkg_desktop_text(maj, min, &tma, &tmi)) { g_desk_major = tma; g_desk_minor = tmi; }
     return c;
 }
 GLW(eglDestroyContext, EGLBoolean, EGLDisplay d, EGLContext c) {

@@ -2,7 +2,7 @@
 
 > **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
 
-> **3decker-NX, 2.1.4:** it closed at the start on a phone (report 5243): it asks OpenGL 2.1, which the phone's OpenGL ES refuses. It gets OpenGL ES 3 now ([rendering.md](../../../peanuts-docs/reference/rendering.md#games-that-draw-with-opengl-on-android)). Not run on a phone since.
+> **3decker-NX, 2.1.4:** it closed at the start on a phone (report 5243): it asks OpenGL 2.1, which the phone's OpenGL ES refuses. It gets OpenGL ES 3 now ([rendering.md](../../../peanuts-docs/reference/rendering.md#games-that-draw-with-opengl-on-android)). Not run on a phone since; `DM_GL_LOW_ES3=0` goes back to the old request, to compare.
 
 Switch base version 1.0 (`v0`), SDK 7.3.2. Mega Crit's libGDX game runs on MonoGame.Switch, compiled ahead of time by BRUTE. It uses NVIDIA's desktop OpenGL through EGL. The host answers EGL on Metal and loads `main` and `sdk`.
 

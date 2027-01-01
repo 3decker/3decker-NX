@@ -5,7 +5,7 @@
 > - Only the update 1.0.1 (`v65536`) is accepted.
 > - It draws with OpenGL ES: the phone's own OpenGL driver runs it whatever Vulkan driver is chosen, and it has no save states yet.
 
-> **3decker-NX, 2.1.4:** it closed at the start on a phone (report 7223): it names no OpenGL version, and the system gave it OpenGL ES 1.1, without shader calls. It gets OpenGL ES 3 now ([rendering.md](../../../peanuts-docs/reference/rendering.md#games-that-draw-with-opengl-on-android)). Not run on a phone since.
+> **3decker-NX, 2.1.4:** it closed at the start on a phone (report 7223): it names no OpenGL version, and the system gave it OpenGL ES 1.1, without shader calls. It gets OpenGL ES 3 now ([rendering.md](../../../peanuts-docs/reference/rendering.md#games-that-draw-with-opengl-on-android)). Not run on a phone since; `DM_GL_LOW_ES3=0` goes back to the old request, to compare.
 
 > **3DECKER-NX, 2026-12-28:** the adjustable clocks of the SDK are answered in `dm/host/hle_time.c` now, for every game: in this SDK their own code asks a time service object that is null here (seen by nxnative on the Korean 1.0.0). Not run on a phone here yet.
 
