@@ -38,3 +38,6 @@ address_space	39
 # the engine's global shader cache, the engine's own materials and the game's
 shader_groups	GlobalShaderCache=global #Engine/=engine #Holiday/=game
 shader_note	DRAGON QUEST X Rise of the Five Tribes Offline shaders
+# 3DECKER-NX: the Version 2 add-on (index 1) keeps its shaders in a container whose pak names none; packs made with it before 2.1.7 lack them and are offered the update (README.md, Shaders)
+ue_addon_containers	1
+remake_before	2.1.7+1

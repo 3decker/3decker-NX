@@ -78,6 +78,10 @@ class AddonContainers(unittest.TestCase):
         container((self.root / ADDON).with_suffix('.utoc'), [b'bulk data'], kind=3)
         with mock.patch.object(ss, 'GAME', self.game('1')): self.assertEqual(ss.ue_legacy_jobs(self.files('aoc')), ([], set()))
 
+    def test_the_profile(self):
+        text = (REPO / f'dm/games/{DQX}/game.tsv').read_text(encoding='utf-8')
+        self.assertIn('\nue_addon_containers\t1\n', text); self.assertIn('\nremake_before\t2.1.7+1\n', text)
+
 
 if __name__ == '__main__':
     unittest.main()

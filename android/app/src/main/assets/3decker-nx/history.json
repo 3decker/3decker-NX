@@ -5861,6 +5861,24 @@
    ]
   },
   {
+   "id": "2.1.6-dragon-quest-x-version-2",
+   "version": "2.1.6",
+   "date": "-",
+   "games": [
+    "0100E2E0152E4000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si tienes el contenido adicional de la Versión 2, al preparar el juego la app ahora también lee los shaders de ese contenido, que antes se quedaban fuera. Sin ellos podía faltar algo en la imagen. Preparar tardará más. Sin ese contenido no cambia nada. No lo hemos probado en un teléfono ni con archivos reales de este juego. Si ya lo tienes preparado con la Versión 2, puedes seguir jugando igual o aceptar la actualización que ofrece su portada.",
+    "pt": "Se você tem o conteúdo adicional da Versão 2, ao preparar o jogo o app agora também lê os shaders desse conteúdo, que antes ficavam de fora. Sem eles podia faltar algo na imagem. Preparar vai demorar mais. Sem esse conteúdo nada muda. Não testamos em um celular nem com arquivos reais deste jogo. Se ele já está preparado com a Versão 2, você pode continuar jogando assim ou aceitar a atualização que a capa oferece.",
+    "en": "If you have the Version 2 add-on, the app now also reads that add-on's shaders when it prepares the game. They were left out before, so something could be missing from the picture. Preparing takes longer. Without the add-on nothing changes. We have not tested this on a phone, nor with real files of this game. If you already have it prepared with Version 2, you can go on playing as it is or accept the update its cover offers."
+   }
+  },
+  {
    "id": "2.1.6-doom-eternal-rayas",
    "version": "2.1.6",
    "date": "-",
