@@ -1,0 +1,38 @@
+# 3DECKER-NX: Wreckfest (Japanese release): the profile of 0100DC0012E48000 with this edition's title ID (same program as the edition we support; not tried). tools/profiles/editions.py writes it
+# What is said below of runs and measures is of that edition.
+# Wreckfest 1.0.2 (v131072), Bugbear's ROMU engine, Wwise, Nintendo SDK 12.3.9, NVN.
+# 3DECKER-NX: profile of seedds/nxnative b69bc8a6 (seedds, MIT).  No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables).
+
+title_id	0100908017CC8000
+program_id	0100908017CC8000
+
+name	Wreckfest (Japanese release)
+ipa	WreckfestJapaneserelease017CC8000.ipa
+app_category	public.app-category.games
+
+build	v131072	1.0.2	main=7bcd694b69c98104422bc3950d502248	sdk=e8cdceb1e77a8465fe20f21928e8d296
+package	v131072
+shader_versions	v131072
+
+modules	main sdk
+romfs_marker	data/art/levels/urban/urban04_1/urban04_base.scne
+zip_store	.bnk:.shsg:.wem
+
+# The NPDM declares 0 MB of system resource (IsVirtualAddressMemoryEnabled is false).
+# main requests a 2.96 GiB heap in the 3.00 GiB heap region.
+mem_reserve	0xf0000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x0
+
+# Match the game's nvnDeviceSetDepthMode(near = 0) call during offline pipeline preparation.
+depth_mode	zero
+
+# 60 fps (30 on the Switch): the game sets present interval 2 and advances simulation by real elapsed time
+# (the 3-minute arena timer ticks 10.0 s per 600 frames at 60 fps, matching 300 frames at 30 fps).
+fps_target	60
+present_interval	display
+
+shader_groups	/data/=data
+shader_note	Wreckfest shaders

@@ -37,6 +37,7 @@ id	console	name	versions	status	why	added
 0100BE6017C7A000	Switch 1	Akai Katana Shin	1.0.1	untested	readme	2.1.1
 0100623017A58000	Switch 1	Alan Wake Remastered	1.0.1	untested	readme	1.5.3
 01007FB013B10000	Switch 1	Alba	1.2.3 1.0.1	untested	readme	1.8.5
+0100A7A01538C000	Switch 1	Alba (Japanese release)	1.0.1	untested	readme	2.1.5
 010075D00E8BA000	Switch 1	Alien: Isolation	1.1	untested	readme	1.5.2
 010036C01F8D8000	Switch 1	Angel at Dusk	2.08	untested	readme	2.1.1
 01006F8002326000	Switch 1	Animal Crossing: New Horizons	3.0.3	profile		1.4.0-
@@ -115,6 +116,7 @@ id	console	name	versions	status	why	added
 0100AD10102B2000	Switch 1	BioShock Remastered	1.0.2 1.0.3	untested	readme	1.9.1
 010053B0117F8000	Switch 1	Biped	1.1.0	untested	readme	1.9.4
 010067E01198A000	Switch 1	Biped	2.0.0	untested	readme	1.9.1
+0100ABA011FC0000	Switch 1	Biped (Chinese release)	1.1.0	untested	readme	2.1.5
 01004240237F6000	Switch 1	Biped 2	2.0.1	untested	readme	1.9.1
 010039501405E000	Switch 1	Blanc	1.1.2	untested	readme	1.9.1
 0100698009C6E000	Switch 1	Blasphemous	1.0.8	untested	readme	1.7.1
@@ -158,6 +160,7 @@ id	console	name	versions	status	why	added
 0100B6F01DAF6000	Switch 1	Cardfight!! Vanguard Dear Days 2	1.7.2	untested	readme	1.7.2
 0100B1600E9AE000	Switch 1	CARRION	1.0.12	untested	readme	2.1.3
 01008D1001512000	Switch 1	Cars 3: Driven to Win	1.0.0	untested	readme	1.9.3
+0100744001588000	Switch 1	Cars 3: Driven to Win (another edition)	1.0.0	untested	readme	2.1.5
 0100FA501AF90000	Switch 1	Castlevania Dominus Collection	1.3.1	untested	readme	1.8.5
 0100BA4026E94000	Switch 1	Castlevania: Belmont's Curse	1.1.0 1.1.4	profile		1.4.0-
 010088501B8F2000	Switch 1	Cat Quest III	1.4.7	untested	readme	1.8.2
@@ -168,6 +171,7 @@ id	console	name	versions	status	why	added
 0100543019CB0000	Switch 1	Chants Of Sennaar	1.0.3	untested	readme	2.1.1
 0100DEC01622A000	Switch 1	Chicory: A Colorful Tale	1.0.4	untested	readme	1.9.3
 01006C70146A2001	Switch 1	Child of Light Ultimate Edition	1.0	untested	readme	1.9.4
+01007D000AD8A000	Switch 1	Child of Light Ultimate Edition (sold on its own)	1.0	untested	readme	2.1.5
 01006C70146A2000	Switch 1	Child of Light Ultimate Edition + Valiant Hearts: The Great War	1.0	untested	readme	1.9.4
 0100AC20128AC001	Switch 1	CHRONO CROSS	1.0.3	untested	readme	1.9.4
 0100AC20128AC000	Switch 1	CHRONO CROSS: THE RADICAL DREAMERS EDITION	1.0.3	untested	readme	1.9.4
@@ -193,7 +197,9 @@ id	console	name	versions	status	why	added
 01003D90058FC000	Switch 1	CrossCode	1.0.19	untested	readme	2.0.4
 0100B41013C82000	Switch 1	Cruis'n Blast	1.07	untested	readme	1.9.1
 01001AD01ABE8000	Switch 1	CRYMACHINA	1.2.0	untested	readme	2.1.1
+010055B01AA08000	Switch 1	CRYMACHINA (NIS America release)	v196608	untested	readme	2.1.5
 0100CEA007D08000	Switch 1	Crypt of the NecroDancer	v720896	untested	readme	2.1.4
+01000E10094D0000	Switch 1	Crypt of the NecroDancer (Japanese release)	v393216	untested	readme	2.1.5
 0100582010AE0000	Switch 1	Crysis 2 Remastered	1.3.0	untested	readme	1.9.4
 0100CD3010AE2000	Switch 1	Crysis 3 Remastered	1.3.0	untested	readme	1.9.4
 0100E66010ADE000	Switch 1	Crysis Remastered	1.8.0	untested	readme	1.9.4
@@ -206,6 +212,7 @@ id	console	name	versions	status	why	added
 010033500E0DC000	Switch 1	Curious Expedition 2	3.3.2	untested	readme	1.9.1
 010063100B2C2000	Switch 1	Cytus α	1.0.6	experimental	bring-up	1.4.5
 0100B6400CA56000	Switch 1	DAEMON X MACHINA	1.4.2	untested	readme	1.8.3
+0100CB8005B26000	Switch 1	DAEMON X MACHINA (Japanese and Asian release)	1.4.2	untested	readme	2.1.5
 010083A014174000	Switch 1	Danganronpa 2: Goodbye Despair Anniversary Edition	1.0.1	untested	readme	2.0.4
 01000D20140F0000	Switch 1	Danganronpa 2: Goodbye Despair Anniversary Edition (Asian release)	1.0.1	untested	readme	1.9.1
 0100DF3014170000	Switch 1	Danganronpa S: Ultimate Summer Camp	1.0.3	untested	readme	2.0.4
@@ -213,6 +220,7 @@ id	console	name	versions	status	why	added
 010063F014176000	Switch 1	Danganronpa V3: Killing Harmony Anniversary Edition	1.0.2	untested	readme	2.0.4
 010083A016192000	Switch 1	Danganronpa V3: Killing Harmony Anniversary Edition	1.0.2	untested	readme	1.9.2
 01001AB0140F2000	Switch 1	Danganronpa V3: Killing Harmony Anniversary Edition (Asian release)	1.0.2	untested	readme	1.9.1
+01000F5014620000	Switch 1	Danganronpa V3: Killing Harmony Anniversary Edition (Chinese release)	1.0.2	untested	readme	2.1.5
 0100812014172000	Switch 1	Danganronpa: Trigger Happy Havoc Anniversary Edition	1.0.1	untested	readme	2.0.4
 0100BF70140EE000	Switch 1	Danganronpa: Trigger Happy Havoc Anniversary Edition (Asian release)	1.0.1	untested	readme	1.9.1
 010029A0250DE000	Switch 1	Dark Auction	1.0.7	untested	readme	1.9.1
@@ -233,13 +241,18 @@ id	console	name	versions	status	why	added
 01009120119B4000	Switch 1	Deathsmiles I・II	1.0.5	untested	readme	1.9.3
 01003EC027CC8000	Switch 1	Deep Rock Galactic: Survivor	1.0.3	untested	readme	1.8.5
 0100309016E7A000	Switch 1	Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles	1.53	untested	readme	1.7.2
+0100285016010000	Switch 1	Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles (Japanese release)	1.53	untested	readme	2.1.5
+01004B2016E7C000	Switch 1	Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles (Korean release)	1.53	untested	readme	2.1.5
 0100AD80208A8000	Switch 1	Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles 2	1.80 2.01	profile		1.4.0-
+01001080208AA000	Switch 1	Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles 2 (Korean release)	1.80	untested	readme	2.1.5
 0100B8E026374000	Switch 1	DEMONS' NIGHT FEVER	1.0.0	untested	readme	1.9.4
 0100C9100FAE2000	Switch 1	Depixtion	1.5	untested	readme	1.7.1
+0100FF1011870000	Switch 1	Depixtion (another edition)	1.5	untested	readme	2.1.5
 01009E701356A000	Switch 1	Destroy All Humans!	1.0.0 1.0.1	untested	readme	1.5.2
 01007B600D5BC000	Switch 1	Devil May Cry 3 Special Edition	1.0.0 1.0.1	tested	history	1.4.0-
 0100726014352000	Switch 1	Diablo II: Resurrected	1.0.34.0	untested	readme	1.5.3
 01001B300B9BE000	Switch 1	Diablo III: Eternal Collection	2.7.7.92380	profile		1.4.0-
+010032F00C04A000	Switch 1	Diablo III: Eternal Collection (Japanese release)	v1310720	untested	readme	2.1.5
 01000C0029156000	Switch 1	Dicevaders	1.0.1	untested	readme	1.9.1
 010014E00DB56000	Switch 1	Digimon Story Cyber Sleuth: Complete Edition	1.0.3	untested	readme	1.9.3
 010062E01FE0C000	Switch 1	Digimon Story Time Stranger	1.2.2	profile		1.4.0-
@@ -264,6 +277,7 @@ id	console	name	versions	status	why	added
 01009B50139A8000	Switch 1	Doraemon Story of Seasons - Friends of the Great Kingdom	1.3.0	profile		1.4.0-
 0100C0E00F0AC000	Switch 1	Double Dragon & Kunio-kun: Retro Brawler Bundle	1.0.0	untested	readme	2.0.4
 01005D001AE48000	Switch 1	Double Dragon Gaiden: Rise of the Dragons	1.0.15	untested	readme	1.8.5
+010010401BC1A000	Switch 1	Double Dragon Gaiden: Rise of the Dragons (Asian release)	v458752	untested	readme	2.1.5
 01006AE02236C000	Switch 1	Double Dragon Revive	1.0.0 v65536	profile		1.4.0-
 010093D00C726000	Switch 1	Downwell	1.0.2	untested	readme	1.9.3
 010062200D392000	Switch 1	Dr Kawashima's Brain Training for Nintendo Switch (Korea)	1.0.0	untested	readme	1.9.4
@@ -317,6 +331,8 @@ id	console	name	versions	status	why	added
 010053E002EA2000	Switch 1	Fate/EXTELLA	1.0.0	untested	readme	1.9.3
 010070E022546000	Switch 1	Fate/hollow ataraxia REMASTERED	v131072	untested	readme	1.5.3
 01003AE01AA76000	Switch 1	Fate/Samurai Remnant	1.3.2	untested	readme	1.7.1
+0100B0701AA78000	Switch 1	Fate/Samurai Remnant (Asian release)	1.3.2	untested	readme	2.1.5
+01000DA017CF0000	Switch 1	Fate/Samurai Remnant (Japanese release)	1.3.2	untested	readme	2.1.5
 010023301E41C000	Switch 1	Fate/stay night REMASTERED	1.4.1	untested	readme	1.5.3
 0100D2600736A000	Switch 1	Fe	1.0.0	untested	readme	1.8.5
 01008D900B984000	Switch 1	FEZ	1.0.2	untested	readme	1.7.4
@@ -370,6 +386,7 @@ id	console	name	versions	status	why	added
 0100182014022000	Switch 1	Grand Theft Auto: Vice City – The Definitive Edition	1.0.8	untested	readme	1.7.1
 0100E0600BBC8002	Switch 1	GRANDIA II HD Remaster	1.01.19	untested	readme	1.9.4
 0100B6800B5C8000	Switch 1	Graveyard Keeper	1.0.0.4633	untested	readme	1.7.1
+010033900F308000	Switch 1	Graveyard Keeper (another edition)	v196608	untested	readme	2.1.5
 0100005027A18000	Switch 1	Graveyard Keeper 2	1.0.4 1.0.5	untested	readme	1.7.1
 0100D700189C0000	Switch 1	Graze Counter GM	1.0.2	untested	readme	2.1.1
 0100453012FEA000	Switch 1	Green Hell	1.0	untested	readme	1.8.5
@@ -392,6 +409,8 @@ id	console	name	versions	status	why	added
 0100521017B2A000	Switch 1	HARVESTELLA	1.0.2	untested	readme	1.7.1
 0100B4101459A000	Switch 1	Hatsune Miku Logic Paint S	1.2.3	untested	readme	1.7.1
 01001CC00FA1A000	Switch 1	Hatsune Miku: Project DIVA Mega Mix	1.0.6	untested	readme	2.0.4
+0100F3100DA46000	Switch 1	Hatsune Miku: Project DIVA MEGA39's (Japanese and Asian release)	v589824	untested	readme	2.1.5
+0100BE300FF62000	Switch 1	Hatsune Miku: Project DIVA MEGA39's (Korean release)	v589824	untested	readme	2.1.5
 0100BB801B79C000	Switch 1	Hauntii	1.0.1	untested	readme	1.9.3
 0100E2600DBAA000	Switch 1	Haven	v0	untested	readme	1.9.1
 01000CA019236000	Switch 1	Hazelnut Hex	1.1.0	untested	readme	2.1.1
@@ -420,6 +439,7 @@ id	console	name	versions	status	why	added
 0100BC60099FE000	Switch 1	Iconoclasts	v65536	profile		1.4.0-
 01009F20086A0000	Switch 1	Ikaruga	1.0.2	untested	readme	2.0.4
 01004A600EC0A000	Switch 1	Immortals Fenyx Rising	1.3.4	experimental	bring-up	1.5.3
+01006E60131B6000	Switch 1	Immortals Fenyx Rising (Asian release)	v720896	untested	readme	2.1.5
 0100B36008F90000	Switch 1	INAZUMA ELEVEN: Victory Road	7.0.0 7.3.0	profile		1.4.0-
 0100DFD026430000	Switch 1	inKONBINI: One Store, Many Stories	1.0.203.0	untested	readme	1.9.3
 010027F017B12000	Switch 1	Inscryption	1.41.2	profile		1.4.0-
@@ -434,10 +454,13 @@ id	console	name	versions	status	why	added
 010036D01937E000	Switch 1	Jack Jeanne	1.0.2	untested	readme	1.9.1
 0100ECB027316000	Switch 1	Japanese Rural Life Adventure	1.2.0	profile		1.7.1
 010017A0128C4000	Switch 1	JoJo's Bizarre Adventure: All-Star Battle R	2.3.3	untested	readme	1.9.4
+010098A0128C6000	Switch 1	JoJo's Bizarre Adventure: All-Star Battle R (Asian release)	v1114112	untested	readme	2.1.5
+01008120128C2000	Switch 1	JoJo's Bizarre Adventure: All-Star Battle R (Japanese release)	2.3.3	untested	readme	2.1.5
 0100183010F12000	Switch 1	JUMP FORCE - Deluxe Edition	1.08	untested	readme	1.8.3
 0100C9302832C000	Switch 1	K-Pop Rising - Dream to Shine	1.0.6962	profile		1.4.0-
 0100BDC00A664000	Switch 1	KAMEN RIDER CLIMAX SCRAMBLE	1.2.0	untested	readme	2.1.4
 0100956016464000	Switch 1	Kao the Kangaroo	1.3 1.5	untested	readme	1.9.4
+010077C01769C000	Switch 1	Kao the Kangaroo (Japanese release)	v131072 v262144	untested	readme	2.1.5
 0100D7000C2C6000	Switch 1	Katamari Damacy REROLL	1.2	profile		1.4.0-
 010029600D56A000	Switch 1	Katana ZERO	1.0.5	untested	readme	1.9.3
 01004B100BDA2000	Switch 1	KEMONO FRIENDS PICROSS	1.0.0	untested	readme	1.7.1
@@ -482,6 +505,7 @@ id	console	name	versions	status	why	added
 0100DC301186A000	Switch 1	Life is Strange Remastered	1.0.0 1.0.1	untested	readme	1.5.2
 010008501186E000	Switch 1	Life is Strange: Before the Storm Remastered	1.0	untested	readme	1.8.5
 0100B2301F4A8000	Switch 1	Life is Strange: Double Exposure	1.0.3	untested	readme	2.0.4
+0100DF301FA3C000	Switch 1	Life is Strange: Double Exposure (Asian release)	1.0.3	untested	readme	2.1.5
 0100500012AB4000	Switch 1	Life is Strange: True Colors	1.0.4	untested	readme	2.1.3
 01003CA01952E000	Switch 1	Like Dreamer	1.0.0	untested	readme	2.1.1
 01009C8009026000	Switch 1	LIMBO	1.0.3	untested	readme	1.9.3
@@ -589,11 +613,15 @@ id	console	name	versions	status	why	added
 01005EB0269DE000	Switch 1	My Little Puppy	v0	untested	readme	1.9.1
 010019801C616000	Switch 1	My Nonogram Waifu: Forbidden Love	1.0	untested	readme	1.7.1
 0100B63016916000	Switch 1	My Time at Sandrock	1.4.2.0	profile		1.4.0-
+0100F5101C890000	Switch 1	My Time at Sandrock (Asian release)	v720896	untested	readme	2.1.5
 010040601FFDE000	Switch 1	MySims	v327680 1.0.0	untested	readme	1.9.1
 010002F001220000	Switch 1	NAMCO MUSEUM	1.0.2	untested	readme	1.9.3
 010084E010E18000	Switch 1	NAMCO MUSEUM ARCHIVES Vol 1	1.0.3	untested	readme	1.9.1
 0100BCE010E1A000	Switch 1	NAMCO MUSEUM ARCHIVES Vol 2	1.0.0	untested	readme	1.9.1
 01003F800CF5C000	Switch 1	NARUTO SHIPPUDEN: ULTIMATE NINJA STORM 4 ROAD TO BORUTO	1.1.0	untested	readme	1.9.3
+010084D00CF5E000	Switch 1	NARUTO SHIPPUDEN: ULTIMATE NINJA STORM 4 ROAD TO BORUTO (American release)	v131072	untested	readme	2.1.5
+010020100CF62000	Switch 1	NARUTO SHIPPUDEN: ULTIMATE NINJA STORM 4 ROAD TO BORUTO (Asian release)	1.1.0	untested	readme	2.1.5
+01006CF00CF60000	Switch 1	NARUTO SHIPPUDEN: ULTIMATE NINJA STORM 4 ROAD TO BORUTO (European release)	v196608	untested	readme	2.1.5
 0100EC800800C000	Switch 1	NARUTO SHIPPUDEN: Ultimate Ninja STORM TRILOGY	1.0.0	untested	readme	1.9.4
 01006BB00800A000	Switch 1	NARUTO SHIPPUDEN™: Ultimate Ninja® STORM 3 Full Burst	1.0.1	untested	readme	1.9.4
 01005A20190A6000	Switch 1	NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS	1.70 1.7.1	profile		1.4.0-
@@ -658,6 +686,7 @@ id	console	name	versions	status	why	added
 0100F28011892000	Switch 1	Overcooked! All You Can Eat	1.0.12	experimental	bring-up	1.4.5
 01009B900401E000	Switch 1	Overcooked! Special Edition	1.1.1	untested	readme	1.7.3
 0100C2801CFB8000	Switch 1	PAC-MAN WORLD 2 Re-PAC	1.0.0 1.0.4	untested	readme	2.1.3
+010065A01CFB6000	Switch 1	PAC-MAN WORLD 2 Re-PAC (Japanese release)	1.0.4	untested	readme	2.1.5
 0100A3900C3E2000	Switch 1	Paper Mario: The Origami King	1.0.1	profile		1.7.1
 0100ECD018EBE000	Switch 1	Paper Mario: The Thousand-Year Door	1.0.1	tested	team	1.4.0-
 0100FA801DB0A000	Switch 1	PARANORMASIGHT: The Mermaid's Curse	1.1.1	untested	readme	2.0.4
@@ -673,10 +702,12 @@ id	console	name	versions	status	why	added
 010062B01525C000	Switch 1	Persona 4 Golden	1.0.2	profile		1.4.0-
 01005CA01580E000	Switch 1	Persona 5 Royal	1.0.2	profile		1.4.0-
 01004B10157F2000	Switch 1	Persona 5 Royal (Asia)	1.0.2	profile		1.7.1
+0100B880154FC000	Switch 1	Persona 5 Royal (Japanese release)	v131072	untested	readme	2.1.5
 0100801011C3E000	Switch 1	Persona 5 Strikers	1.0.0	untested	readme	1.5.3
 010087701B092000	Switch 1	Persona 5 Tactica	1.1.0	experimental	bring-up	1.4.5
 0100CB000A142000	Switch 1	Phoenix Wright: Ace Attorney Trilogy	1.1.0	untested	readme	1.7.1
 01005E100A4F0000	Switch 1	Phoenotopia: Awakening	1.3.3	untested	readme	1.9.3
+01006EB012FEC000	Switch 1	Phoenotopia: Awakening (another edition)	v393216	untested	readme	2.1.5
 01005F900416E000	Switch 1	Pic-a-Pix Deluxe	1.20	untested	readme	1.7.1
 010065500C980000	Switch 1	Pic-a-Pix Pieces	1.01	untested	readme	1.7.1
 010061501E5C4000	Switch 1	Picross -LogiartGrimoire-	1.1.0	untested	readme	1.7.1
@@ -704,6 +735,7 @@ id	console	name	versions	status	why	added
 0100A1A00C5D8000	Switch 1	Picture Painting Puzzle 1000!	1.0.2	untested	readme	1.7.1
 010029600CD44000	Switch 1	Piczle Colors	1.1.0	untested	readme	1.7.1
 01000EE010B40000	Switch 1	Piczle Cross Adventure	1.0.1	untested	readme	1.7.1
+01004E301138E000	Switch 1	Piczle Cross Adventure (Japanese release)	v131072	untested	readme	2.1.5
 0100147020984000	Switch 1	Piczle Cross: Rune Factory	1.04	untested	readme	1.7.1
 01003F201C5BA000	Switch 1	Piczle Cross: Story of Seasons	1.021	untested	readme	1.7.1
 01008B1019442000	Switch 1	Piczle Lines 2: Into The Puzzleverse	1.03	untested	readme	1.7.1
@@ -764,6 +796,8 @@ id	console	name	versions	status	why	added
 01007820196A6000	Switch 1	Red Dead Redemption	1.0.7	profile		1.4.0-
 01007A800D520000	Switch 1	Refunct	11.1	untested	readme	1.7.1
 0100FBD00F5F6000	Switch 1	Remothered: Broken Porcelain	v589824	untested	readme	2.1.1
+01000E10133B2000	Switch 1	Remothered: Broken Porcelain (Asian release)	v196608	untested	readme	2.1.5
+01000DF01234A000	Switch 1	Remothered: Broken Porcelain (Japanese release)	v262144	untested	readme	2.1.5
 010050F00BC1A000	Switch 1	Resident Evil	1.0.0	untested	readme	1.5.3
 010097000BC10000	Switch 1	Resident Evil 0 HD Remaster	1.0.0	untested	readme	1.5.2
 010099A00BC1E000	Switch 1	Resident Evil 4	v131072	profile		1.4.0-
@@ -802,9 +836,14 @@ id	console	name	versions	status	why	added
 010051D00E3A4000	Switch 1	Rune Factory 4 Special	1.0.1	untested	readme	1.8.5
 01002F7013224000	Switch 1	Rune Factory 5	1.0.2	untested	readme	1.7.1
 01003AF0200B0000	Switch 1	Rune Factory: Guardians of Azuma	1.1.4	untested	readme	1.7.1
+010022A02008C000	Switch 1	Rune Factory: Guardians of Azuma (another edition)	1.1.4	untested	readme	2.1.5
+0100CFB01CDCE000	Switch 1	Rune Factory: Guardians of Azuma (Japanese release)	1.1.4	untested	readme	2.1.5
 0100EA300DE6E000	Switch 1	Réussir : Code de la route	1.0.1	untested	readme	1.9.1
 010008E01E32A000	Switch 1	S.T.A.L.K.E.R.: Call of Prypiat	1.0.3	untested	readme	1.9.1
 0100B1400E8FE000	Switch 1	Sakuna: Of Rice and Ruin	1.0.9	untested	readme	1.7.1
+0100008011882000	Switch 1	Sakuna: Of Rice and Ruin (Asian release)	1.0.9	untested	readme	2.1.5
+0100B1500EF32000	Switch 1	Sakuna: Of Rice and Ruin (European release)	1.0.9	untested	readme	2.1.5
+0100D82012300000	Switch 1	Sakuna: Of Rice and Ruin (Korean release)	1.0.9	untested	readme	2.1.5
 0100BBF0122B4000	Switch 1	Sally Face	1.5.50	untested	readme	2.1.1
 0100D250083B4000	Switch 1	Salt and Sanctuary	1.0.0 1.0.3	untested	readme	1.5.2
 0100CD301354E000	Switch 1	Sam & Max Save the World	1.0.0 2.2.0	untested	readme	2.1.3
@@ -856,7 +895,9 @@ id	console	name	versions	status	why	added
 010026300BA4A000	Switch 1	Slay the Spire	1.0	untested	readme	1.5.3
 0100A23026CF6000	Switch 1	Slots & Daggers	1.0.2	untested	readme	1.9.1
 010007B010FCC000	Switch 1	Sniper Elite 4	1.3	untested	readme	1.9.2
+0100C11012C68000	Switch 1	Sniper Elite 4 (Asian release)	v131072	untested	readme	2.1.5
 0100FBD013AB6000	Switch 1	SnowRunner	1.0.42	untested	readme	1.8.5
+01003310159F8000	Switch 1	SnowRunner (Japanese release)	v2162688	untested	readme	2.1.5
 0100111004460000	Switch 1	SONIC FORCES	1.1.0	untested	readme	1.8.3
 01001270012B6000	Switch 1	SONIC FORCES	1.1.0	untested	readme	1.8.3
 01004AD014BF0000	Switch 1	Sonic Frontiers	1.4.1	untested	readme	1.9.2
@@ -879,6 +920,7 @@ id	console	name	versions	status	why	added
 0100BD400DC52000	Switch 1	Spiritfarer	1.14	profile		1.7.1
 01003BC0000A0000	Switch 1	Splatoon 2	5.5.2	untested	readme	1.9.4
 0100F8F0000A2000	Switch 1	Splatoon 2 (Europe)	5.5.2	untested	readme	1.9.4
+01003C700009C000	Switch 1	Splatoon 2 (Japanese release)	5.5.2	untested	readme	2.1.5
 0100C2500FC20000	Switch 1	Splatoon 3	12.0.1	untested	readme	1.8.0
 01009FB0172F4000	Switch 1	SpongeBob SquarePants: The Cosmic Shake	1.0.7	untested	readme	1.8.2
 0100A0902789A000	Switch 1	SpongeBob SquarePants: Titans of the Tide	1.4.0	profile		1.7.1
@@ -913,6 +955,7 @@ id	console	name	versions	status	why	added
 01004F4014C62000	Switch 1	Stranded Deep	1.03	untested	readme	1.9.3
 010075101EF84000	Switch 1	Stray	1.0.0 1.6.0	profile		1.4.0-
 0100EC9010258000	Switch 1	Streets of Rage 4	1.0.9	untested	readme	1.7.1
+0100AC0012068000	Switch 1	Streets of Rage 4 (another edition)	v327680	untested	readme	2.1.5
 0100429011144000	Switch 1	Subnautica	1.23.83358	untested	readme	1.7.1
 010014C011146000	Switch 1	Subnautica: Below Zero	1.23.55063	untested	readme	1.7.1
 0100800015926000	Switch 1	Suika Game	2.4.3	untested	readme	1.7.3
@@ -940,12 +983,17 @@ id	console	name	versions	status	why	added
 010022201229A000	Switch 1	SUPER ROBOT WARS 30	1.2.3	untested	readme	2.0.1
 0100ECB0129BE000	Switch 1	SUPER ROBOT WARS 30 (Korean version)	1.2.3	untested	readme	1.7.1
 01006C900CC60000	Switch 1	SUPER ROBOT WARS T	1.0.5	untested	readme	1.9.4
+0100DC400CC5C000	Switch 1	SUPER ROBOT WARS T (Japanese release)	v262144	untested	readme	2.1.5
+01002C300CC5E000	Switch 1	SUPER ROBOT WARS T Premium Anime Song & Sound Edition (Japanese release)	v262144	untested	readme	2.1.5
 0100CA400E300000	Switch 1	SUPER ROBOT WARS V	1.0.2	untested	readme	1.9.4
+0100A3A00E302000	Switch 1	SUPER ROBOT WARS V Premium Anime Song & Sound Edition (Japanese release)	1.0.2	untested	readme	2.1.5
 010026800E304000	Switch 1	SUPER ROBOT WARS X	1.0.1	untested	readme	1.9.1
+0100EDF00E306000	Switch 1	SUPER ROBOT WARS X Premium Anime Song & Sound Edition (Japanese release)	1.0.1	untested	readme	2.1.5
 010063301BD50000	Switch 1	SUPER ROBOT WARS Y	1.4.1	untested	readme	1.7.1
 01006A800016E000	Switch 1	Super Smash Bros. Ultimate	13.0.5	profile		1.4.0-
 010066C027434000	Switch 1	Super Woden Rally Edge	1.0.0	untested	readme	1.9.4
 0100478018A0E000	Switch 1	SWORD ART ONLINE Fractured Daydream	1.5.0.0	untested	readme	2.1.4
+010009D018A06000	Switch 1	SWORD ART ONLINE Fractured Daydream (Japanese release)	1.5.0.0	untested	readme	2.1.5
 0100CD901E498000	Switch 1	System Shock 2: 25th Anniversary Remaster	1.3.0	untested	readme	2.1.1
 0100E12013C1A000	Switch 1	Tactics Ogre: Reborn	1.0.7	untested	readme	1.9.1
 01002C000B552000	Switch 1	Taiko no Tatsujin: Drum 'n' Fun!	1.4.12	untested	readme	1.9.1
@@ -977,6 +1025,7 @@ id	console	name	versions	status	why	added
 010013401ABDC000	Switch 1	The Cosmic Wheel Sisterhood	1.1.1	untested	readme	1.9.3
 010032B015D66000	Switch 1	The DioField Chronicle	1.2.0	untested	readme	1.9.1
 01000A10041EA000	Switch 1	The Elder Scrolls V: Skyrim	1.1.404.0	untested	readme	1.9.4
+010028D005A3C000	Switch 1	The Elder Scrolls V: Skyrim (Japanese release)	1.1.404.0	untested	readme	2.1.5
 01001DD020796000	Switch 1	The Expanse: A Telltale Series - Deluxe Edition	1.0.0	untested	readme	1.9.1
 0100B620139D8000	Switch 1	The Game Of Life 2	1.0.2	untested	readme	2.0.4
 010012B020FDA000	Switch 1	the Game Of Life for Nintendo Switch	1.1.1	untested	readme	1.9.1
@@ -987,6 +1036,9 @@ id	console	name	versions	status	why	added
 01007A3024D10000	Switch 1	THE HOUSE OF THE DEAD 2: Remake	1.0.0 1.0.2	profile		1.4.0-
 010088401495E000	Switch 1	THE HOUSE OF THE DEAD: Remake	1.0.0 1.1.0	profile		1.4.0-
 010093C0215B4000	Switch 1	The Hundred Line -Last Defense Academy-	1.2.1	profile		1.4.0-
+0100748021808000	Switch 1	The Hundred Line -Last Defense Academy- (another edition)	v524288	untested	readme	2.1.5
+0100D9D021782000	Switch 1	The Hundred Line -Last Defense Academy- (Asian release)	v524288	untested	readme	2.1.5
+010079C01CFA6000	Switch 1	The Hundred Line -Last Defense Academy- (Japanese release)	v524288	untested	readme	2.1.5
 01001C70249B8000	Switch 1	The Invincible	1.0.0	untested	readme	1.9.3
 01008EF00C900000	Switch 1	The Journey Down Trilogy	1.0.0	untested	readme	1.9.3
 0100DC701A388000	Switch 1	THE KING OF FIGHTERS XIII GLOBAL MATCH	1.0.3	untested	readme	1.9.4
@@ -1082,12 +1134,14 @@ id	console	name	versions	status	why	added
 0100701015846000	Switch 1	Unpacking	2.01	untested	readme	1.7.1
 0100E5D00CC0C000	Switch 1	Unravel Two	1.0.1	experimental	bring-up	1.5.3
 010019C023004000	Switch 1	Until Then	1.0.7 1.0.9	untested	readme	2.1.4
+0100FA30239FA000	Switch 1	Until Then (Japanese release)	v393216 v458752	untested	readme	2.1.5
 010082400BCC6000	Switch 1	Untitled Goose Game	v458752	tested	playable	1.4.0-
 0100304027592000	Switch 1	Urban Jungle	1.0.1	untested	readme	1.7.1
 0100B2401D2A8000	Switch 1	Urban Myth Dissolution Center	1.3.0	untested	readme	2.1.1
 01005010150CA000	Switch 1	Vagante	1.0.2 1.1.1	untested	readme	2.1.1
 0100EDB01D368000	Switch 1	Valiant Hearts: Coming Home	1.0.1	untested	readme	2.0.4
 01006C70146A2002	Switch 1	Valiant Hearts: The Great War	1.0	untested	readme	1.9.4
+010099700B01A000	Switch 1	Valiant Hearts: The Great War (sold on its own)	1.0	untested	readme	2.1.5
 01005C600AC68000	Switch 1	Valkyria Chronicles 4	1.0.0	untested	readme	1.9.4
 0100C11009378000	Switch 1	Valkyria Chronicles 4	1.0.1	untested	readme	2.1.1
 010040502453E000	Switch 1	Vampire Crawlers	v262144	untested	readme	1.8.5
@@ -1119,9 +1173,11 @@ id	console	name	versions	status	why	added
 0100751018DBA000	Switch 1	WITCH ON THE HOLY NIGHT	1.0.3	untested	readme	2.0.4
 01009040091E0000	Switch 1	Wolfenstein II: The New Colossus	1.2	untested	readme	1.9.1
 01003BD00CAAE000	Switch 1	Wolfenstein: Youngblood	1.6	untested	readme	2.1.3
+0100D1F00EB72000	Switch 1	Wolfenstein: Youngblood (Japanese release)	1.6	untested	readme	2.1.5
 01001B90277BE000	Switch 1	Woodo	1.1	untested	readme	1.8.2
 010099F013898000	Switch 1	World War Z	1.0.8	untested	readme	2.0.0
 0100DC0012E48000	Switch 1	Wreckfest	1.0.2	untested	readme	1.8.5
+0100908017CC8000	Switch 1	Wreckfest (Japanese release)	1.0.2	untested	readme	2.1.5
 010009800203E000	Switch 1	WWE 2K18	1.04	untested	readme	2.1.4
 0100D0B00FB74000	Switch 1	XCOM 2 Collection	1.0.3	untested	readme	1.9.4
 0100D0B00FB74002	Switch 1	XCOM 2 Collection: War of the Chosen	1.0.1	untested	readme	1.9.4
@@ -1149,6 +1205,7 @@ id	console	name	versions	status	why	added
 01000BF0152FA000	Switch 1	Zombie Army 4: Dead War	1.0.0 1.1.0	untested	readme	1.9.4
 0100E62024012000	Switch 1	Zumba - Galactic Marble Blast	1.0	untested	readme	2.1.1
 0100276009872000	Switch 1	ŌKAMI HD	1.0.0	tested	history	1.4.0-
+0100F10009870000	Switch 1	ŌKAMI HD (Japanese release)	1.0.0	untested	readme	2.1.5
 010050001F7E4000	Switch 1	コットンリブート ハイテンション！	1.0.6	untested	readme	1.9.3
 040055202608A000	Switch 2	Back to the Dawn	v524288	experimental	bring-up	1.9.3
 0400DC401FCE6000	Switch 2	Bravely Default Flying Fairy HD Remaster	v131072	experimental	bring-up	1.6.0

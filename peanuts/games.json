@@ -1131,7 +1131,64 @@
     "0100273013ECA000",
     "0100ADA012370000",
     "0100BE500BEA2000",
-    "0100FC10159EC000"
+    "0100FC10159EC000",
+    "01006CF00CF60000",
+    "010084D00CF5E000",
+    "010020100CF62000",
+    "0100B880154FC000",
+    "0100C11012C68000",
+    "010055B01AA08000",
+    "01007D000AD8A000",
+    "0100744001588000",
+    "01001080208AA000",
+    "010009D018A06000",
+    "010065A01CFB6000",
+    "0100008011882000",
+    "0100B1500EF32000",
+    "0100D82012300000",
+    "01000DA017CF0000",
+    "0100B0701AA78000",
+    "01000DF01234A000",
+    "01000E10133B2000",
+    "01000E10094D0000",
+    "01000F5014620000",
+    "010010401BC1A000",
+    "010022A02008C000",
+    "0100CFB01CDCE000",
+    "0100285016010000",
+    "01004B2016E7C000",
+    "010028D005A3C000",
+    "0100DC400CC5C000",
+    "01002C300CC5E000",
+    "010032F00C04A000",
+    "01003310159F8000",
+    "010033900F308000",
+    "01003C700009C000",
+    "01004E301138E000",
+    "01006E60131B6000",
+    "01006EB012FEC000",
+    "0100748021808000",
+    "010079C01CFA6000",
+    "0100D9D021782000",
+    "010077C01769C000",
+    "01008120128C2000",
+    "010098A0128C6000",
+    "0100908017CC8000",
+    "010099700B01A000",
+    "0100A3A00E302000",
+    "0100A7A01538C000",
+    "0100ABA011FC0000",
+    "0100AC0012068000",
+    "0100BE300FF62000",
+    "0100F3100DA46000",
+    "0100CB8005B26000",
+    "0100D1F00EB72000",
+    "0100DF301FA3C000",
+    "0100EDF00E306000",
+    "0100F10009870000",
+    "0100F5101C890000",
+    "0100FA30239FA000",
+    "0100FF1011870000"
   ],
   "games": [
     {
@@ -1892,6 +1949,26 @@
       "aka": [],
       "profile": "dm/games/01007FB013B10000/game.tsv",
       "note": "dm/games/01007FB013B10000/README.md"
+    },
+    {
+      "title_id": "0100A7A01538C000",
+      "name": "Alba (Japanese release)",
+      "profile_name": "Alba (Japanese release)",
+      "builds": [
+        {
+          "version": "v65536",
+          "number": 65536,
+          "display": "1.0.1"
+        }
+      ],
+      "readme_update": "1.0.1",
+      "package": "v65536",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100A7A01538C000/game.tsv",
+      "note": "dm/games/0100A7A01538C000/README.md"
     },
     {
       "title_id": "010075D00E8BA000",
@@ -3371,6 +3448,26 @@
       "note": "dm/games/010053B0117F8000/README.md"
     },
     {
+      "title_id": "0100ABA011FC0000",
+      "name": "Biped (Chinese release)",
+      "profile_name": "Biped (Chinese release)",
+      "builds": [
+        {
+          "version": "v131072",
+          "number": 131072,
+          "display": "1.1.0"
+        }
+      ],
+      "readme_update": "1.1.0",
+      "package": "v131072",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100ABA011FC0000/game.tsv",
+      "note": "dm/games/0100ABA011FC0000/README.md"
+    },
+    {
       "title_id": "01004240237F6000",
       "name": "Biped 2",
       "profile_name": "Biped 2",
@@ -4251,6 +4348,26 @@
       "note": "dm/games/01008D1001512000/README.md"
     },
     {
+      "title_id": "0100744001588000",
+      "name": "Cars 3: Driven to Win (another edition)",
+      "profile_name": "Cars 3: Driven to Win (another edition)",
+      "builds": [
+        {
+          "version": "v0",
+          "number": 0,
+          "display": "1.0.0"
+        }
+      ],
+      "readme_update": "1.0.0",
+      "package": "v0",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100744001588000/game.tsv",
+      "note": "dm/games/0100744001588000/README.md"
+    },
+    {
       "title_id": "0100FA501AF90000",
       "name": "Castlevania Dominus Collection",
       "profile_name": "Castlevania Dominus Collection",
@@ -4439,6 +4556,26 @@
       "aka": [],
       "profile": "dm/games/0100DEC01622A000/game.tsv",
       "note": "dm/games/0100DEC01622A000/README.md"
+    },
+    {
+      "title_id": "01007D000AD8A000",
+      "name": "Child of Light Ultimate Edition (sold on its own)",
+      "profile_name": "Child of Light Ultimate Edition (sold on its own)",
+      "builds": [
+        {
+          "version": "v0",
+          "number": 0,
+          "display": "1.0"
+        }
+      ],
+      "readme_update": "1.0",
+      "package": "v0",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/01007D000AD8A000/game.tsv",
+      "note": "dm/games/01007D000AD8A000/README.md"
     },
     {
       "title_id": "01006C70146A2000",
@@ -4957,6 +5094,26 @@
       "note": "dm/games/01001AD01ABE8000/README.md"
     },
     {
+      "title_id": "010055B01AA08000",
+      "name": "CRYMACHINA (NIS America release)",
+      "profile_name": "CRYMACHINA (NIS America release)",
+      "builds": [
+        {
+          "version": "v196608",
+          "number": 196608,
+          "display": null
+        }
+      ],
+      "readme_update": "v196608",
+      "package": "v196608",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/010055B01AA08000/game.tsv",
+      "note": "dm/games/010055B01AA08000/README.md"
+    },
+    {
       "title_id": "0100CEA007D08000",
       "name": "Crypt of the NecroDancer",
       "profile_name": "Crypt of the NecroDancer",
@@ -4975,6 +5132,26 @@
       "aka": [],
       "profile": "dm/games/0100CEA007D08000/game.tsv",
       "note": "dm/games/0100CEA007D08000/README.md"
+    },
+    {
+      "title_id": "01000E10094D0000",
+      "name": "Crypt of the NecroDancer (Japanese release)",
+      "profile_name": "Crypt of the NecroDancer (Japanese release)",
+      "builds": [
+        {
+          "version": "v393216",
+          "number": 393216,
+          "display": null
+        }
+      ],
+      "readme_update": "v393216",
+      "package": "v393216",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/01000E10094D0000/game.tsv",
+      "note": "dm/games/01000E10094D0000/README.md"
     },
     {
       "title_id": "0100582010AE0000",
@@ -5219,6 +5396,26 @@
       "note": "dm/games/0100B6400CA56000/README.md"
     },
     {
+      "title_id": "0100CB8005B26000",
+      "name": "DAEMON X MACHINA (Japanese and Asian release)",
+      "profile_name": "DAEMON X MACHINA (Japanese and Asian release)",
+      "builds": [
+        {
+          "version": "v786432",
+          "number": 786432,
+          "display": "1.4.2"
+        }
+      ],
+      "readme_update": "1.4.2",
+      "package": "v786432",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100CB8005B26000/game.tsv",
+      "note": "dm/games/0100CB8005B26000/README.md"
+    },
+    {
       "title_id": "010083A014174000",
       "name": "Danganronpa 2: Goodbye Despair Anniversary Edition",
       "profile_name": "Danganronpa 2: Goodbye Despair Anniversary Edition",
@@ -5357,6 +5554,26 @@
       "aka": [],
       "profile": "dm/games/01001AB0140F2000/game.tsv",
       "note": "dm/games/01001AB0140F2000/README.md"
+    },
+    {
+      "title_id": "01000F5014620000",
+      "name": "Danganronpa V3: Killing Harmony Anniversary Edition (Chinese release)",
+      "profile_name": "Danganronpa V3: Killing Harmony Anniversary Edition (Chinese release)",
+      "builds": [
+        {
+          "version": "v131072",
+          "number": 131072,
+          "display": "1.0.2"
+        }
+      ],
+      "readme_update": "1.0.2",
+      "package": "v131072",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/01000F5014620000/game.tsv",
+      "note": "dm/games/01000F5014620000/README.md"
     },
     {
       "title_id": "0100812014172000",
@@ -5728,6 +5945,46 @@
       "note": "dm/games/0100309016E7A000/README.md"
     },
     {
+      "title_id": "0100285016010000",
+      "name": "Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles (Japanese release)",
+      "profile_name": "Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles (Japanese release)",
+      "builds": [
+        {
+          "version": "v589824",
+          "number": 589824,
+          "display": "1.53"
+        }
+      ],
+      "readme_update": "1.53",
+      "package": "v589824",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100285016010000/game.tsv",
+      "note": "dm/games/0100285016010000/README.md"
+    },
+    {
+      "title_id": "01004B2016E7C000",
+      "name": "Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles (Korean release)",
+      "profile_name": "Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles (Korean release)",
+      "builds": [
+        {
+          "version": "v589824",
+          "number": 589824,
+          "display": "1.53"
+        }
+      ],
+      "readme_update": "1.53",
+      "package": "v589824",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/01004B2016E7C000/game.tsv",
+      "note": "dm/games/01004B2016E7C000/README.md"
+    },
+    {
       "title_id": "0100AD80208A8000",
       "name": "Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles 2",
       "profile_name": "Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles 2",
@@ -5751,6 +6008,26 @@
       "aka": [],
       "profile": "dm/games/0100AD80208A8000/game.tsv",
       "note": "dm/games/0100AD80208A8000/README.md"
+    },
+    {
+      "title_id": "01001080208AA000",
+      "name": "Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles 2 (Korean release)",
+      "profile_name": "Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles 2 (Korean release)",
+      "builds": [
+        {
+          "version": "v917504",
+          "number": 917504,
+          "display": "1.80"
+        }
+      ],
+      "readme_update": "1.80",
+      "package": "v917504",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/01001080208AA000/game.tsv",
+      "note": "dm/games/01001080208AA000/README.md"
     },
     {
       "title_id": "0100B8E026374000",
@@ -5791,6 +6068,26 @@
       "aka": [],
       "profile": "dm/games/0100C9100FAE2000/game.tsv",
       "note": "dm/games/0100C9100FAE2000/README.md"
+    },
+    {
+      "title_id": "0100FF1011870000",
+      "name": "Depixtion (another edition)",
+      "profile_name": "Depixtion (another edition)",
+      "builds": [
+        {
+          "version": "v65536",
+          "number": 65536,
+          "display": "1.5"
+        }
+      ],
+      "readme_update": "1.5",
+      "package": "v65536",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100FF1011870000/game.tsv",
+      "note": "dm/games/0100FF1011870000/README.md"
     },
     {
       "title_id": "01009E701356A000",
@@ -5881,6 +6178,26 @@
       "aka": [],
       "profile": "dm/games/01001B300B9BE000/game.tsv",
       "note": "dm/games/01001B300B9BE000/README.md"
+    },
+    {
+      "title_id": "010032F00C04A000",
+      "name": "Diablo III: Eternal Collection (Japanese release)",
+      "profile_name": "Diablo III: Eternal Collection (Japanese release)",
+      "builds": [
+        {
+          "version": "v1310720",
+          "number": 1310720,
+          "display": null
+        }
+      ],
+      "readme_update": "v1310720",
+      "package": "v1310720",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/010032F00C04A000/game.tsv",
+      "note": "dm/games/010032F00C04A000/README.md"
     },
     {
       "title_id": "01000C0029156000",
@@ -6378,6 +6695,26 @@
       "aka": [],
       "profile": "dm/games/01005D001AE48000/game.tsv",
       "note": "dm/games/01005D001AE48000/README.md"
+    },
+    {
+      "title_id": "010010401BC1A000",
+      "name": "Double Dragon Gaiden: Rise of the Dragons (Asian release)",
+      "profile_name": "Double Dragon Gaiden: Rise of the Dragons (Asian release)",
+      "builds": [
+        {
+          "version": "v458752",
+          "number": 458752,
+          "display": null
+        }
+      ],
+      "readme_update": "v458752",
+      "package": "v458752",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/010010401BC1A000/game.tsv",
+      "note": "dm/games/010010401BC1A000/README.md"
     },
     {
       "title_id": "01006AE02236C000",
@@ -7539,6 +7876,46 @@
       "note": "dm/games/01003AE01AA76000/README.md"
     },
     {
+      "title_id": "0100B0701AA78000",
+      "name": "Fate/Samurai Remnant (Asian release)",
+      "profile_name": "Fate/Samurai Remnant (Asian release)",
+      "builds": [
+        {
+          "version": "v851968",
+          "number": 851968,
+          "display": "1.3.2"
+        }
+      ],
+      "readme_update": "1.3.2",
+      "package": "v851968",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100B0701AA78000/game.tsv",
+      "note": "dm/games/0100B0701AA78000/README.md"
+    },
+    {
+      "title_id": "01000DA017CF0000",
+      "name": "Fate/Samurai Remnant (Japanese release)",
+      "profile_name": "Fate/Samurai Remnant (Japanese release)",
+      "builds": [
+        {
+          "version": "v851968",
+          "number": 851968,
+          "display": "1.3.2"
+        }
+      ],
+      "readme_update": "1.3.2",
+      "package": "v851968",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/01000DA017CF0000/game.tsv",
+      "note": "dm/games/01000DA017CF0000/README.md"
+    },
+    {
       "title_id": "010023301E41C000",
       "name": "Fate/stay night REMASTERED",
       "profile_name": "Fate/stay night REMASTERED",
@@ -8642,6 +9019,26 @@
       "note": "dm/games/0100B6800B5C8000/README.md"
     },
     {
+      "title_id": "010033900F308000",
+      "name": "Graveyard Keeper (another edition)",
+      "profile_name": "Graveyard Keeper (another edition)",
+      "builds": [
+        {
+          "version": "v196608",
+          "number": 196608,
+          "display": null
+        }
+      ],
+      "readme_update": "v196608",
+      "package": "v196608",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/010033900F308000/game.tsv",
+      "note": "dm/games/010033900F308000/README.md"
+    },
+    {
       "title_id": "0100005027A18000",
       "name": "Graveyard Keeper 2",
       "profile_name": "Graveyard Keeper 2",
@@ -9097,6 +9494,46 @@
       "aka": [],
       "profile": "dm/games/01001CC00FA1A000/game.tsv",
       "note": "dm/games/01001CC00FA1A000/README.md"
+    },
+    {
+      "title_id": "0100F3100DA46000",
+      "name": "Hatsune Miku: Project DIVA MEGA39's (Japanese and Asian release)",
+      "profile_name": "Hatsune Miku: Project DIVA MEGA39's (Japanese and Asian release)",
+      "builds": [
+        {
+          "version": "v589824",
+          "number": 589824,
+          "display": null
+        }
+      ],
+      "readme_update": "v589824",
+      "package": "v589824",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100F3100DA46000/game.tsv",
+      "note": "dm/games/0100F3100DA46000/README.md"
+    },
+    {
+      "title_id": "0100BE300FF62000",
+      "name": "Hatsune Miku: Project DIVA MEGA39's (Korean release)",
+      "profile_name": "Hatsune Miku: Project DIVA MEGA39's (Korean release)",
+      "builds": [
+        {
+          "version": "v589824",
+          "number": 589824,
+          "display": null
+        }
+      ],
+      "readme_update": "v589824",
+      "package": "v589824",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100BE300FF62000/game.tsv",
+      "note": "dm/games/0100BE300FF62000/README.md"
     },
     {
       "title_id": "0100BB801B79C000",
@@ -9692,6 +10129,26 @@
       "note": "dm/games/01004A600EC0A000/README.md"
     },
     {
+      "title_id": "01006E60131B6000",
+      "name": "Immortals Fenyx Rising (Asian release)",
+      "profile_name": "Immortals Fenyx Rising (Asian release)",
+      "builds": [
+        {
+          "version": "v720896",
+          "number": 720896,
+          "display": null
+        }
+      ],
+      "readme_update": "v720896",
+      "package": "v720896",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/01006E60131B6000/game.tsv",
+      "note": "dm/games/01006E60131B6000/README.md"
+    },
+    {
       "title_id": "0100B36008F90000",
       "name": "INAZUMA ELEVEN: Victory Road",
       "profile_name": "INAZUMA ELEVEN: Victory Road",
@@ -9993,6 +10450,46 @@
       "note": "dm/games/010017A0128C4000/README.md"
     },
     {
+      "title_id": "010098A0128C6000",
+      "name": "JoJo's Bizarre Adventure: All-Star Battle R (Asian release)",
+      "profile_name": "JoJo's Bizarre Adventure: All-Star Battle R (Asian release)",
+      "builds": [
+        {
+          "version": "v1114112",
+          "number": 1114112,
+          "display": null
+        }
+      ],
+      "readme_update": "v1114112",
+      "package": "v1114112",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/010098A0128C6000/game.tsv",
+      "note": "dm/games/010098A0128C6000/README.md"
+    },
+    {
+      "title_id": "01008120128C2000",
+      "name": "JoJo's Bizarre Adventure: All-Star Battle R (Japanese release)",
+      "profile_name": "JoJo's Bizarre Adventure: All-Star Battle R (Japanese release)",
+      "builds": [
+        {
+          "version": "v1048576",
+          "number": 1048576,
+          "display": "2.3.3"
+        }
+      ],
+      "readme_update": "2.3.3",
+      "package": "v1048576",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/01008120128C2000/game.tsv",
+      "note": "dm/games/01008120128C2000/README.md"
+    },
+    {
       "title_id": "0100183010F12000",
       "name": "JUMP FORCE - Deluxe Edition",
       "profile_name": "JUMP FORCE - Deluxe Edition",
@@ -10078,6 +10575,31 @@
       "aka": [],
       "profile": "dm/games/0100956016464000/game.tsv",
       "note": "dm/games/0100956016464000/README.md"
+    },
+    {
+      "title_id": "010077C01769C000",
+      "name": "Kao the Kangaroo (Japanese release)",
+      "profile_name": "Kao the Kangaroo (Japanese release)",
+      "builds": [
+        {
+          "version": "v262144",
+          "number": 262144,
+          "display": null
+        },
+        {
+          "version": "v131072",
+          "number": 131072,
+          "display": null
+        }
+      ],
+      "readme_update": "v131072, v262144",
+      "package": "v262144",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/010077C01769C000/game.tsv",
+      "note": "dm/games/010077C01769C000/README.md"
     },
     {
       "title_id": "0100D7000C2C6000",
@@ -10977,6 +11499,26 @@
       "aka": [],
       "profile": "dm/games/0100B2301F4A8000/game.tsv",
       "note": "dm/games/0100B2301F4A8000/README.md"
+    },
+    {
+      "title_id": "0100DF301FA3C000",
+      "name": "Life is Strange: Double Exposure (Asian release)",
+      "profile_name": "Life is Strange: Double Exposure (Asian release)",
+      "builds": [
+        {
+          "version": "v196608",
+          "number": 196608,
+          "display": "1.0.3"
+        }
+      ],
+      "readme_update": "1.0.3",
+      "package": "v196608",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100DF301FA3C000/game.tsv",
+      "note": "dm/games/0100DF301FA3C000/README.md"
     },
     {
       "title_id": "0100500012AB4000",
@@ -13122,6 +13664,26 @@
       "note": "dm/games/0100B63016916000/README.md"
     },
     {
+      "title_id": "0100F5101C890000",
+      "name": "My Time at Sandrock (Asian release)",
+      "profile_name": "My Time at Sandrock (Asian release)",
+      "builds": [
+        {
+          "version": "v720896",
+          "number": 720896,
+          "display": null
+        }
+      ],
+      "readme_update": "v720896",
+      "package": "v720896",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100F5101C890000/game.tsv",
+      "note": "dm/games/0100F5101C890000/README.md"
+    },
+    {
       "title_id": "010040601FFDE000",
       "name": "MySims",
       "profile_name": "MySims",
@@ -13225,6 +13787,66 @@
       "aka": [],
       "profile": "dm/games/01003F800CF5C000/game.tsv",
       "note": "dm/games/01003F800CF5C000/README.md"
+    },
+    {
+      "title_id": "010084D00CF5E000",
+      "name": "NARUTO SHIPPUDEN: ULTIMATE NINJA STORM 4 ROAD TO BORUTO (American release)",
+      "profile_name": "NARUTO SHIPPUDEN: ULTIMATE NINJA STORM 4 ROAD TO BORUTO (American release)",
+      "builds": [
+        {
+          "version": "v131072",
+          "number": 131072,
+          "display": null
+        }
+      ],
+      "readme_update": "v131072",
+      "package": "v131072",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/010084D00CF5E000/game.tsv",
+      "note": "dm/games/010084D00CF5E000/README.md"
+    },
+    {
+      "title_id": "010020100CF62000",
+      "name": "NARUTO SHIPPUDEN: ULTIMATE NINJA STORM 4 ROAD TO BORUTO (Asian release)",
+      "profile_name": "NARUTO SHIPPUDEN: ULTIMATE NINJA STORM 4 ROAD TO BORUTO (Asian release)",
+      "builds": [
+        {
+          "version": "v65536",
+          "number": 65536,
+          "display": "1.1.0"
+        }
+      ],
+      "readme_update": "1.1.0",
+      "package": "v65536",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/010020100CF62000/game.tsv",
+      "note": "dm/games/010020100CF62000/README.md"
+    },
+    {
+      "title_id": "01006CF00CF60000",
+      "name": "NARUTO SHIPPUDEN: ULTIMATE NINJA STORM 4 ROAD TO BORUTO (European release)",
+      "profile_name": "NARUTO SHIPPUDEN: ULTIMATE NINJA STORM 4 ROAD TO BORUTO (European release)",
+      "builds": [
+        {
+          "version": "v196608",
+          "number": 196608,
+          "display": null
+        }
+      ],
+      "readme_update": "v196608",
+      "package": "v196608",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/01006CF00CF60000/game.tsv",
+      "note": "dm/games/01006CF00CF60000/README.md"
     },
     {
       "title_id": "0100EC800800C000",
@@ -14583,6 +15205,26 @@
       "note": "dm/games/0100C2801CFB8000/README.md"
     },
     {
+      "title_id": "010065A01CFB6000",
+      "name": "PAC-MAN WORLD 2 Re-PAC (Japanese release)",
+      "profile_name": "PAC-MAN WORLD 2 Re-PAC (Japanese release)",
+      "builds": [
+        {
+          "version": "v262144",
+          "number": 262144,
+          "display": "1.0.4"
+        }
+      ],
+      "readme_update": "1.0.4",
+      "package": "v262144",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/010065A01CFB6000/game.tsv",
+      "note": "dm/games/010065A01CFB6000/README.md"
+    },
+    {
       "title_id": "0100A3900C3E2000",
       "name": "Paper Mario: The Origami King",
       "profile_name": "Paper Mario: The Origami King",
@@ -14889,6 +15531,26 @@
       "note": "dm/games/01004B10157F2000/README.md"
     },
     {
+      "title_id": "0100B880154FC000",
+      "name": "Persona 5 Royal (Japanese release)",
+      "profile_name": "Persona 5 Royal (Japanese release)",
+      "builds": [
+        {
+          "version": "v131072",
+          "number": 131072,
+          "display": null
+        }
+      ],
+      "readme_update": "v131072",
+      "package": "v131072",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100B880154FC000/game.tsv",
+      "note": "dm/games/0100B880154FC000/README.md"
+    },
+    {
       "title_id": "0100801011C3E000",
       "name": "Persona 5 Strikers",
       "profile_name": "Persona 5 Strikers",
@@ -14967,6 +15629,26 @@
       "aka": [],
       "profile": "dm/games/01005E100A4F0000/game.tsv",
       "note": "dm/games/01005E100A4F0000/README.md"
+    },
+    {
+      "title_id": "01006EB012FEC000",
+      "name": "Phoenotopia: Awakening (another edition)",
+      "profile_name": "Phoenotopia: Awakening (another edition)",
+      "builds": [
+        {
+          "version": "v393216",
+          "number": 393216,
+          "display": null
+        }
+      ],
+      "readme_update": "v393216",
+      "package": "v393216",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/01006EB012FEC000/game.tsv",
+      "note": "dm/games/01006EB012FEC000/README.md"
     },
     {
       "title_id": "01005F900416E000",
@@ -15552,6 +16234,26 @@
       "aka": [],
       "profile": "dm/games/01000EE010B40000/game.tsv",
       "note": "dm/games/01000EE010B40000/README.md"
+    },
+    {
+      "title_id": "01004E301138E000",
+      "name": "Piczle Cross Adventure (Japanese release)",
+      "profile_name": "Piczle Cross Adventure (Japanese release)",
+      "builds": [
+        {
+          "version": "v131072",
+          "number": 131072,
+          "display": null
+        }
+      ],
+      "readme_update": "v131072",
+      "package": "v131072",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/01004E301138E000/game.tsv",
+      "note": "dm/games/01004E301138E000/README.md"
     },
     {
       "title_id": "0100147020984000",
@@ -16766,6 +17468,46 @@
       "note": "dm/games/0100FBD00F5F6000/README.md"
     },
     {
+      "title_id": "01000E10133B2000",
+      "name": "Remothered: Broken Porcelain (Asian release)",
+      "profile_name": "Remothered: Broken Porcelain (Asian release)",
+      "builds": [
+        {
+          "version": "v196608",
+          "number": 196608,
+          "display": null
+        }
+      ],
+      "readme_update": "v196608",
+      "package": "v196608",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/01000E10133B2000/game.tsv",
+      "note": "dm/games/01000E10133B2000/README.md"
+    },
+    {
+      "title_id": "01000DF01234A000",
+      "name": "Remothered: Broken Porcelain (Japanese release)",
+      "profile_name": "Remothered: Broken Porcelain (Japanese release)",
+      "builds": [
+        {
+          "version": "v262144",
+          "number": 262144,
+          "display": null
+        }
+      ],
+      "readme_update": "v262144",
+      "package": "v262144",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/01000DF01234A000/game.tsv",
+      "note": "dm/games/01000DF01234A000/README.md"
+    },
+    {
       "title_id": "010050F00BC1A000",
       "name": "Resident Evil",
       "profile_name": "Resident Evil",
@@ -17530,6 +18272,46 @@
       "note": "dm/games/01003AF0200B0000/README.md"
     },
     {
+      "title_id": "010022A02008C000",
+      "name": "Rune Factory: Guardians of Azuma (another edition)",
+      "profile_name": "Rune Factory: Guardians of Azuma (another edition)",
+      "builds": [
+        {
+          "version": "v589824",
+          "number": 589824,
+          "display": "1.1.4"
+        }
+      ],
+      "readme_update": "1.1.4",
+      "package": "v589824",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/010022A02008C000/game.tsv",
+      "note": "dm/games/010022A02008C000/README.md"
+    },
+    {
+      "title_id": "0100CFB01CDCE000",
+      "name": "Rune Factory: Guardians of Azuma (Japanese release)",
+      "profile_name": "Rune Factory: Guardians of Azuma (Japanese release)",
+      "builds": [
+        {
+          "version": "v589824",
+          "number": 589824,
+          "display": "1.1.4"
+        }
+      ],
+      "readme_update": "1.1.4",
+      "package": "v589824",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100CFB01CDCE000/game.tsv",
+      "note": "dm/games/0100CFB01CDCE000/README.md"
+    },
+    {
       "title_id": "0100EA300DE6E000",
       "name": "Réussir : Code de la route",
       "profile_name": "Réussir : Code de la route",
@@ -17588,6 +18370,66 @@
       "aka": [],
       "profile": "dm/games/0100B1400E8FE000/game.tsv",
       "note": "dm/games/0100B1400E8FE000/README.md"
+    },
+    {
+      "title_id": "0100008011882000",
+      "name": "Sakuna: Of Rice and Ruin (Asian release)",
+      "profile_name": "Sakuna: Of Rice and Ruin (Asian release)",
+      "builds": [
+        {
+          "version": "v589824",
+          "number": 589824,
+          "display": "1.0.9"
+        }
+      ],
+      "readme_update": "1.0.9",
+      "package": "v589824",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100008011882000/game.tsv",
+      "note": "dm/games/0100008011882000/README.md"
+    },
+    {
+      "title_id": "0100B1500EF32000",
+      "name": "Sakuna: Of Rice and Ruin (European release)",
+      "profile_name": "Sakuna: Of Rice and Ruin (European release)",
+      "builds": [
+        {
+          "version": "v589824",
+          "number": 589824,
+          "display": "1.0.9"
+        }
+      ],
+      "readme_update": "1.0.9",
+      "package": "v589824",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100B1500EF32000/game.tsv",
+      "note": "dm/games/0100B1500EF32000/README.md"
+    },
+    {
+      "title_id": "0100D82012300000",
+      "name": "Sakuna: Of Rice and Ruin (Korean release)",
+      "profile_name": "Sakuna: Of Rice and Ruin (Korean release)",
+      "builds": [
+        {
+          "version": "v589824",
+          "number": 589824,
+          "display": "1.0.9"
+        }
+      ],
+      "readme_update": "1.0.9",
+      "package": "v589824",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100D82012300000/game.tsv",
+      "note": "dm/games/0100D82012300000/README.md"
     },
     {
       "title_id": "0100BBF0122B4000",
@@ -18652,6 +19494,26 @@
       "note": "dm/games/010007B010FCC000/README.md"
     },
     {
+      "title_id": "0100C11012C68000",
+      "name": "Sniper Elite 4 (Asian release)",
+      "profile_name": "Sniper Elite 4 (Asian release)",
+      "builds": [
+        {
+          "version": "v131072",
+          "number": 131072,
+          "display": null
+        }
+      ],
+      "readme_update": "v131072",
+      "package": "v131072",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100C11012C68000/game.tsv",
+      "note": "dm/games/0100C11012C68000/README.md"
+    },
+    {
       "title_id": "0100FBD013AB6000",
       "name": "SnowRunner",
       "profile_name": "SnowRunner",
@@ -18670,6 +19532,26 @@
       "aka": [],
       "profile": "dm/games/0100FBD013AB6000/game.tsv",
       "note": "dm/games/0100FBD013AB6000/README.md"
+    },
+    {
+      "title_id": "01003310159F8000",
+      "name": "SnowRunner (Japanese release)",
+      "profile_name": "SnowRunner (Japanese release)",
+      "builds": [
+        {
+          "version": "v2162688",
+          "number": 2162688,
+          "display": null
+        }
+      ],
+      "readme_update": "v2162688",
+      "package": "v2162688",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/01003310159F8000/game.tsv",
+      "note": "dm/games/01003310159F8000/README.md"
     },
     {
       "title_id": "0100111004460000",
@@ -19090,6 +19972,26 @@
       "aka": [],
       "profile": "dm/games/0100F8F0000A2000/game.tsv",
       "note": "dm/games/0100F8F0000A2000/README.md"
+    },
+    {
+      "title_id": "01003C700009C000",
+      "name": "Splatoon 2 (Japanese release)",
+      "profile_name": "Splatoon 2 (Japanese release)",
+      "builds": [
+        {
+          "version": "v3342336",
+          "number": 3342336,
+          "display": "5.5.2"
+        }
+      ],
+      "readme_update": "5.5.2",
+      "package": "v3342336",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/01003C700009C000/game.tsv",
+      "note": "dm/games/01003C700009C000/README.md"
     },
     {
       "title_id": "0100C2500FC20000",
@@ -19800,6 +20702,26 @@
       "note": "dm/games/0100EC9010258000/README.md"
     },
     {
+      "title_id": "0100AC0012068000",
+      "name": "Streets of Rage 4 (another edition)",
+      "profile_name": "Streets of Rage 4 (another edition)",
+      "builds": [
+        {
+          "version": "v327680",
+          "number": 327680,
+          "display": null
+        }
+      ],
+      "readme_update": "v327680",
+      "package": "v327680",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100AC0012068000/game.tsv",
+      "note": "dm/games/0100AC0012068000/README.md"
+    },
+    {
       "title_id": "0100429011144000",
       "name": "Subnautica",
       "profile_name": "Subnautica",
@@ -20329,6 +21251,46 @@
       "note": "dm/games/01006C900CC60000/README.md"
     },
     {
+      "title_id": "0100DC400CC5C000",
+      "name": "SUPER ROBOT WARS T (Japanese release)",
+      "profile_name": "SUPER ROBOT WARS T (Japanese release)",
+      "builds": [
+        {
+          "version": "v262144",
+          "number": 262144,
+          "display": null
+        }
+      ],
+      "readme_update": "v262144",
+      "package": "v262144",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100DC400CC5C000/game.tsv",
+      "note": "dm/games/0100DC400CC5C000/README.md"
+    },
+    {
+      "title_id": "01002C300CC5E000",
+      "name": "SUPER ROBOT WARS T Premium Anime Song & Sound Edition (Japanese release)",
+      "profile_name": "SUPER ROBOT WARS T Premium Anime Song & Sound Edition (Japanese release)",
+      "builds": [
+        {
+          "version": "v262144",
+          "number": 262144,
+          "display": null
+        }
+      ],
+      "readme_update": "v262144",
+      "package": "v262144",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/01002C300CC5E000/game.tsv",
+      "note": "dm/games/01002C300CC5E000/README.md"
+    },
+    {
       "title_id": "0100CA400E300000",
       "name": "SUPER ROBOT WARS V",
       "profile_name": "SUPER ROBOT WARS V",
@@ -20349,6 +21311,26 @@
       "note": "dm/games/0100CA400E300000/README.md"
     },
     {
+      "title_id": "0100A3A00E302000",
+      "name": "SUPER ROBOT WARS V Premium Anime Song & Sound Edition (Japanese release)",
+      "profile_name": "SUPER ROBOT WARS V Premium Anime Song & Sound Edition (Japanese release)",
+      "builds": [
+        {
+          "version": "v131072",
+          "number": 131072,
+          "display": "1.0.2"
+        }
+      ],
+      "readme_update": "1.0.2",
+      "package": "v131072",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100A3A00E302000/game.tsv",
+      "note": "dm/games/0100A3A00E302000/README.md"
+    },
+    {
       "title_id": "010026800E304000",
       "name": "SUPER ROBOT WARS X",
       "profile_name": "SUPER ROBOT WARS X",
@@ -20367,6 +21349,26 @@
       "aka": [],
       "profile": "dm/games/010026800E304000/game.tsv",
       "note": "dm/games/010026800E304000/README.md"
+    },
+    {
+      "title_id": "0100EDF00E306000",
+      "name": "SUPER ROBOT WARS X Premium Anime Song & Sound Edition (Japanese release)",
+      "profile_name": "SUPER ROBOT WARS X Premium Anime Song & Sound Edition (Japanese release)",
+      "builds": [
+        {
+          "version": "v65536",
+          "number": 65536,
+          "display": "1.0.1"
+        }
+      ],
+      "readme_update": "1.0.1",
+      "package": "v65536",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100EDF00E306000/game.tsv",
+      "note": "dm/games/0100EDF00E306000/README.md"
     },
     {
       "title_id": "010063301BD50000",
@@ -20449,6 +21451,26 @@
       "aka": [],
       "profile": "dm/games/0100478018A0E000/game.tsv",
       "note": "dm/games/0100478018A0E000/README.md"
+    },
+    {
+      "title_id": "010009D018A06000",
+      "name": "SWORD ART ONLINE Fractured Daydream (Japanese release)",
+      "profile_name": "SWORD ART ONLINE Fractured Daydream (Japanese release)",
+      "builds": [
+        {
+          "version": "v851968",
+          "number": 851968,
+          "display": "1.5.0.0"
+        }
+      ],
+      "readme_update": "1.5.0.0",
+      "package": "v851968",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/010009D018A06000/game.tsv",
+      "note": "dm/games/010009D018A06000/README.md"
     },
     {
       "title_id": "0100CD901E498000",
@@ -21078,6 +22100,26 @@
       "note": "dm/games/01000A10041EA000/README.md"
     },
     {
+      "title_id": "010028D005A3C000",
+      "name": "The Elder Scrolls V: Skyrim (Japanese release)",
+      "profile_name": "The Elder Scrolls V: Skyrim (Japanese release)",
+      "builds": [
+        {
+          "version": "v393216",
+          "number": 393216,
+          "display": "1.1.404.0"
+        }
+      ],
+      "readme_update": "1.1.404.0",
+      "package": "v393216",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/010028D005A3C000/game.tsv",
+      "note": "dm/games/010028D005A3C000/README.md"
+    },
+    {
       "title_id": "01001DD020796000",
       "name": "The Expanse: A Telltale Series - Deluxe Edition",
       "profile_name": "The Expanse: A Telltale Series - Deluxe Edition",
@@ -21292,6 +22334,66 @@
       "aka": [],
       "profile": "dm/games/010093C0215B4000/game.tsv",
       "note": "dm/games/010093C0215B4000/README.md"
+    },
+    {
+      "title_id": "0100748021808000",
+      "name": "The Hundred Line -Last Defense Academy- (another edition)",
+      "profile_name": "The Hundred Line -Last Defense Academy- (another edition)",
+      "builds": [
+        {
+          "version": "v524288",
+          "number": 524288,
+          "display": null
+        }
+      ],
+      "readme_update": "v524288",
+      "package": "v524288",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100748021808000/game.tsv",
+      "note": "dm/games/0100748021808000/README.md"
+    },
+    {
+      "title_id": "0100D9D021782000",
+      "name": "The Hundred Line -Last Defense Academy- (Asian release)",
+      "profile_name": "The Hundred Line -Last Defense Academy- (Asian release)",
+      "builds": [
+        {
+          "version": "v524288",
+          "number": 524288,
+          "display": null
+        }
+      ],
+      "readme_update": "v524288",
+      "package": "v524288",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100D9D021782000/game.tsv",
+      "note": "dm/games/0100D9D021782000/README.md"
+    },
+    {
+      "title_id": "010079C01CFA6000",
+      "name": "The Hundred Line -Last Defense Academy- (Japanese release)",
+      "profile_name": "The Hundred Line -Last Defense Academy- (Japanese release)",
+      "builds": [
+        {
+          "version": "v524288",
+          "number": 524288,
+          "display": null
+        }
+      ],
+      "readme_update": "v524288",
+      "package": "v524288",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/010079C01CFA6000/game.tsv",
+      "note": "dm/games/010079C01CFA6000/README.md"
     },
     {
       "title_id": "01001C70249B8000",
@@ -23256,6 +24358,31 @@
       "note": "dm/games/010019C023004000/README.md"
     },
     {
+      "title_id": "0100FA30239FA000",
+      "name": "Until Then (Japanese release)",
+      "profile_name": "Until Then (Japanese release)",
+      "builds": [
+        {
+          "version": "v458752",
+          "number": 458752,
+          "display": null
+        },
+        {
+          "version": "v393216",
+          "number": 393216,
+          "display": null
+        }
+      ],
+      "readme_update": "v393216, v458752",
+      "package": "v458752",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100FA30239FA000/game.tsv",
+      "note": "dm/games/0100FA30239FA000/README.md"
+    },
+    {
       "title_id": "010082400BCC6000",
       "name": "Untitled Goose Game",
       "profile_name": "Untitled Goose Game",
@@ -23361,6 +24488,26 @@
       "aka": [],
       "profile": "dm/games/0100EDB01D368000/game.tsv",
       "note": "dm/games/0100EDB01D368000/README.md"
+    },
+    {
+      "title_id": "010099700B01A000",
+      "name": "Valiant Hearts: The Great War (sold on its own)",
+      "profile_name": "Valiant Hearts: The Great War (sold on its own)",
+      "builds": [
+        {
+          "version": "v0",
+          "number": 0,
+          "display": "1.0"
+        }
+      ],
+      "readme_update": "1.0",
+      "package": "v0",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/010099700B01A000/game.tsv",
+      "note": "dm/games/010099700B01A000/README.md"
     },
     {
       "title_id": "01005C600AC68000",
@@ -23999,6 +25146,26 @@
       "note": "dm/games/01003BD00CAAE000/README.md"
     },
     {
+      "title_id": "0100D1F00EB72000",
+      "name": "Wolfenstein: Youngblood (Japanese release)",
+      "profile_name": "Wolfenstein: Youngblood (Japanese release)",
+      "builds": [
+        {
+          "version": "v393216",
+          "number": 393216,
+          "display": "1.6"
+        }
+      ],
+      "readme_update": "1.6",
+      "package": "v393216",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100D1F00EB72000/game.tsv",
+      "note": "dm/games/0100D1F00EB72000/README.md"
+    },
+    {
       "title_id": "01001B90277BE000",
       "name": "Woodo",
       "profile_name": "Woodo",
@@ -24057,6 +25224,26 @@
       "aka": [],
       "profile": "dm/games/0100DC0012E48000/game.tsv",
       "note": "dm/games/0100DC0012E48000/README.md"
+    },
+    {
+      "title_id": "0100908017CC8000",
+      "name": "Wreckfest (Japanese release)",
+      "profile_name": "Wreckfest (Japanese release)",
+      "builds": [
+        {
+          "version": "v131072",
+          "number": 131072,
+          "display": "1.0.2"
+        }
+      ],
+      "readme_update": "1.0.2",
+      "package": "v131072",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100908017CC8000/game.tsv",
+      "note": "dm/games/0100908017CC8000/README.md"
     },
     {
       "title_id": "010009800203E000",
@@ -24599,6 +25786,26 @@
       "aka": [],
       "profile": "dm/games/0100276009872000/game.tsv",
       "note": "dm/games/0100276009872000/README.md"
+    },
+    {
+      "title_id": "0100F10009870000",
+      "name": "ŌKAMI HD (Japanese release)",
+      "profile_name": "ŌKAMI HD (Japanese release)",
+      "builds": [
+        {
+          "version": "v0",
+          "number": 0,
+          "display": "1.0.0"
+        }
+      ],
+      "readme_update": "1.0.0",
+      "package": "v0",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100F10009870000/game.tsv",
+      "note": "dm/games/0100F10009870000/README.md"
     }
   ]
 }

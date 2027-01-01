@@ -115,6 +115,19 @@ public final class GameListJvmTest {
         write(new File(fixUpd, "updates/65536/exefs/main.npdm"), npdm(FIX_TID));
         write(new File(fixUpd, "updates/65536/romfs/b.txt"), "update\n");
 
+        // 3DECKER-NX: another edition of a game: the main the app takes with another sdk, or with none, is refused, and Details names the module
+        for (int sdk : new int[] {4, -1}) {
+            File ed = new File(root, "other-sdk" + sdk);
+            version(new File(ed, "base"), FIX2, 11, true);
+            if (sdk < 0) check(new File(ed, "base/exefs/sdk").delete(), "no sdk");
+            else write(new File(ed, "base/exefs/sdk"), nso(sdk, 4096));
+            DumpLayout.Found f = DumpLayout.find(ed);
+            check(f.error != null && f.version < 0 && f.otherBuild && f.error.contains("not been tested with") && f.detail.contains("has the main the app takes, and another sdk: "
+                    + (sdk < 0 ? "none" : id(4).substring(0, 16)) + ", the app takes " + id(3).substring(0, 16) + "."), "another sdk: " + f.error + " | " + f.detail);
+            DumpLayout.Found any = DumpLayout.find(ed, true);
+            check(any.error == null && any.untested, "another sdk, Try anyway: untested");
+        }
+
         for (File folder : new File[] {baseOnly, updOnly, both, codeInUpd, fixUpd}) {
             File nupFile = nup(repo, folder, alone(root, folder), python);
             for (File d : new File[] {folder, nupFile}) {

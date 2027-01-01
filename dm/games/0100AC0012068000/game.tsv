@@ -1,0 +1,44 @@
+# 3DECKER-NX: Streets of Rage 4 (another edition): the profile of 0100EC9010258000 with this edition's title ID (same program as the edition we support; not tried). tools/profiles/editions.py writes it
+# What is said below of runs and measures is of that edition.
+# Streets of Rage 4 (Dotemu / Lizardcube / Guard Crush Games), SDK 9.3.1, NVN.
+# Started from the NSP script's provisional profile; brought up on the Mac with no change to it beyond the shader group (README.md).
+
+# ---- Identity ----
+title_id	0100AC0012068000
+program_id	0100AC0012068000
+
+# ---- App ----
+name	Streets of Rage 4 (another edition)
+ipa	StreetsofRage4anotheredition012068000.ipa
+app_category	public.app-category.action-games
+
+# ---- Versions ----
+build	v327680	?	main=8817441976e32e94909a95f64405a99a	subsdk0=5a7ada8dd7447c10aa244944f64d0aff	sdk=ad3fdfbd62a5f4b082d385ffe420d440
+package	v327680
+shader_versions	v327680
+
+# ---- Files ----
+# every module main imports from
+modules	main subsdk0 sdk
+romfs_marker	textures
+zip_store	.bnk:.mp4:.otf:.png:.wem:.metallib
+
+# ---- Memory ----
+# main sets a heap of at most the pool − 64 MB − 27 MB of bss (counted as used memory): a 3328 MB heap region
+mem_reserve	0x100000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+# the NPDM declares 0 MB of system resource: IsVirtualAddressMemoryEnabled is false, as on Horizon (Big Brain Academy: Brain vs. Brain sets a heap only then)
+sys_resource	0x0
+# The heap fills with textures of a little over 64 KB. The host's 64 KB alignment splits its free space: 273.9 MB free, the largest block 72.2 MB, just before the movie player asked for 128 MB (README.md)
+alloc_big_align	off
+
+# ---- Shader split ----
+# MonoGame effects: SpriteBatch's and the engine's in main, the game's in shader/*.xnb (127 shaders)
+shader_groups	/shader/=shader
+shader_note	Streets of Rage 4 shaders
+
+# ---- After the rewrite ----
+# used memory for the current rewritten modules, at least the default 64 MB
+mem_used	0x76d8000

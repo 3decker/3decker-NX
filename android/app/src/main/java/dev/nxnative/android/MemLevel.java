@@ -39,8 +39,8 @@ final class MemLevel {
             "010054B01AD92000", "010069401ADB8000")));                    // Unicorn Overlord
 
     /** Games Android closed for memory on Mali phones of 8 GB or less while their unpacked textures took most of it (maliTextures) */
-    static final Set<String> MALI_TEXTURES = Collections.unmodifiableSet(new HashSet<>(Collections.singletonList(
-            "0100309016E7A000")));   // Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles
+    static final Set<String> MALI_TEXTURES = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
+            "0100309016E7A000", "0100285016010000", "01004B2016E7C000")));   // Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles, and its Japanese and Korean releases
 
     static final long SMALL_RAM = 17L << 29;   // 8.5 GiB: what an 8 GB phone reports is under 8
 

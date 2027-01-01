@@ -1,0 +1,47 @@
+# 3DECKER-NX: Until Then (Japanese release): the profile of 010019C023004000 with this edition's title ID (same program as the edition we support; not tried). tools/profiles/editions.py writes it
+# What is said below of runs and measures is of that edition.
+# Until Then 1.0.7, Godot (Vulkan renderer), SDK 19.3.9, Vulkan.
+# 3DECKER-NX: profile of seedds/nxnative 32959294 (Mian Muhammad, MIT).
+
+# ---- Identity ----
+title_id	0100FA30239FA000
+program_id	0100FA30239FA000
+
+# ---- App ----
+name	Until Then (Japanese release)
+ipa	UntilThenJapaneserelease0239FA000.ipa
+app_category	public.app-category.games
+
+# ---- Versions ----
+build	v393216	?	main=b4f859ba44751f262ea66c4d5c5784a2	sdk=d83a56a5558798414c78ec722867a7da
+build	v458752	?	main=53e2366a73ef1a06f185c5d80c13d642	sdk=d83a56a5558798414c78ec722867a7da
+package	v458752
+shader_versions	v393216 v458752
+
+# ---- Files ----
+# not loaded, main takes nothing from them the host does not supply: subsdk0 (NintendoSDK_OpenGL), subsdk1 (NintendoSDK_Vulkan)
+modules	main sdk
+romfs_marker	vulkan_pipelines.mobile.cache
+zip_store	.bank:.bin:.ctexarray:.fontdata:.foz:.mp3str:.nro:.ogv:.png
+
+# ---- Memory ----
+# main sets a heap of at most the pool − 64 MB: a 3328 MB heap region
+mem_reserve	0x100000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+# the NPDM declares 0 MB of system resource: IsVirtualAddressMemoryEnabled is false, as on Horizon (Big Brain Academy: Brain vs. Brain sets a heap only then)
+sys_resource	0x0
+
+# ---- Shader split ----
+shader_groups	/.godot/=godot /scenes/=scenes /assets/=assets /addons/=addons /ui/=ui /shader_cache/=shadercache /components/=components /modules/=modules /data/=data /fonts/=fonts /.nro/=nro /.nrr/=nrr
+# 3DECKER-NX: shader_note left out: the row below says what Prepare needs to know
+
+# the game makes a 1280x720 layer; docked, the Vulkan surface was 1920x1080 and the picture filled only the top-left. Handheld: 720p and touch
+op_mode	handheld
+
+# 3DECKER-NX: the game draws with Vulkan: on Android its calls go to the phone's own driver (its author ran it on an iPhone's and a Mac's Vulkan layer)
+guest_vulkan	b4f859ba44751f262ea66c4d5c5784a2,53e2366a73ef1a06f185c5d80c13d642
+
+# 3DECKER-NX: Prepare splits nothing for it
+shader_note	Until Then has no NVN shaders (its SPIR-V shaders go through the Vulkan layer)

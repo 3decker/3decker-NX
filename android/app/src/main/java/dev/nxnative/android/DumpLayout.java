@@ -445,7 +445,7 @@ public final class DumpLayout {   // PEANUTS: the library previews the same snap
             f.otherBuild = true;
             long newest = have.get(have.size() - 1);   // PEANUTS: build text in the player's words (0.1.8)
             String shown = shownVersion(dump, newest);
-            f.detail = "The game files hold " + describe(dump) + ".\n" + prof.supported();
+            f.detail = "The game files hold " + describe(dump) + ".\n" + prof.supported() + otherModules(dump, have, builds);
             return "These game files hold " + (shown != null ? prof.name + " " + shown + ", a version" : "a version of " + prof.name) + " this app has not been tested with. It is tested with "
                     + prof.supportedShort() + ". Dump that version, or use Try anyway, but the game may not start or may crash.";
         }
@@ -622,6 +622,32 @@ public final class DumpLayout {   // PEANUTS: the library previews the same snap
             }
         }
         return out;
+    }
+
+    /**
+     * 3DECKER-NX: for Details, the modules that stopped a version whose main is a build of the profile's: another edition of a game can have the same main and another
+     * sdk, and the lines above name main alone, which then reads as the very build the app takes. "" when no version's main is the profile's
+     */
+    private static String otherModules(File dump, List<Long> have, Map<Long, Map<String, String>> builds) {
+        StringBuilder out = new StringBuilder();
+        for (int i = have.size() - 1; i >= 0; i--) {
+            String main = mainBuild(dump, have.get(i));
+            for (Map<String, String> row : builds.values()) {
+                if (main == null || row.get("main") == null || !main.startsWith(row.get("main"))) continue;
+                for (Map.Entry<String, String> m : row.entrySet()) {
+                    String id = null;
+                    try {
+                        BuildCheck.Mod mod = BuildCheck.mod(dump, String.valueOf(have.get(i)), m.getKey());
+                        if (mod.exists()) id = BuildCheck.nsoBuildId(mod.head(0x60), mod.label);
+                    } catch (IOException e) { /* said as missing */ }
+                    if (id == null || !id.startsWith(m.getValue()))
+                        out.append("\n").append(name(have.get(i))).append(" has the main the app takes, and another ").append(m.getKey()).append(": ")
+                                .append(id == null ? "none" : id.substring(0, 16)).append(", the app takes ").append(m.getValue(), 0, Math.min(16, m.getValue().length())).append('.');
+                }
+                return out.toString();
+            }
+        }
+        return "";
     }
 
     /** The program ID of a version's main.npdm (its own, else the base's) */

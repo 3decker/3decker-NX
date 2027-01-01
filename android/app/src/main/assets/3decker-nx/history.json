@@ -342,6 +342,10 @@
    "console": "Switch 1",
    "name": "Graveyard Keeper 2"
   },
+  "0100008011882000": {
+   "console": "Switch 1",
+   "name": "Sakuna: Of Rice and Ruin (Asian release)"
+  },
   "0100009013566000": {
    "console": "Switch 1",
    "name": "There Is No Game: Wrong Dimension"
@@ -462,6 +466,10 @@
    "console": "Switch 1",
    "name": "Yasha Legends of the Demon Blade"
   },
+  "010009D018A06000": {
+   "console": "Switch 1",
+   "name": "SWORD ART ONLINE Fractured Daydream (Japanese release)"
+  },
   "010009E0263CA000": {
    "console": "Switch 1",
    "name": "Moomin: Midsummer Madness"
@@ -546,6 +554,22 @@
    "console": "Switch 1",
    "name": "Brothers: A Tale of Two Sons"
   },
+  "01000DA017CF0000": {
+   "console": "Switch 1",
+   "name": "Fate/Samurai Remnant (Japanese release)"
+  },
+  "01000DF01234A000": {
+   "console": "Switch 1",
+   "name": "Remothered: Broken Porcelain (Japanese release)"
+  },
+  "01000E10094D0000": {
+   "console": "Switch 1",
+   "name": "Crypt of the NecroDancer (Japanese release)"
+  },
+  "01000E10133B2000": {
+   "console": "Switch 1",
+   "name": "Remothered: Broken Porcelain (Asian release)"
+  },
   "01000EA014150000": {
    "console": "Switch 1",
    "name": "FINAL FANTASY (Pixel Remaster)"
@@ -562,9 +586,17 @@
    "console": "Switch 1",
    "name": "DRAGON QUEST MONSTERS: The Withered World"
   },
+  "01000F5014620000": {
+   "console": "Switch 1",
+   "name": "Danganronpa V3: Killing Harmony Anniversary Edition (Chinese release)"
+  },
   "01000F9020CD4000": {
    "console": "Switch 1",
    "name": "Atelier Resleriana: The Red Alchemist & the White Guardian"
+  },
+  "010010401BC1A000": {
+   "console": "Switch 1",
+   "name": "Double Dragon Gaiden: Rise of the Dragons (Asian release)"
   },
   "01001040220E8000": {
    "console": "Switch 1",
@@ -573,6 +605,10 @@
   "010010701FB5E000": {
    "console": "Switch 1",
    "name": "Kemono Teatime"
+  },
+  "01001080208AA000": {
+   "console": "Switch 1",
+   "name": "Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles 2 (Korean release)"
   },
   "010010A00A95E000": {
    "console": "Switch 1",
@@ -858,6 +894,10 @@
    "console": "Switch 1",
    "name": "MotoGP 20"
   },
+  "010020100CF62000": {
+   "console": "Switch 1",
+   "name": "NARUTO SHIPPUDEN: ULTIMATE NINJA STORM 4 ROAD TO BORUTO (Asian release)"
+  },
   "010020400E1C2000": {
    "console": "Switch 1",
    "name": "Raging Loop"
@@ -909,6 +949,10 @@
   "010022400BE5A000": {
    "console": "Switch 1",
    "name": "Yu-Gi-Oh! Legacy of the Duelist : Link Evolution"
+  },
+  "010022A02008C000": {
+   "console": "Switch 1",
+   "name": "Rune Factory: Guardians of Azuma (another edition)"
   },
   "010022D016030000": {
    "console": "Switch 1",
@@ -982,9 +1026,17 @@
    "console": "Switch 1",
    "name": "Inscryption"
   },
+  "0100285016010000": {
+   "console": "Switch 1",
+   "name": "Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles (Japanese release)"
+  },
   "010028600EBDA000": {
    "console": "Switch 1",
    "name": "Super Mario 3D World + Bowser's Fury"
+  },
+  "010028D005A3C000": {
+   "console": "Switch 1",
+   "name": "The Elder Scrolls V: Skyrim (Japanese release)"
   },
   "010029200B6AA000": {
    "console": "Switch 1",
@@ -1057,6 +1109,10 @@
   "01002C000B552000": {
    "console": "Switch 1",
    "name": "Taiko no Tatsujin: Drum 'n' Fun!"
+  },
+  "01002C300CC5E000": {
+   "console": "Switch 1",
+   "name": "SUPER ROBOT WARS T Premium Anime Song & Sound Edition (Japanese release)"
   },
   "01002C9022770000": {
    "console": "Switch 1",
@@ -1186,9 +1242,17 @@
    "console": "Switch 1",
    "name": "Return of the Obra Dinn"
   },
+  "010032F00C04A000": {
+   "console": "Switch 1",
+   "name": "Diablo III: Eternal Collection (Japanese release)"
+  },
   "010032F01F7CC000": {
    "console": "Switch 1",
    "name": "Five Nights at Freddy's: Help Wanted 2"
+  },
+  "01003310159F8000": {
+   "console": "Switch 1",
+   "name": "SnowRunner (Japanese release)"
   },
   "010033500B7B6000": {
    "console": "Switch 1",
@@ -1197,6 +1261,10 @@
   "010033500E0DC000": {
    "console": "Switch 1",
    "name": "Curious Expedition 2"
+  },
+  "010033900F308000": {
+   "console": "Switch 1",
+   "name": "Graveyard Keeper (another edition)"
   },
   "0100346017304000": {
    "console": "Switch 1",
@@ -1353,6 +1421,10 @@
   "01003BD00CAAE000": {
    "console": "Switch 1",
    "name": "Wolfenstein: Youngblood"
+  },
+  "01003C700009C000": {
+   "console": "Switch 1",
+   "name": "Splatoon 2 (Japanese release)"
   },
   "01003CA01952E000": {
    "console": "Switch 1",
@@ -1630,6 +1702,10 @@
    "console": "Switch 1",
    "name": "Persona 5 Royal (Asia)"
   },
+  "01004B2016E7C000": {
+   "console": "Switch 1",
+   "name": "Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles (Korean release)"
+  },
   "01004B301415A000": {
    "console": "Switch 1",
    "name": "FINAL FANTASY IV (Pixel Remaster)"
@@ -1681,6 +1757,10 @@
   "01004D8020468000": {
    "console": "Switch 1",
    "name": "I am an Air Traffic Controller AIRPORT HERO Centrair 20TH ANNIVERSARY"
+  },
+  "01004E301138E000": {
+   "console": "Switch 1",
+   "name": "Piczle Cross Adventure (Japanese release)"
   },
   "01004F4014C62000": {
    "console": "Switch 1",
@@ -1809,6 +1889,10 @@
   "010055700CEA8000": {
    "console": "Switch 1",
    "name": "SD GUNDAM G GENERATION CROSS RAYS"
+  },
+  "010055B01AA08000": {
+   "console": "Switch 1",
+   "name": "CRYMACHINA (NIS America release)"
   },
   "010055D009F78000": {
    "console": "Switch 1",
@@ -2062,6 +2146,10 @@
    "console": "Switch 1",
    "name": "Grand Theft Auto: San Andreas – The Definitive Edition"
   },
+  "010065A01CFB6000": {
+   "console": "Switch 1",
+   "name": "PAC-MAN WORLD 2 Re-PAC (Japanese release)"
+  },
   "010065D018172000": {
    "console": "Switch 1",
    "name": "Moving Out 2"
@@ -2250,6 +2338,10 @@
    "console": "Switch 1",
    "name": "Oceanhorn 2: Knights of the Lost Realm"
   },
+  "01006CF00CF60000": {
+   "console": "Switch 1",
+   "name": "NARUTO SHIPPUDEN: ULTIMATE NINJA STORM 4 ROAD TO BORUTO (European release)"
+  },
   "01006D0017F7A000": {
    "console": "Switch 1",
    "name": "Mario & Luigi: Brothership"
@@ -2285,6 +2377,14 @@
   "01006E5019C5A000": {
    "console": "Switch 1",
    "name": "PARANORMASIGHT: The Seven Mysteries of Honjo"
+  },
+  "01006E60131B6000": {
+   "console": "Switch 1",
+   "name": "Immortals Fenyx Rising (Asian release)"
+  },
+  "01006EB012FEC000": {
+   "console": "Switch 1",
+   "name": "Phoenotopia: Awakening (another edition)"
   },
   "01006F0004FB4000": {
    "console": "Switch 1",
@@ -2398,9 +2498,17 @@
    "console": "Switch 1",
    "name": "LEGO® Horizon Adventures™"
   },
+  "0100744001588000": {
+   "console": "Switch 1",
+   "name": "Cars 3: Driven to Win (another edition)"
+  },
   "0100748009A28000": {
    "console": "Switch 1",
    "name": "Manual Samuel"
+  },
+  "0100748021808000": {
+   "console": "Switch 1",
+   "name": "The Hundred Line -Last Defense Academy- (another edition)"
   },
   "010074F013262000": {
    "console": "Switch 1",
@@ -2470,6 +2578,10 @@
    "console": "Switch 1",
    "name": "Spyro Reignited Trilogy"
   },
+  "010077C01769C000": {
+   "console": "Switch 1",
+   "name": "Kao the Kangaroo (Japanese release)"
+  },
   "0100781020710000": {
    "console": "Switch 1",
    "name": "NINJA GAIDEN: Ragebound"
@@ -2505,6 +2617,10 @@
   "01007960049A0000": {
    "console": "Switch 1",
    "name": "Bayonetta 2"
+  },
+  "010079C01CFA6000": {
+   "console": "Switch 1",
+   "name": "The Hundred Line -Last Defense Academy- (Japanese release)"
   },
   "01007A2027548000": {
    "console": "Switch 1",
@@ -2562,6 +2678,10 @@
    "console": "Switch 1",
    "name": "BAKERU"
   },
+  "01007D000AD8A000": {
+   "console": "Switch 1",
+   "name": "Child of Light Ultimate Edition (sold on its own)"
+  },
   "01007DA0134C0000": {
    "console": "Switch 1",
    "name": "Rogue Legacy 2"
@@ -2613,6 +2733,10 @@
   "010080B00AD66000": {
    "console": "Switch 1",
    "name": "Undertale"
+  },
+  "01008120128C2000": {
+   "console": "Switch 1",
+   "name": "JoJo's Bizarre Adventure: All-Star Battle R (Japanese release)"
   },
   "0100812014172000": {
    "console": "Switch 1",
@@ -2685,6 +2809,10 @@
   "0100842014E72000": {
    "console": "Switch 1",
    "name": "Webbed"
+  },
+  "010084D00CF5E000": {
+   "console": "Switch 1",
+   "name": "NARUTO SHIPPUDEN: ULTIMATE NINJA STORM 4 ROAD TO BORUTO (American release)"
   },
   "010084E010E18000": {
    "console": "Switch 1",
@@ -2930,6 +3058,10 @@
    "console": "Switch 1",
    "name": "Five Nights at Freddy's: Security Breach"
   },
+  "0100908017CC8000": {
+   "console": "Switch 1",
+   "name": "Wreckfest (Japanese release)"
+  },
   "010090C022978001": {
    "console": "Switch 1",
    "name": "Kingdom Hearts Final Mix"
@@ -3074,9 +3206,17 @@
    "console": "Switch 1",
    "name": "DAVE THE DIVER"
   },
+  "010098A0128C6000": {
+   "console": "Switch 1",
+   "name": "JoJo's Bizarre Adventure: All-Star Battle R (Asian release)"
+  },
   "0100990011866000": {
    "console": "Switch 1",
    "name": "Aokana - Four Rhythms Across the Blue"
+  },
+  "010099700B01A000": {
+   "console": "Switch 1",
+   "name": "Valiant Hearts: The Great War (sold on its own)"
   },
   "01009970122E4000": {
    "console": "Switch 1",
@@ -3274,6 +3414,10 @@
    "console": "Switch 1",
    "name": "Paper Mario: The Origami King"
   },
+  "0100A3A00E302000": {
+   "console": "Switch 1",
+   "name": "SUPER ROBOT WARS V Premium Anime Song & Sound Edition (Japanese release)"
+  },
   "0100A3D008C5C000": {
    "console": "Switch 1",
    "name": "Pokémon Scarlet"
@@ -3329,6 +3473,10 @@
   "0100A77018EA0000": {
    "console": "Switch 1",
    "name": "Dragon Quest Monsters: The Dark Prince"
+  },
+  "0100A7A01538C000": {
+   "console": "Switch 1",
+   "name": "Alba (Japanese release)"
   },
   "0100A7C01B792000": {
    "console": "Switch 1",
@@ -3398,6 +3546,10 @@
    "console": "Switch 1",
    "name": "Guilty Gear Strive"
   },
+  "0100ABA011FC0000": {
+   "console": "Switch 1",
+   "name": "Biped (Chinese release)"
+  },
   "0100ABA02501A000": {
    "console": "Switch 1",
    "name": "CloverPit"
@@ -3409,6 +3561,10 @@
   "0100ABF008968000": {
    "console": "Switch 1",
    "name": "Pokémon Sword"
+  },
+  "0100AC0012068000": {
+   "console": "Switch 1",
+   "name": "Streets of Rage 4 (another edition)"
   },
   "0100AC101BFA2000": {
    "console": "Switch 1",
@@ -3494,6 +3650,10 @@
    "console": "Switch 1",
    "name": "TetherGeist"
   },
+  "0100B0701AA78000": {
+   "console": "Switch 1",
+   "name": "Fate/Samurai Remnant (Asian release)"
+  },
   "0100B0C0086B0000": {
    "console": "Switch 1",
    "name": "Mega Man 11"
@@ -3509,6 +3669,10 @@
   "0100B1400E8FE000": {
    "console": "Switch 1",
    "name": "Sakuna: Of Rice and Ruin"
+  },
+  "0100B1500EF32000": {
+   "console": "Switch 1",
+   "name": "Sakuna: Of Rice and Ruin (European release)"
   },
   "0100B1600E9AE000": {
    "console": "Switch 1",
@@ -3634,6 +3798,10 @@
    "console": "Switch 1",
    "name": "SUPER BOMBERMAN R 2"
   },
+  "0100B880154FC000": {
+   "console": "Switch 1",
+   "name": "Persona 5 Royal (Japanese release)"
+  },
   "0100B8A026F14000": {
    "console": "Switch 1",
    "name": "FINAL FANTASY RESONANCE (Asian release)"
@@ -3758,6 +3926,10 @@
    "console": "Switch 1",
    "name": "Opus Magnum: Complete Edition"
   },
+  "0100BE300FF62000": {
+   "console": "Switch 1",
+   "name": "Hatsune Miku: Project DIVA MEGA39's (Korean release)"
+  },
   "0100BE500BEA2000": {
    "console": "Switch 1",
    "name": "Transistor"
@@ -3813,6 +3985,10 @@
   "0100C11009378000": {
    "console": "Switch 1",
    "name": "Valkyria Chronicles 4"
+  },
+  "0100C11012C68000": {
+   "console": "Switch 1",
+   "name": "Sniper Elite 4 (Asian release)"
   },
   "0100C1101EE5A000": {
    "console": "Switch 1",
@@ -3994,6 +4170,10 @@
    "console": "Switch 1",
    "name": "Phoenix Wright: Ace Attorney Trilogy"
   },
+  "0100CB8005B26000": {
+   "console": "Switch 1",
+   "name": "DAEMON X MACHINA (Japanese and Asian release)"
+  },
   "0100CB9018F5A000": {
    "console": "Switch 1",
    "name": "Another Code: Recollection"
@@ -4066,6 +4246,10 @@
    "console": "Switch 1",
    "name": "Live A Live"
   },
+  "0100CFB01CDCE000": {
+   "console": "Switch 1",
+   "name": "Rune Factory: Guardians of Azuma (Japanese release)"
+  },
   "0100CFD00AFDE000": {
    "console": "Switch 1",
    "name": "ACA NEOGEO THE KING OF FIGHTERS 2002"
@@ -4133,6 +4317,10 @@
   "0100D1E01FB56000": {
    "console": "Switch 1",
    "name": "Pipistrello and the Cursed Yoyo"
+  },
+  "0100D1F00EB72000": {
+   "console": "Switch 1",
+   "name": "Wolfenstein: Youngblood (Japanese release)"
   },
   "0100D250083B4000": {
    "console": "Switch 1",
@@ -4254,6 +4442,10 @@
    "console": "Switch 1",
    "name": "Nine Sols"
   },
+  "0100D82012300000": {
+   "console": "Switch 1",
+   "name": "Sakuna: Of Rice and Ruin (Korean release)"
+  },
   "0100D830204E0000": {
    "console": "Switch 1",
    "name": "Tape to Tape"
@@ -4289,6 +4481,10 @@
   "0100D9D00EE8C000": {
    "console": "Switch 1",
    "name": "Atelier Ayesha: The Alchemist of Dusk DX"
+  },
+  "0100D9D021782000": {
+   "console": "Switch 1",
+   "name": "The Hundred Line -Last Defense Academy- (Asian release)"
   },
   "0100D9F01D474000": {
    "console": "Switch 1",
@@ -4345,6 +4541,10 @@
   "0100DC301186A000": {
    "console": "Switch 1",
    "name": "Life is Strange Remastered"
+  },
+  "0100DC400CC5C000": {
+   "console": "Switch 1",
+   "name": "SUPER ROBOT WARS T (Japanese release)"
   },
   "0100DC60167B4000": {
    "console": "Switch 1",
@@ -4425,6 +4625,10 @@
   "0100DF3014170000": {
    "console": "Switch 1",
    "name": "Danganronpa S: Ultimate Summer Camp"
+  },
+  "0100DF301FA3C000": {
+   "console": "Switch 1",
+   "name": "Life is Strange: Double Exposure (Asian release)"
   },
   "0100DFD026430000": {
    "console": "Switch 1",
@@ -4682,6 +4886,10 @@
    "console": "Switch 1",
    "name": "Valiant Hearts: Coming Home"
   },
+  "0100EDF00E306000": {
+   "console": "Switch 1",
+   "name": "SUPER ROBOT WARS X Premium Anime Song & Sound Edition (Japanese release)"
+  },
   "0100EE40143B6000": {
    "console": "Switch 1",
    "name": "Fire Emblem Warriors: Three Hopes"
@@ -4718,6 +4926,10 @@
    "console": "Switch 1",
    "name": "Uncharted Waters IV with Power-Up Kit HD Version"
   },
+  "0100F10009870000": {
+   "console": "Switch 1",
+   "name": "ŌKAMI HD (Japanese release)"
+  },
   "0100F15003E64000": {
    "console": "Switch 1",
    "name": "Fire Emblem Warriors"
@@ -4746,6 +4958,10 @@
    "console": "Switch 1",
    "name": "GRIME"
   },
+  "0100F3100DA46000": {
+   "console": "Switch 1",
+   "name": "Hatsune Miku: Project DIVA MEGA39's (Japanese and Asian release)"
+  },
   "0100F3400332C000": {
    "console": "Switch 1",
    "name": "Xenoblade Chronicles 2 (Japan)"
@@ -4773,6 +4989,10 @@
   "0100F4C009322000": {
    "console": "Switch 1",
    "name": "Pikmin 3 Deluxe"
+  },
+  "0100F5101C890000": {
+   "console": "Switch 1",
+   "name": "My Time at Sandrock (Asian release)"
   },
   "0100F57028F40000": {
    "console": "Switch 1",
@@ -4845,6 +5065,10 @@
   "0100FA10190A0000": {
    "console": "Switch 1",
    "name": "NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS (Japanese release)"
+  },
+  "0100FA30239FA000": {
+   "console": "Switch 1",
+   "name": "Until Then (Japanese release)"
   },
   "0100FA401961E000": {
    "console": "Switch 1",
@@ -4921,6 +5145,10 @@
   "0100FE701475A000": {
    "console": "Switch 1",
    "name": "Teenage Mutant Ninja Turtles: Shredder's Revenge"
+  },
+  "0100FF1011870000": {
+   "console": "Switch 1",
+   "name": "Depixtion (another edition)"
   },
   "0100FF500E34A000": {
    "console": "Switch 1",
@@ -6108,6 +6336,42 @@
    ]
   },
   {
+   "id": "2.1.4-perfil-wreckfest-japanese-release-0100908017cc8000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100908017CC8000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización 1.0.2. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização 1.0.2. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update 1.0.2. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.4-perfil-wolfenstein-youngblood-japanese-release-0100d1f00eb72000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100D1F00EB72000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización 1.6. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização 1.6. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update 1.6. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
    "id": "2.1.4-perfil-winning-post-10-2026",
    "version": "2.1.4",
    "date": "-",
@@ -6141,6 +6405,42 @@
     "es": "Ya se puede preparar desde la app, con la actualización 0.4. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Al cargar, la imagen puede pararse unos segundos, y a 60 FPS el teléfono se calienta mucho.",
     "pt": "Já pode ser preparado pelo app, com a atualização 0.4. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Ao carregar, a imagem pode parar por alguns segundos, e a 60 FPS o celular esquenta muito.",
     "en": "It can now be prepared in the app, with update 0.4. We have not tested it on a phone yet: tell us how it goes with «Report this game». Loading can stop the picture for a few seconds, and 60 fps makes the phone very hot."
+   }
+  },
+  {
+   "id": "2.1.4-perfil-valiant-hearts-the-great-war-sold-on-its-own-010099700b01a000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "010099700B01A000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la versión base 1.0, sin actualizaciones. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a versão base 1.0, sem atualizações. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with the base version 1.0, no updates. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.4-perfil-until-then-japanese-release-0100fa30239fa000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100FA30239FA000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización v458752. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização v458752. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update v458752. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
    }
   },
   {
@@ -6279,6 +6579,99 @@
    }
   },
   {
+   "id": "2.1.4-perfil-the-hundred-line-last-defense-academy-japanese-release-010079c01cfa6000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "010079C01CFA6000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización v524288. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização v524288. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update v524288. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.4-perfil-the-hundred-line-last-defense-academy-asian-release-0100d9d021782000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100D9D021782000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización v524288. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização v524288. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update v524288. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.4-perfil-the-hundred-line-last-defense-academy-another-edition-0100748021808000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100748021808000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización v524288. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização v524288. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update v524288. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.4-perfil-the-elder-scrolls-v-skyrim-japanese-release-010028d005a3c000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "010028D005A3C000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización 1.1.404.0. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização 1.1.404.0. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update 1.1.404.0. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.4-perfil-sword-art-online-fractured-daydream-japanese-release-010009d018a06000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "010009D018A06000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización 1.5.0.0. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização 1.5.0.0. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update 1.5.0.0. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    2728
+   ]
+  },
+  {
    "id": "2.1.4-perfil-sword-art-online-fractured-daydream",
    "version": "2.1.4",
    "date": "-",
@@ -6298,6 +6691,78 @@
    "reports": [
     2278
    ]
+  },
+  {
+   "id": "2.1.4-perfil-super-robot-wars-x-premium-anime-song-sound-edition-japanese-release-0100edf00e306000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100EDF00E306000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización 1.0.1. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização 1.0.1. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update 1.0.1. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.4-perfil-super-robot-wars-v-premium-anime-song-sound-edition-japanese-release-0100a3a00e302000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100A3A00E302000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización 1.0.2. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização 1.0.2. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update 1.0.2. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.4-perfil-super-robot-wars-t-premium-anime-song-sound-edition-japanese-release-01002c300cc5e000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "01002C300CC5E000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización v262144. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização v262144. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update v262144. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.4-perfil-super-robot-wars-t-japanese-release-0100dc400cc5c000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100DC400CC5C000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización v262144. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização v262144. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update v262144. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
   },
   {
    "id": "2.1.4-perfil-super-mario-bros-35",
@@ -6339,6 +6804,24 @@
    }
   },
   {
+   "id": "2.1.4-perfil-streets-of-rage-4-another-edition-0100ac0012068000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100AC0012068000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización v327680. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização v327680. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update v327680. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
    "id": "2.1.4-perfil-stella-of-the-end",
    "version": "2.1.4",
    "date": "-",
@@ -6354,6 +6837,24 @@
     "es": "Ya se puede preparar desde la app, con la versión base 1.0.0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
     "pt": "Já pode ser preparado pelo app, com a versão base 1.0.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
     "en": "It can now be prepared in the app, with the base version 1.0.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.4-perfil-splatoon-2-japanese-release-01003c700009c000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "01003C700009C000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización 5.5.2. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização 5.5.2. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update 5.5.2. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
    }
   },
   {
@@ -6373,6 +6874,45 @@
     "pt": "Já pode ser preparado pelo app, com a versão base 1.0.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
     "en": "It can now be prepared in the app, with the base version 1.0.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
    }
+  },
+  {
+   "id": "2.1.4-perfil-snowrunner-japanese-release-01003310159f8000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "01003310159F8000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización v2162688. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização v2162688. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update v2162688. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.4-perfil-sniper-elite-4-asian-release-0100c11012c68000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100C11012C68000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización v131072. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização v131072. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update v131072. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    5482
+   ]
   },
   {
    "id": "2.1.4-perfil-shantae-riskys-revenge-directors-cut",
@@ -6408,6 +6948,96 @@
     "es": "Ya se puede preparar desde la app, con la actualización 2.0.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
     "pt": "Já pode ser preparado pelo app, com a atualização 2.0.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
     "en": "It can now be prepared in the app, with update 2.0.0. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.4-perfil-sakuna-of-rice-and-ruin-korean-release-0100d82012300000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100D82012300000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización 1.0.9. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização 1.0.9. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update 1.0.9. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.4-perfil-sakuna-of-rice-and-ruin-european-release-0100b1500ef32000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100B1500EF32000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización 1.0.9. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização 1.0.9. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update 1.0.9. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.4-perfil-sakuna-of-rice-and-ruin-asian-release-0100008011882000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100008011882000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización 1.0.9. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização 1.0.9. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update 1.0.9. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.4-perfil-rune-factory-guardians-of-azuma-japanese-release-0100cfb01cdce000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100CFB01CDCE000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización 1.1.4. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização 1.1.4. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update 1.1.4. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.4-perfil-rune-factory-guardians-of-azuma-another-edition-010022a02008c000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "010022A02008C000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización 1.1.4. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização 1.1.4. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update 1.1.4. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
    }
   },
   {
@@ -6447,6 +7077,42 @@
     "es": "Ya se puede preparar desde la app, con la actualización 1.1.1a. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
     "pt": "Já pode ser preparado pelo app, com a atualização 1.1.1a. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
     "en": "It can now be prepared in the app, with update 1.1.1a. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.4-perfil-remothered-broken-porcelain-japanese-release-01000df01234a000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "01000DF01234A000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización v262144. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização v262144. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update v262144. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.4-perfil-remothered-broken-porcelain-asian-release-01000e10133b2000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "01000E10133B2000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización v196608. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização v196608. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update v196608. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
    }
   },
   {
@@ -6525,6 +7191,84 @@
    ]
   },
   {
+   "id": "2.1.4-perfil-piczle-cross-adventure-japanese-release-01004e301138e000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "01004E301138E000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización v131072. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização v131072. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update v131072. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.4-perfil-phoenotopia-awakening-another-edition-01006eb012fec000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "01006EB012FEC000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización v393216. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização v393216. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update v393216. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.4-perfil-persona-5-royal-japanese-release-0100b880154fc000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100B880154FC000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización v131072. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização v131072. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update v131072. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    2643
+   ]
+  },
+  {
+   "id": "2.1.4-perfil-pac-man-world-2-re-pac-japanese-release-010065a01cfb6000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "010065A01CFB6000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización 1.0.4. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização 1.0.4. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update 1.0.4. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    1244
+   ]
+  },
+  {
    "id": "2.1.4-perfil-one-piece-pirate-warriors-4-asia",
    "version": "2.1.4",
    "date": "-",
@@ -6582,6 +7326,89 @@
     "es": "Ya se puede preparar desde la app, con la versión base 1.0.1, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
     "pt": "Já pode ser preparado pelo app, com a versão base 1.0.1, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
     "en": "It can now be prepared in the app, with the base version 1.0.1, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.4-perfil-naruto-shippuden-ultimate-ninja-storm-4-road-to-boruto-european-release-01006cf00cf60000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "01006CF00CF60000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización v196608. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização v196608. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update v196608. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    1163,
+    5302
+   ]
+  },
+  {
+   "id": "2.1.4-perfil-naruto-shippuden-ultimate-ninja-storm-4-road-to-boruto-asian-release-010020100cf62000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "010020100CF62000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización 1.1.0. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização 1.1.0. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update 1.1.0. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    554
+   ]
+  },
+  {
+   "id": "2.1.4-perfil-naruto-shippuden-ultimate-ninja-storm-4-road-to-boruto-american-release-010084d00cf5e000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "010084D00CF5E000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización v131072. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização v131072. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update v131072. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    3581,
+    3582
+   ]
+  },
+  {
+   "id": "2.1.4-perfil-my-time-at-sandrock-asian-release-0100f5101c890000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100F5101C890000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización v720896. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização v720896. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update v720896. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
    }
   },
   {
@@ -6753,6 +7580,60 @@
    }
   },
   {
+   "id": "2.1.4-perfil-life-is-strange-double-exposure-asian-release-0100df301fa3c000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100DF301FA3C000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización 1.0.3. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização 1.0.3. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update 1.0.3. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.4-perfil-kao-the-kangaroo-japanese-release-010077c01769c000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "010077C01769C000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización v262144. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização v262144. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update v262144. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.4-perfil-kami-hd-japanese-release-0100f10009870000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100F10009870000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la versión base 1.0.0, sin actualizaciones. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a versão base 1.0.0, sem atualizações. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with the base version 1.0.0, no updates. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
    "id": "2.1.4-perfil-kamen-rider-climax-scramble",
    "version": "2.1.4",
    "date": "-",
@@ -6774,6 +7655,60 @@
    ]
   },
   {
+   "id": "2.1.4-perfil-jojos-bizarre-adventure-all-star-battle-r-japanese-release-01008120128c2000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "01008120128C2000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización 2.3.3. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização 2.3.3. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update 2.3.3. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.4-perfil-jojos-bizarre-adventure-all-star-battle-r-asian-release-010098a0128c6000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "010098A0128C6000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización v1114112. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização v1114112. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update v1114112. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.4-perfil-immortals-fenyx-rising-asian-release-01006e60131b6000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "01006E60131B6000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización v720896. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização v720896. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update v720896. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
    "id": "2.1.4-perfil-heaven-dust",
    "version": "2.1.4",
    "date": "-",
@@ -6789,6 +7724,96 @@
     "es": "Ya se puede preparar desde la app, con la versión base 1.0.2, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Nadie ha visto todavía correr el juego con este perfil. Perfil de CowKillers (https://github.com/CowKillers/heaven-dust-nx2android), incluido con su permiso.",
     "pt": "Já pode ser preparado pelo app, com a versão base 1.0.2, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Ninguém viu ainda o jogo rodar com este perfil. Perfil de CowKillers (https://github.com/CowKillers/heaven-dust-nx2android), incluído com a permissão do autor.",
     "en": "It can now be prepared in the app, with the base version 1.0.2, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game». Nobody has seen the game run with this profile yet. Profile by CowKillers (https://github.com/CowKillers/heaven-dust-nx2android), included with the author's permission."
+   }
+  },
+  {
+   "id": "2.1.4-perfil-hatsune-miku-project-diva-mega39s-korean-release-0100be300ff62000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100BE300FF62000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización v589824. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização v589824. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update v589824. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.4-perfil-hatsune-miku-project-diva-mega39s-japanese-and-asian-release-0100f3100da46000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100F3100DA46000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización v589824. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização v589824. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update v589824. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.4-perfil-graveyard-keeper-another-edition-010033900f308000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "010033900F308000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización v196608. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização v196608. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update v196608. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.4-perfil-fate-samurai-remnant-japanese-release-01000da017cf0000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "01000DA017CF0000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización 1.3.2. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização 1.3.2. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update 1.3.2. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.4-perfil-fate-samurai-remnant-asian-release-0100b0701aa78000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100B0701AA78000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización 1.3.2. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização 1.3.2. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update 1.3.2. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
    }
   },
   {
@@ -6834,6 +7859,171 @@
    ]
   },
   {
+   "id": "2.1.4-perfil-double-dragon-gaiden-rise-of-the-dragons-asian-release-010010401bc1a000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "010010401BC1A000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización v458752. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização v458752. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update v458752. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.4-perfil-diablo-iii-eternal-collection-japanese-release-010032f00c04a000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "010032F00C04A000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización v1310720. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização v1310720. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update v1310720. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.4-perfil-depixtion-another-edition-0100ff1011870000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100FF1011870000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización 1.5. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização 1.5. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update 1.5. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.4-perfil-demon-slayer-kimetsu-no-yaiba-the-hinokami-chronicles-korean-release-01004b2016e7c000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "01004B2016E7C000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización 1.53. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização 1.53. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update 1.53. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.4-perfil-demon-slayer-kimetsu-no-yaiba-the-hinokami-chronicles-japanese-release-0100285016010000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100285016010000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización 1.53. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização 1.53. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update 1.53. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.4-perfil-demon-slayer-kimetsu-no-yaiba-the-hinokami-chronicles-2-korean-release-01001080208aa000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "01001080208AA000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización 1.80. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização 1.80. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update 1.80. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    3932
+   ]
+  },
+  {
+   "id": "2.1.4-perfil-danganronpa-v3-killing-harmony-anniversary-edition-chinese-release-01000f5014620000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "01000F5014620000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización 1.0.2. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização 1.0.2. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update 1.0.2. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.4-perfil-daemon-x-machina-japanese-and-asian-release-0100cb8005b26000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100CB8005B26000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización 1.4.2. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização 1.4.2. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update 1.4.2. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.4-perfil-crypt-of-the-necrodancer-japanese-release-01000e10094d0000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "01000E10094D0000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización v393216. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização v393216. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update v393216. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
    "id": "2.1.4-perfil-crypt-of-the-necrodancer",
    "version": "2.1.4",
    "date": "-",
@@ -6853,6 +8043,105 @@
    "reports": [
     7320
    ]
+  },
+  {
+   "id": "2.1.4-perfil-crymachina-nis-america-release-010055b01aa08000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "010055B01AA08000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización v196608. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização v196608. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update v196608. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    7029
+   ]
+  },
+  {
+   "id": "2.1.4-perfil-child-of-light-ultimate-edition-sold-on-its-own-01007d000ad8a000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "01007D000AD8A000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la versión base 1.0, sin actualizaciones. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a versão base 1.0, sem atualizações. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with the base version 1.0, no updates. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    6773
+   ]
+  },
+  {
+   "id": "2.1.4-perfil-cars-3-driven-to-win-another-edition-0100744001588000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100744001588000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la versión base 1.0.0, sin actualizaciones. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a versão base 1.0.0, sem atualizações. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with the base version 1.0.0, no updates. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    5230
+   ]
+  },
+  {
+   "id": "2.1.4-perfil-biped-chinese-release-0100aba011fc0000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100ABA011FC0000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización 1.1.0. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização 1.1.0. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update 1.1.0. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.1.4-perfil-alba-japanese-release-0100a7a01538c000",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100A7A01538C000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización 1.0.1. Lleva el mismo programa que la edición que ya teníamos, pero todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização 1.0.1. Ela tem o mesmo programa da edição que já tínhamos, mas ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update 1.0.1. It has the same program as the edition we already had, but we have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
   },
   {
    "id": "2.1.4-partidas-largas-tabla",

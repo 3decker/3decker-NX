@@ -644,6 +644,63 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | Eastward | `010071B00F63A000` | Profile from [Itsneslab/Eastward-Custom-Android](https://github.com/Itsneslab/Eastward-Custom-Android) (3f077251, by Itsneslab; GPL-3.0-or-later), not tested yet in this app; base version 1.0.0 (v0). Only the base game 1.0.0. It makes its shaders as it starts: Prepare opens it once by itself to save them |
 | ROMANCE OF THE THREE KINGDOMS 8 REMAKE (Asia) | `010019D01D736000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (a4b58d91, by isairz; GPL-3.0-only), not tested yet in this app; update 1.1.3 (v851968). It has a 60 fps option, experimental and off at first |
 | Pummel Party | `01007BA01B9B2000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (a4b58d91, by GJR787878; GPL-3.0-only), not tested yet in this app; update 1.14.1i (v65536). It has 276,000 shaders: preparing it takes long |
+| NARUTO SHIPPUDEN: ULTIMATE NINJA STORM 4 ROAD TO BORUTO (European release) | `01006CF00CF60000` | Another edition of a game already here (same program as `01003F800CF5C000`), not tested yet in this app; update v196608 |
+| NARUTO SHIPPUDEN: ULTIMATE NINJA STORM 4 ROAD TO BORUTO (American release) | `010084D00CF5E000` | Another edition of a game already here (same program as `01003F800CF5C000`), not tested yet in this app; update v131072 |
+| NARUTO SHIPPUDEN: ULTIMATE NINJA STORM 4 ROAD TO BORUTO (Asian release) | `010020100CF62000` | Another edition of a game already here (same program as `01003F800CF5C000`), not tested yet in this app; update 1.1.0 |
+| Persona 5 Royal (Japanese release) | `0100B880154FC000` | Another edition of a game already here (same program as `01004B10157F2000`), not tested yet in this app; update v131072 |
+| Sniper Elite 4 (Asian release) | `0100C11012C68000` | Another edition of a game already here (same program as `010007B010FCC000`), not tested yet in this app; update v131072 |
+| CRYMACHINA (NIS America release) | `010055B01AA08000` | Another edition of a game already here (same program as `01001AD01ABE8000`), not tested yet in this app; update v196608 |
+| Child of Light Ultimate Edition (sold on its own) | `01007D000AD8A000` | Another edition of a game already here (same program as `01006C70146A2001`), not tested yet in this app; base version 1.0 |
+| Cars 3: Driven to Win (another edition) | `0100744001588000` | Another edition of a game already here (same program as `01008D1001512000`), not tested yet in this app; base version 1.0.0 |
+| Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles 2 (Korean release) | `01001080208AA000` | Another edition of a game already here (same program as `0100AD80208A8000`), not tested yet in this app; update 1.80 |
+| SWORD ART ONLINE Fractured Daydream (Japanese release) | `010009D018A06000` | Another edition of a game already here (same program as `0100478018A0E000`), not tested yet in this app; update 1.5.0.0 |
+| PAC-MAN WORLD 2 Re-PAC (Japanese release) | `010065A01CFB6000` | Another edition of a game already here (same program as `0100C2801CFB8000`), not tested yet in this app; update 1.0.4 |
+| Sakuna: Of Rice and Ruin (Asian release) | `0100008011882000` | Another edition of a game already here (same program as `0100B1400E8FE000`), not tested yet in this app; update 1.0.9 |
+| Sakuna: Of Rice and Ruin (European release) | `0100B1500EF32000` | Another edition of a game already here (same program as `0100B1400E8FE000`), not tested yet in this app; update 1.0.9 |
+| Sakuna: Of Rice and Ruin (Korean release) | `0100D82012300000` | Another edition of a game already here (same program as `0100B1400E8FE000`), not tested yet in this app; update 1.0.9 |
+| Fate/Samurai Remnant (Japanese release) | `01000DA017CF0000` | Another edition of a game already here (same program as `01003AE01AA76000`), not tested yet in this app; update 1.3.2 |
+| Fate/Samurai Remnant (Asian release) | `0100B0701AA78000` | Another edition of a game already here (same program as `01003AE01AA76000`), not tested yet in this app; update 1.3.2 |
+| Remothered: Broken Porcelain (Japanese release) | `01000DF01234A000` | Another edition of a game already here (same program as `0100FBD00F5F6000`), not tested yet in this app; update v262144 |
+| Remothered: Broken Porcelain (Asian release) | `01000E10133B2000` | Another edition of a game already here (same program as `0100FBD00F5F6000`), not tested yet in this app; update v196608 |
+| Crypt of the NecroDancer (Japanese release) | `01000E10094D0000` | Another edition of a game already here (same program as `0100CEA007D08000`), not tested yet in this app; update v393216 |
+| Danganronpa V3: Killing Harmony Anniversary Edition (Chinese release) | `01000F5014620000` | Another edition of a game already here (same program as `01001AB0140F2000`), not tested yet in this app; update 1.0.2 |
+| Double Dragon Gaiden: Rise of the Dragons (Asian release) | `010010401BC1A000` | Another edition of a game already here (same program as `01005D001AE48000`), not tested yet in this app; update v458752 |
+| Rune Factory: Guardians of Azuma (another edition) | `010022A02008C000` | Another edition of a game already here (same program as `01003AF0200B0000`), not tested yet in this app; update 1.1.4 |
+| Rune Factory: Guardians of Azuma (Japanese release) | `0100CFB01CDCE000` | Another edition of a game already here (same program as `01003AF0200B0000`), not tested yet in this app; update 1.1.4 |
+| Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles (Japanese release) | `0100285016010000` | Another edition of a game already here (same program as `0100309016E7A000`), not tested yet in this app; update 1.53 |
+| Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles (Korean release) | `01004B2016E7C000` | Another edition of a game already here (same program as `0100309016E7A000`), not tested yet in this app; update 1.53 |
+| The Elder Scrolls V: Skyrim (Japanese release) | `010028D005A3C000` | Another edition of a game already here (same program as `01000A10041EA000`), not tested yet in this app; update 1.1.404.0 |
+| SUPER ROBOT WARS T (Japanese release) | `0100DC400CC5C000` | Another edition of a game already here (same program as `01006C900CC60000`), not tested yet in this app; update v262144 |
+| SUPER ROBOT WARS T Premium Anime Song & Sound Edition (Japanese release) | `01002C300CC5E000` | Another edition of a game already here (same program as `01006C900CC60000`), not tested yet in this app; update v262144 |
+| Diablo III: Eternal Collection (Japanese release) | `010032F00C04A000` | Another edition of a game already here (same program as `01001B300B9BE000`), not tested yet in this app; update v1310720 |
+| SnowRunner (Japanese release) | `01003310159F8000` | Another edition of a game already here (same program as `0100FBD013AB6000`), not tested yet in this app; update v2162688 |
+| Graveyard Keeper (another edition) | `010033900F308000` | Another edition of a game already here (same program as `0100B6800B5C8000`), not tested yet in this app; update v196608 |
+| Splatoon 2 (Japanese release) | `01003C700009C000` | Another edition of a game already here (same program as `01003BC0000A0000`), not tested yet in this app; update 5.5.2 |
+| Piczle Cross Adventure (Japanese release) | `01004E301138E000` | Another edition of a game already here (same program as `01000EE010B40000`), not tested yet in this app; update v131072 |
+| Immortals Fenyx Rising (Asian release) | `01006E60131B6000` | Another edition of a game already here (same program as `01004A600EC0A000`), not tested yet in this app; update v720896 |
+| Phoenotopia: Awakening (another edition) | `01006EB012FEC000` | Another edition of a game already here (same program as `01005E100A4F0000`), not tested yet in this app; update v393216 |
+| The Hundred Line -Last Defense Academy- (another edition) | `0100748021808000` | Another edition of a game already here (same program as `010093C0215B4000`), not tested yet in this app; update v524288 |
+| The Hundred Line -Last Defense Academy- (Japanese release) | `010079C01CFA6000` | Another edition of a game already here (same program as `010093C0215B4000`), not tested yet in this app; update v524288 |
+| The Hundred Line -Last Defense Academy- (Asian release) | `0100D9D021782000` | Another edition of a game already here (same program as `010093C0215B4000`), not tested yet in this app; update v524288 |
+| Kao the Kangaroo (Japanese release) | `010077C01769C000` | Another edition of a game already here (same program as `0100956016464000`), not tested yet in this app; update v262144 |
+| JoJo's Bizarre Adventure: All-Star Battle R (Japanese release) | `01008120128C2000` | Another edition of a game already here (same program as `010017A0128C4000`), not tested yet in this app; update 2.3.3 |
+| JoJo's Bizarre Adventure: All-Star Battle R (Asian release) | `010098A0128C6000` | Another edition of a game already here (same program as `010017A0128C4000`), not tested yet in this app; update v1114112 |
+| Wreckfest (Japanese release) | `0100908017CC8000` | Another edition of a game already here (same program as `0100DC0012E48000`), not tested yet in this app; update 1.0.2 |
+| Valiant Hearts: The Great War (sold on its own) | `010099700B01A000` | Another edition of a game already here (same program as `01006C70146A2002`), not tested yet in this app; base version 1.0 |
+| SUPER ROBOT WARS V Premium Anime Song & Sound Edition (Japanese release) | `0100A3A00E302000` | Another edition of a game already here (same program as `0100CA400E300000`), not tested yet in this app; update 1.0.2 |
+| Alba (Japanese release) | `0100A7A01538C000` | Another edition of a game already here (same program as `01007FB013B10000`), not tested yet in this app; update 1.0.1 |
+| Biped (Chinese release) | `0100ABA011FC0000` | Another edition of a game already here (same program as `010053B0117F8000`), not tested yet in this app; update 1.1.0 |
+| Streets of Rage 4 (another edition) | `0100AC0012068000` | Another edition of a game already here (same program as `0100EC9010258000`), not tested yet in this app; update v327680 |
+| Hatsune Miku: Project DIVA MEGA39's (Korean release) | `0100BE300FF62000` | Another edition of a game already here (same program as `01001CC00FA1A000`), not tested yet in this app; update v589824 |
+| Hatsune Miku: Project DIVA MEGA39's (Japanese and Asian release) | `0100F3100DA46000` | Another edition of a game already here (same program as `01001CC00FA1A000`), not tested yet in this app; update v589824 |
+| DAEMON X MACHINA (Japanese and Asian release) | `0100CB8005B26000` | Another edition of a game already here (same program as `0100B6400CA56000`), not tested yet in this app; update 1.4.2 |
+| Wolfenstein: Youngblood (Japanese release) | `0100D1F00EB72000` | Another edition of a game already here (same program as `01003BD00CAAE000`), not tested yet in this app; update 1.6 |
+| Life is Strange: Double Exposure (Asian release) | `0100DF301FA3C000` | Another edition of a game already here (same program as `0100B2301F4A8000`), not tested yet in this app; update 1.0.3 |
+| SUPER ROBOT WARS X Premium Anime Song & Sound Edition (Japanese release) | `0100EDF00E306000` | Another edition of a game already here (same program as `010026800E304000`), not tested yet in this app; update 1.0.1 |
+| ŌKAMI HD (Japanese release) | `0100F10009870000` | Another edition of a game already here (same program as `0100276009872000`), not tested yet in this app; base version 1.0.0 |
+| My Time at Sandrock (Asian release) | `0100F5101C890000` | Another edition of a game already here (same program as `0100B63016916000`), not tested yet in this app; update v720896 |
+| Until Then (Japanese release) | `0100FA30239FA000` | Another edition of a game already here (same program as `010019C023004000`), not tested yet in this app; update v458752 |
+| Depixtion (another edition) | `0100FF1011870000` | Another edition of a game already here (same program as `0100C9100FAE2000`), not tested yet in this app; update 1.5 |
 
 <a id="games-183-nx"></a>
 Only run on a Mac (Switch 1):
@@ -1560,7 +1617,7 @@ too.
 
 <!-- PEANUTS begin: the Supported games table, written by peanuts/scripts/games_catalog.py from peanuts/games.tsv, peanuts/release-titles.txt and the profiles. Edit peanuts/games.tsv, not this table -->
 
-This table has the 1129 Switch 1 games with a profile in Peanuts Native 0.2.2.1. A profile is how the app prepares a game, not a promise that it works: many of these games are untested. The [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) has what players report of each game. The count of Switch 1 profiles is 22 higher than this table's, because 22 of them are for another program of a game listed here. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
+This table has the 1186 Switch 1 games with a profile in Peanuts Native 0.2.2.1. A profile is how the app prepares a game, not a promise that it works: many of these games are untested. The [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) has what players report of each game. The count of Switch 1 profiles is 22 higher than this table's, because 22 of them are for another program of a game listed here. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
 
 | Game | Title ID | Game update | Companion | Brought by |
 |---|---|---|---|---|
@@ -1601,6 +1658,7 @@ This table has the 1129 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Akai Katana Shin | `0100BE6017C7A000` | 1.0.1 | No |  |
 | Alan Wake Remastered | `0100623017A58000` | 1.0.1 | No |  |
 | Alba | `01007FB013B10000` | 1.2.3, 1.0.1 | No |  |
+| Alba (Japanese release) | `0100A7A01538C000` | 1.0.1 | No |  |
 | Alien: Isolation | `010075D00E8BA000` | 1.1 | No |  |
 | Angel at Dusk | `010036C01F8D8000` | 2.08 | No |  |
 | Animal Crossing: New Horizons | `01006F8002326000` | 3.0.3 | Yes |  |
@@ -1673,6 +1731,7 @@ This table has the 1129 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | BioShock Remastered | `0100AD10102B2000` | 1.0.2, 1.0.3 | No |  |
 | Biped | `010067E01198A000` | 2.0.0 | No |  |
 | Biped | `010053B0117F8000` | 1.1.0 | No |  |
+| Biped (Chinese release) | `0100ABA011FC0000` | 1.1.0 | No |  |
 | Biped 2 | `01004240237F6000` | 2.0.1 | No |  |
 | Blanc | `010039501405E000` | 1.1.2 | No |  |
 | Blasphemous | `0100698009C6E000` | 1.0.8 | No |  |
@@ -1716,6 +1775,7 @@ This table has the 1129 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Cardfight!! Vanguard Dear Days 2 | `0100B6F01DAF6000` | 1.7.2 | No |  |
 | CARRION | `0100B1600E9AE000` | 1.0.12 | No |  |
 | Cars 3: Driven to Win | `01008D1001512000` | 1.0.0 | No |  |
+| Cars 3: Driven to Win (another edition) | `0100744001588000` | 1.0.0 | No |  |
 | Castlevania Dominus Collection | `0100FA501AF90000` | 1.3.1 | No |  |
 | Castlevania: Belmont's Curse | `0100BA4026E94000` | 1.1.0, 1.1.4 | Yes |  |
 | Cat Quest III | `010088501B8F2000` | 1.4.7 | No |  |
@@ -1725,6 +1785,7 @@ This table has the 1129 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Chained Echoes | `0100C510166F0000` | 1.41 | Yes |  |
 | Chants Of Sennaar | `0100543019CB0000` | 1.0.3 | No |  |
 | Chicory: A Colorful Tale | `0100DEC01622A000` | 1.0.4 | No |  |
+| Child of Light Ultimate Edition (sold on its own) | `01007D000AD8A000` | 1.0 | No |  |
 | Child of Light Ultimate Edition + Valiant Hearts: The Great War | `01006C70146A2000` | 1.0 | No |  |
 | CHRONO CROSS: THE RADICAL DREAMERS EDITION | `0100AC20128AC000` | 1.0.3 | No |  |
 | Circuit Superstars | `010001000EB0C000` | 1.6.0 | No |  |
@@ -1750,7 +1811,9 @@ This table has the 1129 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | CrossCode | `01003D90058FC000` | 1.0.19 | No |  |
 | Cruis'n Blast | `0100B41013C82000` | 1.07 | No |  |
 | CRYMACHINA | `01001AD01ABE8000` | 1.2.0 | No |  |
+| CRYMACHINA (NIS America release) | `010055B01AA08000` | v196608 | No |  |
 | Crypt of the NecroDancer | `0100CEA007D08000` | 4.2.1-b5668 | No |  |
+| Crypt of the NecroDancer (Japanese release) | `01000E10094D0000` | v393216 | No |  |
 | Crysis 2 Remastered | `0100582010AE0000` | 1.3.0 | No |  |
 | Crysis 3 Remastered | `0100CD3010AE2000` | 1.3.0 | No |  |
 | Crysis Remastered | `0100E66010ADE000` | 1.8.0 | No |  |
@@ -1763,6 +1826,7 @@ This table has the 1129 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Curious Expedition 2 | `010033500E0DC000` | 3.3.2 | No |  |
 | Cytus α | `010063100B2C2000` | 1.0.6 | No |  |
 | DAEMON X MACHINA | `0100B6400CA56000` | 1.4.2 | No |  |
+| DAEMON X MACHINA (Japanese and Asian release) | `0100CB8005B26000` | 1.4.2 | No |  |
 | Danganronpa 2: Goodbye Despair Anniversary Edition | `010083A014174000` | 1.0.1 | No |  |
 | Danganronpa 2: Goodbye Despair Anniversary Edition (Asian release) | `01000D20140F0000` | 1.0.1 | No |  |
 | Danganronpa S: Ultimate Summer Camp | `0100DF3014170000` | 1.0.3 | No |  |
@@ -1770,6 +1834,7 @@ This table has the 1129 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Danganronpa V3: Killing Harmony Anniversary Edition | `010083A016192000` | 1.0.2 | No |  |
 | Danganronpa V3: Killing Harmony Anniversary Edition | `010063F014176000` | 1.0.2 | No |  |
 | Danganronpa V3: Killing Harmony Anniversary Edition (Asian release) | `01001AB0140F2000` | 1.0.2 | No |  |
+| Danganronpa V3: Killing Harmony Anniversary Edition (Chinese release) | `01000F5014620000` | 1.0.2 | No |  |
 | Danganronpa: Trigger Happy Havoc Anniversary Edition | `0100812014172000` | 1.0.1 | No |  |
 | Danganronpa: Trigger Happy Havoc Anniversary Edition (Asian release) | `0100BF70140EE000` | 1.0.1 | No |  |
 | Dark Auction | `010029A0250DE000` | 1.0.7 | No |  |
@@ -1788,13 +1853,18 @@ This table has the 1129 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Deathsmiles I・II | `01009120119B4000` | 1.0.5 | No |  |
 | Deep Rock Galactic: Survivor | `01003EC027CC8000` | 1.0.3 | No |  |
 | Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles | `0100309016E7A000` | 1.53 | No |  |
+| Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles (Japanese release) | `0100285016010000` | 1.53 | No |  |
+| Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles (Korean release) | `01004B2016E7C000` | 1.53 | No |  |
 | Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles 2 | `0100AD80208A8000` | 1.80, 2.01 | No |  |
+| Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles 2 (Korean release) | `01001080208AA000` | 1.80 | No |  |
 | DEMONS' NIGHT FEVER | `0100B8E026374000` | 1.0.0 | No |  |
 | Depixtion | `0100C9100FAE2000` | 1.5 | No |  |
+| Depixtion (another edition) | `0100FF1011870000` | 1.5 | No |  |
 | Destroy All Humans! | `01009E701356A000` | 1.0.0, 1.0.1 | No |  |
 | Devil May Cry 3 Special Edition | `01007B600D5BC000` | 1.0.0, 1.0.1 | No |  |
 | Diablo II: Resurrected | `0100726014352000` | 1.0.34.0 | No |  |
 | Diablo III: Eternal Collection | `01001B300B9BE000` | 2.7.7.92380 | Yes |  |
+| Diablo III: Eternal Collection (Japanese release) | `010032F00C04A000` | v1310720 | No |  |
 | Dicevaders | `01000C0029156000` | 1.0.1 | No |  |
 | Digimon Story Cyber Sleuth: Complete Edition | `010014E00DB56000` | 1.0.3 | No |  |
 | Digimon Story Time Stranger | `010062E01FE0C000` | 1.2.2 | Yes | <a href="https://github.com/intermission88"><img src="https://img.shields.io/badge/intermission88-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="intermission88"></a> |
@@ -1819,6 +1889,7 @@ This table has the 1129 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Doraemon Story of Seasons: Friends of the Great Kingdom | `01009B50139A8000` | 1.3.0 | No | <a href="https://github.com/Filip722"><img src="https://img.shields.io/badge/Filip722-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Filip722"></a> |
 | Double Dragon & Kunio-kun: Retro Brawler Bundle | `0100C0E00F0AC000` | 1.0.0 | No |  |
 | Double Dragon Gaiden: Rise of the Dragons | `01005D001AE48000` | 1.0.15 | No |  |
+| Double Dragon Gaiden: Rise of the Dragons (Asian release) | `010010401BC1A000` | v458752 | No |  |
 | Double Dragon Revive | `01006AE02236C000` | 1.0.0, N1.10 | No | <a href="https://github.com/tapionallanaire"><img src="https://img.shields.io/badge/tapionallanaire-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="tapionallanaire"></a> |
 | Downwell | `010093D00C726000` | 1.0.2 | No |  |
 | Dr Kawashima's Brain Training for Nintendo Switch (Korea) | `010062200D392000` | 1.0.0 | No |  |
@@ -1872,6 +1943,8 @@ This table has the 1129 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Fate/EXTELLA | `010053E002EA2000` | 1.0.0 | No |  |
 | Fate/hollow ataraxia REMASTERED | `010070E022546000` | 1.0.2 b723 | No |  |
 | Fate/Samurai Remnant | `01003AE01AA76000` | 1.3.2 | No |  |
+| Fate/Samurai Remnant (Asian release) | `0100B0701AA78000` | 1.3.2 | No |  |
+| Fate/Samurai Remnant (Japanese release) | `01000DA017CF0000` | 1.3.2 | No |  |
 | Fate/stay night REMASTERED | `010023301E41C000` | 1.4.1 | No |  |
 | Fe | `0100D2600736A000` | 1.0.0 | No |  |
 | FEZ | `01008D900B984000` | 1.0.2 | No |  |
@@ -1925,6 +1998,7 @@ This table has the 1129 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Grand Theft Auto: Vice City – The Definitive Edition | `0100182014022000` | 1.0.8 | No |  |
 | GRANDIA II HD Remaster | `0100E0600BBC8002` | 1.01.19 | No |  |
 | Graveyard Keeper | `0100B6800B5C8000` | 1.0.0.4633 | No |  |
+| Graveyard Keeper (another edition) | `010033900F308000` | v196608 | No |  |
 | Graveyard Keeper 2 | `0100005027A18000` | 1.0.4, 1.0.5 | No |  |
 | Graze Counter GM | `0100D700189C0000` | 1.0.2 | No |  |
 | Green Hell | `0100453012FEA000` | 1.0 | No |  |
@@ -1947,6 +2021,8 @@ This table has the 1129 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | HARVESTELLA | `0100521017B2A000` | 1.0.2 | No |  |
 | Hatsune Miku Logic Paint S | `0100B4101459A000` | 1.2.3 | No |  |
 | Hatsune Miku: Project DIVA Mega Mix | `01001CC00FA1A000` | 1.0.6 | No |  |
+| Hatsune Miku: Project DIVA MEGA39's (Japanese and Asian release) | `0100F3100DA46000` | v589824 | No |  |
+| Hatsune Miku: Project DIVA MEGA39's (Korean release) | `0100BE300FF62000` | v589824 | No |  |
 | Hauntii | `0100BB801B79C000` | 1.0.1 | No |  |
 | Haven | `0100E2600DBAA000` | v0 | No |  |
 | Hazelnut Hex | `01000CA019236000` | 1.1.0 | No |  |
@@ -1975,6 +2051,7 @@ This table has the 1129 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Iconoclasts | `0100BC60099FE000` | 1.15p | No | <a href="https://github.com/rossmessing"><img src="https://img.shields.io/badge/rossmessing-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="rossmessing"></a> |
 | Ikaruga | `01009F20086A0000` | 1.0.2 | No |  |
 | Immortals Fenyx Rising | `01004A600EC0A000` | 1.3.4 | No |  |
+| Immortals Fenyx Rising (Asian release) | `01006E60131B6000` | v720896 | No |  |
 | INAZUMA ELEVEN: Victory Road | `0100B36008F90000` | 7.0.0, 7.3.0 | No |  |
 | inKONBINI: One Store, Many Stories | `0100DFD026430000` | 1.0.203.0 | No |  |
 | Inscryption | `010027F017B12000` | 1.41.2 | No | <a href="https://github.com/rossmessing"><img src="https://img.shields.io/badge/rossmessing-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="rossmessing"></a> |
@@ -1989,10 +2066,13 @@ This table has the 1129 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Jack Jeanne | `010036D01937E000` | 1.0.2 | No |  |
 | Japanese Rural Life Adventure | `0100ECB027316000` | 1.2.0 | No |  |
 | JoJo's Bizarre Adventure: All-Star Battle R | `010017A0128C4000` | 2.3.3 | No |  |
+| JoJo's Bizarre Adventure: All-Star Battle R (Asian release) | `010098A0128C6000` | v1114112 | No |  |
+| JoJo's Bizarre Adventure: All-Star Battle R (Japanese release) | `01008120128C2000` | 2.3.3 | No |  |
 | JUMP FORCE - Deluxe Edition | `0100183010F12000` | 1.08 | No |  |
 | K-Pop Rising - Dream to Shine | `0100C9302832C000` | 1.0.6962 | No | <a href="https://github.com/Filip722"><img src="https://img.shields.io/badge/Filip722-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Filip722"></a> |
 | KAMEN RIDER CLIMAX SCRAMBLE | `0100BDC00A664000` | 1.2.0 | No |  |
 | Kao the Kangaroo | `0100956016464000` | 1.3, 1.5 | No |  |
+| Kao the Kangaroo (Japanese release) | `010077C01769C000` | v131072, v262144 | No |  |
 | Katamari Damacy REROLL | `0100D7000C2C6000` | 1.2 | No | <a href="https://github.com/Filip722"><img src="https://img.shields.io/badge/Filip722-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Filip722"></a> |
 | Katana ZERO | `010029600D56A000` | 1.0.5 | No |  |
 | KEMONO FRIENDS PICROSS | `01004B100BDA2000` | 1.0.0 | No |  |
@@ -2037,6 +2117,7 @@ This table has the 1129 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Life is Strange Remastered | `0100DC301186A000` | 1.0.0, 1.0.1 | No |  |
 | Life is Strange: Before the Storm Remastered | `010008501186E000` | 1.0 | No |  |
 | Life is Strange: Double Exposure | `0100B2301F4A8000` | 1.0.3 | No |  |
+| Life is Strange: Double Exposure (Asian release) | `0100DF301FA3C000` | 1.0.3 | No |  |
 | Life is Strange: True Colors | `0100500012AB4000` | 1.0.4 | No |  |
 | Like Dreamer | `01003CA01952E000` | 1.0.0 | No |  |
 | LIMBO | `01009C8009026000` | 1.0.3 | No |  |
@@ -2139,11 +2220,15 @@ This table has the 1129 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | My Little Puppy | `01005EB0269DE000` | v0 | No |  |
 | My Nonogram Waifu: Forbidden Love | `010019801C616000` | 1.0 | No |  |
 | My Time at Sandrock | `0100B63016916000` | 1.4.2.0 | Yes |  |
+| My Time at Sandrock (Asian release) | `0100F5101C890000` | v720896 | No |  |
 | MySims | `010040601FFDE000` | 1.0.0, 1.4.643285f | No |  |
 | NAMCO MUSEUM | `010002F001220000` | 1.0.2 | No |  |
 | NAMCO MUSEUM ARCHIVES Vol 1 | `010084E010E18000` | 1.0.3 | No |  |
 | NAMCO MUSEUM ARCHIVES Vol 2 | `0100BCE010E1A000` | 1.0.0 | No |  |
 | NARUTO SHIPPUDEN: ULTIMATE NINJA STORM 4 ROAD TO BORUTO | `01003F800CF5C000` | 1.1.0 | No |  |
+| NARUTO SHIPPUDEN: ULTIMATE NINJA STORM 4 ROAD TO BORUTO (American release) | `010084D00CF5E000` | v131072 | No |  |
+| NARUTO SHIPPUDEN: ULTIMATE NINJA STORM 4 ROAD TO BORUTO (Asian release) | `010020100CF62000` | 1.1.0 | No |  |
+| NARUTO SHIPPUDEN: ULTIMATE NINJA STORM 4 ROAD TO BORUTO (European release) | `01006CF00CF60000` | v196608 | No |  |
 | NARUTO SHIPPUDEN: Ultimate Ninja STORM TRILOGY | `0100EC800800C000` | 1.0.0 | No |  |
 | NARUTO SHIPPUDEN™: Ultimate Ninja® STORM 3 Full Burst | `01006BB00800A000` | 1.0.1 | No |  |
 | NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS | `01005A20190A6000` | 1.70, 1.7.1 | No | <a href="https://github.com/tapionallanaire"><img src="https://img.shields.io/badge/tapionallanaire-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="tapionallanaire"></a> |
@@ -2191,6 +2276,7 @@ This table has the 1129 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | OCTOPATH TRAVELER 0 (Asian version) | `01001300232F4000` | 1.0.4, 1.0.5 | No |  |
 | OCTOPATH TRAVELER II | `0100A3501946E000` | 1.1.1 | No | <a href="https://github.com/zelkibuilds"><img src="https://img.shields.io/badge/zelkibuilds-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="zelkibuilds"></a> |
 | Ōkami HD | `0100276009872000` | 1.0.0 | No | <a href="https://github.com/darth0n3"><img src="https://img.shields.io/badge/darth0n3-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="darth0n3"></a> |
+| ŌKAMI HD (Japanese release) | `0100F10009870000` | 1.0.0 | No |  |
 | OlliOlli World | `0100C5D01128E000` | 1.3.1b | No |  |
 | OMORI | `010014E017B14000` | 1.0.4 | No |  |
 | Once Upon a Katamari | `0100BDF0197C8000` | 2.0.2 | No | <a href="https://github.com/Filip722"><img src="https://img.shields.io/badge/Filip722-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Filip722"></a> |
@@ -2209,6 +2295,7 @@ This table has the 1129 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Overcooked! All You Can Eat | `0100F28011892000` | 1.0.12 | No |  |
 | Overcooked! Special Edition | `01009B900401E000` | 1.1.1 | No |  |
 | PAC-MAN WORLD 2 Re-PAC | `0100C2801CFB8000` | 1.0.0, 1.0.4 | No |  |
+| PAC-MAN WORLD 2 Re-PAC (Japanese release) | `010065A01CFB6000` | 1.0.4 | No |  |
 | Paper Mario: The Origami King | `0100A3900C3E2000` | 1.0.1 | No |  |
 | Paper Mario: The Thousand-Year Door | `0100ECD018EBE000` | 1.0.1 | No | <a href="https://github.com/Filip722"><img src="https://img.shields.io/badge/Filip722-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Filip722"></a> |
 | PARANORMASIGHT: The Mermaid's Curse | `0100FA801DB0A000` | 1.1.1 | No |  |
@@ -2224,10 +2311,12 @@ This table has the 1129 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Persona 4 Golden | `010062B01525C000` | 1.0.2 | Yes | <a href="https://github.com/Alliance-Sky"><img src="https://img.shields.io/badge/Alliance--Sky-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Alliance-Sky"></a> |
 | Persona 5 Royal | `01005CA01580E000` | 1.0.2 | Yes |  |
 | Persona 5 Royal (Asia) | `01004B10157F2000` | 1.0.2 | No |  |
+| Persona 5 Royal (Japanese release) | `0100B880154FC000` | v131072 | No |  |
 | Persona 5 Strikers | `0100801011C3E000` | 1.0.0 | No |  |
 | Persona 5 Tactica | `010087701B092000` | 1.1.0 | No |  |
 | Phoenix Wright: Ace Attorney Trilogy | `0100CB000A142000` | 1.1.0 | No |  |
 | Phoenotopia: Awakening | `01005E100A4F0000` | 1.3.3 | No |  |
+| Phoenotopia: Awakening (another edition) | `01006EB012FEC000` | v393216 | No |  |
 | Pic-a-Pix Deluxe | `01005F900416E000` | 1.20 | No |  |
 | Pic-a-Pix Pieces | `010065500C980000` | 1.01 | No |  |
 | Picross -LogiartGrimoire- | `010061501E5C4000` | 1.1.0 | No |  |
@@ -2255,6 +2344,7 @@ This table has the 1129 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Picture Painting Puzzle 1000! | `0100A1A00C5D8000` | 1.0.2 | No |  |
 | Piczle Colors | `010029600CD44000` | 1.1.0 | No |  |
 | Piczle Cross Adventure | `01000EE010B40000` | 1.0.1 | No |  |
+| Piczle Cross Adventure (Japanese release) | `01004E301138E000` | v131072 | No |  |
 | Piczle Cross: Rune Factory | `0100147020984000` | 1.04 | No |  |
 | Piczle Cross: Story of Seasons | `01003F201C5BA000` | 1.021 | No |  |
 | Piczle Lines 2: Into The Puzzleverse | `01008B1019442000` | 1.03 | No |  |
@@ -2314,6 +2404,8 @@ This table has the 1129 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Red Dead Redemption | `01007820196A6000` | 1.0.7 | No |  |
 | Refunct | `01007A800D520000` | 11.1 | No |  |
 | Remothered: Broken Porcelain | `0100FBD00F5F6000` | v589824 | No |  |
+| Remothered: Broken Porcelain (Asian release) | `01000E10133B2000` | v196608 | No |  |
+| Remothered: Broken Porcelain (Japanese release) | `01000DF01234A000` | v262144 | No |  |
 | Resident Evil | `010050F00BC1A000` | 1.0.0 | No |  |
 | Resident Evil 0 HD Remaster | `010097000BC10000` | 1.0.0 | No |  |
 | Resident Evil 4 | `010099A00BC1E000` | 131072 | Yes |  |
@@ -2353,8 +2445,13 @@ This table has the 1129 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Rune Factory 4 Special | `010051D00E3A4000` | 1.0.1 | No |  |
 | Rune Factory 5 | `01002F7013224000` | 1.0.2 | No |  |
 | Rune Factory: Guardians of Azuma | `01003AF0200B0000` | 1.1.4 | No |  |
+| Rune Factory: Guardians of Azuma (another edition) | `010022A02008C000` | 1.1.4 | No |  |
+| Rune Factory: Guardians of Azuma (Japanese release) | `0100CFB01CDCE000` | 1.1.4 | No |  |
 | S.T.A.L.K.E.R.: Call of Prypiat | `010008E01E32A000` | 1.0.3 | No |  |
 | Sakuna: Of Rice and Ruin | `0100B1400E8FE000` | 1.0.9 | No |  |
+| Sakuna: Of Rice and Ruin (Asian release) | `0100008011882000` | 1.0.9 | No |  |
+| Sakuna: Of Rice and Ruin (European release) | `0100B1500EF32000` | 1.0.9 | No |  |
+| Sakuna: Of Rice and Ruin (Korean release) | `0100D82012300000` | 1.0.9 | No |  |
 | Sally Face | `0100BBF0122B4000` | 1.5.50 | No |  |
 | Salt and Sanctuary | `0100D250083B4000` | 1.0.0, 1.0.3 | No |  |
 | Sam & Max Save the World | `0100CD301354E000` | 1.0.0, 2.2.0 | No |  |
@@ -2406,7 +2503,9 @@ This table has the 1129 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Slay the Spire | `010026300BA4A000` | 1.0 | No |  |
 | Slots & Daggers | `0100A23026CF6000` | 1.0.2 | No |  |
 | Sniper Elite 4 | `010007B010FCC000` | 1.3 | No |  |
+| Sniper Elite 4 (Asian release) | `0100C11012C68000` | v131072 | No |  |
 | SnowRunner | `0100FBD013AB6000` | 1.0.42 | No |  |
+| SnowRunner (Japanese release) | `01003310159F8000` | v2162688 | No |  |
 | SONIC FORCES | `0100111004460000` | 1.1.0 | No |  |
 | SONIC FORCES | `01001270012B6000` | 1.1.0 | No |  |
 | Sonic Frontiers | `01004AD014BF0000` | 1.4.1 | No |  |
@@ -2428,6 +2527,7 @@ This table has the 1129 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Spiritfarer | `0100BD400DC52000` | 1.14 | No |  |
 | Splatoon 2 | `01003BC0000A0000` | 5.5.2 | No |  |
 | Splatoon 2 (Europe) | `0100F8F0000A2000` | 5.5.2 | No |  |
+| Splatoon 2 (Japanese release) | `01003C700009C000` | 5.5.2 | No |  |
 | Splatoon 3 | `0100C2500FC20000` | 12.0.1 | No |  |
 | SpongeBob SquarePants: The Cosmic Shake | `01009FB0172F4000` | 1.0.7 | No |  |
 | SpongeBob SquarePants: Titans of the Tide | `0100A0902789A000` | 1.4.0 | No |  |
@@ -2462,6 +2562,7 @@ This table has the 1129 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Stranded Deep | `01004F4014C62000` | 1.03 | No |  |
 | Stray | `010075101EF84000` | 1.0.0, 1.6.0 | No | <a href="https://github.com/dnyan007"><img src="https://img.shields.io/badge/dnyan007-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="dnyan007"></a> |
 | Streets of Rage 4 | `0100EC9010258000` | 1.0.9 | No |  |
+| Streets of Rage 4 (another edition) | `0100AC0012068000` | v327680 | No |  |
 | Subnautica | `0100429011144000` | 1.23.83358 | No |  |
 | Subnautica: Below Zero | `010014C011146000` | 1.23.55063 | No |  |
 | Suika Game | `0100800015926000` | 2.4.3 | No |  |
@@ -2487,12 +2588,17 @@ This table has the 1129 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | SUPER ROBOT WARS 30 | `010022201229A000` | 1.2.3 | No |  |
 | SUPER ROBOT WARS 30 (Korean version) | `0100ECB0129BE000` | 1.2.3 | No |  |
 | SUPER ROBOT WARS T | `01006C900CC60000` | 1.0.5 | No |  |
+| SUPER ROBOT WARS T (Japanese release) | `0100DC400CC5C000` | v262144 | No |  |
+| SUPER ROBOT WARS T Premium Anime Song & Sound Edition (Japanese release) | `01002C300CC5E000` | v262144 | No |  |
 | SUPER ROBOT WARS V | `0100CA400E300000` | 1.0.2 | No |  |
+| SUPER ROBOT WARS V Premium Anime Song & Sound Edition (Japanese release) | `0100A3A00E302000` | 1.0.2 | No |  |
 | SUPER ROBOT WARS X | `010026800E304000` | 1.0.1 | No |  |
+| SUPER ROBOT WARS X Premium Anime Song & Sound Edition (Japanese release) | `0100EDF00E306000` | 1.0.1 | No |  |
 | SUPER ROBOT WARS Y | `010063301BD50000` | 1.4.1 | No |  |
 | Super Smash Bros. Ultimate | `01006A800016E000` | 13.0.5 | No | <a href="https://github.com/bryan-era24"><img src="https://img.shields.io/badge/bryan--era24-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="bryan-era24"></a> |
 | Super Woden Rally Edge | `010066C027434000` | 1.0.0 | No |  |
 | SWORD ART ONLINE Fractured Daydream | `0100478018A0E000` | 1.5.0.0 | No |  |
+| SWORD ART ONLINE Fractured Daydream (Japanese release) | `010009D018A06000` | 1.5.0.0 | No |  |
 | System Shock 2: 25th Anniversary Remaster | `0100CD901E498000` | 1.3.0 | No |  |
 | Tactics Ogre: Reborn | `0100E12013C1A000` | 1.0.7 | No |  |
 | Taiko no Tatsujin: Drum 'n' Fun! | `01002C000B552000` | 1.4.12 | No |  |
@@ -2524,6 +2630,7 @@ This table has the 1129 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | The Cosmic Wheel Sisterhood | `010013401ABDC000` | 1.1.1 | No |  |
 | The DioField Chronicle | `010032B015D66000` | 1.2.0 | No |  |
 | The Elder Scrolls V: Skyrim | `01000A10041EA000` | 1.1.404.0 | No |  |
+| The Elder Scrolls V: Skyrim (Japanese release) | `010028D005A3C000` | 1.1.404.0 | No |  |
 | The Expanse: A Telltale Series - Deluxe Edition | `01001DD020796000` | 1.0.0 | No |  |
 | The Game Of Life 2 | `0100B620139D8000` | 1.0.2 | No |  |
 | the Game Of Life for Nintendo Switch | `010012B020FDA000` | 1.1.1 | No |  |
@@ -2534,6 +2641,9 @@ This table has the 1129 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | THE HOUSE OF THE DEAD 2: Remake | `01007A3024D10000` | 1.0.0, 1.0.2 | No | <a href="https://github.com/Sed-El"><img src="https://img.shields.io/badge/Sed--El-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Sed-El"></a> |
 | THE HOUSE OF THE DEAD: Remake | `010088401495E000` | 1.0.0, 1.1.0 | No | <a href="https://github.com/Sed-El"><img src="https://img.shields.io/badge/Sed--El-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Sed-El"></a> |
 | The Hundred Line -Last Defense Academy- | `010093C0215B4000` | 1.2.1 | No | <a href="https://github.com/buinghia98"><img src="https://img.shields.io/badge/buinghia98-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="buinghia98"></a> |
+| The Hundred Line -Last Defense Academy- (another edition) | `0100748021808000` | v524288 | No |  |
+| The Hundred Line -Last Defense Academy- (Asian release) | `0100D9D021782000` | v524288 | No |  |
+| The Hundred Line -Last Defense Academy- (Japanese release) | `010079C01CFA6000` | v524288 | No |  |
 | The Invincible | `01001C70249B8000` | 1.0.0 | No |  |
 | The Journey Down Trilogy | `01008EF00C900000` | 1.0.0 | No |  |
 | THE KING OF FIGHTERS XIII GLOBAL MATCH | `0100DC701A388000` | 1.0.3 | No |  |
@@ -2629,11 +2739,13 @@ This table has the 1129 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Unpacking | `0100701015846000` | 2.01 | No |  |
 | Unravel Two | `0100E5D00CC0C000` | 1.0.1 | No |  |
 | Until Then | `010019C023004000` | 1.0.7, 1.0.9 | No |  |
+| Until Then (Japanese release) | `0100FA30239FA000` | v393216, v458752 | No |  |
 | Untitled Goose Game | `010082400BCC6000` | 458752 | No | <a href="https://github.com/Alliance-Sky"><img src="https://img.shields.io/badge/Alliance--Sky-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Alliance-Sky"></a> |
 | Urban Jungle | `0100304027592000` | 1.0.1 | No |  |
 | Urban Myth Dissolution Center | `0100B2401D2A8000` | 1.3.0 | No |  |
 | Vagante | `01005010150CA000` | 1.0.2, 1.1.1 | No |  |
 | Valiant Hearts: Coming Home | `0100EDB01D368000` | 1.0.1 | No |  |
+| Valiant Hearts: The Great War (sold on its own) | `010099700B01A000` | 1.0 | No |  |
 | Valkyria Chronicles 4 | `01005C600AC68000` | 1.0.0 | No |  |
 | Valkyria Chronicles 4 | `0100C11009378000` | 1.0.1 | No |  |
 | Vampire Crawlers | `010040502453E000` | v1.5.1 | No |  |
@@ -2665,9 +2777,11 @@ This table has the 1129 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | WITCH ON THE HOLY NIGHT | `0100751018DBA000` | 1.0.3 | No |  |
 | Wolfenstein II: The New Colossus | `01009040091E0000` | 1.2 | No |  |
 | Wolfenstein: Youngblood | `01003BD00CAAE000` | 1.6 | No |  |
+| Wolfenstein: Youngblood (Japanese release) | `0100D1F00EB72000` | 1.6 | No |  |
 | Woodo | `01001B90277BE000` | 1.1 | No |  |
 | World War Z | `010099F013898000` | 1.0.8 | No |  |
 | Wreckfest | `0100DC0012E48000` | 1.0.2 | No |  |
+| Wreckfest (Japanese release) | `0100908017CC8000` | 1.0.2 | No |  |
 | WWE 2K18 | `010009800203E000` | 1.04 | No |  |
 | XCOM 2 Collection | `0100D0B00FB74000` | 1.0.3 | No |  |
 | Xenoblade Chronicles 2 | `0100E95004038000` | 2.1.0, 3.0.1 | No | <a href="https://github.com/tapionallanaire"><img src="https://img.shields.io/badge/tapionallanaire-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="tapionallanaire"></a> |
