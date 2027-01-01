@@ -5840,6 +5840,23 @@
    "area": "app"
   },
   {
+   "id": "2.1.6-gamecube-wii-memoria-texturas",
+   "version": "2.1.6",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los paquetes de texturas de GameCube y Wii usan menos memoria: puede evitar cierres al jugar con ellos. Con uno muy grande, una textura puede tardar un momento en verse nítida al volver a un lugar. No lo hemos probado en un teléfono.",
+    "pt": "Os pacotes de texturas de GameCube e Wii usam menos memória: pode evitar fechamentos ao jogar com eles. Com um muito grande, uma textura pode levar um instante para ficar nítida ao voltar a um lugar. Ainda não testamos em um celular.",
+    "en": "GameCube and Wii texture packs use less memory: this may avoid closings when playing with them. With a very large one, a texture can take a moment to look sharp when you return to a place. Not tested on a phone yet."
+   },
+   "area": "consolas"
+  },
+  {
    "id": "2.1.6-driver-de-prueba-a735",
    "version": "2.1.6",
    "date": "-",
