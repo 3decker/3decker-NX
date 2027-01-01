@@ -5,7 +5,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
 ACT = REPO / 'android/app/src/main/java/dev/nxnative/android/GameActivity.java'
-LINE = 'envFlags(env, "TU_DEBUG", "DM_VK_TU_FLUSHALL=1", "flushall", "DM_VK_TU_NO_LRZ_FC=1", "nolrzfc", "DM_VK_TU_SYSMEM=1", "sysmem");'   # one TU_DEBUG line for the three options
+LINE = 'envFlags(env, "TU_DEBUG", "DM_VK_TU_FLUSHALL=1", "flushall", "DM_VK_TU_NO_LRZ_FC=1", "nolrzfc", "DM_VK_TU_SYSMEM=1", "sysmem", "DM_VK_TU_NOUBWC=1", "noubwc");'   # one TU_DEBUG line for the four options
 PREAMBLE = 'envFlags(env, "IR3_SHADER_DEBUG", "DM_VK_IR3_NOPREAMBLE=1", "nopreamble", "DM_VK_TU_LATE_PREAMBLE=1", "noearlypreamble");'
 MERGE = 'TurnipMode.merge(env, Prefs.turnipMode(this, id));'
 HELPER = '''    static void envFlags(List<String> env, String var, String... pairs) {
@@ -35,6 +35,11 @@ class TuFlushall(unittest.TestCase):
         self.assertLess(body.index(LINE), body.index(MERGE), 'Turnip render mode folds the options\' TU_DEBUG line into its own, so it comes after')
         self.assertNotIn('env.add("TU_DEBUG=', body.split('fpsModeAtStart = onScreen(')[0], 'no second TU_DEBUG line: the last one is the one Turnip gets')
         self.assertNotIn('env.add("IR3_SHADER_DEBUG=', body.split('fpsModeAtStart = onScreen(')[0], 'no second IR3_SHADER_DEBUG line')
+
+    def test_noubwc_is_recommended_on_the_adreno_840_with_turnip_only(self):
+        rows = [(g.parent.name, l.rstrip('\n').split('\t')) for g in (REPO / 'dm/games').glob('*/game.tsv') for l in g.read_text(encoding='utf-8').splitlines() if 'DM_VK_TU_NOUBWC' in l and l[0] != '#']
+        self.assertEqual([(g, r[:2]) for g, r in rows if r[0] == 'option'], [('0100B1A00D8CE000', ['option', 'DM_VK_TU_NOUBWC'])])
+        self.assertEqual([r[1:] for _, r in rows if r[0] == 'recommend'], [['driver.id=18,gpu.vendor=0x5143,gpu.device&0xffffff00=0x44050a00', 'option.DM_VK_TU_NOUBWC=on']])
 
     def test_readiness_check_takes_it_before_the_user_lines(self):
         s = ACT.read_text(encoding='utf-8')

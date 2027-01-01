@@ -927,8 +927,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         // DM_VK_TU_NO_LRZ_FC=1 (a game option; no profile has it today, the Advanced row only sets the switch the host logs) is TU_DEBUG=nolrzfc the same way: Turnip keeps its low-resolution depth but clears it without the
         // fast clear. 3DECKER-NX: the options' flags go in one TU_DEBUG line (the last TU_DEBUG line is the one Turnip gets), and Turnip render mode joins it below.
         // DM_VK_TU_SYSMEM=1 (a game option, Super Mario Galaxy's, recommended on the Adreno 830 with Turnip) is TU_DEBUG=sysmem the same way; a render mode the player
-        // picks in Turnip render mode replaces it (TurnipMode.merge)
-        envFlags(env, "TU_DEBUG", "DM_VK_TU_FLUSHALL=1", "flushall", "DM_VK_TU_NO_LRZ_FC=1", "nolrzfc", "DM_VK_TU_SYSMEM=1", "sysmem");
+        // picks in Turnip render mode replaces it (TurnipMode.merge). DM_VK_TU_NOUBWC=1 (DOOM Eternal's, recommended on the Adreno 840 with Turnip) is TU_DEBUG=noubwc
+        envFlags(env, "TU_DEBUG", "DM_VK_TU_FLUSHALL=1", "flushall", "DM_VK_TU_NO_LRZ_FC=1", "nolrzfc", "DM_VK_TU_SYSMEM=1", "sysmem", "DM_VK_TU_NOUBWC=1", "noubwc");
         {   // 3DECKER-NX: Game settings › Turnip render mode (TurnipMode), only with a Turnip build: one TU_DEBUG line with the flags above, if any
             GpuDriver.Info drv = GpuDriver.selected(this, id);
             if (drv != null && drv.turnip()) TurnipMode.merge(env, Prefs.turnipMode(this, id));

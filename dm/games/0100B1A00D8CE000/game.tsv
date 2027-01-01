@@ -66,6 +66,11 @@ recommend	gpu.vendor=0x5143,gpu.device=0x43050a01	fps_cap=30
 # Turnip on the Adreno 740 only: the measured speed options (README.md, "Adreno 740")
 # 3DECKER-NX: DM_VK_UB_EXTENT, measured there by others (README.md, "Uniform buffers"), is not recommended until a phone run here: the player can turn it on
 recommend	driver.id=18,gpu.vendor=0x5143,gpu.device=0x43050a01	option.DM_VK_NO_OCCLUSION=on option.DM_VK_IR3_NOPREAMBLE=on
+# 3DECKER-NX: thin vertical lines about every 32 pixels on the Adreno 840 with every Turnip its reporter tried, gone with TU_DEBUG=noubwc (peanuts-native #3845); the cause is
+# not known. Recommended there only (README.md, "Vertical lines"). Not run on a phone here
+option	DM_VK_TU_NOUBWC	Adreno 840 vertical lines fix	Removes the thin vertical lines on Adreno 840 with the Turnip driver by storing the game's images without compression. Uses more memory and may be a little slower. Turnip only. Untested by us. Restart the game to apply.	restart
+# the Adreno 840 with Turnip only (README.md, "Vertical lines")
+recommend	driver.id=18,gpu.vendor=0x5143,gpu.device&0xffffff00=0x44050a00	option.DM_VK_TU_NOUBWC=on
 
 # ---- Shader split ----
 shader_groups	/base/gameresources.resources/=base /base/gameresources_patch1.resources/=patch1 /base/gameresources_patch2.resources/=patch2
