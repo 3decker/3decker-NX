@@ -6842,6 +6842,8 @@ Blending fix	Perbaikan pencampuran warna
 Gives the game the second colour it blends some parts of the picture with. Untested. Turn it off if the picture looks worse or the game stops.	Memberi game warna kedua untuk mencampur beberapa bagian gambar. Belum diuji. Matikan jika gambar lebih buruk atau game berhenti.
 Sign-in on the title screen	Pilih pemain di layar judul
 Lets the game choose the player on its title screen, as on the console. Turn it off only if the game does not get past that screen. Untested. Restart the game to apply.	Membiarkan game memilih pemain di layar judulnya, seperti di konsol. Matikan hanya jika game tidak melewati layar itu. Belum diuji. Mulai ulang game untuk menerapkan.
+Saving the game	Menyimpan permainan
+Lets the game find its player, so that saving can finish. Turn it off only if the game does not start with it. Untested. Restart the game to apply.	Membantu game menemukan pemainnya, supaya penyimpanan bisa selesai. Matikan hanya jika game tidak mau mulai dengan ini. Belum diuji. Mulai ulang game untuk menerapkan.
 Prepare shaders from gameplay	Siapkan shader dari permainan
 Prepare programs learned from draws instead of all shader pairs. This avoids running out of memory at startup. New effects may pause the first time they appear. Restart the game to apply.	Hanya menyiapkan shader yang sudah dipakai saat bermain, bukan semua kombinasi. Dengan begitu memori tidak habis saat memulai. Efek baru bisa menyebabkan jeda saat pertama kali muncul. Mulai ulang game untuk menerapkan.
 Faster loading screens	Layar pemuatan lebih cepat

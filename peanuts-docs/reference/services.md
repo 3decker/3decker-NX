@@ -1686,6 +1686,14 @@ The collector also reads `.nrolz` containers, which Super Mario Sunshine 1.1.4 u
 - **Found on:** Monster Hunter Stories 2: Wings of Ruin (`0100E21011446000`, `1.5.2`, profile in #1429).
 <!-- PEANUTS end -->
 
+### Saving never ends because a user is open already
+
+- **Symptom:** the saving panel stays for ever, and the next start finds no character (Borderlands: Game of the Year Edition, report 8074).
+- **Cause:** the game maps its first controller to a player with `account::TryOpenPreselectedUser`, and only when `account::ListOpenUsers` is empty (`main+0x1452e28`). This host listed the preselected user from the start, so nobody was mapped: the player's number stayed −1, the save went to `save0:/save255:/`, and the game's `NotifySaveComplete` skipped the panel's end.
+- **Fix:** `DM_OPEN_USERS_LIVE=1`, the game's option (`dm/host/hle_account.c`): the list holds the users the game opened and did not close. Off for every other game. Found by nxnative (seedds, MIT), which lists the live sessions for every game.
+- **Found on:** [Borderlands: Game of the Year Edition](../../dm/games/010064800F66A000/README.md#saves); not run on a phone yet.
+- **Check:** `dm/host/tests/t_account.c`.
+
 ### A title screen that waits for a sign-in for ever
 
 - **Symptom:** the title logo stays and no button does anything (EA SPORTS FC 24, by ibuhs's notes).

@@ -616,7 +616,7 @@ public final class Ondevice {
                 File pd = f.packDir;
                 String lp = PackCheck.shaders(pd, r.titleId);
                 boolean code = f.build != null || f.moves || again && !Boolean.TRUE.equals(f.code), shaders = lp != null || f.moves || again && !card && !f.dlcs.isEmpty() || !code && dev.peanuts.build.BuildPipeline.addonsUnread(a, pd, r.titleId)   // 3DECKER-NX: addonsUnread, and the shaders an older app left out
-                        || !card && (again && dev.peanuts.build.BuildPipeline.failedElsewhere(pd) || dev.peanuts.build.BuildPipeline.remakeDue(a, pd, r.titleId));
+                        || !card && (again && dev.peanuts.build.BuildPipeline.failedElsewhere(pd) || dev.peanuts.build.BuildPipeline.remakeDue(a, pd, r.titleId) || dev.peanuts.build.PackNote.damaged(Pack.libraryOf(pd)));
                 if (!code && !shaders) { adopt(r, pd, false, false); return; }
                 Runnable redo = () -> adopt(r, pd, code, shaders, card ? f.dlcs : java.util.List.of());   // an automatic update takes no DLC in
                 if (start) { redo.run(); return; }

@@ -735,6 +735,7 @@ typedef struct vka_shader {
     struct vka_narrowmod *narrow_mods;  // PEANUTS(mali-port M4B): pixel modules with narrow 8/16-bit integer RT outputs masked/sign-extended
     vka_span c1; VkDeviceSize c1_len;   // the c1 bytes in static memory (none when c1_len is 0)
     int bad;                            // refused: no module, an unknown binding, an NV-only capability (logged once with its key)
+    int packbad;                        // 3DECKER-NX: bad for what the prepared game holds (vka_skipwarn.h vks_pack_fault), not for the driver
     int gs_fx;                          // a geometry shader's memory writes (vka_spv_gs_claim): above 0, its draws bind a claim buffer at VKA_GS_CLAIM_BINDING
     VkShaderModule gs_claim;            // its module with those writes under the per-primitive claim, made when a pipeline first asks
     VkShaderModule frz[2]; int frz_none;   // a task / mesh module with its specialization constants folded, by GL depth (vka_shader_spec_module); frz_none: it needs none
@@ -781,6 +782,7 @@ vka_shader *vka_inst_variant(vka_shader *s, uint32_t binding);   // the instance
 int vka_shader_variant_key(uint64_t key);   // 1 when a key is no library key but an instanced variant's (an older prewarm list's record), without a red line
 typedef struct { vka_shader *sh[VKA_NSTAGE]; unsigned bad; } vka_progsh;   // by NVN stage; bad: stages whose shader is refused (bit = NVN stage) or VKA_BAD_MISSING (their draws are skipped)
 #define VKA_BAD_MISSING (1u << VKA_NSTAGE)   // vka_progsh.bad: a stage's shader is not in the library (its NVN stage unknown)
+#define VKA_BAD_PACK (1u << (VKA_NSTAGE + 1))   // 3DECKER-NX: vka_progsh.bad, with the above or a stage's bit: the prepared game is why (a shader its library lacks, or holds damaged), not the driver (vka_skipwarn.h VKS_MISSING)
 int vka_prog_shaders(const prog_t *p, vka_progsh *out);      // 1 = resolved (stages the program lacks are NULL); 0 = no library or no program
 void vka_pso_prefetch(const uint8_t md[6][8], unsigned n);   // PEANUTS: a program's shader parts made from now (vka_pso.c pf_main), from nvnProgramSetShaders
 int vka_shaders_by_keys(const uint8_t md[6][8], unsigned n, vka_shader *sh[VKA_NSTAGE]);   // PEANUTS: (vka_shader.c)

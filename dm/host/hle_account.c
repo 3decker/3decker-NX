@@ -8,6 +8,7 @@
 #include "hle.h"
 #include "hle_note.h"   // 3DECKER-NX
 #include "front.h"
+#include <stdatomic.h>   // 3DECKER-NX: g_open
 
 typedef struct { uint64_t v[2]; } Uid;                 // nn::account::Uid, 16 bytes
 typedef struct { uint64_t v[3]; } UserHandle;          // nn::account::UserHandle, 24 bytes
@@ -91,8 +92,23 @@ __attribute__((weak)) int front_user_select(const char *const *names, const int 
 HLE_FORCE("_ZN2nn7account10InitializeEv", "connects to the acc:u0 account service; the host keeps the front end's users (DM_USERS)", void, h_acc_Init, void) { users(); }
 
 static int list_users(Uid *out, int max) { users(); int k = 0; for (; out && k < max && k < g_nusers; k++) out[k] = g_users[k].uid; return k; }
-HLE_FORCE("_ZN2nn7account13ListOpenUsersEPiPNS0_3UidEi", "list of open users; the preselected user", Result, h_acc_ListOpen, int *n, Uid *out, int max) {
+// 3DECKER-NX: the opens the game has not closed, by user. On the console ListOpenUsers names only those; here it names the preselected user from the start, unless
+// DM_OPEN_USERS_LIVE=1. Borderlands: Game of the Year Edition opens its player only when the list is empty: told that one is open already, it has no user for the controller, its save
+// goes nowhere and the saving panel never ends. Off by default: every other game keeps the list it was played with. The need was found by nxnative (seedds, MIT), which counts sessions for
+// every game
+static _Atomic int g_open[USERS_MAX];
+static int open_users_live(void) { const char *on = getenv("DM_OPEN_USERS_LIVE"); return on && atoi(on); }
+static void user_opened(const void *uid) { int k = user_index(uid); if (k >= 0) atomic_fetch_add(&g_open[k], 1); }
+static void user_closed(const void *uid) {
+    int k = user_index(uid); if (k < 0) return;
+    int v = atomic_load(&g_open[k]); while (v > 0 && !atomic_compare_exchange_weak(&g_open[k], &v, v - 1)) {}   // (a handle closed twice takes no other open with it below none)
+}
+HLE_FORCE("_ZN2nn7account13ListOpenUsersEPiPNS0_3UidEi", "list of open users; the preselected user, or with DM_OPEN_USERS_LIVE=1 the users the game has open", Result, h_acc_ListOpen, int *n, Uid *out, int max) {
     users(); *n = 0;
+    if (open_users_live()) {
+        for (int k = 0; out && k < g_nusers && *n < max; k++) if (atomic_load(&g_open[k]) > 0) out[(*n)++] = g_users[k].uid;
+        return RES_OK;
+    }
     if (max > 0 && out) { out[0] = g_users[g_def].uid; *n = 1; }
     return RES_OK;
 }
@@ -136,7 +152,7 @@ static _Atomic int g_popped;
 HLE_FORCE("_ZN2nn7account12PopOpenUsersEPiPNS0_10UserHandleEi", "users opened before the start: none; DM_POP_OPEN_USERS=1: the preselected user in program N > 0 of an application (the game falls back to the preselected user)", void, h_acc_PopOpen, int *n, UserHandle *out, int max) {
     *n = 0;
     if (!out || max < 1 || !started_by_program() || g_popped++) return;
-    users(); out[0] = (UserHandle){{g_users[g_def].uid.v[0], g_users[g_def].uid.v[1], HANDLE_MAGIC}}; *n = 1;
+    users(); out[0] = (UserHandle){{g_users[g_def].uid.v[0], g_users[g_def].uid.v[1], HANDLE_MAGIC}}; *n = 1; user_opened(out);
 }
 // Hand the open users to the next program of a multi-program application (Octopath Traveler 0 imports it with oe::ExecuteProgram): the host runs one program, so there is nothing to hand over
 HLE_FORCE("_ZN2nn7account13PushOpenUsersEv", "hand the open users to the next program: the host runs only this one", void, h_acc_PushOpen, void) {}
@@ -147,17 +163,17 @@ HLE_FORCE("_ZN2nn7account13PushOpenUsersEv", "hand the open users to the next pr
 static int no_preselected(void) { const char *on = getenv("DM_NO_PRESELECTED_USER"); return on && atoi(on); }
 HLE_FORCE("_ZN2nn7account22TryOpenPreselectedUserEPNS0_10UserHandleE", "user preselected at launch: DM_USER (returns bool); none with DM_NO_PRESELECTED_USER=1", unsigned, h_acc_TryOpenPre, UserHandle *h) {
     if (no_preselected()) return 0;
-    users(); h->v[0] = g_users[g_def].uid.v[0]; h->v[1] = g_users[g_def].uid.v[1]; h->v[2] = HANDLE_MAGIC; return 1;
+    users(); h->v[0] = g_users[g_def].uid.v[0]; h->v[1] = g_users[g_def].uid.v[1]; h->v[2] = HANDLE_MAGIC; user_opened(h); return 1;
 }
 // The aborting form (Super Mario Odyssey, SDK 7): without the hook the SDK's IPC call fails and aborts with no message. In SDK 6 the same symbol returns a Result, and Fire Emblem: Three Houses
 // skips its save mount when it is non-zero (main+0x53b7e0); returning void left the handle pointer in w0, so the game never mounted "save" and its loading screen waited forever for save:/system.
 // It returns 0 now, which SDK 7+ callers ignore
 HLE_FORCE("_ZN2nn7account19OpenPreselectedUserEPNS0_10UserHandleE", "user preselected at launch: DM_USER (returns a Result in SDK 6, later versions abort on failure)", Result, h_acc_OpenPre, UserHandle *h) {
-    users(); h->v[0] = g_users[g_def].uid.v[0]; h->v[1] = g_users[g_def].uid.v[1]; h->v[2] = HANDLE_MAGIC; return RES_OK;
+    users(); h->v[0] = g_users[g_def].uid.v[0]; h->v[1] = g_users[g_def].uid.v[1]; h->v[2] = HANDLE_MAGIC; user_opened(h); return RES_OK;
 }
 HLE_FORCE("_ZN2nn7account17GetLastOpenedUserEPNS0_3UidE", "last opened user: the preselected user (Super Mario Odyssey)", Result, h_acc_LastOpened, Uid *out) { users(); *out = g_users[g_def].uid; return RES_OK; }
 HLE_FORCE("_ZN2nn7account8OpenUserEPNS0_10UserHandleERKNS0_3UidE", "open user; the handle holds the Uid itself", Result, h_acc_OpenUser, UserHandle *h, const Uid *uid) {
-    h->v[0] = uid->v[0]; h->v[1] = uid->v[1]; h->v[2] = HANDLE_MAGIC; return RES_OK;
+    h->v[0] = uid->v[0]; h->v[1] = uid->v[1]; h->v[2] = HANDLE_MAGIC; user_opened(h); return RES_OK;
 }
 HLE_FORCE("_ZN2nn7account9GetUserIdEPNS0_3UidERKNS0_10UserHandleE", "gets the Uid from the handle", Result, h_acc_GetUserId, Uid *out, const UserHandle *h) {
     // PEANUTS begin(upstream-candidate): nxnative 84e63860 (issue #239), the host's marker check removed
@@ -330,7 +346,7 @@ HLE_FORCE("_ZN2nn7account27StoreSaveDataThumbnailImageERKNS0_3UidEPKvm", "save-d
 }
 HLE_FORCE("_ZN2nn7account28DeleteSaveDataThumbnailImageERKNS0_3UidE", "save-data thumbnail; the host keeps none", Result, h_acc_DeleteThumb, const Uid *uid) { (void)uid; return RES_OK; }
 HLE_FORCE("_ZN2nn7account32IsNetworkServiceAccountAvailableEPbRKNS0_10UserHandleE", "network service account, out of scope; always unavailable", Result, h_acc_NsaAvail, uint8_t *out, const UserHandle *h) { HLE_NOTE("online account available?"); (void)h; *out = 0; return RES_OK; }
-HLE_FORCE("_ZN2nn7account9CloseUserERKNS0_10UserHandleE", "close user; the handle holds no session", void, h_acc_CloseUser, const UserHandle *h) { (void)h; }
+HLE_FORCE("_ZN2nn7account9CloseUserERKNS0_10UserHandleE", "close user; counted for ListOpenUsers (DM_OPEN_USERS_LIVE=1)", void, h_acc_CloseUser, const UserHandle *h) { user_closed(h); }
 HLE_FORCE("_ZN2nn7account12AsyncContext6CancelEv", "async context cancel; no request", Result, h_acc_AcCancel, void *self) { (void)self; return RES_OK; }
 HLE_FORCE("_ZN2nn7account12AsyncContext7HasDoneEPb", "async context: always done", Result, h_acc_AcHasDone, void *self, uint8_t *done) { HLE_NOTE("online account sign-in done?"); (void)self; *done = 1; return RES_OK; }
 HLE_FORCE("_ZN2nn7account12AsyncContextD1Ev", "async context destructor; no session to close", void, h_acc_AcDtor, void *self) { (void)self; }

@@ -258,7 +258,7 @@ class SdkAnswers(unittest.TestCase):
             self.run_ok(exe, 'on', DM_FRIENDS_PRESENCE='1')
 
     def test_only_the_games_that_ask(self):
-        want = {'DM_AUDIO_BUF_CAP': {'0100D4900E82C000'}, 'DM_SWKBD_INLINE_ECHO': {'0100DC800A602000'}, 'DM_FRIENDS_QUEUE': {'0100C3601518C000'}, 'DM_FRIENDS_PRESENCE': {'010078D000F88000', '0100CD701434C000'}, 'DM_EOS_STANDIN': {'0100FE701475A000'}, 'DM_POP_OPEN_USERS': {'0100D0B00FB74001', '0100D0B00FB74002'}, 'DM_NO_PRESELECTED_USER': {'0100BDB01A0E6000'}}
+        want = {'DM_AUDIO_BUF_CAP': {'0100D4900E82C000'}, 'DM_SWKBD_INLINE_ECHO': {'0100DC800A602000'}, 'DM_FRIENDS_QUEUE': {'0100C3601518C000'}, 'DM_FRIENDS_PRESENCE': {'010078D000F88000', '0100CD701434C000'}, 'DM_EOS_STANDIN': {'0100FE701475A000'}, 'DM_POP_OPEN_USERS': {'0100D0B00FB74001', '0100D0B00FB74002'}, 'DM_NO_PRESELECTED_USER': {'0100BDB01A0E6000'}, 'DM_OPEN_USERS_LIVE': {'010064800F66A000'}}
         tsv = {p.parent.name: p.read_text(encoding='utf-8') for p in (HOST.parent / 'games').glob('*/game.tsv')}
         for env, games in want.items(): self.assertEqual({g for g, x in tsv.items() if f'option.{env}=on' in x}, games, env)
 

@@ -6846,6 +6846,8 @@ Blending fix	Correctif du mélange des couleurs
 Gives the game the second colour it blends some parts of the picture with. Untested. Turn it off if the picture looks worse or the game stops.	Donne au jeu la deuxième couleur avec laquelle il mélange certaines parties de l'image. Non testé. Désactivez-le si l'image est moins bonne ou si le jeu s'arrête.
 Sign-in on the title screen	Choix du joueur à l'écran titre
 Lets the game choose the player on its title screen, as on the console. Turn it off only if the game does not get past that screen. Untested. Restart the game to apply.	Laisse le jeu choisir le joueur sur son écran titre, comme sur la console. Désactivez-le seulement si le jeu ne dépasse pas cet écran. Non testé. Redémarrez le jeu pour l'appliquer.
+Saving the game	Sauvegarde de la partie
+Lets the game find its player, so that saving can finish. Turn it off only if the game does not start with it. Untested. Restart the game to apply.	Permet au jeu de trouver son joueur, pour que la sauvegarde puisse se terminer. Désactivez-le seulement si le jeu ne démarre pas avec. Non testé. Redémarrez le jeu pour l'appliquer.
 Prepare shaders from gameplay	Préparer les shaders d'après le jeu
 Prepare programs learned from draws instead of all shader pairs. This avoids running out of memory at startup. New effects may pause the first time they appear. Restart the game to apply.	Prépare seulement les shaders déjà utilisés en jouant, au lieu de toutes les combinaisons. La mémoire ne vient ainsi pas à manquer au démarrage. Les nouveaux effets peuvent causer une pause la première fois qu'ils apparaissent. Redémarrez le jeu pour l'appliquer.
 Faster loading screens	Écrans de chargement plus rapides

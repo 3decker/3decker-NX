@@ -6846,6 +6846,8 @@ Blending fix	แก้การผสมสี
 Gives the game the second colour it blends some parts of the picture with. Untested. Turn it off if the picture looks worse or the game stops.	ให้สีที่สองที่เกมใช้ผสมบางส่วนของภาพ ยังไม่ได้ทดสอบ ปิดถ้าภาพแย่ลงหรือเกมหยุด
 Sign-in on the title screen	เลือกผู้เล่นที่หน้าชื่อเกม
 Lets the game choose the player on its title screen, as on the console. Turn it off only if the game does not get past that screen. Untested. Restart the game to apply.	ให้เกมเลือกผู้เล่นที่หน้าชื่อเกม เหมือนบนเครื่องคอนโซล ปิดเฉพาะเมื่อเกมไม่ผ่านหน้านั้น ยังไม่ได้ทดสอบ เริ่มเกมใหม่เพื่อให้มีผล
+Saving the game	การบันทึกเกม
+Lets the game find its player, so that saving can finish. Turn it off only if the game does not start with it. Untested. Restart the game to apply.	ช่วยให้เกมหาผู้เล่นของตัวเองเจอ เพื่อให้บันทึกเสร็จได้ ปิดเฉพาะเมื่อเกมเริ่มไม่ได้เพราะตัวเลือกนี้ ยังไม่ได้ทดสอบ เริ่มเกมใหม่เพื่อใช้งาน
 Prepare shaders from gameplay	เตรียมเชเดอร์จากการเล่น
 Prepare programs learned from draws instead of all shader pairs. This avoids running out of memory at startup. New effects may pause the first time they appear. Restart the game to apply.	เตรียมเฉพาะเชเดอร์ที่เกมใช้แล้วตอนเล่น แทนทุกชุดที่เป็นไปได้ หน่วยความจำจึงไม่หมดตอนเริ่ม เอฟเฟกต์ใหม่อาจทำให้หยุดชั่วครู่เมื่อปรากฏครั้งแรก รีสตาร์ตเกมเพื่อให้มีผล
 Faster loading screens	หน้าจอโหลดเร็วขึ้น

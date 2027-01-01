@@ -51,6 +51,7 @@ public final class ReimportTest {
                     case "shadersby": PackNote.shadersBy(d, a[3]); break;   // 3DECKER-NX
                     case "elsewhere": System.out.println(PackNote.failedElsewhere(d, a[3])); break;
                     case "before": System.out.println(PackNote.shadersBefore(d, a[3], a[4], a[5].equals("1"))); break;
+                    case "damaged": System.out.println(PackNote.damaged(new File(d, "dmsh_vk.lib"))); break;   // 3DECKER-NX
                     case "leftout": System.out.println(PackNote.leftOut(d)); break;
                     default: throw new IllegalArgumentException(a[2]);
                 }
@@ -235,6 +236,21 @@ class Logic(unittest.TestCase):
         self.java('note', d, 'failed', 0, 739)
         self.assertEqual(self.java('note', d, 'leftout'), '0')
         self.assertFalse((d / 'peanuts-pack.tsv').exists())
+
+    def test_a_library_found_damaged_is_made_again(self):
+        """3DECKER-NX: JUMP FORCE #6550, #7046: a shader of the pack did not unpack, its header still fitted, and Prepare again found nothing to do. The host writes <library>.damaged; a library made since is another"""
+        with tempfile.TemporaryDirectory() as t:
+            lib, mark = Path(t) / 'dmsh_vk.lib', Path(t) / 'dmsh_vk.lib.damaged'
+            says = lambda: self.java('note', t, 'damaged').strip()
+            self.assertEqual(says(), 'false')
+            mark.write_bytes(b''); self.assertEqual(says(), 'false', 'no library')
+            lib.write_bytes(b'x'); os.utime(lib, (2000, 2000)); os.utime(mark, (3000, 3000)); self.assertEqual(says(), 'true')
+            os.utime(lib, (4000, 4000)); self.assertEqual(says(), 'false', 'made again since')
+            mark.unlink(); self.assertEqual(says(), 'false')
+        repair = (BUILD / 'Prepare.java').read_text(encoding='utf-8').split('private boolean needsShaderRepair', 1)[1]
+        self.assertLess(repair.index('PackNote.damaged('), repair.index('PackNote.without(pack)'), 'whatever the player built without')
+        for e in ('vk_android', 'vk_android_mali'):
+            self.assertIn('"%s.damaged", g_lib_path', (BUILD.parents[7] / 'dm/gfx' / e / 'vka_shader.c').read_text(encoding='utf-8'))
 
     def test_a_damaged_note_says_nothing(self):
         d = self.pack('damaged')

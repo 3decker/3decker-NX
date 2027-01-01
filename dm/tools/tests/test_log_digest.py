@@ -444,6 +444,7 @@ class ErrorCatalogue(unittest.TestCase):
             'crash-abort': 'crash sig=6 fault=- access=- pc=system:abort lr=system:abort addr=wild ready=pass',
             'crash-a32-heap-short': 'crash sig=11 fault=maperr access=write pc=wild lr=wild addr=null heap32=1536 ready=pass',
             'crash-file-damaged': 'crash sig=11 fault=maperr access=write pc=game:sdk lr=game:main addr=wild files=damaged ready=pass',
+            'pack-damaged': 'end kind=host_error rule=- android=exit_self status=42 pack=damaged bg=0',
             'crash-game-jump': 'crash sig=11 fault=maperr access=read pc=zero lr=game:main addr=null ready=pass',
             'crash-game-null': 'crash sig=11 fault=maperr access=read pc=game:sdk lr=game:main addr=null ready=pass',
             'crash-game-unmapped': 'crash sig=11 fault=maperr access=write pc=game:main lr=game:main addr=guest-unmapped ready=pass',
@@ -490,6 +491,18 @@ class ErrorCatalogue(unittest.TestCase):
         self.assertEqual(L.match_error(self.rows, 'crash sig=11 fault=- access=- pc=host:libnxhost.so lr=host:libnxhost.so addr=null ready=pass')['id'], 'crash-host')
         # a game the host did not start on such a phone (a32_host_app.c too_short_stop, report #3841): the same words
         self.assertEqual(L.match_error(self.rows, 'end kind=host_fatal rule=a32-too-short android=crash_native status=6 bg=0')['id'], 'crash-a32-heap-short')
+
+    def test_a_damaged_prepared_game(self):
+        """3DECKER-NX: a prepared shader that does not unpack (JUMP FORCE #6550, #7046) names the prepared files at a stop or a crash; a mod's crash, a driver that was lost or a phone out of memory keep their own words"""
+        def of(fact): return L.match_error(self.rows, fact)
+        self.assertEqual(of('end kind=host_error rule=- android=exit_self status=42 pack=damaged bg=0')['do'], "Go to the game's page › Build › Prepare again.")
+        for want, fact in (('pack-damaged', 'crash sig=11 fault=maperr access=read pc=game:main lr=game:main addr=null pack=damaged ready=pass'),
+                           ('pack-damaged', 'end kind=host_error rule=- android=exit_self status=42 version="1" supported="2" pack=damaged bg=0'),
+                           ('crash-mod', 'crash sig=11 fault=- access=- pc=mod:subsdk9 lr=game:main addr=null pack=damaged ready=pass'),
+                           ('gpu-lost', 'end kind=driver_lost rule=device-lost android=exit_self status=0 pack=damaged bg=0'),
+                           ('oom-android', 'end kind=out_of_memory rule=- android=low_memory status=0 pack=damaged bg=0'),
+                           ('game-break', 'end kind=host_error rule=- android=exit_self status=42 bg=0')):
+            with self.subTest(want=want, fact=fact): self.assertEqual(of(fact)['id'], want)
 
     def test_untested_version(self):
         """3DECKER-NX: a run in a version the profile does not list (reports 489, 498) wins over not-supported and the generic crashes, not over a clear cause"""

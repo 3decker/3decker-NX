@@ -37,3 +37,4 @@ The profile is in `android/app/gradle.properties`' `nxGames` and in the APK buil
 
 - Later chapters, local co-op and iOS gameplay await testing.
 - Android: brief missing draws during first-time async pipeline compilation (`DM_VK_PSO_ASYNC=2`) disappear once pipelines are cached; one un-reproduced `SIGSEGV` at `main+0x600040` on `Render` reading guest heap (`0x408bb19cc8`) after ~10 minutes did not recur on retest.
+- **Parts of the picture missing or black in some phones (3decker-NX, 2027-01-01):** #1713 (72 % of the draws skipped, over 20 shaders not in the library), #4206 (118 of 225 draws a frame, black) and #333 (1,410 of 2,055). In #1713 the cause is the prepared game, which lacks shaders, and the app blamed the GPU driver; now the notice says to prepare it again. In the other two it is probable, not proven: their logs do not hold those lines.

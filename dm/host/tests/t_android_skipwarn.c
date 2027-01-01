@@ -52,6 +52,17 @@ int main(void) {
     win(&l, 9000, 1000, 0, 0, 0, 5);
     CHECK(win(&l, 50, 50, 0, 0, 0, 5) == 0 && l.s.strikes == 0, "a window with little work resets");
 
+    // shaders missing from the pack (VKS_MISSING) count, and are named first when they are the largest cause: the launcher's notice then names no driver
+    run m = {0}; m.f = 1500; vkskip_step(&m.s, m.f, 0, m.dev, 0, 5);
+    m.f += VKS_WINDOW; m.work += 1000; m.dev[VKS_MISSING] += 9000; m.dev[VKS_SHADER] += 10; vkskip_step(&m.s, m.f, m.work, m.dev, m.other, 5);
+    m.f += VKS_WINDOW; m.work += 1000; m.dev[VKS_MISSING] += 9000; m.dev[VKS_SHADER] += 10;
+    CHECK(vkskip_step(&m.s, m.f, m.work, m.dev, m.other, 5) == 1 && m.s.pct == 90, "missing shaders warn: %d percent", m.s.pct);
+    CHECK(!strcmp(m.s.causes, "shaders missing from the pack 9000, shaders refused 10"), "missing named first: '%s'", m.s.causes);
+    // 3DECKER-NX: a module the pack holds damaged is the pack's fault too (JUMP FORCE #6550, #7046); what the driver or the device refuses is not
+    CHECK(vks_pack_fault("zstd: Data corruption detected (0 of 4932 bytes)") && vks_pack_fault("not SPIR-V (first word 0)") && vks_pack_fault("no base module"), "a damaged module is the pack's");
+    CHECK(vks_pack_damaged("zstd: short frame (12 of 4932 bytes)") && !vks_pack_damaged("no base module") && !vks_pack_damaged("not in the shader library"), "damaged is not absent");
+    CHECK(!vks_pack_fault("vkCreateShaderModule: VK_ERROR_OUT_OF_HOST_MEMORY") && !vks_pack_fault("needs a feature the device lacks") && !vks_pack_fault(NULL), "a driver's refusal is not");
+
     // off
     run z = {0}; z.f = 1500; CHECK(vkskip_step(&z.s, z.f, 0, z.dev, 0, 0) == 0 && z.s.f0 == 0, "0 = off");
     for (int i = 0; i < 4; i++) CHECK(win(&z, 1000, 9000, 0, 0, 0, 0) == 0, "off never warns");

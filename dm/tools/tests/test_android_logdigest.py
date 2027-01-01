@@ -271,6 +271,16 @@ class LauncherDigest(unittest.TestCase):
                 e = self.error(lines)
                 self.assertTrue(e[1].startswith(f'  {want}: '), e)
 
+    def test_errors_a_damaged_prepared_game(self):
+        # 3DECKER-NX: a prepared shader that does not unpack (vka_shlib.c), minutes before the crash; a shader the driver or the device refused is no damage
+        crash = ['[dm] CRASH sig=11 addr=0x18 pc=main+0x40 lr=main+0x10 sp=0x1']
+        red = '[dm] [RED] vk: shader 80a7289ace814b35 (vertex): %s; its draws are skipped'
+        for why, want in (('zstd: Error strings stripped (0 of 4932 bytes)', 'pack-damaged'), ('not SPIR-V (first word 0)', 'pack-damaged'),
+                          ('vkCreateShaderModule -3 (variant 0 of 80a7289ace814b35)', 'crash-game-null')):
+            with self.subTest(why=why):
+                e = self.error([red % why] + crash)
+                self.assertTrue(e[1].startswith(f'  {want}: '), e)
+
     def test_errors_a_pipeline_left_out(self):
         # 3DECKER-NX: Arm's compiler crashed and the next start leaves the pipeline out (vka_pso.c build_explain); made without optimization first, or not noted: the driver's crash alone
         crash = ['[dm] CRASH sig=11 addr=0x40 pc=0x769949bb18 (libGLES_mali.so+0x1c0fb18) lr=0x769949bb00 (libGLES_mali.so+0x1c0fb00) sp=0x758038e080']

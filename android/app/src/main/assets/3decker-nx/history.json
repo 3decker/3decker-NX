@@ -5784,6 +5784,35 @@
    "area": "app"
   },
   {
+   "id": "2.1.8-juego-preparado-danado",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El aviso dice la verdad cuando al juego preparado le faltan gráficos o tiene uno dañado: que lo prepares otra vez, no que cambies el driver. Y si un archivo se dañó, «Preparar de nuevo» ahora rehace esa parte. No lo hemos probado en un teléfono.",
+    "pt": "O aviso diz a verdade quando faltam gráficos no jogo preparado ou um está danificado: que você prepare de novo, não que troque o driver. E se um arquivo se danificou, «Preparar de novo» agora refaz essa parte. Ainda não testamos em um celular.",
+    "en": "The notice tells the truth when the prepared game lacks graphics or has a damaged one: prepare it again, not change the driver. And if a file was damaged, \"Prepare again\" now remakes that part. Not tested on a phone yet."
+   },
+   "area": "app",
+   "reports": [
+    3464,
+    3469,
+    3477,
+    6550,
+    7046,
+    1713,
+    4206,
+    333
+   ]
+  },
+  {
    "id": "2.1.8-isaac-repentance-acompanante",
    "version": "2.1.8",
    "date": "-",
@@ -6057,6 +6086,28 @@
     "en": "Your game folders now work for Switch 2 too. The app finds the Switch 2 games in them that have a profile and puts them in the Switch 2 section, ready for you to tap Prepare. It prepares and copies nothing by itself. Files that have to be imported first (XCI, NSZ or an encrypted NSP) show when you tap +. A game you remove from the list does not come back by itself; one you removed before this version can come back once. Not tested on a phone yet."
    },
    "area": "app"
+  },
+  {
+   "id": "2.1.8-borderlands-guardar",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "010064800F66A000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Guardar ya no debería quedarse para siempre en la pantalla: el juego no encontraba a su jugador. Viene activado en las opciones del juego y no hay que preparar nada otra vez. No lo hemos probado en un teléfono. Un personaje de antes no vuelve, porque nunca llegó a guardarse.",
+    "pt": "Salvar não deve mais ficar para sempre na tela: o jogo não encontrava o seu jogador. Já vem ligado nas opções do jogo e não é preciso preparar nada de novo. Ainda não testamos em um celular. Um personagem de antes não volta, porque nunca chegou a ser salvo.",
+    "en": "Saving should no longer stay on screen forever: the game could not find its player. It is on in the game's options and nothing has to be prepared again. Not tested on a phone yet. An earlier character does not come back, because it was never saved."
+   },
+   "area": "juego",
+   "reports": [
+    8074
+   ]
   },
   {
    "id": "2.1.8-aviso-trucos-que-danan",

@@ -562,6 +562,10 @@ final class Prepare {
 
     /** A valid version header alone accepted old packs whose decoder silently omitted a whole shader group (issue #78). */
     private boolean needsShaderRepair(File pack, String titleId) throws IOException {
+        if (PackNote.damaged(new File(pack, "shaders/v-" + dev.nxnative.android.BuildConfig.NX_DMSH_VK_CHAIN + "/dmsh_vk.lib"))) {   // 3DECKER-NX
+            log("prepare: a shader of " + titleId + " did not unpack in its last run: rebuilding shaders");
+            return true;
+        }
         if (PackNote.without(pack) != null) return false;   // the player's explicit choice to build without add-on content
         File library = new File(pack, "shaders/v-" + dev.nxnative.android.BuildConfig.NX_DMSH_VK_CHAIN + "/dmsh_vk.lib");
         if (!library.isFile()) return false;   // the normal version check already rebuilds it

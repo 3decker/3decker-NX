@@ -43,3 +43,9 @@ fps_target	60
 # ---- Shader split ----
 shader_groups	/WillowGame/=willowgame
 shader_note	Borderlands: Game of the Year Edition shaders
+
+# ---- Options ----
+# 3DECKER-NX: the list of open users holds only the ones the game opened (hle_account.c; README.md, Saves): without it the saving panel never ends (report 8074)
+option	DM_OPEN_USERS_LIVE	Saving the game	Lets the game find its player, so that saving can finish. Turn it off only if the game does not start with it. Untested. Restart the game to apply.	restart
+# 3DECKER-NX: on for every phone: the game's own code needs it to save (README.md, Saves)
+recommend	any	option.DM_OPEN_USERS_LIVE=on
