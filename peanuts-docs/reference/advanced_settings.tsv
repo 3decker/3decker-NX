@@ -878,6 +878,7 @@ DM_VK_TU_LATE_PREAMBLE	developer	Graphics			text			both
 DM_VK_TU_NO_LRZ_FC	developer	Graphics			text			both						
 DM_VK_TU_UBWC_HINT	developer	Graphics			text			both						
 DM_VK_UBM_HASH	developer	Graphics			text			both						
+DM_VK_UBO_COMPONENT	developer	Graphics			text			both						
 DM_VK_UBO_NONUNIFORM	developer	Graphics			text			both						
 DM_VK_UBO_VEC	developer	Graphics			text			both						
 DM_VK_UBWC	developer	Graphics			text			both						

@@ -771,7 +771,7 @@ Only run on a Mac (Switch 1):
 | Bluey's Quest For The Gold Pen | `0100EF802631A000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.4 (v196608) |
 | StarVaders | `0100F57028F40000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.3 (v65536) |
 | BUSTAFELLOWS season2 | `0100F6F0207CC000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.3 (v196608) |
-| Life is Strange 2 | `0100FD101186C000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 1.1.0 (v65536) |
+| Life is Strange 2 | `0100FD101186C000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app; update 1.1.0 (v65536) |
 | Biped 2 | `01004240237F6000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (00fc5574, by seedds; MIT), not tested yet in this app and never run on Android; update 2.0.1 (v393216) |
 | Biped | `010067E01198A000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (8f49e61d, by seedds; MIT), not tested yet in this app and never run on Android; update 2.0.0 (v262144) |
 | Firewatch | `0100AC300919A000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (d4e98039, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0). Its author has never run it, on any device |
@@ -991,6 +991,9 @@ Only run on a Mac (Switch 1):
 | I am an Airtraffic Controller AIRPORT HERO HANEDA ALLSTARS | `01002EE01BAE0000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (2b815c3a, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.10 (v655360) |
 | Wolfenstein: Youngblood | `01003BD00CAAE000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (2b815c3a, by seedds; MIT), not tested yet in this app and never run on Android; update 1.6 (v393216). Add the game's bundled DLC files (1 to 4) too: without them it stops at a message in the main menu |
 | ONE PIECE: Pirate Warriors 4 (Asia) | `010089C00DA6A000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (d8c85cf3, by cxx1212; MIT), not tested yet in this app and never run on Android; update 1.8.7 (v1179648). This is the Asian release. Its author played it on an iPhone; nobody has tried it on Android, where the other release we have does play |
+| LUNAR Remastered Collection | `0100DCD01E9EE000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (e6854355, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.3 (v196608). It is a collection: Prepare also prepares the games it starts |
+| LUNAR: Silver Star Story Complete (Remastered Collection) | `0100DCD01E9EE001` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (e6854355, by seedds; MIT), not tested yet in this app; update 1.0.3 (v196608). It is part of a collection: start it from the collection's first screen, or from its own card |
+| LUNAR 2: Eternal Blue Complete (Remastered Collection) | `0100DCD01E9EE002` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (e6854355, by seedds; MIT), not tested yet in this app; update 1.0.3 (v196608). It is part of a collection: start it from the collection's first screen, or from its own card |
 
 <a id="games-183-s2"></a>
 Only run on a Mac (Switch 2):
@@ -1059,7 +1062,7 @@ Only run on a Mac (Switch 2):
 | Core Keeper | `010070201D1BA000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (db0c6fec, by seedds; MIT), not tested yet in this app and never run on Android; update 1.3.0.5 (v2490368) |
 | Another Crab's Treasure | `0100A21017C42000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (8996f229, by seedds; MIT), not tested yet in this app and never run on Android; update 2.0.001.6 (v655360) |
 | Cat Quest III | `010088501B8F2000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (f2121b51, by seedds; MIT), not tested yet in this app and never run on Android; update 1.4.7 (v983040) |
-| Plants vs. Zombies: Replanted for Nintendo Switch™ | `01008C50239BE000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (0dfd81e4, by seedds; MIT), not tested yet in this app and never run on Android; update 1.5.1 (v393216) |
+| Plants vs. Zombies: Replanted for Nintendo Switch™ | `01008C50239BE000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (0dfd81e4, by seedds; MIT), not tested yet in this app; update 1.5.1 (v393216) |
 | SUPER BOMBERMAN R 2 | `0100B87017D94000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (db0c6fec, by seedds; MIT), not tested yet in this app and never run on Android; update 1.3.1 (v327680) |
 | RAIDOU Remastered: The Mystery of the Soulless Army | `01002D601ADBA000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (1b201153, by seedds; MIT), not tested yet in this app and never run on Android; update 1.10 (v262144) |
 | Neva | `01001D301B83A000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (e1a80b65, by seedds; MIT), not tested yet in this app and never run on Android; update 1.3.4 (v589824) |
@@ -1526,7 +1529,7 @@ too.
 
 <!-- PEANUTS begin: the Supported games table, written by peanuts/scripts/games_catalog.py from peanuts/games.tsv, peanuts/release-titles.txt and the profiles. Edit peanuts/games.tsv, not this table -->
 
-This table has the 1099 Switch 1 games with a profile in Peanuts Native 0.2.2.1. A profile is how the app prepares a game, not a promise that it works: many of these games are untested. The [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) has what players report of each game. The count of Switch 1 profiles is 18 higher than this table's, because 18 of them are for another program of a game listed here. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
+This table has the 1100 Switch 1 games with a profile in Peanuts Native 0.2.2.1. A profile is how the app prepares a game, not a promise that it works: many of these games are untested. The [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) has what players report of each game. The count of Switch 1 profiles is 20 higher than this table's, because 20 of them are for another program of a game listed here. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
 
 | Game | Title ID | Game update | Companion | Brought by |
 |---|---|---|---|---|
@@ -2015,6 +2018,7 @@ This table has the 1099 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Love Is All Around 2 | `0100D2C024D06000` | 1.16.0.223 | No |  |
 | Luigi's Mansion 2 HD | `010048701995E000` | 1.0.0 | No |  |
 | Luigi's Mansion 3 | `0100DCA0064A6000` | 1.4.0 | No |  |
+| LUNAR Remastered Collection | `0100DCD01E9EE000` | 1.0.3 | No |  |
 | LUNARiA -Virtualized Moonchild- | `010020901D47E000` | 1.0.0 | No |  |
 | Lyrica | `010008000C8F6000` | 1.4.0 | No |  |
 | Lyrica2 Stars align | `0100A9C0134DE000` | 1.4.0 | No |  |

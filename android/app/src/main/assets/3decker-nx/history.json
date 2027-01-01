@@ -4266,6 +4266,18 @@
    "console": "Switch 1",
    "name": "Persona 3 Portable"
   },
+  "0100DCD01E9EE000": {
+   "console": "Switch 1",
+   "name": "LUNAR Remastered Collection"
+  },
+  "0100DCD01E9EE001": {
+   "console": "Switch 1",
+   "name": "LUNAR: Silver Star Story Complete (Remastered Collection)"
+  },
+  "0100DCD01E9EE002": {
+   "console": "Switch 1",
+   "name": "LUNAR 2: Eternal Blue Complete (Remastered Collection)"
+  },
   "0100DCD01F306000": {
    "console": "Switch 1",
    "name": "Mina the Hollower"
@@ -5567,6 +5579,63 @@
    }
   },
   {
+   "id": "2.1.4-perfil-lunar-silver-star-story-complete-remastered-collection",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100DCD01E9EE001"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.3. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Es parte de una colección: ábrelo desde la primera pantalla de la colección o desde su propia tarjeta.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.3. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Faz parte de uma coleção: abra-o na primeira tela da coleção ou no próprio cartão.",
+    "en": "It can now be prepared in the app, with update 1.0.3. We have not tested it on a phone yet: tell us how it goes with «Report this game». It is part of a collection: start it from the collection's first screen, or from its own card."
+   }
+  },
+  {
+   "id": "2.1.4-perfil-lunar-remastered-collection",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100DCD01E9EE000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.3. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Es una colección: al prepararla también se preparan los juegos que abre.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.3. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». É uma coleção: ao prepará-la, também são preparados os jogos que ela abre.",
+    "en": "It can now be prepared in the app, with update 1.0.3. We have not tested it on a phone yet: tell us how it goes with «Report this game». It is a collection: Prepare also prepares the games it starts."
+   },
+   "reports": [
+    1332
+   ]
+  },
+  {
+   "id": "2.1.4-perfil-lunar-2-eternal-blue-complete-remastered-collection",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100DCD01E9EE002"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.3. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Es parte de una colección: ábrelo desde la primera pantalla de la colección o desde su propia tarjeta.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.3. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Faz parte de uma coleção: abra-o na primeira tela da coleção ou no próprio cartão.",
+    "en": "It can now be prepared in the app, with update 1.0.3. We have not tested it on a phone yet: tell us how it goes with «Report this game». It is part of a collection: start it from the collection's first screen, or from its own card."
+   }
+  },
+  {
    "id": "2.1.4-perfil-eiyuden-chronicle-hundred-heroes",
    "version": "2.1.4",
    "date": "-",
@@ -5776,6 +5845,25 @@
     "en": "The game could close after an hour of play because it ran out of memory addresses. It now has the same as on a Switch. We think that was the cause, but it is not tested on a phone: save often."
    },
    "area": "crash"
+  },
+  {
+   "id": "2.1.4-escarlata-purpura-pelo-blanco",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "0100A3D008C5C000",
+    "01008F6008C5E000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Posible arreglo de los escalones blancos en el borde del pelo de los personajes, con el controlador Turnip. Viene encendido y se puede apagar en las opciones del juego. Aún no lo hemos probado en un teléfono.",
+    "pt": "Possível correção dos degraus brancos na borda do cabelo dos personagens, com o driver Turnip. Vem ligada e pode ser desligada nas opções do jogo. Ainda não testamos em um celular.",
+    "en": "Possible fix for the white steps along the characters' hair with the Turnip driver. It is on by default and can be turned off in the game's options. Not tested on a phone yet."
+   }
   },
   {
    "id": "2.1.4-ds-raiz-cuadrada",

@@ -1345,6 +1345,9 @@ EXPECTED = {
     '010089C00DA6A000': ('ONE PIECE: Pirate Warriors 4 (Asia)', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100478018A0E000': ('SWORD ART ONLINE Fractured Daydream', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '010022400BE5A000': ('Yu-Gi-Oh! Legacy of the Duelist : Link Evolution', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100DCD01E9EE000': ('LUNAR Remastered Collection', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100DCD01E9EE001': ('LUNAR: Silver Star Story Complete (Remastered Collection)', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100DCD01E9EE002': ('LUNAR 2: Eternal Blue Complete (Remastered Collection)', 'target', '-', 'own', 'own', 'own', '60', '-'),
 }
 
 if __name__ == '__main__':
