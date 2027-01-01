@@ -1513,6 +1513,9 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             if (routeLine != null) { env.add(routeLine); quietNotes.add("smoke-test route: " + routeLine.substring(SmokeRoute.ENV.length() + 1)); }
             dev.peanuts.play.PlayMode.complete(this, env, user);   // PEANUTS: a Local start's mods value from what it runs, its Wi-Fi lock and room beacon; online play's lines when the start goes online (PlayMode)
             env.addAll(user);
+            String cheatsGiven = null;   // 3DECKER-NX: the log's line of mods and cheats, from what the host gets
+            for (String kv : env) if (kv.startsWith("DM_CHEATS=")) cheatsGiven = kv.substring(10).trim();
+            String startLine = Feedback.startLine(noNames != null, cheatsGiven == null || cheatsGiven.isEmpty() ? 0 : dev.peanuts.local.ModsFingerprint.cheatsOn(new File(cheatsGiven)));
             // oe::ExecuteProgram: the launch parameter the program before this one handed over (ProgramSwitchActivity), after the user's lines so that none replaces it
             String oeParam = getIntent().getStringExtra("oe_launch_param");
             if (oeParam != null) env.add("DM_LAUNCH_PARAM=" + oeParam);
@@ -1549,6 +1552,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             guestView();   // PEANUTS: a guest Vulkan game's view for a zoom between Fit and covering
             String[] args = {"nxhost", packDir.getPath()};
             int r = Native.start(args, env.toArray(new String[0]), log.getPath(), files.getPath());
+            if (r == 0) Native.note(startLine);   // 3DECKER-NX: first, so that a game that stops at once has it too
             if (r != 0) throw new IOException("the host did not start (" + r + (r == -1 ? ": a start was already tried in this process" : "") + ")");
             // Rumble (Game settings, Settings) once the host has its environment and the log (Native.start): its DM_RUMBLE / DM_RUMBLE_GAIN are read then, and the
             // setup lines reach the game's log. Pads registered before get their vibrator now
