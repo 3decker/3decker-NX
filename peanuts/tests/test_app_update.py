@@ -140,9 +140,9 @@ class Wiring(unittest.TestCase):
     def test_a_picked_save_folder_that_is_gone_is_said(self):
         """3DECKER-NX: one renamed or deleted, with the folder it was in still there, was left out of the backup without a word (UpdateSavesJvmTest has the decision)"""
         s = read(APP / 'main/java/dev/nxnative/android/UpdateSavesUi.java')
-        self.assertIn('Folders.goneSave(c, g) != null || Folders.savesFolderProblem(c, g) != null, missed);', s)
+        self.assertIn('Folders.goneSave(c, g) != null || Folders.savesFolderProblem(c, g) != null, missed, away);', s)
         self.assertRegex(s, r'"switch2/folders/" \+ id \+ "/", base, true,')
-        self.assertIn('| !UpdateSaves.add(l, prefix, save, expected)) missed.add(save.getPath());', s)
+        self.assertIn('| !UpdateSaves.add(l, prefix, save, expected)) { missed.add(save.getPath()); away.add(prefix + save.getName()); }', s)
 
     def test_the_mali_version_goes_on_when_home_is_made_again(self):
         """3DECKER-NX: the screen gone at the end of the download or of the backup stopped the install without a word: Home goes on, the one there or the next (Updater.resume)"""
