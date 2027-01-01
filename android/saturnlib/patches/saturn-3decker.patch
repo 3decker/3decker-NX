@@ -1,5 +1,5 @@
 diff --git a/yabause/src/libretro/libretro.c b/yabause/src/libretro/libretro.c
-index bf18f1f..8edd8a2 100644
+index bf18f1f..6939983 100644
 --- a/yabause/src/libretro/libretro.c
 +++ b/yabause/src/libretro/libretro.c
 @@ -15,6 +15,7 @@
@@ -30,7 +30,17 @@ index bf18f1f..8edd8a2 100644
  }
  void retro_set_video_refresh(retro_video_refresh_t cb) { video_cb = cb; }
  void retro_set_audio_sample(retro_audio_sample_t cb) { (void)cb; }
-@@ -1071,6 +1077,9 @@ bool retro_load_game(const struct retro_game_info *info)
+@@ -616,6 +622,9 @@ static void context_reset(void)
+ 
+ static void context_destroy(void)
+ {
++   /* 3DECKER-NX: the save first, whatever happens after */
++   if (!first_ctx_reset)
++      YabauseSaveBackup();
+    if (renderer_running)
+       VIDCore->DeInit();
+    renderer_running = false;
+@@ -1071,6 +1080,9 @@ bool retro_load_game(const struct retro_game_info *info)
     }
  
     snprintf(full_path, sizeof(full_path), "%s", info->path);
@@ -40,3 +50,102 @@ index bf18f1f..8edd8a2 100644
     join_path(bios_path, sizeof(bios_path), g_system_dir, "saturn_bios.bin");
     if (does_file_exist(bios_path) != 1)
     {
+@@ -1341,9 +1353,17 @@ bool retro_load_game_special(unsigned game_type, const struct retro_game_info *i
+ 
+ void retro_unload_game(void)
+ {
++   /* 3DECKER-NX: closed before its first picture, nothing was started */
++   if (first_ctx_reset)
++      return;
++   YabauseSaveBackup();
++   /* 3DECKER-NX: context_destroy already freed the picture's core. It was started again here only so that YabauseDeInit could free it, but by now there
++      may be no GL context (LibretroDroid closes from the app's main thread): its shaders cannot be made without one, and YglInit aborts */
+    if (!renderer_running)
+-      VIDCore->Init();
++      VIDCore = NULL;
+    YabauseDeInit();
++   renderer_running = false;
++   first_ctx_reset = 1;
+ }
+ 
+ unsigned retro_get_region(void)
+diff --git a/yabause/src/memory.c b/yabause/src/memory.c
+index ee7be64..2fb2616 100644
+--- a/yabause/src/memory.c
++++ b/yabause/src/memory.c
+@@ -173,6 +173,11 @@ void YabFreeMap(void * p) {
+   munmap(p, mmapsize);
+ }
+ 
++/* 3DECKER-NX: what the game wrote is in the file, on the disk, when this returns. See YabauseSaveBackup */
++int YabSyncMap(void * p) {
++  return msync(p, mmapsize, MS_SYNC);
++}
++
+ 
+ #elif defined(_WINDOWS)
+ 
+diff --git a/yabause/src/vidogl.c b/yabause/src/vidogl.c
+index cf450a0..ca3d932 100644
+--- a/yabause/src/vidogl.c
++++ b/yabause/src/vidogl.c
+@@ -4445,13 +4445,14 @@ int VIDOGLInit(void)
+ 
+ void VIDOGLDeInit(void)
+ {
+-  YglDeInit();
+-
++  /* 3DECKER-NX: the thread first: it draws into what YglDeInit frees */
+   if (Vdp2DrawRotationThread_running != 0) {
+     Vdp2DrawRotationThread_running = 0;
+     YabThreadUnLock(g_rotate_mtx);
+     YabThreadWait(YAB_THREAD_VIDSOFT_LAYER_RBG0);
+   }
++
++  YglDeInit();
+ }
+ 
+ //////////////////////////////////////////////////////////////////////////////
+diff --git a/yabause/src/yabause.c b/yabause/src/yabause.c
+index 5034521..e79cf0c 100644
+--- a/yabause/src/yabause.c
++++ b/yabause/src/yabause.c
+@@ -471,6 +471,26 @@ void YabFlushBackups(void)
+ 
+ //////////////////////////////////////////////////////////////////////////////
+ 
++/* 3DECKER-NX: writes the console's memory and the cartridge's, and frees nothing: the frontend calls it before anything is closed, so that a save does
++   not depend on how the closing goes. YabauseDeInit wrote them only after freeing the picture's core */
++int YabSyncMap(void * p);
++
++void YabauseSaveBackup(void)
++{
++   if (BupRam)
++   {
++      if (yabsys.extend_backup) {
++         if (YabSyncMap(BupRam) != 0)
++            YabSetError(YAB_ERR_FILEWRITE, (void *)bupfilename);
++      }
++      else if (T123Save(BupRam, 0x10000, 1, bupfilename) != 0)
++         YabSetError(YAB_ERR_FILEWRITE, (void *)bupfilename);
++   }
++   CartFlush();
++}
++
++//////////////////////////////////////////////////////////////////////////////
++
+ void YabauseDeInit(void) {
+    
+    Vdp2DeInit();
+diff --git a/yabause/src/yabause.h b/yabause/src/yabause.h
+index 33f9bb4..e5f6645 100644
+--- a/yabause/src/yabause.h
++++ b/yabause/src/yabause.h
+@@ -103,6 +103,7 @@ void YabauseChangeTiming(int freqtype);
+ int YabauseInit(yabauseinit_struct *init);
+ void YabFlushBackups(void);
+ void YabauseDeInit(void);
++void YabauseSaveBackup(void);   /* 3DECKER-NX */
+ void YabauseSetDecilineMode(int on);
+ void YabauseResetNoLoad(void);
+ void YabauseReset(void);
