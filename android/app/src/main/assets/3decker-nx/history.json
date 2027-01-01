@@ -5538,6 +5538,23 @@
    "area": "app"
   },
   {
+   "id": "2.1.8-registro-sin-decir-que-amiibo",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "«Compartir registro» ya no dice qué amiibo pusiste, igual que los reportes desde la 2.1.6. En el archivo que compartes sale <amiibo> en lugar de su número o su nombre. No lo hemos probado en un teléfono.",
+    "pt": "«Compartilhar log» não diz mais qual amiibo você colocou, como os relatórios desde a 2.1.6. No arquivo que você compartilha aparece <amiibo> no lugar do número ou do nome dele. Ainda não testamos em um celular.",
+    "en": "\"Share log\" no longer says which amiibo you placed, as reports have done since 2.1.6. The file you share has <amiibo> in place of its number or its name. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.8-perfil-lego-harry-potter-collection",
    "version": "2.1.8",
    "date": "-",

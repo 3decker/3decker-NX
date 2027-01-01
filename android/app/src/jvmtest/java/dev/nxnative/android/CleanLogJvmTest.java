@@ -59,6 +59,13 @@ public final class CleanLogJvmTest {
         {"wifi ssid \"Casa de Fulano\" bssid 02:00:5e:00:53:01 mac 02-00-5e-00-53-01, SSID: Casa Fulano, up", "wifi ssid <name> bssid <address> mac <address>, SSID: <name>, up"},
         // an address after a version's word
         {"host api: " + HOME + ".5:8080 and server version " + LAN + ".7, api 203.0.113.7:80", "host api: <address> and server version <address>, api <address>"},
+        // which amiibo was placed, by its ID and UID or its name; what the game does with it stays (SAME)
+        {"[dm] amiibo: 0102030405060702-04a1b2c3d4e5f6 placed (the game was searching); game data on it: 0a0b0c0d", "[dm] amiibo: <amiibo> placed (the game was searching); game data on it: 0a0b0c0d"},
+        {"I 3decker: amiibo: Nubecita77 (azul) placed (found)", "I 3decker: amiibo: <amiibo> placed (found)"},
+        {"W 3decker: amiibo: cannot keep 0102030405060702", "W 3decker: amiibo: cannot keep <amiibo>"},
+        {"W 3decker: amiibo picture 0102030405060702", "W 3decker: amiibo picture <amiibo>"},
+        {"[dm] [RED] amiibo: cannot write /data/user/0/dev.nxnative.android/files/amiibo/own/0102030405060702-04a1b2c3d4e5f6/common.txt.tmp: No space left on device",
+                "[dm] [RED] amiibo: cannot write <path>: No space left on device"},
         // folders outside the phone's own
         {"cp " + PC + "Fulano/juegos/x; cp " + MAC + "Fulano/y", "cp <path>; cp <path>"},
         {"copy \\\\GHOST\\Fulano\\x failed", "copy <path> failed"},
@@ -76,6 +83,7 @@ public final class CleanLogJvmTest {
     };
     /** Lines that must come out byte for byte */
     static final String[] SAME = {
+        "[dm] amiibo: placed in advance, found by the game's search", "[dm] amiibo: area 0a0b0c0d opened", "[dm] amiibo: the game looked at the tag's UID",
         "[nxlaunch] build 3decker-nx-2.0.6 (engine s2), Android 16, GPU Adreno (TM) 750",
         "[vk] driver: turnip Mesa driver (Mesa 27.0.0-devel (git-0a1b2c3d4e)), driver ID 18, conformance 1.4.0.0, driver version 0x6c00000; Vulkan 1.4.303",
         "[vk]   dispatches not run up to frame 1200: 34 of 910 recorded; shader 0a1b2c3d4e5f6071 (no pipeline yet) x30, 9f1f2bd7d8130011 (no memory) x4",
