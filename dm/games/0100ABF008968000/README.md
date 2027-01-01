@@ -79,6 +79,12 @@ From upstream PR #3300 (sin probar en 3decker-NX; it is a build patch, so the ga
 
 Upstream checked it on an AYN Thor (Adreno 740, Turnip 27.0.0-R2): a solo four-star raid that stalled after Rayquaza used Dynamax at 60 fps reached Max Airstream and the next turn with the change, at 60 and at 30. Shield and other builds were not tested.
 
+## A file path freed while in use (not tried in 3decker-NX)
+
+[`patches.py`](patches.py), from [nxnative pull request #4661](https://github.com/seedds/nxnative/pull/4661) (MIT, Hanzhong Qi, LaniakeaS; c4a7586f). The game keeps one copy of each file path in a table, with a count of its users. The last user drops the count to zero and only then takes the table's lock to remove it. A lookup in between could count the path up from zero, and the last user still freed it: on a Mac, Sword 1.3.2 stopped in its `FileManager` thread while it loaded the ball animation of a capture on Route 5. A lookup now takes a path only while its count is above zero, and makes a new one otherwise.
+
+The rule finds its three places by following the code, not by a build ID, and writes nothing unless every step is proven: a `[RED]` line in the rewriter's log says so. Its author ran Sword 1.3.2 alone, which is the build here. Shield was never checked. Two reports of Shield 1.3.2 on a vivo I2508 (#6676, #4322) may be this crash: #6676 stopped in the same thread reading a null address, #4322 has no crash line. That is likeness, not proof.
+
 ## Title screen with a save (not tried in 3decker-NX)
 
 From nx2android (82de22cb, by rospec14, MIT). With a save, the title screen builds the player's character; the game reads an outfit part's handle without checking that the part has loaded, and closes at `main+0x64fa78` (address 0x58) about 1.5 s in. Its author measured 2 of 12 cold boots without the four cuts and 0 of 12 with them, on an AYN Odin 2 (Adreno 740, Turnip). The cuts skip a part that is not there yet, so it may be missing from the character on that screen. Pokémon Shield has the same cuts. No report of ours names this crash. It is a build patch: the game must be updated again.

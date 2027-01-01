@@ -5431,6 +5431,29 @@
    "area": "app"
   },
   {
+   "id": "2.1.3-pokemon-espada-escudo-rutas",
+   "version": "2.1.3",
+   "date": "-",
+   "games": [
+    "0100ABF008968000",
+    "01008DB008C2C000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El juego podía cerrarse al cargar un archivo, por ejemplo al capturar un Pokémon. Lleva un arreglo para la versión 1.3.2. Hay que volver a preparar el código del juego, pero los shaders se conservan. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "O jogo podia fechar ao carregar um arquivo, por exemplo ao capturar um Pokémon. Há uma correção para a versão 1.3.2. É preciso preparar de novo o código do jogo, mas os shaders são mantidos. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "The game could close while loading a file, for example when catching a Pokémon. There is a fix for version 1.3.2. The game's code has to be prepared again, but the shaders are kept. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    6676,
+    4322
+   ]
+  },
+  {
    "id": "2.1.3-perfil-ys-memoire-revelations-in-celceta",
    "version": "2.1.3",
    "date": "-",

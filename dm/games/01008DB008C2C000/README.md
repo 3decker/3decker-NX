@@ -14,6 +14,10 @@ The same keys as Sword's profile, for the same reasons ([Sword, What it needs](.
 - Shaders: 41,516, the same as Sword's. The split's three tables have the same data rows byte for byte (the game's own shaders, the GFPAK and loose BNSH files, and YEBIS's `.tfxo` stream in `main`, at the same offset); only the map's header note differs. The prewarm list is Sword's (it names shaders by content key).
 - Each shader's cache key covers the profile's `shader_*` keys, so Shield's build does not hit Sword's cache entries; with `DMSH_PREFILL` naming Sword's library roots, the Metal compile cache takes Sword's libraries and only the translation runs again (the Mac build: 21,974 filled from Sword's, 45,728 reused, 176 compiled; 15 minutes for the 41,516; the iOS build: 21,684 filled, 175 compiled). IPA 12.4 GB.
 
+## A file path freed while in use (not tried)
+
+[`patches.py`](patches.py) has [Sword's fix](../0100ABF008968000/README.md#a-file-path-freed-while-in-use-not-tried-in-3decker-nx). Nobody has checked it on Shield's code: if the rule cannot prove its places there, the rewriter's log has a `[RED]` line for it and the game is as before.
+
 ## Performance
 
 - On the Mac: 30 fps as on the Switch (frame time p50 33.3 ms, p95 34–35 ms in the house and outside in Postwick), no red line in 10 minutes from a fresh save.
