@@ -5421,6 +5421,24 @@
    }
   },
   {
+   "id": "2.1.4-salida-de-sonido-cerrada",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya no se cierra si el juego usa una salida de sonido que acababa de cerrar, o si abre más salidas de las que caben. Ahora la app responde como la consola y el juego sigue. No lo hemos probado en un teléfono.",
+    "pt": "Não fecha mais se o jogo usar uma saída de som que tinha acabado de fechar, ou se abrir mais saídas do que cabem. Agora o app responde como o console e o jogo continua. Ainda não testamos em um celular.",
+    "en": "No longer closes if the game uses a sound output it had just closed, or opens more outputs than fit. The app now answers as the console does and the game goes on. Not tested on a phone yet."
+   }
+  },
+  {
    "id": "2.1.4-reportes-limite-del-driver",
    "version": "2.1.4",
    "date": "-",
@@ -5527,6 +5545,25 @@
     "en": "Preparing a very large game no longer stops after 6 hours. Android 15 and later cut the kind of work we used at that point; the app now uses one without that limit, for Switch 1 and Switch 2 games. The notification with the progress and its button to stop stay the same, and nothing changes on older Android versions. Not tested on a phone yet."
    },
    "area": "app"
+  },
+  {
+   "id": "2.1.4-preparar-siempre-termina-switch2",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Preparar un juego de Switch 2 ya no se queda parado para siempre en el paso de la gráfica. Si un efecto cierra, bloquea o no le sirve al controlador del teléfono, se deja fuera y lo demás sigue; si no hay avance en 20 minutos, el paso se reinicia solo donde iba. Ese efecto puede faltar en el juego. No lo hemos probado en un teléfono.",
+    "pt": "Preparar um jogo de Switch 2 não fica mais parado para sempre na etapa da placa gráfica. Se um efeito fecha, trava ou não serve para o driver do celular, ele fica de fora e o resto continua; se não houver avanço em 20 minutos, a etapa recomeça sozinha de onde estava. Esse efeito pode faltar no jogo. Ainda não testamos em um celular.",
+    "en": "Preparing a Switch 2 game no longer stands still forever in the graphics step. If an effect closes, blocks or does not suit the phone's driver, it is left out and the rest goes on; with no progress for 20 minutes, the step restarts by itself where it was. That effect can be missing in the game. Not tested on a phone yet."
+   },
+   "area": "consolas"
   },
   {
    "id": "2.1.4-preparar-de-nuevo-juegos",
@@ -5873,6 +5910,24 @@
    "area": "consolas"
   },
   {
+   "id": "2.1.4-partida-con-memoria-llena",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si la memoria se llena mientras guardas, ahora te avisa también en los juegos de Switch 2. Antes el juego seguía y la partida no quedaba guardada sin que lo supieras. La anterior se conserva. No lo hemos probado en un teléfono.",
+    "pt": "Se o armazenamento encher enquanto você salva, agora ele avisa também nos jogos de Switch 2. Antes o jogo continuava e o progresso não ficava salvo sem você saber. O save anterior é mantido. Ainda não testamos em um celular.",
+    "en": "If the storage fills up while you save, Switch 2 games now tell you too. Before, the game went on and the save was not made without you knowing. The earlier save is kept. Not tested on a phone yet."
+   }
+  },
+  {
    "id": "2.1.4-ori-constantes-repetidas",
    "version": "2.1.4",
    "date": "-",
@@ -5931,6 +5986,40 @@
    }
   },
   {
+   "id": "2.1.4-mods-zip-demasiado-grande",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Un mod en zip ya no puede llenar el teléfono: si al extraerlo ocupa demasiado o deja poco espacio libre, la app se detiene, borra lo extraído y te dice qué hacer. No lo hemos probado en un teléfono.",
+    "pt": "Um mod em zip já não pode encher o celular: se ao extrair ele ocupar demais ou deixar pouco espaço livre, o app para, apaga o que extraiu e diz o que fazer. Ainda não testamos em um celular.",
+    "en": "A zipped mod can no longer fill the phone: if it unpacks to too much or leaves little free space, the app stops, deletes what it unpacked and says what to do. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.1.4-mods-que-piden-no-descargarse",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En la lista de mods de GameBanana, si el autor de un mod pide que las apps no lo descarguen, la app no lo descarga: abre su página para que lo bajes de ahí. No lo hemos probado en un teléfono.",
+    "pt": "Na lista de mods do GameBanana, se o autor de um mod pede que os apps não o baixem, o app não baixa: abre a página dele para você baixar de lá. Ainda não testamos em um celular.",
+    "en": "In the list of mods from GameBanana, when a mod's author asks apps not to download it, the app does not: it opens the mod's page, to download it there. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.4-mensajes-que-dicen-que-tocar",
    "version": "2.1.4",
    "date": "-",
@@ -5969,6 +6058,24 @@
     1881,
     2476
    ]
+  },
+  {
+   "id": "2.1.4-mali-evento-despues-de-los-datos",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En la versión Mali, el juego ya no puede ver un aviso de la GPU antes que los datos que lo acompañan. La versión normal ya lo hacía. No lo hemos probado en un teléfono.",
+    "pt": "Na versão Mali, o jogo não pode mais ver um aviso da GPU antes dos dados que o acompanham. A versão normal já fazia isso. Ainda não testamos em um celular.",
+    "en": "In the Mali version, the game can no longer see a GPU signal before the data that goes with it. The standard version already did this. Not tested on a phone yet."
+   }
   },
   {
    "id": "2.1.4-luigis-mansion-3-galeria-fantasma",
@@ -6011,6 +6118,24 @@
    "reports": [
     7125
    ]
+  },
+  {
+   "id": "2.1.4-limite-de-zonas-de-memoria",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya no se cierra cuando Android llega al límite de zonas de memoria de la app: suelta las que puede y lo intenta otra vez, como ya hacían los juegos de Switch 2. No lo hemos probado en un teléfono.",
+    "pt": "Não fecha mais quando o Android chega ao limite de zonas de memória do app: solta as que pode e tenta de novo, como os jogos de Switch 2 já faziam. Ainda não testamos em um celular.",
+    "en": "No longer closes when Android reaches its limit of memory areas for the app: it frees the ones it can and tries again, as Switch 2 games already did. Not tested on a phone yet."
+   }
   },
   {
    "id": "2.1.4-juegos-de-lanzamiento-sin-actualizar",
@@ -6108,6 +6233,26 @@
     "es": "En los juegos de Switch 2 que cambian de ritmo de imágenes mientras juegas, ese cambio ya no puede provocar una espera de más. No lo hemos probado en un teléfono.",
     "pt": "Nos jogos de Switch 2 que mudam o ritmo de imagens enquanto você joga, essa mudança já não pode causar uma espera a mais. Ainda não testamos em um celular.",
     "en": "In Switch 2 games that change their frame pace while you play, that change can no longer cause an extra wait. Not tested on a phone yet."
+   },
+   "area": "consolas"
+  },
+  {
+   "id": "2.1.4-hilos-que-se-esperaban",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "*switch1",
+    "*switch2"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Dos tareas de un juego ya no pueden quedarse esperando una a la otra para siempre en dos casos raros. No sabemos qué juegos lo sufrían. No lo hemos probado en un teléfono.",
+    "pt": "Duas tarefas de um jogo não podem mais ficar esperando uma pela outra para sempre em dois casos raros. Não sabemos quais jogos sofriam com isso. Ainda não testamos em um celular.",
+    "en": "Two tasks of a game can no longer wait for each other forever in two rare cases. We do not know which games had it. Not tested on a phone yet."
    },
    "area": "consolas"
   },
@@ -6230,9 +6375,9 @@
     "todas"
    ],
    "text": {
-    "es": "Una partida nueva se quedaba cargando para siempre y las partidas guardadas salían con fecha de 1969, así que «Continuar» podía abrir una vieja. Corregimos las dos cosas, sin preparar nada otra vez; lo ya guardado conserva su fecha. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Um jogo novo ficava carregando para sempre e os saves saíam com data de 1969, então «Continuar» podia abrir um antigo. Corrigimos as duas coisas, sem preparar nada de novo; o que já foi salvo mantém a data. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "A new game kept loading forever and saves were dated 1969, so Continue could open an old one. We fixed both, with nothing to prepare again; what is already saved keeps its date. We have not tested it on a phone: tell us how it goes with «Report this game»."
+    "es": "Una partida nueva se quedaba cargando para siempre y las partidas guardadas salían con fecha de 1969, así que «Continuar» podía abrir una vieja. Esta versión trae un cambio que debería corregir las dos cosas, sin preparar nada otra vez; lo ya guardado conserva su fecha. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Um jogo novo ficava carregando para sempre e os saves saíam com data de 1969, então «Continuar» podia abrir um antigo. Esta versão traz uma mudança que deve corrigir as duas coisas, sem preparar nada de novo; o que já foi salvo mantém a data. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "A new game kept loading forever and saves were dated 1969, so Continue could open an old one. This version has a change that should fix both, with nothing to prepare again; what is already saved keeps its date. We have not tested it on a phone: tell us how it goes with «Report this game»."
    }
   },
   {
@@ -6302,6 +6447,24 @@
     "en": "Add-on content can no longer be missing or listed twice when a game asks for it from two places at once as it starts. Not tested on a phone yet."
    },
    "area": "consolas"
+  },
+  {
+   "id": "2.1.4-carpeta-que-impedia-guardar",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Se guarda también cuando queda una carpeta vieja que la app no puede borrar, por ejemplo tras copiar la partida desde una PC: la aparta con otro nombre, sin borrar nada tuyo. No lo hemos probado en un teléfono.",
+    "pt": "Salva também quando sobra uma pasta antiga que o app não pode apagar, por exemplo depois de copiar o save pelo PC: ele a separa com outro nome, sem apagar nada seu. Ainda não testamos em um celular.",
+    "en": "Saves also when an old folder is left that the app cannot delete, for example after copying the save from a PC: it is set aside under another name and nothing of yours is deleted. Not tested on a phone yet."
+   }
   },
   {
    "id": "2.1.4-buscar-sin-acentos-inicio",

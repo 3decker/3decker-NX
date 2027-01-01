@@ -8,7 +8,7 @@ words the app shows.
 
 ### What kinds of mods work?
 
-Mods you have as files on this device. A mod can carry `romfs` file replacements, cheats, `exefs` code, and code patches: `.ips`,
+Mods you have as files on this device, or that the app downloads for you. A mod can carry `romfs` file replacements, cheats, `exefs` code, and code patches: `.ips`,
 `.ips32` and the emulators' `.pchtxt` text patches, in `exefs_patches` or beside the code in `exefs`. A `.pchtxt` works as it is,
 without turning it into an IPS patch first: the app applies its `@enabled` patches to the build its `@nsobid-` line names.
 
@@ -43,10 +43,29 @@ A mod that a mod kit knows, such as CTGP Deluxe for Mario Kart 8 Deluxe, install
 
 ### Can the app find or download mods for me?
 
-No. 3decker-NX has no mod catalog and never downloads a mod or a cheat. Download the mod from its own page yourself, then add
-it in the game's **Mods & Cheats**, or straight from your browser with **Add mod**
-([Can I add a mod straight from the browser?](#can-i-add-a-mod-straight-from-the-browser)). The one thing the app downloads for
-mods is a mod kit, a small file from the app's releases on GitHub, and only after you allow it.
+Yes, when you ask for it. In the game's **Mods & Cheats**, **Add** has two downloads:
+
+- **Download mods** lists the game's mods from GameBanana, the most downloaded first, with who made each one and its size. Pick one
+  and tap **Download**: the app installs it. **Open page** shows the mod's own page in your browser.
+- **Download cheats** looks for cheats made for your version of the game.
+
+Good to know about the mods in that list:
+
+- Players made them, not us, and we have not tried them all. GameBanana does not say which version of the game a mod is for, so read its
+  page when the game does not start or the mod does not show. Turn the mod off if it gives problems.
+- A mod that comes as 7z or RAR opens its page instead, because the app unpacks only zips. So does a mod whose author asks apps not
+  to download it.
+- Some mods are not listed: those with nothing this app can install, those GameBanana marks as sensitive or infected and, for Switch 2
+  games, those that change the game's code.
+- A zip that unpacks to more than 16 GB or 200,000 files, or that would leave the device almost full, is not installed. What had been
+  unpacked is deleted.
+
+The app contacts GameBanana or the cheat databases only when you tap one of the two. They then see your IP address, as any page you
+visit does: [the privacy page](../../../PRIVACY.md).
+
+You can also download a mod yourself and add it in **Mods & Cheats**, or straight from your browser with **Add mod**
+([Can I add a mod straight from the browser?](#can-i-add-a-mod-straight-from-the-browser)). Some mods need a [mod kit](#mod-kits),
+a small file the app downloads from its releases on GitHub only after you allow it.
 
 ### Where are a game's mods and cheats?
 

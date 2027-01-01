@@ -1,0 +1,8 @@
+games	*switch2
+kind	arreglo
+status	en prueba
+tier	todas
+es	Si la memoria se llena mientras guardas, ahora te avisa también en los juegos de Switch 2. Antes el juego seguía y la partida no quedaba guardada sin que lo supieras. La anterior se conserva. No lo hemos probado en un teléfono.
+pt	Se o armazenamento encher enquanto você salva, agora ele avisa também nos jogos de Switch 2. Antes o jogo continuava e o progresso não ficava salvo sem você saber. O save anterior é mantido. Ainda não testamos em um celular.
+en	If the storage fills up while you save, Switch 2 games now tell you too. Before, the game went on and the save was not made without you knowing. The earlier save is kept. Not tested on a phone yet.
+source	own review of the engine; test_save_root

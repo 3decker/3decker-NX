@@ -170,7 +170,7 @@ public final class CheatImportUi {
             for (int i = 0; i < names.length; i++) {
                 ModFetch.Mod m = all.get(i);
                 List<ModFetch.Download> ok = m.usable();
-                names[i] = android.text.TextUtils.concat(m.name, "\n", PUi.joined(m.author, ok.isEmpty() ? "7z or RAR, only on its page" : size(a, ok.get(0).size)));
+                names[i] = android.text.TextUtils.concat(m.name, "\n", PUi.joined(m.author, m.declined() ? "Only on its page, as its author asks" : ok.isEmpty() ? "7z or RAR, only on its page" : size(a, ok.get(0).size)));
             }
             AlertDialog.Builder b = new Sheet(a).setTitle("Mods from GameBanana")
                     .setNegativeButton("Cancel", null).setNeutralButton("Search", (x, w) -> search(a, g, id[0]));
@@ -218,7 +218,7 @@ public final class CheatImportUi {
             }
         }
         if (files.isEmpty()) {
-            AlertDialog d = new Sheet(a).setTitle(m.name).setMessage("This mod comes as 7z or RAR, which the app cannot open. Download it on its page, make a zip of it, and add the zip with “A file”.").setNegativeButton("Cancel", null)
+            AlertDialog d = new Sheet(a).setTitle(m.name).setMessage(m.declined() ? "The author of this mod asks apps not to download it. Download it on its page, then add the zip with “A file”." : "This mod comes as 7z or RAR, which the app cannot open. Download it on its page, make a zip of it, and add the zip with “A file”.").setNegativeButton("Cancel", null)
                     .setPositiveButton("Open page", (x, w) -> page(a, m)).create();
             Feel.dialog(d);
             d.show();
@@ -250,7 +250,7 @@ public final class CheatImportUi {
         if (old != null) for (File o : old) if (System.currentTimeMillis() - o.lastModified() > 3600_000L) o.delete();   // an earlier download, installed long since
         File zip = new File(a.getCacheDir(), "mod_dl_" + System.nanoTime() + ".zip");
         if (a.getCacheDir().getUsableSpace() < f.size * 2) { message(a, m.name, tx("Needs about {} free to download and unpack.", size(a, f.size * 2))); return; }
-        String[] err = {null};
+        String[] err = {null}, much = {null};
         boolean[] stop = {false}; int[] shown = {-1}; long[] seen = {0, 0, 0};   // 3DECKER-NX: when the line was last written; the speed's sample (time, bytes)
         android.app.ProgressDialog wait = new android.app.ProgressDialog(a);
         wait.setTitle("Download mods");
@@ -271,9 +271,11 @@ public final class CheatImportUi {
                     }
                     return !stop[0];
                 });
-            } catch (IOException | RuntimeException e) { err[0] = String.valueOf(e.getMessage()); zip.delete(); }
+            } catch (ModImporter.TooMuch e) { much[0] = "Could not extract the zip: " + e.getMessage(); zip.delete(); }
+            catch (IOException | RuntimeException e) { err[0] = String.valueOf(e.getMessage()); zip.delete(); }
         }, wait, () -> {
             if (stop[0]) { zip.delete(); return; }
+            if (much[0] != null) { message(a, m.name, much[0]); return; }
             if (err[0] != null) { message(a, m.name, tx("The download failed ({}). Nothing was installed.", err[0])); return; }
             String name = m.name.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", " ").trim();
             if (name.length() > 60) name = name.substring(0, 60).trim();

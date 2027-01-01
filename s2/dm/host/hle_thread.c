@@ -353,11 +353,13 @@ void dm_thread_save_request(void) {
 // priority (Mesosphere's KScheduler migrates suggested threads), and the host never counts peers the wake did not make runnable as busy. Batman: Arkham Knight's job workers
 // (priority 43, mask 0x5) finish a job and signal the main thread (priority 29, core 0), which then spin-waits for the next two jobs it hands them; waiting for it to block
 // left both workers in this loop for good, and the game stopped presenting as New Story loaded
+// 3DECKER-NX: the affinity is read again at every look (asterwake 6778103e, GPL-3.0). The thread it waits for can move it to another core (SetThreadCoreMask) and then wait for work from it: read
+// once before the loop, the old mask held both for good
 int dm_yield_to_core_peers(int all) {
     thr_t *self = pthread_getspecific(g_keythr); if (!self) return 0;
-    uint64_t bit = 1ull << (__atomic_load_n(&self->core, __ATOMIC_RELAXED) & 63); int waited = 0;   // read without G, as GetCurrentProcessorNumber does
-    if (__atomic_load_n(&self->mask, __ATOMIC_RELAXED) & ~bit) return 0;
-    for (;;) {
+    for (int waited = 0; ; ) {
+        uint64_t bit = 1ull << (__atomic_load_n(&self->core, __ATOMIC_RELAXED) & 63);   // read without G, as GetCurrentProcessorNumber does
+        if (__atomic_load_n(&self->mask, __ATOMIC_RELAXED) & ~bit) return waited;
         int busy = 0;
         G_lock();
         for (thr_t *t = g_all; t && !busy; t = t->all)
@@ -2027,20 +2029,39 @@ static int svc_thread_impl(int num, uint64_t *regs) {
 // Real device: the service hands the read end of a kernel event to the client, and the guest waits on it through SDK nn::os. Host: on a guest thread, call the SDK's own
 // CreateSystemEvent(inter-process=true), and the SDK creates the kernel event through SVC 0x45; the write-end handle is recorded, after which any thread (including the host audio thread) can signal it.
 // The binding table (g_se) sits with the handle table at the top: CloseHandle unbinds through it
+// 3DECKER-NX: after asterwake 8d98c577 (GPL-3.0). Two guest threads can ask for the same event for the first time at once; each made a kernel event in the same storage, and the game waited on
+// the second while the host signalled the first. Now the first caller reserves the address (an entry with no handle yet, which every other lookup takes as not bound) and the others wait for it
+static void *se_create, *se_getw;
+static pthread_cond_t g_se_ready = PTHREAD_COND_INITIALIZER;
+static void se_symbols(void) {
+    se_create = guest_sym("_ZN2nn2os17CreateSystemEventEPNS0_15SystemEventTypeENS0_14EventClearModeEb");
+    se_getw = guest_sym("_ZN2nn2os30GetWritableHandleOfSystemEventEPKNS0_15SystemEventTypeE");
+}
+static int se_pending(void *ev) { for (int i = 0; i < g_nse; i++) if (g_se[i].ev == ev) return !g_se[i].wh; return 0; }   // caller holds g_se_lock
 void hle_bind_system_event(void *ev, int autoclear) {      // Must be called on a guest thread (it has to execute SDK code)
-    pthread_mutex_lock(&g_se_lock); uint32_t wh = se_find(ev); pthread_mutex_unlock(&g_se_lock);
-    if (wh) return;
-    if (!pthread_getspecific(g_keythr)) die("hle_bind_system_event must be called on a guest thread");
-    static void *create, *getw;
-    if (g_is_arm32) arm32_mirror(ev, 0x40);   // an event in the host's memory: the game gets one of its own in its place
-    if (!create) { create = guest_sym("_ZN2nn2os17CreateSystemEventEPNS0_15SystemEventTypeENS0_14EventClearModeEb");
-                   getw = guest_sym("_ZN2nn2os30GetWritableHandleOfSystemEventEPKNS0_15SystemEventTypeE"); }
-    uint32_t r = (uint32_t)guest_call(create, GUEST_P(ev), autoclear, 1, 0);
-    if (r) die("CreateSystemEvent failed %#x", r);
-    wh = (uint32_t)guest_call(getw, GUEST_P(ev), 0, 0, 0);
-    pthread_mutex_lock(&g_se_lock);
+    for (;;) {
+        pthread_mutex_lock(&g_se_lock);
+        if (se_find(ev)) { pthread_mutex_unlock(&g_se_lock); return; }
+        if (!se_pending(ev)) break;
+        pthread_mutex_unlock(&g_se_lock);
+        dm_thread_native_wait(1);   // (blocked, so that a handoff of the creating thread is not held for this one; takes G, which comes before g_se_lock)
+        pthread_mutex_lock(&g_se_lock); while (se_pending(ev)) pthread_cond_wait(&g_se_ready, &g_se_lock); pthread_mutex_unlock(&g_se_lock);
+        dm_thread_native_wait(0);
+    }
     if (g_nse >= (int)(sizeof g_se / sizeof g_se[0])) die("SystemEvent binding table full");
-    g_se[g_nse].ev = ev; g_se[g_nse].wh = wh; g_se[g_nse++].id = g_next_se_id++;
+    g_se[g_nse].ev = ev; g_se[g_nse].wh = 0; g_se[g_nse++].id = 0;
+    pthread_mutex_unlock(&g_se_lock);   // the SDK's call below takes G
+    if (!pthread_getspecific(g_keythr)) die("hle_bind_system_event must be called on a guest thread");
+    static pthread_once_t once = PTHREAD_ONCE_INIT; pthread_once(&once, se_symbols);
+    if (g_is_arm32) arm32_mirror(ev, 0x40);   // an event in the host's memory: the game gets one of its own in its place
+    uint32_t r = (uint32_t)guest_call(se_create, GUEST_P(ev), autoclear, 1, 0);
+    if (r) die("CreateSystemEvent failed %#x", r);
+    uint32_t wh = (uint32_t)guest_call(se_getw, GUEST_P(ev), 0, 0, 0);
+    pthread_mutex_lock(&g_se_lock);
+    int i = 0; while (i < g_nse && g_se[i].ev != ev) i++;   // (se_unbind moves entries)
+    if (i == g_nse) { if (g_nse >= (int)(sizeof g_se / sizeof g_se[0])) die("SystemEvent binding table full"); g_se[g_nse++].ev = ev; }
+    g_se[i].wh = wh; g_se[i].id = g_next_se_id++;
+    pthread_cond_broadcast(&g_se_ready);
     pthread_mutex_unlock(&g_se_lock);
 }
 static uint32_t dup_readable_handle(uint32_t h, int required) {

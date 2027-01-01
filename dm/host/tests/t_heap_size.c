@@ -44,7 +44,7 @@ void dm_guest_write_prepare(void *addr, size_t size) { (void)addr; (void)size; }
 void gate_obs_set(int id, void (*fn)(uint64_t *, int)) { (void)id; (void)fn; }
 
 static size_t page, old_size, requested;
-static int calls, map_calls, injected_error, injected_map_error, last_prot;
+static int calls, map_calls, injected_error, injected_map_error, last_prot, passing;   // passing: the injected error goes after so many calls
 static volatile sig_atomic_t abort_validated;
 static void *last_addr;
 static size_t last_size;
@@ -55,6 +55,7 @@ static int heap_mprotect(void *addr, size_t size, int prot) {
     calls++; last_addr = addr; last_size = size; last_prot = prot;
     // The production state must not be published before the host operation.
     assert(g_heap_cur == old_size && regs[0] == sentinel && regs[1] == requested);
+    if (passing && calls > passing) return mprotect(addr, size, prot);
     if (injected_error) { errno = injected_error; return -1; }
     return mprotect(addr, size, prot);
 }
@@ -69,7 +70,7 @@ static void *heap_mmap(void *addr, size_t size, int prot, int flags, int fd, off
 }
 static int correct_call(void) {
     int grow = requested > old_size;
-    return calls == (grow || injected_map_error ? 1 : 0) && map_calls == (grow ? 0 : 1) &&
+    return (grow && injected_error == ENOMEM ? calls == 1 + MAPS_TRIES : calls == (grow || injected_map_error ? 1 : 0)) && map_calls == (grow ? 0 : 1) &&
         last_addr == g_heap + (grow ? old_size : requested) &&
         last_size == (grow ? requested - old_size : old_size - requested) &&
         last_prot == (grow ? PROT_READ | PROT_WRITE : PROT_NONE);
@@ -102,7 +103,7 @@ static void failure(size_t size, int error) {
     fflush(NULL);
     pid_t p = fork(); assert(p >= 0);
     if (!p) {
-        signal(SIGABRT, aborted); alarm(5);
+        signal(SIGABRT, aborted); alarm(15);
         injected_error = injected_map_error = error;
         request(size);
         _exit(79);   // Any return to the guest, even with untouched registers, is wrong.
@@ -120,7 +121,7 @@ static void used_memory(size_t heap_size) {
 }
 int main(void) {
     mem_init();
-    page = (size_t)getpagesize(); g_heap_cap = 4 * page;
+    page = 0x200000; g_heap_cap = 4 * page;   // the unit a heap size counts in: Horizon takes multiples of 2 MB only
     assert(g_heap_cap < APP_POOL);
     // The reservation stays lazy; only four host pages of its heap are used.
     success(2 * page); used_memory(2 * page);   // initial growth
@@ -130,13 +131,19 @@ int main(void) {
     assert(calls == 0 && map_calls == 0 && g_heap_cur == page && regs[0] == 0 && regs[1] == (uint64_t)g_heap);
     failure(3 * page, ENOMEM); failure(3 * page, EACCES);   // failed growth
     success(3 * page);                        // successful retry from the unchanged parent state
-    failure(page, ENOMEM); failure(page, EACCES);         // failed shrink
+    failure(page, EACCES);                    // failed shrink
+    // At the limit of memory maps: a shrink needs none (the pages go, the range stays open), and a growth works as soon as some map went
+    injected_error = injected_map_error = ENOMEM; request(page);
+    assert(g_heap_cur == page && regs[0] == 0 && map_calls == 1 && calls == 0); used_memory(page);
+    passing = 5; request(3 * page);
+    assert(g_heap_cur == 3 * page && regs[0] == 0 && calls == 6); g_heap[3 * page - 1] = 1;
+    passing = injected_error = injected_map_error = 0;
     failure(0, EACCES);                       // failed release of the whole heap
     success(0); used_memory(0);
     success(0);                              // unchanged empty heap
     success(page); success(0);               // regrowth after release
     success(3 * page);
-    injected_map_error = ENOMEM;             // failed replacement, successful protection fallback
+    injected_map_error = EINVAL;             // failed replacement, successful protection fallback
     success(page); used_memory(page);
     success(0); used_memory(0);
     injected_map_error = 0;

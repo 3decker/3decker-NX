@@ -1,0 +1,8 @@
+games	*switch1
+kind	arreglo
+status	en prueba
+tier	todas
+es	Se guarda también cuando queda una carpeta vieja que la app no puede borrar, por ejemplo tras copiar la partida desde una PC: la aparta con otro nombre, sin borrar nada tuyo. No lo hemos probado en un teléfono.
+pt	Salva também quando sobra uma pasta antiga que o app não pode apagar, por exemplo depois de copiar o save pelo PC: ele a separa com outro nome, sem apagar nada seu. Ainda não testamos em um celular.
+en	Saves also when an old folder is left that the app cannot delete, for example after copying the save from a PC: it is set aside under another name and nothing of yours is deleted. Not tested on a phone yet.
+source	Switch 2 engine; test_save_root

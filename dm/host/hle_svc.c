@@ -360,10 +360,24 @@ static void alias_query(uint64_t addr, uint64_t *base, uint64_t *size, int *mapp
 // A memory call on guest memory failed with ENOMEM: on Linux that is also the answer when the change would take the process past vm.max_map_count, so the count goes to
 // the log before the caller stops (a diagnostic: peanuts-docs/reference/memory.md, write tracking fills the process's memory maps)
 static void maps_red(const char *what, uintptr_t a, size_t n, int err) {
-    if (err != ENOMEM) return;
+    static _Atomic int said;   // (a count reads all of /proc/self/maps, 60 ms at the limit)
+    if (err != ENOMEM || atomic_fetch_add(&said, 1) >= 16) return;
     int mx = 0, c = plat_maps_count(&mx);
     if (c >= 0) LOG("[RED] %s %#lx+%#zx: ENOMEM with %d memory maps in the process (vm.max_map_count %d)%s", what, (unsigned long)a, n, c, mx,
                     c >= mx - 64 ? ": at the limit, a change that splits a mapping fails" : "");
+}
+// At the limit a call that needs one more map fails, but only until some map goes: an area load holds thousands of the GPU driver's for work that ends within a second or two
+// (the Switch 2 engine: 51,000 maps to the limit in under 5 s on a Mali phone, and the app ended). So a call that must succeed is made again for up to 3 s, after the maps that
+// can go at once went (dm_gfx_maps_relief). 1 = try again
+__attribute__((weak)) void dm_gfx_maps_relief(void) {}
+enum { MAPS_TRIES = 300 };   // 10 ms apart
+static int maps_again(const char *what, uintptr_t a, size_t n, int *tries) {
+    int err = errno;
+    if (err != ENOMEM) return 0;
+    if (!*tries) { maps_red(what, a, n, err); dm_gfx_maps_relief(); }
+    else if (*tries < MAPS_TRIES) usleep(10000);
+    errno = err;
+    return (*tries)++ < MAPS_TRIES;
 }
 static int guest_release(uintptr_t lo, uintptr_t hi) {
     if (dm_gfx_guest_release(lo, hi)) return 1;
@@ -373,6 +387,8 @@ static int guest_release(uintptr_t lo, uintptr_t hi) {
     int err = errno;
     static _Atomic int nred; if (atomic_fetch_add(&nred, 1) < 8) LOG("[RED] guest memory %#lx+%#lx not given back (errno %d): it stays resident", (unsigned long)lo, (unsigned long)(hi - lo), err);
     maps_red("guest_release mmap", lo, hi - lo, err);
+    // At the limit of maps: the pages go without one more map, and the range stays open to a game that no longer uses it. Not zero for sure (0): a shared piece keeps its bytes
+    if (err == ENOMEM && !madvise((void *)lo, hi - lo, MADV_DONTNEED)) return 0;
     if (mprotect((void *)lo, hi - lo, PROT_NONE)) { err = errno; maps_red("guest_release mprotect", lo, hi - lo, err); die("guest_release mprotect %#lx+%#lx errno=%d", (unsigned long)lo, (unsigned long)(hi - lo), err); }
     return 0;
 }
@@ -805,7 +821,7 @@ static uint32_t shmem_map(int map, const hle_shmem *m, uint64_t dst, uint64_t si
         if (k || pmap_find(dst, size)) r = 0xD401;
         else if (g_nmap == MAX_MAP) r = 0xCE01;
         else {
-            if (mprotect((void *)(uintptr_t)lo, hi - lo, PROT_READ | PROT_WRITE)) die("MapSharedMemory mprotect errno=%d", errno);
+            for (int tries = 0; mprotect((void *)(uintptr_t)lo, hi - lo, PROT_READ | PROT_WRITE);) if (!maps_again("MapSharedMemory", lo, hi - lo, &tries)) die("MapSharedMemory mprotect errno=%d", errno);
             dm_guest_write_prepare((void *)(uintptr_t)lo, hi - lo);
             memcpy((void *)(uintptr_t)dst, m->bytes, size);
             if (lo == dst && hi == dst + size && mprotect((void *)(uintptr_t)lo, hi - lo, PROT_READ)) die("MapSharedMemory mprotect errno=%d", errno);
@@ -852,8 +868,12 @@ uint64_t svc_dispatch(int num, uint64_t *regs, uint64_t orig_addr) {
         if (g_ml && (charged > g_ml_pool || size > g_ml_pool - charged)) {
             pthread_mutex_unlock(&g_map_lock); regs[0] = 0x10801; return 0;
         }
-        int rc = 0;
-        if (size > g_heap_cur) { dm_gfx_guest_open(g_heap + g_heap_cur, size - g_heap_cur); rc = mprotect(g_heap + g_heap_cur, size - g_heap_cur, PROT_READ | PROT_WRITE); }
+        int rc = 0, tries = 0;
+        if (size > g_heap_cur) {
+            dm_gfx_guest_open(g_heap + g_heap_cur, size - g_heap_cur);
+            do rc = mprotect(g_heap + g_heap_cur, size - g_heap_cur, PROT_READ | PROT_WRITE);
+            while (rc && maps_again("SetHeapSize", (uintptr_t)g_heap + g_heap_cur, size - g_heap_cur, &tries));
+        }
         else if (size < g_heap_cur) (void)guest_release((uintptr_t)g_heap + size, (uintptr_t)g_heap + g_heap_cur);
         if (rc) { int err = errno; maps_red("SetHeapSize mprotect", (uintptr_t)g_heap + g_heap_cur, size - g_heap_cur, err); die("SetHeapSize mprotect failed: req=%#zx errno=%d", size, err); }
         if (g_flag.svc) LOG("SetHeapSize %#zx -> base %p mprotect=%d errno=%d", size, g_heap, rc, errno);
@@ -888,7 +908,7 @@ uint64_t svc_dispatch(int num, uint64_t *regs, uint64_t orig_addr) {
         // Apple pages are 16K, Horizon pages 4K: the accessible region is extended to a 16K boundary (the extra pages opened are unused pages of the same region, semantics unaffected)
         uint64_t mask = (size_t)getpagesize() - 1;
         uint64_t lo = dst & ~mask, hi = (dst + size + mask) & ~mask;
-        if (mprotect((void *)lo, hi - lo, PROT_READ | PROT_WRITE)) die("MapMemory mprotect errno=%d", errno);
+        for (int tries = 0; mprotect((void *)lo, hi - lo, PROT_READ | PROT_WRITE);) if (!maps_again("MapMemory", lo, hi - lo, &tries)) die("MapMemory mprotect errno=%d", errno);
         dm_guest_write_prepare((void *)lo, hi - lo);
         memcpy((void *)dst, (void *)src, size);   // move semantics: the source region is not accessed while mapped (Horizon makes it inaccessible)
         map_add(dst, size, src, 0x0B /*MappedMemory*/);
@@ -1039,7 +1059,10 @@ uint64_t svc_dispatch(int num, uint64_t *regs, uint64_t orig_addr) {
         if (changed && mhi > mlo) {
             if (commit) {
                 dm_gfx_guest_open((void *)mlo, mhi - mlo);
-                if (mprotect((void *)mlo, mhi - mlo, PROT_READ | PROT_WRITE)) {
+                int failed, tries = 0;
+                do failed = mprotect((void *)mlo, mhi - mlo, PROT_READ | PROT_WRITE) != 0;
+                while (failed && maps_again("MapPhysicalMemory", mlo, mhi - mlo, &tries));
+                if (failed) {
                     int err = errno; maps_red("MapPhysicalMemory mprotect", mlo, mhi - mlo, err);
                     die("SVC %#x mprotect %p+%#zx errno=%d", num, (void *)a, size, err);
                 }

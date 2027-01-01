@@ -673,6 +673,31 @@ static int save_request_narrowed_cases(void) {
     return ok;
 }
 // 3DECKER-NX end
+// 3DECKER-NX: a new worker moves its starter to another core and then waits for work from it (asterwake 6778103e): the starter must leave its handoff
+static thr_t *mover; static int new_mask, stuck; static _Atomic int starter_back;
+static void *mover_run(void *arg) {
+    (void)arg; pthread_setspecific(g_keythr, mover);
+    for (;;) { pthread_mutex_lock(&G); int on = mover->started; pthread_mutex_unlock(&G); if (on) break; usleep(100); }
+    usleep(5000);   // (the starter is in its handoff by now; late, it finds its new mask at the first look, which is as right)
+    uint64_t r[32] = {main_handle, new_mask == 2, new_mask}; assert(svc_thread(0x0F, r) && !r[0]);
+    for (int i = 0; i < 2000 && !atomic_load(&starter_back); i++) usleep(1000);
+    stuck = !atomic_load(&starter_back);
+    pthread_mutex_lock(&G); mover->exited = 1; pthread_mutex_unlock(&G);   // ends the old endless wait
+    return NULL;
+}
+static int move_starter(int mask) {
+    thr_t *t = calloc(1, sizeof *t), *me = cur(); assert(t); pthread_t pt;
+    pthread_cond_init(&t->cv, NULL); pthread_cond_init(&t->pcv, NULL); t->prio = 30; t->core = 0; t->mask = 1;
+    int prio = me->prio; me->prio = 44;
+    pthread_mutex_lock(&G); t->handle = h_new(O_THREAD, t); t->all = g_all; g_all = t; pthread_mutex_unlock(&G);
+    mover = t; new_mask = mask; atomic_store(&starter_back, 0); assert(!pthread_create(&pt, NULL, mover_run, NULL));
+    uint64_t r[32] = {t->handle}; assert(svc_thread(0x09, r) && !r[0]);
+    atomic_store(&starter_back, 1); assert(!pthread_join(pt, NULL)); me->prio = prio;
+    pthread_mutex_lock(&G); for (thr_t **p = &g_all; *p; p = &(*p)->all) if (*p == t) { *p = t->all; break; } g_h[t->handle - 0x1000].type = O_FREE; g_h[t->handle - 0x1000].obj = NULL; pthread_mutex_unlock(&G);
+    memset(r, 0, sizeof r); r[0] = main_handle; r[2] = 1; assert(svc_thread(0x0F, r) && !r[0]);
+    printf("%s: starter moved from mask 1 to %d during a handoff%s\n", stuck ? "FAIL" : "PASS", mask, stuck ? ": held until the worker ended" : "");
+    return !stuck;
+}
 int main(int argc, char **argv) {
     (void)argv;
     alarm(60);   // a hang: on a loaded PC all of it can take longer than the 10 s it had
@@ -681,6 +706,7 @@ int main(int argc, char **argv) {
     main_handle = svc_thread_main_init();
     condition_order();
     int ok = 1;
+    ok &= move_starter(2); ok &= move_starter(3);
     ok &= native_wait_handoff();
     ok &= native_join_handoff();
     ok &= service_request_start(0, 0);

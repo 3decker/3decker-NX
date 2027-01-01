@@ -345,6 +345,21 @@ static void own_rename_ro(void) {   // a rename into a save that fell back to re
     int n = notices; CHECK(put("other:/m", "moved 2") == RES_OK && h_fs_Commit("other") == RES_OK && notices == n && in(o, "m", "moved 2"), "and the other save goes on");
 }
 static void text(const char *p, const char *t) { FILE *f = fopen(p, "wb"); if (f) { fputs(t, f); fclose(f); } }
+static void own_leftover(void) {   // a folder in the way of a transaction that the app may not empty (another user's): set aside by another name, and saving goes on
+    static const char *const way[] = {".new", ".work"}; char d[1100], f[1200], aside[1200]; struct stat st; make_old();
+    for (int k = 0; k < 2; k++) {
+        restart(); snprintf(d, sizeof d, "%s%s", S, way[k]); rm_tree(d); mkdir(d, 0755); snprintf(f, sizeof f, "%s/stuck", d); text(f, "foreign"); if (k) { snprintf(f, sizeof f, "%s/x", d); mkdir(f, 0755); }
+        bad_name = "stuck"; bad_e = EACCES; bad_how = 'u'; int n = notices;
+        CHECK(mount_save() == RES_OK && !g_mnt[0].ro && notices == n && old_whole(), "the save mounts writable and the player is told nothing");
+        snprintf(aside, sizeof aside, "%s.stale-0", d); CHECK(!k || in(aside, "stuck", "foreign") || !lstat(d, &st), "what could not be deleted is kept under another name");
+        if (!k) CHECK(in(aside, "stuck", "foreign") && lstat(d, &st), "what could not be deleted is kept under another name");
+        CHECK(put("save:/a", "new") == RES_OK && h_fs_Commit("save") == RES_OK && is("a", "new"), "and a Commit goes through"); clean(); make_old();
+    }
+    restart(); CHECK(mount_save() == RES_OK && !g_mnt[0].ro, "mounted"); snprintf(d, sizeof d, "%s.new", S); mkdir(d, 0755); snprintf(f, sizeof f, "%s/stuck", d); text(f, "second");
+    bad_name = "stuck"; bad_e = EACCES; bad_how = 'u'; int n = notices;
+    CHECK(put("save:/a", "new") == RES_OK && h_fs_Commit("save") == RES_OK && is("a", "new") && notices == n, "one that appears later does not stop a Commit");
+    snprintf(aside, sizeof aside, "%s.stale-1", d); CHECK(in(aside, "stuck", "second"), "and takes the next free name"); clean();
+}
 static void own_restore_left(void) {   // the launcher was stopped in a restore: its set file is there, and maybe a copy with a marker for one part only
     char dev[1000], set[1100], copy[1100], neu[1100], pend[1100], w[1100], f[1200]; struct stat st;
     snprintf(dev, sizeof dev, "%s_device", S); snprintf(set, sizeof set, "%s.restore-set", S); snprintf(copy, sizeof copy, "%s.restore", S);
@@ -461,7 +476,7 @@ int main(int argc, char **argv) {   // <what> <save folder> [STOP_AT [FULL_AT [F
     snprintf(S, sizeof S, "%s", argv[2]); for (char *p = S; *p; p++) if (*p == '\\') *p = '/';
     if (!strcmp(argv[1], "all")) { char t[1000]; snprintf(t, sizeof t, "%s.temp", S); all(t); fprintf(stderr, "%d checks, %d failed\n", checks, fails); return fails != 0; }
     if (!strcmp(argv[1], "failures")) { failures(); fprintf(stderr, "%d checks, %d failed\n", checks, fails); return fails != 0; }
-    static const struct { const char *what; void (*run)(void); } own[] = {{"rename_ro", own_rename_ro}, {"restore_left", own_restore_left}, {"commit_list", own_commit_list},
+    static const struct { const char *what; void (*run)(void); } own[] = {{"rename_ro", own_rename_ro}, {"restore_left", own_restore_left}, {"leftover", own_leftover}, {"commit_list", own_commit_list},
 #ifdef DM_S2
         {"deletes", own_deletes},
 #endif
@@ -519,7 +534,7 @@ def source(host):
                  'LOG("front_save_failed', 'notices++; LOG("front_save_failed'),
              between(fs, 'static int dm_fs_test_fail(', 'static int in_txn_dir'), between(fs, 'static int in_txn_dir', '\n') + '\n',
              between(fs, 'static int rm_tree(const char *p)', '\n') + '\n']
-    if not s1: parts.append(between(fs, 'static int clear_leftover(', '// Reads and checks a RomFS image'))
+    if 'static int clear_leftover(' in fs: parts.append(between(fs, 'static int clear_leftover(', '// Reads and checks a RomFS image'))
     parts += [between(fs, 'static const char *fwd_slashes(', '// A path on an image mount')]
     parts += [between(fs, 'static int save_journal_pending(' if s1 else 'static romfs_img *mount_archive(', '// APFS is case-insensitive')]
     parts += [between(fs, '#define FS_GUEST_NAME', '// PEANUTS begin: check whether' if s1 else 'static int set_guest_name(')]
@@ -638,6 +653,8 @@ class SaveRootTests:
     def test_a_rename_into_a_save_that_is_read_only_is_refused(self): self.own('rename_ro')
 
     def test_a_save_whose_restore_the_launcher_did_not_finish_is_not_written(self): self.own('restore_left')
+
+    def test_a_leftover_that_cannot_be_deleted_is_set_aside(self): self.own('leftover')
 
     def test_saves_committed_together_are_all_saved_or_none_with_a_failed_write(self): self.own('commit_list')
 

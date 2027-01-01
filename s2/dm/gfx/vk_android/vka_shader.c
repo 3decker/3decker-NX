@@ -1956,6 +1956,15 @@ static import_job *import_next(import_group *g) {
     if (small) small->started = 1;
     return small;
 }
+// 3DECKER-NX: the launcher ends a pass whose log stands still for 20 minutes (GpuPrepareService.StallWatch). So a pass that goes on says it, at most once a minute
+#ifndef IMPORT_ALIVE_NS
+#define IMPORT_ALIVE_NS 60000000000ull
+#endif
+static void import_alive(void) {
+    static _Atomic uint64_t said; static _Atomic unsigned made;
+    unsigned n = atomic_fetch_add(&made, 1) + 1; uint64_t now = now_ns(), last = atomic_load(&said);
+    if (now - last >= IMPORT_ALIVE_NS && atomic_compare_exchange_strong(&said, &last, now)) VLOG("import GPU preparation: at work, %u shaders gone through in this process", n);
+}
 static void *import_worker(void *arg) {
     import_group *g = arg;
     vka_fp_host("vk-import");
@@ -1963,6 +1972,7 @@ static void *import_worker(void *arg) {
     for (import_job *job; (job = import_next(g)); ) {
         pthread_mutex_unlock(&g->mu);
         import_compile(job);
+        import_alive();
         pthread_mutex_lock(&g->mu);
         if (job->big) g->big = 0;   // (this worker looks again, so a big one left always has a taker)
     }
@@ -2145,7 +2155,7 @@ __attribute__((visibility("default"))) int nxhost_vk_prepare_compute(int (*limit
     int saved = !made || vka_pso_checkpoint();
     if (progress && saved && !failed)
         saved = compute_cursor_save(progress, identity, made + skipped, total, skipped, old);
-    VLOG("import GPU preparation: %u/%u compute pipelines made (%u of them for mesh and task shaders or tried again for whole-number textures), %u failed, %u unused by this renderer, resource limit %d, cache saved %d; graphics pipelines need recorded draw state",
+    VLOG("import GPU preparation: %u/%u compute pipelines made (%u of them for mesh and task shaders or tried again for whole-number textures), %u failed, %u unused or refused, resource limit %d, cache saved %d; graphics pipelines need recorded draw state",
          made, total, total - compute, failed, skipped, partial, saved);
     vka_compute_report_log();
     return failed ? -2 : !saved ? -3 : partial ? 1 : 0;

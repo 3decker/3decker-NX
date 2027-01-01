@@ -273,6 +273,22 @@ static int dm_fs_test_fail(const char *pt) {
 }
 static int in_txn_dir(const char *hp) { return save_txn_from_path(hp); }
 static int rm_tree(const char *p), rm_guest_tree(const char *hp);
+// A leftover of an earlier transaction (.work, .new, .re) goes before its name is used again. One that cannot be deleted is renamed to <path>.stale-<n> instead: the
+// transaction needs the name, not the bytes, and a rename needs only the folder the save is in. Android: a save copied in over adb belongs to `shell`, and the app may
+// not delete the files in its folders; the version the first commit swapped out then stayed as .new, every later commit was refused, and the next start mounted the
+// save read-only (peanuts-docs/reference/services.md "A leftover the app cannot delete made the save read-only"). 0, or -1 with rm_tree's errno when it can be neither deleted nor renamed
+static int clear_leftover(const char *p) {
+    if (access(p, F_OK) || !rm_tree(p)) return 0;
+    int e = errno; char aside[1200];
+    for (int n = 0; n < 100; n++) {
+        snprintf(aside, sizeof aside, "%s.stale-%d", p, n);
+        if (!access(aside, F_OK)) continue;
+        if (rename(p, aside)) break;
+        LOG("[RED] save transaction: %s could not be deleted (errno=%d): renamed to %s so that saving goes on; nothing uses it any more and it can be deleted by hand", p, e, aside);
+        return 0;
+    }
+    errno = e; return -1;
+}
 // Reads and checks a RomFS image's header and index; NULL (and a red line) when it is not a complete image. A NUP container package
 // ("<file>.nup[:<selector>]", nup_image.h, peanuts-docs/development/android/NUP.md) opens as an image too
 static romfs_img *img_open(const char *path) {
@@ -449,16 +465,16 @@ static Result mount_rom_ex(const char *name, const char *dir, int ro, int txn, i
         int pend = restoring || save_journal_pending(dir);
         {   // PEANUTS: a stopped reclone's journal on the work directory goes with it: the work directory is made again below
             char wj[1200]; snprintf(wj, sizeof wj, "%s.pend1", work); unlink(wj); snprintf(wj, sizeof wj, "%s.pend2", work); unlink(wj);
-            snprintf(wj, sizeof wj, "%s.re", work); if (!access(wj, F_OK)) rm_tree(wj);
+            snprintf(wj, sizeof wj, "%s.re", work); clear_leftover(wj);
         }
         mkdir(dir, 0755);
         const char *why = NULL;
         int fresh = !pend && !access(work, F_OK) && !plat_update_tree(dir, work);   // PEANUTS: !pend
         if (restoring) { errno = EBUSY; why = "a restore of this save was left unfinished, which the launcher ends before a game starts or in Restore saves (the save and the restored copies are kept as they are)"; }   // 3DECKER-NX
         else if (pend) { errno = EIO; why = "an earlier commit's journal (.pend1 / .pend2) could not be finished; it and its .new are kept and the next mount finishes it"; }   // PEANUTS
-        else if (fresh) { if (!access(neu, F_OK) && rm_tree(neu)) why = "cannot clear the .new left over from last time"; }
-        else if (!access(work, F_OK) && rm_tree(work)) why = "cannot clear the work directory left over from last time";
-        else if (!access(neu, F_OK) && rm_tree(neu)) why = "cannot clear the .new left over from last time";
+        else if (fresh) { if (clear_leftover(neu)) why = "cannot clear the .new left over from last time"; }
+        else if (clear_leftover(work)) why = "cannot clear the work directory left over from last time";
+        else if (clear_leftover(neu)) why = "cannot clear the .new left over from last time";
         else if (dm_fs_test_fail("mountclone") || plat_clone_tree(dir, work))   // ENOTSUP: HFS+ and exFAT can neither clone nor swap directories (RENAME_SWAP), so no transaction can work on them
             why = errno == ENOTSUP ? "the save folder's filesystem cannot clone directories (save transactions need APFS: set DM_SAVE to a folder on an APFS volume)" : "cloning the work directory failed";
         if (why) { txn_err = errno ? errno : EIO; g_mnt[s].ro = 1; strlcpy(g_mnt[s].dir, dir, sizeof g_mnt[0].dir);
@@ -1245,11 +1261,11 @@ static Result commit_mount_locked(int i, int *notify_error) {
         // First clone the committed version into a sibling temporary directory; once that succeeds, atomically swap it with the tainted work directory and delete the swapped-out one. If any step fails, do not exit: the work directory stays and the "tainted" mark is put back
         // (the next commit is refused again and recloning is retried); the committed version is unchanged (before, the work directory was deleted first and then recloned, and a failed clone called die, so with a full disk the process exited and the work directory was gone)
         char re[1100]; snprintf(re, sizeof re, "%s.re", g_mnt[i].dir); int rerr = 0, sr;
-        if (!access(re, F_OK) && rm_tree(re)) rerr = errno ? errno : EIO;
+        if (clear_leftover(re)) rerr = errno ? errno : EIO;
         else if (save_journal_pending(g_mnt[i].commit)) rerr = EIO;   // PEANUTS: an unfinished journal: the commit folder is a mix until it is finished, so no reclone from it (the work directory stays tainted)
         else if (dm_fs_test_fail("reclone") || plat_clone_tree(g_mnt[i].commit, re)) { rerr = errno ? errno : EIO; rm_tree(re); }
         else if ((sr = plat_rename_swap(re, g_mnt[i].dir))) { rerr = errno ? errno : EIO; if (sr != -2) rm_tree(re); }   // PEANUTS: -2 keeps re for its journal
-        else rm_tree(re);                                               // the swapped-out tainted work directory
+        else clear_leftover(re);                                        // the swapped-out tainted work directory
         if (!rerr) g_mnt[txn].emptied = 0;
         if (rerr) { save_poison_txn(txn, perr); LOG("[RED] save transaction: recloning the work directory failed errno=%d -- the work directory is left as it is and stays tainted (the next commit is refused again and retries), the committed version is unchanged", rerr); }
         LOG("[RED] save commit refused: a save write failed in this transaction errno=%d (0-byte files in the work directory: %s); the committed version is unchanged, the work directory %s%s", perr, tl ? torn + 1 : "none", rerr ? "could not be recloned (see the previous line)" : "was recloned from the committed version", nopen ? "; [RED] save files are still open" : "");
@@ -1264,14 +1280,14 @@ static Result commit_mount_locked(int i, int *notify_error) {
         LOG("[RED] save commit: an earlier commit's journal (%s.pend1 / .pend2) could not be finished; commits are refused until recovery succeeds", g_mnt[i].commit);
     g_mnt[txn].journal_reported = pending;
     if (pending) ce = EIO;
-    else if (!access(neu, F_OK) && rm_tree(neu)) { ce = errno ? errno : EIO; LOG("[RED] save commit: cannot clear the %s left over errno=%d (committed version unchanged)", neu, ce); }
+    else if (clear_leftover(neu)) { ce = errno ? errno : EIO; LOG("[RED] save commit: cannot clear the %s left over errno=%d (committed version unchanged)", neu, ce); }
     else if (dm_fs_test_fail("clone") || plat_clone_changed(g_mnt[i].dir, g_mnt[i].commit, neu)) {   // PEANUTS: a copy of what changed (#571)
         ce = errno ? errno : EIO; LOG("[RED] save commit: clonefile %s failed errno=%d (committed version unchanged)", neu, ce); }
     else if ((sr = plat_rename_swap(neu, g_mnt[i].commit))) {   // PEANUTS: -2: failed after the journal marker, so neu stays for the roll-forward
         ce = errno ? errno : EIO;
         LOG("[RED] save commit: %s errno=%d", sr == -2 ? "the in-place update failed after its journal marker (it is finished at the next commit or mount)" : "atomic swap failed (committed version unchanged)", ce);
         if (sr != -2) rm_tree(neu); }
-    else rm_tree(neu);                                                  // PEANUTS: what the swap left in .new (empty on Android, the old version on the Mac)
+    else clear_leftover(neu);                                           // PEANUTS: what the swap left in .new (empty on Android, the old version on the Mac)
     if (ce) { r = RES_FAIL; *notify_error = ce; } else g_mnt[txn].emptied = 0;   // PEANUTS: every refused commit reaches the front end's save notice (upstream #3507)
     // Timing readouts (integer microseconds, no floating point): how long the clone + atomic swap took; how long in total from this transaction's first save write to the end of the commit (the game writing files + the commit; 0 = no save write in this transaction)
     static int n; if (r == RES_OK) { uint64_t tc2 = plat_clock_ns(CLOCK_MONOTONIC);

@@ -1,0 +1,8 @@
+games	*switch1
+kind	estabilidad
+status	en prueba
+tier	todas
+es	En la versión Mali, el juego ya no puede ver un aviso de la GPU antes que los datos que lo acompañan. La versión normal ya lo hacía. No lo hemos probado en un teléfono.
+pt	Na versão Mali, o jogo não pode mais ver um aviso da GPU antes dos dados que o acompanham. A versão normal já fazia isso. Ainda não testamos em um celular.
+en	In the Mali version, the game can no longer see a GPU signal before the data that goes with it. The standard version already did this. Not tested on a phone yet.
+source	peanuts-native #3758; test_mali_pass_dup
