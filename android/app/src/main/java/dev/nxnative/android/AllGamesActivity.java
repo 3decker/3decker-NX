@@ -30,7 +30,6 @@ import dev.peanuts.ui.SwitchGamesPort;
 import java.util.ArrayList;
 import java.text.Normalizer;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -215,10 +214,10 @@ public final class AllGamesActivity extends Activity {
             }
         });
         bar.addView(find, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        sortButton = Ui.text(this, "", 14, R.color.bn_text, 600);
+        sortButton = Ui.text(this, Lang.any(this, "Sort"), 14, R.color.bn_text, 600);
         sortButton.setPadding(Ui.dp(this, 14), Ui.dp(this, 10), Ui.dp(this, 14), Ui.dp(this, 10));
         sortButton.setBackground(Ui.round(Ui.col(this, R.color.bn_tint), Ui.dp(this, 999), 0, 0));
-        sortButton.setOnClickListener(v -> { prefs(this).edit().putString(SORT, recent() ? AZ : RECENT).apply(); sortItems(); render(); });
+        sortButton.setOnClickListener(v -> sortSheet(this, () -> { sortItems(); render(); }));
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         sl.setMarginStart(Ui.dp(this, 10));
         bar.addView(sortButton, sl);
@@ -534,12 +533,25 @@ public final class AllGamesActivity extends Activity {
 
     @Override protected void onRestart() { super.onRestart(); if (scanned) scan(); }   // back from a game: its time and place in the order
 
-    private boolean recent() { return !AZ.equals(prefs(this).getString(SORT, RECENT)); }
+    /** The order of All consoles, here and as Home's All: last played first (the default), or by name */
+    static boolean recent(android.content.Context c) { return !AZ.equals(prefs(c).getString(SORT, RECENT)); }
 
-    /** Last played first (then A–Z), or A–Z */
+    /** Asks for the order, keeps it and then runs changed (discussion 56) */
+    static void sortSheet(android.app.Activity a, Runnable changed) {
+        String[] labels = new String[GameOrder.LABELS.length];
+        for (int i = 0; i < labels.length; i++) labels[i] = Lang.any(a, GameOrder.LABELS[i]);
+        int now = recent(a) ? 0 : 1;
+        new dev.peanuts.ui.Sheet(a).setTitle("Sort").setSingleChoiceItems(labels, now, (x, w) -> {
+            x.dismiss();
+            if (w == now) return;
+            prefs(a).edit().putString(SORT, w == 0 ? RECENT : AZ).apply();
+            changed.run();
+        }).setNegativeButton("Cancel", null).show();
+    }
+
+    /** Last played first (then A–Z), or A–Z (GameOrder) */
     private void sortItems() {
-        Comparator<Item> az = (a, b) -> a.name.compareToIgnoreCase(b.name);
-        Collections.sort(items, recent() ? Comparator.<Item>comparingLong(it -> it.last).reversed().thenComparing(az) : az);
+        Collections.sort(items, GameOrder.<Item>order(recent(this), Lang.lang(this), it -> it.name, it -> it.last));
     }
 
     @Override protected void onDestroy() { gone = true; super.onDestroy(); }
@@ -718,9 +730,7 @@ public final class AllGamesActivity extends Activity {
         folderBar();
         List<Item> shown = new ArrayList<>();
         for (Item it : items) if (in(it) && (query.isEmpty() || fold(it.name).contains(query))) shown.add(it);
-        sortButton.setText(recent() ? (es() ? "↓ Recientes" : "↓ Recent") : "A–Z");
-        sortButton.setContentDescription(es() ? (recent() ? "Orden: jugados hace poco primero. Toca para A–Z" : "Orden: A–Z. Toca para recientes primero")
-                : (recent() ? "Order: played last first. Tap for A–Z" : "Order: A–Z. Tap for recent first"));
+        sortButton.setContentDescription(Lang.any(this, "Sort") + ": " + Lang.any(this, GameOrder.LABELS[recent(this) ? 0 : 1]));
         summary.setText(items.isEmpty()
                 ? !HiddenConsoles.of(this).isEmpty() ? Lang.any(this, "No games on the consoles you show. Turn others on in Consoles to show, below.")
                 : (Sega.present() || Ps1.present() || Psp.present() || Dc.present() ? Lang.any(this, "No games yet. Switch games show once Home has listed them; GameCube, Wii, Wii U and 3DS games once their folder is added in each console; Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega, PlayStation, PSP and Dreamcast games once their folder is added below.")

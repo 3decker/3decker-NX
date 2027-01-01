@@ -83,6 +83,7 @@ public final class HomeFront {
     private int glowColor;
     private View.OnLayoutChangeListener fitted;
     private String heroKey = "";
+    private boolean recent;   // the order All was drawn in
 
     // ---- On or off ----
 
@@ -430,7 +431,7 @@ public final class HomeFront {
     /** What the console has beside its games: its own page, its folders, its settings */
     private void actions() {
         String k = chosen;
-        if (ALL.equals(k)) { action("Search", () -> AllGamesActivity.open(a)); return; }
+        if (ALL.equals(k)) { action("Search", () -> AllGamesActivity.open(a)); action("Sort", () -> AllGamesActivity.sortSheet(a, () -> { if (current == this && ALL.equals(chosen)) games(); })); return; }
         boolean folders = AllGamesActivity.folders(k);
         if (folders) action("Add games", () -> AllGamesActivity.openFolders(a, k));
         else action("Full page", () -> open(k));   // its own page: its folders, its tools, its settings
@@ -476,7 +477,7 @@ public final class HomeFront {
                 out.add(new Entry(e, p == null ? 0 : p.last));
             }
         }
-        out.sort((x, y) -> x.last != y.last ? Long.compare(y.last, x.last) : x.name.compareToIgnoreCase(y.name));
+        out.sort(GameOrder.<Entry>order(!ALL.equals(k) || AllGamesActivity.recent(a), Lang.lang(a), e -> e.name, e -> e.last));   // one console's: always last played first
         return out;
     }
 
@@ -484,6 +485,7 @@ public final class HomeFront {
         boolean focus = grid.hasFocus();
         grid.removeAllViews();
         covers.clear();
+        recent = AllGamesActivity.recent(a);
         List<Entry> all = of(chosen);
         if (all.isEmpty()) { empty(); return; }
         int room = a.getResources().getConfiguration().screenWidthDp - 40 - (rail ? RAIL_DP : 0), cols = Math.max(rail ? 2 : 3, Math.min(7, room / (rail ? 150 : 125))), gap = Ui.dp(a, 12);
@@ -678,7 +680,7 @@ public final class HomeFront {
             if (focus) cards.get(chosen).requestFocus();
         } else for (String k : order) count(k);
         if (left) show(false);   // draws its games too
-        else if ((!same || others && ALL.equals(chosen)) && !AllGamesActivity.SWITCH.equals(chosen)) games();
+        else if ((!same || (others || recent != AllGamesActivity.recent(a)) && ALL.equals(chosen)) && !AllGamesActivity.SWITCH.equals(chosen)) games();   // sorted in another way on All consoles' page too
         else if (!covers.isEmpty()) {   // back on Home with the same games: the covers that were not there yet (a Switch 2 game's comes with its own page) are looked for again
             List<Entry> wait = of(chosen);
             wait.removeIf(e -> !covers.containsKey(e.key));
