@@ -17,7 +17,7 @@ import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = Path(__file__).resolve().parents[3]
 GRADLE = REPO / 'android/app/build.gradle'
-KINDS = ['FPS_F32', 'VSYNCS_I32', 'MS_F32', 'FPS_I32', 'TICKS_U32', 'SECS_F32', 'MODE_U32', 'FPS_F64', 'MIN_VSYNCS_I32', 'STEPS_I32', 'EXTRA_VSYNCS_U8', 'INTERVAL_I32', 'INTERVAL_MODE_U32', 'NRS_MODE_U8', 'NRS_ONLINE_U8']
+KINDS = ['FPS_F32', 'VSYNCS_I32', 'MS_F32', 'FPS_I32', 'TICKS_U32', 'SECS_F32', 'MODE_U32', 'FPS_F64', 'MIN_VSYNCS_I32', 'STEPS_I32', 'EXTRA_VSYNCS_U8', 'INTERVAL_I32', 'INTERVAL_MODE_U32', 'NRS_MODE_U8', 'NRS_ONLINE_U8', 'NRS_SKIP_U32', 'NRS_STATE_U32']
 
 # The k_locks rows as hle_fpslock.c had them before the move (l2-p5r-lock-dedupe, after Persona 5 Royal's row left): (build, what, ptr_off, field, kind, copies, scale,
 # nderef, deref), with the game whose profile now holds each. Donkey Kong Bananza's floor row (e25c90c1c136638885659fd55bf8a03b) has no profile here (a Switch 2 game:
@@ -162,6 +162,13 @@ class ProfileLockRows(unittest.TestCase):
             f'{b},nrs_mode_u8,0x1000/0x8,1,4096,x',   # a byte of main only
             f'{b},nrs_online_u8,0x1000/0x8,1,4096,x',
             f'{b},nrs_online_u8,0x1000/0x8,2,0,x',
+            f'{b},nrs_skip_u32,@0x104,1,0,x',   # the word of reasons without the function that sets it
+            f'{b},nrs_skip_u32,@0x104,1,4098,x',
+            f'{b},nrs_skip_u32,@0x102,1,4096,x',   # not a word's place
+            f'{b},nrs_skip_u32,@0x104,2,4096,x',
+            f'{b},nrs_skip_u32,0x1000/0x8,1,4096,x',
+            f'{b},nrs_state_u32,@0x104,1,0,x',
+            f'{b},nrs_state_u32,0x1000/0x8,1,4096,x',
         ]
         with tempfile.TemporaryDirectory() as d:
             parser = Parser(d)
