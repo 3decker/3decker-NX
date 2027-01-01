@@ -8369,3 +8369,34 @@ Installed, {}	ติดตั้งแล้ว, {}
 You ticked {}	เลือกไว้ {}
 Nothing changed. Connect to download {}.	ไม่มีอะไรเปลี่ยน เชื่อมต่ออินเทอร์เน็ตเพื่อดาวน์โหลด {}
 You free up {}. Your saves and your games stay.	คุณจะได้พื้นที่คืน {} เซฟและเกมของคุณยังอยู่
+Reading the copy	กำลังอ่านสำเนา
+Copy of your saves	สำเนาเซฟของคุณ
+Made with version {} on {}. It has the saves of {} games.	สร้างด้วยเวอร์ชัน {} เมื่อ {} มีเซฟของ {} เกม
+Restore all its saves	กู้คืนเซฟทั้งหมดในสำเนานี้
+A game that is not in this copy keeps the save it has	เกมที่ไม่มีในสำเนานี้จะยังใช้เซฟที่มีอยู่
+Restore one game	กู้คืนเกมเดียว
+Choose it from the list	เลือกจากรายการ
+Save this copy somewhere else	บันทึกสำเนานี้ไว้ที่อื่น
+One .zip, in a place you pick	ไฟล์ .zip หนึ่งไฟล์ ในที่ที่คุณเลือก
+Memory cards and what its games share	การ์ดหน่วยความจำและสิ่งที่เกมใช้ร่วมกัน
+Saved on {}	บันทึกเมื่อ {}
+{} goes back to the save it had on {}, with version {}.	{} จะกลับไปใช้เซฟเมื่อ {} ของเวอร์ชัน {}
+{} games go back to the saves they had on {}, with version {}.	{} เกมจะกลับไปใช้เซฟเมื่อ {} ของเวอร์ชัน {}
+Restore these saves?	กู้คืนเซฟเหล่านี้ไหม
+What you have now is copied first, and that copy appears in the same list, so you can go back. No copy is deleted. Close your games before you go on.	ระบบจะคัดลอกสิ่งที่คุณมีตอนนี้ก่อน และสำเนานั้นจะอยู่ในรายการเดียวกัน คุณจึงย้อนกลับได้ ไม่มีสำเนาใดถูกลบ ปิดเกมของคุณก่อนทำต่อ
+Your saves are being copied or restored. Wait a moment.	กำลังคัดลอกหรือกู้คืนเซฟของคุณ รอสักครู่
+Do not open a game until this ends. If the app closes, no save is lost.	อย่าเปิดเกมจนกว่าจะเสร็จ ถ้าแอปปิดไป เซฟจะไม่หาย
+Restoring your saves	กำลังกู้คืนเซฟของคุณ
+Not finished yet	ยังไม่เสร็จ
+The restore stopped half way. No save is lost. Close the app and open it again before you play: it goes on by itself.	การกู้คืนหยุดกลางทาง ไม่มีเซฟใดหาย ปิดแอปแล้วเปิดใหม่ก่อนเล่น ระบบจะทำต่อเอง
+Saves restored	กู้คืนเซฟแล้ว
+There was no save to copy first.	ไม่มีเซฟที่ต้องคัดลอกก่อน
+The saves you had before are in the list, as the copy of {}.	เซฟที่คุณมีก่อนหน้านี้อยู่ในรายการ เป็นสำเนาของ {}
+This copy is damaged, so it is not used.	สำเนานี้เสียหาย จึงไม่นำมาใช้
+The saves could not be restored.	กู้คืนเซฟไม่ได้
+A game is open, or its save is being used. Close it and try again.	มีเกมเปิดอยู่หรือเซฟกำลังถูกใช้ ปิดเกมแล้วลองอีกครั้ง
+There is not enough room on the phone to do it safely.	พื้นที่ในโทรศัพท์ไม่พอที่จะทำอย่างปลอดภัย
+The folder of one of these saves is out of reach: check its memory card and the file access. You can still restore the other games one by one.	เข้าถึงโฟลเดอร์ของเซฟหนึ่งในนี้ไม่ได้ ตรวจการ์ดหน่วยความจำและสิทธิ์เข้าถึงไฟล์ คุณยังกู้คืนเกมอื่นทีละเกมได้
+A save changed meanwhile. Close your games and try again.	มีเซฟเปลี่ยนไประหว่างนั้น ปิดเกมของคุณแล้วลองอีกครั้ง
+Made before a restore. They stay until you uninstall the app or clear its data.	สร้างก่อนการกู้คืน จะอยู่จนกว่าคุณจะถอนการติดตั้งแอปหรือล้างข้อมูลของแอป
+Version {}, {}. Tap to restore it or save it somewhere else	เวอร์ชัน {}, {} แตะเพื่อกู้คืนหรือบันทึกไว้ที่อื่น

@@ -8369,3 +8369,34 @@ Installed, {}	Installée, {}
 You ticked {}	Vous en avez coché {}
 Nothing changed. Connect to download {}.	Rien n'a changé. Connectez-vous pour télécharger {}.
 You free up {}. Your saves and your games stay.	Vous libérez {}. Vos sauvegardes et vos jeux restent.
+Reading the copy	Lecture de la copie
+Copy of your saves	Copie de vos sauvegardes
+Made with version {} on {}. It has the saves of {} games.	Faite avec la version {} le {}. Elle contient les sauvegardes de {} jeux.
+Restore all its saves	Restaurer toutes ses sauvegardes
+A game that is not in this copy keeps the save it has	Un jeu absent de cette copie garde la sauvegarde qu'il a
+Restore one game	Restaurer un seul jeu
+Choose it from the list	Choisissez-le dans la liste
+Save this copy somewhere else	Enregistrer cette copie ailleurs
+One .zip, in a place you pick	Un .zip, à l'endroit que vous choisissez
+Memory cards and what its games share	Cartes mémoire et ce que ses jeux partagent
+Saved on {}	Sauvegarde du {}
+{} goes back to the save it had on {}, with version {}.	{} revient à la sauvegarde qu'il avait le {}, avec la version {}.
+{} games go back to the saves they had on {}, with version {}.	{} jeux reviennent aux sauvegardes qu'ils avaient le {}, avec la version {}.
+Restore these saves?	Restaurer ces sauvegardes ?
+What you have now is copied first, and that copy appears in the same list, so you can go back. No copy is deleted. Close your games before you go on.	Ce que vous avez maintenant est copié d'abord, et cette copie apparaît dans la même liste, pour pouvoir revenir en arrière. Aucune copie n'est supprimée. Fermez vos jeux avant de continuer.
+Your saves are being copied or restored. Wait a moment.	Vos sauvegardes sont en cours de copie ou de restauration. Attendez un instant.
+Do not open a game until this ends. If the app closes, no save is lost.	N'ouvrez aucun jeu avant la fin. Si l'app se ferme, aucune sauvegarde n'est perdue.
+Restoring your saves	Restauration de vos sauvegardes
+Not finished yet	Pas encore terminé
+The restore stopped half way. No save is lost. Close the app and open it again before you play: it goes on by itself.	La restauration s'est arrêtée en cours de route. Aucune sauvegarde n'est perdue. Fermez l'app et rouvrez-la avant de jouer : elle continue toute seule.
+Saves restored	Sauvegardes restaurées
+There was no save to copy first.	Il n'y avait aucune sauvegarde à copier d'abord.
+The saves you had before are in the list, as the copy of {}.	Les sauvegardes que vous aviez avant sont dans la liste, comme la copie du {}.
+This copy is damaged, so it is not used.	Cette copie est endommagée, elle n'est donc pas utilisée.
+The saves could not be restored.	Les sauvegardes n'ont pas pu être restaurées.
+A game is open, or its save is being used. Close it and try again.	Un jeu est ouvert ou sa sauvegarde est utilisée. Fermez-le et réessayez.
+There is not enough room on the phone to do it safely.	Il n'y a pas assez de place sur le téléphone pour le faire en sécurité.
+The folder of one of these saves is out of reach: check its memory card and the file access. You can still restore the other games one by one.	Le dossier d'une de ces sauvegardes est hors de portée : vérifiez sa carte mémoire et l'accès aux fichiers. Vous pouvez toujours restaurer les autres jeux un par un.
+A save changed meanwhile. Close your games and try again.	Une sauvegarde a changé entre-temps. Fermez vos jeux et réessayez.
+Made before a restore. They stay until you uninstall the app or clear its data.	Faites avant une restauration. Elles restent jusqu'à ce que vous désinstalliez l'app ou effaciez ses données.
+Version {}, {}. Tap to restore it or save it somewhere else	Version {}, {}. Touchez pour la restaurer ou l'enregistrer ailleurs

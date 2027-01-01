@@ -130,6 +130,7 @@ public final class UpdateSavesUi {
     /** gone: runs at the backup's end when the screen went away meanwhile and has no Install of its own to go on with (Updater); null when it has */
     static void beforeInstall(Activity a, String version, Runnable install, Runnable gone) {
         if (version != null && version.equals(doneFor)) { install.run(); return; }
+        if (UpdateRestoreUi.running) { dev.peanuts.ui.Toasts.makeText(a, "Your saves are being copied or restored. Wait a moment.", Toast.LENGTH_SHORT).show(); return; }
         if (running) { dev.peanuts.ui.Toasts.makeText(a, dev.peanuts.ui.Lang.any(a, "Copying your saves before the update"), Toast.LENGTH_SHORT).show(); return; }
         Context app = a.getApplicationContext();
         LinearLayout box = new LinearLayout(a);
@@ -168,7 +169,7 @@ public final class UpdateSavesUi {
     }
 
     /** A console by the name of its folder in the .zip */
-    private static String label(String k) { return "dolphin".equals(k) ? "GameCube / Wii" : "cemu".equals(k) ? "Wii U" : AllGamesActivity.consoleLabel(k); }
+    static String label(String k) { return "dolphin".equals(k) ? "GameCube / Wii" : "cemu".equals(k) ? "Wii U" : AllGamesActivity.consoleLabel(k); }
 
     private static final String FAILED = "The copy of your saves could not be written. Your saves were only read, never changed.";
 
@@ -211,14 +212,29 @@ public final class UpdateSavesUi {
         box.note("The newest 3 stay. Uninstalling the app deletes this folder: save a copy somewhere else first. 3DS saves stay in the folder you picked in Azahar.");
         AlertDialog[] d = {null};
         if (l.isEmpty()) box.note("No backup yet. The next update makes one.");
-        for (File f : l) {
-            box.row(new Ui.Setting(a, "💾", f.getName(), v -> { d[0].dismiss(); copyPick(a, f); })
-                    .value(SaveStore.when(UpdateSaves.stamp(f.getName())) + ", " + UpdateSaves.size(f.length()) + ". " + dev.peanuts.ui.Lang.any(a, "Tap to save a copy")).chevron(a).view);
-        }
+        for (File f : l) row(a, box, d, f);
+        List<File> before = UpdateSaves.list(UpdateRestoreUi.aside(a));
+        if (!before.isEmpty()) box.note("Made before a restore. They stay until you uninstall the app or clear its data.");
+        for (File f : before) row(a, box, d, f);
         d[0] = Ui.sheet(a, "Backups before updates", box).setNegativeButton("Close", null).show();
     }
 
-    private static void copyPick(MainActivity a, File f) {
+    private static void row(MainActivity a, dev.peanuts.ui.Sheet.Body box, AlertDialog[] d, File f) {
+        box.row(new Ui.Setting(a, "🗄️", when(f), v -> { d[0].dismiss(); UpdateRestoreUi.sheet(a, f); })
+                .value(dev.peanuts.ui.Lang.format(a, "Version {}, {}. Tap to restore it or save it somewhere else", UpdateSaves.version(f), UpdateSaves.size(f.length()))).chevron(a).view);
+    }
+
+    /** When a copy was made, as its name says, in the phone's way of writing it */
+    static String when(File f) {
+        String s = UpdateSaves.stamp(f.getName());
+        try { return java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT).format(new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ROOT).parse(s)); }
+        catch (java.text.ParseException | RuntimeException e) { return f.getName(); }
+    }
+
+    /** A copy of the saves is being made */
+    static boolean busy() { return running; }
+
+    static void copyPick(MainActivity a, File f) {
         copying = f;
         Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/zip").putExtra(Intent.EXTRA_TITLE, f.getName());
         a.startActivityForResult(i, CREATE_COPY);
