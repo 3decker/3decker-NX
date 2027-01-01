@@ -32,8 +32,19 @@ final class Feedback {
     /** 3DECKER-NX: the same with the number of an earlier report this one continues; 0: none. The Worker
      *  checks it is an issue of the reports repository, says "Continúa #N" in the new issue, labels it continuacion and links it from #N */
     static String sendBody(Kind k, String title, String report, String what, String log, int continues) {
-        return "{\"kind\":" + quote(k.key) + ",\"title\":" + quote(title) + ",\"report\":" + quote(report) + ",\"what\":" + quote(scrubWords(what == null ? "" : what.trim(), 3000))
+        return "{\"kind\":" + quote(k.key) + ",\"title\":" + quote(title) + ",\"report\":" + quote(report) + ",\"what\":" + quote(sentWhat(what))
                 + (log == null || log.isEmpty() ? "" : ",\"log\":" + quote(log)) + (continues > 0 ? ",\"continues\":" + continues : "") + "}";
+    }
+
+    /** What the player wrote, as it goes: cleaned like the report */
+    private static String sentWhat(String what) { return scrubWords(what == null ? "" : what.trim(), 3000); }
+
+    /** 3DECKER-NX: "See everything that is sent": what sendBody puts in the request, the log aside (SentLogUi shows that one). The kind is the report's category line. test_sent_log.py
+     *  compares the two, so what is added to the request is added here */
+    static String shown(String title, String report, String what, int continues) {
+        String words = sentWhat(what), first = "continues: #" + continues;
+        return title + "\n\n" + report + (continues > 0 && !("\n" + report + "\n").contains("\n" + first + "\n") ? "\n" + first : "")   // WorksNow's report says it itself
+                + (words.isEmpty() ? "" : "\n\nwhat: " + words);
     }
 
     /** At most this many characters of log go with a report (the Worker takes 60,000, and a GitHub comment 65,536) */
