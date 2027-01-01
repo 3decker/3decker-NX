@@ -3,6 +3,9 @@
 > **3decker-NX:** profile from [davdxpx/peanuts-kits's open pull request #106](https://github.com/davdxpx/peanuts-kits/pull/106) (404c83ba, by Gh107; GPL-3.0-only), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: one phone with Turnip: 27 minutes, close to 60 fps.
 >
 > - Only the update 2.0.1 (`v262144`) is accepted.
+> - **Since 2.1.7 Prepare reads the Version 2 add-on's own shaders** (`ue_addon_containers` in `game.tsv`), when the player adds that add-on. Tried with files made for the test, not with the game nor on a phone.
+> - Preparing with the add-on takes longer: its container is 6.1 GB. Without it nothing changes.
+> - A game prepared before goes on playing. Only one that has the add-on is offered the update.
 
 Version 2.0.1 (update v262144), SDK 13.3.0. Square Enix's ドラゴンクエストX 目覚めし五つの種族 オフライン, Unreal Engine 4.26.1 on NVN, with CRIWARE
 sound and movies. Modules `main`, `subsdk0` (the movie library, NintendoSDK_movie) and `sdk`. The game is in Japanese only.
@@ -43,7 +46,8 @@ its update.
 - **The Version 2 add-on's own shaders are not in the tables.** `pakchunk2-Switch.utoc` of add-on 1 holds 1,929 shaders, and 1,133 of them
   (1,047 pixel, 86 vertex) are in no other file. The split reads containers only in a folder whose pak has shaders inline, and this
   add-on's pak has none, so it passes the folder over. The rows are left out on purpose: a split that cannot find a row of the
-  table stops the build. The fix belongs in the app's `ue_legacy_jobs` (`dm/gfx/tools/shader_split.py`).
+  table stops the build. 3decker-NX 2.1.7 reads them from the player's add-on (`addon_containers` in `dm/gfx/tools/shader_split.py`);
+  the tables here stay without them, so a game without the add-on is as before.
 
 ## Memory
 
@@ -84,6 +88,6 @@ ran with it, but whether the text shows in English was not noted. Checked on a P
 
 - Qualcomm's own driver, and any other device.
 - A second start, to see which hitches stay with the pipeline cache, and loading a save after a restart.
-- The Version 2 expansion in play, and its add-on's shaders (Shaders, above).
+- The Version 2 expansion in play, with its add-on's shaders read (Shaders, above).
 - The `.pnk` itself, imported and built on a phone.
 - No smoke route (`smoke.tsv`) yet.

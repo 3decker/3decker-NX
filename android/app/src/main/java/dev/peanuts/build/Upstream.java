@@ -177,6 +177,7 @@ final class Upstream {
     static String packName(Object pack) { return str(((Pack) pack).name); }
     static List<String> packBuilds(Object pack) { return ((Pack) pack).builds; }
     static boolean packFromDumpTables(File pack, String titleId) { return Pack.fromDumpTables(pack, titleId); }   // 3DECKER-NX
+    static boolean packHasAddon(File pack, int index) throws java.io.IOException { return Pack.madeWithAddon(pack, index); }   // 3DECKER-NX
     static boolean packHasAddons(File pack) throws java.io.IOException { return Pack.hasAddons(pack); }   // 3DECKER-NX
 
     static File appPack(Context c, String titleId) {

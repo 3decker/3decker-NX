@@ -3887,6 +3887,14 @@ def ue_map_entries(files):
         r = source_file(s, paks)
         if r and len(s) > len(r) + 1 and s[len(r)] == '#': out.setdefault(r, set()).add(s[len(r) + 1:].split('#', 1)[0])
     return out
+def addon_containers(p, r):
+    """3DECKER-NX: whether the folder of this add-on's pak, which names no shader itself, has containers with the shaders inline in their cooked packages, for a game whose profile says so
+    (game.tsv ue_addon_containers 1). The global shader cache that marks such a pak is in the game's own only: DRAGON QUEST X's Version 2 add-on keeps 1,929 shaders in
+    pakchunk2-Switch.utoc, 1,133 of them in no other file, and its folder was passed over. Other games read what they read before"""
+    if not r.startswith('aoc/') or GAME.get('ue_addon_containers', '') != '1': return False
+    try: return uepak.inline_in_containers(p)
+    except (OSError, ValueError, struct.error): return False
+
 def ue_legacy_jobs(files, parts=64, mains=(), names=None):   # PEANUTS(upstream-candidate): names= (the targeted scan's pak members, ue_map_entries)
     """Unreal paks whose shaders are inline in the cooked packages (uepak.inline_shaders): legacy paks (version 4, DRAGON QUEST XI S: pakchunk0-Switch.pak and pakchunk1-Switch.pak, 13.8 GB,
     and the update's *_0_P.pak) and version 11 paks without shader code archives (OCTOPATH TRAVELER II: Majesty-Switch.pak, 3.3 GB). The engine mounts them all as one view, and a patch pak
@@ -3903,13 +3911,14 @@ def ue_legacy_jobs(files, parts=64, mains=(), names=None):   # PEANUTS(upstream-
     def inline(p):
         try: return uepak.inline_shaders(p, key(p))
         except (OSError, ValueError, struct.error): return None
-    paks, archived = [], set()
+    paks, archived, addons = [], set(), set()
     for p, r in files:
         if not p.endswith('.pak'): continue
         kind = inline(p)
+        if kind is not True and addon_containers(p, r): addons.add(os.path.dirname(p))   # 3DECKER-NX
         if kind is True: paks.append((p, r))
         elif kind is False: archived.add(p)   # main_shaders reads these code archives; a raw scan can mistake embedded bytes for standalone NVN records
-    if not paks: return [], archived
+    if not paks and not addons: return [], archived
     view, keys, mounts = {}, {}, {}   # PEANUTS(upstream-candidate): mounts for targeted member matching
     for p, r in sorted(paks, key=lambda x: (x[1].endswith('_P.pak'), x[1])):   # patch paks last, so they replace; one view per pak folder (one per version given)
         try:   # all of a pak's names or none: a patch pak read halfway would still replace the base pak's files
@@ -3927,7 +3936,7 @@ def ue_legacy_jobs(files, parts=64, mains=(), names=None):   # PEANUTS(upstream-
             view = keep
         elif want_m:
             print(f'[RED] targeted UE pak: {len(want_m - found_m):,} of the map\'s pak members were not found; every member is read', flush=True)
-    chunks, taken, folders = {}, archived | {p for p, _ in paks}, {os.path.dirname(p) for p, _ in paks}
+    chunks, taken, folders = {}, archived | {p for p, _ in paks}, {os.path.dirname(p) for p, _ in paks} | addons
     for p, r in sorted(((p, r) for p, r in files if p.endswith('.utoc') and os.path.dirname(p) in folders), key=lambda x: uepak.mount_order(x[0])):
         try: t = uepak.Toc(p)
         except (OSError, ValueError, struct.error) as e: print(f'[RED] /{r}: the container cannot be read ({e}); its shaders are left out', flush=True); continue

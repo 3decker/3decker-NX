@@ -100,7 +100,7 @@ final class KitRow {
         screenMode(r);
         r[53] = one("needs_firmware_fonts") ? "1" : "";
         r[56] = joined("online_play");
-        r[59] = first("remake_before").matches("\\d+(\\.\\d+)*") ? first("remake_before") : "";   // 3DECKER-NX
+        r[59] = first("remake_before").matches("\\d+(\\.\\d+)*(\\+\\d+)?") ? first("remake_before") : "";   // 3DECKER-NX
         r[60] = among("fps_own_rate", "20", "30");   // 3DECKER-NX
         return String.join("\t", r);
     }
