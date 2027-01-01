@@ -822,6 +822,10 @@ $(B)/t_android_psocrash_mali: t_android_psocrash.c ../../gfx/vk_android_mali/vka
 run: $(B)/t_android_ctlenv
 $(B)/t_android_ctlenv: t_android_ctlenv.c $(VKA)/vka_ctlenv.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -pthread -I.. -o $@ t_android_ctlenv.c
+# 3DECKER-NX: when the [mem] rss: line is written (vka_rsslog.h; vka_mem.c rss_main)
+run: $(B)/t_android_rsslog
+$(B)/t_android_rsslog: t_android_rsslog.c $(VKA)/vka_rsslog.h $(VKA)/vka_mapbudget.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_rsslog.c
 # PEANUTS: the preparing step guard (vka_psoguard.h)
 # The preparing step's guard: programs a killed run ended in are left out, the MemAvailable floor (vka_psoguard.h; vka_pso.c pp_prepare)
 $(B)/t_android_psoguard: t_android_psoguard.c $(VKA)/vka_psoguard.h | $(B)

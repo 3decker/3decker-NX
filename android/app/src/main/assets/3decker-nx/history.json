@@ -5783,6 +5783,31 @@
    ]
   },
   {
+   "id": "2.1.8-memoria-que-cae-de-golpe",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Cuando la memoria del teléfono baja de golpe en un juego de Switch, el registro ahora anota en qué se iba. Esto no evita el cierre: sirve para encontrar por qué Super Mario Odyssey se cierra en una AYN Thor de 8 GB al empezar el primer nivel.",
+    "pt": "Quando a memória do celular cai de repente em um jogo de Switch, o registro agora anota para onde ela foi. Isso não evita o fechamento: serve para descobrir por que o Super Mario Odyssey fecha em um AYN Thor de 8 GB ao começar a primeira fase.",
+    "en": "When the phone's memory drops suddenly in a Switch game, the log now notes where it went. This does not prevent the close: it helps to find why Super Mario Odyssey closes on an 8 GB AYN Thor as the first level starts."
+   },
+   "area": "app",
+   "reports": [
+    8219,
+    8217,
+    6967,
+    7058
+   ]
+  },
+  {
    "id": "2.1.8-mali-ahorros-a-prueba",
    "version": "2.1.8",
    "date": "-",

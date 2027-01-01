@@ -82,6 +82,14 @@ static inline uint64_t vkrs_kb(const char *t, const char *key) {
 static inline int vkrs_growth(uint64_t baseline_kb, uint64_t rss_kb, uint64_t elapsed_ns) {
     return baseline_kb && rss_kb >= baseline_kb && rss_kb - baseline_kb >= 1024 * 1024 && elapsed_ns >= 3000000000ull;
 }
+// 3DECKER-NX: the same line when MemAvailable fell 1 GiB or more since the last one, or is under 1 GiB for the first time. Reports #8219, #8217, #6967 and #7058 (Super Mario
+// Odyssey, an 8 GB handheld) end with about 2.3 GiB available and a low-memory kill within a few seconds: memory outside the process's RSS (the GPU driver's, another
+// process's) never makes vkrs_growth true, and a second is long there. avail_kb: MemAvailable; baseline_kb: at the last line; low: a line under 1 GiB was written
+enum { VKRS_LOW_KB = 1024 * 1024, VKRS_AVAIL_MAX = 8 };   // at most 8 such lines in a run
+static inline int vkrs_avail_fell(uint64_t baseline_kb, uint64_t avail_kb, uint64_t elapsed_ns, int low, int lines) {
+    if (!avail_kb || lines >= VKRS_AVAIL_MAX || elapsed_ns < 500000000ull) return 0;
+    return (avail_kb < VKRS_LOW_KB && !low) || (baseline_kb > avail_kb && baseline_kb - avail_kb >= 1024 * 1024);
+}
 // The line (after its "[mem] rss:" prefix): each category's RSS / PSS / swap in MiB, the totals, the guest memory the host gave back but the kernel still holds, MemAvailable
 // and zram swap in use. rollup: the kernel's own totals (smaps_rollup) as a check of the sum; meminfo: /proc/meminfo's text
 static inline void vkrs_format(char *b, size_t n, const vkrs_t *s, const char *rollup, const char *meminfo) {

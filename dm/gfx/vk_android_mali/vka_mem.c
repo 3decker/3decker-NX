@@ -3616,18 +3616,25 @@ static void *rss_main(void *arg) {
     const char *e = getenv("DM_MEM_RSSLOG"); int period = e && *e ? atoi(e) : 60;
     if (period <= 0) return NULL;
     uint64_t vka_frame(void); int first = 0; uint64_t last = mono_ns(), baseline = 0;
-    for (;;) {
-        sleep(1);
+    void vka_pso_builds_log(void); uint64_t av0 = 0; int low = 0, falls = 0;   // 3DECKER-NX: MemAvailable, every 250 ms (vkrs_avail_fell)
+    for (int tick = 1;; tick++) {
+        usleep(250000);
         uint64_t now = mono_ns();
         char status[2048];
+        rss_slurp("/proc/meminfo", status, sizeof status);
+        uint64_t av = vkrs_kb(status, "MemAvailable");
+        int fell = first && vkrs_avail_fell(av0, av, now - last, low, falls);
+        if (!fell && tick % 4) continue;
         rss_slurp("/proc/self/status", status, sizeof status);
         uint64_t rss = vkrs_kb(status, "VmRSS");
         const char *why;
         if (!first && vka_frame() > 0) { first = 1; why = "first frame"; }
         else if (now - last >= (uint64_t)period * 1000000000ull) why = "periodic";
         else if (first && vkrs_growth(baseline, rss, now - last)) why = "RSS growth";
+        else if (fell) why = "MemAvailable fell";
         else continue;
-        last = now; baseline = rss;
+        if (fell) { falls++; if (av < VKRS_LOW_KB) low = 1; vka_pso_builds_log(); }   // (what compiles at that moment, before the slower read below)
+        last = now; baseline = rss; av0 = av;
         rss_log(why);
     }
     return NULL;
