@@ -58,6 +58,7 @@ public final class SaveZipJvmTest {
         where(t);
         roundTrip(t);
         unpacking(t);
+        wholeCopies(t);
         gone();
         System.out.println("ok " + n);
     }
@@ -208,6 +209,41 @@ public final class SaveZipJvmTest {
         File s7 = new File(t, "pack");
         SaveZip.unpack(new ByteArrayInputStream(zip(new String[][] {{"main.patched.bin", "code"}, {"kit/profile.bin", "p"}})), s7);
         check(SaveZip.pack(s7) && !SaveZip.pack(s1) && !SaveZip.pack(s5), "a game pack is not a save");
+    }
+
+    /** The copy of every save made before an update (UpdateSaves), and a .zip of several games' saves: never one game's save */
+    static void wholeCopies(File t) throws IOException {
+        String id = "0100ECD018EBE000", other = "0100FD8022DAA000";
+        String[][] entries = {{"SIDE/saves/" + id + "/slot0.bin", "mine"}, {"SIDE/saves/" + other + "/slot0.bin", "theirs"}, {"dolphin/GC/USA/Card A/01-GZLE-gczelda.gci", "gc"}, {"gba/saves/a.srm", "gba"}};
+        File save = new File(t, "now/" + id);
+        write(new File(save, "slot0.bin"), "playing");
+        String left = "";
+        int k = 0;
+        for (String side : new String[] {"switch", "switch2"}) for (String top : new String[] {"", "saves-2.1.7-20270101-101500/"}) for (int from = 0; from < 3; from++) {   // as it is, or in a folder; with both games, or the second alone, or none of this console
+            String[][] z = new String[entries.length - from][];
+            for (int i = 0; i < z.length; i++) z[i] = new String[] {top + entries[i + from][0].replace("SIDE", side), entries[i + from][1]};
+            File st = new File(t, "whole" + k++);
+            SaveZip.unpack(new ByteArrayInputStream(zip(z)), st);
+            try {
+                check(SaveZip.backups(st, id).isEmpty(), "the whole copy is no folder of backups");
+                SaveStore.restore(SaveZip.importRoot(st), save, new File(t, "now-backups"), "20270102-10150" + k % 10 + "-" + k);
+                left += " [" + side + " " + top + " from " + from + ": the save is now " + java.util.Arrays.toString(save.list()) + "]";
+            } catch (IOException e) { if (!SaveZip.UPDATE_COPY.equals(e.getMessage())) throw e; }
+        }
+        check(left.isEmpty(), "the copy made before an update took the save's place:" + left);
+        check(read(new File(save, "slot0.bin")).equals("playing") && save.list().length == 1, "the save stays as it was");
+        // picked as the message says, this game's folder out of it is taken as before; so is a save with folders of those names further in
+        check(!SaveZip.updateCopy(new File(t, "whole0/switch/saves/" + id)) && SaveZip.importRoot(new File(t, "whole0/switch/saves/" + id)).getName().equals(id), "one game's folder out of the copy");
+        File own = new File(t, "own");
+        SaveZip.unpack(new ByteArrayInputStream(zip(new String[][] {{id + "/slot0.bin", "a"}, {id + "/switch/saves.bin", "b"}, {id + "/system/x", "c"}})), own);
+        check(SaveZip.importRoot(own).equals(new File(own, id)) && SaveZip.games(own) == 1, "a save of its own");
+        // several games' folders: counted wherever they are, a game's device save and other users' with it
+        File games = new File(t, "games");
+        SaveZip.unpack(new ByteArrayInputStream(zip(new String[][] {{"notes.txt", "n"}, {"My saves/" + id + "/slot0.bin", "a"}, {"My saves/" + id + "_device/d", "d"}, {"My saves/" + other.toLowerCase(java.util.Locale.ROOT) + "/slot0.bin", "b"}})), games);
+        check(SaveZip.games(games) == 2, "two games: " + SaveZip.games(games));
+        File alone = new File(t, "alone");
+        SaveZip.unpack(new ByteArrayInputStream(zip(new String[][] {{id + "/slot0.bin", "a"}, {id + "/" + other + "/x", "x"}, {id + "_device/d", "d"}, {id + "_user_F255133E7DABC494CD4B3089D53DB2DB/slot0.bin", "u"}})), alone);
+        check(SaveZip.games(alone) == 1, "one game, its device save and another user's");
     }
 
     static boolean refused(File stage) {

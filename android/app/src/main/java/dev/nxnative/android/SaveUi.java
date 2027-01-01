@@ -322,6 +322,10 @@ public final class SaveUi {
         }, (r, err) -> {
             if (err != null) {
                 SaveStore.deleteTree(st);
+                if (SaveZip.UPDATE_COPY.equals(err)) {   // 3DECKER-NX: every game's saves, not this one's
+                    Ui.explain(a, "Not imported", dev.peanuts.ui.Lang.format(a, err, Folders.saveId(a, g), "switch"), String.valueOf(doc)).setPositiveButton("OK", null).show();
+                    return;
+                }
                 Ui.explain(a, "Not imported", SaveZip.SEVERAL.equals(err) ? dev.peanuts.ui.Lang.any(a, err) : "That " + (tree ? "folder" : "zip") + " could not be read as a save. Nothing was changed.", err + "\n" + doc).setPositiveButton("OK", null).show();
                 return;
             }
@@ -409,6 +413,11 @@ public final class SaveUi {
         if (why != null) {
             after.run();
             Ui.explain(a, "Not imported", "That is not the save of " + g.name + ". Nothing was changed.", why).setPositiveButton("OK", null).show();
+            return;
+        }
+        if (look.found.isEmpty() && SaveZip.games(from) > 1) {   // 3DECKER-NX: other games' saves with a file beside them, or under folders no emulator has (one with this game's found goes on below)
+            after.run();
+            Ui.explain(a, "Not imported", dev.peanuts.ui.Lang.format(a, SaveZip.GAMES, app), null).setPositiveButton("OK", null).show();
             return;
         }
         if (look.found.isEmpty()) { confirm(a, g, from, what, after); return; }

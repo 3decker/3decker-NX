@@ -5801,6 +5801,23 @@
    "area": "app"
   },
   {
+   "id": "2.1.8-juego-abierto-antes-de-actualizar",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Antes de instalar una actualización, la app ahora ve si dejaste abierto un juego de cualquier consola, también en segundo plano. Te pide guardar y cerrarlo, y no lo cierra por ti. Antes solo miraba los de Switch 1, y en los demás podías perder lo que no habías guardado. Vale desde la actualización que instales con esta versión. No lo hemos probado en un teléfono.",
+    "pt": "Antes de instalar uma atualização, o app agora vê se você deixou aberto um jogo de qualquer console, também em segundo plano. Ele pede para salvar e fechar o jogo, e não o fecha por você. Antes só olhava os de Switch 1, e nos outros você podia perder o que não tinha salvado. Vale a partir da atualização que você instalar com esta versão. Ainda não testamos em um celular.",
+    "en": "Before it installs an update, the app now sees whether you left a game of any console open, also in the background. It asks you to save and close it, and does not close it for you. It only looked at Switch 1 games before, and in the others you could lose what you had not saved. It starts with the update you install from this version. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.8-isaac-repentance-acompanante",
    "version": "2.1.8",
    "date": "-",
@@ -5816,6 +5833,23 @@
     "es": "El acompañante de Repentance no reconocía parte del código del juego, porque lo leía ya cambiado por nuestra preparación, y por eso faltaban objetos. Ahora lo lee como viene en el juego. No hace falta volver a preparar el juego para jugar. Solo si lo preparaste antes del 14 de noviembre de 2026 y quieres este arreglo del acompañante, prepáralo otra vez; si no, todo sigue como hasta ahora. Aún no lo hemos probado en un teléfono.",
     "pt": "O complemento de Repentance não reconhecia parte do código do jogo, porque o lia já alterado pela nossa preparação, e por isso faltavam itens. Agora ele o lê como vem no jogo. Não é preciso preparar o jogo de novo para jogar. Só se você o preparou antes de 14 de novembro de 2026 e quer esta correção do complemento, prepare-o de novo; se não, tudo continua como antes. Ainda não testamos em um celular.",
     "en": "The Repentance companion did not recognise part of the game's code, because it read it as changed by our preparation, so items were missing. It now reads it as it comes in the game. You do not need to prepare the game again to play. Only if you prepared it before 14 November 2026 and want this companion fix, prepare it again; otherwise everything stays as it was. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.1.8-importar-copia-entera",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En los juegos de Switch 1 y Switch 2, Importar partida ya no acepta entera la copia que la app hace antes de actualizarse, ni un .zip con partidas de varios juegos si no encuentra la del tuyo. Antes eso podía ocupar el lugar de tu partida (la anterior quedaba en Restaurar partidas). Ahora no cambia nada y te dice qué carpeta elegir. No lo hemos probado en un teléfono.",
+    "pt": "Nos jogos de Switch 1 e Switch 2, Importar salvamento não aceita mais inteira a cópia que o app faz antes de atualizar, nem um .zip com jogos salvos de vários jogos se não encontrar o do seu. Antes isso podia ocupar o lugar do seu jogo salvo (o anterior ficava nos backups). Agora nada muda e o app diz qual pasta escolher. Ainda não testamos em um celular.",
+    "en": "In Switch 1 and Switch 2 games, Import save no longer takes the whole copy the app makes before an update, nor a .zip with the saves of several games when it does not find yours. That could take your save's place (the earlier one stayed in Restore saves). Now nothing changes and it says which folder to pick. Not tested on a phone yet."
    },
    "area": "app"
   },

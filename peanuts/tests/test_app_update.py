@@ -86,7 +86,7 @@ class Wiring(unittest.TestCase):
         i = read(UPDATE / 'Install.java')
         self.assertIn('setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_REQUIRED)', i)
         self.assertLess(i.index('if (!got.equals(p.sha256)) throw'), i.index('s.commit('))
-        for what in ('ReuseCheck.gameRunning(c)', 'BuildPipeline.running() != 0', 'ModBuildPipeline.running() != 0'):
+        for what in ('OpenGame.console(c)', 'BuildPipeline.running() != 0', 'ModBuildPipeline.running() != 0'):
             self.assertIn(what, i)
         up = read(UPDATE / 'Updates.java')
         body = up[up.index('public static void install(Activity a)'):]

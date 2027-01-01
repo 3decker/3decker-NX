@@ -26,7 +26,6 @@ import java.util.List;
 import dev.peanuts.InternalBroadcast;
 import dev.peanuts.build.BuildPipeline;
 import dev.peanuts.build.ModBuildPipeline;
-import dev.peanuts.build.ReuseCheck;
 
 /**
  * A checked update APK to Android's installer (Updates): nothing runs that an install would end, the file is this app's and its signer's (ApkCheck), and the bytes
@@ -47,7 +46,8 @@ public final class Install {
 
     /** Throws why an install would end something now: a game, or a build */
     static void free(Context c) throws Problem {
-        if (ReuseCheck.gameRunning(c)) throw new Problem(Problem.Why.GAME_RUNS, "");
+        String open = dev.nxnative.android.OpenGame.console(c);   // 3DECKER-NX: of any console, also left in the background
+        if (open != null) throw new Problem(Problem.Why.GAME_RUNS, open);
         if (BuildPipeline.running() != 0 || ModBuildPipeline.running() != 0 || packing(c)) throw new Problem(Problem.Why.BUILD_RUNS, "");
     }
 

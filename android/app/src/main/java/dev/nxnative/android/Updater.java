@@ -540,6 +540,12 @@ final class Updater {
 
     /** Installs a checked download; when installs from this app are not allowed yet, the system's screen for it first (resume continues) */
     private static void install(Activity a, File apk) {
+        if (OpenGame.console(a) != null) {   // 3DECKER-NX: as Updates.install; the download waits for the next return to the app
+            pending = apk;
+            dev.peanuts.update.Problem.Why w = dev.peanuts.update.Problem.Why.GAME_RUNS;
+            msg(a, w.title, w.text);
+            return;
+        }
         if (!a.getPackageManager().canRequestPackageInstalls()) {
             pending = apk;
             new dev.peanuts.ui.Sheet(a).setTitle("Allow installs")

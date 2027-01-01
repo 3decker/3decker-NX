@@ -452,6 +452,7 @@ public final class Updates {
     public static void install(Activity a) {
         if (offer == null || phase == Phase.RUNNING || phase == Phase.CHECKING) return;
         if (phase == Phase.INSTALLING) { if (confirm != null) ask(a); return; }
+        try { Install.free(a.getApplicationContext()); } catch (Problem p) { fail(Phase.INSTALLING, p); return; }   // before the copy too: the open game's save may still change
         if (parts == null) try { Install.whole(a.getApplicationContext()); } catch (Problem p) { fail(Phase.INSTALLING, p); return; }   // 3DECKER-NX: before the saves are copied (Install.commit asks again)
         String tag = offer.tag;
         dev.nxnative.android.UpdateSavesUi.beforeInstall(a, offer.version, () -> { if (offer != null && offer.tag.equals(tag)) handOver(a); });   // never another release than the one asked for
