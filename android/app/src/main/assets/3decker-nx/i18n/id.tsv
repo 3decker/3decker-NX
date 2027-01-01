@@ -7279,7 +7279,7 @@ Remove {} data?	Hapus data {}?
 {} is damaged: several of the game's files are only zeros, because the copy was cut. The game may open and close later. Copy it again from the original.	{} rusak: beberapa file game hanya berisi nol, karena salinannya terpotong. Game mungkin terbuka lalu tertutup. Salin lagi dari aslinya.
 Choose a cover	Pilih sampul
 Use the usual cover	Pakai sampul biasa
-A Switch 2 game: these folders are for Switch 1 games. Open the Switch 2 section, tap + and choose this file there.	Game Switch 2: folder ini untuk game Switch 1. Buka bagian Switch 2, ketuk + lalu pilih file ini di sana.
+A Switch 2 game that was not added by itself: it has to be imported first, you removed it from the list, or this app has no profile for it. Open the Switch 2 section, tap + and choose this file there.	Game Switch 2 yang tidak ditambahkan otomatis: harus diimpor dulu, kamu menghapusnya dari daftar, atau aplikasi ini tidak punya profil untuknya. Buka bagian Switch 2, ketuk + lalu pilih file ini di sana.
 One of its game files could not be read while its shaders were collected, so something may be missing from the picture. You can play it. If you notice it, please send a report.	Satu file game tidak bisa dibaca saat shadernya dikumpulkan, jadi mungkin ada yang hilang dari gambar. Game tetap bisa dimainkan. Kalau Anda melihatnya, kirim laporan.
 {} of its game files could not be read while its shaders were collected, so something may be missing from the picture. You can play it. If you notice it, please send a report.	{} file game tidak bisa dibaca saat shadernya dikumpulkan, jadi mungkin ada yang hilang dari gambar. Game tetap bisa dimainkan. Kalau Anda melihatnya, kirim laporan.
 No log is sent with it.	Tidak ada log yang dikirim bersamanya.
@@ -8294,3 +8294,6 @@ Mali speed-ups	Percepatan Mali
 On trial: compare the same scene with it on and off	Uji coba: bandingkan adegan yang sama saat aktif dan nonaktif
 The usual	Seperti biasa
 New ways to save work on Mali phones, not measured yet. Compare one scene with it off and on.	Cara baru menghemat kerja di ponsel Mali, belum diukur. Bandingkan satu adegan saat nonaktif dan aktif.
+Found in your game folders	Ditemukan di folder game-mu
+Another file…	File lain…
+The same folders as for Switch 1 games. The Switch 2 games inside show up here.	Folder yang sama dengan game Switch 1. Game Switch 2 di dalamnya muncul di sini.

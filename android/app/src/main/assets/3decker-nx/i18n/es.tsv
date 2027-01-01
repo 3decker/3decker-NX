@@ -7041,7 +7041,7 @@ Remove {} data?	¿Quitar los datos de {}?
 {} in all. This cannot be undone. The game stays in your list; Play then needs Prepare again (or Import pack…). Your saves stay.	{} en total. Esto no se puede deshacer. El juego sigue en tu lista; para jugarlo después, toca Preparar de nuevo (o Importar paquete…). Tus partidas se quedan.
 Choose a cover	Elegir portada
 Use the usual cover	Usar la portada de siempre
-A Switch 2 game: these folders are for Switch 1 games. Open the Switch 2 section, tap + and choose this file there.	Un juego de Switch 2: estas carpetas son para juegos de Switch 1. Abre la sección de Switch 2, toca + y elige ahí este archivo.
+A Switch 2 game that was not added by itself: it has to be imported first, you removed it from the list, or this app has no profile for it. Open the Switch 2 section, tap + and choose this file there.	Un juego de Switch 2 que no se añadió solo: hay que importarlo primero, lo quitaste de la lista o esta app no tiene perfil para él. Abre la sección de Switch 2, toca + y elige ahí este archivo.
 One of its game files could not be read while its shaders were collected, so something may be missing from the picture. You can play it. If you notice it, please send a report.	No se pudo leer uno de los archivos del juego al reunir sus shaders, así que puede faltar algo en la imagen. Puedes jugarlo. Si lo notas, envíanos un reporte.
 {} of its game files could not be read while its shaders were collected, so something may be missing from the picture. You can play it. If you notice it, please send a report.	No se pudieron leer {} archivos del juego al reunir sus shaders, así que puede faltar algo en la imagen. Puedes jugarlo. Si lo notas, envíanos un reporte.
 No log is sent with it.	No se envía ningún registro.
@@ -8056,3 +8056,6 @@ Mali speed-ups	Mejoras de velocidad Mali
 On trial: compare the same scene with it on and off	A prueba: compara la misma escena con esto encendido y apagado
 The usual	Lo de siempre
 New ways to save work on Mali phones, not measured yet. Compare one scene with it off and on.	Nuevas formas de ahorrar trabajo en teléfonos Mali, aún sin medir. Compara una escena con esto apagado y encendido.
+Found in your game folders	Encontrados en tus carpetas de juegos
+Another file…	Otro archivo…
+The same folders as for Switch 1 games. The Switch 2 games inside show up here.	Las mismas carpetas que para los juegos de Switch 1. Los juegos de Switch 2 que haya dentro aparecen aquí.

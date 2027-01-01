@@ -58,6 +58,18 @@ The same sheet adds a **Frontend pictures** folder (covers and banners from ES-D
 Without a build folder, a game you build from an NSP or XCI gets its `.nup` in a folder named after the game, inside the game
 folder that holds its file.
 
+### Do my game folders work for Switch 2 games too?
+
+Yes, from 2.1.8 on. Each scan also finds the Switch 2 games in your folders, and a game this app has a profile for gets its card
+in the Switch 2 section. Nothing is prepared or copied by itself: tap **Prepare** on the card when you want to play it.
+
+- A file that has to be imported first (XCI, NSZ, XCZ or an encrypted NSP) gets no card. Tap **+** in the Switch 2 section: the
+  app lists those files under **Found in your game folders**, and **Another file…** opens the file picker.
+- A game you remove from the Switch 2 list does not come back by itself. Add it with **+** if you want it again.
+- In the Switch 2 section, Settings › **Game folders** opens the same list of folders.
+
+A Switch 2 file that got no card is listed on Home, under "files not shown", with the reasons it can have.
+
 ### Can I build from NSZ or XCZ files?
 
 Yes. Files compressed with nsz (`.nsz`, `.xcz`) build like `.nsp` and `.xci`, also mixed with them: a compressed base with an

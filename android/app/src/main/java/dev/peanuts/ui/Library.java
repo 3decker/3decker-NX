@@ -708,6 +708,7 @@ public final class Library {
             UI.post(() -> {
                 lastTitles = t; everScanned = true;
                 handToRooms(t);
+                if (LibraryScanner.switch2New) { LibraryScanner.switch2New = false; dev.nxnative.android.HomeFront.gamesFound(a); }   // 3DECKER-NX
                 dev.peanuts.ctl.Ctl.libraryChanged();
                 dev.peanuts.launch.FrontendFolder.changed(a);   // a Rescan brings the Frontend folder up to date too
                 ended[0] = true;

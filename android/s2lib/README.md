@@ -80,6 +80,10 @@ Then build 3decker-NX as always: `settings.gradle` includes the module when `src
   reaches an unlisted one: the rewrite reads only the shared fingerprint patches (`pack_android.py shared_patches_only`), `Native.load` hands no host data and
   `Profile.fpsPlan` gives no plan. Saves are one per title ID for every version, as before; one
   that is there is copied before an unlisted version's first Play (`VersionSave`, `SaveUi.copyFirst`: Back up saves' own copy and place). Tests: `GameListJvmTest.unlistedVersion`, `test_android_discovery.py`.
+- **The app's game folders** (2.1.8, issue #139): the app's one library scan hands the Switch 2 games it found to `FoundGames.take` (through `S2.found`), which gives
+  each game with a profile a card, as Add game gives a picked folder's games. A file is opened once (`FoundList`), nothing is prepared or imported, and a game the
+  player removed stays removed (`Game.remove`, `removed_ids` in the list's settings file). Files to import are offered by Add game. `S2Hooks.gameFolders` opens the
+  app's folders. An older module has neither: the files stay under "files not shown". Tests: `test_android_switch2_folder.py`, `test_switch2_waiting.py`.
 - **Settings search** (2.0.1): `SettingsFind` finds a row of a game's page or of Settings by its views (every `Ui.Setting` tags its own). What matches is
   the app's `dev.peanuts.ui.SettingsSearch`, given through `S2Hooks.search` (`S2.look`), so the module has no copy of it; without the hook there is no search
   button. `Tx` remembers which resource a text came from, so a row is found by its English name too: a row's title is asked for with `Tx.s`, not `getString`.

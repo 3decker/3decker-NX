@@ -86,6 +86,9 @@ public final class S2Hooks {
      *  announces the program: no row */
     public static volatile Consumer<android.app.Activity> pcGuide;
 
+    /** The app's game folders (its Settings › Library), where its scan finds this launcher's games too (FoundGames). Null in Asterwake's own build: no row */
+    public static volatile Consumer<android.app.Activity> gameFolders;
+
     /** Say a play session's driver to {@link #played}, for the card's own ID too when a Switch 2 Edition plays from it (application: Pack.application, "" for any other
      *  game; the card reports by it); whatever happens there, the game starts */
     static void played(Context c, String titleId, String application) {

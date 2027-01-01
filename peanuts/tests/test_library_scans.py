@@ -21,7 +21,7 @@ class Activity {}
 class Bitmap {}
 class android { static class util { static class Log { static void w(String t, String s) {} } } }
 class dev { static class peanuts { static class ctl { static class Ctl { static void libraryChanged() {} } } static class launch { static class FrontendFolder { static void changed(Activity a) {} } } }
-    static class nxnative { static class android { static class Compat { static boolean access = true; static boolean allFiles() { return access; } }
+    static class nxnative { static class android { static class HomeFront { static void gamesFound(Activity a) {} } static class Compat { static boolean access = true; static boolean allFiles() { return access; } }
         static class GamePagePort { static void cleared(Activity a, String id) { System.out.println("page drawn again"); } } } } }
 class PeanutsPrefs { static String gameDir(Activity a) { return "games"; } static boolean setupDone(Activity a) { return true; } static File iconsDir(Activity a) { return new File("none"); } }
 class LogoSpark { static class Scan { static void start(Object o) {} static void stop() {} } }
@@ -32,7 +32,7 @@ class GamePictures { static volatile boolean broken; static void sync(Activity a
 class GameEnv { static void ensureDefaults(Activity a, String id) {} static void ensureBuildId(Activity a, String id, File f) {} }
 class CompanionPort { static class Item {} static void resetNames() {} static List<Item> fetch() { return new ArrayList<>(); } }
 class Upstream { static class Entry { String titleId, gameDir; } static List<Entry> games(Activity a) { return new ArrayList<>(); } static void addToList(Activity a, File f, File p, String id, String n) {} }
-class LibraryScanner {
+class LibraryScanner { static boolean switch2New;
     enum Status { READY, BUILD }
     static class Title { String titleId, name; File launch, packDir; Status status = Status.BUILD; Object supportedBuilds, profileBuilds; Title(String n) { titleId = name = n; } }
     static List<String> folder = new ArrayList<>(); static volatile int scans, most; static int running; static volatile boolean broken; static volatile CountDownLatch hold = new CountDownLatch(0);
