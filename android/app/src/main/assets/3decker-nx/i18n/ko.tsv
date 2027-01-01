@@ -6869,6 +6869,8 @@ No occlusion queries	가려진 물체 검사 안 함
 Counts every object as visible instead of testing each one on the GPU. Faster on the tested Adreno 740 with Turnip. Restart the game to apply.	GPU에서 하나씩 검사하는 대신 모든 물체를 보이는 것으로 처리해요. 테스트한 Adreno 740과 Turnip에서는 더 빨랐어요. 게임을 다시 시작하면 적용돼요.
 No shader preambles	셰이더 사전 단계 없음
 Builds shaders without Turnip's preambles, which cost more than they save in this game's many short draws. Turnip only. Restart the game to apply.	Turnip의 사전 단계 없이 셰이더를 만들어요. 짧은 그리기가 많은 이 게임에서는 그 단계가 아끼는 것보다 더 많은 시간을 써요. Turnip 전용. 게임을 다시 시작하면 적용돼요.
+Less repeated work for the processor	프로세서의 반복 작업 줄이기
+The processor looks at fewer old changes each time it prepares a picture. It may give more frames in heavy scenes. Not measured on a phone yet. It does nothing in the Mali app. Turn it off if something looks wrong.	화면을 준비할 때마다 프로세서가 확인하는 예전 변경 사항이 줄어들어요. 무거운 장면에서 프레임이 늘 수 있어요. 아직 휴대전화에서 측정하지 않았어요. Mali 앱에서는 아무 효과가 없어요. 이상하게 보이면 꺼 주세요.
 Less copying for each draw	그리기마다 복사 줄이기
 Copies only the part of the game's graphics data that each draw reads, which frees the processor in large scenes. Untested by us. Turn it off if something looks wrong. Restart the game to turn it on.	그리기마다 실제로 읽는 그래픽 데이터만 복사해서 큰 장면에서 프로세서 부담을 줄여요. 저희가 테스트하지 않았어요. 이상하게 보이면 끄세요. 켜려면 게임을 다시 시작하세요.
 Adreno 840 vertical lines fix	Adreno 840 세로줄 수정

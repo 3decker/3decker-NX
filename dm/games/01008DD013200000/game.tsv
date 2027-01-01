@@ -57,3 +57,8 @@ fps_limit_min	30
 # (SIGSEGV at libllvm-qgl.so+0x463e84 at its pipeline's creation, build de2cf4e254 on an Adreno 750, every run). Its subgroup operations as one-invocation subgroups compile;
 # on Turnip the title scene with and without them differs only as two runs of the animated scene do. The key applies on Qualcomm's driver only
 subgroup_one_lane	336c494e5c50933f
+
+# ---- Options ----
+# 3DECKER-NX: the recording of the frame is the limit here (26 ms against 8.8 of GPU in the forest, AYN Thor); this shortens one of its walks. Off: not measured on a phone.
+# The standard engine only: the Mali APK does not read it (README.md "Frame rate")
+option	DM_VK_GW_TOP	Less repeated work for the processor	The processor looks at fewer old changes each time it prepares a picture. It may give more frames in heavy scenes. Not measured on a phone yet. It does nothing in the Mali app. Turn it off if something looks wrong.	live

@@ -6866,6 +6866,8 @@ No occlusion queries	دون فحص ما هو مخفي
 Counts every object as visible instead of testing each one on the GPU. Faster on the tested Adreno 740 with Turnip. Restart the game to apply.	يعدّ كل الأشياء مرئية بدل فحص كل منها على GPU. أسرع على Adreno 740 مع Turnip الذي اختُبر. أعد تشغيل اللعبة للتطبيق.
 No shader preambles	مظللات دون خطوة تمهيدية
 Builds shaders without Turnip's preambles, which cost more than they save in this game's many short draws. Turnip only. Restart the game to apply.	ينشئ المظللات دون خطوة Turnip التمهيدية، التي تكلف أكثر مما توفر في الرسوم القصيرة الكثيرة لهذه اللعبة. Turnip فقط. أعد تشغيل اللعبة للتطبيق.
+Less repeated work for the processor	عمل مكرر أقل للمعالج
+The processor looks at fewer old changes each time it prepares a picture. It may give more frames in heavy scenes. Not measured on a phone yet. It does nothing in the Mali app. Turn it off if something looks wrong.	يراجع المعالج عددًا أقل من التغييرات القديمة في كل مرة يجهّز فيها صورة. قد يزيد عدد الإطارات في المشاهد الثقيلة. لم نقسه على هاتف بعد. لا تأثير له في تطبيق Mali. أوقفه إذا ظهر شيء بشكل خاطئ.
 Less copying for each draw	نسخ أقل لكل رسم
 Copies only the part of the game's graphics data that each draw reads, which frees the processor in large scenes. Untested by us. Turn it off if something looks wrong. Restart the game to turn it on.	ينسخ فقط الجزء الذي يقرؤه كل رسم من بيانات رسوميات اللعبة، فيخفف عن المعالج في المشاهد الكبيرة. لم نختبره نحن. أوقفه إذا بدا شيء خاطئًا. أعد تشغيل اللعبة لتفعيله.
 Adreno 840 vertical lines fix	إصلاح الخطوط العمودية على Adreno 840
