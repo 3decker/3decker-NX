@@ -3276,6 +3276,7 @@ static int make_images(const vka_dstate *d, vka_shader *const sh[VKA_NSTAGE], in
     (void)d; int any = 0;
     for (int st = 0; st < VKA_NSTAGE; st++) {
         if (!sh[st]) continue;
+        if (g_wk.pool[st] && !R.on && vka_tbuf_pool_stale()) { any = 1; if (dry) return 1; vka_tbuf_pool_refresh(g_cb); }   // (DM_VK_POOL_TBUF)
         const vka_res *r = g_wk.r[st];
         for (int i = 0; i < g_wk.n[st]; i++) {
             if (!r[i].tid || (r[i].what == VKA_R_TEX && vka_slot_ready(VKA_SLOT(st, i), r[i].tid, r[i].dim))) continue;
@@ -6855,6 +6856,7 @@ void vka_dispatch(vka_dstate *d, const p_dispatch *dp) {
       } }
   ndsr_net:
     g_vdm_why = g_wk.n[5] < 0 ? VKDM_WALK : VKDM_BIND;
+    if (g_wk.pool[5]) vka_tbuf_pool_refresh(g_cb);
     { int rc = vka_tbuf_recopy();   // DM_VK_TBUF_RECOPY (vka_tbuf.c)
       for (int i = 0; i < g_wk.n[5]; i++) if (g_wk.r[5][i].what == VKA_R_TEX && g_wk.r[5][i].tid && (rc ? (g_wk.r[5][i].dim & DMSH_VK_DIM_MASK) != 5 && vka_tex_id_is_buffer(g_wk.r[5][i].tid) : vka_tbuf_pending(g_wk.r[5][i].tid, g_wk.r[5][i].dim))) {
           if (rc) vka_tbuf_refresh_force(g_wk.r[5][i].tid, g_wk.r[5][i].dim, g_cb);

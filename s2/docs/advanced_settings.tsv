@@ -1057,6 +1057,7 @@ DM_VK_POOL_SLOT_RETIRE	developer	Graphics			text		1 with Arm's driver, RADV and 
 DM_VK_POOL_SWAP_LATE	developer	Graphics			text			both							
 DM_VK_POOL_SWAP_LATE_LIVE	developer	Graphics			text			both							
 DM_VK_POOL_SWAP_LATE_SAME	developer	Diagnostics			text			both							
+DM_VK_POOL_TBUF	developer	Graphics			text			both							
 DM_VK_POWER_SAVE	developer	Graphics			text			both							
 DM_VK_PREFAULT	developer	Diagnostics			text			both							
 DM_VK_PREPARE	developer	Graphics			text		1: the game waits at its start until the pipelines of earlier runs are made	both							

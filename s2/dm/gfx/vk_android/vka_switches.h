@@ -498,6 +498,7 @@
     X(DM_VK_POOL_SWAP_LATE,      1, live, pool, "", 0, "0: a pool slot that gets a new image is written at once and an image is destroyed at its release, as before...") \
     X(DM_VK_POOL_SWAP_LATE_LIVE, 1, live, pool, "", 0, "0: a late pool slot swap looks for the old image in the map and the zombies only, not among the live images (default 1)") \
     X(DM_VK_POOL_SWAP_LATE_SAME, 1, live, pool, "", 0, "0: no late pool slot swap to the same image (default 1)") \
+    X(DM_VK_POOL_TBUF,           0, restart, pool, "", 0, "1: a buffer texture that shaders read through the texture pool gets a copy of its memory in its slot; 0: its slot reads zeros") \
     X(DM_VK_POWER_SAVE,          0, live, perf, "", 0, "1: DM_VK_GPU_FLOOR_AUTO is 1 by default with every GPU clock floor, except for a profile with gpu_floor fixed (vka_dev.c floor_mode)") \
     X(DM_VK_PREFAULT,            VKS_AT_USE, restart, mem, "", 0, "0: placed maps are not faulted in after placing; a diagnostic to measure whether the driver needs it") \
     X(DM_VK_FREE_PARTS,          VKS_AT_USE, restart, pso, "", 0, "0 / 1: shader parts that fit every partner: the pixel shader's descriptors start at a fixed place behind the vertex shader's (vka_pso.c pad_units); unset: as the stored parts were made, 1 for a new store") \

@@ -432,6 +432,14 @@ The replay on Metal (`dm/gfx/nvn/nvn_mtl.m`) and the Vulkan and OpenGL layers. E
 - **Found on:** reported by MacNativeGames (`f864eb0`): a mod's 1×1 texture in Tears of the Kingdom declaring 9 levels. No game here is known to reach it; the sample counts (an M4 Pro has 1, 2 and 4, and a multisample texture of one sample aborts) were checked on that Mac while porting the fix.
 - **Check:** `t_view_levels` makes each case with Metal's validation layer on: a 1×1 texture of 9 levels, a 3D texture whose depth holds the levels, an array of no layers, a 1D array of 4,096 layers, an 8-sample and a 1-sample multisample texture, and a copy at a missing level.
 
+### Buffer textures read through the pool read as zeros (Switch 2, Android)
+
+- **Symptom:** (Android) what a shader computes from a list is missing: a loop over it runs no rounds. The list is a buffer texture, and the shader takes its handle from memory.
+- **Cause:** the pool's table holds images. A buffer texture has none, so its slot stayed the null view and every read through it gave 0. Direct bindings were not affected (`vka_tbuf.c` copies the buffer into an image for them).
+- **Fix:** `DM_VK_POOL_TBUF=1` (restart, default 0). A buffer texture the pool feedback reports gets that copy in its slot, made again at each submission's start and before the next dispatch or pass that reads the pool after a GPU write. Such a list often says how many rounds a loop runs, so a wrong copy hangs the GPU where a zero does not: the slot stays zero until every part recorded before the first copy is done, is cleared with a 1x1 zero image before its copy goes, and gives up the ordinary texture the ID named before. At most 256 IDs and 32 MiB a submission. After asterwake 1c5e961a and the seven fixes it needed (GPL-3.0).
+- **Check:** `test_vka_texture_replay.py` `test_buffer_images_through_the_pool`; `test_pool_slot_retire.py`, mode 9. Not run on a phone. Open: a write inside a render pass is seen from the next pass on; a part already on the GPU that read the ID's earlier texture reads zeros.
+- **Found on:** no game here; asterwake names Unreal Engine 5.
+
 ### Textures read only through the pool were never made (Android)
 
 - **Symptom:** surfaces lit by baked lightmaps render black or near black, and the light the game gathers from them (environment captures, ambient probes) fades to zero a few frames after each capture; no red line. Ocarina of Time's Link's house: black walls on both drivers, lit on the Mac and in releases before 0.2.2.
