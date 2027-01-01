@@ -18,17 +18,69 @@ import java.util.List;
 
 /** Internal preparation mode of the non-exported GameActivity; never a normal play session. */
 public final class ShaderCapture {
-    private static final String DIR = "pn_capture_dir", SAVE = "pn_capture_save", KEYS = "pn_capture_keys";
+    private static final String DIR = "pn_capture_dir", SAVE = "pn_capture_save", KEYS = "pn_capture_keys", TOKEN = "pn_capture_token";
     private ShaderCapture() {}
 
-    static Intent intent(android.content.Context c, String title, File game, File pack, File dir, File save, String keys) {
+    static Intent intent(android.content.Context c, String title, File game, File pack, File dir, File save, String keys, String token) {
         return new Intent().setClassName(c.getPackageName(), "dev.nxnative.android.GameActivity")
                 .putExtra("title_id", title).putExtra("name", game.getName()).putExtra("game", game.getPath())
-                .putExtra("pack", pack.getPath()).putExtra(DIR, dir.getPath()).putExtra(SAVE, save.getPath()).putExtra(KEYS, keys == null ? "" : keys)
+                .putExtra("pack", pack.getPath()).putExtra(DIR, dir.getPath()).putExtra(SAVE, save.getPath()).putExtra(KEYS, keys == null ? "" : keys).putExtra(TOKEN, token)
                 .putExtra("no_pause", true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION);
     }
 
     public static boolean active(Activity a) { return a.getIntent().hasExtra(DIR); }
+
+    // 3DECKER-NX begin: whose the ":game" process is. The build may end only the process that its own start made, never a game of the player's: each start has a
+    // token, the process writes the token with its own identity (mark) before anything else, and the build ends the process that matches all of it
+    /** The token of the start the build waits for now; gone when it waits no more */
+    static File wanted(android.content.Context c) { return new File(c.getFilesDir(), "capture-wanted.txt"); }
+    /** The ":game" process that a start of the build made: "token pid start" (start: startOf) */
+    static File mark(android.content.Context c) { return new File(c.getFilesDir(), "capture-game.txt"); }
+
+    static String read(File f) {
+        try { return new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8).trim(); } catch (IOException e) { return ""; }
+    }
+
+    static void write(File f, String text) throws IOException {
+        File tmp = new File(f.getPath() + ".tmp");
+        Files.write(tmp.toPath(), text.getBytes(StandardCharsets.UTF_8));
+        Files.move(tmp.toPath(), f.toPath(), java.nio.file.StandardCopyOption.ATOMIC_MOVE, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+    }
+
+    /** When a process started, in the kernel's ticks since boot (/proc/PID/stat, field 22): a number given to another process later does not pass for it. "" when it is gone */
+    static String startOf(int pid) { return startIn(read(new File("/proc/" + pid + "/stat"))); }
+    static String startIn(String stat) {
+        String[] f = stat.substring(stat.lastIndexOf(')') + 1).trim().split(" ");   // the name before it may have spaces
+        return f.length > 19 ? f[19] : "";
+    }
+
+    /** The process of the start with this token, 0 when none of the running ones (number: start) is it */
+    static int ours(String mark, String token, java.util.Map<Integer, String> games) {
+        String[] m = mark.split(" ");
+        if (token.isEmpty() || m.length != 3 || !m[0].equals(token) || m[2].isEmpty()) return 0;
+        try { int pid = Integer.parseInt(m[1]); return m[2].equals(games.get(pid)) ? pid : 0; } catch (NumberFormatException e) { return 0; }
+    }
+
+    /**
+     * GameActivity.onCreate, first; running: this process has a game already. A play of the player's takes the mark away, so its process is never the build's. A start
+     * of the build writes it, and then looks whether the build still waits: one that came too late ends itself here (false), before it opens anything. In this order
+     * either the build sees the mark or the start sees that nobody waits
+     */
+    public static boolean begin(Activity a, boolean running) {
+        if (!active(a)) { mark(a).delete(); return true; }
+        if (running) return true;
+        String token = String.valueOf(a.getIntent().getStringExtra(TOKEN));
+        int pid = android.os.Process.myPid();
+        try {
+            write(mark(a), token + " " + pid + " " + startOf(pid));
+            if (token.equals(read(wanted(a)))) return true;
+        } catch (IOException e) { android.util.Log.w("peanuts.build", "capture mark: " + e); }
+        mark(a).delete();
+        a.finishAndRemoveTask();
+        android.os.Process.killProcess(pid);
+        return false;
+    }
+    // 3DECKER-NX end
 
     public static File save(Activity a) throws IOException {
         if (!active(a)) return null;
@@ -85,6 +137,9 @@ public final class ShaderCapture {
         try { Files.write(error(new File(a.getIntent().getStringExtra(DIR))).toPath(), why.getBytes(StandardCharsets.UTF_8)); }
         catch (IOException e) { android.util.Log.w("peanuts.build", "capture error: " + e); }
     }
+
+    /** 3DECKER-NX: the ready message's line for a pack kept because the game could not be opened for this step (RuntimeShaders.notOpened); a line of its own, as BuildReuse.unreadText */
+    static final String NOT_OPENED = "\nThe app could not open the game for the last step, so some graphics may be missing. You can play it. To complete it, tap Prepare again and keep the app on the screen.";
 
     private static final String NOT_READY = "This phone is not ready for the game, so its graphics setup cannot finish. ";
 

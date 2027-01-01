@@ -7339,3 +7339,5 @@ It took {}, and {} shaders, {} part of the game's code and {} game files were ke
 It took {}, and {} shaders and {} parts of the game's code were kept from before.	걸린 시간은 {}이고, 이전 것을 그대로 쓴 항목은 셰이더 {}개, 게임 코드 {}개 부분예요.
 It took {}, and {} shaders, {} parts of the game's code and {} game file were kept from before.	걸린 시간은 {}이고, 이전 것을 그대로 쓴 항목은 셰이더 {}개, 게임 코드 {}개 부분, 게임 파일 {}개예요.
 It took {}, and {} shaders, {} parts of the game's code and {} game files were kept from before.	걸린 시간은 {}이고, 이전 것을 그대로 쓴 항목은 셰이더 {}개, 게임 코드 {}개 부분, 게임 파일 {}개예요.
+Finishing graphics setup: open the app to go on	그래픽 설정 마무리 중: 계속하려면 앱을 여세요
+The app could not open the game for the last step, so some graphics may be missing. You can play it. To complete it, tap Prepare again and keep the app on the screen.	마지막 단계에서 앱이 게임을 열지 못해서 일부 그래픽이 빠져 있을 수 있어요. 게임은 플레이할 수 있어요. 마저 완료하려면 '다시 준비'를 탭하고 앱을 화면에 그대로 두세요.

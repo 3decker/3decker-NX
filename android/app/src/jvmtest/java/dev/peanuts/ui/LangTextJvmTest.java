@@ -54,6 +54,10 @@ public final class LangTextJvmTest {
                 if (e == null || java.util.regex.Pattern.compile("\\b(?:shaders (?:could|were|still|it)|stopped|ready|build log|closes|kept|took)\\b").matcher(e).find()) throw new AssertionError(a[i] + ": " + e);
             }
             if (Lang.text("Handheld turns off this game's motion moves.", m) == null) throw new AssertionError(a[i] + ": the console mode's note");
+            // ShaderCapture.NOT_OPENED, with a line of BuildReuse's after it
+            String o = Lang.text("Pikmin 4 is ready to play. A sentence of no table is here.\nThe app could not open the game for the last step, so some graphics may be missing. You can play it. To complete it, tap"
+                    + " Prepare again and keep the app on the screen.\n2 of its game files could not be read while its shaders were collected, so something may be missing from the picture. You can play it. If you notice it, please send a report.", m);
+            if (o == null || o.contains("could not") || o.split("\n").length != 3) throw new AssertionError(a[i] + ": " + o);
             library(a[i], m);
             dates(a[i], m);
             prepare(a[i], m);

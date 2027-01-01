@@ -5550,6 +5550,26 @@
    ]
   },
   {
+   "id": "2.1.7-preparar-no-se-pierde-al-final",
+   "version": "2.1.7",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Al preparar un juego de Switch, el último paso, «Terminando la configuración gráfica», abre el juego un momento. Si no se abría en 30 segundos, se perdía toda la preparación, aunque solo faltaran dos shaders. Ahora la app lo intenta otra vez y, si tampoco se abre, deja el juego listo para jugar. Te avisa de que pueden faltar algunos gráficos y de cómo completarlo. Si estás en otra app o con la pantalla apagada, espera a que vuelvas, hasta 30 minutos, o 2 minutos si hay más juegos en la cola. Aún no lo hemos probado en un teléfono.",
+    "pt": "Ao preparar um jogo de Switch, a última etapa, «Finalizando a configuração gráfica», abre o jogo por um momento. Se ele não abrisse em 30 segundos, toda a preparação se perdia, mesmo que só faltassem dois shaders. Agora o app tenta de novo e, se o jogo ainda não abrir, ele fica pronto para jogar. O app avisa que podem faltar alguns gráficos e como completar. Se você estiver em outro app ou com a tela desligada, ele espera você voltar, por até 30 minutos, ou 2 minutos se houver mais jogos na fila. Ainda não testamos em um celular.",
+    "en": "When you prepare a Switch game, the last step, \"Finishing graphics setup\", opens the game for a moment. If it did not open within 30 seconds, the whole preparation was lost, even when only two shaders were missing. Now the app tries once more and, if the game still does not open, leaves it ready to play. It tells you that some graphics may be missing and how to complete them. If you are in another app or the screen is off, it waits for you to come back, up to 30 minutes, or 2 minutes when more games are in the queue. Not tested on a phone yet."
+   },
+   "area": "app",
+   "reports": [
+    7938
+   ]
+  },
+  {
    "id": "2.1.7-preparar-dice-archivos-sin-leer",
    "version": "2.1.7",
    "date": "-",

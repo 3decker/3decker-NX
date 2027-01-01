@@ -7241,3 +7241,5 @@ It took {}, and {} shaders, {} part of the game's code and {} game files were ke
 It took {}, and {} shaders and {} parts of the game's code were kept from before.	Levou {}, e foi aproveitado de antes: {} shaders e {} partes do código do jogo.
 It took {}, and {} shaders, {} parts of the game's code and {} game file were kept from before.	Levou {}, e foi aproveitado de antes: {} shaders, {} partes do código do jogo e {} arquivo do jogo.
 It took {}, and {} shaders, {} parts of the game's code and {} game files were kept from before.	Levou {}, e foi aproveitado de antes: {} shaders, {} partes do código do jogo e {} arquivos do jogo.
+Finishing graphics setup: open the app to go on	Finalizando a configuração gráfica: abra o app para continuar
+The app could not open the game for the last step, so some graphics may be missing. You can play it. To complete it, tap Prepare again and keep the app on the screen.	O app não conseguiu abrir o jogo para a última etapa, então podem faltar alguns gráficos. Você pode jogar. Para completar, toque em Preparar de novo e deixe o app na tela.

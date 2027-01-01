@@ -37,11 +37,41 @@ final class RuntimeShaders {
     private static final String TAG = Prepare.TAG;
     private static final String ENV = "DM_GLSLC_CAPTURE";
     private static final long START_MS = 30_000;
+    private static final long AWAY_MS = 30 * 60_000, AWAY_QUEUE_MS = 2 * 60_000;   // 3DECKER-NX: waitFront, for the only game and with others behind it
+    private static final int LATE_S = 10;   // 3DECKER-NX: for a start that came late to end itself
     private static final int LAST_LINES = 40;   // 3DECKER-NX: lastWords
 
     private final Context c;
 
     RuntimeShaders(Context c) { this.c = c.getApplicationContext(); }
+
+    /** 3DECKER-NX: the last capture never got the game open (Android refused it, or nobody had the app on the screen: away): the pack stays as it is, and the build says so */
+    private boolean notOpened, away;
+    private int tries;   // 3DECKER-NX: starts of this build
+    private String token = "";   // 3DECKER-NX: this start's (ShaderCapture.mark)
+    boolean notOpened() { return notOpened; }
+    boolean away() { return away; }
+
+    /** Whether Android lets the app open a screen now: only with one of its own in front. From the background it drops the start without a word, service or not (Android 10 and later) */
+    private boolean inFront() {
+        if (BuildPipeline.inFront()) return true;
+        ActivityManager.RunningAppProcessInfo me = new ActivityManager.RunningAppProcessInfo();
+        try { ActivityManager.getMyMemoryState(me); } catch (RuntimeException e) { return false; }
+        return me.importance == ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND;   // a service alone is IMPORTANCE_FOREGROUND_SERVICE
+    }
+    private boolean othersWait() { return !BuildPipeline.queue(c).waiting().isEmpty(); }
+
+    /** 3DECKER-NX: waits until the player is back in the app; false when nobody came in time or the build was cancelled */
+    private boolean waitFront(Prepare.Progress p, java.util.function.BooleanSupplier cancelled) {
+        if (inFront()) return true;
+        Log.i(TAG, "capture: the app is not on the screen: waiting for the player");
+        p.on(0, "Finishing graphics setup: open the app to go on");
+        for (long t0 = SystemClock.elapsedRealtime(); !cancelled.getAsBoolean() && SystemClock.elapsedRealtime() - t0 < (othersWait() ? AWAY_QUEUE_MS : AWAY_MS); ) {
+            SystemClock.sleep(1000);
+            if (inFront()) return true;
+        }
+        return false;
+    }
 
     /** The missing count from the job file, 0 when the job lacks the line or nothing is missing */
     static int missing(File jobFile) {
@@ -167,9 +197,14 @@ final class RuntimeShaders {
     /** 3DECKER-NX: settle: need is the author's number, not a count of a map's rows: the start also ends once no output came for a while (RuntimeShaderMap.settled) */
     boolean capture(String titleId, File work, File game, File pack, int need, boolean settle, Prepare.Progress p, java.util.function.BooleanSupplier cancelled) throws IOException {
         File dir = captureDir(work);
+        notOpened = away = false;
         if (captured(dir) >= need) return true;
         if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("Finishing graphics setup could not make its folder. " + Prepare.RETRY_SHARE + "\n" + dir);
-        // A game already running (the player's, perhaps another title) would count as this capture's start, and endGame() would then end it, unsaved
+        // 3DECKER-NX: on the second try it may be the first one's start, late: it ends by itself (ShaderCapture.begin). One that stays is the player's, and the pack is kept
+        boolean again = tries++ > 0;
+        for (int i = 0; again && i < LATE_S && !cancelled.getAsBoolean() && gameAlive(); i++) SystemClock.sleep(1000);
+        if (again && gameAlive()) return busy();
+        // A game already running (the player's, perhaps another title): this start could not open
         if (gameAlive()) throw new IOException("Finishing graphics setup needs the game to start, and a game is running. Close it, then tap Retry.");
         File save = new File(work, "shader-capture-save");
         String end = RuntimeShaderMap.CUT;   // 3DECKER-NX: until the start is over by itself; written before it too, for an app that Android ends meanwhile
@@ -177,16 +212,22 @@ final class RuntimeShaders {
         ends(work, end, null);
         boolean closed = false;   // 3DECKER-NX: the game ended by itself
         Files.deleteIfExists(ShaderCapture.error(dir).toPath());
+        if (!waitFront(p, cancelled)) { notOpened = away = true; return false; }
+        if (gameAlive()) return busy();   // 3DECKER-NX: the player opened one during the wait
         try {
             p.on(0, "Finishing graphics setup");
             String keys = captureKeys(c, titleId);
             long limit = RuntimeShaderMap.captureMs(keys);
-            Intent i = ShaderCapture.intent(c, titleId, game, pack, dir, save, keys);
+            token = java.util.UUID.randomUUID().toString();
+            ShaderCapture.write(ShaderCapture.wanted(c), token);
+            Intent i = ShaderCapture.intent(c, titleId, game, pack, dir, save, keys, token);
             long began = System.currentTimeMillis();
             try {
                 c.startActivity(i);
             } catch (RuntimeException e) {
-                throw new IOException("Android did not let graphics setup start. Open the app and tap Retry.", e);
+                Log.w(TAG, "capture: Android did not open the game: " + e);
+                notOpened = true;
+                return false;
             }
             long t0 = SystemClock.elapsedRealtime();
             boolean seen = false;
@@ -195,7 +236,7 @@ final class RuntimeShaders {
             while (!cancelled.getAsBoolean()) {
                 SystemClock.sleep(1000);
                 int have = captured(dir);
-                boolean alive = gameAlive();
+                boolean alive = mine() != 0;   // 3DECKER-NX: not any game: one of the player's is not this start
                 seen |= alive;
                 if (have != last) { last = have; lastAt = SystemClock.elapsedRealtime(); }
                 long still = SystemClock.elapsedRealtime() - lastAt;
@@ -209,7 +250,8 @@ final class RuntimeShaders {
                 if (!seen) seen = ended(began);
                 long t = SystemClock.elapsedRealtime() - t0;
                 if (seen && !alive) { closed = true; if (whole) Log.w(TAG, "capture start: the game ended with " + have); else Log.w(TAG, "capture: the game ended with " + have + " of " + need); break; }
-                if (!seen && t > START_MS) throw new IOException("Finishing graphics setup could not start the game. " + Prepare.RETRY_SHARE);
+                // 3DECKER-NX: this ended the whole preparation, for two shaders of a pack that was done (Luigi's Mansion 2 HD, report #7938): the caller tries again and keeps it
+                if (!seen && t > START_MS) { Log.w(TAG, "capture: the game did not open in " + START_MS / 1000 + " s"); notOpened = true; break; }
                 if (t > limit) { end = RuntimeShaderMap.LIMIT; if (whole) Log.w(TAG, "capture start: " + have + " in all its time"); else Log.w(TAG, "capture: " + have + " of " + need + " after " + t / 1000 + " s"); break; }
                 if (whole) p.on((int) Math.min(95, 5 + t * 90 / limit), String.format(java.util.Locale.ROOT, "Finishing graphics setup: %,d", have));
                 else p.on((int) Math.min(95, 5 + have * 90L / Math.max(1, need)), String.format(java.util.Locale.ROOT, "Finishing graphics setup: %,d of %,d", have, need));
@@ -277,24 +319,40 @@ final class RuntimeShaders {
         return false;
     }
 
-    private boolean gameAlive() {
-        ActivityManager am = c.getSystemService(ActivityManager.class);
-        List<ActivityManager.RunningAppProcessInfo> l = am == null ? null : am.getRunningAppProcesses();
-        if (l != null) for (ActivityManager.RunningAppProcessInfo p : l) if (p.processName != null && p.processName.equals(c.getPackageName() + ":game")) return true;
+    /** 3DECKER-NX: a game of the player's runs: this start does not open, and nothing is ended */
+    private boolean busy() {
+        Log.w(TAG, "capture: a game of the player's is running: not opened");
+        notOpened = true;
         return false;
     }
 
-    /** Ends the ":game" process (the game and its activity: GameActivity runs in it), as the system does when a game is swiped away */
+    /** 3DECKER-NX: the ":game" process that this start made (ShaderCapture.ours), 0 for none */
+    private int mine() { return ShaderCapture.ours(ShaderCapture.read(ShaderCapture.mark(c)), token, games()); }
+
+    private boolean gameAlive() { return !games().isEmpty(); }
+
+    /** 3DECKER-NX: the ":game" processes that run, each with when it started */
+    private java.util.Map<Integer, String> games() {
+        java.util.Map<Integer, String> out = new java.util.HashMap<>();
+        ActivityManager am = c.getSystemService(ActivityManager.class);
+        List<ActivityManager.RunningAppProcessInfo> l = am == null ? null : am.getRunningAppProcesses();
+        if (l != null) for (ActivityManager.RunningAppProcessInfo p : l) if (p.processName != null && p.processName.equals(c.getPackageName() + ":game")) out.put(p.pid, ShaderCapture.startOf(p.pid));
+        return out;
+    }
+
+    /** Ends the ":game" process of this start (the game and its activity: GameActivity runs in it), as the system does when a game is swiped away. 3DECKER-NX: only that
+     *  one, by its own identity; a start that is still on its way finds that nobody waits, and ends itself */
     private void endGame() {
+        ShaderCapture.wanted(c).delete();
+        int pid = mine();
+        if (pid == 0) return;
         // The run's exit record (ExitWatch: <files>/last-exit.txt, "state=running" while the game runs) gets the player's own "stopped" line first, so the launcher
         // does not tell the player that the game ended unexpectedly: this end is the build's
         File rec = new File(c.getFilesDir(), "last-exit.txt");
         if (rec.isFile()) {
             try { Files.write(rec.toPath(), "state=stopped\n".getBytes(StandardCharsets.UTF_8), java.nio.file.StandardOpenOption.APPEND); } catch (IOException e) { Log.w(TAG, "capture: exit record " + e); }
         }
-        ActivityManager am = c.getSystemService(ActivityManager.class);
-        List<ActivityManager.RunningAppProcessInfo> l = am == null ? null : am.getRunningAppProcesses();
-        if (l != null) for (ActivityManager.RunningAppProcessInfo p : l) if (p.processName != null && p.processName.equals(c.getPackageName() + ":game")) android.os.Process.killProcess(p.pid);
+        if (mine() == pid) android.os.Process.killProcess(pid);
         SystemClock.sleep(1500);
     }
 
