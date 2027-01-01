@@ -6052,9 +6052,9 @@
     "todas"
    ],
    "text": {
-    "es": "La copia de tus partidas que la app hace antes de actualizarse lleva ahora también las tarjetas y los récords de los juegos de Triforce (Mario Kart Arcade GP, F-Zero AX). Empieza con la actualización que instales desde esta versión. Las copias anteriores siguen igual. No lo hemos probado en un teléfono.",
-    "pt": "A cópia dos seus jogos salvos que o app faz antes de atualizar agora também leva os cartões e os recordes dos jogos de Triforce (Mario Kart Arcade GP, F-Zero AX). Começa com a atualização que você instalar a partir desta versão. As cópias anteriores continuam iguais. Ainda não testamos em um celular.",
-    "en": "The copy of your saves that the app makes before it updates now also has the cards and records of Triforce games (Mario Kart Arcade GP, F-Zero AX). It starts with the update you install from this version. Earlier copies stay as they are. Not tested on a phone yet."
+    "es": "La copia de tus partidas que la app hace antes de actualizarse lleva ahora también las tarjetas y los récords de los juegos de Triforce (Mario Kart Arcade GP, F-Zero AX), los Miis y los datos compartidos de Wii, y las partidas de Game Boy Advance conectadas a un juego de GameCube. La tarjeta SD de Wii no va, porque ocupa 128 MB o más. Empieza con la actualización que instales desde esta versión. Las copias anteriores siguen igual. No lo hemos probado en un teléfono.",
+    "pt": "A cópia dos seus jogos salvos que o app faz antes de atualizar agora também leva os cartões e os recordes dos jogos de Triforce (Mario Kart Arcade GP, F-Zero AX), os Miis e os dados compartilhados do Wii, e os jogos salvos de Game Boy Advance conectados a um jogo de GameCube. O cartão SD do Wii não vai, porque ocupa 128 MB ou mais. Começa com a atualização que você instalar a partir desta versão. As cópias anteriores continuam iguais. Ainda não testamos em um celular.",
+    "en": "The copy of your saves that the app makes before it updates now also has the cards and records of Triforce games (Mario Kart Arcade GP, F-Zero AX), the Miis and shared data of the Wii, and the saves of Game Boy Advance games linked to a GameCube game. The Wii's SD card is left out, as it takes 128 MB or more. It starts with the update you install from this version. Earlier copies stay as they are. Not tested on a phone yet."
    },
    "area": "app"
   },

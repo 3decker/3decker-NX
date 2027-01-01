@@ -20,7 +20,7 @@ The rows of **Settings** that are about the app itself, your saves and getting h
 - **Saves of every game**: where the saves are, and three rows:
   - **Export all saves**: one `.zip` with every game's save, in a place you pick.
   - **Import from another emulator**: pick another Switch 1 emulator's save folder (`nand › user › save`), and the app finds your games' saves.
-  - **Backups before updates**: your saves are copied before each in-app update; this row lists those copies.
+  - **Backups before updates**: your saves are copied before each in-app update; this row lists those copies. For GameCube and Wii they hold the memory cards, the Wii games' saves, the Miis and the saves of linked Game Boy Advance games, but not the Wii's SD card (`WiiSD.raw`): it takes 128 MB or more. If you keep something on it, copy that file yourself.
 
 ## Help
 

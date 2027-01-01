@@ -59,6 +59,8 @@ public final class UpdateSavesUi {
         l.add(new UpdateSaves.Source("dolphin/GC/", new File(root, "dolphin/GC")));
         UpdateSaves.triforce(l, new File(root, "dolphin/Triforce"));
         l.add(new UpdateSaves.Source("dolphin/Wii/title/", new File(root, "dolphin/Wii/title")));
+        l.add(new UpdateSaves.Source("dolphin/Wii/shared2/", new File(root, "dolphin/Wii/shared2")));   // the Miis and what Wii games share. Load/WiiSD.raw (the Wii's SD card) stays out: 128 MB or more
+        l.add(new UpdateSaves.Source("dolphin/GBA/Saves/", new File(root, "dolphin/GBA/Saves")));   // Game Boy Advance games linked to a GameCube one
         l.add(new UpdateSaves.Source("dolphin/StateSaves/", new File(root, "dolphin/StateSaves")));
         l.add(new UpdateSaves.Source("cemu/mlc01/usr/save/", new File(root, "cemu/mlc01/usr/save")));
         for (File d : new File[] {Gba.dir(c), Nds.dir(c), N64.dir(c), Nes.dir(c), Snes.dir(c), Sega.dir(c), Ps1.dir(c), Dc.dir(c)}) {   // Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega, PlayStation, Dreamcast (its memory cards): battery saves (with their backups) and save states
