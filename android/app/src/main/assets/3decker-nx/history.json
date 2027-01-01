@@ -1,8 +1,12 @@
 {
  "versions": [
   {
-   "version": "2.1.5",
+   "version": "2.1.6",
    "date": "-"
+  },
+  {
+   "version": "2.1.5",
+   "date": "2027-01-01"
   },
   {
    "version": "2.1.4",
@@ -5433,9 +5437,66 @@
  },
  "entries": [
   {
+   "id": "2.1.6-rune-factory-4-opengl",
+   "version": "2.1.6",
+   "date": "-",
+   "games": [
+    "010051D00E3A4000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Se cerraba al arrancar porque pedía OpenGL y la app no se lo daba a los juegos de 32 bits. Ahora se lo da. No hace falta prepararlo otra vez. Falta que alguien confirme en un teléfono hasta dónde llega.",
+    "pt": "Fechava ao abrir porque pedia OpenGL e o app não o oferecia aos jogos de 32 bits. Agora oferece. Não é preciso preparar o jogo outra vez. Falta alguém confirmar em um celular até onde ele chega.",
+    "en": "It closed at the start because it asked for OpenGL, which the app did not give to 32-bit games. Now it does. There is no need to prepare it again. Someone still has to confirm on a phone how far it gets."
+   },
+   "area": "crash"
+  },
+  {
+   "id": "2.1.6-doom-eternal-rayas",
+   "version": "2.1.6",
+   "date": "-",
+   "games": [
+    "0100B1A00D8CE000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En el Adreno 840 con Turnip salían rayas verticales finas. Una opción del juego las quita, y en ese teléfono viene encendida. Gasta algo más de memoria. Falta que alguien lo confirme en un teléfono.",
+    "pt": "No Adreno 840 com Turnip apareciam linhas verticais finas. Uma opção do jogo as remove, e nesse celular ela já vem ligada. Usa um pouco mais de memória. Falta alguém confirmar em um celular.",
+    "en": "Thin vertical lines showed on the Adreno 840 with Turnip. A game option removes them, and it is on by default on that phone. It uses a little more memory. Someone still has to confirm it on a phone."
+   },
+   "area": "gráficos"
+  },
+  {
+   "id": "2.1.6-aot2-preparar-sin-fin",
+   "version": "2.1.6",
+   "date": "-",
+   "games": [
+    "0100F6C00641C000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La preparación se paraba siempre al final con «30 shaders» que faltaban, aunque se reintentara. Ahora termina, queda listo para jugar y dice cuántos faltan. Además guarda todos los shaders que el juego hace al arrancar, no solo siete: puede que eso quite la pantalla negra, pero falta que alguien lo confirme en un teléfono. La app te ofrece actualizarlo una vez; no es obligatorio.",
+    "pt": "A preparação sempre parava no final com «30 shaders» faltando, mesmo tentando de novo. Agora ela termina, o jogo fica pronto para jogar e o app diz quantos faltam. Além disso, guarda todos os shaders que o jogo faz ao iniciar, não só sete: isso pode tirar a tela preta, mas falta alguém confirmar em um celular. O app oferece atualizá-lo uma vez; não é obrigatório.",
+    "en": "The preparation always stopped at the end with \"30 shaders\" still missing, even after a Retry. Now it finishes, the game is ready to play, and the app says how many are missing. It also keeps every shader the game makes when it starts, not only seven: that may end the black screen, but someone still has to confirm it on a phone. The app offers the update once; you do not have to take it."
+   },
+   "area": "preparar"
+  },
+  {
    "id": "2.1.5-wiiu-codigo-cambiado",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -5452,7 +5513,7 @@
   {
    "id": "2.1.5-version-0100d0b01c4f4002",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100D0B01C4F4002"
    ],
@@ -5470,7 +5531,7 @@
   {
    "id": "2.1.5-version-0100b4001f81c000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100B4001F81C000"
    ],
@@ -5488,7 +5549,7 @@
   {
    "id": "2.1.5-version-0100a83022a22000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100A83022A22000"
    ],
@@ -5506,7 +5567,7 @@
   {
    "id": "2.1.5-version-01009d60076f6000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "01009D60076F6000"
    ],
@@ -5524,7 +5585,7 @@
   {
    "id": "2.1.5-turnip-objetos-en-su-sitio",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "*switch2"
    ],
@@ -5543,7 +5604,7 @@
   {
    "id": "2.1.5-tabla-texturas-sin-huecos-switch2",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "*switch2"
    ],
@@ -5562,7 +5623,7 @@
   {
    "id": "2.1.5-stellar-blade-sombreadores",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0400341027E14000"
    ],
@@ -5580,7 +5641,7 @@
   {
    "id": "2.1.5-skyrim-manos-y-armas",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "01000A10041EA000"
    ],
@@ -5598,7 +5659,7 @@
   {
    "id": "2.1.5-segundo-color-de-mezcla",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100C56010FD8000",
     "010054E01D878000"
@@ -5621,28 +5682,9 @@
    ]
   },
   {
-   "id": "2.1.5-rune-factory-4-opengl",
-   "version": "2.1.5",
-   "date": "-",
-   "games": [
-    "010051D00E3A4000"
-   ],
-   "kind": "arreglo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Se cerraba al arrancar porque pedía OpenGL y la app no se lo daba a los juegos de 32 bits. Ahora se lo da. No hace falta prepararlo otra vez. Falta que alguien confirme en un teléfono hasta dónde llega.",
-    "pt": "Fechava ao abrir porque pedia OpenGL e o app não o oferecia aos jogos de 32 bits. Agora oferece. Não é preciso preparar o jogo outra vez. Falta alguém confirmar em um celular até onde ele chega.",
-    "en": "It closed at the start because it asked for OpenGL, which the app did not give to 32-bit games. Now it does. There is no need to prepare it again. Someone still has to confirm on a phone how far it gets."
-   },
-   "area": "crash"
-  },
-  {
    "id": "2.1.5-reportes-ultimas-lecturas",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -5659,7 +5701,7 @@
   {
    "id": "2.1.5-reportes-partes-que-faltan",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -5682,7 +5724,7 @@
   {
    "id": "2.1.5-reportes-lista-vacia",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100DD301A686000"
    ],
@@ -5706,7 +5748,7 @@
   {
    "id": "2.1.5-portal-2-cubos-y-botones",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100ABD01785C000"
    ],
@@ -5728,7 +5770,7 @@
   {
    "id": "2.1.5-perfil-wreckfest-japanese-release-0100908017cc8000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100908017CC8000"
    ],
@@ -5746,7 +5788,7 @@
   {
    "id": "2.1.5-perfil-wolfenstein-youngblood-japanese-release-0100d1f00eb72000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100D1F00EB72000"
    ],
@@ -5764,7 +5806,7 @@
   {
    "id": "2.1.5-perfil-valiant-hearts-the-great-war-standalone-010099700b01a000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "010099700B01A000"
    ],
@@ -5782,7 +5824,7 @@
   {
    "id": "2.1.5-perfil-until-then-japanese-release-0100fa30239fa000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100FA30239FA000"
    ],
@@ -5800,7 +5842,7 @@
   {
    "id": "2.1.5-perfil-until-then",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "010019C023004000"
    ],
@@ -5821,7 +5863,7 @@
   {
    "id": "2.1.5-perfil-unavowed",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100C18014DC0000"
    ],
@@ -5839,7 +5881,7 @@
   {
    "id": "2.1.5-perfil-transistor",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100BE500BEA2000"
    ],
@@ -5857,7 +5899,7 @@
   {
    "id": "2.1.5-perfil-timespinner",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100DD300CF3A000"
    ],
@@ -5878,7 +5920,7 @@
   {
    "id": "2.1.5-perfil-the-talos-principle",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "010092A00D43C000"
    ],
@@ -5896,7 +5938,7 @@
   {
    "id": "2.1.5-perfil-the-legend-of-heroes-trails-to-azure",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100FBE015910000"
    ],
@@ -5917,7 +5959,7 @@
   {
    "id": "2.1.5-perfil-the-legend-of-heroes-trails-from-zero",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "01001920156C2000"
    ],
@@ -5935,7 +5977,7 @@
   {
    "id": "2.1.5-perfil-the-hundred-line-last-defense-academy-japanese-release-010079c01cfa6000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "010079C01CFA6000"
    ],
@@ -5953,7 +5995,7 @@
   {
    "id": "2.1.5-perfil-the-hundred-line-last-defense-academy-asian-release-0100d9d021782000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100D9D021782000"
    ],
@@ -5971,7 +6013,7 @@
   {
    "id": "2.1.5-perfil-the-hundred-line-last-defense-academy-another-edition-0100748021808000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100748021808000"
    ],
@@ -5989,7 +6031,7 @@
   {
    "id": "2.1.5-perfil-the-elder-scrolls-v-skyrim-japanese-release-010028d005a3c000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "010028D005A3C000"
    ],
@@ -6007,7 +6049,7 @@
   {
    "id": "2.1.5-perfil-sword-art-online-fractured-daydream-japanese-release-010009d018a06000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "010009D018A06000"
    ],
@@ -6028,7 +6070,7 @@
   {
    "id": "2.1.5-perfil-super-robot-wars-x-premium-anime-song-sound-edition-japanese-release-0100edf00e306000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100EDF00E306000"
    ],
@@ -6046,7 +6088,7 @@
   {
    "id": "2.1.5-perfil-super-robot-wars-v-premium-anime-song-sound-edition-japanese-release-0100a3a00e302000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100A3A00E302000"
    ],
@@ -6064,7 +6106,7 @@
   {
    "id": "2.1.5-perfil-super-robot-wars-t-premium-anime-song-sound-edition-japanese-release-01002c300cc5e000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "01002C300CC5E000"
    ],
@@ -6082,7 +6124,7 @@
   {
    "id": "2.1.5-perfil-super-robot-wars-t-japanese-release-0100dc400cc5c000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100DC400CC5C000"
    ],
@@ -6100,7 +6142,7 @@
   {
    "id": "2.1.5-perfil-summer-pockets-reflection-blue",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100273013ECA000"
    ],
@@ -6118,7 +6160,7 @@
   {
    "id": "2.1.5-perfil-streets-of-rage-4-another-edition-0100ac0012068000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100AC0012068000"
    ],
@@ -6136,7 +6178,7 @@
   {
    "id": "2.1.5-perfil-stella-of-the-end",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "01007200201C8000"
    ],
@@ -6154,7 +6196,7 @@
   {
    "id": "2.1.5-perfil-splatoon-2-japanese-release-01003c700009c000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "01003C700009C000"
    ],
@@ -6172,7 +6214,7 @@
   {
    "id": "2.1.5-perfil-space-marshals-3",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100FC10159EC000"
    ],
@@ -6190,7 +6232,7 @@
   {
    "id": "2.1.5-perfil-snowrunner-japanese-release-01003310159f8000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "01003310159F8000"
    ],
@@ -6208,7 +6250,7 @@
   {
    "id": "2.1.5-perfil-sniper-elite-4-asian-release-0100c11012c68000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100C11012C68000"
    ],
@@ -6229,7 +6271,7 @@
   {
    "id": "2.1.5-perfil-shantae-riskys-revenge-directors-cut",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100ADA012370000"
    ],
@@ -6247,7 +6289,7 @@
   {
    "id": "2.1.5-perfil-sam-max-beyond-time-and-space",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100855015500000"
    ],
@@ -6265,7 +6307,7 @@
   {
    "id": "2.1.5-perfil-sakuna-of-rice-and-ruin-korean-release-0100d82012300000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100D82012300000"
    ],
@@ -6283,7 +6325,7 @@
   {
    "id": "2.1.5-perfil-sakuna-of-rice-and-ruin-european-release-0100b1500ef32000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100B1500EF32000"
    ],
@@ -6301,7 +6343,7 @@
   {
    "id": "2.1.5-perfil-sakuna-of-rice-and-ruin-asian-release-0100008011882000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100008011882000"
    ],
@@ -6319,7 +6361,7 @@
   {
    "id": "2.1.5-perfil-rune-factory-guardians-of-azuma-japanese-release-0100cfb01cdce000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100CFB01CDCE000"
    ],
@@ -6337,7 +6379,7 @@
   {
    "id": "2.1.5-perfil-rune-factory-guardians-of-azuma-another-edition-010022a02008c000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "010022A02008C000"
    ],
@@ -6355,7 +6397,7 @@
   {
    "id": "2.1.5-perfil-romance-of-the-three-kingdoms-8-remake-asia",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "010019D01D736000"
    ],
@@ -6376,7 +6418,7 @@
   {
    "id": "2.1.5-perfil-return-to-monkey-island",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "010021101831E000"
    ],
@@ -6394,7 +6436,7 @@
   {
    "id": "2.1.5-perfil-remothered-broken-porcelain-japanese-release-01000df01234a000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "01000DF01234A000"
    ],
@@ -6412,7 +6454,7 @@
   {
    "id": "2.1.5-perfil-remothered-broken-porcelain-asian-release-01000e10133b2000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "01000E10133B2000"
    ],
@@ -6430,7 +6472,7 @@
   {
    "id": "2.1.5-perfil-re-zero-starting-life-in-another-world-the-prophecy-of-the-throne",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "01000B20117B8000"
    ],
@@ -6448,7 +6490,7 @@
   {
    "id": "2.1.5-perfil-pummel-party",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "01007BA01B9B2000"
    ],
@@ -6466,7 +6508,7 @@
   {
    "id": "2.1.5-perfil-pok-mon-leafgreen-version",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "010034D02340E000"
    ],
@@ -6484,7 +6526,7 @@
   {
    "id": "2.1.5-perfil-pok-mon-firered-version",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100554023408000"
    ],
@@ -6505,7 +6547,7 @@
   {
    "id": "2.1.5-perfil-piczle-cross-adventure-japanese-release-01004e301138e000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "01004E301138E000"
    ],
@@ -6523,7 +6565,7 @@
   {
    "id": "2.1.5-perfil-phoenotopia-awakening-another-edition-01006eb012fec000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "01006EB012FEC000"
    ],
@@ -6541,7 +6583,7 @@
   {
    "id": "2.1.5-perfil-persona-5-royal-japanese-release-0100b880154fc000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100B880154FC000"
    ],
@@ -6562,7 +6604,7 @@
   {
    "id": "2.1.5-perfil-pac-man-world-2-re-pac-japanese-release-010065a01cfb6000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "010065A01CFB6000"
    ],
@@ -6583,7 +6625,7 @@
   {
    "id": "2.1.5-perfil-nintendo-entertainment-system-nintendo-classics",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100D870045B6000"
    ],
@@ -6604,7 +6646,7 @@
   {
    "id": "2.1.5-perfil-ninja-gaiden-3-razors-edge",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100B250133B0000"
    ],
@@ -6622,7 +6664,7 @@
   {
    "id": "2.1.5-perfil-naruto-shippuden-ultimate-ninja-storm-4-road-to-boruto-european-release-01006cf00cf60000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "01006CF00CF60000"
    ],
@@ -6644,7 +6686,7 @@
   {
    "id": "2.1.5-perfil-naruto-shippuden-ultimate-ninja-storm-4-road-to-boruto-asian-release-010020100cf62000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "010020100CF62000"
    ],
@@ -6665,7 +6707,7 @@
   {
    "id": "2.1.5-perfil-naruto-shippuden-ultimate-ninja-storm-4-road-to-boruto-american-release-010084d00cf5e000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "010084D00CF5E000"
    ],
@@ -6687,7 +6729,7 @@
   {
    "id": "2.1.5-perfil-my-time-at-sandrock-asian-release-0100f5101c890000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100F5101C890000"
    ],
@@ -6705,7 +6747,7 @@
   {
    "id": "2.1.5-perfil-metal-gear-solid-peace-walker-master-collection-version-japan",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100C6F01C4F8000"
    ],
@@ -6726,7 +6768,7 @@
   {
    "id": "2.1.5-perfil-metal-gear-solid-peace-walker-master-collection-version",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "010099801C4FA000"
    ],
@@ -6744,7 +6786,7 @@
   {
    "id": "2.1.5-perfil-metal-gear-solid-peace-walker-japan",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100C6F01C4F8001"
    ],
@@ -6762,7 +6804,7 @@
   {
    "id": "2.1.5-perfil-metal-gear-solid-peace-walker",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "010099801C4FA001"
    ],
@@ -6780,7 +6822,7 @@
   {
    "id": "2.1.5-perfil-metal-gear-solid-4-guns-of-the-patriots-mgs1-flashback",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100D0B01C4F4003"
    ],
@@ -6798,7 +6840,7 @@
   {
    "id": "2.1.5-perfil-lunar-silver-star-story-complete-remastered-collection",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100DCD01E9EE001"
    ],
@@ -6816,7 +6858,7 @@
   {
    "id": "2.1.5-perfil-lunar-remastered-collection",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100DCD01E9EE000"
    ],
@@ -6837,7 +6879,7 @@
   {
    "id": "2.1.5-perfil-lunar-2-eternal-blue-complete-remastered-collection",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100DCD01E9EE002"
    ],
@@ -6855,7 +6897,7 @@
   {
    "id": "2.1.5-perfil-life-is-strange-double-exposure-asian-release-0100df301fa3c000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100DF301FA3C000"
    ],
@@ -6873,7 +6915,7 @@
   {
    "id": "2.1.5-perfil-kao-the-kangaroo-japanese-release-010077c01769c000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "010077C01769C000"
    ],
@@ -6891,7 +6933,7 @@
   {
    "id": "2.1.5-perfil-kami-hd-japanese-release-0100f10009870000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100F10009870000"
    ],
@@ -6909,7 +6951,7 @@
   {
    "id": "2.1.5-perfil-jojos-bizarre-adventure-all-star-battle-r-japanese-release-01008120128c2000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "01008120128C2000"
    ],
@@ -6927,7 +6969,7 @@
   {
    "id": "2.1.5-perfil-jojos-bizarre-adventure-all-star-battle-r-asian-release-010098a0128c6000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "010098A0128C6000"
    ],
@@ -6945,7 +6987,7 @@
   {
    "id": "2.1.5-perfil-immortals-fenyx-rising-asian-release-01006e60131b6000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "01006E60131B6000"
    ],
@@ -6963,7 +7005,7 @@
   {
    "id": "2.1.5-perfil-hatsune-miku-project-diva-mega39s-korean-release-0100be300ff62000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100BE300FF62000"
    ],
@@ -6981,7 +7023,7 @@
   {
    "id": "2.1.5-perfil-hatsune-miku-project-diva-mega39s-japanese-and-asian-release-0100f3100da46000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100F3100DA46000"
    ],
@@ -6999,7 +7041,7 @@
   {
    "id": "2.1.5-perfil-graveyard-keeper-another-edition-010033900f308000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "010033900F308000"
    ],
@@ -7017,7 +7059,7 @@
   {
    "id": "2.1.5-perfil-fate-samurai-remnant-japanese-release-01000da017cf0000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "01000DA017CF0000"
    ],
@@ -7035,7 +7077,7 @@
   {
    "id": "2.1.5-perfil-fate-samurai-remnant-asian-release-0100b0701aa78000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100B0701AA78000"
    ],
@@ -7053,7 +7095,7 @@
   {
    "id": "2.1.5-perfil-eastward",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "010071B00F63A000"
    ],
@@ -7074,7 +7116,7 @@
   {
    "id": "2.1.5-perfil-double-dragon-gaiden-rise-of-the-dragons-asian-release-010010401bc1a000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "010010401BC1A000"
    ],
@@ -7092,7 +7134,7 @@
   {
    "id": "2.1.5-perfil-diablo-iii-eternal-collection-japanese-release-010032f00c04a000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "010032F00C04A000"
    ],
@@ -7110,7 +7152,7 @@
   {
    "id": "2.1.5-perfil-depixtion-another-edition-0100ff1011870000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100FF1011870000"
    ],
@@ -7128,7 +7170,7 @@
   {
    "id": "2.1.5-perfil-demon-slayer-kimetsu-no-yaiba-the-hinokami-chronicles-korean-release-01004b2016e7c000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "01004B2016E7C000"
    ],
@@ -7146,7 +7188,7 @@
   {
    "id": "2.1.5-perfil-demon-slayer-kimetsu-no-yaiba-the-hinokami-chronicles-japanese-release-0100285016010000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100285016010000"
    ],
@@ -7164,7 +7206,7 @@
   {
    "id": "2.1.5-perfil-demon-slayer-kimetsu-no-yaiba-the-hinokami-chronicles-2-korean-release-01001080208aa000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "01001080208AA000"
    ],
@@ -7185,7 +7227,7 @@
   {
    "id": "2.1.5-perfil-danganronpa-v3-killing-harmony-anniversary-edition-chinese-release-01000f5014620000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "01000F5014620000"
    ],
@@ -7203,7 +7245,7 @@
   {
    "id": "2.1.5-perfil-daemon-x-machina-japanese-and-asian-release-0100cb8005b26000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100CB8005B26000"
    ],
@@ -7221,7 +7263,7 @@
   {
    "id": "2.1.5-perfil-crypt-of-the-necrodancer-japanese-release-01000e10094d0000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "01000E10094D0000"
    ],
@@ -7239,7 +7281,7 @@
   {
    "id": "2.1.5-perfil-crypt-of-the-necrodancer",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100CEA007D08000"
    ],
@@ -7260,7 +7302,7 @@
   {
    "id": "2.1.5-perfil-crymachina-nis-america-release-010055b01aa08000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "010055B01AA08000"
    ],
@@ -7281,7 +7323,7 @@
   {
    "id": "2.1.5-perfil-child-of-light-ultimate-edition-standalone-01007d000ad8a000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "01007D000AD8A000"
    ],
@@ -7302,7 +7344,7 @@
   {
    "id": "2.1.5-perfil-cars-3-driven-to-win-another-edition-0100744001588000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100744001588000"
    ],
@@ -7323,7 +7365,7 @@
   {
    "id": "2.1.5-perfil-biped-chinese-release-0100aba011fc0000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100ABA011FC0000"
    ],
@@ -7341,7 +7383,7 @@
   {
    "id": "2.1.5-perfil-alba-japanese-release-0100a7a01538c000",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100A7A01538C000"
    ],
@@ -7359,7 +7401,7 @@
   {
    "id": "2.1.5-partida-sin-permiso-de-escritura",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "*switch1",
     "*switch2"
@@ -7382,7 +7424,7 @@
   {
    "id": "2.1.5-paquetes-de-texturas",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -7399,7 +7441,7 @@
   {
    "id": "2.1.5-mortal-kombat-1-cargar-escenario",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "01006560184E6000"
    ],
@@ -7423,7 +7465,7 @@
   {
    "id": "2.1.5-memoria-justa-adreno",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "*switch1"
    ],
@@ -7441,7 +7483,7 @@
   {
    "id": "2.1.5-memoria-de-objetos-vulkan-switch2",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "*switch2"
    ],
@@ -7460,7 +7502,7 @@
   {
    "id": "2.1.5-mejorar-graficos",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -7477,7 +7519,7 @@
   {
    "id": "2.1.5-mali-menos-trabajo-del-procesador",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "*switch1"
    ],
@@ -7495,7 +7537,7 @@
   {
    "id": "2.1.5-lista-de-mods-con-fotos",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -7512,7 +7554,7 @@
   {
    "id": "2.1.5-juego-preparado-falta-en-todas-las-consolas",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -7529,7 +7571,7 @@
   {
    "id": "2.1.5-joy-con-de-lado",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "010036B0034E4000"
    ],
@@ -7547,7 +7589,7 @@
   {
    "id": "2.1.5-hilos-en-segundo-plano",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "*switch1"
    ],
@@ -7565,7 +7607,7 @@
   {
    "id": "2.1.5-guardado-mas-rapido-switch-2",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "*switch2"
    ],
@@ -7583,7 +7625,7 @@
   {
    "id": "2.1.5-gamecube-wii-numero-invalido",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -7600,7 +7642,7 @@
   {
    "id": "2.1.5-fm24-se-cerraba-al-abrir",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "01008B101B87A000"
    ],
@@ -7622,7 +7664,7 @@
   {
    "id": "2.1.5-fc-26-switch-2-preparar",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0400C460219B2000"
    ],
@@ -7644,7 +7686,7 @@
   {
    "id": "2.1.5-espera-terminada-no-abre-switch2",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "*switch2"
    ],
@@ -7663,7 +7705,7 @@
   {
    "id": "2.1.5-escarlata-purpura-pelo-blanco",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100A3D008C5C000",
     "01008F6008C5E000"
@@ -7682,7 +7724,7 @@
   {
    "id": "2.1.5-dreamcast-sonido-calculos",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -7699,7 +7741,7 @@
   {
    "id": "2.1.5-dreamcast-imagen-movida",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -7716,7 +7758,7 @@
   {
    "id": "2.1.5-doom-eternal-verde",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100B1A00D8CE000"
    ],
@@ -7733,28 +7775,9 @@
    "area": "gráficos"
   },
   {
-   "id": "2.1.5-doom-eternal-rayas",
-   "version": "2.1.5",
-   "date": "-",
-   "games": [
-    "0100B1A00D8CE000"
-   ],
-   "kind": "gráficos",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "En el Adreno 840 con Turnip salían rayas verticales finas. Una opción del juego las quita, y en ese teléfono viene encendida. Gasta algo más de memoria. Falta que alguien lo confirme en un teléfono.",
-    "pt": "No Adreno 840 com Turnip apareciam linhas verticais finas. Uma opção do jogo as remove, e nesse celular ela já vem ligada. Usa um pouco mais de memória. Falta alguém confirmar em um celular.",
-    "en": "Thin vertical lines showed on the Adreno 840 with Turnip. A game option removes them, and it is on by default on that phone. It uses a little more memory. Someone still has to confirm it on a phone."
-   },
-   "area": "gráficos"
-  },
-  {
    "id": "2.1.5-cuadros-indirectos-leidos-por-la-gpu",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100EAE003A5A000",
     "0100F15003E64000",
@@ -7783,7 +7806,7 @@
   {
    "id": "2.1.5-crysis-imagen-congelada",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100CD3010AE2000",
     "0100E66010ADE000",
@@ -7822,7 +7845,7 @@
   {
    "id": "2.1.5-copias-imposibles-switch2",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "*switch2"
    ],
@@ -7841,7 +7864,7 @@
   {
    "id": "2.1.5-copias-de-partidas-completas",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "*switch1",
     "*switch2"
@@ -7860,7 +7883,7 @@
   {
    "id": "2.1.5-bloque-entero-deja-sitio-switch2",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "*switch2"
    ],
@@ -7879,7 +7902,7 @@
   {
    "id": "2.1.5-aviso-tapaba-jugar",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -7896,7 +7919,7 @@
   {
    "id": "2.1.5-aviso-culpaba-al-driver",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -7916,7 +7939,7 @@
   {
    "id": "2.1.5-assassins-creed-ezio-escena-negra",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "0100670014482000",
     "0100670014482001",
@@ -7945,7 +7968,7 @@
   {
    "id": "2.1.5-app-descarga-menor-pares",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [],
    "kind": "rendimiento",
    "status": "en prueba",
@@ -7960,28 +7983,9 @@
    "area": "app"
   },
   {
-   "id": "2.1.5-aot2-preparar-sin-fin",
-   "version": "2.1.5",
-   "date": "-",
-   "games": [
-    "0100F6C00641C000"
-   ],
-   "kind": "arreglo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "La preparación se paraba siempre al final con «30 shaders» que faltaban, aunque se reintentara. Ahora termina, queda listo para jugar y dice cuántos faltan. Además guarda todos los shaders que el juego hace al arrancar, no solo siete: puede que eso quite la pantalla negra, pero falta que alguien lo confirme en un teléfono. La app te ofrece actualizarlo una vez; no es obligatorio.",
-    "pt": "A preparação sempre parava no final com «30 shaders» faltando, mesmo tentando de novo. Agora ela termina, o jogo fica pronto para jogar e o app diz quantos faltam. Além disso, guarda todos os shaders que o jogo faz ao iniciar, não só sete: isso pode tirar a tela preta, mas falta alguém confirmar em um celular. O app oferece atualizá-lo uma vez; não é obrigatório.",
-    "en": "The preparation always stopped at the end with \"30 shaders\" still missing, even after a Retry. Now it finishes, the game is ready to play, and the app says how many are missing. It also keeps every shader the game makes when it starts, not only seven: that may end the black screen, but someone still has to confirm it on a phone. The app offers the update once; you do not have to take it."
-   },
-   "area": "preparar"
-  },
-  {
    "id": "2.1.5-ajustes-fuera-de-mas",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -7998,7 +8002,7 @@
   {
    "id": "2.1.5-age-of-calamity-carga-sin-fin",
    "version": "2.1.5",
-   "date": "-",
+   "date": "2027-01-01",
    "games": [
     "01002B00111A2000"
    ],
