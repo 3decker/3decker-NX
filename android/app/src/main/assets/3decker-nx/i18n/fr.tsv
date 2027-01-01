@@ -6419,7 +6419,7 @@ A folder with your .nup: tap + and choose the game's .nup inside it. A .nup is r
 Updates and DLC in a .nup of their own: keep them in the same folder as the game's .nup and allow All files access, and the app uses them. If you add one later, prepare the game again. If you choose an update as NSP, the app asks for the base game.	Mises à jour et DLC dans leur propre .nup : laissez-les dans le même dossier que le .nup du jeu et autorisez l'accès à tous les fichiers, et l'app les utilise. Si vous en ajoutez plus tard, préparez à nouveau le jeu. Si vous choisissez une mise à jour en NSP, l'app demande le jeu de base.
 Updates and DLC: they can be inside the game's .nup, or in a .nup of their own in the same folder; then allow All files access, and the app joins them. If you add one later, prepare the game again. If you have them as NSP, use the base NSP or XCI together with the update's NSP (and its DLC): the app makes a new .nup with all of them in it.	Mises à jour et DLC : ils peuvent être dans le .nup du jeu, ou dans leur propre .nup dans le même dossier ; autorisez alors l'accès à tous les fichiers, et l'app les réunit. Si vous en ajoutez plus tard, préparez à nouveau le jeu. Si vous les avez en NSP, utilisez le NSP ou XCI de base avec le NSP de la mise à jour (et son DLC) : l'app crée un nouveau .nup qui les contient tous.
 Wii U needs Android 11 or newer.	La Wii U nécessite Android 11 ou plus récent.
-It reads decrypted .3ds, .cci and .cxi games and .3dsx homebrew: those show in the folder's list by themselves.	Il lit les jeux déchiffrés .3ds, .cci et .cxi et les homebrews .3dsx : ceux-ci s'affichent d'eux-mêmes dans la liste du dossier.
+It reads decrypted .3ds, .cci and .cxi games and .3dsx homebrew: those show in the folder's list by themselves.	Elle lit les jeux déchiffrés .3ds, .cci et .cxi et les homebrews .3dsx : ceux-ci s'affichent d'eux-mêmes dans la liste du dossier.
 To add games tap Add games, at the bottom right: install a .cia, or choose your games folder (a .3ds, .cci or .cia there shows in the list without installing it). An encrypted .cia or .3ds (even only its manual) needs your own 3DS's keys: your aes_keys.txt in Azahar's sysdata folder. Nintendo DS games (.nds) do not run here.	Pour ajouter des jeux, touchez Ajouter des jeux, en bas à droite : installez un .cia, ou choisissez votre dossier de jeux (un .3ds, .cci ou .cia s'y affiche dans la liste sans l'installer). Un .cia ou .3ds chiffré (même seulement son manuel) nécessite les clés de votre propre 3DS : votre aes_keys.txt dans le dossier sysdata d'Azahar. Les jeux Nintendo DS (.nds) ne tournent pas ici.
 These games run in their own part of 3decker-NX, with their own screens and settings.	Ces jeux tournent dans leur propre partie de 3decker-NX, avec leurs propres écrans et réglages.
 Game name or title ID (0100…)	Nom du jeu ou ID de titre (0100…)
@@ -7136,3 +7136,63 @@ Scene fix	Correctif de la scène
 Lets the game mark which walls, floors and objects are in view, as it does on the Switch. Untested. Turn it off if the picture flickers or the game stops.	Laisse le jeu marquer les murs, sols et objets visibles, comme sur la Switch. Non testé. Désactivez-le si l’image scintille ou si le jeu s’arrête.
 Fix for the black picture	Correctif de l’image noire
 Gives the game's graphics all the data they read, so that the picture does not go black for a moment while the battery gauge stays. Untested. Turn it off if the picture looks wrong.	Donne aux graphismes du jeu toutes les données qu’ils lisent, pour que l’image ne devienne pas noire un instant alors que la jauge de batterie reste. Non testé. Désactivez-le si l’image est incorrecte.
+# 3DECKER-NX: the readiness check's details and notice, the saves folder's summaries, the storage list before it removes
+Vulkan 1.3 loader	Chargeur Vulkan 1.3
+Vulkan 1.3 GPU driver	Pilote GPU avec Vulkan 1.3
+Vulkan 1.1 loader	Chargeur Vulkan 1.1
+Vulkan 1.1 GPU driver	Pilote GPU avec Vulkan 1.1
+Android 10 or newer	Android 10 ou plus récent
+A graphics and compute queue	Une file de graphismes et de calcul
+Timeline semaphores	Sémaphores de chronologie (timeline)
+Swapchain	Chaîne d'images (swapchain)
+Memory map 2	Plan de mémoire 2
+Placed memory maps	Plans de mémoire fixes (placed memory maps)
+Texture tables (update after bind)	Tables de textures (update after bind)
+Texture tables (partially bound)	Tables de textures (partially bound)
+Texture tables (runtime arrays)	Tables de textures (runtime arrays)
+Shader draw parameters	Paramètres de dessin des shaders
+Compute shared memory	Mémoire partagée de calcul
+This device lacks it; this game needs it.	Ce téléphone ne l'a pas, et ce jeu en a besoin.
+Missing: this game runs without it, with less.	Manquant : ce jeu tourne sans, mais avec moins de choses.
+({} not reported, needs {})	({} non indiqué, il faut {})
+({}: not reported, needs {})	({} : non indiqué, il faut {})
+(memory in GiB: not reported, needs {})	(mémoire en Gio : non indiqué, il faut {})
+({} reports {}, needs {})	({} indique {}, il faut {})
+({}: reports {}, needs {})	({} : indique {}, il faut {})
+(memory in GiB: reports {}, needs {})	(mémoire en Gio : indique {}, il faut {})
+Games need it (the app itself runs on Android 12).	Les jeux en ont besoin (l'app seule fonctionne sur Android 12).
+{} runs games from Android 10.	{} fait tourner les jeux à partir d'Android 10.
+{} runs games from Vulkan 1.1.	{} fait tourner les jeux à partir de Vulkan 1.1.
+{} runs games from Vulkan 1.1 (newer features through extensions).	{} fait tourner les jeux à partir de Vulkan 1.1 (les fonctions plus récentes par des extensions).
+The graphics replay is written for Vulkan 1.3.	Les graphismes de l'app sont faits pour Vulkan 1.3.
+Everything is submitted to one such queue.	L'app envoie tout par une file de ce type.
+The game's fences are built on them.	Le jeu s'en sert pour attendre le GPU.
+Every render pass is recorded with it.	L'app dessine tout avec.
+Without it no picture reaches the screen.	Sans cela, aucune image n'arrive à l'écran.
+Placed memory maps need it.	Les placed memory maps en ont besoin.
+The game's GPU memory is mapped at the game's own addresses; without them nothing is drawn.	Le jeu a besoin de sa mémoire GPU à une place fixe ; sans cela, rien ne s'affiche.
+The game's texture pools live in them.	Les textures du jeu y sont rangées.
+Memory: {} GiB as Android reports it.	Mémoire : {} Gio selon Android.
+Missing: {}.	Il manque : {}.
+This GPU's own driver has no placed memory maps, so nothing is drawn: the screen stays black while the game runs. The custom drivers the app can install are for Adreno GPUs only.	Le pilote de ce GPU n'a pas de placed memory maps, donc rien ne s'affiche : l'écran reste noir pendant que le jeu tourne. Les pilotes personnalisés que l'app peut installer sont réservés aux GPU Adreno.
+This GPU's own driver has no placed memory maps, so nothing is drawn: the screen stays black while the game runs. The custom drivers the app can install are for Adreno GPUs only, so this phone cannot draw the game yet.	Le pilote de ce GPU n'a pas de placed memory maps, donc rien ne s'affiche : l'écran reste noir pendant que le jeu tourne. Les pilotes personnalisés que l'app peut installer sont réservés aux GPU Adreno, donc ce téléphone ne peut pas encore afficher le jeu.
+With this GPU driver ({}) nothing is drawn: the screen stays black while the game runs. Pick a custom driver that has placed memory maps in Settings › GPU driver, or in the game's page › Graphics.	Avec ce pilote GPU ({}), rien ne s'affiche : l'écran reste noir pendant que le jeu tourne. Choisissez un pilote personnalisé avec placed memory maps dans Paramètres › Pilote GPU, ou sur la page du jeu › Graphismes.
+With this GPU driver ({}) nothing is drawn: the screen stays black while the game runs. Pick System (the phone's own driver) in Settings › GPU driver, or in the game's page › Graphics.	Avec ce pilote GPU ({}), rien ne s'affiche : l'écran reste noir pendant que le jeu tourne. Choisissez Système (le pilote du téléphone) dans Paramètres › Pilote GPU, ou sur la page du jeu › Graphismes.
+The phone's own Mali driver has no placed memory maps, so nothing is drawn: the screen stays black while the game runs. Install a PanVK driver that has them (Settings › GPU driver › Add a driver) and pick it there, or in the game's page › Graphics.	Le pilote Mali du téléphone n'a pas de placed memory maps, donc rien ne s'affiche : l'écran reste noir pendant que le jeu tourne. Installez un pilote PanVK qui les a (Paramètres › Pilote GPU › Ajouter un pilote) et choisissez-le là, ou sur la page du jeu › Graphismes.
+The picked GPU driver ({}) did not load, so the phone's own Mali driver ran, and it has no placed memory maps: the screen stays black while the game runs. Try another PanVK build (Settings › GPU driver › Add a driver), there or in the game's page › Graphics.	Le pilote GPU choisi ({}) ne s'est pas chargé. Le pilote Mali du téléphone a donc été utilisé, et il n'a pas de placed memory maps : l'écran reste noir pendant que le jeu tourne. Essayez une autre version de PanVK (Paramètres › Pilote GPU › Ajouter un pilote), là ou sur la page du jeu › Graphismes.
+With this GPU driver ({}) nothing is drawn: the screen stays black while the game runs. The phone's own Mali driver has no placed memory maps either. Pick a PanVK build that has them (Settings › GPU driver › Add a driver), there or in the game's page › Graphics.	Avec ce pilote GPU ({}), rien ne s'affiche : l'écran reste noir pendant que le jeu tourne. Le pilote Mali du téléphone n'a pas non plus de placed memory maps. Choisissez une version de PanVK qui les a (Paramètres › Pilote GPU › Ajouter un pilote), là ou sur la page du jeu › Graphismes.
+The game may stop or draw wrongly. A custom GPU driver (Settings › GPU driver) may help.	Le jeu peut s'arrêter ou mal s'afficher. Un pilote GPU personnalisé (Paramètres › Pilote GPU) peut aider.
+The game may stop or draw wrongly.	Le jeu peut s'arrêter ou mal s'afficher.
+Details are also in Settings › Readiness check.	Les détails sont aussi dans Paramètres › Test de compatibilité.
+Copied: {}. The old copies stay where they were: nothing was deleted.	Copiées : {}. Les anciennes copies restent où elles étaient : rien n'a été supprimé.
+Already there, the same save: {}.	La même sauvegarde y était déjà : {}.
+A different save in each place: {}. You choose next which one plays.	Une sauvegarde différente à chaque endroit : {}. Vous choisirez ensuite laquelle utiliser.
+A game with its own save folder (its Folders) keeps that one.	Un jeu qui a son propre dossier de sauvegarde (dans ses Dossiers) garde celui-là.
+Copied: {}. The save that was there is backed up: the game's Saves tab › Restore saves lists it.	Copiées : {}. La sauvegarde qui s'y trouvait a une copie de secours : voyez l'onglet Sauvegardes du jeu › Restaurer les sauvegardes.
+Not copied: {}. The saves folder was not changed. The one played until now is still where it was, and plays.	Non copiées : {}. Le dossier des sauvegardes n'a pas été changé. La sauvegarde utilisée jusqu'ici est toujours à sa place, et c'est elle qui sera utilisée.
+{} is running, or a backup or restore of its save is: stop it first. The saves folder was not changed.	{} est en cours, ou sa sauvegarde est en cours de copie ou de restauration : arrêtez cela d'abord. Le dossier des sauvegardes n'a pas été changé.
+{}'s two saves could not be compared ({}). The saves folder was not changed.	Impossible de comparer les deux sauvegardes de {} ({}). Le dossier des sauvegardes n'a pas été changé.
+Remove {} data?	Supprimer les données de {} ?
+{} in all. This cannot be undone. Saves are never removed.	{} au total. Cette action est irréversible. Les sauvegardes ne sont jamais supprimées.
+{} in all. This cannot be undone. The game stays in your list; Play then needs Prepare again (or Import pack…). Your saves stay.	{} au total. Cette action est irréversible. Le jeu reste dans votre liste ; pour y jouer ensuite, touchez Préparer à nouveau (ou Importer un pack…). Vos sauvegardes restent.
+{} is damaged: several of the game's files are only zeros, because the copy was cut. The game may open and close later. Copy it again from the original.	{} est endommagé : plusieurs des fichiers du jeu ne contiennent que des zéros, car la copie a été coupée. Le jeu peut s'ouvrir puis se fermer plus tard. Copiez-le à nouveau depuis l'original.

@@ -7133,3 +7133,63 @@ Scene fix	إصلاح المشهد
 Lets the game mark which walls, floors and objects are in view, as it does on the Switch. Untested. Turn it off if the picture flickers or the game stops.	يتيح للعبة تحديد الجدران والأرضيات والأشياء الظاهرة، كما على Switch. لم يُختبر. أوقفه إذا ومضت الصورة أو توقفت اللعبة.
 Fix for the black picture	إصلاح الصورة السوداء
 Gives the game's graphics all the data they read, so that the picture does not go black for a moment while the battery gauge stays. Untested. Turn it off if the picture looks wrong.	يعطي رسومات اللعبة كل البيانات التي تقرؤها، كي لا تسودّ الصورة للحظة بينما يبقى مؤشر البطارية. لم يُختبر. أوقفه إذا بدت الصورة خاطئة.
+# 3DECKER-NX: the readiness check's details and notice, the saves folder's summaries, the storage list before it removes
+Vulkan 1.3 loader	محمّل Vulkan 1.3
+Vulkan 1.3 GPU driver	تعريف GPU يدعم Vulkan 1.3
+Vulkan 1.1 loader	محمّل Vulkan 1.1
+Vulkan 1.1 GPU driver	تعريف GPU يدعم Vulkan 1.1
+Android 10 or newer	Android 10 أو أحدث
+A graphics and compute queue	طابور للرسوميات والحوسبة
+Timeline semaphores	Timeline semaphores
+Swapchain	سلسلة الصور (swapchain)
+Memory map 2	خريطة الذاكرة 2
+Placed memory maps	خرائط ذاكرة موضوعة (placed)
+Texture tables (update after bind)	جداول الخامات (update after bind)
+Texture tables (partially bound)	جداول الخامات (partially bound)
+Texture tables (runtime arrays)	جداول الخامات (runtime arrays)
+Shader draw parameters	معاملات الرسم للمظللات
+Compute shared memory	ذاكرة الحوسبة المشتركة
+This device lacks it; this game needs it.	لا يتوفر في هذا الهاتف، وهذه اللعبة تحتاج إليه.
+Missing: this game runs without it, with less.	غير متوفر: تعمل هذه اللعبة بدونه، لكن بنقص.
+({} not reported, needs {})	({} لا توجد معلومة، المطلوب {})
+({}: not reported, needs {})	({}: لا توجد معلومة، المطلوب {})
+(memory in GiB: not reported, needs {})	(الذاكرة بوحدة GiB: لا توجد معلومة، المطلوب {})
+({} reports {}, needs {})	({} الحالي {}، المطلوب {})
+({}: reports {}, needs {})	({}: الحالي {}، المطلوب {})
+(memory in GiB: reports {}, needs {})	(الذاكرة بوحدة GiB: الحالي {}، المطلوب {})
+Games need it (the app itself runs on Android 12).	تحتاج إليه الألعاب (التطبيق نفسه يعمل على Android 12).
+{} runs games from Android 10.	يشغل {} الألعاب بدءًا من Android 10.
+{} runs games from Vulkan 1.1.	يشغل {} الألعاب بدءًا من Vulkan 1.1.
+{} runs games from Vulkan 1.1 (newer features through extensions).	يشغل {} الألعاب بدءًا من Vulkan 1.1 (الميزات الأحدث عبر الإضافات).
+The graphics replay is written for Vulkan 1.3.	رسوميات التطبيق مصنوعة لـ Vulkan 1.3.
+Everything is submitted to one such queue.	يرسل التطبيق كل شيء عبر طابور واحد من هذا النوع.
+The game's fences are built on them.	تستخدمها اللعبة لانتظار GPU.
+Every render pass is recorded with it.	يرسم التطبيق كل شيء به.
+Without it no picture reaches the screen.	بدونه لا تصل أي صورة إلى الشاشة.
+Placed memory maps need it.	تحتاج إليها خرائط الذاكرة الموضوعة (placed).
+The game's GPU memory is mapped at the game's own addresses; without them nothing is drawn.	تحتاج اللعبة إلى ذاكرة GPU في مكان ثابت؛ وبدونها لا يُرسم شيء.
+The game's texture pools live in them.	تُحفظ خامات اللعبة فيها.
+Memory: {} GiB as Android reports it.	الذاكرة: {} GiB بحسب Android.
+Missing: {}.	ينقص: {}.
+This GPU's own driver has no placed memory maps, so nothing is drawn: the screen stays black while the game runs. The custom drivers the app can install are for Adreno GPUs only.	لا توجد خرائط ذاكرة موضوعة (placed) في تعريف هذا الـ GPU نفسه، لذلك لا يُرسم شيء: تبقى الشاشة سوداء أثناء عمل اللعبة. التعريفات المخصصة التي يمكن للتطبيق تثبيتها لمعالجات Adreno فقط.
+This GPU's own driver has no placed memory maps, so nothing is drawn: the screen stays black while the game runs. The custom drivers the app can install are for Adreno GPUs only, so this phone cannot draw the game yet.	لا توجد خرائط ذاكرة موضوعة (placed) في تعريف هذا الـ GPU نفسه، لذلك لا يُرسم شيء: تبقى الشاشة سوداء أثناء عمل اللعبة. التعريفات المخصصة التي يمكن للتطبيق تثبيتها لمعالجات Adreno فقط، لذلك لا يستطيع هذا الهاتف عرض اللعبة بعد.
+With this GPU driver ({}) nothing is drawn: the screen stays black while the game runs. Pick a custom driver that has placed memory maps in Settings › GPU driver, or in the game's page › Graphics.	مع تعريف GPU هذا ({}) لا يُرسم شيء: تبقى الشاشة سوداء أثناء عمل اللعبة. اختر تعريفًا مخصصًا فيه خرائط ذاكرة موضوعة (placed) من الإعدادات › تعريف GPU، أو من صفحة اللعبة › الرسوميات.
+With this GPU driver ({}) nothing is drawn: the screen stays black while the game runs. Pick System (the phone's own driver) in Settings › GPU driver, or in the game's page › Graphics.	مع تعريف GPU هذا ({}) لا يُرسم شيء: تبقى الشاشة سوداء أثناء عمل اللعبة. اختر «النظام» (تعريف الهاتف نفسه) من الإعدادات › تعريف GPU، أو من صفحة اللعبة › الرسوميات.
+The phone's own Mali driver has no placed memory maps, so nothing is drawn: the screen stays black while the game runs. Install a PanVK driver that has them (Settings › GPU driver › Add a driver) and pick it there, or in the game's page › Graphics.	لا توجد خرائط ذاكرة موضوعة (placed) في تعريف Mali الخاص بالهاتف، لذلك لا يُرسم شيء: تبقى الشاشة سوداء أثناء عمل اللعبة. ثبّت تعريف PanVK يحتوي عليها (الإعدادات › تعريف GPU › إضافة تعريف) واختره من هناك، أو من صفحة اللعبة › الرسوميات.
+The picked GPU driver ({}) did not load, so the phone's own Mali driver ran, and it has no placed memory maps: the screen stays black while the game runs. Try another PanVK build (Settings › GPU driver › Add a driver), there or in the game's page › Graphics.	لم يُحمَّل تعريف GPU المختار ({})، فعمل تعريف Mali الخاص بالهاتف، وهو بلا خرائط ذاكرة موضوعة (placed): تبقى الشاشة سوداء أثناء عمل اللعبة. جرّب إصدار PanVK آخر (الإعدادات › تعريف GPU › إضافة تعريف)، من هناك أو من صفحة اللعبة › الرسوميات.
+With this GPU driver ({}) nothing is drawn: the screen stays black while the game runs. The phone's own Mali driver has no placed memory maps either. Pick a PanVK build that has them (Settings › GPU driver › Add a driver), there or in the game's page › Graphics.	مع تعريف GPU هذا ({}) لا يُرسم شيء: تبقى الشاشة سوداء أثناء عمل اللعبة. وتعريف Mali الخاص بالهاتف بلا خرائط ذاكرة موضوعة (placed) أيضًا. اختر إصدار PanVK يحتوي عليها (الإعدادات › تعريف GPU › إضافة تعريف)، من هناك أو من صفحة اللعبة › الرسوميات.
+The game may stop or draw wrongly. A custom GPU driver (Settings › GPU driver) may help.	قد تتوقف اللعبة أو تُرسم بشكل خاطئ. قد يفيد تعريف GPU مخصص (الإعدادات › تعريف GPU).
+The game may stop or draw wrongly.	قد تتوقف اللعبة أو تُرسم بشكل خاطئ.
+Details are also in Settings › Readiness check.	التفاصيل موجودة أيضًا في الإعدادات › فحص الجاهزية.
+Copied: {}. The old copies stay where they were: nothing was deleted.	نُسخ: {}. تبقى النسخ القديمة في مكانها: لم يُحذف شيء.
+Already there, the same save: {}.	الحفظ نفسه موجود هناك من قبل: {}.
+A different save in each place: {}. You choose next which one plays.	يوجد حفظ مختلف في كل مكان: {}. ستختار بعد ذلك أيهما تستخدم.
+A game with its own save folder (its Folders) keeps that one.	اللعبة التي لها مجلد حفظ خاص (في «المجلدات» الخاصة بها) تحتفظ به.
+Copied: {}. The save that was there is backed up: the game's Saves tab › Restore saves lists it.	نُسخ: {}. الحفظ الذي كان هناك له نسخة احتياطية: تجدها في تبويب «الحفظ» للعبة › استعادة الحفظ.
+Not copied: {}. The saves folder was not changed. The one played until now is still where it was, and plays.	لم يُنسخ: {}. لم يتغير مجلد الحفظ. الحفظ الذي كنت تستخدمه ما زال في مكانه ويعمل.
+{} is running, or a backup or restore of its save is: stop it first. The saves folder was not changed.	{} قيد التشغيل، أو يجري نسخ حفظها أو استعادته: أوقف ذلك أولًا. لم يتغير مجلد الحفظ.
+{}'s two saves could not be compared ({}). The saves folder was not changed.	تعذرت مقارنة حفظي {} ({}). لم يتغير مجلد الحفظ.
+Remove {} data?	إزالة بيانات {}؟
+{} in all. This cannot be undone. Saves are never removed.	المجموع {}. لا يمكن التراجع عن هذا. لا يُزال الحفظ أبدًا.
+{} in all. This cannot be undone. The game stays in your list; Play then needs Prepare again (or Import pack…). Your saves stay.	المجموع {}. لا يمكن التراجع عن هذا. تبقى اللعبة في قائمتك؛ لتلعبها بعد ذلك المس «إعادة التجهيز» (أو «استيراد حزمة…»). يبقى حفظك.
+{} is damaged: several of the game's files are only zeros, because the copy was cut. The game may open and close later. Copy it again from the original.	{} تالف: عدة ملفات من اللعبة أصفار فقط، لأن النسخ انقطع. قد تفتح اللعبة ثم تنغلق. انسخها مجددًا من الأصل.

@@ -3755,8 +3755,8 @@ Could not save: the storage is read-only. Your last save is kept.	Não foi poss�
 Nintendo DS games (.nds) do not run in this app.	Jogos de Nintendo DS (.nds) não rodam neste app.
 You can also pick an already extracted game's folder or its .nup file.	Você também pode escolher a pasta de um jogo já extraído ou o arquivo .nup dele.
 Adding a Switch game	Adicionar um jogo de Switch
-Switch 2 games run in their own part of 3decker-NX, with their own list, settings and builds.	Os jogos de Switch 2 rodam numa seção própria do 3decker-NX, com lista, configurações e compilações próprias.
-3decker-NX builds each Switch game for your phone the first time, then plays it.	O 3decker-NX compila cada jogo de Switch para o seu celular na primeira vez e depois o roda.
+Switch 2 games run in their own part of 3decker-NX, with their own list, settings and builds.	Os jogos de Switch 2 rodam numa seção própria do 3decker-NX, com lista, configurações e preparações próprias.
+3decker-NX builds each Switch game for your phone the first time, then plays it.	O 3decker-NX prepara cada jogo de Switch para o seu celular na primeira vez e depois o roda.
 A game can be an .nsp, .nsz, .xci or .xcz, a .nup, or a dump folder.	Um jogo pode ser um .nsp, .nsz, .xci ou .xcz, um .nup ou uma pasta de dump.
 A folder with your .nup: tap + and choose the option for a folder. The app adds every game in it. A .nup is read where it is, so do not move or delete it.	Uma pasta com o seu .nup: toque em + e escolha a opção de pasta. O app adiciona todos os jogos que ela tiver. Um .nup é lido onde está, então não o mova nem o apague.
 A folder with your .nup: tap + and choose the game's .nup inside it. A .nup is read where it is, so do not move or delete it.	Uma pasta com o seu .nup: toque em + e escolha dentro dela o .nup do jogo. Um .nup é lido onde está, então não o mova nem o apague.
@@ -7038,3 +7038,63 @@ Scene fix	Correção da cena
 Lets the game mark which walls, floors and objects are in view, as it does on the Switch. Untested. Turn it off if the picture flickers or the game stops.	Deixa o jogo marcar quais paredes, pisos e objetos estão à vista, como no Switch. Não testado. Desligue se a imagem piscar ou o jogo parar.
 Fix for the black picture	Correção da imagem preta
 Gives the game's graphics all the data they read, so that the picture does not go black for a moment while the battery gauge stays. Untested. Turn it off if the picture looks wrong.	Dá aos gráficos do jogo todos os dados que eles leem, para que a imagem não fique preta por um momento enquanto o indicador de bateria continua ali. Não testado. Desligue se a imagem ficar errada.
+# 3DECKER-NX: the readiness check's details and notice, the saves folder's summaries, the storage list before it removes
+Vulkan 1.3 loader	Carregador do Vulkan 1.3
+Vulkan 1.3 GPU driver	Driver de GPU com Vulkan 1.3
+Vulkan 1.1 loader	Carregador do Vulkan 1.1
+Vulkan 1.1 GPU driver	Driver de GPU com Vulkan 1.1
+Android 10 or newer	Android 10 ou mais recente
+A graphics and compute queue	Uma fila de gráficos e computação
+Timeline semaphores	Semáforos de linha do tempo
+Swapchain	Cadeia de imagens (swapchain)
+Memory map 2	Mapa de memória 2
+Placed memory maps	Mapas de memória fixos
+Texture tables (update after bind)	Tabelas de texturas (update after bind)
+Texture tables (partially bound)	Tabelas de texturas (partially bound)
+Texture tables (runtime arrays)	Tabelas de texturas (runtime arrays)
+Shader draw parameters	Parâmetros de desenho dos shaders
+Compute shared memory	Memória compartilhada de computação
+This device lacks it; this game needs it.	Este celular não tem isso, e este jogo precisa.
+Missing: this game runs without it, with less.	Faltando: este jogo roda sem isso, mas com menos.
+({} not reported, needs {})	({} sem informação, precisa de {})
+({}: not reported, needs {})	({}: sem informação, precisa de {})
+(memory in GiB: not reported, needs {})	(memória em GiB: sem informação, precisa de {})
+({} reports {}, needs {})	({} tem {}, precisa de {})
+({}: reports {}, needs {})	({}: tem {}, precisa de {})
+(memory in GiB: reports {}, needs {})	(memória em GiB: tem {}, precisa de {})
+Games need it (the app itself runs on Android 12).	Os jogos precisam disso (o app em si funciona no Android 12).
+{} runs games from Android 10.	{} roda jogos a partir do Android 10.
+{} runs games from Vulkan 1.1.	{} roda jogos a partir do Vulkan 1.1.
+{} runs games from Vulkan 1.1 (newer features through extensions).	{} roda jogos a partir do Vulkan 1.1 (os recursos mais novos, com extensões).
+The graphics replay is written for Vulkan 1.3.	Os gráficos do app são feitos para o Vulkan 1.3.
+Everything is submitted to one such queue.	O app envia tudo por uma fila assim.
+The game's fences are built on them.	O jogo usa isso para esperar a GPU.
+Every render pass is recorded with it.	O app desenha tudo com isso.
+Without it no picture reaches the screen.	Sem isso nenhuma imagem chega à tela.
+Placed memory maps need it.	Os mapas de memória fixos precisam disso.
+The game's GPU memory is mapped at the game's own addresses; without them nothing is drawn.	O jogo precisa da memória da GPU num lugar fixo; sem isso nada é desenhado.
+The game's texture pools live in them.	As texturas do jogo ficam nelas.
+Memory: {} GiB as Android reports it.	Memória: {} GiB segundo o Android.
+Missing: {}.	Faltando: {}.
+This GPU's own driver has no placed memory maps, so nothing is drawn: the screen stays black while the game runs. The custom drivers the app can install are for Adreno GPUs only.	O driver próprio desta GPU não tem mapas de memória fixos, então nada é desenhado: a tela fica preta enquanto o jogo roda. Os drivers personalizados que o app pode instalar são só para GPUs Adreno.
+This GPU's own driver has no placed memory maps, so nothing is drawn: the screen stays black while the game runs. The custom drivers the app can install are for Adreno GPUs only, so this phone cannot draw the game yet.	O driver próprio desta GPU não tem mapas de memória fixos, então nada é desenhado: a tela fica preta enquanto o jogo roda. Os drivers personalizados que o app pode instalar são só para GPUs Adreno, então este celular ainda não consegue mostrar o jogo.
+With this GPU driver ({}) nothing is drawn: the screen stays black while the game runs. Pick a custom driver that has placed memory maps in Settings › GPU driver, or in the game's page › Graphics.	Com este driver de GPU ({}) nada é desenhado: a tela fica preta enquanto o jogo roda. Escolha um driver personalizado que tenha mapas de memória fixos em Configurações › Driver de GPU, ou na página do jogo › Gráficos.
+With this GPU driver ({}) nothing is drawn: the screen stays black while the game runs. Pick System (the phone's own driver) in Settings › GPU driver, or in the game's page › Graphics.	Com este driver de GPU ({}) nada é desenhado: a tela fica preta enquanto o jogo roda. Escolha System (o driver próprio do celular) em Configurações › Driver de GPU, ou na página do jogo › Gráficos.
+The phone's own Mali driver has no placed memory maps, so nothing is drawn: the screen stays black while the game runs. Install a PanVK driver that has them (Settings › GPU driver › Add a driver) and pick it there, or in the game's page › Graphics.	O driver Mali próprio do celular não tem mapas de memória fixos, então nada é desenhado: a tela fica preta enquanto o jogo roda. Instale um driver PanVK que os tenha (Configurações › Driver de GPU › Adicionar um driver) e escolha-o ali, ou na página do jogo › Gráficos.
+The picked GPU driver ({}) did not load, so the phone's own Mali driver ran, and it has no placed memory maps: the screen stays black while the game runs. Try another PanVK build (Settings › GPU driver › Add a driver), there or in the game's page › Graphics.	O driver de GPU escolhido ({}) não carregou, então foi usado o driver Mali próprio do celular, que não tem mapas de memória fixos: a tela fica preta enquanto o jogo roda. Tente outra versão do PanVK (Configurações › Driver de GPU › Adicionar um driver), ali ou na página do jogo › Gráficos.
+With this GPU driver ({}) nothing is drawn: the screen stays black while the game runs. The phone's own Mali driver has no placed memory maps either. Pick a PanVK build that has them (Settings › GPU driver › Add a driver), there or in the game's page › Graphics.	Com este driver de GPU ({}) nada é desenhado: a tela fica preta enquanto o jogo roda. O driver Mali próprio do celular também não tem mapas de memória fixos. Escolha uma versão do PanVK que os tenha (Configurações › Driver de GPU › Adicionar um driver), ali ou na página do jogo › Gráficos.
+The game may stop or draw wrongly. A custom GPU driver (Settings › GPU driver) may help.	O jogo pode parar ou aparecer errado. Um driver de GPU personalizado (Configurações › Driver de GPU) pode ajudar.
+The game may stop or draw wrongly.	O jogo pode parar ou aparecer errado.
+Details are also in Settings › Readiness check.	Os detalhes também estão em Configurações › Verificação de compatibilidade.
+Copied: {}. The old copies stay where they were: nothing was deleted.	Copiados: {}. As cópias antigas continuam onde estavam: nada foi apagado.
+Already there, the same save: {}.	O mesmo salvamento já estava lá: {}.
+A different save in each place: {}. You choose next which one plays.	Há um salvamento diferente em cada lugar: {}. Agora você escolhe qual usar.
+A game with its own save folder (its Folders) keeps that one.	Um jogo com a própria pasta de salvamentos (nas Pastas dele) continua com ela.
+Copied: {}. The save that was there is backed up: the game's Saves tab › Restore saves lists it.	Copiados: {}. O salvamento que estava lá tem backup: veja na aba Salvamentos do jogo › Restaurar salvamentos.
+Not copied: {}. The saves folder was not changed. The one played until now is still where it was, and plays.	Não copiados: {}. A pasta de salvamentos não foi alterada. O salvamento que você usava continua onde estava e pode ser jogado.
+{} is running, or a backup or restore of its save is: stop it first. The saves folder was not changed.	{} está aberto, ou o salvamento dele está em backup ou restauração: pare isso primeiro. A pasta de salvamentos não foi alterada.
+{}'s two saves could not be compared ({}). The saves folder was not changed.	Não foi possível comparar os dois salvamentos de {} ({}). A pasta de salvamentos não foi alterada.
+Remove {} data?	Remover os dados de {}?
+{} in all. This cannot be undone. Saves are never removed.	{} no total. Isto não pode ser desfeito. Os salvamentos nunca são removidos.
+{} in all. This cannot be undone. The game stays in your list; Play then needs Prepare again (or Import pack…). Your saves stay.	{} no total. Isto não pode ser desfeito. O jogo continua na sua lista; para jogar depois, toque em Preparar de novo (ou Importar pack…). Seus salvamentos continuam.
+{} is damaged: several of the game's files are only zeros, because the copy was cut. The game may open and close later. Copy it again from the original.	{} está danificado: vários arquivos do jogo estão vazios porque a cópia foi interrompida. O jogo pode abrir e fechar depois. Copie-o de novo a partir do original.

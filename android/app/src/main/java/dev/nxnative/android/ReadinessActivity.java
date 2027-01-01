@@ -251,7 +251,7 @@ public final class ReadinessActivity extends Activity {
         LinearLayout more = new LinearLayout(this);
         more.setOrientation(LinearLayout.VERTICAL);
         more.setPaddingRelative(Ui.dp(this, 32), 0, 0, 0);
-        TextView msg = Ui.small(this, x.message);
+        TextView msg = Ui.small(this, x.shown((en, v) -> dev.peanuts.ui.Lang.format(this, en, v)));
         msg.setTextIsSelectable(false);
         more.addView(msg);
         View.OnClickListener fix = fix(x);

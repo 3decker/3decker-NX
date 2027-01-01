@@ -1161,7 +1161,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         try { Files.write(new File(getExternalFilesDir(null), "readiness-" + id + ".txt").toPath(), report.getBytes(StandardCharsets.UTF_8)); } catch (IOException ignored) { /* the screen's report leaves it out */ }
         readinessDone = true;
         List<Readiness.Check> fails = Readiness.of(l, Readiness.Status.FAIL), warns = Readiness.of(l, Readiness.Status.WARNING);
-        String gpu = "GPU: " + Readiness.gpu(f) + "\nMemory: " + f.get("ram_gib") + " GiB as Android reports it.";
+        String gpu = "GPU: " + Readiness.gpu(f) + "\n" + dev.peanuts.ui.Lang.format(this, "Memory: {} GiB as Android reports it.", f.get("ram_gib"));
         // The notice is short (what is missing, by name); Details has each item's sentence, the GPU and Copy report
         if (!fails.isEmpty()) {
             if (dev.peanuts.build.ShaderCapture.active(this)) {   // PEANUTS: report preparation failure to Build, no Play prompt. 3DECKER-NX: with what is missing
@@ -1174,14 +1174,13 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             }
             // 3DECKER-NX: Android 12 (API 31/32) with the standard APK: the app runs there, Switch games need the Legacy APK (or Mali's), whatever else is missing
             String apk = Readiness.failed(fails, "android.sdk") ? ApkFit.forOldAndroid(BuildConfig.NX_FLAVOR, Build.VERSION.SDK_INT, Readiness.maliApkFits(f)) : null;
-            if (apk != null) { apkDialog(apk, details(fails, warns, gpu), report); return; }
+            if (apk != null) { apkDialog(apk, details(this, fails, warns, gpu), report); return; }
             // 3DECKER-NX: the phone's own driver cannot draw with this APK, whatever is tried: what to do in plain words, the missing items under Details (reports 2878, 2867, 2816)
             String need = Readiness.failed(fails, "vk.api") || Readiness.failed(fails, "ext.VK_EXT_map_memory_placed") || Readiness.failed(fails, "feature.memoryMapPlaced")
                     ? ApkFit.driverNeed(BuildConfig.NX_FLAVOR, f) : null;
-            if (need != null && GpuDriver.selected(this, id) == null) { driverDialog(need, f, details(fails, warns, gpu), report); return; }
-            StringBuilder m = new StringBuilder("Missing: ");
-            for (Readiness.Check c : fails) m.append(c.title).append(", ");
-            m.setLength(m.length() - 2);
+            if (need != null && GpuDriver.selected(this, id) == null) { driverDialog(need, f, details(this, fails, warns, gpu), report); return; }
+            StringBuilder titles = new StringBuilder(), m = new StringBuilder();   // m: a full stop after the titles, then what it means
+            for (Readiness.Check c : fails) titles.append(titles.length() == 0 ? "" : dev.peanuts.ui.Rtl.on(this) ? "\u060C " : ", ").append(dev.peanuts.ui.Lang.any(this, c.title));
             // Without placed memory maps the GPU sees none of the game's memory: draws are off (vka_draw.c), so the result is certain, not "may"
             boolean placed = false;
             for (Readiness.Check c : fails) placed |= "ext.VK_KHR_map_memory2".equals(c.fact) || "ext.VK_EXT_map_memory_placed".equals(c.fact) || "feature.memoryMapPlaced".equals(c.fact);
@@ -1203,7 +1202,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
                 m.append(".\n\n").append(dev.peanuts.ui.Lang.any(this, DriverAbi.TEXT));
             else m.append(custom ? ".\n\nThe game may stop or draw wrongly. A custom GPU driver (Settings › GPU driver) may help." : ".\n\nThe game may stop or draw wrongly.");
             if (driverNotLoaded != null) m.append("\n\n").append(dev.peanuts.ui.Lang.format(this, DRIVER_NOT_LOADED, driverNotLoaded));
-            readinessDialog("Not ready for this game", m.toString(), details(fails, warns, gpu), report, placed ? "Start anyway (black screen)" : "Try anyway", true);
+            readinessDialog("Not ready for this game", dev.peanuts.ui.Lang.format(this, "Missing: {}.", titles) + dev.peanuts.ui.Lang.any(this, m.substring(1)), details(this, fails, warns, gpu), report, placed ? "Start anyway (black screen)" : "Try anyway", true);
         } else {   // warnings only ("Ready, with limits"): no notice at the start, it stopped every start; the log has the line (readinessLine) and Settings › Readiness check the details
             start();
         }
@@ -1214,11 +1213,16 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             + "Install it over this app: your games and saves stay.";
 
     /** The Details of the start-up notice: each failure and warning with its sentence, then the GPU and memory */
-    private static String details(List<Readiness.Check> fails, List<Readiness.Check> warns, String gpu) {
+    private static String details(Context a, List<Readiness.Check> fails, List<Readiness.Check> warns, String gpu) {
         StringBuilder m = new StringBuilder();
-        for (Readiness.Check c : fails) m.append("✕ ").append(c.title).append(": ").append(c.message).append("\n\n");
-        for (Readiness.Check c : warns) m.append("! ").append(c.title).append(": ").append(c.message).append("\n\n");
+        for (Readiness.Check c : fails) m.append("✕ ").append(line(a, c)).append("\n\n");
+        for (Readiness.Check c : warns) m.append("! ").append(line(a, c)).append("\n\n");
         return m.append(gpu).toString();
+    }
+
+    /** 3DECKER-NX: asked for here: all of them together pass the 600 characters Lang translates on the screen */
+    private static String line(Context a, Readiness.Check c) {
+        return dev.peanuts.ui.Lang.any(a, c.title) + ": " + c.shown((en, v) -> dev.peanuts.ui.Lang.format(a, en, v));
     }
 
     /** What the notice was about (the warnings, the GPU and driver): "Don't show again" holds until one of them changes */
@@ -1239,7 +1243,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         if (again == null) b.setMessage(msg);
         else {
             dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(this);   // Sheet scrolls it: a short screen with several warnings still reaches the box
-            box.text(msg + "\n\nDetails are also in Settings › Readiness check.");
+            box.text(msg + "\n\n" + dev.peanuts.ui.Lang.any(this, "Details are also in Settings › Readiness check."));
             again.setText("Don't show this again");
             box.group(again);
             b.setView(box);

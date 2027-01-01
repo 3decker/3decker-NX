@@ -37,16 +37,31 @@ final class Readiness {
     static final class Check {
         final String title, message, fix, fact;
         final Status status;
+        private final Object[][] parts;   // 3DECKER-NX: the message's sentences, each a template of the i18n tables and its values; null: the message is one row
 
         Check(String title, Status status, String message, String fix) { this(title, status, message, fix, null); }
 
         /** fact: the requirement's fact key (Req.fact) when the check is one, so a caller can tell what failed without matching titles */
-        Check(String title, Status status, String message, String fix, String fact) {
+        Check(String title, Status status, String message, String fix, String fact) { this(title, status, message, fix, fact, null); }
+
+        private Check(String title, Status status, String message, String fix, String fact, Object[][] parts) {
+            this.parts = parts;
             this.fact = fact;
             this.title = title;
             this.status = status;
             this.message = message;
             this.fix = fix;
+        }
+
+        /** 3DECKER-NX: the message for the screen, each sentence in the app's language (words: Lang.format with a Context); message and toString stay in English, for the report */
+        String shown(java.util.function.BiFunction<String, Object[], String> words) {
+            if (parts == null) return words.apply(message, new Object[0]);
+            StringBuilder s = new StringBuilder();
+            for (Object[] p : parts) {
+                String one = words.apply((String) p[0], java.util.Arrays.copyOfRange(p, 1, p.length));
+                if (!one.isEmpty()) s.append(s.length() == 0 ? "" : " ").append(one);
+            }
+            return s.toString();
         }
 
         @Override public String toString() { return "[" + status + "] " + title + ": " + message; }
@@ -182,10 +197,12 @@ final class Readiness {
             if (ok) out.add(new Check(r.title, Status.PASS, "Present (" + label(r.fact) + " " + have + ", needs " + r.min + ").", null));
             else {
                 if (r.required) { failed.add(r.fact); failed.add("title " + r.title); }
-                String msg = (r.required ? "This device lacks it; this game needs it. " : "Missing: this game runs without it, with less. ")
-                        + (r.why.isEmpty() ? "" : r.why.substring(0, 1).toUpperCase(Locale.ROOT) + r.why.substring(1) + ". ")
+                String lead = r.required ? "This device lacks it; this game needs it." : "Missing: this game runs without it, with less.";
+                String why = r.why.isEmpty() ? "" : r.why.substring(0, 1).toUpperCase(Locale.ROOT) + r.why.substring(1) + ".";
+                String msg = lead + " " + (why.isEmpty() ? "" : why + " ")
                         + "(" + label(r.fact) + " " + shown + ", needs " + r.min + ")";
-                out.add(new Check(r.title, r.required ? Status.FAIL : Status.WARNING, msg, r.fact.equals("ram_gib") ? "memory" : "driver", r.fact));
+                out.add(new Check(r.title, r.required ? Status.FAIL : Status.WARNING, msg, r.fact.equals("ram_gib") ? "memory" : "driver", r.fact, new Object[][] {{lead}, {why},
+                        words(label(r.fact), have, r.min)}));
             }
         }
         return out;
@@ -261,6 +278,17 @@ final class Readiness {
         List<String> out = new ArrayList<>();
         for (String kv : env) if (kv.startsWith("DM_VK_DRIVER=") || kv.startsWith("DM_VK_HOOKDIR=")) out.add(kv);
         return out.toArray(new String[0]);
+    }
+
+    /** 3DECKER-NX: "(what it is: what this phone has, what the game needs)" as a template and its values. The ':' is of the template, so that Arabic puts it on the right side of a fact's name */
+    private static Object[] words(String label, Object have, Object min) {
+        boolean named = label.startsWith("memory"), colon = label.endsWith(":");
+        String en = "(" + (named ? label : colon ? "{}:" : "{}") + (have == null ? " not reported, needs {})" : " reports {}, needs {})");
+        List<Object> v = new ArrayList<>(); v.add(en);
+        if (!named) v.add(colon ? label.substring(0, label.length() - 1) : label);
+        if (have != null) v.add(have);
+        v.add(min);
+        return v.toArray();
     }
 
     private static String label(String fact) {
