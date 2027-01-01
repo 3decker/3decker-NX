@@ -761,6 +761,7 @@ One line per symptom in the [subsystem references](../reference/): what you see 
 - a steady 30 fps average hides short/long presentation pairs: approximately 25.3 and 42.2 ms around a 33.75 ms interval on Thor's nominal 120 Hz mode. → [Uneven 30 fps presentation in a 120 Hz display mode (Android)](../reference/frame-rate.md#uneven-30-fps-presentation-in-a-120-hz-display-mode-android)
 - a game holds 30 fps with frames to spare, sound and speed are right, and yet one frame in five or six stays on screen a refresh too short or too long. → [A Switch 2 game at a steady 30 fps shown unevenly in a 120 Hz mode (Android)](../reference/frame-rate.md#a-switch-2-game-at-a-steady-30-fps-shown-unevenly-in-a-120-hz-mode-android)
 - a Switch 2 game that changes `nvnWindowSetNumActiveTextures` while it runs (2 of 3 images and back) waits a frame too long at the change, and may not get from 30 back to 60 fps. → [A wait on the image just shown when the number of window images changes](../reference/frame-rate.md#a-wait-on-the-image-just-shown-when-the-number-of-window-images-changes)
+- a player feels a delay in the controls that an earlier version did not have (report #8043, 2.1.4, Adreno 825, a 120 Hz screen). Cause not known. This entry says what the path adds by itself. → [How long a button press takes to reach the screen (Switch 1 engine, Android)](../reference/frame-rate.md#how-long-a-button-press-takes-to-reach-the-screen-switch-1-engine-android)
 
 ## NVN objects
 
