@@ -269,7 +269,7 @@ final class NewLines {
         "first workgroup: %llu dispatches ran it before the others, %llu indirect ones could not (now %016llx; DM_VK_FIRST_GROUP)",
         "frame generation: images wait in line for the screen: %llu generated left out so far",
         "fs: a file the game keeps cannot be opened (errno %d) nor looked at (errno %d)",
-        "fs: a file the game keeps could not be opened (errno %d, mode %o, %s, its folder %s new files): %s",
+        "fs: a file the game keeps could not be opened (errno %d, mode %o, %s, its folder %s new files): %s (errno %d)",
         "game asks to show ",
         "game asks to show a network service error: Result %#x",
         "game asks to show a system error whose code the host cannot read",

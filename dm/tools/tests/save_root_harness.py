@@ -13,6 +13,13 @@ HEAD = r'''
 #include "posix_on_windows.h"
 struct statvfs { unsigned long f_bavail, f_frsize; };
 static int statvfs(const char *p, struct statvfs *v) { (void)p; (void)v; return -1; }
+static ssize_t pwrite(int fd, const void *b, size_t n, off_t at) { return _lseek(fd, at, SEEK_SET) < 0 ? -1 : _write(fd, b, (unsigned)n); }
+#ifndef EDQUOT
+#define EDQUOT 122
+#endif
+#define geteuid() 0
+#define dirfd(d) 0
+#define unlinkat(d, n, f) (-1)
 #else
 #define _GNU_SOURCE
 #include <dirent.h>
@@ -35,6 +42,7 @@ static int t_exchange(const char *a, const char *b);   // renameat2(RENAME_EXCHA
 #define SYS_renameat2 0
 #endif
 #include <pthread.h>
+#include <stdarg.h>
 #include <stdatomic.h>
 // Each call that changes the disk is counted: STOP_AT=<n> ends the process before the n-th, as a kill there would; fail_unlink names a file that cannot be deleted
 static long steps, stop_at = -1; static const char *fail_unlink;
@@ -74,10 +82,13 @@ static int t_remove(const char *a) { struct stat st; step(); if (bad(a, 'u')) re
 static ssize_t t_write(int fd, const void *b, size_t n) { step(); if (full()) return -1; if (fd == last_fd) did("write", last_path); wrote(fd, 0); return write(fd, b, n); }
 static ssize_t t_pwrite(int fd, const void *b, size_t n, off_t at) { return full() ? -1 : pwrite(fd, b, n, at); }
 static int t_open(const char *p, int f, ...) {
-    if (f & O_CREAT) { step(); if (full()) return -1; snprintf(t_opened, sizeof t_opened, "%s", p); }
+    int m = 0; if (f & O_CREAT) { va_list v; va_start(v, f); m = va_arg(v, int); va_end(v); step(); if (full()) return -1; snprintf(t_opened, sizeof t_opened, "%s", p); }
     if ((f & (O_CREAT | O_WRONLY | O_RDWR)) && bad(p, f & O_CREAT ? 'o' : 'w')) return -1;
-    int fd = open(p, f, 0644); last_fd = fd; snprintf(last_path, sizeof last_path, "%s", p); if (fd >= 0 && (f & O_CREAT)) did("made", p); return fd;
+    int fd = open(p, f, m); last_fd = fd; snprintf(last_path, sizeof last_path, "%s", p); if (fd >= 0 && (f & O_CREAT)) did("made", p); return fd;
 }
+// foreign: a path holding it is another user's: its mode cannot be changed. 'x': how a guest name that cannot be set is asked for (bad_how)
+static const char *foreign; static int t_chmod(const char *p, int m) { size_t l = strlen(p); if (foreign && strstr(p, foreign) && (l < 7 || strcmp(p + l - 7, ".dm-own"))) { errno = EPERM; return -1; } return chmod(p, (mode_t)m); }
+static int t_lsetxattr(const char *p, const char *k, const void *v, size_t n, int f) { return bad(p, 'x') ? -1 : lsetxattr(p, k, v, n, f); }
 static int t_ftruncate(int fd, off_t n) { return bad(t_opened, 't') ? -1 : ftruncate(fd, n); }
 static DIR *t_opendir(const char *p) {
     DIR *d = bad(p, 'l') ? NULL : opendir(p); size_t l = strlen(p), k = cut_name ? strlen(cut_name) : 0;
@@ -99,6 +110,9 @@ static struct dirent *t_readdir(DIR *d) { struct dirent *e = readdir(d); if (d =
 #undef open
 #define open t_open
 #define ftruncate t_ftruncate
+#undef chmod
+#define chmod t_chmod
+#define lsetxattr t_lsetxattr
 #define readdir t_readdir
 #define opendir t_opendir
 #undef lstat
@@ -691,8 +705,8 @@ def source(host):
               between(fs, 'HLE_FORCE("_ZN2nn2fs15DeleteDirectoryEPKc"', 'HLE_FORCE("_ZN2nn2fs12GetEntryTypeE')]
     if not s1: parts.append(between(fs, '#define FH_OUT(', 'typedef struct {') + between(fs, 'HLE_FORCE("_ZN2nn2fs9WriteFileE', 'HLE_FORCE("_ZN2nn2fs11GetFileSizeE'))
     opened = between(fs, '    int w = mode &' if s1 else '    const int w = mode &', '    struct stat st; fstat(fd, &st);')   # OpenFile past its image mounts
-    parts.append('#define open_own_again(hp, how) -1\n'   # test_save_file_mode.py
-                 'static int sd_copy_up(const char *p, char *o, size_t n) { (void)p; (void)o; (void)n; return 0; }\n'
+    parts.append(between(fs, 'static int own_synced(', 'HLE_FORCE('))
+    parts.append('static int sd_copy_up(const char *p, char *o, size_t n) { (void)p; (void)o; (void)n; return 0; }\n'
                  'static Result fs_missed(const char *p, Result r) { (void)p; return r; }\n'
                  'static Result open_file(int *out, const char *path, int mode) {\n' + opened + '    *out = fd; return RES_OK;\n}\n')
     if not s1: parts.append(between(fs, 'static int host_mounted(', 'HLE_FORCE('))

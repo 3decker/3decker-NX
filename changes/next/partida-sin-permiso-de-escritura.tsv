@@ -6,4 +6,4 @@ reports	7523 5813
 es	Un juego ya no debería cerrarse porque el teléfono no le deja abrir su propia partida guardada, algo que puede pasar tras copiarla de otro sitio: la app le devuelve el permiso sin tocar lo que guarda. Creemos que es lo que detenía a Castlevania: Belmont's Curse. No lo hemos probado en un teléfono.
 pt	Um jogo não deve mais fechar porque o celular não deixa abrir o próprio save, o que pode acontecer depois de copiá-lo de outro lugar: o app devolve a permissão sem mexer no que está salvo. Achamos que era isso que parava Castlevania: Belmont's Curse. Ainda não testamos em um celular.
 en	A game should no longer close because the phone does not let it open its own save, which can happen after copying it from somewhere else: the app gives the permission back and leaves what is saved as it is. We think this is what stopped Castlevania: Belmont's Curse. Not tested on a phone yet.
-source	dm/host/hle_fs.c and s2/dm/host/hle_fs.c open_own_again; test_save_file_mode
+source	dm/host/hle_fs.c and s2/dm/host/hle_fs.c open_own_again, plat_android.c own_mode and copy_xattrs; test_save_file_mode

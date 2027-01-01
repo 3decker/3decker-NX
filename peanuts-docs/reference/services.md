@@ -298,6 +298,13 @@ Most service calls can be found before they crash, before the first boot or the 
 - **Check:** `dm/tools/tests/test_android_saves.py` `test_case_folding_volume_copies_only_changes` (unchanged files keep their inodes on a simulated folding volume) and `test_name_differing_only_in_case_gets_a_full_copy` (the case-only rename keeps the file); each fails on the code before.
 - **Found on:** [The Legend of Zelda: Tears of the Kingdom](../../dm/games/0100F2C0115B6000/README.md) 1.4.3 on a Retroid Pocket 6 (QCS8550, Android 13), its save in a picked folder on shared storage: 25.5 s per photo before, 1.1 to 1.4 s per commit after.
 
+### A save put back from a copy without its permissions
+
+- **Symptom:** (Android, both engines) a game stops or saves nothing after its save was copied in from somewhere else: `OpenFile` answers `EACCES`, or the save mounts read-only. Reports #7523 and #5813 (Castlevania: Belmont's Curse) have the first. A file the host names `.dm-case-N` lost its guest name in every copy, so the game no longer found it.
+- **Cause:** every copy the host makes (`.work`, `.new`) kept the mode of the file it copies. The system sets a `user.` attribute only on a file its owner may write, and a failed one was ignored.
+- **Fix:** `own_mode` (`plat_android.c`) gives this app's files and folders their owner's permissions back as the save is copied or brought up to date, and the copy of a file always has them. A copy that cannot take the guest name fails. What refuses while the game runs goes through `open_own_again` (`hle_fs.c`): the permission, or a synced copy (`.dm-own`) in the file's place, never for a mod's file; a storage error there taints the save. A file this app cannot read, and a folder it can neither write in nor change, still mount the save read-only.
+- **Check:** `test_save_file_mode.py`, with the hosts' own code as a user the permissions stop. Not run on a phone.
+
 ### A leftover the app cannot delete made the save read-only
 
 - **Symptom:** (Android) the game plays but nothing is saved: `cannot clear the .new left over from last time` at the mount, or `save commit: cannot clear the …/<id>.new left over` at every Commit. Seen with a save copied in over adb, whose folders belong to another user.
