@@ -60,7 +60,6 @@ DM_CHEATS	developer	Diagnostics			text			both
 DM_CHEATS_ANY_BUILD	developer	Packing			text			both						
 DM_CHEATS_DEBUG	developer	Diagnostics			text			both						
 DM_CHEATS_ON	developer	Packing			text			both						
-DM_CLOCK_POLL	developer	Game			text			both						
 DM_CLOCK_POLLS	developer	Diagnostics			text			both						
 DM_CODEC_STATS	developer	Diagnostics			text			both						
 DM_CODEC_STOP_FENCES	developer	Game			text			both						
@@ -152,7 +151,6 @@ DM_GRAPHICS_SCALE	developer	Game			text			both
 DM_GUEST_BASE	developer	Diagnostics			text			both						
 DM_GUEST_SPAWN_TEST	developer	Diagnostics			text			both						
 DM_GUEST_VULKAN	internal	Graphics			text			game						Launcher verifies the embedded shader bank [PEANUTS]
-DM_HANDLE_GENERATIONS	developer	Performance			text			both						
 DM_HITCH_DUMP	developer	Diagnostics			text			both						
 DM_HLECOUNT	developer	Diagnostics			text			both						
 DM_HLECOUNT_AT	developer	Diagnostics			text			both						
@@ -270,7 +268,7 @@ DM_OPUS_SDK	developer	Diagnostics			text			both
 DM_OVERLAY	developer	Game			text			both						
 DM_PACKER_COMMIT	developer	Diagnostics			text			both						
 DM_PAD_ANTI_DEADZONE	developer	Input			text			both						
-DM_PAD_BATCH	developer	Input			text			both						
+DM_PAD_BATCH	developer	Diagnostics			text			both						
 DM_PAD_DEADZONE	developer	Input			text			both						
 DM_PAD_LABELLED	developer	Input			text			both						
 DM_PAD_MAP	developer	Input			text			both						
@@ -461,7 +459,6 @@ DM_VK_COMPILE_TRACE	developer	Diagnostics			text			both
 DM_VK_CONV_FB	developer	Graphics			text			both						
 DM_VK_COPY_OVER	developer	Graphics			text			both						
 DM_VK_COPY_STRIDE_RESET	developer	Graphics			text			both						
-DM_VK_CPU_WAIT_LIVE	developer	Graphics			text			both						
 DM_VK_CRT	developer	Graphics			text			both						
 DM_VK_CRT_LINES	developer	Graphics			text			both						
 DM_VK_CS_ASYNC	developer	Graphics			text			both						
@@ -499,7 +496,6 @@ DM_VK_DRV_MEMO	developer	Memory			text			both
 DM_VK_DRV_STAMP	developer	Graphics			text			both						
 DM_VK_DS_CLEAR_PASS	developer	Graphics			text		1 with Qualcomm's driver, 0 with others	both						
 DM_VK_DS_PASS	developer	Diagnostics			text			both						
-DM_VK_DUAL_MAKE	developer	Graphics			text			both						
 DM_VK_DYN_FILTER	developer	Diagnostics			text		On; 0 (off) with Qualcomm's driver before 512.800	both						
 DM_VK_EAGER_TEX	developer	Diagnostics			text			both						
 DM_VK_ENC	developer	Graphics			text			both						
@@ -929,7 +925,7 @@ DM_VK_VIN_DYN	developer	Graphics			text		On where the device has it; off with Qu
 DM_VK_VIN_KEEP	developer	Graphics			text			both						
 DM_VK_VIN_SCALED_CVT	developer	Graphics			text		1 with Qualcomm's driver, 0 with others	both						
 DM_VK_VIN_SKIP	developer	Graphics			text			both						
-DM_VK_VPOOL_IMAGE	developer	Memory			text			both						
+DM_VK_VPOOL_IMAGE	developer	Graphics			text			both						
 DM_VK_VS_FRAG	developer	Graphics			text			both						
 DM_VK_VS_LAYERS	developer	Graphics			text			both						
 DM_VK_VS_NOCLIP	developer	Diagnostics			text			both						
