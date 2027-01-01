@@ -199,7 +199,7 @@ static int mix_depth(ren_t *r, const rmix *m) {   // hops to a mix with no desti
     int d = 0; for (const rmix *x = m; x && d < MIX_MAX; d++) x = mix_by_id(r, x->dest);
     return d;
 }
-// 3DECKER-NX: DM_AUDREN_FX_DRY=1 (the option of the ACA NEOGEO games of SDK 1.3.1): a delay, a reverb or an I3DL2 reverb (types 3, 4, 5), on or off, hands the sound of its input buffers to its output
+// 3DECKER-NX: DM_AUDREN_FX_DRY=1 (an option of the ACA NEOGEO games of SDK 1.3.1, on by default in METAL SLUG 2 only): a delay, a reverb or an I3DL2 reverb (types 3, 4, 5), on or off, hands the sound of its input buffers to its output
 // buffers. The echo itself is not computed. Without this a game that sends all its sound through a reverb into other buffers, and plays those, is silent: the voices play and the output gets zeros.
 // Off for the other games: one that adds a reverb beside its dry sound would hear that sound twice. After seedds/nxnative (MIT), whose own renderer service does this for every game
 static int g_fx_dry = -1;

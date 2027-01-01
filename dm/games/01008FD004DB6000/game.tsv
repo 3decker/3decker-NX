@@ -24,10 +24,8 @@ app_pool	0xCD500000
 sys_resource	0x0
 
 # 3DECKER-NX: the sound a reverb of the game's takes goes on to the buffers it writes, without the echo (DM_AUDREN_FX_DRY, hle_audren_svc.c; after nxnative). METAL SLUG 2 is silent on two phones
-# On by default, not run here yet, README.md
+# Off by default: nobody has said that this game is silent, README.md
 option	DM_AUDREN_FX_DRY	Sound fix	For a game with no sound at all. Without echo. Untested. Restart the game to apply.	restart
-# On for every phone (README.md, first notes)
-recommend	any	option.DM_AUDREN_FX_DRY=on
 
 shader_groups	/data/=data /sound/=sound
 shader_note	ACA NEOGEO METAL SLUG X shaders
