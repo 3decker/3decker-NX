@@ -50,9 +50,9 @@ The five names 2.0.3 added (`hle_net.c` `dm_net_force`) were needed too: `nn::so
 - [Numeric IPv4 host entries offline](https://github.com/seedds/nxnative/blob/main/docs/reference/services.md#numeric-ipv4-host-entries-offline)
 - [Saber visibility tests race compaction](https://github.com/seedds/nxnative/blob/main/docs/reference/rendering.md#saber-visibility-tests-race-compaction)
 
-## Black characters (3decker-NX)
+## Near things drawn black, without colour (3decker-NX)
 
-**Cause found in the game's own shaders and the logs; the fix has not run on a phone.** Characters and held weapons are black or flat dark shapes while the distance has its colour (#7414, #7812).
+**Cause found in the game's own shaders and the logs; the fix has not run on a phone.** The game's characters and the weapons in hand are drawn black, without colour, or as flat dark shapes, while the distance has its colour (#7414, #7812).
 
 - The fog is drawn over the finished picture by the pixel shader `380b1265ab53544a` (`common_nx64_fog.sdc`). Its colour 0 is the fog's own light, `C * (1 - T)`, and its colour 1 is `T`, how much of the picture behind comes through, one value for each of red, green and blue. The pipeline takes colour 1 as a `SRC1` blend factor (the logs below), so the picture is multiplied by it and colour 0 is added; that it is the picture's factor is read from the two outputs, the blend state itself was not captured.
 - The logs of #6645 and #7708 (2.1.4, with a pack made by 2.1.4) say of this shader: `a SRC1 blend factor with no dual-source module … the second source reads as zero`. With `T` read as zero the picture behind is lost: what is far has the fog's colour, and what is near, where the fog is thin, is black.
