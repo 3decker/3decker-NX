@@ -234,7 +234,9 @@ final class WebNx {
      *
      * <p>A page that does have controller code gets every press too (SHIM's pad and keys), before the browser's own action, as on the console: a key the page
      * prevents, or answers by moving the focus itself, has no other action; B goes to a page that reads the pad first, and ends the page PAGE_B_MS later if it is still
-     * there and gave B no job. window.close() ends the page with no URL (exit reason 4)
+     * there and gave B no job. A is the same, so one press does one thing: a page that reads the pad has PAGE_B_MS after the button is let go to answer it (a click, a
+     * change on the page, another address, its end), and then the launcher does nothing. Only when nothing happened is the press the launcher's: it clicks what the page
+     * itself put the focus on, or the launcher's own cursor once that shows; a cursor still hidden is shown first, and nothing is clicked. window.close() ends the page with no URL (exit reason 4)
      */
     static final int PAGE_B_MS = 400;
     static final String PLAIN = String.join("\n",
@@ -243,6 +245,10 @@ final class WebNx {
         "  window.__nxPlain = true;",
         "  var host = window." + BRIDGE + ", keys = {}, order = ['L', 'R', 'X', 'Y', 'B', 'A'], at = -1, bar = null, timer = 0;",
         "  var toPage = window.__nxPress, polled = window.__nxPolled;",
+        "  var mine = null, shown = false, did = false, wait = 0;",   // mine: what the launcher gave the focus to; shown: its cursor shows on a page that reads the pad; did: the page answered A
+        "  function acted() { did = true; }",
+        "  ['click', 'focusin', 'change', 'submit', 'hashchange', 'popstate', 'beforeunload', 'pagehide'].forEach(function (t) { window.addEventListener(t, acted, true); });",
+        "  var watch = new MutationObserver(acted);",
         "  function seen(what) {",
         "    return Array.prototype.filter.call(document.querySelectorAll(what), function (e) { return !e.closest('#__nxbar') && e.offsetParent !== null; });",
         "  }",
@@ -257,12 +263,13 @@ final class WebNx {
         "    var l = links(); if (!l.length) { at = -1; return; }",
         "    at = Math.max(0, Math.min(n, l.length - 1));",
         "    l.forEach(function (e, i) {",
-        "      var on = i === at && !polled(), r = e.closest('section,li,tr');",   // a page that reads the pad draws its own cursor
+        "      var on = i === at && (shown || !polled()), r = e.closest('section,li,tr');",   // a page that reads the pad draws its own cursor
         "      if (r && r.querySelectorAll('a[href],button').length === 1) {",   // the only link of its row: the whole row lights up
         "        r.style.borderRadius = '10px'; r.style.background = on ? 'rgba(255,179,0,.20)' : ''; r.style.boxShadow = on ? 'inset 0 0 0 4px #ffb300' : '';",
         "      } else { e.style.outline = on ? '5px solid #ffb300' : ''; e.style.outlineOffset = on ? '5px' : ''; }",
         "      e.classList.toggle('focus', on);",
         "    });",
+        "    if (document.activeElement !== l[at]) mine = l[at];",
         "    l[at].focus({ preventScroll: true });",
         "    if (scroll) l[at].scrollIntoView({ block: 'center' });",
         "  }",
@@ -270,6 +277,19 @@ final class WebNx {
         "    if (k in keys) { var f = keys[k] && keys[k].fn; if (typeof f === 'function') { try { f(); } catch (e) { if (host) host.log('footer ' + k + ': ' + e); } } return true; }",
         "    if (k === 'A') { sync(); var l = links(); if (at >= 0 && l[at]) l[at].click(); return true; }",
         "    return false;",
+        "  }",
+        "  function ask() {",   // A goes to a page that reads the pad: what it does from now on is its answer
+        "    clearTimeout(wait); did = false;",
+        "    watch.observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true });",
+        "  }",
+        "  function answer() {",   // A was let go
+        "    clearTimeout(wait);",
+        "    wait = setTimeout(function () {",
+        "      if (watch.takeRecords().length) did = true;",
+        "      watch.disconnect(); if (did || !links().length) return;",
+        "      if (shown || document.activeElement !== mine && links().indexOf(document.activeElement) >= 0) { press('A'); return; }",
+        "      shown = true; mark(at, true);",
+        "    }, " + PAGE_B_MS + ");",
         "  }",
         "  function draw() {",
         "    if (window.__nxNoFooter && !Object.keys(keys).length) return;",   // the game asked for a page without the footer, and the page uses none
@@ -288,7 +308,7 @@ final class WebNx {
         "      b.setAttribute('style', 'display:inline-block;min-width:34px;height:34px;line-height:34px;border-radius:17px;background:#fff;color:#141414;'",
         "        + 'text-align:center;margin-right:10px;padding:0 6px;box-sizing:border-box');",
         "      s.appendChild(b); s.appendChild(document.createTextNode(a.label || (k === 'B' ? '\\u21A9' : k === 'A' ? '\\u2713' : '')));",
-        "      s.addEventListener('click', function () { if (!press(k) && k === 'B' && host) host.back(); });",
+        "      s.addEventListener('click', function () { if (k === 'A' && !(k in keys) && polled()) { window.__nxPad(k, true); window.__nxPad(k, false); } else if (!press(k) && k === 'B' && host) host.back(); });",
         "      bar.appendChild(s);",
         "    });",
         "  }",
@@ -296,7 +316,7 @@ final class WebNx {
         "  footer.setAssign = function (k, label, f) { keys[String(k).toUpperCase()] = { label: label, fn: f }; draw(); };",
         "  footer.unsetAssign = function (k) { keys[String(k).toUpperCase()] = null; draw(); };",   // null: the button does nothing, as on the console
         "  window.nx.canHistoryBack = function () { return false; };",
-        "  window.close = function () { if (host) host.closed(); };",
+        "  window.close = function () { acted(); if (host) host.closed(); };",
         "  function move(k, d) {",
         "    var was = document.activeElement; if (!toPage(k, true) || document.activeElement !== was) return;",   // the page's own
         "    sync(); step(d);",
@@ -309,7 +329,10 @@ final class WebNx {
         "      move(k, d); var again = function () { move(k, d); timer = setTimeout(again, 130); }; timer = setTimeout(again, 380);",
         "      return true;",
         "    }",
+        "    var own = k === 'A' && !(k in keys) && polled();",
+        "    if (own && down) ask();",
         "    var left = toPage(k, down);",   // false: the page took its key
+        "    if (own) { if (!left) did = true; if (!down) answer(); return true; }",
         "    return down && left ? press(k) : true;",
         "  };",
         "  window.__nxBack = function () {",
