@@ -194,7 +194,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('"Colors", "For all games", null)', colors)
         # an import (Pnc: a .pnc, an ARMSX2 profile or skin, a RetroArch overlay, a skin) is read and its skins checked before the question, the prefs are
         # written only after yes, and the rows read their values again after it
-        read, ask, keep = page.index('b = Pnc.read(in, screen, wh[0], wh[1]);'), page.index('Ui.confirmDanger(this, title, m.toString(), yes, () -> keep(b));'), page.index('Pnc.edits(b, now, all, folders)')
+        read, ask, keep = page.index('b = Pnc.read(in, screen, wh[0], wh[1]);'), page.index('Ui.confirmDanger(this, title, dev.peanuts.ui.Lang.any(this, m.toString()), yes, () -> keep(b));'), page.index('Pnc.edits(b, now, all, folders)')
         self.assertLess(read, page.index('SkinZip.Skin k = skin(root, s.getKey(), s.getValue());   // checked as the skin page checks one'))
         self.assertLess(read, ask)
         self.assertLess(ask, keep)

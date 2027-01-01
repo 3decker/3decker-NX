@@ -8106,7 +8106,6 @@ While you hold {} or {}, it changes the game's data through a chain of pointers.
 Writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	เขียนตัวเลขหนึ่งตัวลงในข้อมูลของเกม ที่พบ ผ่านสายพอยน์เตอร์: {} ไม่มีโค้ดใดถูกเปลี่ยน
 While you hold {}, it writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	ขณะคุณกดค้าง {} จะเขียนตัวเลขหนึ่งตัวลงในข้อมูลของเกม ที่พบ ผ่านสายพอยน์เตอร์: {} ไม่มีโค้ดใดถูกเปลี่ยน
 While you hold {} or {}, it writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	ขณะคุณกดค้าง {} หรือ {} จะเขียนตัวเลขหนึ่งตัวลงในข้อมูลของเกม ที่พบ ผ่านสายพอยน์เตอร์: {} ไม่มีโค้ดใดถูกเปลี่ยน
-From {}	จาก {}
 From {}. In {}.	จาก {} ใน {}
 From {}, your zip	จาก {} zip ของคุณ
 From {}, your zip.	จาก {} zip ของคุณ
@@ -8205,7 +8204,7 @@ its index row is of another game ({})	แถวดัชนีเป็นขอ
 it cannot add {}: {}	เพิ่ม {} ไม่ได้: {}
 this app cannot read its index row	แอปนี้อ่านแถวดัชนีไม่ได้
 its build kit index row is of another app build ({} columns, this app's rows have {})	แถวดัชนีเป็นของแอปเวอร์ชันอื่น ({} คอลัมน์ ของแอปนี้มี {})
-its profile has code (patches.py), which comes only with an app update, never with a build kit	โปรไฟล์มีโค้ด (patches.py) ซึ่งมากับการอัปเดตแอปเท่านั้น ไม่มากับชุดเตรียมเกม
+its profile has code ({}), which comes only with an app update, never with a build kit	โปรไฟล์มีโค้ด ({}) ซึ่งมากับการอัปเดตแอปเท่านั้น ไม่มากับชุดเตรียมเกม
 its index row has {} rows, which write into the game's code: only a signed kit may bring them	แถวดัชนีมีแถว {} ซึ่งเขียนลงโค้ดของเกม มีได้เฉพาะชุดที่ลงนามแล้ว
 its index row has an option with code words (option_patch {}): only a signed kit may bring them	แถวดัชนีมีตัวเลือกที่มีโค้ด (option_patch {}) มีได้เฉพาะชุดที่ลงนามแล้ว
 it lacks the app's patches.tsv	ไม่มี patches.tsv ของแอป
@@ -8289,3 +8288,9 @@ In {}, open {}	ใน {} ให้เปิด {}
 {} plays another version	{} กำลังเล่นเวอร์ชันอื่น
 {} has other mods on	{} เปิดม็อดอื่นอยู่
 not plugged in with {} % or more	ไม่ได้เสียบชาร์จโดยมีแบตเตอรี่ {} % ขึ้นไป
+From ES-DE	จาก ES-DE
+From Cocoon	จาก Cocoon
+From NeoStation	จาก NeoStation
+Your picture, behind both screens in Game art	รูปของคุณ อยู่หลังทั้งสองหน้าจอในภาพเกม
+None, behind both screens in Game art	ไม่มี อยู่หลังทั้งสองหน้าจอในภาพเกม
+From {}, behind both screens in Game art	จาก {} อยู่หลังทั้งสองหน้าจอในภาพเกม
