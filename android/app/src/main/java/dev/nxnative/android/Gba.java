@@ -111,7 +111,9 @@ final class Gba {
     }
 
     /** The name of a .zip's first entry (its first local header), or null; 3DECKER-NX: the Nintendo DS's folders read it too */
-    static String zipFirst(Context c, String path) {
+    static String zipFirst(Context c, String path) { return Looks.of(path, "zip", () -> readZipFirst(c, path)); }   // 3DECKER-NX: opened once while it stays the same (Looks)
+
+    private static String readZipFirst(Context c, String path) {
         byte[] b = new byte[1024];
         try (InputStream in = path.startsWith("content://") ? c.getContentResolver().openInputStream(Uri.parse(path)) : new java.io.FileInputStream(path)) {
             if (in == null) return null;

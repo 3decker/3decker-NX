@@ -146,15 +146,23 @@ final class OtherGames {
         for (Game g : all) {
             boolean cue = iso && g.file != null && g.file.toLowerCase(Locale.ROOT).endsWith(".cue");
             if (g.file == null || !cue && !g.file.toLowerCase(Locale.ROOT).endsWith(".m3u")) continue;
-            byte[] b = new byte[1 << 14];
-            int n = 0, r;
-            try (java.io.InputStream in = g.path.startsWith("content://") ? c.getContentResolver().openInputStream(Uri.parse(g.path)) : new java.io.FileInputStream(g.path)) {
-                while (in != null && n < b.length && (r = in.read(b, n, b.length - n)) > 0) n += r;
-            } catch (IOException | RuntimeException e) { continue; }
-            String text = new String(b, 0, n, StandardCharsets.UTF_8);
-            for (String one : cue ? DiscFiles.cueFiles(text) : DiscFiles.playlist(text)) named.add(g.console + ":" + parent(g.path) + ":" + one.toLowerCase(Locale.ROOT));
+            List<String> discs = Looks.of(g.path, "discs", () -> discs(c, g.path, cue));
+            if (discs != null) for (String one : discs) named.add(g.console + ":" + parent(g.path) + ":" + one.toLowerCase(Locale.ROOT));
         }
         if (!named.isEmpty()) all.removeIf(g -> g.file != null && named.contains(g.console + ":" + parent(g.path) + ":" + g.file.toLowerCase(Locale.ROOT)));
+    }
+
+    /** The files an .m3u or a .cue names; null when it cannot be read */
+    private static List<String> discs(Context c, String path, boolean cue) {
+        byte[] b = new byte[1 << 14];
+        int n = 0, r;
+        try (java.io.InputStream in = path.startsWith("content://") ? c.getContentResolver().openInputStream(Uri.parse(path)) : new java.io.FileInputStream(path)) {
+            while (in != null && n < b.length && (r = in.read(b, n, b.length - n)) > 0) n += r;
+        } catch (IOException | RuntimeException e) { return null; }
+        String text = new String(b, 0, n, StandardCharsets.UTF_8);
+        List<String> out = new ArrayList<>();
+        for (String one : cue ? DiscFiles.cueFiles(text) : DiscFiles.playlist(text)) out.add(one);
+        return out;
     }
 
     /** The folder part of a path or of a document's URI, whose slashes are written %2F (pure) */
@@ -215,7 +223,7 @@ final class OtherGames {
     private static boolean walkTree(Context c, Uri tree, String doc, String console, String[] exts, List<Game> out, int depth) {
         Uri kids = DocumentsContract.buildChildDocumentsUriUsingTree(tree, doc);
         try (Cursor q = c.getContentResolver().query(kids, new String[] {DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME,
-                DocumentsContract.Document.COLUMN_MIME_TYPE}, null, null, null)) {
+                DocumentsContract.Document.COLUMN_MIME_TYPE, DocumentsContract.Document.COLUMN_SIZE, DocumentsContract.Document.COLUMN_LAST_MODIFIED}, null, null, null)) {
             if (q == null) return false;
             while (q.moveToNext() && out.size() < MAX) {
                 String id = q.getString(0), name = q.getString(1), mime = q.getString(2);
@@ -224,7 +232,10 @@ final class OtherGames {
                     continue;
                 }
                 String e = name == null ? null : ext(name, exts);
-                if (e != null) add(c, out, console, name, e, DocumentsContract.buildDocumentUriUsingTree(tree, id).toString());
+                if (e == null) continue;
+                String path = DocumentsContract.buildDocumentUriUsingTree(tree, id).toString();
+                Looks.seen(path, q.isNull(3) ? 0 : q.getLong(3), q.isNull(4) ? 0 : q.getLong(4));
+                add(c, out, console, name, e, path);
             }
             return true;
         } catch (RuntimeException e) { return false; }
@@ -237,7 +248,9 @@ final class OtherGames {
             if (out.size() >= MAX) return true;
             if (f.isDirectory()) { if (depth < 2) walkFile(c, f, console, exts, out, depth + 1); continue; }
             String e = ext(f.getName(), exts);
-            if (e != null) add(c, out, console, f.getName(), e, f.getPath());
+            if (e == null) continue;
+            Looks.seen(f.getPath(), f.length(), f.lastModified());
+            add(c, out, console, f.getName(), e, f.getPath());
         }
         return true;
     }
@@ -267,10 +280,10 @@ final class OtherGames {
         } else if (PSP.equals(console)) {
             String own = name;
             if (".pbp".equals(e)) {   // a PlayStation game packed for the PSP is that console's
-                PspDisc d = Psp.about(c, path);
-                if (d != null && d.ps1()) return;
+                String[] d = Looks.of(path, "pbp", () -> { PspDisc x = Psp.about(c, path); return x == null ? null : new String[] {x.ps1() ? "PS1" : "PSP", x.title == null ? "" : x.title.trim()}; });   // not its picture
+                if (d != null && d[0].equals("PS1")) return;
                 own = PspDisc.fileName(name, path);   // every such game is an EBOOT.PBP in a folder of its own: its states and settings go by the folder (GbaActivity)
-                String title = d == null || d.title == null ? "" : d.title.trim();
+                String title = d == null ? "" : d[1];
                 if (!own.equals(name)) { g = new Game(console, title.isEmpty() ? nameOf(own, e) : title, path); }
             }
             g.sub = "PSP";

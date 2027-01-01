@@ -42,12 +42,18 @@ final class Sega {
         }
         String k = DiscFiles.segaKind(fileName);
         if (k == null || !DiscFiles.doubtful(fileName)) return k;
+        Boolean game = Looks.of(path, "sega", () -> header(c, path));
+        return game != null && game ? k : null;
+    }
+
+    /** Whether the file begins as a Mega Drive cartridge does; null when it cannot be read */
+    private static Boolean header(Context c, String path) {
         byte[] b = new byte[0x110];
         try (InputStream in = path.startsWith("content://") ? c.getContentResolver().openInputStream(Uri.parse(path)) : new java.io.FileInputStream(path)) {
             if (in == null) return null;
             int n = 0, r;
             while (n < b.length && (r = in.read(b, n, b.length - n)) > 0) n += r;
-            return DiscFiles.genesisHeader(b, n) ? k : null;
+            return DiscFiles.genesisHeader(b, n);
         } catch (IOException | RuntimeException e) {
             return null;
         }

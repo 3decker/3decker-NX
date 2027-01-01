@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	rendimiento
+status	en prueba
+tier	todas
+es	Al volver a Inicio, la app ya no abre otra vez cada .zip y cada disco de tus consolas antiguas: recuerda lo que leyó mientras el archivo no cambie. Los juegos que agregas o borras siguen apareciendo al momento. Se nota más con muchos juegos en una tarjeta. No lo hemos probado en un teléfono.
+pt	Ao voltar ao Início, o app não abre mais de novo cada .zip e cada disco dos seus consoles antigos: ele lembra o que leu enquanto o arquivo não muda. Os jogos que você adiciona ou apaga continuam aparecendo na hora. Ajuda mais com muitos jogos em um cartão. Ainda não testamos em um celular.
+en	When you go back to Home, the app no longer opens every .zip and disc of your older consoles again: it remembers what it read while the file stays the same. Games you add or delete still show at once. It helps most with many games on a card. Not tested on a phone yet.
+source	test_android_looks.py
