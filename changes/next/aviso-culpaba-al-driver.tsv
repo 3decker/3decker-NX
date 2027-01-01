@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+reports	7634
+es	Cuando un juego se cierra por un error suyo, el aviso ya no dice que el controlador de gráficos dejó de responder. Lo decía por error desde la 2.1.0 y podía hacerte cambiar de controlador sin necesidad. No lo hemos probado en un teléfono.
+pt	Quando um jogo fecha por um erro dele, o aviso não diz mais que o driver de vídeo parou de responder. Ele dizia isso por engano desde a 2.1.0 e podia fazer você trocar de driver sem necessidade. Ainda não testamos em um celular.
+en	When a game closes because of an error of its own, the notice no longer says that the graphics driver stopped responding. It said so by mistake since 2.1.0 and could make you change the driver for nothing. Not tested on a phone yet.
+source	crash.c prints "no GPU hang declared"; test_android_exitnotice.py

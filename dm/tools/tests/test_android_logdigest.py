@@ -103,6 +103,14 @@ class LauncherDigest(unittest.TestCase):
         self.assertEqual(v[:2], ['driver_lost', 'gpu-hang'])
         self.assertTrue(v[2].startswith(DOCS + 'peanuts-docs/reference/rendering.md#'))
 
+    def test_a_crash_of_the_game_is_not_the_drivers(self):   # 3DECKER-NX: report #7634, and the two lines that say "the device lost" of something else
+        _, v = self.same(start() + frames(2) + ['[dm] [vk] dispatches left out: 3 (drawing off or the device lost)',
+                                                '[dm] [RED] vk: psolist.bin holds only zeros (the device lost power while it was written): dropped',
+                                                '[dm] CRASH sig=11 addr=0x10 pc=main+0x1000 lr=main+0x2000 sp=0x3000',
+                                                '[dm] GPU at crash: timeline done 41, queued 45, reserved 46; 4 handed over and not done; no GPU hang declared'],
+                         RUN + 'state=native\nsig=11\n', CRASH_NATIVE, 11)
+        self.assertEqual(v[0], 'crashed')
+
     def test_memory_and_android_kills(self):
         _, v = self.same(start() + frames(1) + ['[dm] [RED] mmap: out of memory'], RUN, LOW_MEMORY, 0, bg=True)
         self.assertEqual(v[:2], ['out_of_memory', 'oom-line'])

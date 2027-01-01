@@ -92,6 +92,19 @@ class ExitNotice(unittest.TestCase):
         self.assertEqual(self.cause(RUN, EXIT_SELF, 0, log='[RED] GPU hang: fence 12 not reached in 6.0 s\n[RED] GPU hang: the host exits\nreceived GPU hang: graceful exit\n'), gpu)
         self.assertEqual(self.cause(RUN + 'state=native\nsig=11\n', CRASH_NATIVE, 11, log='vkQueueSubmit: VK_ERROR_DEVICE_LOST\n[dm] CRASH sig=11\n'), gpu)
 
+    def test_a_crash_of_the_game_is_not_the_drivers(self):   # 3DECKER-NX: report #7634 (a made-up log of its shape)
+        crash = ('[dm] [vk] dispatches left out: 3 (drawing off or the device lost)\n'
+                 '[dm] [RED] cache/psolist.bin holds only zeros (the device lost power while it was written): dropped\n'
+                 '[dm] crash first sig=11 (the full report follows) pc=main+0x1000 lr=main+0x2000\n'
+                 '[dm] CRASH sig=11 addr=0x10 pc=main+0x1000 lr=main+0x2000 sp=0x3000\n'
+                 '[dm] fault: code 1 (SEGV_MAPERR: nothing mapped there), read\n'
+                 '[dm] GPU at crash: timeline done 41, queued 45, reserved 46; 4 handed over and not done; %s\n')
+        rec = RUN + 'state=native\nsig=11\n'
+        self.assertEqual(self.cause(rec, CRASH_NATIVE, 11, log=crash % 'no GPU hang declared'), 'The game ran into an error and crashed.')
+        gpu = 'The GPU driver stopped responding, so the game had to close.'   # a real hang before the crash is still told, by either of its lines
+        self.assertEqual(self.cause(rec, CRASH_NATIVE, 11, log=crash % 'a GPU hang was declared before (its lines are above)'), gpu)
+        self.assertEqual(self.cause(rec, CRASH_NATIVE, 11, log='[dm] [RED] vk: GPU hang: no progress; fence 9 not reached in 6.0 s\n' + crash % 'no GPU hang declared'), gpu)
+
     def test_android_closed_it(self):
         mem = 'Android closed it: the phone ran out of memory. Closing other apps before playing can help.'
         self.assertEqual(self.cause(RUN, LOW_MEMORY), mem)
