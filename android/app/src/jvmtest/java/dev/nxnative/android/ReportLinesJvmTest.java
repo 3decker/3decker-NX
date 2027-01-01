@@ -7,18 +7,21 @@ import java.util.List;
 
 /**
  * Which lines of a log a report carries, on the JVM: for each line of the file a[0] (a whole log line) its kind and what of it a report would say, a tab between.
- * a[1]: words added to Feedback.logKinds. Run by dm/tools/tests/test_report_lines.py.
+ * a[1]: words added to Feedback.logKinds, or "step": the lines are in a step's own log. Run by dm/tools/tests/test_report_lines.py.
  */
 public final class ReportLinesJvmTest {
     public static void main(String[] a) throws Exception {
-        if (a.length > 1) Feedback.logKinds += " " + a[1];
+        boolean step = a.length > 1 && a[1].equals("step");
+        if (a.length > 1 && !step) Feedback.logKinds += " " + a[1];
         List<String> in = Files.readAllLines(new File(a[0]).toPath(), StandardCharsets.UTF_8);
-        File log = File.createTempFile("game", ".log");
+        File dir = Files.createTempDirectory("report").toFile(), logs = new File(dir, "logs");
+        logs.mkdir();
+        File log = new File(step ? logs : dir, step ? "rewrite.log" : "game.log");
         for (String l : in) {
             Files.write(log.toPath(), ("[nxlaunch] build x\n" + l + "\n").getBytes(StandardCharsets.UTF_8));
             String x = Feedback.logExcerpt(log);
             System.out.println(Feedback.kind(l) + "\t" + (x + "\n").substring(x.indexOf("build x") + 7).trim().replace('\n', '|'));
         }
-        log.delete();
+        log.delete(); logs.delete(); dir.delete();
     }
 }

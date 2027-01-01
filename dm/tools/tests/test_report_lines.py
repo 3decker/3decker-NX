@@ -24,11 +24,11 @@ def sample(fmt, n=0):
 
 class Lines(unittest.TestCase):
     @classmethod
-    def setUpClass(cls): cls.rows = report_lines.new_texts()
+    def setUpClass(cls): cls.rows, cls.tools = report_lines.new_texts(), report_lines.new_tool_texts()
 
     def test_the_apps_list_is_the_sources(self):
-        self.assertEqual(report_lines.OUT.read_text(encoding='utf-8').replace('\r', ''), report_lines.java(self.rows),
-                         'the engines write other lines than NewLines.java has: run python dm/tools/report_lines.py --write')
+        self.assertEqual(report_lines.OUT.read_text(encoding='utf-8').replace('\r', ''), report_lines.java(self.rows, self.tools),
+                         'the engines, the app or its tools write other lines than NewLines.java has: run python dm/tools/report_lines.py --write')
 
     def test_reader(self):
         t = ('x\nLOG("[RED] a %d "\n    "b", 1); // LOG("no")\n// LOG("no")\nVRED_ONCE("c %" PRIu64 " d", v);\nfprintf(stderr, "[dm] e\\n"); fprintf(f, "no");\n'
@@ -39,7 +39,22 @@ class Lines(unittest.TestCase):
 
     def test_kinds_word_is_not_there(self):
         kinds = re.search(r'static String logKinds = "([^"]*)"', (JAVA / 'main' / P / 'Feedback.java').read_text(encoding='utf-8')).group(1).split()
-        self.assertNotIn('engine2', kinds, "sending them needs the owner's yes")
+        for k in 'engine2', 'build': self.assertNotIn(k, kinds, "sending them needs the owner's yes")
+
+    def test_reader_of_the_builds_texts(self):
+        java = ('import android.app.Activity;\nclass X { String label = "a label of the screen";\n// log("not this one, a comment");\n'
+                'void f() { log("prepare: the job " + id(a, b) + " ended in " + n + " s"); throw new IOException("the list is damaged, tap Retry.\\n" + name + ": it ends before its end"); } }')
+        py = '"""The file\'s own text, not this"""\nRULE = {"name": "a fix with a name of its own"}\ndef f(n):\n    """nor this one of a function"""\n    print(f"[RED] {n}: left out {n:#x} of 100% " "of them"); print("short one")\n'
+        self.assertEqual(report_lines.tool_texts([('android/app/src/main/java/X.java', java), ('dm/tools/x.py', py)]), {
+            'prepare: the job %s ended in %s s': ('android/app/src/main/java/X.java:4', 'tool'), 'the list is damaged, tap Retry.': ('android/app/src/main/java/X.java:4', 'tool'),
+            '%s: it ends before its end': ('android/app/src/main/java/X.java:4', 'tool'), 'a fix with a name of its own': ('dm/tools/x.py:2', 'tool'), '%s: left out %s of 100%% of them': ('dm/tools/x.py:5', 'tool')})
+
+    def test_the_builds_sources_are_read(self):
+        names = {n for n, _ in report_lines.tool_files()}
+        for n in ('android/app/src/main/java/dev/peanuts/build/Prepare.java', 'android/app/src/main/java/dev/peanuts/build/BuildService.java', 'android/app/src/ondevice/java/dev/nxnative/android/PackService.java',
+                  'scripts/pack_android.py', 'dm/tools/patch_nso.py', 'dm/tools/sdk_patches.py', 'dm/gfx/tools/vk_android_build.py', 'dm/games/game.py', 'dm/peanuts/reuse/shader_reuse.py'): self.assertIn(n, names)
+        for n in ('s2/android/app/src/main/java/dev/nxnative/android/ShaderCounts.java', 's2/android/app/src/ondevice/java/dev/nxnative/android/PackService.java', 's2/scripts/pack_android.py', 's2/dm/gfx/tools/shader_split.py',
+                  's2/dm/tools/patch_nso.py'): self.assertIn(n, names)
 
 
 @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
@@ -49,7 +64,7 @@ class Reports(unittest.TestCase):
         cls.tmp = Path(tempfile.mkdtemp(prefix='reportlines_'))
         srcs = [JAVA / 'main' / P / f'{n}.java' for n in ('Feedback', 'SendOnce', 'NewLines')] + [JAVA / 'jvmtest' / P / 'ReportLinesJvmTest.java']
         javarun.run(['javac', '-encoding', 'UTF-8', '-d', str(cls.tmp / 'classes'), *map(str, srcs)], check=True)
-        cls.rows = report_lines.new_texts()
+        cls.rows, cls.tools = report_lines.new_texts(), report_lines.new_tool_texts()
 
     @classmethod
     def tearDownClass(cls): shutil.rmtree(cls.tmp, ignore_errors=True)
@@ -67,6 +82,23 @@ class Reports(unittest.TestCase):
             tag = ('[dm] ', '[dm] [RED] vk: ', '[dm] [vk] ', '12-29 05:01:02.003  4321  4400 I nx: [dm] ', '[dm] [RED] ', '[dm] [nvn] ')[n]
             lines = [('' if f.startswith('[nxlaunch]') else tag) + sample(f, n) for f, _, how in self.rows if how != 'piece']
             for l, (kind, text) in zip(lines, self.sent(lines)): self.assertEqual((kind, text), ('perms' if 'fs: a file the game keeps c' in l else 'engine2', ''), l)   # perms: the line both engines have, a kind of its own
+
+    def test_no_new_text_of_a_build_goes(self):
+        """as the build log has it (a time, a run's words before it), as a tool prints it, and as its error ends; and from a step's own log"""
+        self.assertTrue(self.tools)
+        for n, before in enumerate(('2026-12-31 05:01:02.003 ', '2026-12-31 05:01:02.003 [end] failed: ', '[RED] main: ', 'SystemExit: ', '')):
+            lines = [before + sample(f, n) for f, *_ in self.tools]
+            for l, (kind, text) in zip(lines, self.sent(lines)): self.assertIn(kind, ('build', 'engine2'), l); self.assertEqual(text, '', l)
+        lines = ['ValueError: ' + sample(f) for f, *_ in self.tools]
+        for l, (_, text) in zip(lines, self.sent(lines, 'step')): self.assertEqual(text, '', l)
+        lines = ['2026-12-31 05:01:02.003 ' + sample(f) for f, *_ in self.tools if 'key' not in f and '/' not in f]
+        for l, (_, text) in zip(lines, self.sent(lines, 'build')): self.assertNotEqual(text, '', l)
+
+    def test_a_builds_older_lines_still_go(self):
+        lines = ['2026-12-31 05:01:02.003 [start] Preparing', '2026-12-31 05:01:02.003 prepare: the job failed at rewrite', '2026-12-31 05:01:02.003 [end] failed: The app\'s list for this game is damaged.',
+                 '[RED] main: rule ue3_task_ring: none found', 'ValueError: original bytes do not match at 0x10', 'shaders 4000: ok 3999, failed 1']
+        for how in ((), ('step',)):
+            for l, (_, text) in zip(lines, self.sent(lines, *how)): self.assertTrue(text, l)
 
     def test_with_the_word_they_go(self):
         lines = ['[dm] [vk] ' + sample(f) for f, _, how in self.rows if how == 'line' and 'key' not in f.lower()][:80]

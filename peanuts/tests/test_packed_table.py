@@ -242,7 +242,7 @@ class PackedTable(unittest.TestCase):
         if not self.java: self.skipTest('no JDK')
         got = self.pairs_java([(m, list(bad.values())), (other, [good]), (swapped, [good])])
         self.assertEqual(len(got), len(bad) + 2)
-        for n, g in zip([*bad, 'a map with a key less', 'another map'], got): self.assertRegex(g, r"^error The app's list for this game is damaged\. .*dm/games/\d/\d+_pairs\.tsv: ", n)
+        for n, g in zip([*bad, 'a map with a key less', 'another map'], got): self.assertRegex(g, r"^error The app's list for this game is damaged\. .*dm/games/\d/\d+_pairs\.tsv \(packed shader pairs\): ", n)
 
     def test_zip_with_pairs(self):
         m, tables = self.odd_pairs(); src, dst = self.tmp / 'c.zip', self.tmp / 'd.zip'

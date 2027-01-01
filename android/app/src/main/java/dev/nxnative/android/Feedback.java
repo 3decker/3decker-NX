@@ -79,7 +79,8 @@ final class Feedback {
      *  waits (KIND_WAITS: what the game's threads wait for once no picture comes, hle_thread.c stopped_main, and svc_thread_dump's stack of a thread in no wait; a write that faulted for ever, nvn_dirty.c);
      *  hid (KIND_HID: the names of the controller calls the host does not take over, hid_service.h; that a game asked for one it does not serve goes as before);
      *  sticks (KIND_STICKS: how often a controller's sticks report and what they cost, stick_rate.h);
-     *  build (KIND_BUILD: how many shaders Prepare refused, ShaderCounts of the Switch 2 side; which module of a dump no build row names; a resource whose code was not read) */
+     *  build (KIND_BUILD: how many shaders Prepare refused, ShaderCounts of the Switch 2 side; which module of a dump no build row names; a resource whose code was not read;
+     *  NewLines.TOOLS: every text that the app and its tools have for a build's logs since 2.1.4) */
     static String logKinds = "hang driver save memory other";   // not final: the tests take words out
     private static final Pattern KIND_SAVE = Pattern.compile("\\[RED\\] save commit: |user's save has |\\bthe save (?:is still in use |.* is in use \\(a backup|was free after )|\\bfs rename to a read-only");
     private static final Pattern KIND_IMAGE = Pattern.compile("\\[vk\\] guest copy kind \\d+: |\\[RED\\] \\[gl\\] beside NVN: ");
@@ -105,6 +106,8 @@ final class Feedback {
     private static final java.util.Map<String, java.util.List<Object>> NEW2 = new java.util.HashMap<>();   // the first letters ("": it starts with a value) → a text without values, or its pattern
     private static final java.util.List<String> PIECE_KEYS = new java.util.ArrayList<>();
     private static final java.util.List<Pattern> PIECE = new java.util.ArrayList<>();
+    private static final java.util.List<String> TOOL_KEYS = new java.util.ArrayList<>();   // NewLines.TOOLS: the longest words of each
+    private static final java.util.List<Pattern> TOOL = new java.util.ArrayList<>();   // null: a text without values
     static {
         for (String f : NewLines.LINES) {
             String head = head(f), key = head.length() < FIRST ? "" : head.substring(0, FIRST);
@@ -115,6 +118,11 @@ final class Feedback {
             String best = "";
             for (String s : CONV.split(f)) if (s.length() > best.length()) best = s;
             PIECE_KEYS.add(best); PIECE.add(pattern(f, "[^;]*"));
+        }
+        for (String f : NewLines.TOOLS) {
+            String best = "";
+            for (String s : CONV.split(f)) if (s.length() > best.length()) best = s;
+            TOOL_KEYS.add(best); TOOL.add(f.equals(head(f)) ? null : pattern(f, ".*"));
         }
     }
 
@@ -146,6 +154,12 @@ final class Feedback {
         return false;
     }
 
+    /** Whether the app or a tool it runs says this in a build's logs only since 2.1.4; a line of an engine is none of theirs */
+    private static boolean ofTools(String l) {
+        if (!l.contains("[dm] ")) for (int i = 0; i < TOOL.size(); i++) if (l.contains(TOOL_KEYS.get(i)) && (TOOL.get(i) == null || TOOL.get(i).matcher(l).find())) return true;
+        return false;
+    }
+
     /** An older line without the pieces the Switch 2 engine adds to it since 2.0.5 */
     private static String withoutPieces(String l) {
         for (int i = 0; i < PIECE.size(); i++) if (l.contains(PIECE_KEYS.get(i))) l = PIECE.get(i).matcher(l).replaceAll("");
@@ -162,7 +176,7 @@ final class Feedback {
         if (KIND_WAITS.matcher(l).find()) return "waits";
         if (KIND_HID.matcher(l).find()) return "hid";
         if (KIND_STICKS.matcher(l).find()) return "sticks";
-        if (KIND_BUILD.matcher(l).find()) return "build";
+        if (KIND_BUILD.matcher(l).find() || ofTools(l)) return "build";
         if (DRIVER.matcher(l).find()) return "driver";
         if (KIND_DISPATCHES.matcher(l).find()) return "dispatches";
         if (KIND_PASSES.matcher(l).find()) return "passes";
@@ -282,7 +296,7 @@ final class Feedback {
         if (t.isEmpty()) return null;
         java.util.List<String> lines = new java.util.ArrayList<>(java.util.Arrays.asList(t.split("\r?\n", -1)));
         if (sl.length() > (512 << 10) && !lines.isEmpty()) lines.remove(0);   // a line cut by the read
-        if (!java.util.Arrays.asList(logKinds.split(" ")).contains("build")) lines.removeIf(l -> KIND_BUILD.matcher(l).find());   // 3DECKER-NX: logKinds
+        lines.removeIf(Feedback::stays);   // 3DECKER-NX: logKinds
         while (!lines.isEmpty() && lines.get(lines.size() - 1).trim().isEmpty()) lines.remove(lines.size() - 1);
         int n = lines.size(), from = Math.max(0, n - STEP_TAIL), tb = -1;
         for (int i = n - 1; i >= 0; i--) if (TRACEBACK.matcher(lines.get(i)).find()) { tb = i; break; }
