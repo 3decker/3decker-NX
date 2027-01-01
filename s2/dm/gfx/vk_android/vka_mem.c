@@ -126,7 +126,15 @@ static struct { _Atomic uintptr_t lo, hi; _Atomic uint64_t end; } g_recent[NRECE
 static _Atomic unsigned g_nrecent;
 static pthread_mutex_t g_swmu = PTHREAD_MUTEX_INITIALIZER;   // one swap at a time
 static uint64_t mono_ns(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return (uint64_t)t.tv_sec * 1000000000ull + (uint64_t)t.tv_nsec; }
-static int in_swap(uintptr_t a, uintptr_t b) { uintptr_t lo = atomic_load(&g_sw_lo), hi = atomic_load(&g_sw_hi); return lo < hi && a < hi && b > lo; }
+// 3DECKER-NX: the two ends are looked at again before the answer is no. One swap can end and another begin between the two reads; the old start with the new end then said that an address
+// inside the new swap was in none, and a game thread that only had to wait became a crash (report #7427 has the state: pages read-only, no placed segment, no hook that claimed the write)
+static int in_swap(uintptr_t a, uintptr_t b) {
+    for (;;) {
+        uintptr_t lo = atomic_load(&g_sw_lo), hi = atomic_load(&g_sw_hi);
+        if (lo < hi && a < hi && b > lo) return 1;
+        if (lo == atomic_load(&g_sw_lo) && hi == atomic_load(&g_sw_hi)) return 0;
+    }
+}
 static _Atomic long g_sw_owner;   // the thread that runs the swap (gettid), 0 when none
 // A fault the swap's own thread takes in its range is not a writer to hold back: nothing would end the swap, and the thread (with g_pl, the dirty tracker's hold and the swap's
 // lock) would spin here for ever while every other thread that needs them stops too. It goes to the next hook and, unhandled, is a crash with a backtrace

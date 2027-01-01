@@ -23,6 +23,7 @@ Nothing is downloaded or installed unless the player asked for it. A finished do
 |---|---|
 | `Updates` | The state (`Phase`): it outlives a screen, and a process finds its files. The check, the download, the install, what the screens draw |
 | `ApkDownload` | The file: `cache/app-update/update.part`, `.apk`, `.tsv`. Plain Java |
+| `Patch`, `SmallUpdate` | An update that carries only what changed: its format, which one fits, its way. Plain Java |
 | `HttpWeb` | Its HTTP: https only, no redirect followed |
 | `ApkCheck`, `Install` | What an APK must be, Android's installer and its answers |
 | `Problem` | Every failure's words and the next step. Plain Java |
@@ -38,6 +39,23 @@ Nothing is downloaded or installed unless the player asked for it. A finished do
   is wrong again is deleted. A checked file is checked again when it is written into Android's installer, so no file changed in between is installed.
 - Before it starts: room for the rest, for the copy Android makes, and 64 MB. Before each connection: a metered network needs the player's yes.
 - Up to four tries that bring nothing new, slower each time. 403 and 429 are GitHub's limits (60 requests an hour for an address): the message names the time.
+
+## Small updates
+
+3DECKER-NX, from 2.1.7 on. A release may have, beside its APKs, `update-[flavor-]FROM-to-TO-HASH.patch`: what changed since the APK whose SHA-256 starts with the 16 digits HASH. The
+app reads its own installed APK once (the sum is kept), and takes the patch made from it (`SmallUpdate.pick`). The page shows the patch's size and, after it, the whole version's.
+
+- The patch comes through `ApkDownload` into `cache/app-update-small`, checked against GitHub's digest like an APK. `Patch.apply` then copies what did not change from the installed APK,
+  adds the rest, and writes `cache/app-update/update.build`. Only when its size and SHA-256 are the ones GitHub lists **for the whole APK** it becomes `update.apk`. From there on
+  nothing differs from a whole download: `Install.check`, the backup of the saves (`UpdateSavesUi`), `Install.commit`, Android's signature check and question.
+- A patch is untrusted input: each length and offset is checked before its use, nothing but the build file is written, and the buffers have a fixed size.
+- The whole version is used when there is no patch for the installed APK (another build, an older version, one installed in parts). When a patch does not work (gone, damaged, an
+  APK that is not the release's) the page says so with the whole version's size, and its button downloads that; nothing more is downloaded before the player says so, and this release is not
+  tried small again. The same when it failed just as the player paused. A download that is deleted is looked at again: the next one is small when it fits. No network, no space and a stop are as for a whole download: what came is kept, and an APK half put together is made again from the patch.
+- Space: the patch, the APK it makes, Android's copy and 64 MB, asked before the download.
+
+The format is in `tools/release/make_patches.py`, which makes the patches; `release.ps1` runs it after the APKs' checks, for each flavor from each of the last 3 versions
+from 2.1.7 on (`-PatchVersions`; an APK that is missing only leaves out its own patch), applies each with the app's own `Patch` and uploads the good ones after the APKs. Nothing there stops a release. An app up to 2.1.6 does not look for them.
 
 ## The install
 
@@ -57,7 +75,7 @@ says the same.
 
 ## For a release
 
-- One `.apk` in a release: every app up to 0.1.10 takes the first one in the list.
+- One `.apk` in a release: every app up to 0.1.10 takes the first one in the list. A small update is a `.patch`, so no app takes it for one.
 - Tags, hotfixes (`vX.Y.Z.W`, seen from 0.1.11 on), version codes and the beta channel (pre-releases only with Settings › App › **Beta updates**): [RELEASING.md](../project/RELEASING.md).
 - A release's SHA-256 is GitHub's own digest of the file; without one the app does not install it.
 
@@ -66,6 +84,7 @@ says the same.
 A test build reads `update.txt` in its files folder (`Android/data/<app>/files`); the release never does. `dir=<folder>` takes a release from a folder: `releases.json`
 as GitHub's API gives it (a tag, `assets[]` with `name`, `size`, `digest`, `browser_download_url` on github.com) and the APK under the link's last part.
 `version=0.1.9` is the version the app takes as its own, `kbs=400` the speed, `cut=3000000` breaks each answer there, `offline=1` and `metered=1` are the network.
+A small update needs the patch beside the APK in that folder and as a second asset in `releases.json` (name, size, digest, a github.com link ending in its name).
 `adb shell am start -n <app>/dev.nxnative.android.MainActivity --ez release_page_sample true` opens the page with a sample.
 
-Tests: `peanuts/tests/test_app_update.py`, `test_github_text.py`, `dm/tools/tests/test_android_update.py`.
+Tests: `peanuts/tests/test_app_update.py`, `test_update_states.py` (the states, with taps between a job's end and its word), `tools/release/test_make_patches.py`, `test_github_text.py`, `dm/tools/tests/test_android_update.py`.

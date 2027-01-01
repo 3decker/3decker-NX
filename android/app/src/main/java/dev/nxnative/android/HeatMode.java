@@ -160,7 +160,7 @@ final class HeatMode {
     /** The game's row in Game settings › Speed */
     static Ui.Setting row(MainActivity a, Game g, Runnable done) {
         String id = g.titleId;
-        return new Ui.Setting(a, "🌡️", TITLE, v -> new Sheet(a).setTitle(TITLE).setSingleChoiceItems(labels(a), checked(a, id), (x, w) -> {
+        return new Ui.Setting(a, "🌡️", TITLE, v -> new Sheet(a).setTitle(TITLE).setMessage(note(a, id)).setSingleChoiceItems(labels(a), checked(a, id), (x, w) -> {
             pick(a, id, w);
             x.dismiss();
             done.run();

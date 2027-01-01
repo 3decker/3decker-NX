@@ -3327,7 +3327,6 @@ For testing. Every switch at Auto	Untuk pengujian. Semua sakelar di Otomatis
 {} switch set. For testing	{} sakelar diatur. Untuk pengujian
 {} switches set. For testing	{} sakelar diatur. Untuk pengujian
 It closed or froze	Tertutup sendiri atau macet
-It did not build or import	Tidak bisa disiapkan atau diimpor
 It draws wrong	Salah gambar
 It runs slowly or stutters	Lambat atau tersendat
 It works well	Berjalan baik
@@ -3336,7 +3335,6 @@ Poor	Buruk
 Playable	Bisa dimainkan
 Good	Bagus
 Great	Sangat bagus
-What happened with {}?	Apa yang terjadi dengan {}?
 How did it run overall?	Secara keseluruhan bagaimana jalannya?
 Send a report	Kirim laporan
 This is what will be sent	Ini yang akan dikirim
@@ -3783,13 +3781,7 @@ Thank you! Your answer was added to report #{}.	Terima kasih! Jawabanmu sudah di
 Could not send it. It will be asked again at the next start.	Tidak bisa dikirim. Akan ditanyakan lagi di start berikutnya.
 The saves of the other consoles too:	Simpanan konsol lain juga:
 Back them up first: they are not in Backup saves.	Cadangkan dulu: tidak termasuk di Cadangkan simpanan.
-Works in another emulator?	Jalan di emulator lain?
-Does it work in another emulator?	Apakah jalan di emulator lain?
-Yes, in another emulator	Ya, di emulator lain
 Its version (for example 1.2.0)	Versinya (misalnya 1.2.0)
-fps there (optional)	fps di sana (opsional)
-No, it does not work in another emulator either	Tidak, di emulator lain juga tidak jalan
-I did not try	Aku tidak mencoba
 Your saves, {}.	Simpananmu, {}.
 Their backups, {}.	Cadangannya, {}.
 The builds in the app's storage, {}. Every game builds again.	Hasil persiapan di penyimpanan aplikasi, {}. Semua game disiapkan lagi.
@@ -5897,7 +5889,6 @@ Use the games you have there without preparing them all again	Pakai game yang ad
 How to bring your games, packs and saves from Peanuts Native, step by step, without preparing every game again.	Cara membawa game, paket, dan simpanan dari Peanuts Native, langkah demi langkah, tanpa menyiapkan tiap game lagi.
 A save folder	Folder simpanan
 A .zip (from Back up saves, or a zipped save folder)	Sebuah .zip (dari Cadangkan simpanan, atau folder simpanan yang di-zip)
-Tap Send: no account is needed. Reports are public: they help others with your phone and help improve the settings.	Ketuk Kirim: tidak perlu akun. Laporan bersifat publik: membantu orang lain dengan HP seperti milikmu dan membantu memperbaiki pengaturan.
 The sound is wrong	Suaranya salah
 Sound	Suara
 What do you hear?	Apa yang kamu dengar?
@@ -5917,9 +5908,7 @@ Is this the same problem as your report #{}?	Apakah ini masalah yang sama dengan
 Yes, the same problem	Ya, masalah yang sama
 No, another problem	Tidak, masalah lain
 The same problem as report #{}	Masalah yang sama dengan laporan #{}
-More details (optional)	Detail lain (opsional)
 See everything that is sent	Lihat semua yang dikirim
-Other ways	Cara lain
 GitHub's page needs an account and does not take the log: with Send it goes.	Halaman GitHub perlu akun dan tidak menerima log: dengan Kirim, log ikut.
 GitHub's page needs an account.	Halaman GitHub perlu akun.
 Report #{} was sent. It shows players with a phone like yours how this game runs.	Laporan #{} terkirim. Ini menunjukkan ke pemain dengan HP seperti milikmu bagaimana game ini berjalan.
@@ -6777,11 +6766,6 @@ L2 and R2, or the right stick, tilt the console, for games that ask for it and c
 From the controller, tilt only	Dari controller, hanya kemiringan
 This controller gives no motion. Games use this device's. To tilt with the controller, turn on Tilt with buttons in the game's settings.	Controller ini tidak memberi data gerak. Game memakai gerak perangkat ini. Untuk memiringkan dengan controller, aktifkan Miringkan dengan tombol di pengaturan game.
 This controller gives no motion. To tilt with it, turn on Tilt with buttons in the game's settings.	Controller ini tidak memberi data gerak. Untuk memiringkan dengannya, aktifkan Miringkan dengan tombol di pengaturan game.
-Did you try other drivers?	Sudah mencoba driver lain?
-Many problems go away with another GPU driver. Try the game with at least 3 different drivers first: that way we know it is a real fault. You can change it on the game's page, under GPU driver.	Banyak masalah hilang dengan driver GPU lain. Coba dulu game ini dengan minimal 3 driver berbeda: dengan begitu kami tahu ini memang kesalahan. Gantinya di halaman game, di Driver GPU.
-Different drivers tried with this game: {}	Driver berbeda yang sudah dicoba dengan game ini: {}
-Send it anyway	Tetap kirim
-Choose another driver	Pilih driver lain
 Invert motion is on	Balik gerak sedang aktif
 PlayStation and Nintendo controllers now move the right way, so the inversion saved for this game may make them aim or tilt the wrong way. If you turned it on to correct your controller, turn it off. If you use it for this device's own motion, keep it on.\n\nYou can change it at any time in Game settings › Controls.	Controller PlayStation dan Nintendo kini bergerak ke arah yang benar, jadi pembalikan yang tersimpan untuk game ini bisa membuat bidikan atau kemiringannya terbalik. Jika kamu mengaktifkannya untuk membetulkan controller, matikan. Jika kamu memakainya untuk gerak perangkat ini, biarkan aktif.\n\nKamu bisa mengubahnya kapan saja di Pengaturan game › Kontrol.
 Turn it off	Matikan
@@ -7359,6 +7343,593 @@ Update all	Perbarui semua
 Updates: {}	Pembaruan: {}
 For the companions you have installed.	Untuk companion yang sudah kamu pasang.
 The companion is for another game version, so it was not installed	Companion ini untuk versi game lain, jadi tidak dipasang
+{} new graphics were found while you played. Add them? The game does not need to be prepared again.	{} grafis baru ditemukan saat Anda bermain. Tambahkan? Game tidak perlu disiapkan lagi.
+1 new graphic was found while you played. Add it? The game does not need to be prepared again.	1 grafis baru ditemukan saat Anda bermain. Tambahkan? Game tidak perlu disiapkan lagi.
+Adding graphics	Menambahkan grafis
+The game stays as it is if this is stopped.	Jika dihentikan, game tetap seperti semula.
+Graphics: {} of {}	Grafis: {} dari {}
+{} graphics were added. They show from the next start.	{} grafis ditambahkan. Terlihat mulai game dibuka berikutnya.
+1 graphic was added. It shows from the next start.	1 grafis ditambahkan. Terlihat mulai game dibuka berikutnya.
+They could not be added. The game stays as it was.	Tidak dapat ditambahkan. Game tetap seperti semula.
+The app is preparing something else. The graphics stay saved.	Aplikasi sedang menyiapkan hal lain. Grafis tetap tersimpan.
+Missing graphics	Grafis yang hilang
+Saved while you play, then offered	Disimpan saat bermain, lalu ditawarkan
+Not saved	Tidak disimpan
+Keeps the graphics the game asks for that its preparation lacks, and offers to add them when you come back. They stay on this phone.	Menyimpan grafis yang diminta game tetapi tidak ada dalam penyiapannya, dan menawarkan untuk menambahkannya saat Anda kembali. Tetap di ponsel ini.
+Graphics found while playing	Grafis yang ditemukan saat bermain
+Most used	Paling sering dipakai
+Speed and heat	Kecepatan dan panas
+More options	Opsi lain
+{} options: picture, battery, heat…	{} opsi: gambar, baterai, panas…
+{}, for this game only	{}, hanya untuk game ini
+For this game only	Hanya untuk game ini
+Higher is sharper; lower runs better.	Lebih tinggi lebih tajam; lebih rendah lebih lancar.
+Higher is smoother; lower heats less.	Lebih tinggi lebih mulus; lebih rendah lebih adem.
+If it looks wrong or runs slow, try another one.	Kalau gambar salah atau lambat, coba yang lain.
+Docked looks better; Handheld is lighter.	Docked lebih bagus; Handheld lebih ringan.
+Enlarges the picture and keeps it sharper.	Memperbesar gambar dan membuatnya lebih tajam.
+How the picture fills your screen.	Cara gambar mengisi layarmu.
+Sharpness, colors and edges, as you like them.	Ketajaman, warna, dan tepi, sesuai seleramu.
+Clearer ground and walls in the distance.	Tanah dan dinding di kejauhan lebih jelas.
+Looks like an old TV.	Meniru TV lama.
+Smoother motion, with a little delay in the controls.	Gerak lebih mulus, dengan sedikit jeda di kontrol.
+Less heat and more battery.	Lebih adem dan baterai lebih awet.
+What the app does before the phone slows down.	Yang dilakukan aplikasi sebelum HP melambat.
+From the next start; while the game runs, its in-game panel changes it at once.	Mulai start berikutnya; saat game berjalan, panel dalam game mengubahnya langsung.
+A name or part of one in any order, a short name like SMO or BotW, a title ID, or the name of your file with its version.	Nama atau sebagiannya dalam urutan apa pun, nama pendek seperti SMO atau BotW, ID judul, atau nama file kamu beserta versinya.
+In your library, {}.	Di koleksi kamu, {}.
+1 amiibo added.	1 amiibo ditambahkan.
+1 file is no amiibo.	1 file bukan amiibo.
+1 was already there.	1 sudah ada.
+{} amiibo added.	{} amiibo ditambahkan.
+{} encrypted, without game data.	{} terenkripsi, tanpa data game.
+{} files are no amiibo.	{} file bukan amiibo.
+{} were already there.	{} sudah ada.
+{} with game data.	{} dengan data game.
+A decrypted dump of it brings that data along.	Salinan yang tidak terenkripsi membawa data itu.
+Its file was encrypted, so game data on the figure stayed behind.	Filenya terenkripsi, jadi data game di figur tidak ikut.
+Not placed in this game yet.	Belum dipakai di game ini.
+Placed {} in this game, last on {}.	Dipakai {} di game ini, terakhir {}.
+{} keeps its data on this amiibo.	{} menyimpan datanya di amiibo ini.
+{} keeps no data on this amiibo.	{} tidak menyimpan data di amiibo ini.
+Holds the build's step logs, its progress file, the app's own messages and a summary of this phone: its model, Android version, memory and free space.	Berisi log tiap langkah persiapan, file progresnya, pesan dari aplikasi, dan ringkasan HP ini: model, versi Android, memori, dan ruang kosong.
+No keys, game files or saves.	Tanpa key, file game, atau simpanan.
+A build with mods is running.	Persiapan dengan mod sedang berjalan.
+The next build starts when it has finished.	Persiapan berikutnya dimulai setelah selesai.
+The next build starts when you close it.	Persiapan berikutnya dimulai saat kamu menutupnya.
+{} of {} games are ready to play.	{} dari {} game siap dimainkan.
+{} beside it were not taken in: a game built from a dump folder has only what the folder holds.	{} di sebelahnya tidak ikut: game yang disiapkan dari folder dump hanya berisi apa yang ada di folder itu.
+It took {}, and {} were kept from before.	Butuh {}, dan {} dipertahankan dari sebelumnya.
+{} could not be read while its shaders were collected, so something may be missing from the picture.	{} tidak bisa dibaca saat shader dikumpulkan, jadi mungkin ada yang kurang di gambar.
+Check that the folder can be written to, then tap Retry.	Pastikan folder bisa ditulisi, lalu ketuk Ulangi.
+Check that the game folder can be written to, then tap Retry.	Pastikan folder game bisa ditulisi, lalu ketuk Ulangi.
+Direct NSP/XCI setup could not start because of a problem in the app.	Penyiapan NSP/XCI langsung tidak bisa dimulai karena masalah di aplikasi.
+Extracting {}'s code made no progress for {}.	Ekstraksi kode {} tidak ada kemajuan selama {}.
+It needs a .nup because it holds other games too, which playing its NSP directly leaves out.	Perlu .nup karena di dalamnya juga ada game lain, yang tidak ikut kalau NSP-nya dimainkan langsung.
+It plays from one .nup{} because it holds other games too, which playing its NSP directly leaves out.	Dimainkan dari satu .nup{} karena di dalamnya juga ada game lain, yang tidak ikut kalau NSP-nya dimainkan langsung.
+No dual-screen companion is available for {} now.	Saat ini tidak ada companion layar ganda untuk {}.
+Not enough free space to build {}: it needs more than {}, and {} is free.	Ruang kosong tidak cukup untuk menyiapkan {}: perlu lebih dari {}, dan yang kosong {}.
+Not enough free space to extract {}'s code.	Ruang kosong tidak cukup untuk mengekstrak kode {}.
+Not enough free space to import {} again: the new game file needs about {} beside the old one while the compressed files are unpacked, and {} is free.	Ruang kosong tidak cukup untuk mengimpor {} lagi: file baru perlu sekitar {} di samping yang lama selama file terkompresi dibongkar, dan yang kosong {}.
+Not enough free space to import {} again: the new game file needs about {} beside the old one, and {} is free.	Ruang kosong tidak cukup untuk mengimpor {} lagi: file baru perlu sekitar {} di samping yang lama, dan yang kosong {}.
+Not enough free space to import {}: its game file needs about {} while the compressed files are unpacked, and {} is free.	Ruang kosong tidak cukup untuk mengimpor {}: filenya perlu sekitar {} selama file terkompresi dibongkar, dan yang kosong {}.
+Not enough free space to import {}: its game file needs about {}, and {} is free.	Ruang kosong tidak cukup untuk mengimpor {}: filenya perlu sekitar {}, dan yang kosong {}.
+Nothing was replaced, the game is as it was.	Tidak ada yang diganti, game tetap seperti semula.
+Nothing was written.	Tidak ada yang ditulis.
+Open the game page and tap Build to make it again.	Buka halaman game dan ketuk Siapkan untuk membuatnya lagi.
+The app cannot delete the old game file.	Aplikasi tidak bisa menghapus file game yang lama.
+The app cannot make a folder for the game's code.	Aplikasi tidak bisa membuat folder untuk kode game.
+The app cannot make a folder for the imported game.	Aplikasi tidak bisa membuat folder untuk game yang diimpor.
+The app cannot tell where to save the imported game.	Aplikasi tidak tahu harus menyimpan game yang diimpor di mana.
+The build of {} goes on when you open the app.	Persiapan {} lanjut saat kamu membuka aplikasi.
+The game is ready to play without one.	Game siap dimainkan tanpa itu.
+The import could not start because of a problem in the app.	Impor tidak bisa dimulai karena masalah di aplikasi.
+The import of {} made no progress for {}, so it was stopped and the queue went on.	Impor {} tidak ada kemajuan selama {}, jadi dihentikan dan antrean lanjut.
+The importer gave no reason (code {}).	Pengimpor tidak memberi alasan (kode {}).
+The old game file was deleted first, as you chose.	File game yang lama dihapus dulu, sesuai pilihanmu.
+The storage filled up while {} was imported, so the import was stopped.	Penyimpanan penuh saat {} diimpor, jadi impor dihentikan.
+What it had written was deleted.	Yang sudah ditulis telah dihapus.
+A game file is no longer where it was found.	Sebuah file game sudah tidak ada di tempat ditemukannya.
+{}, {} % of this step.	{}, {} % dari langkah ini.
+A .dsmod.zip on this device.	File .dsmod.zip di perangkat ini.
+No internet needed.	Tidak perlu internet.
+3decker-NX cannot run this cheat: it uses a part of the cheat format the app does not run ({}).	3decker-NX tidak bisa menjalankan cheat ini: ia memakai bagian format cheat yang tidak didukung aplikasi ({}).
+It stays off.	Tetap mati.
+No code is changed.	Tidak ada kode yang diubah.
+A cheat file has to say which build of the game it was made for.	File cheat harus menyebut untuk build game yang mana ia dibuat.
+From {} for {} {}.	Dari {} untuk {} {}.
+From {} for {}.	Dari {} untuk {}.
+{} has the same cheats.	{} punya cheat yang sama.
+It is in the game from the next start.	Berlaku di game mulai start berikutnya.
+A file in it is larger than {} KB.	Salah satu file di dalamnya lebih dari {} KB.
+It holds more than {} cheat files.	Isinya lebih dari {} file cheat.
+It is an export of another game ({}), not {}.	Ini ekspor dari game lain ({}), bukan {}.
+They come with the app for this game.	Sudah ada di aplikasi untuk game ini.
+{} for {}, build {}.	{} untuk {}, build {}.
+{} more are not supported here: listed, and off.	{} lagi tidak didukung di sini: ada di daftar, dan mati.
+{} more are off here: listed with the reason.	{} lagi mati di sini: ada di daftar beserta alasannya.
+{} more is not supported here: listed, and off.	{} lagi tidak didukung di sini: ada di daftar, dan mati.
+{} more is off here: listed with the reason.	{} lagi mati di sini: ada di daftar beserta alasannya.
+{} came out different when made again from the start.	{} hasilnya berbeda saat dibuat ulang dari awal.
+{} now uses the ones made from the start, so there is nothing to do.	{} sekarang memakai yang dibuat dari awal, jadi tidak ada yang perlu dilakukan.
+This companion is for another game (title ID {}), not {}.	Companion ini untuk game lain (ID judul {}), bukan {}.
+This companion needs a newer version of the app (companion runtime {}, this app has {}).	Companion ini perlu versi aplikasi yang lebih baru (butuh {}, aplikasi ini punya {}).
+Update the app first.	Perbarui aplikasi dulu.
+Version {} is older than the installed version {}.	Versi {} lebih lama dari versi terpasang, {}.
+It is used once the game is built.	Dipakai setelah game disiapkan.
+That game is not in your library yet.	Game itu belum ada di koleksi kamu.
+The companion is used once you add and build it.	Companion dipakai setelah kamu menambahkan dan menyiapkan gamenya.
+{} version {} is installed already for {}.	{} versi {} sudah terpasang untuk {}.
+Check the internet connection, then try again.	Periksa koneksi internet, lalu coba lagi.
+The list of dual-screen companions could not be loaded.	Daftar companion layar ganda tidak bisa dimuat.
+Check your keys, or make a new dump from your console.	Periksa key kamu, atau buat dump baru dari konsolmu.
+Compress it again with nsz's default settings, or build from the uncompressed file.	Kompres lagi dengan setelan bawaan nsz, atau siapkan dari file yang tidak dikompres.
+Compress the game again from your own dump, or build from the uncompressed file.	Kompres lagi game dari dump milikmu, atau siapkan dari file yang tidak dikompres.
+Copy or compress the file again, or build from the uncompressed file.	Salin atau kompres lagi filenya, atau siapkan dari file yang tidak dikompres.
+Copy the file again, or dump it again from your console, then build the game again.	Salin lagi filenya, atau dump lagi dari konsolmu, lalu siapkan game lagi.
+Copy the file again, then build the game again.	Salin lagi filenya, lalu siapkan game lagi.
+Copy the file from your own dump again, then build the game again.	Salin lagi file dari dump milikmu, lalu siapkan game lagi.
+Dump the game again from your console, then build the game again.	Dump lagi game dari konsolmu, lalu siapkan lagi.
+Dump the keys again from your console after updating it, pick them in Settings › Console › Keys, then tap Retry.	Perbarui konsolmu, dump lagi key-nya, pilih di Pengaturan › Konsol › Key, lalu ketuk Ulangi.
+Get it again from your own copy, then build the game again.	Ambil lagi dari salinan milikmu, lalu siapkan game lagi.
+If no game builds, dump the keys again from your console, pick them in Settings › Console › Keys, then tap Retry.	Kalau tidak ada game yang bisa disiapkan, dump lagi key dari konsolmu, pilih di Pengaturan › Konsol › Key, lalu ketuk Ulangi.
+If those keys build your other games, the file is not a dump the app can read, so dump the game again from your console.	Kalau key itu bisa untuk game lain, file ini bukan dump yang bisa dibaca aplikasi, jadi dump lagi game dari konsolmu.
+It does not begin as an NSP, XCI or NCA file does: it may be another kind of file with a game's name, or a download that has not finished.	Awalnya tidak seperti file NSP, XCI, atau NCA: mungkin jenis file lain dengan nama game, atau unduhan yang belum selesai.
+It is not the file its own list describes.	Ini bukan file yang dijelaskan daftarnya sendiri.
+It likely changed when it was copied or downloaded.	Kemungkinan berubah saat disalin atau diunduh.
+Its contents do not match the checksums inside it, so it changed when it was copied or downloaded.	Isinya tidak cocok dengan checksum di dalamnya, jadi berubah saat disalin atau diunduh.
+Its parts are stored decrypted, and the app reads game files only as the console dumps them.	Bagian-bagiannya tersimpan tanpa enkripsi, padahal aplikasi hanya membaca file persis seperti hasil dump konsol.
+None of its parts read with your keys.	Tidak ada bagiannya yang terbaca dengan key kamu.
+One part of it does not read as game data, while its other parts read with your keys, so your keys are fine.	Satu bagian tidak terbaca sebagai data game, sedangkan bagian lain terbaca dengan key kamu, jadi key kamu tidak bermasalah.
+Or leave only this DLC out: on the game's page, under Game files, tap Choose beside DLC.	Atau tinggalkan DLC ini saja: di halaman game, di File game, ketuk Pilih di samping DLC.
+The file is as it was made, so copying it again does not help: its key is wrong, or the app reads this file wrongly.	File ini persis seperti saat dibuat, jadi menyalinnya lagi tidak membantu: key-nya salah, atau aplikasi salah membacanya.
+The file is shorter than its own contents say, so it was not copied or downloaded completely.	File ini lebih pendek dari yang tertulis di isinya, jadi tidak tersalin atau terunduh seluruhnya.
+The game and its other DLC do not need it.	Game dan DLC lainnya tidak memerlukannya.
+Your keys come from an older firmware than this file needs.	Key kamu berasal dari firmware yang lebih lama dari yang dibutuhkan file ini.
+{} could not be opened, so {} was not imported.	{} tidak bisa dibuka, jadi {} tidak diimpor.
+{} does not match your keys, so {} was not imported.	{} tidak cocok dengan key kamu, jadi {} tidak diimpor.
+{} does not open with your keys, so {} was not imported.	{} tidak terbuka dengan key kamu, jadi {} tidak diimpor.
+{} is cut off, so {} was not imported.	{} terpotong, jadi {} tidak diimpor.
+{} is damaged or incomplete, so {} was not imported.	{} rusak atau tidak lengkap, jadi {} tidak diimpor.
+{} is damaged or was changed, so {} was not imported.	{} rusak atau diubah, jadi {} tidak diimpor.
+{} is damaged, so {} was not imported.	{} rusak, jadi {} tidak diimpor.
+{} is not a game dump the app can read, so {} was not imported.	{} bukan dump game yang bisa dibaca aplikasi, jadi {} tidak diimpor.
+{} needs a key your prod.keys does not have ({}), so {} was not imported.	{} perlu key yang tidak ada di prod.keys kamu ({}), jadi {} tidak diimpor.
+{} was changed by a tool after it was dumped, so {} was not imported.	{} diubah oleh sebuah alat setelah di-dump, jadi {} tidak diimpor.
+{} was compressed with settings the app cannot read, so {} was not imported.	{} dikompres dengan setelan yang tidak bisa dibaca aplikasi, jadi {} tidak diimpor.
+Games save by themselves in the app's {}/saves folder; the game's menu (the ≡ button or Back) saves and loads a state.	Game menyimpan sendiri di folder {}/simpanans aplikasi; menu game (tombol ≡ atau Kembali) menyimpan dan memuat state.
+It reads {} and {} games, or one inside a .zip.	Membaca game {} dan {}, atau satu game di dalam .zip.
+{} games play inside the app, with on-screen buttons or a controller.	Game {} dimainkan di dalam aplikasi, dengan tombol di layar atau kontroler.
+If you have them as NSP, use the base NSP or XCI together with the update's NSP (and its DLC): the app makes a new .nup with all of them in it.	Kalau bentuknya NSP, pakai NSP atau XCI dasar bersama NSP update (dan DLC-nya): aplikasi membuat .nup baru berisi semuanya.
+Nothing is deleted: a save copied over is backed up first.	Tidak ada yang dihapus: simpanan yang ditimpa dicadangkan dulu.
+The one you keep plays.	Yang kamu simpan itulah yang dipakai bermain.
+A console where you already chose a driver keeps it.	Konsol yang drivernya sudah kamu pilih tetap memakainya.
+It is used from each console's next start, where it draws with Vulkan.	Dipakai mulai start berikutnya tiap konsol, di tempat yang menggambar dengan Vulkan.
+We have not tried every driver in every console: if one looks worse, undo it here.	Kami belum mencoba semua driver di semua konsol: kalau ada yang terlihat lebih buruk, batalkan di sini.
+You pick which ones.	Kamu yang memilih.
+Some drivers do not work on every phone or Android version.	Beberapa driver tidak berfungsi di semua HP atau versi Android.
+The readiness check closed while the {} GPU driver was loading.	Cek kesiapan tertutup saat driver GPU {} dimuat.
+The graphics self-test closed while the {} GPU driver was loading.	Tes grafis mandiri tertutup saat driver GPU {} dimuat.
+The game closed twice in a row while the {} GPU driver was loading.	Game tertutup dua kali berturut-turut saat driver GPU {} dimuat.
+{} closed twice in a row while the {} GPU driver was loading.	{} tertutup dua kali berturut-turut saat driver GPU {} dimuat.
+Building needs {} GB free next to the game files, and there is {} GB.	Persiapan perlu {} GB kosong di dekat file game, dan yang ada {} GB.
+Cannot make {}.	Tidak bisa membuat {}.
+Free some space, then try again.	Kosongkan ruang, lalu coba lagi.
+{} has {} GB free; a build needs {} GB.	{} punya {} GB kosong; persiapan perlu {} GB.
+Copy the file again from where it came from (your computer or your backup).	Salin lagi file dari asalnya (komputermu atau cadanganmu).
+{} has exefs/ at its top, and no base/ or updates/.	{} punya exefs/ di tingkat atas, tanpa base/ atau updates/.
+{} has no exefs/main.npdm.	{} tidak punya exefs/main.npdm.
+{} is damaged: its index is broken ({}).	{} rusak: indeksnya rusak ({}).
+{} is not a readable file.	{} bukan file yang bisa dibaca.
+{} is not a readable folder.	{} bukan folder yang bisa dibaca.
+A build of {} stopped part way, and the next Build would go on with it instead of using the build you picked.	Persiapan {} berhenti di tengah jalan, dan Siapkan berikutnya akan melanjutkannya alih-alih memakai yang kamu pilih.
+Its shaders are of an older version: Build brings them up to date.	Shadernya dari versi lama: Siapkan akan memperbaruinya.
+The new pack replaces it once it has been checked; if it is refused, the one there stays.	Paket baru menggantikannya setelah diperiksa; kalau ditolak, yang sekarang tetap ada.
+Build makes them again for this app.	Siapkan membuatnya lagi untuk aplikasi ini.
+{} has a pack already, from an earlier build or import.	{} sudah punya paket, dari persiapan atau impor sebelumnya.
+{} is running: stop it first (its game menu, Stop the game).	{} sedang berjalan: hentikan dulu (menu game, Hentikan game).
+Build makes the game's .nup from your files and uses this pack, so its shaders are not made again.	Siapkan membuat .nup game dari filemu dan memakai paket ini, jadi shadernya tidak dibuat lagi.
+Build uses this pack, so its shaders are not made again.	Siapkan memakai paket ini, jadi shadernya tidak dibuat lagi.
+Build makes the game's .nup from your files and uses this pack.	Siapkan membuat .nup game dari filemu dan memakai paket ini.
+Build uses this pack.	Siapkan memakai paket ini.
+A setting may help: {} {}.	Satu setelan mungkin membantu: {} {}.
+Nintendo DS games (.nds) are added under All consoles, in Nintendo DS games folders.	Game Nintendo DS (.nds) ditambahkan di Semua konsol, di folder game Nintendo DS.
+Add your firmware first (Settings › Console › Firmware), then play.	Tambahkan firmware kamu dulu (Pengaturan › Konsol › Firmware), lalu main.
+{} stops at startup with Android's fonts.	{} berhenti saat mulai dengan font Android.
+Add it in {} first, or send the game's file instead.	Tambahkan dulu di {}, atau kirim file gamenya.
+Check that All files access is on.	Pastikan akses ke semua file aktif.
+No game with title ID {} is on Home.	Tidak ada game dengan ID judul {} di Beranda.
+Set the frontend to send the file's path, or its storage (SAF) URI from the phone's own storage.	Atur frontend agar mengirim jalur file, atau URI penyimpanan (SAF) dari penyimpanan HP sendiri.
+The frontend sent no game: send the .nup (or the game folder) as the intent's data, or the extra "game" with its path.	Frontend tidak mengirim game: kirim .nup (atau folder game) sebagai data intent, atau extra "game" berisi jalurnya.
+The frontend sent {}, which is not a file on this phone's storage by a path the app can read.	Frontend mengirim {}, yang bukan file di penyimpanan HP ini dengan jalur yang bisa dibaca aplikasi.
+{} cannot be read.	{} tidak bisa dibaca.
+{} is not there (the frontend sent {}).	{} tidak ada di sana (frontend mengirim {}).
+{}: rename it so that its name ends in ".nup" or ".nsp" (lower case); the game and the tools read only that name.	{}: ganti namanya agar berakhiran ".nup" atau ".nsp" (huruf kecil); game dan alatnya hanya membaca nama itu.
+The save folder {} in the saves folder cannot be used ({}).	Folder simpanan {} di folder simpanan tidak bisa dipakai ({}).
+Your save could not be backed up ({}), so the game does not start without its code mods: it could write over the save you made with them.	Save kamu tidak bisa dicadangkan ({}), jadi game tidak dimulai tanpa mod kodenya: ia bisa menimpa simpanan yang kamu buat dengan mod itu.
+Version {}, no update.	Versi {}, tanpa update.
+A copy is already running.	Penyalinan sudah berjalan.
+Pick {}'s file, or add it with Add game.	Pilih file {}, atau tambahkan dengan Tambah game.
+{} holds another game ({}), not {} ({}).	{} berisi game lain ({}), bukan {} ({}).
+Turn off Load NSP / XCI directly (Settings › Library), build the game again, then try again.	Matikan Muat NSP / XCI langsung (Pengaturan › Koleksi), siapkan game lagi, lalu coba lagi.
+{} of the game is {} MB or more, more than the app reads at once from NSP or XCI files.	{} dari game berukuran {} MB atau lebih, lebih dari yang dibaca aplikasi sekaligus dari file NSP atau XCI.
+Each console's emulator lists what it runs.	Emulator tiap konsol mencantumkan apa yang bisa dijalankannya.
+The other consoles have no list by game: most of their games work.	Konsol lain tidak punya daftar per game: sebagian besar gamenya berjalan.
+A shortcut on the phone's home screen that starts this game.	Pintasan di layar utama HP yang memulai game ini.
+A wider picture where the game can draw one.	Gambar lebih lebar kalau game bisa menggambarnya.
+KEY=VALUE lines for the host, one a line (# starts a comment).	Baris KEY=VALUE untuk mesin, satu per baris (# memulai komentar).
+Menus and text follow the window.	Menu dan teks mengikuti jendela.
+Sizes marked about are estimates.	Ukuran yang ditandai sekitar adalah perkiraan.
+The 3D pictures are made from your game files when the game is prepared.	Gambar 3D dibuat dari file game kamu saat game disiapkan.
+The 3D scene as a scale of the window's upscaler output, before the upscaler takes it to the window: lower is faster and softer.	Adegan 3D sebagai skala dari hasil upscaler, sebelum dibawa ke jendela: lebih rendah lebih cepat dan lebih lembut.
+The 3D scene as a share of the picture, set through the game's own settings: higher is sharper and slower, menus and text stay sharp.	Adegan 3D sebagai bagian dari gambar, lewat setelan game sendiri: lebih tinggi lebih tajam dan lebih lambat, menu dan teks tetap tajam.
+They come after env.txt and win over it, for {} only.	Ini dibaca setelah env.txt dan mengalahkannya, hanya untuk {}.
+A .nup made from your game files: Build and Rebuild use it as it is.	.nup yang dibuat dari file game kamu: Siapkan dan Siapkan ulang memakainya apa adanya.
+A dump folder: the build uses it as it is.	Folder dump: dipakai apa adanya.
+A page made for this game on the second screen while it plays (a map, stats, items).	Halaman khusus game ini di layar kedua selama bermain (peta, statistik, item).
+DLC files next to it are read too.	File DLC di sebelahnya juga dibaca.
+Import again makes it anew.	Impor lagi membuatnya dari awal.
+Rescan, or pick the game folder again in Settings › Library.	Pindai ulang, atau pilih lagi folder game di Pengaturan › Koleksi.
+Stop keeps what it made so far.	Hentikan tetap menyimpan yang sudah dibuat.
+{} is no longer where the app found it.	{} sudah tidak ada di tempat aplikasi menemukannya.
+Install the app again, then tap Retry.	Pasang lagi aplikasi, lalu ketuk Ulangi.
+This app version is missing a file it needs for this game.	Versi aplikasi ini kekurangan file yang diperlukan untuk game ini.
+Its companion cannot be changed while the game runs.	Companion-nya tidak bisa diubah selama game berjalan.
+Building {} needs its build kit ({}) from the kits release on GitHub.	Menyiapkan {} perlu kit-nya ({}) dari rilis kit di GitHub.
+Building {} needs its build kit ({}) once.	Menyiapkan {} perlu kit-nya ({}) satu kali.
+Download the kit from the kits release page, or connect once so the app can check newer kits.	Unduh kit dari halaman rilis kit, atau sambungkan internet sekali agar aplikasi bisa memeriksa kit yang lebih baru.
+It could not be downloaded, so nothing was started.	Tidak bisa diunduh, jadi tidak ada yang dimulai.
+Remove unsigned kits or turn Allow unsigned build kits off in Settings › App › Build kits, then build it again.	Hapus kit persiapan tanpa tanda tangan atau matikan Izinkan kit persiapan tanpa tanda tangan di Pengaturan › Aplikasi › Kit persiapan, lalu siapkan lagi.
+The build kit for {} did not match its checksum, so it was not used.	Kit untuk {} tidak cocok dengan checksum-nya, jadi tidak dipakai.
+The unsigned build kit of {} cannot be used any more: {}.	Kit persiapan tanpa tanda tangan untuk {} tidak bisa dipakai lagi: {}.
+There is no internet now, so nothing was started.	Sekarang tidak ada internet, jadi tidak ada yang dimulai.
+This app version has no build kit for {}.	Versi aplikasi ini tidak punya kit untuk {}.
+This file does not match a build kit this app knows, so it was not used: {}.	File ini tidak cocok dengan kit yang dikenal aplikasi, jadi tidak dipakai: {}.
+This unsigned build kit was not used: {}.	Kit persiapan tanpa tanda tangan ini tidak dipakai: {}.
+Try again later.	Coba lagi nanti.
+Update the app, then build it again.	Perbarui aplikasi, lalu siapkan lagi.
+A mod kit converts a whole mod, such as CTGP Deluxe, for your version of the game.	Mod kit mengonversi satu mod utuh, seperti CTGP Deluxe, untuk versi game kamu.
+Kept on the phone, a build starts at once and works without internet.	Kalau disimpan di HP, persiapan langsung dimulai dan bisa tanpa internet.
+Newer versions are downloaded only when you allow it, and an installed mod changes only when you update it in the game's Mods & Cheats.	Versi baru hanya diunduh kalau kamu izinkan, dan mod terpasang hanya berubah kalau kamu perbarui di Mod & Cheat game.
+The app brings mod kits.	Aplikasi membawa mod kit.
+{} of {} build kits are on this phone.	{} dari {} kit ada di HP ini.
+Use another driver.	Pakai driver lain.
+{}: draws broken on this phone (striped picture, broken menus).	{}: gambarnya rusak di HP ini (bergaris, menu rusak).
+Before each one the queue waits while the phone is hot, the battery is low or a game runs.	Sebelum tiap game, antrean menunggu kalau HP panas, baterai lemah, atau ada game berjalan.
+They are prepared one after the other.	Disiapkan satu per satu.
+{} is left out: its page asks first, for a file that is gone, an untested game version or an import again.	{} tidak ikut: halamannya bertanya dulu, karena file hilang, versi game belum diuji, atau perlu impor lagi.
+{} are left out: their page asks first, for a file that is gone, an untested game version or an import again.	{} tidak ikut: halamannya bertanya dulu, karena file hilang, versi game belum diuji, atau perlu impor lagi.
+{} need preparing.	{} perlu disiapkan.
+{} needs preparing.	{} perlu disiapkan.
+Build it on its game page, then join.	Siapkan di halaman gamenya, lalu gabung.
+It shows up when the game looks for rooms.	Muncul saat game mencari ruang.
+Other version: {}.	Versi lain: {}.
+When someone leaves, the room shows up as open again.	Saat ada yang keluar, ruang tampil terbuka lagi.
+You can start now: it shows up in your game as soon as {} does.	Kamu bisa mulai sekarang: ruang muncul di game begitu {} membuatnya.
+{} added.	{} ditambahkan.
+{} and look for rooms.	{} dan cari ruang.
+{} has not created the room in {} yet.	{} belum membuat ruang di {}.
+{} plays {}.	{} memainkan {}.
+3decker-NX is free software under the GPL-3.0-or-later.	3decker-NX adalah perangkat lunak bebas di bawah GPL-3.0-or-later.
+A save backup or restore of {} is still working: Play waits for it.	Pencadangan atau pemulihan simpanan {} masih berjalan: Main menunggunya.
+No RomFS in {} (looked for {}, romfs/ and updates/<version>/romfs).	Tidak ada RomFS di {} (dicari {}, romfs/, dan updates/<version>/romfs).
+The open-source licenses and credits are in Settings, About, Licenses.	Lisensi sumber terbuka dan kredit ada di Pengaturan, Tentang, Lisensi.
+{} is not there.	{} tidak ada di sana.
+Install a PanVK driver that has them ({}) and pick it there, or in the game's page › Graphics.	Pasang driver PanVK yang memilikinya ({}) lalu pilih di sana, atau di halaman game › Grafis.
+Pick a PanVK build that has them ({}), there or in the game's page › Graphics.	Pilih versi PanVK yang memilikinya ({}), di sana atau di halaman game › Grafis.
+Try another PanVK build ({}), there or in the game's page › Graphics.	Coba versi PanVK lain ({}), di sana atau di halaman game › Grafis.
+{} holds 1 Mii.	{} berisi 1 Mii.
+{} holds {} Miis.	{} berisi {} Mii.
+The mods that are on add too many parts of the game's code: {}, and the app can load {}.	Mod yang aktif menambah terlalu banyak bagian kode game: {}, dan aplikasi bisa memuat {}.
+Turn a mod off, then build again.	Matikan satu mod, lalu siapkan lagi.
+Turn {} off, or remove {} from its exefs folder.	Matikan {}, atau hapus {} dari folder exefs-nya.
+{} adds a part of the game's code that this app version cannot load for this game, so it cannot be built with that mod.	{} menambah bagian kode game yang tidak bisa dimuat versi aplikasi ini untuk game ini, jadi tidak bisa disiapkan dengan mod itu.
+{} is being built with mods now.	{} sedang disiapkan dengan mod.
+{} is ready to play with mods.	{} siap dimainkan dengan mod.
+By {}.	Oleh {}.
+From {}.	Dari {}.
+Add the download from the mod's own site, its zip or the folder it unpacks to.	Tambahkan unduhan dari situs mod itu sendiri, zip-nya atau folder hasil ekstraknya.
+This folder is {} as an earlier version of the app converted it, not its download, so its mod kit cannot update it.	Folder ini adalah {} hasil konversi versi aplikasi sebelumnya, bukan unduhannya, jadi mod kit tidak bisa memperbaruinya.
+For Switch 2 games the app takes mods that replace files (romfs) and cheats, not code yet.	Untuk game Switch 2, aplikasi menerima mod yang mengganti file (romfs) dan cheat, belum kode.
+If they are the game's own files, put them in a folder named romfs and add that folder.	Kalau itu file game sendiri, taruh di folder bernama romfs lalu tambahkan folder itu.
+Its folders ({}) would be SD card files, which only a mod with code reads, and this game has no such mod.	Foldernya ({}) akan jadi file kartu SD, yang hanya dibaca mod berkode, dan game ini tidak punya mod seperti itu.
+No romfs, exefs or cheats folder for the game is in it.	Tidak ada folder romfs, exefs, atau cheats untuk game di dalamnya.
+No romfs, exefs or cheats folder found.	Tidak ditemukan folder romfs, exefs, atau cheats.
+Not imported.	Tidak diimpor.
+Point to the mod's own folder (with romfs/exefs inside), an Atmosphère-layout folder (atmosphere/contents/<title ID>/...), a folder with one mod in mods/contents/<title ID>/<mod>/..., or its zip.	Pilih folder mod itu sendiri (berisi romfs/exefs), folder bergaya Atmosphère (atmosphere/contents/<title ID>/...), folder dengan satu mod di mods/contents/<title ID>/<mod>/..., atau zip-nya.
+This app plays only the game's 64-bit versions, so that code cannot run here.	Aplikasi ini hanya memainkan versi 64-bit game, jadi kode itu tidak bisa berjalan di sini.
+This mod changes the game's code (exefs).	Mod ini mengubah kode game (exefs).
+This mod is for another game: its exefs/main.npdm is for title ID {}, not this game ({}).	Mod ini untuk game lain: exefs/main.npdm-nya untuk ID judul {}, bukan game ini ({}).
+This mod is for title ID {}, not this game ({}).	Mod ini untuk ID judul {}, bukan game ini ({}).
+This mod's code is made for a 32-bit version of the game (its exefs/main.npdm says so).	Kode mod ini dibuat untuk versi 32-bit game (tertulis di exefs/main.npdm-nya).
+Allow downloads to install with the newest one.	Izinkan unduhan untuk memasang dengan yang terbaru.
+Its mod kit converts it for yours and is downloaded once, {}.	Mod kit-nya mengonversinya untuk versimu dan diunduh sekali saja, {}.
+Its mod kit converts it, and this app does not download kits.	Mod kit-nya mengonversinya, dan aplikasi ini tidak mengunduh kit.
+Mod kit {}.	Mod kit {}.
+Pick the kit's file.	Pilih file kit-nya.
+The mod kit of {} needs a newer version of 3decker-NX.	Mod kit {} perlu versi 3decker-NX yang lebih baru.
+Version {} is on this device.	Versi {} ada di perangkat ini.
+Without the kit nothing was changed.	Tanpa kit itu, tidak ada yang diubah.
+{} installs with its mod kit.	{} dipasang dengan mod kit-nya.
+{} was made for another version of the game, and its mod kit converts it.	{} dibuat untuk versi game lain, dan mod kit-nya mengonversinya.
+{} was made for another version of the game.	{} dibuat untuk versi game lain.
+Version {} needs a newer version of 3decker-NX.	Versi {} perlu versi 3decker-NX yang lebih baru.
+Version {} cannot be used ({}).	Versi {} tidak bisa dipakai ({}).
+Version {} could not be downloaded ({}).	Versi {} tidak bisa diunduh ({}).
+Version {} of this mod kit needs a newer version of 3decker-NX.	Versi {} mod kit ini perlu versi 3decker-NX yang lebih baru.
+Then the game starts.	Setelah itu game dimulai.
+{}: finding its shaders, {} %.	{}: mencari shadernya, {} %.
+{}: finding its shaders.	{}: mencari shadernya.
+{}: translating its new shaders, {} of them, {} %.	{}: mengonversi shader barunya, {} buah, {} %.
+3decker-NX adds zip files.	3decker-NX menambahkan file zip.
+Extract this 7z file with a file manager, then share a zip with 3decker-NX, or add the folder in the game's Mods & Cheats.	Ekstrak file 7z ini dengan manajer file, lalu bagikan zip ke 3decker-NX, atau tambahkan foldernya di Mod & Cheat game.
+Extract this RAR file with a file manager, then share a zip with 3decker-NX, or add the folder in the game's Mods & Cheats.	Ekstrak file RAR ini dengan manajer file, lalu bagikan zip ke 3decker-NX, atau tambahkan foldernya di Mod & Cheat game.
+A change to a part of the code this app converts differently does not take effect, and the game's log names it.	Perubahan pada bagian kode yang dikonversi aplikasi secara berbeda tidak berpengaruh, dan log game menyebutkannya.
+If that backup fails, the game does not start.	Kalau pencadangan itu gagal, game tidak dimulai.
+It changes the game's code while the game runs.	Mengubah kode game saat game berjalan.
+The app backs up the save first when it changed since the last backup, and Restore saves on the game's Saves tab brings it back.	Aplikasi mencadangkan simpanan dulu kalau berubah sejak cadangan terakhir, dan Pulihkan simpanan di tab Simpanan game mengembalikannya.
+The game may change or replace the save you made with the mods, even before its first picture shows, and that cannot be undone in the game.	Game bisa mengubah atau mengganti simpanan yang kamu buat dengan mod, bahkan sebelum gambar pertamanya muncul, dan itu tidak bisa dibatalkan di dalam game.
+The log (Share log) shows whether it ran: a "hooks:" line for each change; with none, the game started without this module.	Log (Bagikan log) menunjukkan apakah ia berjalan: satu baris "hooks:" untuk tiap perubahan; kalau tidak ada, game dimulai tanpa modul ini.
+{} (from {}) looks like an exlaunch-style hook module.	{} (dari {}) tampaknya modul hook bergaya exlaunch.
+{} starts without its code mods.	{} dimulai tanpa mod kodenya.
+A mod is being deleted.	Sebuah mod sedang dihapus.
+Add this one when that is done.	Tambahkan yang ini setelah selesai.
+Build it once, then add the mod again.	Siapkan sekali, lalu tambahkan mod lagi.
+Delete {} when the build has ended.	Hapus {} setelah persiapan selesai.
+The mod can change when it is closed.	Mod bisa diubah setelah game ditutup.
+The mod can change when that has ended.	Mod bisa diubah setelah itu selesai.
+What is left of it is removed the next time this page is opened.	Sisanya dihapus saat halaman ini dibuka lagi.
+Install, the switches and Build with mods wait for it.	Pasang, sakelar, dan Siapkan dengan mod menunggunya.
+{} has no build yet.	{} belum disiapkan.
+{} is being built with its mods now.	{} sedang disiapkan dengan modnya.
+The file's own number is {}.	Angka di filenya sendiri adalah {}.
+The new number is in the game from the next start.	Angka baru berlaku di game mulai start berikutnya.
+3decker-NX couldn't keep that.	3decker-NX tidak bisa menyimpannya.
+A friend code has two letters and twelve digits, like SW-1234-5678-9012.	Kode teman terdiri dari dua huruf dan dua belas angka, seperti SW-1234-5678-9012.
+A friend list is full at 300 friends.	Daftar teman penuh pada 300 teman.
+Block {}?	Blokir {}?
+Decline {}'s request?	Tolak permintaan {}?
+Disconnect {} from {}?	Putuskan {} dari {}?
+Either of you can send a new request later.	Salah satu dari kalian bisa mengirim permintaan baru nanti.
+Make {} a favorite?	Jadikan {} favorit?
+Remove {} as a friend?	Hapus {} dari teman?
+Remove {} from your favorites?	Hapus {} dari favorit?
+The sign-in ran out.	Sesi masuk habis.
+Unblock {}?	Buka blokir {}?
+{} has no online account.	{} tidak punya akun online.
+{} is no longer your friend on Nextendo, in every game.	{} bukan lagi temanmu di Nextendo, di semua game.
+{}'s online mode plays on Nextendo Network, with players worldwide.	Mode online {} dimainkan di Nextendo Network, dengan pemain dari seluruh dunia.
+A new Prepare starts from the beginning.	Persiapan baru dimulai dari awal.
+Converting the game's code takes a few minutes, then it makes {} shaders for this phone, {} in the background, best on the charger.	Mengonversi kode game butuh beberapa menit, lalu {} shader dibuat untuk HP ini, {} di latar belakang, sebaiknya sambil dicas.
+Delete the prepared pack?	Hapus paket yang sudah disiapkan?
+Delete working files?	Hapus file kerja?
+Forget this job?	Lupakan tugas ini?
+Making {} new shaders for this phone, {}, in the background.	Membuat {} shader baru untuk HP ini, {}, di latar belakang.
+Needs about 1.5 GB of free space, {} GB free now.	Perlu sekitar 1,5 GB kosong, sekarang ada {} GB.
+Saves are never deleted here.	Simpanan tidak pernah dihapus di sini.
+Tap Pause on its card first, then try again.	Ketuk Jeda di kartunya dulu, lalu coba lagi.
+Tap Resume on its card, or delete its working files first: tap ⋯, then Delete working files.	Ketuk Lanjutkan di kartunya, atau hapus dulu file kerjanya: ketuk ⋯, lalu Hapus file kerja.
+The app builds the game from your game files.	Aplikasi menyiapkan game dari file game kamu.
+The game will not start until it is prepared again (about 30-45 minutes).	Game tidak akan mulai sampai disiapkan lagi (sekitar 30-45 menit).
+The other {} are kept from before.	{} lainnya dipertahankan dari sebelumnya.
+These game files are already being built into another folder.	File game ini sudah disiapkan ke folder lain.
+Update the build?	Perbarui hasil persiapan?
+You can tap Pause at any time.	Kamu bisa ketuk Jeda kapan saja.
+The 3DS emulator cannot play those yet.	Emulator 3DS belum bisa memainkan yang seperti itu.
+This is a Game Boy Advance game from the 3DS Virtual Console.	Ini game Game Boy Advance dari Virtual Console 3DS.
+{} has no main.npdm (base/exefs/, updates/<version>/exefs/ or exefs/).	{} tidak punya main.npdm (base/exefs/, updates/<version>/exefs/, atau exefs/).
+One of its compressed files uses a format this app version cannot unpack, which is not a fault of your game files.	Salah satu file terkompresinya memakai format yang belum bisa dibongkar versi aplikasi ini, dan itu bukan salah file game kamu.
+Rewriting the game's code stopped, so the app could not unpack the game's compressed files to find its shaders.	Konversi kode game berhenti, jadi aplikasi tidak bisa membongkar file terkompresi game untuk mencari shadernya.
+Share the build log so a later version can add it.	Bagikan log persiapan agar versi berikutnya bisa menambahkannya.
+Some of the build's files for {} went missing.	Beberapa file persiapan {} hilang.
+The app could not compare the shaders in your game files with its list for {}.	Aplikasi tidak bisa membandingkan shader di file game kamu dengan daftarnya untuk {}.
+The phone ran out of memory while finding the shaders.	HP kehabisan memori saat mencari shader.
+This game cannot be built on the phone yet.	Game ini belum bisa disiapkan di HP.
+This is not a fault of your game files.	Ini bukan salah file game kamu.
+{} of its compressed files use a format this app version cannot unpack, which is not a fault of your game files.	{} file terkompresinya memakai format yang belum bisa dibongkar versi aplikasi ini, dan itu bukan salah file game kamu.
+{} is running: stop it first (its in-game panel › Stop the game).	{} sedang berjalan: hentikan dulu (panel dalam game › Hentikan game).
+The app's list for this game is damaged.	Daftar aplikasi untuk game ini rusak.
+Tap a Switch button, then press the controller button for it.	Ketuk tombol Switch, lalu tekan tombol kontroler untuknya.
+Copy it into the app, or put it on the phone's storage or an SD card and pick it there.	Salin ke aplikasi, atau taruh di penyimpanan HP atau kartu SD lalu pilih di sana.
+Put the .nup on the phone's storage or an SD card and pick it there, or copy it into the app.	Taruh .nup di penyimpanan HP atau kartu SD lalu pilih di sana, atau salin ke aplikasi.
+The place {} is in does not let the app keep reading it after a restart.	Tempat {} berada tidak mengizinkan aplikasi terus membacanya setelah dimulai ulang.
+{} is a compressed file.	{} adalah file terkompresi.
+{} is in a place that only streams files, such as a cloud folder, and the game needs to read any part of the file at any time.	{} ada di tempat yang hanya mengalirkan file, seperti folder cloud, padahal game perlu membaca bagian mana pun kapan saja.
+{} is not a file this app was given.	{} bukan file yang diberikan ke aplikasi ini.
+Pick a .nup (or an NSP Box .nsp), or copy a dump folder into the app.	Pilih .nup (atau .nsp dari NSP Box), atau salin folder dump ke aplikasi.
+Rename it.	Ganti namanya.
+{} is not a .nup or .nsp file.	{} bukan file .nup atau .nsp.
+{}: a name with ".nup:" or ".nsp:" inside it cannot be told from a package name.	{}: nama yang berisi ".nup:" atau ".nsp:" tidak bisa dibedakan dari nama paket.
+{}: rename it so that its name ends in ".nup" or ".nsp" (lower case), then pick it again.	{}: ganti namanya agar berakhiran ".nup" atau ".nsp" (huruf kecil), lalu pilih lagi.
+Remove {} from the room?	Keluarkan {} dari ruang?
+Keep one in it.	Sisakan satu saja di dalamnya.
+Their skins are larger than {} MB together: not a controller's.	Skin-nya berjumlah lebih dari {} MB: ini bukan file kontrol.
+These files hold more than {} skins.	File ini berisi lebih dari {} skin.
+This file holds more than {} skins.	File ini berisi lebih dari {} skin.
+This zip holds more than one layout ({}).	Zip ini berisi lebih dari satu tata letak ({}).
+This zip holds more than {} files: not a controller's.	Zip ini berisi lebih dari {} file: ini bukan file kontrol.
+This zip unpacks to more than {} MB: not a controller's.	Zip ini menjadi lebih dari {} MB setelah dibongkar: ini bukan file kontrol.
+{} is larger than {} MB: not a controller's.	{} lebih dari {} MB: ini bukan file kontrol.
+A file of the mod is missing ({}).	Ada file mod yang hilang ({}).
+A game was started.	Sebuah game dimulai.
+Close it and try again.	Tutup lalu coba lagi.
+60 fps is not in this game's build, so the game started at its own frame rate.	60 fps tidak ada di hasil persiapan game ini, jadi game mulai dengan laju bawaannya.
+60 fps plays the game with its speed fixed for 60 fps.	60 fps memainkan game dengan kecepatan yang disesuaikan untuk 60 fps.
+Build the game again to add it.	Siapkan game lagi untuk menambahkannya.
+Your pick applies at the next start.	Pilihanmu berlaku di start berikutnya.
+Android did not let the build start again.	Android tidak mengizinkan persiapan dimulai lagi.
+Android did not let the build start in the background.	Android tidak mengizinkan persiapan dimulai di latar belakang.
+Build anyway may make a game that does not start or crashes, and its first build looks at every shader.	Tetap menyiapkan bisa menghasilkan game yang tidak mulai atau crash, dan persiapan pertamanya memeriksa semua shader.
+Let that build finish, or delete its working files, then tap Retry.	Biarkan persiapan itu selesai, atau hapus file kerjanya, lalu ketuk Ulangi.
+Nothing is lost.	Tidak ada yang hilang.
+Open {} and tap Resume on the game's card.	Buka {} dan ketuk Lanjutkan di kartu game.
+The app cannot use these game files for a build with mods.	Aplikasi tidak bisa memakai file game ini untuk persiapan dengan mod.
+The build could not start because of a problem in the app.	Persiapan tidak bisa dimulai karena masalah di aplikasi.
+The build with mods could not start because of a problem in the app.	Persiapan dengan mod tidak bisa dimulai karena masalah di aplikasi.
+These game files already have an unfinished build of another version.	File game ini sudah punya persiapan versi lain yang belum selesai.
+This game has an unfinished build in another folder.	Game ini punya persiapan yang belum selesai di folder lain.
+To go on with it, pick that folder as the game's Build destination, then tap Build.	Untuk melanjutkannya, pilih folder itu sebagai Tujuan persiapan game, lalu ketuk Siapkan.
+{} made no progress for {}, so it was stopped.	{} tidak ada kemajuan selama {}, jadi dihentikan.
+{} stopped because its process ended ({}) and Android did not start it again.	{} berhenti karena prosesnya berakhir ({}) dan Android tidak memulainya lagi.
+{} stopped because its process ended and Android did not start it again.	{} berhenti karena prosesnya berakhir dan Android tidak memulainya lagi.
+{} stopped making progress.	{} berhenti maju.
+Add that update to the game, then build again.	Tambahkan update itu ke game, lalu siapkan lagi.
+All of them are in {}.	Semuanya ada di {}.
+Android closed the build {} times while {}.	Android menutup persiapan {} kali pada langkah ini: {}.
+Dump the game again and tap Retry, or tap Try anyway.	Dump lagi game dan ketuk Ulangi, atau ketuk Tetap coba.
+If you dumped the game again, tap Retry.	Kalau game sudah kamu dump lagi, ketuk Ulangi.
+If you have DLC for this game, it may be missing from the game files.	Kalau kamu punya DLC game ini, mungkin DLC itu tidak ada di file game.
+One possible reason is DLC that was not part of the dump: if you have DLC for this game, dump the game again with its DLC and tap Retry.	Salah satu kemungkinannya DLC tidak ikut di dump: kalau kamu punya DLC game ini, dump lagi game beserta DLC-nya dan ketuk Ulangi.
+One possible reason is DLC that was not part of the import: if you have DLC for this game, set the DLC folder in Settings under Library, then tap Import again on the game page.	Salah satu kemungkinannya DLC tidak ikut diimpor: kalau kamu punya DLC game ini, atur folder DLC di Pengaturan, di Koleksi, lalu ketuk Impor lagi di halaman game.
+Some shaders could not be made.	Beberapa shader tidak bisa dibuat.
+The app found no shaders in the game files of {}, so the game could not draw and was not built.	Aplikasi tidak menemukan shader di file {}, jadi game tidak bisa menggambar dan tidak disiapkan.
+The game files do not have the shaders this app expects for this game version.	File game tidak berisi shader yang diharapkan aplikasi untuk versi ini.
+The game files may be incomplete or changed.	File game mungkin tidak lengkap atau sudah diubah.
+The shaders in your game files are not the ones this app knows for {}, so the game files may be incomplete or changed.	Shader di file game kamu bukan yang dikenal aplikasi untuk {}, jadi file game mungkin tidak lengkap atau sudah diubah.
+This game plays only from the version its own Vulkan shaders were checked with.	Game ini hanya bisa dimainkan mulai versi yang shader Vulkan-nya sudah diperiksa.
+This game plays only from {}, the version its own Vulkan shaders were checked with.	Game ini hanya bisa dimainkan mulai {}, versi yang shader Vulkan-nya sudah diperiksa.
+Try anyway builds the game without them, so some effects may not show.	Tetap coba menyiapkan game tanpa itu, jadi beberapa efek mungkin tidak muncul.
+Try anyway builds without them, so what those files hold may be drawn without its materials.	Tetap coba menyiapkan tanpa itu, jadi isi file tersebut mungkin digambar tanpa materialnya.
+{} ended with code {}.	{} berakhir dengan kode {}.
+{} of its {} shaders are not in this game version, so some things may not draw.	{} dari {} shadernya tidak ada di versi game ini, jadi beberapa hal mungkin tidak tergambar.
+{} of the {} shaders this app knows for {} are missing, all of them from files that are not in your game files, for example {}.	{} dari {} shader yang dikenal aplikasi untuk {} tidak ada, semuanya dari file yang tidak ada di file game kamu, misalnya {}.
+{} of the {} shaders this app knows for {} are not in your game files, for example one from {}.	{} dari {} shader yang dikenal aplikasi untuk {} tidak ada di file game kamu, misalnya satu dari {}.
+{} of the {} shaders this app knows for {} are not in your game files.	{} dari {} shader yang dikenal aplikasi untuk {} tidak ada di file game kamu.
+{} of the {} shaders this app knows for {}, are not in your game files, for example one from {}.	{} dari {} shader yang dikenal aplikasi untuk {} tidak ada di file game kamu, misalnya satu dari {}.
+{} of the {} shaders this app knows for {}, are not in your game files.	{} dari {} shader yang dikenal aplikasi untuk {} tidak ada di file game kamu.
+{} stopped because of a problem in the app.	{} berhenti karena masalah di aplikasi.
+{} stopped on a bug in the app's tools ({}), so Retry will stop the same way.	{} berhenti karena bug di alat aplikasi ({}), jadi Ulangi akan berhenti dengan cara yang sama.
+{} stopped on an unexpected error.	{} berhenti karena kesalahan tak terduga.
+{} stopped: this app version's setup for this game lacks its '{}' entry, so Retry will stop the same way.	{} berhenti: setelan game ini di versi aplikasi ini kekurangan '{}', jadi Ulangi akan berhenti dengan cara yang sama.
+Free up {}, then go on.	Kosongkan {}, lalu lanjutkan.
+The update needs {} free, and {} are.	Update perlu {} kosong, dan yang ada {}.
+Try again in a minute, or use another network.	Coba lagi dalam satu menit, atau pakai jaringan lain.
+Try again in an hour, or use another network.	Coba lagi dalam satu jam, atau pakai jaringan lain.
+Try again in {} hours, or use another network.	Coba lagi dalam {} jam, atau pakai jaringan lain.
+Try again in {} minutes, or use another network.	Coba lagi dalam {} menit, atau pakai jaringan lain.
+{} GiB as Android reports it (less than the label), {} GiB free now{}.	{} GiB menurut Android (kurang dari labelnya), {} GiB kosong sekarang{}.
+If the import fails or is stopped, {} cannot be played until a build from its sheet has made the .nup again.	Kalau impor gagal atau dihentikan, {} tidak bisa dimainkan sampai persiapan dari halamannya membuat .nup lagi.
+Or delete the old .nup first ({}): then there is room.	Atau hapus dulu .nup lama ({}): setelah itu ruangnya cukup.
+The risk: if the import fails or is stopped, the game has no .nup and cannot be played until a build from its sheet has made one.	Risikonya: kalau impor gagal atau dihentikan, game tidak punya .nup dan tidak bisa dimainkan sampai persiapan dari halamannya membuatnya.
+Your saves, mods and settings are kept.	Simpanan, mod, dan setelan kamu tetap ada.
+{} ({}) is deleted before the new one is made.	{} ({}) dihapus sebelum yang baru dibuat.
+The app's list for this game is missing.	Daftar aplikasi untuk game ini tidak ada.
+Finishing graphics setup could not go on with the build.	Penyelesaian setelan grafis tidak bisa melanjutkan persiapan.
+Finishing graphics setup could not start the game.	Penyelesaian setelan grafis tidak bisa memulai game.
+{} has no device save, but {} has one: restoring only the main save would pair it with another device save, so it is not restored.	{} tidak punya simpanan perangkat, tetapi {} punya: memulihkan simpanan utama saja akan memasangkannya dengan simpanan perangkat lain, jadi tidak dipulihkan.
+Not restored: {}.	Tidak dipulihkan: {}.
+The game may be writing its save.	Game mungkin sedang menulis simpanannya.
+{} is running (it holds its save): stop it first (its in-game panel › Stop the game), then {}.	{} sedang berjalan dan memakai simpanannya: hentikan dulu (panel dalam game › Hentikan game), lalu ulangi: {}.
+{} has no save yet: nothing to back up.	{} belum punya simpanan: tidak ada yang dicadangkan.
+A beta you have installed stays until the next update.	Beta yang sudah kamu pasang tetap ada sampai update berikutnya.
+A build that runs goes on when the phone is unplugged; the next one waits for the charger.	Persiapan yang berjalan tetap lanjut saat HP dicabut; yang berikutnya menunggu charger.
+A builder on a computer connected over adb can show on Home what it does for this device and the games it can bring.	Alat persiapan di komputer yang terhubung lewat adb bisa menampilkan di Beranda apa yang dikerjakannya untuk perangkat ini dan game yang bisa dibawanya.
+A button of your own that opens the quick menu in a game at once.	Tombol pilihanmu yang langsung membuka menu cepat di dalam game.
+A folder for frontends such as Cocoon.	Folder untuk frontend seperti Cocoon.
+A folder the app looks in for your games: NSP, NSZ, XCI and XCZ files, .nup files and dump folders.	Folder tempat aplikasi mencari game kamu: file NSP, NSZ, XCI, dan XCZ, file .nup, dan folder dump.
+A folder with game updates and DLC as NSP or NSZ files, matched to their games by title ID.	Folder berisi update dan DLC game berupa NSP atau NSZ, dicocokkan ke gamenya lewat ID judul.
+A new build starts only while the phone charges.	Persiapan baru hanya dimulai saat HP dicas.
+A new version is a pre-release on GitHub for about a day before it becomes a full release.	Versi baru menjadi pra-rilis di GitHub sekitar satu hari sebelum menjadi rilis penuh.
+A newer version of the app: what it brings, the download and the installation.	Versi aplikasi yang lebih baru: isinya, unduhan, dan pemasangannya.
+Commands over adb still work.	Perintah lewat adb tetap berfungsi.
+Each game ready to play gets a small file here, named after the game, that starts it.	Tiap game yang siap dimainkan mendapat file kecil di sini, bernama sama dengan gamenya, yang memulainya.
+Everything inside shows on Home.	Semua isinya tampil di Beranda.
+Home (on the AYN Thor: Back) still opens the game menu, and held the quick menu.	Home (di AYN Thor: Kembali) tetap membuka menu game, dan bila ditahan, menu cepat.
+Off, only full releases, and a beta on offer goes at once.	Mati: hanya rilis penuh, dan beta yang sedang ditawarkan langsung hilang.
+On, the app leaves what the computer writes unread until you turn it off again.	Nyala: aplikasi tidak membaca yang ditulis komputer sampai kamu mematikannya lagi.
+On, the app offers it already then, marked as a beta.	Nyala: aplikasi sudah menawarkannya saat itu, ditandai sebagai beta.
+Open it to remove it from the list; its files stay where they are.	Buka untuk menghapusnya dari daftar; filenya tetap di tempatnya.
+Open it to turn it off.	Buka untuk mematikannya.
+The app keeps the files current and changes only its own.	Aplikasi menjaga file tetap terbaru dan hanya mengubah miliknya sendiri.
+With downloads on, it looks for newer ones in its releases on GitHub, and an installed mod changes only when you update it in the game's Mods & Cheats.	Dengan unduhan aktif, aplikasi mencari yang lebih baru di rilisnya di GitHub, dan mod terpasang hanya berubah kalau kamu perbarui di Mod & Cheat game.
+Now {} fps{}.	Sekarang {} fps{}.
+A skin's pictures are named after the control (a.png, dpad.png, stick_knob.png), as an ARMSX2 skin's are (ic_controller_cross_button.png), or listed in its skin.json.	Gambar skin dinamai sesuai kontrolnya (a.png, dpad.png, stick_knob.png), seperti skin ARMSX2 (ic_controller_cross_button.png), atau tercantum di skin.json-nya.
+It has more than {} pictures: not a skin.	Isinya lebih dari {} gambar: bukan skin.
+It has no pictures for the controls.	Tidak ada gambar untuk kontrolnya.
+It is larger than {} MB: not a skin.	Ukurannya lebih dari {} MB: bukan skin.
+It unpacks to more than {} MB: not a skin.	Setelah dibongkar lebih dari {} MB: bukan skin.
+Its skin.json is not readable JSON ({}).	skin.json-nya bukan JSON yang bisa dibaca ({}).
+Its skin.json names a picture outside the skin: {}.	skin.json-nya menyebut gambar di luar skin: {}.
+{} is larger than {} KB: not a skin's.	{} lebih dari {} KB: bukan milik skin.
+{} is larger than {} MB: not a skin's.	{} lebih dari {} MB: bukan milik skin.
+{} is {} x {} pixels; a skin's pictures are at most {} x {}.	{} berukuran {} x {} piksel; gambar skin paling besar {} x {}.
+A copy into the app is running: wait for it.	Penyalinan ke aplikasi sedang berjalan: tunggu sampai selesai.
+A game is running: stop it first (its in-game panel › Stop the game).	Ada game yang berjalan: hentikan dulu (panel dalam game › Hentikan game).
+A save backup or a pack export of {} is running: wait for it.	Pencadangan simpanan atau ekspor paket {} sedang berjalan: tunggu sampai selesai.
+Remove {} item?	Hapus {} item?
+Remove {} items?	Hapus {} item?
+{} has no data in the app's storage that can go (its pack is elsewhere, or there is none).	{} tidak punya data di penyimpanan aplikasi yang bisa dihapus (paketnya di tempat lain, atau tidak ada).
+{} has no background for glass to bend.	{} tidak punya latar yang bisa dibengkokkan kaca.
+Remove the layout {}?	Hapus tata letak {}?
+It is larger than {} MB: not an on-screen controller's file.	Ukurannya lebih dari {} MB: bukan file kontrol di layar.
+Its skin {} is kept on this device and used for all games.	Skin {} miliknya disimpan di perangkat ini dan dipakai untuk semua game.
+Its skins come with it: {}.	Skin-nya ikut serta: {}.
+Made by a newer 3decker-NX: what this version does not use is kept and goes out again with Export.	Dibuat oleh 3decker-NX yang lebih baru: yang tidak dipakai versi ini disimpan dan ikut keluar lagi lewat Ekspor.
+Other games keep theirs.	Game lain tetap memakai miliknya.
+There is not enough free storage for its skins ({} MB needed).	Penyimpanan kosong tidak cukup untuk skin-nya (perlu {} MB).
+Your design {} is replaced by the file's.	Desain {} milikmu diganti dengan yang ada di file.
+Your designs {} are replaced by the file's.	Desain {} milikmu diganti dengan yang ada di file.
+Update {}.	Update {}.
+3decker-NX {} is installed.	3decker-NX {} sudah terpasang.
+Android then asks once before it installs.	Lalu Android bertanya sekali sebelum memasang.
+Its changelog is in Settings, App.	Catatan perubahannya ada di Pengaturan, Aplikasi.
+Get it from the project's releases page.	Ambil dari halaman rilis proyek.
+The other users' saves are in folders of their own and stay as they are.	Simpanan pengguna lain ada di foldernya masing-masing dan tidak berubah.
+The users' saves are in folders of their own and stay as they are.	Simpanan para pengguna ada di foldernya masing-masing dan tidak berubah.
+This is {}'s save.	Ini simpanan {}.
+This save is {}'s.	Simpanan ini milik {}.
+Make a folder named base in {}, move exefs and romfs into it, then Rescan and build again.	Buat folder bernama base di {}, pindahkan exefs dan romfs ke dalamnya, lalu Pindai ulang dan siapkan lagi.
+{} has one version's exefs and romfs folders at its top, and Build looks for them in a folder named base.	{} punya folder exefs dan romfs dari satu versi di tingkat atas, sedangkan Siapkan mencarinya di folder bernama base.
+{} has no save of {} yet: nothing to back up.	{} belum punya simpanan {}: tidak ada yang dicadangkan.
+{} has no save: nothing to delete.	{} tidak punya simpanan: tidak ada yang dihapus.
+{} has no save of {}: nothing to delete.	{} tidak punya simpanan {}: tidak ada yang dihapus.
+{} has no save of {}: nothing to copy.	{} tidak punya simpanan {}: tidak ada yang disalin.
+{} has no save: nothing to copy.	{} tidak punya simpanan: tidak ada yang disalin.
+{} is {} for {}. Applies at the next start.	{} disetel ke {} untuk {}. Berlaku di start berikutnya.
+{} is not in the library (scan first).	{} tidak ada di Koleksi (pindai dulu).
+{} is built: import a pack on its page, on the Storage tab.	{} sudah disiapkan: impor paket di halamannya, di tab Penyimpanan.
+Rescan, then import the pack.	Pindai ulang, lalu impor paketnya.
+# A report in two steps
+It works	Berjalan
+It could not be prepared	Tidak bisa disiapkan
+How did it go with {}?	Bagaimana hasilnya dengan {}?
+Opening the game	Saat membuka game
+In the menu	Di menu
+In a video	Saat video
+It flickers	Berkedip
+Things or characters are missing	Ada benda atau karakter yang hilang
+Lines or blocks	Garis atau kotak
+The picture is cut	Gambar terpotong
+In some places	Di beberapa tempat
+Short stutters	Tersendat sebentar
+When it gets hot	Saat HP panas
+Voices or sounds are missing	Ada suara yang hilang
+Late or slow	Terlambat atau lambat
+Noise	Berisik
+A message came up	Muncul pesan
+The app closed	Aplikasi tertutup
+It stayed at one step	Berhenti di satu langkah
+I left the app	Saya keluar dari aplikasi
+It got very hot	HP jadi sangat panas
+What were you doing?	Apa yang sedang kamu lakukan?
+For example: entering the second cave	Contoh: saat masuk gua kedua
+Where does it look wrong?	Di mana gambarnya salah?
+For example: in the village, looking at the sea	Contoh: di desa, saat melihat laut
+In which part of the game?	Di bagian mana dari game?
+For example: in the market with many people	Contoh: di pasar yang ramai
+At what moment?	Kapan tepatnya?
+For example: in the videos	Contoh: di video
+What did the message say?	Apa isi pesannya?
+For example: the update is missing	Contoh: update tidak ada
+Anything to tell? (optional)	Ada yang ingin diceritakan? (opsional)
+For example: at 1x it runs at 60 fps	Contoh: di 1x berjalan 60 fps
+Another GPU driver may fix this.	Driver GPU lain mungkin bisa mengatasinya.
+Without your file names, folders or keys.	Tanpa nama file, folder, atau kunci milikmu.
+Reading the log…	Membaca log…
+Attach the game's log	Lampirkan log game
+Attach the preparation log	Lampirkan log persiapan
+The report is public: don't write personal data.	Laporan ini publik: jangan tulis data pribadi.
+Go back	Kembali
 
 # PlayStation 2, Sega Saturn and Xbox 360 (android/app/new_consoles.tsv)
 {} games ({}) in these folders show here.	Game {} ({}) di folder-folder ini tampil di sini.
@@ -7377,3 +7948,13 @@ This is new: we have not tested it on a phone yet.	Ini baru: kami belum mengujin
 Sega Saturn games play inside the app, with on-screen buttons or a controller. This is experimental.\n\nIt reads discs as .cue with their tracks, .chd and .iso.\n\nIt needs your own Saturn's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it.\n\nOn a controller, A, B and C are the left, lower and right face buttons; X, Y and Z are L1, the upper one and R1; L and R are L2 and R2.\n\nGames save by themselves in the app's saturn/saves folder. This console has no save states: save inside the game.\n\nGames must be dumps of games you own. The app neither comes with games nor downloads them.\n\nOn the next screen, tap Add games folder and pick the folder with your games.	Game Sega Saturn dimainkan di dalam aplikasi, dengan tombol layar atau controller. Masih eksperimental.\n\nMembaca disc sebagai .cue dengan track-nya, .chd, dan .iso.\n\nPerlu BIOS dari Saturn milikmu: aplikasi memintanya saat kamu membuka game pertama dan menyimpan salinannya. Aplikasi tidak menyertakannya dan tidak mengunduhnya.\n\nDi controller, A, B, dan C adalah tombol kiri, bawah, dan kanan; X, Y, dan Z adalah L1, tombol atas, dan R1; L dan R adalah L2 dan R2.\n\nGame menyimpan sendiri di folder saturn/saves aplikasi. Konsol ini tidak punya save state: simpan di dalam game.\n\nGame harus dump dari game milikmu. Aplikasi tidak menyertakan game dan tidak mengunduhnya.\n\nDi layar berikutnya, ketuk Tambah folder game dan pilih folder berisi game kamu.
 Xbox 360 games play inside the app, with on-screen buttons or a controller. It is an experiment: many games do not start or are slow, and only the strongest phones are offered it.\n\nIt reads games as .iso and .zar, and a .xex with its folder. No file from the console is needed.\n\nThere are no save states: save inside the game, in the x360/system/Xenia-Edge/content folder. If the picture is wrong, try a Turnip GPU driver.\n\nGames must be dumps of games you own. The app neither comes with games nor downloads them.\n\nOn the next screen, tap Add games folder and pick the folder with your games.	Game Xbox 360 dimainkan di dalam aplikasi, dengan tombol layar atau controller. Ini eksperimen: banyak game tidak mulai atau lambat, dan hanya ditawarkan di HP yang paling kuat.\n\nMembaca game sebagai .iso dan .zar, serta .xex dengan foldernya. Tidak perlu file dari konsol.\n\nTidak ada save state: simpan di dalam game, di folder x360/system/Xenia-Edge/content. Kalau gambarnya salah, coba driver GPU Turnip.\n\nGame harus dump dari game milikmu. Aplikasi tidak menyertakan game dan tidak mengunduhnya.\n\nDi layar berikutnya, ketuk Tambah folder game dan pilih folder berisi game kamu.
 PlayStation 2 games play inside the app, with on-screen buttons or a controller. It is experimental and asks for a strong phone.\n\nIt reads games as .iso, .chd, .cso and .zso, and .m3u for those of several discs.\n\nIt needs your own PlayStation 2's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it. The memory card is in the ps2/system/pcsx2/memcards folder.\n\nThe game's menu (the ≡ button or Back) saves and loads a state.\n\nGames must be dumps of games you own. The app neither comes with games nor downloads them.\n\nOn the next screen, tap Add games folder and pick the folder with your games.	Game PlayStation 2 dimainkan di dalam aplikasi, dengan tombol layar atau controller. Masih eksperimental dan butuh HP yang kuat.\n\nMembaca game sebagai .iso, .chd, .cso, dan .zso, serta .m3u untuk game beberapa disc.\n\nPerlu BIOS dari PlayStation 2 milikmu: aplikasi memintanya saat kamu membuka game pertama dan menyimpan salinannya. Aplikasi tidak menyertakannya dan tidak mengunduhnya. Kartu memorinya ada di folder ps2/system/pcsx2/memcards.\n\nMenu game (tombol ≡ atau Kembali) menyimpan dan memuat state.\n\nGame harus dump dari game milikmu. Aplikasi tidak menyertakan game dan tidak mengunduhnya.\n\nDi layar berikutnya, ketuk Tambah folder game dan pilih folder berisi game kamu.
+The libretro core of Xenia Edge	Inti libretro Xenia Edge
+Only what changed is downloaded; the whole version is {}.	Hanya yang berubah yang diunduh; versi lengkapnya {}.
+The whole version is downloaded: a small update does not fit the app as it is installed here.	Versi lengkap akan diunduh: pembaruan kecil tidak cocok dengan aplikasi yang terpasang di sini.
+Putting the update together	Menyusun pembaruan
+From the app you have and what was downloaded. Nothing more is downloaded, and your app stays as it is until you install.	Dari aplikasi yang Anda miliki dan yang sudah diunduh. Tidak ada unduhan lagi, dan aplikasi Anda tetap sama sampai Anda memasangnya.
+Download the whole version	Unduh versi lengkap
+The small update did not work	Pembaruan kecil tidak berhasil
+Nothing was installed. The whole version can be downloaded instead.	Tidak ada yang dipasang. Versi lengkap bisa diunduh.
+Nothing was installed. The whole version can be downloaded instead: {}.	Tidak ada yang dipasang. Versi lengkap bisa diunduh: {}.
+Version {}, putting it together	Versi {}, sedang disusun

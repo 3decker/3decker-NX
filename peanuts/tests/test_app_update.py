@@ -28,6 +28,17 @@ class Jvm(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertRegex(r.stdout, r'^ok \d+')
 
+    def test_small_update(self):
+        """3DECKER-NX: an update that carries only what changed (Patch, SmallUpdate): byte for byte or not at all, damaged and lying patches, another installed APK, and the way
+        back to the whole download. 96 MB of memory: a patch of any size needs a few small buffers"""
+        with tempfile.TemporaryDirectory(prefix='smallupdate_') as t:
+            c = javarun.run(['javac', '-encoding', 'UTF-8', '-Xlint:all', '-Werror', '-d', t] + [str(UPDATE / f'{n}.java') for n in ('Problem', 'ApkDownload', 'Patch', 'SmallUpdate')]
+                            + [str(TEST.with_name(f'{n}.java')) for n in ('SmallUpdateJvmTest', 'PatchTool')], capture_output=True, text=True)
+            self.assertEqual(c.returncode, 0, c.stderr)
+            r = javarun.run(['java', '-Xmx96m', '-Djava.io.tmpdir=' + t, '-cp', t, 'dev.peanuts.update.SmallUpdateJvmTest', str(APP / 'jvmtest/resources/patch')], capture_output=True, text=True, timeout=300)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertRegex(r.stdout, r'^ok \d+')
+
     def test_a_release_in_a_folder_is_for_test_apps_only(self):
         """TestRelease with each app's BuildConfig: the published one (and Peanuts' own) takes no folder, whatever update.txt says; the test app and a debug build do"""
         main = ('import dev.peanuts.update.TestRelease; public class M { public static void main(String[] a) throws Exception { java.util.Map<String, String> o = new java.util.HashMap<>(); o.put("dir", a[0]); '
@@ -56,7 +67,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('if (BuildConfig.NX_RELEASE) return true;', read(self.UI / 'UpdatePage.java'))
         self.assertIn('!BuildConfig.NX_RELEASE', [l for l in read(APP / 'main/java/dev/nxnative/android/MainActivity.java').splitlines() if 'release_page_sample' in l][0])
         self.assertIn('HttpWeb() { this("https"); }', read(UPDATE / 'HttpWeb.java'))
-        self.assertIn('new HttpWeb(),', read(UPDATE / 'Updates.java'), 'the app asks over https')
+        self.assertIn('TestRelease.on : new HttpWeb();', read(UPDATE / 'Updates.java'), 'the app asks over https')
 
     def test_pictures_follow_github_only(self):
         self.assertIn('allowedImageRedirect(hop == 0 ? null : url, cur, source)', read(APP / 'main/java/dev/nxnative/android/ReleaseImages.java'))
@@ -107,6 +118,24 @@ class Wiring(unittest.TestCase):
         self.assertEqual(len(re.findall(r'(?<![\w.])commit\(', old)), 2, 'its declaration and one call')
         self.assertRegex(old, r'UpdateSavesUi\.beforeInstall\(a, apk\.getName\(\), \(\) -> \{\s*try \{ commit\(a, apk\); \}')
 
+    def test_a_small_update_goes_the_same_way_to_the_installer(self):
+        """3DECKER-NX: it only makes the APK a whole download would have left; the backup of the saves and the installer come after it and know nothing of it"""
+        up = read(UPDATE / 'Updates.java')
+        for f in ('Patch', 'SmallUpdate'):
+            for no in ('Installer', 'Install.', 'Intent', 'android.', 'ApkCheck.'):
+                self.assertNotIn(no, re.sub(r'/\*.*?\*/|//[^\n]*', '', read(UPDATE / f'{f}.java'), flags=re.S), f)
+        dl = up[up.index('public static void download(Context c'):up.index('public static void pause()')]
+        small, check, ready = dl.index('SmallUpdate.run('), dl.index('Install.check(app, ApkDownload.apk(dir(app)));'), dl.index('{ set(Phase.READY, null); ready(); }')
+        self.assertTrue(dl.index('if (small == null) ApkDownload.run(') < small < check < ready)
+        self.assertEqual(up.count('SmallUpdate.run('), 1)
+        self.assertRegex(up[up.index('private static void ready()'):], r'^private static void ready\(\) \{\s*Activity a = front\.get\(\);\s*if \(!gone\(a\) && onPage\) install\(a\);')
+        self.assertEqual(len(re.findall(r'(?<![\w.])ready\(\);', up)), 1)
+        self.assertIn('Install.commit(app, apk, o.apk.sha256, TOLD);', up, "the whole APK's own SHA-256, whatever made it")
+        # what does not work is the whole version, and only when the player says so
+        self.assertEqual(dl.count('ApkDownload.run('), 1)
+        self.assertIn('prefs(app).edit().putString("whole", o.tag).apply();', dl)
+        self.assertIn('SmallUpdate.build(dir(c)).delete();', up[up.index('private static void tidy('):])
+
     def test_the_whole_app_never_goes_over_an_app_in_pieces(self):
         """3DECKER-NX: one APK in a full install takes every split out: the player's consoles would go without a word"""
         ins, old = read(UPDATE / 'Install.java'), read(self.UPDATER)
@@ -150,7 +179,7 @@ class Wiring(unittest.TestCase):
 
     def test_every_next_step_has_its_button(self):
         p, page = read(UPDATE / 'Problem.java'), read(self.UI / 'UpdatePage.java')
-        for step in ('AGAIN', 'PAGE', 'STORAGE', 'ANYWAY'):
+        for step in ('AGAIN', 'PAGE', 'STORAGE', 'ANYWAY', 'WHOLE'):
             self.assertIn(f'Next.{step})', p)
             self.assertIn(f'case {step}:', page)
 

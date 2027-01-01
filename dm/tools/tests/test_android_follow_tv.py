@@ -17,8 +17,9 @@ STUBS = {
         public boolean isExternal() { return true; } public int getSources() { return 0; } }''',
     'dev/peanuts/Screens.java': 'package dev.peanuts; public class Screens { public static Object tv; public static Object anyTv(android.content.Context c) { return tv; } }',
     'dev/peanuts/ui/Sheet.java': '''package dev.peanuts.ui; public class Sheet { public interface Pick { void on(Sheet s, int w); } public Sheet(android.content.Context c) {}
-        public Sheet setTitle(String s) { return this; } public Sheet setSingleChoiceItems(String[] l, int at, Pick p) { return this; }
+        public Sheet setTitle(String s) { return this; } public Sheet setMessage(String s) { return this; } public Sheet setSingleChoiceItems(String[] l, int at, Pick p) { return this; }
         public Sheet setNegativeButton(String s, Object o) { return this; } public void show() {} public void dismiss() {} }''',
+    'dev/peanuts/ui/Lang.java': 'package dev.peanuts.ui; public class Lang { public static String any(android.content.Context c, String s) { return s; } }',
     'dev/nxnative/android/BuildConfig.java': 'package dev.nxnative.android; class BuildConfig { static final String NX_PROFILES = "", NX_PEANUTS_HANDHELD = "%s"; }' % TOUCH,
     'dev/nxnative/android/MainActivity.java': 'package dev.nxnative.android; class MainActivity extends android.content.Context {}',
     'dev/nxnative/android/Game.java': 'package dev.nxnative.android; class Game { String titleId, name; }',

@@ -164,6 +164,7 @@ final class GameFiles {
         if (l.startsWith("temp/")) return "Temporary files";
         if (l.startsWith("aoc/")) return "DLC links";
         if (l.startsWith("reuse/")) return "Build caches";
+        if (l.startsWith("played/")) return "Graphics found while playing";   // 3DECKER-NX
         if (l.startsWith("packs/")) return n.toUpperCase(Locale.ROOT).contains("-MOD-") ? "Pack with mods (" + n.substring(n.toUpperCase(Locale.ROOT).indexOf("-MOD-") + 5) + ")" : "Pack";
         if (l.startsWith("logs/")) {
             java.util.regex.Matcher m = LOG.matcher(n);

@@ -245,6 +245,22 @@ final class UpdateCheck {
         return null;
     }
 
+    private static final Pattern PATCH = Pattern.compile("update-(?:([a-z]+)-)?[0-9.]{5,40}-to-[0-9.]{5,40}-[0-9a-f]{16}\\.patch");
+
+    /** 3DECKER-NX: a release's small updates for this flavor (dev.peanuts.update.SmallUpdate picks the one made from the installed APK): with a digest and a size, on the source's hosts */
+    static List<Asset> patches(Release r) { return patches(r, BuildConfig.NX_FLAVOR); }
+    static List<Asset> patches(Release r, String flavor) {
+        List<Asset> out = new ArrayList<>();
+        if (r.assets != null) for (Asset a : r.assets) {
+            if (a == null || a.name == null || a.url == null || a.size <= 0) continue;
+            Matcher m = PATCH.matcher(a.name);
+            if (!m.matches() || !(m.group(1) == null ? "standard" : m.group(1)).equals(flavor) || !allowedAsset(a.url, r.source)) continue;
+            String sha = sha256(a.digest);
+            if (sha != null && !BAD_DIGEST.equals(sha)) out.add(a);
+        }
+        return out;
+    }
+
     /**
      * The newest release above the app's version (current), or null: drafts are skipped, pre-releases count (every release of this app is one), tags that are not
      * vX.Y.Z or vX.Y.Z.W are skipped, and so is a release without an APK. The highest version wins whatever the list's order; on a tie the first in the list (Updater lists

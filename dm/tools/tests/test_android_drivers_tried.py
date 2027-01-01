@@ -15,9 +15,10 @@ TEST = REPO / 'android/app/src/jvmtest/java/dev/nxnative/android/DriversTriedJvm
 class Wiring(unittest.TestCase):
     def test_flow(self):
         f = (SRC / 'FeedbackFlow.java').read_text(encoding='utf-8')
-        ask = f[f.index('private static boolean triedFirst('):f.index('private static void questions(')]
-        self.assertIn('send.run()', ask, 'Send it anyway goes on with the report')
-        self.assertIn('if (id == null && !s2) return false;', ask, "not for the other consoles' emulators")
+        ask = f[f.index('private static void driverLine('):f.index('private static void show(')]
+        self.assertIn('DriversTried.advise(k, ', ask)
+        self.assertNotIn('Sheet(a)', ask, 'one line on the report, never a window before it')
+        self.assertIn('if (id == null && !s2) return;', ask, "not for the other consoles' emulators")
         self.assertIn('endsWith("GameActivity")', ask, 'no driver page over a running game')
 
     def test_a_report_says_only_how_many(self):
@@ -57,14 +58,14 @@ class Wiring(unittest.TestCase):
         self.assertIn('int tried = SessionStats.driversTried(a, id);', s2)
         self.assertIn('if (tried > 0) f.put("drivers_tried", String.valueOf(tried));', s2)
         self.assertNotIn('DriversTried.names', s2, 'never their names')
-        ask = f[f.index('private static boolean triedFirst('):f.index('private static void questions(')]
+        ask = f[f.index('private static void driverLine('):f.index('private static void show(')]
         self.assertIn('DriversTried.count(f.get("drivers_tried"))', ask, 'the notice shows and stops by the same number')
         self.assertNotIn('s2 ? -1', ask)
 
     def test_notice_names_the_recommended_driver(self):
         """For Switch 1 only: the advice comes from reports of Switch 1 games"""
         f = (SRC / 'FeedbackFlow.java').read_text(encoding='utf-8')
-        ask = f[f.index('private static boolean triedFirst('):f.index('private static void questions(')]
+        ask = f[f.index('private static void driverLine('):f.index('private static void show(')]
         self.assertIn('s2 ? null : FirstSteps.advice(a, id)', ask)
         self.assertIn('!SessionStats.triedAdvised(a, id, adv)', ask)
         row = 'Recommended for this phone, and not tried with this game yet: {}'

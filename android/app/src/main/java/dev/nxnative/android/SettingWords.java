@@ -25,5 +25,25 @@ final class SettingWords {
         M.put("Frame generation", "On: smoother motion. Costs: a little input delay.");
     }
 
+    /** Graphics' rows on a game's page: one short line each, so the page is read at a glance */
+    private static final Map<String, String> BRIEF = new HashMap<>();
+    static {
+        BRIEF.put("Resolution scale", "Higher is sharper; lower runs better.");
+        BRIEF.put("Frame rate cap", "Higher is smoother; lower heats less.");
+        BRIEF.put("GPU driver", "If it looks wrong or runs slow, try another one.");
+        BRIEF.put("Console mode", "Docked looks better; Handheld is lighter.");
+        BRIEF.put("Upscaler", "Enlarges the picture and keeps it sharper.");
+        BRIEF.put("Display", "How the picture fills your screen.");
+        BRIEF.put("Picture touch-ups", "Sharpness, colors and edges, as you like them.");
+        BRIEF.put("Distant textures", "Clearer ground and walls in the distance.");
+        BRIEF.put("CRT filter", "Looks like an old TV.");
+        BRIEF.put("Frame generation", "Smoother motion, with a little delay in the controls.");
+        BRIEF.put("Frame generation (experimental)", BRIEF.get("Frame generation"));
+        BRIEF.put("Battery saver", "Less heat and more battery.");
+        BRIEF.put("When the phone gets hot", "What the app does before the phone slows down.");
+    }
+
+    static String brief(String title) { return title == null ? null : BRIEF.get(title.trim()); }
+
     static String of(String title) { return title == null ? null : M.get(title.trim()); }
 }

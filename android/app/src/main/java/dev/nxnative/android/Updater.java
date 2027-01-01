@@ -363,7 +363,9 @@ final class Updater {
 
     private static dev.peanuts.update.Offer offer(UpdateCheck.Update u) {
         UpdateCheck.Source s = u.release.source;
-        return new dev.peanuts.update.Offer(u.tag(), UpdateCheck.text(u.version), u.release.body, u.apk.name, u.apk.url, u.apk.size, u.sha256, s.name, s.page, u.release.prerelease, url -> UpdateCheck.allowedAsset(url, s));
+        List<dev.peanuts.update.ApkDownload.Want> small = new ArrayList<>();   // 3DECKER-NX
+        for (UpdateCheck.Asset x : UpdateCheck.patches(u.release)) small.add(new dev.peanuts.update.ApkDownload.Want(u.tag(), x.name, x.url, x.size, UpdateCheck.sha256(x.digest)));
+        return new dev.peanuts.update.Offer(u.tag(), UpdateCheck.text(u.version), u.release.body, u.apk.name, u.apk.url, u.apk.size, u.sha256, s.name, s.page, u.release.prerelease, url -> UpdateCheck.allowedAsset(url, s), small);
     }
 
     private static dev.peanuts.update.Updates.Source peanuts(Context c) {

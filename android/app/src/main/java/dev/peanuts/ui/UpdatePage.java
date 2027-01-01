@@ -301,7 +301,7 @@ public final class UpdatePage extends Activity {
         if (notesOnly || isFinishing()) return;
         Offer o = Updates.offer();
         Problem p = Updates.problem();
-        String sig = Updates.phase() + "|" + (o == null ? "" : o.tag) + "|" + (p == null ? "" : p.text) + "|" + Updates.asks();
+        String sig = Updates.phase() + "|" + (o == null ? "" : o.tag) + "|" + (p == null ? "" : p.text) + "|" + Updates.asks() + "|" + Updates.building() + "|" + Updates.small();
         if (!sig.equals(shown)) { shown = sig; state(o, p); }
         numbers();
         if (headTitle != null && !wide) {
@@ -316,7 +316,9 @@ public final class UpdatePage extends Activity {
 
     private String facts(Offer o) {
         return Lang.format(this, Updates.runningBeta() ? "You have {}, a beta. {} from {}. Games, builds, saves, mods and settings stay."
-                : "You have {}. {} from {}. Games, builds, saves, mods and settings stay.", haveVersion(), Problem.mb(o.apk.size), o.sourceName);
+                : "You have {}. {} from {}. Games, builds, saves, mods and settings stay.", haveVersion(), Problem.mb(Updates.size()), o.sourceName)
+                + (Updates.small() ? " " + Lang.format(this, "Only what changed is downloaded; the whole version is {}.", Problem.mb(o.apk.size))
+                : Updates.wholeOnly() ? " " + Lang.any(this, "The whole version is downloaded: a small update does not fit the app as it is installed here.") : "");   // 3DECKER-NX
     }
 
     // ---- The state: its words and its buttons
@@ -345,6 +347,13 @@ public final class UpdatePage extends Activity {
                 buttons(main("Update", () -> Updates.download(this, false)), other("Later", this::finish), other(dev.peanuts.ui.Lang.pick(this, "Skip " + o.version, "Omitir la " + o.version, "Pular a " + o.version), () -> { Updates.skip(this); finish(); }));
                 break;
             case RUNNING:
+                if (Updates.building()) {   // 3DECKER-NX
+                    words("Putting the update together", "From the app you have and what was downloaded. Nothing more is downloaded, and your app stays as it is until you install.");
+                    progress();
+                    buttons(other("Pause", Updates::pause));
+                    primaryWord = "Pause";
+                    break;
+                }
                 words("Downloading " + o.version, null);
                 progress();
                 PUi.add(state, PUi.small(this, "You can leave this page. The download goes on while the app is open."), 10);
@@ -382,9 +391,11 @@ public final class UpdatePage extends Activity {
         Runnable again = check ? () -> { if (source != null) Updates.check(this, source); } : install ? this::install : () -> Updates.download(this, false);
         String word = check ? "Check again" : install ? "Install" : Updates.done() > 0 ? "Go on" : "Try again";
         View page = o != null && o.page != null ? other("Open release page", () -> Updates.openPage(this)) : null;
+        if (p.why == Problem.Why.PIECES) { buttons(main("Not now", this::finish)); return; }   // 3DECKER-NX: no release page: its APK put in by hand would take the consoles out
         switch (p.why.next) {
             case ANYWAY: buttons(main("Download now", () -> Updates.download(this, true)), other("Not now", this::finish)); break;
             case STORAGE: buttons(main("Open storage", () -> Updates.openStorage(this)), other(word, again)); break;
+            case WHOLE: buttons(main("Download the whole version", () -> Updates.download(this, false)), other("Not now", this::finish)); break;   // 3DECKER-NX
             case AGAIN: buttons(main("Download again", () -> Updates.download(this, false)), page); break;
             case PAGE: buttons(page != null ? main("Open release page", () -> Updates.openPage(this)) : main(word, again), p.why == Problem.Why.BLOCKED ? other("Install", again) : null); break;
             default:
@@ -431,7 +442,8 @@ public final class UpdatePage extends Activity {
         long all = Math.max(1, Updates.total()), n = Math.min(Updates.done(), all);
         bar.setProgress((int) (n * 1000 / all));
         if (percent != null) percent.setText(n * 100 / all + "%");
-        amount.setText((wide ? "" : n * 100 / all + "%, ") + Math.round(n / 1048576.0) + " of " + Problem.mb(all));
+        if (Updates.building()) amount.setText(wide ? "" : n * 100 / all + "%");   // its megabytes are no download
+        else amount.setText((wide ? "" : n * 100 / all + "%, ") + Math.round(n / 1048576.0) + " of " + Problem.mb(all));
         long s = Updates.left();
         left.setText(s < 0 ? "" : s < 50 ? "Less than a minute left" : s < 90 ? "About a minute left" : "About " + (s + 30) / 60 + " minutes left");
         left.setVisibility(s < 0 ? View.GONE : View.VISIBLE);
@@ -478,10 +490,10 @@ public final class UpdatePage extends Activity {
         switch (Updates.phase()) {
             case FOUND:
                 e.title = "Download and install " + version(o);
-                e.text = (o.beta ? "A beta: it becomes a full release after about a day. " : "") + "Downloads " + Problem.mb(o.apk.size) + " and checks the file. Android then asks once before it installs. Nothing is installed without your yes.";
+                e.text = (o.beta ? "A beta: it becomes a full release after about a day. " : "") + "Downloads " + Problem.mb(Updates.size()) + " and checks the file. Android then asks once before it installs. Nothing is installed without your yes.";
                 break;
             case RUNNING:
-                e.title = "Downloading " + o.version;
+                e.title = Updates.building() ? "Putting the update together" : "Downloading " + o.version;
                 e.value = Updates.done() * 100 / Math.max(1, Updates.total()) + " %";
                 e.text = "If the app or the network closes, the download goes on from here next time. The file is checked before Android gets it.";
                 break;

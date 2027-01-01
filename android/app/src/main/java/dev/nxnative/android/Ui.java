@@ -400,6 +400,9 @@ public final class Ui {
         b.setBackground(ThemeParts.pressable(c, k == Kind.PRIMARY ? ThemeParts.Part.PRIMARY : ThemeParts.Part.BUTTON, fill, dp(c, radiusDp), stroke, stroke != 0 ? dp(c, 1.5f) : 0));
     }
 
+    /** 3DECKER-NX: a button takes another look (an answer that is picked) */
+    static void kind(Button b, Kind k) { style(b.getContext(), b, k, 14); b.setTextColor(col(b.getContext(), textColor(k))); }
+
     private static int textColor(Kind k) {
         switch (k) {
             case PRIMARY: return R.color.bn_on_banana;
@@ -645,6 +648,14 @@ public final class Ui {
         }
         /** The muted line under the value (null: none) */
         private String plain;
+        /** 3DECKER-NX: the short line of this setting (SettingWords.brief) in place of none, its usual one or one of these */
+        Setting brief(java.util.List<String> usual) {
+            String b = SettingWords.brief(dev.peanuts.ui.SettingsSections.key(title, title.getText().toString())), now = note.getText().toString();
+            if (b == null || toggle == null && !view.hasOnClickListeners()) return this;   // a row that only says something keeps its words
+            boolean own = now.length() > 0 && !now.equals(plain) && !usual.contains(now);
+            plain = b;
+            return own ? this : note(null);
+        }
         Setting note(CharSequence s) { if (s == null || s.length() == 0) s = plain; note.setText(s); note.setVisibility(s == null || s.length() == 0 ? View.GONE : View.VISIBLE); return this; }
 
         private CharSequence onText, offText;

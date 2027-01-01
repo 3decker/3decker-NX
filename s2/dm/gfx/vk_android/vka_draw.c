@@ -6496,8 +6496,12 @@ static void wq_copy(uint32_t i, uint64_t queue, uint64_t count, int after) {
 }
 // Before the dispatch (after = 0: returns the record + 1, or 0) and after it
 static uint32_t wq_step(uint64_t key, uint32_t rec) {
-    static int on = -1; if (on < 0) on = (uint64_t)DM_GAME_PROGRAM_ID == 0x0400C76024710000ull;
+    static int on = -1; if (on < 0) on = (uint64_t)DM_GAME_PROGRAM_ID == 0x0400C76024710000ull ? 1 : (uint64_t)DM_GAME_PROGRAM_ID == 0x0400A58024718000ull ? 2 : 0;
     if (!on) return 0;
+    if (on == 2) {   // 3DECKER-NX: Resident Evil Requiem: the wait only. Where its queues are bound is not known, so DM_VK_QUEUE_RESET does nothing there
+        int n = VKA_ENV("DM_VK_QUEUE_EXIT", 256); if (!rec && vka_guard_queue(key) && vka_guard_on(key)) vka_queue_ctl(g_cb, n < 0 ? 0 : (uint32_t)n);
+        return 0;
+    }
     int k = 0; while (k < (int)(sizeof g_wq / sizeof *g_wq) && g_wq[k].key != key) k++;
     if (k == (int)(sizeof g_wq / sizeof *g_wq)) return 0;
     int mode = (int)VKA_ENV("DM_VK_QUEUE_RESET", 0); const vka_res *q = wq_res(g_wq[k].queue), *c = wq_res(g_wq[k].count);

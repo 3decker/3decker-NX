@@ -48,6 +48,8 @@ static int mtl_addr(uint64_t a, uint64_t n, void **b, uint64_t *o) { (void)a; (v
 static int nvn_shader_code_readable(uint64_t a, uint64_t n) { (void)a; (void)n; return 0; }
 '''
 S1 = r'''
+#include <sys/statvfs.h>
+#include "nvn_shsave.h"
 #define COPIED ((void)0)
 static int nvn_prog_snap_key(const prog_t *p, unsigned st, uint8_t *k) { (void)p; (void)st; (void)k; return 0; }
 static const void *nvn_pk_id(uint64_t s) { return (const void *)(uintptr_t)(s + 2); } static int nvn_pk_may_drop(const void *o, const void *p) { return !o || o == p; }

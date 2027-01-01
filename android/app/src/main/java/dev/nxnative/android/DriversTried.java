@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 3DECKER-NX: the GPU drivers a game was started with on this phone, one name a line, and whether a report first asks to try others: many faults are the
+ * 3DECKER-NX: the GPU drivers a game was started with on this phone, one name a line, and whether a report's sheet advises another: many faults are the
  * driver's and go away with another one. The list stays on the phone; a report says how many (drivers_tried). No Android classes, so the JVM test runs it
  */
 final class DriversTried {
@@ -35,6 +35,6 @@ final class DriversTried {
     /** The kinds another driver can change: not the sound, a preparation, or a game that works */
     static boolean concerns(Feedback.Kind k) { return k == Feedback.Kind.CRASH || k == Feedback.Kind.GRAPHICS || k == Feedback.Kind.PERFORMANCE; }
 
-    /** tried: how many, -1 when the app does not know (no play session since the app keeps the list); told: the player already chose to send without trying more, for this game */
-    static boolean ask(Feedback.Kind k, int tried, boolean told) { return concerns(k) && !told && tried < ENOUGH; }
+    /** tried: how many, -1 when the app does not know (no play session since the app keeps the list) */
+    static boolean advise(Feedback.Kind k, int tried) { return concerns(k) && tried < ENOUGH; }
 }

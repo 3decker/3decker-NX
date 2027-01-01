@@ -3328,7 +3328,6 @@ For testing. Every switch at Auto	للاختبار. كل مفتاح على «ت�
 {} switch set. For testing	{} مفتاح مضبوط. للاختبار
 {} switches set. For testing	{} مفاتيح مضبوطة. للاختبار
 It closed or froze	انغلقت أو تجمدت
-It did not build or import	لم تُجهز أو لم تُستورد
 It draws wrong	تُرسم بشكل خاطئ
 It runs slowly or stutters	تعمل ببطء أو تتقطع
 It works well	تعمل جيدًا
@@ -3337,7 +3336,6 @@ Poor	سيئة
 Playable	تُلعب
 Good	جيدة
 Great	ممتازة
-What happened with {}?	ماذا حدث مع {}؟
 How did it run overall?	كيف عملت عمومًا؟
 Send a report	إرسال بلاغ
 This is what will be sent	هذا ما سيُرسل
@@ -3784,13 +3782,7 @@ Thank you! Your answer was added to report #{}.	شكرًا لك! أُضيفت إ
 Could not send it. It will be asked again at the next start.	تعذر إرسالها. سيُطلب منك مجددًا عند التشغيل التالي.
 The saves of the other consoles too:	حفظ الأجهزة الأخرى أيضًا:
 Back them up first: they are not in Backup saves.	انسخها احتياطيًا أولًا: ليست ضمن «نسخ الحفظ احتياطيًا».
-Works in another emulator?	تعمل في محاكٍ آخر؟
-Does it work in another emulator?	هل تعمل في محاكٍ آخر؟
-Yes, in another emulator	نعم، في محاكٍ آخر
 Its version (for example 1.2.0)	إصداره (مثل 1.2.0)
-fps there (optional)	عدد الإطارات هناك (اختياري)
-No, it does not work in another emulator either	لا، لا تعمل في محاكٍ آخر أيضًا
-I did not try	لم أجرب
 Your saves, {}.	حفظك، {}.
 Their backups, {}.	نسخها الاحتياطية، {}.
 The builds in the app's storage, {}. Every game builds again.	التجهيزات في تخزين التطبيق، {}. تُجهز كل لعبة من جديد.
@@ -5896,7 +5888,6 @@ Use the games you have there without preparing them all again	استخدم ال�
 How to bring your games, packs and saves from Peanuts Native, step by step, without preparing every game again.	كيف تنقل ألعابك وحزمك وبيانات حفظك من Peanuts Native، خطوة خطوة، دون تجهيز كل لعبة من جديد.
 A save folder	مجلد حفظ
 A .zip (from Back up saves, or a zipped save folder)	ملف .zip (من «نسخ بيانات الحفظ احتياطيًا»، أو مجلد حفظ مضغوط)
-Tap Send: no account is needed. Reports are public: they help others with your phone and help improve the settings.	المس «إرسال»: لا حاجة لحساب. البلاغات علنية: تساعد من لديهم هاتف مثلك وتساعد في تحسين الإعدادات.
 The sound is wrong	الصوت خطأ
 Sound	الصوت
 What do you hear?	ماذا تسمع؟
@@ -5916,9 +5907,7 @@ Is this the same problem as your report #{}?	هل هذه المشكلة نفسه
 Yes, the same problem	نعم، المشكلة نفسها
 No, another problem	لا، مشكلة أخرى
 The same problem as report #{}	المشكلة نفسها في البلاغ رقم {}
-More details (optional)	تفاصيل أكثر (اختياري)
 See everything that is sent	رؤية كل ما يُرسل
-Other ways	طرق أخرى
 GitHub's page needs an account and does not take the log: with Send it goes.	صفحة GitHub تحتاج إلى حساب ولا تأخذ السجل: مع «إرسال» يذهب السجل.
 GitHub's page needs an account.	صفحة GitHub تحتاج إلى حساب.
 Report #{} was sent. It shows players with a phone like yours how this game runs.	أُرسل البلاغ رقم {}. يُظهر للاعبين الذين لديهم هاتف مثلك كيف تعمل هذه اللعبة.
@@ -6778,11 +6767,6 @@ Missing blocks fix	إصلاح المربعات المفقودة
 Keeps parts of the stage and the singers from turning black in some songs. Turnip only. Restart the game to apply.	يمنع أن تسودّ أجزاء من المسرح والمغنين في بعض الأغاني. Turnip فقط. أعد تشغيل اللعبة للتطبيق.
 GPU hang fix	إصلاح تعليق GPU
 Keeps the game from stopping with a GPU hang in some songs. Costs some speed. Turnip only. Restart the game to apply.	يمنع توقف اللعبة بسبب تعليق GPU في بعض الأغاني. يقلل السرعة قليلًا. Turnip فقط. أعد تشغيل اللعبة للتطبيق.
-Did you try other drivers?	هل جرّبت تعريفات أخرى؟
-Many problems go away with another GPU driver. Try the game with at least 3 different drivers first: that way we know it is a real fault. You can change it on the game's page, under GPU driver.	تختفي مشكلات كثيرة مع تعريف GPU آخر. جرّب اللعبة أولًا بثلاثة تعريفات مختلفة على الأقل: هكذا نعرف أنه خلل حقيقي. يمكنك تغييره من صفحة اللعبة، في تعريف GPU.
-Different drivers tried with this game: {}	التعريفات المختلفة التي جُرّبت مع هذه اللعبة: {}
-Send it anyway	إرسال على أي حال
-Choose another driver	اختيار تعريف آخر
 Invert motion is on	عكس الحركة مفعّل
 PlayStation and Nintendo controllers now move the right way, so the inversion saved for this game may make them aim or tilt the wrong way. If you turned it on to correct your controller, turn it off. If you use it for this device's own motion, keep it on.\n\nYou can change it at any time in Game settings › Controls.	تتحرك الآن أيدي تحكم PlayStation وNintendo في الاتجاه الصحيح، لذلك قد يجعلها العكس المحفوظ لهذه اللعبة تصوّب أو تميل في الاتجاه الخطأ. إذا فعّلته لتصحيح يد التحكم، فأوقفه. وإذا كنت تستخدمه لحركة هذا الجهاز نفسه، فأبقه مفعّلًا.\n\nيمكنك تغييره في أي وقت من إعدادات اللعبة › التحكم.
 Turn it off	إيقافه
@@ -7360,6 +7344,593 @@ Update all	تحديث الكل
 Updates: {}	التحديثات: {}
 For the companions you have installed.	للشاشات المرافقة المثبتة لديك.
 The companion is for another game version, so it was not installed	الشاشة المرافقة لإصدار آخر من اللعبة، لذلك لم تُثبت
+{} new graphics were found while you played. Add them? The game does not need to be prepared again.	عُثر على {} من الرسومات الجديدة أثناء اللعب. هل تريد إضافتها؟ لا حاجة إلى تحضير اللعبة مجددًا.
+1 new graphic was found while you played. Add it? The game does not need to be prepared again.	عُثر على رسم جديد واحد أثناء اللعب. هل تريد إضافته؟ لا حاجة إلى تحضير اللعبة مجددًا.
+Adding graphics	جارٍ إضافة الرسومات
+The game stays as it is if this is stopped.	إذا أوقفت هذا فستبقى اللعبة كما هي.
+Graphics: {} of {}	الرسومات: {} من {}
+{} graphics were added. They show from the next start.	أُضيف {} من الرسومات. ستظهر عند تشغيل اللعبة في المرة القادمة.
+1 graphic was added. It shows from the next start.	أُضيف رسم واحد. سيظهر عند تشغيل اللعبة في المرة القادمة.
+They could not be added. The game stays as it was.	تعذّرت إضافتها. تبقى اللعبة كما كانت.
+The app is preparing something else. The graphics stay saved.	التطبيق يحضّر شيئًا آخر. تبقى الرسومات محفوظة.
+Missing graphics	الرسومات الناقصة
+Saved while you play, then offered	تُحفظ أثناء اللعب ثم تُعرض عليك
+Not saved	لا تُحفظ
+Keeps the graphics the game asks for that its preparation lacks, and offers to add them when you come back. They stay on this phone.	يحفظ الرسومات التي تطلبها اللعبة وتنقص تحضيرها، ويعرض إضافتها عند عودتك. تبقى على هذا الهاتف.
+Graphics found while playing	رسومات عُثر عليها أثناء اللعب
+Most used	الأكثر استخدامًا
+Speed and heat	السرعة والحرارة
+More options	خيارات أخرى
+{} options: picture, battery, heat…	{} من الخيارات: الصورة والبطارية والحرارة…
+{}, for this game only	{}، لهذه اللعبة فقط
+For this game only	لهذه اللعبة فقط
+Higher is sharper; lower runs better.	الأعلى أوضح؛ والأدنى يعمل أفضل.
+Higher is smoother; lower heats less.	الأعلى أسلس؛ والأدنى يسخن أقل.
+If it looks wrong or runs slow, try another one.	إذا ظهرت الصورة خاطئة أو كان الأداء بطيئًا، فجرّب تعريفًا آخر.
+Docked looks better; Handheld is lighter.	وضع التلفاز أجمل؛ والوضع المحمول أخف.
+Enlarges the picture and keeps it sharper.	يكبّر الصورة ويجعلها أوضح.
+How the picture fills your screen.	كيف تملأ الصورة شاشتك.
+Sharpness, colors and edges, as you like them.	الحدة والألوان والحواف، كما تحب.
+Clearer ground and walls in the distance.	أرض وجدران أوضح في البعيد.
+Looks like an old TV.	يشبه تلفازًا قديمًا.
+Smoother motion, with a little delay in the controls.	حركة أسلس، مع تأخر قليل في الأزرار.
+Less heat and more battery.	حرارة أقل وبطارية تدوم أكثر.
+What the app does before the phone slows down.	ما يفعله التطبيق قبل أن يبطئ الهاتف.
+From the next start; while the game runs, its in-game panel changes it at once.	من التشغيل التالي؛ وأثناء عمل اللعبة تغيره لوحتها فورًا.
+A name or part of one in any order, a short name like SMO or BotW, a title ID, or the name of your file with its version.	اسم أو جزء منه بأي ترتيب، أو اسم مختصر مثل SMO أو BotW، أو معرّف اللعبة، أو اسم ملفك مع إصداره.
+In your library, {}.	في مكتبتك، {}.
+1 amiibo added.	تمت إضافة amiibo واحد.
+1 file is no amiibo.	ملف واحد ليس amiibo.
+1 was already there.	واحد كان موجودًا من قبل.
+{} amiibo added.	تمت إضافة {} من amiibo.
+{} encrypted, without game data.	{} مشفّرة، بلا بيانات لعبة.
+{} files are no amiibo.	{} ملفات ليست amiibo.
+{} were already there.	{} كانت موجودة من قبل.
+{} with game data.	{} فيها بيانات لعبة.
+A decrypted dump of it brings that data along.	النسخة غير المشفّرة تجلب هذه البيانات معها.
+Its file was encrypted, so game data on the figure stayed behind.	كان ملفه مشفّرًا، لذلك لم تأتِ بيانات اللعبة الموجودة في المجسّم.
+Not placed in this game yet.	لم يُستخدم في هذه اللعبة بعد.
+Placed {} in this game, last on {}.	استُخدم {} في هذه اللعبة، وآخر مرة في {}.
+{} keeps its data on this amiibo.	{} تحتفظ ببياناتها في هذا الـ amiibo.
+{} keeps no data on this amiibo.	{} لا تحتفظ ببيانات في هذا الـ amiibo.
+Holds the build's step logs, its progress file, the app's own messages and a summary of this phone: its model, Android version, memory and free space.	يحوي سجلات خطوات التجهيز وملف تقدّمه ورسائل التطبيق وملخّصًا عن هذا الهاتف: الطراز وإصدار Android والذاكرة والمساحة الحرة.
+No keys, game files or saves.	بلا مفاتيح ولا ملفات ألعاب ولا حفظات.
+A build with mods is running.	هناك تجهيز مع تعديلات قيد التنفيذ.
+The next build starts when it has finished.	يبدأ التجهيز التالي عند انتهائه.
+The next build starts when you close it.	يبدأ التجهيز التالي عندما تغلقها.
+{} of {} games are ready to play.	{} من {} ألعاب جاهزة للعب.
+{} beside it were not taken in: a game built from a dump folder has only what the folder holds.	لم يُضَف {} الموجود بجانبه: اللعبة المجهّزة من مجلد dump لا تحوي إلا ما في المجلد.
+It took {}, and {} were kept from before.	استغرق {}، وأُبقي على {} من السابق.
+{} could not be read while its shaders were collected, so something may be missing from the picture.	تعذّرت قراءة {} أثناء جمع الـ shaders، لذلك قد ينقص شيء من الصورة.
+Check that the folder can be written to, then tap Retry.	تأكد من إمكانية الكتابة في المجلد، ثم اضغط إعادة المحاولة.
+Check that the game folder can be written to, then tap Retry.	تأكد من إمكانية الكتابة في مجلد اللعبة، ثم اضغط إعادة المحاولة.
+Direct NSP/XCI setup could not start because of a problem in the app.	تعذّر بدء الإعداد المباشر لملف NSP/XCI بسبب مشكلة في التطبيق.
+Extracting {}'s code made no progress for {}.	لم يتقدّم استخراج كود {} لمدة {}.
+It needs a .nup because it holds other games too, which playing its NSP directly leaves out.	يحتاج إلى .nup لأنه يحوي ألعابًا أخرى أيضًا، وتشغيل ملف NSP مباشرة يتركها خارجًا.
+It plays from one .nup{} because it holds other games too, which playing its NSP directly leaves out.	تعمل من ملف .nup واحد{} لأنه يحوي ألعابًا أخرى أيضًا، وتشغيل ملف NSP مباشرة يتركها خارجًا.
+No dual-screen companion is available for {} now.	لا توجد شاشة مرافقة متاحة للعبة {} الآن.
+Not enough free space to build {}: it needs more than {}, and {} is free.	لا توجد مساحة حرة كافية لتجهيز {}: يحتاج إلى أكثر من {}، والمتاح {}.
+Not enough free space to extract {}'s code.	لا توجد مساحة حرة كافية لاستخراج كود {}.
+Not enough free space to import {} again: the new game file needs about {} beside the old one while the compressed files are unpacked, and {} is free.	لا توجد مساحة حرة كافية لاستيراد {} مجددًا: الملف الجديد يحتاج نحو {} إضافة إلى القديم أثناء فك الضغط، والمتاح {}.
+Not enough free space to import {} again: the new game file needs about {} beside the old one, and {} is free.	لا توجد مساحة حرة كافية لاستيراد {} مجددًا: الملف الجديد يحتاج نحو {} إضافة إلى القديم، والمتاح {}.
+Not enough free space to import {}: its game file needs about {} while the compressed files are unpacked, and {} is free.	لا توجد مساحة حرة كافية لاستيراد {}: ملفها يحتاج نحو {} أثناء فك الضغط، والمتاح {}.
+Not enough free space to import {}: its game file needs about {}, and {} is free.	لا توجد مساحة حرة كافية لاستيراد {}: ملفها يحتاج نحو {}، والمتاح {}.
+Nothing was replaced, the game is as it was.	لم يُستبدل شيء، واللعبة كما كانت.
+Nothing was written.	لم يُكتب شيء.
+Open the game page and tap Build to make it again.	افتح صفحة اللعبة واضغط تجهيز لإنشائه من جديد.
+The app cannot delete the old game file.	لا يستطيع التطبيق حذف ملف اللعبة القديم.
+The app cannot make a folder for the game's code.	لا يستطيع التطبيق إنشاء مجلد لكود اللعبة.
+The app cannot make a folder for the imported game.	لا يستطيع التطبيق إنشاء مجلد للعبة المستوردة.
+The app cannot tell where to save the imported game.	لا يعرف التطبيق أين يحفظ اللعبة المستوردة.
+The build of {} goes on when you open the app.	يستمر تجهيز {} عندما تفتح التطبيق.
+The game is ready to play without one.	اللعبة جاهزة للعب بدونها.
+The import could not start because of a problem in the app.	تعذّر بدء الاستيراد بسبب مشكلة في التطبيق.
+The import of {} made no progress for {}, so it was stopped and the queue went on.	لم يتقدّم استيراد {} لمدة {}، فأُوقف وتابعت قائمة الانتظار.
+The importer gave no reason (code {}).	لم تذكر أداة الاستيراد السبب (الرمز {}).
+The old game file was deleted first, as you chose.	حُذف ملف اللعبة القديم أولًا كما اخترت.
+The storage filled up while {} was imported, so the import was stopped.	امتلأت مساحة التخزين أثناء استيراد {}، فتوقف الاستيراد.
+What it had written was deleted.	حُذف ما كان قد كُتب.
+A game file is no longer where it was found.	أحد ملفات اللعبة لم يعد في مكانه.
+{}, {} % of this step.	{}، {} % من هذه الخطوة.
+A .dsmod.zip on this device.	ملف .dsmod.zip موجود على هذا الجهاز.
+No internet needed.	لا حاجة إلى الإنترنت.
+3decker-NX cannot run this cheat: it uses a part of the cheat format the app does not run ({}).	لا يستطيع 3decker-NX تشغيل هذا الغش: يستخدم جزءًا من صيغة الغش لا يدعمه التطبيق ({}).
+It stays off.	يبقى متوقفًا.
+No code is changed.	لا يتغيّر أي كود.
+A cheat file has to say which build of the game it was made for.	يجب أن يذكر ملف الغش لأي نسخة بالضبط من اللعبة صُنع.
+From {} for {} {}.	من {} للعبة {} {}.
+From {} for {}.	من {} للعبة {}.
+{} has the same cheats.	{} فيه أكواد الغش نفسها.
+It is in the game from the next start.	يصبح في اللعبة من التشغيل التالي.
+A file in it is larger than {} KB.	بداخله ملف أكبر من {} ك.ب.
+It holds more than {} cheat files.	يحوي أكثر من {} ملف غش.
+It is an export of another game ({}), not {}.	هذا تصدير من لعبة أخرى ({})، وليس من {}.
+They come with the app for this game.	تأتي مع التطبيق لهذه اللعبة.
+{} for {}, build {}.	{} لـ {}، البنية {}.
+{} more are not supported here: listed, and off.	{} أخرى غير مدعومة هنا: مدرجة ومتوقفة.
+{} more are off here: listed with the reason.	{} أخرى متوقفة هنا: مدرجة مع السبب.
+{} more is not supported here: listed, and off.	{} آخر غير مدعوم هنا: مدرج ومتوقف.
+{} more is off here: listed with the reason.	{} آخر متوقف هنا: مدرج مع السبب.
+{} came out different when made again from the start.	{} جاءت مختلفة عند إنشائها من البداية.
+{} now uses the ones made from the start, so there is nothing to do.	{} تستخدم الآن ما أُنشئ من البداية، فلا شيء عليك فعله.
+This companion is for another game (title ID {}), not {}.	هذه الشاشة المرافقة للعبة أخرى (المعرّف {})، وليست لـ {}.
+This companion needs a newer version of the app (companion runtime {}, this app has {}).	تحتاج هذه الشاشة المرافقة إلى إصدار أحدث من التطبيق (تتطلب {}، ولدى هذا التطبيق {}).
+Update the app first.	حدّث التطبيق أولًا.
+Version {} is older than the installed version {}.	الإصدار {} أقدم من المثبّت {}.
+It is used once the game is built.	تُستخدم بعد تجهيز اللعبة.
+That game is not in your library yet.	هذه اللعبة ليست في مكتبتك بعد.
+The companion is used once you add and build it.	تُستخدم الشاشة المرافقة بعد أن تضيف اللعبة وتجهّزها.
+{} version {} is installed already for {}.	{} بالإصدار {} مثبّتة من قبل لـ {}.
+Check the internet connection, then try again.	تحقق من اتصال الإنترنت ثم حاول مجددًا.
+The list of dual-screen companions could not be loaded.	تعذّر تحميل قائمة الشاشات المرافقة.
+Check your keys, or make a new dump from your console.	تحقق من مفاتيحك، أو أنشئ نسخة dump جديدة من جهازك.
+Compress it again with nsz's default settings, or build from the uncompressed file.	اضغطه من جديد بإعدادات nsz الافتراضية، أو جهّز من الملف غير المضغوط.
+Compress the game again from your own dump, or build from the uncompressed file.	اضغط اللعبة من جديد من نسختك أنت، أو جهّز من الملف غير المضغوط.
+Copy or compress the file again, or build from the uncompressed file.	انسخ الملف أو اضغطه من جديد، أو جهّز من الملف غير المضغوط.
+Copy the file again, or dump it again from your console, then build the game again.	انسخ الملف من جديد، أو أعد إنشاء dump من جهازك، ثم جهّز اللعبة مجددًا.
+Copy the file again, then build the game again.	انسخ الملف من جديد، ثم جهّز اللعبة مجددًا.
+Copy the file from your own dump again, then build the game again.	انسخ الملف من نسختك أنت من جديد، ثم جهّز اللعبة مجددًا.
+Dump the game again from your console, then build the game again.	أعد إنشاء dump للعبة من جهازك، ثم جهّزها مجددًا.
+Dump the keys again from your console after updating it, pick them in Settings › Console › Keys, then tap Retry.	حدّث جهازك ثم استخرج المفاتيح من جديد، واخترها في الإعدادات › الجهاز › المفاتيح، ثم اضغط إعادة المحاولة.
+Get it again from your own copy, then build the game again.	خذه من جديد من نسختك أنت، ثم جهّز اللعبة مجددًا.
+If no game builds, dump the keys again from your console, pick them in Settings › Console › Keys, then tap Retry.	إذا لم تُجهَّز أي لعبة، فاستخرج المفاتيح من جهازك من جديد، واخترها في الإعدادات › الجهاز › المفاتيح، ثم اضغط إعادة المحاولة.
+If those keys build your other games, the file is not a dump the app can read, so dump the game again from your console.	إذا كانت هذه المفاتيح تعمل مع ألعابك الأخرى، فالملف ليس نسخة يستطيع التطبيق قراءتها، فأعد إنشاء dump للعبة من جهازك.
+It does not begin as an NSP, XCI or NCA file does: it may be another kind of file with a game's name, or a download that has not finished.	لا يبدأ كما تبدأ ملفات NSP أو XCI أو NCA: قد يكون نوعًا آخر من الملفات باسم لعبة، أو تنزيلًا لم يكتمل.
+It is not the file its own list describes.	ليس الملف الذي تصفه قائمته الداخلية.
+It likely changed when it was copied or downloaded.	على الأرجح تغيّر عند نسخه أو تنزيله.
+Its contents do not match the checksums inside it, so it changed when it was copied or downloaded.	محتواه لا يطابق أرقام التحقق التي بداخله، أي أنه تغيّر عند نسخه أو تنزيله.
+Its parts are stored decrypted, and the app reads game files only as the console dumps them.	أجزاؤه محفوظة دون تشفير، والتطبيق لا يقرأ الملفات إلا كما يستخرجها الجهاز.
+None of its parts read with your keys.	لا يُقرأ أي جزء منه بمفاتيحك.
+One part of it does not read as game data, while its other parts read with your keys, so your keys are fine.	جزء واحد منه لا يُقرأ كبيانات لعبة بينما تُقرأ أجزاؤه الأخرى بمفاتيحك، فمفاتيحك سليمة.
+Or leave only this DLC out: on the game's page, under Game files, tap Choose beside DLC.	أو اترك هذا الـ DLC وحده خارجًا: في صفحة اللعبة، ضمن ملفات اللعبة، اضغط اختيار بجانب DLC.
+The file is as it was made, so copying it again does not help: its key is wrong, or the app reads this file wrongly.	الملف كما أُنشئ، فنسخه من جديد لا يفيد: إما أن مفتاحه خاطئ أو أن التطبيق يقرؤه خطأً.
+The file is shorter than its own contents say, so it was not copied or downloaded completely.	الملف أقصر مما يذكره محتواه، أي أنه لم يُنسخ أو يُنزّل كاملًا.
+The game and its other DLC do not need it.	اللعبة وملحقاتها الأخرى لا تحتاج إليه.
+Your keys come from an older firmware than this file needs.	مفاتيحك من نظام أقدم مما يحتاجه هذا الملف.
+{} could not be opened, so {} was not imported.	تعذّر فتح {}، لذلك لم تُستورد {}.
+{} does not match your keys, so {} was not imported.	{} لا يطابق مفاتيحك، لذلك لم تُستورد {}.
+{} does not open with your keys, so {} was not imported.	{} لا يُفتح بمفاتيحك، لذلك لم تُستورد {}.
+{} is cut off, so {} was not imported.	{} مقطوع، لذلك لم تُستورد {}.
+{} is damaged or incomplete, so {} was not imported.	{} تالف أو ناقص، لذلك لم تُستورد {}.
+{} is damaged or was changed, so {} was not imported.	{} تالف أو جرى تغييره، لذلك لم تُستورد {}.
+{} is damaged, so {} was not imported.	{} تالف، لذلك لم تُستورد {}.
+{} is not a game dump the app can read, so {} was not imported.	{} ليس نسخة لعبة يستطيع التطبيق قراءتها، لذلك لم تُستورد {}.
+{} needs a key your prod.keys does not have ({}), so {} was not imported.	{} يحتاج إلى مفتاح غير موجود في ملف prod.keys لديك ({})، لذلك لم تُستورد {}.
+{} was changed by a tool after it was dumped, so {} was not imported.	{} غيّرته أداة بعد استخراجه، لذلك لم تُستورد {}.
+{} was compressed with settings the app cannot read, so {} was not imported.	{} مضغوط بإعدادات لا يستطيع التطبيق قراءتها، لذلك لم تُستورد {}.
+Games save by themselves in the app's {}/saves folder; the game's menu (the ≡ button or Back) saves and loads a state.	تُحفظ الألعاب تلقائيًا في مجلد {}/saves الخاص بالتطبيق؛ وقائمة اللعبة (زر ≡ أو الرجوع) تحفظ حالة وتحمّلها.
+It reads {} and {} games, or one inside a .zip.	يقرأ ألعاب {} و{}، أو لعبة داخل ملف .zip.
+{} games play inside the app, with on-screen buttons or a controller.	ألعاب {} تعمل داخل التطبيق، بأزرار على الشاشة أو بيد تحكم.
+If you have them as NSP, use the base NSP or XCI together with the update's NSP (and its DLC): the app makes a new .nup with all of them in it.	إذا كانت لديك بصيغة NSP، فاستخدم ملف NSP أو XCI الأساسي مع ملف NSP للتحديث (وملحقاته): ينشئ التطبيق ملف .nup جديدًا يضمّها كلها.
+Nothing is deleted: a save copied over is backed up first.	لا يُحذف شيء: الحفظ الذي يُكتب فوقه يُنسخ احتياطيًا أولًا.
+The one you keep plays.	اللعب يكون بالحفظ الذي تبقيه.
+A console where you already chose a driver keeps it.	الجهاز الذي اخترت له تعريفًا من قبل يحتفظ به.
+It is used from each console's next start, where it draws with Vulkan.	يُستخدم من التشغيل التالي لكل جهاز، حيث يرسم باستخدام Vulkan.
+We have not tried every driver in every console: if one looks worse, undo it here.	لم نجرّب كل تعريف على كل جهاز: إذا بدا أحدها أسوأ، فتراجع من هنا.
+You pick which ones.	أنت تختار أيًّا منها.
+Some drivers do not work on every phone or Android version.	بعض التعريفات لا تعمل على كل هاتف أو إصدار Android.
+The readiness check closed while the {} GPU driver was loading.	أُغلق فحص الجاهزية أثناء تحميل تعريف الـ GPU {}.
+The graphics self-test closed while the {} GPU driver was loading.	أُغلق اختبار الرسوميات الذاتي أثناء تحميل تعريف الـ GPU {}.
+The game closed twice in a row while the {} GPU driver was loading.	أُغلقت اللعبة مرتين متتاليتين أثناء تحميل تعريف الـ GPU {}.
+{} closed twice in a row while the {} GPU driver was loading.	أُغلقت {} مرتين متتاليتين أثناء تحميل تعريف الـ GPU {}.
+Building needs {} GB free next to the game files, and there is {} GB.	يحتاج التجهيز إلى {} غ.ب حرة بجانب ملفات اللعبة، والمتاح {} غ.ب.
+Cannot make {}.	تعذّر إنشاء {}.
+Free some space, then try again.	حرّر بعض المساحة ثم حاول مجددًا.
+{} has {} GB free; a build needs {} GB.	في {} مساحة حرة {} غ.ب؛ ويحتاج التجهيز إلى {} غ.ب.
+Copy the file again from where it came from (your computer or your backup).	انسخ الملف من جديد من مصدره (حاسوبك أو نسختك الاحتياطية).
+{} has exefs/ at its top, and no base/ or updates/.	في {} مجلد exefs/ في أعلاه، ولا يوجد base/ أو updates/.
+{} has no exefs/main.npdm.	لا يوجد exefs/main.npdm في {}.
+{} is damaged: its index is broken ({}).	{} تالف: فهرسه معطوب ({}).
+{} is not a readable file.	{} ليس ملفًا يمكن قراءته.
+{} is not a readable folder.	{} ليس مجلدًا يمكن قراءته.
+A build of {} stopped part way, and the next Build would go on with it instead of using the build you picked.	توقف تجهيز {} في منتصفه، والتجهيز التالي سيكمله بدل استخدام الذي اخترته.
+Its shaders are of an older version: Build brings them up to date.	الـ shaders فيها من إصدار أقدم: زر تجهيز يحدّثها.
+The new pack replaces it once it has been checked; if it is refused, the one there stays.	تحل الحزمة الجديدة محلها بعد فحصها؛ وإن رُفضت تبقى الحالية.
+Build makes them again for this app.	زر تجهيز ينشئها من جديد لهذا التطبيق.
+{} has a pack already, from an earlier build or import.	لدى {} حزمة بالفعل، من تجهيز أو استيراد سابق.
+{} is running: stop it first (its game menu, Stop the game).	{} قيد التشغيل: أوقفها أولًا (قائمة اللعبة، إيقاف اللعبة).
+Build makes the game's .nup from your files and uses this pack, so its shaders are not made again.	زر تجهيز ينشئ ملف .nup للعبة من ملفاتك ويستخدم هذه الحزمة، فلا تُنشأ الـ shaders من جديد.
+Build uses this pack, so its shaders are not made again.	زر تجهيز يستخدم هذه الحزمة، فلا تُنشأ الـ shaders من جديد.
+Build makes the game's .nup from your files and uses this pack.	زر تجهيز ينشئ ملف .nup للعبة من ملفاتك ويستخدم هذه الحزمة.
+Build uses this pack.	زر تجهيز يستخدم هذه الحزمة.
+A setting may help: {} {}.	قد يفيد هذا الإعداد: {} {}.
+Nintendo DS games (.nds) are added under All consoles, in Nintendo DS games folders.	تُضاف ألعاب Nintendo DS (.nds) ضمن كل الأجهزة، في مجلدات ألعاب Nintendo DS.
+Add your firmware first (Settings › Console › Firmware), then play.	أضف نظام جهازك أولًا (الإعدادات › الجهاز › البرنامج الثابت) ثم العب.
+{} stops at startup with Android's fonts.	تتوقف {} عند البدء بخطوط Android.
+Add it in {} first, or send the game's file instead.	أضفها أولًا في {}، أو أرسل ملف اللعبة بدلًا من ذلك.
+Check that All files access is on.	تأكد من تفعيل الوصول إلى جميع الملفات.
+No game with title ID {} is on Home.	لا توجد لعبة بالمعرّف {} في الرئيسية.
+Set the frontend to send the file's path, or its storage (SAF) URI from the phone's own storage.	اضبط الواجهة لترسل مسار الملف، أو عنوان التخزين (SAF) من ذاكرة الهاتف نفسه.
+The frontend sent no game: send the .nup (or the game folder) as the intent's data, or the extra "game" with its path.	لم ترسل الواجهة أي لعبة: أرسل ملف .nup (أو مجلد اللعبة) كبيانات للـ intent، أو الحقل "game" ومعه مساره.
+The frontend sent {}, which is not a file on this phone's storage by a path the app can read.	أرسلت الواجهة {}، وهو ليس ملفًا في ذاكرة هذا الهاتف بمسار يستطيع التطبيق قراءته.
+{} cannot be read.	تعذّرت قراءة {}.
+{} is not there (the frontend sent {}).	{} غير موجود هناك (أرسلت الواجهة {}).
+{}: rename it so that its name ends in ".nup" or ".nsp" (lower case); the game and the tools read only that name.	{}: أعد تسميته لينتهي اسمه بـ ".nup" أو ".nsp" (بأحرف صغيرة)؛ فاللعبة والأدوات لا تقرأ إلا هذا الاسم.
+The save folder {} in the saves folder cannot be used ({}).	لا يمكن استخدام مجلد الحفظ {} في مجلد الحفظات ({}).
+Your save could not be backed up ({}), so the game does not start without its code mods: it could write over the save you made with them.	تعذّر نسخ حفظك احتياطيًا ({})، لذلك لا تبدأ اللعبة بدون تعديلات الكود: قد تكتب فوق الحفظ الذي صنعته بها.
+Version {}, no update.	الإصدار {}، بلا تحديث.
+A copy is already running.	هناك نسخ قيد التنفيذ بالفعل.
+Pick {}'s file, or add it with Add game.	اختر ملف {}، أو أضفه عبر إضافة لعبة.
+{} holds another game ({}), not {} ({}).	يحوي {} لعبة أخرى ({})، وليس {} ({}).
+Turn off Load NSP / XCI directly (Settings › Library), build the game again, then try again.	أوقف تحميل NSP / XCI مباشرة (الإعدادات › المكتبة)، ثم جهّز اللعبة من جديد وحاول مجددًا.
+{} of the game is {} MB or more, more than the app reads at once from NSP or XCI files.	حجم {} في اللعبة {} م.ب أو أكثر، وهو أكبر مما يقرؤه التطبيق دفعة واحدة من ملفات NSP أو XCI.
+Each console's emulator lists what it runs.	محاكي كل جهاز يسرد ما يشغّله.
+The other consoles have no list by game: most of their games work.	الأجهزة الأخرى ليس لها قائمة بحسب اللعبة: معظم ألعابها تعمل.
+A shortcut on the phone's home screen that starts this game.	اختصار على شاشة الهاتف الرئيسية يشغّل هذه اللعبة.
+A wider picture where the game can draw one.	صورة أعرض حيث تستطيع اللعبة رسمها.
+KEY=VALUE lines for the host, one a line (# starts a comment).	أسطر KEY=VALUE للمحرك، واحد في كل سطر (# تبدأ تعليقًا).
+Menus and text follow the window.	القوائم والنصوص تتبع النافذة.
+Sizes marked about are estimates.	الأحجام المسبوقة بكلمة «نحو» تقديرية.
+The 3D pictures are made from your game files when the game is prepared.	تُصنع الصور ثلاثية الأبعاد من ملفات لعبتك عند تجهيزها.
+The 3D scene as a scale of the window's upscaler output, before the upscaler takes it to the window: lower is faster and softer.	مشهد 3D كنسبة من ناتج أداة التكبير قبل نقله إلى النافذة: الأقل أسرع وأنعم.
+The 3D scene as a share of the picture, set through the game's own settings: higher is sharper and slower, menus and text stay sharp.	مشهد 3D كنسبة من الصورة، عبر إعدادات اللعبة نفسها: الأعلى أوضح وأبطأ، وتبقى القوائم والنصوص واضحة.
+They come after env.txt and win over it, for {} only.	تأتي بعد env.txt وتغلبه، للعبة {} فقط.
+A .nup made from your game files: Build and Rebuild use it as it is.	ملف .nup مصنوع من ملفات لعبتك: يستخدمه تجهيز وإعادة التجهيز كما هو.
+A dump folder: the build uses it as it is.	مجلد dump: يُستخدم كما هو.
+A page made for this game on the second screen while it plays (a map, stats, items).	صفحة صُنعت لهذه اللعبة على الشاشة الثانية أثناء اللعب (خريطة، إحصاءات، أغراض).
+DLC files next to it are read too.	تُقرأ أيضًا ملفات DLC الموجودة بجانبه.
+Import again makes it anew.	استيراد مجددًا ينشئه من جديد.
+Rescan, or pick the game folder again in Settings › Library.	اضغط إعادة المسح، أو اختر مجلد الألعاب من جديد في الإعدادات › المكتبة.
+Stop keeps what it made so far.	الإيقاف يحتفظ بما أُنجز حتى الآن.
+{} is no longer where the app found it.	لم يعد {} في المكان الذي وجده فيه التطبيق.
+Install the app again, then tap Retry.	ثبّت التطبيق من جديد، ثم اضغط إعادة المحاولة.
+This app version is missing a file it needs for this game.	ينقص هذا الإصدار من التطبيق ملف يحتاجه لهذه اللعبة.
+Its companion cannot be changed while the game runs.	لا يمكن تغيير شاشتها المرافقة أثناء تشغيل اللعبة.
+Building {} needs its build kit ({}) from the kits release on GitHub.	يحتاج تجهيز {} إلى حزمة التجهيز الخاصة بها ({}) من صفحة الحزم على GitHub.
+Building {} needs its build kit ({}) once.	يحتاج تجهيز {} إلى حزمة التجهيز الخاصة بها ({}) مرة واحدة.
+Download the kit from the kits release page, or connect once so the app can check newer kits.	نزّل الحزمة من صفحة الحزم، أو اتصل بالإنترنت مرة ليبحث التطبيق عن حزم أحدث.
+It could not be downloaded, so nothing was started.	تعذّر تنزيله، فلم يبدأ شيء.
+Remove unsigned kits or turn Allow unsigned build kits off in Settings › App › Build kits, then build it again.	احذف حزم التجهيز غير الموقعة أو أوقف السماح بحزم التجهيز غير الموقعة في الإعدادات › التطبيق › حزم التجهيز، ثم جهّزها من جديد.
+The build kit for {} did not match its checksum, so it was not used.	حزمة تجهيز {} لا تطابق رقم التحقق، فلم تُستخدم.
+The unsigned build kit of {} cannot be used any more: {}.	لم يعد بالإمكان استخدام حزمة التجهيز غير الموقعة للعبة {}: {}.
+There is no internet now, so nothing was started.	لا يوجد إنترنت الآن، فلم يبدأ شيء.
+This app version has no build kit for {}.	لا يحوي هذا الإصدار من التطبيق حزمة تجهيز للعبة {}.
+This file does not match a build kit this app knows, so it was not used: {}.	هذا الملف لا يطابق أي حزمة يعرفها التطبيق، فلم يُستخدم: {}.
+This unsigned build kit was not used: {}.	لم تُستخدم حزمة التجهيز غير الموقعة: {}.
+Try again later.	حاول لاحقًا.
+Update the app, then build it again.	حدّث التطبيق ثم جهّزها من جديد.
+A mod kit converts a whole mod, such as CTGP Deluxe, for your version of the game.	حزمة التعديل تحوّل تعديلًا كاملًا، مثل CTGP Deluxe، ليناسب إصدار لعبتك.
+Kept on the phone, a build starts at once and works without internet.	عند حفظها على الهاتف يبدأ التجهيز فورًا ويعمل دون إنترنت.
+Newer versions are downloaded only when you allow it, and an installed mod changes only when you update it in the game's Mods & Cheats.	لا تُنزّل الإصدارات الأحدث إلا إذا سمحت، ولا يتغيّر تعديل مثبّت إلا عندما تحدّثه في التعديلات وأكواد الغش للعبة.
+The app brings mod kits.	يأتي التطبيق بحزم تعديلات.
+{} of {} build kits are on this phone.	{} من {} حزمة تجهيز موجودة على هذا الهاتف.
+Use another driver.	استخدم تعريفًا آخر.
+{}: draws broken on this phone (striped picture, broken menus).	{}: يرسم صورة معطوبة على هذا الهاتف (خطوط في الصورة وقوائم مكسورة).
+Before each one the queue waits while the phone is hot, the battery is low or a game runs.	قبل كل واحدة تنتظر القائمة إذا كان الهاتف ساخنًا أو البطارية منخفضة أو هناك لعبة تعمل.
+They are prepared one after the other.	تُجهَّز واحدة تلو الأخرى.
+{} is left out: its page asks first, for a file that is gone, an untested game version or an import again.	تُركت {} خارجًا: صفحتها تسأل أولًا، بسبب ملف مفقود أو إصدار غير مجرّب أو استيراد جديد.
+{} are left out: their page asks first, for a file that is gone, an untested game version or an import again.	تُركت {} خارجًا: صفحاتها تسأل أولًا، بسبب ملف مفقود أو إصدار غير مجرّب أو استيراد جديد.
+{} need preparing.	تحتاج {} إلى التجهيز.
+{} needs preparing.	تحتاج {} إلى التجهيز.
+Build it on its game page, then join.	جهّزها من صفحتها ثم انضم.
+It shows up when the game looks for rooms.	تظهر عندما تبحث اللعبة عن غرف.
+Other version: {}.	إصدار آخر: {}.
+When someone leaves, the room shows up as open again.	عندما يغادر أحدهم تظهر الغرفة مفتوحة من جديد.
+You can start now: it shows up in your game as soon as {} does.	يمكنك البدء الآن: ستظهر في لعبتك حالما ينشئها {}.
+{} added.	أُضيفت {}.
+{} and look for rooms.	{} وابحث عن غرف.
+{} has not created the room in {} yet.	لم ينشئ {} الغرفة في {} بعد.
+{} plays {}.	{} تلعب {}.
+3decker-NX is free software under the GPL-3.0-or-later.	3decker-NX برنامج حر بموجب رخصة GPL-3.0-or-later.
+A save backup or restore of {} is still working: Play waits for it.	ما زال نسخ حفظ {} أو استعادته جاريًا: زر اللعب ينتظر انتهاءه.
+No RomFS in {} (looked for {}, romfs/ and updates/<version>/romfs).	لا يوجد RomFS في {} (جرى البحث عن {} وromfs/ وupdates/<version>/romfs).
+The open-source licenses and credits are in Settings, About, Licenses.	تراخيص المصادر المفتوحة والشكر في الإعدادات، حول، التراخيص.
+{} is not there.	{} غير موجود هناك.
+Install a PanVK driver that has them ({}) and pick it there, or in the game's page › Graphics.	ثبّت تعريف PanVK يوفّرها ({}) واختره هناك، أو في صفحة اللعبة › الرسوميات.
+Pick a PanVK build that has them ({}), there or in the game's page › Graphics.	اختر نسخة PanVK توفّرها ({})، هناك أو في صفحة اللعبة › الرسوميات.
+Try another PanVK build ({}), there or in the game's page › Graphics.	جرّب نسخة PanVK أخرى ({})، هناك أو في صفحة اللعبة › الرسوميات.
+{} holds 1 Mii.	في {} شخصية Mii واحدة.
+{} holds {} Miis.	في {} عدد {} من شخصيات Mii.
+The mods that are on add too many parts of the game's code: {}, and the app can load {}.	التعديلات المفعّلة تضيف أجزاء كثيرة جدًا إلى كود اللعبة: {}، ويستطيع التطبيق تحميل {}.
+Turn a mod off, then build again.	أوقف أحد التعديلات ثم جهّز من جديد.
+Turn {} off, or remove {} from its exefs folder.	أوقف {}، أو احذف {} من مجلد exefs الخاص به.
+{} adds a part of the game's code that this app version cannot load for this game, so it cannot be built with that mod.	يضيف {} جزءًا إلى كود اللعبة لا يستطيع هذا الإصدار من التطبيق تحميله في هذه اللعبة، لذلك لا يمكن تجهيزها به.
+{} is being built with mods now.	يجري الآن تجهيز {} مع التعديلات.
+{} is ready to play with mods.	{} جاهزة للعب مع التعديلات.
+By {}.	من صنع {}.
+From {}.	من {}.
+Add the download from the mod's own site, its zip or the folder it unpacks to.	أضف التنزيل من موقع التعديل نفسه، بصيغة zip أو المجلد الناتج عن فكّه.
+This folder is {} as an earlier version of the app converted it, not its download, so its mod kit cannot update it.	هذا المجلد هو {} كما حوّله إصدار سابق من التطبيق، وليس تنزيله الأصلي، فلا تستطيع حزمة التعديل تحديثه.
+For Switch 2 games the app takes mods that replace files (romfs) and cheats, not code yet.	لألعاب Switch 2 يقبل التطبيق التعديلات التي تستبدل ملفات (romfs) وأكواد الغش، وليس الكود بعد.
+If they are the game's own files, put them in a folder named romfs and add that folder.	إذا كانت ملفات اللعبة نفسها، فضعها في مجلد باسم romfs وأضف ذلك المجلد.
+Its folders ({}) would be SD card files, which only a mod with code reads, and this game has no such mod.	مجلداته ({}) هي ملفات بطاقة SD لا يقرؤها إلا تعديل فيه كود، وليس لهذه اللعبة تعديل كهذا.
+No romfs, exefs or cheats folder for the game is in it.	لا يوجد بداخله مجلد romfs أو exefs أو cheats للعبة.
+No romfs, exefs or cheats folder found.	لم يُعثر على مجلد romfs أو exefs أو cheats.
+Not imported.	لم يُستورد.
+Point to the mod's own folder (with romfs/exefs inside), an Atmosphère-layout folder (atmosphere/contents/<title ID>/...), a folder with one mod in mods/contents/<title ID>/<mod>/..., or its zip.	اختر مجلد التعديل نفسه (بداخله romfs/exefs)، أو مجلدًا بترتيب Atmosphère (atmosphere/contents/<title ID>/...)، أو مجلدًا فيه تعديل واحد في mods/contents/<title ID>/<mod>/...، أو ملف zip الخاص به.
+This app plays only the game's 64-bit versions, so that code cannot run here.	هذا التطبيق يشغّل نسخ 64 بت فقط من اللعبة، فلا يمكن لهذا الكود أن يعمل هنا.
+This mod changes the game's code (exefs).	يغيّر هذا التعديل كود اللعبة (exefs).
+This mod is for another game: its exefs/main.npdm is for title ID {}, not this game ({}).	هذا التعديل للعبة أخرى: ملف exefs/main.npdm فيه للمعرّف {}، وليس لهذه اللعبة ({}).
+This mod is for title ID {}, not this game ({}).	هذا التعديل للمعرّف {}، وليس لهذه اللعبة ({}).
+This mod's code is made for a 32-bit version of the game (its exefs/main.npdm says so).	كود هذا التعديل مصنوع لنسخة 32 بت من اللعبة (كما يذكر ملف exefs/main.npdm فيه).
+Allow downloads to install with the newest one.	اسمح بالتنزيل للتثبيت بأحدث واحدة.
+Its mod kit converts it for yours and is downloaded once, {}.	تحوّله حزمة التعديل ليناسب إصدارك، وتُنزّل مرة واحدة، {}.
+Its mod kit converts it, and this app does not download kits.	تحوّله حزمة التعديل، وهذا التطبيق لا ينزّل الحزم.
+Mod kit {}.	حزمة التعديل {}.
+Pick the kit's file.	اختر ملف الحزمة.
+The mod kit of {} needs a newer version of 3decker-NX.	تحتاج حزمة تعديل {} إلى إصدار أحدث من 3decker-NX.
+Version {} is on this device.	الإصدار {} موجود على هذا الجهاز.
+Without the kit nothing was changed.	بدون الحزمة لم يتغيّر شيء.
+{} installs with its mod kit.	يُثبّت {} بحزمة التعديل الخاصة به.
+{} was made for another version of the game, and its mod kit converts it.	صُنع {} لإصدار آخر من اللعبة، وتحوّله حزمة التعديل الخاصة به.
+{} was made for another version of the game.	صُنع {} لإصدار آخر من اللعبة.
+Version {} needs a newer version of 3decker-NX.	يحتاج الإصدار {} إلى إصدار أحدث من 3decker-NX.
+Version {} cannot be used ({}).	لا يمكن استخدام الإصدار {} ({}).
+Version {} could not be downloaded ({}).	تعذّر تنزيل الإصدار {} ({}).
+Version {} of this mod kit needs a newer version of 3decker-NX.	يحتاج الإصدار {} من حزمة التعديل هذه إلى إصدار أحدث من 3decker-NX.
+Then the game starts.	ثم تبدأ اللعبة.
+{}: finding its shaders, {} %.	{}: البحث عن الـ shaders، {} %.
+{}: finding its shaders.	{}: البحث عن الـ shaders.
+{}: translating its new shaders, {} of them, {} %.	{}: تحويل الـ shaders الجديدة، عددها {}، {} %.
+3decker-NX adds zip files.	يضيف 3decker-NX ملفات zip.
+Extract this 7z file with a file manager, then share a zip with 3decker-NX, or add the folder in the game's Mods & Cheats.	فك ضغط ملف 7z هذا بمدير ملفات، ثم شارك ملف zip مع 3decker-NX، أو أضف المجلد في التعديلات وأكواد الغش للعبة.
+Extract this RAR file with a file manager, then share a zip with 3decker-NX, or add the folder in the game's Mods & Cheats.	فك ضغط ملف RAR هذا بمدير ملفات، ثم شارك ملف zip مع 3decker-NX، أو أضف المجلد في التعديلات وأكواد الغش للعبة.
+A change to a part of the code this app converts differently does not take effect, and the game's log names it.	أي تغيير في جزء من الكود يحوّله هذا التطبيق بطريقة مختلفة لا يسري، ويذكره سجل اللعبة.
+If that backup fails, the game does not start.	إذا فشل هذا النسخ الاحتياطي فلن تبدأ اللعبة.
+It changes the game's code while the game runs.	يغيّر كود اللعبة أثناء تشغيلها.
+The app backs up the save first when it changed since the last backup, and Restore saves on the game's Saves tab brings it back.	ينسخ التطبيق الحفظ احتياطيًا أولًا إذا تغيّر منذ آخر نسخة، وتعيده استعادة الحفظ من تبويب الحفظ في صفحة اللعبة.
+The game may change or replace the save you made with the mods, even before its first picture shows, and that cannot be undone in the game.	قد تغيّر اللعبة الحفظ الذي صنعته مع التعديلات أو تستبدله حتى قبل ظهور أول صورة، ولا يمكن التراجع عن ذلك داخل اللعبة.
+The log (Share log) shows whether it ran: a "hooks:" line for each change; with none, the game started without this module.	يبيّن السجل (مشاركة السجل) إن كان قد عمل: سطر "hooks:" لكل تغيير؛ وإن لم يوجد فقد بدأت اللعبة بدون هذه الوحدة.
+{} (from {}) looks like an exlaunch-style hook module.	يبدو أن {} (من {}) وحدة hooks على طريقة exlaunch.
+{} starts without its code mods.	تبدأ {} بدون تعديلاتها البرمجية.
+A mod is being deleted.	يجري حذف تعديل.
+Add this one when that is done.	أضف هذا عند انتهائه.
+Build it once, then add the mod again.	جهّزها مرة واحدة، ثم أضف التعديل من جديد.
+Delete {} when the build has ended.	احذف {} عند انتهاء التجهيز.
+The mod can change when it is closed.	يمكن تغيير التعديل بعد إغلاقها.
+The mod can change when that has ended.	يمكن تغيير التعديل بعد انتهاء ذلك.
+What is left of it is removed the next time this page is opened.	يُحذف ما تبقى منه عند فتح هذه الصفحة في المرة القادمة.
+Install, the switches and Build with mods wait for it.	التثبيت والمفاتيح والتجهيز مع التعديلات تنتظر انتهاءه.
+{} has no build yet.	لم تُجهَّز {} بعد.
+{} is being built with its mods now.	يجري الآن تجهيز {} مع تعديلاتها.
+The file's own number is {}.	الرقم الموجود في الملف نفسه هو {}.
+The new number is in the game from the next start.	يصبح الرقم الجديد في اللعبة من التشغيل التالي.
+3decker-NX couldn't keep that.	لم يستطع 3decker-NX حفظ ذلك.
+A friend code has two letters and twelve digits, like SW-1234-5678-9012.	يتكوّن رمز الصديق من حرفين واثني عشر رقمًا، مثل SW-1234-5678-9012.
+A friend list is full at 300 friends.	تمتلئ قائمة الأصدقاء عند 300 صديق.
+Block {}?	هل تريد حظر {}؟
+Decline {}'s request?	هل تريد رفض طلب {}؟
+Disconnect {} from {}?	هل تريد فصل {} عن {}؟
+Either of you can send a new request later.	يمكن لأي منكما إرسال طلب جديد لاحقًا.
+Make {} a favorite?	هل تريد إضافة {} إلى المفضلة؟
+Remove {} as a friend?	هل تريد إزالة {} من أصدقائك؟
+Remove {} from your favorites?	هل تريد إزالة {} من المفضلة؟
+The sign-in ran out.	انتهت صلاحية تسجيل الدخول.
+Unblock {}?	هل تريد إلغاء حظر {}؟
+{} has no online account.	ليس لدى {} حساب على الإنترنت.
+{} is no longer your friend on Nextendo, in every game.	لم يعد {} صديقك على Nextendo في أي لعبة.
+{}'s online mode plays on Nextendo Network, with players worldwide.	يعمل الطور الجماعي في {} عبر Nextendo Network مع لاعبين من كل العالم.
+A new Prepare starts from the beginning.	التجهيز الجديد يبدأ من البداية.
+Converting the game's code takes a few minutes, then it makes {} shaders for this phone, {} in the background, best on the charger.	يستغرق تحويل كود اللعبة بضع دقائق، ثم يُنشئ {} من الـ shaders لهذا الهاتف، {} في الخلفية، ويُفضّل أثناء الشحن.
+Delete the prepared pack?	هل تريد حذف الحزمة المجهّزة؟
+Delete working files?	هل تريد حذف ملفات العمل؟
+Forget this job?	هل تريد نسيان هذه المهمة؟
+Making {} new shaders for this phone, {}, in the background.	يُنشأ {} من الـ shaders الجديدة لهذا الهاتف، {}، في الخلفية.
+Needs about 1.5 GB of free space, {} GB free now.	يحتاج إلى نحو 1.5 غ.ب حرة، والمتاح الآن {} غ.ب.
+Saves are never deleted here.	لا يُحذف الحفظ هنا أبدًا.
+Tap Pause on its card first, then try again.	اضغط إيقاف مؤقت على بطاقتها أولًا، ثم حاول مجددًا.
+Tap Resume on its card, or delete its working files first: tap ⋯, then Delete working files.	اضغط استئناف على بطاقتها، أو احذف ملفات عملها أولًا: اضغط ⋯ ثم حذف ملفات العمل.
+The app builds the game from your game files.	يجهّز التطبيق اللعبة من ملفاتك.
+The game will not start until it is prepared again (about 30-45 minutes).	لن تبدأ اللعبة حتى تُجهَّز من جديد (نحو 30 إلى 45 دقيقة).
+The other {} are kept from before.	يُحتفظ بالـ {} الأخرى من السابق.
+These game files are already being built into another folder.	ملفات اللعبة هذه قيد التجهيز بالفعل في مجلد آخر.
+Update the build?	هل تريد تحديث التجهيز؟
+You can tap Pause at any time.	يمكنك الضغط على إيقاف مؤقت في أي وقت.
+The 3DS emulator cannot play those yet.	لا يستطيع محاكي 3DS تشغيل هذه الألعاب بعد.
+This is a Game Boy Advance game from the 3DS Virtual Console.	هذه لعبة Game Boy Advance من Virtual Console لجهاز 3DS.
+{} has no main.npdm (base/exefs/, updates/<version>/exefs/ or exefs/).	لا يوجد main.npdm في {} (base/exefs/ أو updates/<version>/exefs/ أو exefs/).
+One of its compressed files uses a format this app version cannot unpack, which is not a fault of your game files.	أحد ملفاتها المضغوطة بصيغة لا يستطيع هذا الإصدار من التطبيق فكّها، وليس العيب في ملفات لعبتك.
+Rewriting the game's code stopped, so the app could not unpack the game's compressed files to find its shaders.	توقف تحويل كود اللعبة، فلم يستطع التطبيق فك ملفاتها المضغوطة للبحث عن الـ shaders.
+Share the build log so a later version can add it.	شارك سجل التجهيز ليضيفه إصدار لاحق.
+Some of the build's files for {} went missing.	فُقدت بعض ملفات تجهيز {}.
+The app could not compare the shaders in your game files with its list for {}.	لم يستطع التطبيق مقارنة الـ shaders في ملفاتك بقائمته للعبة {}.
+The phone ran out of memory while finding the shaders.	نفدت ذاكرة الهاتف أثناء البحث عن الـ shaders.
+This game cannot be built on the phone yet.	لا يمكن تجهيز هذه اللعبة على الهاتف بعد.
+This is not a fault of your game files.	ليس العيب في ملفات لعبتك.
+{} of its compressed files use a format this app version cannot unpack, which is not a fault of your game files.	{} من ملفاتها المضغوطة بصيغة لا يستطيع هذا الإصدار من التطبيق فكّها، وليس العيب في ملفات لعبتك.
+{} is running: stop it first (its in-game panel › Stop the game).	{} قيد التشغيل: أوقفها أولًا (لوحة اللعبة › إيقاف اللعبة).
+The app's list for this game is damaged.	قائمة التطبيق لهذه اللعبة تالفة.
+Tap a Switch button, then press the controller button for it.	اضغط زر Switch، ثم اضغط زر يد التحكم المخصص له.
+Copy it into the app, or put it on the phone's storage or an SD card and pick it there.	انسخه إلى التطبيق، أو ضعه في ذاكرة الهاتف أو بطاقة SD واختره من هناك.
+Put the .nup on the phone's storage or an SD card and pick it there, or copy it into the app.	ضع ملف .nup في ذاكرة الهاتف أو بطاقة SD واختره من هناك، أو انسخه إلى التطبيق.
+The place {} is in does not let the app keep reading it after a restart.	مكان {} لا يسمح للتطبيق بمواصلة قراءته بعد إعادة التشغيل.
+{} is a compressed file.	{} ملف مضغوط.
+{} is in a place that only streams files, such as a cloud folder, and the game needs to read any part of the file at any time.	{} في مكان يبث الملفات فقط، مثل مجلد سحابي، بينما تحتاج اللعبة إلى قراءة أي جزء من الملف في أي وقت.
+{} is not a file this app was given.	{} ليس ملفًا أُعطي لهذا التطبيق.
+Pick a .nup (or an NSP Box .nsp), or copy a dump folder into the app.	اختر ملف .nup (أو ملف .nsp من NSP Box)، أو انسخ مجلد dump إلى التطبيق.
+Rename it.	أعد تسميته.
+{} is not a .nup or .nsp file.	{} ليس ملف .nup أو .nsp.
+{}: a name with ".nup:" or ".nsp:" inside it cannot be told from a package name.	{}: لا يمكن تمييز اسم يحوي ".nup:" أو ".nsp:" عن اسم حزمة.
+{}: rename it so that its name ends in ".nup" or ".nsp" (lower case), then pick it again.	{}: أعد تسميته لينتهي بـ ".nup" أو ".nsp" (بأحرف صغيرة)، ثم اختره من جديد.
+Remove {} from the room?	هل تريد إزالة {} من الغرفة؟
+Keep one in it.	أبقِ واحدًا فقط فيه.
+Their skins are larger than {} MB together: not a controller's.	مجموع أشكالها أكبر من {} م.ب: ليس ملف أزرار تحكم.
+These files hold more than {} skins.	تحوي هذه الملفات أكثر من {} من الأشكال.
+This file holds more than {} skins.	يحوي هذا الملف أكثر من {} من الأشكال.
+This zip holds more than one layout ({}).	يحوي ملف zip هذا أكثر من تخطيط ({}).
+This zip holds more than {} files: not a controller's.	يحوي ملف zip هذا أكثر من {} ملف: ليس ملف أزرار تحكم.
+This zip unpacks to more than {} MB: not a controller's.	يصبح ملف zip هذا أكبر من {} م.ب بعد فكّه: ليس ملف أزرار تحكم.
+{} is larger than {} MB: not a controller's.	{} أكبر من {} م.ب: ليس ملف أزرار تحكم.
+A file of the mod is missing ({}).	ملف من ملفات التعديل مفقود ({}).
+A game was started.	بدأ تشغيل لعبة.
+Close it and try again.	أغلقها وحاول مجددًا.
+60 fps is not in this game's build, so the game started at its own frame rate.	لا يتضمن تجهيز هذه اللعبة 60 إطارًا، فبدأت بمعدلها الأصلي.
+60 fps plays the game with its speed fixed for 60 fps.	60 إطارًا: تعمل اللعبة بسرعة مضبوطة على 60 إطارًا.
+Build the game again to add it.	جهّز اللعبة من جديد لإضافته.
+Your pick applies at the next start.	يُطبّق اختيارك في التشغيل التالي.
+Android did not let the build start again.	لم يسمح Android ببدء التجهيز من جديد.
+Android did not let the build start in the background.	لم يسمح Android ببدء التجهيز في الخلفية.
+Build anyway may make a game that does not start or crashes, and its first build looks at every shader.	قد ينتج عن التجهيز على أي حال لعبة لا تبدأ أو تتعطل، والتجهيز الأول يفحص كل الـ shaders.
+Let that build finish, or delete its working files, then tap Retry.	دع ذلك التجهيز ينتهي، أو احذف ملفات عمله، ثم اضغط إعادة المحاولة.
+Nothing is lost.	لا يضيع شيء.
+Open {} and tap Resume on the game's card.	افتح {} واضغط استئناف على بطاقة اللعبة.
+The app cannot use these game files for a build with mods.	لا يستطيع التطبيق استخدام ملفات اللعبة هذه للتجهيز مع التعديلات.
+The build could not start because of a problem in the app.	تعذّر بدء التجهيز بسبب مشكلة في التطبيق.
+The build with mods could not start because of a problem in the app.	تعذّر بدء التجهيز مع التعديلات بسبب مشكلة في التطبيق.
+These game files already have an unfinished build of another version.	لملفات اللعبة هذه تجهيز غير مكتمل من إصدار آخر.
+This game has an unfinished build in another folder.	لهذه اللعبة تجهيز غير مكتمل في مجلد آخر.
+To go on with it, pick that folder as the game's Build destination, then tap Build.	لمتابعته، اختر ذلك المجلد كوجهة التجهيز للعبة، ثم اضغط تجهيز.
+{} made no progress for {}, so it was stopped.	لم يتقدّم {} لمدة {}، فأُوقف.
+{} stopped because its process ended ({}) and Android did not start it again.	توقف {} لأن عمليته انتهت ({}) ولم يُعد Android تشغيلها.
+{} stopped because its process ended and Android did not start it again.	توقف {} لأن عمليته انتهت ولم يُعد Android تشغيلها.
+{} stopped making progress.	لم يعد {} يتقدّم.
+Add that update to the game, then build again.	أضف ذلك التحديث إلى اللعبة ثم جهّزها من جديد.
+All of them are in {}.	كلها موجودة في {}.
+Android closed the build {} times while {}.	أغلق Android التجهيز {} مرات في هذه الخطوة: {}.
+Dump the game again and tap Retry, or tap Try anyway.	استخرج نسخة اللعبة من جديد واضغط إعادة المحاولة، أو اضغط جرّب على أي حال.
+If you dumped the game again, tap Retry.	إذا استخرجت نسخة اللعبة من جديد، فاضغط إعادة المحاولة.
+If you have DLC for this game, it may be missing from the game files.	إذا كان لديك DLC لهذه اللعبة، فقد يكون ناقصًا من ملفاتها.
+One possible reason is DLC that was not part of the dump: if you have DLC for this game, dump the game again with its DLC and tap Retry.	سبب محتمل هو DLC لم يكن ضمن النسخة: إذا كان لديك DLC لهذه اللعبة، فاستخرجها من جديد معه واضغط إعادة المحاولة.
+One possible reason is DLC that was not part of the import: if you have DLC for this game, set the DLC folder in Settings under Library, then tap Import again on the game page.	سبب محتمل هو DLC لم يكن ضمن الاستيراد: إذا كان لديك DLC لهذه اللعبة، فحدّد مجلد الـ DLC في الإعدادات ضمن المكتبة، ثم اضغط استيراد مجددًا في صفحة اللعبة.
+Some shaders could not be made.	تعذّر إنشاء بعض الـ shaders.
+The app found no shaders in the game files of {}, so the game could not draw and was not built.	لم يجد التطبيق أي shaders في ملفات {}، فلن تستطيع اللعبة الرسم، ولذلك لم تُجهَّز.
+The game files do not have the shaders this app expects for this game version.	ملفات اللعبة لا تحوي الـ shaders التي يتوقعها التطبيق لهذا الإصدار.
+The game files may be incomplete or changed.	قد تكون ملفات اللعبة ناقصة أو معدّلة.
+The shaders in your game files are not the ones this app knows for {}, so the game files may be incomplete or changed.	الـ shaders في ملفاتك ليست التي يعرفها التطبيق للعبة {}، فقد تكون الملفات ناقصة أو معدّلة.
+This game plays only from the version its own Vulkan shaders were checked with.	لا تعمل هذه اللعبة إلا بدءًا من الإصدار الذي فُحصت به الـ shaders الخاصة بها لـ Vulkan.
+This game plays only from {}, the version its own Vulkan shaders were checked with.	لا تعمل هذه اللعبة إلا بدءًا من {}، وهو الإصدار الذي فُحصت به الـ shaders الخاصة بها لـ Vulkan.
+Try anyway builds the game without them, so some effects may not show.	خيار جرّب على أي حال يجهّز اللعبة بدونها، فقد لا تظهر بعض المؤثرات.
+Try anyway builds without them, so what those files hold may be drawn without its materials.	خيار جرّب على أي حال يجهّز بدونها، فقد يُرسم ما في تلك الملفات بلا موادّه.
+{} ended with code {}.	انتهى {} بالرمز {}.
+{} of its {} shaders are not in this game version, so some things may not draw.	{} من أصل {} من الـ shaders ليست في هذا الإصدار من اللعبة، فقد لا تُرسم بعض الأشياء.
+{} of the {} shaders this app knows for {} are missing, all of them from files that are not in your game files, for example {}.	ينقص {} من أصل {} من الـ shaders التي يعرفها التطبيق للعبة {}، وكلها من ملفات غير موجودة لديك، مثل {}.
+{} of the {} shaders this app knows for {} are not in your game files, for example one from {}.	{} من أصل {} من الـ shaders التي يعرفها التطبيق للعبة {} ليست في ملفاتك، مثل واحد من {}.
+{} of the {} shaders this app knows for {} are not in your game files.	{} من أصل {} من الـ shaders التي يعرفها التطبيق للعبة {} ليست في ملفاتك.
+{} of the {} shaders this app knows for {}, are not in your game files, for example one from {}.	{} من أصل {} من الـ shaders التي يعرفها التطبيق للعبة {} ليست في ملفاتك، مثل واحد من {}.
+{} of the {} shaders this app knows for {}, are not in your game files.	{} من أصل {} من الـ shaders التي يعرفها التطبيق للعبة {} ليست في ملفاتك.
+{} stopped because of a problem in the app.	توقف {} بسبب مشكلة في التطبيق.
+{} stopped on a bug in the app's tools ({}), so Retry will stop the same way.	توقف {} بسبب خلل في أدوات التطبيق ({})، فإعادة المحاولة ستتوقف بالطريقة نفسها.
+{} stopped on an unexpected error.	توقف {} بسبب خطأ غير متوقع.
+{} stopped: this app version's setup for this game lacks its '{}' entry, so Retry will stop the same way.	توقف {}: ينقص إعداد هذه اللعبة في هذا الإصدار من التطبيق العنصر '{}'، فإعادة المحاولة ستتوقف بالطريقة نفسها.
+Free up {}, then go on.	حرّر {} ثم تابع.
+The update needs {} free, and {} are.	يحتاج التحديث إلى {} حرة، والمتاح {}.
+Try again in a minute, or use another network.	حاول مجددًا بعد دقيقة، أو استخدم شبكة أخرى.
+Try again in an hour, or use another network.	حاول مجددًا بعد ساعة، أو استخدم شبكة أخرى.
+Try again in {} hours, or use another network.	حاول مجددًا بعد {} ساعات، أو استخدم شبكة أخرى.
+Try again in {} minutes, or use another network.	حاول مجددًا بعد {} دقائق، أو استخدم شبكة أخرى.
+{} GiB as Android reports it (less than the label), {} GiB free now{}.	{} GiB كما يذكرها Android (أقل من المكتوب على العلبة)، والمتاح الآن {} GiB{}.
+If the import fails or is stopped, {} cannot be played until a build from its sheet has made the .nup again.	إذا فشل الاستيراد أو أُوقف، فلن يمكن لعب {} حتى يُعاد إنشاء ملف .nup بالتجهيز من صفحتها.
+Or delete the old .nup first ({}): then there is room.	أو احذف ملف .nup القديم أولًا ({}): عندها تتوفر المساحة.
+The risk: if the import fails or is stopped, the game has no .nup and cannot be played until a build from its sheet has made one.	المخاطرة: إذا فشل الاستيراد أو أُوقف، تبقى اللعبة بلا ملف .nup ولا يمكن لعبها حتى يُنشأ واحد بالتجهيز من صفحتها.
+Your saves, mods and settings are kept.	يبقى حفظك وتعديلاتك وإعداداتك.
+{} ({}) is deleted before the new one is made.	يُحذف {} ({}) قبل إنشاء الجديد.
+The app's list for this game is missing.	قائمة التطبيق لهذه اللعبة مفقودة.
+Finishing graphics setup could not go on with the build.	تعذّر على إنهاء إعداد الرسوميات متابعة التجهيز.
+Finishing graphics setup could not start the game.	تعذّر على إنهاء إعداد الرسوميات تشغيل اللعبة.
+{} has no device save, but {} has one: restoring only the main save would pair it with another device save, so it is not restored.	لا يوجد حفظ جهاز في {}، لكن يوجد في {}: استعادة الحفظ الرئيسي وحده تقرنه بحفظ جهاز آخر، فلا تتم استعادته.
+Not restored: {}.	لم تتم الاستعادة: {}.
+The game may be writing its save.	قد تكون اللعبة تكتب حفظها الآن.
+{} is running (it holds its save): stop it first (its in-game panel › Stop the game), then {}.	{} قيد التشغيل وتستخدم حفظها: أوقفها أولًا (لوحة اللعبة › إيقاف اللعبة)، ثم أعد: {}.
+{} has no save yet: nothing to back up.	ليس لـ {} حفظ بعد: لا شيء لنسخه احتياطيًا.
+A beta you have installed stays until the next update.	النسخة التجريبية المثبّتة تبقى حتى التحديث التالي.
+A build that runs goes on when the phone is unplugged; the next one waits for the charger.	التجهيز الجاري يستمر عند فصل الهاتف؛ أما التالي فينتظر الشاحن.
+A builder on a computer connected over adb can show on Home what it does for this device and the games it can bring.	يمكن لأداة تجهيز على حاسوب متصل عبر adb أن تعرض في الرئيسية ما تفعله لهذا الجهاز والألعاب التي تستطيع جلبها.
+A button of your own that opens the quick menu in a game at once.	زر تختاره يفتح القائمة السريعة داخل اللعبة فورًا.
+A folder for frontends such as Cocoon.	مجلد للواجهات مثل Cocoon.
+A folder the app looks in for your games: NSP, NSZ, XCI and XCZ files, .nup files and dump folders.	مجلد يبحث فيه التطبيق عن ألعابك: ملفات NSP وNSZ وXCI وXCZ وملفات .nup ومجلدات dump.
+A folder with game updates and DLC as NSP or NSZ files, matched to their games by title ID.	مجلد فيه تحديثات الألعاب وملحقاتها بصيغة NSP أو NSZ، وتُطابق مع ألعابها بمعرّف اللعبة.
+A new build starts only while the phone charges.	لا يبدأ تجهيز جديد إلا والهاتف يُشحن.
+A new version is a pre-release on GitHub for about a day before it becomes a full release.	يبقى الإصدار الجديد تجريبيًا على GitHub نحو يوم قبل أن يصبح إصدارًا كاملًا.
+A newer version of the app: what it brings, the download and the installation.	إصدار أحدث من التطبيق: ما الذي يضيفه، والتنزيل، والتثبيت.
+Commands over adb still work.	تبقى الأوامر عبر adb تعمل.
+Each game ready to play gets a small file here, named after the game, that starts it.	تحصل كل لعبة جاهزة على ملف صغير هنا باسمها يشغّلها.
+Everything inside shows on Home.	يظهر كل ما بداخله في الرئيسية.
+Home (on the AYN Thor: Back) still opens the game menu, and held the quick menu.	يبقى زر Home (على AYN Thor: الرجوع) يفتح قائمة اللعبة، ومع الضغط المطوّل القائمة السريعة.
+Off, only full releases, and a beta on offer goes at once.	عند الإيقاف: الإصدارات الكاملة فقط، وتختفي النسخة التجريبية المعروضة فورًا.
+On, the app leaves what the computer writes unread until you turn it off again.	عند التشغيل: لا يقرأ التطبيق ما يكتبه الحاسوب حتى توقفه من جديد.
+On, the app offers it already then, marked as a beta.	عند التشغيل: يعرضها التطبيق منذ ذلك الوقت مع علامة «تجريبي».
+Open it to remove it from the list; its files stay where they are.	افتحه لإزالته من القائمة؛ تبقى ملفاته في مكانها.
+Open it to turn it off.	افتحه لإيقافه.
+The app keeps the files current and changes only its own.	يُبقي التطبيق الملفات محدّثة ولا يغيّر إلا ملفاته.
+With downloads on, it looks for newer ones in its releases on GitHub, and an installed mod changes only when you update it in the game's Mods & Cheats.	مع تفعيل التنزيل يبحث عن حزم أحدث في إصداراته على GitHub، ولا يتغيّر تعديل مثبّت إلا عندما تحدّثه في التعديلات وأكواد الغش للعبة.
+Now {} fps{}.	الآن {} إطارًا{}.
+A skin's pictures are named after the control (a.png, dpad.png, stick_knob.png), as an ARMSX2 skin's are (ic_controller_cross_button.png), or listed in its skin.json.	تُسمّى صور الشكل باسم الزر (a.png وdpad.png وstick_knob.png)، أو كما في أشكال ARMSX2 (ic_controller_cross_button.png)، أو تُذكر في ملف skin.json.
+It has more than {} pictures: not a skin.	فيه أكثر من {} صورة: ليس شكلًا.
+It has no pictures for the controls.	لا توجد فيه صور للأزرار.
+It is larger than {} MB: not a skin.	أكبر من {} م.ب: ليس شكلًا.
+It unpacks to more than {} MB: not a skin.	يصبح أكبر من {} م.ب بعد فكّه: ليس شكلًا.
+Its skin.json is not readable JSON ({}).	ملف skin.json فيه ليس JSON مقروءًا ({}).
+Its skin.json names a picture outside the skin: {}.	يذكر ملف skin.json صورة خارج الشكل: {}.
+{} is larger than {} KB: not a skin's.	{} أكبر من {} ك.ب: ليس من شكل.
+{} is larger than {} MB: not a skin's.	{} أكبر من {} م.ب: ليس من شكل.
+{} is {} x {} pixels; a skin's pictures are at most {} x {}.	مقاس {} هو {} x {} بكسل؛ وصور الشكل لا تزيد عن {} x {}.
+A copy into the app is running: wait for it.	هناك نسخ إلى التطبيق قيد التنفيذ: انتظر انتهاءه.
+A game is running: stop it first (its in-game panel › Stop the game).	هناك لعبة قيد التشغيل: أوقفها أولًا (لوحة اللعبة › إيقاف اللعبة).
+A save backup or a pack export of {} is running: wait for it.	يجري نسخ حفظ {} احتياطيًا أو تصدير حزمتها: انتظر انتهاءه.
+Remove {} item?	هل تريد إزالة {} عنصر؟
+Remove {} items?	هل تريد إزالة {} عناصر؟
+{} has no data in the app's storage that can go (its pack is elsewhere, or there is none).	ليس لـ {} بيانات في مساحة التطبيق يمكن إزالتها (حزمتها في مكان آخر أو غير موجودة).
+{} has no background for glass to bend.	ليس لـ {} خلفية يثنيها الزجاج.
+Remove the layout {}?	هل تريد إزالة التخطيط {}؟
+It is larger than {} MB: not an on-screen controller's file.	أكبر من {} م.ب: ليس ملف أزرار لمس.
+Its skin {} is kept on this device and used for all games.	يُحفظ شكله {} على هذا الجهاز ويُستخدم لكل الألعاب.
+Its skins come with it: {}.	تأتي أشكاله معه: {}.
+Made by a newer 3decker-NX: what this version does not use is kept and goes out again with Export.	أُنشئ بإصدار أحدث من 3decker-NX: ما لا يستخدمه هذا الإصدار يُحفظ ويخرج من جديد عند التصدير.
+Other games keep theirs.	تحتفظ الألعاب الأخرى بما لديها.
+There is not enough free storage for its skins ({} MB needed).	لا توجد مساحة حرة كافية لأشكاله (يلزم {} م.ب).
+Your design {} is replaced by the file's.	يُستبدل تصميمك {} بالموجود في الملف.
+Your designs {} are replaced by the file's.	تُستبدل تصاميمك {} بالموجودة في الملف.
+Update {}.	التحديث {}.
+3decker-NX {} is installed.	تم تثبيت 3decker-NX {}.
+Android then asks once before it installs.	ثم يسأل Android مرة واحدة قبل التثبيت.
+Its changelog is in Settings, App.	سجل التغييرات في الإعدادات، التطبيق.
+Get it from the project's releases page.	احصل عليه من صفحة إصدارات المشروع.
+The other users' saves are in folders of their own and stay as they are.	حفظ المستخدمين الآخرين في مجلدات خاصة بهم ويبقى كما هو.
+The users' saves are in folders of their own and stay as they are.	حفظ المستخدمين في مجلدات خاصة بهم ويبقى كما هو.
+This is {}'s save.	هذا حفظ {}.
+This save is {}'s.	هذا الحفظ يخص {}.
+Make a folder named base in {}, move exefs and romfs into it, then Rescan and build again.	أنشئ مجلدًا باسم base في {}، وانقل إليه exefs وromfs، ثم اضغط إعادة المسح وجهّز من جديد.
+{} has one version's exefs and romfs folders at its top, and Build looks for them in a folder named base.	في {} مجلدا exefs وromfs لإصدار واحد في أعلاه، بينما يبحث عنهما زر تجهيز في مجلد باسم base.
+{} has no save of {} yet: nothing to back up.	ليس لدى {} حفظ للعبة {} بعد: لا شيء لنسخه احتياطيًا.
+{} has no save: nothing to delete.	ليس لـ {} حفظ: لا شيء لحذفه.
+{} has no save of {}: nothing to delete.	ليس لدى {} حفظ للعبة {}: لا شيء لحذفه.
+{} has no save of {}: nothing to copy.	ليس لدى {} حفظ للعبة {}: لا شيء لنسخه.
+{} has no save: nothing to copy.	ليس لـ {} حفظ: لا شيء لنسخه.
+{} is {} for {}. Applies at the next start.	أصبح {} على {} لـ {}. يُطبّق في التشغيل التالي.
+{} is not in the library (scan first).	{} غير موجودة في المكتبة (ابحث عن الألعاب أولًا).
+{} is built: import a pack on its page, on the Storage tab.	{} جاهزة بالفعل: استورد حزمة من صفحتها، في تبويب التخزين.
+Rescan, then import the pack.	أعد البحث عن الألعاب، ثم استورد الحزمة.
+# A report in two steps
+It works	تعمل
+It could not be prepared	تعذّر تحضيرها
+How did it go with {}?	كيف كانت تجربتك مع {}؟
+Opening the game	عند فتح اللعبة
+In the menu	في القائمة
+In a video	أثناء مقطع فيديو
+It flickers	الصورة تومض
+Things or characters are missing	أشياء أو شخصيات مفقودة
+Lines or blocks	خطوط أو مربعات
+The picture is cut	الصورة مقطوعة
+In some places	في بعض الأماكن
+Short stutters	تقطعات قصيرة
+When it gets hot	عندما يسخن الهاتف
+Voices or sounds are missing	أصوات مفقودة
+Late or slow	متأخر أو بطيء
+Noise	ضجيج
+A message came up	ظهرت رسالة
+The app closed	أُغلق التطبيق
+It stayed at one step	توقف عند خطوة واحدة
+I left the app	خرجت من التطبيق
+It got very hot	سخن الهاتف كثيرًا
+What were you doing?	ماذا كنت تفعل؟
+For example: entering the second cave	مثال: عند دخول الكهف الثاني
+Where does it look wrong?	أين تظهر الصورة بشكل خاطئ؟
+For example: in the village, looking at the sea	مثال: في القرية عند النظر إلى البحر
+In which part of the game?	في أي جزء من اللعبة؟
+For example: in the market with many people	مثال: في السوق المزدحم
+At what moment?	في أي لحظة؟
+For example: in the videos	مثال: في مقاطع الفيديو
+What did the message say?	ماذا قالت الرسالة؟
+For example: the update is missing	مثال: التحديث مفقود
+Anything to tell? (optional)	هل لديك ما تضيفه؟ (اختياري)
+For example: at 1x it runs at 60 fps	مثال: عند 1x تعمل بسرعة 60 fps
+Another GPU driver may fix this.	قد يحل تعريف GPU آخر هذه المشكلة.
+Without your file names, folders or keys.	من دون أسماء ملفاتك أو مجلداتك أو مفاتيحك.
+Reading the log…	جارٍ قراءة السجل…
+Attach the game's log	إرفاق سجل اللعبة
+Attach the preparation log	إرفاق سجل التحضير
+The report is public: don't write personal data.	التقرير علني: لا تكتب بيانات شخصية.
+Go back	رجوع
 
 # PlayStation 2, Sega Saturn and Xbox 360 (android/app/new_consoles.tsv)
 {} games ({}) in these folders show here.	تظهر هنا ألعاب {} ({}) الموجودة في هذه المجلدات.
@@ -7378,3 +7949,13 @@ This is new: we have not tested it on a phone yet.	هذا جديد: لم نخت�
 Sega Saturn games play inside the app, with on-screen buttons or a controller. This is experimental.\n\nIt reads discs as .cue with their tracks, .chd and .iso.\n\nIt needs your own Saturn's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it.\n\nOn a controller, A, B and C are the left, lower and right face buttons; X, Y and Z are L1, the upper one and R1; L and R are L2 and R2.\n\nGames save by themselves in the app's saturn/saves folder. This console has no save states: save inside the game.\n\nGames must be dumps of games you own. The app neither comes with games nor downloads them.\n\nOn the next screen, tap Add games folder and pick the folder with your games.	ألعاب Sega Saturn تعمل داخل التطبيق، بأزرار على الشاشة أو بيد تحكم. هذا تجريبي.\n\nيقرأ الأقراص بصيغة .cue مع مساراتها، أو .chd أو .iso.\n\nيحتاج إلى BIOS من جهاز Saturn الخاص بك: يطلبه التطبيق عند فتح أول لعبة ويحتفظ بنسخة. لا يأتي التطبيق به ولا ينزله.\n\nعلى يد التحكم، A وB وC هي الأزرار الأيسر والسفلي والأيمن؛ وX وY وZ هي L1 والزر العلوي وR1؛ وL وR هما L2 وR2.\n\nتحفظ الألعاب من تلقاء نفسها في مجلد saturn/saves في التطبيق. ليس لهذا الجهاز حالات محفوظة: احفظ داخل اللعبة.\n\nيجب أن تكون الألعاب نسخًا من ألعاب تملكها. لا يأتي التطبيق بألعاب ولا ينزلها.\n\nفي الشاشة التالية، المس «إضافة مجلد ألعاب» واختر المجلد الذي فيه ألعابك.
 Xbox 360 games play inside the app, with on-screen buttons or a controller. It is an experiment: many games do not start or are slow, and only the strongest phones are offered it.\n\nIt reads games as .iso and .zar, and a .xex with its folder. No file from the console is needed.\n\nThere are no save states: save inside the game, in the x360/system/Xenia-Edge/content folder. If the picture is wrong, try a Turnip GPU driver.\n\nGames must be dumps of games you own. The app neither comes with games nor downloads them.\n\nOn the next screen, tap Add games folder and pick the folder with your games.	ألعاب Xbox 360 تعمل داخل التطبيق، بأزرار على الشاشة أو بيد تحكم. إنها تجربة: كثير من الألعاب لا يبدأ أو يكون بطيئًا، ولا تُعرض إلا على أقوى الهواتف.\n\nيقرأ الألعاب بصيغتي .iso و.zar، وملف .xex مع مجلده. لا حاجة إلى أي ملف من الجهاز.\n\nلا توجد حالات محفوظة: احفظ داخل اللعبة، في مجلد x360/system/Xenia-Edge/content. إذا كانت الصورة خاطئة، فجرب برنامج تشغيل GPU من نوع Turnip.\n\nيجب أن تكون الألعاب نسخًا من ألعاب تملكها. لا يأتي التطبيق بألعاب ولا ينزلها.\n\nفي الشاشة التالية، المس «إضافة مجلد ألعاب» واختر المجلد الذي فيه ألعابك.
 PlayStation 2 games play inside the app, with on-screen buttons or a controller. It is experimental and asks for a strong phone.\n\nIt reads games as .iso, .chd, .cso and .zso, and .m3u for those of several discs.\n\nIt needs your own PlayStation 2's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it. The memory card is in the ps2/system/pcsx2/memcards folder.\n\nThe game's menu (the ≡ button or Back) saves and loads a state.\n\nGames must be dumps of games you own. The app neither comes with games nor downloads them.\n\nOn the next screen, tap Add games folder and pick the folder with your games.	ألعاب PlayStation 2 تعمل داخل التطبيق، بأزرار على الشاشة أو بيد تحكم. هذا تجريبي ويتطلب هاتفًا قويًا.\n\nيقرأ الألعاب بصيغ .iso و.chd و.cso و.zso، و.m3u للألعاب ذات عدة أقراص.\n\nيحتاج إلى BIOS من جهاز PlayStation 2 الخاص بك: يطلبه التطبيق عند فتح أول لعبة ويحتفظ بنسخة. لا يأتي التطبيق به ولا ينزله. بطاقة الذاكرة في مجلد ps2/system/pcsx2/memcards.\n\nقائمة اللعبة (الزر ≡ أو «رجوع») تحفظ الحالة وتحمّلها.\n\nيجب أن تكون الألعاب نسخًا من ألعاب تملكها. لا يأتي التطبيق بألعاب ولا ينزلها.\n\nفي الشاشة التالية، المس «إضافة مجلد ألعاب» واختر المجلد الذي فيه ألعابك.
+The libretro core of Xenia Edge	نواة libretro الخاصة بـ Xenia Edge
+Only what changed is downloaded; the whole version is {}.	يُنزَّل ما تغيّر فقط؛ حجم الإصدار الكامل {}.
+The whole version is downloaded: a small update does not fit the app as it is installed here.	سيُنزَّل الإصدار الكامل: التحديث الصغير لا يناسب التطبيق المثبّت هنا.
+Putting the update together	جارٍ تجميع التحديث
+From the app you have and what was downloaded. Nothing more is downloaded, and your app stays as it is until you install.	من التطبيق الموجود لديك وما نُزّل. لا يُنزَّل شيء آخر، ويبقى تطبيقك كما هو حتى تثبّت.
+Download the whole version	تنزيل الإصدار الكامل
+The small update did not work	لم ينجح التحديث الصغير
+Nothing was installed. The whole version can be downloaded instead.	لم يُثبَّت شيء. يمكن تنزيل الإصدار الكامل بدلًا منه.
+Nothing was installed. The whole version can be downloaded instead: {}.	لم يُثبَّت شيء. يمكن تنزيل الإصدار الكامل بدلًا منه: {}.
+Version {}, putting it together	الإصدار {}، جارٍ تجميعه

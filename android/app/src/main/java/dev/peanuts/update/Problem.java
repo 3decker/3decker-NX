@@ -23,7 +23,8 @@ public final class Problem extends IOException {
         /** Start the download from its beginning */ AGAIN,
         /** Get the APK from the release page in the browser */ PAGE,
         /** Android's storage settings */ STORAGE,
-        /** Download although the network is metered */ ANYWAY
+        /** Download although the network is metered */ ANYWAY,
+        /** 3DECKER-NX: download the whole version, not only what changed */ WHOLE
     }
 
     public enum Why {
@@ -42,6 +43,7 @@ public final class Problem extends IOException {
         MISMATCH("The download is damaged", "It is not the file the release lists, so it was deleted and not installed.", Next.AGAIN),
         NO_CHECKSUM("This release cannot be checked", "It lists no checksum, so the app does not install it. Get it from the release page.", Next.PAGE),
         TOO_BIG("This release is too big", "The app downloads up to 1 GB. Get it from the release page.", Next.PAGE),
+        PATCH("The small update did not work", "Nothing was installed. The whole version can be downloaded instead.", Next.WHOLE),   // 3DECKER-NX: SmallUpdate
         CANCELLED("Download stopped", "What is downloaded so far is kept.", Next.RETRY),
 
         OTHER_APP("This is not 3decker-NX", "The file is another app, so it was not installed.", Next.PAGE),
@@ -80,6 +82,11 @@ public final class Problem extends IOException {
     /** NO_SPACE, with how much is missing */
     static Problem space(long need, long free) {
         return new Problem(Why.NO_SPACE, "The update needs " + mb(need) + " free, and " + mb(free) + " are. Free up " + mb(Math.max(1 << 20, need - free)) + ", then go on.", need + " needed, " + free + " free");
+    }
+
+    /** 3DECKER-NX: PATCH, with what the whole version costs: nothing more is downloaded until the player says so */
+    static Problem patch(long whole, String detail) {
+        return new Problem(Why.PATCH, "Nothing was installed. The whole version can be downloaded instead: " + mb(whole) + ".", detail);
     }
 
     /** BUSY, with the time GitHub allows the next request ("X-RateLimit-Reset" or "Retry-After", as Unix seconds; 0 when it did not say) */

@@ -18,3 +18,7 @@ Brought up on a POCO F7 (`Snapdragon 8s Gen 4`, Adreno 825, Android 16):
 - **Shaders:** 10,748 shaders extracted from the Oodle-compressed base `.pak` (`shader_split.py` via `DM_OODLE_OOZ`: `676` compute, `3` geometry, `7,752` pixel, `2,317` vertex; `0` missing in runtime logs across 14,700+ frames).
 - **Result:** Boots cleanly through logos and title screen into gameplay at 60 fps (`~2.2-2.6 GB` resident) with audio, controls, and normal game speed.
 - **Open items:** In the opening thunderstorm alcove before the storm clears, dark unlit surfaces appear mostly black until illuminated by lightning flashes; full daylight gameplay immediately following renders normally. Not tested on iOS or macOS; updates other than 1.6.0 are not registered.
+
+## Mali phones: textures as ASTC
+
+The app sets `DM_VK_MALI_TEX_OUTPUT=1` for this game (`GameActivity.java`), but the engine refused textures with the `SPARSE` flag, which Unreal Engine 4 puts on all it streams, so it was without effect on them. Since 2.1.8 they are packed (see [Demon Slayer](../0100309016E7A000/README.md)). Not run on a phone: check the `memory:` line ("N textures as ASTC") and the picture. `DM_VK_MALI_TEX_OUTPUT=0` turns it off.

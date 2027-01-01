@@ -1,8 +1,12 @@
 {
  "versions": [
   {
-   "version": "2.1.7",
+   "version": "2.1.8",
    "date": "-"
+  },
+  {
+   "version": "2.1.7",
+   "date": "2027-01-02"
   },
   {
    "version": "2.1.6",
@@ -5445,9 +5449,140 @@
  },
  "entries": [
   {
+   "id": "2.1.8-requiem-espera-de-sombreadores",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "0400A58024718000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Puede que el chip gráfico deje de quedarse parado al cargar. Creemos que una parte del dibujo esperaba sin fin a que otra terminara, y ahora esa espera tiene un límite. Lo dedujimos de los reportes: si no era eso, todo sigue como antes. El mismo cambio funcionó en un teléfono con otro juego del mismo motor. Con este juego no está probado y no arregla los cierres por falta de memoria.",
+    "pt": "O chip gráfico talvez pare de travar ao carregar. Acreditamos que uma parte do desenho esperava sem fim que outra terminasse, e agora essa espera tem um limite. Deduzimos isso dos relatórios: se não era isso, tudo continua como antes. A mesma mudança funcionou em um celular com outro jogo do mesmo motor. Com este jogo não foi testada e não resolve os fechamentos por falta de memória.",
+    "en": "The graphics chip may no longer get stuck while loading. We think one part of the drawing waited forever for another to finish, and that wait now has a limit. We worked this out from the reports: if it was something else, everything stays as before. The same change worked on a phone with another game of the same engine. It is not tested with this game and does not fix the closes for lack of memory."
+   },
+   "reports": [
+    3760,
+    4162,
+    4165,
+    4171,
+    4174,
+    4193,
+    4963,
+    5735,
+    5877,
+    6055
+   ]
+  },
+  {
+   "id": "2.1.8-reportes-en-dos-pasos",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Enviar un reporte ahora son dos pasos: dices cómo te fue y, en una sola ventana, tocas qué pasó y escribes dónde. Las estrellas quedan solo para los juegos que funcionan, y ya no se pregunta por otros emuladores.",
+    "pt": "Enviar um relatório agora tem dois passos: você diz como foi e, em uma só janela, toca no que aconteceu e escreve onde. As estrelas ficam só para os jogos que funcionam, e não se pergunta mais sobre outros emuladores.",
+    "en": "Sending a report now takes two steps: say how it went and, in one window, tap what happened and write where. Stars are only for games that work, and it no longer asks about other emulators."
+   },
+   "area": "reportes"
+  },
+  {
+   "id": "2.1.8-graficos-mas-corto",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La página Gráficos de cada juego es más corta: arriba está lo que más se cambia (resolución, límite de FPS y driver) y el resto se abre con Más opciones. En un teléfono desplegado o una tableta se ve todo en dos columnas.",
+    "pt": "A página Gráficos de cada jogo ficou mais curta: no topo está o que mais se muda (resolução, limite de FPS e driver) e o resto se abre em Mais opções. Em um celular desdobrado ou um tablet, tudo aparece em duas colunas.",
+    "en": "Each game's Graphics page is shorter: what is changed most is at the top (resolution, frame rate cap and driver) and the rest opens with More options. On an unfolded phone or a tablet everything shows in two columns."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.1.8-frases-en-su-idioma",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "arreglado",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Más de 400 frases que salían en inglés ya están en los siete idiomas: por qué se detuvo una preparación o una importación, los avisos de mods y trucos, las partidas, los skins y controles en pantalla, los amigos y las explicaciones de Ajustes.",
+    "pt": "Mais de 400 frases que apareciam em inglês agora estão nos sete idiomas: por que uma preparação ou importação parou, os avisos de mods e trapaças, os salvamentos, os skins e controles na tela, os amigos e as explicações das Configurações.",
+    "en": "More than 400 sentences that showed in English are now in the seven languages: why a preparation or an import stopped, the notices on mods and cheats, saves, skins and on-screen controls, friends, and the explanations in Settings."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.1.8-escritura-durante-cambio-de-memoria",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "*switch1",
+    "*switch2"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Corregimos un cierre poco frecuente: el juego escribía en su memoria justo cuando la app la cambiaba de sitio, y la app lo tomaba por un error. Ahora espera. Lo vimos en un reporte de EA SPORTS FC 27. No lo hemos probado en un teléfono.",
+    "pt": "Corrigimos um fechamento pouco frequente: o jogo escrevia na memória bem quando o app a mudava de lugar, e o app entendia isso como um erro. Agora ele espera. Vimos isso em um relatório do EA SPORTS FC 27. Ainda não testamos em um celular.",
+    "en": "We fixed a rare close: the game wrote to its memory just as the app was moving it, and the app took that for an error. Now it waits. We saw it in a report of EA SPORTS FC 27. Not tested on a phone yet."
+   },
+   "area": "consolas",
+   "reports": [
+    7427
+   ]
+  },
+  {
+   "id": "2.1.8-demon-slayer-memoria-mali",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "0100309016E7A000",
+    "0100285016010000",
+    "01004B2016E7C000",
+    "010075101EF84000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Demon Slayer y Stray en teléfonos con GPU Mali: las texturas de color ahora se guardan comprimidas y deberían ocupar menos memoria. En Demon Slayer vale para teléfonos de 8 GB o menos, donde Android cerraba el juego al cargar después del menú. La app ya lo intentaba, pero con estos juegos no llegaba a hacerse. No hay que preparar nada otra vez. No lo hemos probado en un teléfono, y puede que con 8 GB todavía no alcance.",
+    "pt": "Demon Slayer e Stray em celulares com GPU Mali: as texturas de cor agora ficam guardadas comprimidas e devem ocupar menos memória. Em Demon Slayer vale para celulares de 8 GB ou menos, onde o Android fechava o jogo ao carregar depois do menu. O app já tentava fazer isso, mas com estes jogos não chegava a acontecer. Não é preciso preparar nada de novo. Ainda não testamos em um celular, e pode ser que 8 GB ainda não bastem.",
+    "en": "Demon Slayer and Stray on phones with a Mali GPU: colour textures are now kept compressed and should take less memory. In Demon Slayer this is for phones of 8 GB or less, where Android closed the game in the load after the menu. The app already tried this, but with these games it never happened. Nothing has to be prepared again. Not tested on a phone, and 8 GB may still not be enough."
+   },
+   "area": "gráficos",
+   "reports": [
+    7577,
+    7593,
+    7387
+   ]
+  },
+  {
    "id": "2.1.7-zelda-dos-acompanantes",
    "version": "2.1.7",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "0100F2C0115B6000"
    ],
@@ -5466,7 +5601,7 @@
   {
    "id": "2.1.7-wiiu-registro",
    "version": "2.1.7",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -5483,7 +5618,7 @@
   {
    "id": "2.1.7-wiiu-menos-tirones",
    "version": "2.1.7",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "rendimiento",
    "status": "en prueba",
@@ -5500,7 +5635,7 @@
   {
    "id": "2.1.7-wiiu-juegos-estables",
    "version": "2.1.7",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -5517,7 +5652,7 @@
   {
    "id": "2.1.7-wiiu-idioma",
    "version": "2.1.7",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -5534,7 +5669,7 @@
   {
    "id": "2.1.7-reportes-datos",
    "version": "2.1.7",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -5551,7 +5686,7 @@
   {
    "id": "2.1.7-reporte-que-hace-con-el-amiibo",
    "version": "2.1.7",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -5568,7 +5703,7 @@
   {
    "id": "2.1.7-reporte-driver-que-corrio",
    "version": "2.1.7",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5588,7 +5723,7 @@
   {
    "id": "2.1.7-preparar-no-se-pierde-al-final",
    "version": "2.1.7",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5608,7 +5743,7 @@
   {
    "id": "2.1.7-preparar-dice-archivos-sin-leer",
    "version": "2.1.7",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -5628,7 +5763,7 @@
   {
    "id": "2.1.7-perfil-fifa-19",
    "version": "2.1.7",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "0100FFA0093E8000"
    ],
@@ -5646,7 +5781,7 @@
   {
    "id": "2.1.7-opciones-en-su-idioma",
    "version": "2.1.7",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "arreglo",
    "status": "arreglado",
@@ -5663,7 +5798,7 @@
   {
    "id": "2.1.7-ocarina-lista-reescrita",
    "version": "2.1.7",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "0400486024DEC000"
    ],
@@ -5687,7 +5822,7 @@
   {
    "id": "2.1.7-naruto-storm-30",
    "version": "2.1.7",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "01005A20190A6000",
     "0100D010190A8000",
@@ -5715,7 +5850,7 @@
   {
    "id": "2.1.7-minecraft-story-mode-arranque",
    "version": "2.1.7",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "010059C002AC2000"
    ],
@@ -5738,7 +5873,7 @@
   {
    "id": "2.1.7-life-is-strange-sin-color",
    "version": "2.1.7",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "0100DC301186A000"
    ],
@@ -5760,7 +5895,7 @@
   {
    "id": "2.1.7-gamecube-wii-memoria-texturas",
    "version": "2.1.7",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -5777,7 +5912,7 @@
   {
    "id": "2.1.7-fifa-22-memoria-de-comandos",
    "version": "2.1.7",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "0100216014472000"
    ],
@@ -5795,7 +5930,7 @@
   {
    "id": "2.1.7-fifa-21-iluminacion",
    "version": "2.1.7",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "01000A001171A000"
    ],
@@ -5817,7 +5952,7 @@
   {
    "id": "2.1.7-fc27-sombreadores-de-otra-version",
    "version": "2.1.7",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "0100C49025D3E000"
    ],
@@ -5841,7 +5976,7 @@
   {
    "id": "2.1.7-dragon-quest-x-version-2",
    "version": "2.1.7",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "0100E2E0152E4000"
    ],
@@ -5859,7 +5994,7 @@
   {
    "id": "2.1.7-brothership-cierres",
    "version": "2.1.7",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "01006D0017F7A000"
    ],
@@ -5883,7 +6018,7 @@
   {
    "id": "2.1.7-avisos-en-su-idioma",
    "version": "2.1.7",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "arreglo",
    "status": "arreglado",
@@ -5900,7 +6035,7 @@
   {
    "id": "2.1.7-assassins-creed-3-pagina-de-inicio",
    "version": "2.1.7",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "01007F600B134000"
    ],
@@ -5931,7 +6066,7 @@
   {
    "id": "2.1.7-amiibo-que-se-queda",
    "version": "2.1.7",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "0100F2C0115B6000"
    ],
@@ -5950,7 +6085,7 @@
   {
    "id": "2.1.7-adreno-610-memoria-compartida",
    "version": "2.1.7",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "01001C8016B4E000"
    ],
@@ -5970,9 +6105,26 @@
    ]
   },
   {
+   "id": "2.1.7-actualizaciones-pequenas",
+   "version": "2.1.7",
+   "date": "2027-01-02",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Esta versión todavía se descarga completa. A partir de la siguiente, las actualizaciones bajan solo lo que cambió. Serán unos 10 a 25 MB en vez de más de 400, si vienes de la versión anterior. Si no se puede, la app lo dice y ofrece la versión completa. Aún no lo hemos probado en un teléfono.",
+    "pt": "Esta versão ainda é baixada por inteiro. A partir da próxima, as atualizações baixam só o que mudou. Serão uns 10 a 25 MB em vez de mais de 400, se você vier da versão anterior. Se não der, o app avisa e oferece a versão completa. Ainda não testamos em um celular.",
+    "en": "This version is still a full download. From the next one on, updates download only what changed. That is about 10 to 25 MB instead of more than 400, coming from the version before. When it cannot be done, the app says so and offers the whole version. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.7-acompanantes-menos-redibujos",
    "version": "2.1.7",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "*switch1"
    ],

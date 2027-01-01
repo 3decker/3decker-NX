@@ -13,8 +13,7 @@ their pause menus are the emulators' own.
 `AllGamesActivity.page()`, the page of a GameCube, Wii, Wii U or 3DS game, has **Report this game** under Emulator settings. It calls
 `FeedbackFlow.otherConsole(activity, console, name, core)`:
 
-- the two questions (what happened, without "It did not build or import": these games are never built; then the stars), then the preview
-  and Send, as every report;
+- how it went (without "It could not be prepared": these games are never built), then the report on one sheet and Send, as every report;
 - the lines: `game` (the name only: these games have no title ID the app reads, and the file's name is never sent), `console`
   (`GameCube / Wii`, `Wii U`, `Nintendo 3DS`), `core` (`Dolphin 2609b`, `Cemu 0.5`, `Azahar 2127.1.1`: `OtherGames.core`), the app,
   device, GPU, SoC, RAM and Android lines, `driver: Set in the emulator`;

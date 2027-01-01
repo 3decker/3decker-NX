@@ -28,111 +28,6 @@ android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	pt	Your .nup fil
 android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	th	Antes de empezar
 android/app/src/main/java/dev/nxnative/android/MainActivity.java	es	Game: {}\nOn a computer: scripts/pack_android.py --program 1, then the app's packs/{}
 android/app/src/main/java/dev/nxnative/android/MainActivity.java	pt	Game: {}\nOn a computer: scripts/pack_android.py --program 1, then the app's packs/{}
-android/app/src/main/java/dev/nxnative/android/NewLines.java	ar	Android's memory limit for the app: none, or not readable
-android/app/src/main/java/dev/nxnative/android/NewLines.java	ar	AudioOut %p is already open: the open fails
-android/app/src/main/java/dev/nxnative/android/NewLines.java	ar	BindProgram of %p, which has no shaders (finalized, or none set): its draws are skipped
-android/app/src/main/java/dev/nxnative/android/NewLines.java	ar	ClearTexturei requires a signed integer view
-android/app/src/main/java/dev/nxnative/android/NewLines.java	ar	DrawTexture: expected one target layer
-android/app/src/main/java/dev/nxnative/android/NewLines.java	ar	DrawTexture: missing or unsupported 2D texture or sampler (handle %#llx)
-android/app/src/main/java/dev/nxnative/android/NewLines.java	ar	DrawTexture: no independent destination image
-android/app/src/main/java/dev/nxnative/android/NewLines.java	ar	MemoryPool %p finalized: mem=%p size=%#llx
-android/app/src/main/java/dev/nxnative/android/NewLines.java	ar	OpenGL: Mesa does not start on this GPU driver (it needs VK_KHR_maintenance5 or Vulkan 1.4, and nullDescriptor); the driver that comes with the app has them
-android/app/src/main/java/dev/nxnative/android/NewLines.java	ar	SetFloatBlendClamp on: float blend results past the format's range are the driver's
-android/app/src/main/java/dev/nxnative/android/NewLines.java	ar	SetHeapSize past console region: req %#zx
-android/app/src/main/java/dev/nxnative/android/NewLines.java	ar	SetHeapSize: %#zx is no multiple of 2 MB or 64 GB and more, refused as Horizon does
-android/app/src/main/java/dev/nxnative/android/NewLines.java	ar	SetPointSize %g: not applied, a shader that writes no point size draws 1-pixel points
-android/app/src/main/java/dev/nxnative/android/NewLines.java	ar	TextureInitialize: %ux%ux%u format %#x at offset %#llx, outside its memory pool of %#llx bytes: no storage, the GPU's alone
-android/app/src/main/java/dev/nxnative/android/NewLines.java	ar	WriteTexels: a linear texture ends past its memory pool: left out
-android/app/src/main/java/dev/nxnative/android/NewLines.java	es	Android's memory limit for the app: none, or not readable
-android/app/src/main/java/dev/nxnative/android/NewLines.java	es	AudioOut %p is already open: the open fails
-android/app/src/main/java/dev/nxnative/android/NewLines.java	es	BindProgram of %p, which has no shaders (finalized, or none set): its draws are skipped
-android/app/src/main/java/dev/nxnative/android/NewLines.java	es	ClearTexturei requires a signed integer view
-android/app/src/main/java/dev/nxnative/android/NewLines.java	es	DrawTexture: expected one target layer
-android/app/src/main/java/dev/nxnative/android/NewLines.java	es	DrawTexture: missing or unsupported 2D texture or sampler (handle %#llx)
-android/app/src/main/java/dev/nxnative/android/NewLines.java	es	DrawTexture: no independent destination image
-android/app/src/main/java/dev/nxnative/android/NewLines.java	es	MemoryPool %p finalized: mem=%p size=%#llx
-android/app/src/main/java/dev/nxnative/android/NewLines.java	es	OpenGL: Mesa does not start on this GPU driver (it needs VK_KHR_maintenance5 or Vulkan 1.4, and nullDescriptor); the driver that comes with the app has them
-android/app/src/main/java/dev/nxnative/android/NewLines.java	es	SetFloatBlendClamp on: float blend results past the format's range are the driver's
-android/app/src/main/java/dev/nxnative/android/NewLines.java	es	SetHeapSize past console region: req %#zx
-android/app/src/main/java/dev/nxnative/android/NewLines.java	es	SetHeapSize: %#zx is no multiple of 2 MB or 64 GB and more, refused as Horizon does
-android/app/src/main/java/dev/nxnative/android/NewLines.java	es	SetPointSize %g: not applied, a shader that writes no point size draws 1-pixel points
-android/app/src/main/java/dev/nxnative/android/NewLines.java	es	TextureInitialize: %ux%ux%u format %#x at offset %#llx, outside its memory pool of %#llx bytes: no storage, the GPU's alone
-android/app/src/main/java/dev/nxnative/android/NewLines.java	es	WriteTexels: a linear texture ends past its memory pool: left out
-android/app/src/main/java/dev/nxnative/android/NewLines.java	fr	Android's memory limit for the app: none, or not readable
-android/app/src/main/java/dev/nxnative/android/NewLines.java	fr	AudioOut %p is already open: the open fails
-android/app/src/main/java/dev/nxnative/android/NewLines.java	fr	BindProgram of %p, which has no shaders (finalized, or none set): its draws are skipped
-android/app/src/main/java/dev/nxnative/android/NewLines.java	fr	ClearTexturei requires a signed integer view
-android/app/src/main/java/dev/nxnative/android/NewLines.java	fr	DrawTexture: expected one target layer
-android/app/src/main/java/dev/nxnative/android/NewLines.java	fr	DrawTexture: missing or unsupported 2D texture or sampler (handle %#llx)
-android/app/src/main/java/dev/nxnative/android/NewLines.java	fr	DrawTexture: no independent destination image
-android/app/src/main/java/dev/nxnative/android/NewLines.java	fr	MemoryPool %p finalized: mem=%p size=%#llx
-android/app/src/main/java/dev/nxnative/android/NewLines.java	fr	OpenGL: Mesa does not start on this GPU driver (it needs VK_KHR_maintenance5 or Vulkan 1.4, and nullDescriptor); the driver that comes with the app has them
-android/app/src/main/java/dev/nxnative/android/NewLines.java	fr	SetFloatBlendClamp on: float blend results past the format's range are the driver's
-android/app/src/main/java/dev/nxnative/android/NewLines.java	fr	SetHeapSize past console region: req %#zx
-android/app/src/main/java/dev/nxnative/android/NewLines.java	fr	SetHeapSize: %#zx is no multiple of 2 MB or 64 GB and more, refused as Horizon does
-android/app/src/main/java/dev/nxnative/android/NewLines.java	fr	SetPointSize %g: not applied, a shader that writes no point size draws 1-pixel points
-android/app/src/main/java/dev/nxnative/android/NewLines.java	fr	TextureInitialize: %ux%ux%u format %#x at offset %#llx, outside its memory pool of %#llx bytes: no storage, the GPU's alone
-android/app/src/main/java/dev/nxnative/android/NewLines.java	fr	WriteTexels: a linear texture ends past its memory pool: left out
-android/app/src/main/java/dev/nxnative/android/NewLines.java	id	Android's memory limit for the app: none, or not readable
-android/app/src/main/java/dev/nxnative/android/NewLines.java	id	AudioOut %p is already open: the open fails
-android/app/src/main/java/dev/nxnative/android/NewLines.java	id	BindProgram of %p, which has no shaders (finalized, or none set): its draws are skipped
-android/app/src/main/java/dev/nxnative/android/NewLines.java	id	ClearTexturei requires a signed integer view
-android/app/src/main/java/dev/nxnative/android/NewLines.java	id	DrawTexture: expected one target layer
-android/app/src/main/java/dev/nxnative/android/NewLines.java	id	DrawTexture: missing or unsupported 2D texture or sampler (handle %#llx)
-android/app/src/main/java/dev/nxnative/android/NewLines.java	id	DrawTexture: no independent destination image
-android/app/src/main/java/dev/nxnative/android/NewLines.java	id	MemoryPool %p finalized: mem=%p size=%#llx
-android/app/src/main/java/dev/nxnative/android/NewLines.java	id	OpenGL: Mesa does not start on this GPU driver (it needs VK_KHR_maintenance5 or Vulkan 1.4, and nullDescriptor); the driver that comes with the app has them
-android/app/src/main/java/dev/nxnative/android/NewLines.java	id	SetFloatBlendClamp on: float blend results past the format's range are the driver's
-android/app/src/main/java/dev/nxnative/android/NewLines.java	id	SetHeapSize past console region: req %#zx
-android/app/src/main/java/dev/nxnative/android/NewLines.java	id	SetHeapSize: %#zx is no multiple of 2 MB or 64 GB and more, refused as Horizon does
-android/app/src/main/java/dev/nxnative/android/NewLines.java	id	SetPointSize %g: not applied, a shader that writes no point size draws 1-pixel points
-android/app/src/main/java/dev/nxnative/android/NewLines.java	id	TextureInitialize: %ux%ux%u format %#x at offset %#llx, outside its memory pool of %#llx bytes: no storage, the GPU's alone
-android/app/src/main/java/dev/nxnative/android/NewLines.java	id	WriteTexels: a linear texture ends past its memory pool: left out
-android/app/src/main/java/dev/nxnative/android/NewLines.java	ko	Android's memory limit for the app: none, or not readable
-android/app/src/main/java/dev/nxnative/android/NewLines.java	ko	AudioOut %p is already open: the open fails
-android/app/src/main/java/dev/nxnative/android/NewLines.java	ko	BindProgram of %p, which has no shaders (finalized, or none set): its draws are skipped
-android/app/src/main/java/dev/nxnative/android/NewLines.java	ko	ClearTexturei requires a signed integer view
-android/app/src/main/java/dev/nxnative/android/NewLines.java	ko	DrawTexture: expected one target layer
-android/app/src/main/java/dev/nxnative/android/NewLines.java	ko	DrawTexture: missing or unsupported 2D texture or sampler (handle %#llx)
-android/app/src/main/java/dev/nxnative/android/NewLines.java	ko	DrawTexture: no independent destination image
-android/app/src/main/java/dev/nxnative/android/NewLines.java	ko	MemoryPool %p finalized: mem=%p size=%#llx
-android/app/src/main/java/dev/nxnative/android/NewLines.java	ko	OpenGL: Mesa does not start on this GPU driver (it needs VK_KHR_maintenance5 or Vulkan 1.4, and nullDescriptor); the driver that comes with the app has them
-android/app/src/main/java/dev/nxnative/android/NewLines.java	ko	SetFloatBlendClamp on: float blend results past the format's range are the driver's
-android/app/src/main/java/dev/nxnative/android/NewLines.java	ko	SetHeapSize past console region: req %#zx
-android/app/src/main/java/dev/nxnative/android/NewLines.java	ko	SetHeapSize: %#zx is no multiple of 2 MB or 64 GB and more, refused as Horizon does
-android/app/src/main/java/dev/nxnative/android/NewLines.java	ko	SetPointSize %g: not applied, a shader that writes no point size draws 1-pixel points
-android/app/src/main/java/dev/nxnative/android/NewLines.java	ko	TextureInitialize: %ux%ux%u format %#x at offset %#llx, outside its memory pool of %#llx bytes: no storage, the GPU's alone
-android/app/src/main/java/dev/nxnative/android/NewLines.java	ko	WriteTexels: a linear texture ends past its memory pool: left out
-android/app/src/main/java/dev/nxnative/android/NewLines.java	pt	Android's memory limit for the app: none, or not readable
-android/app/src/main/java/dev/nxnative/android/NewLines.java	pt	AudioOut %p is already open: the open fails
-android/app/src/main/java/dev/nxnative/android/NewLines.java	pt	BindProgram of %p, which has no shaders (finalized, or none set): its draws are skipped
-android/app/src/main/java/dev/nxnative/android/NewLines.java	pt	ClearTexturei requires a signed integer view
-android/app/src/main/java/dev/nxnative/android/NewLines.java	pt	DrawTexture: expected one target layer
-android/app/src/main/java/dev/nxnative/android/NewLines.java	pt	DrawTexture: missing or unsupported 2D texture or sampler (handle %#llx)
-android/app/src/main/java/dev/nxnative/android/NewLines.java	pt	DrawTexture: no independent destination image
-android/app/src/main/java/dev/nxnative/android/NewLines.java	pt	MemoryPool %p finalized: mem=%p size=%#llx
-android/app/src/main/java/dev/nxnative/android/NewLines.java	pt	OpenGL: Mesa does not start on this GPU driver (it needs VK_KHR_maintenance5 or Vulkan 1.4, and nullDescriptor); the driver that comes with the app has them
-android/app/src/main/java/dev/nxnative/android/NewLines.java	pt	SetFloatBlendClamp on: float blend results past the format's range are the driver's
-android/app/src/main/java/dev/nxnative/android/NewLines.java	pt	SetHeapSize past console region: req %#zx
-android/app/src/main/java/dev/nxnative/android/NewLines.java	pt	SetHeapSize: %#zx is no multiple of 2 MB or 64 GB and more, refused as Horizon does
-android/app/src/main/java/dev/nxnative/android/NewLines.java	pt	SetPointSize %g: not applied, a shader that writes no point size draws 1-pixel points
-android/app/src/main/java/dev/nxnative/android/NewLines.java	pt	TextureInitialize: %ux%ux%u format %#x at offset %#llx, outside its memory pool of %#llx bytes: no storage, the GPU's alone
-android/app/src/main/java/dev/nxnative/android/NewLines.java	pt	WriteTexels: a linear texture ends past its memory pool: left out
-android/app/src/main/java/dev/nxnative/android/NewLines.java	th	Android's memory limit for the app: none, or not readable
-android/app/src/main/java/dev/nxnative/android/NewLines.java	th	AudioOut %p is already open: the open fails
-android/app/src/main/java/dev/nxnative/android/NewLines.java	th	BindProgram of %p, which has no shaders (finalized, or none set): its draws are skipped
-android/app/src/main/java/dev/nxnative/android/NewLines.java	th	ClearTexturei requires a signed integer view
-android/app/src/main/java/dev/nxnative/android/NewLines.java	th	DrawTexture: expected one target layer
-android/app/src/main/java/dev/nxnative/android/NewLines.java	th	DrawTexture: missing or unsupported 2D texture or sampler (handle %#llx)
-android/app/src/main/java/dev/nxnative/android/NewLines.java	th	DrawTexture: no independent destination image
-android/app/src/main/java/dev/nxnative/android/NewLines.java	th	MemoryPool %p finalized: mem=%p size=%#llx
-android/app/src/main/java/dev/nxnative/android/NewLines.java	th	OpenGL: Mesa does not start on this GPU driver (it needs VK_KHR_maintenance5 or Vulkan 1.4, and nullDescriptor); the driver that comes with the app has them
-android/app/src/main/java/dev/nxnative/android/NewLines.java	th	SetFloatBlendClamp on: float blend results past the format's range are the driver's
-android/app/src/main/java/dev/nxnative/android/NewLines.java	th	SetHeapSize past console region: req %#zx
-android/app/src/main/java/dev/nxnative/android/NewLines.java	th	SetHeapSize: %#zx is no multiple of 2 MB or 64 GB and more, refused as Horizon does
-android/app/src/main/java/dev/nxnative/android/NewLines.java	th	SetPointSize %g: not applied, a shader that writes no point size draws 1-pixel points
-android/app/src/main/java/dev/nxnative/android/NewLines.java	th	TextureInitialize: %ux%ux%u format %#x at offset %#llx, outside its memory pool of %#llx bytes: no storage, the GPU's alone
-android/app/src/main/java/dev/nxnative/android/NewLines.java	th	WriteTexels: a linear texture ends past its memory pool: left out
 android/app/src/main/java/dev/nxnative/android/Opinion.java	ar	Don't ask again was picked
 android/app/src/main/java/dev/nxnative/android/Opinion.java	es	Don't ask again was picked
 android/app/src/main/java/dev/nxnative/android/Opinion.java	fr	Don't ask again was picked
@@ -707,3 +602,42 @@ android/app/src/ondevice/java/dev/nxnative/android/PackService.java	th	Android h
 android/app/src/ondevice/java/dev/nxnative/android/PackService.java	th	Android reports low memory (trim level {}; {})
 android/app/src/ondevice/java/dev/nxnative/android/PackService.java	th	No shader was found in {}: the build would have an empty shader library. A game that draws through the Vulkan or OpenGL layer says "no NVN shaders" in its profile's shader_note (dm/games/{}/game.tsv).\nLog: {}
 android/app/src/ondevice/java/dev/nxnative/android/PackService.java	th	The shaders found in the game files (split {}) differ from the app's list for this game (dm/games/{}/shader_map.tsv)
+android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	ar	PlayStation 2 games play inside the app, with on-screen buttons or a controller. It is experimental and asks for a strong phone.\n\nIt reads games as .iso, .chd, .cso and .zso, and .m3u for those of several discs.\n\nIt needs your own PlayStation 2's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it. The memory card is in the ps2/system/pcsx2/memcards folder.
+android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	ar	Sega Saturn games play inside the app, with on-screen buttons or a controller. This is experimental.\n\nIt reads discs as .cue with their tracks, .chd and .iso.\n\nIt needs your own Saturn's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it.\n\nOn a controller, A, B and C are the left, lower and right face buttons; X, Y and Z are L1, the upper one and R1; L and R are L2 and R2.
+android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	ar	Xbox 360 games play inside the app, with on-screen buttons or a controller. It is an experiment: many games do not start or are slow, and only the strongest phones are offered it.\n\nIt reads games as .iso and .zar, and a .xex with its folder. No file from the console is needed.\n\nThere are no save states: save inside the game, in the x360/system/Xenia-Edge/content folder. If the picture is wrong, try a Turnip GPU driver.
+android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	fr	PlayStation 2 games play inside the app, with on-screen buttons or a controller. It is experimental and asks for a strong phone.\n\nIt reads games as .iso, .chd, .cso and .zso, and .m3u for those of several discs.\n\nIt needs your own PlayStation 2's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it. The memory card is in the ps2/system/pcsx2/memcards folder.
+android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	fr	Sega Saturn games play inside the app, with on-screen buttons or a controller. This is experimental.\n\nIt reads discs as .cue with their tracks, .chd and .iso.\n\nIt needs your own Saturn's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it.\n\nOn a controller, A, B and C are the left, lower and right face buttons; X, Y and Z are L1, the upper one and R1; L and R are L2 and R2.
+android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	fr	Xbox 360 games play inside the app, with on-screen buttons or a controller. It is an experiment: many games do not start or are slow, and only the strongest phones are offered it.\n\nIt reads games as .iso and .zar, and a .xex with its folder. No file from the console is needed.\n\nThere are no save states: save inside the game, in the x360/system/Xenia-Edge/content folder. If the picture is wrong, try a Turnip GPU driver.
+android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	id	PlayStation 2 games play inside the app, with on-screen buttons or a controller. It is experimental and asks for a strong phone.\n\nIt reads games as .iso, .chd, .cso and .zso, and .m3u for those of several discs.\n\nIt needs your own PlayStation 2's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it. The memory card is in the ps2/system/pcsx2/memcards folder.
+android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	id	Sega Saturn games play inside the app, with on-screen buttons or a controller. This is experimental.\n\nIt reads discs as .cue with their tracks, .chd and .iso.\n\nIt needs your own Saturn's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it.\n\nOn a controller, A, B and C are the left, lower and right face buttons; X, Y and Z are L1, the upper one and R1; L and R are L2 and R2.
+android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	id	Xbox 360 games play inside the app, with on-screen buttons or a controller. It is an experiment: many games do not start or are slow, and only the strongest phones are offered it.\n\nIt reads games as .iso and .zar, and a .xex with its folder. No file from the console is needed.\n\nThere are no save states: save inside the game, in the x360/system/Xenia-Edge/content folder. If the picture is wrong, try a Turnip GPU driver.
+android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	ko	PlayStation 2 games play inside the app, with on-screen buttons or a controller. It is experimental and asks for a strong phone.\n\nIt reads games as .iso, .chd, .cso and .zso, and .m3u for those of several discs.\n\nIt needs your own PlayStation 2's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it. The memory card is in the ps2/system/pcsx2/memcards folder.
+android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	ko	Sega Saturn games play inside the app, with on-screen buttons or a controller. This is experimental.\n\nIt reads discs as .cue with their tracks, .chd and .iso.\n\nIt needs your own Saturn's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it.\n\nOn a controller, A, B and C are the left, lower and right face buttons; X, Y and Z are L1, the upper one and R1; L and R are L2 and R2.
+android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	ko	Xbox 360 games play inside the app, with on-screen buttons or a controller. It is an experiment: many games do not start or are slow, and only the strongest phones are offered it.\n\nIt reads games as .iso and .zar, and a .xex with its folder. No file from the console is needed.\n\nThere are no save states: save inside the game, in the x360/system/Xenia-Edge/content folder. If the picture is wrong, try a Turnip GPU driver.
+android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	pt	PlayStation 2 games play inside the app, with on-screen buttons or a controller. It is experimental and asks for a strong phone.\n\nIt reads games as .iso, .chd, .cso and .zso, and .m3u for those of several discs.\n\nIt needs your own PlayStation 2's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it. The memory card is in the ps2/system/pcsx2/memcards folder.
+android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	pt	Sega Saturn games play inside the app, with on-screen buttons or a controller. This is experimental.\n\nIt reads discs as .cue with their tracks, .chd and .iso.\n\nIt needs your own Saturn's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it.\n\nOn a controller, A, B and C are the left, lower and right face buttons; X, Y and Z are L1, the upper one and R1; L and R are L2 and R2.
+android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	pt	Xbox 360 games play inside the app, with on-screen buttons or a controller. It is an experiment: many games do not start or are slow, and only the strongest phones are offered it.\n\nIt reads games as .iso and .zar, and a .xex with its folder. No file from the console is needed.\n\nThere are no save states: save inside the game, in the x360/system/Xenia-Edge/content folder. If the picture is wrong, try a Turnip GPU driver.
+android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	th	PlayStation 2 games play inside the app, with on-screen buttons or a controller. It is experimental and asks for a strong phone.\n\nIt reads games as .iso, .chd, .cso and .zso, and .m3u for those of several discs.\n\nIt needs your own PlayStation 2's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it. The memory card is in the ps2/system/pcsx2/memcards folder.
+android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	th	Sega Saturn games play inside the app, with on-screen buttons or a controller. This is experimental.\n\nIt reads discs as .cue with their tracks, .chd and .iso.\n\nIt needs your own Saturn's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it.\n\nOn a controller, A, B and C are the left, lower and right face buttons; X, Y and Z are L1, the upper one and R1; L and R are L2 and R2.
+android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	th	Xbox 360 games play inside the app, with on-screen buttons or a controller. It is an experiment: many games do not start or are slow, and only the strongest phones are offered it.\n\nIt reads games as .iso and .zar, and a .xex with its folder. No file from the console is needed.\n\nThere are no save states: save inside the game, in the x360/system/Xenia-Edge/content folder. If the picture is wrong, try a Turnip GPU driver.
+android/app/src/main/java/dev/nxnative/android/HiddenConsoles.java	ar	Xbox 360
+android/app/src/main/java/dev/nxnative/android/HiddenConsoles.java	es	Xbox 360
+android/app/src/main/java/dev/nxnative/android/HiddenConsoles.java	fr	Xbox 360
+android/app/src/main/java/dev/nxnative/android/HiddenConsoles.java	id	Xbox 360
+android/app/src/main/java/dev/nxnative/android/HiddenConsoles.java	ko	Xbox 360
+android/app/src/main/java/dev/nxnative/android/HiddenConsoles.java	pt	Xbox 360
+android/app/src/main/java/dev/nxnative/android/HiddenConsoles.java	th	Xbox 360
+android/app/src/main/java/dev/nxnative/android/X360.java	ar	Xbox 360
+android/app/src/main/java/dev/nxnative/android/X360.java	es	Xbox 360
+android/app/src/main/java/dev/nxnative/android/X360.java	fr	Xbox 360
+android/app/src/main/java/dev/nxnative/android/X360.java	id	Xbox 360
+android/app/src/main/java/dev/nxnative/android/X360.java	ko	Xbox 360
+android/app/src/main/java/dev/nxnative/android/X360.java	pt	Xbox 360
+android/app/src/main/java/dev/nxnative/android/X360.java	th	Xbox 360
+android/app/src/main/java/dev/peanuts/ui/AboutData.java	ar	Musashi, libchdr, FLAC, zlib, LZMA SDK, libretro-common
+android/app/src/main/java/dev/peanuts/ui/AboutData.java	es	Musashi, libchdr, FLAC, zlib, LZMA SDK, libretro-common
+android/app/src/main/java/dev/peanuts/ui/AboutData.java	fr	Musashi, libchdr, FLAC, zlib, LZMA SDK, libretro-common
+android/app/src/main/java/dev/peanuts/ui/AboutData.java	id	Musashi, libchdr, FLAC, zlib, LZMA SDK, libretro-common
+android/app/src/main/java/dev/peanuts/ui/AboutData.java	ko	Musashi, libchdr, FLAC, zlib, LZMA SDK, libretro-common
+android/app/src/main/java/dev/peanuts/ui/AboutData.java	pt	Musashi, libchdr, FLAC, zlib, LZMA SDK, libretro-common
+android/app/src/main/java/dev/peanuts/ui/AboutData.java	th	Musashi, libchdr, FLAC, zlib, LZMA SDK, libretro-common

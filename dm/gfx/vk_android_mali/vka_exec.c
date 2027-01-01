@@ -19,6 +19,7 @@
 #include "vka_mclear_spv.h"   // PEANUTS
 #include "vka_rbswap.h"
 #include "vka_t2tpath.h"
+#include "vka_astcpick.h"   // 3DECKER-NX
 #include "vka_memu_ahead.h"   // 3DECKER-NX: as the standard tree (bca638295)
 #include "vka_qsched.h"
 #include "vka_cmdhandle.h"   // 3DECKER-NX: a handle that names no record is left out, as the standard tree (a87a44544; first audit C-3)
@@ -2252,13 +2253,12 @@ static void copy_t2t(const p_copy_t2t *c) {
     // PEANUTS end
     if (s->mali_astc_out || d->mali_astc_out) {
         int both_astc = s->mali_astc_out && d->mali_astc_out;
+        uint32_t aw, ah, bw, bh; level_size(s, sl, &aw, &ah); level_size(d, dl, &bw, &bh);
         int can_direct = (both_astc && !fs && !fd &&
                           c->sr.width == c->dr.width && c->sr.height == c->dr.height &&
                           !(c->flags & (NVN_COPY_FLAGS_MIRROR_X_BIT | NVN_COPY_FLAGS_MIRROR_Y_BIT | NVN_COPY_FLAGS_MIRROR_Z_BIT)) &&
                           s->samples == d->samples && tsf.srgb == tdf.srgb &&
-                          !(c->sr.xoffset & 3) && !(c->sr.yoffset & 3) &&
-                          !(c->dr.xoffset & 3) && !(c->dr.yoffset & 3) &&
-                          !(c->sr.width & 3) && !(c->sr.height & 3));
+                          vka_astc_copy_axis_ok(c->sr.xoffset, c->dr.xoffset, c->sr.width, aw, bw) && vka_astc_copy_axis_ok(c->sr.yoffset, c->dr.yoffset, c->sr.height, ah, bh));   // 3DECKER-NX: the mips of 2 and 1 texels too
         if (!can_direct) {
             if (s->mali_astc_out && !vka_tex_demote_astc(s, g_cb)) {
                 VRED_ONCE("M9C-D++: failed to demote ASTC copy_t2t source serial=%llu (%ux%u)", (unsigned long long)s->serial, s->w, s->h);
