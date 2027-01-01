@@ -234,7 +234,7 @@ static void dynamic_resolution_tick(void) {
 // address into its type info (adrp / add of the record, then str into the type info just made by adrp / add), and the code that reads the settings asks the settings registry for the
 // instance with that type info in x1 and a cache word in x2 (adrp / add each, then bl), which keeps the instance's address. The instance holds its type info at +8, which checks the cache.
 // Both fields are written each frame they differ (the game may load its settings again), like the frame limits above
-static struct { int n; uint8_t *base; uint64_t ti, cache[8]; int ncache; uint32_t off_rate, off_max; } fb;
+static struct { int n; uint8_t *base; uint64_t ti, cache[8]; int ncache; uint32_t off_rate, off_max, vtable; } fb;   // vtable: 3DECKER-NX, k_fb_got
 static int fb_name_at(uint8_t *base, uint64_t size, uint64_t p, const char *want) {   // p, a relocated pointer, points into the module at the string want
     uint64_t b = (uint64_t)(uintptr_t)base; size_t n = strlen(want);
     return p >= b && p - b + n + 1 <= size && !memcmp((const void *)(uintptr_t)p, want, n + 1);
@@ -245,10 +245,23 @@ static int64_t fb_pair(const uint32_t *t, uint64_t i, int reg) {   // the target
     int64_t imm = (int64_t)(((w >> 29) & 3) | (((w >> 5) & 0x7FFFF) << 2)); if (imm & (1 << 20)) imm -= 1 << 21;
     return (int64_t)((i * 4) & ~0xfffull) + imm * 4096 + ((x >> 10) & 0xfff);
 }
+// 3DECKER-NX: mains fb_find cannot read: they reach the type info and the cache word through the global offset table, call the lookup without x2, and keep field records of 0x18 bytes.
+// So the places are given by build. EA SPORTS FC 24 1.53 (the constructor main+0xd64434 sets 30.0f at +0x34 and 30 at +0x38). The instance is checked by its vtable before each write.
+// Places and check after ibuhs/FC24iOS, patch 0004 (MIT); not run here
+static const struct { const char *build; uint32_t ti, cache, off_rate, off_max, vtable; } k_fb_got[] = {
+    { "a8d4fee18023f15cc937d3a117657910", 0xa8b5d48, 0xa5ab200, 0x38, 0x34, 0x9d9db38 },
+};
 static void fb_find(void) {
     module_t *m = NULL; for (int i = 0; i < g_nmod; i++) if (!strcmp(g_mod[i].name, "main")) m = &g_mod[i];
     if (!m || !m->text_end || !m->ro_off || m->ro_off >= m->size) return;
     static const char cls[] = "SimulationTimeSettings";
+    for (unsigned k = 0; k < sizeof k_fb_got / sizeof *k_fb_got; k++) {
+        if (strcmp(m->build_id, k_fb_got[k].build) || k_fb_got[k].cache + 8ull > m->size) continue;
+        fb.base = m->base; fb.ti = k_fb_got[k].ti; fb.cache[0] = k_fb_got[k].cache; fb.ncache = 1;
+        fb.off_rate = k_fb_got[k].off_rate; fb.off_max = k_fb_got[k].off_max; fb.vtable = k_fb_got[k].vtable; fb.n = 1;
+        LOG("main: Frostbite %s of this build: ForceSimRate +%#x, MaxSimFps +%#x, instance cache main+%#llx", cls, fb.off_rate, fb.off_max, (unsigned long long)fb.cache[0]);
+        return;
+    }
     uint8_t *base = m->base, *ro = base + m->ro_off; uint64_t size = m->back_off ? m->back_off : m->size, b = (uint64_t)(uintptr_t)base;
     // The name is in the file's read-only data. With the patch area before the image (patch_off < 0) the .bss follows the file's part and can be gigabytes, every page of it read for the
     // first time here: Project DIVA MEGA39's has 2.97 GiB, and its first frame came 5.7 s late on a Mac (nxnative cd73c64c80)
@@ -290,10 +303,10 @@ static void fb_find(void) {
         (unsigned long long)fb.ti, fb.ncache);
 }
 static void fb_tick(int target, const char *src) {
-    static int nlog; uint64_t ti = (uint64_t)(uintptr_t)(fb.base + fb.ti);
+    static int nlog; uint64_t ti = (uint64_t)(uintptr_t)(fb.base + (fb.vtable ? fb.vtable : fb.ti)), at = fb.vtable ? 0 : 8;   // 3DECKER-NX: the word that proves the instance
     for (int j = 0; j < fb.ncache; j++) {
         uint64_t inst = 0, tinfo = 0; int32_t rate; float max;
-        if (!rd((uint64_t)(uintptr_t)(fb.base + fb.cache[j]), &inst, sizeof inst) || !inst || !rd(inst + 8, &tinfo, sizeof tinfo) || tinfo != ti) continue;   // not made yet, or another word
+        if (!rd((uint64_t)(uintptr_t)(fb.base + fb.cache[j]), &inst, sizeof inst) || !inst || !rd(inst + at, &tinfo, sizeof tinfo) || tinfo != ti) continue;   // not made yet, or another word
         if (!rd(inst + fb.off_rate, &rate, sizeof rate) || !rd(inst + fb.off_max, &max, sizeof max)) continue;
         if (rate != target) { int32_t *p = (int32_t *)(uintptr_t)(inst + fb.off_rate); dm_guest_write_prepare(p, sizeof *p); __atomic_store_n(p, target, __ATOMIC_RELAXED); }
         if (max != (float)target) { float w = (float)target, *p = (float *)(uintptr_t)(inst + fb.off_max); dm_guest_write_prepare(p, sizeof *p); __atomic_store_n((uint32_t *)p, *(uint32_t *)&w, __ATOMIC_RELAXED); }

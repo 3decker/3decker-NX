@@ -185,6 +185,7 @@ DM_LSFG_MULT	developer	Performance			text			both
 DM_LSFG_PCACHE	developer	Memory			text			both						
 DM_LSFG_STILL	developer	Performance			text			both						
 DM_LSFG_TARGET	developer	Performance			text			both						
+DM_LZHAM_LIB	developer	Diagnostics			text			both						
 DM_LZO_LIB	developer	Game			text			both						
 DM_MAIN_HANDOFF_NOTIFY	internal	Game			text			both						Handoff notify: on (Android), off for Game owned.
 DM_MARK_DRAWS	developer	Diagnostics			text			both						
@@ -220,6 +221,7 @@ DM_MSL_DIR	internal	Diagnostics			text			both						Mac or iOS only
 DM_NET_CLOCK	developer	Game			text			both						
 DM_NET_LOCAL_UDP	developer	Graphics			text			both						
 DM_NICK	developer	Diagnostics			text			both						
+DM_NO_PRESELECTED_USER	developer	Game			text			both						
 DM_NRO	developer	Game			text			both						
 DM_NRO_COLLECT_J	developer	Game			text			both						
 DM_NRO_DIR	developer	Diagnostics			text			both						

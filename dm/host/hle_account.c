@@ -19,6 +19,7 @@ static const Uid k_uid = {{0x78626c0000000001ull, 0x53574e4154495645ull}};   // 
 // PEANUTS end
 #define HANDLE_MAGIC 0x55534552484e444cull                                    // "USERHNDL"
 #define USERS_MAX 8                                                           // the console's limit
+#define RES_ACC_NO_USER ((Result)(124 | (100 << 9)))                          // 3DECKER-NX: 2124-0100, a name asked for a Uid that is no user's
 #define RES_ACC_CANCELLED ((Result)(124 | (1 << 9)))                          // account module 124, description 1: the user selector was cancelled (2124-0001)
 
 typedef struct { Uid uid; char name[33]; } user_t;
@@ -139,7 +140,13 @@ HLE_FORCE("_ZN2nn7account12PopOpenUsersEPiPNS0_10UserHandleEi", "users opened be
 }
 // Hand the open users to the next program of a multi-program application (Octopath Traveler 0 imports it with oe::ExecuteProgram): the host runs one program, so there is nothing to hand over
 HLE_FORCE("_ZN2nn7account13PushOpenUsersEv", "hand the open users to the next program: the host runs only this one", void, h_acc_PushOpen, void) {}
-HLE_FORCE("_ZN2nn7account22TryOpenPreselectedUserEPNS0_10UserHandleE", "user preselected at launch: DM_USER (returns bool)", unsigned, h_acc_TryOpenPre, UserHandle *h) {
+// 3DECKER-NX: a game whose control data asks for no user before its start (startup_user_account 0) gets none from TryOpenPreselectedUser on the console and takes one on its own title
+// screen. EA SPORTS FC 24 waits there for that sign-in, for ever when a user is open already, and counts a second controller's unfilled handle as a user once its name was answered.
+// DM_NO_PRESELECTED_USER=1: no preselected user, and the SDK's error for the name of no user. Off by default: every other game keeps the answers it was played with.
+// After ibuhs/FC24iOS, patch 0003 (MIT), which reads the field of the control data instead
+static int no_preselected(void) { const char *on = getenv("DM_NO_PRESELECTED_USER"); return on && atoi(on); }
+HLE_FORCE("_ZN2nn7account22TryOpenPreselectedUserEPNS0_10UserHandleE", "user preselected at launch: DM_USER (returns bool); none with DM_NO_PRESELECTED_USER=1", unsigned, h_acc_TryOpenPre, UserHandle *h) {
+    if (no_preselected()) return 0;
     users(); h->v[0] = g_users[g_def].uid.v[0]; h->v[1] = g_users[g_def].uid.v[1]; h->v[2] = HANDLE_MAGIC; return 1;
 }
 // The aborting form (Super Mario Odyssey, SDK 7): without the hook the SDK's IPC call fails and aborts with no message. In SDK 6 the same symbol returns a Result, and Fire Emblem: Three Houses
@@ -162,6 +169,7 @@ HLE_FORCE("_ZN2nn7account9GetUserIdEPNS0_3UidERKNS0_10UserHandleE", "gets the Ui
 // nn::account::Nickname = struct { char name[33]; }, UTF-8
 HLE_FORCE("_ZN2nn7account11GetNicknameEPNS0_8NicknameERKNS0_3UidE", "user nickname: the user's name in DM_USERS (Player for the one default user)", Result, h_acc_GetNick, char *nick, const Uid *uid) {
     int k = user_index(uid);
+    if (k < 0 && no_preselected()) return RES_ACC_NO_USER;   // 3DECKER-NX
     memset(nick, 0, 33); strncpy(nick, g_users[k < 0 ? g_def : k].name, 32);
     return RES_OK;
 }

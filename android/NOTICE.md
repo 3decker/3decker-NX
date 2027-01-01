@@ -110,6 +110,8 @@ an independent reader of ZBIC's entropy tables and the ZBIC frame magic (MIT, Ba
 ZBIC implementation ([dm/third_party/zstd-zbic](../dm/third_party/zstd-zbic/README.md), zstd's licence in its `LICENSE`). Thanks to
 [Atmosphère](https://github.com/Atmosphere-NX/Atmosphere) and Yannik Marchand's [zbic](https://github.com/kinnay/zbic) for discovering and documenting the format.
 On a PC or Mac the packer may instead use the zbic package from PyPI (GPL-2.0), which the user installs (`android/environment.yml` lists it); it is not in the APK.
+It also carries `lib/arm64-v8a/liblzham.so`, the decompressor of [LZHAM](https://github.com/richgel999/lzham_codec) by Rich Geldreich (public domain, [dm/third_party/lzham](../dm/third_party/lzham/README.md)),
+which the shader split of LEGO Harry Potter Collection uses.
 
 The Upscaler choice **SGSR 1** (`DM_VK_NDSR=4`, and `DM_VK_PRESENT_SGSR=1` for the picture scaled to the screen <!-- PEANUTS -->) runs Qualcomm's [Snapdragon Game Super Resolution 1](https://github.com/SnapdragonStudios/snapdragon-gsr),
 ported to a compute shader in [`dm/gfx/vk_android/sgsr/ndsr_sgsr.comp`](../dm/gfx/vk_android/sgsr/ndsr_sgsr.comp) and to the present's fragment shader in

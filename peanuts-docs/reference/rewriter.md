@@ -225,6 +225,7 @@ To enroll a cut for any game's own module:
 - **Fix:** `jump_bytes_far` looks 32 back, requires that nothing writes x18 between the `add` and the `br`, and runs only when every other form has failed, so sites that rewrote before come out the same.
 - **Found on:** [Octopath Traveler 0](../../dm/games/01005270232F2000/README.md) `main+0x37f9bc8`: one of the 12 `br x18` sites in this `main`.
 - **Note:** a census of all the `br x18` sites first (each shape within 16 / 32 / 48 instructions) saves a 12-minute rewrite per site.
+- **Further still (3decker-NX):** EA SPORTS FC 24's `main+0x1574468` (1.0.0) has 162 vector instructions between the `add` and the `br`. Right before the rewrite stops, `jump_bytes_far(straight=512)` looks up to 512 back, for a run from the `adr` to the `br` with no call or branch in it and no direct branch of the function into it. Asked last, so no module that was rewritten before changes (`rewriter_equiv/patch_nso.py.ed05aa244a51` keeps the keys of the packs there are). After ibuhs/FC24iOS (MIT); the shape alone was built for `dm/tools/tests/test_jump_far.py`, the game is not here.
 
 ### A TLS access uses the guest x18 register
 <!-- PEANUTS: Guest TLS register handling. -->

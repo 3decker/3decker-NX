@@ -553,7 +553,24 @@ static void check_frostbite_bss(void) {
     fb_find(); assert(!fb.n);
     munmap(base, len);
 }
+// 3DECKER-NX: EA SPORTS FC 24 1.53, whose places are given by build (k_fb_got): written only once the cache word holds an object with the class's vtable
+static void check_frostbite_got(int other) {
+    size_t len = 0x27000000; uint8_t *base = mmap(NULL, len, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0); assert(base != MAP_FAILED);
+    g_nmod = 1; strcpy(g_mod[0].name, "main"); g_mod[0].base = base; g_mod[0].size = len; g_mod[0].text_end = 0x1000; g_mod[0].ro_off = 0x2000;
+    strcpy(g_mod[0].build_id, other ? "b8d4fee18023f15cc937d3a117657910" : "a8d4fee18023f15cc937d3a117657910");
+    uint64_t object[16] = {0}; uint8_t *o = (uint8_t *)object; float *max = (float *)(o + 0x34); int32_t *rate = (int32_t *)(o + 0x38); *max = 30; *rate = 30;
+    fb_find(); assert(fb.n == !other); if (other) return;
+    fb_tick(60, "test"); assert(!writes);   // not made yet
+    *(uint64_t *)(base + 0xa5ab200) = (uint64_t)(uintptr_t)object; object[1] = (uint64_t)(uintptr_t)(base + 0xa8b5d48);
+    fb_tick(60, "test"); assert(!writes && *rate == 30);   // no vtable of the class: another object
+    object[0] = (uint64_t)(uintptr_t)(base + 0x9d9db38);
+    fb_tick(60, "test"); assert(writes == 2 && *rate == 60 && *max == 60);
+    fb_tick(60, "test"); assert(writes == 2);
+    *rate = 30; fb_tick(60, "test"); assert(writes == 3 && *rate == 60);
+    fb_tick(30, "test"); assert(*rate == 30 && *max == 30);
+}
 int main(void) {
+    for (int i = 0; i < 2; i++) { pid_t p = fork(); assert(p >= 0); if (!p) { check_frostbite_got(i); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }   // 3DECKER-NX
     { pid_t bss = fork(); assert(bss >= 0); if (!bss) { check_frostbite_bss(); _exit(0); }
       int st; assert(waitpid(bss, &st, 0) == bss && WIFEXITED(st) && WEXITSTATUS(st) == 0); }
     // These synthetic games use their own interval unless the case requests display pacing. A display-paced build
