@@ -59,3 +59,7 @@ Prepared on a PC, not run anywhere:
 
 - Nothing has been seen running. Online modes are not expected to work.
 - FIFA 23's open faults may be here too: the resolution scale that does nothing, and closes on some Mali phones as a match starts or ends.
+
+## Mali phones
+
+The compressors write blocks to a buffer and a copy brings them into the texture, as in FIFA 23. Mali phones have no such formats and decode the copy, so `DM_VK_MALI_BC_COPY_GPU` is on in this game as well (decoded on the GPU, without a wait for each copy). Not tested.
