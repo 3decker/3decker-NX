@@ -85,7 +85,7 @@ static double ms_now(void) { return (now_ns() % 1000000000000ull) / 1e6; }
 // read 0 (an earlier submission's still on the GPU read old memory) and every address a non-timestamp report had ever written read unknown for good; before that a pair of
 // samples-passed reports both read the constant 1 and a RENDER_IF_NOT_EQUAL block on an occlusion query was skipped, and a table of 64 timestamp reports dropped the rest
 // (nvn_mtl.m: Splatoon Raiders' 285 ink queries came before its conditional clears, and the clears wiped the lit scene)
-enum { RCK_TS = 1, RCK_CONST = 2, RCK_OQ = 3, RCK_OQC = 4 };   // a timestamp report; a counter written as a constant; a counted samples-passed report (OQC: its count goes on from the report before, no reset between)
+enum { RCK_TS = 1, RCK_CONST = 2, RCK_OQ = 3, RCK_OQC = 4, RCK_MEASURED = 5 };   // a timestamp report; a counter written as a constant; a counted samples-passed report (OQC: its count goes on from the report before, no reset between); pipeline statistics or transform feedback that was measured: unknown until its submission is done, then what memory holds (DM_VK_RC_MEASURED=1, live, off until a phone has run it: off, it stays a constant and its blocks are always drawn)
 typedef struct { uint64_t addr, sub, q0; uint32_t kind; uint16_t nq, lost;
 #ifdef DM_GENERIC_HOST
     uint64_t since;   // first write after this report, including occlusion reports (q0 is their query)
@@ -4451,14 +4451,14 @@ static int exec(const uint8_t *p, int depth) {   // 1: parked at a wait (g_pk ho
             oq_seg sg = {0, 0, 0, 0};
             int counted = t == NVN_COUNTER_TYPE_SAMPLES_PASSED && oq_report(ad, (uint32_t)t, &sg);   // (Occlusion queries: its record is written by oq_done)
             if (q) g_slot_nq[g_sq_base / SEGQ] = g_sq_n;
-            if (tfc_type(t) && vka_tf_enabled()) g_tfc_on = 1;
+            int feedback = tfc_type(t) && vka_tf_enabled(); if (feedback) g_tfc_on = 1;
             int stats = ps_mark(t, ad);
             if (!counted && !stats) {
                 static uint64_t told; if (t < 64 && t != NVN_COUNTER_TYPE_TIMESTAMP && t != NVN_COUNTER_TYPE_TIMESTAMP_TOP && t != NVN_COUNTER_TYPE_SAMPLES_PASSED && !(tfc_type(t) && vka_tf_enabled()) && !(told >> t & 1)) { told |= 1ull << t; VRED("counter type %llu is not counted%s: its reports read 0", (unsigned long long)t, ps_value(t) < 0 ? "" : " without DM_VK_COUNT_STATS=1"); }
                 unsigned id = DM_GAME_RENDER_COND == 2 && (t == NVN_COUNTER_TYPE_TIMESTAMP || t == NVN_COUNTER_TYPE_TIMESTAMP_TOP) ? rc_reserve(ad) : 0;
                 post((pop){2, (uint32_t)vka_rp_frame(), q, (uint32_t)t, ad, q ? atomic_load(&g_slot_use[g_sq_base / SEGQ]) : 0, id});
             }
-            if (DM_GAME_RENDER_COND) rc_note(ad, t == NVN_COUNTER_TYPE_TIMESTAMP || t == NVN_COUNTER_TYPE_TIMESTAMP_TOP ? RCK_TS : !counted ? RCK_CONST : sg.fresh ? RCK_OQ : RCK_OQC, sg.q0, sg.q1 - sg.q0, sg.lost);
+            if (DM_GAME_RENDER_COND) rc_note(ad, t == NVN_COUNTER_TYPE_TIMESTAMP || t == NVN_COUNTER_TYPE_TIMESTAMP_TOP ? RCK_TS : counted ? (sg.fresh ? RCK_OQ : RCK_OQC) : (stats || (feedback && g_cb)) && VKA_ENV("DM_VK_RC_MEASURED", 0) ? RCK_MEASURED : RCK_CONST, sg.q0, sg.q1 - sg.q0, sg.lost);
             if (atomic_load_explicit(&g_synclog, memory_order_relaxed) > 0) VLOG("sync report: frame %llu type %llu at draw %llu of the submission, part %d, recording at %.2f ms", (unsigned long long)g_frame,
                                                                            (unsigned long long)t, (unsigned long long)(g_stat_draws - g_sub_draws0), g_nx + 1, ms_now());
             break; }

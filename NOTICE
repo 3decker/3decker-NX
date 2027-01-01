@@ -86,6 +86,7 @@ A thread moved to another core leaves its handoff, and one kernel event for two 
 A preparation that always ends: a shader the driver exits on, one it refuses, and a step that stands still (s2 vka_pso.c, vka_shader.c, GpuPrepareService.java, and their tests) after asterwake 612cf7e7, 450b6c5a and 6003591c (Link-248), GPL-3.0
 GPU waits released only for threads that still wait (s2 vka_worker.c, test_vka_completion.py) after asterwake 4d27db9a (Link-248), GPL-3.0
 The same allocator at both ends of a Vulkan game's objects (s2 vka_guestvk.c, vka_guestonce.h, vka_guestlate.h, test_guest_alloc.py) after asterwake a375fe43 (Link-248), GPL-3.0
+Render conditions on measured counters, off by default (s2 vka_exec.c, test_vka_texture_replay.py) after asterwake 00e521d2 (Link-248), GPL-3.0
 The lower screen of Switch 2 games on handhelds other than the AYN Thor (s2 ThorLowerScreen.java, S2Hooks.java, their test) after asterwake #76 (ranger-blue), GPL-3.0
 The Nintendo DS's lower screen on the second display (NdsSecond.java, NdsTwo.java): the idea of melonDS Android (Rafael Caetano), GPL-3.0, no code of it
 The Wii U GamePad on the second screen (WiiUPad.java): the idea of WatermelonU (SapphireRhodonite), MPL-2.0, no code of it

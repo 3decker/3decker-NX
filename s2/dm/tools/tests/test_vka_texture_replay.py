@@ -1482,6 +1482,58 @@ int vka_counter_source(uint64_t);
     + block("static int rc_cond(", "static void rc_draw_count(")
     + draw[draw.index("static int gmem_log("):draw.index("// Placeholders for unbound images")] + main)
 
+    def test_completed_counter_results_control_the_next_block(self):
+        src = (DM / "gfx/vk_android/vka_exec.c").read_text(encoding='utf-8')
+        at = src.index("\n", src.index("            if (q) g_slot_nq[")) + 1
+        self.run_counter_fixture(r"""
+#include "nvn.h"
+static int g_tfc_on, enable_tf, enable_stats, g_cb = 1, measured;
+#undef VKA_ENV
+#define VKA_ENV(k,d) (!strcmp(k, "DM_VK_RC_MEASURED") ? measured : (d))
+#undef vka_tf_enabled
+#define vka_tf_enabled() enable_tf
+#define ps_mark(t,ad) (enable_stats && (t) == NVN_COUNTER_TYPE_INPUT_VERTICES)
+#define ps_value(t) 0
+#define VRED(...) ((void)0)
+#define post(...) ((void)0)
+""" + "".join(src[src.index(k):src.index("\n", src.index(k)) + 1] for k in ("static int tfc_type(", "typedef struct { uint64_t q0, q1; uint32_t lost, fresh; } oq_seg;")) + r"""
+static void report(uint64_t t, uint64_t ad) {
+    int counted = t == NVN_COUNTER_TYPE_SAMPLES_PASSED;
+    oq_seg sg = {.fresh=1};
+""" + src[at:src.index("            if (atomic_load_explicit(&g_synclog,", at)] + r"""
+}
+int main(void) {
+    uint64_t pair[4] = {0};
+    p_render_cond rc = {.addr=(uintptr_t)pair, .mode=1};
+    measured = enable_tf = enable_stats = gpu = G.buf = 1;
+    g_rc_rec = 1;
+    int types[] = {NVN_COUNTER_TYPE_INPUT_VERTICES, NVN_COUNTER_TYPE_TRANSFORM_FEEDBACK_PRIMITIVES_WRITTEN,
+                   NVN_COUNTER_TYPE_PRIMITIVES_GENERATED};
+    for (int i=0; i<3; i++) {
+        unsigned sub = ++g_n_sub;
+        report(types[i], rc.addr);
+        assert(!rc_cond(&rc, NULL) && S.rc_cat == RCG_UNKNOWN);
+        g_rc_subf[sub].sub = sub; g_rc_subf[sub].fence = ++done + 1; g_n_sub++;
+        assert(!rc_cond(&rc, NULL) && S.rc_cat == RCG_UNKNOWN);
+        pair[0] = pair[2] = i + 1; done++;
+        assert(rc_cond(&rc, NULL) && S.rc_cat == RCG_CPU_SKIP);
+        pair[2]++;
+        assert(!rc_cond(&rc, NULL) && S.rc_cat == RCG_CPU_DRAW);
+        enable_tf = enable_stats = 0;
+        report(types[i], rc.addr);
+        g_n_sub++;
+        pair[0] = pair[2] = 0;
+        assert(!rc_cond(&rc, NULL) && S.rc_cat == RCG_UNKNOWN);
+        enable_tf = enable_stats = 1;
+        // Without the switch a measured report stays a constant: its blocks are drawn
+        measured = 0; report(types[i], rc.addr); g_n_sub++; done += 9;
+        assert(!rc_cond(&rc, NULL) && S.rc_cat == RCG_UNKNOWN);
+        measured = 1;
+    }
+    free(g_rcm);
+}
+""")
+
     def test_depth_resolve_preserves_gpu_render_conditions(self):
         self.run_counter_fixture(r"""
 int main(void) {
