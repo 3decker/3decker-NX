@@ -84,6 +84,7 @@ else()
     target_include_directories(nup_meta_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
     target_link_libraries(nup_meta_test PRIVATE Threads::Threads ZLIB::ZLIB)
     target_compile_options(nup_meta_test PRIVATE -O2 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function -Wno-misleading-indentation)
+    target_compile_definitions(nup_meta_test PRIVATE NX_TEST_HOOKS)   # 3DECKER-NX: nx_test_cut_refused
     add_test(NAME nup_meta_test COMMAND nup_meta_test)
     # .nsz / .xcz (nx_ncz.c): the fixture's dumps written again with NCZs (tests/ncz_fixture.h), every .nup against the uncompressed dumps', damaged
     # files and Stop; no game data. Really compressed frames through the system's libzstd.so.1 (dlopen) when it is there, else raw and RLE ones

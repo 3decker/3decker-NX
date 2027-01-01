@@ -68,7 +68,7 @@ class Icon(unittest.TestCase):
             # plain NCA's hash layers (nx_verify.c, issue #561)
             srcs = [IMPORT / 'tests/nup_meta_test.c'] + [IMPORT / f for f in ('nx_crypto.c', 'nx_lz4.c', 'nx_nca.c', 'nx_ncz.c', 'nx_verify.c', 'nx_icon.c', 'nx_zip.c', 'nximport.c')]
             srcs.append(IMPORT / '../../third_party/zstd/zstddeclib.c')
-            b = subprocess.run([cc(), '-std=gnu11', '-O1', '-w', '-DZSTDLIB_VISIBLE=', '-DZSTDERRORLIB_VISIBLE=', '-I', str(IMPORT)] + [str(s) for s in srcs]
+            b = subprocess.run([cc(), '-std=gnu11', '-O1', '-w', '-DNX_TEST_HOOKS', '-DZSTDLIB_VISIBLE=', '-DZSTDERRORLIB_VISIBLE=', '-I', str(IMPORT)] + [str(s) for s in srcs]
                                + ['-lz', '-lpthread', '-lm', '-ldl', '-o', str(exe)], capture_output=True, text=True)
             cls.importer = b if b.returncode else subprocess.run([str(exe), str(d)], capture_output=True, text=True)
 
