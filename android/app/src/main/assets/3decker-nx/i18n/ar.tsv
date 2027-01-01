@@ -7959,3 +7959,6 @@ The small update did not work	لم ينجح التحديث الصغير
 Nothing was installed. The whole version can be downloaded instead.	لم يُثبَّت شيء. يمكن تنزيل الإصدار الكامل بدلًا منه.
 Nothing was installed. The whole version can be downloaded instead: {}.	لم يُثبَّت شيء. يمكن تنزيل الإصدار الكامل بدلًا منه: {}.
 Version {}, putting it together	الإصدار {}، جارٍ تجميعه
+# Home: the strip of a game being prepared
+Preparing {} stopped	توقف تجهيز {}
+Tap to see why	اضغط لمعرفة السبب

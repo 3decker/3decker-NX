@@ -7719,3 +7719,6 @@ The small update did not work	La actualización pequeña no funcionó
 Nothing was installed. The whole version can be downloaded instead.	No se instaló nada. Puedes descargar la versión completa.
 Nothing was installed. The whole version can be downloaded instead: {}.	No se instaló nada. Puedes descargar la versión completa: {}.
 Version {}, putting it together	Versión {}, armándola
+# Home: the strip of a game being prepared
+Preparing {} stopped	Se detuvo la preparación de {}
+Tap to see why	Toca para ver por qué

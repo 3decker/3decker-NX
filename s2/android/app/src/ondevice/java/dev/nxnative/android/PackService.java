@@ -1728,10 +1728,7 @@ public final class PackService extends Service {
             return b.build();
         }
         if (running) {
-            long d = j.stepDone(i), t = j.stepTotal(i);
-            if (t > Integer.MAX_VALUE) b.setProgress(1000, (int) Math.round(1000.0 * Math.min(d, t) / t), false);
-            else if (t > 1) b.setProgress((int) t, (int) Math.min(d, t), false);
-            else b.setProgress(100, pct, false);
+            b.setProgress(100, pct, false);   // 3DECKER-NX: the whole preparation's, as the number beside it and the app's Home
             String eta = Job.etaText(j.shadersEta());
             b.setContentText(j.stepText() + (eta.isEmpty() ? "" : " · " + eta) + j.quietText())
                     .setSubText(Tx.s(R.string.prepare_step_n_of_m_pct, i + 1, Job.STEPS.length, pct)).setOngoing(true).addAction(pauseAction);

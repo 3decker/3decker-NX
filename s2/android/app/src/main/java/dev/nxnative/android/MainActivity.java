@@ -1284,6 +1284,7 @@ public final class MainActivity extends Activity {
         GpuDriver.fromIntent(this, i);   // --es gpu_driver_zip <zip> / --es gpu_driver <name | system>
         if (!BuildConfig.NX_LIVE && i.getBooleanExtra("release_page_sample", false)) Updater.popup(this, ReleasePage.sample(this));   // test builds: --ez release_page_sample true shows the release page with a sample body
         PackUi.fromIntent(this, i);   // test app: --es pack_title <id> --es pack_export <folder> | --es pack_import <zip or folder>
+        if (i.getBooleanExtra("tdx_prepare", false)) { i.removeExtra("tdx_prepare"); if (!onHome()) page(false); Ondevice.sheetSoon(this); return; }   // 3DECKER-NX: the app's Home: the game being prepared
         String gp = i.getStringExtra("tdx_game_page");   // 3DECKER-NX: All consoles' tap on a Switch 2 game opens its page (the game folder picks between two packs of one title)
         if (gp != null) {
             String dir = i.getStringExtra("tdx_game_page_dir");

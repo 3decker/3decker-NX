@@ -7962,3 +7962,6 @@ The small update did not work	อัปเดตขนาดเล็กใช�
 Nothing was installed. The whole version can be downloaded instead.	ไม่มีการติดตั้งใด ๆ ดาวน์โหลดเวอร์ชันเต็มแทนได้
 Nothing was installed. The whole version can be downloaded instead: {}.	ไม่มีการติดตั้งใด ๆ ดาวน์โหลดเวอร์ชันเต็มแทนได้: {}
 Version {}, putting it together	เวอร์ชัน {} กำลังประกอบ
+# Home: the strip of a game being prepared
+Preparing {} stopped	การเตรียม {} หยุดแล้ว
+Tap to see why	แตะเพื่อดูสาเหตุ

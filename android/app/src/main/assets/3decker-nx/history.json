@@ -5530,6 +5530,23 @@
    "area": "app"
   },
   {
+   "id": "2.1.8-franja-de-preparacion",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Inicio dice qué juego se está preparando: una franja con el porcentaje, el tiempo que falta y cuántos juegos hay en cola. Tócala para ver el detalle. Si la preparación se detiene, te lo dice y te lleva al motivo.",
+    "pt": "O Início mostra qual jogo está sendo preparado: uma faixa com a porcentagem, o tempo que falta e quantos jogos há na fila. Toque nela para ver os detalhes. Se a preparação parar, ela avisa e leva você ao motivo.",
+    "en": "Home says which game is being prepared: a strip with the percent, the time left and how many games are queued. Tap it for the details. If the preparation stops, it says so and takes you to the reason."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.8-escritura-durante-cambio-de-memoria",
    "version": "2.1.8",
    "date": "-",

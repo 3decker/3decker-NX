@@ -381,6 +381,7 @@ public final class MainActivity extends Activity {
         dev.peanuts.ui.Seasonal.lights(this, content);   // 3DECKER-NX: Christmas lights under the top bar (dev.peanuts.ui.Seasonal)
         dev.peanuts.ui.BottomScreen.home(this, () -> page(true));   // PEANUTS: bottom screen (dev.peanuts.ui.BottomScreen)
         Ondevice.attach(this, content, content.getChildCount());   // a game being prepared and its progress (hidden when there is none)
+        content.addView(new PrepareStrip(this));   // 3DECKER-NX: the game being prepared, on every console's page (gone while there is none). After it: the first-run setup knows the card above by its place
         fixGap(content, Ui.GAP);
         firstSteps = new LinearLayout(this);   // 3DECKER-NX: the First steps card (FirstSteps), above the games
         firstSteps.setOrientation(LinearLayout.VERTICAL);

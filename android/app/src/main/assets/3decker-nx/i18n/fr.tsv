@@ -7962,3 +7962,6 @@ The small update did not work	La petite mise à jour n'a pas fonctionné
 Nothing was installed. The whole version can be downloaded instead.	Rien n'a été installé. Vous pouvez télécharger la version complète.
 Nothing was installed. The whole version can be downloaded instead: {}.	Rien n'a été installé. Vous pouvez télécharger la version complète : {}.
 Version {}, putting it together	Version {}, assemblage en cours
+# Home: the strip of a game being prepared
+Preparing {} stopped	Préparation de {} arrêtée
+Tap to see why	Touchez pour voir pourquoi
