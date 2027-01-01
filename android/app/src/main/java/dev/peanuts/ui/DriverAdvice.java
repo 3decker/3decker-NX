@@ -50,6 +50,7 @@ public final class DriverAdvice {
         }
     }
 
+    static final String FRISTONERR = "FristOneRR/FristOneRR-Panvk-Driver", MALI_PANVK = "JimVulkan/mali-panvk";
     static final String PURPLE = "MrPurple666/purple-turnip", STEVEN = "StevenMXZ/Adreno-Tools-Drivers", KIMCHI = "K11MCH1/AdrenoToolsDrivers",
             RADV = "JimVulkan/radv-xclipse";
     /** StevenMXZ's two builds that an advice means and no other: "Turnip v27.0.0-R4-patched", "Turnip 27.0.0-R2" */
@@ -234,6 +235,19 @@ public final class DriverAdvice {
         return systemOnly(gpu.trim());
     }
 
+    /**
+     * The advice when the phone's own driver lacks what every game needs (ApkFit.driverNeed's "panvk-57" and "panvk"): "start with the phone's own driver" is wrong there, no game
+     * opens with it. null for any other answer. Reports read on 2027-01-01, the universal kind: JimVulkan's build works in 10 of 36, zenithblue's (the source named until then) in 2 of 33
+     */
+    public static Advice needed(String need) {
+        boolean g57 = "panvk-57".equals(need);
+        if (!g57 && !"panvk".equals(need)) return null;
+        return new Advice(false, g57 ? "PanVK (FristOneRR)" : "PanVK for Mali (JimVulkan)", g57 ? "PanVK (FristOneRR)" : "PanVK for Mali (JimVulkan)",
+                "This phone's own driver lacks functions that the app needs to draw, so Switch games do not open with it. This driver has them. Some games work with it and many others still fail.",
+                "El driver propio de este teléfono no tiene funciones que la app necesita para dibujar, así que los juegos de Switch no abren con él. Este driver sí las tiene. Algunos juegos funcionan con él y muchos otros siguen fallando.",
+                "If a game fails, try another PanVK driver for that game.", "Si un juego falla, prueba otro driver PanVK para ese juego.", LOW, g57 ? FRISTONERR : MALI_PANVK, g57 ? "FristOneRR" : "PanVK Mali");
+    }
+
     private static Advice systemOnly(String gpu) {
         return new Advice(true, "System driver", "Driver del sistema",
                 "No custom driver is known to help " + gpu + " with this app.", "No se conoce un driver personalizado que ayude a " + gpu + " con esta app.",
@@ -251,7 +265,9 @@ public final class DriverAdvice {
 
     /** Whether an installed driver's name fits the advice (a Turnip build for a Turnip advice) */
     public static boolean fits(Advice a, String driverName) {
-        if (a == null || a.system || driverName == null || !driverName.toLowerCase(Locale.ROOT).contains("turnip")) return false;
+        if (a == null || a.system || driverName == null) return false;
+        if (FRISTONERR.equals(a.repo) || MALI_PANVK.equals(a.repo)) return driverName.toLowerCase(Locale.ROOT).contains(a.build.toLowerCase(Locale.ROOT));   // needed
+        if (!driverName.toLowerCase(Locale.ROOT).contains("turnip")) return false;
         if (driverName.toLowerCase(Locale.ROOT).startsWith("3decker-nx")) return false;   // the project's own test build (OwnDriver): never the recommended one by itself
         // the advice is that very build, not any Turnip (T31v2, the one for Switch 2 games)
         if (a.build != null) return Pattern.compile(Pattern.quote(a.build) + "(?!\\d)", Pattern.CASE_INSENSITIVE).matcher(driverName).find();

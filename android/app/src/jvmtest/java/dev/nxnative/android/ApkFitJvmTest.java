@@ -75,7 +75,7 @@ public final class ApkFitJvmTest {
         if (ApkFit.driverNeed("standard", f) != null) throw new AssertionError("placed maps not read");
         f = facts(arm, "1.1.177", 0, 0);
         if (!ApkFit.driverWhy("standard", f).contains("Vulkan {}") || !ApkFit.vulkan(f).equals("1.1") || !ApkFit.driverWhy("standard", facts(amd, "1.4.304", 0, 0)).contains("black")) throw new AssertionError("why");
-        for (String need : new String[] {"driver", "no-driver"}) if (ApkFit.otherApk(need) || !String.join(" ", ApkFit.prepareText(need)).contains(ApkFit.driverDo(need))) throw new AssertionError(need);
+        for (String need : new String[] {"driver", "no-driver"}) if (ApkFit.otherApk(need) || !String.join(" ", ApkFit.prepareText(need)).contains("driver".equals(need) ? "Turnip" : ApkFit.driverDo(need))) throw new AssertionError(need);
     }
 
     /** A driver's facts with what vka_readiness.c writes of the functions an engine cannot start without; placed maps and the rest missing, as on all of these */
@@ -148,7 +148,8 @@ public final class ApkFitJvmTest {
         // the words: why, what to do, and that preparing is the player's choice
         for (String need : new String[] {"no-start", "panvk", "panvk-57"}) {
             String all = String.join(" ", ApkFit.prepareText(need));
-            if (ApkFit.otherApk(need) || !ApkFit.before(need) || !all.contains("prepare it anyway") || all.contains("PanVK") != need.startsWith("panvk")) throw new AssertionError(need + ": " + all);
+            if (ApkFit.getDriver(need) != need.startsWith("panvk")) throw new AssertionError(need + ": the button");
+            if (ApkFit.otherApk(need) || !ApkFit.before(need) || ApkFit.getDriver(need) == all.contains("prepare it anyway") || !all.contains("reparing takes a long time") || all.contains("PanVK") != need.startsWith("panvk")) throw new AssertionError(need + ": " + all);
         }
         if (!ApkFit.prepareTitle("no-start").contains("will not open") || ApkFit.prepareTitle("panvk").contains("will not open")) throw new AssertionError("titles");
         if (!ApkFit.driverWhy("mali", ge).contains("lacks functions") || !ApkFit.driverWhy("standard", ge).contains("lacks functions")) throw new AssertionError("why");

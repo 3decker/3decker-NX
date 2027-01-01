@@ -110,6 +110,12 @@ public final class DriverAdviceJvmTest {
         for (String gpu : new String[] {"Mali-G68", "Mali-G615 MC6", "Mali-G710 MC10", "Mali-G715", "Mali-G720-Immortalis MC12", "Mali-G925-Immortalis MC11"}) {
             eq(true, of(gpu).system); eq(true, of(gpu).altEn.contains("faux123"));
         }
+        // a phone whose own driver opens no game: never "start with the phone's own driver", and the source is one of the Mali APK's
+        DriverAdvice.Advice first = DriverAdvice.needed("panvk-57"), all = DriverAdvice.needed("panvk");
+        eq(false, first.system || all.system); eq(DriverAdvice.FRISTONERR, first.repo); eq(DriverAdvice.MALI_PANVK, all.repo);
+        eq(true, DriverAdvice.fits(first, "FristOneRR v4.0.1 (Mesa 27.0.0)")); eq(false, DriverAdvice.fits(first, "PanVK faux123 universal v2.0.0")); eq(false, DriverAdvice.fits(first, null));
+        eq(true, DriverAdvice.fits(all, "PanVK Mali Bifrost and Valhall (kbase)")); eq(false, DriverAdvice.fits(all, "Mesa-PanVK-27.0.0-devel-521d5e60aa")); eq(false, DriverAdvice.fits(all, "Turnip 27.0.0-R2"));
+        for (String need : new String[] {"no-start", "driver", "mali-gpu", "no-driver", null}) eq(null, DriverAdvice.needed(need));
         eq(true, of("Mali-G57 MC2").system); eq(true, of("Mali-G57 MC2").altEn.contains("FristOneRR") && of("Mali-G57").altEs.contains("FristOneRR"));
         for (String gpu : new String[] {"Mali-G52 MC2", "Mali-G77 MC9", "Mali-G1-Ultra MC12", "Mali-G610 MC6"}) eq(true, of(gpu).altEn.startsWith("Almost no player"));
         eq(false, DriverAdvice.advise("PowerVR B-Series BXM-8-256", 34, "mali").whyEn.contains("not been tested"));

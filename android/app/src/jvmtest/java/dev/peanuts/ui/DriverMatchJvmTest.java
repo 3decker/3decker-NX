@@ -84,6 +84,9 @@ public final class DriverMatchJvmTest {
         eq(true, DriverMatch.loads(radv));
         eq(false, DriverMatch.loads("radv-xclipse-glibc-27.0.0-devel-1fb017b.zip"));
         eq(false, DriverMatch.loads("radv-xclipse-wayland-27.0.0-devel-1fb017b.zip"));
+        eq(true, DriverMatch.loads("mali-panvk-27.0.0-devel-r11.zip"));
+        eq(false, DriverMatch.loads("mali-panvk-glibc-27.0.0-devel-r11.zip"));
+        eq(false, DriverMatch.loads("mali-panvk-wayland-27.0.0-devel-r11.zip"));
         eq(true, DriverMatch.loads("Turnip_v27.0.0-R4-patch.zip"));
 
         // MaliDriver: an Arm GPU by its vendor ID or its name; the start-up notice never sends a Mali phone to System

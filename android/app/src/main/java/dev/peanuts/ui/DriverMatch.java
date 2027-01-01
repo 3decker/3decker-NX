@@ -62,8 +62,8 @@ public final class DriverMatch {
         return r;
     }
 
-    /** 3DECKER-NX: whether the app can load a release's file: radv-xclipse also publishes one for Linux (glibc) and one for another app's Wayland mode beside Android's */
-    public static boolean loads(String file) { return !file.toLowerCase(Locale.ROOT).matches("radv-xclipse-(?:glibc|wayland)-.*"); }
+    /** 3DECKER-NX: whether the app can load a release's file: radv-xclipse and mali-panvk also publish one for Linux (glibc) and one for another app's Wayland mode beside Android's */
+    public static boolean loads(String file) { return !file.toLowerCase(Locale.ROOT).matches("(?:radv-xclipse|mali-panvk)-(?:glibc|wayland)-.*"); }
 
     /** This phone's GPU family, or null if unknown */
     public static String family(String gpuName) {

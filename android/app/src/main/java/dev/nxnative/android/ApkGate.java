@@ -55,13 +55,16 @@ public final class ApkGate {
         long today = today();
         if (need == null || a.isFinishing() || a.isDestroyed() || !ApkFit.prepareDue(Prefs.of(a).getLong(key, -1), today)) { go.run(); return; }
         boolean before = ApkFit.before(need);
+        String driver = need;   // final, for the button
         Runnable seen = () -> Prefs.of(a).edit().putLong(key, today).apply();
         if (!before) seen.run();   // the ones below come again until the player says Prepare anyway
         StringBuilder m = new StringBuilder(low == null ? "" : dev.peanuts.ui.Lang.format(a, ApkFit.driverWhy(BuildConfig.NX_FLAVOR, facts), ApkFit.vulkan(facts)));
         for (String t : ApkFit.prepareText(need)) m.append(m.length() > 0 ? "\n\n" : "").append(dev.peanuts.ui.Lang.any(a, t));
         android.app.AlertDialog.Builder b = new dev.peanuts.ui.Sheet(a).setTitle(dev.peanuts.ui.Lang.any(a, ApkFit.prepareTitle(need))).setMessage(m.toString());
         String anyway = dev.peanuts.ui.Lang.any(a, "Prepare anyway"), back = dev.peanuts.ui.Lang.any(a, "Back");
-        if (before) b.setPositiveButton(back, null).setNegativeButton(anyway, (d, w) -> { seen.run(); go.run(); });
+        if (ApkFit.getDriver(need)) b.setPositiveButton(dev.peanuts.ui.Lang.any(a, "Get the driver"), (d, w) -> dev.peanuts.ui.DriverActivity.openNeeded(a, driver))
+                .setNegativeButton(anyway, (d, w) -> { seen.run(); go.run(); }).setNeutralButton(back, null);
+        else if (before) b.setPositiveButton(back, null).setNegativeButton(anyway, (d, w) -> { seen.run(); go.run(); });
         else if (ApkFit.otherApk(need)) b.setPositiveButton(dev.peanuts.ui.Lang.any(a, "Open the release page"), (d, w) -> page(a))
                 .setNegativeButton(anyway, (d, w) -> go.run()).setNeutralButton(back, null);
         else b.setPositiveButton(anyway, (d, w) -> go.run()).setNegativeButton(back, null);

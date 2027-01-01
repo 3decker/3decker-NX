@@ -6638,9 +6638,16 @@ Pick another driver (for example Turnip on an Adreno GPU, or PanVK on a Mali one
 The drivers the app can install are not for this GPU, and no other APK is known to draw Switch games on it.	ไดรเวอร์ที่แอปติดตั้งได้ไม่ใช่สำหรับ GPU นี้ และไม่ทราบว่ามี APK อื่นที่วาดเกม Switch บนมันได้
 This GPU driver cannot draw Switch games	ไดรเวอร์ GPU นี้วาดเกม Switch ไม่ได้
 This phone cannot draw Switch games yet	โทรศัพท์นี้ยังวาดเกม Switch ไม่ได้
+This phone's own driver lacks functions that the app needs to draw, so Switch games do not open with it. This driver has them. Some games work with it and many others still fail.	ไดรเวอร์ของโทรศัพท์นี้เองขาดฟังก์ชันที่แอปต้องใช้ในการวาด เกม Switch จึงเปิดไม่ได้ ไดรเวอร์นี้มีฟังก์ชันเหล่านั้น บางเกมใช้ได้ และอีกหลายเกมยังใช้ไม่ได้
+If a game fails, try another PanVK driver for that game.	ถ้าเกมไหนใช้ไม่ได้ ให้ลองไดรเวอร์ PanVK ตัวอื่นกับเกมนั้น
+PanVK for Mali (JimVulkan)	PanVK for Mali (JimVulkan)
+PanVK (FristOneRR)	PanVK (FristOneRR)
+FristOneRR's PanVK driver can bring them. Get it and pick it before you prepare the game: preparing takes a long time. Not every game works with it.	ไดรเวอร์ PanVK ของ FristOneRR ช่วยเพิ่มให้ได้ รับและเลือกก่อนเตรียมเกม เพราะการเตรียมใช้เวลานาน ไม่ใช่ทุกเกมที่ใช้กับมันได้
+The PanVK for Mali driver (JimVulkan) can bring them. Get it and pick it before you prepare the game: preparing takes a long time. Not every game works with it.	ไดรเวอร์ PanVK for Mali (ของ JimVulkan) ช่วยเพิ่มให้ได้ รับและเลือกก่อนเตรียมเกม เพราะการเตรียมใช้เวลานาน ไม่ใช่ทุกเกมที่ใช้กับมันได้
+A driver made for this GPU, for example Turnip, can draw Switch games. Get it and pick it before you prepare the game: preparing takes a long time. Not every game works with it.	ไดรเวอร์ที่ทำมาสำหรับ GPU นี้ เช่น Turnip วาดเกม Switch ได้ รับและเลือกก่อนเตรียมเกม เพราะการเตรียมใช้เวลานาน ไม่ใช่ทุกเกมที่ใช้กับมันได้
 This phone's graphics driver lacks functions that the app needs to draw: the game would close at the start.	ไดรเวอร์กราฟิกของโทรศัพท์นี้ขาดฟังก์ชันที่แอปต้องใช้ในการวาด: เกมจะปิดตอนเริ่ม
 FristOneRR's PanVK driver can bring them. Get it in Settings › GPU driver › Add a driver and pick it before you prepare the game. Not every game works with it.	ไดรเวอร์ PanVK ของ FristOneRR ช่วยเพิ่มให้ได้ รับได้ที่ การตั้งค่า › ไดรเวอร์ GPU › เพิ่มไดรเวอร์ แล้วเลือกก่อนเตรียมเกม ไม่ใช่ทุกเกมที่ใช้กับมันได้
-The Mesa PanVK driver (universal) can bring them. Get it in Settings › GPU driver › Add a driver and pick it before you prepare the game. Not every game works with it.	ไดรเวอร์ Mesa PanVK (แบบสากล) ช่วยเพิ่มให้ได้ รับได้ที่ การตั้งค่า › ไดรเวอร์ GPU › เพิ่มไดรเวอร์ แล้วเลือกก่อนเตรียมเกม ไม่ใช่ทุกเกมที่ใช้กับมันได้
+The PanVK for Mali driver (JimVulkan) can bring them. Get it in Settings › GPU driver › Add a driver and pick it before you prepare the game. Not every game works with it.	ไดรเวอร์ PanVK for Mali (ของ JimVulkan) ช่วยเพิ่มให้ได้ รับได้ที่ การตั้งค่า › ไดรเวอร์ GPU › เพิ่มไดรเวอร์ แล้วเลือกก่อนเตรียมเกม ไม่ใช่ทุกเกมที่ใช้กับมันได้
 No driver that the app can install is for this GPU, and no other APK changes that.	ไม่มีไดรเวอร์ที่แอปติดตั้งได้สำหรับ GPU นี้ และ APK อื่นก็ไม่ช่วย
 Switch games will not open on this phone	เกม Switch จะเปิดไม่ได้บนโทรศัพท์นี้
 This phone needs another GPU driver for Switch games	โทรศัพท์นี้ต้องใช้ไดรเวอร์ GPU ตัวอื่นสำหรับเกม Switch

@@ -117,6 +117,18 @@ public final class DriverActivity extends Activity {
 
     public static void open(Activity a) { a.startActivity(new Intent(a, DriverActivity.class)); }
 
+    /** 3DECKER-NX: the page for the driver a notice names (ApkFit.driverNeed): a PanVK one's own downloads at once, the page with its advice first for the rest. Back leads to the page */
+    public static void openNeeded(Activity a, String need) {
+        DriverAdvice.Advice ad = DriverAdvice.needed(need);
+        Intent i = new Intent(a, DriverActivity.class);
+        if (ad != null) {
+            boolean here = false;   // one that is installed is picked on the page (Use), not downloaded again
+            try { for (DriverPort.Driver d : DriverPort.installed(a)) here |= DriverAdvice.fits(ad, d.name); } catch (RuntimeException e) { Log.w(TAG, "gpu drivers: " + e); }
+            if (!here) i.putExtra("source", ad.repo);
+        }
+        a.startActivity(i);
+    }
+
     public static void openForGame(Activity a, String titleId, String gameName) {
         Intent intent = new Intent(a, DriverActivity.class).putExtra("title_id", titleId).putExtra("game_name", gameName);
         a.startActivityForResult(intent, REQUEST_GAME);
@@ -136,6 +148,8 @@ public final class DriverActivity extends Activity {
         console = getIntent().getStringExtra("console");
         gameTitleId = getIntent().getStringExtra("title_id");
         gameName = getIntent().getStringExtra("game_name");
+        String from = saved == null ? getIntent().getStringExtra("source") : null;   // openNeeded; a turned page is the main one again, as with a source picked by hand
+        if (from != null) for (String[] s : DriverPort.sources()) if (s[0].equals(from)) source = s;
         FrameLayout frame = new FrameLayout(this);
         frame.setBackgroundColor(PUi.col(this, R.color.bn_bg));
         frame.addView(new BananaBackgroundView(this), new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -404,7 +418,7 @@ public final class DriverActivity extends Activity {
      * build for a Turnip advice), Download opens its source
      */
     private void recommended(List<DriverPort.Driver> drivers, String chosen, boolean useDefault) {
-        DriverAdvice.Advice ad = DriverAdvice.advise(DriverPort.gpu(), android.os.Build.VERSION.SDK_INT, dev.nxnative.android.BuildConfig.NX_FLAVOR, gameTitleId);
+        DriverAdvice.Advice ad = dev.nxnative.android.FirstSteps.advice(this, gameTitleId);
         if (ad == null) return;
         boolean es = Lang.spanish(this);
         PUi.add(content, PUi.section(this, es ? "Recomendado para este teléfono" : "Recommended for this phone"), PUi.SECTION_GAP);

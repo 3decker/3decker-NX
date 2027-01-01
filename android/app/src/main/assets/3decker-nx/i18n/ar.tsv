@@ -6635,9 +6635,16 @@ Pick another driver (for example Turnip on an Adreno GPU, or PanVK on a Mali one
 The drivers the app can install are not for this GPU, and no other APK is known to draw Switch games on it.	التعريفات التي يستطيع التطبيق تثبيتها ليست لهذه GPU، ولا يُعرف APK آخر يرسم ألعاب Switch عليها.
 This GPU driver cannot draw Switch games	لا يستطيع تعريف GPU هذا رسم ألعاب Switch
 This phone cannot draw Switch games yet	لا يستطيع هذا الهاتف رسم ألعاب Switch بعد
+This phone's own driver lacks functions that the app needs to draw, so Switch games do not open with it. This driver has them. Some games work with it and many others still fail.	تعريف هذا الهاتف الأصلي تنقصه وظائف يحتاجها التطبيق للرسم، لذلك لا تفتح ألعاب Switch به. هذا التعريف يوفرها. بعض الألعاب تعمل به وألعاب كثيرة أخرى ما زالت تفشل.
+If a game fails, try another PanVK driver for that game.	إذا فشلت لعبة، فجرّب تعريف PanVK آخر لتلك اللعبة.
+PanVK for Mali (JimVulkan)	PanVK for Mali (JimVulkan)
+PanVK (FristOneRR)	PanVK (FristOneRR)
+FristOneRR's PanVK driver can bring them. Get it and pick it before you prepare the game: preparing takes a long time. Not every game works with it.	يمكن لتعريف PanVK من FristOneRR أن يوفرها. احصل عليه واختره قبل تجهيز اللعبة: التجهيز يستغرق وقتًا طويلًا. لا تعمل كل الألعاب معه.
+The PanVK for Mali driver (JimVulkan) can bring them. Get it and pick it before you prepare the game: preparing takes a long time. Not every game works with it.	يمكن لتعريف PanVK for Mali (من JimVulkan) أن يوفرها. احصل عليه واختره قبل تجهيز اللعبة: التجهيز يستغرق وقتًا طويلًا. لا تعمل كل الألعاب معه.
+A driver made for this GPU, for example Turnip, can draw Switch games. Get it and pick it before you prepare the game: preparing takes a long time. Not every game works with it.	يمكن لتعريف مصنوع لهذه GPU، مثل Turnip، رسم ألعاب Switch. احصل عليه واختره قبل تجهيز اللعبة: التجهيز يستغرق وقتًا طويلًا. لا تعمل كل الألعاب معه.
 This phone's graphics driver lacks functions that the app needs to draw: the game would close at the start.	تعريف الرسوميات في هذا الهاتف تنقصه وظائف يحتاجها التطبيق للرسم: ستنغلق اللعبة عند البدء.
 FristOneRR's PanVK driver can bring them. Get it in Settings › GPU driver › Add a driver and pick it before you prepare the game. Not every game works with it.	يمكن لتعريف PanVK من FristOneRR أن يوفرها. احصل عليه من الإعدادات › تعريف GPU › إضافة تعريف واختره قبل تجهيز اللعبة. لا تعمل كل الألعاب معه.
-The Mesa PanVK driver (universal) can bring them. Get it in Settings › GPU driver › Add a driver and pick it before you prepare the game. Not every game works with it.	يمكن لتعريف Mesa PanVK (العام) أن يوفرها. احصل عليه من الإعدادات › تعريف GPU › إضافة تعريف واختره قبل تجهيز اللعبة. لا تعمل كل الألعاب معه.
+The PanVK for Mali driver (JimVulkan) can bring them. Get it in Settings › GPU driver › Add a driver and pick it before you prepare the game. Not every game works with it.	يمكن لتعريف PanVK for Mali (من JimVulkan) أن يوفرها. احصل عليه من الإعدادات › تعريف GPU › إضافة تعريف واختره قبل تجهيز اللعبة. لا تعمل كل الألعاب معه.
 No driver that the app can install is for this GPU, and no other APK changes that.	لا يوجد تعريف يستطيع التطبيق تثبيته لهذه GPU، ولا يغيّر ذلك APK آخر.
 Switch games will not open on this phone	لن تفتح ألعاب Switch على هذا الهاتف
 This phone needs another GPU driver for Switch games	يحتاج هذا الهاتف إلى تعريف GPU آخر لألعاب Switch

@@ -65,7 +65,7 @@ class Wiring(unittest.TestCase):
         """For Switch 1 only: the advice comes from reports of Switch 1 games"""
         f = (SRC / 'FeedbackFlow.java').read_text(encoding='utf-8')
         ask = f[f.index('private static boolean triedFirst('):f.index('private static void questions(')]
-        self.assertIn('s2 ? null : FirstSteps.advice(id)', ask)
+        self.assertIn('s2 ? null : FirstSteps.advice(a, id)', ask)
         self.assertIn('!SessionStats.triedAdvised(a, id, adv)', ask)
         row = 'Recommended for this phone, and not tried with this game yet: {}'
         self.assertIn('"' + row + '"', ask)
