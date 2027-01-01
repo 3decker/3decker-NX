@@ -51,7 +51,10 @@ static qstate g_qs[NQS]; static int g_nqs;
 enum { NSLOT = 24, NSLOT_DEF = 8 };
 static unsigned g_ns;
 unsigned vka_slots(void) { if (!g_ns) { int n = VKA_ENV("DM_VK_SUBMIT_SLOTS", NSLOT_DEF); g_ns = n < NSLOT_DEF ? NSLOT_DEF : n > NSLOT ? NSLOT : (unsigned)n; } return g_ns; }
-enum { NCHUNK = 32 };
+enum { NCHUNK = 80, NCHUNK_SHORT = 32 };   // the parts a submission may have after its first (chunk)
+// 3DECKER-NX: DM_VK_MALI_PARTS=1 (live, default 0), from dm/gfx/vk_android/vka_exec.c (issue #3294): up to 80 parts, those after the 32nd of twice the draws. Without it 32: what comes
+// after the last one is one part, which the GPU gets only when the recording ends
+static int parts_max(void) { return VKA_ENV("DM_VK_MALI_PARTS", 0) > 0 ? NCHUNK : NCHUNK_SHORT; }
 static struct { VkCommandBuffer cb; uint64_t fence; VkCommandBuffer x[NCHUNK]; VkFence vf; int vf_on; } g_slot[NSLOT];   // vf: set when its commit had no timeline signal (vf_on)   // x: the command buffers a submission goes on in once it hands its first part to the queue (chunk)
 static unsigned g_slot_i;
 static int g_chunk_draws = -1, g_nx; static uint64_t g_chunk_d0;   // chunk(): draws a part, parts this submission, draws at its part's start
@@ -952,7 +955,7 @@ static uint64_t g_cur_fence;   // (below)
 static void chunk(void) {
     unsigned k = (g_slot_i - 1) % vka_slots();
     parts_peek(k);
-    if (g_nx >= NCHUNK) return;
+    if (g_nx >= parts_max()) return;
     if (!g_slot[k].x[g_nx]) {
         vka_enc_sync();   // the pool: not while the encoder thread records into one of its command buffers
         VkCommandBufferAllocateInfo ai = {VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO, .commandPool = g_pool, .level = VK_COMMAND_BUFFER_LEVEL_PRIMARY, .commandBufferCount = 1};
@@ -985,6 +988,7 @@ static void chunk(void) {
 // same targets (loadOp LOAD, after the pass end's barrier), so its contents and the draws' order are kept. A pass of 1,700 draws whose GPU work (14-18 ms) only began after
 // all of it was recorded then starts on the GPU while the rest is recorded. Donkey Kong Bananza's level (Adreno 840, DM_VK_GPUPROF): the extra splits cost no measurable GPU
 // time (20.2-20.5 ms a frame with them, 20.8-21.0 without); with the GPU clock floor the GPU finished 6-10 ms after recording instead of 10-33
+static uint64_t part_draws(int n) { return g_nx < NCHUNK_SHORT ? (uint64_t)n : 2 * (uint64_t)n; }   // 3DECKER-NX: parts_max
 static inline void chunk_check(void) {
     int gs = vka_gp_split();   // DM_VK_GPUPROF_SPLIT (vka_gprof.c): in the profiled frame a pass ends after every gs draws and opens again at the next one, with no new part
     if (gs > 0 && g_cb) {   // nd: draws in the open pass; ob: the draw about to come opens a pass (none open over its targets, or this split ended it)
@@ -994,10 +998,10 @@ static inline void chunk_check(void) {
             if (nd >= (uint32_t)gs) { vka_rp_end(); ob = 1; } else { nd++; ob = 0; }
         } else ob = 1;
     }
-    if (!g_cb || g_nx >= NCHUNK) return;   // no part left: chunk() would do nothing and leave the draw count, so every later draw would end its pass
+    if (!g_cb || g_nx >= parts_max()) return;   // no part left: chunk() would do nothing and leave the draw count, so every later draw would end its pass
     uint64_t in = g_stat_draws - g_chunk_d0;
     int arch_opt = vka_mali_arch_opt_on();
-    if (g_chunk_draws > 0 && in >= (uint64_t)g_chunk_draws && vka_rp_split_ok(&S.rt, S.has_rt)) { vka_rp_end(); chunk(); return; }
+    if (g_chunk_draws > 0 && in >= part_draws(g_chunk_draws) && vka_rp_split_ok(&S.rt, S.has_rt)) { vka_rp_end(); chunk(); return; }
     const char *e_cp = getenv("DM_VK_CHUNK_PASS");
     int cp = (arch_opt && (!e_cp || !*e_cp)) ? 0 : VKA_ENV("DM_VK_CHUNK_PASS", VKA_CHUNK_PASS_DEFAULT);   // PEANUTS: the default above
     if (arch_opt && in >= (uint64_t)VKA_CHUNK_PASS_DEFAULT) {
@@ -1009,7 +1013,7 @@ static inline void chunk_check(void) {
             if (g_n_sub != last_ac) { last_ac = g_n_sub; atomic_fetch_add_explicit(&g_m5b_diag.arch_opt_chunk_splits_avoided, 1, memory_order_relaxed); }
         }
     }
-    if (cp > 0 && in >= (uint64_t)cp && vka_rp_open_for(&S.rt, S.has_rt)) {
+    if (cp > 0 && in >= part_draws(cp) && vka_rp_open_for(&S.rt, S.has_rt)) {
         uint32_t w = 0, h = 0; int dep = vka_rp_depth(&w, &h);
         if ((uint64_t)w * h >= (16ull << 20)) return;   // a 6400x6400 ink map costs ~400 MB to store and load on a tiler: never split it mid-pass for chunking
         if (VKA_ENV("DM_VK_PARTLOG", 0)) VLOG("part split inside a pass of %ux%u%s", w, h, dep ? " with depth" : "");
@@ -3056,7 +3060,7 @@ static void gate_ev_wait(const void *a) {   // (on the encoder thread when it is
     vk.vkCmdWaitEvents(ga.cb, 1, &ga.ev, VK_PIPELINE_STAGE_HOST_BIT, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, 1, &mb, 0, NULL, 0, NULL);
 }
 void vka_rp_gate(uint64_t g, VkEvent ev) {
-    if (g_cb && g_nx < NCHUNK && g_stat_ops > g_sub_ops0) { vka_disp_settle(g_cb); vka_rp_end(); chunk(); }
+    if (g_cb && g_nx < parts_max() && g_stat_ops > g_sub_ops0) { vka_disp_settle(g_cb); vka_rp_end(); chunk(); }
     if (g > g_gate_next) g_gate_next = g;   // (two gates before a submission: the later one, as gates open in order)
     if (g_cb && ev) {   // (outside a pass: a wait with the host stage may not be in one)
         vka_rp_end();

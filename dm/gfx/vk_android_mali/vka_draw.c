@@ -1661,11 +1661,16 @@ static int ubo_desc(const vka_shader *sh, uint32_t binding, uint64_t addr, uint6
         uint64_t sz = run && run < ext ? run : ext;
         // PEANUTS: a shadow made earlier in this pass is reused while no update since touched its range and no other write was recorded (vka_ub_defer.h memo)
         uint64_t oth = vka_tex_gw_other();
+        // 3DECKER-NX: DM_VK_MALI_UB_INC=1 (live, default 0; dm/gfx/vk_android has it on as DM_VK_UB_INC): a new shadow is made from the newest clean one of the same range in this pass with the
+        // queue's updates over it, not from guest memory and the whole list of pending GPU writes; the memo's slots are then the 512 hashed ones
+        int inc = VKA_ENV("DM_VK_MALI_UB_INC", 0) > 0; UB.q.m_hash = inc;   // (live: a slot made either way is checked whole by its key)
         int mi = vka_ub_memo_find(&UB.q, addr, sz, oth);
         if (mi >= 0) { *bi = (VkDescriptorBufferInfo){UB.m_span[mi].buf, UB.m_span[mi].off, sz}; return 1; }
         vka_span s; if (!vka_scratch(sz, V.ub_align, &s)) return 0;
-        if (!vka_tex_gw_read(addr, sz, s.ptr) && !cpu_read(addr, s.ptr, (size_t)sz)) memset(s.ptr, 0, (size_t)sz);
-        mi = vka_ub_memo_put(&UB.q, addr, sz, oth); UB.m_span[mi] = s;
+        int pi = inc ? vka_ub_memo_prev(&UB.q, addr, sz, oth) : -1, clean;
+        if (pi >= 0) { memcpy(s.ptr, UB.m_span[pi].ptr, (size_t)sz); ub_apply(addr, s.ptr, (size_t)sz); clean = 1; }
+        else { clean = vka_tex_gw_read(addr, sz, s.ptr); if (!clean && !cpu_read(addr, s.ptr, (size_t)sz)) memset(s.ptr, 0, (size_t)sz); }
+        mi = vka_ub_memo_put(&UB.q, addr, sz, oth); UB.m_span[mi] = s; UB.q.m[mi].clean = clean;
         *bi = (VkDescriptorBufferInfo){s.buf, s.off, sz}; return 1;
     }
     if (run && !(o % V.ub_align) && !(addr % V.ub_align)) {

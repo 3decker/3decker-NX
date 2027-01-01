@@ -1209,7 +1209,12 @@ int vka_mem_release(uintptr_t lo, uintptr_t hi) {
 // A segment is unplaced only after the last fence reserved has completed (unplace), so one still in a cache that the generation has not caught yet is not freed under
 // a submission that uses it
 enum { NLC = 1024 };   // direct-mapped by 64 KiB block of the address: the level's ~8,000 draws read buffers in ~1,000 segments
-typedef struct { uint64_t gen; seg_t s[NLC]; } lcache;
+// 3DECKER-NX: DM_VK_MALI_LOOKUP=1 (default 0; read when the table changes), from dm/gfx/vk_android/vka_mem.c: an address also has a hashed slot, which takes its segment when another
+// one holds the direct slot, and keeps the gap around the last address in no segment, [ng[0], ng[1]): those took the lock and the search every time. With it pool_need has its 1024
+// slots by a hash instead of 64 by block, and vka_mem_chunks keeps its last answer
+typedef struct { uint64_t gen; seg_t s[NLC]; uintptr_t ng[NLC][2]; int fast; } lcache;
+_Static_assert(NLC == 1 << (64 - 54), "lookup hashes into the top 10 bits");
+static _Atomic int g_lk_fast;
 static __thread lcache *t_lc;
 // The recording thread's cache outside TLS: a __thread variable of a dlopen'ed library is reached through the dynamic TLS descriptor resolver at every access, and the
 // lookups run ~10 times a draw (profile p2: the lookup 8 % of the replay thread, the resolver in it). The first thread that records a submission (vka_mem_rec_thread) owns it
@@ -1226,11 +1231,21 @@ static const seg_t *lookup(uintptr_t a, seg_t *tmp) {   // the segment holding a
     uint64_t gen = atomic_load_explicit(&g_sg_gen, memory_order_acquire);
     seg_t *e = c ? &c->s[(a >> 16) & (NLC - 1)] : NULL;
     if (e && c->gen == gen && a >= e->lo && a < e->hi) return e;
+    unsigned li = (unsigned)((uint64_t)(a >> 16) * 0x9E3779B97F4A7C15ull >> 54);
+    if (c && c->fast && c->gen == gen) {
+        const seg_t *h = &c->s[li];
+        if (a >= h->lo && a < h->hi) return h;
+        if (a >= c->ng[li][0] && a < c->ng[li][1]) return NULL;   // in the gap this slot last found
+    }
     if (pthread_rwlock_tryrdlock(&g_rw)) {   // contended: a table edit holds it
         uint64_t t0 = mono_ns(); pthread_rwlock_rdlock(&g_rw);
         atomic_fetch_add_explicit(c == &g_rlc ? &g_lkw_rec_ns : &g_lkw_oth_ns, mono_ns() - t0, memory_order_relaxed);
     }
     gen = atomic_load_explicit(&g_sg_gen, memory_order_relaxed);
+    if (c && c->gen != gen) {
+        memset(c->s, 0, sizeof c->s); c->gen = gen; c->fast = VKA_ENV("DM_VK_MALI_LOOKUP", 0) > 0; atomic_store_explicit(&g_lk_fast, c->fast, memory_order_relaxed);
+        if (c->fast) memset(c->ng, 0, sizeof c->ng);
+    }
     int i = sg_find(a); const seg_t *r = NULL;
     if (i >= 0 && a < g_sg[i].hi) {
         *tmp = g_sg[i]; r = tmp;
@@ -1241,7 +1256,9 @@ static const seg_t *lookup(uintptr_t a, seg_t *tmp) {   // the segment holding a
             else { tmp->boff = plo - tmp->lo; if (tmp->bda) tmp->bda += tmp->boff; tmp->lo = (uintptr_t)plo; tmp->hi = (uintptr_t)phi; }
         }
         // PEANUTS end
-        if (c && r) { if (c->gen != gen) { memset(c->s, 0, sizeof c->s); c->gen = gen; } *e = *tmp; }   // PEANUTS: the answer (was g_sg[i])
+        if (c && r) { seg_t *h = &c->s[li]; *(c->fast && e->hi && !h->hi ? h : e) = *tmp; }   // PEANUTS: the answer (was g_sg[i])
+    } else if (c && c->fast) {   // in no segment: the gap from the segment before a to the one after it
+        c->ng[li][0] = i >= 0 ? g_sg[i].hi : 0; c->ng[li][1] = i + 1 < g_nsg ? g_sg[i + 1].lo : UINTPTR_MAX;
     }
     pthread_rwlock_unlock(&g_rw);
     return r;
@@ -1530,7 +1547,31 @@ uint64_t vka_mem_sink(void) {
 // The placed segments in address order (raw global memory's table, vka_draw.c gmem_map): at most max, the count returned
 // Save states: the placed ranges, for a save state (hle_nvn.c nvn_ss_*): pools it makes again get no new buffer, so they are placed by it. At most max into v; how many there are
 int vka_mem_placed_runs(uint64_t (*v)[2], int max) { pthread_rwlock_rdlock(&g_rw); int n = g_nsg; for (int i = 0; i < n && i < max; i++) { v[i][0] = g_sg[i].lo; v[i][1] = g_sg[i].hi; } pthread_rwlock_unlock(&g_rw); return n; }
+static int chunks_walk(uint64_t *lo, uint64_t *hi, uint64_t *bda, int max);
+// 3DECKER-NX: with DM_VK_MALI_LOOKUP=1 the last answer is kept per generation pair (the segment table's, holes included, and the virtual pools' maps) and max: the draws and the write
+// logs ask several times a frame. The generations are read before the walk, so a change during it leaves a stale key and the next call walks again
 int vka_mem_chunks(uint64_t *lo, uint64_t *hi, uint64_t *bda, int max) {
+    if (!atomic_load_explicit(&g_lk_fast, memory_order_relaxed)) return chunks_walk(lo, hi, bda, max);
+    static pthread_mutex_t mu = PTHREAD_MUTEX_INITIALIZER;
+    static struct { uint64_t sg, sp, *v; size_t cap; int max, n; } c = {.max = -1};
+    uint64_t sg = atomic_load_explicit(&g_sg_gen, memory_order_acquire), sp = nvn_sparse_gen();
+    pthread_mutex_lock(&mu);
+    int n;
+    if (c.max == max && c.sg == sg && c.sp == sp) {
+        n = c.n; size_t k = n > 0 ? (size_t)n : 0;
+        if (k) { memcpy(lo, c.v, k * sizeof *lo); memcpy(hi, c.v + k, k * sizeof *hi); memcpy(bda, c.v + 2 * k, k * sizeof *bda); }
+    } else {
+        n = chunks_walk(lo, hi, bda, max); size_t k = n > 0 ? (size_t)n : 0;
+        if (3 * k > c.cap) { uint64_t *v = realloc(c.v, 3 * k * sizeof *v); if (v) { c.v = v; c.cap = 3 * k; } }
+        if (3 * k <= c.cap) {
+            if (k) { memcpy(c.v, lo, k * sizeof *lo); memcpy(c.v + k, hi, k * sizeof *hi); memcpy(c.v + 2 * k, bda, k * sizeof *bda); }
+            c.sg = sg; c.sp = sp; c.max = max; c.n = n;
+        } else c.max = -1;   // (no memory for the copy: the next call walks again)
+    }
+    pthread_mutex_unlock(&mu);
+    return n;
+}
+static int chunks_walk(uint64_t *lo, uint64_t *hi, uint64_t *bda, int max) {
     // PEANUTS begin: list already-placed NVN virtual-pool runs alongside direct segments and merge linearly (no mtl_pool_need here)
     int vcap = (max > 0 && nvn_sparse_has()) ? (max > 4096 ? 4096 : max) : 0;
     uint64_t *vbuf = vcap > 0 ? malloc((size_t)vcap * 3 * sizeof(uint64_t)) : NULL;
@@ -2620,7 +2661,8 @@ void mtl_pool_add(const void *mem, uint64_t size) {
 // Ranges a thread asked for with nothing left to place (no pool not placed yet overlaps them, or the parts they touch are placed), while g_lzgen stands (direct-mapped by
 // A range the driver refused memory for is recorded as well, until it may be tried again (t_neg_until)
 // 64 KiB block): the asks that keep missing one placed segment (a buffer past its pool's end, one across two segments, a buffer of a sparse virtual pool) skip the scan of every pool
-enum { NNEG = 64, NDONE = 8 };
+enum { NNEG = 1024, NNEG_DIRECT = 64, NDONE = 8 };   // 3DECKER-NX: 1024 by a hash with DM_VK_MALI_LOOKUP=1, else the first 64 by block
+_Static_assert(NNEG == 1 << (64 - 54), "pool_need hashes into the top 10 bits");
 // [a, e) of pool p (placed by parts) lies in granules all placed already: nothing to place, and no wait for a placement of another part (caller holds g_pmu)
 static int parts_placed(const pool_ent *p, uintptr_t a, uintptr_t e) {
     if (!p->gmap) return 0;
@@ -2792,7 +2834,7 @@ static int pool_need(const void *addr, uint64_t len, const char *why, int join, 
     uintptr_t a = (uintptr_t)addr, e = a + (len ? len : 1);
     if (e < a) e = UINTPTR_MAX;
     if (vka_addr(a, e - a, NULL, NULL, NULL)) return 1;   // placed already (the common case: one lookup, cached per thread)
-    negent *ng = &t_neg[(a >> 16) & (NNEG - 1)];
+    negent *ng = &t_neg[atomic_load_explicit(&g_lk_fast, memory_order_relaxed) ? (uint64_t)(a >> 12) * 0x9E3779B97F4A7C15ull >> 54 : (a >> 16) & (NNEG_DIRECT - 1)];
     uint64_t *ngu = &t_neg_until[ng - t_neg];
     int again = *ngu && a >= ng->a && e <= ng->e;
     if (again && mono_ns() >= *ngu) ng->gen = 0;   // (no generation: the record ran out)

@@ -6325,6 +6325,24 @@
    ]
   },
   {
+   "id": "2.1.4-mali-menos-trabajo-del-procesador",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Tres ajustes avanzados nuevos para la versión Mali, apagados de fábrica: el procesador busca menos veces la memoria del juego, rehace menos copias de datos pequeños y entrega los cuadros largos a la gráfica en más partes. En la versión Adreno estos ahorros ya están. En Mali podrían subir los fps donde frena el procesador; falta medirlo.",
+    "pt": "Três ajustes avançados novos para a versão Mali, desligados de fábrica: o processador procura menos vezes a memória do jogo, refaz menos cópias de dados pequenos e entrega os quadros longos à GPU em mais partes. Na versão Adreno essas economias já existem. Em Mali podem aumentar os fps onde o processador limita; falta medir.",
+    "en": "Three new advanced settings for the Mali version, off by default: the processor looks for the game's memory fewer times, makes fewer copies of small data again, and hands long frames to the GPU in more parts. The Adreno version already has these savings. On Mali they may raise the frame rate where the processor is the limit; not measured yet."
+   }
+  },
+  {
    "id": "2.1.4-mali-evento-despues-de-los-datos",
    "version": "2.1.4",
    "date": "-",
