@@ -136,7 +136,7 @@ fixes, without the marks, are offered to Eden Duo. Every value of the 33 publish
 
 ### Redraw fixes taken early (2027-01-01; none of them is in v1.4.2)
 
-Three of the changes of Eden Duo's pull request #57 (jaumegit123, GPL-3.0-or-later; open when they were taken). They go out
+Four of the changes of Eden Duo's pull request #57 (jaumegit123, GPL-3.0-or-later; open when they were taken). They go out
 of this table when a lifted release has them. The times are the author's, on a desktop.
 
 | File | Hunks added | What |
@@ -144,6 +144,7 @@ of this table when a lifted release has them. The times are the author's, on a d
 | `mods/mod_map.cpp`, `mods/mod_ui.h` | 4, 1 | 3b409cd03d: a map whose picture comes from an `image_bind` text is a still picture, so an idle page with it is not redrawn 15 times a second. A fixed area passes the same checks: one with a static marker or a player icon, which blink, now animates. `test/still_map_test.cpp` holds the cases |
 | `mods/mod_redraw.cpp` | 1 | e49e7b3507: pixels under an opaque map do not count towards the 60 % at which a partial redraw becomes a whole page (23.8 to 1.6 ms per redraw while dragging Luminescent Platinum's map) |
 | `mods/mod_pages.cpp` | 2 | 3576959371: the target page is not drawn again during a page transition unless an image landed; the tick after it draws what changed |
+| `mods/mod_ui.cpp`, `mods/mod_ui.h` | 7, 1 | cfb05e36a3: a plain opaque picture hides the widgets under it, and a widget mostly under one draws only the strips around it (a Pokédex scroll 7.5 to 3.1 ms per redraw). `test/image_occlusion_test.cpp` holds the cases |
 
 Not taken: af666f19a1 (the load plan's package is read once per boot) changes `DiscoverModLoadPlan` and `LoadPlanTargetModule`,
 which this host never calls (`peanuts_helper.cpp` reads the plan itself).
@@ -191,6 +192,7 @@ next composite of that area replaces it.
 Moved by Eden Duo, and moved here: `hid_core/resources/npad/dsmod_pad_gate.h` to
 `core/hle/service/hid/resources/npad/`, `core/frontend/framebuffer_layout.h` to `common/frontend/`.
 New shim: `common/uint128.h` (`Multiply64Into128`, for the wide page's aspect comparison).
+`VfsDirectory::GetParentDirectory` in the VFS shim: the package.json beside `dualscreen/`, asked for the 8 MiB limit.
 Gone from the PNRT hunks because v1.4.2 has them: a58fadaa8a (`mod_pages.cpp`) and 57a1365da2
 (`mod_redraw.cpp`).
 

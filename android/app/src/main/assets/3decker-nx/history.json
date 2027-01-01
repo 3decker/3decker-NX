@@ -5618,6 +5618,25 @@
    "area": "app"
   },
   {
+   "id": "2.1.8-acompanantes-imagen-que-tapa",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El acompañante ya no dibuja lo que queda escondido debajo de una imagen opaca, así que las páginas con muchos paneles deberían gastar menos procesador. Aún no lo hemos probado en un teléfono.",
+    "pt": "O complemento não desenha mais o que fica escondido embaixo de uma imagem opaca, então as páginas com muitos painéis devem gastar menos processador. Ainda não testamos em um celular.",
+    "en": "The companion no longer draws what is hidden under an opaque picture, so pages with many panels should use less of the processor. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.7-zelda-dos-acompanantes",
    "version": "2.1.7",
    "date": "2027-01-02",
