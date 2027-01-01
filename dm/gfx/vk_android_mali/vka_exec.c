@@ -3043,7 +3043,7 @@ static int exec(const uint8_t *p, int depth) {   // 1: parked at a wait (g_pk ho
         case OP_DRAW_IDX: if (S.rc_skip) nvn_rcs_draw(&g_rcs, S.rc_unw, !rc_out(1)); if (rc_out(S.rc_skip)) { vka_draw_cond(); vka_rtlog_skip(&S.rt, S.has_rt, &S.d, "skipped by a render condition"); }
                           if (!rc_out(S.rc_skip) && g_cb) { p_draw_idx t; g_stat_draws++; mdx_before_draw(p, NULL); memu_before_draw(p, NULL); uint64_t sk = 0; if (g_oq_count) vka_draw_stats(NULL, &sk, NULL, NULL);
                           g_exec_cur_p = p; vka_draw(&S.d, &S.rt, S.has_rt, &S.sc, S.has_sc, NULL, draw_idx_rec(a, h.size, &t)); g_exec_cur_p = NULL; oq_lost(sk); } else if (!rc_out(S.rc_skip) && g_oq_count) g_oq_lost++; break;
-        case OP_DISPATCH: mdx_write(); if (vka_dispatch_op(&S.d, a, S.rc_skip)) return 0; break;
+        case OP_DISPATCH: mdx_write(); vka_dispatch_op(&S.d, a, S.rc_skip); break;
         case OP_TF_STATE: g_qix_n = 0; vka_tf_state(a, g_cb); break;   // PEANUTS: transform feedback's byte counts, and what was captured copied out at End / Pause (vka_tf.c); the state itself: vka_state_op above
         case OP_DRAW_TEX: if (draw_skip()) nvn_rcs_draw(&g_rcs, S.rc_unw, !rc_out(1)); if (!rc_out(draw_skip())) { if (g_cb) { p_draw_tex r; vka_rec_take(&r, a, sizeof r); draw_tex(&r); } if (g_oq_count) { g_oq_lost++; g_oqs_skip++; } } else vka_draw_cond(); break;   // 3DECKER-NX: drawn (vka_drawtex.inc); an occlusion count over it stays "not known"
         default: break;   // state: taken by vka_state_op above

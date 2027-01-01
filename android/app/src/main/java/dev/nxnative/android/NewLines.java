@@ -512,7 +512,7 @@ final class NewLines {
         "recorded over -%.2f ms: %s, queue %llu submission %llu x %llu, %u %u %u %u at %p",
         "recording parts up to frame %llu: a draw's images+pass+key past the walk: %s; the scan for changed textures, a frame: %.1f scans, %.0f images, %.0f of them asked for %.0f pages, %.0f known from the write log (DM_VK_DIRTY_LOG; %.1f scans without it), uploads in it %.2f ms",
         "render conditions: cannot track a pending timestamp, using the ordinary store",
-        "replay: the dispatch record at %p changed while it was replayed: the game recorded over a list still in use; the list ends there",
+        "replay: the dispatch record at %p changed while it was replayed: the game recorded over a list still in use",
         "rounding: %llu modules ask for rounding to the nearest (DM_VK_HALF_EVEN=0 off)",
         "rt counted skip frame=%llu reason=%s site=%d draw=%s mode=%s producer=%016llx fs=%016llx target=%s scissor=%s",
         "rumble: game asked for vibration handles of npad %u style %#x: %d, first %#x (connected style %#x, rumble %s)",

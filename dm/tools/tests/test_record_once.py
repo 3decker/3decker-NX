@@ -61,14 +61,14 @@ int main(int argc, char **argv) {
     vka_dstate d = {.b = {1}};
     // a plain dispatch over which the game records an indirect one
     list[0] = (p_dispatch){4, 4, 1, 1, 0}; other = (p_dispatch){1, 1, 1, 2, 0x422d287100}; rewrite = 1; fflush(stdout);
-    int over = vka_dispatch_op(&d, &list[0], 0);
-    if (copies || ran != 1 || reds != 1 || !over) { printf("recorded over: copies %%d ran %%d lines %%d\n", copies, ran, reds); return 1; }
+    vka_dispatch_op(&d, &list[0], 0);
+    if (copies || ran != 1 || reds != 1) { printf("recorded over: copies %%d ran %%d lines %%d\n", copies, ran, reds); return 1; }
     // the other way: the arguments looked up are the ones copied
     zero(); list[0] = other; other = (p_dispatch){4, 4, 1, 1, 0}; vka_dispatch_op(&d, &list[0], 0);
     if (copies != 1 || ran != 1 || reds != 1) { printf("recorded over with a plain one: copies %%d ran %%d lines %%d\n", copies, ran, reds); return 2; }
     // records nobody writes over: no line, as before
-    zero(); rewrite = 0; list[0] = (p_dispatch){4, 4, 1, 1, 0}; list[1] = (p_dispatch){1, 1, 1, 2, 0x422d287100}; over = vka_dispatch_op(&d, &list[0], 0) + vka_dispatch_op(&d, &list[1], 0);
-    if (over || copies != 1 || ran != 2 || reds || skips || damaged) { printf("good records: copies %%d ran %%d lines %%d skips %%d\n", copies, ran, reds, skips); return 3; }
+    zero(); rewrite = 0; list[0] = (p_dispatch){4, 4, 1, 1, 0}; list[1] = (p_dispatch){1, 1, 1, 2, 0x422d287100}; vka_dispatch_op(&d, &list[0], 0); vka_dispatch_op(&d, &list[1], 0);
+    if (copies != 1 || ran != 2 || reds || skips || damaged) { printf("good records: copies %%d ran %%d lines %%d skips %%d\n", copies, ran, reds, skips); return 3; }
     // arguments in memory with no buffer: the dispatch is left out
     zero(); no_buffer = 1; vka_dispatch_op(&d, &list[1], 0);
     if (copies || ran || skips != 1) { printf("no buffer: copies %%d ran %%d skips %%d\n", copies, ran, skips); return 4; }
@@ -147,7 +147,7 @@ def part(s, a, b):
 def harness(draw, enc):
     return HARNESS % {
         'look': part(draw, '    VkBuffer ib = VK_NULL_HANDLE; VkDeviceSize io = 0;', 'skipped", (unsigned long long)dp->ind);\n').replace('g_vdm_why = VKDM_ARGS;', ''),
-        'copy': part(draw, '    if (dp->ind && c0.buf) {', '\n    }\n'), 'op': part(draw, 'int vka_dispatch_op(', '\n}\n'),
+        'copy': part(draw, '    if (dp->ind && c0.buf) {', '\n    }\n'), 'op': part(draw, 'void vka_dispatch_op(', '\n}\n'),
         'enc': part(enc, 'static void VKAPI_CALL e_vkCmdCopyBuffer(', ', rg);\n') + '}\n'}
 
 

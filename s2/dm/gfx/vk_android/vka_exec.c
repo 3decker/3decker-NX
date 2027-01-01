@@ -4606,9 +4606,8 @@ static int exec(const uint8_t *p, int depth) {   // 1: parked at a wait (g_pk ho
         case OP_DISPATCH:
             mdx_write(); qdx_write();
             if (g_crumb_lv >= 4) g_watch_next = p + h.size;
-            { int over = vka_dispatch_op(&S.d, a, compute_skipped());
+            vka_dispatch_op(&S.d, a, compute_skipped());
             if (g_crumb_lv >= 4) g_watch_next = NULL;
-            if (over) return 0; }
             break;
         case OP_DRAW_TEX:
             if (vka_grid_enabled) grid_target_request("draw_tex_request");
