@@ -27,7 +27,7 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Before the update page hands the download to Android (dev.peanuts.ui.UpdatePage's Install), every save folder in the app's storage, and each game's own save
+ * Before the download is handed to Android (dev.peanuts.update.Updates.install, and Updater for the Mali version), every save folder in the app's storage, and each game's own save
  * folder picked elsewhere, goes into one .zip in {@link #folder} (UpdateSaves), with a progress window; a toast says the result and the install goes on. A
  * failure asks: Install anyway or Cancel. Saves over 2 GB are not zipped, and the player is told. Once a process for a version: Install again after a refusal does
  * not zip again. 3DS saves are not in it: Azahar keeps them in the folder the player picked in its setup, which no update changes.
@@ -38,6 +38,7 @@ public final class UpdateSavesUi {
     private static final String TAG = "nxupdate";
     static final int CREATE_COPY = 35;   // SaveBulk.documentResult: Save a copy of a backup
     private static String doneFor;       // the version whose backup was made (or tried) in this process
+    private static boolean running;      // a backup is being made: one at a time, also when its page closed or turned meanwhile
     private static File copying;         // the backup Save a copy writes
 
     /** Where the backups go: &lt;app storage&gt;/backups (an update keeps it; an uninstall deletes it) */
@@ -105,9 +106,10 @@ public final class UpdateSavesUi {
         if (SaveStore.unreachable(save, AppStorage.root(c), Compat.allFiles()) | !UpdateSaves.add(l, prefix, save)) missed.add(save.getPath());
     }
 
-    /** The update page's Install: the backup first (once a process for this version), then install */
+    /** The backup first (once a process for this version), then install. Nothing is installed when the screen went away meanwhile: its Install goes on from the backup made */
     public static void beforeInstall(Activity a, String version, Runnable install) {
         if (version != null && version.equals(doneFor)) { install.run(); return; }
+        if (running) { dev.peanuts.ui.Toasts.makeText(a, dev.peanuts.ui.Lang.any(a, "Copying your saves before the update"), Toast.LENGTH_SHORT).show(); return; }
         Context app = a.getApplicationContext();
         LinearLayout box = new LinearLayout(a);
         box.setOrientation(LinearLayout.VERTICAL);
@@ -117,6 +119,7 @@ public final class UpdateSavesUi {
         bar.setMax(1000);
         Ui.add(box, bar, 12);
         AlertDialog d = Ui.sheet(a, "Backing up saves", box).setCancelable(false).show();
+        running = true;
         String stamp = new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ROOT).format(new Date());
         new Thread(() -> {
             List<String> missed = new ArrayList<>();
@@ -124,8 +127,9 @@ public final class UpdateSavesUi {
                     (n, all) -> a.runOnUiThread(() -> bar.setProgress((int) (n * 1000 / Math.max(1, all)))));
             Log.i(TAG, "save backup before the update: " + r.outcome + " " + (r.zip != null ? r.zip : "") + " " + r.bytes + " bytes" + (r.detail != null ? " (" + r.detail + ")" : ""));
             a.runOnUiThread(() -> {
+                running = false;
+                if (missed.isEmpty() && (r.outcome == UpdateSaves.Outcome.DONE || r.outcome == UpdateSaves.Outcome.EMPTY)) doneFor = version;   // else the player says it (notAll)
                 if (SaveUi.closed(a, d)) return;
-                doneFor = version;
                 if (!missed.isEmpty() && (r.outcome == UpdateSaves.Outcome.DONE || r.outcome == UpdateSaves.Outcome.EMPTY)) {   // never an update without a copy of them that does not say so
                     notAll(a, version, FAILED, "Out of reach:\n" + String.join("\n", missed) + (r.zip == null ? "" : "\n\nThe other saves are in " + r.zip), install);
                     return;

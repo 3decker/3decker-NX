@@ -310,11 +310,21 @@ public final class Updates {
 
     // ---- The install
 
-    /** Hands the download to Android, which asks the player. Says why when something runs, or when installs from this app are not allowed yet */
+    /**
+     * 3DECKER-NX: the only way from here to Android's installer, for the Install button, a download that ends on its page and the way back from "Install unknown apps": the
+     * saves are backed up first (UpdateSavesUi, once a process for the version), then the download is handed over. Android's question already there is only shown again
+     */
     public static void install(Activity a) {
         if (offer == null || phase == Phase.RUNNING || phase == Phase.CHECKING) return;
-        Context app = a.getApplicationContext();
         if (phase == Phase.INSTALLING) { if (confirm != null) ask(a); return; }
+        String tag = offer.tag;
+        dev.nxnative.android.UpdateSavesUi.beforeInstall(a, offer.version, () -> { if (offer != null && offer.tag.equals(tag)) handOver(a); });   // never another release than the one asked for
+    }
+
+    /** Hands the download to Android, which asks the player. Says why when something runs, or when installs from this app are not allowed yet. Only install calls it */
+    private static void handOver(Activity a) {
+        if (offer == null || phase == Phase.RUNNING || phase == Phase.INSTALLING || phase == Phase.CHECKING) return;
+        Context app = a.getApplicationContext();
         Offer o = offer;
         try { Install.free(app); } catch (Problem p) { fail(Phase.INSTALLING, p); return; }
         if (!app.getPackageManager().canRequestPackageInstalls()) { fail(Phase.INSTALLING, new Problem(Problem.Why.NOT_ALLOWED, "")); return; }

@@ -526,8 +526,10 @@ final class Updater {
             return;
         }
         pending = null;
-        try { commit(a, apk); }
-        catch (IOException | RuntimeException e) { Log.w(TAG, "install failed: " + e); msg(a, "Update not installed", why(e, "the installer")); }
+        UpdateSavesUi.beforeInstall(a, apk.getName(), () -> {   // 3DECKER-NX: the saves first, as in Updates.install
+            try { commit(a, apk); }
+            catch (IOException | RuntimeException e) { Log.w(TAG, "install failed: " + e); msg(a, "Update not installed", why(e, "the installer")); }
+        });
     }
 
     /** MainActivity.onResume: back from "Install unknown apps" with a download waiting */
