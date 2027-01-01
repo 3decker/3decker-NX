@@ -20,8 +20,7 @@ public final class FollowUp {
 
     private static String t(Context c, String en) { return dev.peanuts.ui.Lang.any(c, en); }
     /** MODE_MULTI_PROCESS: the in-game menu's Send a report remembers its report in the game's process (InGamePanel), read again here in the launcher's */
-    @SuppressWarnings("deprecation")
-    private static SharedPreferences prefs(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE | Context.MODE_MULTI_PROCESS); }
+    private static SharedPreferences prefs(Context c) { return Prefs.open(c, PREFS); }
 
     /** After a report was sent: its number, key, game's title id (from the report's "game: Name (id)" line) and category (its "category: " line; report #217:
      *  a build report's question offers the preparation's log, not a game run's), and from 1.8.0 the app's version and what WorksNow needs (ReportList) */

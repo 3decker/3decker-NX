@@ -22,6 +22,8 @@ import java.util.function.Supplier;
  * the game's panel came back as it was at the next start, while the game went on showing the new one (Improve graphics on Fast after Off). And a process that wrote
  * from a copy read a moment too early put the other's change back. Here both wait for each other: each read of a changed file, and each write with the file read again first.
  * A process that holds the lock too long (Android can freeze one in the background) is waited for a moment only, then it goes on as it did before.
+ * The lock file is never closed: closing any handle of it in a process drops the lock that process holds, whichever object took it (both engines can be in one process; there
+ * the second waits by OverlappingFileLockException, as another process does).
  * One file in both engines (dm/tools/tests/test_android_prefs_lock.py).
  */
 final class PrefsLock {

@@ -37,7 +37,7 @@ public final class OnlineArea {
 
     // ---- The game's switch (read by the game's process too: PlayMode) ----
 
-    private static SharedPreferences prefs(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_MULTI_PROCESS); }
+    private static SharedPreferences prefs(Context c) { return dev.nxnative.android.Prefs.open(c, PREFS); }
     private static String key(String titleId) { return "off." + titleId.toUpperCase(Locale.ROOT); }
     /** Whether a start of the game may go online (on unless the player turned it off on its page) */
     public static boolean on(Context c, String titleId) { return titleId == null || !prefs(c).getBoolean(key(titleId), false); }

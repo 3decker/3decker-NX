@@ -1,5 +1,6 @@
 """The processes of the app take turns at a settings file (PrefsLock, Prefs.open): a read in the middle of another's write undid it (Improve graphics on Fast again after Off,
 seen on a phone once in four; made on a PC with Android's own class). On the JVM; skipped without a JDK."""
+import re
 import shutil
 import sys
 import tempfile
@@ -50,10 +51,35 @@ class Turns(unittest.TestCase):
             self.assertIn('{ return lock(c).open(() -> c.getSharedPreferences(name, Context.MODE_MULTI_PROCESS)); }', p)
             self.assertIn('new java.io.File(app.getDataDir(), "no_backup/prefs.lock")', p)   # not getNoBackupFilesDir(): import_s2.py gives the Switch 2 side its own
 
-    def test_the_launcher_reads_the_switch_2_sides_files_with_it(self):
-        for f in (SRC / 'main/java').rglob('*.java'):
-            for name in ('"s2_launcher"', '"s2_games"', '"s2_play_time"', 'PrefsFiles.S2_LAUNCHER'):
-                self.assertNotIn('getSharedPreferences(' + name, read(f).replace('dev.peanuts.', ''), f.name)
+    def test_every_file_of_more_than_one_process_is_opened_with_it(self):
+        """One read without the lock in the middle of a write is enough to put the old file back, so a file Prefs.open opens anywhere is opened no other way, also
+        when its name is a constant (Hud.PREFS, PrefsFiles.PANEL); and no file is opened for more than one process past it"""
+        own = {'Prefs.java': 'the lock itself', 'Gba.java': "Azahar's own file", 'OtherGames.java': "Azahar's own file", 'Upstream.java': 'only after Prefs.open failed',
+               'Lang.java': 'the language alone, in a file of its own: the class builds without Prefs for its tests'}
+        for top in (SRC, REPO / 's2/android/app/src'):
+            text = {f: read(f) for d in ('main/java', 'ondevice/java') for f in sorted((top / d).rglob('*.java'))}
+            const = {}
+            for f, t in text.items():
+                for m in re.finditer(r'\b([A-Z][A-Z0-9_]*) = ("[^"]*"|(?:[\w.]+\.)?[A-Z][A-Z0-9_]*)\s*[,;]', t): const[f.stem + '.' + m[1]] = m[2]
+
+            def name(f, arg):
+                for _ in range(5):
+                    arg = arg.strip()
+                    if arg.startswith('"'): return arg
+                    parts = arg.split('.')
+                    key = '.'.join(parts[-2:]) if len(parts) > 1 else f.stem + '.' + arg
+                    if key not in const: return None
+                    f, arg = Path(key.split('.')[0] + '.java'), const[key]
+
+            guarded, bare = {}, {}
+            for f, t in text.items():
+                for m in re.finditer(r'\bPrefs\.open\([^;,]*?, ([\w."]+)\)', t): guarded[name(f, m[1])] = f.name
+                for m in re.finditer(r'getSharedPreferences\(([\w."]+),', t): bare.setdefault(name(f, m[1]), set()).add(f.name)
+                if f.name not in own: self.assertNotRegex(t, r'(?m)^(?!\s*(?:\*|/\*|//)).*(?<![:(] )\bContext\.MODE_MULTI_PROCESS\)', f.name)
+            guarded.pop(None, None)
+            if top == SRC:
+                for n in ('"launcher"', '"peanuts"', '"games"', '"s2_launcher"', '"s2_games"', '"controllers"'): self.assertIn(n, guarded)
+            for n in guarded: self.assertFalse(bare.get(n, set()) - {'Upstream.java'}, f'{n}: opened without the lock')
 
 
 if __name__ == '__main__':

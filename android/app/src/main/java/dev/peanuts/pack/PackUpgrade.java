@@ -107,7 +107,7 @@ public final class PackUpgrade {
 
     // ---- What the game's Companion section says ----
 
-    private static SharedPreferences prefs(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_MULTI_PROCESS); }
+    private static SharedPreferences prefs(Context c) { return dev.nxnative.android.Prefs.open(c, PREFS); }
 
     /** Keeps why the title's pack has no main.orig.bin (pack and why null: nothing to say any more) */
     private static void note(Context c, String id, File pack, String why) {

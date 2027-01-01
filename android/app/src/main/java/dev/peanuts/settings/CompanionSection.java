@@ -94,7 +94,7 @@ public final class CompanionSection {
         prefs(c).edit().putString(KEY_SECOND_SCREEN + titleId, v).apply();
     }
 
-    private static SharedPreferences prefs(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_MULTI_PROCESS); }
+    private static SharedPreferences prefs(Context c) { return dev.nxnative.android.Prefs.open(c, PREFS); }
 
     /** The section: a label, the companion row with its buttons, the second-screen row. companionRoot null (no pack yet): Install is off and the row says so */
     public static View view(Context ctx, String titleId, File companionRoot) {

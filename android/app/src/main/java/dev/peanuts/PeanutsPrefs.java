@@ -407,8 +407,7 @@ public final class PeanutsPrefs {
         if (layout == null) e.remove(key(titleId, shape)); else e.putString(key(titleId, shape), layout);
         e.commit();
     }
-    @SuppressWarnings("deprecation")
-    private static SharedPreferences besidePrefs(Context c) { return c.getSharedPreferences("peanuts_beside", Context.MODE_MULTI_PROCESS); }
+    private static SharedPreferences besidePrefs(Context c) { return dev.nxnative.android.Prefs.open(c, "peanuts_beside"); }
 
     /** The roots the library scans: the game folders first, then the update and DLC folders, then the build folders (walked the same two levels deep, so their
      *  {@code <title ID>/<name>.nup} entries are found); a folder in two lists once */

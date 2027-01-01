@@ -127,9 +127,8 @@ public final class Popups {
     static final String[] AT_ONCE = {"Up to four", "Up to two", "One at a time"};
     private static final int[] MAX = {PopupQueue.ON_SCREEN, 2, 1};
 
-    @SuppressWarnings("deprecation")
     private static SharedPreferences prefs(Context c) {
-        return c.getSharedPreferences("peanuts", Context.MODE_MULTI_PROCESS);   // read again from the file: Settings writes it, the game's process reads it
+        return dev.nxnative.android.Prefs.open(c, "peanuts");   // read again from the file: Settings writes it, the game's process reads it
     }
 
     private static int pick(Context c, String key, int n, int deflt) {

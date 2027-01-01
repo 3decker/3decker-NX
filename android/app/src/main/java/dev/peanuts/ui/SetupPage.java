@@ -83,7 +83,7 @@ final class SetupPage {
 
     /** The games in the launcher's own list (added, or built here), read where FrontendFolder reads it; 0 when the list is damaged, as the launcher then starts it empty */
     private static int listedGames(Activity a) {
-        try { return new org.json.JSONArray(a.getSharedPreferences("games", android.content.Context.MODE_MULTI_PROCESS).getString("list", "[]")).length(); }
+        try { return new org.json.JSONArray(dev.nxnative.android.Prefs.open(a, "games").getString("list", "[]")).length(); }
         catch (org.json.JSONException e) { return 0; }
     }
 

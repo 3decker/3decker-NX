@@ -29,9 +29,8 @@ public final class Sounds {
     private static boolean ready, on, systemOff, silent, reader;
     private static final EnumMap<UiTones, AudioTrack> tracks = new EnumMap<>(UiTones.class);
 
-    @SuppressWarnings("deprecation")
     private static SharedPreferences prefs(Context c) {
-        return c.getSharedPreferences(FILE, Context.MODE_MULTI_PROCESS);   // read again from the file: the game's process writes it too (the in-game menu's row)
+        return dev.nxnative.android.Prefs.open(c, FILE);   // read again from the file: the game's process writes it too (the in-game menu's row)
     }
 
     /** The setting: Sounds, off until the player turns it on (the in-game menu's Menu sounds row was off by default too: a player who turned it on keeps it) */

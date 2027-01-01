@@ -90,8 +90,7 @@ public final class HudSettings {
         }
     }
 
-    @SuppressWarnings("deprecation")
-    private static SharedPreferences prefs(Context c) { return c.getSharedPreferences(Hud.PREFS, Context.MODE_MULTI_PROCESS); }
+    private static SharedPreferences prefs(Context c) { return dev.nxnative.android.Prefs.open(c, Hud.PREFS); }
 
     public static void rows(Context c, LinearLayout box) {
         SharedPreferences p = prefs(c);

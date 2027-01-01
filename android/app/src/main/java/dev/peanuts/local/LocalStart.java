@@ -165,7 +165,7 @@ public final class LocalStart {
      * launcher makes it ({@link #arm}): a write from the game's process would be lost to the launcher's next write of the same preferences file
      */
     static String playerId(Context c, String userUid) {
-        SharedPreferences p = c.getSharedPreferences("peanuts", Context.MODE_MULTI_PROCESS);   // the launcher wrote it; this process may hold an older copy
+        SharedPreferences p = dev.nxnative.android.Prefs.open(c, "peanuts");   // the launcher wrote it; this process may hold an older copy
         String stored = p.getString(PlayerId.PREF, null), id = PlayerId.forUser(userUid, stored, new SecureRandom());
         if (!id.equals(userUid) && !id.equals(stored)) {
             if (Application.getProcessName().endsWith(":game")) Log.w(TAG, "[RED] no player ID in the preferences: this start uses a new one, not kept");
