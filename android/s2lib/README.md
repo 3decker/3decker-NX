@@ -55,9 +55,15 @@ Then build 3decker-NX as always: `settings.gradle` includes the module when `src
 - JNI names and `FindClass` paths: `dev/nxnative/android/` → `dev/nxnative/android/s2/`.
 - `libnxadreno`, `libhook_impl`, `libmain_hook` and `libunoodle` are built as `*_s2` (end of `android/app/src/main/cpp/CMakeLists.txt`),
   and loaded by those names (`dm/gfx/vk_android/vka_driver.c`, `dm/third_party/libadrenotools/src/driver.cpp`, `src/hook/hook_impl.cpp`).
+- **`IR3_SHADER_DEBUG=unroll2`** (`ir3-unroll2.patch`, off by default): Turnip runs two passes of a short counted loop as one block, so one fills the waits of the other;
+  `unroll4` (`ir3-unroll4.patch`) runs four, where the count allows it.
+  Before a game's profile turns on `unroll4`, check its changed shaders for the wave count as well as for spills.
+  What it gains: `peanuts-docs/reference/shaders.md`, "Short sampling loops leave the GPU waiting on Turnip".
 - Its Switch 1 profiles (`dm/games/01*`), its docs (but the two tables its build reads) and its images are left out.
 - Profiles shipped without shader tables (nxnative's newer ones, as Cherry Native carries them): Prepare's full split makes the tables and the app's
   unpacked copy of the profile takes them as its own (`ShaderLibs.adoptSplitTables`, called from `PackService.splitMatchesProfile`; after Cherry Native 349/350).
+- **`IR3_SHADER_DEBUG=brev`** (`ir3-brev.patch`, off by default): Turnip turns a bit reversal written out as shifts and masks into the GPU's own instruction.
+  What it gains: `peanuts-docs/reference/shaders.md`, "Bit reversals written out as shifts cost 21 instructions on Turnip".
 - **Drivers tried** (2.0.4): `GameActivity.start` gives the app each play session's driver through `S2Hooks.played` (`SessionStats.started`, kept on the phone in
   `files/perf/<title ID>.drivers`), so a Switch 2 report says how many were tried with the game, never which. A module made before it leaves the count out.
 - **Automatic save backups** (2.0.5): `AutoBackup` backs up the save of the Switch 2 game played last when Home shows again, by the app's own rules (its `AutoBackup`):
