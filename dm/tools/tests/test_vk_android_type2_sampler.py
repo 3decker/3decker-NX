@@ -108,6 +108,10 @@ class BothWordsInUniformBuffers(unittest.TestCase):
         for n in ('fp_t_cb720898_2000005A', 'fp_t_cb7_2A', 'fp_t_cb65538_3041005C', 'fp_t2d_cb196615_10568000', 'fp_t_cb720898_2002807C'):
             self.assertEqual(self.record(n, True)[0], self.record(n, False)[0], n)   # the key changes no other handle
 
+    def test_only_its_games(self):
+        on = {p.parent.name for p in (REPO / 'dm/games').glob('*/game.tsv') if '\nshader_type2_ubo\ton' in p.read_text(encoding='utf-8')}
+        self.assertEqual(on, {'0100B1A00D8CE000'})
+
 
 if __name__ == '__main__':
     unittest.main()
