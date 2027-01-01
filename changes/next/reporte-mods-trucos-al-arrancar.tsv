@@ -1,0 +1,8 @@
+games	-
+area	app
+kind	nuevo
+status	en prueba
+tier	todas
+es	Cada reporte de un juego dice ahora siempre si el juego arrancó con mods o trucos. Solo va si estaban activos o no, y cuántos trucos; nunca sus nombres. Antes ese dato se cortaba a menudo y era fácil equivocarse al buscar la causa.
+pt	Cada relatório de um jogo agora sempre diz se o jogo começou com mods ou trapaças. Só vai se estavam ativos ou não, e quantas trapaças; nunca os nomes. Antes esse dado muitas vezes era cortado e era fácil errar ao procurar a causa.
+en	Every report of a game now always says whether the game started with mods or cheats. Only whether they were on or off, and how many cheats; never their names. Before, this was often cut off, and it was easy to look for the cause in the wrong place.

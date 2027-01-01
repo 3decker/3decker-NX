@@ -291,6 +291,7 @@ public final class LocalStart {
      * Reads files, a RomFS mod may be gigabytes: never on the main thread. PlayMode's online check reads them when no Local start does
      */
     public static List<String> modLines(Context c, String titleId, File game, File pack) {
+        if (ModRuntime.skipStart) return new ArrayList<>();   // 3DECKER-NX: Play without mods: none runs (ModRuntime.forStart), whatever is switched on
         ModsFingerprint.Hashes h = new ModsFingerprint.Hashes(hashes(c, titleId));
         List<String> l = ModsFingerprint.lines(contributing(dev.peanuts.build.NspDirect.gameHome(game), titleId, pack), null, null, h);
         h.save();

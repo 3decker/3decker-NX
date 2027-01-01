@@ -5473,6 +5473,23 @@
    "area": "crash"
   },
   {
+   "id": "2.1.6-reporte-mods-trucos-al-arrancar",
+   "version": "2.1.6",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Cada reporte de un juego dice ahora siempre si el juego arrancó con mods o trucos. Solo va si estaban activos o no, y cuántos trucos; nunca sus nombres. Antes ese dato se cortaba a menudo y era fácil equivocarse al buscar la causa.",
+    "pt": "Cada relatório de um jogo agora sempre diz se o jogo começou com mods ou trapaças. Só vai se estavam ativos ou não, e quantas trapaças; nunca os nomes. Antes esse dado muitas vezes era cortado e era fácil errar ao procurar a causa.",
+    "en": "Every report of a game now always says whether the game started with mods or cheats. Only whether they were on or off, and how many cheats; never their names. Before, this was often cut off, and it was easy to look for the cause in the wrong place."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.6-outlast-no-abrian",
    "version": "2.1.6",
    "date": "-",
@@ -5552,6 +5569,23 @@
    "reports": [
     7706
    ]
+  },
+  {
+   "id": "2.1.6-jugar-sin-mods-sala-local",
+   "version": "2.1.6",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si juegas sin trucos ni mods después de un cierre, una sala local ya no te trata como si los mods estuvieran activos: puedes jugar con otro teléfono que no usa mods. No la hemos probado en un teléfono.",
+    "pt": "Se você joga sem trapaças nem mods depois de um fechamento, uma sala local não trata mais o seu jogo como se os mods estivessem ativos: dá para jogar com outro celular que não usa mods. Ainda não testamos em um celular.",
+    "en": "If you play without cheats or mods after a crash, a local room no longer treats your game as if the mods were on: you can play with another phone that uses no mods. Not tested on a phone yet."
+   },
+   "area": "app"
   },
   {
    "id": "2.1.6-doom-eternal-rayas",

@@ -160,7 +160,7 @@ The test app (`dev.nxnative.android`) takes switches from `env.txt` in its files
 
 ## Players' issues and logs
 
-`dm/tools/log_digest.py <log>`, then the raw log only around named lines.
+`dm/tools/log_digest.py <log>`, then the raw log around named lines ([cheats, mods](../reference/cheats.md#were-cheats-or-mods-running)).
 
 ## On-device diagnostics (iOS)
 

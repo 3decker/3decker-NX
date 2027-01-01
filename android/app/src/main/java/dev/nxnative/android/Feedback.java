@@ -52,6 +52,11 @@ final class Feedback {
     /** 3DECKER-NX: the engine's line with the driver that really ran (vka_dev.c; the launcher's own names the one that was picked). One goes with a report, the newest: it counts as one of
      *  LOG_NEW. "custom GPU driver: " is another line, with a folder in it */
     private static final Pattern DRIVER = Pattern.compile("\\[vk\\] driver: ");
+    /** 3DECKER-NX: whether this start took mods or cheats, which goes with every report that has a game's log (the owner's yes, 2027-01-01): on or off and how many cheats, no names. A report's
+     *  mods_on and cheats_on say what is switched on, also when the start skipped it */
+    private static final String STARTED = "[nxlaunch] this start: mods ";
+    /** mods: the start takes at least one; cheats: how many the player turned on in the folder the host got (a master code runs without being turned on and is not counted) */
+    static String startLine(boolean mods, int cheats) { return STARTED + (mods ? "on" : "off") + ", cheats " + (cheats > 0 ? "on (" + cheats + ")" : "off"); }
     /** 3DECKER-NX: at most this many of the technical lines the engine writes since 2.0.5 go with a report, all kinds together: the DRIVER line, the NEW ones and what a GPU hang says the GPU
      *  was doing (a Switch 2 hang may write some 80: vk_android vka_hang_disp_dump, vka_crumbs_dump), the count of the ones left out included. The log on the phone keeps them all.
      *  A new line in the engine's default log gets its words in NEW_RED or NEW_REST */
@@ -346,7 +351,7 @@ final class Feedback {
         java.util.List<String> crash = new java.util.ArrayList<>(); int crashLeft = 0, traces = 0;
         java.util.ArrayDeque<String> before = new java.util.ArrayDeque<>(), reds = new java.util.ArrayDeque<>();   // the last lines after the head, the last [RED] lines
         java.util.List<String> once = new java.util.ArrayList<>();   // the first ONCE lines after the head
-        String driver = null;   // the last DRIVER line after the head
+        String driver = null, started = null;   // the last DRIVER line after the head; the STARTED one
         java.util.List<String> image = new java.util.ArrayList<>();   // the KIND_IMAGE lines after the head: the refusals first (none while logKinds has not their word)
         java.util.ArrayDeque<String> marked = new java.util.ArrayDeque<>();   // the last marks after the head
         java.util.List<String> pre = new java.util.ArrayList<>(), preRed = new java.util.ArrayList<>();   // as they were at the last CRASH line
@@ -367,6 +372,7 @@ final class Feedback {
                 else {
                     if (once.size() < LOG_ONCE && ONCE.matcher(l).find()) once.add(l);
                     if (DRIVER.matcher(l).find()) driver = l;
+                    if (l.contains(STARTED)) started = l;
                     if (KIND_IMAGE.matcher(l).find()) { if (l.contains("[RED]")) image.add(0, l); else image.add(l); }
                     if (l.contains(MARK)) { marked.addLast(l); if (marked.size() > LOG_MARKS) marked.removeFirst(); }
                     tail.addLast(l);
@@ -417,6 +423,7 @@ final class Feedback {
         if (image.size() > Math.max(0, newRoom)) image = image.subList(0, Math.max(0, newRoom));
         once.addAll(0, image);
         if (driver != null) once.add(0, driver);
+        if (started != null) once.add(0, started);
         for (String l : once) {
             StringBuilder one = new StringBuilder(); clean(l, one);
             if (one.length() > 0 && !ts.contains(one) && o.length() + one.length() < room / 4) o.append(one);
@@ -429,7 +436,7 @@ final class Feedback {
         }
         if (o.length() > 0 || m.length() > 0) {
             if (m.length() > 0) mid += "… (the player's marks, from the lines not sent) …\n" + m;
-            if (o.length() > 0) mid += "… (from the lines not sent: sound, shaders and GPU faults) …\n" + o;
+            if (o.length() > 0) mid += "… (from the lines not sent: mods and cheats, sound, shaders and GPU faults) …\n" + o;
             mid += "… (the end of the log) …\n";
             room = LOG_MAX - h.length() - mid.length(); ts = cutTail(t.toString(), room);
         }

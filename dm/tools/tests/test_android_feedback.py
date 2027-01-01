@@ -72,6 +72,7 @@ class Reports(unittest.TestCase):
         self.assertEqual(out['sendlog'], 'true')
         self.assertEqual(out['logpre'], ' '.join(['true'] * 8))   # the lines before a crash and its [RED] lines, past a long thread dump
         self.assertEqual(out['logonce'], ' '.join(['true'] * 8))   # the sound stream's line from the start of the game (reports #969 to #1075 lost it)
+        self.assertEqual(out['logstart'], '1' * 16 + ' [nxlaunch] this start: mods on, cheats on (3) | [nxlaunch] this start: mods off, cheats off | [nxlaunch] this start: mods on, cheats off | [nxlaunch] this start: mods off, cheats on (1)')
         self.assertEqual(out['logdriver'], ' '.join(['true'] * 6))   # the driver that really ran (vka_dev.c's line): one line, one of the 13 new technical lines
         self.assertEqual(out['logtrace'], ' '.join(['true'] * 7))   # a GPU hang's submission list (reports #1126, #1130) does not fill the excerpt
         self.assertEqual(out['loghang'], '13' + ' true' * 7)   # a GPU hang's lines on what the GPU was doing: 13 at most
@@ -90,6 +91,13 @@ class Reports(unittest.TestCase):
         self.assertEqual(out['logwaits'], ' '.join(['true'] * 5))   # what the threads wait for once no picture comes: on the phone only, unless logKinds has waits
         self.assertEqual(out['logkinds'], ' '.join(['true'] * 7))   # Feedback.logKinds: a kind taken out stays on the phone, the others go
         self.assertEqual(out['logspam'], ' '.join(['true'] * 11))   # a repeated block of six (report #65) as one copy and a count; the useful lines kept
+
+    def test_the_start_says_its_mods_and_cheats(self):
+        """from what the host got (the mods that this start takes, the last DM_CHEATS line), first after the start: a game that stops at once has it too"""
+        game = (REPO / 'android/app/src/main/java/dev/nxnative/android/GameActivity.java').read_text(encoding='utf-8')
+        at = [game.index(t) for t in ('String noNames = dev.peanuts.mods.ModRuntime.missingFilesEnv(modHome, id, packDir);', '            env.addAll(user);\n', 'kv.startsWith("DM_CHEATS=")) cheatsGiven',
+                                      'Feedback.startLine(noNames != null, ', 'int r = Native.start(args', 'if (r == 0) Native.note(startLine);')]
+        self.assertEqual(at, sorted(at)); self.assertNotIn('Native.note(', game[at[4]:at[5]])
 
     def test_the_games_own_missing_files(self):
         """3DECKER-NX: the names of the game's own files that it did not find (the host's line, fs_missing.h), in a line of their own; nothing else with them, even from a changed log"""

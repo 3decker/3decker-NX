@@ -249,6 +249,22 @@ The host side is what [peanuts-docs/development/development.md, Cheats](../devel
 - **Check:** `peanuts/tests/test_mod_cheats.py` (`test_master_codes_alone_are_a_cheat_file`, for the game's own file and a mod's; `test_the_log_line_counts_the_master_codes`). Not run on a device.
 - **Found on:** SONIC X SHADOW GENERATIONS with a 60 fps code (GitHub issue #2813). Applies to every game.
 
+## Were cheats or mods running?
+
+For a player's report about a Switch 1 game. Read the log of that start, not the report's `cheats_on` and `mods_on`: those say what is switched on when the report is made, also when the start skipped it. From 2.1.6 on one line says it; before that no single number decides it:
+
+| In the log of the start | What it says |
+|---|---|
+| `this start: mods on\|off, cheats on (n)\|off` | 2.1.6 and later, in every report: what the game really got at this start. `n` is the cheats the player turned on; a master code that runs by itself is not counted. Before 2.1.6, use the rows below |
+| `env DM_CHEATS=` | The launcher gave the game its cheats. The line `cheats: … N on` has how many; a master code runs with 0 on. Without `DM_CHEATS` the launcher gave it none (the host then looks in its default folder and says `no file for build …`) |
+| `env DM_FS_MISSING=0` | The start takes files of a mod (app 2.1.3 and later). Without it, from 2.1.3 on, no mod was loaded. A player can type the line too |
+| `env DM_ROMFS_OVERLAY=`, `DM_AOC_OVERLAY_<n>=`, `DM_SDCARD_OVERLAY=`, `DM_VK_SHLIB_MODS=` | Files over the game's own: a mod's, in every version. `DM_ROMFS_OVERLAY` is also used for a resolution preset or a frame rate variant. A mod of code alone has none of them, so before 2.1.3 their absence proves nothing by itself |
+| `env DM_COOP_MODS=` | Sixteen zeros: nothing was on. Another value does not prove that a mod was loaded: it is made from the mods that are switched on, before 2.1.6 also in a start that skips them, and from cheats and a frame rate variant |
+
+**A start made with "Play without cheats or mods"** (the button offered after a stop) has no `DM_CHEATS`, no `DM_FS_MISSING=0` and no overlay of a mod, while before 2.1.6 `DM_COOP_MODS` is not zero, and the report can still say `cheats_on: 9` and `mods_on: yes`. The log says it in words, `this start is without mods and cheats (asked for after the last run stopped)`, but that line comes after the first 80 and is often among the lines not sent. A crash in such a start happened without mods and cheats. #4451 has both the line and the value; #7757 has the same pattern with the line cut.
+
+Two reports with the same registers and addresses are one crash sent twice, not two phones.
+
 ## Sources
 
 All read on 2026-10-26 at Atmosphère commit [`6b0c077b4c608a3a2ee712b8dc35fee87ceb62e8`](https://github.com/Atmosphere-NX/Atmosphere/tree/6b0c077b4c608a3a2ee712b8dc35fee87ceb62e8) (2026-10-15), identical to tag 1.12.1 and to `master` that day. Files under `https://raw.githubusercontent.com/Atmosphere-NX/Atmosphere/6b0c077b4c608a3a2ee712b8dc35fee87ceb62e8/`:

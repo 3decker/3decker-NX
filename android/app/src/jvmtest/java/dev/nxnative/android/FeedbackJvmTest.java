@@ -71,6 +71,19 @@ public final class FeedbackJvmTest {
             log.delete();
             System.out.println("logonce\t" + on.contains("AAudio stream: 48000 Hz, 2 channels, burst 192") + " " + on.contains("OpenAudioOut") + " " + on.contains("compute shader b940aa86d8939c47 crashed") + " " + on.contains("GPU page fault (Mali): address 0x60639b8000, read") + " " + (on.contains("the heap region is 1550 MB") && on.contains("ModelMemoryPool: 128 MB") && on.contains("refused 0x301000")) + " " + (on.split("the stream asks for more", -1).length == 2)
                     + " " + (on.indexOf("lines not sent") < on.indexOf("burst 192") && on.indexOf("burst 192") < on.indexOf("frame 2999")) + " " + (on.length() <= Feedback.LOG_MAX));
+            // 3DECKER-NX: whether the start had mods or cheats goes with every report, once, wherever it is in the log; on or off and a number, nothing else
+            {
+            StringBuilder env = new StringBuilder("[nxlaunch] build 3decker-nx-2.1.6\n"); for (int i = 0; i < 90; i++) env.append("[nxlaunch] env DM_X").append(i).append("=1\n");
+            StringBuilder play = new StringBuilder(); for (int i = 0; i < 3000; i++) play.append("[dm] frame ").append(i).append(" ok\n");
+            StringBuilder st = new StringBuilder("logstart\t");
+            String[] want = {Feedback.startLine(true, 3), Feedback.startLine(false, 0), Feedback.startLine(true, 0), Feedback.startLine(false, 1)};
+            for (String w : want) for (String body : new String[] {env + w + "\n" + play, env + w + "\n[dm] CRASH sig=11 addr=0\n", w + "\n" + play, env + w + "\n" + play + "[dm] CRASH sig=11 addr=0\n"}) {
+                java.nio.file.Files.write(log.toPath(), body.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                String got = Feedback.logExcerpt(log); st.append(("\n" + got + "\n").split(java.util.regex.Pattern.quote("\n" + w + "\n"), -1).length == 2 ? "1" : "0");
+            }
+            log.delete();
+            System.out.println(st + " " + String.join(" | ", want));
+            }
             // 3DECKER-NX: the engine's line with the driver that really ran: one, the newest, without the folder of the picked driver; not twice when the tail or the head has it
             String dl = "[dm] [vk] driver: turnip Mesa driver (Mesa 27.0.0-devel (git-01638af585)), driver ID 18, conformance 1.4.0.0, driver version 0x6863063; custom (DM_VK_DRIVER)\n";
             StringBuilder dv = new StringBuilder("[nxlaunch] build 3decker-nx-2.0.5\n");

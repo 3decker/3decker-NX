@@ -1363,6 +1363,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             String romfs = pack.romfsPath(game);   // a folder's RomFS folder, or <file>.nup:<selector>/romfs (NUP.md)
             if (romfs == null) throw new IOException(Nup.isNup(game) ? game.getName() + " has no " + pack.romfsSelector() + " with a RomFS" : "no RomFS in " + game);
             if (readinessHold(id, pack)) return;   // after the pack's own checks (a missing pack says so first), before the save is locked or anything is written (PEANUTS: pack build)
+            dev.peanuts.mods.ModRuntime.skipStart = getIntent().getBooleanExtra("no_mods", false);   // 3DECKER-NX: Play without mods (ExitWatch, after a crash with mods on); before hold, whose mods value tells other phones what this start runs
             if (dev.peanuts.play.PlayMode.hold(this, id, overlay, this::start)) return;   // PEANUTS: a Local start, or one that may go online, reads its mods' files first, off this thread; then start() again (PlayMode)
             // A .nup used where it is (PickedNup): the host gets a descriptor of it, fd:<n>/<name>, wherever it would get the file's path (DM_ROMFS, the add-on links);
             // it stays open for this process's life, and the host duplicates it for each image it opens (nup_image.h)
@@ -1436,7 +1437,6 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             if (!dev.peanuts.build.ShaderCapture.active(this)) AutoBackup.started(this, id);   // 3DECKER-NX: its save is looked at on Home, however short the session
             if (!dev.peanuts.build.ShaderCapture.active(this)) SessionStats.started(this, id);   // 3DECKER-NX: the drivers tried with this game (a report asks for 3 first)
             cheatsMerged = false;   // PEANUTS: decided anew at each start (this screen's object may start a game again)
-            dev.peanuts.mods.ModRuntime.skipStart = getIntent().getBooleanExtra("no_mods", false);   // 3DECKER-NX: Play without mods (ExitWatch, after a crash with mods on)
             if (dev.peanuts.mods.ModRuntime.skipStart) quietNotes.add("this start is without mods and cheats (asked for after the last run stopped)");
             File modHome = dev.peanuts.build.NspDirect.gameHome(game);   // PEANUTS: mods beside direct/, .nup, or inside folder dump
             cheatMods = dev.peanuts.mods.ModRuntime.cheatsDirs(modHome, id, packDir);   // PEANUTS: for cheatsEnv (ModCheats)
@@ -1514,6 +1514,9 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             if (routeLine != null) { env.add(routeLine); quietNotes.add("smoke-test route: " + routeLine.substring(SmokeRoute.ENV.length() + 1)); }
             dev.peanuts.play.PlayMode.complete(this, env, user);   // PEANUTS: a Local start's mods value from what it runs, its Wi-Fi lock and room beacon; online play's lines when the start goes online (PlayMode)
             env.addAll(user);
+            String cheatsGiven = null;   // 3DECKER-NX: the log's line of mods and cheats, from what the host gets
+            for (String kv : env) if (kv.startsWith("DM_CHEATS=")) cheatsGiven = kv.substring(10).trim();
+            String startLine = Feedback.startLine(noNames != null, cheatsGiven == null || cheatsGiven.isEmpty() ? 0 : dev.peanuts.local.ModsFingerprint.cheatsOn(new File(cheatsGiven)));
             // oe::ExecuteProgram: the launch parameter the program before this one handed over (ProgramSwitchActivity), after the user's lines so that none replaces it
             String oeParam = getIntent().getStringExtra("oe_launch_param");
             if (oeParam != null) env.add("DM_LAUNCH_PARAM=" + oeParam);
@@ -1550,6 +1553,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             guestView();   // PEANUTS: a guest Vulkan game's view for a zoom between Fit and covering
             String[] args = {"nxhost", packDir.getPath()};
             int r = Native.start(args, env.toArray(new String[0]), log.getPath(), files.getPath());
+            if (r == 0) Native.note(startLine);   // 3DECKER-NX: first, so that a game that stops at once has it too
             if (r != 0) throw new IOException("the host did not start (" + r + (r == -1 ? ": a start was already tried in this process" : "") + ")");
             // Rumble (Game settings, Settings) once the host has its environment and the log (Native.start): its DM_RUMBLE / DM_RUMBLE_GAIN are read then, and the
             // setup lines reach the game's log. Pads registered before get their vibrator now
