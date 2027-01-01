@@ -80,6 +80,14 @@ class Scan(unittest.TestCase):
         self.assertNotIn('Hola {}', texts)                          # the Spanish branch of Lang.spanish(c) ? … : …
         self.assertNotIn('Solo falta el portugués', texts)
 
+    def test_the_list_of_log_lines_is_not_read(self):
+        text = 'The game plays with the shaders in its pack. This app version can make better ones.'
+        src = 'final class L { static final String[] A = { "%s", }; }' % text
+        (self.java / 'x/NewLines.java').write_text(src, encoding='utf-8', newline='')
+        self.assertNotIn(text, {t for _, t in self.found()})
+        (self.java / 'x/Other.java').write_text(src, encoding='utf-8', newline='')   # the same text anywhere else still counts
+        self.assertIn(text, {t for _, t in self.found()})
+
     def test_spanish_given_by_the_code_needs_only_portuguese(self):
         f = self.found()
         self.assertNotIn(('es', 'Hello {}'), f)                     # the code has the Spanish

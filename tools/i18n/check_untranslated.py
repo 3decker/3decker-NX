@@ -49,6 +49,8 @@ SKIP_METHODS = {
     'getDeclaredMethod', 'getDeclaredField', 'putExtra', 'getStringExtra', 'getIntExtra', 'getBooleanExtra', 'hasExtra', 'setAction', 'Intent',
     'File', 'open', 'openFd', 'resolve', 'exec', 'nativeCall', 'call', 'env', 'arg', 'flag', 'json', 'field', 'tag',
 }
+# 3DECKER-NX: made by dm/tools/report_lines.py: copies of log lines that keep a report short, never on the screen. A text the app shows is checked where it is written
+NOT_SHOWN = {'NewLines.java'}
 SKIP_RECEIVERS = {'Log', 'System', 'Native', 'Pattern', 'Matcher', 'Uri', 'Os', 'Runtime', 'Thread'}
 
 TOKEN = re.compile(r'''
@@ -427,6 +429,8 @@ def scan(java_root: pathlib.Path = JAVA, tables: dict[str, Matcher] | None = Non
     es_values = set(tables['es'].m.values()) if 'es' in tables else set()
     seen: dict[tuple[str, str, str], int] = {}
     for path in sorted(java_root.rglob('*.java')):
+        if path.name in NOT_SHOWN:
+            continue
         rel = (path.relative_to(ROOT) if path.is_relative_to(ROOT) else path.relative_to(java_root)).as_posix()
         src = path.read_text(encoding='utf-8', errors='replace')
         found: list[tuple[str, list[str], int]] = []
