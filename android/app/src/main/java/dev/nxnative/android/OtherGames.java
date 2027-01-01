@@ -101,7 +101,10 @@ final class OtherGames {
         if (Gc.present() && ext != null) {
             for (String f : dolphinFolders(read(new File(ext, "dolphin/Config/Dolphin.ini")))) walk(c, f, GC, GC_EXT, out, unread);
         }
-        if (WiiU.present() && ext != null) out.addAll(cemuTitles(read(new File(ext, "cemu/title_list_cache.xml"))));
+        if (WiiU.present() && ext != null) {
+            out.addAll(cemuTitles(read(new File(ext, "cemu/title_list_cache.xml"))));
+            WiiULog.tidy(new File(ext, "cemu"));   // 3DECKER-NX: the log kept for a report goes with its game
+        }
         if (N3ds.present()) {
             @SuppressWarnings("deprecation") android.content.SharedPreferences az = c.getSharedPreferences("azahar_preferences", Context.MODE_MULTI_PROCESS);
             List<Game> listed = azaharList(az.getStringSet("Games", null));   // 3DECKER-NX: Azahar's own list, with its titles, once it was opened

@@ -6,6 +6,7 @@ import re
 import shutil
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -43,6 +44,9 @@ Driver Branch: fulano-branch
 [21:10:01.201] CPU-Mode: Multi-core recompiler (gameprofile)
 [21:10:01.300] ------- Run title -------
 '''
+
+
+def game(tid): return start(tid)[start(tid).index('[21:10:01.000]'):]   # its lines, in a log that began with another
 
 
 def start(tid=GAME): return START.format(id=tid, hi=tid[:8], lo=tid[8:])
@@ -131,10 +135,10 @@ r0 =46756c61 r1 =10203040 r2 =00000000 r3 =00000000 r4 =00000000 r5 =00000000 r6
 10203040 Ent 02000100 IP 02345678 LR 0234567c RUNNING   Aff 010 Pri 16 Name Fulano
 '''.replace('{id}', GAME)
 USEFUL = ('Vulkan-Info: Pipeline creation failed', 'Failed to create graphics pipeline. Error -13', 'Msg: failed to submit command buffer. Error -4', 'Error: signal 11:',
-          'Fault address 0x0000007512345678 host PC 0x0000007a11223344 LR (no address) SP', 'guest address 0x00005678', 'Host PC module libCemuAndroid.so +0x1a2b3c (_ZN9LatteCP12processEv)',
-          '0# in libCemuAndroid.so (handlerDumpingSignal(int, siginfo*, void*))', '1# 0x0000007a11223344 in libCemuAndroid.so', '2# in (another library)', '3# in libc.so (__start_thread)',
-          'RPXHash: 1a2b3c4d (Update: 1a2b3c4e)', 'IP 0x02345678 LR (no code) Thread 0x10203040', 'SP 10203050 ReturnAddr 0x02345670 (coreinit.OSWaitEvent+0x14)',
-          'SP 10203060 ReturnAddr 0x02345674\n', '10203040 Ent 0x02000100 IP 0x02345678 LR 0x0234567c RUNNING Aff 010 Pri 16')
+          'Fault address data, host PC code, LR other, SP data', 'guest address code', 'Host PC module libCemuAndroid.so +0x1a2b3c (_ZN9LatteCP12processEv)',
+          '0# in libCemuAndroid.so (handlerDumpingSignal(int, siginfo*, void*))', '1# in libCemuAndroid.so\n', '2# in (another library)', '3# in libc.so (__start_thread)',
+          'RPXHash: 1a2b3c4d (Update: 1a2b3c4e)', 'IP code, LR data, Thread data', 'Trace starting at SP data',
+          'SP data, ReturnAddr code (coreinit.OSWaitEvent+0x14)', 'SP data, ReturnAddr code\n', 'SP data, ReturnAddr data\n', 'Thread RUNNING Aff 010 Pri 16, Ent code, IP code, LR code')
 JAVA_CRASH = '''Unhandled exception from java code
 java.lang.IllegalStateException: cannot open /storage/emulated/0/Fulano/x
 \tat info.cemu.cemu.emulation.EmulationActivity.onCreate(EmulationActivity.kt:120)
@@ -200,7 +204,7 @@ class Log(unittest.TestCase):
         self.assertEqual(same.count('Skipping drawcalls'), 5)
 
     def test_only_this_game(self):
-        two = start(OTHER) + '[21:11:00.000] Unable to compile shader 00000000deadbeef\n' + start()[start().index('[21:10:01.000]'):] + CRASH
+        two = start(OTHER) + '[21:11:00.000] Unable to compile shader 00000000deadbeef\n' + game(GAME) + CRASH
         out = self.clean(two)
         self.assertNotIn('deadbeef', out); self.assertNotIn(OTHER[8:], out)
         cemu, cache = self.tmp / 'f/cemu', self.tmp / 'cache'
@@ -215,15 +219,101 @@ class Log(unittest.TestCase):
         self.assertEqual(self.java('report', cemu, cache, '/g/unknown.wua', 48000), 'none')
         # Cemu starts again: the crash's log is kept, the menus' alone does not take its place
         self.assertEqual(self.java('keep', cemu), 'true')
+        self.nothing_private((cemu / 'log-last-game.txt').read_text(encoding='utf-8'))   # never the log itself
         log.write_text('[21:20:00.000] ------- Init Cemu 0.5 -------\n', encoding='utf-8')
+        self.assertEqual(self.java('report', cemu, cache, '-', 48000), 'none')   # the pause menu: the log now, never the last game's
         self.assertEqual(self.java('keep', cemu), 'false')
         self.assertIn('Error: signal 11:', self.java('report', cemu, cache, '/g/A & B.wua', 48000))
         log.write_text(start(OTHER), encoding='utf-8')
         self.assertIn(OTHER[8:], self.java('report', cemu, cache, '-', 48000))   # the pause menu: the game that runs
         self.assertEqual(self.java('keep', cemu), 'true')
         self.assertEqual(self.java('report', cemu, cache, '/g/A & B.wua', 48000), 'none')   # the last one only
-        self.assertEqual(sorted(p.name for p in cemu.iterdir()), ['log-last-game.txt', 'title_list_cache.xml'])
+        self.assertEqual(sorted(p.name for p in cemu.iterdir()), ['log-last-game.txt', 'log.txt', 'title_list_cache.xml'])
         self.assertEqual(self.java('switch', cemu / 'log-last-game.txt'), 'null')   # the Switch log's rules never see it
+
+    def cemu(self, name, log, titles=(GAME, OTHER)):
+        c = self.tmp / name / 'cemu'
+        self.put(f'{name}/cemu/title_list_cache.xml', '<title_list>' + ''.join(f'<title titleId="{t}" version="0"><path>/g/{t}.wua</path></title>' for t in titles) + '</title_list>')
+        if log is not None: self.put(f'{name}/cemu/log.txt', log)
+        (self.tmp / 'cache').mkdir(exist_ok=True)
+        return c
+
+    def report(self, cemu, tid=None, most=48000): return self.java('report', cemu, self.tmp / 'cache', '-' if tid is None else f'/g/{tid}.wua', most)
+
+    def test_a_long_log_of_two_games(self):
+        noise = ''.join(f'[21:11:{i % 60:02d}.000] Unable to compile shader {i:016x}\n' for i in range(45000))
+        self.assertGreater(len(noise), 2_400_000)
+        c = self.cemu('long', start() + noise + game(OTHER) + noise + CRASH.replace(GAME, OTHER))
+        self.assertEqual(self.report(c, GAME), 'none')   # the crash is the other game's
+        for who in (OTHER, None):
+            out = self.report(c, who)
+            self.assertIn('Error: signal 11:', out); self.assertIn(f'TitleId: {OTHER[:8]}-{OTHER[8:]}', out); self.assertNotIn(GAME[8:], out); self.assertIn('Init Cemu 0.5', out)
+        self.assertEqual(self.java('keep', c), 'true')
+        self.assertTrue((c / 'log-last-game.txt').read_text(encoding='utf-8').startswith(OTHER + ' -\n'))
+
+    def test_no_log_when_the_game_is_not_certain(self):
+        loaded = '[21:11:00.000] ------- Loaded title -------\n'
+        for name, log in (('no id at all', start() + loaded), ('another id', start() + CRASH.replace(GAME, OTHER)),
+                          ('an id cut by the other process', start() + loaded + f'[21:11:00.001] TitleId: {OTHER[:8]}-10[21:11:00.002] RAM: 1MB\n'),
+                          ('a mount cut', start() + '[21:11:00.000] Mounting title 00050000[21:11:00.002] RAM: 1MB\n' + CRASH),
+                          ('mounted one, loaded another', start() + game(OTHER).replace(f'{OTHER[:8]}-{OTHER[8:]}', f'{GAME[:8]}-{GAME[8:]}'))):
+            with self.subTest(name):
+                c = self.cemu('unsure', log)
+                for who in (GAME, OTHER, None): self.assertEqual(self.report(c, who), 'none')
+                self.assertEqual(self.java('keep', c), 'false')
+                self.assertFalse((c / 'log-last-game.txt').exists())
+        # a newer log of a game that is not certain: the one kept is not offered in its place
+        c = self.cemu('unsure2', start() + CRASH); self.java('keep', c)
+        self.cemu('unsure2', start() + loaded)
+        self.assertEqual(self.report(c, GAME), 'none')
+        # a file with more than one game in it
+        c = self.cemu('pack', start() + CRASH)
+        for ids, offered in ((('0005000e10111111', GAME, '0005000c10111111'), True), ((GAME, OTHER), False)):
+            self.put('pack/cemu/title_list_cache.xml', '<title_list>' + ''.join(f'<title titleId="{t}" version="0"><path>/g/{GAME}.wua</path></title>' for t in ids) + '</title_list>')
+            self.assertEqual(self.report(c, GAME) != 'none', offered)
+
+    def test_no_address_goes(self):
+        for a in ('4a75616e', '4A75616E'.lower(), '004a7561', '0a4a7561', '4d617269'):   # "Juan", "Maria" and parts of them
+            wide = a + a
+            crash = '''Error: signal 11:
+Fault address 0x{w} host PC 0x{w} LR 0x{w} SP 0x{w}
+Fault address 0x00000000{a} host PC 0x0000007a00000000 LR 0x0000{a}0000 SP 0xb400{a}0000
+Fault is in PPC address space: guest address 0x{a}
+ 0# 0x{w}
+ 1# 0x{w} in /data/app/x/libCemuAndroid.so
+IP 0x{a} LR 0x{a} Thread 0x{a}
+[21:12:03.800] Trace starting at SP {a} r1 = {a}
+[21:12:03.800] Trace starting at SP/r1 {a}
+[21:12:03.801] SP {a} ReturnAddr {a}
+[21:12:03.801] SP {a} ReturnAddr {a}   (coreinit.OSWaitEvent+0x{a})
+{a} Ent {a} IP {a} LR {a} RUNNING   Aff 010 Pri 16 Name x
+[21:12:03.900] Invalid itHeaderType 0x{a}
+[21:12:03.900] Recompiler was unable to link segment [0x{a}-0x{a}] to 0x{a}
+[21:12:03.900] Texture readback is not supported for textures with modified resolution. Texture: {a} 64x64
+[21:12:03.900] Failed to allocate memory for recompiler (0x{a})
+[21:12:03.900] The title terminated the process by calling coreinit.exit(1249206638)
+'''.replace('{a}', a).replace('{w}', wide)
+            out = self.clean(start() + crash)
+            self.assertIn('Error: signal 11:', out)
+            self.assertNotIn(a, out.lower()); self.assertNotIn('1249206638', out)
+            crashed = out[out.index('Error: signal'):]
+            self.assertNotRegex(crashed, r'\b[0-9a-f]{5,}\b')
+        kinds = self.java('lines', self.put('k.txt', '\n'.join(f'Fault is in PPC address space: guest address 0x{x}' for x in ('00000010', '02345678', '10203040', 'f4000000', '60000000')))).split('\n')
+        self.assertEqual([k.rsplit(' ', 1)[1] for k in kinds if k], ['null', 'code', 'data', 'data', 'other'])
+        self.assertIn('exit(-1)', self.clean(start() + 'The title terminated the process by calling coreinit.exit(-1)\n'))
+
+    def test_what_is_kept_goes_with_its_game(self):
+        last = self.tmp / 'gone/cemu/log-last-game.txt'
+        def keep(save):
+            c = self.cemu('gone', start() + CRASH)
+            shutil.rmtree(c / 'mlc01', ignore_errors=True)
+            if save: self.put(f'gone/cemu/mlc01/usr/save/{GAME[:8]}/{GAME[8:]}/user/x', 'x')
+            self.assertEqual(self.java('keep', c), 'true'); self.java('tidy', c); self.assertTrue(last.exists())
+            return c
+        c = keep(False); self.cemu('gone', None, (OTHER,)); self.java('tidy', c); self.assertFalse(last.exists())   # not on Cemu's list
+        c = keep(True); shutil.rmtree(c / f'mlc01/usr/save/{GAME[:8]}/{GAME[8:]}'); self.java('tidy', c); self.assertFalse(last.exists())   # its saves deleted
+        c = keep(True); self.java('tidy', c)
+        self.assertEqual((c / f'mlc01/usr/save/{GAME[:8]}/{GAME[8:]}/user/x').read_text(), 'x')   # it touches no save
 
     @unittest.skipUnless(os.environ.get('NX_CEMU_SRC'), 'NX_CEMU_SRC: Cemu\'s source')
     def test_every_message_of_cemu(self):
@@ -240,8 +330,9 @@ class Log(unittest.TestCase):
             for src, out in zip(msgs, self.java('lines', self.put('m.txt', text)).splitlines()):
                 self.assertNotIn('Fulano', out, src)
         # and each kind in the list is one that Cemu still writes
-        forms = {re.sub(r'\{[^{}]*\}|%[-0-9.]*(?:ll)?[a-z]', '#', x).replace('0x#', '#').strip() for x in msgs}
+        forms = {re.sub(r'\{[^{}]*\}|%[-0-9.]*(?:ll)?[a-z]', '#', x).replace('0x#', '#').strip() for x in msgs}   # @: a number that is left out
         listed = re.findall(r'"((?:[^"\\]|\\.)*)"', re.search(r'String\[\] LINES = \{(.*?)\n    \};', re.sub(r'(?m)^\s*//.*$', '', (NX / 'WiiULog.java').read_text(encoding='utf-8')), re.S).group(1))
+        listed = [x.replace('@', '#') for x in listed]
         self.assertGreater(len(listed), 150)
         loose = {re.sub(r'\b(true|false|supported|unsupported|not supported)$', '#', x) for x in forms} | forms
         gone = [x for x in listed if x not in forms and re.sub(r'\b(?:true|false|supported|unsupported|not supported)$', '#', x) not in loose and not (x.startswith('Msg: ') and x[5:] in forms)]
@@ -270,9 +361,27 @@ class Wiring(unittest.TestCase):
         k = self.read('WiiU.java').split('static void keepLog(')[1]
         self.assertIn('!p.equals(pkg + ":wiiu") && !p.equals(pkg + ":wiiu_emu")', k)
 
+    def test_backups_leave_the_logs_out_and_nothing_else_of_cemu(self):
+        res = APP / 'main/res/xml'
+        parts = [ET.parse(res / 'backup_rules.xml').getroot(), *ET.parse(res / 'data_extraction_rules.xml').getroot()]
+        self.assertEqual([p.tag for p in parts], ['full-backup-content', 'cloud-backup', 'device-transfer'])
+        for p in parts:
+            self.assertEqual({x.tag for x in p}, {'exclude'})   # one include would leave everything else out
+            out = [x.get('path').rstrip('/') for x in p if x.get('domain') == 'external']
+            self.assertEqual(sorted(x for x in out if x.split('/')[0] == 'cemu'), ['cemu/keys.txt', 'cemu/log-last-game.txt', 'cemu/log.txt'])
+            def kept(f): return not any(f == x or f.startswith(x + '/') for x in out)
+            for f in ('cemu/log.txt', 'cemu/log-last-game.txt', 'cemu/keys.txt'): self.assertFalse(kept(f), (p.tag, f))
+            for f in (f'cemu/mlc01/usr/save/{GAME[:8]}/{GAME[8:]}/user/80000001/save.dat', 'cemu/mlc01/usr/save/system/act/80000001/account.dat', 'cemu/mlc01/usr/title/x', 'cemu/settings.xml',
+                      'cemu/title_list_cache.xml', 'cemu/controllerProfiles/controller0.xml', 'cemu/shaderCache/transferable/x.bin', 'cemu/graphicPacks/x', 'cemu/gameProfiles/x.ini'):
+                self.assertTrue(kept(f), (p.tag, f))
+        java = self.read('WiiULog.java')
+        self.assertIn('LOG = "log.txt", LAST = "log-last-game.txt"', java)
+        self.assertIn('WiiULog.tidy(new File(ext, "cemu"));', self.read('OtherGames.java'))
+
     def test_the_privacy_text_says_it(self):
         es, en = (REPO / 'PRIVACY.md').read_text(encoding='utf-8').split('\n## English\n')
         self.assertIn('registro de Cemu', es); self.assertIn("Cemu's log", en)
+        self.assertIn('copias de seguridad de Android', es); self.assertIn("Android's backups", en)
         self.assertIn("Cemu's log", (REPO / 'README.md').read_text(encoding='utf-8'))
 
 
