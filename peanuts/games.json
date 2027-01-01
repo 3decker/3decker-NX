@@ -6576,9 +6576,14 @@
           "version": "v983040",
           "number": 983040,
           "display": "1.15"
+        },
+        {
+          "version": "v917504",
+          "number": 917504,
+          "display": "1.14"
         }
       ],
-      "readme_update": "1.15",
+      "readme_update": "1.14, 1.15",
       "package": "v983040",
       "companion": false,
       "since": null,
