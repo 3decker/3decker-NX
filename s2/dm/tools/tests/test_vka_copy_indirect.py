@@ -300,7 +300,7 @@ int main(void) {
 #include <vulkan/vulkan_core.h>
 #include "nvn_obj.h"
 typedef struct { unsigned bpb, bw, bh; } vka_fmt;
-typedef struct { VkImage img; nvn_texdesc d; vka_fmt f; unsigned aspect, depth, layers, samples, block_wrote, block_writer, half; } vka_img;
+typedef struct { VkImage img; nvn_texdesc d; vka_fmt f; unsigned aspect, depth, layers, samples, block_wrote, block_writer, half, trimmed, base; } vka_img;
 typedef struct { uint8_t *ptr; VkBuffer buf; VkDeviceSize off; } vka_span;
 #undef vka_buffer_range   // (outside a virtual pool copy_bt looks the whole range up, as before)
 #define vka_buffer_range(a, n, use, soft, b, o, p, whole) (vka_addr(a, n, b, o, p) ? (n) : 0)
@@ -347,6 +347,9 @@ static struct { typeof(regions) *regions; typeof(move) *move; } vk = {regions, m
 #define ds_move(...) (assert(0), 0)
 #define vka_tex_get(t,cb) (&image)
 #define vka_tex_own(...) ((void)0)
+#define vka_tex_direct_kind(t) 0   // DM_VK_COPY_DIRECT off
+#define vka_tex_copy_direct(...) 0
+enum { g_cb };
 #define vka_tex_soft_copy(...) ((void)0)
 #define vka_img_lv(...) 1
 #define copy_aspect(...) image.aspect
@@ -471,7 +474,8 @@ int main(void) {
 #define t2t_bits(...) (assert(0), 0)   // colour textures alone here: neither helper of the depth copies is reached
 #define depth_resolve(...) (assert(0), 0)
 typedef struct { VkFormat vk, view; unsigned kind, srgb, bpb, bw, bh; uint8_t rb; } vka_fmt;   // (rb: 60d194fa3)
-typedef struct { VkImage img; nvn_texdesc d; vka_fmt f; unsigned aspect, depth, layers, samples, block_wrote, block_writer; uint8_t half; } vka_img;
+typedef struct { VkImage img; nvn_texdesc d; vka_fmt f; unsigned aspect, depth, layers, samples, block_wrote, block_writer; uint8_t half; unsigned trimmed, base; uint64_t serial; } vka_img;
+#define VLOG(...) ((void)0)
 typedef int vka_imem;
 static vka_img images[2];
 static tex_t src_tex, dst_tex;
@@ -567,6 +571,9 @@ static uint64_t vka_rp_fence(void) { return fence; }
 #define vka_barrier(cb) (++barriers)
 #define vka_tex_get(t, cb) (&images[(t) == &dst_tex])
 #define vka_tex_own(...) ((void)0)
+#define vka_tex_direct_kind(t) 0   // DM_VK_COPY_DIRECT off
+#define vka_tex_copy_direct(...) 0
+enum { g_cb };
 #define vka_tex_soft_copy(...) ((void)0)
 #define vka_img_lv(...) 1
 #define level_size(im,lv,w,h) (*(w)=(im)->d.width >> (lv), *(h)=(im)->d.height >> (lv))
