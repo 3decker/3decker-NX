@@ -149,31 +149,14 @@ public final class UpdateSavesUi {
                 running = false;
                 if (missed.isEmpty() && (r.outcome == UpdateSaves.Outcome.DONE || r.outcome == UpdateSaves.Outcome.EMPTY)) doneFor = version;   // else the player says it (notAll)
                 if (SaveUi.closed(a, d)) { if (gone != null) gone.run(); return; }
-                if (!missed.isEmpty() && (r.outcome == UpdateSaves.Outcome.DONE || r.outcome == UpdateSaves.Outcome.EMPTY)) {   // never an update without a copy of them that does not say so
-                    notAll(a, version, FAILED, "Out of reach:\n" + String.join("\n", missed) + (r.zip == null ? "" : "\n\nThe other saves are in " + r.zip), install);
-                    return;
-                }
-                if (r.outcome == UpdateSaves.Outcome.DONE && !r.left.isEmpty()) {   // the others are in the .zip: what is not is said by its name
-                    List<String> big = new ArrayList<>(), room = new ArrayList<>();
-                    for (UpdateSaves.Left x : r.left) (x.room ? room : big).add(label(x.console) + (x.states ? ", " + dev.peanuts.ui.Lang.any(a, "Save states") : "") + ": " + UpdateSaves.size(x.bytes));
-                    notAll(a, version, big.isEmpty() ? FAILED : dev.peanuts.ui.Lang.any(a, TOO_BIG).replace("{}", String.join(", ", big)),
-                            (room.isEmpty() ? "" : "No room on the phone for:\n" + String.join("\n", room) + "\n\n") + "The other saves are in " + r.zip, install);
-                    return;
-                }
+                if (!missed.isEmpty() || !r.left.isEmpty() || r.outcome == UpdateSaves.Outcome.FAILED) { notAll(a, version, r, missed, install); return; }   // never an update without a copy of them that does not say so
                 switch (r.outcome) {
                     case DONE:
                         dev.peanuts.ui.Toasts.makeText(a, dev.peanuts.ui.Lang.any(a, "Saves backed up: {}").replace("{}", r.zip.getName() + ", " + UpdateSaves.size(r.zip.length())), Toast.LENGTH_LONG).show();
                         install.run();
                         break;
-                    case EMPTY:
+                    default:   // no saves yet
                         install.run();
-                        break;
-                    case TOO_BIG:
-                        notAll(a, version, dev.peanuts.ui.Lang.any(a, TOO_BIG).replace("{}", UpdateSaves.size(r.bytes)),
-                                missed.isEmpty() ? null : "Out of reach:\n" + String.join("\n", missed), install);
-                        break;
-                    default:
-                        notAll(a, version, FAILED, r.detail, install);
                         break;
                 }
             });
@@ -183,13 +166,31 @@ public final class UpdateSavesUi {
     /** A console by the name of its folder in the .zip */
     private static String label(String k) { return "dolphin".equals(k) ? "GameCube / Wii" : "cemu".equals(k) ? "Wii U" : AllGamesActivity.consoleLabel(k); }
 
-    private static final String TOO_BIG = "Saves not backed up: {} is more than 2 GB. Export them in Settings, Library, Saves of every game.";
     private static final String FAILED = "The copy of your saves could not be written. Your saves were only read, never changed.";
 
     /** The update waits for the player: what was not copied, Install anyway or Cancel */
-    private static void notAll(Activity a, String version, String what, String detail, Runnable install) {
+    private static void notAll(Activity a, String version, UpdateSaves.Result r, List<String> missed, Runnable install) {
         doneFor = null;
-        Ui.explain(a, "Saves not backed up", what, detail)
+        List<String> big = new ArrayList<>(), room = new ArrayList<>(), all = new ArrayList<>(), more = new ArrayList<>();
+        boolean sw = false;
+        for (UpdateSaves.Left x : r.left) {
+            String s = label(x.console) + (x.states ? ", " + dev.peanuts.ui.Lang.any(a, "Save states") : "") + ": " + UpdateSaves.size(x.bytes);
+            all.add(s);
+            (x.room ? room : big).add(s);
+            sw |= x.console.equals("switch");
+        }
+        String what = dev.peanuts.ui.Lang.any(a, FAILED);
+        if (!all.isEmpty()) {
+            what = dev.peanuts.ui.Lang.format(a, "These saves are not in the copy: {}. They were only read, never changed.", String.join("; ", all));
+            if (sw) what += " " + dev.peanuts.ui.Lang.any(a, "Export the Switch ones in Settings, Library, Saves of every game.");   // SaveBulk.export: Switch 1's only
+            if (!missed.isEmpty()) what += " " + dev.peanuts.ui.Lang.any(a, "Others were out of reach: see Details.");
+        }
+        if (!big.isEmpty()) more.add(dev.peanuts.ui.Lang.format(a, "More than 2 GB:\n{}", String.join("\n", big)));
+        if (!room.isEmpty()) more.add(dev.peanuts.ui.Lang.format(a, "No room on the phone for:\n{}", String.join("\n", room)));
+        if (!missed.isEmpty()) more.add(dev.peanuts.ui.Lang.format(a, "Out of reach:\n{}", String.join("\n", missed)));
+        if (r.zip != null) more.add(dev.peanuts.ui.Lang.format(a, "The other saves are in {}", r.zip.getPath()));
+        if (r.detail != null) more.add(r.detail);
+        Ui.explain(a, "Saves not backed up", what, String.join("\n\n", more))
                 .setPositiveButton("Install anyway", (x, w) -> { doneFor = version; install.run(); })
                 .setNegativeButton("Cancel", null).setCancelable(false).show();
     }

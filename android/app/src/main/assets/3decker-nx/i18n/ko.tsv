@@ -3980,7 +3980,12 @@ Interrupted at {}	{}에서 중단됨
 Copying your saves before the update	업데이트 전에 세이브 복사 중
 Backing up saves	세이브 백업 중
 Saves backed up: {}	세이브를 백업했어요: {}
-Saves not backed up: {} is more than 2 GB. Export them in Settings, Library, Saves of every game.	세이브를 백업하지 않았어요: {}이(가) 2 GB를 넘어요. 설정, 라이브러리, '모든 게임의 세이브'에서 내보내세요.
+These saves are not in the copy: {}. They were only read, never changed.	이 세이브는 사본에 없어요: {}. 읽기만 했고 바뀌지 않았어요.
+Export the Switch ones in Settings, Library, Saves of every game.	Switch 세이브는 설정, 라이브러리, '모든 게임의 세이브'에서 내보내세요.
+Others were out of reach: see Details.	접근할 수 없는 세이브도 있어요. 자세한 내용을 보세요.
+More than 2 GB:\n{}	2 GB 초과:\n{}
+No room on the phone for:\n{}	휴대폰에 공간이 부족함:\n{}
+The other saves are in {}	다른 세이브는 {}에 있어요
 Saves not backed up	세이브를 백업하지 않았어요
 The copy of your saves could not be written. Your saves were only read, never changed.	세이브 사본을 쓸 수 없었어요. 세이브는 읽기만 했고 바뀌지 않았어요.
 Install anyway	그래도 설치
@@ -7217,7 +7222,6 @@ Lets the graphics chip read for itself how much of an effect to draw, once that 
 Sideways Joy-Con	가로로 잡은 Joy-Con
 Turns the buttons, the stick and motion the way the game expects from a Joy-Con held sideways, with L and R as SL and SR. Untested. Restart the game to apply.	버튼, 스틱, 모션을 게임이 가로로 잡은 Joy-Con에서 기대하는 방향으로 돌리고, L과 R을 SL과 SR로 씁니다. 테스트하지 않았습니다. 적용하려면 게임을 다시 시작하세요.
 Out of reach:\n{}	접근할 수 없음:\n{}
-Out of reach:\n{}\n\nThe other saves are in {}	접근할 수 없음:\n{}\n\n다른 저장 데이터는 {}에 있습니다
 Two graphics devices	그래픽 장치 두 개
 Keeps the two graphics devices this game makes apart, so that closing one does not stop the other. Untested. Restart the game to apply.	이 게임이 만드는 그래픽 장치 두 개를 따로 관리하여 하나를 닫아도 다른 하나가 멈추지 않게 합니다. 테스트되지 않았습니다. 적용하려면 게임을 다시 시작하세요.
 # 3DECKER-NX: the readiness check's details and notice, the saves folder's summaries, the storage list before it removes

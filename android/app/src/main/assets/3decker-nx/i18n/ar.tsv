@@ -3980,7 +3980,12 @@ Interrupted at {}	قوطع عند {}
 Copying your saves before the update	جارٍ نسخ بيانات حفظك قبل التحديث
 Backing up saves	جارٍ النسخ الاحتياطي للحفظ
 Saves backed up: {}	تم نسخ الحفظ احتياطيًا: {}
-Saves not backed up: {} is more than 2 GB. Export them in Settings, Library, Saves of every game.	لم يُنسخ الحفظ احتياطيًا: {} أكبر من 2 GB. صدّره من الإعدادات، المكتبة، حفظ كل الألعاب.
+These saves are not in the copy: {}. They were only read, never changed.	هذه الحفظات ليست في النسخة: {}. قُرئت فقط ولم تتغير.
+Export the Switch ones in Settings, Library, Saves of every game.	صدّر حفظات Switch من الإعدادات، المكتبة، حفظ كل الألعاب.
+Others were out of reach: see Details.	تعذر الوصول إلى حفظات أخرى: انظر التفاصيل.
+More than 2 GB:\n{}	أكبر من 2 GB:\n{}
+No room on the phone for:\n{}	لا مساحة في الهاتف لـ:\n{}
+The other saves are in {}	الحفظات الأخرى في {}
 Saves not backed up	لم يُنسخ الحفظ احتياطيًا
 The copy of your saves could not be written. Your saves were only read, never changed.	تعذرت كتابة نسخة حفظك. قُرئ الحفظ فقط ولم يتغير.
 Install anyway	تثبيت على أي حال
@@ -7214,7 +7219,6 @@ Lets the graphics chip read for itself how much of an effect to draw, once that 
 Sideways Joy-Con	Joy-Con بالعرض
 Turns the buttons, the stick and motion the way the game expects from a Joy-Con held sideways, with L and R as SL and SR. Untested. Restart the game to apply.	يدير الأزرار والعصا والحركة كما تتوقعها اللعبة من Joy-Con ممسوك بالعرض، مع L و R بدل SL و SR. لم يُختبر. أعد تشغيل اللعبة لتطبيقه.
 Out of reach:\n{}	تعذر الوصول إلى:\n{}
-Out of reach:\n{}\n\nThe other saves are in {}	تعذر الوصول إلى:\n{}\n\nالحفظات الأخرى في {}
 Two graphics devices	جهازا رسومات
 Keeps the two graphics devices this game makes apart, so that closing one does not stop the other. Untested. Restart the game to apply.	يُبقي جهازي الرسومات اللذين تنشئهما هذه اللعبة منفصلين، حتى لا يوقف إغلاق أحدهما الآخر. غير مختبر. أعد تشغيل اللعبة للتطبيق.
 # 3DECKER-NX: the readiness check's details and notice, the saves folder's summaries, the storage list before it removes

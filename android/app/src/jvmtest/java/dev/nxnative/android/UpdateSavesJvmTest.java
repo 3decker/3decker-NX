@@ -159,6 +159,18 @@ public final class UpdateSavesJvmTest {
         check(UpdateSaves.room(50 * mb, 435 * mb) == 0, "full");
         r = UpdateSaves.run(all, dir, "1.5.8", "20261223-101504", 100, UpdateSaves.room(450 * mb, 435 * mb), null);
         check(r.outcome == UpdateSaves.Outcome.DONE && r.left.isEmpty(), "a few saves with under 1 GB free are copied");
+
+        // the last copy of saves that later ones leave out stays, until a copy has them again; and a copy cut off goes before the room is measured, also when nothing fits
+        File keep = new File(t, "keep");
+        r = UpdateSaves.run(all, keep, "2.1.7", "20270101-100000", 100, Long.MAX_VALUE, null);
+        File whole = r.zip;
+        for (int i = 1; i < 6; i++) r = UpdateSaves.run(all, keep, "2.1." + (7 + i), "2027010" + (1 + i) + "-100000", 9, Long.MAX_VALUE, null);
+        check(whole.isFile() && UpdateSaves.list(keep).size() == 4, "the only copy of the saves left out stays: " + UpdateSaves.list(keep));
+        r = UpdateSaves.run(all, keep, "2.1.13", "20270108-100000", 100, Long.MAX_VALUE, null);
+        check(!whole.isFile() && UpdateSaves.list(keep).size() == 3, "and goes once a copy has them again: " + UpdateSaves.list(keep));
+        write(new File(keep, "saves-2.1.13-20270109-100000.zip.part"), "cut off");
+        UpdateSaves.update(all, keep, "2.1.14", "20270110-100000", 1, 0, null);
+        check(!new File(keep, "saves-2.1.13-20270109-100000.zip.part").exists(), "a cut copy goes though nothing is written");
         System.out.println("ok");
     }
 }
