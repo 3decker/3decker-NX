@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Un juego de Switch o de Switch 2 que termina de prepararse con la app cerrada aparece en «Todas las consolas» en cuanto abres la app. Antes podía faltar hasta que pasabas por Inicio. Si lo quitas de la lista, no vuelve solo. No lo hemos probado en un teléfono.
+pt	Um jogo de Switch ou de Switch 2 que termina de ser preparado com o app fechado aparece em “Todos os consoles” assim que você abre o app. Antes podia faltar até você passar pelo Início. Se você o tirar da lista, ele não volta sozinho. Ainda não testamos em um celular.
+en	A Switch or Switch 2 game that finishes preparing while the app is closed shows in All consoles as soon as you open the app. It could be missing until you went to Home. If you remove it from the list, it does not come back by itself. Not tested on a phone yet.
+source	test_android_finished_jobs.py
