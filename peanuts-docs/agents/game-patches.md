@@ -117,6 +117,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | `build` → `sdk` | rows the rules would add the alignment cuts to (2d369d99, 12f16103, 311deab1) | address space | blocked: the games that reach them (Pokémon Brilliant Diamond, Monster Hunter Rise, 13 Sentinels: Aegis Rim; Brain Memory Training Academy; Ace Attorney Investigations Collection) have no Mac build: run one per build with the alignment cuts | checked: the rules resolved on each build's sdk, 2026-10-29 and 2026-10-30 | 55 | [sdk_patches.tsv](../../dm/tools/sdk_patches.tsv) | the rules give these builds the same node area cut and the three alignment cuts more; each row keeps the alignment out |
 | `build` → `sdk` | VammManager node area and alignment, SDK 4.4.0 (9de92bad) | address space | blocked: one game ships it | judgement | 6 | [sdk_patches.tsv](../../dm/tools/sdk_patches.tsv) | an older implementation no rule covers (its large regions aligned to 32 MB, not the rules' 2 MB); a rule once a second game ships it |
 | `build` → `sdk` | rows of builds not on the game drive (9c73fb73, e01950c5) | address space | blocked: no copy on the drive to compare | judgement | 4 | [sdk_patches.tsv](../../dm/tools/sdk_patches.tsv) | likely what the rules give (each names one of their implementations) |
+| `build` → `game` | SDK 4.4.1's alignment assert turned into a return at load, for the two Outlast games | runtime | blocked: what makes the pointer misaligned is not known; with that fixed the row goes | judgement | 3 | [Outlast 2](../../dm/games/0100DE70085E8000/README.md); [Outlast: Bundle of Terror](../../dm/games/01008D4007A1E000/README.md); [The Room](../../dm/games/010079400BEE0000/README.md) | the trap at sdk+0x81d14 ends both games while they load their PhysX NROs, and the caller handles the null a return gives; at load and not in sdk_patches.tsv, whose rows are in the rewrite key, so nobody prepares again |
 | `build` → `engine` | the start-up command "t.MaxFPS 30" read as 60 | frame rate | blocked: the console-variable finder (ue_cvar.py) would need this build's registration pattern; one build on hand | checked: main 937209e79e2e0e5ddcaf0bb2505e90c8 (1.4.2): the literal and its one reference (main+0xf1d794) in the start-up function, found by disassembly | 2 | [DAEMON X MACHINA](../../dm/games/0100B6400CA56000/README.md); [DAEMON X MACHINA (Japanese and Asian release)](../../dm/games/0100CB8005B26000/README.md) | an Unreal Engine 4 game that runs a console command string at start-up can be found by its literal in any build; the value is this game's choice |
 | `build` → `game` | Game Freak's frame time of present interval 2 at a fixed address (Pokémon Sword and Shield) | frame rate | blocked: one version of each game on hand | checked: Sword main a3b75bcd3311385a and Shield main a16802625e7826bf (1.3.2): the same offset in both | 2 | [Pokémon Shield](../../dm/games/01008DB008C2C000/README.md); [Pokémon Sword](../../dm/games/0100ABF008968000/README.md) | the game's own table of frame times by present interval (16666667, 33333334, 50000000 ... ns as 64-bit words), which a search for those values could find in any build |
 | `game` → `engine` | interned file paths: a path whose last owner has begun to free it is not taken again | race | blocked: Shield and Sword 1.0.0 are not checked, and nobody has run it on a phone | checked: Sword 1.3.2 on a Mac, by its author | 2 | [Pokémon Shield](../../dm/games/01008DB008C2C000/README.md); [Pokémon Sword](../../dm/games/0100ABF008968000/README.md) | the file loader can take a path whose last owner is already freeing it, and then reads freed memory or the wrong folder |
@@ -243,8 +244,8 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | [OCTOPATH TRAVELER](#octopath-traveler) | 2 | 0 | 4 | 0 | 0 | `build` → `game` |
 | [Ori and the Will of the Wisps](#ori-and-the-will-of-the-wisps) | 0 | 4 | 0 | 0 | 0 | `build` → unreviewed |
 | [Outer Wilds](#outer-wilds) | 0 | 0 | 0 | 0 | 8 | `build` → `engine` |
-| [Outlast 2](#outlast-2) | 12 | 3 | 0 | 0 | 1 | `build` → `game` ×4 |
-| [Outlast: Bundle of Terror](#outlast-bundle-of-terror) | 5 | 1 | 0 | 0 | 0 | `build` → `game` |
+| [Outlast 2](#outlast-2) | 12 | 3 | 0 | 0 | 3 | `build` → `game` ×5 |
+| [Outlast: Bundle of Terror](#outlast-bundle-of-terror) | 5 | 1 | 0 | 0 | 2 | `build` → `game` ×2 |
 | [Paper Mario: The Origami King](#paper-mario-the-origami-king) | 0 | 0 | 1 | 0 | 0 | `build` → `game` |
 | [Paper Mario: The Thousand-Year Door](#paper-mario-the-thousand-year-door) | 1 | 0 | 1 | 0 | 0 | `build` → `game` |
 | [Persona 5 Strikers](#persona-5-strikers) | 0 | 0 | 0 | 1 | 0 | `game` |
@@ -281,6 +282,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | [The Legend of Zelda: Echoes of Wisdom](#the-legend-of-zelda-echoes-of-wisdom) | 0 | 0 | 0 | 0 | 1 | `build` → `game` |
 | [The Legend of Zelda: Link's Awakening](#the-legend-of-zelda-links-awakening) | 1 | 0 | 0 | 0 | 1 | `build` → `game` ×2 |
 | [The Legend of Zelda: Tears of the Kingdom](#the-legend-of-zelda-tears-of-the-kingdom) | 0 | 0 | 9 | 0 | 0 | `build` → `game`, `game` |
+| [The Room](#the-room) | 0 | 0 | 0 | 0 | 2 | `build` → `game` |
 | [The Witcher 3: Wild Hunt — Complete Edition (01003D100E9C6000)](#the-witcher-3-wild-hunt--complete-edition-01003d100e9c6000) | 0 | 0 | 0 | 0 | 0 | `game` → `engine` |
 | [The Witcher 3: Wild Hunt — Complete Edition (0100A0800E9C4000)](#the-witcher-3-wild-hunt--complete-edition-0100a0800e9c4000) | 0 | 0 | 0 | 0 | 0 | `game` → `engine` |
 | [Ultra Kaiju Monster Rancher](#ultra-kaiju-monster-rancher) | 1 | 0 | 0 | 0 | 0 | `build` → `game` |
@@ -1775,6 +1777,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 - **`build` → `game`**, address space, gap, judgement: UE3's GMalloc setup cut and the host allocator in (hle_uemalloc.c). Outlast 2 inlines the allocator setup into GCreateMalloc and its UE3 vtable has no Binned3 name for the engine-wide discovery (ue_malloc.py)
 - **`build` → `game`**, frame rate, gap, checked: disassembled UGameEngine::GetMaxTickRate (main+0x6203fc), appUpdateTimeAndHandleMaxTickRate (+0xf683b4, the GetMaxTickRate virtual at vtable +0x278 and its sleep path), FEngineLoop::Tick (+0xf6aa50: the delta comes from real time and the 0.75/0.25 block only maintains GAverageMS/GAverageFPS), FSwitchNVNViewport::PresentBackBuffer (+0xf465a8) and FSwitchNVNRHI::EndDrawingViewport (+0xf46844), and the NVN CPP slot uses (nvn_slots_got.py on nvnLoadCPPProcs: the builder present-interval setter has no use sites, get/set are used only in those two present blocks) in 1.0.0 main f18acda7a11cb2875beda73d69d915a1. On-device check pending: 60 fps: UGameEngine::GetMaxTickRate returns 60 when the frame limit is on, and the present interval computed in PresentBackBuffer and EndDrawingViewport is 1. UE3's own limiter and the Switch RHI's present paths in this build: appUpdateTimeAndHandleMaxTickRate sleeps out 1/GetMaxTickRate, UGameEngine::GetMaxTickRate returns the MaxTickRate config float at +0x814 while GSystemSettings+0x468 enables limiting (else 0), and both present paths ask nvnWindowSetPresentInterval for 2 on the normal path (1 only on the fullscreen-movie branch); the tick delta is real elapsed time, so 60 keeps the game speed, with no fixed 1/30 step to halve. 60 fps is also the profile's present_interval display + fps_limit 60 in game.tsv
 - **`build` → `game`**, rendering, blocked: one build on hand; the divisions could be found by function fingerprint (ULocalPlayer::CalcSceneView's rect aspect fdiv feeding the two tanf projection arms), checked: disassembled in 1.0.0 main f18acda7a11cb2875beda73d69d915a1, read in place from the user .nup (the module's own dynsyms name ULocalPlayer::CalcSceneView at main+0x760b1c and the tanf calls at main+0x76110c/+0x761118/+0x7611ac/+0x7611bc): the view rect fractions (this+0xb0..0xbc times the GetSizeX/GetSizeY virtuals), the default arm (aspect fdiv at main+0x761100, sx/sy divisions at main+0x761110/+0x76111c, the 1.6 literal at 0x2cf42c4) and the constrained arm (PlayerCamera at [[this+0x70]+0x460], flag byte +0x26c bit 1, sx division at main+0x7611b4, custom aspect field +0x274 in s10, sy division at main+0x7611c0); AOLHero::UpdateFOV's own aspect compensation (Utils::GetAspectRatio through its narrower-than-16:9 branch) read and left ungated, as it does nothing wider than 16:9. On-device check pending: view aspect: the view follows a picture wider than 16:9 (Game settings > Aspect ratio / Screen shape). ULocalPlayer::CalcSceneView (main+0x760b1c) builds the projection matrix each frame in two arms: the default arm divides the view rect width/height at main+0x761100 and scales x by (1.6/aspect)/tan (divisions at main+0x761110/+0x76111c), the constrained arm (PlayerCamera flag at camera+0x26c bit 1) scales x by 1.0/tan at main+0x7611b4 and y by the custom aspect at camera+0x274; the gates adjust only the aspect division divisor and the sx dividend on a frame ratio, so fov and the clip planes keep their shipped form (Hor+, the vertical field kept)
+- **`build` → `game`**, runtime, blocked: what makes the pointer misaligned is not known; with that fixed the row goes, judgement: SDK 4.4.1's alignment assert turned into a return at load, for the two Outlast games. The trap at sdk+0x81d14 ends both games while they load their PhysX NROs, and the caller handles the null a return gives; at load and not in sdk_patches.tsv, whose rows are in the rewrite key, so nobody prepares again
 - **`build` → `game`**, rendering, blocked: one build on hand; the divisions could be found by function fingerprint (CalcSceneView's rect aspect fdiv feeding the two tanf projection arms), judgement: Outlast 2 view aspect callback in main 1.0.0. ULocalPlayer::CalcSceneView (main+0x760b1c) builds the projection matrix each frame: the default arm divides the view rect width/height at main+0x761100 (sx = (1.6/aspect)/tan, sy = 1.6/tan), the constrained arm (PlayerCamera flag at camera+0x26c bit 1) scales x by 1.0/tan at main+0x7611b4 and y by the custom aspect at camera+0x274; the gates adjust only the aspect divisor and the sx dividend on a frame ratio, so fov and the clip planes keep their shipped form (Hor+)
 
 - **1.0.0 `main`** `f18acda7…` ([patches.tsv:44](../../dm/games/0100DE70085E8000/patches.tsv#L44))
@@ -1794,12 +1797,16 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
   - gate 300 at `+0x761100`: view rect aspect division (fdiv s0,s0,s1, rect width/height); divisor s1 adjusted so the ratio becomes the picture shape
   - gate 8492 at `+0x7611b4`: constrained camera horizontal scale division (fdiv s12,s1,s0, 1.0/tan); dividend s1 scaled when the custom aspect in s10 is the frame shape
   - host [ol2_wide.c:26](../../dm/host/android/ol2_wide.c#L26): build check
+- **1.0.0 `sdk`** `9f834fc4…`
+  - host [sdk_word.h:13](../../dm/host/sdk_word.h#L13): k_sdk_word
+  - host [sdk_word.h:14](../../dm/host/sdk_word.h#L14): k_sdk_word
 
 ### Outlast: Bundle of Terror
 
 [Outlast: Bundle of Terror](../../dm/games/01008D4007A1E000/README.md), `01008D4007A1E000`, [patches.tsv](../../dm/games/01008D4007A1E000/patches.tsv).
 
 - **`build` → `game`**, address space, gap, judgement: UE3's GMalloc setup cut and the host allocator in (hle_uemalloc.c). Outlast inlines the allocator setup into one function and its UE3 vtable has no Binned3 name for the engine-wide discovery (ue_malloc.py)
+- **`build` → `game`**, runtime, blocked: what makes the pointer misaligned is not known; with that fixed the row goes, judgement: SDK 4.4.1's alignment assert turned into a return at load, for the two Outlast games. The trap at sdk+0x81d14 ends both games while they load their PhysX NROs, and the caller handles the null a return gives; at load and not in sdk_patches.tsv, whose rows are in the rewrite key, so nobody prepares again
 
 - **1.0.1 `main`** `c3d46bb3…` ([patches.tsv:14](../../dm/games/01008D4007A1E000/patches.tsv#L14))
   - cut `+0xb6f93c`: UE3 allocator: str x8, [x0] (guest vtable into the GMalloc object) → nop; the host installs its own at the gate
@@ -1808,6 +1815,9 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
   - cut `+0xb498fc`: null render object: ldr x4, [x8] → mov x4, xzr (workaround, open)
   - cut `+0xb49910`: null render object: br x4 → ret (workaround, open)
   - gate 21 at `+0xb6f948`: GMalloc setup: str x0, [x8] stores the 8-byte allocator object; x0 is the object (hle_uemalloc.c obj_made)
+- **1.0.1 `sdk`** `9f834fc4…`
+  - host [sdk_word.h:13](../../dm/host/sdk_word.h#L13): k_sdk_word
+  - host [sdk_word.h:14](../../dm/host/sdk_word.h#L14): k_sdk_word
 
 ### Paper Mario: The Origami King
 
@@ -2570,6 +2580,16 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
   - frame step `+0x3e5638`: scvtf moved into the stub at the load
   - frame step `+0xbe14a8`: swapchain argument 1 when on (FPSLocker)
   - render scale stub (the launcher offers DM_RENDER_SCALE)
+
+### The Room
+
+[The Room](../../dm/games/010079400BEE0000/README.md), `010079400BEE0000`.
+
+- **`build` → `game`**, runtime, blocked: what makes the pointer misaligned is not known; with that fixed the row goes, judgement: SDK 4.4.1's alignment assert turned into a return at load, for the two Outlast games. The trap at sdk+0x81d14 ends both games while they load their PhysX NROs, and the caller handles the null a return gives; at load and not in sdk_patches.tsv, whose rows are in the rewrite key, so nobody prepares again
+
+- **1.1 `sdk`** `9f834fc4…`
+  - host [sdk_word.h:13](../../dm/host/sdk_word.h#L13): k_sdk_word
+  - host [sdk_word.h:14](../../dm/host/sdk_word.h#L14): k_sdk_word
 
 ### The Witcher 3: Wild Hunt — Complete Edition (01003D100E9C6000)
 
