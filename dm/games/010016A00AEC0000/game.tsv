@@ -37,7 +37,7 @@ shader_note	Warriors Orochi 4 Ultimate shaders (provisional profile)
 fps_limit	60
 
 # 3DECKER-NX: the same engine as DYNASTY WARRIORS 8, where drivers compile the long form of a compare wrongly (vka_denormcmp.h); QuinaPort has it on for both (README.md)
-option	DM_VK_DENORM_CMP	Stiff characters fix	Writes one kind of comparison in a shorter form that gives the same result, so characters move instead of standing in one pose. Untested. Restart the game to apply.	restart
+option	DM_VK_DENORM_CMP	Stiff characters fix	Writes one kind of comparison in a shorter form that gives the same result, for characters that stay in one pose. Another project saw that help; untested here. Restart the game to apply.	restart
 
 # 3DECKER-NX: on for every phone: the result is the same for every value (README.md)
 recommend	any	option.DM_VK_DENORM_CMP=on

@@ -14,12 +14,12 @@ LIST = 'shaderPrograms.list'
 
 
 def members(ss, path, rel):
-    """The names of the archive's shaders; () for an archive of other files"""
+    """The names of the archive's shaders; () for an archive of other files, None (and a line) for one that cannot be read"""
     try:
         with zipfile.ZipFile(path) as z:
             names = {i.filename for i in z.infolist() if not i.is_dir()}
             listed = {n for n in z.read(LIST).decode('utf-8', 'replace').split('\0') if n.lower().endswith(EXTS)} if LIST in names else set()
-    except (zipfile.BadZipFile, OSError, ValueError) as e: ss.red(f'/{rel}: Octane zip: {e}')
+    except (zipfile.BadZipFile, OSError, ValueError) as e: print(f'[RED] /{rel}: the zip cannot be read ({e}); scanned as one file', flush=True); return None
     if gone := sorted(listed - names): ss.red(f'/{rel}: Octane zip: {len(gone)} shaders of {LIST} are not in it, {gone[0]} first')
     return tuple(sorted(n for n in names if n.lower().endswith(EXTS)))
 

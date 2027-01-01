@@ -19,6 +19,11 @@ OpDecorate %block Block
 OpMemberDecorate %block 0 Offset 0
 OpDecorate %ubo DescriptorSet 0
 OpDecorate %ubo Binding 0
+OpDecorate %sarr ArrayStride 16
+OpDecorate %sblock BufferBlock
+OpMemberDecorate %sblock 0 Offset 0
+OpDecorate %ssbo DescriptorSet 0
+OpDecorate %ssbo Binding 1
 %void = OpTypeVoid
 %fn = OpTypeFunction %void
 %bool = OpTypeBool
@@ -33,12 +38,16 @@ OpDecorate %ubo Binding 0
 %block = OpTypeStruct %arr
 %stype = OpTypeStruct %parr
 %pblock = OpTypePointer Uniform %block
+%sarr = OpTypeRuntimeArray %v4
+%sblock = OpTypeStruct %sarr
+%psblock = OpTypePointer Uniform %sblock
 %ptype = OpTypePointer Private %stype
 %pf = OpTypePointer Uniform %float
 %sf = OpTypePointer Private %float
 %pv4 = OpTypePointer Output %v4
 %pos = OpVariable %pv4 Output
 %ubo = OpVariable %pblock Uniform
+%ssbo = OpVariable %psblock Uniform
 %mem = OpVariable %ptype Private
 %zero = OpConstant %float 0
 %min = OpConstant %float 0x1p-126
@@ -78,6 +87,15 @@ OpDecorate %ubo Binding 0
 %l9 = OpFOrdLessThan %bool %a9 %min
 %s9 = OpSelect %float %l9 %zero %y2
 %r9 = OpFOrdLessThan %bool %zero %s9
+%t1 = OpAccessChain %pf %ssbo %c0 %c0 %c0
+%z1 = OpLoad %float %t1
+%a10 = OpExtInst %float %glsl FAbs %z1
+%l10 = OpFOrdLessThan %bool %a10 %min
+OpStore %t1 %one
+%t2 = OpAccessChain %pf %ssbo %c0 %c0 %c0
+%z2 = OpLoad %float %t2
+%s10 = OpSelect %float %l10 %zero %z2
+%r10 = OpFOrdLessThan %bool %zero %s10
 %o = OpSelect %float %r1 %one %zero
 %v = OpCompositeConstruct %v4 %o %o %o %o
 OpStore %pos %v
@@ -142,7 +160,7 @@ class DenormCmp(unittest.TestCase):
                 got.append((ops((t / 'f.spv').read_bytes()), ops((t / 'o.spv').read_bytes())))
         was, now = got[0]; self.assertEqual(got[0], got[1])
         changed = [(a, b) for a, b in zip(was, now) if a != b]
-        self.assertEqual(len(was), len(now)); self.assertEqual(len(changed), 2)   # r1 (one id) and r2 (two loads of one uniform word); r3 to r9 stay
+        self.assertEqual(len(was), len(now)); self.assertEqual(len(changed), 2)   # r1 (one id) and r2 (two loads of one uniform-block word); r3 to r10 stay, r10 a storage buffer's word written between its loads
         least = next(a[1] for o, a in was if o == 43 and a[2] == 0x00800000)
         select = {a[1]: a for o, a in was if o == 169}
         for (o, a), (p, b) in changed:

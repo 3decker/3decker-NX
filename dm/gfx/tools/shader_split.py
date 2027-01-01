@@ -1982,8 +1982,8 @@ def zip_jobs(files, parts=64):
         if len(files) >= 1000 and time.monotonic() - shown >= 0.5: print(f'progress: {i}/{len(files)}', flush=True); shown = time.monotonic()
         h = file_head(p)
         if h == ssr_octane_zip.MAGIC:   # 3DECKER-NX: Cars 3: Driven to Win: only the shader members; its other 4,575 archives hold models and textures
-            claimed.add(p)
-            if ns := ssr_octane_zip.members(_SS, p, r): octane.append((p, r, (ssr_octane_zip.JOB, ns)))
+            if (ns := ssr_octane_zip.members(_SS, p, r)) is not None: claimed.add(p)
+            if ns: octane.append((p, r, (ssr_octane_zip.JOB, ns)))
             continue
         if h not in (ZIP, VZIP): continue   # VZIP: Star Fox's data.zip
         try:

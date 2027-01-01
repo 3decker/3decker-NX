@@ -13,7 +13,7 @@ app_category	public.app-category.games
 							
 # ---- Versions ----							
 build	v0	1.0.0	main=26470d307ad8d14592c6bb6e7d69657b	subsdk0=ae40a23348fc9fc0126c3786a8d5f70e	subsdk1=669e4a7ee7f99b52048d897a4e36c7a4	subsdk2=4d9845cde87c951f244f59b19485bc3e	sdk=3b353895d8e688841c45c34b45169228
-# 3DECKER-NX: 1.0.2 from nxnative 6448b16 (seedds, MIT), its own profile of 0100744001588000; not in shader_versions: Prepare reads that dump whole (README.md)
+# 3DECKER-NX: 1.0.2 from nxnative 6448b16 (seedds, MIT), its own profile of 0100744001588000 (README.md)
 build	v131072	1.0.2	main=6e191829548c2a419edb2d280e76ebe6	subsdk0=b43e2fdcf4b3fad2eb10e3680981223f	subsdk1=1686ae4b62a9c6a3b6ee7a9187ee4932	subsdk2=51b3e7996b61c8c5b3a253e89c5ba195	sdk=972cc2555ec0d6a03473f8c0b03e2413
 package	v131072						
 shader_versions	v0						

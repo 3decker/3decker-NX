@@ -352,7 +352,7 @@ Finding, keying and translating shaders (`dm/gfx/tools/shader_split.py`, `dmsh_b
 
 - **Symptom:** the split of `01008D1001512000` / `0100744001588000` finds no shaders, in the targeted scan and in the full one.
 - **Cause:** `assets/shaders/shaders.zip` starts with `PK\xff\xff`, a count and `{u32 hash, u32 offset}` per member; an ordinary zip follows. `zip_jobs` took only `PK\x03\x04` and `VZIP`. Each `.vp`, `.fp` and `.cp` member is a `u64` control length (`0x7d1` in 1.0.0, `0x838` in 1.0.2), the control section and the code area, one stage each.
-- **Fix:** `dm/gfx/tools/ssr_octane_zip.py`, after nxnative (seedds, MIT). The game's other 4,575 archives of this kind are left out. A shader `shaderPrograms.list` names and the archive lacks, or one that does not fit, stops the split.
+- **Fix:** `dm/gfx/tools/ssr_octane_zip.py`, after nxnative (seedds, MIT). The game's other 4,575 archives of this kind are left out. An archive that cannot be read is scanned as one file, with a `[RED]` line, as any zip. A shader `shaderPrograms.list` names and the archive lacks, or one that does not fit, stops the split.
 - **Check:** `dm/tools/tests/test_split_octane_zip.py`, on archives made by the test. Not tried on the game's files here.
 
 ### Ubisoft Anvil's GPUCODEONLY files and version 28 .forge archives
