@@ -843,3 +843,4 @@ The log line on draws that start past instance 0 with an instance divisor (vka_d
 A game's thread that waits for the GPU gives its core up (dm/gfx/nvn/nvn_natwait.h, DM_NVN_NATIVE_WAIT, off by default): after seedds/nxnative fd7f2164 (seedds), MIT (notice above)
 A draw again over its own depth may get its pipeline at once (vka_psosync.h vkps_redraw of both engines, DM_VK_PSO_EQUAL, off by default): after droidplay-core 2fd8209e (enjoyerofslop), MIT (notice above)
 Hyrule Warriors: Age of Calamity's room for texture uploads (dm/games/01002B00111A2000/patches.py, dm/tools/tests/test_age_of_calamity_loads.py): from seedds/nxnative 678b7ebe (seedds, Rob Young), MIT (notice above)
+The table of registered textures without memory for its gaps (s2 gfx/vk_android/vka_treg.h, vka_tex.c, test_vka_texture_replay.py) after asterwake 428730d2 (Link-248), GPL-3.0

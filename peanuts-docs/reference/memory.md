@@ -558,6 +558,14 @@ The guest address space, heaps, pools, virtual address memory and the allocators
 - **Check:** `make -C dm/gfx/tex/tests run` (N: each band deswizzled from its own bytes only equals the whole level). On the phone, the `DM_VK_MEMLOG` lines: Mario Kart World 1.8.0's scratch peaked at 256 MiB and was 96-144 MiB when its run ended (1,488 MiB before). Donkey Kong Bananza ran unchanged: 30 fps, the same `[RED]` lines, the same PSS.
 - **Found on:** [Mario Kart World](../../dm/games/0400C3F00006E000/README.md) 1.8.0 at boot: 1,488 MiB of scratch in flight, next to 4,494 MiB of placed pools and 3,204 MiB of images (sparse images counted at their full size). The 16 GB phone stopped it 14 s in.
 
+### Texture IDs nobody registered hold memory (Switch 2, Android)
+
+- **Symptom:** the host's own memory rises by up to tens of MiB when a game makes a second texture pool, and the walks over the registered textures take longer from then on.
+- **Cause:** the table of registered textures (`vka_tex.c` `g_treg`, 160 bytes an ID) goes by texture ID. A high ID cleared it up to the next power of two (131,072 IDs: 20 MiB), and each walk read all of it, so the IDs between two pools were resident memory.
+- **Fix:** `vka_treg.h`: the address range for 1M IDs is reserved once and takes memory only where an ID is registered; the walks skip groups of 256 IDs never registered. IDs and order are the same. With no address range the table grows as before. After asterwake 428730d2.
+- **Check:** `test_vka_texture_replay.py` `test_rotating_direct_pools` (with and without the reservation; `mincore` shows that the gap has no memory). `event parts` counts the IDs really looked at. Not run on a phone; what a game saves is not measured.
+- **Found on:** synthetic cases; no game failure is claimed.
+
 ### Command buffers keep the memory of their largest recording (Android)
 
 - **Symptom:** (Android, Turnip) graphics memory rises by 1 to 2 MB a minute for hours while a game plays the same places again and again, though the replay's own pools, pipelines, scratch and descriptor sets all stay level. The growth is in the driver's own memory (`Gfx dev` in `dumpsys meminfo`), mostly in 512 kB blocks.

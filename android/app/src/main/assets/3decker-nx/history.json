@@ -5372,6 +5372,25 @@
    "area": "app"
   },
   {
+   "id": "2.1.4-tabla-texturas-sin-huecos-switch2",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En los juegos de Switch 2, la lista de texturas ya no gasta memoria en los huecos que el juego no usa. No hemos medido cuánta memoria ahorra. No lo hemos probado en un teléfono.",
+    "pt": "Nos jogos de Switch 2, a lista de texturas não gasta mais memória nos espaços que o jogo não usa. Não medimos quanta memória isso economiza. Ainda não testamos em um celular.",
+    "en": "In Switch 2 games, the list of textures no longer spends memory on gaps the game does not use. We have not measured how much memory it saves. Not tested on a phone yet."
+   },
+   "area": "consolas"
+  },
+  {
    "id": "2.1.4-switch-2-preparar-comprime-rapido",
    "version": "2.1.4",
    "date": "-",

@@ -45,7 +45,7 @@ def run_fixture(code, *sources, args=((),)):
 """ + code)
         exe = source.with_suffix("")
         hostcc.run(["cc", "-std=gnu11", "-Werror", "-fsanitize=address,undefined",
-                        "-DVKA_GROW_RED(w,n,s)=((void)0)", "-Ddie(...)=abort()", "-include", "vka_grow.h", "-I", DM / "gfx/vk_android", "-I", DM / "gfx/nvn", "-I", DM / "gfx/nvn/include",
+                        "-DVKA_GROW_RED(w,n,s)=((void)0)", "-Ddie(...)=abort()", "-include", "vka_replay/treg_map.h", "-include", "vka_treg.h", "-I", DM / "gfx/vk_android", "-I", DM / "gfx/nvn", "-I", DM / "gfx/nvn/include",
                         "-I", DM / "third_party/vulkan-headers/include", "-I", Path(__file__).resolve().parent,
                         source, *sources, "-o", exe], check=True)
         for argv in args:
@@ -5352,6 +5352,7 @@ int main(void) {
     def test_rotating_direct_pools(self):
         code = r"""
 #include <assert.h>
+#include <unistd.h>
 #include <pthread.h>
 #include <stdatomic.h>
 #include <stdlib.h>
@@ -5377,7 +5378,7 @@ static int g_nsreg, g_nsres;
 #define VLOG(...) ((void)0)
 #define VRED_ONCE(...) ((void)0)
 """
-        code += section("typedef struct { tex_t t; view_t v; uint8_t has_v, img;", "static void mark_video_entries")
+        code += section("typedef struct { tex_t t; view_t v; uint8_t has_v, img;", "// The image made again from texture level base")
         code += section("static void dirty(int **list, int *n, int *cap, uint8_t **flag, int nslots, int id) {",
                         "void mtl_set_tex_pool_n")
         code += section("static int capture_id(", "int vka_cap_cpuw")
@@ -5393,7 +5394,8 @@ static struct { int tex_base, samp_base; } pools = {TEX_IDS, SAMP_IDS};
 """
         code += hle[start:hle.index("\n}", start) + 2]
         code += r"""
-int main(void) {
+int main(int argc, char **argv) {
+    no_reservation = argc > 1;
     vka_bstate state = {0};
     dmsh_vk_entry shader = {.bind_count = 3};
     dmsh_vk_bind binds[] = {{.kind=DMSH_VK_KIND_TEX_C2A, .off=DMSH_C2_TEX, .skind=DMSH_VK_KIND_SAMP_C2A, .soff=DMSH_C2_SAMP},
@@ -5436,9 +5438,30 @@ int main(void) {
     state.tex[1][0] = local; state.samp[1][0] = 4u << 20;
     assert(vka_walk(&state, 1, &shader, binds, 0, 0, NULL, NULL, out, 3, NULL, NULL, 0) == 3);
     assert(out[0].tid == 7 && out[0].sid == 6);
+    // A second pool may start well above the first pool's last written slot.
+    const int id = (1 << 17) - 1;
+    t.serial = 5; mtl_reg_image(id, &t, &v);
+    assert(g_ntreg == id + 1 && direct_texture(7)->t.serial == 1);
+    video_registrations(5, 640);
+    assert(direct_texture(id)->t.d.stride == 640 && !direct_texture(7)->t.d.stride);
+    if (!no_reservation) {   // nothing in between took memory
+        size_t pg = (size_t)sysconf(_SC_PAGESIZE); unsigned char resident;
+        assert(!mincore((void *)((uintptr_t)&g_treg[id / 2] & ~(pg - 1)), pg, (void *)&resident) && !(resident & 1));
+    }
+    assert(!vka_cap_treg(0, id / 2, &actual, &t, &v, &hv, &img, &n) && n == id + 1);
+    assert(vka_cap_treg(0, id, &actual, &t, &v, &hv, &img, &n) && actual == id && t.serial == 5 && img);
+    // The walk keeps the order of the IDs, across groups side by side and gaps, and a break ends it.
+    mtl_reg_tex(REG_PAGE, &t, NULL); mtl_reg_tex(REG_PAGE - 1, &t, NULL);
+    int expected[] = {7, REG_PAGE - 1, REG_PAGE, id}, seen = 0, looked = 0;
+    TREG_EACH(i) { looked++; if (g_treg[i].t.serial) assert(seen < 4 && i == expected[seen++]); }
+    assert(seen == 4 && looked == 3 * REG_PAGE - 1);
+    TREG_EACH(i) if (g_treg[i].t.serial) { seen--; break; }
+    assert(seen == 3);
+    mtl_reg_tex(TEX_IDS - 1, &t, NULL);
+    assert(g_ntreg == TEX_IDS && direct_texture(TEX_IDS - 1)->t.serial == 5 && direct_texture(TEX_IDS + 7)->t.serial == 2);
 }
 """
-        run_fixture(code, DM / "gfx/vk_android/vka_bind.c")
+        run_fixture(code, DM / "gfx/vk_android/vka_bind.c", args=((), ("fragmented",)))
 
 
     def test_keep_windows_follow_out_of_ram(self):   # VKA_ENV keeps a call site's first value until a live env line, so a default that follows g_img_tight never changed (e8v, 484)

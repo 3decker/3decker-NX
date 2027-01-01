@@ -15,6 +15,8 @@ PRELUDE = r'''
 #include <stdlib.h>
 #include <string.h>
 #include "vka_texlimit.h"
+#define VKA_GROW_RED(w, n, s) ((void)0)
+#include "vka_treg.h"
 static int e_resized, e_dead, e_super = -1; static uint64_t avail = 8ull << 30;
 static int env(const char *k, int d) { return !strcmp(k, "DM_VK_IMG_RESIZED") ? e_resized : !strcmp(k, "DM_VK_IMG_DEAD") ? e_dead : !strcmp(k, "DM_VK_IMG_SUPERSEDE") ? e_super : d; }
 #define VKA_ENV(k, d) env(k, d)

@@ -206,6 +206,7 @@ static vka_img **g_live; static int g_nlive, g_livecap; static uint64_t g_live_g
 #define VKA_LIVE_T vka_img
 #include "vka_livemap.h"
 #include "vka_grow.h"
+#include "vka_treg.h"
 static vkl_index g_lvx;   // (under g_tmu)
 static void live_add(vka_img *im) { if (vkl_add(&g_live, &g_nlive, &g_livecap, &g_lvx, im)) g_live_gen++; }   // caller holds g_tmu
 static void gpr_gone(vka_img *im);
@@ -2790,7 +2791,7 @@ static void mark_video_entries(treg_ent *entries, int count, uint64_t serial, ui
     }
 }
 static void video_registrations(uint64_t serial, uint32_t stride) {
-    if (g_ntreg > 1) mark_video_entries(g_treg + 1, g_ntreg - 1, serial, stride);
+    for (int id = 0, end; id < g_ntreg; id = end) { id = treg_range(id, g_ntreg, &end); if (id < end) mark_video_entries(g_treg + id, end - id, serial, stride); }
     for (int i = 0; i < g_high_tex.count; i++)
         mark_video_entries(g_high_tex.order[i]->entries, REG_PAGE, serial, stride);
 }
@@ -2809,14 +2810,16 @@ static unsigned redirty_ids(vka_img *im) {   // the texture IDs registered with 
     if (!im->smap_n) return 0;   // (no serial maps to it: no ID can)
     uint64_t t0 = LOG_ON(perf) ? now_ns() : 0;
     uint64_t only = vksm_single(&g_smap, im) ? im->serial : 0;   // 3DECKER-NX: one serial, compared below instead of looked up for every ID
-    for (int id = 1; id < g_ntreg; id++) {
+    uint64_t seen = 0;
+    TREG_EACH(id) {
+        seen++;
         if (!g_treg[id].t.serial || (only && g_treg[id].t.serial != only)) continue;
         smap_ent *e = map_get(g_treg[id].t.serial);
         if (!e || e->im != im) continue;
         redirty_id(id);
         nid++;
     }
-    g_redirty_walk.calls++; g_redirty_walk.ids += (uint64_t)g_ntreg; if (t0) g_redirty_walk.ns += now_ns() - t0;
+    g_redirty_walk.calls++; g_redirty_walk.ids += seen; if (t0) g_redirty_walk.ns += now_ns() - t0;
     return nid;
 }
 static void sparse_redirty(vka_img *im) {
@@ -4195,7 +4198,7 @@ static int prune_ids_gather(const prune_ent *c, int nc) {
     int ok = 1;
     for (int k = 0; k < nc; k++) c[k].im->pk = (uint32_t)k + 1;
     g_nrdp = 0;
-    for (int id = 1; id < g_ntreg && ok; id++) {
+    TREG_EACH(id) {
         if (!g_treg[id].t.serial) continue;
         smap_ent *e = map_get(g_treg[id].t.serial);
         if (!e || !e->im || !e->im->pk) continue;
@@ -4330,8 +4333,8 @@ static void img_orphans_out(uint64_t cur) {
         smap_ent *e = map_get(im->serial); if (!e || e->im != im) continue;
         const void *own = g_tex_own.klen ? nvn_hm_get(&g_tex_own, &im->serial) : NULL; if (!own || tex_obj_holds((uintptr_t)own, im->serial)) continue;
         int reg = 0;
-        for (int id = 1; id < g_ntreg && !reg; id++) {
-            const treg_ent *te = &g_treg[id];
+        TREG_EACH(id) {
+            const treg_ent *te = &g_treg[id]; if (reg) break;
             reg = te->t.serial == im->serial && !(te->t.pool && te->pgen && !nvn_pool_registration_live(&te->t, te->pgen));
         }
         if (vktl_orphan(cur, im->last_frame, im->gpu_owned, busy, pend, im->refs, 1, 1, reg)) { c[nc++] = im; bytes += im->bytes; if (resized) { g_resize_n++; g_resize_b += im->bytes; } }
@@ -4801,7 +4804,7 @@ static void vka_tex_prune_locked(uint64_t request) {   // bytes about to be made
     // up to 187 MB of them in one frame every 301 frames in Zora's Domain (frames of 100-355 ms under the RAM saver)
     int eager = VKA_ENV("DM_VK_EAGER_TEX", 0), pool_keep = eager || (atlas_prefetch() && g_atlas_bytes), npool = 0;
     if (pool_keep)
-        for (int id = 1; id < g_ntreg; id++) {
+        TREG_EACH(id) {
             const treg_ent *te = &g_treg[id];
             if (!eager && !light_atlas(te)) continue;
             if (!te->t.serial || (te->t.pool && te->pgen && !nvn_pool_registration_live(&te->t, te->pgen))) continue;   // (a finalized pool's slot has the null view: treg_dead)
@@ -5232,7 +5235,7 @@ void vka_tex_drop_pool(const void *pool) {
     if (V.descriptor_join && !join_scoped()) memo_flush();
     size_t serials = vksm_release_pool(&g_smap, pool, unref_locked);
     if (ndrop || serials) {
-        for (int id = 1; id < g_ntreg; id++) {
+        TREG_EACH(id) {
             if (g_treg[id].t.pool == pool)
                 redirty_id(id);
         }
@@ -6387,8 +6390,8 @@ static void treg(int id, const tex_t *t, const view_t *v, int img) {
         e = page_entry(&g_high_tex, id, sizeof *e, 1);
         if (!e) { pthread_mutex_unlock(&g_tmu); VRED_ONCE("cannot allocate texture registry page for ID %d", id); return; }
     } else {
-        if (!vka_grow0(&g_treg, &g_ntreg, id + 1, 1024, sizeof *g_treg, "registered textures")) { pthread_mutex_unlock(&g_tmu); return; }
-        e = &g_treg[id];
+        if (!treg_grow(&g_treg, &g_ntreg, id, sizeof *g_treg)) { pthread_mutex_unlock(&g_tmu); return; }
+        e = &g_treg[id]; g_treg_gap[id / TREG_PAGE] = 0;
     }
     if (vka_grid_enabled) grid_register(id, &e->t, t);
     e->t = *t; e->has_v = v != NULL; if (v) e->v = *v; e->img = (uint8_t)img; e->pgen = nvn_pool_live(t->pool, NULL, NULL);
@@ -6696,7 +6699,7 @@ static int img_remake(vka_img *im, VkCommandBuffer cb, VkFormat need, int storag
     // Views made of the old image are gone with it: the recording memo (g_tgen) and the registered pool slots that name the image are made again
     memo_flush();
     int named = 0;
-    for (int id = 1; id < g_ntreg; id++) { smap_ent *e = g_treg[id].t.serial ? map_get(g_treg[id].t.serial) : NULL; if (e && e->im == im) { dirty(&g_tdirty, &g_ntd, &g_tdcap, &g_tdflag, 1 << 20, id); named++; } }
+    TREG_EACH(id) { smap_ent *e = g_treg[id].t.serial ? map_get(g_treg[id].t.serial) : NULL; if (e && e->im == im) { dirty(&g_tdirty, &g_ntd, &g_tdcap, &g_tdflag, 1 << 20, id); named++; } }
     static _Atomic int k; if (atomic_fetch_add(&k, 1) < 16)
         VLOGQ(tex, "texture serial %llu %ux%u format %#x (VkFormat %d) flags %#x: %s, remade with storage use%s (content copied, %d texture IDs rewritten)",
              (unsigned long long)im->serial, im->w, im->h, im->d.format, im->f.vk, im->d.flags, !storage ? "viewed in another format" : listed ? "bound as a shader image without the image flag" : "bound as a shader image through a view in another format", listed ? "" : " and that format in its list", named);
@@ -7216,7 +7219,8 @@ static void atlas_start(uint64_t since) {
     unsigned cap = 0;
     // The working-set fall precedes the detector's rising edge. last_frame
     // includes preparations as well as actual uses, so err toward exclusion.
-    for (int id = 1; id < g_ntreg && (uint32_t)id < g_sv[0].n; id++) {
+    TREG_EACH(id) {
+        if ((uint32_t)id >= g_sv[0].n) break;
         const treg_ent *te = &g_treg[id];
         uint64_t serial = vkps_serial(&g_sv[0], id);
         if (!serial || !te->t.serial || te->img) continue;
@@ -8201,7 +8205,7 @@ static void reup_log(const vka_img *im, size_t lo, size_t hi) {
     if (logged >= lim) return;
     logged++;
     unsigned nid = 0;
-    for (int id = 1; id < g_ntreg; id++) { if (!g_treg[id].t.serial) continue; smap_ent *e = map_get(g_treg[id].t.serial); if (e && e->im == im) nid++; }
+    TREG_EACH(id) { if (!g_treg[id].t.serial) continue; smap_ent *e = map_get(g_treg[id].t.serial); if (e && e->im == im) nid++; }
     uint64_t f = vka_frame();
     VLOG("reup log: frame %llu texture serial %llu %ux%ux%u layers %u format %#x target %d storage %p+%#llx: CPU-written bytes +%#zx..+%#zx re-uploaded; last used %llu frames ago; %u texture IDs name it; refs %d",
          (unsigned long long)f, (unsigned long long)im->serial, im->w, im->h, im->depth, im->layers, im->d.format, im->d.target, (const void *)im->mem, (unsigned long long)im->L.size,
@@ -8385,7 +8389,7 @@ void vka_tex_prepare(VkCommandBuffer cb) {
         if (rw && rw != last) {
             g_slots_incomplete = 1;   // diagnostic forgets even slots without a current registration
             vkps_forget(&g_sv[0]); vkps_forget(&g_sv[2]); int n = 0;
-            for (int id = 1; id < g_ntreg; id++) if (g_treg[id].t.serial) { dirty(&g_tdirty, &g_ntd, &g_tdcap, &g_tdflag, 1 << 20, id); n++; }
+            TREG_EACH(id) if (g_treg[id].t.serial) { dirty(&g_tdirty, &g_ntd, &g_tdcap, &g_tdflag, 1 << 20, id); n++; }
             VLOG("pool rewrite %d: frame %llu, %d texture IDs written again", rw, (unsigned long long)vka_frame(), n);
         }
         last = rw;
