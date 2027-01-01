@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
-"""The log lines of the Switch 2 engine that a report must not carry yet.
+"""The log lines of both engines that a report must not carry yet.
 
 A report takes lines of the game's log (Feedback.java logExcerpt). Sending something new needs the project owner's yes, so every line that the engine did not write in
 the version of report_lines_base.txt gets the kind "engine2" (Feedback.kind), which Feedback.logKinds does not name: it stays in the phone's log.
 
-  report_lines.py --write            NewLines.java again, after a line was added to the Switch 2 engine or taken out (test_report_lines.py says when)
+The Switch 1 engine and the app have a second list, report_lines_base_s1.txt: what they wrote in 2.1.4, whose new lines were looked at one by one. A line they write
+since goes into NewLines.java as the Switch 2 engine's do, with the same kind.
+
+  report_lines.py --write            NewLines.java again, after a line was added to an engine or taken out (test_report_lines.py says when)
   report_lines.py --list             the lines: file:line, how it is written, text
   report_lines.py --base REV         report_lines_base.txt again from a git revision: only when the owner agreed that everything up to REV may be sent
+  report_lines.py --base1 REV        the same for report_lines_base_s1.txt: the lines of REV that nobody agreed to need a kind of their own in Feedback first
 
 Read from the source: the format of every log call, the pieces that are put into a line with snprintf, and the launcher's "[nxlaunch] " texts. Not seen: a new word in
 the argument of an older line's %s."""
@@ -19,9 +23,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 BASE = Path(__file__).with_name('report_lines_base.txt')
+BASE1 = Path(__file__).with_name('report_lines_base_s1.txt')
 OUT = ROOT / 'android/app/src/main/java/dev/nxnative/android/NewLines.java'
 TREES = ('s2/dm/host', 's2/dm/gfx', 's2/android/app/src/main', 's2/android/app/src/ondevice')
-OLDER = ('dm/host', 'dm/gfx', 'android/app/src/main', 'android/app/src/ondevice')   # for the base alone: what the Switch 1 engine writes is sent already
+OLDER = ('dm/host', 'dm/gfx', 'android/app/src/main', 'android/app/src/ondevice')   # the Switch 1 engine and the app
 SKIP = ('/tests/', '/tools/', '/ios/', '/mac/', '/third_party/', '/gen/', '/build/')
 KINDS = ('.c', '.h', '.inc', '.cpp', '.java')
 
@@ -55,6 +60,8 @@ SAME_HEADS = ('GPU hang: gate %llu (submission %llu) pending: ', 'sf: the game c
 # 2.0.6's lines, which both engines write: Feedback has a kind of their own for each (passes, dispatches, shaders, waits, hid), so its word alone says whether they go
 OWN_KINDS = ('a pass reopened on the same targets ', 'dispatches not run up to frame ', '; draws left out by a render condition ', '%s a shader with no key from ', 'missing shader ',
              '%#llx (in no module)', 'write that never ended: ', 'hid service: ', 'sf: hid ')
+# the same for lines of the Switch 1 engine alone (sticks, parts)
+OWN_KINDS1 = ('input: sticks', 'render conditions per frame: ', 'texture serial %llu %ux%u format %#x (%u levels) begins where serial ')
 
 
 def call_texts(t):
@@ -95,24 +102,24 @@ def texts(files):
 def wanted(n, trees): return n.endswith(KINDS) and n.startswith(tuple(t + '/' for t in trees)) and not any(s in n for s in SKIP)
 
 
-def tree_files():
-    for t in TREES:
+def tree_files(trees=TREES):
+    for t in trees:
         for p in sorted((ROOT / t).rglob('*')):
             n = p.relative_to(ROOT).as_posix()
-            if wanted(n, TREES) and p.is_file(): yield n, p.read_text(encoding='utf-8', errors='replace')
+            if wanted(n, trees) and p.is_file(): yield n, p.read_text(encoding='utf-8', errors='replace')
 
 
-def rev_files(rev):
-    names = subprocess.run(['git', '-C', str(ROOT), 'ls-tree', '-r', '--name-only', rev, *TREES, *OLDER], capture_output=True, check=True).stdout.decode('utf-8').split('\n')
+def rev_files(rev, trees):
+    names = subprocess.run(['git', '-C', str(ROOT), 'ls-tree', '-r', '--name-only', rev, *trees], capture_output=True, check=True).stdout.decode('utf-8').split('\n')
     for n in names:
-        if wanted(n, TREES + OLDER):
+        if wanted(n, trees):
             yield n, subprocess.run(['git', '-C', str(ROOT), 'show', f'{rev}:{n}'], capture_output=True, check=True).stdout.decode('utf-8', 'replace')
 
 
 def digest(fmt): return hashlib.sha256(fmt.encode('utf-8')).hexdigest()[:10]
 
 
-def base(): return {h for l in BASE.read_text(encoding='ascii').splitlines() if not l.startswith('#') for h in l.split()}
+def base(path=BASE): return {h for l in path.read_text(encoding='ascii').splitlines() if not l.startswith('#') for h in l.split()}
 
 
 def pieces(fmt): return [s.replace('%%', '%') for s in CONV.sub(lambda m: '%%' if m.group(0) == '%%' else '\0', fmt).split('\0')]
@@ -122,10 +129,10 @@ def told(fmt): return max((len(s.strip()) for s in pieces(fmt)), default=0)
 
 
 def new_texts():
-    """[(format, where, how)] of the engine's lines that the base has not, without SAME and OWN_KINDS"""
-    old = base()
-    return [(f, *w) for f, w in sorted(texts(tree_files()).items()) if digest(f) not in old and f not in SAME and not f.startswith(SAME_HEADS + OWN_KINDS)
-            and told(f) >= (12 if w[1] == 'piece' else 4)]
+    """[(format, where, how)] of the engines' lines that their bases have not, without SAME and OWN_KINDS"""
+    def of(trees, old, own):
+        return {f: w for f, w in texts(tree_files(trees)).items() if digest(f) not in old and f not in SAME and not f.startswith(SAME_HEADS + OWN_KINDS + own) and told(f) >= (12 if w[1] == 'piece' else 4)}
+    return [(f, *w) for f, w in sorted({**of(OLDER, base() | base(BASE1), OWN_KINDS1), **of(TREES, base(), ())}.items())]
 
 
 def quote(s): return '"' + s.replace('\\', '\\\\').replace('"', '\\"').replace('\t', '\\t') + '"'
@@ -134,7 +141,7 @@ def quote(s): return '"' + s.replace('\\', '\\\\').replace('"', '\\"').replace('
 def java(rows):
     lines = sorted({f for f, _, how in rows if how != 'piece'}); parts = sorted({f for f, _, how in rows if how == 'piece'})
     b = ['package dev.nxnative.android;', '',
-         '/**', ' * 3DECKER-NX: what the Switch 2 engine writes in the log since the version of dm/tools/report_lines_base.txt: Feedback keeps these lines on the phone (kind "engine2").',
+         '/**', ' * 3DECKER-NX: what the Switch 2 engine writes in the log since the version of dm/tools/report_lines_base.txt, and the Switch 1 engine and the app since that of report_lines_base_s1.txt: Feedback keeps these lines on the phone (kind "engine2").',
          ' * Made by dm/tools/report_lines.py --write, not by hand. The texts are formats as in C: %d, %s and the like stand for what the line says there', ' */',
          'final class NewLines {', '    private NewLines() {}', '', '    /** Whole lines, without their tags */', '    static final String[] LINES = {']
     b += [f'        {quote(f)},' for f in lines] + ['    };', '', '    /** Pieces that older lines have now: the line goes without them */', '    static final String[] PIECES = {']
@@ -144,17 +151,18 @@ def java(rows):
 
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument('--write', action='store_true'); a.add_argument('--list', action='store_true'); a.add_argument('--base', metavar='REV')
+    a.add_argument('--write', action='store_true'); a.add_argument('--list', action='store_true'); a.add_argument('--base', metavar='REV'); a.add_argument('--base1', metavar='REV')
     a = a.parse_args()
-    if a.base:
-        sha = subprocess.run(['git', '-C', str(ROOT), 'rev-parse', '--short=9', a.base], capture_output=True, check=True, text=True).stdout.strip()
-        h = sorted({digest(f) for f in texts(rev_files(a.base))})
-        BASE.write_text(f'# What a report may carry: the log lines both engines wrote at {sha} (digests of their formats; report_lines.py --base)\n'
+    for rev, path, trees, who in (a.base, BASE, TREES + OLDER, 'both engines'), (a.base1, BASE1, OLDER, 'the Switch 1 engine and the app'):
+        if not rev: continue
+        sha = subprocess.run(['git', '-C', str(ROOT), 'rev-parse', '--short=9', rev], capture_output=True, check=True, text=True).stdout.strip()
+        h = sorted({digest(f) for f in texts(rev_files(rev, trees))})
+        path.write_text(f'# What a report may carry: the log lines {who} wrote at {sha} (digests of their formats; report_lines.py --base{"1" * (path == BASE1)})\n'
                         + ''.join(' '.join(h[i:i + 14]) + '\n' for i in range(0, len(h), 14)), encoding='ascii', newline='')
     rows = new_texts()
     if a.write: OUT.write_text(java(rows), encoding='utf-8', newline='')
     if a.list: sys.stdout.reconfigure(encoding='utf-8'); [print(f'{w}\t{how}\t{f}') for f, w, how in rows]
-    print(f'{len(rows)} texts of the Switch 2 engine stay on the phone', file=sys.stderr)
+    print(f'{len(rows)} texts of the engines stay on the phone', file=sys.stderr)
 
 
 if __name__ == '__main__': main()

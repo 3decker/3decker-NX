@@ -1,5 +1,5 @@
-"""What a report carries of the Switch 2 engine's log: nothing the engine writes only since 2.0.5 goes with it until the owner says so (Feedback.logKinds, kind engine2).
-A line added to that engine makes the first test fail: dm/tools/report_lines.py --write puts it in NewLines.java, so that it stays on the phone too."""
+"""What a report carries of the Switch 2 engine's log: nothing the engine writes only since 2.0.5 goes with it until the owner says so (Feedback.logKinds, kind engine2), nor what the
+Switch 1 engine and the app write only since 2.1.4. A line added to an engine makes the first test fail: dm/tools/report_lines.py --write puts it in NewLines.java, so that it stays on the phone too."""
 import re
 import shutil
 import sys
@@ -28,7 +28,7 @@ class Lines(unittest.TestCase):
 
     def test_the_apps_list_is_the_sources(self):
         self.assertEqual(report_lines.OUT.read_text(encoding='utf-8').replace('\r', ''), report_lines.java(self.rows),
-                         'the Switch 2 engine writes other lines than NewLines.java has: run python dm/tools/report_lines.py --write')
+                         'the engines write other lines than NewLines.java has: run python dm/tools/report_lines.py --write')
 
     def test_reader(self):
         t = ('x\nLOG("[RED] a %d "\n    "b", 1); // LOG("no")\n// LOG("no")\nVRED_ONCE("c %" PRIu64 " d", v);\nfprintf(stderr, "[dm] e\\n"); fprintf(f, "no");\n'

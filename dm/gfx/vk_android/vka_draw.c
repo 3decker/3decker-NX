@@ -1121,9 +1121,10 @@ void vka_rp_bar_stats(char *b, size_t n, double frames) {
              all / frames, e[VKPE_MEM] / frames, e[VKPE_POOL] / frames, e[VKPE_WRITTEN] / frames, e[VKPE_UNWRITTEN] / frames, e[VKPE_GAMEBAR] / frames, e[VKPE_DSAMP] / frames,
              e[VKPE_DWRITE] / frames, e[VKPE_IMAGES] / frames, e[VKPE_UPDATE] / frames, e[VKPE_MESH] / frames, e[VKPE_AREA] / frames, e[VKPE_OTHER] / frames);
     if (frames <= 0 || g_bar_in == i0) { if (n) b[0] = 0; i0 = g_bar_in; k0 = g_bar_kept; l0 = g_bar_late; memcpy(b0, g_bar_why, sizeof b0); return; }
-    snprintf(b, n, "game barriers inside a draw pass per frame: %.1f, %.1f taken inside it (DM_VK_BAR_KEEP), %.1f of those ended it later at a draw sampling its targets or writing memory"
-             " (writing memory %.1f, reading the texture pool %.1f, sampling a target the pass had written %.1f, only targets it had not %.1f)",
-             (g_bar_in - i0) / frames, (g_bar_kept - k0) / frames, (g_bar_late - l0) / frames, (g_bar_why[0] - b0[0]) / frames, (g_bar_why[1] - b0[1]) / frames, (g_bar_why[2] - b0[2]) / frames, (g_bar_why[3] - b0[3]) / frames);
+    int at = snprintf(b, n, "game barriers inside a draw pass per frame: %.1f, %.1f taken inside it (DM_VK_BAR_KEEP), %.1f of those ended it later at a draw sampling its targets or writing memory",
+             (g_bar_in - i0) / frames, (g_bar_kept - k0) / frames, (g_bar_late - l0) / frames);
+    if (at > 0 && (size_t)at < n)   // 3DECKER-NX: a piece of its own, which a report leaves out (report_lines.py)
+        snprintf(b + at, n - (size_t)at, "; why (writing memory %.1f, reading the texture pool %.1f, sampling a target the pass had written %.1f, only targets it had not %.1f)", (g_bar_why[0] - b0[0]) / frames, (g_bar_why[1] - b0[1]) / frames, (g_bar_why[2] - b0[2]) / frames, (g_bar_why[3] - b0[3]) / frames);
     i0 = g_bar_in; k0 = g_bar_kept; l0 = g_bar_late; memcpy(b0, g_bar_why, sizeof b0);
 }
 int vka_rp_is_open(void) { return R.on; }
