@@ -31,7 +31,7 @@ static inline int nvn_prog_snap_key(const prog_t *p, unsigned st, uint8_t out[8]
 // The copy a BindProgram record names is the host's, not bytes of the record (hle_nvn.c ps_bind): the record keeps the 16 bytes it had before the copy came. A game
 // sizes a command buffer for what NVN writes: DRAGON QUEST XI S (Unreal Engine 4.18) gives the command buffer it builds its pipelines in a fixed block and asserts
 // in its memory callback ("PSO CommandMemory OOM Event"), and with the copy in the record (192 bytes for 24) that block ran out before the title screen.
-// One copy per program serial, found again at the next bind of that serial; a serial is new at every SetShaders, so a copy changes only when the keys come later
+// One copy per program serial (or one for all programs with the same shaders, below), found again at the next bind of that serial; a serial is new at every SetShaders, so a copy changes only when the keys come later
 // (a program whose code was not placed at SetShaders) or the object is no longer what was copied: then the bind makes another, and records that name the old
 // one still read it. Copies are never freed: a record may be replayed long after its program's finalize (a command handle the game calls every frame).
 // nvn_prog_snap_same: whether the copy s is what a bind of p with these keys would make
@@ -40,6 +40,24 @@ static inline int nvn_prog_snap_same(const prog_snap_t *s, const prog_t *p, cons
     if (s->p.magic != PROG_SNAP_MAGIC || s->p.serial != p->serial || s->p.nstage != p->nstage || s->ok != ok || memcmp(s->p.sd, p->sd, sizeof p->sd)) return 0;
     for (unsigned st = 0; st < 6; st++) if ((ok >> st & 1) && memcmp(s->key[st], key[st], 8)) return 0;
     return 1;
+}
+// Copies shared by every program with the same stage keys. A game that streams its shaders sets the same ones up again and again, each time a new serial: Xenoblade
+// Chronicles 3 made 131,072 copies in four hours (21 MiB, never freed). A shared copy has serial 0 and no shader addresses, and the record holds the serial: the queue's
+// own copy takes it from there (nvn_prog_own), so a finalize still drops the bindings of its own program only. Only for programs whose every stage has its key and
+// whose shaders the library has: the addresses are read for a key not made yet and for the log's line of a missing shader.
+// The id a shared copy is found by in the same table as the serials' (nvn_progkeys.h nvn_pk_id): the top bit set, which no serial has
+static inline const void *nvn_prog_share_id(const uint8_t (*key)[8], unsigned nstage) {
+    uint64_t h = 1469598103934665603ull ^ nstage;
+    for (unsigned st = 0; st < nstage; st++) for (unsigned i = 0; i < 8; i++) h = (h ^ key[st][i]) * 1099511628211ull;
+    return (const void *)(uintptr_t)(h | 1ull << 63);
+}
+static inline int nvn_prog_share_may(const prog_t *p, uint8_t ok) { return p->serial && p->nstage && p->nstage <= 6 && !(~ok & ((1u << p->nstage) - 1)); }
+static inline void nvn_prog_share(prog_snap_t *s, const uint8_t (*key)[8], unsigned nstage) {
+    memset(s, 0, sizeof *s); s->p.magic = PROG_SNAP_MAGIC; s->p.nstage = nstage; memcpy(s->key, key, 8 * nstage); s->ok = (uint8_t)((1u << nstage) - 1);
+}
+// Whether the copy an id found is of these keys (two key sets can have one id: the later one then gets copies of its own)
+static inline int nvn_prog_share_same(const prog_snap_t *s, const uint8_t (*key)[8], unsigned nstage) {
+    return s->p.magic == PROG_SNAP_MAGIC && !s->p.serial && s->p.nstage == nstage && !memcmp(s->key, key, 8 * nstage);
 }
 // The copies' storage: chunks that are never moved or freed, so a record's pointer stays good. NULL when memory is out (the caller then binds the object itself)
 #define PROG_SNAP_CHUNK 256
@@ -53,12 +71,12 @@ static inline int nvn_prog_is_program(const prog_t *p) { return p && (p->magic =
 // A queue's own copy of a record's program (vka_dstate.pown; vka_draw.c vka_state_op OP_BIND_PROGRAM). A record lives in the game's command memory, which the game
 // reuses once the submission's fence has passed, while a queue's bindings last into later submissions that draw without binding again: so the queue binds a copy it
 // owns. refs: the queue's n bindings; pool: npool > n slots, so one is always free (a slot no binding names). One copy per bind, shared by the stages that bind binds.
-// p that is no record's copy (the program object itself, which a finalize unbinds, or NULL) is bound as it is
-static inline const prog_t *nvn_prog_own(prog_snap_t *pool, unsigned npool, const prog_t *const *refs, unsigned n, const prog_t *p) {
+// p that is no record's copy (the program object itself, which a finalize unbinds, or NULL) is bound as it is. serial: the record's, for a shared copy, which has none
+static inline const prog_t *nvn_prog_own(prog_snap_t *pool, unsigned npool, const prog_t *const *refs, unsigned n, const prog_t *p, uint64_t serial) {
     if (!p || p->magic != PROG_SNAP_MAGIC) return p;
     for (unsigned k = 0; k < npool; k++) {
         unsigned i = 0; while (i < n && refs[i] != &pool[k].p) i++;
-        if (i == n) { memcpy(&pool[k], (const prog_snap_t *)p, sizeof pool[k]); return &pool[k].p; }
+        if (i == n) { memcpy(&pool[k], (const prog_snap_t *)p, sizeof pool[k]); if (!pool[k].p.serial) pool[k].p.serial = serial; return &pool[k].p; }
     }
     return p;   // (npool > n: not reached)
 }

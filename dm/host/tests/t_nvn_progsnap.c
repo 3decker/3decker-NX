@@ -16,7 +16,7 @@ static void record_bind(snap_rec *b, const prog_t *p, const uint8_t (*key)[8], u
 typedef struct { const prog_t *bst[8], *cprog; prog_snap_t pown[10]; } qstate_t;
 static void q_bind(qstate_t *q, const prog_t *p, unsigned stages) {
     const prog_t *refs[9]; for (unsigned st = 0; st < 8; st++) refs[st] = q->bst[st]; refs[8] = q->cprog;
-    const prog_t *bp = nvn_prog_own(q->pown, 10, refs, 9, p);
+    const prog_t *bp = nvn_prog_own(q->pown, 10, refs, 9, p, 0);
     if (stages & 0x20) q->cprog = bp;
     for (unsigned st = 0; st < 8; st++) if (st != 5 && (stages >> st & 1)) q->bst[st] = bp;
 }

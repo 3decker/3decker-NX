@@ -107,7 +107,7 @@ typedef struct {
     int nmod, nr; uint64_t nb; ss_mod mod[MODS];
 } hdr_t;
 #define MAGIC8 "3DKSTATE"
-enum { VER = 8, HDR = 16384 };
+enum { VER = 9, HDR = 16384 };
 _Static_assert(sizeof(hdr_t) <= HDR, "header");
 typedef struct {
     int fd; hdr_t h; ss_range *r; fblk *b; uint32_t lend[LENDS]; int nom, nbd, mthr; void **om; bound_t *bd;
