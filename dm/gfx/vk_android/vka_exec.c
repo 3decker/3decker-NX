@@ -2047,6 +2047,9 @@ static void rcg_settle(void) {   // the block's predicate made, if the GPU decid
     g_rcg_n++; S.rcg.off = off; S.rcg.sub = g_n_sub;
 }
 static int draw_skip(void) { return S.rc_skip && !S.rcg.on; }   // a draw or dispatch is not recorded (the GPU decides it under S.rcg)
+// 3DECKER-NX: DM_VK_RC_UNWRITTEN=1: a draw that a condition would leave out (skip) on two counters no report of this run wrote is drawn (nvn_rcstat.h says why). Draws alone: clears, dispatches
+// and DLSS keep the condition's answer, as a clear done when the game said no can wipe the picture
+static int rc_out(int skip) { return skip && !(S.rc_unw && VKA_ENV("DM_VK_RC_UNWRITTEN", 0) == 1); }
 static void rcg_draw_begin(void) { rcg_settle(); g_rcg_cur = S.rcg.on ? (int64_t)S.rcg.off : -1; }
 static void rcg_draw_end(void) { vka_rcg_close(); g_rcg_cur = -1; }
 void vka_rcg_begin(void) { if (g_rcg_cur >= 0 && !g_rcg_open && g_cb) { vka_rcg_cmd(g_cb, (uint32_t)g_rcg_cur, 0); g_rcg_open = 1; } }
@@ -2277,7 +2280,7 @@ static int memu_walk(const uint8_t *p, int phase) {
 static void memu_scan(const uint8_t *p) {
     g_memu_cover = 1;
     vka_memu_batch(MEMU_BEGIN, NULL, NULL, NULL, 0, 0);   // (also with no mesh draw ahead: an entry of the last batch the replay passed over is not taken later)
-    if (draw_skip() || !memu_walk(p, -1)) return;   // (most passes have no mesh draw: no state copied for them)
+    if (rc_out(draw_skip()) || !memu_walk(p, -1)) return;   // (most passes have no mesh draw: no state copied for them)
     if (!memu_walk(p, MEMU_ADD)) return;
     vka_memu_batch(MEMU_SETUP, NULL, NULL, NULL, 0, 0);
     memu_walk(p, MEMU_TASK);
@@ -2413,15 +2416,15 @@ static int exec(const uint8_t *p, int depth) {   // 1: parked at a wait (g_pk ho
         case OP_COPY_T2T: if (g_cb) copy_t2t_over(a); break;
         case OP_DLSS: if (!S.rc_skip && g_cb) dlss_eval(a); break;
         case OP_BARRIER: if (g_cb && !bar_kept) { int32_t bits; memcpy(&bits, a, 4); if (!vka_gbar_game(g_cb, (uint32_t)bits)) vka_barrier(g_cb); } break;   // (vka_gbar.c: between dispatches, a compute-to-compute barrier at the next one)
-        case OP_DRAW: rcg_settle(); if (draw_skip()) { vka_draw_cond(); nvn_rcs_draw(&g_rcs, S.rc_unw); vka_rtlog_skip(&S.rt, S.has_rt, &S.d, "skipped by a render condition"); }   // PEANUTS: draw_skip, rcg_*: DM_VK_RC_GPU
-                      if (!draw_skip() && g_cb) { p_draw t; const p_draw *d = draw_rec(a, h.size, &t); g_stat_draws++; mdx_before_draw(p, d); memu_before_draw(p, d); uint64_t sk = 0; if (g_oq_count) vka_draw_stats(NULL, &sk, NULL, NULL);
-                          rcg_draw_begin(); vka_draw(&S.d, &S.rt, S.has_rt, &S.sc, S.has_sc, d, NULL); rcg_draw_end(); oq_lost(sk); } else if (!draw_skip() && g_oq_count) g_oq_lost++; break;
-        case OP_DRAW_IDX: rcg_settle(); if (draw_skip()) { vka_draw_cond(); nvn_rcs_draw(&g_rcs, S.rc_unw); vka_rtlog_skip(&S.rt, S.has_rt, &S.d, "skipped by a render condition"); }
-                          if (!draw_skip() && g_cb) { p_draw_idx t; g_stat_draws++; mdx_before_draw(p, NULL); memu_before_draw(p, NULL); uint64_t sk = 0; if (g_oq_count) vka_draw_stats(NULL, &sk, NULL, NULL);
-                          rcg_draw_begin(); vka_draw(&S.d, &S.rt, S.has_rt, &S.sc, S.has_sc, NULL, draw_idx_rec(a, h.size, &t)); rcg_draw_end(); oq_lost(sk); } else if (!draw_skip() && g_oq_count) g_oq_lost++; break;
+        case OP_DRAW: rcg_settle(); if (draw_skip()) nvn_rcs_draw(&g_rcs, S.rc_unw, !rc_out(1)); if (rc_out(draw_skip())) { vka_draw_cond(); vka_rtlog_skip(&S.rt, S.has_rt, &S.d, "skipped by a render condition"); }   // PEANUTS: draw_skip, rcg_*: DM_VK_RC_GPU
+                      if (!rc_out(draw_skip()) && g_cb) { p_draw t; const p_draw *d = draw_rec(a, h.size, &t); g_stat_draws++; mdx_before_draw(p, d); memu_before_draw(p, d); uint64_t sk = 0; if (g_oq_count) vka_draw_stats(NULL, &sk, NULL, NULL);
+                          rcg_draw_begin(); vka_draw(&S.d, &S.rt, S.has_rt, &S.sc, S.has_sc, d, NULL); rcg_draw_end(); oq_lost(sk); } else if (!rc_out(draw_skip()) && g_oq_count) g_oq_lost++; break;
+        case OP_DRAW_IDX: rcg_settle(); if (draw_skip()) nvn_rcs_draw(&g_rcs, S.rc_unw, !rc_out(1)); if (rc_out(draw_skip())) { vka_draw_cond(); vka_rtlog_skip(&S.rt, S.has_rt, &S.d, "skipped by a render condition"); }
+                          if (!rc_out(draw_skip()) && g_cb) { p_draw_idx t; g_stat_draws++; mdx_before_draw(p, NULL); memu_before_draw(p, NULL); uint64_t sk = 0; if (g_oq_count) vka_draw_stats(NULL, &sk, NULL, NULL);
+                          rcg_draw_begin(); vka_draw(&S.d, &S.rt, S.has_rt, &S.sc, S.has_sc, NULL, draw_idx_rec(a, h.size, &t)); rcg_draw_end(); oq_lost(sk); } else if (!rc_out(draw_skip()) && g_oq_count) g_oq_lost++; break;
         case OP_DISPATCH: mdx_write(); rcg_settle(); { int sk = draw_skip(), go = !sk && g_cb; if (go) rcg_draw_begin(); vka_dispatch_op(&S.d, a, sk); if (go) rcg_draw_end(); } break;
         case OP_TF_STATE: g_qix_n = 0; vka_tf_state(a, g_cb); break;   // PEANUTS: transform feedback's byte counts, and what was captured copied out at End / Pause (vka_tf.c); the state itself: vka_state_op above
-        case OP_DRAW_TEX: if (!draw_skip()) { if (g_cb) draw_tex(a); if (g_oq_count) { g_oq_lost++; g_oqs_skip++; } } else vka_draw_cond(); break;   // 3DECKER-NX: drawn (vka_drawtex.inc); an occlusion count over it stays "not known"
+        case OP_DRAW_TEX: if (draw_skip()) nvn_rcs_draw(&g_rcs, S.rc_unw, !rc_out(1)); if (!rc_out(draw_skip())) { if (g_cb) draw_tex(a); if (g_oq_count) { g_oq_lost++; g_oqs_skip++; } } else vka_draw_cond(); break;   // 3DECKER-NX: drawn (vka_drawtex.inc); an occlusion count over it stays "not known"
         default: break;   // state: taken by vka_state_op above
         }
         if (rct >= 0) rct_add(&g_rct, rct, now_ns() - rct_t0);

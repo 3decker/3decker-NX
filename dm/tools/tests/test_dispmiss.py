@@ -113,6 +113,8 @@ static int prog_key(const prog_t *p, unsigned i, uint8_t k[8]) { (void)p; (void)
 #define nvn_prog_snap_key(p, i, k) 0
 static unsigned nvn_prog_keys_ready(const prog_t *p, uint8_t k[6][8]) { (void)p; memcpy(k[0], KEY, 8); return 1; }
 #define draw_skip() S.rc_skip
+#define rc_out(s) (s)   // DM_VK_RC_UNWRITTEN off; on: test_render_cond_line.py
+#define nvn_rcs_draw(...) ((void)0)
 #define mdx_write() ((void)0)
 #define qdx_write() ((void)0)
 #define rcg_settle() ((void)0)
