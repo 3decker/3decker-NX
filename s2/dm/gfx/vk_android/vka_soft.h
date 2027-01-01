@@ -30,6 +30,19 @@ static inline int vksoft_lv(uint32_t base, uint32_t n, uint32_t *lv) { if (*lv <
 static inline void vksoft_view(uint32_t base, uint32_t *l0, uint32_t *nl) {
     if (*l0 < base) { uint32_t cut = base - *l0; *nl = *nl > cut ? *nl - cut : 1; *l0 = 0; } else *l0 -= base;
 }
+// 3DECKER-NX: sparse arrays without the levels no view of the whole array reads (vka_tex.c sparse_start, DM_VK_SPARSE_TRIM; after TheRealBeaw a8ce786, GPL-3.0-or-later). any: the
+// finest level with a page mapped in some layer, where such an image starts otherwise; vmin: the finest level every layer has whole, where those views start; saved: the storage
+// bytes between the two. The level the image starts at:
+enum { VKSOFT_TRIM_MIN = 32 << 20 };   // (less is not worth a remake when vmin moves)
+static inline uint32_t vksoft_trim(uint32_t any, uint32_t vmin, int on, uint64_t saved) { return on && vmin > any && saved >= VKSOFT_TRIM_MIN ? vmin : any; }
+// Whether a sparse image that starts at base is made again once its mappings changed, and from which level (*to). start: vksoft_trim's answer now. Finer when the start moved finer;
+// coarser only when nothing finer than two levels past base is mapped any more, as with no trim: a layer swapped for another has its pages unmapped for a moment, which takes
+// vmin to the coarse end and back
+static inline int vksoft_remake(uint32_t base, uint32_t any, uint32_t start, uint32_t *to) {
+    if (start < base) { *to = start; return 1; }
+    if (any >= base + 2) { *to = start > any ? start : any; return 1; }
+    return 0;
+}
 // Whether soft textures turn on by themselves (DM_VK_TEX_SOFT_AUTO): the images the scene draws (ws) take seven eighths of what the device can hold (limit), so evicting the
 // others no longer helps, at VKSOFT_AUTO_RUN measurements in a row (each 60 frames: a loading screen or a short squeeze by another app costs no detail). n: the count before
 // this measurement; returns the new one. It stays on: the soft images are why the scene fits

@@ -639,6 +639,7 @@
     X(DM_VK_SPARSE_RES_MB,       32.0, live, tex, "", 0, "=<MiB>: the size from which a sampled sparse-pool texture's image (from its base level) is a sparse residency...") \
     X(DM_VK_SPARSE_ROOM_MB,      80, live, tex, "", 0, "=<MiB>: the free memory a sparse bind batch waits for, a short while at most; 0 never waits") \
     X(DM_VK_SPARSE_ROOM_MS,      400.0, live, tex, "", 0, "=<ms>: the longest one sparse bind batch waits for DM_VK_SPARSE_ROOM_MB") \
+    X(DM_VK_SPARSE_TRIM,         0, live, tex, "", 0, "1: the image of a large sampled sparse array starts at the level its views of all layers start at; finer levels that only some layers have mapped take no memory (32 MiB or more left out)") \
     X(DM_VK_SPARSE_SPLIT,        VKS_AT_USE, restart, tex, "", 0, "=<n>: the most binds one vkQueueBindSparse takes (default 128 on Turnip, whole batches elsewhere; 0: whole...") \
     X(DM_VK_SPEC_FOLD,           1, restart, shader, "", 0, "0: leaves task and mesh shaders' specialization constants as they are (a VkSpecializationInfo) instead of...") \
     X(DM_VK_SPEC_MAPS_PCT,       VKS_AT_USE, live, pso, "", 0, "=<n>: speculative pipeline compiles (prewarm, optimizer) wait while the memory maps are at n % of...") \

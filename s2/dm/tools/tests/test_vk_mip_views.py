@@ -51,7 +51,7 @@ typedef struct vka_img {
     uint32_t base, levels, lvk, vtrack, vmin, layers, w, h, depth, samples;
     nvn_texlayout L; uint64_t bneed; int dcap;
     const void *vpool; const uint8_t *mem;
-    uint8_t *vmins;
+    uint8_t *vmins, trimmed;
     int pdead, track; struct { uint64_t size; } m;
     uint64_t serial, last_frame, last_fence; uint32_t smap_n; const void *pool;
 } vka_img;

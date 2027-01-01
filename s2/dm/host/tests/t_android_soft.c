@@ -46,6 +46,14 @@ int main(void) {
     CHECK(vksoft_saved(1u << 20, 6) == 6u << 20, "six layers");
     CHECK(vksoft_saved(1u << 20, 0) == 1u << 20, "no layer count: one");
 
+    // sparse arrays without the levels no view of all layers reads (DM_VK_SPARSE_TRIM): where the image starts, and when it is made again
+    uint32_t to = 99; const uint64_t big = 600ull << 20;
+    CHECK(vksoft_trim(0, 3, 0, big) == 0 && vksoft_trim(0, 3, 1, big) == 3 && vksoft_trim(0, 3, 1, 31u << 20) == 0, "where the views start, with the switch on and enough left out");
+    CHECK(vksoft_trim(3, 3, 1, big) == 3 && vksoft_trim(4, 3, 1, big) == 4, "nothing mapped finer: as it was");
+    CHECK(!vksoft_remake(3, 0, 3, &to) && !vksoft_remake(3, 0, 11, &to) && to == 99, "stays while the views start there, and while a layer is swapped");
+    CHECK(vksoft_remake(3, 0, 1, &to) && to == 1 && vksoft_remake(3, 5, 6, &to) && to == 6 && vksoft_remake(3, 5, 5, &to) && to == 5 && !vksoft_remake(3, 4, 4, &to), "finer at once, coarser by two levels or more");
+    for (uint32_t b = 0; b < 6; b++) for (uint32_t a = 0; a < 6; a++) { to = 99; CHECK(vksoft_remake(b, a, a, &to) == (a < b || a >= b + 2) && (to == 99 || to == a), "switch off: the rule of before (%u, %u)", b, a); }
+
     // on by itself only when the scene's own images hardly fit, then for good
     CHECK(!vksoft_auto(0, 2331, 7226) && !vksoft_auto(0, 699, 800) && vksoft_auto(0, 700, 800) && vksoft_auto(0, 900, 800), "from seven eighths of the limit");
     CHECK(!vksoft_auto(0, 0, 0) && !vksoft_auto(0, 700, 0) && !vksoft_auto(0, 0, 800) && vksoft_auto(VKSOFT_AUTO_RUN, 1, 800) == VKSOFT_AUTO_RUN, "nothing measured: off; once on it stays on");

@@ -997,6 +997,15 @@ static int res_candidate(const tex_t *t, const vka_fmt *f, uint32_t base) {
     uint64_t lo = nvn_tex_level_offset(d, base), ly = t->L.layer_size > lo ? t->L.layer_size - lo : 0;
     return (double)ly * (t->L.layers ? t->L.layers : 1) >= VKA_ENVF("DM_VK_SPARSE_RES_MB", 32.0) * 1048576.0;
 }
+static uint64_t dense_bytes(const nvn_texdesc *d, const nvn_texlayout *L, uint32_t b);
+// 3DECKER-NX: where a sampled sparse texture's image starts (DM_VK_SPARSE_TRIM, live: images made from then on; default 0, at any). An array whose layers are not all mapped to
+// the same level got an image from the finest level of any layer, while a view of the whole array starts at vmin (view_of): Mario Kart World's three 8192x8192 x68 terrain arrays
+// have levels 0 to 2 in 5 layers alone, 630 of their 766 MiB (TheRealBeaw's figures). With the switch the image starts at vmin, and a copy into a level it leaves out is passed
+// over (vka_img_lv), as for any level left out. A view of some layers alone could start finer (sparse_layers) and is coarser then: the log says when one is made
+static uint32_t sparse_start(const nvn_texdesc *d, const nvn_texlayout *L, uint32_t any, uint32_t vmin) {
+    // (vmin the last level: no level is whole in every layer yet, an array the game is still filling)
+    return VKA_ENV("DM_VK_SPARSE_TRIM", 0) && vmin > any && vmin + 1 < d->levels ? vksoft_trim(any, vmin, 1, dense_bytes(d, L, any) - dense_bytes(d, L, vmin)) : any;
+}
 static vka_img *img_create_(const tex_t *t, const vka_fmt *f, uint32_t base, int res, int *why, uint64_t *need);
 // A sparse texture with no residency image (its format has no sparse residency, or the residency image was refused) is a dense image from base: Mario Kart World's 8192x8192 x68
 // terrain arrays are 1.45 GB of ASTC 8x8 and 6.08 GB of BC6H each that way, of which the game maps 3-12%. The Adreno 840 gives sparse residency to no block-compressed format
@@ -2840,6 +2849,7 @@ static int sparse_refresh(vka_img *im, VkCommandBuffer cb, int changed) {
     // A per-image limit never changes on retirement. A transient request must fit beside the old image until vka_after.
     if (b < im->bfloor && (im->bneed == UINT64_MAX || vks_va_free() < im->bneed)) b = im->bfloor;
     if (im->dcap && !im->rs) { uint32_t bd = dense_floor(&im->d, &im->L, b); if (bd > b) b = bd; }   // (a dense image under DM_VK_SPARSE_DENSE_MB: no rebase to a start the cap moves back)
+    uint32_t st = sparse_start(&im->d, &im->L, b, vmin), to;   // (b, unless DM_VK_SPARSE_TRIM leaves levels out)
     int moved = vmin != im->vmin; uint64_t part = vka_rp_prep_fence(); if (!part) part = vka_rp_fence();
     if (im->vretry) im->swap_fence = part;   // (what the last upload could not fill is filled by this part)
     if (moved) {   // the views start elsewhere: the texture IDs that name it are written again
@@ -2850,9 +2860,9 @@ static int sparse_refresh(vka_img *im, VkCommandBuffer cb, int changed) {
         im->vmin = vmin;
     }
     // A new image (rebase): its barrier and its whole upload in the upload batch when cb is the replay's (nothing recorded before reads the new image)
-    if (im->d.target != NVN_TEXTURE_TARGET_3D && (b < im->base || b >= im->base + 2)) {
+    if (im->d.target != NVN_TEXTURE_TARGET_3D && vksoft_remake(im->base, b, st, &to)) {
         VkCommandBuffer ucb = cb && cb == vka_rp_cb() && vka_up_on() ? vka_up_begin() : VK_NULL_HANDLE;
-        int made = img_rebase(im, b, ucb ? ucb : cb);
+        int made = img_rebase(im, to, ucb ? ucb : cb); if (made) im->trimmed = im->base > b && im->base == st;
         if (made) upload_sparse(im, ucb ? ucb : cb, 1);
         if (ucb) vka_up_end();
         if (made) { im->swap_fence = part; return 1; }
@@ -5034,7 +5044,8 @@ vka_img *vka_tex_get(const tex_t *t, VkCommandBuffer cb) {
             } }
         if (!im) im = level_child(t, &f);   // (a texture over mip levels of a live image: that image)
         if (im && !im->par) big_share(im, t);   // (another texture object of the same storage and shape: DM_VK_BIGIMG_MB diagnostic)
-        uint32_t vmin = 0, base = sparse_sampled(t, &f) ? sparse_base(t->pool, t->mem, &t->d, &t->L, &vmin) : 0;
+        uint32_t vmin = 0, base = sparse_sampled(t, &f) ? sparse_base(t->pool, t->mem, &t->d, &t->L, &vmin) : 0, any = base;
+        if (!im && base < vmin) base = sparse_start(&t->d, &t->L, any, vmin);
         int mode = 0;
         int soft = 0;
         int saver_back = 0; uint64_t up0 = 0;
@@ -5063,6 +5074,11 @@ vka_img *vka_tex_get(const tex_t *t, VkCommandBuffer cb) {
             vka_imem_ahead_for = t->serial; im = img_create(t, &f, soft ? soft_levels(d_levels_of(t)) : base); vka_imem_ahead_for = 0;
             g_zwant = 0; g_imkind = 0;
             if (!im && g_img_nomem) { nomem_add(t->serial); if (cw) cpuw_take(t->serial, 1); }   // no memory now: made again later, with the CPU's writes known to it as they were
+            if (im && base > any && im->base == base) {
+                im->trimmed = 1; static _Atomic int n; if (atomic_fetch_add(&n, 1) < 16)
+                    VLOG("sparse texture serial %llu %ux%u layers %u format %#x: its image starts at level %u, where the views of all its layers do; levels %u-%u, mapped in some layers only, are left out: %.1f MiB if they were mapped whole (DM_VK_SPARSE_TRIM)",
+                         (unsigned long long)t->serial, t->d.width, t->d.height, im->layers, t->d.format, base, any, base - 1, (dense_bytes(&t->d, &t->L, any) - dense_bytes(&t->d, &t->L, base)) / 1048576.0);
+            }
             if (im && soft) soft_note(im, t);   // (a soft texture: from level 1, "Soft textures" above)
             if (im) {
                 uint64_t key = vktl_gone_key(t->mem, t->d.width, t->d.height, t->d.format), frame = vka_frame();
@@ -6572,6 +6588,7 @@ static VkImageView view_of(const treg_ent *e, vka_img *im, int vt_want, int stor
             for (uint32_t i = a0; i < a0 + na && first < im->vmin; i++)
                 if (im->vmins[i] > first) first = im->vmins[i];
         }
+        if (im->trimmed && !e->img && na < im->layers && l0 < im->base) VRED_ONCE("a view of layers %u+%u of sparse texture serial %llu (%u layers) could start finer than level %u, where DM_VK_SPARSE_TRIM starts its image", a0, na, (unsigned long long)im->serial, im->layers, im->base);
         uint32_t cut = first - l0; nl = nl > cut ? nl - cut : 1; l0 = first;
     }
     vksoft_view(im->base, &l0, &nl);   // texture levels → the image's (a sparse texture's left-out levels, a soft texture's level 0)

@@ -3289,6 +3289,7 @@ static int copy_t2t_direct(const p_copy_t2t *c) {
     unsigned sl = c->has_sv && c->sv.set_levels ? c->sv.base_level : 0, dl = c->has_dv && c->dv.set_levels ? c->dv.base_level : 0;
     unsigned sz = (c->has_sv && c->sv.set_layers ? c->sv.min_layer : 0) + (unsigned)s->zoffset, dz = (c->has_dv && c->dv.set_layers ? c->dv.min_layer : 0) + (unsigned)r->zoffset, nz = s->depth > 0 ? (unsigned)s->depth : 1;
     vka_tex_own(d, g_cb); vka_tex_soft_copy(d, (int)dl, g_cb);
+    if (d->trimmed && dl < d->base) return 0;   // (copy_t2t says so in the log)
     if (!vka_img_lv(d, &dl)) return 1;   // (a level the destination leaves out: nothing to write, and no reason to make the sheet's image)
     if (!vka_tex_copy_direct(c->src, sl, sz, nz, (uint32_t)s->xoffset, (uint32_t)s->yoffset, (uint32_t)s->width, (uint32_t)s->height, d, dl, dz, (uint32_t)r->xoffset, (uint32_t)r->yoffset, g_cb)) return 0;
     t2t_written(d, dl, dz, nz, (VkRect2D){{r->xoffset, r->yoffset}, {(uint32_t)r->width, (uint32_t)r->height}});
@@ -3304,6 +3305,8 @@ static void copy_t2t(const p_copy_t2t *c) {
     unsigned sl = c->has_sv && c->sv.set_levels ? c->sv.base_level : 0, dl = c->has_dv && c->dv.set_levels ? c->dv.base_level : 0;
     unsigned sz0 = c->has_sv && c->sv.set_layers ? c->sv.min_layer : 0, dz0 = c->has_dv && c->dv.set_layers ? c->dv.min_layer : 0;
     vka_tex_soft_copy(s, -1, g_cb); vka_tex_soft_copy(d, (int)dl, g_cb);   // (restore a soft source or an omitted destination level)
+    if (s->trimmed && sl < s->base) VRED_ONCE("texture copy from level %u of serial %llu, which its image leaves out (it starts at %u: DM_VK_SPARSE_TRIM): nothing copied", sl, (unsigned long long)s->serial, s->base);
+    if (d->trimmed && dl < d->base) { static int n; if (n++ < 12) VLOG("texture copy into level %u layer %d of serial %llu passed over: its image starts at level %u (DM_VK_SPARSE_TRIM)", dl, (int)dz0 + c->dr.zoffset, (unsigned long long)d->serial, d->base); }
     if (!vka_img_lv(s, &sl) || !vka_img_lv(d, &dl)) return;
     VkImageAspectFlags sa = s->aspect & (s->f.kind >= 3 ? VK_IMAGE_ASPECT_DEPTH_BIT | VK_IMAGE_ASPECT_STENCIL_BIT : VK_IMAGE_ASPECT_COLOR_BIT), da = d->aspect;
     int bits = (sa == VK_IMAGE_ASPECT_COLOR_BIT) != (da == VK_IMAGE_ASPECT_COLOR_BIT);   // between a colour and a depth texture

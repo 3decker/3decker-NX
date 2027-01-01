@@ -490,6 +490,7 @@ int main(void){
 #include <string.h>
 #include <vulkan/vulkan_core.h>
 #define VRED(...) ((void)0)
+#include "vka_soft.h"
 #define drawn_follow(...) ((void)0)
 #define VRED_ONCE(...) ((void)0)
 #define VLOGQ(...) ((void)0)
@@ -505,7 +506,7 @@ typedef struct {
     int vbind,vtrack,vretry,gpu_owned,wbf_waiting,dcap,watch,refs;
     uint32_t vmin, bfloor, usage;
     struct { uint64_t layer_size; } L;
-    uint64_t va, bneed, swap_fence; void *rs; uint8_t *vmins;
+    uint64_t va, bneed, swap_fence; void *rs; uint8_t *vmins, trimmed;
     void *mem, *vpool;
     nvn_texdesc d;
     vka_fmt f;
@@ -597,6 +598,8 @@ static int g_rebase;
 static unsigned common=2;
 #define sparse_base(p,m,d,l,v) ((*(v)=im->layers==2 ? common : im->vmin),im->layers==2 ? 0u : im->vmin)
 #define dense_floor(d,l,b) (b)
+static int trim;
+#define sparse_start(d,l,any,vmin) (trim && (vmin)>(any) ? (vmin) : (uint32_t)(any))
 #define redirty_ids(i) (invalidations++)
 #define vka_rp_cb() VK_NULL_HANDLE
 static uint64_t prep_fence=7;
@@ -689,6 +692,10 @@ int main(int argc,char **argv) {
         present[0]=4; gen++;
         sparse_refresh(&im0,(VkCommandBuffer)1,1);
         assert(!sparse_need(&im0) && invalidations==7);
+        // DM_VK_SPARSE_TRIM: pages mapped finer in some layers only leave the image where the views start; a start that moved finer, or the switch off, makes it again
+        space=1000; trim=1; gen++; sparse_refresh(&im0,(VkCommandBuffer)1,1); assert(!refreshes && im0.base==2);
+        common=1; gen++; sparse_refresh(&im0,(VkCommandBuffer)1,1); assert(refreshes==1 && im0.base==1 && im0.trimmed);
+        im0.bneed=100; trim=0; gen++; sparse_refresh(&im0,(VkCommandBuffer)1,1); assert(refreshes==2 && !im0.base && !im0.trimmed);
         free(im0.vmins);
         return 0;
     }
