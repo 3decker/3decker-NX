@@ -38,7 +38,7 @@ final class KartCompanionView extends View {
     static void want(Context c, String titleId, boolean on) { Prefs.of(c).edit().putBoolean(Prefs.gameKey(CHOICE, titleId), on).apply(); }
     /** The test build's look at this page on a phone with one screen: over the lower half of the game (GameActivity.raceMapTest). Never in a build for players: only this package answers */
     static boolean test(Context c, String titleId) {
-        if (!has(titleId) || !"dev.threedecker.nx.test".equals(c.getPackageName())) return false;
+        if (!GameMaps.has(titleId) || !"dev.threedecker.nx.test".equals(c.getPackageName())) return false;
         try { return "1".equals(Class.forName("android.os.SystemProperties").getMethod("get", String.class, String.class).invoke(null, "debug.tdx.racemap", "")); }
         catch (ReflectiveOperationException | RuntimeException | LinkageError e) { return false; }
     }

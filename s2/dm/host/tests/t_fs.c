@@ -308,6 +308,26 @@ static int spare_is(const char *save, const char *text) {
     char n[1200], a[1300]; snprintf(n, sizeof n, "%s.new", save); snprintf(a, sizeof a, "%s/a", n);
     return spare_on() ? g_mnt[0].spare > 0 && same(a, text) : g_mnt[0].spare <= 0 && access(n, F_OK) != 0;
 }
+// 3DECKER-NX: the host's own reads of the game's files (hle.h dm_fs_read_own): under whatever name the game mounts them, and a file packed with a dictionary of Pack/ZsDic.pack.zs
+#include "zdict_fixture.h"
+static void dict_tests(const char *root) {
+    printf("The game's zstd dictionaries\n");
+    char dir[1100], p[1200]; snprintf(dir, sizeof dir, "%s/dict", root); mkdir(dir, 0755); snprintf(p, sizeof p, "%s/Pack", dir); mkdir(p, 0755);
+    enum { HEAD = 12, SARC = 0x40 + sizeof zdict_bytes };   // a zstd frame of one raw block, as its name says: magic, a 4-byte content size, the block's head
+    static uint8_t f[HEAD + SARC]; uint8_t *a = f + HEAD; const uint32_t size = SARC, block = size << 3 | 1; memset(f, 0, sizeof f); memcpy(f, zdict_frame, 4); f[4] = 0xa0; memcpy(f + 5, &size, 4); memcpy(f + 9, &block, 3);
+    memcpy(a, "SARC", 4); a[4] = 0x14; a[0xc] = 0x40; memcpy(a + 0x14, "SFAT", 4); a[0x14 + 6] = 1;
+    const uint32_t end = sizeof zdict_bytes; memcpy(a + 0x20 + 12, &end, 4); memcpy(a + 0x40, zdict_bytes, sizeof zdict_bytes);
+    char z[1200]; snprintf(z, sizeof z, "%s/Pack/ZsDic.pack.zs", dir); nup_write(z, f, sizeof f); snprintf(p, sizeof p, "%s/line.zs", dir); nup_write(p, zdict_frame, sizeof zdict_frame);
+    snprintf(p, sizeof p, "%s/plain.txt", dir); nup_write(p, (const uint8_t *)"plain", 5);
+    unsetenv("DM_ROMFS_OVERLAY"); g_nmnt = 0; size_t n = 1; CHECK(!dm_fs_read_own("plain.txt", &n) && !n, "nothing is mounted: no file");
+    setenv("DM_ROMFS", dir, 1); CHECK(h_fs_MountRom("anyname", NULL, 0) == RES_OK, "a folder mounts under a name of the game's own");
+    uint8_t *d = dm_fs_read_own("plain.txt", &n); CHECK(d && n == 5 && !memcmp(d, "plain", 5), "a file is read by its path alone"); free(d);
+    d = dm_fs_read_own("line.zs", &n); CHECK(d && n == strlen(zdict_line) && !memcmp(d, zdict_line, n), "a file packed with a dictionary is unpacked with it"); free(d);
+    CHECK(!dm_fs_read_own("none.zs", &n) && !n, "a file that is not there");
+    a[0x44] ^= 1; nup_write(z, f, sizeof f); CHECK(!dm_fs_read_own("line.zs", &n) && !n, "its dictionary is not in the archive: no file, not a wrong one");
+    unlink(z); CHECK(!dm_fs_read_own("line.zs", &n) && !n, "no archive: no file");
+    g_nmnt = 0; unsetenv("DM_ROMFS");
+}
 int main(void) {
     // Root deletes from a read-only folder anyway, and the cases of a leftover that cannot be cleared need one that stays: as an ordinary user, before any file is made
     if (!geteuid() && (setgroups(0, NULL) || setgid(65534) || setuid(65534))) { perror("t_fs: as an ordinary user"); return 1; }
@@ -446,6 +466,7 @@ int main(void) {
         CHECK(!img_open(ip), "a cut-off image is refused");
     }
     nup_tests(root);
+    dict_tests(root);
     snprintf(save, sizeof save, "%s/save", root); snprintf(work, sizeof work, "%s.work", save);
     mkdir(save, 0755); snprintf(p, sizeof p, "%s/a", save); put(p, "old");
     setenv("DM_SAVE", save, 1); setenv("DM_TEST_FS_FAIL", "write:5:28", 1);   // the 5th save write fails, errno 28 = ENOSPC
