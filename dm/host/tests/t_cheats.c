@@ -369,6 +369,18 @@ int main(void) {
     dm_cheats_exit();
     CHECK(!exists(".cheats-running-0100000000000000"), "a clean exit removes the flag");
 
+    // ---- 3DECKER-NX: a {Name} that says master waits for a cheat (cheats_master.h) ----
+    g_woken = 0;
+    fresh("waits", "{Mastercode}\n04000000 00004140 00000001\n{60 FPS}\n04000000 00004144 00000002\n[S]\n04000000 00004148 00000003\n");
+    load_all(); cheats_pass();
+    CHECK(rd32(0x4140) == 0 && rd32(0x4144) == 2 && rd32(0x4148) == 0, "no cheat on: the master code waits, another {Name} runs");
+    dm_cheat_toggle(at("S", 0)); cheats_pass();
+    CHECK(rd32(0x4140) == 1 && rd32(0x4148) == 3, "a cheat turned on: its master code runs in the same pass");
+    dm_cheat_toggle(at("S", 0)); wr32(0x4140, 0); cheats_pass();
+    CHECK(rd32(0x4140) == 1, "turned off again: the master code goes on, as on a Switch");
+    g_woken = 0; fresh("alone", "{Mastercode}\n04000000 00004140 00000001\n"); load_all(); cheats_pass();
+    CHECK(rd32(0x4140) == 1, "a file of master codes alone runs them");
+
     // ---- a compiled file of a new build takes the toggles of the previous build ----
     fresh("carry", "[Gold]\n04000000 000040D0 00000001\n[Silver]\n04000000 000040D4 00000001\n");
     put("1111111111111111.meta.tsv", "# cheat_anchor.py: compiled from s.cheats.toml for build 1111111111111111 on 2026-10-26\n"
