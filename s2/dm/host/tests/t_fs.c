@@ -415,6 +415,11 @@ int main(void) {
             CHECK(read_fs("rom:/data/c", got, sizeof got) && !strcmp(got, "xy") && g_mnt[0].img->e[4].flags == 0, "opening a clean file names nothing");
             CHECK(read_fs("rom:/data/a", got, sizeof got) && !strcmp(got, "hello") && g_mnt[0].img->e[2].flags == (IMG_ENT_DAMAGED | IMG_ENT_REPORTED), "the damaged file reads as written, and is named");
             CHECK(read_fs("rom:/data/a", got, sizeof got) && !strcmp(got, "hello"), "and reads again");
+            uint64_t ih = 0; size_t in = 0; char ib[4];
+            CHECK(!h_fs_OpenFile(&ih, "rom:/data/c", MODE_READ) && !truncate(ip, 38), "the mounted image loses the last byte of a two-byte file");
+            CHECK(h_fs_ReadFile(&in, ih, 0, ib, 2) == RES_FAIL && h_fs_ReadFile(&in, ih, 1, ib, 1) == RES_FAIL, "bytes the storage no longer has are an error, not a short read");
+            CHECK(!h_fs_ReadFile(&in, ih, 2, ib, 1) && !in, "the file's own end still gives zero bytes");
+            h_fs_CloseFile(ih);
             g_nmnt = 0;
             e[2].flags = 2; memcpy(img + 39, e, sizeof e); f = fopen(ip, "wb"); fwrite(img, 1, sizeof img, f); fclose(f);
             CHECK(!img_open(ip), "an unknown flag on a file is refused");

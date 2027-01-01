@@ -1375,7 +1375,9 @@ HLE_FORCE("_ZN2nn2fs8ReadFileEPmNS0_10FileHandleElPvm", "fsp-srv → pread(2)", 
                 LOG("[RED] fs ReadFile into %p+%#zx failed at +%#zx (EFAULT): VM region %#lx+%#lx protection %d%s", buf, sz, got, (unsigned long)ra, (unsigned long)rs, !kr ? prot : -1, !kr ? "" : " (none)");
                 errno = e; }
             return err_res("pread", "fd"); }
-        if (r == 0) break;
+        if (r == 0) {
+            if (!image) break;   // a file's end. 3DECKER-NX: from asterwake 6c461ef3 (GPL-3.0): an image's read stops at the entry's end (above), so here the storage ended early: an error, not bytes the game never gets
+            errno = EIO; return err_res("pread", "an image cut short"); }
         got += r;
         reprep = 0;   // 3DECKER-NX: as Switch 1 (72be2ba8e, #1444): the 8 EFAULT retries count per stuck offset, not across a large read that keeps moving
     }
