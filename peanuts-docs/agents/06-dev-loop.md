@@ -1,5 +1,7 @@
 # 06 — The developer loop: which tool when, and before a pull request
 
+> **3decker-NX:** this page also tells of the Mac and iPhone host, which was removed, and of other projects. A `DM_` switch listed in [env_switches_absent.tsv](../reference/env_switches_absent.tsv) does nothing in the Switch 1 engine.
+
 One page for people and agents: the tools this repository has for building, running, debugging, measuring and checking a change, when to use which, and what a pull request needs. It links to where each tool is described instead of repeating it. Game files, builds and runs stay outside the repository ([AGENTS.md](../../AGENTS.md)).
 
 Banana Native's target is Android: a change is checked with the unit tests, the Python tests and short runs on a phone ([Checking a change for Android](#checking-a-change-for-android)). The Mac tools in sections 1-5 are nxnative's upstream toolchain, used for bring-up, shader builds and debugging; they are not a required check.

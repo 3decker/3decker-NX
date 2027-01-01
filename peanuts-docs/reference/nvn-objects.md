@@ -1,5 +1,7 @@
 # NVN objects
 
+> **3decker-NX:** this page also tells of the Mac and iPhone host, which was removed, and of other projects. A `DM_` switch listed in [env_switches_absent.tsv](env_switches_absent.tsv) does nothing in the Switch 1 engine.
+
 NVN object layouts, memory pools, command memory, queues, syncs and entry points (`dm/gfx/nvn/hle_nvn.c`). Each entry: symptom, cause, fix, the games it was found on. The [symptom index](../agents/symptoms.md) lists every symptom.
 
 ## Object sizes

@@ -1,5 +1,7 @@
 # Services and SDK calls
 
+> **3decker-NX:** this page also tells of the Mac and iPhone host, which was removed, and of other projects. A `DM_` switch listed in [env_switches_absent.tsv](env_switches_absent.tsv) does nothing in the Switch 1 engine.
+
 SDK calls and system services the host answers (`dm/host/hle_*.c`). Each entry: symptom, cause, fix, the games it was found on. The [symptom index](../agents/symptoms.md) lists every symptom.
 
 ## Service connections

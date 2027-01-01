@@ -34,7 +34,7 @@
 
 - **Short hitches in busy scenes** on a warm phone (see Frame rate). Playing while the phone is not charging, and out of a case, keeps it cooler.
 - **Audio.** The game plays FMOD's sound on one output and the SDK's audio renderer on another. The renderer's catch-up frames (frames the host renders when the game updates twice with none in between) ran the voices ahead of their data and left one silent 5 ms block in every 3: a crackle in the movies and in play. The profile turns them off; the renderer opens with no effects, so it does not need them.
-- **Skinned characters** (Woody, Bullseye, Hamm…) need the profile's `DM_VK_SCALED_FETCH=1`: the Adreno 740 cannot fetch their bone indices' format (`R8G8B8A8_USCALED`), and without the switch their pipelines are skipped, so they are not drawn and the game looks first-person.
+- **Skinned characters** (Woody, Bullseye, Hamm…) needed nx2android's `DM_VK_SCALED_FETCH=1`, which 3decker-NX does not have (it converts these formats by itself on Qualcomm's own driver, `DM_VK_VIN_SCALED_CVT`): the Adreno 740 cannot fetch their bone indices' format (`R8G8B8A8_USCALED`), and without the switch their pipelines are skipped, so they are not drawn and the game looks first-person.
 - Not tested yet: past the first level, the Toy Box mode, and other devices.
 
 ## Open

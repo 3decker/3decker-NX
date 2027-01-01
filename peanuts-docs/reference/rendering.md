@@ -1,5 +1,7 @@
 # Rendering
 
+> **3decker-NX:** this page also tells of the Mac and iPhone host, which was removed, and of other projects. A `DM_` switch listed in [env_switches_absent.tsv](env_switches_absent.tsv) does nothing in the Switch 1 engine.
+
 The replay on Metal (`dm/gfx/nvn/nvn_mtl.m`) and the Vulkan and OpenGL layers. Each entry: symptom, cause, fix, the games it was found on. The [symptom index](../agents/symptoms.md) lists every symptom.
 
 ## Driver loading

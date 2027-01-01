@@ -1,5 +1,7 @@
 # 04 — Graphics: NVN on Metal for a new title
 
+> **3decker-NX:** this page also tells of the Mac and iPhone host, which was removed, and of other projects. A `DM_` switch listed in [env_switches_absent.tsv](../reference/env_switches_absent.tsv) does nothing in the Switch 1 engine.
+
 The graphics layer records NVN commands into its own command format (`dm/gfx/nvn/hle_nvn.c`) and replays them as Metal 4 at submit time (`nvn_mtl.m`). Shaders are never translated at run time: the original Maxwell shader binaries are translated offline (Ryujinx's translator → SPIR-V → spirv-cross → metallib) and looked up by key. See `dm/gfx/README.md` for the full pipeline; this page lists what changes per title.
 
 This page describes nxnative's Metal path. Banana Native replays the same recorded commands on Vulkan (`dm/gfx/vk_android`) and loads the same translator's output as SPIR-V instead of metallibs: the shader keys, containers and binding census below hold for both; the Vulkan side (library, descriptor ABI, what the replay does) is in [peanuts-docs/development/android/SHADERS.md](../development/android/SHADERS.md).

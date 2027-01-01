@@ -6,7 +6,8 @@ below the epoch keeps the old default. The default gates also go into dm/gfx/vk_
   env_switches.py --check   exit 1 when the table or vka_dgates.h is not current, or a row has no meaning, an unknown class or a default gate that cannot hold
   env_switches.py --epoch   print the newest epoch (0 without default gates): a new game's baseline
 Writing and --check also print the gate lag: how many games' baselines are below the newest epoch (information only, target 0; it fails nothing).
-Either prints the names the docs quote that nothing reads (a removed switch a doc may still describe as working).
+The names the docs quote that nothing reads go into peanuts-docs/reference/env_switches_absent.tsv (3DECKER-NX; name and where the switch is, kept by hand like a meaning): a page may tell how a removed
+host or another project did something, and this list says that setting that name here does nothing. --check fails when it is not current.
 Switches read by vendored third-party code (dm/third_party is not scanned) are listed in dm/tools/env_switches_vendored.tsv (name, module directory under dm/third_party). Such a
 switch counts as read by the module. When the module's directory is present its sources are scanned too, and a listed switch the module does not read loses its row like any other;
 while the module is not vendored yet the list is trusted."""
@@ -22,6 +23,12 @@ TABLE = REPO / 'peanuts-docs/reference/env_switches.tsv'
 VENDORED = REPO / 'dm/tools/env_switches_vendored.tsv'   # name<TAB>module: switches read by dm/third_party/<module>
 HEAD = 'name\tclass\tmeaning\tepoch\told_default\tretire_by\n'   # a row that is no default gate ends after its meaning
 GATES_H = REPO / 'dm/gfx/vk_android/vka_dgates.h'
+ABSENT = REPO / 'peanuts-docs/reference/env_switches_absent.tsv'   # 3DECKER-NX: name<TAB>where
+ABSENT_HEAD = ('# Switches the docs name and the Switch 1 engine and its tools do not read: setting one does nothing there. dm/tools/env_switches.py writes the names; `where` is kept by hand:\n'
+               '# mac = the Mac and iPhone host, removed on 2026-12-09 (#2355); s2 = the Switch 2 engine (s2/) still reads it; other = another project, an older version, or no build at all;\n'
+               '# launcher = not the engine: the Android launcher reads it from env.txt.\n'
+               'name\twhere\n')
+WHERE = ('mac', 's2', 'other', 'launcher')
 RETIRED = 'peanuts-docs/reference/env_gates_retired.tsv'   # name and epoch of each default gate whose old path is gone: the newest epoch never falls, and the newest of these is the floor
 LEDGER = 'dm/tools/docs_patches.py'   # its OPTION_LEDGER names profile option rows (ledger_options)
 # files that name a default gate's switch without reading it: each replay tree's vka_ctl.c (the live tables name keys) and vka_dgates.h (the gate list; the Mali
@@ -220,12 +227,24 @@ def rows():
     return HEAD + ''.join(out), gates_h(gates), bad, gate_problems(gates), unread
 
 
+def absent(unread):   # 3DECKER-NX
+    """(the text of ABSENT for these names, the names with no or an unknown `where`): a name that is new in the docs gets `s2` when that engine's code quotes it, else `other`"""
+    old = dict(l.split('\t')[:2] for l in ABSENT.read_text(encoding='utf-8').split('\n') if '\t' in l and not l.startswith(('#', 'name\t'))) if ABSENT.exists() else {}
+    new = [n for n in unread if n not in old]
+    if new:
+        out = subprocess.run(['git', 'grep', '-hoE', '"' + NAME.replace('(?:', '(') + '"', '--', 's2/dm/*.c', 's2/dm/*.h', 's2/dm/*.inc', 's2/dm/*.py'], cwd=REPO, capture_output=True, text=True, encoding='utf-8').stdout
+        s2 = {x.strip('"') for x in out.split()}
+        old.update({n: 's2' if n in s2 else 'other' for n in new})
+    return ABSENT_HEAD + ''.join(f'{n}\t{old[n]}\n' for n in unread), [n for n in unread if old[n] not in WHERE]
+
+
 if __name__ == '__main__':
     if sys.argv[1:] == ['--epoch']:
         print(window()[1])
         sys.exit(0)
     text, gates_text, bad, gate_bad, unread = rows()
-    if unread: print('quoted in the docs but read nowhere (check that each mention says it was removed): ' + ' '.join(unread))
+    absent_text, no_where = absent(unread)   # 3DECKER-NX: a list with its own file, in place of a line of 190 names nobody read
+    print(f'{len(unread)} switches are quoted in the docs and read nowhere: {ABSENT.relative_to(REPO).as_posix()}')
     epoch = window()[1]
     lag, ngames = gate_lag(epoch)
     print(f'gate lag: {len(lag)} of {ngames} games have a baseline below the newest epoch {epoch} (information, target 0)')
@@ -235,8 +254,12 @@ if __name__ == '__main__':
         if bad: problems.append('switches without a meaning or a class (one of ' + ', '.join(CLASSES) + '): ' + ' '.join(bad))
         if not GATES_H.exists() or GATES_H.read_text(encoding='utf-8') != gates_text: problems.append('dm/gfx/vk_android/vka_dgates.h is not the table\'s default gates: run dm/tools/env_switches.py')
         problems += ['default gate ' + x for x in gate_bad]
+        if not ABSENT.exists() or ABSENT.read_text(encoding='utf-8') != absent_text:   # 3DECKER-NX
+            problems.append(f'{ABSENT.relative_to(REPO).as_posix()} does not list the switches the docs quote and nothing reads: run dm/tools/env_switches.py, then check `where` of the new rows')
+        if no_where: problems.append('absent switches whose `where` is not one of ' + ', '.join(WHERE) + ': ' + ' '.join(no_where))
         print('\n'.join(problems))
         sys.exit(1 if problems else 0)
+    ABSENT.write_text(absent_text, encoding='utf-8', newline='\n')   # 3DECKER-NX
     TABLE.write_text(text, encoding='utf-8', newline='\n')   # LF on Windows too: the file is kept byte for byte (.gitattributes: -text)
     print(f'{TABLE.relative_to(REPO)}: {text.count(chr(10)) - 1} switches, {len(bad)} without a meaning')
     GATES_H.write_text(gates_text, encoding='utf-8', newline='\n')

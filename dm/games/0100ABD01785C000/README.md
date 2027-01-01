@@ -48,5 +48,5 @@ Update 1.0.3 (`v196608`) over the base game, SDK 13.3.0. Valve's Source engine a
 ## Open
 
 - The test chambers (portals, the portal gun from `sp_a1_intro3`, lasers in Chapter 2) are untested: reach them through the departure elevator.
-- The `render_cond` row was retired on 2026-12-08: the Mac host, where this game plays, is not supported. If the iPhone build shows the vault's furniture vanishing, set `DM_NVN_RC_GPU=1` (the GPU decides those conditions, #2159) or put `render_cond off` back in `game.tsv`.
+- The `render_cond` row was retired on 2026-12-08, with the Mac and iPhone host it was for; that host's `DM_NVN_RC_GPU` (#2159) went with it.
 - An iPhone build and test.
