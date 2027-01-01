@@ -29,8 +29,22 @@ def _build_dir():
     return out
 
 
-@lru_cache(None)
+_failed = {}
+
+
 def _compile(name, sources):
+    # lru_cache keeps no exception: without this every scenario of a program that does not compile compiles it again
+    if (name, sources) in _failed:
+        raise RuntimeError(f"{name} did not compile (see the first failure)") from _failed[name, sources]
+    try:
+        return _program(name, sources)
+    except subprocess.CalledProcessError as e:
+        _failed[name, sources] = e
+        raise
+
+
+@lru_cache(None)
+def _program(name, sources):
     out = _build_dir()
     exe = out / name
     subprocess.run([

@@ -35,6 +35,9 @@ static void expect(const char *what, plat_qos_t a, plat_qos_t b, plat_qos_t c, p
 int main(void) {
     const plat_qos_t ACT = PLAT_QOS_USER_INTERACTIVE, INI = PLAT_QOS_USER_INITIATED, UTI = PLAT_QOS_UTILITY;
     alarm(20);
+    // A phone gives an app negative nice values; a computer only to root or with RLIMIT_NICE, and without them no thread can take the class of the one that presents
+    if (plat_qos_set_self(ACT)) { puts("qos edges: skipped: this system refuses a negative nice value (run as root, or with ulimit -e 40)"); return 0; }
+    plat_qos_set_self(INI);
     pthread_key_create(&g_keythr, NULL);
     setenv("DM_QOS_MAP", "1", 1); unsetenv("DM_QOS_EDGES"); qos_map_init();
     static thr_t me; enter(&me, 0, 44);

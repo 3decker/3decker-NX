@@ -2,7 +2,7 @@
 all of `make run`'s for arm64 with arm64/cc, runs each under qemu's user mode, several at a time, and prints what passed. Results and each test's output go to build/arm64/results.
 Needs a Linux with clang, lld, make, qemu-user, gcc-aarch64-linux-gnu and libc6-dev-arm64-cross. clang's arm64 sanitizer runtime cannot be installed beside the PC's own (the packages replace each
 other, and every sanitizer build of the PC breaks), so that package and the arm64 libstdc++ are only unpacked, in build/arm64/tools (ARM64_ROOT: a folder that holds them already)."""
-import argparse, glob, hashlib, os, re, shutil, subprocess, sys, tempfile, time
+import argparse, glob, os, re, shutil, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -140,20 +140,9 @@ def main():
             runs.append((script.search(s)[1], s))
     sel = lambda n: n not in SKIP and (not a.only or n in a.only)
     built = [x for x in dict.fromkeys(built) if sel(Path(x).name) or (x.endswith('.so') and not a.only)]
-    h = hashlib.sha256()   # make knows a test's own files; what every test is built with is known here
-    for p in [*sorted(HERE.rglob('*')), TESTS / '../plat/plat_android.c', TESTS / '../plat/plat.h', TESTS / '../hle_bigstack.c']:
-        if p.is_file() and p.name != 'run.py':
-            h.update(p.read_bytes())
-    stamp = OUT / 'with'
-    same = stamp.exists() and stamp.read_text() == h.hexdigest()
-    for x in built:   # a wrapped program is as old as its .elf
-        p = TESTS / x
-        if not same:
-            p.unlink(missing_ok=True)
-            Path(f'{p}.elf').unlink(missing_ok=True)
-        if Path(f'{p}.elf').exists() and p.exists():
-            Path(f'{p}.elf').replace(p)
-    stamp.write_text(h.hexdigest())
+    for x in built:   # make -k goes on after a compile that fails and leaves the old program: none is there to run as if it were new
+        (TESTS / x).unlink(missing_ok=True)
+        Path(f'{TESTS / x}.elf').unlink(missing_ok=True)
     log = ''
     dirs = {}
     for x in built:   # a mod library's tests have a Makefile of their own
