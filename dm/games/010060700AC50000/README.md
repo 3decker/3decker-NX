@@ -1,5 +1,7 @@
 # Marvel Ultimate Alliance 3: The Black Order (`010060700AC50000`)
 
+> **3decker-NX, 2026-12-31:** `shader_optional.tsv` from [peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/010060700AC50000) 1.0.2 (c690b7f4, davdxpx, GPL-3.0-only): 50 of the map's shaders were saved from runs of the game and are in no game file, so Prepare on a phone cannot make them and no longer stops for them (reports #1690, #1881 and #2476). Not run in this app. Draws that ask for one of them are translated when they come. The 30 fps mode stays this app's own.
+
 > **3decker-NX:** profile from upstream PR igawa6/peanuts-native#3284, not yet tested in 3decker-NX (sin probar). The runs below are the PR author's, on Peanuts Native.
 
 Base game v524288 (the game shows Ver. 4.0.1), SDK 6.5.0, modules `main`, `subsdk0`, `subsdk1` and `sdk`. Koei Tecmo's KTGL engine draws on NVN through nn::gfx; NintendoWare plays the sound and draws the text. The profile is provisional: the memory keys in `game.tsv` are `profile_guess.py`'s rules, not a heap measurement, and no `readiness.tsv` row puts the title in the release's game list, so it runs only from a build that names it (`-PnxGames=010060700AC50000`).
