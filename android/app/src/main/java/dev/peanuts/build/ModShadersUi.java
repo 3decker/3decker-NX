@@ -58,6 +58,19 @@ public final class ModShadersUi {
         ArrayList<String> ask = new ArrayList<>();
         for (ModStore.Mod m : todo) if (!failed.contains(m.dir.getPath())) ask.add(m.dir.getPath());
         if (ask.isEmpty()) return false;
+        return ask(a, titleId, packDir, ask, null, "Translating mod shaders", ModShaders.waitText(play), play ? "Play without them" : "Not now", ModShaders::progressText, (code, line) -> {
+            if (code != ModShaders.DONE && code != ModShaders.BUSY && code != ModShaders.STOPPED) failed.addAll(ask);
+            if (then != null) then.run();
+        });
+    }
+
+    /**
+     * 3DECKER-NX: the packer's run behind the wait dialog, for a mod's shaders (before) and for those saved while playing (played: their folder, null for mods; ask is then the one output
+     * folder: PlayedShadersUi). progress: the log to the wait's text. done: the code and the packer's line, on the main thread. False when the packer could not be reached
+     */
+    static boolean ask(Activity a, String titleId, File packDir, ArrayList<String> ask, String played, String heading, String note, String stop, java.util.function.Function<String, String> progress,
+            java.util.function.BiConsumer<Integer, String> done) {
+        if (running) return false;
         Context app = a.getApplicationContext();
         File log = ModShaders.logFile(app.getFilesDir(), titleId);
         Handler ui = new Handler(Looper.getMainLooper());
@@ -65,14 +78,14 @@ public final class ModShadersUi {
         Messenger[] service = new Messenger[1];
 
         Sheet.Body box = new Sheet.Body(a);
-        TextView text = box.text(ModShaders.progressText(null));
-        box.note(ModShaders.waitText(play));
+        TextView text = box.text(progress.apply(null));
+        box.note(note);
         android.widget.ProgressBar bar = PUi.progress(a);
         bar.setIndeterminate(true);
         bar.setMax(1000);
         box.group(bar);
-        AlertDialog wait = PUi.sheet(a, "Translating mod shaders", box).setCancelable(false)
-                .setNegativeButton(play ? "Play without them" : "Not now", (d, w) -> {
+        AlertDialog wait = PUi.sheet(a, heading, box).setCancelable(false)
+                .setNegativeButton(stop, (d, w) -> {
                     try { if (service[0] != null) service[0].send(Message.obtain(null, 8)); } catch (RemoteException e) { /* the packer is gone: its answer ends the wait */ }   // PackService.MSG_MOD_SHADERS_STOP
                 }).create();
 
@@ -87,8 +100,7 @@ public final class ModShadersUi {
             if (code == ModShaders.DONE) Log.i(TAG, "mod shaders: " + titleId + ": " + line);
             else Log.w(TAG, "mod shaders: " + titleId + ": not translated (" + (code == ModShaders.BUSY ? "the packer is busy" : code == ModShaders.STOPPED ? "stopped" : "error, code " + code)
                     + "): " + line + "; the game goes on without them (log " + log + ")");
-            if (code != ModShaders.DONE && code != ModShaders.BUSY && code != ModShaders.STOPPED) failed.addAll(ask);
-            if (then != null) then.run();
+            done.accept(code, line);
         };
         Messenger reply = new Messenger(new Handler(Looper.getMainLooper(), m -> {
             if (m.what != 7) return false;   // PackService.MSG_MOD_SHADERS_DONE
@@ -104,6 +116,7 @@ public final class ModShadersUi {
                 d.putString(ModShaders.KEY_TITLE, titleId);
                 d.putString(ModShaders.KEY_PACK, packDir.getPath());
                 d.putStringArrayList(ModShaders.KEY_MODS, ask);
+                if (played != null) d.putString(ModShaders.KEY_PLAYED, played);   // 3DECKER-NX
                 m.setData(d);
                 m.replyTo = reply;
                 try { service[0].send(m); } catch (RemoteException e) { end.accept(ModShaders.BUSY, "the packer could not be asked: " + e); }
@@ -131,7 +144,7 @@ public final class ModShadersUi {
                 String t = log.lastModified() >= t0 - 1000 ? ShaderUpgrade.read(log) : null;
                 long[] p = ShaderUpgrade.progress(t);
                 if (p != null && p[1] > 0) { bar.setIndeterminate(false); bar.setProgress((int) Math.min(1000, p[0] * 1000 / p[1])); }
-                text.setText(ModShaders.progressText(t));
+                text.setText(progress.apply(t));
                 ui.postDelayed(this, POLL_MS);
             }
         };

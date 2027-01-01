@@ -340,6 +340,9 @@ public final class GameSettings {
         Ui.Setting pso = new Ui.Setting(a, "🧵", "Background pipelines", null).toggle(a, Prefs.psoAsync(a, id), (b, on) -> { Prefs.psoAsync(a, id, on); refresh[0].run(); })   // PEANUTS(upstream-candidate)
                 .says("A short pop-in, not a stutter", "Made when first drawn: may stutter");
         advanced.add(track(recRows, Recommend.PSO_ASYNC, pso));   // PEANUTS(upstream-candidate)
+        if (dev.peanuts.build.PlayedShaders.covers(id))   // 3DECKER-NX
+            advanced.add(new Ui.Setting(a, "🧷", "Missing graphics", null).toggle(a, Prefs.playedShaders(a, id), (b, on) -> Prefs.playedShaders(a, id, on))
+                    .says("Saved while you play, then offered", "Not saved"));
         if (Pack.guestVulkan(id))   // PEANUTS: a guest Vulkan game compiles its own pipelines on the phone (DM_VK_GUEST_PCACHE); applies at the next start
             advanced.add(new Ui.Setting(a, "💽", "Shader cache", null).toggle(a, Prefs.guestPcache(a, id), (b, on) -> Prefs.guestPcache(a, id, on))
                     .says("Compiled shaders kept: later runs stutter less", "Compiled again every run"));

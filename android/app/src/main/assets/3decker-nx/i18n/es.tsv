@@ -6996,3 +6996,17 @@ Remove {} data?	¿Quitar los datos de {}?
 Choose a cover	Elegir portada
 Use the usual cover	Usar la portada de siempre
 A Switch 2 game: these folders are for Switch 1 games. Open the Switch 2 section, tap + and choose this file there.	Un juego de Switch 2: estas carpetas son para juegos de Switch 1. Abre la sección de Switch 2, toca + y elige ahí este archivo.
+{} new graphics were found while you played. Add them? The game does not need to be prepared again.	Se encontraron {} gráficos nuevos mientras jugabas. ¿Añadirlos? No hace falta preparar el juego otra vez.
+1 new graphic was found while you played. Add it? The game does not need to be prepared again.	Se encontró 1 gráfico nuevo mientras jugabas. ¿Añadirlo? No hace falta preparar el juego otra vez.
+Adding graphics	Añadiendo gráficos
+The game stays as it is if this is stopped.	Si lo detienes, el juego se queda como está.
+Graphics: {} of {}	Gráficos: {} de {}
+{} graphics were added. They show from the next start.	Se añadieron {} gráficos. Se verán la próxima vez que abras el juego.
+1 graphic was added. It shows from the next start.	Se añadió 1 gráfico. Se verá la próxima vez que abras el juego.
+They could not be added. The game stays as it was.	No se pudieron añadir. El juego se queda como estaba.
+The app is preparing something else. The graphics stay saved.	La app está preparando otra cosa. Los gráficos siguen guardados.
+Missing graphics	Gráficos que faltan
+Saved while you play, then offered	Se guardan al jugar y luego se ofrecen
+Not saved	No se guardan
+Keeps the graphics the game asks for that its preparation lacks, and offers to add them when you come back. They stay on this phone.	Guarda los gráficos que el juego pide y que faltan en su preparación, y ofrece añadirlos al volver. Se quedan en este teléfono.
+Graphics found while playing	Gráficos encontrados al jugar

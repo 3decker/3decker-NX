@@ -1131,6 +1131,7 @@ public final class PackService extends Service {
         Bundle d = m.getData();
         String title = d.getString(dev.peanuts.mods.ModShaders.KEY_TITLE, ""), pack = d.getString(dev.peanuts.mods.ModShaders.KEY_PACK, "");
         ArrayList<String> mods = d.getStringArrayList(dev.peanuts.mods.ModShaders.KEY_MODS);
+        String played = d.getString(dev.peanuts.mods.ModShaders.KEY_PLAYED);   // 3DECKER-NX: the folder of the shaders saved while playing; mods is then the one folder of their libraries (PlayedShaders)
         if (to == null) return;
         String busy = mods == null || mods.isEmpty() || !title.matches("[0-9A-Fa-f]{16}") ? "nothing to translate"
                 : engine.simulated() ? "a simulated packer" : worker != null ? "a build or a full check runs" : null;
@@ -1164,10 +1165,11 @@ public final class PackService extends Service {
                 for (String md : mods) {
                     File mod = new File(md);
                     Files.write(log.toPath(), (dev.peanuts.mods.ModShaders.MOD_LINE + mod.getName() + "\n").getBytes(StandardCharsets.UTF_8), java.nio.file.StandardOpenOption.APPEND);
-                    code = engine.run(dev.peanuts.mods.ModShaders.TOOL, new String[] {new File(mod, "romfs").getPath(), lib == null ? "-" : lib.getPath(), new File(mod, "shaders").getPath()}, log.getPath());
+                    if (played != null) code = engine.run(dev.peanuts.build.PlayedShaders.TOOL, new String[] {played, lib == null ? "-" : lib.getPath(), md}, log.getPath());   // 3DECKER-NX
+                    else code = engine.run(dev.peanuts.mods.ModShaders.TOOL, new String[] {new File(mod, "romfs").getPath(), lib == null ? "-" : lib.getPath(), new File(mod, "shaders").getPath()}, log.getPath());
                     Log.i(TAG, "mod shaders: " + mod + ": exit " + code);
                     if (code != 0) {   // the tool failed on this mod: marked, so each start does not translate it again (a reinstall or a new shader version tries anew)
-                        if (code != PackEngine.INTERRUPTED) try { File shaders = dev.peanuts.mods.ModShaders.dir(mod, dev.nxnative.android.BuildConfig.NX_DMSH_VK_CHAIN); shaders.mkdirs(); new File(shaders, dev.peanuts.mods.ModShaders.FAILED_MARK).createNewFile(); } catch (java.io.IOException ignored) { }
+                        if (code != PackEngine.INTERRUPTED && played == null) try { File shaders = dev.peanuts.mods.ModShaders.dir(mod, dev.nxnative.android.BuildConfig.NX_DMSH_VK_CHAIN); shaders.mkdirs(); new File(shaders, dev.peanuts.mods.ModShaders.FAILED_MARK).createNewFile(); } catch (java.io.IOException ignored) { }
                         break;
                     }
                     ok++;

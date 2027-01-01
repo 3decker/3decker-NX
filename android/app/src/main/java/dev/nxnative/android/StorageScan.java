@@ -380,6 +380,7 @@ final class StorageScan {
         List<Item> out = new ArrayList<>();
         if (titleId == null || !titleId.matches(TITLE)) return out;
         if (r.noBackup != null) add(r, out, Kind.BUILD_CACHES, new File(new File(r.noBackup, "reuse"), titleId.toUpperCase(Locale.ROOT)), r.noBackup);
+        if (r.noBackup != null) add(r, out, Kind.GAME_DATA, new File(new File(r.noBackup, "played"), titleId.toUpperCase(Locale.ROOT)), r.noBackup);   // 3DECKER-NX: PlayedShaders
         for (File f : list(r.ext == null ? null : new File(r.ext, "packs")))
             if (f.isDirectory() && f.getName().toUpperCase(Locale.ROOT).startsWith(titleId.toUpperCase(Locale.ROOT) + "-MOD-")) add(r, out, Kind.GAME_DATA, f, r.ext);
         return out;

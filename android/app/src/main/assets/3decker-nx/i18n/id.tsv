@@ -7234,3 +7234,17 @@ Remove {} data?	Hapus data {}?
 Choose a cover	Pilih sampul
 Use the usual cover	Pakai sampul biasa
 A Switch 2 game: these folders are for Switch 1 games. Open the Switch 2 section, tap + and choose this file there.	Game Switch 2: folder ini untuk game Switch 1. Buka bagian Switch 2, ketuk + lalu pilih file ini di sana.
+{} new graphics were found while you played. Add them? The game does not need to be prepared again.	{} grafis baru ditemukan saat Anda bermain. Tambahkan? Game tidak perlu disiapkan lagi.
+1 new graphic was found while you played. Add it? The game does not need to be prepared again.	1 grafis baru ditemukan saat Anda bermain. Tambahkan? Game tidak perlu disiapkan lagi.
+Adding graphics	Menambahkan grafis
+The game stays as it is if this is stopped.	Jika dihentikan, game tetap seperti semula.
+Graphics: {} of {}	Grafis: {} dari {}
+{} graphics were added. They show from the next start.	{} grafis ditambahkan. Terlihat mulai game dibuka berikutnya.
+1 graphic was added. It shows from the next start.	1 grafis ditambahkan. Terlihat mulai game dibuka berikutnya.
+They could not be added. The game stays as it was.	Tidak dapat ditambahkan. Game tetap seperti semula.
+The app is preparing something else. The graphics stay saved.	Aplikasi sedang menyiapkan hal lain. Grafis tetap tersimpan.
+Missing graphics	Grafis yang hilang
+Saved while you play, then offered	Disimpan saat bermain, lalu ditawarkan
+Not saved	Tidak disimpan
+Keeps the graphics the game asks for that its preparation lacks, and offers to add them when you come back. They stay on this phone.	Menyimpan grafis yang diminta game tetapi tidak ada dalam penyiapannya, dan menawarkan untuk menambahkannya saat Anda kembali. Tetap di ponsel ini.
+Graphics found while playing	Grafis yang ditemukan saat bermain
