@@ -214,6 +214,21 @@ public final class UpdateSavesJvmTest {
         check(has.isFile() && UpdateSaves.list(away).size() == 4, "the last copy of the folder out of reach stays: " + UpdateSaves.list(away));
         UpdateSaves.update(with, away, "2.1.13", "20270108-100000", UpdateSaves.CAP, 0, new ArrayList<>(), null);
         check(!has.isFile() && UpdateSaves.list(away).size() == 3, "and goes once the card is back: " + UpdateSaves.list(away));
+
+        // a console left out whole, after a copy that had its saves but not its picked folder (the card was out): each of its folders counts on its own, so the only copy with that folder stays
+        File parts = new File(t, "parts"), mine = new File(t, "mine"), card2 = new File(t, "card2/My save"), other = new File(t, "other");
+        write(new File(mine, "a"), "twenty bytes of save");
+        write(new File(card2, "b"), "1");
+        write(new File(other, "c"), "1");
+        List<UpdateSaves.Source> out1 = new ArrayList<>(Arrays.asList(new UpdateSaves.Source("switch/saves/", mine), new UpdateSaves.Source("wiiu/saves/", other))), in1 = new ArrayList<>(out1);
+        check(UpdateSaves.add(in1, "switch/folders/1/", card2, true), "the card is in");
+        File only = UpdateSaves.run(in1, parts, "2.1.7", "20270101-100000", UpdateSaves.CAP, null).zip;
+        UpdateSaves.update(out1, parts, "2.1.8", "20270102-100000", UpdateSaves.CAP, 0, Arrays.asList("switch/folders/1/My save"), null);
+        for (int i = 3; i < 9; i++) r = UpdateSaves.run(in1, parts, "2.1." + (6 + i), "2027010" + i + "-100000", 10, null);
+        check(r.left.size() == 1 && names(r.zip).equals(Arrays.asList("wiiu/saves/c")), "the console is left out whole: " + names(r.zip));
+        check(only.isFile(), "the only copy with the picked folder stays: " + UpdateSaves.list(parts));
+        UpdateSaves.run(in1, parts, "2.1.15", "20270109-100000", UpdateSaves.CAP, null);
+        check(!only.isFile() && UpdateSaves.list(parts).size() == 3, "and goes once a copy has it again: " + UpdateSaves.list(parts));
         System.out.println("ok");
     }
 }
