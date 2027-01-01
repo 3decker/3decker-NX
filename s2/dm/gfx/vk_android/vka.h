@@ -1057,7 +1057,7 @@ void vka_dyn_invalidate(void);                       // the draws' dynamic state
 void vka_compute_push_invalidate(void);               // another compute pass replaced set 0: the next dispatch pushes its descriptors again
 VkDescriptorSet vka_set_alloc(VkDescriptorSetLayout layout);   // from this submission slot's descriptor pool
 int vka_pass_keep(void);                             // DM_VK_PASS_KEEP=0: a SET_RT ends the pass, as before
-int vka_rt_same(const p_set_rt *a, int ha, const p_set_rt *b, int hb);   // the same targets: the same textures and views (vka_exec.c memu_same_rt)
+int vka_rt_keeps(const p_set_rt *a, const p_set_rt *b);   // a SET_RT of a over b leaves an open pass open: the same textures and views, as the pass compares them (vka_exec.c memu_same_rt)
 void vka_rp_set_rt(const p_set_rt *rt);              // OP_SET_RT while a pass stays open: notes a continuation of the same targets
 int vka_update_inline(VkCommandBuffer cb, uint64_t dst, uint64_t n, const void *data, int deferred);
 int vka_rp_ub_defer(uint64_t dst, uint64_t n, const void *data);   // OP_UPDATE_UB while a pass is open: 1 = kept for the pass's UBOs and flushed at vka_rp_end

@@ -676,7 +676,13 @@ static int rt_same(const p_set_rt *a, int ha, const p_set_rt *b, int hb) {
     return 1;
 }
 static vka_rtkey g_rp_key;   // the open pass's targets by value (rp_begin, DM_VK_RT_SERIAL); has 0: not kept
-int vka_rt_same(const p_set_rt *a, int ha, const p_set_rt *b, int hb) { return rt_same(a, ha, b, hb); }
+// 3DECKER-NX: as vka_rp_set_rt: with DM_VK_RT_SERIAL by the textures' serials too. The mesh look-ahead compared by record alone: a SET_RT the pass stayed open over stopped it all the
+// same, and the next mesh draw ended the pass for a batch of its own
+int vka_rt_keeps(const p_set_rt *a, const p_set_rt *b) {
+    if (rt_same(a, 1, b, 1)) return 1;
+    if (!VKA_ENV("DM_VK_RT_SERIAL", 0)) return 0;
+    vka_rtkey x = vka_rtkey_of(a, 1), y = vka_rtkey_of(b, 1); return vka_rtkey_same(&x, &y, view_same);
+}
 // ---------- Classic render passes (DM_VK_CLASSIC_RP) ----------
 // The game's passes as VkRenderPass objects begun with an imageless VkFramebuffer instead of dynamic rendering. Qualcomm's driver (Adreno 740, 512.863) spends 13 us of
 // CPU in a vkCmdBeginRendering + vkCmdEndRendering pair at the least and ~40 us in Donkey Kong Bananza's level (a quarter of the encoder thread, with ~110 passes a frame);
