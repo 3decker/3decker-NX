@@ -37,6 +37,8 @@
 #define H_CUR_THREAD  0xFFFF8000u
 
 enum { O_FREE, O_THREAD, O_EVENT_R, O_EVENT_W, O_RESERVED };
+#include "handle_table.h"
+__attribute__((weak)) int dm_sf_close_handle(uint32_t h);   // hle_sf.c: under DM_HANDLE_GENERATIONS CloseHandle ends a service session too. 1 it did, 0 not a session's number, -1 one closed before
 // Service-layer SystemEvent bindings (see hle_bind_system_event): guest SystemEventType address → the write-end handle of its kernel event.
 // An entry lives as long as that handle: CloseHandle on it removes the entry (se_unbind), so a SystemEvent destroyed and created again at the same address gets a new kernel event.
 // Entries used to stay forever: the second bind returned early, the new event was never created and signals went to the closed handle (or to whatever event reused its number).
@@ -56,7 +58,7 @@ static void se_unbind(uint32_t wh) {   // caller holds G
 }
 #include "svc_park.h"   // G, and the sleeps under it
 typedef struct event { int signaled; int refs; } event_t;
-typedef struct { int type; void *obj; } handle_t;
+typedef struct { int type; uint32_t number; void *obj; } handle_t;
 typedef struct thr {
     uint32_t handle; uint64_t id;
     uint32_t init_fpcr, init_fpsr;   // the creator's floating-point state at CreateThread, which Horizon gives the new thread
@@ -134,12 +136,20 @@ static int g_core_preempt;   // also check already-runnable peers after every th
 
 #define MAX_H 4096
 static handle_t g_h[MAX_H];
+// The slot a live handle names, 0 for none (slot 0 is never used)
+static unsigned h_index(uint32_t h) { return (h & (H_GENERATION - 1)) - H_BASE; }
+static unsigned h_slot(uint32_t h) { unsigned i = h_index(h); return i < MAX_H && g_h[i].type && g_h[i].number == h ? i : 0; }
+static void h_free(unsigned i) { g_h[i].type = O_FREE; g_h[i].obj = NULL; }   // (the number stays: the slot's next one follows it)
 static pthread_key_t g_keythr;
 static uint64_t g_next_id = 0x51;
 static thr_t *g_wait;          // All waiting threads (lock / condition / address / synchronization)
 
 static uint32_t h_try_new(int type, void *obj) {     // Caller holds G
-    for (int i = 1; i < MAX_H; i++) if (!g_h[i].type) { g_h[i].type = type; g_h[i].obj = obj; return 0x1000 + i; }
+    for (unsigned i = 1; i < MAX_H; i++) {
+        if (g_h[i].type) continue;
+        uint32_t n = handle_next(g_h[i].number, H_BASE + i); if (!n) continue;
+        g_h[i].type = type; g_h[i].number = n; g_h[i].obj = obj; return n;
+    }
     return 0;
 }
 // 3DECKER-NX: from asterwake bc1d03df (GPL-3.0). Both ends of a new event, or neither and the console's result: with one place left in the table CreateEvent ended the game.
@@ -150,7 +160,7 @@ static uint32_t event_handles(int first_kind, uint32_t *first, uint32_t *second)
     e->refs = second ? 2 : 1;
     G_lock();
     *first = h_try_new(first_kind, e);
-    if (*first && second && !(*second = h_try_new(first_kind == O_EVENT_R ? O_EVENT_W : O_EVENT_R, e))) { g_h[*first - 0x1000] = (typeof(g_h[0])){0}; *first = 0; }
+    if (*first && second && !(*second = h_try_new(first_kind == O_EVENT_R ? O_EVENT_W : O_EVENT_R, e))) { h_free(h_index(*first)); *first = 0; }
     G_unlock();
     if (!*first) { free(e); return R_OUT_OF_HANDLES; }
     return 0;
@@ -162,9 +172,8 @@ static uint32_t h_new(int type, void *obj) {
 }
 static void *h_peek(uint32_t h, int type) {      // Lookup only, no report
     if (h == H_CUR_THREAD && type == O_THREAD) return pthread_getspecific(g_keythr);
-    unsigned i = h - 0x1000;
-    if (i == 0 || i >= MAX_H || g_h[i].type != type) return NULL;
-    return g_h[i].obj;
+    unsigned i = h_slot(h);
+    return i && g_h[i].type == type ? g_h[i].obj : NULL;
 }
 static void *h_get(uint32_t h, int type) {       // Reports if not found (a wrong handle is a real error)
     void *o = h_peek(h, type);
@@ -1151,11 +1160,8 @@ static __attribute__((noinline)) int64_t wait_sync(thr_t *t, const uint32_t *hs,
     handle_t objects[64];
     int idx = -1;
     for (int i = 0; i < n; i++) {
-        uint32_t h = hs[i], k = h - 0x1000;
-        handle_t o;
-        if (h == H_CUR_THREAD) o = (handle_t){O_THREAD, t};
-        else if (k && k < MAX_H) o = g_h[k];
-        else return R_BAD_HANDLE;
+        uint32_t h = hs[i];
+        handle_t o = h == H_CUR_THREAD ? (handle_t){.type = O_THREAD, .obj = t} : g_h[h_slot(h)];
         if (o.type != O_THREAD && o.type != O_EVENT_R) return R_BAD_HANDLE;
         if (idx < 0 && (o.type == O_THREAD ? ((thr_t *)o.obj)->exited : ((event_t *)o.obj)->signaled)) idx = i;
         objects[i] = o;
@@ -1390,7 +1396,7 @@ void svc_thread_dump(void) {
                 if (t->wkind == 4) { const uint32_t *whs = t->whs; int whn = t->whn; uint32_t hv[16];
                     if (whn > 16) whn = 16;
                     if (whs && whn > 0 && !plat_mem_read((uint64_t)(uintptr_t)whs, hv, (size_t)whn * 4)) for (int i = 0; i < whn && q < (int)sizeof ln - 80; i++) {
-                        unsigned k = hv[i] - 0x1000; int ty = k > 0 && k < MAX_H ? g_h[k].type : -1; void *o = ty > 0 ? g_h[k].obj : NULL;
+                        unsigned k = h_slot(hv[i]); int ty = k ? g_h[k].type : -1; void *o = ty > 0 ? g_h[k].obj : NULL;
                         if (ty == O_EVENT_R && o) q += snprintf(ln + q, sizeof ln - q, "; handle %#x event %p signalled %d", hv[i], o, ((event_t *)o)->signaled);
                         else if (ty == O_THREAD && o) q += snprintf(ln + q, sizeof ln - q, "; handle %#x thread exited %d", hv[i], ((thr_t *)o)->exited);
                         else q += snprintf(ln + q, sizeof ln - q, "; handle %#x of no waitable kind (%d)", hv[i], ty); } }
@@ -1744,11 +1750,11 @@ static int svc_thread_impl(int num, uint64_t *regs) {
         pthread_t pt; int err = pthread_create(&pt, &a, thread_main, t);
         pthread_attr_destroy(&a);
         if (err) {
-            G_lock(); g_h[h - 0x1000] = (handle_t){0}; G_unlock();
+            G_lock(); h_free(h_index(h)); G_unlock();
             thr_destroy(t); regs[0] = R_OUT_OF_RES; regs[1] = 0; return 1;
         }
         if (g_flag.thr) LOG("CreateThread h=%#x entry=%#llx arg=%#llx sp=%#llx prio=%d core=%d", h, t->entry, t->arg, t->stack_top, t->prio, t->core);
-        G_lock(); t->pt = pt; t->all = g_all; g_all = t; g_h[h - 0x1000].type = O_THREAD; G_unlock();
+        G_lock(); t->pt = pt; t->all = g_all; g_all = t; g_h[h_index(h)].type = O_THREAD; G_unlock();
         regs[0] = 0; regs[1] = h; return 1;
     }
     case 0x09: {  // StartThread(w0)
@@ -2006,20 +2012,22 @@ static int svc_thread_impl(int num, uint64_t *regs) {
     }
     case 0x16: {  // CloseHandle(w0): an event is freed only when both ends are closed; after a thread handle is closed the slot is recycled, and the object is freed once the thread has also exited
         G_lock();
-        unsigned i = (uint32_t)regs[0] - 0x1000;
-        if (i > 0 && i < MAX_H && (g_h[i].type == O_EVENT_R || g_h[i].type == O_EVENT_W)) {
+        uint32_t h = (uint32_t)regs[0]; unsigned i = h_slot(h), k = h_index(h);
+        int stale = !i && k && k < MAX_H && handle_was(h, g_h[k].number, H_BASE + k);   // closed before. A number that never was a handle here (a placeholder SVC gave it) keeps its success
+        if (g_h[i].type == O_EVENT_R || g_h[i].type == O_EVENT_W) {
             if (g_h[i].type == O_EVENT_W) se_unbind((uint32_t)regs[0]);
             event_t *e = g_h[i].obj; if (--e->refs == 0) free(e);
-            g_h[i].type = O_FREE; g_h[i].obj = NULL;
-        } else if (i > 0 && i < MAX_H && g_h[i].type == O_THREAD) {
+            h_free(i);
+        } else if (g_h[i].type == O_THREAD) {
             thr_t *t = g_h[i].obj;
-            g_h[i].type = O_FREE; g_h[i].obj = NULL;
+            h_free(i);
             t->closed = 1;
             if (!t->started) G_signal(&t->cv, &t->cv_park);
             else thr_try_free(t);
         }
         G_unlock();
-        regs[0] = 0; return 1;
+        if (!i && !stale && dm_sf_close_handle) stale = dm_sf_close_handle(h) < 0;   // a service session: outside G, its end may take other locks
+        regs[0] = stale && handle_generations() ? R_BAD_HANDLE : 0; return 1;
     }
     }
     return 0;

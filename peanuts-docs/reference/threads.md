@@ -304,6 +304,13 @@ The yield back-off (`DM_SPIN=backoff=`), yield pacing (`DM_SPIN=pace=0`) and the
 - **Fix:** sleeps under 20 µs take the yield path and its back-off (plain yields for the first 2 ms of a run, then short sleeps).
 - **Found on:** [Super Mario Galaxy](../../dm/games/010099C022B96000/README.md): Hagi polls with `SleepThread(100 ns)` (`main+0x517c`), 1.4 billion calls in 200 s, and the render thread nearly as busy. The two threads went from 199 s and 171 s of CPU per 200 s to 5 s and 19 s per 120 s, at the same frame rate.
 
+### A closed handle's number names a new object
+
+- **Symptom:** (no game here has shown it) a signal on a closed event wakes a waiter of another event, a second close takes the handle of whoever came after, or a service request on a closed session is answered by the next session.
+- **Cause:** a handle was its slot plus a constant, and the first free slot is taken, so the next thread, event or session got the number just closed. Horizon changes the 15 bits above the slot at each use. `CloseHandle` also answered success for anything, and did not know the host's service sessions.
+- **Fix:** `DM_HANDLE_GENERATIONS=1`, off by default, both engines: every use of a slot has a new number (`handle_table.h`; the first is the old one, bits 30 and 31 stay free, a slot that used all of its numbers stays closed), every lookup compares all of it, and `CloseHandle` refuses a number that was closed before with `0xe401`. A number that was never a handle here keeps its success: the SVCs with a placeholder answer hand out whatever the register held. Sessions count the same way in their own range; `CloseHandle` ends one too, and on Switch 1 a request holds its session until it is answered. A save state carries the numbers; one made before reads as first numbers.
+- **Check:** `t_handles` and `t_sf`, each without the switch and with `generations`, in both engines. Not run on a phone. After asterwake c956640b and 9d14b355 (GPL-3.0), which keep the sessions in the kernel's table.
+
 ### Short timed waits are polls
 
 - **Symptom:** a thread polls at full speed although the power line's yields (if any) show no back-off sleeps; a `sample` of the host shows it in `svc_thread` → `block` → `pthread_cond_wait` with timeouts of nanoseconds, between plain `cthread_yield`s.

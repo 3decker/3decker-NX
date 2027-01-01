@@ -220,6 +220,7 @@ static int qs_gate_cb(void *c, qs_sub *s, volatile uint32_t *w, uint32_t mode, u
     vka_rp_gate(g, ev);
     return 1;
 }
+static int g_wait_live;   // DM_VK_CPU_WAIT_LIVE (restart, default 0): only CPU waits still going on count (vka_worker_cpu_wait)
 static int qs_on(void) {
     if (g_qs_on < 0) {
         const char *e = getenv("DM_VK_EVENT_WAIT"); g_qs_on = e ? atoi(e) != 0 : 1;   // on unless DM_VK_EVENT_WAIT=0
@@ -227,6 +228,7 @@ static int qs_on(void) {
         e = getenv("DM_VK_EVENT_LOG"); g_evlog = e ? atoi(e) : 0; if (g_evlog > 0 || vka_qtrace_on()) g_qs.note = qs_note_cb;
         e = getenv("DM_VK_EVENT_GATE"); { const char *w = getenv("DM_VK_EVENT_WAIT"); g_gate_on = (!e || atoi(e)) && !(w && atoi(w) == 2); }
         // DM_VK_EVENT_GATE=0: the old name of DM_VK_EVENT_WAIT=2
+        e = getenv("DM_VK_CPU_WAIT_LIVE"); g_wait_live = e && atoi(e);
         if (g_gate_on) g_qs.gate = qs_gate_cb;
         VLOG("GPU waits across NVN queues: %s%s", g_qs_on ? "a wait parks its queue until its producer is replayed (DM_VK_EVENT_WAIT=0: every wait passes)" : "every wait passes (DM_VK_EVENT_WAIT=0)",
              !g_qs_on ? "" : g_gate_on ? "; a wait for an event the CPU sets is replayed at once and the GPU waits (DM_VK_EVENT_WAIT=2: parked)" : "; waits for the CPU park too (DM_VK_EVENT_WAIT=2)");
@@ -249,12 +251,19 @@ void vka_event_replayed(volatile uint32_t *w, uint32_t mode, uint32_t v) {
 // not submitted yet). Released at once, as before 2026-11-10, it ran consumers before producers the worker was about to replay: Ocarina of Time's queues 1 and 5 hand
 // each other events within a frame while its game thread already waits for queue 1's fence, and those frames lost their lighting (issue #98)
 enum { QS_STUCK_NS = 2000000 };
-uint64_t vka_worker_cpu_blocked(void) { return atomic_load(&g_cpu_nwait) > 0 ? atomic_load(&g_cpu_want) : 0; }   // the fence CPU threads block on (0: none)
+// DM_VK_CPU_WAIT_LIVE=1: the waits going on are in a list (under g_mu) and the highest fence is made anew as each starts or ends. Without it the maximum falls only with the
+// last waiter: a wait for a later fence that ran into its time limit goes on counting while another thread waits for an earlier one, and a park or a gate between the two is
+// given up though nobody waits behind it (asterwake 4d27db9a, GPL-3.0; the Switch 2 engine has the same rule)
+typedef struct cpu_wait { struct cpu_wait *next; uint64_t fence; } cpu_wait;
+static cpu_wait *g_waits; static _Thread_local cpu_wait t_wait; static _Atomic uint64_t g_cpu_live;
+static void cpu_wait_max_locked(void) { uint64_t m = 0; for (const cpu_wait *p = g_waits; p; p = p->next) if (p->fence > m) m = p->fence; atomic_store(&g_cpu_live, m); }
+uint64_t vka_worker_cpu_blocked(void) { return g_wait_live ? atomic_load(&g_cpu_live) : atomic_load(&g_cpu_nwait) > 0 ? atomic_load(&g_cpu_want) : 0; }   // the fence CPU threads block on (0: none)
 int vka_worker_cpu_wait(uint64_t fence) {
     if (t_worker || g_qs_on <= 0) return 0;
     atomic_fetch_add(&g_cpu_nwait, 1);
     vka_qtrace(QT_CPU_WAIT, 0, fence, 0, 1, 0, 0, 0, NULL);
     uint64_t w = atomic_load(&g_cpu_want); while (w < fence && !atomic_compare_exchange_weak(&g_cpu_want, &w, fence)) {}
+    if (g_wait_live) { pthread_mutex_lock(&g_mu); t_wait = (cpu_wait){g_waits, fence}; g_waits = &t_wait; cpu_wait_max_locked(); pthread_mutex_unlock(&g_mu); }
     vka_gate_cpu_wait(fence);   // a gate before that fence opens if the GPU waits at it with nothing before it (vka_dev.c)
     pthread_mutex_lock(&g_mu); g_kick = 1; pthread_cond_broadcast(&g_cv); pthread_mutex_unlock(&g_mu);
     return 1;
@@ -262,6 +271,11 @@ int vka_worker_cpu_wait(uint64_t fence) {
 void vka_worker_cpu_wait_end(int was) {
     if (!was) return;
     vka_qtrace(QT_CPU_WAIT, 0, 0, 0, 0, 0, 0, 0, NULL);
+    if (g_wait_live) {
+        pthread_mutex_lock(&g_mu);
+        for (cpu_wait **pp = &g_waits; *pp; pp = &(*pp)->next) if (*pp == &t_wait) { *pp = t_wait.next; break; }
+        cpu_wait_max_locked(); pthread_mutex_unlock(&g_mu);
+    }
     if (atomic_fetch_sub(&g_cpu_nwait, 1) == 1) atomic_store(&g_cpu_want, 0);   // (the last waiter: what it waited for is no longer waited for)
 }
 static void qs_step(int have) {   // the parked queues whose waits hold now; with nothing to replay, a CPU wait's release once stuck

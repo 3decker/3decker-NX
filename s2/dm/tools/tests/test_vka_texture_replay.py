@@ -3682,6 +3682,9 @@ typedef struct { vka_img *im; } smap_ent;
 static vkps g_sv[3];
 static int slot_retire(void) { return 1; }
 #define slot_dim(e) 1
+#define vka_tbuf_pool_on() 0
+#define vka_tex_id_is_buffer(id) 0
+#define vka_placeholder_made(d) ((VkImageView)0)
 static uint8_t st[8], *g_pfb_st = st;
 static struct { void *img; } g_treg[8];
 static int g_ntreg = 8, writes[3][8];
@@ -4817,6 +4820,7 @@ static int g_tdirty, g_ntd, g_tdcap, share = 1;
 static int treg_dead(int id, const treg_ent *e);
 static uint64_t nvn_pool_fin(void) { return 0; }
 #define VKA_ENV(name, fallback) share
+#define tbuf_slot(id) 0   // no buffer textures here
 """
         code += section("enum { NP_MAX =", "static void write_tex(")
         code += r"""
@@ -5248,8 +5252,7 @@ int main(void) {
 """
         run_fixture(code)
 
-    def test_buffer_images_drop_move_and_limits(self):
-        """A dropped image's slot goes to the last one; the limits by count and by bytes take the longest unread; idle images go with no new one made; the memory is the shared image memory's"""
+    def buffer_images(self, main):
         tbuf = (DM / "gfx/vk_android/vka_tbuf.c").read_text(encoding='utf-8')
         vka_h = (DM / "gfx/vk_android/vka.h").read_text(encoding='utf-8')
 
@@ -5271,7 +5274,12 @@ static uint64_t frame;
 static int max_images = NIMG, max_mb = 1024, reds;
 static int env(const char *k, int d) { return !strcmp(k, "DM_VK_TBUF_IMAGES") ? max_images : !strcmp(k, "DM_VK_TBUF_IMAGES_MB") ? max_mb : d; }
 #define VKA_ENV(k, d) env(k, d)
-#define VRED(...) assert(0)
+static enum { PLACED, MISSING, SHORT, UNALIGNED } placement; static uint64_t backing, fence = 8, done = 7; static int pooled, transitions;
+#define VRED(...) do { assert(placement != PLACED); reds++; } while (0)
+#define vka_tbuf_pool_on() pooled
+#define vka_rp_fence() fence
+#define vka_rp_prep_fence() 0
+#define vka_done() done
 #define VRED_ONCE(...) (reds++)
 #define VLOGQ(...) ((void)0)
 #define vka_frame() frame
@@ -5280,16 +5288,24 @@ static int env(const char *k, int d) { return !strcmp(k, "DM_VK_TBUF_IMAGES") ? 
 #define vka_tex_id_is_buffer(id) 1
 #define vka_ub_overlaps(a,n) 0
 #define vka_barrier(cb) ((void)0)
-#define not_placed(...) assert(0)
+#define not_placed(...) (assert(placement == MISSING || placement == SHORT), reds++, 0)
 #define vka_mem_type(...) 0u
 #define vka_fence_last() 7
 static pthread_mutex_t g_mu = PTHREAD_MUTEX_INITIALIZER;
-typedef struct { VkFormat vk, view; uint32_t bpb; } fmt_t;
+typedef struct { VkFormat vk, view; uint32_t bpb; int kind; } fmt_t;
 typedef struct { int id, format; uint64_t addr, bytes; uint32_t elems; fmt_t f; } tb_t;
 // texture ID k: 16 * k texels at 0x10000 * k, an image whose memory is k MiB
 static int tb_of(int id, tb_t *t) { *t = (tb_t){id, 13, 0x10000ull * (unsigned)id, 64ull * (unsigned)id, 16u * (unsigned)id, {VK_FORMAT_R32_UINT, VK_FORMAT_R32_UINT, 4}}; return 1; }
 static uint64_t vka_addr_run(uint64_t a, uint64_t n, VkBuffer *b, VkDeviceSize *o) { *b = VK_NULL_HANDLE; *o = 0; return n; }
-static uint64_t vka_buffer_run(uint64_t a, uint64_t n, VkBuffer *b, VkDeviceSize *o, uint64_t *p) { if (p) *p = a; return vka_addr_run(a, n, b, o); }   // no virtual pool here
+static uint32_t page[32], copied[MAXH][32], waits[32];
+// backing: a virtual pool has texture 2's pages there (0: no virtual pool)
+static uint64_t vka_buffer_run(uint64_t a, uint64_t n, VkBuffer *b, VkDeviceSize *o, uint64_t *p) {
+    if (backing && a == 0x20000) a = backing;
+    vka_addr_run(a, n, b, o); if (p) *p = a;
+    if (backing && a == backing) *b = (VkBuffer)page;
+    if (placement == UNALIGNED) *o = 2;
+    return placement == MISSING ? 0 : placement == SHORT ? n - 4 : n;
+}
 static struct { VkDevice dev; struct { struct { uint32_t maxImageDimension1D, maxImageDimension2D; } limits; } props; } V = {.props.limits = {16384, 16384}};
 static uintptr_t made; static uint64_t size_of[MAXH], held, short_by, spare_mib, after_fence; static int gone[MAXH], binds, no_mem;
 static VkResult create_image(VkDevice d, const VkImageCreateInfo *c, const VkAllocationCallbacks *a, VkImage *o) {
@@ -5300,8 +5316,10 @@ static VkResult create_view(VkDevice d, const VkImageViewCreateInfo *c, const Vk
 static void destroy_view(VkDevice d, VkImageView v, const VkAllocationCallbacks *a) { assert(!gone[(uintptr_t)v]); }
 static void destroy_image(VkDevice d, VkImage i, const VkAllocationCallbacks *a) { assert(!gone[(uintptr_t)i]); gone[(uintptr_t)i] = 1; }
 static void barrier(VkCommandBuffer cb, VkPipelineStageFlags s, VkPipelineStageFlags t, VkDependencyFlags f, uint32_t nm, const VkMemoryBarrier *m, uint32_t nb, const VkBufferMemoryBarrier *b,
-                    uint32_t ni, const VkImageMemoryBarrier *i) {}
-static void copy(VkCommandBuffer cb, VkBuffer b, VkImage i, VkImageLayout l, uint32_t n, const VkBufferImageCopy *r) {}
+                    uint32_t ni, const VkImageMemoryBarrier *i) { transitions += (int)ni; }
+static void copy(VkCommandBuffer cb, VkBuffer b, VkImage i, VkImageLayout l, uint32_t n, const VkBufferImageCopy *r) {
+    if (b == (VkBuffer)page) memcpy(done + 1 < fence ? waits : copied[(uintptr_t)i], page, r->imageExtent.width * sizeof *page);   // (waits: the parts before this one have not run yet)
+}
 static struct { __typeof__(create_image) *vkCreateImage; __typeof__(requirements) *vkGetImageMemoryRequirements; __typeof__(create_view) *vkCreateImageView; __typeof__(destroy_view) *vkDestroyImageView;
                 __typeof__(destroy_image) *vkDestroyImage; __typeof__(barrier) *vkCmdPipelineBarrier; __typeof__(copy) *vkCmdCopyBufferToImage; }
     vk = {create_image, requirements, create_view, destroy_view, destroy_image, barrier, copy};
@@ -5328,13 +5346,20 @@ static void *no_malloc(size_t n) { return no_mem ? NULL : malloc(n); }
 """
         code += part("typedef struct { uint64_t addr, bytes, last, copied_sub;", "// DM_VK_TBUF_RECOPY=1")
         code += "static int g_force;\n"
-        code += part("int vka_tbuf_pending(", "VkImageView vka_tbuf_image_view(")
+        code += part("int vka_tbuf_pending(", "// ---------- Buffer textures read through the pool")
+        code += part("// ---------- Buffer textures read through the pool", "enum { POOL_IDS") + tbuf[tbuf.index("enum { POOL_IDS"):]
         code += r"""
 static timg *img_of(int id) { tb_t t; tb_of(id, &t); return img_find(&t, 1); }
 static void read_tex(int id) {   // as a draw: the copy when one is pending, then the view
     if (vka_tbuf_pending(id, 1)) vka_tbuf_refresh(id, 1, (VkCommandBuffer)(uintptr_t)1);
     const timg *x = img_of(id); assert(x && vka_tbuf_image_view_format(id, 1, NULL) == (VkImageView)x->img);
 }
+"""
+        run_fixture(code + main)
+
+    def test_buffer_images_drop_move_and_limits(self):
+        """A dropped image's slot goes to the last one; the limits by count and by bytes take the longest unread; idle images go with no new one made; the memory is the shared image memory's"""
+        self.buffer_images(r"""
 static void no_image(int id) {   // a draw of a texture that gets no image: nothing is made, and its slot reads nothing
     uintptr_t was = made;
     if (vka_tbuf_pending(id, 1)) vka_tbuf_refresh(id, 1, (VkCommandBuffer)(uintptr_t)1);
@@ -5403,8 +5428,50 @@ int main(void) {
     holds("23", 5); assert(reds == 6);
     gpu_done(); assert(held == 5 * MIB && binds == (int)made);
 }
-"""
-        run_fixture(code)
+""")
+
+    def test_buffer_images_through_the_pool(self):
+        """DM_VK_POOL_TBUF: which buffer textures get a copy in their slot, for how long, when it may be read, and what a write or a lost mapping does to it. After asterwake's tests (GPL-3.0)"""
+        self.buffer_images(r"""
+#define CB ((VkCommandBuffer)(uintptr_t)1)
+static uintptr_t view(int id, uint64_t prep, uint64_t last) { return (uintptr_t)vka_tbuf_pool_view(id, CB, prep, last); }
+static void fresh(void) { while (g_npool_id) { g_npool_id--; } atomic_fetch_add(&g_pool_gen, 1); while (g_ni) assert(img_drop(0)); gpu_done(); reds = 0; transitions = 0; frame += 1000; memset(copied, 0, sizeof copied); fence = 8; done = 7; }
+static void lifetime(void) {
+    frame = 100;
+    assert(!view(1, 100, 0) && !vka_tbuf_pool_id(0));   // nobody read it: no copy
+    vka_tbuf_pool_read(1); uintptr_t v = view(1, 100, 0); assert(v && v == (uintptr_t)img_of(1)->v);
+    vka_tbuf_frame(frame = 500); gpu_done();   // the presented frame runs ahead while the pool's set still names it
+    assert(!gone[v] && (uintptr_t)img_of(1)->v == v);
+    assert(vka_tbuf_pool_id(0) == 1 && !view(1, 101, 0));   // the next prepare takes it out of the slot
+    vka_tbuf_frame(frame = 600); gpu_done(); assert(gone[v] && !held);
+    for (int i = 1; i < POOL_IDS + 4; i++) vka_tbuf_pool_read(i);
+    assert(vka_tbuf_pool_id(POOL_IDS - 1) && !vka_tbuf_pool_id(POOL_IDS) && reds == 3);
+}
+static void written(void) {   // stores name the backing pages of a virtual pool; the copy is made again before the next read, and only then
+    backing = 0x50000; page[1] = 0x40000000; read_tex(1); vka_tbuf_pool_read(2);
+    uintptr_t v = view(2, 1, 0); assert(v && copied[v][1] == page[1]);
+    vka_tbuf_wrote(backing + sizeof page, 4); assert(!vka_tbuf_pool_stale());
+    page[1] = 7; vka_tbuf_wrote(backing + 4, 4); assert(vka_tbuf_pool_stale());
+    vka_tbuf_pool_refresh(CB); assert(copied[v][1] == 7 && !vka_tbuf_pool_stale());
+    assert(img_drop(0)); gpu_done();   // the cache moves the image: its source goes with it
+    page[1] = 9; vka_tbuf_wrote(backing + 4, 4); vka_tbuf_pool_refresh(CB); assert(copied[v][1] == 9);
+}
+static void returning(void) {   // a cached image comes back to its slot: not before the work that read the pool meanwhile is done
+    page[1] = 1; vka_tbuf_pool_read(2); uintptr_t v = view(2, 1, 0); assert(v && copied[v][1] == 1);
+    frame += POOL_IDLE + 1; assert(!view(2, 2, 8) && !vka_tbuf_pool_id(0) && img_of(2));
+    frame++; done = 30; fence = 33; page[1] = 4; vka_tbuf_pool_read(2); assert(!view(2, 3, 32) && waits[1] == 4);
+    frame++; done = 32; fence = 34; memcpy(copied[v], waits, sizeof waits); page[1] = 5; assert(view(2, 4, 33) == v && copied[v][1] == 4 && waits[1] == 5);
+}
+static void lost(void) {   // the mapping goes: the old contents leave the slot and the bindings; the layout stays; back after the work that failed is done
+    vka_tbuf_pool_read(2); uint64_t prep = 1; uintptr_t v = view(2, prep, 0); assert(v);
+    for (int e = MISSING; e <= UNALIGNED; e++) {
+        placement = e; frame++; done = fence++; assert(!view(2, ++prep, done) && !vka_tbuf_image_view(2, 1) && reds == e);
+        placement = PLACED; frame++; fence++; assert(!view(2, ++prep, fence - 1));
+        done = fence - 1; frame++; fence++; page[1] = 20u + (unsigned)e; assert(view(2, ++prep, fence - 1) == v && transitions == 1);
+    }
+}
+int main(void) { pooled = 1; lifetime(); fresh(); written(); fresh(); returning(); fresh(); lost(); return 0; }
+""")
 
     def test_rotating_direct_pools(self):
         code = r"""

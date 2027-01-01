@@ -36,6 +36,8 @@
 #define H_CUR_THREAD  0xFFFF8000u
 
 enum { O_FREE, O_THREAD, O_EVENT_R, O_EVENT_W, O_SHMEM };
+#include "handle_table.h"
+__attribute__((weak)) int dm_sf_close_handle(uint32_t h);   // hle_sf.c: under DM_HANDLE_GENERATIONS CloseHandle ends a service session too. 1 it did, 0 not a session's number, -1 one closed before
 // Service-layer SystemEvent bindings (see hle_bind_system_event): guest SystemEventType address → the write-end handle of its kernel event.
 // An entry lives as long as that handle: CloseHandle on it removes the entry (se_unbind), so a SystemEvent destroyed and created again at the same address gets a new kernel event.
 // Entries used to stay forever: the second bind returned early, the new event was never created and signals went to the closed handle (or to whatever event reused its number).
@@ -173,20 +175,27 @@ static pthread_mutex_t G = PTHREAD_MUTEX_INITIALIZER;
 #define SS_SLOTS NULL
 #endif
 #define MAX_H 4096
-static struct { int type; void *obj; } g_h[MAX_H];
+static struct { int type; uint32_t number; void *obj; } g_h[MAX_H];
+// The slot a live handle names, 0 for none (slot 0 is never used)
+static unsigned h_index(uint32_t h) { return (h & (H_GENERATION - 1)) - H_BASE; }
+static unsigned h_slot(uint32_t h) { unsigned i = h_index(h); return i < MAX_H && g_h[i].type && g_h[i].number == h ? i : 0; }
+static void h_free(unsigned i) { g_h[i].type = O_FREE; g_h[i].obj = NULL; }   // (the number stays: the slot's next one follows it)
 static pthread_key_t g_keythr;
 static uint64_t g_next_id = 0x51;
 static thr_t *g_wait;          // All waiting threads (lock / condition / address / synchronization)
 
 static uint32_t h_new(int type, void *obj) {     // Caller holds G
-    for (int i = 1; i < MAX_H; i++) if (!g_h[i].type) { g_h[i].type = type; g_h[i].obj = obj; return 0x1000 + i; }
+    for (unsigned i = 1; i < MAX_H; i++) {
+        if (g_h[i].type) continue;
+        uint32_t n = handle_next(g_h[i].number, H_BASE + i); if (!n) continue;
+        g_h[i].type = type; g_h[i].number = n; g_h[i].obj = obj; return n;
+    }
     die("handle table full");
 }
 static void *h_peek(uint32_t h, int type) {      // Lookup only, no report
     if (h == H_CUR_THREAD && type == O_THREAD) return pthread_getspecific(g_keythr);
-    unsigned i = h - 0x1000;
-    if (i == 0 || i >= MAX_H || g_h[i].type != type) return NULL;
-    return g_h[i].obj;
+    unsigned i = h_slot(h);
+    return i && g_h[i].type == type ? g_h[i].obj : NULL;
 }
 static void *h_get(uint32_t h, int type) {       // Reports if not found (a wrong handle is a real error)
     void *o = h_peek(h, type);
@@ -1224,7 +1233,7 @@ typedef struct ss_thr {
     void *slot18, *slottls, *slottlr, *own_tls; uint8_t tls[SS_TLS], tlr[SS_TLR];
     uintptr_t sp, stk; size_t stkn; uint8_t *stkd;   // the main thread's stack lies outside the guest's memory
 } ss_thr;
-typedef struct { int type; void *obj; int signaled, refs, dead; uint64_t id; } ss_h;   // a thread: its ID, dead: it had ended
+typedef struct { int type; uint32_t number; void *obj; int signaled, refs, dead; uint64_t id; } ss_h;   // a thread: its ID, dead: it had ended; number: 0 in a state made before it was kept (it lies where padding was)
 struct ss_threads { int n; ss_thr *v; int nh; ss_h *h; int nse; void *se; int nhost; uint64_t host[16]; int nhs; ss_thr *hs; };   // hs: the host's own guest threads that can be started again (the audio renderers'); host: others, which must be the same
 static ss_thr g_ss_quit = {.cls = SS_QUIT};
 extern __thread int guest_tls_want; int guest_tls_slot_of(const void *p);   // thread.c
@@ -1394,7 +1403,7 @@ struct ss_threads *dm_ss_threads_save(void) {   // stopped (dm_ss_stop)
         if (!dm_guest_as_contains(s->sp) && ss_stack(t, s->sp, &s->stk, &s->stkn)) { while (s->stkn > 4096 && ss_zero((const void *)s->stk)) { s->stk += 4096; s->stkn -= 4096; } s->stkd = malloc(s->stkn); if (!s->stkd) { dm_ss_threads_free(o); return NULL; } memcpy(s->stkd, (void *)s->stk, s->stkn); }
     }
     for (int i = 0; i < MAX_H; i++) {
-        ss_h *h = &o->h[i]; h->type = g_h[i].type; h->obj = g_h[i].obj;
+        ss_h *h = &o->h[i]; h->type = g_h[i].type; h->number = g_h[i].number; h->obj = g_h[i].obj;
         if (h->type == O_EVENT_R || h->type == O_EVENT_W) { const event_t *e = h->obj; h->signaled = e->signaled; h->refs = e->refs; }
         else if (h->type == O_THREAD) { const thr_t *t = h->obj; h->id = t->id; h->dead = t->exited; }
     }
@@ -1505,7 +1514,7 @@ void dm_ss_threads_load(const struct ss_threads *o, int foreign) {   // stopped,
             if (t && t->retired) { int hs = 0; for (int k = 0; k < o->nhs; k++) hs |= o->hs[k].id == h->id; if (!hs) t = NULL; }
             else if (t && foreign && t->handle != 0x1001) t = NULL;
             if (!t) { const ss_thr *s = NULL; for (int k = 0; k < o->n; k++) if (o->v[k].id == h->id) s = &o->v[k];
-                ss_thr d = {.id = h->id, .handle = 0x1000u + (uint32_t)i, .prio = 44, .mask = 1}; t = ss_make(s ? s : &d); made++; if (!s) t->exited = t->started = 1; else now[s - o->v] = t; }
+                ss_thr d = {.id = h->id, .handle = h->number ? h->number : H_BASE + (uint32_t)i, .prio = 44, .mask = 1}; t = ss_make(s ? s : &d); made++; if (!s) t->exited = t->started = 1; else now[s - o->v] = t; }
             t->closed = 0; nobj[i] = t; continue;
         }
         if (h->type == O_SHMEM) { nobj[i] = h->obj; continue; }   // a constant of the host library's own, which lies where it did
@@ -1515,7 +1524,7 @@ void dm_ss_threads_load(const struct ss_threads *o, int foreign) {   // stopped,
         if (!nobj[i]) nobj[i] = calloc(1, sizeof(event_t));
         event_t *e = nobj[i]; if (!e) die("save state: no memory"); e->signaled = h->signaled; e->refs = h->refs;
     }
-    for (int i = 0; i < MAX_H; i++) { g_h[i].type = o->h[i].type; g_h[i].obj = nobj[i]; }
+    for (int i = 0; i < MAX_H; i++) { g_h[i].type = o->h[i].type; g_h[i].number = o->h[i].number ? o->h[i].number : o->h[i].type ? H_BASE + (uint32_t)i : 0; g_h[i].obj = nobj[i]; }
     for (int i = 0; i < o->n; i++) if (!now[i]) { now[i] = ss_make(&o->v[i]); now[i]->closed = 1; made++; }   // running with its handle closed
     for (thr_t *t = g_all, *nx; t; t = nx) { nx = t->all; if (!t->exited || (t->host_owned && !t->retired)) continue; int used = 0; for (int i = 0; i < MAX_H && !used; i++) used = nobj[i] == t; if (!used) { t->closed = 1; if (!t->pins) thr_free(t); } }
     free(nobj);
@@ -1700,9 +1709,8 @@ uint32_t dm_guest_work_qos(unsigned *count) {
 
 // ---------- Synchronization objects ----------
 static int sig_obj(uint32_t h, int *bad) {    // 1 = signaled (holding G)
-    unsigned i = h - 0x1000;
     if (h == H_CUR_THREAD) return 0;
-    if (i == 0 || i >= MAX_H) { *bad = 1; return 0; }
+    unsigned i = h_slot(h);
     switch (g_h[i].type) {
     case O_THREAD: return ((thr_t *)g_h[i].obj)->exited;
     case O_EVENT_R: return ((event_t *)g_h[i].obj)->signaled;
@@ -1714,8 +1722,8 @@ static int sig_obj(uint32_t h, int *bad) {    // 1 = signaled (holding G)
 static void wake_sync_waiters(const void *obj) {
     for (thr_t *w = g_wait; w; ) { thr_t *n = w->next;
         if (w->wkind == 4) for (int i = 0; i < w->whn; i++) {
-            unsigned k = w->whs[i] - 0x1000;
-            if (k > 0 && k < MAX_H && g_h[k].obj == obj) { wake(w, i); break; }
+            unsigned k = h_slot(w->whs[i]);
+            if (k && g_h[k].obj == obj) { wake(w, i); break; }
         }
         w = n; }
 }
@@ -1914,7 +1922,7 @@ void svc_thread_dump(void) {
                 if (t->wkind == 4) { const uint32_t *whs = t->whs; int whn = t->whn; uint32_t hv[16];
                     if (whn > 16) whn = 16;
                     if (whs && whn > 0 && !plat_mem_read((uint64_t)(uintptr_t)whs, hv, (size_t)whn * 4)) for (int i = 0; i < whn && q < (int)sizeof ln - 80; i++) {
-                        unsigned k = hv[i] - 0x1000; int ty = k > 0 && k < MAX_H ? g_h[k].type : -1; void *o = ty > 0 ? g_h[k].obj : NULL;
+                        unsigned k = h_slot(hv[i]); int ty = k ? g_h[k].type : -1; void *o = ty > 0 ? g_h[k].obj : NULL;
                         if (ty == O_EVENT_R && o) q += snprintf(ln + q, sizeof ln - q, "; handle %#x event %p signalled %d", hv[i], o, ((event_t *)o)->signaled);
                         else if (ty == O_THREAD && o) q += snprintf(ln + q, sizeof ln - q, "; handle %#x thread exited %d", hv[i], ((thr_t *)o)->exited);
                         else q += snprintf(ln + q, sizeof ln - q, "; handle %#x of no waitable kind (%d)", hv[i], ty); } }
@@ -2770,20 +2778,22 @@ static int svc_thread_impl(int num, uint64_t *regs) {
     }
     case 0x16: {  // CloseHandle(w0): an event is freed only when both ends are closed; after a thread handle is closed the slot is recycled, and the object is freed once the thread has also exited
         pthread_mutex_lock(&G);
-        unsigned i = (uint32_t)regs[0] - 0x1000;
-        if (i > 0 && i < MAX_H && (g_h[i].type == O_EVENT_R || g_h[i].type == O_EVENT_W)) {
+        uint32_t h = (uint32_t)regs[0]; unsigned i = h_slot(h), k = h_index(h);
+        int stale = !i && k && k < MAX_H && handle_was(h, g_h[k].number, H_BASE + k);   // closed before. A number that never was a handle here (a placeholder SVC gave it) keeps its success
+        if (g_h[i].type == O_EVENT_R || g_h[i].type == O_EVENT_W) {
             if (g_h[i].type == O_EVENT_W) se_unbind((uint32_t)regs[0]);
             event_t *e = g_h[i].obj; if (--e->refs == 0) free(e);
-            g_h[i].type = O_FREE; g_h[i].obj = NULL;
-        } else if (i > 0 && i < MAX_H && g_h[i].type == O_THREAD) {
+            h_free(i);
+        } else if (g_h[i].type == O_THREAD) {
             thr_t *t = g_h[i].obj;
-            g_h[i].type = O_FREE; g_h[i].obj = NULL;
+            h_free(i);
             t->closed = 1;
             if (t->exited) { if (!t->pins) thr_free(t); }
             else if (!t->started) { t->exited = 1; pthread_cond_signal(&t->cv); }   // never started: its pthread frees it (thread_main)
-        } else if (i > 0 && i < MAX_H && g_h[i].type == O_SHMEM) { g_h[i].type = O_FREE; g_h[i].obj = NULL; }   // the memory itself is the host's
+        } else if (g_h[i].type == O_SHMEM) h_free(i);   // the memory itself is the host's
         pthread_mutex_unlock(&G);
-        regs[0] = 0; return 1;
+        if (!i && !stale && dm_sf_close_handle) stale = dm_sf_close_handle(h) < 0;   // a service session: outside G, its end may take other locks
+        regs[0] = stale && handle_generations() ? R_BAD_HANDLE : 0; return 1;
     }
     }
     return 0;

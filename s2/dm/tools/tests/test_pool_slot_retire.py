@@ -45,7 +45,7 @@ static vksm g_smap, g_nomem; static vka_img *g_live[4096], *g_big[64], *g_lrz_pr
 static struct { int driver_id, scoped_map, descriptor_join, dev, null_desc; } V = {.null_desc = NULLD}; enum { VK_DRIVER_ID_QUALCOMM_PROPRIETARY = 8, VK_DRIVER_ID_ARM_PROPRIETARY = 1, VK_DRIVER_ID_MESA_RADV, VK_DRIVER_ID_SAMSUNG_PROPRIETARY };
 static _Atomic uint64_t g_tgen; static _Atomic uint32_t *g_tver; static VkDescriptorSet g_set = 1;
 static uint32_t g_ntex_slots = N, g_nimg_slots = N; static uint8_t *g_pfb_st; static uint64_t g_pfb_made, g_pfb_made_b, g_pfb_again; enum { PFB_WANT = 1, PFB_NULL = 2, PFB_MADE = 4 }; enum { RC_AGE };
-enum { ZERO = 1, DMSH_VK_DIM_ARRAY = 16, DMSH_VK_DIM_UINT = 32, DMSH_VK_DIM_SINT = 64, NVN_TEXTURE_TARGET_3D = 100, NVN_TEXTURE_TARGET_CUBEMAP, NVN_TEXTURE_TARGET_CUBEMAP_ARRAY, NVN_TEXTURE_TARGET_2D_ARRAY };
+enum { ZERO = 1, DMSH_VK_DIM_ARRAY = 16, DMSH_VK_DIM_UINT = 32, DMSH_VK_DIM_SINT = 64, NVN_TEXTURE_TARGET_3D = 100, NVN_TEXTURE_TARGET_CUBEMAP, NVN_TEXTURE_TARGET_CUBEMAP_ARRAY, NVN_TEXTURE_TARGET_2D_ARRAY, NVN_TEXTURE_TARGET_BUFFER };
 static treg_ent *g_treg; static int g_ntreg = N; static int g_slots_incomplete;
 static uint64_t vka_n_ahead, g_ahead_b, g_atlas_lim; static int vktl_atlas_room(uint64_t a, uint64_t b) { (void)a; (void)b; return 0; }
 static int tex_ahead(int id, const treg_ent *e) { (void)id; (void)e; return 0; } static void tex_ahead_begin(void) {}
@@ -107,6 +107,18 @@ static void vkUpdate(uint64_t dev, uint32_t n, const VkWriteDescriptorSet *w, in
     if (v <= ZERO && USE[b][k].f > g_done && USE[b][k].v == GPU[b][k]) early++;
     GPU[b][k] = v; } }
 static struct { void (*vkUpdateDescriptorSets)(uint64_t, uint32_t, const VkWriteDescriptorSet *, int, void *); } vk = {vkUpdate};
+// Buffer textures through the pool (DM_VK_POOL_TBUF; vka_tbuf.c, here only what it promises: a copy's view lives while the last prepare's slots were given it, and goes with the
+// submission that prepare starts once they were not)
+static int TBUF; static vka_img *COPY[N]; static long copies;
+static int vka_tbuf_pool_on(void) { return TBUF; }
+static int vka_tex_id_is_buffer(int id) { return g_treg[id].t.serial && g_treg[id].t.d.target == NVN_TEXTURE_TARGET_BUFFER; }
+static void copy_goes(int id) { if (COPY[id]) { vka_after(g_last, img_retired, COPY[id]); COPY[id] = NULL; } }
+static VkImageView vka_tbuf_pool_view(int id, VkCommandBuffer cb, uint64_t prep, uint64_t last) {
+    (void)cb; (void)prep; (void)last;
+    if (rand() % 4 == 0) { copy_goes(id); return 0; }   // no longer read, over the limit, or its memory is not there
+    if (!COPY[id]) { COPY[id] = calloc(1, sizeof *COPY[id]); COPY[id]->img = newi(); COPY[id]->views = (void *)(uintptr_t)newv(COPY[id]); copies++; }
+    return vw(COPY[id]);
+}
 static void dirty(int **list, int *n, int *cap, uint8_t **flag, int nslots, int id);
 static int *g_tdirty, g_ntd, g_tdcap; static uint8_t *g_tdflag;
 '''
@@ -145,17 +157,23 @@ static void finalize(int id) { vka_img *im = T[id].serial ? image(&T[id]) : NULL
 static int fresh[12], nfresh;   // the textures registered since the last submission: their slots are the ones being written
 static void game(void) { if (rand() % 6 == 0 && nfresh) finalize(fresh[rand() % nfresh]); }
 int main(int argc, char **argv) {
-    int mode = argc > 1 ? atoi(argv[1]) : 0, lag = argc > 2 ? atoi(argv[2]) : 3, ph_at = argc > 3 ? atoi(argv[3]) : 0, list_at = argc > 4 ? atoi(argv[4]) : 0; V.driver_id = 1; static pool_t P[8]; uint64_t serial = 0, gen = 0; srand(7); KIDS = mode == 4;
+    int mode = argc > 1 ? atoi(argv[1]) : 0, lag = argc > 2 ? atoi(argv[2]) : 3, ph_at = argc > 3 ? atoi(argv[3]) : 0, list_at = argc > 4 ? atoi(argv[4]) : 0; V.driver_id = 1; static pool_t P[8]; uint64_t serial = 0, gen = 0; srand(7); KIDS = mode == 4; TBUF = mode == 9;
     g_treg = calloc(N, sizeof *g_treg); g_pfb_st = calloc(MAXID, 1);
     for (int i = 0; i < 8; i++) P[i].gen = ++gen;
     for (int step = 0; step < 3000; step++) {
         no_ph = step < ph_at; no_list = step < list_at;
         nfresh = 0; for (int k = 0; k < 12; k++) {   // the game registers textures and draws with some of them
-            int id = 1 + rand() % (N - 1); if (T[id].serial) { if (rand() % 2) { vka_tex_get(&T[id], 0); dirty(&g_tdirty, &g_ntd, &g_tdcap, &g_tdflag, MAXID, id); } continue; }
-            T[id] = (tex_t){.serial = ++serial, .mem = &T[id], .pool = &P[rand() % 8]}; fresh[nfresh++] = id; reg(id, &T[id], mode == 3 || (mode > 3 && rand() % 4 == 0)); vka_tex_get(&T[id], 0);
+            int id = 1 + rand() % (N - 1); if (T[id].serial) { if (vka_tex_id_is_buffer(id)) { if (rand() % 3 == 0) T[id].serial = 0; } else if (rand() % 2) { vka_tex_get(&T[id], 0); dirty(&g_tdirty, &g_ntd, &g_tdcap, &g_tdflag, MAXID, id); } continue; }
+            T[id] = (tex_t){.serial = ++serial, .mem = &T[id], .pool = &P[rand() % 8]}; fresh[nfresh++] = id; int list = TBUF && rand() % 2; if (list) T[id].d.target = NVN_TEXTURE_TARGET_BUFFER;
+            reg(id, &T[id], mode == 3 || (!list && mode > 3 && rand() % 4 == 0)); if (!list) vka_tex_get(&T[id], 0);
         }
         if (mode == 6) meanwhile = game;
-        prepare(0); meanwhile = NULL; agree(); gpu_reads(); uses();
+        for (int i = 1; TBUF && i < N; i++) if (COPY[i] && vka_tex_id_is_buffer(i)) dirty(&g_tdirty, &g_ntd, &g_tdcap, &g_tdflag, MAXID, i);   // (pfb_consume_locked)
+        prepare(0); meanwhile = NULL;
+        for (int i = 1; TBUF && i < N; i++) {
+            if (!vka_tex_id_is_buffer(i)) copy_goes(i);   // (the ID is another texture's now)
+            else if (GPU[0][i] > ZERO && (!COPY[i] || GPU[0][i] != vw(COPY[i]))) { printf("slot %d is a list's and names something else\n", i); return 8; } }
+        agree(); gpu_reads(); uses();
         if (mode != 1 && mode != 2) finalize(1 + rand() % (N - 1));
         if ((mode == 1 || mode == 5) && rand() % 20 == 0) {   // a memory pool is finalized with its textures still registered
             pool_t *p = &P[rand() % 8]; vka_tex_drop_pool(p); for (int i = 1; i < N; i++) if (T[i].pool == p) T[i].serial = 0;
@@ -177,9 +195,10 @@ int main(int argc, char **argv) {
         if (g_last > (uint64_t)lag && g_last - lag > g_done && rand() % 3) { complete(g_last - lag); gpu_reads(); }   // (now and then several submissions are done at once)
     }
     // Every texture used again and nothing released: each slot names its texture's image, not zeros
-    for (int id = 1; id < N; id++) if (T[id].serial) { vka_tex_get(&T[id], 0); dirty(&g_tdirty, &g_ntd, &g_tdcap, &g_tdflag, MAXID, id); }
+    if (TBUF && copies < 1000) { printf("%ld copies: the case was not met\n", copies); return 9; }
+    for (int id = 1; id < N; id++) if (T[id].serial && !vka_tex_id_is_buffer(id)) { vka_tex_get(&T[id], 0); dirty(&g_tdirty, &g_ntd, &g_tdcap, &g_tdflag, MAXID, id); }
     for (int k = 0; k < 8; k++) { prepare(0); complete(g_last - 1); }
-    for (int id = 1; id < N; id++) if (T[id].serial && T[id].pool->gen == g_treg[id].pgen && GPU[g_treg[id].img ? 2 : 0][id] != vw(image(&T[id]))) { printf("ID %d does not read its texture\n", id); return 3; }
+    for (int id = 1; id < N; id++) if (T[id].serial && !vka_tex_id_is_buffer(id) && T[id].pool->gen == g_treg[id].pgen && GPU[g_treg[id].img ? 2 : 0][id] != vw(image(&T[id]))) { printf("ID %d does not read its texture\n", id); return 3; }
     // No placeholder yet, or never: one image a binding stands in for it, and their parents; every other one that waited went. Once there is one, none of them stays
     int late = 0; for (vka_img *h = g_held; h; h = h->hnext) late += h->hfence + 64 < g_done;
     if (RETIRE && late > (ph_at >= 3000 ? 4 : 0)) { printf("%d images are kept for good\n", late); return 4; }
@@ -219,7 +238,8 @@ def program():
         cut(s, 'enum { REL_MAX = 1024 };', '\n'), cut(s, 'static uint64_t g_rel[REL_MAX];', '\n'), cut(s, 'static int zomb_keep_locked(vka_img *im) {'),
         cut(s, 'static void unref_locked(vka_img *im) {'), cut(s, 'static void img_evict_(vka_img *im, int ids, int reason) {'),
         cut(s, 'void vka_tex_drop_pool(const void *pool) {'), cut(s, 'static int treg_dead(int id, const treg_ent *e) {'),
-        slots, cut(s, 'static int slot_put_locked(int b, int id, VkImageView v, uint64_t serial, ' + ('vka_img *im, ' if slots else '') + 'int why) {'),
+        cut(s, 'static int tbuf_slot(int id) {', '\n'), 'static uint8_t slot_dim(const treg_ent *e); static uint64_t g_prep_n;\n',
+        slots, cut(s, 'static int slot_put_locked(int b, int id, VkImageView v, uint64_t serial, ' + ('vka_img *im, ' if slots else '') + 'int why) {'), cut(s, 'static void tbuf_slot_clear_locked('),
         cut(s, 'static void write_tex(int id, VkCommandBuffer cb, VkWriteDescriptorSet *w, VkDescriptorImageInfo *ii, ' + ('vka_img **of) {' if slots else 'uint64_t *serial) {')),
         cut(s, 'static struct { int id; uint64_t old, ser, frame, prep; } g_late[64];', '\n'), cut(s, 'static int slot_late_locked(int id, uint64_t serial, uint64_t fresh, VkImageView v) {'),
         cut(s, 'static int u64_cmp(', '\n'), cut(s, 'static void slots_clear_locked(uint64_t *gone, int n) {'), cut(s, 'static void zomb_poll_locked(void) {'), cut(s, 'static void rel_rewrite_locked(void) {'),
@@ -250,6 +270,10 @@ class PoolSlotRetire(unittest.TestCase):
                 r = subprocess.run([str(x), mode, str(lag), str(ph), str(nolist)], capture_output=True, text=True, env={**os.environ, 'ASAN_OPTIONS': 'detect_leaks=0'})
                 self.assertEqual(r.returncode, 0, f'mode {mode}: ' + r.stdout + r.stderr[:4000])
                 out.append(tuple(int(v) for v in r.stdout.split()))
+            if retire and not ph and not nolist:
+                # 9: some IDs are buffer textures shaders read through the pool: no slot names a copy that went, nor a list's slot the texture the ID named before
+                r = subprocess.run([str(x), '9', str(lag)], capture_output=True, text=True, env={**os.environ, 'ASAN_OPTIONS': 'detect_leaks=0'})
+                self.assertEqual((r.returncode, r.stdout.split()[:1]), (0, ['0']), 'mode 9: ' + r.stdout + r.stderr[:4000])
             return out
 
     def test_no_slot_keeps_a_freed_view_or_loses_one_in_use(self):

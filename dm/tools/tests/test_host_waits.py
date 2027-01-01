@@ -141,7 +141,7 @@ int main(void) {
                 s = (REPO / host / 'host/hle_thread.c').read_text(encoding='utf-8')
                 if '    while (!t->started && !t->closed)' in s: wait = '    G_lock();\n' + between(s, '    while (!t->started && !t->closed)', '    t->entered = 1; G_unlock();')   # the Switch 2 host, whose lock is svc_park.h's: here its plain one
                 else: wait = between(s, '    pthread_mutex_lock(&G); while (!t->started', '    t->entered = 1; pthread_mutex_unlock(&G);' if 'while (!t->started && !t->exited)' in s else '\n')
-                close = between(s, '            thr_t *t = g_h[i].obj;\n            g_h[i].type = O_FREE; g_h[i].obj = NULL;\n            t->closed = 1;', '\n        }')
+                close = between(s, '            thr_t *t = g_h[i].obj;\n            h_free(i);\n            t->closed = 1;', '\n        }')
                 self.built('''typedef struct { int done; } lstk; typedef struct { pthread_cond_t cv; int cv_park, started, exited, entered, closed, pins; lstk *lstk; void *_Atomic rst; int pause_req; pthread_cond_t pcv; } thr_t;   // rst on: a loaded save state, none here
 static void ss_jump(thr_t *t) { (void)t; }
 static pthread_mutex_t G = PTHREAD_MUTEX_INITIALIZER; static pthread_key_t g_keythr; static _Atomic int freed, ended;
@@ -151,6 +151,7 @@ static pthread_mutex_t G = PTHREAD_MUTEX_INITIALIZER; static pthread_key_t g_key
 #define G_wait(c, park, abs, look) pthread_cond_wait(c, &G)
  enum { O_FREE };
 static struct { int type; void *obj; } g_h[2];
+static void h_free(unsigned i) { g_h[i].type = O_FREE; g_h[i].obj = NULL; }
 static void thr_free(thr_t *t) { freed++; }
 static void thr_try_free(thr_t *t) { if (t->closed && t->exited) freed++; }
 static void *thread_main(void *p) {

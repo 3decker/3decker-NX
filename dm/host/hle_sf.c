@@ -10,13 +10,15 @@
 // then {"SFCI", version, command, token} and the arguments. The response is the same with {u32 objects, 3 × u32} and {"SFCO", version, result, token}
 #include "hle.h"
 #include "hle_savestate.h"
+#include "handle_table.h"
 #include <pthread.h>
 
 #define SF_H0 0xd0000u   // session handles: outside the kernel handle table (0x1000 + slot, 4096 slots, hle_thread.c)
 #define SF_MAX 64
+#define SF_I(h) ((h) & (H_GENERATION - 1))   // a session handle's slot
 // A service's own answer to a command: its result, and a kernel handle to copy to the client in *copy (0: none). NULL: success, zeroed output (olsc:u)
 typedef Result (*sf_answer)(unsigned cmd, uint32_t *copy);
-static struct { char name[16]; int used, domain; uint64_t seen; sf_answer answer; sf_serve serve; unsigned next_obj; } g_sf[SF_MAX];   // PEANUTS: seen is a 64-bit set of the objects / commands logged; serve, next_obj: services that read their requests (hle.h sf_req)
+static struct { char name[16]; int used, domain; uint64_t seen; sf_answer answer; sf_serve serve; unsigned next_obj; uint32_t number; } g_sf[SF_MAX];   // PEANUTS: seen is a 64-bit set of the objects / commands logged; serve, next_obj: services that read their requests (hle.h sf_req)
 DM_SS_KEEP(g_sf)   // 3DECKER-NX: save states: the game keeps the sessions' numbers; the answering functions lie where they did (hle_savestate.c host_id)
 static pthread_mutex_t g_sf_mu = PTHREAD_MUTEX_INITIALIZER;
 // 3DECKER-NX: notif:a, the reminder alarms (nn::notification; Fit Boxing 3 lists them when its Settings open): the SDK's client sends 1000 Initialize (with the process ID), 500 Register,
@@ -35,20 +37,21 @@ static struct { const char *name; sf_serve serve; int (*when)(void); } const sf_
 #include "hid_service.h"   // 3DECKER-NX: hid, for the calls hle_hid.c does not take over
 
 static int sf_slot(uint32_t h) {
-    unsigned i = h - SF_H0;
-    return i < SF_MAX && g_sf[i].used ? (int)i : -1;
+    unsigned i = SF_I(h);
+    return i < SF_MAX && g_sf[i].used == 1 && h == (g_sf[i].number ? g_sf[i].number : SF_H0 + i) ? (int)i : -1;   // (no number: from a save state made before it was kept)
 }
 static uint32_t sf_new(const char *name, int domain, sf_answer answer) {
     pthread_mutex_lock(&g_sf_mu);
-    unsigned i = 0; while (i < SF_MAX && g_sf[i].used) i++;
+    unsigned i = 0; uint32_t n = 0; while (i < SF_MAX && (g_sf[i].used || !(n = handle_next(g_sf[i].number, SF_H0 + i)))) i++;
     if (i == SF_MAX) die("sf: more than %d host service sessions", SF_MAX);
     strlcpy(g_sf[i].name, name, sizeof g_sf[i].name); g_sf[i].used = 1; g_sf[i].domain = domain; g_sf[i].seen = 0; g_sf[i].answer = answer;
     g_sf[i].serve = NULL; g_sf[i].next_obj = 2;   // PEANUTS
+    g_sf[i].number = n;
     pthread_mutex_unlock(&g_sf_mu);
-    return SF_H0 + i;
+    return n;
 }
 // PEANUTS begin: sessions of services that read their requests (hle.h)
-uint32_t sf_new_session(const char *name, sf_serve serve) { uint32_t h = sf_new(name, 0, NULL); g_sf[h - SF_H0].serve = serve; return h; }
+uint32_t sf_new_session(const char *name, sf_serve serve) { uint32_t h = sf_new(name, 0, NULL); g_sf[SF_I(h)].serve = serve; return h; }
 unsigned sf_new_object(int slot) { pthread_mutex_lock(&g_sf_mu); unsigned o = g_sf[slot].next_obj++; pthread_mutex_unlock(&g_sf_mu); return o; }
 int sf_session_slot(uint32_t h) { return sf_slot(h); }
 // PEANUTS end
@@ -125,7 +128,37 @@ HLE_FORCE_BIG("_ZN2nn2sf4hipc20ConnectToHipcServiceEPNS_3svc6HandleEPKc", "conne
     LOG("[RED] sf: the game connects to service %.8s itself, which the host does not serve", name);
     return 0xe15u;   // sm ResultNotRegistered
 }
+// Under DM_HANDLE_GENERATIONS a request holds its session: closed by another thread meanwhile, its handle is gone at once and the service's objects go when the last request is done.
+// Without it the slot was free during the request, and a new session could take it. used: 1 open, 2 closed with a request under way, 3 being closed
+static int g_sf_busy[SF_MAX];   // requests under way (under g_sf_mu)
+static void sf_finish(int i) {
+    if (g_sf[i].serve) { sf_req r = {.name = g_sf[i].name, .slot = i, .domain = g_sf[i].domain, .obj = 0, .cmd = SF_CLOSE}; g_sf[i].serve(&r); }
+    pthread_mutex_lock(&g_sf_mu); g_sf[i].used = 0; pthread_mutex_unlock(&g_sf_mu);
+}
+static int sf_hold(uint32_t h) {
+    if (!handle_generations()) return sf_slot(h);
+    pthread_mutex_lock(&g_sf_mu); int i = sf_slot(h); if (i >= 0) g_sf_busy[i]++; pthread_mutex_unlock(&g_sf_mu);
+    return i;
+}
+static void sf_drop(int i) {
+    if (i < 0 || !handle_generations()) return;
+    pthread_mutex_lock(&g_sf_mu); int last = !--g_sf_busy[i] && g_sf[i].used == 2; if (last) g_sf[i].used = 3; pthread_mutex_unlock(&g_sf_mu);
+    if (last) sf_finish(i);
+}
+static int sf_close(uint32_t h) {   // 0: closed, -1: not an open session
+    pthread_mutex_lock(&g_sf_mu); int i = sf_slot(h), busy = i >= 0 && g_sf_busy[i]; if (i >= 0) g_sf[i].used = busy ? 2 : 3; pthread_mutex_unlock(&g_sf_mu);
+    if (i >= 0 && !busy) sf_finish(i);
+    return i < 0 ? -1 : 0;
+}
+// CloseHandle on a session (hle_thread.c): the kernel's own way to end one, which the host did not see
+int dm_sf_close_handle(uint32_t h) {
+    if (!handle_generations()) return 0;
+    if (!sf_close(h)) return 1;
+    unsigned i = SF_I(h); pthread_mutex_lock(&g_sf_mu); int was = i < SF_MAX && handle_was(h, g_sf[i].number, SF_H0 + i); pthread_mutex_unlock(&g_sf_mu);
+    return was ? -1 : 0;
+}
 HLE_FORCE("_ZN2nn2sf4hipc24CloseClientSessionHandleENS_3svc6HandleE", "close a session (kernel handle) → the host session", void, h_sf_Close, uint32_t h) {
+    if (handle_generations()) { if (sf_close(h)) LOG("[RED] sf: CloseClientSessionHandle on %#x, not a host session", h); return; }
     int i = sf_slot(h);
     if (i < 0) { LOG("[RED] sf: CloseClientSessionHandle on %#x, not a host session", h); return; }
     if (g_sf[i].serve) { sf_req r = {.name = g_sf[i].name, .slot = i, .domain = g_sf[i].domain, .obj = 0, .cmd = SF_CLOSE}; g_sf[i].serve(&r); }   // PEANUTS: the service drops the session's objects
@@ -144,9 +177,9 @@ HLE_FORCE("_ZN2nn2sf4hipc6client22ConvertSessionToDomainEPNS0_4cmif18CmifDomainO
     g_sf[i].domain = 1; *out = 1; return RES_OK;
 }
 HLE_FORCE("_ZN2nn2sf4hipc6client16DuplicateSessionEPNS_3svc6HandleES4_", "control request: clone a session → a new host session to the same service", Result, h_sf_Dup, uint32_t *out, uint32_t h) {
-    int i = sf_slot(h);
+    int i = sf_hold(h);
     if (i < 0) { LOG("[RED] sf: DuplicateSession on %#x, not a host session", h); return RES_FAIL; }
-    *out = sf_new(g_sf[i].name, g_sf[i].domain, g_sf[i].answer); g_sf[*out - SF_H0].serve = g_sf[i].serve; return RES_OK;   // PEANUTS: serve
+    *out = sf_new(g_sf[i].name, g_sf[i].domain, g_sf[i].answer); g_sf[SF_I(*out)].serve = g_sf[i].serve; sf_drop(i); return RES_OK;   // PEANUTS: serve
 }
 HLE_FORCE("_ZN2nn2sf4hipc6client18DuplicateSessionExEPNS_3svc6HandleES4_j", "control request: clone a session (with a tag) → a new host session to the same service", Result, h_sf_DupEx,
           uint32_t *out, uint32_t h, unsigned tag) { (void)tag; return h_sf_Dup(out, h); }
@@ -164,9 +197,7 @@ static int sf_whole(sf_buf *b, int n, const char *name) {
     }
     return 1;
 }
-HLE_FORCE_BIG("_ZN2nn2sf4hipc15SendSyncRequestENS_3svc6HandleEPvm", "send a request on a session (svcSendSyncRequest) → answered by the host for its sessions", Result, h_sf_Send,   // PEANUTS: big stack (LOG)
-          uint32_t h, uint32_t *m, uint64_t size) {
-    int i = sf_slot(h);
+static Result sf_request(int i, uint32_t h, uint32_t *m, uint64_t size) {
     if (i < 0 || size < 0x40) { LOG("[RED] sf: SendSyncRequest on %#x (%llu bytes), not a host session", h, (unsigned long long)size); return 0xe401u; }   // kernel ResultInvalidHandle
     uint8_t *base = (uint8_t *)m;
     unsigned type = m[0] & 0xffff, nx = m[0] >> 16 & 15, nabw = (m[0] >> 20 & 15) + (m[0] >> 24 & 15) + (m[0] >> 28 & 15), ndw = m[1] & 0x3ff;
@@ -244,4 +275,9 @@ HLE_FORCE_BIG("_ZN2nn2sf4hipc15SendSyncRequestENS_3svc6HandleEPvm", "send a requ
     if (value) o[4] = value;
     // PEANUTS end
     return RES_OK;
+}
+HLE_FORCE_BIG("_ZN2nn2sf4hipc15SendSyncRequestENS_3svc6HandleEPvm", "send a request on a session (svcSendSyncRequest) → answered by the host for its sessions", Result, h_sf_Send,   // PEANUTS: big stack (LOG)
+          uint32_t h, uint32_t *m, uint64_t size) {
+    int i = sf_hold(h); Result r = sf_request(i, h, m, size);
+    sf_drop(i); return r;
 }

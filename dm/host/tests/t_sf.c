@@ -45,7 +45,16 @@ static Result domain_request(uint32_t h, uint32_t *m, unsigned cmd, int pid, voi
     d[4] = 0x49434653; d[5] = 0; d[6] = cmd; d[7] = 0;
     return h_sf_Send(h, m, 0x100);
 }
-int main(void) {
+// A service whose session is closed while it answers, as another thread of the game could
+static uint32_t closing; static int closes, closed_late;
+static Result closing_serve(sf_req *r) {
+    if (r->cmd == SF_CLOSE) { closes++; return RES_OK; }
+    uint32_t other = 0; h_sf_Close(closing);
+    closed_late = !closes && sf_slot(closing) < 0 && h_sf_Connect(&other, "olsc:u") == RES_OK && SF_I(other) != SF_I(closing);
+    h_sf_Close(other); return RES_OK;
+}
+int main(int argc, char **argv) {
+    (void)argv; if (argc > 1) setenv("DM_HANDLE_GENERATIONS", "1", 1); else unsetenv("DM_HANDLE_GENERATIONS");
     uint32_t m[0x40], h = 0;
     CHECK(h_sf_Connect(&h, "olsc:u") == RES_OK && h, "olsc:u is served");
     CHECK(request(h, m, 0) == RES_OK, "olsc:u request");
@@ -144,6 +153,20 @@ int main(void) {
         else CHECK(r == 0xe401u && !seen_n, "a buffer that is in two places or in none: refused, nothing read");
         h_sf_Close(s);
     }
+    // DM_HANDLE_GENERATIONS: a closed session's number never reaches the next one, CloseHandle ends a session, and one closed during a request ends after it
+    uint32_t g1 = 0, g2 = 0, g3 = 0;
+    CHECK(h_sf_Connect(&g1, "olsc:u") == RES_OK && (g1 & 0x7fff) < SF_MAX, "a session"); h_sf_Close(g1);
+    CHECK(h_sf_Connect(&g2, "caps:u") == RES_OK && (g2 == g1) == !handle_generations() && (g2 & 0x7fff) == (g1 & 0x7fff), "the next one in its slot");
+    if (handle_generations()) {
+        CHECK(request(g1, m, 0) == 0xe401u && h_sf_Dup(&g3, g1) == RES_FAIL, "a closed session takes no request and no duplicate");
+        h_sf_Close(g1); CHECK(dm_sf_close_handle(g1) == -1 && request(g2, m, 0) == RES_OK, "a second close leaves the next session alone");
+        CHECK(dm_sf_close_handle(g2) == 1 && request(g2, m, 0) == 0xe401u && dm_sf_close_handle(g2) == -1, "CloseHandle ends a session, once");
+        CHECK(!dm_sf_close_handle(0x12340000) && !dm_sf_close_handle(0x1001) && !dm_sf_close_handle(SF_H0 + SF_MAX), "other numbers are not sessions");
+        uint32_t s = sf_new_session("audren:r", closing_serve), t = 0; closing = s; closes = 0;
+        CHECK(request(s, m, 7) == RES_OK && closes == 1, "closed by its own request: the service's objects go once, after the answer");
+        CHECK(closed_late && sf_slot(s) < 0, "and not while the request is under way");
+        CHECK(h_sf_Connect(&t, "olsc:u") == RES_OK && (t & 0x7fff) == (s & 0x7fff) && t != s, "then its slot is free"); h_sf_Close(t);
+    } else { CHECK(request(g1, m, 0) == RES_OK && !dm_sf_close_handle(g1), "off: as before"); h_sf_Close(g2); }
     printf("t_sf: %d checks, %d failed\n", checks, fails);
     return fails != 0;
 }
