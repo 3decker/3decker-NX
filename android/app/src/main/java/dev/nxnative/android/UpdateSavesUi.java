@@ -135,7 +135,8 @@ public final class UpdateSavesUi {
         String stamp = new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ROOT).format(new Date());
         new Thread(() -> {
             List<String> missed = new ArrayList<>();
-            UpdateSaves.Result r = UpdateSaves.run(sources(app, missed), folder(app), BuildConfig.VERSION_NAME, stamp, UpdateSaves.CAP,
+            UpdateSaves.Result r = UpdateSaves.update(sources(app, missed), folder(app), BuildConfig.VERSION_NAME, stamp, UpdateSaves.CAP,
+                    new File(app.getApplicationInfo().sourceDir).length(),   // about what the new version is
                     (n, all) -> a.runOnUiThread(() -> bar.setProgress((int) (n * 1000 / Math.max(1, all)))));
             Log.i(TAG, "save backup before the update: " + r.outcome + " " + (r.zip != null ? r.zip : "") + " " + r.bytes + " bytes" + (r.detail != null ? " (" + r.detail + ")" : ""));
             a.runOnUiThread(() -> {
