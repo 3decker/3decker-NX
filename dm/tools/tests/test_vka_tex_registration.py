@@ -122,7 +122,7 @@ class TextureRegistration(unittest.TestCase):
             path = Path(tmp)
             (path / 'registration.c').write_text(PRELUDE + functions + MAIN, encoding='utf-8', newline='')
             build = subprocess.run([cc, '-std=c11', '-O1', '-fsanitize=undefined', '-fno-sanitize-recover=all',
-                                    '-pthread', '-I', str(SOURCE.parent),  # PEANUTS(upstream-candidate): vka_treg.h
+                                    '-pthread', '-DVKA_GROW_RED(w,n,s)=((void)0)', '-include', 'vka_grow.h', '-I', str(SOURCE.parent),  # PEANUTS(upstream-candidate): vka_treg.h
                                     str(path / 'registration.c'), str(SOURCE.parent / 'vka_bind.c'), '-o', str(path / 'registration')],
                                    capture_output=True, text=True)
             self.assertEqual(build.returncode, 0, build.stderr)

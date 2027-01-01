@@ -146,7 +146,7 @@ int main(void) {
 '''
         parts = [tex[tex.index('enum { GW_COPY'):tex.index('static void gw_add')],
                  tex[tex.index('typedef struct {\n    const uint8_t *table;'):tex.index('static int img_by_mem')],
-                 tex[tex.index('static void gw_grow'):tex.index('// DM_VK_NANSCAN storage watch')]]
+                 tex[tex.index('static int gw_room(void) {'):tex.index('// DM_VK_NANSCAN storage watch')]]
         commit = tex.index('void vka_tex_gw_commit')
         parts.append(tex[commit:tex.index('\n}', commit) + 2])
         stage = draw[draw.index('int stage_write_descriptors('):]
@@ -157,7 +157,7 @@ int main(void) {
             path = Path(tmp, 'logs.c')
             path.write_text(fixture.replace('PRODUCTION', '\n'.join(parts)), encoding='utf-8', newline='')
             exe = Path(tmp, 'logs')
-            hostcc.run(['clang', '-fsanitize=address,undefined', '-Werror', '-I', str(VK),
+            hostcc.run(['clang', '-fsanitize=address,undefined', '-Werror', '-DVKA_GROW_RED(w,n,s)=((void)0)', '-include', 'vka_grow.h', '-I', str(VK),
                             '-I', str(DM / 'third_party/vulkan-headers/include'), str(path), '-pthread', '-o', str(exe)],
                            check=True)
             subprocess.run([exe], check=True)

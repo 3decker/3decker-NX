@@ -1942,7 +1942,9 @@ static void mali_auth_insert_one(uint64_t lo, uint64_t hi) {
         if (g_gpu_auth_n + delta > g_gpu_auth_cap) {
             int ncap = g_gpu_auth_cap ? g_gpu_auth_cap * 2 : 128;
             if (ncap < g_gpu_auth_n + delta) ncap = g_gpu_auth_n + delta;
-            g_gpu_auth = realloc(g_gpu_auth, (size_t)ncap * sizeof *g_gpu_auth);
+            void *all = realloc(g_gpu_auth, (size_t)ncap * sizeof *g_gpu_auth);
+            if (!all) die("no memory for the list of what the GPU wrote (%d ranges)", ncap);   // 3DECKER-NX
+            g_gpu_auth = all;
             g_gpu_auth_cap = ncap;
         }
         if (delta != 0 && last < g_gpu_auth_n)
@@ -1994,7 +1996,9 @@ static void mali_auth_clear_one(uint64_t lo, uint64_t hi) {
     if (g_gpu_auth_n + delta > g_gpu_auth_cap) {
         int ncap = g_gpu_auth_cap ? g_gpu_auth_cap * 2 : 128;
         if (ncap < g_gpu_auth_n + delta) ncap = g_gpu_auth_n + delta;
-        g_gpu_auth = realloc(g_gpu_auth, (size_t)ncap * sizeof *g_gpu_auth);
+        void *all = realloc(g_gpu_auth, (size_t)ncap * sizeof *g_gpu_auth);
+            if (!all) die("no memory for the list of what the GPU wrote (%d ranges)", ncap);   // 3DECKER-NX
+            g_gpu_auth = all;
         g_gpu_auth_cap = ncap;
     }
     if (delta != 0 && last < g_gpu_auth_n)

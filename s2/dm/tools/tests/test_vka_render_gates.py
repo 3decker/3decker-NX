@@ -465,14 +465,14 @@ int main(void){
 
     def test_mesh_producer_before_indirect_copy(self):
         draw = (VK / 'vka_memu_draw.inc').read_text(encoding='utf-8')
-        checks = draw[draw.index('static int memu_hoistable'):draw.index('// A game barrier the replay')]
+        checks = draw[draw.index('enum { MEMU_BW_NO'):draw.index('// A game barrier the replay')]
         decide = draw[draw.index('        if (bars > 0 &&'):draw.index('        if (!MB.live)')]
         prepared = draw[draw.index('        MB.writes |='):draw.index('        E->indexed =', draw.index('        MB.writes |='))]
         code = r"""
 #include <assert.h>
 #include "dmsh_abi_vk.h"
 typedef struct { dmsh_vk_entry *e; dmsh_vk_bind *b; } vka_shader;
-static struct { int writes; } MB;
+static struct { int writes; } MB; static uint64_t vka_memu_n_bar_why[16];
 """ + checks + r"""
 static int add(vka_shader *ts, vka_shader *ms, int bars, int cond, int ok) {
     int res = ms != 0;
@@ -503,6 +503,7 @@ int main(void) {
     assert(add(&wr, &rd, 0, 0, 1) == 1 && MB.writes);
     assert(add(0, &wr, 0, 1, 1) == -1);
     assert(add(0, &rd, 1, 0, 1) == 0);
+    assert(vka_memu_n_bar_why[MEMU_BW_IMG] == 1 && vka_memu_n_bar_why[MEMU_BW_WROTE] == 3 && !vka_memu_n_bar_why[MEMU_BW_TEX] && !vka_memu_n_bar_why[MEMU_BW_NO]);
 }
 """
         with tempfile.TemporaryDirectory() as tmp:
@@ -597,7 +598,7 @@ static struct { vka_dstate d; } S;
 static vka_dstate g_memu_st;
 static int g_nxret, g_memu_take, g_memu_short, added;
 static const uint8_t *g_xret[17];
-static uint64_t g_memu_stop[32];
+static uint64_t g_memu_stop[32], g_memu_empty[32]; static int g_memu_last;
 static int memu_cross(void) { return 1; }
 static int memu_ccross(void) { return 1; }
 static int memu_same_rt(const void *a) { (void)a; return 0; }
@@ -631,6 +632,10 @@ int main(void) {
     assert(scan(reads) == 3);                                                              // a writer behind the barriers stops nothing
     rec skipped[] = {PROG(&w), COND(3), DRAW(0), COND(2), PROG(&r), DRAW(99), BAR, DRAW(99), STOP};
     assert(scan(skipped) == 2);                                                            // a draw known to be skipped writes nothing
+    rec none[] = {PROG(&r), DRAW(0), STOP};
+    assert(memu_walk((const uint8_t *)none, -1) == 0 && g_memu_empty[0] == 1 && g_memu_last == 0);   // no mesh draw before the stop: counted by what stopped it
+    rec all[] = {PROG(&r), DRAW(99), {{OP_END, 16}, 0}};
+    assert(scan(all) == 1 && g_memu_last == MEMU_STOP_N && !g_memu_empty[MEMU_STOP_N]);      // the lists ended
     S.d.rast_discard = 1;
     assert(scan(mesh_writes) == 3);                                                        // no pixel shader runs
 }

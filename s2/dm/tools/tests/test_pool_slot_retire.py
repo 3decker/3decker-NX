@@ -200,7 +200,7 @@ def program():
     s = (VKA / 'vka_tex.c').read_text(encoding='utf-8')
     decl = next(l for l in s.split('\n') if l.startswith('static VkImageView g_null_view')) + '\n'
     fwd = '\n'.join(l for l in s.split('\n') if l.startswith(('static void img_let(vka_img *im, uint64_t f), ', 'static int slot_retire(void);'))) + '\n'
-    tables = s[s.index('    if (g_nrel || g_rel_over) rel_rewrite_locked();'):]
+    tables = s[s.index('    if (g_nrel || g_rel_over) {'):]
     tables = tables[:tables.index('    for (int k = 0; k < g_nsd; k++) {')]
     slots = ''   # (none in the engine before the switch)
     if 'static int slot_retire(void) {' in s:
@@ -211,7 +211,8 @@ def program():
     rebase = s[s.index('    img_slots_to(im, old);\n'):]; rebase = rebase[:rebase.index('    vka_img_barrier(cb,')]
     own = own[:own.index('\n', own.index('    unsigned nid = redirty_ids(im);')) + 1].replace('vka_imem om', 'struct vka_mem om')
     code = [
-        decl, fwd, 'static vkps g_sv[3];\n',
+        decl, fwd, 'static vkps g_sv[3];\n', '#define LOG_ON(g) 1\nstatic uint64_t now_ns(void) { static uint64_t t; return t += 1000; }\n',   # (the walks' times, for the log)
+        cut(s, 'typedef struct { uint64_t calls, ids, ns; } idw_cnt;', '\n'), cut(s, 'static idw_cnt g_redirty_walk;', '\n'), cut(s, 'static idw_cnt g_rel_walk;', '\n'),
         cut(s, 'static void dirty(int **list, int *n, int *cap, uint8_t **flag, int nslots, int id) {'),
         cut(s, 'static void redirty_id(int id) {'), cut(s, 'static unsigned redirty_ids(vka_img *im) {'),
         cut(s, 'enum { ZOMB_FRAMES = 3', '\n'), cut(s, 'typedef struct { vka_img *im; uint64_t frame; int swapped; } zomb_t;', '\n'), cut(s, 'static zomb_t *g_zomb;', '\n'),
@@ -239,7 +240,7 @@ class PoolSlotRetire(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             c, x = Path(tmp) / 't.c', Path(tmp) / 't'
             c.write_text(program(), encoding='utf-8', newline='')
-            b = subprocess.run([self.cc, '-std=gnu11', '-O1', '-g', '-fsanitize=address,undefined', '-fno-sanitize-recover=all', '-pthread', f'-DRETIRE={retire}', f'-DNULLD={null}', '-I', str(VKA), str(c), '-o', str(x)], capture_output=True, text=True)
+            b = subprocess.run([self.cc, '-std=gnu11', '-O1', '-g', '-fsanitize=address,undefined', '-fno-sanitize-recover=all', '-pthread', f'-DRETIRE={retire}', f'-DNULLD={null}', '-DVKA_GROW_RED(w,n,s)=((void)0)', '-include', 'vka_grow.h', '-I', str(VKA), str(c), '-o', str(x)], capture_output=True, text=True)
             self.assertEqual(b.returncode, 0, b.stderr[:6000])
             out = []
             # texture objects finalized; pools finalized; images evicted; image-table slots; level children; all of it with swapped images and put-off writes;

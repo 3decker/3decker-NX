@@ -189,3 +189,7 @@ uint32_t *vka_spv_flat_cs(const uint32_t *w, size_t nw, uint32_t *merges, int *n
 // A mesh module whose vertices go straight to their outputs instead of through a copy in workgroup memory (vka_spv_vstore.inc). Only for the way to the compute form, where
 // an output may be written at any time and by any lane. A malloc'd module, or NULL: not of that shape.
 uint32_t *vka_spv_vstore(const uint32_t *w, size_t nw, size_t *out_nw);
+// Uniform buffer reads data[offset >> 4][(offset >> 2) & 3] whose component is the same for every offset (a record's stride and a constant) made vec4 loads with a constant
+// component (vka_spvpatch.c vka_spv_ubo_vec). A malloc'd copy (*out_nw words; *sites the reads rewritten); NULL with err empty when there is none, NULL with the reason in err
+// when the module cannot be read
+uint32_t *vka_spv_ubo_vec(const uint32_t *w, size_t nw, size_t *out_nw, int *sites, char *err, size_t errn);

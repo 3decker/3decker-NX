@@ -180,3 +180,7 @@ static inline int vka_spv_addr64_wanted(int sw, int has_int64) { return sw < 0 ?
 // OpImageTexelPointer + OpAtomic* and OpImageQuerySize become storage buffers (struct { uint data[]; }): Arm's r49p1 driver on a Mali-G925 wraps such a texel
 // pointer's coordinate at 65536. Returns malloc'd SPIR-V (*out_nw words) with the rewritten bindings in *out_mask; NULL, *out_mask 0 and err empty: nothing to rewrite
 uint32_t *vka_spv_tbuf_atomic_ssbo(const uint32_t *w, size_t nw, uint32_t set, uint64_t bind_mask, size_t *out_nw, uint64_t *out_mask, char *err, size_t errn);
+// Uniform buffer reads data[offset >> 4][(offset >> 2) & 3] whose component is the same for every offset (a record's stride and a constant) made vec4 loads with a constant
+// component (vka_spvpatch.c vka_spv_ubo_vec). A malloc'd copy (*out_nw words; *sites the reads rewritten); NULL with err empty when there is none, NULL with the reason in err
+// when the module cannot be read
+uint32_t *vka_spv_ubo_vec(const uint32_t *w, size_t nw, size_t *out_nw, int *sites, char *err, size_t errn);

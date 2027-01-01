@@ -2523,7 +2523,7 @@ static uint8_t *hostseg_take(const cmd_t *o, size_t n) {
     for (int i = 0; i < g_nhostseg && !m; i++)
         if (!g_hostseg[i].busy && g_hostseg[i].n == n) { g_hostseg[i] = (hostseg_t){ g_hostseg[i].mem, n, f, 1, lo, hi, cb }; m = g_hostseg[i].mem; }
     if (!m && g_hostseg_bytes + n <= HOSTSEG_CAP && (m = malloc(n))) {
-        if (g_nhostseg == g_caphostseg) { g_caphostseg = g_caphostseg ? g_caphostseg * 2 : 64; g_hostseg = realloc(g_hostseg, sizeof *g_hostseg * (size_t)g_caphostseg); }
+        if (g_nhostseg == g_caphostseg) { g_caphostseg = g_caphostseg ? g_caphostseg * 2 : 64; if (!(g_hostseg = realloc(g_hostseg, sizeof *g_hostseg * (size_t)g_caphostseg))) die("recording memory table allocation failed"); }
         g_hostseg[g_nhostseg++] = (hostseg_t){ m, n, f, 1, lo, hi, cb }; g_hostseg_bytes += n;
     }
     unsigned t = ++total; int ns = g_nhostseg; uint64_t bytes = g_hostseg_bytes;
@@ -2560,7 +2560,7 @@ static uint8_t *keep_take(const uint8_t *rec, size_t rec_n, size_t n) {
     pthread_mutex_lock(&g_hostseg_mu);
     keep_sweep(f);
     if (g_keep_bytes + n <= KEEP_CAP && (m = malloc(n))) {
-        if (g_nkeep == g_capkeep) { g_capkeep = g_capkeep ? g_capkeep * 2 : 64; g_keepbuf = realloc(g_keepbuf, sizeof *g_keepbuf * (size_t)g_capkeep); }
+        if (g_nkeep == g_capkeep) { g_capkeep = g_capkeep ? g_capkeep * 2 : 64; if (!(g_keepbuf = realloc(g_keepbuf, sizeof *g_keepbuf * (size_t)g_capkeep))) die("kept recording table allocation failed"); }
         uintptr_t lo, hi; keep_origin(rec, rec_n, &lo, &hi);
         g_keepbuf[g_nkeep++] = (keep_t){ m, n, lo, hi, 0 }; g_keep_bytes += n;
     }
@@ -6413,6 +6413,18 @@ static int vpt_walk(const void *pool, uint64_t a, uint64_t n, uint64_t gen, int 
 }
 static int run_written(const uint8_t *p, uint64_t n, uint64_t stamp) { return nvn_dirty_since(p, n, stamp); }
 static int run_protect(const uint8_t *p, uint64_t n, uint64_t unused) { (void)unused; nvn_dirty_protect(p, n); return 0; }
+// 3DECKER-NX: nvn_sparse_since, which also lists the physical runs it asked about when nothing had changed (vka_tex.c DM_VK_DIRTY_LOG=2): *nrun of them in runs, or -1: more than max.
+// While no mapping of [a, a+n) changes, only a write to one of them can change the answer
+typedef struct { uint64_t stamp, (*runs)[2]; int n, max; } run_list;
+static int run_listed(const uint8_t *p, uint64_t n, uint64_t arg) {
+    run_list *l = (run_list *)(uintptr_t)arg;
+    if (l->n >= 0) { if (l->n < l->max) { l->runs[l->n][0] = (uintptr_t)p; l->runs[l->n++][1] = (uintptr_t)p + n; } else l->n = -1; }
+    return nvn_dirty_since(p, n, l->stamp);
+}
+int nvn_sparse_since_runs(const void *pool, uint64_t a, uint64_t n, uint64_t gen, uint64_t stamp, uint64_t (*runs)[2], int max, int *nrun) {
+    run_list l = {stamp, runs, 0, max}; int r = vpt_walk(pool, a, n, gen, 1, run_listed, (uint64_t)(uintptr_t)&l);
+    *nrun = r ? -1 : l.n; return r;
+}
 int nvn_sparse_since(const void *pool, uint64_t a, uint64_t n, uint64_t gen, uint64_t stamp) { return vpt_walk(pool, a, n, gen, 1, run_written, stamp); }
 int nvn_sparse_mapped(const void *pool, uint64_t a, uint64_t n) {   // every page of [a, a+n) has memory behind it
     pthread_mutex_lock(&g_vp_mu); struct vpool *v = vpool_at(pool, a); int ok = v != NULL;

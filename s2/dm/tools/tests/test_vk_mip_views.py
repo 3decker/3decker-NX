@@ -44,6 +44,7 @@ static pthread_mutex_t g_tmu = PTHREAD_MUTEX_INITIALIZER;
 #define VRED_ONCE(...) ((void)0)
 #define LOGQ(g, ...) ((void)0)
 #define LOG_ON(g) 0
+#define now_ns() 0ull   // (redirty_ids: the walk timed with the log on)
 typedef struct { VkFormat vk, view; uint8_t rb; } vka_fmt;
 typedef struct vka_img {
     struct vka_img *par;

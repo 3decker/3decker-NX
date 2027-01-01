@@ -223,7 +223,7 @@ class Checks:
             function(tex, 'img_dead_sweep_locked'),
             MAIN)), encoding='utf-8')
         r = subprocess.run([cc, '-std=gnu11', '-O1', '-g', '-w', '-Werror=implicit-function-declaration', '-fsanitize=address,undefined', '-fno-sanitize-recover=all',
-                            '-I', str(cls.VK), str(src), '-o', str(cls.exe)], capture_output=True, text=True)
+                            '-DVRED_ONCE(...)=((void)0)', '-DVKA_GROW_RED(w,n,s)=((void)0)', '-include', 'vka_grow.h', '-I', str(cls.VK), str(src), '-o', str(cls.exe)], capture_output=True, text=True)
         if r.returncode:
             raise AssertionError(r.stderr)
 

@@ -155,7 +155,7 @@ class SlotsAsync(unittest.TestCase):
             c, x = Path(tmp) / 't.c', Path(tmp) / 't'
             c.write_text(change(program(name)), encoding='utf-8', newline='')
             b = subprocess.run([self.cc, '-std=gnu11', '-O1', '-g', '-w', '-fsanitize=address,undefined', '-fno-sanitize-recover=all', '-pthread', f'-DRETIRE={retire}', f'-DASYNC={isasync}', '-DSTEPS=700',
-                                '-I', str(ROOT / base / 'gfx' / eng), str(c), '-o', str(x)], capture_output=True, text=True)
+                                '-DVKA_GROW_RED(w,n,s)=abort()', '-include', 'vka_grow.h', '-I', str(ROOT / base / 'gfx' / eng), str(c), '-o', str(x)], capture_output=True, text=True)
             self.assertEqual(b.returncode, 0, b.stderr[:6000])
             out = []
             for mode in modes or ('01234567' if name == 's2' else '012345'):

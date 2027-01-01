@@ -123,6 +123,7 @@
     X(DM_VK_CS_UNF_SKIP,         V.driver_id == VK_DRIVER_ID_QUALCOMM_PROPRIETARY, live, pso, "", 0, "0 / 1: a compute shader whose compile ended an earlier process on this driver is not compiled in play (cache only, else its dispatches skipped)") \
     X(DM_VK_DEAD_DRAWS,          1, live, draw, "", 0, "0: draws that change nothing (no colour, depth, stencil or memory write, no query counting) are drawn all the same...") \
     X(DM_VK_DEPTH_BOUNDS,        1, restart, dev, "", 0, "0: ignores NVN's depth bounds (nvnCommandBufferSetDepthBounds), as before they were applied; by default a...") \
+    X(DM_VK_DIRTY_LOG,             0, live, mem, "", 0, "1: after a write only the textures over the pages written are checked; 2: sparse ones too; 3: as 2, each answer compared with the full check") \
     X(DM_VK_DIRTY_GROUPS,          0, live, mem, "", 0, "1: a check whether the game wrote a texture reads one word for each 64 pages first, not every page's word") \
     X(DM_VK_DRV_ROWS,              0, live, draw, "", 0, "1: only the rows of changed handles of a stage's c2 driver segment are written, instead of the whole filled and compared") \
     X(DM_VK_EVENT_SPARSE,          1, live, sync, "", 0, "0: an event or report word in a virtual memory pool is used at its reserved address, as before (faults)") \
@@ -702,6 +703,7 @@
     X(DM_VK_TU_UBWC_HINT,        1, restart, dev, "", 0, "0: Turnip on an Adreno 740 does not get FD_DEV_FEATURES=enable_tp_ubwc_flag_hint=<1|0> from the system...") \
     X(DM_VK_UBWC,                1, live, tex, "", 0, "0: every colour image is MUTABLE_FORMAT without a format list, as before (any view format; no UBWC...") \
     X(DM_VK_UBWC_RAWVIEW,        1, restart, tex, "", 0, "0: no VK_EXT_image_compression_control, no R32 twins of packed formats; images whose view list holds another texel layout stay UBWC") \
+    X(DM_VK_UBO_VEC,             0, restart, shader, "", 0, "1: uniform reads of one float at a time at a component that is the same for every offset are made vec4 loads when a module is loaded") \
     X(DM_VK_UB_DEFER,            1, live, draw, "", 0, "0: an inline uniform update (OP_UPDATE_UB) ends an open render pass at once, as before; by default it is...") \
     X(DM_VK_UB_JOIN,             0, restart, draw, "", 0, "Join touching inline uniform writes and stage them together at pass end.") \
     X(DM_VK_LATE_WRITE,          VKS_AT_USE, restart, draw, "", 0, "=<KiB>: compares the first KiB of each buffer a draw reads when recorded and when its GPU work ends, and logs what the CPU...") \

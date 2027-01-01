@@ -45,7 +45,7 @@ def run_fixture(code, *sources, args=((),)):
 """ + code)
         exe = source.with_suffix("")
         hostcc.run(["cc", "-std=gnu11", "-Werror", "-fsanitize=address,undefined",
-                        "-I", DM / "gfx/vk_android", "-I", DM / "gfx/nvn", "-I", DM / "gfx/nvn/include",
+                        "-DVKA_GROW_RED(w,n,s)=((void)0)", "-Ddie(...)=abort()", "-include", "vka_grow.h", "-I", DM / "gfx/vk_android", "-I", DM / "gfx/nvn", "-I", DM / "gfx/nvn/include",
                         "-I", DM / "third_party/vulkan-headers/include", "-I", Path(__file__).resolve().parent,
                         source, *sources, "-o", exe], check=True)
         for argv in args:
@@ -591,7 +591,9 @@ static vka_img *g_live[]={&im0,&im1};
 #include "vka_wbfollow.h"
 #define img_pool_dead(im) (visited++,dead)
 static _Atomic int g_tgen;
-static int g_scan_on; static uint64_t g_scan_part[5];
+static int g_scan_on; static uint64_t g_scan_part[7];
+static struct { int n; uint64_t pos; } g_dl; static int g_dl_on;   // DM_VK_DIRTY_LOG stays off here (test_dirty_log.py)
+#define nvn_dlog_begin(l) ((void)(l))
 #define SCAN_UP(call) call
 static void memo_flush(void) { g_tgen++; }
 static int g_rebase;
@@ -3212,7 +3214,7 @@ static int mip_store(int cb,vka_img *im,uintptr_t target,void *save) {
 """
         code += section("static void gpu_written(", "void vka_img_drawn(")
         code += section("enum { GW_COPY,", "uint64_t vka_ub_write_epoch(")
-        code += section("static void gw_grow(", "\n") + "\n"
+        code += section("static int gw_room(void) {", "\n") + "\n"
         code += section("static void mip_published(", "void vka_tex_writeback(")
         code += "static void commit(int cb, uint64_t fence) {\n"
         code += section("    // CPU copies bypass", "    pthread_mutex_unlock(&g_tmu);")
@@ -3307,7 +3309,7 @@ static int mip_store(int cb,vka_img *im,uintptr_t target,void *save) {
 """
         code += section("static void gpu_written(", "void vka_img_drawn(")
         code += section("enum { GW_COPY,", "uint64_t vka_ub_write_epoch(")
-        code += section("static void gw_grow(", "\n") + "\n"
+        code += section("static int gw_room(void) {", "\n") + "\n"
         code += section("void vka_img_written_at(", "// g_tmu held. A new view").split("\n}\n", 1)[1]
         code += section("static void mip_published(", "void vka_tex_writeback(")
         code += "static void commit(int cb, uint64_t fence) {\n"
@@ -3407,8 +3409,8 @@ static gml_log *g_gml_pending;
 #define upload_fill(im, ...) ((im)->loads++)
 """
         code += section("enum { GW_COPY,", "uint64_t vka_ub_write_epoch(")
-        code += section("static int img_by_mem(", "static void gw_grow(")
-        code += section("static void gw_grow(", "\n") + "\n"
+        code += section("static int img_by_mem(", "static int gw_room(void) {")
+        code += section("static int gw_room(void) {", "\n") + "\n"
         code += section("static void mip_published(", "void vka_tex_writeback(")
         code += section("void vka_tex_gw_commit(", "\n}") + "\n}\n"
         code += "static void retire(void) {\n"

@@ -19,6 +19,7 @@
 // The game runs at most DM_VK_WORKER_FRAMES (default 1) presents ahead of the worker. DM_VK_WORKER=0 replays inline on the submitting thread, as before (waits pass).
 #if defined(__ANDROID__)
 #include "vka.h"
+#include "vka_grow.h"
 #include "../../host/hle_savestate.h"
 #include "vka_qsched.h"
 #include "vka_cmdhandle.h"   // 3DECKER-NX: a handle that names no record is left out, as the standard tree (a87a44544; first audit C-3)
@@ -442,7 +443,7 @@ static void fence_syncs(const uint8_t *p, uint64_t fence, int depth, job_t *j, i
         if ((h.op == OP_WAIT_SYNC || h.op == OP_WAIT_EVENT) && j) j->nwait++;
         if (h.op == OP_WAIT_SYNC && j) {
             const sync_t *s; memcpy(&s, a, 8);
-            if (j->nws == *cap) { *cap = *cap ? 2 * *cap : 8; j->ws = realloc(j->ws, (size_t)*cap * sizeof *j->ws); }
+            vka_grow_must(&j->ws, cap, j->nws + 1, 8, sizeof *j->ws, "a submission's waits");
             j->ws[j->nws++] = (qs_wsnap){p, s && s->fenced ? s->fence : 0};
             if (!j->w0done) { j->w0done = 1; j->w0kind = 2; j->w0fence = j->ws[j->nws - 1].fence; }
         }
@@ -467,7 +468,7 @@ void mtl_sub_begin(void) {
 void mtl_exec(const uint8_t *handle) {
     if (!g_in_sub) { uint64_t f = vka_fp_host(NULL); vka_rp_exec(handle, 0); vka_fp_back(f); return; }
     if (!handle) return;
-    if (g_cur.nh == g_cur_cap) { g_cur_cap = g_cur_cap ? 2 * g_cur_cap : 64; g_cur.h = realloc(g_cur.h, (size_t)g_cur_cap * sizeof *g_cur.h); }
+    vka_grow_must(&g_cur.h, &g_cur_cap, g_cur.nh + 1, 64, sizeof *g_cur.h, "a submission's command buffers");
     g_cur.h[g_cur.nh++] = handle;
 }
 uint64_t mtl_sub_commit(void) {

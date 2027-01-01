@@ -21,6 +21,7 @@
 #include "vka_rbswap.h"
 #include "vka_qsched.h"
 #include "vka_cmdhandle.h"
+#include "vka_grow.h"
 #include "vka_rtown.h"
 #include "vka_crashgpu.h"   // 3DECKER-NX
 #include "vka_passbar.h"
@@ -209,7 +210,8 @@ void mtl_set_frame(uint64_t f) {
           rc_stats(pb, sizeof pb, n); if (pb[0]) VLOGQ(perf, "%s", pb);
           { void vka_drv_memo_stats(char *b, size_t n); vka_drv_memo_stats(pb, sizeof pb); if (pb[0]) VLOGQ(perf, "%s", pb); }
           vka_memu_stats(pb, sizeof pb); if (pb[0]) VLOGQ(perf, "%s", pb);
-          { void vka_memu_stop_stats(char *b, size_t n, double frames); vka_memu_stop_stats(pb, sizeof pb, n); if (pb[0]) VLOGQ(perf, "%s", pb); } }
+          { void vka_memu_stop_stats(char *b, size_t n, double frames); vka_memu_stop_stats(pb, sizeof pb, n); if (pb[0]) VLOGQ(perf, "%s", pb); }
+          { void vka_memu_cut_stats(char *b, size_t n, double frames); vka_memu_cut_stats(pb, sizeof pb, n); if (pb[0]) VLOGQ(perf, "%s", pb); } }
         { static uint64_t fc; if (f - fc >= 1800) { vka_disp_census(f); fc = f; } }   // (every 1,800 frames)
         vka_dobj_census(f);   // DM_VK_DISP_OBJ (its own interval)
         f0 = f; d0 = g_stat_draws; rp0 = vka_n_rp; b0 = vka_n_bar; ub0 = g_n_ub; s0 = g_n_sub; r0 = g_rec_ns; o0 = g_stat_ops; pc0 = g_n_pclear; ch0 = g_n_chunks;
@@ -254,7 +256,7 @@ void vka_rp_prog_forget(const prog_t *p) {
 }
 
 static void post(pop o) {
-    if (g_npost == g_postcap) { g_postcap = g_postcap ? g_postcap * 2 : 64; g_post = realloc(g_post, (size_t)g_postcap * sizeof *g_post); }
+    vka_grow_must(&g_post, &g_postcap, g_npost + 1, 64, sizeof *g_post, "work after a submission");   // 3DECKER-NX: the game may wait for it
     g_post[g_npost++] = o;
 }
 
@@ -4011,7 +4013,7 @@ int vka_qdx_args(uint64_t ind, VkBuffer *b, VkDeviceSize *o) {
 // entry without drawing (vka_memu_cskip), so the record's next meeting takes its own. Neither changes what is drawn nor any query: compute rasterizes nothing
 // Render targets set again (the same switch, with DM_VK_PASS_KEEP; upstream Banana Native #523): a SetRenderTargets of the targets the replay already has leaves the
 // pass open (vka_rp_set_rt) and changes nothing a mesh draw reads, but it stopped the look-ahead like a change of targets, so the next mesh draw ended the pass for a
-// batch of its own. The look-ahead steps past one (memu_same_rt: compared with S.rt, which no record it passes changes); other targets stop it as before
+// batch of its own. The look-ahead steps past one (memu_same_rt: compared with S.rt as the pass does, vka_rt_keeps); other targets stop it as before
 // Why a look-ahead stopped (the replay statistics' "look-ahead stops" part): the record kind, by op; MEMU_STOP_LIMIT the batch's most draws (128, fewer after a batch
 // outgrew the arena's limit: vka_memu.c vka_memu_batch_cap), _HOIST a draw past a barrier,
 // _CWRITE a draw that writes memory past a render condition not known ahead
@@ -4025,9 +4027,12 @@ static int g_memu_short;   // the look-ahead stopped at a mesh draw it could not
 static int g_memu_take;   // the mesh draws MEMU_ADD handed over in the look-ahead being made: the later walks take as many (the batch cap may move between them)
 enum { MEMU_STOP_BARRIER, MEMU_STOP_UB, MEMU_STOP_RT, MEMU_STOP_DISPATCH, MEMU_STOP_COPY, MEMU_STOP_WAIT, MEMU_STOP_COND, MEMU_STOP_OTHER, MEMU_STOP_LIMIT, MEMU_STOP_HOIST, MEMU_STOP_CWRITE, MEMU_STOP_WBAR, MEMU_STOP_N };
 static uint64_t g_memu_stop[MEMU_STOP_N];
+// 3DECKER-NX: the stops above count only the look-aheads that prepared a draw. g_memu_empty: those that prepared none; g_memu_cut: the passes ended for a mesh draw, by what stopped
+// the look-ahead made last before it in the submission (MEMU_STOP_N: it reached the end of the lists; + 1: none was made); g_memu_last is that stop
+static uint64_t g_memu_empty[MEMU_STOP_N + 1], g_memu_cut[MEMU_STOP_N + 2]; static int g_memu_last = MEMU_STOP_N + 1;
 static int memu_cross(void) { return VKA_ENV("DM_VK_MESH_EMU_BAR", 1) && VKA_ENV("DM_VK_BAR_KEEP", 1); }
 static int memu_ccross(void) { return VKA_ENV("DM_VK_MESH_EMU_COND", 1) != 0; }
-static int memu_same_rt(const void *a) { return memu_ccross() && vka_pass_keep() && S.has_rt && vka_rt_same((const p_set_rt *)a, 1, &S.rt, S.has_rt); }
+static int memu_same_rt(const void *a) { return memu_ccross() && vka_pass_keep() && S.has_rt && vka_rt_keeps((const p_set_rt *)a, &S.rt); }
 static int memu_stop_kind(uint32_t op) {
     switch (op) {
     case OP_BARRIER: return MEMU_STOP_BARRIER;
@@ -4039,6 +4044,28 @@ static int memu_stop_kind(uint32_t op) {
     case OP_RENDER_COND: return MEMU_STOP_COND;
     default: return MEMU_STOP_OTHER;
     }
+}
+// 3DECKER-NX: the passes ended for a mesh draw and the look-aheads that prepared none, by why, and why a draw past a barrier was not prepared, each a frame
+static size_t memu_why_list(char *b, size_t n, size_t o, const uint64_t *v, uint64_t *v0, const char *const *nm, int k, double frames) {
+    int any = 0;
+    for (int i = 0; i < k; i++) { if (v[i] != v0[i] && o < n) o += (size_t)snprintf(b + o, n - o, "%s %s %.1f", any++ ? "," : "", nm[i], (v[i] - v0[i]) / frames); v0[i] = v[i]; }
+    if (!any && o < n) o += (size_t)snprintf(b + o, n - o, " none");
+    return o;
+}
+void vka_memu_cut_stats(char *b, size_t n, double frames) {
+    extern uint64_t vka_memu_n_bar_why[16];
+    static uint64_t c0[MEMU_STOP_N + 2], e0[MEMU_STOP_N + 1], w0[9];
+    static const char *const nm[MEMU_STOP_N + 2] = {"barrier", "inline update", "render targets", "dispatch", "copy / clear", "wait / event", "render condition", "other", "the batch's most draws", "a draw past a barrier",
+                                                    "a writing draw past a render condition", "a barrier after a draw that writes memory", "the end of the lists", "no look-ahead before it"};
+    static const char *const bw[9] = {"unknown", "an earlier mesh draw writes memory", "its shaders are not there", "it writes a buffer", "it samples a texture", "it reads the texture pool", "it reads a buffer texture", "it has an image", "it logs writes or a binding is unknown"};
+    int any = memcmp(c0, g_memu_cut, sizeof c0) || memcmp(e0, g_memu_empty, sizeof e0);
+    if (frames <= 0 || !any) { if (n) b[0] = 0; memcpy(c0, g_memu_cut, sizeof c0); memcpy(e0, g_memu_empty, sizeof e0); memcpy(w0, vka_memu_n_bar_why, sizeof w0); return; }
+    size_t o = (size_t)snprintf(b, n, "render passes split for a mesh draw, per frame, by what stopped the look-ahead before it:");
+    o = memu_why_list(b, n, o, g_memu_cut, c0, nm, MEMU_STOP_N + 2, frames);
+    if (o < n) o += (size_t)snprintf(b + o, n - o, "; look-aheads that prepared no draw:");
+    o = memu_why_list(b, n, o, g_memu_empty, e0, nm, MEMU_STOP_N + 1, frames);
+    if (o < n) o += (size_t)snprintf(b + o, n - o, "; a draw past a barrier not prepared as:");
+    memu_why_list(b, n, o, vka_memu_n_bar_why, w0, bw, 9, frames);
 }
 // The replay statistics' part: per frame, the look-ahead's stops that ended a walk with mesh draws, by what stopped it
 void vka_memu_stop_stats(char *b, size_t n, double frames) {
@@ -4101,6 +4128,7 @@ static int memu_walk(const uint8_t *p, int phase) {
     }
     if (phase == MEMU_ADD) g_memu_short = stop == MEMU_STOP_LIMIT || stop == MEMU_STOP_HOIST || stop == MEMU_STOP_CWRITE;
     if (phase == MEMU_ADD && n && stop >= 0) g_memu_stop[stop]++;
+    if (phase <= MEMU_ADD) { g_memu_last = stop < 0 ? MEMU_STOP_N : stop; if (!n) g_memu_empty[g_memu_last]++; }   // (phase -1 comes here only when it met no mesh draw)
     return n;
 }
 static void memu_scan(const uint8_t *p) {
@@ -4124,10 +4152,10 @@ static void memu_cond_skip(const uint8_t *p, const void *a, uint32_t size) {
 }
 static void memu_before_draw(const uint8_t *p, const p_draw *d) {
     if (!vka_memu_on()) return;
-    if (g_memu_sub != g_n_sub) { g_memu_sub = g_n_sub; g_memu_cover = 0; }
+    if (g_memu_sub != g_n_sub) { g_memu_sub = g_n_sub; g_memu_cover = 0; g_memu_last = MEMU_STOP_N + 1; }
     int mesh = d && d->prim == NVN_PRIM_MESH;
     if (!vka_rp_on()) { if (!g_memu_cover || (mesh && !vka_memu_has(p))) memu_scan(p); }
-    else if (mesh && !vka_memu_has(p)) { vka_rp_end_why(VKPB_E_MESH); vka_memu_n_splits++; memu_scan(p); }
+    else if (mesh && !vka_memu_has(p)) { vka_rp_end_why(VKPB_E_MESH); vka_memu_n_splits++; g_memu_cut[g_memu_last]++; memu_scan(p); }
     vka_memu_cur(p);   // (after the look-ahead: the next entry of this record in the batch, which moves past it; a record met twice in one look-ahead has an entry per meeting)
 }
 

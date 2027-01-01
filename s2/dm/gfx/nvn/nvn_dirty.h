@@ -27,5 +27,20 @@ void nvn_dirty_stats(uint64_t *faults, uint64_t *preps);           // Cumulative
 void nvn_dirty_mp_stats(uint64_t *calls, uint64_t *pages, uint64_t *ns);   // Cumulative: this module's mprotect call count, pages covered, time spent
 uint64_t nvn_dirty_protect_wait_ns(void);                           // Cumulative: time nvn_dirty_protect waited for a swap or another tracker call
 void nvn_dirty_mp_fail(uint64_t *fails, int *err);                 // Cumulative: failed mprotect calls of this module, and the last one's errno
+// 3DECKER-NX: the write log, for a caller that asks about thousands of spans after each write (vka_tex.c vka_tex_prepare, DM_VK_DIRTY_LOG). Every change that could turn a clean
+// answer into a dirty one is listed with its addresses, so a span found clean at one look and touched by nothing listed since is clean still, without a look at its pages. A look
+// that cannot be told from the list (too much was written, an entry was still being made) knows nothing, and the caller asks nvn_dirty_since_span as without it.
+// Order: nvn_dirty_now first, then nvn_dlog_begin, then the spans. A change whose entry comes after the look moves nvn_dirty_now once more after its entry, so the next look comes
+enum { NVN_DLOG_SPANS = 1024 };
+typedef struct { uint64_t prev, pos; int n; uintptr_t s[NVN_DLOG_SPANS][2]; } nvn_dlog_look;   // prev, pos: the log at the look before (0: none) and at this one; n: the spans between, sorted and apart, or -1: not known
+typedef struct { uint64_t pos, stamp; } nvn_dlog_seen;   // one span (its address and size do not change): found clean for this stamp at the look at pos; 0: not
+void nvn_dlog_begin(nvn_dlog_look *k);   // the next look (zeroed before the first, and after looks without it)
+static inline int nvn_dlog_hit(const nvn_dlog_look *k, uintptr_t lo, uintptr_t hi) {   // a listed span touches [lo, hi)
+    int a = 0, b = k->n;
+    while (a < b) { int m = (a + b) / 2; if (k->s[m][1] <= lo) a = m + 1; else b = m; }
+    return a < k->n && k->s[a][0] < hi;
+}
+static inline int nvn_dlog_kept(const nvn_dlog_look *k, const nvn_dlog_seen *c, uint64_t stamp) { return k->n >= 0 && k->prev && c->pos == k->prev && c->stamp == stamp; }   // its answer at the look before counts
+static inline void nvn_dlog_note(const nvn_dlog_look *k, nvn_dlog_seen *c, uint64_t stamp, int clean) { c->pos = clean ? k->pos : 0; c->stamp = stamp; }
 void nvn_dirty_slot_stats(int *live, int *used_slots, uint64_t *adds_total); // Currently live slots, slot table high-water mark, total number of registrations
 void nvn_dirty_debug(const void *span, const void *addr, size_t len, uint64_t stamp, char *out, size_t n);   // diagnostics: the range and page states behind a span
