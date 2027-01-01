@@ -86,7 +86,7 @@ public final class PackZipJvmTest {
         PackZip.swapIn(p.dir, target);
         check(SaveStore.scan(target).diff(SaveStore.scan(src)) == null, "the imported pack is the exported one, file by file");
         check(!new File(packs, ID + ".partial").exists() && !new File(packs, ID + ".replaced").exists(), "nothing left beside it");
-        check(Pack.read(target).library() != null, "its library is this APK's");
+        check(Pack.libraryOf(target) != null, "its library is this APK's");
         // a folder import replaces it; the old one stays until the new one checks out
         File src2 = pack(new File(t, "src2"), ID, "c0ffee", "b");
         String e = error(() -> PackZip.stage(new File(t, "src2-missing"), packs, ID));
