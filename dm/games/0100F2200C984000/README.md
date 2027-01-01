@@ -1,6 +1,6 @@
 # Mortal Kombat 11 (`0100F2200C984000`)
 
-> **3decker-NX:** profile from [nx2android](https://github.com/shirai91/nx2android) (its `nxnative/` folder, 376d4ff; by Gnaoh Neyugn, MIT), not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+> **3decker-NX:** profile from [nx2android](https://github.com/shirai91/nx2android) (its `nxnative/` folder, 376d4ff; by Gnaoh Neyugn, MIT). One player says it works for them on 2.1.4 (#7684), and our own run was two fights on one phone ([Frame rate](#frame-rate)). The other runs described below are from other apps or devices.
 
 ## Status
 

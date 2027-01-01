@@ -3621,7 +3621,7 @@ Resolution scale for {}	สเกลความละเอียดสำห�
 Run at a steady 30 fps?	เล่นที่ 30 fps คงที่ไหม
 Use 30 fps	ใช้ 30 fps
 {} averaged {} fps with many drops. A 30 fps cap gives steadier frames and keeps the phone cooler. You can change it later in the game's page › Graphics.	{} เฉลี่ย {} fps โดยมีเฟรมตกมาก เพดาน 30 fps ให้เฟรมนิ่งกว่าและโทรศัพท์เย็นกว่า เปลี่ยนภายหลังได้ในหน้าเกม › กราฟิก
-{} averaged {} fps. Below 60 fps this game runs in slow motion. With a 30 fps limit it runs at its normal speed as long as the phone holds 30. You can change it later in the game's page › Graphics.	{} เฉลี่ย {} fps เกมนี้จะเป็นภาพช้าเมื่อต่ำกว่า 60 fps หากจำกัดที่ 30 fps เกมจะเล่นด้วยความเร็วปกติตราบที่โทรศัพท์รักษา 30 ได้ เปลี่ยนภายหลังได้ในหน้าเกม › กราฟิก
+{} averaged {} fps. Below 60 fps this game runs in slow motion. With a 30 fps limit it should run at its normal speed as long as the phone holds 30. You can change it later in the game's page › Graphics.	{} เฉลี่ย {} fps เกมนี้จะเป็นภาพช้าเมื่อต่ำกว่า 60 fps หากจำกัดที่ 30 fps เกมน่าจะเล่นด้วยความเร็วปกติตราบที่โทรศัพท์รักษา 30 ได้ เปลี่ยนภายหลังได้ในหน้าเกม › กราฟิก
 Seasonal decoration	ของประดับตามเทศกาล
 Seasonal icon	ไอคอนตามเทศกาล
 Preview season	ดูตัวอย่างเทศกาล

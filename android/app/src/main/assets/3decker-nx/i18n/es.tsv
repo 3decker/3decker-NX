@@ -3620,7 +3620,7 @@ Resolution scale for {}	Escala de resolución de {}
 Run at a steady 30 fps?	¿Jugar a 30 fps estables?
 Use 30 fps	Usar 30 fps
 {} averaged {} fps with many drops. A 30 fps cap gives steadier frames and keeps the phone cooler. You can change it later in the game's page › Graphics.	{} fue a {} fps de media con muchas caídas. Un límite de 30 fps da imágenes más estables y calienta menos el teléfono. Puedes cambiarlo luego en la página del juego › Gráficos.
-{} averaged {} fps. Below 60 fps this game runs in slow motion. With a 30 fps limit it runs at its normal speed as long as the phone holds 30. You can change it later in the game's page › Graphics.	{} fue a {} fps de media. Por debajo de 60 fps este juego va a cámara lenta. Con un límite de 30 fps va a su velocidad normal mientras el teléfono mantenga 30. Puedes cambiarlo luego en la página del juego › Gráficos.
+{} averaged {} fps. Below 60 fps this game runs in slow motion. With a 30 fps limit it should run at its normal speed as long as the phone holds 30. You can change it later in the game's page › Graphics.	{} fue a {} fps de media. Por debajo de 60 fps este juego va a cámara lenta. Con un límite de 30 fps debería ir a su velocidad normal mientras el teléfono mantenga 30. Puedes cambiarlo luego en la página del juego › Gráficos.
 Seasonal decoration	Decoración de temporada
 Seasonal icon	Ícono de temporada
 Preview season	Probar temporada
