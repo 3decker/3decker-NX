@@ -82,6 +82,10 @@ Messages: `<file>: the base game|the update v<n>|the DLC <id> is damaged: <why>`
 `<file>: <nca> lies outside its file (…): the file is cut off` (#697), unless the NCA is whole though its entry runs past the file's end: its header's own size fits
 in the file and those bytes hash to its name, and it is taken at that size (#1408). An NSP whose table counts its NCAs' padding to 16 KB blocks while the file holds them without it is read at the places the files really have (`nx_nca.c` `unpadded`, #3179), only when the missing bytes are exactly that padding and the meta NCA there hashes to its name. `dev.peanuts.build.Compressed.failure` makes the card's words of both, one
 sentence shape (`BuildListener.FILE_DAMAGED`: the game's sheet, no Retry).
+When the first hash layer does not match, altered bytes and a wrong title key look the same. `nximport_check_whole` (issue #157), called after the failed import, reads that
+NCA whole and compares it with the SHA-256 its CNMT records: as it was made (the key or this reader is wrong), altered, or nothing to compare. A good import never runs it.
+The app says it on the card only; the build log, which reports carry, stays as it was (`peanuts/tests/test_whole_part.py`).
+
 `NX_DEBUG=1` prints each check as it is set up and, after a `.nup` is written, how many blocks of each checked section were read.
 
 Tests: `verify_test` (off Windows; ctest). The fixture's NCAs carry real hash layers and fs header hashes (`tests/nsp_fixture.h` `fx_layers`): a plain and an

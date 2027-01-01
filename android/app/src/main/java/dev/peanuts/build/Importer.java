@@ -98,6 +98,15 @@ final class Importer {
         return dev.peanuts.importer.Native.writeNup(out.getPath(), in, baseTitleId, take.update, take.without.toArray(new String[0]), (step, done, total) -> cb.on(step, done, total));
     }
 
+    /**
+     * 3DECKER-NX (issue #157): what a failed writeNup's file is, when its first checksums did not match (Compressed.AS_MADE, ALTERED; else 0: nothing to compare,
+     * stopped, or an importer without it). On the writeNup's own thread; it reads that one part of the file whole, and cancel() stops it
+     */
+    static int checkWhole(Progress cb) {
+        try { return Math.max(0, dev.peanuts.importer.Native.checkWhole((step, done, total) -> cb.on(step, done, total))); }
+        catch (LinkageError e) { return 0; }
+    }
+
     static int extractExefs(File outDir, List<File> inputs, String baseTitleId, Progress cb) throws ReflectiveOperationException {
         String[] in = new String[inputs.size()];
         for (int i = 0; i < in.length; i++) in[i] = inputs.get(i).getPath();

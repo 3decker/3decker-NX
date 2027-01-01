@@ -692,7 +692,7 @@ public final class BuildService extends Service {
     private String[] run(BuildRequest r, String place) {
         final long startedAt = System.currentTimeMillis();
         boolean ok = false;
-        String message;
+        String message, screen = null;   // 3DECKER-NX: screen: what the card says when that is more than the log does (BuildListener.Failure)
         String code = BuildListener.OTHER;
         logId = r.titleId;
         nupForPrograms = null;
@@ -764,6 +764,7 @@ public final class BuildService extends Service {
         } catch (IOException e) {
             message = e.getMessage() == null ? e.toString() : e.getMessage();
             code = category(e);
+            if (e instanceof BuildListener.Failure) screen = ((BuildListener.Failure) e).screen;   // 3DECKER-NX
             Log.w(TAG, "build " + name + ": " + message);
         } catch (RuntimeException | Error e) {   // an Error too (OutOfMemoryError, a missing native method): uncaught it ended the app's process, and the queue went on only after Android started the service again
             message = "The build stopped because of a problem in the app. " + Prepare.RETRY_SHARE;
@@ -774,7 +775,7 @@ public final class BuildService extends Service {
             } catch (Throwable t) { /* the log is lost, the game's end is not */ }
         }
         logEnd(ok, code, message);
-        return new String[] {message, ok ? "" : code};
+        return new String[] {screen == null ? message : screen, ok ? "" : code};
     }
 
     /** The failure category for the build card's one recovery action (P4): a {@link BuildListener.Failure}'s own code, else a plain-message guess at the ones
@@ -993,7 +994,7 @@ public final class BuildService extends Service {
                     throw new CompressedDumpFallback(why);
                 }
                 if (BuildWatch.full(why)) throw new BuildListener.Failure("Not enough free space to extract " + name + "'s code. Free up some space, then tap Retry.\n" + why, BuildListener.OUT_OF_SPACE);
-                throw importFailure(rc, why, true, "", "");
+                throw importFailure(rc, why, true, "", "", 0);
             }
             if (r.update != null) {
                 try {
@@ -1018,11 +1019,11 @@ public final class BuildService extends Service {
     /**
      * What the importer's error (why, its code rc) means for the player, the same for a .nup and for playing the NSP/XCI directly: a damaged or unreadable file,
      * another game's update, a key that is not there; else that it stopped, with the importer's own words as the card's Details. kept: what became of the old
-     * game file, added to a known cause; keptElse: to the unknown one
+     * game file, added to a known cause; keptElse: to the unknown one. whole (Importer.checkWhole): only in the words for the screen
      */
-    private BuildListener.Failure importFailure(int rc, String why, boolean unchanged, String kept, String keptElse) {
+    private BuildListener.Failure importFailure(int rc, String why, boolean unchanged, String kept, String keptElse, int whole) {
         String damaged = Compressed.failure(why, name, unchanged);
-        if (damaged != null) return new BuildListener.Failure(damaged + kept, BuildListener.FILE_DAMAGED);
+        if (damaged != null) return new BuildListener.Failure(damaged + kept, BuildListener.FILE_DAMAGED, Compressed.failure(why, name, unchanged, whole) + kept);
         String other = Compressed.otherGame(why, name);   // PEANUTS (report #228): another game's update picked
         if (other != null) return new BuildListener.Failure(other + kept, BuildListener.OTHER);
         String missingKey = Compressed.keys(why, name, unchanged);
@@ -1141,7 +1142,16 @@ public final class BuildService extends Service {
                 log("import: the importer returned " + rc + ": " + why + " (after " + (System.currentTimeMillis() - importStart) / 1000 + " s)");
                 if (BuildWatch.full(why)) throw new BuildListener.Failure("The storage filled up while " + name + " was imported, so the import was stopped." + (again ? kept : " What it had written was deleted.")
                         + " Free up some space, then tap Retry.\n" + why, BuildListener.OUT_OF_SPACE);
-                throw importFailure(rc, why, !deleted, deleted ? kept : "", again ? kept : "");
+                // 3DECKER-NX (issue #157): altered, or a wrong key? Only after the failure, and only on the screen: nothing of it goes into the log, which reports carry
+                int whole = cancelled ? 0 : Importer.checkWhole((step, done, total) -> {
+                    iw.heard();
+                    long now = System.currentTimeMillis();
+                    if (now - last[0] < 250 && done < total) return;
+                    last[0] = now;
+                    show("import", lastPercent, Compressed.stepText(step, done, total));
+                });
+                if (cancelled) throw new BuildListener.Failure("Build cancelled." + kept, BuildListener.CANCELLED);
+                throw importFailure(rc, why, !deleted, deleted ? kept : "", again ? kept : "", whole);
             }
             // A pack made from the file this import replaces (Import again, or inputs newer than the .nup) was made from other game files: marked before the
             // new file takes the old one's place, so no moment has the new file with a pack that counts as up to date (PackNote, Prepare.run0)
@@ -1411,6 +1421,11 @@ public final class BuildService extends Service {
             logBucket = percent / 5;
             BuildLogShare.line(this, logId, "progress " + step + " " + percent + " %: " + detail + " (" + (System.currentTimeMillis() - runStart) / 1000 + " s)");
         }
+        show(step, percent, detail);
+    }
+
+    /** 3DECKER-NX: progress() without its line in the build log */
+    private void show(String step, int percent, String detail) {
         if (afterFailedPrepare && "companion".equals(step)) step = "prepare";   // the queue and the Builds page keep the stop in Prepare, not "Ready, without its companion" (#1442)
         BuildPipeline.queue(this).step(id, step);   // kept for the build card of a game that stops in it
         lastPercent = percent;

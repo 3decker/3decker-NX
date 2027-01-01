@@ -87,6 +87,13 @@ JNIEXPORT jint JNICALL Java_dev_peanuts_importer_Native_writeNup(JNIEnv *env, jc
     free(in); free(js); cfree(env, out, o); cfree(env, base, b); return rc;
 }
 
+// 3DECKER-NX (issue #157): nximport_check_whole, on the thread whose writeNup failed
+JNIEXPORT jint JNICALL Java_dev_peanuts_importer_Native_checkWhole(JNIEnv *env, jclass cls, jobject cb) {
+    Cb c = { env, cb, NULL };
+    if (cb) { jclass k = (*env)->GetObjectClass(env, cb); c.on = (*env)->GetMethodID(env, k, "on", "(Ljava/lang/String;JJ)V"); if (!c.on) { (*env)->ExceptionClear(env); c.cb = NULL; } }
+    return nximport_check_whole(c.cb ? jprogress : NULL, &c);
+}
+
 JNIEXPORT jint JNICALL Java_dev_peanuts_importer_Native_firmwareFonts(JNIEnv *env, jclass cls, jstring dir, jstring out) {
     const char *d = cstr(env, dir), *o = cstr(env, out); int rc = d && o ? nximport_firmware_fonts(d, o) : -1;
     cfree(env, dir, d); cfree(env, out, o); return rc;

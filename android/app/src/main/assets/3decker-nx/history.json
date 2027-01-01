@@ -5723,6 +5723,25 @@
    ]
   },
   {
+   "id": "2.1.6-archivo-cambiado-o-llave-mala",
+   "version": "2.1.6",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si un archivo de juego no pasa la primera comprobación, la app mira si cambió o si está como se hizo, y el mensaje de la pantalla te dice qué hacer en cada caso. Si no lo puede saber, sale el mensaje de antes. Aún no lo hemos probado en un teléfono.",
+    "pt": "Se um arquivo de jogo não passa na primeira verificação, o app olha se ele mudou ou se está como foi feito, e a mensagem na tela diz o que fazer em cada caso. Se não dá para saber, aparece a mensagem de antes. Ainda não testamos em um celular.",
+    "en": "When a game file fails its first check, the app looks at whether it changed or is as it was made, and the message on the screen says what to do in each case. When it cannot tell, the message is the one from before. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.6-aot2-preparar-sin-fin",
    "version": "2.1.6",
    "date": "-",

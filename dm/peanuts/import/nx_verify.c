@@ -146,7 +146,7 @@ int nx_sec_verify(NxNca *n, int s, const char *what) {
             uint64_t used = (need[i + 1] + bs[i + 1] - 1) / bs[i + 1] * 32;   // the bytes of this level that hold the hashes the next level's used blocks need
             uint64_t nb = ((used < sz[i] ? used : sz[i]) + bs[i] - 1) / bs[i];
             uint8_t *lv = level_read(n, s, v, off[i], sz[i], i + 1);
-            if (!lv || level_check(v, lv, sz[i], nb, bs[i], 1, hash, nh, i + 1)) { free(lv); free(prev); v_free(&v->k); return -1; }
+            if (!lv || level_check(v, lv, sz[i], nb, bs[i], 1, hash, nh, i + 1)) { int first = lv && !i; free(lv); free(prev); v_free(&v->k); return first ? -2 : -1; }
             free(prev); prev = lv; hash = lv; nh = sz[i] / 32;
         }
         v->doff = off[5]; v->dsize = sz[5]; v->bs = bs[5]; v->pad = 1; v->nblocks = (sz[5] + bs[5] - 1) / bs[5];
@@ -157,7 +157,7 @@ int nx_sec_verify(NxNca *n, int s, const char *what) {
         if (toff > size || tsz > size - toff || poff > size || psz > size - poff || tsz > (64ull << 20)) { damaged(what, "the hash table of its %s lies outside it", v->part); v_free(&v->k); return -1; }
         if (!(prev = level_read(n, s, v, toff, tsz, 1))) { v_free(&v->k); return -1; }
         nx_sha256(prev, (size_t)tsz, h);
-        if (memcmp(h, hi, 32)) { damaged(what, "the hash table of its %s does not match its checksum", v->part); free(prev); v_free(&v->k); return -1; }
+        if (memcmp(h, hi, 32)) { damaged(what, "the hash table of its %s does not match its checksum", v->part); free(prev); v_free(&v->k); return -2; }
         v->doff = poff; v->dsize = psz; v->bs = bs; v->pad = 0; v->nblocks = (psz + bs - 1) / bs;
         if (v->nblocks > tsz / 32) { damaged(what, "the data of its %s has %llu blocks and only %llu checksums", v->part, (unsigned long long)v->nblocks, (unsigned long long)(tsz / 32)); free(prev); v_free(&v->k); return -1; }
     }
