@@ -5933,6 +5933,40 @@
    }
   },
   {
+   "id": "2.1.4-mods-zip-demasiado-grande",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Un mod en zip ya no puede llenar el teléfono: si al extraerlo ocupa demasiado o deja poco espacio libre, la app se detiene, borra lo extraído y te dice qué hacer. No lo hemos probado en un teléfono.",
+    "pt": "Um mod em zip já não pode encher o celular: se ao extrair ele ocupar demais ou deixar pouco espaço livre, o app para, apaga o que extraiu e diz o que fazer. Ainda não testamos em um celular.",
+    "en": "A zipped mod can no longer fill the phone: if it unpacks to too much or leaves little free space, the app stops, deletes what it unpacked and says what to do. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.1.4-mods-que-piden-no-descargarse",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En la lista de mods de GameBanana, si el autor de un mod pide que las apps no lo descarguen, la app no lo descarga: abre su página para que lo bajes de ahí. No lo hemos probado en un teléfono.",
+    "pt": "Na lista de mods do GameBanana, se o autor de um mod pede que os apps não o baixem, o app não baixa: abre a página dele para você baixar de lá. Ainda não testamos em um celular.",
+    "en": "In the list of mods from GameBanana, when a mod's author asks apps not to download it, the app does not: it opens the mod's page, to download it there. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.4-marvel-ultimate-alliance-3-preparar",
    "version": "2.1.4",
    "date": "-",

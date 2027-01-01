@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Un mod en zip ya no puede llenar el teléfono: si al extraerlo ocupa demasiado o deja poco espacio libre, la app se detiene, borra lo extraído y te dice qué hacer. No lo hemos probado en un teléfono.
+pt	Um mod em zip já não pode encher o celular: se ao extrair ele ocupar demais ou deixar pouco espaço livre, o app para, apaga o que extraiu e diz o que fazer. Ainda não testamos em um celular.
+en	A zipped mod can no longer fill the phone: if it unpacks to too much or leaves little free space, the app stops, deletes what it unpacked and says what to do. Not tested on a phone yet.
+source	own; the limits of Switch 2 mods
