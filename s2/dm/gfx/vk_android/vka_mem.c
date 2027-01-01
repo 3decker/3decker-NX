@@ -4049,7 +4049,7 @@ void *dm_gfx_guest_memcpy(void) {
 // pagemap says swapped (bit 62: mincore reads 0 for an untouched page too, and a piece's pages there are neither). For each run of wanted pages madvise(MADV_WILLNEED), in
 // calls of at most RK_CALL (it holds the address space's lock for reading while zram decompresses): asynchronous readahead for the file, swap-in into the swap cache for
 // anonymous memory (a piece's runs are asked through the file instead, after the lock: rk_piece). At most DM_MEM_KEEP_MB (8) MiB a second; nothing is asked while MemAvailable (read at most once a second) is under DM_MEM_KEEP_FLOOR_MB (4096; 1024 until 2026-11-24: in a play session of Ocarina of Time on the AYN Thor the keeper asked 5.2 GiB back in 5 minutes for 3.0 GiB of file-backed pools, at its cap for the last three with 3.4-3.7 GiB available, so the kernel took the same pages again, while with 4.7 GiB and more what it asked back stayed: 18-150 MiB in 40 s), so the
-// keeper never pushes the phone toward the low-memory killer, and it does not look then. Below DM_MEM_COOL_BELOW_MB (0 off) the keeper starts writeback and marks
+// keeper never pushes the phone toward the low-memory killer, and it does not look then. Below DM_MEM_COOL_BELOW_MB (0 off; unset: only RAM saver Strong on 8 GB, out of RAM, vklr_cool_auto) the keeper starts writeback and marks
 // file-backed texture pages cold, up to DM_MEM_COOL_MB (256) MiB a second. Its floor for asking back is at least the cooling threshold. DM_MEM_KEEP (read once; default
 // 1 on Android; 0 off: no thread, nothing recorded). Logged every RK_LOG_S seconds when something was missing or held off; the [longframe] line has the last pass's MiB
 enum { RK_WIN = 8 << 20, RK_TICK_MS = 250, RK_SCAN = 256 << 20, RK_CALL = 1 << 20, RK_LOG_S = 5, RK_RUNS = 64 };
@@ -4218,9 +4218,10 @@ static void *rk_main(void *arg) {
     vkrk_reg guest = {((uintptr_t)gb + VKFB_PG - 1) & ~(uintptr_t)(VKFB_PG - 1), ((uintptr_t)gb + gs) & ~(uintptr_t)(VKFB_PG - 1)};
     int pm = gb && gs ? open("/proc/self/pagemap", O_RDONLY | O_CLOEXEC) : -1;
     const char *cb = getenv("DM_MEM_COOL_BELOW_MB"), *cm = getenv("DM_MEM_COOL_MB");
-    int cool_below = cb && *cb ? atoi(cb) : 0, cool_mb = cm && *cm ? atoi(cm) : 256;
+    int cool_auto = !(cb && *cb) && vklr_cool_auto(VKA_ENV("DM_VK_RAM_SAVER", 0), vka_mem_total());
+    int cool_below = cb && *cb ? atoi(cb) : 0, cool_mb = cm && *cm ? atoi(cm) : cool_auto ? VKLR_COOL_AUTO_MB : 256;
     if (cool_below < 0) cool_below = 0;
-    if (cool_mb < 0) cool_mb = 256;
+    if (cool_mb < 0) cool_mb = 256;   // (cool_auto leaves the floor for asking back as it is: it is far above)
     int floor = cool_below > g_rk_floor ? cool_below : g_rk_floor, cooling = 0;
     size_t cool_budget = vkrk_cool_budget((unsigned)cool_mb, 1000 / RK_TICK_MS);
     VLOGQ(mem, "resident keeper (DM_MEM_KEEP): on, up to %d MiB a second asked back (DM_MEM_KEEP_MB), none while MemAvailable is under %d MiB (DM_MEM_KEEP_FLOOR_MB%s); file-backed pools%s",
@@ -4232,6 +4233,7 @@ static void *rk_main(void *arg) {
         usleep(RK_TICK_MS * 1000);
         uint64_t now = mono_ns();
         if (now - t_mem >= 1000000000ull) { avail = rk_avail_mb(); t_mem = now; }
+        if (cool_auto) cool_below = vklr_cool_below_mb(cooling);
         int cool = vkrk_cool_active(avail, cool_below);
         if (cool != cooling) {
             cooling = cool;

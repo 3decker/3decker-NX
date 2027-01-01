@@ -589,6 +589,16 @@ The guest address space, heaps, pools, virtual address memory and the allocators
 - **Open:** that first draw goes without its storage buffer, and a raw pointer to such a pool reads the sink and is not noticed. Not run on a phone, so it is off.
 - **Check:** `t_nvn_latepool`, `t_android_lowram`.
 
+### Ocarina of Time on 8 GB: the RAM saver does not hold its target (Switch 2, Android)
+
+- **Symptom:** with RAM saver Strong and Performance resolution, Android closes the game in its first 3D scenes. The saver's line says 5.1 to 6.1 GB against a target of 4538 MiB. Reports #5530, #5799, #6375, #6395 and #6399, all from one phone model (Adreno 740, 7.0 GiB of MemTotal, the bundled Turnip).
+- **Where it goes** (#6395, MiB): 2550 of the game's heap and our own process, nearly all already in zram; 884 of pools placed in GPU memory; 1495 of the texture cache; about 264 of the rest of the driver (pipelines, scratch, staging). Across the five the shares are 1.9 to 2.6 GB, 0.86 to 1.14 GB, 0.96 to 1.5 GB and about 0.3 GB. The pools kept in files (1.6 GB mapped in #6399) are not in the total: the kernel can take their pages, but one the game wrote must go to flash first.
+- **Cause 1, the figure:** the placed pools are counted twice where the GPU figure comes from `VK_EXT_memory_budget`. At boot, GPU less placed less cache is 59.1 to 59.2 MiB in four logs whose placed pools differ by 10 MiB, so the driver's figure already holds them. `DM_VK_RAM_BUDGET_PLACED` was made for KGSL's counters, which leave them out. The true totals are 4.2 to 5.2 GB. Not corrected: the correction alone gives the texture cache up to 0.9 GB more on a phone that already runs out, so it needs a lower target with it, measured on a phone.
+- **Cause 2, the target:** the saver governs the texture cache only. The rest is about 3.7 GB as truly counted in #6395, and the images in use 0.8 to 1.2 GB more, so the target is reached with nothing left to let go. The cache stays 190 to 360 MiB over its cap for the same reason.
+- **Fix, in part:** `vklr_cool_auto` (`vka_lowram.h`): on Strong with 8 GB or less, while MemAvailable is under 350 MiB and until it is over 700, the resident keeper writes the file-backed texture pools back and marks them cold, 128 MiB a second, so the kernel can take those pages before the game's. It costs flash writes, and a page the game reads again comes from flash. `DM_MEM_COOL_BELOW_MB=0` turns it off.
+- **Open:** not run on a phone, so neither the gain nor the cost is measured. Next to try: `DM_VK_PLACE_LATE=1` for the placed pools, and the corrected figure with a lower `DM_VK_RAM_BUDGET_MB`.
+- **Check:** `t_android_lowram`.
+
 ### Command buffers keep the memory of their largest recording (Android)
 
 - **Symptom:** (Android, Turnip) graphics memory rises by 1 to 2 MB a minute for hours while a game plays the same places again and again, though the replay's own pools, pipelines, scratch and descriptor sets all stay level. The growth is in the driver's own memory (`Gfx dev` in `dumpsys meminfo`), mostly in 512 kB blocks.
