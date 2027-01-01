@@ -231,7 +231,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | [Metroid Prime 4: Beyond](#metroid-prime-4-beyond) | 1 | 0 | 0 | 0 | 0 | `build` → `game` |
 | [Mighty Morphin Power Rangers: Rita's Rewind](#mighty-morphin-power-rangers-ritas-rewind) | 1 | 0 | 0 | 1 | 0 | `game` |
 | [Monster Hunter Rise](#monster-hunter-rise) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
-| [Mortal Kombat 1](#mortal-kombat-1) | 0 | 0 | 7 | 0 | 3 | `build` → `game`, `build` → `engine` |
+| [Mortal Kombat 1](#mortal-kombat-1) | 0 | 0 | 7 | 0 | 4 | `build` → `game`, `build` → `engine` |
 | [Mortal Kombat 11](#mortal-kombat-11) | 2 | 0 | 0 | 0 | 2 | `build` → `game`, `build` → `engine` ×2 |
 | [MY HERO ONE'S JUSTICE 2](#my-hero-ones-justice-2) | 0 | 0 | 0 | 0 | 0 | `build` → unreviewed |
 | [NARUTO SHIPPUDEN: Ultimate Ninja STORM TRILOGY](#naruto-shippuden-ultimate-ninja-storm-trilogy) | 0 | 8 | 0 | 0 | 0 | `build` → unreviewed |
@@ -1570,6 +1570,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
   - profile [game.tsv:32](../../dm/games/01006560184E6000/game.tsv#L32): engine frame limit set to fps_target (profile fps_lock row): NetherRealm online play
 - **1.29.0 `main`** `6e3d5f5c…`
   - profile [game.tsv:34](../../dm/games/01006560184E6000/game.tsv#L34): engine frame limit set to fps_target (profile fps_lock row): NetherRealm frame rate mode
+  - profile [game.tsv:35](../../dm/games/01006560184E6000/game.tsv#L35): engine frame limit set to fps_target (profile fps_lock row): NetherRealm online play
 
 ### Mortal Kombat 11
 

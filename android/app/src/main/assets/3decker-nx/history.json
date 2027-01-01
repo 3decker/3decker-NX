@@ -5562,9 +5562,9 @@
     "gama media"
    ],
    "text": {
-    "es": "Versión 1.29.0: con el límite en 30 FPS, los combates iban a cámara lenta. Ahora la app busca el modo de 30 FPS del propio juego y, si lo encuentra, el combate debería ir a velocidad normal. Elige 30 en Límite de FPS. Con 60 no cambia nada y en línea no se usa. No hay que preparar el juego otra vez. Aún no lo hemos probado en un teléfono.",
-    "pt": "Versão 1.29.0: com o limite em 30 FPS, as lutas ficavam em câmera lenta. Agora o app procura o modo de 30 FPS do próprio jogo e, se o encontrar, a luta deve rodar na velocidade normal. Escolha 30 em Limite de FPS. Com 60 nada muda e online não é usado. Não é preciso preparar o jogo de novo. Ainda não testamos em um celular.",
-    "en": "Version 1.29.0: with the limit at 30 FPS, fights ran in slow motion. The app now looks for the game's own 30 FPS mode and, if it finds it, fights should run at normal speed. Choose 30 in Frame rate cap. Nothing changes at 60, and it is not used online. No need to prepare the game again. Not tested on a phone yet."
+    "es": "Versión 1.29.0: con el límite en 30 FPS, los combates iban a cámara lenta. Ahora la app usa el modo de 30 FPS del propio juego, leído en el código de esta versión, y el combate debería ir a velocidad normal si el teléfono mantiene 30. Elige 30 en Límite de FPS. Con 60, las escenas que el juego hace a 30 ya no deberían ir aceleradas. En línea no se usa. No hay que preparar el juego otra vez. Aún no lo hemos probado en un teléfono.",
+    "pt": "Versão 1.29.0: com o limite em 30 FPS, as lutas ficavam em câmera lenta. Agora o app usa o modo de 30 FPS do próprio jogo, lido no código desta versão, e a luta deve rodar na velocidade normal se o celular mantiver 30. Escolha 30 em Limite de FPS. Com 60, as cenas que o jogo faz a 30 não devem mais ficar aceleradas. Online não é usado. Não é preciso preparar o jogo de novo. Ainda não testamos em um celular.",
+    "en": "Version 1.29.0: with the limit at 30 FPS, fights ran in slow motion. The app now uses the game's own 30 FPS mode, read in this version's code, and fights should run at normal speed if the phone holds 30. Choose 30 in Frame rate cap. At 60, the scenes the game runs at 30 should no longer play too fast. Not used online. No need to prepare the game again. Not tested on a phone yet."
    },
    "reports": [
     7706

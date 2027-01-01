@@ -81,11 +81,21 @@ Changing the cap in the middle of a fight took effect at once both ways. The sou
 - **Below 30 fps** each frame is still 1/30 s, so 25 fps is 83 % of the speed (42 % without the mode). A third step is possible with the game's own `speed` at 1.5 (int(1.5 × 2) = 3), but Unreal's step would stay at 1/30 s for what is not in the fight step (effects, cloth, perhaps the camera). Not done.
 - **Sound:** Wwise plays in real time whatever the frame rate; the game only starts sounds, from its steps. At half speed the music and voices run ahead of the fight; at full speed they agree again.
 - **Input:** read once a drawn frame as far as the code shows, so both steps see the same buttons, and a press takes up to one 30 fps frame longer.
-- **The 30 fps scenes at a cap of 60** ran almost twice as fast: the same Fatal Blow took 15.7 s at the cap of 30 and 8.8 s at 60 (56 to 60 fps drawn). The host held `rhi.SyncInterval` and the present at 1 vsync while each frame was 1/30 s of game time. Now `nrs_tick` reads the mode the game is in (the forced byte, else the first request of unlocked, 30 fps, 30 fps paused, 60 fps, as the begin-frame handler does) and both are 2 while it is a 30 fps one, 1 again in the fight (`dm_fps_lock_scene`). Host tests only, **not yet run on a phone**. To check: that Fatal Blow at 60 takes about 16 s and draws 30 fps, and the fight after it 60. Not covered: the 60 fps mode with the word at `main+0x9aec310` at 1, which the controller also steps by 1/30 s; never seen.
-- **Version 1.29.0** (report #7706, Mali-G615, a cap of 30: "always slow motion", 28 to 29 fps drawn with interval 2, so the fights ran at about half speed): its main has other addresses and nobody here has read it. Until now a cap of 30 there only made every phone slow. The row `nrs_look_u8` has the host look for the same code in the running main (`hle_fpslock.c` `nrs_look`): the step count with its two factors, the mode byte with the request words 0xC and 0x10 after it, and the fight's state object with the byte that says online play 4 below its depth count. It is used only when one place in main has all of it.
-  - At a cap of 30 only; at 60 nothing changes in 1.29.0, its own 30 fps scenes too (1.0.0 has that fix, above).
-  - The log says `looked for and found` with the places, or `looked for, 0 places found` in red: then 1.29.0 stays as it was.
-  - **Proved on a PC:** the search finds 1.0.0's two known places from 1.0.0's words, and refuses changed ones. **Likely, not proved:** that 1.29.0 has the same shape. **To check:** a log of 1.29.0 at a cap of 30, and a fight's clock.
+- **The 30 fps scenes at a cap of 60** ran almost twice as fast: the same Fatal Blow took 15.7 s at the cap of 30 and 8.8 s at 60 (56 to 60 fps drawn). The host held `rhi.SyncInterval` and the present at 1 vsync while each frame was 1/30 s of game time. Now `nrs_tick` reads the mode the game is in (the forced byte, else the first request of unlocked, 30 fps, 30 fps paused, 60 fps, as the begin-frame handler does) and both are 2 while it is a 30 fps one, 1 again in the fight (`dm_fps_lock_scene`). Host tests only, **not yet run on a phone**. To check: that Fatal Blow at 60 takes about 16 s and draws 30 fps, and the fight after it 60. Not covered in 1.0.0: the 60 fps mode with the word at `main+0x9aec310` at 1, which the controller also steps by 1/30 s; never seen. 1.29.0 has the same word at `main+0xb147038`, and there it is read.
+- **Version 1.29.0** (report #7706, Mali-G615, a cap of 30: "always slow motion", 28 to 29 fps drawn with interval 2, so the fights ran at about half speed). Until now a cap of 30 there only made every phone slow. Its main (build `6e3d5f5c37d6ab858d2fd8bab6946bee`, read from the update) has the same controller at other places and with one change, so `game.tsv` has two rows of its own:
+
+  | | 1.0.0 | 1.29.0 |
+  |---|---|---|
+  | Step count of the fight | `main+0x121c03c` | `main+0x19a5174` |
+  | Byte that forces the mode | `main+0x9aec2cc` | `main+0xb14701c` |
+  | Request words (60, 30 paused, 30, unlocked) | from the byte + 4 | the same |
+  | Word that makes the 60 fps mode step by 1/30 s | `main+0x9aec310` | `main+0xb147038` |
+  | Online state | `[main+0x9af7078]+0xa20` | `[main+0xb156040]+0x498` |
+
+  - **The one change:** the fight's step count also doubles when the last word is 1, whatever the mode. The words of the code around it are different too, so `nrs_words` knows both shapes and takes no other.
+  - **Online:** the byte at `+0x498` is the state of the game's rollback (0 off, 2 keeps snapshots, 3 in use). Offline it stays 0 by the game's own `NRS.SwitchOfflineMode`. A mission with its own flag (at `+0x763`; perhaps the tutorial or practice) may set it: there a cap of 30 would be as before this change, in slow motion.
+  - **At a cap of 60** its own 30 fps scenes get interval 2, as in 1.0.0.
+  - **Read in the code and tested on a PC** with its real words and addresses. **Not run on a phone.** To check: a fight's clock at 30, a Fatal Blow at 60, practice at 30.
 
 ## Open
 
