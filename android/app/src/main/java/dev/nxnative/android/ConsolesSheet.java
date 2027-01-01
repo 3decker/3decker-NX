@@ -614,7 +614,7 @@ final class ConsolesSheet {
                     List<AllGamesActivity.S2Game> s2 = AllGamesActivity.s2Games(app);
                     s2Count = s2.size();
                     for (AllGamesActivity.S2Game g : s2) if (g.used > 0 && (best == null || g.used > best.at) && g.canPlay(app)) {
-                        best = new Last("Switch 2", g.name, g.used, () -> { if (UpdateRestoreUi.holds(a, ShortcutKeys.SWITCH2) == null) a.startActivity(g.start(a)); });
+                        best = new Last("Switch 2", g.name, g.used, () -> { if (UpdateRestoreUi.holds(a, ShortcutKeys.SWITCH2, g.titleId) == null) a.startActivity(g.start(a)); });
                     }
                 }
                 if (all != null) {

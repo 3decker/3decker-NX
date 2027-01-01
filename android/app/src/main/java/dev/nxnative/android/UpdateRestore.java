@@ -367,7 +367,7 @@ final class UpdateRestore {
             try (Turn t = turn(e.state)) {   // from here a process of the app that starts waits
                 if (!signature(ops).equals(before)) throw new Refused(Refused.Why.CHANGED, "a save changed while it was copied");
                 e.free.check();   // a game may have been opened meanwhile
-                journal(ops, works, r.aside, e.state);
+                journal(ops, works, Collections.emptySet(), r.aside, e.state);
                 try { e.free.check(); }   // again: a process that started before the journal was there did not wait for it
                 catch (IOException x) { if (!new File(e.state, "journal").delete()) throw new IOException("cannot take the journal back", x); SaveStore.dirSync(new File(e.state, "journal")); throw x; }
                 works = Collections.emptySet();   // the journal's now
@@ -571,9 +571,10 @@ final class UpdateRestore {
         try (FileOutputStream o = new FileOutputStream(f)) { o.write(s.getBytes(StandardCharsets.UTF_8)); o.getFD().sync(); }
     }
 
-    private static void journal(List<Op> ops, Set<File> works, File aside, File state) throws IOException {
+    private static void journal(List<Op> ops, Set<File> works, Set<File> kept, File aside, File state) throws IOException {
         StringBuilder s = new StringBuilder(HEAD).append('\n').append("aside\t").append(aside == null ? "" : aside.getAbsolutePath()).append('\n');
         for (File w : works) s.append("work\t").append(w.getAbsolutePath()).append('\n');
+        for (File w : kept) s.append("keep\t").append(w.getAbsolutePath()).append('\n');
         for (Op o : ops) {
             s.append(o.dir ? "dir" : "file").append('\t').append(o.base.getAbsolutePath()).append('\t').append(o.target.getAbsolutePath()).append('\t').append(o.entry).append('\n');
             SaveStore.dirSync(o.ready());
@@ -588,6 +589,7 @@ final class UpdateRestore {
     private static final class Journal {
         File aside;
         final List<File> works = new ArrayList<>();
+        final Set<File> kept = new java.util.LinkedHashSet<>();   // of these, the ones that hold a unit left out (without): never deleted
         final List<Op> ops = new ArrayList<>();
     }
 
@@ -599,6 +601,7 @@ final class UpdateRestore {
             String[] c = s.split("\t", -1);
             if (c[0].equals("aside") && c.length == 2) j.aside = c[1].isEmpty() ? null : new File(c[1]);
             else if (c[0].equals("work") && c.length == 2 && new File(c[1]).getName().startsWith(WORK + "-")) j.works.add(new File(c[1]));
+            else if (c[0].equals("keep") && c.length == 2 && j.works.contains(new File(c[1]))) j.kept.add(new File(c[1]));
             else if ((c[0].equals("dir") || c[0].equals("file")) && c.length == 4 && j.works.contains(new File(c[1]).getParentFile())) j.ops.add(new Op(c[3], new File(c[2]), new File(c[1]), c[0].equals("dir")));
             else throw new IOException("the restore's journal cannot be read: " + s);
         }
@@ -634,32 +637,68 @@ final class UpdateRestore {
         return l;
     }
 
-    /** Whether a stopped restore cannot end by itself: what it had ready was on a memory card that is not there, or its folder was deleted */
-    static boolean lost(File state) throws IOException {
-        if (!pending(state) || new File(state, "moved").exists()) return false;
-        for (Op o : journal(state).ops) if (!o.base.getParentFile().isDirectory()) return true;
-        return false;
+    private static final Pattern TITLE = Pattern.compile("switch2?/(?:.*/)?([0-9A-Fa-f]{16})(?![0-9A-Fa-f]).*");
+    /** The Switch or Switch 2 title ID in a unit's name, null for another console's */
+    static String title(String entry) { Matcher m = TITLE.matcher(entry); return m.matches() ? m.group(1).toUpperCase(Locale.ROOT) : null; }
+
+    /** Why a stopped restore does not go on: nothing stops it; what it had ready is not there (its memory card is out, or its folder was deleted); a save cannot be moved; its journal cannot be read */
+    enum Stop { NONE, GONE, BLOCKED, UNREAD }
+
+    static Stop stop(File state) {
+        if (!pending(state)) return Stop.NONE;
+        try {
+            Journal j = journal(state);
+            if (new File(state, "moved").exists()) return Stop.NONE;
+            for (Op o : j.ops) if (!o.base.getParentFile().isDirectory()) return Stop.GONE;
+            return waiting(state).isEmpty() ? Stop.NONE : Stop.BLOCKED;
+        } catch (IOException | RuntimeException e) { return pending(state) ? Stop.UNREAD : Stop.NONE; }
     }
 
     /**
-     * The player has that card no more: the restore ends without what was on it, and the rest goes in. What those saves were is in the copy made aside; nothing of them is touched
-     * here. Any other trouble is thrown and nothing is given up. What was left out, by where it was
+     * The player ends a restore that cannot go on: each unit is tried once more, and those that still fail are left out. Nothing is deleted: what such a unit was is in the copy made
+     * aside, and its files in the work folder stay there. A journal that cannot be read is set aside with its list of folders, which nothing then clears. What was left out
      */
     static synchronized List<String> without(File state) throws IOException {
         List<String> out = new ArrayList<>();
         if (!pending(state)) return out;
         try (Turn t = turn(state)) {
-            if (!pending(state) || new File(state, "moved").exists()) return out;
-            Journal j = journal(state);
+            if (!pending(state)) return out;
+            File moved = new File(state, "moved");
+            Journal j;
+            try { j = journal(state); }
+            catch (IOException | RuntimeException e) {
+                int n = 1;
+                while (new File(state, "works.bad" + n).exists() || new File(state, "journal.bad" + n).exists()) n++;
+                File works = new File(state, "works"), journal = new File(state, "journal");
+                step.run();   // the list first: a sweep without the journal would delete the folders it names, with the saves that moved out
+                if (works.exists()) Files.move(works.toPath(), new File(state, "works.bad" + n).toPath(), java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+                SaveStore.dirSync(works);
+                step.run();
+                Files.move(journal.toPath(), new File(state, "journal.bad" + n).toPath(), java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+                SaveStore.dirSync(journal);
+                step.run();
+                if (moved.exists() && !moved.delete()) throw new IOException("cannot remove " + moved);
+                out.add(new File(state, "journal.bad" + n).getPath());
+                return out;
+            }
+            if (moved.exists()) return out;
             List<Op> in = new ArrayList<>();
             Set<File> works = new java.util.LinkedHashSet<>();
             for (Op o : j.ops) {
-                if (!o.base.getParentFile().isDirectory()) { out.add(o.target.getPath()); continue; }
-                move(o);
-                in.add(o);
-                works.add(o.base.getParentFile());
+                boolean there = o.base.getParentFile().isDirectory();
+                try {
+                    move(o);
+                    in.add(o);
+                    works.add(o.base.getParentFile());
+                } catch (IOException e) {
+                    out.add(o.target.getPath());
+                    if (!there) continue;
+                    j.kept.add(o.base.getParentFile());
+                    if (!o.in().exists() && o.out().exists()) try { if (o.dir) children(o.out(), o.target); else rename(o.out(), o.target); } catch (IOException x) { /* it stays in the work folder, and in the copy made aside */ }
+                }
             }
-            journal(in, works, j.aside, state);   // in the other's place, in one move
+            j.kept.retainAll(works);
+            journal(in, works, j.kept, j.aside, state);   // in the other's place, in one move
             move(state);
         }
         return out;
@@ -722,15 +761,16 @@ final class UpdateRestore {
             if (j.aside != null) try { z = new ZipFile(j.aside); } catch (IOException | RuntimeException e) { z = null; }   // cannot be read: nothing is deleted
             for (Op o : j.ops) {
                 if (!o.base.getParentFile().isDirectory()) { kept.add(o.out().getPath()); continue; }   // its card went out meanwhile: what moved out may still be there
-                List<String> left = differs(o.out(), o.entry, z);
+                List<String> left;
+                try { left = differs(o.out(), o.entry, z); } catch (IOException e) { left = Collections.singletonList(o.out().getPath()); }   // cannot be read: it stays, and keeps no other restore waiting
                 if (left.isEmpty()) { step.run(); SaveStore.deleteTree(o.out()); } else kept.addAll(left);
             }
         } finally { if (z != null) z.close(); }
         new File(state, "works").delete();
         for (File w : j.works) {
-            boolean keep = false;
+            boolean keep = j.kept.contains(w);
             for (Op o : j.ops) if (w.equals(o.base.getParentFile())) { keep |= o.out().exists(); o.in().delete(); }
-            if (!keep) { step.run(); SaveStore.deleteTree(w); }
+            if (!keep) { step.run(); SaveStore.deleteTree(w); } else if (j.kept.contains(w)) kept.add(w.getPath());
         }
         step.run();
         if (!new File(state, "journal").delete()) throw new IOException("cannot remove the restore's journal");

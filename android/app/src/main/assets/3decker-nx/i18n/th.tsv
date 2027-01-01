@@ -8403,5 +8403,10 @@ Version {}, {}. Tap to restore it or save it somewhere else	เวอร์ช�
 A restore of your saves stopped half way, and some of them are out of reach: their memory card is not in the phone, or a folder was deleted. Put the card back and open the app again: it goes on by itself.	การกู้คืนเซฟของคุณหยุดกลางทาง และบางเซฟเข้าถึงไม่ได้: การ์ดหน่วยความจำไม่ได้อยู่ในโทรศัพท์ หรือโฟลเดอร์ถูกลบ ใส่การ์ดกลับแล้วเปิดแอปใหม่ ระบบจะทำต่อเอง
 If you no longer have the card, finish without it. Its saves are not restored; what they held is in the copy made before the restore.	หากคุณไม่มีการ์ดแล้ว ให้จบโดยไม่ใช้การ์ด เซฟในการ์ดจะไม่ถูกกู้คืน สิ่งที่เคยมีอยู่ในสำเนาที่ทำไว้ก่อนการกู้คืน
 Finish without it	จบโดยไม่ใช้การ์ด
-The restore is finished. The saves that were within reach are restored.	การกู้คืนเสร็จแล้ว เซฟที่เข้าถึงได้ถูกกู้คืนแล้ว
 That is every game with its save there, not only one.	หมายถึงทุกเกมที่เซฟไว้ที่นั่น ไม่ใช่แค่เกมเดียว
+The restore is finished. Some saves were left out; what they held is in the copy made before the restore.	การกู้คืนเสร็จแล้ว บางเซฟถูกข้ามไป สิ่งที่เคยมีอยู่ในสำเนาที่ทำไว้ก่อนการกู้คืน
+A restore of your saves stopped half way, and the app has no access to some of them. Allow file access, then open the app again: it goes on by itself.	การกู้คืนเซฟของคุณหยุดกลางทาง และแอปไม่มีสิทธิ์เข้าถึงบางเซฟ อนุญาตการเข้าถึงไฟล์ แล้วเปิดแอปใหม่ ระบบจะทำต่อเอง
+A restore of your saves stopped half way, and some of them cannot be put in their place. Close the app and open it again: it tries once more.	การกู้คืนเซฟของคุณหยุดกลางทาง และบางเซฟใส่กลับที่เดิมไม่ได้ ปิดแอปแล้วเปิดใหม่ ระบบจะลองอีกครั้ง
+A restore of your saves stopped half way, and the note of how far it got cannot be read.	การกู้คืนเซฟของคุณหยุดกลางทาง และอ่านบันทึกว่าทำถึงไหนแล้วไม่ได้
+You can finish without them. Those saves may be missing or incomplete; what they held is in the copy made before the restore, and nothing is deleted.	คุณจบโดยไม่รวมเซฟเหล่านั้นได้ เซฟเหล่านั้นอาจหายไปหรือไม่ครบ สิ่งที่เคยมีอยู่ในสำเนาที่ทำไว้ก่อนการกู้คืน และไม่มีอะไรถูกลบ
+Finish without them	จบโดยไม่รวมเซฟเหล่านั้น

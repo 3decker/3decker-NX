@@ -149,13 +149,13 @@ final class UpdateRestoreUi {
             Exception bad = null;
             try { r = UpdateRestore.restore(zip, games, places(app), e); said(r.kept); } catch (IOException | RuntimeException x) { bad = x; Log.w(TAG, "restore of saves from " + zip.getName(), x); }
             finally { running = false; }
-            boolean half = bad != null && UpdateRestore.pending(e.state), lost = half && lost(app);
+            boolean half = bad != null && UpdateRestore.pending(e.state);
             UpdateRestore.Result res = r;
             Exception why = bad;
             a.runOnUiThread(() -> {
                 if (SaveUi.closed(a, d)) return;
                 a.refresh();
-                if (half) unfinished(a, lost, String.valueOf(why));
+                if (half) unfinished(a, String.valueOf(why));
                 else if (why != null) failed(a, zip, why);
                 else Ui.explain(a, "Saves restored", res.aside == null ? Lang.any(a, "There was no save to copy first.")
                             : Lang.format(a, "The saves you had before are in the list, as the copy of {}.", UpdateSavesUi.when(res.aside)),
@@ -164,14 +164,26 @@ final class UpdateRestoreUi {
         }, "nx-restore").start();
     }
 
-    private static boolean lost(Context c) { try { return UpdateRestore.lost(state(c)); } catch (IOException | RuntimeException e) { return false; } }
-
-    /** A restore that stopped and could not go on. lost: what it had ready is out of reach, and the player may end it without that */
-    private static AlertDialog unfinished(Activity a, boolean lost, String detail) {
-        if (!lost) return Ui.explain(a, "Not finished yet", "The restore stopped half way. No save is lost. Close the app and open it again before you play: it goes on by itself.", detail).setPositiveButton("OK", null).show();
-        return Ui.explain(a, "Not finished yet", Lang.any(a, "A restore of your saves stopped half way, and some of them are out of reach: their memory card is not in the phone, or a folder was deleted. Put the card back and open the app again: it goes on by itself.")
-                + "\n\n" + Lang.any(a, "If you no longer have the card, finish without it. Its saves are not restored; what they held is in the copy made before the restore."), detail)
-                .setPositiveButton("Finish without it", (d, w) -> without(a)).setNegativeButton("Close", null).show();
+    /** A restore that stopped and did not go on: why, and always a way to end it without what cannot be put back */
+    private static AlertDialog unfinished(Activity a, String detail) {
+        UpdateRestore.Stop stop = UpdateRestore.stop(state(a));
+        boolean access = stop == UpdateRestore.Stop.GONE && !Compat.allFiles();
+        if (stop == UpdateRestore.Stop.NONE) return Ui.explain(a, "Not finished yet", "The restore stopped half way. No save is lost. Close the app and open it again before you play: it goes on by itself.", detail).setPositiveButton("OK", null).show();
+        String why = access ? "A restore of your saves stopped half way, and the app has no access to some of them. Allow file access, then open the app again: it goes on by itself."
+                : stop == UpdateRestore.Stop.GONE ? "A restore of your saves stopped half way, and some of them are out of reach: their memory card is not in the phone, or a folder was deleted. Put the card back and open the app again: it goes on by itself."
+                : stop == UpdateRestore.Stop.BLOCKED ? "A restore of your saves stopped half way, and some of them cannot be put in their place. Close the app and open it again: it tries once more."
+                : "A restore of your saves stopped half way, and the note of how far it got cannot be read.";
+        boolean card = stop == UpdateRestore.Stop.GONE && !access;
+        dev.peanuts.ui.Sheet s = Ui.explain(a, "Not finished yet", Lang.any(a, why) + "\n\n" + Lang.any(a, card
+                ? "If you no longer have the card, finish without it. Its saves are not restored; what they held is in the copy made before the restore."
+                : "You can finish without them. Those saves may be missing or incomplete; what they held is in the copy made before the restore, and nothing is deleted."), detail);
+        if (access) s.setNeutralButton("Finish without them", (d, w) -> without(a)).setPositiveButton("Allow file access", (d, w) -> {
+            if (Compat.askStorage(a)) return;
+            try { a.startActivity(new android.content.Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, android.net.Uri.parse("package:" + a.getPackageName()))); }
+            catch (RuntimeException e) { a.startActivity(new android.content.Intent(android.provider.Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)); }
+        });
+        else s.setPositiveButton(card ? "Finish without it" : "Finish without them", (d, w) -> without(a));
+        return s.setNegativeButton("Close", null).show();
     }
 
     private static void without(Activity a) {
@@ -184,7 +196,7 @@ final class UpdateRestoreUi {
             try { free(app); out = UpdateRestore.without(state(app)); for (String s : out) Log.w(TAG, "restore of saves: finished without " + s); said(UpdateRestore.clean(state(app))); }
             catch (IOException | RuntimeException e) { bad = e; Log.w(TAG, "restore of saves: " + e); }
             finally { running = false; }
-            String s = out != null ? "The restore is finished. The saves that were within reach are restored."
+            String s = out != null ? out.isEmpty() ? "Saves restored" : "The restore is finished. Some saves were left out; what they held is in the copy made before the restore."
                     : bad instanceof UpdateRestore.Refused ? "A game is open, or its save is being used. Close it and try again." : "The saves could not be restored.";
             // the application's context: the shortcut's screen behind the question is gone by now
             new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> dev.peanuts.ui.Toasts.makeText(app, Lang.any(app, s), android.widget.Toast.LENGTH_LONG).show());
@@ -192,10 +204,11 @@ final class UpdateRestoreUi {
     }
 
     /**
-     * Before a game of a console starts (ShortcutKeys' name): what is said instead when a restore is working, or stopped and could not go on with a save of that console, which
-     * may be half in; the game would begin a new one. Null: it may start
+     * Before a game of a console starts (ShortcutKeys' name): what is said instead when a restore is working, or stopped and could not go on with its save, which
+     * may be half in; the game would begin a new one. ids: the title IDs its save may have on a Switch or Switch 2; the other consoles wait whole, for their saves are not told
+     * apart by game. Null: it may start
      */
-    static android.app.Dialog holds(Activity a, String console) {
+    static android.app.Dialog holds(Activity a, String console, String... ids) {
         if (running) return new dev.peanuts.ui.Sheet(a).setMessage("Your saves are being copied or restored. Wait a moment.").setPositiveButton("OK", null).show();
         File s = state(a);
         if (!UpdateRestore.pending(s)) return null;
@@ -205,11 +218,14 @@ final class UpdateRestoreUi {
             boolean mine = false;
             for (String u : UpdateRestore.waiting(s)) {
                 String k = u.substring(0, u.indexOf('/'));
-                mine |= (k.equals("dolphin") ? ShortcutKeys.GC : k.equals("cemu") ? ShortcutKeys.WIIU : k).equals(console);
+                if (!(k.equals("dolphin") ? ShortcutKeys.GC : k.equals("cemu") ? ShortcutKeys.WIIU : k).equals(console)) continue;
+                String id = UpdateRestore.title(u);
+                mine |= id == null || ids.length == 0;
+                for (String s1 : ids) mine |= s1 == null || s1.equalsIgnoreCase(id);
             }
             if (!mine) return null;
         } catch (IOException | RuntimeException e) { bad = e; }   // a journal that cannot be read: no console is known to be whole
-        return unfinished(a, lost(a), String.valueOf(bad));
+        return unfinished(a, String.valueOf(bad));
     }
 
     private static void damaged(MainActivity a, File zip, Exception e) {

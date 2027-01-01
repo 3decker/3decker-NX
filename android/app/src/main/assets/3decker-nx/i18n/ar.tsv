@@ -8400,5 +8400,10 @@ Version {}, {}. Tap to restore it or save it somewhere else	الإصدار {}، 
 A restore of your saves stopped half way, and some of them are out of reach: their memory card is not in the phone, or a folder was deleted. Put the card back and open the app again: it goes on by itself.	توقفت استعادة حفظك في منتصفها، وبعضه يتعذر الوصول إليه: بطاقة الذاكرة ليست في الهاتف، أو حُذف مجلد. أعد البطاقة وافتح التطبيق من جديد: ستكتمل من تلقاء نفسها.
 If you no longer have the card, finish without it. Its saves are not restored; what they held is in the copy made before the restore.	إذا لم تعد البطاقة لديك، فأنهِ الاستعادة بدونها. لن يُستعاد الحفظ الذي عليها؛ وما كان فيه موجود في النسخة التي أُنشئت قبل الاستعادة.
 Finish without it	الإنهاء بدونها
-The restore is finished. The saves that were within reach are restored.	انتهت الاستعادة. استُعيد الحفظ الذي أمكن الوصول إليه.
 That is every game with its save there, not only one.	يشمل ذلك كل لعبة تحفظ هناك، وليس لعبة واحدة فقط.
+The restore is finished. Some saves were left out; what they held is in the copy made before the restore.	انتهت الاستعادة. تُرك بعض الحفظ؛ وما كان فيه موجود في النسخة التي أُنشئت قبل الاستعادة.
+A restore of your saves stopped half way, and the app has no access to some of them. Allow file access, then open the app again: it goes on by itself.	توقفت استعادة حفظك في منتصفها، ولا يملك التطبيق إذن الوصول إلى بعضه. اسمح بالوصول إلى الملفات، ثم افتح التطبيق من جديد: ستكتمل من تلقاء نفسها.
+A restore of your saves stopped half way, and some of them cannot be put in their place. Close the app and open it again: it tries once more.	توقفت استعادة حفظك في منتصفها، ويتعذر وضع بعضه في مكانه. أغلق التطبيق وافتحه من جديد: سيحاول مرة أخرى.
+A restore of your saves stopped half way, and the note of how far it got cannot be read.	توقفت استعادة حفظك في منتصفها، وتتعذر قراءة الملاحظة التي تبيّن إلى أين وصلت.
+You can finish without them. Those saves may be missing or incomplete; what they held is in the copy made before the restore, and nothing is deleted.	يمكنك إنهاؤها بدون هذا الحفظ. قد يكون مفقودًا أو ناقصًا؛ وما كان فيه موجود في النسخة التي أُنشئت قبل الاستعادة، ولا يُحذف شيء.
+Finish without them	الإنهاء بدون هذا الحفظ

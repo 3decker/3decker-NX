@@ -601,7 +601,7 @@ public final class HomeFront {
     private void play(Entry e) {
         if (e.switchId != null) { if (!Library.playGame(a, e.switchId)) SwitchGamesPort.open(a, e.switchId); return; }
         if (e.s2 == null) { OtherGames.start(a, e.other); return; }
-        if (!e.s2.canPlay(a)) page(e); else if (UpdateRestoreUi.holds(a, ShortcutKeys.SWITCH2) == null) a.startActivity(e.s2.start(a));
+        if (!e.s2.canPlay(a)) page(e); else if (UpdateRestoreUi.holds(a, ShortcutKeys.SWITCH2, e.s2.titleId) == null) a.startActivity(e.s2.start(a));
     }
 
     private static final int MORE = 60;

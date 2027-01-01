@@ -39,9 +39,9 @@ STUBS = {
 T = """package dev.nxnative.android;
 class Said { static String s = ""; static void a(String x) { s += x; } }
 class Act { void startActivity(String i) { Said.a(i); } }
-class S2 { boolean can = true; boolean canPlay(Act a) { return can; } String start(Act a) { return "play s2"; } }
+class S2 { String titleId = "0400"; boolean can = true; boolean canPlay(Act a) { return can; } String start(Act a) { return "play s2"; } }
 class ShortcutKeys { static final String SWITCH2 = "switch2"; }
-class UpdateRestoreUi { static boolean half; static Object holds(Act a, String console) { if (half) Said.a("held " + console); return half ? "" : null; } }
+class UpdateRestoreUi { static boolean half; static Object holds(Act a, String console, String id) { if (half) Said.a("held " + console); return half ? "" : null; } }
 class Library { static boolean has = true; static boolean playGame(Act a, String id) { if (has) Said.a("play " + id); return has; } }
 class SwitchGamesPort { static void open(Act a, String id) { Said.a("page " + id + " build"); } }
 class GamePagePort { static void open(Act a, String id, String area) { Said.a("page " + id + " " + area); } }

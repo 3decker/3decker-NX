@@ -60,7 +60,7 @@ public final class ShortcutLaunch extends Activity {
             if (found == null) return () -> gone(null, console, WHY_GONE);
             AllGamesActivity.S2Game game = found;
             return guarded(console, false, () -> {
-                Dialog held = UpdateRestoreUi.holds(this, console);
+                Dialog held = UpdateRestoreUi.holds(this, console, tid);
                 if (held != null) held.setOnDismissListener(x -> finish());
                 else handOn(game.start(this).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             });

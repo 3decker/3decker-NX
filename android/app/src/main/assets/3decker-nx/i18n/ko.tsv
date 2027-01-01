@@ -8403,5 +8403,10 @@ Version {}, {}. Tap to restore it or save it somewhere else	버전 {}, {}. 눌�
 A restore of your saves stopped half way, and some of them are out of reach: their memory card is not in the phone, or a folder was deleted. Put the card back and open the app again: it goes on by itself.	세이브 복원이 도중에 멈췄고 일부 세이브에 접근할 수 없습니다. 메모리 카드가 휴대폰에 없거나 폴더가 삭제되었습니다. 카드를 다시 넣고 앱을 다시 여세요. 이어서 저절로 진행됩니다.
 If you no longer have the card, finish without it. Its saves are not restored; what they held is in the copy made before the restore.	카드가 더 이상 없다면 카드 없이 끝내세요. 카드에 있던 세이브는 복원되지 않으며, 그 내용은 복원 전에 만든 사본에 있습니다.
 Finish without it	카드 없이 끝내기
-The restore is finished. The saves that were within reach are restored.	복원이 끝났습니다. 접근할 수 있는 세이브는 복원되었습니다.
 That is every game with its save there, not only one.	하나가 아니라 그곳에 저장하는 모든 게임이 해당됩니다.
+The restore is finished. Some saves were left out; what they held is in the copy made before the restore.	복원이 끝났습니다. 일부 세이브는 제외되었으며, 그 내용은 복원 전에 만든 사본에 있습니다.
+A restore of your saves stopped half way, and the app has no access to some of them. Allow file access, then open the app again: it goes on by itself.	세이브 복원이 도중에 멈췄고 앱이 일부 세이브에 접근할 수 없습니다. 파일 접근을 허용한 뒤 앱을 다시 여세요. 이어서 저절로 진행됩니다.
+A restore of your saves stopped half way, and some of them cannot be put in their place. Close the app and open it again: it tries once more.	세이브 복원이 도중에 멈췄고 일부 세이브를 제자리에 둘 수 없습니다. 앱을 닫았다가 다시 여세요. 한 번 더 시도합니다.
+A restore of your saves stopped half way, and the note of how far it got cannot be read.	세이브 복원이 도중에 멈췄고 어디까지 진행했는지 적은 기록을 읽을 수 없습니다.
+You can finish without them. Those saves may be missing or incomplete; what they held is in the copy made before the restore, and nothing is deleted.	그 세이브 없이 끝낼 수 있습니다. 해당 세이브는 없거나 불완전할 수 있습니다. 그 내용은 복원 전에 만든 사본에 있으며, 아무것도 삭제되지 않습니다.
+Finish without them	해당 세이브 없이 끝내기

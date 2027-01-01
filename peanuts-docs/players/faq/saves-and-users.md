@@ -76,7 +76,8 @@ after their date.
 Before an update from inside the app, every console's saves but the 3DS ones are copied as well. To bring them back: **Settings › Library › Saves of every game › Backups
 before updates**, pick the copy, then **Restore all its saves** or **Restore one game**. Close your games first. A damaged copy is refused, and if
 the app closes half way, nothing is lost: it finishes, or leaves your saves as they were, the next time it opens. If it cannot finish because a save's
-memory card is missing, the games of that console wait: put the card back, or choose **Finish without it**. What those saves held is in the copy made before the restore.
+memory card is missing, that game waits (on consoles other than the Switch ones, all its games): put the card back, or choose **Finish without it**. It also offers a way
+to finish when a save cannot be put in its place. What those saves held is in the copy made before the restore.
 
 ## Users
 

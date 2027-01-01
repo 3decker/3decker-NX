@@ -140,6 +140,9 @@ public final class UpdateRestoreJvmTest {
         refusals();
         journals();
         card();
+        unread();
+        blocked();
+        titles();
         stops();
         System.out.println("ok");
     }
@@ -254,13 +257,13 @@ public final class UpdateRestoreJvmTest {
             UpdateRestore.step = () -> { if (UpdateRestore.pending(state(t))) throw cut; };
             try { UpdateRestore.restore(zip, UpdateRestore.read(zip), places(t), env(t, "20270105-000000")); throw new AssertionError("not cut"); } catch (IllegalStateException e) { check(e == cut, "cut"); }
             UpdateRestore.step = () -> {};
-            check(!UpdateRestore.lost(state(t)) && UpdateRestore.waiting(state(t)).size() > 3, "all wait");
+            check(!(UpdateRestore.stop(state(t)) == UpdateRestore.Stop.GONE) && UpdateRestore.waiting(state(t)).size() > 3, "all wait");
             File work = null;
             for (File f : card(t).getParentFile().listFiles()) if (f.getName().startsWith(UpdateRestore.WORK)) work = f;
             check(work != null, "ready on the card");
             SaveStore.deleteTree(work);
             for (int k = 0; k < 2; k++) try { UpdateRestore.recover(state(t)); throw new AssertionError("no card"); } catch (IOException e) { check(!(e instanceof UpdateRestore.Refused), "out of reach"); }
-            check(UpdateRestore.lost(state(t)) && UpdateRestore.waiting(state(t)).size() == 1, "one waits: " + UpdateRestore.waiting(state(t)));
+            check((UpdateRestore.stop(state(t)) == UpdateRestore.Stop.GONE) && UpdateRestore.waiting(state(t)).size() == 1, "one waits: " + UpdateRestore.waiting(state(t)));
             check("A old".equals(look(app(t)).get("saves/" + A + "/slot/a.bin")), "the others are in");
             whole(t, was, at);
             int[] n = {at};
@@ -268,7 +271,7 @@ public final class UpdateRestoreJvmTest {
             boolean whole = false;
             try { UpdateRestore.without(state(t)); UpdateRestore.clean(state(t)); whole = true; } catch (IllegalStateException e) { stops++; } finally { UpdateRestore.step = () -> {}; }
             whole(t, was, at);
-            if (!whole) { try { UpdateRestore.recover(state(t)); } catch (IOException e) { check(UpdateRestore.lost(state(t)), "only for the card"); } UpdateRestore.without(state(t)); UpdateRestore.clean(state(t)); }
+            if (!whole) { try { UpdateRestore.recover(state(t)); } catch (IOException e) { check((UpdateRestore.stop(state(t)) == UpdateRestore.Stop.GONE), "only for the card"); } UpdateRestore.without(state(t)); UpdateRestore.clean(state(t)); }
             check(!UpdateRestore.pending(state(t)) && UpdateRestore.waiting(state(t)).isEmpty(), "it ended");
             String p = card(t).getPath().substring(new File(t, "phone").getPath().length() + 1).replace('\\', '/');
             for (Map.Entry<String, String> e : was.entrySet()) if (e.getKey().startsWith(p + "/")) check(e.getValue().equals(look(new File(t, "phone")).get(e.getKey())), "the card's save stays: " + e.getKey());
@@ -277,6 +280,71 @@ public final class UpdateRestoreJvmTest {
             SaveStore.deleteTree(t);
             if (whole) { check(stops > 3, "stops: " + stops); return; }
         }
+    }
+
+    private static void cut(File t, File zip) throws IOException {
+        IllegalStateException cut = new IllegalStateException("cut");
+        UpdateRestore.step = () -> { if (UpdateRestore.pending(state(t))) throw cut; };
+        try { UpdateRestore.restore(zip, UpdateRestore.read(zip), places(t), env(t, "20270105-000000")); throw new AssertionError("not cut"); } catch (IllegalStateException e) { check(e == cut, "cut"); } finally { UpdateRestore.step = () -> {}; }
+    }
+
+    /** How many work folders are on the phone */
+    private static int works(File t) { int n = 0; for (File d : new File[] {app(t), card(t).getParentFile()}) for (File f : d.listFiles()) if (f.getName().startsWith(UpdateRestore.WORK)) n++; return n; }
+
+    /** A journal that cannot be read, before or after the moves: no way on by itself, and one the player picks, stopped at each step; the work folders stay, and no later restore clears them */
+    private static void unread() throws Exception {
+        for (int marked = 0; marked < 2; marked++) for (int at = 1; ; at++) {
+            File t = temp("unread"), zip = make(t);
+            Map<String, String> was = look(new File(t, "phone"));
+            cut(t, zip);
+            if (marked == 1) write(new File(state(t), "moved"), "");
+            write(new File(state(t), "journal"), "# 3decker-NX restore 1\nbad");
+            check(UpdateRestore.stop(state(t)) == UpdateRestore.Stop.UNREAD, "unread");
+            int n = works(t);
+            check(n == 2, "work folders: " + n);
+            int[] k = {at};
+            UpdateRestore.step = () -> { if (--k[0] == 0) throw new IllegalStateException("stop"); };
+            boolean whole = false;
+            try { check(!UpdateRestore.without(state(t)).isEmpty(), "told"); whole = true; } catch (IllegalStateException e) { /* stopped */ } finally { UpdateRestore.step = () -> {}; }
+            UpdateRestore.without(state(t));
+            check(UpdateRestore.stop(state(t)) == UpdateRestore.Stop.NONE && UpdateRestore.waiting(state(t)).isEmpty(), "ended");
+            UpdateRestore.clean(state(t)); UpdateRestore.sweep(state(t), new File(copies(t), "before-restore"));
+            whole(t, was, at);
+            UpdateRestore.restore(zip, pick(UpdateRestore.read(zip), "switch", A), places(t), env(t, "20270105-000001"));
+            check(works(t) == n, "the work folders stay");
+            SaveStore.deleteTree(t);
+            if (whole) { check(at > 3, "steps: " + at); break; }
+        }
+    }
+
+    /** One unit that can never be moved (its place became a file): the others go in, it is left out with its files, also stopped at each step */
+    private static void blocked() throws Exception {
+        for (int at = 1; ; at++) {
+            File t = temp("blocked"), zip = make(t), psp = new File(app(t), "psp/saves/PSP/SAVEDATA/ULUS10000S0");
+            cut(t, zip);
+            SaveStore.deleteTree(psp);
+            write(psp, "a file");
+            Map<String, String> was = look(new File(t, "phone"));
+            try { UpdateRestore.recover(state(t)); throw new AssertionError("moved"); } catch (IOException e) { /* as it must */ }
+            check(UpdateRestore.stop(state(t)) == UpdateRestore.Stop.BLOCKED && UpdateRestore.waiting(state(t)).size() == 1, "one is blocked: " + UpdateRestore.waiting(state(t)));
+            int[] k = {at};
+            UpdateRestore.step = () -> { if (--k[0] == 0) throw new IllegalStateException("stop"); };
+            boolean whole = false;
+            try { check(UpdateRestore.without(state(t)).size() == 1, "one left out"); UpdateRestore.clean(state(t)); whole = true; } catch (IllegalStateException e) { /* stopped */ } finally { UpdateRestore.step = () -> {}; }
+            if (!whole) { UpdateRestore.without(state(t)); UpdateRestore.clean(state(t)); }
+            Map<String, String> m = look(new File(t, "phone"));
+            check(!UpdateRestore.pending(state(t)) && "a file".equals(m.get("app/psp/saves/PSP/SAVEDATA/ULUS10000S0")) && "A old".equals(m.get("app/saves/" + A + "/slot/a.bin")), "the rest is in: " + m);
+            check(works(t) == 1 && m.entrySet().stream().anyMatch(e -> e.getKey().contains(UpdateRestore.WORK) && e.getValue().equals("psp old")), "what was ready stays: " + m);
+            for (Map.Entry<String, String> e : was.entrySet()) if (e.getKey().startsWith("app/saves/" + B)) check(e.getValue().equals(m.get(e.getKey())), "another game");
+            UpdateRestore.restore(zip, pick(UpdateRestore.read(zip), "switch", A), places(t), env(t, "20270105-000001"));
+            SaveStore.deleteTree(t);
+            if (whole) { check(at > 3, "steps: " + at); return; }
+        }
+    }
+
+    private static void titles() {
+        check("0100000000010000".equals(UpdateRestore.title("switch/saves/0100000000010000_device")) && "010000000001ABCD".equals(UpdateRestore.title("switch/folders/010000000001abcd/My saves"))
+                && "0400000000010000".equals(UpdateRestore.title("switch2/beside/saves/0400000000010000")) && UpdateRestore.title("gba/saves/0100000000010000.srm") == null, "titles");
     }
 
     private static void child(File t, String stamp, int at) throws Exception {

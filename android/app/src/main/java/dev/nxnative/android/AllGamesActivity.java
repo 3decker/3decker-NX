@@ -1174,7 +1174,7 @@ public final class AllGamesActivity extends Activity {
             return;
         }
         if (it.s2 != null) {   // as Asterwake's own shortcuts: its FrontendLaunch finds the game on its Home by title ID
-            if (UpdateRestoreUi.holds(this, ShortcutKeys.SWITCH2) != null) return;   // 3DECKER-NX: its save may be half restored
+            if (UpdateRestoreUi.holds(this, ShortcutKeys.SWITCH2, it.s2.titleId) != null) return;   // 3DECKER-NX: its save may be half restored
             startActivity(it.s2.start(this));
             return;
         }
