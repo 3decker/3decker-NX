@@ -62,11 +62,11 @@ def map_kinds(games):   # {kind: {title ID: a source}} of the profiles' maps
 def code_words(side):
     """The quoted words of a side's code. Switch 2's: s2 and the script that imports it into the app"""
     roots = [REPO / 'dm', REPO / 'scripts', REPO / 'peanuts/scripts', REPO / 'android/app'] if side == 'Switch 1' else [REPO / 's2', REPO / 'android/s2lib']
-    out = set()
+    out = set()   # (the app's package dev.peanuts.build is code, not a build's output)
     for root in roots:
         for p in root.rglob('*'):
             rel = p.relative_to(REPO).as_posix()
-            if p.suffix not in ('.py', '.c', '.h', '.inc', '.m', '.java', '.gradle', '.sh') or re.search(r'/(build|third_party|tests|jvmtest)/', rel) or not p.is_file(): continue
+            if p.suffix not in ('.py', '.c', '.h', '.inc', '.m', '.java', '.gradle', '.sh') or re.search(r'/((?<!dev/peanuts/)build|third_party|tests|jvmtest)/', rel) or not p.is_file(): continue
             if rel.endswith('dm/tools/docs_patches.py'): continue   # it names the profiles' keys for the documents
             out.update(re.findall(r'''["']([A-Za-z_][A-Za-z0-9_]*)(?:\\t)?["']''', p.read_text(encoding='utf-8', errors='replace')))
     return out

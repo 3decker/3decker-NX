@@ -30,6 +30,9 @@ static _Atomic uint8_t *g_tisbuf;
 static uint64_t nvn_pool_live(void *pool, void *unused, void *also_unused) {
     (void)pool; (void)unused; (void)also_unused; return 7;
 }
+// 3DECKER-NX: DM_VK_POOL_FB_NOW off, as by default (its table: dm/host/tests/t_android_poolread.c)
+#include "vka_poolread.h"
+static vkpr g_pfb_tgt; static int pfb_now(void) { return 0; } static int pfb_target(const tex_t *t) { (void)t; return 0; }
 '''
 MAIN = r'''
 int main(void) {

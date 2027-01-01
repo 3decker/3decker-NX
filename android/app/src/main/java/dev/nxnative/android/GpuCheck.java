@@ -22,7 +22,7 @@ import android.util.Log;
  * other two do (Prefs.rememberFacts); without an answer nothing is known, nothing is said and the Prepare goes on.
  */
 public final class GpuCheck extends Service {
-    private static final String TAG = "nxnative", FACTS = "facts";
+    private static final String TAG = dev.peanuts.LogTags.NXNATIVE, FACTS = "facts";
     private static final long WAIT_MS = 8000;
     private static boolean running;   // main thread
 
