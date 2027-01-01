@@ -74,6 +74,12 @@ On the same phone, clusters of lights go dark for a frame when the dynamic resol
 ## Builds
 
 - `v983040` (1.15): `main=3aaa4d3e5a1a0f88aebdb473568ed36d`, `sdk=2217a4a3c1f3c883278de72f8b008224`.
+- `v917504` (1.14, 3decker-NX): `main=b059c2c77ad834b8a0a36b43b69d4b41`, the same `sdk`. Not run on a phone here. Checked on a PC against a dump of it:
+  - **Shaders:** the split of its three `gameresources` archives gives this folder's four tables byte for byte: the same 8,409 shaders, none missing. It stays out of `shader_versions`, so a library made for 1.15 keeps its inputs; the phone splits 1.14 whole and finds the same tables.
+  - **RenderSubmit patches:** the same two places, 0x200 lower. The first is `0x3298e40`; `0x329823c`, in the render loop, has the same two instructions and is left alone, as no crash was traced to it.
+  - **Frame rate rows:** the same addresses. 1.14's `main` registers there `rs_force460` (`0x78dac38`), `rs_raiseThreshold` (`0x78da3c8`), `rs_dropThreshold` (`0x78da350`), `rs_raiseMilliseconds` (`0x78d9f78`), `rs_dropMilliseconds` (`0x78d9f00`) and `com_adaptiveTickMaxHz` (`0x6a12f38`).
+  - Players on 1.15 prepare nothing again: a key made before 1.14's cuts were added still counts (`scripts/pack_android.py` `patch_rows_then`).
+  - **To check on a phone:** the start, the title, Level 1 at caps of 30 and 60, and the log's `DM_FPSLOCKER` rows taken for this build. A 1.15 save does not have to load in 1.14.
 
 ## Open
 

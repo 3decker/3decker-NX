@@ -190,7 +190,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | [DEAD OR ALIVE Xtreme 3 Scarlet](#dead-or-alive-xtreme-3-scarlet) | 1 | 0 | 0 | 0 | 0 | `build` → `game` |
 | [Diablo II: Resurrected](#diablo-ii-resurrected) | 2 | 0 | 0 | 1 | 0 | `game` |
 | [Digimon Story Time Stranger](#digimon-story-time-stranger) | 1 | 0 | 0 | 0 | 0 | `build` |
-| [DOOM Eternal](#doom-eternal) | 4 | 0 | 0 | 0 | 0 | `build` → `game` |
+| [DOOM Eternal](#doom-eternal) | 8 | 0 | 0 | 0 | 0 | `build` → `game` |
 | [DRAGON BALL FighterZ](#dragon-ball-fighterz) | 0 | 2 | 0 | 0 | 1 | `build` → `engine` ×3 |
 | [DRAGON BALL: Sparking! ZERO](#dragon-ball-sparking-zero) | 11 | 0 | 0 | 0 | 0 | `build` → unreviewed |
 | [Dragon's Dogma: Dark Arisen](#dragons-dogma-dark-arisen) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
@@ -556,6 +556,11 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
   - cut `+0x3299044`: RenderSubmit callback race: call SignalDone after clearing [x19+0x5b0] (blr x8)
   - cut `+0x32b6c8c`: RenderSubmit loop race: clear [x20] before calling fn(arg) (stp xzr, xzr, [x20])
   - cut `+0x32b6c90`: RenderSubmit loop race: call fn(arg) after clearing [x20] (blr x8)
+- **1.14 `main`** `b059c2c7…` ([patches.tsv:9](../../dm/games/0100B1A00D8CE000/patches.tsv#L9))
+  - cut `+0x3298e40`: RenderSubmit callback race: clear [x19+0x5b0] before SignalDone (str xzr, [x19, #0x5b0])
+  - cut `+0x3298e44`: RenderSubmit callback race: call SignalDone after clearing [x19+0x5b0] (blr x8)
+  - cut `+0x32b6a8c`: RenderSubmit loop race: clear [x20] before calling fn(arg) (stp xzr, xzr, [x20])
+  - cut `+0x32b6a90`: RenderSubmit loop race: call fn(arg) after clearing [x20] (blr x8)
 
 ### DRAGON BALL FighterZ
 
