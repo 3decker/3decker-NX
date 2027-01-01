@@ -23,23 +23,42 @@ int main(void) {
 
     // the game's context list (client version 3), with the desktop attributes a GL 4 game could add
     const int32_t ctx[] = {0x3098, 3, VKG_CONTEXT_PROFILE_MASK, 0x1, VKG_CONTEXT_FLAGS, VKG_FORWARD_COMPATIBLE_BIT | 0x1, VKG_NONE};
-    n = vkg_context_attrs(ctx, out, 64);
+    n = vkg_context_attrs(ctx, out, 64, 1);
     CHECK(n == 2 && out[0] == 0x3098 && out[1] == 3, "the version kept");
     CHECK(out[2] == VKG_CONTEXT_FLAGS && out[3] == 0x1 && out[4] == VKG_NONE, "the profile mask gone, forward compatibility dropped from the flags");
     // a desktop 4.5 core context (Digimon Story Cyber Sleuth): OpenGL ES has no 4.5, the system's EGL refuses it; it becomes ES 3.2
     const int32_t gl45[] = {VKG_CONTEXT_MAJOR_VERSION, 4, VKG_CONTEXT_MINOR_VERSION, 5, VKG_CONTEXT_PROFILE_MASK, 0x1, VKG_NONE};
-    n = vkg_context_attrs(gl45, out, 64);
+    n = vkg_context_attrs(gl45, out, 64, 1);
     CHECK(n == 2 && out[0] == VKG_CONTEXT_MAJOR_VERSION && out[1] == 3 && out[2] == VKG_CONTEXT_MINOR_VERSION && out[3] == 2 && out[4] == VKG_NONE, "desktop 4.5 becomes ES 3.2");
     const int32_t gl4[] = {VKG_CONTEXT_MAJOR_VERSION, 4, VKG_NONE};
-    n = vkg_context_attrs(gl4, out, 64);
+    n = vkg_context_attrs(gl4, out, 64, 1);
     CHECK(n == 2 && out[1] == 3 && out[2] == VKG_CONTEXT_MINOR_VERSION && out[3] == 2 && out[4] == VKG_NONE, "desktop 4 with no minor: ES 3.2, the minor added");
     const int32_t gl33[] = {VKG_CONTEXT_MAJOR_VERSION, 3, VKG_CONTEXT_MINOR_VERSION, 3, VKG_NONE};
-    n = vkg_context_attrs(gl33, out, 64);
+    n = vkg_context_attrs(gl33, out, 64, 1);
     CHECK(n == 2 && out[1] == 3 && out[3] == 0, "desktop 3.3 becomes ES 3.0");
     const int32_t es31[] = {VKG_CONTEXT_MAJOR_VERSION, 3, VKG_CONTEXT_MINOR_VERSION, 1, VKG_NONE};
-    n = vkg_context_attrs(es31, out, 64);
+    n = vkg_context_attrs(es31, out, 64, 1);
     CHECK(n == 2 && out[1] == 3 && out[3] == 1, "an ES version stays");
 
+    // 3DECKER-NX: desktop contexts of no named version (Layton's Mystery Journey) and below 3 (Slay the Spire: 2.1) become ES 3.0; the system's default would be ES 1.1, and it refuses 2.1
+    const int32_t gl21[] = {VKG_CONTEXT_MAJOR_VERSION, 2, VKG_CONTEXT_MINOR_VERSION, 1, VKG_NONE}, gl2[] = {VKG_CONTEXT_MAJOR_VERSION, 2, VKG_NONE}, none[] = {VKG_CONTEXT_PROFILE_MASK, 0x2, VKG_NONE};
+    n = vkg_context_attrs(NULL, out, 64, 1);
+    CHECK(n == 1 && out[0] == VKG_CONTEXT_MAJOR_VERSION && out[1] == 3 && out[2] == VKG_NONE, "desktop, no list: ES 3");
+    n = vkg_context_attrs(none, out, 64, 1);
+    CHECK(n == 1 && out[0] == VKG_CONTEXT_MAJOR_VERSION && out[1] == 3 && out[2] == VKG_NONE, "desktop, a list without a version: ES 3, the profile mask gone");
+    n = vkg_context_attrs(gl21, out, 64, 1);
+    CHECK(n == 2 && out[0] == VKG_CONTEXT_MAJOR_VERSION && out[1] == 3 && out[2] == VKG_CONTEXT_MINOR_VERSION && out[3] == 0 && out[4] == VKG_NONE, "desktop 2.1: ES 3.0");
+    n = vkg_context_attrs(gl2, out, 64, 1);
+    CHECK(n == 1 && out[1] == 3 && out[2] == VKG_NONE, "desktop 2: ES 3");
+    CHECK(vkg_context_attrs(NULL, out, 64, 0) == 0 && out[0] == VKG_NONE, "OpenGL ES, no list: as the game gave it");
+    n = vkg_context_attrs(gl2, out, 64, 0);
+    CHECK(n == 1 && out[1] == 2 && out[2] == VKG_NONE, "OpenGL ES 2 stays");
+    CHECK(vkg_context_attrs(NULL, out, 2, 1) == 0 && out[0] == VKG_NONE, "no room: still an ended list");
+
+    { int a = -1, b = -1;
+      CHECK(vkg_desktop_text(4, 5, &a, &b) && a == 4 && b == 5, "GL_VERSION at 4.5: what the game asked");
+      CHECK(vkg_desktop_text(2, 1, &a, &b) && a == 3 && b == 0 && vkg_desktop_text(1, 5, &a, &b), "at 2.1 and 1.5: 3.0 in desktop's form");
+      CHECK(!vkg_desktop_text(-1, -1, &a, &b) && !vkg_desktop_text(3, 3, &a, &b) && !vkg_desktop_text(2, 0, &a, &b) && !vkg_desktop_text(2, -1, &a, &b), "none named, 3.x, 2.0: the system's text"); }
     // GL_VERSION for a desktop context: desktop form, the game's version first, the system's string after it
     char vb[128];
     vkg_desktop_version(vb, sizeof vb, 4, 5, "OpenGL ES 3.2 V@0676.53");
