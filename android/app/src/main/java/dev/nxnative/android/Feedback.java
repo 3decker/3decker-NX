@@ -251,6 +251,7 @@ final class Feedback {
     /** 3DECKER-NX: as logExcerpt, within max characters (a smaller one when the Worker refused the first as too big; the crash header still kept) */
     static String logExcerpt(java.io.File log, int LOG_MAX) {
         if (log == null || !log.isFile()) return null;
+        if (log.getParentFile() != null && log.getParentFile().getName().equals("cemu")) return null;   // 3DECKER-NX: Cemu's log goes by WiiULog's list, never by these rules
         // 3DECKER-NX (reports #316, #339): a Switch 2 game's preparation has no build log: its step's own log is what the report gets
         java.util.regex.Matcher own = STEP_LOG.matcher(log.getName());
         if (own.matches() && log.getParentFile() != null && log.getParentFile().getName().equals("logs")) return stepEnd(log, own.group(1), LOG_MAX);

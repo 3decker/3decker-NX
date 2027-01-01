@@ -146,9 +146,11 @@ final class FeedbackFlow {
      * 3DECKER-NX: a GameCube, Wii, Wii U or 3DS game's report (All consoles › the game's page › Report this game): the two questions, then the preview. console:
      * the console as the page names it ("GameCube / Wii", "Wii U", "Nintendo 3DS"); core: the emulator inside the app and its version. The game is named by its
      * name only (these games have no title ID the app reads, and the file's name is never sent). Their emulators keep their own driver and settings, and their
-     * logs stay inside them, so the report carries neither. The emulators' pause menus come here too (EmuReportActivity)
+     * logs stay inside them, so the report carries neither; but a Wii U game's can carry a part of Cemu's log, by a list of the lines that may go (WiiULog), when
+     * the player leaves its box ticked. The emulators' pause menus come here too (EmuReportActivity). path: a Wii U game's file as Cemu's list has it (never
+     * sent: it picks the log of that game); null: the game that is running
      */
-    static void otherConsole(Activity a, String console, String name, String core) {
+    static void otherConsole(Activity a, String console, String name, String core, String path) {
         if (a == null || a.isFinishing() || a.isDestroyed() || name == null) return;
         Map<String, String> f = new LinkedHashMap<>();
         f.put("game", name);
@@ -163,7 +165,23 @@ final class FeedbackFlow {
         f.put("android", Build.VERSION.RELEASE + " (SDK " + Build.VERSION.SDK_INT + ")");
         f.put("driver", "Set in the emulator");
         String shown = name + " (" + console + ")";
-        ask(a, name, OTHER_KINDS, (k, r) -> show(a, null, shown, k, r, f, null));
+        java.util.concurrent.FutureTask<java.io.File> log = OtherGames.consoleWord(OtherGames.WIIU).equals(console) ? wiiuLog(a, path) : null;
+        ask(a, name, OTHER_KINDS, (k, r) -> show(a, null, shown, k, r, f, log != null && withLog(k) ? ready(log) : null));
+    }
+
+    /** The Wii U game's log, cleaned while the player answers the two questions */
+    private static java.util.concurrent.FutureTask<java.io.File> wiiuLog(Activity a, String path) {
+        java.io.File ext = a.getExternalFilesDir(null), cache = a.getCacheDir();
+        java.util.concurrent.FutureTask<java.io.File> t = new java.util.concurrent.FutureTask<>(() ->
+                ext == null ? null : WiiULog.forReport(new java.io.File(ext, "cemu"), cache, path, Feedback.LOG_MAX));
+        new Thread(t, "report-wiiu-log").start();
+        return t;
+    }
+
+    /** It, or null (the report is offered without a log) when there is none, or it is still not ready */
+    private static java.io.File ready(java.util.concurrent.FutureTask<java.io.File> t) {
+        try { return t.get(1500, java.util.concurrent.TimeUnit.MILLISECONDS); }
+        catch (InterruptedException | java.util.concurrent.ExecutionException | java.util.concurrent.TimeoutException e) { return null; }
     }
 
     /** A crash's report from the notice (ExitWatch): the game's facts and the cause the app found, straight to the preview */
@@ -349,6 +367,12 @@ final class FeedbackFlow {
                 int n = Feedback.marks(log);
                 if (n > 0) a.runOnUiThread(() -> { marked.setText(t(a, "Marks in this log: {}").replace("{}", String.valueOf(n))); marked.setVisibility(View.VISIBLE); });
             }, "report-marks").start();
+            if (WiiULog.cleaned(log)) box.under(Ui.button(a, t(a, "See the logs"), Ui.Kind.QUIET, v -> {   // 3DECKER-NX: the very text that goes, all of it
+                android.widget.TextView l = Ui.small(a, String.valueOf(WiiULog.read(log)));
+                l.setTypeface(android.graphics.Typeface.MONOSPACE);
+                l.setTextIsSelectable(true);
+                new dev.peanuts.ui.Sheet(a).setTitle(t(a, "The logs as they will be sent")).setView(l).setPositiveButton("OK", null).show();
+            }));
         }
         lines.setTypeface(android.graphics.Typeface.MONOSPACE);
         lines.setTextIsSelectable(true);
@@ -456,7 +480,7 @@ final class FeedbackFlow {
     static boolean sending() { return SENDING.get() > 0; }
 
     static void send(Activity a, Feedback.Kind k, String title, String report, String what, java.io.File log, int cont) {
-        send(a, k, title, report, what, String.valueOf(log), max -> Feedback.logExcerpt(log, max), cont);
+        send(a, k, title, report, what, String.valueOf(log), max -> WiiULog.cleaned(log) ? WiiULog.cut(WiiULog.read(log), max) : Feedback.logExcerpt(log, max), cont);
     }
 
     /** 3DECKER-NX: Send on a report kept because it could not be sent (UnsentOffer): the same request, with the log's excerpt that was kept */

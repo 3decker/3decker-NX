@@ -21,4 +21,14 @@ final class WiiU {
     static void open(Activity from) {
         from.startActivity(new Intent().setClassName(from, MAIN));
     }
+
+    /** At the start of a Cemu process (NxApp): the log of the last game stays for a report (WiiULog.keepLast), which Cemu would empty now. Never keeps Cemu from starting */
+    static void keepLog(android.app.Application a) {
+        String p = android.app.Application.getProcessName(), pkg = a.getPackageName();
+        if (p == null || !p.equals(pkg + ":wiiu") && !p.equals(pkg + ":wiiu_emu")) return;
+        try {
+            java.io.File ext = a.getExternalFilesDir(null);
+            if (ext != null) WiiULog.keepLast(new java.io.File(ext, "cemu"));
+        } catch (Throwable t) { android.util.Log.w("3decker-nx", "Wii U: the last log was not kept: " + t.getClass().getSimpleName()); }
+    }
 }
