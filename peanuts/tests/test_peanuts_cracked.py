@@ -34,7 +34,7 @@ class Jvm(unittest.TestCase):
 class Counting(unittest.TestCase):
     def test_the_points_are_counted_where_they_happen(self):
         build = (PEANUTS / 'build/BuildService.java').read_text(encoding='utf-8')
-        self.assertRegex(build, r'ok = true;\n(?:[^\n]*\n){2}\s*dev\.peanuts\.ui\.CrackedCount\.never\(\(\) -> cracked\(r, dump, startedAt\), ',
+        self.assertRegex(build, r'ok = true;\n(?:[^\n]*\n){3}\s*dev\.peanuts\.ui\.CrackedCount\.never\(\(\) -> cracked\(r, dump, startedAt\), ',
                          'a build that ended well, and only that; counted after done, and never able to fail the build')
         self.assertIn('progress("done", 100, message);\n', build)
         self.assertLess(build.index('progress("done", 100, message);'), build.index('CrackedCount.never(() -> cracked('), 'counted after done')

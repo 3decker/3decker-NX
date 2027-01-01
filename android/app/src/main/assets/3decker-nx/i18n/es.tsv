@@ -7710,3 +7710,12 @@ This file could not be read as a Sega Saturn game.	Este archivo no se pudo leer 
 The Sega Saturn emulator stopped (error {}).	El emulador de Sega Saturn se detuvo (error {}).
 This is new: we have not tested it on a phone yet.	Es nuevo: todavía no lo hemos probado en un teléfono.
 The libretro core of Xenia Edge	El núcleo libretro de Xenia Edge
+Only what changed is downloaded; the whole version is {}.	Solo se descarga lo que cambió; la versión completa pesa {}.
+The whole version is downloaded: a small update does not fit the app as it is installed here.	Se descarga la versión completa: la actualización pequeña no encaja con la app que tienes instalada.
+Putting the update together	Armando la actualización
+From the app you have and what was downloaded. Nothing more is downloaded, and your app stays as it is until you install.	Con la app que tienes y lo que se descargó. No se descarga nada más, y tu app sigue igual hasta que instales.
+Download the whole version	Descargar la versión completa
+The small update did not work	La actualización pequeña no funcionó
+Nothing was installed. The whole version can be downloaded instead.	No se instaló nada. Puedes descargar la versión completa.
+Nothing was installed. The whole version can be downloaded instead: {}.	No se instaló nada. Puedes descargar la versión completa: {}.
+Version {}, putting it together	Versión {}, armándola

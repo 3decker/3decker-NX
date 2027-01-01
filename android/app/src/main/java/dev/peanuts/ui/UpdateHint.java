@@ -57,12 +57,12 @@ final class UpdateHint {
         if (o == null) return "";
         String v = "Version " + o.version + (o.beta ? " (beta)" : ""), part = Math.round(Updates.done() / 1048576.0) + " of " + Problem.mb(Updates.total());
         switch (Updates.phase()) {
-            case RUNNING: return v + ", downloading, " + part;
+            case RUNNING: return Updates.building() ? v + ", putting it together" : v + ", downloading, " + part;
             case PAUSED: return v + ", paused at " + part;
             case READY: return v + " is downloaded and ready to install";
             case INSTALLING: return v + " is being installed";
             case FAILED: return v + ". " + Updates.problem().why.title;
-            default: return v + " is available, " + Problem.mb(o.apk.size);
+            default: return v + " is available, " + Problem.mb(Updates.size());
         }
     }
 }

@@ -6105,6 +6105,23 @@
    ]
   },
   {
+   "id": "2.1.7-actualizaciones-pequenas",
+   "version": "2.1.7",
+   "date": "2027-01-02",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Esta versión todavía se descarga completa. A partir de la siguiente, las actualizaciones bajan solo lo que cambió. Serán unos 10 a 25 MB en vez de más de 400, si vienes de la versión anterior. Si no se puede, la app lo dice y ofrece la versión completa. Aún no lo hemos probado en un teléfono.",
+    "pt": "Esta versão ainda é baixada por inteiro. A partir da próxima, as atualizações baixam só o que mudou. Serão uns 10 a 25 MB em vez de mais de 400, se você vier da versão anterior. Se não der, o app avisa e oferece a versão completa. Ainda não testamos em um celular.",
+    "en": "This version is still a full download. From the next one on, updates download only what changed. That is about 10 to 25 MB instead of more than 400, coming from the version before. When it cannot be done, the app says so and offers the whole version. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.7-acompanantes-menos-redibujos",
    "version": "2.1.7",
    "date": "2027-01-02",

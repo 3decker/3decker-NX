@@ -48,6 +48,9 @@ param(
   [switch]$Publish,
   [switch]$Beta,      # 3DECKER-NX: with -Publish, a GitHub pre-release (Beta updates players only)
   [switch]$Promote,   # 3DECKER-NX: an earlier -Beta release of -Version becomes the latest release, for everyone (nothing built or tagged)
+  [string]$PatchCache = $(if ($env:NX_PATCH_CACHE) { $env:NX_PATCH_CACHE } else { Join-Path $PSScriptRoot '..\..\android\app\out\published' }),   # 3DECKER-NX: a folder for the earlier versions' APKs (about 1.3 GB a version, downloaded from GitHub): the small updates from them are made and uploaded (make_patches.py)
+  [ValidateRange(1, 20)][int]$PatchVersions = 3,   # how many earlier versions get a small update, of those whose app takes them (2.1.7 on); an APK that is missing only leaves out its own
+  [string]$Bsdiff = $env:NX_BSDIFF,            # the folder bsdiff4 was installed in (pip install --target <folder> bsdiff4); without it the small updates are about twice as big
   [switch]$SkipBuild,   # check APKs already in android/app/out instead of building them
   [switch]$Force        # a dry run on a work tree with changes, a used tag or an unreleased changelog (for trying this script); never with -Publish
 )
@@ -212,7 +215,7 @@ if (Test-Path (Join-Path $root 'android\s2lib\src\main\AndroidManifest.xml')) {
 # ---- 2. Tests
 Step 'Tests'
 # 3DECKER-NX: these run here, on this PC, before every release: GitHub Actions is not used for this fork's checks (no Actions minutes)
-foreach ($t in 'peanuts/tests/test_issue_forms.py', 'peanuts/tests/test_settings_sections.py', 'dm/tools/tests/test_android_exitnotice.py', 'tools/release/test_lint_notes.py', 'tools/release/test_added_games.py', 'tools/release/test_check_engine_notes.py', 'tools/release/test_public_pages.py', 'tools/compat/test_compat_table.py',
+foreach ($t in 'peanuts/tests/test_issue_forms.py', 'peanuts/tests/test_settings_sections.py', 'dm/tools/tests/test_android_exitnotice.py', 'tools/release/test_lint_notes.py', 'tools/release/test_added_games.py', 'tools/release/test_check_engine_notes.py', 'tools/release/test_public_pages.py', 'tools/release/test_make_patches.py', 'peanuts/tests/test_app_update.py', 'tools/compat/test_compat_table.py',
                'peanuts/tests/test_i18n_tables.py', 'peanuts/tests/test_mod_zip_limits.py', 'peanuts/tests/test_mod_author_declines.py', 'peanuts/tests/test_mods_faq.py', 'peanuts/tests/test_mod_list.py', 'peanuts/tests/test_check_untranslated.py', 'peanuts/tests/test_check_sentences.py', 'tools/history/test_history.py', 'tools/parity/test_one_copy.py',
                'dm/tools/tests/test_android_compat_list.py', 'peanuts/tests/test_check_apk_libs.py', 'peanuts/tests/test_check_apk_names.py', 'peanuts/tests/test_core_notices.py', 'dm/tools/tests/test_android_retro_save.py', 'dm/tools/tests/test_android_retro_play.py', 'dm/tools/tests/test_android_nes_snes.py', 'dm/tools/tests/test_android_sega_ps1.py', 'dm/tools/tests/test_android_psp.py', 'dm/tools/tests/test_android_texpacks.py', 'dm/tools/tests/test_android_picture_preset.py', 'dm/tools/tests/test_android_dc.py', 'dm/tools/tests/test_android_small.py', 'dm/tools/tests/test_android_auto_backup.py',
                'dm/tools/tests/test_android_feedback.py', 'dm/tools/tests/test_android_update.py', 'dm/tools/tests/test_android_updatesaves.py') {   # the saves, what a report sends, the updater, the newer Android calls
@@ -310,6 +313,20 @@ foreach ($fl in $Flavors) {
   $apks += $f
 }
 
+# 3DECKER-NX: the small updates (only what changed since each of the last -PatchVersions versions). Extra: whatever fails here is said and the release goes on, the app then downloads the whole APK
+$patches = @()
+Step 'Small updates'
+$keep = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+try {
+  $po = Join-Path $out "patches-$Version"
+  $pa = @('-u', '-I', 'tools/release/make_patches.py', 'release', '--version', $Version, '--repo', $Repo, '--cache', $PatchCache, '--out', $po, '--last', $PatchVersions)
+  if ($Bsdiff) { $pa += @('--bsdiff', $Bsdiff) }
+  & $py @pa @apks 2>&1 | ForEach-Object { Write-Host "$_" }
+  if ($LASTEXITCODE -in 0, 3) { $patches = @(Get-Content (Join-Path $po 'patches.txt') -ErrorAction Stop | Where-Object { $_ } | ForEach-Object { Join-Path $po $_ }) }
+  if ($LASTEXITCODE -ne 0) { Write-Host "  some are missing (above): the release goes on, and those players download the whole APK" -ForegroundColor Yellow }
+} catch { $patches = @(); Write-Host "  none: $_" -ForegroundColor Yellow }
+$ErrorActionPreference = $keep
+
 if (-not $Publish) {
   Write-Host "`nDry run done: everything checks out. Nothing was tagged, pushed or uploaded. Add -Publish -Notes <file> to publish $Version." -ForegroundColor Yellow
   exit 0
@@ -343,6 +360,19 @@ $names = (gh release view $tag --repo $Repo --json assets --jq '.assets[].name')
 foreach ($f in $apks) { if ($names -notmatch [regex]::Escape((Split-Path $f -Leaf))) { Fail "the release lacks $(Split-Path $f -Leaf)" } }
 Ok $(if ($Beta) { "GitHub: $tag is a beta (pre-release), with $($apks.Count) APKs; promote it later with -Promote" } else { "GitHub: $tag is the latest release, with $($apks.Count) APKs" })
 Write-Host "`n$Version is published (branch $branch)." -ForegroundColor Green
+
+# 3DECKER-NX: the small updates after the APKs; one that does not go up is left out, never a stop: the release is out
+if ($patches.Count) {
+  Step 'Uploading the small updates'
+  $keep = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+  foreach ($f in $patches) {
+    try {
+      & gh release upload $tag $f --repo $Repo --clobber 2>&1 | ForEach-Object { Write-Host "$_" }
+      if ($LASTEXITCODE -eq 0) { Ok "uploaded $(Split-Path $f -Leaf)" } else { Write-Host "  not uploaded: $(Split-Path $f -Leaf). Again: gh release upload $tag `"$f`" --repo $Repo --clobber" -ForegroundColor Yellow }
+    } catch { Write-Host "  not uploaded: $(Split-Path $f -Leaf): $_" -ForegroundColor Yellow }
+  }
+  $ErrorActionPreference = $keep
+}
 
 # ---- 6. The public pages: last, so nothing here can stop a release that is out
 Step 'Download page and compatibility list'
