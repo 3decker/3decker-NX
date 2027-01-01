@@ -1,5 +1,6 @@
 """The launcher's stored list of games (Game.java) on the JVM, with GameStoreJvmTest (its header) and small stand-ins for Android's preferences and org.json: one entry that does not read no
-longer cuts the list, nor loses the ones after it at the next save, and its text is kept. Skipped without a JDK."""
+longer cuts the list, nor loses the ones after it at the next save, and its text is kept; the list in memory follows every write of another process. Skipped without a JDK."""
+import re
 import shutil
 import tempfile
 import unittest
@@ -85,6 +86,16 @@ class GameStore(unittest.TestCase):
             r = javarun.run(['java', '-cp', str(tmp / 'classes'), 'dev.nxnative.android.GameStoreJvmTest'], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertRegex(r.stdout, r'^ok \d+')
+
+
+class EveryProcess(unittest.TestCase):
+    def test_the_text_is_asked_of_the_file_each_time(self):
+        """The list in memory is right only while its text comes from preferences that look at the file again at every opening"""
+        game = (MAIN / 'Game.java').read_text(encoding='utf-8')
+        stored = re.search(r'private static Stored<Game> stored\(Context c\) \{\n(.*?)\n    \}', game, re.S)[1]
+        self.assertTrue(stored.strip().startswith('String text = prefs(c).getString("list", "[]");'), stored)
+        self.assertIn('private static SharedPreferences prefs(Context c) { return Prefs.open(c, "games"); }', game)
+        self.assertIn('return c.getSharedPreferences(name, Context.MODE_MULTI_PROCESS); }', (MAIN / 'Prefs.java').read_text(encoding='utf-8'))
 
 
 if __name__ == '__main__':

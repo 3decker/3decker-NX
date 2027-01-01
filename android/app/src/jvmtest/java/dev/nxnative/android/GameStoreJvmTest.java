@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * Game's stored list, run on the JVM by dm/tools/tests/test_android_game_store.py with small stand-ins for the preferences and org.json: an entry that does not read
- * takes none of the others with it and its text is kept.
+ * takes none of the others with it and its text is kept, and the list in memory always is what the preferences hold, whoever wrote them.
  */
 public final class GameStoreJvmTest {
     private static int checks;
@@ -64,6 +64,19 @@ public final class GameStoreJvmTest {
         eq(true, Game.remove(c, x -> x.name.equals("A")), "removed");
         eq("[A2, D]", names(Game.load(c)), "a replaced copy comes back past an unreadable one");
         eq(true, disk("unreadable").contains("/g/X"), "the unreadable place is kept");
+
+        // another process's writes are seen at once, and a text is read once
+        disk("list", "[" + a + "]");
+        eq("[A]", names(Game.load(c)), "another process's list");
+        int read = org.json.JSONArray.parsed;
+        for (int i = 0; i < 50; i++) Game.load(c);
+        eq(read, org.json.JSONArray.parsed, "50 reads of the same text");
+        disk("list", "[" + b + "," + a + "]");
+        eq("[B, A]", names(Game.load(c)), "another process's change");
+        disk("list", "[" + a + "]");
+        eq("[A]", names(Game.load(c)), "and its change back");
+        SharedPreferences.DISK.remove("list");
+        eq("[]", names(Game.load(c)), "no list yet");
 
         // what a caller does to its list stays its own
         disk("list", "[" + a + "," + b + "]");

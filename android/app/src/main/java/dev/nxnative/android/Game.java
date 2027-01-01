@@ -49,7 +49,7 @@ public final class Game implements GameList.View {
 
     private static SharedPreferences prefs(Context c) { return Prefs.open(c, "games"); }
 
-    // ---- 3DECKER-NX: what of the list cannot be read ----
+    // ---- 3DECKER-NX: the list in memory, and what of it cannot be read ----
 
     /** What a stored text holds: its entries, and the texts of those that do not read (the whole text when it is no list) */
     private static final class Stored<T> {
@@ -71,7 +71,17 @@ public final class Game implements GameList.View {
         return s;
     }
 
-    private static Stored<Game> stored(Context c) { return read(prefs(c).getString("list", "[]"), Game::fromJson); }
+    private static Stored<Game> last;   // under Game.class
+
+    /**
+     * The stored list, read from its text only when the text is another one than last time. The text itself is asked of the preferences every time: Prefs.open looks whether
+     * another process wrote the file, so a change of the game's or the Prepare process's shows here as it did when every call read the whole list. Under Game.class
+     */
+    private static Stored<Game> stored(Context c) {
+        String text = prefs(c).getString("list", "[]");
+        if (last == null || !last.text.equals(text)) last = read(text, Game::fromJson);
+        return last;
+    }
 
     /** What does not read goes from the list it was in to "unreadable" (a list of texts) in the same write: nothing of it is thrown away, and the list reads whole again */
     private static SharedPreferences.Editor keep(Context c, SharedPreferences.Editor e, List<String> bad) {
