@@ -297,11 +297,11 @@ nro: $(B)/t_nro
 run: $(B)/t_game_opts
 $(B)/t_game_opts: t_game_opts.c ../game_opts.h | $(B)
 	$(CLANG) -O1 -g -Wall -Wextra -o $@ t_game_opts.c
-# the shared host's header with every game's build-keyed rows (game.py generic-header)
-$(B)/generic/game_profile.h: FORCE | $(B)
-	mkdir -p $(@D) && $(PYTHON) ../../games/game.py generic-header ../../../android/host/generic $@
-$(B)/t_version_extras: t_version_extras.c ../loader.c ../hle.h ../dm.h $(B)/generic/game_profile.h | $(B)
-	$(CLANG) -O1 -g -Wall -Wno-unused-function -Wno-deprecated-declarations -I.. -I$(B)/generic -I../../../android/host/generic -o $@ t_version_extras.c ../../../android/host/generic/generic_profile.c
+# the shared host's header (game.py header) with every game's build-keyed rows compiled in (extras_header.py)
+$(B)/extras/game_profile.h: FORCE | $(B)
+	mkdir -p $(@D) && $(PYTHON) extras_header.py ../../../android/host/generic $@
+$(B)/t_version_extras: t_version_extras.c ../loader.c ../hle.h ../dm.h $(B)/extras/game_profile.h | $(B)
+	$(CLANG) -O1 -g -Wall -Wno-unused-function -Wno-deprecated-declarations -I.. -I$(B)/extras -I../../../android/host/generic -o $@ t_version_extras.c
 # the cheat engine (hle_cheats.c, compiled into the test with stubs for the loader, the heap and the keys)
 PN_CHEATS = ../../../../dm/peanuts/peanuts_cheats.h ../../../../dm/peanuts/peanuts_cheats.inc
 $(B)/t_cheats: t_cheats.c ../hle_cheats.c $(PN_CHEATS) ../dm.h ../dm_input.h $(GAME_H) | $(B)

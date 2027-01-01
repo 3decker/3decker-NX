@@ -3,6 +3,7 @@
 #include "../loader.c"
 #include <assert.h>
 struct dm_flags g_flag;
+struct generic_profile dm_generic; int dm_generic_render_cond;   // generic_profile.c's, which reads a pack
 uint64_t now_ns(void) { return 0; }
 void gate_register(uint64_t a, const char *k, int n, uint64_t o) { (void)a; (void)k; (void)n; (void)o; }
 void hlecount_seal(void) {}
