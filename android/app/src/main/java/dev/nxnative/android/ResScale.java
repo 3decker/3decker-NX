@@ -28,9 +28,32 @@ public final class ResScale {
             "010003F003A34000", "0100187003A36000",   // Pokemon: Let's Go, Pikachu! / Eevee!
             "0100DCA0064A6000",                       // Luigi's Mansion 3
             "010060700AC50000",                       // MARVEL ULTIMATE ALLIANCE 3 (#2990)
+            // every report at a factor other than 1x has 0 images scaled and no scale-up (read on 1-1-2027; on Mali, whose engine has no such rule, those with reports do scale)
+            "010044700DEB0000",  // Assassin's Creed IV: Black Flag (#1133 #1498 #2141 #2209 #6103)
+            "0100EAE003A5A000",  // Fire Emblem Warriors (#3132 #4129 #4130 #6707 #6708)
+            "01009040091E0000",  // Wolfenstein II (#3714 #3734 #4520 #6797: one scale-up, undone at once)
+            "01006FE013472000",  // Mario Party Superstars (#2692 #2995 #7127 #8055)
+            "0100F7B002340000",  // FIFA 18 (#5466 #6481)
+            "0100216014472000",  // FIFA 22 (#3432 #5370 #6332)
+            "0100544020572000",  // Atelier Yumia (#2950 #4418 #5571)
+            "0100ABF008968000",  // Pokemon Sword (#2347)
+            "01008DB008C2C000",  // Pokemon Shield (#2586 #4661)
+            "01004D300C5AE000",  // Kirby and the Forgotten Land (#905 #7333)
+            "0100A8E016236000",  // Kirby's Dream Buffet (#3743)
+            "01007E3006DDA000",  // Kirby Star Allies (#8191)
+            "01005EA01C0FC000",  // SONIC X SHADOW GENERATIONS (#8181)
+            "0100111004460000",  // SONIC FORCES (#3719)
+            "01004A4010FEA000",  // Bayonetta 3 (#6938 #7953)
+            "01003AE01AA76000",  // Fate/Samurai Remnant (#1272 #4280)
+            "01004A600EC0A000",  // Immortals Fenyx Rising (#1071 #1104)
+            "0100965017338000",  // Super Mario Party Jamboree (#3010)
+            "010036B0034E4000",  // Super Mario Party (#7379)
+            "0100A00019DE0000",  // Hades II (#1484)
             "01001C8016B4E000"));                     // EA SPORTS FIFA 23
     /** The Mali engine scales those targets always, but in these a compute shader writes them each frame and they stayed at the game's size (#2975, #3003) */
-    private static final java.util.Set<String> UNSCALED_MALI = new java.util.HashSet<>(java.util.Arrays.asList("01001C8016B4E000"));   // EA SPORTS FIFA 23
+    private static final java.util.Set<String> UNSCALED_MALI = new java.util.HashSet<>(java.util.Arrays.asList(
+            "0100F7B002340000",                       // FIFA 18: no pass scaled in nine reports, 8 to 10 images undone by a shader's write (#6039 #6703 #6706 #6907 #7143 #7462 #7479 #7692 #7790)
+            "01001C8016B4E000"));                     // EA SPORTS FIFA 23
     /**
      * Of those, the ones where every report says that no pass was scaled, on both engines (FIFA 23: #3444, #3456, #3462, #3470 with no scale-up at all on Adreno; #2975, #3003,
      * #3427, #3452 with each one undone on Mali). A factor is not offered there and none is sent, whatever Settings says, until Try the scale in this game is on
@@ -41,16 +64,18 @@ public final class ResScale {
     static final String TRY_NOTE = "A test. Scales pictures this game keeps at its own size. Turn it off if something looks wrong. From the next start.";
 
     static boolean unscaled(String id, String flavor) { return id != null && ("mali".equals(flavor) ? UNSCALED_MALI : UNSCALED).contains(id.toUpperCase(java.util.Locale.ROOT)); }
-    static boolean trying(Context c, String id) { return unscaled(id, BuildConfig.NX_FLAVOR) && Prefs.of(c).getBoolean(Prefs.gameKey(KEY_TRY, id), false); }
+    static boolean trying(Context c, String id) { return id != null && Prefs.of(c).getBoolean(Prefs.gameKey(KEY_TRY, id), false); }
+    /** A factor changes nothing in this game now: a step of it (Heat guard, AutoTune, Heat mode) would do nothing, and the player would be told that it did */
+    static boolean idle(Context c, String id) { return unscaled(id, BuildConfig.NX_FLAVOR) && !trying(c, id); }
     /** The game runs at its own size and the setting has no choices */
     public static boolean fixed(Context c, String id) { return id != null && FIXED.contains(id.toUpperCase(java.util.Locale.ROOT)) && !trying(c, id); }
     /** What the game's row and the panel say about it: null for a game the scale works in */
-    static String own(Context c, String id, String works) { return !unscaled(id, BuildConfig.NX_FLAVOR) ? works : trying(c, id) ? TRYING_NOTE : UNSCALED_NOTE; }
+    static String own(Context c, String id, String works) { return trying(c, id) ? TRYING_NOTE : unscaled(id, BuildConfig.NX_FLAVOR) ? UNSCALED_NOTE : works; }
 
-    /** The switch under the game's row, null for a game that does not need it */
+    /** The switch under the game's row: in the games named above, and in any other once it has a factor (one the list does not know yet, or where only some pictures scale); else null */
     static Ui.Setting tryRow(MainActivity a, Game g, Runnable done) {
         String id = g.titleId;
-        if (!unscaled(id, BuildConfig.NX_FLAVOR)) return null;
+        if (!trying(a, id) && !unscaled(id, BuildConfig.NX_FLAVOR) && (quarters(a, id) == ONE || Pack.guestVulkan(id))) return null;
         return new Ui.Setting(a, "🧪", "Try the scale in this game", null).toggle(a, trying(a, id), (b, on) -> {
             if (on) Prefs.of(a).edit().putBoolean(Prefs.gameKey(KEY_TRY, id), true).commit(); else Prefs.of(a).edit().remove(Prefs.gameKey(KEY_TRY, id)).commit();
             done.run();
@@ -120,14 +145,14 @@ public final class ResScale {
 
     /** 3DECKER-NX: the factor this run of the game started with (env, in the game's own process), in quarters; 0 before a start */
     private static int runStart;
-    /** This run's game has no scale (fixed): Heat guard and AutoTune take no step of it, and do not tell the player that they did */
+    /** This run's game has no scale (idle): Heat guard and AutoTune take no step of it, and do not tell the player that they did */
     private static boolean runFixed;
 
     /** The host's line: none at 1x */
     static void env(Context c, String id, List<String> env) {
         int q = quarters(c, id);
         runStart = q;
-        runFixed = fixed(c, id);
+        runFixed = idle(c, id);
         ThermalGuard.newRun();   // 3DECKER-NX: Heat guard starts each run with nothing held
         if (q != ONE) env.add("DM_RES_SCALE=" + VALUE[index(q)]);
         if (trying(c, id)) env.add("DM_RES_SCALE_IMAGE=1");   // 3DECKER-NX: at 1x too: the scale can be changed while the game runs
