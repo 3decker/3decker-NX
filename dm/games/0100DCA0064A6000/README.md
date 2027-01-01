@@ -13,15 +13,34 @@ Update 1.4.0 (v327680) over the base game, SDK 7.3.2 (NVN 53). Next Level Games'
 | `pad_layout full` | `game.tsv` | Luigi moves with the left stick and aims with the right; the D-pad calls up the Virtual Boo: the iPhone pad starts in the 3D layout, which has both |
 | Node area cut and 2 MB alignment of large regions (SDK 20's) | `dm/tools/sdk_patches.py` SDK-wide rules, `sdk` build `fcf93a41…` | DRAGON QUEST XI S's build, cut by the SDK-wide rules; this game has no virtual address memory |
 
-[`patches.py`](patches.py) holds one fix: [the crash in the Ghost Gallery](#the-crash-in-the-ghost-gallery).
+[`patches.py`](patches.py) holds two fixes: [the crash in the Ghost Gallery](#the-crash-in-the-ghost-gallery) and [the crash in the job ring](#the-crash-in-the-job-ring).
 
 ## The crash in the Ghost Gallery
 
 **Not run on a phone here.** Report #4636 closes at `main+0x4723a0`. `RenderManager::RenderFrame` (`main+0x464920`) draws the glows of the ghosts from the bones of their models. It reads each skeleton through the engine's handle table without checking the handle, so a ghost unloaded while its glow is still listed gives it a freed slot; and a bone that is not there is read at index −1. The stub checks the handle, its generation, the pointer and the bone count, and leaves that one glow out when any fails.
 
-From nxnative 089c1e5b (seedds and Eduard Rotaru, MIT), which read both functions in this same 1.4.0 main. The rewriter places it only where both functions match by fingerprint and agree on the table (`dm/tools/tests/test_luigis_mansion_3.py`); the log of the preparation says `matched the function at 0x464920`, or a `[RED] stub` line and no change. Only the code is written again; the shaders are kept.
+From nxnative 089c1e5b (seedds and Eduard Rotaru, MIT), which read both functions in this same 1.4.0 main. The rewriter places it only where both functions match by fingerprint and agree on the table (`dm/tools/tests/test_luigis_mansion_3.py`); the log of the preparation says `matched the function at 0x464920`, or a `[RED] stub` line and no change of it. Only the code is written again; the shaders are kept.
 
-Not this crash: #409, #7128 and #7725 (two Adreno 710 phones and a Samsung Xclipse) close in a worker of the game's job ring (`main+0x7a9490`, `+0x7a948c`). In each log the worker had just taken an entry that the ring counts as written (ring at `x20`: 8000 slots, then the positions of reading, of reserving and of writing at +0x38, +0x40 and +0x48, each with its lap in the upper half), and the job's address lies about 22 to 42 MB past this frame's jobs, in memory that holds other data by then: most likely what the slot held a lap before, read before the new address was seen. From the logs only: the code of the ring is not read yet, so which load or store lacks its order is not known. Exclusive loads and stores already get theirs (`exclusive_order_sites`), and two of the three reports have that. Why a ghost is unloaded while its glow is still listed is not known either.
+The crash of #409, #7128 and #7725 is another one: [the job ring](#the-crash-in-the-job-ring). Why a ghost is unloaded while its glow is still listed is not known.
+
+## The crash in the job ring
+
+**Read in the code of 1.4.0 and fitted to three logs; not seen to stop the crash on a phone.** #409, #7128 (two Adreno 710 phones) and #7725 (a Samsung Xclipse) close in a worker of the game's job ring, at `main+0x7a948c` or the load after it, running a job whose memory holds other data by then.
+
+The ring has 8000 slots, then the positions of reading (+0x38), writing (+0x40) and reserving (+0x48), each with its lap in the upper half. A batch has its own object, with a count at +8 and the limit its workers may take jobs up to at +0x10.
+
+| Side | Code | Order |
+|---|---|---|
+| Puts a batch in (`main+0x7a9730`; `main+0x7a9880` ends the same way) | the jobs' addresses are copied into the slots; `+0x7a982c stlr x20, [x8]`, the write position; `SignalLightEvent` on the ring's events (`+0x7a9840`); then, called at `+0x7a9874`, `main+0x7a9f60`: `+0x7a9f6c str x8, [x0, #0x10]`, the limit | a plain store may be seen before an earlier store-release: the limit before the jobs |
+| A worker that waits at the batch (`main+0x7a91e0`) | `+0x7a9344` asks `main+0x7aa1b0`, which reads the count (`ldar`) and then the limit, `+0x7aa1d4 ldr x0, [x8, #0x10]`; then `+0x7a93f0 ldar x23, [x22]`, the read position, compared with the limit only; `+0x7a9418 ldr x21, [x8, w23, uxtw #3]`, the job | on this path the write position is never read, and a later load may be done before the plain one: the job before the limit |
+
+So the worker can take what the slot held a lap before. The ring's other paths read the write position with `ldar` and are in order. The signal between the two stores does not help: a worker that already waits at the batch reads the limit without waiting for it.
+
+The limit has a second store, `+0x7a9e2c str x8, [x19, #0x10]`, done as a batch is set up, before its own jobs go in. It stays plain: it stores the write position that `+0x7a9e24 ldar` has just read, or the mark of a batch that is over, so every job it counts was in the ring before, and with the worker's new `ldar` that is in order.
+
+All three logs are on that path: `lr` is `main+0x7a9348` (the return of that question), `x19` is 5, and `x8` still holds the limit's low half, shifted by 3. In #7725 the limit was place 0x420 and the worker held 0x400, the first of 32; in #7128, 0x9dd and 0x9db. (`x8` of #409 was overwritten by the next load.)
+
+`lm3_job_ring` stores the limit with `stlr` and reads it with `ldar`, and changes nothing else. It is placed only where the two functions, the worker's and the one that puts a batch in match by fingerprint; the log of the preparation then says `stub 'job ring': a batch's limit is stored at 0x7a9f6c and read at 0x7aa1d4`, and the pack's `main.cuts.tsv` has two `job ring` rows; else `[RED] stub 'job ring' left out` and the code stays as it is. The Ghost Gallery's fix is placed or left out by itself. Only the code is written again; the shaders are kept. While that step runs, once and for a few minutes, the game cannot be started (`PackCheck.blocking`).
 
 ## Frame rate
 
