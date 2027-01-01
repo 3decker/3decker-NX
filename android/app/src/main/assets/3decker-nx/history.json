@@ -5310,6 +5310,23 @@
    ]
   },
   {
+   "id": "2.1.3-ps1-memoria-fuera-de-rango",
+   "version": "2.1.3",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Cambio en PlayStation para que un disco dañado o modificado no pueda leer ni escribir fuera de la memoria del juego. No lo hemos probado en un teléfono.",
+    "pt": "Mudança no PlayStation para que um disco danificado ou modificado não possa ler nem escrever fora da memória do jogo. Ainda não testamos em um celular.",
+    "en": "Change on PlayStation so that a damaged or modified disc cannot read or write outside the game's memory. Not tested on a phone yet."
+   },
+   "area": "consolas"
+  },
+  {
    "id": "2.1.3-preparar-descomprime-optimizado",
    "version": "2.1.3",
    "date": "-",

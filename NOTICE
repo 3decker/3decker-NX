@@ -360,6 +360,8 @@ built as a library with the changes in android/wiiulib/cemu-0.5-3decker.patch
 and cemu-0.5-fixes.patch: Cemu's own later feb7c7b07 and 5a0430b75 (Exzap) and d1ca2e987 (Crementif), MPL-2.0, from https://github.com/cemu-project/Cemu
 LibretroDroid's file close fix (android/gbalib/patches/libretrodroid-vfs-close.patch): 7e3f6a728 of https://github.com/Swordfish90/LibretroDroid
 by Filippo Scognamiglio, GPL-3.0
+PlayStation: a part of SwanStation's own later acbc7159b9 (android/ps1lib/patches/swanstation-fixes.patch), by the libretro team, GPL-3.0,
+from https://github.com/libretro/swanstation
 Nintendo 3DS: Azahar 2127.1.1 (https://github.com/azahar-emu/azahar), GPL-3.0, by the Azahar and Citra projects,
 built as a library with the changes in android/3dslib/azahar-2127.1.1-3decker.patch
 and azahar-2127.1.1-wake.patch: five commits of https://github.com/Oslosziz/azahar (branch stable-wakefix, GPL-3.0) by Oslosziz,

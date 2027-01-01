@@ -1,0 +1,129 @@
+"""The fixes brought one by one from the later history of the consoles' cores (android/*lib/patches/<core>-fixes.patch) hold the intended lines, and each build script applies
+them. NX_CORES_SRC (a folder with the pinned swanstation, flycast, ppsspp and melonds-src checkouts, our own patch applied and the fixes not) makes it a dry run of git
+apply too, and runs the fixed functions that stand by themselves."""
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+ANDROID = Path(__file__).resolve().parents[3] / 'android'
+SRC = os.environ.get('NX_CORES_SRC')
+CXX = shutil.which('g++') or shutil.which('clang++')
+
+
+def read(p):
+    return Path(p).read_bytes().decode('utf-8').replace('\r\n', '\n')
+
+
+def files(patch):
+    """name -> the patch's text for that file"""
+    return {part.split('\n', 1)[0].split(' b/')[-1]: part for part in re.split(r'^diff --git ', read(ANDROID / patch), flags=re.M)[1:]}
+
+
+def lines(text, sign):
+    return [l[1:].strip() for l in text.split('\n') if l.startswith(sign) and not l.startswith(sign * 3) and l[1:].strip()]
+
+
+class Core:
+    """The checks every core's fixes share"""
+    lib = script = patch = src = ''
+
+    def test_the_build_applies_it_last(self):
+        s, name = read(ANDROID / self.lib / self.script), self.patch.split('/')[-1]
+        self.assertIn(f"$fixes = Join-Path $here 'patches\\{name}'", s)
+        self.assertIn('(Get-FileHash $fixes -Algorithm SHA256).Hash', s)   # an older checkout is patched again
+        applied = [l.split()[-1] for l in s.split('\n') if re.match(r'\s+git -C \$\w+ apply ', l)]
+        self.assertEqual(applied[-1], '$fixes')
+        self.assertIn(name, read(ANDROID / self.lib / 'README.md'))
+        self.assertIn(name, read(ANDROID / 'NOTICE.md'))
+
+    def test_applies_on_the_pinned_source(self):
+        if not SRC:
+            self.skipTest('NX_CORES_SRC not set')
+        r = subprocess.run(['git', '-C', str(Path(SRC) / self.src), 'apply', '--check', '--ignore-whitespace', str(ANDROID / self.patch)], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+    def function(self, name, head, fixed):
+        """A function of the pinned source, as it is or with the fixes, from the line that starts it to its closing brace"""
+        if not SRC or not CXX:
+            self.skipTest('NX_CORES_SRC not set' if not SRC else 'no C++ compiler')
+        with tempfile.TemporaryDirectory(prefix='corefix_') as t:
+            at = Path(t) / name
+            at.parent.mkdir(parents=True)
+            at.write_bytes(read(Path(SRC) / self.src / name).encode('utf-8'))
+            if fixed:
+                r = subprocess.run(['git', 'apply', '--whitespace=nowarn', '--include=' + name, str(ANDROID / self.patch)], cwd=t, capture_output=True, text=True,
+                                   env=dict(os.environ, GIT_CEILING_DIRECTORIES=str(Path(t).parent)))
+                self.assertEqual(r.returncode, 0, r.stderr)
+            s = read(at)
+        return s[s.index(head):].split('\n}\n', 1)[0] + '\n}\n'
+
+    def run_cpp(self, code):
+        with tempfile.TemporaryDirectory(prefix='corefix_') as t:
+            (Path(t) / 't.cpp').write_text(code, encoding='utf-8')
+            exe = Path(t) / 't.exe'
+            r = subprocess.run([CXX, '-std=c++17', '-O1', '-w', '-o', str(exe), str(Path(t) / 't.cpp')], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            return subprocess.run([str(exe)], capture_output=True, text=True, timeout=60).stdout.split()
+
+
+class SwanStation(Core, unittest.TestCase):
+    lib, script, patch, src = 'ps1lib', 'build_ps1.ps1', 'ps1lib/patches/swanstation-fixes.patch', 'swanstation'
+
+    def test_only_the_bounds_check(self):
+        f = files(self.patch)
+        self.assertEqual(list(f), ['src/core/bus.cpp'])
+        part = f['src/core/bus.cpp']
+        self.assertEqual(lines(part, '-'), [])
+        self.assertEqual(lines(part, '+'), ['// The registers end before the range does.', 'if (offset >= sizeof(m_MEMCTRL.regs))',
+                                            'return DoInvalidAccess(type, size, MEMCTRL_BASE | offset, value);'])
+        self.assertIn('DoMemoryControlAccess(uint32_t offset, uint32_t& value)\n {\n+', part)
+
+    def test_what_follows_the_registers_is_safe(self):
+        """Each offset of the range read and written in the function itself, with a guard after the nine registers"""
+        def run(fixed):
+            body = self.function('src/core/bus.cpp', 'ALWAYS_INLINE static TickCount DoMemoryControlAccess(', fixed)
+            return self.run_cpp(HARNESS_PS1.replace('@BODY@', body))
+        self.assertEqual(run(True), ['guard', '7', 'reads', '0', 'registers', '9'])
+        self.assertEqual(run(False), ['guard', '0', 'reads', '7', 'registers', '9'])
+
+
+HARNESS_PS1 = r"""
+#include <cstdint>
+#include <cstdio>
+#define ALWAYS_INLINE inline
+typedef int TickCount;
+enum class MemoryAccessType { Read, Write };
+enum class MemoryAccessSize { Byte, HalfWord, Word };
+#define FIXUP_WORD_OFFSET(size, offset) ((size == MemoryAccessSize::Word) ? (offset) : ((offset) & ~3u))
+#define FIXUP_WORD_READ_VALUE(size, offset, value) ((size == MemoryAccessSize::Word) ? (value) : ((value) >> (((offset)&3u) * 8)))
+#define FIXUP_WORD_WRITE_VALUE(size, offset, value) ((size == MemoryAccessSize::Word) ? (value) : ((value) << (((offset)&3u) * 8)))
+struct COMDELAY { static constexpr uint32_t WRITE_MASK = ~0u; };
+struct MEMDELAY { static constexpr uint32_t WRITE_MASK = ~0u; };
+enum : uint32_t { MEMCTRL_BASE = 0x1F801000 };
+/* the registers and the seven words the rest of the range reaches, in one allocation */
+static volatile uint32_t memory[16];
+struct Regs { struct Nine { volatile uint32_t& operator[](uint32_t i) const { return memory[i]; } uint32_t size[9]; } regs; } m_MEMCTRL;
+static void RecalculateMemoryTimings() {}
+static TickCount DoInvalidAccess(MemoryAccessType t, MemoryAccessSize, uint32_t, uint32_t& v)
+{ if (t == MemoryAccessType::Read) v = 0xFFFFFFFFu; return t == MemoryAccessType::Read ? 1 : 0; }
+template<MemoryAccessType type, MemoryAccessSize size>
+@BODY@
+int main()
+{
+  for (int i = 0; i < 16; i++) memory[i] = 0xA5A50000u + i;
+  int reads = 0, guard = 0, regs = 0;
+  for (uint32_t o = 0x24; o < 0x40; o += 4) { uint32_t v = 0; DoMemoryControlAccess<MemoryAccessType::Read, MemoryAccessSize::Word>(o, v); reads += v != 0xFFFFFFFFu; }
+  for (uint32_t o = 0; o < 0x40; o += 4) { uint32_t v = 0x1234; DoMemoryControlAccess<MemoryAccessType::Write, MemoryAccessSize::Word>(o, v); }
+  for (int i = 0; i < 9; i++) regs += memory[i] == 0x1234u;
+  for (int i = 9; i < 16; i++) guard += memory[i] == 0xA5A50000u + i;
+  printf("guard %d reads %d registers %d", guard, reads, regs);
+}
+"""
+
+
+if __name__ == '__main__':
+    unittest.main()

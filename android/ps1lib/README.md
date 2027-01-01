@@ -23,11 +23,21 @@ Today's DuckStation is under CC BY-NC-ND and cannot be used; none of its later f
 powershell -File android/ps1lib/build_ps1.ps1 -Src <a folder outside the repository> -Jobs 4
 ```
 
-It fetches the commits above, applies `patches/swanstation-3decker.patch`, builds the arm64-v8a library with the core's own CMake files, NDK 28.2.13676358 and CMake 3.31.6
+It fetches the commits above, applies `patches/swanstation-3decker.patch` and `patches/swanstation-fixes.patch` ([Later fixes](#later-fixes)), builds the arm64-v8a library with the core's own CMake files, NDK 28.2.13676358 and CMake 3.31.6
 (16 KB pages, C++ library inside) and packs the AAR, which is kept out of git. Nothing prebuilt is downloaded.
 
 The patch: LibretroDroid's word for OpenGL ES 3 is understood; the disc functions stay valid after the call that hands them over (LibretroDroid keeps the pointer); a disc
 that cannot be read is an error in place of the BIOS's own screen; the library's name starts with `lib`; one missing `#include`.
+
+## Later fixes
+
+`patches/swanstation-fixes.patch` holds one fix SwanStation made after the pinned commit (GPL-3.0):
+
+- A part of `acbc7159b9` (LibretroAdmin, the libretro team): the memory control registers end at 1F801024h and their range at 1F801040h. The rest of the range read, and wrote over, what the
+  core keeps after them, at an address the game chooses; it is now like other empty space. Only this check is brought: the commit's other changes (bus errors on code, page flags, the debug
+  port's text) and the 107 commits between are not.
+
+The AAR has it only once it is built again.
 
 ## What to know
 

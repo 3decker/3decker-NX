@@ -230,7 +230,8 @@ Nintendo: [Supafaust](https://github.com/libretro/supafaust), Mednafen's snes_fa
 two libretro cores, on the same LibretroDroid and RadialGamePad. Genesis, Master System, Game Gear, Sega CD and 32X: [BlastEm](https://github.com/libretro/blastem) by Michael Pavone and the
 libretro team, GPL-3.0-or-later (`assets/licenses/blastem-GPL-3.0.txt`), with `android/segalib/patches/blastem-3decker.patch` and without its on-screen font. PlayStation:
 [SwanStation](https://github.com/libretro/swanstation) by the libretro team, a fork of Connor McLaughlin's DuckStation as it was under the GPL, GPL-3.0
-(`assets/licenses/swanstation-GPL-3.0.txt`), with `android/ps1lib/patches/swanstation-3decker.patch`; it carries [OpenBIOS](https://github.com/grumpycoders/pcsx-redux) by the PCSX-Redux authors (MIT,
+(`assets/licenses/swanstation-GPL-3.0.txt`), with `android/ps1lib/patches/swanstation-3decker.patch` and
+`android/ps1lib/patches/swanstation-fixes.patch` (a part of SwanStation's own later acbc7159b9, by the libretro team, GPL-3.0); it carries [OpenBIOS](https://github.com/grumpycoders/pcsx-redux) by the PCSX-Redux authors (MIT,
 `assets/licenses/openbios-MIT.txt`), a start-up program written anew. The libraries inside both (libchdr, dr_flac, zlib, LZMA SDK, Zstandard, xxHash, miniz, VIXL, glad, stb, libretro-common, the
 Vulkan headers) and their notices are in `assets/licenses/sega-ps1-libraries.txt`. Neither carries a console's own BIOS. The complete source of both is their pinned commit with the patch
 here; each README says how to build it.
