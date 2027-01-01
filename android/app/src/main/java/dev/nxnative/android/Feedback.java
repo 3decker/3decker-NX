@@ -79,7 +79,7 @@ final class Feedback {
      *  waits (KIND_WAITS: what the game's threads wait for once no picture comes, hle_thread.c stopped_main, and svc_thread_dump's stack of a thread in no wait; a write that faulted for ever, nvn_dirty.c);
      *  hid (KIND_HID: the names of the controller calls the host does not take over, hid_service.h; that a game asked for one it does not serve goes as before);
      *  sticks (KIND_STICKS: how often a controller's sticks report and what they cost, stick_rate.h);
-     *  build (KIND_BUILD: how many shaders Prepare refused, ShaderCounts of the Switch 2 side; which module of a dump no build row names; a resource whose code was not read) */
+     *  build (KIND_BUILD: how many shaders Prepare refused, ShaderCounts of the Switch 2 side; which module of a dump no build row names; a resource whose code was not read; what a game's capture start gave) */
     static String logKinds = "hang driver save memory other";   // not final: the tests take words out
     private static final Pattern KIND_SAVE = Pattern.compile("\\[RED\\] save commit: |user's save has |\\bthe save (?:is still in use |.* is in use \\(a backup|was free after )|\\bfs rename to a read-only");
     private static final Pattern KIND_IMAGE = Pattern.compile("\\[vk\\] guest copy kind \\d+: |\\[RED\\] \\[gl\\] beside NVN: ");
@@ -89,7 +89,7 @@ final class Feedback {
     private static final Pattern KIND_WAITS = Pattern.compile("\\] (?:stopped picture|write that never ended): ");
     private static final Pattern KIND_HID = Pattern.compile("\\] (?:hid service: |sf: hid )");
     private static final Pattern KIND_STICKS = Pattern.compile("\\] input: sticks\\b");
-    private static final Pattern KIND_BUILD = Pattern.compile("shaders refused in Prepare: \\d+ of |note: \\S+ build \\S+ was not compared: |: a CompiledBytecode resource without a ");   // in the log of a game and in the step's (stepEnd)
+    private static final Pattern KIND_BUILD = Pattern.compile("shaders refused in Prepare: \\d+ of |note: \\S+ build \\S+ was not compared: |: a CompiledBytecode resource without a |capture start: ");   // in the log of a game and in the step's (stepEnd)
     private static final Pattern KIND_MEMORY = Pattern.compile("no memory pool given |read through a copy|in one piece of memory: |lies across parts of |\\] copy over a new texture: |\\] texture pool slots: ");
 
     private static final Pattern UNCHANGED = Pattern.compile("; copied again unchanged \\d+ % of \\d+ MB looked at \\([^()]*\\)");   // vk_android_mali vka_mem.c vka_mali_up_share

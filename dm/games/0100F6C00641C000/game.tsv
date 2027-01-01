@@ -35,8 +35,8 @@ sys_resource	0x0
 # /glslc_capture/: the 7 shaders the game compiles at its start, saved by Build (README.md)
 shader_groups	/File/=file /Linkdata/=linkdata /glslc_capture/=runtime
 shader_note	A.O.T. 2: Final Battle shaders (provisional profile)
-# 3DECKER-NX: the 7 shaders of the game's start are in packs of 2.1.3 on (README.md): packs of an older app are offered the update
-remake_before	2.1.3
+# 3DECKER-NX: the 7 shaders of the game's start are in packs of 2.1.3 on, all the programs of its start in those of 2.1.6 on (README.md): packs of an older app are offered the update
+remake_before	2.1.6
 # 3DECKER-NX: the phone saves more programs of the game's start (25 in report 7661) than those 7 rows: all of them go into the library (README.md)
 glslc_keep_all	1
 mem_used	0x4800000

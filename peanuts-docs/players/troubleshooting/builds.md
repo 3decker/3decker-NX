@@ -163,6 +163,8 @@ Close any game that runs, stay in the app, and tap **Retry**.
 
 A ready game's message can end "… of the shaders it makes while it runs were not made in the build, so some effects may not show." The game is built and plays.
 
+When it says "Its start was cut short, so some of its shaders may be missing", the game closed or was closed while the shaders were collected. Tap **Prepare again** and leave the game alone until it closes by itself.
+
 ## "Building … needs its build kit"
 
 A game's build kit holds its shader list and fixes. The app downloads it from its releases on GitHub to build the game, and keeps it. When it cannot, nothing is started.

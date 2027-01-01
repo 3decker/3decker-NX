@@ -228,13 +228,13 @@ public final class FeedbackJvmTest {
             String tOff = Feedback.logExcerpt(log); Feedback.logKinds = allKinds + " sticks"; String tOn = Feedback.logExcerpt(log); Feedback.logKinds = allKinds; log.delete();
             System.out.println("logsticks\t" + !allKinds.contains("sticks") + " " + !tOff.contains("input: sticks") + " " + tOff.contains("player 1 is a controller") + " " + tOn.contains("input: sticks: 250"));
             // 3DECKER-NX: what Prepare counted or did not compare: on the phone only, in a game's log and in the log of the step that stopped
-            String bdl = "shaders refused in Prepare: 12 of 30000; compute 3 of 400\nnote: subsdk0 build 0123456789abcdef was not compared: the profile names no build of it\n[RED] a.bfsha: a CompiledBytecode resource without a VNVN or 2NVN record; left out\n";
+            String bdl = "shaders refused in Prepare: 12 of 30000; compute 3 of 400\nnote: subsdk0 build 0123456789abcdef was not compared: the profile names no build of it\n[RED] a.bfsha: a CompiledBytecode resource without a VNVN or 2NVN record; left out\n2027-01-01 16:38:58.456 capture start: 1 of the list missing, 25 programs saved, the last start cut: the game is started\n";
             java.io.File bdir = new java.io.File(java.nio.file.Files.createTempDirectory("build-kind").toFile(), "logs"), bds = new java.io.File(bdir, "shaders.log"); bdir.mkdirs();
             java.nio.file.Files.write(bds.toPath(), (bdl + "error: no space left\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
             java.nio.file.Files.write(log.toPath(), ("[nxlaunch] build 3decker-nx-2.1.5\n[nxlaunch] " + bdl + "[dm] the host exits\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
             String bOff = Feedback.logExcerpt(bds) + Feedback.logExcerpt(log); Feedback.logKinds = allKinds + " build"; String bOn = Feedback.logExcerpt(bds), bOn2 = Feedback.logExcerpt(log); Feedback.logKinds = allKinds;
             log.delete(); bds.delete(); bdir.delete(); bdir.getParentFile().delete();
-            System.out.println("logbuild\t" + !allKinds.contains("build") + " " + !java.util.regex.Pattern.compile("refused in|not compared|CompiledBytecode").matcher(bOff).find() + " " + (bOff.contains("no space left") && bOff.contains("the host exits"))
+            System.out.println("logbuild\t" + !allKinds.contains("build") + " " + !java.util.regex.Pattern.compile("refused in|not compared|CompiledBytecode|capture start: ").matcher(bOff).find() + " " + (bOff.contains("no space left") && bOff.contains("the host exits"))
                     + " " + bOn.contains("refused in Prepare: 12 of 30000") + " " + bOn2.contains("refused in Prepare: 12 of 30000"));
             // 3DECKER-NX: which copies a game makes and which OpenGL shader is refused: on the phone unless logKinds has "image"; with it, from the middle of the log too, all inside LOG_NEW
             StringBuilder pic = new StringBuilder("[nxlaunch] build 3decker-nx-2.0.5\n");
