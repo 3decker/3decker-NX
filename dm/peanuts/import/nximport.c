@@ -410,17 +410,19 @@ static int write_all(int fd, const void *p, size_t n, uint64_t off) {
 
 // 3DECKER-NX: the .nup cut at `at`, where what is not kept begins. Some phones' storage refuses to cut a file it writes without a complaint (report 7829: "Operation not permitted", after
 // the whole game was in). Nothing needs the cut: the next write goes over those bytes, and what is left behind the last one stays inside the file, which then ends later (write_nup).
-// Gives where the file ends
+// Only a refusal is passed over; any other error stops the import (EINVAL too: no storage was seen to answer a cut with it). Gives where the file ends, 0: failed
 #ifdef NX_TEST_HOOKS
-static int t_cut_refused;
-void nx_test_cut_refused(int on) { t_cut_refused = on; }
-#define CUT(fd, at) (t_cut_refused ? (errno = EPERM, -1) : ftruncate(fd, at))
+static int t_cut_errno, t_cut_times;   // the next `times` cuts fail with this errno (times < 0: all)
+void nx_test_cut_refused(int err, int times) { t_cut_errno = err; t_cut_times = err ? times : 0; }
+#define CUT(fd, at) (t_cut_times && (t_cut_times < 0 || t_cut_times--) ? (errno = t_cut_errno, -1) : ftruncate(fd, at))
 #else
 #define CUT(fd, at) ftruncate(fd, at)
 #endif
 static uint64_t cut_at(int fd, uint64_t at) {
-    struct stat st; if (!CUT(fd, (off_t)at)) return at;
-    int e = errno; if (fstat(fd, &st) || (uint64_t)st.st_size < at) { nx_err("truncate failed: %s", strerror(e)); return 0; }
+    struct stat st; int r, e; do r = CUT(fd, (off_t)at); while (r && errno == EINTR);
+    if (!r) return at;
+    e = errno; int refused = e == EPERM || e == EACCES || e == ENOTSUP || e == EOPNOTSUPP || e == ENOSYS;
+    if (!refused || fstat(fd, &st) || (uint64_t)st.st_size < at) { nx_err("truncate failed: %s", strerror(e)); return 0; }
     return (uint64_t)st.st_size;
 }
 
