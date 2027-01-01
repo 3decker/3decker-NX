@@ -105,7 +105,11 @@ final class UpdateSaves {
      * Adds a save folder that stands on its own (picked by the player, whatever its name), with the ones beside it that are of the same game (each user's, the device save) and, under a
      * journal, what that says. False when the folder they are in is there and cannot be listed: some of them may be missing (one that is not there: SaveStore.unreachable)
      */
-    static boolean add(List<Source> l, String prefix, File save) {
+    static boolean add(List<Source> l, String prefix, File save) { return add(l, prefix, save, false); }
+
+    /** expected: the player picked this folder or the game's save was in it, so it is also false when nothing of it is there (renamed or deleted, the folder it was in still there) */
+    static boolean add(List<Source> l, String prefix, File save, boolean expected) {
+        int before = l.size();
         File up = save.getAbsoluteFile().getParentFile();
         File[] around = up == null ? null : up.listFiles();
         if (around == null) { l.add(new Source(prefix + save.getName() + "/", save)); return up == null || !up.isDirectory(); }
@@ -116,7 +120,7 @@ final class UpdateSaves {
             if (!m.matches() || (m.group(2) == null ? !f.isDirectory() : !journal(new File(f.getParentFile(), m.group(1)).getPath()))) continue;
             l.add(new Source(prefix + f.getName() + (f.isDirectory() ? "/" : ""), f));
         }
-        return true;
+        return !expected || l.size() > before;
     }
 
     /** Bytes and files of the sources (symbolic links not followed); [0] bytes, [1] files, [2] folders that cannot be listed */
