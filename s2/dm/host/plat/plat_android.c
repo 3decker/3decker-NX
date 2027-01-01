@@ -690,10 +690,10 @@ static int swap_marker(const char *m, const char *a) {
     int fd = open(m, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0600); if (fd < 0) return -1;
     size_t n = strlen(a); int r = write(fd, a, n) == (ssize_t)n ? fsync(fd) : -1; int e = errno; close(fd); errno = e; return r;
 }
-// The folder holding b synced: a marker's unlink is on the storage before the stage it guards runs. -1: the storage failed (one without fsync for a folder is taken as it is)
+// The folder holding b synced: a marker's unlink is on the storage before the stage it guards runs. -1: the storage failed (one without fsync for a folder, or a folder the app may not open, is taken as it is)
 static int swap_dir_sync(const char *b) {
     char d[4200]; snprintf(d, sizeof d, "%s", b); char *s = strrchr(d, '/'); if (s) { if (s == d) s[1] = 0; else *s = 0; } else strcpy(d, ".");
-    int fd = open(d, O_RDONLY | O_DIRECTORY | O_CLOEXEC); if (fd < 0) return 0;
+    int fd = open(d, O_RDONLY | O_DIRECTORY | O_CLOEXEC); if (fd < 0) return errno == EACCES || errno == EPERM ? 0 : -1;
     int r = fsync(fd), e = errno; close(fd); errno = e; return r && e != EINVAL && e != EROFS && e != ENOSYS && e != ENOTSUP ? -1 : 0;
 }
 // b's marker m and its name are on the storage before b changes. -1: no marker is left and b is as it was (half written, on a full disk, it would name no folder and block every later commit)
@@ -721,10 +721,10 @@ static int swap_apply(const char *a, const char *b, int stage1) {
     if (stage1) {
         if (swap_stage1(a, b)) return -1;
         if (swap_marker(m2, a)) return -1;
-        swap_dir_sync(b);   // .pend2's name on the storage before .pend1 goes
+        if (swap_dir_sync(b)) return -1;   // .pend2's name on the storage before .pend1 goes: with both there the next recovery goes on from stage 2
         if (unlink(m1)) return -1;
     } else if (unlink(m1) && errno != ENOENT) return -1;   // recovery from .pend2: a .pend1 beside it (a stop between writing .pend2 and unlinking .pend1) goes first
-    swap_dir_sync(b);
+    if (swap_dir_sync(b)) return -1;
     if (swap_stage2(a, b, 1)) return -1;
     nftw(b, swap_sync_dirs_cb, 16, FTW_DEPTH | FTW_PHYS);   // the renames on the storage before the marker that would do them again goes (the files were synced in a)
     unlink(m2); swap_dir_sync(b); return 0;

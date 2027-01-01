@@ -391,6 +391,17 @@ static void own_leftover(void) {   // a folder in the way of a transaction that 
 }
 #ifdef DM_S2
 static long writes_to(const char *t, const char *what, const char *end) { long n = 0; char l[2600]; FILE *f = fopen(t, "rb"); while (f && fgets(l, sizeof l, f)) { l[strcspn(l, "\n")] = 0; size_t a = strlen(what), b = strlen(l), c = strlen(end); n += !strncmp(l, what, a) && b >= c && !strcmp(l + b - c, end); } if (f) fclose(f); return n; }
+// Whether .pend1 goes only right after a sync of the folder that holds the markers, and the next change only after another: a sync that failed is not in the trace
+static int marker_order(const char *t) {
+    char l[2600], up[1100]; int synced = 0, gone = 0, good = 1, two = 0; snprintf(up, sizeof up, "sync\t%s", S); *strrchr(up, '/') = 0; FILE *f = fopen(t, "rb");
+    while (f && fgets(l, sizeof l, f)) {
+        l[strcspn(l, "\n")] = 0; if (!strcmp(l, up)) { synced = 1; continue; }
+        two |= !strncmp(l, "made\t", 5) && strstr(l, ".pend2"); const int pend1 = two && !strncmp(l, "gone\t", 5) && strstr(l, ".pend1");   // (before .pend2 it is a Commit given up)
+        if ((pend1 || gone) && !synced) good = 0;
+        gone = pend1; synced = 0;
+    }
+    if (f) fclose(f); return good;
+}
 static void own_delta(void) {   // a Commit that only adds and changes files copies those alone; one that needs more copies the save whole
     char t[1100], w[1200], x[1200]; struct stat st, was; snprintf(t, sizeof t, "%s.trace", S); make_old();
 #define COMMIT(what) do { trace = fopen(t, "wb"); CHECK(h_fs_Commit("save") == RES_OK && !notices, what); fclose(trace); trace = NULL; } while (0)
@@ -409,6 +420,12 @@ static void own_delta(void) {   // a Commit that only adds and changes files cop
         put("save:/s", v); CHECK(h_fs_Commit("save") == RES_OK && is("s", v) && is("d/b", "old b"), "the next one goes through");
     }
     CHECK(marked == 2, "both syncs of the marker count");
+    for (int n = 1, r = 1; r && n < 60; n++) {   // the same with the whole journal, of a Commit that deletes
+        char v[16]; snprintf(v, sizeof v, "w%d", n); put("save:/s", "s"); put("save:/gone", "g"); CHECK(h_fs_Commit("save") == RES_OK, "set up"); put("save:/s", v); h_fs_DeleteFile("save:/gone");
+        sync_at = syncs + n; trace = fopen(t, "wb"); h_fs_Commit("save"); fclose(trace); trace = NULL; r = syncs >= sync_at; sync_at = -1; notices = 0;
+        CHECK(marker_order(t), "no marker goes, and nothing moves, before the other's name is on the storage"); put("save:/s", v); if (has("save:/gone")) h_fs_DeleteFile("save:/gone");
+        CHECK(h_fs_Commit("save") == RES_OK && is("s", v) && is("gone", NULL) && is("d/b", "old b"), "the next one goes through");
+    }
     h_fs_DeleteDirRec("save:/new/in"); COMMIT("a folder deleted"); snprintf(w, sizeof w, "%s/new/in", S); CHECK(lstat(w, &st) && is("d/b", "old b") && is("a", "back"), "goes, and nothing else");
     setenv("DM_TEST_FS_FAILAT", "", 1); snprintf(w, sizeof w, "%s/d", S); chmod(w, 0555);   // not the app's to write in (root may)
     put("save:/d/b", "new b"); trace = fopen(t, "wb"); h_fs_Commit("save"); fclose(trace); trace = NULL; chmod(w, 0755);

@@ -1135,7 +1135,7 @@ static void save_drop_emptied(int txn) {
     for (int i = 0; i < g_nmnt; i++) if (g_mnt[i].name[0] && g_mnt[i].txn_root == txn && g_mnt[i].held) return;
     LOG("fs unmount: the save %s was emptied and not committed: the next mount starts from the committed version", g_mnt[txn].commit);
     for (int i = 0; i < g_nmnt; i++) if (g_mnt[i].txn_root == txn) g_mnt[i].name[0] = 0;
-    g_mnt[txn].emptied = 0;
+    g_mnt[txn].emptied = g_mnt[txn].spare = 0;   // (.new is the next mount's to clear)
 }
 // Unmount of a host mount: a save's name is freed, so the next MountSaveData under it mounts that user's save (Super Mario Bros. Wonder unmounts "save" and mounts it again
 // for the user whose save file it opens: a permanent table kept the first user's save under the name, and every user's save file was the first user's). What was not committed
@@ -1159,7 +1159,8 @@ HLE_FORCE("_ZN2nn2fs7UnmountEPKc", "fsp-srv; host mounts: an add-on content moun
             if (g_mnt[i].save && !strcmp(g_mnt[i].name, name)) {
                 g_mnt[i].held = 0;
                 if (!multi && g_mnt[i].commit[0]) { save_drop_emptied(g_mnt[i].txn_root); continue; }   // no commit: mounted read-only as its work directory could not be made; the next mount tries again
-                LOGQ(fs, "fs unmount %s (save %s)", name, g_mnt[i].commit[0] ? g_mnt[i].commit : g_mnt[i].dir); g_mnt[i].name[0] = 0; }
+                LOGQ(fs, "fs unmount %s (save %s)", name, g_mnt[i].commit[0] ? g_mnt[i].commit : g_mnt[i].dir); g_mnt[i].name[0] = 0;
+                if (g_mnt[i].txn_root >= 0 && !txn_live(g_mnt[i].txn_root)) g_mnt[g_mnt[i].txn_root].spare = 0; }
         pthread_mutex_unlock(&g_lock);
         return;
     }
