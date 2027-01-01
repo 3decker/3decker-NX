@@ -57,11 +57,25 @@ No `patches.py`. `op_mode` stays docked: Odyssey only takes its motion moves in 
 - The spin-wait rewrite leaves its modules byte for byte as before the lock and store rules.
 
 <!-- PEANUTS begin: picture shapes -->
+## Open: coin numbers missing with Qualcomm's driver on a first start (Android)
+
+Only seen in our own tests, on one phone: Adreno 750, Qualcomm's driver 762.1 (before 512.800), picked instead of Turnip. No player's report mentions it. With Turnip T31v2 on the same phone the numbers are there.
+
+- **Symptom:** the strip at the top left keeps its white line, but the coin, the hat and both numbers are missing for the whole session.
+- **When:** in 2.1.1, two starts with an empty pipeline cache had none of them and two starts with the cache of an earlier run had all of them: same phone, same driver. 2.1.4 and 2.1.5 missed them too; whether the cache was empty then was not noted.
+- **Not a texture format, blend, instancing or buffer the driver always gets wrong:** the starts with a cache draw the same strip right with the same driver.
+- **Probable cause:** the game draws the strip once into a picture of its own (a layout capture) and then only reuses it. A draw whose pipeline is still being made in the background is skipped (`DM_VK_PSO_ASYNC`), and the exceptions in `vka_psosync.h` `vkps_why` stop at targets of 64x64; the captures are larger. Skipped up to frame 900: 475 and 508 draws with an empty cache, 129 and 133 with one. This driver has no pipeline libraries and its prewarm is off, so every new pipeline takes that way; Turnip has both.
+- **What the seed list shows (made with Turnip):** the layout shaders in `main` (BNSH at 0x1322000 and 0x132c000) draw with one colour target, no depth and ordinary alpha blending, into A2B10G10R10 and, in five pipelines, into R8G8B8A8. Those five are the likely captures. The list holds no target size.
+- **Not proven:** that the skipped draw is the strip's. No log names the target of a skipped draw. So nothing was changed in the engine.
+- **To prove it on a phone:** this driver, the same save, the pipeline cache emptied before each start: once as it comes and once with `DM_VK_PSO_ASYNC=0` (Background pipelines off). Numbers missing in the first and there in the second proves it is a skipped draw. Then `DM_VK_IMG_DUMP=<w>x<h>` with the captures' sizes (378x80, 390x80, 400x120, 640x80) says which one is empty.
+- **For a player meanwhile:** Turnip, or a second start, or Background pipelines off.
+- **The dense fog with this driver is another fault:** it is there with a cache too. Its cause is not known.
+
 ## Open: the game without its update, and pictures on Mali (Android)
 
-- **The base game, version 0 (reports #1009, #2110 and #2103, Adreno 720 and 735, apps 1.8.1 and 1.8.3): closes at boot, before the first picture.** All three logs stop at the same place: SIGSEGV at `sdk+0x14f778`, fault address 0, right after `SVC 0x15` (CreateTransferMemory, 96 MB), which the host answers with success and no object. This build's SDK is older than the 7.3.2 of the updates.
+- **The base game, version 0 (reports #1009, #2089, #2093, #2103 and #2110, Adreno 720 and 735, apps 1.8.1 and 1.8.3): closes at boot, before the first picture.** All five logs stop at the same place: SIGSEGV at `sdk+0x14f778`, fault address 0, right after `SVC 0x15` (CreateTransferMemory, 96 MB), which the host answers with success and no object. This build's SDK is older than the 7.3.2 of the updates.
   - **Not proven:** that the missing object is the null it reads. The SDK function around it is not named in a log. Serving the SVC alone would not make this version work either: the profile knows 1.3.0 and 1.4.1 only (patches and shaders).
-  - **For a player:** add update 1.3.0 or 1.4.1 and prepare the game again. Both open reports were told so.
+  - **For a player:** add update 1.3.0 or 1.4.1 and prepare the game again. Both open reports were told so. The app already stops before it prepares a version the profile does not list and asks, and all five logs carry its line `version not supported: runs 0 (base); this app supports 1.3.0 / 1.4.1`: the game was prepared and started anyway.
 - **Wrong pictures with the Mali edition (reports #1544, #2654, #2687, #4547, #5185, #6092, #6863 and #7611, all 1.3.0, the phone's driver in some and PanVK or another driver in others):** missing objects, flicker, stripes, wrong colors, a dark blue screen. Only #7611 says what: the first kingdom's haze is drawn as huge white curtains (PanVK, Mali-G925). No screenshot is attached, so it is not known whether they are one fault. Missing: a screenshot, and the same place with the phone's driver and with PanVK.
 
 ## Picture shapes (Android)
