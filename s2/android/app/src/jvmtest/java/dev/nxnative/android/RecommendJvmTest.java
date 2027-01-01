@@ -150,6 +150,13 @@ public final class RecommendJvmTest {
         check(Recommend.driver(oot, thorOld) == null, "Ocarina of Time: Qualcomm 0x802a4035 (Adreno 740): no system driver");
         Map<String, String> thorTurnip = Map.of("gpu.vendor", "0x5143", "gpu.device", "0x43050a01", "driver.id", "18");
         Map<String, String> thorSettings = Recommend.values(oot, thorTurnip);
+        // Splatoon Raiders and Mario Kart World: 720p on an Adreno 740 and the Adrenos before it, by the chip ID their driver reports
+        List<Recommend.Row> light = Recommend.parse("gpu.vendor=0x5143,gpu.device<=0x43050b00,gpu.device&0xff000000!=0x08000000|res_preset=performance");
+        for (String id : List.of("0x43050a01", "0x43050b00", "0x43030c00", "0x07030001", "0x07030002", "0x06060001"))
+            check("performance".equals(Recommend.values(light, Map.of("gpu.vendor", "0x5143", "gpu.device", id)).get("res_preset")), "720p on " + id);
+        for (String id : List.of("0x43051401", "0x44050001", "0x44030000", "0x08030001"))
+            check(Recommend.values(light, Map.of("gpu.vendor", "0x5143", "gpu.device", id)).isEmpty(), "the usual size on " + id);
+        check(Recommend.values(light, Map.of("gpu.vendor", "0x13b5", "gpu.device", "0xa0000000")).isEmpty() && Recommend.values(light, Map.of()).isEmpty(), "not another maker's GPU, nor before the check");
         String skipCounts = "option.DM_VK_OCCLUSION";
         Map<String, String> probe = new LinkedHashMap<>(thorTurnip);
         probe.put("feature.tu_query_wait_skip", "1");

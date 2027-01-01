@@ -142,6 +142,15 @@ class Rows(unittest.TestCase):
         for bad in (('any', 'upscaler=sgsr1'), ('any', 'res_preset=quality'), ('any', 'vegetation=off')):
             with self.assertRaises(recommend.Error, msg=bad): recommend.check_row(fe, list(bad))
 
+    def test_lighter_size_on_older_adrenos(self):
+        """Splatoon Raiders and Mario Kart World: today's 1080p stays the default, and the match is the one RecommendJvmTest checks chip by chip"""
+        match = 'gpu.vendor=0x5143,gpu.device<=0x43050b00,gpu.device&0xff000000!=0x08000000'
+        self.assertIn(match + '|res_preset=performance', (REPO / 'android/app/src/jvmtest/java/dev/nxnative/android/RecommendJvmTest.java').read_text(encoding='utf-8'))
+        for i in ('0400380020056000', '0400C3F00006E000'):
+            g = game.load(i)
+            self.assertIn([match, 'res_preset=performance'], [list(v) for v in g.values('recommend')], i)
+            self.assertEqual([list(v[:3]) for v in g.values('res_preset')], [['balanced', '1920x1080', 'default'], ['performance', '1280x720', 'default'], ['quality', '2560x1440', 'default']], i)
+
     def test_rows_cite_notes(self):
         """Each row has the comment above it that says where its fact is measured (a game note or docs/reference)"""
         for g in game.all_games():

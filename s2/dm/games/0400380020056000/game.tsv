@@ -54,6 +54,17 @@ gpu_timestamps	segment
 graphics_scale	2560x1440	1	console
 graphics_scale	1920x1080	0	handheld
 graphics_scale	1280x720	2	handheld
+# 3DECKER-NX: the same three sizes as Resolution presets (balanced, 1080p, is today's start and stays the default), so a phone can be recommended one: Performance (720p) on an
+# Adreno 740 and the Adrenos before it, whose GPU takes 38-58 ms a frame at 1080p and 21-24 at 720p (measured above). gpu.device: 6xx and 7xx chip IDs up to the 740's
+# (0x06..., 0x0703..., 0x4303..., 0x43050a01, 0x43050b00); the 750 is 0x43051401, the 8xx 0x44... and 0x08.... The player's own choice wins (README.md "Android")
+scene_output	2560x1440	2560x1440	measured
+scene_output	1920x1080	1920x1080	measured
+scene_output	1280x720	1280x720	measured
+res_preset	balanced	1920x1080	default	Balanced
+res_preset	performance	1280x720	default	Performance
+res_preset	quality	2560x1440	default	Quality
+# an Adreno 740 and the Adrenos before it: Performance. 38-58 ms of GPU a frame at 1080p, 21-24 at 720p on the 740 (README.md "Android")
+recommend	gpu.vendor=0x5143,gpu.device<=0x43050b00,gpu.device&0xff000000!=0x08000000	res_preset=performance
 
 # ---- Speed on an Adreno 740 with Turnip (after Alpine 2.0.840, GPL-3.0; README.md "Alpine's settings") ----
 # Alpine's Splatoon Raiders bundle: 35-60 fps at 720p in its first run; a third of the frames stood 3 refreshes for 2 before the two present rows; 18,000 yields in 5 s.

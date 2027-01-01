@@ -79,6 +79,17 @@ render_cond	on
 graphics_scale	2560x1440	1	console
 graphics_scale	1920x1080	0	handheld
 graphics_scale	1280x720	2	handheld
+# 3DECKER-NX: the same three sizes as Resolution presets (balanced, 1080p, is today's start and stays the default), so a phone can be recommended one: Performance (720p) on an
+# Adreno 740 and the Adrenos before it. Measured on an Adreno 840: 34.7 to 46.2 fps, 11.2 to 8.0 ms of GPU (README.md "Render resolution"); not measured on those GPUs here.
+# gpu.device: as in Splatoon Raiders' row. The player's own choice wins
+scene_output	2560x1440	2048x1152	measured
+scene_output	1920x1080	1920x1080	measured
+scene_output	1280x720	1280x720	measured
+res_preset	balanced	1920x1080	default	Balanced
+res_preset	performance	1280x720	default	Performance
+res_preset	quality	2560x1440	default	Quality
+# an Adreno 740 and the Adrenos before it: Performance. 34.7 to 46.2 fps on an Adreno 840; not measured on those GPUs here (README.md "Render resolution")
+recommend	gpu.vendor=0x5143,gpu.device<=0x43050b00,gpu.device&0xff000000!=0x08000000	res_preset=performance
 
 # Game settings > Aspect ratio (dm/games/README.md "Aspect ratio without a variant"): the picture shapes the 3D cameras and the 2D layer follow (dm/host/android/sead_wide.c, found by their code: dm/tools/sead_view.py).
 # The picture is fitted at that shape (DM_VK_PICTURE_ASPECT) and the cameras take the same ratio; 16:9 stays the default (README.md "Aspect ratio")

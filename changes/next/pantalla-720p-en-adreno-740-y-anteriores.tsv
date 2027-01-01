@@ -1,0 +1,9 @@
+games	0400C3F00006E000 0400380020056000
+area	gráficos
+kind	rendimiento
+status	en prueba
+tier	todas
+es	En teléfonos con Adreno 740 o uno anterior, si no elegiste una resolución para el juego, ahora empieza en «Rendimiento» (720p) en vez de 1080p. Va más fluido y la imagen se ve menos nítida. En Splatoon Raiders, un Snapdragon 8 Gen 2 tardaba de 38 a 58 ms en dibujar cada imagen a 1080p y de 21 a 24 a 720p. En Mario Kart World la medida es de un teléfono más nuevo: de 35 a 46 imágenes por segundo. Puedes volver a 1080p en los ajustes del juego > Resolución > «Equilibrado». No hay que preparar nada otra vez.
+pt	Em celulares com Adreno 740 ou anterior, se você não escolheu uma resolução para o jogo, agora ele começa em «Desempenho» (720p) em vez de 1080p. Fica mais fluido e a imagem perde nitidez. Em Splatoon Raiders, um Snapdragon 8 Gen 2 levava de 38 a 58 ms para desenhar cada imagem em 1080p e de 21 a 24 em 720p. Em Mario Kart World a medida é de um celular mais novo: de 35 para 46 quadros por segundo. Você pode voltar a 1080p em ajustes do jogo > Resolução > «Equilibrado». Não é preciso preparar nada de novo.
+en	On phones with an Adreno 740 or an earlier one, if you have not picked a resolution for the game, it now starts at Performance (720p) instead of 1080p. It runs more smoothly and the picture is less sharp. In Splatoon Raiders a Snapdragon 8 Gen 2 took 38 to 58 ms to draw each picture at 1080p and 21 to 24 at 720p. In Mario Kart World the measurement is from a newer phone: from 35 to 46 frames per second. You can go back to 1080p in the game's settings > Resolution > Balanced. Nothing has to be prepared again.
+source	s2/dm/games/0400380020056000/README.md, s2/dm/games/0400C3F00006E000/README.md; earlier measurements, not run again on a phone
