@@ -764,6 +764,7 @@ final class NewLines {
         "capture start: the shaders of the game files cannot be counted",
         "capture start: what the pack was made with is not written",
         "capture: Android did not open the game:",
+        "capture: a game of the player's is running: not opened",
         "capture: the app is not on the screen: waiting for the player",
         "capture: the game did not open in %s s",
         "control sections and no shader",
