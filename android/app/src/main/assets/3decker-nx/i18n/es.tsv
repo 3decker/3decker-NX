@@ -6351,6 +6351,10 @@ The game stopped with an error. Your saved games are kept.	El juego se detuvo po
 The Dreamcast emulator stopped (error {}).	El emulador de Dreamcast se detuvo (error {}).
 This disc also needs the file {}, and it is not in the same folder. A .gdi or .cue names its tracks: keep them together, with their own names.	Este disco también necesita el archivo {}, y no está en la misma carpeta. Un .gdi o un .cue nombra sus pistas: mantenlos juntos, con sus propios nombres.
 Dreamcast games, by flyinghead and the Flycast contributors	Juegos de Dreamcast, de flyinghead y los colaboradores de Flycast
+PlayStation 2 games, by the ARMSX2 and PCSX2 teams	Juegos de PlayStation 2, de los equipos de ARMSX2 y PCSX2
+Sega Saturn games, by devMiyax, from Yabause by the Yabause team	Juegos de Sega Saturn, de devMiyax, a partir de Yabause, del equipo de Yabause
+Xbox 360 games, by the Xenia, Xenia Canary and Xenia Edge projects, with the libretro core by WizzardSK	Juegos de Xbox 360, de los proyectos Xenia, Xenia Canary y Xenia Edge, con el núcleo libretro de WizzardSK
+What joins the emulator to the app	Lo que une el emulador con la app
 libcdio (in Flycast)	libcdio (en Flycast)
 What the disc format looks like. xBRZ and the sound chip's processor, also in Flycast, are under the GPL too	La forma del formato de disco. xBRZ y el procesador del chip de sonido, también en Flycast, están también bajo la GPL
 Libraries in Flycast	Bibliotecas de Flycast
@@ -7691,3 +7695,16 @@ Attach the game's log	Adjuntar el registro del juego
 Attach the preparation log	Adjuntar el registro de la preparación
 The report is public: don't write personal data.	El reporte es público: no escribas datos personales.
 Go back	Volver
+# PlayStation 2, Sega Saturn and Xbox 360 (android/app/new_consoles.tsv)
+{} games ({}) in these folders show here.	Los juegos de {} ({}) de estas carpetas aparecen aquí.
+Not for this phone	No es para este teléfono
+Xbox 360 is not for this phone. It needs a Snapdragon 8 Gen 2 or a newer chip of that series, 8 GB of memory and Android 10. The other consoles work as always.	Xbox 360 no es para este teléfono. Necesita un Snapdragon 8 Gen 2 o uno más nuevo de esa serie, 8 GB de memoria y Android 10. Las demás consolas funcionan como siempre.
+Xbox 360 is an experiment. Many games do not start, and others run slowly, look wrong or close by themselves. There are no save states: save inside the game.	Xbox 360 es un experimento. Muchos juegos no arrancan, y otros van lentos, se ven mal o se cierran solos. No hay estados: guarda dentro del juego.
+This Xbox 360 game could not be started.	Este juego de Xbox 360 no se pudo iniciar.
+The Xbox 360 emulator stopped (error {}).	El emulador de Xbox 360 se detuvo (error {}).
+PlayStation 2 games need a file from your own console: its BIOS. If you have it, pick it and the app keeps a copy.	Los juegos de PlayStation 2 necesitan un archivo de tu propia consola: su BIOS. Si lo tienes, elígelo y la app guarda una copia.
+This file could not be read as a PlayStation 2 game.	Este archivo no se pudo leer como un juego de PlayStation 2.
+The PlayStation 2 emulator stopped (error {}).	El emulador de PlayStation 2 se detuvo (error {}).
+Sega Saturn games need a file from your own console: its BIOS. If you have it, pick it and the app keeps a copy.	Los juegos de Sega Saturn necesitan un archivo de tu propia consola: su BIOS. Si lo tienes, elígelo y la app guarda una copia.
+This file could not be read as a Sega Saturn game.	Este archivo no se pudo leer como un juego de Sega Saturn.
+The Sega Saturn emulator stopped (error {}).	El emulador de Sega Saturn se detuvo (error {}).

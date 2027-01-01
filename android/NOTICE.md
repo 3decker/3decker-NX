@@ -250,6 +250,20 @@ PPSSPP's own font files are not carried. The complete source is the pinned commi
 `assets/licenses/dc-libraries.txt`. Nothing of the console is in it: Flycast's own replacement stands in for the BIOS, and its letters come from three free fonts. The complete source is the
 pinned commit with the patch and the script here.
 
+**PlayStation 2** <!-- 3DECKER-NX --> (`android/ps2lib`, built from source by `android/ps2lib/build_ps2.ps1` at the commits its README pins) runs on the libretro core of
+[ARMSX2](https://github.com/ARMSX2/ARMSX2) by the ARMSX2 and PCSX2 teams, GPL-3.0-or-later, with `android/ps2lib/patches/armsx2-3decker.patch`. The notices of the libraries inside it are in
+`assets/licenses/ps2-libraries.txt`, in an APK that has it. Nothing of the console is in it: it needs the BIOS of the player's own. The complete source is the pinned commits with the patch and the script here.
+The licence is in `assets/licenses/GPL-3.0.txt`.
+
+**Sega Saturn** <!-- 3DECKER-NX --> (`android/saturnlib`, built from source by `android/saturnlib/build_saturn.ps1` at the commit its README pins) runs on the libretro core
+of [YabaSanshiro](https://github.com/libretro/yabause) by devMiyax, from Yabause by the Yabause team (the `yabasanshiro` branch), GPL-2.0-or-later (`assets/licenses/beetle-GPL-2.0.txt`), with `android/saturnlib/patches/saturn-3decker.patch`. The notices of the libraries inside
+it are in `assets/licenses/saturn-libraries.txt`, in an APK that has it. Nothing of the console is in it: it needs the BIOS of the player's own. The complete source is the pinned commit with the patch and the script here.
+
+**Xbox 360** <!-- 3DECKER-NX --> (`android/x360lib`, an experiment, built from source by `android/x360lib/build_x360.ps1` at the commit its README pins) runs on
+[Xenia Edge](https://github.com/WizzardSK/xenia-libretro)'s libretro core: the Xenia, Xenia Canary and Xenia Edge projects' emulator, BSD-3-Clause, with the core's own files GPL-2.0-or-later (`assets/licenses/beetle-GPL-2.0.txt`) and
+`android/x360lib/patches/x360-3decker.patch`. The notices of the libraries inside it are in `assets/licenses/x360-libraries.txt`, in an APK that has it. Nothing of the console is in it, and it asks
+for none: its letters come from two free fonts. The complete source is the pinned commit with the patch and the script here.
+
 **The small consoles** <!-- 3DECKER-NX --> (`android/smalllib`, built from source by `android/smalllib/build_small.ps1` at the commits its README pins) run on libretro cores of their own, on the
 same LibretroDroid and RadialGamePad. The notices of the code inside them are in `assets/licenses/small-consoles-libraries.txt`. None carries, or asks for, a console's BIOS.
 WonderSwan and WonderSwan Color: [Beetle WonderSwan](https://github.com/libretro/beetle-wswan-libretro), Mednafen's module by the Mednafen and libretro teams, from Cygne by Dox, GPL-2.0-or-later

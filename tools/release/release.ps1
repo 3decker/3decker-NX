@@ -241,6 +241,11 @@ if (-not $SkipBuild) {
     if (-not (Test-Path (Join-Path $root $aar))) { Fail "$aar is missing: that engine would be left out of every APK (its README says how to make it)" }
     Ok $aar
   }
+  foreach ($l in Get-Content (Join-Path $root 'android\app\new_consoles.tsv') -Encoding utf8) {   # 3DECKER-NX: the consoles shown one at a time: each "yes"
+    if ($l -notmatch '^\w+\tyes\t([^\t]+)\t') { continue }
+    if (-not (Test-Path (Join-Path $root $Matches[1]))) { Fail "$($Matches[1]) is missing: android/app/new_consoles.tsv shows that console (its README says how to make it)" }
+    Ok $Matches[1]
+  }
   if (($Flavors -contains 'standard') -and -not (Test-Path (Join-Path $root 'android\s2lib\src\main\AndroidManifest.xml'))) {
     Fail 'android/s2lib is not generated: the standard APK would ship without Switch 2 (python android/s2lib/import_s2.py)'
   }

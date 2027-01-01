@@ -1,0 +1,130 @@
+diff --git a/cmake/SearchForStuff.cmake b/cmake/SearchForStuff.cmake
+index 8667bca..3f9f0d3 100644
+--- a/cmake/SearchForStuff.cmake
++++ b/cmake/SearchForStuff.cmake
+@@ -116,7 +116,9 @@ else()
+ 	# REQUIRED there either; it was the first thing an iOS configure stopped on.
+ 	if(NOT IOS)
+ 		find_package(CURL REQUIRED)
+-		find_package(PCAP REQUIRED)
++		if(NOT ANDROID) # 3DECKER-NX: nothing links it there (Android/AndroidPcapStubs.cpp)
++			find_package(PCAP REQUIRED)
++		endif()
+ 	endif()
+ 	find_package(Vtune)
+ 
+diff --git a/pcsx2-libretro/CMakeLists.txt b/pcsx2-libretro/CMakeLists.txt
+index 1c815dd..db9b1ce 100644
+--- a/pcsx2-libretro/CMakeLists.txt
++++ b/pcsx2-libretro/CMakeLists.txt
+@@ -2,8 +2,8 @@ add_library(pcsx2-libretro SHARED)
+ 
+ # Libretro cores are named <core>_libretro.so with no "lib" prefix.
+ set_target_properties(pcsx2-libretro PROPERTIES
+-	OUTPUT_NAME "armsx2_libretro"
+-	PREFIX ""
++	OUTPUT_NAME "armsx2_libretro_android" # 3DECKER-NX: opened by name from an APK, which carries lib*.so only
++	PREFIX "lib"
+ )
+ 
+ if (PACKAGE_MODE)
+@@ -34,7 +34,7 @@ set_target_properties(pcsx2-libretro PROPERTIES POSITION_INDEPENDENT_CODE ON)
+ 
+ # Only export the retro_* entry points; PCSX2's internal symbols must not
+ # leak into (or collide with) the frontend process.
+-if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
++if(CMAKE_SYSTEM_NAME MATCHES "^(Linux|Android)$") # 3DECKER-NX: and on Android
+ 	target_link_options(pcsx2-libretro PRIVATE
+ 		"-Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/link.T")
+ 	set_target_properties(pcsx2-libretro PROPERTIES
+diff --git a/pcsx2-libretro/Main.cpp b/pcsx2-libretro/Main.cpp
+index ea303bd..2f70e14 100644
+--- a/pcsx2-libretro/Main.cpp
++++ b/pcsx2-libretro/Main.cpp
+@@ -1893,7 +1893,9 @@ static void InstallFrontendVFS(retro_environment_t cb)
+ 			// up members on the strength of the same field, and only differs
+ 			// for a frontend that refuses 3 while reporting 3 - which is one
+ 			// contradicting itself, in the direction that crashes.
+-			version = wanted;
++			// 3DECKER-NX: LibretroDroid says yes to any version and writes the one it has, 2, whose table is
++			// shorter: the members of version 3 would be read past its end.
++			version = std::min(wanted, info.required_interface_version);
+ 			s_vfs = info.iface;
+ 			break;
+ 		}
+@@ -1938,6 +1940,22 @@ static void InstallFrontendVFS(retro_environment_t cb)
+ 		ops.dirent_is_dir = [](void* handle) { return s_vfs->dirent_is_dir(static_cast<retro_vfs_dir_handle*>(handle)); };
+ 		ops.closedir = [](void* handle) { return s_vfs->closedir(static_cast<retro_vfs_dir_handle*>(handle)); };
+ 	}
++	else
++	{
++		// 3DECKER-NX: without stat() a file only the frontend can open ("disc://...") was never "there", and the
++		// game was refused before anyone opened it. Opening it is the question this interface can answer.
++		ops.stat = [](const char* path, s32* size) -> int {
++			if (!std::strstr(path, "://"))
++				return 0; // the OS answers for its own
++			retro_vfs_file_handle* handle = s_vfs->open(path, RETRO_VFS_FILE_ACCESS_READ, RETRO_VFS_FILE_ACCESS_HINT_NONE);
++			if (!handle)
++				return 0;
++			if (size)
++				*size = static_cast<s32>(s_vfs->size(handle));
++			s_vfs->close(handle);
++			return HostVFS::STAT_IS_VALID;
++		};
++	}
+ 
+ 	HostVFS::Install(ops);
+ 
+@@ -2504,6 +2522,12 @@ static void ReportEndOfGame()
+ 		const std::string reason = LibretroCore::s_end_reason.substr(0, LibretroCore::s_end_reason.find('\n'));
+ 		retro_message message = {reason.c_str(), 600};
+ 		environ_cb(RETRO_ENVIRONMENT_SET_MESSAGE, &message);
++
++		// 3DECKER-NX: LibretroDroid has no answer to the message nor to the request to close below: the app looks for
++		// this file.
++		const char* save_dir = nullptr;
++		if (environ_cb(RETRO_ENVIRONMENT_GET_SAVE_DIRECTORY, &save_dir) && save_dir)
++			FileSystem::WriteStringToFile(Path::Combine(save_dir, "boot-error.txt").c_str(), reason);
+ 	}
+ 	environ_cb(RETRO_ENVIRONMENT_SHUTDOWN, nullptr);
+ }
+@@ -2676,8 +2700,9 @@ RETRO_API void retro_run(void)
+ 			struct retro_system_av_info av;
+ 			retro_get_system_av_info(&av);
+ 			av.timing.fps = fps;
+-			if (environ_cb(RETRO_ENVIRONMENT_SET_SYSTEM_AV_INFO, &av))
+-				s_frontend_fps = fps;
++			// 3DECKER-NX: LibretroDroid says yes and goes on at the first rate, so a PAL game would run 20% fast.
++			// s_frontend_fps stays what it was and the emulator's own limiter keeps the time.
++			environ_cb(RETRO_ENVIRONMENT_SET_SYSTEM_AV_INFO, &av);
+ 		}
+ 	}
+ 	UpdateFrameLimiter();
+diff --git a/pcsx2/CMakeLists.txt b/pcsx2/CMakeLists.txt
+index 971e245..5f80ee7 100644
+--- a/pcsx2/CMakeLists.txt
++++ b/pcsx2/CMakeLists.txt
+@@ -1921,8 +1921,8 @@ if(ARMSX2_EMBED_RESOURCES OR ANDROID)
+ 	# The app packs no copy of the mobile GameDB overlay or of the patches; the core carries them.
+ 	if(ANDROID)
+ 		list(APPEND ARMSX2_EMBEDDED_RESOURCE_FILES
+-			"armsx2_overrides.yaml=${ARMSX2_REPO_ROOT}/bin/resources-overlay/armsx2_overrides.yaml"
+-			"patches.zip=${ARMSX2_REPO_ROOT}/bin/resources-overlay/patches.zip")
++			# 3DECKER-NX: patches.zip (the pcsx2_patches repository) is left out: it says no licence
++			"armsx2_overrides.yaml=${ARMSX2_REPO_ROOT}/bin/resources-overlay/armsx2_overrides.yaml")
+ 	endif()
+ 
+ 	# CONFIGURE_DEPENDS: a glob runs at configure time, so a shader added later
+diff --git a/pcsx2/Patch.cpp b/pcsx2/Patch.cpp
+index a35dbfd..3c7ef3a 100644
+--- a/pcsx2/Patch.cpp
++++ b/pcsx2/Patch.cpp
+@@ -338,7 +338,7 @@ bool Patch::OpenPatchesZip()
+ 	s_patches_zip = OpenNewPatchesZip();
+ 	if (!s_patches_zip)
+ 	{
+-		static bool warning_shown = false;
++		static bool warning_shown = true; // 3DECKER-NX: left out on purpose (pcsx2/CMakeLists.txt)
+ 		if (!warning_shown)
+ 		{
+ 			Host::AddIconOSDMessage("PatchesZipOpenWarning", ICON_FA_BANDAGE,

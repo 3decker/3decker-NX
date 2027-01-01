@@ -15,6 +15,7 @@ from pathlib import Path
 
 ABI = 'lib/arm64-v8a/'
 DEFAULT = Path(__file__).with_name('expected_libs.tsv')
+NEW = Path(__file__).resolve().parents[2] / 'android/app/new_consoles.tsv'
 
 
 def expected(tsv, flavor):
@@ -79,6 +80,22 @@ def check(apk, flavor, tsv=DEFAULT):
     return problems
 
 
+def check_new(apk, tsv=NEW):
+    """-> list of problems: a console of android/app/new_consoles.tsv that is shown and not in the APK, or in it and not shown"""
+    libs, problems = apk_libs(apk), []
+    for line in Path(tsv).read_text(encoding='utf-8').splitlines():
+        if not line.strip() or line.startswith('#'):
+            continue
+        key, shown, _, lib, _ = line.split('\t')
+        if shown not in ('yes', 'no'):
+            raise ValueError(f'{tsv}: {key}: yes or no, not {shown!r}')
+        if shown == 'yes' and not libs.get(lib):
+            problems.append(f'{key}: {lib} is missing or empty, and new_consoles.tsv shows the console')
+        if shown == 'no' and lib in libs:
+            problems.append(f'{key}: {lib} is there, and new_consoles.tsv keeps the console out')
+    return problems
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument('apk')
@@ -86,13 +103,13 @@ def main(argv=None):
     ap.add_argument('--expected', default=str(DEFAULT))
     a = ap.parse_args(argv)
     try:
-        problems = check(a.apk, a.flavor, a.expected) + check_assets(a.apk) + check_drivers(a.apk, a.flavor)
+        problems = check(a.apk, a.flavor, a.expected) + check_new(a.apk) + check_assets(a.apk) + check_drivers(a.apk, a.flavor)
     except (OSError, zipfile.BadZipFile, ValueError) as e:
         print(f'check_apk_libs: {e}', file=sys.stderr)
         return 1
     name = Path(a.apk).name
     if problems:
-        print(f'{name} ({a.flavor}) lacks files it must carry:', file=sys.stderr)
+        print(f'{name} ({a.flavor}) does not carry what it must:', file=sys.stderr)
         for p in problems:
             print('  ' + p, file=sys.stderr)
         return 1

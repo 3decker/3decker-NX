@@ -92,9 +92,22 @@ def nxPsp = nxGba && nxPspAar.isFile()
 // 3DECKER-NX: Dreamcast (Flycast), the same way (android/dclib/README.md): src/dc/java, else src/nodc/java
 def nxDcAar = new File(projectDir, '../dclib/dc-flycast.aar')
 def nxDc = nxGba && nxDcAar.isFile()
+// 3DECKER-NX: the consoles shown one at a time: new_consoles.tsv says which are in an APK, and -Pnx<Console>=true or false goes over it for one build
+def nxNewShown = [:]
+new File(projectDir, 'new_consoles.tsv').eachLine('UTF-8') { l -> if (l && !l.startsWith('#')) { def c = l.split('\t'); nxNewShown[c[4]] = c[1] == 'yes' } }
+def nxNew = { String name -> providers.gradleProperty(name).getOrElse(nxNewShown[name].toString()) == 'true' }
+// 3DECKER-NX: PlayStation 2 (ARMSX2): in an APK when new_consoles.tsv or -PnxPs2=true asks for it and its AAR is there. Its buttons are the PlayStation's (android/ps2lib/README.md)
+def nxPs2Aar = new File(projectDir, '../ps2lib/ps2-armsx2.aar')
+def nxPs2 = nxPs1 && nxPs2Aar.isFile() && nxNew('nxPs2')
+// 3DECKER-NX: Xbox 360 (Xenia Edge), the same way (-PnxX360=true); it draws with Vulkan, so it needs android/n64lib's LibretroDroid (android/x360lib/README.md)
+def nxX360Aar = new File(projectDir, '../x360lib/x360-xenia.aar')
+def nxX360 = nxPs1 && nxN64 && nxX360Aar.isFile() && nxNew('nxX360')
 // 3DECKER-NX: the small consoles (WonderSwan, Neo Geo Pocket, Atari Lynx, PC Engine), one AAR, the same way (android/smalllib/README.md): src/small/java, else src/nosmall/java
 def nxSmallAar = new File(projectDir, '../smalllib/small-consoles.aar')
 def nxSmall = nxGba && nxSmallAar.isFile()
+// 3DECKER-NX: Sega Saturn (YabaSanshiro), the same way (-PnxSaturn=true); its buttons are drawn by android/smalllib's bridge (android/saturnlib/README.md)
+def nxSaturnAar = new File(projectDir, '../saturnlib/saturn-yabasanshiro.aar')
+def nxSaturn = nxSmall && nxSaturnAar.isFile() && nxNew('nxSaturn')
 def nxOldAndroid = nxLegacy || nxMali   // 3DECKER-NX: Android 10 (API 29) and up
 // 3DECKER-NX: the GPU drivers the APK carries (BundledDrivers.java installs each once, selectable; System stays the default): every *.zip of -PnxBundledDrivers=<folder>,
 // default android/app/bundled_drivers/<flavor> when it exists, goes to assets/gpu_drivers/. Only Legacy has one: Turnip 27.0.0-R2 (Mesa, MIT), StevenMXZ/Adreno-Tools-Drivers
@@ -593,6 +606,9 @@ android {
         buildConfigField 'boolean', 'NX_PS1', "$nxPs1"   // 3DECKER-NX: PlayStation (SwanStation on LibretroDroid) in this APK (Ps1.present)
         buildConfigField 'boolean', 'NX_PSP', "$nxPsp"   // 3DECKER-NX: PSP (PPSSPP on LibretroDroid) in this APK (Psp.present)
         buildConfigField 'boolean', 'NX_DC', "$nxDc"   // 3DECKER-NX: Dreamcast (Flycast on LibretroDroid) in this APK (Dc.present)
+        buildConfigField 'boolean', 'NX_PS2', "$nxPs2"   // 3DECKER-NX: PlayStation 2 (ARMSX2 on LibretroDroid) in this APK (new_consoles.tsv, Ps2.present)
+        buildConfigField 'boolean', 'NX_X360', "$nxX360"   // 3DECKER-NX: Xbox 360 (Xenia Edge on LibretroDroid's Vulkan) in this APK (new_consoles.tsv, X360.present)
+        buildConfigField 'boolean', 'NX_SATURN', "$nxSaturn"   // 3DECKER-NX: Sega Saturn (YabaSanshiro on LibretroDroid) in this APK (new_consoles.tsv, Saturn.present)
         buildConfigField 'boolean', 'NX_SMALL', "$nxSmall"   // 3DECKER-NX: the small consoles (android/smalllib on LibretroDroid) in this APK (Small.present)
         buildConfigField 'boolean', 'NX_TEST', "$nxTest"   // 3DECKER-NX: the test app beside the release (-PnxTest=true)
         buildConfigField 'boolean', 'NX_RELEASE', "$nxRelease"   // PEANUTS: the Peanuts Native release (adb control is off by default in it, as in a play build: Prefs.adbControl)
@@ -790,6 +806,7 @@ if (nxGba) {
     android.sourceSets.main.java.srcDirs += nxPsp ? 'src/psp/java' : 'src/nopsp/java'   // 3DECKER-NX: PSP (android/psplib), PspPads
     android.sourceSets.main.java.srcDirs += nxDc ? 'src/dc/java' : 'src/nodc/java'   // 3DECKER-NX: Dreamcast (android/dclib), DcPads
     android.sourceSets.main.java.srcDirs += nxSmall ? 'src/small/java' : 'src/nosmall/java'   // 3DECKER-NX: the small consoles (android/smalllib), SmallPads
+    android.sourceSets.main.java.srcDirs += nxX360 ? 'src/x360/java' : 'src/nox360/java'   // 3DECKER-NX: Xbox 360 (android/x360lib), X360Pads
     tasks.matching { it.name ==~ /check\w*AarMetadata/ }.configureEach { enabled = false }
     if (nxN64) android.sourceSets.main.java.srcDirs += 'src/n64/java'
     dependencies {
@@ -802,6 +819,9 @@ if (nxGba) {
         if (nxPs1) implementation files(nxPs1Aar)
         if (nxPsp) implementation files(nxPspAar)
         if (nxDc) implementation files(nxDcAar)
+        if (nxPs2) implementation files(nxPs2Aar)
+        if (nxX360) implementation files(nxX360Aar)
+        if (nxSaturn) implementation files(nxSaturnAar)
         if (nxSmall) implementation files(nxSmallAar)
         implementation 'org.jetbrains.kotlin:kotlin-stdlib:2.4.0'
         implementation 'androidx.activity:activity:1.9.3'

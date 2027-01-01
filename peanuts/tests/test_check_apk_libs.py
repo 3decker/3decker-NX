@@ -19,7 +19,8 @@ spec.loader.exec_module(cal)
 
 def libs_for(flavor):
     """the library names a complete APK of the flavor has (each * pattern made concrete)"""
-    return [lib.replace('*', '0100000000000000') for _, lib in cal.expected(TSV, flavor)]
+    shown = re.findall(r'^\w+\tyes\t[^\t]+\t([^\t]+)\t', cal.NEW.read_text(encoding='utf-8'), re.M)   # new_consoles.tsv
+    return [lib.replace('*', '0100000000000000') for _, lib in cal.expected(TSV, flavor)] + shown
 
 
 class CheckApkLibs(unittest.TestCase):
@@ -88,7 +89,15 @@ class CheckApkLibs(unittest.TestCase):
         self.assertIn('psp-ppsspp.aar', aars)
         self.assertIn('dc-flycast.aar', aars)
         self.assertIn('small-consoles.aar', aars)
-        self.assertEqual({a for a in aars if a not in ps1}, set())
+        new = (REPO / 'android/app/new_consoles.tsv').read_text(encoding='utf-8')   # release.ps1 reads the rest here, those that are shown
+        self.assertIn("'android\\app\\new_consoles.tsv'", ps1)
+        self.assertEqual({a for a in aars if a not in ps1 and '/' + a + '\t' not in new}, set())
+
+    def test_a_new_console_is_there_only_when_it_is_shown(self):
+        tsv = Path(self.tmp.name) / 'new.tsv'
+        for shown, libs, bad in (('no', ['liba.so'], 0), ('no', ['liba.so', 'libx.so'], 1), ('yes', ['liba.so', 'libx.so'], 0), ('yes', ['liba.so'], 1)):
+            tsv.write_text(f'# a comment\nx\t{shown}\tandroid/x.aar\tlibx.so\tnxX\n', encoding='utf-8')
+            self.assertEqual(len(cal.check_new(self.apk(libs), tsv)), bad, (shown, libs))
 
     def test_a_malformed_row_is_an_error(self):
         bad = Path(self.tmp.name) / 'bad.tsv'

@@ -635,7 +635,7 @@ final class AboutPage {
         LinearLayout built = section(a, "Open-source licenses");
         for (String[] l : AboutData.BUILT_ON) built.addView(linkRow(a, l[0], l[1], l[2], l[3], null));
         LinearLayout third = section(a, "In this app");
-        for (String[] l : AboutData.THIRD_PARTY) third.addView(linkRow(a, l[0], l[1], l[2], l[3], null));
+        for (String[] l : AboutData.thirdParty()) third.addView(linkRow(a, l[0], l[1], l[2], l[3], null));
         pair(a, body, wide, built, third);
         LinearLayout credits = new LinearLayout(a);
         credits.setOrientation(LinearLayout.VERTICAL);

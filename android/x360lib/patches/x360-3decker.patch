@@ -1,0 +1,162 @@
+diff --git a/libretro/CMakeLists.txt b/libretro/CMakeLists.txt
+index bb4a852..356539e 100644
+--- a/libretro/CMakeLists.txt
++++ b/libretro/CMakeLists.txt
+@@ -62,6 +62,9 @@ set_target_properties(xenia-libretro PROPERTIES
+   OUTPUT_NAME ${_xe_libretro_name}
+   PREFIX ""
+ )
++if(ANDROID)  # 3DECKER-NX: opened by name from an APK, which carries lib*.so only
++  set_target_properties(xenia-libretro PROPERTIES PREFIX "lib")
++endif()
+ 
+ # As xe_target_defaults, without -Werror: the core's own code is not held
+ # to it
+@@ -148,7 +151,9 @@ elseif(ANDROID)
+   target_link_libraries(xenia-libretro PRIVATE android log)
+   # FFmpeg's assembly reaches its tables PC-relative, which a shared object
+   # allows only for symbols bound inside it
+-  target_link_options(xenia-libretro PRIVATE -Wl,-Bsymbolic)
++  # 3DECKER-NX: and only the libretro API out, as on Linux: the app's process has other libraries with the same parts
++  target_link_options(xenia-libretro PRIVATE -Wl,-Bsymbolic
++    "-Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/link.T" -Wl,--exclude-libs,ALL)
+ elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+   # Only the libretro API out of the core (the version script: it exported
+   # some sixteen thousand symbols before), and its own symbols bound inside
+diff --git a/libretro/libretro.cpp b/libretro/libretro.cpp
+index e8d1e3c..c156cb3 100644
+--- a/libretro/libretro.cpp
++++ b/libretro/libretro.cpp
+@@ -43,6 +43,8 @@ extern std::streambuf* (*zarchive_open_hook)(const std::filesystem::path& path);
+ #include "xenia/base/filesystem.h"
+ #include "xenia/base/cvar.h"
+ #include "xenia/base/logging.h"
++#include "xenia/base/memory.h"
++#include "xenia/base/threading.h"
+ #ifdef _WIN32
+ #include "xenia/base/main_win.h"
+ #endif
+@@ -290,6 +292,7 @@ static bool s_launch_on_context_reset = false;
+ // Defined among the libretro API functions, inside their extern "C"
+ extern "C" {
+ static void launch_game(void);
++static void write_boot_error(const char *why);
+ }
+ static void xenia_stop_emulator(void);
+ static void xenia_log(enum retro_log_level level, const char *fmt, ...);
+@@ -651,6 +654,7 @@ static void vulkan_context_reset(void) {
+                   iface ? iface->interface_type : -1,
+                   iface ? iface->interface_version : 0);
+         vulkan_hw_render_active = false;
++        write_boot_error("no Vulkan");
+         return;
+     }
+     vk_hw = (const struct retro_hw_render_interface_vulkan *)iface;
+@@ -2259,6 +2263,16 @@ RETRO_API void retro_set_input_poll(retro_input_poll_t cb)            { core_sta
+ RETRO_API void retro_set_input_state(retro_input_state_t cb)          { core_state.input_state_cb = cb; }
+ 
+ RETRO_API void retro_init(void) {
++#ifdef __ANDROID__
++    // 3DECKER-NX: what Xenia's own Android app does first (InitializeAndroidAppFromMainThread), which nothing here did: without it the
++    // console's memory is asked of /dev/ashmem, which Android refuses to an app made for version 10 or later
++    static bool android_ready = false;
++    if (!android_ready) {
++        xe::threading::AndroidInitialize();
++        xe::memory::AndroidInitialize();
++        android_ready = true;
++    }
++#endif
+     xenia_log(RETRO_LOG_INFO, "Xenia Edge libretro core %s, built from commit %s\n",
+               XENIA_LIBRETRO_VERSION, XENIA_LIBRETRO_COMMIT);
+     core_state.audio_sample_rate  = 48000.0;
+@@ -2460,6 +2474,15 @@ RETRO_API bool retro_load_game(const struct retro_game_info *info) {
+     return game_loaded;
+ }
+ 
++// 3DECKER-NX: LibretroDroid has no answer to the message: the app looks for this file
++static void write_boot_error(const char *why) {
++    if (!core_state.save_dir[0]) return;
++    FILE *f = fopen((std::string(core_state.save_dir) + "/boot-error.txt").c_str(), "wb");
++    if (!f) return;
++    fputs(why, f);
++    fclose(f);
++}
++
+ static void launch_game(void) {
+     bool ok = xenia_setup_and_launch(core_state.game_path);
+ 
+@@ -2469,6 +2492,7 @@ static void launch_game(void) {
+     if (ok) {
+         pause_watchdog_start();
+     } else {
++        write_boot_error("the game did not start");
+         struct retro_message msg = { "Xenia could not start the game - see the log", 600 };
+         core_state.environ_cb(RETRO_ENVIRONMENT_SET_MESSAGE, &msg);
+     }
+diff --git a/libretro/libretro_vfs.c b/libretro/libretro_vfs.c
+index 8b2623a..a513efd 100644
+--- a/libretro/libretro_vfs.c
++++ b/libretro/libretro_vfs.c
+@@ -16,6 +16,9 @@
+ #include <sys/types.h>
+ 
+ static struct retro_vfs_interface *vfs;
++/* 3DECKER-NX: the version of it. LibretroDroid says yes to any and writes the one it has, 2, whose table is
++ * shorter: stat and the folders would be read past its end. */
++static unsigned vfs_version;
+ 
+ #if !defined(_WIN32)
+ static unsigned vfs_mode(const char *mode) {
+@@ -99,6 +102,12 @@ static int64_t vfs_file_size(const char *path) {
+ }
+ 
+ bool xenia_vfs_stat(const char *path, bool *is_directory, uint64_t *size) {
++    if (vfs_version < 3) {   /* 3DECKER-NX: a file that opens is there */
++        const int64_t n = vfs_file_size(path);
++        *is_directory = false;
++        *size = n > 0 ? (uint64_t)n : 0;
++        return n >= 0;
++    }
+     const int flags = vfs->stat(path, NULL);
+     if (!(flags & RETRO_VFS_STAT_IS_VALID)) return false;
+     *is_directory = (flags & RETRO_VFS_STAT_IS_DIRECTORY) != 0;
+@@ -112,7 +121,7 @@ bool xenia_vfs_stat(const char *path, bool *is_directory, uint64_t *size) {
+ 
+ bool xenia_vfs_list(const char *path, void *context,
+                     void (*entry)(void *context, const char *name, bool is_directory, uint64_t size)) {
+-    struct retro_vfs_dir_handle *dir = vfs->opendir(path, true);
++    struct retro_vfs_dir_handle *dir = vfs_version < 3 ? NULL : vfs->opendir(path, true);
+     if (!dir) return false;
+     while (vfs->readdir(dir)) {
+         const char *name = vfs->dirent_get_name(dir);
+@@ -142,6 +151,7 @@ bool xenia_vfs_init(retro_environment_t environ_cb) {
+     struct retro_vfs_interface_info info = {3, NULL};
+     if (!environ_cb(RETRO_ENVIRONMENT_GET_VFS_INTERFACE, &info) || !info.iface) return false;
+     vfs = info.iface;
++    vfs_version = info.required_interface_version < 3 ? info.required_interface_version : 3;
+ #if defined(_WIN32)
+     return false;
+ #else
+diff --git a/src/xenia/kernel/xam/xam_xnet.cc b/src/xenia/kernel/xam/xam_xnet.cc
+index 8ca43f5..e6c2028 100644
+--- a/src/xenia/kernel/xam/xam_xnet.cc
++++ b/src/xenia/kernel/xam/xam_xnet.cc
+@@ -81,7 +81,8 @@ DEFINE_string(network_tunnel_address, "255.255.255.255",
+               "Where the network tunnel sends: the LAN broadcast address "
+               "or the IPv4 address of one other instance.",
+               "Network");
+-DEFINE_bool(network_live_local_only, false,
++// 3DECKER-NX: on, and UPnP below off: no game reaches servers on the internet, nor the router, on its own
++DEFINE_bool(network_live_local_only, true,
+             "Keeps Live sessions on the local network. They aren't listed on "
+             "the Nostr relays, searches don't look there and players over "
+             "the internet can't join them.",
+@@ -99,7 +100,7 @@ DEFINE_string(network_nostr_relays,
+               "Nostr relays, separated by spaces, through which Xenia "
+               "instances find each other to play over the internet.",
+               "Network");
+-DEFINE_bool(network_upnp, true,
++DEFINE_bool(network_upnp, false,
+             "Asks the router, with UPnP, to forward the ports Live sessions "
+             "use from the internet while they last, so players behind "
+             "stricter NATs can reach this one.",
