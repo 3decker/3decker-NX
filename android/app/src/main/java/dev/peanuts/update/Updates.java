@@ -411,6 +411,7 @@ public final class Updates {
     public static void install(Activity a) {
         if (offer == null || phase == Phase.RUNNING || phase == Phase.CHECKING) return;
         if (phase == Phase.INSTALLING) { if (confirm != null) ask(a); return; }
+        try { Install.free(a.getApplicationContext()); } catch (Problem p) { fail(Phase.INSTALLING, p); return; }   // before the copy too: the open game's save may still change
         String tag = offer.tag;
         dev.nxnative.android.UpdateSavesUi.beforeInstall(a, offer.version, () -> { if (offer != null && offer.tag.equals(tag)) handOver(a); });   // never another release than the one asked for
     }
