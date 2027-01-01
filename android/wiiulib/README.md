@@ -120,8 +120,9 @@ The app's one driver store (`files/gpu_drivers/`, `ConsoleDrivers`) serves Cemu 
 and copies the library itself, so a driver picked for Wii U in the app's GPU driver page is given as the store's folder, at the start of `:wiiu` and
 `:wiiu_emu`. Its `customDrivers/` folder is taken into the store once and left in place (its own screen and game profiles may name it).
 
-**At the next rebuild of the AAR:** hide liblinkernsbypass's libdl-named symbols too (android/3dslib/README.md, "GPU drivers"): `libhook_impl_wiiu.so` and
-`libCemuAndroid.so` still export them.
+`fixes-217`'s `loader-names` (ours) hides the five names of liblinkernsbypass that are also libdl's, in `libhook_impl_wiiu.so` and `libCemuAndroid.so`, as the Switch engine's copy and the
+3DS library have them: exported there, they made every custom driver crash on Android 11 (GitHub #1). Nobody has told of it with Wii U, and it is not tried on a phone with Android 11.
+After a build, `NX_WIIU_AAR=<the AAR> python dm/tools/tests/test_android_wiiu_fixes_217.py` looks for them in its libraries.
 
 ## Spanish and Portuguese
 
