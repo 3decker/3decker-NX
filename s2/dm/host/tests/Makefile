@@ -898,7 +898,7 @@ $(B)/t_android_crash_trace: t_android_crash_trace.c $(VKA)/vka_crash_trace.inc |
 # The driver host memory and Vulkan object counts of the memory maps diagnostics (vka_hostmem.h; vka_hostmem.c)
 $(B)/t_android_devalloc: t_android_devalloc.c $(VKA)/vka_devalloc.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_devalloc.c
-$(B)/t_android_hostmem: t_android_hostmem.c $(VKA)/vka_hostmem.h | $(B)
+$(B)/t_android_hostmem: t_android_hostmem.c $(VKA)/vka_hostmem.h $(VKA)/vka_alloctime.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_hostmem.c
 # Speculative compiles that did not finish: the busy and unfinished sets and their files (vka_pwbusy.h; vka_pso.c spec_begin / spec_end / unf_load)
 $(B)/t_android_pwbusy: t_android_pwbusy.c $(VKA)/vka_pwbusy.h | $(B)

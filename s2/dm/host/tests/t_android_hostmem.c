@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <stdint.h>
 #include "../../gfx/vk_android/vka_hostmem.h"
+#include "../../gfx/vk_android/vka_alloctime.h"
 
 static int fails;
 #define CHECK(c, ...) do { if (!(c)) { fails++; printf("FAIL %s:%d: ", __FILE__, __LINE__); printf(__VA_ARGS__); printf("\n"); } } while (0)
@@ -58,6 +59,16 @@ int main(void) {
     vko_line(&o, line, sizeof line);
     CHECK(strstr(line, "images 1 (2)") && strstr(line, "command buffers 33 (33)") && strstr(line, "pipelines 0 (0)"), "objects: %s", line);
     vko_line(&o, tiny, sizeof tiny); CHECK(strlen(tiny) == sizeof tiny - 1, "objects line cut at the end");
+
+    // the allocation times by free memory (DM_VK_ALLOC_TIME): each call in the row of the memory free before it, ms per MiB, the longest; the table every 10 s
+    static vkat at; char al2[700];
+    vkat_text(&at, al2, sizeof al2); CHECK(strstr(al2, "none"), "no calls: %s", al2);
+    vkat_add(&at, 99ull << 20, 10 << 20, 40000000); vkat_add(&at, 20ull << 20, 10 << 20, 20000000); vkat_add(&at, 100ull << 20, 4 << 20, 1000000); vkat_add(&at, 5000ull << 20, 100 << 20, 50000000);
+    vkat_text(&at, al2, sizeof al2);
+    CHECK(strstr(al2, "under 100 MiB: 2 calls, 20.0 MiB, 60.0 ms (3.000 ms per MiB, longest 40.0 ms)"), "%s", al2);
+    CHECK(strstr(al2, "under 300 MiB: 1 calls, 4.0 MiB, 1.0 ms (0.250 ms") && strstr(al2, "1200 MiB or more: 1 calls, 100.0 MiB, 50.0 ms (0.500 ms") && !strstr(al2, "under 600"), "%s", al2);
+    char cut[40]; vkat_text(&at, cut, sizeof cut); CHECK(strlen(cut) == sizeof cut - 1, "cut at the end");
+    CHECK(!vkat_due(&at, 5, 100) && !vkat_due(&at, 104, 100) && vkat_due(&at, 105, 100) && !vkat_due(&at, 106, 100), "the table once per period");
 
     if (!fails) printf("t_android_hostmem: ok\n");
     return fails != 0;

@@ -57,6 +57,7 @@ An error for a RomFS image that ends early (s2 hle_fs.c, t_fs.c) after asterwake
 A texture upload without memory for its copy, and its barrier after an upload batch that cannot start again (vka_tex.c, vka_dev.c, test_vka_upload_edges.py) after asterwake 857f1636 and f4b02a39 (Link-248), GPL-3.0
 A notice in place of a 50 us sleep for a thread held in a same-core handoff of a Switch 2 game (s2 hle_thread.c, t_handoff_wait.c) from our Switch 1 engine, which has it from Peanuts Native, GPL-3.0; pointed out by BananaNative 33b08d5d (UrDone4), MIT, whose 50 us look it keeps
 Which parked images go first over DM_VK_IMG_PARK_MB, the ones another image was drawn over (s2 vka_tex.c, vka_texlimit.h, test_park_cap.py) after the idea of mkw-recomp PR 468 (AngeloAscheri), MIT
+Timing vkAllocateMemory on the recording thread (s2 vka_hostmem.c, vka_alloctime.h, t_android_hostmem.c) after TheRealBeaw, GPL-3.0-or-later; the table by free memory is ours
 Prepare's compression level for a Switch 2 game's shaders (s2 PackService.java, test_vk_android_results.py) after asterwake f875e9a2 (Link-248), GPL-3.0: the level only
 The lower screen of Switch 2 games on handhelds other than the AYN Thor (s2 ThorLowerScreen.java, S2Hooks.java, their test) after asterwake #76 (ranger-blue), GPL-3.0
 The Nintendo DS's lower screen on the second display (NdsSecond.java, NdsTwo.java): the idea of melonDS Android (Rafael Caetano), GPL-3.0, no code of it

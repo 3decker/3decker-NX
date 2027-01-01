@@ -72,6 +72,7 @@
     X(DM_VK_AFF_LANES,           0, live, perf, "", 0, "=<digits>: one phone core for each Switch core: the game's threads pinned to Switch core 0 run on the CPU of the first digit...") \
     X(DM_VK_AFF_REPLAY,          0, live, perf, "", 0, "=<mask>: sets the replay worker thread's CPU affinity to that CPU bit mask when the value changes; -1: kept on the...") \
     X(DM_VK_AHEAD_GROUP,         1, live, tex, "", 0, "1: hint up to eight pending samples under pressure (1 MiB outstanding), 2: measure the same group without early hints") \
+    X(DM_VK_ALLOC_TIME,          0, live, mem, "", 0, "1: times every vkAllocateMemory call of the recording thread and logs, every 10 s, calls, MiB and ms per MiB by how much memory the phone had free, plus each call over 5 ms (first 60). Needs DM_VK_OBJCOUNT (default 1)") \
     X(DM_VK_ANISO,                 0, restart, tex, "", 0, "=<2..16>: the least anisotropic filtering of the samplers that filter linearly across mip levels (vka_sampboost.h)") \
     X(DM_VK_ATLAS_OBSERVE,       0, restart, tex, "", 0, "1: observe reuse of pool-named CPU images at area loads for up to 120 seconds (no cache changes)") \
     X(DM_VK_BANDS,               1, live, tex, "", 0, "0: a tracked block-linear 2D texture whose storage the CPU wrote is re-uploaded whole instead of only the...") \
