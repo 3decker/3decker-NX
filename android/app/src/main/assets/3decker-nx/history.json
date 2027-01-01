@@ -5496,6 +5496,40 @@
    "area": "reportes"
   },
   {
+   "id": "2.1.8-reporte-sin-texto-de-android",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El reporte de un juego que se cerró ya no lleva el texto que escribe Android. Lleva el número del motivo y, si lo conocemos, el motivo con palabras de la app.",
+    "pt": "O relatório de um jogo que fechou não leva mais o texto que o Android escreve. Leva o número do motivo e, se o conhecemos, o motivo com palavras do app.",
+    "en": "The report of a game that closed no longer carries the text Android writes. It carries the reason's number and, when we know it, the reason in the app's own words."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.1.8-reporte-por-que-se-detuvo-la-app",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los reportes pueden decir por qué se detuvo la propia app fuera de un juego. Solo llevan el tipo de motivo que da Android y, si la app no respondía, en qué parte de su código estaba. Nada de tus archivos, tus juegos ni otras apps. Lo ves antes de enviar y, si no adjuntas el registro, no se manda. No lo hemos probado en un teléfono.",
+    "pt": "Os relatórios podem dizer por que o próprio app parou fora de um jogo. Levam só o tipo de motivo que o Android informa e, se o app não respondia, em que parte do código dele estava. Nada dos seus arquivos, dos seus jogos nem de outros apps. Você vê isso antes de enviar e, se não anexar o registro, não é enviado. Ainda não testamos em um celular.",
+    "en": "Reports can say why the app itself stopped outside a game. They carry only the kind of reason Android gives and, if the app was not responding, which part of its code it was in. Nothing of your files, your games or other apps. You see it before sending and, if you do not attach the log, it is not sent. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.8-ocarina-mapa-segunda-pantalla",
    "version": "2.1.8",
    "date": "-",

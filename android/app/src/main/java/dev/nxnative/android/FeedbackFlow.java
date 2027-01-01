@@ -276,6 +276,8 @@ final class FeedbackFlow {
         String missing = withLog(k) ? Feedback.missingFiles(log) : null;   // 3DECKER-NX: the game's own files it did not find (Mortal Kombat 1, report #3126)
         if (missing != null) f.put(Feedback.MISSING, missing);
         if (withLog(k)) f.putAll(Feedback.fromLog(log));   // 3DECKER-NX: the last, as the first ones to go from a link that is too long
+        String stop = log != null && (k == Feedback.Kind.CRASH || k == Feedback.Kind.BUILD) ? ExitWatch.appStop(a) : null;   // 3DECKER-NX: why the app itself stopped, outside a game; only with the log's box, which leaves it out too
+        if (stop != null) f.put(Feedback.APP_STOPPED, stop);
         Map<String, String> answers = back.answers;
         int[] rating = k == Feedback.Kind.WORKS ? back.rating : new int[] {0};   // stars for a game that works only: a problem has none
         boolean[] low = back.low;   // 3DECKER-NX: a game that works with 3 stars or fewer: what was wrong, to tap
@@ -362,7 +364,7 @@ final class FeedbackFlow {
         lines.setTypeface(android.graphics.Typeface.MONOSPACE);
         lines.setTextIsSelectable(true);
         boolean missed = f.containsKey(Feedback.MISSING), more = auto && !java.util.Collections.disjoint(f.keySet(), Feedback.FROM_LOG);
-        android.widget.TextView none = Ui.small(a, (more ? t(a, FROM_LOG_NOTE) + "\n" : "") + (missed ? t(a, MISSING_NOTE) + "\n" : "")
+        android.widget.TextView none = Ui.small(a, (more ? t(a, FROM_LOG_NOTE) + "\n" : "") + (auto && f.containsKey(Feedback.APP_STOPPED) ? t(a, APP_STOP_NOTE) + "\n" : "") + (missed ? t(a, MISSING_NOTE) + "\n" : "")
                 + (missed || auto && f.containsKey(Feedback.LAST_FILES) ? t(a, MISSING_NONE) : t(a, "No file names, folders or accounts are in it.")));
         android.widget.TextView stutter = f.containsKey("stutter_count") ? Ui.small(a, t(a, STUTTER_NOTE)) : null;
         // 3DECKER-NX: what is sent, kept and for how long (PRIVACY.md, in the APK)
@@ -627,6 +629,9 @@ final class FeedbackFlow {
 
     /** 3DECKER-NX: what the lines of Feedback.fromLog are, under them */
     static final String FROM_LOG_NOTE = "These lines come from the game's log, and do not go if you leave the log out: last_files, the game's own files it read just before it closed; not_drawn, what was left out of the picture; missing_shaders, the graphics (shaders) the game did not find; graphics_memory, how much graphics memory was used, free and allowed.";
+
+    /** 3DECKER-NX: what the app_stopped line is (AppStop), under it */
+    static final String APP_STOP_NOTE = "The app_stopped line says why the app itself, not a game, stopped the last time, in the last 7 days: the kind of reason Android gives and, if it was not responding, where it was in the app's own code. It does not go if you leave the log out.";
 
     /** PowerManager's thermal status in words, with its number */
     static String thermal(String n) {
