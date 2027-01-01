@@ -111,6 +111,7 @@ public final class Library {
     static void listFor(Activity a) {
         if (!unlisted(a) || scanning) return;
         pageScan = current == null;
+        IconCache.setUp(PeanutsPrefs.iconsDir(a), Library::landed);   // as preloadIcons, which only Home calls: a cover the cache let go of is read again
         (current != null ? current : new Library(a)).scan();
     }
     private static boolean pageScan;   // the scan that runs was started by listFor with no Home

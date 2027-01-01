@@ -27,7 +27,7 @@ class PeanutsPrefs { static String dir = "games"; static String gameDir(Object a
 class LogoSpark { static class Scan { static void start(Object o) {} static void stop() {} } }
 class PackImportUi { static void scanned(Activity a) {} }
 class LibrarySettings { static void scanned() {} }
-class IconCache { static boolean has(String id) { return true; } static Bitmap decode(File f) { return null; } static void put(String id, Bitmap b) {} }
+class IconCache { static void setUp(File d, java.util.function.BiConsumer<String, Bitmap> b) {} static boolean has(String id) { return true; } static Bitmap decode(File f) { return null; } static void put(String id, Bitmap b) {} }
 class GamePictures { static volatile boolean broken; static void sync(Activity a, List<LibraryScanner.Title> t, List<Upstream.Entry> l) { if (broken) { broken = false; throw new IllegalStateException(); } } }
 class GameEnv { static void ensureDefaults(Activity a, String id) {} static void ensureBuildId(Activity a, String id, File f) {} }
 class CompanionPort { static class Item {} static void resetNames() {} static List<Item> fetch() { return new ArrayList<>(); } }
