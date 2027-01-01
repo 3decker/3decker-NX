@@ -960,6 +960,14 @@ The replay on Metal (`dm/gfx/nvn/nvn_mtl.m`) and the Vulkan and OpenGL layers. E
 - **Found on:** [Untitled Goose Game](../../dm/games/010082400BCC6000/README.md) (`010082400BCC6000`, v458752) and [Sea of Stars](../../dm/games/01008C0016544000/README.md) (`01008C0016544000`, v983040, #888), OnePlus 13R (Snapdragon 8 Gen 3, Adreno 750), 2026-11-27; [Hollow Knight: Silksong](../../dm/games/010013C00E930000/README.md) (AYN Odin 2, 512.676) and [TRIANGLE STRATEGY](../../dm/games/0100CC80140F8000/README.md) (AYN Thor, 512.676.53), 2026-11-29. Turnip was not affected.
 <!-- PEANUTS(upstream-candidate) end -->
 
+### A draw takes the textures of a later draw on Qualcomm's driver (Android)
+
+- **Symptom:** (Qualcomm's own driver) clothes flip to another plain colour and back as the view moves, a whole part at a time and steady while the view is still; in the same scenes meshes with a long spike or a huge flat triangle. No `[RED]` line.
+- **Cause:** the driver keeps the set pushed last at a bind point. When an ordinary descriptor set was bound at set 0 since (a layout past `maxPushDescriptors`, 32 there), the next push of the **same** layout goes into the same memory, though a draw already recorded still reads it. So push A, draw, bind a set, draw, push A, draw: the first draw reads the third one's textures and buffers. Found by Toakhorizone (Ganupi-Peanut `e536ff70`), who showed it without a game in a small test program on 512.842.31 (Adreno 840).
+- **Fix:** `DM_VK_PUSH_SPLIT` (on with Qualcomm's driver, off elsewhere): in exactly that case one sampler is pushed first with a layout no shader has, and the driver takes new memory (`vka_pushsplit.h`, `vka_dev.c` `push_split_install`). It sits under the command encoder, so it sees the calls in the driver's order, with a state for each command buffer. An empty push that is not needed is not harmless: a push of only the changed descriptors (`DM_VK_PUSH_DELTA`) would lose the rest. After a set the replay always pushes them all (`vka_draw.c` `sets_push`), so the two do not meet.
+- **Open:** not run on a phone here; other versions of the driver are unknown. To compare: the same still view with `DM_VK_PUSH_SPLIT` 0 and 1, live, on the phone's own driver. Candidates: reports of wrong colours on the system driver (Mortal Kombat 11, 1769 and 1386).
+- **Found on:** Ocarina of Time (a Switch 2 game, on the author's tablet: wrong with 0, right with 1).
+
 ## Vertex input and draws
 
 ### Integer vertex inputs

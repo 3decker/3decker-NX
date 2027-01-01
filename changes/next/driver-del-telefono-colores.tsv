@@ -1,0 +1,9 @@
+games	-
+area	drivers
+kind	gráficos
+status	en prueba
+tier	todas
+es	Con el driver propio de un teléfono Adreno, algunas piezas podían tomar los colores o las texturas de otra por momentos. Ya no debería pasar. Solo cambia con ese driver, y no lo hemos probado todavía en nuestros teléfonos.
+pt	Com o driver próprio de um celular Adreno, algumas peças podiam pegar por instantes as cores ou texturas de outra. Isso não deve mais acontecer. Só muda com esse driver, e ainda não testamos nos nossos celulares.
+en	With an Adreno phone's own driver, some parts could take another part's colours or textures for moments. That should not happen any more. It only changes with that driver, and we have not tested it on our phones yet.
+source	Ganupi-Peanut e536ff70; vka_pushsplit.h; DM_VK_PUSH_SPLIT

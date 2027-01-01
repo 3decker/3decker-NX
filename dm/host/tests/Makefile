@@ -208,6 +208,7 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_android_pace
 	$(B)/t_android_caphold
 	$(B)/t_android_ubround
+	$(B)/t_android_pushsplit
 	$(B)/t_android_skipwarn
 	$(B)/t_android_gmem
 	$(B)/t_android_cbrenew
@@ -1261,6 +1262,10 @@ $(B)/t_android_gmem: t_android_gmem.c $(VKA)/vka_gmem.h ../../gfx/nvn/dmsh_abi.h
 # The pace line's parts (vka_pace.h)
 $(B)/t_android_pace: t_android_pace.c $(VKA)/vka_pace.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_pace.c -lm
+# 3DECKER-NX: the empty push between an allocated set and the next pushed one on Qualcomm's driver (vka_pushsplit.h)
+run: $(B)/t_android_pushsplit
+$(B)/t_android_pushsplit: t_android_pushsplit.c $(VKA)/vka_pushsplit.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_pushsplit.c
 # 3DECKER-NX: the bound size of a uniform buffer (vka_ubround.h)
 run: $(B)/t_android_ubround
 $(B)/t_android_ubround: t_android_ubround.c $(VKA)/vka_ubround.h | $(B)

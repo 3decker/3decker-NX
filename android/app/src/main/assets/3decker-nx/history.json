@@ -6200,6 +6200,23 @@
    "area": "crash"
   },
   {
+   "id": "2.1.3-driver-del-telefono-colores",
+   "version": "2.1.3",
+   "date": "-",
+   "games": [],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Con el driver propio de un teléfono Adreno, algunas piezas podían tomar los colores o las texturas de otra por momentos. Ya no debería pasar. Solo cambia con ese driver, y no lo hemos probado todavía en nuestros teléfonos.",
+    "pt": "Com o driver próprio de um celular Adreno, algumas peças podiam pegar por instantes as cores ou texturas de outra. Isso não deve mais acontecer. Só muda com esse driver, e ainda não testamos nos nossos celulares.",
+    "en": "With an Adreno phone's own driver, some parts could take another part's colours or textures for moments. That should not happen any more. It only changes with that driver, and we have not tested it on our phones yet."
+   },
+   "area": "drivers"
+  },
+  {
    "id": "2.1.3-discos-cierre-de-archivo",
    "version": "2.1.3",
    "date": "-",
