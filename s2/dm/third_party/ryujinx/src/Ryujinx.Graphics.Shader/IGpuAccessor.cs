@@ -58,6 +58,15 @@ namespace Ryujinx.Graphics.Shader
         }
 
         /// <summary>
+        /// 3DECKER-NX: whether an NVN2 compute shader's image handle is also looked for when the uniform slot's address was parked in local or shared memory (UniformSlotImages).
+        /// Off, the shaders come out as before: it is on only for a game whose profile asks for it (shader_uniform_handles spilled).
+        /// </summary>
+        bool QuerySpilledHandleWords()
+        {
+            return false;
+        }
+
+        /// <summary>
         /// NVN2 (Switch 2) graphics stages: the stage's own constant bank, c[25 + stage index], which holds the buffer entries the game pushes into graphics push block
         /// 1 + stage index; the translator maps it onto that block of c[24] (AStageBlock). -1 for other shaders.
         /// </summary>

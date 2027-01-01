@@ -2065,7 +2065,7 @@ public final class MainActivity extends Activity {
                     updateTick();
                 } else if (problem.playable) {
                     File pack = new File(g.packDir);
-                    boolean offer = !Prefs.shaderUpdateDismissed(this, g.titleId, BuildConfig.NX_DMSH_VK_CHAIN) && Ondevice.verifyText(pack) == null
+                    boolean offer = !Prefs.shaderUpdateDismissed(this, g.titleId, Pack.offerId(pack, g.titleId)) && Ondevice.verifyText(pack) == null
                             && (Pack.shadersKnownStale(pack, g.titleId) || !Pack.shaderLayerFills(pack, g.titleId, Prefs.layerEnv(this, g.titleId)));
                     if (offer) state(st, Tx.s(R.string.home_ready_update), R.color.bn_accent, ST_SOFT);
                     else state(st, Tx.s(R.string.home_ready), R.color.bn_leaf, ST_HIDDEN);

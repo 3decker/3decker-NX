@@ -366,7 +366,8 @@ WORKER = globals().get("VK_BUILD_WORKER")   # set when this run is one of the bu
 _bad = [] if WORKER else check_translator(XLATE_LIB)   # (the parent checked the same translator)
 if _bad: sys.exit('\n'.join('[RED] translator does not match the lock file: ' + b for b in _bad))
 GAME = dmsh_chain.load_game(); INPUTS = dmsh_chain.inputs(GAME)
-UNIFORM_HANDLES = GAME.get('shader_uniform_handles', 'off') == 'on'   # likewise a profile's choice: the translator resolves compute handles loaded from uniform buffers (BindlessElimination.cs)
+UNIFORM_HANDLES = GAME.get('shader_uniform_handles', 'off') in ('on', 'spilled')   # likewise a profile's choice: the translator resolves compute handles loaded from uniform buffers (BindlessElimination.cs)
+SPILLED_HANDLES = GAME.get('shader_uniform_handles', 'off') == 'spilled'   # also those whose buffer address the shader parked in local or shared memory (UniformSlotImages.cs)
 POOL_WINDOWS = GAME.get('shader_pool_windows', 'off') == 'on'   # the profile's choice: it is one of the inputs (shader_*), so only a game that turns it on gets another library
 import dmsh_facts
 FACTS = dmsh_facts.load()
@@ -1303,6 +1304,7 @@ def run_batch(batch, count=True):
                 with open(job['code'], 'wb') as f: f.write(folded)
         job.update(ANSWERS)
         if UNIFORM_HANDLES and STAGE_OF[key] == 'cs': job['uniform_handles'] = True
+        if SPILLED_HANDLES and STAGE_OF[key] == 'cs': job['spilled_handles'] = True
         if STAGE_OF[key] == 'ms': job['gl_depth_spec'] = VK['SPEC_GL_DEPTH']; mesh_code(record, job)
         jobs[key], c1s[key] = job, c1
     r = translate([jobs[k] for k in batch], bd, batch[0])

@@ -120,7 +120,7 @@ final class PackFind {
     }
 
     private static int shaderTierBlocking(File packDir, String id, boolean dump) {
-        if (Pack.libraryProblem(packDir, id) == null) return READY;
+        if (Pack.libraryProblem(packDir, id) == null || Pack.remakeOffered(packDir, id) != null) return READY;   // 3DECKER-NX: remakeOffered plays as it is
         Profile prof = Pack.host(packDir, id);
         if (prof == null) return -1;
         List<String> older = ShaderLibs.older(packDir, id, BuildConfig.NX_DMSH_VK_CHAIN);

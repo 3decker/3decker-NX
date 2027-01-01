@@ -253,8 +253,8 @@ def header(g, runtime=False):
     if aw and aw not in ('1920x1080', 'original', '1280x720'): sys.exit(f'{g.id}: android_window must be 1920x1080, original or 1280x720: {aw}')
     pl = g.get('pad_layout', 'simple')   # the virtual gamepad's first layout (DmGamepad.m; afterwards whatever the player switched to in game is kept): simple = 2D, full = 3D (D-pad, right stick, L3 / R3),
     if pl not in ('simple', 'full', 'touch'): sys.exit(f'{g.id}: pad_layout must be simple, full or touch: {pl}')   # touch = Tap (no control: every touch goes to the game's touch screen)
-    suh = g.get('shader_uniform_handles', 'off')   # compute texture and image handles loaded from uniform buffers resolved to their word (BindlessElimination.cs UniformHandleWord): on / off
-    if suh not in ('on', 'off'): sys.exit(f'{g.id}: shader_uniform_handles must be on or off: {suh}')
+    suh = g.get('shader_uniform_handles', 'off')   # compute texture and image handles loaded from uniform buffers resolved to their word (BindlessElimination.cs UniformHandleWord): on / off; spilled also follows an address parked in memory (UniformSlotImages.cs)
+    if suh not in ('on', 'spilled', 'off'): sys.exit(f'{g.id}: shader_uniform_handles must be on, spilled or off: {suh}')
     spw = g.get('shader_pool_windows', 'off')   # raw global memory read through one pool table lookup a page (vk_android_spv.py pool_windows): on / off
     if spw not in ('on', 'off'): sys.exit(f'{g.id}: shader_pool_windows must be on or off: {spw}')
     sks = g.get('shader_key_skip', '')   # control-section bytes the shader keys hash as zeros, <offset>+<length> (hle_nvn.c keys_hash, shader_split.py key_ctl; Batman: Arkham Knight: GLSLC's compile information, 0x770+0x78)
@@ -278,6 +278,8 @@ def header(g, runtime=False):
     if tds not in ('on', 'off'): sys.exit(f'{g.id}: tex_dyn_slots must be on or off: {tds}')
     tsf = g.get('tex_soft', 'off')   # large block-compressed packaged textures kept without their finest level (Android: vka_tex.c "Soft textures", vka_soft.h; from plumber-racer-2's nvn_mtl.m tex_soft): on / off
     if tsf not in ('on', 'off'): sys.exit(f'{g.id}: tex_soft must be on or off: {tsf}')
+    for r in g.values('remake_offer'):   # Android: inputs digests of this game's older shader libraries that still play; the new one is offered (Pack.remakeOffered)
+        if r != ['older'] and (not r or not all(re.fullmatch('[0-9a-f]{12}', d) for d in r)): sys.exit(f'{g.id}: remake_offer takes inputs digests (12 hex digits, dmsh_chain.py --inputs), or older: {r}')
     rsv = g.get('ram_saver', 'off')   # Android: RAM saver starts on for this game on devices of 12 GB or less (Strong on 8 GB; Prefs.ramSaverDefault): on / off
     if rsv not in ('on', 'off'): sys.exit(f'{g.id}: ram_saver must be on or off: {rsv}')
     evw = g.get('event_wait', 'on')   # Android: GPU event and sync waits across NVN queues honoured by the Vulkan replay (vka_worker.c qs_on; DM_VK_EVENT_WAIT overrides): on / off

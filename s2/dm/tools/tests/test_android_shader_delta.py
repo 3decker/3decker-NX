@@ -510,6 +510,27 @@ class Launcher(unittest.TestCase):
         self.assertEqual(self.java('playable', pack, GAME, cur, abi, compat), 'v-111111111111', 'one of the APK\'s own ABI first, even when older')
         self.assertEqual(self.java('legacy', pack, GAME, cur), 'none', 'a library of an older ABI is no legacy one')
 
+    def test_offered(self):
+        """3DECKER-NX: this version's library of older tables plays, with the new one offered, only when the profile names those tables (remake_offer)"""
+        pack = self.tmp / 'offered'; abi = delta.abi_digest(); cur, was, now = '76b097613f15', 'e93c1206d1da', '0123456789ab'
+        sh = [('00000000000000aa', [spirv(10, 1)], b'')]; lib = pack / f'shaders/v-{cur}/dmsh_vk.lib'
+        offered = lambda inputs=now, digests=was, version=cur, a=abi: self.java('offered', pack, GAME, version, a, inputs, digests)
+        self.assertEqual(offered(), 'false', 'no library')
+        write_lib(lib, cur, abi=abi, shaders=sh, inputs=was)
+        self.assertEqual(offered(), 'true')
+        self.assertEqual(offered(digests=f'03b05f2f8c0b {was}'), 'true', 'one of several')
+        self.assertEqual(offered(digests=''), 'false', 'a profile without the row: the game waits for its new library')
+        self.assertEqual(offered(digests='03b05f2f8c0b'), 'false', 'tables the row does not name')
+        self.assertEqual(offered(inputs=was), 'false', 'current: nothing to offer')
+        self.assertEqual(offered(inputs='unknown'), 'false', 'an APK that does not know its inputs')
+        self.assertEqual(offered(a='0123456789ab'), 'false', 'another ABI')
+        # a profile without tables: the library's digest holds the dump's, so the note beside it says which profile made it
+        self.assertEqual(offered(digests='older'), 'true', 'made before there was a note')
+        (lib.parent / 'profile.tsv').write_text(f'inputs\t{was}\n', encoding='utf-8'); self.assertEqual(offered(digests='older'), 'true', 'made with other keys')
+        (lib.parent / 'profile.tsv').write_text(f'inputs\t{now}\n', encoding='utf-8'); self.assertEqual(offered(digests='older'), 'false', 'made with these')
+        write_lib(lib, cur, game='0100000000001000', abi=abi, shaders=sh, inputs=was)
+        self.assertEqual(offered(), 'false', "another game's")
+
     def test_restamp(self):
         pack = self.tmp / 'rs'; cur = '6607c8d19abc'; abi = '01b52a48538b'
         sh = [('00000000000000aa', [spirv(10, 1)], b''), ('00000000000000bb', [spirv(40, 2)], b'x' * 33)]

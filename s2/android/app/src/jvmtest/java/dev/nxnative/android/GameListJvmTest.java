@@ -458,6 +458,7 @@ public final class GameListJvmTest {
 
     public static void main(String[] a) throws Exception {
         if (a.length > 0 && a[0].equals("replaced")) { replaced(); System.out.println("ok " + n); return; }
+        if (a.length > 0 && a[0].equals("remakeoffer")) { remakeOffer(new File(a[1])); System.out.println("ok " + n); return; }
         if (a.length > 0 && a[0].equals("registered")) {
             Profile.registry = new File(a[1]);
             String key = Profile.dumpKey(new File(a[2]), a[3]);
@@ -477,6 +478,35 @@ public final class GameListJvmTest {
         program1(new File(run, "program1"));
         unlistedVersion(repo, new File(run, "unlisted-version"), python);
         System.out.println("ok " + n);
+    }
+
+    /**
+     * 3DECKER-NX: a library of this version made from older tables of the profile (game.tsv remake_offer, Profile column 36): the game plays with it and the new one is
+     * offered, nothing starts by itself; "Not now" holds for these tables alone. Without the row the same library keeps the game waiting, as before
+     */
+    static void remakeOffer(File dir) throws Exception {
+        String tid = "0400000000CB0000";
+        Profile p = Profile.curated(tid);
+        File lib = new File(dir, "shaders/v-c0ffee000001/dmsh_vk.lib");
+        check(p.shaderTotal == 5 && p.shaderInputs.equals("0123456789ab") && p.remakeOffer.equals("123456abcdef"), "the row's column: " + p.remakeOffer);
+        check(Pack.remakeOffered(dir, tid) == null && Pack.playableLibrary(dir, tid) == null && Pack.offerId(dir, tid).equals("c0ffee000001"), "no library, no offer");
+        write(lib, library(tid, 5));
+        check(Pack.libraryProblem(dir, tid) != null && lib.equals(Pack.remakeOffered(dir, tid)) && lib.equals(Pack.playableLibrary(dir, tid)), "older tables: the library plays");
+        check(Pack.shaderUpdateAvailable(dir, tid, null) && !Pack.deltaAutomatic(dir, tid, null), "the new one is offered and does not start by itself");
+        check(Pack.offerId(dir, tid).equals("c0ffee000001 0123456789ab"), "a Not now of this version alone does not hide it");
+        p.remakeOffer = "";
+        check(Pack.libraryProblem(dir, tid) != null && Pack.playableLibrary(dir, tid) == null && !Pack.shaderUpdateAvailable(dir, tid, null), "without the row: it waits for its library");
+        p.remakeOffer = "123456abcdef";
+        // a profile without shader tables: any library of the game is current, unless the row offers one made with its keys as they are now
+        tid = "0400000000CC0000"; p = Profile.curated(tid); dir = new File(dir, "no-tables"); lib = new File(dir, "shaders/v-c0ffee000001/dmsh_vk.lib");
+        write(lib, library(tid, 5)); write(new File(lib.getParentFile(), "inputs.tsv"), "game\t" + tid + "\ninputs\t123456abcdef\n");
+        check(p.shaderTotal == 0 && p.remakeOffer.equals("older") && Pack.libraryProblem(dir, tid) != null && lib.equals(Pack.playableLibrary(dir, tid))
+                && Pack.shaderUpdateAvailable(dir, tid, null), "made before: it plays, the new one is offered");
+        write(new File(lib.getParentFile(), "profile.tsv"), "inputs\t0123456789ab\n");
+        check(Pack.libraryProblem(dir, tid) == null && Pack.playableLibrary(dir, tid) == null && !Pack.shaderUpdateAvailable(dir, tid, null), "made with these keys: nothing to offer");
+        p.remakeOffer = "";
+        Files.delete(new File(lib.getParentFile(), "profile.tsv").toPath());
+        check(Pack.libraryProblem(dir, tid) == null && !Pack.shaderUpdateAvailable(dir, tid, null), "without the row: as before");
     }
 
     /** FIX2's npdm for a 64-bit program, as DumpLayout.discover asks */

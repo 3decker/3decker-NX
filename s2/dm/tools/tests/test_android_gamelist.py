@@ -38,11 +38,13 @@ public final class BuildConfig {
             + "\\n%s\\tFixture Two\\t0\\tunknown\\t0 @1.8.0 main=%s sdk=%s"
             + "\\n%s\\tFixture Three\\t0\\tunknown\\t65536 main=%s sdk=%s\\t\\t\\t\\t\\t\\t%s"
             + "\\n0400000000CA0001\\tFixture Edition\\t0\\tunknown\\t0"
-            + "\\n%s\\tFixture Four\\t0\\tunknown\\t131072 main=%s sdk=%s\\t\\t\\t\\t\\t\\t%s";
+            + "\\n%s\\tFixture Four\\t0\\tunknown\\t131072 main=%s sdk=%s\\t\\t\\t\\t\\t\\t%s"
+            + "\\n0400000000CB0000\\tFixture Offer\\t5\\t0123456789ab\\t0%s123456abcdef"
+            + "\\n0400000000CC0000\\tFixture Offer 2\\t0\\t0123456789ab\\t0%solder";
     public static final String NX_DMSH_VK_CHAIN = "c0ffee000001", NX_DMSH_VK_ABI = "abc123abc123", NX_DMSH_VK_ABI_COMPAT = "";
     public static final String NX_DMSH_VK_ABI_SAME = "";
 }
-''' % (FIX_TID, nso_id(2), nso_id(3), *DKB, CHECK, FIX2, nso_id(11), nso_id(3), FIX3, nso_id(2), nso_id(3), CHECK, FIX4, nso_id(2), nso_id(3), KEYCHECK)
+''' % (FIX_TID, nso_id(2), nso_id(3), *DKB, CHECK, FIX2, nso_id(11), nso_id(3), FIX3, nso_id(2), nso_id(3), CHECK, FIX4, nso_id(2), nso_id(3), KEYCHECK, '\\t' * 32, '\\t' * 32)   # Fixture Offer: column 36, remake_offer
 
 
 @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
@@ -69,6 +71,12 @@ class GameListJvm(unittest.TestCase):
         run = self.tmp / 'run'
         run.mkdir()
         r = self.java(REPO, run, sys.executable)
+        self.assertEqual(r.returncode, 0, r.stdout[-3000:] + r.stderr[-3000:])
+        self.assertRegex(r.stdout, r'^ok \d+')
+
+    def test_remake_offer(self):
+        """A library of older tables the profile says still play (remake_offer): the game plays with it and the new one is offered"""
+        r = self.java('remakeoffer', str(self.tmp / 'remake-offer'))
         self.assertEqual(r.returncode, 0, r.stdout[-3000:] + r.stderr[-3000:])
         self.assertRegex(r.stdout, r'^ok \d+')
 

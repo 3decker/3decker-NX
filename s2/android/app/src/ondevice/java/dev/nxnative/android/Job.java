@@ -116,7 +116,8 @@ final class Job {
         // the code only: the pack step takes the library already in the pack (pack_android.py --shader-cache <pack>/shaders: current there, so it stays as it is)
         if (!shaders && !ready && !fake) j.o.put("shader_cache", new File(packDir, "shaders").getPath());
         // the code only, and the pack has no library of this APK's version: nothing to take (the pack step packs without, --optional-shaders), the shader steps are not wanted
-        if (!shaders && !ready && Pack.libraryOf(packDir) == null && !j.asksAll()) j.codeOnly(true);
+        // (3DECKER-NX: or one of older tables the game keeps playing with, Pack.remakeOffered: it stays in the pack as it is)
+        if (!shaders && !ready && (Pack.libraryOf(packDir) == null || Pack.remakeOffered(packDir, r.titleId) != null) && !j.asksAll()) j.codeOnly(true);
         if (ready) j.o.put("state", "done");
         j.o.put("adopted", packDir.getPath());
         j.o.put("redo_code", code);

@@ -184,7 +184,24 @@ final class Pack {
             return ShaderLibs.playableScan(dir, titleId, BuildConfig.NX_DMSH_VK_CHAIN,
                     BuildConfig.NX_DMSH_VK_ABI, scan.shaderInputs, scan.shaderTotal);
         }
+        File own = remakeOffered(dir, titleId);
+        if (own != null) return own;
         return ShaderLibs.playable(dir, titleId, BuildConfig.NX_DMSH_VK_CHAIN, BuildConfig.NX_DMSH_VK_ABI, BuildConfig.NX_DMSH_VK_ABI_COMPAT);
+    }
+
+    /**
+     * 3DECKER-NX: this APK's library when it is of older tables of the profile that the profile says still play (game.tsv remake_offer, ShaderLibs.offered): the game plays
+     * with it and the page offers the better one, nothing starts by itself. null otherwise
+     */
+    static File remakeOffered(File dir, String titleId) {
+        Profile p = host(dir, titleId);
+        return p == null || p.generated ? null
+                : ShaderLibs.offered(dir, titleId, BuildConfig.NX_DMSH_VK_CHAIN, BuildConfig.NX_DMSH_VK_ABI, p.shaderInputs, p.remakeOffer);
+    }
+
+    /** What Not now on the offer of new shaders is kept for (Prefs.shaderUpdateDismissed): this shader library version, with remakeOffered these tables of the profile too */
+    static String offerId(File dir, String titleId) {
+        return BuildConfig.NX_DMSH_VK_CHAIN + (remakeOffered(dir, titleId) == null ? "" : " " + host(dir, titleId).shaderInputs);
     }
 
     /**
@@ -203,7 +220,7 @@ final class Pack {
      */
     static boolean deltaAutomatic(File dir, String titleId, String gameEnv) {
         Profile p = host(dir, titleId);
-        return p != null && ShaderLibs.autoDelta(deltaShaders(dir, titleId), p.shaderTotal, playableLibrary(dir, titleId) != null || legacyLibrary(dir, titleId) != null,
+        return p != null && remakeOffered(dir, titleId) == null && ShaderLibs.autoDelta(deltaShaders(dir, titleId), p.shaderTotal, playableLibrary(dir, titleId) != null || legacyLibrary(dir, titleId) != null,
                 shaderUpdateOptional(dir, titleId, gameEnv));
     }
 
@@ -349,8 +366,10 @@ final class Pack {
             if (inputs.equals(st.get("inputs"))) return null;
             // 3DECKER-NX (after Cherry Native 350): a profile shipped without shader tables (shaderTotal 0; ShaderLibs.adoptSplitTables takes the dump's split tables as
             // its own) has its inputs digest baked from the missing tables, which no library made from a dump carries: its library is current when its stamp names this game
-            if (prof != null && !prof.generated && prof.shaderTotal == 0 && st.get("inputs") != null && !st.get("inputs").isEmpty()
+            // (unless the profile offers a better one than this: remakeOffered, which plays too)
+            if (prof != null && !prof.generated && prof.shaderTotal == 0 && remakeOffered(dir, titleId) == null && st.get("inputs") != null && !st.get("inputs").isEmpty()
                     && (st.get("game") == null || titleId.equalsIgnoreCase(st.get("game")))) return null;
+            if (remakeOffered(dir, titleId) != null) return "The game plays with the shaders in its pack. This app version can make better ones: Update shaders on the game's page.";   // 3DECKER-NX
             return "The pack's shader library was built from other shader tables (inputs " + st.get("inputs") + ") than this app's (" + inputs
                     + "): its shaders need making again.";
         }
