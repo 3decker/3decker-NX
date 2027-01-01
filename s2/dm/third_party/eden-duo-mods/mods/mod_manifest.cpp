@@ -1565,16 +1565,16 @@ void ParseManifestJson(const nlohmann::json& json, Manifest& manifest) {
     manifest.format = json.value("format", 1u);
     manifest.name = json.value("name", std::string{"dual screen mod"});
     manifest.poll_hz = json.value("poll_hz", 60u);
-    manifest.canvas_w = json.value("canvas_w", 0u);
-    manifest.canvas_h = json.value("canvas_h", 0u);
+    manifest.canvas_w = std::min(json.value("canvas_w", 0u), 8192u); // AWRT: capped at 8192 (as alt_w, alt_h below): a page of any size a package asks for was allocated whole
+    manifest.canvas_h = std::min(json.value("canvas_h", 0u), 8192u);
     // "canvas_alt" (runtime 25): {"w", "h", "when": "portrait" (default) | "narrow"}. Malformed,
     // not an object, or zero w/h is ignored (logged), leaving canvas selection exactly as before.
     // Runtime 26 also reads "when": "wide" as an alias of "canvas_wide" below (same checks);
     // packages should use "canvas_wide", which runtime 25 ignores instead of reading as portrait.
     if (json.contains("canvas_alt")) {
         const auto& ca = json.at("canvas_alt");
-        const u32 alt_w = ca.is_object() ? ca.value("w", 0u) : 0u;
-        const u32 alt_h = ca.is_object() ? ca.value("h", 0u) : 0u;
+        const u32 alt_w = ca.is_object() ? std::min(ca.value("w", 0u), 8192u) : 0u; // AWRT: capped
+        const u32 alt_h = ca.is_object() ? std::min(ca.value("h", 0u), 8192u) : 0u;
         if (ca.is_object() && alt_w != 0 && alt_h != 0) {
             const std::string when = ca.value("when", std::string{"portrait"});
             if (when != "wide") {
@@ -1602,8 +1602,8 @@ void ParseManifestJson(const nlohmann::json& json, Manifest& manifest) {
     // the default's.
     if (json.contains("canvas_wide")) {
         const auto& cw = json.at("canvas_wide");
-        const u32 alt_w = cw.is_object() ? cw.value("w", 0u) : 0u;
-        const u32 alt_h = cw.is_object() ? cw.value("h", 0u) : 0u;
+        const u32 alt_w = cw.is_object() ? std::min(cw.value("w", 0u), 8192u) : 0u; // AWRT: capped
+        const u32 alt_h = cw.is_object() ? std::min(cw.value("h", 0u), 8192u) : 0u;
         if (manifest.HasCanvasAlt()) {
             LOG_WARNING(Core, "DSMod: canvas_wide and canvas_alt both given; only one alternate "
                               "canvas is supported, keeping canvas_alt");
