@@ -6,11 +6,11 @@
 
 - Unreal Engine 3 (NetherRealm), Nintendo SDK 9.3.1, NVN.
 - Builds: 1.0.26 (`v1703936`). The preparation takes these versions only.
-- Reported there as **playable**. In 3decker-NX one player (Adreno 732) reached the title and no further; we have not run it.
+- Reported there as **playable**. In 3decker-NX one player (Adreno 732) reached the title and no further. Another says the game works for them on 2.1.4 (#7684), and we ran one fight at each of two starts ([Frame rate](#frame-rate)).
 
 ## Frame rate
 
-Normal speed on a phone that gives 30 fps (1.0.26 only, asked for in report #127). **Not run on a phone.** Read in main's code (it has its symbols); the two functions that matter were also run on a PC.
+Normal speed on a phone that gives 30 fps (1.0.26 only, asked for in report #127). Measured on one phone, below. Read in main's code (it has its symbols); the two functions that matter were also run on a PC.
 
 - Every step of the game is 1/60 s and no real time is measured, so a phone that draws 40 fps plays at two thirds of the speed. Only the Krypt uses 1/30 s (`appGetFPS`, float main+0xa6e78f0).
 - The game has a 30 fps form of its own, "frame skipping": while the word `GT_GSkippingFrameBitField` (main+0xac66ad8, one bit a reason) is not 0, it draws every second step only (`ComputeFrameRenderingSkip`, main+0x1274c28).
@@ -23,7 +23,14 @@ Normal speed on a phone that gives 30 fps (1.0.26 only, asked for in report #127
 - Each drawn frame is two steps and no more: under 30 drawn fps the game slows again, in proportion.
 - Likely, not measured: some effects and the interface's resolution follow the interval, so a fight's frame can cost a little more at 30 than at 60. The `.mko` scripts can set reasons too, and were not read.
 
-To check on a phone: a fight's clock against real time at a cap of 30 and at 60, the sound in step, a Fatal Blow and a Fatality at both caps, the cap changed in a fight, and an online menu (the log says `not used in online play`).
+**Measured** on 2027-01-01, one phone (Galaxy Z Fold 6, app 2.1.4), one fight at each of two starts, the fight's clock against real time:
+
+| Cap | Phone | Speed of the fight |
+|---|---|---|
+| 30 | gives 30 fps | normal: 28 counts of the clock in 27.96 s |
+| 60 | held at 30 fps | half |
+
+**Not checked:** the sound, a Fatal Blow and a Fatality at both caps, the cap changed in a fight, and an online menu (the log should say `not used in online play`).
 
 ## Patches
 
@@ -66,7 +73,7 @@ Tested on RedMagic 11 Pro with PR #723 (`bbe108ab2c1c9d5fbd1e87171a852ee9abe8185
 - **Stays on "Updating Game Data..." at the title (reports #561 and #688, the same player, 1.0.26 with 31 DLCs): cause not known.** The game goes on at 30 fps with no failed pipeline; the player left one run on for almost 6 minutes (354 s from its start).
   - It is not every run. The first one, with a new save, closed the message (`[MsgBox] Requesting close for "Updating Game Data..."`) and then asked for a web page, which the host refuses (`web::ShowWebPage (cut)`); the player stopped it there. The two later runs that reached the message had that save and did not close it. A save left half-way by the first run is a guess, not shown.
   - What the game asks for meanwhile was in the middle of the logs, which a report leaves out. From the version after 1.7.4 the log ends with `[asked]` lines (`dm/host/hle_note.c`): the calls to services the host does not have, the last one first, and the game's own last lines. A call it polls stands near the start of the list, with a high count.
-  - One difference from nx2android, where the game plays: there `StandardNetworkSystemClock::GetCurrentTime` answers with the user clock, as a console that has synced once does offline; here it failed. `DM_NET_CLOCK` (on by default for this game since the version after 1.7.4) gives that answer here too. A guess, not run on a phone: `network clock` in the `[asked]` lines tells whether this game asks at all; with no such line the switch does nothing and the cause is another one.
+  - One difference from nx2android, where the game plays: there `StandardNetworkSystemClock::GetCurrentTime` answers with the user clock, as a console that has synced once does offline; here it failed. `DM_NET_CLOCK` (on by default for this game since the version after 1.7.4) gives that answer here too. A guess: `network clock` in the `[asked]` lines tells whether this game asks at all; with no such line the switch does nothing and the cause is another one.
   - Next checks: a log from the next version, and one run with a new save (the old one kept aside).
 
   - **Since 1.8.0 the same player gets past it, to menus and fights** (#809). The log has `network clock 19729` in its `[asked]` line, so the game does poll that clock. The guess fits; the switch was not tried off again.
