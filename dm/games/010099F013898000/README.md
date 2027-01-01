@@ -50,6 +50,19 @@ The five names 2.0.3 added (`hle_net.c` `dm_net_force`) were needed too: `nn::so
 - [Numeric IPv4 host entries offline](https://github.com/seedds/nxnative/blob/main/docs/reference/services.md#numeric-ipv4-host-entries-offline)
 - [Saber visibility tests race compaction](https://github.com/seedds/nxnative/blob/main/docs/reference/rendering.md#saber-visibility-tests-race-compaction)
 
+## Black characters (3decker-NX)
+
+**Cause found in the game's own shaders and the logs; the fix has not run on a phone.** Characters and held weapons are black or flat dark shapes while the distance has its colour (#7414, #7812).
+
+- The fog is drawn over the finished picture by the pixel shader `380b1265ab53544a` (`common_nx64_fog.sdc`). Its colour 0 is the fog's own light, `C * (1 - T)`, and its colour 1 is `T`, how much of the picture behind comes through, one value for each of red, green and blue. The pipeline takes colour 1 as a `SRC1` blend factor (the logs below), so the picture is multiplied by it and colour 0 is added; that it is the picture's factor is read from the two outputs, the blend state itself was not captured.
+- The logs of #6645 and #7708 (2.1.4, with a pack made by 2.1.4) say of this shader: `a SRC1 blend factor with no dual-source module … the second source reads as zero`. With `T` read as zero the picture behind is lost: what is far has the fog's colour, and what is near, where the fog is thin, is black.
+- No driver, texture or character shader is at fault, and it is not the white world of [Found on this game](#found-on-this-game), which 2.1.3 corrected. #7812 has no such line, but its report left out 1,238 lines of the log.
+- **Fix:** [A second blend source no list asked for](../../../peanuts-docs/reference/rendering.md#a-second-blend-source-no-list-asked-for-android): `DM_VK_DUAL_MAKE`, an option of this game, on by default, makes the module while the game runs. Nothing to prepare again. `dual_want.tsv` puts it in the library of a game prepared from 2.1.6 on, which Qualcomm's driver before 512.800 needs (the option does nothing there).
+- **Checked on the PC** with the game's shaders: the module made for both fog shaders passes `spirv-val`, and a library built with the list has it.
+- **No other shader is missing:** the whole game (1.0.8 with its 8 add-ons) was split and translated on the PC with the tools of 2.1.6: 44,040 of 44,040 shaders, the 845 compute ones among them, all accepted by `spirv-val`.
+
+**What a phone has to show:** the log says `pixel shader 380b1265ab53544a: its second blend source made from the module it has`, or, with a game prepared from 2.1.6 on, has no `SRC1 blend factor` line; the characters at the start of Descent (New York) have their colours. Turning the option off in the same place brings the black back.
+
 ## Offline campaign
 
 **Resolved.** The embedded server parses `ipv4://0.0.0.0:48800-48999` at `nro1+0xc861a8`. Previously this failed before socket creation. The main thread then waited for a server-ready event and the lobby stayed on “Starting game”. The local server now starts with guest networking off.

@@ -1,0 +1,5 @@
+# Pixel shaders a pipeline blends with their output 1 as the second source (dual-source blending): each gets a module with that output as target 0's second source. Rows: shader key
+# 380b1265ab53544a: the fog; named by the host ("a SRC1 blend factor with no dual-source module") in reports #6645 and #7708 (README.md, Black characters)
+380b1265ab53544a
+# 4a45dc284df83913: the only other one of the 778 pixel shaders of the same file (common_nx64_fog.sdc) that writes colours 0 and 1, in the same way; no log names it yet
+4a45dc284df83913
