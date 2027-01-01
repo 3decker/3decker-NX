@@ -36,18 +36,19 @@ static double generated(int drop, int *left) {
     return late / frames;
 }
 // A game in the panel's 60 Hz mode (59.7 Hz, AYN Thor) that hands a frame over every `every` vsyncs, `phase` ms after one and up to 3 ms either way; the screen takes a frame
-// 12 ms before the vsync it is shown on. Each frame asks for its vsync (vka_tick_show, k 2). *uneven: frames not two vsyncs after the one before; *wait: ms to the screen at most
-static void shown60(double every, double phase, int lead, int *uneven, double *wait) {
+// 12 ms before the vsync it is shown on. Each frame asks for its vsync (vka_tick_show, k vsyncs a frame). *uneven: frames not k vsyncs after the one before; *wait: ms to the screen at most
+static void shown60k(int k, double every, double phase, int lead, int *uneven, double *wait) {
     const int64_t p = 16750000; vka_tick t = {0}; for (int i = 0; i < 100; i++) vka_tick_shown(&t, i * p, VKT_MS);
     uint64_t last = 0, prev = 0; *uneven = 0; *wait = 0;
     for (int i = 0; i < 3000; i++) {
         int64_t q = 200 * p + (int64_t)((double)i * every * (double)p) + (int64_t)(phase * 1e6) + (rand() % 6000001 - 3000000);
-        int64_t want = vka_tick_show(&t, &last, 2, lead, q) - p / 2, ready = q + 12000000;
+        int64_t want = vka_tick_show(&t, &last, k, lead, q) - p / 2, ready = q + 12000000;
         uint64_t v = (uint64_t)((want > ready ? want : ready) / p) + 1; if (v <= prev) v = prev + 1;
-        if (i >= 10) { *uneven += v - prev != 2; double ms = (double)((int64_t)v * p - q) / 1e6; if (ms > *wait) *wait = ms; }
+        if (i >= 10) { *uneven += v - prev != (uint64_t)k; double ms = (double)((int64_t)v * p - q) / 1e6; if (ms > *wait) *wait = ms; }
         prev = v;
     }
 }
+static void shown60(double every, double phase, int lead, int *uneven, double *wait) { shown60k(2, every, phase, lead, uneven, wait); }
 int main(void) {
     int on; double f;
     f = paced(60, 59.752, 1, &on); CHECK(on && fabs(f - 59.752) < 0.05, "a panel that says 60 and runs at 59.75 Hz (AYN Thor): %.2f fps", f);
@@ -84,6 +85,9 @@ int main(void) {
              "60 Hz mode, handed over %.2f ms after a vsync: %d of 2990 frames uneven, at most %.0f ms to the screen", phase, u, w);
     }
     shown60(2.5, 4.75, 1, &u, &w); CHECK(w < 3 * 16.75 + 3, "a game at 24 fps: no line builds up, at most %.0f ms to the screen", w);
+    for (int k = 3; k <= 4; k++) for (double phase = 0; phase < 16; phase += 4.75) {   // 20 and 15 fps, which the 60 Hz mode takes too
+        shown60k(k, k, phase, 1, &u, &w); CHECK(u <= 1 && w < 3 * 16.75 + 3, "60 Hz mode, a frame every %d vsyncs, %.2f ms after one: %d of 2990 frames uneven, at most %.0f ms to the screen", k, phase, u, w);
+    }
     vka_tick b = {0}; for (int i = 0; i < 100; i++) vka_tick_shown(&b, i * p, VKT_MS);
     last = 0; for (int i = 0; i < 20; i++) at = vka_tick_show(&b, &last, 2, 1, 200 * p);
     CHECK(at - 200 * p < 5 * p, "twenty frames at once: asked for at most %.0f ms ahead", (double)(at - 200 * p) / 1e6);
