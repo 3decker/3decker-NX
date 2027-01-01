@@ -5340,6 +5340,32 @@
    "area": "app"
   },
   {
+   "id": "2.1.4-sky-force-reloaded-arranque",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "01006FE005B6E000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Se cerraba antes de la primera imagen. Encontramos la causa y está corregida, sin preparar nada otra vez. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Fechava antes da primeira imagem. Achamos a causa e está corrigida, sem preparar nada de novo. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It closed before the first picture. We found the cause and fixed it, with nothing to prepare again. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    3653,
+    4929,
+    5005,
+    5081,
+    5685,
+    6214
+   ]
+  },
+  {
    "id": "2.1.4-shovel-knight-dig-partidas-largas",
    "version": "2.1.4",
    "date": "-",
