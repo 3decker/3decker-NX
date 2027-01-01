@@ -147,7 +147,7 @@ class Hooks(unittest.TestCase):
         the texts upstream writes; the shader library's update hint always shows"""
         self.assertIn('" is not a switch of this build: nothing reads it"', read(SMOOTH / 'PlayerWords.java'))
         self.assertIn(') is not a switch of this build: nothing reads it"', read(UP / 'Readiness.java'))
-        self.assertIn('"[nxlaunch] DM_TEST_CRASH not taken: the test app only"', read(UP / 'GameActivity.java'))
+        self.assertIn('NOTE = "[nxlaunch] " + ENV + " not taken: the test app only"', read(UP / 'TestCrash.java'))
         self.assertIn('            dev.peanuts.ui.Toasts.makeText(this, ShaderLibs.LEGACY_WARNING, Toast.LENGTH_LONG).show();\n', read(UP / 'MainActivity.java'))
 
     def test_listed_as_hook_sites(self):

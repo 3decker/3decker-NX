@@ -483,6 +483,7 @@ JNIEXPORT jint JNICALL Java_dev_nxnative_android_Native_start(JNIEnv *env, jclas
         free(kv);
     }
     drop_online_env();   // PEANUTS: only start's own lines carry online play's keys
+    unsetenv("DM_TEST_CRASH");   // 3DECKER-NX: nor the readiness check's, which set the player's lines here before the launcher dropped this one
     for (jsize i = 0, n = (*env)->GetArrayLength(env, envs); i < n; i++) {
         char *kv = jstr(env, (jstring)(*env)->GetObjectArrayElement(env, envs, i)); char *eq = strchr(kv, '=');
         if (eq) { *eq = 0; setenv(kv, eq + 1, 1); log_env(kv, eq + 1); }   // PEANUTS: log_env, no device address in the run log

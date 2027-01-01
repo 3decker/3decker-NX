@@ -442,6 +442,7 @@ JNIEXPORT jint JNICALL Java_dev_nxnative_android_s2_Native_start(JNIEnv *env, jc
         else if (!strncmp(kv, "DM_LOG=", 7)) setenv("DM_LOG", kv + 7, 1);   // before the env lines below, which launch_log_on gates
         free(kv);
     }
+    unsetenv("DM_TEST_CRASH");   // 3DECKER-NX: only start's own lines count: the readiness check set the player's lines here before the launcher dropped this one
     for (jsize i = 0, n = (*env)->GetArrayLength(env, envs); i < n; i++) {
         char *kv = jstr(env, (jstring)(*env)->GetObjectArrayElement(env, envs, i)); char *eq = strchr(kv, '=');
         if (eq) { *eq = 0; setenv(kv, eq + 1, 1); if (launch_log_on()) log_env(kv, eq + 1); }
