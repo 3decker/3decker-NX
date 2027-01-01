@@ -579,6 +579,7 @@ int vka_astc_encode_and_copy(VkCommandBuffer cb, vka_img *im,
                              int gpu_src, uint64_t *bytes_out);
 int vka_tex_demote_astc(vka_img *im, VkCommandBuffer cb);
 uint64_t vka_astc_prof_made(uint64_t *astc_bytes, uint64_t *unpacked_bytes);   // 3DECKER-NX: the BC textures made as ASTC since the start, less the demoted ones' bytes; no lock
+uint64_t vka_astc_prof_left(uint64_t why[4]);   // 3DECKER-NX: the BC textures left unpacked beside them: use, format, shared memory, no support
 #define vka_img_written(im) vka_img_written_at(im, -1, __FILE_NAME__, __LINE__)   // (the site is logged for a large image's first write, DM_VK_BIGIMG_MB)
 #define vka_img_written_rect(im, lv, l0, nl, x, y, w, h) vka_img_written_rect_at(im, -1, lv, l0, nl, x, y, w, h, __FILE_NAME__, __LINE__)   // PEANUTS
 #define vka_img_color_written(im, lv) vka_img_written_at(im, (int)(lv), __FILE_NAME__, __LINE__)
