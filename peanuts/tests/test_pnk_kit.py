@@ -64,7 +64,7 @@ def compile_java(d, kits="remote"):
     src = [d / 'src' / n for n in test_kits.STUBS]
     src += [BUILD / f'{n}.java' for n in ('Kits', 'ModKits', 'KitNotes', 'BuildListener', 'BuildLogBundle', 'BuildLog', 'ProfilePairs', 'PnkKit', 'KitRow')]
     src += [BUILD.parent / 'mods' / n for n in ('ModPort.java', 'PortInstall.java', 'ModStore.java', 'Bflan.java', 'Bflyt.java', 'Bntx.java', 'Msbt.java', 'Sarc.java')]
-    src += [BUILD.parents[1] / 'nxnative/android' / n for n in ('CleanLog.java', 'Feedback.java', 'NewLines.java', 'SendOnce.java')]
+    src += [BUILD.parents[1] / 'nxnative/android' / n for n in ('CleanLog.java', 'Feedback.java', 'NewLines.java', 'SendOnce.java', 'PackedTable.java', 'PackedPairs.java')]
     src += [APP / 'src/jvmtest/java/dev/peanuts/build' / n for n in ('PnkKitJvmTest.java', 'KitsJvmTest.java')]
     c = javarun.run(['javac', '-encoding', 'UTF-8', '-d', str(d / 'classes')] + [str(s) for s in src], capture_output=True, text=True)
     assert c.returncode == 0, c.stderr

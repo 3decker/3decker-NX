@@ -179,8 +179,9 @@ class ReleasedApps(unittest.TestCase):
             d = Path(t)
             src = d / 'src'
             for f in ('build/Kits', 'build/ModKits', 'build/KitNotes', 'build/BuildListener', 'build/BuildLogBundle', 'build/BuildLog', 'build/ProfilePairs',
-                      'mods/ModPort', 'mods/PortInstall', 'mods/ModStore', 'mods/Bflan', 'mods/Bflyt', 'mods/Bntx', 'mods/Msbt', 'mods/Sarc'):
-                r = subprocess.run(['git', 'show', f'{name}:android/app/src/main/java/dev/peanuts/{f}.java'], cwd=REPO, capture_output=True)
+                      'mods/ModPort', 'mods/PortInstall', 'mods/ModStore', 'mods/Bflan', 'mods/Bflyt', 'mods/Bntx', 'mods/Msbt', 'mods/Sarc',
+                      'nxnative/PackedTable', 'nxnative/PackedPairs'):   # the last two: since 2.1.5
+                r = subprocess.run(['git', 'show', f'{name}:android/app/src/main/java/dev/{f.replace("nxnative/", "nxnative/android/") if f.startswith("nxnative/") else "peanuts/" + f}.java'], cwd=REPO, capture_output=True)
                 if r.returncode == 0:
                     (src / f'{f}.java').parent.mkdir(parents=True, exist_ok=True)
                     (src / f'{f}.java').write_bytes(r.stdout)
