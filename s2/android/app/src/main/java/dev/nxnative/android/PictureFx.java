@@ -54,6 +54,11 @@ final class PictureFx {
     static void set(Context c, String titleId, String v) {
         String k = Prefs.gameKey(KEY, titleId);
         if (on(v)) Prefs.of(c).edit().putString(k, v).commit(); else Prefs.of(c).edit().remove(k).commit();
+        push(c, titleId);
+    }
+    /** The stored value to the running game */
+    static void push(Context c, String titleId) {
+        String v = value(c, titleId);
         File ext = c.getExternalFilesDir(null);   // GameActivity's DM_CTL: <app files>/ctl.txt (only the running game reads it)
         if (ext == null) return;
         try (FileWriter w = new FileWriter(new File(ext, "ctl.txt"), true)) {

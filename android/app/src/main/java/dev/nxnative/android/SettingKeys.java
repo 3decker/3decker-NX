@@ -94,7 +94,7 @@ public final class SettingKeys {
             k("crt_mode", 'i', GAME, R, "own, Settings', off"),
             k("picture_fx", 's', GAME, R | S2, "own, Settings', off"),   // 3DECKER-NX: PictureFx
             k("distant_tex", 'i', GAME, R | S2, "own, Settings', the game's own"),   // 3DECKER-NX: PictureFx
-            k("picture_preset", 's', GAME_ONLY, R, "own, off"),   // 3DECKER-NX: PicturePresetUi: the pick and what it changed
+            k("picture_preset", 's', GAME_ONLY, R | S2, "own, off"),   // 3DECKER-NX: PicturePresetUi: the pick and what it changed
             k("heat_mode", 'i', GAME, R | S2, "own, Settings', change nothing"),   // 3DECKER-NX: HeatMode
             rec(k("vk_skip_layers", 'b', GAME_ONLY, R, "own, recommended, off"), "skip_layers", ANY),
             rec(k("vk_pso_async", 'b', GAME_ONLY, R, "own, recommended, on"), "pso_async", ANY),

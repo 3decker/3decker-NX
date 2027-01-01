@@ -7104,9 +7104,6 @@ Crisp	คมชัด
 Pretty	สวย
 Fast	เร็ว
 One tap changes how this game looks. Off puts everything back as you had it.	แตะครั้งเดียวเพื่อเปลี่ยนภาพของเกมนี้ ปิดเพื่อให้ทุกอย่างกลับเป็นเหมือนเดิม
-Sharper picture and sharper ground and walls further away. Uses a little more of the graphics chip.	ภาพคมขึ้น พื้นและผนังที่อยู่ไกลก็คมขึ้น ใช้ชิปกราฟิกเพิ่มเล็กน้อย
-Drawn larger, with smoother edges and sharp distance. The phone works harder: the game can lose speed, the phone can get hot and the battery lasts less.	วาดภาพใหญ่ขึ้น ขอบเรียบขึ้น และภาพไกลคมชัด โทรศัพท์ทำงานหนักขึ้น เกมอาจช้าลง เครื่องอาจร้อน และแบตเตอรี่หมดเร็วขึ้น
-Drawn smaller: more speed and less heat, with a softer picture.	วาดภาพเล็กลง เร็วขึ้นและร้อนน้อยลง แต่ภาพจะนุ่มลง
 If the game is open, close it and open it again to see it all.	ถ้าเกมเปิดอยู่ ให้ปิดแล้วเปิดใหม่เพื่อดูผลทั้งหมด
 You changed some of it by hand since: Off leaves that as you set it.	คุณปรับบางอย่างเองภายหลัง เมื่อปิด ค่านั้นจะยังเป็นตามที่คุณตั้งไว้
 This game draws with its own engine: these do nothing in it.	เกมนี้วาดภาพด้วยเอนจินของตัวเอง ตัวเลือกเหล่านี้จึงไม่มีผล
@@ -7126,3 +7123,8 @@ This zip has another compressed file inside. Unpack that one on a computer and m
 This pack is for another game or region: it is for {}, and your game is {}. Nothing was added.	ชุดนี้เป็นของเกมหรือภูมิภาคอื่น: สำหรับ {} แต่เกมของคุณคือ {} ยังไม่ได้เพิ่มอะไร
 Neither the game's file nor the pack says which game it is for. In the zip, put the textures in a folder named with the game's number, such as {}.	ทั้งไฟล์เกมและชุดพื้นผิวไม่ได้บอกว่าเป็นของเกมใด ใน zip ให้ใส่พื้นผิวไว้ในโฟลเดอร์ที่ตั้งชื่อตามหมายเลขเกม เช่น {}
 The zip could not be read: it may be damaged or half downloaded. Nothing was added.	อ่านไฟล์ zip ไม่ได้ อาจเสียหายหรือดาวน์โหลดไม่ครบ ยังไม่ได้เพิ่มอะไร
+Firmer edges, and clearer ground and walls further away where the game allows it. It adds no detail: a game that draws its picture small still looks soft. Uses a little more of the graphics chip.	ขอบชัดขึ้น และพื้นกับผนังที่อยู่ไกลดูชัดขึ้นเมื่อเกมรองรับ ไม่ได้เพิ่มรายละเอียด เกมที่วาดภาพขนาดเล็กจะยังดูเบลออยู่ ใช้ชิปกราฟิกเพิ่มเล็กน้อย
+Drawn larger where the game allows it, with smoother edges and clearer ground and walls further away. The phone works harder: the game can lose speed, the phone can get hot and the battery lasts less.	วาดภาพใหญ่ขึ้นเมื่อเกมรองรับ ขอบเรียบขึ้น และพื้นกับผนังที่อยู่ไกลดูชัดขึ้น โทรศัพท์ทำงานหนักขึ้น เกมอาจช้าลง เครื่องอาจร้อน และแบตเตอรี่หมดเร็วขึ้น
+Drawn smaller where the game allows it, with a softer picture: less work for the graphics chip, so it can run faster and cooler.	วาดภาพเล็กลงเมื่อเกมรองรับ ภาพจะนุ่มลง ชิปกราฟิกทำงานน้อยลง จึงอาจเร็วขึ้นและร้อนน้อยลง
+Smoother edges, and clearer ground and walls further away where the game allows it. Small letters get a little softer. Uses a little more of the graphics chip.	ขอบเรียบขึ้น และพื้นกับผนังที่อยู่ไกลดูชัดขึ้นเมื่อเกมรองรับ ตัวอักษรเล็กจะนุ่มลงเล็กน้อย ใช้ชิปกราฟิกเพิ่มเล็กน้อย
+Most of it changes now. The ground and walls further away change the next time you open the game.	ส่วนใหญ่เปลี่ยนทันที พื้นและผนังที่อยู่ไกลจะเปลี่ยนเมื่อเปิดเกมครั้งถัดไป

@@ -13,6 +13,7 @@ import setting_keys
 REPO = Path(__file__).resolve().parents[3]
 SRC = REPO / 'android/app/src'
 NX = SRC / 'main/java/dev/nxnative/android'
+S2 = REPO / 's2/android/app/src/main/java/dev/nxnative/android'
 
 
 def read(p):
@@ -42,7 +43,7 @@ class Wired(unittest.TestCase):
             self.assertEqual(rows[k][0], typ, k)
 
     def test_reset_clears_it_and_no_code_carries_it(self):
-        self.assertEqual(setting_keys.rows()['picture_preset'], ('s', 'GAME_ONLY', {'S1', 'RESET'}))
+        self.assertEqual(setting_keys.rows()['picture_preset'], ('s', 'GAME_ONLY', {'S1', 'S2', 'RESET'}))
 
     def test_at_the_top_of_graphics(self):
         page = read(SRC / 'main/java/dev/peanuts/ui/GamePage.java')
@@ -53,6 +54,42 @@ class Wired(unittest.TestCase):
         ui = read(NX / 'PicturePresetUi.java')
         self.assertIn('the game can lose speed, the phone can get hot', ui)
         self.assertIn('close it and open it again', ui)
+
+    def test_nothing_promised_that_a_game_may_not_give(self):
+        ui = read(NX / 'PicturePresetUi.java')
+        self.assertIn('It adds no detail', ui)
+        for t in ('Sharper picture', 'more speed and less heat'):
+            self.assertNotIn(t, ui)
+        for size in re.findall(r'"(Drawn [^"]*)"', ui):
+            self.assertIn('where the game allows it', size)
+        self.assertIn('!n.scales ? PRETTY_SIZE', ui)   # a game whose size stays: the text does not say larger
+
+    def test_in_the_panel(self):
+        ui, panel = read(NX / 'PicturePresetUi.java'), read(NX / 'SidePanel.java')
+        self.assertIn('PicturePresetUi.panel(act, game(), box, ID_PRESET', panel)
+        self.assertIn('if (ResScale.quarters(a, id) != before) ResScale.push(a, id);', ui)   # the size at once too
+        self.assertIn('.live() ? LIVE : "Applies at the next start."', ui)
+
+
+class Switch2(unittest.TestCase):
+    def test_the_same_picks(self):
+        self.assertEqual(read(S2 / 'PicturePreset.java'), read(NX / 'PicturePreset.java'))
+        s2, ui = read(S2 / 'PicturePresetUi.java'), read(NX / 'PicturePresetUi.java')
+        texts = re.findall(r'"([A-Z][^"]+)"', s2)
+        self.assertGreater(len(texts), 8)
+        for t in texts:   # so the app's tables carry them
+            self.assertIn('"%s"' % t, ui)
+
+    def test_only_what_its_engine_has(self):
+        s2 = read(S2 / 'PicturePresetUi.java')
+        self.assertIn('NAMES = {"Off", "Crisp", "Pretty"}', s2)   # no scale for every game: no Fast, nothing drawn larger
+        self.assertNotIn('"Drawn ', s2)
+        self.assertIn('PictureFx.tex(c, id), false, true)', s2)
+        fx = read(S2 / 'PictureFx.java')
+        for k in ('picture_fx', 'distant_tex'):
+            self.assertIn('"%s"' % k, fx)
+        self.assertIn('PicturePresetUi.card(', read(S2 / 'GameSettings.java'))
+        self.assertIn('PicturePresetUi.choices(', read(S2 / 'SidePanel.java'))
 
 
 if __name__ == '__main__':

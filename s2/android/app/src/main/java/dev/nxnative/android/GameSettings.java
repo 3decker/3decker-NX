@@ -426,6 +426,8 @@ final class GameSettings {
         TextView hint = Ui.add(content, Ui.small(a, Tx.s(R.string.game_for_this_game_only_default)), 6);
         hint.setPadding(Ui.dp(a, 4), 0, Ui.dp(a, 4), 0);
 
+        if (perf) Ui.add(content, PicturePresetUi.card(a, id, again), 12);   // 3DECKER-NX: Improve graphics
+
         // Keep the summary short. Each setting shows its own recommendation.
         java.util.Map<String, Ui.Setting> recRows = new java.util.HashMap<>();
         Runnable[] refresh = {() -> {}};

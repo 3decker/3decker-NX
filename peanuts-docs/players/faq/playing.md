@@ -193,15 +193,21 @@ pointer)**. Games whose own **Resolution** sets the mode have no Console mode ro
 
 Yes. Open the game's page, then **Graphics**. At the top, **Improve graphics** has four choices for that game:
 
-- **Crisp**: a sharper picture, and sharper ground and walls further away. Uses a little more of the graphics chip.
-- **Pretty**: the game is drawn larger, with smoother edges. The phone works harder: the game can lose speed, the phone can get hot and the
-  battery lasts less.
-- **Fast**: the game is drawn smaller, for more speed and less heat, with a softer picture.
+- **Crisp**: firmer edges, and clearer ground and walls further away where the game allows it. It adds no detail: a game that draws its
+  picture small still looks soft. Uses a little more of the graphics chip.
+- **Pretty**: the game is drawn larger where it allows it, with smoother edges. The phone works harder: the game can lose speed, the phone
+  can get hot and the battery lasts less.
+- **Fast**: the game is drawn smaller where it allows it, with a softer picture. That is less work for the graphics chip, so the game can run
+  faster and cooler.
 - **Off**: everything back as you had it. This is how every game starts.
 
 They change settings the page already has (**Resolution scale**, **Picture touch-ups** and **Distant textures**), so nothing is prepared
 again. If you change one of those by hand afterwards, Off leaves it as you set it. Close the game and open it again to see it all. A game
 that draws with its own engine, or that stays at its own size, shows only the choices that do something in it, or says that none does.
+
+The same choices are in the panel you open while playing, under **Display**: most of it changes at once, and the ground and walls further
+away the next time you open the game. Switch 2 games have them too, on the game's **Performance** tab and in the panel, without **Fast**: the
+size those games are drawn at does not change, so **Pretty** only smooths the edges and clears the distance.
 
 ### Can I add a texture pack to a PSP, Dreamcast, GameCube or Wii game?
 
