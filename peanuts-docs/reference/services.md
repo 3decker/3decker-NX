@@ -1229,6 +1229,14 @@ Most service calls can be found before they crash, before the first boot or the 
 
 ## C library, time and random numbers
 
+### The table of host objects fills with deleted markers in a long session
+
+<!-- PEANUTS: an entry of this fork. -->
+- **Symptom:** a Switch 1 game that creates and destroys synchronization objects all the time gets slower over hours, then one thread spins in `objmap_get` with the table's lock held and every other one waits for it.
+- **Cause:** `objmap_del` (`dm/host/hle_os.c`) left a marker in the slot, and only a `put` whose search met it used it again. Once no slot was empty, a search for a missing key had no end. A `put` also took the first marker without looking for the key further on, so one key could sit twice.
+- **Fix:** the hole is closed on deletion, as the Switch 2 engine already did: later entries of the run move back. `dm_objmap_drop_lent` uses the same step. Test `t_objmap`.
+- **Found on:** read in nxnative pull request 2711 and reproduced in the test; no game here is known to reach it.
+
 ### Time zone rules, calendar conversion and the network clock
 
 - **Fix:** hooked: `time::ToPosixTime` (host `mktime`), and `time::ToPosixTime` with an explicit rule (the host's zone, as for `ToCalendarTime`); `time::LoadTimeZoneRule` and the `ToCalendarTime` overload with a rule (the host's zone is used); `time::StandardNetworkSystemClock::IsAccuracySufficient` (offline: no). `time::GetDayOfWeek` is a pure computation and needs nothing.
