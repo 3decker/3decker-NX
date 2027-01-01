@@ -25,7 +25,7 @@
 #include "core/core.h"
 #include "core/mods/mod_load_plan.h"
 #include "hid_core/hid_core.h"
-#include "hid_core/resources/npad/dsmod_pad_gate.h"
+#include "core/hle/service/hid/resources/npad/dsmod_pad_gate.h"
 #include "aw_companion.h"
 
 namespace LoadPlanHelper {

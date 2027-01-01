@@ -63,6 +63,20 @@ ImageTransform WidgetImageTransform(const Widget& widget, s32 rw, s32 rh,
     return t;
 }
 
+float WidgetTextZoom(const Widget& widget, const StateSnapshot* snapshot) {
+    // Runtime 27: scale_bind (x1000, clamped 0..16x) on a text widget's caption.
+    if ((widget.type != WidgetType::Label && widget.type != WidgetType::Value &&
+         widget.type != WidgetType::Button) ||
+        widget.scale_bind.empty() || snapshot == nullptr) {
+        return 1.0f;
+    }
+    if (const auto milli = SnapshotNumber(*snapshot, widget.scale_bind);
+        milli.has_value() && std::isfinite(*milli)) {
+        return static_cast<float>(std::clamp(*milli / 1000.0, 0.0, 16.0));
+    }
+    return 1.0f;
+}
+
 std::array<s32, 4> TransformedImageBounds(s32 x, s32 y, s32 rw, s32 rh, float degrees, float scale,
                                           float pivot_x, float pivot_y) {
     const float ax = static_cast<float>(x) + pivot_x, ay = static_cast<float>(y) + pivot_y;
@@ -91,9 +105,45 @@ std::array<s32, 4> TransformedImageBounds(s32 x, s32 y, s32 rw, s32 rh, float de
 
 u32 WidgetTint(const Widget& widget, const StateSnapshot& snapshot, u32 fallback) {
     if (!widget.tint_bind.empty() && !widget.tint_colors.empty()) {
-        if (const auto v = SnapshotNumber(snapshot, widget.tint_bind);
-            v.has_value() && *v >= 0.0 && *v < static_cast<f64>(widget.tint_colors.size())) {
-            return widget.tint_colors[static_cast<size_t>(*v)];
+        // Runtime 27: with tint_blend the float form of the bound value is read first (an int
+        // point of the same name is the fallback), since SnapshotNumber would take the int form
+        // and lose the fraction; without it the lookup is exactly as before.
+        std::optional<f64> v;
+        if (widget.tint_blend) {
+            if (const auto f = snapshot.floats.find(widget.tint_bind); f != snapshot.floats.end()) {
+                v = f->second;
+            }
+        }
+        if (!v.has_value()) {
+            v = SnapshotNumber(snapshot, widget.tint_bind);
+        }
+        // An eased bind (back_out) overshoots its ends a little: with tint_blend an index up to 1
+        // beyond either end is clamped to the end colour; further out is a wrong bind, so it
+        // keeps the fallback. Without tint_blend nothing changes (integer index, else fallback).
+        const f64 last = static_cast<f64>(widget.tint_colors.size() - 1);
+        if (widget.tint_blend && v.has_value() && *v >= -1.0 && *v <= last + 1.0) {
+            v = std::clamp(*v, 0.0, last);
+        }
+        if (v.has_value() && *v >= 0.0 && *v < static_cast<f64>(widget.tint_colors.size())) {
+            const size_t lo = static_cast<size_t>(*v);
+            if (!widget.tint_blend) {
+                return widget.tint_colors[lo];
+            }
+            // Runtime 27: index 2.25 = 75% colours[2] + 25% colours[3], per channel incl. alpha.
+            const size_t hi = std::min(lo + 1, widget.tint_colors.size() - 1);
+            const f64 frac = *v - static_cast<f64>(lo);
+            const u32 a = widget.tint_colors[lo], b = widget.tint_colors[hi];
+            if (a == b || frac <= 0.0) {
+                return a;
+            }
+            u32 out = 0;
+            for (u32 shift = 0; shift < 32; shift += 8) {
+                const f64 ca = static_cast<f64>((a >> shift) & 0xFFu);
+                const f64 cb = static_cast<f64>((b >> shift) & 0xFFu);
+                const s64 c = std::clamp<s64>(std::llround(ca + (cb - ca) * frac), 0, 255);
+                out |= static_cast<u32>(c) << shift;
+            }
+            return out;
         }
     }
     return widget.has_tint ? widget.tint : fallback;
@@ -182,6 +232,7 @@ std::array<s32, 4> WidgetTextBounds(const Widget& widget, s32 x, s32 y, s32 rw, 
     // anchor; one still on its declared rect (no measuring scope) may grow a box around the
     // text: widen by everything that box can add.
     const std::array<s32, 4> auto_rect{x, y, rw, rh};
+    const s32 rect_x = x, rect_y = y; // the rect's own origin (an explicit text pivot is from it)
     if (widget.auto_box && widget.type == WidgetType::Label) {
         const auto anchor = AutoBoxTextAnchor(widget, x, y, rw);
         x = anchor[0];
@@ -359,7 +410,62 @@ std::array<s32, 4> WidgetTextBounds(const Widget& widget, s32 x, s32 y, s32 rw, 
                        std::max<s64>(widget.text_center_h, static_cast<s64>(lines - 1) * pitch) +
                        static_cast<s64>(std::ceil(below));
     const s32 bottom_c = static_cast<s32>(std::min<s64>(bottom, static_cast<s64>(canvas_h) + 1));
-    return with_auto_box({x0 - pad, top, width + 2 * pad + 2, std::max(1, bottom_c - top)});
+    std::array<s32, 4> bound{x0 - pad, top, width + 2 * pad + 2, std::max(1, bottom_c - top)};
+    // Runtime 27: text scaled up (scale_bind) paints the bound scaled about the pivot, so the
+    // dirty box grows with it; a zoom of 1 or less leaves the box as it was.
+    if (const float zoom = WidgetTextZoom(widget, &snapshot); zoom > 1.0f) {
+        // The outline ring and the rising digits sit outside the text bound and scale with it.
+        const s32 ring = std::max(0, widget.text_outline_px) + 1;
+        const s32 lift = static_cast<s32>(std::ceil(std::fabs(widget.text_rise) * 32.0f));
+        const double fx0 = static_cast<double>(bound[0]) - ring;
+        const double fx1 = static_cast<double>(bound[0]) + bound[2] + ring;
+        const double fy0 = static_cast<double>(bound[1]) - ring - lift;
+        const double fy1 = static_cast<double>(bound[1]) + bound[3] + ring;
+        const double s = zoom;
+        double nx0, nx1, ny0, ny1;
+        if (widget.has_pivot) {
+            const double px = static_cast<double>(rect_x) + widget.pivot[0];
+            const double py = static_cast<double>(rect_y) + widget.pivot[1];
+            nx0 = px + (fx0 - px) * s;
+            nx1 = px + (fx1 - px) * s;
+            ny0 = py + (fy0 - py) * s;
+            ny1 = py + (fy1 - py) * s;
+        } else {
+            // The default pivot is the middle of the measured text, somewhere inside the bound
+            // (the text is no wider than it): any pivot in it moves each side out by at most
+            // (s - 1) * half the width. A single unfitted line has its vertical middle known.
+            const double ex = (s - 1.0) * (fx1 - fx0) * 0.5;
+            nx0 = fx0 - ex;
+            nx1 = fx1 + ex;
+            if (!block && bytes.has_value() && !widget.fit_text) {
+                const double py =
+                    static_cast<double>(y) +
+                    (widget.type == WidgetType::Label || widget.type == WidgetType::Value
+                         ? (widget.text_center_h > 0 ? widget.text_center_h / 2.0 : wanted / 2.0)
+                         : wanted / 2.0);
+                ny0 = py + (fy0 - py) * s;
+                ny1 = py + (fy1 - py) * s;
+                ny0 = std::min(ny0, fy0);
+                ny1 = std::max(ny1, fy1);
+            } else {
+                const double ey = (s - 1.0) * (fy1 - fy0);
+                ny0 = fy0 - ey;
+                ny1 = fy1 + ey;
+            }
+        }
+        // Keep the 1x box too (a pivot outside it), and two pixels for rounding.
+        nx0 = std::min(nx0, fx0) - 2.0;
+        ny0 = std::min(ny0, fy0) - 2.0;
+        nx1 = std::max(nx1, fx1) + 2.0;
+        ny1 = std::max(ny1, fy1) + 2.0;
+        constexpr double lim = 1.0e9;
+        const s32 bx0 = static_cast<s32>(std::clamp(std::floor(nx0), -lim, lim));
+        const s32 by0 = static_cast<s32>(std::clamp(std::floor(ny0), -lim, lim));
+        const s32 bx1 = static_cast<s32>(std::clamp(std::ceil(nx1), -lim, lim));
+        const s32 by1 = static_cast<s32>(std::clamp(std::ceil(ny1), -lim, lim));
+        bound = {bx0, by0, bx1 - bx0, by1 - by0};
+    }
+    return with_auto_box(bound);
 }
 
 std::array<s32, 4> WidgetPaintBounds(const Widget& widget, s32 x, s32 y, s32 rw, s32 rh,
@@ -439,28 +545,123 @@ bool WidgetHiddenHolding(const Widget& widget, const StateSnapshot& snapshot,
            (widget.hide_eq_on && hv == widget.hide_eq);
 }
 
-std::array<s32, 4> AnimGroupBox(const std::vector<Widget>& widgets, const std::string& key) {
+std::array<s32, 4> AnimGroupBox(const std::vector<Widget>& widgets, const std::string& key,
+                                bool canvas_alt) {
     s32 x0 = std::numeric_limits<s32>::max(), y0 = x0;
     s32 x1 = std::numeric_limits<s32>::min(), y1 = x1;
+    const auto add = [&](const std::array<s32, 4>& r) {
+        x0 = std::min(x0, r[0]);
+        y0 = std::min(y0, r[1]);
+        x1 = std::max(x1, r[0] + r[2]);
+        y1 = std::max(y1, r[1] + r[3]);
+    };
+    const std::array<s32, 4>* fixed = nullptr;
     for (const auto& w : widgets) {
         if (!w.anim || w.anim->key != key) {
             continue;
         }
-        if (w.anim->has_box) {
-            return w.anim->box;
+        if (canvas_alt && w.anim->box_alt) {
+            return *w.anim->box_alt;
+        }
+        if (w.anim->has_box && !fixed) {
+            if (!canvas_alt) {
+                return w.anim->box;
+            }
+            fixed = &w.anim->box;
         }
         if (w.rect[2] <= 0 || w.rect[3] <= 0) {
             continue;
         }
-        x0 = std::min(x0, w.rect[0]);
-        y0 = std::min(y0, w.rect[1]);
-        x1 = std::max(x1, w.rect[0] + w.rect[2]);
-        y1 = std::max(y1, w.rect[1] + w.rect[3]);
+        add(w.rect);
+    }
+    if (fixed) {
+        add(*fixed);
     }
     if (x1 <= x0 || y1 <= y0) {
         return {0, 0, 0, 0};
     }
     return {x0, y0, x1 - x0, y1 - y0};
+}
+
+bool AnimGroupHolds(const std::array<s32, 4>& box, const Widget& widget) {
+    const auto& r = widget.rect;
+    const bool sized = r[2] > 0 && r[3] > 0;
+    if (!sized && (widget.type == WidgetType::Rect || widget.type == WidgetType::Image)) {
+        return false; // spans the canvas (RenderPage's unsized background / title icon)
+    }
+    const s32 w = std::max(0, r[2]), h = std::max(0, r[3]);
+    return r[0] >= box[0] && r[1] >= box[1] && r[0] + w <= box[0] + box[2] &&
+           r[1] + h <= box[1] + box[3];
+}
+
+std::array<s32, 4> AnimGroupDrawBox(const WidgetAnim& anim, const std::array<s32, 4>& box) {
+    const s32 d = static_cast<s32>(anim.dist);
+    if (d <= 0 || box[2] <= 0 || box[3] <= 0) {
+        return box;
+    }
+    switch (anim.from) {
+    case WidgetAnim::From::Right:
+        return {box[0], box[1], box[2] + d, box[3]};
+    case WidgetAnim::From::Left:
+        return {box[0] - d, box[1], box[2] + d, box[3]};
+    case WidgetAnim::From::Top:
+        return {box[0], box[1] - d, box[2], box[3] + d};
+    case WidgetAnim::From::Bottom:
+        return {box[0], box[1], box[2], box[3] + d};
+    case WidgetAnim::From::Fade:
+    case WidgetAnim::From::Widget:
+    default:
+        return box;
+    }
+}
+
+void AnimGroupPose(const WidgetAnim& anim, const std::array<s32, 4>& box,
+                   const std::array<s32, 4>& origin_box, float e, RenderAnimGroup& rg) {
+    const float hidden_part = 1.0f - e;
+    // A dist slide travels dist px and fades as it goes (its widgets would otherwise pop in dist
+    // px away); without dist it travels the whole box, sliding in from the box edge.
+    const bool short_slide = anim.dist > 0;
+    const auto travel = [&](s32 box_side) {
+        const float span =
+            short_slide ? static_cast<float>(anim.dist) : static_cast<float>(box_side);
+        return static_cast<s32>(std::lround(span * hidden_part));
+    };
+    switch (anim.from) {
+    case WidgetAnim::From::Right:
+        rg.dx = travel(box[2]);
+        break;
+    case WidgetAnim::From::Left:
+        rg.dx = -travel(box[2]);
+        break;
+    case WidgetAnim::From::Top:
+        rg.dy = -travel(box[3]);
+        break;
+    case WidgetAnim::From::Bottom:
+        rg.dy = travel(box[3]);
+        break;
+    case WidgetAnim::From::Fade:
+        rg.alpha = e;
+        break;
+    case WidgetAnim::From::Widget: {
+        // Grows out of / shrinks into origin_box: the widgets keep their real (final)
+        // rect and only the clip box lerps from the origin to the group's own box, so the
+        // group appears to expand from the origin widget rather than a straight edge --
+        // at zero extra per-frame cost over the box-redraw every other style already pays
+        // (no pixel scaling: it is the same "redraw the box, clipped" draw as the other
+        // styles, just clipped to a smaller, moving rect while e < 1).
+        const auto& o = origin_box;
+        // The clip never leaves the group box: an overshooting easing (back_out) is clamped.
+        const auto lerp = [t = std::clamp(e, 0.0f, 1.0f)](s32 a, s32 b) {
+            return static_cast<s32>(
+                std::lround(static_cast<float>(a) + static_cast<float>(b - a) * t));
+        };
+        rg.box = {lerp(o[0], box[0]), lerp(o[1], box[1]), lerp(o[2], box[2]), lerp(o[3], box[3])};
+        return;
+    }
+    }
+    if (short_slide && anim.from != WidgetAnim::From::Fade) {
+        rg.alpha = e;
+    }
 }
 
 std::optional<std::array<s32, 4>> WidgetRectById(const std::vector<Widget>& widgets,

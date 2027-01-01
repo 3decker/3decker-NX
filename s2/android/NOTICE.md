@@ -286,7 +286,7 @@ The launcher uses Android vector versions of the add, back, build, chevron, disp
 
 | Part and source | Version or revision | Terms | Text |
 |---|---|---|---|
-| [DSMod](https://github.com/igawa6/eden-duo/tree/v1.4.0) in `libaw_companion.so`, including the lifted headers and local [host interface](../dm/third_party/eden-duo-mods/PORT.md) | 1.4.0, runtime 25 | GPL-3.0-or-later, MIT host portions | `LICENSE`, `LICENSE-MIT` |
+| [DSMod](https://github.com/igawa6/eden-duo/tree/v1.4.2) in `libaw_companion.so`, including the lifted headers and local [host interface](../dm/third_party/eden-duo-mods/PORT.md) | 1.4.2, runtime 27 | GPL-3.0-or-later, MIT host portions | `LICENSE`, `LICENSE-MIT` |
 | [JSON for Modern C++](https://github.com/nlohmann/json/tree/v3.12.0) | 3.12.0 | MIT with Apache-2.0 portions | `dm/third_party/nlohmann/LICENSE` and `dm/third_party/nlohmann/LICENSE.Apache-2.0` |
 | [unordered_dense](https://github.com/martinus/unordered_dense/tree/v4.8.1) | 4.8.1 | MIT | `dm/third_party/ankerl/LICENSE` |
 | [stb_image, stb_image_resize and stb_image_write](https://github.com/nothings/stb) | 2.28, 0.97 and 1.16 | MIT option | `dm/third_party/stb_vorbis/LICENSE` (identical to stb/LICENSE) |
