@@ -80,19 +80,34 @@ final class UpdateSaves {
         return l.size() <= keep ? new ArrayList<>() : new ArrayList<>(l.subList(keep, l.size()));
     }
 
+    // A save's working folders, beside it: what a game or a restore works in, or a whole version of the save that is no longer the save (.new stays there while a Switch 2 game runs)
+    private static final java.util.regex.Pattern WORKING = java.util.regex.Pattern.compile("([0-9A-Fa-f]{16}[^.]*)\\.(?:(work|new|re|restore)(?:\\..*)?|stale-\\d+)");
+
+    /**
+     * Whether f, right in a folder of saves, is a working folder of the save beside it: left out, or each save would be there several times, past the cap even. Not where there is no
+     * save beside it (it may be all there is), nor while a journal of the save stands (.pend1, .pend2, .restore-set): part of the save is then in .new, .re or .restore only
+     */
+    static boolean working(File f) {
+        java.util.regex.Matcher m = WORKING.matcher(f.getName());
+        if (!m.matches() || !f.isDirectory()) return false;
+        String save = new File(f.getParentFile(), m.group(1)).getPath();
+        if (!new File(save).isDirectory()) return false;
+        return "work".equals(m.group(2)) || !new File(save + ".pend1").exists() && !new File(save + ".pend2").exists() && !new File(save + ".restore-set").exists();
+    }
+
     /** Bytes and files of the sources (symbolic links not followed); [0] bytes, [1] files */
     static long[] size(List<Source> sources) {
         long[] r = new long[2];
-        for (Source s : sources) size(s.dir, r);
+        for (Source s : sources) size(s.dir, r, true);
         return r;
     }
 
-    private static void size(File d, long[] r) {
+    private static void size(File d, long[] r, boolean top) {
         File[] l = d == null ? null : d.listFiles();
         if (l == null) return;
         for (File f : l) {
-            if (Files.isSymbolicLink(f.toPath())) continue;
-            if (f.isDirectory()) size(f, r);
+            if (Files.isSymbolicLink(f.toPath()) || top && working(f)) continue;
+            if (f.isDirectory()) size(f, r, false);
             else { r[0] += f.length(); r[1]++; }
         }
     }
@@ -111,7 +126,7 @@ final class UpdateSaves {
             long[] done = new long[2];
             try (ZipOutputStream z = new ZipOutputStream(new FileOutputStream(part))) {
                 byte[] buf = new byte[1 << 16];
-                for (Source s : sources) if (s.dir.isDirectory()) put(z, s.prefix, s.dir, buf, done, sz[0], p);
+                for (Source s : sources) if (s.dir.isDirectory()) put(z, s.prefix, s.dir, buf, done, sz[0], p, true);
                 z.finish();
             }
             if (out.exists() && !out.delete() || !part.renameTo(out)) throw new IOException("cannot name " + out);
@@ -123,15 +138,15 @@ final class UpdateSaves {
         }
     }
 
-    private static void put(ZipOutputStream z, String prefix, File dir, byte[] buf, long[] done, long total, Progress p) throws IOException {
+    private static void put(ZipOutputStream z, String prefix, File dir, byte[] buf, long[] done, long total, Progress p, boolean top) throws IOException {
         z.putNextEntry(new ZipEntry(prefix));
         z.closeEntry();
         File[] l = dir.listFiles();
         if (l == null) throw new IOException("cannot list " + dir);   // never a backup that says it is whole and is not
         Arrays.sort(l);
         for (File f : l) {
-            if (Files.isSymbolicLink(f.toPath())) continue;
-            if (f.isDirectory()) { put(z, prefix + f.getName() + "/", f, buf, done, total, p); continue; }
+            if (Files.isSymbolicLink(f.toPath()) || top && working(f)) continue;
+            if (f.isDirectory()) { put(z, prefix + f.getName() + "/", f, buf, done, total, p, false); continue; }
             ZipEntry e = new ZipEntry(prefix + f.getName());
             e.setTime(f.lastModified());
             z.putNextEntry(e);

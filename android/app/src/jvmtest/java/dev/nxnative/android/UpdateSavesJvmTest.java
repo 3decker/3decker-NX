@@ -74,6 +74,23 @@ public final class UpdateSavesJvmTest {
         check(!new File(dir, r.zip.getName() + ".part").exists(), "no .part left");
         check(!new File(dir, "saves-1.5.4-20261219-101500.zip.part").exists(), "a copy cut off in an earlier session goes");
         check(new File(dir, "mine.zip.part").isFile(), "and nothing else does");
+
+        // a save's working folders are left out, of the size as of the .zip; but .new where a journal says part of the save is in it, or where there is no save beside it
+        File many = new File(t, "many");
+        String id = "0100000000010000", two = "0100000000020000", lone = "0100000000030000";
+        for (String n : new String[] {"", ".work", ".new", ".work.re", ".restore", ".stale-0", ".new.stale-1", "_device", "_device.new"}) write(new File(many, id + n + "/a"), "12345");
+        write(new File(many, id + "/" + id + ".new/b"), "the game's own");
+        write(new File(many, id + ".new.txt"), "a file");
+        for (String n : new String[] {"", ".work", ".new", ".pend2/"}) write(new File(many, two + (n.endsWith("/") ? n.substring(0, n.length() - 1) : n + "/a")), "123");
+        write(new File(many, lone + ".new/a"), "1");
+        src = Arrays.asList(new UpdateSaves.Source("s/", many));
+        sz = UpdateSaves.size(src);
+        r = UpdateSaves.run(src, dir, "1.5.6", "20261221-101500", sz[0], null);   // exactly the cap
+        check(r.outcome == UpdateSaves.Outcome.DONE && r.files == sz[1] && r.bytes == sz[0], "the cap counts what is zipped: " + r.outcome + " " + r.files + "/" + sz[1]);
+        List<String> in = new ArrayList<>();
+        try (ZipFile z = new ZipFile(r.zip)) { z.stream().filter(e -> !e.isDirectory()).forEach(e -> in.add(e.getName())); }
+        check(in.equals(Arrays.asList("s/" + id + "/" + id + ".new/b", "s/" + id + "/a", "s/" + id + ".new.txt", "s/" + id + "_device/a", "s/" + two + "/a", "s/" + two + ".new/a", "s/" + two + ".pend2",
+                "s/" + lone + ".new/a")), "the saves and nothing twice: " + in);
         System.out.println("ok");
     }
 }
