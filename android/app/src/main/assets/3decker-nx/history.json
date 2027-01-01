@@ -1,6 +1,10 @@
 {
  "versions": [
   {
+   "version": "2.1.5",
+   "date": "-"
+  },
+  {
    "version": "2.1.4",
    "date": "2027-01-01"
   },
@@ -5080,6 +5084,24 @@
   }
  },
  "entries": [
+  {
+   "id": "2.1.5-turnip-bucles-de-dos-en-dos",
+   "version": "2.1.5",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El código de nuestro driver Turnip puede ejecutar de dos en dos las vueltas de los bucles cortos, para que la GPU espere menos. Es opcional y viene apagado: no cambian ni el driver que trae la app ni los ajustes de ningún juego.",
+    "pt": "O código do nosso driver Turnip pode executar de duas em duas as voltas dos laços curtos, para a GPU esperar menos. É opcional e vem desligado: não mudam nem o driver que vem com o app nem os ajustes de nenhum jogo.",
+    "en": "The source of our Turnip driver can run the passes of short loops two at a time, so the GPU waits less. It is optional and off: neither the driver that comes with the app nor any game's settings change."
+   },
+   "area": "drivers",
+   "driver": "Turnip"
+  },
   {
    "id": "2.1.4-zombie-army-4-60-fps",
    "version": "2.1.4",
