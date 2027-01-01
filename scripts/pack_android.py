@@ -546,6 +546,9 @@ def unregistered(g, ids):
 def dump_modules(g, exe):
     """The profile's modules that a dump loads. All of them, unless the profile registers builds with different module sets (Mario Kart World: 1.8.0 has a subsdk1 that 1.0.0 lacks):
     then the modules of the build row the dump matches (the modules that row names are all there, with its build IDs, and the others are not)"""
+    for v, names in g.build_modules().items():   # 3DECKER-NX: a build whose modules sit in other slots (build_modules), known by every ID of its row
+        row = g.builds()[v]
+        if all((exe / m).is_file() and nso_build_id(exe / m) == row[m] for m in names): return names
     mods = g.words('modules'); have = [m for m in mods if (exe / m).is_file()]
     if len(have) == len(mods): return mods
     for row in g.builds().values():

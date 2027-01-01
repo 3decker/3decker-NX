@@ -46,6 +46,15 @@ class Game:
     @property
     def title_id(self): return int(self.get('title_id'), 16)
 
+    def build_modules(self):
+        """3DECKER-NX: {version: [modules]} of the build_modules rows: builds whose modules are not the `modules` row's, each with a build row that names the ID of every one"""
+        out, builds = {}, self.builds()
+        for row in self.values('build_modules'):
+            v, names = (row[0], row[1].split()) if len(row) == 2 else ('', [])
+            if 'main' not in names or any(m not in builds.get(v, {}) for m in names): raise ValueError(f'{self.id}: build_modules <version> <modules>: a build row of that version with an ID for each: {row}')
+            out[v] = names
+        return out
+
     def builds(self):
         """{version: {'display': display version, module name: build ID, ...}}"""
         out = {}

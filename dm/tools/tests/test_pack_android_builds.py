@@ -1,6 +1,7 @@
 """A game with several registered builds (Mario Kart World 1.0.0 and 1.8.0: the same game, another module set and another RomFS) packs from a dump of either:
 scripts/pack_android.py dump_modules takes the modules of the build row a dump matches, and optional_keys reads a profile's shader_optional.tsv, the shader keys only some builds have."""
 import importlib.util
+import os
 import sys
 import tempfile
 import unittest
@@ -25,6 +26,7 @@ class Profile:   # what dump_modules asks of a game profile
     def __init__(self, modules, builds): self._m, self._b = modules, builds
     def words(self, key): return self._m.split()
     def builds(self): return self._b
+    def build_modules(self): return {}
 
 
 def nso(path, build_id):
@@ -42,6 +44,24 @@ class DumpModules(unittest.TestCase):
 
     def test_every_module_there(self):
         self.assertEqual(pa.dump_modules(self.G, self.exefs({'main': D, 'subsdk0': C, 'subsdk1': B, 'sdk': A})), ['main', 'subsdk0', 'subsdk1', 'sdk'])
+
+    def test_modules_in_another_slot(self):   # 3DECKER-NX: Absolum 1.23's movie module is subsdk0, which up to 1.1.2 is NVIDIA's Vulkan driver, never loaded
+        class Moved(Profile):
+            def build_modules(self): return {'v720896': ['main', 'subsdk0', 'sdk']}
+        g = Moved('main subsdk2 sdk', {'v458752': {'display': '1.1.2', 'main': A, 'subsdk2': B, 'sdk': C}, 'v720896': {'display': '1.23', 'main': D, 'subsdk0': B, 'sdk': A}})
+        self.assertEqual(pa.dump_modules(g, self.exefs({'main': D, 'subsdk0': B, 'subsdk1': C, 'sdk': A})), ['main', 'subsdk0', 'sdk'])
+        self.assertEqual(pa.dump_modules(g, self.exefs({'main': A, 'subsdk0': D, 'subsdk1': C, 'subsdk2': B, 'sdk': C})), ['main', 'subsdk2', 'sdk'])   # the older build: its own subsdk0 stays out
+        self.assertEqual(pa.dump_modules(g, self.exefs({'main': B, 'subsdk0': B, 'sdk': A})), ['main', 'sdk'])   # of no row: as before
+
+    def test_build_modules_row(self):
+        import game
+        def profile(row):
+            d = Path(self.enterContext(tempfile.TemporaryDirectory())) / '0100000000000000'; d.mkdir()
+            (d / 'game.tsv').write_text(f'title_id\t0100000000000000\nname\tx\nmodules\tmain sdk\nbuild\tv0\t1.0\tmain={A}\tsubsdk0={B}\tsdk={C}\nbuild_modules\t{row}\n', encoding='utf-8')
+            return game.load(str(d) + os.sep)
+        self.assertEqual(profile('v0\tmain subsdk0 sdk').build_modules(), {'v0': ['main', 'subsdk0', 'sdk']})
+        for bad in ('v1\tmain sdk', 'v0\tmain subsdk1 sdk', 'v0\tsubsdk0 sdk', 'v0'):
+            with self.assertRaises(ValueError): profile(bad).build_modules()
 
     def test_build_with_one_module_less(self):
         self.assertEqual(pa.dump_modules(self.G, self.exefs({'main': A, 'subsdk0': B, 'sdk': C})), ['main', 'subsdk0', 'sdk'])
