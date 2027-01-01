@@ -121,7 +121,7 @@ class WholePart(unittest.TestCase):
             self.assertIn('does not match its checksum', text)
             self.assertIn('[end] failed (file_damaged):', text)
             self.assertIn('Its contents do not match the checksums inside it', text)   # the end's own words, as before
-            for w in ('as it was made', 'was changed, so', 'own copy', 'the key', 'Checking '): self.assertNotIn(w, text)
+            for w in ('as it was made', 'was changed, so', 'own copy', 'the key', 'Checking ', 'leave only this DLC out'): self.assertNotIn(w, text)
 
     def test_a_stop_asks_nothing(self):
         e = self.ends(DLC)['stopped']
