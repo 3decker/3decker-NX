@@ -5143,6 +5143,25 @@
    "area": "app"
   },
   {
+   "id": "2.1.3-switch-2-preparar-comprime-rapido",
+   "version": "2.1.3",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En juegos de Switch 2, el paso de los shaders al preparar un juego comprime de una forma mucho más ligera, como ya hacíamos con los de Switch 1. Los shaders ocupan algo más. Los juegos ya preparados siguen igual: no hay que prepararlos otra vez. No lo hemos probado en un teléfono.",
+    "pt": "Em jogos de Switch 2, a etapa dos shaders ao preparar um jogo comprime de um jeito bem mais leve, como já fazíamos nos de Switch 1. Os shaders ocupam um pouco mais. Os jogos já preparados continuam iguais: não é preciso prepará-los de novo. Ainda não testamos em um celular.",
+    "en": "In Switch 2 games, the shaders step of preparing a game compresses in a much lighter way, as we already did for Switch 1 games. The shaders take a little more space. Games already prepared stay as they are: no need to prepare them again. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.3-sparking-zero-velocidad-normal",
    "version": "2.1.3",
    "date": "-",

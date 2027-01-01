@@ -1097,6 +1097,7 @@ public final class PackService extends Service {
         PackEngine.setenv("DMSH_VK_DELTA_FROM", new File(pack, "shaders").getPath() + File.pathSeparator + new File(pack, "shaders/layer/lib").getPath());
         PackEngine.setenv("XLATE", "libdmsh_xlate.so");
         PackEngine.setenv("SPIRV_VAL", "libSPIRV-Tools-shared.so");
+        PackEngine.setenv("DMSH_VK_ZSTD", "3");   // as the shader layer in play. Without it the builder takes 19, 40 times the work for a library a fifth smaller; the SPIR-V inside is the same, so nothing prepared before changes
         // Re-evaluate at each shader step, including Resume. Limit the thread pool too:
         // one interpreter can otherwise fan out to all the threads in J.
         if (s.equals("shaders")) {

@@ -21,7 +21,8 @@ import oscaps
 
 REPO = Path(__file__).resolve().parents[3]
 TOOLS = REPO / 'dm/gfx/tools'
-NAMES = ('split_files', 'report_failures', 'load_mismatch', 'ResultCut', 'Stored', 'stored_bytes', 'StoredRefl', 'refl_of', 'result_path', 'result_file', 'result_head', 'write_result', 'read_result', 'sync_results', '_tmp_owner_gone')
+sys.path.insert(0, str(TOOLS))
+NAMES = ('split_files', 'report_failures', 'load_mismatch', 'ResultCut', 'Stored', 'stored_bytes', 'StoredRefl', 'refl_of', 'result_path', 'result_file', 'result_head', 'pack_module', 'write_result', 'read_result', 'sync_results', '_tmp_owner_gone')
 
 
 def vk_functions(res):
@@ -94,6 +95,38 @@ class Results(unittest.TestCase):
         self.assertEqual(self.ns['read_result']('00000000000000aa', in_memory=True)[3][0], {'stage': 'ps'})
         self.assertEqual([self.ns['stored_bytes'](m[2]) for m in mods], [b'\x03\x02\x23\x07' * 8, b'\x03\x02\x23\x07' * 3])
         self.assertEqual([n for n in os.listdir(self.res)], ['00000000000000aa.r'])   # no temporary file left
+
+    def test_zstd_level_is_no_part_of_a_shader(self):
+        """Prepare asks for zstd 3 (it was the builder's 19): a stopped job's results made at 19 stay results, and a shader's manifest hash is the same at either level, so
+        nothing prepared before is asked to be prepared again"""
+        import vk_android_delta as delta
+        try: from compression import zstd
+        except ImportError: self.skipTest('no zstd in this Python')
+        self.ns['zstd'] = zstd
+        self.ns['VK']['CODEC_RAW'] = 0
+        data = b''.join(struct.pack('<I', i * i % 977) for i in range(4096))
+        ent, hashes, sizes = bytes(delta.ENTRY.size), set(), []
+        for key, level in (('00000000000000aa', 19), ('00000000000000bb', 3)):
+            self.ns['ZSTD_LEVEL'] = level
+            self.ns['STAGE_OF'][key] = 'ps'
+            stored, codec = self.ns['pack_module'](data)
+            self.assertEqual(codec, 1)
+            sizes.append(len(stored))
+            self.ns['write_result'](key, 'ok', '', ({'stage': 'ps'}, [(0, len(data), stored, codec, None)]), set())
+        self.ns['ZSTD_LEVEL'] = 3
+        for key in ('00000000000000aa', '00000000000000bb'):
+            self.assertEqual(self.ns['result_head'](str(self.res / f'{key}.r'))['key'], key)
+            mod = self.ns['read_result'](key)[3][1][0]
+            spirv = delta.spirv(self.ns['stored_bytes'](mod[2]), mod[3], zstd)
+            self.assertEqual(spirv, data)
+            hashes.add(delta.entry_hash(ent, b'', b'', [(0, spirv)]))
+        self.assertEqual(len(hashes), 1)
+        self.assertNotEqual(*sizes)   # (the two levels did make different bytes)
+
+    def test_prepare_sets_the_level(self):
+        src = (REPO / 'android/app/src/ondevice/java/dev/nxnative/android/PackService.java').read_text(encoding='utf-8')
+        at = src.index('PackEngine.setenv("DMSH_VK_ZSTD", "3");')
+        self.assertLess(at, src.index('File envFile = new File(od, "env.txt");'))   # before the tests' env.txt, which may name another
 
     def test_cut_modules(self):   # #82: the head whole, the modules not: not a result, so the shader is translated again
         p = self.write('00000000000000bb')
