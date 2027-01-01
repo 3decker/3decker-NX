@@ -293,6 +293,15 @@ main/java/dev/nxnative/android/SelftestActivity.java	DM_VK_DRIVER=
 # A log line (Native.note), not shown in the interface
 main/java/dev/nxnative/android/GameActivity.java	 by the player
 
+# 3DECKER-NX: names of the Ocarina of Time map's list: OcarinaMapView translates them as it draws them (S2Hooks.t), from the app's own seven tables
+main/java/dev/nxnative/android/OcarinaMapView.java	Gold Skulltulas
+main/java/dev/nxnative/android/OcarinaMapView.java	Great Fairies
+main/java/dev/nxnative/android/OcarinaMapView.java	Pieces of Heart
+main/java/dev/nxnative/android/OcarinaMapView.java	Chests
+# endings of names in the game's files, never shown
+main/java/dev/nxnative/android/OcarinaMap.java	_Adult
+main/java/dev/nxnative/android/OcarinaMap.java	_Child
+
 # 3DECKER-NX: names of the Mario Kart World lower screen's tables ("<number in the picture's name><item>", "<name in the game's files>=<racer>"): KartCompanionView translates them as it shows them
 main/java/dev/nxnative/android/KartCompanionView.java	0Banana
 main/java/dev/nxnative/android/KartCompanionView.java	10Golden Mushroom

@@ -344,13 +344,39 @@ public final class ModsTab {
         b.sw.setOnCheckedChangeListener((v, x) -> { if (!s.updating) switched(s, b, x); });
         r.setOnClickListener(v -> { if (b.sw.isEnabled()) b.sw.toggle(); else details(s, b); });
         r.setOnLongClickListener(v -> { details(s, b); return true; });
-        r.setOnFocusChangeListener((v, has) -> { b.desc.setText(line(b)); b.desc.setVisibility(has ? View.VISIBLE : View.GONE); if (has) inView(v); });
+        r.setOnFocusChangeListener((v, has) -> { say(b.desc, line(b)); b.desc.setVisibility(has ? View.VISIBLE : View.GONE); if (has) inView(v); });
         show(b);
         return r;
     }
 
     /** A switch moved: the host's switch at once (and kept for the next start); one the host does not take flips back and says why */
     private static void switched(Shown s, Bind b, boolean on) {
+        CheatHarm.Why harm = on ? CheatHarm.of(s.titleId, s.build, b.cheat) : null;
+        if (harm == null) { turn(s, b, on); return; }
+        s.updating = true;   // 3DECKER-NX: a cheat known to damage saves: off again until the player says so
+        b.sw.setChecked(false);
+        s.updating = false;
+        askHarm(s, b, harm);
+    }
+
+    /** 3DECKER-NX: before a cheat known to damage saves is turned on (CheatHarm). No Back up saves here: the running game holds its save */
+    private static void askHarm(Shown s, Bind b, CheatHarm.Why harm) {
+        AlertDialog.Builder db = dialog(s.a);
+        dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(db.getContext());
+        box.text(b.cheat.name);
+        box.text(harm.why);
+        box.text(CheatHarm.AFTER);
+        box.note(CheatHarm.IN_GAME);
+        db.setTitle(CheatHarm.TITLE).setView(scroll(box)).setNegativeButton("Cancel", null).setPositiveButton("Turn on", (x, w) -> {
+            s.updating = true;
+            b.sw.setChecked(true);
+            s.updating = false;
+            turn(s, b, true);
+        });
+        show(db.create());
+    }
+
+    private static void turn(Shown s, Bind b, boolean on) {
         if (!b.inHost) { CheatsBridge.on(s.a, s.titleId, b.key, on); show(b); return; }   // listed for the next start: kept only
         int r = CheatsBridge.set(b.key, on);
         if (r == 1) {
@@ -429,7 +455,9 @@ public final class ModsTab {
             case RUNNING: fg = YELLOW; bg = CHIP; break;
             default: fg = QUIET; bg = CHIP;
         }
-        b.chip.setText(CheatStatus.chip(look, b.cheat));
+        // in the app's language at once, and only when it changed: poll() comes here twice a second, and an English word put back each time kept its own width for the longer one
+        // the page's translation then drew in it ("Code" and "Código", cut to "Códig")
+        say(b.chip, CheatStatus.chip(look, b.cheat));
         b.chip.setTextColor(fg);
         GradientDrawable d = (GradientDrawable) b.chip.getBackground();
         d.setColor(bg);
@@ -437,7 +465,7 @@ public final class ModsTab {
         b.sw.setEnabled(!bad);
         if (b.field != null) { b.field.setEnabled(!bad); b.field.setFocusable(!bad); }
         b.row.setAlpha(bad ? 0.75f : 1f);
-        b.desc.setText(b.field != null && b.field.isFocused() ? FIELD_LINE : line(b));
+        say(b.desc, b.field != null && b.field.isFocused() ? FIELD_LINE : line(b));
     }
 
     /** Refused or never run by the host, or given no key by the merge: no switch */
@@ -517,7 +545,7 @@ public final class ModsTab {
         b.field.right = () -> step(s, b, 1);
         b.field.setOnClickListener(v -> type(s, b));
         b.field.setOnFocusChangeListener((v, has) -> {
-            b.desc.setText(has ? FIELD_LINE : line(b));
+            say(b.desc, has ? FIELD_LINE : line(b));
             b.desc.setVisibility(has || b.row.isFocused() ? View.VISIBLE : View.GONE);
             if (has) inView(v);
         });
@@ -698,12 +726,20 @@ public final class ModsTab {
         code.setTypeface(Typeface.MONOSPACE);
         code.setTextSize(12);
         box.group(code);
-        android.widget.ScrollView sv = new android.widget.ScrollView(c);
+        db.setTitle(b.cheat.name).setView(scroll(box)).setNegativeButton("Close", null);
+        if (changed(b)) db.setNeutralButton("Reset", (x, w) -> setNumber(s, b, b.cheat.value(), true));   // the file's own number again (its kept one is forgotten)
+        show(db.create());
+    }
+
+    private static View scroll(View box) {
+        android.widget.ScrollView sv = new android.widget.ScrollView(box.getContext());
         sv.setFocusable(false);   // as AlertDialog's own message: the controller's focus goes to the buttons
         sv.addView(box);
-        db.setTitle(b.cheat.name).setView(sv).setNegativeButton("Close", null);
-        if (changed(b)) db.setNeutralButton("Reset", (x, w) -> setNumber(s, b, b.cheat.value(), true));   // the file's own number again (its kept one is forgotten)
-        AlertDialog d = db.create();
+        return sv;
+    }
+
+    /** A dialog of the tab with the controller's keys: Close or Cancel has the first focus */
+    private static void show(AlertDialog d) {
         d.setOnKeyListener((di, k, e) -> {   // B closes; A presses the focused button (Close first), or closes when none has the focus
             if (k != confirmKey && k != backKey) return false;
             if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
@@ -844,6 +880,12 @@ public final class ModsTab {
     }
 
     // ---- Small views in the panel's look ----
+
+    /** A text in the app's language, set only when it is another than the one shown */
+    private static void say(TextView t, String en) {
+        String s = dev.peanuts.ui.Lang.any(t.getContext(), en);
+        if (!s.contentEquals(t.getText())) t.setText(s);
+    }
 
     private static TextView chip(Context c, String s) {
         float dp = c.getResources().getDisplayMetrics().density;

@@ -172,6 +172,33 @@ public final class ExitWatch {
     }
 
     /**
+     * 3DECKER-NX: a report's app_stopped line (AppStop): why the app's own process, not a game's, stopped the last time it did so by itself, in the last days and with this version;
+     * null when it did not, or Android does not say
+     */
+    static String appStop(Context c) {
+        ActivityManager am = c.getSystemService(ActivityManager.class);
+        if (am == null || android.os.Build.VERSION.SDK_INT < 30) return null;   // Android 10 keeps no exit info
+        try {
+            long now = System.currentTimeMillis(), updated = c.getPackageManager().getPackageInfo(c.getPackageName(), 0).lastUpdateTime;
+            for (ApplicationExitInfo e : am.getHistoricalProcessExitReasons(c.getPackageName(), 0, 0)) {   // the newest first
+                if (!c.getPackageName().equals(e.getProcessName()) || !AppStop.recent(e.getTimestamp(), now, updated)) continue;
+                String kind = AppStop.kind(e.getReason(), e.getDescription(), e.getImportance() > ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE);
+                if (kind == null) continue;
+                if (!AppStop.hasStack(kind)) return AppStop.line(kind, null, null);
+                try (InputStream in = e.getTraceInputStream()) { return AppStop.line(kind, in, ExitWatch::isOurs); }
+                catch (IOException x) { return AppStop.line(kind, null, null); }
+            }
+        } catch (android.content.pm.PackageManager.NameNotFoundException | RuntimeException x) { /* not available on this phone: left out */ }
+        return null;
+    }
+
+    /** The app has a class of this name (found, not started) */
+    private static boolean isOurs(String cls) {
+        try { Class.forName(cls, false, ExitWatch.class.getClassLoader()); return true; }
+        catch (ClassNotFoundException | LinkageError e) { return false; }
+    }
+
+    /**
      * 3DECKER-NX: where the run's native crash happened, from Android's tombstone of it (Android 12+ keeps one with the exit record): the crashed thread, the
      * signal and fault address, the first frames (BuildWatch.crashWhere). A report carries it as crash_native, so a crash whose log has no CRASH line still says
      * where it was (Breath of the Wild reports #51, #56, #77). null for another end, before Android 12, or when the tombstone cannot be read

@@ -1,0 +1,10 @@
+games	0100FE701475A000
+area	juego
+kind	arreglo
+status	en prueba
+tier	todas
+es	Encontramos por qué el juego se cierra al cargar el vídeo de inicio y añadimos una opción para evitarlo: «Pasar del vídeo de inicio», en las opciones del juego. Viene apagada y aún no la hemos probado en un teléfono: cuéntanos si te ayuda.
+pt	Encontramos por que o jogo fecha ao carregar o vídeo de abertura e adicionamos uma opção para evitar isso: «Passar do vídeo de abertura», nas opções do jogo. Vem desligada e ainda não a testamos em um celular: conte se ajuda.
+en	We found why the game closes as its opening movie loads and added an option against it: "Get past the opening movie", in the game's options. It is off and we have not tried it on a phone yet: tell us whether it helps.
+reports	4523 5846 8056
+source	dm/gfx/nvn/nvn_acqshare.h DM_NVN_ACQ_SHARE; the code of 1.0.9 and three player logs; not run on a phone

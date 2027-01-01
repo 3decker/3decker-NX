@@ -307,4 +307,11 @@ final class Native {
     static native String kartMaps();
     /** A picture of the player's own game file ("<file>", or "<archive>#<file in it>#<texture>") into out, for KartPictures; 0: it is there. Reads and unpacks: not on the main thread */
     static native int kartPicture(String rel, String out);
+    // ---- Ocarina of Time's map (OcarinaMapView; dm/host/android/oot_map.c). Nothing is read until it is asked for ----
+    /** "other" (another version of the game), "none" (no save loaded) or "<area> <has a place> <x> <y> <z> <has a direction> <yaw>"; null: no game yet */
+    static native String ootLive();
+    /** An area's measures, floors and things, a line each (oot_map.h oot_text); null: no map of it. The first call reads files: not on the main thread */
+    static native String ootArea(String name);
+    /** As kartPicture, for a file under UI/CustomTex/Map/; -2: the game has no such file */
+    static native int ootPicture(String rel, String out);
 }

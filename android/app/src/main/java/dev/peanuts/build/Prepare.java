@@ -398,6 +398,7 @@ final class Prepare {
             }
             BuildPipeline.prepareStage(si, done, total);   // the Builds page's steps, and their times for BuildHistory
             int pct = weigh(o, si, state);   // the build's percent by time (BuildPercent); a state from before this run holds it
+            tellPacker(file, pct);
             BuildPipeline.heatPaused(goOn(state, reason, o) ? logId : null);   // the card's Go on anyway (#803)
             if (state.equals("paused")) {
                 // the pause of the run before (its "updated" older than this start): the packer has not taken the job yet. A queue would take it for a pause
@@ -688,6 +689,7 @@ final class Prepare {
             }
             BuildPipeline.prepareStage(si, done, total);   // the Builds page's steps, and their times for BuildHistory
             int pct = weigh(o, si, state);   // the build's percent by time (BuildPercent); a state from before this run holds it
+            tellPacker(file, pct);
             BuildPipeline.heatPaused(goOn(state, reason, o) ? logId : null);   // the card's Go on anyway (#803)
             if (state.equals("paused")) {
                 if (stops(reason)) throw new BuildListener.Failure(pausedText(reason) + " " + MODS_AGAIN, BuildListener.CANCELLED);
@@ -884,7 +886,7 @@ final class Prepare {
                 if (end.reason != 0) continue;
                 end.reason = r;
                 end.status = e.getStatus();
-                end.desc = e.getDescription() == null ? "" : e.getDescription();
+                end.desc = BuildLogBundle.oneLine(e.getDescription());
                 end.info = e;
             }
         } catch (RuntimeException e) { Log.w(TAG, "prepare: Android's record of the packer's end: " + e); }
@@ -1050,6 +1052,22 @@ final class Prepare {
             }
             try { c.unbindService(l); } catch (RuntimeException e) { /* not bound */ }
         });
+    }
+
+    private int toldPercent = -1;
+    private long toldAt;
+
+    /** 3DECKER-NX: the packer's notification says this build's percent too, not one of its own (PackService.MSG_PERCENT): when it changes, and every 5 s so it knows a build follows the job */
+    private void tellPacker(File job, int pct) {
+        Link l = link;
+        Messenger to = l == null ? null : l.service;
+        long now = SystemClock.elapsedRealtime();
+        if (to == null || job == null || pct == toldPercent && now - toldAt < 5000) return;
+        Message m = Message.obtain(null, Upstream.MSG_PERCENT, pct, 0);
+        Bundle d = new Bundle();
+        d.putString("file", job.getPath());
+        m.setData(d);
+        try { to.send(m); toldPercent = pct; toldAt = now; } catch (RemoteException e) { /* gone: told again when it is back */ }
     }
 
     private final class Link implements ServiceConnection {

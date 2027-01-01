@@ -29,7 +29,7 @@
 #include "core/memory.h"
 #include "core/mods/mod_load_plan.h"
 #include "hid_core/hid_core.h"
-#include "hid_core/resources/npad/dsmod_pad_gate.h"
+#include "core/hle/service/hid/resources/npad/dsmod_pad_gate.h"
 #include "peanuts_rt.h"
 
 namespace PeanutsHelper {

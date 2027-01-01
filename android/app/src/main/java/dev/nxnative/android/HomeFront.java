@@ -59,7 +59,7 @@ public final class HomeFront {
     // what was read last, kept while the app lives: Home is built again at every rotation and every return from Settings
     private static List<Entry> games;
     private static Set<String> unread = new HashSet<>();
-    private static boolean reading;
+    private static boolean reading, readAgain;   // 3DECKER-NX: readAgain
     private static final LruCache<String, Bitmap> PICTURES = new LruCache<String, Bitmap>(40 << 20) {
         @Override protected int sizeOf(String k, Bitmap b) { return b.getByteCount(); }
     };
@@ -636,6 +636,12 @@ public final class HomeFront {
 
     // ---- Read on a thread ----
 
+    /** 3DECKER-NX: the library's scan gave the Switch 2 list a game: the lists of this Home are read again. Main thread */
+    public static void gamesFound(android.app.Activity a) {
+        if (!(a instanceof MainActivity)) return;
+        if (reading) readAgain = true; else read((MainActivity) a);
+    }
+
     /** The other consoles' games again: Home was built or shows again (back from a game, a folder added) */
     static void read(MainActivity a) {
         if (reading || !shows(a)) return;
@@ -661,6 +667,7 @@ public final class HomeFront {
             List<Entry> list = found;
             new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
                 reading = false;
+                if (readAgain) { readAgain = false; read(a); }
                 if (list == null) return;
                 boolean same = games != null && keys(games).equals(keys(list));
                 games = list;

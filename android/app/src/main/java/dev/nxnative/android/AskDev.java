@@ -40,13 +40,22 @@ final class AskDev {
      *  (Feedback.scrubWords: no paths, file names or e-mail) and cut to MAX, the device line to DEVICE_MAX; log null or empty: none */
     static String sendBody(String topic, String lang, String question, String device, String log) {
         String q = Feedback.scrubWords(question == null ? "" : question.trim(), MAX);
-        String d = device == null ? "" : device.replaceAll("[\r\n]+", " ").trim();
-        if (d.length() > DEVICE_MAX) d = d.substring(0, DEVICE_MAX);
         return "{\"kind\":\"question\",\"source\":\"app\",\"topic\":" + Feedback.quote(topic == null ? "other" : topic)
-                + ",\"lang\":" + Feedback.quote(lang == null || lang.isEmpty() ? "en" : lang)
-                + ",\"question\":" + Feedback.quote(q) + ",\"device\":" + Feedback.quote(d)
+                + ",\"lang\":" + Feedback.quote(sentLang(lang))
+                + ",\"question\":" + Feedback.quote(q) + ",\"device\":" + Feedback.quote(sentDevice(device))
                 + (log == null || log.isEmpty() ? "" : ",\"log\":" + Feedback.quote(log)) + "}";
     }
+
+    private static String sentDevice(String device) {
+        String d = device == null ? "" : device.replaceAll("[\r\n]+", " ").trim();
+        return d.length() > DEVICE_MAX ? d.substring(0, DEVICE_MAX) : d;
+    }
+
+    private static String sentLang(String lang) { return lang == null || lang.isEmpty() ? "en" : lang; }
+
+    /** What "This is what will be sent" says of the phone and of the language, as sendBody sends them (Lang.web: es, pt or en, the ones the server knows). language: that word, in the
+     *  player's language */
+    static String about(String device, String language, String lang) { return sentDevice(device) + "\n" + language + ": " + sentLang(lang); }
 
     private static final Pattern NUMBER = Pattern.compile("\"number\":(\\d+)"), KEY = Pattern.compile("\"key\":\"([0-9a-f]{32})\"");
 

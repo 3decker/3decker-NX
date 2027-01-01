@@ -27,7 +27,7 @@ def body(text, head):
 class Copy(unittest.TestCase):
     def test_jvm(self):
         with tempfile.TemporaryDirectory(prefix='cleanlog_') as t:
-            javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', t + '/c'] + [str(NX / f) for f in ('Feedback.java', 'NewLines.java', 'SendOnce.java', 'CleanLog.java')]
+            javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', t + '/c'] + [str(NX / f) for f in ('Feedback.java', 'GpuStop.java', 'ExitNotice.java', 'NewLines.java', 'SendOnce.java', 'CleanLog.java')]
                         + [str(APP / 'jvmtest/java/dev/nxnative/android/CleanLogJvmTest.java')], check=True)
             Path(t, 'd').mkdir()
             r = javarun.run(['java', '-Xmx48m', '-Dfile.encoding=UTF-8', '-cp', t + '/c', 'dev.nxnative.android.CleanLogJvmTest', t + '/d', '40'], capture_output=True, text=True, timeout=300)

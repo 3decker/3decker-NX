@@ -27,6 +27,9 @@ public final class GamePagePort {
         return out;
     }
 
+    /** 3DECKER-NX (issue #139): these Switch 2 games of the library's folders, {path, title ID}, into the Switch 2 section's list; gives the paths that got no card there */
+    public static java.util.List<String> switch2Found(Context c, java.util.List<String[]> games) { return S2.found(c, games); }
+
     private static boolean harvesting;   // upstream's page is being built off the page for its rows: the hooks stand aside
 
     /** GameSettings.build's wide line (PEANUTS hook): while its rows are taken, upstream builds its narrow column, where every section is in the page */

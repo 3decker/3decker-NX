@@ -1,6 +1,6 @@
 # Teenage Mutant Ninja Turtles: Shredder's Revenge (`0100FE701475A000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100FE701475A000) (db0c6fec, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: what this page says below.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100FE701475A000) (db0c6fec, by seedds; MIT), not yet tested in 3decker-NX (sin probar) by us. Players' reports are mixed: it works for two and closes at startup for three ([Open](#open)). The runs below are its author's, on a Mac.
 >
 > - Only the update 1.0.9 (`v589824`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
@@ -37,5 +37,12 @@ Build the base NSP plus update with the NSP script's `--platform mac` and run it
 
 ## Open
 
+- **It closes as the opening movie's screen loads (Android; reports #4523, #5846 and #8056, Adreno 740 and 650, three Turnip builds, apps 2.0.4, 2.0.8 and 2.1.4). Cause found in the code of 1.0.9 and in the three logs; the option against it has not run on a phone.** It is two threads and the host's vsync wait, not the graphics driver:
+  - **What is null:** `main+0xfafa4` is MonoGame's SetRenderTargets reading the target it stored in the device's binding list (`+0x168`) a moment before. The thread that loads the movie's screen made that target and set it (`main+0x182660`), and the list is empty again when it reads it.
+  - **Who empties it:** between storing and reading, `main+0xfaa70` begins a frame when none is begun (frame index `+0x18` below 0). That is so only inside Present (`main+0xfa970`), from the end of one frame until the next has its window texture. The host paces the game in that acquire, up to a whole period, so the loading thread often comes then. It starts a second acquire of its own and waits as well. Meanwhile the main thread begins its frame, draws and sets the screen as target, which clears the list.
+  - **In the logs:** `[RED] BeginRecording re-entered` once in each, from the two begins. In the frame it closes the acquire waits add up to more than the frame lasted (59.0 of 34.2 ms, 55.8 of 32.7, 46.9 of 33.5), which takes two threads. No other long frame of the three logs does that.
+  - **Why it works for some (#7060, #3866):** probably luck. It depends on when the loading thread comes, and those reports have no log.
+  - **The option:** **Get past the opening movie** (`DM_NVN_ACQ_SHARE=1`, off). An acquire that comes while the thread that presents waits in one gets the same texture at once (`nvn_acqshare.h`), so the loading thread nearly always reads its own target before the main thread goes on. One that comes just as that wait ends can still lose the race. When the loading thread waits first nothing is shared: that order works as it is. `t_nvn_acqshare` runs the game's steps on two threads: null without it, the target with it. What the loading thread records there is dropped when the main thread begins the frame again, which is only the clearing of the new target.
+  - **What shows it working:** the game gets to the movie, and the log on the phone has `acquire shared with the thread that waits for texture` (a report leaves that line out).
 - The intro plays with the existing `DrawTexture with blending on` diagnostic. The tested movie frames are visible. [NVN DrawTexture](../../../peanuts-docs/reference/rendering.md#nvncommandbufferdrawtexture)
 - Online play depends on the unavailable EOS SDK. Later episodes, local co-op, DLC modes, the base build, and iPhone gameplay are untested.

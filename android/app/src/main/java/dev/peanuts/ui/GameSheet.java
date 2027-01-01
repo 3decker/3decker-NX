@@ -1448,10 +1448,10 @@ public final class GameSheet {
         View anchor = a.getWindow().getDecorView();
         if (lib.building(t.titleId)) { Haptics.play(anchor, Haptics.Word.REJECT); Toasts.makeText(a, "Building now: Builds shows how far it is.", Toast.LENGTH_LONG).show(); return; }
         Reimport.Plan p = plan(a, t);
-        if (p.missing != null) { Haptics.play(anchor, Haptics.Word.REJECT); new Sheet(a).setTitle("Import again").setMessage(p.missing).setPositiveButton("OK", null).show(); return; }
+        if (p.missing != null) { Haptics.play(anchor, Haptics.Word.REJECT); new Sheet(a).setTitle("Import again").setMessage(Lang.any(a, p.missing)).setPositiveButton("OK", null).show(); return; }
         if (p.lowSpace()) {
             Haptics.play(anchor, Haptics.Word.REJECT);
-            AlertDialog.Builder b = new Sheet(a).setTitle("Not enough free space").setMessage(Reimport.lowSpace(p)).setNegativeButton("Close", null);
+            AlertDialog.Builder b = new Sheet(a).setTitle("Not enough free space").setMessage(Lang.any(a, Reimport.lowSpace(p))).setNegativeButton("Close", null);
             if (p.fitsWithoutOld()) b.setNeutralButton("Delete the old file first…", (d, w) -> PUi.confirmDanger(a, "Delete the old game file first?", Reimport.deleteFirst(p, t.name),
                     "Delete and import", () -> startImport(a, lib, t, companion, p, true, anyway, started)));
             b.show();
@@ -1460,7 +1460,8 @@ public final class GameSheet {
         long had = -1;   // the update the .nup holds (as Reimport.plan takes it)
         for (LibraryScanner.Source s : t.updates) if (!s.needsImport() && !s.joined) had = Math.max(had, s.version);
         if (UpdateFound.takesWhatItNamed(named, had, p.update != null ? p.updateVersion : -1)) { startImport(a, lib, t, companion, p, false, anyway, started); return; }
-        PUi.confirmDanger(a, "Import again?", Reimport.confirm(p, t.name), "Import again", () -> startImport(a, lib, t, companion, p, false, anyway, started));
+        PUi.confirmDanger(a, "Import again?", Lang.any(a, Reimport.confirm(p, t.name)),   /* over 600 characters, which Lang leaves as made on the screen */
+                 "Import again", () -> startImport(a, lib, t, companion, p, false, anyway, started));
     }
 
     /** The plan to the pipeline, after the player said yes: the stored choices (the companion's switch), the plan's dumps, and the .nup to replace.

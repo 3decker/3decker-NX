@@ -382,6 +382,7 @@ public final class MainActivity extends Activity {
         dev.peanuts.ui.Seasonal.lights(this, content);   // 3DECKER-NX: Christmas lights under the top bar (dev.peanuts.ui.Seasonal)
         dev.peanuts.ui.BottomScreen.home(this, () -> page(true));   // PEANUTS: bottom screen (dev.peanuts.ui.BottomScreen)
         Ondevice.attach(this, content, content.getChildCount());   // a game being prepared and its progress (hidden when there is none)
+        content.addView(new PrepareStrip(this));   // 3DECKER-NX: the game being prepared, on every console's page (gone while there is none). After it: the first-run setup knows the card above by its place
         fixGap(content, Ui.GAP);
         firstSteps = new LinearLayout(this);   // 3DECKER-NX: the First steps card (FirstSteps), above the games
         firstSteps.setOrientation(LinearLayout.VERTICAL);
@@ -2349,7 +2350,16 @@ public final class MainActivity extends Activity {
     /** 3DECKER-NX: the Switch 2 side's hand-over of a Switch 1 game (by reflection, from dev.nxnative.android.s2.MainActivity.toSwitch1): a path or a picked document */
     public static synchronized void fromSwitch2(String path, String uri) { fromSwitch2 = new String[] {path, uri}; }
 
+    private static boolean foldersWanted;   // 3DECKER-NX: Game folders was tapped on the Switch 2 side, taken by fromIntent
+
+    /** 3DECKER-NX: Settings › Library's folders, from the Switch 2 side's Settings (S2Hooks.gameFolders). By a call, as fromSwitch2: an intent's extras could come from any app */
+    static void gameFolders(android.app.Activity from) {
+        foldersWanted = true;
+        from.startActivity(new Intent(from, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+    }
+
     private boolean fromSwitch2Taken() {
+        if (foldersWanted) { foldersWanted = false; GamePagePort.showSettings(this, "Folders"); return true; }
         String[] h;
         synchronized (MainActivity.class) { h = fromSwitch2; fromSwitch2 = null; }
         if (h == null) return false;

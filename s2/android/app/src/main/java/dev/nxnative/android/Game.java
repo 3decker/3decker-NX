@@ -212,6 +212,9 @@ final class Game implements GameList.View {
             for (Game g : out) if (!list.contains(g)) android.util.Log.i("nxnative", "Home: back on the list, the copy added after it was removed: " + g.titleId + " " + g.gameDir + " (pack " + g.packDir + ")");
             save(c, out);
             replaced(c, kept);
+            List<String> gone = new ArrayList<>();
+            for (Game g : list) if (out.stream().noneMatch(x -> x.titleId.equalsIgnoreCase(g.titleId))) gone.add(g.titleId);
+            FoundGames.removed(c, gone);   // a file of it in the app's game folders does not bring it back
             return true;
         }
     }

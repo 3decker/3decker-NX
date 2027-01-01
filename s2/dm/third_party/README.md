@@ -4,7 +4,7 @@ This is code written by others, shipped with the repository so there is nothing 
 
 | Directory | What it is | Version and changes | Where it is used | License file |
 |---|---|---|---|---|
-| `eden-duo-mods/` | DSMod runtime | 1.4.0, runtime 25 | Android second-screen companions | [GPL-3.0-or-later](eden-duo-mods/COPYING) |
+| `eden-duo-mods/` | DSMod runtime | 1.4.2, runtime 27 | Android second-screen companions | [GPL-3.0-or-later](eden-duo-mods/COPYING) |
 | `eden-duo-mods/packages.tsv` | Companion packages (28, pinned by sha256; not in the tree: `fetch_packages.py` downloads them, `-PnxCompanions` bundles them) | 2026-11-28 releases | Android second-screen companions | [GPL-3.0](eden-duo-mods/COPYING) |
 | `nlohmann/` | JSON for Modern C++ | 3.12.0 | Android second-screen companions | [MIT](nlohmann/LICENSE) and [Apache-2.0 portions](nlohmann/LICENSE.Apache-2.0) |
 | `stb/` | Image loading, resizing and writing | Single-header libraries | Android second-screen companions | [MIT or public domain](stb/LICENSE) |

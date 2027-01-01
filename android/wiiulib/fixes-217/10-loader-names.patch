@@ -1,0 +1,53 @@
+Ours, as in dm/third_party/libadrenotools (3decker-NX commit 0565cfed0), for liblinkernsbypass (BSD-2-Clause) inside Cemu 0.5 (MPL-2.0)
+Here: the file is in a submodule of a submodule; `git apply` from Cemu's own folder reaches it
+
+diff --git a/dependencies/libadrenotools/lib/linkernsbypass/android_linker_ns.h b/dependencies/libadrenotools/lib/linkernsbypass/android_linker_ns.h
+--- a/dependencies/libadrenotools/lib/linkernsbypass/android_linker_ns.h
++++ b/dependencies/libadrenotools/lib/linkernsbypass/android_linker_ns.h
+@@ -8,6 +8,10 @@
+ #endif
+ 
+ #include <stdint.h>
++
++// 3DECKER: the names below are also libdl's own functions. Exported, Android 11's libvulkan can bind its import of android_get_exported_namespace to
++// the pointer variable here and jump into it (3decker/3decker-NX#1, in the Switch engine's copy): hidden, they serve only the library that has them
++#define LINKERNSBYPASS_HIDDEN __attribute__((visibility("hidden")))
+ 
+ // https://cs.android.com/android/platform/superproject/+/0a492a4685377d41fef2b12e9af4ebfa6feef9c2:art/libnativeloader/include/nativeloader/dlext_namespaces.h;l=25;bpv=1;bpt=1
+ enum {
+@@ -27,14 +31,14 @@
+ bool linkernsbypass_load_status();
+ 
+ // https://cs.android.com/android/platform/superproject/+/0a492a4685377d41fef2b12e9af4ebfa6feef9c2:art/libnativeloader/include/nativeloader/dlext_namespaces.h;l=86;bpv=1;bpt=1
+-struct android_namespace_t *android_create_namespace(const char *name,
++LINKERNSBYPASS_HIDDEN struct android_namespace_t *android_create_namespace(const char *name,
+                                                      const char *ld_library_path,
+                                                      const char *default_library_path,
+                                                      uint64_t type,
+                                                      const char *permitted_when_isolated_path,
+                                                      struct android_namespace_t *parent_namespace);
+ 
+-struct android_namespace_t *android_create_namespace_escape(const char *name,
++LINKERNSBYPASS_HIDDEN struct android_namespace_t *android_create_namespace_escape(const char *name,
+                                                             const char *ld_library_path,
+                                                             const char *default_library_path,
+                                                             uint64_t type,
+@@ -43,15 +47,15 @@
+ 
+ // https://cs.android.com/android/platform/superproject/+/dcb01ef31026b3b8aeb72dada3370af63fe66bbd:bionic/linker/linker.cpp;l=3554
+ typedef struct android_namespace_t *(*android_get_exported_namespace_t)(const char *);
+-extern android_get_exported_namespace_t android_get_exported_namespace;
++extern LINKERNSBYPASS_HIDDEN android_get_exported_namespace_t android_get_exported_namespace;
+ 
+ // https://cs.android.com/android/platform/superproject/+/dcb01ef31026b3b8aeb72dada3370af63fe66bbd:bionic/linker/linker.cpp;l=2499
+ typedef bool (*android_link_namespaces_all_libs_t)(struct android_namespace_t *, struct android_namespace_t *);
+-extern android_link_namespaces_all_libs_t android_link_namespaces_all_libs;
++extern LINKERNSBYPASS_HIDDEN android_link_namespaces_all_libs_t android_link_namespaces_all_libs;
+ 
+ // https://cs.android.com/android/platform/superproject/+/dcb01ef31026b3b8aeb72dada3370af63fe66bbd:bionic/linker/linker.cpp;l=2473
+ typedef bool (*android_link_namespaces_t)(struct android_namespace_t *, struct android_namespace_t *, const char *);
+-extern android_link_namespaces_t android_link_namespaces;
++extern LINKERNSBYPASS_HIDDEN android_link_namespaces_t android_link_namespaces;
+ 
+ /**
+  * @brief Like android_link_namespaces_all_libs but links from the default namespace

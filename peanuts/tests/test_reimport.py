@@ -442,7 +442,7 @@ class Wiring(unittest.TestCase):
         sheet = (JAVA / 'main/java/dev/peanuts/ui/GameSheet.java').read_text(encoding='utf-8')
         self.assertNotIn('makes the .nup and the pack again', sheet, 'Rebuild keeps the .nup')
         self.assertIn('"Import again…"', sheet)
-        self.assertIn('PUi.confirmDanger(a, "Import again?", Reimport.confirm(p, t.name), "Import again"', sheet)
+        self.assertIn('PUi.confirmDanger(a, "Import again?", Lang.any(a, Reimport.confirm(p, t.name)),', sheet)
         ask = sheet[sheet.index('static void importAgain('):sheet.index('static String reimport(')]
         self.assertLess(ask.index('if (p.missing != null)'), ask.index('if (p.lowSpace())'))
         self.assertLess(ask.index('if (p.lowSpace())'), ask.index('"Import again?"'))

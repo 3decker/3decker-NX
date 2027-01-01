@@ -32,7 +32,7 @@ too.
 
 <!-- PEANUTS begin: the Supported games table, written by peanuts/scripts/games_catalog.py from peanuts/games.tsv, peanuts/release-titles.txt and the profiles. Edit peanuts/games.tsv, not this table -->
 
-This table has the 1187 Switch 1 games with a profile in Peanuts Native 0.2.2.1. A profile is how the app prepares a game, not a promise that it works: many of these games are untested. The [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) has what players report of each game. The count of Switch 1 profiles is 22 higher than this table's, because 22 of them are for another program of a game listed here. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
+This table has the 1188 Switch 1 games with a profile in Peanuts Native 0.2.2.1. A profile is how the app prepares a game, not a promise that it works: many of these games are untested. The [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) has what players report of each game. The table also lists 1 Switch 2 game that the same engine plays, not counted here: Yoshi and the Mysterious Book. The count of Switch 1 profiles is 22 higher than that number, because 22 of them are for another program of a game listed here. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
 
 | Game | Title ID | Game update | Companion | Brought by |
 |---|---|---|---|---|
@@ -91,7 +91,7 @@ This table has the 1187 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | ARMS | `01009B500007C000` | 5.5.1 | No |  |
 | Art of Balance | `01008EC006BE2000` | 1.1 | No |  |
 | art of rally | `0100A88012504000` | 1.1.9 | No |  |
-| Assassin's Creed® Ⅲ Remastered | `01007F600B134000` | 1.0.0 | No |  |
+| Assassin's Creed® Ⅲ Remastered | `01007F600B134000` | 1.0.0, 1.0.3 | No |  |
 | Assassin's Creed: The Rebel Collection - Assassin's Creed IV: Black Flag | `010044700DEB0000` | 1.0.0 | No |  |
 | Assassin’s Creed® The Ezio Collection | `0100670014482000` | 1.3 | No |  |
 | Assault Android Cactus+ | `0100DF200B24C000` | 1.0.2 | No |  |
@@ -333,9 +333,10 @@ This table has the 1187 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Dungeons of Dreadrock - The Dead King's Secret | `0100DC601B96E000` | 1.07 | No |  |
 | DUSK | `01007740160D4000` | 1.02 | No |  |
 | Dying Light Platinum Edition | `01008C8012920000` | 1.0.5 | No |  |
+| EA SPORTS FC 24 | `0100BDB01A0E6000` | 1.53.dd6d | No |  |
 | EA SPORTS FC 25 | `010054E01D878000` | 1.7e.e73a | No |  |
 | EA SPORTS FC 26 | `01004FF021942000` | 1.8b.4f9e | No |  |
-| EA Sports FC 27 | `0100C49025D3E000` | 1.8d.6523, 1.8d.f570, 1.8f.2caf | No | <a href="https://github.com/intermission88"><img src="https://img.shields.io/badge/intermission88-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="intermission88"></a> |
+| EA Sports FC 27 | `0100C49025D3E000` | 1.8c.cab1, 1.8d.6523, 1.8d.f570, 1.8f.2caf | No | <a href="https://github.com/intermission88"><img src="https://img.shields.io/badge/intermission88-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="intermission88"></a> |
 | Eastward | `010071B00F63A000` | 1.0.0 | No |  |
 | Eiyuden Chronicle: Hundred Heroes | `0100ED9018F3E000` | 1.0.7 | No |  |
 | Emio – The Smiling Man: Famicom Detective Club | `0100A9501759E000` | 1.0.0 | No |  |
@@ -520,6 +521,7 @@ This table has the 1187 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | LEGO CITY UNDERCOVER | `010085500130A000` | 1.0.3 | No | <a href="https://github.com/intermission88"><img src="https://img.shields.io/badge/intermission88-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="intermission88"></a> |
 | LEGO® CITY UNDERCOVER | `01003A30012C0000` | 1.0.2 | No |  |
 | LEGO DC Super-Villains | `010070D009FEC000` | v0 | No |  |
+| LEGO Harry Potter Collection | `010052A00B5D2000` | 1.0.1, 1.0.2 | No |  |
 | LEGO® Horizon Adventures™ | `010073C01AF34000` | 1.4.0 | No |  |
 | LEGO® Jurassic World™ | `01001C100E772000` | 1.0.1 | No |  |
 | LEGO MARVEL Super Heroes | `01006F600FFC8000` | 1.0.1 | No | <a href="https://github.com/intermission88"><img src="https://img.shields.io/badge/intermission88-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="intermission88"></a> |

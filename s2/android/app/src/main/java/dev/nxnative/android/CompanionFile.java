@@ -20,7 +20,7 @@ final class CompanionFile {
     final File stage;
     final String id, version, name;
     final boolean nativeModule;
-    static final int RUNTIME = 25;
+    static final int RUNTIME = 27;
 
     static File root(Context c) { return new File(c.getNoBackupFilesDir(), "companions"); }
     static File active(Context c, String id) {

@@ -5813,6 +5813,8 @@ Pause first to forget or delete.	พักก่อนจึงจะลืม�
 Pick another pack folder	เลือกโฟลเดอร์แพ็กอื่น
 Prepare {}?	เตรียม {} ไหม
 Preparing {}	กำลังเตรียม {}
+Preparing {} stopped	การเตรียม {} หยุดแล้ว
+Tap to see why	แตะเพื่อดูสาเหตุ
 Resume the build?	ทำเตรียมต่อไหม
 The app could not save this build's progress: {}	แอปบันทึกความคืบหน้าของการเตรียมนี้ไม่ได้: {}
 The app could not use this build: {}\n\nBuild: {}	แอปใช้การเตรียมนี้ไม่ได้: {}\n\nเตรียม: {}
@@ -6039,6 +6041,7 @@ The stutter_ lines say how the game stuttered after its first minute: how many l
 The missing_files line has the names of the game's own files that it asked for and did not find, 5 at most.	บรรทัด missing_files มีชื่อไฟล์ของตัวเกมเองที่เกมเรียกหาแต่ไม่พบ สูงสุด 5 ชื่อ
 No other file names are in it, and no folders of your phone or accounts.	ไม่มีชื่อไฟล์อื่น โฟลเดอร์ในโทรศัพท์ของคุณ หรือบัญชีอยู่ในนั้น
 These lines come from the game's log, and do not go if you leave the log out: last_files, the game's own files it read just before it closed; not_drawn, what was left out of the picture; missing_shaders, the graphics (shaders) the game did not find; graphics_memory, how much graphics memory was used, free and allowed.	บรรทัดเหล่านี้มาจากบันทึก (log) ของเกม และจะไม่ถูกส่งหากคุณไม่แนบบันทึก: last_files คือไฟล์ของตัวเกมเองที่อ่านก่อนเกมปิด; not_drawn คือส่วนของภาพที่ไม่ได้วาด; missing_shaders คือกราฟิก (เชเดอร์) ที่เกมหาไม่พบ; graphics_memory คือหน่วยความจำกราฟิกที่ใช้ ที่ว่าง และที่อนุญาต
+The app_stopped line says why the app itself, not a game, stopped the last time, in the last 7 days: the kind of reason Android gives and, if it was not responding, where it was in the app's own code. It does not go if you leave the log out.	บรรทัด app_stopped บอกว่าครั้งล่าสุดในช่วง 7 วันที่ผ่านมา ตัวแอปเอง (ไม่ใช่เกม) หยุดเพราะอะไร: ประเภทของสาเหตุที่ Android แจ้ง และถ้าแอปไม่ตอบสนอง กำลังอยู่ที่ส่วนใดของโค้ดของแอปเอง บรรทัดนี้จะไม่ถูกส่งหากคุณไม่แนบบันทึก
 # The save folder of a game of a collection (Folders.question, SavePick)
 You picked a save folder for {}, but the app kept playing the save in another folder. That is corrected now, so choose which save plays.	คุณเลือกโฟลเดอร์เซฟสำหรับ {} แต่แอปยังเล่นเซฟในโฟลเดอร์อื่น ตอนนี้แก้แล้ว เลือกว่าจะเล่นเซฟไหน
 The folder you picked for {} holds a save, and so does the one the game plays now. Choose which save plays.	โฟลเดอร์ที่เลือกสำหรับ {} มีเซฟ และอันที่เกมเล่นอยู่ก็มี เลือกว่าจะเล่นเซฟไหน
@@ -6848,6 +6851,8 @@ More free memory (test)	หน่วยความจำว่างมาก�
 Only with "Fit in 32-bit memory" on, and only on phones short of 32-bit memory: moves part of the graphics memory out of the game's own, so the game has more left. Try it if sound is missing. Untested. Restart the game to apply.	ใช้ได้เฉพาะเมื่อเปิด ให้พอดีหน่วยความจำ 32 บิต และเฉพาะโทรศัพท์ที่หน่วยความจำ 32 บิตไม่พอ: ย้ายหน่วยความจำกราฟิกบางส่วนออกจากของเกม เพื่อให้เกมเหลือมากขึ้น ลองใช้ถ้าเสียงหาย ยังไม่ได้ทดสอบ รีสตาร์ตเกมเพื่อให้มีผล
 Blending fix	แก้การผสมสี
 Gives the game the second colour it blends some parts of the picture with. Untested. Turn it off if the picture looks worse or the game stops.	ให้สีที่สองที่เกมใช้ผสมบางส่วนของภาพ ยังไม่ได้ทดสอบ ปิดถ้าภาพแย่ลงหรือเกมหยุด
+Sign-in on the title screen	เลือกผู้เล่นที่หน้าชื่อเกม
+Lets the game choose the player on its title screen, as on the console. Turn it off only if the game does not get past that screen. Untested. Restart the game to apply.	ให้เกมเลือกผู้เล่นที่หน้าชื่อเกม เหมือนบนเครื่องคอนโซล ปิดเฉพาะเมื่อเกมไม่ผ่านหน้านั้น ยังไม่ได้ทดสอบ เริ่มเกมใหม่เพื่อให้มีผล
 Prepare shaders from gameplay	เตรียมเชเดอร์จากการเล่น
 Prepare programs learned from draws instead of all shader pairs. This avoids running out of memory at startup. New effects may pause the first time they appear. Restart the game to apply.	เตรียมเฉพาะเชเดอร์ที่เกมใช้แล้วตอนเล่น แทนทุกชุดที่เป็นไปได้ หน่วยความจำจึงไม่หมดตอนเริ่ม เอฟเฟกต์ใหม่อาจทำให้หยุดชั่วครู่เมื่อปรากฏครั้งแรก รีสตาร์ตเกมเพื่อให้มีผล
 Faster loading screens	หน้าจอโหลดเร็วขึ้น
@@ -7211,6 +7216,12 @@ Text in the menus	ข้อความในเมนู
 Draws the game's letters, which the processor writes into memory the app took for the GPU's. Without it, menus and numbers have no text. Restart the game to apply.	วาดตัวอักษรของเกม ซึ่งโปรเซสเซอร์เขียนลงในหน่วยความจำที่แอปคิดว่าเป็นของชิปกราฟิก หากไม่เปิด เมนูและตัวเลขจะไม่มีข้อความ รีสตาร์ตเกมเพื่อให้มีผล
 Fix for the frozen picture	แก้ภาพค้าง
 For a picture that stops for good while the sound goes on: when two parts of the game wait for each other, one is let through. Untested. Restart the game to apply.	สำหรับภาพที่หยุดนิ่งถาวรขณะที่เสียงยังเล่นอยู่: เมื่อสองส่วนของเกมรอกันและกัน จะปล่อยส่วนหนึ่งผ่านไป ยังไม่ได้ทดสอบ รีสตาร์ตเกมเพื่อให้มีผล
+White flashes fix	แก้ภาพวาบขาว
+For the whole picture flashing white, for a moment or for seconds: clears the game's particle memory before its first use. Untested. Restart the game to apply.	สำหรับภาพทั้งจอที่วาบเป็นสีขาวชั่วครู่หรือหลายวินาที: ล้างหน่วยความจำอนุภาคของเกมก่อนใช้ครั้งแรก ยังไม่ได้ทดสอบ เริ่มเกมใหม่เพื่อให้มีผล
+White flashes fix (old picture data)	แก้ภาพวาบขาว (ข้อมูลภาพที่ค้างอยู่)
+Clears invalid values that new pictures inherit from memory used before. Goes with the fix above. Untested. Restart the game to apply.	ล้างค่าที่ไม่ถูกต้องซึ่งภาพใหม่รับมาจากหน่วยความจำที่เคยใช้ ใช้คู่กับการแก้ด้านบน ยังไม่ได้ทดสอบ เริ่มเกมใหม่เพื่อให้มีผล
+Fix for crashes and endless loading	แก้เกมปิดเองและโหลดไม่จบ
+For a game that closes while you play, or a loading screen that never ends: corrects how the parts of the game's engine wait for each other. Untested. Restart the game to apply.	สำหรับเกมที่ปิดเองขณะเล่น หรือหน้าจอโหลดที่ไม่จบสิ้น: แก้วิธีที่ส่วนต่าง ๆ ของเอนจินเกมรอกันและกัน ยังไม่ได้ทดสอบ รีสตาร์ตเกมเพื่อให้มีผล
 Fix for random crashes	แก้เกมปิดเองแบบสุ่ม
 Keeps the memory the game has just let go for a little longer, for a game that closes at random. Does nothing while Save states is on. Untested. Restart the game to apply.	เก็บหน่วยความจำที่เกมเพิ่งปล่อยไว้นานขึ้นอีกเล็กน้อย สำหรับเกมที่ปิดเองแบบสุ่ม ไม่มีผลเมื่อเปิด “เซฟสเตต” อยู่ ยังไม่ได้ทดสอบ เริ่มเกมใหม่เพื่อใช้
 Scene fix	แก้ฉาก
@@ -7286,7 +7297,7 @@ Remove {} data?	ลบข้อมูลของ {} ไหม
 {} is damaged: several of the game's files are only zeros, because the copy was cut. The game may open and close later. Copy it again from the original.	{} เสียหาย: ไฟล์ของเกมหลายไฟล์มีแต่ศูนย์ เพราะการคัดลอกถูกตัด เกมอาจเปิดแล้วปิดภายหลัง คัดลอกใหม่จากต้นฉบับ
 Choose a cover	เลือกภาพปก
 Use the usual cover	ใช้ภาพปกเดิม
-A Switch 2 game: these folders are for Switch 1 games. Open the Switch 2 section, tap + and choose this file there.	เกม Switch 2: โฟลเดอร์เหล่านี้ใช้สำหรับเกม Switch 1 เปิดส่วน Switch 2 แตะ + แล้วเลือกไฟล์นี้ที่นั่น
+A Switch 2 game that was not added by itself: it has to be imported first, you removed it from the list, or this app has no profile for it. Open the Switch 2 section, tap + and choose this file there.	เกม Switch 2 ที่ไม่ได้เพิ่มให้เอง: ต้องนำเข้าก่อน คุณลบออกจากรายการแล้ว หรือแอปนี้ไม่มีโปรไฟล์ของเกม เปิดส่วน Switch 2 แตะ + แล้วเลือกไฟล์นี้ที่นั่น
 One of its game files could not be read while its shaders were collected, so something may be missing from the picture. You can play it. If you notice it, please send a report.	อ่านไฟล์เกมหนึ่งไฟล์ไม่ได้ตอนรวบรวมเชเดอร์ ภาพจึงอาจขาดบางส่วน ยังเล่นได้ ถ้าเห็นว่าขาด โปรดส่งรายงาน
 {} of its game files could not be read while its shaders were collected, so something may be missing from the picture. You can play it. If you notice it, please send a report.	อ่านไฟล์เกม {} ไฟล์ไม่ได้ตอนรวบรวมเชเดอร์ ภาพจึงอาจขาดบางส่วน ยังเล่นได้ ถ้าเห็นว่าขาด โปรดส่งรายงาน
 No log is sent with it.	ไม่มีการส่ง log ไปด้วย
@@ -8015,3 +8026,343 @@ Installed, {}	ติดตั้งแล้ว, {}
 You ticked {}	เลือกไว้ {}
 Nothing changed. Connect to download {}.	ไม่มีอะไรเปลี่ยน เชื่อมต่ออินเทอร์เน็ตเพื่อดาวน์โหลด {}
 You free up {}. Your saves and your games stay.	คุณจะได้พื้นที่คืน {} เซฟและเกมของคุณยังอยู่
+Map	แผนที่
+Map on the lower screen	แผนที่บนจอล่าง
+Where you are and what is left to find in each area	ตำแหน่งของคุณและสิ่งที่ยังหาไม่เจอในแต่ละพื้นที่
+Map: where you are and what is left to find here	แผนที่: ตำแหน่งของคุณและสิ่งที่ยังหาไม่เจอที่นี่
+This map is for another game version	แผนที่นี้สำหรับเกมเวอร์ชันอื่น
+It works with version 1.1.1. Your game is not changed.	ใช้ได้กับเวอร์ชัน 1.1.1 เกมของคุณไม่ถูกเปลี่ยนแปลง
+The map shows up here once you load your save	แผนที่จะแสดงที่นี่เมื่อคุณโหลดเซฟ
+No map for this place	ไม่มีแผนที่ของสถานที่นี้
+Opening the map	กำลังเปิดแผนที่
+Show places	แสดงตำแหน่ง
+In this area	ในพื้นที่นี้
+Nothing left to find here	ที่นี่หาครบแล้ว
+Gold Skulltulas	สกัลทูลาทอง
+Pieces of Heart	ชิ้นส่วนหัวใจ
+Great Fairies	แฟรี่ผู้ยิ่งใหญ่
+Chests	หีบสมบัติ
+Can damage the save	อาจทำให้เซฟเสียหาย
+This cheat can damage your save	สูตรโกงนี้อาจทำให้เซฟของคุณเสียหาย
+It can leave an item in your bag in a way the game does not accept. Then the game closes each time it loads that save.	อาจทำให้ไอเทมในกระเป๋าอยู่ในสภาพที่เกมไม่ยอมรับ แล้วเกมจะปิดทุกครั้งที่โหลดเซฟนั้น
+The person who made this cheat warns that it can damage the save.	ผู้ทำสูตรโกงนี้เตือนว่าอาจทำให้เซฟเสียหาย
+Turning it off later does not repair the save.	การปิดในภายหลังไม่ได้ซ่อมเซฟ
+Back up your saves first. The cheat stays off until you turn it on.	สำรองเซฟของคุณก่อน สูตรโกงจะปิดอยู่จนกว่าคุณจะเปิด
+Saves cannot be backed up while the game runs: stop the game and use Back up saves on its Saves tab first.	สำรองเซฟขณะเกมทำงานไม่ได้: หยุดเกมก่อน แล้วใช้ สำรองเซฟ ในแท็บ เซฟ
+Items you already have are usually fine. One you do not have yet, as when you visit a shop or get a Mega Stone, can end up in your bag in a way the game does not accept. Then the game closes each time it loads that save.	ไอเทมที่คุณมีอยู่แล้วมักไม่มีปัญหา แต่ไอเทมที่ยังไม่มี เช่น ตอนเข้าร้านค้าหรือได้เมก้าสโตน อาจเข้าไปอยู่ในกระเป๋าในสภาพที่เกมไม่ยอมรับ แล้วเกมจะปิดทุกครั้งที่โหลดเซฟนั้น
+No backup was made. Use Back up saves on the game's Saves tab.	ยังไม่ได้สำรองเซฟ ใช้ สำรองเซฟ ในแท็บ เซฟ ของเกม
+No room on the phone for:\n{}\n\nThe other saves are in {}	พื้นที่ในโทรศัพท์ไม่พอสำหรับ:\n{}\n\nเซฟอื่นอยู่ใน {}
+{} (automatic, before a restore)	{} (อัตโนมัติ ก่อนการกู้คืน)
+{} (automatic, before the first start of a new build)	{} (อัตโนมัติ ก่อนเริ่มเกมครั้งแรกจากการเตรียมใหม่)
+{} files, {}	{} ไฟล์, {}
+{} files, {} (with the device save)	{} ไฟล์, {} (พร้อมเซฟเครื่อง)
+{} file, {}	{} ไฟล์, {}
+{} file, {}, last saved {}	{} ไฟล์, {}, บันทึกล่าสุด {}
+{} files, {}, last saved {}	{} ไฟล์, {}, บันทึกล่าสุด {}
+from {}	จาก {}
+{}'s save	เซฟของ {}
+User {}…	ผู้ใช้ {}…
+{} (before a restore)	{} (ก่อนการกู้คืน)
+{} (newest)	{} (ล่าสุด)
+{} (before a restore) (newest)	{} (ก่อนการกู้คืน) (ล่าสุด)
+{}'s current save	เซฟปัจจุบันของ {}
+Removed user {}	ผู้ใช้ที่ถูกลบ {}
+{}: a backup or restore of it is working	{}: กำลังสำรองหรือกู้คืนอยู่
+{}: it is running	{}: กำลังเปิดอยู่
+{}: only the emulator's device save, or an empty folder	{}: มีแค่เซฟของเครื่องจากอีมูเลเตอร์ หรือเป็นโฟลเดอร์ว่าง
+{}: its Saves tab shows a removed user's save	{}: แท็บเซฟกำลังแสดงเซฟของผู้ใช้ที่ถูกลบ
+{}  ·  current	{}  ·  ปัจจุบัน
+{} users · games start with {}	ผู้ใช้ {} คน · เกมเริ่มด้วย {}
+Exporting {}'s pack…	กำลังส่งออกแพ็กของ {}…
+Importing {}'s pack…	กำลังนำเข้าแพ็กของ {}…
+{} (recommended)	{} (แนะนำ)
+{} (default)	{} (ค่าเริ่มต้น)
+Game default ({})	ค่าเริ่มต้นของเกม ({})
+{} axes	{} แกน
+{}'s room	ห้องของ {}
+Couldn't reach {}'s room	เข้าถึงห้องของ {} ไม่ได้
+{}, on this Wi-Fi	{} บน Wi-Fi นี้
+{} rooms nearby	มีห้องใกล้ๆ {} ห้อง
+1 room nearby: {}'s room	มีห้องใกล้ๆ 1 ห้อง: ห้องของ {}
+{}'s room needs a newer 3decker-NX	ห้องของ {} ต้องใช้ 3decker-NX ที่ใหม่กว่า
+{}'s room runs an older 3decker-NX	ห้องของ {} ใช้ 3decker-NX ที่เก่ากว่า
+{} is not in your games	ไม่มี {} ในเกมของคุณ
+{}'s room plays a game you don't have	ห้องของ {} เล่นเกมที่คุณไม่มี
+{}'s room plays version {}	ห้องของ {} เล่นเวอร์ชัน {}
+{}'s room plays another version	ห้องของ {} เล่นคนละเวอร์ชัน
+{}'s room has other mods on	ห้องของ {} เปิดม็อดคนละชุด
+{}'s room is full	ห้องของ {} เต็มแล้ว
+Build {} first	เตรียม {} ก่อน
+{} isn't connected yet	{} ยังไม่ได้เชื่อมต่อ
+{}'s flag beside your name	ธง {} ข้างชื่อของคุณ
+Version {}, downloading, {}	เวอร์ชัน {} กำลังดาวน์โหลด {}
+Version {}, paused at {}	เวอร์ชัน {} หยุดชั่วคราวที่ {}
+Version {} is downloaded and ready to install	ดาวน์โหลดเวอร์ชัน {} แล้ว พร้อมติดตั้ง
+Version {} is being installed	กำลังติดตั้งเวอร์ชัน {}
+{} versions	{} เวอร์ชัน
+{}, ready	{} พร้อมแล้ว
+{} games build with one	{} เกมเตรียมด้วยชุดนี้
+{} games have one	{} เกมมี
+{}, tested	{} ทดสอบแล้ว
+{} tested mods	ม็อดที่ทดสอบแล้ว {} รายการ
+{}. What's new	{} มีอะไรใหม่
+{}, needs a newer version of 3decker-NX	{} ต้องใช้ 3decker-NX เวอร์ชันใหม่กว่า
+{} game options of its own	ตัวเลือกเฉพาะของเกม {} รายการ
+{} Miis, shared by every user	Mii {} ตัว ใช้ร่วมกันทุกผู้ใช้
+{} across {} games	{} ใน {} เกม
+{} across {} game	{} ใน {} เกม
+{}: {} this time	{}: ครั้งนี้ {}
+{}: {} this time, {} in all	{}: ครั้งนี้ {} รวมทั้งหมด {}
+{} fit this game	ใช้กับเกมนี้ได้ {} ตัว
+{} of yours fit	ของคุณใช้ได้ {} ตัว
+{} is on the stand	{} อยู่บนแท่น
+{}, made for {}	{} ทำมาสำหรับ {}
+{} images	{} ภาพ
+1 game builds with one	1 เกมเตรียมด้วยชุดนี้
+1 game has one	1 เกมมี
+A game option of its own	ตัวเลือกเฉพาะของเกม 1 รายการ
+1 Mii, shared by every user	Mii 1 ตัว ใช้ร่วมกันทุกผู้ใช้
+1 room nearby	มีห้องใกล้ๆ 1 ห้อง
+Save\n{} file, {}	เซฟ\n{} ไฟล์, {}
+Save\n{} files, {}	เซฟ\n{} ไฟล์, {}
+Save\n{} file, {}, last saved {}	เซฟ\n{} ไฟล์, {}, บันทึกล่าสุด {}
+Save\n{} files, {}, last saved {}	เซฟ\n{} ไฟล์, {}, บันทึกล่าสุด {}
+Restore {}'s save of {} from	กู้คืนเซฟของ {} ใน {} จาก
+{} (3D view follows it; HUD and menus keep their 16:9 layout)	{} (ภาพ 3D ปรับตาม ส่วน HUD และเมนูคงเลย์เอาต์ 16:9)
+{} (native: cameras and menus laid out for {})	{} (เนทีฟ: กล้องและเมนูจัดวางสำหรับ {})
+{}, this screen shows up to {} fps	{} หน้าจอนี้แสดงได้สูงสุด {} fps
+{} (experimental), this screen shows up to {} fps	{} (ทดลอง) หน้าจอนี้แสดงได้สูงสุด {} fps
+{}, unavailable for this game	{} ใช้กับเกมนี้ไม่ได้
+{} (experimental), unavailable for this game	{} (ทดลอง) ใช้กับเกมนี้ไม่ได้
+{} fps (experimental)	{} fps (ทดลอง)
+The base game, {}	ตัวเกมหลัก {}
+{}, with the game	{} มากับเกม
+{}  (the app's gpu_drivers folder)	{}  (โฟลเดอร์ gpu_drivers ของแอป)
+{} (the game's own)	{} (ของเกมเอง)
+the game's own	ของเกมเอง
+the game's own dynamic resolution	ความละเอียดแบบไดนามิกของเกมเอง
+about {}x{}	ประมาณ {}x{}
+dynamic, at least {}	ไดนามิก อย่างน้อย {}
+window {} · 3D {}	หน้าต่าง {} · 3D {}
+window {} · 3D about {}	หน้าต่าง {} · 3D ประมาณ {}
+window {} · 3D dynamic, at least {}	หน้าต่าง {} · 3D ไดนามิก อย่างน้อย {}
+window {} · 3D dynamic, at least about {}	หน้าต่าง {} · 3D ไดนามิก อย่างน้อยประมาณ {}
+{}  ·  games start with this user	{}  ·  เกมเริ่มด้วยผู้ใช้นี้
+Changes {} places in the game's code. Off puts the original code back.	เปลี่ยน {} จุดในโค้ดของเกม ปิดจะใส่โค้ดเดิมกลับ
+Changes 1 place in the game's code. Off puts the original code back.	เปลี่ยน 1 จุดในโค้ดของเกม ปิดจะใส่โค้ดเดิมกลับ
+While you hold {}, it changes {} places in the game's code. Let go and the original code is back.	ขณะคุณกดค้าง {} จะเปลี่ยน {} จุดในโค้ดของเกม ปล่อยแล้วโค้ดเดิมกลับมา
+While you hold {} or {}, it changes {} places in the game's code. Let go and the original code is back.	ขณะคุณกดค้าง {} หรือ {} จะเปลี่ยน {} จุดในโค้ดของเกม ปล่อยแล้วโค้ดเดิมกลับมา
+While you hold {}, it changes 1 place in the game's code. Let go and the original code is back.	ขณะคุณกดค้าง {} จะเปลี่ยน 1 จุดในโค้ดของเกม ปล่อยแล้วโค้ดเดิมกลับมา
+While you hold {} or {}, it changes 1 place in the game's code. Let go and the original code is back.	ขณะคุณกดค้าง {} หรือ {} จะเปลี่ยน 1 จุดในโค้ดของเกม ปล่อยแล้วโค้ดเดิมกลับมา
+Changes the game's data. No code is changed.	เปลี่ยนข้อมูลของเกม ไม่มีโค้ดใดถูกเปลี่ยน
+While you hold {}, it changes the game's data. No code is changed.	ขณะคุณกดค้าง {} จะเปลี่ยนข้อมูลของเกม ไม่มีโค้ดใดถูกเปลี่ยน
+While you hold {} or {}, it changes the game's data. No code is changed.	ขณะคุณกดค้าง {} หรือ {} จะเปลี่ยนข้อมูลของเกม ไม่มีโค้ดใดถูกเปลี่ยน
+Writes one number into the game's data: {}. No code is changed.	เขียนตัวเลขหนึ่งตัวลงในข้อมูลของเกม: {} ไม่มีโค้ดใดถูกเปลี่ยน
+While you hold {}, it writes one number into the game's data: {}. No code is changed.	ขณะคุณกดค้าง {} จะเขียนตัวเลขหนึ่งตัวลงในข้อมูลของเกม: {} ไม่มีโค้ดใดถูกเปลี่ยน
+While you hold {} or {}, it writes one number into the game's data: {}. No code is changed.	ขณะคุณกดค้าง {} หรือ {} จะเขียนตัวเลขหนึ่งตัวลงในข้อมูลของเกม: {} ไม่มีโค้ดใดถูกเปลี่ยน
+Changes the game's data through a chain of pointers. No code is changed.	เปลี่ยนข้อมูลของเกม ผ่านสายพอยน์เตอร์ ไม่มีโค้ดใดถูกเปลี่ยน
+While you hold {}, it changes the game's data through a chain of pointers. No code is changed.	ขณะคุณกดค้าง {} จะเปลี่ยนข้อมูลของเกม ผ่านสายพอยน์เตอร์ ไม่มีโค้ดใดถูกเปลี่ยน
+While you hold {} or {}, it changes the game's data through a chain of pointers. No code is changed.	ขณะคุณกดค้าง {} หรือ {} จะเปลี่ยนข้อมูลของเกม ผ่านสายพอยน์เตอร์ ไม่มีโค้ดใดถูกเปลี่ยน
+Writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	เขียนตัวเลขหนึ่งตัวลงในข้อมูลของเกม ที่พบ ผ่านสายพอยน์เตอร์: {} ไม่มีโค้ดใดถูกเปลี่ยน
+While you hold {}, it writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	ขณะคุณกดค้าง {} จะเขียนตัวเลขหนึ่งตัวลงในข้อมูลของเกม ที่พบ ผ่านสายพอยน์เตอร์: {} ไม่มีโค้ดใดถูกเปลี่ยน
+While you hold {} or {}, it writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	ขณะคุณกดค้าง {} หรือ {} จะเขียนตัวเลขหนึ่งตัวลงในข้อมูลของเกม ที่พบ ผ่านสายพอยน์เตอร์: {} ไม่มีโค้ดใดถูกเปลี่ยน
+From {}. In {}.	จาก {} ใน {}
+From {}, your zip	จาก {} zip ของคุณ
+From {}, your zip.	จาก {} zip ของคุณ
+From {}, your zip. In {}.	จาก {} zip ของคุณ ใน {}
+From {}, your folder	จาก {} โฟลเดอร์ของคุณ
+From {}, your folder.	จาก {} โฟลเดอร์ของคุณ
+From {}, your folder. In {}.	จาก {} โฟลเดอร์ของคุณ ใน {}
+From {}, your file	จาก {} ไฟล์ของคุณ
+From {}, your file.	จาก {} ไฟล์ของคุณ
+From {}, your file. In {}.	จาก {} ไฟล์ของคุณ ใน {}
+This layout cannot be used: {}.	ใช้การจัดวางนี้ไม่ได้: {}
+its screens are not a list of screens	ข้อมูลหน้าจอไม่ใช่รายการหน้าจอ
+a screen has no size ({})	มีหน้าจอที่ไม่มีขนาด ({})
+screen {} has no controls	หน้าจอ {} ไม่มีปุ่มควบคุม
+a colour is not a colour ({})	มีสีที่ไม่ถูกต้อง ({})
+a colour is for a control it does not have ({})	มีสีสำหรับปุ่มที่ไม่มีอยู่ ({})
+the opacity is outside 10 to 100 %	ความทึบอยู่นอกช่วง 10 ถึง 100 %
+the overall size is outside 60 to 150 %	ขนาดโดยรวมอยู่นอกช่วง 60 ถึง 150 %
+button {} presses a button the Switch does not have ({})	ปุ่ม {} กดปุ่มที่ Switch ไม่มี ({})
+button {}'s macro does not have 1 to {} steps	มาโครของปุ่ม {} ไม่ได้มี 1 ถึง {} ขั้น
+button {}'s macro has a step that presses nothing	มาโครของปุ่ม {} มีขั้นที่ไม่กดอะไร
+button {}'s macro holds a step outside {} to {} ms	มาโครของปุ่ม {} กดค้างนอกช่วง {} ถึง {} ms
+button {}'s macro has a pause outside 0 to {} ms	มาโครของปุ่ม {} มีช่วงพักนอก 0 ถึง {} ms
+screen {} has something that is not a control	หน้าจอ {} มีสิ่งที่ไม่ใช่ปุ่มควบคุม
+it has a control this version does not know ({})	มีปุ่มควบคุมที่เวอร์ชันนี้ไม่รู้จัก ({})
+control {} is there twice on one screen	ปุ่มควบคุม {} มีซ้ำสองครั้งในหน้าจอเดียว
+control {} is of the wrong kind	ปุ่มควบคุม {} เป็นชนิดที่ผิด
+control {} is placed outside the screen	ปุ่มควบคุม {} อยู่นอกหน้าจอ
+control {} has a size outside 0.5 to 4.0	ขนาดของปุ่มควบคุม {} อยู่นอกช่วง 0.5 ถึง 4.0
+control {} is neither shown nor hidden	ปุ่มควบคุม {} ไม่ได้ระบุว่าแสดงหรือซ่อน
+button {} presses nothing	ปุ่ม {} ไม่กดอะไร
+button {} counts its turbo over a time outside 1 to {} seconds	เทอร์โบของปุ่ม {} นับเวลานอกช่วง 1 ถึง {} วินาที
+button {} has a turbo outside 0 to {} presses a second	เทอร์โบของปุ่ม {} อยู่นอกช่วง 0 ถึง {} ครั้งต่อวินาที
+button {} neither stays on after a tap nor does not	ปุ่ม {} ไม่ได้ระบุว่าแตะแล้วค้างหรือไม่
+stick {} has a mode it cannot have ({})	สติ๊ก {} มีโหมดที่ใช้ไม่ได้ ({})
+control {} has a colour that is not a colour ({})	ปุ่มควบคุม {} มีสีที่ไม่ถูกต้อง ({})
+control {} has an opacity outside 10 to 100 %	ความทึบของปุ่มควบคุม {} อยู่นอกช่วง 10 ถึง 100 %
+screen {} has more than {} controls	หน้าจอ {} มีปุ่มควบคุมมากกว่า {} ปุ่ม
+its picture places are not a list of screens	ตำแหน่งภาพไม่ใช่รายการหน้าจอ
+the picture's place on screen {} is not one	ตำแหน่งภาพบนหน้าจอ {} ไม่ถูกต้อง
+the picture's place on screen {} is outside the screen	ตำแหน่งภาพบนหน้าจอ {} อยู่นอกหน้าจอ
+a picture that fills no control ({})	ภาพที่ไม่ตรงกับปุ่มควบคุมใด ({})
+{} pictures that fill no control	ภาพ {} ภาพที่ไม่ตรงกับปุ่มควบคุมใด
+its other profiles ({})	โปรไฟล์อื่นของไฟล์ ({})
+1 game's own layout (by PlayStation 2 serial)	การจัดวางเฉพาะของ 1 เกม (ตามหมายเลข PlayStation 2)
+{} games' own layouts (by PlayStation 2 serial)	การจัดวางเฉพาะของ {} เกม (ตามหมายเลข PlayStation 2)
+{} more named layouts of a game ({} are kept)	การจัดวางที่มีชื่อของเกมอีก {} แบบ (เก็บไว้ {} แบบ)
+tap to hold on {}	แตะเพื่อกดค้างที่ {}
+rapid fire on {}	ยิงรัวที่ {}
+not removed ({})	ไม่ได้ลบ ({})
+not removed (a build of the game uses them now, or they cannot be locked): {}	ไม่ได้ลบ (การเตรียมเกมกำลังใช้อยู่ หรือล็อกไม่ได้): {}
+not all of {} could be removed: {}	ลบ {} ได้ไม่หมด: {}
+not all of {} could be deleted: {}	ลบ {} ได้ไม่หมด: {}
+not deleted ({}): {}	ไม่ได้ลบ ({}): {}
+the empty folder {} stays	โฟลเดอร์ว่าง {} ยังอยู่
+a copy that is being written now	สำเนาที่กำลังเขียนอยู่
+a copy that is being written now: {}	สำเนาที่กำลังเขียนอยู่: {}
+cannot resolve {}	หาตำแหน่ง {} ไม่พบ
+an app folder itself	เป็นโฟลเดอร์ของแอปเอง
+an app folder itself: {}	เป็นโฟลเดอร์ของแอปเอง: {}
+outside the app's folders	อยู่นอกโฟลเดอร์ของแอป
+outside the app's folders: {}	อยู่นอกโฟลเดอร์ของแอป: {}
+a save folder cannot be resolved: {}	หาโฟลเดอร์เซฟไม่พบ: {}
+a save	เป็นเซฟ
+a save: {}	เป็นเซฟ: {}
+holds a save	มีเซฟอยู่ข้างใน
+holds a save: {}	มีเซฟอยู่ข้างใน: {}
+beside a save, named after it	อยู่ข้างเซฟและใช้ชื่อเดียวกัน
+beside a save, named after it: {}	อยู่ข้างเซฟและใช้ชื่อเดียวกัน: {}
+the update picked on the game page ({})	อัปเดตที่เลือกไว้ในหน้าเกม ({})
+the update the .nup has ({})	อัปเดตที่อยู่ใน .nup ({})
+an update as new as the one the .nup has ({}; {} is {})	อัปเดตที่ใหม่เท่ากับใน .nup ({}; {} คือ {})
+{} of the DLC the .nup has	DLC {} รายการที่อยู่ใน .nup
+{} of the DLC the .nup has ({})	DLC {} รายการที่อยู่ใน .nup ({})
+the base game ({})	ตัวเกมหลัก ({})
+update {} ({})	อัปเดต {} ({})
+no update	ไม่มีอัปเดต
+no DLC	ไม่มี DLC
+it is not a build kit	ไม่ใช่ชุดเตรียมเกม
+it is not a build kit of a format this app knows	ไม่ใช่ชุดเตรียมเกมในรูปแบบที่แอปนี้รู้จัก
+its {} is too large	{} ใหญ่เกินไป
+its {} is too large, or it unpacks to more than {} MB	{} ใหญ่เกินไป หรือแตกไฟล์แล้วเกิน {} MB
+it unpacks to more than {} MB	แตกไฟล์แล้วเกิน {} MB
+this app version has no game {}	แอปเวอร์ชันนี้ไม่มีเกม {}
+this app version has no game {}, and the kit has no index row that adds it	แอปเวอร์ชันนี้ไม่มีเกม {} และชุดนี้ไม่มีแถวดัชนีที่เพิ่มเกมนี้
+it holds code ({})	มีโค้ดอยู่ ({})
+it holds code ({}). An unsigned kit may hold only data: code comes only with an app update	มีโค้ดอยู่ ({}) ชุดที่ไม่ได้ลงนามมีได้แค่ข้อมูล โค้ดมากับการอัปเดตแอปเท่านั้น
+it holds {} twice	มี {} ซ้ำสองครั้ง
+it holds a file of another game ({})	มีไฟล์ของเกมอื่น ({})
+it holds a file outside its folder ({})	มีไฟล์นอกโฟลเดอร์ของชุด ({})
+it holds a file that is not its game's ({})	มีไฟล์ที่ไม่ใช่ของเกมนี้ ({})
+it holds no game.tsv of {}	ไม่มี game.tsv ของ {}
+its game.tsv has a row that is not a key and its values (line {})	game.tsv มีแถวที่ไม่ใช่คีย์และค่า (บรรทัด {})
+its game.tsv is of another game ({})	game.tsv เป็นของเกมอื่น ({})
+its index row is of another game ({})	แถวดัชนีเป็นของเกมอื่น ({})
+it cannot add {}: {}	เพิ่ม {} ไม่ได้: {}
+this app cannot read its index row	แอปนี้อ่านแถวดัชนีไม่ได้
+its build kit index row is of another app build ({} columns, this app's rows have {})	แถวดัชนีเป็นของแอปเวอร์ชันอื่น ({} คอลัมน์ ของแอปนี้มี {})
+its profile has code ({}), which comes only with an app update, never with a build kit	โปรไฟล์มีโค้ด ({}) ซึ่งมากับการอัปเดตแอปเท่านั้น ไม่มากับชุดเตรียมเกม
+its index row has {} rows, which write into the game's code: only a signed kit may bring them	แถวดัชนีมีแถว {} ซึ่งเขียนลงโค้ดของเกม มีได้เฉพาะชุดที่ลงนามแล้ว
+its index row has an option with code words (option_patch {}): only a signed kit may bring them	แถวดัชนีมีตัวเลือกที่มีโค้ด (option_patch {}) มีได้เฉพาะชุดที่ลงนามแล้ว
+it lacks the app's patches.tsv	ไม่มี patches.tsv ของแอป
+its {} is not the app's own	{} ไม่ใช่ของแอป
+it adds {}	เพิ่ม {}
+it comes from an unsigned build kit, and Allow unsigned build kits is off (Settings › App › Build kits)	มาจากชุดที่ไม่ได้ลงนาม และอนุญาตชุดเตรียมเกมที่ไม่ได้ลงนาม ปิดอยู่ (การตั้งค่า › แอป › ชุดเตรียมเกม)
+its unsigned build kit cannot add it: {}	ชุดที่ไม่ได้ลงนามเพิ่มเกมนี้ไม่ได้: {}
+it is not a mod kit	ไม่ใช่ชุดม็อด
+it is not a zip this app reads	ไม่ใช่ zip ที่แอปนี้อ่านได้
+it holds more than its recipe ({})	มีมากกว่าสูตรของชุด ({})
+its kit.tsv is not of {}	kit.tsv ไม่ใช่ของ {}
+Failed while {}	ล้มเหลวขณะ{}
+{} percent	{} เปอร์เซ็นต์
+{}, tab	{} แท็บ
+{}, tab, selected	{} แท็บ เลือกอยู่
+Top screen	จอบน
+This handheld	เครื่องพกพานี้
+This tablet	แท็บเล็ตนี้
+This foldable	เครื่องพับนี้
+the game	เกม
+the companion	จอคู่หู
+Android's own screen	หน้าจอของ Android
+off while the game is on the TV	ปิดขณะเกมอยู่บนทีวี
+the companion beside the game, with a controller	จอคู่หูข้างเกม เมื่อใช้คอนโทรลเลอร์
+what Android sends it	สิ่งที่ Android ส่งไป
+{}. By touch: swipe in from the left edge, or the right edge for the quick menu, or Back	{} แบบสัมผัส: ปัดจากขอบซ้าย หรือขอบขวาสำหรับเมนูด่วน หรือกดกลับ
+{} and {} are one inside the other	{} กับ {} ซ้อนกันอยู่
+{} holds files already: nothing is written over	{} มีไฟล์อยู่แล้ว ไม่เขียนทับสิ่งใด
+the save in {} has an unfinished commit or restore: start the game once, which finishes it	เซฟใน {} มีการบันทึกหรือกู้คืนค้างอยู่ เปิดเกมหนึ่งครั้งเพื่อทำให้เสร็จ
+{} holds another save ({}): nothing is written over	{} มีเซฟอื่นอยู่ ({}) ไม่เขียนทับสิ่งใด
+nothing was copied into {}	ไม่ได้คัดลอกอะไรลงใน {}
+this phone	โทรศัพท์นี้
+this handheld	เครื่องพกพานี้
+this tablet	แท็บเล็ตนี้
+this foldable	เครื่องพับนี้
+checking the game files	ตรวจไฟล์เกม
+converting the game's code	แปลงโค้ดของเกม
+finding the shaders	หาเชเดอร์
+making shaders for this phone	สร้างเชเดอร์สำหรับโทรศัพท์นี้
+finishing up	ทำให้เสร็จ
+finishing graphics setup	ตั้งค่ากราฟิกให้เสร็จ
+building the game	เตรียมเกม
+importing the game files	นำเข้าไฟล์เกม
+Found: {}. These files must stay in their folders until the import is done.	พบ: {} ไฟล์เหล่านี้ต้องอยู่ในโฟลเดอร์เดิมจนกว่าการนำเข้าจะเสร็จ
+Left out, as there is no place for them here: {}.	ไม่ได้ใส่ เพราะที่นี่ไม่มีที่สำหรับ: {}
+Left out, as you chose on the game page: {}.	ไม่ได้ใส่ ตามที่คุณเลือกในหน้าเกม: {}
+· the split's kept progress and the translated shaders kept in the app's own storage with the pack inside it	· ความคืบหน้าการแบ่งที่เก็บไว้และเชเดอร์ที่แปลงแล้วในที่เก็บข้อมูลของแอป พร้อมแพ็กที่อยู่ข้างใน
+Kept: your dump ({}) and your saves. Saves are never deleted here.	เก็บไว้: ดัมพ์เกมของคุณ ({}) และเซฟของคุณ ที่นี่ไม่ลบเซฟเด็ดขาด
+Kept: your dump ({}) and your saves ({}). Saves are never deleted here.	เก็บไว้: ดัมพ์เกมของคุณ ({}) และเซฟของคุณ ({}) ที่นี่ไม่ลบเซฟเด็ดขาด
+Kept: your dump ({}) and your saves, and the pack ({}). Saves are never deleted here.	เก็บไว้: ดัมพ์เกมของคุณ ({}) เซฟของคุณ และแพ็ก ({}) ที่นี่ไม่ลบเซฟเด็ดขาด
+Kept: your dump ({}) and your saves ({}), and the pack ({}). Saves are never deleted here.	เก็บไว้: ดัมพ์เกมของคุณ ({}) เซฟของคุณ ({}) และแพ็ก ({}) ที่นี่ไม่ลบเซฟเด็ดขาด
+This makes the .nup of {} again from your game files, with the DLC found now, then builds the game again. It takes about 25 minutes, in the background.	สร้าง .nup ของ {} ใหม่จากไฟล์เกมของคุณ พร้อม DLC ที่พบตอนนี้ แล้วเตรียมเกมอีกครั้ง ใช้เวลาประมาณ 25 นาที ทำงานเบื้องหลัง
+Deleted: the .nup that is there now ({}). It is replaced only when the new one is complete: if the import fails or is stopped, the game stays as it is.	ลบ: .nup ที่มีอยู่ตอนนี้ ({}) จะถูกแทนที่เมื่อไฟล์ใหม่สมบูรณ์เท่านั้น ถ้าการนำเข้าล้มเหลวหรือถูกหยุด เกมจะคงเดิม
+Kept: your saves, mods and settings, and the built game until the new build replaces it.	เก็บไว้: เซฟ ม็อด และการตั้งค่าของคุณ และเกมที่เตรียมไว้จนกว่าการเตรียมใหม่จะมาแทน
+The layout for all games, the colors and the settings become the file's, and so do {} games' own layouts and settings.	การจัดวางสำหรับทุกเกม สี และการตั้งค่าจะเป็นตามไฟล์ รวมถึงการจัดวางและการตั้งค่าเฉพาะของ {} เกม
+The layout for all games, the colors and the settings become the file's, and so do one game's own layout and settings.	การจัดวางสำหรับทุกเกม สี และการตั้งค่าจะเป็นตามไฟล์ รวมถึงการจัดวางและการตั้งค่าเฉพาะของหนึ่งเกม
+{}, build kit	{}, ชุดเตรียมเกม
+{} lit	ติดแล้ว {}
+{} accent, from your picture	สี {} จากรูปของคุณ
+{} accent	สี {}
+installed {}	ติดตั้งแล้ว {}
+{} update and {} DLC	อัปเดต {} รายการ และ DLC {} รายการ
+{} updates and {} DLC	อัปเดต {} รายการ และ DLC {} รายการ
+DLC {} files	ไฟล์ของ DLC {}
+{} (imported {})	{} (นำเข้า {})
+the backup of {} in {}	ข้อมูลสำรองของ {} ใน {}
+the save of {} found in {}	เซฟของ {} ที่พบใน {}
+the folder holds this game's folder ({}) only as the emulator's device save or empty, and no user's save of it: pick the folder named {}, in the emulator's folder of the user who played it	โฟลเดอร์ของเกมนี้ ({}) มีแค่เซฟของเครื่องในอีมูเลเตอร์หรือว่างเปล่า ไม่มีเซฟของผู้ใช้: เลือกโฟลเดอร์ชื่อ {} ในโฟลเดอร์อีมูเลเตอร์ของผู้ใช้ที่เล่นเกมนี้
+the folder holds the saves of {} other game and none of this game ({}): pick the folder named {}, in the emulator's folder of the user who played it	โฟลเดอร์นี้มีเซฟของเกมอื่น {} เกม และไม่มีของเกมนี้ ({}): เลือกโฟลเดอร์ชื่อ {} ในโฟลเดอร์อีมูเลเตอร์ของผู้ใช้ที่เล่นเกมนี้
+the folder holds the saves of {} other games and none of this game ({}): pick the folder named {}, in the emulator's folder of the user who played it	โฟลเดอร์นี้มีเซฟของเกมอื่น {} เกม และไม่มีของเกมนี้ ({}): เลือกโฟลเดอร์ชื่อ {} ในโฟลเดอร์อีมูเลเตอร์ของผู้ใช้ที่เล่นเกมนี้
+game {} on your list uses it too	เกม {} ในรายการของคุณก็ใช้อยู่
+holds a game or key file ({})	มีไฟล์เกมหรือไฟล์คีย์อยู่ ({})
+{}: kept, because something before it could not be removed	{}: เก็บไว้ เพราะลบรายการก่อนหน้าไม่ได้
+its build did not finish: {}	การเตรียมยังไม่เสร็จ: {}
+a removed user ({})	ผู้ใช้ที่ถูกลบ ({})
+In {}, open {}	ใน {} ให้เปิด {}
+{} needs a newer 3decker-NX	{} ต้องใช้ 3decker-NX รุ่นใหม่กว่า
+{} runs an older 3decker-NX	{} ใช้ 3decker-NX รุ่นเก่ากว่า
+{} plays a game you don't have	{} กำลังเล่นเกมที่คุณไม่มี
+{} plays version {}	{} กำลังเล่นเวอร์ชัน {}
+{} plays another version	{} กำลังเล่นเวอร์ชันอื่น
+{} has other mods on	{} เปิดม็อดอื่นอยู่
+not plugged in with {} % or more	ไม่ได้เสียบชาร์จโดยมีแบตเตอรี่ {} % ขึ้นไป
+From ES-DE	จาก ES-DE
+From Cocoon	จาก Cocoon
+From NeoStation	จาก NeoStation
+Your picture, behind both screens in Game art	รูปของคุณ อยู่หลังทั้งสองหน้าจอในภาพเกม
+None, behind both screens in Game art	ไม่มี อยู่หลังทั้งสองหน้าจอในภาพเกม
+From {}, behind both screens in Game art	จาก {} อยู่หลังทั้งสองหน้าจอในภาพเกม
+Mali speed-ups	เพิ่มความเร็ว Mali
+On trial: it may show a wrong picture in some games. If so, turn it off	กำลังทดลอง: บางเกมอาจแสดงภาพผิดเพี้ยน หากเกิดขึ้นให้ปิด
+The usual	ตามปกติ
+New ways to save work on Mali phones, not measured yet. Compare one scene with it off and on. Some games may show a wrong picture: turn it off then.	วิธีใหม่ในการลดงานบนโทรศัพท์ Mali ยังไม่ได้วัดผล เทียบฉากเดียวกันตอนปิดและเปิด บางเกมอาจแสดงภาพผิดเพี้ยน หากเกิดขึ้นให้ปิด
+Found in your game folders	พบในโฟลเดอร์เกมของคุณ
+Another file…	ไฟล์อื่น…
+The same folders as for Switch 1 games. The Switch 2 games inside show up here.	โฟลเดอร์เดียวกับเกม Switch 1 เกม Switch 2 ที่อยู่ข้างในจะแสดงที่นี่
+New ways to save work on Mali phones, not measured yet. Compare one scene with it off and on.	วิธีใหม่ในการลดงานบนโทรศัพท์ Mali ยังไม่ได้วัดผล เทียบฉากเดียวกันตอนปิดและเปิด
+Group small graphics jobs	รวมงานกราฟิกเล็ก ๆ
+Sends the many small jobs this game gives the graphics chip together, which should raise the frame rate where it drops. Untested. Turn it off if something looks wrong. Restart the game to apply.	ส่งงานเล็ก ๆ จำนวนมากที่เกมนี้ให้ชิปกราฟิกไปพร้อมกัน ซึ่งน่าจะเพิ่มเฟรมเรตในจุดที่ตก ยังไม่ได้ทดสอบ หากภาพผิดปกติให้ปิด เริ่มเกมใหม่เพื่อใช้งาน
+Get past the opening movie	ผ่านวิดีโอเปิดเกม
+The game can close when its opening movie loads. Untested. Restart the game to apply.	เกมอาจปิดเมื่อโหลดวิดีโอเปิดเกม ยังไม่ได้ทดสอบ เริ่มเกมใหม่เพื่อใช้

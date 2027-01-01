@@ -32,8 +32,19 @@ final class Feedback {
     /** 3DECKER-NX: the same with the number of an earlier report this one continues; 0: none. The Worker
      *  checks it is an issue of the reports repository, says "Continúa #N" in the new issue, labels it continuacion and links it from #N */
     static String sendBody(Kind k, String title, String report, String what, String log, int continues) {
-        return "{\"kind\":" + quote(k.key) + ",\"title\":" + quote(title) + ",\"report\":" + quote(report) + ",\"what\":" + quote(scrubWords(what == null ? "" : what.trim(), 3000))
+        return "{\"kind\":" + quote(k.key) + ",\"title\":" + quote(title) + ",\"report\":" + quote(report) + ",\"what\":" + quote(sentWhat(what))
                 + (log == null || log.isEmpty() ? "" : ",\"log\":" + quote(log)) + (continues > 0 ? ",\"continues\":" + continues : "") + "}";
+    }
+
+    /** What the player wrote, as it goes: cleaned like the report */
+    private static String sentWhat(String what) { return scrubWords(what == null ? "" : what.trim(), 3000); }
+
+    /** 3DECKER-NX: "See everything that is sent": what sendBody puts in the request, the log aside (SentLogUi shows that one). The kind is the report's category line. test_sent_log.py
+     *  compares the two, so what is added to the request is added here */
+    static String shown(String title, String report, String what, int continues) {
+        String words = sentWhat(what), first = "continues: #" + continues;
+        return title + "\n\n" + report + (continues > 0 && !("\n" + report + "\n").contains("\n" + first + "\n") ? "\n" + first : "")   // WorksNow's report says it itself
+                + (words.isEmpty() ? "" : "\n\nwhat: " + words);
     }
 
     /** At most this many characters of log go with a report (the Worker takes 60,000, and a GitHub comment 65,536) */
@@ -79,7 +90,7 @@ final class Feedback {
      *  image (KIND_IMAGE: which copies between images a Vulkan game makes, vka_guest_fix.h gx_copy_seen; which shader or program the phone's OpenGL refuses in a game that uses
      *  NVN too, vka_glcheck.h). With the word image, the image lines from the middle of the log go too, inside the same LOG_NEW;
      *  engine2 (NewLines: every line the Switch 2 engine writes since 2.0.5, and the pieces its older lines got);
-     *  steps (KIND_STEPS: what the GPU was at when the device was lost, vka_crumb_gpu.c, DM_VK_BREADCRUMB=2 or 3; and what it was doing at any crash, vka_crashgpu.h, always written);
+     *  steps (KIND_STEPS: what the GPU was at when the device was lost, vka_crumb_gpu.c, DM_VK_BREADCRUMB=2 or 3; and what it was doing at any crash, vka_crashgpu.h, always written; the report of a game whose GPU failed has what GpuStop makes of them, never the lines);
      *  shaders (KIND_SHADERS: the stage, lengths and addresses of a shader the library lacks, nvn_keylook.h);
      *  perms (KIND_PERMS: the mode and owner of a save file the phone would not open, hle_fs.c open_own_again; that the open failed goes as before);
      *  waits (KIND_WAITS: what the game's threads wait for once no picture comes, hle_thread.c stopped_main, and svc_thread_dump's stack of a thread in no wait; a write that faulted for ever, nvn_dirty.c);
@@ -248,8 +259,13 @@ final class Feedback {
      *  Cut from the start of the tail when longer than LOG_MAX. Null when there is no log or it cannot be read */
     static String logExcerpt(java.io.File log) { return logExcerpt(log, LOG_MAX); }
 
+    /** 3DECKER-NX: logExcerpt for a report of a game: with the step where the GPU stopped when the log shows that it failed (GpuStop). A question to the developer has logExcerpt's */
+    static String reportLog(java.io.File log) { return logExcerpt(log, LOG_MAX, new GpuStop()); }
+
     /** 3DECKER-NX: as logExcerpt, within max characters (a smaller one when the Worker refused the first as too big; the crash header still kept) */
-    static String logExcerpt(java.io.File log, int LOG_MAX) {
+    static String logExcerpt(java.io.File log, int LOG_MAX) { return logExcerpt(log, LOG_MAX, null); }
+
+    private static String logExcerpt(java.io.File log, int LOG_MAX, GpuStop stop) {
         if (log == null || !log.isFile()) return null;
         if (log.getParentFile() != null && log.getParentFile().getName().equals("cemu")) return null;   // 3DECKER-NX: Cemu's log goes by WiiULog's list, never by these rules
         // 3DECKER-NX (reports #316, #339): a Switch 2 game's preparation has no build log: its step's own log is what the report gets
@@ -259,10 +275,10 @@ final class Feedback {
         // log has not: the summary's excerpt gets the room that is left
         String step = BUILD_LOG.matcher(log.getName()).matches() ? stepLog(log, Math.min(STEP_MAX, LOG_MAX / 3)) : null;
         if (step != null) {
-            String sum = summaryExcerpt(log, LOG_MAX - step.length() - 2);
+            String sum = summaryExcerpt(log, LOG_MAX - step.length() - 2, null);
             return sum == null ? step : sum + "\n\n" + step;
         }
-        return summaryExcerpt(log, LOG_MAX);
+        return summaryExcerpt(log, LOG_MAX, stop);
     }
 
     /** A game's build log (BuildLog.file: &lt;title ID&gt;.log, the older &lt;title ID&gt;.1.log); a game's run logs are &lt;title ID&gt;-&lt;date&gt;.log */
@@ -346,7 +362,7 @@ final class Feedback {
     private static boolean qtrace(String l) { return l.contains("[vk] qtrace "); }
 
     /** logExcerpt's head and tail of one log, within LOG_MAX characters */
-    private static String summaryExcerpt(java.io.File log, int LOG_MAX) {
+    private static String summaryExcerpt(java.io.File log, int LOG_MAX, GpuStop stop) {
         if (LOG_MAX <= 0) return null;
         java.util.List<String> head = new java.util.ArrayList<>(); java.util.ArrayDeque<String> tail = new java.util.ArrayDeque<>(); int n = 0;
         java.util.List<String> crash = new java.util.ArrayList<>(); int crashLeft = 0, traces = 0;
@@ -359,8 +375,10 @@ final class Feedback {
         try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(new java.io.FileInputStream(log), StandardCharsets.UTF_8))) {
             Repeats rep = new Repeats();   // 3DECKER-NX: runs of a repeated line or block (up to 8 lines) come as their first copy and a count
             java.util.List<String> got = new java.util.ArrayList<>();
+            Lines in = new Lines(r);   // 3DECKER-NX
             for (String raw; ; ) {
-                raw = r.readLine();
+                raw = in.read();
+                if (raw != null && stop != null) stop.line(raw);
                 if (raw != null && stays(raw)) continue;   // 3DECKER-NX: logKinds
                 if (raw == null) rep.finish(got); else rep.add(raw, got);
                 for (String l : got) {
@@ -435,7 +453,10 @@ final class Feedback {
             StringBuilder one = new StringBuilder(); clean(l, one);
             if (one.length() > 0 && !ts.contains(one) && m.length() + one.length() < room / 4) m.append(one);
         }
-        if (o.length() > 0 || m.length() > 0) {
+        String gpu = stop == null ? "" : stop.text();   // 3DECKER-NX: made from a list, nothing else of those lines
+        if (gpu.length() >= room / 4) gpu = "";
+        if (o.length() > 0 || m.length() > 0 || !gpu.isEmpty()) {
+            mid += gpu;
             if (m.length() > 0) mid += "… (the player's marks, from the lines not sent) …\n" + m;
             if (o.length() > 0) mid += "… (from the lines not sent: mods and cheats, sound, shaders and GPU faults) …\n" + o;
             mid += "… (the end of the log) …\n";
@@ -600,7 +621,7 @@ final class Feedback {
     }
 
     /** A line without the names a player typed (the app's users, a game's keyboard, a co-op partner, another emulator's user or nickname); how many users stays */
-    static String names(String l) { return secrets(who(l)); }
+    static String names(String l) { return secrets(who(queueEnd(l))); }
 
     private static String who(String l) {
         java.util.regex.Matcher u = USERS.matcher(l);
@@ -616,10 +637,13 @@ final class Feedback {
     /** 3DECKER-NX: the same of an engine of before 2.1.3, which named a save's or an SD card's file too */
     private static final String OLD_MISSED = "before the abort: files it asked for that are not there";
 
-    private static final Pattern AMIIBO = Pattern.compile("(\\bamiibo: )[^\\r\\n]+( placed \\()");
+    private static final Pattern AMIIBO = Pattern.compile("(\\bamiibo: )[^\\r\\n]+( placed \\()"), AMIIBO_ID = Pattern.compile("(\\bamiibo(?:: cannot keep| picture) )[0-9a-fA-F]{16}\\b(?:-[0-9a-fA-F]+\\b)?");
 
-    /** 3DECKER-NX: a report's text without which amiibo was placed: the line names it by its ID and UID (peanuts_amiibo.c) or its name (AmiiboStand). One line or more; null stays null */
-    static String amiibo(String text) { return text == null ? null : AMIIBO.matcher(text).replaceAll("$1<amiibo>$2"); }
+    /** 3DECKER-NX: a report's or a shared copy's text without which amiibo was placed: the line names it by its ID and UID (peanuts_amiibo.c) or its name (AmiiboStand); a failure names its ID. One line or more; null stays null */
+    static String amiibo(String text) {
+        if (text == null || !text.contains("amiibo")) return text;   // most of a shared log of many MB
+        return AMIIBO_ID.matcher(AMIIBO.matcher(text).replaceAll("$1<amiibo>$2")).replaceAll("$1<amiibo>");
+    }
 
     /**
      * 3DECKER-NX: what a game had in its memory does not go in a report. A crash's registers and the words of its stack are the game's memory: eight letters fit in one (a player's name, what
@@ -764,7 +788,7 @@ final class Feedback {
     static String cleanLine(String l, int max, Folders folders) {
         boolean share = folders != null;
         if (!share && (l.contains(GAME_FILES) || l.contains(OLD_MISSED))) return null;   // 3DECKER-NX: the report's missing_files line has them
-        if (!share) l = amiibo(l);   // 3DECKER-NX: not in Share log's copy
+        l = amiibo(l);
         if (!share && (l = NoMemory.line(l)) == null) return null;   // 3DECKER-NX: not in Share log's copy
         Needs n = share ? new Needs(l) : null;   // a report's line: every pattern
         if (!share || n.words) l = who(l);
@@ -1230,10 +1254,108 @@ final class Feedback {
         return b.toString();
     }
 
-    /** A report without these lines: the player left the log out */
+    // 3DECKER-NX: why the app itself stopped, outside a game (AppStop makes the line from Android's record; agreed by the owner on 2027-01-01)
+    static final String APP_STOPPED = "app_stopped", NO_STACK = "no stack kept", NOT_OURS = "not in the app's code";   // no stack; one without the app's code
+    static final int STOP_FRAMES = 12;
+    /** The first one, an app that did not respond, is the only one with a stack */
+    static final String[] STOP_KINDS = {"not responding", "error in the app", "crash in native code", "out of memory", "over Android's memory limit for one app", "too many resources", "could not start", "ended by a signal"};
+    /** The app's own classes: their packages, and names as a compiler writes them */
+    static final String STOP_CLASS = "dev\\.(?:nxnative\\.android|peanuts)(?:\\.[a-z][a-z0-9]{0,19}){0,3}\\.[A-Z][A-Za-z0-9_]{0,39}(?:\\$[A-Za-z0-9_]{1,40}){0,3}";
+    static final String STOP_METHOD = "(?:[A-Za-z_][A-Za-z0-9_$]{0,79}|<init>|<clinit>)";
+    private static final Pattern STOP_FRAME = Pattern.compile(STOP_CLASS + "\\." + STOP_METHOD + ":\\d{1,5}");
+
+    /** That line if it is one AppStop writes, else "": asked of the finished report, whoever made it */
+    static String appStop(String line) {
+        if (line == null) return "";
+        int at = line.indexOf(" | ");
+        String kind = at < 0 ? line : line.substring(0, at);
+        boolean stack = kind.equals(STOP_KINDS[0]);
+        if (!java.util.Arrays.asList(STOP_KINDS).contains(kind) || stack != at >= 0) return "";
+        if (!stack) return kind;
+        String rest = line.substring(at + 3);
+        if (rest.equals(NO_STACK) || rest.equals(NOT_OURS)) return line;
+        String[] f = rest.split(" < ", -1);
+        if (f.length > STOP_FRAMES) return "";
+        for (String s : f) if (!STOP_FRAME.matcher(s).matches()) return "";
+        return line;
+    }
+
+    /** 3DECKER-NX: a crash's crash_android line, from either engine's notice: the reason's and the status's numbers, and what Android's or the phone's description is known to say, in
+     *  words of ours. The description itself is free text (another app's name, a path, a touch's place) and is never sent */
+    private static final Pattern ANDROID_END = Pattern.compile("^reason (-?\\d{1,3}), status (-?\\d{1,5})(, in the background)?(?:, (.*))?$", Pattern.DOTALL);
+    private static final String[][] SAYS_END = {   // a part of the description in small letters, and what is said of it: the first one found
+            {"lmkd", "low memory killer"}, {"memorylimiter", "memory limiter"}, {"oom", "out of memory kill"}, {"mem_pressure", "memory pressure"}, {"umms_pressure", "memory pressure"},
+            {"swipeupclean", "swiped away"}, {"swipupclean", "swiped away"}, {"swipe-up clean", "swiped away"}, {"onekeyclean", "cleaned by the phone"}, {"o-kill", "o-kill"}, {"too many empty", "too many empty processes"},
+            {"unsignaled fence", "input timed out, the picture waits for the GPU"}, {"does not have a focused window", "input timed out, no focused window"}, {"for focusevent", "input timed out at a focus change"},
+            {"for motionevent", "input timed out at a touch"}, {"for keyevent", "input timed out at a button"}, {"input dispatching timed out", "input timed out"}};
+
+    // The preparation log's line on a run that Android ended (BuildService): its description goes the same way. Older logs have it too, so it is done here and not where it is written
+    private static final Pattern QUEUE_END = Pattern.compile("(queue: the last run of .*? step \\([a-z_0-9 ]+, status -?\\d+), (.*?)((?:, in the thread [^,()]*)?\\); start \\d+ of \\d+.*)$");
+
+    private static final Pattern QUEUE_CUT = Pattern.compile("queue: the last run of .*? step \\([a-z_0-9 ]+, status -?\\d+(?=, )");   // the same line in a shape QUEUE_END does not know: nothing after the status goes
+    // Prepare's lines on the packer's end (PackerEnd.text), with the same description: after it only the crashes' number, where it crashed and the line's own end
+    private static final Pattern PACKER_END = Pattern.compile("(prepare: .*?(?:the packer's process ended at .*? since \\(|last end: )[a-z_0-9 ]+, status -?\\d+), (.*)$");
+    private static final Pattern PACKER_REST = Pattern.compile("(?:^|, )\\d+ crashes in this run|; (?:thread '|SIG|signal |fault |abort message: )|\\): (?:the job is kept as paused|starting it again)$");
+
+    private static String queueEnd(String l) {
+        if (l.contains("queue: the last run of ")) {
+            Matcher m = QUEUE_END.matcher(l), cut = QUEUE_CUT.matcher(l);
+            return m.find() ? l.substring(0, m.start()) + m.group(1) + saysEnd(m.group(2)) + m.group(3) : cut.find() ? l.substring(0, cut.end()) : l;
+        }
+        Matcher p = l.contains("prepare: ") ? PACKER_END.matcher(l) : null;
+        if (p == null || !p.find()) return l;
+        String said = p.group(2);
+        Matcher r = PACKER_REST.matcher(said);
+        int at = r.find() ? r.start() : said.length();
+        String rest = said.substring(at);
+        return l.substring(0, p.start()) + p.group(1) + saysEnd(said.substring(0, at)) + (rest.isEmpty() || rest.startsWith(",") || rest.startsWith(";") || rest.startsWith(")") ? "" : ", ") + rest;
+    }
+
+    /** A log's lines, with the "queue: the last run of" one whole again when Android's description in it had a line break (logs written before 2.1.8): each part got the line's own time */
+    private static final class Lines {
+        private static final Pattern WHOLE = Pattern.compile("\\); start \\d+ of \\d+"), AT = Pattern.compile("^\\d{4}-\\d\\d-\\d\\d \\d\\d:\\d\\d:\\d\\d\\.\\d{3} ");
+        private final java.io.BufferedReader r;
+        private String next;   // read, and not given yet
+
+        Lines(java.io.BufferedReader r) { this.r = r; }
+
+        String read() throws java.io.IOException {
+            String l = next != null ? next : r.readLine();
+            next = null;
+            if (l == null || !l.contains("queue: the last run of ") || WHOLE.matcher(l).find()) return l;
+            Matcher at = AT.matcher(l);
+            String time = at.find() ? at.group() : null;
+            StringBuilder b = new StringBuilder(l);
+            while ((next = r.readLine()) != null) {
+                boolean same = time != null && next.startsWith(time);
+                if (!same && AT.matcher(next).find()) break;   // the next line of the log
+                b.append(' ').append(same ? next.substring(time.length()) : next);
+                boolean whole = WHOLE.matcher(next).find();
+                next = null;
+                if (whole) break;
+            }
+            return b.toString();
+        }
+    }
+
+    private static final Pattern OOM = Pattern.compile("(?<![a-z])oom(?![a-z])");   // the word alone, not in "zoom" or "room"
+
+    static String crashAndroid(String line) {
+        Matcher m = ANDROID_END.matcher(line == null ? "" : line.trim());
+        if (!m.find()) return "";
+        return "reason " + m.group(1) + ", status " + m.group(2) + (m.group(3) == null ? "" : m.group(3)) + saysEnd(m.group(4));
+    }
+
+    private static String saysEnd(String android) {   // ", " and our words for Android's description, or "" when it is not a known one
+        String d = android == null ? "" : android.toLowerCase(java.util.Locale.ROOT), said = "";
+        for (String[] s : SAYS_END) if ((s[0].equals("oom") ? OOM.matcher(d).find() : d.contains(s[0])) || d.equalsIgnoreCase(s[1])) { said = ", " + s[1]; break; }   // (its own words again: the same)
+        return said;
+    }
+
+    /** A report without these lines, nor why the app itself stopped (AppStop): the player left the log out */
     static String withoutLog(String report) {
         StringBuilder b = new StringBuilder();
-        for (String l : report.split("\n")) { int i = l.indexOf(": "); if (i < 0 || !FROM_LOG.contains(l.substring(0, i))) b.append(b.length() > 0 ? "\n" : "").append(l); }
+        for (String l : report.split("\n")) { int i = l.indexOf(": "); if (i < 0 || !FROM_LOG.contains(l.substring(0, i)) && !l.startsWith(APP_STOPPED + ": ")) b.append(b.length() > 0 ? "\n" : "").append(l); }
         return b.toString();
     }
 
@@ -1253,6 +1375,8 @@ final class Feedback {
             v = v.startsWith(at) ? v.substring(at.length()) : v;
             if (e.getKey().equals(MISSING)) v = names(missing(String.valueOf(e.getValue())));   // 3DECKER-NX: names of the game's own files: scrub takes any file's name out
             if (FROM_LOG.contains(e.getKey())) v = known(e.getKey(), e.getValue());
+            if (e.getKey().equals(APP_STOPPED)) v = appStop(e.getValue());
+            if (e.getKey().equals("crash_android")) v = crashAndroid(e.getValue());
             if (!v.isEmpty()) s.append(e.getKey()).append(": ").append(v).append('\n');
         }
         return s.toString().trim();

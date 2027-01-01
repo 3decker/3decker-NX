@@ -111,6 +111,13 @@ public final class CheatsBridge {
         }
     }
 
+    /** 3DECKER-NX: the game's Back up saves, from the question before a cheat that can damage a save (CheatsPage.askHarm) */
+    public static void backUpSaves(Activity a, String titleId, String gameDir) {
+        if (a instanceof MainActivity)
+            for (Game g : Game.load(a)) if (g.titleId.equalsIgnoreCase(titleId) && GameList.samePath(g.gameDir, gameDir)) { SaveUi.backup((MainActivity) a, g); return; }
+        dev.peanuts.ui.Toasts.makeText(a, "No backup was made. Use Back up saves on the game's Saves tab.", android.widget.Toast.LENGTH_LONG).show();
+    }
+
     /** The player's toggles, by key (the merged file's names) */
     public static Set<String> on(Context c, String titleId) { return Prefs.cheatsOn(c, titleId); }
     public static void on(Context c, String titleId, Set<String> keys) { Prefs.cheatsOn(c, titleId, keys); }

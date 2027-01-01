@@ -66,7 +66,7 @@ class Reports(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = Path(tempfile.mkdtemp(prefix='reportlines_'))
-        srcs = [JAVA / 'main' / P / f'{n}.java' for n in ('Feedback', 'SendOnce', 'NewLines')] + [JAVA / 'jvmtest' / P / 'ReportLinesJvmTest.java']
+        srcs = [JAVA / 'main' / P / f'{n}.java' for n in ('Feedback', 'GpuStop', 'ExitNotice', 'SendOnce', 'NewLines')] + [JAVA / 'jvmtest' / P / 'ReportLinesJvmTest.java']
         javarun.run(['javac', '-encoding', 'UTF-8', '-d', str(cls.tmp / 'classes'), *map(str, srcs)], check=True)
         cls.rows, cls.tools = report_lines.new_texts(), report_lines.new_tool_texts()
 
@@ -80,6 +80,10 @@ class Reports(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         out = [l.split('\t', 1) for l in r.stdout.splitlines()]
         self.assertEqual(len(out), len(lines)); return out
+
+    def sent_log(self, text):
+        """what a report has of these lines together, in one log: the test's program takes them as one line, with a mark for each break"""
+        out = self.sent([text.replace('\r', '<CR>').replace('\n', '<LF>')]); return out[0]
 
     def test_no_new_line_goes(self):
         for n in range(6):
@@ -107,6 +111,31 @@ class Reports(unittest.TestCase):
     def test_with_the_word_they_go(self):
         lines = ['[dm] [vk] ' + sample(f) for f, _, how in self.rows if how == 'line' and 'key' not in f.lower()][:80]
         for l, (_, text) in zip(lines, self.sent(lines, 'engine2')): self.assertNotEqual(text, '', l)
+
+    def test_androids_text_on_a_run_that_ended_stays(self):
+        """BuildService writes why Android ended the last run, with Android's description: a report has our words for it (Feedback.queueEnd)"""
+        line = "queue: the last run of A Game ended with the app's process in its rewrite step (%s, status 0%s); start 2 of 3"
+        for d, want in ((', AnaSecreta com.otra.app (x, y)', ''), (', [OOM KILL] com.otra.app', ', out of memory kill'), (', zoom, in the thread importer', ', in the thread importer'), ('', '')):
+            self.assertEqual([t for _, t in self.sent([line % ('low_memory', d)])], [line % ('low_memory', want)], d)
+        self.assertEqual([t for _, t in self.sent([(line % ('low_memory', ', AnaSecreta')).split('; start')[0]])], [(line % ('low_memory', '')).split(')')[0]], 'a shape it does not know')
+
+    def test_androids_text_with_a_line_break_stays(self):
+        """a log of an older version: BuildLog gave each part of the description a line"""
+        at, line = '2026-12-31 05:01:02.003 ', "queue: the last run of A Game ended with the app's process in its rewrite step (low_memory, status 0%s); start 2 of 3"
+        for br in '\n' + at, '\n' + at + 'com.otra.app\n' + at, '\r', '\r\n' + at:
+            _, text = self.sent_log(at + line % f', [OOM KILL] AnaSecreta{br}BeaSecreta' + '\n2026-12-31 05:01:02.004 prepare: after it')
+            self.assertEqual(text, at + line % ', out of memory kill' + '|2026-12-31 05:01:02.004 prepare: after it', repr(br))
+        _, text = self.sent_log(at + line.split('%s')[0] + f', AnaSecreta\n{at}BeaSecreta\n2026-12-31 05:01:02.004 prepare: after it')
+        self.assertEqual(text, at + line.split('%s')[0] + '|2026-12-31 05:01:02.004 prepare: after it', 'the end of the line is not there')
+
+    def test_androids_text_on_the_packers_end_stays(self):
+        """Prepare's three lines with PackerEnd.text"""
+        for line in ("prepare: the packer's process ended at shaders (4 of 9) and the job has not changed for 5 minutes since (crash_native, status 11%s): the job is kept as paused",
+                     'prepare: the packer does not run the job since its file was out of reach (its last end: crash_native, status 11%s): starting it again',
+                     "prepare: the job file stays out of reach: no such file; the packer's last end: crash_native, status 11%s"):
+            for d, want in ((', AnaSecreta (x); otra (y)', ''), (', [OOM KILL] AnaSecreta', ', out of memory kill'), ('', '')):
+                for rest in '', ', 2 crashes in this run', "; thread 'pack', SIGSEGV (SEGV_MAPERR), fault 0x10; libx.so+0x10", ", 2 crashes in this run; SIGABRT; abort message: Scudo ERROR":
+                    self.assertEqual([t for _, t in self.sent([line % (d + rest)])], [line % (want + rest)], line % (d + rest))
 
     def test_an_older_line_goes_without_its_new_pieces(self):
         pieces = [f for f, _, how in self.rows if how == 'piece' and f[0] in ';,']

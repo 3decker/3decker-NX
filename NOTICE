@@ -57,6 +57,12 @@ A 60 Hz match for a game whose second screen draws a live page (RunningDisplayPo
 A backup before a restore that keeps a part the save did not have (SaveStore.java of both apps, their tests) after asterwake c4f85230f (Link-248), GPL-3.0
 An incomplete zip or folder not imported as a save (SaveZip.java End, SaveUi.java whole of both apps, their tests) after asterwake 6d982ff95 (Link-248), GPL-3.0
 Protections of Switch 2 saves (s2/dm/host/hle_fs.c and their tests), after Asterwake by Link-248 and the Asterwake contributors, GPL-3.0: b69dc68ba (a rename into a save that is read-only), the host half of c4f85230f (a save whose restore was left unfinished is not written), 6406c8fdd (saves committed together), 5e8b1bfcf (a delete the storage refused)
+Assassin's Creed III Remastered's build 1.0.3 (dm/games/01007F600B134000/game.tsv) after ibuhs/AssassinsCreed3RemasterediOS (https://github.com/ibuhs/AssassinsCreed3RemasterediOS), under the MIT notice preserved below (Copyright (c) 2026 seedds)
+Cricket 24's shaders that blend with a second colour (dm/games/010026501B4C6000, its README): the cause after ibuhs/Cricket24iOS (https://github.com/ibuhs/Cricket24iOS), under the MIT notice preserved below (Copyright (c) 2026 seedds)
+EA SPORTS FC 27's build 1.8c.cab1 and its frame regulator (dm/games/0100C49025D3E000/game.tsv), and the pixel shaders its README names, after ibuhs/FC27iOS (https://github.com/ibuhs/FC27iOS) 6b72652b, under the MIT notice preserved below (Copyright (c) 2026 seedds)
+Stray's argument against the engine's watchdog (dm/games/010075101EF84000/game.tsv game_args) after ibuhs/StrayiOS (https://github.com/ibuhs/StrayiOS) 13aa4cba, under the MIT notice preserved below (Copyright (c) 2026 seedds)
+CryEngine's own faults with its threads corrected as main is loaded (dm/host/guest_fix.h, DM_CRYENGINE_FIX, and its test) after ibuhs/CrysisRemasterediOS, Crysis2RemasterediOS and Crysis3RemasterediOS
+(https://github.com/ibuhs/CrysisRemasterediOS 6ae460d5, a228f4e2, aa3cd26c; each README offers its patches under NX 18's terms), under the MIT notice preserved below (Copyright (c) 2026 seedds)
 The freed small Unreal blocks kept for a while (dm/host/hle_uemalloc.c keep, DM_UE_KEEP_FREED) and the cases of its test (dm/host/tests/t_ue_heap_kept.c) after nxnative (https://github.com/seedds/nxnative, pull requests #3265 and #3761) by thehobbit85, kencalx, LNPANDY and seedds, under the MIT notice preserved below (Copyright (c) 2026 seedds)
 The forced vibration session, the console's motion sensor and the accessory bus (dm and s2 host/hle_hid.c) after nxnative, under the MIT notice preserved below (Copyright (c) 2026 seedds)
 The states of controllers the host never presents and the hid settings with nothing to change (the same files) after Asterwake by Link-248 and the Asterwake contributors, GPL-3.0
@@ -95,7 +101,7 @@ The Wii U GamePad on the second screen (WiiUPad.java): the idea of WatermelonU (
 A companion's page black until its first frame (CompanionPage.java) from peanuts-native's open pull request #3915 and its window over the whole display (CompanionPresentation.java) from #3038 (gabrie), GPL-3.0-or-later
 The companion runtime's undo of a stop whose write failed (dm/peanuts/rt/shim/shim.cpp) and two page-transition fixes (mod_pages.cpp, mod_redraw.cpp): peanuts-native's open pull requests #3527 and #3529, the latter after Eden Duo a58fadaa8a and 57a1365da2, GPL-3.0-or-later
 A game's two companions as lines of their own, each compared only with itself (CompanionLines.java), and the last good list of companions kept when a fetch fails or comes back empty (Catalog.java, CompanionStore.java): Eden Duo e20bd2574b and the idea of its DualScreenLibraryState.kt (igawa6), GPL-3.0-or-later
-Fewer redraws of a companion's page (dm/peanuts/rt/mods/mod_map.cpp, mod_ui.h, mod_redraw.cpp, mod_pages.cpp, test/still_map_test.cpp): Eden Duo's pull request #57 by jaumegit123, commits 3b409cd03d, e49e7b3507 and 3576959371, taken before it was merged, GPL-3.0-or-later
+Fewer redraws of a companion's page (dm/peanuts/rt/mods/mod_map.cpp, mod_ui.h, mod_redraw.cpp, mod_pages.cpp, mod_ui.cpp, test/still_map_test.cpp, test/image_occlusion_test.cpp): Eden Duo's pull request #57 by jaumegit123, commits 3b409cd03d, e49e7b3507, 3576959371 and cfb05e36a3, taken before it was merged, GPL-3.0-or-later
 A controller's motion sensors on a device of their own (PadSibling.java, PadMotion.java, for Switch 1 and 2 games): peanuts-native issue #1516 and the idea of the fork by Tangado-Haid, GPL-3.0
 Which way a controller's motion axes point (PadFrame.java): the poses measured in peanuts-native issue #748, GPL-3.0; no code of it
 The buttons on the second screen for one-screen consoles (RetroPanel.java): the idea of PPSSPP Duo (GPL-2.0-or-later) and retro-ds (iosue-iulianus, GPL-3.0), no code of them
@@ -387,6 +393,9 @@ The Mali engine's DM_VK_MALI_DRV_STAMP_GUARD and DM_VK_MALI_SW_HASH_OPT (dm/gfx/
 (https://github.com/Elphari97/MaliPeanutGPT, 598423e7 and 8f398251), MIT, Copyright (c) 2026 seedds and Swap2-Native contributors
 The Mali engine's DM_VK_MALI_BC_BANDS (dm/gfx/vk_android_mali/vka_upparts.h) and DM_VK_MALI_VIN_STAMP_GUARD (vka_bindmemo.h) from
 MaliPeanutGPT-G720 (https://github.com/juyang302-droid/MaliPeanutGPT-G720), MIT, Copyright (c) 2026 seedds, Swap2-Native contributors and EddizEge
+The Mali engine's DM_VK_MALI_LOCAL_UBO, DM_VK_MALI_UBO_WAY2, DM_VK_MALI_SET_REUSE, DM_VK_MALI_BC_REUSE (dm/gfx/vk_android_mali/vka_mali_save.h) and
+DM_VK_MALI_BC4_SET (vka_bc4_set.inc) from MaliPeanutGPT-G720 (https://github.com/juyang302-droid/MaliPeanutGPT-G720), MIT, Copyright (c) 2026 seedds,
+Swap2-Native contributors and EddizEge
 The idea of the Mali engine's DM_VK_ASTC_UNORM8 (dm/gfx/vk_android_mali/vka_astcmode.h) from Valhall Native v2.0.0 by NeeKinG
 (https://github.com/NeeKinG-bot/valhall-native), GPL-3.0; written anew
 The idea of the Mali engine's DM_VK_AHB_ALIAS (dm/gfx/vk_android_mali/vka_ahb_alias.h) from Valhall Native v2.0.0 by NeeKinG
@@ -499,6 +508,8 @@ A compute pipeline Arm's driver refuses is tried again without its optimizer (vk
 Cherry Native 1.2.1's (vka_csretry.h), GPL-3.0
 RGB_DXT1 textures with their one-bit alpha (vka_bc1alpha.h in dm/gfx/vk_android and dm/gfx/vk_android_mali, DM_VK_BC1_ALPHA, its test): Peanuts Native's open pull
 request #2798, 7b6f1e3a by aaron4567891-prog, GPL-3.0
+Unreal's particle buffers start from zeros before their first write (vka_fbzero.h and vka_draw.c in dm/gfx/vk_android and dm/gfx/vk_android_mali, DM_VK_FRESH_BUF_ZERO): the cause and the
+rule after ibuhs/HogwartsiOS (https://github.com/ibuhs/HogwartsiOS) 17e0851c, under the MIT notice preserved below (Copyright (c) 2026 seedds)
 Non-finite texels of float textures uploaded from storage go in as 0 (vka_finite.h and vka_tex.c in dm/gfx/vk_android and dm/gfx/vk_android_mali, DM_VK_UPLOAD_FINITE,
 their test): Peanuts Native's open pull request #3609, c01eb212 by Yusfft, GPL-3.0; the cause was found by nxnative d75a2157a (https://github.com/seedds/nxnative,
 by seedds with RobiiAragon), under the MIT notice preserved below (Copyright (c) 2026 seedds)
@@ -600,6 +611,9 @@ Mario Kart World's race map for a second screen (s2/dm/host/android/mkw_map.h, m
 KartPictures.java in s2/android/app/src/main/java/dev/nxnative/android, and the three t_android_mkw tests): from Alpine 2.0.840
 (https://github.com/AlpineBuilds/alpine-releases), GPL-3.0-or-later (mkw_map and mkw_hud under MIT headers of their own); the layout of the game's panes in them
 is adriadam10's mkw-recomp, MIT (https://github.com/adriadam10/mkw-recomp)
+Ocarina of Time's map for a second screen (s2/dm/host/android/oot_map.h, oot_map.c, byml_read.h, s2/dm/host/fs_zdict.h, OcarinaMap.java and OcarinaMapView.java in
+s2/android/app/src/main/java/dev/nxnative/android, and their tests): where the game keeps the area, the player's place and what they have, its map files and how they are
+read from Alpine 2.0.1021 (https://github.com/AlpineBuilds/alpine-releases), GPL-3.0-or-later (its oot_companion.c and oot_flags.h under MIT headers of their own)
 Which Switch 2 games start with which of the engine's speed switches on an Adreno 740 with Turnip, and Orbitals' memory and handheld rows
 (s2/dm/games/*/game.tsv, each named in a comment there): after the settings and measurements of Alpine 2.0.840, GPL-3.0-or-later
 The vertex input state kept across pipeline binds on Turnip (DM_VK_VIN_KEEP: vka_draw.c in dm/gfx/vk_android and s2/dm/gfx/vk_android): the idea
@@ -852,6 +866,7 @@ The add-on content folder read once when several threads ask (hle_misc.c aoc_loa
 A controller's press shown to every read for 15 ms (hle_hid.c press_min, both engines, and its tests): from seedds/nxnative a344dea6 (quarrel07), MIT (notice above).
 The shop service accessor that initializes offline (dm/host/hle_misc.c h_ec_Ssa*, h_ec_Ar*; the Switch 2 engine's own form of it): after seedds/nxnative 67f11afa (pflab and seedds), MIT (notice above).
 A texture at an offset outside its memory pool has no storage (nvn_obj.h nvn_tex_mem, both engines): after seedds/nxnative pull request 4566 (ChinaChenp), MIT (notice above).
+Frostbite's frame regulator and two more forms of its settings lookup (hle_fpslock.c fb_find_reg, fb_find_inline_registry, fb_find_inline_reg, fb_lookup_inline, fb_find_indirect_cache, the last in both engines, and their tests): from seedds/nxnative 65b1523b76, e47ab90020 and 9a4d682b23, MIT (notice above).
 The search for Frostbite's class name ends with the file's part of main (hle_fpslock.c fb_find, both engines, and its test): from seedds/nxnative cd73c64c80 (HatsunemikuLZ and seedds), MIT (notice above).
 The 19th word of Unreal Engine 4.20 to 4.24's allocator table is kept (dm/host/hle_uemalloc.c, and its test): from seedds/nxnative 9b9b8212 (pixelrally), MIT (notice above).
 A window hands out the image acquired longest ago (s2/dm/gfx/nvn/nvn_obj.h nvn_window_image): after seedds/nxnative 8bd608fa and pull request 4290 (Gonzalo Bruna and seedds), MIT (notice above).
@@ -886,3 +901,9 @@ The PC shader translator (dm/gfx/tools/dmsh_xlate_bin and s2/dm/gfx/tools/dmsh_x
 Humanizer 3.0.10, Copyright (c) .NET Foundation and Contributors, MIT; Gommon 2.8.1.2 by GreemDev, MIT; Microsoft.IO.RecyclableMemoryStream 3.0.1 and System.CodeDom 4.4.0, (c) Microsoft Corporation, MIT
 (the MIT permission notice above); MsgPack.Cli 1.0.1, Copyright 2010-2016 FUJIWARA, Yusuke, Apache-2.0 (s2/dm/third_party/nlohmann/LICENSE.Apache-2.0)
 The Gradle wrapper (android/app/gradle/wrapper/gradle-wrapper.jar, s2/android/app/gradle/wrapper/gradle-wrapper.jar), (c) the original authors, Apache-2.0
+Game profiles (dm/games/<ID>) brought on 2027-01-01 for 2.1.8 from seedds/nxnative (https://github.com/seedds/nxnative), MIT (notice above): 010052A00B5D2000 (e693bb89, its list of pipelines of 55bd0d91, seedds)
+Game profiles (dm/games/<ID>) brought on 2027-01-01 for 2.1.8 from ibuhs/FC24iOS (https://github.com/ibuhs/FC24iOS), MIT (notice above; its README offers the patches under NX 18's terms, Copyright (c) 2026 seedds): 0100BDB01A0E6000 (45358c1d, ibuhs)
+The build 1.0.2 of dm/games/010052A00B5D2000 and the pointer cleared before its module's fini (dm/host/hle_ro.c nro_fini_null, and its test) after ibuhs/LegoHarryPotterCollectioniOS (https://github.com/ibuhs/LegoHarryPotterCollectioniOS) c4fd50ca, MIT (notice above, Copyright (c) 2026 seedds)
+No preselected user for a game that signs in on its own title screen (dm/host/hle_account.c DM_NO_PRESELECTED_USER), EA SPORTS FC 24's simulation rate (dm/host/hle_fpslock.c k_fb_got) and the jump table whose add is far before its br (dm/tools/patch_nso.py jump_bytes_far straight), with their tests, after ibuhs/FC24iOS 45358c1d, MIT (notice above, Copyright (c) 2026 seedds)
+The readers of TT Games and Double Eleven's DATNX archives and of a .pkdswitch through its index (dm/gfx/tools/datnx.py, ssr_datnx.py, lzham.py, lzham_api.cpp, ssr_pkd.py pki_members, and their test) after seedds/nxnative and kencalx/NX18 (https://github.com/kencalx/NX18) 672d855e, MIT (notice above, Copyright (c) 2026 seedds)
+LZHAM's decompressor (dm/third_party/lzham) by Rich Geldreich (https://github.com/richgel999/lzham_codec), public domain: dm/third_party/lzham/LICENSE

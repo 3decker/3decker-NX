@@ -74,6 +74,22 @@ class Sentences(unittest.TestCase):
         (self.base / 'games/some-game/game.tsv').write_text('name\tSome Game\nscreen_mode\thandheld\tThis game needs the handheld mode.\n', encoding='utf-8', newline='')
         self.assertEqual([m.split('\t')[2] for m in self.check()[0]], ['This game needs the handheld mode.'])
 
+    def test_a_list_to_pick_from_is_read_by_the_line(self):
+        """A label joined from pieces, also from a variable and from another class: each line needs its row, and a loose row is none"""
+        (self.base / 'java/x/Kept.java').write_text("""package x;
+class Kept { static String when(String n) { return n + (n.isEmpty() ? " (made before a restore)" : ""); }
+    static String unused(String n) { return n + " of nobody"; } }""", encoding='utf-8', newline='')
+        self.java(JAVA.replace('String code', """String from = name + "\\nfrom " + name;
+        String[] labels = new String[n];
+        for (int i = 0; i < n; i++) labels[i] = Kept.when(name) + "\\n" + n + " files, " + name + from;
+        new Sheet().setItems(labels, null);
+        String code"""))
+        rows = [*ROWS, '{} (made before a restore)', '{} files, {}', 'from {}']
+        self.tables([*ROWS, '{} {}', '{} files, {} and more'])
+        self.assertEqual(sorted(m.split('\t')[2] for m in self.check()[0]), sorted(rows[len(ROWS):]))
+        self.tables(rows)
+        self.assertEqual(self.check(), ([], []))
+
     def test_exceptions_and_the_ones_not_needed(self):
         self.tables(ROWS[1:])
         both = {('Work.java', 'The game files of {} are incomplete.'): 'why', ('Work.java', 'Dump the game again.'): 'why'}

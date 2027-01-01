@@ -341,6 +341,7 @@ public final class GameSettings {
                 .says("Repeated meshes drawn as one", "One draw per mesh"));
         advanced.add(new Ui.Setting(a, "🧱", "Classic render passes", null).toggle(a, Prefs.classicPasses(a, id), (b, on) -> Prefs.classicPasses(a, id, on))
                 .says("Less CPU a pass on Qualcomm's driver", "Dynamic rendering"));
+        if (MaliTry.fits(BuildConfig.NX_FLAVOR, id)) advanced.add(MaliTry.row(a, id));   // 3DECKER-NX
         Ui.Setting pso = new Ui.Setting(a, "🧵", "Background pipelines", null).toggle(a, Prefs.psoAsync(a, id), (b, on) -> { Prefs.psoAsync(a, id, on); refresh[0].run(); })   // PEANUTS(upstream-candidate)
                 .says("A short pop-in, not a stutter", "Made when first drawn: may stutter");
         advanced.add(track(recRows, Recommend.PSO_ASYNC, pso));   // PEANUTS(upstream-candidate)

@@ -1,6 +1,7 @@
 """Ask the developer (AskDev, AskDevForm, FollowUp.answer, the Worker's /ask and /followup in tools/reports/worker): a question about the app, sent with no
 account, whose answer comes back in the app. The pure-Java part runs on the JVM (skipped without a JDK); the wiring, the popup, the texts' rows and the
 Worker's route are read from the source."""
+import json
 import re
 import shutil
 import tempfile
@@ -23,7 +24,7 @@ class OnTheJvm(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = Path(tempfile.mkdtemp(prefix='askdev_'))
-        javarun.run(['javac', '-encoding', 'UTF-8', '-d', str(cls.tmp), str(J / 'Feedback.java'), str(J / 'NewLines.java'), str(J / 'AskDev.java'), str(TEST)], check=True)
+        javarun.run(['javac', '-encoding', 'UTF-8', '-d', str(cls.tmp), str(J / 'Feedback.java'), str(J / 'GpuStop.java'), str(J / 'ExitNotice.java'), str(J / 'NewLines.java'), str(J / 'AskDev.java'), str(TEST)], check=True)
         r = javarun.run(['java', '-Dstdout.encoding=UTF-8', '-Dsun.stdout.encoding=UTF-8', '-Dfile.encoding=UTF-8', '-cp', str(cls.tmp), 'dev.nxnative.android.AskDevJvmTest'],
                         capture_output=True, encoding='utf-8')
         assert r.returncode == 0, r.stderr
@@ -37,6 +38,15 @@ class OnTheJvm(unittest.TestCase):
         self.assertEqual(self.out['body'], '{"kind":"question","source":"app","topic":"controls","lang":"es","question":"¿Cómo uso <path>","device":"Phone X Adreno 750","log":"l\\"1"}')
         self.assertEqual(self.out['nolog'], '{"kind":"question","source":"app","topic":"other","lang":"en","question":"hola","device":""}')
         self.assertEqual(self.out['device'], 'true')
+
+    def test_what_is_sent_is_shown(self):
+        """The window's text made again from the request alone; a field added to the request fails here until the window (Source.test_the_window) shows it"""
+        for k, lang in (('sentes', 'es'), ('sent', 'en')):
+            shown, body = self.out[k].split('\t')
+            b = json.loads(body)
+            self.assertEqual(b['lang'], lang)
+            self.assertEqual(shown, f'{b["device"]}|Idioma: {b["lang"]}')
+            self.assertEqual(set(b), {'kind', 'source', 'topic', 'lang', 'question', 'device', 'log'})
 
     def test_missing(self):
         self.assertEqual(self.out['missing'], 'Pick a topic first|Write your question first|The question is too long (at most 2000 characters)|null')
@@ -58,6 +68,15 @@ class Source(unittest.TestCase):
         sections = (UI / 'SettingsSections.java').read_text(encoding='utf-8')
         self.assertIn('new Group("Talk to us", r("Ask the developer", "question"), r("Help chat", "question")', sections)
         self.assertIn('put(m, "Ask the developer", ', (UI / 'SettingsHelp.java').read_text(encoding='utf-8'))
+
+    def test_the_window(self):
+        """"This is what will be sent": the topic, the question, the phone with the language, and the log, all of them the draft that Send sends"""
+        p = self.form[self.form.index('private static void preview('):self.form.index('private static void send(')]
+        for w in ('d.topicWords', 'Lang.exact(d.question)', 'Lang.exact(AskDev.about(d.device, t(a, "Language"), d.lang))', 'SentLogUi.button(a, d.log)'): self.assertIn(w, p)
+        self.assertEqual(self.form.count('AskDev.sendBody(d.topic, d.lang, d.question, d.device, '), 3)
+        self.assertEqual(self.form.count('Lang.web('), 1)
+        for f in sorted(I18N.glob('*.tsv')): self.assertIn('\nLanguage\t', f.read_text(encoding='utf-8'), f.name)
+        self.assertEqual(len(list(I18N.glob('*.tsv'))), 7)
 
     def test_key_kept_and_answer_shown(self):
         self.assertIn('FollowUp.remember(a.getApplicationContext(), n, key, "category: " + AskDev.CATEGORY)', self.form)

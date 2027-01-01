@@ -22,6 +22,7 @@ UNDOCUMENTED = {
     'amiibo': 'the game\'s amiibo switch in its Game options (AMIIBO.md)',
     'Hidden layers off': 'shown only for a profile with skip_layers; no Peanuts profile has one (Switch 2 titles had)',
     'Link Play': 'Pokemon Pokopia\'s row, a Switch 2 title Peanuts does not carry',
+    'Xbox 360': '3DECKER-NX: only in a build that has the console (android/app/new_consoles.tsv says no: X360.built), to say that this phone is not one for it. Its page is written once it has run on a phone',
     'Switch 2 Edition': 'a row for a dump that holds a Switch 2 Edition, which Peanuts does not play',
 }
 

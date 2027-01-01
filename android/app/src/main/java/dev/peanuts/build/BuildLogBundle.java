@@ -388,6 +388,9 @@ public final class BuildLogBundle {
 
     // ---- The summary's words ----
 
+    /** 3DECKER-NX: Android's description of an end in one line: BuildLog gives each line a time of its own, and a report knows the description only within its line (Feedback.queueEnd). "" for null */
+    static String oneLine(String s) { return s == null ? "" : s.replaceAll("[\\r\\n\\u0085\\u2028\\u2029]+", " ").trim(); }
+
     /** ApplicationExitInfo's reason (the platform's constants, API 30) in a word */
     public static String reason(int r) {
         switch (r) {

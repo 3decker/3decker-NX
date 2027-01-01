@@ -8,6 +8,7 @@
 # → <work dir>/stage/
 #     lib/libpython3.14.so, libnxpack.so, libzbicdec.so, libcra.so, libdmsh_xlate.so, libSPIRV-Tools-shared.so   the app's jniLibs (arm64-v8a)
 #     lib/liblzo1x.so                          3DECKER-NX: LZO1X for the shader split (dm/gfx/tools/lzo1x_decode.c; made by zbic, as libcra.so)
+#     lib/liblzham.so                          3DECKER-NX: LZHAM for the shader split (dm/gfx/tools/lzham_api.cpp, dm/third_party/lzham; made by zbic, as libcra.so)
 #     lib/libdmsh_spvn.so                      PEANUTS: the shader build's SPIR-V post-passes in C (dm/gfx/tools/vk_android_spv_native; made by zbic, as libcra.so)
 #     lib/libdmsh_rwspin.so                    PEANUTS: the rewriter's spin wait search in C (dm/tools/rwspin_native; made by zbic, as libcra.so)
 #     lib/libunoodle.so                        PEANUTS: the split's Oodle decoder, ooz (dm/third_party/ooz, GPL-3.0-or-later; made by zbic, as libcra.so)
@@ -88,6 +89,13 @@ if [[ $WHAT == all || $WHAT == python || $WHAT == zbic ]]; then
   $=CC -shared -fPIC -O2 -Wall -Werror -ffile-prefix-map=$HERE/../..=. -Wl,-soname,liblzo1x.so -Wl,-z,max-page-size=16384 -o $S/lib/liblzo1x.so $HERE/../../dm/gfx/tools/lzo1x_decode.c
   $BIN/llvm-strip --strip-debug $S/lib/liblzo1x.so
   if grep -qaF "$HOME" $S/lib/liblzo1x.so; then echo "[RED] $S/lib/liblzo1x.so names this machine's home folder"; exit 1; fi
+  # 3DECKER-NX: liblzham.so (dm/gfx/tools/lzham_api.cpp over dm/third_party/lzham, public domain): LZHAM for the shader split's .DATNX reader (LEGO Harry Potter Collection), which
+  # lzham.py loads as cra.py does libcra.so; there is no decoder of it in Python
+  Z=$HERE/../../dm/third_party/lzham
+  $BIN/clang++ --target=aarch64-linux-android33 -shared -fPIC -O2 -fno-strict-aliasing -fvisibility=hidden -DNDEBUG -w -static-libstdc++ -ffile-prefix-map=$HERE/../..=. -I$Z/include -I$Z/lzhamdecomp \
+    -Wl,-soname,liblzham.so -Wl,-z,max-page-size=16384 -o $S/lib/liblzham.so $HERE/../../dm/gfx/tools/lzham_api.cpp $Z/lzhamdecomp/*.cpp
+  $BIN/llvm-strip --strip-debug $S/lib/liblzham.so
+  if grep -qaF "$HOME" $S/lib/liblzham.so; then echo "[RED] $S/lib/liblzham.so names this machine's home folder"; exit 1; fi
   # PEANUTS begin: libdmsh_spvn.so (dm/gfx/tools/vk_android_spv_native/spvn.c): the shader build's SPIR-V post-passes in C, which vk_android_spvn.py loads through
   # ctypes by its bare name; without it the phone runs the same passes in Python (peanuts-docs/development/android/SHADERS.md, Native post-passes)
   sh $HERE/../../dm/gfx/tools/vk_android_spv_native/build.sh $S/lib/libdmsh_spvn.so $=CC

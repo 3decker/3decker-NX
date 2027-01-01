@@ -153,6 +153,21 @@ class Wiring(unittest.TestCase):
         self.assertLess(src.index('env.addAll(maliDefaults(id));'), src.index(call))
         self.assertIn('VKA_ENV("DM_VK_MALI_TEX_OUTPUT", 0)', (REPO / 'dm/gfx/vk_android_mali/vka_tex.c').read_text(encoding='utf-8'))
 
+    def test_mali_textures_games(self):
+        """Each game of the list has a note on its memory with the report that proves it, and none is set for every phone as well (GameActivity.maliDefaults)"""
+        mem = (SRC / 'MemLevel.java').read_text(encoding='utf-8')
+        ids = re.findall(r'"([0-9A-F]{16})"', mem[mem.index('MALI_TEXTURES = '):mem.index('static final long SMALL_RAM')])
+        self.assertEqual(len(ids), len(set(ids))); self.assertEqual(len(ids), 9)
+        act = (SRC / 'GameActivity.java').read_text(encoding='utf-8')
+        every = [l for l in act.splitlines() if 'DM_VK_MALI_TEX_OUTPUT=1' in l]
+        for i in ids:
+            self.assertFalse(any(i in l for l in every), i)
+            self.assertTrue((REPO / 'dm/games' / i / 'game.tsv').is_file(), i)
+        for i in ('0100309016E7A000', '0100AD80208A8000', '0100F2200C984000', '01006560184E6000', '01001040220E8000', '010093C01F256000'):
+            note = (REPO / 'dm/games' / i / 'README.md').read_text(encoding='utf-8')
+            self.assertIn('DM_VK_MALI_TEX_OUTPUT', note, i); self.assertRegex(note, r'#\d{4}', i)
+        for i in ('010097100EDD6000', '010066101A55A000'): self.assertNotIn(i, ids)   # Little Nightmares II and III: no climb in any log
+
     def test_the_memory_line_says_what_the_textures_took(self):
         """The Mali engine's memory line with ASTC textures is still read by the digest, and is as before without them"""
         sys.path.insert(0, str(REPO / 'dm/tools')); import log_digest

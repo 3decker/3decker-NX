@@ -84,6 +84,21 @@ public final class BuildsPage {
         dev.nxnative.android.GamePagePort.showHome(a);
     }
 
+    /** 3DECKER-NX: History with this stopped build open: why it stopped and what helps (Home's strip, PrepareStrip) */
+    public static void openWhy(Activity a, BuildHistory.Record r) {
+        open = true;
+        focusOn = r.titleId;
+        tab = HISTORY;
+        expanded = r.id + ":" + r.ended;
+        dev.nxnative.android.GamePagePort.showHome(a);
+    }
+
+    /** 3DECKER-NX: the build that runs now for Home's strip, with this page's own numbers: {title ID, name, Boolean: with mods, percent, ms left (-1 unknown), its id}; null when none runs */
+    public static Object[] runningNow(android.content.Context c) {
+        BuildSteps.Now n = BuildSteps.now(c);
+        return n == null ? null : new Object[] {n.titleId, n.name, n.mods, n.percent, n.mods ? -1L : n.left, n.id};
+    }
+
     /** A build's notification opened the app (BuildPipeline.OPEN_BUILDS): the Builds page at its tab (MainActivity.fromIntent's hook) */
     public static void fromIntent(Activity a, Intent i) {
         String t = i == null ? null : i.getStringExtra(BuildPipeline.OPEN_BUILDS);

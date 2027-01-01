@@ -67,3 +67,14 @@ thermal_cap	1
 fpslocker	0c00fc37b0610fbdb2cf73aed0cc73e7	frame_ms_f32	0xa42c688/0x0	2	0
 fpslocker	0c00fc37b0610fbdb2cf73aed0cc73e7	target_f32	0xa4603a0/0x0	2	0
 fpslocker	0c00fc37b0610fbdb2cf73aed0cc73e7	zero_i32	0x9c0eed0/0x0	2	0
+
+# ---- Options ----
+# 3DECKER-NX: the white flashes ibuhs corrected on iOS (README.md, Rendering): particle buffers that were never cleared, and NaN or infinity left in a new float texture's memory
+option	DM_VK_FRESH_BUF_ZERO	White flashes fix	For the whole picture flashing white, for a moment or for seconds: clears the game's particle memory before its first use. Untested. Restart the game to apply.	restart
+option	DM_VK_UPLOAD_FINITE	White flashes fix (old picture data)	Clears invalid values that new pictures inherit from memory used before. Goes with the fix above. Untested. Restart the game to apply.	restart
+
+# 3DECKER-NX: the first option above, on by default for this game; not run on a phone: README.md, Rendering
+recommend	any	option.DM_VK_FRESH_BUF_ZERO=on
+
+# 3DECKER-NX: the second option above, on by default for this game; not run on a phone: README.md, Rendering
+recommend	any	option.DM_VK_UPLOAD_FINITE=on

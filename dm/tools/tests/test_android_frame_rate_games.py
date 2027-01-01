@@ -179,7 +179,7 @@ class ReleaseGameCaps(unittest.TestCase):
         picked = []
         for n in names:
             i = next(k for k, l in enumerate(src) if l.startswith('def ' + n + ' '))
-            if src[i].rstrip().endswith(('->', '{')):
+            if src[i].split('   //')[0].rstrip().endswith(('->', '{')):   # 3DECKER-NX: a note may follow the arrow
                 j = next(k for k in range(i + 1, len(src)) if src[k] == '}')
                 picked += src[i:j + 1]
             else:
@@ -834,8 +834,8 @@ EXPECTED = {
     '01001270012B6000': ('SONIC FORCES', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100001019F6E000': ('Horizon Chase 2', 'target', '-', 'own', 'own', 'own', 'profile 60', '-'),
     '010029300E5C4000': ('The Stanley Parable: Ultra Deluxe', 'target', '-', 'own', 'own', 'own', '60', '-'),
-    '01004FF021942000': ('EA SPORTS FC 26', 'target', '-', 'own', 'own', 'own', 'profile 60', '-'),
-    '010054E01D878000': ('EA SPORTS FC 25', 'target', '-', 'own', 'own', 'own', 'profile 60', '-'),
+    '01004FF021942000': ('EA SPORTS FC 26', 'target', '-', 'own', 'own', 'own', 'profile 30', '-'),   # 30 by default, 60 when picked
+    '010054E01D878000': ('EA SPORTS FC 25', 'target', '-', 'own', 'own', 'own', 'profile 30', '-'),   # 30 by default, 60 when picked
     '0100696014F4A000': ('NINJA GAIDEN Σ2', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '010073C01AF34000': ('LEGO® Horizon Adventures™', 'target', '-', 'own', 'own', 'own', 'profile 60', '-'),
     '0100F300169B6000': ('GRIME', 'target', '-', 'own', 'own', 'own', '60', '-'),
@@ -1490,6 +1490,8 @@ EXPECTED = {
     '0100FA30239FA000': ('Until Then (Japanese release)', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100FF1011870000': ('Depixtion (another edition)', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100FFA0093E8000': ('FIFA 19', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '010052A00B5D2000': ('LEGO Harry Potter Collection', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100BDB01A0E6000': ('EA SPORTS FC 24', 'target', '-', 'own,60,45,40,30,20,15', 'own,60,45,40,30,20,15', 'own,60,45,40,30,20,15', 'profile 30', '-'),
 }
 
 if __name__ == '__main__':

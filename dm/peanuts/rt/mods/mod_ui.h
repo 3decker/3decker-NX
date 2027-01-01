@@ -50,6 +50,26 @@ struct Image {
 /// thread; a shared_ptr keeps the Image alive for exactly as long as the caller holds this return
 /// value, regardless of what the cache does meanwhile).
 using ImageProvider = std::function<std::shared_ptr<const Image>(const std::string& src)>;
+/// Why an ImageProvider is being called, per thread, so the runtime can tell an Image widget's
+/// picture from everything else (a map raster, a bar or pips sprite, a highlight) and repaint only
+/// the widgets drawing a picture that lands late. Set around the call by ImageAskScope; `Other`
+/// when nothing set it.
+enum class ImageAsk : u8 {
+    Other, ///< any ask the landed-picture attribution cannot pin to an Image widget
+    Drawn, ///< an Image widget's own resolved picture (or its empty_src), drawn this pass
+};
+ImageAsk CurrentImageAsk();
+/// Sets CurrentImageAsk() on this thread for its lifetime (the previous kind is restored).
+class ImageAskScope {
+public:
+    explicit ImageAskScope(ImageAsk kind);
+    ~ImageAskScope();
+    ImageAskScope(const ImageAskScope&) = delete;
+    ImageAskScope& operator=(const ImageAskScope&) = delete;
+
+private:
+    ImageAsk previous;
+};
 /// Resolves a text reference ("msbt:<alias>#<label>") to its decoded text, or nullptr while it is
 /// not available (yet). The runtime owns the strings; the renderer only borrows -- but "borrows"
 /// now means holding a ref-counted shared_ptr (aliased onto the msbt bucket's own label-map
@@ -182,6 +202,16 @@ public:
     void SetTextSlant(float degrees) {
         text_slant_tan = degrees != 0.0f ? std::tan(degrees * 0.017453292f) : 0.0f;
     }
+    /// Runtime 27: zoom for the next DrawText / DrawIcon calls (Widget::scale_bind on a label,
+    /// value or button caption). Every glyph rect (and built-in font cell, inline icon) is
+    /// scaled about the canvas point (px, py) -- the layout, pen advance and atlas source rects
+    /// are the 1x ones -- and the outline offset is scaled with it. A zoom of exactly 1 (the
+    /// default) is the unchanged code path; callers reset it with SetTextZoom(1, 0, 0).
+    void SetTextZoom(float zoom, float px, float py) {
+        text_zoom = zoom;
+        text_zoom_px = px;
+        text_zoom_py = py;
+    }
     /// Runtime 17: the pages of a paged font (FontMetrics::page_h > 0), loaded on demand; a
     /// glyph whose page is not resident yet draws blank (TakeGlyphsPending turns true).
     void SetFontPages(FontPages* pages) {
@@ -253,6 +283,9 @@ public:
     s32 text_outline_px{0};
     float text_rise{0.0f};
     float text_slant_tan{0.0f};
+    float text_zoom{1.0f};
+    float text_zoom_px{0.0f};
+    float text_zoom_py{0.0f};
     /// DrawImageRegion / DrawImageMask of a glyph, one scanline at a time when the text leans
     /// (text_slant_tan != 0), each shifted by its distance above `baseline`; one blit otherwise.
     void BlitGlyph(s32 x, s32 y, s32 w, s32 h, const Image& atlas, s32 sx, s32 sy, s32 sw, s32 sh,
@@ -472,7 +505,27 @@ struct RenderExtras {
 
 /// The box a widget group animates in: the first member's explicit box, else the union of the
 /// members' rects that have a size. {0,0,0,0} when the page has no such group.
-std::array<s32, 4> AnimGroupBox(const std::vector<Widget>& widgets, const std::string& key);
+/// Runtime 27: with `canvas_alt` (the manifest's canvas_alt is active, so rects are their
+/// rect_alt) a "box_alt" wins; a "box" without one grows to hold every sized member's rect.
+std::array<s32, 4> AnimGroupBox(const std::vector<Widget>& widgets, const std::string& key,
+                                bool canvas_alt = false);
+
+/// Runtime 27: a page "anim_groups" box holds this widget: its rect lies inside the box (an
+/// unsized text widget by its anchor point; an unsized rect / image spans the canvas, never held).
+[[nodiscard]] bool AnimGroupHolds(const std::array<s32, 4>& box, const Widget& widget);
+
+/// Runtime 27: the box a group clips to and redraws while it moves: `box` grown by the anim's
+/// `dist` on the side a right/left/top/bottom slide comes from (unchanged for dist 0, fade and
+/// widget:), so the widgets are never cut while they travel.
+[[nodiscard]] std::array<s32, 4> AnimGroupDrawBox(const WidgetAnim& anim,
+                                                  const std::array<s32, 4>& box);
+
+/// A moving group's pose at eased progress `e` (0 = hidden, 1 = in place): sets `rg`'s dx / dy /
+/// alpha / box from the anim's style and the group's draw box `box`. A slide travels the box size,
+/// or `dist` px with a fade when dist is set (runtime 27); widget: lerps the clip box from
+/// `origin_box`.
+void AnimGroupPose(const WidgetAnim& anim, const std::array<s32, 4>& box,
+                   const std::array<s32, 4>& origin_box, float e, RenderAnimGroup& rg);
 
 /// The rect of the first widget with this id (expanded widgets, so repeats/{i} and x_bind/y_bind
 /// already resolved), or nullopt when there is none / the id is empty. Shared by the page-level
@@ -727,6 +780,10 @@ u32 WidgetTint(const Widget& widget, const StateSnapshot& snapshot, u32 fallback
 /// formula). Stretch scales the region over the whole picture.
 void ComposeImageFill(Image& out, s32 w, s32 h, const Image& src, s32 sx, s32 sy, s32 sw, s32 sh,
                       ImageFill fill, const std::array<s32, 4>& slice);
+/// Runtime 27: the zoom of a Label / Value / Button caption: Widget::scale_bind's value / 1000
+/// clamped to 0..16; exactly 1 when the widget has no scale_bind, is another type, `snapshot` is
+/// null or the point has no value (a missing value draws at 1x, as an image does).
+float WidgetTextZoom(const Widget& widget, const StateSnapshot* snapshot);
 /// Conservative box of every pixel a Label/Value widget's text can paint for this snapshot, drawn
 /// at (x, y) with resolved size rw x rh: the font's real ascent/descent (whichever of `font` and
 /// the built-in font is used) and a width bound from the shown text's byte length. {0,0,0,0} for
@@ -743,6 +800,37 @@ std::array<s32, 4> WidgetPaintBounds(const Widget& widget, s32 x, s32 y, s32 rw,
 /// WidgetHidden with one point held open (a group sliding out keeps its gated widgets drawn).
 bool WidgetHiddenHolding(const Widget& widget, const StateSnapshot& snapshot,
                          const std::string& held_point);
+/// PNRT: Eden Duo pull request #57 (jaumegit123), taken early: ImageRegionOpaque.
+/// Whether every texel of a region of `image` (not null) is opaque (alpha 0xFF): what lets a static
+/// Image widget hide the widgets under it (RenderPage, static_occluders). False for a region that
+/// is empty or not entirely inside the image.
+bool ImageRegionOpaque(const std::shared_ptr<const Image>& image, s32 sx, s32 sy, s32 sw, s32 sh);
+/// The picture key an Image widget draws for this snapshot: `src`, else its `src_names` /
+/// `src_thresholds` / `src_format` pick from `value` (the widget's `bind` value), else its
+/// `src_bind` text mapped through the manifest's sprite_map (or a raw "module:" key). nullptr
+/// when it draws no picture (an unpublished src_bind, an unmapped name, an unusable format).
+/// `formatted` holds a src_format result the return value may point into. Shared by DrawImage and
+/// landed-picture attribution, so both name the same key.
+const std::string* ResolveImageSource(const Widget& widget, s64 value,
+                                      const StateSnapshot& snapshot, const Manifest& manifest,
+                                      std::string& formatted);
+/// What a module picture that just landed must repaint. `rects` are the effective
+/// rects ({x, y, w, h}, offset by a moving anim group's dx / dy) of the visible Image widgets
+/// among `widgets` (the page's expanded widgets) whose resolved source or empty_src is one of
+/// `keys`; a key only hidden widgets name adds none. `attributed` is false when some
+/// key no Image widget of `widgets` names (the caller then repaints the whole page).
+struct LandedImageRepaint {
+    bool attributed{true};
+    std::vector<std::array<s32, 4>> rects;
+};
+/// See LandedImageRepaint. Visibility is RenderPage's (an anim group in `extras`
+/// that is not shown, WidgetHiddenHolding / WidgetHidden); `font` sizes nothing an Image uses but
+/// is passed through to the shared effective-rect rule. Defined in mod_redraw.cpp.
+LandedImageRepaint AttributeLandedImages(const std::vector<const Widget*>& widgets,
+                                         const StateSnapshot& snapshot, const Manifest& manifest,
+                                         const std::vector<std::string>& keys, u32 canvas_w,
+                                         u32 canvas_h, const FontMetrics* font,
+                                         const RenderExtras* extras);
 /// The plain stand-in the canvas draws for a code point its font lacks (’ -> ', é -> e), 0 = none.
 char32_t TextFallbackCodepoint(char32_t c);
 /// Bytes of `text` taken by colour tags (Canvas::SetColorMarkup): they draw nothing.

@@ -19,6 +19,10 @@ All shaders live inside Big Ant Studios' `BLOB` container (`data/data-0.blobset.
 
 On 2026-12-19 with Xcode 27.3 (`27C47`), Apple Metal `32023.928` (`metalfe-32023.928.1`), and shader chain `63fece14d19e`, `shader_split.py` found all 8,484 unique shaders (126 compute, 2 geometry, 8,125 pixel, 231 vertex; 8,401 variation pairs) in 5 s with zero `[RED]` lines. `dmsh_build.py` compiled all 8,484 stages for Mac with zero failures, zero unresolved bindings, zero silent losses, 2,990 unbounded `c1` shaders, and 28,545 bounded uniform slots across 8,306 shaders (`cb_extent.tsv`). `pso_prebuild` prepared all 8,401 shader pairs (0 failed).
 
+## The second blend colour (3decker-NX)
+
+Some pixel shaders write two colours, and the second controls how the first is blended. [ibuhs/Cricket24iOS](https://github.com/ibuhs/Cricket24iOS) (MIT) saw the second read as zero in a match and lists all 2,889 shaders that write exactly two. This profile has no such list, and adding one would have everyone make the shaders again, so `DM_VK_DUAL_MAKE` (on by default, live) makes the module of each shader that blends so while the game runs. It takes shaders with two float colours and one target bound, and does nothing on Qualcomm's driver before 512.800. **Not run on a phone:** the log says `its second blend source made from the module it has` once for each shader.
+
 ## Found on this game
 
 - [Big Ant Studios `BLOB` shader archive (`data-0.blobset.nx` / `shaders.blob`)](https://github.com/seedds/nxnative/blob/main/docs/reference/shaders.md#big-ant-studios-blob-shader-archive-data-0blobsetnx--shadersblob): `shader_split.py` previously found 0 shaders and printed ~56,000 `[RED]` size-prefixed Zstd errors because Big Ant's chunked-Zstd assets prefix each chunk with its compressed size rather than an uncompressed frame length, and `shaders.blob` stores split CPU control sections and a GPU code pool indexed by `data-0.blobset.nx`.

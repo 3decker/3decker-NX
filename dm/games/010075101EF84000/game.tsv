@@ -33,6 +33,10 @@ app_pool	0xCD500000
 # the NPDM declares 80 MB of system resource
 sys_resource	0x5000000
 
+# ---- Arguments ----
+# 3DECKER-NX: Unreal's FThreadHeartBeat ends the game on purpose when a thread makes no progress for a while, which a slow load can do (README.md, The watchdog; ibuhs/StrayiOS, MIT)
+game_args	-nothreadtimeout
+
 # ---- Shader split ----
 # the decoded shader code archives: the engine's global shaders and the game's material shaders
 shader_groups	ShaderArchive-Global-=global ShaderArchive-=game

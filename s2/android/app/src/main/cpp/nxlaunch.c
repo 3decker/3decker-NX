@@ -40,6 +40,13 @@ int nxhost_kart_hud(char *out, int max);
 int nxhost_kart_maps(char *out, int max);
 #pragma weak nxhost_kart_picture
 int nxhost_kart_picture(const char *rel, const char *out_path);
+// Ocarina of Time's map (dm/host/android/oot_map.c)
+#pragma weak nxhost_oot_live
+int nxhost_oot_live(char *out, int max);
+#pragma weak nxhost_oot_area
+int nxhost_oot_area(const char *name, char *out, int max);
+#pragma weak nxhost_oot_picture
+int nxhost_oot_picture(const char *rel, const char *out_path);
 #pragma weak nxhost_set_window
 #pragma weak nxhost_vk_selftest
 #pragma weak nxhost_input_device_added
@@ -920,6 +927,27 @@ JNIEXPORT jint JNICALL Java_dev_nxnative_android_s2_Native_kartPicture(JNIEnv *e
     (void)cls; if (!nxhost_kart_picture || !rel || !out_path) return -1;
     const char *r = (*env)->GetStringUTFChars(env, rel, NULL), *o = r ? (*env)->GetStringUTFChars(env, out_path, NULL) : NULL;
     int n = o ? nxhost_kart_picture(r, o) : -1;
+    if (o) (*env)->ReleaseStringUTFChars(env, out_path, o);
+    if (r) (*env)->ReleaseStringUTFChars(env, rel, r);
+    return n;
+}
+
+// ---- Ocarina of Time's map (OcarinaMapView.java) ----
+JNIEXPORT jstring JNICALL Java_dev_nxnative_android_s2_Native_ootLive(JNIEnv *env, jclass cls) {
+    (void)cls; char s[256]; return nxhost_oot_live && nxhost_oot_live(s, sizeof s) > 0 ? (*env)->NewStringUTF(env, s) : NULL;
+}
+// Reads the game's files the first time: not on the main thread
+JNIEXPORT jstring JNICALL Java_dev_nxnative_android_s2_Native_ootArea(JNIEnv *env, jclass cls, jstring name) {
+    (void)cls; enum { MAX = 64 << 10 }; if (!nxhost_oot_area || !name) return NULL;
+    const char *n = (*env)->GetStringUTFChars(env, name, NULL); char *s = n ? malloc(MAX) : NULL;
+    jstring r = s && nxhost_oot_area(n, s, MAX) > 0 ? (*env)->NewStringUTF(env, s) : NULL;
+    free(s); if (n) (*env)->ReleaseStringUTFChars(env, name, n);
+    return r;
+}
+JNIEXPORT jint JNICALL Java_dev_nxnative_android_s2_Native_ootPicture(JNIEnv *env, jclass cls, jstring rel, jstring out_path) {
+    (void)cls; if (!nxhost_oot_picture || !rel || !out_path) return -1;
+    const char *r = (*env)->GetStringUTFChars(env, rel, NULL), *o = r ? (*env)->GetStringUTFChars(env, out_path, NULL) : NULL;
+    int n = o ? nxhost_oot_picture(r, o) : -1;
     if (o) (*env)->ReleaseStringUTFChars(env, out_path, o);
     if (r) (*env)->ReleaseStringUTFChars(env, rel, r);
     return n;

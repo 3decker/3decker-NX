@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Predicate;
 import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
@@ -130,18 +131,21 @@ final class UpdateSaves {
 
     /**
      * For what is left out of a copy, the newest earlier copy that has it: it stays besides the kept ones, whatever its size, until a copy has those saves again, for it may be the only one.
-     * newest: the copy just made
+     * newest: the copy just made; away: how the names in the .zip begin of each picked save folder that is out of reach
      */
-    static List<File> only(File dir, File newest, List<Left> left) {
+    static List<File> only(File dir, File newest, List<Left> left, List<String> away) {
+        List<Predicate<String>> saves = new ArrayList<>();
+        for (Left l : left) saves.add(n -> n.startsWith(l.console + "/") && STATES.matcher(n).lookingAt() == l.states);
+        for (String a : away) saves.add(n -> n.startsWith(a));
         List<File> out = new ArrayList<>();
-        for (Left l : left) for (File f : list(dir)) if (!f.equals(newest) && has(f, l)) { if (!out.contains(f)) out.add(f); break; }
+        for (Predicate<String> s : saves) for (File f : list(dir)) if (!f.equals(newest) && has(f, s)) { if (!out.contains(f)) out.add(f); break; }
         return out;
     }
 
     /** Whether the copy has a file of these saves; one that cannot be read has none */
-    private static boolean has(File zip, Left l) {
+    private static boolean has(File zip, Predicate<String> saves) {
         try (ZipFile z = new ZipFile(zip)) {
-            return z.stream().anyMatch(e -> !e.isDirectory() && e.getName().startsWith(l.console + "/") && STATES.matcher(e.getName()).lookingAt() == l.states);
+            return z.stream().anyMatch(e -> !e.isDirectory() && saves.test(e.getName()));
         } catch (IOException | RuntimeException e) { return false; }
     }
 
@@ -188,6 +192,17 @@ final class UpdateSaves {
             l.add(new Source(prefix + f.getName() + (f.isDirectory() ? "/" : ""), f));
         }
         return !expected || l.size() > before;
+    }
+
+    /**
+     * Dolphin's folder of the arcade (Triforce) games (its D_TRIUSER_IDX): each game's card (tricard_), its board's memory with records and settings (backup_, tridimm_) and the network
+     * settings, file by file. Not segaboot.gcm: a system disc the player puts there, no save, and large enough to keep every save of the console out of the .zip ({@link #CAP})
+     */
+    static void triforce(List<Source> l, File dir) {
+        File[] fs = dir.listFiles();
+        if (fs == null) { if (dir.isDirectory()) l.add(new Source("dolphin/Triforce/", dir)); return; }   // cannot be listed: the copy then says so
+        Arrays.sort(fs);
+        for (File f : fs) if (f.isFile() && !Files.isSymbolicLink(f.toPath()) && !f.getName().equalsIgnoreCase("segaboot.gcm")) l.add(new Source("dolphin/Triforce/" + f.getName(), f));
     }
 
     /** Bytes and files of the sources (symbolic links not followed); [0] bytes, [1] files, [2] folders that cannot be listed */
@@ -237,14 +252,14 @@ final class UpdateSaves {
     }
 
     /** Zips the sources into dir/name(version, stamp), then keeps the newest KEEP; cap: the most bytes zipped of one console's saves, and of its save states */
-    static Result run(List<Source> sources, File dir, String version, String stamp, long cap, Progress p) { return update(sources, dir, version, stamp, cap, 0, p); }
+    static Result run(List<Source> sources, File dir, String version, String stamp, long cap, Progress p) { return update(sources, dir, version, stamp, cap, 0, new ArrayList<>(), p); }
 
-    /** The same before an update that needs so many bytes more once the copy is made (the installer's own copy of it) */
-    static Result update(List<Source> sources, File dir, String version, String stamp, long cap, long update, Progress p) {
+    /** The same before an update that needs so many bytes more once the copy is made (the installer's own copy of it); away: {@link #only} */
+    static Result update(List<Source> sources, File dir, String version, String stamp, long cap, long update, List<String> away, Progress p) {
         cut(dir);   // before the room is measured: they take some of it
         File there = dir;
         while (there != null && !there.exists()) there = there.getParentFile();
-        return run(sources, dir, version, stamp, cap, room(there == null ? 0 : there.getUsableSpace(), update), p);
+        return run(sources, dir, version, stamp, cap, room(there == null ? 0 : there.getUsableSpace(), update), away, p);
     }
 
     /**
@@ -260,7 +275,9 @@ final class UpdateSaves {
     }
 
     /** room: the most bytes the whole .zip may take */
-    static Result run(List<Source> all, File dir, String version, String stamp, long cap, long room, Progress p) {
+    static Result run(List<Source> all, File dir, String version, String stamp, long cap, long room, Progress p) { return run(all, dir, version, stamp, cap, room, new ArrayList<>(), p); }
+
+    private static Result run(List<Source> all, File dir, String version, String stamp, long cap, long room, List<String> away, Progress p) {
         long[] sz = size(all);
         if (sz[1] == 0 && sz[2] == 0) return new Result(Outcome.EMPTY, null, 0, 0, null);
         List<Left> left = new ArrayList<>();
@@ -288,7 +305,7 @@ final class UpdateSaves {
             }
             if (out.exists() && !out.delete() || !part.renameTo(out)) throw new IOException("cannot name " + out);
             List<File> past = extra(dir, KEEP, ALL);
-            past.removeAll(only(dir, out, left));
+            past.removeAll(only(dir, out, left, away));
             for (File f : past) if (!f.delete()) f.deleteOnExit();
             Result r = new Result(Outcome.DONE, out, sz[0], (int) done[0], null);
             r.left.addAll(left);

@@ -24,6 +24,7 @@ Sources:
   nxstudio, nxandroid, nxfifa, nxdw8, suryaplay   forks of nxnative with a repository of their own (RobiiAragon/NX-Port-Studio, triasbrata/nxnative-android, Jeb0978/fifa22-nxnative and
              ZerrionGao/nxnative, MIT; xyraport/SuryaPlay, GPL-3.0-or-later), each for the games only it has.
   polar, switchu   hidayat077/Polar (its branch experimental/fixes) and aidencantcode/SwitchUNative, dm/games/<id>/, for a game only they have a profile of: the same files, with their tables. MIT.
+  ibuhs      ibuhs/FC24iOS, patches/: changes to NX 18 (kencalx/NX18, MIT), which the README offers under the same MIT terms; the profile is the new files one of them adds to dm/games/<id>/.
   zfconfigs  zFitness/nx2a-config-packages, configs/<id>/: included with the author's permission, for the games listed here alone (its games came by hand, not with `files`).
   cowkillers CowKillers/heaven-dust-nx2android, profile/<id>/: included with the author's permission, for the games listed here alone (its games came by hand, not with `files`).
   shellkit   a .pnk a player made from their own game with delusional-png/shellkit and gave us: no repository has it. <clone> is a local one with the unpacked file in kits/<id>/, and the
@@ -61,12 +62,13 @@ SOURCES = {'kits': ('davdxpx/peanuts-kits', 'GPL-3.0-only', 'kits', 'dev'), 'nxn
            'nxhost': ('NamelessSaint8/nxhost', 'MIT', 'games', 'main'),
            'nxandroid': ('triasbrata/nxnative-android', 'MIT', 'dm/games', 'main'), 'suryaplay': ('xyraport/SuryaPlay', 'GPL-3.0-or-later', 'dm/games', 'main'),
            'nxfifa': ('Jeb0978/fifa22-nxnative', 'MIT', 'fifa-build-profile', 'main'), 'nxdw8': ('ZerrionGao/nxnative', 'MIT', 'Games/dw8/profile', 'main'),
+           'ibuhs': ('ibuhs/FC24iOS', 'MIT', 'patches', 'main'),
            'zfconfigs': ('zFitness/nx2a-config-packages', "included with the author's permission", 'configs', 'main'),
            'cowkillers': ('CowKillers/heaven-dust-nx2android', "included with the author's permission", 'profile', 'main'),
            'eastward': ('Itsneslab/Eastward-Custom-Android', 'GPL-3.0-or-later', 'dm/games', 'main'),
            'shellkit': ('delusional-png/shellkit', 'GPL-3.0-only', 'kits', 'main')}
 APPS = ('nx2android', 'nx2arm', 'nxhost')   # Android apps of their own, with an android.tsv a game
-MAC = {'nxnative': 'a Mac', 'nxstudio': 'a Mac', 'nxdw8': 'a Mac', 'nxfifa': 'an iPhone'}   # where the runs are of a source that has none on Android
+MAC = {'ibuhs': 'a Mac and an iPhone', 'nxnative': 'a Mac', 'nxstudio': 'a Mac', 'nxdw8': 'a Mac', 'nxfifa': 'an iPhone'}   # where the runs are of a source that has none on Android
 TOO = 'on Android too: '   # how `ran` starts when another app ran the same build on Android from a profile of its own
 OWN = {'eastward': 'Eastward Custom', 'nxandroid': 'nxnative-android', 'suryaplay': 'SuryaPlay', 'kits': 'Peanuts Native', 'peanuts': 'Peanuts Native', 'peanuts-dm': 'Peanuts Native', 'polar': 'Polar', 'switchu': 'SwitchUNative', 'shellkit': 'Peanuts Native', 'zn51': 'Peanuts Native', 'peanuts-mit': 'Peanuts Native'}   # where its authors run a source's profiles on Android
 TABLES = {'shader_map.tsv', 'shader_map.tsv.conflicts.tsv', 'shader_facts.tsv', 'shader_facts_manual.tsv', 'shader_pairs.tsv', 'shader_pairs_optional.tsv', 'pso_pairs.tsv',
@@ -115,6 +117,7 @@ RENAMED = {'DM_VK_TU_NOLRZFC': 'DM_VK_TU_NO_LRZ_FC'}   # the same switch under t
 ASPECT = {'ratio_f32', 'width_movz', 'width_u32', 'area_width_u32', 'area_height_u32', 'nop', 'ratio_fmov', 'ratio_movz', 'ratio_movk'}   # the aspect_plan kinds the loader takes (dm/tools/tests/test_aspect_plan.py)
 OPTIONS_LEFT = {'DM_VK_TBUF_GW_SB': 'a graphics switch of its own pull request that is not here, so torches and lights may flicker'}
 UNTESTED = 'not yet tested in 3decker-NX (sin probar)'
+PLAYERS = 'Players report it working in this app; we have not run it on a phone of ours'   # the other honest line of a README: reports counted, no run of ours
 
 
 def origin(r):   # (repository, licence, folder of the profiles, branch or commit page, pull request or '')
@@ -129,7 +132,7 @@ def opengl(r): return 'OpenGL' in r['engine'] and 'NVN' not in r['engine']   # t
 def kind(r): return r['source'].partition('#')[0].partition('@')[0]
 
 
-def bare(r): return kind(r) in ('nxnative', 'nxandroid') or any(k == 'shader_map.tsv' for _, k, _ in changes(r['id'], 'left'))   # no shader tables come along
+def bare(r): return kind(r) in ('nxnative', 'nxandroid', 'ibuhs') or any(k == 'shader_map.tsv' for _, k, _ in changes(r['id'], 'left'))   # no shader tables come along
 
 
 def vulkan(r): return 'guest Vulkan' in r['engine']   # the game brings its own SPIR-V: no tables and no split
@@ -168,6 +171,17 @@ def blobs(clone, rev, root):   # {name below root: bytes}, in one read
     for _, name in entries:
         end = data.index(b'\n', at); size = int(data[at:end].split()[2])
         out[name[len(root) + 1:]] = data[end + 1:end + 1 + size]; at = end + size + 2
+    return out
+
+
+def added(clone, rev, root, i):   # {name below dm/games/<i>: bytes}: the files the patches of root add (kind ibuhs)
+    out = {}
+    for name, data in blobs(clone, rev, root).items():
+        for part in re.split(rb'^diff --git ', data, flags=re.M)[1:] if name.endswith('.patch') else []:
+            m = re.search(rb'^--- /dev/null\r?\n\+\+\+ b/dm/games/' + i.encode() + rb'/(\S+)\r?\n', part, re.M)
+            if not m: continue
+            text = b''.join(l[1:] for l in part[m.end():].splitlines(keepends=True) if l[:1] == b'+')
+            if not m[1].startswith(b'shader_map') and (m[1].endswith((b'game.tsv', b'README.md')) or not empty(text.decode('utf-8'))): out[m[1].decode()] = text   # NX 18 makes a header of each table it lacks
     return out
 
 
@@ -265,6 +279,7 @@ def note(r, text, commit):
     repo, licence, root, branch, pull = origin(r)
     v, shown = package(text)
     link = f"[{repo}'s open pull request #{pull}](https://github.com/{repo}/pull/{pull})" if pull else f"[{repo}](https://github.com/{repo}/tree/{branch}/{root}/{r['id']})"
+    if kind(r) == 'ibuhs': link = f"[{repo}'s patches](https://github.com/{repo}/tree/{commit}/{root})"
     if kind(r) == 'shellkit': link = f"a kit file made with [{repo}](https://github.com/{repo}) from a player's own game"
     if forked(r): link = f"[{forked(r)}'s fork of {repo}](https://github.com/{repo}/tree/{commit}/{root}/{r['id']})"
     if kind(r) in OWN and r['ran'].startswith('none: '):   # a kit its author built and never started: no runs to speak of
@@ -334,9 +349,10 @@ def files(clone, rev, r):
     import test_profile_sources as sources
     side, tree = SIDES[r['switch']]
     root = f"{origin(r)[2]}/{r['id']}"
-    have = blobs(clone, rev, root)
+    have = added(clone, rev, origin(r)[2], r['id']) if kind(r) == 'ibuhs' else blobs(clone, rev, root)
     if not have: raise SystemExit(f"{r['id']}: not in {rev}")
     if kind(r) in ('peanuts', 'peanuts-dm', 'polar', 'switchu', 'zn51', 'peanuts-mit'): paths = [root]
+    elif kind(r) == 'ibuhs': paths = [origin(r)[2]]
     else: paths = [f'{root}/profile', f'{root}/shaders'] if kind(r) in ('kits', 'shellkit') else [f'{root}/game.tsv']
     commit = git(clone, 'log', '-1', '--format=%h', '--abbrev=8', rev, '--', *paths).decode().strip()
     if kind(r) == 'shellkit': commit = have.pop('sha256').decode()[:8]
@@ -358,7 +374,7 @@ def files(clone, rev, r):
         elif base in FILES_LEFT: pass
         elif base in EMPTY_LEFT and empty(lf(data).decode('utf-8')): pass
         elif base not in LEFT: unknown.append(name)
-    if bare(r) and not opengl(r): new = {n: t for n, t in new.items() if n in ('game.tsv', 'README.md', 'pso_manifest.tsv', 'smoke.tsv', 'patches.tsv') or (kind(r) == 'nxnative' and 'shader_map.tsv' not in cut)}   # pairs and facts without their map
+    if bare(r) and not opengl(r): new = {n: t for n, t in new.items() if n in ('game.tsv', 'README.md', 'pso_manifest.tsv', 'smoke.tsv', 'patches.tsv') or (kind(r) in ('nxnative', 'ibuhs') and 'shader_map.tsv' not in cut)}   # pairs and facts without their map
     if unknown: raise SystemExit(f"{r['id']}: files this tool does not know: {' '.join(unknown)}")
     if 'README.md' not in new: new['README.md'] = f"# {value(new['game.tsv'], 'name')} (`{r['id']}`)\n\nThe profile came with no notes of its own.\n"
     if value(new['game.tsv'], 'guest_vulkan'):   # the game brings its own SPIR-V: the kit's shader tables are headers alone, and Prepare splits nothing
@@ -475,7 +491,8 @@ def problems():
     for i, r in rows().items():
         d = folder(r)
         if not (d / 'game.tsv').is_file(): out.append(f'{i}: no profile'); continue
-        if UNTESTED not in (d / 'README.md').read_text(encoding='utf-8') and not r['tested']: out.append(f'{i}: README.md does not say it is not tested (a phone run goes in the tested column)')
+        said = (d / 'README.md').read_text(encoding='utf-8')
+        if UNTESTED not in said and PLAYERS not in said and not r['tested']: out.append(f'{i}: README.md does not say it is not tested (a phone run goes in the tested column)')
         for p in ['README.md', 'NOTICE'] + (['peanuts/release-titles.txt', 'android/app/gradle.properties', 'dm/games/README.md'] if r['switch'] == '1' else ['s2/android/app/gradle.properties', 's2/dm/games/README.md']):
             if i not in text[p]: out.append(f'{i}: not in {p}')
     return out

@@ -48,8 +48,10 @@ namespace Core::Mods {
 /// mod_redraw.cpp). Portrait: the pane is taller than wide. Narrow: the pane's aspect is already
 /// narrower than the DEFAULT canvas's own -- a superset of Portrait that also catches a
 /// moderately narrow but still landscape pane (a Simulated side-by-side companion column that
-/// stays wider than tall).
-enum class CanvasAltWhen : u8 { Portrait, Narrow };
+/// stays wider than tall). Wide (runtime 26, manifest "canvas_wide"): the pane is wider than the
+/// default canvas and its aspect is past the geometric mean of the two canvas aspects; a pane
+/// taller than wide never picks it.
+enum class CanvasAltWhen : u8 { Portrait, Narrow, Wide };
 
 struct Manifest {
     u32 format{1};
@@ -71,7 +73,8 @@ struct Manifest {
     /// Runtime 25 "canvas_alt": an optional second canvas size the runtime switches to when it
     /// fits the pane better than `canvas_w`/`canvas_h` (SelectCanvasAspect + ModRuntime::
     /// SelectCanvas, mod_redraw.cpp). 0/0 (the default) = no alternate declared: canvas
-    /// selection is exactly as before (Fit letterbox only), byte-identical.
+    /// selection is exactly as before (Fit letterbox only), byte-identical. Runtime 26
+    /// "canvas_wide" fills the same slot with `canvas_alt_when` = Wide (one alternate only).
     u32 canvas_alt_w{0};
     u32 canvas_alt_h{0};
     CanvasAltWhen canvas_alt_when{CanvasAltWhen::Portrait};
@@ -123,6 +126,23 @@ struct Manifest {
     /// Derived values, evaluated every tick after sampling. Manifest and data file both declare
     /// them; a data-file entry replaces a manifest entry of the same name.
     std::vector<DerivedPoint> derived;
+    /// Runtime 27: the names of the ease / pulse entries of `derived`, sorted, rebuilt by
+    /// IndexMotionDerived after every "derived" parse. A Bar asks IsMotionBind per draw instead of
+    /// scanning `derived`.
+    std::vector<std::string> motion_derived;
+    void IndexMotionDerived() {
+        motion_derived.clear();
+        for (const auto& d : derived) {
+            if (d.IsMotion()) {
+                motion_derived.push_back(d.name);
+            }
+        }
+        std::ranges::sort(motion_derived);
+        motion_derived.erase(std::ranges::unique(motion_derived).begin(), motion_derived.end());
+    }
+    [[nodiscard]] bool IsMotionBind(const std::string& bind) const {
+        return !motion_derived.empty() && std::ranges::binary_search(motion_derived, bind);
+    }
     /// Manifest top level "page_binds": edge-triggered automatic page switches driven by live
     /// state (DrivePageBinds, mod_pages.cpp).
     std::vector<PageBind> page_binds;

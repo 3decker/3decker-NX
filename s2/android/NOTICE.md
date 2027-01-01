@@ -156,6 +156,10 @@ The sites (the camera aspect stores, DrawInfo's projection getter calls and the 
 `mkw_map` and `mkw_hud` keep their MIT headers. The layout and names of the game's nn::ui2d panes come from adriadam10's [mkw-recomp](https://github.com/adriadam10/mkw-recomp) (MIT). Changed here: every pane but the one being drawn is read through a guarded read, the offsets of a
 picture file are checked, and the page has no buttons for the game's settings. It uses the first of the five gates above and adds none. It reads and never writes the game's memory, and every picture it shows is read from the player's own game file.
 
+**Ocarina of Time's map for a second screen (`dm/host/android/oot_map.h`, `oot_map.c`, `byml_read.h`, `dm/host/fs_zdict.h`; `OcarinaMap.java`, `OcarinaMapView.java`; the tests `t_android_ootmap.c`, `OcarinaMapJvmTest.java`) is after [Alpine](https://github.com/AlpineBuilds/alpine-releases) 2.0.1021, GPL-3.0-or-later.**
+Where the game keeps the area, the player's place and direction and what they have comes from its `oot_companion.c` and `oot_flags.h` (MIT headers), the BYML reader, the map's measures, the dictionaries of the game's zstd files and the names of the dungeons' pictures from its other files. The page itself is this project's.
+Changed here: memory is read through a guarded read alone, the heads of the files are checked with 64-bit offsets, an area is told by its own name, and the player's place is the one the game keeps, not the camera's. Its guide, its pictures and its lists of places are not used: places, measures and pictures are read from the player's own game file, and the game's memory is never written.
+
 **The optional Ocarina of Time camera and 2D layer aspect (`dm/host/android/oot_wide.c`, with the eight gates in `dm/games/0400486024DEC000/patches.py`) is GPL-3.0-or-later.**
 The camera, HUD, movie and save picture sites (the UI, movie and matrix sites are Ivan0xFF's, the save picture and the narrow-screen HUD Hookshot's own) and the idea of replacing the 16:9 ratio where the projection is read come from Jbuck7's GameBanana mod 737495 (Ocarina of Time 1.1.1 ultrawide), carried to the
 NX2navi patch list `patches-v111.txt` by Ivan0xFF (MIT) and to [`nx2/oot_wide.py`](https://github.com/NotRexed/Hookshot) of Hookshot by NotRexed (GPL-3.0). The Android file re-expresses
@@ -286,7 +290,7 @@ The launcher uses Android vector versions of the add, back, build, chevron, disp
 
 | Part and source | Version or revision | Terms | Text |
 |---|---|---|---|
-| [DSMod](https://github.com/igawa6/eden-duo/tree/v1.4.0) in `libaw_companion.so`, including the lifted headers and local [host interface](../dm/third_party/eden-duo-mods/PORT.md) | 1.4.0, runtime 25 | GPL-3.0-or-later, MIT host portions | `LICENSE`, `LICENSE-MIT` |
+| [DSMod](https://github.com/igawa6/eden-duo/tree/v1.4.2) in `libaw_companion.so`, including the lifted headers and local [host interface](../dm/third_party/eden-duo-mods/PORT.md) | 1.4.2, runtime 27 | GPL-3.0-or-later, MIT host portions | `LICENSE`, `LICENSE-MIT` |
 | [JSON for Modern C++](https://github.com/nlohmann/json/tree/v3.12.0) | 3.12.0 | MIT with Apache-2.0 portions | `dm/third_party/nlohmann/LICENSE` and `dm/third_party/nlohmann/LICENSE.Apache-2.0` |
 | [unordered_dense](https://github.com/martinus/unordered_dense/tree/v4.8.1) | 4.8.1 | MIT | `dm/third_party/ankerl/LICENSE` |
 | [stb_image, stb_image_resize and stb_image_write](https://github.com/nothings/stb) | 2.28, 0.97 and 1.16 | MIT option | `dm/third_party/stb_vorbis/LICENSE` (identical to stb/LICENSE) |

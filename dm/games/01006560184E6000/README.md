@@ -119,3 +119,8 @@ Changing the cap in the middle of a fight took effect at once both ways. The sou
 - **Proved:** the object was free when the list reached it, the lock has no barrier, it is the only one so, and all five logs are above 1,000. **Not proved:** that the two entries come from this lock; nobody has watched two threads get one buffer. If a log of a version with this change shows the same `lr`, there is another path.
 - **To check on a phone:** Versus fights one after another, a new stage each time, with the cap at 30 and at 60. Reports of the next version with `lr=main+0x105903c` decide it.
 - On the Switch the same order is allowed by the rules; why it does not show there is not known (`peanuts-docs/reference/threads.md`).
+
+## Mali phones of 8 GB: memory
+
+- **Closed by Android for memory (#4698 and #6602, Mali-G615, `lmkd`) with 2,025 and 2,125 MiB of images;** Adreno phones have 558 to 916 MiB (#6322, #6445, #7012, #7200, #7540). The Mali engine unpacks BC textures. Part of it stays: the 1024x1024 arrays of 23 normal maps (format 0x49, 76.7 MiB each) are not packed. Android phones with more memory, or with an Adreno GPU, are as before.
+  - Since 2.1.8 the app keeps its colour textures as ASTC on Mali phones of 8 GB or less (`MemLevel.maliTextures`, `DM_VK_MALI_TEX_OUTPUT=1`; why it needs 2.1.8's engine: [Demon Slayer](../0100309016E7A000/README.md)). Nothing has to be prepared again. Normal maps and HDR textures stay unpacked, so the saving is not known. **Not run on a phone:** check the `memory:` line ("N textures as ASTC: X MiB instead of Y"), the picture, and how long a load takes. `DM_VK_MALI_TEX_OUTPUT=0` in Extra environment turns it off.

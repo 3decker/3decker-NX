@@ -29,6 +29,14 @@ static inline int64_t vka_tick_next(const vka_tick *t, uint64_t *last, int steps
     *last = w > c ? w : c; return w > c ? vka_tick_time(t, w) : now;
 }
 
+// The vsync a frame of k >= 2 vsyncs is asked to be shown on (a 60 Hz mode): k after the one before (*last), never sooner than lead vsyncs past the next one, so a frame handed
+// over just before the screen's deadline does not miss it, and never more than k past that, so a burst does not leave every later frame waiting
+static inline int64_t vka_tick_show(const vka_tick *t, uint64_t *last, int k, int lead, int64_t now) {
+    uint64_t soon = vka_tick_count(t, now) + 1 + (uint64_t)lead, w = *last + (uint64_t)k;
+    if (w < soon) w = soon; else if (w > soon + (uint64_t)k) w = soon + (uint64_t)k;
+    *last = w; return vka_tick_time(t, w);
+}
+
 // Frames too many in line for the screen. ms: how long a finished frame waited for the compositor. When every one of 300 frames waited more than a whole vsync (and 3 ms to spare),
 // one frame can go without the screen ever running dry: 1 = the game may sit out one vsync. A stutter that used the line up within those frames keeps it
 #define VKT_LINE 300

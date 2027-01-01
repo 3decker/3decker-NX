@@ -360,7 +360,8 @@ final class CompanionPage {
             setZOrderMediaOverlay(true);   // above the game's surface where a player's arrangement lets the two meet
         }
 
-        void bitmap(Bitmap b) { bitmap = b; paint(); }
+        /** A page of another size (a wide page when a fold opens). Not drawn yet: it is empty, and the frame that fills it follows in the same poll */
+        void bitmap(Bitmap b) { bitmap = b; }
 
         void paint() {
             if (!ready || bitmap == null) return;

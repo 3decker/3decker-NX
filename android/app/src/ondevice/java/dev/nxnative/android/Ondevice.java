@@ -122,6 +122,14 @@ public final class Ondevice {
         return false;
     }
 
+    /** 3DECKER-NX: the job the packer runs now with no build of the queue over it (a shader update in the background), for Home's strip: {title ID, name, percent, seconds left
+     *  or -1}, as its notification says them; null when none runs */
+    static Object[] packing() {
+        Panel p = panel;
+        Job j = p == null || !p.jobAlive ? null : p.job;
+        return j == null || !"running".equals(j.state()) ? null : new Object[] {j.titleId(), j.name(), (int) Math.round(j.overall() * 100), j.shadersEta()};
+    }
+
     /** Whether a job (any game's) runs now, so a background shader update of another card waits for it (autoUpdate starts none while one is alive) */
     static boolean busy(MainActivity a) { return panel != null && panel.a == a && panel.alive(); }
 
@@ -353,6 +361,7 @@ public final class Ondevice {
             if (j != null) job = j;
             jobAlive = d.getBoolean("alive");
             show();
+            PrepareStrip.changed();   // 3DECKER-NX: Home's strip
             return true;
         }
 
@@ -843,7 +852,7 @@ public final class Ondevice {
             m.append("\n\nKept: your dump (" + j.dump() + ") and your saves").append(save != null ? " (" + save + ")" : "")
                     .append(pk == null ? ", and the pack (" + j.pack() + ")" : "").append(". Saves are never deleted here.");
             m.append(pk != null ? "\n\nThe game will not start until it is prepared again (about 30-45 minutes)." : "\n\nA new Prepare starts from the beginning.");
-            Ui.confirmDanger(a, pk != null ? "Delete the prepared pack?" : "Delete working files?", m, "Delete", () -> {
+            Ui.confirmDanger(a, pk != null ? "Delete the prepared pack?" : "Delete working files?", dev.peanuts.ui.Lang.any(a, m.toString()), "Delete", () -> {
                 android.app.AlertDialog wait = new dev.peanuts.ui.Sheet(a).setMessage("Deleting…").setCancelable(false).show();
                 new Thread(() -> {
                     for (File g : gone) Job.deleteTree(g);

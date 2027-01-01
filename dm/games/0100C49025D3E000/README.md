@@ -24,10 +24,19 @@ Plays on Android and on the Mac at 60 fps (the game's own 30 on the Switch).
 | Version | Module | Build ID |
 |---|---|---|
 | 1.8d.310c (v393216, no `build` row) | `main` | `a48c0de3bc353efa0e4d359bde05ef24` |
+| 1.8c.cab1 (v262144, from [ibuhs/FC27iOS](https://github.com/ibuhs/FC27iOS), MIT; not run here) | `main` | `fb81983aa1cc3a2e97402497e2ca6528` |
 | 1.8d.6523 (v458752) | `main` | `570dc9f1750fa7ea9df20b95b482d039` |
 | 1.8d.f570 (v524288) | `main` | `464512b32a94dd3b6517a5b5d711d0d0` |
 | 1.8f.2caf (v655360, the package) | `main` | `731ae9feaa0c8856657f5123951cf2d2` |
 | every build above | `sdk` | `fed212d6e0963706f9f4b16ea5d65879` |
+
+## 1.8c.cab1 (3decker-NX)
+
+Added in 2.1.8 from [ibuhs/FC27iOS](https://github.com/ibuhs/FC27iOS) (6b72652b, MIT): its build ID and its frame regulator at `[main+0xda19e38]`, set by `main+0x5d4a7b0`. Its author played a Classic Match to the 35th minute at 60 fps on a Mac, with the match clock at the right speed. On the phone its shader tables are made from the player's own game ([`shader_versions`](../README.md)). Players of the other versions keep what they prepared. **Not run on a phone.**
+
+## The second blend colour (3decker-NX)
+
+Some pixel shaders blend with their colour output 1. [`dual_want.tsv`](dual_want.tsv) names ten, and only those get the module for it when the game is prepared; the others blend with zero, and what they draw is missing or dark. ibuhs noted more in a match of 1.8c, eight of which are not in our list: `1156eacb8bf7c705`, `49246b24de92903d`, `7fea71b3931b3a64`, `8a9ab2edee28268f`, `bc43435e0749a32f`, `c169f336a55e1532`, `f6f6e6e385786cb7` and `fd130033fe7e7065`. A longer list would have everyone make the shaders again, so `DM_VK_DUAL_MAKE` (`option` and `recommend` in `game.tsv`, on by default, live) makes their module while the game runs, as in EA SPORTS FC 25. Never on Qualcomm's driver before 512.800. **Not run on a phone:** the log says `its second blend source made from the module it has` once for each shader, and no longer `a SRC1 blend factor with no dual-source module`.
 
 ## What it needs
 

@@ -18,6 +18,7 @@
 #include "nx_image.h"
 #include "save_sync.h"
 #include "fs_missing.h"   // 3DECKER-NX
+#include "fs_zdict.h"     // 3DECKER-NX
 
 // Every take-over in this file runs on the big host stack (hle_bigstack.c): path buffers are sized by PATH_MAX and one file open takes 6-7 KB of stack, while a game's save thread can have as little as 8 KB (Super Mario 3D World + Bowser's Fury)
 #undef HLE_FORCE
@@ -1701,6 +1702,12 @@ out:
     free(z); free(a); free(o); g_labels_busy = 0;
     return fd;
 }
+typedef struct ZSTD_DCtx_s ZSTD_DCtx;
+unsigned ZSTD_getDictID_fromFrame(const void *src, size_t n);
+ZSTD_DCtx *ZSTD_createDCtx(void);
+size_t ZSTD_freeDCtx(ZSTD_DCtx *x);
+size_t ZSTD_decompress_usingDict(ZSTD_DCtx *x, void *dst, size_t dn, const void *src, size_t n, const void *dict, size_t kn);
+static size_t own_unpack_dict(const char *path, unsigned id, uint8_t *d, size_t dn, const uint8_t *z, size_t zn);
 // hle.h: a file of the game for the host's own use, through the same opens and reads as the game's (folder, image, .nup, a mod's file over it)
 uint8_t *dm_fs_read_game(const char *path, size_t *n) {
     enum { MOST = 64 << 20 };
@@ -1716,15 +1723,36 @@ uint8_t *dm_fs_read_game(const char *path, size_t *n) {
     if (memcmp(z, frame, 4)) { *n = (size_t)zn; return z; }
     unsigned long long dn = ZSTD_getFrameContentSize(z, (size_t)zn);   // (its two error values are above MOST)
     if (dn && dn <= MOST && (d = malloc((size_t)dn))) {
-        size_t r = ZSTD_decompress(d, (size_t)dn, z, (size_t)zn);
+        const unsigned id = ZSTD_getDictID_fromFrame(z, (size_t)zn);   // 3DECKER-NX: 0: packed without a dictionary
+        size_t r = id ? own_unpack_dict(path, id, d, (size_t)dn, z, (size_t)zn) : ZSTD_decompress(d, (size_t)dn, z, (size_t)zn);
         if (ZSTD_isError(r) || r != dn) { free(d); d = NULL; } else *n = r;
     }
     free(z); return d;
+}
+// 3DECKER-NX: a file packed with one of the game's dictionaries, which are in an archive of the same mount (fs_zdict.h; packed without one itself). 0 when its dictionary is not there
+static size_t own_unpack_dict(const char *path, unsigned id, uint8_t *d, size_t dn, const uint8_t *z, size_t zn) {
+    static const char pack[] = "Pack/ZsDic.pack.zs"; char p[64]; const char *c = strchr(path, ':'); size_t n = 0, k = 0, r = 0;
+    if (!c || (size_t)(c - path) + 2 + sizeof pack > sizeof p || strstr(path, pack)) return 0;
+    snprintf(p, sizeof p, "%.*s:/%s", (int)(c - path), path, pack);
+    uint8_t *a = dm_fs_read_game(p, &n); const uint8_t *dict = a ? fs_zdict(a, n, id, &k) : NULL; ZSTD_DCtx *x = dict ? ZSTD_createDCtx() : NULL;
+    if (x) { r = ZSTD_decompress_usingDict(x, d, dn, z, zn, dict, k); ZSTD_freeDCtx(x); }
+    free(a); return r;
 }
 #else
 static int labels_open(const char *path, int mode) { (void)path; (void)mode; return -1; }
 uint8_t *dm_fs_read_game(const char *path, size_t *n) { (void)path; *n = 0; return NULL; }   // (no zstd in this host)
 #endif
+// 3DECKER-NX, hle.h: the same by the file's path alone, for a reader that has not seen the game open anything: in the mount the game gave its own files
+uint8_t *dm_fs_read_own(const char *rel, size_t *n) {
+    char p[400] = ""; *n = 0;
+    pthread_mutex_lock(&g_lock);
+    for (int pass = 0; pass < 2 && !p[0]; pass++) for (int i = 0; i < g_nmnt && !p[0]; i++) {
+        const mount_t *m = &g_mnt[i]; if (m->released || m->save || m->aoc || !m->ro) continue;
+        if (pass || mnt_named(m, "content") || mnt_named(m, "rom")) snprintf(p, sizeof p, "%s:/%s", m->name, rel);   // (the names games use; else the first there is)
+    }
+    pthread_mutex_unlock(&g_lock);
+    return p[0] && strlen(p) < sizeof p - 1 ? dm_fs_read_game(p, n) : NULL;
+}
 
 // ---------- Path operations ----------
 HLE_FORCE("_ZN2nn2fs10CreateFileEPKcl", "fsp-srv → open(O_CREAT|O_EXCL)+ftruncate", Result, h_fs_CreateFile, const char *path, int64_t sz) { dm_thread_service_request();

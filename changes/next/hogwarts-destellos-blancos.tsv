@@ -1,0 +1,9 @@
+games	0100F7E00C70E000
+area	juego
+kind	gráficos
+status	en prueba
+tier	todas
+es	Hogwarts Legacy: se corrigen dos causas de los destellos blancos en toda la imagen. Viene activado y se puede apagar en las opciones del juego. Lo que ya preparaste sigue igual. No lo hemos probado en un teléfono.
+pt	Hogwarts Legacy: corrige duas causas dos clarões brancos na imagem inteira. Já vem ligado e pode ser desligado nas opções do jogo. O que você já preparou continua igual. Ainda não testamos em um celular.
+en	Hogwarts Legacy: two causes of white flashes over the whole picture are corrected. It comes turned on and can be turned off in the game's options. What you already prepared stays as it is. Not tested on a phone.
+source	dm/games/0100F7E00C70E000/game.tsv; after ibuhs (MIT)

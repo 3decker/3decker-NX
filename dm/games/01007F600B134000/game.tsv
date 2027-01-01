@@ -12,7 +12,10 @@ app_category	public.app-category.games
 
 # ---- Versions ----
 build	v0	1.0.0	main=10ac5e3aefdf16d10130195845171cee	subsdk1=11975fb8bdba5b7bf8128785e47dc9d5	subsdk2=41097c438a36afd2e879fa6f5e0f0850	sdk=26ffb122262ca25e4c016c0af2f92a29
-package	v0
+# 3DECKER-NX: 1.0.3 from ibuhs/AssassinsCreed3RemasterediOS (MIT), played on an iPhone; not run here. Only main differs, and the profile has no place in the game's code.
+# shader_versions leaves it out: its shader tables are made from the dump (dm/games/README.md)
+build	v196608	1.0.3	main=43ddf3aed0e7e500f8e1762b6846b1b7	subsdk1=11975fb8bdba5b7bf8128785e47dc9d5	subsdk2=41097c438a36afd2e879fa6f5e0f0850	sdk=26ffb122262ca25e4c016c0af2f92a29
+package	v196608
 shader_versions	v0
 
 # ---- Files ----

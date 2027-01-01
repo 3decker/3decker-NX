@@ -5812,6 +5812,8 @@ Pause first to forget or delete.	Jeda dulu untuk melupakan atau menghapus.
 Pick another pack folder	Pilih folder paket lain
 Prepare {}?	Siapkan {}?
 Preparing {}	Menyiapkan {}
+Preparing {} stopped	Persiapan {} berhenti
+Tap to see why	Ketuk untuk melihat alasannya
 Resume the build?	Lanjutkan persiapan?
 The app could not save this build's progress: {}	Aplikasi tidak bisa menyimpan progres persiapan ini: {}
 The app could not use this build: {}\n\nBuild: {}	Aplikasi tidak bisa memakai hasil persiapan ini: {}\n\nHasil persiapan: {}
@@ -6038,6 +6040,7 @@ The stutter_ lines say how the game stuttered after its first minute: how many l
 The missing_files line has the names of the game's own files that it asked for and did not find, 5 at most.	Baris missing_files berisi nama file milik game itu sendiri yang diminta tetapi tidak ditemukan, paling banyak 5.
 No other file names are in it, and no folders of your phone or accounts.	Tidak ada nama file lain di dalamnya, juga tidak ada folder ponselmu atau akun.
 These lines come from the game's log, and do not go if you leave the log out: last_files, the game's own files it read just before it closed; not_drawn, what was left out of the picture; missing_shaders, the graphics (shaders) the game did not find; graphics_memory, how much graphics memory was used, free and allowed.	Baris-baris ini berasal dari log game dan tidak dikirim jika log tidak dilampirkan: last_files, file milik game itu sendiri yang dibaca tepat sebelum tertutup; not_drawn, bagian gambar yang tidak tampil; missing_shaders, grafis (shader) yang tidak ditemukan game; graphics_memory, memori grafis yang terpakai, tersisa, dan diizinkan.
+The app_stopped line says why the app itself, not a game, stopped the last time, in the last 7 days: the kind of reason Android gives and, if it was not responding, where it was in the app's own code. It does not go if you leave the log out.	Baris app_stopped menjelaskan mengapa aplikasi ini sendiri, bukan game, terakhir kali berhenti dalam 7 hari terakhir: jenis alasan yang diberikan Android dan, jika tidak merespons, di bagian mana dari kode aplikasi ini. Baris ini tidak dikirim jika log tidak dilampirkan.
 # The save folder of a game of a collection (Folders.question, SavePick)
 You picked a save folder for {}, but the app kept playing the save in another folder. That is corrected now, so choose which save plays.	Kamu memilih folder simpanan untuk {}, tapi aplikasi tetap memainkan simpanan di folder lain. Itu sekarang diperbaiki, jadi pilih simpanan mana yang dimainkan.
 The folder you picked for {} holds a save, and so does the one the game plays now. Choose which save plays.	Folder pilihanmu untuk {} berisi simpanan, begitu juga folder yang dimainkan game sekarang. Pilih simpanan mana yang dimainkan.
@@ -6844,6 +6847,8 @@ More free memory (test)	Lebih banyak memori bebas (uji coba)
 Only with "Fit in 32-bit memory" on, and only on phones short of 32-bit memory: moves part of the graphics memory out of the game's own, so the game has more left. Try it if sound is missing. Untested. Restart the game to apply.	Hanya jika «Muat dalam memori 32-bit» aktif, dan hanya di HP yang kekurangan memori 32-bit: memindahkan sebagian memori grafis keluar dari memori game, agar game punya lebih banyak sisa. Coba jika suara hilang. Belum diuji. Mulai ulang game untuk menerapkan.
 Blending fix	Perbaikan pencampuran warna
 Gives the game the second colour it blends some parts of the picture with. Untested. Turn it off if the picture looks worse or the game stops.	Memberi game warna kedua untuk mencampur beberapa bagian gambar. Belum diuji. Matikan jika gambar lebih buruk atau game berhenti.
+Sign-in on the title screen	Pilih pemain di layar judul
+Lets the game choose the player on its title screen, as on the console. Turn it off only if the game does not get past that screen. Untested. Restart the game to apply.	Membiarkan game memilih pemain di layar judulnya, seperti di konsol. Matikan hanya jika game tidak melewati layar itu. Belum diuji. Mulai ulang game untuk menerapkan.
 Prepare shaders from gameplay	Siapkan shader dari permainan
 Prepare programs learned from draws instead of all shader pairs. This avoids running out of memory at startup. New effects may pause the first time they appear. Restart the game to apply.	Hanya menyiapkan shader yang sudah dipakai saat bermain, bukan semua kombinasi. Dengan begitu memori tidak habis saat memulai. Efek baru bisa menyebabkan jeda saat pertama kali muncul. Mulai ulang game untuk menerapkan.
 Faster loading screens	Layar pemuatan lebih cepat
@@ -7207,6 +7212,12 @@ Text in the menus	Teks di menu
 Draws the game's letters, which the processor writes into memory the app took for the GPU's. Without it, menus and numbers have no text. Restart the game to apply.	Menggambar huruf game, yang ditulis prosesor ke memori yang dikira aplikasi milik chip grafis. Tanpa ini, menu dan angka tidak punya teks. Mulai ulang game untuk menerapkan.
 Fix for the frozen picture	Perbaikan gambar yang membeku
 For a picture that stops for good while the sound goes on: when two parts of the game wait for each other, one is let through. Untested. Restart the game to apply.	Untuk gambar yang berhenti total sementara suara tetap berjalan: saat dua bagian game saling menunggu, salah satunya dibiarkan lewat. Belum diuji. Mulai ulang game untuk menerapkan.
+White flashes fix	Perbaikan kilatan putih
+For the whole picture flashing white, for a moment or for seconds: clears the game's particle memory before its first use. Untested. Restart the game to apply.	Untuk seluruh gambar yang berkilat putih, sesaat atau beberapa detik: mengosongkan memori partikel game sebelum pertama kali dipakai. Belum diuji. Mulai ulang game untuk menerapkan.
+White flashes fix (old picture data)	Perbaikan kilatan putih (sisa gambar)
+Clears invalid values that new pictures inherit from memory used before. Goes with the fix above. Untested. Restart the game to apply.	Menghapus nilai tidak valid yang diwarisi gambar baru dari memori yang pernah dipakai. Melengkapi perbaikan di atas. Belum diuji. Mulai ulang game untuk menerapkan.
+Fix for crashes and endless loading	Perbaikan game tertutup dan pemuatan tanpa akhir
+For a game that closes while you play, or a loading screen that never ends: corrects how the parts of the game's engine wait for each other. Untested. Restart the game to apply.	Untuk game yang tertutup saat dimainkan, atau layar pemuatan yang tidak pernah selesai: memperbaiki cara bagian-bagian mesin game saling menunggu. Belum diuji. Mulai ulang game untuk menerapkan.
 Fix for random crashes	Perbaikan game yang tertutup acak
 Keeps the memory the game has just let go for a little longer, for a game that closes at random. Does nothing while Save states is on. Untested. Restart the game to apply.	Menyimpan sedikit lebih lama memori yang baru saja dilepas game, untuk game yang tertutup secara acak. Tidak berpengaruh saat Save state menyala. Belum diuji. Mulai ulang game untuk menerapkan.
 Scene fix	Perbaikan adegan
@@ -7282,7 +7293,7 @@ Remove {} data?	Hapus data {}?
 {} is damaged: several of the game's files are only zeros, because the copy was cut. The game may open and close later. Copy it again from the original.	{} rusak: beberapa file game hanya berisi nol, karena salinannya terpotong. Game mungkin terbuka lalu tertutup. Salin lagi dari aslinya.
 Choose a cover	Pilih sampul
 Use the usual cover	Pakai sampul biasa
-A Switch 2 game: these folders are for Switch 1 games. Open the Switch 2 section, tap + and choose this file there.	Game Switch 2: folder ini untuk game Switch 1. Buka bagian Switch 2, ketuk + lalu pilih file ini di sana.
+A Switch 2 game that was not added by itself: it has to be imported first, you removed it from the list, or this app has no profile for it. Open the Switch 2 section, tap + and choose this file there.	Game Switch 2 yang tidak ditambahkan otomatis: harus diimpor dulu, kamu menghapusnya dari daftar, atau aplikasi ini tidak punya profil untuknya. Buka bagian Switch 2, ketuk + lalu pilih file ini di sana.
 One of its game files could not be read while its shaders were collected, so something may be missing from the picture. You can play it. If you notice it, please send a report.	Satu file game tidak bisa dibaca saat shadernya dikumpulkan, jadi mungkin ada yang hilang dari gambar. Game tetap bisa dimainkan. Kalau Anda melihatnya, kirim laporan.
 {} of its game files could not be read while its shaders were collected, so something may be missing from the picture. You can play it. If you notice it, please send a report.	{} file game tidak bisa dibaca saat shadernya dikumpulkan, jadi mungkin ada yang hilang dari gambar. Game tetap bisa dimainkan. Kalau Anda melihatnya, kirim laporan.
 No log is sent with it.	Tidak ada log yang dikirim bersamanya.
@@ -8011,3 +8022,343 @@ Installed, {}	Terpasang, {}
 You ticked {}	Anda mencentang {}
 Nothing changed. Connect to download {}.	Tidak ada yang berubah. Sambungkan internet untuk mengunduh {}.
 You free up {}. Your saves and your games stay.	Anda mengosongkan {}. Simpanan dan game Anda tetap ada.
+Map	Peta
+Map on the lower screen	Peta di layar bawah
+Where you are and what is left to find in each area	Posisimu dan apa yang masih bisa ditemukan di tiap area
+Map: where you are and what is left to find here	Peta: posisimu dan apa yang masih bisa ditemukan di sini
+This map is for another game version	Peta ini untuk versi game lain
+It works with version 1.1.1. Your game is not changed.	Berfungsi dengan versi 1.1.1. Game-mu tidak diubah.
+The map shows up here once you load your save	Peta muncul di sini setelah kamu memuat save
+No map for this place	Tidak ada peta untuk tempat ini
+Opening the map	Membuka peta
+Show places	Tampilkan tempat
+In this area	Di area ini
+Nothing left to find here	Tidak ada lagi yang tersisa di sini
+Gold Skulltulas	Gold Skulltula
+Pieces of Heart	Potongan Hati
+Great Fairies	Peri Agung
+Chests	Peti
+Can damage the save	Bisa merusak simpanan
+This cheat can damage your save	Cheat ini bisa merusak simpananmu
+It can leave an item in your bag in a way the game does not accept. Then the game closes each time it loads that save.	Cheat ini bisa membuat sebuah item di tas tersimpan dengan cara yang tidak diterima game. Lalu game tertutup setiap kali memuat simpanan itu.
+The person who made this cheat warns that it can damage the save.	Pembuat cheat ini memperingatkan bahwa cheat ini bisa merusak simpanan.
+Turning it off later does not repair the save.	Mematikannya nanti tidak memperbaiki simpanan.
+Back up your saves first. The cheat stays off until you turn it on.	Cadangkan simpananmu dulu. Cheat tetap mati sampai kamu menyalakannya.
+Saves cannot be backed up while the game runs: stop the game and use Back up saves on its Saves tab first.	Simpanan tidak bisa dicadangkan saat game berjalan: hentikan game dulu, lalu pakai Cadangkan simpanan di tab Simpanan.
+Items you already have are usually fine. One you do not have yet, as when you visit a shop or get a Mega Stone, can end up in your bag in a way the game does not accept. Then the game closes each time it loads that save.	Item yang sudah kamu punya biasanya aman. Item yang belum kamu punya, misalnya saat masuk toko atau mendapat Mega Stone, bisa masuk ke tas dengan cara yang tidak diterima game. Lalu game tertutup setiap kali memuat simpanan itu.
+No backup was made. Use Back up saves on the game's Saves tab.	Tidak ada cadangan yang dibuat. Pakai Cadangkan simpanan di tab Simpanan game ini.
+No room on the phone for:\n{}\n\nThe other saves are in {}	Tidak ada ruang di ponsel untuk:\n{}\n\nSimpanan lainnya ada di {}
+{} (automatic, before a restore)	{} (otomatis, sebelum pemulihan)
+{} (automatic, before the first start of a new build)	{} (otomatis, sebelum persiapan baru pertama kali dijalankan)
+{} files, {}	{} file, {}
+{} files, {} (with the device save)	{} file, {} (dengan simpanan perangkat)
+{} file, {}	{} file, {}
+{} file, {}, last saved {}	{} file, {}, terakhir disimpan {}
+{} files, {}, last saved {}	{} file, {}, terakhir disimpan {}
+from {}	dari {}
+{}'s save	Simpanan {}
+User {}…	Pengguna {}…
+{} (before a restore)	{} (sebelum pemulihan)
+{} (newest)	{} (terbaru)
+{} (before a restore) (newest)	{} (sebelum pemulihan) (terbaru)
+{}'s current save	Simpanan {} saat ini
+Removed user {}	Pengguna yang dihapus {}
+{}: a backup or restore of it is working	{}: pencadangan atau pemulihannya sedang berjalan
+{}: it is running	{}: sedang berjalan
+{}: only the emulator's device save, or an empty folder	{}: hanya simpanan perangkat dari emulator, atau folder kosong
+{}: its Saves tab shows a removed user's save	{}: tab Simpanan-nya menampilkan simpanan pengguna yang dihapus
+{}  ·  current	{}  ·  saat ini
+{} users · games start with {}	{} pengguna · game dimulai dengan {}
+Exporting {}'s pack…	Mengekspor paket {}…
+Importing {}'s pack…	Mengimpor paket {}…
+{} (recommended)	{} (disarankan)
+{} (default)	{} (bawaan)
+Game default ({})	Bawaan game ({})
+{} axes	{} sumbu
+{}'s room	Ruang {}
+Couldn't reach {}'s room	Ruang {} tidak bisa dijangkau
+{}, on this Wi-Fi	{}, di Wi-Fi ini
+{} rooms nearby	{} ruang di sekitar
+1 room nearby: {}'s room	1 ruang di sekitar: ruang {}
+{}'s room needs a newer 3decker-NX	Ruang {} memerlukan 3decker-NX yang lebih baru
+{}'s room runs an older 3decker-NX	Ruang {} memakai 3decker-NX yang lebih lama
+{} is not in your games	{} tidak ada di game-mu
+{}'s room plays a game you don't have	Ruang {} memainkan game yang tidak kamu punya
+{}'s room plays version {}	Ruang {} memainkan versi {}
+{}'s room plays another version	Ruang {} memainkan versi lain
+{}'s room has other mods on	Ruang {} mengaktifkan mod lain
+{}'s room is full	Ruang {} penuh
+Build {} first	Siapkan {} dulu
+{} isn't connected yet	{} belum terhubung
+{}'s flag beside your name	Bendera {} di samping namamu
+Version {}, downloading, {}	Versi {}, mengunduh, {}
+Version {}, paused at {}	Versi {}, dijeda di {}
+Version {} is downloaded and ready to install	Versi {} sudah diunduh dan siap dipasang
+Version {} is being installed	Versi {} sedang dipasang
+{} versions	{} versi
+{}, ready	{}, siap
+{} games build with one	{} game disiapkan dengan satu
+{} games have one	{} game memilikinya
+{}, tested	{}, sudah diuji
+{} tested mods	{} mod teruji
+{}. What's new	{}. Yang baru
+{}, needs a newer version of 3decker-NX	{}, memerlukan versi 3decker-NX yang lebih baru
+{} game options of its own	{} opsi game tersendiri
+{} Miis, shared by every user	{} Mii, dipakai bersama semua pengguna
+{} across {} games	{} di {} game
+{} across {} game	{} di {} game
+{}: {} this time	{}: {} kali ini
+{}: {} this time, {} in all	{}: {} kali ini, {} total
+{} fit this game	{} cocok untuk game ini
+{} of yours fit	{} milikmu cocok
+{} is on the stand	{} ada di dudukan
+{}, made for {}	{}, dibuat untuk {}
+{} images	{} gambar
+1 game builds with one	1 game disiapkan dengan satu
+1 game has one	1 game memilikinya
+A game option of its own	Satu opsi game tersendiri
+1 Mii, shared by every user	1 Mii, dipakai bersama semua pengguna
+1 room nearby	1 ruang di sekitar
+Save\n{} file, {}	Simpanan\n{} file, {}
+Save\n{} files, {}	Simpanan\n{} file, {}
+Save\n{} file, {}, last saved {}	Simpanan\n{} file, {}, terakhir disimpan {}
+Save\n{} files, {}, last saved {}	Simpanan\n{} file, {}, terakhir disimpan {}
+Restore {}'s save of {} from	Pulihkan simpanan {} untuk {} dari
+{} (3D view follows it; HUD and menus keep their 16:9 layout)	{} (tampilan 3D mengikutinya; HUD dan menu tetap dengan tata letak 16:9)
+{} (native: cameras and menus laid out for {})	{} (asli: kamera dan menu ditata untuk {})
+{}, this screen shows up to {} fps	{}, layar ini menampilkan hingga {} fps
+{} (experimental), this screen shows up to {} fps	{} (eksperimental), layar ini menampilkan hingga {} fps
+{}, unavailable for this game	{}, tidak tersedia untuk game ini
+{} (experimental), unavailable for this game	{} (eksperimental), tidak tersedia untuk game ini
+{} fps (experimental)	{} fps (eksperimental)
+The base game, {}	Game dasar, {}
+{}, with the game	{}, bersama game-nya
+{}  (the app's gpu_drivers folder)	{}  (folder gpu_drivers milik aplikasi)
+{} (the game's own)	{} (bawaan game)
+the game's own	bawaan game
+the game's own dynamic resolution	resolusi dinamis bawaan game
+about {}x{}	sekitar {}x{}
+dynamic, at least {}	dinamis, minimal {}
+window {} · 3D {}	jendela {} · 3D {}
+window {} · 3D about {}	jendela {} · 3D sekitar {}
+window {} · 3D dynamic, at least {}	jendela {} · 3D dinamis, minimal {}
+window {} · 3D dynamic, at least about {}	jendela {} · 3D dinamis, minimal sekitar {}
+{}  ·  games start with this user	{}  ·  game dimulai dengan pengguna ini
+Changes {} places in the game's code. Off puts the original code back.	Mengubah {} tempat di kode game. Mati mengembalikan kode asli.
+Changes 1 place in the game's code. Off puts the original code back.	Mengubah 1 tempat di kode game. Mati mengembalikan kode asli.
+While you hold {}, it changes {} places in the game's code. Let go and the original code is back.	Selama kamu menahan {}, ia mengubah {} tempat di kode game. Lepaskan dan kode asli kembali.
+While you hold {} or {}, it changes {} places in the game's code. Let go and the original code is back.	Selama kamu menahan {} atau {}, ia mengubah {} tempat di kode game. Lepaskan dan kode asli kembali.
+While you hold {}, it changes 1 place in the game's code. Let go and the original code is back.	Selama kamu menahan {}, ia mengubah 1 tempat di kode game. Lepaskan dan kode asli kembali.
+While you hold {} or {}, it changes 1 place in the game's code. Let go and the original code is back.	Selama kamu menahan {} atau {}, ia mengubah 1 tempat di kode game. Lepaskan dan kode asli kembali.
+Changes the game's data. No code is changed.	Mengubah data game. Tidak ada kode yang diubah.
+While you hold {}, it changes the game's data. No code is changed.	Selama kamu menahan {}, ia mengubah data game. Tidak ada kode yang diubah.
+While you hold {} or {}, it changes the game's data. No code is changed.	Selama kamu menahan {} atau {}, ia mengubah data game. Tidak ada kode yang diubah.
+Writes one number into the game's data: {}. No code is changed.	Menulis satu angka ke data game: {}. Tidak ada kode yang diubah.
+While you hold {}, it writes one number into the game's data: {}. No code is changed.	Selama kamu menahan {}, ia menulis satu angka ke data game: {}. Tidak ada kode yang diubah.
+While you hold {} or {}, it writes one number into the game's data: {}. No code is changed.	Selama kamu menahan {} atau {}, ia menulis satu angka ke data game: {}. Tidak ada kode yang diubah.
+Changes the game's data through a chain of pointers. No code is changed.	Mengubah data game lewat rantai pointer. Tidak ada kode yang diubah.
+While you hold {}, it changes the game's data through a chain of pointers. No code is changed.	Selama kamu menahan {}, ia mengubah data game lewat rantai pointer. Tidak ada kode yang diubah.
+While you hold {} or {}, it changes the game's data through a chain of pointers. No code is changed.	Selama kamu menahan {} atau {}, ia mengubah data game lewat rantai pointer. Tidak ada kode yang diubah.
+Writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	Menulis satu angka ke data game, ditemukan lewat rantai pointer: {}. Tidak ada kode yang diubah.
+While you hold {}, it writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	Selama kamu menahan {}, ia menulis satu angka ke data game, ditemukan lewat rantai pointer: {}. Tidak ada kode yang diubah.
+While you hold {} or {}, it writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	Selama kamu menahan {} atau {}, ia menulis satu angka ke data game, ditemukan lewat rantai pointer: {}. Tidak ada kode yang diubah.
+From {}. In {}.	Dari {}. Di {}.
+From {}, your zip	Dari {}, zip kamu
+From {}, your zip.	Dari {}, zip kamu.
+From {}, your zip. In {}.	Dari {}, zip kamu. Di {}.
+From {}, your folder	Dari {}, folder kamu
+From {}, your folder.	Dari {}, folder kamu.
+From {}, your folder. In {}.	Dari {}, folder kamu. Di {}.
+From {}, your file	Dari {}, file kamu
+From {}, your file.	Dari {}, file kamu.
+From {}, your file. In {}.	Dari {}, file kamu. Di {}.
+This layout cannot be used: {}.	Tata letak ini tidak bisa dipakai: {}.
+its screens are not a list of screens	layarnya bukan daftar layar
+a screen has no size ({})	ada layar tanpa ukuran ({})
+screen {} has no controls	layar {} tidak punya kontrol
+a colour is not a colour ({})	ada warna yang tidak sah ({})
+a colour is for a control it does not have ({})	ada warna untuk kontrol yang tidak dimilikinya ({})
+the opacity is outside 10 to 100 %	opasitas di luar 10 sampai 100 %
+the overall size is outside 60 to 150 %	ukuran keseluruhan di luar 60 sampai 150 %
+button {} presses a button the Switch does not have ({})	tombol {} menekan tombol yang tidak ada di Switch ({})
+button {}'s macro does not have 1 to {} steps	makro tombol {} tidak berisi 1 sampai {} langkah
+button {}'s macro has a step that presses nothing	makro tombol {} punya langkah yang tidak menekan apa pun
+button {}'s macro holds a step outside {} to {} ms	makro tombol {} menahan satu langkah di luar {} sampai {} ms
+button {}'s macro has a pause outside 0 to {} ms	makro tombol {} punya jeda di luar 0 sampai {} ms
+screen {} has something that is not a control	layar {} berisi sesuatu yang bukan kontrol
+it has a control this version does not know ({})	ada kontrol yang tidak dikenal versi ini ({})
+control {} is there twice on one screen	kontrol {} ada dua kali di satu layar
+control {} is of the wrong kind	kontrol {} jenisnya salah
+control {} is placed outside the screen	kontrol {} berada di luar layar
+control {} has a size outside 0.5 to 4.0	ukuran kontrol {} di luar 0.5 sampai 4.0
+control {} is neither shown nor hidden	kontrol {} tidak ditandai tampil atau tersembunyi
+button {} presses nothing	tombol {} tidak menekan apa pun
+button {} counts its turbo over a time outside 1 to {} seconds	turbo tombol {} dihitung dalam waktu di luar 1 sampai {} detik
+button {} has a turbo outside 0 to {} presses a second	turbo tombol {} di luar 0 sampai {} tekanan per detik
+button {} neither stays on after a tap nor does not	tombol {} tidak ditandai tetap aktif atau tidak setelah diketuk
+stick {} has a mode it cannot have ({})	stik {} punya mode yang tidak boleh dimilikinya ({})
+control {} has a colour that is not a colour ({})	kontrol {} punya warna yang tidak sah ({})
+control {} has an opacity outside 10 to 100 %	opasitas kontrol {} di luar 10 sampai 100 %
+screen {} has more than {} controls	layar {} punya lebih dari {} kontrol
+its picture places are not a list of screens	letak gambarnya bukan daftar layar
+the picture's place on screen {} is not one	letak gambar di layar {} tidak sah
+the picture's place on screen {} is outside the screen	letak gambar di layar {} berada di luar layar
+a picture that fills no control ({})	gambar yang tidak mengisi kontrol apa pun ({})
+{} pictures that fill no control	{} gambar yang tidak mengisi kontrol apa pun
+its other profiles ({})	profil lainnya ({})
+1 game's own layout (by PlayStation 2 serial)	tata letak khusus 1 game (menurut nomor seri PlayStation 2)
+{} games' own layouts (by PlayStation 2 serial)	tata letak khusus {} game (menurut nomor seri PlayStation 2)
+{} more named layouts of a game ({} are kept)	{} tata letak bernama lagi dari satu game ({} disimpan)
+tap to hold on {}	ketuk untuk menahan pada {}
+rapid fire on {}	tembakan cepat pada {}
+not removed ({})	tidak dihapus ({})
+not removed (a build of the game uses them now, or they cannot be locked): {}	tidak dihapus (sedang dipakai persiapan game, atau tidak bisa dikunci): {}
+not all of {} could be removed: {}	tidak semua dari {} bisa dihapus: {}
+not all of {} could be deleted: {}	tidak semua dari {} bisa dihapus: {}
+not deleted ({}): {}	tidak dihapus ({}): {}
+the empty folder {} stays	folder kosong {} tetap ada
+a copy that is being written now	salinan yang sedang ditulis
+a copy that is being written now: {}	salinan yang sedang ditulis: {}
+cannot resolve {}	lokasi {} tidak bisa ditemukan
+an app folder itself	folder milik aplikasi sendiri
+an app folder itself: {}	folder milik aplikasi sendiri: {}
+outside the app's folders	di luar folder aplikasi
+outside the app's folders: {}	di luar folder aplikasi: {}
+a save folder cannot be resolved: {}	satu folder simpanan tidak bisa ditemukan: {}
+a save	sebuah simpanan
+a save: {}	sebuah simpanan: {}
+holds a save	berisi simpanan
+holds a save: {}	berisi simpanan: {}
+beside a save, named after it	di samping simpanan dan memakai namanya
+beside a save, named after it: {}	di samping simpanan dan memakai namanya: {}
+the update picked on the game page ({})	update yang dipilih di halaman game ({})
+the update the .nup has ({})	update yang ada di .nup ({})
+an update as new as the one the .nup has ({}; {} is {})	update sebaru yang ada di .nup ({}; {} adalah {})
+{} of the DLC the .nup has	{} DLC yang ada di .nup
+{} of the DLC the .nup has ({})	{} DLC yang ada di .nup ({})
+the base game ({})	game dasar ({})
+update {} ({})	update {} ({})
+no update	tanpa update
+no DLC	tanpa DLC
+it is not a build kit	bukan kit persiapan
+it is not a build kit of a format this app knows	bukan kit persiapan dengan format yang dikenal aplikasi ini
+its {} is too large	file {} di dalamnya terlalu besar
+its {} is too large, or it unpacks to more than {} MB	file {} di dalamnya terlalu besar, atau hasil ekstraknya lebih dari {} MB
+it unpacks to more than {} MB	hasil ekstraknya lebih dari {} MB
+this app version has no game {}	versi aplikasi ini tidak punya game {}
+this app version has no game {}, and the kit has no index row that adds it	versi aplikasi ini tidak punya game {}, dan kit tidak punya baris indeks yang menambahkannya
+it holds code ({})	berisi kode ({})
+it holds code ({}). An unsigned kit may hold only data: code comes only with an app update	berisi kode ({}). Kit tanpa tanda tangan hanya boleh berisi data: kode hanya datang lewat update aplikasi
+it holds {} twice	berisi {} dua kali
+it holds a file of another game ({})	berisi file game lain ({})
+it holds a file outside its folder ({})	berisi file di luar foldernya ({})
+it holds a file that is not its game's ({})	berisi file yang bukan milik game-nya ({})
+it holds no game.tsv of {}	tidak berisi game.tsv dari {}
+its game.tsv has a row that is not a key and its values (line {})	game.tsv-nya punya baris yang bukan kunci dan nilainya (baris {})
+its game.tsv is of another game ({})	game.tsv-nya milik game lain ({})
+its index row is of another game ({})	baris indeksnya milik game lain ({})
+it cannot add {}: {}	tidak bisa menambahkan {}: {}
+this app cannot read its index row	aplikasi ini tidak bisa membaca baris indeksnya
+its build kit index row is of another app build ({} columns, this app's rows have {})	baris indeksnya dari versi aplikasi lain ({} kolom; milik aplikasi ini {})
+its profile has code ({}), which comes only with an app update, never with a build kit	profilnya punya kode ({}), yang hanya datang lewat update aplikasi, tidak pernah lewat kit
+its index row has {} rows, which write into the game's code: only a signed kit may bring them	baris indeksnya punya baris {}, yang menulis ke kode game: hanya kit bertanda tangan yang boleh membawanya
+its index row has an option with code words (option_patch {}): only a signed kit may bring them	baris indeksnya punya opsi berisi kode (option_patch {}): hanya kit bertanda tangan yang boleh membawanya
+it lacks the app's patches.tsv	tidak ada patches.tsv milik aplikasi
+its {} is not the app's own	file {} di dalamnya bukan milik aplikasi
+it adds {}	menambahkan {}
+it comes from an unsigned build kit, and Allow unsigned build kits is off (Settings › App › Build kits)	berasal dari kit tanpa tanda tangan, dan Izinkan kit persiapan tanpa tanda tangan sedang mati (Pengaturan › Aplikasi › Kit persiapan)
+its unsigned build kit cannot add it: {}	kit tanpa tanda tangannya tidak bisa menambahkannya: {}
+it is not a mod kit	bukan kit mod
+it is not a zip this app reads	bukan zip yang bisa dibaca aplikasi ini
+it holds more than its recipe ({})	berisi lebih dari resepnya ({})
+its kit.tsv is not of {}	kit.tsv-nya bukan milik {}
+Failed while {}	Gagal saat {}
+{} percent	{} persen
+{}, tab	{}, tab
+{}, tab, selected	{}, tab, dipilih
+Top screen	Layar atas
+This handheld	Handheld ini
+This tablet	Tablet ini
+This foldable	HP lipat ini
+the game	game
+the companion	companion
+Android's own screen	layar Android sendiri
+off while the game is on the TV	mati selama game tampil di TV
+the companion beside the game, with a controller	companion di samping game, dengan controller
+what Android sends it	yang dikirim Android
+{}. By touch: swipe in from the left edge, or the right edge for the quick menu, or Back	{}. Dengan sentuhan: geser dari tepi kiri, atau tepi kanan untuk menu cepat, atau Kembali
+{} and {} are one inside the other	{} dan {} berada satu di dalam yang lain
+{} holds files already: nothing is written over	{} sudah berisi file: tidak ada yang ditimpa
+the save in {} has an unfinished commit or restore: start the game once, which finishes it	simpanan di {} punya penyimpanan atau pemulihan yang belum selesai: buka game sekali untuk menyelesaikannya
+{} holds another save ({}): nothing is written over	{} berisi simpanan lain ({}): tidak ada yang ditimpa
+nothing was copied into {}	tidak ada yang disalin ke {}
+this phone	HP ini
+this handheld	handheld ini
+this tablet	tablet ini
+this foldable	HP lipat ini
+checking the game files	mengecek file game
+converting the game's code	mengonversi kode game
+finding the shaders	mencari shader
+making shaders for this phone	membuat shader untuk HP ini
+finishing up	menyelesaikan
+finishing graphics setup	menyelesaikan penyiapan grafis
+building the game	menyiapkan game
+importing the game files	mengimpor file game
+Found: {}. These files must stay in their folders until the import is done.	Ditemukan: {}. File ini harus tetap di foldernya sampai impor selesai.
+Left out, as there is no place for them here: {}.	Tidak dipakai, karena tidak ada tempatnya di sini: {}.
+Left out, as you chose on the game page: {}.	Tidak disertakan, sesuai pilihanmu di halaman game: {}.
+· the split's kept progress and the translated shaders kept in the app's own storage with the pack inside it	· progres split yang disimpan dan shader terjemahan di penyimpanan aplikasi, beserta paket di dalamnya
+Kept: your dump ({}) and your saves. Saves are never deleted here.	Tetap ada: dump game-mu ({}) dan simpananmu. Simpanan tidak pernah dihapus di sini.
+Kept: your dump ({}) and your saves ({}). Saves are never deleted here.	Tetap ada: dump game-mu ({}) dan simpananmu ({}). Simpanan tidak pernah dihapus di sini.
+Kept: your dump ({}) and your saves, and the pack ({}). Saves are never deleted here.	Tetap ada: dump game-mu ({}), simpananmu, dan paketnya ({}). Simpanan tidak pernah dihapus di sini.
+Kept: your dump ({}) and your saves ({}), and the pack ({}). Saves are never deleted here.	Tetap ada: dump game-mu ({}), simpananmu ({}), dan paketnya ({}). Simpanan tidak pernah dihapus di sini.
+This makes the .nup of {} again from your game files, with the DLC found now, then builds the game again. It takes about 25 minutes, in the background.	Ini membuat ulang .nup {} dari file game-mu, dengan DLC yang ditemukan sekarang, lalu menyiapkan game lagi. Butuh sekitar 25 menit, di latar belakang.
+Deleted: the .nup that is there now ({}). It is replaced only when the new one is complete: if the import fails or is stopped, the game stays as it is.	Dihapus: .nup yang ada sekarang ({}). Hanya diganti setelah yang baru lengkap: jika impor gagal atau dihentikan, game tetap seperti sekarang.
+Kept: your saves, mods and settings, and the built game until the new build replaces it.	Tetap ada: simpanan, mod, dan pengaturanmu, serta game yang sudah disiapkan sampai hasil baru menggantikannya.
+The layout for all games, the colors and the settings become the file's, and so do {} games' own layouts and settings.	Tata letak untuk semua game, warna, dan pengaturan menjadi milik file, begitu juga tata letak dan pengaturan khusus {} game.
+The layout for all games, the colors and the settings become the file's, and so do one game's own layout and settings.	Tata letak untuk semua game, warna, dan pengaturan menjadi milik file, begitu juga tata letak dan pengaturan khusus satu game.
+{}, build kit	{}, kit penyiapan
+{} lit	{} menyala
+{} accent, from your picture	Warna {}, dari gambarmu
+{} accent	Warna {}
+installed {}	terpasang {}
+{} update and {} DLC	{} update dan {} DLC
+{} updates and {} DLC	{} update dan {} DLC
+DLC {} files	File DLC {}
+{} (imported {})	{} (diimpor {})
+the backup of {} in {}	cadangan {} di {}
+the save of {} found in {}	simpanan {} yang ditemukan di {}
+the folder holds this game's folder ({}) only as the emulator's device save or empty, and no user's save of it: pick the folder named {}, in the emulator's folder of the user who played it	folder game ini ({}) di sana hanya berupa simpanan perangkat emulator atau kosong, tanpa simpanan pengguna: pilih folder bernama {}, di folder emulator milik pengguna yang memainkannya
+the folder holds the saves of {} other game and none of this game ({}): pick the folder named {}, in the emulator's folder of the user who played it	folder ini berisi simpanan {} game lain dan tidak ada dari game ini ({}): pilih folder bernama {}, di folder emulator milik pengguna yang memainkannya
+the folder holds the saves of {} other games and none of this game ({}): pick the folder named {}, in the emulator's folder of the user who played it	folder ini berisi simpanan {} game lain dan tidak ada dari game ini ({}): pilih folder bernama {}, di folder emulator milik pengguna yang memainkannya
+game {} on your list uses it too	game {} di daftarmu juga memakainya
+holds a game or key file ({})	berisi file game atau kunci ({})
+{}: kept, because something before it could not be removed	{}: tetap ada, karena sesuatu sebelumnya tidak bisa dihapus
+its build did not finish: {}	penyiapannya tidak selesai: {}
+a removed user ({})	pengguna yang dihapus ({})
+In {}, open {}	Di {}, buka {}
+{} needs a newer 3decker-NX	{} butuh 3decker-NX yang lebih baru
+{} runs an older 3decker-NX	{} memakai 3decker-NX yang lebih lama
+{} plays a game you don't have	{} memainkan game yang tidak kamu punya
+{} plays version {}	{} memainkan versi {}
+{} plays another version	{} memainkan versi lain
+{} has other mods on	{} memakai mod lain
+not plugged in with {} % or more	tidak dicolok dengan baterai {} % atau lebih
+From ES-DE	Dari ES-DE
+From Cocoon	Dari Cocoon
+From NeoStation	Dari NeoStation
+Your picture, behind both screens in Game art	Gambarmu, di belakang kedua layar di Art game
+None, behind both screens in Game art	Tidak ada, di belakang kedua layar di Art game
+From {}, behind both screens in Game art	Dari {}, di belakang kedua layar di Art game
+Mali speed-ups	Percepatan Mali
+On trial: it may show a wrong picture in some games. If so, turn it off	Uji coba: gambar bisa salah di beberapa game. Jika terjadi, matikan
+The usual	Seperti biasa
+New ways to save work on Mali phones, not measured yet. Compare one scene with it off and on. Some games may show a wrong picture: turn it off then.	Cara baru menghemat kerja di ponsel Mali, belum diukur. Bandingkan satu adegan saat nonaktif dan aktif. Di beberapa game gambarnya bisa salah: matikan jika terjadi.
+Found in your game folders	Ditemukan di folder game-mu
+Another file…	File lain…
+The same folders as for Switch 1 games. The Switch 2 games inside show up here.	Folder yang sama dengan game Switch 1. Game Switch 2 di dalamnya muncul di sini.
+New ways to save work on Mali phones, not measured yet. Compare one scene with it off and on.	Cara baru menghemat kerja di ponsel Mali, belum diukur. Bandingkan satu adegan saat nonaktif dan aktif.
+Group small graphics jobs	Gabungkan tugas grafis kecil
+Sends the many small jobs this game gives the graphics chip together, which should raise the frame rate where it drops. Untested. Turn it off if something looks wrong. Restart the game to apply.	Mengirim sekaligus banyak tugas kecil yang diberikan game ini ke chip grafis, yang seharusnya menaikkan FPS di tempat yang turun. Belum diuji. Matikan jika ada yang terlihat salah. Mulai ulang game untuk menerapkan.
+Get past the opening movie	Lewati hambatan video pembuka
+The game can close when its opening movie loads. Untested. Restart the game to apply.	Game dapat tertutup saat memuat video pembuka. Belum diuji. Mulai ulang game untuk menerapkan.

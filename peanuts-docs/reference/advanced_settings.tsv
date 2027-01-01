@@ -80,6 +80,7 @@ DM_CORE_PREEMPT	developer	Game			text			both
 DM_CPK_LIB	developer	Diagnostics			text			both						
 DM_CRASH_CODE	developer	Diagnostics			text			both						
 DM_CRA_LIB	developer	Diagnostics			text			both						
+DM_CRYENGINE_FIX	developer	Game			text			both						
 DM_CTL	internal	Diagnostics			text			both						Mac or iOS only
 DM_CTL_WATCH	developer	Game			text			both						
 DM_DAV1D_FRAME_DELAY	developer	Diagnostics			text			both						
@@ -185,6 +186,7 @@ DM_LSFG_MULT	developer	Performance			text			both
 DM_LSFG_PCACHE	developer	Memory			text			both						
 DM_LSFG_STILL	developer	Performance			text			both						
 DM_LSFG_TARGET	developer	Performance			text			both						
+DM_LZHAM_LIB	developer	Diagnostics			text			both						
 DM_LZO_LIB	developer	Game			text			both						
 DM_MAIN_HANDOFF_NOTIFY	internal	Game			text			both						Handoff notify: on (Android), off for Game owned.
 DM_MARK_DRAWS	developer	Diagnostics			text			both						
@@ -220,6 +222,7 @@ DM_MSL_DIR	internal	Diagnostics			text			both						Mac or iOS only
 DM_NET_CLOCK	developer	Game			text			both						
 DM_NET_LOCAL_UDP	developer	Graphics			text			both						
 DM_NICK	developer	Diagnostics			text			both						
+DM_NO_PRESELECTED_USER	developer	Game			text			both						
 DM_NRO	developer	Game			text			both						
 DM_NRO_COLLECT_J	developer	Game			text			both						
 DM_NRO_DIR	developer	Diagnostics			text			both						
@@ -229,6 +232,7 @@ DM_NUP_CACHE_MB	developer	Diagnostics			text			both
 DM_NUP_DISK_MB	developer	Diagnostics			text			both						
 DM_NUP_FD	developer	Diagnostics			text			both						
 DM_NUP_WITHOUT	internal	Packing			text			both						The DLC a build leaves out, set by the job [3DECKER-NX]
+DM_NVN_ACQ_SHARE	developer	Graphics			text			both						
 DM_NVN_API	developer	Graphics			text			both						
 DM_NVN_CAPTURE	internal	Diagnostics			text			both						Mac or iOS only
 DM_NVN_CBLOG	developer	Diagnostics			text			both						
@@ -524,6 +528,7 @@ DM_VK_FINISH	developer	Graphics			text			both
 DM_VK_FOUT_COMPS	developer	Graphics			text			both						
 DM_VK_FRAME_RATE	developer	Memory			text			both						
 DM_VK_FRAME_RATE_HOLD	developer	Memory			text			both						
+DM_VK_FRESH_BUF_ZERO	developer	Graphics			text			both						
 DM_VK_FSR	developer	Graphics			text			both						
 DM_VK_FSR3_OUT	developer	Graphics			text			both						
 DM_VK_FSR3_SHARP	developer	Graphics			text			both						
@@ -619,14 +624,17 @@ DM_VK_M5C_STALL_TS	developer	Diagnostics			text			both
 DM_VK_MALI_ARCH_OPT	developer	Graphics			text			both						
 DM_VK_MALI_BAR_OPT	developer	Graphics			text			both						
 DM_VK_MALI_BATCH_READBACK	developer	Graphics			text			both						
+DM_VK_MALI_BC4_SET	developer	Graphics			text		0	both						
 DM_VK_MALI_BC_ALIAS	developer	Graphics			text			both						
 DM_VK_MALI_BC_BANDS	developer	Graphics			text		1	both						
 DM_VK_MALI_BC_COPY_GPU	developer	Graphics			text			both						
 DM_VK_MALI_BC_DECODE	developer	Graphics			text			both						
 DM_VK_MALI_BC_MIN_PX	developer	Graphics			text			both						
 DM_VK_MALI_BC_RECTS	developer	Graphics			text			both						
+DM_VK_MALI_BC_REUSE	developer	Graphics			text		0	both						
 DM_VK_MALI_BENCH	developer	Diagnostics			text			both						
 DM_VK_MALI_CLIP_EMU	developer	Graphics			text			both						
+DM_VK_MALI_COMPWAKE	developer	Graphics			text		0	both						
 DM_VK_MALI_DIRTY_OPT	developer	Graphics			text		1	both						
 DM_VK_MALI_DRV_STAMP_GUARD	developer	Graphics			text		0	both						
 DM_VK_MALI_DUP_DIAG	developer	Diagnostics			text			both						
@@ -640,6 +648,7 @@ DM_VK_MALI_INTERVAL_CACHE	developer	Memory			text			both
 DM_VK_MALI_INVAL_BSEARCH	developer	Graphics			text		1	both						
 DM_VK_MALI_JOIN	developer	Graphics			text			both						
 DM_VK_MALI_KEEP_RTVIEW	developer	Graphics			text		1 with Arm's driver, 0 with others	both						
+DM_VK_MALI_LOCAL_UBO	developer	Memory			text		0	both						
 DM_VK_MALI_LOOKUP	developer	Performance			text			both						
 DM_VK_MALI_NO_AFBC	developer	Graphics			text		1 with Arm's driver, 0 with others	both						
 DM_VK_MALI_OPT_SCOPE	developer	Graphics			text			both						
@@ -653,6 +662,7 @@ DM_VK_MALI_READBACK_OPT	developer	Graphics			text			both
 DM_VK_MALI_ROBUST_ACCESS	developer	Graphics			text			both						
 DM_VK_MALI_RS_COMPUTE	developer	Graphics			text			both						
 DM_VK_MALI_RS_RECOVER	developer	Graphics			text			both						
+DM_VK_MALI_SET_REUSE	developer	Graphics			text		0	both						
 DM_VK_MALI_STAGING	developer	Graphics			text			both						
 DM_VK_MALI_SW_CACHE	developer	Memory			text			both						
 DM_VK_MALI_SW_HASH_OPT	developer	Memory			text		0	both						
@@ -661,6 +671,7 @@ DM_VK_MALI_TBUF_ATOMIC_SSBO	developer	Graphics			text		1 for Hogwarts Legacy on 
 DM_VK_MALI_TEX_OUTPUT	developer	Graphics			text			both						
 DM_VK_MALI_TEX_SHADOW_SYNC	developer	Graphics			text			both						
 DM_VK_MALI_TRIM_CULL	developer	Graphics			text			both						
+DM_VK_MALI_UBO_WAY2	developer	Memory			text		0	both						
 DM_VK_MALI_UB_INC	developer	Performance			text			both						
 DM_VK_MALI_UI_REQ	developer	Diagnostics			text			both						
 DM_VK_MALI_UPLOAD_ATTRIB	developer	Diagnostics			text			both						

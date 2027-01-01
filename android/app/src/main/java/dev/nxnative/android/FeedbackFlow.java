@@ -276,6 +276,8 @@ final class FeedbackFlow {
         String missing = withLog(k) ? Feedback.missingFiles(log) : null;   // 3DECKER-NX: the game's own files it did not find (Mortal Kombat 1, report #3126)
         if (missing != null) f.put(Feedback.MISSING, missing);
         if (withLog(k)) f.putAll(Feedback.fromLog(log));   // 3DECKER-NX: the last, as the first ones to go from a link that is too long
+        String stop = log != null && (k == Feedback.Kind.CRASH || k == Feedback.Kind.BUILD) ? ExitWatch.appStop(a) : null;   // 3DECKER-NX: why the app itself stopped, outside a game; only with the log's box, which leaves it out too
+        if (stop != null) f.put(Feedback.APP_STOPPED, stop);
         Map<String, String> answers = back.answers;
         int[] rating = k == Feedback.Kind.WORKS ? back.rating : new int[] {0};   // stars for a game that works only: a problem has none
         boolean[] low = back.low;   // 3DECKER-NX: a game that works with 3 stars or fewer: what was wrong, to tap
@@ -288,9 +290,10 @@ final class FeedbackFlow {
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
         boolean auto = !Feedback.SEND_URL.isEmpty();
         if (!auto) box.text(t(a, "GitHub opens with this filled in. Sign in, add what happened if you like, and press Create. Reports are public: they help others with your phone and help improve the settings."));
-        android.widget.TextView lines = Ui.small(a, "");   // everything that goes, as it is now: the title, the lines and (logPart) the log
-        Runnable paint = () -> lines.setText(dev.peanuts.ui.Lang.exact(title.get() + "\n\n" + report.get()));
-        paint.run();
+        android.widget.TextView lines = Ui.small(a, "");   // everything that goes, as it is now: the title, the lines, the player's words and (logPart) the log
+        android.widget.EditText what = new android.widget.EditText(a);
+        int[] cont = {0};
+        Runnable paint = () -> lines.setText(dev.peanuts.ui.Lang.exact(Feedback.shown(title.get(), report.get(), auto ? what.getText().toString() : "", cont[0])));
         SentLog sent = auto ? SentLog.of(log) : null;
         SentLogUi logPart = new SentLogUi(a, sent);
         newerVersion(a, k, box);
@@ -321,14 +324,18 @@ final class FeedbackFlow {
             for (View v : why) v.setVisibility(rating[0] > 0 && rating[0] <= ReportList.LOW ? View.VISIBLE : View.GONE);
         }
         String[] write = ReportHints.write(k);
-        android.widget.EditText what = new android.widget.EditText(a);
         what.setHint(t(a, write[1]));
         what.setMaxLines(5);
         what.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         what.setText(back.what);
+        paint.run();
+        what.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int st, int c, int af) {}
+            @Override public void onTextChanged(CharSequence s, int st, int b, int c) {}
+            @Override public void afterTextChanged(android.text.Editable e) { paint.run(); }
+        });
         if (auto) { box.group(dev.peanuts.ui.Sheet.heading(a, t(a, write[0]))); box.under(what); }
         // 3DECKER-NX: this phone's earlier report of the same game (ReportList: the list stays on the phone): the Worker links the two, so the developer reads them together
-        int[] cont = {0};
         java.util.regex.Matcher tid = java.util.regex.Pattern.compile("\\(([0-9A-Fa-f]{16})\\)$").matcher(String.valueOf(f.get("game")));
         ReportList.Entry before = auto && tid.find() ? ReportList.earlier(FollowUp.kept(a), tid.group(1), k.key) : null;
         if (before != null) {
@@ -339,6 +346,7 @@ final class FeedbackFlow {
                     .setItems(new String[] {t(a, "Yes, the same problem"), t(a, "No, another problem")}, (d, w) -> {
                         cont[0] = w == 0 ? Integer.parseInt(before.n) : 0;
                         same.setText(w == 0 ? "✓ " + t(a, "The same problem as report #{}").replace("{}", before.n) : t(a, "No, another problem"));
+                        paint.run();
                     }).setNegativeButton("Cancel", null).show());
             box.group(same);
         }
@@ -362,7 +370,7 @@ final class FeedbackFlow {
         lines.setTypeface(android.graphics.Typeface.MONOSPACE);
         lines.setTextIsSelectable(true);
         boolean missed = f.containsKey(Feedback.MISSING), more = auto && !java.util.Collections.disjoint(f.keySet(), Feedback.FROM_LOG);
-        android.widget.TextView none = Ui.small(a, (more ? t(a, FROM_LOG_NOTE) + "\n" : "") + (missed ? t(a, MISSING_NOTE) + "\n" : "")
+        android.widget.TextView none = Ui.small(a, (more ? t(a, FROM_LOG_NOTE) + "\n" : "") + (auto && f.containsKey(Feedback.APP_STOPPED) ? t(a, APP_STOP_NOTE) + "\n" : "") + (missed ? t(a, MISSING_NOTE) + "\n" : "")
                 + (missed || auto && f.containsKey(Feedback.LAST_FILES) ? t(a, MISSING_NONE) : t(a, "No file names, folders or accounts are in it.")));
         android.widget.TextView stutter = f.containsKey("stutter_count") ? Ui.small(a, t(a, STUTTER_NOTE)) : null;
         // 3DECKER-NX: what is sent, kept and for how long (PRIVACY.md, in the APK)
@@ -627,6 +635,9 @@ final class FeedbackFlow {
 
     /** 3DECKER-NX: what the lines of Feedback.fromLog are, under them */
     static final String FROM_LOG_NOTE = "These lines come from the game's log, and do not go if you leave the log out: last_files, the game's own files it read just before it closed; not_drawn, what was left out of the picture; missing_shaders, the graphics (shaders) the game did not find; graphics_memory, how much graphics memory was used, free and allowed.";
+
+    /** 3DECKER-NX: what the app_stopped line is (AppStop), under it */
+    static final String APP_STOP_NOTE = "The app_stopped line says why the app itself, not a game, stopped the last time, in the last 7 days: the kind of reason Android gives and, if it was not responding, where it was in the app's own code. It does not go if you leave the log out.";
 
     /** PowerManager's thermal status in words, with its number */
     static String thermal(String n) {

@@ -462,7 +462,9 @@ class Proved(unittest.TestCase):
         src = (TOOLS / 'patch_nso.py').read_text(encoding='utf-8')
         at = src.index('if tail_call_proved(insl, j, *proved_ctx, why=refused, pointed=pointed)')
         self.assertLess(src.index('if not tgt and tail_call_padded(insl, j)'), at)
-        self.assertRegex(src[at:].split('\n')[2], r'^ +assert tgt, ')
+        after = src[at:].split('\n')
+        self.assertRegex(after[2], r'^ +if not tgt and \(far := jump_bytes_far\(insl, j, straight=512\)\)')   # 3DECKER-NX: the form of EA SPORTS FC 24, later still
+        self.assertRegex(after[3], r'^ +assert tgt, ')
 
 
 if __name__ == '__main__':

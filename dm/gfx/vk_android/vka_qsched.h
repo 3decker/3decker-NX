@@ -113,6 +113,10 @@ static inline uint64_t qs_commit(qs *sc, uint64_t f, int final) {
 // around it took 120 ms a frame. b, queued right behind a, joins it: the same queue, window origin and frame, the next fence, and no GPU wait in either (a wait cuts or parks
 // its submission, and the fences before it must not wait with it). nh: the handles taken so far. The commit is of the last fence and hands over every one before it
 enum { QS_MERGE_MAX = 4096 };
+// 3DECKER-NX: how many submissions may become one, for DM_VK_SUB_MERGE=v (-1: not set): 1 none. A 32-bit game takes all there are, as Pikmin 3 Deluxe runs; a 64-bit one 32 with 1, so a fence the
+// game waits for comes after at most 31 others' work, and most of the counter reports in one fit the 128 timestamps of a command buffer slot (vka_exec.c SEGQ); n above 1: n
+enum { QS_MERGE_64 = 32 };
+static inline int qs_merge_subs(int v, int ptr4) { if (v < 0) v = ptr4 != 0; return v <= 0 ? 1 : v > 1 ? v : ptr4 ? QS_MERGE_MAX : QS_MERGE_64; }
 typedef struct { uint64_t serial, fence, frame; int origin_ll, nwait, nh; } qs_merge;
 static inline int qs_merges(const qs_merge *a, const qs_merge *b, int nh) {
     return b->serial == a->serial && b->frame == a->frame && b->origin_ll == a->origin_ll && b->fence == a->fence + 1 && !a->nwait && !b->nwait && nh + b->nh <= QS_MERGE_MAX;

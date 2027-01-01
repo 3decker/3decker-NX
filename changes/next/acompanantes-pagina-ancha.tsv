@@ -1,0 +1,9 @@
+games	*switch1
+area	app
+kind	nuevo
+status	en prueba
+tier	todas
+es	Los acompañantes que traen una página ancha ahora la usan cuando hay sitio: en un plegable abierto o en una segunda pantalla ancha. Cambia sola al abrir y cerrar el plegable con el juego en marcha. También funcionan los acompañantes más nuevos, que antes pedían una versión que no teníamos. Aún no lo hemos probado en un teléfono.
+pt	Os complementos que trazem uma página larga agora a usam quando há espaço: em um dobrável aberto ou em uma segunda tela larga. Ela muda sozinha ao abrir e fechar o dobrável com o jogo rodando. Também funcionam os complementos mais novos, que antes pediam uma versão que não tínhamos. Ainda não testamos em um celular.
+en	Companions that come with a wide page now use it when there is room: on an open foldable or a wide second screen. It changes by itself when you open and close the foldable with the game running. The newest companions work too; they asked for a version we did not have. Not tested on a phone yet.
+source	Eden Duo v1.4.2 (igawa6), runtime 27; dm/peanuts/rt/PORT.md; canvas_wide_test.cpp

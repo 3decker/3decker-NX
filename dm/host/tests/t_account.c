@@ -43,6 +43,16 @@ int main(void) {
     h_acc_PopOpen(&cnt, open, 8); assert(cnt == 0);
     unsetenv("DM_PROGRAM_ID"); unsetenv("DM_POP_OPEN_USERS");
 
+    // 3DECKER-NX: DM_NO_PRESELECTED_USER=1 (EA SPORTS FC 24): no user before the game's own sign-in, and no name for a Uid of no user; without it both answer as before
+    char nick[33]; const Uid stray = {{0x7012222b20, 0x400000001}};
+    assert(h_acc_GetNick(nick, &stray) == RES_OK && !strcmp(nick, "Player"));
+    setenv("DM_NO_PRESELECTED_USER", "0", 1); assert(h_acc_TryOpenPre(&h) == 1);
+    setenv("DM_NO_PRESELECTED_USER", "1", 1);
+    memset(&h, 0x5a, sizeof h); assert(h_acc_TryOpenPre(&h) == 0 && h.v[0] == 0x5a5a5a5a5a5a5a5aull);
+    assert(h_acc_GetNick(nick, &stray) == RES_ACC_NO_USER && RES_ACC_NO_USER == 0xc87c);
+    assert(h_acc_GetNick(nick, &k_uid) == RES_OK && !strcmp(nick, "Player"));
+    unsetenv("DM_NO_PRESELECTED_USER"); assert(h_acc_TryOpenPre(&h) == 1 && !memcmp(h.v, k_uid.v, sizeof k_uid));
+
     // Profile pictures: no DM_USER_IMAGES, so the one user (k_uid) has none and gets the default picture
     unsetenv("DM_USER_IMAGES");
     static uint8_t img[USER_IMAGE_MAX]; uint64_t n = 0;

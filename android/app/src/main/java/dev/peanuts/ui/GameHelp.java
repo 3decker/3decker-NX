@@ -86,6 +86,7 @@ public final class GameHelp {
         m.put("GPU timing", "What the game's GPU timestamps measure. Per segment lets its dynamic resolution see the real GPU time.");
         m.put("Instanced draws", "Draws repeated meshes as one: less work for the GPU. For testing.");
         m.put("Classic render passes", "Render passes as before dynamic rendering: less work on the CPU with Qualcomm's driver. For testing.");
+        m.put("Mali speed-ups", "New ways to save work on Mali phones, not measured yet. Compare one scene with it off and on. Some games may show a wrong picture: turn it off then.");   // 3DECKER-NX
         m.put("Background pipelines", "Makes the game's pipelines in the background: a short pop-in instead of a stutter.");
         m.put("Missing graphics", "Keeps the graphics the game asks for that its preparation lacks, and offers to add them when you come back. They stay on this phone.");   // 3DECKER-NX
         m.put("Memory", "More room for a game that runs out of its own memory, or less of the phone's memory used. From the next start.");   // 3DECKER-NX

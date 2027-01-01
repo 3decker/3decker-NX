@@ -1,0 +1,10 @@
+games	0100AD80208A8000 01001080208AA000 0100F2200C984000 01006560184E6000 01001040220E8000 010093C01F256000
+area	gráficos
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	6453 6714 2868 6047 4698 6602 6688 6722 7264 7269 7277
+es	En teléfonos de 8 GB o menos con GPU Mali, con la edición Mali, las texturas de color de este juego ahora se guardan comprimidas y deberían ocupar menos memoria. En esos teléfonos la memoria se llenaba y Android podía cerrarlo. Las cargas pueden tardar algo más y se puede perder un poco de detalle. No hay que preparar nada otra vez. No lo hemos probado en un teléfono, y puede que con 8 GB todavía no alcance.
+pt	Em celulares de 8 GB ou menos com GPU Mali, com a edição Mali, as texturas de cor deste jogo agora ficam guardadas comprimidas e devem ocupar menos memória. Nesses celulares a memória enchia e o Android podia fechá-lo. Os carregamentos podem demorar um pouco mais e um pouco de detalhe pode se perder. Não é preciso preparar nada de novo. Ainda não testamos em um celular, e pode ser que 8 GB ainda não bastem.
+en	On phones of 8 GB or less with a Mali GPU, in the Mali edition, this game's colour textures are now kept compressed and should take less memory. On those phones memory filled up and Android could close it. Loads may take somewhat longer and a little detail may be lost. Nothing has to be prepared again. Not tested on a phone, and 8 GB may still not be enough.
+source	android/app/src/main/java/dev/nxnative/android/MemLevel.java; needs the Mali engine of demon-slayer-memoria-mali

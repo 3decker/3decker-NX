@@ -116,6 +116,7 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_android_mali_uploadopt
 	$(B)/t_android_mali_edges
 	$(B)/t_android_mali_bindmemo
+	$(B)/t_android_mali_save
 	$(B)/t_android_mali_bcbands   # 3DECKER-NX: DM_VK_MALI_BC_BANDS
 	$(B)/t_android_mali_ahbplan
 	$(B)/t_android_mali_astcmode
@@ -422,6 +423,9 @@ $(B)/t_fpw_owed: t_fpw_owed.c ../fpw_owed.h ../fpslocker_rows.h | $(B)
 run: $(B)/t_a32_locks.ran   # 3DECKER-NX: DM_A32_LOCKS' table
 $(B)/t_a32_locks: t_a32_locks.c ../a32/a32_locks.h | $(B)
 	$(CLANG) -O2 -Wall -Wextra -Werror -o $@ t_a32_locks.c -lpthread
+run: $(B)/t_guest_fix.ran   # 3DECKER-NX: CryEngine's locks, corrected as main is loaded
+$(B)/t_guest_fix: t_guest_fix.c ../guest_fix.h | $(B)
+	$(CLANG) -O1 -Wall -Wextra -Werror -o $@ t_guest_fix.c
 run: $(B)/t_load_lift.ran   # which frames are a loading screen's (DM_FAST_LOADS)
 $(B)/t_load_lift: t_load_lift.c ../load_lift.h | $(B)
 	$(CLANG) -O1 -Wall -Wextra -Werror -o $@ t_load_lift.c
@@ -678,7 +682,7 @@ run: notify-scheduler
 # (t_audio_spsc, t_hid and t_svc_memory have their own TSan targets above: tsan, memory-tsan)
 include ../../sanitizers/sanitizers.mk
 # 3DECKER-NX: tests that `run` built for a long time and that no line of it ran (their `run: $(B)/t_x` lines only build them)
-ALSO = t_android_bc1alpha t_android_depth_resolve t_android_fgpace t_android_finite t_android_gbmove t_android_glattr t_android_glsl_fix t_android_holes t_android_imglife \
+ALSO = t_android_bc1alpha t_android_depth_resolve t_android_fbzero t_android_fgpace t_android_finite t_android_gbmove t_android_glattr t_android_glsl_fix t_android_holes t_android_imglife \
 	t_android_mali_trimcull t_android_orphan t_android_panel t_android_pend_race t_android_psosync t_android_resscale t_android_spvpatch t_android_tbuf t_android_tf \
 	t_android_unreserve t_android_vwidx t_android_warmnote t_android_zonly t_audio_feed t_diag_dedup t_movie_vui
 .PHONY: $(ALSO:%=also-%)
@@ -925,6 +929,10 @@ $(B)/t_android_mali_bcbands: t_android_mali_bcbands.c ../../gfx/vk_android_mali/
 run: $(B)/t_android_mali_bindmemo
 $(B)/t_android_mali_bindmemo: t_android_mali_bindmemo.c ../../gfx/vk_android_mali/vka_bindmemo.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -I.. -o $@ t_android_mali_bindmemo.c
+# 3DECKER-NX: the savings of MaliPeanutGPT-G720 (vk_android_mali/vka_mali_save.h); how the replay uses them: dm/tools/tests/test_mali_save.py
+run: $(B)/t_android_mali_save
+$(B)/t_android_mali_save: t_android_mali_save.c ../../gfx/vk_android_mali/vka_mali_save.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_mali_save.c
 # 3DECKER-NX: DM_VK_AHB_ALIAS's account of what is aliased (vk_android_mali/vka_ahbplan.h)
 run: $(B)/t_android_mali_ahbplan
 $(B)/t_android_mali_ahbplan: t_android_mali_ahbplan.c ../../gfx/vk_android_mali/vka_ahbplan.h | $(B)
@@ -1010,6 +1018,10 @@ run: $(B)/t_android_bc1alpha
 $(B)/t_android_finite: t_android_finite.c $(VKA)/vka_finite.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_finite.c
 run: $(B)/t_android_finite
+# 3DECKER-NX: which buffer textures start from zeros before their first write (vka_fbzero.h, DM_VK_FRESH_BUF_ZERO)
+$(B)/t_android_fbzero: t_android_fbzero.c $(VKA)/vka_fbzero.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -I.. -o $@ t_android_fbzero.c
+run: $(B)/t_android_fbzero
 $(B)/t_android_vwidx: t_android_vwidx.c $(VKA)/vka_vwidx.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_vwidx.c
 run: $(B)/t_android_vwidx
@@ -1670,4 +1682,11 @@ pause-native-wait: $(B)/t_pause_native_wait
 peanuts-host: pause-native-wait
 $(B)/t_pause_native_wait: t_pause_native_wait.c ../hle_thread.c ../hle_oe.c ../hle.h ../dm.h $(GAME_H) | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-format -Wno-unused-function -Wno-unused-variable $(PN_ASIF) -DDM_TEST_THREAD_ENTER -I.. $(GINC) -o $@ t_pause_native_wait.c -lpthread -lm
+# t_peanuts_origcode: a companion's reads of the game's code as its file has it (dm/peanuts/orig_code.h): main's table, one for each extra module (NRO), files missing or wrong
+.PHONY: peanuts-origcode
+peanuts-origcode: $(B)/t_peanuts_origcode
+	$(B)/t_peanuts_origcode
+peanuts-host: peanuts-origcode
+$(B)/t_peanuts_origcode: t_peanuts_origcode.c ../../peanuts/orig_code.h | $(B)
+	$(CLANG) -std=gnu11 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -o $@ t_peanuts_origcode.c -lpthread
 # PEANUTS end

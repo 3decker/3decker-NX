@@ -172,16 +172,18 @@ def table(catalog):
     by_id = {g['title_id']: g for g in catalog['games']}
     ver = catalog['app_version']
     later = [g for g in by_id.values() if upcoming(g, ver)]
-    head = f'This table has the {len(by_id) - len(later)} Switch 1 games with a profile in Peanuts Native {ver}'
+    ns2 = [g for t, g in by_id.items() if t.startswith('04') and g not in later]   # 3DECKER-NX: a Switch 2 game that the Switch 1 engine plays: in the table, not in its count, as in games.tsv
+    head = f'This table has the {len(by_id) - len(later) - len(ns2)} Switch 1 games with a profile in Peanuts Native {ver}'
     if later:
         nxt = sorted({g['since'] for g in later}, key=vkey)
         head += f', and {len(later)} more {"are" if len(later) > 1 else "is"} coming in {" and ".join(nxt)} (marked in the table)'
     head += (f'. A profile is how the app prepares a game, not a promise that it works: many of these games are untested. The [compatibility list]({COMPATIBILITY}) '
              'has what players report of each game')
+    if ns2: head += f'. The table also lists {len(ns2)} Switch 2 {"games" if len(ns2) > 1 else "game"} that the same engine plays, not counted here: ' + ', '.join(sorted(g['name'] for g in ns2))
     others = catalog.get('other_programs') or 0
     if others:
-        head += (f'. The count of Switch 1 profiles is {others} higher than this table\'s, because {others} of them are for another program of a game listed here'
-                 if others > 1 else '. The count of Switch 1 profiles is 1 higher than this table\'s, because 1 of them is for another program of a game listed here')
+        head += (f'. The count of Switch 1 profiles is {others} higher than that number, because {others} of them are for another program of a game listed here'
+                 if others > 1 else '. The count of Switch 1 profiles is 1 higher than that number, because 1 of them is for another program of a game listed here')
     lines = [head + '. The Companion column shows whether a game appears in the '
              'Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. '
              'Updates are shown as version numbers or numeric update IDs.', '',

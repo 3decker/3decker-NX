@@ -28,7 +28,7 @@ public final class ClearDataPage extends Activity {
             long backups = size(new File(root, "save-backups"));
             long builds = size(new File(root, "packs"));
             // 3DECKER-NX: the other consoles keep their saves in this app's storage too, and a clear takes them (the page named only Switch 1's)
-            long gc = size(new File(root, "dolphin/GC")) + size(new File(root, "dolphin/Wii")) + size(new File(root, "dolphin/StateSaves"));
+            long gc = size(new File(root, "dolphin/GC")) + size(new File(root, "dolphin/Triforce")) + size(new File(root, "dolphin/Wii")) + size(new File(root, "dolphin/StateSaves"));
             long wiiu = size(new File(root, "cemu/mlc01/usr/save"));   // the saves only, not installed updates and DLC beside them
             long s2 = size(new File(root, "s2/saves")) + size(new File(root, "s2/save")) + size(new File(getFilesDir(), "s2/saves"));   // s2 AppStorage.save: s2/saves/<id>
             runOnUiThread(() -> {

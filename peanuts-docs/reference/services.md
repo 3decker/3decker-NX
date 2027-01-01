@@ -1319,6 +1319,14 @@ Most service calls can be found before they crash, before the first boot or the 
 - **Fix:** the hook returns the six types in order with the stand-in TTFs past the header, whatever `font_skip` says (`hle_sdk16.c`).
 - **Found on:** [Rhythm Heaven Groove](../../dm/games/0100D9F01D474000/README.md) (SDK 21.4.0, one boot).
 
+### Shared fonts of a 32-bit game
+
+- **Symptom:** the game stops before its first picture; the log says `host call _ZN2nn6fontll18ScalableFontEngine8GetErrorEv … refused: the 32-bit name has another number of parameters than the host function`.
+- **Cause:** the 32-bit bridge (`dm/host/a32/a32_bridge.c`) makes a call when the parameters of the game's name agree with the host's declaration, and `hle_fontll.c` declared all 23 members of the engine with eight words. Behind it, three more that would have stopped it next: `GetSharedFont` filled 0x18 bytes per font where a 32-bit `SharedFontData` has 12 {u32 type, u32 address, u32 size}; the fonts were mapped above 4 GB; and the work memory the host gives an engine with a small buffer was too.
+- **Fix:** each member is declared with the parameters it has, as pointer-wide words. In a 32-bit game (`dm_guest_ptr4`) the fonts and that work memory come from the host's pages below 4 GB (`dm_guest_low_try`; about 17 MB for the firmware's six fonts), and the records are 12 bytes. Without room there a font counts as not found, and an engine keeps the game's own buffer. Also, a host function that takes no argument accepts any name (the shop pages and others, 34 names).
+- **Check:** `test_a32_fontll.py` plans every host function as a 32-bit game spells it: 22 of 1,412 stay refused, listed there, all with structs by value or as results. `t_shared_font.c` has the layouts. The 12 bytes are from seedds/nxnative (MIT), where the game ran on a Mac; not run on a phone.
+- **Found on:** [Rune Factory 4 Special](../../dm/games/010051D00E3A4000/README.md) (SDK 6.5.0).
+
 ### Shared font load request
 
 - **Fix:** `pl::RequestSharedFontLoad` is hooked (an SDK 20 call that reaches a service).
@@ -1677,3 +1685,18 @@ The collector also reads `.nrolz` containers, which Super Mario Sunshine 1.1.4 u
 - **Fix:** `hle_swkbd.c` now hooks the UTF-8 `InlineKeyboard` callbacks (`ikb_str_arg_u8`, converting the entered text to UTF-8) and `SetUtf8Mode`, tracks `has_words` in `SetUserWordInfo` / `UnsetUserWordInfo` behind the opt-in `game.tsv` key `ikb_word_guard` (`off` by default) so `released_due` only fires when words were actually registered for games that enable it, and supports an optional per-game `game.tsv` key `ikb_appear_delay` (`0` default = `1` tick, range `0..120`, overridden by `DM_SWKBD_INLINE_DELAY`) for games that need extra `Calc` ticks between `Appear` and the host input box.
 - **Found on:** Monster Hunter Stories 2: Wings of Ruin (`0100E21011446000`, `1.5.2`, profile in #1429).
 <!-- PEANUTS end -->
+
+### A title screen that waits for a sign-in for ever
+
+- **Symptom:** the title logo stays and no button does anything (EA SPORTS FC 24, by ibuhs's notes).
+- **Cause:** the game's control data has `startup_user_account` 0, so the console opens no user before the start, and the game waits for the event of its own sign-in. A host that gives a user to `account::TryOpenPreselectedUser` leaves nothing to sign in. The game also asks a name for a second controller's handle it never filled: answered, that user counts as signed in.
+- **Fix:** `DM_NO_PRESELECTED_USER=1`, the game's option (`dm/host/hle_account.c`): no preselected user, and 2124-0100 for the name of a Uid of no user. Off for every other game. After ibuhs/FC24iOS (MIT), which applies it by the control data and by a profile key.
+- **Found on:** [EA SPORTS FC 24](../../dm/games/0100BDB01A0E6000/README.md), not run here.
+- **Check:** `dm/host/tests/t_account.c`.
+
+### A game module's clean-up frees memory the game has reused
+
+- **Symptom:** LEGO Harry Potter Collection closed on **Quit To Launcher** after 16 minutes of Years 1–4, in the allocator of the module being unloaded (by ibuhs's notes, on an iPhone).
+- **Cause:** a static destructor of the NRO gives back a block whose memory the game has used again since. The destructors check the pool's pointer first.
+- **Fix:** `ro::UnloadModule` clears that pointer before the module's fini (`dm/host/hle_ro.c` `nro_fini_null`, by the NRO's SHA-256). The rest of the fini runs: it returns the heap the next module needs. After ibuhs/LegoHarryPotterCollectioniOS (MIT).
+- **Check:** `dm/tools/tests/test_nro_fini_null.py`; the game was not run here.

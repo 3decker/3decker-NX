@@ -5813,6 +5813,8 @@ Pause first to forget or delete.	Mettez d'abord en pause pour oublier ou supprim
 Pick another pack folder	Choisir un autre dossier de pack
 Prepare {}?	Préparer {} ?
 Preparing {}	Préparation de {}
+Preparing {} stopped	Préparation de {} arrêtée
+Tap to see why	Touchez pour voir pourquoi
 Resume the build?	Reprendre la préparation ?
 The app could not save this build's progress: {}	L'app n'a pas pu enregistrer la progression de cette préparation : {}
 The app could not use this build: {}\n\nBuild: {}	L'app n'a pas pu utiliser cette préparation : {}\n\nPréparation : {}
@@ -6039,6 +6041,7 @@ The stutter_ lines say how the game stuttered after its first minute: how many l
 The missing_files line has the names of the game's own files that it asked for and did not find, 5 at most.	La ligne missing_files contient les noms des fichiers du jeu lui-même qu'il a demandés et n'a pas trouvés, 5 au maximum.
 No other file names are in it, and no folders of your phone or accounts.	Aucun autre nom de fichier n'y figure, ni aucun dossier de votre téléphone ni compte.
 These lines come from the game's log, and do not go if you leave the log out: last_files, the game's own files it read just before it closed; not_drawn, what was left out of the picture; missing_shaders, the graphics (shaders) the game did not find; graphics_memory, how much graphics memory was used, free and allowed.	Ces lignes viennent du journal (log) du jeu et ne partent pas si vous ne le joignez pas : last_files, les fichiers du jeu lui-même lus juste avant sa fermeture ; not_drawn, ce qui n'a pas été affiché ; missing_shaders, les graphismes (shaders) que le jeu n'a pas trouvés ; graphics_memory, la mémoire graphique utilisée, libre et autorisée.
+The app_stopped line says why the app itself, not a game, stopped the last time, in the last 7 days: the kind of reason Android gives and, if it was not responding, where it was in the app's own code. It does not go if you leave the log out.	La ligne app_stopped dit pourquoi l'application elle-même, et non un jeu, s'est arrêtée la dernière fois, au cours des 7 derniers jours : le type de raison donné par Android et, si elle ne répondait plus, à quel endroit de son propre code elle se trouvait. Elle ne part pas si vous ne joignez pas le journal.
 # The save folder of a game of a collection (Folders.question, SavePick)
 You picked a save folder for {}, but the app kept playing the save in another folder. That is corrected now, so choose which save plays.	Vous avez choisi un dossier de sauvegarde pour {}, mais l'app a continué à utiliser la sauvegarde d'un autre dossier. C'est corrigé maintenant, choisissez donc quelle sauvegarde utiliser.
 The folder you picked for {} holds a save, and so does the one the game plays now. Choose which save plays.	Le dossier choisi pour {} contient une sauvegarde, et celui que le jeu utilise maintenant aussi. Choisissez quelle sauvegarde utiliser.
@@ -6848,6 +6851,8 @@ More free memory (test)	Plus de mémoire libre (test)
 Only with "Fit in 32-bit memory" on, and only on phones short of 32-bit memory: moves part of the graphics memory out of the game's own, so the game has more left. Try it if sound is missing. Untested. Restart the game to apply.	Seulement avec « Tenir dans la mémoire 32 bits » activé, et seulement sur les téléphones qui manquent de mémoire 32 bits : sort une partie de la mémoire graphique de celle du jeu, pour qu'il lui en reste plus. À essayer s'il manque du son. Non testé. Redémarrez le jeu pour l'appliquer.
 Blending fix	Correctif du mélange des couleurs
 Gives the game the second colour it blends some parts of the picture with. Untested. Turn it off if the picture looks worse or the game stops.	Donne au jeu la deuxième couleur avec laquelle il mélange certaines parties de l'image. Non testé. Désactivez-le si l'image est moins bonne ou si le jeu s'arrête.
+Sign-in on the title screen	Choix du joueur à l'écran titre
+Lets the game choose the player on its title screen, as on the console. Turn it off only if the game does not get past that screen. Untested. Restart the game to apply.	Laisse le jeu choisir le joueur sur son écran titre, comme sur la console. Désactivez-le seulement si le jeu ne dépasse pas cet écran. Non testé. Redémarrez le jeu pour l'appliquer.
 Prepare shaders from gameplay	Préparer les shaders d'après le jeu
 Prepare programs learned from draws instead of all shader pairs. This avoids running out of memory at startup. New effects may pause the first time they appear. Restart the game to apply.	Prépare seulement les shaders déjà utilisés en jouant, au lieu de toutes les combinaisons. La mémoire ne vient ainsi pas à manquer au démarrage. Les nouveaux effets peuvent causer une pause la première fois qu'ils apparaissent. Redémarrez le jeu pour l'appliquer.
 Faster loading screens	Écrans de chargement plus rapides
@@ -7211,6 +7216,12 @@ Text in the menus	Texte des menus
 Draws the game's letters, which the processor writes into memory the app took for the GPU's. Without it, menus and numbers have no text. Restart the game to apply.	Dessine les lettres du jeu, que le processeur écrit dans une mémoire que l’app croyait réservée à la puce graphique. Sans cela, les menus et les chiffres n’ont pas de texte. Redémarrez le jeu pour appliquer.
 Fix for the frozen picture	Correctif de l’image figée
 For a picture that stops for good while the sound goes on: when two parts of the game wait for each other, one is let through. Untested. Restart the game to apply.	Pour une image qui se fige pour de bon alors que le son continue : quand deux parties du jeu s’attendent l’une l’autre, l’une passe. Non testé. Redémarrez le jeu pour appliquer.
+White flashes fix	Correctif des flashs blancs
+For the whole picture flashing white, for a moment or for seconds: clears the game's particle memory before its first use. Untested. Restart the game to apply.	Pour une image entière qui flashe en blanc, un instant ou plusieurs secondes : vide la mémoire des particules du jeu avant sa première utilisation. Non testé. Redémarrez le jeu pour appliquer.
+White flashes fix (old picture data)	Correctif des flashs blancs (restes d’image)
+Clears invalid values that new pictures inherit from memory used before. Goes with the fix above. Untested. Restart the game to apply.	Efface les valeurs non valides que les nouvelles images héritent de la mémoire déjà utilisée. Va avec le correctif ci-dessus. Non testé. Redémarrez le jeu pour appliquer.
+Fix for crashes and endless loading	Correctif des fermetures et chargements sans fin
+For a game that closes while you play, or a loading screen that never ends: corrects how the parts of the game's engine wait for each other. Untested. Restart the game to apply.	Pour un jeu qui se ferme pendant la partie, ou un écran de chargement qui ne finit jamais : corrige la façon dont les parties du moteur du jeu s’attendent entre elles. Non testé. Redémarrez le jeu pour appliquer.
 Fix for random crashes	Correctif des fermetures aléatoires
 Keeps the memory the game has just let go for a little longer, for a game that closes at random. Does nothing while Save states is on. Untested. Restart the game to apply.	Garde un peu plus longtemps la mémoire que le jeu vient de libérer, pour un jeu qui se ferme au hasard. Sans effet quand « États sauvegardés » est activé. Non testé. Redémarrez le jeu pour appliquer.
 Scene fix	Correctif de la scène
@@ -7286,7 +7297,7 @@ Remove {} data?	Supprimer les données de {} ?
 {} is damaged: several of the game's files are only zeros, because the copy was cut. The game may open and close later. Copy it again from the original.	{} est endommagé : plusieurs des fichiers du jeu ne contiennent que des zéros, car la copie a été coupée. Le jeu peut s'ouvrir puis se fermer plus tard. Copiez-le à nouveau depuis l'original.
 Choose a cover	Choisir une jaquette
 Use the usual cover	Reprendre la jaquette habituelle
-A Switch 2 game: these folders are for Switch 1 games. Open the Switch 2 section, tap + and choose this file there.	Un jeu Switch 2 : ces dossiers sont pour les jeux Switch 1. Ouvrez la section Switch 2, touchez + et choisissez-y ce fichier.
+A Switch 2 game that was not added by itself: it has to be imported first, you removed it from the list, or this app has no profile for it. Open the Switch 2 section, tap + and choose this file there.	Un jeu Switch 2 qui n'a pas été ajouté tout seul : il faut d'abord l'importer, vous l'avez retiré de la liste, ou cette app n'a pas de profil pour lui. Ouvrez la section Switch 2, touchez + et choisissez-y ce fichier.
 One of its game files could not be read while its shaders were collected, so something may be missing from the picture. You can play it. If you notice it, please send a report.	Un des fichiers du jeu n'a pas pu être lu pendant la collecte des shaders : il peut donc manquer quelque chose à l'image. Vous pouvez y jouer. Si vous le remarquez, envoyez un signalement.
 {} of its game files could not be read while its shaders were collected, so something may be missing from the picture. You can play it. If you notice it, please send a report.	{} fichiers du jeu n'ont pas pu être lus pendant la collecte des shaders : il peut donc manquer quelque chose à l'image. Vous pouvez y jouer. Si vous le remarquez, envoyez un signalement.
 No log is sent with it.	Aucun journal n'est envoyé avec.
@@ -8015,3 +8026,343 @@ Installed, {}	Installée, {}
 You ticked {}	Vous en avez coché {}
 Nothing changed. Connect to download {}.	Rien n'a changé. Connectez-vous pour télécharger {}.
 You free up {}. Your saves and your games stay.	Vous libérez {}. Vos sauvegardes et vos jeux restent.
+Map	Carte
+Map on the lower screen	Carte sur l'écran inférieur
+Where you are and what is left to find in each area	Où vous êtes et ce qu'il reste à trouver dans chaque zone
+Map: where you are and what is left to find here	Carte : où vous êtes et ce qu'il reste à trouver ici
+This map is for another game version	Cette carte est pour une autre version du jeu
+It works with version 1.1.1. Your game is not changed.	Elle fonctionne avec la version 1.1.1. Votre jeu n'est pas modifié.
+The map shows up here once you load your save	La carte s'affiche ici une fois votre partie chargée
+No map for this place	Pas de carte pour ce lieu
+Opening the map	Ouverture de la carte
+Show places	Afficher les lieux
+In this area	Dans cette zone
+Nothing left to find here	Plus rien à trouver ici
+Gold Skulltulas	Skulltulas d'or
+Pieces of Heart	Quarts de cœur
+Great Fairies	Grandes Fées
+Chests	Coffres
+Can damage the save	Peut abîmer la sauvegarde
+This cheat can damage your save	Ce cheat peut abîmer votre sauvegarde
+It can leave an item in your bag in a way the game does not accept. Then the game closes each time it loads that save.	Il peut laisser un objet du sac dans un état que le jeu n'accepte pas. Le jeu se ferme alors à chaque chargement de cette sauvegarde.
+The person who made this cheat warns that it can damage the save.	La personne qui a créé ce cheat prévient qu'il peut abîmer la sauvegarde.
+Turning it off later does not repair the save.	Le désactiver ensuite ne répare pas la sauvegarde.
+Back up your saves first. The cheat stays off until you turn it on.	Copiez d'abord vos sauvegardes. Le cheat reste désactivé jusqu'à ce que vous l'activiez.
+Saves cannot be backed up while the game runs: stop the game and use Back up saves on its Saves tab first.	Impossible de copier les sauvegardes pendant que le jeu tourne : arrêtez d'abord le jeu et utilisez Copier les sauvegardes dans son onglet Sauvegardes.
+Items you already have are usually fine. One you do not have yet, as when you visit a shop or get a Mega Stone, can end up in your bag in a way the game does not accept. Then the game closes each time it loads that save.	Avec les objets que vous avez déjà, tout va bien en général. Un objet que vous n'avez pas encore, par exemple dans une boutique ou quand vous obtenez une Méga-Gemme, peut se retrouver dans le sac dans un état que le jeu n'accepte pas. Le jeu se ferme alors à chaque chargement de cette sauvegarde.
+No backup was made. Use Back up saves on the game's Saves tab.	Aucune copie n'a été faite. Utilisez Copier les sauvegardes dans l'onglet Sauvegardes du jeu.
+No room on the phone for:\n{}\n\nThe other saves are in {}	Pas assez de place sur le téléphone pour :\n{}\n\nLes autres sauvegardes sont dans {}
+{} (automatic, before a restore)	{} (automatique, avant une restauration)
+{} (automatic, before the first start of a new build)	{} (automatique, avant le premier démarrage d'une nouvelle préparation)
+{} files, {}	{} fichiers, {}
+{} files, {} (with the device save)	{} fichiers, {} (avec la sauvegarde de l'appareil)
+{} file, {}	{} fichier, {}
+{} file, {}, last saved {}	{} fichier, {}, dernière sauvegarde : {}
+{} files, {}, last saved {}	{} fichiers, {}, dernière sauvegarde : {}
+from {}	de {}
+{}'s save	Sauvegarde de {}
+User {}…	Utilisateur {}…
+{} (before a restore)	{} (avant une restauration)
+{} (newest)	{} (la plus récente)
+{} (before a restore) (newest)	{} (avant une restauration) (la plus récente)
+{}'s current save	Sauvegarde actuelle de {}
+Removed user {}	Utilisateur retiré {}
+{}: a backup or restore of it is working	{} : une copie ou une restauration est en cours
+{}: it is running	{} : il est en cours d'exécution
+{}: only the emulator's device save, or an empty folder	{} : seulement la sauvegarde de l'appareil de l'émulateur, ou un dossier vide
+{}: its Saves tab shows a removed user's save	{} : son onglet Sauvegardes affiche la sauvegarde d'un utilisateur retiré
+{}  ·  current	{}  ·  actuel
+{} users · games start with {}	{} utilisateurs · les jeux démarrent avec {}
+Exporting {}'s pack…	Exportation du paquet de {}…
+Importing {}'s pack…	Importation du paquet de {}…
+{} (recommended)	{} (recommandé)
+{} (default)	{} (par défaut)
+Game default ({})	Par défaut du jeu ({})
+{} axes	{} axes
+{}'s room	Salle de {}
+Couldn't reach {}'s room	Impossible de joindre la salle de {}
+{}, on this Wi-Fi	{}, sur ce Wi-Fi
+{} rooms nearby	{} salles à proximité
+1 room nearby: {}'s room	1 salle à proximité : celle de {}
+{}'s room needs a newer 3decker-NX	La salle de {} demande un 3decker-NX plus récent
+{}'s room runs an older 3decker-NX	La salle de {} utilise un 3decker-NX plus ancien
+{} is not in your games	{} n'est pas dans vos jeux
+{}'s room plays a game you don't have	La salle de {} joue à un jeu que vous n'avez pas
+{}'s room plays version {}	La salle de {} joue à la version {}
+{}'s room plays another version	La salle de {} joue à une autre version
+{}'s room has other mods on	La salle de {} a d'autres mods activés
+{}'s room is full	La salle de {} est pleine
+Build {} first	Préparez d'abord {}
+{} isn't connected yet	{} n'est pas encore connecté
+{}'s flag beside your name	Le drapeau de {} à côté de votre nom
+Version {}, downloading, {}	Version {}, téléchargement, {}
+Version {}, paused at {}	Version {}, en pause à {}
+Version {} is downloaded and ready to install	La version {} est téléchargée et prête à installer
+Version {} is being installed	La version {} est en cours d'installation
+{} versions	{} versions
+{}, ready	{}, prête
+{} games build with one	{} jeux se préparent avec un
+{} games have one	{} jeux en ont un
+{}, tested	{}, testé
+{} tested mods	{} mods testés
+{}. What's new	{}. Nouveautés
+{}, needs a newer version of 3decker-NX	{}, demande une version plus récente de 3decker-NX
+{} game options of its own	{} options propres au jeu
+{} Miis, shared by every user	{} Mii, partagés par tous les utilisateurs
+{} across {} games	{} sur {} jeux
+{} across {} game	{} sur {} jeu
+{}: {} this time	{} : {} cette fois
+{}: {} this time, {} in all	{} : {} cette fois, {} au total
+{} fit this game	{} conviennent à ce jeu
+{} of yours fit	{} des vôtres conviennent
+{} is on the stand	{} est sur le support
+{}, made for {}	{}, fait pour {}
+{} images	{} images
+1 game builds with one	1 jeu se prépare avec un
+1 game has one	1 jeu en a un
+A game option of its own	Une option propre au jeu
+1 Mii, shared by every user	1 Mii, partagé par tous les utilisateurs
+1 room nearby	1 salle à proximité
+Save\n{} file, {}	Sauvegarde\n{} fichier, {}
+Save\n{} files, {}	Sauvegarde\n{} fichiers, {}
+Save\n{} file, {}, last saved {}	Sauvegarde\n{} fichier, {}, dernière sauvegarde : {}
+Save\n{} files, {}, last saved {}	Sauvegarde\n{} fichiers, {}, dernière sauvegarde : {}
+Restore {}'s save of {} from	Restaurer la sauvegarde de {} pour {} depuis
+{} (3D view follows it; HUD and menus keep their 16:9 layout)	{} (la vue 3D le suit ; le HUD et les menus gardent leur disposition 16:9)
+{} (native: cameras and menus laid out for {})	{} (natif : caméras et menus conçus pour {})
+{}, this screen shows up to {} fps	{}, cet écran affiche jusqu'à {} fps
+{} (experimental), this screen shows up to {} fps	{} (expérimental), cet écran affiche jusqu'à {} fps
+{}, unavailable for this game	{}, indisponible pour ce jeu
+{} (experimental), unavailable for this game	{} (expérimental), indisponible pour ce jeu
+{} fps (experimental)	{} fps (expérimental)
+The base game, {}	Le jeu de base, {}
+{}, with the game	{}, avec le jeu
+{}  (the app's gpu_drivers folder)	{}  (dossier gpu_drivers de l'app)
+{} (the game's own)	{} (celle du jeu)
+the game's own	celle du jeu
+the game's own dynamic resolution	la résolution dynamique du jeu
+about {}x{}	environ {}x{}
+dynamic, at least {}	dynamique, au moins {}
+window {} · 3D {}	fenêtre {} · 3D {}
+window {} · 3D about {}	fenêtre {} · 3D environ {}
+window {} · 3D dynamic, at least {}	fenêtre {} · 3D dynamique, au moins {}
+window {} · 3D dynamic, at least about {}	fenêtre {} · 3D dynamique, au moins environ {}
+{}  ·  games start with this user	{}  ·  les jeux démarrent avec cet utilisateur
+Changes {} places in the game's code. Off puts the original code back.	Modifie {} endroits dans le code du jeu. Désactivé, le code d'origine est rétabli.
+Changes 1 place in the game's code. Off puts the original code back.	Modifie 1 endroit dans le code du jeu. Désactivé, le code d'origine est rétabli.
+While you hold {}, it changes {} places in the game's code. Let go and the original code is back.	Tant que vous maintenez {}, il modifie {} endroits dans le code du jeu. Relâchez et le code d'origine revient.
+While you hold {} or {}, it changes {} places in the game's code. Let go and the original code is back.	Tant que vous maintenez {} ou {}, il modifie {} endroits dans le code du jeu. Relâchez et le code d'origine revient.
+While you hold {}, it changes 1 place in the game's code. Let go and the original code is back.	Tant que vous maintenez {}, il modifie 1 endroit dans le code du jeu. Relâchez et le code d'origine revient.
+While you hold {} or {}, it changes 1 place in the game's code. Let go and the original code is back.	Tant que vous maintenez {} ou {}, il modifie 1 endroit dans le code du jeu. Relâchez et le code d'origine revient.
+Changes the game's data. No code is changed.	Modifie les données du jeu. Aucun code n'est changé.
+While you hold {}, it changes the game's data. No code is changed.	Tant que vous maintenez {}, il modifie les données du jeu. Aucun code n'est changé.
+While you hold {} or {}, it changes the game's data. No code is changed.	Tant que vous maintenez {} ou {}, il modifie les données du jeu. Aucun code n'est changé.
+Writes one number into the game's data: {}. No code is changed.	Écrit un nombre dans les données du jeu : {}. Aucun code n'est changé.
+While you hold {}, it writes one number into the game's data: {}. No code is changed.	Tant que vous maintenez {}, il écrit un nombre dans les données du jeu : {}. Aucun code n'est changé.
+While you hold {} or {}, it writes one number into the game's data: {}. No code is changed.	Tant que vous maintenez {} ou {}, il écrit un nombre dans les données du jeu : {}. Aucun code n'est changé.
+Changes the game's data through a chain of pointers. No code is changed.	Modifie les données du jeu par une chaîne de pointeurs. Aucun code n'est changé.
+While you hold {}, it changes the game's data through a chain of pointers. No code is changed.	Tant que vous maintenez {}, il modifie les données du jeu par une chaîne de pointeurs. Aucun code n'est changé.
+While you hold {} or {}, it changes the game's data through a chain of pointers. No code is changed.	Tant que vous maintenez {} ou {}, il modifie les données du jeu par une chaîne de pointeurs. Aucun code n'est changé.
+Writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	Écrit un nombre dans les données du jeu, trouvé par une chaîne de pointeurs : {}. Aucun code n'est changé.
+While you hold {}, it writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	Tant que vous maintenez {}, il écrit un nombre dans les données du jeu, trouvé par une chaîne de pointeurs : {}. Aucun code n'est changé.
+While you hold {} or {}, it writes one number into the game's data, found through a chain of pointers: {}. No code is changed.	Tant que vous maintenez {} ou {}, il écrit un nombre dans les données du jeu, trouvé par une chaîne de pointeurs : {}. Aucun code n'est changé.
+From {}. In {}.	De {}. Dans {}.
+From {}, your zip	De {}, votre zip
+From {}, your zip.	De {}, votre zip.
+From {}, your zip. In {}.	De {}, votre zip. Dans {}.
+From {}, your folder	De {}, votre dossier
+From {}, your folder.	De {}, votre dossier.
+From {}, your folder. In {}.	De {}, votre dossier. Dans {}.
+From {}, your file	De {}, votre fichier
+From {}, your file.	De {}, votre fichier.
+From {}, your file. In {}.	De {}, votre fichier. Dans {}.
+This layout cannot be used: {}.	Cette disposition ne peut pas être utilisée : {}.
+its screens are not a list of screens	ses écrans ne sont pas une liste d'écrans
+a screen has no size ({})	un écran n'a pas de taille ({})
+screen {} has no controls	l'écran {} n'a aucune commande
+a colour is not a colour ({})	une couleur n'est pas valide ({})
+a colour is for a control it does not have ({})	une couleur est pour une commande qu'elle n'a pas ({})
+the opacity is outside 10 to 100 %	l'opacité n'est pas entre 10 et 100 %
+the overall size is outside 60 to 150 %	la taille générale n'est pas entre 60 et 150 %
+button {} presses a button the Switch does not have ({})	le bouton {} appuie sur un bouton que la Switch n'a pas ({})
+button {}'s macro does not have 1 to {} steps	la macro du bouton {} n'a pas de 1 à {} étapes
+button {}'s macro has a step that presses nothing	la macro du bouton {} a une étape qui n'appuie sur rien
+button {}'s macro holds a step outside {} to {} ms	la macro du bouton {} maintient une étape hors de {} à {} ms
+button {}'s macro has a pause outside 0 to {} ms	la macro du bouton {} a une pause hors de 0 à {} ms
+screen {} has something that is not a control	l'écran {} contient autre chose qu'une commande
+it has a control this version does not know ({})	elle a une commande que cette version ne connaît pas ({})
+control {} is there twice on one screen	la commande {} est deux fois sur un même écran
+control {} is of the wrong kind	la commande {} n'est pas du bon type
+control {} is placed outside the screen	la commande {} est en dehors de l'écran
+control {} has a size outside 0.5 to 4.0	la taille de la commande {} n'est pas entre 0.5 et 4.0
+control {} is neither shown nor hidden	la commande {} n'est ni affichée ni masquée
+button {} presses nothing	le bouton {} n'appuie sur rien
+button {} counts its turbo over a time outside 1 to {} seconds	le turbo du bouton {} est compté sur une durée hors de 1 à {} secondes
+button {} has a turbo outside 0 to {} presses a second	le turbo du bouton {} n'est pas entre 0 et {} appuis par seconde
+button {} neither stays on after a tap nor does not	le bouton {} ne dit pas s'il reste enfoncé après un appui
+stick {} has a mode it cannot have ({})	le stick {} a un mode qu'il ne peut pas avoir ({})
+control {} has a colour that is not a colour ({})	la commande {} a une couleur qui n'est pas valide ({})
+control {} has an opacity outside 10 to 100 %	l'opacité de la commande {} n'est pas entre 10 et 100 %
+screen {} has more than {} controls	l'écran {} a plus de {} commandes
+its picture places are not a list of screens	les emplacements de son image ne sont pas une liste d'écrans
+the picture's place on screen {} is not one	l'emplacement de l'image sur l'écran {} n'est pas valide
+the picture's place on screen {} is outside the screen	l'emplacement de l'image sur l'écran {} est en dehors de l'écran
+a picture that fills no control ({})	une image qui ne va dans aucune commande ({})
+{} pictures that fill no control	{} images qui ne vont dans aucune commande
+its other profiles ({})	ses autres profils ({})
+1 game's own layout (by PlayStation 2 serial)	la disposition propre à 1 jeu (par numéro de série PlayStation 2)
+{} games' own layouts (by PlayStation 2 serial)	les dispositions propres à {} jeux (par numéro de série PlayStation 2)
+{} more named layouts of a game ({} are kept)	{} autres dispositions nommées d'un jeu ({} sont gardées)
+tap to hold on {}	maintien par appui sur {}
+rapid fire on {}	tir rapide sur {}
+not removed ({})	non retiré ({})
+not removed (a build of the game uses them now, or they cannot be locked): {}	non retiré (une préparation du jeu les utilise, ou ils ne peuvent pas être verrouillés) : {}
+not all of {} could be removed: {}	impossible de tout retirer de {} : {}
+not all of {} could be deleted: {}	impossible de tout supprimer de {} : {}
+not deleted ({}): {}	non supprimé ({}) : {}
+the empty folder {} stays	le dossier vide {} reste
+a copy that is being written now	une copie en cours d'écriture
+a copy that is being written now: {}	une copie en cours d'écriture : {}
+cannot resolve {}	chemin introuvable : {}
+an app folder itself	un dossier de l'app elle-même
+an app folder itself: {}	un dossier de l'app elle-même : {}
+outside the app's folders	en dehors des dossiers de l'app
+outside the app's folders: {}	en dehors des dossiers de l'app : {}
+a save folder cannot be resolved: {}	un dossier de sauvegardes est introuvable : {}
+a save	une sauvegarde
+a save: {}	une sauvegarde : {}
+holds a save	contient une sauvegarde
+holds a save: {}	contient une sauvegarde : {}
+beside a save, named after it	à côté d'une sauvegarde, avec son nom
+beside a save, named after it: {}	à côté d'une sauvegarde, avec son nom : {}
+the update picked on the game page ({})	la mise à jour choisie sur la page du jeu ({})
+the update the .nup has ({})	la mise à jour que contient le .nup ({})
+an update as new as the one the .nup has ({}; {} is {})	une mise à jour aussi récente que celle du .nup ({} ; {} est {})
+{} of the DLC the .nup has	{} des DLC que contient le .nup
+{} of the DLC the .nup has ({})	{} des DLC que contient le .nup ({})
+the base game ({})	le jeu de base ({})
+update {} ({})	mise à jour {} ({})
+no update	aucune mise à jour
+no DLC	aucun DLC
+it is not a build kit	ce n'est pas un kit de préparation
+it is not a build kit of a format this app knows	ce n'est pas un kit de préparation d'un format que l'app connaît
+its {} is too large	son {} est trop gros
+its {} is too large, or it unpacks to more than {} MB	son {} est trop gros, ou il dépasse {} Mo une fois décompressé
+it unpacks to more than {} MB	il dépasse {} Mo une fois décompressé
+this app version has no game {}	cette version de l'app n'a pas le jeu {}
+this app version has no game {}, and the kit has no index row that adds it	cette version de l'app n'a pas le jeu {}, et le kit n'a pas la ligne d'index qui l'ajoute
+it holds code ({})	il contient du code ({})
+it holds code ({}). An unsigned kit may hold only data: code comes only with an app update	il contient du code ({}). Un kit non signé ne peut contenir que des données : le code n'arrive qu'avec une mise à jour de l'app
+it holds {} twice	il contient {} deux fois
+it holds a file of another game ({})	il contient un fichier d'un autre jeu ({})
+it holds a file outside its folder ({})	il contient un fichier hors de son dossier ({})
+it holds a file that is not its game's ({})	il contient un fichier qui n'est pas de son jeu ({})
+it holds no game.tsv of {}	il ne contient pas le game.tsv de {}
+its game.tsv has a row that is not a key and its values (line {})	son game.tsv a une ligne qui n'est pas une clé et ses valeurs (ligne {})
+its game.tsv is of another game ({})	son game.tsv est celui d'un autre jeu ({})
+its index row is of another game ({})	sa ligne d'index est celle d'un autre jeu ({})
+it cannot add {}: {}	il ne peut pas ajouter {} : {}
+this app cannot read its index row	cette app ne peut pas lire sa ligne d'index
+its build kit index row is of another app build ({} columns, this app's rows have {})	sa ligne d'index vient d'une autre version de l'app ({} colonnes ; celles de cette app en ont {})
+its profile has code ({}), which comes only with an app update, never with a build kit	son profil a du code ({}), qui n'arrive qu'avec une mise à jour de l'app, jamais avec un kit
+its index row has {} rows, which write into the game's code: only a signed kit may bring them	sa ligne d'index a des lignes {}, qui écrivent dans le code du jeu : seul un kit signé peut les apporter
+its index row has an option with code words (option_patch {}): only a signed kit may bring them	sa ligne d'index a une option avec du code (option_patch {}) : seul un kit signé peut l'apporter
+it lacks the app's patches.tsv	il lui manque le patches.tsv de l'app
+its {} is not the app's own	son {} n'est pas celui de l'app
+it adds {}	il ajoute {}
+it comes from an unsigned build kit, and Allow unsigned build kits is off (Settings › App › Build kits)	il vient d'un kit non signé, et l'autorisation des kits non signés est désactivée (Paramètres › App › Kits de préparation)
+its unsigned build kit cannot add it: {}	son kit non signé ne peut pas l'ajouter : {}
+it is not a mod kit	ce n'est pas un kit de mod
+it is not a zip this app reads	ce n'est pas un zip que l'app sait lire
+it holds more than its recipe ({})	il contient plus que sa recette ({})
+its kit.tsv is not of {}	son kit.tsv n'est pas celui de {}
+Failed while {}	Échec pendant {}
+{} percent	{} pour cent
+{}, tab	{}, onglet
+{}, tab, selected	{}, onglet, sélectionné
+Top screen	Écran supérieur
+This handheld	Cette console portable
+This tablet	Cette tablette
+This foldable	Cet appareil pliable
+the game	le jeu
+the companion	le compagnon
+Android's own screen	l'écran d'Android
+off while the game is on the TV	éteint tant que le jeu est sur la TV
+the companion beside the game, with a controller	le compagnon à côté du jeu, avec une manette
+what Android sends it	ce qu'Android lui envoie
+{}. By touch: swipe in from the left edge, or the right edge for the quick menu, or Back	{}. Au toucher : glissez depuis le bord gauche, ou le droit pour le menu rapide, ou Retour
+{} and {} are one inside the other	{} et {} sont l'un dans l'autre
+{} holds files already: nothing is written over	{} contient déjà des fichiers : rien n'est écrasé
+the save in {} has an unfinished commit or restore: start the game once, which finishes it	la sauvegarde dans {} a un enregistrement ou une restauration inachevés : lancez le jeu une fois pour finir
+{} holds another save ({}): nothing is written over	{} contient une autre sauvegarde ({}) : rien n'est écrasé
+nothing was copied into {}	rien n'a été copié dans {}
+this phone	ce téléphone
+this handheld	cette console portable
+this tablet	cette tablette
+this foldable	cet appareil pliable
+checking the game files	la vérification des fichiers du jeu
+converting the game's code	la conversion du code du jeu
+finding the shaders	la recherche des shaders
+making shaders for this phone	la création des shaders pour ce téléphone
+finishing up	la finalisation
+finishing graphics setup	la fin de la configuration graphique
+building the game	la préparation du jeu
+importing the game files	l'importation des fichiers du jeu
+Found: {}. These files must stay in their folders until the import is done.	Trouvés : {}. Ces fichiers doivent rester dans leurs dossiers jusqu'à la fin de l'importation.
+Left out, as there is no place for them here: {}.	Laissés de côté, faute de place pour eux ici : {}.
+Left out, as you chose on the game page: {}.	Laissés de côté, selon votre choix sur la page du jeu : {}.
+· the split's kept progress and the translated shaders kept in the app's own storage with the pack inside it	· la progression conservée du découpage et les shaders traduits conservés dans le stockage propre à l'app, avec le paquet qui s'y trouve
+Kept: your dump ({}) and your saves. Saves are never deleted here.	Conservés : votre copie du jeu ({}) et vos sauvegardes. Les sauvegardes ne sont jamais supprimées ici.
+Kept: your dump ({}) and your saves ({}). Saves are never deleted here.	Conservés : votre copie du jeu ({}) et vos sauvegardes ({}). Les sauvegardes ne sont jamais supprimées ici.
+Kept: your dump ({}) and your saves, and the pack ({}). Saves are never deleted here.	Conservés : votre copie du jeu ({}), vos sauvegardes et le paquet ({}). Les sauvegardes ne sont jamais supprimées ici.
+Kept: your dump ({}) and your saves ({}), and the pack ({}). Saves are never deleted here.	Conservés : votre copie du jeu ({}), vos sauvegardes ({}) et le paquet ({}). Les sauvegardes ne sont jamais supprimées ici.
+This makes the .nup of {} again from your game files, with the DLC found now, then builds the game again. It takes about 25 minutes, in the background.	Le .nup de {} est refait à partir de vos fichiers de jeu, avec les DLC trouvés maintenant, puis le jeu est préparé à nouveau. Cela prend environ 25 minutes, en arrière-plan.
+Deleted: the .nup that is there now ({}). It is replaced only when the new one is complete: if the import fails or is stopped, the game stays as it is.	Supprimé : le .nup présent actuellement ({}). Il n'est remplacé que lorsque le nouveau est complet : si l'importation échoue ou est arrêtée, le jeu reste tel quel.
+Kept: your saves, mods and settings, and the built game until the new build replaces it.	Conservés : vos sauvegardes, mods et paramètres, et le jeu préparé jusqu'à ce que la nouvelle préparation le remplace.
+The layout for all games, the colors and the settings become the file's, and so do {} games' own layouts and settings.	La disposition de tous les jeux, les couleurs et les paramètres deviennent ceux du fichier, ainsi que les dispositions et paramètres propres à {} jeux.
+The layout for all games, the colors and the settings become the file's, and so do one game's own layout and settings.	La disposition de tous les jeux, les couleurs et les paramètres deviennent ceux du fichier, ainsi que la disposition et les paramètres propres à un jeu.
+{}, build kit	{}, kit de préparation
+{} lit	{} allumés
+{} accent, from your picture	Couleur {}, tirée de votre image
+{} accent	Couleur {}
+installed {}	installé {}
+{} update and {} DLC	{} mise à jour et {} DLC
+{} updates and {} DLC	{} mises à jour et {} DLC
+DLC {} files	Fichiers du DLC {}
+{} (imported {})	{} (importé {})
+the backup of {} in {}	la sauvegarde du {} dans {}
+the save of {} found in {}	la sauvegarde de {} trouvée dans {}
+the folder holds this game's folder ({}) only as the emulator's device save or empty, and no user's save of it: pick the folder named {}, in the emulator's folder of the user who played it	le dossier de ce jeu ({}) n'y est que comme sauvegarde de la console de l'émulateur ou vide, sans sauvegarde d'un utilisateur : choisissez le dossier nommé {}, dans le dossier de l'émulateur de l'utilisateur qui y a joué
+the folder holds the saves of {} other game and none of this game ({}): pick the folder named {}, in the emulator's folder of the user who played it	le dossier contient les sauvegardes de {} autre jeu et aucune de ce jeu ({}) : choisissez le dossier nommé {}, dans le dossier de l'émulateur de l'utilisateur qui y a joué
+the folder holds the saves of {} other games and none of this game ({}): pick the folder named {}, in the emulator's folder of the user who played it	le dossier contient les sauvegardes de {} autres jeux et aucune de ce jeu ({}) : choisissez le dossier nommé {}, dans le dossier de l'émulateur de l'utilisateur qui y a joué
+game {} on your list uses it too	le jeu {} de votre liste l'utilise aussi
+holds a game or key file ({})	contient un fichier de jeu ou de clés ({})
+{}: kept, because something before it could not be removed	{} : conservé, car un élément précédent n'a pas pu être supprimé
+its build did not finish: {}	sa préparation n'est pas terminée : {}
+a removed user ({})	un utilisateur supprimé ({})
+In {}, open {}	Dans {}, ouvrez {}
+{} needs a newer 3decker-NX	{} demande un 3decker-NX plus récent
+{} runs an older 3decker-NX	{} utilise un 3decker-NX plus ancien
+{} plays a game you don't have	{} joue à un jeu que vous n'avez pas
+{} plays version {}	{} joue avec la version {}
+{} plays another version	{} joue avec une autre version
+{} has other mods on	{} a d'autres mods activés
+not plugged in with {} % or more	pas branché avec {} % ou plus de batterie
+From ES-DE	De ES-DE
+From Cocoon	De Cocoon
+From NeoStation	De NeoStation
+Your picture, behind both screens in Game art	Votre image, derrière les deux écrans dans Illustration du jeu
+None, behind both screens in Game art	Aucune, derrière les deux écrans dans Illustration du jeu
+From {}, behind both screens in Game art	De {}, derrière les deux écrans dans Illustration du jeu
+Mali speed-ups	Accélérations Mali
+On trial: it may show a wrong picture in some games. If so, turn it off	À l’essai : l’image peut être incorrecte dans certains jeux. Dans ce cas, désactivez-le
+The usual	Comme d’habitude
+New ways to save work on Mali phones, not measured yet. Compare one scene with it off and on. Some games may show a wrong picture: turn it off then.	De nouvelles façons d’économiser du travail sur les téléphones Mali, pas encore mesurées. Comparez une scène sans et avec. Dans certains jeux, l’image peut être incorrecte : désactivez-le dans ce cas.
+Found in your game folders	Trouvés dans vos dossiers de jeux
+Another file…	Un autre fichier…
+The same folders as for Switch 1 games. The Switch 2 games inside show up here.	Les mêmes dossiers que pour les jeux Switch 1. Les jeux Switch 2 qu'ils contiennent apparaissent ici.
+New ways to save work on Mali phones, not measured yet. Compare one scene with it off and on.	De nouvelles façons d’économiser du travail sur les téléphones Mali, pas encore mesurées. Comparez une scène sans et avec.
+Group small graphics jobs	Regrouper les petits travaux graphiques
+Sends the many small jobs this game gives the graphics chip together, which should raise the frame rate where it drops. Untested. Turn it off if something looks wrong. Restart the game to apply.	Envoie ensemble les nombreux petits travaux que ce jeu donne à la puce graphique, ce qui devrait augmenter les FPS là où ils chutent. Non testé. Désactivez-le si l’image est incorrecte. Redémarrez le jeu pour l’appliquer.
+Get past the opening movie	Passer la vidéo d’ouverture
+The game can close when its opening movie loads. Untested. Restart the game to apply.	Le jeu peut se fermer au chargement de la vidéo d’ouverture. Non testé. Redémarrez le jeu pour l’appliquer.

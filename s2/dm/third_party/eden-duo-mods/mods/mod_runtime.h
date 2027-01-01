@@ -61,6 +61,7 @@
 #include "core/mods/dsmod_module_extensions.h"
 #include "core/mods/mod_chart.h"
 #include "core/mods/mod_clock.h"
+#include "core/mods/mod_ease.h"
 #include "core/mods/mod_font_epoch.h"
 #include "core/mods/mod_host_values.h"
 #include "core/mods/mod_input_hold.h"
@@ -69,6 +70,8 @@
 #include "core/mods/mod_module.h"
 #include "core/mods/mod_nav.h"
 #include "core/mods/mod_persist.h"
+#include "core/mods/mod_redraw_log.h"
+#include "core/mods/mod_restart.h"
 #include "core/mods/mod_sources.h"
 #include "core/mods/mod_texture_readback.h"
 #include "core/mods/mod_types.h"
@@ -217,7 +220,52 @@ namespace Core::Mods {
 ///          unaffected (Fit letterbox only, as before). Virtual button tokens "L3" / "R3"
 ///          (aliases "StickL" / "StickR") reach VirtualButton::StickL / StickR (ParseButton);
 ///          older runtimes do not recognise them.
-inline constexpr u32 DualScreenRuntimeVersion = 25;
+///   26     Wide alternate canvas: manifest "canvas_wide": {"w","h"} fills the one alternate
+///          slot (CanvasAltWhen::Wide; "canvas_alt" wins if both are given, and "canvas_alt"
+///          "when": "wide" is read as an alias). The runtime switches to it only when the pane is
+///          strictly wider than the default canvas and its aspect is above the geometric mean of
+///          the two canvas aspects (SelectCanvasAspect); ties, square, portrait and zero panes
+///          keep the default. Runtime 25 ignores the key, so such a package stays on its default
+///          canvas there. Host value "@screen.canvas_alt" (0/1) is the committed (debounced)
+///          choice, set in the same tick as the rect swap and readable through get_i64. The
+///          built-in "@settings" page is laid out on the alternate canvas too (rect_alt).
+///   27     Eased values: derived entries {"ease": "<source>", "ms", "easing"} (the shown value
+///          moves to a changed source over ms; first sight jumps) and {"pulse": "<source>", "ms",
+///          "from", "peak", "peak_at", "easing"} (rests at from, one up-and-back per change), both
+///          on real time (mod_ease.h); "back_out" joins the easing names, accepted wherever an
+///          easing is (see Easing::BackOut for where its overshoot shows). A Bar reads the float
+///          form of a bind that an ease / pulse publishes (sub-unit fill steps), and a moving
+///          ease / pulse keeps the page republishing at anim_hz. Older runtimes read the keys as
+///          an empty terms entry (publishes 0).
+///          Text scale: "scale_bind" (x1000, 1000 = 1x, clamped 0..16x) and "pivot" on a label,
+///          value or button caption (Canvas::SetTextZoom: every glyph rect, outline offset, rise,
+///          inline icon and built-in font cell is scaled about the pivot, the atlas sampled at
+///          the zoomed size; default pivot = the middle of the drawn text). Older runtimes draw
+///          the text at its normal size.
+///          Text colour bind and map tint: "tint" / "tint_bind" / "tint_colors" also colour a
+///          label / value / button caption (replacing "color"; colour markup spans still win) and
+///          tint a map's base picture (markers, labels, pins and overlays are not tinted);
+///          "tint_blend": true on any widget with "tint_colors" blends a fractional bound value
+///          between the two neighbouring colours per channel (alpha too). Older runtimes ignore
+///          the keys on text and maps and truncate the index.
+///          restart_module action: an error page's button ("Try again") sets a pending flag; the
+///          next tick clears module_error, initialises the native module again, re-arms the
+///          "module_error" page bind and leaves the error page (back to the page the bind came
+///          from, else the start page) only when the module really started again; a restart that
+///          fails again stays on the error page with the new message. A module font that was
+///          never decoded (the module failed at boot) is decoded after a good restart. At most
+///          one restart per 60 ticks. Older runtimes drop
+///          the unknown action kind, so the package declares "min_runtime": 27.
+///          Page "anim_groups": [{group, bind, from, ms, easing, box, dist}] -- one entry gives its
+///          anim to every widget without its own "anim" whose rect lies inside "box" (the first
+///          entry that holds a widget wins; ParsePageAnimGroups). Anim "dist": a right / left /
+///          top / bottom slide travels dist px with a fade instead of the box size, and its box
+///          grows by dist on that side (AnimGroupDrawBox). Anim "box_alt": the box while canvas_alt
+///          is active; without it a "box" grows there to hold every sized member's rect_alt
+///          (AnimGroupBox). Older runtimes ignore these keys: the widgets show without motion.
+///          Package metadata (package.json, manifest.json, per-build data json) may be up to 8 MiB
+///          when the package declares "min_runtime" 27 or higher; 4 MiB otherwise.
+inline constexpr u32 DualScreenRuntimeVersion = 27;
 
 /// Regions a redraw-worker job painted into its canvas but did not publish because it went stale
 /// (runtime 13). Before runtime 13 a job already running when the next was dispatched finished
@@ -277,9 +325,43 @@ struct CanvasChoice {
 /// DEFAULT canvas's own -- a superset of Portrait that also catches a moderately narrow but
 /// still landscape pane (a Simulated side-by-side companion column,
 /// administration/simulated-dual-screen-20261111/RESEARCH.md S4.5 C2).
+/// "Wide" (runtime 26) picks it only when the pane is strictly wider than the default canvas AND
+/// its aspect is above the geometric mean of the default and alternate aspects (equal scale loss
+/// either way); ties go to the default, and a square or portrait pane never picks it. Exact
+/// integer math for any u32 input.
 [[nodiscard]] CanvasChoice SelectCanvasAspect(u32 panel_w, u32 panel_h, u32 canvas_w, u32 canvas_h,
                                               u32 alt_w, u32 alt_h,
                                               CanvasAltWhen when) noexcept;
+
+/// Runtime 26: whether a "canvas_wide" alternate is usable -- non-zero sizes on both canvases
+/// and an alternate aspect strictly wider than the default's (manifest parse, mod_manifest.cpp).
+[[nodiscard]] bool WideCanvasValid(u32 canvas_w, u32 canvas_h, u32 alt_w, u32 alt_h) noexcept;
+
+/// The debounced canvas choice (runtime 25 logic, a separate type since runtime 26 so tests can
+/// step it with their own clock). `active` is what the last commit chose; `pending` / `_since`
+/// track a raw per-tick read that has not held steady for the debounce yet. The first known pane
+/// (nothing pending yet) commits at once.
+struct CanvasAltSwitch {
+    bool active{false};
+    bool pending{false};
+    std::chrono::steady_clock::time_point pending_since{};
+    /// Feeds this tick's raw choice. True when `active` just changed (a committed edge).
+    bool Step(bool raw_alt, bool pane_known, std::chrono::steady_clock::time_point now,
+              std::chrono::milliseconds debounce) noexcept;
+};
+
+/// One ModRuntime::SelectCanvas step without the widget swap: debounces the raw
+/// SelectCanvasAspect choice for this pane through `state` and stores the committed choice in
+/// `host` ("@screen.canvas_alt") before returning, so the host value and the active canvas never
+/// disagree. `committed_edge` tells the caller to swap rect/rect_alt (ApplyCanvasVariant).
+struct CanvasStep {
+    CanvasChoice choice;
+    bool committed_edge{false};
+};
+[[nodiscard]] CanvasStep StepCanvasSelection(const Manifest& manifest, CanvasAltSwitch& state,
+                                             HostValues& host, u32 panel_w, u32 panel_h,
+                                             std::chrono::steady_clock::time_point now,
+                                             std::chrono::milliseconds debounce);
 
 /// Nintendo asset references and composite images (mod_nx_runtime.cpp): caches, the decode
 /// worker and its queues. Kept out of this header; always allocated with the runtime.
@@ -970,6 +1052,18 @@ private:
         module_asset_times;
     std::unordered_map<std::string, u64> module_asset_used;
     size_t module_asset_bytes{};
+    /// Module image keys a consumer other than an Image widget's draw (ImageAsk::Other: a map,
+    /// bar, pips sprite, font, composite layer, ...) asked for while they were not cached. Their
+    /// landing repaints the whole page. Guarded by module_asset_mutex; capped
+    /// (module_asset_other_overflow = some were not recorded: the next landings repaint the whole
+    /// page until nothing is pending).
+    std::unordered_set<std::string> module_asset_other_asks;
+    bool module_asset_other_overflow{false};
+    /// (Tick thread) Module pictures landed since the last BuildRenderExtras that only Image
+    /// widgets asked for, and the asset_epoch bumps those landings made. The landing repaints only
+    /// the visible Image widgets drawing them (AttributeLandedImages).
+    std::vector<std::string> module_landed_keys;
+    u64 module_landed_bumps{0};
     std::mutex module_romfs_mutex;
     /// Serializes every call into the module's load_image (the module asset worker and the Nx
     /// worker's "module:" composite layers) with module shutdown.
@@ -1350,6 +1444,13 @@ private:
         bool pending_equal{false};
     };
     std::vector<PageBindState> page_bind_state;
+    /// Runtime 27: the "restart_module" action's pending flag, repeat guard and the page the
+    /// "module_error" bind left (mod_restart.h). PollModuleRestart runs it at the top of a tick.
+    ModuleRestart::State module_restart;
+    void PollModuleRestart(StateSnapshot& snapshot); // mod_module_host.cpp
+    /// The guards (mod_module_swap.h) both ReloadManifest and PollModuleRestart check before they
+    /// shut the module down. The caller holds guest_bridge_mutex. mod_module_host.cpp.
+    ModuleSwap::Hold ModuleSwapHold() const;
     /// Evaluates every manifest.page_binds entry once this tick's snapshot (points, derived,
     /// flags, interaction state) is complete: arms, edge-detects, and fires the matching branch's
     /// page switch (as RunAction would for a tapped `page` action, with no tap origin) -- deferred
@@ -1479,6 +1580,11 @@ private:
     /// "view_custom:...") are recomputed; every other one would republish its first-pass value.
     void EvaluateDerived(StateSnapshot& snapshot, bool volatile_only = false); // mod_state.cpp
     std::unordered_map<std::string, f64> derived_held; ///< hold_last_nonzero memory
+    /// Runtime 27: per ease / pulse entry state (mod_ease.h), by derived name; ReloadManifest
+    /// clears it. `derived_motion`: some ease / pulse was still moving (or settled) in the last
+    /// EvaluateDerived, which keeps PublishUi republishing at anim_hz.
+    std::unordered_map<std::string, EaseState> derived_ease;
+    bool derived_motion{false};
     std::unordered_map<std::string, size_t> derived_index;
     std::vector<u8> derived_done;
     /// Redraw-job inputs shared instead of copied per dispatch (tick thread): one immutable copy of
@@ -1509,16 +1615,14 @@ private:
     HostValues host_values;
     bool host_values_wanted{false};
     /// Runtime 25 canvas_alt: the debounced choice between the manifest's canvas and its
-    /// optional alternate (SelectCanvasAspect above, mod_redraw.cpp). `canvas_alt_active` is
-    /// what the last commit chose; `canvas_alt_pending` / `_since` track a raw per-tick read
+    /// optional alternate (SelectCanvasAspect above, mod_redraw.cpp). `canvas_alt_switch.active` is
+    /// what the last commit chose; its `pending` / `pending_since` track a raw per-tick read
     /// that has not held steady for CanvasAltDebounce yet, so an in-flight host resize (the
     /// Android layout's own ~150 ms debounce, RESEARCH.md R3) switches the canvas at most once
     /// rather than once per tick. Reset on every (re)load (ReloadManifest, mod_manifest.cpp): a
     /// freshly parsed manifest's widgets are the authored default, not whatever the old one
     /// last swapped to.
-    bool canvas_alt_active{false};
-    bool canvas_alt_pending{false};
-    std::chrono::steady_clock::time_point canvas_alt_pending_since{};
+    CanvasAltSwitch canvas_alt_switch;
     static constexpr std::chrono::milliseconds CanvasAltDebounce{150};
     /// This tick's canvas: the manifest's default, or canvas_alt once the debounced choice has
     /// committed to it. Commits are applied immediately (ApplyCanvasVariant), so by the time
@@ -1529,8 +1633,8 @@ private:
     /// direction). Module state, current_page and everything else about the package are
     /// untouched -- only widget and scroll-region geometry moves.
     void ApplyCanvasVariant(bool alt); // mod_redraw.cpp
-    void UpdateHeldButtons();                      // mod_actions.cpp
-    void PublishUi(const StateSnapshot& snapshot); // mod_redraw.cpp
+    void UpdateHeldButtons();                // mod_actions.cpp
+    void PublishUi(StateSnapshot& snapshot); // mod_redraw.cpp
     /// GPU-composite publish: hand the renderer a quad display list plus up to three source
     /// textures (map area, icon atlas, HUD overlay), each re-uploaded only when it changes.
     /// Appends the HUD quad to `dl`. `hud_canvas` is whichever `Canvas` actually holds
@@ -2136,7 +2240,22 @@ private:
         /// RenderPage sets `canvas_w`/`canvas_h`/`bg` itself off the worker's own target canvas,
         /// same as the synchronous path does off `canvas`.
         AuxDrawList draw_list;
+#if EDEN_DSMOD_BUILD_DEV_TOOLS
+        /// What the redraw log says about this frame (enabled = false when the log is off: nothing
+        /// is filled and the worker skips it). The worker adds the real draw time.
+        RedrawLogEntry log;
+#endif
     };
+
+#if EDEN_DSMOD_BUILD_DEV_TOOLS
+    /// The redraw log (EDEN_DSMOD_REDRAW_LOG, mod_redraw_log.h). EmitRedrawLog is called from the
+    /// redraw worker, the tick thread and page transitions, so the summary window is behind its own
+    /// mutex; only touched when the log is on.
+    void EmitRedrawLog(const RedrawLogEntry& entry);
+    std::mutex redraw_log_mutex;
+    RedrawLogSummary redraw_log_summary;                     ///< guarded by redraw_log_mutex
+    std::chrono::steady_clock::time_point redraw_log_window; ///< guarded by redraw_log_mutex
+#endif
 
     /// Single-slot coalescing mailbox, modelled directly on this codebase's own
     /// `AuxRouting::haptic_thread`/`NxAssetState::worker` lazy-start jthread pattern. "Coalescing,

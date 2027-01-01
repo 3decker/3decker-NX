@@ -57,6 +57,13 @@ No `patches.py`. `op_mode` stays docked: Odyssey only takes its motion moves in 
 - The spin-wait rewrite leaves its modules byte for byte as before the lock and store rules.
 
 <!-- PEANUTS begin: picture shapes -->
+## Open: the game without its update, and pictures on Mali (Android)
+
+- **The base game, version 0 (reports #1009, #2110 and #2103, Adreno 720 and 735, apps 1.8.1 and 1.8.3): closes at boot, before the first picture.** All three logs stop at the same place: SIGSEGV at `sdk+0x14f778`, fault address 0, right after `SVC 0x15` (CreateTransferMemory, 96 MB), which the host answers with success and no object. This build's SDK is older than the 7.3.2 of the updates.
+  - **Not proven:** that the missing object is the null it reads. The SDK function around it is not named in a log. Serving the SVC alone would not make this version work either: the profile knows 1.3.0 and 1.4.1 only (patches and shaders).
+  - **For a player:** add update 1.3.0 or 1.4.1 and prepare the game again. Both open reports were told so.
+- **Wrong pictures with the Mali edition (reports #1544, #2654, #2687, #4547, #5185, #6092, #6863 and #7611, all 1.3.0, the phone's driver in some and PanVK or another driver in others):** missing objects, flicker, stripes, wrong colors, a dark blue screen. Only #7611 says what: the first kingdom's haze is drawn as huge white curtains (PanVK, Mali-G925). No screenshot is attached, so it is not known whether they are one fault. Missing: a screenshot, and the same place with the phone's driver and with PanVK.
+
 ## Picture shapes (Android)
 
 **Untested.** Game settings › Display offers **Fill the screen** on 1.4.1 through 1 `aspect_plan` row that nobody has seen on a device (the game is not in `peanuts/aspect-tested.tsv`, and the Fill choice says so). They are every place this build's main has the packed 1920x1080 sizes in code and the 16/9 float words, from a scan of the code on 2026-11-21 with each expected word read on the pack; no community patch stands behind them. With Fill the 3D view may follow the screen, the HUD and menus may not, or the game may draw wrongly or not start. Fit and Stretch are unchanged. Open: every screen, at any shape.

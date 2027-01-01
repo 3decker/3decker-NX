@@ -8,6 +8,9 @@ Settings.java	*	answers to commands over adb, read on a computer
 BuildLogShare.java	*	lines of a log or a report file
 BuildLogBundle.java	*	lines of a log or a report file
 LogDigest.java	*	lines of a log or a report file
+SaveStore.java	{} differs	the technical line under Details; the sentence on the card has its row
+SaveStore.java	{} is extra	the technical line under Details; the sentence on the card has its row
+SaveStore.java	{} is missing	the technical line under Details; the sentence on the card has its row
 RomfsCheck.java	*	the technical line under Details; the sentence on the card has its row
 ReleasePage.java	*	the sample page of test builds
 ConsoleIntro.java	{}If you have them as NSP, use the base NSP or XCI together with the update's NSP (and its DLC): the app makes a new .nup with all of them in it.	put together while it runs: the sentence after the {} has its own row
