@@ -1,3 +1,6 @@
 # kit notes	format 1
+version	1.1.0	2026-12-31	0.2.2.1
+new	Plays at 60 fps, with caps up to 120.	CarlosFGms
+new	Display Fill renders the 3D world unstretched on wide screens.	CarlosFGms
 version	1.0.0	2026-12-28	0.2.2.1
 new	Builds version 1.1.0.

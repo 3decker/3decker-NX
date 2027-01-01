@@ -1,5 +1,7 @@
 # Zombie Army 4: Dead War (`01000BF0152FA000`)
 
+> **3decker-NX, 2026-12-31:** the frame rate caps and the picture shape of [peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/01000BF0152FA000) 1.1.0 (c690b7f4, CarlosFGms, GPL-3.0-only), not run in this app. It starts at 60 fps, with caps up to 120: its author measured 60.1 fps at the right game speed on a Galaxy S24 Ultra (Adreno 750, Turnip 27.0.0-R4); the other caps were not measured. With 1.1.0, Display Fill draws the 3D world at the screen's shape; the HUD still stretches.
+
 > **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/01000BF0152FA000) (9ff5e0dc, by 𝕏0L0™; GPL-3.0-only), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: Galaxy S24 Ultra (Adreno 750): street combat with Turnip 27.0.0-R4 at 30 fps, and about 10 minutes with Qualcomm's driver.
 >
 > - Only the update 1.1.0 (`v65536`) is accepted.
