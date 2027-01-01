@@ -1,0 +1,54 @@
+What: ir3: one more cycle after an FP32 MAD (dark squares in shadows).
+GPUs: all A8xx; the author measured it on an Adreno 830v1.
+From: Mesa MR !47871 (open on 2027-01-01), https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47871
+Author: Minghao YU. Licence: MIT. Ported to Mesa c5ef4bd by 3decker-NX.
+Note: Changes nearly every shader on those GPUs.
+
+diff --git a/src/freedreno/ir3/instr-a3xx.h b/src/freedreno/ir3/instr-a3xx.h
+--- a/src/freedreno/ir3/instr-a3xx.h
++++ b/src/freedreno/ir3/instr-a3xx.h
+@@ -671,6 +671,19 @@ is_mad(opc_t opc)
+    }
+ }
+ 
++static inline bool
++is_mad_f32(opc_t opc)
++{
++   switch (opc) {
++   case OPC_MAD_F32:
++   case OPC_MAD_F32_MUL2:
++   case OPC_MAD_F32_DIV2:
++      return true;
++   default:
++      return false;
++   }
++}
++
+ static inline bool
+ is_madsh(opc_t opc)
+ {
+diff --git a/src/freedreno/ir3/ir3_delay.c b/src/freedreno/ir3/ir3_delay.c
+--- a/src/freedreno/ir3/ir3_delay.c
++++ b/src/freedreno/ir3/ir3_delay.c
+@@ -113,6 +113,8 @@ ir3_delayslots(struct ir3_compiler *compiler,
+       bool mismatched_half = (assigner->dsts[0]->flags & IR3_REG_HALF) !=
+                              (consumer->srcs[n]->flags & IR3_REG_HALF);
+       unsigned penalty = mismatched_half ? 3 : 0;
++      if (compiler->gen >= 8 && !mismatched_half && is_mad_f32(assigner->opc))
++         penalty += 1;
+       return compiler->delay_slots.alu_to_alu + penalty -
+              ir3_src_read_delay(compiler, consumer, n);
+    }
+diff --git a/src/freedreno/ir3/ir3_legalize.c b/src/freedreno/ir3/ir3_legalize.c
+--- a/src/freedreno/ir3/ir3_legalize.c
++++ b/src/freedreno/ir3/ir3_legalize.c
+@@ -615,6 +615,9 @@ delay_update(struct ir3_compiler *compiler,
+                   delay = (consumer_alu && matching_size)
+                              ? compiler->delay_slots.alu_to_alu
+                              : compiler->delay_slots.non_alu;
++                  if (compiler->gen >= 8 && consumer_alu && matching_size &&
++                      is_mad_f32(instr->opc))
++                     delay += 1;
+                }
+ 
+                if (!matching_size) {

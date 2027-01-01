@@ -1,0 +1,58 @@
+What: ir3: a (sy)nop before the end of an early preamble whose constants reach c256 (lost vertex constants).
+GPUs: Adreno 740 family (a7xx gen2: 735, 740, X1).
+From: Mesa MR !47044 (merged as c6032750c9), https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47044
+Author: Danylo Piliaiev. Licence: MIT. Ported to Mesa c5ef4bd by 3decker-NX.
+Note: Changes shader code on those GPUs: shaders already in a cache stay as they were unless the driver is built with --shader-rebuild.
+
+diff --git a/src/freedreno/common/freedreno_dev_info.h b/src/freedreno/common/freedreno_dev_info.h
+--- a/src/freedreno/common/freedreno_dev_info.h
++++ b/src/freedreno/common/freedreno_dev_info.h
+@@ -561,6 +561,11 @@ struct fd_dev_info {
+       bool QCTDD10789828_no_a0_ep : 1;
+       /* On a7xx alias.tex may hang when in between mova and (ul). */
+       bool QCTDD11147232_alias_mova : 1;
++      /* When ldc.k writes in an early preamble reach c256 or beyond, the
++       * consts of a draw may be lost. A (sy)nop before shpe is needed,
++       * the (sy) on shpe itself isn't enough. Applies to all stages.
++       */
++      bool QCTDD11168486_ep_ldc_k_sync : 1;
+       /* On some HW alias.tex may hang when predicated (i.e. between
+        * predt/predf and prede).
+        */
+diff --git a/src/freedreno/common/freedreno_dev_info.py b/src/freedreno/common/freedreno_dev_info.py
+--- a/src/freedreno/common/freedreno_dev_info.py
++++ b/src/freedreno/common/freedreno_dev_info.py
+@@ -50,6 +50,7 @@ quirk_names = {
+     "QCTDD10497382": "rt_workaround",
+     "QCTDD10789828": "no_a0_ep",
+     "QCTDD11147232": "alias_mova",
++    "QCTDD11168486": "ep_ldc_k_sync",
+     "QCTDD11183148": "alias_pred",
+     "QCTDD11454083": "indexed_draw_degenerate_prims",
+     "QCTDD12766770": "r8g8_fc_alignment",
+diff --git a/src/freedreno/common/freedreno_devices.py b/src/freedreno/common/freedreno_devices.py
+--- a/src/freedreno/common/freedreno_devices.py
++++ b/src/freedreno/common/freedreno_devices.py
+@@ -834,6 +834,7 @@ a7xx_gen2 = GPUProps(
+         QCTDD08049535 = True,
+         QCTDD08901551 = True,
+         QCTDD08517960 = True,
++        QCTDD11168486 = True,
+         # TODO we might need to check if fw supports the w/a:
+         # QCTDD10497382 = True,
+     )
+diff --git a/src/freedreno/ir3/ir3_legalize.c b/src/freedreno/ir3/ir3_legalize.c
+--- a/src/freedreno/ir3/ir3_legalize.c
++++ b/src/freedreno/ir3/ir3_legalize.c
+@@ -785,6 +785,11 @@ legalize_block(struct ir3_legalize_ctx *ctx, struct ir3_block *block)
+           block->in_early_preamble &&
+           regmask_get_any_shared(&state->needs_sy)) {
+          last_n = insert_nop_flags(ctx, state, last_n, &build, IR3_INSTR_SY);
++      } else if ((n->opc == OPC_SHPE) && block->in_early_preamble &&
++                 IR3_QUIRK(ctx->compiler, QCTDD11168486_ep_ldc_k_sync) &&
++                 BITSET_TEST_RANGE(state->needs_sy_for_const, 255 * 4,
++                                   BITSET_SIZE(state->needs_sy_for_const) - 1)) {
++         last_n = insert_nop_flags(ctx, state, last_n, &build, IR3_INSTR_SY);
+       }
+ 
+       /* cat5+ does not have an (ss) bit, if needed we need to
