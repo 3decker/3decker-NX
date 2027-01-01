@@ -12,10 +12,12 @@
 #include "hle.h"
 #include "arm32_hooks.h"
 #include "audren_service.h"
+#include "handle_table.h"
 #include <pthread.h>
 
 #define SF_H0 0xd0000u   // session handles: outside the kernel handle table (0x1000 + slot, 4096 slots, hle_thread.c)
 #define SF_MAX 256
+#define SF_I(h) ((h) & (H_GENERATION - 1))   // a session handle's slot
 // A service's own answer to a command: its result, and a kernel handle to copy to the client in *copy (0: none). NULL: success, zeroed output (olsc:u)
 typedef Result (*sf_answer)(unsigned cmd, uint32_t *copy);
 // Duplicate handles share their service object and domain children. Object IDs increase
@@ -25,7 +27,7 @@ typedef struct {
     uint32_t message[0x1800/4];  // descriptors plus at most 1023 HIPC data words
     struct { unsigned id; aud_object object; } objects[16];
 } sf_audio;
-static struct { sf_audio *audio; char name[16]; int used, domain, zero; unsigned seen; sf_answer answer; } g_sf[SF_MAX];
+static struct { sf_audio *audio; char name[16]; int used, domain, zero; unsigned seen; sf_answer answer; uint32_t number; } g_sf[SF_MAX];
 static pthread_mutex_t g_sf_mu = PTHREAD_MUTEX_INITIALIZER;
 // notif:a, the reminder alarms (nn::notification, linked by most SDKs; Fit Boxing 3 lists them when its Settings open, PR 1974): the SDK's client sends only 1000 Initialize (with the process
 // ID), 500 Register, 510 Update, 520 List, 530 LoadApplicationParameter and 540 Delete (SDK 21's sdk+0x58ac80..0x58ad10), and aborts on any failure; its notification event comes from am.
@@ -38,14 +40,15 @@ static const char *const sf_served[] = {"olsc:u", "caps:su", "caps:u", "caps:a",
 #include "hid_service.h"   // 3DECKER-NX: hid, for the calls hle_hid.c does not take over
 
 static int sf_slot(uint32_t h) {
-    unsigned i = h - SF_H0;
-    return i < SF_MAX && g_sf[i].used ? (int)i : -1;
+    unsigned i = SF_I(h);
+    return i < SF_MAX && g_sf[i].used && g_sf[i].number == h ? (int)i : -1;
 }
 static uint32_t sf_new_locked(const char *name, int domain, sf_answer answer) {
-    unsigned i = 0; while (i < SF_MAX && g_sf[i].used) i++;
+    unsigned i = 0; uint32_t n = 0; while (i < SF_MAX && (g_sf[i].used || !(n = handle_next(g_sf[i].number, SF_H0 + i)))) i++;
     if (i == SF_MAX) return 0;
     strlcpy(g_sf[i].name, name, sizeof g_sf[i].name); g_sf[i].used = 1; g_sf[i].domain = domain; g_sf[i].zero = 0; g_sf[i].seen = 0; g_sf[i].answer = answer;
-    return SF_H0 + i;
+    g_sf[i].number = n;
+    return n;
 }
 static uint32_t sf_new(const char *name, int domain, sf_answer answer) {
     dm_host_mutex_lock(&g_sf_mu);
@@ -61,7 +64,7 @@ static uint32_t sf_audio_new(aud_object root) {
     if (!h) { free(a); return 0; }
     a->refs = a->next = a->objects[0].id = 1;
     a->objects[0].object = root;
-    g_sf[h - SF_H0].audio = a;
+    g_sf[SF_I(h)].audio = a;
     return h;
 }
 
@@ -126,7 +129,7 @@ HLE_FORCE("_ZN2nn2sf4hipc20ConnectToHipcServiceEPNS_3svc6HandleEPKc", "connect t
     char any[9]; snprintf(any, sizeof any, "%.8s", name);
     if (!strncmp(name, "fsp-", 4)) { *out = sf_new(any, 0, fsp_answer); LOGQ(hle, "sf: %s → host session %#x (every request fails: path not found)", any, *out); return RES_OK; }
     *out = sf_new(any, 0, NULL);
-    dm_host_mutex_lock(&g_sf_mu); g_sf[*out - SF_H0].zero = 1; pthread_mutex_unlock(&g_sf_mu);   // the handle is not the caller's yet
+    dm_host_mutex_lock(&g_sf_mu); g_sf[SF_I(*out)].zero = 1; pthread_mutex_unlock(&g_sf_mu);   // the handle is not the caller's yet
     LOG("[RED] sf: the game connects to service %s itself, which the host does not know: every request succeeds with empty output", any);
     return RES_OK;
 }
@@ -137,6 +140,15 @@ static void sf_close_locked(int i) {
         free(a);
     }
     g_sf[i].audio = NULL; g_sf[i].used = 0;
+}
+// CloseHandle on a session (hle_thread.c): the kernel's own way to end one, which the host did not see
+int dm_sf_close_handle(uint32_t h) {
+    if (!handle_generations()) return 0;
+    dm_host_mutex_lock(&g_sf_mu);   // a request under way holds it, so its session stays until the answer is written
+    int i = sf_slot(h); unsigned k = SF_I(h), was = k < SF_MAX && handle_was(h, g_sf[k].number, SF_H0 + k);
+    if (i >= 0) sf_close_locked(i);
+    pthread_mutex_unlock(&g_sf_mu);
+    return i >= 0 ? 1 : was ? -1 : 0;
 }
 HLE_FORCE("_ZN2nn2sf4hipc24CloseClientSessionHandleENS_3svc6HandleE", "close a session (kernel handle) → the host session", void, h_sf_Close, uint32_t h) {
     dm_host_mutex_lock(&g_sf_mu);
@@ -168,10 +180,10 @@ HLE_FORCE("_ZN2nn2sf4hipc6client16DuplicateSessionEPNS_3svc6HandleES4_", "contro
     int i = sf_slot(h);
     if (i < 0) { pthread_mutex_unlock(&g_sf_mu); LOG("[RED] sf: DuplicateSession on %#x, not a host session", h); return RES_FAIL; }
     *out = sf_new_locked(g_sf[i].name, g_sf[i].domain, g_sf[i].answer);
-    if (*out) g_sf[*out - SF_H0].zero = g_sf[i].zero;
+    if (*out) g_sf[SF_I(*out)].zero = g_sf[i].zero;
     if (*out && g_sf[i].audio) {
         g_sf[i].audio->refs++;
-        g_sf[*out - SF_H0].audio = g_sf[i].audio;
+        g_sf[SF_I(*out)].audio = g_sf[i].audio;
     }
     pthread_mutex_unlock(&g_sf_mu);
     return *out ? RES_OK : AUD_FAILED;

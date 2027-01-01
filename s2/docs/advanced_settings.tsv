@@ -166,6 +166,7 @@ DM_GRAPHICS_SIZE	developer	Game			text			both
 DM_GUEST_BASE	developer	Diagnostics			text			both							
 DM_GUEST_SPAWN_TEST	developer	Diagnostics			text			both							
 DM_GUEST_WAIT_TRACE	developer	Diagnostics			text			both							
+DM_HANDLE_GENERATIONS	developer	Performance			text			both							
 DM_HID_LOG	developer	Diagnostics			text			both							
 DM_HID_MAP	internal	Input			text			both						Mac or iOS only	
 DM_HID_PADS	internal	Input			text			both						Mac or iOS only	

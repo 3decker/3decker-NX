@@ -83,6 +83,9 @@ run: $(B)/t_android_share $(B)/t_android_used $(B)/t_oodle_stream $(B)/t_languag
 	$(B)/t_preempt --all-peers
 	$(B)/t_pctl
 	$(B)/t_sf
+	$(B)/t_sf generations
+	$(B)/t_handles
+	$(B)/t_handles generations
 	$(B)/t_time
 	$(B)/t_shared_font
 	$(B)/t_font_work
@@ -433,7 +436,10 @@ stall-dump: $(B)/t_stall_dump
 run: stall-dump
 $(B)/t_pctl: t_pctl.c ../hle_misc.c ../hle.h ../dm.h $(GAME_H) | $(B)
 	$(CLANG) -O1 -Wall -Werror -Wno-unused-function -I.. $(GINC) -o $@ t_pctl.c
-$(B)/t_sf: t_sf.c ../hle_sf.c ../hid_service.h ../audren_service.h ../hle.h ../dm.h $(GAME_H) | $(B)
+run: $(B)/t_handles
+$(B)/t_handles: t_handles.c t_condvar_stub.c ../hle_thread.c ../handle_table.h ../dm.h $(GAME_H) | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -I.. $(GINC) -o $@ t_handles.c t_condvar_stub.c
+$(B)/t_sf: t_sf.c ../hle_sf.c ../handle_table.h ../hid_service.h ../audren_service.h ../hle.h ../dm.h $(GAME_H) | $(B)
 	$(CLANG) -O1 -Wall -Werror -Wno-unused-function -I.. $(GINC) -o $@ t_sf.c
 run: $(B)/t_font_work
 $(B)/t_font_work: t_font_work.c ../hle_sdk16.c ../hle.h ../dm.h $(GAME_H) | $(B)

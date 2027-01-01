@@ -274,15 +274,16 @@ class SdkAnswers(unittest.TestCase):
         types = types[:types.index('hle_new_event(')]; types = types[:types.rindex('\n') + 1]
         with tempfile.TemporaryDirectory() as t:
             d = Path(t); (d / 'tests').mkdir()
-            for f in ('hle_sf.c', 'hle_irs.c', 'hid_service.h'): shutil.copy(HOST / f, d)
+            for f in ('hle_sf.c', 'hle_irs.c', 'hid_service.h', 'handle_table.h'): shutil.copy(HOST / f, d)
             shutil.copy(HOST / 'tests/t_sf.c', d / 'tests')
             (d / 'hle_savestate.h').write_text('#define DM_SS_KEEP(v)\n', encoding='utf-8')
             (d / 'hle.h').write_text('#pragma once\n' + tz.HLE_H.replace('static uint64_t guest_ns', 'static __attribute__((unused)) uint64_t guest_ns').replace('static void die(const char *w)', 'static void die(const char *w, ...)')
                                      + 'typedef struct { const void *bytes; size_t size; } hle_shmem; uint32_t hle_new_shmem(const hle_shmem *m);\n' + types + 'uint32_t hle_new_event(uint32_t *write_end); extern int dm_guest_ptr4; int dm_sdk_major(void); int dm_guest_low36(uint64_t a, uint64_t size, uint64_t *out);\n', encoding='utf-8')
-            (d / 't.c').write_text('#include "tests/t_sf.c"\n', encoding='utf-8')
+            (d / 't.c').write_text('#include <stdlib.h>\n#ifdef _WIN32\n#define setenv(n, v, o) _putenv_s(n, v)\n#define unsetenv(n) _putenv_s(n, "")\n#endif\n#include "tests/t_sf.c"\n', encoding='utf-8')
             r = subprocess.run([CC, '-std=gnu11', '-D_GNU_SOURCE', '-O1', '-w', '-pthread', '-o', str(d / 't.exe'), str(d / 't.c')], capture_output=True, text=True, encoding='utf-8')
             self.assertEqual(r.returncode, 0, r.stderr)
             self.run_ok(str(d / 't.exe'))
+            r = subprocess.run([str(d / 't.exe'), 'generations'], capture_output=True, text=True, encoding='utf-8'); self.assertEqual(r.returncode, 0, r.stdout + r.stderr)   # DM_HANDLE_GENERATIONS
 
     def test_account_async_context_is_built_by_the_sdk(self):   # 3DECKER-NX: Sky Force Reloaded frees one with delete, through the vtable only the SDK's constructor writes
         for host in (HOST, HOST.parents[1] / 's2/dm/host'):

@@ -58,6 +58,9 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_preempt --all-peers
 	$(B)/t_pctl
 	$(B)/t_sf
+	$(B)/t_sf generations
+	$(B)/t_handles
+	$(B)/t_handles generations
 	$(B)/t_time
 	$(B)/t_shared_font
 	$(B)/t_system_event
@@ -470,7 +473,10 @@ $(B)/t_altstack: t_altstack.c t_altstack_stub.c ../crash.c ../dm.h $(GAME_H) | $
 	$(CLANG) -O1 -Wno-unused-function -I.. $(GINC) -o $@ t_altstack.c t_altstack_stub.c ../crash.c
 $(B)/t_pctl: t_pctl.c ../hle_misc.c ../hle.h ../dm.h $(GAME_H) | $(B)
 	$(CLANG) -O1 -Wall -Werror -Wno-unused-function -I.. $(GINC) -o $@ t_pctl.c
-$(B)/t_sf: t_sf.c ../hle_sf.c ../hid_service.h ../hle_irs.c ../hle.h ../dm.h $(GAME_H) | $(B)
+run: $(B)/t_handles
+$(B)/t_handles: t_handles.c t_condvar_stub.c ../hle_thread.c ../handle_table.h ../dm.h $(GAME_H) | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -I.. $(GINC) -o $@ t_handles.c t_condvar_stub.c
+$(B)/t_sf: t_sf.c ../hle_sf.c ../handle_table.h ../hid_service.h ../hle_irs.c ../hle.h ../dm.h $(GAME_H) | $(B)
 	$(CLANG) -O1 -Wall -Werror -Wno-unused-function -I.. $(GINC) -o $@ t_sf.c
 $(B)/t_shared_font: t_shared_font.c ../hle_sdk16.c ../hle.h ../dm.h $(GAME_H) | $(B)
 	$(CLANG) -O1 -Wall -Werror -Wno-unused-function -Wno-frame-address -I.. $(GINC) -o $@ t_shared_font.c
