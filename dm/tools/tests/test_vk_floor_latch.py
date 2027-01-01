@@ -102,7 +102,7 @@ class FloorLatch(unittest.TestCase):
         end = src.index('void vka_floor_stats(', start)
         with tempfile.TemporaryDirectory() as td:
             c, exe = Path(td) / 'latch.c', Path(td) / 'latch'
-            c.write_text(HARNESS.replace('@BLOCK@', src[start:end]), encoding='utf-8', newline='')
+            c.write_text(HARNESS.replace('@BLOCK@', (ROOT / 'dm/gfx/vk_android/vka_caphold.h').read_text(encoding='utf-8') + src[start:end]), encoding='utf-8', newline='')
             built = subprocess.run(['cc', '-std=gnu11', '-Wall', '-Wno-unused-function', '-Wno-address', str(c), '-o', str(exe)], capture_output=True, text=True)
             self.assertEqual(built.returncode, 0, built.stderr)
             ran = subprocess.run([str(exe), scenario], capture_output=True, text=True)
