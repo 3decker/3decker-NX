@@ -5933,6 +5933,25 @@
    }
   },
   {
+   "id": "2.1.4-memoria-de-objetos-vulkan-switch2",
+   "version": "2.1.4",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los juegos de Switch 2 que dibujan con Vulkan y manejan su propia memoria ya no mezclan esa memoria con la del controlador del teléfono, lo que podía cerrarlos. No sabemos qué juegos lo sufrían. No lo hemos probado en un teléfono.",
+    "pt": "Os jogos de Switch 2 que desenham com Vulkan e cuidam da própria memória não misturam mais essa memória com a do driver do celular, o que podia fechá-los. Não sabemos quais jogos sofriam com isso. Ainda não testamos em um celular.",
+    "en": "Switch 2 games that draw with Vulkan and manage their own memory no longer mix that memory with the phone driver's, which could close them. We do not know which games had it. Not tested on a phone yet."
+   },
+   "area": "consolas"
+  },
+  {
    "id": "2.1.4-marvel-ultimate-alliance-3-preparar",
    "version": "2.1.4",
    "date": "-",

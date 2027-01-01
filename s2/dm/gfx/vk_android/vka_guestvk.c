@@ -194,6 +194,8 @@ GVK(vkGetDeviceQueue2, void, VkDevice d, const VkDeviceQueueInfo2 *i, VkQueue *q
 GVK(vkCreateCommandPool, VkResult, VkDevice d, const VkCommandPoolCreateInfo *ci, const VkAllocationCallbacks *a, VkCommandPool *out) {
     (void)a; VkCommandPoolCreateInfo c = *ci; c.queueFamilyIndex = V.qf; return DRV(vkCreateCommandPool)(d, &c, NULL, out);
 }
+// A wrapped call gives the driver no callbacks of the game's, so its counterpart must not either: the driver would hand its own memory to the game's free, or the game's to its own (asterwake a375fe43)
+GVKB(vkDestroyCommandPool, void, VkDevice d, VkCommandPool p, const VkAllocationCallbacks *a) { (void)a; DRV(vkDestroyCommandPool)(d, p, NULL); }
 
 // ---------- The queue ----------
 static VkResult sent(VkResult r) { if (r == VK_ERROR_DEVICE_LOST) vka_device_lost("the game's submission"); return r; }
@@ -511,6 +513,7 @@ static void cache_start(void) { static pthread_once_t once = PTHREAD_ONCE_INIT; 
 GVK(vkCreatePipelineCache, VkResult, VkDevice d, const VkPipelineCacheCreateInfo *ci, const VkAllocationCallbacks *a, VkPipelineCache *out) {   // the console driver's data means nothing here; every pipeline uses g_pc
     (void)a; VkPipelineCacheCreateInfo c = {VK_STRUCTURE_TYPE_PIPELINE_CACHE_CREATE_INFO, .flags = ci->flags}; return DRV(vkCreatePipelineCache)(d, &c, NULL, out);
 }
+GVKB(vkDestroyPipelineCache, void, VkDevice d, VkPipelineCache c, const VkAllocationCallbacks *a) { (void)a; DRV(vkDestroyPipelineCache)(d, c, NULL); }
 static int src1(VkBlendFactor f) { return f >= VK_BLEND_FACTOR_SRC1_COLOR && f <= VK_BLEND_FACTOR_ONE_MINUS_SRC1_ALPHA; }
 static int two_source(const VkGraphicsPipelineCreateInfo *c) {
     const VkPipelineColorBlendStateCreateInfo *b = c->pColorBlendState; if (!b || !b->attachmentCount || !b->pAttachments) return 0;
