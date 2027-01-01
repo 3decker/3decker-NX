@@ -139,8 +139,8 @@ public final class GenericProfile {
         return own != null && tab > 0 && !fits(c, BuildConfig.NX_PROFILES.substring(0, tab), own, true);
     }
 
-    /** 3DECKER-NX: the profiles of versions 1.7.2, 1.9.2, 2.0.0, 2.0.3 and 2.0.4 on, {schema, size}, which the host still reads: OLDER in dm/peanuts/profile/gen_runtime_profile.py */
-    private static final int[][] OLDER = {{0xfc124e27, 8696}, {0x4f6d7f8f, 8704}, {0x10909994, 8704}, {0x98dbf41a, 8712}, {0x8ff3bd42, 8728}};
+    /** 3DECKER-NX: the profiles of versions 1.7.2, 1.9.2, 2.0.0, 2.0.3, 2.0.4 and 2.0.5 on, {schema, size}, which the host still reads: OLDER in dm/peanuts/profile/gen_runtime_profile.py */
+    private static final int[][] OLDER = {{0xfc124e27, 8696}, {0x4f6d7f8f, 8704}, {0x10909994, 8704}, {0x98dbf41a, 8712}, {0x8ff3bd42, 8728}, {0xf6f586e3, 8736}};
 
     private static byte[] form(InputStream in) throws IOException {
         byte[] b = new byte[8];

@@ -76,6 +76,7 @@ SCALAR = {
     'LDN_DEVICE_DISABLED': ('ldn_device_disabled', 'int'),   # 3DECKER-NX: hle_offline.c h_ldn_Init (game.tsv ldn_device_disabled)
     'OFFLINE_PAGES': ('offline_pages', 'int'),   # PEANUTS: hle_offline.c h_web_Offline (game.tsv offline_pages)
     'UNORM_TIE_RTNE': ('unorm_tie_rtne', 'int'),   # 3DECKER-NX: vka_shader.c unorm_tie (game.tsv unorm_tie_rtne)
+    'MOVIE_FRAME_RATE': ('movie_frame_rate', 'int'),   # 3DECKER-NX: hle_movie.c md_format (game.tsv movie_frame_rate)
     'GPU_FLOOR_FIXED': ('gpu_floor_fixed', 'int'),   # 3DECKER-NX: vka_dev.c floor_mode (game.tsv gpu_floor fixed)
 }
 # PRESENCE: macros header() emits only when the game.tsv key is set (optional; absent means "the host decides some other way", e.g. by SDK version).
@@ -137,6 +138,7 @@ LAYOUT = [
     ('vk_row_align_one', 'u32'),   # 3DECKER-NX
     ('offline_pages', 'u32'),   # PEANUTS
     ('mali_copy_join', 'u32'),   # 3DECKER-NX
+    ('movie_frame_rate', 'u32'),   # 3DECKER-NX
 ]
 
 # 3DECKER-NX: the layouts of released versions this host still reads (profile_rt.c older_form): a build with code mods keeps the profile.bin of the version that made it, and a
@@ -144,13 +146,15 @@ LAYOUT = [
 # default, so an older file is today's without them. Not before 1.7.2: up to 1.7.1 alloc_big_align 0 meant off, now it is "not set", which is on. A new key gets its name in every
 # row here, and a layout that was released a row of its own; dev.peanuts.build.GenericProfile.OLDER holds the same schemas and sizes (test_profile_older.py compares).
 # A key whose meaning changes, or one inserted before drs_ctl, ends the list: then the rows go
-_AFTER_203 = ('movie_video_outputs', 'audio_follow_off', 'nvn_own_minor', 'vk_row_align_one', 'offline_pages', 'mali_copy_join')
+_AFTER_205 = ('movie_frame_rate',)
+_AFTER_203 = ('movie_video_outputs', 'audio_follow_off', 'nvn_own_minor', 'vk_row_align_one', 'offline_pages', 'mali_copy_join', *_AFTER_205)
 OLDER = [
     ('1.7.2', 0xfc124e27, ('net_ipv4_literal', 'net_local_sockets', 'unorm_tie_rtne', 'ldn_device_disabled', *_AFTER_203)),
     ('1.9.2', 0x4f6d7f8f, ('net_local_sockets', 'ldn_device_disabled', *_AFTER_203)),
     ('2.0.0', 0x10909994, ('ldn_device_disabled', *_AFTER_203)),
     ('2.0.3', 0x98dbf41a, _AFTER_203),
-    ('2.0.4', 0x8ff3bd42, ('mali_copy_join',)),
+    ('2.0.4', 0x8ff3bd42, ('mali_copy_join', *_AFTER_205)),
+    ('2.0.5', 0xf6f586e3, _AFTER_205),
 ]
 
 

@@ -72,6 +72,7 @@ typedef struct {
     int out_align;                               // SDK 3's GetOutputBufferSize puts an alignment in its second output where later SDKs put the mode; 0 = the mode (h_movie_Decoder3)
     void *evc;                                   // the client's DecoderEvents: {input, output, format, error} EventType*, read at signal time as the SDK does (md_event)
     void *ev[4];                                 // the entries that were events at registration: used when the client's entry no longer is one (by Metroid Dread's second movie its struct had been overwritten and Start crashed signalling)
+    int fps;                                     // 3DECKER-NX: the frame-rate Configure's MediaData named, 0 when it named none (md_format)
     int w, h, fmt_sent, started, in_eos;          // fmt_sent: the stream's first packet came: its size is fixed until Stop / Reset; in_eos: an end-of-stream packet was sent; no input until Flush / Stop (h_movie_AcqIn)
     uint8_t *in[MD_NIN]; uint32_t incap; int infree[MD_NIN], ninfree;                     // queue of free input indices
     int inown[MD_NIN]; uint64_t instale[MD_NIN];                          // inown: acquired by the client and not sent yet; instale: when a Flush / Stop found it held (the client may still send it), 0 if not
@@ -796,6 +797,7 @@ HLE_FORCE("_ZN5movie7Decoder9ConfigureEPNS_9MediaDataE", "movie decoder configur
         if (G.find_buf(md, "avcc", &b) && b && G.data(b) && G.size(b)) mavc_avcc(d->avc, G.data(b), G.size(b));
     }
     int w = 0, h = 0; if (md) { G.find_i32(md, "width", &w); G.find_i32(md, "height", &h); }
+    if (DM_GAME_MOVIE_FRAME_RATE && md) { int fps = 0; G.find_i32(md, "frame-rate", &fps); d->fps = fps; }   // 3DECKER-NX
     dm_host_mutex_lock(&d->mu); if (md && !d->fmt_sent) { int sized = w > 0 && h > 0; d->w = sized ? w : 0; d->h = sized ? h : 0; } pthread_mutex_unlock(&d->mu);   // without a size, the key frame's (h_movie_SendIn), not the last movie's
     MD_TRACE(d, 0, "Configure: MediaData width %d height %d", w, h);
     return 0;
@@ -971,6 +973,10 @@ static void md_format(mdec_t *d, void *md) {
     int ov = DM_GAME_MOVIE_NV12_COLORSPACE;   // PEANUTS: game.tsv movie_nv12_colorspace
     int cs = ov ? ov : md_colorspace(d); G.set_i32(md, "nv12-colorspace", cs);   // PEANUTS(upstream-candidate): md_colorspace
     if (cs != d->cs_said) { d->cs_said = cs; LOG("[movie] nv12-colorspace %d (%s)", cs, ov ? "from profile movie_nv12_colorspace" : d->cs_known ? "as the stream declares" : "the stream declares none: BT.601 limited"); }   // PEANUTS(upstream-candidate)
+    // 3DECKER-NX: ported from nxnative 0918ce1ae4 (seedds; MIT). Luca System's player (Stella of The End, main+0x22440c) shows a picture for 1000 / "frame-rate" ms of this format: without
+    // the key FindInt32 leaves 0, the time is infinite and the movie stands on its first picture. 30 when Configure named none, the video port's own default. Only for a game whose profile
+    // has movie_frame_rate on: every other one gets the keys it was played with
+    if (DM_GAME_MOVIE_FRAME_RATE) G.set_i32(md, "frame-rate", d->fps > 0 ? d->fps : 30);
 }
 HLE_FORCE("_ZN5movie7Decoder15GetOutputFormatEPNS_9MediaDataE", "movie decoder: output format (NV12)", int, h_movie_OutFmt, void *self, void *md) {
     mdec_t *d = md_of(self); if (!d) return 0x1000;

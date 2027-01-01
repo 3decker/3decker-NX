@@ -102,6 +102,7 @@
 #define DM_GAME_LDN_DEVICE_DISABLED (g_profile.ldn_device_disabled)   // 3DECKER-NX: game.tsv ldn_device_disabled on (hle_offline.c h_ldn_Init)
 #define DM_GAME_OFFLINE_PAGES (g_profile.offline_pages)   // PEANUTS: game.tsv offline_pages on (hle_offline.c h_web_Offline: the launcher shows the page the game waits for)
 #define DM_GAME_UNORM_TIE_RTNE (g_profile.unorm_tie_rtne)   // 3DECKER-NX: game.tsv unorm_tie_rtne on (vka_shader.c unorm_tie)
+#define DM_GAME_MOVIE_FRAME_RATE (g_profile.movie_frame_rate)
 #define DM_GAME_GPU_FLOOR_FIXED (g_profile.gpu_floor_fixed)   // 3DECKER-NX: game.tsv gpu_floor fixed (vka_dev.c floor_mode: the fixed GPU clock floor by default; DM_VK_GPU_FLOOR_AUTO overrides)
 // END GENERATED: scalar-defines
 

@@ -255,6 +255,8 @@ def header(g):
     if auf not in ('on', 'off'): sys.exit(f'{g.id}: audio_follow must be on or off: {auf}')   # PEANUTS
     mvo = g.get('movie_video_outputs', '0')   # PEANUTS: a video decoder's output slots in hle_movie.c; 0 = the host's 16 (MD_NOUT_VIDEO)
     if not mvo.isdigit() or int(mvo) > 16: sys.exit(f'{g.id}: movie_video_outputs must be 1..16: {mvo}')   # PEANUTS
+    mfr = g.get('movie_frame_rate', 'off')   # 3DECKER-NX: a movie decoder's output format says the stream's frame-rate (hle_movie.c md_format), for a player that divides by it
+    if mfr not in ('on', 'off'): sys.exit(f'{g.id}: movie_frame_rate must be on or off: {mfr}')   # 3DECKER-NX
     a3t = g.get('a32_thumb', 'off')   # 3DECKER-NX: a 32-bit game's Thumb code is translated too (scripts/pack_android.py rewrite_a32, dm/tools/a32t); in that game's module key
     if a3t not in ('on', 'off'): sys.exit(f'{g.id}: a32_thumb must be on or off: {a3t}')   # 3DECKER-NX
     ikbd = g.get('ikb_appear_delay', '0')   # PEANUTS: Calc ticks between InlineKeyboard::Appear and prompting (hle_swkbd.c h_ikb_Appear); 0 = default (1 tick)
@@ -477,6 +479,7 @@ def header(g):
          f'#define DM_GAME_NET_IPV4_LITERAL {int(nil_k == "on")}',   # 3DECKER-NX: net_ipv4_literal (hle_net.c sk_gethost)
          f'#define DM_GAME_NET_LOCAL_SOCKETS {int(nls_k == "on")}',   # 3DECKER-NX: net_local_sockets (net_local.c)
          f'#define DM_GAME_MOVIE_VIDEO_OUTPUTS {int(mvo)}',   # PEANUTS
+         f'#define DM_GAME_MOVIE_FRAME_RATE {int(mfr == "on")}',   # 3DECKER-NX: movie_frame_rate (hle_movie.c md_format)
          f'#define DM_GAME_AUDIO_FOLLOW_OFF {int(auf == "off")}',   # PEANUTS
          f'#define DM_GAME_NVN_OWN_MINOR {int(nom_k == "on")}',   # 3DECKER-NX: nvn_own_minor (hle_nvn.c nvn_api)
          f'#define DM_GAME_VK_ROW_ALIGN_ONE {int(vra_k == "on")}',   # 3DECKER-NX: vk_row_align_one (vka_guest.c guest_limits)

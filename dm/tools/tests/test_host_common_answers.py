@@ -84,7 +84,7 @@ int main(void) {{ int64_t t[][2] = {{{{0, 0}}, {{0, 1}}, {{0, 500}}, {{0, 1500}}
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-typedef struct { pthread_mutex_t mu, dmu; int type, ch, rate, fmt_sent, cs_known, w, h, vhdr_n[2]; void *vhdr[2], *avc; } mdec_t;
+typedef struct { pthread_mutex_t mu, dmu; int type, ch, rate, fmt_sent, cs_known, w, h, fps, vhdr_n[2]; void *vhdr[2], *avc; } mdec_t;
 enum { MD_TYPE_AVC = 1, MD_TYPE_AAC = 5 };
 #define MD_AUDIO(d) ((d)->type >= 4)
 #define MD_TRACE(...) ((void)0)
@@ -105,7 +105,47 @@ int main(void) {
     D.type = MD_TYPE_AAC; h_movie_Configure(&D, &md); printf("%d %d ", D.ch, D.rate);
     D.type = MD_TYPE_AVC; h_movie_Configure(&D, &md); printf("%dx%d", D.w, D.h); return 0;
 }'''
-        self.assertEqual(run(code, '-pthread'), '2 48000 1280x720')
+        self.assertEqual(run(code, '-pthread', '-DDM_GAME_MOVIE_FRAME_RATE=0'), '2 48000 1280x720')
+
+    def test_movie_frame_rate(self):
+        # the output format names the stream's frame-rate (Luca System's player divides by it) only for a game whose profile asks; every other game gets the keys it had
+        code = '''#include <pthread.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+typedef struct { pthread_mutex_t mu, dmu; int type, ch, rate, fmt_sent, cs_known, cs709, csfull, cs_said, w, h, fps, vhdr_n[2]; void *vhdr[2], *avc; } mdec_t;
+enum { MD_TYPE_AVC = 1, MD_TYPE_AAC = 5 };
+#define MD_AUDIO(d) ((d)->type >= 4)
+#define MD_TRACE(...) ((void)0)
+#define LOG(...) ((void)0)
+#define DM_GAME_MOVIE_NV12_COLORSPACE 0
+#define HLE_FORCE(mangled, why, ret, cname, ...) static ret cname(__VA_ARGS__)
+static mdec_t D; static mdec_t *md_of(void *s) { (void)s; return &D; }
+#define dm_host_mutex_lock pthread_mutex_lock
+static int said, keys;   // the frame-rate of the format, -1 without one
+static int find_buf(const void *m, const char *k, void **b) { (void)m; (void)k; (void)b; return 0; }
+static int find_i32(const void *m, const char *k, int *v) { if (strcmp(k, "frame-rate") || !*(const int *)m) return 0; *v = *(const int *)m; return 1; }
+static void *data(void *b) { return b; } static size_t size(void *b) { (void)b; return 0; }
+static void set_i32(void *m, const char *k, int v) { (void)m; keys++; if (!strcmp(k, "frame-rate")) said = v; }
+static void set_rect(void *m, const char *k, int l, int t, int r, int b) { (void)m; (void)k; (void)l; (void)t; (void)r; (void)b; keys++; }
+static struct { int (*find_buf)(const void *, const char *, void **); int (*find_i32)(const void *, const char *, int *); void *(*data)(void *); size_t (*size)(void *);
+    void (*set_i32)(void *, const char *, int); void (*set_rect)(void *, const char *, int, int, int, int); } G = {find_buf, find_i32, data, size, set_i32, set_rect};
+static void md_avc_open(mdec_t *d) { (void)d; }
+static void mavc_param_sets(void *a, void *b, size_t n) { (void)a; (void)b; (void)n; }
+static void mavc_avcc(void *a, void *b, size_t n) { (void)a; (void)b; (void)n; }
+static int mavc_colour(void *a, int *b, int *c) { (void)a; (void)b; (void)c; return 0; }
+static int md_colorspace(const mdec_t *d) { (void)d; return 1; }
+static void md_dims(const mdec_t *d, int *w, int *h, int *s, int *l) { (void)d; *w = *s = 1280; *h = *l = 720; }
+''' + body('dm/host/hle_movie.c', 'HLE_FORCE("_ZN5movie7Decoder9ConfigureE') + body('dm/host/hle_movie.c', 'static void md_format(mdec_t *d, void *md) {') + '''
+static void format(int type, int fps) { D.type = type; h_movie_Configure(&D, &fps); said = -1; keys = 0; md_format(&D, &D); printf("%d/%d ", said, keys); }
+int main(void) {
+    pthread_mutex_init(&D.mu, 0);
+    format(MD_TYPE_AVC, 60); format(MD_TYPE_AVC, 24); format(MD_TYPE_AVC, 0); format(MD_TYPE_AVC, -5); format(MD_TYPE_AAC, 60); return 0;
+}'''
+        self.assertEqual(run(code, '-pthread', '-DDM_GAME_MOVIE_FRAME_RATE=0'), '-1/12 -1/12 -1/12 -1/12 -1/2 ')
+        self.assertEqual(run(code, '-pthread', '-DDM_GAME_MOVIE_FRAME_RATE=1'), '60/13 24/13 30/13 30/13 -1/2 ')   # 30 when Configure named none, also after a movie that did; none for sound
+        self.assertEqual(games_with('movie_frame_rate'), [])
 
 
 if __name__ == '__main__': unittest.main()

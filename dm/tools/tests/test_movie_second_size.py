@@ -24,6 +24,7 @@ PRE = r'''
 #undef assert
 #define assert(x) do { if (!(x)) { printf("FAIL line %d: %s\n", __LINE__, #x); exit(1); } } while (0)
 #define PLAT_APPLE 0
+#define DM_GAME_MOVIE_FRAME_RATE 0   // (the Switch 1 host's profile key)
 typedef struct mavc mavc; typedef struct maac maac; typedef struct stb_vorbis stb_vorbis; typedef struct { int x; } vpx_codec_ctx_t;
 #define HLE_FORCE(mangled, why, ret, cname, ...) static ret cname(__VA_ARGS__)
 #define LOG(...) do { } while (0)

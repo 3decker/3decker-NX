@@ -33,6 +33,14 @@ The SDK's movie library (`movie::Decoder`, `movie::Extractor`), which the host t
 - **Fix:** the host now sets everything the SDK's `DecoderImpl::GetOutputBufferFormatFromDecoder` (SDK 19 `subsdk0+0x121f50`) does: also `nv12-uv-stride`, the luma (Y) stride as for any NV12 picture, `nv12-width` and `nv12-height` (`md_format` in `hle_movie.c`).
 - **Found on:** [DRAGON QUEST VII Reimagined](../../dm/games/0100A9D01C446000/README.md) (the grey picture); [Catherine: Full Body](../../dm/games/0100BF00112C0000/README.md) (SDK 8.2.1, CRI middleware; one boot: the crash).
 
+### `frame-rate` in the output format (`movie_frame_rate`)
+
+- **Symptom:** every movie stands on its first picture while its sound goes on.
+- **Cause:** Luca System's player (`main+0x22440c` of Stella of The End) reads `frame-rate` from `GetOutputFormat`'s `MediaData` and shows a picture for 1000 / that many ms. The host never set it; `FindInt32` left 0 and the time was infinite.
+- **Fix:** with the profile's `movie_frame_rate` on, `Configure` keeps the `frame-rate` it was told and `md_format` writes it, or 30 where there is none. Only for the games that ask: no other player is known to read it, and each was played with the keys it had. Sound decoders never name it.
+- **Found on:** Stella of The End and Summer Pockets REFLECTION BLUE, by [nxnative](https://github.com/seedds/nxnative) `0918ce1ae4` on a Mac. Not run here.
+- **Check:** `test_host_common_answers`.
+
 <!-- PEANUTS begin(upstream-candidate) -->
 ### `nv12-colorspace`: a player's YUV to RGB matrix
 
