@@ -8,7 +8,7 @@ id	base	versions	name	reports	extra	faults
 0100B880154FC000	01004B10157F2000	131072	Persona 5 Royal (Japanese release)	2643		
 0100C11012C68000	010007B010FCC000	131072	Sniper Elite 4 (Asian release)	5482		in the first mission some textures pink or striped, and plants that flicker (its author)
 010055B01AA08000	01001AD01ABE8000	196608	CRYMACHINA (NIS America release)	7029		
-01007D000AD8A000	01006C70146A2001	0	Child of Light Ultimate Edition (sold on its own)	6773		
+01007D000AD8A000	01006C70146A2001	0	Child of Light Ultimate Edition (standalone)	6773		
 0100744001588000	01008D1001512000	0	Cars 3: Driven to Win (another edition)	5230		
 01001080208AA000	0100AD80208A8000	917504	Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles 2 (Korean release)	3932		crashes on several phones, some during a battle
 010009D018A06000	0100478018A0E000	851968	SWORD ART ONLINE Fractured Daydream (Japanese release)	2728		much of it is played online, which this app does not give
@@ -44,7 +44,7 @@ id	base	versions	name	reports	extra	faults
 01008120128C2000	010017A0128C4000	1048576	JoJo's Bizarre Adventure: All-Star Battle R (Japanese release)			characters and stages drawn black, and two crashes
 010098A0128C6000	010017A0128C4000	1114112	JoJo's Bizarre Adventure: All-Star Battle R (Asian release)			characters and stages drawn black, and two crashes
 0100908017CC8000	0100DC0012E48000	131072	Wreckfest (Japanese release)			
-010099700B01A000	01006C70146A2002	0	Valiant Hearts: The Great War (sold on its own)			
+010099700B01A000	01006C70146A2002	0	Valiant Hearts: The Great War (standalone)			
 0100A3A00E302000	0100CA400E300000	131072	SUPER ROBOT WARS V Premium Anime Song & Sound Edition (Japanese release)			
 0100A7A01538C000	01007FB013B10000	65536	Alba (Japanese release)			
 0100ABA011FC0000	010053B0117F8000	131072	Biped (Chinese release)			

@@ -4559,8 +4559,8 @@
     },
     {
       "title_id": "01007D000AD8A000",
-      "name": "Child of Light Ultimate Edition (sold on its own)",
-      "profile_name": "Child of Light Ultimate Edition (sold on its own)",
+      "name": "Child of Light Ultimate Edition (standalone)",
+      "profile_name": "Child of Light Ultimate Edition (standalone)",
       "builds": [
         {
           "version": "v0",
@@ -24491,8 +24491,8 @@
     },
     {
       "title_id": "010099700B01A000",
-      "name": "Valiant Hearts: The Great War (sold on its own)",
-      "profile_name": "Valiant Hearts: The Great War (sold on its own)",
+      "name": "Valiant Hearts: The Great War (standalone)",
+      "profile_name": "Valiant Hearts: The Great War (standalone)",
       "builds": [
         {
           "version": "v0",

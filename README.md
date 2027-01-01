@@ -650,7 +650,7 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | Persona 5 Royal (Japanese release) | `0100B880154FC000` | Another edition of a game already here (same program as `01004B10157F2000`), not tested yet in this app; update v131072 |
 | Sniper Elite 4 (Asian release) | `0100C11012C68000` | Another edition of a game already here (same program as `010007B010FCC000`), not tested yet in this app; update v131072 |
 | CRYMACHINA (NIS America release) | `010055B01AA08000` | Another edition of a game already here (same program as `01001AD01ABE8000`), not tested yet in this app; update v196608 |
-| Child of Light Ultimate Edition (sold on its own) | `01007D000AD8A000` | Another edition of a game already here (same program as `01006C70146A2001`), not tested yet in this app; base version 1.0 |
+| Child of Light Ultimate Edition (standalone) | `01007D000AD8A000` | Another edition of a game already here (same program as `01006C70146A2001`), not tested yet in this app; base version 1.0 |
 | Cars 3: Driven to Win (another edition) | `0100744001588000` | Another edition of a game already here (same program as `01008D1001512000`), not tested yet in this app; base version 1.0.0 |
 | Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles 2 (Korean release) | `01001080208AA000` | Another edition of a game already here (same program as `0100AD80208A8000`), not tested yet in this app; update 1.80 |
 | SWORD ART ONLINE Fractured Daydream (Japanese release) | `010009D018A06000` | Another edition of a game already here (same program as `0100478018A0E000`), not tested yet in this app; update 1.5.0.0 |
@@ -686,7 +686,7 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | JoJo's Bizarre Adventure: All-Star Battle R (Japanese release) | `01008120128C2000` | Another edition of a game already here (same program as `010017A0128C4000`), not tested yet in this app; update 2.3.3 |
 | JoJo's Bizarre Adventure: All-Star Battle R (Asian release) | `010098A0128C6000` | Another edition of a game already here (same program as `010017A0128C4000`), not tested yet in this app; update v1114112 |
 | Wreckfest (Japanese release) | `0100908017CC8000` | Another edition of a game already here (same program as `0100DC0012E48000`), not tested yet in this app; update 1.0.2 |
-| Valiant Hearts: The Great War (sold on its own) | `010099700B01A000` | Another edition of a game already here (same program as `01006C70146A2002`), not tested yet in this app; base version 1.0 |
+| Valiant Hearts: The Great War (standalone) | `010099700B01A000` | Another edition of a game already here (same program as `01006C70146A2002`), not tested yet in this app; base version 1.0 |
 | SUPER ROBOT WARS V Premium Anime Song & Sound Edition (Japanese release) | `0100A3A00E302000` | Another edition of a game already here (same program as `0100CA400E300000`), not tested yet in this app; update 1.0.2 |
 | Alba (Japanese release) | `0100A7A01538C000` | Another edition of a game already here (same program as `01007FB013B10000`), not tested yet in this app; update 1.0.1 |
 | Biped (Chinese release) | `0100ABA011FC0000` | Another edition of a game already here (same program as `010053B0117F8000`), not tested yet in this app; update 1.1.0 |
@@ -1785,7 +1785,7 @@ This table has the 1186 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Chained Echoes | `0100C510166F0000` | 1.41 | Yes |  |
 | Chants Of Sennaar | `0100543019CB0000` | 1.0.3 | No |  |
 | Chicory: A Colorful Tale | `0100DEC01622A000` | 1.0.4 | No |  |
-| Child of Light Ultimate Edition (sold on its own) | `01007D000AD8A000` | 1.0 | No |  |
+| Child of Light Ultimate Edition (standalone) | `01007D000AD8A000` | 1.0 | No |  |
 | Child of Light Ultimate Edition + Valiant Hearts: The Great War | `01006C70146A2000` | 1.0 | No |  |
 | CHRONO CROSS: THE RADICAL DREAMERS EDITION | `0100AC20128AC000` | 1.0.3 | No |  |
 | Circuit Superstars | `010001000EB0C000` | 1.6.0 | No |  |
@@ -2745,7 +2745,7 @@ This table has the 1186 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Urban Myth Dissolution Center | `0100B2401D2A8000` | 1.3.0 | No |  |
 | Vagante | `01005010150CA000` | 1.0.2, 1.1.1 | No |  |
 | Valiant Hearts: Coming Home | `0100EDB01D368000` | 1.0.1 | No |  |
-| Valiant Hearts: The Great War (sold on its own) | `010099700B01A000` | 1.0 | No |  |
+| Valiant Hearts: The Great War (standalone) | `010099700B01A000` | 1.0 | No |  |
 | Valkyria Chronicles 4 | `01005C600AC68000` | 1.0.0 | No |  |
 | Valkyria Chronicles 4 | `0100C11009378000` | 1.0.1 | No |  |
 | Vampire Crawlers | `010040502453E000` | v1.5.1 | No |  |

@@ -200,7 +200,7 @@ This table has the 1186 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Chained Echoes | `0100C510166F0000` | 1.41 | Yes |  |
 | Chants Of Sennaar | `0100543019CB0000` | 1.0.3 | No |  |
 | Chicory: A Colorful Tale | `0100DEC01622A000` | 1.0.4 | No |  |
-| Child of Light Ultimate Edition (sold on its own) | `01007D000AD8A000` | 1.0 | No |  |
+| Child of Light Ultimate Edition (standalone) | `01007D000AD8A000` | 1.0 | No |  |
 | Child of Light Ultimate Edition + Valiant Hearts: The Great War | `01006C70146A2000` | 1.0 | No |  |
 | CHRONO CROSS: THE RADICAL DREAMERS EDITION | `0100AC20128AC000` | 1.0.3 | No |  |
 | Circuit Superstars | `010001000EB0C000` | 1.6.0 | No |  |
@@ -1160,7 +1160,7 @@ This table has the 1186 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Urban Myth Dissolution Center | `0100B2401D2A8000` | 1.3.0 | No |  |
 | Vagante | `01005010150CA000` | 1.0.2, 1.1.1 | No |  |
 | Valiant Hearts: Coming Home | `0100EDB01D368000` | 1.0.1 | No |  |
-| Valiant Hearts: The Great War (sold on its own) | `010099700B01A000` | 1.0 | No |  |
+| Valiant Hearts: The Great War (standalone) | `010099700B01A000` | 1.0 | No |  |
 | Valkyria Chronicles 4 | `01005C600AC68000` | 1.0.0 | No |  |
 | Valkyria Chronicles 4 | `0100C11009378000` | 1.0.1 | No |  |
 | Vampire Crawlers | `010040502453E000` | v1.5.1 | No |  |

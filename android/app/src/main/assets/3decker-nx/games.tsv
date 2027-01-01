@@ -171,7 +171,7 @@ id	console	name	versions	status	why	added
 0100543019CB0000	Switch 1	Chants Of Sennaar	1.0.3	untested	readme	2.1.1
 0100DEC01622A000	Switch 1	Chicory: A Colorful Tale	1.0.4	untested	readme	1.9.3
 01006C70146A2001	Switch 1	Child of Light Ultimate Edition	1.0	untested	readme	1.9.4
-01007D000AD8A000	Switch 1	Child of Light Ultimate Edition (sold on its own)	1.0	untested	readme	2.1.5
+01007D000AD8A000	Switch 1	Child of Light Ultimate Edition (standalone)	1.0	untested	readme	2.1.5
 01006C70146A2000	Switch 1	Child of Light Ultimate Edition + Valiant Hearts: The Great War	1.0	untested	readme	1.9.4
 0100AC20128AC001	Switch 1	CHRONO CROSS	1.0.3	untested	readme	1.9.4
 0100AC20128AC000	Switch 1	CHRONO CROSS: THE RADICAL DREAMERS EDITION	1.0.3	untested	readme	1.9.4
@@ -1141,7 +1141,7 @@ id	console	name	versions	status	why	added
 01005010150CA000	Switch 1	Vagante	1.0.2 1.1.1	untested	readme	2.1.1
 0100EDB01D368000	Switch 1	Valiant Hearts: Coming Home	1.0.1	untested	readme	2.0.4
 01006C70146A2002	Switch 1	Valiant Hearts: The Great War	1.0	untested	readme	1.9.4
-010099700B01A000	Switch 1	Valiant Hearts: The Great War (sold on its own)	1.0	untested	readme	2.1.5
+010099700B01A000	Switch 1	Valiant Hearts: The Great War (standalone)	1.0	untested	readme	2.1.5
 01005C600AC68000	Switch 1	Valkyria Chronicles 4	1.0.0	untested	readme	1.9.4
 0100C11009378000	Switch 1	Valkyria Chronicles 4	1.0.1	untested	readme	2.1.1
 010040502453E000	Switch 1	Vampire Crawlers	v262144	untested	readme	1.8.5

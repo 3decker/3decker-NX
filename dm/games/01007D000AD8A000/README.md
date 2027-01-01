@@ -1,4 +1,4 @@
-# Child of Light Ultimate Edition (sold on its own) (`01007D000AD8A000`)
+# Child of Light Ultimate Edition (standalone) (`01007D000AD8A000`)
 
 > **3decker-NX:** same program as the edition we support; not tried. It is the [profile of `01006C70146A2001`](../01006C70146A2001/README.md) (Child of Light Ultimate Edition) under this edition's own title ID, not yet tested in 3decker-NX (sin probar). Nobody has run this edition with it, on any device.
 >

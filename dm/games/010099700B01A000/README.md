@@ -1,4 +1,4 @@
-# Valiant Hearts: The Great War (sold on its own) (`010099700B01A000`)
+# Valiant Hearts: The Great War (standalone) (`010099700B01A000`)
 
 > **3decker-NX:** same program as the edition we support; not tried. It is the [profile of `01006C70146A2002`](../01006C70146A2002/README.md) (Valiant Hearts: The Great War) under this edition's own title ID, not yet tested in 3decker-NX (sin probar). Nobody has run this edition with it, on any device.
 >

@@ -2680,7 +2680,7 @@
   },
   "01007D000AD8A000": {
    "console": "Switch 1",
-   "name": "Child of Light Ultimate Edition (sold on its own)"
+   "name": "Child of Light Ultimate Edition (standalone)"
   },
   "01007DA0134C0000": {
    "console": "Switch 1",
@@ -3216,7 +3216,7 @@
   },
   "010099700B01A000": {
    "console": "Switch 1",
-   "name": "Valiant Hearts: The Great War (sold on its own)"
+   "name": "Valiant Hearts: The Great War (standalone)"
   },
   "01009970122E4000": {
    "console": "Switch 1",
@@ -6444,7 +6444,7 @@
    }
   },
   {
-   "id": "2.1.4-perfil-valiant-hearts-the-great-war-sold-on-its-own-010099700b01a000",
+   "id": "2.1.4-perfil-valiant-hearts-the-great-war-standalone-010099700b01a000",
    "version": "2.1.4",
    "date": "-",
    "games": [
@@ -8102,7 +8102,7 @@
    ]
   },
   {
-   "id": "2.1.4-perfil-child-of-light-ultimate-edition-sold-on-its-own-01007d000ad8a000",
+   "id": "2.1.4-perfil-child-of-light-ultimate-edition-standalone-01007d000ad8a000",
    "version": "2.1.4",
    "date": "-",
    "games": [

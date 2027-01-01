@@ -1225,7 +1225,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Persona 5 Royal (Japanese release)](0100B880154FC000/README.md) | `0100B880154FC000` | v131072 | 13.3.2 | Atlus GFD / Needle (CRI middleware); copy of `01004B10157F2000`'s profile, untested here | NVN |
 | [Sniper Elite 4 (Asian release)](0100C11012C68000/README.md) | `0100C11012C68000` | v131072 | 10 | Asura (Rebellion), NVN; copy of `010007B010FCC000`'s profile, untested here | NVN |
 | [CRYMACHINA (NIS America release)](010055B01AA08000/README.md) | `010055B01AA08000` | v196608 | 14 | Unreal Engine 4; copy of `01001AD01ABE8000`'s profile, untested here | NVN |
-| [Child of Light Ultimate Edition (sold on its own)](01007D000AD8A000/README.md) | `01007D000AD8A000` | 1.0 | 5.4.0 | UbiArt, Wwise; copy of `01006C70146A2001`'s profile, untested here | NVN |
+| [Child of Light Ultimate Edition (standalone)](01007D000AD8A000/README.md) | `01007D000AD8A000` | 1.0 | 5.4.0 | UbiArt, Wwise; copy of `01006C70146A2001`'s profile, untested here | NVN |
 | [Cars 3: Driven to Win (another edition)](0100744001588000/README.md) | `0100744001588000` | 1.0.0 | 0 (`nnSdk-0_12_17`) | engine not named by its author; copy of `01008D1001512000`'s profile, untested here | NVN |
 | [Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles 2 (Korean release)](01001080208AA000/README.md) | `01001080208AA000` | 1.80 | 16.2.3 | Unreal Engine 5.3.2; copy of `0100AD80208A8000`'s profile, untested here | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [SWORD ART ONLINE Fractured Daydream (Japanese release)](010009D018A06000/README.md) | `010009D018A06000` | 1.5.0.0 | 15 | Unreal Engine 5 (IoStore), CRIWARE, NVN; copy of `0100478018A0E000`'s profile, untested here | NVN |
@@ -1261,7 +1261,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [JoJo's Bizarre Adventure: All-Star Battle R (Japanese release)](01008120128C2000/README.md) | `01008120128C2000` | 2.3.3 | 13.3.2 | CyberConnect2's engine, CRIWARE; copy of `010017A0128C4000`'s profile, untested here | NVN |
 | [JoJo's Bizarre Adventure: All-Star Battle R (Asian release)](010098A0128C6000/README.md) | `010098A0128C6000` | v1114112 | 13.3.2 | CyberConnect2's engine, CRIWARE; copy of `010017A0128C4000`'s profile, untested here | NVN |
 | [Wreckfest (Japanese release)](0100908017CC8000/README.md) | `0100908017CC8000` | 1.0.2 | 12.3.9 | Bugbear's ROMU engine, Wwise; copy of `0100DC0012E48000`'s profile, untested here | NVN |
-| [Valiant Hearts: The Great War (sold on its own)](010099700B01A000/README.md) | `010099700B01A000` | 1.0 | 5.4.0 | UbiArt; copy of `01006C70146A2002`'s profile, untested here | NVN |
+| [Valiant Hearts: The Great War (standalone)](010099700B01A000/README.md) | `010099700B01A000` | 1.0 | 5.4.0 | UbiArt; copy of `01006C70146A2002`'s profile, untested here | NVN |
 | [SUPER ROBOT WARS V Premium Anime Song & Sound Edition (Japanese release)](0100A3A00E302000/README.md) | `0100A3A00E302000` | 1.0.2 | 6 | Custom engine; copy of `0100CA400E300000`'s profile, untested here | NVN |
 | [Alba (Japanese release)](0100A7A01538C000/README.md) | `0100A7A01538C000` | 1.0.1 | 10.4.1 | Unity 2019.4.13f1 IL2CPP, Wwise, FMOD; copy of `01007FB013B10000`'s profile, untested here | NVN |
 | [Biped (Chinese release)](0100ABA011FC0000/README.md) | `0100ABA011FC0000` | 1.1.0 | 9.4.1 | Unity 2017.4.37f1 IL2CPP, Wwise, FMOD, NintendoSDK_movie; copy of `010053B0117F8000`'s profile, untested here | NVN |

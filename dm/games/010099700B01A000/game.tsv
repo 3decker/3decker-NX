@@ -1,4 +1,4 @@
-# 3DECKER-NX: Valiant Hearts: The Great War (sold on its own): the profile of 01006C70146A2002 with this edition's title ID (same program as the edition we support; not tried). tools/profiles/editions.py writes it
+# 3DECKER-NX: Valiant Hearts: The Great War (standalone): the profile of 01006C70146A2002 with this edition's title ID (same program as the edition we support; not tried). tools/profiles/editions.py writes it
 # What is said below of runs and measures is of that edition.
 # Valiant Hearts: The Great War
 # 3DECKER-NX: profile of seedds/nxnative 10982ca0 (seedds, MIT).  No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables).
@@ -6,8 +6,8 @@
 title_id	010099700B01A000
 program_id	010099700B01A000
 # 3DECKER-NX: `program_of 01006C70146A2000` left out: how the Mac packs a collection in one app: here each program has its own profile and pack
-name	Valiant Hearts: The Great War (sold on its own)
-ipa	ValiantHeartsTheGreatWarsoldonitsown00B01A000.ipa
+name	Valiant Hearts: The Great War (standalone)
+ipa	ValiantHeartsTheGreatWarstandalone00B01A000.ipa
 app_category	public.app-category.games
 
 build	v0	1.0	main=e1f89b546895f124e29e0f77bf3800af	subsdk0=41097c438a36afd2e879fa6f5e0f0850	sdk=26ffb122262ca25e4c016c0af2f92a29
