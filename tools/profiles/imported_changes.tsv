@@ -196,7 +196,9 @@ id	what	row	why
 0100FC10159EC000	added	vk_vi_layer | on	it looks for the Switch's swapchain layer before it makes its Vulkan instance (nxnative lists it for every game)
 0100FC10159EC000	added	guest_vulkan | 0afe1ae664d9afa10a4bbc81f28448d5	the game draws with Vulkan: on Android its calls go to the phone's own driver (the author ran it on a Mac's Vulkan layer alone)
 0100FC10159EC000	added	shader_note | Space Marshals 3 has no NVN shaders (its SPIR-V shaders go through the Vulkan layer)	Prepare splits nothing for it
+010052A00B5D2000	left	package	the newest version taken is 1.0.2, in the row below
 010052A00B5D2000	added	build | v131072 | 1.0.2 | main=01c46c3e39c5370f76f985004a872366	the update 1.0.2 has the same main and the same 7,294 shaders, by ibuhs/LegoHarryPotterCollectioniOS (MIT); its sdk's build ID is not known here
+010052A00B5D2000	added	package | v131072	the newest version taken; its main is the one of 1.0.1, so nothing else changes
 0100BDB01A0E6000	left	tables_from	NX 18's way to say there are no shader tables: here Prepare sees it
 0100BDB01A0E6000	left	preselected_user	NX 18's key: here it is the option DM_NO_PRESELECTED_USER
 0100BDB01A0E6000	left	fps_target	the author's 60: the game keeps its own 30 until the player chooses 60, as in EA SPORTS FC 27's profile

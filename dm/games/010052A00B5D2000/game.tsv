@@ -13,7 +13,7 @@ app_category	public.app-category.games
 
 # ---- Versions ----
 build	v65536	1.0.1	main=01c46c3e39c5370f76f985004a872366	sdk=26ffb122262ca25e4c016c0af2f92a29
-package	v65536
+# 3DECKER-NX: package left out: the newest version taken is 1.0.2, in the row below
 shader_versions	v65536
 
 # ---- Files ----
@@ -37,3 +37,6 @@ shader_note	LEGO Harry Potter Collection shaders
 
 # 3DECKER-NX: the update 1.0.2 has the same main and the same 7,294 shaders, by ibuhs/LegoHarryPotterCollectioniOS (MIT); its sdk's build ID is not known here
 build	v131072	1.0.2	main=01c46c3e39c5370f76f985004a872366
+
+# 3DECKER-NX: the newest version taken; its main is the one of 1.0.1, so nothing else changes
+package	v131072

@@ -4,7 +4,9 @@
 >
 > - The updates 1.0.1 (`v65536`) and 1.0.2 (`v131072`) are accepted. Nobody here has seen the files of either.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
+> - `package` left out: the newest version taken is 1.0.2, in the row below.
 > - Added here (`build v131072`): the update 1.0.2 has the same main and the same 7,294 shaders, by ibuhs/LegoHarryPotterCollectioniOS (MIT); its sdk's build ID is not known here.
+> - Added here (`package v131072`): the newest version taken; its main is the one of 1.0.1, so nothing else changes.
 > - We do not have this game: it has never run in this app. **Not checked:** that Prepare finds the 7,294 shaders in the real archives, that they draw right, sound, saves, both games' levels, two players.
 > - The readers of its archives (`dm/gfx/tools/datnx.py`, `ssr_datnx.py`, `ssr_pkd.py`) were tried with files made for the tests, not with the game's.
 > - **Quit To Launcher:** ibuhs's port closed there after 16 minutes of Years 1–4 on an iPhone. The host clears the pointer ibuhs found before that module's clean-up (`dm/host/hle_ro.c` `nro_fini_null`). Seen working by ibuhs on a Mac only.

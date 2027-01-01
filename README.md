@@ -1087,7 +1087,7 @@ Only run on a Mac (Switch 1):
 | Shantae: Risky's Revenge - Director's Cut | `0100ADA012370000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (5ddd359f, by seedds; MIT), not tested yet in this app and never run on Android; update 1.01 (v65536) |
 | Transistor | `0100BE500BEA2000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (df21d4ea, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.2 (v131072). It makes shaders when it starts: Prepare opens it once by itself to finish |
 | Space Marshals 3 | `0100FC10159EC000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (9bfceb43, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0) |
-| LEGO Harry Potter Collection | `010052A00B5D2000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (e693bb89, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.1 (v65536). We do not have this game: it has never run in this app |
+| LEGO Harry Potter Collection | `010052A00B5D2000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (e693bb89, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.1 (v65536) or 1.0.2 (v131072). We do not have this game: it has never run in this app |
 
 <a id="games-183-s2"></a>
 Only run on a Mac (Switch 2):
