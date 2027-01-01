@@ -106,7 +106,7 @@ public final class PackedPairs extends InputStream {
     }
 
     private IOException bad(String why) {
-        return new IOException("The app's list for this game is damaged. Install the app again, then tap Retry.\n" + name + ": " + why);
+        return new IOException("The app's list for this game is damaged. Install the app again, then tap Retry.\n" + name + " (packed shader pairs): " + why);
     }
 
     private int one() throws IOException {
