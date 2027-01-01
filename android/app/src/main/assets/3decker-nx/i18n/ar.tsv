@@ -6830,6 +6830,59 @@ Things change to a simpler shape much sooner, and you can see it happen. Experim
 No ambient occlusion	بلا إطباق محيطي
 Turns off the soft shade in corners. The picture is flatter and lighter to draw. Experimental	يوقف الظل الناعم في الزوايا. تبدو الصورة أكثر تسطحًا وأخف في الرسم. تجريبي
 No motion blur	بلا ضبابية الحركة
+G-buffer fix	إصلاح الأسطح
+Keeps the scene data the lighting pass reads from being lost after the first frames, so surfaces render correctly. Restart the game to apply.	يمنع ضياع بيانات المشهد التي تستخدمها الإضاءة بعد الإطارات الأولى، فتظهر الأسطح بشكل صحيح. أعد تشغيل اللعبة للتطبيق.
+Magenta texture fix	إصلاح الخامات الأرجوانية
+Starts each batch of texture copies with clean row settings, so textures do not turn magenta. Restart the game to apply.	يبدأ كل مجموعة من نسخ الخامات بإعدادات نظيفة، فلا تتحول الخامات إلى الأرجواني. أعد تشغيل اللعبة للتطبيق.
+Object flicker fix	إصلاح وميض الأشياء
+Counts every object as visible so characters and enemies do not vanish for a frame. Restart the game to apply.	يعدّ كل الأشياء مرئية، فلا تختفي الشخصيات والأعداء للحظة. أعد تشغيل اللعبة للتطبيق.
+60 FPS (experimental)	60 إطارًا (تجريبي)
+Use the game's 60 Hz timing mode instead of 30 FPS. Restart the game to apply.	يستخدم وضع 60 هرتز الخاص باللعبة بدلًا من 30 إطارًا. أعد تشغيل اللعبة للتطبيق.
+Characters fix	إصلاح الشخصيات
+Lets the game mark which characters are in view, as it does on the Switch. Untested. Turn it off if the picture flickers or the game stops.	يتيح للعبة تحديد الشخصيات الظاهرة كما على Switch. لم يُختبر. أوقفه إذا ومضت الصورة أو توقفت اللعبة.
+Reflections fix	إصلاح الانعكاسات
+Lets reflections the game draws reach the surfaces that show them. Untested. Restart the game to apply.	يجعل الانعكاسات التي ترسمها اللعبة تصل إلى الأسطح التي تعرضها. لم يُختبر. أعد تشغيل اللعبة للتطبيق.
+More free memory (test)	ذاكرة حرة أكثر (اختبار)
+Only with "Fit in 32-bit memory" on, and only on phones short of 32-bit memory: moves part of the graphics memory out of the game's own, so the game has more left. Try it if sound is missing. Untested. Restart the game to apply.	فقط مع تفعيل «ملاءمة ذاكرة 32 بت»، وفقط على الهواتف التي تنقصها ذاكرة 32 بت: ينقل جزءًا من ذاكرة الرسوميات خارج ذاكرة اللعبة، فيبقى لها المزيد. جربه إذا كان الصوت مفقودًا. لم يُختبر. أعد تشغيل اللعبة للتطبيق.
+Blending fix	إصلاح مزج الألوان
+Gives the game the second colour it blends some parts of the picture with. Untested. Turn it off if the picture looks worse or the game stops.	يعطي اللعبة اللون الثاني الذي تمزج به بعض أجزاء الصورة. لم يُختبر. أوقفه إذا ساءت الصورة أو توقفت اللعبة.
+Prepare shaders from gameplay	تجهيز المظللات حسب اللعب
+Prepare programs learned from draws instead of all shader pairs. This avoids running out of memory at startup. New effects may pause the first time they appear. Restart the game to apply.	يجهّز فقط المظللات التي استخدمتها اللعبة أثناء اللعب، بدل كل التركيبات. بذلك لا تنفد الذاكرة عند بدء التشغيل. قد تسبب المؤثرات الجديدة توقفًا قصيرًا عند ظهورها أول مرة. أعد تشغيل اللعبة للتطبيق.
+Faster loading screens	شاشات تحميل أسرع
+Takes the frame limit off while a loading screen is on, so loads end sooner. Play keeps its frame rate. Does nothing with the frame rate set to Game owned. Restart the game to apply.	يرفع حد الإطارات أثناء شاشة التحميل، فينتهي التحميل أسرع. أثناء اللعب يبقى معدل الإطارات كما هو. لا يفعل شيئًا إذا كان الحد على «تحددها اللعبة». أعد تشغيل اللعبة للتطبيق.
+Present without CPU wait	العرض دون انتظار المعالج
+Hands each frame to the screen without waiting on the CPU for it first, when the host signals the GPU's timelines. Faster on the tested Adreno 650 Turnip build. Restart the game to apply.	يرسل كل إطار إلى الشاشة دون أن ينتظره المعالج أولًا، إذا سمح التعريف بذلك. أسرع على Adreno 650 مع Turnip الذي اختُبر. أعد تشغيل اللعبة للتطبيق.
+Gives the game the second colour its fog is blended with. Without it, near things are drawn black, without colour. Untested. If the picture looks worse or the game stops, turn it off. It changes nothing in a game first prepared with 2.1.6 or later.	يعطي اللعبة اللون الثاني الذي تمزج به ضبابها. بدونه تظهر الأشياء القريبة سوداء بلا لون. لم يُختبر. إذا ساءت الصورة أو توقفت اللعبة، فأوقفه. لا يغير شيئًا في لعبة جُهزت أول مرة بالإصدار 2.1.6 أو أحدث.
+Bloom and water flash fix	إصلاح ومضات الضوء والماء
+Flushes the GPU's caches after every draw, preventing white bloom orbs and NaN flashes on water and effects. Turnip only. Restart the game to apply.	يفرغ الذاكرة السريعة لـ GPU بعد كل رسم، فلا تظهر كرات ضوء بيضاء ولا ومضات على الماء والمؤثرات. Turnip فقط. أعد تشغيل اللعبة للتطبيق.
+Water blink fix	إصلاح وميض الماء
+Stops water blinking for a frame, as on the fountains in the Somniel. Turnip only. Costs some GPU time. Restart the game to apply.	يمنع وميض الماء للحظة، كما في نوافير Somniel. Turnip فقط. يزيد عمل GPU قليلًا. أعد تشغيل اللعبة للتطبيق.
+Road tiles fix	إصلاح الطرق
+Runs the tile shaders one lane at a time so roads draw without grey squares. Restart the game to apply.	يحسب الأرضية خطوة بخطوة، فتظهر الطرق دون مربعات رمادية. أعد تشغيل اللعبة للتطبيق.
+Road markings fix	إصلاح علامات الطريق
+Flushes the GPU's caches after every draw, so road markings and decals draw without dark blocks. Turnip only. Restart the game to apply.	يفرغ الذاكرة السريعة لـ GPU بعد كل رسم، فتظهر علامات الطريق والملصقات دون كتل داكنة. Turnip فقط. أعد تشغيل اللعبة للتطبيق.
+Decal blinking fix	إصلاح وميض الملصقات
+Counts every object as visible so road markings and decals stop blinking. Restart the game to apply.	يعدّ كل الأشياء مرئية، فتتوقف علامات الطريق والملصقات عن الوميض. أعد تشغيل اللعبة للتطبيق.
+GPU timing for dynamic resolution	وقت GPU للدقة الديناميكية
+Lets the game measure its GPU time, so its dynamic resolution lowers the resolution when the GPU falls behind. Restart the game to apply.	يتيح للعبة قياس وقت GPU، فتخفض دقتها الديناميكية عندما يتأخر GPU. أعد تشغيل اللعبة للتطبيق.
+No occlusion queries	دون فحص ما هو مخفي
+Counts every object as visible instead of testing each one on the GPU. Faster on the tested Adreno 740 with Turnip. Restart the game to apply.	يعدّ كل الأشياء مرئية بدل فحص كل منها على GPU. أسرع على Adreno 740 مع Turnip الذي اختُبر. أعد تشغيل اللعبة للتطبيق.
+No shader preambles	مظللات دون خطوة تمهيدية
+Builds shaders without Turnip's preambles, which cost more than they save in this game's many short draws. Turnip only. Restart the game to apply.	ينشئ المظللات دون خطوة Turnip التمهيدية، التي تكلف أكثر مما توفر في الرسوم القصيرة الكثيرة لهذه اللعبة. Turnip فقط. أعد تشغيل اللعبة للتطبيق.
+Less copying for each draw	نسخ أقل لكل رسم
+Copies only the part of the game's graphics data that each draw reads, which frees the processor in large scenes. Untested by us. Turn it off if something looks wrong. Restart the game to turn it on.	ينسخ فقط الجزء الذي يقرؤه كل رسم من بيانات رسوميات اللعبة، فيخفف عن المعالج في المشاهد الكبيرة. لم نختبره نحن. أوقفه إذا بدا شيء خاطئًا. أعد تشغيل اللعبة لتفعيله.
+Adreno 840 vertical lines fix	إصلاح الخطوط العمودية على Adreno 840
+Removes the thin vertical lines on Adreno 840 with the Turnip driver by storing the game's images without compression. Uses more memory and may be a little slower. Turnip only. Untested by us. Restart the game to apply.	يزيل الخطوط العمودية الرفيعة على Adreno 840 مع تعريف Turnip بحفظ صور اللعبة دون ضغط. يستهلك ذاكرة أكثر وقد يكون أبطأ قليلًا. Turnip فقط. لم نختبره نحن. أعد تشغيل اللعبة للتطبيق.
+Arena lighting fix	إصلاح إضاءة الملعب
+Uploads texture pool entries on registration so the arena light-probe bake does not read empty slots on its first frame.	يحمّل الخامات فور تسجيل اللعبة لها، فلا يجد حساب إضاءة الملعب خانات فارغة في إطاره الأول.
+Offline MyCAREER	MyCAREER دون اتصال
+Plays MyCAREER without a connection: build a player, the draft, then the season's games one after another. The City, MyTEAM and online rewards stay off.	يتيح لعب MyCAREER دون اتصال: إنشاء لاعب، ثم الدرافت، ثم مباريات الموسم واحدة تلو الأخرى. تبقى The City وMyTEAM والمكافآت عبر الإنترنت متوقفة.
+Fixed docked resolution	دقة ثابتة لوضع التلفاز
+Always renders at full resolution: the game never lowers its resolution. Meant to stop the doubled picture after a lift or room change. Uses more GPU time and less memory.	يرسم دائمًا بالدقة الكاملة: لا تخفضها اللعبة أبدًا. الهدف منه منع الصورة المزدوجة بعد مصعد أو تغيير غرفة. يزيد عمل GPU ويستهلك ذاكرة أقل.
+Draws the corners of buttons, dialogs and plates right. Turnip only. Restart the game to apply.	يرسم زوايا الأزرار ومربعات الحوار واللوحات بشكل صحيح. Turnip فقط. أعد تشغيل اللعبة للتطبيق.
+No depth of field	بلا ضبابية العمق
+Keeps the picture sharp near and far: the blur before and behind the captain is not drawn. Restart the game to apply.	يُبقي الصورة واضحة قريبًا وبعيدًا: لا تُرسم الضبابية أمام القبطان وخلفه. أعد تشغيل اللعبة للتطبيق.
+Flushes the GPU's caches after every draw, so the game does not stop with "the GPU driver stopped responding". Turnip only. Restart the game to apply.	يفرغ الذاكرة السريعة لـ GPU بعد كل رسم، فلا تتوقف اللعبة لأن تعريف GPU توقف عن الاستجابة. Turnip فقط. أعد تشغيل اللعبة للتطبيق.
 Turns off the blur of fast movement. The picture is sharper and lighter to draw. Experimental	يوقف ضبابية الحركة السريعة. تبدو الصورة أوضح وأخف في الرسم. تجريبي
 Lighter fog	ضباب أخف
 Draws the fog of the races with less detail. Experimental	يرسم ضباب السباقات بتفاصيل أقل. تجريبي

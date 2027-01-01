@@ -1,0 +1,9 @@
+games	-
+area	idioma
+kind	arreglo
+status	arreglado
+tier	todas
+es	Las opciones propias de cada juego ya están en tu idioma. A 36 les faltaba el nombre o la explicación y salían en inglés.
+pt	As opções próprias de cada jogo já estão no seu idioma. Em 36 faltava o nome ou a explicação, e apareciam em inglês.
+en	Each game's own options are now in your language. 36 of them lacked a name or a text and showed in English.
+source	peanuts/tests/test_i18n_options.py
