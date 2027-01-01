@@ -160,17 +160,82 @@ public final class RuntimeShaderMap {
 
     // PEANUTS begin: shaders still missing after Build's capture start (issue #1764)
     /**
-     * After Build's capture start and the job's second run (BuildService.stepRuntimeShaders): how many shaders to stop the build for, 0 to keep the pack. need: the count
-     * missing before the capture; before: the capture files an earlier build had made; have: the files there now; left: the job's missing count after the second run;
-     * runtimeLeft: the map's run-time shaders the pack still lacks.
+     * After Build's capture start and the job's second run (BuildService.stepRuntimeShaders): how many shaders to stop the build for, 0 to keep the pack. before: the
+     * capture files an earlier build had made; have: the files there now; runtimeLeft: the map's run-time shaders the pack still lacks; inPack: the shaders it has.
      * Run-time shaders: kept when the folder holds at least as many files as are missing. RuntimeShaders.capture starts no game then, so a Retry could not get further;
      * the missing ones are compiled where the profile's capture_keys do not lead (ASTLIBRA Revision: 28 of its 31 in the 150 s, every time), and the host skips their draws. With
-     * fewer files a Retry does start the game again (a start cut short: one of Fire Emblem: Three Houses' nine boot shaders), so the build stops.
-     * Others (not made at run time: Mario Kart 8 Deluxe's 135 of another version): kept after a capture that made a difference, or whose files were there before
+     * fewer files a Retry does start the game again (a start cut short: one of Fire Emblem: Three Houses' nine boot shaders), so the build stops; but not when that
+     * start got no more than the one before it, and the pack has more shaders than it lacks.
+     * 3DECKER-NX: the shaders of the game files that are not there (Mario Kart 8 Deluxe's 135 of another version) never stop it: no start of the game can give them. They
+     * were counted with the others, and A.O.T. 2 (29 of them) never got ready once its first build was cut short: 30 missing, 25 files, at every Retry (#7661)
      */
-    static int stillMissing(int need, int before, int have, int left, int runtimeLeft) {
-        if (runtimeLeft > have) return runtimeLeft;
-        return left > 0 && left >= need && before < need ? left : 0;
+    static int stillMissing(int before, int have, int runtimeLeft, int inPack) {
+        if (runtimeLeft <= have || before > 0 && have <= before && inPack > runtimeLeft) return 0;
+        return runtimeLeft;
+    }
+
+    // 3DECKER-NX begin: what the last capture start and the job after it did
+    /** How a capture start ended: CUT, the game ended, the build was stopped or the app was killed before it was over; ENOUGH, as many files as were asked for; QUIET, no new one
+     *  for a while; LIMIT, all its time. An empty word: a start of an app that did not write it */
+    static final String CUT = "cut", ENOUGH = "enough", QUIET = "quiet", LIMIT = "limit";
+
+    /** &lt;work&gt;/capture-start.tsv: how the last start ended, and the finished pack: with how many of the saved programs it was made (used) and how many shaders it has (pack);
+     *  -1 before there is one. Counted, not taken from the files' times, which a changed clock or a copied pack makes wrong */
+    static final class Start {
+        String end = "";
+        int used = -1, pack = -1;
+
+        static Start read(File f) {
+            Start s = new Start();
+            try {
+                for (String l : java.nio.file.Files.readAllLines(f.toPath(), StandardCharsets.UTF_8)) {
+                    String[] c = l.split("\t");
+                    if (c.length < 2) continue;
+                    if (c[0].equals("end") && java.util.Arrays.asList(CUT, ENOUGH, QUIET, LIMIT).contains(c[1])) s.end = c[1];
+                    if (c[0].equals("used")) s.used = Integer.parseInt(c[1]);
+                    if (c[0].equals("pack")) s.pack = Integer.parseInt(c[1]);
+                }
+            } catch (IOException | RuntimeException e) { return new Start(); }   // none yet, or not readable: nothing is known
+            return s;
+        }
+
+        void write(File f) throws IOException {
+            File tmp = new File(f.getPath() + ".tmp");
+            java.nio.file.Files.write(tmp.toPath(), ("end\t" + end + "\nused\t" + used + "\npack\t" + pack + "\n").getBytes(StandardCharsets.UTF_8));
+            java.nio.file.Files.move(tmp.toPath(), f.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        }
+
+        /** Whether the finished pack, with inPack shaders, was made with all of the have files: another run of the job adds nothing */
+        boolean made(boolean fed, int have, int inPack) { return fed && have > 0 && used == have && pack == inPack; }
+    }
+
+    static final int KEEP = 0, RERUN = 1, START = 2;
+
+    /**
+     * What the build does with a finished pack that lacks left run-time shaders of the map: KEEP it, RERUN the job with the have files that are there, or START the game.
+     * keepsAll: the game's map does not name every program of its start ({@link #keepsAll}), so their number says nothing: only a start that ran its course has them all. One cut
+     * after 4 of A.O.T. 2's 25 left 4 rows missing, as many as there were files, and counted as complete. adopted: the pack was made with the saved programs' own list. fed: the
+     * job's split reads the folder. A start that is known to have been cut is made again for any game, and one that got fewer files than are missing, as before
+     */
+    static int next(int left, int have, boolean keepsAll, boolean adopted, boolean fed, Start s, int inPack) {
+        boolean cut = s.end.equals(CUT);
+        if (left <= 0 && !(keepsAll && (have > 0 && !adopted || cut))) return KEEP;
+        if (have <= 0 || have < left || cut || keepsAll && s.end.isEmpty()) return START;
+        return s.made(fed, have, inPack) ? KEEP : RERUN;
+    }
+    // 3DECKER-NX end
+
+    /** 3DECKER-NX: the profile's glslc_keep_all row (game.tsv): the library also takes the programs the game compiled at its start that its map does not name (ShaderLibs.addsRuntime) */
+    static boolean keepsAll(InputStream tools, String titleId) throws IOException {
+        try (ZipInputStream zip = new ZipInputStream(tools)) {
+            for (ZipEntry e; (e = zip.getNextEntry()) != null; ) {
+                if (!e.getName().equals("dm/games/" + titleId + "/game.tsv")) continue;
+                BufferedReader r = new BufferedReader(new InputStreamReader(zip, StandardCharsets.UTF_8));
+                for (String line; (line = r.readLine()) != null; ) if (line.trim().equals("glslc_keep_all\t1")) return true;
+                return false;
+            }
+        }
+        return false;
     }
     // PEANUTS end
 
@@ -282,7 +347,10 @@ public final class RuntimeShaderMap {
      * (matchesBuild), and the packer leaves those rows out for it (ShaderLibs.otherVersionKeys, pack_android.py may_lack). Counted, they asked for a build
      * after every build: 1,185 for Breath of the Wild 1.9.0, 451 for DRAGON BALL: Sparking! ZERO 2.0.76 (#658, #1819)
      */
-    static int missingStatic(InputStream tools, String titleId, File library, File saved) throws IOException {   // 3DECKER-NX: saved: playDir
+    static int missingStatic(InputStream tools, String titleId, File library, File saved) throws IOException { return missingStatic(tools, titleId, library, saved, null); }
+
+    /** 3DECKER-NX: split: the shader_map.tsv of the job's split, null to count all: then only those it lacks too. One that it has was in the game files and could not be made */
+    static int missingStatic(InputStream tools, String titleId, File library, File saved, File split) throws IOException {   // 3DECKER-NX: saved: playDir
         Set<Long> keys = new HashSet<>(), optional = new HashSet<>();
         java.util.List<String[]> tagged = new java.util.ArrayList<>();   // {key, source} of the rows whose source may name a version
         java.util.List<String> versions = new java.util.ArrayList<>();
@@ -328,6 +396,12 @@ public final class RuntimeShaderMap {
         pkg = mapVersion(pkg, versions, builds);   // 3DECKER-NX
         if (pkg != null && versions.contains(pkg))
             for (String v : versions) if (!v.equals(pkg)) for (String[] t : tagged) if (taggedWith(t[1], v)) keys.remove(Long.parseUnsignedLong(t[0], 16));
+        if (split != null) try (BufferedReader r = java.nio.file.Files.newBufferedReader(split.toPath(), StandardCharsets.UTF_8)) {   // 3DECKER-NX
+            for (String l; (l = r.readLine()) != null; ) {
+                String[] c = l.split("\t");
+                if (c.length > 4 && c[3].matches("[0-9a-fA-F]{16}")) keys.remove(Long.parseUnsignedLong(c[3], 16));
+            }
+        }
         return selected ? 0 : missingKeys(keys, titleId, library);
     }
 

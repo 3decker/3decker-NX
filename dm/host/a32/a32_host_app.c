@@ -20,6 +20,7 @@
 #include "a32_bridge.h"
 #include "a32_locks.h"
 #include "a32_fit.h"
+#include "a32_gl.h"
 #include "a32_hostsigs.h"   /* generated at build time from dm/host's HLE_FORCE declarations (dm/tools/a32/hostsigs.py) */
 #include "a32_load.h"
 #include "a32_low.h"
@@ -236,7 +237,7 @@ const char *a32_force_name64(const char *n32) {
 
 /* a bridge slot: the guest's name, the host function's, and the call's plan (a32_bridge.h), made when it is bound; why: why it cannot be made */
 #define A32_NO_MODULE "(defined by no module)"
-typedef struct { char *name32; const char *name64; a32_bridge plan; const char *why; _Atomic int called; } slot_t;
+typedef struct { char *name32; const char *name64; a32_bridge plan; const char *why; _Atomic int called; const a32_glsig *gl; _Atomic(void *) glfn; } slot_t;   /* gl, glfn: 3DECKER-NX: an EGL / OpenGL function (gl_slot) */
 /* 1 at the first call only; a later one reads (a game's thread makes thousands of host calls a frame, several threads the same one) */
 static int first_call(_Atomic int *called) { return !atomic_load_explicit(called, memory_order_relaxed) && !atomic_exchange(called, 1); }
 static slot_t *g_slot; static int g_slots, g_slot_cap;
@@ -251,6 +252,38 @@ static const a32_hostsig *hostsig(const char *name64) {   /* the generated table
     return NULL;
 }
 
+/* 3DECKER-NX: EGL and OpenGL (a32_gl.h), which no module of a 32-bit game's pack defines: the functions a 64-bit game gets. DM_A32_GL=0: none of them, each answers 0 as
+   before. Looked up at the first call, so a game that only names them never opens the phone's OpenGL libraries */
+__attribute__((weak)) void *vka_gl_import(const char *name);   /* vka_gl.c; absent in the unit tests */
+static void *gl_proc(const char *name);
+static int gl_on(void) { static int on = -1; if (on < 0) { const char *e = getenv("DM_A32_GL"); on = !e || *e != '0'; } return on; }
+static void *gl_host(const a32_glsig *sig, const char *name) {
+    if (!strcmp(name, "eglGetProcAddress")) return (void *)gl_proc;
+    void *fn = vka_gl_import ? vka_gl_import(name) : NULL;   /* an OpenGL game's (gl_game) */
+    void *(*proc)(const char *) = NULL;
+    unsigned long sz = 0; const hle_ent *sec = fn ? NULL : (const hle_ent *)plat_table("swhle", &sz);
+    for (unsigned long i = 0; sec && i < sz / sizeof *sec && !fn; i++) if (!strcmp(sec[i].name, name)) fn = sec[i].fn; else if (!strcmp(sec[i].name, "eglGetProcAddress")) proc = (void *(*)(const char *))sec[i].fn;
+    if (!fn && proc && name[0] == 'g') fn = proc(name);   /* an NVN game's: what the 64-bit side wraps is in the table, the phone's other functions come from its eglGetProcAddress */
+    return a32_gl_fn(sig->name, fn);
+}
+
+/* 3DECKER-NX: dm_game_imports for the 32-bit main, whose symbols are not in the loader's list */
+static int game_imports(const char *prefix) {
+    size_t n = strlen(prefix);
+    for (int i = 0; i < g_rt.n_mods; i++) if (!strcmp(g_rt.mods[i].name, "main")) {
+        const a32_module *m = &g_rt.mods[i];
+        for (uint32_t k = 1; k < m->nsym; k++) {
+            const uint8_t *s = (const uint8_t *)(uintptr_t)(m->symtab + 16 * k);   /* Elf32_Sym: st_name at 0, st_shndx at 14 */
+            uint32_t name; uint16_t sec; memcpy(&name, s, 4); memcpy(&sec, s + 14, 2);
+            if (!sec && !strncmp((const char *)(uintptr_t)(m->strtab + name), prefix, n)) return 1;
+        }
+    }
+    return 0;
+}
+/* dm_guest_gl_game (vka_glwin.inc's gl_game): a 32-bit game that imports NVN draws with it, also when it names EGL's window functions (the 64-bit rule takes such a one for an OpenGL
+   game). Its profile says otherwise with option DM_A32_GL_PICTURE and recommend any option.DM_A32_GL_PICTURE=on */
+static int gl_picture(void) { const char *e = getenv("DM_A32_GL_PICTURE"); return (e && *e == '1') || !game_imports("nvnBootstrapLoader"); }
+
 static uint32_t bind(void *user, const char *name, int flags) {
     (void)user;
     const char *n64 = a32_force_name64(name);
@@ -263,7 +296,11 @@ static uint32_t bind(void *user, const char *name, int flags) {
     if ((uint32_t)g_slots >= 0x3FC0u) die("a32: more bridge slots than the bridge page holds");   /* 3DECKER-NX: above them the entry hooks' addresses (HOOK_SLOT0) */
     slot_t *s = &g_slot[g_slots]; memset(s, 0, sizeof *s);
     s->name32 = strdup(name); s->name64 = n64 ? n64 : A32_NO_MODULE;
-    if (!n64) s->why = "no module defines it and the host does not replace it";
+    if (!n64) {
+        s->why = "no module defines it and the host does not replace it";
+        if (gl_on() && (s->gl = a32_gl_sig(name)) && a32_bridge_plan(&s->plan, s->gl->name, s->gl->ret, s->gl->params, NULL)) s->gl = NULL;
+        s->plan.null_ok = s->gl != NULL;
+    }
     else {
         const a32_hostsig *sig = hostsig(n64);
         const hle_force_ent *e = force_ent(n64);
@@ -422,6 +459,34 @@ static void *guest_entry(void (*fn)(void *)) {
 static void *guest_malloc(size_t n) { static void *(*m)(size_t); if (!m) m = guest_sym("malloc"); void *p = m ? m(n) : NULL; if (!p) die("a32: the game's malloc gave no %#zx bytes", n); return p; }
 static void guest_free(void *p) { static void (*f)(void *); if (!f) f = guest_sym("free"); if (f) f(p); }
 
+/* 3DECKER-NX: the OpenGL functions a 32-bit game took from eglGetProcAddress, by host address: what the game holds is the stand-in of that address, as NVN's (far_index).
+   An entry is written under g_gl_mu, its address last; a call looks it up without the lock */
+#define GLFAR 1024   /* twice the names there can be (a32_gl_sigs.h), a power of two */
+static far_t g_glfar[GLFAR]; static int g_nglfar; static pthread_mutex_t g_gl_mu = PTHREAD_MUTEX_INITIALIZER;
+static far_t *gl_far(uint64_t h) {
+    uint32_t j = (uint32_t)(h >> 2) & (GLFAR - 1); uint64_t e;
+    while ((e = __atomic_load_n(&g_glfar[j].host, __ATOMIC_ACQUIRE)) && e != h) j = (j + 1) & (GLFAR - 1);
+    return &g_glfar[j];   /* h's, or the free one it goes in */
+}
+static void *gl_proc(const char *name) {
+    const a32_glsig *sig = a32_gl_sig(name);
+    void *fn = sig ? gl_host(sig, name) : NULL;
+    if (!fn) {
+        static _Atomic int told;
+        if (name && atomic_fetch_add(&told, 1) < 40) LOG("a32: eglGetProcAddress(%.60s): %s, a null pointer", name, sig ? "the phone's OpenGL ES does not have it" : "not a function a 32-bit game can be given");
+        return NULL;
+    }
+    pthread_mutex_lock(&g_gl_mu);
+    far_t *f = gl_far((uint64_t)(uintptr_t)fn);
+    if (!f->host && g_nglfar < GLFAR / 2) {
+        f->name = sig->name; f->why = a32_bridge_plan(&f->plan, sig->name, sig->ret, sig->params, fn); f->plan.null_ok = 1;
+        __atomic_store_n(&f->host, (uint64_t)(uintptr_t)fn, __ATOMIC_RELEASE); g_nglfar++;
+    }
+    int ok = f->host != 0;
+    pthread_mutex_unlock(&g_gl_mu);
+    return ok ? fn : NULL;
+}
+
 int a32_host_miss(a32_ctx *c, uint32_t pc) {
     uint64_t h = a32_proxy_host(pc);
     if (h == pc) return 0;
@@ -438,6 +503,7 @@ int a32_host_miss(a32_ctx *c, uint32_t pc) {
     uint32_t j = (uint32_t)(h >> 2) & g_far_mask;
     while (g_far[j].host && g_far[j].host != h) j = (j + 1) & g_far_mask;
     far_t *f = &g_far[j];
+    if (!f->host) f = gl_far(h);   /* 3DECKER-NX */
     if (!f->host) { LOG("a32: the game called host address %#llx (its stand-in %#x), a function the bridge does not know", (unsigned long long)h, pc); return 0; }
     if (f->why) { LOG("a32: host call %s refused: %s", f->name, f->why); return 0; }
     if (first_call(&f->called)) LOG("a32: host call %s (%s → %c)", f->name, f->plan.guest, f->plan.ret);
@@ -914,6 +980,22 @@ static void locks_dump(uint32_t word) {
     for (uint32_t k = s.n > LK_EV ? s.n - LK_EV : 0; k < s.n; k++) lock_line("event", &s.ev[k % LK_EV], now);
 }
 
+/* 3DECKER-NX: a call of an EGL / OpenGL function main imports: 1 made, 0 there is none, -1 it stopped */
+static int gl_call(slot_t *s, uint32_t i, a32_ctx *c) {
+    void *fn = atomic_load_explicit(&s->glfn, memory_order_acquire);
+    if (!fn && (fn = gl_host(s->gl, s->name32))) atomic_store_explicit(&s->glfn, fn, memory_order_release);
+    if (!fn) return 0;
+    if (first_call(&s->called)) LOG("a32: host call %s (%s → %c)", s->name32, s->plan.guest, s->plan.ret);
+    a32_bridge plan = s->plan; plan.fn = fn;
+    a32_ctx *prev = t_cur; t_cur = c;
+    where_enter(s->name32, i, c->r[14], c->r[13]);
+    const char *why = a32_bridge_call(&plan, c);
+    where_leave();
+    t_cur = prev; if (!prev) dm_core_lock_back();
+    if (why) LOG("a32: host call %s stopped: %s", s->name32, why);
+    return why ? -1 : 1;
+}
+
 int a32_host_bridge(a32_ctx *c, uint32_t i) {
     if (g_locks_on && i - (HOOK_SLOT0 + LOCK_HOOK0) < 3) return lock_hook(c, (int)(i - (HOOK_SLOT0 + LOCK_HOOK0)));   /* DM_A32_LOCKS */
     if (i == HOOK_SLOT0 && g_heap_body) return heap_create_hook(c);   /* 3DECKER-NX: the entry hooks above */
@@ -924,6 +1006,8 @@ int a32_host_bridge(a32_ctx *c, uint32_t i) {
     if (i == HOOK_SLOT0 + 2 && g_fix_p3) return p3_init_hook(c);
     if (i >= (uint32_t)g_slots) return 0;
     slot_t *s = &g_slot[i];
+    int gl = s->gl ? gl_call(s, i, c) : 0;   /* 3DECKER-NX: 0: the phone does not have it, as the other names below */
+    if (gl) return gl > 0;
     /* 3DECKER-NX: a C function no module defines and the host does not replace answers 0 and the game goes on, as a 64-bit game's stub does (hle.c unimpl_c):
        Rune Factory 4 Special closed at start on glslcSetAllocator, whose module its profile does not load.
        A C++ name is still refused: in 32-bit code a constructor returns its object, not 0 */
@@ -1004,6 +1088,7 @@ void a32_app_preload(const char *dir, const char **names, int n) {
     g_rt.bridge_hi = g_rt.bridge_lo + 0xFFF0; g_rt.stop_pc = g_rt.bridge_lo + 0xFFF0;
     uint32_t proxies = a32_mem_reserve(A32_PROXIES_SIZE, 0x10000);   /* stand-ins for host objects above 4 GB (a32_bridge.h), never accessible */
     if (!proxies || a32_proxy_init(proxies, A32_PROXIES_SIZE)) die("a32: no room below 4 GB for the host objects' stand-ins");
+    a32_gl_init(low_try);   /* 3DECKER-NX */
     int joined = a32_mem_drop_sentinel() || early;   // first: the heap takes the range on both sides of it (1,249 MB of it lay before the page on an AYN Thor, 325 MB behind it)
     static a32_gap gap[256]; int ng = a32_mem_gaps(gap, 256); uint32_t los = 0; char los_why[1024] = "";
     /* Less than the heap New Super Mario Bros. U Deluxe needs (more than 1,604 MB; Luigi's Mansion 2 HD more than 1,664 MB): the unused end of ART's large object space below it.
@@ -1039,6 +1124,8 @@ void a32_app_preload(const char *dir, const char **names, int n) {
     dm_fault_explain_register(crash_from_call);
     for (int i = 0; i < g_rt.n_mods; i++)   /* the SDK version (NVN's API version follows it) from the 32-bit sdk module */
         if (!strcmp(g_rt.mods[i].name, "sdk")) dm_sdk_image((const void *)(uintptr_t)g_rt.mods[i].base, g_rt.mods[i].size);
+    dm_guest_gl_game = gl_picture;   /* 3DECKER-NX */
+    if (g_rt.n_mods) { const char *e = memchr((const void *)(uintptr_t)g_rt.mods[0].base, 0, g_rt.mods[0].size); if (e) a32_gl_empty(e); }
     guest_sym_fallback = sym_fallback;
     a32_bridge_set_fn_hook(callback_thunk);
     a32_bridge_set_thunk_guest(thunk_guest);

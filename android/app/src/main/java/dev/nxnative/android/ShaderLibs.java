@@ -529,14 +529,15 @@ final class ShaderLibs {
      * Not for a profile with a selected set or with shaders the game makes at run time: their lists are no split's.
      * anyway: Try anyway with a version the profile does not register. The older version's list was built then too, and the game drew with the few shaders both have:
      * Mortal Kombat 1 1.29.0 was black on every driver in 14 reports (#1367 #1550 #1697 #2163 ...), and fine in packs that another app made with the update's own shaders
-     * A split that also holds the shaders of add-ons the profile does not know ({@link #addsAddons}) is taken the same way.
+     * A split that also holds the shaders of add-ons the profile does not know ({@link #addsAddons}) is taken the same way, and one with programs the game compiled at
+     * its start that the profile does not know, for a profile that asks for it ({@link #addsRuntime}).
      */
     static boolean adoptSplitTables(File profile, File split, long version) throws IOException { return adoptSplitTables(profile, split, version, false); }
     static boolean adoptSplitTables(File profile, File split, long version, boolean anyway) throws IOException {
         File map = new File(profile, "shader_map.tsv"), found = new File(split, "shader_map.tsv");
         if (map.isFile() && !new File(profile, ADOPTED).isFile() && found.isFile() && !noNvnShaders(profile)
-                && (outsideTables(profile, version, anyway) || addsAddons(profile, found, version))
-                && !new File(profile, SELECTED).isFile() && !sameRows(map, found) && !runtimeRows(map)) {
+                && !new File(profile, SELECTED).isFile() && !sameRows(map, found)
+                && ((outsideTables(profile, version, anyway) || addsAddons(profile, found, version)) && !runtimeRows(map) || addsRuntime(profile, found, version, anyway))) {
             File kept = new File(profile, SHIPPED), tmp = new File(profile, SHIPPED + ".tmp");
             if (!kept.isDirectory()) {
                 deleteTree(tmp);
@@ -568,13 +569,36 @@ final class ShaderLibs {
         return !more.isEmpty() && addonKeys(found).containsAll(more) && mayLack(profile, version).containsAll(lacked);
     }
 
+    /** game.tsv's row for {@link #addsRuntime} */
+    static final String KEEP_ALL = "glslc_keep_all\t1";
+
+    /**
+     * Whether found, a split's map, has programs the game compiled at its start (/glslc_capture/) that the profile's map lacks, and nothing else more, for a profile with
+     * the glslc_keep_all row. Its map has run-time rows taken from other games of its engine: the phone saved 25 programs of A.O.T. 2 for 7 rows, the library took only those
+     * rows, and the others were missing on the screen (#7550). Shaders of the game files the split lacks are as before: only with Try anyway
+     */
+    private static boolean addsRuntime(File profile, File found, long version, boolean anyway) throws IOException {
+        boolean asked = false;
+        for (String l : Files.readAllLines(new File(profile, "game.tsv").toPath(), StandardCharsets.UTF_8)) asked |= l.trim().equals(KEEP_ALL);
+        if (!asked) return false;
+        File map = new File(profile, "shader_map.tsv");
+        Set<String> own = mapKeys(map), more = mapKeys(found), lacked = new HashSet<>(own);
+        lacked.removeAll(more);
+        lacked.removeAll(keysFrom(map, "/glslc_capture/"));
+        more.removeAll(own);
+        return !more.isEmpty() && keysFrom(found, "/glslc_capture/").containsAll(more) && (anyway || mayLack(profile, version).containsAll(lacked));
+    }
+
     /** The keys of a shader_map.tsv whose source is an add-on's file (shader_split.py ADDON_SOURCES) */
-    private static Set<String> addonKeys(File map) throws IOException {
+    private static Set<String> addonKeys(File map) throws IOException { return keysFrom(map, "/aoc/", "/ue_shaders/aoc/"); }
+
+    /** The keys of a shader_map.tsv whose source starts with one of from */
+    private static Set<String> keysFrom(File map, String... from) throws IOException {
         Set<String> keys = new HashSet<>();
         try (BufferedReader r = rows(map)) {
             for (String l; (l = row(r)) != null; ) {
                 String[] c = l.split("\t", 6);
-                if (c.length > 4 && (c[4].startsWith("/aoc/") || c[4].startsWith("/ue_shaders/aoc/"))) keys.add(c[3]);
+                if (c.length > 4) for (String f : from) if (c[4].startsWith(f)) keys.add(c[3]);
             }
         }
         return keys;

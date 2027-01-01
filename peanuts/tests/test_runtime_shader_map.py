@@ -48,7 +48,14 @@ import java.io.*;
 public final class RuntimeShaderMapTest {
     public static void main(String[] args) throws Exception {
         try {
-            if (args.length == 6 && args[0].equals("still-missing")) System.out.println(RuntimeShaderMap.stillMissing(Integer.parseInt(args[1]), Integer.parseInt(args[2]), Integer.parseInt(args[3]), Integer.parseInt(args[4]), Integer.parseInt(args[5])));   // PEANUTS
+            if (args.length == 5 && args[0].equals("still-missing")) System.out.println(RuntimeShaderMap.stillMissing(Integer.parseInt(args[1]), Integer.parseInt(args[2]), Integer.parseInt(args[3]), Integer.parseInt(args[4])));   // PEANUTS
+            else if (args.length == 9 && args[0].equals("next")) {   // 3DECKER-NX: the record is written and read back, as from one build to the next
+                RuntimeShaderMap.Start s = new RuntimeShaderMap.Start(); s.end = args[6].equals("-") ? "" : args[6]; s.used = Integer.parseInt(args[7]); s.pack = 2000;
+                File f = File.createTempFile("start", ".tsv"); s.write(f); s = RuntimeShaderMap.Start.read(f); f.delete();
+                System.out.println(new String[] {"keep", "rerun", "start"}[RuntimeShaderMap.next(Integer.parseInt(args[1]), Integer.parseInt(args[2]), Boolean.parseBoolean(args[3]), Boolean.parseBoolean(args[4]), Boolean.parseBoolean(args[5]), s, Integer.parseInt(args[8]))]);
+            }
+            else if (args.length == 5 && args[4].equals("not-found")) System.out.println(RuntimeShaderMap.missingStatic(new FileInputStream(args[0]), args[1], new File(args[2]), null, args[3].equals("-") ? null : new File(args[3])));   // 3DECKER-NX
+            else if (args.length == 3 && args[2].equals("keeps-all")) System.out.println(RuntimeShaderMap.keepsAll(new FileInputStream(args[0]), args[1]));   // 3DECKER-NX
             else if (args.length == 2 && args[1].equals("capture-ms")) System.out.println(RuntimeShaderMap.captureMs(args[0]));
             else if (args.length == 3 && args[2].equals("glslc-outputs")) System.out.println(RuntimeShaderMap.glslcOutputs(new FileInputStream(args[0]), args[1]) + " " + RuntimeShaderMap.compilesAtStart(new File(args[0]).getParentFile()));   // 3DECKER-NX
             else if (args.length == 4 && args[0].equals("settled")) System.out.println(RuntimeShaderMap.settled(Integer.parseInt(args[1]), Integer.parseInt(args[2]), Long.parseLong(args[3])));   // 3DECKER-NX
@@ -105,21 +112,90 @@ public final class RuntimeShaderMapTest {
                            check=True, capture_output=True, text=True)
         return r.stdout.strip()
 
-    def still_missing(self, need, before, have, left, runtime_left):   # PEANUTS
-        r = javarun.run(['java', '-cp', str(self.root), 'dev.peanuts.build.RuntimeShaderMapTest', 'still-missing', *map(str, (need, before, have, left, runtime_left))],
+    def still_missing(self, before, have, runtime_left, in_pack=2000):   # PEANUTS
+        r = javarun.run(['java', '-cp', str(self.root), 'dev.peanuts.build.RuntimeShaderMapTest', 'still-missing', *map(str, (before, have, runtime_left, in_pack))],
                            check=True, capture_output=True, text=True)
         return int(r.stdout.strip())
 
     def test_still_missing_after_the_capture(self):   # PEANUTS: issue #1764
         """BuildService.stepRuntimeShaders after the capture start: the count to stop the build for, 0 to keep the pack"""
-        self.assertEqual(self.still_missing(31, 0, 31, 0, 0), 0, 'every shader captured')
-        self.assertEqual(self.still_missing(31, 0, 28, 3, 3), 0, 'ASTLIBRA Revision: 28 of 31 in the 150 s, its presses do not lead to the other 3')
-        self.assertEqual(self.still_missing(3, 28, 28, 3, 3), 0, 'its Retry: the folder holds the 28, so no game is started')
-        self.assertEqual(self.still_missing(9, 0, 1, 8, 8), 8, 'a start cut short (Fire Emblem: Three Houses has nine at boot): a Retry starts the game again')
-        self.assertEqual(self.still_missing(31, 0, 5, 31, 31), 31, 'captures the second run did not take')
-        self.assertEqual(self.still_missing(135, 0, 9, 100, 0), 0, 'shaders not made at run time after a capture that made a difference: kept, as before')
-        self.assertEqual(self.still_missing(135, 135, 135, 135, 0), 0, 'or with the files of an earlier build, as before')
-        self.assertEqual(self.still_missing(135, 0, 9, 135, 0), 135, 'and stopped when it made none, as before')
+        self.assertEqual(self.still_missing(0, 31, 0), 0, 'every shader captured')
+        self.assertEqual(self.still_missing(0, 28, 3), 0, 'ASTLIBRA Revision: 28 of 31 in the 150 s, its presses do not lead to the other 3')
+        self.assertEqual(self.still_missing(28, 28, 3), 0, 'its Retry: the folder holds the 28, so no game is started')
+        self.assertEqual(self.still_missing(0, 1, 8), 8, 'a start cut short (Fire Emblem: Three Houses has nine at boot): a Retry starts the game again')
+        self.assertEqual(self.still_missing(1, 1, 8), 0, '3DECKER-NX: that start got no more than the first: the game plays without them')
+        self.assertEqual(self.still_missing(1, 3, 6), 6, 'it got more: once more')
+        self.assertEqual(self.still_missing(1, 1, 42, 1), 42, 'a pack that lacks more than it has draws nothing (The Binding of Isaac: every shader is made at boot)')
+        self.assertEqual(self.still_missing(0, 5, 31), 31, 'captures the second run did not take')
+        self.assertEqual(self.still_missing(25, 25, 1), 0, '3DECKER-NX: A.O.T. 2 (#7661): 25 files, one of its list not among them; its 29 file shaders are not counted')
+
+    def java(self, *a): return javarun.run(['java', '-cp', str(self.root), 'dev.peanuts.build.RuntimeShaderMapTest', *map(str, a)], check=True, capture_output=True, text=True).stdout.strip()
+
+    def test_what_a_build_does_with_a_finished_pack(self):   # 3DECKER-NX
+        """RuntimeShaderMap.next: rows of the list missing, files there, whether the game's every program is kept, whether the pack has their own list, whether the split reads the
+        folder; then the record (how the start ended, how many files the pack was made with, of 2,000 shaders) and the shaders the pack has now"""
+        for cut in (3, 4, 5, 8, 20, 25):   # A.O.T. 2: 25 programs, six of its seven rows; a start the game's end cut short is made again, whatever it gave and whether the pack has its list
+            for adopted in ('true', 'false'):
+                self.assertEqual(self.java('next', 7 - min(6, cut // 2 + 1), cut, 'true', adopted, 'true', 'cut', cut, 2000), 'start', (cut, adopted))
+        for args, want, why in (((1, 25, 'true', 'true', 'true', 'quiet', 25, 2000), 'keep', 'its start ran its course and the pack has all it gave'),
+                                ((1, 25, 'true', 'false', 'true', 'quiet', 25, 2000), 'keep', 'its list was not taken: the same job again would not take it either'),
+                                ((1, 25, 'true', 'true', 'true', 'limit', 25, 2000), 'keep', 'all its time is its course too'),
+                                ((1, 25, 'true', 'false', 'true', '-', -1, 2000), 'start', 'the files of 2.1.3: how their start ended is not known'),
+                                ((1, 25, 'true', 'false', 'false', 'quiet', -1, 2000), 'rerun', 'a build stopped after its start: the files are there'),
+                                ((0, 25, 'true', 'true', 'true', 'cut', 25, 2000), 'start', 'every row is there, but not every program'),
+                                ((1, 25, 'true', 'true', 'true', 'quiet', 25, 1900), 'rerun', 'another pack was put there, whatever its time'),
+                                ((1, 25, 'true', 'true', 'true', 'quiet', 20, 2000), 'rerun', 'files the pack was not made with'),
+                                ((0, 31, 'false', 'false', 'true', 'cut', 31, 2000), 'keep', 'another game has its whole list'),
+                                ((3, 28, 'false', 'false', 'true', '-', -1, 2000), 'rerun', 'ASTLIBRA Revision of an older app: as before, no start'),
+                                ((3, 28, 'false', 'false', 'true', 'limit', 28, 2000), 'keep', 'and once'),
+                                ((3, 28, 'false', 'false', 'true', 'cut', 28, 2000), 'start', 'it was cut'),
+                                ((8, 1, 'false', 'false', 'true', 'limit', 1, 2000), 'start', 'fewer files than are missing: as before'),
+                                ((7, 0, 'true', 'false', 'false', '-', -1, 2000), 'start', 'the first build')):
+            self.assertEqual(self.java('next', *args), want, why)
+
+    def test_a_shader_that_could_not_be_made_is_not_one_the_files_lack(self):   # 3DECKER-NX
+        """Three rows of the files: one in the library, one that the split found and that could not be made, one it did not find"""
+        title = '0100000000000001'
+        row = 'vs_file.bin\t{0}\tvertex\t{1}\t/base/file\n'
+        archive, split = self.root / 'notfound.zip', self.root / 'split_map.tsv'
+        with zipfile.ZipFile(archive, 'w') as z: z.writestr(f'dm/games/{title}/shader_map.tsv', ''.join(row.format(i, str(i) * 16) for i in (1, 2, 3)))
+        split.write_text('package\tindex\tstage\tdm_ctl_sha16\tsource\n' + row.format(1, '1' * 16) + row.format(2, '2' * 16) + 'vs_runtime.bin\t0\tvertex\t' + '9' * 16 + '\t/glslc_capture/1.glslc\n', encoding='utf-8')
+        lib = self.library(title, [('1' * 16, 1)])
+        self.assertEqual(self.java(archive, title, lib, split, 'not-found'), '1')
+        self.assertEqual(self.java(archive, title, lib, '-', 'not-found'), '2')
+
+    def test_a_profile_that_keeps_every_program(self):   # 3DECKER-NX
+        aot = '0100F6C00641C000'
+        for title, text, want in ((aot, (REPO / f'dm/games/{aot}/game.tsv').read_text(encoding='utf-8'), 'true'), (aot, 'title_id\t' + aot + '\n', 'false'), (aot, 'glslc_keep_all\t0\n', 'false')):
+            archive = self.root / 'keeps.zip'
+            with zipfile.ZipFile(archive, 'w') as z: z.writestr(f'dm/games/{title}/game.tsv', text)
+            r = javarun.run(['java', '-cp', str(self.root), 'dev.peanuts.build.RuntimeShaderMapTest', str(archive), title, 'keeps-all'], check=True, capture_output=True, text=True)
+            self.assertEqual(r.stdout.strip(), want)
+
+    def test_the_build_does_not_start_the_game_for_the_files_shaders(self):   # 3DECKER-NX: the order of BuildService.stepRuntimeShaders
+        src = (REPO / 'android/app/src/main/java/dev/peanuts/build/BuildService.java').read_text(encoding='utf-8')
+        step = src[src.index('    private File stepRuntimeShaders('):src.index('    private File stepFirstCapture(')]
+        self.assertLess(step.index('if (next == RuntimeShaderMap.KEEP) return keptPack('), step.index('.capture('))
+        self.assertIn('boolean enough = next == RuntimeShaderMap.RERUN || new RuntimeShaders(this).capture(', step)
+        self.assertIn('if (all) need = RuntimeShaders.ALL;', step, 'the 7th file of any kind does not end the start')
+        self.assertLess(step.index('.made(RuntimeShaders.fed(work, jobFile)'), step.index('RuntimeShaders.rerun(work, jobFile, all && '), 'a start that gave nothing new makes no second job')
+        self.assertLess(step.index('RuntimeShaders.rerun('), step.index('RuntimeShaders.made(work, rebuilt);'))
+        self.assertEqual(step.count('return keptPack('), 3, 'a kept pack says what it lacks')
+        self.assertIn('notCaptured = notInFiles = 0;', src)
+        self.assertIn('if (anyway) o.put("try_anyway", true);', (REPO / 'android/app/src/main/java/dev/peanuts/build/RuntimeShaders.java').read_text(encoding='utf-8'))
+        self.assertIn('Its start was cut short, so some of its shaders may be missing. Tap Prepare again to make the rest.', src)
+        self.assertIn('of its shaders were not found in its game files. If its screen stays black, please send a report.', src)
+
+    def test_what_the_start_gave_stays_on_the_phone(self):   # 3DECKER-NX
+        """The lines that no report carried before have one beginning (Feedback's KIND_BUILD, tested in test_android_feedback.py) and no exception's text; the log's last line leaves the new
+        sentences of the ready message out"""
+        build = REPO / 'android/app/src/main/java/dev/peanuts/build'
+        src, rs = ((build / n).read_text(encoding='utf-8') for n in ('BuildService.java', 'RuntimeShaders.java'))
+        lines = [l for l in (src + rs).splitlines() if '"capture start: ' in l]
+        self.assertGreater(len(lines), 5)
+        for l in lines: self.assertNotRegex(l, r'getMessage|\+ e\b')
+        self.assertIn('String.valueOf(message).replace(leftOutHere(), "")', src)
+        self.assertEqual((src + rs).count('log("runtime shaders: '), 10, 'a new one needs the beginning above')
 
     def test_glslc_outputs(self):   # 3DECKER-NX: a profile without tables whose game compiles its shaders at its start
         def run(*args): return javarun.run(['java', '-cp', str(self.root), 'dev.peanuts.build.RuntimeShaderMapTest', *args], check=True, capture_output=True, text=True).stdout.strip()

@@ -84,6 +84,8 @@ public final class BuildService extends Service {
     private volatile String lastMessage = "";
     // The game's build log (BuildLog, Share build log): what this run did, in <app files>/build-logs/<title ID>.log beside logcat
     private volatile String logId;
+    private int notInFiles;    // 3DECKER-NX: of a game that makes shaders while it runs: those of its files that its pack lacks
+    private boolean startCut;  // 3DECKER-NX: the start that saves those was cut short: its pack may lack some that no list counts
     private int notCaptured;   // PEANUTS: run-time shaders the capture start did not reach, left out of this build's pack (stepRuntimeShaders)
     private long runStart;
     private String logKey = "";
@@ -582,7 +584,8 @@ public final class BuildService extends Service {
     /** The run's first lines: what was asked, from what files, into which folders, with how much memory and space */
     private void logStart(BuildRequest r) {
         runStart = System.currentTimeMillis();
-        notCaptured = 0;   // PEANUTS
+        notCaptured = notInFiles = 0;   // PEANUTS
+        startCut = false;
         logKey = "";
         logBucket = -1;
         log(BuildLog.START + "build of " + name + " (" + r.titleId + "), " + Upstream.buildTag(this) + ", engine " + dev.nxnative.android.BuildConfig.NX_PACK_ENGINE
@@ -605,7 +608,7 @@ public final class BuildService extends Service {
     /** The run's last line ({@link BuildLog#END}): ready, stopped or failed, with the card's message and how long it took */
     private void logEnd(boolean ok, String code, String message) {
         long s = (System.currentTimeMillis() - runStart) / 1000;
-        log(BuildLog.END + (ok ? "ready" : BuildListener.CANCELLED.equals(code) ? "stopped (" + code + ")" : "failed (" + code + ")") + ": " + String.valueOf(message).replace('\n', ' ')
+        log(BuildLog.END + (ok ? "ready" : BuildListener.CANCELLED.equals(code) ? "stopped (" + code + ")" : "failed (" + code + ")") + ": " + String.valueOf(message).replace(leftOutHere(), "").replace('\n', ' ')
                 + " (after " + s / 60 + " min " + s % 60 + " s)");
     }
 
@@ -616,7 +619,14 @@ public final class BuildService extends Service {
      * PEANUTS: the run-time shaders the capture start did not reach too (notCaptured)
      */
     private String shadersLeftOut(BuildRequest r, File dump) {
-        return shadersNotMade(r, dump) + (notCaptured > 0 ? String.format(Locale.ROOT, " %,d of the shaders it makes while it runs were not made in the build, so some effects may not show.", notCaptured) : "");
+        return shadersNotMade(r, dump) + (notCaptured > 0 ? String.format(Locale.ROOT, " %,d of the shaders it makes while it runs were not made in the build, so some effects may not show.", notCaptured) : "")
+                + leftOutHere();
+    }
+
+    /** 3DECKER-NX: the part of it that is only for the screen: the log's last line goes with a report, and this is nothing a report carried before (logEnd) */
+    private String leftOutHere() {
+        return (startCut ? " Its start was cut short, so some of its shaders may be missing. Tap Prepare again to make the rest." : "")
+                + (notInFiles > 0 ? String.format(Locale.ROOT, " %,d of its shaders were not found in its game files. If its screen stays black, please send a report.", notInFiles) : "");
     }
 
     private String shadersNotMade(BuildRequest r, File dump) {
@@ -1233,11 +1243,21 @@ public final class BuildService extends Service {
         catch (IOException e) { log("runtime shaders: cannot tell whether " + name + " compiles shaders at run time (" + e.getMessage() + "); no capture"); return pack; }   // an APK without this title's profile: as before the detector, the build goes on
         if (!runtime && RuntimeShaders.outputs(this, r.titleId) > 0) return stepFirstCapture(r, dump, pack, work, jobFile);   // 3DECKER-NX
         if (!runtime) { log("runtime shaders: " + need + " missing from the pack of " + name + ", but the title compiles none at run time: nothing to capture"); return pack; }
-        need = Math.max(need, RuntimeShaders.missingInPack(this, r.titleId, pack));
-        if (need <= 0) return pack;
-        log("runtime shaders: " + need + " missing from the pack of " + name + ": capturing");
-        int before = RuntimeShaders.captured(RuntimeShaders.captureDir(work));   // captures an earlier build already made
-        boolean enough = new RuntimeShaders(this).capture(r.titleId, work, dump, pack, need, (pct, detail) -> progress("prepare", percent.at(BuildPercent.CAPTURE, pct / 100.0, SystemClock.elapsedRealtime()), detail), () -> cancelled);
+        // 3DECKER-NX begin: the game is started and the job run again only for shaders that could give. Those of the game files were counted too, so a game that lacks some
+        // (A.O.T. 2: 29) went through both at every build, and failed when they changed nothing (#7661)
+        int runtimeNeed = RuntimeShaders.missingInPack(this, r.titleId, pack), before = RuntimeShaders.captured(RuntimeShaders.captureDir(work));   // captures an earlier build already made
+        boolean all = RuntimeShaders.keepsAll(this, r.titleId);
+        RuntimeShaderMap.Start last = RuntimeShaderMap.Start.read(RuntimeShaders.startFile(work));
+        int next = RuntimeShaderMap.next(runtimeNeed, before, all, Upstream.packFromDumpTables(pack, r.titleId), RuntimeShaders.fed(work, jobFile), last, RuntimeShaders.inPack(pack));
+        log("capture start: " + runtimeNeed + " of the list missing, " + before + " programs saved, the last start " + (last.end.isEmpty() ? "not known" : last.end) + ": "
+                + (next == RuntimeShaderMap.KEEP ? "nothing to add" : next == RuntimeShaderMap.RERUN ? "the job runs again with them" : "the game is started"));
+        if (next == RuntimeShaderMap.KEEP) return keptPack(r, work, jobFile, pack, runtimeNeed);
+        need = Math.max(need, runtimeNeed);
+        if (last.end.equals(RuntimeShaderMap.CUT)) need = Math.max(need, before + runtimeNeed);   // the files of the start that was cut do not count for this one
+        if (all) need = RuntimeShaders.ALL;
+        // 3DECKER-NX end
+        if (!all) log("runtime shaders: " + need + " missing from the pack of " + name + ": capturing");
+        boolean enough = next == RuntimeShaderMap.RERUN || new RuntimeShaders(this).capture(r.titleId, work, dump, pack, need, (pct, detail) -> progress("prepare", percent.at(BuildPercent.CAPTURE, pct / 100.0, SystemClock.elapsedRealtime()), detail), () -> cancelled);
         if (cancelled) throw new IOException("Build cancelled.");
         // 3DECKER-NX: a start that saved none is tried once more, and the game's last lines go into this log (Luigi's Mansion 2 HD on a Mali phone, report #3172: four Retries, each
         // ending after 18 s, and nothing said why). The pack is kept then when it has the shaders of the game files: two missing of thousands are no reason to refuse it
@@ -1248,30 +1268,40 @@ public final class BuildService extends Service {
             if (cancelled) throw new IOException("Build cancelled.");
             if (!enough && RuntimeShaders.captured(RuntimeShaders.captureDir(work)) == 0 && RuntimeShaders.inPack(pack) > 0) {
                 for (String l : RuntimeShaders.lastWords(this, r.titleId)) log("  game: " + l);
-                notCaptured = need;
+                notCaptured = all ? runtimeNeed : need;
                 log("runtime shaders: " + name + " made none in two starts; the pack is kept with the shaders of the game files");
                 return pack;
             }
         }
         if (!enough) {
             int have = RuntimeShaders.captured(RuntimeShaders.captureDir(work));
-            if (have == 0) throw new IOException(String.format(Locale.ROOT, "Finishing graphics setup stopped before it got any of the %,d shaders it needs. ", need) + Prepare.RETRY_SHARE);
-            log("runtime shaders: only " + have + " of " + need + " captured; re-running the job with those");
+            if (have == 0) throw new IOException(String.format(Locale.ROOT, "Finishing graphics setup stopped before it got any of the %,d shaders it needs. ", all ? runtimeNeed : need) + Prepare.RETRY_SHARE);
+            if (!all) log("runtime shaders: only " + have + " of " + need + " captured; re-running the job with those");
         }
-        RuntimeShaders.rerun(work, jobFile);
+        // 3DECKER-NX: the start added none to a pack that has them all: the job would make the same one again
+        if (RuntimeShaderMap.Start.read(RuntimeShaders.startFile(work)).made(RuntimeShaders.fed(work, jobFile), RuntimeShaders.captured(RuntimeShaders.captureDir(work)), RuntimeShaders.inPack(pack)))
+            return keptPack(r, work, jobFile, pack, runtimeNeed);
+        RuntimeShaders.rerun(work, jobFile, all && RuntimeShaders.missingFromFiles(this, r.titleId, pack, jobFile) > 0);
         progress("prepare", percent.finish(BuildPercent.CAPTURE, SystemClock.elapsedRealtime()), "Finishing graphics setup");
         File rebuilt = stepPrepare(r, dump);
-        int left = RuntimeShaders.missing(jobFile);
         int runtimeLeft = RuntimeShaders.missingInPack(this, r.titleId, rebuilt);
-        // Shaders still missing after the capture: when the capture made a difference (fewer missing), or its captures were already there from an earlier
-        // build, no Build again could get further: the pack is kept, with a log line. Only a capture that changed nothing on its first try is an error.
-        // PEANUTS: run-time shaders too, when a Retry would start no new capture (RuntimeShaderMap.stillMissing, issue #1764): a start of 150 s can miss some
-        int stop = RuntimeShaderMap.stillMissing(need, before, RuntimeShaders.captured(RuntimeShaders.captureDir(work)), left, runtimeLeft);
+        // Shaders still missing after the capture: when no Retry could get further the pack is kept, with a log line and a sentence in the ready message
+        // (RuntimeShaderMap.stillMissing, issue #1764: a start of 150 s can miss some; 3DECKER-NX: those of the game files never stop it)
+        int stop = RuntimeShaderMap.stillMissing(before, RuntimeShaders.captured(RuntimeShaders.captureDir(work)), runtimeLeft, RuntimeShaders.inPack(rebuilt));
         if (stop > 0) throw new IOException(String.format(Locale.ROOT, "Finishing graphics setup stopped with %,d shaders still missing, so some text or graphics may not show. ", stop) + Prepare.RETRY_SHARE);
-        notCaptured = runtimeLeft;
         if (runtimeLeft > 0) log("runtime shaders: " + runtimeLeft + " of " + name + "'s run-time shaders were not compiled in the capture start; the host skips their draws where the game uses them. The pack is kept");
-        else if (left > 0) log("runtime shaders: " + left + " of " + name + "'s shaders are still missing after the capture; they are not made at run time, the pack is kept");
-        return rebuilt;
+        RuntimeShaders.made(work, rebuilt);
+        return keptPack(r, work, jobFile, rebuilt, runtimeLeft);
+    }
+
+    /** 3DECKER-NX: the pack of stepRuntimeShaders, and what the ready message says that it may lack, so a screen that may stay black is not hidden: the run-time shaders of the list,
+     *  the shaders of the game files that the split did not find (those that could not be made: shadersNotMade), and whether the start that saves the others was cut short */
+    private File keptPack(BuildRequest r, File work, File jobFile, File pack, int runtimeLeft) {
+        notCaptured = runtimeLeft;
+        notInFiles = RuntimeShaders.missingFromFiles(this, r.titleId, pack, jobFile);
+        startCut = (runtimeLeft > 0 || RuntimeShaders.keepsAll(this, r.titleId)) && RuntimeShaderMap.Start.read(RuntimeShaders.startFile(work)).end.equals(RuntimeShaderMap.CUT);
+        log("capture start: the pack lacks " + runtimeLeft + " of the run-time list and " + notInFiles + " of the game files" + (startCut ? "; the start was cut short" : ""));
+        return pack;
     }
 
     /**

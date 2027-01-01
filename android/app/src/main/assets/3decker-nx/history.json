@@ -5621,6 +5621,25 @@
    ]
   },
   {
+   "id": "2.1.5-rune-factory-4-opengl",
+   "version": "2.1.5",
+   "date": "-",
+   "games": [
+    "010051D00E3A4000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Se cerraba al arrancar porque pedía OpenGL y la app no se lo daba a los juegos de 32 bits. Ahora se lo da. No hace falta prepararlo otra vez. Falta que alguien confirme en un teléfono hasta dónde llega.",
+    "pt": "Fechava ao abrir porque pedia OpenGL e o app não o oferecia aos jogos de 32 bits. Agora oferece. Não é preciso preparar o jogo outra vez. Falta alguém confirmar em um celular até onde ele chega.",
+    "en": "It closed at the start because it asked for OpenGL, which the app did not give to 32-bit games. Now it does. There is no need to prepare it again. Someone still has to confirm on a phone how far it gets."
+   },
+   "area": "crash"
+  },
+  {
    "id": "2.1.5-reportes-ultimas-lecturas",
    "version": "2.1.5",
    "date": "-",
@@ -7920,6 +7939,25 @@
     "en": "The app's download is about 60 MB smaller: more of the games' shader lists are compressed in another way and end up the same on your phone. No game has to be prepared again."
    },
    "area": "app"
+  },
+  {
+   "id": "2.1.5-aot2-preparar-sin-fin",
+   "version": "2.1.5",
+   "date": "-",
+   "games": [
+    "0100F6C00641C000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La preparación se paraba siempre al final con «30 shaders» que faltaban, aunque se reintentara. Ahora termina, queda listo para jugar y dice cuántos faltan. Además guarda todos los shaders que el juego hace al arrancar, no solo siete: puede que eso quite la pantalla negra, pero falta que alguien lo confirme en un teléfono. La app te ofrece actualizarlo una vez; no es obligatorio.",
+    "pt": "A preparação sempre parava no final com «30 shaders» faltando, mesmo tentando de novo. Agora ela termina, o jogo fica pronto para jogar e o app diz quantos faltam. Além disso, guarda todos os shaders que o jogo faz ao iniciar, não só sete: isso pode tirar a tela preta, mas falta alguém confirmar em um celular. O app oferece atualizá-lo uma vez; não é obrigatório.",
+    "en": "The preparation always stopped at the end with \"30 shaders\" still missing, even after a Retry. Now it finishes, the game is ready to play, and the app says how many are missing. It also keeps every shader the game makes when it starts, not only seven: that may end the black screen, but someone still has to confirm it on a phone. The app offers the update once; you do not have to take it."
+   },
+   "area": "preparar"
   },
   {
    "id": "2.1.5-ajustes-fuera-de-mas",

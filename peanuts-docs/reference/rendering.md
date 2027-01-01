@@ -1848,6 +1848,17 @@ Digimon Story Cyber Sleuth: Complete Edition (Media.Vision's MVGL engine, SDK 6.
 - **Fix:** the host's GL layer (`dm/gfx/gl/hle_gl.m`) answers the EGL imports and `eglGetProcAddress` (the rest of this section).
 - **Found on:** [Digimon Story Cyber Sleuth: Complete Edition](../../dm/games/010014E00DB56000/README.md) (SDK 6.4.0, Media.Vision's MVGL engine; one boot).
 
+### A 32-bit game that makes an EGL context (Android)
+
+- **Symptom:** `UNIMPL eglGetDisplay (r0=0...)` right after `nv::InitializeGraphics`, then `a32: Break` from `sdk`, called by `main` (report 7590).
+- **Cause:** the 32-bit bridge (`dm/host/a32`) bound only the host's `HLE_FORCE` functions; the EGL and OpenGL ones are in another table (`swhle`, `vka_gl.c`), and nothing said how to place their arguments.
+- **Fix:** `dm/host/a32/a32_gl.c` gives a 32-bit game the 64-bit games' functions, with the kinds of `a32_gl_sigs.h` (EGL 1.4, OpenGL ES 3.2 and four desktop names, read from the NDK's headers by `dm/tools/a32_glsigs.py`), from its imports and from `eglGetProcAddress`. Handles above 4 GB are stand-ins; the driver's strings are copied below 4 GB; `eglChooseConfig` writes 4-byte configurations. Not given: buffer mappings (`glMapBufferRange`), functions that write a pointer back, and the driver's debug callback. `DM_A32_GL=0` turns it off.
+  - A call takes any number of strings. A sync object's stand-in is a number that `glDeleteSync` frees; when the table of the other stand-ins is full, the function answers 0 instead of stopping the game. A text that finds no room below 4 GB is an empty string.
+  - Whether the game is an OpenGL game is asked of its own `main` (`dm_guest_gl_game`): only one that does not import `nvnBootstrapLoader`, or whose profile says so (`option DM_A32_GL_PICTURE` with `recommend any option.DM_A32_GL_PICTURE=on`; none does). Before, every 32-bit game was taken for one.
+- **Limit:** a 32-bit game that shows its whole picture with OpenGL (`eglSwapBuffers`) is not covered: the Vulkan device asks `dm_game_imports`, which does not see a 32-bit `main`, so the Vulkan device is made without the AHardwareBuffer import that the presenter needs. No 32-bit game with a profile here is known to do so.
+- **Check:** `dm/tools/tests/test_a32_gl.py` (the real bridge, with a driver of the test's own). Not run on a phone.
+- **Found on:** [Rune Factory 4 Special](../../dm/games/010051D00E3A4000/README.md), which draws with NVN and, by its author, never uses that context.
+
 ### `glFlush` hands the frame so far to the GPU
 
 - **Symptom:** the app closes with no message of its own, `[dm] CRASH sig=11 addr=0 pc=0` and a guest return address inside `main` (Well Dweller: `lr=main+0x3409a78`, the same address every time); `DM_GL_STUBS=1` then names the call: `[RED] glFlush called: not implemented, returns 0`.

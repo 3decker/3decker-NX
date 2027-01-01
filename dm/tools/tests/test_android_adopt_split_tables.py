@@ -146,6 +146,30 @@ class Adopt(unittest.TestCase):
                             ('c3', {'shader_map': ROWS + row('00000000000000cc', '/glslc_capture/1')})):
             self.assertEqual(self.java('addons', self.folder(name, game=game, **files)), 'addons false', name)
 
+    def test_the_programs_a_start_compiled_that_the_map_does_not_name(self):
+        """A.O.T. 2 (#7661, #7550): 7 run-time rows taken from another game of its engine, and 25 programs saved by the phone; its glslc_keep_all row takes them all"""
+        game = 'name\tA game\nbuild\tv0\t1.0\tmain=aa\nshader_versions\tv0\n'
+        row = lambda key, source: f'ps_0.bin\t0\tps\t{key}\t{source}\n'   # noqa: E731
+        made, other = row('00000000000000c1', '/glslc_capture/1.glslc#GLSLC@0x0'), row('00000000000000c2', '/glslc_capture/2.glslc#GLSLC@0x0')
+        more = row('00000000000000c3', '/glslc_capture/3.glslc#GLSLC@0x0')
+        keep = self.folder('k1', game=game + 'glslc_keep_all\t1\n', shader_map=ROWS + row('00000000000000cc', '/y') + made + other)
+        plain = self.folder('k2', game=game, shader_map=(keep / 'shader_map.tsv').read_text(encoding='utf-8'))
+        now = lambda p: {f.name: f.read_bytes() for f in p.iterdir()}   # noqa: E731
+        own = now(keep)
+        full = self.folder('k3', shader_map=ROWS + row('00000000000000cc', '/y') + made + more)
+        lacks = self.folder('k4', shader_map=ROWS + made + more)
+        for split, why in ((self.folder('k5', shader_map=ROWS + row('00000000000000cc', '/y')), 'the first run, before the start'), (self.folder('k6', shader_map=ROWS + row('00000000000000cc', '/y') + made), 'nothing the map lacks'),
+                           (self.folder('k7', shader_map=ROWS + row('00000000000000cc', '/y') + more + row('00000000000000dd', '/z')), 'a shader of the files the map lacks'), (lacks, 'a shader of the files is missing, without Try anyway')):
+            self.assertEqual(self.java('adoptversion', keep, split, 0), 'adopt false', why)
+            self.assertEqual(now(keep), own, why)
+        self.assertEqual(self.java('adoptversion', plain, full, 0), 'adopt false', 'a profile that does not ask')
+        for split, extra in ((full, ()), (lacks, ('anyway',))):
+            self.assertEqual(self.java('adoptversion', keep, split, 0, *extra), 'adopt true')
+            self.assertEqual((keep / 'shader_map.tsv').read_bytes(), (split / 'shader_map.tsv').read_bytes())
+            self.assertEqual(self.java('holds', keep, split), 'holds true', 'the job goes on with them')
+            self.assertEqual(self.java('restore', keep), 'restore true')
+            self.assertEqual(now(keep), own)
+
 
 class Library(unittest.TestCase):
     def test_the_pack_step_takes_a_library_of_the_dumps_tables(self):

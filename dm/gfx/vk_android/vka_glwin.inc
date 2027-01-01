@@ -25,7 +25,7 @@ uint64_t nvn_glwin_show(int slot, int interval);
 
 static int gl_game(void) {   // decided once main's symbols are known: the loader binds imports after every module is mapped
     static _Atomic int is = -1; int v = atomic_load_explicit(&is, memory_order_relaxed);
-    if (v < 0) { v = dm_game_imports("eglCreateWindowSurface") || !dm_game_imports("nvnBootstrapLoader"); atomic_store_explicit(&is, v, memory_order_relaxed); }
+    if (v < 0) { v = dm_guest_gl_game ? dm_guest_gl_game() : dm_game_imports("eglCreateWindowSurface") || !dm_game_imports("nvnBootstrapLoader"); atomic_store_explicit(&is, v, memory_order_relaxed); }
     return v;
 }
 

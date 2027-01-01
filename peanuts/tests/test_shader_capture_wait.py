@@ -26,7 +26,7 @@ public class CaptureWaitTest {
     static final String TAG = "t";
     static final long START_MS = 30_000;
     // the phone: a clock, and a ":game" process that lives from starts to ends (ms after its start) and writes files on the way
-    static long now, starts, ends, shaderAt; static String reason; static File dir; static boolean started, killed;
+    static long now, starts, ends, shaderAt; static String reason; static File dir; static boolean started, killed; static int first;
     static final class SystemClock { static long elapsedRealtime() { return now; } static void sleep(long ms) { long to = now + ms; while (now < to) { now += 50; tick(); } } }
     static void tick() {
         if (!started || killed) return;
@@ -54,17 +54,21 @@ public class CaptureWaitTest {
         static void failure(File d, String why) throws IOException { Files.write(error(d).toPath(), why.getBytes(StandardCharsets.UTF_8)); }
         WORDS
     }
+    static int inPack(File p) { return 9; }
     CAPTURED
     CAPTURE
     static String run(long s, long e, long shaders, String why) throws Exception {
         dir = Files.createTempDirectory("cw").toFile(); File work = new File(dir, "work"); dir = new File(work, "glslc_capture");
         now = 1000; starts = now + s; ends = now + e; shaderAt = now + shaders; reason = why; started = killed = false; said.clear();
+        for (int i = 0; i < first; i++) { dir.mkdirs(); Files.write(new File(dir, "old" + i + ".glslc").toPath(), new byte[1]); }
         long t0 = now; String r;
         try { r = String.valueOf(new CaptureWaitTest().capture("0100", work, new File("g"), new File("p"), enough, settle, (p, d) -> {}, () -> false)); }
         catch (IOException x) { r = x.getMessage(); }
         if (started && !killed) throw new AssertionError("the game's process is always ended");
+        how = RuntimeShaderMap.Start.read(new File(work, "capture-start.tsv")).end;
         return (now - t0) / 1000 + " s: " + r;
     }
+    static String how;
     static void is(String got, String want) { if (!got.equals(want)) throw new AssertionError("got  " + got + "\nwant " + want); }
     public static void main(String[] a) throws Exception {
         final long NEVER = Long.MAX_VALUE / 4;
@@ -80,6 +84,19 @@ public class CaptureWaitTest {
         is(run(100, NEVER, NEVER, null), "151 s: false");   // it runs and compiles nothing
         settle = true; enough = 5;
         is(run(100, NEVER, 20_000, null), "50 s: false");   // two of the author's five, then none for 30 s: the start is over
+        // 3DECKER-NX: how it ended is written down: by itself, cut, or its time
+        is(how, "quiet");
+        settle = false; enough = 2; run(100, NEVER, 20_000, null); is(how, "enough");
+        enough = 9; run(100, NEVER, 20_000, null); is(how, "limit");
+        run(100, 40_000, 20_000, null); is(how, "cut");
+        run(100, 850, NEVER, "why"); is(how, "cut"); run(NEVER, NEVER, NEVER, null); is(how, "cut");
+        // 3DECKER-NX: a game whose every program is kept (A.O.T. 2): no number of files and no pause ends its start, only its time
+        enough = ALL;
+        is(run(100, NEVER, 20_000, null), "151 s: true"); is(how, "limit");
+        is(run(100, 40_000, 20_000, null), "40 s: false"); is(how, "cut");   // the game ended 20 s after its last one
+        first = 20;
+        is(run(100, NEVER, 60_000, null), "151 s: true"); is(how, "limit");   // the next start, with the 20 of the one that was cut
+        is(run(100, NEVER, NEVER, null), "151 s: true"); is(how, "limit");   // and with none new
     }
 }
 '''
@@ -92,9 +109,11 @@ class ShaderCaptureWait(unittest.TestCase):
         sc = (BUILD / 'ShaderCapture.java').read_text(encoding='utf-8')
         words = cut(sc, '    private static final String NOT_READY', '    static File error(File dir)') + '    static File error(File dir) { return new File(dir, "capture-error.txt"); }\n'
         captured = cut(rs, '    static File captureDir(File work)', '    /**\n     * Captures the game')
+        captured += cut(rs, '    /** 3DECKER-NX: RuntimeShaderMap.Start\'s file */', '    static File captureDir(File work)')
         capture = cut(rs, '    boolean capture(String titleId', '    /** Points the packer')
         rm = (BUILD / 'RuntimeShaderMap.java').read_text(encoding='utf-8')
-        waits = cut(rm, '    static final long SETTLE_MS', '    // PEANUTS begin: shaders still missing after')
+        waits = cut(rm, '    static final long SETTLE_MS', '    // PEANUTS begin: shaders still missing after') \
+            + cut(rm, '    static final String CUT = ', '    static final int KEEP = 0')
         with tempfile.TemporaryDirectory(prefix='capture-wait-') as td:
             path = Path(td) / 'CaptureWaitTest.java'
             path.write_text(HARNESS.replace('MAP\n', waits + '\n').replace('WORDS', words).replace('CAPTURED', captured).replace('CAPTURE\n', capture + '\n'), encoding='utf-8')

@@ -20,6 +20,8 @@ typedef struct {
     int n;                                      /* parameters */
     char host[A32_BRIDGE_MAX + 1];              /* their host kinds (hostsigs.py) */
     char guest[A32_BRIDGE_MAX + 1];             /* their guest kinds (a32_guest_params; for a C name, from the host's) */
+    int null_ok;                                /* 3DECKER-NX: set by the caller after the plan (EGL / OpenGL): a host pointer with no stand-in left for it reaches the game as 0 (and a call without memory is not made), which
+                                                   these functions answer when they fail, and the game goes on; else the call stops */
 } a32_bridge;
 
 /* the plan of a call of fn (host kinds ret and params) for the guest name name32 → NULL, or why it cannot be made (a parameter of an unknown kind, a
