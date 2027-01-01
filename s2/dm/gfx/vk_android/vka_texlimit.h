@@ -505,6 +505,9 @@ static inline int vktl_resize_open(uint64_t cur, uint64_t at) { return at && cur
 static inline int vktl_resized(uint64_t cur, uint64_t at, uint64_t used) {
     return vktl_resize_open(cur, at) && used && used < at + VKTL_RESIZE_GRACE && cur > used && cur - used >= VKTL_RESIZE_UNUSED;
 }
+// What the GPU-written images under 2 MiB the GPU drew over since may hold together with DM_VK_IMG_SMALL_KEEP, the latest used kept: a 128th of RAM, 64 MiB while RAM is not read yet
+// (asterwake d879ab18: with no bound they grew to 475 MiB in Ocarina of Time on 8 GB)
+static inline uint64_t vktl_small_keep_max(uint64_t total) { return total ? total / 128 : 64 * VKTL_MIB; }
 // What the parked images kept for their content (vktl_park_keep) may hold together: a 64th of RAM, 256 MiB while RAM is not read yet
 static inline uint64_t vktl_park_keep_max(uint64_t total) { return total ? total / 64 : 256 * VKTL_MIB; }
 // Baked-lighting and other data atlases (DM_VK_ATLAS_PREFETCH): shaders read them only through the texture pool, so no draw names them before the first read, and that read

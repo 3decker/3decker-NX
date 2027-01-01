@@ -293,6 +293,7 @@
     X(DM_VK_IMGMEM_READY,        VKS_AT_USE, live, tex, "", 0, "=<0|1>: a helper (vk-imgmem) allocates the next shared image block before it is needed (default 1, 0 with RAM saver)") \
     X(DM_VK_IMGMEM_SPLIT,        -1, live, tex, "", 0, "1: image memory blocks hold either textures or images the GPU writes, never both; 0: one list of blocks; -1: 1...") \
     X(DM_VK_IMG_AGE,             -1, live, tex, "", 0, "-1: while RAM is short, uploadable images unused for a minute or two go; with RAM to spare those shown for a short time only. =<frames>: always, after that many. 0 = off") \
+    X(DM_VK_IMG_SMALL_KEEP,      0, live, tex, "", 0, "1: GPU-written images under 2 MiB stay after the GPU drew over their storage, up to a 128th of RAM together (games read some again)") \
     X(DM_VK_IMG_SPARE_MB,       320, live, tex, "", 0, "=<MiB>: the most memory of freed images of 128 MiB or more kept for the next ones; 0 none") \
     X(DM_VK_IMG_SPARE_S,        30, live, tex, "", 0, "=<s>: how long a freed large image's memory is kept for the next one (DM_VK_IMG_SPARE_MB)") \
     X(DM_VK_IMG_SPARE_SMALL_S,   VKS_AT_USE, live, tex, "", 0, "=<s>: how long such memory is kept unused... (10 s, 0 during Strong load staging)") \
@@ -472,6 +473,7 @@
     X(DM_VK_BIG_AHEAD,           0, live, mem, "", 0, "1: a texture of 64 MiB or more gets its memory on a thread of its own as soon as the game creates it, not at its first draw...") \
     X(DM_VK_BIG_AHEAD_MB,        1536, live, mem, "", 0, "=<MiB>: the most memory got ahead for large textures at a time; 0 none") \
     X(DM_VK_PLACE_SOON,          0, live, mem, "", 0, "1: a memory pool whose address the game takes is placed on a thread of its own; the replay waits for it before the next submission...") \
+    X(DM_VK_PLACE_LATE,          0, restart, mem, "", 0, "1: with RAM saver Strong on a device of 8 GB or less, a large memory pool is not placed for its address alone, only once a buffer or a command uses it") \
     X(DM_VK_PLACE_LAZY,          1, restart, mem, "", 0, "0: every memory pool is placed when it is made, instead of when the GPU is first given an address in it...") \
     X(DM_VK_PLACE_PART_MB,       VKS_AT_USE, restart, mem, "", 0, "=<MB>: memory pools of at least this size are placed by parts of DM_VK_PLACE_GRANULE_MB instead of whole...") \
     X(DM_VK_PLACE_TOUCHED,       1, live, mem, "", 0, "0: placing a pool of 8 MiB or more reads all its pages, also those the game never touched (default 1: those are zeroed instead)") \

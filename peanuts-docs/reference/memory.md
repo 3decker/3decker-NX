@@ -566,6 +566,21 @@ The guest address space, heaps, pools, virtual address memory and the allocators
 - **Check:** `test_staging_tail.py` and the static block case of `test_vka_texture_replay.py`. Not run on a phone; how much memory a game saves is not measured.
 - **Found on:** synthetic cases; no game failure is claimed.
 
+### Small images the GPU drew over come back empty (Switch 2, Android, behind a switch)
+
+- **Symptom:** with RAM saver on, or with less than a quarter of RAM available, a half or quarter size target the game reads again later is empty.
+- **Cause:** `img_overwritten_out` (`vka_tex.c`, `DM_VK_IMG_SUPERSEDE`) lets a GPU-written image go once the GPU drew over its storage. For images under 2 MiB that frees next to nothing, and asterwake saw games read some of them again.
+- **Fix:** `DM_VK_IMG_SMALL_KEEP=1` (live, default 0) keeps those under 2 MiB, the latest used first, up to a 128th of RAM together. The bound matters: asterwake kept them without one for a day and Ocarina of Time's grew to 475 MiB on 8 GB until Android closed it (d879ab18). That failure was never in this engine, which lets every one of them go. After asterwake 13298e062 and d879ab18.
+- **Check:** `test_vka_img_resized.py` `test_small_images_drawn_over_stay_up_to_a_bound`. Not run on a phone, so it is off.
+
+### A large pool of textures is locked in GPU memory for its address alone (Switch 2, Android, behind a switch)
+
+- **Symptom:** on 8 GB with RAM saver Strong, a pool of hundreds of MiB that only holds textures is placed GPU memory from the first seconds on, which Android cannot take back.
+- **Cause:** an engine asks a pool for its address when it makes it, whatever goes in, and the host places the whole pool for that (`nvnMemoryPoolGetBufferAddress`), though it reads textures with the CPU. Asterwake measured 202 MiB for 86 MiB of textures in Ocarina of Time.
+- **Fix:** `DM_VK_PLACE_LATE=1` (read at each pool, default 0; only RAM saver Strong on 8 GB or less, pools of 64 MiB or more) only notes the ask (`nvn_latepool.h`). The pool is placed whole when a buffer is made in it or a command names it. An address only the game's own data holds is found at the first draw that misses it: here the replay only notes the miss and a game thread places the pool at its next recorded address, as the replay's thread could wait there for its own submissions. After asterwake c59c0ce2 and cd9e8087.
+- **Open:** that first draw goes without its storage buffer, and a raw pointer to such a pool reads the sink and is not noticed. Not run on a phone, so it is off.
+- **Check:** `t_nvn_latepool`, `t_android_lowram`.
+
 ### Command buffers keep the memory of their largest recording (Android)
 
 - **Symptom:** (Android, Turnip) graphics memory rises by 1 to 2 MB a minute for hours while a game plays the same places again and again, though the replay's own pools, pipelines, scratch and descriptor sets all stay level. The growth is in the driver's own memory (`Gfx dev` in `dumpsys meminfo`), mostly in 512 kB blocks.

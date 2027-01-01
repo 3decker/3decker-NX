@@ -160,6 +160,7 @@ run: $(B)/t_android_share $(B)/t_android_used $(B)/t_oodle_stream $(B)/t_languag
 	$(B)/t_android_used
 	$(B)/t_log_groups
 	$(B)/t_nvn_dpool
+	$(B)/t_nvn_latepool
 	$(B)/t_android_progtab
 	$(B)/t_android_t2tpath
 	$(B)/t_android_drawtex
@@ -833,6 +834,10 @@ $(B)/t_android_rsslog: t_android_rsslog.c $(VKA)/vka_rsslog.h $(VKA)/vka_mapbudg
 $(B)/t_nvn_dpool: t_nvn_dpool.c ../../gfx/nvn/nvn_dpool.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -I.. -o $@ t_nvn_dpool.c
 run: $(B)/t_nvn_dpool
+# Large pools not placed for their address alone (nvn_latepool.h; hle_nvn.c, DM_VK_PLACE_LATE)
+$(B)/t_nvn_latepool: t_nvn_latepool.c ../../gfx/nvn/nvn_latepool.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_nvn_latepool.c -lpthread
+run: $(B)/t_nvn_latepool
 # The program table keeps its size while levels come and go (vka_progtab.h; vka_shader.c "Programs")
 $(B)/t_android_progtab: t_android_progtab.c ../../gfx/vk_android/vka_progtab.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -I.. -o $@ t_android_progtab.c

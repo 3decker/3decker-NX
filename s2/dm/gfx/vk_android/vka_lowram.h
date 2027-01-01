@@ -81,6 +81,10 @@ static inline int vklr_place_part_mb(int profile_mb, int saver) {
     int s = vklr_strong(saver) ? VKLR_STRONG_PLACE_PART_MB : 0;
     return profile_mb > 0 && (!s || profile_mb < s) ? profile_mb : s;
 }
+// Whether a pool's own address alone does not place it (hle_nvn.c, nvn_latepool.h): RAM saver Strong on a device of 8 GB or less, pools of the size Strong places by parts
+static inline int vklr_pool_late(int saver, uint64_t mem_total, uint64_t size) {
+    return vklr_strong(saver) && mem_total && mem_total <= 9 * 1024 * VKTL_MIB && size >= VKLR_STRONG_PLACE_PART_MB * VKTL_MIB;
+}
 // The same for one pool with neither: on the 12 GB class, a pool of VKLR_TIGHT_PLACE_PART_MB or more that would leave less than a quarter of RAM if it were placed whole is placed by
 // parts, so only what the GPU is given is taken. With more room nothing changes. def_mb: what applies otherwise
 #define VKLR_TIGHT_PLACE_PART_MB 256

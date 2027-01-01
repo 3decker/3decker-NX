@@ -161,6 +161,7 @@ HLE_FORCE("nvnBootstrapLoader", "the NVN graphics API is replaced wholesale with
 #include "nvn_syncrec.h"   // a sync fenced in a command list not submitted yet
 #include "nvn_cmdmem.h"    // command memory added at the last END; records made inside the memory callback
 #include "nvn_push.h"
+#include "nvn_latepool.h"  // pools whose address alone does not place them (DM_VK_PLACE_LATE)
 #include "nvn_vprange.h"   // the viewport range of SetViewports and SetViewportSwizzles
 #include "nvn_capture.h"   // DM_NVN_CAPTURE hooks
 
@@ -720,8 +721,16 @@ extern void vka_pool_need_virtual(const void *addr, uint64_t len, const char *wh
 extern void vka_pool_need_soon(const void *addr, uint64_t len, const char *why);
 static void sparse_buffer_address(uint64_t, uint64_t);
 #endif
+// Pools whose address alone does not place them (nvn_latepool.h). vka_pool_late: RAM saver Strong, 8 GB, a large pool, DM_VK_PLACE_LATE=1
+static nvn_lates g_pool_late = {.mu = PTHREAD_MUTEX_INITIALIZER};
+__attribute__((weak)) int vka_pool_late(uint64_t size);
+int nvn_pool_missed(uint64_t a) { return nvn_late_missed(&g_pool_late, a); }   // vka_draw.c ssbo_desc
+static void late_place(uint64_t lo, uint64_t size) { mtl_pool_need((const void *)(uintptr_t)lo, size, "the pool's address, now that a buffer or a command uses the pool"); }
+static __attribute__((noinline)) void late_use_slow(uint64_t a, uint64_t n) { nvn_late_use(&g_pool_late, a, n, late_place); }
+static inline void late_use(uint64_t a, uint64_t n) { if (__builtin_expect(atomic_load_explicit(&g_pool_late.n, memory_order_relaxed) != 0, 0)) late_use_slow(a, n); }
 static inline void shp_bind(int k, uint64_t a, uint64_t n) {
     if (!a) return;
+    late_use(a, n);
     if (__builtin_expect(atomic_load_explicit(&g_shp_n, memory_order_relaxed) != 0, 0)) shp_bind_slow(k, a, n);
 #ifdef __ANDROID__
     if ((k == SHK_SSBO || k == SHK_IND || ((k == SHK_VBUF || k == SHK_IBUF) && vp_on(VP_VTX)) || (k == SHK_UBO && vp_on(VP_UBO)) || ((k == SHK_COPY || k == SHK_CLEAR || k == SHK_UPDATE || k == SHK_IBUF || k == SHK_UBO) && n)) &&
@@ -758,6 +767,7 @@ NVN(nvnMemoryPoolInitialize, NVNboolean, NVNmemoryPool *p, const NVNmemoryPoolBu
         // File-backed pools (vka_mem.c, DM_MEM_FILEBACK; shader code by default on Android): kind 1 shader code, 2 a pool that may hold texture storage (not physical, virtual or compressible)
         int fbk = (o->flags & NVN_MEMORY_POOL_FLAGS_SHADER_CODE) ? !atomic_load(&g_shp_data) : !(o->flags & (NVN_MEMORY_POOL_FLAGS_PHYSICAL | NVN_MEMORY_POOL_FLAGS_VIRTUAL | NVN_MEMORY_POOL_FLAGS_COMPRESSIBLE)) ? 2 : 0;
         if (fbk) dm_gfx_pool_fileback(o->mem, o->size, fbk);
+        if (fbk == 2 && vka_pool_late && vka_pool_late(o->size)) nvn_late_add(&g_pool_late, (uintptr_t)o->mem, o->size);
         nvn_dirty_add_range(o->mem, o->size); pc_add(o);
     }
     if (!o->mem && !(o->flags & 0x200)) LOG("[RED] MemoryPoolInitialize: non-virtual pool has no storage flags=%#x size=%#llx", o->flags, o->size);
@@ -776,6 +786,7 @@ static void vka_tex_uploads_done(void) {}
 // The game takes an address in a pool: the guest's own, so on Android it need not wait for the placement (vka_mem.c "Pools placed beside the game"). Virtual pools wait: their
 // pages are matched to placed segments right after
 static void pool_need_soon(const pool_t *p, const void *addr, uint64_t len, const char *why) {
+    late_use((uintptr_t)addr, len);
 #ifdef __ANDROID__
     if (!(p->flags & NVN_MEMORY_POOL_FLAGS_VIRTUAL)) { vka_pool_need_soon(addr, len, why); return; }
 #endif
@@ -785,7 +796,7 @@ NVN(nvnMemoryPoolFinalize, void, NVNmemoryPool *p) {
     if (getenv("DM_NVN_VLOG")) LOG("[nvn] MemoryPool %p finalized: mem=%p size=%#llx", (void *)p, (void *)((const pool_t *)p)->mem, (unsigned long long)((const pool_t *)p)->size);
     pthread_rwlock_wrlock(&g_pl_use); vka_tex_uploads_done(); pl_del((const pool_t *)p); pthread_rwlock_unlock(&g_pl_use); pc_del((const pool_t *)p); shp_del((const pool_t *)p); if (((pool_t *)p)->flags & 0x200 && ((pool_t *)p)->vp) vpool_release((pool_t *)p);
     if (((pool_t *)p)->mem && !(((pool_t *)p)->flags & 0x200)) {   // A virtual pool's storage is borrowed from a physical pool; do not unregister it
- nvn_dirty_remove_range(((pool_t *)p)->mem); mtl_pool_del(((pool_t *)p)->mem); fl_drop(((pool_t *)p)->mem, ((pool_t *)p)->size);
+ nvn_late_del(&g_pool_late, (uintptr_t)((pool_t *)p)->mem); nvn_dirty_remove_range(((pool_t *)p)->mem); mtl_pool_del(((pool_t *)p)->mem); fl_drop(((pool_t *)p)->mem, ((pool_t *)p)->size);
  // the recordings in it are over: the segments they overflowed into are free (a game that makes its command pools anew for each level kept them all, up to the cap)
  hostseg_release((uintptr_t)((pool_t *)p)->mem, (uintptr_t)((pool_t *)p)->mem + ((pool_t *)p)->size); } mtl_alias_drop_pool(p); ((pool_t *)p)->magic = 0; }
 static void ft_flush(const uint8_t *a, uint64_t n);
@@ -804,7 +815,9 @@ NVN(nvnMemoryPoolGetBufferAddress, NVNbufferAddress, const NVNmemoryPool *p) {
     // A client can record the address before it supplies any backing pages.
     if (o->flags & NVN_MEMORY_POOL_FLAGS_VIRTUAL) vpool_texture_ref(o);
 #endif
-    if (o->mem && !shp_skip(SHK_ADDR, (uint64_t)(uintptr_t)o->mem, o->size)) pool_need_soon(o, o->mem, o->size, "the pool's address");   // (a shader-code pool under DM_VK_PLACE_SHADER_POOLS=0: not)
+    int late = o->mem ? nvn_late_ask(&g_pool_late, (uintptr_t)o->mem) : 0;
+    if (late) { if (late == 1) LOGQ(mem, "memory pool %p+%#llx: not placed for its address until a buffer or a command uses it (DM_VK_PLACE_LATE)", (void *)o->mem, (unsigned long long)o->size); }
+    else if (o->mem && !shp_skip(SHK_ADDR, (uint64_t)(uintptr_t)o->mem, o->size)) pool_need_soon(o, o->mem, o->size, "the pool's address");   // (a shader-code pool under DM_VK_PLACE_SHADER_POOLS=0: not)
     return (NVNbufferAddress)o->mem;
 }
 
