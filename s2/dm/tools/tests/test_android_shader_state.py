@@ -140,7 +140,7 @@ class Jvm(unittest.TestCase):
         t = self.java('needed', 'SWITCH', 1, 1, -1, 10)
         self.assertIn('other shader tables', t); self.assertNotIn('Shaders while playing', t, 'the layer cannot fill a library of this version: the switch is no way forward')
         t = self.java('needed', 'NONE', 0, 0, -1, 10)
-        self.assertIn('scripts/pack_android.py', t); self.assertIn('Storage › Import pack', t)
+        self.assertIn('build the library on a computer', t); self.assertNotIn('pack_android', t); self.assertIn('Storage › Import pack', t)
 
     def test_on_demand_text(self):
         row, note = self.java('ondemand', 1).split('\t')
