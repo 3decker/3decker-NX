@@ -15,6 +15,7 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.TextView;
 
 import java.util.List;
 
@@ -53,6 +54,9 @@ final class SearchSheet {
             for (Hit h : hits) {
                 PUi.Setting r = new PUi.Setting(a, "", h.title, v -> { d.dismiss(); h.go.run(); }).value(h.where).chevron(a);
                 SettingsPage.likeUpstream(r.view);
+                TextView title = (TextView) ((LinearLayout) r.view.getChildAt(1)).getChildAt(0);   // 3DECKER-NX: whole, on as many lines as it takes: a question of Help chat is a sentence
+                title.setSingleLine(false);
+                title.setMaxLines(4);
                 SettingsPage.tileIcon(r.view, h.icon);
                 card.addView(r.view);
             }

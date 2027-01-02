@@ -57,8 +57,7 @@ public final class HelpAsk {
             out.group(asked ? "Answers" : "What players ask most", hits);
             if (hits.isEmpty()) {
                 out.note("I don't know the answer to that. Try other words, or ask the developer.");
-                List<HelpList.Entry> near = HelpList.near(index(a), query);
-                if (near.isEmpty()) out.group("What players ask most", hits(a, HelpList.first(), ways)); else out.group("Closest topics", hits(a, near, ways));
+                out.group("Closest topics", hits(a, HelpList.near(index(a), query), ways));   // none near: the ways out below are what shows
             }
             List<SearchSheet.Hit> more = new ArrayList<>();
             more.add(new SearchSheet.Hit("A game fails or runs slow", null, "warning", ways.report));
