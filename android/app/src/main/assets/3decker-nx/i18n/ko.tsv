@@ -3322,6 +3322,10 @@ Report {} on GitHub	GitHub에 {} 알려주기
 A problem: it crashes, draws wrong or runs slowly	문제: 충돌하거나, 잘못 그려지거나, 느리게 실행돼요
 Attach its log there (Share log… on this page)	거기에 로그를 첨부하세요(이 페이지의 '로그 공유…')
 30 fps: cooler, and the battery lasts longer.	30 fps: 덜 뜨겁고 배터리가 오래가요.
+It also turns on Battery saver for this game: the phone picks the graphics chip's speed, and the game runs in Handheld where it can. Heavy games may run slower. Pick another mode and Battery saver goes back to how you had it. From the next start.	이 게임의 배터리 절약도 함께 켜요: 그래픽 칩 속도는 휴대폰이 정하고, 가능하면 게임이 휴대 모드로 실행돼요. 무거운 게임은 느려질 수 있어요. 다른 모드를 고르면 배터리 절약은 이전 설정으로 돌아가요. 다음 실행부터 적용.
+Battery saver is off for this game. With it, the phone picks the graphics chip's speed and the game runs in Handheld where it can. Heavy games may run slower.	이 게임은 배터리 절약이 꺼져 있어요. 켜면 그래픽 칩 속도는 휴대폰이 정하고, 가능하면 게임이 휴대 모드로 실행돼요. 무거운 게임은 느려질 수 있어요.
+Turn on Battery saver too	배터리 절약도 켜기
+On (Battery)	켬 (배터리)
 played	플레이함
 last time	지난번
 buttons as in Settings	버튼은 설정 따름

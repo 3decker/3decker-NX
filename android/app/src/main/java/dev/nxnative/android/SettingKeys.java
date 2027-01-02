@@ -82,7 +82,8 @@ public final class SettingKeys {
             k("lsfg", 'b', GAME, RR, "own, Settings' unless Battery saver"),
             k("tu_mode", 's', GAME_ONLY, RR, "own, none"),
             k("res_scale_image", 'b', GAME_ONLY, RR, "own, off"),   // 3DECKER-NX: ResScale.KEY_TRY
-            k("battery_saver", 'b', GAME, RR, "own, Settings'"),
+            k("battery_saver", 'b', GAME, RR, "battery_mode, own, Settings'"),
+            k("battery_mode", 's', GAME_ONLY, R, "own, off"),   // 3DECKER-NX: BatteryMode: Battery on the Performance card, with its Battery saver
             k("own_rate", 'b', GAME_ONLY, R, "measured by the host (a game that picks its own rate)"),
             ctl(k("pin_threads", 'b', GAME, R, "own, Settings', off"), "fast_cores", 8),
             k("cores_saver", 'b', GAME, R, "own (with pin_threads), Settings', off"),   // 3DECKER-NX: Cores.SAVE

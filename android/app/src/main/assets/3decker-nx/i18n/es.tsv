@@ -3321,6 +3321,10 @@ Report {} on GitHub	Reportar {} en GitHub
 A problem: it crashes, draws wrong or runs slowly	Un problema: se cierra, se ve mal o va lento
 Attach its log there (Share log… on this page)	Adjunta su registro ahí (Compartir registro… en esta página)
 30 fps: cooler, and the battery lasts longer.	30 fps: más fresco y la batería dura más.
+It also turns on Battery saver for this game: the phone picks the graphics chip's speed, and the game runs in Handheld where it can. Heavy games may run slower. Pick another mode and Battery saver goes back to how you had it. From the next start.	También activa el Ahorro para este juego: el teléfono decide la velocidad del chip gráfico y el juego va en modo Portátil donde se puede. Los juegos pesados pueden ir más lentos. Si eliges otro modo, el Ahorro vuelve a como lo tenías. Desde el próximo inicio.
+Battery saver is off for this game. With it, the phone picks the graphics chip's speed and the game runs in Handheld where it can. Heavy games may run slower.	El Ahorro está apagado para este juego. Con él, el teléfono decide la velocidad del chip gráfico y el juego va en modo Portátil donde se puede. Los juegos pesados pueden ir más lentos.
+Turn on Battery saver too	Activar también el Ahorro
+On (Battery)	Encendido (Batería)
 played	jugados
 last time	la última vez
 buttons as in Settings	botones como en Ajustes
