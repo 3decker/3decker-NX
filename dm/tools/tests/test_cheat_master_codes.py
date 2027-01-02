@@ -1,4 +1,4 @@
-"""A master code runs only once a cheat is on (cheats_master.h), and the one known to crash Kirby and the Forgotten Land 1.1.0 stays off. pass_runs and the line that wakes the master codes
+"""A master code runs only once a cheat is on (cheats_master.h), and the codes listed for a build they were not made for stay off (Kirby and the Forgotten Land 1.1.0, LEGO Star Wars: The Skywalker Saga 1.10.0). pass_runs and the line that wakes the master codes
 run as written over stand-ins. Skipped without a C compiler."""
 import shutil
 import subprocess
@@ -23,7 +23,16 @@ int main(void) {
     pass("none on"); g_cheat[2].on = 1; pass("one on"); g_cheat[2].on = 0; pass("off again");
     g_woken = 0; g_ncheat = 2; pass("no cheats in the file");
     uint32_t w[30] = {0x040A0000, 0x00808B20, 0xF9428009}; w[29] = 0x17F5168D;
-    printf("%d %d %d\n", !!cm_wrong("A6CE40DC3AEDB1BE", w, 30), !!cm_wrong("D9BA7DB72FFAFECD", w, 30), !!cm_wrong("A6CE40DC3AEDB1BE", w, 3)); return 0;
+    printf("%d %d %d\n", !!cm_wrong("A6CE40DC3AEDB1BE", w, 30), !!cm_wrong("D9BA7DB72FFAFECD", w, 30), !!cm_wrong("A6CE40DC3AEDB1BE", w, 3));
+    // LEGO Star Wars: The Skywalker Saga: the eight codes listed for 1.10.0 (EC59...) that are FD65...'s, as {words, first place, first word, last word}; the last two lines: codes another list made for 1.10.0
+    static const uint32_t k[][4] = {{48, 0x060DEB00, 0xB9447A60, 0x953F0EAF}, {24, 0x0311DE7C, 0x52800000, 0xD65F03C0}, {3, 0x060DEB3C, 1, 1}, {3, 0x060DEB40, 1, 1},
+        {12, 0x04E66990, 0x2A0903F3, 0x2A0903E0}, {3, 0x041766A0, 0xD503201F, 0xD503201F}, {3, 0x01014450, 0x52801A49, 0x52801A49}, {8, 0x0509E158, 0x1E232842, 0x20000000},
+        {48, 0x062EC800, 0xB9452A60, 0x95480DC3}, {3, 0x062EC83C, 1, 1}};
+    for (unsigned i = 0; i < sizeof k / sizeof *k; i++) {
+        uint32_t c[48] = {0x040A0000, k[i][1], k[i][2]}; c[k[i][0] - 1] = k[i][3];
+        printf("%d%d ", !!cm_wrong("EC593A5F9552100A", c, k[i][0]), !!cm_wrong("FD65326219EC426C", c, k[i][0]));
+    }
+    printf("\n"); return 0;
 }
 """
 WANT = """none on: 60 FPS
@@ -31,6 +40,7 @@ one on: Mastercode 60 FPS Coins
 off again: Mastercode 60 FPS
 no cheats in the file: Mastercode 60 FPS
 1 0 0
+10 10 10 10 10 10 10 10 00 00 
 """
 
 

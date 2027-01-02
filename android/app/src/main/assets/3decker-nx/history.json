@@ -5818,6 +5818,28 @@
    "area": "app"
   },
   {
+   "id": "2.1.8-lego-skywalker-trucos-otra-version",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "010042D00D900000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los trucos hechos para otra versión del juego quedan apagados: una lista pública daba para la 1.10.0 los de una versión anterior, y uno de ellos podía dejar la pantalla en negro desde el inicio. No hay que preparar nada. Aún no lo hemos probado en un teléfono.",
+    "pt": "As trapaças feitas para outra versão do jogo ficam desligadas: uma lista pública dava para a 1.10.0 as de uma versão anterior, e uma delas podia deixar a tela preta desde o início. Não é preciso preparar nada. Ainda não testamos em um celular.",
+    "en": "Cheats made for another version of the game stay off: a public list gave 1.10.0 the ones of an earlier version, and one of them could leave the screen black from the start. Nothing to prepare again. We have not tested it on a phone."
+   },
+   "reports": [
+    6921,
+    7275
+   ]
+  },
+  {
    "id": "2.1.8-juego-abierto-antes-de-actualizar",
    "version": "2.1.8",
    "date": "-",
