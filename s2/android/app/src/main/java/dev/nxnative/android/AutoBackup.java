@@ -6,9 +6,7 @@ import android.util.Log;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * 3DECKER-NX: automatic save backups of Switch 2 games, by the rules of the app's own (its AutoBackup, Switch 1) and its one switch (S2Hooks.autoBackup: Settings ›
@@ -172,9 +170,7 @@ final class AutoBackup {
 
     /** The newest KEEP automatic backups of each save stay (a game's users share the folder, each with a save folder of their own: one who plays a lot does not push out another's) */
     static void prune(File dir) {
-        Map<String, Integer> kept = new HashMap<>();
-        for (SaveStore.Backup b : SaveStore.list(dir)) {   // newest first
-            if (!b.name.matches(".*" + SUFFIX + "(-\\d+)?") || kept.merge(b.source, 1, Integer::sum) <= KEEP) continue;
+        for (SaveStore.Backup b : SaveStore.beyond(dir, SUFFIX, KEEP)) {
             SaveStore.deleteTree(b.dir);
             new File(dir, b.name + SaveStore.MANIFEST).delete();
         }

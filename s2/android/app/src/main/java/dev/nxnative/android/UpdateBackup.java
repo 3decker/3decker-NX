@@ -82,7 +82,7 @@ final class UpdateBackup {
         Map<String, File> parts = SaveStore.parts(save);
         if (!save.isDirectory()) parts.remove(SaveStore.MAIN);   // as SaveStore.backup does: a backup of only the device save
         for (SaveStore.Backup b : SaveStore.list(backups)) {
-            if (b.source.isEmpty() || !(b.source.equals(save.getAbsolutePath()) || SaveStore.same(new File(b.source), save))) continue;
+            if (b.files == 0 || b.source.isEmpty() || !(b.source.equals(save.getAbsolutePath()) || SaveStore.same(new File(b.source), save))) continue;
             try {
                 SaveStore.Manifest m = SaveStore.readManifest(new File(backups, b.name + SaveStore.MANIFEST));
                 if (m.diff(SaveStore.scan(b.dir)) != null) return null;   // the newest backup is damaged: a new one is made

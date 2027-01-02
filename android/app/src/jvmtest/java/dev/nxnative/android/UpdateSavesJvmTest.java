@@ -229,6 +229,48 @@ public final class UpdateSavesJvmTest {
         check(only.isFile(), "the only copy with the picked folder stays: " + UpdateSaves.list(parts));
         UpdateSaves.run(in1, parts, "2.1.15", "20270109-100000", UpdateSaves.CAP, null);
         check(!only.isFile() && UpdateSaves.list(parts).size() == 3, "and goes once a copy has it again: " + UpdateSaves.list(parts));
+
+        // a game start leaves an empty <save>.lock beside the save: no save. With nothing else there is no .zip, however many updates follow, so the last copies with saves stay
+        File app = new File(t, "app"), empties = new File(t, "empties"), game = new File(app, "saves/0100F43008C44000");
+        write(new File(game, "main"), "progress");
+        write(new File(app, "saves/0100F43008C44000.lock"), "");
+        write(new File(app, "s2/saves/0400000000010000.lock"), "");
+        write(new File(app, "ps1/saves/g.srm"), "card");
+        write(new File(app, "ps1/states/g.state"), "state");
+        List<UpdateSaves.Source> sw = Arrays.asList(new UpdateSaves.Source("switch/saves/", new File(app, "saves")), new UpdateSaves.Source("switch2/saves/", new File(app, "s2/saves")));
+        List<UpdateSaves.Source> two1 = new ArrayList<>(sw);
+        for (String n : new String[] {"ps1/saves/", "ps1/states/"}) two1.add(new UpdateSaves.Source(n, new File(app, n)));
+        File good = UpdateSaves.run(sw, empties, "2.1.4", "20270101-100000", UpdateSaves.CAP, null).zip;
+        check(names(good).equals(Arrays.asList("switch/saves/0100F43008C44000/main")), "the locks do not go in: " + names(good));
+        check(new File(game, "main").delete() && new File(game, "a/b").mkdirs(), "lost");
+        for (int i = 2; i < 7; i++) check(UpdateSaves.run(sw, empties, "2.1." + (3 + i), "2027010" + i + "-100000", UpdateSaves.CAP, null).outcome == UpdateSaves.Outcome.EMPTY, "no saves");
+        check(UpdateSaves.list(empties).equals(Arrays.asList(good)), "the copy with saves stays: " + UpdateSaves.list(empties));
+        // another console still has saves: the last copy of the lost ones stays besides the newest three, and only that one, until a copy has them again
+        for (int i = 2; i < 8; i++) r = UpdateSaves.run(two1, empties, "2.1." + (3 + i), "2027010" + i + "-100000", UpdateSaves.CAP, null);
+        check(good.isFile() && UpdateSaves.list(empties).size() == 4 && names(r.zip).equals(Arrays.asList("ps1/saves/g.srm", "ps1/states/g.state")), "the only copy of the lost ones stays: " + UpdateSaves.list(empties));
+        write(new File(game, "main"), "again");
+        UpdateSaves.run(two1, empties, "2.1.12", "20270109-100000", UpdateSaves.CAP, null);
+        check(!good.isFile() && UpdateSaves.list(empties).size() == 3, "and goes once a copy has them again: " + UpdateSaves.list(empties));
+        // save states alone are no reason to keep one: they can be made again
+        check(new File(app, "ps1/states/g.state").delete(), "no states");
+        for (int i = 0; i < 4; i++) UpdateSaves.run(two1, empties, "2.1." + (13 + i), "2027011" + i + "-100000", UpdateSaves.CAP, null);
+        check(UpdateSaves.list(empties).size() == 3, "three: " + UpdateSaves.list(empties));
+        // the .zips with only locks that earlier versions made: they take no place, are not taken for a copy of the saves, and are not deleted
+        File mixed = new File(t, "mixed");
+        File real = UpdateSaves.run(sw, mixed, "2.1.4", "20270101-100000", UpdateSaves.CAP, null).zip;
+        for (int i = 2; i < 6; i++) try (java.util.zip.ZipOutputStream z = new java.util.zip.ZipOutputStream(new FileOutputStream(new File(mixed, "saves-2.1." + (3 + i) + "-2027010" + i + "-100000.zip")))) {
+            z.putNextEntry(new ZipEntry("switch/saves/"));
+            z.closeEntry();
+            z.putNextEntry(new ZipEntry("switch/saves/0100F43008C44000.lock"));
+            z.closeEntry();
+        }
+        check(UpdateSaves.extra(mixed, 3).isEmpty() && UpdateSaves.extra(mixed, 3, UpdateSaves.ALL).isEmpty(), "nothing goes for them");
+        write(new File(game, "main"), "new game");
+        UpdateSaves.run(sw, mixed, "2.1.9", "20270106-100000", UpdateSaves.CAP, null);
+        check(real.isFile(), "a save started again after the loss: the old one's copy is the second of three, not the sixth");
+        check(new File(game, "main").delete(), "lost again");
+        for (int i = 1; i < 5; i++) UpdateSaves.run(two1, mixed, "2.2." + i, "2027011" + i + "-100000", UpdateSaves.CAP, null);
+        check(UpdateSaves.list(mixed).size() == 8 && UpdateSaves.list(mixed).stream().anyMatch(f -> f.getName().contains("-2.1.9-")), "the newest with the lost saves, the four empty ones and the newest three: " + UpdateSaves.list(mixed));
         System.out.println("ok");
     }
 }

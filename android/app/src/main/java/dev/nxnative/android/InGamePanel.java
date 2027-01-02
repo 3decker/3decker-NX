@@ -610,7 +610,7 @@ public final class InGamePanel {
         try {
             File dir = SaveUi.target(a, game(a));
             long newest = 0;
-            for (SaveStore.Backup b : SaveStore.list(dir)) newest = Math.max(newest, b.dir.lastModified());
+            for (SaveStore.Backup b : SaveStore.list(dir)) if (b.files > 0) newest = Math.max(newest, b.dir.lastModified());
             if (newest == 0) return null;
             Calendar now = Calendar.getInstance(), then = Calendar.getInstance();
             then.setTimeInMillis(newest);

@@ -1170,6 +1170,7 @@ final class NewLines {
         "the release's APK cannot be checked",
         "the restore's journal cannot be read",
         "the restore's journal cannot be read:",
+        "there is no save folder with a file in it at",
         "there is no save in",
         "toPage('B', true); toPage('B', false);",
         "two companions of %s were in place: %s stays, %s is kept under Versions",
