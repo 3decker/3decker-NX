@@ -1,0 +1,10 @@
+games	0100DE70085E8000 01008D4007A1E000
+area	crash
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	8252 8274
+es	Outlast 2 se cerraba al abrir en un punto nuevo, después de pasar el fallo de memoria anterior: el juego pedía un dato que no existía. Ahora la app responde sin cerrarse, también en el primer Outlast. No hay que preparar nada otra vez. No lo hemos probado en un teléfono y puede quedar otro fallo después.
+pt	Outlast 2 fechava ao abrir em um ponto novo, depois de passar pela falha de memória anterior: o jogo pedia um dado que não existia. Agora o app responde sem fechar, também no primeiro Outlast. Não é preciso preparar nada de novo. Ainda não testamos em um celular e pode haver outra falha depois.
+en	Outlast 2 closed on opening at a new point, past the earlier memory fault: the game asked for something that did not exist. The app now answers without closing, in the first Outlast too. Nothing has to be prepared again. Not tested on a phone, and another fault may follow.
+source	dm/gfx/nvn/hle_nvn.c buf_wild; after Polar 45424bbf2 (MIT)
