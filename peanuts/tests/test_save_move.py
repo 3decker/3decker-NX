@@ -75,6 +75,8 @@ class Wiring(unittest.TestCase):
         for f in (read('Folders.java'), read('Folders.java', S2 / PKG)):
             self.assertIn('saveDefault(a, g, choice); }', f, 'the Default button asks')
             self.assertNotRegex(f, r'd\[0\]\.dismiss\(\); pickSave\(a, g\.titleId, null\)')
+            p = between(f, 'private static void savePicked(', 'private static void saveDefault(')
+            self.assertLess(p.index('if (old != null && unread(a, old) || unread(a, dir)) return;'), p.index('SaveStore.hasFiles(dir)'), 'neither folder is called empty because it cannot be read')
             d = between(f, 'private static void saveDefault(', 'static void twoSaves(')
             self.assertLess(d.index('if (SavePick.holds(to)) { twoSaves('), d.index('.setNeutralButton('))
             self.assertIn('id.equalsIgnoreCase(g.titleId) ? unpickedSave(a, id, g.gameDir) : c.used;', d, "the default one, not the card's own pick again (SavePick.used)")

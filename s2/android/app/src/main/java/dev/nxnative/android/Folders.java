@@ -394,7 +394,7 @@ final class Folders {
         SavePick c = saveChoice(a, g);   // 3DECKER-NX: the save the game plays now, which a pick no start has honoured yet is not
         boolean open = c.settle || c.ask != SavePick.Ask.NONE;
         File old = open ? c.used : c.dir();
-        if (old != null && unread(a, old)) return;
+        if (old != null && unread(a, old) || unread(a, dir)) return;   // the picked one too: an older save in it would be called an empty folder
         if (old != null && old.getAbsolutePath().equals(dir.getAbsolutePath())) {
             if (open) pickSave(a, g.titleId, null);   // the folder played until now picked: that is the answer
             dialog(a, g);
