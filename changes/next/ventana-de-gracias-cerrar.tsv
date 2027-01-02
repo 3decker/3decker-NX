@@ -1,9 +1,0 @@
-games	-
-area	app
-kind	arreglo
-status	en prueba
-tier	todas
-es	La ventana de saludo del equipo («¡Feliz Año Nuevo!» o la bienvenida) tiene ahora un botón Cerrar, y también se cierra con Atrás. Si la cierras así, no se envía nada y no vuelve a salir. El botón ¡Gracias! sigue igual. Aún no lo hemos probado en un teléfono.
-pt	A janela de saudação da equipe («Feliz Ano Novo!» ou as boas-vindas) agora tem um botão Fechar, e também fecha com Voltar. Se você a fecha assim, nada é enviado e ela não aparece de novo. O botão Obrigado! continua igual. Ainda não testamos em um celular.
-en	The team's greeting window ("Happy New Year!" or the welcome) now has a Close button, and Back closes it too. Closed that way, nothing is sent and it does not come back. The Thank you! button is the same as before. Not tested on a phone yet.
-source	test_opinion.py

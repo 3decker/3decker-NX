@@ -1,0 +1,9 @@
+games	01009B90006DC000
+area	juego
+kind	nuevo
+status	en prueba
+tier	todas
+es	En Partidas hay una opción nueva, Partida en una carpeta para otras apps. Respalda tu partida y la copia a una carpeta que otra app puede abrir para cambiar los cursos. Volver a la app la trae de vuelta con los cambios. Nunca borra ninguna copia. Detén el juego antes de cada cambio. Lo probamos en un teléfono cambiando un curso desde el juego, no con otra app.
+pt	Em Salvamentos há uma opção nova, Salvamento em uma pasta para outros apps. Ela faz backup do seu salvamento e o copia para uma pasta que outro app pode abrir para mudar as fases. Voltar para o app traz tudo de volta com as mudanças. Nenhuma cópia é apagada. Pare o jogo antes de cada mudança. Testamos em um celular mudando uma fase pelo próprio jogo, não com outro app.
+en	Saves has a new option, Save in a folder for other apps. It backs your save up and copies it into a folder another app can open to change the courses. Back to the app brings it back with the changes. No copy is ever deleted. Stop the game before each change. Tested on a phone by changing a course from the game itself, not with another app.
+source	test_save_move.py

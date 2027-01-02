@@ -2,7 +2,7 @@
  "versions": [
   {
    "version": "2.1.9",
-   "date": "-"
+   "date": "2027-01-02"
   },
   {
    "version": "2.1.8",
@@ -5491,7 +5491,7 @@
   {
    "id": "2.1.9-world-war-z-texturas-cambiadas",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "010099F013898000"
    ],
@@ -5514,7 +5514,7 @@
   {
    "id": "2.1.9-wiiu-twilight-princess-minimapa",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5531,7 +5531,7 @@
   {
    "id": "2.1.9-version-0100f5801190a000",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "0100F5801190A000"
    ],
@@ -5552,7 +5552,7 @@
   {
    "id": "2.1.9-version-01008d1001512000",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "01008D1001512000",
     "0100744001588000"
@@ -5574,7 +5574,7 @@
   {
    "id": "2.1.9-ventana-de-gracias-cerrar",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5582,16 +5582,16 @@
     "todas"
    ],
    "text": {
-    "es": "La ventana de saludo del equipo («¡Feliz Año Nuevo!» o la bienvenida) tiene ahora un botón Cerrar, y también se cierra con Atrás. Si la cierras así, no se envía nada y no vuelve a salir. El botón ¡Gracias! sigue igual. Aún no lo hemos probado en un teléfono.",
-    "pt": "A janela de saudação da equipe («Feliz Ano Novo!» ou as boas-vindas) agora tem um botão Fechar, e também fecha com Voltar. Se você a fecha assim, nada é enviado e ela não aparece de novo. O botão Obrigado! continua igual. Ainda não testamos em um celular.",
-    "en": "The team's greeting window (\"Happy New Year!\" or the welcome) now has a Close button, and Back closes it too. Closed that way, nothing is sent and it does not come back. The Thank you! button is the same as before. Not tested on a phone yet."
+    "es": "La ventana de saludo del equipo («¡Feliz Año Nuevo!» o la bienvenida) tiene ahora un botón Cerrar, y también se cierra con Atrás. Si la cierras así, no se envía nada y no vuelve a salir. El botón ¡Gracias! sigue igual. Probamos la de Año Nuevo en un emulador de Android, no en un teléfono.",
+    "pt": "A janela de saudação da equipe («Feliz Ano Novo!» ou as boas-vindas) agora tem um botão Fechar, e também fecha com Voltar. Se você a fecha assim, nada é enviado e ela não aparece de novo. O botão Obrigado! continua igual. Testamos a de Ano Novo em um emulador de Android, não em um celular.",
+    "en": "The team's greeting window (\"Happy New Year!\" or the welcome) now has a Close button, and Back closes it too. Closed that way, nothing is sent and it does not come back. The Thank you! button is the same as before. We tested the New Year one on an Android emulator, not on a phone."
    },
    "area": "app"
   },
   {
    "id": "2.1.9-turnip-bucles-sin-perder-hilos",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "rendimiento",
    "status": "en prueba",
@@ -5609,7 +5609,7 @@
   {
    "id": "2.1.9-treinta-fps-por-nombre",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "01006E001823C000",
     "0100D680194B2000",
@@ -5630,7 +5630,7 @@
   {
    "id": "2.1.9-treinta-fps-en-todos",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "*switch1"
    ],
@@ -5640,16 +5640,16 @@
     "todas"
    ],
    "text": {
-    "es": "Nuevo ajuste «30 fps en tus juegos», apagado de fábrica. Puedes elegir solo los juegos que se sabe que mantienen su velocidad, o todos. Con todos, algunos irán en cámara lenta: la primera vez la app te dice cómo apagarlo en ese juego y lo recuerda. En línea o en juego local, los juegos cuya velocidad no se conoce se quedan sin él. También se puede activar en un solo juego. Por ahora, solo para juegos de Switch 1. Falta probarlo en un teléfono.",
-    "pt": "Nova configuração «30 fps nos seus jogos», desligada de fábrica. Você pode escolher só os jogos que já se sabe que mantêm a velocidade, ou todos. Com todos, alguns ficam em câmera lenta: na primeira vez o app diz como desligar naquele jogo e lembra disso. On-line ou no jogo local, os jogos cuja velocidade não se conhece ficam sem ele. Também dá para ligar em um só jogo. Por enquanto, só para jogos de Switch 1. Falta testar em um celular.",
-    "en": "New setting \"30 fps in your games\", off by default. You can choose only the games known to keep their speed, or all of them. With all, some will move in slow motion: the first time, the app says how to turn it off in that game and remembers it. In online or local play, games whose speed is not known stay without it. It can also be turned on in a single game. For Switch 1 games only, for now. Still to be tested on a phone."
+    "es": "Nuevo ajuste «30 fps en tus juegos», apagado de fábrica. Puedes elegir solo los juegos que se sabe que mantienen su velocidad, o todos. Con todos, algunos irán en cámara lenta: la primera vez la app te dice cómo apagarlo en ese juego y lo recuerda. En línea o en juego local, los juegos cuya velocidad no se conoce se quedan sin él. También se puede activar en un solo juego. Por ahora, solo para juegos de Switch 1. Lo probamos en un solo teléfono: Luigi's Mansion 2 HD fue a la misma velocidad a 30 que a 60. De World War Z solo vimos la pantalla de inicio.",
+    "pt": "Nova configuração «30 fps nos seus jogos», desligada de fábrica. Você pode escolher só os jogos que já se sabe que mantêm a velocidade, ou todos. Com todos, alguns ficam em câmera lenta: na primeira vez o app diz como desligar naquele jogo e lembra disso. On-line ou no jogo local, os jogos cuja velocidade não se conhece ficam sem ele. Também dá para ligar em um só jogo. Por enquanto, só para jogos de Switch 1. Testamos em um só celular: Luigi's Mansion 2 HD foi na mesma velocidade a 30 e a 60. De World War Z só vimos a tela inicial.",
+    "en": "New setting \"30 fps in your games\", off by default. You can choose only the games known to keep their speed, or all of them. With all, some will move in slow motion: the first time, the app says how to turn it off in that game and remembers it. In online or local play, games whose speed is not known stay without it. It can also be turned on in a single game. For Switch 1 games only, for now. Tested on one phone only: Luigi's Mansion 2 HD kept the same speed at 30 as at 60. Of World War Z we only saw the start screen."
    },
    "area": "app"
   },
   {
    "id": "2.1.9-todos-los-mods",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -5666,7 +5666,7 @@
   {
    "id": "2.1.9-todas-las-consolas-lista-completa",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5683,7 +5683,7 @@
   {
    "id": "2.1.9-snowrunner-cierre-al-cargar",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "0100FBD013AB6000",
     "01003310159F8000"
@@ -5710,7 +5710,7 @@
   {
    "id": "2.1.9-seguir-jugando-ultimo-juego",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5718,16 +5718,16 @@
     "todas"
    ],
    "text": {
-    "es": "Al abrir la app, Seguir jugando muestra desde el primer momento el último juego que jugaste en cualquier consola. Antes, durante un instante aparecía el último de Switch 1, y si tocabas rápido se abría ese juego en lugar del último. Si aún no se sabe cuál fue, la tarjeta espera en lugar de ofrecer otro. Aún no lo hemos probado en un teléfono.",
-    "pt": "Ao abrir o app, Continuar jogando mostra desde o primeiro momento o último jogo que você jogou em qualquer console. Antes, por um instante aparecia o último de Switch 1, e um toque rápido abria esse jogo em vez do último. Se ainda não se sabe qual foi, o cartão espera em vez de oferecer outro. Ainda não testamos em um celular.",
-    "en": "When the app opens, Continue playing shows the last game you played on any console from the first moment. Before, the last Switch 1 game showed for an instant, and a quick tap opened that one instead. When the last game is not known yet, the card waits instead of offering another one. Not tested on a phone yet."
+    "es": "Al abrir la app, Seguir jugando muestra desde el primer momento el último juego que jugaste en cualquier consola. Antes, durante un instante aparecía el último de Switch 1, y si tocabas rápido se abría ese juego en lugar del último. Si aún no se sabe cuál fue, la tarjeta espera en lugar de ofrecer otro. Lo probamos en un teléfono.",
+    "pt": "Ao abrir o app, Continuar jogando mostra desde o primeiro momento o último jogo que você jogou em qualquer console. Antes, por um instante aparecia o último de Switch 1, e um toque rápido abria esse jogo em vez do último. Se ainda não se sabe qual foi, o cartão espera em vez de oferecer outro. Testamos em um celular.",
+    "en": "When the app opens, Continue playing shows the last game you played on any console from the first moment. Before, the last Switch 1 game showed for an instant, and a quick tap opened that one instead. When the last game is not known yet, the card waits instead of offering another one. Tested on a phone."
    },
    "area": "app"
   },
   {
    "id": "2.1.9-revisar-datos-directos",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "*switch1"
    ],
@@ -5746,7 +5746,7 @@
   {
    "id": "2.1.9-restaurar-copia-de-partidas",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -5754,16 +5754,16 @@
     "todas"
    ],
    "text": {
-    "es": "La copia de tus partidas que la app hace antes de actualizarse ahora se puede restaurar desde la app: todas o las de un solo juego (las de GameCube vuelven todas juntas, y las de 3DS no están en la copia). Antes se guarda aparte lo que tienes, así que puedes volver atrás, y ninguna copia se borra. Está en Ajustes › Biblioteca › Partidas de todos los juegos › Copias de partidas antes de actualizar. No lo hemos probado en un teléfono.",
-    "pt": "A cópia dos seus salvamentos que o app faz antes de se atualizar agora pode ser restaurada pelo próprio app: todos ou os de um só jogo (os de GameCube voltam todos juntos, e os de 3DS não estão na cópia). Antes, o que você tem é guardado à parte, então dá para voltar atrás, e nenhuma cópia é apagada. Está em Configurações › Biblioteca › Salvamentos de todos os jogos › Cópias dos salvamentos antes de atualizar. Ainda não testamos em um celular.",
-    "en": "The copy of your saves that the app makes before it updates can now be restored from the app: all of them or one game's (GameCube saves come back all together, and 3DS saves are not in the copy). What you have is copied aside first, so you can go back, and no copy is deleted. It is in Settings › Library › Saves of every game › Backups before updates. Not tested on a phone yet."
+    "es": "La copia de tus partidas que la app hace antes de actualizarse ahora se puede restaurar desde la app: todas o las de un solo juego (las de GameCube vuelven todas juntas, y las de 3DS no están en la copia). Antes se guarda aparte lo que tienes, así que puedes volver atrás, y ninguna copia se borra. Está en Ajustes › Biblioteca › Partidas de todos los juegos › Copias de partidas antes de actualizar. Lo probamos en un teléfono: un solo juego, volver atrás, y todas, también al cerrar la app a la mitad.",
+    "pt": "A cópia dos seus salvamentos que o app faz antes de se atualizar agora pode ser restaurada pelo próprio app: todos ou os de um só jogo (os de GameCube voltam todos juntos, e os de 3DS não estão na cópia). Antes, o que você tem é guardado à parte, então dá para voltar atrás, e nenhuma cópia é apagada. Está em Configurações › Biblioteca › Salvamentos de todos os jogos › Cópias dos salvamentos antes de atualizar. Testamos em um celular: um só jogo, voltar atrás, e todos, também ao fechar o app no meio.",
+    "en": "The copy of your saves that the app makes before it updates can now be restored from the app: all of them or one game's (GameCube saves come back all together, and 3DS saves are not in the copy). What you have is copied aside first, so you can go back, and no copy is deleted. It is in Settings › Library › Saves of every game › Backups before updates. Tested on a phone: one game's, going back, and all of them, also when the app was closed halfway."
    },
    "area": "partidas"
   },
   {
    "id": "2.1.9-reporte-vacio",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -5771,16 +5771,16 @@
     "todas"
    ],
    "text": {
-    "es": "Al avisar de un problema, la app pide ahora el registro o unas pocas palabras tuyas, porque un reporte sin nada no nos deja ayudarte. Si falta, lo dice ahí mismo, no se borra lo que escribiste y puedes añadir el registro con un toque. Si no quieres incluirlo, escribe qué pasó y se envía igual. Aún no lo hemos probado en un teléfono.",
-    "pt": "Ao avisar de um problema, o app agora pede o registro ou algumas palavras suas, porque um relato sem nada não nos deixa ajudar. Se faltar, ele avisa ali mesmo, o que você escreveu não se apaga e dá para incluir o registro com um toque. Se não quiser incluí-lo, escreva o que aconteceu e ele é enviado do mesmo jeito. Ainda não testamos em um celular.",
-    "en": "When you report a problem, the app now asks for the log or a few words from you, because we cannot help with an empty report. If both are missing it says so right there, keeps what you wrote, and adds the log with one tap. If you do not want to include it, write what happened and it is sent all the same. Not tested on a phone yet."
+    "es": "Al avisar de un problema, la app pide ahora el registro o unas pocas palabras tuyas, porque un reporte sin nada no nos deja ayudarte. Si falta, lo dice ahí mismo, no se borra lo que escribiste y puedes añadir el registro con un toque. Si no quieres incluirlo, escribe qué pasó y se envía igual. Lo probamos en un emulador de Android, no en un teléfono.",
+    "pt": "Ao avisar de um problema, o app agora pede o registro ou algumas palavras suas, porque um relato sem nada não nos deixa ajudar. Se faltar, ele avisa ali mesmo, o que você escreveu não se apaga e dá para incluir o registro com um toque. Se não quiser incluí-lo, escreva o que aconteceu e ele é enviado do mesmo jeito. Testamos em um emulador de Android, não em um celular.",
+    "en": "When you report a problem, the app now asks for the log or a few words from you, because we cannot help with an empty report. If both are missing it says so right there, keeps what you wrote, and adds the log with one tap. If you do not want to include it, write what happened and it is sent all the same. Tested on an Android emulator, not on a phone."
    },
    "area": "app"
   },
   {
    "id": "2.1.9-reporte-donde-se-atasca",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -5797,7 +5797,7 @@
   {
    "id": "2.1.9-reporte-bateria",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -5814,7 +5814,7 @@
   {
    "id": "2.1.9-pvz-vecinos-parada",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "0100C56010FD8000"
    ],
@@ -5837,7 +5837,7 @@
   {
    "id": "2.1.9-probar-sin-perfil",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -5854,7 +5854,7 @@
   {
    "id": "2.1.9-preparar-sin-un-dlc",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "*switch1"
    ],
@@ -5873,7 +5873,7 @@
   {
    "id": "2.1.9-preguntar-que-partida",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5890,7 +5890,7 @@
   {
    "id": "2.1.9-persona-3-reload-preparacion",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "040091C0232EE000"
    ],
@@ -5913,7 +5913,7 @@
   {
    "id": "2.1.9-perfil-warriors-orochi-4-ultimate",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "010016A00AEC0000"
    ],
@@ -5934,7 +5934,7 @@
   {
    "id": "2.1.9-perfil-super-meat-boy",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "01004F8006A78000"
    ],
@@ -5955,7 +5955,7 @@
   {
    "id": "2.1.9-perfil-ooblets",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "0100BA101712A000"
    ],
@@ -5973,7 +5973,7 @@
   {
    "id": "2.1.9-perfil-eiyuden-chronicle-rising",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "010039B015CB6000"
    ],
@@ -5994,7 +5994,7 @@
   {
    "id": "2.1.9-perfil-dynasty-warriors-8-xtreme-legends-definitive-edition",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "0100E9A00CB30000"
    ],
@@ -6015,7 +6015,7 @@
   {
    "id": "2.1.9-perfil-bunny-garden-2",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "01007390285AE000"
    ],
@@ -6033,7 +6033,7 @@
   {
    "id": "2.1.9-perfil-attack-on-titan-2",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "010034500641A000"
    ],
@@ -6054,7 +6054,7 @@
   {
    "id": "2.1.9-pc-procesos-del-codigo",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -6071,7 +6071,7 @@
   {
    "id": "2.1.9-partida-smm2-para-otras-apps",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "01009B90006DC000"
    ],
@@ -6081,16 +6081,16 @@
     "todas"
    ],
    "text": {
-    "es": "En Partidas hay una opción nueva, Partida en una carpeta para otras apps. Respalda tu partida y la copia a una carpeta que otra app puede abrir para cambiar los cursos. Volver a la app la trae de vuelta con los cambios. Nunca borra ninguna copia. Detén el juego antes de cada cambio.",
-    "pt": "Em Salvamentos há uma opção nova, Salvamento em uma pasta para outros apps. Ela faz backup do seu salvamento e o copia para uma pasta que outro app pode abrir para mudar as fases. Voltar para o app traz tudo de volta com as mudanças. Nenhuma cópia é apagada. Pare o jogo antes de cada mudança.",
-    "en": "Saves has a new option, Save in a folder for other apps. It backs your save up and copies it into a folder another app can open to change the courses. Back to the app brings it back with the changes. No copy is ever deleted. Stop the game before each change."
+    "es": "En Partidas hay una opción nueva, Partida en una carpeta para otras apps. Respalda tu partida y la copia a una carpeta que otra app puede abrir para cambiar los cursos. Volver a la app la trae de vuelta con los cambios. Nunca borra ninguna copia. Detén el juego antes de cada cambio. Lo probamos en un teléfono cambiando un curso desde el juego, no con otra app.",
+    "pt": "Em Salvamentos há uma opção nova, Salvamento em uma pasta para outros apps. Ela faz backup do seu salvamento e o copia para uma pasta que outro app pode abrir para mudar as fases. Voltar para o app traz tudo de volta com as mudanças. Nenhuma cópia é apagada. Pare o jogo antes de cada mudança. Testamos em um celular mudando uma fase pelo próprio jogo, não com outro app.",
+    "en": "Saves has a new option, Save in a folder for other apps. It backs your save up and copies it into a folder another app can open to change the courses. Back to the app brings it back with the changes. No copy is ever deleted. Stop the game before each change. Tested on a phone by changing a course from the game itself, not with another app."
    },
    "area": "juego"
   },
   {
    "id": "2.1.9-pantalla-720p-en-adreno-740-y-anteriores",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "0400C3F00006E000",
     "0400380020056000"
@@ -6110,7 +6110,7 @@
   {
    "id": "2.1.9-paginas-de-16-kb",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "*switch1",
     "*switch2"
@@ -6130,7 +6130,7 @@
   {
    "id": "2.1.9-overlay-otras-consolas",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -6138,16 +6138,16 @@
     "todas"
    ],
    "text": {
-    "es": "El overlay de los juegos de Switch también sale ahora en los juegos de Game Boy, Nintendo DS, NES, Super Nintendo, Sega, PlayStation, PSP, Dreamcast y las demás consolas que se juegan en la misma pantalla, con los mismos ajustes, el mismo lugar y el mismo interruptor. El menú del juego lo muestra o lo oculta. Los cuadros por segundo son los que el juego termina de verdad, y solo salen donde se pueden saber: PlayStation, PSP y Dreamcast. En las demás se ven la temperatura, la batería y la memoria, sin un número inventado. Aún no lo hemos probado en un teléfono.",
-    "pt": "O overlay dos jogos de Switch agora também aparece nos jogos de Game Boy, Nintendo DS, NES, Super Nintendo, Sega, PlayStation, PSP, Dreamcast e dos outros consoles que são jogados na mesma tela, com os mesmos ajustes, o mesmo lugar e o mesmo interruptor. O menu do jogo mostra ou oculta. Os quadros por segundo são os que o jogo realmente termina, e só aparecem onde dá para saber: PlayStation, PSP e Dreamcast. Nos outros aparecem a temperatura, a bateria e a memória, sem um número inventado. Ainda não testamos em um celular.",
-    "en": "The Switch games' overlay now also shows over the games of Game Boy, Nintendo DS, NES, Super Nintendo, Sega, PlayStation, PSP, Dreamcast and the other consoles played on the same screen, with the same settings, the same place and the same switch. The game's menu shows or hides it. The frames a second are the ones the game really finishes, and show only where they can be known: PlayStation, PSP and Dreamcast. The others show the temperature, the battery and the memory, without a made-up number. Not tested on a phone yet."
+    "es": "El overlay de los juegos de Switch también sale ahora en los juegos de Game Boy, Nintendo DS, NES, Super Nintendo, Sega, PlayStation, PSP, Dreamcast y las demás consolas que se juegan en la misma pantalla, con los mismos ajustes, el mismo lugar y el mismo interruptor. El menú del juego lo muestra o lo oculta. Los cuadros por segundo son los que el juego termina de verdad, y solo salen donde se pueden saber: PlayStation, PSP y Dreamcast. En las demás se ven la temperatura, la batería y la memoria, sin un número inventado. En un teléfono solo lo probamos con un juego de PlayStation.",
+    "pt": "O overlay dos jogos de Switch agora também aparece nos jogos de Game Boy, Nintendo DS, NES, Super Nintendo, Sega, PlayStation, PSP, Dreamcast e dos outros consoles que são jogados na mesma tela, com os mesmos ajustes, o mesmo lugar e o mesmo interruptor. O menu do jogo mostra ou oculta. Os quadros por segundo são os que o jogo realmente termina, e só aparecem onde dá para saber: PlayStation, PSP e Dreamcast. Nos outros aparecem a temperatura, a bateria e a memória, sem um número inventado. Em um celular só testamos com um jogo de PlayStation.",
+    "en": "The Switch games' overlay now also shows over the games of Game Boy, Nintendo DS, NES, Super Nintendo, Sega, PlayStation, PSP, Dreamcast and the other consoles played on the same screen, with the same settings, the same place and the same switch. The game's menu shows or hides it. The frames a second are the ones the game really finishes, and show only where they can be known: PlayStation, PSP and Dreamcast. The others show the temperature, the battery and the memory, without a made-up number. On a phone we have only tested it with a PlayStation game."
    },
    "area": "consolas"
   },
   {
    "id": "2.1.9-outlast-memoria-sin-bufer",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "0100DE70085E8000",
     "01008D4007A1E000"
@@ -6171,7 +6171,7 @@
   {
    "id": "2.1.9-ori-menos-trabajo-repetido",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "01008DD013200000"
    ],
@@ -6190,7 +6190,7 @@
   {
    "id": "2.1.9-ocarina-copia-con-huecos",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "0400486024DEC000"
    ],
@@ -6213,7 +6213,7 @@
   {
    "id": "2.1.9-ocarina-ahorro-de-ram-apagado",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "0400486024DEC000"
    ],
@@ -6235,7 +6235,7 @@
   {
    "id": "2.1.9-nombres-sin-paginas-web",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "*switch1"
    ],
@@ -6254,7 +6254,7 @@
   {
    "id": "2.1.9-mortal-kombat-carga-de-prueba",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "0100F2200C984000",
     "01006560184E6000"
@@ -6274,7 +6274,7 @@
   {
    "id": "2.1.9-mortal-kombat-11-motivo-30-fps",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "0100F2200C984000"
    ],
@@ -6296,7 +6296,7 @@
   {
    "id": "2.1.9-mortal-kombat-1-129-escenario",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "01006560184E6000"
    ],
@@ -6318,7 +6318,7 @@
   {
    "id": "2.1.9-mk1-historia-8gb",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "01006560184E6000"
    ],
@@ -6337,7 +6337,7 @@
   {
    "id": "2.1.9-mensaje-version-juego-base",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "0100E2600DBAA000"
    ],
@@ -6359,7 +6359,7 @@
   {
    "id": "2.1.9-memoria-que-cae-de-golpe",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "*switch1"
    ],
@@ -6384,7 +6384,7 @@
   {
    "id": "2.1.9-mario-galaxy-sonidos-fuertes",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "010099C022B96000",
     "0100FD8022DAA000"
@@ -6404,7 +6404,7 @@
   {
    "id": "2.1.9-mali-envios-caros",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "010026501B4C6000",
     "01001C8016B4E000",
@@ -6440,7 +6440,7 @@
   {
    "id": "2.1.9-lego-skywalker-trucos-otra-version",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "010042D00D900000"
    ],
@@ -6462,7 +6462,7 @@
   {
    "id": "2.1.9-juego-preparado-danado",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "*switch1"
    ],
@@ -6491,7 +6491,7 @@
   {
    "id": "2.1.9-juego-de-switch-1-en-switch-2",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -6508,7 +6508,7 @@
   {
    "id": "2.1.9-football-manager-26-letras",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "0100D4A023450000"
    ],
@@ -6534,7 +6534,7 @@
   {
    "id": "2.1.9-filtros-consolas-clasicas",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "gráficos",
    "status": "en prueba",
@@ -6551,7 +6551,7 @@
   {
    "id": "2.1.9-fifa18-letras",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "0100F7B002340000"
    ],
@@ -6570,7 +6570,7 @@
   {
    "id": "2.1.9-fc27-aviso-de-actualizar-lo-preparado",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "0100C49025D3E000"
    ],
@@ -6589,7 +6589,7 @@
   {
    "id": "2.1.9-fc26-mezcla",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "01004FF021942000"
    ],
@@ -6608,7 +6608,7 @@
   {
    "id": "2.1.9-escala-juegos-sin-cambio",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "01005EA01C0FC000",
     "01007E3006DDA000",
@@ -6650,7 +6650,7 @@
   {
    "id": "2.1.9-demon-slayer-escena-negra",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "0100309016E7A000",
     "0100285016010000",
@@ -6677,7 +6677,7 @@
   {
    "id": "2.1.9-copias-sin-partidas",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -6694,7 +6694,7 @@
   {
    "id": "2.1.9-combos-switch-2",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "*switch2"
    ],
@@ -6713,7 +6713,7 @@
   {
    "id": "2.1.9-cifrado-que-no-se-lee",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "*switch1"
    ],
@@ -6732,7 +6732,7 @@
   {
    "id": "2.1.9-carpeta-en-tarjeta-sd",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -6740,9 +6740,9 @@
     "todas"
    ],
    "text": {
-    "es": "Carpetas de juegos en una tarjeta SD: si la app no llega a una carpeta, su pantalla dice ahora qué pasa: la tarjeta no está puesta, la carpeta ya no está en ella o la app no puede abrirla. Ahí mismo puedes elegir la carpeta otra vez, sin quitarla antes de la lista y sin tocar tus archivos. Si la tarjeta puesta tiene la misma carpeta, la app te la ofrece. Está en Ajustes › Biblioteca. No lo hemos probado en un teléfono, y todavía no sabemos por qué a una persona no le lee su tarjeta.",
-    "pt": "Pastas de jogos em um cartão SD: se o app não chega a uma pasta, a tela dela agora diz o que acontece: o cartão não está colocado, a pasta não está mais nele ou o app não consegue abri-la. Ali mesmo você pode escolher a pasta de novo, sem tirá-la antes da lista e sem mexer nos seus arquivos. Se o cartão colocado tem a mesma pasta, o app a oferece. Fica em Ajustes › Biblioteca. Ainda não testamos em um celular, e ainda não sabemos por que o cartão de uma pessoa não é lido.",
-    "en": "Game folders on an SD card: when the app cannot reach a folder, its screen now says what is wrong: the card is not in, the folder is no longer on it, or the app cannot open it. You can choose the folder again right there, without taking it off the list first and without touching your files. If the card that is in has the same folder, the app offers it. It is in Settings › Library. Not tested on a phone, and we do not know yet why one person's card is not read."
+    "es": "Carpetas de juegos en una tarjeta SD: si la app no llega a una carpeta, su pantalla dice ahora qué pasa: la tarjeta no está puesta, la carpeta ya no está en ella o la app no puede abrirla. Ahí mismo puedes elegir la carpeta otra vez, sin quitarla antes de la lista y sin tocar tus archivos. Si la tarjeta puesta tiene la misma carpeta, la app te la ofrece. Está en Ajustes › Biblioteca. Lo probamos en un emulador de Android con una tarjeta virtual, no en un teléfono, y todavía no sabemos por qué a una persona no le lee su tarjeta.",
+    "pt": "Pastas de jogos em um cartão SD: se o app não chega a uma pasta, a tela dela agora diz o que acontece: o cartão não está colocado, a pasta não está mais nele ou o app não consegue abri-la. Ali mesmo você pode escolher a pasta de novo, sem tirá-la antes da lista e sem mexer nos seus arquivos. Se o cartão colocado tem a mesma pasta, o app a oferece. Fica em Ajustes › Biblioteca. Testamos em um emulador de Android com um cartão virtual, não em um celular, e ainda não sabemos por que o cartão de uma pessoa não é lido.",
+    "en": "Game folders on an SD card: when the app cannot reach a folder, its screen now says what is wrong: the card is not in, the folder is no longer on it, or the app cannot open it. You can choose the folder again right there, without taking it off the list first and without touching your files. If the card that is in has the same folder, the app offers it. It is in Settings › Library. Tested on an Android emulator with a virtual card, not on a phone, and we do not know yet why one person's card is not read."
    },
    "area": "app",
    "reports": [
@@ -6754,7 +6754,7 @@
   {
    "id": "2.1.9-botones-3ds-pantalla",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -6762,16 +6762,16 @@
     "todas"
    ],
    "text": {
-    "es": "Nintendo 3DS: en un teléfono plegable abierto, una tableta o una pantalla casi cuadrada, los botones táctiles se ven enteros. Antes R y A podían quedar fuera por la derecha. Los que tú moviste se quedan donde los pusiste, salvo que estén fuera de la pantalla, y cada pantalla del plegable guarda los suyos. No lo hemos probado en un teléfono.",
-    "pt": "Nintendo 3DS: em um celular dobrável aberto, um tablet ou uma tela quase quadrada, os botões de toque aparecem inteiros. Antes R e A podiam ficar fora pela direita. Os que você moveu ficam onde você os colocou, a menos que estejam fora da tela, e cada tela do dobrável guarda os seus. Ainda não testamos em um celular.",
-    "en": "Nintendo 3DS: on an unfolded phone, a tablet or a nearly square screen, the touch buttons are whole. Before, R and A could be off the right edge. The ones you moved stay where you put them, unless they are outside the screen, and each screen of a fold keeps its own. Not tested on a phone yet."
+    "es": "Nintendo 3DS: en un teléfono plegable abierto, una tableta o una pantalla casi cuadrada, los botones táctiles se ven enteros. Antes R y A podían quedar fuera por la derecha. Los que tú moviste se quedan donde los pusiste, salvo que estén fuera de la pantalla, y cada pantalla del plegable guarda los suyos. Lo probamos en un teléfono plegable abierto, con un juego; no en una tableta ni al plegarlo.",
+    "pt": "Nintendo 3DS: em um celular dobrável aberto, um tablet ou uma tela quase quadrada, os botões de toque aparecem inteiros. Antes R e A podiam ficar fora pela direita. Os que você moveu ficam onde você os colocou, a menos que estejam fora da tela, e cada tela do dobrável guarda os seus. Testamos em um celular dobrável aberto, com um jogo; não em um tablet nem ao dobrá-lo.",
+    "en": "Nintendo 3DS: on an unfolded phone, a tablet or a nearly square screen, the touch buttons are whole. Before, R and A could be off the right edge. The ones you moved stay where you put them, unless they are outside the screen, and each screen of a fold keeps its own. Tested on an unfolded phone, with one game; not on a tablet or while folding it."
    },
    "area": "consolas"
   },
   {
    "id": "2.1.9-borderlands-guardar",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "010064800F66A000"
    ],
@@ -6793,7 +6793,7 @@
   {
    "id": "2.1.9-bateria-enciende-ahorro",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -6810,7 +6810,7 @@
   {
    "id": "2.1.9-ayudante-sin-internet",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -6827,7 +6827,7 @@
   {
    "id": "2.1.9-assassins-creed-ezio-sombreadores",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "0100670014482000",
     "0100670014482001"
@@ -6851,7 +6851,7 @@
   {
    "id": "2.1.9-archivo-que-no-coincide",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "*switch1"
    ],
@@ -6870,7 +6870,7 @@
   {
    "id": "2.1.9-archivo-danado-importar",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -6887,7 +6887,7 @@
   {
    "id": "2.1.9-app-vietnamita",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -6904,7 +6904,7 @@
   {
    "id": "2.1.9-app-rusa",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -6921,7 +6921,7 @@
   {
    "id": "2.1.9-ajuste-automatico",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -6929,16 +6929,16 @@
     "todas"
    ],
    "text": {
-    "es": "Nuevo «Ajuste automático» (apagado; en Ajustes › Gráficos): mientras juegas, la app mide el juego en tu teléfono, prueba un cambio cada vez y se queda solo con lo que ayuda con claridad: bajar la resolución, dejar la velocidad del chip gráfico al teléfono, o 30 fps donde el juego mantiene su velocidad. Eliges si lo quieres más fluido, equilibrado o más fresco y con más batería. Lo recuerda para cada juego, te dice qué hizo y por qué, y nunca cambia tus ajustes. Aún no funciona en teléfonos con chip gráfico Mali ni en juegos de Switch 2. No lo hemos medido en un teléfono.",
-    "pt": "Novo «Ajuste automático» (desligado; em Configurações › Gráficos): enquanto você joga, o app mede o jogo no seu celular, testa uma mudança por vez e fica só com o que ajuda com clareza: baixar a resolução, deixar a velocidade do chip gráfico com o celular, ou 30 fps onde o jogo mantém a velocidade. Você escolhe se quer mais fluido, equilibrado ou mais frio e com mais bateria. Ele lembra para cada jogo, diz o que fez e por quê, e nunca muda as suas configurações. Ainda não funciona em celulares com chip gráfico Mali nem em jogos de Switch 2. Ainda não medimos em um celular.",
-    "en": "New Automatic tuning (off; in Settings › Graphics): while you play, the app measures the game on your phone, tries one change at a time and keeps only what clearly helps: a lower resolution, the graphics chip's speed left to the phone, or 30 fps where the game keeps its speed. You choose smoother, balanced, or cooler with more battery. It remembers this for each game, tells you what it did and why, and never changes your settings. It does not work on phones with a Mali graphics chip or in Switch 2 games yet. Not measured on a phone."
+    "es": "Nuevo «Ajuste automático» (apagado; en Ajustes › Gráficos): mientras juegas, la app mide el juego en tu teléfono, prueba un cambio cada vez y se queda solo con lo que ayuda con claridad: bajar la resolución, dejar la velocidad del chip gráfico al teléfono, o 30 fps donde el juego mantiene su velocidad. Eliges si lo quieres más fluido, equilibrado o más fresco y con más batería. Lo recuerda para cada juego, te dice qué hizo y por qué, y nunca cambia tus ajustes. Aún no funciona en teléfonos con chip gráfico Mali ni en juegos de Switch 2. Lo probamos en un solo teléfono, con dos juegos y sin cierres: probó cambios, y al apagarlo todo volvió a como estaba. No hemos medido si ahorra batería.",
+    "pt": "Novo «Ajuste automático» (desligado; em Configurações › Gráficos): enquanto você joga, o app mede o jogo no seu celular, testa uma mudança por vez e fica só com o que ajuda com clareza: baixar a resolução, deixar a velocidade do chip gráfico com o celular, ou 30 fps onde o jogo mantém a velocidade. Você escolhe se quer mais fluido, equilibrado ou mais frio e com mais bateria. Ele lembra para cada jogo, diz o que fez e por quê, e nunca muda as suas configurações. Ainda não funciona em celulares com chip gráfico Mali nem em jogos de Switch 2. Testamos em um só celular, com dois jogos e sem fechamentos: ele testou mudanças, e ao desligar tudo voltou a como estava. Não medimos se economiza bateria.",
+    "en": "New Automatic tuning (off; in Settings › Graphics): while you play, the app measures the game on your phone, tries one change at a time and keeps only what clearly helps: a lower resolution, the graphics chip's speed left to the phone, or 30 fps where the game keeps its speed. You choose smoother, balanced, or cooler with more battery. It remembers this for each game, tells you what it did and why, and never changes your settings. It does not work on phones with a Mali graphics chip or in Switch 2 games yet. Tested on one phone only, with two games and no closes: it tried changes, and when it was turned off everything went back. We have not measured whether it saves battery."
    },
    "area": "ajustes"
   },
   {
    "id": "2.1.9-actualizacion-pequena-texto",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -6946,16 +6946,16 @@
     "todas"
    ],
    "text": {
-    "es": "La página de la actualización ya no dice que se descarga la versión completa cuando solo se descargó lo que cambió. Al terminar, dice que la nueva versión ya está descargada. Lo que se descarga es lo mismo que antes. Aún no lo hemos probado en un teléfono.",
-    "pt": "A página da atualização não diz mais que a versão completa é baixada quando só foi baixado o que mudou. Ao terminar, ela diz que a nova versão já foi baixada. O que é baixado é o mesmo de antes. Ainda não testamos em um celular.",
-    "en": "The update page no longer says that the whole version is downloaded when only what changed was. When it ends, it says that the new version is downloaded. What is downloaded is the same as before. Not tested on a phone yet."
+    "es": "La página de la actualización ya no dice que se descarga la versión completa cuando solo se descargó lo que cambió. Al terminar, dice que la nueva versión ya está descargada. Lo que se descarga es lo mismo que antes. Lo probamos en un emulador de Android, no en un teléfono.",
+    "pt": "A página da atualização não diz mais que a versão completa é baixada quando só foi baixado o que mudou. Ao terminar, ela diz que a nova versão já foi baixada. O que é baixado é o mesmo de antes. Testamos em um emulador de Android, não em um celular.",
+    "en": "The update page no longer says that the whole version is downloaded when only what changed was. When it ends, it says that the new version is downloaded. What is downloaded is the same as before. Tested on an Android emulator, not on a phone."
    },
    "area": "app"
   },
   {
    "id": "2.1.9-aca-neogeo-sonido",
    "version": "2.1.9",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "010086300486E000",
     "01008FD004DB6000",
@@ -9166,9 +9166,9 @@
     "todas"
    ],
    "text": {
-    "es": "Partes de la imagen que faltaban, brillaban de más o salían como cuadros lisos deberían verse bien: el juego las mezcla con un segundo color que la app no le daba. No hay que volver a prepararlo. No sabemos si arregla todo lo que faltaba, y aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Partes da imagem que faltavam, brilhavam demais ou saíam como quadrados lisos devem aparecer bem: o jogo as mistura com uma segunda cor que o app não dava. Não é preciso preparar de novo. Não sabemos se corrige tudo o que faltava, e ainda não testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "Parts of the picture that were missing, too bright or plain boxes should show right: the game blends them with a second colour the app did not give it. No need to prepare it again. We do not know if it fixes everything that was missing, and we have not tested it on a phone: tell us how it goes with «Report this game»."
+    "es": "El juego mezcla partes de la imagen con un segundo color que la app no le daba; ahora se lo da, y no hay que volver a prepararlo. No basta: con la 2.1.8, en un teléfono, en Plants vs. Zombies: La batalla de Neighborville siguen faltando objetos, y en otro, en EA SPORTS FC 25, brazos y piernas. Seguimos buscando la causa.",
+    "pt": "O jogo mistura partes da imagem com uma segunda cor que o app não dava; agora o app dá essa cor, e não é preciso preparar de novo. Não basta: com a 2.1.8, em um celular, em Plants vs. Zombies: Batalha por Neighborville ainda faltam objetos, e em outro, em EA SPORTS FC 25, braços e pernas. Continuamos procurando a causa.",
+    "en": "The game blends parts of the picture with a second colour the app did not give it; now the app gives it, and there is no need to prepare it again. It is not enough: with 2.1.8, on one phone, objects are still missing in Plants vs. Zombies: Battle for Neighborville, and on another, arms and legs in EA SPORTS FC 25. We keep looking for the cause."
    },
    "reports": [
     5572,

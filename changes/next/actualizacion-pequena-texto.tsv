@@ -1,9 +1,0 @@
-games	-
-area	app
-kind	arreglo
-status	en prueba
-tier	todas
-es	La página de la actualización ya no dice que se descarga la versión completa cuando solo se descargó lo que cambió. Al terminar, dice que la nueva versión ya está descargada. Lo que se descarga es lo mismo que antes. Aún no lo hemos probado en un teléfono.
-pt	A página da atualização não diz mais que a versão completa é baixada quando só foi baixado o que mudou. Ao terminar, ela diz que a nova versão já foi baixada. O que é baixado é o mesmo de antes. Ainda não testamos em um celular.
-en	The update page no longer says that the whole version is downloaded when only what changed was. When it ends, it says that the new version is downloaded. What is downloaded is the same as before. Not tested on a phone yet.
-source	test_update_states.py

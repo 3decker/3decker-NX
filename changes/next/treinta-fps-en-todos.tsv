@@ -1,9 +1,0 @@
-games	*switch1
-area	app
-kind	nuevo
-status	en prueba
-tier	todas
-es	Nuevo ajuste «30 fps en tus juegos», apagado de fábrica. Puedes elegir solo los juegos que se sabe que mantienen su velocidad, o todos. Con todos, algunos irán en cámara lenta: la primera vez la app te dice cómo apagarlo en ese juego y lo recuerda. En línea o en juego local, los juegos cuya velocidad no se conoce se quedan sin él. También se puede activar en un solo juego. Por ahora, solo para juegos de Switch 1. Falta probarlo en un teléfono.
-pt	Nova configuração «30 fps nos seus jogos», desligada de fábrica. Você pode escolher só os jogos que já se sabe que mantêm a velocidade, ou todos. Com todos, alguns ficam em câmera lenta: na primeira vez o app diz como desligar naquele jogo e lembra disso. On-line ou no jogo local, os jogos cuja velocidade não se conhece ficam sem ele. Também dá para ligar em um só jogo. Por enquanto, só para jogos de Switch 1. Falta testar em um celular.
-en	New setting "30 fps in your games", off by default. You can choose only the games known to keep their speed, or all of them. With all, some will move in slow motion: the first time, the app says how to turn it off in that game and remembers it. In online or local play, games whose speed is not known stay without it. It can also be turned on in a single game. For Switch 1 games only, for now. Still to be tested on a phone.
-source	Fps30, Fps30Plan, peanuts/speed-at-30.tsv; dm/tools/tests/test_android_fps30.py

@@ -4,6 +4,11 @@ On a Samsung Galaxy Z Fold 6 (Adreno 750, Snapdragon 8 Gen 3, Android 17), with 
 
 | Game | Console | Driver | What was tested | App |
 |---|---|---|---|---|
+| Luigi's Mansion 2 HD | Switch | Turnip | The same speed at 30 fps and at 60, with "30 fps in your games" and automatic tuning on; no closes and its save unchanged, with a test build of 2.1.9 | 2.1.9 |
+| Super Mario Odyssey | Switch | Turnip | A save was imported and it went on from there; about four minutes at 60 fps in the first area, the map and the menu twice, no closes, with a test build of 2.1.9 | 2.1.9 |
+| Mario Kart World | Switch 2 | the app's Turnip | About two minutes of a race: 34.3 fps on average with the phone slowed down by heat, as in 2.1.8 (33.3); no closes, with a test build of 2.1.9 | 2.1.9 |
+| Mario Party 10 | Wii U | the phone's own driver | A new game, the menus and several turns on a board with nothing missing; its save was there when it opened again, no closes, with a test build of 2.1.9 | 2.1.9 |
+| Super Mario Maker 2 | Switch | Turnip | Two courses made here; the save was taken to a folder for other apps, a course was changed there from the game itself, and it came back with both courses and the change, no closes. Not tried with another app that edits courses, with a test build of 2.1.9 | 2.1.9 |
 | Mario Kart World | Switch 2 | the app's Turnip | About 33 to 35 fps in a race, with the phone slowed down by heat; no closes, with a test build of 2.1.8 | 2.1.8 |
 | Super Mario Odyssey | Switch | the app's Turnip | It starts with its save, at 60 fps on the title screen and in one area, at 0.75x resolution, with a test build of 2.1.8 | 2.1.8 |
 | Mario Kart World | Switch 2 | the app's Turnip | A whole race: the same frame rate as 2.1.6, no closes, with a test build of 2.1.7 | 2.1.7 |

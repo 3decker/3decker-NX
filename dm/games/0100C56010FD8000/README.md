@@ -26,12 +26,12 @@ The default is 60 fps. Select 30 in **Frame rate** or set `DM_FPS_TARGET=30` to 
 
 In Giddy Park, Peashooter's Chili Bean Bomb cooldown advanced by nine seconds over nine real seconds at both caps. Samples taken three seconds apart showed 12, 9, 6, 3 at 30 fps and 13, 10, 7, 4 at 60 fps. This checks the countdown rate during idle play.
 
-## Missing objects (3decker-NX, one cause found, not run on a phone)
+## Missing objects (3decker-NX, open: one cause found, and its fix is not enough)
 
-Reports #5572, #5667 and #8203 (one phone model, Adreno 825), #7541 (Adreno 650) and #7802 (Adreno 740), all on 2.0.6 to 2.1.4.
+Reports #5572, #5667 and #8203 (one phone model, Adreno 825), #7541 (Adreno 650) and #7802 (Adreno 740), all on 2.0.6 to 2.1.4; then #8203 again on 2.1.8.
 
-- **Proven in the logs of #5572, #5667 and #8203:** the pixel shaders `d465604db95aae45`, `50ec18a848bb1de6` and `dbec4b3e43aa71a6` blend with a second colour that read as zero. The option **Blending fix** (`DM_VK_DUAL_MAKE`) makes it, on by default here since 2.1.5; nothing to prepare again. None of the five reports ran a version that has it.
-- **Probable:** that this is what those players see missing. Which parts of the picture the three shaders draw is not known.
+- **Proven in the logs of #5572, #5667 and #8203:** the pixel shaders `d465604db95aae45`, `50ec18a848bb1de6` and `dbec4b3e43aa71a6` blend with a second colour that read as zero. The option **Blending fix** (`DM_VK_DUAL_MAKE`) makes it, on by default here since 2.1.5; nothing to prepare again.
+- **Not enough, on one phone (#8203, 2.1.8, Turnip):** the log has `DM_VK_DUAL_MAKE=1` and the module made for 16 pixel shaders, the three above among them, no shader left without it, and the player still sees the objects missing. So something else leaves them out, not found yet. Which parts of the picture the shaders draw is not known.
 - **Not known:** whether #7541 and #7802 have it too. Their logs left out 2,033 and 1,033 lines, and the line that names the shaders is written once. #7802 says that almost nothing but some models is drawn, which looks like more than three shaders.
 - **Not the cause in #5572, #5667 and #8203:** pipelines still being made. None was made on the frame's path, queued or failed.
 - **Not the occlusion queries, in #7541 and #7802:** no report the host counted says 0 samples.
@@ -50,7 +50,7 @@ Reports #7903 (Adreno 735, 2.1.4), #8109 (Adreno 730, 2.1.5, game build `v196608
 - **Who could write `0xffffffff` there:** not one of the host's own fills (by reading: 0, 1 or a test's pattern; the game's own fills keep the game's value). Left are the game's first value, a copy or fill of the game, or a shader. Which one is not known.
 - **Common to both logs:** some 20 to 30 frames before the stop, four 16-byte buffer textures are read as images for the first time while GPU stores into them are not done (`tbuf gw`). The host reads those right, through a copy the GPU makes. Final Fantasy Resonance timed out from counts read through an older copy (`vka_tbuf.h`). None of the five missing-object logs has such a line (two of them left lines out).
 - **A gap in the host, found by reading:** that rule counts stores only. If the game brings a count into such a buffer with a buffer copy or a fill, a read through an image binding gets the frame before's bytes, or leftover memory. `DM_VK_TBUF_GW_COPY` (option **Freeze fix (test)**, off) counts those too. That this game does it is not known, so neither is whether the option helps. In the Mali edition it does nothing with the phone's own Arm driver, where `DM_VK_TBUF_GW` is off; it can be tried on Adreno and with PanVK.
-- **Missing objects:** a stale count could also leave objects out (0 instead of some). Nothing in the five logs shows it, so the cause above stays the only one found.
+- **Missing objects:** a stale count could also leave objects out (0 instead of some). Nothing in the five logs shows it, and the cause above is not enough, so this stays open.
 - **Open:** whether a shader computes a wrong count. That needs the game's shaders, `7e89a37eb2d39208` and `5dd3436f43e21a51` first.
 - **To check on a phone, one at a time:** the option above; `DM_VK_BREADCRUMB=2` in Extra environment names the step that did not end; `DM_VK_BAR_NARROW=0` with `DM_VK_DISPATCH_ORDER=1` makes every barrier a full one.
 

@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+reports	8233 6985 6936
+es	Carpetas de juegos en una tarjeta SD: si la app no llega a una carpeta, su pantalla dice ahora qué pasa: la tarjeta no está puesta, la carpeta ya no está en ella o la app no puede abrirla. Ahí mismo puedes elegir la carpeta otra vez, sin quitarla antes de la lista y sin tocar tus archivos. Si la tarjeta puesta tiene la misma carpeta, la app te la ofrece. Está en Ajustes › Biblioteca. Lo probamos en un emulador de Android con una tarjeta virtual, no en un teléfono, y todavía no sabemos por qué a una persona no le lee su tarjeta.
+pt	Pastas de jogos em um cartão SD: se o app não chega a uma pasta, a tela dela agora diz o que acontece: o cartão não está colocado, a pasta não está mais nele ou o app não consegue abri-la. Ali mesmo você pode escolher a pasta de novo, sem tirá-la antes da lista e sem mexer nos seus arquivos. Se o cartão colocado tem a mesma pasta, o app a oferece. Fica em Ajustes › Biblioteca. Testamos em um emulador de Android com um cartão virtual, não em um celular, e ainda não sabemos por que o cartão de uma pessoa não é lido.
+en	Game folders on an SD card: when the app cannot reach a folder, its screen now says what is wrong: the card is not in, the folder is no longer on it, or the app cannot open it. You can choose the folder again right there, without taking it off the list first and without touching your files. If the card that is in has the same folder, the app offers it. It is in Settings › Library. Tested on an Android emulator with a virtual card, not on a phone, and we do not know yet why one person's card is not read.
+source	android/app/src/main/java/dev/peanuts/folders/FolderPlace.java, dev/peanuts/ui/LibraryFolders.java; peanuts/tests/test_folder_list.py

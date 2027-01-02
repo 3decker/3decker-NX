@@ -1,5 +1,73 @@
 # Changelog de 3decker-NX
 
+## 2.1.9 (2027-01-02)
+
+**Resumen:** Dos ajustes nuevos, en prueba y apagados, para juegos de Switch 1: el ajuste automático, que busca qué ayuda en tu teléfono (solo Adreno), y 30 fps en tus juegos. Además, restaurar desde la app la copia de partidas de antes de actualizar, un chat de ayuda sin internet, siete juegos más para preparar, y la app en ruso y vietnamita. Abajo dice qué se probó en un teléfono.
+
+**Antes de actualizar:** instálala encima de la que tienes. Desinstalar borra partidas, juegos preparados y ajustes. Copia antes tus partidas. Desde la 2.1 no se puede volver a la 2.0 sin desinstalar.
+
+**Partidas de 3DS:** la copia que hace la app antes de actualizar no las incluye. Siguen en la carpeta que elegiste en Azahar; si quieres una copia, copia esa carpeta.
+
+**Si acabas de jugar:** si vienes de la 2.1.8, la app comprueba sola si queda un juego abierto. Si vienes de una anterior, cierra el juego y espera un minuto antes de instalar.
+
+**Actualización más pequeña:** si vienes de la 2.1.8, la app baja solo lo que cambió y te dice cuántos MB son. Si no se puede, o vienes de una versión anterior, ofrece la versión completa.
+
+### Lo que tienes que hacer
+- Nada es obligatorio: tus juegos preparados siguen sirviendo.
+- **Assassin's Creed: The Ezio Collection:** si la parte 3D se te queda en negro, prepárala otra vez. Puede que ayude; no está probado.
+- **GameCube, Wii U y 3DS:** guarda dentro del juego antes de salir con el botón de inicio del teléfono. Si vuelves con el icono de la app, el juego puede no volver y perderías lo que no guardaste. Si sale una página vacía, cierra la app del todo y ábrela otra vez.
+
+### Nuevo
+- **Ajuste automático (en prueba, apagado):** mientras juegas, la app mide el juego en tu teléfono, prueba un cambio cada vez y se queda solo con lo que ayuda. Tú eliges: más fluido, equilibrado o más fresco. No cambia tus ajustes, y al apagarlo todo vuelve a como estaba. Solo para juegos de Switch 1 en teléfonos con gráficos Adreno (Snapdragon). Está en Ajustes › Gráficos.
+- **30 fps en tus juegos (en prueba, apagado):** útil si tu teléfono no mantiene los 60. Puedes elegir solo los juegos que se sabe que mantienen su velocidad, o «Todos los juegos». Con todos, algunos irán en cámara lenta: la app te avisa y te dice cómo apagarlo en ese juego. Solo para juegos de Switch 1. Está en Ajustes › Gráficos.
+- **Restaurar tus partidas:** la copia que la app hace antes de actualizar ya se puede restaurar desde la app, entera o de un solo juego (las de GameCube vuelven todas juntas). Antes se guarda aparte lo que tienes. Está en Ajustes › Biblioteca › Partidas de todos los juegos.
+- **Chat de ayuda:** pregunta cómo hacer algo y la app te responde sin internet, con un botón que te lleva al ajuste. Lo que escribes no se envía. Está en Ajustes › Ayuda.
+- **Probar sin perfil:** puedes intentar preparar un juego de Switch 1 que todavía no está en la lista. Puede no abrir, cerrarse o verse mal. No está en las ediciones Mali y Legacy, ni vale para juegos de 32 bits.
+- **Siete juegos más para preparar:** Attack on Titan 2, BUNNY GARDEN 2, DYNASTY WARRIORS 8: Xtreme Legends Definitive Edition, Eiyuden Chronicle: Rising, Ooblets, Super Meat Boy y WARRIORS OROCHI 4 Ultimate.
+- **Ruso y vietnamita.** Los tradujimos nosotros y nadie que hable esos idiomas los ha revisado: si ves un error, dínoslo.
+- **Overlay en más consolas:** si no lo apagaste, ahora sale también en PlayStation, PSP, Dreamcast, Game Boy, Nintendo DS, NES, Super Nintendo, Sega y otras. Los fps salen solo en PlayStation, PSP y Dreamcast. Para quitarlo: menú del juego › «Ocultar el overlay sobre el juego».
+- **También:** filtros nuevos para las consolas clásicas, botones propios en los juegos de Switch 2 (varios a la vez o una macro) y un solo toque para apagar todos los mods de un juego.
+- **Super Mario Maker 2:** puedes poner tu partida en una carpeta que abren otras apps, para cambiar los cursos, y traerla de vuelta. No lo hemos probado con otra app que los cambie.
+- **Modo Batería,** en los juegos que lo ofrecen: ahora activa también el Ahorro de ese juego. Los juegos pesados pueden ir más lentos.
+
+### Arreglos
+- La página de la actualización ya no dice que se baja la versión completa cuando solo se baja lo que cambió. Lo verás desde la próxima actualización.
+- La ventana de saludo del equipo se puede cerrar sin enviar nada.
+- **Seguir jugando** muestra desde el primer momento el último juego que jugaste, de cualquier consola.
+- **3DS en plegables abiertos:** los botones táctiles se ven enteros. En tabletas también deberían.
+- **Ajustes perdidos:** debería estar corregido desde la 2.1.8. Si te vuelve a pasar, cuéntanoslo.
+
+### Cambios en prueba
+- **Si un DLC detiene la preparación,** la app dice cuál es y te deja preparar el juego sin él.
+- **Partidas:** si hay dos distintas al cambiar de carpeta, la app pregunta cuál quieres. Y una copia vacía ya no debería ocupar el sitio de una buena; en GameCube y Wii todavía no siempre vale.
+- **Guardar en Borderlands, sonido de METAL SLUG 2, letras de FIFA 18 y cierre de Outlast 2:** deberían ir mejor, sin preparar nada. La preparación de Persona 3 Reload no debería detenerse a la mitad.
+- **SnowRunner:** la opción «Cierre al cargar (en prueba)» ahora viene encendida. No sabemos si ayuda: cuéntanos si pasa de la carga.
+- **Mario Kart World y Splatoon Raiders con Adreno 740 o anterior:** empiezan en 720p para ir más fluidos, si no elegiste otra resolución en el juego. Puedes volver a 1080p.
+- **World War Z:** los tirones deberían ser más cortos, sobre todo con la edición Mali.
+
+### Reportes
+- Si avisas de un problema, la app pide el registro o unas palabras tuyas: uno vacío no nos deja ayudarte.
+- Dicen también cuánta energía gastó el teléfono y la temperatura de la batería. Lo ves en «Ver todo lo que se envía».
+- Si la imagen de un juego se para o le faltan gráficos, pueden decir también en qué parte de su código pasó y cuánto se dejó de dibujar; en Mortal Kombat 11, por qué va a 30 fps. Nada de esto se envía si quitas el registro.
+
+**Probado en un teléfono** (uno solo, con gráficos Adreno)
+- Actualizar desde la 2.1.8 con una versión de prueba: juegos, partidas y ajustes siguieron igual.
+- Restaurar las partidas de un juego, volver atrás, y cerrar la app a la mitad de restaurarlas todas: al abrirla, terminó sola.
+- Ajuste automático y 30 fps en dos juegos. En Luigi's Mansion 2 HD, jugando, el juego fue a la misma velocidad a 30 que a 60. Ahí el ajuste probó cambios, pero no llegó a decidir. De World War Z solo vimos la pantalla de inicio. No hemos medido si ahorra batería o calor.
+- El overlay en un juego de PlayStation.
+- Super Mario Maker 2: llevar la partida a la carpeta, cambiar allí un curso desde el juego y traerla de vuelta. Los dos cursos siguieron en el juego, con el cambio.
+- Super Mario Odyssey: importar una partida y jugar unos cuatro minutos, a 60 fps.
+- Mario Kart World: parte de una carrera, a unos 34 fps con el teléfono caliente, como en la 2.1.8.
+- Seguir jugando, al abrir la app.
+- Mario Party 10 de Wii U: abre, se juega y guarda.
+- Los botones táctiles de 3DS en un plegable abierto, con un juego. No probamos a plegarlo mientras se juega.
+
+**Probado en un emulador de Android:** bajar e instalar una actualización pequeña; cerrar la ventana de saludo; el reporte sin registro ni palabras; las pantallas principales en ruso y vietnamita.
+
+**Todavía no se probó en un teléfono:** nada de Mali; los siete juegos nuevos; el Chat de ayuda, «Probar sin perfil», los filtros y los botones propios de Switch 2; y todo lo demás que no está en las listas de arriba.
+
+El historial de cada juego lo explica con más detalle. Si pruebas alguno, cuéntanos cómo va con **Reportar este juego**.
+
 ## 2.1.8 (2027-01-02)
 
 **Resumen:** Si vienes de la 2.1.7, bajas solo lo que cambió. Nuevo: EA SPORTS FC 24 y LEGO Harry Potter Collection, una página Gráficos más corta y una opción para añadir los gráficos que faltan. Copias de partidas más completas y una encuesta para decirnos qué mejorar. En prueba: arreglos para Crysis, Stray, Hogwarts Legacy, FC 25, 26 y 27, y teléfonos con Mali. Abajo dice qué se probó en un teléfono.

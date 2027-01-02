@@ -507,7 +507,7 @@ Left out:
 - No source gives the name of `010016C00F474000`, `01009EB00EBAA000` and `01002E800E9D4000` (programs of The Witcher 3), `01003B701D174000` and `0100FCC01CC40000` (THE KING OF FIGHTERS XIII) and `0100787024044000` (Trails beyond the Horizon).
 - Every edition whose build IDs are of versions no profile here takes, one of them The Witcher 3 (`0100BFE00E9CA000`, one request).
 
-## 2.1.9 (2027-01-01)
+## 2.1.9 (2027-01-02)
 
 Looked at: the 161 forks and related repositories changed that day, for profiles this app lacks, and the most asked for of the requests still open.
 

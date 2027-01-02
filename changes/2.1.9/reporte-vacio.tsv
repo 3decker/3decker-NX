@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	nuevo
+status	en prueba
+tier	todas
+es	Al avisar de un problema, la app pide ahora el registro o unas pocas palabras tuyas, porque un reporte sin nada no nos deja ayudarte. Si falta, lo dice ahí mismo, no se borra lo que escribiste y puedes añadir el registro con un toque. Si no quieres incluirlo, escribe qué pasó y se envía igual. Lo probamos en un emulador de Android, no en un teléfono.
+pt	Ao avisar de um problema, o app agora pede o registro ou algumas palavras suas, porque um relato sem nada não nos deixa ajudar. Se faltar, ele avisa ali mesmo, o que você escreveu não se apaga e dá para incluir o registro com um toque. Se não quiser incluí-lo, escreva o que aconteceu e ele é enviado do mesmo jeito. Testamos em um emulador de Android, não em um celular.
+en	When you report a problem, the app now asks for the log or a few words from you, because we cannot help with an empty report. If both are missing it says so right there, keeps what you wrote, and adds the log with one tap. If you do not want to include it, write what happened and it is sent all the same. Tested on an Android emulator, not on a phone.
+source	ReportGate.java; dm/tools/tests/test_android_report_gate.py
