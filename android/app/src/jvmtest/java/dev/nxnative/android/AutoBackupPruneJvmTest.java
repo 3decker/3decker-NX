@@ -16,6 +16,8 @@ public final class AutoBackupPruneJvmTest {
         if (!new File(dir, name).mkdirs()) throw new AssertionError(name);
         SaveStore.Manifest m = new SaveStore.Manifest();
         m.source = source;
+        m.entries.put("main", "d");
+        m.entries.put("main/slot", "f " + "0".repeat(64) + " 1");   // (an empty one counts for nothing: EmptySaveJvmTest)
         SaveStore.writeManifest(m, new File(dir, name + SaveStore.MANIFEST));
     }
 

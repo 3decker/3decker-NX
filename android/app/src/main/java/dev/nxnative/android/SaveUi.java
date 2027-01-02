@@ -125,9 +125,12 @@ public final class SaveUi {
     interface Work { Object run() throws IOException; }
     interface Done { void done(Object result, String error); }
 
+    /** Whether the save, or the device save beside it, has a file: empty folders are no save */
     private static boolean hasSave(File save) {
-        for (File p : SaveStore.parts(save).values()) { String[] l = p.list(); if (l != null && l.length > 0) return true; }
-        return false;
+        try {
+            for (File p : SaveStore.parts(save).values()) if (SaveStore.holdsFiles(p)) return true;
+            return false;
+        } catch (java.io.IOException e) { return true; }   // cannot be read: not "no save"; what is done with it says so
     }
 
     /** 3DECKER-NX: for a game of a collection that plays the collection's save (no folder of its own): what a restore or a delete does to the other games, else "" */

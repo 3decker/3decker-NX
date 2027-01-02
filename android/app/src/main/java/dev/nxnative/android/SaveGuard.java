@@ -114,12 +114,12 @@ final class SaveGuard {
                         try { Thread.sleep(400); } catch (InterruptedException ie) { break; }   // the game saved again during the copy (it only reads): again
                     }
                 }
-                if (b == null) why = err != null && err.contains("changed while") ? "the game kept saving while it was copied. It is tried again at its next save." : "the save was only read, never changed.";
+                if (b == null) why = err != null && err.contains("no save folder") ? null : err != null && err.contains("changed while") ? "the game kept saving while it was copied. It is tried again at its next save." : "the save was only read, never changed.";
             }
             if (b != null) {
                 prune(to);
                 Native.note("save guard: the game saved, backed up (" + b.files + " files, " + b.bytes + " bytes)");
-            } else {
+            } else if (why != null) {   // (null: the save has no file yet, nothing to say)
                 Native.note("[RED] [peanuts] save guard: " + err);
             }
             boolean done = b != null;
@@ -155,7 +155,7 @@ final class SaveGuard {
     /** The newest KEEP guard backups stay; older guard backups go (the player's own backups never) */
     static void prune(File dir) {
         List<SaveStore.Backup> guard = new ArrayList<>();
-        for (SaveStore.Backup b : SaveStore.list(dir)) if (b.name.endsWith(SUFFIX)) guard.add(b);   // newest first
+        for (SaveStore.Backup b : SaveStore.list(dir)) if (b.files > 0 && b.name.endsWith(SUFFIX)) guard.add(b);   // newest first; an empty one of an earlier version is neither counted nor deleted
         for (int i = KEEP; i < guard.size(); i++) {
             File d = guard.get(i).dir;
             SaveStore.deleteTree(d);

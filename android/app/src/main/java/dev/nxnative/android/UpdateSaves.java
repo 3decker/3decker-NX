@@ -32,6 +32,7 @@ final class UpdateSaves {
     static final long SMALL = 64L << 20;   // a copy up to this goes in however little room the update finds after it
     static final long ALL = 4L << 30;   // the most the kept copies take together; the newest stays whatever its size
     static final String PREFIX = "saves-", ZIP = ".zip";
+    private static final String LOCK = ".lock";
 
     private static final Pattern STATES = Pattern.compile("[^/]+/(states|resume|StateSaves)/");
 
@@ -106,7 +107,7 @@ final class UpdateSaves {
 
     /** The backups past the newest keep: the ones to delete */
     static List<File> extra(File dir, int keep) {
-        List<File> l = list(dir);
+        List<File> l = real(dir);
         return l.size() <= keep ? new ArrayList<>() : new ArrayList<>(l.subList(keep, l.size()));
     }
 
@@ -115,7 +116,7 @@ final class UpdateSaves {
      * the last of them gives its place to the newest from before that version
      */
     static List<File> extra(File dir, int keep, long all) {
-        List<File> l = list(dir);
+        List<File> l = real(dir);
         int n = 0;
         long sum = 0;
         while (n < l.size() && n < keep && (sum + l.get(n).length() <= all || n == 0)) sum += l.get(n++).length();
@@ -131,6 +132,8 @@ final class UpdateSaves {
 
     /**
      * For what is left out of a copy, the newest earlier copy that has it: it stays besides the kept ones, whatever its size, until a copy has those saves again, for it may be the only one.
+     * The same for a console with no save in newest at all: they may have been lost. So at most one copy more for each console or folder that newest lacks, and mostly one for all of them.
+     * Known limit: Dolphin writes files of its own among GameCube's and Wii's saves once it has been opened (Wii/shared2/sys/SYSCONF, GC/SRAM.raw), so "dolphin" then never counts as having none.
      * newest: the copy just made; away: how the names in the .zip begin of each picked save folder that is out of reach
      */
     static List<File> only(File dir, File newest, List<Left> left, List<String> away) {
@@ -138,15 +141,40 @@ final class UpdateSaves {
         for (Left l : left) saves.add(n -> n.startsWith(l.console + "/") && STATES.matcher(n).lookingAt() == l.states);
         for (String a : away) saves.add(n -> n.startsWith(a));
         List<File> out = new ArrayList<>();
-        for (Predicate<String> s : saves) for (File f : list(dir)) if (!f.equals(newest) && has(f, s)) { if (!out.contains(f)) out.add(f); break; }
+        java.util.Map<File, List<String>> in = new java.util.LinkedHashMap<>();   // newest first
+        for (File f : list(dir)) if (!f.equals(newest)) { List<String> l = files(f); if (l != null) in.put(f, l); }
+        List<String> now = files(newest);
+        java.util.Set<String> has = consoles(now == null ? new ArrayList<>() : now), lost = new java.util.TreeSet<>();
+        for (List<String> l : in.values()) lost.addAll(consoles(l));
+        lost.removeAll(has);
+        for (String c : lost) saves.add(n -> of(n, c));
+        for (Predicate<String> s : saves) for (File f : in.keySet()) if (in.get(f).stream().anyMatch(s)) { if (!out.contains(f)) out.add(f); break; }
         return out;
     }
 
-    /** Whether the copy has a file of these saves; one that cannot be read has none */
-    private static boolean has(File zip, Predicate<String> saves) {
+    /** Whether a file in a .zip is of this console's saves, its save states apart: those can be made again */
+    private static boolean of(String name, String console) { return name.startsWith(console + "/") && !STATES.matcher(name).lookingAt(); }
+    /** The consoles with a save among these files */
+    private static java.util.Set<String> consoles(List<String> names) {
+        java.util.Set<String> s = new java.util.TreeSet<>();
+        for (String n : names) { int i = n.indexOf('/'); if (i > 0 && of(n, n.substring(0, i))) s.add(n.substring(0, i)); }
+        return s;
+    }
+
+    /** The names of a copy's files, without the locks earlier versions put in it; null when it cannot be read */
+    private static List<String> files(File zip) {
         try (ZipFile z = new ZipFile(zip)) {
-            return z.stream().anyMatch(e -> !e.isDirectory() && saves.test(e.getName()));
-        } catch (IOException | RuntimeException e) { return false; }
+            List<String> l = new ArrayList<>();
+            z.stream().filter(e -> !e.isDirectory() && !(e.getName().endsWith(LOCK) && e.getSize() == 0)).forEach(e -> l.add(e.getName()));
+            return l;
+        } catch (IOException | RuntimeException e) { return null; }
+    }
+
+    /** The backups in dir that may have a save in them, newest first: a .zip of an earlier version with nothing but locks is not counted, so it takes no other's place, and is not deleted */
+    private static List<File> real(File dir) {
+        List<File> l = list(dir);
+        l.removeIf(f -> { List<String> in = files(f); return in != null && in.isEmpty(); });
+        return l;
     }
 
     static String version(File f) { String n = f.getName(); return n.substring(PREFIX.length(), n.length() - ZIP.length() - 16); }
@@ -223,8 +251,11 @@ final class UpdateSaves {
         }
     }
 
+    /** A save's lock (SaveStore.lockFile), which every game start leaves beside it: an empty file, no save. Counted as one, a .zip with nothing else pushed out the last copies with saves */
+    private static boolean lock(File f) { return f.getName().endsWith(LOCK) && f.length() == 0 && f.isFile(); }
+
     private static boolean skip(Source s, File f, String at) {
-        return Files.isSymbolicLink(f.toPath()) || at.isEmpty() && working(f) || f.isDirectory() && s.left(at + f.getName());
+        return Files.isSymbolicLink(f.toPath()) || at.isEmpty() && (working(f) || lock(f)) || f.isDirectory() && s.left(at + f.getName());
     }
 
     /**

@@ -336,11 +336,12 @@ public final class SaveStore {
     }
 
     /** 3DECKER-NX: the backups whose name ends with suffix, past the newest keep of each user's save (a game's users share the backups folder): what AutoBackup deletes. The
-     *  copies the Switch 2 side made there, of a game tried without a profile (GameRequestUi.canTry), are another save: not counted and never deleted here (that side keeps its own number) */
+     *  copies the Switch 2 side made there, of a game tried without a profile (GameRequestUi.canTry), are another save: not counted and never deleted here (that side keeps its own number).
+     *  Nor the empty ones earlier versions made (0 files): one never takes the place of a copy with a save in it */
     static List<Backup> beyond(File backups, String suffix, int keep) {
         List<Backup> out = new ArrayList<>();
         Map<String, Integer> kept = new TreeMap<>();
-        for (Backup b : list(backups)) if (b.name.endsWith(suffix) && !b.source.replace('\\', '/').contains("/s2/saves/") && kept.merge(b.user, 1, Integer::sum) > keep) out.add(b);
+        for (Backup b : list(backups)) if (b.files > 0 && b.name.endsWith(suffix) && !b.source.replace('\\', '/').contains("/s2/saves/") && kept.merge(b.user, 1, Integer::sum) > keep) out.add(b);
         return out;
     }
 
@@ -426,6 +427,13 @@ public final class SaveStore {
         if (!save.isDirectory() && !parts.containsKey(DEVICE)) throw new IOException("there is no save folder at " + save);
         if (!save.isDirectory()) parts.remove(MAIN);
         for (String p : also) parts.putIfAbsent(p, p.equals(MAIN) ? save : device(save));
+        if (also.isEmpty()) {   // 3DECKER-NX: empty folders are no save: no copy with nothing in it, which would also count among the newest kept ones
+            boolean any = false;
+            for (File p : parts.values()) any |= holdsFiles(p);   // one that cannot be read is no empty one: it stops here
+            if (!any && running && pending(save)) throw new IOException("the save changed while it was copied (the game started saving it)");
+            if (!any && suffix != null) return null;
+            if (!any) throw new IOException("there is no save folder with a file in it at " + save);
+        }
         if (!backups.isDirectory() && !backups.mkdirs()) throw new IOException("cannot create " + backups);
         for (File p : parts.values()) if (inside(backups, p) || inside(p, backups)) throw new IOException("the backups folder " + backups + " and the save folder " + p + " overlap");
         cleanStale(backups, System.currentTimeMillis());
@@ -498,7 +506,7 @@ public final class SaveStore {
     /** The newest automatic backup of the save want was read from, when it holds the same and its files are there with their sizes; else null */
     private static Backup holding(File backups, String suffix, Manifest want) {
         for (Backup b : list(backups)) {
-            if (!b.name.matches(".*" + suffix + "(-\\d+)?") || !b.source.equals(want.source)) continue;
+            if (!b.name.matches(".*" + suffix + "(-\\d+)?") || !b.source.equals(want.source) || b.files == 0) continue;
             try {
                 Manifest m = readManifest(new File(backups, b.name + MANIFEST));
                 if (want.diff(m) != null) return null;
@@ -644,7 +652,7 @@ public final class SaveStore {
                         + "restored. A backup made by this app holds both");
             Restored r = new Restored();
             boolean any = false;
-            for (File p : parts(save).values()) if (!names(p).isEmpty()) any = true;   // one that cannot be listed stops here: no restore without its backup
+            for (File p : parts(save).values()) if (holdsFiles(p)) any = true;   // empty folders alone are no save; one that cannot be listed stops here: no restore without its backup
             if (any) r.before = backupLocked(save, backups, stamp + BEFORE_RESTORE, src.parts.keySet());
             Map<File, File> pairs = new LinkedHashMap<>();   // target → its copy
             try {
@@ -1051,7 +1059,7 @@ public final class SaveStore {
     /** Whether the newest backup made from this save (its manifest's source) holds what the save holds now */
     private static boolean sameAsNewest(File save, File backups) throws IOException {
         for (Backup b : list(backups)) {
-            if (!b.source.equals(save.getAbsolutePath())) continue;
+            if (!b.source.equals(save.getAbsolutePath()) || b.files == 0) continue;
             Manifest m = readManifest(new File(backups, b.name + MANIFEST));
             return m.layout >= 2 && scanParts(parts(save)).diff(m) == null;
         }
