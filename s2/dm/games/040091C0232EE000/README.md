@@ -53,3 +53,11 @@ On the Mac, the host opens a 128 GiB alias region; Unreal reserves 62 GiB at ali
 ## A mesh taken for a shader (3decker-NX)
 
 Report #3237 (1.9.5): Prepare stops with `archive decoder service exited ... on a 8507 → 2374912 byte stream (... SK_F302_102_Rail00.uasset, shader row at 0x4a1e68, starts 8c 0a 00 00 3a 21 00 00 39 21 ...)`. Those are a skeletal mesh's indices (0x0a8c, 0x213a, 0x2139, 0x0a8b) that begin with the two bytes Unreal's own streams begin with. A stream of 2.3 MB has a new block header after each 256 KiB of output; there is none here, and a row of an unproven table without it is no longer sent to the decoder (`oodle_no_unreal`). For one that still ends it, the ooz decoder has the last word (`second_decoder`). Not run with this game.
+
+## Prepare stopped at 32 compute shaders (3decker-NX)
+
+Reports #5677 (2.0.6) and #6900 (2.1.1), and probably #7208 (no log): `32 of 32285 shaders did not build`, the first 0748c4115030a6e8. Each has a SUST, a store to an image, whose handle is in a uniform register (0xf9b). The translator took only the form The Witcher 3 has: a 2D image, four channels, the plain memory order. It now takes every dimension, the channels from the first on (1 to 4), and every memory order and eviction priority, as it always did for the same store with its handle in a buffer.
+
+- **Shown:** the module of each of those forms is word for word the bound form's, and a store of each dimension reaches its texel (`test_dmsh_ampere_untried.py`). A handle that leads to no word of a buffer gives an array of 32 empty images: nothing is written.
+- **Not shown:** the reports carry only the instruction's name, not its bits, and no copy of the game is here. So it is likely, not certain, that these 32 shaders have one of those forms; and Prepare may stop at a later step. Nobody has confirmed that the game runs.
+- No other library changes: nobody who has one prepares again. Whoever's Prepare stopped just starts it again. Only shaders that built are kept between tries (#5677's second try: `32253 already in`, 32 left), so the 32 are translated afresh. A library made with Try anyway keeps playing without them until the game is prepared again.

@@ -5688,6 +5688,29 @@
    "area": "app"
   },
   {
+   "id": "2.1.8-persona-3-reload-preparacion",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "040091C0232EE000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La preparación ya no debería detenerse en 32 gráficos que no se podían traducir. Si la tuya se detuvo, vuelve a prepararlo. No tenemos este juego y aún no lo ha probado nadie: cuéntanos hasta dónde llega.",
+    "pt": "A preparação não deve mais parar em 32 gráficos que não podiam ser traduzidos. Se a sua parou, prepare-o de novo. Não temos este jogo e ninguém o testou ainda: conte até onde ele chega.",
+    "en": "Preparing should no longer stop at 32 graphics programs that could not be translated. If yours stopped, prepare it again. We do not have this game and nobody has tried it yet: tell us how far it gets."
+   },
+   "reports": [
+    5677,
+    6900,
+    7208
+   ]
+  },
+  {
    "id": "2.1.8-perfil-lego-harry-potter-collection",
    "version": "2.1.8",
    "date": "-",

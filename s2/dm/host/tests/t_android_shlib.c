@@ -384,6 +384,11 @@ static void test_walk(void) {
     CHECK(vka_walk(&s, 5, &ec, &sp, DMSH_VK_SSBO_ALIGN, 64, rd, NULL, r, 32, NULL, why, sizeof why) == VKA_WALK_REFUSE, "shared memory spill without slice bytes refused");
     dmsh_vk_bind unk = {.kind = DMSH_VK_KIND_UNKNOWN, .binding = 256};
     CHECK(vka_walk(&s, 1, &e1, &unk, 0, 64, rd, NULL, r, 32, NULL, why, sizeof why) == VKA_WALK_REFUSE, "unknown kind refused");
+    // Storage images whose handle the translator traced to no slot (32 of them, test_dmsh_ampere_untried.py test_uniform_handle_not_known): every one is empty, whatever the game has bound
+    dmsh_vk_bind lost = {.kind = DMSH_VK_KIND_IMG, .desc = 3, .binding = 6, .count = 32, .flags = DMSH_VK_BF_RW | DMSH_VK_BF_NOSLOT, .reg = -1};
+    n = vka_walk(&s, 5, &ec, &lost, DMSH_VK_SSBO_ALIGN, 64, rd, NULL, r, 32, NULL, why, sizeof why);
+    CHECK(n == 32, "images without a slot: %d (%s)", n, why);
+    for (int k = 0; k < n; k++) CHECK(r[k].what == VKA_R_NULL && !r[k].tid && r[k].elem == k, "image %d without a slot is bound to texture %d", k, r[k].tid);
 
     // Driver segments
     static uint8_t d[DMSH_DRV_SIZE];
