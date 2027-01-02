@@ -612,6 +612,8 @@ public final class MainActivity extends Activity {
                     .value("What the team wrote to you about your comments").chevron(this).view);
             help.addView(new Ui.Setting(this, "⭐", "Give us your opinion", v -> OpinionForm.open(this))   // 3DECKER-NX: OpinionForm, which also asks once a week at most
                     .value("Stars and a comment on how the app is going for you").chevron(this).view);
+            help.addView(new Ui.Setting(this, "🗳️", "Survey about the app", v -> OpinionForm.survey(this))   // 3DECKER-NX: OpinionForm, which also offers it by itself, twice at most
+                    .value("What you like most, and what we should improve").chevron(this).view);
             help.addView(new Ui.Setting(this, "💡", "Suggest an improvement", v -> SuggestIdea.open(this))
                     .value("A new option, a change or a fix: sent to the developer").chevron(this).view);
             help.addView(new Ui.Setting(this, "💬", "Help chat", v -> openLink(SuggestIdea.helpUrl(this)))

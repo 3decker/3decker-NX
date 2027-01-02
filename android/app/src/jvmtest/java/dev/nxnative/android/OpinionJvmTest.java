@@ -9,6 +9,26 @@ public final class OpinionJvmTest {
         System.out.println("why " + name + "\t" + Opinion.notDue(off, name.contains("kept"), at, installed, updated, now));
     }
 
+    private static java.util.Set<String> set(String... s) { java.util.Set<String> x = new java.util.HashSet<>(); for (String k : s) Opinion.pick(x, k, true); return x; }
+
+    private static void survey() {
+        System.out.println("survey turn\t" + Opinion.survey(false, 0) + Opinion.survey(false, 1) + Opinion.survey(false, 2) + Opinion.survey(true, 0));
+        System.out.println("survey line\t" + Opinion.surveyText(set("chat", "interface"), set("mods"), "", "", null));
+        System.out.println("survey none\t" + Opinion.surveyText(set(), set("mods", "none"), "fr", "", "") + "#" + Opinion.surveyText(set(), set("none", "saves"), "fr", "", ""));
+        System.out.println("survey picks\t" + set("mods", "chat", "saves", "help").size() + Opinion.full(set("mods", "chat", "saves")) + Opinion.full(set("mods")));
+        System.out.println("survey ready\t" + Opinion.surveyReady(0, set("mods"), set()) + Opinion.surveyReady(5, set(), set()) + Opinion.surveyReady(5, set(), set("none")) + Opinion.surveyReady(1, set("mods"), set()));
+        String id = "0123456789abcdef0123456789abcdef";
+        String[] words = {"Es *r\u00e1pida* | y /storage/emulated/0/a.nsp me@x.com\nbien", "x".repeat(900)};
+        System.out.println("survey words\t" + Opinion.sendBody(4, "", "", Opinion.surveyText(set("mods"), set("chat"), "es", words[0], "M\u00e1s [colores]"), id, "3decker-NX 2.1.8 standard", "P X", "Adreno 750", "16", "es"));
+        // the longest: the longest keys, both texts full, and words the scrubber makes longer
+        for (String w : new String[] {words[1], "a@b.co ".repeat(200), "| ".repeat(400), "\ud55c\uae00 ".repeat(300)}) {
+            String t = Opinion.surveyText(set("translation", "interface", "textures"), set("translation", "interface", "textures"), "ko", w, w);
+            System.out.println("survey long\t" + t.length());
+            if (t.length() > Opinion.TEXT_MAX || !t.contains(" | change: ")) throw new AssertionError(t.length() + " " + t);
+            System.out.println("survey longest " + (int) w.charAt(0) + "\t" + Opinion.sendBody(4, "", "", t, id, "3decker-NX 2.1.8 standard", "P X", "Adreno 750", "16", "en"));
+        }
+    }
+
     public static void main(String[] args) {
         due("new installation", false, 0, T, T, T + D);
         due("new installation, a week later", false, 0, T, T, T + 7 * D);
@@ -37,6 +57,7 @@ public final class OpinionJvmTest {
         System.out.println("low body\t" + Opinion.sendBody(3, "no", "other", "x", "ab", "", "", "", "", "en"));
         System.out.println("ready\t" + Opinion.ready(0, "", "") + Opinion.ready(4, "", "") + Opinion.ready(3, "", "a lot of words") + Opinion.ready(1, "slow", "") + Opinion.ready(2, "other", " a ") + Opinion.ready(2, "other", "it stops"));
         System.out.println("recommend\t" + Opinion.sendBody(5, "maybe", "", "", "", "", "", "", "", "en").startsWith("{\"kind\":\"opinion\",\"stars\":5,\"recommend\":\"maybe\","));
+        survey();
         System.out.println("tap\t" + ShareLink.tap(ShareLink.COPY));
         System.out.println("link\t" + ShareLink.link(ShareLink.QR));
         System.out.println("offer\t" + ShareLink.offer(0, T) + ShareLink.offer(T, T + 29 * D) + ShareLink.offer(T, T + 30 * D) + ShareLink.offer(T + 90 * D, T));

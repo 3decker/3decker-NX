@@ -62,6 +62,42 @@ final class Opinion {
                 + ",\"gpu\":" + Feedback.quote(gpu) + ",\"android\":" + Feedback.quote(android) + ",\"lang\":" + Feedback.quote(lang) + "}";
     }
 
+    // ---- The survey (asked by the owner, 2027-01-01): what players like most and least of the app, not whether a game runs. It goes as an opinion (the same route and limits),
+    // its choices as one line of fixed words at the start of the comment, which tools/release/survey.py counts ----
+
+    /** What can be picked, as it goes and in the app's words; NONE is only for the second list */
+    static final String[] PARTS = {"interface", "games", "settings", "mods", "textures", "controls", "consoles", "screens", "saves", "updates", "chat", "support", "help", "translation", "other"},
+            PARTS_WORDS = {"Look and menus", "Adding and preparing games", "Game settings", "Mods and cheats", "Textures and covers", "Touch controls and controllers", "Other consoles",
+                    "Second screen and companions", "Saves and backups", "Updates", "Help chat", "Support and answers to reports", "Help and tutorial", "Translation to my language", "Something else"};
+    static final String NONE = "none", NONE_WORDS = "Nothing, I like it all";
+    static final int PICKS = 3, SAYS_MAX = 400, OFFERS = 2;
+
+    /** Whether the survey takes the place of the week's opinion window (notDue says when): never once sent, and by itself at most OFFERS times */
+    static boolean survey(boolean sent, int offered) { return !sent && offered < OFFERS; }
+
+    /** picked with key on or off: no more than PICKS, and NONE goes with no other */
+    static void pick(java.util.Set<String> picked, String key, boolean on) {
+        if (!on) { picked.remove(key); return; }
+        if (key.equals(NONE)) picked.clear(); else picked.remove(NONE);
+        if (picked.size() < PICKS) picked.add(key);
+    }
+    static boolean full(java.util.Set<String> picked) { return picked.size() >= PICKS; }
+    static boolean surveyReady(int stars, java.util.Set<String> likes, java.util.Set<String> dislikes) { return stars >= 1 && !(likes.isEmpty() && dislikes.isEmpty()); }
+
+    /** The comment: "[survey 1] likes: interface, chat | dislikes: mods | lang: fr | why: ... | change: ...", "-" where nothing was picked. lang: the app's own, as the route knows only es, en and pt */
+    static String surveyText(java.util.Set<String> likes, java.util.Set<String> dislikes, String lang, String why, String change) {
+        return "[survey 1] likes: " + keys(likes) + " | dislikes: " + keys(dislikes) + " | lang: " + (lang.isEmpty() ? "en" : lang) + says("why", why) + says("change", change);
+    }
+    private static String keys(java.util.Set<String> picked) {
+        StringBuilder b = new StringBuilder();
+        for (String k : PARTS) if (picked.contains(k)) b.append(b.length() > 0 ? ", " : "").append(k);
+        return b.length() > 0 ? b.toString() : picked.contains(NONE) ? NONE : "-";
+    }
+    private static String says(String key, String words) {
+        String s = Feedback.scrubWords(words == null ? "" : words.trim(), SAYS_MAX).replace('|', '/');
+        return s.isEmpty() ? "" : " | " + key + ": " + s;
+    }
+
     static final int THANKS_MAX = 500;
     /** What the team's thank-you window sends (Wishes), all of it. The version is its three numbers, "-test" after them from the test app, which is not counted */
     static String thanksBody(String id, String version, boolean test, String text) {

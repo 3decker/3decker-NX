@@ -1,0 +1,9 @@
+games	-
+area	ajustes
+kind	nuevo
+status	en prueba
+tier	todas
+es	Nueva encuesta corta: qué te gusta más de la app y qué deberíamos mejorar (menús, mods, chat, soporte y más; no si un juego corre). Sale sola una vez, en lugar de la ventana de opinión de esa semana, y una vez más si tocas «Ahora no». Contestar es opcional y también está en Ajustes, Ayuda.
+pt	Nova pesquisa curta: do que você mais gosta no app e o que devemos melhorar (menus, mods, chat, suporte e mais; não se um jogo roda). Aparece sozinha uma vez, no lugar da janela de opinião daquela semana, e mais uma vez se você tocar em "Agora não". Responder é opcional, e ela também está em Configurações, Ajuda.
+en	A new short survey: what you like most about the app and what we should improve (menus, mods, chat, support and more; not whether a game runs). It shows by itself once, in place of that week's opinion window, and once more if you tap Not now. Answering is optional, and it is also in Settings, Help.
+source	Opinion.surveyText, OpinionForm.showSurvey; the Worker's /opinion, tools/release/survey.py
