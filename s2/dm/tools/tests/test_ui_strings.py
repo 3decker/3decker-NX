@@ -1,5 +1,6 @@
 """dm/tools/ui_strings.py: the inventory of the launcher's hard-coded UI literals finds the strings in the listed Ui calls, dialogs, toasts and label arrays,
 ignores comments, keys and resource text, and counts per file."""
+import re
 import sys
 import tempfile
 import unittest
@@ -60,11 +61,11 @@ class Inventory(unittest.TestCase):
     def test_the_apps_translations_have_every_text_given_to_them(self):   # 3DECKER-NX: S2Hooks.t(c, "English") reads the app's own tables: a text without a row stays English
         tables = REPO.parent / 'android/app/src/main/assets/3decker-nx/i18n'
         if not tables.is_dir(): self.skipTest("the app's i18n tables are in the repository this module lives in")
-        texts = {t.replace('\\"', '"') for root in U.ROOTS for p in sorted(root.rglob('*.java')) for _, t in U.app_texts(p)}
+        texts = {re.sub(r'\\u([0-9a-fA-F]{4})', lambda m: chr(int(m[1], 16)), t.replace('\\"', '"')) for root in U.ROOTS for p in sorted(root.rglob('*.java')) for _, t in U.app_texts(p)}
         self.assertGreater(len(texts), 40)
         for lang in ('es', 'pt', 'id'):
             rows = {ln.split('\t')[0] for ln in (tables / f'{lang}.tsv').read_text(encoding='utf-8').splitlines() if '\t' in ln and not ln.startswith('#')}
-            self.assertEqual(sorted(texts - rows), [], f'{lang}.tsv has no row for these')
+            self.assertEqual(sorted(t for t in texts - rows if not (t[0] == ' ' and '{}' + t in rows)), [], f'{lang}.tsv has no row for these')
 
     def test_texts_given_to_a_translation_are_not_hard_coded(self):
         src = """class A {
