@@ -23,6 +23,7 @@ final class NewLines {
         "%s shader %016llx: its 32 lanes do not work together on this device's %u (%s): its output is likely wrong",
         "%s shader %016llx: two of its workgroups in one (DM_VK_MEMU_PAIR; %d so far)",
         "%s shader %016llx: writes its vertices without a copy in workgroup memory (DM_VK_MEMU_VSTORE; %d so far)",
+        "%s: %p is no buffer (memory pool %p): answered 0 (said once)",
         "%s: Unreal's allocator (vtable main+%#llx, layout %s, the profile's ue_malloc row) will run on a host malloc zone, from the gate on GMalloc's store",
         "%s: a render pass is split for the first time after %d uses, what it does not store is lost this once",
         "%s: code and writable data at %#llx share a %llu KiB page, which stays writable",

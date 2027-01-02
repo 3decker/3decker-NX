@@ -903,6 +903,7 @@ A virtual pool's sampled IMAGE texture read from the pages the CPU filled (vka_t
 A texture's pool slots written as its image is made (vka_poolread.h, vka_tex.c pfb_slots_now of both engines, dm/host/tests/t_android_poolread.c, DM_VK_POOL_FB_NOW) from ayahak2's patches in igawa6/peanuts-native #3845, GPL-3.0-or-later
 DOOM Eternal's image compression off on the Adreno 840 with Turnip (DM_VK_TU_NOUBWC) after ayahak2's finding in igawa6/peanuts-native #3845
 Unreal Engine 3's FMallocAnsi on the host heap and the sdk word of both Outlasts (dm/host/hle_uemalloc.c UE3_ANSI, dm/host/sdk_word.h, the ue_malloc rows of dm/games/01008D4007A1E000 and 0100DE70085E8000) from Polar (https://github.com/hidayat077/Polar, commits 897dcb09f, 53ea1b919 and 5161e8ae3) by hidayat077, under the MIT notice preserved above
+The buffer getters that refuse a pointer that is no buffer (dm/gfx/nvn/hle_nvn.c buf_wild, dm/host/tests/t_nvn_bufpool.c) after Polar 45424bbf2 (hidayat077), MIT, as above
 The PC shader translator (dm/gfx/tools/dmsh_xlate_bin and s2/dm/gfx/tools/dmsh_xlate_bin) carries these libraries beside its own, as their NuGet packages have them; the phone's translator has none of them:
 Humanizer 3.0.10, Copyright (c) .NET Foundation and Contributors, MIT; Gommon 2.8.1.2 by GreemDev, MIT; Microsoft.IO.RecyclableMemoryStream 3.0.1 and System.CodeDom 4.4.0, (c) Microsoft Corporation, MIT
 (the MIT permission notice above); MsgPack.Cli 1.0.1, Copyright 2010-2016 FUJIWARA, Yusuke, Apache-2.0 (s2/dm/third_party/nlohmann/LICENSE.Apache-2.0)

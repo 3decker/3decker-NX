@@ -1023,3 +1023,11 @@ Games read this count as a position in their own command memory and size their h
 - **Cause:** Unity's pool allocator answers -1 when a request does not fit, and Hollow Knight initializes its third swap chain texture at that offset. The host took the byte before the pool as its storage and the first upload read it.
 - **Fix:** `nvn_tex_mem` (`nvn_obj.h`, both engines) gives such a texture no storage, as in a pool that has none: no upload, no write tracking. A virtual pool's offsets past its size are left alone. Test `t_nvn_texmem`.
 - **Found on:** Hollow Knight, by nxnative pull request 4566; not tried on a phone here.
+
+### A buffer getter called with a pointer that is no buffer
+
+<!-- 3DECKER-NX: an entry of this app. -->
+- **Symptom:** the host crashes in `h_nvnBufferGetAddress`, called from the game's command memory callback (`cmd_cb_call` ← `cmd_alloc_keep`); the fault address is `0x18` (`[buf+8]` with a buffer at `0x10`) or a wild one.
+- **Cause:** Outlast 2's callback (`main+0xf3a468`, the call before `main+0xf3a574`) asks for the address of the buffer inside a command memory chunk that has none: `NULL+0x10`, or what the chunk's block held before. Why the chunk has no buffer is not known.
+- **Fix:** `buf_wild` (`hle_nvn.c`): a pointer into the first page is refused in every game; for the two Outlast games the object must also be readable and its memory pool live. The getters answer 0 and one line `is no buffer` is written. Test `t_nvn_bufpool`.
+- **Found on:** [Outlast 2](../../dm/games/0100DE70085E8000/README.md), reports 8252 and 8274; after Polar 45424bbf2. Not tried on a phone here.

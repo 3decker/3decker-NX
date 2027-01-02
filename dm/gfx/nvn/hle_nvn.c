@@ -3520,9 +3520,24 @@ NVN(nvnBufferInitialize, NVNboolean, NVNbuffer *buf, const NVNbufferBuilder *b) 
 }
 NVN(nvnBufferFinalize, void, NVNbuffer *buf) { bufreg_del(buf); ((buf_t *)buf)->magic = 0; }   // PEANUTS: bufreg_del (nvn_buf_span)
 NVN(nvnBufferSetDebugLabel, void, NVNbuffer *buf, const char *s) { (void)buf; (void)s; }
+// 3DECKER-NX: a pointer that is no buffer object. Both Outlast games (UE3, SDK 4.4.1) ask for the address of the buffer inside a command memory chunk that has none: NULL+0x10 (report #8252), or
+// what the chunk's recycled block held before (#8274), and the host read the memory pool through it. A pointer into the first page is refused in every game. A wild one costs a system call
+// and the pool table's lock to tell, so it is asked only for these two: the object must be readable and its memory pool live. No address, no mapping, no size, one line. Why the chunk has no
+// buffer is not known. After Polar 45424bbf2 (hidayat077, MIT), which ran Outlast 2 to its frame loop with it
+static int buf_wild_game(uint64_t program) { return program == UINT64_C(0x0100DE70085E8000) || program == UINT64_C(0x01008D4007A1E000); }
+static int buf_wild(const NVNbuffer *buf, const char *fn) {
+    const pool_t *pool = NULL; int bad = (uintptr_t)buf < 0x1000;
+    if (__builtin_expect(!bad && !buf_wild_game(DM_GAME_PROGRAM_ID), 1)) return 0;
+    if (!bad) { buf_t o; bad = plat_mem_read((uint64_t)(uintptr_t)buf, &o, sizeof o) != 0; if (!bad) { pool = o.pool; bad = pool && !nvn_pool_live(pool, NULL, NULL); } }
+    if (!bad) return 0;
+    static _Atomic int said;
+    if (!atomic_exchange(&said, 1)) LOG("[RED] %s: %p is no buffer (memory pool %p): answered 0 (said once)", fn, (const void *)buf, (const void *)pool);
+    return 1;
+}
 // 3DECKER-NX: a buffer whose nvnBufferInitialize was refused (its pool has no storage: Civilization VI, report #1764, after a memory pool it could not get) has no pool, and a game that
 // does not look at that answer asks for its address all the same: the host then read through the null pool. No address, no mapping, one line
 static int buf_no_pool(const NVNbuffer *buf, const char *fn) {
+    if (buf_wild(buf, fn)) return 1;
     if (__builtin_expect(BF(buf)->pool != NULL, 1)) return 0;
     static _Atomic int said;
     if (!atomic_exchange(&said, 1)) LOG("[RED] %s: a buffer without a memory pool (its BufferInitialize was refused or never made): answered 0 (said once)", fn);
@@ -3533,9 +3548,9 @@ NVN(nvnBufferGetAddress, NVNbufferAddress, const NVNbuffer *buf) { if (buf_no_po
 // renderer takes a buffer's GPU address as GetAddress + (its data pointer − Map), with a null data pointer for such a buffer (OpcodeCopySubresource), so a real pointer made the
 // copy's destination address 0 (FATAL buffer copy address is in no memory pool)
 NVN(nvnBufferMap, void *, const NVNbuffer *buf) { if (buf_no_pool(buf, "BufferMap")) return NULL; return BF(buf)->pool->flags & NVN_MEMORY_POOL_FLAGS_CPU_NO_ACCESS ? NULL : BF(buf)->pool->mem + BF(buf)->off; }
-NVN(nvnBufferGetSize, size_t, const NVNbuffer *buf) { return (size_t)BF(buf)->size; }
-NVN(nvnBufferGetMemoryPool, NVNmemoryPool *, const NVNbuffer *buf) { return (NVNmemoryPool *)BF(buf)->pool; }
-NVN(nvnBufferGetMemoryOffset, ptrdiff_t, const NVNbuffer *buf) { return (ptrdiff_t)BF(buf)->off; }
+NVN(nvnBufferGetSize, size_t, const NVNbuffer *buf) { if (buf_wild(buf, "BufferGetSize")) return 0; return (size_t)BF(buf)->size; }
+NVN(nvnBufferGetMemoryPool, NVNmemoryPool *, const NVNbuffer *buf) { if (buf_wild(buf, "BufferGetMemoryPool")) return NULL; return (NVNmemoryPool *)BF(buf)->pool; }
+NVN(nvnBufferGetMemoryOffset, ptrdiff_t, const NVNbuffer *buf) { if (buf_wild(buf, "BufferGetMemoryOffset")) return 0; return (ptrdiff_t)BF(buf)->off; }
 NVN(nvnBufferFlushMappedRange, void, const NVNbuffer *buf, ptrdiff_t off, size_t n) { (void)buf; (void)off; (void)n; }        // unified memory: nothing to flush
 NVN(nvnBufferInvalidateMappedRange, void, const NVNbuffer *buf, ptrdiff_t off, size_t n) { (void)buf; (void)off; (void)n; }
 

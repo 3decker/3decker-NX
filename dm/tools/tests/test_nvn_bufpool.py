@@ -1,4 +1,4 @@
-"""A buffer without a memory pool, and a query with no memory pool at all (New Super Mario Bros. U Deluxe, report #3841), have no address and no mapping (dm/gfx/nvn/hle_nvn.c; Civilization VI, report #1764): dm/host/tests/t_nvn_bufpool.c with the host's own functions cut out, on any PC with
+"""A buffer without a memory pool, a pointer that is no buffer (both Outlast games, reports #8252 and #8274), and a query with no memory pool at all (New Super Mario Bros. U Deluxe, report #3841), have no address and no mapping (dm/gfx/nvn/hle_nvn.c; Civilization VI, report #1764): dm/host/tests/t_nvn_bufpool.c with the host's own functions cut out, on any PC with
 a C compiler"""
 import shutil
 import subprocess
@@ -18,8 +18,8 @@ def pool_body(s):
 
 def body():   # dm/host/tests/Makefile's sed
     s = (REPO / 'dm/gfx/nvn/hle_nvn.c').read_text(encoding='utf-8').replace('\r', '')
-    a = s.index('\nstatic int buf_no_pool(') + 1
-    return s[a:s.index('\n', s.index('\nNVN(nvnBufferMap,') + 1) + 1] + pool_body(s)
+    a = s.index('\nstatic int buf_wild_game(') + 1
+    return s[a:s.index('\n', s.index('\nNVN(nvnBufferGetMemoryOffset,') + 1) + 1] + pool_body(s)
 
 
 class BufferPool(unittest.TestCase):

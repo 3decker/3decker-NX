@@ -453,7 +453,7 @@ $(B)/t_null_from: t_null_from.c ../null_from.h | $(B)
 	$(CLANG) -O1 -Wall -Wextra -Werror -o $@ t_null_from.c
 run: $(B)/t_nvn_bufpool.ran   # 3DECKER-NX: a buffer without a memory pool has no address and no mapping
 $(B)/t_nvn_bufpool: t_nvn_bufpool.c ../../gfx/nvn/hle_nvn.c | $(B)
-	sed -n '/^static int buf_no_pool(/,/^NVN(nvnBufferMap,/p' ../../gfx/nvn/hle_nvn.c > $(B)/bufpool_body.h
+	sed -n '/^static int buf_wild_game(/,/^NVN(nvnBufferGetMemoryOffset,/p' ../../gfx/nvn/hle_nvn.c > $(B)/bufpool_body.h
 	sed -n '/^static int pool_null(/,/^    return (NVNbufferAddress)o->mem;/p' ../../gfx/nvn/hle_nvn.c >> $(B)/bufpool_body.h; echo '}' >> $(B)/bufpool_body.h
 	sed -n '/^NVN(nvnMemoryPool\(GetFlags\|Map\|GetSize\),/p' ../../gfx/nvn/hle_nvn.c >> $(B)/bufpool_body.h
 	$(CLANG) -O1 -Wall -Werror -I$(B) -o $@ t_nvn_bufpool.c
