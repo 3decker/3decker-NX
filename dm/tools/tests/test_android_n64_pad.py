@@ -11,7 +11,7 @@ import javarun  # UTF-8 javac/java and a timeout on every OS
 
 SRC = Path(__file__).resolve().parents[3] / 'android/app/src'
 PKG = 'java/dev/nxnative/android'
-LANGS = ('es', 'pt', 'id', 'ko', 'th', 'fr', 'ar')
+LANGS = ('es', 'pt', 'id', 'ko', 'th', 'fr', 'ar', 'vi')
 
 
 def read(rel):

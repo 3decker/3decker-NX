@@ -61,7 +61,7 @@ class Wiring(unittest.TestCase):
         line = re.search(r'LINE = "([^"]+)"', guide)[1]; why = re.search(r'WHY = "([^"]+)" \+ ADDRESS', guide)[1] + address
         self.assertGreaterEqual(len(texts), 7)
         for w in (line, why): self.assertIn(f'S2Hooks.t(this, "{w}")', read(S2 / 'MainActivity.java'))   # the Switch 2 side's row in the same words: the same rows of the tables
-        for lang in ('es', 'pt', 'id', 'ko', 'th', 'fr', 'ar'):
+        for lang in ('es', 'pt', 'id', 'ko', 'th', 'fr', 'ar', 'vi'):
             t = dict(l.split('\t', 1) for l in read(I18N / f'{lang}.tsv').splitlines() if '\t' in l and not l.startswith('#'))
             for k in [*texts, line, why]:
                 with self.subTest(lang=lang, text=k): self.assertIn(k, t)

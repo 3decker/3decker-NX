@@ -28,7 +28,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('recent != AllGamesActivity.recent(a)', home)   # chosen on the page: Home's All is drawn again
 
     def test_words(self):
-        for lang in ('es', 'pt', 'fr', 'id', 'ko', 'th', 'ar'):
+        for lang in ('es', 'pt', 'fr', 'id', 'ko', 'th', 'ar', 'vi'):
             rows = (APP / f'main/assets/3decker-nx/i18n/{lang}.tsv').read_text(encoding='utf-8')
             for word in ('Sort', 'Last played', 'Name A–Z', 'Cancel'): self.assertIn(f'\n{word}\t', rows, lang)
 

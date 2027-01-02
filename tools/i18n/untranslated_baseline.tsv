@@ -1,5 +1,26 @@
-# 3DECKER-NX: English texts with no row in es.tsv / pt.tsv / id.tsv / ko.tsv / th.tsv / fr.tsv / ar.tsv when this baseline was written (tools/i18n/check_untranslated.py --baseline).
+# 3DECKER-NX: English texts with no row in es.tsv / pt.tsv / id.tsv / ko.tsv / th.tsv / fr.tsv / ar.tsv / vi.tsv when this baseline was written (tools/i18n/check_untranslated.py --baseline).
 # CI fails only on a text not listed here. Add the rows, then shrink this file with --update. path<TAB>lang<TAB>text (\n = line break)
+android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	ar	PlayStation 2 games play inside the app, with on-screen buttons or a controller. It is experimental and asks for a strong phone.\n\nIt reads games as .iso, .chd, .cso and .zso, and .m3u for those of several discs.\n\nIt needs your own PlayStation 2's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it. The memory card is in the ps2/system/pcsx2/memcards folder.
+android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	ar	Sega Saturn games play inside the app, with on-screen buttons or a controller. This is experimental.\n\nIt reads discs as .cue with their tracks, .chd and .iso.\n\nIt needs your own Saturn's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it.\n\nOn a controller, A, B and C are the left, lower and right face buttons; X, Y and Z are L1, the upper one and R1; L and R are L2 and R2.
+android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	ar	Xbox 360 games play inside the app, with on-screen buttons or a controller. It is an experiment: many games do not start or are slow, and only the strongest phones are offered it.\n\nIt reads games as .iso and .zar, and a .xex with its folder. No file from the console is needed.\n\nThere are no save states: save inside the game, in the x360/system/Xenia-Edge/content folder. If the picture is wrong, try a Turnip GPU driver.
+android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	fr	PlayStation 2 games play inside the app, with on-screen buttons or a controller. It is experimental and asks for a strong phone.\n\nIt reads games as .iso, .chd, .cso and .zso, and .m3u for those of several discs.\n\nIt needs your own PlayStation 2's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it. The memory card is in the ps2/system/pcsx2/memcards folder.
+android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	fr	Sega Saturn games play inside the app, with on-screen buttons or a controller. This is experimental.\n\nIt reads discs as .cue with their tracks, .chd and .iso.\n\nIt needs your own Saturn's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it.\n\nOn a controller, A, B and C are the left, lower and right face buttons; X, Y and Z are L1, the upper one and R1; L and R are L2 and R2.
+android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	fr	Xbox 360 games play inside the app, with on-screen buttons or a controller. It is an experiment: many games do not start or are slow, and only the strongest phones are offered it.\n\nIt reads games as .iso and .zar, and a .xex with its folder. No file from the console is needed.\n\nThere are no save states: save inside the game, in the x360/system/Xenia-Edge/content folder. If the picture is wrong, try a Turnip GPU driver.
+android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	id	PlayStation 2 games play inside the app, with on-screen buttons or a controller. It is experimental and asks for a strong phone.\n\nIt reads games as .iso, .chd, .cso and .zso, and .m3u for those of several discs.\n\nIt needs your own PlayStation 2's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it. The memory card is in the ps2/system/pcsx2/memcards folder.
+android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	id	Sega Saturn games play inside the app, with on-screen buttons or a controller. This is experimental.\n\nIt reads discs as .cue with their tracks, .chd and .iso.\n\nIt needs your own Saturn's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it.\n\nOn a controller, A, B and C are the left, lower and right face buttons; X, Y and Z are L1, the upper one and R1; L and R are L2 and R2.
+android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	id	Xbox 360 games play inside the app, with on-screen buttons or a controller. It is an experiment: many games do not start or are slow, and only the strongest phones are offered it.\n\nIt reads games as .iso and .zar, and a .xex with its folder. No file from the console is needed.\n\nThere are no save states: save inside the game, in the x360/system/Xenia-Edge/content folder. If the picture is wrong, try a Turnip GPU driver.
+android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	ko	PlayStation 2 games play inside the app, with on-screen buttons or a controller. It is experimental and asks for a strong phone.\n\nIt reads games as .iso, .chd, .cso and .zso, and .m3u for those of several discs.\n\nIt needs your own PlayStation 2's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it. The memory card is in the ps2/system/pcsx2/memcards folder.
+android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	ko	Sega Saturn games play inside the app, with on-screen buttons or a controller. This is experimental.\n\nIt reads discs as .cue with their tracks, .chd and .iso.\n\nIt needs your own Saturn's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it.\n\nOn a controller, A, B and C are the left, lower and right face buttons; X, Y and Z are L1, the upper one and R1; L and R are L2 and R2.
+android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	ko	Xbox 360 games play inside the app, with on-screen buttons or a controller. It is an experiment: many games do not start or are slow, and only the strongest phones are offered it.\n\nIt reads games as .iso and .zar, and a .xex with its folder. No file from the console is needed.\n\nThere are no save states: save inside the game, in the x360/system/Xenia-Edge/content folder. If the picture is wrong, try a Turnip GPU driver.
+android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	pt	PlayStation 2 games play inside the app, with on-screen buttons or a controller. It is experimental and asks for a strong phone.\n\nIt reads games as .iso, .chd, .cso and .zso, and .m3u for those of several discs.\n\nIt needs your own PlayStation 2's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it. The memory card is in the ps2/system/pcsx2/memcards folder.
+android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	pt	Sega Saturn games play inside the app, with on-screen buttons or a controller. This is experimental.\n\nIt reads discs as .cue with their tracks, .chd and .iso.\n\nIt needs your own Saturn's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it.\n\nOn a controller, A, B and C are the left, lower and right face buttons; X, Y and Z are L1, the upper one and R1; L and R are L2 and R2.
+android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	pt	Xbox 360 games play inside the app, with on-screen buttons or a controller. It is an experiment: many games do not start or are slow, and only the strongest phones are offered it.\n\nIt reads games as .iso and .zar, and a .xex with its folder. No file from the console is needed.\n\nThere are no save states: save inside the game, in the x360/system/Xenia-Edge/content folder. If the picture is wrong, try a Turnip GPU driver.
+android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	th	PlayStation 2 games play inside the app, with on-screen buttons or a controller. It is experimental and asks for a strong phone.\n\nIt reads games as .iso, .chd, .cso and .zso, and .m3u for those of several discs.\n\nIt needs your own PlayStation 2's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it. The memory card is in the ps2/system/pcsx2/memcards folder.
+android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	th	Sega Saturn games play inside the app, with on-screen buttons or a controller. This is experimental.\n\nIt reads discs as .cue with their tracks, .chd and .iso.\n\nIt needs your own Saturn's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it.\n\nOn a controller, A, B and C are the left, lower and right face buttons; X, Y and Z are L1, the upper one and R1; L and R are L2 and R2.
+android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	th	Xbox 360 games play inside the app, with on-screen buttons or a controller. It is an experiment: many games do not start or are slow, and only the strongest phones are offered it.\n\nIt reads games as .iso and .zar, and a .xex with its folder. No file from the console is needed.\n\nThere are no save states: save inside the game, in the x360/system/Xenia-Edge/content folder. If the picture is wrong, try a Turnip GPU driver.
+android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	vi	PlayStation 2 games play inside the app, with on-screen buttons or a controller. It is experimental and asks for a strong phone.\n\nIt reads games as .iso, .chd, .cso and .zso, and .m3u for those of several discs.\n\nIt needs your own PlayStation 2's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it. The memory card is in the ps2/system/pcsx2/memcards folder.
+android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	vi	Sega Saturn games play inside the app, with on-screen buttons or a controller. This is experimental.\n\nIt reads discs as .cue with their tracks, .chd and .iso.\n\nIt needs your own Saturn's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it.\n\nOn a controller, A, B and C are the left, lower and right face buttons; X, Y and Z are L1, the upper one and R1; L and R are L2 and R2.
+android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	vi	Xbox 360 games play inside the app, with on-screen buttons or a controller. It is an experiment: many games do not start or are slow, and only the strongest phones are offered it.\n\nIt reads games as .iso and .zar, and a .xex with its folder. No file from the console is needed.\n\nThere are no save states: save inside the game, in the x360/system/Xenia-Edge/content folder. If the picture is wrong, try a Turnip GPU driver.
 android/app/src/main/java/dev/nxnative/android/ExitNotice.java	ar	The game was stopped while it was in the background (Android ended its process).{}\n\nUnsaved progress is lost; start it again from the launcher.
 android/app/src/main/java/dev/nxnative/android/ExitNotice.java	es	The game was stopped while it was in the background (Android ended its process).{}\n\nUnsaved progress is lost; start it again from the launcher.
 android/app/src/main/java/dev/nxnative/android/ExitNotice.java	fr	The game was stopped while it was in the background (Android ended its process).{}\n\nUnsaved progress is lost; start it again from the launcher.
@@ -7,6 +28,7 @@ android/app/src/main/java/dev/nxnative/android/ExitNotice.java	id	The game was s
 android/app/src/main/java/dev/nxnative/android/ExitNotice.java	ko	The game was stopped while it was in the background (Android ended its process).{}\n\nUnsaved progress is lost; start it again from the launcher.
 android/app/src/main/java/dev/nxnative/android/ExitNotice.java	pt	The game was stopped while it was in the background (Android ended its process).{}\n\nUnsaved progress is lost; start it again from the launcher.
 android/app/src/main/java/dev/nxnative/android/ExitNotice.java	th	The game was stopped while it was in the background (Android ended its process).{}\n\nUnsaved progress is lost; start it again from the launcher.
+android/app/src/main/java/dev/nxnative/android/ExitNotice.java	vi	The game was stopped while it was in the background (Android ended its process).{}\n\nUnsaved progress is lost; start it again from the launcher.
 android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	ar	Antes de empezar
 android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	es	Antes de empezar
 android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	es	Before you start
@@ -26,6 +48,15 @@ android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	pt	Saves go apar
 android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	pt	This is for Switch 1 games. Start with a small game and check your free space: the .zip and the new copy each take as much as the pack. Delete nothing in Peanuts until the game works here.
 android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	pt	Your .nup files work as they are. Tap Add folder below and pick the folder they are in: there is nothing to copy.
 android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	th	Antes de empezar
+android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	vi	Antes de empezar
+android/app/src/main/java/dev/nxnative/android/HiddenConsoles.java	ar	Xbox 360
+android/app/src/main/java/dev/nxnative/android/HiddenConsoles.java	es	Xbox 360
+android/app/src/main/java/dev/nxnative/android/HiddenConsoles.java	fr	Xbox 360
+android/app/src/main/java/dev/nxnative/android/HiddenConsoles.java	id	Xbox 360
+android/app/src/main/java/dev/nxnative/android/HiddenConsoles.java	ko	Xbox 360
+android/app/src/main/java/dev/nxnative/android/HiddenConsoles.java	pt	Xbox 360
+android/app/src/main/java/dev/nxnative/android/HiddenConsoles.java	th	Xbox 360
+android/app/src/main/java/dev/nxnative/android/HiddenConsoles.java	vi	Xbox 360
 android/app/src/main/java/dev/nxnative/android/MainActivity.java	es	Game: {}\nOn a computer: scripts/pack_android.py --program 1, then the app's packs/{}
 android/app/src/main/java/dev/nxnative/android/MainActivity.java	pt	Game: {}\nOn a computer: scripts/pack_android.py --program 1, then the app's packs/{}
 android/app/src/main/java/dev/nxnative/android/Opinion.java	ar	Don't ask again was picked
@@ -35,6 +66,7 @@ android/app/src/main/java/dev/nxnative/android/Opinion.java	id	Don't ask again w
 android/app/src/main/java/dev/nxnative/android/Opinion.java	ko	Don't ask again was picked
 android/app/src/main/java/dev/nxnative/android/Opinion.java	pt	Don't ask again was picked
 android/app/src/main/java/dev/nxnative/android/Opinion.java	th	Don't ask again was picked
+android/app/src/main/java/dev/nxnative/android/Opinion.java	vi	Don't ask again was picked
 android/app/src/main/java/dev/nxnative/android/OpinionForm.java	ar	Home is not in front
 android/app/src/main/java/dev/nxnative/android/OpinionForm.java	ar	Home offered another window this time
 android/app/src/main/java/dev/nxnative/android/OpinionForm.java	es	Home is not in front
@@ -49,6 +81,8 @@ android/app/src/main/java/dev/nxnative/android/OpinionForm.java	pt	Home is not i
 android/app/src/main/java/dev/nxnative/android/OpinionForm.java	pt	Home offered another window this time
 android/app/src/main/java/dev/nxnative/android/OpinionForm.java	th	Home is not in front
 android/app/src/main/java/dev/nxnative/android/OpinionForm.java	th	Home offered another window this time
+android/app/src/main/java/dev/nxnative/android/OpinionForm.java	vi	Home is not in front
+android/app/src/main/java/dev/nxnative/android/OpinionForm.java	vi	Home offered another window this time
 android/app/src/main/java/dev/nxnative/android/PrepareText.java	ar	Oodle in the Mac host failed on a 
 android/app/src/main/java/dev/nxnative/android/PrepareText.java	es	Oodle in the Mac host failed on a 
 android/app/src/main/java/dev/nxnative/android/PrepareText.java	fr	Oodle in the Mac host failed on a 
@@ -56,6 +90,7 @@ android/app/src/main/java/dev/nxnative/android/PrepareText.java	id	Oodle in the 
 android/app/src/main/java/dev/nxnative/android/PrepareText.java	ko	Oodle in the Mac host failed on a 
 android/app/src/main/java/dev/nxnative/android/PrepareText.java	pt	Oodle in the Mac host failed on a 
 android/app/src/main/java/dev/nxnative/android/PrepareText.java	th	Oodle in the Mac host failed on a 
+android/app/src/main/java/dev/nxnative/android/PrepareText.java	vi	Oodle in the Mac host failed on a 
 android/app/src/main/java/dev/nxnative/android/UsbPad.java	ar	Android does not let the app use it now: it stays Android's
 android/app/src/main/java/dev/nxnative/android/UsbPad.java	ar	Android gives its motion ({}): left to Android
 android/app/src/main/java/dev/nxnative/android/UsbPad.java	ar	Android gives its motion too (test app): taking it
@@ -98,6 +133,20 @@ android/app/src/main/java/dev/nxnative/android/UsbPad.java	th	Android gives its 
 android/app/src/main/java/dev/nxnative/android/UsbPad.java	th	Android gives no gamepad: taking it
 android/app/src/main/java/dev/nxnative/android/UsbPad.java	th	Android gives no motion: taking it
 android/app/src/main/java/dev/nxnative/android/UsbPad.java	th	Android still has it (on Bluetooth too?)
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	vi	Android does not let the app use it now: it stays Android's
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	vi	Android gives its motion ({}): left to Android
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	vi	Android gives its motion too (test app): taking it
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	vi	Android gives no gamepad: taking it
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	vi	Android gives no motion: taking it
+android/app/src/main/java/dev/nxnative/android/UsbPad.java	vi	Android still has it (on Bluetooth too?)
+android/app/src/main/java/dev/nxnative/android/X360.java	ar	Xbox 360
+android/app/src/main/java/dev/nxnative/android/X360.java	es	Xbox 360
+android/app/src/main/java/dev/nxnative/android/X360.java	fr	Xbox 360
+android/app/src/main/java/dev/nxnative/android/X360.java	id	Xbox 360
+android/app/src/main/java/dev/nxnative/android/X360.java	ko	Xbox 360
+android/app/src/main/java/dev/nxnative/android/X360.java	pt	Xbox 360
+android/app/src/main/java/dev/nxnative/android/X360.java	th	Xbox 360
+android/app/src/main/java/dev/nxnative/android/X360.java	vi	Xbox 360
 android/app/src/main/java/dev/nxnative/android/Zstd.java	ar	Huffman stream not used up
 android/app/src/main/java/dev/nxnative/android/Zstd.java	ar	Huffman tree deeper than 11
 android/app/src/main/java/dev/nxnative/android/Zstd.java	ar	Huffman weights do not complete a tree
@@ -126,6 +175,10 @@ android/app/src/main/java/dev/nxnative/android/Zstd.java	th	Huffman stream not u
 android/app/src/main/java/dev/nxnative/android/Zstd.java	th	Huffman tree deeper than 11
 android/app/src/main/java/dev/nxnative/android/Zstd.java	th	Huffman weights do not complete a tree
 android/app/src/main/java/dev/nxnative/android/Zstd.java	th	Huffman weights past the block
+android/app/src/main/java/dev/nxnative/android/Zstd.java	vi	Huffman stream not used up
+android/app/src/main/java/dev/nxnative/android/Zstd.java	vi	Huffman tree deeper than 11
+android/app/src/main/java/dev/nxnative/android/Zstd.java	vi	Huffman weights do not complete a tree
+android/app/src/main/java/dev/nxnative/android/Zstd.java	vi	Huffman weights past the block
 android/app/src/main/java/dev/peanuts/build/Prepare.java	ar	PackService start refused (modded): {}
 android/app/src/main/java/dev/peanuts/build/Prepare.java	ar	PackService start refused: {}
 android/app/src/main/java/dev/peanuts/build/Prepare.java	es	PackService start refused (modded): {}
@@ -140,6 +193,8 @@ android/app/src/main/java/dev/peanuts/build/Prepare.java	pt	PackService start re
 android/app/src/main/java/dev/peanuts/build/Prepare.java	pt	PackService start refused: {}
 android/app/src/main/java/dev/peanuts/build/Prepare.java	th	PackService start refused (modded): {}
 android/app/src/main/java/dev/peanuts/build/Prepare.java	th	PackService start refused: {}
+android/app/src/main/java/dev/peanuts/build/Prepare.java	vi	PackService start refused (modded): {}
+android/app/src/main/java/dev/peanuts/build/Prepare.java	vi	PackService start refused: {}
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ar	Another game builds now: this one is in the build queue. Its state is under "queue", and under "build" once it starts.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ar	Asked the Worker about {} report(s) of this phone; a question shows as the popup, or nothing when there is none.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ar	Home has no {} filter now (it shows only while something builds). It shows {}.
@@ -329,6 +384,33 @@ android/app/src/main/java/dev/peanuts/ctl/Ctl.java	th	The screens are black whil
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	th	This app has no game {}.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	th	This app version does not include {}.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	th	This phone has sent no report the Worker can be asked about (sent from 1.5.4 on), or the app has no report address.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	vi	Another game builds now: this one is in the build queue. Its state is under "queue", and under "build" once it starts.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	vi	Asked the Worker about {} report(s) of this phone; a question shows as the popup, or nothing when there is none.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	vi	Home has no {} filter now (it shows only while something builds). It shows {}.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	vi	No build or Prepare job runs for {}.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	vi	No build or Prepare job runs.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	vi	No stopped build or Prepare job of {}.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	vi	No stopped build or Prepare job.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	vi	Prepare again works from a dump or a .nup; {} is neither.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	vi	Settings is open, but it has no section "{}". Its sections: {}.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	vi	The Prepare card offers no Resume or Retry now: {}.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	vi	The Prepare job was asked to pause (its card's Pause). The build queue pauses with it; job with do=resume goes on with this game.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	vi	The build log of {} is in ctl/build-logs/{}.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	vi	The build queue goes on with {} (the Up next card's Resume).
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	vi	The build started. Its progress is under "build" and, while it prepares, under "job".
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	vi	The build that runs is {}'s.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	vi	The build was asked to pause: the build queue keeps its games, and job with do=resume goes on with this one.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	vi	The card's {} was pressed.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	vi	The control file cannot be written ({}). A ctl.txt that adb made belongs to the shell: remove it, or chmod 666 it.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	vi	The game did not answer, and the run's record could not be marked as stopped, so the game is left running: {}
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	vi	The game that runs is {}, not {}.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	vi	The game's settings have no such row: {}.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	vi	The import started: the old .nup is replaced when the new one is complete, then the game is built. Its progress is under "build".
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	vi	The launcher's main screen is not in front.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	vi	The screens are black while it builds. A tap, a pad button or screens_off with on=false brings them back.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	vi	This app has no game {}.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	vi	This app version does not include {}.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	vi	This phone has sent no report the Worker can be asked about (sent from 1.5.4 on), or the app has no report address.
 android/app/src/main/java/dev/peanuts/ctl/GameLive.java	ar	Console mode {}. Frame rate cap not one of the menu's, running at {}. Second screen hidden.
 android/app/src/main/java/dev/peanuts/ctl/GameLive.java	ar	Console mode {}. Frame rate cap not one of the menu's, running at {}. Second screen not there.
 android/app/src/main/java/dev/peanuts/ctl/GameLive.java	ar	Console mode {}. Frame rate cap not one of the menu's, running at {}. Second screen shown.
@@ -413,6 +495,26 @@ android/app/src/main/java/dev/peanuts/ctl/GameLive.java	th	The console mode is {
 android/app/src/main/java/dev/peanuts/ctl/GameLive.java	th	The frame rate cap is {}
 android/app/src/main/java/dev/peanuts/ctl/GameLive.java	th	The game that runs is {}, not {}.
 android/app/src/main/java/dev/peanuts/ctl/GameLive.java	th	This game does not offer {}. It offers {}.
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	vi	Console mode {}. Frame rate cap not one of the menu's, running at {}. Second screen hidden.
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	vi	Console mode {}. Frame rate cap not one of the menu's, running at {}. Second screen not there.
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	vi	Console mode {}. Frame rate cap not one of the menu's, running at {}. Second screen shown.
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	vi	Console mode {}. Frame rate cap not one of the menu's. Second screen hidden.
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	vi	Console mode {}. Frame rate cap not one of the menu's. Second screen not there.
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	vi	Console mode {}. Frame rate cap not one of the menu's. Second screen shown.
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	vi	No amiibo {} here, or the game has no amiibo stand.
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	vi	The console mode is set to {}. It applies at the next start.
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	vi	The console mode is {} now.
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	vi	The frame rate cap is {}
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	vi	The game that runs is {}, not {}.
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	vi	This game does not offer {}. It offers {}.
+android/app/src/main/java/dev/peanuts/ui/AboutData.java	ar	Musashi, libchdr, FLAC, zlib, LZMA SDK, libretro-common
+android/app/src/main/java/dev/peanuts/ui/AboutData.java	es	Musashi, libchdr, FLAC, zlib, LZMA SDK, libretro-common
+android/app/src/main/java/dev/peanuts/ui/AboutData.java	fr	Musashi, libchdr, FLAC, zlib, LZMA SDK, libretro-common
+android/app/src/main/java/dev/peanuts/ui/AboutData.java	id	Musashi, libchdr, FLAC, zlib, LZMA SDK, libretro-common
+android/app/src/main/java/dev/peanuts/ui/AboutData.java	ko	Musashi, libchdr, FLAC, zlib, LZMA SDK, libretro-common
+android/app/src/main/java/dev/peanuts/ui/AboutData.java	pt	Musashi, libchdr, FLAC, zlib, LZMA SDK, libretro-common
+android/app/src/main/java/dev/peanuts/ui/AboutData.java	th	Musashi, libchdr, FLAC, zlib, LZMA SDK, libretro-common
+android/app/src/main/java/dev/peanuts/ui/AboutData.java	vi	Musashi, libchdr, FLAC, zlib, LZMA SDK, libretro-common
 android/app/src/main/java/dev/peanuts/ui/CtlPort.java	ar	Import again makes a game's .nup anew: {} has none ({}).
 android/app/src/main/java/dev/peanuts/ui/CtlPort.java	ar	The .nup of {} does not hold what was chosen on its page: the reimport command makes it again.
 android/app/src/main/java/dev/peanuts/ui/CtlPort.java	ar	The base file is no longer where the app found it: {}
@@ -448,6 +550,11 @@ android/app/src/main/java/dev/peanuts/ui/CtlPort.java	th	The .nup of {} does not
 android/app/src/main/java/dev/peanuts/ui/CtlPort.java	th	The base file is no longer where the app found it: {}
 android/app/src/main/java/dev/peanuts/ui/CtlPort.java	th	The update file is no longer where the app found it: {}
 android/app/src/main/java/dev/peanuts/ui/CtlPort.java	th	This version is not one of this app's versions of {}: the game page asks "Build anyway?" first. The job command's try_anyway with this title_id gives that answer.
+android/app/src/main/java/dev/peanuts/ui/CtlPort.java	vi	Import again makes a game's .nup anew: {} has none ({}).
+android/app/src/main/java/dev/peanuts/ui/CtlPort.java	vi	The .nup of {} does not hold what was chosen on its page: the reimport command makes it again.
+android/app/src/main/java/dev/peanuts/ui/CtlPort.java	vi	The base file is no longer where the app found it: {}
+android/app/src/main/java/dev/peanuts/ui/CtlPort.java	vi	The update file is no longer where the app found it: {}
+android/app/src/main/java/dev/peanuts/ui/CtlPort.java	vi	This version is not one of this app's versions of {}: the game page asks "Build anyway?" first. The job command's try_anyway with this title_id gives that answer.
 android/app/src/n64/java/dev/nxnative/android/N64Activity.java	ar	Nintendo 64
 android/app/src/n64/java/dev/nxnative/android/N64Activity.java	es	Nintendo 64
 android/app/src/n64/java/dev/nxnative/android/N64Activity.java	fr	Nintendo 64
@@ -455,6 +562,7 @@ android/app/src/n64/java/dev/nxnative/android/N64Activity.java	id	Nintendo 64
 android/app/src/n64/java/dev/nxnative/android/N64Activity.java	ko	Nintendo 64
 android/app/src/n64/java/dev/nxnative/android/N64Activity.java	pt	Nintendo 64
 android/app/src/n64/java/dev/nxnative/android/N64Activity.java	th	Nintendo 64
+android/app/src/n64/java/dev/nxnative/android/N64Activity.java	vi	Nintendo 64
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ar	Build stopped, built with Try anyway{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ar	Build stopped{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ar	Not prepared yet, built with Try anyway{}
@@ -574,6 +682,23 @@ android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	th	{}, Prepared
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	th	{}, Preparing, built with Try anyway{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	th	{}, Preparing{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	th	{}Build: {}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	vi	Build stopped, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	vi	Build stopped{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	vi	Not prepared yet, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	vi	Not prepared yet{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	vi	Prepared, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	vi	Prepared{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	vi	{}, Build stopped, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	vi	{}, Build stopped{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	vi	{}, Not prepared yet, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	vi	{}, Not prepared yet{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	vi	{}, Paused, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	vi	{}, Paused{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	vi	{}, Prepared, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	vi	{}, Prepared{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	vi	{}, Preparing, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	vi	{}, Preparing{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	vi	{}Build: {}
 android/app/src/ondevice/java/dev/nxnative/android/PackService.java	ar	Android has no matching exit record
 android/app/src/ondevice/java/dev/nxnative/android/PackService.java	ar	Android reports low memory (trim level {}; {})
 android/app/src/ondevice/java/dev/nxnative/android/PackService.java	ar	No shader was found in {}: the build would have an empty shader library. A game that draws through the Vulkan or OpenGL layer says "no NVN shaders" in its profile's shader_note (dm/games/{}/game.tsv).\nLog: {}
@@ -602,42 +727,7 @@ android/app/src/ondevice/java/dev/nxnative/android/PackService.java	th	Android h
 android/app/src/ondevice/java/dev/nxnative/android/PackService.java	th	Android reports low memory (trim level {}; {})
 android/app/src/ondevice/java/dev/nxnative/android/PackService.java	th	No shader was found in {}: the build would have an empty shader library. A game that draws through the Vulkan or OpenGL layer says "no NVN shaders" in its profile's shader_note (dm/games/{}/game.tsv).\nLog: {}
 android/app/src/ondevice/java/dev/nxnative/android/PackService.java	th	The shaders found in the game files (split {}) differ from the app's list for this game (dm/games/{}/shader_map.tsv)
-android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	ar	PlayStation 2 games play inside the app, with on-screen buttons or a controller. It is experimental and asks for a strong phone.\n\nIt reads games as .iso, .chd, .cso and .zso, and .m3u for those of several discs.\n\nIt needs your own PlayStation 2's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it. The memory card is in the ps2/system/pcsx2/memcards folder.
-android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	ar	Sega Saturn games play inside the app, with on-screen buttons or a controller. This is experimental.\n\nIt reads discs as .cue with their tracks, .chd and .iso.\n\nIt needs your own Saturn's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it.\n\nOn a controller, A, B and C are the left, lower and right face buttons; X, Y and Z are L1, the upper one and R1; L and R are L2 and R2.
-android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	ar	Xbox 360 games play inside the app, with on-screen buttons or a controller. It is an experiment: many games do not start or are slow, and only the strongest phones are offered it.\n\nIt reads games as .iso and .zar, and a .xex with its folder. No file from the console is needed.\n\nThere are no save states: save inside the game, in the x360/system/Xenia-Edge/content folder. If the picture is wrong, try a Turnip GPU driver.
-android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	fr	PlayStation 2 games play inside the app, with on-screen buttons or a controller. It is experimental and asks for a strong phone.\n\nIt reads games as .iso, .chd, .cso and .zso, and .m3u for those of several discs.\n\nIt needs your own PlayStation 2's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it. The memory card is in the ps2/system/pcsx2/memcards folder.
-android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	fr	Sega Saturn games play inside the app, with on-screen buttons or a controller. This is experimental.\n\nIt reads discs as .cue with their tracks, .chd and .iso.\n\nIt needs your own Saturn's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it.\n\nOn a controller, A, B and C are the left, lower and right face buttons; X, Y and Z are L1, the upper one and R1; L and R are L2 and R2.
-android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	fr	Xbox 360 games play inside the app, with on-screen buttons or a controller. It is an experiment: many games do not start or are slow, and only the strongest phones are offered it.\n\nIt reads games as .iso and .zar, and a .xex with its folder. No file from the console is needed.\n\nThere are no save states: save inside the game, in the x360/system/Xenia-Edge/content folder. If the picture is wrong, try a Turnip GPU driver.
-android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	id	PlayStation 2 games play inside the app, with on-screen buttons or a controller. It is experimental and asks for a strong phone.\n\nIt reads games as .iso, .chd, .cso and .zso, and .m3u for those of several discs.\n\nIt needs your own PlayStation 2's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it. The memory card is in the ps2/system/pcsx2/memcards folder.
-android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	id	Sega Saturn games play inside the app, with on-screen buttons or a controller. This is experimental.\n\nIt reads discs as .cue with their tracks, .chd and .iso.\n\nIt needs your own Saturn's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it.\n\nOn a controller, A, B and C are the left, lower and right face buttons; X, Y and Z are L1, the upper one and R1; L and R are L2 and R2.
-android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	id	Xbox 360 games play inside the app, with on-screen buttons or a controller. It is an experiment: many games do not start or are slow, and only the strongest phones are offered it.\n\nIt reads games as .iso and .zar, and a .xex with its folder. No file from the console is needed.\n\nThere are no save states: save inside the game, in the x360/system/Xenia-Edge/content folder. If the picture is wrong, try a Turnip GPU driver.
-android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	ko	PlayStation 2 games play inside the app, with on-screen buttons or a controller. It is experimental and asks for a strong phone.\n\nIt reads games as .iso, .chd, .cso and .zso, and .m3u for those of several discs.\n\nIt needs your own PlayStation 2's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it. The memory card is in the ps2/system/pcsx2/memcards folder.
-android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	ko	Sega Saturn games play inside the app, with on-screen buttons or a controller. This is experimental.\n\nIt reads discs as .cue with their tracks, .chd and .iso.\n\nIt needs your own Saturn's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it.\n\nOn a controller, A, B and C are the left, lower and right face buttons; X, Y and Z are L1, the upper one and R1; L and R are L2 and R2.
-android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	ko	Xbox 360 games play inside the app, with on-screen buttons or a controller. It is an experiment: many games do not start or are slow, and only the strongest phones are offered it.\n\nIt reads games as .iso and .zar, and a .xex with its folder. No file from the console is needed.\n\nThere are no save states: save inside the game, in the x360/system/Xenia-Edge/content folder. If the picture is wrong, try a Turnip GPU driver.
-android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	pt	PlayStation 2 games play inside the app, with on-screen buttons or a controller. It is experimental and asks for a strong phone.\n\nIt reads games as .iso, .chd, .cso and .zso, and .m3u for those of several discs.\n\nIt needs your own PlayStation 2's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it. The memory card is in the ps2/system/pcsx2/memcards folder.
-android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	pt	Sega Saturn games play inside the app, with on-screen buttons or a controller. This is experimental.\n\nIt reads discs as .cue with their tracks, .chd and .iso.\n\nIt needs your own Saturn's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it.\n\nOn a controller, A, B and C are the left, lower and right face buttons; X, Y and Z are L1, the upper one and R1; L and R are L2 and R2.
-android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	pt	Xbox 360 games play inside the app, with on-screen buttons or a controller. It is an experiment: many games do not start or are slow, and only the strongest phones are offered it.\n\nIt reads games as .iso and .zar, and a .xex with its folder. No file from the console is needed.\n\nThere are no save states: save inside the game, in the x360/system/Xenia-Edge/content folder. If the picture is wrong, try a Turnip GPU driver.
-android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	th	PlayStation 2 games play inside the app, with on-screen buttons or a controller. It is experimental and asks for a strong phone.\n\nIt reads games as .iso, .chd, .cso and .zso, and .m3u for those of several discs.\n\nIt needs your own PlayStation 2's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it. The memory card is in the ps2/system/pcsx2/memcards folder.
-android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	th	Sega Saturn games play inside the app, with on-screen buttons or a controller. This is experimental.\n\nIt reads discs as .cue with their tracks, .chd and .iso.\n\nIt needs your own Saturn's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it.\n\nOn a controller, A, B and C are the left, lower and right face buttons; X, Y and Z are L1, the upper one and R1; L and R are L2 and R2.
-android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	th	Xbox 360 games play inside the app, with on-screen buttons or a controller. It is an experiment: many games do not start or are slow, and only the strongest phones are offered it.\n\nIt reads games as .iso and .zar, and a .xex with its folder. No file from the console is needed.\n\nThere are no save states: save inside the game, in the x360/system/Xenia-Edge/content folder. If the picture is wrong, try a Turnip GPU driver.
-android/app/src/main/java/dev/nxnative/android/HiddenConsoles.java	ar	Xbox 360
-android/app/src/main/java/dev/nxnative/android/HiddenConsoles.java	es	Xbox 360
-android/app/src/main/java/dev/nxnative/android/HiddenConsoles.java	fr	Xbox 360
-android/app/src/main/java/dev/nxnative/android/HiddenConsoles.java	id	Xbox 360
-android/app/src/main/java/dev/nxnative/android/HiddenConsoles.java	ko	Xbox 360
-android/app/src/main/java/dev/nxnative/android/HiddenConsoles.java	pt	Xbox 360
-android/app/src/main/java/dev/nxnative/android/HiddenConsoles.java	th	Xbox 360
-android/app/src/main/java/dev/nxnative/android/X360.java	ar	Xbox 360
-android/app/src/main/java/dev/nxnative/android/X360.java	es	Xbox 360
-android/app/src/main/java/dev/nxnative/android/X360.java	fr	Xbox 360
-android/app/src/main/java/dev/nxnative/android/X360.java	id	Xbox 360
-android/app/src/main/java/dev/nxnative/android/X360.java	ko	Xbox 360
-android/app/src/main/java/dev/nxnative/android/X360.java	pt	Xbox 360
-android/app/src/main/java/dev/nxnative/android/X360.java	th	Xbox 360
-android/app/src/main/java/dev/peanuts/ui/AboutData.java	ar	Musashi, libchdr, FLAC, zlib, LZMA SDK, libretro-common
-android/app/src/main/java/dev/peanuts/ui/AboutData.java	es	Musashi, libchdr, FLAC, zlib, LZMA SDK, libretro-common
-android/app/src/main/java/dev/peanuts/ui/AboutData.java	fr	Musashi, libchdr, FLAC, zlib, LZMA SDK, libretro-common
-android/app/src/main/java/dev/peanuts/ui/AboutData.java	id	Musashi, libchdr, FLAC, zlib, LZMA SDK, libretro-common
-android/app/src/main/java/dev/peanuts/ui/AboutData.java	ko	Musashi, libchdr, FLAC, zlib, LZMA SDK, libretro-common
-android/app/src/main/java/dev/peanuts/ui/AboutData.java	pt	Musashi, libchdr, FLAC, zlib, LZMA SDK, libretro-common
-android/app/src/main/java/dev/peanuts/ui/AboutData.java	th	Musashi, libchdr, FLAC, zlib, LZMA SDK, libretro-common
+android/app/src/ondevice/java/dev/nxnative/android/PackService.java	vi	Android has no matching exit record
+android/app/src/ondevice/java/dev/nxnative/android/PackService.java	vi	Android reports low memory (trim level {}; {})
+android/app/src/ondevice/java/dev/nxnative/android/PackService.java	vi	No shader was found in {}: the build would have an empty shader library. A game that draws through the Vulkan or OpenGL layer says "no NVN shaders" in its profile's shader_note (dm/games/{}/game.tsv).\nLog: {}
+android/app/src/ondevice/java/dev/nxnative/android/PackService.java	vi	The shaders found in the game files (split {}) differ from the app's list for this game (dm/games/{}/shader_map.tsv)

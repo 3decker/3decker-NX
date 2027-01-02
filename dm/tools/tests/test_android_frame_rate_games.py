@@ -247,7 +247,7 @@ class OwnRate(unittest.TestCase):
 
     def test_the_line_is_in_the_seven_languages(self):
         line = re.search(r'MAY_CLOSE = "([^"]+)"', (JAVA / 'FrameRateCaps.java').read_text(encoding='utf-8')).group(1)
-        for l in ('es', 'pt', 'fr', 'id', 'ko', 'th', 'ar'):
+        for l in ('es', 'pt', 'fr', 'id', 'ko', 'th', 'ar', 'vi'):
             table_ = dict(x.split('\t')[:2] for x in (REPO / f'android/app/src/main/assets/3decker-nx/i18n/{l}.tsv').read_text(encoding='utf-8').splitlines() if x.count('\t'))
             self.assertTrue(table_.get(line), l)
             self.assertIn(table_['Game owned'], table_[line], f'{l}: names the choice as the list does')

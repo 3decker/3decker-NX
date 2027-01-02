@@ -7,7 +7,7 @@ import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 I18N = ROOT / 'android/app/src/main/assets/3decker-nx/i18n'
-LANGS = ('es', 'pt', 'fr', 'id', 'ko', 'th', 'ar')
+LANGS = ('es', 'pt', 'fr', 'id', 'ko', 'th', 'ar', 'vi')
 
 
 def shown(games):

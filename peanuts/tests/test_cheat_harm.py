@@ -82,7 +82,7 @@ class Asks(unittest.TestCase):
         said = re.findall(r'(?:NEW_ITEMS|BAG|AUTHOR)\("([^"]+)"\)|static final String (?:CHIP|TITLE|AFTER|BACK_UP|IN_GAME) = "([^"]+)"', src)
         said = [a or b for a, b in said]
         self.assertEqual(len(said), 8)
-        for lang in ('es', 'pt', 'fr', 'id', 'ko', 'th', 'ar'):
+        for lang in ('es', 'pt', 'fr', 'id', 'ko', 'th', 'ar', 'vi'):
             rows = (APP / f'main/assets/3decker-nx/i18n/{lang}.tsv').read_text(encoding='utf-8').splitlines()
             have = {r.split('\t', 1)[0] for r in rows if '\t' in r}
             self.assertEqual([s for s in said if s not in have], [], lang)

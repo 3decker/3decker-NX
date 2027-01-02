@@ -50,7 +50,7 @@ class Usability(unittest.TestCase):
             files = [ui / 'ProgressWords.java', REPO / 'android/app/src/jvmtest/java/dev/peanuts/ui/ProgressWordsJvmTest.java']
             r = javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', d, *map(str, files)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-            r = javarun.run(['java', '-cp', d, 'dev.peanuts.ui.ProgressWordsJvmTest', str(i18n / 'es.tsv'), str(i18n / 'pt.tsv'), str(i18n / 'id.tsv'), str(i18n / 'ko.tsv'), str(i18n / 'th.tsv'), str(i18n / 'fr.tsv'), str(i18n / 'ar.tsv')], capture_output=True, text=True)
+            r = javarun.run(['java', '-cp', d, 'dev.peanuts.ui.ProgressWordsJvmTest', str(i18n / 'es.tsv'), str(i18n / 'pt.tsv'), str(i18n / 'id.tsv'), str(i18n / 'ko.tsv'), str(i18n / 'th.tsv'), str(i18n / 'fr.tsv'), str(i18n / 'ar.tsv'), str(i18n / 'vi.tsv')], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertEqual(r.stdout.strip(), 'ok')
 
@@ -86,7 +86,7 @@ class Usability(unittest.TestCase):
         self.assertTrue(works_for.reports(issues))
         words = {x[1] for x in out if x[0] == 'text'}
         self.assertGreater(len(words), 40)
-        for lang in ('ar', 'es', 'fr', 'id', 'ko', 'pt', 'th'):
+        for lang in ('ar', 'vi', 'es', 'fr', 'id', 'ko', 'pt', 'th'):
             have = {l.split('\t')[0] for l in (REPO / f'android/app/src/main/assets/3decker-nx/i18n/{lang}.tsv').read_text(encoding='utf-8').splitlines() if '\t' in l}
             self.assertEqual(sorted(words - have), [], lang)
 

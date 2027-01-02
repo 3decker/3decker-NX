@@ -82,7 +82,7 @@ class Wiring(unittest.TestCase):
         ui = read(UI / 'BuildLogUi.java')
         self.assertIn('CLEANED = "' + LINE + '"', ui)
         self.assertEqual(ui.count('(CLEANED)') + ui.count('(a, CLEANED)'), 2)   # a run's sheet, a build's
-        for lang in ('es', 'pt', 'fr', 'ar', 'id', 'ko', 'th'):
+        for lang in ('es', 'pt', 'fr', 'ar', 'vi', 'id', 'ko', 'th'):
             rows = dict(l.split('\t', 1) for l in read(APP / f'main/assets/3decker-nx/i18n/{lang}.tsv').splitlines() if '\t' in l)
             for text in (LINE, 'The log was not shared: {}'):
                 self.assertTrue(rows.get(text), f'{lang}: {text}')

@@ -1,4 +1,4 @@
-"""3DECKER-NX: the app's Spanish, Portuguese, Indonesian, Korean, Thai, French and Arabic tables (assets/3decker-nx/i18n/{es,pt,id,ko,th,fr,ar}.tsv) stay readable by Lang: one tab per row, no key twice
+"""3DECKER-NX: the app's Spanish, Portuguese, Indonesian, Korean, Thai, French, Arabic and Vietnamese tables (assets/3decker-nx/i18n/{es,pt,id,ko,th,fr,ar,vi}.tsv) stay readable by Lang: one tab per row, no key twice
 (the second would be dead), no empty translation, the same number of {} pieces on both sides (Lang fills them in order), and the texts the follow-up
 popup, the report form and Delete all build at run time have a row in every table."""
 import collections
@@ -31,7 +31,7 @@ def rows(lang):
 
 class Tables(unittest.TestCase):
     def test_each_table_reads(self):
-        for lang in ('es', 'pt', 'id', 'ko', 'th', 'fr', 'ar'):
+        for lang in ('es', 'pt', 'id', 'ko', 'th', 'fr', 'ar', 'vi'):
             with self.subTest(lang=lang):
                 keys = collections.Counter()
                 for n, line in rows(lang):
@@ -43,7 +43,7 @@ class Tables(unittest.TestCase):
                 self.assertEqual([k for k, c in keys.items() if c > 1], [], f'{lang}.tsv: keys twice')
 
     def test_run_time_texts_have_rows(self):
-        for lang in ('es', 'pt', 'id', 'ko', 'th', 'fr', 'ar'):
+        for lang in ('es', 'pt', 'id', 'ko', 'th', 'fr', 'ar', 'vi'):
             keys = {line.split('\t', 1)[0] for _, line in rows(lang)}
             with self.subTest(lang=lang):
                 self.assertEqual([k for k in NEEDED if k not in keys], [])

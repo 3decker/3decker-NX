@@ -28,7 +28,7 @@ public final class PcGuideJvmTest {
         // a build with the switch off shows nothing, whatever the player did
         if (!PcGuide.ANNOUNCED) is(false, PcGuide.window(PcGuide.ANNOUNCED, true, true, true, false) || PcGuide.line(PcGuide.ANNOUNCED, false, true), "switched off");
         is("https://3decker.github.io/3decker-NX/pc/?lang=es", PcGuide.url("es"), "Spanish");
-        for (String l : new String[] {"", "pt", "id", "ko", "th", "fr", "ar"}) is("https://3decker.github.io/3decker-NX/pc/?lang=en", PcGuide.url(l), l);
+        for (String l : new String[] {"", "pt", "id", "ko", "th", "fr", "ar", "vi"}) is("https://3decker.github.io/3decker-NX/pc/?lang=en", PcGuide.url(l), l);
         if (!PcGuide.WHY.endsWith(PcGuide.ADDRESS)) throw new AssertionError("the line says the address to type on the PC");
         System.out.println("ok PcGuide");
     }

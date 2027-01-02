@@ -41,7 +41,7 @@ class Sentences(unittest.TestCase):
             c = javarun.run(['javac', '-encoding', 'UTF-8', '-Xlint:-deprecation', '-cp', str(jar()), '-d', str(d), *map(str, srcs)], capture_output=True, text=True)
             self.assertEqual(c.returncode, 0, c.stdout + c.stderr)
             tables = sorted((MAIN / 'assets/3decker-nx/i18n').glob('*.tsv'))
-            self.assertEqual(len(tables), 7)
+            self.assertEqual(len(tables), 8)
             r = javarun.run(['java', '-cp', str(d) + os.pathsep + str(jar()), 'dev.peanuts.ui.LangTextJvmTest', str(d / 'history.txt'), str(d / 'names.txt'), *map(str, tables)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertEqual(r.stdout.strip(), 'ok')

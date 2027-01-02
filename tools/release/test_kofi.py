@@ -81,7 +81,7 @@ class Kofi(unittest.TestCase):
         self.assertEqual(others, [])
 
     def test_the_window(self):
-        """Seen before it shows, asks the one page and the one switch, sends nothing, in the seven languages; every start and every other window tells it"""
+        """Seen before it shows, asks the one page and the one switch, sends nothing, in the app's languages; every start and every other window tells it"""
         here = kofi.ROOT / JAVA / 'dev/nxnative/android'
         ask, main = ((here / f).read_text(encoding='utf-8') for f in ('DonateAsk.java', 'MainActivity.java'))
         self.assertLess(ask.index('putBoolean(SEEN, true).commit()'), ask.index('new dev.peanuts.ui.Sheet(a)'))
@@ -93,7 +93,7 @@ class Kofi(unittest.TestCase):
             self.assertIn(call, (here / f).read_text(encoding='utf-8'), f)
         texts = re.findall('"([^"]+)"', ask[ask.index('.setTitle('):ask.index('.show();')])
         self.assertEqual(len(texts), 6)   # title and message, each with the New Year's words, and the two buttons
-        for lang in ('es', 'pt', 'id', 'ko', 'th', 'fr', 'ar'):
+        for lang in ('es', 'pt', 'id', 'ko', 'th', 'fr', 'ar', 'vi'):
             rows = [x.split('\t')[0] for x in (kofi.ROOT / 'android/app/src/main/assets/3decker-nx/i18n' / f'{lang}.tsv').read_text(encoding='utf-8').splitlines()]
             for t in texts:
                 self.assertEqual(rows.count(t), 1, (lang, t))

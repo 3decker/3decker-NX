@@ -1,5 +1,5 @@
 """Home's strip of a game being prepared (PrepareStrip): what the Switch 2 module tells it (PrepareState) on the JVM with small stand-ins; one percent for the strip and the
-notifications; that it only listens, at most once a second and while Home is seen; and its words in the seven languages."""
+notifications; that it only listens, at most once a second and while Home is seen; and its words in the app's languages."""
 import re
 import shutil
 import tempfile
@@ -81,7 +81,7 @@ class Strip(unittest.TestCase):
         self.assertIn('getBooleanExtra("tdx_prepare", false)', read(S2 / 'main' / J / 'MainActivity.java'))
 
     def test_words(self):
-        for lang in ('es', 'pt', 'fr', 'id', 'ko', 'th', 'ar'):
+        for lang in ('es', 'pt', 'fr', 'id', 'ko', 'th', 'ar', 'vi'):
             rows = dict(l.split('\t')[:2] for l in read(APP / f'main/assets/3decker-nx/i18n/{lang}.tsv').splitlines() if '\t' in l and not l.startswith('#'))
             for en in ('Preparing {}', 'Preparing {} stopped', 'Tap to see why', 'Waiting to build {}', 'Paused: {}', 'Building {} with mods'):
                 self.assertTrue(rows.get(en), f'{lang}: {en}')
