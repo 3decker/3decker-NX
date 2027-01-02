@@ -637,7 +637,7 @@ final class UpdateRestore {
         return l;
     }
 
-    private static final Pattern TITLE = Pattern.compile("switch2?/(?:.*/)?([0-9A-Fa-f]{16})(?![0-9A-Fa-f]).*");
+    private static final Pattern TITLE = Pattern.compile("switch2?/(?:.*?/)?([0-9A-Fa-f]{16})(?![0-9A-Fa-f]).*");
     /** The Switch or Switch 2 title ID in a unit's name, null for another console's */
     static String title(String entry) { Matcher m = TITLE.matcher(entry); return m.matches() ? m.group(1).toUpperCase(Locale.ROOT) : null; }
 

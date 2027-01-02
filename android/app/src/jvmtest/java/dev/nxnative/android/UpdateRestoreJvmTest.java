@@ -344,7 +344,7 @@ public final class UpdateRestoreJvmTest {
 
     private static void titles() {
         check("0100000000010000".equals(UpdateRestore.title("switch/saves/0100000000010000_device")) && "010000000001ABCD".equals(UpdateRestore.title("switch/folders/010000000001abcd/My saves"))
-                && "0400000000010000".equals(UpdateRestore.title("switch2/beside/saves/0400000000010000")) && UpdateRestore.title("gba/saves/0100000000010000.srm") == null, "titles");
+                && "0400000000010000".equals(UpdateRestore.title("switch2/beside/saves/0400000000010000")) && "0100AAAAAAAAA000".equals(UpdateRestore.title("switch/folders/0100AAAAAAAAA000/0100BBBBBBBBB000")) && UpdateRestore.title("gba/saves/0100000000010000.srm") == null, "titles");
     }
 
     private static void child(File t, String stamp, int at) throws Exception {
