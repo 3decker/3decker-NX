@@ -82,6 +82,8 @@ STUBS = {
     static void written(String n, String k, Object v, boolean gaveUp) throws Exception { long end = System.nanoTime() + (gaveUp ? WAIT_MS * 1000000L : 0); Object o;
         while (!Objects.equals(o = new PrefsXml(get("shared_prefs/" + n + ".xml")).map.get(k), v) && System.nanoTime() < end) Thread.sleep(5);
         if (gaveUp) System.err.println("settle() gave up: " + k + " = " + v + (Objects.equals(o, v) ? " came later" : " never came")); is(o, v); }
+    /** All changes are written, in 10 s: the writing thread may be at one of its own tries, and a commit() that does not wait then says false */
+    static void done(String n) throws Exception { boolean ok = false; for (int i = 0; i < 500 && !(ok = sp(n).edit().commit()); i++) Thread.sleep(20); is(ok, true); }
     static void one() throws Exception {
         is(sp("first").getAll().size(), 0); is(new File(dir, "shared_prefs/first.xml").exists(), false);   // a first start, or Clear data
         String odd = "a<b>&\"'\n\t\u001f \u00e1\ud83d\ude00 "; Set<String> set = new HashSet<>(Arrays.asList("", odd, "z"));
@@ -127,14 +129,15 @@ STUBS = {
         is(sp("full").getAll().size(), 300); is(get("shared_prefs/full.xml"), cut); is(sp("full").edit().putInt("one", 1).commit(), false); is(sp("full").getAll().size(), 301); is(get("shared_prefs/full.xml"), cut);
         is(new SafePrefs(new File(dir, "shared_prefs"), new File(dir, "no_backup/settings"), "full2", false).edit().putInt("one", 1).commit(), false); is(get("shared_prefs/full2.xml"), cut);
         for (String n : new String[] {"full", "full2"}) { new File(dir, "no_backup/settings/" + n + ".new/x").delete(); new File(dir, "no_backup/settings/" + n + ".new").delete(); }
-        boolean ok = sp("full").edit().putInt("two", 2).commit(); for (int i = 0; i < 500 && !ok; i++) { Thread.sleep(20); ok = sp("full").edit().commit(); } is(ok, true);   // the writing thread may be at one of its own tries: a commit() that does not wait says false, and is written by it
-        is(new PrefsXml(get("shared_prefs/full.xml")).map.size(), 302); is(sp("full2").getAll().size(), 300); is(new PrefsXml(get("shared_prefs/full2.xml")).whole, true); is(get("no_backup/settings/full2.xml.damaged"), cut);
+        sp("full").edit().putInt("two", 2).commit(); done("full");
+        is(new PrefsXml(get("shared_prefs/full.xml")).map.size(), 302); for (int i = 0; i < 500 && !(new PrefsXml(get("shared_prefs/full2.xml")).map.containsKey("one")); i++) Thread.sleep(20);   // the change that could not be written waits, and is written by the writing thread's next try
+        PrefsXml two = new PrefsXml(get("shared_prefs/full2.xml")); is(two.whole, true); is(two.map.size(), 301); is(two.map.get("one"), 1); is(sp("full2").getAll().size(), 301); is(get("no_backup/settings/full2.xml.damaged"), cut);
         // another program's file is only looked at
         put("shared_prefs/azahar.xml", "<map><int"); put("shared_prefs/azahar.xml.bak", "<map><int name=\"a\" value=\"1\" /></map>"); Context c = new Context(); c.d = dir;
         is(SafePrefs.look(c, "azahar").getInt("a", 0), 1); is(get("shared_prefs/azahar.xml"), "<map><int"); is(new File(dir, "shared_prefs/azahar.xml.bak").exists(), true);
         // many threads of one process, commit and apply
         Thread[] t = new Thread[6]; for (int i = 0; i < t.length; i++) { int me = i; t[i] = new Thread(() -> { for (int n = 1; n <= 40; n++) { SharedPreferences.Editor e = sp("threads").edit().putInt(me + "." + n, n); if (n % 2 == 0) e.commit(); else e.apply(); is(sp("threads").getInt(me + "." + n, 0), n); } }); t[i].start(); }
-        for (Thread y : t) y.join(); is(sp("threads").edit().commit(), true); is(new PrefsXml(get("shared_prefs/threads.xml")).map.size(), 240);
+        for (Thread y : t) y.join(); done("threads"); is(new PrefsXml(get("shared_prefs/threads.xml")).map.size(), 240);
         long b = System.nanoTime(); for (int i = 0; i < 20000; i++) sp("threads").getInt("0.1", 0); System.err.println("open and read: " + (System.nanoTime() - b) / 20000 + " ns"); }
     static void held() throws Exception {   // another process stopped with the lock: a bounded wait, the change counts here, and is written once the lock is free
         sp("held").edit().putInt("a", 1).commit(); System.out.println("ready"); System.out.flush(); System.in.read();
