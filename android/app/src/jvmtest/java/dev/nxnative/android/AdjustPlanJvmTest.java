@@ -119,6 +119,15 @@ public final class AdjustPlanJvmTest {
                 s = new Sim(seed); s.heats = true; s.gpuMs = 15; s.cpuMs = 11; s.heat = 0.4; Sim free = new Sim(seed); free.heats = true; free.gpuMs = 15; free.cpuMs = 11; free.heat = 0.4;
                 for (long t = 0; t < 60 * 60_000; t += 5_000) free.live(5_000);
                 p = new AdjustPlan(goal); run(p, s, 60, null);
+                if (goal == AdjustPlan.COOL) {   // with the charger in there are no watts: the heat and the GPU's work decide, and it still cools
+                    Sim c = new Sim(seed); c.heats = true; c.gpuMs = 15; c.cpuMs = 11; c.heat = 0.4; c.watts = false;
+                    AdjustPlan cool = new AdjustPlan(goal); run(cool, c, 60, null);
+                    if (c.cap30 || c.floorOff || c.res > 0) plugged++;
+                    check(c.heat <= free.heat + 0.02 && changes <= 12, "charging, cooler: " + changes + " changes, heat " + c.heat + " / " + free.heat);
+                    c = new Sim(seed); c.heats = true; c.gpuMs = 15; c.cpuMs = 11; c.heat = 0.4; cool = new AdjustPlan(goal);
+                    run(cool, c, 60, (x, t) -> x.watts = t / 7_000 % 9 != 0);   // the charger in and out, also in the middle of a test
+                    check(c.heat <= free.heat + 0.02 && changes <= 12, "the charger in and out: " + changes + " changes, heat " + c.heat);
+                }
                 check(s.cap30 || s.fps() >= free.fps() * 0.97, "heating, goal " + goal + ": " + s.fps() + " against " + free.fps());
                 if (s.cap30 || s.floorOff || s.res > 0) { helped[goal]++; }
                 check((s.heat <= free.heat + 0.02 || goal != AdjustPlan.COOL && s.fps() > 1.1 * free.fps()) && changes <= 12, "heating, goal " + goal + ": " + changes + " changes, heat " + s.heat + " / " + free.heat);
@@ -150,6 +159,7 @@ public final class AdjustPlanJvmTest {
             s = new Sim(seed); s.silent = true; for (int goal = 0; goal < 3; goal++) { p = new AdjustPlan(goal); run(p, s, 30, null); check(changes == 0 && p.say() == 0, "nothing read, nothing done"); }
         }
         for (int g = 0; g < 3; g++) check(helped[g] >= 285, "heating, goal " + g + ": something good was found in " + helped[g] + " of 300");
+        check(plugged >= 285, "charging, cooler: something good was found in " + plugged + " of 300");
         check(missed <= 9, "a real saving not seen in " + missed + " of 300");   // (the watts' noise, 3 %, against a saving of 12 %)
         check(falseKeeps <= 6, "kept without a gain in " + falseKeeps + " of 300 noisy runs");
 
@@ -193,5 +203,5 @@ public final class AdjustPlanJvmTest {
         check(p.holdsAny() && p.undoAll(out) == 1 && out[0] == 0 && !p.holdsAny(), "all back");
         System.out.println("ok " + checks + " checks, " + falseKeeps + " of 300 very noisy runs kept a change that did nothing, " + missed + " of 300 missed a real saving");
     }
-    private static int falseKeeps, missed; private static final int[] helped = new int[3];
+    private static int falseKeeps, missed, plugged; private static final int[] helped = new int[3];
 }

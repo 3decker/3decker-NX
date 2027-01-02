@@ -15,7 +15,7 @@ The engine's pace window, every 5 s, through `Native.perfStatus` (`nxhost_perf_s
 | `gpu_mhz`, `floor` | The GPU's clock, where the phone lets it be read, and whether the engine's floor is on |
 | `rec` | The recording time a frame: shown to nobody yet, for a later rule about the processor |
 
-Also the phone's heat (`HeatRead`, with `HeatPlan`'s marks) and, unplugged, the battery's draw (`SessionStats.watts`). These stay on the phone; the log lines have no readings.
+Also the phone's heat (`HeatRead`, with `HeatPlan`'s marks) and, unplugged, the battery's draw (`BatteryWatch.watts`: the last reading, asked for every 5 s on a thread of its own; none with the charger in or when it is older than 6 s, and then the GPU's work and clock decide). These stay on the phone; the log lines have no readings.
 
 ## What limits the game
 

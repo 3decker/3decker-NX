@@ -63,9 +63,11 @@ public final class AutoTuneJvmTest {
         check(Double.isNaN(BatteryPower.watts(Integer.MIN_VALUE, 3860)) && Double.isNaN(BatteryPower.watts(-1085, -1)) && Double.isNaN(BatteryPower.watts(-1085, 50)) && Double.isNaN(BatteryPower.watts(0, 3860)), "missing readings: NaN");
         check(Double.isNaN(BatteryPower.watts(-15000, 3860)), "15000 read as mA is 58 W: not plausible, NaN");
         BatteryPower.Sums s = new BatteryPower.Sums();
-        check(Double.isNaN(s.meanW()) && Double.isNaN(s.whPer10Min()) && Double.isNaN(s.maxC), "no samples");
-        s.add(4.0, 35.0); s.add(Double.NaN, 37.5); s.add(5.0, 36.0);
-        check(Math.abs(s.meanW() - 4.5) < 1e-9 && Math.abs(s.whPer10Min() - 0.75) < 1e-9 && s.maxC == 37.5, "sums: mean of the discharging samples, Wh per 10 min, hottest");
+        check(Double.isNaN(s.meanW()) && Double.isNaN(s.maxW()) && Double.isNaN(s.maxC()), "no samples");
+        s.add(-1_000_000, 4000, false, 350); s.add(-1_250_000, 4000, false, 360); s.add(-1_125_000, 4000, false, 340); s.add(2_000_000, 4000, true, 375);
+        java.util.Map<String, String> m = new java.util.LinkedHashMap<>();
+        s.put(m);
+        check("4.50".equals(m.get("watts")) && "0.75".equals(m.get("wh10")) && "37.5".equals(m.get("batt_c")), "the game page's figures: mean without the charger, Wh per 10 min, hottest: " + m);
         System.out.println("ok " + n);
     }
 }

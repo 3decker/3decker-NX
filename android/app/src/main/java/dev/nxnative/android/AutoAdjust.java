@@ -196,14 +196,14 @@ final class AutoAdjust {
             in.hot = h >= HeatPlan.HOT || h >= HeatPlan.EARLY && gpu <= HeatPlan.CAPPED || s >= 2;
             in.cool = !in.hot && (Float.isNaN(h) ? s == 0 : h < HeatPlan.COOL && !(gpu < HeatPlan.UNCAPPED) && s <= 1);
         }
-        if (!(age >= 0) || age > 15_000 || t - (long) age - windowAt < 2_000) return;
+        if (!(age >= 0) || age > 15_000 || t - (long) age - windowAt < 2_000) { BatteryWatch.ask(c); return; }   // (between two windows: the battery's draw for the next one)
         windowAt = t - (long) age;
         in.fresh = true;
         in.still = Native.warmStatus() <= 0 && Native.moviePlaying() != 1;
         in.fps = AutoTune.num(st, "fps"); in.low = slow > 0 ? 1000 / slow : Double.NaN; in.period = AutoTune.num(st, "period");
         in.gpu50 = AutoTune.num(st, "gpu50"); in.gpu90 = AutoTune.num(st, "gpu90"); in.draws = AutoTune.num(st, "draws");
         if (in.gpu50 > 0 && in.draws > 0) reads++;
-        in.mhz = mhz > 0 ? mhz : Double.NaN; in.watts = SessionStats.watts(c);
+        in.mhz = mhz > 0 ? mhz : Double.NaN; in.watts = BatteryWatch.watts();
         in.cap = limit();
         int now = ResScale.live(), up = ResScale.higher(now);
         in.resUp = up == 0 ? 1 : (double) up * up / (now * now);

@@ -119,6 +119,9 @@ final class AllGamesPlay {
     private static final Map<Activity, String> keys = new WeakHashMap<>();
     private static final Map<Activity, Long> since = new WeakHashMap<>();
 
+    /** The key (console:path) of the game on this screen, null when it was started from the emulator's own list */
+    static String keyOf(Activity a) { return keys.get(a); }
+
     /** Every process: the emulators' screens count their time (NxApp) */
     static void install(Application app) {
         app.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
