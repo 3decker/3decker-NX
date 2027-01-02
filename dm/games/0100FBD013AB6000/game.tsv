@@ -29,8 +29,10 @@ depth_mode	zero
 fps_target	60
 present_interval	display
 
-# The crash at the start (README.md): off, a test
-option	DM_NVN_CTL_MEM	Loading crash (test)	Try it if the game closes while loading. The game then gets answers about its graphics memory closer to the console's. We do not own this game and have not tested it, so it may change nothing. If it still closes, send a report. Restart the game to apply.	restart
+option	DM_NVN_CTL_MEM	Loading crash (test)	On for now: in every log we got, the game closed before the first picture with this off. It makes graphics memory answers closer to the console's. Not proven: we do not own this game. If it goes worse, turn it off and send a report. Restart the game to apply.	restart
+# The crash at the start (README.md "The crash at the start"): a test, on since 2.1.9 though not proven. Every log of this game stops at the same place with it off, before any picture,
+# so there is no run to break. The player can turn it off. It goes back to off if a report says that it makes things worse
+recommend	any	option.DM_NVN_CTL_MEM=on
 
 shader_groups	/Media/=media /paks/=paks
 shader_note	SnowRunner shaders

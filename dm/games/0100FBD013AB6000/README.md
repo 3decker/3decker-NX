@@ -45,9 +45,9 @@ Where our host and nxnative (b69bc8a6), on which the game ran on a Mac, answer d
 
 **Not shown:** which of these, if any, leaves the pointer empty. We have no game files to read the code. The word 8 in the object may be that 8 or an alignment.
 
-- The game option **Loading crash (test)** (`DM_NVN_CTL_MEM`, off) answers as nxnative in all three. Not run on a phone.
+- The game option **Loading crash (test)** (`DM_NVN_CTL_MEM`; on by default since 2.1.9, below) answers as nxnative in all three. Not run on a phone.
 - The crash report now has `[dm] nvn last calls:` and `[dm] nvn last buffer` ([what they say](../../../peanuts-docs/reference/threads.md#a-crash-on-a-null-pointer-does-not-say-which-pointer)). Look there for `GetCommandMemoryUsed … = 0x8` after `EndRecording (empty)`, and for whether the game ever calls `AddControlMemory`: `control memory 0` in the second line means that it waits to be asked.
-- To check: the game with the option on.
+- To check: whether the game gets past this point with the option on.
 
 **What six later reports show** (#4106, #4224, #4442, #5674, #5676, #5692; 1.8.5 to 2.0.8, the same `main+0x1a85b68`). They have the `nvn last calls` lines asked for above, and all say the same:
 
@@ -56,6 +56,8 @@ Where our host and nxnative (b69bc8a6), on which the game ran on a Mac, answer d
 - **Loading crash (test)** was off in all of them, so nobody has tried it yet. It asks for that memory. #5692 was asked to.
 
 **Does it run for anyone?** No report shows it. Two graphics reports with 4 stars (#3347, #3542) carry logs of this same crash, at the same place, before any picture. #3621, with 5 stars, is about a preparation. Only #3337 says "Works", with no log and no text: the phone model, app version and settings are those of #3333, which crashed three minutes before with another driver, and a later report from the same model with #3337's driver crashes too (#3541). So neither the chip, the driver, the game version nor a setting tells a run that works from one that does not.
+
+**On by default since 2.1.9, and not proven.** `recommend any option.DM_NVN_CTL_MEM=on`. Every log of a start stops at this same place with the option off, before any picture, and nobody who was asked has answered, so there is no known run that it could break. The player can turn it off, and whoever turned it off or on before keeps that choice, also who turned it on and then off again: the app stores both. Only a reset of the game's settings or "Use recommended" goes back to the recommendation. No new Prepare. It goes back to off if a report says that it makes things worse. The Japanese release (`01003310159F8000`) keeps it off: no report of it has come.
 
 ## Open
 

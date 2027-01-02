@@ -1965,7 +1965,7 @@ NVN(nvnCommandBufferBeginRecording, void, NVNcommandBuffer *c) {
     if (o->recording) LOG("[RED] BeginRecording re-entered");
     o->recording = 2;   // 2: recording, no command yet (cmd_alloc sets begin)
 }
-// 3DECKER-NX: DM_NVN_CTL_MEM=1 (restart; off, a test for SnowRunner): a list takes control memory as on nxnative (seedds, MIT), where that game ran on a Mac. Each EndRecording takes one entry
+// 3DECKER-NX: DM_NVN_CTL_MEM=1 (restart; off but for SnowRunner, whose profile recommends it since 2.1.9, not proven): a list takes control memory as on nxnative (seedds, MIT), where that game ran on a Mac. Each EndRecording takes one entry
 // of it and asks the game's callback for control memory when there is none left, and an empty list takes no command memory: its END is the host's own. Without it the host never asks
 // for control memory, and an empty list counts 8 bytes of command memory (its END). At the game's crash its command buffer holds one empty list, 8 bytes
 static int g_ctl_mem = -1;

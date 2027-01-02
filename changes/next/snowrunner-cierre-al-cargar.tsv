@@ -1,0 +1,10 @@
+games	0100FBD013AB6000
+area	juego
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	5692 5674 5676 4442 4224
+es	La opción «Cierre al cargar (en prueba)» ahora viene encendida. En todos los registros que recibimos el juego se cierra antes de la primera imagen, y puede que esto ayude. No está demostrado: no tenemos este juego. Si ya la habías cambiado, se queda como la dejaste. No hay que volver a prepararlo. Cuéntanos si pasa de la carga.
+pt	A opção «Fechamento ao carregar (em teste)» agora vem ligada. Em todos os registros que recebemos o jogo fecha antes da primeira imagem, e isto pode ajudar. Não está provado: não temos este jogo. Se você já a tinha mudado, ela fica como você deixou. Não é preciso prepará-lo de novo. Conte se ele passa do carregamento.
+en	The option "Loading crash (test)" is now on from the start. In every log we got, the game closes before the first picture, and this may help. It is not proven: we do not own this game. If you had already changed it, it stays as you left it. You do not have to prepare it again. Tell us if it gets past loading.
+source	dm/games/0100FBD013AB6000/game.tsv recommend DM_NVN_CTL_MEM; not run on a phone
