@@ -29,6 +29,14 @@ def between(text, start, end):
 
 @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
 class Jvm(unittest.TestCase):
+    def test_where_a_folder_is(self):   # 3DECKER-NX: FolderPlace, what a folder's screen says when the app does not reach it
+        with tempfile.TemporaryDirectory(prefix='folderplace_') as t:
+            javarun.run(['javac', '-encoding', 'UTF-8', '-Xlint:all', '-Werror', '-d', t, str(FOLDERS / 'FolderList.java'), str(FOLDERS / 'FolderPlace.java'),
+                            str(APP / 'jvmtest/java/dev/peanuts/folders/FolderPlaceJvmTest.java')], check=True)
+            r = javarun.run(['java', '-cp', t, 'dev.peanuts.folders.FolderPlaceJvmTest'], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertRegex(r.stdout, r'^ok \d+')
+
     def test_jvm(self):
         with tempfile.TemporaryDirectory(prefix='folderlist_') as t:
             javarun.run(['javac', '-encoding', 'UTF-8', '-Xlint:all', '-Werror', '-d', t, str(FOLDERS / 'FolderList.java'),
@@ -88,6 +96,16 @@ class Keep(unittest.TestCase):
         self.assertIn('k.hooks.removeNote()', folders)
         self.assertIn('Remove takes the folder off the list. The files in it stay where they are.', (FOLDERS / 'FolderKind.java').read_text(encoding='utf-8'))
         self.assertNotRegex(folders, r'\.delete\(\)', 'removing a folder never deletes a file')
+
+
+    def test_a_folder_chosen_again(self):
+        """It takes the old one's place only when a folder was chosen: a picker that was closed leaves nothing behind for the next one"""
+        folders = src('ui/LibraryFolders.java')
+        picked = between(folders, 'static void picked(Activity a, FolderKind k, String path, Uri tree) {', '\n    }\n')
+        self.assertLess(picked.index('replacing = null;'), picked.index('if (path == null && tree == null)'))
+        self.assertIn('FolderPlace.replace(now, old, path)', picked)
+        where = between(folders, 'private static void where(', '\n    }\n')
+        self.assertNotIn('k.save(', where, 'the screen changes nothing by itself')
 
 
 class Text(unittest.TestCase):

@@ -2687,7 +2687,16 @@ Use a kit file	Pakai file kit
 Use a kit file…	Pakai file kit…
 Working	Bekerja
 Add a folder	Tambah folder
-This folder is not there now (an SD card that is out, say). Its games come back when it is.	Folder ini sekarang tidak ada (misalnya kartu SD yang dicabut). Game-nya kembali saat folder ada lagi.
+This folder is in your phone's own storage, not on the SD card. If your games are on the card, choose the folder again there.	Folder ini ada di penyimpanan ponselmu, bukan di kartu SD. Jika game-mu ada di kartu, pilih lagi foldernya di sana.
+This folder is on an SD card or USB drive that is not in your phone now. Its games come back when it is.	Folder ini ada di kartu SD atau drive USB yang sekarang tidak terpasang di ponselmu. Game-nya kembali saat kartu atau drive itu dipasang.
+This folder is on an SD card or USB drive that is not in your phone now. Another one is in. If you changed or formatted the card, choose the folder again.	Folder ini ada di kartu SD atau drive USB yang sekarang tidak terpasang di ponselmu. Ada yang lain terpasang. Jika kamu mengganti atau memformat kartunya, pilih lagi foldernya.
+The SD card or USB drive is in your phone, but this folder is not where it was. If you moved it or changed its name, choose it again.	Kartu SD atau drive USB terpasang di ponselmu, tetapi folder ini tidak ada di tempatnya semula. Jika kamu memindahkannya atau mengganti namanya, pilih lagi.
+This folder was in your phone's own storage, not on an SD card, and it is not there now. If you moved it or changed its name, choose it again.	Folder ini dulu ada di penyimpanan ponselmu, bukan di kartu SD, dan sekarang tidak ada. Jika kamu memindahkannya atau mengganti namanya, pilih lagi.
+This folder is there, but the app cannot open it. Choose another folder.	Folder ini ada, tetapi aplikasi tidak bisa membukanya. Pilih folder lain.
+The SD card or USB drive is in your phone, but the app cannot open this folder. Take the card out and put it back, or restart the phone. Then check that you can open the folder in the Files app.	Kartu SD atau drive USB terpasang di ponselmu, tetapi aplikasi tidak bisa membuka folder ini. Lepas kartunya lalu pasang lagi, atau mulai ulang ponsel. Lalu pastikan kamu bisa membuka folder itu di aplikasi File.
+The card that is in has a folder with the same name: {}	Kartu yang terpasang punya folder dengan nama yang sama: {}
+Use that folder	Pakai folder itu
+Choose the folder again	Pilih lagi foldernya
 What is in the folder?	Apa isi foldernya?
 Allow alarms	Izinkan alarm
 Android has no Alarms & reminders page here	Android tidak punya halaman Alarm & pengingat di sini

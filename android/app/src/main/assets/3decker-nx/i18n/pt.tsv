@@ -2687,7 +2687,16 @@ Use a kit file	Usar um arquivo de kit
 Use a kit file…	Usar um arquivo de kit…
 Working	Trabalhando
 Add a folder	Adicionar uma pasta
-This folder is not there now (an SD card that is out, say). Its games come back when it is.	Esta pasta não está aqui agora (um cartão SD removido, por exemplo). Os jogos dela voltam quando ela voltar.
+This folder is in your phone's own storage, not on the SD card. If your games are on the card, choose the folder again there.	Esta pasta está no armazenamento do seu celular, não no cartão SD. Se os seus jogos estão no cartão, escolha a pasta de novo nele.
+This folder is on an SD card or USB drive that is not in your phone now. Its games come back when it is.	Esta pasta está em um cartão SD ou pen drive que não está no seu celular agora. Os jogos dela voltam quando você o colocar.
+This folder is on an SD card or USB drive that is not in your phone now. Another one is in. If you changed or formatted the card, choose the folder again.	Esta pasta está em um cartão SD ou pen drive que não está no seu celular agora. Há outro colocado. Se você trocou ou formatou o cartão, escolha a pasta de novo.
+The SD card or USB drive is in your phone, but this folder is not where it was. If you moved it or changed its name, choose it again.	O cartão SD ou pen drive está no seu celular, mas esta pasta não está mais onde estava. Se você a moveu ou mudou o nome, escolha-a de novo.
+This folder was in your phone's own storage, not on an SD card, and it is not there now. If you moved it or changed its name, choose it again.	Esta pasta estava no armazenamento do seu celular, não em um cartão SD, e não está lá agora. Se você a moveu ou mudou o nome, escolha-a de novo.
+This folder is there, but the app cannot open it. Choose another folder.	Esta pasta está lá, mas o app não consegue abri-la. Escolha outra pasta.
+The SD card or USB drive is in your phone, but the app cannot open this folder. Take the card out and put it back, or restart the phone. Then check that you can open the folder in the Files app.	O cartão SD ou pen drive está no seu celular, mas o app não consegue abrir esta pasta. Tire o cartão e coloque-o de novo, ou reinicie o celular. Depois confira se você consegue abrir a pasta no app Arquivos.
+The card that is in has a folder with the same name: {}	O cartão que está colocado tem uma pasta com o mesmo nome: {}
+Use that folder	Usar essa pasta
+Choose the folder again	Escolher a pasta de novo
 What is in the folder?	O que tem na pasta?
 Allow alarms	Permitir alarmes
 Android has no Alarms & reminders page here	O Android não tem a página Alarmes e lembretes aqui

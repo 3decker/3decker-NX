@@ -17,6 +17,7 @@ import dev.nxnative.android.R;
 import dev.peanuts.folders.FolderKind;
 import dev.peanuts.folders.FolderKinds;
 import dev.peanuts.folders.FolderList;
+import dev.peanuts.folders.FolderPlace;
 import dev.peanuts.folders.OwnFolder;
 
 import java.io.File;
@@ -42,7 +43,7 @@ public final class LibraryFolders {
     private static final List<Added> added = new ArrayList<>();   // this round of the Add sheet
     private static boolean sheetOpen;                              // the Add sheet waits for the picker's answer: it opens again with it
     private static FolderKind lastKind;                            // the kind picked last in the sheet: its button has the focus when it opens again
-    private static String replacing;                               // a kind of one folder (max 1): the folder its sheet's Pick another replaces
+    private static String replacing;                               // the folder its sheet's Pick another (a kind of one folder) or Choose the folder again replaces, until the picker answers
     private static Activity rowsOf;
     private static View addRow;                                    // Settings' Add folder row: the folder rows stand before it, in its card
     private static final List<View> folderRows = new ArrayList<>();
@@ -237,11 +238,18 @@ public final class LibraryFolders {
 
     /** The system's folder picker for a kind (the Add sheet's choice, the first-run setup's steps, a build's "Add a DLC folder"); sheet: its answer opens the Add sheet again */
     static void pick(Activity a, FolderKind k, boolean sheet) {
+        pick(a, k, sheet, null);
+    }
+
+    /** again: the folder of the list the answer replaces, null for one more; the picker then opens at its card, when one is in */
+    private static void pick(Activity a, FolderKind k, boolean sheet, String again) {
         sheetOpen = sheet;
         lastKind = k;
+        replacing = again;
+        String card = again == null ? null : FolderPlace.pickerCard(again, volumes(a));
         Toasts.makeText(a, k.pick, Toast.LENGTH_LONG).show();
         Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
-        i.putExtra(DocumentsContract.EXTRA_INITIAL_URI, Uri.parse("content://com.android.externalstorage.documents/document/primary%3A"));
+        i.putExtra(DocumentsContract.EXTRA_INITIAL_URI, DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", (card == null ? "primary" : card) + ":"));
         a.startActivityForResult(i, k.request);
     }
 
@@ -253,6 +261,8 @@ public final class LibraryFolders {
     static void picked(Activity a, FolderKind k, String path, Uri tree) {
         boolean sheet = sheetOpen;
         sheetOpen = false;
+        String old = replacing;
+        replacing = null;   // whatever the answer: a picker that was closed must not make the next added folder take this one's place
         if (path == null && tree == null) { if (sheet) reopen(a); return; }
         if (path == null) {
             LibrarySettings.error(a, Upstream.refused(tree));
@@ -260,10 +270,15 @@ public final class LibraryFolders {
             return;
         }
         List<String> now = k.list(a), next = new ArrayList<>();
-        String old = replacing;
-        replacing = null;
-        if (old != null) now = FolderList.remove(now, old);
-        FolderList.Added r = FolderList.add(now, path, k.max, next);
+        FolderList.Added r;
+        if (old != null && k.max != 1) {   // in the old one's place (the first build folder is the default one)
+            List<String> with = FolderPlace.replace(now, old, path);
+            r = with == null ? FolderList.Added.ALREADY : FolderList.Added.ADDED;
+            if (with != null) next = with;
+        } else {
+            if (old != null) now = FolderList.remove(now, old);
+            r = FolderList.add(now, path, k.max, next);
+        }
         if (r == FolderList.Added.ALREADY) {
             Haptics.play(a.getWindow().getDecorView(), Haptics.Word.REJECT);
             Toasts.makeText(a, FolderList.clean(path) + " is already in the list", Toast.LENGTH_LONG).show();
@@ -312,8 +327,8 @@ public final class LibraryFolders {
             line = held == null ? k.about : held + ". " + k.about;
         }
         PUi.add(card, PUi.small(a, line), 4);
-        if (!new File(path).isDirectory() && dev.nxnative.android.Compat.allFiles())
-            box.note("This folder is not there now (an SD card that is out, say). Its games come back when it is.");
+        AlertDialog[] d = new AlertDialog[1];
+        where(a, k, path, box, d);
         if (k == FolderKinds.GAMES && FolderList.same(path, OwnFolder.dir(Environment.getExternalStorageDirectory()).getPath())) box.note(ownHelp(a));
         CharSequence note = k.hooks.removeNote();
         if (note != null) box.note(note);
@@ -327,8 +342,71 @@ public final class LibraryFolders {
         if (k.firstIsDefault && dirs.size() > 1 && !FolderList.same(dirs.get(0), path))
             b.setNegativeButton("Make default", (x, w) -> { k.save(a, FolderList.first(k.list(a), path)); changed(a); });
         else if (k.max == 1)
-            b.setNegativeButton("Pick another", (x, w) -> { replacing = path; pick(a, k, false); });
-        b.show();
+            b.setNegativeButton("Pick another", (x, w) -> pick(a, k, false, path));
+        d[0] = b.show();
+    }
+
+    // ---- 3DECKER-NX: where a folder is (FolderPlace) ----
+
+    private static final FolderPlace.Files FILES = new FolderPlace.Files() {
+        @Override public boolean isDirectory(String p) { return new File(p).isDirectory(); }
+        @Override public boolean opens(String p) {   // opened, not read: a folder can hold thousands of files
+            try (java.nio.file.DirectoryStream<java.nio.file.Path> s = java.nio.file.Files.newDirectoryStream(new File(p).toPath())) { return s != null; }
+            catch (java.io.IOException | RuntimeException e) { return false; }
+        }
+    };
+
+    /** The phone's storage, and the SD cards and USB drives Android lists */
+    private static List<FolderPlace.Volume> volumes(Activity a) {
+        List<FolderPlace.Volume> out = new ArrayList<>();
+        android.os.storage.StorageManager sm = a.getSystemService(android.os.storage.StorageManager.class);
+        if (sm != null) for (android.os.storage.StorageVolume v : sm.getStorageVolumes()) {
+            File dir = dev.nxnative.android.Compat.volumeDir(v);
+            String state = v.getState();
+            out.add(new FolderPlace.Volume(v.getUuid(), dir == null ? null : dir.getPath(), v.isPrimary() || v.isEmulated(),
+                    Environment.MEDIA_UNMOUNTABLE.equals(state) || Environment.MEDIA_NOFS.equals(state)));
+        }
+        return out;
+    }
+
+    /** A folder's screen when the app does not reach it: which case it is, and a button to choose it again; its own row stays until a folder is chosen */
+    private static void where(Activity a, FolderKind k, String path, Sheet.Body box, AlertDialog[] d) {
+        if (!dev.nxnative.android.Compat.allFiles()) {
+            box.note("The app needs All files access to read the games in these folders");
+            box.group(PUi.button(a, "Allow file access", PUi.Kind.TONAL, Haptics.on(Haptics.Word.TICK, v -> { d[0].dismiss(); LibrarySettings.openAccessSettings(a); })));
+            return;
+        }
+        List<FolderPlace.Volume> volumes = volumes(a);
+        boolean own = FolderPlace.onPhone(path, volumes), many = k.max != 1;   // a kind of one folder has its own Pick another
+        switch (FolderPlace.look(path, volumes, FILES)) {
+            case THERE:
+                if (k != FolderKinds.GAMES || !Library.scannedOnce() || holds(k, path) != null || !FolderPlace.ownWithCard(path, volumes)
+                        || FolderList.same(path, OwnFolder.dir(Environment.getExternalStorageDirectory()).getPath())) return;
+                box.note("This folder is in your phone's own storage, not on the SD card. If your games are on the card, choose the folder again there.");
+                break;
+            case NO_CARD:
+                box.note("This folder is on an SD card or USB drive that is not in your phone now. Its games come back when it is.");
+                break;
+            case OTHER_CARD:
+                box.note("This folder is on an SD card or USB drive that is not in your phone now. Another one is in. If you changed or formatted the card, choose the folder again.");
+                break;
+            case NOT_ON_CARD:
+                box.note("The SD card or USB drive is in your phone, but this folder is not where it was. If you moved it or changed its name, choose it again.");
+                break;
+            case NOT_ON_PHONE:
+                box.note("This folder was in your phone's own storage, not on an SD card, and it is not there now. If you moved it or changed its name, choose it again.");
+                break;
+            default:
+                box.note(own ? "This folder is there, but the app cannot open it. Choose another folder."
+                             : "The SD card or USB drive is in your phone, but the app cannot open this folder. Take the card out and put it back, or restart the phone. Then check that you can open the folder in the Files app.");
+        }
+        if (!many) return;
+        String same = FolderPlace.elsewhere(path, volumes, FILES);
+        if (same != null && k.list(a).stream().noneMatch(o -> FolderList.same(o, same))) {
+            box.note(Lang.format(a, "The card that is in has a folder with the same name: {}", same));
+            box.group(PUi.button(a, "Use that folder", PUi.Kind.TONAL, Haptics.on(Haptics.Word.TICK, v -> { d[0].dismiss(); sheetOpen = false; replacing = path; picked(a, k, same, null); })));
+        }
+        box.group(PUi.button(a, "Choose the folder again", PUi.Kind.TONAL, Haptics.on(Haptics.Word.TICK, v -> { d[0].dismiss(); pick(a, k, false, path); })));
     }
 
     /** What the library found in a folder, in a few words ("9 games", "4 updates and 2 DLC", "Builds of 3 games"); null before the first scan or for none */
