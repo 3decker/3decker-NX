@@ -255,23 +255,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     /** The overlay's text (build tag, stats, log lines): all one small size, 8 sp (at 11-12 sp they covered the touch buttons games put in the corners), white with a
      *  shadow on a faint dark pill with tight padding, so it reads over any scene; touches pass through to the controls */
     static final int OVERLAY_SP = 8;
-    private TextView overlayText(int gravity, float alpha) {
-        TextView t = new TextView(this);
-        float dp = getResources().getDisplayMetrics().density;
-        t.setTextColor(Color.WHITE);
-        t.setShadowLayer(2, 0, 0, Color.BLACK);
-        t.setTextSize(OVERLAY_SP);
-        t.setGravity(gravity);
-        t.setAlpha(alpha);
-        t.setPadding(Math.round(3 * dp), Math.round(1 * dp), Math.round(3 * dp), Math.round(1 * dp));
-        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
-        bg.setColor(0x80000000);
-        bg.setCornerRadius(3 * dp);
-        t.setBackground(bg);
-        t.setClickable(false);
-        t.setFocusable(false);
-        return t;
-    }
+    private TextView overlayText(int gravity, float alpha) { return Overlay.text(this, gravity, alpha); }   // 3DECKER-NX: shared with the other consoles' screens (StatsOverlay)
 
     /**
      * The overlay stays clear of the window's rounded corners and the display cutout (issue #105: the window is edge to edge, so a corner cut the top-right items in half).

@@ -58,7 +58,9 @@ $patch = Join-Path $here 'patches\flycast-3decker.patch'
 $stamp = Join-Path $core '.tdx-patch'
 # and Flycast's own later fixes (README.md, "Later fixes"), on top of it
 $fixes = Join-Path $here 'patches\flycast-fixes.patch'
-$want = (Get-FileHash $patch -Algorithm SHA256).Hash + '+' + (Get-FileHash $fixes -Algorithm SHA256).Hash
+# and the count of the pictures the game itself finished (retro_game_frames), for the app's frame rate, last
+$frames = Join-Path $here 'patches\flycast-frames.patch'
+$want = (Get-FileHash $patch -Algorithm SHA256).Hash + '+' + (Get-FileHash $fixes -Algorithm SHA256).Hash + '+' + (Get-FileHash $frames -Algorithm SHA256).Hash
 if (-not (Test-Path $stamp) -or (Get-Content $stamp -Raw).Trim() -ne $want) {
     git -C $core checkout -q -- .
     $new = Join-Path $core 'core\hw\naomi\naomi_no_roms.cpp'   # the patch's own file
@@ -67,6 +69,8 @@ if (-not (Test-Path $stamp) -or (Get-Content $stamp -Raw).Trim() -ne $want) {
     if ($LASTEXITCODE -ne 0) { throw 'the Flycast patch does not apply' }
     git -C $core apply --whitespace=nowarn --ignore-whitespace $fixes
     if ($LASTEXITCODE -ne 0) { throw 'Flycast''s later fixes do not apply' }
+    git -C $core apply --whitespace=nowarn --ignore-whitespace $frames
+    if ($LASTEXITCODE -ne 0) { throw 'the Flycast frames patch does not apply' }
     Set-Content -Path $stamp -Value $want -Encoding ascii
 }
 

@@ -65,13 +65,17 @@ foreach ($p in $pins) {
 # patches/armsx2-3decker.patch (README.md says what it does). A checkout with an older copy of it is put back first; .tdx-patch records which
 $core = Join-Path $Src 'armsx2'
 $patch = Join-Path $here 'patches\armsx2-3decker.patch'
+# and the count of the pictures the game itself finished (retro_game_frames), for the app's frame rate, on top of it
+$frames = Join-Path $here 'patches\armsx2-frames.patch'
 if (Test-Path $patch) {
     $stamp = Join-Path $core '.tdx-patch'
-    $want = (Get-FileHash $patch -Algorithm SHA256).Hash
+    $want = (Get-FileHash $patch -Algorithm SHA256).Hash + '+' + (Get-FileHash $frames -Algorithm SHA256).Hash
     if (-not (Test-Path $stamp) -or (Get-Content $stamp -Raw).Trim() -ne $want) {
         git -C $core checkout -q -- .
         git -C $core apply --whitespace=nowarn $patch
         if ($LASTEXITCODE -ne 0) { throw 'the ARMSX2 patch does not apply' }
+        git -C $core apply --whitespace=nowarn $frames
+        if ($LASTEXITCODE -ne 0) { throw 'the ARMSX2 frames patch does not apply' }
         Set-Content -Path $stamp -Value $want -Encoding ascii
     }
 }

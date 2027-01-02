@@ -1,6 +1,6 @@
 {
   global:
     retro_set_*; retro_init; retro_deinit; retro_api_version; retro_get_*; retro_run; retro_reset; retro_serialize; retro_serialize_size; retro_unserialize;
-    retro_cheat_reset; retro_cheat_set; retro_load_game; retro_load_game_special; retro_unload_game;   # not the libretro-common helpers inside it
+    retro_cheat_reset; retro_cheat_set; retro_load_game; retro_load_game_special; retro_unload_game; retro_game_frames;   # not the libretro-common helpers inside it
   local: *;
 };

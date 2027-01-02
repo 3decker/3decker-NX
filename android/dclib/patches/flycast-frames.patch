@@ -1,0 +1,21 @@
+diff --git a/shell/libretro/libretro.cpp b/shell/libretro/libretro.cpp
+index e3a88c2..d42f242 100644
+--- a/shell/libretro/libretro.cpp
++++ b/shell/libretro/libretro.cpp
+@@ -2768,8 +2768,16 @@ unsigned retro_api_version()
+    return RETRO_API_VERSION;
+ }
+ 
++// 3DECKER-NX: ours, not libretro's: the pictures the game itself has finished since it was opened, for the app's frame rate
++static uint64_t game_frames;
++extern "C" RETRO_API uint64_t retro_game_frames(void)
++{
++	return game_frames;
++}
++
+ void retro_rend_present()
+ {
++	game_frames++;	// 3DECKER-NX: called only for a picture that was not shown yet
+ 	if (!config::ThreadedRendering)
+ 		is_dupe = false;
+ }

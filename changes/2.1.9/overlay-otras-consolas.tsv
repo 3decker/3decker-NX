@@ -1,0 +1,9 @@
+games	-
+area	consolas
+kind	nuevo
+status	en prueba
+tier	todas
+es	El overlay de los juegos de Switch también sale ahora en los juegos de Game Boy, Nintendo DS, NES, Super Nintendo, Sega, PlayStation, PSP, Dreamcast y las demás consolas que se juegan en la misma pantalla, con los mismos ajustes, el mismo lugar y el mismo interruptor. El menú del juego lo muestra o lo oculta. Los cuadros por segundo son los que el juego termina de verdad, y solo salen donde se pueden saber: PlayStation, PSP y Dreamcast. En las demás se ven la temperatura, la batería y la memoria, sin un número inventado. Aún no lo hemos probado en un teléfono.
+pt	O overlay dos jogos de Switch agora também aparece nos jogos de Game Boy, Nintendo DS, NES, Super Nintendo, Sega, PlayStation, PSP, Dreamcast e dos outros consoles que são jogados na mesma tela, com os mesmos ajustes, o mesmo lugar e o mesmo interruptor. O menu do jogo mostra ou oculta. Os quadros por segundo são os que o jogo realmente termina, e só aparecem onde dá para saber: PlayStation, PSP e Dreamcast. Nos outros aparecem a temperatura, a bateria e a memória, sem um número inventado. Ainda não testamos em um celular.
+en	The Switch games' overlay now also shows over the games of Game Boy, Nintendo DS, NES, Super Nintendo, Sega, PlayStation, PSP, Dreamcast and the other consoles played on the same screen, with the same settings, the same place and the same switch. The game's menu shows or hides it. The frames a second are the ones the game really finishes, and show only where they can be known: PlayStation, PSP and Dreamcast. The others show the temperature, the battery and the memory, without a made-up number. Not tested on a phone yet.
+source	StatsOverlay, GameRate, Overlay, Hud; retro_game_frames in each core (android/*lib/patches/*-frames.patch); dm/tools/tests/test_android_stats_overlay.py

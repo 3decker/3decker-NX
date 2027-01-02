@@ -1,3 +1,20 @@
+diff --git a/libretro/libretro.cpp b/libretro/libretro.cpp
+index e8d1e3c..e8d1e3d 100644
+--- a/libretro/libretro.cpp
++++ b/libretro/libretro.cpp
+@@ -2017,6 +2017,12 @@ RETRO_API unsigned retro_api_version(void) {
+     return RETRO_API_VERSION;
+ }
+ 
++// 3DECKER-NX: ours, not libretro's: the pictures the game itself has finished since it was opened, for the app's frame rate
++RETRO_API uint64_t retro_game_frames(void)
++{
++    return g_guest_swaps.load(std::memory_order_relaxed);
++}
++
+ #ifdef _WIN32
+ // Whether a Direct3D 12 device can be made on the default adapter: the
+ // Graphics API option is offered, and D3D12 used, only then
 diff --git a/libretro/CMakeLists.txt b/libretro/CMakeLists.txt
 index bb4a852..356539e 100644
 --- a/libretro/CMakeLists.txt

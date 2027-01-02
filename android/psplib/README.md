@@ -65,7 +65,7 @@ libkirk is PPSSPP's reimplementation of the console's cipher chip and carries th
 powershell -File android/psplib/build_psp.ps1 -Src <a folder outside the repository> -Jobs 4
 ```
 
-It fetches the commits above, applies `patches/ppsspp-3decker.patch` and `patches/ppsspp-fixes.patch` ([Later fixes](#later-fixes)), builds the arm64-v8a library with the core's own CMake files, NDK 28.2.13676358 and CMake 3.31.6 (16 KB pages, C++
+It fetches the commits above, applies `patches/ppsspp-3decker.patch` and `patches/ppsspp-fixes.patch` ([Later fixes](#later-fixes)) and `patches/ppsspp-frames.patch` (the count behind the overlay's frame rate, [android/gbalib](../gbalib/README.md)), builds the arm64-v8a library with the core's own CMake files, NDK 28.2.13676358 and CMake 3.31.6 (16 KB pages, C++
 library inside, only libretro's entry points visible), draws the fonts, packs `psp-system.zip` and then the AAR, which is kept out of git. Nothing prebuilt is downloaded. It needs JDK 17,
 Git and Python 3.14 with Pillow and fontTools. `-CoreOnly` stops before Gradle.
 

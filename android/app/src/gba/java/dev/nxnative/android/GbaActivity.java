@@ -68,6 +68,7 @@ public final class GbaActivity extends ComponentActivity {
     private String path, name, saveName;
     private RetroPlay play;      // 3DECKER-NX: save states, the automatic one, fast forward
     private RetroPanel panel;    // 3DECKER-NX: buttons on a handheld's second screen
+    private StatsOverlay stats;   // 3DECKER-NX: the overlay of the Switch games, over this one
     private RetroSave battery;   // the battery save on disk
     private volatile boolean loaded;   // the first frame was drawn: the core has the game, its save can be read and written
     private boolean menuOpen, padsHidden, byController;
@@ -672,6 +673,16 @@ public final class GbaActivity extends ComponentActivity {
         if (nds) root.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> { if (second != null && (r - l != or - ol || b - t != ob - ot)) v.post(this::place); });
         setContentView(root);
         immersive();
+        stats = new StatsOverlay(this, root, new StatsOverlay.Source() {   // 3DECKER-NX
+            @Override public long frames() { return com.swordfish.libretrodroid.LibretroDroid.gameFrames(); }   // -1 from a core that cannot tell (android/gbalib/README.md)
+            @Override public boolean playing() { return loaded && host.playing(); }
+            @Override public String driver() {   // the others draw with the phone's own OpenGL
+                if (!x360) return null;
+                GpuDriver.Info d = X360.driver(GbaActivity.this);
+                return d != null ? d.label() : "";
+            }
+        });
+        if (getLifecycle().getCurrentState() == Lifecycle.State.RESUMED) stats.resume();
 
         GbaBridge.watch(this, view, new GbaBridge.ViewListener() {
             @Override public void onFirstFrame() {
@@ -1091,7 +1102,13 @@ public final class GbaActivity extends ComponentActivity {
         } catch (RuntimeException e) { Log.w(TAG, "battery save: " + e); }
     }
 
+    @Override protected void onResume() {
+        super.onResume();
+        if (stats != null) stats.resume();   // 3DECKER-NX
+    }
+
     @Override protected void onPause() {
+        if (stats != null) stats.pause();   // 3DECKER-NX
         saveBattery();
         if (play != null && battery != null) play.left(battery.bytes());   // after it: the automatic state notes the save it goes with
         super.onPause();
@@ -1158,6 +1175,7 @@ public final class GbaActivity extends ComponentActivity {
         if (small != null && loaded && small.turns()) { items.add(Lang.any(this, "Turn the picture")); acts.add(() -> smallChange(small.turn())); }
         if (small != null && loaded && small.otherPad() != null) { items.add(small.otherPad()); acts.add(() -> smallChange(small.changePad())); }
         items.add(padsHidden ? Lang.any(this, "Show on-screen buttons") : Lang.any(this, "Hide on-screen buttons")); acts.add(() -> showPads(padsHidden));
+        if (stats != null) stats.menu(items, acts);   // 3DECKER-NX: show or hide the overlay
         items.add(Lang.any(this, "Button size and place")); acts.add(() -> { padSheet = true; if (padsHidden) showPads(true); RetroPads.sheet(this, padKey(), () -> { RetroPads.apply(this, padKey(), left, right); place(); },
                 () -> { padSheet = false; resumeAfterMenu(); }); });
         items.add(Lang.any(this, "Picture")); acts.add(() -> { padSheet = true; RetroPicture.sheet(this, padKey(), this::pictureChanged, () -> { padSheet = false; resumeAfterMenu(); }); });

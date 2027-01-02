@@ -40,7 +40,7 @@ a GPL-3.0 app. The notices are in the APK: `flycast-GPL-2.0.txt`, `dc-libraries.
 powershell -File android/dclib/build_dc.ps1 -Src <a folder outside the repository> -Jobs 4
 ```
 
-It fetches the commits above, applies `patches/flycast-3decker.patch` and `patches/flycast-fixes.patch` ([Later fixes](#later-fixes)), builds the arm64-v8a library with the core's own CMake files, NDK 28.2.13676358 and CMake 3.31.6 (16 KB pages, C++
+It fetches the commits above, applies `patches/flycast-3decker.patch` and `patches/flycast-fixes.patch` ([Later fixes](#later-fixes)) and `patches/flycast-frames.patch` (the count behind the overlay's frame rate, [android/gbalib](../gbalib/README.md)), builds the arm64-v8a library with the core's own CMake files, NDK 28.2.13676358 and CMake 3.31.6 (16 KB pages, C++
 library inside, only libretro's entry points visible) and packs the AAR, which is kept out of git. Nothing prebuilt is downloaded. It needs JDK 17 and Git. `-CoreOnly` stops before Gradle.
 
 The patch, marked `3DECKER-NX` in the source:

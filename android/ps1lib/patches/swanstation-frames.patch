@@ -1,0 +1,84 @@
+diff --git a/src/core/gpu.cpp b/src/core/gpu.cpp
+index cb43483..8b2b0d5 100644
+--- a/src/core/gpu.cpp
++++ b/src/core/gpu.cpp
+@@ -1126,6 +1126,7 @@ void GPU::WriteGP1(uint32_t value)
+       {
+         SynchronizeCRTC();
+         m_crtc_state.regs.display_address_start = new_value;
++        System::NewPicture(); // 3DECKER-NX
+         UpdateCRTCDisplayParameters();
+       }
+     }
+diff --git a/src/core/system.cpp b/src/core/system.cpp
+index 8d2977e..5f28de3 100644
+--- a/src/core/system.cpp
++++ b/src/core/system.cpp
+@@ -99,6 +99,8 @@ TickCount g_ticks_per_second = MASTER_CLOCK;
+ static TickCount s_max_slice_ticks = MASTER_CLOCK / 10;
+ static uint32_t s_frame_number = 1;
+ static uint32_t s_internal_frame_number = 0;
++static uint64_t s_game_frames = 0;    // 3DECKER-NX
++static bool s_new_picture = false;    // 3DECKER-NX
+ 
+ static std::string s_running_game_path;
+ static std::string s_running_game_code;
+@@ -157,8 +159,26 @@ uint32_t GetFrameNumber(void)
+   return s_frame_number;
+ }
+ 
++// 3DECKER-NX
++void NewPicture()
++{
++  s_new_picture = true;
++}
++
++// 3DECKER-NX
++uint64_t GetGameFrames()
++{
++  return s_game_frames;
++}
++
+ void FrameDone()
+ {
++  // 3DECKER-NX
++  if (s_new_picture)
++  {
++    s_new_picture = false;
++    s_game_frames++;
++  }
+   s_frame_number++;
+   CPU::g_state.frame_done = true;
+   CPU::g_state.downcount = 0;
+diff --git a/src/core/system.h b/src/core/system.h
+index dca5e57..0c9bccf 100644
+--- a/src/core/system.h
++++ b/src/core/system.h
+@@ -84,6 +84,10 @@ bool InjectEXEFromBuffer(const void* buffer, uint32_t buffer_size, bool patch_lo
+ uint32_t GetFrameNumber();
+ void FrameDone();
+ 
++/// 3DECKER-NX: the game put another picture of its memory on show; and how many it did since the start, at most one for each frame of the console
++void NewPicture();
++uint64_t GetGameFrames();
++
+ const std::string& GetRunningCode();
+ float GetVerticalFrequency();
+ 
+diff --git a/src/libretro/libretro_host_interface.cpp b/src/libretro/libretro_host_interface.cpp
+index f57e494..8bf260a 100644
+--- a/src/libretro/libretro_host_interface.cpp
++++ b/src/libretro/libretro_host_interface.cpp
+@@ -93,6 +93,12 @@ RETRO_API unsigned retro_api_version(void)
+   return RETRO_API_VERSION;
+ }
+ 
++// 3DECKER-NX: ours, not libretro's: the pictures the game itself has finished since it was opened, for the app's frame rate
++extern "C" RETRO_API uint64_t retro_game_frames(void)
++{
++  return System::GetGameFrames();
++}
++
+ RETRO_API void retro_init(void)
+ {
+   g_host_interface_storage.Initialize();

@@ -39,7 +39,7 @@ listed, with every notice, in `project/ps2/src/main/assets/licenses/ps2-librarie
 powershell -File android/ps2lib/build_ps2.ps1 -Src <a folder outside the repository, with a short path> -Jobs 3
 ```
 
-It fetches the commits above, builds the libraries, applies `patches/armsx2-3decker.patch`, builds the arm64-v8a core with its own CMake files, NDK 28.2.13676358 and CMake 3.31.6 (16 KB
+It fetches the commits above, builds the libraries, applies `patches/armsx2-3decker.patch` and `patches/armsx2-frames.patch` (the count behind the overlay's frame rate, [android/gbalib](../gbalib/README.md)), builds the arm64-v8a core with its own CMake files, NDK 28.2.13676358 and CMake 3.31.6 (16 KB
 pages, the C++ library inside, only libretro's entry points visible) and packs the AAR, which is kept out of git. Nothing prebuilt is downloaded. It needs JDK 17, Git and Python 3.
 `-DepsOnly` and `-CoreOnly` stop earlier.
 
