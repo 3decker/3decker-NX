@@ -1,9 +1,9 @@
 games	0100670014482000 0100670014482001 0100670014482002 0100670014482003
 kind	arreglo
-status	en prueba
+status	problema conocido
 tier	todas
-reports	7491 6341 6335 6231 6201 3755
-es	La parte 3D que se quedaba negra debería verse. No hay que volver a prepararlo. Con un driver Turnip es donde más esperamos que funcione; en Mali puede que no baste. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».
-pt	A parte 3D que ficava preta deve aparecer. Não é preciso preparar de novo. É com um driver Turnip que mais esperamos que funcione; em Mali pode não bastar. Ainda não testamos em um celular: conte como foi em «Reportar este jogo».
-en	The 3D part that stayed black should now show. No need to prepare it again. We expect it to work best with a Turnip driver; on Mali it may not be enough. We have not tested it on a phone: tell us how it goes with «Report this game».
+reports	8316 7491 6341 6335 6231 6201 3755
+es	Un primer intento para la parte 3D que se queda negra. No basta: con esta versión, Assassin's Creed II sigue en negro al empezar a jugar en un teléfono que usa un driver Turnip.
+pt	Uma primeira tentativa para a parte 3D que fica preta. Não basta: com esta versão, Assassin's Creed II continua preto ao começar a jogar em um celular que usa um driver Turnip.
+en	A first try at the 3D part that stays black. It is not enough: with this version, Assassin's Creed II is still black when play starts, on a phone that uses a Turnip driver.
 source	dm/games/0100670014482000..3/game.tsv DM_VK_TBUF_ALIGN; dm/gfx/vk_android_mali/vka_dev.c vka_tbuf_align

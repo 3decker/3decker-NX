@@ -6,6 +6,11 @@
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 > - It is a collection: Prepare also prepares the games it starts.
 > - Its profile turns `DM_VK_TBUF_ALIGN` on: the game's culling pass writes what is in view into texel buffers that do not start on a 64-byte boundary, and left unbound the scene is culled. Found by ddagent on Assassin's Creed II 1.3 (peanuts-native 34e0d091b, where it then played for 30 minutes on an Adreno 740). A driver that allows no such offset (Qualcomm's own, and maybe Mali's) still needs that author's second change, which is not here (#2035): use Turnip.
+>
+> **Still black, 2027-01-01 (report #8316: AYN Thor, Turnip T30, app 2.1.7).** `DM_VK_TBUF_ALIGN` was on and Assassin's Creed II was black as soon as play started, so it is not enough. The log asks for two shaders the library lacks as that scene loads, `2405a4193559eaec` and `b05bb9f374d13764`, and makes no compute pipeline in the whole run.
+> - **Proven:** both are compute shaders in `main` itself (`main+0x261d980` and `+0x261f235` by the `shader_map.tsv` of Peanuts Native's pull request #2040, which has seven there). Their code has no header, so our split could not tell it from the bytes on the other side and left them out of every pack. `ssr_scimitar_main.py` (from its #2036) reads the record's own header. Checked with made-up shaders only: we do not have this game.
+> - **Probable, not proven:** that this is the black scene. The runs that drew it, on a Mac and on an Adreno 740, had both shaders; the author of #2040 saw the collection's menu go black when the first one's dispatch was skipped. What they compute here is not known.
+> - A pack made before 2.1.9 lacks them, so it must be prepared again; its cover offers it (`remake_before`) and nothing is forced.
 
 Switch update 1.3 (`v196608`) includes four AArch64 programs. They share Nintendo SDK 11.4.3, NVN and the Ubisoft Scimitar engine. Program 0 starts the collection selector and relaunches itself with the launcher disabled for Assassin’s Creed II.
 

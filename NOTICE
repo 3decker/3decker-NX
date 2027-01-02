@@ -140,8 +140,9 @@ Metroid Prime 4: Beyond's patch (dm/games/010019A01E2F2000/patches.tsv) from Pea
 
 The shader split's reader of Ubisoft's .forge archives (dm/gfx/tools/forge.py, ssr_forge.py) and its test cases after nxnative
 (https://github.com/seedds/nxnative), under the MIT notice preserved below (Copyright (c) 2026 seedds), its jobs after Peanuts Native's
-pull request #2036 (https://github.com/igawa6/peanuts-native/pull/2036) by ddagent, GPL-3.0-or-later; vka_tbuf_align.h and its test from
-its #2062 by ingnanoIan (and, for The Ezio Collection, the cause found by ddagent in its 34e0d091b) and the shared cube map images in vka_tex.c from its #2266 by thedonmoose, GPL-3.0-or-later
+pull request #2036 (https://github.com/igawa6/peanuts-native/pull/2036) by ddagent, GPL-3.0-or-later, and from the same pull request the
+reader of the shaders in main (ssr_scimitar_main.py); vka_tbuf_align.h and its test from
+its #2062 by ingnanoIan (and, for The Ezio Collection, the cause of its culled scene found by ddagent in its 34e0d091b) and the shared cube map images in vka_tex.c from its #2266 by thedonmoose, GPL-3.0-or-later
 
 The shader split's reader of PH3's .pka archives and Falcom's .pkg packages (dm/gfx/tools/ssr_falcom.py) and its test cases after nxnative
 (https://github.com/seedds/nxnative, commit f1cc3fd), under the MIT notice preserved below (Copyright (c) 2026 seedds)
