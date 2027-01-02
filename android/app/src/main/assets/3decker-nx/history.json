@@ -5469,9 +5469,9 @@
     "todas"
    ],
    "text": {
-    "es": "Los cuadros lentos de World War Z deberían durar menos, sobre todo con la edición Mali: la app revisaba a cada momento trozos grandes de texturas que no habían cambiado, y ahora se salta parte de esa revisión. Aún no lo hemos probado en un teléfono y no sabemos cuánto mejora.",
-    "pt": "Os quadros lentos de World War Z devem durar menos, principalmente com a edição Mali: o app conferia a todo momento pedaços grandes de texturas que não tinham mudado, e agora pula parte dessa conferência. Ainda não testamos em um celular e não sabemos quanto melhora.",
-    "en": "The slow frames of World War Z should be shorter, mostly with the Mali edition: the app kept checking large pieces of textures that had not changed, and now skips part of that check. Not tested on a phone yet, and we do not know how much it helps."
+    "es": "Los cuadros lentos de World War Z deberían durar menos, sobre todo con la edición Mali: la app revisaba a cada momento trozos grandes de texturas que no habían cambiado, y ahora se salta parte de esa revisión. Parte del cambio vale para todos los juegos de Switch 1, pero no sabemos si en otros se nota. Aún no lo hemos probado en un teléfono y no sabemos cuánto mejora.",
+    "pt": "Os quadros lentos de World War Z devem durar menos, principalmente com a edição Mali: o app conferia a todo momento pedaços grandes de texturas que não tinham mudado, e agora pula parte dessa conferência. Parte da mudança vale para todos os jogos de Switch 1, mas não sabemos se dá para notar em outros. Ainda não testamos em um celular e não sabemos quanto melhora.",
+    "en": "The slow frames of World War Z should be shorter, mostly with the Mali edition: the app kept checking large pieces of textures that had not changed, and now skips part of that check. Part of the change applies to every Switch 1 game, but we do not know if it can be noticed in others. Not tested on a phone yet, and we do not know how much it helps."
    },
    "area": "gráficos",
    "reports": [
