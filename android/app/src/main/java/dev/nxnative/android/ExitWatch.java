@@ -263,6 +263,14 @@ public final class ExitWatch {
         return e == null ? null : e.why;
     }
 
+    /** 3DECKER-NX: whether the last run was this game's own play and ended by a fault of the game (ExitNotice.fault), told to the player already or not */
+    static boolean fault(Context c, String id) {
+        Map<String, String> rec = new java.util.HashMap<>(read(c));
+        if (!id.equals(rec.get("title")) || "1".equals(rec.get("prep"))) return false;
+        rec.remove("shown");
+        return ExitNotice.fault(cause(c, rec, false));
+    }
+
     // ---- The log's digest (LogDigest, with dm/tools/log_rules.tsv and log_noise.tsv from the APK's assets) ----
     private static List<LogDigest.Row> rules, noise;
     private static List<Errors.Row> errors;

@@ -56,10 +56,28 @@ public final class Fps30PlanJvmTest {
 
         // a game that closes soon after
         int s = Fps30Plan.starts(0);
-        is(Fps30Plan.closed(s), true, "closed in its first run");
-        is(Fps30Plan.closed(Fps30Plan.stopped(s)), false, "the player stopped it");
-        is(Fps30Plan.closed(Fps30Plan.ran(s)), false, "it ran long enough");
-        is(Fps30Plan.closed(Fps30Plan.starts(Fps30Plan.ran(s | Fps30Plan.TOLD))), false, "a later crash is not blamed on it");
+        is(Fps30Plan.closed(s, true), true, "a crash in its first run");
+        is(Fps30Plan.closed(s, false), false, "swiped away, or ended for memory");
+        is(Fps30Plan.closed(Fps30Plan.stopped(s), true), false, "the player stopped it");
+        is(Fps30Plan.closed(Fps30Plan.ran(s), true), false, "it ran long enough");
+        is(Fps30Plan.closed(Fps30Plan.starts(Fps30Plan.ran(s | Fps30Plan.TOLD)), true), false, "a later crash is not blamed on it");
+        is(Fps30Plan.isOut(Fps30Plan.out(s)), true, "out");
+        is(Fps30Plan.closed(Fps30Plan.out(s), true), false, "said once");
+        is(Fps30Plan.isOut(Fps30Plan.again(Fps30Plan.out(s))), false, "the player turned it on again");
+        java.util.Map<String, String> run = ExitNotice.parse("title=x\nstate=running\n");
+        is(ExitNotice.fault(ExitNotice.cause(run, ExitNotice.USER_REQUESTED, 0, null, false, "")), false, "swiped away");
+        is(ExitNotice.fault(ExitNotice.cause(run, ExitNotice.OTHER, 0, "SwipeUpClean", false, "")), false, "swiped away, as Xiaomi says it");
+        is(ExitNotice.fault(ExitNotice.cause(run, ExitNotice.LOW_MEMORY, 0, null, false, "")), false, "memory");
+        is(ExitNotice.fault(ExitNotice.cause(run, ExitNotice.SIGNALED, 9, null, false, "")), false, "killed, nobody says why");
+        is(ExitNotice.fault(ExitNotice.cause(run, ExitNotice.NONE, 0, null, false, "")), false, "Android 10: no exit info");
+        is(ExitNotice.fault(ExitNotice.cause(run, ExitNotice.CRASH_NATIVE, 11, null, false, "")), true, "a crash");
+        is(ExitNotice.fault(ExitNotice.cause(ExitNotice.parse("state=native"), ExitNotice.NONE, 0, null, false, "")), true, "a crash the app saw");
+
+        // going back in a run that started at 30
+        java.util.List<String> none = java.util.Collections.emptyList(), owned = java.util.Arrays.asList("DM_FPS_LIMIT=60", "DM_FPS_LIMIT=0");
+        is(Fps30Plan.startLimit(none, 0), 0, "a game with no limit gets none");
+        is(Fps30Plan.startLimit(none, 60), 60, "the profile's own, which the host takes by itself");
+        is(Fps30Plan.startLimit(owned, 60), 0, "Game owned: none, the last line counts");
         is(Fps30Plan.ran(s | Fps30Plan.TOLD) & Fps30Plan.TOLD, Fps30Plan.TOLD, "the line stays said");
 
         // the phone reaches 30

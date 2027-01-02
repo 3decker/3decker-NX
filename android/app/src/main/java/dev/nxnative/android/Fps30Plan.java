@@ -56,8 +56,9 @@ final class Fps30Plan {
     static boolean cap(int kind, Boolean own, int every, boolean ownCap) { return !row(kind) && !ownCap && (own != null ? own : acts(kind, every)); }
 
     // ---- a game's memory (fps30_state@<title ID>) ----
-    /** TRYING: turned on, no run of RAN_MS with it yet; RAN: one was; TOLD: the slow motion line was shown */
-    static final int TRYING = 1, RAN = 2, TOLD = 4;
+    /** TRYING: turned on, no run of RAN_MS with it yet; RAN: one was; TOLD: the slow motion line was shown; OUT: it closed in its first
+     *  RAN_MS with 30, so 30 stays off in it until the player turns it on there. Not the player's own choice (fps30@), which is never written for them */
+    static final int TRYING = 1, RAN = 2, TOLD = 4, OUT = 8;
     /** Play with the limit after which the game counts as running with it */
     static final long RAN_MS = 90_000;
     /** A run starts (or 30 is turned on) with 30 on */
@@ -65,8 +66,19 @@ final class Fps30Plan {
     static int ran(int s) { return (s | RAN) & ~TRYING; }
     /** The player stopped it: not a game that closed */
     static int stopped(int s) { return s & ~TRYING; }
-    /** At a new start: the last run with it ended by itself before RAN_MS, so this one starts without */
-    static boolean closed(int s) { return (s & TRYING) != 0; }
+    /** At a new start: the last run with it ended before RAN_MS, and by a fault of the game (ExitNotice.fault), not by the player or for memory; so this one starts without */
+    static boolean closed(int s, boolean fault) { return fault && (s & TRYING) != 0; }
+    static int out(int s) { return (s | OUT) & ~TRYING; }
+    static boolean isOut(int s) { return (s & OUT) != 0; }
+    /** The player turned it on in the game */
+    static int again(int s) { return s & ~(TRYING | OUT); }
+
+    /** The limit the host would hold in a run that starts without Run at 30 fps: the last DM_FPS_LIMIT of its start lines, else the profile's own (0: none) */
+    static int startLimit(java.util.List<String> env, int profileLimit) {
+        int v = profileLimit;
+        for (String l : env) if (l.startsWith("DM_FPS_LIMIT=")) v = Integer.parseInt(l.substring("DM_FPS_LIMIT=".length()));
+        return v;
+    }
 
     /**
      * Whether the phone reaches the 30 it was given. A limit can make a phone slower: with less to do its processor clock drops, and Mario Kart World on a hot phone

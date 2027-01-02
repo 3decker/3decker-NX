@@ -160,6 +160,12 @@ final class ExitNotice {
     }
 
     /**
+     * 3DECKER-NX: whether a cause (cause()) is a fault of the game itself: a crash, a fatal error, the GPU, an error end, or no answer. Not memory, not a kill nobody explains
+     * (a swipe away looks like that on some phones, and on Android 10 every end does), not the player. Fps30's guard
+     */
+    static boolean fault(String why) { return why != null && (why.equals(NATIVE) || why.equals(FATAL) || why.equals(GPU) || why.equals(HOST_ERROR) || why.equals(ANR_TEXT)); }
+
+    /**
      * 3DECKER-NX: the text for a game's screen restored after its process ended in the background (GameActivity.onCreate). A cause that says so itself, and that unsaved progress
      * is lost, stands alone. The parts are lines of their own: the app's language is looked up by line
      */

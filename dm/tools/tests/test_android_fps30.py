@@ -13,7 +13,7 @@ import test_android_frame_rate_games as frame
 REPO = Path(__file__).resolve().parents[3]
 JAVA = REPO / 'android/app/src/main/java/dev/nxnative/android'
 TEST = REPO / 'android/app/src/jvmtest/java/dev/nxnative/android/Fps30PlanJvmTest.java'
-RULE = [JAVA / n for n in ('Profile.java', 'FrameRateCaps.java', 'FrameCap.java', 'Fps30Plan.java')]
+RULE = [JAVA / n for n in ('Profile.java', 'FrameRateCaps.java', 'FrameCap.java', 'Fps30Plan.java', 'ExitNotice.java')]
 GROUPS = r'''package dev.nxnative.android;
 import java.nio.file.*;
 public final class Groups {
@@ -24,6 +24,15 @@ public final class Groups {
             int rates = FrameRateCaps.startRates(p, null);
             if (!lim && rates < 0 && (!p.fpsLocks.isEmpty() || p.steps)) rates = FrameRateCaps.VSYNC_RATES;
             boolean has30 = FrameRateCaps.contains(lim ? FrameRateCaps.paceCaps(p) : FrameRateCaps.targetCaps(p, rates), 30);
+            // the cap group, in a run that started at 30: fps30Host goes back to the saved cap's rate. The same the start would have given: a line of its own (decoupled, or ownedBefore:
+            // present pacing among them), else the profile's limit, which the host takes by itself
+            if (lim && has30 && !p.decoupled && !FrameRateCaps.ownedBefore(p) && p.fpsPlan120.isEmpty()) {
+                int v = FrameRateCaps.normalize(p.fpsLimit, FrameRateCaps.paceMax(p));
+                if (!p.fpsModes.isEmpty()) v = p.fpsMode(v);
+                v = Math.max(v, v > 0 ? p.fpsLimitMin : 0);
+                if (FrameRateCaps.limitRate(v, 120) != p.fpsLimit) throw new AssertionError(p.titleId + ": goes back to " + FrameRateCaps.limitRate(v, 120) + ", starts at " + p.fpsLimit);
+            }
+            if (lim && p.optInPresentRate() && FrameRateCaps.defaultLimit(p) == FrameRateCaps.GAME_OWNED) throw new AssertionError(p.titleId + ": present pacing with no limit at the start");
             System.out.println(p.titleId + "|" + Fps30Plan.kind(p, has30, true) + "|" + (!lim && p.fpsTarget > 0 && !has30 ? "target" : ""));
         }
     }
@@ -85,8 +94,11 @@ class Wiring(unittest.TestCase):
 
     def test_the_start_reads_it_after_the_guard_and_says_it_last(self):
         a = read(JAVA / 'GameActivity.java')
-        self.assertLess(a.index('Fps30.begin(this, id)'), a.index('settingsEnv(id, pack, genv)'))
+        self.assertLess(a.index('Fps30.begin(this, id, fault30)'), a.index('settingsEnv(id, pack, genv)'))
         self.assertLess(a.index('else if (cap >= 0) env.add("DM_FPS_TARGET=" + cap)'), a.index('if (Fps30.limiter(this, id)) env.add("DM_FPS_LIMIT=30")'))
+        self.assertLess(a.index('ExitWatch.fault(this, id)'), a.index('ExitWatch.game(this, id, '), 'the last run\'s record is read before it is replaced')
+        self.assertLess(a.index('limitWithout30 = Fps30Plan.startLimit(env'), a.index('if (Fps30.limiter(this, id)) env.add("DM_FPS_LIMIT=30")'))
+        self.assertEqual(read(JAVA / 'Fps30.java').count('putBoolean(Prefs.gameKey(KEY, id)'), 1, 'a game\'s own choice is written only where the player makes it')
         self.assertIn('Fps30.stopped();', read(JAVA / 'ExitWatch.java'))
 
     def test_nothing_new_in_a_report(self):

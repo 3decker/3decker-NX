@@ -17,7 +17,7 @@ import java.util.function.BooleanSupplier;
  * <li>a game whose Frame rate cap has 30 keeps that one place: the setting starts it there, and the player's own cap wins</li>
  * <li>any other game gets a switch of its own, the host's frame limiter at 30 (hle_fpslock.c fps_limit_wait), live</li>
  * </ul>
- * A game that closes soon after it was turned on starts without it the next time and says so. Not run on a phone yet.
+ * A game that closes by a fault soon after it started at 30 starts without it the next time and says so. Not run on a phone yet.
  */
 final class Fps30 {
     private Fps30() {}
@@ -32,7 +32,7 @@ final class Fps30 {
     static final String ALL_NOTE = "For Switch 1 games only, for now. A frame rate cap you picked for a game comes first.";
     static final String WARN = "Some games will move in slow motion at 30 fps. You can turn it off in each of them, and the app says how the first time. Games known to go slow stay as they are.", USE = "Use it";
     static final String FIRST = "30 fps is on. If it moves in slow motion, turn it off here.", TURN_OFF = "Turn it off";
-    static final String CLOSED = "30 fps is off for this game: it closed soon after it was turned on.";
+    static final String CLOSED = "30 fps is off for this game: it closed soon after it started at 30. You can turn it on again in the game's settings.";
     static final String STAY_OFF = "This phone runs this game slower with the 30 fps limit, so the limit is off until you close the game.";
     static final String TOO_SLOW = "This phone does not reach 30 fps here. A lower resolution may help.";
 
@@ -63,10 +63,10 @@ final class Fps30 {
         return sp.contains(k) ? Boolean.valueOf(sp.getBoolean(k, false)) : null;
     }
     /** The player (or a game that closed) turned 30 off for this game: nothing puts it on by itself */
-    static boolean refused(Context c, String id) { return Boolean.FALSE.equals(own(c, id)); }
+    static boolean refused(Context c, String id) { return Boolean.FALSE.equals(own(c, id)) || Fps30Plan.isOut(state(c, id)); }
     static void set(Context c, String id, boolean on) {
         Prefs.of(c).edit().putBoolean(Prefs.gameKey(KEY, id), on).commit();
-        state(c, id, on ? Fps30Plan.stopped(state(c, id)) : 0);   // off: the next time it is turned on, the line and the guard are new
+        state(c, id, on ? Fps30Plan.again(state(c, id)) : 0);   // off: the next time it is turned on, the line and the guard are new
     }
     private static int state(Context c, String id) { return Prefs.of(c).getInt(Prefs.gameKey(STATE, id), 0); }
     private static void state(Context c, String id, int v) {
@@ -86,7 +86,7 @@ final class Fps30 {
         if (id == null) return false;
         Boolean own = own(c, id);
         int every = every(c);
-        return (own != null ? own : every != Fps30Plan.OFF) && Fps30Plan.cap(kind(c, id), own, every, Prefs.ownFpsCap(c, id));
+        return (own != null ? own : every != Fps30Plan.OFF) && !Fps30Plan.isOut(state(c, id)) && Fps30Plan.cap(kind(c, id), own, every, Prefs.ownFpsCap(c, id));
     }
     /** The player picked in Frame rate cap's list: where 30 is in it, that is the game's one place for 30 */
     static void picked(Context c, String id) { if (own(c, id) != null && !Fps30Plan.row(kind(c, id))) Prefs.of(c).edit().remove(Prefs.gameKey(KEY, id)).commit(); }
@@ -95,7 +95,7 @@ final class Fps30 {
         if (id == null) return false;
         Boolean own = own(c, id);
         int every = every(c);
-        return (own != null ? own : every != Fps30Plan.OFF) && Fps30Plan.limiter(kind(c, id), own, every, Prefs.ownFpsCap(c, id));
+        return (own != null ? own : every != Fps30Plan.OFF) && !Fps30Plan.isOut(state(c, id)) && Fps30Plan.limiter(kind(c, id), own, every, Prefs.ownFpsCap(c, id));
     }
     /** Run at 30 fps, or the setting for every game, holds this game at 30 */
     static boolean on(Context c, String id) { return limiter(c, id) || cap(c, id); }
@@ -112,16 +112,18 @@ final class Fps30 {
     private static long since = -1;   // SessionStats.playedMs() when 30 came on in this run
     private static Runnable tick;
 
-    /** A new run, before its settings are read: a last run that closed soon after 30 was turned on takes it off */
-    static void begin(Context c, String titleId) {
+    /** The last run began with 30 and did not get far: only then is it worth asking how it ended */
+    static boolean trying(Context c, String titleId) { return (state(c, titleId) & Fps30Plan.TRYING) != 0; }
+    /** A new run, before its settings are read. fault: the last run ended by a fault of the game (ExitWatch.fault, asked before this run's record replaces that one's) */
+    static void begin(Context c, String titleId, boolean fault) {
         app = c.getApplicationContext();
         runKind = 0;
         id = titleId;
         runKind = kind(c, titleId);
         watch = null;
         since = -1;
-        closed = tried(c, id) && Fps30Plan.closed(state(c, id));
-        if (closed) set(c, id, false);
+        closed = tried(c, id) && Fps30Plan.closed(state(c, id), fault);
+        if (closed) state(c, id, Fps30Plan.out(state(c, id)));
         else state(c, id, tried(c, id) ? Fps30Plan.starts(state(c, id)) : Fps30Plan.stopped(state(c, id)));   // not on: an old end is not blamed on it later
     }
     /** The player stopped the game (ExitWatch.stopped) */
