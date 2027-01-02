@@ -29,6 +29,7 @@ typedef struct mavc mavc; typedef struct maac maac; typedef struct stb_vorbis st
 #define HLE_FORCE(mangled, why, ret, cname, ...) static ret cname(__VA_ARGS__)
 #define LOG(...) do { } while (0)
 #define LOGQ(...) do { } while (0)
+#define ag_hit(k) ((void)0)   // (the Switch 2 host's counts for DM_AUDIO_GAPS)
 static uint64_t t_now = 1; static uint64_t now_ns(void) { return t_now; }
 static void dm_host_lock(pthread_mutex_t *m) { pthread_mutex_lock(m); }
 static void dm_host_mutex_lock(pthread_mutex_t *m) { pthread_mutex_lock(m); }

@@ -1,5 +1,6 @@
 """Settings › Library › Rescan, against the sources: the row says that the folders are being read and then what the scan found, where a toast
 used to say "Looking in the folders again" and go."""
+import re
 import unittest
 from pathlib import Path
 
@@ -28,8 +29,9 @@ class RescanRow(unittest.TestCase):
         thread, good, failed = scan.split('    private void scanned(')[0], *scan.split('    private void scanned(')[1].split('    private void scanFailed() {')
         handed, caught = thread.split('} catch (RuntimeException e) {   // a failed scan')
         for end, told, body in ((handed, 'current.scanned(t);', good), (caught, 'current.scanFailed();', failed)):
-            self.assertEqual(end.count('scanning = false;'), 1, told)
-            self.assertLess(end.index('scanning = false;'), end.index(told), 'after the scan is marked done')
+            done = re.findall(r'scanning = (?:pageScan = )?false;', end)
+            self.assertEqual(len(done), 1, told)
+            self.assertLess(end.index(done[0]), end.index(told), 'after the scan is marked done')
             self.assertEqual(body.count('LibrarySettings.scanned();'), 1, told)
         self.assertEqual(good.count('companions.clear();'), 1)
         self.assertLess(good.index('titles = t;'), good.index('companions.clear();'))
