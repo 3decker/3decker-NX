@@ -5687,6 +5687,34 @@ Restore an earlier save	Voltar a um salvamento anterior
 Go back to the save copied on {}? The save the game has now is copied to this list first, so you can come back to it.	Voltar ao salvamento copiado em {}? O salvamento que o jogo tem agora é copiado antes para esta lista, para que você possa voltar a ele.
 The save could not be restored. The one the game had is unchanged.	Não foi possível restaurar o salvamento. O que o jogo tinha não mudou.
 Close the game that is open first: Menu › Close game.	Primeiro feche o jogo que está aberto: Menu › Fechar jogo.
+# Automatic tuning (AutoAdjust)
+Automatic tuning	Ajuste automático
+Automatic tuning · All games	Ajuste automático · Todos os jogos
+Smoother	Mais fluido
+Cooler, with more battery	Mais fresco e com mais bateria
+Not on this phone yet	Ainda não neste celular
+While you play, it measures the game on this phone, tries one change at a time and keeps only what clearly helps: a lower resolution, the graphics chip's speed left to the phone, or (Cooler) 30 fps where the game keeps its speed. It remembers what it found for each game. Your own settings are not changed and always win. New and still being tested. It does not work in Switch 2 games yet.	Enquanto você joga, mede o jogo neste celular, testa uma mudança por vez e fica só com o que ajuda de verdade: menos resolução, deixar o celular decidir a velocidade do chip gráfico ou (Mais fresco) 30 fps onde o jogo mantém a velocidade. Lembra o que encontrou em cada jogo. Seus ajustes não mudam e sempre valem mais. É novo e ainda está em teste. Ainda não funciona em jogos de Switch 2.
+It does not work on phones with a Mali graphics chip yet. Nothing is changed.	Ainda não funciona em celulares com chip gráfico Mali. Nada é mudado.
+This game gives no readings to decide with. Nothing is changed.	Este jogo não dá dados para decidir. Nada é mudado.
+Measuring this game. Nothing is changed so far.	Medindo este jogo. Por enquanto nada foi mudado.
+Lowered the resolution: the graphics chip was at its limit, and the game now runs faster.	Baixou a resolução: o chip gráfico estava no limite e agora o jogo roda mais rápido.
+Lowers the resolution while the phone is hot. It goes back when the phone cools down.	Baixa a resolução enquanto o celular está quente. Volta quando ele esfria.
+Left the graphics chip's speed to the phone: the game runs as before and uses less.	Deixou o celular decidir a velocidade do chip gráfico: o jogo roda igual e gasta menos.
+Lowered the game to 30 fps: it holds them, and the phone works less.	Baixou o jogo para 30 fps: ele os mantém e o celular trabalha menos.
+Tried a lower resolution: it did not help, so it went back.	Testou menos resolução: não ajudou, então voltou como estava.
+Tried leaving the graphics chip's speed to the phone: it did not help, so it went back.	Testou deixar o celular decidir a velocidade do chip gráfico: não ajudou, então voltou como estava.
+Tried 30 fps: it did not help, so it went back.	Testou 30 fps: não ajudou, então voltou como estava.
+The last test was not clear, so everything went back.	O último teste não foi claro, então tudo voltou como estava.
+The game had slower moments, so the last change was taken back.	O jogo teve momentos mais lentos, então a última mudança foi desfeita.
+The phone cooled down, so the last change was taken back.	O celular esfriou, então a última mudança foi desfeita.
+The game closed soon after a change, so that change is not repeated.	O jogo fechou logo depois de uma mudança, então ela não se repete.
+There is room again, so the resolution went back up.	Há folga de novo, então a resolução voltou a subir.
+The processor is the limit in this game: no change here makes it faster.	Neste jogo o limite é o processador: nenhuma mudança daqui o deixa mais rápido.
+Automatic tuning: testing a lower resolution for about a minute. The picture may change a few times.	Ajuste automático: testando menos resolução por cerca de um minuto. A imagem pode mudar algumas vezes.
+Automatic tuning: testing for about a minute how the game runs with the graphics chip's speed left to the phone.	Ajuste automático: testando por cerca de um minuto como o jogo roda com o celular decidindo a velocidade do chip gráfico.
+Automatic tuning: testing 30 fps for about a minute.	Ajuste automático: testando 30 fps por cerca de um minuto.
+Measures the game while you play, tries one change at a time and keeps only what clearly helps on this phone: a lower resolution, the graphics chip's speed left to the phone, or 30 fps where the game keeps its speed (Cooler). It remembers what it found for each game and says what it did in the game's page and the quick menu. Your own settings are not changed and always win.	Mede o jogo enquanto você joga, testa uma mudança por vez e fica só com o que ajuda de verdade neste celular: menos resolução, deixar o celular decidir a velocidade do chip gráfico ou 30 fps onde o jogo mantém a velocidade (Mais fresco). Lembra o que encontrou em cada jogo e diz o que fez na página do jogo e no menu rápido. Seus ajustes não mudam e sempre valem mais.
+It does not work in Switch 2 games yet. Nothing is changed in this game.	Ainda não funciona em jogos de Switch 2. Neste jogo nada é mudado.
 # Smart performance (AutoTune) and the battery in the last session
 Smart performance	Desempenho inteligente
 Eases the load step by step before the phone gets hot	Reduz a exigência passo a passo antes de o celular esquentar

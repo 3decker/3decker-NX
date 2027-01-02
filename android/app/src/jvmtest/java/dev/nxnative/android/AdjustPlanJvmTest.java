@@ -173,6 +173,19 @@ public final class AdjustPlanJvmTest {
         p = new AdjustPlan(1); p.closedAfter(0); check(!p.blocked(0) && p.say() == AdjustPlan.CLOSED, "once");
         for (t = 0; t < 900_000; t += 5_000) { s.read(in); check(p.tick(t, in) == 0, "not in this run"); }
         AdjustPlan q = new AdjustPlan(1); q.load(p.save("k"), "k"); check(!q.blocked(0), "the next run may"); q.closedAfter(0); check(q.blocked(0), "twice");
+        // which ends speak against the change: crash, native crash, hang, failed start, an exit with an error, another signal, not known
+        for (int[] e : new int[][] {{4, 0}, {5, 11}, {6, 0}, {7, 0}, {1, 1}, {2, 11}, {0, 0}}) check(AdjustPlan.blames(e[0], e[1]), "blamed " + e[0]);
+        // and not: a normal exit, SIGKILL, little memory, permissions, too much use, the player's own (10, 11), the system's others
+        for (int[] e : new int[][] {{1, 0}, {2, 9}, {3, 0}, {8, 0}, {9, 0}, {10, 0}, {11, 0}, {12, 0}, {13, 0}, {14, 0}, {15, 0}, {16, 0}}) check(!AdjustPlan.blames(e[0], e[1]), "not blamed " + e[0]);
+        // the GPU clock floor off: back at the first window whose slow moments are worse, though the average is the same
+        for (int goal = 0; goal < 3; goal++) {
+            s = new Sim(5); s.gpuMs = 6; in = new AdjustPlan.In(); p = new AdjustPlan(goal); t = 0;
+            for (r = 0; r == 0 && t < 900_000; ) { s.read(in); r = p.tick(t += 5_000, in); }
+            check(r == 2 && p.trying(), "the floor's test began"); s.apply(r);
+            long began = t;
+            for (r = 0; r == 0 && t < began + 60_000; ) { s.read(in); in.low = 0.5 * in.fps; r = p.tick(t += 5_000, in); }
+            check(r == -2 && t - began <= 15_000 && !p.trying() && p.held(1) == 0 && p.blocked(1), "the floor is back after one worse window, goal " + goal);
+        }
         // off: everything back
         s = new Sim(3); s.gpuMs = 34; p = new AdjustPlan(0); run(p, s, 25, null); int[] out = new int[3];
         check(p.holdsAny() && p.undoAll(out) == 1 && out[0] == 0 && !p.holdsAny(), "all back");

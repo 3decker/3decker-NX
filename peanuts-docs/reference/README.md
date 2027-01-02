@@ -29,5 +29,6 @@ Also in this folder:
 | `advanced_settings.tsv` | The player-facing side of each switch, for the Advanced pages (`dm/tools/advanced_switches.py`; the APK carries it) |
 | `env_gates_retired.tsv` | The default gates whose old path is gone |
 | [settings.md](settings.md) | nxnative's settings screen before a game starts, setting by setting |
+| [automatic-tuning.md](automatic-tuning.md) | 3DECKER-NX: Automatic tuning: how it measures, decides and remembers, and what the Mali engine and the Switch 2 side need for it |
 | [nxnative.md](nxnative.md) | Upstream nxnative's README (Mac, iPhone, iPad), kept with its tools, credits and licence; with [playing.md](playing.md) |
 | [geometry-metal-research.md](geometry-metal-research.md) | Geometry shaders on Metal 4: the research and the compute path |

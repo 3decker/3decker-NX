@@ -43,17 +43,21 @@ final class SessionStats {
      * 3DECKER-NX: one battery sample: BatteryManager's current (uA as documented, mA on Samsung: BatteryPower) and ACTION_BATTERY_CHANGED's voltage (mV), status and
      * temperature (tenths of a degree). The draw counts only while the phone says it discharges (on a charger the current is the charger's balance); the temperature always
      */
-    private static void battery(Context c) {
+    private static void battery(Context c) { double[] b = reading(c); power.add(b[0], b[1]); }
+    /** The battery's draw now in watts; NaN while it charges or where the phone does not say */
+    static double watts(Context c) { return reading(c)[0]; }
+    private static double[] reading(Context c) {
+        double[] none = {Double.NaN, Double.NaN};
         try {
             android.content.Intent i = c.registerReceiver(null, new android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED));
-            if (i == null) return;
+            if (i == null) return none;
             int status = i.getIntExtra(android.os.BatteryManager.EXTRA_STATUS, -1), mv = i.getIntExtra(android.os.BatteryManager.EXTRA_VOLTAGE, -1);
             int t10 = i.getIntExtra(android.os.BatteryManager.EXTRA_TEMPERATURE, Integer.MIN_VALUE);
             android.os.BatteryManager bm = c.getSystemService(android.os.BatteryManager.class);
             long cur = bm == null ? Integer.MIN_VALUE : bm.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CURRENT_NOW);
             double w = status == android.os.BatteryManager.BATTERY_STATUS_DISCHARGING ? BatteryPower.watts(cur, mv) : Double.NaN;
-            power.add(w, t10 == Integer.MIN_VALUE ? Double.NaN : t10 / 10.0);
-        } catch (RuntimeException e) { /* no battery reading on this phone */ }
+            return new double[] {w, t10 == Integer.MIN_VALUE ? Double.NaN : t10 / 10.0};
+        } catch (RuntimeException e) { return none; /* no battery reading on this phone */ }
     }
 
     /** 3DECKER-NX: this session's driver is not the one the last session of this game ran with (its shader caches are another driver's) */

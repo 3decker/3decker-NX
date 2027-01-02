@@ -454,6 +454,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         warmStart();   // PEANUTS: the "Preparing graphics" notice, started and stopped with this one
         ThermalGuard.start(this, ui, () -> !stopped && !paused);   // 3DECKER-NX: Heat guard (off by default), started with this one
         AutoTune.start(this, ui, autoHost, () -> !stopped && !paused);   // 3DECKER-NX: AutoTune (on where the phone gives a thermal forecast)
+        AutoAdjust.start(this, ui, cap30, () -> started && resumedNow && !stopped && !paused && prewarmCover == null && live());   // 3DECKER-NX: Automatic tuning (off by default)
         HeatMode.start(this, ui, heatHost, () -> !stopped && !paused);   // 3DECKER-NX: "When the phone gets hot" (off by default)
         if (!skipShown) ui.postDelayed(skipRun, 30000);
     }
@@ -882,6 +883,11 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         }
     };
 
+    /** 3DECKER-NX: Automatic tuning's 30 fps: HeatMode's, where the player chose no frame rate for the game, and never in online or local play with others */
+    private final AutoAdjust.Cap30 cap30 = new AutoAdjust.Cap30() {
+        @Override public boolean can() { return !Prefs.ownFpsCap(GameActivity.this, titleId()) && !dev.peanuts.play.PlayMode.online().on() && !dev.peanuts.local.LocalStart.on() && heatHost.can30(); }
+        @Override public boolean set(boolean on) { return heatHost.set30(on); }
+    };
     /** 3DECKER-NX: HeatMode's 30 fps, as cap40 above: the limit the host held before (a battery goal's too) comes back, the saved cap is not touched */
     private final HeatMode.Host heatHost = new HeatMode.Host() {
         private int before;
@@ -1106,6 +1112,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         genv.addAll(envLines(Prefs.gameEnv(this, id)));
         genv.addAll(quietEnv(new File(files, "env-" + id + ".txt")));
         AutoTune.newRun(id, genv);   // 3DECKER-NX: AutoTune starts each run with nothing held, and reads the run's DM_AUTO_TUNE, DM_LSFG_AUTO_BELOW and DM_VK_GPU_FLOOR
+        AutoAdjust.newRun(this, id, genv);   // 3DECKER-NX: what the player or a line of theirs set is left alone
         HeatMode.newRun(id);   // 3DECKER-NX
         String[] denv = Readiness.gameEnv(genv, PROTECTED);
         readinessEnv = denv.length;

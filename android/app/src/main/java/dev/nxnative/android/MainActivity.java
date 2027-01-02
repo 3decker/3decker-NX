@@ -492,6 +492,7 @@ public final class MainActivity extends Activity {
         perf.addView(HeatMode.defaultRow(this).view);   // 3DECKER-NX (HeatMode)
         perf.addView(new Ui.Setting(this, "🌡️", "Heat guard", null).toggle(this, ThermalGuard.on(this), (b, on) -> ThermalGuard.on(this, on))   // 3DECKER-NX (ThermalGuard)
                 .value("Lowers the resolution scale while the phone is hot").view);
+        perf.addView(AutoAdjust.defaultRow(this).view);   // 3DECKER-NX (AutoAdjust)
         perf.addView(AutoTune.defaultRow(this).view);   // 3DECKER-NX (AutoTune)
         perf.addView(Cores.defaultRow(this).view);   // 3DECKER-NX (Cores), the old Use fast cores switch
         // PEANUTS: the Xbox button label swap row is removed (owner 2026-11-26; Prefs.dropXboxSwap)

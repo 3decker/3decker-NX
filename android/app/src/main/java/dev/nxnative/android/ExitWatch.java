@@ -106,7 +106,7 @@ public final class ExitWatch {
     }
 
     /** The player stopped the game (Stop, Back at a start that cannot go on): no notice */
-    public static void stopped() { if (owned && recordFile != null) append(recordFile, "state=stopped\n"); }
+    public static void stopped() { if (owned && recordFile != null) append(recordFile, "state=stopped\n"); AutoAdjust.unmark(); }
 
     /** An end the game's screen told the player about itself (a screen restored into a new process): the launcher does not tell it again */
     static void shown(Context c) { append(record(c), "shown=1\n"); }

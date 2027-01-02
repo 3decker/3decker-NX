@@ -776,6 +776,8 @@ final class SidePanel extends FrameLayout {
         fx.setOnClickListener(v -> PictureFx.show(act, game(), fxText));
         box.addView(fx);
         note(S2Hooks.t(act, PictureFx.NOTE));
+        head(S2Hooks.t(act, "Automatic tuning"));   // 3DECKER-NX: the Switch 1 side's AutoAdjust; this side gives it no readings yet
+        note(S2Hooks.t(act, "It does not work in Switch 2 games yet. Nothing is changed in this game."));
         head(S2Hooks.t(act, HeatMode.TITLE));   // 3DECKER-NX: live at its next reading
         android.widget.Button hot = new android.widget.Button(act);
         hot.setAllCaps(false);

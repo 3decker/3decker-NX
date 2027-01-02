@@ -30,6 +30,19 @@ Not every game shows every row. A row appears only when the game's profile has t
 - **FSR sharpness** (shown only with FSR 1): Off, Softer, Soft, Default, Max. Default: Default.
 - **A game on the DLSS stand-in** has its own Upscaler list instead: **GSR 2 (smooth images)**, **FSR 1 (sharp, fast)**, **Bilinear (fastest, softest)**, **FSR 3.1 (sharp, steady)**, with **Motion clarity** and a sharpness row where the mode has them.
 
+### Automatic tuning
+<!-- 3DECKER-NX: AutoAdjust -->
+- **What it does:** measures the game while you play, tries one change at a time and keeps only what clearly helps on this phone. The changes: a lower resolution, the graphics chip's speed left to the phone, or 30 fps where the game keeps its speed. It remembers what it found for each game. The choices:
+  - Off
+  - Smoother: the highest frame rate, with a lower resolution if that is what it takes
+  - Balanced: the same, one step at most, and less heat where the game runs the same
+  - Cooler, with more battery: less heat and battery use first
+- **Your settings:** they are not changed and always win. If you pick a resolution scale or a frame rate for a game, it leaves that one alone. Turn it off and everything goes back at once.
+- **What to expect:** nothing for the first minute and a half of play. Then a short notice when a test starts; the picture may get a little less sharp and go back while it compares. The in-game panel's Performance tab and the game's page say what it did and why.
+- **Where it does not work yet:** phones with a Mali graphics chip, and Switch 2 games. Nothing is changed there.
+- **Still being tested:** it has not been measured on a phone.
+- **Default:** Off.
+
 ### Smart performance
 - **What it does:** before the phone gets hot, eases the load one step at a time while the game plays (frame generation, the GPU clock, the resolution, then a 40 fps cap where the game allows it), and undoes it once the phone has cooled down. Your settings are not changed.
 - **When to toggle:** for long sessions on a phone that gets hot and slows down.

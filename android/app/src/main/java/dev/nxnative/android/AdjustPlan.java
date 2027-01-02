@@ -95,6 +95,10 @@ final class AdjustPlan {
         if (++strikes[k] >= 2) blocked[k] = true;
     }
 
+    /** Android's reason (ApplicationExitInfo) for an end with a mark: a crash (4), a native crash (5), a hang (6), a start that failed (7), an exit with an error (1), a signal other than
+     *  SIGKILL (2), or not known (0). Not a close for memory (3; on some phones SIGKILL), by the player (10, 11), nor the system's others */
+    static boolean blames(int reason, int status) { return reason == 0 || reason >= 4 && reason <= 7 || reason == 1 && status != 0 || reason == 2 && status != 9; }
+
     // ---- From the player ----
     /** The player set what k changes: theirs stays, and k rests for this run */
     void userTook(int k) {
@@ -203,6 +207,10 @@ final class AdjustPlan {
     private int trial(long t, W w) {
         if (Math.abs(w.draws - median(drawsOf(a1))) > ALIKE * median(drawsOf(a1))) return 0;   // another scene: it does not count
         if (phase == 1) {
+            if (knob == FLOOR && w.low > 0 && w.low < 0.9 * mean(a1, 1)) {   // the first window with worse slow moments ends it
+                blocked[FLOOR] = true; end(t, false); said(FLOOR_NO);
+                return give(FLOOR);
+            }
             b.add(w);
             if (b.size() < WINDOWS) return 0;
             phase = 2;

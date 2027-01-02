@@ -598,6 +598,7 @@ public final class Prefs {
     public static void fpsCap(Context c, String titleId, Integer v) {
         capModel(c);
         HeatMode.userCap();   // 3DECKER-NX: the player's pick is the cap now
+        AutoAdjust.userCap();
         if (v == null) of(c).edit().remove(gameKey("fps_cap", titleId)).commit();
         else of(c).edit().putInt(gameKey("fps_cap", titleId), storedCapOf(titleId, v)).commit();
     }
