@@ -63,6 +63,9 @@ No frame-rate key: the game asks for present interval 2 and runs at 30 fps, as o
 - No prewarm seed. On a first start objects and their shadows are skipped until their pipelines are made, so the picture flickers for the first minutes in new places (S24 Ultra, 2026-11-24). <!-- PEANUTS -->
 - The update 1.0.5 is a whole-game patch over a base stub with no RomFS: tools that need the base's RomFS to apply the patch (hactool) stop; the patch's relocations all point into the update. <!-- PEANUTS -->
 
+- **Black, silent menu, one player; cause not known** (#2558, #2611, #2763, #3694, #3914; 1.8.5 to 2.0.3, Adreno 750): the game opened the first time and never again. After the save is mounted it draws 1 to 3 draws a frame, without sound or an error. Ruled out: the question "is an online account available?" on every frame, some 57 a second; #6122, which plays, asks it as often. Worth a try: a second user in the app, which has a save folder of its own; the first save is not touched. No report on 2.1.3 or later.
+- **#6122** (2.1.0, Adreno 740): the computer screens are green and the rest plays. One report; cause not known.
+
 ## Open
 
 - iOS: no IPA built yet; untested on a device (the 2 GB block comes from #384's iPad run).
