@@ -6087,6 +6087,33 @@
    ]
   },
   {
+   "id": "2.1.8-demon-slayer-escena-negra",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "0100309016E7A000",
+    "0100285016010000",
+    "01004B2016E7C000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La escena en negro con los menús bien en teléfonos Mali con un driver instalado: hay una opción nueva para probar. Viene apagada. Creemos que a esos drivers les falta una función que el juego usa para dar color a la imagen, y la opción lo hace de otra manera. Antes prueba con el driver «Sistema» del teléfono, que sí la tiene. No hay que preparar nada otra vez. No lo hemos probado en un teléfono y puede ir más lento.",
+    "pt": "A cena preta com os menus normais em celulares Mali com um driver instalado: há uma opção nova para testar. Ela vem desligada. Achamos que falta a esses drivers uma função que o jogo usa para dar cor à imagem, e a opção faz isso de outra maneira. Antes, teste com o driver «Sistema» do celular, que tem essa função. Não é preciso preparar nada de novo. Ainda não testamos em um celular e pode ficar mais lento.",
+    "en": "The black scene with normal menus on Mali phones with an installed driver: there is a new option to try. It is off. We think those drivers lack a feature the game uses to colour the picture, and the option does it another way. First try the phone's own \"System\" driver, which has it. Nothing has to be prepared again. Not tested on a phone, and it may be slower."
+   },
+   "area": "gráficos",
+   "reports": [
+    7571,
+    7594,
+    7726,
+    6402
+   ]
+  },
+  {
    "id": "2.1.8-crysis-cierres-y-cargas",
    "version": "2.1.8",
    "date": "-",

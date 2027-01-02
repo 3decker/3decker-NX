@@ -650,6 +650,23 @@ The replay on Metal (`dm/gfx/nvn/nvn_mtl.m`) and the Vulkan and OpenGL layers. E
 - **Fix:** a draw whose vertex shader writes the layer opens a layered pass (`g_rp_layered` in `draw`, `g_pass.layered` in `rp_begin_ex`): the pass gets every layer the attachments have from their attached one on (3D textures: depth planes), and it is split when the next draw's shader differs. `DM_NVN_PASSDUMP` prints `L … layered pass: n layers`.
 - **Found on:** [Pokémon Legends: Z-A](../../dm/games/0100F43008C44000/README.md): the 3D scene came out black once the opening reached Lumiose. The game builds its 32×32×32 colour grading LUT with `b29f08619f379a83`, one instance per depth plane, each writing its plane through `render_target_array_index`, and tone-maps the frame through that LUT.
 
+### A driver without geometry shaders leaves Unreal's colour table empty
+
+- **Platforms:** Android, Mali engine, on a driver without `geometryShader`: the PanVK drivers players install (seen on Mali-G52, G57 and G68). Arm's own driver has it on the same GPUs.
+- **Symptom:** the 3D scene is black while menus, health bars and subtitles look right. The log has `draw path` with `geometry no`, and `[RED] … a geometry shader on a device without
+  geometryShader`.
+- **Cause:** Unreal Engine 4 fills its 32×32×32 colour grading table with one instance per slice and a geometry shader (`439bed623be839b2` in Demon Slayer) that only picks the slice. Such
+  a module cannot be made there, its draws were skipped, and the frame is then coloured through an empty table.
+- **Fix:** `DM_VK_GS_LAYER=1` (restart, default 0 = off): `vka_spv_gs_slice` (`vka_gsslice.h`) follows the shader's values and takes only one that copies its triangle as it is and takes the
+  layer from the bits of one input component. Its draws are then made once per layer (`draw_layers`), without it, each with a vertex shader that moves the triangles of other layers
+  outside the clip volume. Any other geometry shader is skipped as before, and its `[RED]` line says what it does besides.
+- **Check:** the log says `a draw whose vertex shader writes the layer into 32 layers: made 31 more times, once for each 1 (DM_VK_GS_LAYER)`. `dm/tools/tests/test_gs_slice.py`. On a PC (lavapipe) a
+  hand-written pair of this shape gives the same bytes both ways. Not run on a phone, nor with a game's own pair.
+- **Limits:** one pass per layer, so a game that fills a 64-slice volume every frame this way may become slow. A pixel shader that reads its layer gets 0. Draws with tessellation or transform
+  feedback, and those that are not triangles, are still skipped.
+- **For players:** the phone's own driver (System) has geometry shaders, so try that first.
+- **Found on:** [Demon Slayer](../../dm/games/0100309016E7A000/README.md).
+
 ### Arm's driver draws only the first 8 layers of a layered pass
 
 - **Platforms:** Android on Arm's Mali driver.

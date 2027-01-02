@@ -3787,6 +3787,7 @@ static int vsf_pre(vka_dstate *d, const p_draw *dw, const p_draw_idx *di) {
 // lands once. The next draw names the game's own targets, so it begins its own pass. Not for a draw whose vertex shader writes memory (its writes would repeat)
 static int32_t g_lbase;       // the base the draw pushes
 static uint32_t g_lg_left;    // draw_body drew one such draw: its pass's layers, else 0
+static uint32_t g_lg_step;    // how many layers one draw of it covers: 1 for a geometry shader's stand-in (vka_gsslice.h)
 static void rt_from_layer(p_set_rt *o, const p_set_rt *rt, uint32_t b) {
     *o = *rt;
     for (int i = 0; i <= 8; i++) {
@@ -3800,11 +3801,11 @@ static void rt_from_layer(p_set_rt *o, const p_set_rt *rt, uint32_t b) {
 }
 static void draw_layers(vka_dstate *d, const p_set_rt *rt, int has_rt, const p_scissor *sc, int has_sc, const p_draw *dw, const p_draw_idx *di) {
     g_lg_left = 0; draw_body(d, rt, has_rt, sc, has_sc, dw, di);
-    uint32_t L = g_lg_left, n = (uint32_t)VKA_ENV("DM_VK_VS_LAYERS", 0); if (!L || !has_rt) return;
+    uint32_t L = g_lg_left, n = g_lg_step; if (!L || !has_rt || !n) return;
     static uint64_t made; int k = 0;
     for (uint32_t b = n; b < L; b += n, k++) { p_set_rt r; rt_from_layer(&r, rt, b); g_lbase = (int32_t)b; draw_body(d, &r, 1, sc, has_sc, dw, di); }
     g_lbase = 0; g_lg_left = 0;
-    if (!made++) VLOG("a draw whose vertex shader writes the layer into %u layers: made %d more times, once for each %u (DM_VK_VS_LAYERS)", L, k, n);
+    if (!made++) VLOG("a draw whose vertex shader writes the layer into %u layers: made %d more times, once for each %u (%s)", L, k, n, n == 1 ? "DM_VK_GS_LAYER" : "DM_VK_VS_LAYERS");
 }
 void vka_draw(vka_dstate *d, const p_set_rt *rt, int has_rt, const p_scissor *sc, int has_sc, const p_draw *dw, const p_draw_idx *di) {
     static int tick;
@@ -3812,7 +3813,7 @@ void vka_draw(vka_dstate *d, const p_set_rt *rt, int has_rt, const p_scissor *sc
         if (vsf_pre(d, dw, di)) return;
         if (g_vsf.sub) { vka_draw(d, rt, has_rt, sc, has_sc, dw, di); g_vsf.sub = NULL; return; }
     }
-    if (VKA_ENV("DM_VK_VS_LAYERS", 0) > 0) { draw_layers(d, rt, has_rt, sc, has_sc, dw, di); return; }   // 3DECKER-NX: (not timed)
+    if (VKA_ENV("DM_VK_VS_LAYERS", 0) > 0 || (!V.geom && VKA_ENV("DM_VK_GS_LAYER", 0))) { draw_layers(d, rt, has_rt, sc, has_sc, dw, di); return; }   // 3DECKER-NX: (not timed)
     if (!g_prof_all && (g_prof_every <= 0 || ++tick < g_prof_every)) { draw_body(d, rt, has_rt, sc, has_sc, dw, di); return; }
     tick = 0; g_prof = 1; g_pt_ph = -1;
     uint64_t t0 = cntvct();
@@ -4118,6 +4119,12 @@ static void draw_body(vka_dstate *d, const p_set_rt *rt, int has_rt, const p_sci
         else for (int st = 0; st < 5; st++) if (!resolve(d->bst[st], st, &sh[st], &bad)) SKIP("draw skipped: no shader library");
         if (g_vsf.sub && sh[0]) sh[0] = g_vsf.sub;   // 3DECKER-NX: its memory writes were made as points
         if (bad) { g_skipped++; g_skip_dev[VKS_SHADER]++; return; }   // a refused or missing shader (logged when it was made)
+        if (sh[2] && sh[2]->slice) {   // 3DECKER-NX: a geometry shader that only picks the layer, on a device without that stage: one draw per layer without it (draw_layers)
+            const int pr = dw ? dw->prim : di->prim, tris = pr >= NVN_DRAW_PRIMITIVE_TRIANGLES && pr <= NVN_DRAW_PRIMITIVE_TRIANGLE_FAN;
+            vka_shader *lv = sh[0] && tris && !sh[3] && !sh[4] && !d->tf_on ? vka_vs_slice(sh[0], sh[2]->slice) : NULL;
+            if (!lv) { VRED_ONCE("a draw with geometry shader %016llx, which only picks the layer, is not made once per layer (primitive %d, tessellation %d, capture %d): skipped", (unsigned long long)sh[2]->key, pr, sh[3] || sh[4], d->tf_on); g_skipped++; g_skip_dev[VKS_SHADER]++; return; }
+            sh[0] = lv; sh[2] = NULL;
+        }
         if (!sh[0]) SKIP("draw with no vertex shader bound: skipped");
         if (sh[1] && (sh[1]->e->flags & DMSH_VK_F_MESH_PRIM)) SKIP("pixel shader %016llx reads per-primitive mesh outputs and is drawn with a vertex shader: skipped", (unsigned long long)sh[1]->key);
         // PEANUTS: transform feedback is captured where it can be (vka_tf.c): the draw then takes the vertex shader's capture variant. Where it cannot (the reason is
@@ -4668,7 +4675,7 @@ static void draw_body(vka_dstate *d, const p_set_rt *rt, int has_rt, const p_sci
     if (lay.lbase) {   // 3DECKER-NX: the layer base (draw_layers)
         vk.vkCmdPushConstants(g_cb, lay.layout, lay.lbase, 0, 4, &g_lbase);
         int mem = g_wk.n[0] < 0; for (int i = 0; i < g_wk.n[0]; i++) mem |= (g_wk.r[0][i].flags & (DMSH_VK_BF_RW | DMSH_VK_BF_ATOMIC)) || g_wk.r[0][i].what == VKA_R_GMEM_LOG;
-        if ((lay.lbase & VK_SHADER_STAGE_VERTEX_BIT) && !sh[2] && !sh[3] && !sh[4] && !tfc && !d->rast_discard && R.layers > (uint32_t)VKA_ENV("DM_VK_VS_LAYERS", 0)) {
+        if ((lay.lbase & VK_SHADER_STAGE_VERTEX_BIT) && !sh[2] && !sh[3] && !sh[4] && !tfc && !d->rast_discard && R.layers > (g_lg_step = vka_vsl_of(sh[0]->key, sh[0]->e->key) ? 1 : (uint32_t)VKA_ENV("DM_VK_VS_LAYERS", 0))) {
             if (mem) VRED_ONCE("vertex shader %016llx writes memory and the layer into %u layers: drawn once, the layers past the driver's limit are not drawn", (unsigned long long)sh[0]->key, R.layers);
             else g_lg_left = R.layers;
         }
