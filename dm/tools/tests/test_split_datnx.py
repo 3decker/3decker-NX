@@ -44,9 +44,9 @@ LZ_40K = base64.b64decode(
 VS_RAW = fz.VS[0] + fz.VS[1]
 
 
-def build(cc, out):   # as android/ondevice/build.sh makes liblzham.so
+def build(cc, out):   # as android/ondevice/build.sh makes liblzham.so; stdint.h is named because this library leaves it to others, and libstdc++ does not always bring it
     z = REPO / 'dm/third_party/lzham'
-    return subprocess.run([cc, '-shared', '-O2', '-fno-strict-aliasing', '-DNDEBUG', '-w', *(['-static'] if sys.platform == 'win32' else ['-fPIC']), f'-I{z / "include"}', f'-I{z / "lzhamdecomp"}',
+    return subprocess.run([cc, '-shared', '-O2', '-fno-strict-aliasing', '-DNDEBUG', '-w', '-include', 'stdint.h', *(['-static'] if sys.platform == 'win32' else ['-fPIC']), f'-I{z / "include"}', f'-I{z / "lzhamdecomp"}',
                            '-o', out, str(REPO / 'dm/gfx/tools/lzham_api.cpp'), *map(str, sorted((z / 'lzhamdecomp').glob('*.cpp')))], capture_output=True, text=True)
 
 

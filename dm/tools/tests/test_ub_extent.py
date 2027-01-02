@@ -44,7 +44,7 @@ class UbExtent(unittest.TestCase):
                 self.assertLess(hazard.index('ub_grow(r[i].addr, r[i].size)'), hazard.index('sz = ub_clamp(sh[st], r[i].binding, sz);'))
                 self.assertLess(hazard.index('sz = ub_clamp('), hazard.index('ub_overlaps(r[i].addr, sz)'))
                 if engine == 'vk_android_mali':   # a place found for one shader is not kept for another that reads further
-                    self.assertLess(desc.index('if (ext < size && ub_overlaps(addr, size)) ce = NULL;'), desc.index('if (ce) *ce ='))
+                    self.assertLess(desc.index('if (ext < size && ub_overlaps(addr, size)) { ce = NULL;'), desc.index('if (ce) *ce ='))
 
 
 if __name__ == '__main__':
