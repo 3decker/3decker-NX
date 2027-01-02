@@ -573,7 +573,7 @@ static void thread_enter(uint64_t entry, uint64_t arg, uint64_t sp) {
    builds below only ---- */
 /* fit, fit_floor: the heaps DM_A32_HEAP_FIT=1 (the profile's option) makes smaller, in this order, by what the region lacks of 1,760 MB, and the least each may have */
 /* try_alloc, w_try: ExpHeap::tryAlloc(this, size, alignment) (the vtable's +0x18), whose first word is push {r4-r11, lr}: hooked to log the allocations that fail */
-typedef struct { const char *module, *build, *game; uint32_t fwd, body, w_fwd, w_fwd2, w_body; const char *fit[2]; uint32_t fit_floor[2], try_alloc, w_try, closes; } heap_create_site;
+typedef struct { const char *module, *build, *game; uint32_t fwd, body, w_fwd, w_fwd2, w_body; const char *fit[2]; uint32_t fit_floor[2], try_alloc, w_try, closes; uint32_t out_size, at_create, w_at, alone; } heap_create_site;
 static const heap_create_site k_heap_create[] = {
     /* New Super Mario Bros. U Deluxe 1.0.2: sead::ExpHeap::create(size, name, parent, alignment, direction, enable_lock) at main+0x8f5d68 and its forwarder at
        main+0x8f5d44 (push {fp, lr}; sub sp, sp, #8; the two stack arguments copied; bl; ...), which 63 of its 69 calls use (SoundHeap at main+0x23698).
@@ -585,10 +585,16 @@ static const heap_create_site k_heap_create[] = {
        floor measured, not proven for every course. CourseSelectCacheMgr (180 MB) stays: not read */
     {"main", "aee6dccc06d9c05b42061e2019123a61", "New Super Mario Bros. U Deluxe 1.0.2", 0x8f5d44, 0x8f5d68, 0xE92D4800u, 0xE24DD008u, 0xE92D4BF0u, {"SoundHeap", "CourseCacheMgr"}, {224u << 20, 24u << 20},
      0x8f682c, 0xE92D4FF0u,
-     1230u << 20 /* report 3841: closed at the title with both cuts, after 300 frames; 906 MB (3376, 3377) at its start. Nothing is known from there to 1,546 MB, which ran */},   /* ExpHeap's vtable at main+0xc5c8b8 (the GOT slot main+0xc798fc, ExpHeap::create stores it) */
+     1230u << 20 /* report 3841: closed at the title with both cuts, after 300 frames; 906 MB (3376, 3377) at its start. Nothing is known from there to 1,546 MB, which ran */,
+     /* DM_A32_POOL_OUT=1: SoundHeap whole in another free range. ExpHeap::create(address, size, name, enable_lock) at main+0x8f6050 (no parent, as the root heap's own, its two
+        callers: main+0x8fa744, main+0x8fa84c), and the list of heaps without a parent other than the root (count, room for 4, their addresses; main+0xcceec0) that finding the heap
+        of a pointer reads after the root's (main+0x8faa10) and nothing else in the game fills */
+     0x16808000u, 0x8f6050, 0xE92D48F0u, 0xcceec0},   /* ExpHeap's vtable at main+0xc5c8b8 (the GOT slot main+0xc798fc, ExpHeap::create stores it) */
 };
 enum { HOOK_SLOT0 = 0x3FC0, HEAPS_MAX = 512, CAPS_MAX = 16 };   /* the hooks' bridge addresses: bridge_lo + 0xFF00 on, below stop_pc (bind keeps the slots under them) */
 static uint32_t g_heap_body, g_heap_region; static const heap_create_site *g_heap_site; static int g_heap_fit;
+static uint32_t g_out_at, g_out_size;   /* DM_A32_POOL_OUT: the block of the first fit heap outside the heap region and its size; g_out_at goes to 0 once the heap is made in it */
+static uint32_t heap_room(void) { return g_heap_region + g_out_size; }   /* what the game has as it were: nothing is cut for what lies outside */
 static uint32_t g_fit_size[2];   /* each fit heap's size as first asked (0 until then): a later heap's cut is what the earlier ones' floors leave */
 static struct { char name[48]; uint32_t at, size, asked; } g_heaps[HEAPS_MAX];
 static _Atomic int g_nheaps; static int g_heap_log;
@@ -604,16 +610,16 @@ enum { HEAP_ENOUGH = 0x6A000000u, HEAP_WANT = 0x6E000000u };   /* 1,696 MB: New 
 static uint32_t heap_cap(const char *name, uint32_t size, const char **why) {
     *why = "";
     if (!size) return size;
-    if (g_heap_region >= HEAP_ENOUGH) {
+    if (heap_room() >= HEAP_ENOUGH) {
         if (g_heap_fit && g_heap_site && !strcmp(name, g_heap_site->fit[0]))
-            LOG("a32: heap %s left at %u MB (DM_A32_HEAP_FIT): the heap region is %u MB, enough", name, size >> 20, g_heap_region >> 20);
+            LOG("a32: heap %s left at %u MB (DM_A32_HEAP_FIT): the heap region is %u MB%s, enough", name, size >> 20, g_heap_region >> 20, g_out_size ? " and the sound memory lies outside" : "");
         return size;
     }
     for (int i = 0; i < g_ncaps; i++) if (!strcmp(g_caps[i].name, name)) { *why = "DM_A32_HEAP_CAP"; return g_caps[i].bytes < size ? g_caps[i].bytes : size; }   /* the manual cap wins */
     for (int f = 0; g_heap_fit && g_heap_site && f < 2; f++) {
         if (!g_heap_site->fit[f] || strcmp(name, g_heap_site->fit[f])) continue;
         /* cut towards 1,760 MB, not the 1,696 MB gate: a 1,568 MB region with SoundHeap at 232 MB (1,696 MB as it were) crashed 80 s into the demo, at 224 MB it ran 3 min */
-        uint32_t cut = (HEAP_WANT - g_heap_region + 0x1FFFFFu) & ~0x1FFFFFu, earlier = 0;
+        uint32_t cut = (HEAP_WANT - heap_room() + 0x1FFFFFu) & ~0x1FFFFFu, earlier = 0;
         if (!g_fit_size[f]) g_fit_size[f] = size;
         for (int e = 0; e < f; e++) {   /* what the heaps before it gave (their whole cut down to the floor, as asked the first time) */
             uint32_t sz = g_fit_size[e], fl = g_heap_site->fit_floor[e];
@@ -631,12 +637,34 @@ static uint32_t heap_cap(const char *name, uint32_t size, const char **why) {
     }
     return size;
 }
+/* DM_A32_POOL_OUT: the first fit heap in the block outside the heap region. 0: not made, and the block is given back */
+static uint32_t heap_outside(a32_ctx *c, const char *name, uint32_t size) {
+    const heap_create_site *h = g_heap_site;
+    if (!g_out_at || !h || size != h->out_size || strcmp(name, h->fit[0])) return 0;
+    uint32_t base = g_heap_body - h->body, sp = c->r[13], at = g_out_at, heap = 0, was[5] = {c->r[0], c->r[1], c->r[2], c->r[3], c->r[14]}; g_out_at = 0;
+    volatile uint32_t *l = (volatile uint32_t *)(uintptr_t)(base + h->alone);   /* count, room, addresses */
+    if (l[2] && l[0] < l[1] && l[1] <= 16) {
+        uint32_t a[4] = {at, size, c->r[1], *(volatile uint32_t *)(uintptr_t)(sp + 4) & 0xFF}; int stop;
+        heap = a32_call(&g_rt, c, base + h->at_create, 4, a, &stop); c->r[13] = sp;
+        if (stop != A32_STOP_RETURN) { LOG("[RED] a32: sead::ExpHeap::create at an address stopped %s at %#x", a32_stop_name(stop), c->next_pc); heap = 0; }
+    }
+    if (!heap) {   /* as if nothing had been tried: the caller makes it as before */
+        memcpy(c->r, was, 4 * sizeof *was); c->r[14] = was[4];
+        LOG("[RED] a32: heap %s not made outside the heap region (list %u of %u): made in it, smaller", name, l[0], l[1]);
+        munmap((void *)(uintptr_t)at, g_out_size); g_out_size = 0; return 0;
+    }
+    g_os.far_lo = at; g_os.far_size = size;
+    uint32_t n = l[0]; *(volatile uint32_t *)(uintptr_t)(l[2] + 4 * n) = heap; __atomic_store_n(&l[0], n + 1, __ATOMIC_RELEASE);
+    LOG("a32: heap %s made whole, %u MB at %#x, outside the heap region (DM_A32_POOL_OUT; the heap region is %u MB)", name, size >> 20, heap, g_heap_region >> 20);
+    return heap;
+}
 static int heap_create_hook(a32_ctx *c) {
     uint32_t size = c->r[0], lr = c->r[14], sp = c->r[13], ns = c->r[1] ? *(volatile uint32_t *)(uintptr_t)(c->r[1] + 4) : 0;
     char name[48]; guest_cstr(ns, name, sizeof name);
-    const char *why; uint32_t want = heap_cap(name, size, &why);
+    uint32_t out = heap_outside(c, name, size);
+    const char *why = ""; uint32_t want = out ? size : heap_cap(name, size, &why);
     uint32_t a[6] = {want, c->r[1], c->r[2], c->r[3], *(volatile uint32_t *)(uintptr_t)sp, *(volatile uint32_t *)(uintptr_t)(sp + 4)};
-    int stop; uint32_t heap = a32_call(&g_rt, c, g_heap_body, 6, a, &stop);
+    int stop = A32_STOP_RETURN; uint32_t heap = out ? out : a32_call(&g_rt, c, g_heap_body, 6, a, &stop);
     c->r[13] = sp;
     if (stop != A32_STOP_RETURN) { LOG("a32: sead::ExpHeap::create of %s stopped %s at %#x", name, a32_stop_name(stop), c->next_pc); return 0; }
     c->r[0] = heap; c->next_pc = lr;
@@ -714,20 +742,22 @@ static void push_and_go_on(a32_ctx *c, uint32_t off, uint32_t regs) {   /* push 
     for (int i = 0; i < 16; i++) if (regs >> i & 1) *st++ = c->r[i];
     c->r[13] = sp - 4 * n; c->next_pc = g_fix_main->base + off + 4;
 }
-/* The 342 MB of its transient pool in a free range other than the heap region: on the phones whose region is so short that the game cannot start even with the smaller
-   textures (1,306-1,309 MB, reports 267 and 327). The end of ART's region space is given back first when no range has room. 64 MB must stay free below 4 GB for the host's
-   own blocks and thread stacks. 0: none */
-static uint32_t lm2_second_range(void) {
-    uint32_t lo, hi, at = a32_mem_reserve(3u * LM2_TRANSIENT_FRAME, 0x200000u);
-    if (!at && a32_mem_region_tail(A32_ART_KEEP, &lo, &hi, NULL) && a32_mem_give_back(lo, hi)) {
+/* A block of `size` in a free range other than the heap region; tail: the end of ART's region space is given back first when no range has room. 64 MB must stay free below
+   4 GB for the host's own blocks and thread stacks. 0: none */
+static uint32_t second_range(uint32_t size, int tail) {
+    uint32_t lo, hi, at = a32_mem_reserve(size, 0x200000u);
+    if (!at && tail && a32_mem_region_tail(A32_ART_KEEP, &lo, &hi, NULL) && a32_mem_give_back(lo, hi)) {
         LOG("a32: the unused end of Android's region space given back for the game's transient memory (%#x-%#x, %u MB)", lo, hi, (hi - lo) >> 20);
-        at = a32_mem_reserve(3u * LM2_TRANSIENT_FRAME, 0x200000u);
+        at = a32_mem_reserve(size, 0x200000u);
     }
     if (!at) return 0;
     a32_gap g[256]; int n = a32_mem_gaps(g, 256); uint64_t left = 0; for (int i = 0; i < n; i++) left += g[i].hi - g[i].lo;
-    if (left < (64u << 20) || a32_mem_commit(at, 3u * LM2_TRANSIENT_FRAME, PROT_READ | PROT_WRITE)) { munmap((void *)(uintptr_t)at, 3u * LM2_TRANSIENT_FRAME); return 0; }
+    if (left < (64u << 20) || a32_mem_commit(at, size, PROT_READ | PROT_WRITE)) { munmap((void *)(uintptr_t)at, size); return 0; }
     return at;
 }
+/* The 342 MB of Luigi's Mansion 2 HD's transient pool: on the phones whose region is so short that the game cannot start even with the smaller textures (1,306-1,309 MB,
+   reports 267 and 327) */
+static uint32_t lm2_second_range(void) { return second_range(3u * LM2_TRANSIENT_FRAME, 1); }
 static int lm2_pool_hook(a32_ctx *c) {
     uint32_t from = c->r[14] - g_fix_main->base;
     if (from == LM2_TRANSIENT_LR && c->r[1] == 3u * LM2_TRANSIENT_FRAME && g_lm2_at) {   /* main+0x6c5558 up to its aligned malloc's return, with the block of the second range */
@@ -897,6 +927,12 @@ static void heap_hooks_install(void) {
             }
             if (a32_module_hook(m, h->fwd, 0, g_rt.bridge_lo + 4u * HOOK_SLOT0)) { LOG("[RED] a32: DM_A32_HEAP_*: the hook at %s+%#x failed", h->module, h->fwd); return; }
             g_heap_body = m->base + h->body; g_heap_site = h;
+            if (g_heap_fit && a32_pool_asked(getenv("DM_A32_POOL_OUT"), NULL) == 1 && g_heap_region < HEAP_ENOUGH) {   /* DM_A32_POOL_OUT: off by default, not run on a phone yet */
+                int by_hand = 0; for (int k = 0; k < g_ncaps; k++) by_hand |= !strcmp(g_caps[k].name, h->fit[0]);
+                if (w[h->at_create / 4] != h->w_at) LOG("[RED] a32: DM_A32_POOL_OUT: %s's code at %s+%#x is not sead::ExpHeap::create's at an address; %s stays in the heap region", h->game, h->module, h->at_create, h->fit[0]);
+                else if (!by_hand && (g_out_at = second_range(h->out_size, 0))) g_out_size = h->out_size;
+                if (!by_hand) LOG("a32: %s (%u MB) %s (DM_A32_POOL_OUT)", h->fit[0], h->out_size >> 20, g_out_size ? "goes to another free range" : "has no other free range with room for it: made in the heap region, smaller");
+            }
             if (g_heap_log || (g_heap_fit && g_heap_region < HEAP_ENOUGH)) {
                 uint32_t k2 = (h->try_alloc - m->code_lo) / 4 + 1;
                 if (w[h->try_alloc / 4] == h->w_try && k2 < m->table_n && m->table[k2] && !a32_module_hook(m, h->try_alloc, 1, g_rt.bridge_lo + 4u * (HOOK_SLOT0 + 1)))

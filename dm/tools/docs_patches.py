@@ -69,8 +69,8 @@ def payoff(gap):   # the Gaps order: open gaps, then blocked, kept and unreviewe
 
 # The host's build-keyed rows: (table, the start of the row's label ('' = any), main build ('' = any), entry); the first that fits classifies a row
 HOST_BINDING = [
-    ('k_heap_create', '', 'aee6dccc06d9c05b42061e2019123a61', {'what': 'New Super Mario Bros. U Deluxe heap sizes for 32-bit memory in main 1.0.2 (DM_A32_HEAP_FIT)', 'now': 'build', 'goal': 'engine', 'purpose': 'memory',
-     'why': "sead::ExpHeap::create (main+0x8f5d68), its forwarder and the vtable slot are this build's addresses; the two heaps are named in the game's own words (SoundHeap, CourseCacheMgr)",
+    ('k_heap_create', '', 'aee6dccc06d9c05b42061e2019123a61', {'what': 'New Super Mario Bros. U Deluxe heap sizes for 32-bit memory in main 1.0.2 (DM_A32_HEAP_FIT, DM_A32_POOL_OUT)', 'now': 'build', 'goal': 'engine', 'purpose': 'memory',
+     'why': "sead::ExpHeap::create (main+0x8f5d68), its forwarder and the vtable slot are this build's addresses, as are the create from an address (main+0x8f6050) and the list of heaps without a parent (main+0xcceec0) DM_A32_POOL_OUT uses; the two heaps are named in the game's own words (SoundHeap, CourseCacheMgr)",
      'blocked': 'one build on hand; ExpHeap::create could be found by function fingerprint in every sead game'}),
     ('', '', 'a71ec0b9ff4f54cb41a5de4cf7472d89', {'what': "Luigi's Mansion 2 HD GPU memory pools' and clip player's sizes in main 1.0.0 (DM_A32_HEAP_FIT, DM_A32_POOL_OUT, DM_A32_POOL_CAP, DM_A32_HEAP_LOG)", 'now': 'build', 'goal': 'engine', 'purpose': 'memory',
      'why': "the hooked functions, their first words and the callers' return addresses are this build's (a32_host_app.c fixed_pools_install)",

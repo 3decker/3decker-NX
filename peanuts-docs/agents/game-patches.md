@@ -135,7 +135,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | `build` → `engine` | MT Framework's target frame rate float behind a fixed global (Dragon's Dogma: Dark Arisen) | frame rate | blocked: one build on hand | checked: main 2cdb9b9d70010e88 (1.0.1), where the row was written, from a community cheat for that build (1.0.0's main differs and has no row) | 1 | [Dragon's Dogma: Dark Arisen](../../dm/games/010032C00AC58000/README.md) | Capcom's engine code that other MT Framework games ship: the frame limiter reads the float, and a function fingerprint of it could find the global in another build |
 | `build` → `engine` | NetherRealm's forced frame rate mode and online play bytes at fixed addresses (Mortal Kombat 1) | frame rate | blocked: one build on hand | checked: main 08e8842919224d63 (1.0.0): fights at full speed at a cap of 30 on one phone (Adreno 750) | 1 | [Mortal Kombat 1](../../dm/games/01006560184E6000/README.md) | the studio's own frame rate controller: the fight's step count reads the byte with a code shape a function fingerprint could find |
 | `build` → `engine` | NetherRealm's online state at a fixed address, which holds the frame skipping row off in online play (Mortal Kombat 11) | frame rate | blocked: one build on hand | checked: main 4f7ab1a3eefc7eb2 (1.0.26): the code read and its online test run on a PC; not run on a phone | 1 | [Mortal Kombat 11](../../dm/games/0100F2200C984000/README.md) | the studio's own online state: its object has a symbol name in main (GFGOnline) |
-| `build` → `engine` | New Super Mario Bros. U Deluxe heap sizes for 32-bit memory in main 1.0.2 (DM_A32_HEAP_FIT) | memory | blocked: one build on hand; ExpHeap::create could be found by function fingerprint in every sead game | judgement | 1 | [New Super Mario Bros. U Deluxe](../../dm/games/0100EA80032EA000/README.md) | sead::ExpHeap::create (main+0x8f5d68), its forwarder and the vtable slot are this build's addresses; the two heaps are named in the game's own words (SoundHeap, CourseCacheMgr) |
+| `build` → `engine` | New Super Mario Bros. U Deluxe heap sizes for 32-bit memory in main 1.0.2 (DM_A32_HEAP_FIT, DM_A32_POOL_OUT) | memory | blocked: one build on hand; ExpHeap::create could be found by function fingerprint in every sead game | judgement | 1 | [New Super Mario Bros. U Deluxe](../../dm/games/0100EA80032EA000/README.md) | sead::ExpHeap::create (main+0x8f5d68), its forwarder and the vtable slot are this build's addresses, as are the create from an address (main+0x8f6050) and the list of heaps without a parent (main+0xcceec0) DM_A32_POOL_OUT uses; the two heaps are named in the game's own words (SoundHeap, CourseCacheMgr) |
 | `build` → `engine` | Next Level Games' frame limiter target at a fixed address | frame rate | blocked: one game on that engine here | judgement | 1 | [Luigi's Mansion 3](../../dm/games/0100DCA0064A6000/README.md) | the studio's engine, which its other games ship |
 | `build` → `engine` | Pikmin 3 Deluxe root heap size in main 1.2.0 (DM_A32_HEAP_FIT) | memory | blocked: one build on hand; the functions could be found by function fingerprint | judgement | 1 | [Pikmin 3 Deluxe](../../dm/games/0100F4C009322000/README.md) | the hooked functions, their first words and the callers' return addresses are this build's (a32_host_app.c fixed_pools_install) |
 | `build` → `engine` | RE Engine's frame limit at a fixed pointer | frame rate | blocked: one RE Engine game here | judgement | 1 | [Monster Hunter Rise](../../dm/games/0100B04011742000/README.md) | engine code other RE Engine games ship |
@@ -911,7 +911,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 - **`build` → `engine`**, memory, blocked: one build on hand; the functions could be found by function fingerprint, judgement: Luigi's Mansion 2 HD GPU memory pools' and clip player's sizes in main 1.0.0 (DM_A32_HEAP_FIT, DM_A32_POOL_OUT, DM_A32_POOL_CAP, DM_A32_HEAP_LOG). The hooked functions, their first words and the callers' return addresses are this build's (a32_host_app.c fixed_pools_install)
 
 - **1.0.0 `main`** `a71ec0b9…`
-  - host [a32_host_app.c:828](../../dm/host/a32/a32_host_app.c#L828): build check
+  - host [a32_host_app.c:858](../../dm/host/a32/a32_host_app.c#L858): build check
 
 ### Luigi's Mansion 3
 
@@ -1716,7 +1716,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 
 [New Super Mario Bros. U Deluxe](../../dm/games/0100EA80032EA000/README.md), `0100EA80032EA000`.
 
-- **`build` → `engine`**, memory, blocked: one build on hand; ExpHeap::create could be found by function fingerprint in every sead game, judgement: New Super Mario Bros. U Deluxe heap sizes for 32-bit memory in main 1.0.2 (DM_A32_HEAP_FIT). Sead::ExpHeap::create (main+0x8f5d68), its forwarder and the vtable slot are this build's addresses; the two heaps are named in the game's own words (SoundHeap, CourseCacheMgr)
+- **`build` → `engine`**, memory, blocked: one build on hand; ExpHeap::create could be found by function fingerprint in every sead game, judgement: New Super Mario Bros. U Deluxe heap sizes for 32-bit memory in main 1.0.2 (DM_A32_HEAP_FIT, DM_A32_POOL_OUT). Sead::ExpHeap::create (main+0x8f5d68), its forwarder and the vtable slot are this build's addresses, as are the create from an address (main+0x8f6050) and the list of heaps without a parent (main+0xcceec0) DM_A32_POOL_OUT uses; the two heaps are named in the game's own words (SoundHeap, CourseCacheMgr)
 
 - **1.0.2 `main`** `aee6dccc…`
   - host [a32_host_app.c:586](../../dm/host/a32/a32_host_app.c#L586): k_heap_create
@@ -1939,7 +1939,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 - **`build` → `engine`**, memory, blocked: one build on hand; the functions could be found by function fingerprint, judgement: Pikmin 3 Deluxe root heap size in main 1.2.0 (DM_A32_HEAP_FIT). The hooked functions, their first words and the callers' return addresses are this build's (a32_host_app.c fixed_pools_install)
 
 - **1.2.0 `main`** `d467f5ad…`
-  - host [a32_host_app.c:828](../../dm/host/a32/a32_host_app.c#L828): build check
+  - host [a32_host_app.c:858](../../dm/host/a32/a32_host_app.c#L858): build check
 
 ### Pokémon Brilliant Diamond
 
