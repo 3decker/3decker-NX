@@ -5440,7 +5440,7 @@ This phone is short of 32-bit memory for this game: Android leaves less free tha
 Changing settings or the GPU driver does not help here. Share log, so the app can look for more room.	تغيير الإعدادات أو تعريف GPU لا يفيد هنا. شارك السجل، ليبحث التطبيق عن مساحة أكبر.
 One of the last files the game read does not match the hash stored when it was imported: its bytes changed on the phone.	أحد آخر الملفات التي قرأتها اللعبة لا يطابق التجزئة المحفوظة عند استيرادها: تغيرت بياناته على الهاتف.
 One of the game's files is damaged on this phone.	أحد ملفات اللعبة تالف على هذا الهاتف.
-Import the game again from a complete copy. If you copied the .nup file, copy it again.	استورد اللعبة مجددًا من نسخة كاملة. إذا نسخت ملف .nup، فانسخه مجددًا.
+Import the game again from your original files: preparing it again does not help. If you copied the .nup file, copy it again.	استورد اللعبة مجددًا من ملفاتك الأصلية، فإعادة التجهيز لا تفيد. إذا نسخت ملف .nup، فانسخه مجددًا.
 From GameTDB, a public cover database: only each game's code is sent. Game Boy, Nintendo DS and Nintendo 64 boxes come from the libretro-thumbnails collection on GitHub: the app downloads its list of names and asks for the box by the game file's name; nothing else is sent. Off: the game's own icon, or its first letter.	من GameTDB، قاعدة أغلفة عامة: يُرسل رمز كل لعبة فقط. أغلفة Game Boy وNintendo DS وNintendo 64 من مجموعة libretro-thumbnails على GitHub: ينزل التطبيق قائمة أسمائها ويطلب الغلاف باسم ملف اللعبة؛ ولا يُرسل شيء آخر. متوقف: أيقونة اللعبة نفسها أو حرفها الأول.
 The Mali APK is made for this phone	ملف Mali APK مصنوع لهذا الهاتف
 Open the release page	فتح صفحة الإصدار
@@ -6714,7 +6714,7 @@ Mission start fix	إصلاح بدء المهمة
 Clears the GPU's low-resolution depth buffer in full, so the first mission does not stop the game. Turnip only. Restart the game to apply.	يمسح مخزن العمق منخفض الدقة في GPU بالكامل، فلا توقف المهمة الأولى اللعبة. Turnip فقط. أعد تشغيل اللعبة للتطبيق.
 Prepare the graphics calmly	تجهيز الرسوميات بهدوء
 Makes at most two graphics programs at once at the start, so the game does not run out of Android's memory maps and close. The start takes longer. Untested. Restart the game to apply	يصنع برنامجي رسوميات على الأكثر معًا عند البدء، حتى لا تنفد خرائط ذاكرة Android وتنغلق اللعبة. يستغرق البدء أطول. لم يُختبر. أعد تشغيل اللعبة للتطبيق
-One of the game's prepared files is incomplete or damaged.	أحد ملفات اللعبة المجهزة غير كامل أو تالف.
+One of the game's files is incomplete or damaged.	أحد ملفات اللعبة غير كامل أو تالف.
 The game read one of its own data files and found zeros or other data in it, so it stopped.	قرأت اللعبة أحد ملفات بياناتها فوجدت فيه أصفارًا أو بيانات أخرى، فتوقفت.
 Consoles to show	الأجهزة المعروضة
 All of them	كلها

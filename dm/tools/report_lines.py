@@ -44,8 +44,14 @@ STR = r'"((?:[^"\\\n]|\\.)*)"'
 FILE = re.compile(r'\.(?:tsv|bin|so|png|lib|txt)$')
 CONV = re.compile(r'%(?:%|[-+ #0]*(?:\*|\d+)?(?:\.(?:\*|\d+))?(?:hh|h|ll|l|z|j|t|L)?[a-zA-Z])')
 
+LOG_OUT = ('dm/host/fs_reads.h',)   # its unit test reads what it writes, so it takes the log as a parameter: fprintf(out, ...)
+
 # Lines whose words changed and which tell what the base's line told, or less: they go as before
 SAME = {
+    # fs_reads.h's lines of before LOG_OUT, when this reader did not see them: they go or stay as they did (Feedback's kinds)
+    'fs: the game file %.*s is damaged on this phone: its %llu bytes %s',
+    'file read: x%d is in %.*s, %#llx bytes at +%#llx read into %#llx; the file: %s%s; its first bytes %#llx %#llx, in memory: %s',
+    'file reads: the last %d game files read: %d damaged, %d not checked',
     '[nxlaunch] this start: mods ',   # not a line whose words changed: new in 2.1.6, with the owner's yes (2027-01-01) to send on or off and the number of cheats
     # new in 2.1.7, with the owner's yes (2027-01-01): what the game does with an amiibo, never which one or whose
     "amiibo: the game looked at the tag's UID",
@@ -86,14 +92,14 @@ SCREEN = re.compile(r'^import android\.(?:view|widget|app)\b', re.M)   # a file 
 TOOL_SAME = {'%s record: code %s+%s or control %s+%s outside its %s bytes': '2NVN record: code %s+%s or control %s+%s outside its %s bytes'}
 
 
-def call_texts(t):
-    """(macro, line number, format) of each call that writes a text: its first string literals, joined as the compiler does (a PRI macro between them reads as %s)"""
+def call_texts(t, log=False):
+    """log: the file writes the log through a parameter, out (LOG_OUT). (macro, line number, format) of each call that writes a text: its first string literals, joined as the compiler does (a PRI macro between them reads as %s)"""
     for m in CALL.finditer(t):
         ls = t.rfind('\n', 0, m.start()) + 1
         before = t[ls:m.start()]
         if '//' in before or before.lstrip().startswith(('*', '/*')): continue
         name = m.group(1)
-        if name == 'fprintf' and not re.match(r'\s*stderr\s*,', t[m.end():m.end() + 40]): continue
+        if name == 'fprintf' and not re.match(r'\s*stderr\s*,', t[m.end():m.end() + 40]) and not (log and re.match(r'\s*out\s*,', t[m.end():m.end() + 40])): continue
         a = re.compile(r'[^";{}]*?((?:' + STR + r'\s*(?:PRI\w+\s*)?)+)', re.S).match(t, m.end())
         if not a: continue
         text = re.sub(r'"\s*PRI\w+', 's"', a.group(1))
@@ -114,7 +120,7 @@ def texts(files):
                 line = t[t.rfind('\n', 0, m.start()) + 1:m.start()]
                 if '//' not in line and not line.lstrip().startswith('*'): out.setdefault(norm(m.group(1)), (f'{name}:{t.count(chr(10), 0, m.start()) + 1}', 'java'))
             continue
-        for macro, n, fmt in call_texts(t):
+        for macro, n, fmt in call_texts(t, name.endswith(LOG_OUT)):
             f = norm(BEFORE.get(macro, '') + TAGS.sub('', fmt))
             if macro == 'snprintf' and (' ' not in f or FILE.search(f)): continue   # a file's name
             if f: out.setdefault(f, (f'{name}:{n}', 'piece' if macro == 'snprintf' else 'line'))

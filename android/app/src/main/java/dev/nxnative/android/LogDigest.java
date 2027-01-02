@@ -520,8 +520,8 @@ final class LogDigest {
     static String reasonName(int reason) { return reason == ExitNotice.NONE ? "none" : reason >= 0 && reason < REASON_NAMES.length ? REASON_NAMES[reason] : String.valueOf(reason); }
 
     /** errors.tsv's fact line for an end without a crash block (the tool's end_fact) */
-    static String endFact(String kind, String rule, int reason, int status, boolean background, String unlisted) {
-        return "end kind=" + kind + " rule=" + (rule == null ? "-" : rule) + " android=" + reasonName(reason) + " status=" + status + " " + unlisted + "bg=" + (background ? 1 : 0);
+    static String endFact(String kind, String rule, int reason, int status, boolean background, String unlisted, boolean damaged) {
+        return "end kind=" + kind + " rule=" + (rule == null ? "-" : rule) + " android=" + reasonName(reason) + " status=" + status + (damaged ? " files=damaged " : " ") + unlisted + "bg=" + (background ? 1 : 0);
     }
 
     private static String sigName(Integer sig) {
@@ -540,7 +540,7 @@ final class LogDigest {
     private Errors.Error error(Verdict v, int reason, int status, boolean background) {
         if (errors.isEmpty() || v.kind.equals("stopped") || v.kind.equals("normal_exit")) return null;
         boolean crashed = v.kind.equals("crashed");
-        Errors.Error e = Errors.match(errors, crashed ? crashFact() : endFact(v.kind, v.rule, reason, status, background, facts() + apk));
+        Errors.Error e = Errors.match(errors, crashed ? crashFact() : endFact(v.kind, v.rule, reason, status, background, facts() + apk, filesDamaged));
         if (e == null) return null;
         StringBuilder t = new StringBuilder(e.id).append(": ");
         if (crashed) {

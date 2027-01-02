@@ -1568,6 +1568,7 @@ HLE_FORCE("_ZN2nn2fs8OpenFileEPNS0_10FileHandleEPKci", "fsp-srv → open(2)", Re
             if (!nup_z_get(m, ent->a, why, sizeof why)) { LOG("[RED] fs %s: cannot decompress it from %s: %s", path, ((nup_aux *)m->aux)->what, why); img_put_ref(si); return RES_FAIL; }
         }
         *out = FH_OUT(IMG_HANDLE(si, gen, k)); fh_note(*out, path, mode);   // Save states: fh_note
+        fs_open_note(IMG_HANDLE(si, gen, k));   // 3DECKER-NX
         fs_container_note(&g_fsmiss, path);
         fslog_img_open(si, k, path);   // DM_FSLOG names image files (fslog_img_open above)
         if (g_flag.fs) LOG("fs open [%.2fs] %s mode=%d → image entry %lld", (now_ns() - g_t0_ns) / 1e9, path, mode, (long long)k);
@@ -1698,10 +1699,18 @@ static int crash_file_info(uint64_t h, int64_t *budget, fs_file_info *f) {
     f->why = x->flags & IMG_ENT_NSP ? "read straight from the player's dump" : x->flags & IMG_ENT_ZSTD ? "compressed" : !a || !a->nfiles ? "no stored hash" : cost > *budget ? "too large" : NULL;
     if (f->why) return 1;
     *budget -= cost;
-    f->state = fs_file_check(m->fd, crash_pread, &sha, a->files_at, a->nfiles, x->a, x->b, tmp, sizeof tmp); f->why = "no stored hash";
+    f->state = fs_file_check_alone(m->fd, crash_pread, &sha, a->files_at, a->nfiles, x->a, x->b, tmp, sizeof tmp, &f->why);
+    if (!g_imgs[si].in_use || g_imgs[si].gen != IMG_G(h)) return 0;   // closed by another thread during the check: what was read may not be this file
     return 1;
 }
 void fs_crash_reads(const uint64_t *x, int n) { fs_reads_dump(x, n, crash_file_info, plat_mem_read, stderr); }
+// 3DECKER-NX: the game stopped itself (svcBreak or nn::diag abort), on its own thread: once, and 256 MiB at most
+void fs_stop_say(const char *more) {   // more: words of its own that are not among its log lines (Unreal passes the abort empty strings), or NULL
+    static _Atomic int done; static char said[2400]; if (atomic_exchange(&done, 1)) return;
+    if (hle_note_last) hle_note_last(said, sizeof said);
+    size_t k = strlen(said); if (more && *more && k + 2 < sizeof said) snprintf(said + k, sizeof said - k, "\n%s", more);
+    fs_stop_check(said, 256 << 20, crash_file_info, stderr);
+}
 HLE_FORCE("_ZN2nn2fs9WriteFileENS0_10FileHandleElPKvmRKNS0_11WriteOptionE", "fsp-srv → pwrite(2)", Result, h_fs_WriteFile, uint64_t h, int64_t off, const void *buf, size_t sz, const void *opt) { dm_thread_service_request(); h = FH_IN(h);
     if (!h || IMG_H(h)) return RES_FAIL;
     int fd = (int)h & 0xffff; uint16_t token = atomic_load(&g_ftxn[fd]); int txn = token ? token - 1 : -1;

@@ -5550,7 +5550,7 @@ This phone is short of 32-bit memory for this game: Android leaves less free tha
 Changing settings or the GPU driver does not help here. Share log, so the app can look for more room.	Mudar a configuração ou o driver de GPU não ajuda aqui. Compartilhe o log, assim o app pode procurar mais espaço.
 One of the last files the game read does not match the hash stored when it was imported: its bytes changed on the phone.	Um dos últimos arquivos que o jogo leu não confere com o hash guardado na importação: os bytes mudaram no celular.
 One of the game's files is damaged on this phone.	Um dos arquivos do jogo está danificado neste celular.
-Import the game again from a complete copy. If you copied the .nup file, copy it again.	Importe o jogo de novo a partir de uma cópia completa. Se você copiou o arquivo .nup, copie-o de novo.
+Import the game again from your original files: preparing it again does not help. If you copied the .nup file, copy it again.	Importe o jogo de novo a partir dos seus arquivos originais: preparar de novo não resolve. Se você copiou o arquivo .nup, copie-o de novo.
 From GameTDB, a public cover database: only each game's code is sent. Game Boy, Nintendo DS and Nintendo 64 boxes come from the libretro-thumbnails collection on GitHub: the app downloads its list of names and asks for the box by the game file's name; nothing else is sent. Off: the game's own icon, or its first letter.	Do GameTDB, um banco de dados público de capas: só o código de cada jogo é enviado. As caixas de Game Boy, Nintendo DS e Nintendo 64 vêm da coleção libretro-thumbnails no GitHub: o app baixa a lista de nomes e pede a caixa pelo nome do arquivo do jogo; nada mais é enviado. Desligado: o ícone do próprio jogo ou a inicial dele.
 The Mali APK is made for this phone	O APK Mali é feito para este celular
 Open the release page	Abrir a página de versões
@@ -6631,7 +6631,7 @@ GPU hang fix	Correção do travamento da GPU
 Keeps the game from stopping with a GPU hang in some songs. Costs some speed. Turnip only. Restart the game to apply.	Evita que o jogo pare por um travamento da GPU em algumas músicas. Custa um pouco de velocidade. Só com Turnip. Reinicie o jogo para aplicar.
 Prepare the graphics calmly	Preparar os gráficos com calma
 Makes at most two graphics programs at once at the start, so the game does not run out of Android's memory maps and close. The start takes longer. Untested. Restart the game to apply	Prepara no máximo dois gráficos por vez ao iniciar, para o jogo não chegar a um limite de memória do Android e fechar. O início demora mais. Não testado. Reinicie o jogo para aplicar
-One of the game's prepared files is incomplete or damaged.	Um dos arquivos preparados do jogo está incompleto ou danificado.
+One of the game's files is incomplete or damaged.	Um dos arquivos do jogo está incompleto ou danificado.
 The game read one of its own data files and found zeros or other data in it, so it stopped.	O jogo leu um dos seus arquivos e ele não tinha o que esperava, então parou.
 Consoles to show	Consoles que aparecem
 All of them	Todos

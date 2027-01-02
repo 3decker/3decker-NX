@@ -13,8 +13,28 @@ typedef struct { uint64_t h, off, buf, len, head[2]; } fs_read_rec;   // h: the 
 #define FS_READ_MIN 0x1000u   // smaller reads are headers and tables: they would push the files out
 static fs_read_rec g_fsreads[FS_READS];
 static _Atomic uint32_t g_fsreads_n;
+// The files the game opened last, and the last ones whose first bytes it read as zeros: what fs_stop_check looks at when the game stops itself
+#define FS_OPENS 64
+#define FS_ZEROS 4
+static _Atomic uint64_t g_fsopens[FS_OPENS], g_fszeros[FS_ZEROS];
+static _Atomic uint32_t g_fsopens_n, g_fszeros_n;
+static inline void fs_open_note(uint64_t h) { atomic_store_explicit(&g_fsopens[atomic_fetch_add_explicit(&g_fsopens_n, 1, memory_order_relaxed) % FS_OPENS], h, memory_order_relaxed); }
+static inline void fs_zero_note(uint64_t h, const void *buf, size_t len) {   // the start of a file, 4 to 16 bytes of it
+    uint8_t b[16] = {0}; memcpy(b, buf, len < 16 ? len : 16); uint64_t w[2]; memcpy(w, b, 16); if (w[0] | w[1]) return;
+    atomic_store_explicit(&g_fszeros[atomic_fetch_add_explicit(&g_fszeros_n, 1, memory_order_relaxed) % FS_ZEROS], h, memory_order_relaxed);
+}
+// The first 16 bytes of the files read from their start, as the game got them
+#define FS_STARTS 64
+static struct { _Atomic uint64_t h, w[2]; } g_fsstarts[FS_STARTS];
+static _Atomic uint32_t g_fsstarts_n;
+static inline void fs_start_note(uint64_t h, const void *buf) {
+    uint64_t w[2]; memcpy(w, buf, 16); uint32_t i = atomic_fetch_add_explicit(&g_fsstarts_n, 1, memory_order_relaxed) % FS_STARTS;
+    atomic_store(&g_fsstarts[i].h, 0); atomic_store(&g_fsstarts[i].w[0], w[0]); atomic_store(&g_fsstarts[i].w[1], w[1]); atomic_store(&g_fsstarts[i].h, h);
+}
 // After a read of len bytes at off of file h into buf (buf holds them)
 static inline void fs_read_note(uint64_t h, uint64_t off, const void *buf, size_t len) {
+    if (!off && len >= 4) fs_zero_note(h, buf, len);
+    if (!off && len >= 16) fs_start_note(h, buf);
     if (len < FS_READ_MIN) return;
     fs_read_rec *r = &g_fsreads[atomic_fetch_add_explicit(&g_fsreads_n, 1, memory_order_relaxed) % FS_READS];
     r->h = 0; r->off = off; r->buf = (uint64_t)(uintptr_t)buf; r->len = len; memcpy(r->head, buf, sizeof r->head); r->h = h;
@@ -47,6 +67,16 @@ static int fs_file_check(int fd, fs_pread_fn rd, const fs_sha_fn *sha, uint64_t 
     }
     sha->final(sha->ctx, got);
     return memcmp(want, got, 32) ? FS_FILE_DAMAGED : FS_FILE_OK;
+}
+// fs_file_check, one at a time: the check made as the game stops itself and the crash report's share tmp and the hash's state, and another thread can crash during the first. The one that comes second
+// does not wait (it may be a signal handler) and says nothing of the file: two at once would call a good file damaged. why NULL ("?" in the lines): a new word there would go in reports with the older line
+static _Atomic int g_fs_checking;
+static int fs_file_check_alone(int fd, fs_pread_fn rd, const fs_sha_fn *sha, uint64_t recs, uint64_t nf, uint64_t off, uint64_t size, uint8_t *tmp, size_t tn, const char **why) {
+    *why = "no stored hash";
+    if (atomic_exchange(&g_fs_checking, 1)) { *why = NULL; return FS_FILE_UNCHECKED; }
+    int r = fs_file_check(fd, rd, sha, recs, nf, off, size, tmp, tn);
+    atomic_store(&g_fs_checking, 0);
+    return r;
 }
 
 // The file of a read: its name and size, and its state (FS_FILE_*, checked now), or 0 with why: the reason it was not checked
@@ -92,4 +122,61 @@ static void fs_reads_dump(const uint64_t *x, int n, fs_info_fn info, fs_peek_fn 
     }
     fprintf(out, "[dm] file reads: the last %d game files read: %d damaged, %d not checked\n", files, bad, un);
     fs_reads_last(info, out);
+}
+// Whether said, the game's last words, has the file's name without its folders, whatever its case
+static int fs_named(const char *said, const fs_file_info *f) {
+    int at = f->nlen; while (at && f->name[at - 1] != '/') at--;
+    int n = f->nlen - at; const char *b = f->name + at;
+    if (n < 5 || !memchr(b, '.', (size_t)n)) return 0;   // a short name or one without an extension can be any word
+    for (const char *s = said; *s; s++) {
+        int k = 0; while (k < n && s[k]) { int x = (unsigned char)s[k], y = (unsigned char)b[k]; if (x >= 'A' && x <= 'Z') x += 32; if (y >= 'A' && y <= 'Z') y += 32; if (x != y) break; k++; }
+        if (k == n) return 1;
+    }
+    return 0;
+}
+// Whether the name ends in .utoc: the table of an Unreal container
+static int fs_is_utoc(const fs_file_info *f) { return f->nlen > 5 && !memcmp(f->name + f->nlen - 5, ".utoc", 5); }
+// Whether a table began with other bytes than every version's when the game read it last: 0 also when its start is not kept
+static int fs_utoc_bad(uint64_t h) {
+    uint32_t total = atomic_load(&g_fsstarts_n), have = total < FS_STARTS ? total : FS_STARTS;
+    for (uint32_t i = 0; i < have; i++) {
+        uint32_t k = (total - 1 - i) % FS_STARTS; if (atomic_load(&g_fsstarts[k].h) != h) continue;
+        uint64_t w[2] = {atomic_load(&g_fsstarts[k].w[0]), atomic_load(&g_fsstarts[k].w[1])};
+        return atomic_load(&g_fsstarts[k].h) == h && memcmp(w, "-==--==--==--==-", 16) != 0;
+    }
+    return 0;
+}
+// The game stopped itself: the file it names in its last words, else the last ones it read zeros from (two at most), against the SHA-256 kept with each. Never the whole game: budget is
+// the bytes it may read, and a larger file stays unchecked. Mortal Kombat 11 (player reports #8143, #3048): "Please recook: (../Asset/X.xxx)", TeamFourCC 0: the copy had zeros there.
+// Unreal's "I/O Error ' (Not Found)'" names none: a part is in no container it could open, and it says nothing when it leaves one out. Mortal Kombat 1 1.29.0 (#3126, #3716): the first part
+// it looks for, the name table, is in global.utoc. Then the tables it opened are looked at (four at most), by their SHA-256 and by how they begin: a game read from its dump has no SHA-256.
+// A table that matches and still began with other bytes is not damage here: our read went wrong, or the original was bad already, and importing again would change nothing.
+// A damaged file gets the line of fs_reads_dump, which the launcher reads (LogDigest). 1: one was found
+static int fs_stop_check(const char *said, int64_t budget, fs_info_fn info, FILE *out) {
+    static const char *const word[] = {"not checked: ", "as it was imported (its SHA-256 matches)", "damaged", "not readable"};
+    uint64_t pick[6]; int n = 0, named = 0, tables = 0; uint32_t total = atomic_load(&g_fsopens_n), have = total < FS_OPENS ? total : FS_OPENS;
+    for (uint32_t i = 0; said && i < have && !n; i++) {
+        uint64_t h = atomic_load(&g_fsopens[(total - 1 - i) % FS_OPENS]); fs_file_info f = {0}; int64_t none = -1;
+        if (h && info(h, &none, &f) && fs_named(said, &f)) { pick[n++] = h; named = 1; }
+    }
+    total = atomic_load(&g_fszeros_n); have = total < FS_ZEROS ? total : FS_ZEROS;
+    for (uint32_t i = 0; i < have && !named && n < 2; i++) { uint64_t h = atomic_load(&g_fszeros[(total - 1 - i) % FS_ZEROS]); if (h && !(n && pick[0] == h)) pick[n++] = h; }
+    const int look = said && !named && strstr(said, "I/O Error"); total = atomic_load(&g_fsopens_n); have = total < FS_OPENS ? total : FS_OPENS;
+    for (uint32_t i = 0; look && i < have && tables < 4; i++) {
+        uint64_t h = atomic_load(&g_fsopens[(total - 1 - i) % FS_OPENS]); fs_file_info f = {0}; int64_t none = -1; int twice = 0;
+        for (int k = 0; k < n; k++) twice |= pick[k] == h;
+        if (h && !twice && info(h, &none, &f) && fs_is_utoc(&f)) { pick[n++] = h; tables++; }
+    }
+    int bad = 0;
+    for (int i = 0; i < n; i++) {
+        fs_file_info f = {0}; if (!info(pick[i], &budget, &f)) continue;
+        const int start = look && fs_is_utoc(&f) && fs_utoc_bad(pick[i]);
+        if (start && f.state == FS_FILE_UNCHECKED) { bad = 1;
+            fprintf(out, "[dm] [RED] fs: the game file %.*s is damaged on this phone: its first bytes are not those of an Unreal container\n", f.nlen, f.name); continue; }
+        if (f.state >= FS_FILE_DAMAGED) { bad = 1;
+            fprintf(out, "[dm] [RED] fs: the game file %.*s is damaged on this phone: its %llu bytes %s\n", f.nlen, f.name, (unsigned long long)f.size,
+                    f.state == FS_FILE_DAMAGED ? "do not match the SHA-256 stored with them" : "cannot be read"); }
+        else fprintf(out, "[dm] fs: the game stopped; %s: %s%s\n", named ? "the file it names" : look && fs_is_utoc(&f) ? "a container's table" : "a file whose first bytes it read as zeros", word[f.state & 3], f.state ? start ? ", but the game got other first bytes than a container's" : "" : f.why ? f.why : "?");
+    }
+    return bad;
 }

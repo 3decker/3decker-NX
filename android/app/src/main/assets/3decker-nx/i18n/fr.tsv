@@ -5442,7 +5442,7 @@ This phone is short of 32-bit memory for this game: Android leaves less free tha
 Changing settings or the GPU driver does not help here. Share log, so the app can look for more room.	Changer les réglages ou le pilote GPU n'aide pas ici. Partagez le journal, pour que l'app puisse chercher plus de place.
 One of the last files the game read does not match the hash stored when it was imported: its bytes changed on the phone.	L'un des derniers fichiers lus par le jeu ne correspond pas à l'empreinte enregistrée lors de son importation : ses octets ont changé sur le téléphone.
 One of the game's files is damaged on this phone.	L'un des fichiers du jeu est endommagé sur ce téléphone.
-Import the game again from a complete copy. If you copied the .nup file, copy it again.	Importez à nouveau le jeu depuis une copie complète. Si vous avez copié le fichier .nup, copiez-le à nouveau.
+Import the game again from your original files: preparing it again does not help. If you copied the .nup file, copy it again.	Importez à nouveau le jeu depuis vos fichiers d'origine : le préparer à nouveau ne sert à rien. Si vous avez copié le fichier .nup, copiez-le à nouveau.
 From GameTDB, a public cover database: only each game's code is sent. Game Boy, Nintendo DS and Nintendo 64 boxes come from the libretro-thumbnails collection on GitHub: the app downloads its list of names and asks for the box by the game file's name; nothing else is sent. Off: the game's own icon, or its first letter.	Depuis GameTDB, une base publique de jaquettes : seul le code de chaque jeu est envoyé. Les boîtes Game Boy, Nintendo DS et Nintendo 64 viennent de la collection libretro-thumbnails sur GitHub : l'app télécharge sa liste de noms et demande la boîte par le nom du fichier du jeu ; rien d'autre n'est envoyé. Désactivé : l'icône propre au jeu, ou sa première lettre.
 The Mali APK is made for this phone	L'APK Mali est fait pour ce téléphone
 Open the release page	Ouvrir la page de la version
@@ -6721,7 +6721,7 @@ GPU hang fix	Correctif du blocage du GPU
 Keeps the game from stopping with a GPU hang in some songs. Costs some speed. Turnip only. Restart the game to apply.	Empêche le jeu de s'arrêter à cause d'un blocage du GPU dans certaines chansons. Coûte un peu de vitesse. Turnip uniquement. Redémarrez le jeu pour l'appliquer.
 Prepare the graphics calmly	Préparer les graphismes calmement
 Makes at most two graphics programs at once at the start, so the game does not run out of Android's memory maps and close. The start takes longer. Untested. Restart the game to apply	Crée au plus deux programmes graphiques à la fois au démarrage, pour que le jeu n'épuise pas les mappages mémoire d'Android et ne se ferme pas. Le démarrage prend plus de temps. Non testé. Redémarrez le jeu pour l'appliquer
-One of the game's prepared files is incomplete or damaged.	L'un des fichiers préparés du jeu est incomplet ou endommagé.
+One of the game's files is incomplete or damaged.	L'un des fichiers du jeu est incomplet ou endommagé.
 The game read one of its own data files and found zeros or other data in it, so it stopped.	Le jeu a lu l'un de ses propres fichiers de données et y a trouvé des zéros ou d'autres données, il s'est donc arrêté.
 Consoles to show	Consoles à afficher
 All of them	Toutes

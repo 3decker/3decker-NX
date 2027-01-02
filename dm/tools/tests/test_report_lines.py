@@ -91,6 +91,12 @@ class Reports(unittest.TestCase):
             lines = [('' if f.startswith('[nxlaunch]') else tag) + sample(f, n) for f, _, how in self.rows if how != 'piece']
             for l, (kind, text) in zip(lines, self.sent(lines)): self.assertEqual((kind, text), ('perms' if 'fs: a file the game keeps c' in l else 'engine2', ''), l)   # perms: the line both engines have, a kind of its own
 
+    def test_the_line_of_a_game_that_stopped_stays(self):
+        """fs_reads.h writes the log through a parameter (LOG_OUT): its new line is found and stays on the phone"""
+        self.assertIn('fs: the game stopped; %s: %s%s', {f for f, *_ in self.rows})
+        lines = [f'[dm] fs: the game stopped; {a}: {b}' for a in ('the file it names', 'a file whose first bytes it read as zeros') for b in ('as it was imported (its SHA-256 matches)', 'not checked: too large')]
+        for l, (kind, text) in zip(lines, self.sent(lines)): self.assertEqual((kind, text), ('engine2', ''), l)
+
     def test_no_new_text_of_a_build_goes(self):
         """as the build log has it (a time, a run's words before it), as a tool prints it, and as its error ends; and from a step's own log"""
         self.assertTrue(self.tools)
