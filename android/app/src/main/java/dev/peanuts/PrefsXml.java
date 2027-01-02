@@ -26,7 +26,7 @@ final class PrefsXml {
 
     // ---- Reading ----
 
-    private static final class Bad extends RuntimeException { Bad(String m) { super(m, null, false, false); } }
+    private static final class Bad extends RuntimeException { private static final long serialVersionUID = 1; Bad(String m) { super(m, null, false, false); } }
 
     private String tag;                          // the one just read
     private final Map<String, String> attrs = new HashMap<>();

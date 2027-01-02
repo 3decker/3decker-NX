@@ -38,6 +38,7 @@ STUBS = {
     'android/util/LruCache.java': 'package android.util;\npublic class LruCache<K, V> {\n  public LruCache(int max) {}\n'
                                   '  protected int sizeOf(K k, V v) { return 1; }\n  public final V get(K k) { return null; }\n'
                                   '  public final V put(K k, V v) { return null; }\n}\n',
+    'dev/peanuts/SafePrefs.java': 'package dev.peanuts;\npublic final class SafePrefs {\n  public static android.content.SharedPreferences open(android.content.Context c, String n) { return c.getSharedPreferences(n, 0); }\n}\n',
     'dev/peanuts/amiibo/AmiiboStand.java': 'package dev.peanuts.amiibo;\nfinal class AmiiboStand {\n  static final String TAG = "peanuts";\n'
                                            '  static boolean usesAmiibo(android.content.Context c, String t) { return false; }\n}\n',
 }

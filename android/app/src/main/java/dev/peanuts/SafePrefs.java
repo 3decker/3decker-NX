@@ -325,7 +325,7 @@ public final class SafePrefs implements SharedPreferences {
                 if (micros(made) > was) return;
                 java.nio.file.Files.setLastModifiedTime(made.toPath(), java.nio.file.attribute.FileTime.from(was + step, TimeUnit.MICROSECONDS));
             }
-        } catch (IOException e) { /* the settings are written all the same; a write never trusts the time */ }
+        } catch (IOException | RuntimeException e) { /* the settings are written all the same; a write never trusts the time */ }
     }
     private static long micros(File f) throws IOException { return java.nio.file.Files.getLastModifiedTime(f.toPath()).to(TimeUnit.MICROSECONDS); }
 
