@@ -15,29 +15,30 @@ index 55375736..d25c025c 100644
 +   IR3_DBG_UNROLL2 = BITFIELD_BIT(27),
  
 diff --git a/src/freedreno/ir3/ir3_context.c b/src/freedreno/ir3/ir3_context.c
-index f36dfda2..c6c26ab4 100644
+index f36dfda2..50a2a8ea 100644
 --- a/src/freedreno/ir3/ir3_context.c
 +++ b/src/freedreno/ir3/ir3_context.c
 @@ -108,2 +108,5 @@ ir3_context_init(struct ir3_compiler *compiler, struct ir3_shader *shader,
  
 +   if (ir3_shader_debug & IR3_DBG_UNROLL2)
-+      NIR_PASS(_, ctx->s, ir3_nir_opt_unroll, 2);
++      NIR_PASS(_, ctx->s, ir3_nir_opt_unroll, so, 2);
 +
     if (compiler->has_bitwise_triops) {
 diff --git a/src/freedreno/ir3/ir3_nir.h b/src/freedreno/ir3/ir3_nir.h
-index e6041406..7a5e37a4 100644
+index e6041406..35b3af45 100644
 --- a/src/freedreno/ir3/ir3_nir.h
 +++ b/src/freedreno/ir3/ir3_nir.h
-@@ -50,2 +50,3 @@ bool ir3_supports_vectorized_nir_op(nir_op op);
+@@ -50,2 +50,4 @@ bool ir3_supports_vectorized_nir_op(nir_op op);
  uint8_t ir3_nir_vectorize_filter(const nir_instr *instr, const void *data);
-+bool ir3_nir_opt_unroll(nir_shader *shader, unsigned factor);
++bool ir3_nir_opt_unroll(nir_shader *shader, struct ir3_shader_variant *so,
++                        unsigned factor);
  
 diff --git a/src/freedreno/ir3/ir3_nir_opt_unroll.c b/src/freedreno/ir3/ir3_nir_opt_unroll.c
 new file mode 100644
-index 00000000..5cc23c4c
+index 00000000..344bfc08
 --- /dev/null
 +++ b/src/freedreno/ir3/ir3_nir_opt_unroll.c
-@@ -0,0 +1,436 @@
+@@ -0,0 +1,498 @@
 +/*
 + * Copyright © 2026 jzwmvqttmd-svg
 + * SPDX-License-Identifier: MIT
@@ -49,7 +50,8 @@ index 00000000..5cc23c4c
 + * their independent work (texture fetches, SFU ops, the latency gaps of each
 + * dependency chain). A loop unrolled once no longer matches (its latch
 + * counter is the last copy's i + 1, not the header phi's), so a caller that
-+ * wants several factors tries the largest first.
++ * wants several factors tries the largest first. A loop whose copies would
++ * cost the shader waves or spills is left as it is (should_unroll()).
 + *
 + * The loop must have this shape, and nothing else:
 + *
@@ -100,6 +102,7 @@ index 00000000..5cc23c4c
 +#include "nir_control_flow.h"
 +
 +#define MAX_BODY_INSTRS 600
++#define MAX_LOOPS 16 /* the bits of struct ir3_unroll's masks */
 +
 +static bool
 +instr_in_cf(nir_instr *instr, nir_cf_node *cf)
@@ -293,8 +296,9 @@ index 00000000..5cc23c4c
 +   UNREACHABLE("orig is in h");
 +}
 +
++/* Whether the loop has the shape above, for this factor. */
 +static bool
-+unroll_loop(nir_shader *shader, nir_loop *loop, unsigned factor)
++can_unroll(nir_loop *loop, unsigned factor)
 +{
 +   if (nir_loop_has_continue_construct(loop))
 +      return false;
@@ -333,8 +337,15 @@ index 00000000..5cc23c4c
 +         return false;
 +      }
 +   }
-+   if (count > MAX_BODY_INSTRS)
-+      return false;
++   return count <= MAX_BODY_INSTRS;
++}
++
++static void
++unroll_loop(nir_shader *shader, nir_loop *loop, unsigned factor)
++{
++   nir_cf_node *exit_n =
++      nir_cf_node_prev(&nir_loop_last_block(loop)->cf_node);
++   nir_if *exit_if = nir_cf_node_as_if(exit_n);
 +
 +   /* Flatten the ifs before the exit test. */
 +   nir_cf_node *n = nir_cf_node_next(&nir_loop_first_block(loop)->cf_node);
@@ -436,44 +447,200 @@ index 00000000..5cc23c4c
 +   }
 +
 +   _mesa_hash_table_destroy(remap, NULL);
++}
++
++struct unroll_state {
++   struct ir3_shader_variant *so;
++   unsigned factor;
++   unsigned num_loops;             /* met so far, over all functions */
++   bool measured;
++   struct ir3_footprint footprint; /* with the loops chosen so far */
++};
++
++/* Whether to unroll the loop, the index'th one the pass meets. Each copy of the
++ * body keeps values of its own alive, so the peak register pressure grows with
++ * the factor, and past a step of the register file fewer threads are resident:
++ * that costs more than the filled gaps gain. So the loop is unrolled only if
++ * the shader compiled with it has no fewer threads resident, and no larger
++ * private memory (registers spilled), than without.
++ */
++static bool
++should_unroll(struct unroll_state *state, unsigned index)
++{
++   struct ir3_unroll *chosen = &state->so->unroll;
++   uint16_t bit = BITFIELD_BIT(index);
++
++   if (chosen->trial)
++      return (state->factor == 4 ? chosen->by4 : chosen->by2) & bit;
++
++   if (!state->measured) {
++      if (!ir3_shader_try_unroll(state->so, *chosen, &state->footprint))
++         return false;
++      state->measured = true;
++   }
++
++   struct ir3_unroll with = *chosen;
++   if (state->factor == 4)
++      with.by4 |= bit;
++   else
++      with.by2 |= bit;
++
++   struct ir3_footprint footprint;
++   if (!ir3_shader_try_unroll(state->so, with, &footprint) ||
++       footprint.threads < state->footprint.threads ||
++       footprint.pvtmem_size > state->footprint.pvtmem_size)
++      return false;
++
++   *chosen = with;
++   state->footprint = footprint;
 +   return true;
 +}
 +
 +static bool
-+opt_unroll_impl(nir_function_impl *impl, unsigned factor)
++opt_unroll_impl(nir_function_impl *impl, struct unroll_state *state)
 +{
 +   bool progress = false;
 +
 +   /* Collect first: unrolling edits the CF tree. */
-+   nir_loop *loops[16];
++   nir_loop *loops[MAX_LOOPS];
 +   unsigned num = 0;
 +   nir_foreach_block(block, impl) {
 +      nir_cf_node *next = nir_cf_node_next(&block->cf_node);
-+      if (next && next->type == nir_cf_node_loop && num < ARRAY_SIZE(loops)) {
-+         /* unroll_loop's shape check admits only innermost loops. */
++      if (next && next->type == nir_cf_node_loop &&
++          state->num_loops + num < MAX_LOOPS) {
++         /* can_unroll's shape check admits only innermost loops. */
 +         loops[num++] = nir_cf_node_as_loop(next);
 +      }
 +   }
 +
 +   for (unsigned i = 0; i < num; i++) {
-+      if (unroll_loop(impl->function->shader, loops[i], factor)) {
++      if (can_unroll(loops[i], state->factor) &&
++          should_unroll(state, state->num_loops + i)) {
++         unroll_loop(impl->function->shader, loops[i], state->factor);
 +         progress = true;
 +      }
 +   }
++   state->num_loops += num;
 +
 +   return nir_progress(progress, impl, nir_metadata_none);
 +}
 +
 +bool
-+ir3_nir_opt_unroll(nir_shader *shader, unsigned factor)
++ir3_nir_opt_unroll(nir_shader *shader, struct ir3_shader_variant *so,
++                   unsigned factor)
 +{
++   struct unroll_state state = {.so = so, .factor = factor};
 +   bool progress = false;
 +   nir_foreach_function_impl(impl, shader)
-+      progress |= opt_unroll_impl(impl, factor);
++      progress |= opt_unroll_impl(impl, &state);
 +   if (progress)
 +      nir_opt_dce(shader);
 +   return progress;
 +}
+diff --git a/src/freedreno/ir3/ir3_shader.c b/src/freedreno/ir3/ir3_shader.c
+index 060fd584..22180b63 100644
+--- a/src/freedreno/ir3/ir3_shader.c
++++ b/src/freedreno/ir3/ir3_shader.c
+@@ -631,2 +631,54 @@ needs_binning_variant(struct ir3_shader_variant *v)
+ 
++/* What a compile needs of the finalized NIR. */
++static void
++init_variant_from_nir(struct ir3_shader *shader, struct ir3_shader_variant *v)
++{
++   if (ir3_shader_compute(v)) {
++      v->cs.force_linear_dispatch = shader->cs.force_linear_dispatch;
++      v->cs.round_robin_mode = shader->nir->info.occupancy_bounded_workgroup_fairness;
++
++      v->local_size[0] = shader->nir->info.workgroup_size[0];
++      v->local_size[1] = shader->nir->info.workgroup_size[1];
++      v->local_size[2] = shader->nir->info.workgroup_size[2];
++      v->local_size_variable = shader->nir->info.workgroup_size_variable;
++   }
++
++   struct ir3_const_state *const_state = ir3_const_state_mut(v);
++   const_state->num_app_ubos = MAX2(1, shader->nir->info.num_ubos);
++}
++
++/* Compiles a throwaway copy of so with the given loops unrolled, to read what
++ * the scheduler and the register allocator make of them: an estimate on NIR
++ * would miss both. False if it does not compile.
++ */
++bool
++ir3_shader_try_unroll(const struct ir3_shader_variant *so,
++                      struct ir3_unroll unroll, struct ir3_footprint *footprint)
++{
++   struct ir3_shader *shader = so->shader;
++   struct ir3_shader_variant *v =
++      alloc_variant(shader, &so->key, so->nonbinning, NULL);
++   if (!v)
++      return false;
++
++   /* A binning variant reads its constants' layout from so->nonbinning. */
++   if (!v->binning_pass)
++      init_variant_from_nir(shader, v);
++
++   v->unroll = unroll;
++   v->unroll.trial = true;
++
++   bool ok = !ir3_compile_shader_nir(shader->compiler, shader, v);
++   if (ok) {
++      ir3_collect_info(v);
++      footprint->threads = v->info.max_waves * v->info.subgroup_size;
++      footprint->pvtmem_size = v->pvtmem_size;
++   }
++
++   if (v->ir)
++      ir3_destroy(v->ir);
++   ralloc_free(v);
++   return ok;
++}
++
+ static struct ir3_shader_variant *
+@@ -667,14 +719,3 @@ create_variant(struct ir3_shader *shader, const struct ir3_shader_key *key,
+ 
+-   if (ir3_shader_compute(v)) {
+-      v->cs.force_linear_dispatch = shader->cs.force_linear_dispatch;
+-      v->cs.round_robin_mode = shader->nir->info.occupancy_bounded_workgroup_fairness;
+-
+-      v->local_size[0] = shader->nir->info.workgroup_size[0];
+-      v->local_size[1] = shader->nir->info.workgroup_size[1];
+-      v->local_size[2] = shader->nir->info.workgroup_size[2];
+-      v->local_size_variable = shader->nir->info.workgroup_size_variable;
+-   }
+-
+-   struct ir3_const_state *const_state = ir3_const_state_mut(v);
+-   const_state->num_app_ubos = MAX2(1, shader->nir->info.num_ubos);
++   init_variant_from_nir(shader, v);
+ 
+diff --git a/src/freedreno/ir3/ir3_shader.h b/src/freedreno/ir3/ir3_shader.h
+index 48aaafa4..69d92ef2 100644
+--- a/src/freedreno/ir3/ir3_shader.h
++++ b/src/freedreno/ir3/ir3_shader.h
+@@ -676,2 +676,10 @@ struct ir3_shader_variant {
+ 
++   /* The loops ir3_nir_opt_unroll unrolls, by the order it meets them in. In a
++    * trial they are given and the pass only follows them.
++    */
++   struct ir3_unroll {
++      bool trial;
++      uint16_t by2, by4;
++   } unroll;
++
+    struct ir3_disasm_info disasm_info;
+@@ -1236,2 +1244,13 @@ struct ir3_shader *
+ ir3_shader_passthrough_tcs(struct ir3_shader *vs, unsigned patch_vertices);
++
++/* What a variant costs in registers once compiled. */
++struct ir3_footprint {
++   unsigned threads; /* most threads resident per core: waves * wave size */
++   unsigned pvtmem_size; /* grows with the registers spilled */
++};
++
++bool ir3_shader_try_unroll(const struct ir3_shader_variant *so,
++                           struct ir3_unroll unroll,
++                           struct ir3_footprint *footprint);
++
+ void ir3_shader_destroy(struct ir3_shader *shader);
 diff --git a/src/freedreno/ir3/meson.build b/src/freedreno/ir3/meson.build
 index 1a146c01..1e57400e 100644
 --- a/src/freedreno/ir3/meson.build

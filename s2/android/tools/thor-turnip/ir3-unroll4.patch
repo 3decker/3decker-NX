@@ -15,14 +15,14 @@ index d25c025c..0165dc21 100644
 +   IR3_DBG_UNROLL4 = BITFIELD_BIT(28),
  
 diff --git a/src/freedreno/ir3/ir3_context.c b/src/freedreno/ir3/ir3_context.c
-index c6c26ab4..44b90be4 100644
+index 50a2a8ea..2fd30441 100644
 --- a/src/freedreno/ir3/ir3_context.c
 +++ b/src/freedreno/ir3/ir3_context.c
 @@ -108,2 +108,5 @@ ir3_context_init(struct ir3_compiler *compiler, struct ir3_shader *shader,
  
 +   /* Before unroll2: a loop is unrolled once, by the first factor that fits. */
 +   if (ir3_shader_debug & IR3_DBG_UNROLL4)
-+      NIR_PASS(_, ctx->s, ir3_nir_opt_unroll, 4);
++      NIR_PASS(_, ctx->s, ir3_nir_opt_unroll, so, 4);
     if (ir3_shader_debug & IR3_DBG_UNROLL2)
 diff --git a/src/freedreno/vulkan/tu_shader.cc b/src/freedreno/vulkan/tu_shader.cc
 index 8d6bc3d5..20912f0a 100644
