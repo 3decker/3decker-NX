@@ -1,6 +1,6 @@
 # The Witcher 3: Wild Hunt — Complete Edition (`0100A0800E9C4000`)
 
-> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+> **3decker-NX:** imported with the Polar profiles. **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
 
 > **3decker-NX, tessellation:** `dmsh_tess.py` and `nvn_tess.inc` (the table below) are the Metal path, which has no tessellator. The Vulkan replay draws patches with real hull and domain shaders (`vka_draw.c`, `vka_pso.c` patch control points) and its library already takes each domain's mode from its control section (`vk_android_build.py` `tess_mode_read` / `tess_modes_set`, after nxnative `48dca7a4`), so nothing of `dmsh_tess.py` needs porting to Android. A phone without `tessellationShader` skips the patch draws.
 
@@ -13,6 +13,15 @@ On the Mac (2026-11-13, M1 Max, macOS 27.2, `main` at 48dca7a4 with #2430, a win
 On the Mac (2026-11-18, M1 Max, macOS 27.3, Xcode 27.2, Metal 32023.922, `c25d4011` with the reader and profile, chain `ed6b4dc38d3c`), both full `--platform mac` builds compiled all 29,673 shaders. The earlier table had 713 hand-written pairs in addition to the 24,617 generated pairs. With just the generated pairs, the Metal source, libraries and vertex padding were identical. Both builds loaded the same White Orchard save and drew the same terrain and water through frame 8,100 at 60 fps (frame time p50 16.67 ms, p95 16.68 ms, GPU p50 14.1 ms with the extra pairs and 14.3 ms with the generated pairs). [Melaylou's comparison](https://github.com/seedds/nxnative/pull/2494#issuecomment-6983864880)
 
 On an iPad Pro 13-inch (M4, 16 GB, iPadOS 27.2) and an iPhone Air (2026-11-12, the NSP script's `--platform ios --romfs separate` IPA, signed with the extended virtual addressing entitlement, on `main` at 34608c72 with the three PRs' commits; [On iOS](#on-ios)): the same save in White Orchard. The iPad held 60 fps (frame time p50 16.67 ms, p95 16.76 ms, none dropped; GPU p50 12.3 ms, footprint 2.8 GB, thermal state nominal) for 2¼ minutes of play. The iPhone runs it, but not smoothly ([On iOS](#on-ios)).
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 740), app 2.0.6. The longest run is of 3 minutes. #5454.
+- It runs, with 1 to 3 stars: 1 report.
+- No report of a problem.
 
 ## What it needs
 

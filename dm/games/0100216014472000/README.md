@@ -1,6 +1,6 @@
 # FIFA 22 Legacy Edition: local provisional profile
 
-> **3decker-NX:** profile from [Jeb0978/fifa22-nxnative](https://github.com/Jeb0978/fifa22-nxnative/tree/main/fifa-build-profile/0100216014472000) (81c1b91e, by Jeb0978; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on an iPhone: a full match of about 17 minutes at about 60 fps, with an earlier crash still unexplained.
+> **3decker-NX:** profile from [Jeb0978/fifa22-nxnative](https://github.com/Jeb0978/fifa22-nxnative/tree/main/fifa-build-profile/0100216014472000) (81c1b91e, by Jeb0978; MIT). **Most reports are of problems (2 that it works, 4 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on an iPhone: a full match of about 17 minutes at about 60 fps, with an earlier crash still unexplained.
 >
 > - Only the update 1.0.5 (`v327680`) is accepted.
 > - `pso_mtl4` left out: a setting of the iPhone's graphics layer.
@@ -11,6 +11,15 @@
 > - Offline only. Its author had one crash with no known cause.
 
 Version 1.0.5, title 0100216014472000, main build e4203f5632d6e20e3753ac412aae03b5.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 2 reports of 4 or 5 stars from 2 device models** (Adreno 644, Adreno 830), app 2.0.3 to 2.0.4. The longest run is of 7 minutes. #4160, #4821.
+- It runs, with 1 to 3 stars: 1 report.
+- **Problems: 4 reports**: 1 that it closed or got stuck, 1 of wrong graphics, 2 that it is slow. 3 device models sent only problems.
 
 ## Found on this game
 

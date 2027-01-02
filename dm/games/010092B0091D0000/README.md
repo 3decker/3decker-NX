@@ -1,10 +1,18 @@
 # Team Sonic Racing (`010092B0091D0000`)
 
-> **3decker-NX:** not yet tested in 3decker-NX (sin probar): the runs described below are from a Mac or another app, not from an Android phone with this app.
+> **3decker-NX:** **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)): the runs described below are from a Mac or another app, not from an Android phone with this app.
 
 Update 1.0.3 (v131072), SDK 5.6.0, on NVN (API 53.313; 4,516 shaders in Sumo's own containers). Modules `main`, `subsdk0` (the SDK's movie decoder) and `sdk`. Sumo Digital's own engine, with Wwise for sound (straight to `AudioOut`, six channels) and NEX / Pia for online play. The standard host and rewriter run this build with no game-specific fix: no shader overrides, rewriter cuts or host changes. The profile is the NSP script's provisional one, unchanged apart from its comments and app category ([What it needs](#what-it-needs)). Its shaders became readable with the Sumo container reader ([Found on this game](#found-on-this-game)). Only this update is registered in the profile.
 
 On the Mac (2026-10-29): the Sumo Digital and Wwise logos with their movies, the autosave notice, the title, the main menu, then Local Play → Team Grand Prix (Normal, Grand Prix 1) → Sonic → Wisp Circuit: the race briefing, the team screen, the countdown, then about a lap of driving (accelerating, steering, coins, the slingshot behind a teammate) with the full HUD and minimap; in another run, the opening of Team Adventure (its dialogue over the 3D scene). No `[RED]` line, no crash. Menus and the garage run at 60 fps; the game sets present interval 2 when the race starts, so races run at 30 fps, as on the Switch (frame time p50 33.33 ms, GPU p50 3–7 ms at 1080p on an Apple M6). The game wrote its save at its first start, and a second boot read it (the autosave notice was not shown again). The unsigned IPA is built but not tested on an iPhone.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 4 reports of 4 or 5 stars from 3 device models** (Adreno 735, Adreno 644, Adreno 830), app 1.8.3 to 2.1.0. The longest run is of 42 minutes. #2012, #4596, #4599, #6642.
+- **Problems: 1 report**: 1 that it closed or got stuck. 1 device model sent only problems.
 
 ## What it needs
 

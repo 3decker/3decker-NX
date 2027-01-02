@@ -1,11 +1,19 @@
 # The House in Fata Morgana - Dreams of the Revenants Edition (`010016101100A000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010016101100A000) (b69bc8a6, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: the opening.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010016101100A000) (b69bc8a6, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: the opening.
 >
 > - Only the base game 1.0.0 (`v0`) is accepted, with no update.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 
 Switch base game 1.0.0 (`v0`). Unity 2017.4.33f1 IL2CPP with FMOD, Nintendo SDK 9.3.1, and NVN 53.313. The game loads `main`, `subsdk0` (NintendoSDK_movie), and `sdk`.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 740), app 2.0.2. The longest run is of 4 minutes. #3654.
+- No report of a problem.
 
 ## What it needs
 

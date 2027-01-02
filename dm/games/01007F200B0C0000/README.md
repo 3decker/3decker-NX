@@ -1,10 +1,18 @@
 # Ys VIII: Lacrimosa of DANA (`01007F200B0C0000`)
 
-> **3decker-NX:** profile from upstream PR igawa6/peanuts-native#3399, not yet tested in 3decker-NX (sin probar). The runs below are the PR author's, on Peanuts Native.
+> **3decker-NX:** profile from upstream PR igawa6/peanuts-native#3399. **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are the PR author's, on Peanuts Native.
 
 <!-- games table row: sdk=4.5.0 | engine=Nihon Falcom -->
 
 Update 1.0.5 (`v327680`) over the base game, SDK 4.5.0 (`nnSdk-4_5_0-Release`). Nihon Falcom engine (NIS America Switch port with `NintendoSDK_movie`) on NVN. Modules `main`, `subsdk0`, and `sdk`.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 10 reports of 4 or 5 stars from 4 device models** (Adreno 740, Adreno 725, Adreno 825, Adreno 830), app 1.8.0 to 2.1.4. The longest run is of 66 minutes. The last 8: #902, #1179, #4620, #6053, #6127, #6186, #7712, #7911.
+- **Problems: 5 reports**: 4 that it closed or got stuck, 1 that it is slow. 1 device model sent only problems.
 
 ## Status
 

@@ -1,0 +1,38 @@
+# Attack on Titan 2, KTGL on NVN, SDK 3.5.1. Update v917504 (1.0.14).
+# 3DECKER-NX: profile of davdxpx/peanuts-kits e9a071cd (marcinsz89, GPL-3.0-only). Not run in this app yet.
+
+# ---- Identity ----
+title_id	010034500641A000
+program_id	010034500641A000
+
+# ---- App ----
+name	Attack on Titan 2
+
+# ---- Versions ----
+build	v917504	1.0.14	main=586ea519c1cdfae786aba667a7b3a244	subsdk0=798c30e126697f2222cf843f78f5c140	subsdk1=8e7d6d12b5980b540e55f0feda56d246	sdk=ae34e75d02925f4417b24499ad80c394
+package	v917504
+shader_versions	v917504
+
+# ---- Files ----
+# every module main imports from
+modules	main subsdk0 subsdk1 sdk
+romfs_marker	Linkdata/LINKDATA_A.BIN
+zip_store	.atsl4:.bin:.ktsl2stbin:.mp4
+
+# ---- Memory ----
+# guess: main sets a heap of at most the pool − 64 MB: a 3328 MB heap region
+mem_reserve	0x100000000
+# guess
+mem_alias	0x10000000
+# rewritten modules total 0x4110000 (0x4200000 rounded); default 0x4000000 causes SetHeapSize 0xc9400000 + 0x4200000 > app pool 0xcd500000
+mem_used	0x4400000
+# NPDM declares no system resource.
+sys_resource	0x0
+# the NPDM declares a 39-bit address space: the Switch's 64 GB alias region, reserved without commit
+address_space	39
+# first boot logged 6,592 synchronous pool give-backs (714 ms copying, 165 ms GPU wait, 30 ms lock wait in ~75 s)
+pool_giveback	async
+
+# ---- Shader split ----
+shader_groups	/File/=file /Linkdata/=linkdata /glslc_capture/=runtime
+shader_note	Attack on Titan 2 shaders

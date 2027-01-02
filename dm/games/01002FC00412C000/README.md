@@ -1,11 +1,20 @@
 # Little Nightmares (`01002FC00412C000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/01002FC00412C000) (603eeb0f, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: Six's opening room.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/01002FC00412C000) (603eeb0f, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: Six's opening room.
 >
 > - Only the update 1.0.4 (`v262144`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 
 Switch update 1.0.4 (`v262144`) uses Unreal Engine 4 and NVN from Nintendo SDK 3.5.1. The [profile](game.tsv) loads `main`, the Nintendo movie module (`subsdk0`) and `sdk` through the standard rewriter.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 10 reports of 4 or 5 stars from 8 device models** (Adreno 720, Mali-G615 MC6, Adreno 644, Adreno 740, Adreno 830, Adreno 840 and others), app 1.8.3 to 2.1.0. The longest run is of 30 minutes. The last 8: #1718, #1719, #2072, #2196, #2749, #5229, #5661, #6235.
+- It runs, with 1 to 3 stars: 2 reports.
+- **Problems: 3 reports**: 1 that it closed or got stuck, 2 of wrong graphics. 2 device models sent only problems.
 
 ## Profile
 

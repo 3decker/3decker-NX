@@ -1,6 +1,6 @@
 <!-- new profile (not in Banana Native), provisional -->
 
-> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #3498](https://github.com/igawa6/peanuts-native/pull/3498) (5bf8a468, by Connor Tapp; GPL-3.0-or-later), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: AYN Thor (Snapdragon 8 Gen 2): 27 minutes with Turnip at 30 fps, and 12 with Qualcomm's driver.
+> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #3498](https://github.com/igawa6/peanuts-native/pull/3498) (5bf8a468, by Connor Tapp; GPL-3.0-or-later). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: AYN Thor (Snapdragon 8 Gen 2): 27 minutes with Turnip at 30 fps, and 12 with Qualcomm's driver.
 >
 > - Only the update 1.0.5 (`v327680`) is accepted.
 > - Recommended with a Turnip driver: its author saw the trees and faces drawn wrong with Qualcomm's own. It was played with its two story expansions added.
@@ -8,6 +8,14 @@
 # The Outer Worlds (`0100626011656000`)
 
 Update `v327680` (display version 1.0.5) with both story add-ons, Peril on Gorgon (`0100626011657001`) and Murder on Eridanos (`0100626011657002`), Nintendo SDK 8.3.3, Obsidian's Unreal Engine 4 on NVN (pak version 8), Wwise for the sound and the SDK's movie player (`subsdk0`, H.264) for the cinematics. Make the `.nup` with `nximport_cli nup` from the base game, the update and the two add-ons ([NEW-GAME.md](../../../peanuts-docs/development/NEW-GAME.md#1-the-nup)). Modules `main`, `subsdk0` and `sdk`.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (), app 2.1.4. The longest run is of 21 minutes. #7817.
+- No report of a problem.
 
 ## Status
 

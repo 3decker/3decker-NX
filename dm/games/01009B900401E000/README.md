@@ -1,6 +1,6 @@
 # Overcooked! Special Edition (`01009B900401E000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/01009B900401E000) (f765fbbd; MIT), never run on Android and not yet tested in 3decker-NX (sin probar). The runs below are its author's, on a Mac.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/01009B900401E000) (f765fbbd; MIT), never run on Android by its author. **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on a Mac.
 >
 > - It ships no shader tables. Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding the shaders takes longer than in most games.
 > - `pso_manifest.tsv` is nxnative's list of the pipelines its players recorded, one row for each program: the preparing step before the first start compiles those.
@@ -11,6 +11,14 @@ Switch update 1.1.1 (`v262144`) over the base game. Unity 5.5.0p1 IL2CPP with
 FMOD on Nintendo SDK 1.6.0. NVN lives in `subsdk2`. The host loads `main`,
 `subsdk0` (service framework), `subsdk1` (libcurl), `subsdk2` (NVN),
 `subsdk3` (movies), `subsdk4` (software keyboard), and `sdk`.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 2 reports of 4 or 5 stars from 2 device models** (Adreno 740, Mali-G615 MC6), app 1.8.2 to 1.9.5. The longest run is of 5 minutes. #1145, #3328.
+- **Problems: 1 report**: 1 of wrong graphics. All from device models where it also works.
 
 ## What it needs
 

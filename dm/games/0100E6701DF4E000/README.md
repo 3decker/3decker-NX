@@ -1,11 +1,19 @@
 # Ravenswatch
 
-> **3decker-NX:** profile from [davdxpx/peanuts-kits's open pull request #422](https://github.com/davdxpx/peanuts-kits/pull/422) (e017de0b, by Dooode; GPL-3.0-only), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: AYN Thor Max (Snapdragon 8 Gen 2), Turnip: 31 minutes, 30 fps.
+> **3decker-NX:** profile from [davdxpx/peanuts-kits's open pull request #422](https://github.com/davdxpx/peanuts-kits/pull/422) (e017de0b, by Dooode; GPL-3.0-only). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: AYN Thor Max (Snapdragon 8 Gen 2), Turnip: 31 minutes, 30 fps.
 >
 > - Only the update 1.20.0 (`v1310720`) is accepted.
 > - Offline only.
 
 Update 1.20.0 (`v1310720`) of the Switch release. The studio's own engine, SDK 21.4.2, NVN, sound by FMOD. `subsdk0` is the movie module, `nro/` holds the Epic Online Services SDK.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 618), app 2.0.8. The longest run is of 26 minutes. #5925.
+- No report of a problem.
 
 ## Status
 

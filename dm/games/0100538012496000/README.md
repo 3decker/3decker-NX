@@ -1,14 +1,22 @@
 # Grindstone (`0100538012496000`)
 
-> **3decker-NX, 2026-12-28:** also takes 1.1.36 (`v1703936`), its build from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/pull/439) (0b6196b2, GPL-3.0-only), not run in this app. On the phone its shader tables are made from the player's own game ([`shader_versions`](../README.md)). A game prepared from 1.1.35 stays as it is.
+> **3decker-NX, 2026-12-28:** also takes 1.1.36 (`v1703936`), its build from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/pull/439) (0b6196b2, GPL-3.0-only), not run by us. On the phone its shader tables are made from the player's own game ([`shader_versions`](../README.md)). A game prepared from 1.1.35 stays as it is.
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100538012496000) (b69bc8a6, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: two runs with no errors.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100538012496000) (b69bc8a6, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: two runs with no errors.
 >
 > - The updates 1.1.35 (`v1638400`) and 1.1.36 (`v1703936`) are accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 > - The alias region is 5.375 GiB here instead of 4.375 (`game.tsv` says why). It is address space, not memory.
 
 The [profile](game.tsv) registers Switch update `1.1.35` (`v1638400`) over the base NSP (`v0`). It uses Unity `2021.3.8f1` IL2CPP, FMOD, Nintendo SDK `14.3.0`, and NVN. `subsdk0` is `NintendoSDK_movie`.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 2 reports of 4 or 5 stars from 1 device model** (Adreno 840), app 2.0.8. The longest run is of 57 minutes. #6035, #6091.
+- No report of a problem.
 
 ## What it needs
 

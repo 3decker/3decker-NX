@@ -1,11 +1,19 @@
 # Sniper Elite 4 (`010007B010FCC000`) <!-- SWITCHU -->
 
-> **3decker-NX:** profile from [aidencantcode/SwitchUNative](https://github.com/aidencantcode/SwitchUNative/tree/main/dm/games/010007B010FCC000) (59efe610, by aidencantcode; MIT), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on SwitchUNative: AYN Odin 3 (Adreno 830, Turnip): menus and shooting ranges right at 90 to 110 fps, pink or striped textures in the first mission.
+> **3decker-NX:** profile from [aidencantcode/SwitchUNative](https://github.com/aidencantcode/SwitchUNative/tree/main/dm/games/010007B010FCC000) (59efe610, by aidencantcode; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on SwitchUNative: AYN Odin 3 (Adreno 830, Turnip): menus and shooting ranges right at 90 to 110 fps, pink or striped textures in the first mission.
 >
 > - Only the update 1.3 (`v196608`) is accepted.
 > - In the first mission some textures may look pink or striped, and the plants may flicker.
 
 Rebellion's Asura engine, NintendoSDK 10, NVN. The update v196608 (1.3) holds the whole game; the 13 add-ons import with it. A profile of SwitchUNative's own: Peanuts Native has none for this title.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 9 reports of 4 or 5 stars from 7 device models** (Adreno 825, Adreno 725, Adreno 722, Adreno 750, Adreno 830), app 1.9.4 to 2.1.3. The longest run is of 98 minutes. The last 8: #3221, #3358, #3411, #4326, #6442, #6484, #6629, #7465.
+- **Problems: 3 reports**: 2 that it closed or got stuck, 1 that it is slow. 2 device models sent only problems.
 
 ## Status
 

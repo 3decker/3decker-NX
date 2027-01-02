@@ -1,6 +1,6 @@
 # Assassin's Creed: The Rebel Collection - Assassin's Creed IV: Black Flag (`010044700DEB0000`)
 
-> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/pull/133) (e43c9597, by GJR787878; GPL-3.0-only; first posted as peanuts-native #3311), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native.
+> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/pull/133) (e43c9597, by GJR787878; GPL-3.0-only; first posted as peanuts-native #3311). **Players' reports are mixed (22 that it works, 20 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native.
 >
 > - Only the base version 1.0.0 (`v0`) is accepted.
 > - This is the collection's card. Its menu starts Assassin's Creed Rogue as [program 1](../010044700DEB0001/README.md), a preparation of its own.
@@ -10,6 +10,15 @@
 > - Of the engine changes its author had, two are here as options this profile turns on, on Adreno phones (`DM_VK_TBUF_ALIGN`, #2062; `DM_VK_CUBE_ALIAS`, a part of #2266). The shadow for storage texel buffers (#2035) is not: with Qualcomm's own driver characters may be missing, so use Turnip.
 
 Program 0 of the multi-program package *Assassin's Creed: The Rebel Collection*. It is submitted together with **Assassin's Creed Rogue** (`010044700DEB0001`, program 1) in PR #3311: the two games are one *Assassin's Creed: The Rebel Collection* collection, are two programs under the same collection launcher/application package, and share the same add-on layout (add-ons 1 and 9).  Display version 1.0.0, SDK 8.2.0, **Scimitar engine**, rendering with **NVN**. Modules `main` and `sdk`; `main` build `85f5d5ab6187f60289071e09d41163e2`, `sdk` build `3ae34e689d7a35f13cbf42bfd672af8b`. The game keeps its shaders in Scimitar `.forge` v27 archives (`DataNX*.forge`), which hold LZO1X-compressed blocks containing BNSH shader containers.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 22 reports of 4 or 5 stars from 19 device models** (Adreno 618, Adreno 740, Adreno 735, Adreno 750, Adreno 810, Adreno 825 and others), app 1.8.2 to 2.1.4. The longest run is of 120 minutes. The last 8: #5869, #6567, #6769, #7301, #7354, #7461, #7466, #7691.
+- It runs, with 1 to 3 stars: 7 reports.
+- **Problems: 20 reports**: 9 that it closed or got stuck, 4 of wrong graphics, 3 that it is slow, 4 that it could not be prepared. 8 device models sent only problems.
 
 ## Status
 

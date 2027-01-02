@@ -1191,7 +1191,11 @@
     "0100FF1011870000",
     "0100FFA0093E8000",
     "010052A00B5D2000",
-    "0100BDB01A0E6000"
+    "0100BDB01A0E6000",
+    "010034500641A000",
+    "010039B015CB6000",
+    "01004F8006A78000",
+    "01007390285AE000"
   ],
   "games": [
     {
@@ -2803,6 +2807,26 @@
       "note": "dm/games/010054A020574000/README.md"
     },
     {
+      "title_id": "010034500641A000",
+      "name": "Attack on Titan 2",
+      "profile_name": "Attack on Titan 2",
+      "builds": [
+        {
+          "version": "v917504",
+          "number": 917504,
+          "display": "1.0.14"
+        }
+      ],
+      "readme_update": "1.0.14",
+      "package": "v917504",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/010034500641A000/game.tsv",
+      "note": "dm/games/010034500641A000/README.md"
+    },
+    {
       "title_id": "0100CBB027BA4000",
       "name": "Avatar Legends™: The Fighting Game",
       "profile_name": "Avatar Legends™: The Fighting Game",
@@ -4045,6 +4069,26 @@
       "aka": [],
       "profile": "dm/games/01003DD00D658000/game.tsv",
       "note": "dm/games/01003DD00D658000/README.md"
+    },
+    {
+      "title_id": "01007390285AE000",
+      "name": "BUNNY GARDEN 2",
+      "profile_name": "BUNNY GARDEN 2",
+      "builds": [
+        {
+          "version": "v0",
+          "number": 0,
+          "display": "1.0.4"
+        }
+      ],
+      "readme_update": "1.0.4",
+      "package": "v0",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/01007390285AE000/game.tsv",
+      "note": "dm/games/01007390285AE000/README.md"
     },
     {
       "title_id": "0100DBF01000A000",
@@ -7488,6 +7532,26 @@
       "aka": [],
       "profile": "dm/games/0100ED9018F3E000/game.tsv",
       "note": "dm/games/0100ED9018F3E000/README.md"
+    },
+    {
+      "title_id": "010039B015CB6000",
+      "name": "Eiyuden Chronicle: Rising",
+      "profile_name": "Eiyuden Chronicle: Rising",
+      "builds": [
+        {
+          "version": "v131072",
+          "number": 131072,
+          "display": "1.02"
+        }
+      ],
+      "readme_update": "1.02",
+      "package": "v131072",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/010039B015CB6000/game.tsv",
+      "note": "dm/games/010039B015CB6000/README.md"
     },
     {
       "title_id": "0100A9501759E000",
@@ -21212,6 +21276,26 @@
       "aka": [],
       "profile": "dm/games/0100BC0018138000/game.tsv",
       "note": "dm/games/0100BC0018138000/README.md"
+    },
+    {
+      "title_id": "01004F8006A78000",
+      "name": "Super Meat Boy",
+      "profile_name": "Super Meat Boy",
+      "builds": [
+        {
+          "version": "v0",
+          "number": 0,
+          "display": "1.0.0"
+        }
+      ],
+      "readme_update": "1.0.0",
+      "package": "v0",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/01004F8006A78000/game.tsv",
+      "note": "dm/games/01004F8006A78000/README.md"
     },
     {
       "title_id": "010001701248C000",

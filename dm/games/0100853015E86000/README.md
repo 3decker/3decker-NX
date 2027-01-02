@@ -1,6 +1,6 @@
 # No Man's Sky (`0100853015E86000`)
 
-> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+> **3decker-NX:** imported with the Polar profiles. **Most reports say it closes (1 that it works, 2 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
 
 > **3decker-NX, shaders:** The profile came without the reader of its HGPAK archives, so up to 1.8.0 Prepare found no shader. `ssr_hgpak.py` (after Polar's) reads them since; checked on synthetic archives only, not on the game. Polar's second key for pixel shaders whose control `+0x718` the game sets at run time ("62+ missing pixel shaders" below) came later, with the option `DM_NVN_NMS`.
 
@@ -9,6 +9,15 @@
 Base game v5308416 (display 7.10.0), SDK 20.5.17, Hello Games' own engine with Havok and Wwise, on NVN. Modules `main` and `sdk`; `rtld` is replaced by the host. The package is a `.nup` read in place: its RomFS is 99 `NMSARC*.pak` archives (3.71 GB), with no BNSH / BAHS at the top level.
 
 Status: reaches in-game (~12–24 fps on Turnip on Snapdragon 870 / Adreno 650, `TU_DEBUG=nolrz`) with 0 missing shaders; paused after initial graphics fixes (GPU BCn alias propagation active, remaining visual polish and performance tuning open). A full split finds 10,349 distinct shaders (3,548 vertex, 6 geometry, 6,666 pixel, 129 compute); the Vulkan library translated all of them and every module passed `spirv-val --target-env vulkan1.3`. The rewriter patched `main` (2.0 MB, 74 gates) and `sdk` (0.7 MB, 109 gates) for Android. `sdk` is build `0023a1b0…`, the same build [STEINS;GATE RE:BOOT](../01008BC024FDE000/README.md) ships, so that profile is the closest reference for the SDK layer.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 740), app 2.0.1. The longest run is of 8 minutes. #3494.
+- It runs, with 1 to 3 stars: 3 reports.
+- **Problems: 2 reports**: 2 that it closed or got stuck. 1 device model sent only problems.
 
 ## What it needs
 

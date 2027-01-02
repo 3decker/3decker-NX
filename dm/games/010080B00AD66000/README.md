@@ -1,11 +1,19 @@
 <!-- PEANUTS: Android profile for the Switch 1 release of Undertale. -->
 
-> **3decker-NX:** profile from [davdxpx/peanuts-kits's open pull request #105](https://github.com/davdxpx/peanuts-kits/pull/105) (ca06c6d6, by Filip722; GPL-3.0-only), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: AYN Thor (Snapdragon 8 Gen 2): about 11 minutes from a new game, 30 fps, with the phone's own OpenGL driver.
+> **3decker-NX:** profile from [davdxpx/peanuts-kits's open pull request #105](https://github.com/davdxpx/peanuts-kits/pull/105) (ca06c6d6, by Filip722; GPL-3.0-only). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: AYN Thor (Snapdragon 8 Gen 2): about 11 minutes from a new game, 30 fps, with the phone's own OpenGL driver.
 >
 > - Only the update 1.11 (`v131072`) is accepted.
 > - It draws with OpenGL ES: the phone's own OpenGL driver runs it whatever Vulkan driver is chosen, and it has no save states yet.
 
 # Undertale (`010080B00AD66000`)
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 829), app 2.1.1. The longest run is of 4 minutes. #6865.
+- No report of a problem.
 
 ## Status
 

@@ -63,7 +63,7 @@ class OnTheJvm(unittest.TestCase):
     def test_converted(self):   # a Switch 2 game a PC tool converted for the original Switch: its own Switch 2 ID, one this app has, and never a real game's
         self.assertEqual(self.out['converted'], '040074A01BF12000 0400C3F00006E000 null null')
         rows = re.findall(r'\{"(01[0-9A-F]{14})", "(04[0-9A-F]{14})"\}', (J / 'GameRequest.java').read_text(encoding='utf-8'))
-        self.assertEqual(len(rows), 8)
+        self.assertEqual(len(rows), 10)
         for old, new in rows:
             self.assertTrue((REPO / 's2/dm/games' / new / 'game.tsv').is_file(), new)
             self.assertFalse((REPO / 'dm/games' / old).exists(), old)

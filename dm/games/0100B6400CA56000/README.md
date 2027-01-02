@@ -1,6 +1,6 @@
 # DAEMON X MACHINA
 
-> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #1602](https://github.com/igawa6/peanuts-native/pull/1602) (f840fc56, by stiben7; GPL-3.0-or-later), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: AYN Odin 2 Portal (Snapdragon 8 Gen 2), Turnip T30: about 19 minutes of play, 60 fps.
+> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #1602](https://github.com/igawa6/peanuts-native/pull/1602) (f840fc56, by stiben7; GPL-3.0-or-later). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: AYN Odin 2 Portal (Snapdragon 8 Gen 2), Turnip T30: about 19 minutes of play, 60 fps.
 >
 > - Only the update 1.4.2 (`v786432`) is accepted.
 > - It has only been run with a Turnip driver.
@@ -8,6 +8,14 @@
 <!-- PEANUTS: a Peanuts Native profile and note (Banana Native has none for this title). -->
 
 Update `v786432` (1.4.2), SDK 5.3.0. Unreal Engine 4.16 (pak version 5) with CRIWARE, on NVN. Modules `main`, `subsdk0` and `sdk`.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 830), app 1.8.3. The longest run is of 3 minutes. #1887.
+- No report of a problem.
 
 ## Status
 

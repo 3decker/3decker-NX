@@ -1,8 +1,8 @@
 # BioShock Remastered (`0100AD10102B2000`)
 
-> **3decker-NX, 2026-12-28:** also takes 1.0.3 (`v131072`), its build from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native/pull/3752) (07860a00, GPL-3.0-or-later), not run in this app. On the phone its shader tables are made from the player's own game ([`shader_versions`](../README.md)). A game prepared from 1.0.2 stays as it is.
+> **3decker-NX, 2026-12-28:** also takes 1.0.3 (`v131072`), its build from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native/pull/3752) (07860a00, GPL-3.0-or-later), not run by us. On the phone its shader tables are made from the player's own game ([`shader_versions`](../README.md)). A game prepared from 1.0.2 stays as it is.
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100AD10102B2000) (b69bc8a6, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: a new save, the menus, the plane cabin and the ocean after the crash.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100AD10102B2000) (b69bc8a6, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: a new save, the menus, the plane cabin and the ocean after the crash.
 >
 > - The updates 1.0.2 (`v65536`) and 1.0.3 (`v131072`) are accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
@@ -15,6 +15,14 @@ Scaleform menus (`.gsc`), Bink movies (`.bik`), its maps as `.bsm` packages, two
 **Plays on the Mac**: the two legal pages of a fresh save, the title and difficulty menus, the plane cabin from the opening and the ocean after the crash.
 The original bring-up ran at 30 fps on an M1 Pro with 16 GB and macOS 26.6.2. The profile now [targets 60 fps](#frame-rate).
 The memory split is the survey's, not measured against hardware ([What is open](#what-is-open)). Nothing here was run on an iPhone.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 8 reports of 4 or 5 stars from 5 device models** (Adreno 740, Adreno 720, Adreno 750, Xclipse 920), app 2.0.2 to 2.1.2. The longest run is of 57 minutes. #3671, #4534, #5973, #6581, #6734, #7148, #7265, #7950.
+- **Problems: 1 report**: 1 of wrong graphics. All from device models where it also works.
 
 ## What it needs
 

@@ -1,8 +1,16 @@
 # Atelier Ryza: Ever Darkness & the Secret Hideout DX (`0100199023B2E000`)
 
-> **3decker-NX:** not yet tested in 3decker-NX (sin probar): the runs described below are from a Mac or another app, not from an Android phone with this app.
+> **3decker-NX:** **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)): the runs described below are from a Mac or another app, not from an Android phone with this app.
 
 Update 1.2.0 (v65536; the title screen says "Ver. 1.02") over the base game, SDK 18.3.2. Gust's engine on Koei Tecmo's KTGL (`KtglFsThread_Host`, `KTSL2` sound) on NVN. Modules `main`, `subsdk0` (NintendoSDK_movie: the opening movie) and `sdk`. The DLC NSP is a licence only. Plays on the Mac at 30 fps, as on the Switch: the opening movie, the title, a new game through the opening story into the field on Kurken Island (walking, the menu, the map), and a load of that save. An unsigned IPA has not been built; iOS is untested.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 830), app 2.0.4. The longest run is of 60 minutes. #4443.
+- No report of a problem.
 
 ## What it needs
 

@@ -1,11 +1,19 @@
 # The Expanse: A Telltale Series - Deluxe Edition (`01001DD020796000`)
 
-> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #1728](https://github.com/igawa6/peanuts-native/pull/1728) (69fbd5d8, by Zhuk86; GPL-3.0-or-later), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: AYN pad with Turnip: Episodes 1 to 3, 60 fps.
+> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #1728](https://github.com/igawa6/peanuts-native/pull/1728) (69fbd5d8, by Zhuk86; GPL-3.0-or-later). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: AYN pad with Turnip: Episodes 1 to 3, 60 fps.
 >
 > - Only the base game 1.0.0 (`v0`) is accepted, with no update.
 > - Keep the resolution scale at 1x.
 
 Base game 1.0.0 (`v0`), no update known; the game's own build string (its settings screen) is `hh6.202506101521T`. SDK 17.5.8. Deck Nine's port for Telltale on Unreal Engine 4 (IoStore containers beside `.pak` archives, Oodle), with Wwise sound and NVN graphics. Modules `main`, `subsdk0` (NintendoSDK_movie, the `.mp4` cinematics) and `sdk`.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (), app 2.1.2. The longest run is of 9 minutes. #7405.
+- No report of a problem.
 
 ## Status
 

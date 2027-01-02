@@ -1,6 +1,6 @@
 # Teenage Mutant Ninja Turtles: Shredder's Revenge (`0100FE701475A000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100FE701475A000) (db0c6fec, by seedds; MIT), not yet tested in 3decker-NX (sin probar) by us. Players' reports are mixed: it works for two and closes at startup for three ([Open](#open)). The runs below are its author's, on a Mac.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100FE701475A000) (db0c6fec, by seedds; MIT). **Most reports say it closes (1 that it works, 3 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)) by us. Players' reports are mixed: it works for two and closes at startup for three ([Open](#open)). The runs below are its author's, on a Mac.
 >
 > - Only the update 1.0.9 (`v589824`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
@@ -13,6 +13,14 @@ Update 1.0.9 (v589824, title screen 1.0.0.342 - 8), SDK 13.3.2. Tribute Games' P
 Standing still in Episode 1 on Apple M6 with macOS 27.2.1 and Xcode 27.2, frame time was 16.67 ms at p50 and 16.67–16.69 ms at p95. Memory settled near 3.0 GiB resident with 1.35 GiB of Metal allocations. AudioRenderer opened a real stereo output. The log recorded underruns during startup and none in the last 30 seconds.
 
 The unsigned 828 MiB iPhone IPA built successfully and passed ZIP integrity verification.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 810), app 2.1.1. The longest run is of 8 minutes. #7060.
+- **Problems: 3 reports**: 3 that it closed or got stuck. 2 device models sent only problems.
 
 ## What it needs
 

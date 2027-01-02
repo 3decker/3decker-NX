@@ -1,6 +1,14 @@
 # Resident Evil 5 (`010018100CD46000`)
 
-> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/pull/113) (19be9c304, by aldotms89; GPL-3.0-only), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native.
+> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/pull/113) (19be9c304, by aldotms89; GPL-3.0-only). **Players' reports are mixed (9 that it works, 5 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 9 reports of 4 or 5 stars from 5 device models** (Adreno 810, Mali-G610 MC6, Adreno 840, Adreno 710), app 1.8.3 to 2.1.4. The longest run is of 44 minutes. The last 8: #1304, #5640, #5847, #6815, #6846, #6964, #7580, #7780.
+- **Problems: 5 reports**: 3 that it closed or got stuck, 1 of wrong graphics, 1 that it could not be prepared. 4 device models sent only problems.
 
 ## Status
 

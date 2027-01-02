@@ -1,12 +1,21 @@
 # World War Z (`010099F013898000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010099F013898000) (76fe0d3b, by seedds; MIT), not yet tested in 3decker-NX (sin probar) as it is now: in 2.0.0 and 2.0.1 it closed on its first load ([Memory](#memory)); with 2.0.2 and 2.0.3 it passes it, and the loading of a match never ended ([The loading never ends](#the-loading-never-ends)): cause found, the fix has not run on a phone. The runs below are its author's, on a Mac: M6 Mac: the first rooftop of the New York episode at 60 fps.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010099F013898000) (76fe0d3b, by seedds; MIT). **Most reports are of wrong graphics (5 that it works, 85 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)) as it is now: in 2.0.0 and 2.0.1 it closed on its first load ([Memory](#memory)); with 2.0.2 and 2.0.3 it passes it, and the loading of a match never ended ([The loading never ends](#the-loading-never-ends)): cause found, the fix has not run on a phone. The runs below are its author's, on a Mac: M6 Mac: the first rooftop of the New York episode at 60 fps.
 >
 > - Only the update 1.0.8 (`v458752`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 > - The three things its author needed (Found on this game) are here now, none of them run on a phone: the numeric address lookup (`net_ipv4_literal on`), sockets between the game's own threads while offline (`net_local_sockets on`, `dm/host/net_local.c`: nothing reaches a network) and the two barriers of the visibility pass (`patches.py`, placed by the function's shape; a main where it does not match gets a `[RED] stub` line and no change).
 
 The Switch 1.0.8 update (`v458752`) uses Saber Interactive's engine, Havok, FMOD, NVN and Nintendo SDK 10.4.1. The host loads `main`, `subsdk0` (GLSLC) and `sdk`. The rewriter collects both registered RomFS modules, `hydra5-NX64.nro` and `wwz_server_dllRetail.nro`. Both loaded during the Mac boot check.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 5 reports of 4 or 5 stars from 4 device models** (Adreno 825, Adreno 732, Adreno 750, Adreno 830), app 2.0.2 to 2.1.4. The longest run is of 7 minutes. #3665, #6824, #6981, #7554, #7965.
+- It runs, with 1 to 3 stars: 3 reports.
+- **Problems: 85 reports**: 33 that it closed or got stuck, 46 of wrong graphics, 3 that it is slow, 3 that it could not be prepared. 28 device models sent only problems.
 
 ## Profile
 

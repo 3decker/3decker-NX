@@ -1,12 +1,20 @@
 # BAKERU
 
-> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/01007CD01FAE0000) (ff024346, by marcinsz89; GPL-3.0-only), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: AYN Thor Max (Snapdragon 8 Gen 2), Turnip: about 10 minutes of play.
+> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/01007CD01FAE0000) (ff024346, by marcinsz89; GPL-3.0-only). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: AYN Thor Max (Snapdragon 8 Gen 2), Turnip: about 10 minutes of play.
 >
 > - Only the update 1.0.2.1 (`v196608`) is accepted.
 
 - **Title ID:** `01007CD01FAE0000`
 - **Build tested:** `1.0.2.1` (`v196608`, `main` `a0a5b35fb696ae31e7397596b7015a48`, `subsdk0` `d0c48eef6dc2f1e7ac8b8dd5b5b03a60`, `sdk` `1ea0b9fe6cd6867b18e374a5d53d7950`)
 - **Engine / SDK:** Unity `2021.3.35f1` (IL2CPP + NVN + FMOD), Nintendo SDK `17.5.4`, plus RomFS plugin `Plugins/KatsugekiNative.nro` (`nro0`)
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 740), app 2.1.1. The longest run is of 22 minutes. #6869.
+- No report of a problem.
 
 ## Profile Notes
 

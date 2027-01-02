@@ -1,11 +1,19 @@
 # Horizon Chase 2 (`0100001019F6E000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100001019F6E000) (b69bc8a6, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: from an empty save, the opening movies and the introductory race.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100001019F6E000) (b69bc8a6, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: from an empty save, the opening movies and the introductory race.
 >
 > - Only the update 1.6.9 (`v524288`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 
 Switch update 1.6.9 (`v524288`) uses Unreal Engine 4.27, FMOD and NVN from Nintendo SDK 14.3.1. The [profile](game.tsv) loads `main`, `subsdk0` (NintendoSDK_movie) and `sdk`. The existing NRO loader collects five modules from the game's NRR files, including Epic Online Services and the KITT support modules.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 2 reports of 4 or 5 stars from 2 device models** (Adreno 732, Adreno 825), app 2.0.5 to 2.1.4. The longest run is of 14 minutes. #5107, #7813.
+- No report of a problem.
 
 ## Build and memory
 

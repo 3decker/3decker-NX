@@ -1,9 +1,17 @@
 # MOBILE SUIT GUNDAM SEED BATTLE DESTINY REMASTERED (`010093C01F256000`)
 
-> **3decker-NX:** profile from [Toakhorizone's fork of igawa6/peanuts-native](https://github.com/igawa6/peanuts-native/tree/944b9cc5/dm/games/010093C01F256000) (944b9cc5, by Toakhorizone; GPL-3.0-or-later), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: what this page says below.
+> **3decker-NX:** profile from [Toakhorizone's fork of igawa6/peanuts-native](https://github.com/igawa6/peanuts-native/tree/944b9cc5/dm/games/010093C01F256000) (944b9cc5, by Toakhorizone; GPL-3.0-or-later). **Most reports say it closes (1 that it works, 3 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: what this page says below.
 >
 > - Only the base game 1.0.0 (`v0`) is accepted, with no update.
 > - `aspect_plan` left out: its wide picture is code of another loader: the game keeps the Switch's shape.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 750), app 2.1.0. The longest run is of 6 minutes. #6492.
+- **Problems: 3 reports**: 3 that it closed or got stuck. 1 device model sent only problems.
 
 <!-- GANUPI: a Ganupi Native profile and note (Banana Native and Peanuts Native have none for this title). -->
 

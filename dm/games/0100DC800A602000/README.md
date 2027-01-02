@@ -1,6 +1,6 @@
 # GRID Autosport (`0100DC800A602000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100DC800A602000) (d7a32c04, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: what this page says below.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100DC800A602000) (d7a32c04, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: what this page says below.
 >
 > - Only the update 1.10.1_70328 (`v655360`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
@@ -10,6 +10,14 @@
 > **3DECKER-NX, 2026-12-28:** the first two notes of "Found on this game" were missing here: the on-screen keyboard closed before the game had seen it, and its opening was not answered, so the game could stay at the driver's first name. The option `DM_SWKBD_INLINE_ECHO` (on by default for this game only, `dm/host/hle_swkbd.c`) does both, and the input box starts from the name that is there. Not run on a phone here yet.
 
 Switch update 1.10.1_70328 (`v655360`) uses Codemasters' EGO engine, Wwise and NVN 55.15 from Nintendo SDK 15.3.2. Feral Interactive developed the Switch version. The [profile](game.tsv) loads `main`, NintendoSDK_movie (`subsdk0`), GLSLC (`subsdk1`) and `sdk` through the standard rewriter. [Feral's Switch release page](https://www.feralinteractive.com/en/games/gridautosport/switch/)
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 6 reports of 4 or 5 stars from 5 device models** (Adreno 829, Adreno 650, Adreno 710, Adreno 740, Adreno 810), app 2.0.2 to 2.1.2. The longest run is of 13 minutes. #3661, #3674, #5273, #5701, #6826, #7174.
+- **Problems: 2 reports**: 1 that it closed or got stuck, 1 that it is slow. 1 device model sent only problems.
 
 ## Profile
 

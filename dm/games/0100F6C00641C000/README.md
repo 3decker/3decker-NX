@@ -1,10 +1,18 @@
 # A.O.T. 2: Final Battle (`0100F6C00641C000`)
 
-> **3decker-NX:** profile from [codetz7's fork of igawa6/peanuts-native](https://github.com/igawa6/peanuts-native/tree/ee3ca2a6/dm/games/0100F6C00641C000) (ee3ca2a6, by codetz7; GPL-3.0-or-later), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: what this page says below.
+> **3decker-NX:** profile from [codetz7's fork of igawa6/peanuts-native](https://github.com/igawa6/peanuts-native/tree/ee3ca2a6/dm/games/0100F6C00641C000) (ee3ca2a6, by codetz7; GPL-3.0-or-later). **Most reports are of wrong graphics (2 that it works, 17 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: what this page says below.
 >
 > - Only the update `v917504` is accepted.
 
 The profile came with no notes of its own.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 2 reports of 4 or 5 stars from 2 device models** (Adreno 750, Adreno 830), app 2.0.2 to 2.1.3. The longest run is of 3 minutes. #3705, #7492.
+- **Problems: 17 reports**: 2 that it closed or got stuck, 11 of wrong graphics, 4 that it could not be prepared. 7 device models sent only problems.
 
 ## Run-time shaders
 

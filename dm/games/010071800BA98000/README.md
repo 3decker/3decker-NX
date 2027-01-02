@@ -1,11 +1,19 @@
 # Darksiders II Deathinitive Edition (`010071800BA98000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010071800BA98000) (b69bc8a6, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: the opening cutscene and the start of the Veil.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010071800BA98000) (b69bc8a6, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: the opening cutscene and the start of the Veil.
 >
 > - Only the base game 1.0.0 (`v0`) is accepted, with no update.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 
 Base release 1.0.0 (`v0`), SDK 8.2.0. Vigil Games / Gunfire Games' engine (`OblivionGame`, Havok, Wwise) on NVN. Modules `main`, `subsdk0` (`NintendoSDK_movie`) and `sdk`. Plays on the Mac with a 60 fps target: intro logo movies, title screen, Autosave prompt, New Game options, opening parchment movie (`c_01.mp4`), 3D Veil intro cutscene, active playable control of Death on Despair in the icy Veil (riding, camera, scythe combat, autosave), and the 3D Continue main menu. iOS is untested.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 6 reports of 4 or 5 stars from 3 device models** (Adreno 740, Mali-G720 MC7), app 1.9.1 to 2.1.2. The longest run is of 35 minutes. #2898, #2899, #5171, #5183, #5387, #8131.
+- **Problems: 2 reports**: 2 that it closed or got stuck. 1 device model sent only problems.
 
 ## What it needs
 

@@ -1,10 +1,18 @@
 # Silver Pines (`0100D5B026844000`)
 
-> **3decker-NX:** not yet tested in 3decker-NX (sin probar): the runs described below are from a Mac or another app, not from an Android phone with this app.
+> **3decker-NX:** **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)): the runs described below are from a Mac or another app, not from an Android phone with this app.
 
-> **3decker-NX, 2026-12-27:** also takes 1.0.2 (`v131072`), its build from [nx2android](https://github.com/shirai91/nx2android) (its `nxnative/` folder, edb8b502; MIT), not run in this app. On the phone its shader tables are made from the player's own game when they are not this folder's ([`shader_versions`](../README.md)). A game prepared from 1.0.0 stays as it is. The memory block is now the one its tester ran 1.0.2 with on Android (address space only: 13.4 GB of alias region instead of 4.4).
+> **3decker-NX, 2026-12-27:** also takes 1.0.2 (`v131072`), its build from [nx2android](https://github.com/shirai91/nx2android) (its `nxnative/` folder, edb8b502; MIT), not run by us. On the phone its shader tables are made from the player's own game when they are not this folder's ([`shader_versions`](../README.md)). A game prepared from 1.0.0 stays as it is. The memory block is now the one its tester ran 1.0.2 with on Android (address space only: 13.4 GB of alias region instead of 4.4).
 
 The base game, 1.0.0 (v0). Unity 6000.3.15f1 IL2CPP with the Universal Render Pipeline, FMOD, SDK 21.4.7, NVN. Modules `main`, `subsdk0` (NintendoSDK_movie) and `sdk`. Plays on the Mac at its own 30 fps. No IPA has been built; iOS is untested.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 740), app 1.8.3. The longest run is of 6 minutes. #2067.
+- No report of a problem.
 
 ## What it needs
 

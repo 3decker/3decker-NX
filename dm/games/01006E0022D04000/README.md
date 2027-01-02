@@ -1,11 +1,19 @@
 # Ys Memoire: Revelations in Celceta (`01006E0022D04000`)
 
-> **3decker-NX:** profile from [ZeroNoir51/Peanuts-Native-ZN51](https://github.com/ZeroNoir51/Peanuts-Native-ZN51/tree/main/games/01006E0022D04000) (f5c4a1c1, by ZeroNoir51; GPL-3.0-or-later), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: "it works", with no device, driver or length of play given.
+> **3decker-NX:** profile from [ZeroNoir51/Peanuts-Native-ZN51](https://github.com/ZeroNoir51/Peanuts-Native-ZN51/tree/main/games/01006E0022D04000) (f5c4a1c1, by ZeroNoir51; GPL-3.0-or-later). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: "it works", with no device, driver or length of play given.
 >
 > - Only the base game 1.0.0 (`v0`) is accepted, with no update.
 > - Its author says only that it works, not on which phone.
 
 Base game 1.0.0, SDK 18.3.2, rendering with NVN. Modules `main`, `subsdk0` (the SDK's movie library) and `sdk`.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 740), app 2.1.4. The longest run is of 12 minutes. #7888.
+- No report of a problem.
 
 ## Status
 

@@ -1,12 +1,20 @@
 # Another Code: Recollection (`0100CB9018F5A000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100CB9018F5A000) (89abe978; MIT), never run on Android and not yet tested in 3decker-NX (sin probar). The runs below are its author's, on a Mac.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100CB9018F5A000) (89abe978; MIT), never run on Android by its author. **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on a Mac.
 >
 > - It ships no shader tables. Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding the shaders takes longer than in most games.
 > - `pso_manifest.tsv` is nxnative's list of the pipelines its players recorded, one row for each program: the preparing step before the first start compiles those.
 > - It runs at the game's own 30 fps here: the 60 fps below needs a part of nxnative's rewriter (Unity's frame limit found by its internal calls) this app does not have, so `fps_target` was left out.
 
 The [profile](game.tsv) registers the original Switch release, version 1.0.0 (`v0`). It uses Unity 2021.2.9f1 IL2CPP, Nintendo SDK 13.3.2 and NVN. `main` imports the NintendoSDK_movie module in `subsdk0`. The shared rewriter handles all three modules.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 2 reports of 4 or 5 stars from 2 device models** (Adreno 725, Adreno 830), app 1.9.0 to 2.0.8. The longest run is of 35 minutes. #2839, #6667.
+- No report of a problem.
 
 ## Memory and shaders
 

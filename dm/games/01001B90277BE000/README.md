@@ -1,10 +1,18 @@
 # Woodo (`01001B90277BE000`)
 
-> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/01001B90277BE000) (5d074d10, by marcinsz89; GPL-3.0-only), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: AYN Thor (Snapdragon 8 Gen 2), Turnip: 14 minutes.
+> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/01001B90277BE000) (5d074d10, by marcinsz89; GPL-3.0-only). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: AYN Thor (Snapdragon 8 Gen 2), Turnip: 14 minutes.
 >
 > - Only the update 1.1 (`v131072`) is accepted.
 
 Update 1.1 (`v131072`, update title ID `01001B90277BE800`) published by Daedalic Entertainment. Unity `6000.0.64f1` (IL2CPP) on NVN, with FMOD (20 `.bank` files) and Nintendo SDK `20.5.28`. Modules: `main`, `subsdk0` (`NintendoSDK_movie`), and `sdk`.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 740), app 2.0.4. The longest run is of 2 minutes. #4757.
+- No report of a problem.
 
 ## Status
 

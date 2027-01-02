@@ -1,12 +1,20 @@
 # Outbound (`0100ED9024EB8000`)
 
-> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #2001](https://github.com/igawa6/peanuts-native/pull/2001) (f451f015, by stiben7; GPL-3.0-or-later), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: AYN Odin 2 Portal, Turnip T30: 60 fps.
+> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #2001](https://github.com/igawa6/peanuts-native/pull/2001) (f451f015, by stiben7; GPL-3.0-or-later). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: AYN Odin 2 Portal, Turnip T30: 60 fps.
 >
 > - Only the base game v0 is accepted, with no update.
 
 <!-- PEANUTS: a Peanuts Native profile and note (Banana Native has none for this title). -->
 
 Merged update v589824 and DLC `0100ED9024EB9001`, SDK 20.5.29. Unity 6000.0.60f1 IL2CPP with the Universal Render Pipeline, on NVN. The display version is not known (a dump has no control data; `?` in the `build` row).
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 2 reports of 4 or 5 stars from 2 device models** (Adreno 740, Adreno 750), app 2.0.1 to 2.1.4. The longest run is of 11 minutes. #3566, #8008.
+- **Problems: 1 report**: 1 of wrong graphics. All from device models where it also works.
 
 ## Status
 

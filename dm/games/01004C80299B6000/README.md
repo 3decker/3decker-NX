@@ -1,12 +1,20 @@
 # Look Outside (`01004C80299B6000`)
 
-> **3decker-NX:** profile from [davdxpx/peanuts-kits's open pull request #450](https://github.com/davdxpx/peanuts-kits/pull/450) (0707da26, by burkier; GPL-3.0-only), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: Galaxy Tab S9 (Snapdragon 8 Gen 2), Turnip: 8 and a half minutes, 60 fps, before the first fight.
+> **3decker-NX:** profile from [davdxpx/peanuts-kits's open pull request #450](https://github.com/davdxpx/peanuts-kits/pull/450) (0707da26, by burkier; GPL-3.0-only). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: Galaxy Tab S9 (Snapdragon 8 Gen 2), Turnip: 8 and a half minutes, 60 fps, before the first fight.
 >
 > - Only the base game 1.0.0 (`v0`) is accepted, with no update.
 
 Version 1.0.0 (`v0`), SDK **22.2.0** (`nnSdk-22_2_0`, `NintendoSDK_NVN-22_2_0`). An RPG Maker MZ game ported to Switch by MP2 Games on their native C++ / QuickJS / NVN runtime (`main` and `sdk` only; no `subsdk*`, no JIT).
 
 The RomFS holds loose PNG/Ogg/JSON assets, QuickJS bytecode (`full.bin`, `atoms.dat`, `full.js`), and `Assets.dat`, which contains all 30 precompiled GLSLC NVN shaders (22 pixel, 8 vertex) uncompressed.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 618), app 2.1.4. The longest run is of 21 minutes. #7886.
+- No report of a problem.
 
 ## What it needs
 

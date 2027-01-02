@@ -1,6 +1,6 @@
 # MELTY BLOOD: TYPE LUMINA (`01001E30126A0000`)
 
-> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/01001E30126A0000) (9ff5e0dc, by davdxpx; GPL-3.0-only), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: what this page says below.
+> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/01001E30126A0000) (9ff5e0dc, by davdxpx; GPL-3.0-only). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: what this page says below.
 >
 > - Only the update 1.4.6 (`v1966080`) is accepted.
 > - `vk_prewarm.bin` left out: pipelines to build before the first picture: they are built when first drawn.
@@ -8,6 +8,14 @@
 Version 1.4.6, SDK 11.4.9. French-Bread's own engine on NVN, with Nintendo's NEX for online play. Modules `main`, `subsdk0` (the movie
 library, NintendoSDK_movie) and `sdk`; the `sdk` and `subsdk0` builds are the same as
 [Disco Elysium - The Final Cut](../01006C5015E84000/README.md)'s.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 830), app 2.0.3. The longest run is of 2 minutes. #4030.
+- No report of a problem.
 
 ## Status
 

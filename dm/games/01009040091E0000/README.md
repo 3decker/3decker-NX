@@ -1,6 +1,6 @@
 <!-- PEANUTS: new profile (not in Banana Native), added 2026-12-18 -->
 
-> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/01009040091E0000) (255f1045, by GJR787878; GPL-3.0-only), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: a phone with Turnip: the 3D scenes at 30 fps.
+> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/01009040091E0000) (255f1045, by GJR787878; GPL-3.0-only). **Most reports say it closes (1 that it works, 11 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: a phone with Turnip: the 3D scenes at 30 fps.
 >
 > - Only the update 1.2 (`v131072`) is accepted.
 > - Keep it at 30 fps: faster, the game runs too fast.
@@ -8,6 +8,14 @@
 # Wolfenstein II: The New Colossus (`01009040091E0000`)
 
 Update 1.2 (v131072). id Tech 6 (GLSLC) on NVN, SDK 4.4.0; modules `main` and `sdk`. NPDM: 39-bit address space, 0 MB system resource. Shaders are IDCL v12 (Oodle Kraken) `.resources` archives: 4,366 shaders (583 compute, 543 geometry, 1,577 pixel, 1,663 vertex) split from `base/gameresources.resources`, `base/patch_1.resources` and `base/patch_2.resources`; 1,628 variation pairs. Provisional profile.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 740), app 2.1.0. The longest run is of 4 minutes. #6545.
+- **Problems: 11 reports**: 8 that it closed or got stuck, 1 that it is slow, 2 that it could not be prepared. 5 device models sent only problems.
 
 ## Status
 

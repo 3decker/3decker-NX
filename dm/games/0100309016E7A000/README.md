@@ -1,8 +1,17 @@
 # Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles (`0100309016E7A000`)
 
-> **3decker-NX:** profile from [tapionallanaire/peanuts-native-fork](https://github.com/tapionallanaire/peanuts-native-fork/tree/pr/demon-slayer-profile) (835972606, by Allanaire Tapion; MIT), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native.
+> **3decker-NX:** profile from [tapionallanaire/peanuts-native-fork](https://github.com/tapionallanaire/peanuts-native-fork/tree/pr/demon-slayer-profile) (835972606, by Allanaire Tapion; MIT). **Most reports are of problems (20 that it works, 69 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native.
 
 The base title ID is `0100309016E7A000`. The Android profile targets update 1.53 (`v589824`), main build `14c878ecca9d7cb5b57e9b492b1bdb92`. The game uses Unreal Engine 4 (PAK v9 + IoStore TOC v2) with NVN and Nintendo SDK 10.4.0. It loads `main`, `subsdk0` (NintendoSDK movie), and `sdk`.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 20 reports of 4 or 5 stars from 12 device models** (Adreno 740, Adreno 735, Adreno 825, Mali-G77 MC9, Adreno 710, Adreno 810 and others), app 1.7.2 to 2.1.4. The longest run is of 88 minutes. The last 8: #6226, #6495, #6929, #6947, #6975, #7241, #7604, #8116.
+- It runs, with 1 to 3 stars: 8 reports.
+- **Problems: 69 reports**: 43 that it closed or got stuck, 11 of wrong graphics, 11 that it is slow, 4 that it could not be prepared. 41 device models sent only problems.
 
 ## Status
 

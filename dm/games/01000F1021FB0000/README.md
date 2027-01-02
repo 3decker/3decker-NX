@@ -1,10 +1,18 @@
 # DRAGON QUEST MONSTERS: The Withered World (`01000F1021FB0000`)
 
-> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+> **3decker-NX:** imported with the Polar profiles. **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
 
 Square Enix, Unreal Engine 5 (Unreal project `Blossom`, one pak `Blossom/Content/Paks/pakchunk0-Switch.pak`, IoStore `.utoc` / `.ucas` beside it), Nintendo SDK 21, NVN. Base update 1.0.1 (package `v65536`, NACP version `1.0.1`). The host loads `main`, `subsdk0` (NintendoSDK_movie) and `sdk`.
 
 **Provisional profile**, added read-only from the game's own `.nup` (nothing extracted; `dm/tools/nup.py`, `dm/games/profile_guess.py`, in-place reads). **Bring-up is still open** — no Mac, iPhone or Android run; shader tables not built.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 10 reports of 4 or 5 stars from 4 device models** (Adreno 740, Adreno 830, Adreno 840), app 1.6.0 to 2.1.0. The longest run is of 49 minutes. The last 8: #231, #325, #334, #626, #1387, #4603, #6097, #6348.
+- **Problems: 3 reports**: 1 that it closed or got stuck, 2 that it could not be prepared. 1 device model sent only problems.
 
 ## Identity
 

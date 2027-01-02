@@ -1,12 +1,20 @@
 # Neva (`01001D301B83A000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/01001D301B83A000) (e1a80b65, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: the opening forest, 60 fps.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/01001D301B83A000) (e1a80b65, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: the opening forest, 60 fps.
 >
 > - Only the update 1.3.4 (`v589824`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 > - The alias region is 5.375 GiB here instead of 4.375 (`game.tsv` says why). It is address space, not memory.
 
 Switch update 1.3.4 (`v589824`), Unity 2022.3.50f1 IL2CPP, Wwise, Nintendo SDK 18.3.2 and NVN. The [profile](game.tsv) loads `main`, the Nintendo movie decoder in `subsdk0`, and `sdk`.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 619), app 2.0.3. The longest run is of 14 minutes. #4017.
+- No report of a problem.
 
 ## What it needs
 

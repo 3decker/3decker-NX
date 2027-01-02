@@ -1,10 +1,18 @@
 # DRAGON QUEST BUILDERS 2 (`010042000A986000`)
 
-> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+> **3decker-NX:** imported with the Polar profiles. **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
 
 Update 1.7.3d (v393216) over the base game, SDK 5.4.0. Square Enix / Koei Tecmo's Omega Force, on Koei Tecmo's KTGL engine with NVN. Modules `main`, `subsdk0` (GLSLC, NVN's runtime shader compiler), `subsdk1` (the movie library, NintendoSDK_movie) and `sdk`.
 
 Status: played on the Mac from a fresh save: the logos, the title, character creation with the game's own name entry, the settings screen, the DLC messages (the host reports 16 add-on contents as owned), the opening scene, then in control through the prison ship's hold, up the stairs and to the first conversation on deck. No red lines; 60 fps with sound. Not reached: an island, breaking or placing blocks, a battle, a real save. Not run on an iPhone.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 6 reports of 4 or 5 stars from 5 device models** (Adreno 740, Adreno 650, Adreno 725, Adreno 825, Adreno 830), app 1.9.2 to 2.1.3. The longest run is of 11 minutes. #3016, #4608, #6444, #6705, #7539, #7660.
+- No report of a problem.
 
 ## What it needs
 

@@ -1,10 +1,18 @@
 # Graveyard Keeper 2 (`0100005027A18000`)
 
-> **3decker-NX:** profile from [nx2android](https://github.com/shirai91/nx2android) (its `nxnative/` folder, 91e723a; by Phạm Minh Tùng, MIT), not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+> **3decker-NX:** profile from [nx2android](https://github.com/shirai91/nx2android) (its `nxnative/` folder, 91e723a; by Phạm Minh Tùng, MIT). **Players' reports are mixed (2 that it works, 2 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
 
-> **3decker-NX, 2026-12-27:** also takes 1.0.5 (`v327680`), its build from [nxnative](https://github.com/seedds/nxnative) (b69bc8a6, MIT), not run in this app. On the phone its shader tables are made from the player's own game when they are not this folder's ([`shader_versions`](../README.md)). A game prepared from 1.0.4 stays as it is.
+> **3decker-NX, 2026-12-27:** also takes 1.0.5 (`v327680`), its build from [nxnative](https://github.com/seedds/nxnative) (b69bc8a6, MIT), not run by us. On the phone its shader tables are made from the player's own game when they are not this folder's ([`shader_versions`](../README.md)). A game prepared from 1.0.4 stays as it is.
 
 > **3decker-NX, 2.1.4:** a player's game ended after 64 minutes (report 7206, 1.0.5, two cheats and mods on): `[mem] address region refused (inferred): 0.02 GB asked`, then the game's own abort. The profile now asks for the Switch's 64 GB alias region ([`address_space 39`](../../../peanuts-docs/reference/memory.md#the-switchs-alias-region-for-a-39-bit-address-space)). Likely the cause; a session of over an hour without cheats is what would show it.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 2 reports of 4 or 5 stars from 1 device model** (Mali-G720 MC7), app 2.1.4. The longest run is of 8 minutes. #7788, #7815.
+- **Problems: 2 reports**: 2 that it closed or got stuck. 1 device model sent only problems.
 
 ## Status
 

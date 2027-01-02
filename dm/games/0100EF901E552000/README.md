@@ -1,11 +1,19 @@
 # ENDER MAGNOLIA: Bloom in the Mist (`0100EF901E552000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100EF901E552000) (b69bc8a6, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: the introduction and the first room.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100EF901E552000) (b69bc8a6, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: the introduction and the first room.
 >
 > - Only the update 1.1.1 (`v393216`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 
 Switch update 1.1.1 (`v393216`) uses Unreal Engine 5.4.4, FMOD audio and NVN 55.15 from Nintendo SDK 18.3.1. The [profile](game.tsv) loads `main`, `subsdk0` (NintendoSDK_movie) and `sdk`.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 2 reports of 4 or 5 stars from 2 device models** (Adreno 740, Adreno 830), app 1.9.0 to 2.1.4. The longest run is of 112 minutes. #3008, #7831.
+- No report of a problem.
 
 ## Build and boot
 

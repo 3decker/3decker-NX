@@ -1,6 +1,6 @@
 # Crysis Remastered
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100E66010ADE000) (20f78df9, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: what this page says below.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100E66010ADE000) (20f78df9, by seedds; MIT). **Most reports are of wrong graphics (2 that it works, 9 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: what this page says below.
 >
 > - Only the update 1.8.0 (`v524288`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
@@ -12,6 +12,15 @@
 > - Added here (`recommend any`): the option above, on by default for this game.
 
 Switch, `0100E66010ADE000`, update v524288 (1.8.0), Saber's CryEngine port, SDK 10.8.0, NVN.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 2 reports of 4 or 5 stars from 1 device model** (Adreno 830), app 2.0.5. The longest run is of 6 minutes. #4891, #5438.
+- It runs, with 1 to 3 stars: 1 report.
+- **Problems: 9 reports**: 1 that it closed or got stuck, 6 of wrong graphics, 1 that it is slow, 1 that it could not be prepared. 5 device models sent only problems.
 
 ## Profile
 

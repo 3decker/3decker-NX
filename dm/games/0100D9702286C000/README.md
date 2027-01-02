@@ -1,6 +1,6 @@
 # BEYBLADE X EVOBATTLE (`0100D9702286C000`)
 
-> **3decker-NX:** profile from [seedds/nxnative's open pull request #4120](https://github.com/seedds/nxnative/pull/4120) (2a625cd3, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: the opening.
+> **3decker-NX:** profile from [seedds/nxnative's open pull request #4120](https://github.com/seedds/nxnative/pull/4120) (2a625cd3, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: the opening.
 >
 > - Only the update 1.1.6 (`v1114112`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
@@ -10,6 +10,14 @@ Switch update 1.1.6 (`v1114112`), Unity 6000.0.23f1 IL2CPP, Nintendo SDK
 18.3.5, NVN. The host loads `main`, `subsdk0` (NintendoSDK_movie), and `sdk`.
 The tested dump also held 20 DLC packages (licence and add-on content). The
 game recognised them at boot and listed each one in a dialog.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Mali-G615 MC6), app 2.0.8. The longest run is of 64 minutes. #6056.
+- No report of a problem.
 
 ## What it needs
 

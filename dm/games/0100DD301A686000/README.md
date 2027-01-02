@@ -1,9 +1,18 @@
 <!-- PEANUTS: Android profile for LOLLIPOP CHAINSAW RePOP. -->
 
-> **3decker-NX:** profile from upstream PR igawa6/peanuts-native#3286, not yet tested in 3decker-NX (sin probar). The runs below are the PR author's, on Peanuts Native.
+> **3decker-NX:** profile from upstream PR igawa6/peanuts-native#3286. **Most reports say it closes (3 that it works, 13 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are the PR author's, on Peanuts Native.
 # LOLLIPOP CHAINSAW RePOP
 
 The base title ID is `0100DD301A686000`. The Android profile targets the base game (`v0`, display version 1.0.0), main build `c40c13800dac7038bb5d994950dd8483`. The game uses Unreal Engine 5.3.1 with NVN and Chaos physics. It loads `main`, `subsdk0` (movie) and `sdk`.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 3 reports of 4 or 5 stars from 3 device models** (Adreno 660, Adreno 830), app 1.8.3 to 2.1.4. The longest run is of 24 minutes. #1671, #4076, #7968.
+- It runs, with 1 to 3 stars: 3 reports.
+- **Problems: 13 reports**: 13 that it closed or got stuck. 7 device models sent only problems.
 
 ## Status
 

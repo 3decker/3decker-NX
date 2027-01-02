@@ -1,12 +1,21 @@
 # Spyro Reignited Trilogy (`010077B00E046000`)
 
-> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/010077B00E046000) (b46dfa1d, by aaron4567891-prog; GPL-3.0-only), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: AYN Thor (Snapdragon 8 Gen 2), Turnip 27.0.0-R2: 33 minutes at 30 fps and 30 minutes at 60.
+> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/010077B00E046000) (b46dfa1d, by aaron4567891-prog; GPL-3.0-only). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: AYN Thor (Snapdragon 8 Gen 2), Turnip 27.0.0-R2: 33 minutes at 30 fps and 30 minutes at 60.
 >
 > - Only the update 1.01 (`v65536`) is accepted.
 > - The app fix the author asks for below is here, for every game: `hle_movie.c` `md_eos_pts` ends a video stream whose last packet has time 0 at its last picture (2026-12-23). So the profile needs no movie key (`movie_eos_time`).
 > - Add both the base game and update 1.01. Use a Turnip driver: with the system one its author saw a doubled picture in motion and the game closed after 15 minutes.
 
 Switch update 1.01 (`v65536`) over the base game 1.0 (`v0`), SDK 6.4.0. Toys for Bob's game on Unreal Engine 4.20 with NVN and Wwise. The registered modules are `main`, `subsdk0` (NintendoSDK_movie) and `sdk`. The base game alone is not registered.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 6 reports of 4 or 5 stars from 2 device models** (Adreno 740, Adreno 650), app 2.0.6 to 2.1.2. The longest run is of 56 minutes. #5630, #5648, #6177, #6261, #6805, #7056.
+- It runs, with 1 to 3 stars: 1 report.
+- No report of a problem.
 
 ## Status
 

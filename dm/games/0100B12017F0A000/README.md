@@ -1,6 +1,14 @@
 # LEGO Bricktales
 
-> **3decker-NX:** profile from upstream PR igawa6/peanuts-native#3567, not yet tested in 3decker-NX (sin probar). The runs below are the PR author's, on Peanuts Native.
+> **3decker-NX:** profile from upstream PR igawa6/peanuts-native#3567. **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are the PR author's, on Peanuts Native.
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 740), app 1.6.0. The longest run is of 2 minutes. #241.
+- No report of a problem.
+
 <!-- games table row: sdk=16.2.6 | engine=Unity 2021.3.30f1 -->
 
 ## Status

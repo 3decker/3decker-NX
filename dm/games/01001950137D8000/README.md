@@ -1,12 +1,20 @@
 # The Hong Kong Massacre (`01001950137D8000`)
 
-> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #2538](https://github.com/igawa6/peanuts-native/pull/2538) (bd97244b, by kaiyoti; GPL-3.0-or-later), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: what this page says below.
+> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #2538](https://github.com/igawa6/peanuts-native/pull/2538) (bd97244b, by kaiyoti; GPL-3.0-or-later). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: what this page says below.
 >
 > - Only the update 1.0.1 (`v65536`) is accepted.
 
 <!-- PEANUTS: a Peanuts Native profile and note (Banana Native has none for this title). -->
 
 Update v65536 over the base game, SDK 8.3.3. **Unity 2019.2.5f1** (IL2CPP) with FMOD, rendering with **NVN**. Modules `main`, `subsdk0` (NintendoSDK_movie) and `sdk`. Every serialized file is stripped of type trees, so the split reads the `Shader` objects with a layout written out for this Unity version (`SHADER_2019_2` in `unityfs.py`) and the `ComputeShader` objects with the 2019.4 one.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 740), app 2.1.1. The longest run is of 3 minutes. #6933.
+- No report of a problem.
 
 ## Status
 

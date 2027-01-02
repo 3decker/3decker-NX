@@ -1,7 +1,7 @@
 # Yo-kai Watch 4++ (`010086C00AF7C000`)
 <!-- games table row: sdk=7.3.2 | engine=LEVEL5's engine, CRIWARE -->
 
-> **3decker-NX:** profile from [peanuts-native #3853](https://github.com/igawa6/peanuts-native/pull/3853) (a799dc71, by dani1449; an open pull request, GPL-3.0-or-later), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on a test build of Peanuts Native with an AYN Thor.
+> **3decker-NX:** profile from [peanuts-native #3853](https://github.com/igawa6/peanuts-native/pull/3853) (a799dc71, by dani1449; an open pull request, GPL-3.0-or-later). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on a test build of Peanuts Native with an AYN Thor.
 >
 > - Only the update 2.2.0 (`v917504`) is accepted, the one that makes the game *Yo-kai Watch 4++*. Give Prepare the base game and that update; the base game alone is not enough.
 > - Its author prepared it with all 15 add-ons. The shader list is the update's: none of its rows is an add-on's.
@@ -10,6 +10,15 @@
 > - nxnative's profile also has a 60 fps mode. It is not here: this app has no rule for this engine's frame interval.
 
 Update 2.2.0 (`v917504`) over the base game, Nintendo SDK 7.3.2. LEVEL5's engine with NVN and CRIWARE. Modules `main` and `sdk`; the `sdk` build (`fcf93a41…`) is shared with Super Mario Odyssey and DRAGON QUEST XI S. The update carries the whole game; the base game and the 15 add-ons (`010086C00AF7D001`–`D00E` and the 4++ upgrade pack `D064`) are needed to build the package. The game offers Japanese, Simplified Chinese and Traditional Chinese.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 4 reports of 4 or 5 stars from 3 device models** (Adreno 740, Adreno 642L, Xclipse 540), app 1.8.2 to 2.1.0. The longest run is of 48 minutes. #1085, #2349, #3584, #6521.
+- It runs, with 1 to 3 stars: 1 report.
+- No report of a problem.
 
 ## Status
 

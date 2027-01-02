@@ -1,6 +1,6 @@
 # Nintendo Switch Sports (`0100D2F00D5C0000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100D2F00D5C0000) (db0c6fec, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: what this page says below.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100D2F00D5C0000) (db0c6fec, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: what this page says below.
 >
 > - Only the update 1.5.0 (`v589824`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
@@ -18,6 +18,15 @@ Status: playable offline on the Mac.
   - Stock pacing (before `fps_target 60`): ran past 72,000 frames with 4 save commits, readable text across menus and prompts, and a completed Chambara win with no crash and no `prepo:u` / `hid` / Metal-limit errors (60 fps / p50 16.66 ms, GPU 4.0–4.6 ms in the lobby and menus; 30 fps / 33.3 ms in 30 Hz scenes; ~3.8 GB resident / ~2.3 GB GPU allocated).
   - With `fps_target 60` and the async `AudioOutputUnitStop` fix: ran past 6,300 frames across Spocco Square, preview movies, and Chambara at locked 60.0 fps (`p50 16.67 ms`, `p95 16.72–16.81 ms`, GPU `4.08–6.57 ms`, game time `0.998–0.999` of real time, `1800 / 0 / 0` held vsyncs, 0 audio underruns, 7,473 non-silent audio frames in the first 12,000).
 - **Earlier playtest ([PR #2908](https://github.com/seedds/nxnative/pull/2908), engine `ccd834e`):** all seven sports (Tennis, Bowling, Chambara, Volleyball, Badminton, Soccer, Golf) were played to the end on the Mac with Joy-Con (L) and (R) over Bluetooth, alone and in two-player local play with guest Miis, with no crash.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 735), app 2.0.0. The longest run is of 5 minutes. #3599.
+- It runs, with 1 to 3 stars: 1 report.
+- No report of a problem.
 
 ## What it needs
 

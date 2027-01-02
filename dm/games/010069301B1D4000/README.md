@@ -1,6 +1,6 @@
 # Monster Hunter Stories
 
-> **3decker-NX:** profile from [NamelessSaint8's fork of shirai91/nx2android](https://github.com/shirai91/nx2android/tree/2d0276bd/nxnative/dm/games/010069301B1D4000) (2d0276bd, by NamelessSaint8; MIT), not yet tested in 3decker-NX (sin probar). The runs below are its author's: Lenovo Legion Y700 (Adreno 840): the Secret Path and Hakum Village.
+> **3decker-NX:** profile from [NamelessSaint8's fork of shirai91/nx2android](https://github.com/shirai91/nx2android/tree/2d0276bd/nxnative/dm/games/010069301B1D4000) (2d0276bd, by NamelessSaint8; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's: Lenovo Legion Y700 (Adreno 840): the Secret Path and Hakum Village.
 >
 > - Only the update 1.2.2 (`v262144`) is accepted.
 > - `DM_FRAME_RATE_MENU=game` left out: a frame rate choice in its menu.
@@ -12,6 +12,14 @@
 The Android profile targets update 1.2.2 (`v262144`) for title `010069301B1D4000`, with main build `df1181b06f19b049d1d7e2ec249882ff`. The game uses Capcom's MT Framework with Nintendo SDK 16.2.4 and NVN. The shader splitter reads the MT Framework shader package, and the Android build translates all 11,434 stages to Vulkan.
 
 The profile reports 74 MiB of used application memory at startup to account for the rewritten modules. With the default 64 MiB report, the SDK asks for a heap that exceeds the application pool and stops during startup.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Mali-G615 MC6), app 2.1.1. The longest run is of 14 minutes. #6982.
+- No report of a problem.
 
 ## Build for Android
 

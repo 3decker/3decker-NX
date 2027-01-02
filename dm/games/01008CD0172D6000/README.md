@@ -1,6 +1,6 @@
 # DREDGE (`01008CD0172D6000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/01008CD0172D6000) (b69bc8a6, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: the opening dock and the mayor's dialogue.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/01008CD0172D6000) (b69bc8a6, by seedds; MIT). **Most reports say it cannot be prepared (1 that it works, 2 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: the opening dock and the mayor's dialogue.
 >
 > - Only the update 1.5.3 (`v786432`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
@@ -8,6 +8,14 @@
 > - The alias region is 5.375 GiB here instead of 4.375 (`game.tsv` says why). It is address space, not memory.
 
 Update 1.5.3 (`v786432`, build 2879), Unity 2021.3.5f1 IL2CPP, FMOD, Nintendo SDK 14.3.0 and NVN. The `sdk` and NintendoSDK_movie (`subsdk0`) build IDs match [Chained Echoes](../0100C510166F0000/README.md). The four supplied add-ons are licences for content in the game. The host reports all four and the title screen shows Complete Edition.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 830), app 2.1.3. The longest run is of 12 minutes. #7510.
+- **Problems: 2 reports**: 2 that it could not be prepared. 2 device models sent only problems.
 
 ## Memory
 

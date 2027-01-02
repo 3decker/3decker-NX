@@ -1,6 +1,15 @@
 # Rune Factory: Guardians of Azuma (`01003AF0200B0000`)
 
-> **3decker-NX:** profile from [nx2android](https://github.com/shirai91/nx2android) (its `nxnative/` folder, 945d5fd; by rospec14, MIT), not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+> **3decker-NX:** profile from [nx2android](https://github.com/shirai91/nx2android) (its `nxnative/` folder, 945d5fd; by rospec14, MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 9 reports of 4 or 5 stars from 7 device models** (Adreno 740, Adreno 750, Adreno 840, Adreno 735, Adreno 825, Adreno 850), app 1.8.0 to 2.1.4. The longest run is of 111 minutes. The last 8: #927, #2560, #2720, #4804, #5859, #5879, #7236, #7791.
+- It runs, with 1 to 3 stars: 1 report.
+- **Problems: 4 reports**: 2 that it closed or got stuck, 2 that it could not be prepared. 3 device models sent only problems.
 
 ## Status
 

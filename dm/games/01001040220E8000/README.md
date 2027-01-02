@@ -1,6 +1,6 @@
 # Troublemaker (`01001040220E8000`)
 
-> **3decker-NX:** profile from [hidayat077/Polar](https://github.com/hidayat077/Polar/tree/experimental/fixes/dm/games/01001040220E8000) (39ffc19d, by hidayat077; MIT), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Polar: Android with Turnip: smooth at 30 fps.
+> **3decker-NX:** profile from [hidayat077/Polar](https://github.com/hidayat077/Polar/tree/experimental/fixes/dm/games/01001040220E8000) (39ffc19d, by hidayat077; MIT). **Most reports say it closes (6 that it works, 94 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Polar: Android with Turnip: smooth at 30 fps.
 >
 > - Only the update 1.0.2 (`v65536`) is accepted.
 
@@ -13,6 +13,15 @@ Status: surveyed from the game's `.nup` (read in place, no extraction) and split
 Android (2026-12-24): runs smoothly at 30 fps with the Turnip Vulkan driver (first device run, by the user).
 No Mac host run is recorded. The memory layout is carried over from Stray (same Unreal/SDK builds), not
 measured for this game.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 6 reports of 4 or 5 stars from 5 device models** (Adreno 725, Adreno 735, Adreno 830, Mali-G52 MC2, Mali-G615 MC2, Mali-G720 MC7), app 1.9.1 to 2.0.3. The longest run is of 39 minutes. #3692, #4107, #5159, #6668, #7418, #7893.
+- It runs, with 1 to 3 stars: 8 reports.
+- **Problems: 94 reports**: 65 that it closed or got stuck, 1 of wrong graphics, 19 that it is slow, 9 that it could not be prepared. 51 device models sent only problems.
 
 ## What it needs
 

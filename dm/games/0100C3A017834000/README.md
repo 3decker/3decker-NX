@@ -1,10 +1,18 @@
 # Prodeus (`0100C3A017834000`)
 
-> **3decker-NX:** profile from [davdxpx/peanuts-kits's open pull request #645](https://github.com/davdxpx/peanuts-kits/pull/645) (5c036cfb, by marcinsz89; GPL-3.0-only), not yet tested in 3decker-NX (sin probar). **Nobody says they ran the game with it, on any device:** its author has not run it on a device yet.
+> **3decker-NX:** profile from [davdxpx/peanuts-kits's open pull request #645](https://github.com/davdxpx/peanuts-kits/pull/645) (5c036cfb, by marcinsz89; GPL-3.0-only). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **No run by its author is known:** its author has not run it on a device yet.
 >
 > - Only the update 1.0.0.9 (`v196608`) is accepted.
 
 Build kit for **Prodeus** (Switch update `v196608`, NACP display version `1.0.0.9`, publisher Humble Bundle, Inc.).
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 740), app 2.1.3. The longest run is of 8 minutes. #7647.
+- No report of a problem.
 
 ## Build details
 

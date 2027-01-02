@@ -1,10 +1,18 @@
 # Bastion (`010038600B27E000`)
 
-> **3decker-NX:** not yet tested in 3decker-NX (sin probar): the runs described below are from a Mac or another app, not from an Android phone with this app.
+> **3decker-NX:** **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)): the runs described below are from a Mac or another app, not from an Android phone with this app.
 
 Base game 1.0.0 (v0), SDK 5.4.0, NVN API 53.313. Supergiant Games' C# engine on MonoGame 3.0 (`Microsoft.Xna.Framework`, `MonoGame.Framework, Version=3.0.0.0` in the XNB files) compiled into `main`, XACT sound banks (`Content/Audio/*.xgs` / `.xsb` / `.xwb`) through the audio renderer, on NVN. Modules `main` and `sdk` only.
 
 On the Mac: the WB Games and Supergiant logos, the title, the main menu, Story → Normal Mode, the opening in The Rippling Walls and the first walk across it (the ground assembling under the Kid), at 60 fps (frame p50 16.67 ms, GPU 1.5–3.6 ms) with music, no red line; about 1.34 GB resident and 1.64–1.66 GB of Metal allocations, steady from frame 5,700 to 8,700 of the walk. Not run on the iPhone yet.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 740), app 1.8.0. The longest run is of 2 minutes. #948.
+- No report of a problem.
 
 ## What it needs
 

@@ -1,6 +1,6 @@
 # Green Hell (`0100453012FEA000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100453012FEA000) (b69bc8a6, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: the start of Survival, A Walk in the Park, 30 fps.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100453012FEA000) (b69bc8a6, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: the start of Survival, A Walk in the Park, 30 fps.
 >
 > - Only the base game 1.0 (`v0`) is accepted, with no update.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
@@ -8,6 +8,15 @@
 > - The alias region is 5.375 GiB here instead of 4.375 (`game.tsv` says why). It is address space, not memory.
 
 The [profile](game.tsv) registers the Switch base game 1.0 (`v0`). It uses Unity 2019.4.4f1 IL2CPP, FMOD and NVN. Nintendo SDK 10.4.1 and the `subsdk0` movie module match the builds in [Advance Wars 1+2](../0100300012F2A000/README.md).
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 825), app 2.0.6. The longest run is of 4 minutes. #5586.
+- It runs, with 1 to 3 stars: 2 reports.
+- No report of a problem.
 
 ## Memory and rewriting
 

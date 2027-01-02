@@ -1,11 +1,20 @@
 # The Witcher 3: Wild Hunt (`0100E67012924000`)
 
-> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/0100E67012924000) (85391108, by mrsnicoleahall; GPL-3.0-only), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: AYN Thor (Snapdragon 8 Gen 2), Turnip 27.0.0-R2: 38 minutes, only the first room of Kaer Morhen, 60 fps.
+> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/0100E67012924000) (85391108, by mrsnicoleahall; GPL-3.0-only). **Players' reports are mixed (5 that it works, 5 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: AYN Thor (Snapdragon 8 Gen 2), Turnip 27.0.0-R2: 38 minutes, only the first room of Kaer Morhen, 60 fps.
 >
 > - Only the update 4.04b (`v262144`) is accepted.
 > - This is the US edition, apart from the European one; add its three DLC too. It has only been played with a Turnip driver.
 
 The US edition: update 4.04b (v262144) over the base game, SDK 15.3.0, on NVN. CD PROJEKT RED's REDengine 3 in Saber Interactive's Switch port; Havok, Wwise. Modules `main` and `sdk`. Unlike the EU Complete Edition ([`01003D100E9C6000`](../01003D100E9C6000/README.md)), whose RomFS holds both expansions, this edition has them as add-ons: Blood and Wine (`0100E67012925001`, `dlc/bob`), Hearts of Stone (`0100E67012925002`, `dlc/ep1`) and the free DLCs (`0100E67012925003`, `dlc/dlc*`). The memory, frame-rate and depth rows are the EU profile's (the same engine and `sdk` build; `main` is built per edition).
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 5 reports of 4 or 5 stars from 3 device models** (Adreno 840, Adreno 825, Xclipse 530), app 2.1.0 to 2.1.4. The longest run is of 66 minutes. #6476, #6540, #6937, #7884, #8069.
+- It runs, with 1 to 3 stars: 1 report.
+- **Problems: 5 reports**: 3 of wrong graphics, 1 that it is slow, 1 that it could not be prepared. 5 device models sent only problems.
 
 ## Status
 

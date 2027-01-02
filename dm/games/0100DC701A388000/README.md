@@ -1,10 +1,18 @@
 # THE KING OF FIGHTERS XIII GLOBAL MATCH (Nintendo Switch)
 
-> **3decker-NX:** profile from [BBlueSkyy's fork of igawa6/peanuts-native](https://github.com/igawa6/peanuts-native/tree/17d7e559/dm/games/0100DC701A388000) (17d7e559, by BBlueSkyy; GPL-3.0-or-later), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: what this page says below.
+> **3decker-NX:** profile from [BBlueSkyy's fork of igawa6/peanuts-native](https://github.com/igawa6/peanuts-native/tree/17d7e559/dm/games/0100DC701A388000) (17d7e559, by BBlueSkyy; GPL-3.0-or-later). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: what this page says below.
 >
 > - Only the base game 1.0.3 (`v0`) is accepted, with no update.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 > - `shader_scan full` left out: with the author's tables, a part of the game's shaders: Prepare takes the dump's own.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 750), app 2.1.4. The longest run is of 8 minutes. #8117.
+- No report of a problem.
 
 ## Status: 84 shaders validated; owner reports functional gameplay on Moto G100
 

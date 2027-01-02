@@ -3,11 +3,20 @@
 > **3DECKER-NX, 2026-12-28:** the game changes its sound from 44.1 to 48 kHz itself and asks each buffer for its size; this app answered with the length of the block before, a little shorter, so one block in every four played the sound of four blocks earlier (found and measured by nxnative). The option `DM_AUDIO_BUF_CAP` (on by default for this game only) answers the buffer's own size. Not run here yet.
 
 
-> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+> **3decker-NX:** imported with the Polar profiles. **Players' reports are mixed (3 that it works, 4 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
 
 Base game 1.0.0 (v0), SDK 8.2.0, NVN, 4A Engine (`uEngine :: Secondary` and `uEngine :: PhysX simulator` are its profiling markers in the log). Modules `main` (build `85c362cc9790f0edf23749b041953c51`) and `sdk` (`3ae34e689d7a35f13cbf42bfd672af8b`); there is no `subsdk*` module. The RomFS holds 66 files in 6.25 GB, most of it in 27 `.vfs0` archives of 4A's own format, and the whole shader library is one loose file at its root, `/shaders.nx` (16.5 MB, 854 shaders: 463 pixel, 391 vertex). The profile is the NSP script's provisional one, copied unchanged: no key was added or edited, and no rewriter patch or tool change belongs to this title. Two host fixes were found on it and are on `main` ([Found on this game](#found-on-this-game)).
 
 **Plays on the Mac**: the 4A logo, the intro movie, the title, the main menu, the play-style and difficulty screens, the PROLOGUE card, the opening level and first-person gameplay with driven stick input. The stock run held 29.6–30.0 fps in all 17 of its windows (13 exactly 30.0; frame time p50 33.33 / p95 33.35 ms, GPU p50 5.08–6.17 ms), with 0 `[RED]` lines, 0 shaders missing from the map and a graceful exit. A double-clickable 6.4 GB Mac app was packed and verifies (`codesign -v --strict` exit 0). No IPA was built, so iOS is untested. That run's host predates the two fixes below, and the profile was not run again on `main` since they landed ([Open](#open)).
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 3 reports of 4 or 5 stars from 3 device models** (Adreno 740, Mali-G610 MC6, Xclipse 550), app 1.7.4 to 2.1.3. The longest run is of 8 minutes. #680, #5528, #7665.
+- It runs, with 1 to 3 stars: 1 report.
+- **Problems: 4 reports**: 2 that it closed or got stuck, 2 that it is slow. 2 device models sent only problems.
 
 ## Found on this game
 

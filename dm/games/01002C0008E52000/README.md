@@ -1,9 +1,17 @@
 # Tales of Vesperia: Definitive Edition
 
-> **3decker-NX:** profile from upstream PR igawa6/peanuts-native#3136, not yet tested in 3decker-NX (sin probar). The runs below are the PR author's, on Peanuts Native.
+> **3decker-NX:** profile from upstream PR igawa6/peanuts-native#3136. **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are the PR author's, on Peanuts Native.
 <!-- games table row: build=1.0.2 (v131072) | sdk=5.4.0 | engine=not identified -->
 
 Switch update 1.0.2 (v131072), SDK 5.4.0, NVN graphics. Modules: `main` and `sdk`. The engine is not identified.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 2 reports of 4 or 5 stars from 2 device models** (Adreno 740, Mali-G615 MC6), app 2.0.8 to 2.1.0. The longest run is of 33 minutes. #6400, #6408.
+- No report of a problem.
 
 ## Status
 

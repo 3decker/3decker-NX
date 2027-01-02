@@ -99,6 +99,7 @@ OWNED_BEFORE = {
     '0100F0C011A68000',   # 3DECKER-NX: Tales from the Borderlands, from upstream PR #3509 (9474c864b), fps_limit_present without fps_limit; not run here
     '0100855015500000',   # 3DECKER-NX: Sam & Max: Beyond Time and Space (peanuts-kits #665), its author's own fps rows (fps_limit_max 60); nobody says they ran it
     '0100ED9018F3E000',   # 3DECKER-NX: Eiyuden Chronicle: Hundred Heroes, its author's own fps rows; not run here
+    '010039B015CB6000',   # 3DECKER-NX: Eiyuden Chronicle: Rising (peanuts-kits #685): 30 and 60 fps, 12 minutes at 60 with normal speed on its author's run; not run here
 }
 
 

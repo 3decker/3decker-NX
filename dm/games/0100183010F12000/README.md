@@ -1,6 +1,6 @@
 <!-- PEANUTS: Android bring-up of JUMP FORCE - Deluxe Edition -->
 
-> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #890](https://github.com/igawa6/peanuts-native/pull/890) (e3e6310a, by 0ore; GPL-3.0-or-later), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: Lenovo TB323FU (Adreno 840), Turnip Gen8 V39 and Qualcomm's driver: menus, Create Avatar and fights on the New York stage, 30 and 60 fps.
+> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #890](https://github.com/igawa6/peanuts-native/pull/890) (e3e6310a, by 0ore; GPL-3.0-or-later). **Most reports are of problems (24 that it works, 77 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: Lenovo TB323FU (Adreno 840), Turnip Gen8 V39 and Qualcomm's driver: menus, Create Avatar and fights on the New York stage, 30 and 60 fps.
 >
 > - Only the update 1.08 (`v458752`) is accepted.
 > - It has no online play. Only the New York stage has been played.
@@ -8,6 +8,15 @@
 # JUMP FORCE - Deluxe Edition (`0100183010F12000`)
 
 Base game v0 (10.5 GB) and update v458752 (1.08, 1.8 GB): 459 RomFS files, 10.5 GB, most of it in two Unreal paks (`J5/Content/Paks/pakchunk0-Switch.pak`, 151,223 files, and `pakchunk1-Switch.pak`, 70,666), 186 MP4 movies and 43 CRIWARE `.awb` sound banks. SDK 9.3.1. Unreal Engine 4 (4.22, from its pak version) on NVN. Modules `main` (build `1667568420912c733119f8ed92a52794`), `subsdk0` (NintendoSDK_movie, `5a7ada8dd7447c10aa244944f64d0aff`) and `sdk` (`ad3fdfbd62a5f4b082d385ffe420d440`): the same `sdk` and `subsdk0` builds as [DRAGON BALL Z: KAKAROT](../010051C0134F8000/README.md).
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 24 reports of 4 or 5 stars from 20 device models** (Adreno 750, Adreno 830, Adreno 740, Adreno 735, Adreno 825, Xclipse 940 and others), app 1.8.3 to 2.1.4. The longest run is of 43 minutes. The last 8: #6313, #6333, #6979, #7220, #7514, #7528, #7805, #8020.
+- It runs, with 1 to 3 stars: 11 reports.
+- **Problems: 77 reports**: 19 that it closed or got stuck, 16 of wrong graphics, 42 that it is slow. 28 device models sent only problems.
 
 ## Status
 

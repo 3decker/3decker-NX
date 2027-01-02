@@ -1,11 +1,19 @@
 # Cities: Skylines - Nintendo Switch Edition (`0100D8800B87C000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100D8800B87C000) (b69bc8a6, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: a new city with its first dialogs and the camera, 60 fps.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100D8800B87C000) (b69bc8a6, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: a new city with its first dialogs and the camera, 60 fps.
 >
 > - Only the update 1.0.3.37670 (`v196608`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 
 Switch update `1.0.3.37670` (`v196608`) over the base game (`v0`) uses Unity `2017.4.2f2` IL2CPP, FMOD, Nintendo SDK `4.5.0`, and NVN. The [profile](game.tsv) loads `main`, `subsdk0` (`NintendoSDK_movie`), and `sdk` with no game-specific code patches.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 4 reports of 4 or 5 stars from 3 device models** (Adreno 810, Adreno 735, Adreno 750), app 2.0.8 to 2.1.4. The longest run is of 22 minutes. #5709, #6203, #6485, #7693.
+- **Problems: 1 report**: 1 that it closed or got stuck. 1 device model sent only problems.
 
 ## What it needs
 

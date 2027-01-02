@@ -1,10 +1,10 @@
 # METAL GEAR SOLID 4: Guns of the Patriots
 
-> **3decker-NX, 2027-01-01:** also takes 1.4.4 (`v393216`), the Japanese collection, its build from [seedds/nxnative](https://github.com/seedds/nxnative/tree/e6854355) (MIT): its `main` is the one of v0, and nobody has run it in this app. The flashback its story starts is another program of the collection, [`0100D0B01C4F4003`](../0100D0B01C4F4003/README.md), here for 1.4.4. Its author started it with the Japanese data installed and `-region jp -lan jp`; the `game_args` row here says `ww` and `en`. A game prepared from another version stays as it is.
+> **3decker-NX, 2027-01-01:** also takes 1.4.4 (`v393216`), the Japanese collection, its build from [seedds/nxnative](https://github.com/seedds/nxnative/tree/e6854355) (MIT): its `main` is the one of v0, and we have not run it. The flashback its story starts is another program of the collection, [`0100D0B01C4F4003`](../0100D0B01C4F4003/README.md), here for 1.4.4. Its author started it with the Japanese data installed and `-region jp -lan jp`; the `game_args` row here says `ww` and `en`. A game prepared from another version stays as it is.
 
-> **3decker-NX, 2026-12-27:** also takes 1.4.1 (`v262144`), its build from [nx2android](https://github.com/shirai91/nx2android) (f78e3958, MIT), not run in this app. On the phone its shader tables are made from the player's own game when they are not this folder's ([`shader_versions`](../README.md)). A game prepared from v0 stays as it is.
+> **3decker-NX, 2026-12-27:** also takes 1.4.1 (`v262144`), its build from [nx2android](https://github.com/shirai91/nx2android) (f78e3958, MIT), not run by us. On the phone its shader tables are made from the player's own game when they are not this folder's ([`shader_versions`](../README.md)). A game prepared from v0 stays as it is.
 
-> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #1619](https://github.com/igawa6/peanuts-native/pull/1619) (50557080, by stiben7; GPL-3.0-or-later), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: AYN Odin 2 Portal, Turnip T30: 60 fps.
+> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #1619](https://github.com/igawa6/peanuts-native/pull/1619) (50557080, by stiben7; GPL-3.0-or-later). **Players' reports are mixed (2 that it works, 2 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: AYN Odin 2 Portal, Turnip T30: 60 fps.
 >
 > - Only the base game v0 is accepted, with no update.
 > - This is the game itself, program 2 of the Master Collection Vol. 2, not its launcher.
@@ -12,6 +12,15 @@
 <!-- PEANUTS: a Peanuts Native profile and note (Banana Native has none for this title). -->
 
 From **METAL GEAR SOLID: MASTER COLLECTION Vol. 2**, SDK 18. Konami's own engine on **NVN**, with Unity only in the collection's launcher. Base `v0`. Modules `main` and `sdk`.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 2 reports of 4 or 5 stars from 2 device models** (Adreno 830), app 2.0.5 to 2.0.6. The longest run is of 34 minutes. #5410, #5451.
+- It runs, with 1 to 3 stars: 1 report.
+- **Problems: 2 reports**: 2 that it could not be prepared. 1 device model sent only problems.
 
 ## Status
 

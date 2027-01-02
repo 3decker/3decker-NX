@@ -1,6 +1,14 @@
 # NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS (Japanese release) (`0100FA10190A0000`)
 
-> **3decker-NX:** a copy of the [US release's profile](../0100D2D0190A4000/README.md) for another edition players asked for, not yet tested in 3decker-NX (sin probar). Never been run on Android.
+> **3decker-NX:** a copy of the [US release's profile](../0100D2D0190A4000/README.md) for another edition players asked for. **Most reports are of problems (3 that it works, 9 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)).
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 3 reports of 4 or 5 stars from 3 device models** (Adreno 720, Adreno 735, Adreno 740), app 2.0.3 to 2.1.4. The longest run is of 5 minutes. #3900, #7217, #8029.
+- **Problems: 9 reports**: 1 that it closed or got stuck, 3 of wrong graphics, 3 that it is slow, 2 that it could not be prepared. 5 device models sent only problems.
 
 ## Why the copy
 

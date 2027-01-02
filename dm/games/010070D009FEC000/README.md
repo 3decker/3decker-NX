@@ -1,10 +1,18 @@
 # LEGO DC Super-Villains (`010070D009FEC000`)
 
-> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #1632](https://github.com/igawa6/peanuts-native/pull/1632) (0bc16adc, by stiben7; GPL-3.0-or-later), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: AYN Odin 2 Portal, Turnip T30.
+> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #1632](https://github.com/igawa6/peanuts-native/pull/1632) (0bc16adc, by stiben7; GPL-3.0-or-later). **Players' reports are mixed (5 that it works, 7 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: AYN Odin 2 Portal, Turnip T30.
 >
 > - Only the base game v0 is accepted, with no update.
 
 The base game, build IDs below, SDK 4.4.0. TT Games' own engine (Nu2: DAT archives, NuUbershader), the engine of [LEGO CITY UNDERCOVER](../010085500130A000/README.md#for-the-next-tt-games-title) and [LEGO MARVEL Super Heroes](../01006F600FFC8000/README.md), on NVN. Modules `main`, `subsdk0` (GLSLC, NVN's run-time GLSL compiler), `subsdk1` (NintendoSDK_movie) and `sdk`.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 5 reports of 4 or 5 stars from 5 device models** (Adreno 710, Adreno 732, Adreno 810, Adreno 825, Adreno 829), app 1.9.2 to 2.0.4. The longest run is of 38 minutes. #3001, #3042, #3308, #3384, #4584.
+- **Problems: 7 reports**: 5 that it closed or got stuck, 1 of wrong graphics, 1 that it could not be prepared. 5 device models sent only problems.
 
 ## Status
 

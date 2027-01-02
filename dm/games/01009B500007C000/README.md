@@ -1,6 +1,6 @@
 # ARMS (`01009B500007C000`)
 
-> **3decker-NX:** profile from [davdxpx/peanuts-kits's open pull request #369](https://github.com/davdxpx/peanuts-kits/pull/369) (d286180c, by marcinsz89; GPL-3.0-only), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: what this page says below.
+> **3decker-NX:** profile from [davdxpx/peanuts-kits's open pull request #369](https://github.com/davdxpx/peanuts-kits/pull/369) (d286180c, by marcinsz89; GPL-3.0-only). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: what this page says below.
 >
 > - Only the update 5.5.1 (`v1245184`) is accepted.
 
@@ -8,6 +8,14 @@ Update 5.5.1 (`v1245184`) over the base game, SDK 4.4.3. Nintendo EPD's `sead` /
 
 - **Shaders:** 8,876 shaders (3,336 vertex, 5,536 pixel, 4 compute), 5,282 variation pairs, 3,220 PSO pairs across 32 of 3,449 RomFS files (`shader_files.tsv`). Full and targeted splits match byte-for-byte; all 10,106 SPIR-V modules pass `spirv-val --target-env vulkan1.3`.
 - **Profile choices:** `depth_mode gl` is set because the game uses `near = -w` (GL clip depth), avoiding a launch-1 shader-parts depth mismatch. Default `pso_async=on` is kept; cold-cache async compiles cause brief (<1 s) pop-in on first-ever fighter select and first pause menu that self-heals once compiled.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 5 reports of 4 or 5 stars from 2 device models** (Adreno 810, Adreno 730), app 2.0.5 to 2.0.8. The longest run is of 6 minutes. #4958, #4970, #5151, #5612, #5831.
+- No report of a problem.
 
 ## Tested on
 

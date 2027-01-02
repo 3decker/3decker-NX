@@ -1,11 +1,19 @@
 # Sifu (`01007B5017A12000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/01007B5017A12000) (ec4b28dc, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: the opening courtyard, 60 fps; no combat.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/01007B5017A12000) (ec4b28dc, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: the opening courtyard, 60 fps; no combat.
 >
 > - Only the update 0.1 (`v393216`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 
 The Switch update is `v393216`. Its NACP reports display version `0.1`. It uses Unreal Engine 4.26.2, Nintendo SDK 13.3.2, NVN and Wwise. The tested extraction includes the Deluxe Cosmetic Pack (add-on index 1).
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 6 reports of 4 or 5 stars from 3 device models** (Adreno 840, Adreno 740, Adreno 750), app 1.8.3 to 2.1.2. The longest run is of 131 minutes. #1464, #1513, #2150, #6700, #7209, #7347.
+- **Problems: 1 report**: 1 of wrong graphics. 1 device model sent only problems.
 
 ## Memory and shaders
 

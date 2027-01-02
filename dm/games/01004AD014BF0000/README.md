@@ -1,12 +1,21 @@
 # Sonic Frontiers (`01004AD014BF0000`)
 
-> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/01004AD014BF0000) (b46dfa1d, by aaron4567891-prog; GPL-3.0-only), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: AYN Thor (Snapdragon 8 Gen 2), Turnip 27.0.0-R2: 30 minutes in the open zone at 30 fps.
+> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/01004AD014BF0000) (b46dfa1d, by aaron4567891-prog; GPL-3.0-only). **Players' reports are mixed (2 that it works, 3 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: AYN Thor (Snapdragon 8 Gen 2), Turnip 27.0.0-R2: 30 minutes in the open zone at 30 fps.
 >
 > - Only the update 1.4.1 (`v458752`) is accepted.
 > - The app fix the author asks for below is here: the profile key `unorm_tie_rtne on` (`vka_unorm_tie.h`), ported from #1679. It has not been run in this app.
 > - Use a Turnip driver, 27.0.0-R2 if you can: with T30 the open zone stopped, and with the system one the ground was missing.
 
 Switch update 1.4.1 (`v458752`) over the base game (`v0`), SDK 13.3.2. SEGA / Sonic Team's game on Hedgehog Engine 2 with CRIWARE (`.acb` / `.awb` sound, `.usm` movies). The registered modules are `main` and `sdk`. The base game alone is not registered.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 2 reports of 4 or 5 stars from 2 device models** (Adreno 740, Adreno 840), app 2.0.4 to 2.1.2. The longest run is of 14 minutes. #5483, #7153.
+- It runs, with 1 to 3 stars: 2 reports.
+- **Problems: 3 reports**: 1 of wrong graphics, 2 that it could not be prepared. 2 device models sent only problems.
 
 ## Status
 

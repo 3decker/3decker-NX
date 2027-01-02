@@ -1,12 +1,20 @@
 # Terraria (`0100E46006708000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100E46006708000) (43099813, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: a new medium world, 60 fps.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100E46006708000) (43099813, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: a new medium world, 60 fps.
 >
 > - Only the update 4.6.0 (`v1638400`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 > - The alias region is 5.375 GiB here instead of 4.375 (`game.tsv` says why). It is address space, not memory.
 
 The [profile](game.tsv) covers Switch update 4.6.0 (`v1638400`) over the base game. Unity 2021.3.44f1 uses IL2CPP, FMOD and NVN with Nintendo SDK 18.3.5. The movie decoder is in `subsdk0`. The rewriter also collects `Plugins/GNS_Wrapper.nro` through the game's NRR.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 2 reports of 4 or 5 stars from 2 device models** (Adreno 710, Mali-G57 MC2), app 1.8.4 to 2.0.8. The longest run is of 11 minutes. #2111, #5800.
+- No report of a problem.
 
 ## World creation
 

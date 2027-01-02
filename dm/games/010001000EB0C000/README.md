@@ -1,9 +1,17 @@
 # Circuit Superstars (`010001000EB0C000`)
 
-> **3decker-NX:** profile from upstream PR igawa6/peanuts-native#3424, not yet tested in 3decker-NX (sin probar). The runs below are the PR author's, on Peanuts Native.
+> **3decker-NX:** profile from upstream PR igawa6/peanuts-native#3424. **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are the PR author's, on Peanuts Native.
 <!-- games table row: sdk=14.3.1 | engine=Unity 2020.3.40f1 IL2CPP, FMOD -->
 
 Update 1.6.0 (v65536), the newest; the `.nup` carries the whole game in the update. SDK 14.3.1, Unity 2020.3.40f1 (IL2CPP) on NVN, FMOD for sound. Modules `main`, `subsdk0` (the movie module) and `sdk`; the `sdk` and `subsdk0` builds are [SPY×ANYA: Operation Memories](../010089B01AB44000/README.md)'. The two add-ons, Top Gear Time Attack (`010001000EB0D001`) and Top Gear: The Stig Challenge (`010001000EB0D002`), hold only a `key.dlc` each.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 618), app 2.1.5. The longest run is of 3 minutes. #8104.
+- No report of a problem.
 
 ## Status
 

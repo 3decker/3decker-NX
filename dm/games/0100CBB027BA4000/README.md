@@ -1,11 +1,19 @@
 # Avatar Legends: The Fighting Game (`0100CBB027BA4000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100CBB027BA4000) (7d6b20c2, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: a whole offline round, 60 fps.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100CBB027BA4000) (7d6b20c2, by seedds; MIT). **Most reports say it closes (1 that it works, 8 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: a whole offline round, 60 fps.
 >
 > - Only the update 1.0.5 (`v327680`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 
 The [profile](game.tsv) registers the Switch update 1.0.5 (`v327680`, game build 6682) over the base NSP. The Abare Engine renders through bgfx's NVN backend and uses FMOD for audio. Nintendo SDK 21.4.1 provides the services and `subsdk1` provides the movie library.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 610), app 2.1.4. The longest run is of 2 minutes. #7735.
+- **Problems: 8 reports**: 7 that it closed or got stuck, 1 of wrong graphics. 3 device models sent only problems.
 
 ## Offline startup
 

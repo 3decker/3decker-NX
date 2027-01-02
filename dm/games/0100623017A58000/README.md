@@ -2,6 +2,14 @@
 
 Base game 1.0.1 (the NACP display version; NCM version 65536), SDK 13.3.0, NVN, Remedy's engine (RFX shader archives and `.rmdp` data packages) with Havok and FMOD. The dump is one base package, no updates and no add-ons: three code modules (`main`, `rtld`, `sdk`) and a RomFS of 405 files, 15.52 GB — `.rmdp` packages with the game data and videos, 75 compiled `.shaderbin` files, Wwise-style sound banks and XML configuration. The profile and the shader tables were made from the user's own `.nup`, read in place. The first Android run (2026-11-30, Turnip v27 on a realme RMX3371) reached the frame loop at about 30 fps; some surfaces, notably the ground and terrain, were missing ([below](#found-on-this-game)). No Mac or iPhone run has been made.
 
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 8 reports of 4 or 5 stars from 6 device models** (Adreno 660, Adreno 750, Adreno 650, Adreno 740, Adreno 810), app 1.8.4 to 2.0.8. The longest run is of 58 minutes. #2392, #2978, #3502, #5615, #5825, #5944, #5945, #6331.
+- No report of a problem.
+
 ## What it needs
 
 | Setting | Where | Why |
@@ -33,4 +41,4 @@ Nothing was extracted from the `.nup`: `dm/tools/nup.py` listed its packages, `n
 
 ## Status
 
-Profile, shader tables and docs are in place; the RFX reader's unit tests and the Python doc tests pass. An APK of Polar (the fork this profile comes from; commit `81a3afa` is Polar's, not in this repository) ran on a phone with Turnip v27 (log `0100623017A58000-20261130-172837.log`): 8,340 frames, 19.8 / 30 / 32.7 fps (min / median / max), no crash, the log was stopped by the user. The missing terrain was traced to an unmapped BGR 16-bit texture format and a general fix is in `vka_tex.c`, pending a phone retest. 3decker-NX ships it on the release list untested here, so players can test and report it (see `CONTRIBUTING.md`, "Device evidence"); there is no `readiness.tsv` yet and no device run in 3decker-NX. Bring-up on the Mac, a run on the system driver, and a retest on Turnip after the format fix are still open, as in [03-bringup](../../../peanuts-docs/agents/03-bringup.md) and [06-dev-loop](../../../peanuts-docs/agents/06-dev-loop.md#checking-a-change-for-android).
+Profile, shader tables and docs are in place; the RFX reader's unit tests and the Python doc tests pass. An APK of Polar (the fork this profile comes from; commit `81a3afa` is Polar's, not in this repository) ran on a phone with Turnip v27 (log `0100623017A58000-20261130-172837.log`): 8,340 frames, 19.8 / 30 / 32.7 fps (min / median / max), no crash, the log was stopped by the user. The missing terrain was traced to an unmapped BGR 16-bit texture format and a general fix is in `vka_tex.c`, pending a phone retest. 3decker-NX ships it. **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)) (see `CONTRIBUTING.md`, "Device evidence"); there is no `readiness.tsv` yet and no device run in 3decker-NX. Bring-up on the Mac, a run on the system driver, and a retest on Turnip after the format fix are still open, as in [03-bringup](../../../peanuts-docs/agents/03-bringup.md) and [06-dev-loop](../../../peanuts-docs/agents/06-dev-loop.md#checking-a-change-for-android).

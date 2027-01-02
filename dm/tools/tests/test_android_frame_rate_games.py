@@ -1492,6 +1492,10 @@ EXPECTED = {
     '0100FFA0093E8000': ('FIFA 19', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '010052A00B5D2000': ('LEGO Harry Potter Collection', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100BDB01A0E6000': ('EA SPORTS FC 24', 'target', '-', 'own,60,45,40,30,20,15', 'own,60,45,40,30,20,15', 'own,60,45,40,30,20,15', 'profile 30', '-'),
+    '010034500641A000': ('Attack on Titan 2', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '010039B015CB6000': ('Eiyuden Chronicle: Rising', 'limit', '-', 'own,60,30', 'own,60,30', 'own,60,30', '-', '-'),
+    '01004F8006A78000': ('Super Meat Boy', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01007390285AE000': ('BUNNY GARDEN 2', 'target', '-', 'own', 'own', 'own', '60', '-'),
 }
 
 if __name__ == '__main__':

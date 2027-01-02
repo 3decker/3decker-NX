@@ -6,6 +6,16 @@
 > - `patches.py`, `patches.tsv`, `fps_limit_present`, `fps_modes` and `variant` left out: the author's 60 fps mode sometimes never leaves the loading screen before an entrance, so the game keeps its 30 fps. The two shared changes named below are already in this app.
 > - It runs at 30 fps, as on the console.
 
+## What players report (3decker-NX)
+
+Counted on 2027-01-01, all with update 1.04. **None of these runs is ours, and nobody has sent a report that it works.**
+
+- **#7775 (2.1.4, Adreno 735, Turnip T31v2), sent as a crash: it is stuck, not closed.** The player left a loading screen ("stopped by the user"). For the last 1,000 frames and more the game draws 3 things a frame at a steady 30 fps, reads nothing and plays no sound;
+  its last missing file was asked for 128 s before. The author met a load that never ends too ([Open](#open)), but only with the 60 fps variant, which is not here. Cause not known: a thread list of a stuck run would show whether the movie thread waits, as in the author's.
+- **#8130 (2.1.5, Adreno 825, Turnip R4), slow: not for lack of power.** At the end of the log it holds 30 fps, the game's own rate, with the GPU busy 5 ms a frame; over the whole run the average is 26.8 (lowest 6, 4.9 s lost in stutters). From frame 4,000 to 5,300 it draws the same 52 things with no sound, so it may be stuck as well. Asked.
+- **#8065 (the log is of 2.1.4, Adreno 619, Mesa), closed after 36 minutes: cause not known, the log is cut.** #8160, sent as slow, is the same run: the same phone model, settings, minutes and stutters. Count them once. It played matches, 17 to 22 fps at 0.75 of the resolution. The GPU is the limit, busy 40 to 45 ms a frame. Memory was steady (1,750 MiB).
+  The replay also waits 19 to 28 ms a frame for one of its 8 command buffer slots: the game hands over 44 to 48 submissions a frame. `DM_VK_SUB_MERGE` (the game's option, off) joins them, so it is the first thing to try; `DM_VK_SUBMIT_SLOTS=24` is the other. Neither has run in this game.
+
 <!-- PEANUTS: a Peanuts Native profile and note (Banana Native has none for this title). -->
 
 Update v327680 (display version 1.04, from the update's own `Patch.nmeta`: `ReleaseVersion` 5, `DisplayVersion` 1.04; the dump had no control data), on the base game v0. SDK 3.4.0. Yuke's own engine with Havok and Wwise, NVN graphics. Modules `main`, `subsdk0` (NintendoSDK_movie) and `sdk`. Eight add-on content titles (`010009800203F001` to `010009800203F008`, the DLC packs) are unlock data only: their RomFS images are a few hundred bytes each, and they go in the `.nup` with the base and the update. No companion is known.

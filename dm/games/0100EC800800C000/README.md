@@ -1,12 +1,20 @@
 # NARUTO SHIPPUDEN: Ultimate Ninja STORM TRILOGY (`0100EC800800C000`)
 
-> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #3575](https://github.com/igawa6/peanuts-native/pull/3575) (e1b0e0cc, by ddagent; GPL-3.0-or-later), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: an Android device with Turnip 27.0.0-R2 and with Qualcomm's driver: 30 minutes each of Storm 3, 30 fps, and short fights of Storm 1.
+> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #3575](https://github.com/igawa6/peanuts-native/pull/3575) (e1b0e0cc, by ddagent; GPL-3.0-or-later). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: an Android device with Turnip 27.0.0-R2 and with Qualcomm's driver: 30 minutes each of Storm 3, 30 fps, and short fights of Storm 1.
 >
 > - Only the base game 1.0.0 (`v0`) is accepted, with no update.
 > - Added here (`option DM_VK_MIP_PREFIX`): a texture that begins at the first level of a longer one was drawn blank in this game.
 > - Added here (`recommend any`): the option above, on by default for this game.
 
 Base game 1.0.0 (`v0`), SDK 4.4.0. CyberConnect2's NUCC engine on NVN with CRIWARE / Sofdec2 video. Single program containing the trilogy launcher plus Ultimate Ninja STORM 1, Ultimate Ninja STORM 2, and Ultimate Ninja STORM 3 Full Burst. Modules `main` and `sdk`.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 2 reports of 4 or 5 stars from 2 device models** (Adreno 740), app 2.1.0. The longest run is of 80 minutes. #7026, #7218.
+- No report of a problem.
 
 ## Status
 

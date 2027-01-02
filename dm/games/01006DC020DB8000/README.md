@@ -1,6 +1,6 @@
 # Patapon 1+2 Replay (`01006DC020DB8000`)
 
-> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #1999](https://github.com/igawa6/peanuts-native/pull/1999) (9dc7f675, by stiben7; GPL-3.0-or-later), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: AYN Odin 2 Portal, Turnip T30: 60 fps.
+> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #1999](https://github.com/igawa6/peanuts-native/pull/1999) (9dc7f675, by stiben7; GPL-3.0-or-later). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: AYN Odin 2 Portal, Turnip T30: 60 fps.
 >
 > - The profile lists only the base game v0. A player says it runs well with update 1.0.4; we have not checked that version.
 > - Players' reports from 3decker-NX 1.9.2 to 2.0.3 (Adreno 730 and 740): about 60 fps. We have not run it ourselves.
@@ -8,6 +8,14 @@
 <!-- PEANUTS: a Peanuts Native profile and note (Banana Native has none for this title). -->
 
 The base game, SDK 18.3.2. Unity 2022.3.52f1 IL2CPP on NVN. The display version is not known (a dump has no control data; `?` in the `build` row).
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 3 reports of 4 or 5 stars from 2 device models** (Adreno 730, Adreno 740), app 1.9.2 to 2.0.3. The longest run is of 11 minutes. #2956, #3660, #4042.
+- No report of a problem.
 
 ## Status
 

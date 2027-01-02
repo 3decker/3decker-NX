@@ -1,10 +1,18 @@
 <!-- PEANUTS: new profile (not in Banana Native), added 2026-12-17 -->
 
-> **3decker-NX:** profile from upstream PR igawa6/peanuts-native#3338, not yet tested in 3decker-NX (sin probar). The runs below are the PR author's, on Peanuts Native.
+> **3decker-NX:** profile from upstream PR igawa6/peanuts-native#3338. **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are the PR author's, on Peanuts Native.
 # Alien: Isolation (`010075D00E8BA000`)
 <!-- games table row: sdk=8.2.0 | engine=Feral Interactive's Cathode engine (NVN) -->
 
 Feral Interactive's Switch port of Alien: Isolation on the Cathode engine, SDK 8.2.0, **NVN**. Package version v327680 (display version 1.1.5). Modules `main`, `subsdk0` (NintendoSDK_movie), `subsdk1` (GLSLC) and `sdk`.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 2 reports of 4 or 5 stars from 2 device models** (Adreno 740), app 2.0.2 to 2.0.3. The longest run is of 8 minutes. #3809, #4000.
+- **Problems: 1 report**: 1 of wrong graphics. 1 device model sent only problems.
 
 ## Status
 

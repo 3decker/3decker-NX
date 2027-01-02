@@ -1,11 +1,19 @@
 # Fire Emblem Warriors: Three Hopes (`010071F0143EA000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010071F0143EA000) (3d40a84b; MIT), never run on Android and not yet tested in 3decker-NX (sin probar). The runs below are its author's, on a Mac.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010071F0143EA000) (3d40a84b; MIT), never run on Android by its author. **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on a Mac.
 >
 > - It ships no shader tables. Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding the shaders takes longer than in most games.
 > - `pso_manifest.tsv` is nxnative's list of the pipelines its players recorded, one row for each program: the preparing step before the first start compiles those.
 
 The [game profile](game.tsv) registers Switch update 1.0.2 (`v131072`) over the base game, with DLC index 1 (Digital Purchase Bonus). Koei Tecmo's KTGL engine on NVN, Nintendo SDK 12.3.7. The host loads `main`, `subsdk0` (`NintendoSDK_movie`) and `sdk`, with no game-specific code patches or host changes.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 750), app 1.8.3. The longest run is of 14 minutes. #1182.
+- No report of a problem.
 
 ## What it needs
 

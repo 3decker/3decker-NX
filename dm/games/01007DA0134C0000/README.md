@@ -1,12 +1,20 @@
 # Rogue Legacy 2 (`01007DA0134C0000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/01007DA0134C0000) (8468c5e8, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: the opening shore and its tutorial, 60 fps.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/01007DA0134C0000) (8468c5e8, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: the opening shore and its tutorial, 60 fps.
 >
 > - Only the update 1.2.2 (`v196608`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 > - The alias region is 5.375 GiB here instead of 4.375 (`game.tsv` says why). It is address space, not memory.
 
 Switch update 1.2.2 (`v196608`), Unity 2020.3.47f1 IL2CPP with FMOD, Nintendo SDK 16.2.0, and NVN. The [profile](game.tsv) loads `main`, `subsdk0` (NintendoSDK_movie), and `sdk`. The SDK and movie modules match [Two Point Campus](https://github.com/seedds/nxnative/blob/main/dm/games/0100D4A012FF2000/README.md).
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 3 reports of 4 or 5 stars from 2 device models** (Adreno 740, Xclipse 940), app 1.8.3 to 2.1.1. The longest run is of 64 minutes. #1786, #4391, #6904.
+- **Problems: 1 report**: 1 that it is slow. All from device models where it also works.
 
 ## What it needs
 

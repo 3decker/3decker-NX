@@ -1,10 +1,18 @@
 # Streets of Rage 4 (`0100EC9010258000`)
 
-> **3decker-NX:** not yet tested in 3decker-NX (sin probar) by us. One player's two reports (Adreno 650, 8 GB, Android 13) are under [On Android](#on-android); the other runs described below are from a Mac or another app.
+> **3decker-NX:** **Players' reports are mixed (6 that it works, 5 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)) by us. One player's two reports (Adreno 650, 8 GB, Android 13) are under [On Android](#on-android); the other runs described below are from a Mac or another app.
 
 Update 1.0.9 (v458752), SDK 9.3.1, on NVN (127 shaders, MonoGame effects). Modules `main`, `subsdk0` (NintendoSDK_movie) and `sdk`. MonoGame for the Switch: MonoGame's and the game's C# compiled to C++ by Sickhead's BRUTE (its sources under `F:/SoR4/_Code/MonoGame/Switch/Brute/`), with a Boehm-style collector that stops threads at safepoints; Wwise sound through AudioOut; H.264 movies through the SDK's decoder into NVN textures. The profile is the NSP script's provisional one with only the shader group corrected ([What it needs](#what-it-needs)). It needed two host changes, both general: the SVC gate no longer writes below the guest's stack pointer, and `nvnCommandBufferDrawTexture` is implemented ([Found on this game](#found-on-this-game)). Only this update is registered in the profile.
 
 On the Mac (2026-10-29, a short gameplay check): the publisher logos and the intro movie, the title and its menus, Story mode's save slot, difficulty and character select, the opening text crawl (X skips it), then stage 1 as Axel: walking, combos and enemies knocked down, all at 60 fps (frame time p50 16.62 / p95 16.89 ms over the stage) with no `[RED]` line. A second boot showed slot 1 at "Stage 1 – Normal", so the save and its reload work. The sound output (`audio #1`, the game's own AudioOut) ran without underruns but was not listened to. The unsigned IPA has not been built from this profile or tested on an iPhone.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 6 reports of 4 or 5 stars from 5 device models** (Adreno 710, Adreno 830, Adreno 640), app 1.8.2 to 2.1.0. The longest run is of 47 minutes. #1124, #1299, #1783, #3733, #4031, #6744.
+- **Problems: 5 reports**: 3 that it closed or got stuck, 2 of wrong graphics. 1 device model sent only problems.
 
 ## What it needs
 

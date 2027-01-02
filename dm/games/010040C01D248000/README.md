@@ -1,12 +1,20 @@
 <!-- PEANUTS: new profile, not on the release list -->
 
-> **3decker-NX:** profile from [aaron4567891-prog's fork of igawa6/peanuts-native](https://github.com/igawa6/peanuts-native/tree/7105de7e/dm/games/010040C01D248000) (7105de7e, by aaron4567891-prog; GPL-3.0-or-later), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: what this page says below.
+> **3decker-NX:** profile from [aaron4567891-prog's fork of igawa6/peanuts-native](https://github.com/igawa6/peanuts-native/tree/7105de7e/dm/games/010040C01D248000) (7105de7e, by aaron4567891-prog; GPL-3.0-or-later). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: what this page says below.
 >
 > - Only the update 1.0.1 (`v65536`) is accepted.
 
 # The Legend of Heroes: Trails through Daybreak (`010040C01D248000`)
 
 Nihon Falcom ED9 engine (same engine family as Trails through Daybreak II and Trails beyond the Horizon), rendering with NVN. Update 1.0.1 (`v65536`) over base 1.0.0 (`v0`), Nintendo SDK 15.3.2. `main` (`DT_NEEDED`) imports `nnSdk.nss` (`sdk`) and `multimedia.nss` (`subsdk1`, `NintendoSDK_movie-15_3_2-Release`); `subsdk0` is a duplicate `nnSdkJp` module not imported by `main` and is omitted from `modules`. The NPDM declares 16 MiB of system resources (`sys_resource 0x1000000`).
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 650), app 2.0.1. The longest run is of 21 minutes. #3583.
+- No report of a problem.
 
 ## Status
 

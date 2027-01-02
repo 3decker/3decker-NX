@@ -1,6 +1,6 @@
 # Suika Game (`0100800015926000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100800015926000) (93078e20; MIT), never run on Android and not yet tested in 3decker-NX (sin probar). The runs below are its author's, on a Mac.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100800015926000) (93078e20; MIT), never run on Android by its author. **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on a Mac.
 >
 > - It ships no shader tables. Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding the shaders takes longer than in most games.
 > - `pso_manifest.tsv` is nxnative's list of the pipelines its players recorded, one row for each program: the preparing step before the first start compiles those.
@@ -8,6 +8,14 @@
 Switch update 2.4.3 (`v3080192`), Unity 2022.3.13f1 IL2CPP with FMOD, Nintendo SDK 16.2.6, and NVN 55.15. The [game profile](game.tsv) loads `main`, `subsdk0` (NintendoSDK_movie), and `sdk`. The packer extracted all 29 supplied license-only add-ons.
 
 **Mac single player verified.** The development build reached the title screen, opened the first-run tutorial, and entered Single player. Fruit drops advanced the score. The run had zero `[RED]` lines and zero stereo output underruns in the first 12,000 audio callbacks. Save reload, other modes, add-on gameplay, and online features remain untested. The final Mac app and iOS IPA builds were skipped, and iOS device behavior remains unverified.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 830), app 1.8.0. The longest run is of 1 minute. #881.
+- No report of a problem.
 
 ## Frame rate
 

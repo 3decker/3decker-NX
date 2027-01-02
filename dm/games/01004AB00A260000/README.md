@@ -1,10 +1,19 @@
 # DARK SOULS: REMASTERED (`01004AB00A260000`)
 
-> **3decker-NX:** not yet tested in 3decker-NX (sin probar): the runs described below are from a Mac or another app, not from an Android phone with this app.
+> **3decker-NX:** **Most reports say it is slow (3 that it works, 9 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)): the runs described below are from a Mac or another app, not from an Android phone with this app.
 
 Update 1.0.3 (v196608; the base game v0 is not extracted), SDK 4.5.0, NVN API 53.313. FromSoftware's dantelion2 engine with Havok and FMOD (sound through one 6-channel AudioOut). Modules `main`, `subsdk0` (the SDK's movie library) and `sdk`. Plays at 60 fps (default) or native 30 fps (`Game owned`) and normal speed through frame-step stubs in [`patches.tsv`](patches.tsv).
 
 On the Mac: the logos and the opening movie, the title (offline), the first-run Brightness, Options and Button settings, character creation with the name through the inline keyboard, the opening cutscene and the Undead Asylum cell (walking, the camera, pillaging the corpse), at 60 fps with music and sound; no red line but the conditional rendering note. About 1.6 GB resident in the Asylum, flat over three minutes.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 3 reports of 4 or 5 stars from 3 device models** (Adreno 22, Adreno 613, Adreno 740), app 1.8.0 to 2.0.5. The longest run is of 10 minutes. #774, #2424, #5240.
+- It runs, with 1 to 3 stars: 5 reports.
+- **Problems: 9 reports**: 7 that it is slow, 2 that it could not be prepared. 7 device models sent only problems.
 
 ## What it needs
 

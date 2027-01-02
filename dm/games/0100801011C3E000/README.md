@@ -1,8 +1,17 @@
 # Persona 5 Strikers (`0100801011C3E000`)
 
-> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+> **3decker-NX:** imported with the Polar profiles. **Most reports are of problems (2 that it works, 12 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
 
 Base game 1.0.0 (`v0`), SDK 8.3.2. Koei Tecmo's KTGL on NVN. Modules `main`, `subsdk0` (NintendoSDK_movie) and `sdk`. The two DLC packages provide licenses for indices 1 and 2.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 2 reports of 4 or 5 stars from 2 device models** (Adreno 825, Mali-G720 MC7), app 1.8.6 to 2.0.0. The longest run is of 88 minutes. #3107, #3416.
+- It runs, with 1 to 3 stars: 1 report.
+- **Problems: 12 reports**: 4 that it closed or got stuck, 5 of wrong graphics, 3 that it is slow. 3 device models sent only problems.
 
 ## Memory and rendering
 

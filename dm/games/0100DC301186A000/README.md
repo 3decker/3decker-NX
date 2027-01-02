@@ -1,8 +1,8 @@
 # Life is Strange Remastered (`0100DC301186A000`)
 
-> **3decker-NX:** profile from upstream PR igawa6/peanuts-native#3317, not yet tested in 3decker-NX (sin probar). The runs below are the PR author's, on Peanuts Native.
+> **3decker-NX:** profile from upstream PR igawa6/peanuts-native#3317. **Players' reports are mixed (3 that it works, 4 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are the PR author's, on Peanuts Native.
 
-> **3decker-NX, 2026-12-27:** also takes 1.0.1 (`v65536`), its build from [nxnative](https://github.com/seedds/nxnative) (b69bc8a6, MIT), not run in this app. On the phone its shader tables are made from the player's own game.
+> **3decker-NX, 2026-12-27:** also takes 1.0.1 (`v65536`), its build from [nxnative](https://github.com/seedds/nxnative) (b69bc8a6, MIT), not run by us. On the phone its shader tables are made from the player's own game.
 
 > **3decker-NX, in 2.1.7 (in test, not tried on a phone):** characters and sky drawn black, without colour, and a log that asks for shaders that are missing (#4545, #4601, both 1.0.0).
 >
@@ -15,6 +15,14 @@
 <!-- PEANUTS: Peanuts-only profile (Banana Native has none for this title) -->
 
 *Life is Strange Remastered* (the Arcadia Bay Collection's first game; *Before the Storm Remastered* is a separate title, `010008501186E000`, not covered here) (Deck Nine / Square Enix; Unreal Engine 4.26 / 4.27, project "Lis"/"Medusa": `FMallocBinned3`; SDK `10.4.1`, NVN, Wwise). `subsdk0` is the movie module. The `sdk` module's build ID is the same as No More Heroes 3's, and the NPDM declares the same 80 MB of system resource, so the profile starts from that game's memory keys.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 3 reports of 4 or 5 stars from 2 device models** (Adreno 735, Adreno 740), app 1.7.3 to 2.0.8. The longest run is of 23 minutes. #661, #1636, #5874.
+- **Problems: 4 reports**: 4 of wrong graphics. All from device models where it also works.
 
 ## Status
 

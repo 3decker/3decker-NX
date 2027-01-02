@@ -1,14 +1,22 @@
 <!-- PEANUTS: Peanuts-only provisional profile; Mac and Android bring-up evidence and limits. -->
 
-> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #1300](https://github.com/igawa6/peanuts-native/pull/1300) (ee00fd08, by arlomonroe; GPL-3.0-or-later), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: what this page says below.
+> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #1300](https://github.com/igawa6/peanuts-native/pull/1300) (ee00fd08, by arlomonroe; GPL-3.0-or-later). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: what this page says below.
 >
 > - Only the updates 2.1 (`v1310720`) and 2.6.1 (`v1572864`) are accepted.
 
 # Horizon Chase Turbo (`01009EA00B714000`)
 
-> **3decker-NX, 2026-12-30:** also takes 2.6.1 (`v1572864`), its build from [Panzarin/peanuts-kits](https://github.com/Panzarin/peanuts-kits/tree/f1d5324c) (GPL-3.0-only), not run in this app. On the phone its shader tables are made from the player's own game when they are not this folder's ([`shader_versions`](../README.md)). A game prepared from 2.1 stays as it is, with nothing to prepare again.
+> **3decker-NX, 2026-12-30:** also takes 2.6.1 (`v1572864`), its build from [Panzarin/peanuts-kits](https://github.com/Panzarin/peanuts-kits/tree/f1d5324c) (GPL-3.0-only), not run by us. On the phone its shader tables are made from the player's own game when they are not this folder's ([`shader_versions`](../README.md)). A game prepared from 2.1 stays as it is, with nothing to prepare again.
 
 Update 2.1, SDK 10.4.1, Unity 2018.4.27f1 IL2CPP, FMOD, three DLC. Provisional profile from the survey; the table has 1,684 shader keys. The Mac host reaches the title screen at 60 fps.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 740), app 2.0.2. The longest run is of 2 minutes. #3829.
+- No report of a problem.
 
 ## Android
 

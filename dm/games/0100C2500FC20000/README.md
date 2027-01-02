@@ -1,12 +1,20 @@
 # Splatoon 3 (`0100C2500FC20000`)
 
-> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/pull/100) (a2fc3b93, by Filip722; an open pull request, GPL-3.0-only; first posted as peanuts-native #2377), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native with an AYN Thor (12 GB).
+> **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/pull/100) (a2fc3b93, by Filip722; an open pull request, GPL-3.0-only; first posted as peanuts-native #2377). **Most reports are of problems (3 that it works, 10 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native with an AYN Thor (12 GB).
 >
 > - Only the update 12.0.1 (`v2883584`) is accepted, with or without the add-ons (Inkopolis, Side Order).
 > - **Offline only, and little was played:** the opening tutorial. Splatsville and Side Order were not reached. nxnative keeps a fix for a lobby that is blown out and for black blocks in reflections (its `d75a2157a`, Metal only). Here `DM_VK_UPLOAD_FINITE` (**Black blotches fix**, on by default for this game only) zeroes NaN and infinite texels of float textures uploaded from storage, from Peanuts Native's pull request #3609 (measured in Side Order on an AYN Thor, 12.0.0: 3,541 texels, the blotches gone). Not tried in this app. The log line to look for: `non-finite texels set to 0`. No preparation is needed again.
 > - **It needs a phone with a lot of memory, and may need a computer:** Android closed the author's Prepare from raw files on a 12 GB phone; they made the NUP on a PC.
 > - Use Turnip: with Qualcomm's own driver the characters came out corrupted.
 > - The author's shader tables are not here. They were made with all three add-ons, so a dump without them would have been refused; without tables, Prepare takes the ones of the player's own files. The recommended settings (background pipelines off, only the shaders seen in play) are the author's.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 3 reports of 4 or 5 stars from 2 device models** (Adreno 740, Adreno 750), app 1.9.0 to 2.0.0. The longest run is of 49 minutes. #2841, #2966, #3404.
+- **Problems: 10 reports**: 5 that it closed or got stuck, 2 of wrong graphics, 3 that it is slow. 3 device models sent only problems.
 
 ## Status
 

@@ -1,6 +1,6 @@
 # Ben 10: Power Trip (`01009CD00E3AA000`)
 
-> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #2005](https://github.com/igawa6/peanuts-native/pull/2005) (1f830016, by Steven; GPL-3.0-or-later), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: AYN Odin 2 Portal (Snapdragon 8 Gen 2), Turnip T30 and T31: 60 fps.
+> **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #2005](https://github.com/igawa6/peanuts-native/pull/2005) (1f830016, by Steven; GPL-3.0-or-later). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs below are its author's, on Peanuts Native: AYN Odin 2 Portal (Snapdragon 8 Gen 2), Turnip T30 and T31: 60 fps.
 >
 > - Only the base game v0 is accepted, with no update.
 > - `patches.tsv` left out: it raises the picture size in docked mode with a gate this app does not have; the game keeps its own size.
@@ -8,6 +8,14 @@
 <!-- PEANUTS: a Peanuts Native profile and note (Banana Native has none for this title). -->
 
 The base game, SDK 9.3.1. Unity 2019.2.15f1 IL2CPP on NVN. The display version is not known (a dump has no control data; `?` in the `build` row).
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 830), app 2.0.2. The longest run is of 89 minutes. #3759.
+- No report of a problem.
 
 ## Status
 

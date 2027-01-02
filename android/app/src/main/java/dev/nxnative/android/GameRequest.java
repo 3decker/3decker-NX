@@ -76,6 +76,7 @@ final class GameRequest {
             {"01004065F04FC000", "0400D4201C6EA000"},   // Mario Tennis Fever
             {"01003B3F305EA000", "0400486024DEC000"}, {"0100F605C3CA0000", "0400486024DEC000"},   // The Legend of Zelda: Ocarina of Time
             {"0100502C8CDC6000", "040041E0212AE000"},   // Fast Fusion
+            {"0100DAF710194000", "040091C0232EE000"}, {"0100523ACE3CE000", "040091C0232EE000"},   // Persona 3 Reload (#5495, #1502)
     };
 
     /** The Switch 2 game's title ID for a package converted for the original Switch (CONVERTED); null for any other title ID */

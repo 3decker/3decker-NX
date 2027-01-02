@@ -1,6 +1,6 @@
 # Well Dweller (`0100217023F6C000`)
 
-> **3decker-NX:** not yet tested in 3decker-NX (sin probar). The runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+> **3decker-NX:** **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). The runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
 >
 > - It draws with OpenGL: the phone's own OpenGL driver runs it whatever Vulkan driver is chosen, and it has no save states yet.
 
@@ -9,6 +9,15 @@ Version 1.0.0, SDK **22.2.0** (`nnSdk-22_2_0`, `NintendoSDK_NVN-22_2_0`, `Ninten
 It renders with **OpenGL**, not NVN: `main` imports exactly nine EGL entry points (`eglChooseConfig`, `eglCreateContext`, `eglCreateWindowSurface`, `eglDestroySurface`, `eglGetDisplay`, `eglGetProcAddress`, `eglInitialize`, `eglMakeCurrent`, `eglSwapBuffers`) and every GL function through `eglGetProcAddress`. The context is `OpenGL 3.2`. Modules `main`, `subsdk1` (`NintendoSDK_movie`) and `sdk`; `subsdk0` (NVIDIA's GL driver) is never loaded.
 
 On the Mac: the language list, the title screen, the opening story and the first room with its dialog render at 60 fps with sound, played with the keyboard (WASD + J/K) or a pad.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 8 reports of 4 or 5 stars from 8 device models** (Adreno 740, Adreno 642L, Adreno 750, Adreno 830, Mali-G57 MC2, Mali-G720 MC7 and others), app 2.0.3 to 2.1.3. The longest run is of 26 minutes. #3990, #5585, #5968, #6475, #6951, #7017, #7150, #7439.
+- It runs, with 1 to 3 stars: 1 report.
+- No report of a problem.
 
 ## What it needs
 

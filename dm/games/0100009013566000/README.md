@@ -1,12 +1,20 @@
 # There Is No Game: Wrong Dimension (`0100009013566000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100009013566000) (b69bc8a6, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: the opening.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100009013566000) (b69bc8a6, by seedds; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: the opening.
 >
 > - Only the update 1.0.4 (`v262144`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 > - The alias region is 5.375 GiB here instead of 4.375 (`game.tsv` says why). It is address space, not memory.
 
 Switch update 1.0.4 (`v262144`) over the base game. Unity 2019.4.17f1 IL2CPP, FMOD, Nintendo SDK 10.4.1 and NVN 53.313. The [profile](game.tsv) loads `main`, NintendoSDK_movie (`subsdk0`) and `sdk`. It uses the shared rewriter and the game's own frame limit.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 740), app 2.1.2. The longest run is of 13 minutes. #7243.
+- No report of a problem.
 
 ## Profile
 

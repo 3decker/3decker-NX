@@ -1,6 +1,6 @@
 # Hello Kitty Party Land (`01001340271EC000`)
 
-> **3decker-NX:** profile from [seedds/nxnative's open pull request #862](https://github.com/seedds/nxnative/pull/862) (15629506, by James; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: what this page says below.
+> **3decker-NX:** profile from [seedds/nxnative's open pull request #862](https://github.com/seedds/nxnative/pull/862) (15629506, by James; MIT). **Players report it working in this app; we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: what this page says below.
 >
 > - Only the update 1.0.2 (`v131072`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
@@ -14,6 +14,14 @@ On the Mac (M3 Pro, macOS 27.0, 2026-11-01): about an hour of play, the menus, t
 On the iPhone (iPhone 15 Pro Max, iOS 27.0.1, 2026-11-01): about 30 minutes, a few minigames, 60 fps with the cut, on par with the Mac.
 
 It needs two tool changes, each in a PR of its own: the rewriter's split of two patch areas within the back area's reach (`main` has 151.8 MB of text; [PR #856](https://github.com/seedds/nxnative/pull/856)) and Unity 6000.3's `ComputeShader` layout in `unityfs.py` (the GPU skinning kernels; [PR #857](https://github.com/seedds/nxnative/pull/857)). See [Found on this game](#found-on-this-game).
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 1 report of 4 or 5 stars from 1 device model** (Adreno 830), app 2.0.5. The longest run is of 43 minutes. #5406.
+- No report of a problem.
 
 ## What it needs
 

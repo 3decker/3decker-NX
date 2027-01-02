@@ -1,8 +1,17 @@
 # L.A. Noire (`0100830004FB6000`)
 
-> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+> **3decker-NX:** imported with the Polar profiles. **Players' reports are mixed (4 that it works, 5 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
 
 Update 1.2 (v131072), Nintendo SDK 1.3.1, NVN. The Mac bring-up tested English on an Apple M4 Pro with macOS 27.2.1.
+
+## What players report (3decker-NX)
+<!-- made by tools/compat/player_marks.py -->
+
+Counted on 2027-01-01. **None of these runs is ours.**
+
+- **It works: 4 reports of 4 or 5 stars from 3 device models** (Adreno 740), app 1.8.0 to 2.1.2. The longest run is of 26 minutes. #775, #7001, #7180, #7366.
+- It runs, with 1 to 3 stars: 1 report.
+- **Problems: 5 reports**: 1 that it closed or got stuck, 4 that it could not be prepared. 2 device models sent only problems.
 
 ## What it needs
 
