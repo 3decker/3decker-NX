@@ -1,0 +1,36 @@
+diff --git a/pcsx2-libretro/Main.cpp b/pcsx2-libretro/Main.cpp
+index 2f70e14..34cbbfc 100644
+--- a/pcsx2-libretro/Main.cpp
++++ b/pcsx2-libretro/Main.cpp
+@@ -1861,6 +1861,13 @@ RETRO_API unsigned retro_api_version(void)
+ 	return RETRO_API_VERSION;
+ }
+ 
++// 3DECKER-NX: ours, not libretro's: the pictures the game itself has finished since it was opened, for the app's frame rate
++extern std::atomic<u64> g_game_pictures; // GSRenderer.cpp
++extern "C" RETRO_API uint64_t retro_game_frames(void)
++{
++	return g_game_pictures.load(std::memory_order_relaxed);
++}
++
+ // Hand the frontend's file system to common/FileSystem. Without it the core
+ // can only open paths the OS understands, which on Android leaves out
+ // everything reached through the Storage Access Framework (content:// URIs)
+diff --git a/pcsx2/GS/Renderers/Common/GSRenderer.cpp b/pcsx2/GS/Renderers/Common/GSRenderer.cpp
+index 3f8d09b..5deb038 100644
+--- a/pcsx2/GS/Renderers/Common/GSRenderer.cpp
++++ b/pcsx2/GS/Renderers/Common/GSRenderer.cpp
+@@ -1097,8 +1097,13 @@ static bool HasLibretroCanvas()
+ 	return false;
+ }
+ 
++// 3DECKER-NX: the fields that showed a picture of the game's not shown before: another buffer, or one it drew to. Read by pcsx2-libretro/Main.cpp
++std::atomic<u64> g_game_pictures{0};
++
+ void GSRenderer::ShowField(const GSFieldShow::Field& show)
+ {
++	if (show.new_picture)
++		g_game_pictures.fetch_add(1, std::memory_order_relaxed); // 3DECKER-NX
+ 	const u32 field = show.field;
+ 	const bool idle_frame = IsIdleFrame();
+ 	m_new_picture |= show.new_picture;

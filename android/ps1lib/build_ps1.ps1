@@ -48,13 +48,17 @@ $patch = Join-Path $here 'patches\swanstation-3decker.patch'
 $stamp = Join-Path $sw '.tdx-patch'
 # and SwanStation's own later fixes (README.md, "Later fixes"), on top of it
 $fixes = Join-Path $here 'patches\swanstation-fixes.patch'
-$want = (Get-FileHash $patch -Algorithm SHA256).Hash + '+' + (Get-FileHash $fixes -Algorithm SHA256).Hash
+# and the count of the pictures the game itself finished (retro_game_frames), for the app's frame rate, last
+$frames = Join-Path $here 'patches\swanstation-frames.patch'
+$want = (Get-FileHash $patch -Algorithm SHA256).Hash + '+' + (Get-FileHash $fixes -Algorithm SHA256).Hash + '+' + (Get-FileHash $frames -Algorithm SHA256).Hash
 if (-not (Test-Path $stamp) -or (Get-Content $stamp -Raw).Trim() -ne $want) {
     git -C $sw checkout -q -- .
     git -C $sw apply --whitespace=nowarn $patch
     if ($LASTEXITCODE -ne 0) { throw 'the SwanStation patch does not apply' }
     git -C $sw apply --whitespace=nowarn $fixes
     if ($LASTEXITCODE -ne 0) { throw 'SwanStation''s later fixes do not apply' }
+    git -C $sw apply --whitespace=nowarn $frames
+    if ($LASTEXITCODE -ne 0) { throw 'the SwanStation frames patch does not apply' }
     Set-Content -Path $stamp -Value $want -Encoding ascii
 }
 

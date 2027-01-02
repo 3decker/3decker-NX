@@ -34,7 +34,23 @@ with NDK 28.2.13676358 and CMake 3.31.6, and Git:
    viewport alignments for the Picture settings: STRETCH (the whole viewport, the shape given up) and FILL (the whole viewport, the edges cut). `patches/libretrodroid-looks.patch`, last, adds three filters written for 3decker-NX (GPL-3.0-or-later): an
    aperture grille, a slot mask and a handheld's color LCD, one pass and one texture sample each.
    It also draws any filter whose shader the phone's driver refuses as the default one, with a line in the log: LibretroDroid closed the game there. The app's `RetroView` needs them: AARs made before this
-   patch stop the app build at `ShaderConfig.Grille`.
+   patch stop the app build at `ShaderConfig.Grille`. `patches/libretrodroid-frames.patch`, after them, adds `LibretroDroid.gameFrames()`: AARs made before it stop the app build there.
+
+   **Does it sound?** (`patches/libretrodroid-sound.patch`, last; for tests.) With `adb shell setprop debug.nx3.sound 1` before the game is opened, the log has every 5 s, tag `nxsound`:
+   `loudest 12034 of 32767, silent 180 of 5003 ms`. The samples are the ones handed to Android, after the change of rate; loudest 0 is silence, and 0 ms played is a stream that does not run. Numbers only: no
+   sound is kept and nothing goes in reports. Without the property nothing is measured.
+
+   **The frame rate of the overlay** (`StatsOverlay` in the app). `gameFrames()` is what the core's own `retro_game_frames()` says, read after each step: the pictures the game itself has finished since it was
+   opened. That function is ours, not libretro's. A core without it gives -1, and the overlay then shows no rate: the calls to a core, or the pictures it hands over, would only say how fast the phone's screen is.
+
+   | Console | What is counted | Since |
+   |---|---|---|
+   | PSP | PPSSPP's own count behind its frame rate (`numFlips`): a picture was put on show and something had been drawn in it | `psplib/patches/ppsspp-frames.patch` |
+   | PlayStation | the game put another picture of its memory on show (GP1 05h), once at most for each of the console's. A game that always shows the same one gives no number | `ps1lib/patches/swanstation-frames.patch` |
+   | Dreamcast | Flycast showed a picture it had drawn and not shown yet | `dclib/patches/flycast-frames.patch` |
+   | PlayStation 2 | the emulator's own judgement of a new picture: the buffer on show is another one, or was drawn to | `ps2lib/patches/armsx2-frames.patch` |
+   | Xbox 360 | nothing yet: its count comes with its next engine | |
+   | Game Boy, DS, NES, Super Nintendo, Sega, Saturn and the small consoles | nothing: these consoles draw the screen anew each time, or their cores do not say when a game finished a picture | |
 2. **mGBA's libretro core** with mGBA's own CMake (`BUILD_LIBRETRO=ON`, `DISABLE_DEPS=ON`, every frontend, OpenGL, debugger and scripting option off),
    arm64-v8a, Android API 29, 16 KB pages (`ANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES`). It goes into `project/gba/jniLibs/arm64-v8a/libmgba_libretro_android.so`.
 3. `project/` (a Gradle project run with the app's Gradle) builds three library modules: `:retro`, LibretroDroid's sources and its CMake (liblibretrodroid.so,

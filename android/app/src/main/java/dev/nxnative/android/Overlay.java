@@ -108,7 +108,29 @@ final class Overlay {
     private volatile long rss = -1, memTotal, memAvail;
     private volatile boolean memLow;
 
-    Overlay(Context c) { ctx = c; am = c.getSystemService(ActivityManager.class); }
+    // 3DECKER-NX: where the frames come from: null, the Switch host (Native); else another console's screen (StatsOverlay), whose process has no host to ask
+    private final StatsOverlay.Source source;
+    private final GameRate gameRate = new GameRate();
+
+    Overlay(Context c) { this(c, null); }
+    Overlay(Context c, StatsOverlay.Source s) { ctx = c; source = s; am = c.getSystemService(ActivityManager.class); }
+
+    /** 3DECKER-NX: the rate from the source's count. rate[0] is NaN when this console cannot tell, and then nothing about frames is shown */
+    private boolean sourceRate() {
+        float f = gameRate.sample(source.frames(), SystemClock.elapsedRealtime());
+        rate[0] = rate[1] = Float.isNaN(f) ? Float.NaN : Math.max(0f, f);
+        rate[2] = f > 0f ? 1000f / f : Float.NaN;
+        rate[3] = 0; rate[5] = -1;
+        return f > 0f;
+    }
+
+    /** 3DECKER-NX: the game stood still (a menu): the time it did is not part of the next rate */
+    void still() { gameRate.clear(); }
+
+    /** 3DECKER-NX: the last rate for the log; NaN when there is none */
+    float lastRate() { return rate[2] > 0f ? rate[0] : Float.NaN; }
+
+    private void log(String s) { if (source == null) Native.note(s); else android.util.Log.i("nxoverlay", s); }
 
     /** On the memory thread: this process's resident set (the host and the game run in it) and the phone's memory */
     private void readMemory() {
@@ -159,7 +181,7 @@ final class Overlay {
         HeatRead.read(ctx, true);
         thermal = HeatRead.status(); headroom = HeatRead.headroom();
         String s = HeatRead.state() + "";
-        if (!s.equals(heat)) { heat = s; Native.note("[overlay] heat " + HeatRead.line()); }
+        if (!s.equals(heat)) { heat = s; log("[overlay] heat " + HeatRead.line()); }
     }
     private String heat;   // the state the log has
 
@@ -189,6 +211,25 @@ final class Overlay {
         if (thermal >= PowerManager.THERMAL_STATUS_MODERATE || headroom >= 1.0f || cap < 0.65f) lv = 2;
         else if (thermal >= PowerManager.THERMAL_STATUS_LIGHT || headroom >= 0.85f || cap < 0.85f) lv = 1;
         return lv;
+    }
+
+    /** 3DECKER-NX: a text of the overlay (build tag, stats, log lines), for the Switch games' screen and the other consoles': one small size, white with a shadow on a faint dark back; touches pass through */
+    static TextView text(Context c, int gravity, float alpha) {
+        TextView t = new TextView(c);
+        float dp = c.getResources().getDisplayMetrics().density;
+        t.setTextColor(Color.WHITE);
+        t.setShadowLayer(2, 0, 0, Color.BLACK);
+        t.setTextSize(GameActivity.OVERLAY_SP);
+        t.setGravity(gravity);
+        t.setAlpha(alpha);
+        t.setPadding(Math.round(3 * dp), Math.round(1 * dp), Math.round(3 * dp), Math.round(1 * dp));
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setColor(0x80000000);
+        bg.setCornerRadius(3 * dp);
+        t.setBackground(bg);
+        t.setClickable(false);
+        t.setFocusable(false);
+        return t;
     }
 
     private static void line(SpannableStringBuilder s, String t) { s.append(s.length() > 0 ? "\n" : "").append(t); }
@@ -221,7 +262,8 @@ final class Overlay {
         readHeat(dot || cpu || soc);   // (the pill shows a hot phone with the item off too)
         if (dot) { level = HeatRead.state() == HeatState.NONE ? level() : HeatRead.state(); note(); }   // 3DECKER-NX: the dot and the words say the same
         if (bat) readBattery();
-        boolean fresh = (fps || gpu) && Native.fps(rate);
+        boolean fresh = source != null ? sourceRate() : (fps || gpu) && Native.fps(rate);   // 3DECKER-NX: source
+        if (Float.isNaN(rate[0])) fps = false;   // 3DECKER-NX: no true number here: no row
 
         // One short item a line, so that the block fits in the black bar right of the game's 16:9 picture on a wide phone and stays off the game's own HUD
         SpannableStringBuilder s = new SpannableStringBuilder();
@@ -371,7 +413,7 @@ final class Overlay {
         noted = level; notedAt = now;
         StringBuilder c = new StringBuilder();
         if (clusters != null) for (Cluster k : clusters) c.append(' ').append(k.capKHz / 1000).append('/').append(k.maxKHz / 1000);
-        Native.note(String.format(Locale.ROOT, "[overlay] throttle %s: thermal status %d, headroom %.2f, CPU caps (MHz)%s",
+        log(String.format(Locale.ROOT, "[overlay] throttle %s: thermal status %d, headroom %.2f, CPU caps (MHz)%s",
                 level < 0 ? "unknown" : new String[] {"green", "yellow", "red"}[level], thermal, headroom, c.length() > 0 ? c : " unreadable"));
     }
 }

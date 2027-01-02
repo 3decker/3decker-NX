@@ -1,0 +1,13 @@
+diff --git a/libretro/libretro.cpp b/libretro/libretro.cpp
+index 044ee3a..5164a26 100644
+--- a/libretro/libretro.cpp
++++ b/libretro/libretro.cpp
+@@ -1455,6 +1455,8 @@ void Libretro::GetFrameSize(unsigned *width, unsigned *height)
+ }
+ 
+ unsigned retro_api_version(void) { return RETRO_API_VERSION; }
++// 3DECKER-NX: ours, not libretro's: the pictures the game itself has finished since it was opened, for the app's frame rate
++extern "C" RETRO_API uint64_t retro_game_frames(void) { return (uint64_t)gpuStats.totals.numFlips; }
+ 
+ namespace Libretro {
+    bool useEmuThread = false;

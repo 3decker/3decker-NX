@@ -134,7 +134,7 @@ public final class Hud {
         // the preset's rows (HudSettings.tableItems); Custom: the item switches, 1% low with the graph and the frame time with the fps as before
         java.util.Set<String> on = HudSettings.tableItems(preset(p));
         java.util.function.Predicate<String> has = k -> on != null ? on.contains(k) : item(c, "low".equals(k) ? "graph" : "frame".equals(k) ? "fps" : k);
-        boolean fps = has.test("fps"), graph = has.test("graph"), low1 = has.test("low"), ft = has.test("frame") && fresh;
+        boolean fps = has.test("fps") && !Float.isNaN(rate[0]), graph = has.test("graph"), low1 = has.test("low"), ft = has.test("frame") && fresh;
         // the frame-time window: the histogram, 1% low and the frame time's colour all take their target from its median
         int n = graph || low1 || ft || (fps && fresh) ? readFrames() : 0;
         float target = n >= 10 ? FrameStats.median(frames, n) : Float.NaN;
@@ -407,6 +407,13 @@ public final class Hud {
         return new int[] {0, t + gap, side + gap};
     }
 
+    /** 3DECKER-NX: the place as a view's gravity, for a screen where no host draws the block (StatsOverlay) */
+    public static int gravity(Context c) {
+        String place = corner(prefs(c));
+        return (place.startsWith("b") ? android.view.Gravity.BOTTOM : android.view.Gravity.TOP)
+                | (place.endsWith("c") ? android.view.Gravity.CENTER_HORIZONTAL : place.endsWith("l") ? android.view.Gravity.LEFT : android.view.Gravity.RIGHT);
+    }
+
     /** The pill's histogram: 6 chars wide, the newest 20 frames (HistogramSpan tells the host, Bridge.graphBars; the table: its width, BARS) */
     private static final int PILL_BARS = 6, PILL_FRAMES = 20;
     /**
@@ -426,7 +433,7 @@ public final class Hud {
                                      long memTotal, long memAvail, boolean memLow) {
         java.util.Set<String> on = HudSettings.pillItems(preset(p));
         java.util.function.Predicate<String> has = k -> on != null ? on.contains(k) : item(c, k);
-        boolean fps = has.test("fps"), graph = has.test("graph"), low1 = on != null ? on.contains("low") : graph;   // 1%L: Full's (a word few players know), Custom's with the graph
+        boolean fps = has.test("fps") && !Float.isNaN(rate[0]), graph = has.test("graph"), low1 = on != null ? on.contains("low") : graph;   // 1%L: Full's (a word few players know), Custom's with the graph
         int n = graph || (fps && fresh) ? readFrames() : 0;
         float target = n >= 10 ? FrameStats.median(frames, n) : Float.NaN;
         // the frames' group: the fps number first, the graph, 1% low

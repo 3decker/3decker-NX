@@ -1,0 +1,114 @@
+diff --git a/libretrodroid/src/main/cpp/audio.cpp b/libretrodroid/src/main/cpp/audio.cpp
+index c6e721a..5711174 100644
+--- a/libretrodroid/src/main/cpp/audio.cpp
++++ b/libretrodroid/src/main/cpp/audio.cpp
+@@ -18,7 +18,11 @@
+ #include "log.h"
+ 
+ #include "audio.h"
++#include <android/log.h>
++#include <sys/system_properties.h>
++#include <chrono>
+ #include <cmath>
++#include <cstdlib>
+ #include <memory>
+ 
+ namespace libretrodroid {
+@@ -122,6 +126,8 @@ oboe::DataCallbackResult Audio::onAudioReady(oboe::AudioStream *oboeStream, void
+ 
+     latencyTuner->tune();
+ 
++    if (loudness) measureLoudness(outputArray, numFrames, oboeStream->getSampleRate()); // 3DECKER-NX
++
+     return oboe::DataCallbackResult::Continue;
+ }
+ 
+@@ -151,6 +157,38 @@ double Audio::computeDynamicBufferConversionFactor(double dt) {
+     return 1.0 - (finalAdjustment);
+ }
+ 
++// 3DECKER-NX
++bool Audio::loudnessAsked() {
++    char value[PROP_VALUE_MAX] = {};
++    return __system_property_get("debug.nx3.sound", value) == 1 && value[0] == '1';
++}
++
++// 3DECKER-NX: on the phone's sound thread: no waiting, no memory asked for
++void Audio::measureLoudness(const int16_t *samples, int32_t numFrames, int32_t sampleRate) {
++    int32_t peak = 0, silent = 0;
++    for (int32_t i = 0; i < numFrames; i++) {
++        const int32_t sample = std::max(std::abs((int32_t) samples[2 * i]), std::abs((int32_t) samples[2 * i + 1]));
++        peak = std::max(peak, sample);
++        if (sample == 0) silent++;
++    }
++    // logLoudness() may take the number between the two: then this one counts for the next line
++    int32_t before = loudest.load(std::memory_order_relaxed);
++    while (before < peak && !loudest.compare_exchange_weak(before, peak, std::memory_order_relaxed)) {}
++    silentUs.fetch_add(silent * INT64_C(1000000) / sampleRate, std::memory_order_relaxed);
++    playedUs.fetch_add(numFrames * INT64_C(1000000) / sampleRate, std::memory_order_relaxed);
++}
++
++// 3DECKER-NX
++void Audio::logLoudness() {
++    if (!loudness) return;
++    const int64_t now = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
++    if (loudnessLoggedMs == 0) loudnessLoggedMs = now;
++    if (now - loudnessLoggedMs < 5000) return;
++    loudnessLoggedMs = now;
++    __android_log_print(ANDROID_LOG_INFO, "nxsound", "loudest %d of 32767, silent %lld of %lld ms",
++        loudest.exchange(0), (long long) silentUs.exchange(0) / 1000, (long long) playedUs.exchange(0) / 1000);
++}
++
+ int32_t Audio::roundToEven(int32_t x) {
+     return (x / 2) * 2;
+ }
+diff --git a/libretrodroid/src/main/cpp/audio.h b/libretrodroid/src/main/cpp/audio.h
+index b0cb5ed..ca82fdd 100644
+--- a/libretrodroid/src/main/cpp/audio.h
++++ b/libretrodroid/src/main/cpp/audio.h
+@@ -19,6 +19,7 @@
+ #define LIBRETRODROID_AUDIO_H
+ 
+ #include <array>
++#include <atomic>
+ #include <unistd.h>
+ #include <oboe/Oboe.h>
+ #include <oboe/FifoBuffer.h>
+@@ -55,6 +56,8 @@ public:
+ public:
+     void write(const int16_t *data, size_t frames);
+     void setPlaybackSpeed(const double newPlaybackSpeed);
++    // 3DECKER-NX: one line in the log every 5 s with how loud the sound handed to Android was. From the core's thread; nothing unless it was asked for
++    void logLoudness();
+ 
+ private:
+     static int32_t roundToEven(int32_t x);
+@@ -89,6 +92,15 @@ private:
+     double playbackSpeed = 1.0;
+ 
+     std::unique_ptr<AudioLatencySettings> audioLatencySettings;
++
++    // 3DECKER-NX: only for tests, with the phone's debug.nx3.sound at 1 when the game starts. Numbers only: no sound is kept
++    static bool loudnessAsked();
++    void measureLoudness(const int16_t *samples, int32_t numFrames, int32_t sampleRate);
++    const bool loudness = loudnessAsked();
++    std::atomic<int32_t> loudest { 0 };
++    std::atomic<int64_t> silentUs { 0 };
++    std::atomic<int64_t> playedUs { 0 };
++    int64_t loudnessLoggedMs = 0;
+ };
+ 
+ } // namespace libretrodroid
+diff --git a/libretrodroid/src/main/cpp/libretrodroid.cpp b/libretrodroid/src/main/cpp/libretrodroid.cpp
+index 97e960d..8aefeab 100644
+--- a/libretrodroid/src/main/cpp/libretrodroid.cpp
++++ b/libretrodroid/src/main/cpp/libretrodroid.cpp
+@@ -474,6 +474,8 @@ void LibretroDroid::step() {
+         video->renderFrame();
+     }
+ 
++    if (audio) audio->logLoudness(); // 3DECKER-NX
++
+     if (fpsSync) {
+         fpsSync->wait();
+     }
