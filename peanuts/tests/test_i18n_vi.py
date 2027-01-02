@@ -83,7 +83,7 @@ class VietnameseCode(unittest.TestCase):
     @unittest.skipUnless(shutil.which('javac') and jar(), 'no JDK or android.jar')
     def test_dates_and_search(self):
         ui = ROOT / 'android/app/src/main/java/dev/peanuts/ui'
-        srcs = [ui / f for f in ('Lang.java', 'ProgressWords.java', 'ArabicText.java', 'Rtl.java')] + [ROOT / 'android/app/src/jvmtest/java/dev/peanuts/ui/VietnameseJvmTest.java']
+        srcs = [ui / f for f in ('Lang.java', 'ProgressWords.java', 'ArabicText.java', 'RussianText.java', 'Rtl.java')] + [ROOT / 'android/app/src/jvmtest/java/dev/peanuts/ui/VietnameseJvmTest.java']
         with tempfile.TemporaryDirectory() as d:
             c = javarun.run(['javac', '-encoding', 'UTF-8', '-Xlint:-deprecation', '-cp', str(jar()), '-d', d, *map(str, srcs)], capture_output=True, text=True)
             self.assertEqual(c.returncode, 0, c.stdout + c.stderr)

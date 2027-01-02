@@ -26,7 +26,7 @@ class Lines(unittest.TestCase):
         ui = MAIN / 'java/dev/peanuts/ui'
         with tempfile.TemporaryDirectory() as d:
             d = pathlib.Path(d)
-            srcs = [CTL / f for f in ('PadText.java', 'PadKind.java', 'PadSetup.java', 'SetupSteps.java')] + [ui / f for f in ('Lang.java', 'ProgressWords.java', 'ArabicText.java', 'Rtl.java')]
+            srcs = [CTL / f for f in ('PadText.java', 'PadKind.java', 'PadSetup.java', 'SetupSteps.java')] + [ui / f for f in ('Lang.java', 'ProgressWords.java', 'ArabicText.java', 'RussianText.java', 'Rtl.java')]
             srcs += [JVM / 'controllers/PadTextJvmTest.java', JVM / 'ui/JoinedLinesJvmTest.java']
             c = javarun.run(['javac', '-encoding', 'UTF-8', '-Xlint:-deprecation', '-cp', str(jar()), '-d', str(d), *map(str, srcs)], capture_output=True, text=True)
             self.assertEqual(c.returncode, 0, c.stdout + c.stderr)

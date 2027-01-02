@@ -115,7 +115,7 @@ class Wiring(unittest.TestCase):
         s = read(S1 / 'HeatMode.java')
         texts = re.findall(r'"([^"]+)"', re.search(r'NAMES = \{(.*?)\}', s).group(1)) + [re.search(r'\b' + n + r' = "(.*?)";', s).group(1) for n in
                  ('TITLE', 'NOTE', 'NO_SMOOTH', 'NO_SHARP', 'SAID_SMOOTH', 'SAID_SHARP')] + ['For this game']
-        for l in ('es', 'pt', 'fr', 'id', 'ko', 'th', 'ar', 'vi'):
+        for l in ('es', 'pt', 'fr', 'id', 'ko', 'th', 'ar', 'vi', 'ru'):
             have = {x.split('\t')[0] for x in read(REPO / f'android/app/src/main/assets/3decker-nx/i18n/{l}.tsv').split('\n')}
             for t in texts: self.assertIn(t, have, l)
 
@@ -164,7 +164,7 @@ class HeatPanel(unittest.TestCase):
         s = read(S1 / 'HeatState.java').split('// ---- The words')[1]
         words = [w for w in re.findall(r'"([^"]*)"', s) if w] + ['Surface', 'Heat', 'Battery', 'Chip', 'Chip \u25b2{}\u00b0', 'Phone temperature (its case, else the battery)']
         self.assertEqual(len(words), 15)
-        for l in ('es', 'pt', 'fr', 'id', 'ko', 'th', 'ar', 'vi'):
+        for l in ('es', 'pt', 'fr', 'id', 'ko', 'th', 'ar', 'vi', 'ru'):
             have = dict(x.split('\t', 1) for x in read(REPO / f'android/app/src/main/assets/3decker-nx/i18n/{l}.tsv').split('\n') if '\t' in x)
             for w in words:
                 self.assertIn(w, have, l)

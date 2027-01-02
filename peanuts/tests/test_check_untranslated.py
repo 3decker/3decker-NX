@@ -51,6 +51,7 @@ class Scan(unittest.TestCase):
         (self.i18n / 'fr.tsv').write_text(PT, encoding='utf-8', newline='')   # and French
         (self.i18n / 'ar.tsv').write_text(PT, encoding='utf-8', newline='')   # and Arabic
         (self.i18n / 'vi.tsv').write_text(PT, encoding='utf-8', newline='')   # and Vietnamese
+        (self.i18n / 'ru.tsv').write_text(PT, encoding='utf-8', newline='')   # and Russian
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -96,7 +97,7 @@ class Scan(unittest.TestCase):
         self.assertIn(('pt', 'Only Portuguese missing'), f)         # Lang.pick(c, en, es): Portuguese from the table
         self.assertNotIn(('es', 'Only Portuguese missing'), f)
 
-    def test_texts_given_in_three_languages_need_only_indonesian_korean_thai_french_arabic_and_vietnamese(self):
+    def test_texts_given_in_three_languages_need_only_indonesian_korean_thai_french_arabic_vietnamese_and_russian(self):
         f = self.found()
         self.assertIn(('id', 'Given in three languages'), f)
         self.assertIn(('ko', 'Given in three languages'), f)
@@ -104,6 +105,7 @@ class Scan(unittest.TestCase):
         self.assertIn(('fr', 'Given in three languages'), f)
         self.assertIn(('ar', 'Given in three languages'), f)
         self.assertIn(('vi', 'Given in three languages'), f)
+        self.assertIn(('ru', 'Given in three languages'), f)
         self.assertNotIn(('es', 'Given in three languages'), f)
         self.assertNotIn(('pt', 'Given in three languages'), f)
 

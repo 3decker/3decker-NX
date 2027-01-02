@@ -48,7 +48,7 @@ class Wiring(unittest.TestCase):
     def test_texts(self):
         ui = read(MAIN / 'peanuts/build/PlayedShadersUi.java')
         texts = set(re.findall(r'Lang\.(?:any|format)\(a, "([^"]+)"', ui)) | {'Adding graphics', 'The game stays as it is if this is stopped.', 'Stop', 'Add', 'Not now', "Don't ask again", 'Missing graphics'}
-        for l in ('es', 'pt', 'fr', 'ar', 'vi', 'id', 'ko', 'th'):
+        for l in ('es', 'pt', 'fr', 'ar', 'vi', 'ru', 'id', 'ko', 'th'):
             rows = {x.split('\t')[0]: x.split('\t')[1] for x in read(APP / f'main/assets/3decker-nx/i18n/{l}.tsv').splitlines() if '\t' in x}
             for t in texts: self.assertEqual(rows.get(t, '').count('{}'), t.count('{}') if t in rows else -1, (l, t))
 

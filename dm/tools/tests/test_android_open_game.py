@@ -52,7 +52,7 @@ class Static(unittest.TestCase):
 
     def test_said_in_seven_languages(self):
         for t in re.search(r'GAME_RUNS\("([^"]+)", "([^"]+)"', read(UP / 'Problem.java')).groups():
-            for lang in ('es', 'pt', 'id', 'ko', 'th', 'fr', 'ar', 'vi'):
+            for lang in ('es', 'pt', 'id', 'ko', 'th', 'fr', 'ar', 'vi', 'ru'):
                 self.assertIn('\n' + t + '\t', read(SRC / f'main/assets/3decker-nx/i18n/{lang}.tsv'), (t, lang))
 
 

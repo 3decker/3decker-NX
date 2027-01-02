@@ -164,7 +164,7 @@ class Told(unittest.TestCase):
         self.assertIn('f.containsKey(Feedback.APP_STOPPED) ? t(a, APP_STOP_NOTE)', flow)
         self.assertIn('noLog[0] ? Feedback.withoutLog(base) : base', flow)
         note = re.search(r'APP_STOP_NOTE = "(.*)";', flow)[1]
-        for lang in ('ar', 'vi', 'es', 'fr', 'id', 'ko', 'pt', 'th'):
+        for lang in ('ar', 'vi', 'ru', 'es', 'fr', 'id', 'ko', 'pt', 'th'):
             rows = dict(l.split('\t', 1) for l in (REPO / f'android/app/src/main/assets/3decker-nx/i18n/{lang}.tsv').read_text(encoding='utf-8').splitlines() if '\t' in l)
             self.assertIn('app_stopped', rows.get(note, ''), lang)
 

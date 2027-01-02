@@ -14,7 +14,7 @@ SRC = REPO / 'android/app/src'
 NX = SRC / 'main/java/dev/nxnative/android'
 PKG = 'java/dev/nxnative/android'
 LIB = REPO / 'android/dclib'
-LANGS = ('ar', 'vi', 'es', 'fr', 'id', 'ko', 'pt', 'th')
+LANGS = ('ar', 'vi', 'ru', 'es', 'fr', 'id', 'ko', 'pt', 'th')
 
 
 def read(p):

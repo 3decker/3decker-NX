@@ -166,7 +166,7 @@ class ExitNotice(unittest.TestCase):
             self.assertEqual((t.count('Unsaved progress is lost'), t.count('in the background')), (1, 1), t)
         game = (SRC.parent / 'GameActivity.java').read_text(encoding='utf-8')
         self.assertIn('fail(ExitNotice.TITLE, ExitNotice.restored(ExitWatch.restoredCause(this)));', game)
-        for lang in ('es', 'pt', 'fr', 'id', 'ko', 'th', 'ar', 'vi'):
+        for lang in ('es', 'pt', 'fr', 'id', 'ko', 'th', 'ar', 'vi', 'ru'):
             rows = (SRC.parents[4] / f'assets/3decker-nx/i18n/{lang}.tsv').read_text(encoding='utf-8')
             for text in (lost, stopped, 'The game stopped unexpectedly'): self.assertIn('\n' + text + '\t', rows, lang)
 

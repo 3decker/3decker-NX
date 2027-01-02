@@ -59,7 +59,7 @@ class OnItsOwn(unittest.TestCase):
         keys = ('PlayStation 2 games need', 'This file could not be read as a PlayStation 2 game.', 'The PlayStation 2 emulator stopped', 'PlayStation 2 games play inside',
                 'Sega Saturn games need', 'This file could not be read as a Sega Saturn game.', 'The Sega Saturn emulator stopped', 'Sega Saturn games play inside',
                 'This Xbox 360 game could not', 'The Xbox 360 emulator stopped', 'Xbox 360 games play inside', 'Xbox 360 is an experiment. ', 'Xbox 360 is not for this phone. ', 'Not for this phone\t')
-        for lang in ('pt', 'fr', 'id', 'ko', 'th', 'ar', 'vi'):   # Spanish has the consoles' first pages in ConsoleIntro
+        for lang in ('pt', 'fr', 'id', 'ko', 'th', 'ar', 'vi', 'ru'):   # Spanish has the consoles' first pages in ConsoleIntro
             rows = read(SRC / 'main/assets/3decker-nx/i18n' / (lang + '.tsv'))
             for w in keys:
                 self.assertEqual(rows.count('\n' + w), 1, (lang, w))

@@ -103,7 +103,7 @@ class Supporters(unittest.TestCase):
         self.assertIn('String kofi = Kofi.page(Kofi.USER);', card)
         self.assertNotRegex(card, r'https?:|setOnClickListener|Html')
         self.assertIn(f'ASSET = "{S.ASSET.split("assets/")[1]}"', (UI / 'Supporters.java').read_text(encoding='utf-8'))
-        for lang in ('es', 'pt', 'id', 'ko', 'th', 'fr', 'ar', 'vi'):
+        for lang in ('es', 'pt', 'id', 'ko', 'th', 'fr', 'ar', 'vi', 'ru'):
             rows = [x.split('\t')[0] for x in (APP / 'main/assets/3decker-nx/i18n' / f'{lang}.tsv').read_text(encoding='utf-8').splitlines()]
             for t in re.findall(r'(?:section|small)\(a, "([^"]+)"', card):
                 self.assertEqual(rows.count(t), 1, (lang, t))

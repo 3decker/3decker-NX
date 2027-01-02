@@ -128,7 +128,7 @@ class Wired(unittest.TestCase):
         words |= set(re.findall(r'(?:Lang\.format\(a, |say\()"((?:[^"\\]|\\.)*)"', game)) | {'Turn the picture', "Libraries in the small consoles' emulators"}
         words |= set(re.findall(r'^            \{"[^"]*", "((?:%s)[^"]*)"' % '|'.join(re.escape(c[1]) for c in consoles()), read(SRC / 'main/java/dev/peanuts/ui/AboutData.java'), re.M))
         self.assertGreater(len(words), 8)
-        for lang in ('ar', 'vi', 'es', 'fr', 'id', 'ko', 'pt', 'th'):
+        for lang in ('ar', 'vi', 'ru', 'es', 'fr', 'id', 'ko', 'pt', 'th'):
             keys = [l.split('\t')[0] for l in read(SRC / 'main/assets/3decker-nx/i18n' / (lang + '.tsv')).split('\n') if '\t' in l]
             self.assertEqual(sorted(words - set(keys)), [], lang)
             for c in consoles():

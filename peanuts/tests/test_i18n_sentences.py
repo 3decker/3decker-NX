@@ -37,11 +37,11 @@ class Sentences(unittest.TestCase):
             d = pathlib.Path(d)
             (d / 'history.txt').write_text('\n'.join(dict.fromkeys(t.replace('\n', '\\n') for t in texts)), encoding='utf-8')
             (d / 'names.txt').write_text('\n'.join(sorted({g['name'].strip() for g in h['games'].values()})), encoding='utf-8')
-            srcs = [ui / f for f in ('Lang.java', 'ProgressWords.java', 'ArabicText.java', 'Rtl.java')] + [ROOT / 'android/app/src/jvmtest/java/dev/peanuts/ui/LangTextJvmTest.java']
+            srcs = [ui / f for f in ('Lang.java', 'ProgressWords.java', 'ArabicText.java', 'RussianText.java', 'Rtl.java')] + [ROOT / 'android/app/src/jvmtest/java/dev/peanuts/ui/LangTextJvmTest.java']
             c = javarun.run(['javac', '-encoding', 'UTF-8', '-Xlint:-deprecation', '-cp', str(jar()), '-d', str(d), *map(str, srcs)], capture_output=True, text=True)
             self.assertEqual(c.returncode, 0, c.stdout + c.stderr)
             tables = sorted((MAIN / 'assets/3decker-nx/i18n').glob('*.tsv'))
-            self.assertEqual(len(tables), 8)
+            self.assertEqual(len(tables), 9)
             r = javarun.run(['java', '-cp', str(d) + os.pathsep + str(jar()), 'dev.peanuts.ui.LangTextJvmTest', str(d / 'history.txt'), str(d / 'names.txt'), *map(str, tables)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertEqual(r.stdout.strip(), 'ok')
@@ -50,7 +50,7 @@ class Sentences(unittest.TestCase):
     def test_english_on_screen(self):
         """3DECKER-NX: english.tsv as the app shows it: the code's build as prepare, and nothing else of the English changed"""
         ui = MAIN / 'java/dev/peanuts/ui'
-        srcs = [ui / f for f in ('Lang.java', 'ProgressWords.java', 'ArabicText.java', 'Rtl.java')] + [ROOT / 'android/app/src/jvmtest/java/dev/peanuts/ui/LangEnglishJvmTest.java']
+        srcs = [ui / f for f in ('Lang.java', 'ProgressWords.java', 'ArabicText.java', 'RussianText.java', 'Rtl.java')] + [ROOT / 'android/app/src/jvmtest/java/dev/peanuts/ui/LangEnglishJvmTest.java']
         with tempfile.TemporaryDirectory() as d:
             c = javarun.run(['javac', '-encoding', 'UTF-8', '-Xlint:-deprecation', '-cp', str(jar()), '-d', d, *map(str, srcs)], capture_output=True, text=True)
             self.assertEqual(c.returncode, 0, c.stdout + c.stderr)
