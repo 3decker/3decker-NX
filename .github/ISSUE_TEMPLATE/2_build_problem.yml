@@ -1483,7 +1483,8 @@ body:
       label: "3decker-NX version"
       description: "Settings › About shows it. In an older version, please try the newest first: many problems are fixed there."
       options:
-        - "2.1.7 (the newest)"
+        - "2.1.8 (the newest)"
+        - "2.1.7"
         - "2.1.6"
         - "2.1.5"
         - "2.1.4 or older"
