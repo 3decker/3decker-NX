@@ -1222,7 +1222,18 @@ public final class SettingsPage {
         out.group("Settings", found);
         List<SearchSheet.Hit> adv = AdvancedPort.hits(a, query, null, null);
         out.group("Advanced", adv);
-        if (hits.isEmpty() && adv.isEmpty()) out.note("Nothing matches. Try another word, or a word of what the setting does.");
+        List<SearchSheet.Hit> said = HelpAsk.answers(a, query, null);   // 3DECKER-NX
+        out.group("Answers", said);
+        if (hits.isEmpty() && adv.isEmpty() && said.isEmpty()) out.note("Nothing matches. Try another word, or a word of what the setting does.");
+    }
+
+    /** 3DECKER-NX: the row of this title shows, as one the search found (HelpAsk); false when this phone does not show it: then its section does */
+    static boolean openRow(Activity a, String title) {
+        if (a != owner || pane == null || !pane.isAttachedToWindow()) return false;
+        for (Map.Entry<View, Explained> e : places.entrySet())
+            if (e.getValue().title.equals(title) && e.getKey().getVisibility() == View.VISIBLE) { jump(e.getKey()); return true; }
+        go(a, SettingsSections.place(title, null).section.label);
+        return false;
     }
 
     /** A row found by the search: its section shows, scrolled to the row, the focus on it (a controller) or a calm highlight (touch), and it is explained */

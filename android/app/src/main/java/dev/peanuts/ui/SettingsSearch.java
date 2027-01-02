@@ -13,9 +13,9 @@ import java.util.Locale;
 public final class SettingsSearch {
     private SettingsSearch() {}
 
-    /** 3DECKER-NX: lower case and without accents, so "nucleos" finds "núcleos" and "vibracao" finds "vibração" */
+    /** 3DECKER-NX: lower case and without accents, so "nucleos" finds "núcleos" and "vibracao" finds "vibração"; the Vietnamese d with a stroke is no accent to NFD */
     static String plain(String s) {
-        return s == null ? "" : ArabicText.fold(java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD).replaceAll("\\p{M}+", "").toLowerCase(Locale.ROOT));
+        return s == null ? "" : ArabicText.fold(java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD).replaceAll("\\p{M}+", "").toLowerCase(Locale.ROOT).replace('\u0111', 'd'));
     }
 
     /** 3DECKER-NX: Home's Find: the name has what was typed, whatever its capitals and accents ("pokemon" finds "Pokémon") */

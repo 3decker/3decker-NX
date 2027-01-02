@@ -3372,7 +3372,6 @@ Ask for a game to be added: opens the Ideas page of the app's GitHub Discussions
 For entry-level phones: games start at a lower resolution scale (0.75x, or 0.5x on the lowest-end GPUs), with RAM saver and the Heat guard on. Automatic turns it on by this phone's GPU and memory. Only the defaults change: what you pick for a game still wins.	Pour les téléphones d'entrée de gamme : les jeux démarrent à une échelle de résolution plus basse (0.75x, ou 0.5x sur les GPU les plus modestes), avec Économie de RAM et Protection thermique activées. Automatique l'active selon le GPU et la mémoire de ce téléphone. Seules les valeurs par défaut changent : ce que vous choisissez pour un jeu l'emporte toujours.
 Off, on in Light mode	Désactivé, activé en mode léger
 Send the developer an idea for the app: a new option, a change or a fix, with no account. Your phone's model and GPU go with it, and ideas are public on GitHub.	Envoyez au développeur une idée pour l'app : une nouvelle option, un changement ou une correction, sans compte. Le modèle de votre téléphone et son GPU l'accompagnent, et les idées sont publiques sur GitHub.
-Opens the help page in the app's language: answers to common questions, and a way to ask the developer.	Ouvre la page d'aide dans la langue de l'app : des réponses aux questions courantes, et un moyen de poser une question au développeur.
 While it charges, Game Booster's "Pause USB PD charging" runs the phone from the charger without heating the battery.	Pendant la charge, l'option « Pause USB PD charging » de Game Booster alimente le téléphone par le chargeur sans chauffer la batterie.
 Battery mode is on in the phone's game panel: this game runs at 30 fps, cooler and longer on the battery.	Le mode Batterie est activé dans le panneau de jeu du téléphone : ce jeu tourne à 30 FPS, plus frais et plus longtemps sur batterie.
 Another GPU driver than last time: it prepares this game's shaders again, so the first minutes may stutter. It gets smoother as you play.	Pilote GPU différent de la dernière fois : il prépare à nouveau les shaders de ce jeu, les premières minutes peuvent donc saccader. Cela devient plus fluide à mesure que vous jouez.
@@ -8657,3 +8656,161 @@ The log helps us find what went wrong. Without it we may not be able to help.	Le
 Send without it	Envoyer sans
 Freeze fix (test)	Correctif de blocage (test)
 Try it if the game freezes or closes some seconds after a level starts. The game then reads counts the graphics chip has just copied, not older ones. Not tested. It may lower the frame rate.	À essayer si le jeu se fige ou se ferme quelques secondes après le début d'un niveau. Le jeu lit alors des comptes que la puce graphique vient de copier, pas des plus anciens. Non testé. Peut baisser les fps.
+# Help chat on this device (HelpList, HelpAsk)
+Ask how to do something	Demandez comment faire quelque chose
+It works without internet. What you type is not sent or kept.	Fonctionne sans internet. Ce que vous écrivez n'est ni envoyé ni gardé.
+What players ask most	Ce que les joueurs demandent le plus
+Answers	Réponses
+I don't know the answer to that. Try other words, or ask the developer.	Je ne connais pas la réponse. Essayez d'autres mots, ou demandez au développeur.
+Still need help?	Besoin d'aide ?
+Help page on the web	Page d'aide sur internet
+Another question	Autre question
+Open it	L'ouvrir
+Opens: {}	Ouvre : {}
+Opens: {}, for {}	Ouvre : {}, pour {}
+This is set on a Switch 1 game's page, and there is no Switch 1 game on Home yet.	Cela se règle sur la page d'un jeu Switch 1, et il n'y en a pas encore à l'accueil.
+This phone does not show that setting.	Ce téléphone n'affiche pas ce réglage.
+Type or tap how to do something and get a short answer in the app's language, with a button that opens the setting. It works without internet, and what you type is not sent or kept. The help page on the web is there too.	Écrivez ou touchez comment faire quelque chose : une réponse courte dans la langue de l'app, avec un bouton qui ouvre le réglage. Cela marche sans internet, et ce que vous écrivez n'est ni envoyé ni gardé. La page d'aide sur internet y est aussi.
+Closest topics	Sujets les plus proches
+How do I start?	Comment commencer ?
+Add the folder with your games. For Switch games, also add your keys and firmware. Then tap a game, prepare it once if it asks, and play.	Ajoutez le dossier de vos jeux. Pour les jeux Switch, ajoutez aussi vos clés et le firmware. Touchez ensuite un jeu, préparez-le une fois s'il le demande, et jouez.
+How do I add my keys?	Comment ajouter mes clés ?
+Choose the prod.keys file from your own console. The app brings no keys and cannot give you any. Yours stay on your phone.	Choisissez le fichier prod.keys de votre propre console. L'app ne contient aucune clé et ne peut pas en fournir. Les vôtres restent sur votre téléphone.
+How do I add the firmware?	Comment ajouter le firmware ?
+Choose your own console's firmware, as a folder or a .zip. Games take their fonts and Mii parts from it. Use the same version as your keys.	Choisissez le firmware de votre propre console, en dossier ou en .zip. Les jeux y prennent leurs polices et les éléments des Mii. Prenez la même version que vos clés.
+Where do I get games?	Où trouver des jeux ?
+The app brings no games, keys or BIOS, and we cannot tell you where to find them. It plays the copies you make of your own games.	L'app ne contient ni jeux, ni clés, ni BIOS, et nous ne pouvons pas vous dire où en trouver. Elle lit les copies que vous faites de vos propres jeux.
+How do I add my games?	Comment ajouter mes jeux ?
+Put your games in a folder on the phone or the SD card, and add that folder here. You can add several. Everything inside shows on Home.	Mettez vos jeux dans un dossier du téléphone ou de la carte SD, et ajoutez ce dossier ici. Vous pouvez en ajouter plusieurs. Tout leur contenu s'affiche à l'accueil.
+Why does my game not show?	Pourquoi mon jeu n'apparaît-il pas ?
+Check that its folder is added, then search again here. Switch files need your keys first, and an update file alone does not show as a game.	Vérifiez que son dossier est ajouté, puis relancez la recherche ici. Les fichiers Switch demandent d'abord vos clés, et une mise à jour seule ne s'affiche pas comme un jeu.
+Which files does each console read?	Quels fichiers chaque console lit-elle ?
+Each console takes its own kinds of file, such as NSP or XCI for Switch. This page lists them all, and says how to install a 3DS .cia.	Chaque console a ses propres types de fichiers, comme NSP ou XCI pour la Switch. Cette page les liste tous et explique comment installer un .cia de 3DS.
+How do I play other consoles?	Comment jouer à d'autres consoles ?
+Add the folder with those games. Then tap Consoles on Home and pick the console. Besides Switch there are 3DS, GameCube, Wii, Wii U and older ones.	Ajoutez le dossier de ces jeux. Touchez ensuite Consoles à l'accueil et choisissez la console. En plus de la Switch, il y a la 3DS, la GameCube, la Wii, la Wii U et d'autres plus anciennes.
+Can I play Switch 2 games?	Puis-je jouer aux jeux Switch 2 ?
+Yes, the ones the app supports. They need the normal edition of the app, a powerful Snapdragon phone and Android 13 or newer. The Legacy and Mali editions do not have them.	Oui, ceux que l'app prend en charge. Il faut l'édition normale de l'app, un téléphone Snapdragon puissant et Android 13 ou plus récent. Les éditions Legacy et Mali ne les ont pas.
+How do I add an update or DLC?	Comment ajouter une mise à jour ou un DLC ?
+Put the update or DLC file in the game's folder, or add its own folder here. Then open the game's page and prepare it. If it was ready already, it offers to take them in.	Mettez le fichier dans le dossier du jeu, ou ajoutez ici son propre dossier. Ouvrez ensuite la page du jeu et préparez-le. S'il était déjà prêt, il propose de les ajouter.
+What does Prepare do, and how long does it take?	Que fait Préparer, et combien de temps faut-il ?
+A Switch game is prepared once on your phone before the first play. A big game can take a long time. Keep the phone charging and with free space; the page shows the time left.	Un jeu Switch est préparé une fois sur votre téléphone avant la première partie. Un gros jeu peut prendre longtemps. Laissez le téléphone en charge avec de l'espace libre ; la page indique le temps restant.
+Preparing is stuck or stops. What do I do?	La préparation est bloquée ou s'arrête. Que faire ?
+The same percentage for a long time is normal in a big game. Keep the phone charging, cool and with the app open. If it stops, the game's page says why and how to go on.	Rester longtemps au même pourcentage est normal pour un gros jeu. Laissez le téléphone en charge, au frais et avec l'app ouverte. Si elle s'arrête, la page du jeu dit pourquoi et comment reprendre.
+How do I know if my game file is damaged?	Comment savoir si mon fichier de jeu est abîmé ?
+This check reads your game files and lists the ones that were damaged while copying. If yours is there, copy it again, or make a new copy from your console.	Cette vérification lit vos fichiers et liste ceux qui ont été abîmés pendant la copie. Si le vôtre y est, copiez-le à nouveau ou refaites une copie depuis votre console.
+Does my game work here?	Mon jeu fonctionne-t-il ici ?
+Search it by name in this list. It shows the versions the app is made for and what other players report. A game that is not there has no support yet.	Cherchez-le par son nom dans cette liste. Elle indique les versions prévues par l'app et l'avis des autres joueurs. Un jeu absent n'est pas encore pris en charge.
+What does Wrong version mean?	Que veut dire Mauvaise version ?
+The app is made for certain versions of each game. Look up yours in this list and add the update it names to the game's folder. Then prepare it.	L'app est faite pour certaines versions de chaque jeu. Cherchez le vôtre dans cette liste et ajoutez à son dossier la mise à jour indiquée. Préparez-le ensuite.
+Can you add a game?	Pouvez-vous ajouter un jeu ?
+Yes, ask for it here. First look in the compatible games list, in case it is there already. We cannot promise a date.	Oui, demandez-le ici. Regardez d'abord la liste des jeux compatibles, au cas où il y serait déjà. Nous ne pouvons pas promettre de date.
+Will it run on my phone?	Est-ce que ça marche sur mon téléphone ?
+This check looks at your phone's Android, memory, graphics chip and driver, and says what each game needs. It does not need a game to run.	Ce test regarde l'Android, la mémoire, la puce graphique et le pilote de votre téléphone, et dit ce qu'il faut à chaque jeu. Aucun jeu n'a besoin d'être lancé.
+Which edition of the app do I need?	Quelle édition de l'app me faut-il ?
+Normal: Snapdragon phones with Android 13 or newer. Legacy: Snapdragon phones with Android 10 to 12, or with an older chip. Mali: phones with another graphics chip. Each installs over the other and keeps your games.	Normale : téléphones Snapdragon avec Android 13 ou plus récent. Legacy : Snapdragon avec Android 10 à 12, ou avec une puce plus ancienne. Mali : téléphones avec une autre puce graphique. Chacune s'installe par-dessus l'autre et garde vos jeux.
+How do I update the app?	Comment mettre à jour l'app ?
+Look for a new version here and install it over the one you have. Your games, saves and settings stay. Do not uninstall the app first: that can delete your saves.	Cherchez ici une nouvelle version et installez-la par-dessus la vôtre. Vos jeux, sauvegardes et réglages restent. Ne désinstallez pas l'app avant : cela peut effacer vos sauvegardes.
+What do I do before I uninstall or change phones?	Que faire avant de désinstaller ou de changer de téléphone ?
+Save a copy first. This makes one .zip with the saves of all your Switch 1 games, in a place you pick. On the new phone, each game's Import save reads that .zip.	Faites d'abord une copie. Ceci crée un .zip avec les sauvegardes de tous vos jeux Switch 1, à l'endroit de votre choix. Sur le nouveau téléphone, Importer une sauvegarde de chaque jeu lit ce .zip.
+A game closes by itself. What can I do?	Un jeu se ferme tout seul. Que faire ?
+Restart the phone, close other apps and try another GPU driver. If it still closes, pick the game here and send the report: it takes the log of what happened with it.	Redémarrez le téléphone, fermez les autres apps et essayez un autre pilote GPU. S'il se ferme encore, choisissez le jeu ici et envoyez le rapport : il contient le journal de ce qui s'est passé.
+The screen stays black. What do I do?	L'écran reste noir. Que faire ?
+Wait first: a game's first start can take a while. If it stays black, pick another GPU driver for this game. On a Mali phone, use the Mali edition of the app.	Attendez d'abord : le premier lancement d'un jeu peut être long. S'il reste noir, choisissez un autre pilote GPU pour ce jeu. Sur un téléphone Mali, prenez l'édition Mali de l'app.
+The picture looks wrong or things are missing. What do I do?	L'image est mauvaise ou il manque des choses. Que faire ?
+On the first start, parts of the picture can be missing for a moment. If it stays wrong, try another GPU driver for this game. If nothing helps, report it with a picture of the screen.	Au premier lancement, des parties de l'image peuvent manquer un instant. Si elle reste mauvaise, essayez un autre pilote GPU pour ce jeu. Si rien n'aide, signalez-le avec une capture d'écran.
+Which GPU driver should I use?	Quel pilote GPU utiliser ?
+Open this row: the app names the driver it advises for your phone. On most Snapdragon phones it is a Turnip driver; on other phones, usually the phone's own. If a game already runs well, keep what you have.	Ouvrez cette ligne : l'app indique le pilote conseillé pour votre téléphone. Sur la plupart des Snapdragon, c'est un Turnip ; ailleurs, le plus souvent celui du téléphone. Si un jeu tourne déjà bien, gardez le vôtre.
+How do I install or change a GPU driver?	Comment installer ou changer un pilote GPU ?
+Open this row and pick one from the list, or add a driver .zip you already have. You can go back to the phone's own driver at any time. A game can also have its own driver on its page.	Ouvrez cette ligne et choisissez-en un dans la liste, ou ajoutez un .zip de pilote que vous avez déjà. Vous pouvez revenir au pilote du téléphone à tout moment. Un jeu peut aussi avoir son propre pilote, sur sa page.
+Why does it say Not ready for this game?	Pourquoi est-il écrit Pas prêt pour ce jeu ?
+Almost always the GPU driver lacks something the game needs. This check says what is missing. Another driver can fix it, but not on every phone.	Presque toujours, il manque au pilote GPU quelque chose dont le jeu a besoin. Ce test dit quoi. Un autre pilote peut régler cela, mais pas sur tous les téléphones.
+The game is slow. How do I make it faster?	Le jeu est lent. Comment l'accélérer ?
+Lower this scale to 0.75x or 0.5x: the picture is softer and the phone works less. Close other apps, and let a hot phone cool down. In the first minutes a game can stutter more.	Baissez cette échelle à 0.75x ou 0.5x : l'image est plus douce et le téléphone travaille moins. Fermez les autres apps et laissez refroidir un téléphone chaud. Les premières minutes peuvent saccader davantage.
+Why does the game stutter at first?	Pourquoi le jeu saccade-t-il au début ?
+The first time you see a scene, the game makes its graphics for your phone. Each scene is smoother the next time. Leave this switch on: it turns most of those stops into a short pop-in.	La première fois qu'une scène s'affiche, le jeu crée ses graphismes pour votre téléphone. Elle est plus fluide la fois suivante. Laissez cet interrupteur activé : il remplace la plupart de ces arrêts par des objets qui apparaissent un peu après.
+The game runs in slow motion. Why?	Le jeu tourne au ralenti. Pourquoi ?
+Many games slow down when the frame rate drops, as on the console. Where this row shows, turn it on and the game keeps its speed. Else make the picture lighter with the resolution scale.	Beaucoup de jeux ralentissent quand les images par seconde baissent, comme sur la console. Si cette ligne s'affiche, activez-la et le jeu garde sa vitesse. Sinon, allégez l'image avec l'échelle de résolution.
+My phone gets hot. What can I do?	Mon téléphone chauffe. Que faire ?
+Choose here what a game does shortly before the phone slows down: a lower resolution, or 30 fps where the game keeps its speed. A lower frame rate limit and a cooler help too.	Choisissez ici ce que fait un jeu juste avant que le téléphone ralentisse : une résolution plus basse, ou 30 fps là où le jeu garde sa vitesse. Une limite d'images plus basse et un ventilateur aident aussi.
+How do I use less battery?	Comment utiliser moins de batterie ?
+Turn this on for the game: it holds the graphics chip back, so the phone stays cooler and lasts longer. It starts with the game's next start. A lower frame rate limit saves battery too.	Activez ceci pour le jeu : la puce graphique est freinée, le téléphone reste plus frais et tient plus longtemps. Cela commence au prochain lancement du jeu. Une limite d'images plus basse économise aussi la batterie.
+The phone runs out of memory. What can I do?	Le téléphone manque de mémoire. Que faire ?
+Android closes a game when memory runs out. Close other apps, restart the phone and choose Save memory here. The biggest games may still not fit in a phone with 8 GB or less.	Android ferme un jeu quand la mémoire manque. Fermez les autres apps, redémarrez le téléphone et choisissez ici Économiser la mémoire. Les plus gros jeux peuvent ne pas tenir dans un téléphone de 8 Go ou moins.
+My phone is not powerful. Which settings help?	Mon téléphone n'est pas puissant. Quels réglages aident ?
+This mode sets games lighter for entry-level phones: a lower resolution, less memory and care for heat. On Automatic the app turns it on by itself when your phone needs it.	Ce mode allège les jeux pour les téléphones d'entrée de gamme : résolution plus basse, moins de mémoire et attention à la chaleur. Sur Automatique, l'app l'active seule quand votre téléphone en a besoin.
+How do I set 30, 60 or more fps?	Comment mettre 30, 60 fps ou plus ?
+This is the highest frame rate a game may reach. A lower limit saves battery and heat. A higher one only helps if the game and your phone can go that fast.	C'est le maximum qu'un jeu peut atteindre. Une limite plus basse économise la batterie et la chaleur. Une plus haute n'aide que si le jeu et votre téléphone peuvent aller aussi vite.
+How do I turn on frame generation?	Comment activer la génération d'images ?
+It draws extra frames between the game's own, so motion looks smoother. Buttons answer a little later. The game itself does not run faster, so it helps most when it is already steady.	Elle dessine des images en plus entre celles du jeu, et le mouvement paraît plus fluide. Les boutons répondent un peu plus tard. Le jeu lui-même n'est pas plus rapide : elle aide surtout quand il est déjà stable.
+How do I get a sharper picture?	Comment avoir une image plus nette ?
+Raise this scale above 1x: the picture is sharper and the phone works harder. If the game gets slow or the phone hot, go back to 1x. It starts with the game's next start.	Montez cette échelle au-dessus de 1x : l'image est plus nette et le téléphone travaille plus. Si le jeu ralentit ou si le téléphone chauffe, revenez à 1x. Cela commence au prochain lancement du jeu.
+How do I fill the screen without black bars?	Comment remplir l'écran sans bandes noires ?
+The black bars keep the game's own shape. Here you can stretch the picture over the whole screen. Some games also offer to draw for your screen's shape, with nothing stretched.	Les bandes noires gardent le format du jeu. Ici, vous pouvez étirer l'image sur tout l'écran. Certains jeux proposent aussi de dessiner au format de votre écran, sans rien étirer.
+How do I switch between docked and handheld?	Comment passer du mode TV au mode portable ?
+Docked draws as on a TV: sharper and heavier. Handheld draws as on the console's own screen: lighter, so it helps a slow or hot phone.	Le mode TV dessine comme sur un téléviseur : plus net et plus lourd. Le mode portable dessine comme sur l'écran de la console : plus léger, il aide un téléphone lent ou chaud.
+The sound crackles or is missing. What do I do?	Le son grésille ou il n'y en a pas. Que faire ?
+Check the phone's volume first. Sound often breaks up when the game is slow, so try a lower resolution scale. If it goes on, report it here right after it happens, so the log shows it.	Vérifiez d'abord le volume du téléphone. Le son se coupe souvent quand le jeu est lent : essayez une échelle de résolution plus basse. Si cela continue, signalez-le ici juste après, pour que le journal le montre.
+How do I report a problem?	Comment signaler un problème ?
+Pick the game here, say what happens and send it. You need no account. The log goes with it, without your folders and file names. Reports are public on GitHub.	Choisissez le jeu ici, dites ce qui se passe et envoyez. Aucun compte n'est nécessaire. Le journal part avec, sans vos dossiers ni vos noms de fichiers. Les rapports sont publics sur GitHub.
+How do I send the log?	Comment envoyer le journal ?
+Do it right after the problem, before you start the game again. This shares the newest log with the app you pick. It takes out your folders and file names, but look at it before you post it in public.	Faites-le juste après le problème, avant de relancer le jeu. Ceci partage le journal le plus récent avec l'app de votre choix. Vos dossiers et noms de fichiers sont retirés, mais relisez-le avant de le publier.
+How do I free up space?	Comment libérer de l'espace ?
+This page finds leftovers and old files and removes the ones you tick. Saves are never in the list. In the same section, Free up space deletes the original file of a game that is already prepared.	Cette page trouve les restes et les vieux fichiers et supprime ceux que vous cochez. Les sauvegardes n'y sont jamais. Dans la même section, Libérer de l'espace efface le fichier d'origine d'un jeu déjà préparé.
+Can I play without a second copy of the game?	Puis-je jouer sans deuxième copie du jeu ?
+Yes, with this on, NSP and XCI files are used as they are, which saves many gigabytes. The original files must then stay where they are. NSZ and XCZ files still need a copy.	Oui, avec ceci activé, les fichiers NSP et XCI servent tels quels, ce qui économise beaucoup de gigaoctets. Les fichiers d'origine doivent alors rester à leur place. Les NSZ et XCZ demandent toujours une copie.
+How do I back up my save?	Comment copier ma sauvegarde ?
+This copies the save of one game into a backup you can bring back later. The game and its save stay as they are. The app also keeps the last automatic copies after each session, unless you turned that off.	Ceci copie la sauvegarde d'un jeu, et vous pourrez la reprendre plus tard. Le jeu et sa sauvegarde ne changent pas. L'app garde aussi les dernières copies automatiques après chaque partie, sauf si vous l'avez désactivé.
+How do I bring in a save from another app or phone?	Comment récupérer une sauvegarde d'une autre app ou d'un autre téléphone ?
+Pick the save as a .zip or a folder. The save you have now is copied first. It must be a save of the same game.	Choisissez la sauvegarde, en .zip ou en dossier. Celle que vous avez maintenant est d'abord copiée. Elle doit venir du même jeu.
+I lost my save. How do I get it back?	J'ai perdu ma sauvegarde. Comment la retrouver ?
+Look at the backups listed here and pick one by its date. The save you have now is copied first, so you can go back. Without a backup, the app cannot bring a deleted save back.	Regardez les copies listées ici et choisissez-en une par sa date. La sauvegarde actuelle est d'abord copiée, vous pourrez donc revenir en arrière. Sans copie, l'app ne peut pas retrouver une sauvegarde effacée.
+Can I keep my saves in a folder of mine?	Puis-je garder mes sauvegardes dans un dossier à moi ?
+Yes. Pick a folder here and every Switch 1 save is copied there. They then stay when the app is uninstalled, and a sync app can copy them off the phone.	Oui. Choisissez un dossier ici et chaque sauvegarde Switch 1 y est copiée. Elles restent alors si l'app est désinstallée, et une app de synchronisation peut les copier hors du téléphone.
+Can several people have their own save?	Plusieurs personnes peuvent-elles avoir leur sauvegarde ?
+Yes. Add a user for each person here and choose who plays. Each one has their own saves.	Oui. Ajoutez ici un utilisateur par personne et choisissez qui joue. Chacun a ses propres sauvegardes.
+How do I connect a controller?	Comment connecter une manette ?
+Pair it in Android's Bluetooth settings or plug it in by USB, then open a game. Here you see each player's controller and can set its buttons, sticks and vibration.	Associez-la dans le Bluetooth d'Android ou branchez-la en USB, puis ouvrez un jeu. Ici, vous voyez la manette de chaque joueur et réglez ses boutons, ses sticks et ses vibrations.
+How do I change the buttons?	Comment changer les boutons ?
+Choose here which button of your controller presses which console button, for this game. To change them for all games, open your controller in Settings, Controls.	Choisissez ici quel bouton de votre manette appuie sur quel bouton de la console, pour ce jeu. Pour tous les jeux, ouvrez votre manette dans Paramètres, Commandes.
+How do I change the touch buttons on the screen?	Comment changer les boutons tactiles à l'écran ?
+Here you set their size, how much they show, where they are and when they appear. You can also hide them while a controller is connected.	Ici, vous réglez leur taille, leur transparence, leur place et quand ils s'affichent. Vous pouvez aussi les cacher quand une manette est connectée.
+How do I aim by moving the phone?	Comment viser en bougeant le téléphone ?
+Games that use motion take it from the phone or from your controller, if it has it. Here you set how far a turn moves the aim. Invert motion, next to it, turns it around.	Les jeux à mouvements utilisent ceux du téléphone ou de votre manette, si elle en a. Ici, vous réglez de combien un mouvement déplace le viseur. Juste à côté, vous pouvez inverser le sens.
+How do I turn vibration on or off?	Comment activer ou couper les vibrations ?
+This switch lets the game shake the controller, or the phone when no controller is connected.	Cet interrupteur laisse le jeu faire vibrer la manette, ou le téléphone si aucune manette n'est connectée.
+How do I open the menu while I play?	Comment ouvrir le menu pendant le jeu ?
+Press the phone's Back, or swipe in from the side of the screen. With a controller, press Home, or hold − and +. Here you can choose other buttons for it.	Appuyez sur Retour, ou glissez depuis le bord de l'écran. Avec une manette, appuyez sur Home, ou maintenez − et +. Ici, vous pouvez choisir d'autres boutons.
+How do I play on a TV?	Comment jouer sur une télé ?
+Connect the TV by cable or wirelessly and choose Play on the TV here. The next game you start shows there in full screen, and the phone's screen goes black.	Connectez la télé par câble ou sans fil et choisissez ici de jouer sur la TV. Le prochain jeu lancé s'y affiche en plein écran, et l'écran du téléphone devient noir.
+What does the second screen show?	Que montre le deuxième écran ?
+Some games have a companion page with their map, items or stats. It shows on a second screen, or beside the game while a controller is connected. Install them here.	Certains jeux ont une page compagnon avec leur carte, leurs objets ou leurs chiffres. Elle s'affiche sur un deuxième écran, ou à côté du jeu avec une manette connectée. Installez-les ici.
+How do I stop the screen from turning?	Comment empêcher l'écran de tourner ?
+Here you choose if a game stays in landscape, on one side only, or turns with the phone.	Ici, vous choisissez si un jeu reste en paysage, d'un seul côté, ou tourne avec le téléphone.
+How do I show or hide the fps numbers?	Comment afficher ou cacher les chiffres de fps ?
+This switch shows or hides the numbers over the game. Tap the row to pick which ones show, their size and where they go.	Cet interrupteur affiche ou cache les chiffres par-dessus le jeu. Touchez la ligne pour choisir lesquels, leur taille et leur place.
+How do I add mods?	Comment ajouter des mods ?
+Open the game's Mods & Cheats page and tap Add: you can pick a .zip or a folder, or look for mods for this game. A mod must be made for your version of the game. It works from the next start.	Ouvrez la page Mods et cheats du jeu et touchez Ajouter : choisissez un .zip ou un dossier, ou cherchez des mods pour ce jeu. Le mod doit être fait pour votre version du jeu. Il agit au prochain lancement.
+How do I use cheats?	Comment utiliser des cheats ?
+Open the game's Mods & Cheats page, pick Cheats, and add a cheat file or look for some. They must be for your version of the game. Turn one on and it works at once while you play.	Ouvrez la page Mods et cheats du jeu, choisissez les cheats, et ajoutez un fichier ou cherchez-en. Ils doivent être faits pour votre version du jeu. Activez-en un : il agit tout de suite pendant le jeu.
+Can I play online or with friends?	Puis-je jouer en ligne ou avec des amis ?
+Switch games cannot be played over the internet here. Some Switch 1 games can be played together on the same Wi-Fi: those have a tile for it on their page. Everyone needs the same version of the game.	Ici, les jeux Switch ne se jouent pas par internet. Certains jeux Switch 1 se jouent ensemble sur le même Wi-Fi : ils ont une tuile pour cela sur leur page. Tout le monde doit avoir la même version du jeu.
+How do I use amiibo?	Comment utiliser les amiibo ?
+Turn this on, and games find your amiibo on the app's own stand. You need no figure. It starts with the game's next start, and a game can have its own switch.	Activez ceci et les jeux trouvent vos amiibo sur le socle de l'app. Aucune figurine n'est nécessaire. Cela commence au prochain lancement, et un jeu peut avoir son propre interrupteur.
+How do I change the language of a game?	Comment changer la langue d'un jeu ?
+Pick a language here; the game uses it from its next start, if it has it. For all games at once, use Console language in Settings, Console.	Choisissez une langue ici ; le jeu l'utilise au prochain lancement, s'il la propose. Pour tous les jeux à la fois, utilisez Langue de la console dans Paramètres, Console.
+How do I change the language of the app?	Comment changer la langue de l'app ?
+Pick it here. Automatic follows your phone. Games keep their own language.	Choisissez-la ici. Automatique suit votre téléphone. Les jeux gardent leur propre langue.
+How do I change how the app looks?	Comment changer l'apparence de l'app ?
+Choose the app's background and colours here. Home view, in the same section, changes how your games are laid out. Games never change.	Choisissez ici le fond et les couleurs de l'app. Dans la même section, vous pouvez changer la disposition de vos jeux à l'accueil. Les jeux ne changent pas.
+How do I hide the technical text and notices?	Comment cacher le texte technique et les avis ?
+Keep this on: a game then starts with its cover instead of lines of text, and without notices about graphics over it. The logs keep every detail.	Laissez ceci activé : un jeu s'ouvre alors avec sa jaquette au lieu de lignes de texte, et sans avis sur les graphismes. Les journaux gardent tous les détails.
+I used Peanuts before. Can I bring my games?	J'utilisais Peanuts. Puis-je reprendre mes jeux ?
+Yes. This guide shows how to bring your games, prepared games and saves, step by step, without preparing everything again.	Oui. Ce guide explique pas à pas comment reprendre vos jeux, ce qui est déjà préparé et vos sauvegardes, sans tout préparer à nouveau.
+Is there a version for iPhone or PC?	Existe-t-il une version pour iPhone ou PC ?
+No. 3decker-NX is only for Android phones, tablets and handhelds, with 64 bits and Android 10 or newer.	Non. 3decker-NX est réservé aux téléphones, tablettes et consoles portables Android, en 64 bits, avec Android 10 ou plus récent.
+How do I talk to the developer?	Comment parler au développeur ?
+Write your question here, with no account. The answer shows in the app when you open it. Questions are public on GitHub, so leave out anything private.	Écrivez votre question ici, sans compte. La réponse s'affiche dans l'app quand vous l'ouvrez. Les questions sont publiques sur GitHub : n'y mettez rien de privé.
+How do I remove a game?	Comment retirer un jeu ?
+Open the game's Files page and tap Remove game, at the end. Tick the files you want to delete too; with nothing ticked, no file is deleted, and a game still in your folders can show again. Your saves stay.	Ouvrez la page Fichiers du jeu et touchez Retirer le jeu, à la fin. Cochez les fichiers à supprimer aussi ; si rien n'est coché, aucun fichier n'est supprimé, et un jeu encore dans vos dossiers peut réapparaître. Vos sauvegardes restent.
+Can I save at any moment with save states?	Puis-je sauvegarder à tout moment, avec des états ?
+Yes, in most Switch 1 games. Turn on Save states on the game's Advanced page; it is experimental. The game menu then has Save states. Keep using the game's own save too.	Oui, dans la plupart des jeux Switch 1. Activez États sauvegardés sur la page Avancé du jeu ; c'est expérimental. Le menu du jeu a alors États sauvegardés. Gardez aussi la sauvegarde du jeu lui-même.

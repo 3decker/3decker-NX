@@ -638,6 +638,13 @@ public final class Library {
         return null;
     }
 
+    /** 3DECKER-NX: every game the scan found that scannedGame knows, {title ID, name} (GamePagePort.games) */
+    public static List<String[]> scannedGames() {
+        List<String[]> out = new ArrayList<>();
+        for (LibraryScanner.Title t : lastTitles) if (t.launch != null || t.base != null || t.home != null) out.add(new String[] {t.titleId, t.name.isEmpty() ? t.titleId : t.name});
+        return out;
+    }
+
     // ---- The covers kept from earlier runs ----
 
     private static boolean iconsPreloaded;

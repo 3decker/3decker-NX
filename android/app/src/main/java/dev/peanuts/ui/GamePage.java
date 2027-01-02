@@ -127,6 +127,19 @@ public final class GamePage {
     /** GameSettings.openOn (GamePagePort.at): the page opens at this area (null: the tiles) */
     public static void openAt(String key) { pending = key; }
 
+    /** 3DECKER-NX: the same with a row of it to show (null: the area alone), before the page opens there (HelpAsk) */
+    static void openAt(String key, String row) { pending = key; wantArea = key; wantTitle = row; }
+
+    /** 3DECKER-NX: the title ID and the name of the game whose page shows in this window, null when none does */
+    static String[] showing(Activity a) { return a == owner && facts != null && pane != null && pane.isAttachedToWindow() ? new String[] {facts.titleId, facts.name} : null; }
+
+    /** 3DECKER-NX: a row of the page that shows (null: the area alone); false when this game has no such area */
+    static boolean showRow(String key, String row) {
+        if (!shown.contains(key)) return false;
+        jump(key, row);
+        return true;
+    }
+
     /** L1 / R1 (GamePagePort.step): the area before or after; false on the tiles; null when this page does not show */
     public static Boolean step(String titleId, int delta) {
         if (pane == null || !pane.isAttachedToWindow() || !titleId.equals(areaFor)) return null;
@@ -1100,7 +1113,9 @@ public final class GamePage {
             out.group("This game", hits);
             List<SearchSheet.Hit> adv = shown.contains(GameAreas.ADVANCED) ? AdvancedPort.hits(a, query, f.titleId, f.name) : new ArrayList<>();
             out.group("Advanced", adv);
-            if (hits.isEmpty() && adv.isEmpty()) out.note("Nothing matches. Try another word, or a word of what the setting does.");
+            List<SearchSheet.Hit> said = HelpAsk.answers(a, query, null);   // 3DECKER-NX
+            out.group("Answers", said);
+            if (hits.isEmpty() && adv.isEmpty() && said.isEmpty()) out.note("Nothing matches. Try another word, or a word of what the setting does.");
             out.group("Settings of the whole app", java.util.Collections.singletonList(new SearchSheet.Hit(Lang.format(a, "Search Settings for: {}", query.trim()), null, "search", () -> {
                 dev.nxnative.android.GamePagePort.showSettings(a, null);
                 a.getWindow().getDecorView().post(() -> SettingsPage.openSearch(a, query));

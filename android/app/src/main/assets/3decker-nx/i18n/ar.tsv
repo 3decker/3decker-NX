@@ -3372,7 +3372,6 @@ Ask for a game to be added: opens the Ideas page of the app's GitHub Discussions
 For entry-level phones: games start at a lower resolution scale (0.75x, or 0.5x on the lowest-end GPUs), with RAM saver and the Heat guard on. Automatic turns it on by this phone's GPU and memory. Only the defaults change: what you pick for a game still wins.	للهواتف الضعيفة: تبدأ الألعاب بمقياس دقة أقل (0.75x، أو 0.5x على أضعف معالجات الرسوميات)، مع تفعيل «توفير RAM» وحارس الحرارة. «تلقائي» يفعّله حسب GPU وذاكرة هذا الهاتف. تتغير الافتراضيات فقط: ما تختاره للعبة هو الغالب.
 Off, on in Light mode	متوقف، ومفعل في الوضع الخفيف
 Send the developer an idea for the app: a new option, a change or a fix, with no account. Your phone's model and GPU go with it, and ideas are public on GitHub.	أرسل للمطور فكرة للتطبيق: خيارًا جديدًا أو تغييرًا أو إصلاحًا، بلا حساب. يُرسل معها طراز هاتفك وGPU، والأفكار علنية على GitHub.
-Opens the help page in the app's language: answers to common questions, and a way to ask the developer.	يفتح صفحة المساعدة بلغة التطبيق: إجابات على الأسئلة الشائعة، وطريقة لسؤال المطور.
 While it charges, Game Booster's "Pause USB PD charging" runs the phone from the charger without heating the battery.	أثناء الشحن، خيار «Pause USB PD charging» في Game Booster يشغل الهاتف من الشاحن دون تسخين البطارية.
 Battery mode is on in the phone's game panel: this game runs at 30 fps, cooler and longer on the battery.	وضع البطارية مفعل في لوحة ألعاب الهاتف: تعمل هذه اللعبة بـ 30 إطارًا، بحرارة أقل ومدة أطول على البطارية.
 Another GPU driver than last time: it prepares this game's shaders again, so the first minutes may stutter. It gets smoother as you play.	تعريف GPU غير الذي استُخدم آخر مرة: يعيد تجهيز مظللات هذه اللعبة، لذا قد تتقطع الدقائق الأولى. تصبح أسلس أثناء لعبك.
@@ -8654,3 +8653,161 @@ The log helps us find what went wrong. Without it we may not be able to help.	ي
 Send without it	إرسال بدونه
 Freeze fix (test)	إصلاح التجمد (اختبار)
 Try it if the game freezes or closes some seconds after a level starts. The game then reads counts the graphics chip has just copied, not older ones. Not tested. It may lower the frame rate.	جربه إذا تجمدت اللعبة أو انغلقت بعد ثوانٍ من بدء مرحلة. تقرأ اللعبة حينها أعدادًا نسختها GPU للتو، لا أعدادًا أقدم. لم يُختبر. قد يخفض معدل الإطارات.
+# Help chat on this device (HelpList, HelpAsk)
+Ask how to do something	اسأل كيف تفعل شيئًا
+It works without internet. What you type is not sent or kept.	يعمل دون إنترنت. ما تكتبه لا يُرسل ولا يُحفظ.
+What players ask most	أكثر ما يسأل عنه اللاعبون
+Answers	الإجابات
+I don't know the answer to that. Try other words, or ask the developer.	لا أعرف جواب ذلك. جرّب كلمات أخرى أو اسأل المطور.
+Still need help?	هل ما زلت تحتاج إلى مساعدة؟
+Help page on the web	صفحة المساعدة على الإنترنت
+Another question	سؤال آخر
+Open it	افتحه
+Opens: {}	يفتح: {}
+Opens: {}, for {}	يفتح: {}، في {}
+This is set on a Switch 1 game's page, and there is no Switch 1 game on Home yet.	يُضبط هذا في صفحة لعبة Switch 1، ولا توجد بعد لعبة Switch 1 في الرئيسية.
+This phone does not show that setting.	هذا الهاتف لا يعرض ذلك الإعداد.
+Type or tap how to do something and get a short answer in the app's language, with a button that opens the setting. It works without internet, and what you type is not sent or kept. The help page on the web is there too.	اكتب كيف تفعل شيئًا أو اضغط عليه لتحصل على جواب قصير بلغة التطبيق، مع زر يفتح الإعداد. يعمل دون إنترنت، وما تكتبه لا يُرسل ولا يُحفظ. وصفحة المساعدة على الإنترنت هناك أيضًا.
+Closest topics	أقرب المواضيع
+How do I start?	كيف أبدأ؟
+Add the folder with your games. For Switch games, also add your keys and firmware. Then tap a game, prepare it once if it asks, and play.	أضف المجلد الذي فيه ألعابك. لألعاب Switch أضف أيضًا مفاتيحك والبرنامج الثابت. ثم اضغط على لعبة، وجهّزها مرة واحدة إن طُلب ذلك، والعب.
+How do I add my keys?	كيف أضيف مفاتيحي؟
+Choose the prod.keys file from your own console. The app brings no keys and cannot give you any. Yours stay on your phone.	اختر ملف prod.keys من جهازك أنت. التطبيق لا يحتوي على مفاتيح ولا يستطيع إعطاءك أيًا منها. مفاتيحك تبقى على هاتفك.
+How do I add the firmware?	كيف أضيف البرنامج الثابت؟
+Choose your own console's firmware, as a folder or a .zip. Games take their fonts and Mii parts from it. Use the same version as your keys.	اختر البرنامج الثابت من جهازك أنت، كمجلد أو ملف .zip. تأخذ الألعاب منه الخطوط وأجزاء Mii. استخدم الإصدار نفسه الذي لمفاتيحك.
+Where do I get games?	من أين أحصل على الألعاب؟
+The app brings no games, keys or BIOS, and we cannot tell you where to find them. It plays the copies you make of your own games.	لا يحتوي التطبيق على ألعاب أو مفاتيح أو BIOS، ولا نستطيع أن نخبرك أين تجدها. هو يشغّل النسخ التي تصنعها من ألعابك أنت.
+How do I add my games?	كيف أضيف ألعابي؟
+Put your games in a folder on the phone or the SD card, and add that folder here. You can add several. Everything inside shows on Home.	ضع ألعابك في مجلد على الهاتف أو بطاقة SD، ثم أضف هذا المجلد هنا. يمكنك إضافة عدة مجلدات. كل ما بداخلها يظهر في الرئيسية.
+Why does my game not show?	لماذا لا تظهر لعبتي؟
+Check that its folder is added, then search again here. Switch files need your keys first, and an update file alone does not show as a game.	تأكد من إضافة مجلدها، ثم أعد البحث هنا. ملفات Switch تحتاج إلى مفاتيحك أولًا، وملف التحديث وحده لا يظهر كلعبة.
+Which files does each console read?	ما الملفات التي يقرؤها كل جهاز؟
+Each console takes its own kinds of file, such as NSP or XCI for Switch. This page lists them all, and says how to install a 3DS .cia.	لكل جهاز أنواع ملفات خاصة به، مثل NSP أو XCI لجهاز Switch. تعرضها هذه الصفحة كلها، وتشرح كيف تثبّت ملف .cia لجهاز 3DS.
+How do I play other consoles?	كيف ألعب ألعاب أجهزة أخرى؟
+Add the folder with those games. Then tap Consoles on Home and pick the console. Besides Switch there are 3DS, GameCube, Wii, Wii U and older ones.	أضف المجلد الذي فيه تلك الألعاب. ثم اضغط على الأجهزة في الرئيسية واختر الجهاز. إلى جانب Switch هناك 3DS وGameCube وWii وWii U وأجهزة أقدم.
+Can I play Switch 2 games?	هل يمكنني لعب ألعاب Switch 2؟
+Yes, the ones the app supports. They need the normal edition of the app, a powerful Snapdragon phone and Android 13 or newer. The Legacy and Mali editions do not have them.	نعم، الألعاب التي يدعمها التطبيق. تحتاج إلى النسخة العادية من التطبيق وهاتف Snapdragon قوي وAndroid 13 أو أحدث. نسختا Legacy وMali لا تحتويان عليها.
+How do I add an update or DLC?	كيف أضيف تحديثًا أو محتوى إضافيًا؟
+Put the update or DLC file in the game's folder, or add its own folder here. Then open the game's page and prepare it. If it was ready already, it offers to take them in.	ضع الملف في مجلد اللعبة، أو أضف مجلده الخاص هنا. ثم افتح صفحة اللعبة وجهّزها. إن كانت جاهزة من قبل فسيعرض عليك إدخاله.
+What does Prepare do, and how long does it take?	ماذا يفعل التجهيز، وكم يستغرق؟
+A Switch game is prepared once on your phone before the first play. A big game can take a long time. Keep the phone charging and with free space; the page shows the time left.	تُجهَّز لعبة Switch مرة واحدة على هاتفك قبل أول لعب. قد تستغرق اللعبة الكبيرة وقتًا طويلًا. أبقِ الهاتف في الشحن مع مساحة فارغة؛ تعرض الصفحة الوقت المتبقي.
+Preparing is stuck or stops. What do I do?	التجهيز عالق أو يتوقف. ماذا أفعل؟
+The same percentage for a long time is normal in a big game. Keep the phone charging, cool and with the app open. If it stops, the game's page says why and how to go on.	البقاء طويلًا على النسبة نفسها أمر عادي في لعبة كبيرة. أبقِ الهاتف في الشحن وباردًا والتطبيق مفتوحًا. إن توقف فصفحة اللعبة تذكر السبب وكيف تكمل.
+How do I know if my game file is damaged?	كيف أعرف إن كان ملف لعبتي تالفًا؟
+This check reads your game files and lists the ones that were damaged while copying. If yours is there, copy it again, or make a new copy from your console.	يقرأ هذا الفحص ملفات ألعابك ويعرض ما تلف منها أثناء النسخ. إن وجدت ملفك فيها فانسخه من جديد، أو اصنع نسخة جديدة من جهازك.
+Does my game work here?	هل تعمل لعبتي هنا؟
+Search it by name in this list. It shows the versions the app is made for and what other players report. A game that is not there has no support yet.	ابحث عنها بالاسم في هذه القائمة. تعرض الإصدارات التي صُنع لها التطبيق وما يقوله لاعبون آخرون. اللعبة غير الموجودة ليست مدعومة بعد.
+What does Wrong version mean?	ماذا يعني إصدار خاطئ؟
+The app is made for certain versions of each game. Look up yours in this list and add the update it names to the game's folder. Then prepare it.	صُنع التطبيق لإصدارات معينة من كل لعبة. ابحث عن لعبتك في هذه القائمة وأضف إلى مجلدها التحديث المذكور. ثم جهّزها.
+Can you add a game?	هل يمكنكم إضافة لعبة؟
+Yes, ask for it here. First look in the compatible games list, in case it is there already. We cannot promise a date.	نعم، اطلبها هنا. انظر أولًا في قائمة الألعاب المتوافقة فقد تكون موجودة. لا نستطيع أن نعد بموعد.
+Will it run on my phone?	هل يعمل على هاتفي؟
+This check looks at your phone's Android, memory, graphics chip and driver, and says what each game needs. It does not need a game to run.	ينظر هذا الفحص إلى Android والذاكرة وشريحة الرسوميات والتعريف في هاتفك، ويذكر ما تحتاجه كل لعبة. لا حاجة إلى تشغيل لعبة.
+Which edition of the app do I need?	أي نسخة من التطبيق أحتاج؟
+Normal: Snapdragon phones with Android 13 or newer. Legacy: Snapdragon phones with Android 10 to 12, or with an older chip. Mali: phones with another graphics chip. Each installs over the other and keeps your games.	العادية: هواتف Snapdragon مع Android 13 أو أحدث. Legacy: هواتف Snapdragon مع Android من 10 إلى 12، أو بشريحة أقدم. Mali: هواتف بشريحة رسوميات أخرى. تُثبَّت كل نسخة فوق الأخرى وتبقى ألعابك.
+How do I update the app?	كيف أحدّث التطبيق؟
+Look for a new version here and install it over the one you have. Your games, saves and settings stay. Do not uninstall the app first: that can delete your saves.	ابحث هنا عن إصدار جديد وثبّته فوق الموجود لديك. تبقى ألعابك وحفظك وإعداداتك. لا تحذف التطبيق أولًا: قد يمسح ذلك حفظك.
+What do I do before I uninstall or change phones?	ماذا أفعل قبل حذف التطبيق أو تغيير الهاتف؟
+Save a copy first. This makes one .zip with the saves of all your Switch 1 games, in a place you pick. On the new phone, each game's Import save reads that .zip.	اصنع نسخة أولًا. ينشئ هذا ملف .zip واحدًا فيه حفظ كل ألعاب Switch 1 لديك في مكان تختاره. على الهاتف الجديد يقرأ «استيراد حفظ» في كل لعبة ذلك الملف.
+A game closes by itself. What can I do?	لعبة تُغلق من تلقاء نفسها. ماذا أفعل؟
+Restart the phone, close other apps and try another GPU driver. If it still closes, pick the game here and send the report: it takes the log of what happened with it.	أعد تشغيل الهاتف وأغلق التطبيقات الأخرى وجرّب تعريف GPU آخر. إن ظلت تُغلق فاختر اللعبة هنا وأرسل البلاغ: يحمل معه سجل ما حدث.
+The screen stays black. What do I do?	تبقى الشاشة سوداء. ماذا أفعل؟
+Wait first: a game's first start can take a while. If it stays black, pick another GPU driver for this game. On a Mali phone, use the Mali edition of the app.	انتظر أولًا: قد يطول أول تشغيل للعبة. إن بقيت سوداء فاختر تعريف GPU آخر لهذه اللعبة. على هاتف Mali استخدم نسخة Mali من التطبيق.
+The picture looks wrong or things are missing. What do I do?	الصورة خاطئة أو تنقصها أشياء. ماذا أفعل؟
+On the first start, parts of the picture can be missing for a moment. If it stays wrong, try another GPU driver for this game. If nothing helps, report it with a picture of the screen.	في أول تشغيل قد تغيب أجزاء من الصورة للحظة. إن بقيت خاطئة فجرّب تعريف GPU آخر لهذه اللعبة. إن لم ينفع شيء فأبلغ عنها مع صورة للشاشة.
+Which GPU driver should I use?	أي تعريف GPU أستخدم؟
+Open this row: the app names the driver it advises for your phone. On most Snapdragon phones it is a Turnip driver; on other phones, usually the phone's own. If a game already runs well, keep what you have.	افتح هذا السطر: يذكر التطبيق التعريف الذي ينصح به لهاتفك. في معظم هواتف Snapdragon هو Turnip، وفي الهواتف الأخرى غالبًا تعريف الهاتف نفسه. إن كانت اللعبة تعمل جيدًا فأبقِ ما لديك.
+How do I install or change a GPU driver?	كيف أثبّت تعريف GPU أو أغيّره؟
+Open this row and pick one from the list, or add a driver .zip you already have. You can go back to the phone's own driver at any time. A game can also have its own driver on its page.	افتح هذا السطر واختر واحدًا من القائمة، أو أضف ملف .zip لتعريف لديك. يمكنك الرجوع إلى تعريف الهاتف في أي وقت. ويمكن أن يكون لكل لعبة تعريفها الخاص في صفحتها.
+Why does it say Not ready for this game?	لماذا يظهر «غير جاهز لهذه اللعبة»؟
+Almost always the GPU driver lacks something the game needs. This check says what is missing. Another driver can fix it, but not on every phone.	غالبًا ينقص تعريف GPU شيء تحتاجه اللعبة. يذكر هذا الفحص ما ينقص. قد يحل تعريف آخر المشكلة، لكن ليس على كل الهواتف.
+The game is slow. How do I make it faster?	اللعبة بطيئة. كيف أسرّعها؟
+Lower this scale to 0.75x or 0.5x: the picture is softer and the phone works less. Close other apps, and let a hot phone cool down. In the first minutes a game can stutter more.	اخفض هذا المقياس إلى 0.75x أو 0.5x: تصبح الصورة أنعم ويعمل الهاتف أقل. أغلق التطبيقات الأخرى ودع الهاتف الساخن يبرد. في الدقائق الأولى قد تتقطع اللعبة أكثر.
+Why does the game stutter at first?	لماذا تتقطع اللعبة في البداية؟
+The first time you see a scene, the game makes its graphics for your phone. Each scene is smoother the next time. Leave this switch on: it turns most of those stops into a short pop-in.	عندما ترى مشهدًا لأول مرة تصنع اللعبة رسومياته لهاتفك. في المرة التالية يكون أكثر سلاسة. أبقِ هذا المفتاح مشغّلًا: يحوّل معظم التوقفات إلى ظهور متأخر قليلًا للأشياء.
+The game runs in slow motion. Why?	اللعبة تسير بالحركة البطيئة. لماذا؟
+Many games slow down when the frame rate drops, as on the console. Where this row shows, turn it on and the game keeps its speed. Else make the picture lighter with the resolution scale.	تبطؤ ألعاب كثيرة عندما تنخفض الإطارات، كما على الجهاز الأصلي. إن ظهر هذا السطر فشغّله فتحافظ اللعبة على سرعتها. وإلا فخفف الصورة بمقياس الدقة.
+My phone gets hot. What can I do?	هاتفي يسخن. ماذا أفعل؟
+Choose here what a game does shortly before the phone slows down: a lower resolution, or 30 fps where the game keeps its speed. A lower frame rate limit and a cooler help too.	اختر هنا ما تفعله اللعبة قبيل أن يبطؤ الهاتف: دقة أقل، أو 30 إطارًا حيث تحافظ اللعبة على سرعتها. يساعد أيضًا حد إطارات أقل ومروحة تبريد.
+How do I use less battery?	كيف أستهلك بطارية أقل؟
+Turn this on for the game: it holds the graphics chip back, so the phone stays cooler and lasts longer. It starts with the game's next start. A lower frame rate limit saves battery too.	شغّل هذا للعبة: يكبح شريحة الرسوميات فيبقى الهاتف أبرد ويدوم أطول. يبدأ مع التشغيل التالي للعبة. وحد إطارات أقل يوفر البطارية أيضًا.
+The phone runs out of memory. What can I do?	ذاكرة الهاتف لا تكفي. ماذا أفعل؟
+Android closes a game when memory runs out. Close other apps, restart the phone and choose Save memory here. The biggest games may still not fit in a phone with 8 GB or less.	يغلق Android اللعبة عندما تنفد الذاكرة. أغلق التطبيقات الأخرى وأعد تشغيل الهاتف واختر هنا توفير الذاكرة. قد لا تتسع أكبر الألعاب في هاتف بذاكرة 8 غيغابايت أو أقل.
+My phone is not powerful. Which settings help?	هاتفي ضعيف. أي إعدادات تساعد؟
+This mode sets games lighter for entry-level phones: a lower resolution, less memory and care for heat. On Automatic the app turns it on by itself when your phone needs it.	يخفف هذا الوضع الألعاب للهواتف الضعيفة: دقة أقل وذاكرة أقل وعناية بالحرارة. على «تلقائي» يشغّله التطبيق وحده عندما يحتاجه هاتفك.
+How do I set 30, 60 or more fps?	كيف أضبط 30 أو 60 إطارًا أو أكثر؟
+This is the highest frame rate a game may reach. A lower limit saves battery and heat. A higher one only helps if the game and your phone can go that fast.	هذا أعلى عدد إطارات يمكن أن تبلغه اللعبة. الحد الأقل يوفر البطارية ويخفف الحرارة. والحد الأعلى يفيد فقط إن كانت اللعبة وهاتفك قادرين عليه.
+How do I turn on frame generation?	كيف أشغّل توليد الإطارات؟
+It draws extra frames between the game's own, so motion looks smoother. Buttons answer a little later. The game itself does not run faster, so it helps most when it is already steady.	يرسم إطارات إضافية بين إطارات اللعبة فتبدو الحركة أكثر سلاسة. تستجيب الأزرار متأخرة قليلًا. اللعبة نفسها لا تصبح أسرع، لذا يفيد أكثر عندما تكون مستقرة.
+How do I get a sharper picture?	كيف أحصل على صورة أوضح؟
+Raise this scale above 1x: the picture is sharper and the phone works harder. If the game gets slow or the phone hot, go back to 1x. It starts with the game's next start.	ارفع هذا المقياس فوق 1x: تصبح الصورة أوضح ويعمل الهاتف أكثر. إن أبطأت اللعبة أو سخن الهاتف فارجع إلى 1x. يبدأ مع التشغيل التالي للعبة.
+How do I fill the screen without black bars?	كيف أملأ الشاشة بلا أشرطة سوداء؟
+The black bars keep the game's own shape. Here you can stretch the picture over the whole screen. Some games also offer to draw for your screen's shape, with nothing stretched.	تحافظ الأشرطة السوداء على شكل اللعبة. يمكنك هنا تمديد الصورة على الشاشة كلها. وبعض الألعاب تعرض أيضًا الرسم بشكل شاشتك دون أي تمديد.
+How do I switch between docked and handheld?	كيف أبدّل بين وضع التلفاز والوضع المحمول؟
+Docked draws as on a TV: sharper and heavier. Handheld draws as on the console's own screen: lighter, so it helps a slow or hot phone.	وضع التلفاز يرسم كما على شاشة التلفاز: أوضح وأثقل. والوضع المحمول يرسم كما على شاشة الجهاز: أخف، لذا يساعد هاتفًا بطيئًا أو ساخنًا.
+The sound crackles or is missing. What do I do?	الصوت يتقطع أو لا يُسمع. ماذا أفعل؟
+Check the phone's volume first. Sound often breaks up when the game is slow, so try a lower resolution scale. If it goes on, report it here right after it happens, so the log shows it.	تحقق أولًا من صوت الهاتف. كثيرًا ما يتقطع الصوت عندما تكون اللعبة بطيئة، فجرّب مقياس دقة أقل. إن استمر فأبلغ عنه هنا فور حدوثه كي يظهر في السجل.
+How do I report a problem?	كيف أبلغ عن مشكلة؟
+Pick the game here, say what happens and send it. You need no account. The log goes with it, without your folders and file names. Reports are public on GitHub.	اختر اللعبة هنا وقل ما يحدث ثم أرسل. لا تحتاج إلى حساب. يُرفق السجل دون مجلداتك وأسماء ملفاتك. البلاغات علنية على GitHub.
+How do I send the log?	كيف أرسل السجل؟
+Do it right after the problem, before you start the game again. This shares the newest log with the app you pick. It takes out your folders and file names, but look at it before you post it in public.	افعل ذلك بعد المشكلة مباشرة وقبل تشغيل اللعبة من جديد. يشارك هذا أحدث سجل مع التطبيق الذي تختاره. تُحذف منه مجلداتك وأسماء ملفاتك، لكن راجعه قبل نشره.
+How do I free up space?	كيف أفرغ مساحة؟
+This page finds leftovers and old files and removes the ones you tick. Saves are never in the list. In the same section, Free up space deletes the original file of a game that is already prepared.	تجد هذه الصفحة البقايا والملفات القديمة وتحذف ما تحدده. الحفظ لا يظهر في القائمة أبدًا. في القسم نفسه يحذف «إفراغ مساحة» الملف الأصلي للعبة جُهّزت من قبل.
+Can I play without a second copy of the game?	هل ألعب دون نسخة ثانية من اللعبة؟
+Yes, with this on, NSP and XCI files are used as they are, which saves many gigabytes. The original files must then stay where they are. NSZ and XCZ files still need a copy.	نعم، عند تشغيل هذا تُستخدم ملفات NSP وXCI كما هي فتوفر مساحة كبيرة. يجب أن تبقى الملفات الأصلية في مكانها. أما ملفات NSZ وXCZ فتحتاج إلى نسخة.
+How do I back up my save?	كيف أنسخ حفظي احتياطيًا؟
+This copies the save of one game into a backup you can bring back later. The game and its save stay as they are. The app also keeps the last automatic copies after each session, unless you turned that off.	ينسخ هذا حفظ لعبة واحدة إلى نسخة يمكنك استعادتها لاحقًا. تبقى اللعبة وحفظها كما هما. ويحتفظ التطبيق أيضًا بآخر النسخ التلقائية بعد كل جلسة، إلا إذا أوقفت ذلك.
+How do I bring in a save from another app or phone?	كيف أجلب حفظًا من تطبيق أو هاتف آخر؟
+Pick the save as a .zip or a folder. The save you have now is copied first. It must be a save of the same game.	اختر الحفظ كملف .zip أو مجلد. يُنسخ الحفظ الحالي أولًا. يجب أن يكون الحفظ للعبة نفسها.
+I lost my save. How do I get it back?	فقدت حفظي. كيف أستعيده؟
+Look at the backups listed here and pick one by its date. The save you have now is copied first, so you can go back. Without a backup, the app cannot bring a deleted save back.	انظر إلى النسخ المعروضة هنا واختر واحدة بتاريخها. يُنسخ حفظك الحالي أولًا فيمكنك الرجوع. دون نسخة احتياطية لا يستطيع التطبيق استعادة حفظ محذوف.
+Can I keep my saves in a folder of mine?	هل يمكنني إبقاء حفظي في مجلد خاص بي؟
+Yes. Pick a folder here and every Switch 1 save is copied there. They then stay when the app is uninstalled, and a sync app can copy them off the phone.	نعم. اختر مجلدًا هنا فيُنسخ إليه كل حفظ من Switch 1. يبقى الحفظ إذا حُذف التطبيق، ويستطيع تطبيق مزامنة نسخه خارج الهاتف.
+Can several people have their own save?	هل يمكن أن يكون لكل شخص حفظه؟
+Yes. Add a user for each person here and choose who plays. Each one has their own saves.	نعم. أضف هنا مستخدمًا لكل شخص واختر من يلعب. لكل واحد حفظه الخاص.
+How do I connect a controller?	كيف أوصل يد تحكم؟
+Pair it in Android's Bluetooth settings or plug it in by USB, then open a game. Here you see each player's controller and can set its buttons, sticks and vibration.	اقرنها من إعدادات بلوتوث في Android أو وصّلها عبر USB، ثم افتح لعبة. هنا ترى يد كل لاعب ويمكنك ضبط أزرارها وعصيّها واهتزازها.
+How do I change the buttons?	كيف أغيّر الأزرار؟
+Choose here which button of your controller presses which console button, for this game. To change them for all games, open your controller in Settings, Controls.	اختر هنا أي زر في يدك يضغط أي زر في الجهاز، لهذه اللعبة. لتغييرها في كل الألعاب افتح يدك في الإعدادات، التحكم.
+How do I change the touch buttons on the screen?	كيف أغيّر أزرار اللمس على الشاشة؟
+Here you set their size, how much they show, where they are and when they appear. You can also hide them while a controller is connected.	هنا تضبط حجمها ووضوحها ومكانها ومتى تظهر. ويمكنك إخفاؤها عندما تكون يد تحكم موصولة.
+How do I aim by moving the phone?	كيف أصوّب بتحريك الهاتف؟
+Games that use motion take it from the phone or from your controller, if it has it. Here you set how far a turn moves the aim. Invert motion, next to it, turns it around.	الألعاب التي تستخدم الحركة تأخذها من الهاتف أو من يد التحكم إن كانت تدعمها. هنا تضبط كم تحرّك الالتفاتة نقطة التصويب. وبجانبه يمكنك عكس الحركة.
+How do I turn vibration on or off?	كيف أشغّل الاهتزاز أو أوقفه؟
+This switch lets the game shake the controller, or the phone when no controller is connected.	يسمح هذا المفتاح للعبة بهز يد التحكم، أو الهاتف إن لم تكن هناك يد موصولة.
+How do I open the menu while I play?	كيف أفتح القائمة أثناء اللعب؟
+Press the phone's Back, or swipe in from the side of the screen. With a controller, press Home, or hold − and +. Here you can choose other buttons for it.	اضغط رجوع في الهاتف، أو اسحب من جانب الشاشة. مع يد التحكم اضغط Home، أو اضغط مطولًا على − و+. هنا يمكنك اختيار أزرار أخرى.
+How do I play on a TV?	كيف ألعب على التلفاز؟
+Connect the TV by cable or wirelessly and choose Play on the TV here. The next game you start shows there in full screen, and the phone's screen goes black.	صِل التلفاز بسلك أو لاسلكيًا واختر هنا اللعب على التلفاز. تظهر اللعبة التالية عليه بملء الشاشة، وتصبح شاشة الهاتف سوداء.
+What does the second screen show?	ماذا تعرض الشاشة الثانية؟
+Some games have a companion page with their map, items or stats. It shows on a second screen, or beside the game while a controller is connected. Install them here.	لبعض الألعاب صفحة مرافقة فيها خريطتها أو أغراضها أو أرقامها. تظهر على شاشة ثانية، أو بجانب اللعبة عند توصيل يد تحكم. ثبّتها من هنا.
+How do I stop the screen from turning?	كيف أمنع الشاشة من الدوران؟
+Here you choose if a game stays in landscape, on one side only, or turns with the phone.	تختار هنا أن تبقى اللعبة بالعرض، أو على جانب واحد فقط، أو أن تدور مع الهاتف.
+How do I show or hide the fps numbers?	كيف أظهر أرقام الإطارات أو أخفيها؟
+This switch shows or hides the numbers over the game. Tap the row to pick which ones show, their size and where they go.	يُظهر هذا المفتاح الأرقام فوق اللعبة أو يخفيها. اضغط على السطر لتختار ما يظهر وحجمه ومكانه.
+How do I add mods?	كيف أضيف تعديلات؟
+Open the game's Mods & Cheats page and tap Add: you can pick a .zip or a folder, or look for mods for this game. A mod must be made for your version of the game. It works from the next start.	افتح صفحة التعديلات وأكواد الغش للعبة واضغط إضافة: اختر ملف .zip أو مجلدًا، أو ابحث عن تعديلات لهذه اللعبة. يجب أن يكون التعديل لإصدار لعبتك. يعمل من التشغيل التالي.
+How do I use cheats?	كيف أستخدم أكواد الغش؟
+Open the game's Mods & Cheats page, pick Cheats, and add a cheat file or look for some. They must be for your version of the game. Turn one on and it works at once while you play.	افتح صفحة التعديلات وأكواد الغش للعبة واختر الأكواد، ثم أضف ملفًا أو ابحث عنها. يجب أن تكون لإصدار لعبتك. شغّل واحدًا فيعمل فورًا أثناء اللعب.
+Can I play online or with friends?	هل يمكنني اللعب عبر الإنترنت أو مع أصدقاء؟
+Switch games cannot be played over the internet here. Some Switch 1 games can be played together on the same Wi-Fi: those have a tile for it on their page. Everyone needs the same version of the game.	لا يمكن لعب ألعاب Switch هنا عبر الإنترنت. بعض ألعاب Switch 1 تُلعب معًا على شبكة Wi-Fi نفسها، ولها مربع في صفحتها. يحتاج الجميع إلى الإصدار نفسه من اللعبة.
+How do I use amiibo?	كيف أستخدم amiibo؟
+Turn this on, and games find your amiibo on the app's own stand. You need no figure. It starts with the game's next start, and a game can have its own switch.	شغّل هذا فتجد الألعاب amiibo الخاصة بك على منصة التطبيق. لا تحتاج إلى مجسّم. يبدأ مع التشغيل التالي للعبة، وقد يكون للعبة مفتاحها الخاص.
+How do I change the language of a game?	كيف أغيّر لغة لعبة؟
+Pick a language here; the game uses it from its next start, if it has it. For all games at once, use Console language in Settings, Console.	اختر لغة هنا فتستخدمها اللعبة من التشغيل التالي إن كانت متوفرة فيها. لكل الألعاب معًا استخدم لغة الجهاز في الإعدادات، الجهاز.
+How do I change the language of the app?	كيف أغيّر لغة التطبيق؟
+Pick it here. Automatic follows your phone. Games keep their own language.	اخترها هنا. «تلقائي» يتبع هاتفك. تبقى للألعاب لغتها.
+How do I change how the app looks?	كيف أغيّر شكل التطبيق؟
+Choose the app's background and colours here. Home view, in the same section, changes how your games are laid out. Games never change.	اختر هنا خلفية التطبيق وألوانه. وفي القسم نفسه يمكنك تغيير ترتيب ألعابك في الرئيسية. الألعاب لا تتغير.
+How do I hide the technical text and notices?	كيف أخفي النص التقني والإشعارات؟
+Keep this on: a game then starts with its cover instead of lines of text, and without notices about graphics over it. The logs keep every detail.	أبقِ هذا مشغّلًا: تبدأ اللعبة بغلافها بدل أسطر النص، ودون إشعارات عن الرسوميات فوقها. تحتفظ السجلات بكل التفاصيل.
+I used Peanuts before. Can I bring my games?	كنت أستخدم Peanuts. هل أنقل ألعابي؟
+Yes. This guide shows how to bring your games, prepared games and saves, step by step, without preparing everything again.	نعم. يشرح هذا الدليل خطوة بخطوة كيف تنقل ألعابك وما جهّزته وحفظك، دون تجهيز كل شيء من جديد.
+Is there a version for iPhone or PC?	هل توجد نسخة لأجهزة iPhone أو الحاسوب؟
+No. 3decker-NX is only for Android phones, tablets and handhelds, with 64 bits and Android 10 or newer.	لا. تطبيق 3decker-NX لهواتف Android وأجهزته اللوحية والمحمولة فقط، بنظام 64 بت وAndroid 10 أو أحدث.
+How do I talk to the developer?	كيف أتواصل مع المطور؟
+Write your question here, with no account. The answer shows in the app when you open it. Questions are public on GitHub, so leave out anything private.	اكتب سؤالك هنا دون حساب. يظهر الجواب في التطبيق عندما تفتحه. الأسئلة علنية على GitHub، فلا تكتب شيئًا خاصًا.
+How do I remove a game?	كيف أزيل لعبة؟
+Open the game's Files page and tap Remove game, at the end. Tick the files you want to delete too; with nothing ticked, no file is deleted, and a game still in your folders can show again. Your saves stay.	افتح صفحة الملفات للعبة واضغط إزالة اللعبة في آخرها. حدّد الملفات التي تريد حذفها أيضًا؛ إن لم تحدد شيئًا فلن يُحذف أي ملف، وقد تظهر مجددًا لعبة ما زالت في مجلداتك. يبقى حفظك.
+Can I save at any moment with save states?	هل يمكنني الحفظ في أي لحظة بالحالات المحفوظة؟
+Yes, in most Switch 1 games. Turn on Save states on the game's Advanced page; it is experimental. The game menu then has Save states. Keep using the game's own save too.	نعم، في معظم ألعاب Switch 1. شغّل «الحالات المحفوظة» في صفحة «متقدم» للعبة؛ وهي تجريبية. عندها تظهر «الحالات المحفوظة» في قائمة اللعبة. استخدم حفظ اللعبة نفسها أيضًا.

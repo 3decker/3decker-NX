@@ -3371,7 +3371,6 @@ Ask for a game to be added: opens the Ideas page of the app's GitHub Discussions
 For entry-level phones: games start at a lower resolution scale (0.75x, or 0.5x on the lowest-end GPUs), with RAM saver and the Heat guard on. Automatic turns it on by this phone's GPU and memory. Only the defaults change: what you pick for a game still wins.	Untuk HP kelas bawah: game mulai dengan skala resolusi lebih rendah (0.75x, atau 0.5x di GPU paling lemah), dengan Hemat RAM dan Penjaga panas aktif. Otomatis mengaktifkannya sesuai GPU dan memori HP. Hanya default yang berubah: pilihanmu untuk sebuah game tetap diutamakan.
 Off, on in Light mode	Mati, aktif di mode Ringan
 Send the developer an idea for the app: a new option, a change or a fix, with no account. Your phone's model and GPU go with it, and ideas are public on GitHub.	Kirim ide untuk aplikasi ke pengembang: opsi baru, perubahan, atau perbaikan, tanpa akun. Model HP dan GPU ikut terkirim, dan ide bersifat publik di GitHub.
-Opens the help page in the app's language: answers to common questions, and a way to ask the developer.	Membuka halaman bantuan dalam bahasa aplikasi: jawaban pertanyaan umum, dan cara bertanya ke pengembang.
 While it charges, Game Booster's "Pause USB PD charging" runs the phone from the charger without heating the battery.	Saat mengisi daya, "Pause USB PD charging" di Game Booster menjalankan HP dari charger tanpa memanaskan baterai.
 Battery mode is on in the phone's game panel: this game runs at 30 fps, cooler and longer on the battery.	Mode baterai aktif di panel game HP: game ini berjalan di 30 fps, lebih dingin dan baterai lebih awet.
 Another GPU driver than last time: it prepares this game's shaders again, so the first minutes may stutter. It gets smoother as you play.	Driver GPU beda dari terakhir kali: shader game ini disiapkan lagi, jadi menit-menit pertama bisa tersendat. Makin lancar sambil kamu main.
@@ -8653,3 +8652,161 @@ The log helps us find what went wrong. Without it we may not be able to help.	Lo
 Send without it	Kirim tanpa log
 Freeze fix (test)	Perbaikan macet (uji coba)
 Try it if the game freezes or closes some seconds after a level starts. The game then reads counts the graphics chip has just copied, not older ones. Not tested. It may lower the frame rate.	Coba jika game membeku atau tertutup beberapa detik setelah level dimulai. Game lalu membaca hitungan yang baru saja disalin chip grafis, bukan yang lama. Belum diuji. Bisa menurunkan fps.
+# Help chat on this device (HelpList, HelpAsk)
+Ask how to do something	Tanya cara melakukan sesuatu
+It works without internet. What you type is not sent or kept.	Berfungsi tanpa internet. Yang Anda ketik tidak dikirim atau disimpan.
+What players ask most	Yang paling sering ditanyakan pemain
+Answers	Jawaban
+I don't know the answer to that. Try other words, or ask the developer.	Saya tidak tahu jawabannya. Coba kata lain, atau tanya pengembang.
+Still need help?	Masih perlu bantuan?
+Help page on the web	Halaman bantuan di internet
+Another question	Pertanyaan lain
+Open it	Buka
+Opens: {}	Membuka: {}
+Opens: {}, for {}	Membuka: {}, untuk {}
+This is set on a Switch 1 game's page, and there is no Switch 1 game on Home yet.	Ini diatur di halaman game Switch 1, dan belum ada game Switch 1 di Beranda.
+This phone does not show that setting.	HP ini tidak menampilkan pengaturan itu.
+Type or tap how to do something and get a short answer in the app's language, with a button that opens the setting. It works without internet, and what you type is not sent or kept. The help page on the web is there too.	Ketik atau ketuk cara melakukan sesuatu dan dapatkan jawaban singkat dalam bahasa aplikasi, dengan tombol yang membuka pengaturannya. Berfungsi tanpa internet, dan yang Anda ketik tidak dikirim atau disimpan. Halaman bantuan di internet juga ada di sana.
+Closest topics	Topik terdekat
+How do I start?	Bagaimana cara memulai?
+Add the folder with your games. For Switch games, also add your keys and firmware. Then tap a game, prepare it once if it asks, and play.	Tambahkan folder berisi game Anda. Untuk game Switch, tambahkan juga key dan firmware Anda. Lalu ketuk sebuah game, siapkan sekali jika diminta, dan mainkan.
+How do I add my keys?	Bagaimana cara menambahkan key?
+Choose the prod.keys file from your own console. The app brings no keys and cannot give you any. Yours stay on your phone.	Pilih file prod.keys dari konsol Anda sendiri. Aplikasi ini tidak membawa key dan tidak bisa memberikannya. Key Anda tetap di HP Anda.
+How do I add the firmware?	Bagaimana cara menambahkan firmware?
+Choose your own console's firmware, as a folder or a .zip. Games take their fonts and Mii parts from it. Use the same version as your keys.	Pilih firmware dari konsol Anda sendiri, berupa folder atau .zip. Game mengambil font dan bagian Mii dari situ. Pakai versi yang sama dengan key Anda.
+Where do I get games?	Di mana saya mendapatkan game?
+The app brings no games, keys or BIOS, and we cannot tell you where to find them. It plays the copies you make of your own games.	Aplikasi ini tidak membawa game, key, atau BIOS, dan kami tidak bisa memberi tahu tempat mencarinya. Aplikasi memainkan salinan dari game milik Anda sendiri.
+How do I add my games?	Bagaimana cara menambahkan game?
+Put your games in a folder on the phone or the SD card, and add that folder here. You can add several. Everything inside shows on Home.	Taruh game Anda di sebuah folder di HP atau kartu SD, lalu tambahkan folder itu di sini. Anda bisa menambahkan beberapa. Semua isinya muncul di Beranda.
+Why does my game not show?	Mengapa game saya tidak muncul?
+Check that its folder is added, then search again here. Switch files need your keys first, and an update file alone does not show as a game.	Pastikan foldernya sudah ditambahkan, lalu pindai lagi di sini. File Switch perlu key Anda dulu, dan file update saja tidak muncul sebagai game.
+Which files does each console read?	File apa yang dibaca tiap konsol?
+Each console takes its own kinds of file, such as NSP or XCI for Switch. This page lists them all, and says how to install a 3DS .cia.	Tiap konsol memakai jenis filenya sendiri, seperti NSP atau XCI untuk Switch. Halaman ini menampilkan semuanya, juga cara memasang .cia 3DS.
+How do I play other consoles?	Bagaimana cara memainkan konsol lain?
+Add the folder with those games. Then tap Consoles on Home and pick the console. Besides Switch there are 3DS, GameCube, Wii, Wii U and older ones.	Tambahkan folder berisi game itu. Lalu ketuk Konsol di Beranda dan pilih konsolnya. Selain Switch ada 3DS, GameCube, Wii, Wii U, dan yang lebih lama.
+Can I play Switch 2 games?	Bisakah saya memainkan game Switch 2?
+Yes, the ones the app supports. They need the normal edition of the app, a powerful Snapdragon phone and Android 13 or newer. The Legacy and Mali editions do not have them.	Bisa, yang didukung aplikasi. Perlu edisi normal aplikasi, HP Snapdragon yang kuat, dan Android 13 atau lebih baru. Edisi Legacy dan Mali tidak memilikinya.
+How do I add an update or DLC?	Bagaimana cara menambahkan update atau DLC?
+Put the update or DLC file in the game's folder, or add its own folder here. Then open the game's page and prepare it. If it was ready already, it offers to take them in.	Taruh filenya di folder game, atau tambahkan foldernya sendiri di sini. Lalu buka halaman game dan siapkan. Jika game sudah siap, akan ada tawaran untuk memasukkannya.
+What does Prepare do, and how long does it take?	Apa fungsi Siapkan, dan berapa lama?
+A Switch game is prepared once on your phone before the first play. A big game can take a long time. Keep the phone charging and with free space; the page shows the time left.	Game Switch disiapkan sekali di HP Anda sebelum dimainkan. Game besar bisa memakan waktu lama. Biarkan HP mengisi daya dengan ruang kosong; halamannya menampilkan sisa waktu.
+Preparing is stuck or stops. What do I do?	Persiapan macet atau berhenti. Apa yang harus dilakukan?
+The same percentage for a long time is normal in a big game. Keep the phone charging, cool and with the app open. If it stops, the game's page says why and how to go on.	Persentase yang sama dalam waktu lama itu wajar untuk game besar. Biarkan HP mengisi daya, tetap dingin, dan aplikasi terbuka. Jika berhenti, halaman game menjelaskan sebabnya dan cara melanjutkan.
+How do I know if my game file is damaged?	Bagaimana tahu file game saya rusak?
+This check reads your game files and lists the ones that were damaged while copying. If yours is there, copy it again, or make a new copy from your console.	Pemeriksaan ini membaca file game Anda dan menampilkan yang rusak saat disalin. Jika file Anda ada di sana, salin lagi atau buat salinan baru dari konsol Anda.
+Does my game work here?	Apakah game saya jalan di sini?
+Search it by name in this list. It shows the versions the app is made for and what other players report. A game that is not there has no support yet.	Cari namanya di daftar ini. Di sana ada versi yang didukung dan laporan pemain lain. Game yang tidak ada di daftar belum didukung.
+What does Wrong version mean?	Apa arti Versi salah?
+The app is made for certain versions of each game. Look up yours in this list and add the update it names to the game's folder. Then prepare it.	Aplikasi dibuat untuk versi tertentu dari tiap game. Cari game Anda di daftar ini dan taruh update yang disebut di folder gamenya. Lalu siapkan.
+Can you add a game?	Bisakah Anda menambahkan sebuah game?
+Yes, ask for it here. First look in the compatible games list, in case it is there already. We cannot promise a date.	Bisa, minta di sini. Lihat dulu daftar game yang kompatibel, siapa tahu sudah ada. Kami tidak bisa menjanjikan tanggal.
+Will it run on my phone?	Apakah jalan di HP saya?
+This check looks at your phone's Android, memory, graphics chip and driver, and says what each game needs. It does not need a game to run.	Pemeriksaan ini melihat Android, memori, chip grafis, dan driver HP Anda, lalu menunjukkan kebutuhan tiap game. Tidak perlu menjalankan game.
+Which edition of the app do I need?	Edisi aplikasi mana yang saya perlukan?
+Normal: Snapdragon phones with Android 13 or newer. Legacy: Snapdragon phones with Android 10 to 12, or with an older chip. Mali: phones with another graphics chip. Each installs over the other and keeps your games.	Normal: HP Snapdragon dengan Android 13 atau lebih baru. Legacy: Snapdragon dengan Android 10 sampai 12, atau dengan chip yang lebih lama. Mali: HP dengan chip grafis lain. Tiap edisi dipasang menimpa yang lain dan game Anda tetap ada.
+How do I update the app?	Bagaimana cara memperbarui aplikasi?
+Look for a new version here and install it over the one you have. Your games, saves and settings stay. Do not uninstall the app first: that can delete your saves.	Cari versi baru di sini dan pasang menimpa yang ada. Game, simpanan, dan pengaturan Anda tetap ada. Jangan hapus aplikasi dulu: itu bisa menghapus simpanan Anda.
+What do I do before I uninstall or change phones?	Apa yang harus dilakukan sebelum menghapus aplikasi atau ganti HP?
+Save a copy first. This makes one .zip with the saves of all your Switch 1 games, in a place you pick. On the new phone, each game's Import save reads that .zip.	Buat salinan dulu. Ini membuat satu .zip berisi simpanan semua game Switch 1 Anda di tempat pilihan Anda. Di HP baru, Impor simpanan pada tiap game membaca .zip itu.
+A game closes by itself. What can I do?	Game tertutup sendiri. Apa yang bisa dilakukan?
+Restart the phone, close other apps and try another GPU driver. If it still closes, pick the game here and send the report: it takes the log of what happened with it.	Nyalakan ulang HP, tutup aplikasi lain, dan coba driver GPU lain. Jika masih tertutup, pilih gamenya di sini dan kirim laporan: log kejadiannya ikut terkirim.
+The screen stays black. What do I do?	Layar tetap hitam. Apa yang harus dilakukan?
+Wait first: a game's first start can take a while. If it stays black, pick another GPU driver for this game. On a Mali phone, use the Mali edition of the app.	Tunggu dulu: pertama kali membuka game bisa agak lama. Jika tetap hitam, pilih driver GPU lain untuk game ini. Di HP Mali, pakai edisi Mali aplikasi ini.
+The picture looks wrong or things are missing. What do I do?	Gambar salah atau ada yang hilang. Apa yang harus dilakukan?
+On the first start, parts of the picture can be missing for a moment. If it stays wrong, try another GPU driver for this game. If nothing helps, report it with a picture of the screen.	Saat pertama dibuka, sebagian gambar bisa hilang sebentar. Jika tetap salah, coba driver GPU lain untuk game ini. Jika tidak membantu, laporkan dengan tangkapan layar.
+Which GPU driver should I use?	Driver GPU mana yang sebaiknya dipakai?
+Open this row: the app names the driver it advises for your phone. On most Snapdragon phones it is a Turnip driver; on other phones, usually the phone's own. If a game already runs well, keep what you have.	Buka baris ini: aplikasi menyebut driver yang disarankan untuk HP Anda. Di kebanyakan HP Snapdragon itu driver Turnip; di HP lain biasanya driver bawaan. Jika game sudah lancar, biarkan saja.
+How do I install or change a GPU driver?	Bagaimana cara memasang atau mengganti driver GPU?
+Open this row and pick one from the list, or add a driver .zip you already have. You can go back to the phone's own driver at any time. A game can also have its own driver on its page.	Buka baris ini dan pilih dari daftar, atau tambahkan .zip driver yang sudah Anda punya. Anda bisa kembali ke driver bawaan HP kapan saja. Tiap game juga bisa punya driver sendiri di halamannya.
+Why does it say Not ready for this game?	Mengapa muncul Belum siap untuk game ini?
+Almost always the GPU driver lacks something the game needs. This check says what is missing. Another driver can fix it, but not on every phone.	Hampir selalu karena driver GPU tidak punya sesuatu yang dibutuhkan game. Pemeriksaan ini menunjukkan apa yang kurang. Driver lain bisa membantu, tetapi tidak di semua HP.
+The game is slow. How do I make it faster?	Game lambat. Bagaimana mempercepatnya?
+Lower this scale to 0.75x or 0.5x: the picture is softer and the phone works less. Close other apps, and let a hot phone cool down. In the first minutes a game can stutter more.	Turunkan skala ini ke 0.75x atau 0.5x: gambar lebih lembut dan HP bekerja lebih ringan. Tutup aplikasi lain dan dinginkan HP yang panas. Di menit-menit awal game bisa lebih tersendat.
+Why does the game stutter at first?	Mengapa game tersendat di awal?
+The first time you see a scene, the game makes its graphics for your phone. Each scene is smoother the next time. Leave this switch on: it turns most of those stops into a short pop-in.	Saat pertama kali sebuah adegan muncul, game membuat grafisnya untuk HP Anda. Berikutnya adegan itu lebih lancar. Biarkan tombol ini menyala: sebagian besar jeda berubah menjadi objek yang muncul sedikit terlambat.
+The game runs in slow motion. Why?	Game berjalan seperti gerak lambat. Mengapa?
+Many games slow down when the frame rate drops, as on the console. Where this row shows, turn it on and the game keeps its speed. Else make the picture lighter with the resolution scale.	Banyak game melambat saat FPS turun, seperti di konsolnya. Jika baris ini muncul, nyalakan dan game tetap pada kecepatannya. Jika tidak, ringankan gambar dengan skala resolusi.
+My phone gets hot. What can I do?	HP saya panas. Apa yang bisa dilakukan?
+Choose here what a game does shortly before the phone slows down: a lower resolution, or 30 fps where the game keeps its speed. A lower frame rate limit and a cooler help too.	Pilih di sini apa yang dilakukan game sesaat sebelum HP melambat: resolusi lebih rendah, atau 30 fps jika game tetap pada kecepatannya. Batas FPS yang lebih rendah dan kipas pendingin juga membantu.
+How do I use less battery?	Bagaimana menghemat baterai?
+Turn this on for the game: it holds the graphics chip back, so the phone stays cooler and lasts longer. It starts with the game's next start. A lower frame rate limit saves battery too.	Nyalakan ini untuk game: chip grafis ditahan, jadi HP lebih dingin dan tahan lebih lama. Berlaku saat game dibuka berikutnya. Batas FPS yang lebih rendah juga menghemat baterai.
+The phone runs out of memory. What can I do?	HP kehabisan memori. Apa yang bisa dilakukan?
+Android closes a game when memory runs out. Close other apps, restart the phone and choose Save memory here. The biggest games may still not fit in a phone with 8 GB or less.	Android menutup game saat memori habis. Tutup aplikasi lain, nyalakan ulang HP, dan pilih Hemat memori di sini. Game terbesar mungkin tetap tidak muat di HP 8 GB atau kurang.
+My phone is not powerful. Which settings help?	HP saya tidak kuat. Pengaturan apa yang membantu?
+This mode sets games lighter for entry-level phones: a lower resolution, less memory and care for heat. On Automatic the app turns it on by itself when your phone needs it.	Mode ini membuat game lebih ringan untuk HP kelas bawah: resolusi lebih rendah, memori lebih sedikit, dan panas dijaga. Pada Otomatis, aplikasi menyalakannya sendiri saat HP Anda memerlukannya.
+How do I set 30, 60 or more fps?	Bagaimana mengatur 30, 60, atau lebih fps?
+This is the highest frame rate a game may reach. A lower limit saves battery and heat. A higher one only helps if the game and your phone can go that fast.	Ini batas tertinggi yang boleh dicapai game. Batas lebih rendah menghemat baterai dan mengurangi panas. Batas lebih tinggi hanya membantu jika game dan HP Anda sanggup.
+How do I turn on frame generation?	Bagaimana menyalakan pembuatan frame?
+It draws extra frames between the game's own, so motion looks smoother. Buttons answer a little later. The game itself does not run faster, so it helps most when it is already steady.	Fitur ini menggambar frame tambahan di antara frame game, jadi gerakan terlihat lebih mulus. Tombol merespons sedikit lebih lambat. Game sendiri tidak lebih cepat, jadi paling membantu saat sudah stabil.
+How do I get a sharper picture?	Bagaimana mendapat gambar lebih tajam?
+Raise this scale above 1x: the picture is sharper and the phone works harder. If the game gets slow or the phone hot, go back to 1x. It starts with the game's next start.	Naikkan skala ini di atas 1x: gambar lebih tajam dan HP bekerja lebih keras. Jika game melambat atau HP panas, kembali ke 1x. Berlaku saat game dibuka berikutnya.
+How do I fill the screen without black bars?	Bagaimana mengisi layar tanpa bilah hitam?
+The black bars keep the game's own shape. Here you can stretch the picture over the whole screen. Some games also offer to draw for your screen's shape, with nothing stretched.	Bilah hitam menjaga bentuk asli game. Di sini Anda bisa meregangkan gambar ke seluruh layar. Beberapa game juga bisa menggambar sesuai bentuk layar Anda, tanpa diregangkan.
+How do I switch between docked and handheld?	Bagaimana berganti antara docked dan handheld?
+Docked draws as on a TV: sharper and heavier. Handheld draws as on the console's own screen: lighter, so it helps a slow or hot phone.	Docked menggambar seperti di TV: lebih tajam dan lebih berat. Handheld menggambar seperti di layar konsol: lebih ringan, jadi membantu HP yang lambat atau panas.
+The sound crackles or is missing. What do I do?	Suara pecah atau tidak ada. Apa yang harus dilakukan?
+Check the phone's volume first. Sound often breaks up when the game is slow, so try a lower resolution scale. If it goes on, report it here right after it happens, so the log shows it.	Periksa dulu volume HP. Suara sering terputus saat game lambat, jadi coba skala resolusi lebih rendah. Jika berlanjut, laporkan di sini tepat setelah terjadi agar tercatat di log.
+How do I report a problem?	Bagaimana melaporkan masalah?
+Pick the game here, say what happens and send it. You need no account. The log goes with it, without your folders and file names. Reports are public on GitHub.	Pilih gamenya di sini, jelaskan yang terjadi, lalu kirim. Tidak perlu akun. Log ikut terkirim, tanpa folder dan nama file Anda. Laporan bersifat publik di GitHub.
+How do I send the log?	Bagaimana mengirim log?
+Do it right after the problem, before you start the game again. This shares the newest log with the app you pick. It takes out your folders and file names, but look at it before you post it in public.	Lakukan tepat setelah masalah terjadi, sebelum membuka game lagi. Ini membagikan log terbaru ke aplikasi pilihan Anda. Folder dan nama file dihapus, tetapi periksa dulu sebelum dibagikan ke publik.
+How do I free up space?	Bagaimana mengosongkan ruang?
+This page finds leftovers and old files and removes the ones you tick. Saves are never in the list. In the same section, Free up space deletes the original file of a game that is already prepared.	Halaman ini menemukan sisa dan file lama lalu menghapus yang Anda centang. Simpanan tidak pernah ada di daftar. Di bagian yang sama, Kosongkan ruang menghapus file asli game yang sudah disiapkan.
+Can I play without a second copy of the game?	Bisakah main tanpa salinan kedua dari game?
+Yes, with this on, NSP and XCI files are used as they are, which saves many gigabytes. The original files must then stay where they are. NSZ and XCZ files still need a copy.	Bisa, jika ini menyala, file NSP dan XCI dipakai apa adanya dan menghemat banyak gigabyte. File aslinya harus tetap di tempatnya. File NSZ dan XCZ tetap perlu salinan.
+How do I back up my save?	Bagaimana mencadangkan simpanan saya?
+This copies the save of one game into a backup you can bring back later. The game and its save stay as they are. The app also keeps the last automatic copies after each session, unless you turned that off.	Ini menyalin simpanan satu game ke cadangan yang bisa dikembalikan nanti. Game dan simpanannya tidak berubah. Aplikasi juga menyimpan salinan otomatis terakhir setelah bermain, kecuali Anda mematikannya.
+How do I bring in a save from another app or phone?	Bagaimana membawa simpanan dari aplikasi atau HP lain?
+Pick the save as a .zip or a folder. The save you have now is copied first. It must be a save of the same game.	Pilih simpanan berupa .zip atau folder. Simpanan yang sekarang disalin dulu. Harus simpanan dari game yang sama.
+I lost my save. How do I get it back?	Simpanan saya hilang. Bagaimana mengembalikannya?
+Look at the backups listed here and pick one by its date. The save you have now is copied first, so you can go back. Without a backup, the app cannot bring a deleted save back.	Lihat cadangan di daftar ini dan pilih berdasarkan tanggalnya. Simpanan yang sekarang disalin dulu, jadi Anda bisa kembali. Tanpa cadangan, aplikasi tidak bisa mengembalikan simpanan yang terhapus.
+Can I keep my saves in a folder of mine?	Bisakah simpanan saya ditaruh di folder sendiri?
+Yes. Pick a folder here and every Switch 1 save is copied there. They then stay when the app is uninstalled, and a sync app can copy them off the phone.	Bisa. Pilih folder di sini dan semua simpanan Switch 1 disalin ke sana. Simpanan tetap ada meski aplikasi dihapus, dan aplikasi sinkronisasi bisa menyalinnya keluar dari HP.
+Can several people have their own save?	Bisakah beberapa orang punya simpanan sendiri?
+Yes. Add a user for each person here and choose who plays. Each one has their own saves.	Bisa. Tambahkan pengguna untuk tiap orang di sini dan pilih siapa yang bermain. Masing-masing punya simpanan sendiri.
+How do I connect a controller?	Bagaimana menghubungkan controller?
+Pair it in Android's Bluetooth settings or plug it in by USB, then open a game. Here you see each player's controller and can set its buttons, sticks and vibration.	Pasangkan lewat Bluetooth Android atau colokkan lewat USB, lalu buka game. Di sini Anda melihat controller tiap pemain dan bisa mengatur tombol, stik, dan getarannya.
+How do I change the buttons?	Bagaimana mengubah tombol?
+Choose here which button of your controller presses which console button, for this game. To change them for all games, open your controller in Settings, Controls.	Pilih di sini tombol controller mana untuk tombol konsol yang mana, di game ini. Untuk semua game, buka controller Anda di Pengaturan, Kontrol.
+How do I change the touch buttons on the screen?	Bagaimana mengubah tombol sentuh di layar?
+Here you set their size, how much they show, where they are and when they appear. You can also hide them while a controller is connected.	Di sini Anda mengatur ukuran, kejelasan, letak, dan kapan tombol muncul. Anda juga bisa menyembunyikannya saat controller terhubung.
+How do I aim by moving the phone?	Bagaimana membidik dengan menggerakkan HP?
+Games that use motion take it from the phone or from your controller, if it has it. Here you set how far a turn moves the aim. Invert motion, next to it, turns it around.	Game yang memakai gerakan mengambilnya dari HP atau controller Anda, jika ada. Di sini Anda mengatur seberapa jauh gerakan menggeser bidikan. Di sebelahnya gerakan bisa dibalik.
+How do I turn vibration on or off?	Bagaimana menyalakan atau mematikan getaran?
+This switch lets the game shake the controller, or the phone when no controller is connected.	Tombol ini mengizinkan game menggetarkan controller, atau HP jika tidak ada controller yang terhubung.
+How do I open the menu while I play?	Bagaimana membuka menu saat bermain?
+Press the phone's Back, or swipe in from the side of the screen. With a controller, press Home, or hold − and +. Here you can choose other buttons for it.	Tekan Kembali di HP, atau geser dari sisi layar. Dengan controller, tekan Home, atau tahan − dan +. Di sini Anda bisa memilih tombol lain.
+How do I play on a TV?	Bagaimana bermain di TV?
+Connect the TV by cable or wirelessly and choose Play on the TV here. The next game you start shows there in full screen, and the phone's screen goes black.	Hubungkan TV lewat kabel atau nirkabel dan pilih bermain di TV di sini. Game berikutnya tampil di sana layar penuh, dan layar HP menjadi hitam.
+What does the second screen show?	Apa yang ditampilkan layar kedua?
+Some games have a companion page with their map, items or stats. It shows on a second screen, or beside the game while a controller is connected. Install them here.	Beberapa game punya halaman companion berisi peta, item, atau datanya. Tampil di layar kedua, atau di samping game saat controller terhubung. Pasang di sini.
+How do I stop the screen from turning?	Bagaimana agar layar tidak berputar?
+Here you choose if a game stays in landscape, on one side only, or turns with the phone.	Di sini Anda memilih apakah game tetap mendatar, hanya satu sisi, atau berputar bersama HP.
+How do I show or hide the fps numbers?	Bagaimana menampilkan atau menyembunyikan angka fps?
+This switch shows or hides the numbers over the game. Tap the row to pick which ones show, their size and where they go.	Tombol ini menampilkan atau menyembunyikan angka di atas game. Ketuk barisnya untuk memilih angka, ukuran, dan letaknya.
+How do I add mods?	Bagaimana menambahkan mod?
+Open the game's Mods & Cheats page and tap Add: you can pick a .zip or a folder, or look for mods for this game. A mod must be made for your version of the game. It works from the next start.	Buka halaman Mod & Cheat milik game dan ketuk Tambah: pilih .zip atau folder, atau cari mod untuk game ini. Mod harus dibuat untuk versi game Anda. Berlaku saat game dibuka berikutnya.
+How do I use cheats?	Bagaimana memakai cheat?
+Open the game's Mods & Cheats page, pick Cheats, and add a cheat file or look for some. They must be for your version of the game. Turn one on and it works at once while you play.	Buka halaman Mod & Cheat milik game, pilih cheat, lalu tambahkan file atau cari. Cheat harus untuk versi game Anda. Nyalakan satu dan langsung berlaku saat bermain.
+Can I play online or with friends?	Bisakah bermain online atau bersama teman?
+Switch games cannot be played over the internet here. Some Switch 1 games can be played together on the same Wi-Fi: those have a tile for it on their page. Everyone needs the same version of the game.	Di sini game Switch tidak bisa dimainkan lewat internet. Beberapa game Switch 1 bisa dimainkan bersama di Wi-Fi yang sama: ada tombolnya di halaman game. Semua orang perlu versi game yang sama.
+How do I use amiibo?	Bagaimana memakai amiibo?
+Turn this on, and games find your amiibo on the app's own stand. You need no figure. It starts with the game's next start, and a game can have its own switch.	Nyalakan ini dan game menemukan amiibo Anda di dudukan milik aplikasi. Tidak perlu figur. Berlaku saat game dibuka berikutnya, dan tiap game bisa punya tombolnya sendiri.
+How do I change the language of a game?	Bagaimana mengganti bahasa game?
+Pick a language here; the game uses it from its next start, if it has it. For all games at once, use Console language in Settings, Console.	Pilih bahasa di sini; game memakainya saat dibuka berikutnya, jika tersedia. Untuk semua game sekaligus, pakai Bahasa konsol di Pengaturan, Konsol.
+How do I change the language of the app?	Bagaimana mengganti bahasa aplikasi?
+Pick it here. Automatic follows your phone. Games keep their own language.	Pilih di sini. Otomatis mengikuti HP Anda. Game tetap memakai bahasanya sendiri.
+How do I change how the app looks?	Bagaimana mengubah tampilan aplikasi?
+Choose the app's background and colours here. Home view, in the same section, changes how your games are laid out. Games never change.	Pilih latar dan warna aplikasi di sini. Di bagian yang sama Anda bisa mengubah susunan game di Beranda. Game tidak berubah.
+How do I hide the technical text and notices?	Bagaimana menyembunyikan teks teknis dan pemberitahuan?
+Keep this on: a game then starts with its cover instead of lines of text, and without notices about graphics over it. The logs keep every detail.	Biarkan ini menyala: game dibuka dengan sampulnya, bukan baris teks, dan tanpa pemberitahuan grafis di atasnya. Log tetap menyimpan semua detail.
+I used Peanuts before. Can I bring my games?	Dulu saya memakai Peanuts. Bisakah membawa game saya?
+Yes. This guide shows how to bring your games, prepared games and saves, step by step, without preparing everything again.	Bisa. Panduan ini menunjukkan langkah demi langkah cara membawa game, hasil persiapan, dan simpanan Anda, tanpa menyiapkan semuanya lagi.
+Is there a version for iPhone or PC?	Apakah ada versi untuk iPhone atau PC?
+No. 3decker-NX is only for Android phones, tablets and handhelds, with 64 bits and Android 10 or newer.	Tidak. 3decker-NX hanya untuk HP, tablet, dan handheld Android 64-bit dengan Android 10 atau lebih baru.
+How do I talk to the developer?	Bagaimana menghubungi pengembang?
+Write your question here, with no account. The answer shows in the app when you open it. Questions are public on GitHub, so leave out anything private.	Tulis pertanyaan Anda di sini, tanpa akun. Jawabannya muncul di aplikasi saat dibuka. Pertanyaan bersifat publik di GitHub, jadi jangan menulis hal pribadi.
+How do I remove a game?	Bagaimana menghapus game?
+Open the game's Files page and tap Remove game, at the end. Tick the files you want to delete too; with nothing ticked, no file is deleted, and a game still in your folders can show again. Your saves stay.	Buka halaman File milik game dan ketuk Hapus game, di bagian akhir. Centang file yang juga ingin dihapus; jika tidak ada yang dicentang, tidak ada file yang dihapus, dan game yang masih ada di folder Anda bisa muncul lagi. Simpanan Anda tetap ada.
+Can I save at any moment with save states?	Bisakah menyimpan kapan saja dengan save state?
+Yes, in most Switch 1 games. Turn on Save states on the game's Advanced page; it is experimental. The game menu then has Save states. Keep using the game's own save too.	Ya, di sebagian besar game Switch 1. Nyalakan Save state di halaman Lanjutan milik game; ini masih eksperimental. Menu game lalu punya Save state. Tetap gunakan juga simpanan bawaan game.

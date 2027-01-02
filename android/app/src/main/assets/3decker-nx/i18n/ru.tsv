@@ -3353,7 +3353,6 @@ Ask for a game to be added: opens the Ideas page of the app's GitHub Discussions
 For entry-level phones: games start at a lower resolution scale (0.75x, or 0.5x on the lowest-end GPUs), with RAM saver and the Heat guard on. Automatic turns it on by this phone's GPU and memory. Only the defaults change: what you pick for a game still wins.	Для телефонов начального уровня: игры запускаются с меньшим масштабом разрешения (0.75x или 0.5x на самых слабых GPU), с включёнными «Экономия ОЗУ» и «Защита от перегрева». «Автоматически» включает его по GPU и памяти этого телефона. Меняются только значения по умолчанию: то, что вы выбрали для игры, важнее.
 Off, on in Light mode	Выкл., вкл. в лёгком режиме
 Send the developer an idea for the app: a new option, a change or a fix, with no account. Your phone's model and GPU go with it, and ideas are public on GitHub.	Отправьте разработчику идею для приложения: новую возможность, изменение или исправление, без аккаунта. Вместе с ней отправляются модель и GPU вашего телефона, а идеи публикуются на GitHub.
-Opens the help page in the app's language: answers to common questions, and a way to ask the developer.	Открывает страницу помощи на языке приложения: ответы на частые вопросы и способ спросить разработчика.
 While it charges, Game Booster's "Pause USB PD charging" runs the phone from the charger without heating the battery.	Во время зарядки «Pause USB PD charging» в Game Booster питает телефон от зарядного устройства, не нагревая батарею.
 Battery mode is on in the phone's game panel: this game runs at 30 fps, cooler and longer on the battery.	В игровой панели телефона включён режим экономии заряда: эта игра идёт на 30 fps, с меньшим нагревом и дольше от батареи.
 Another GPU driver than last time: it prepares this game's shaders again, so the first minutes may stutter. It gets smoother as you play.	Драйвер GPU не тот, что в прошлый раз: он заново готовит шейдеры этой игры, поэтому в первые минуты возможны рывки. По ходу игры становится плавнее.
@@ -8660,3 +8659,160 @@ Add a button of your own: it can press several buttons at once, or play a macro 
 Tap a button you added to change or remove it	Коснитесь добавленной вами кнопки, чтобы изменить или убрать её
 Freeze fix (test)	Исправление зависания (проба)
 Try it if the game freezes or closes some seconds after a level starts. The game then reads counts the graphics chip has just copied, not older ones. Not tested. It may lower the frame rate.	Попробуйте, если игра зависает или закрывается через несколько секунд после начала уровня. Тогда игра читает количества, которые графический чип только что скопировал, а не более старые. Не проверено. Может снизить частоту кадров.
+Ask how to do something	Спросить, как что-то сделать
+It works without internet. What you type is not sent or kept.	Работает без интернета. То, что вы пишете, не отправляется и не сохраняется.
+What players ask most	Что игроки спрашивают чаще всего
+Answers	Ответы
+I don't know the answer to that. Try other words, or ask the developer.	Я не знаю ответа на это. Попробуйте другие слова или спросите разработчика.
+Still need help?	Всё ещё нужна помощь?
+Help page on the web	Страница помощи в интернете
+Another question	Другой вопрос
+Open it	Открыть это
+Opens: {}	Откроется: {}
+Opens: {}, for {}	Откроется: {}, для {}
+This is set on a Switch 1 game's page, and there is no Switch 1 game on Home yet.	Это настраивается на странице игры Switch 1, а на Главной пока нет игр Switch 1.
+This phone does not show that setting.	На этом телефоне такой настройки не видно.
+Type or tap how to do something and get a short answer in the app's language, with a button that opens the setting. It works without internet, and what you type is not sent or kept. The help page on the web is there too.	Напишите или выберите, что хотите сделать, и получите короткий ответ на языке приложения и кнопку, которая открывает нужную настройку. Работает без интернета, и то, что вы пишете, не отправляется и не сохраняется. Страница помощи в интернете тоже здесь.
+How do I start?	С чего начать?
+Add the folder with your games. For Switch games, also add your keys and firmware. Then tap a game, prepare it once if it asks, and play.	Добавьте папку с играми. Для игр Switch добавьте ещё свои ключи и прошивку. Затем коснитесь игры, подготовьте её один раз, если приложение попросит, и играйте.
+How do I add my keys?	Как добавить свои ключи?
+Choose the prod.keys file from your own console. The app brings no keys and cannot give you any. Yours stay on your phone.	Выберите файл prod.keys со своей консоли. В приложении ключей нет, и дать их вам мы не можем. Ваши остаются на телефоне.
+How do I add the firmware?	Как добавить прошивку?
+Choose your own console's firmware, as a folder or a .zip. Games take their fonts and Mii parts from it. Use the same version as your keys.	Выберите прошивку своей консоли: папку или .zip. Из неё игры берут шрифты и части Mii. Версия должна быть та же, что у ваших ключей.
+Where do I get games?	Где взять игры?
+The app brings no games, keys or BIOS, and we cannot tell you where to find them. It plays the copies you make of your own games.	В приложении нет игр, ключей и BIOS, и подсказать, где их найти, мы не можем. Оно запускает копии, которые вы делаете со своих игр.
+How do I add my games?	Как добавить свои игры?
+Put your games in a folder on the phone or the SD card, and add that folder here. You can add several. Everything inside shows on Home.	Положите игры в папку на телефоне или SD-карте и добавьте эту папку здесь. Можно добавить несколько. Всё, что внутри, появится на Главной.
+Why does my game not show?	Почему моей игры не видно?
+Check that its folder is added, then search again here. Switch files need your keys first, and an update file alone does not show as a game.	Проверьте, что её папка добавлена, и запустите поиск здесь ещё раз. Файлам Switch сначала нужны ваши ключи, а один файл обновления как игра не показывается.
+Which files does each console read?	Какие файлы читает каждая консоль?
+Each console takes its own kinds of file, such as NSP or XCI for Switch. This page lists them all, and says how to install a 3DS .cia.	У каждой консоли свои виды файлов, например NSP или XCI для Switch. На этой странице перечислены все и сказано, как установить .cia для 3DS.
+How do I play other consoles?	Как играть в игры других консолей?
+Add the folder with those games. Then tap Consoles on Home and pick the console. Besides Switch there are 3DS, GameCube, Wii, Wii U and older ones.	Добавьте папку с этими играми. Затем коснитесь «Консоли» на Главной и выберите консоль. Кроме Switch есть 3DS, GameCube, Wii, Wii U и более старые.
+Can I play Switch 2 games?	Можно ли играть в игры Switch 2?
+Yes, the ones the app supports. They need the normal edition of the app, a powerful Snapdragon phone and Android 13 or newer. The Legacy and Mali editions do not have them.	Да, в те, которые приложение поддерживает. Нужны обычная версия приложения, мощный телефон на Snapdragon и Android 13 или новее. В версиях Legacy и Mali их нет.
+How do I add an update or DLC?	Как добавить обновление или DLC?
+Put the update or DLC file in the game's folder, or add its own folder here. Then open the game's page and prepare it. If it was ready already, it offers to take them in.	Положите файл обновления или DLC в папку игры или добавьте здесь отдельную папку для них. Затем откройте страницу игры и подготовьте её. Если игра уже была готова, приложение предложит их добавить.
+What does Prepare do, and how long does it take?	Что делает «Подготовить» и сколько это длится?
+A Switch game is prepared once on your phone before the first play. A big game can take a long time. Keep the phone charging and with free space; the page shows the time left.	Игра Switch подготавливается на телефоне один раз, перед первым запуском. Большая игра может занять много времени. Держите телефон на зарядке и со свободным местом; на странице видно, сколько осталось.
+Preparing is stuck or stops. What do I do?	Подготовка зависла или останавливается. Что делать?
+The same percentage for a long time is normal in a big game. Keep the phone charging, cool and with the app open. If it stops, the game's page says why and how to go on.	Один и тот же процент надолго — это нормально для большой игры. Держите телефон на зарядке, в прохладе и с открытым приложением. Если всё остановится, на странице игры сказано, почему и как продолжить.
+How do I know if my game file is damaged?	Как узнать, что файл игры повреждён?
+This check reads your game files and lists the ones that were damaged while copying. If yours is there, copy it again, or make a new copy from your console.	Эта проверка читает файлы игр и показывает те, что повредились при копировании. Если ваш там есть, скопируйте его снова или сделайте новую копию с консоли.
+Does my game work here?	Работает ли здесь моя игра?
+Search it by name in this list. It shows the versions the app is made for and what other players report. A game that is not there has no support yet.	Найдите её по названию в этом списке. В нём видно, для каких версий сделано приложение и что сообщают другие игроки. Игры, которой там нет, приложение пока не поддерживает.
+What does Wrong version mean?	Что значит «Не та версия»?
+The app is made for certain versions of each game. Look up yours in this list and add the update it names to the game's folder. Then prepare it.	Приложение сделано для определённых версий каждой игры. Найдите свою в этом списке и положите в папку игры обновление, которое там указано. Затем подготовьте игру.
+Can you add a game?	Можете добавить игру?
+Yes, ask for it here. First look in the compatible games list, in case it is there already. We cannot promise a date.	Да, попросите здесь. Сначала посмотрите список совместимых игр: вдруг она уже там. Срок мы обещать не можем.
+Will it run on my phone?	Пойдёт ли это на моём телефоне?
+This check looks at your phone's Android, memory, graphics chip and driver, and says what each game needs. It does not need a game to run.	Эта проверка смотрит на Android, память, графический чип и драйвер вашего телефона и говорит, что нужно каждой игре. Запускать игру для неё не надо.
+Which edition of the app do I need?	Какая версия приложения мне нужна?
+Normal: Snapdragon phones with Android 13 or newer. Legacy: Snapdragon phones with Android 10 to 12, or with an older chip. Mali: phones with another graphics chip. Each installs over the other and keeps your games.	Обычная: телефоны на Snapdragon с Android 13 или новее. Legacy: телефоны на Snapdragon с Android 10–12 или с более старым чипом. Mali: телефоны с другим графическим чипом. Каждая ставится поверх другой и сохраняет ваши игры.
+How do I update the app?	Как обновить приложение?
+Look for a new version here and install it over the one you have. Your games, saves and settings stay. Do not uninstall the app first: that can delete your saves.	Проверьте здесь, есть ли новая версия, и установите её поверх своей. Игры, сохранения и настройки останутся. Не удаляйте приложение перед этим: так можно удалить сохранения.
+What do I do before I uninstall or change phones?	Что сделать перед удалением приложения или сменой телефона?
+Save a copy first. This makes one .zip with the saves of all your Switch 1 games, in a place you pick. On the new phone, each game's Import save reads that .zip.	Сначала сохраните копию. Здесь создаётся один .zip с сохранениями всех ваших игр Switch 1 в месте, которое вы выберете. На новом телефоне этот .zip читает «Импорт сохранения» каждой игры.
+A game closes by itself. What can I do?	Игра сама закрывается. Что можно сделать?
+Restart the phone, close other apps and try another GPU driver. If it still closes, pick the game here and send the report: it takes the log of what happened with it.	Перезагрузите телефон, закройте другие приложения и попробуйте другой драйвер GPU. Если игра всё равно закрывается, выберите её здесь и отправьте отчёт: к нему прилагается журнал того, что с ней было.
+The screen stays black. What do I do?	Экран остаётся чёрным. Что делать?
+Wait first: a game's first start can take a while. If it stays black, pick another GPU driver for this game. On a Mali phone, use the Mali edition of the app.	Сначала подождите: первый запуск игры может занять время. Если экран остаётся чёрным, выберите для этой игры другой драйвер GPU. На телефоне с Mali используйте версию Mali.
+The picture looks wrong or things are missing. What do I do?	Изображение неправильное или чего-то не хватает. Что делать?
+On the first start, parts of the picture can be missing for a moment. If it stays wrong, try another GPU driver for this game. If nothing helps, report it with a picture of the screen.	При первом запуске части изображения могут ненадолго пропадать. Если оно остаётся неправильным, попробуйте для этой игры другой драйвер GPU. Если ничего не помогает, сообщите об этом и приложите снимок экрана.
+Which GPU driver should I use?	Какой драйвер GPU выбрать?
+Open this row: the app names the driver it advises for your phone. On most Snapdragon phones it is a Turnip driver; on other phones, usually the phone's own. If a game already runs well, keep what you have.	Откройте эту строку: приложение назовёт драйвер, который советует для вашего телефона. На большинстве телефонов со Snapdragon это драйвер Turnip, на других обычно собственный драйвер телефона. Если игра уже идёт хорошо, ничего не меняйте.
+How do I install or change a GPU driver?	Как установить или сменить драйвер GPU?
+Open this row and pick one from the list, or add a driver .zip you already have. You can go back to the phone's own driver at any time. A game can also have its own driver on its page.	Откройте эту строку и выберите драйвер из списка или добавьте .zip с драйвером, который у вас уже есть. Вернуться к собственному драйверу телефона можно в любой момент. У игры может быть и свой драйвер, он на её странице.
+Why does it say Not ready for this game?	Почему написано «Не готово для этой игры»?
+Almost always the GPU driver lacks something the game needs. This check says what is missing. Another driver can fix it, but not on every phone.	Почти всегда драйверу GPU не хватает чего-то, что нужно игре. Эта проверка говорит, чего именно. Другой драйвер может помочь, но не на каждом телефоне.
+The game is slow. How do I make it faster?	Игра идёт медленно. Как её ускорить?
+Lower this scale to 0.75x or 0.5x: the picture is softer and the phone works less. Close other apps, and let a hot phone cool down. In the first minutes a game can stutter more.	Уменьшите этот масштаб до 0.75x или 0.5x: изображение мягче, а телефону легче. Закройте другие приложения и дайте горячему телефону остыть. В первые минуты игра может подтормаживать чаще.
+Why does the game stutter at first?	Почему игра сначала подтормаживает?
+The first time you see a scene, the game makes its graphics for your phone. Each scene is smoother the next time. Leave this switch on: it turns most of those stops into a short pop-in.	Когда вы видите сцену впервые, игра создаёт её графику для вашего телефона. В следующий раз та же сцена идёт плавнее. Оставьте этот переключатель включённым: вместо большинства таких остановок предметы просто появятся чуть позже.
+The game runs in slow motion. Why?	Игра идёт как в замедленной съёмке. Почему?
+Many games slow down when the frame rate drops, as on the console. Where this row shows, turn it on and the game keeps its speed. Else make the picture lighter with the resolution scale.	Многие игры замедляются, когда частота кадров падает, как и на консоли. Если эта строка есть, включите её, и игра сохранит скорость. Если нет, облегчите изображение масштабом разрешения.
+My phone gets hot. What can I do?	Телефон греется. Что можно сделать?
+Choose here what a game does shortly before the phone slows down: a lower resolution, or 30 fps where the game keeps its speed. A lower frame rate limit and a cooler help too.	Выберите здесь, что игра делает незадолго до того, как телефон замедлится: снижает разрешение или переходит на 30 fps, если при этом сохраняет скорость. Помогают и более низкий предел частоты кадров, и кулер.
+How do I use less battery?	Как расходовать меньше заряда?
+Turn this on for the game: it holds the graphics chip back, so the phone stays cooler and lasts longer. It starts with the game's next start. A lower frame rate limit saves battery too.	Включите это для игры: графический чип сдерживается, поэтому телефон меньше греется и работает дольше. Действует со следующего запуска игры. Более низкий предел частоты кадров тоже бережёт заряд.
+The phone runs out of memory. What can I do?	Телефону не хватает памяти. Что можно сделать?
+Android closes a game when memory runs out. Close other apps, restart the phone and choose Save memory here. The biggest games may still not fit in a phone with 8 GB or less.	Android закрывает игру, когда память заканчивается. Закройте другие приложения, перезагрузите телефон и выберите здесь «Экономить память». Самые большие игры всё равно могут не поместиться в телефон с 8 ГБ или меньше.
+My phone is not powerful. Which settings help?	Мой телефон не мощный. Какие настройки помогут?
+This mode sets games lighter for entry-level phones: a lower resolution, less memory and care for heat. On Automatic the app turns it on by itself when your phone needs it.	Этот режим облегчает игры для телефонов начального уровня: ниже разрешение, меньше памяти и защита от нагрева. В режиме «Автоматически» приложение включает его само, когда это нужно вашему телефону.
+How do I set 30, 60 or more fps?	Как поставить 30, 60 или больше fps?
+This is the highest frame rate a game may reach. A lower limit saves battery and heat. A higher one only helps if the game and your phone can go that fast.	Это самая высокая частота кадров, до которой может дойти игра. Более низкий предел уменьшает расход заряда и нагрев. Более высокий поможет, только если игра и телефон способны на такую скорость.
+How do I turn on frame generation?	Как включить генерацию кадров?
+It draws extra frames between the game's own, so motion looks smoother. Buttons answer a little later. The game itself does not run faster, so it helps most when it is already steady.	Она рисует дополнительные кадры между кадрами игры, и движение выглядит плавнее. Кнопки отвечают чуть позже. Сама игра быстрее не становится, поэтому лучше всего это помогает, когда она и так идёт ровно.
+How do I get a sharper picture?	Как сделать изображение чётче?
+Raise this scale above 1x: the picture is sharper and the phone works harder. If the game gets slow or the phone hot, go back to 1x. It starts with the game's next start.	Поднимите этот масштаб выше 1x: изображение чётче, а телефону тяжелее. Если игра замедлилась или телефон нагрелся, вернитесь к 1x. Действует со следующего запуска игры.
+How do I fill the screen without black bars?	Как заполнить экран без чёрных полос?
+The black bars keep the game's own shape. Here you can stretch the picture over the whole screen. Some games also offer to draw for your screen's shape, with nothing stretched.	Чёрные полосы сохраняют пропорции самой игры. Здесь можно растянуть изображение на весь экран. Некоторые игры умеют рисовать и под форму вашего экрана, ничего не растягивая.
+How do I switch between docked and handheld?	Как переключаться между доком и портативным режимом?
+Docked draws as on a TV: sharper and heavier. Handheld draws as on the console's own screen: lighter, so it helps a slow or hot phone.	«В доке» рисует как на телевизоре: чётче и тяжелее. «Портативный» рисует как на экране самой консоли: легче, поэтому помогает медленному или горячему телефону.
+The sound crackles or is missing. What do I do?	Звук трещит или его нет. Что делать?
+Check the phone's volume first. Sound often breaks up when the game is slow, so try a lower resolution scale. If it goes on, report it here right after it happens, so the log shows it.	Сначала проверьте громкость телефона. Звук часто прерывается, когда игра идёт медленно, поэтому попробуйте уменьшить масштаб разрешения. Если не прошло, сообщите здесь сразу после этого, чтобы это попало в журнал.
+How do I report a problem?	Как сообщить о проблеме?
+Pick the game here, say what happens and send it. You need no account. The log goes with it, without your folders and file names. Reports are public on GitHub.	Выберите здесь игру, опишите, что происходит, и отправьте. Учётная запись не нужна. С отчётом уходит журнал, без имён ваших папок и файлов. Отчёты открыты для всех на GitHub.
+How do I send the log?	Как отправить журнал?
+Do it right after the problem, before you start the game again. This shares the newest log with the app you pick. It takes out your folders and file names, but look at it before you post it in public.	Сделайте это сразу после проблемы, до нового запуска игры. Здесь последний журнал передаётся в приложение, которое вы выберете. Имена ваших папок и файлов убираются, но просмотрите его, прежде чем публиковать.
+How do I free up space?	Как освободить место?
+This page finds leftovers and old files and removes the ones you tick. Saves are never in the list. In the same section, Free up space deletes the original file of a game that is already prepared.	Эта страница находит остатки и старые файлы и удаляет те, что вы отметите. Сохранений в списке никогда нет. В том же разделе «Освободить место» удаляет исходный файл игры, которая уже подготовлена.
+Can I play without a second copy of the game?	Можно ли играть без второй копии игры?
+Yes, with this on, NSP and XCI files are used as they are, which saves many gigabytes. The original files must then stay where they are. NSZ and XCZ files still need a copy.	Да, если это включено: файлы NSP и XCI используются как есть, и это экономит много гигабайт. Исходные файлы тогда должны оставаться на своём месте. Для файлов NSZ и XCZ копия всё равно нужна.
+How do I back up my save?	Как сделать копию сохранения?
+This copies the save of one game into a backup you can bring back later. The game and its save stay as they are. The app also keeps the last automatic copies after each session, unless you turned that off.	Здесь сохранение одной игры копируется, и копию можно вернуть позже. Игра и её сохранение остаются как есть. Кроме того, приложение хранит последние автоматические копии после каждой игры, если вы это не выключили.
+How do I bring in a save from another app or phone?	Как перенести сохранение из другого приложения или телефона?
+Pick the save as a .zip or a folder. The save you have now is copied first. It must be a save of the same game.	Выберите сохранение: .zip или папку. Сначала делается копия сохранения, которое у вас сейчас. Оно должно быть от той же игры.
+I lost my save. How do I get it back?	Моё сохранение пропало. Как его вернуть?
+Look at the backups listed here and pick one by its date. The save you have now is copied first, so you can go back. Without a backup, the app cannot bring a deleted save back.	Посмотрите копии в этом списке и выберите одну по дате. Сначала делается копия сохранения, которое у вас сейчас, так что можно вернуться назад. Без копии приложение не может вернуть удалённое сохранение.
+Can I keep my saves in a folder of mine?	Можно ли хранить сохранения в своей папке?
+Yes. Pick a folder here and every Switch 1 save is copied there. They then stay when the app is uninstalled, and a sync app can copy them off the phone.	Да. Выберите здесь папку, и туда скопируется каждое сохранение Switch 1. Тогда они останутся, даже если удалить приложение, а приложение для синхронизации сможет копировать их с телефона.
+Can several people have their own save?	Могут ли у нескольких человек быть свои сохранения?
+Yes. Add a user for each person here and choose who plays. Each one has their own saves.	Да. Добавьте здесь пользователя для каждого и выбирайте, кто играет. У каждого свои сохранения.
+How do I connect a controller?	Как подключить геймпад?
+Pair it in Android's Bluetooth settings or plug it in by USB, then open a game. Here you see each player's controller and can set its buttons, sticks and vibration.	Подключите его в настройках Bluetooth в Android или по USB, затем откройте игру. Здесь видно геймпад каждого игрока и можно настроить его кнопки, стики и вибрацию.
+How do I change the buttons?	Как поменять кнопки?
+Choose here which button of your controller presses which console button, for this game. To change them for all games, open your controller in Settings, Controls.	Выберите здесь, какая кнопка вашего геймпада нажимает какую кнопку консоли в этой игре. Чтобы поменять их для всех игр, откройте свой геймпад в Настройки › Управление.
+How do I change the touch buttons on the screen?	Как изменить кнопки на экране?
+Here you set their size, how much they show, where they are and when they appear. You can also hide them while a controller is connected.	Здесь настраиваются их размер, заметность, место и то, когда они появляются. Можно и скрывать их, пока подключён геймпад.
+How do I aim by moving the phone?	Как целиться, двигая телефон?
+Games that use motion take it from the phone or from your controller, if it has it. Here you set how far a turn moves the aim. Invert motion, next to it, turns it around.	Игры с управлением движением берут его с телефона или с геймпада, если он это умеет. Здесь задаётся, насколько поворот сдвигает прицел. «Инвертировать движение» рядом меняет направление на обратное.
+How do I turn vibration on or off?	Как включить или выключить вибрацию?
+This switch lets the game shake the controller, or the phone when no controller is connected.	Этот переключатель позволяет игре включать вибрацию геймпада, а если он не подключён, то телефона.
+How do I open the menu while I play?	Как открыть меню во время игры?
+Press the phone's Back, or swipe in from the side of the screen. With a controller, press Home, or hold − and +. Here you can choose other buttons for it.	Нажмите «Назад» на телефоне или проведите от края экрана. На геймпаде нажмите Home или удерживайте − и +. Здесь можно выбрать для этого другие кнопки.
+How do I play on a TV?	Как играть на телевизоре?
+Connect the TV by cable or wirelessly and choose Play on the TV here. The next game you start shows there in full screen, and the phone's screen goes black.	Подключите телевизор кабелем или без проводов и выберите здесь «Играть на ТВ». Следующая запущенная игра появится там на весь экран, а экран телефона станет чёрным.
+What does the second screen show?	Что показывает второй экран?
+Some games have a companion page with their map, items or stats. It shows on a second screen, or beside the game while a controller is connected. Install them here.	У некоторых игр есть страница-компаньон с картой, предметами или показателями. Она видна на втором экране или рядом с игрой, пока подключён геймпад. Устанавливаются они здесь.
+How do I stop the screen from turning?	Как сделать, чтобы экран не поворачивался?
+Here you choose if a game stays in landscape, on one side only, or turns with the phone.	Здесь вы выбираете, остаётся ли игра горизонтальной, только на одну сторону, или поворачивается вместе с телефоном.
+How do I show or hide the fps numbers?	Как показать или скрыть числа fps?
+This switch shows or hides the numbers over the game. Tap the row to pick which ones show, their size and where they go.	Этот переключатель показывает или скрывает числа поверх игры. Коснитесь строки, чтобы выбрать, какие показывать, их размер и место.
+How do I add mods?	Как добавить моды?
+Open the game's Mods & Cheats page and tap Add: you can pick a .zip or a folder, or look for mods for this game. A mod must be made for your version of the game. It works from the next start.	Откройте страницу «Моды и читы» игры и коснитесь «Добавить»: можно выбрать .zip или папку или поискать моды для этой игры. Мод должен быть сделан для вашей версии игры. Он действует со следующего запуска.
+How do I use cheats?	Как пользоваться читами?
+Open the game's Mods & Cheats page, pick Cheats, and add a cheat file or look for some. They must be for your version of the game. Turn one on and it works at once while you play.	Откройте страницу «Моды и читы» игры, выберите «Читы» и добавьте файл с читами или поищите их. Они должны быть для вашей версии игры. Включите чит, и он сразу подействует во время игры.
+Can I play online or with friends?	Можно ли играть онлайн или с друзьями?
+Switch games cannot be played over the internet here. Some Switch 1 games can be played together on the same Wi-Fi: those have a tile for it on their page. Everyone needs the same version of the game.	Играть в игры Switch через интернет здесь нельзя. В некоторые игры Switch 1 можно играть вместе в одной сети Wi-Fi: у них на странице есть плитка для этого. У всех должна быть одна и та же версия игры.
+How do I use amiibo?	Как пользоваться amiibo?
+Turn this on, and games find your amiibo on the app's own stand. You need no figure. It starts with the game's next start, and a game can have its own switch.	Включите это, и игры найдут ваших amiibo на подставке самого приложения. Фигурка не нужна. Действует со следующего запуска игры, и у игры может быть свой переключатель.
+How do I change the language of a game?	Как сменить язык игры?
+Pick a language here; the game uses it from its next start, if it has it. For all games at once, use Console language in Settings, Console.	Выберите здесь язык; игра использует его со следующего запуска, если он в ней есть. Для всех игр сразу служит «Язык консоли» в Настройки › Консоль.
+How do I change the language of the app?	Как сменить язык приложения?
+Pick it here. Automatic follows your phone. Games keep their own language.	Выберите его здесь. «Автоматически» следует за телефоном. У игр остаётся свой язык.
+How do I change how the app looks?	Как изменить вид приложения?
+Choose the app's background and colours here. Home view, in the same section, changes how your games are laid out. Games never change.	Выберите здесь фон и цвета приложения. «Вид Главной» в том же разделе меняет расположение ваших игр. Сами игры не меняются.
+How do I hide the technical text and notices?	Как скрыть технический текст и сообщения?
+Keep this on: a game then starts with its cover instead of lines of text, and without notices about graphics over it. The logs keep every detail.	Оставьте это включённым: тогда при запуске игры видна обложка вместо строк текста, а сообщения о графике поверх неё не появляются. В журналах остаются все подробности.
+I used Peanuts before. Can I bring my games?	Раньше у меня был Peanuts. Можно перенести игры?
+Yes. This guide shows how to bring your games, prepared games and saves, step by step, without preparing everything again.	Да. Это руководство шаг за шагом показывает, как перенести игры, подготовленные игры и сохранения, не подготавливая всё заново.
+Is there a version for iPhone or PC?	Есть ли версия для iPhone или ПК?
+No. 3decker-NX is only for Android phones, tablets and handhelds, with 64 bits and Android 10 or newer.	Нет. 3decker-NX есть только для телефонов, планшетов и портативных консолей на Android: 64 бита, Android 10 или новее.
+How do I talk to the developer?	Как связаться с разработчиком?
+Write your question here, with no account. The answer shows in the app when you open it. Questions are public on GitHub, so leave out anything private.	Напишите здесь свой вопрос, учётная запись не нужна. Ответ появится в приложении, когда вы его откроете. Вопросы открыты для всех на GitHub, поэтому не пишите ничего личного.
+How do I remove a game?	Как убрать игру?
+Open the game's Files page and tap Remove game, at the end. Tick the files you want to delete too; with nothing ticked, no file is deleted, and a game still in your folders can show again. Your saves stay.	Откройте страницу «Файлы» игры и коснитесь «Убрать игру» в самом конце. Отметьте файлы, которые тоже хотите удалить; если ничего не отмечено, ни один файл не удаляется, и игра из ваших папок может появиться снова. Сохранения остаются.
+Can I save at any moment with save states?	Можно ли сохраняться в любой момент с состояниями игры?
+Yes, in most Switch 1 games. Turn on Save states on the game's Advanced page; it is experimental. The game menu then has Save states. Keep using the game's own save too.	Да, в большинстве игр Switch 1. Включите «Состояния игры» на странице «Расширенные» этой игры; это экспериментальная функция. После этого «Состояния игры» появятся в меню игры. Обычными сохранениями самой игры тоже пользуйтесь.
+Closest topics	Ближайшие темы

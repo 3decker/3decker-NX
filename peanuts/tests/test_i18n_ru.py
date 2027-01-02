@@ -28,7 +28,7 @@ SAYS = [
     (r'[Nn]othing (?:is|was) deleted', r'[Нн]ичего не удал'),
     (r'No backup is deleted', r'Ни одна копия не удаляется'),
     (r'\b[Uu]ninstalling the app (?:can delete|deletes)', r'[Уу]даление (?:приложения )?(?:может их|удаляет)|если удалить приложение, они тоже будут удалены'),
-    (r'[Yy]our (?:games and )?saves stay|[Yy]our saves and your games stay', r'(?s)сохранения.*ост[аё]'),
+    (r'[Yy]our (?:games and )?saves stay|[Yy]our saves and your games stay', r'(?s)[Сс]охранения.*ост[аё]'),
     (r'[Dd]elete', r'[Уу]дал'),
     (r'\b[Uu]ntested\b|[Nn]ot tested', r'(?s)[Нн]е.*провер|[Нн]икто.*провер'),
 ]
