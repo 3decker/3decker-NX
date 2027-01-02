@@ -55,6 +55,8 @@ Where our host and nxnative (b69bc8a6), on which the game ran on a Mac, answer d
 - The callback did add 64 KB of command memory (0x10000, the first size in the object), and that block is not in the three empty words. The second size, 0x4000, has no block at all. So the empty pointer is **probably** the control memory block, which we never ask for. nxnative asks for it, and there the game runs.
 - **Loading crash (test)** was off in all of them, so nobody has tried it yet. It asks for that memory. #5692 was asked to.
 
+**Does it run for anyone?** No report shows it. Two graphics reports with 4 stars (#3347, #3542) carry logs of this same crash, at the same place, before any picture. #3621, with 5 stars, is about a preparation. Only #3337 says "Works", with no log and no text: the phone model, app version and settings are those of #3333, which crashed three minutes before with another driver, and a later report from the same model with #3337's driver crashes too (#3541). So neither the chip, the driver, the game version nor a setting tells a run that works from one that does not.
+
 ## Open
 
 - Later gameplay, save resumption and the base release await validation.
