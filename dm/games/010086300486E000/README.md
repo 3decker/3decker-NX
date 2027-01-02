@@ -1,6 +1,6 @@
 # ACA NEOGEO METAL SLUG 2 (`010086300486E000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010086300486E000) (314d692b, by seedds; MIT), not yet tested in 3decker-NX by us (sin probar). Two players' phones run it, with no sound (an Adreno 710 on 2.0.8, an Adreno 740 on 2.1.6); the runs below are its author's, on a Mac.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010086300486E000) (314d692b, by seedds; MIT), not yet tested in 3decker-NX by us (sin probar): we have not run it on a phone of ours. Two players' phones run it, with no sound (an Adreno 710 on 2.0.8, an Adreno 740 on 2.1.6); the runs below are its author's, on a Mac.
 >
 > - Only the base game 1.0.0 (`v0`) is accepted, with no update.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.

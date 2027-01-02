@@ -36,7 +36,7 @@ class Core:
         self.assertIn(f"$fixes = Join-Path $here 'patches\\{name}'", s)
         self.assertIn('(Get-FileHash $fixes -Algorithm SHA256).Hash', s)   # an older checkout is patched again
         applied = [l.split()[-1] for l in s.split('\n') if re.match(r'\s+git -C \$\w+ apply ', l)]
-        self.assertEqual(applied[-1], '$fixes')
+        self.assertEqual([x for x in applied if x != '$frames'][-1], '$fixes')   # $frames, the overlay's count, goes on top of them
         self.assertIn(name, read(ANDROID / self.lib / 'README.md'))
         self.assertIn(name, read(ANDROID / 'NOTICE.md'))
 

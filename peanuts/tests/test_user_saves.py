@@ -46,7 +46,9 @@ class SaveUiTakesThePickedUser(unittest.TestCase):
     def test_no_first_user_folder_left(self):
         """Folders.save (the first user's folder) is left only where the game's lock is asked (gameRunning, copying); every other place takes UserSaves.save"""
         uses = [l.strip() for l in self.src.splitlines() if 'Folders.save(' in l and not l.lstrip().startswith(('*', '//'))]
-        self.assertEqual(len(uses), 2, uses)
+        self.assertEqual(len(uses), 3, uses)
+        self.assertIn('if (SaveZip.backupOf(from, Folders.save(a, g), app, g.titleId)) { confirm(', uses[2])   # only asks whose copy it is: the base folder, with any user's ending; confirm takes the picked user's
+        self.assertIn('private static void confirm(MainActivity a, Game g, File from, String what, Runnable after) {\n        File save = UserSaves.save(a, g);', self.src.replace('\r\n', '\n'))
         self.assertIn('static boolean gameRunning', uses[0])
         self.assertIn('static boolean copying', uses[1])
         self.assertGreaterEqual(self.src.count('UserSaves.save(a, g)'), 5)
