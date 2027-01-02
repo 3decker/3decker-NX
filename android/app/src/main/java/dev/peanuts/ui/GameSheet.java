@@ -811,7 +811,7 @@ public final class GameSheet {
         String baseLine = b == null ? "" : baseGone ? (directMissing.isEmpty() ? "No longer where it was found" : dev.peanuts.build.NspDirect.missingSummary(directMissing) + " missing") : kind;
         View base = fileCard(wide, "game", b != null && (b.isDump() || b.isNup()) && b.version > 0 ? "Base " + versionText(b.version) : "Base", wide ? baseValue : (b == null ? "None found" : baseLine),
                 wide ? baseLine : null, baseGone || altered ? R.color.bn_danger : 0, baseName, baseMark,
-                canCheck && !building ? new Object[] {"Check data", Haptics.on(Haptics.Word.TICK, v -> DirectCheckUi.ask(a, b.file, name, this::refresh))} : null);
+                canCheck && !building ? new Object[] {"Check data", Haptics.on(Haptics.Word.TICK, v -> DirectCheckUi.ask(a, b.file, titleId, name))} : null);
         place(row, list, base, 0);
         explain(base, () -> show(start("base", "game", "Base", b == null ? "No base game found. Only an update or DLC is in the folder."
                 : !directMissing.isEmpty() ? dev.peanuts.build.NspDirect.missingSummary(directMissing) + " is no longer where the app found it. "
