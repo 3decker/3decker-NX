@@ -883,6 +883,7 @@ One line per symptom in the [subsystem references](../reference/): what you see 
 - a null read in the game's render thread (`CRASH sig=11`, a low address) when it locks a GPU readback's staging buffer; Little Nightmares II stops as the room with the TV loads (upstream issue #2503). → [A poll of a sync never fenced reads as done](../reference/nvn-objects.md#a-poll-of-a-sync-never-fenced-reads-as-done)
 - upstream: broken geometry and interface, black frames, in Kingdom Come: Deliverance on a Mac (26 of 31 frames of its main menu). No game of this app is known to show it. → [A sync fenced in a command list not submitted yet reads as done](../reference/nvn-objects.md#a-sync-fenced-in-a-command-list-not-submitted-yet-reads-as-done)
 - a crash on the first use of a texture, at the address just before or after a memory pool; `outside its memory pool` in the log. → [A texture at an offset outside its memory pool](../reference/nvn-objects.md#a-texture-at-an-offset-outside-its-memory-pool)
+- the host crashes in `h_nvnBufferGetAddress`, called from the game's command memory callback (`cmd_cb_call` ← `cmd_alloc_keep`); the fault address is `0x18` (`[buf+8]` with a buffer at `0x10`) or a wild one. → [A buffer getter called with a pointer that is no buffer](../reference/nvn-objects.md#a-buffer-getter-called-with-a-pointer-that-is-no-buffer)
 
 ## Rendering
 
