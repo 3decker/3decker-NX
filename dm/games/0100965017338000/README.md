@@ -72,6 +72,23 @@ General changes first needed here; each applies to every game:
 - **The base instance of indirect draws from Metal** (`dmsh_build.py` `vs_base_instance`): [The base instance of indirect draws comes from Metal](../../../peanuts-docs/reference/shaders.md#the-base-instance-of-indirect-draws-comes-from-metal).
 - **Bezel's memory setups** (profile data only): [Bezel Engine's two memory setups](../../../peanuts-docs/reference/memory.md#bezel-engines-two-memory-setups).
 
+## About 2 fps and a broken picture where the game mode is picked (3decker-NX, cause not proven)
+
+Reports #3010, #1704 and #5267 tell of the same place: the globe where a mode or an island is picked breaks up and almost stops when the camera turns. #8297 has the same figures; its player did not say where it was.
+
+| Report | GPU, driver | Game, app | What its log shows |
+|---|---|---|---|
+| #1704 | Adreno 740, Turnip T31v2 | 2.3.0, 1.8.3 | 75 % of the lost time is the GPU, worst pause 2.9 s; textures missing on the plaza's Toad and airship too |
+| #3010 | Adreno 740, TurnipZ v0.5.0 | 2.3.0, 1.9.2 | 81 % the GPU, worst 3.6 s, 94 s lost in 26 minutes; back at 60 fps afterwards |
+| #5267 | Adreno 830, Turnip 27.0.0-R4-patched | 2.4.0, 2.0.5 | the player's words only: the log ends before the slow part |
+| #8297 | Adreno 830, the same driver | 2.3.0, 2.1.7 | 92 % the GPU; the only log with the slow part in it |
+
+- **Seen in #8297's log:** within nine frames (4643 to 4652) the GPU goes from 9.7 to 450 ms a frame, and it stays there. The draws are about as many (1,242 a frame before, 1,091 after), but the frame is a different one, with about half more render passes (108 to 164), barriers (150 to 228) and clears (76.5 to 122). That alone does not explain about 45 times the GPU time. The GPU clock does not change, no new pipeline appears, almost no texture is loaded (0.3 MB at frame 4643, 14 new images at 4660 and 4671), and no `[RED]` line comes as it starts. So look first at the passes that are new in the slow frame.
+- **So it is not** the number of draws, shader compiling, loading, heat, one driver or one game version.
+- **Likely, not proven:** draws whose size the GPU itself decides. The engine culls instances in a vertex shader (`2b5485a2a731a231`, which counts them), makes indirect draw records from the count (`276504dc5c987ecf`) and draws those; turning the camera changes that count. A wrong count or record would give both the cost and the broken picture. No log shows that the globe draws this way, and the replay's own order looks right when read: a pass that wrote memory ends with a barrier for everything after it, and the count's inline reset is written before a draw that uses it.
+- **Runs that do not show it:** #669 (Adreno 830, Turnip V41) 23 minutes at 60 fps, #6959 (Adreno 840, 27.0.0-R4-patched) 7 minutes at 60. Whether they turned the camera there is not known.
+- **To find it, on a phone with the game at the globe:** first one start with the Turnip render mode **Straight to memory (sysmem)**. Then, live, `DM_VK_GPUPROF=60` before and while it is slow (the passes that are new or grew, their targets and their shaders), `DM_VK_GPUPROF_SPLIT=1` for the draw, and one at a time `DM_VK_BAR_KEEP=0` and `DM_VK_BAR_SCOPED=0`. `DM_VK_OCCLUSION=0` is read once: set it before the start. If sysmem is right, the vertex stage's work being run again for each tile is the suspect.
+
 ## Open
 
 - Qualcomm system Vulkan driver run on Android (Turnip tested; Qualcomm system driver not yet tested).
