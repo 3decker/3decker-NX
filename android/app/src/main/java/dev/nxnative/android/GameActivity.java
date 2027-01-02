@@ -915,7 +915,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         @Override public boolean can() {
             String id = titleId();
             int[] n = now();
-            if (id == null || n[0] < 0 || gameOwnedAtStart() || heldForHeat() || Prefs.ownFpsCap(GameActivity.this, id) || Fps30.on(GameActivity.this, id)) return false;
+            if (id == null || n[0] < 0 || gameOwnedAtStart() || heldForHeat() || Prefs.ownFpsCap(GameActivity.this, id) || Fps30.on(GameActivity.this, id) || Fps30.refused(GameActivity.this, id)) return false;
             int k = Fps30.kind(GameActivity.this, id);
             if (!Fps30Plan.sure(k) || n[0] > 0 && n[0] <= 30 || n[2] > 0 && n[2] <= 30) return false;
             return k == Fps30Plan.KEEPS || (Prefs.limited(id) ? !fpsRestartRequired(30) : (n[1] & 1 << FrameRateCaps.rateBit(30)) != 0);

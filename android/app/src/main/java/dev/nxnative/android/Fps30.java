@@ -5,28 +5,32 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Handler;
 
+import dev.peanuts.ui.Sheet;
+
 import java.util.function.BooleanSupplier;
 
 /**
- * 3DECKER-NX: Run at 30 fps, in any game, and "30 fps in all games" (Settings › Performance and picture, off by default). Fps30Plan decides:
+ * 3DECKER-NX: Run at 30 fps, in any Switch 1 game, and "30 fps in your games" (Settings › Performance and picture): Off (the default), the games known to keep their speed
+ * (Profile.speed30), or all games. All games leaves out those known to be slow at 30, and in each whose speed is not known the first time says how to turn it off; that answer
+ * is the game's own (fps30@&lt;title ID&gt;) and wins from then on. Fps30Plan decides:
  * <ul>
- * <li>a game whose Frame rate cap has 30 keeps that one place; the switch for all games starts it there when its profile says the speed is right at 30, and the player's own cap wins</li>
- * <li>any other game gets a switch of its own (fps30@&lt;title ID&gt;), the host's frame limiter at 30 (hle_fpslock.c fps_limit_wait), live; the switch for all games turns it on
- * only where the speed at 30 is known (Profile.speed30). Where it is not, the first time says how to turn it off</li>
+ * <li>a game whose Frame rate cap has 30 keeps that one place: the setting starts it there, and the player's own cap wins</li>
+ * <li>any other game gets a switch of its own, the host's frame limiter at 30 (hle_fpslock.c fps_limit_wait), live</li>
  * </ul>
  * A game that closes soon after it was turned on starts without it the next time and says so. Not run on a phone yet.
  */
 final class Fps30 {
     private Fps30() {}
 
-    static final String KEY = "fps30", STATE = "fps30_state";
-    static final String TITLE = "Run at 30 fps", TITLE_ALL = "30 fps in all games";
+    static final String KEY = "fps30", KEY_ALL = "fps30_all", STATE = "fps30_state";
+    static final String TITLE = "Run at 30 fps", TITLE_ALL = "30 fps in your games";
     static final String ON = "At most 30 fps, cooler and steadier", OFF = "The game's own frame rate";
     static final String KEEPS = "This game keeps its speed at 30 fps.";
     static final String UNKNOWN = "Not known yet whether this game keeps its speed at 30 fps. If it moves in slow motion, turn it off.";
     static final String SLOW = "This game counts frames: at 30 fps it moves in slow motion. Do not use it online.";
-    static final String ALL_ON = "Where the game is known to keep its speed", ALL_OFF = "Off";
-    static final String ALL_NOTE = "Other games stay as they are: turn it on in the game's own page. A frame rate cap you picked for a game comes first.";
+    static final String[] NAMES = {"Off", "Games known to keep their speed (recommended)", "All games"};   // Fps30Plan.OFF, KNOWN, EVERY
+    static final String ALL_NOTE = "For Switch 1 games only, for now. A frame rate cap you picked for a game comes first.";
+    static final String WARN = "Some games will move in slow motion at 30 fps. You can turn it off in each of them, and the app says how the first time. Games known to go slow stay as they are.", USE = "Use it";
     static final String FIRST = "30 fps is on. If it moves in slow motion, turn it off here.", TURN_OFF = "Turn it off";
     static final String CLOSED = "30 fps is off for this game: it closed soon after it was turned on.";
     static final String STAY_OFF = "This phone runs this game slower with the 30 fps limit, so the limit is off until you close the game.";
@@ -34,7 +38,7 @@ final class Fps30 {
 
     /** The running game's 30 fps (GameActivity.fps30Host): live, nothing is saved. Automatic settings use it too */
     interface Host {
-        /** 30 can be put on now with the speed known to stay right, and the game is not held at 30 or less */
+        /** 30 can be put on now with the speed known to stay right, the player did not turn it off for this game, and the game is not held at 30 or less */
         boolean can();
         /** false puts back what the host held before */
         boolean set(boolean on);
@@ -42,16 +46,24 @@ final class Fps30 {
     /** What Fps30 needs of the screen */
     interface Says { void notice(String text, String button, Runnable action); }
 
-    static boolean all(Context c) { return Prefs.of(c).getBoolean(KEY, false); }
-    static void all(Context c, boolean on) {
+    /** The setting for every game (Fps30Plan.OFF, KNOWN, EVERY) */
+    static int every(Context c) {
+        SharedPreferences sp = Prefs.of(c);
+        return Fps30Plan.every(sp.getBoolean(KEY, false), sp.getBoolean(KEY_ALL, false));
+    }
+    static void every(Context c, int v) {
         SharedPreferences.Editor e = Prefs.of(c).edit();
-        if (on) e.putBoolean(KEY, true).commit(); else e.remove(KEY).commit();
+        if (v == Fps30Plan.OFF) e.remove(KEY); else e.putBoolean(KEY, true);
+        if (v == Fps30Plan.EVERY) e.putBoolean(KEY_ALL, true); else e.remove(KEY_ALL);
+        e.commit();
     }
     private static Boolean own(Context c, String id) {
         SharedPreferences sp = Prefs.of(c);
         String k = Prefs.gameKey(KEY, id);
         return sp.contains(k) ? Boolean.valueOf(sp.getBoolean(k, false)) : null;
     }
+    /** The player (or a game that closed) turned 30 off for this game: nothing puts it on by itself */
+    static boolean refused(Context c, String id) { return Boolean.FALSE.equals(own(c, id)); }
     static void set(Context c, String id, boolean on) {
         Prefs.of(c).edit().putBoolean(Prefs.gameKey(KEY, id), on).commit();
         state(c, id, on ? Fps30Plan.stopped(state(c, id)) : 0);   // off: the next time it is turned on, the line and the guard are new
@@ -69,12 +81,12 @@ final class Fps30 {
         int[] caps = Prefs.limited(id) ? Prefs.paceCaps(c, id) : Prefs.offeredCaps(c, id);
         return Fps30Plan.kind(p, FrameRateCaps.contains(caps, 30), Prefs.decouple(c, id));
     }
-    /** The game's cap starts at 30 by the switch for all games (Prefs.paceCap, Prefs.fpsCap) */
+    /** The game's cap starts at 30 by the setting for every game (Prefs.paceCap, Prefs.fpsCap) */
     static boolean cap(Context c, String id) {
         if (id == null) return false;
         Boolean own = own(c, id);
-        boolean all = all(c);
-        return (own != null ? own : all) && Fps30Plan.cap(kind(c, id), own, all, Prefs.ownFpsCap(c, id));
+        int every = every(c);
+        return (own != null ? own : every != Fps30Plan.OFF) && Fps30Plan.cap(kind(c, id), own, every, Prefs.ownFpsCap(c, id));
     }
     /** The player picked in Frame rate cap's list: where 30 is in it, that is the game's one place for 30 */
     static void picked(Context c, String id) { if (own(c, id) != null && !Fps30Plan.row(kind(c, id))) Prefs.of(c).edit().remove(Prefs.gameKey(KEY, id)).commit(); }
@@ -82,11 +94,14 @@ final class Fps30 {
     static boolean limiter(Context c, String id) {
         if (id == null) return false;
         Boolean own = own(c, id);
-        boolean all = all(c);
-        return (own != null ? own : all) && Fps30Plan.limiter(kind(c, id), own, all, Prefs.ownFpsCap(c, id));
+        int every = every(c);
+        return (own != null ? own : every != Fps30Plan.OFF) && Fps30Plan.limiter(kind(c, id), own, every, Prefs.ownFpsCap(c, id));
     }
-    /** Run at 30 fps, or the switch for all games, holds this game at 30 */
+    /** Run at 30 fps, or the setting for every game, holds this game at 30 */
     static boolean on(Context c, String id) { return limiter(c, id) || cap(c, id); }
+
+    /** 30 is on in this run in a way the line and the guard below cover: the host's limiter, or a cap of 30 whose speed nobody has checked */
+    private static boolean tried(Context c, String id) { return limiter(c, id) || cap(c, id) && kind(c, id) != Fps30Plan.CAP; }
 
     // ---- a run ----
     private static Context app;
@@ -94,7 +109,7 @@ final class Fps30 {
     private static int runKind;   // this run's kind, 0 in the launcher
     private static boolean closed;
     private static Fps30Plan.Watch watch;
-    private static long since = -1;   // SessionStats.playedMs() when the limiter came on in this run
+    private static long since = -1;   // SessionStats.playedMs() when 30 came on in this run
     private static Runnable tick;
 
     /** A new run, before its settings are read: a last run that closed soon after 30 was turned on takes it off */
@@ -105,9 +120,9 @@ final class Fps30 {
         runKind = kind(c, titleId);
         watch = null;
         since = -1;
-        closed = limiter(c, id) && Fps30Plan.closed(state(c, id));
+        closed = tried(c, id) && Fps30Plan.closed(state(c, id));
         if (closed) set(c, id, false);
-        else if (limiter(c, id)) state(c, id, Fps30Plan.starts(state(c, id)));
+        else state(c, id, tried(c, id) ? Fps30Plan.starts(state(c, id)) : Fps30Plan.stopped(state(c, id)));   // not on: an old end is not blamed on it later
     }
     /** The player stopped the game (ExitWatch.stopped) */
     static void stopped() { if (app != null && id != null) state(app, id, Fps30Plan.stopped(state(app, id))); }
@@ -140,15 +155,14 @@ final class Fps30 {
         int now = f.length > 2 ? Integer.parseInt(f[2]) : 0;
         if (now <= 0) return;   // no picture yet
         if (closed) { closed = false; says.notice(CLOSED, null, null); }
-        boolean limiter = limiter(a, id);
-        if (!limiter && !cap(a, id)) { watch = null; return; }
-        if (limiter) {
+        if (!on(a, id)) { watch = null; return; }
+        if (tried(a, id)) {
             long played = SessionStats.playedMs();
             int s = state(a, id);
             if (since < 0) {
                 since = played;
                 int k = kind(a, id);
-                Native.note("[3decker-NX] 30 fps: the frame limit, " + (k == Fps30Plan.KEEPS ? "the game keeps its speed" : k == Fps30Plan.SLOW ? "the game is slow at 30" : "speed not known"));
+                Native.note("[3decker-NX] 30 fps: " + (Fps30Plan.row(k) ? "the frame limit, " : "the game's cap, ") + (k == Fps30Plan.KEEPS ? "the game keeps its speed" : k == Fps30Plan.SLOW || k == Fps30Plan.CAP_SLOW ? "the game is slow at 30" : "speed not known"));
                 if (k != Fps30Plan.KEEPS && (s & Fps30Plan.TOLD) == 0) {
                     state(a, id, s |= Fps30Plan.TOLD);
                     String game = id;
@@ -179,6 +193,13 @@ final class Fps30 {
     }
     /** Settings › Performance and picture */
     static Ui.Setting defaultRow(MainActivity a) {
-        return new Ui.Setting(a, "⏲️", TITLE_ALL, null).toggle(a, all(a), (b, on) -> all(a, on)).says(ALL_ON, ALL_OFF).note(ALL_NOTE);
+        Ui.Setting[] s = new Ui.Setting[1];
+        s[0] = new Ui.Setting(a, "⏲️", TITLE_ALL, v -> new Sheet(a).setTitle(TITLE_ALL).setSingleChoiceItems(NAMES, every(a), (d, w) -> {
+            d.dismiss();
+            Runnable set = () -> { every(a, w); s[0].value(NAMES[w]); };
+            if (w != Fps30Plan.EVERY || every(a) == w) { set.run(); return; }
+            new Sheet(a).setTitle(NAMES[w]).setMessage(WARN).setPositiveButton(USE, (x, y) -> set.run()).setNegativeButton("Cancel", null).show();
+        }).setNegativeButton("Cancel", null).show()).chevron(a);
+        return s[0].value(NAMES[every(a)]).note(ALL_NOTE);
     }
 }

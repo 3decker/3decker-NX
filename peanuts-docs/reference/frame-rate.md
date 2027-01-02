@@ -841,12 +841,13 @@ Frame pacing: the host's frame step, engine frame limiters, present intervals an
 
 ### Run at 30 fps in any game, and what keeps its speed there (Android)
 <!-- 3DECKER-NX -->
-Game settings and the in-game panel have **Run at 30 fps** for every Switch 1 game whose Frame rate cap list has no 30, and Settings has **30 fps in all games** (off by default). Both are the host's
+Game settings and the in-game panel have **Run at 30 fps** for every Switch 1 game whose Frame rate cap list has no 30, and Settings has **30 fps in your games**: Off (the default), the games known to keep their speed, or all games. Both are the host's
 frame limiter (`hle_fpslock.c` `fps_limit_wait`, `DM_FPS_LIMIT=30`, live through `nxhost_fps_limit_set`); a game whose list has 30 uses that list. A limit only holds frames back: a game that steps by the time that
 passed keeps its speed, one that counts frames goes into slow motion, and nothing in the host can tell which before the game runs.
 
-- **The switch for all games acts only where the speed is known** (`Fps30Plan.sure`): the profile names 30 for its list, or `peanuts/speed-at-30.tsv` or `present_interval display` says that it keeps its speed. The engine
+- **The recommended choice acts only where the speed is known** (`Fps30Plan.sure`): the profile names 30 for its list, or `peanuts/speed-at-30.tsv` or `present_interval display` says that it keeps its speed. The engine
   is not enough: of the games whose notes compare speed at two frame rates, 23 on Unity kept it and 6 did not, and 20 on Unreal kept it and 7 did not.
+- **All games** also acts where it is not known, after one warning; in each such game the first time shows a line with a button, and the answer (`fps30@<title ID>`) wins from then on. Games known to be slow stay out. Stored as `fps30` with `fps30_all`; `fps30` alone is the recommended choice.
 - **Drawing every second frame was not built.** The replay does not know what a later frame reads from the one left out: a glyph atlas, temporal history, a buffer that alternates.
 - **A limit can make a phone slower** (Mario Kart World on a hot phone: about 23 fps under a limit of 30). A median under 28.5 for a minute takes the limit off for 20 s and puts it back for 20 s; faster without it, it stays off for the run and the player is told (`Fps30Plan.Watch`).
 - **Not measured on a phone yet.** To add a game: compare one walk or one scene at 30 and at its own rate, then write a row in `peanuts/speed-at-30.tsv` and the result in the game's note.

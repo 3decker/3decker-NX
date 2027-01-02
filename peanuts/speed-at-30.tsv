@@ -1,7 +1,7 @@
 # Whether a game keeps its speed when the host holds it to 30 fps (Fps30, Run at 30 fps): a test result, kept out of the profile like peanuts/aspect-tested.tsv.
 # keeps: the same walk, scene or clock was compared at 30 and at another rate, and the game's note says so. slow: the note says that the game counts frames and is
 # slow at 30. Only for a game whose own rate is above 30, or whose note measured both. A game that is not here and has no present_interval display row is not known:
-# "30 fps in all games" leaves it alone, and its own switch says so. android/app/build.gradle speed30Of, the launcher table's column 61, Profile.speed30.
+# "30 fps in your games" acts on it only with All games, and its own switch says so. slow: never by that setting. android/app/build.gradle speed30Of, the launcher table's column 61, Profile.speed30.
 # title ID	keeps or slow	what was seen (the game's note has the details)
 0100354017668000	keeps	A Little to the Left: the same route reached the same scenes at the same times at 30 and 60
 010043B013C5C000	keeps	NEO: The World Ends with You: the host's own limit at 30 and the game's 60, the same route, no growing gap in 150 s

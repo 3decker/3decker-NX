@@ -1,4 +1,4 @@
-"""3DECKER-NX: Run at 30 fps and "30 fps in all games" (Fps30Plan.java, Fps30.java, Profile.speed30, peanuts/speed-at-30.tsv). The JVM part runs Fps30PlanJvmTest and puts every
+"""3DECKER-NX: Run at 30 fps and "30 fps in your games" (Fps30Plan.java, Fps30.java, Profile.speed30, peanuts/speed-at-30.tsv). The JVM part runs Fps30PlanJvmTest and puts every
 profile of the repository through the rule (python test_android_fps30.py groups prints the sizes); the rest checks the wiring, that it is off by default and the words' tables."""
 import re
 import shutil
@@ -59,7 +59,7 @@ class Jvm(unittest.TestCase):
         self.assertGreater(len(got), 1000)
         for t, v in frame.SPEED.items():
             self.assertIn(t, got)
-            if v == 'slow': self.assertNotIn(got[t][0], (1, 3), f'{t}: the switch for all games must leave a game that counts frames alone')
+            if v == 'slow': self.assertIn(got[t][0], (5, 6), f'{t}: the setting for every game must leave a game that counts frames alone')
             else: self.assertIn(got[t][0], (1, 3), t)
 
 
@@ -77,7 +77,7 @@ class Data(unittest.TestCase):
 class Wiring(unittest.TestCase):
     def test_off_by_default_and_through_the_settings_file(self):
         s = read(JAVA / 'Fps30.java')
-        self.assertIn('getBoolean(KEY, false)', s)
+        self.assertIn('Fps30Plan.every(sp.getBoolean(KEY, false), sp.getBoolean(KEY_ALL, false))', s)
         self.assertNotIn('getSharedPreferences', s)
         self.assertIn('Fps30.defaultRow(this)', read(JAVA / 'MainActivity.java'))
         self.assertIn('Fps30.row(a, g)', read(JAVA / 'GameSettings.java'))
@@ -93,18 +93,32 @@ class Wiring(unittest.TestCase):
         for l in read(JAVA / 'SettingKeys.java').splitlines():
             if '"fps30' in l: self.assertRegex(l, r', R, "')
 
-    def test_the_lines_are_in_the_seven_languages(self):
+    def test_all_games_warns_before_it_is_set(self):
         s = read(JAVA / 'Fps30.java')
-        lines = [m for m in re.findall(r'(?:TITLE|TITLE_ALL|ON|OFF|KEEPS|UNKNOWN|SLOW|ALL_ON|ALL_NOTE|FIRST|TURN_OFF|CLOSED|STAY_OFF|TOO_SLOW) = "([^"]+)"', s)]
-        self.assertEqual(len(lines), 15)
-        for l in ('es', 'pt', 'fr', 'id', 'ko', 'th', 'ar'):
-            table = dict(x.split('\t')[:2] for x in read(REPO / f'android/app/src/main/assets/3decker-nx/i18n/{l}.tsv').splitlines() if x.count('\t'))
-            for t in lines: self.assertTrue(table.get(t), f'{l}: {t}')
+        self.assertIn('setMessage(WARN).setPositiveButton(USE, (x, y) -> set.run())', s)
+        self.assertIn('if (w != Fps30Plan.EVERY || every(a) == w) { set.run(); return; }', s)
+
+    def test_the_lines_are_in_every_language(self):
+        """Every table there is. Vietnamese and Russian come with another branch: their lines wait in tools/i18n/fps30_vi_ru.tsv until the join puts them in the two tables"""
+        s = read(JAVA / 'Fps30.java')
+        lines = re.findall(r'\b(?:TITLE|TITLE_ALL|ON|OFF|KEEPS|UNKNOWN|SLOW|ALL_NOTE|WARN|USE|FIRST|TURN_OFF|CLOSED|STAY_OFF|TOO_SLOW) = "([^"]+)"', s)
+        lines += re.findall(r'"([^"]+)"', re.search(r'NAMES = \{([^}]*)\}', s).group(1))
+        self.assertEqual(len(lines), 18)
+        tables = sorted((REPO / 'android/app/src/main/assets/3decker-nx/i18n').glob('*.tsv'))
+        self.assertGreaterEqual(len(tables), 7)
+        for f in tables:
+            table = dict(x.split('\t')[:2] for x in read(f).splitlines() if x.count('\t'))
+            for t in lines: self.assertTrue(table.get(t), f'{f.stem}: {t} (vi and ru: tools/i18n/fps30_vi_ru.tsv)')
+        wait = REPO / 'tools/i18n/fps30_vi_ru.tsv'
+        if wait.is_file():
+            rows = [x.split('\t') for x in read(wait).splitlines() if x and not x.startswith('#')]
+            self.assertTrue(all(len(r) == 3 and all(r) for r in rows))
+            self.assertEqual({r[0] for r in rows} | {'Off', 'All games', 'Use it', 'Turn it off'}, set(lines))
 
 
 if __name__ == '__main__':
     if sys.argv[1:] == ['groups']:
-        names = {1: 'its list has 30, right speed', 2: 'its list has 30, speed not known', 3: 'limiter, keeps its speed', 4: 'limiter, not known', 5: 'limiter, slow'}
+        names = {1: 'its list has 30, right speed', 2: 'its list has 30, speed not known', 3: 'limiter, keeps its speed', 4: 'limiter, not known', 5: 'limiter, slow', 6: 'its list has 30, slow'}
         g = groups()
         for side, pick in (('Switch 1', '01'), ('Switch 2', '04')):
             for k, w in names.items(): print(side, k, w, sum(v[0] == k for t, v in g.items() if t.startswith(pick)))

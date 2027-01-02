@@ -268,7 +268,7 @@ public final class Prefs {
     static String paceLabel(int v) { return v == FrameRateCaps.GAME_OWNED ? "Game owned" : (v <= 0 ? 60 : v) + " fps" + (v > 60 ? " (experimental)" : ""); }   // saved 0 remains 60
     /** A limited game's cap as saved, without capOf (which turns 45 and 40 into 30 for the other games): its own, else its profile's fps_limit, else the main screen's default, as one of PACE_CAPS */
     public static int paceCap(Context c, String titleId) { return paceCap(c, titleId, true); }
-    /** all30: with 30 fps in all games (Fps30.cap); false: what the game would run at without it */
+    /** all30: with the setting for every game (Fps30.cap); false: what the game would run at without it */
     static int paceCap(Context c, String titleId, boolean all30) {
         capModel(c);
         if (all30 && Fps30.cap(c, titleId)) return 30;   // 3DECKER-NX
@@ -581,7 +581,7 @@ public final class Prefs {
     public static int fpsCap(Context c, String titleId) { return fpsCap(c, titleId, true); }
     static int fpsCap(Context c, String titleId, boolean all30) {
         capModel(c);
-        if (all30 && Fps30.cap(c, titleId)) return 30;   // 3DECKER-NX: 30 fps in all games
+        if (all30 && Fps30.cap(c, titleId)) return 30;   // 3DECKER-NX: Fps30
         boolean lim = limited(titleId);
         Integer r = lim ? null : recCap(c, titleId);
         int dflt = FrameRateCaps.targetDefault(Profile.of(titleId), fpsCapSet(c) != null && !(BatterySaver.keeps30(c, titleId) && fpsCap(c) > 30) ? fpsCapSet(c) : null);   // 3DECKER-NX: Battery saver: a 30 fps game starts at its own 30, not Settings' 60

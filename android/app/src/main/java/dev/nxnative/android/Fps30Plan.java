@@ -3,13 +3,13 @@ package dev.nxnative.android;
 import java.util.Arrays;
 
 /**
- * 3DECKER-NX: the decisions of Run at 30 fps (Fps30), with no Android in them: what 30 fps is in a game, when "30 fps in all games" acts, and what to do when the
+ * 3DECKER-NX: the decisions of Run at 30 fps (Fps30), with no Android in them: what 30 fps is in a game, when the setting for every game acts, and what to do when the
  * phone does not reach it. A limit holds a game's frames back; a game that steps by the time that passed keeps its speed, one that counts frames goes into slow motion.
  */
 final class Fps30Plan {
     /** Frame rate cap offers 30 and the profile says the speed is right there: that cap does the work */
     static final int CAP = 1;
-    /** Frame rate cap offers 30, whose speed nobody has checked (or is known to be slow): the player's own pick in that list, nothing here */
+    /** Frame rate cap offers 30, whose speed nobody has checked */
     static final int CAP_OPEN = 2;
     /** No 30 in the list; the game is known to keep its speed: the host's limiter */
     static final int KEEPS = 3;
@@ -17,6 +17,11 @@ final class Fps30Plan {
     static final int UNKNOWN = 4;
     /** The same, known to count frames: slow motion at 30 */
     static final int SLOW = 5;
+    /** Frame rate cap offers 30, known to be slow motion: the player's own pick in that list, nothing here */
+    static final int CAP_SLOW = 6;
+
+    /** The setting for every game: OFF (the default), KNOWN (games known to keep their speed), EVERY (also those whose speed is not known; never the known slow ones) */
+    static final int OFF = 0, KNOWN = 1, EVERY = 2;
 
     private Fps30Plan() {}
 
@@ -24,11 +29,10 @@ final class Fps30Plan {
     static int kind(Profile p, boolean offers30, boolean fullSpeed) {
         String known = p == null ? "" : p.speed30;
         if (!offers30) return known.equals("keeps") ? KEEPS : known.equals("slow") ? SLOW : UNKNOWN;
-        return p != null && capKeeps(p, fullSpeed) ? CAP : CAP_OPEN;
+        return known.equals("slow") ? CAP_SLOW : p != null && capKeeps(p, fullSpeed) ? CAP : CAP_OPEN;
     }
 
     private static boolean capKeeps(Profile p, boolean fullSpeed) {
-        if (p.speed30.equals("slow")) return false;
         if (p.speed30.equals("keeps")) return true;
         if (!FrameRateCaps.limited(p)) return p.fpsTarget > 0 || p.steps || p.fpsLocks.contains(",nrs_");   // the game's own engine is told the rate (its step goes with it), or its own 30 fps form (Mortal Kombat)
         if (p.presentOnly) return false;   // fps_limit_present: paced only, its speed per cap not measured
@@ -36,21 +40,27 @@ final class Fps30Plan {
         return p.steps || p.elapsedFrameStep || p.fpsLimit == 30 || p.fpsLimitMin == 30 || Arrays.asList(p.fpsModes.split(",")).contains("30");   // the profile names 30
     }
 
-    /** Whether "30 fps in all games" acts on a game with no choice of its own */
+    /** The speed at 30 is known to be right */
     static boolean sure(int kind) { return kind == CAP || kind == KEEPS; }
+    /** Nobody has checked the speed at 30: the first time says how to turn it off */
+    static boolean unknown(int kind) { return kind == CAP_OPEN || kind == UNKNOWN; }
+    /** Whether the setting for every game acts on a game with no choice of its own */
+    static boolean acts(int kind, int every) { return every >= KNOWN && sure(kind) || every == EVERY && unknown(kind); }
+    /** The stored pair (fps30, fps30_all) as the setting: fps30 alone is what it meant when it was the only one, games known to keep their speed */
+    static int every(boolean fps30, boolean all) { return !fps30 ? OFF : all ? EVERY : KNOWN; }
     /** Whether the game's page has its own switch: where Frame rate cap has no 30 (one place for 30 fps in every game) */
     static boolean row(int kind) { return kind == KEEPS || kind == UNKNOWN || kind == SLOW; }
-    /** Whether the host's limiter holds this run at 30: the game's own choice (null: none), else the switch for all games where the speed is known and the player picked no cap */
-    static boolean limiter(int kind, Boolean own, boolean all, boolean ownCap) { return row(kind) && (own != null ? own : all && kind == KEEPS && !ownCap); }
-    /** Whether the game's cap starts at 30: by the switch for all games, or by the game's own one, turned on before its first run told that its list has 30; a cap the player picked wins */
-    static boolean cap(int kind, Boolean own, boolean all, boolean ownCap) { return !row(kind) && !ownCap && (own != null ? own : all && kind == CAP); }
+    /** Whether the host's limiter holds this run at 30: the game's own choice (null: none), else the setting for every game where the player picked no cap */
+    static boolean limiter(int kind, Boolean own, int every, boolean ownCap) { return row(kind) && (own != null ? own : acts(kind, every) && !ownCap); }
+    /** Whether the game's cap starts at 30: by the setting for every game, or by the game's own switch, turned on before its first run told that its list has 30; a cap the player picked wins */
+    static boolean cap(int kind, Boolean own, int every, boolean ownCap) { return !row(kind) && !ownCap && (own != null ? own : acts(kind, every)); }
 
     // ---- a game's memory (fps30_state@<title ID>) ----
     /** TRYING: turned on, no run of RAN_MS with it yet; RAN: one was; TOLD: the slow motion line was shown */
     static final int TRYING = 1, RAN = 2, TOLD = 4;
     /** Play with the limit after which the game counts as running with it */
     static final long RAN_MS = 90_000;
-    /** A run starts (or 30 is turned on) with the limiter on */
+    /** A run starts (or 30 is turned on) with 30 on */
     static int starts(int s) { return (s & RAN) != 0 ? s : s | TRYING; }
     static int ran(int s) { return (s | RAN) & ~TRYING; }
     /** The player stopped it: not a game that closed */

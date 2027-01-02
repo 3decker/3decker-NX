@@ -8394,14 +8394,15 @@ How many stars for the whole app?	앱 전체에 별 몇 개를 주시겠어요?
 Answering is optional. Answers are public on GitHub: don't write personal data (email, phone). This is all that goes:	답변은 선택 사항입니다. 답변은 GitHub에 공개되니 개인 정보(이메일, 전화번호)를 쓰지 마세요. 보내는 내용은 이것이 전부입니다:
 # Run at 30 fps (Fps30)
 Run at 30 fps	30 fps로 실행
-30 fps in all games	모든 게임에서 30 fps
+30 fps in your games	내 게임을 30 fps로
+Games known to keep their speed (recommended)	속도가 유지된다고 알려진 게임 (추천)
+For Switch 1 games only, for now. A frame rate cap you picked for a game comes first.	지금은 Switch 1 게임에만 적용돼요. 게임별로 고른 프레임 레이트 제한이 우선이에요.
+Some games will move in slow motion at 30 fps. You can turn it off in each of them, and the app says how the first time. Games known to go slow stay as they are.	일부 게임은 30 fps에서 느린 동작이 돼요. 게임마다 끌 수 있고, 처음 실행할 때 앱이 방법을 알려 줘요. 느려진다고 알려진 게임은 그대로 둬요.
 At most 30 fps, cooler and steadier	최대 30 fps, 발열이 적고 안정적이에요
 The game's own frame rate	게임 고유의 프레임 레이트
 This game keeps its speed at 30 fps.	이 게임은 30 fps에서도 속도가 그대로예요.
 Not known yet whether this game keeps its speed at 30 fps. If it moves in slow motion, turn it off.	이 게임이 30 fps에서 속도를 유지하는지 아직 몰라요. 느린 동작이 되면 끄세요.
 This game counts frames: at 30 fps it moves in slow motion. Do not use it online.	이 게임은 프레임 수로 움직여서 30 fps에서는 느린 동작이 돼요. 온라인에서는 쓰지 마세요.
-Where the game is known to keep its speed	속도가 유지된다고 알려진 게임에서만
-Other games stay as they are: turn it on in the game's own page. A frame rate cap you picked for a game comes first.	다른 게임은 그대로예요. 게임 페이지에서 직접 켜세요. 게임별로 고른 프레임 레이트 제한이 우선이에요.
 30 fps is on. If it moves in slow motion, turn it off here.	30 fps가 켜져 있어요. 느린 동작이 되면 여기서 끄세요.
 30 fps is off for this game: it closed soon after it was turned on.	이 게임의 30 fps를 껐어요. 켠 지 얼마 안 되어 게임이 종료됐어요.
 This phone runs this game slower with the 30 fps limit, so the limit is off until you close the game.	이 휴대폰에서는 30 fps 제한을 켜면 게임이 더 느려져서, 게임을 닫을 때까지 제한을 꺼 둘게요.

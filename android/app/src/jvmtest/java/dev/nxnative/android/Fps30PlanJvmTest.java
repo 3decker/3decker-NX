@@ -14,7 +14,7 @@ public final class Fps30PlanJvmTest {
         is(Fps30Plan.kind(game("keeps"), false, true), Fps30Plan.KEEPS, "known to keep its speed");
         is(Fps30Plan.kind(game("slow"), false, true), Fps30Plan.SLOW, "known to count frames");
         is(Fps30Plan.kind(game(""), true, true), Fps30Plan.CAP_OPEN, "30 in the list, no word on the speed");
-        is(Fps30Plan.kind(game("slow"), true, true), Fps30Plan.CAP_OPEN, "30 in the list, known slow: never by the switch for all games");
+        is(Fps30Plan.kind(game("slow"), true, true), Fps30Plan.CAP_SLOW, "30 in the list, known slow");
         Profile p = game(""); p.fpsLimit = 60;
         is(Fps30Plan.kind(p, true, true), Fps30Plan.CAP_OPEN, "a plain limit of 60 says nothing of 30");
         p.fpsLimitMin = 30;
@@ -31,19 +31,28 @@ public final class Fps30PlanJvmTest {
         p = game(""); p.fpsLocks = "00,nrs_mode_u8,x";
         is(Fps30Plan.kind(p, true, true), Fps30Plan.CAP, "the game's own 30 fps form");
 
+        // the stored pair: fps30 alone keeps its first meaning
+        is(Fps30Plan.every(false, false), Fps30Plan.OFF, "nothing stored");
+        is(Fps30Plan.every(true, false), Fps30Plan.KNOWN, "fps30 alone, as the first version stored it");
+        is(Fps30Plan.every(true, true), Fps30Plan.EVERY, "all games");
+        is(Fps30Plan.every(false, true), Fps30Plan.OFF, "fps30 off is off");
+
         // who wins
-        int[] row = {Fps30Plan.KEEPS, Fps30Plan.UNKNOWN, Fps30Plan.SLOW};
-        for (int k = 0; k <= 5; k++) for (boolean all : new boolean[] {false, true}) for (boolean cap : new boolean[] {false, true}) for (Boolean own : new Boolean[] {null, false, true}) {
-            boolean rowed = k >= 3, lim = Fps30Plan.limiter(k, own, all, cap), c = Fps30Plan.cap(k, own, all, cap);
+        for (int k = 1; k <= 6; k++) for (int every = 0; every <= 2; every++) for (boolean cap : new boolean[] {false, true}) for (Boolean own : new Boolean[] {null, false, true}) {
+            boolean lim = Fps30Plan.limiter(k, own, every, cap), c = Fps30Plan.cap(k, own, every, cap), on = lim || c;
+            String at = "kind " + k + ", setting " + every + ", own " + own + ", picked " + cap;
             n++;
-            if (lim && c) throw new AssertionError("two places at once: " + k);
-            if (!all && own == null && (lim || c)) throw new AssertionError("on by itself: " + k);
-            if (Boolean.FALSE.equals(own) && (lim || c)) throw new AssertionError("on against the game's own choice: " + k);
-            if (own == null && (lim || c) && (!Fps30Plan.sure(k) || cap)) throw new AssertionError("the switch for all games on a game it must leave alone: " + k);
-            if (Boolean.TRUE.equals(own) && rowed && !lim) throw new AssertionError("turned on and not on: " + k);
-            if (cap && c) throw new AssertionError("over the cap the player picked: " + k);
+            if (lim && c) throw new AssertionError("two places at once: " + at);
+            if (lim && !Fps30Plan.row(k) || c && Fps30Plan.row(k)) throw new AssertionError("the wrong place: " + at);
+            if (c && cap) throw new AssertionError("over the cap the player picked: " + at);
+            boolean want;
+            if (own != null) want = own && (Fps30Plan.row(k) || !cap);
+            else if (cap || every == 0) want = false;
+            else if (k == Fps30Plan.CAP || k == Fps30Plan.KEEPS) want = true;
+            else if (k == Fps30Plan.SLOW || k == Fps30Plan.CAP_SLOW) want = false;
+            else want = every == 2;
+            if (on != want) throw new AssertionError((on ? "on: " : "off: ") + at);
         }
-        is(row.length, 3, "rows");
 
         // a game that closes soon after
         int s = Fps30Plan.starts(0);

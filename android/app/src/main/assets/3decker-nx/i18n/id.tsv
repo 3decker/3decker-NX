@@ -8390,14 +8390,15 @@ How many stars for the whole app?	Berapa bintang untuk seluruh aplikasi?
 Answering is optional. Answers are public on GitHub: don't write personal data (email, phone). This is all that goes:	Menjawab itu opsional. Jawaban bersifat publik di GitHub: jangan tulis data pribadi (email, telepon). Inilah semua yang dikirim:
 # Run at 30 fps (Fps30)
 Run at 30 fps	Main di 30 fps
-30 fps in all games	30 fps di semua game
+30 fps in your games	30 fps di game kamu
+Games known to keep their speed (recommended)	Game yang diketahui tetap pada kecepatannya (disarankan)
+For Switch 1 games only, for now. A frame rate cap you picked for a game comes first.	Untuk saat ini hanya untuk game Switch 1. Batas laju frame yang kamu pilih untuk sebuah game didahulukan.
+Some games will move in slow motion at 30 fps. You can turn it off in each of them, and the app says how the first time. Games known to go slow stay as they are.	Beberapa game akan bergerak lambat di 30 fps. Kamu bisa mematikannya di tiap game, dan aplikasi memberi tahu caranya saat pertama kali. Game yang diketahui jadi lambat tetap seperti biasa.
 At most 30 fps, cooler and steadier	Paling tinggi 30 fps, lebih dingin dan stabil
 The game's own frame rate	Laju frame asli game
 This game keeps its speed at 30 fps.	Game ini tetap pada kecepatannya di 30 fps.
 Not known yet whether this game keeps its speed at 30 fps. If it moves in slow motion, turn it off.	Belum diketahui apakah game ini tetap pada kecepatannya di 30 fps. Jika bergerak lambat, matikan.
 This game counts frames: at 30 fps it moves in slow motion. Do not use it online.	Game ini menghitung frame: di 30 fps geraknya lambat. Jangan dipakai saat online.
-Where the game is known to keep its speed	Di game yang diketahui tetap pada kecepatannya
-Other games stay as they are: turn it on in the game's own page. A frame rate cap you picked for a game comes first.	Game lain tetap seperti biasa: nyalakan di halaman game itu. Batas laju frame yang kamu pilih untuk sebuah game didahulukan.
 30 fps is on. If it moves in slow motion, turn it off here.	30 fps menyala. Jika geraknya lambat, matikan di sini.
 30 fps is off for this game: it closed soon after it was turned on.	30 fps dimatikan untuk game ini: game tertutup tak lama setelah dinyalakan.
 This phone runs this game slower with the 30 fps limit, so the limit is off until you close the game.	Di HP ini game lebih lambat dengan batas 30 fps, jadi batasnya dimatikan sampai kamu menutup game.
