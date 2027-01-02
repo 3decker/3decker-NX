@@ -58,7 +58,7 @@ static void *opus_soft_ms(const void *hw) { return opus_soft_for(hw, 1); }
 typedef struct { uint32_t magic; int rate, ch; void *st; } popus;
 #define POPUS_MAGIC 0x53554f50u
 static struct { int (*size)(int); int (*init)(void *, int32_t, int); int (*dec)(void *, const uint8_t *, int32_t, int16_t *, int, int); int (*ctl)(void *, int, ...); } g_po;
-static int popus_game(const void *f) { module_t *m = f ? module_of(f) : NULL; return m && strcmp(m->name, "sdk"); }   // a definition in a game module, not the sdk
+static int popus_game(const void *f) { module_t *m = f ? module_of(f) : NULL; return m && m != dm_sdk_module(); }   // a definition in a game module, not the sdk
 static int popus_on(void) {
     static _Atomic int on = -1; int v = atomic_load(&on); if (v >= 0) return v;
     g_po.size = guest_sym("opus_decoder_get_size"); g_po.init = guest_sym("opus_decoder_init"); g_po.dec = guest_sym("opus_decode"); g_po.ctl = guest_sym("opus_decoder_ctl");

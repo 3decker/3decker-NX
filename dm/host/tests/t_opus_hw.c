@@ -52,8 +52,11 @@ static void *plain_sym(const char *name) {
     if (!strcmp(name, "opus_decoder_ctl")) return p_ctl;
     return NULL;
 }
+// 3DECKER-NX: that module is the only one loaded, so dm_sdk_module takes it when it is named "sdk" (it defines no symbol of its own)
+module_t *g_mod; int g_nmod;
+void *module_sym(module_t *m, const char *name) { (void)m; (void)name; return NULL; }
 module_t *module_of(const void *f) {
-    static module_t m;
+    static module_t m; g_mod = &m; g_nmod = 1;
     if (!plain_mod || (f != (void *)p_size && f != (void *)p_init && f != (void *)p_dec && f != (void *)p_ctl)) return NULL;
     snprintf(m.name, sizeof m.name, "%s", plain_mod); return &m;
 }
