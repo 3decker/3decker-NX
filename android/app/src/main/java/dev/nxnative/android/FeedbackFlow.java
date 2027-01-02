@@ -47,7 +47,7 @@ final class FeedbackFlow {
         final Map<String, String> answers = new LinkedHashMap<>();   // each kind's question has its own key
         final int[] rating = {0};
         final boolean[] low = new boolean[ReportList.REASONS.length];
-        boolean log = true;
+        boolean log = true, noLogSaid;   // noLogSaid: that it may not be enough without the log (ReportGate) was shown
     }
 
     /** Step 1 for any screen: how it went, with the answers offered, all, in their order; then (kind, the way back here) to the caller */
@@ -293,7 +293,17 @@ final class FeedbackFlow {
         android.widget.TextView lines = Ui.small(a, "");   // everything that goes, as it is now: the title, the lines, the player's words and (logPart) the log
         android.widget.EditText what = new android.widget.EditText(a);
         int[] cont = {0};
-        Runnable paint = () -> lines.setText(dev.peanuts.ui.Lang.exact(Feedback.shown(title.get(), report.get(), auto ? what.getText().toString() : "", cont[0])));
+        // 3DECKER-NX: what Send still needs (ReportGate), under the box; hidden once it is there
+        android.widget.TextView need = Ui.small(a, "");
+        need.setTextColor(a.getColor(R.color.bn_danger));
+        need.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        need.setVisibility(View.GONE);
+        android.widget.Button addLog = Ui.button(a, t(a, "Include the log"), Ui.Kind.TONAL, null);
+        addLog.setVisibility(View.GONE);
+        Runnable paint = () -> {
+            lines.setText(dev.peanuts.ui.Lang.exact(Feedback.shown(title.get(), report.get(), auto ? what.getText().toString() : "", cont[0])));
+            if (ReportGate.words(what.getText().toString())) { need.setVisibility(View.GONE); addLog.setVisibility(View.GONE); }
+        };
         SentLog sent = auto ? SentLog.of(log) : null;
         SentLogUi logPart = new SentLogUi(a, sent);
         newerVersion(a, k, box);
@@ -334,7 +344,7 @@ final class FeedbackFlow {
             @Override public void onTextChanged(CharSequence s, int st, int b, int c) {}
             @Override public void afterTextChanged(android.text.Editable e) { paint.run(); }
         });
-        if (auto) { box.group(dev.peanuts.ui.Sheet.heading(a, t(a, write[0]))); box.under(what); }
+        if (auto) { box.group(dev.peanuts.ui.Sheet.heading(a, t(a, write[0]))); box.under(what); box.under(need); box.under(addLog); }
         // 3DECKER-NX: this phone's earlier report of the same game (ReportList: the list stays on the phone): the Worker links the two, so the developer reads them together
         java.util.regex.Matcher tid = java.util.regex.Pattern.compile("\\(([0-9A-Fa-f]{16})\\)$").matcher(String.valueOf(f.get("game")));
         ReportList.Entry before = auto && tid.find() ? ReportList.earlier(FollowUp.kept(a), tid.group(1), k.key) : null;
@@ -353,7 +363,8 @@ final class FeedbackFlow {
         android.widget.CheckBox attach = new android.widget.CheckBox(a);
         attach.setText(t(a, k == Feedback.Kind.BUILD ? "Attach the preparation log" : "Attach the game's log"));
         attach.setChecked(true);
-        attach.setOnCheckedChangeListener((v, on) -> { back.log = on; noLog[0] = !on; paint.run(); logPart.show(on ? sent : null); });
+        attach.setOnCheckedChangeListener((v, on) -> { back.log = on; noLog[0] = !on; paint.run(); logPart.show(on ? sent : null); if (on) { need.setVisibility(View.GONE); addLog.setVisibility(View.GONE); } });
+        addLog.setOnClickListener(dev.peanuts.ui.Feel.button(v -> { attach.setChecked(true); self[0].getButton(android.app.AlertDialog.BUTTON_POSITIVE).requestFocus(); }));   // what is written stays
         if (auto && log != null) {
             box.group(attach);
             if (!back.log) attach.setChecked(false);
@@ -386,11 +397,33 @@ final class FeedbackFlow {
         dev.peanuts.ui.Sheet sh = new dev.peanuts.ui.Sheet(a);
         sh.setTitle(t(a, k.words)).setView(box);
         if (auto) {
-            sh.setPositiveButton("Send", (d, w) -> send(a, k, title.get(), report.get(), what.getText().toString(), attach.isChecked() ? sent : null, cont[0]));
+            sh.setPositiveButton("Send", null);   // below: the sheet stays open while something is missing
         } else sh.setPositiveButton("Open GitHub", (d, w) -> openLink(a, Feedback.url(k, title.get(), report.get())));
         if (from == null) sh.setNegativeButton("Cancel", null);
         else sh.setNegativeButton(t(a, "Go back"), (d, w) -> { back.what = what.getText().toString(); back.again.run(); });
         self[0] = sh.show();
+        if (auto) {
+            Runnable go = () -> { self[0].dismiss(); send(a, k, title.get(), report.get(), what.getText().toString(), attach.isChecked() ? sent : null, cont[0]); };
+            self[0].getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener(dev.peanuts.ui.Feel.button(v -> {
+                boolean there = sent != null && !(sent.ready() && sent.text() == null);   // a log with nothing in it is none
+                ReportGate.Next next = ReportGate.next(k, what.getText().toString(), there, attach.isChecked(), back.noLogSaid);
+                if (next == ReportGate.Next.SEND) { go.run(); return; }
+                if (next == ReportGate.Next.SAY_ONCE) {
+                    back.noLogSaid = true;
+                    new dev.peanuts.ui.Sheet(a).setTitle(t(a, "Send it without the log?"))
+                            .setMessage(t(a, "The log helps us find what went wrong. Without it we may not be able to help."))
+                            .setPositiveButton("Include the log", (d, w) -> { attach.setChecked(true); go.run(); })
+                            .setNegativeButton("Send without it", (d, w) -> go.run()).show();   // Back: the report again, as it was
+                    return;
+                }
+                boolean log1 = next == ReportGate.Next.WORDS_OR_LOG;
+                need.setText(t(a, log1 ? "Write in a few words what happened, or include the log." : "Write in a few words what happened."));
+                need.setVisibility(View.VISIBLE);
+                addLog.setVisibility(log1 ? View.VISIBLE : View.GONE);
+                what.requestFocus();
+                need.post(() -> need.requestRectangleOnScreen(new android.graphics.Rect(0, 0, need.getWidth(), need.getHeight()), false));
+            }));
+        }
         if (k == Feedback.Kind.WORKS && rating[0] == 0) self[0].getButton(android.app.AlertDialog.BUTTON_POSITIVE).setEnabled(false);   // until a star is picked: the tables of what works read it
     }
 

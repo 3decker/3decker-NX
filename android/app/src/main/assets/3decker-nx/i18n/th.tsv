@@ -8392,3 +8392,9 @@ Why do you like it? (optional)	ทำไมคุณถึงชอบ (ไม�
 What would you change? (optional)	คุณอยากเปลี่ยนอะไร (ไม่บังคับ)
 How many stars for the whole app?	ให้กี่ดาวสำหรับทั้งแอป
 Answering is optional. Answers are public on GitHub: don't write personal data (email, phone). This is all that goes:	จะตอบหรือไม่ก็ได้ คำตอบเป็นสาธารณะบน GitHub: อย่าเขียนข้อมูลส่วนตัว (อีเมล โทรศัพท์) ทั้งหมดที่ส่งมีเท่านี้:
+Include the log	แนบบันทึก
+Write in a few words what happened.	เขียนสั้น ๆ ว่าเกิดอะไรขึ้น
+Write in a few words what happened, or include the log.	เขียนสั้น ๆ ว่าเกิดอะไรขึ้น หรือแนบบันทึก
+Send it without the log?	ส่งโดยไม่มีบันทึกไหม
+The log helps us find what went wrong. Without it we may not be able to help.	บันทึกช่วยให้เราหาสิ่งที่ผิดพลาดได้ ถ้าไม่มี เราอาจช่วยคุณไม่ได้
+Send without it	ส่งโดยไม่แนบ

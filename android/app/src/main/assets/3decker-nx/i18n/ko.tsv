@@ -8392,3 +8392,9 @@ Why do you like it? (optional)	왜 마음에 드나요? (선택 사항)
 What would you change? (optional)	무엇을 바꾸고 싶나요? (선택 사항)
 How many stars for the whole app?	앱 전체에 별 몇 개를 주시겠어요?
 Answering is optional. Answers are public on GitHub: don't write personal data (email, phone). This is all that goes:	답변은 선택 사항입니다. 답변은 GitHub에 공개되니 개인 정보(이메일, 전화번호)를 쓰지 마세요. 보내는 내용은 이것이 전부입니다:
+Include the log	로그 포함
+Write in a few words what happened.	무슨 일이 있었는지 짧게 적어 주세요.
+Write in a few words what happened, or include the log.	무슨 일이 있었는지 짧게 적거나 로그를 포함해 주세요.
+Send it without the log?	로그 없이 보낼까요?
+The log helps us find what went wrong. Without it we may not be able to help.	로그가 있으면 무엇이 잘못됐는지 찾는 데 도움이 돼요. 로그가 없으면 도와드리지 못할 수 있어요.
+Send without it	로그 없이 보내기
