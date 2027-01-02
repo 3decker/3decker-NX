@@ -286,7 +286,7 @@ final class SaveUi {
             List<File> several = SaveZip.backups(st, g.titleId);   // 3DECKER-NX: a folder of backups: the player picks one
             if (!several.isEmpty()) return SaveZip.ready(several);
             File from = SaveZip.importRoot(st);
-            if (SaveZip.games(from) > 1) throw new IOException(SaveZip.GAMES);   // 3DECKER-NX: nothing here looks for this game's folder among them
+            if (SaveZip.games(from, Folders.saveId(a, g), g.titleId) > 1) throw new IOException(SaveZip.GAMES);   // 3DECKER-NX: nothing here looks for this game's folder among them
             return from;
         }, (r, err) -> {
             if (err != null) {

@@ -236,17 +236,24 @@ public final class SaveZipJvmTest {
         check(!SaveZip.updateCopy(new File(t, "whole0/switch/saves/" + id)) && SaveZip.importRoot(new File(t, "whole0/switch/saves/" + id)).getName().equals(id), "one game's folder out of the copy");
         File own = new File(t, "own");
         SaveZip.unpack(new ByteArrayInputStream(zip(new String[][] {{id + "/slot0.bin", "a"}, {id + "/switch/saves.bin", "b"}, {id + "/system/x", "c"}})), own);
-        check(SaveZip.importRoot(own).equals(new File(own, id)) && SaveZip.games(own) == 1, "a save of its own");
+        check(SaveZip.importRoot(own).equals(new File(own, id)) && SaveZip.games(own, id, id) == 1, "a save of its own");
         // several games' folders: counted wherever they are, a game's device save and other users' with it
         File games = new File(t, "games");
         SaveZip.unpack(new ByteArrayInputStream(zip(new String[][] {{"notes.txt", "n"}, {"My saves/" + id + "/slot0.bin", "a"}, {"My saves/" + id + "_device/d", "d"}, {"My saves/" + other.toLowerCase(java.util.Locale.ROOT) + "/slot0.bin", "b"}})), games);
-        check(SaveZip.games(games) == 2, "two games: " + SaveZip.games(games));
+        check(SaveZip.games(games, id, id) == 2, "two games: " + SaveZip.games(games, id, id));
         File alone = new File(t, "alone");
         SaveZip.unpack(new ByteArrayInputStream(zip(new String[][] {{id + "/slot0.bin", "a"}, {id + "/" + other + "/x", "x"}, {id + "_device/d", "d"}, {id + "_user_F255133E7DABC494CD4B3089D53DB2DB/slot0.bin", "u"}})), alone);
-        check(SaveZip.games(alone) == 1, "one game, its device save and another user's");
-        File own2 = new File(t, "picked");   // a game's own folder picked itself, with folders named like other games in it
-        SaveZip.unpack(new ByteArrayInputStream(zip(new String[][] {{id + "/" + other + "/x", "x"}, {id + "/" + id + "/y", "y"}})), own2);
-        check(SaveZip.games(new File(own2, id)) == 1, "a game's own folder, picked itself");
+        check(SaveZip.games(alone, id, id) == 1, "one game, its device save and another user's");
+        // what was picked is this game's own folder: one game, whatever folders it holds. Another game's is counted by what it holds, so it is refused as any folder with several games
+        String third = "0100F2C0115B6000", program = id.substring(0, 15) + "1";
+        for (String own2 : new String[] {id, id.toLowerCase(java.util.Locale.ROOT), id + "_user_F255133E7DABC494CD4B3089D53DB2DB", other, id + "_device", "0100ECD018EBE00", id + " copy"}) {
+            File st = new File(t, "picked-" + own2.replace(' ', '-') + (own2.equals(id) ? "" : "-2"));
+            SaveZip.unpack(new ByteArrayInputStream(zip(new String[][] {{own2 + "/slot0.bin", "s"}, {own2 + "/" + other + "/x", "x"}, {own2 + "/" + third + "/y", "y"}})), st);
+            File from = SaveZip.importRoot(st);
+            boolean mine = own2.equalsIgnoreCase(id) || own2.startsWith(id + "_user_");
+            check(from.getName().equals(own2) && SaveZip.games(from, id, id) == (mine ? 1 : 2), "picked itself, " + own2 + ": " + SaveZip.games(from, id, id) + " games");
+            if (own2.equals(id)) check(SaveZip.games(from, id, program) == 1 && SaveZip.games(from, other, id) == 1 && SaveZip.games(from, other, third) == 2, "a game of a collection: its application's folder or its own, no other");
+        }
     }
 
     static boolean refused(File stage) {

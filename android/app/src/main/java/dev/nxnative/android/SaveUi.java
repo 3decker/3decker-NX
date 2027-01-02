@@ -415,7 +415,7 @@ public final class SaveUi {
             Ui.explain(a, "Not imported", "That is not the save of " + g.name + ". Nothing was changed.", why).setPositiveButton("OK", null).show();
             return;
         }
-        if (look.found.isEmpty() && SaveZip.games(from) > 1) {   // 3DECKER-NX: other games' saves with a file beside them, or under folders no emulator has (one with this game's found goes on below)
+        if (look.found.isEmpty() && SaveZip.games(from, app, g.titleId) > 1) {   // 3DECKER-NX: other games' saves with a file beside them, or under folders no emulator has (one with this game's found goes on below)
             after.run();
             Ui.explain(a, "Not imported", dev.peanuts.ui.Lang.format(a, SaveZip.GAMES, app), null).setPositiveButton("OK", null).show();
             return;

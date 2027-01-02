@@ -330,8 +330,13 @@ final class SaveZip {
         return false;
     }
 
-    /** How many games have a folder named by their title ID in what was picked (a game's device save and its other users' saves are that game's); inside such a folder nothing is looked at */
-    static int games(File from) {
+    /**
+     * How many games have a folder named by their title ID in what was picked (a game's device save and its other users' saves are that game's); inside such a folder nothing is
+     * looked at. This game's own save folder picked itself (app, card: the title IDs its save goes by; also another user's) is one game: folders named like other games in it are
+     * its data. Another game's, and a device save, are counted by what they hold
+     */
+    static int games(File from, String app, String card) {
+        for (String own : new String[] {app, card}) if (from.getName().matches("(?i)" + java.util.regex.Pattern.quote(own) + "(_user_[0-9a-f]{32})?")) return 1;
         java.util.Set<String> ids = new java.util.HashSet<>();
         games(from, 0, ids);
         return ids.size();
