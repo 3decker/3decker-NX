@@ -364,7 +364,7 @@ public final class GpuDriver {
                 .setPositiveButton("Install…", (d, w) -> installDialog(a, request))
                 .setNeutralButton(sel != null ? "Remove picked…" : "Close", (d, w) -> {
                     if (sel == null) return;
-                    Ui.confirmDanger(a, "Remove " + sel.label() + "?", "Deleted: this driver's copy inside the app (" + sel.dir + ").\n\nKept: the zip you installed it from, "
+                    Ui.confirmDanger(a, "Remove " + sel.label() + "?", "Will be deleted: this driver's copy inside the app (" + sel.dir + ").\n\nKept: the zip you installed it from, "
                             + "your games, packs and saves. The game uses the phone's own driver until you pick another.", "Remove driver", () -> {
                         DriverZip.remove(sel.dir); select(a, null);
                         dev.peanuts.ui.Toasts.makeText(a, "Removed " + sel.label() + "; the system driver is used", Toast.LENGTH_LONG).show();

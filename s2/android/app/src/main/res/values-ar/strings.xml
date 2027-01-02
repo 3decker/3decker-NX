@@ -604,7 +604,7 @@
     <string name="home_remove_name">إزالة %1$s؟</string>
     <string name="home_remove_copy_message">هذه اللعبة نسخة في تخزين التطبيق (%1$s). أزل إدخال القائمة فقط، أو احذف النسخة أيضًا (لا يمكن التراجع؛ يبقى التفريغ الأصلي والحزمة وملفات الحفظ).</string>
     <string name="home_remove_copy_message_save">هذه اللعبة نسخة في تخزين التطبيق (%1$s). أزل إدخال القائمة فقط، أو احذف النسخة أيضًا (لا يمكن التراجع؛ يبقى التفريغ الأصلي والحزمة وملفات الحفظ (%2$s)).</string>
-    <string name="home_delete_copy_confirm">تم الحذف: %1$s. لا يمكن التراجع عن هذا.</string>
+    <string name="home_delete_copy_confirm">سيُحذف: %1$s. لا يمكن التراجع عن هذا.</string>
     <string name="err_not_all_deleted">تعذّر حذف %1$s بالكامل.</string>
     <string name="err_no_pack_found_next_to">لم يُعثر على حزمة لـ %1$s بجانب %2$s.</string>
     <string name="err_folder_not_on_storage">هذا المجلد ليس على تخزين هذا الهاتف (%1$s).</string>
@@ -1485,9 +1485,9 @@
     <string name="settings_home_layout">تخطيط الشاشة الرئيسية</string>
     <string name="game_delete_prepare_running">يجري تجهيز %1$s: أوقف ذلك أو أنهِه أولاً.</string>
     <string name="game_delete_list_only">يُزال إدخال القائمة فقط: لا يملك التطبيق حزمة أو ملفات عمل لهذه اللعبة.</string>
-    <string name="game_delete_what">أُزيلت من القائمة وحُذفت من تخزين التطبيق:</string>
+    <string name="game_delete_what">سيُزال من القائمة ويُحذف من تخزين التطبيق:</string>
     <string name="game_delete_copy_line">نسخة اللعبة داخل التطبيق (%1$s)</string>
-    <string name="game_delete_copy_kept">بقيت نسخة اللعبة: يوجد بداخلها مجلد حفظ.</string>
+    <string name="game_delete_copy_kept">ستبقى نسخة اللعبة: يوجد بداخلها مجلد حفظ.</string>
     <string name="game_delete_not_touched">لا يُمس مجلد النسخة الخاص بك ولا حفظاتك. تعيد «إضافة لعبة» اللعبة.</string>
     <string name="game_delete_title">إزالة %1$s؟</string>
     <string name="game_delete_done">تمت إزالة %1$s.</string>

@@ -633,7 +633,7 @@
     <string name="home_remove_name">ลบ %1$s ไหม</string>
     <string name="home_remove_copy_message">เกมนี้เป็นสำเนาในพื้นที่เก็บข้อมูลของแอป (%1$s) เอาออกเฉพาะรายการ หรือลบสำเนาด้วย (ย้อนกลับไม่ได้ ดัมพ์ต้นฉบับ แพ็ก และเซฟของคุณยังอยู่)</string>
     <string name="home_remove_copy_message_save">เกมนี้เป็นสำเนาในพื้นที่เก็บข้อมูลของแอป (%1$s) เอาออกเฉพาะรายการ หรือลบสำเนาด้วย (ย้อนกลับไม่ได้ ดัมพ์ต้นฉบับ แพ็ก และเซฟของคุณ (%2$s) ยังอยู่)</string>
-    <string name="home_delete_copy_confirm">ลบแล้ว: %1$s ย้อนกลับไม่ได้</string>
+    <string name="home_delete_copy_confirm">จะถูกลบ: %1$s ย้อนกลับไม่ได้</string>
     <string name="err_not_all_deleted">ลบ %1$s ได้ไม่ครบ</string>
     <string name="err_no_pack_found_next_to">ไม่พบแพ็กของ %1$s ข้าง %2$s</string>
     <string name="err_folder_not_on_storage">โฟลเดอร์นั้นไม่อยู่บนพื้นที่เก็บข้อมูลของโทรศัพท์นี้ (%1$s)</string>
@@ -679,7 +679,7 @@
     <string name="prepare_unsupported_version_of">เวอร์ชันของ %1$s ที่ไม่รองรับ</string>
     <string name="prepare_unsupported_version">เวอร์ชันที่ไม่รองรับ</string>
     <string name="prepare_preparing_name">กำลังเตรียม %1$s</string>
-    <string name="prepare_forget_message">ลบ: ไม่มี หน้าจอจะหยุดแสดงงาน\n\nเก็บ: ไฟล์ใน %1$s แพ็ก ดัมพ์ และเซฟของคุณ เลือกดัมพ์เดิมอีกครั้งจะพบงาน\n\nความคืบหน้าการแบ่งที่เก็บไว้ (สำเนาในพื้นที่ของแอปเอง) จะถูกลบเมื่องานของเกมอื่นเริ่ม จนกว่าจะถึงตอนนั้น การแบ่งที่ไม่เสร็จจะทำต่อจากมัน</string>
+    <string name="prepare_forget_message">จะไม่มีอะไรถูกลบ หน้าจอจะหยุดแสดงงาน\n\nเก็บ: ไฟล์ใน %1$s แพ็ก ดัมพ์ และเซฟของคุณ เลือกดัมพ์เดิมอีกครั้งจะพบงาน\n\nความคืบหน้าการแบ่งที่เก็บไว้ (สำเนาในพื้นที่ของแอปเอง) จะถูกลบเมื่องานของเกมอื่นเริ่ม จนกว่าจะถึงตอนนั้น การแบ่งที่ไม่เสร็จจะทำต่อจากมัน</string>
     <string name="err_not_deleted_holds">ไม่ได้ลบ: %1$s มี หรืออยู่ใน %2$s</string>
     <string name="game_save_copied_to_app">คัดลอกเซฟของคุณเข้าพื้นที่เก็บข้อมูลของแอปแล้ว (%1$s) โฟลเดอร์เก่า %2$s เก็บไว้เหมือนเดิม</string>
     <string name="game_save_copy_failed">คัดลอกเซฟของคุณเข้าพื้นที่เก็บข้อมูลของแอปไม่ได้ (%1$s) การเริ่มครั้งนี้ใช้เซฟจากที่เดิม %2$s</string>

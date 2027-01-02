@@ -596,7 +596,7 @@
     <string name="home_remove_name">%1$s entfernen?</string>
     <string name="home_remove_copy_message">Dieses Spiel ist eine Kopie im Speicher der App (%1$s). Entferne nur den Listeneintrag oder lösche auch die Kopie (das lässt sich nicht rückgängig machen; dein ursprünglicher Dump, das Paket und deine Spielstände bleiben).</string>
     <string name="home_remove_copy_message_save">Dieses Spiel ist eine Kopie im Speicher der App (%1$s). Entferne nur den Listeneintrag oder lösche auch die Kopie (das lässt sich nicht rückgängig machen; dein ursprünglicher Dump, das Paket und deine Spielstände (%2$s) bleiben).</string>
-    <string name="home_delete_copy_confirm">Gelöscht: %1$s. Das lässt sich nicht rückgängig machen.</string>
+    <string name="home_delete_copy_confirm">Wird gelöscht: %1$s. Das lässt sich nicht rückgängig machen.</string>
     <string name="err_not_all_deleted">Nicht alles von %1$s konnte gelöscht werden.</string>
     <string name="err_no_pack_found_next_to">Kein Paket für %1$s neben %2$s gefunden.</string>
     <string name="err_folder_not_on_storage">Dieser Ordner liegt nicht im Speicher dieses Handys (%1$s).</string>
@@ -643,7 +643,7 @@
     <string name="prepare_unsupported_version_of">Nicht unterstützte Version von %1$s</string>
     <string name="prepare_unsupported_version">Nicht unterstützte Version</string>
     <string name="prepare_preparing_name">%1$s wird vorbereitet</string>
-    <string name="prepare_forget_message">Gelöscht: nichts. Der Bildschirm zeigt den Auftrag nicht mehr an.\n\nBehalten: seine Dateien in %1$s, das Paket, dein Dump und deine Spielstände. Wenn du denselben Dump erneut auswählst, wird der Auftrag wiedergefunden.\n\nDer gespeicherte Fortschritt des Splits (eine Kopie im eigenen Speicher der App) wird gelöscht, wenn ein Auftrag eines anderen Spiels startet; bis dahin wird ein unfertiger Split daraus fortgesetzt.</string>
+    <string name="prepare_forget_message">Es wird nichts gelöscht. Der Bildschirm zeigt den Auftrag nicht mehr an.\n\nBehalten: seine Dateien in %1$s, das Paket, dein Dump und deine Spielstände. Wenn du denselben Dump erneut auswählst, wird der Auftrag wiedergefunden.\n\nDer gespeicherte Fortschritt des Splits (eine Kopie im eigenen Speicher der App) wird gelöscht, wenn ein Auftrag eines anderen Spiels startet; bis dahin wird ein unfertiger Split daraus fortgesetzt.</string>
     <string name="err_not_deleted_holds">Nicht gelöscht: %1$s enthält %2$s oder liegt darin.</string>
     <string name="game_save_copied_to_app">Dein Spielstand wurde in den Speicher der App kopiert (%1$s). Der alte Ordner %2$s bleibt unverändert.</string>
     <string name="game_save_copy_failed">Dein Spielstand konnte nicht in den Speicher der App kopiert werden (%1$s). Dieser Start spielt ihn dort, wo er liegt: %2$s.</string>
@@ -1453,7 +1453,7 @@
     <string name="settings_home_layout">Home-Layout</string>
     <string name="game_delete_prepare_running">%1$s wird gerade vorbereitet: Stoppe oder beende das zuerst.</string>
     <string name="game_delete_list_only">Nur der Listeneintrag verschwindet: Die App hält kein Paket und keine Arbeitsdateien für dieses Spiel.</string>
-    <string name="game_delete_what">Aus der Liste entfernt und aus dem Speicher der App gelöscht:</string>
+    <string name="game_delete_what">Wird aus der Liste entfernt und aus dem Speicher der App gelöscht:</string>
     <string name="game_delete_copy_line">Die Kopie des Spiels in der App (%1$s)</string>
     <string name="game_delete_copy_kept">Die Kopie des Spiels bleibt erhalten: Ein Speicherordner liegt darin.</string>
     <string name="game_delete_not_touched">Dein eigener Dump-Ordner und deine Spielstände bleiben unberührt. „Spiel hinzufügen“ holt das Spiel zurück.</string>

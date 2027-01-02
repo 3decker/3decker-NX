@@ -600,7 +600,7 @@
     <string name="home_remove_name">Usunąć: %1$s?</string>
     <string name="home_remove_copy_message">Ta gra jest kopią w pamięci aplikacji (%1$s). Usuń tylko wpis z listy albo usuń także kopię (nie można tego cofnąć; twój oryginalny zrzut, pakiet i zapisy zostają).</string>
     <string name="home_remove_copy_message_save">Ta gra jest kopią w pamięci aplikacji (%1$s). Usuń tylko wpis z listy albo usuń także kopię (nie można tego cofnąć; twój oryginalny zrzut, pakiet i zapisy (%2$s) zostają).</string>
-    <string name="home_delete_copy_confirm">Usunięto: %1$s. Nie można tego cofnąć.</string>
+    <string name="home_delete_copy_confirm">Zostanie usunięte: %1$s. Nie można tego cofnąć.</string>
     <string name="err_not_all_deleted">Nie udało się usunąć wszystkiego z: %1$s.</string>
     <string name="err_no_pack_found_next_to">Nie znaleziono pakietu dla %1$s obok %2$s.</string>
     <string name="err_folder_not_on_storage">Ten folder nie znajduje się w pamięci tego telefonu (%1$s).</string>
@@ -649,7 +649,7 @@
     <string name="prepare_unsupported_version_of">Nieobsługiwana wersja: %1$s</string>
     <string name="prepare_unsupported_version">Nieobsługiwana wersja</string>
     <string name="prepare_preparing_name">Przygotowywanie: %1$s</string>
-    <string name="prepare_forget_message">Usunięte: nic. Ekran przestaje pokazywać zadanie.\n\nZachowane: jego pliki w %1$s, pakiet, twój zrzut i zapisy. Ponowne wybranie tego samego zrzutu znajdzie zadanie.\n\nZachowany postęp podziału (kopia w pamięci aplikacji) jest usuwany, gdy zacznie się zadanie innej gry; do tego czasu niedokończony podział wznawia się od niego.</string>
+    <string name="prepare_forget_message">Nic nie zostanie usunięte. Ekran przestaje pokazywać zadanie.\n\nZachowane: jego pliki w %1$s, pakiet, twój zrzut i zapisy. Ponowne wybranie tego samego zrzutu znajdzie zadanie.\n\nZachowany postęp podziału (kopia w pamięci aplikacji) jest usuwany, gdy zacznie się zadanie innej gry; do tego czasu niedokończony podział wznawia się od niego.</string>
     <string name="err_not_deleted_holds">Nie usunięto: %1$s zawiera %2$s lub jest w nim.</string>
     <string name="game_save_copied_to_app">Twój zapis skopiowano do pamięci aplikacji (%1$s). Stary folder %2$s pozostaje bez zmian.</string>
     <string name="game_save_copy_failed">Nie udało się skopiować zapisu do pamięci aplikacji (%1$s). To uruchomienie używa go tam, gdzie leży: %2$s.</string>
@@ -1469,7 +1469,7 @@
     <string name="settings_home_layout">Układ ekranu głównego</string>
     <string name="game_delete_prepare_running">%1$s jest przygotowywana: najpierw to zatrzymaj lub zakończ.</string>
     <string name="game_delete_list_only">Znika tylko wpis z listy: aplikacja nie ma pakietu ani plików roboczych tej gry.</string>
-    <string name="game_delete_what">Usunięte z listy i z pamięci aplikacji:</string>
+    <string name="game_delete_what">Zostanie usunięte z listy i z pamięci aplikacji:</string>
     <string name="game_delete_copy_line">Kopia gry w aplikacji (%1$s)</string>
     <string name="game_delete_copy_kept">Kopia gry zostaje: w środku jest folder zapisów.</string>
     <string name="game_delete_not_touched">Twój folder zrzutu i zapisy nie są ruszane. Dodaj grę przywraca grę.</string>

@@ -2205,7 +2205,7 @@ Build the game first. Its companion is installed next to the build.	Prepare o jo
 Catalog not loaded. Check the connection.	Catálogo não carregado. Verifique a conexão.
 Checking the catalog…	Verificando o catálogo…
 Removing the companion…	Removendo o companion…
-The dual-screen companion is deleted from this device. The catalog can install it again.	O companion de tela dupla foi apagado deste aparelho. O catálogo pode instalá-lo de novo.
+The dual-screen companion is deleted from this device. The catalog can install it again.	O companion de tela dupla será apagado deste aparelho. O catálogo pode instalá-lo de novo.
 Versions	Versões
 Add again	Adicionar de novo
 Added where the game cannot read it. Delete it and add the mod's download again	Adicionado onde o jogo não consegue ler. Apague e adicione de novo o download do mod
@@ -4464,7 +4464,7 @@ While you play, the game is on the TV and its companion on {}.	Enquanto você jo
 While you play, the game is on the TV and its companion on the {} screen. The {} screen is off.	Enquanto você joga, o jogo fica na TV e o complemento na tela {}. A tela {} fica desligada.
 Bilinear (fastest, softest)	Bilinear (o mais rápido, o mais suave)
 {}, in use	{}, em uso
-Deleted: the app's copy of this driver.\n\nKept: the zip you installed it from, your games, packs and saves. This removes the driver for every game in the app. Games that picked it will use System.	É apagada: a cópia deste driver no app.\n\nFica: o zip de onde você o instalou, seus jogos, packs e salvamentos. Isto remove o driver de todos os jogos do app. Os jogos que o escolheram usarão o driver do sistema.
+Will be deleted: the app's copy of this driver.\n\nKept: the zip you installed it from, your games, packs and saves. This removes the driver for every game in the app. Games that picked it will use System.	É apagada: a cópia deste driver no app.\n\nFica: o zip de onde você o instalou, seus jogos, packs e salvamentos. Isto remove o driver de todos os jogos do app. Os jogos que o escolheram usarão o driver do sistema.
 Install {}?	Instalar {}?
 It is made for {}. This phone's GPU is {}, so games may not start with it. You can pick System again at any time.	Ele é feito para {}. A GPU deste celular é {}, então os jogos podem não iniciar com ele. Você pode voltar a escolher o driver do sistema quando quiser.
 Not made for this phone's {}	Não é feito para a {} deste celular
@@ -4613,7 +4613,7 @@ What the build needs: the .nup it imports and the pack it makes, a rough estimat
 Where the build goes: its .nup and its pack. The default is Settings › Library's first build folder; Add folder there adds another.	Para onde vai a preparação: o .nup e o pack dela. O padrão é a primeira pasta de preparação de Configurações › Biblioteca; Adicionar pasta ali adiciona outra.
 Could not add the shortcut: {}	Não foi possível adicionar o atalho: {}
 Native (sharpest, slowest)	Nativo (o mais nítido, o mais lento)
-Deleted: this driver's copy inside the app ({}).\n\nKept: the zip you installed it from, your games, packs and saves. The game uses the phone's own driver until you pick another.	É apagada: a cópia deste driver dentro do app ({}).\n\nFica: o zip de onde você o instalou, seus jogos, packs e salvamentos. O jogo usa o driver do próprio celular até você escolher outro.
+Will be deleted: this driver's copy inside the app ({}).\n\nKept: the zip you installed it from, your games, packs and saves. The game uses the phone's own driver until you pick another.	É apagada: a cópia deste driver dentro do app ({}).\n\nFica: o zip de onde você o instalou, seus jogos, packs e salvamentos. O jogo usa o driver do próprio celular até você escolher outro.
 GPU driver installed and picked: {}	Driver de GPU instalado e escolhido: {}
 GPU driver not installed: {}	Driver de GPU não instalado: {}
 Installing {}…	Instalando {}…
@@ -4965,7 +4965,7 @@ The last game {}, {}. Settings › Help › Share log sends its log.	O último j
 This game uses its own GPU driver, {}; this screen checked {}. The check before the game starts uses the game's driver, and its result can differ from this one.	Este jogo usa o próprio driver de GPU, {}; esta tela verificou {}. A verificação antes de o jogo iniciar usa o driver do jogo, e o resultado pode ser diferente deste.
 Import again keeps the old .nup until the new one is complete, so both are on the storage for a while. The new one needs about {} free in {}, and {} is free now. Free up {} and tap Import again. Nothing was changed.	Importar de novo mantém o .nup antigo até o novo ficar completo, então os dois ficam no armazenamento por um tempo. O novo precisa de cerca de {} livres em {}, e agora há {} livres. Libere {} e toque em Importar de novo. Nada foi alterado.
 Import again makes the .nup from your game files, and not all of them were found. Missing: {}. Looked in {}, two folders deep, and at the files added on the game page. Put the files back, or set their folders in Settings › Library, then tap Import again. Nothing was changed.	Importar de novo faz o .nup a partir dos seus arquivos do jogo, e nem todos foram encontrados. Faltam: {}. Procurado em {}, com duas pastas de profundidade, e nos arquivos adicionados na página do jogo. Coloque os arquivos de volta, ou defina as pastas deles em Configurações › Biblioteca, e toque em Importar de novo. Nada foi alterado.
-This makes the .nup of {} again from your game files, with the DLC found now, then builds the game again. It takes about 25 minutes, in the background.\n\nDeleted: the .nup that is there now ({}, {}). It is replaced only when the new one is complete: if the import fails or is stopped, the game stays as it is.\n\nKept: your saves, mods and settings, and the built game until the new build replaces it.\n\n{}Found: {}. These files must stay in their folders until the import is done.	Isto refaz o .nup de {} a partir dos seus arquivos do jogo, com o DLC encontrado agora, e depois prepara o jogo de novo. Leva cerca de 25 minutos, em segundo plano.\n\nÉ apagado: o .nup que existe agora ({}, {}). Ele só é substituído quando o novo estiver completo: se a importação falhar ou for parada, o jogo fica como está.\n\nFica: seus salvamentos, mods e configurações, e o jogo preparado até a nova preparação substituí-lo.\n\n{}Encontrado: {}. Estes arquivos devem ficar nas pastas até a importação terminar.
+This makes the .nup of {} again from your game files, with the DLC found now, then builds the game again. It takes about 25 minutes, in the background.\n\nWill be deleted: the .nup that is there now ({}, {}). It is replaced only when the new one is complete: if the import fails or is stopped, the game stays as it is.\n\nKept: your saves, mods and settings, and the built game until the new build replaces it.\n\n{}Found: {}. These files must stay in their folders until the import is done.	Isto refaz o .nup de {} a partir dos seus arquivos do jogo, com o DLC encontrado agora, e depois prepara o jogo de novo. Leva cerca de 25 minutos, em segundo plano.\n\nÉ apagado: o .nup que existe agora ({}, {}). Ele só é substituído quando o novo estiver completo: se a importação falhar ou for parada, o jogo fica como está.\n\nFica: seus salvamentos, mods e configurações, e o jogo preparado até a nova preparação substituí-lo.\n\n{}Encontrado: {}. Estes arquivos devem ficar nas pastas até a importação terminar.
 {} · {} · from {}	{} · {} · de {}
 Version {} is available	A versão {} está disponível
 You have {}. Install over it: saves, packs and settings are kept.	Você tem {}. Instale por cima: salvamentos, packs e configurações são mantidos.
@@ -5914,7 +5914,7 @@ Converting the game's code takes a few minutes, in the background. The shaders a
 Delete the prepared pack too…	Apagar também o pacote preparado…
 Delete working files…	Apagar os arquivos de trabalho…
 Deleted. Your game files and saves are untouched.	Apagado. Os seus arquivos do jogo e os seus saves continuam intactos.
-Deleted: nothing. The screen stops showing the job.\n\nKept: its files in {}, the pack, your dump and your saves. Picking the same dump again finds the job.\n\nThe split's kept progress (a copy in the app's own storage) is deleted when a job of another game starts; until then an unfinished split resumes from it.	Nada será apagado. A tela deixa de mostrar o trabalho.\n\nFica: os arquivos dele em {}, o pacote, o seu dump e os seus saves. Escolher o mesmo dump de novo encontra o trabalho.\n\nO progresso guardado da busca de shaders (uma cópia no armazenamento do app) é apagado quando começa o trabalho de outro jogo; até lá, uma busca inacabada continua a partir dele.
+Nothing will be deleted. The screen stops showing the job.\n\nKept: its files in {}, the pack, your dump and your saves. Picking the same dump again finds the job.\n\nThe split's kept progress (a copy in the app's own storage) is deleted when a job of another game starts; until then an unfinished split resumes from it.	Nada será apagado. A tela deixa de mostrar o trabalho.\n\nFica: os arquivos dele em {}, o pacote, o seu dump e os seus saves. Escolher o mesmo dump de novo encontra o trabalho.\n\nO progresso guardado da busca de shaders (uma cópia no armazenamento do app) é apagado quando começa o trabalho de outro jogo; até lá, uma busca inacabada continua a partir dele.
 Deleting…	Apagando…
 Forget this job…	Esquecer este trabalho…
 Game files: {}\nVersion: {}\nWorking files: {}\nBuild: {}	Arquivos do jogo: {}\nVersão: {}\nArquivos de trabalho: {}\nPreparação: {}
@@ -5942,7 +5942,7 @@ Use an existing pack…	Usar um pacote existente…
 {}\n\nDump: {}\nWorking files: {}\nPack: {}\nLogs: {}	{}\n\nDump: {}\nArquivos de trabalho: {}\nPacote: {}\nRegistros: {}
 {} is ready to play. {}	{} está pronto para jogar. {}
 built with Try anyway	preparado com Tentar mesmo assim
-Deleted:	Serão apagados:
+Will be deleted:	Serão apagados:
 · the working files in {} (rewritten code, split and translated shaders, the job's progress)	· os arquivos de trabalho em {} (código reescrito, shaders separados e traduzidos, o progresso do trabalho)
 · the split's kept progress and the translated shaders kept in the app's own storage	· o progresso guardado da busca de shaders e os shaders traduzidos guardados no armazenamento do app
 · the prepared pack and its shader library in {}	· o pacote preparado e a sua biblioteca de shaders em {}
@@ -8177,7 +8177,7 @@ Kept: your dump ({}) and your saves ({}). Saves are never deleted here.	Mantidos
 Kept: your dump ({}) and your saves, and the pack ({}). Saves are never deleted here.	Mantidos: sua cópia do jogo ({}), seus salvamentos e o pacote ({}). Os salvamentos nunca são apagados aqui.
 Kept: your dump ({}) and your saves ({}), and the pack ({}). Saves are never deleted here.	Mantidos: sua cópia do jogo ({}), seus salvamentos ({}) e o pacote ({}). Os salvamentos nunca são apagados aqui.
 This makes the .nup of {} again from your game files, with the DLC found now, then builds the game again. It takes about 25 minutes, in the background.	Isto refaz o .nup de {} com seus arquivos do jogo e os DLC encontrados agora, e depois prepara o jogo de novo. Leva cerca de 25 minutos, em segundo plano.
-Deleted: the .nup that is there now ({}). It is replaced only when the new one is complete: if the import fails or is stopped, the game stays as it is.	Será apagado: o .nup que está lá agora ({}). Ele só é trocado quando o novo está completo: se a importação falhar ou for interrompida, o jogo fica como está.
+Will be deleted: the .nup that is there now ({}). It is replaced only when the new one is complete: if the import fails or is stopped, the game stays as it is.	Será apagado: o .nup que está lá agora ({}). Ele só é trocado quando o novo está completo: se a importação falhar ou for interrompida, o jogo fica como está.
 Kept: your saves, mods and settings, and the built game until the new build replaces it.	Mantidos: seus salvamentos, mods e configurações, e o jogo preparado até a nova preparação substituí-lo.
 The layout for all games, the colors and the settings become the file's, and so do {} games' own layouts and settings.	O layout de todos os jogos, as cores e as configurações passam a ser os do arquivo, e também os layouts e configurações próprios de {} jogos.
 The layout for all games, the colors and the settings become the file's, and so do one game's own layout and settings.	O layout de todos os jogos, as cores e as configurações passam a ser os do arquivo, e também o layout e as configurações próprios de um jogo.

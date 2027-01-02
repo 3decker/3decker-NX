@@ -598,7 +598,7 @@
     <string name="home_remove_name">Retirer %1$s ?</string>
     <string name="home_remove_copy_message">Ce jeu est une copie dans le stockage de l\'app (%1$s). Retirez seulement l\'entrée de la liste, ou supprimez aussi la copie (irréversible ; votre dump d\'origine, le pack et vos sauvegardes de jeu restent).</string>
     <string name="home_remove_copy_message_save">Ce jeu est une copie dans le stockage de l\'app (%1$s). Retirez seulement l\'entrée de la liste, ou supprimez aussi la copie (irréversible ; votre dump d\'origine, le pack et vos sauvegardes de jeu (%2$s) restent).</string>
-    <string name="home_delete_copy_confirm">Supprimé : %1$s. Irréversible.</string>
+    <string name="home_delete_copy_confirm">Sera supprimé : %1$s. Irréversible.</string>
     <string name="err_not_all_deleted">Tout de %1$s n\'a pas pu être supprimé.</string>
     <string name="err_no_pack_found_next_to">Aucun pack trouvé pour %1$s à côté de %2$s.</string>
     <string name="err_folder_not_on_storage">Ce dossier n\'est pas dans le stockage de ce téléphone (%1$s).</string>
@@ -646,7 +646,7 @@
     <string name="prepare_unsupported_version_of">Version de %1$s non prise en charge</string>
     <string name="prepare_unsupported_version">Version non prise en charge</string>
     <string name="prepare_preparing_name">Préparation de %1$s</string>
-    <string name="prepare_forget_message">Supprimé : rien. L\'écran cesse d\'afficher la tâche.\n\nConservé : ses fichiers dans %1$s, le pack, votre dump et vos sauvegardes de jeu. Choisir à nouveau le même dump retrouve la tâche.\n\nLa progression conservée du découpage (une copie dans le stockage propre de l\'app) est supprimée au démarrage d\'une tâche d\'un autre jeu ; d\'ici là, un découpage inachevé reprend à partir de là.</string>
+    <string name="prepare_forget_message">Rien ne sera supprimé. L\'écran cesse d\'afficher la tâche.\n\nConservé : ses fichiers dans %1$s, le pack, votre dump et vos sauvegardes de jeu. Choisir à nouveau le même dump retrouve la tâche.\n\nLa progression conservée du découpage (une copie dans le stockage propre de l\'app) sera supprimée au démarrage d\'une tâche d\'un autre jeu ; d\'ici là, un découpage inachevé reprend à partir de là.</string>
     <string name="err_not_deleted_holds">Non supprimé : %1$s contient %2$s ou se trouve dedans.</string>
     <string name="game_save_copied_to_app">Votre sauvegarde de jeu a été copiée dans le stockage de l\'app (%1$s). L\'ancien dossier %2$s est conservé tel quel.</string>
     <string name="game_save_copy_failed">Votre sauvegarde de jeu n\'a pas pu être copiée dans le stockage de l\'app (%1$s). Ce démarrage la lit sur place, %2$s.</string>
@@ -687,7 +687,7 @@
     <string name="game_zip_not_a_save">Ce zip n\'a pas pu être lu comme une sauvegarde de jeu. Rien n\'a été modifié.</string>
     <string name="err_not_restored">Non restauré : %1$s.</string>
     <string name="game_restore_save_question">Restaurer la sauvegarde de jeu de %1$s ?</string>
-    <string name="game_restore_save_message">Votre sauvegarde de jeu actuelle est remplacée par %1$s. Elle est d\'abord copiée (vérifiée), donc Restaurer les parties… peut annuler cela. Aucune copie de secours n\'est supprimée.\n\nSauvegarde de jeu : %2$s\nSa copie de secours : %3$s</string>
+    <string name="game_restore_save_message">Votre sauvegarde de jeu actuelle sera remplacée par %1$s. Elle est d\'abord copiée (vérifiée), donc Restaurer les parties… peut annuler cela. Aucune copie de secours n\'est supprimée.\n\nSauvegarde de jeu : %2$s\nSa copie de secours : %3$s</string>
     <string name="game_save_as_it_was">La sauvegarde de jeu est inchangée.</string>
     <string name="game_save_as_it_was_but_swap">La sauvegarde de jeu est inchangée, sauf un échange qui se termine à la prochaine copie, restauration ou au prochain démarrage du jeu.</string>
     <string name="game_restored_files">%1$d fichiers restaurés (%2$s%3$s)</string>
@@ -1461,7 +1461,7 @@
     <string name="settings_home_layout">Disposition de l\'accueil</string>
     <string name="game_delete_prepare_running">%1$s est en cours de préparation : arrêtez ou terminez d\'abord cela.</string>
     <string name="game_delete_list_only">Seule l\'entrée de la liste disparaît : l\'appli n\'a ni pack ni fichiers de travail pour ce jeu.</string>
-    <string name="game_delete_what">Retiré de la liste, et supprimé du stockage de l\'appli :</string>
+    <string name="game_delete_what">Sera retiré de la liste, et supprimé du stockage de l\'appli :</string>
     <string name="game_delete_copy_line">La copie du jeu dans l\'appli (%1$s)</string>
     <string name="game_delete_copy_kept">La copie du jeu est conservée : un dossier de sauvegarde s\'y trouve.</string>
     <string name="game_delete_not_touched">Votre dossier de dump et vos sauvegardes ne sont pas touchés. Ajouter un jeu le ramène.</string>
@@ -1511,7 +1511,7 @@
     <string name="game_mods_turn_off">Désactiver</string>
     <string name="game_mods_remove">Supprimer</string>
     <string name="game_mods_remove_q">Supprimer %1$s ?</string>
-    <string name="game_mods_remove_note">Les fichiers du mod sont supprimés de ce téléphone. Les fichiers du jeu restent.</string>
+    <string name="game_mods_remove_note">Les fichiers du mod seront supprimés de ce téléphone. Les fichiers du jeu restent.</string>
     <string name="game_mods_imported">%1$s importé (%2$d fichiers). S\'applique au prochain démarrage.</string>
     <string name="game_mods_refused">Non importé : %1$s</string>
     <string name="game_skip_query_waits">Ignorer les attentes des requêtes</string>

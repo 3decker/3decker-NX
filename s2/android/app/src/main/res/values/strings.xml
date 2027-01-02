@@ -664,7 +664,7 @@
     <string name="home_remove_name">Remove %1$s?</string>
     <string name="home_remove_copy_message">This game is a copy in the app\'s storage (%1$s). Remove the list entry only, or delete the copy as well (it cannot be undone; your original dump, the pack and your saves stay).</string>
     <string name="home_remove_copy_message_save">This game is a copy in the app\'s storage (%1$s). Remove the list entry only, or delete the copy as well (it cannot be undone; your original dump, the pack and your saves (%2$s) stay).</string>
-    <string name="home_delete_copy_confirm">Deleted: %1$s. This cannot be undone.</string>
+    <string name="home_delete_copy_confirm">This will be deleted: %1$s. It cannot be undone.</string>
     <string name="err_not_all_deleted">Not all of %1$s could be deleted.</string>
     <string name="err_no_pack_found_next_to">No pack found for %1$s next to %2$s.</string>
     <string name="err_folder_not_on_storage">That folder is not on this phone\'s storage (%1$s).</string>
@@ -719,7 +719,7 @@
     <string name="prepare_unsupported_version_of">Unsupported version of %1$s</string>
     <string name="prepare_unsupported_version">Unsupported version</string>
     <string name="prepare_preparing_name">Preparing %1$s</string>
-    <string name="prepare_forget_message">Deleted: nothing. The screen stops showing the job.\n\nKept: its files in %1$s, the pack, your dump and your saves. Picking the same dump again finds the job.\n\nThe split\'s kept progress (a copy in the app\'s own storage) is deleted when a job of another game starts; until then an unfinished split resumes from it.</string>
+    <string name="prepare_forget_message">Nothing will be deleted. The screen stops showing the job.\n\nKept: its files in %1$s, the pack, your dump and your saves. Picking the same dump again finds the job.\n\nThe split\'s kept progress (a copy in the app\'s own storage) is deleted when a job of another game starts; until then an unfinished split resumes from it.</string>
     <string name="err_not_deleted_holds">Not deleted: %1$s holds or is inside %2$s.</string>
 
     <!-- placeholders (in-game, side panel, controllers) -->
@@ -1535,7 +1535,7 @@
     <string name="prepare_with_the_pack_inside_it">" with the pack inside it"</string>
     <string name="prepare_n_the_split_s_kept">\n· the split\'s kept progress and the translated shaders kept in the app\'s own storage</string>
     <string name="prepare_rewritten_code_split_and_translate">" (rewritten code, split and translated shaders, the job's progress)"</string>
-    <string name="prepare_deleted_n_the_working_files">"Deleted:\n· the working files in "</string>
+    <string name="prepare_deleted_n_the_working_files">"Will be deleted:\n· the working files in "</string>
     <string name="prepare_nits_code_is">"\nIts code is "</string>
     <string name="prepare_untested_version_try_anyway">" (untested version: Try anyway)"</string>
     <string name="prepare_gb_free_now">" GB free now)."</string>
@@ -1577,7 +1577,7 @@
     <string name="settings_home_layout">Home layout</string>
     <string name="game_delete_prepare_running">%1$s is being prepared: stop or finish that first.</string>
     <string name="game_delete_list_only">Only the list entry goes: the app holds no pack or work files for this game.</string>
-    <string name="game_delete_what">Removed from the list, and deleted from the app\'s storage:</string>
+    <string name="game_delete_what">This will be removed from the list, and deleted from the app\'s storage:</string>
     <string name="game_delete_copy_line">The copy of the game in the app (%1$s)</string>
     <string name="game_delete_copy_kept">The copy of the game is kept: a save folder lies inside it.</string>
     <string name="game_delete_not_touched">Your own dump folder and your saves are not touched. Add game brings the game back.</string>

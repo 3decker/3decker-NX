@@ -600,7 +600,7 @@
     <string name="home_remove_name">Вилучити %1$s?</string>
     <string name="home_remove_copy_message">Ця гра є копією у сховищі додатка (%1$s). Вилучити лише запис зі списку чи також видалити копію (цю дію неможливо скасувати; ваш оригінальний дамп, пак і збереження залишаться)?</string>
     <string name="home_remove_copy_message_save">Ця гра є копією у сховищі додатка (%1$s). Вилучити лише запис зі списку чи також видалити копію (цю дію неможливо скасувати; ваш оригінальний дамп, пак і збереження (%2$s) залишаться)?</string>
-    <string name="home_delete_copy_confirm">Видалено: %1$s. Цю дію неможливо скасувати.</string>
+    <string name="home_delete_copy_confirm">Буде видалено: %1$s. Цю дію неможливо скасувати.</string>
     <string name="err_not_all_deleted">Не вдалося видалити все з %1$s.</string>
     <string name="err_no_pack_found_next_to">Не знайдено паку для %1$s поруч із %2$s.</string>
     <string name="err_folder_not_on_storage">Ця папка не розташована у сховищі цього телефона (%1$s).</string>
@@ -649,7 +649,7 @@
     <string name="prepare_unsupported_version_of">Непідтримувана версія %1$s</string>
     <string name="prepare_unsupported_version">Непідтримувана версія</string>
     <string name="prepare_preparing_name">Підготовка %1$s</string>
-    <string name="prepare_forget_message">Видалено: нічого. Екран більше не показує це завдання.\n\nЗбережено: його файли в %1$s, пак, ваш дамп і ваші збереження. Повторний вибір цього ж дампа знову знайде це завдання.\n\nЗбережений прогрес розділення (копія у власному сховищі додатка) видаляється, коли починається завдання іншої гри; доти незавершене розділення продовжується з нього.</string>
+    <string name="prepare_forget_message">Нічого не буде видалено. Екран більше не показує це завдання.\n\nЗбережено: його файли в %1$s, пак, ваш дамп і ваші збереження. Повторний вибір цього ж дампа знову знайде це завдання.\n\nЗбережений прогрес розділення (копія у власному сховищі додатка) видаляється, коли починається завдання іншої гри; доти незавершене розділення продовжується з нього.</string>
     <string name="err_not_deleted_holds">Не видалено: %1$s містить або розташована всередині %2$s.</string>
     <string name="game_save_copied_to_app">Ваше збереження скопійовано у сховище додатка (%1$s). Стару папку %2$s залишено без змін.</string>
     <string name="game_save_copy_failed">Не вдалося скопіювати ваше збереження у сховище додатка (%1$s). Цей запуск використовуватиме його з поточного місця: %2$s.</string>
@@ -1469,9 +1469,9 @@
     <string name="settings_home_layout">Макет головного екрана</string>
     <string name="game_delete_prepare_running">%1$s зараз готується: спершу зупиніть або дочекайтеся завершення.</string>
     <string name="game_delete_list_only">Буде видалено лише запис зі списку: у застосунку немає пака чи робочих файлів для цієї гри.</string>
-    <string name="game_delete_what">Видалено зі списку та стерто зі сховища застосунку:</string>
+    <string name="game_delete_what">Буде видалено зі списку та стерто зі сховища застосунку:</string>
     <string name="game_delete_copy_line">Копія гри в застосунку (%1$s)</string>
-    <string name="game_delete_copy_kept">Копію гри збережено: усередині неї міститься папка зі збереженнями.</string>
+    <string name="game_delete_copy_kept">Копія гри залишиться: усередині неї міститься папка зі збереженнями.</string>
     <string name="game_delete_not_touched">Ваша власна папка з дампом і збереження не зачеплені. Кнопка «Додати гру» поверне гру назад.</string>
     <string name="game_delete_title">Видалити %1$s?</string>
     <string name="game_delete_done">Видалено %1$s.</string>

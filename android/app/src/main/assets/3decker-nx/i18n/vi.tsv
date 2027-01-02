@@ -2206,7 +2206,7 @@ Build the game first. Its companion is installed next to the build.	Hãy chuẩn
 Catalog not loaded. Check the connection.	Chưa tải được danh mục. Hãy kiểm tra kết nối.
 Checking the catalog…	Đang kiểm tra danh mục…
 Removing the companion…	Đang gỡ trang đồng hành…
-The dual-screen companion is deleted from this device. The catalog can install it again.	Trang đồng hành hai màn hình bị xóa khỏi máy này. Có thể cài lại từ danh mục.
+The dual-screen companion is deleted from this device. The catalog can install it again.	Trang đồng hành hai màn hình sẽ bị xóa khỏi máy này. Có thể cài lại từ danh mục.
 Versions	Phiên bản
 Add again	Thêm lại
 Added where the game cannot read it. Delete it and add the mod's download again	Đã thêm ở chỗ game không đọc được. Hãy xóa nó và thêm lại file đã tải của mod
@@ -4256,7 +4256,7 @@ This app version makes shaders in a new way, so this game's shaders are made aga
 {} game in your list	{} game trong danh sách của bạn
 {} games in your list	{} game trong danh sách của bạn
 {} Install it anyway? The installed version stays on this device, and Versions can switch back to it.	{} Vẫn cài? Phiên bản đã cài vẫn ở trên máy này, và mục Phiên bản có thể chuyển về nó.
-{}'s dual-screen companion is deleted from this device. The game and its saves stay.	Trang đồng hành hai màn hình của {} bị xóa khỏi máy này. Game và các bản lưu của nó vẫn còn.
+{}'s dual-screen companion is deleted from this device. The game and its saves stay.	Trang đồng hành hai màn hình của {} sẽ bị xóa khỏi máy này. Game và các bản lưu của nó vẫn còn.
 Installed {} {} into {}	Đã cài {} {} vào {}
 Installing {} {}…	Đang cài {} {}…
 Installing from the file… {} %	Đang cài từ tệp… {} %
@@ -4283,8 +4283,8 @@ Cheats for {}	Cheat cho {}
 Could not remove {}.	Không gỡ được {}.
 Could not turn {} off. Its files are as they were.	Không tắt được {}. Các tệp của nó vẫn như cũ.
 Could not turn {} on. Its files are as they were.	Không bật được {}. Các tệp của nó vẫn như cũ.
-Its {} leave the game from the next start. Its files are deleted from this device. The game and its saves are not changed.	{} của nó sẽ rời game từ lần mở sau. Các tệp của nó bị xóa khỏi máy này. Game và bản lưu của game không thay đổi.
-Its files are deleted from this device. The game and its saves are not changed.	Các tệp của nó bị xóa khỏi máy này. Game và bản lưu của game không thay đổi.
+Its {} leave the game from the next start. Its files are deleted from this device. The game and its saves are not changed.	{} của nó sẽ rời game từ lần mở sau. Các tệp của nó sẽ bị xóa khỏi máy này. Game và bản lưu của game không thay đổi.
+Its files are deleted from this device. The game and its saves are not changed.	Các tệp của nó sẽ bị xóa khỏi máy này. Game và bản lưu của game không thay đổi.
 Made for {}. Each was looked up in {}: it runs at its new place only where the code there is the code it was made for.	Làm cho {}. Từng cái đã được tìm trong {}: nó chỉ chạy ở vị trí mới khi mã ở đó đúng là mã mà nó được làm cho.
 Made for {}. Its place was found again in {} by the code around it, and the code there is the code it was made for.	Làm cho {}. Vị trí của nó đã được tìm lại trong {} nhờ mã xung quanh, và mã ở đó đúng là mã mà nó được làm cho.
 Made for {}. Looking up each cheat's place in {}.	Làm cho {}. Đang tìm vị trí của từng cheat trong {}.
@@ -4309,10 +4309,10 @@ checking the catalog…	đang kiểm tra danh mục…
 Installed version {}. It shows on the second screen the next time the game starts.	Đã cài phiên bản {}. Nó hiện ở màn hình thứ hai trong lần mở game sau.
 {} is active	{} đang bật
 {} is active. It loads at the game's next start.	{} đang được dùng. Nó được nạp từ lần mở game sau.
-{}'s companion (every version on this device) is deleted. The catalog can install it again. The game and its saves stay.	Trang đồng hành của {} (mọi phiên bản trên máy này) bị xóa. Có thể cài lại từ danh mục. Game và các bản lưu của nó vẫn còn.
+{}'s companion (every version on this device) is deleted. The catalog can install it again. The game and its saves stay.	Trang đồng hành của {} (mọi phiên bản trên máy này) sẽ bị xóa. Có thể cài lại từ danh mục. Game và các bản lưu của nó vẫn còn.
 Could not forget it: {}	Không quên được nó: {}
 Forget {}?	Quên {}?
-Its files are deleted from this device. It can be downloaded again from the catalog.	Các tệp của nó bị xóa khỏi máy này. Có thể tải lại từ danh mục.
+Its files are deleted from this device. It can be downloaded again from the catalog.	Các tệp của nó sẽ bị xóa khỏi máy này. Có thể tải lại từ danh mục.
 newest first	mới nhất trước
 Version {}	Phiên bản {}
 Importing the game files{}	Đang nhập các tệp của game{}
@@ -4357,7 +4357,7 @@ While you play, the game is on the TV and its companion on {}.	Khi bạn chơi, 
 While you play, the game is on the TV and its companion on the {} screen. The {} screen is off.	Khi bạn chơi, game ở TV và trang đồng hành ở màn hình {}. Màn hình {} tắt.
 Bilinear (fastest, softest)	Bilinear (nhanh nhất, kém nét nhất)
 {}, in use	{}, đang dùng
-Deleted: the app's copy of this driver.\n\nKept: the zip you installed it from, your games, packs and saves. This removes the driver for every game in the app. Games that picked it will use System.	Bị xóa: bản sao driver này trong app.\n\nĐược giữ: file zip bạn đã dùng để cài, game, gói và bản lưu của bạn. Việc này gỡ driver cho mọi game trong app. Game đã chọn nó sẽ dùng Hệ thống.
+Will be deleted: the app's copy of this driver.\n\nKept: the zip you installed it from, your games, packs and saves. This removes the driver for every game in the app. Games that picked it will use System.	Sẽ bị xóa: bản sao driver này trong app.\n\nĐược giữ: file zip bạn đã dùng để cài, game, gói và bản lưu của bạn. Việc này gỡ driver cho mọi game trong app. Game đã chọn nó sẽ dùng Hệ thống.
 Install {}?	Cài {}?
 It is made for {}. This phone's GPU is {}, so games may not start with it. You can pick System again at any time.	Nó dành cho {}. GPU của điện thoại này là {}, nên game có thể không mở được với nó. Bạn có thể chọn lại Hệ thống bất cứ lúc nào.
 Not made for this phone's {}	Không dành cho {} của điện thoại này
@@ -4506,7 +4506,7 @@ What the build needs: the .nup it imports and the pack it makes, a rough estimat
 Where the build goes: its .nup and its pack. The default is Settings › Library's first build folder; Add folder there adds another.	Nơi đặt bản chuẩn bị: file .nup và gói của nó. Mặc định là thư mục bản chuẩn bị đầu tiên trong Cài đặt › Thư viện; Thêm thư mục ở đó để thêm thư mục khác.
 Could not add the shortcut: {}	Không thêm được lối tắt: {}
 Native (sharpest, slowest)	Gốc (nét nhất, chậm nhất)
-Deleted: this driver's copy inside the app ({}).\n\nKept: the zip you installed it from, your games, packs and saves. The game uses the phone's own driver until you pick another.	Bị xóa: bản sao driver này trong app ({}).\n\nĐược giữ: file zip bạn đã dùng để cài, game, gói và bản lưu của bạn. Game dùng driver riêng của điện thoại tới khi bạn chọn cái khác.
+Will be deleted: this driver's copy inside the app ({}).\n\nKept: the zip you installed it from, your games, packs and saves. The game uses the phone's own driver until you pick another.	Sẽ bị xóa: bản sao driver này trong app ({}).\n\nĐược giữ: file zip bạn đã dùng để cài, game, gói và bản lưu của bạn. Game dùng driver riêng của điện thoại tới khi bạn chọn cái khác.
 GPU driver installed and picked: {}	Đã cài và chọn driver GPU: {}
 GPU driver not installed: {}	Chưa cài driver GPU: {}
 Installing {}…	Đang cài {}…
@@ -4697,8 +4697,8 @@ Adding to {}	Đang thêm vào {}
 The zip could not be read ({}). Nothing was added.	Không đọc được file zip ({}). Chưa thêm gì.
 This zip is a mod for {}.	File zip này là mod cho {}.
 Which game is this mod for?	Mod này dành cho game nào?
-{} and its files are deleted from this device, and the builds with mods made with it. The game and its saves are not changed.	{} và các tệp của nó bị xóa khỏi máy này, cùng các bản chuẩn bị có mod được tạo bằng nó. Game và bản lưu của game không thay đổi.
-{} and its files are deleted from this device. The game and its saves are not changed.	{} và các tệp của nó bị xóa khỏi máy này. Game và bản lưu của game không thay đổi.
+{} and its files are deleted from this device, and the builds with mods made with it. The game and its saves are not changed.	{} và các tệp của nó sẽ bị xóa khỏi máy này, cùng các bản chuẩn bị có mod được tạo bằng nó. Game và bản lưu của game không thay đổi.
+{} and its files are deleted from this device. The game and its saves are not changed.	{} và các tệp của nó sẽ bị xóa khỏi máy này. Game và bản lưu của game không thay đổi.
 {} is off from the game's next start.	{} tắt từ lần mở game sau.
 {} is on from the game's next start.	{} bật từ lần mở game sau.
 {} was made for another version of {}, so it cannot run as it is. Its mod kit converts it on this device in about a minute, and you do not add it again. Its files stay on this device. Its own code goes, it cannot run here.	{} được làm cho phiên bản khác của {} nên không chạy nguyên như vậy được. Bộ mod của nó chuyển đổi nó trên máy này trong khoảng một phút, và bạn không cần thêm lại. Các tệp của nó vẫn ở trên máy này. Mã riêng của nó bị bỏ đi vì không chạy được ở đây.
@@ -4760,8 +4760,8 @@ Send a friend request to {}?	Gửi lời mời kết bạn cho {}?
 Show {} on your Nextendo profile too?	Hiện cả {} trên hồ sơ Nextendo của bạn?
 Shown next to {}'s name in online matches. Pick any country, or keep the phone's own.	Hiện cạnh tên của {} trong các trận online. Hãy chọn nước bất kỳ, hoặc giữ nước của điện thoại.
 The phone's own ({})	Của điện thoại ({})
-The sign-in is removed from this device and ended at Nextendo. {} plays offline until you connect again. The Nextendo account itself stays as it is.	Thông tin đăng nhập bị gỡ khỏi máy này và kết thúc ở Nextendo. {} chơi offline tới khi bạn kết nối lại. Tài khoản Nextendo vẫn giữ nguyên.
-The sign-in is removed from this device. Another user here plays with the same Nextendo account, so it stays signed in at Nextendo. {} plays offline until you connect again.	Thông tin đăng nhập bị gỡ khỏi máy này. Một người dùng khác ở đây cũng chơi với tài khoản Nextendo đó, nên nó vẫn đăng nhập ở Nextendo. {} chơi offline tới khi bạn kết nối lại.
+The sign-in is removed from this device and ended at Nextendo. {} plays offline until you connect again. The Nextendo account itself stays as it is.	Thông tin đăng nhập sẽ bị gỡ khỏi máy này và kết thúc ở Nextendo. {} chơi offline tới khi bạn kết nối lại. Tài khoản Nextendo vẫn giữ nguyên.
+The sign-in is removed from this device. Another user here plays with the same Nextendo account, so it stays signed in at Nextendo. {} plays offline until you connect again.	Thông tin đăng nhập sẽ bị gỡ khỏi máy này. Một người dùng khác ở đây cũng chơi với tài khoản Nextendo đó, nên nó vẫn đăng nhập ở Nextendo. {} chơi offline tới khi bạn kết nối lại.
 Your friend code: {}	Mã bạn bè của bạn: {}
 Your Nextendo profile shows {} now.	Hồ sơ Nextendo của bạn giờ hiện {}.
 This NSP is encrypted. The app reads only the plain NSPs that NSP Box writes (it has no keys and needs none). Make the NSP with NSP Box, or use a .nup or a dump folder.	File NSP này được mã hóa. App chỉ đọc các NSP không mã hóa do NSP Box ghi (app không có key và không cần key). Hãy tạo NSP bằng NSP Box, hoặc dùng file .nup hay thư mục dump.
@@ -4860,7 +4860,7 @@ The last game {}, {}. Settings › Help › Share log sends its log.	Game gần 
 This game uses its own GPU driver, {}; this screen checked {}. The check before the game starts uses the game's driver, and its result can differ from this one.	Game này dùng driver GPU riêng, {}; màn hình này đã kiểm tra {}. Lần kiểm tra trước khi game mở dùng driver của game, nên kết quả có thể khác ở đây.
 Import again keeps the old .nup until the new one is complete, so both are on the storage for a while. The new one needs about {} free in {}, and {} is free now. Free up {} and tap Import again. Nothing was changed.	Nhập lại giữ file .nup cũ tới khi file mới hoàn tất, nên cả hai cùng nằm trong bộ nhớ một lúc. File mới cần khoảng {} trống ở {}, và hiện còn trống {}. Hãy giải phóng {} rồi chạm Nhập lại. Không có gì bị thay đổi.
 Import again makes the .nup from your game files, and not all of them were found. Missing: {}. Looked in {}, two folders deep, and at the files added on the game page. Put the files back, or set their folders in Settings › Library, then tap Import again. Nothing was changed.	Nhập lại tạo file .nup từ tệp của game, nhưng không tìm thấy đủ. Còn thiếu: {}. Đã tìm trong {}, sâu hai cấp thư mục, và ở các tệp đã thêm trên trang của game. Hãy đặt các tệp lại chỗ cũ, hoặc đặt thư mục của chúng trong Cài đặt › Thư viện, rồi chạm Nhập lại. Không có gì bị thay đổi.
-This makes the .nup of {} again from your game files, with the DLC found now, then builds the game again. It takes about 25 minutes, in the background.\n\nDeleted: the .nup that is there now ({}, {}). It is replaced only when the new one is complete: if the import fails or is stopped, the game stays as it is.\n\nKept: your saves, mods and settings, and the built game until the new build replaces it.\n\n{}Found: {}. These files must stay in their folders until the import is done.	Việc này tạo lại file .nup của {} từ tệp của game, với DLC tìm thấy bây giờ, rồi chuẩn bị lại game. Mất khoảng 25 phút, chạy ở nền.\n\nBị xóa: file .nup đang có ({}, {}). Nó chỉ được thay khi file mới đã hoàn chỉnh: nếu việc nhập không thành công hoặc bị dừng, game vẫn như cũ.\n\nĐược giữ: bản lưu, mod và cài đặt của bạn, và bản game đã chuẩn bị tới khi bản mới thay nó.\n\n{}Tìm thấy: {}. Các tệp này phải ở nguyên trong thư mục tới khi nhập xong.
+This makes the .nup of {} again from your game files, with the DLC found now, then builds the game again. It takes about 25 minutes, in the background.\n\nWill be deleted: the .nup that is there now ({}, {}). It is replaced only when the new one is complete: if the import fails or is stopped, the game stays as it is.\n\nKept: your saves, mods and settings, and the built game until the new build replaces it.\n\n{}Found: {}. These files must stay in their folders until the import is done.	Việc này tạo lại file .nup của {} từ tệp của game, với DLC tìm thấy bây giờ, rồi chuẩn bị lại game. Mất khoảng 25 phút, chạy ở nền.\n\nSẽ bị xóa: file .nup đang có ({}, {}). Nó chỉ được thay khi file mới đã hoàn chỉnh: nếu việc nhập không thành công hoặc bị dừng, game vẫn như cũ.\n\nĐược giữ: bản lưu, mod và cài đặt của bạn, và bản game đã chuẩn bị tới khi bản mới thay nó.\n\n{}Tìm thấy: {}. Các tệp này phải ở nguyên trong thư mục tới khi nhập xong.
 {} · {} · from {}	{} · {} · từ {}
 Version {} is available	Đã có phiên bản {}
 You have {}. Install over it: saves, packs and settings are kept.	Bạn đang có {}. Hãy cài đè lên: bản lưu, gói và cài đặt được giữ lại.
@@ -5799,7 +5799,7 @@ Converting the game's code takes a few minutes, in the background. The shaders a
 Delete the prepared pack too…	Xóa cả gói đã chuẩn bị…
 Delete working files…	Xóa các tệp làm việc…
 Deleted. Your game files and saves are untouched.	Đã xóa. Tệp của game và bản lưu của bạn không bị đụng tới.
-Deleted: nothing. The screen stops showing the job.\n\nKept: its files in {}, the pack, your dump and your saves. Picking the same dump again finds the job.\n\nThe split's kept progress (a copy in the app's own storage) is deleted when a job of another game starts; until then an unfinished split resumes from it.	Sẽ không có gì bị xóa. Màn hình thôi hiện công việc này.\n\nĐược giữ: các tệp của nó trong {}, gói, bản dump và các bản lưu của bạn. Chọn lại đúng bản dump đó sẽ tìm thấy công việc.\n\nTiến độ tách được giữ lại (một bản sao trong bộ nhớ riêng của app) bị xóa khi bắt đầu công việc của một game khác; tới lúc đó, lần tách dở dang sẽ tiếp tục từ nó.
+Nothing will be deleted. The screen stops showing the job.\n\nKept: its files in {}, the pack, your dump and your saves. Picking the same dump again finds the job.\n\nThe split's kept progress (a copy in the app's own storage) is deleted when a job of another game starts; until then an unfinished split resumes from it.	Sẽ không có gì bị xóa. Màn hình thôi hiện công việc này.\n\nĐược giữ: các tệp của nó trong {}, gói, bản dump và các bản lưu của bạn. Chọn lại đúng bản dump đó sẽ tìm thấy công việc.\n\nTiến độ tách được giữ lại (một bản sao trong bộ nhớ riêng của app) sẽ bị xóa khi bắt đầu công việc của một game khác; tới lúc đó, lần tách dở dang sẽ tiếp tục từ nó.
 Deleting…	Đang xóa…
 Forget this job…	Quên công việc này…
 Game files: {}\nVersion: {}\nWorking files: {}\nBuild: {}	Tệp của game: {}\nPhiên bản: {}\nTệp làm việc: {}\nBản chuẩn bị: {}
@@ -5827,7 +5827,7 @@ Use an existing pack…	Dùng gói có sẵn…
 {}\n\nDump: {}\nWorking files: {}\nPack: {}\nLogs: {}	{}\n\nDump: {}\nTệp làm việc: {}\nGói: {}\nLog: {}
 {} is ready to play. {}	{} đã sẵn sàng để chơi. {}
 built with Try anyway	đã chuẩn bị bằng Vẫn thử
-Deleted:	Sẽ bị xóa:
+Will be deleted:	Sẽ bị xóa:
 · the working files in {} (rewritten code, split and translated shaders, the job's progress)	· các tệp làm việc ở {} (mã đã viết lại, shader đã tách và dịch, tiến độ của công việc)
 · the split's kept progress and the translated shaders kept in the app's own storage	· tiến độ tách đã giữ và các shader đã dịch giữ trong bộ nhớ riêng của app
 · the prepared pack and its shader library in {}	· gói đã chuẩn bị và thư viện shader của nó ở {}
@@ -5961,7 +5961,7 @@ Working files	Tệp làm việc
 Unfinished import	Phần nhập dở dang
 Game files made by the app	Tệp của game do app tạo
 Game file made by the app (.nup)	Tệp của game do app tạo (.nup)
-The game's .nup goes too: you must add the game again from your own file, which stays.	File .nup của game cũng bị xóa: bạn phải thêm lại game từ tệp của chính bạn, tệp đó vẫn còn.
+The game's .nup goes too: you must add the game again from your own file, which stays.	File .nup của game cũng sẽ bị xóa: bạn phải thêm lại game từ tệp của chính bạn, tệp đó vẫn còn.
 You must add the game again from your own file, which stays.	Bạn phải thêm lại game từ tệp của chính bạn, tệp đó vẫn còn.
 The game's .nup stays: the app can't tell that it made it, so it may be your own file.	File .nup của game vẫn còn: app không biết chắc có phải do mình tạo không, nên nó có thể là tệp của chính bạn.
 The game's .nup stays: your original files were not all found, so it may be your only copy.	File .nup của game vẫn còn: không tìm thấy đủ các tệp gốc của bạn, nên nó có thể là bản duy nhất của bạn.
@@ -6810,7 +6810,7 @@ A pack folder (with pack.tsv and shaders/)	Một thư mục gói (có pack.tsv v
 A report was not sent	Một báo cáo chưa được gửi
 Your report of {} could not be sent. It is only on this phone, and nothing is sent until you press Send.	Báo cáo của bạn về {} chưa gửi được. Nó chỉ nằm trên điện thoại này, và không có gì được gửi cho tới khi bạn nhấn Gửi.
 The report stays on this phone, and the app offers it again when you open it. Nothing is sent until you press Send.	Báo cáo ở lại trên điện thoại này, và app sẽ nhắc lại khi bạn mở app. Không có gì được gửi cho tới khi bạn nhấn Gửi.
-Reports are public. This one is deleted from the phone when it is sent, or after 14 days.	Báo cáo là công khai. Báo cáo này bị xóa khỏi điện thoại khi được gửi đi, hoặc sau 14 ngày.
+Reports are public. This one is deleted from the phone when it is sent, or after 14 days.	Báo cáo là công khai. Báo cáo này sẽ bị xóa khỏi điện thoại khi được gửi đi, hoặc sau 14 ngày.
 Deleted from this phone. It was not sent.	Đã xóa khỏi điện thoại này. Nó chưa được gửi.
 # Switch 2: options of a game (s2/dm/host/game_opts.h)
 Shadows	Bóng đổ
@@ -7835,7 +7835,7 @@ If the import fails or is stopped, {} cannot be played until a build from its sh
 Or delete the old .nup first ({}): then there is room.	Hoặc xóa file .nup cũ trước ({}): khi đó sẽ đủ chỗ.
 The risk: if the import fails or is stopped, the game has no .nup and cannot be played until a build from its sheet has made one.	Rủi ro: nếu việc nhập bị lỗi hoặc bị dừng, game không có file .nup và không chơi được cho tới khi một lần chuẩn bị từ trang của nó tạo ra file đó.
 Your saves, mods and settings are kept.	Bản lưu, mod và cài đặt của bạn được giữ lại.
-{} ({}) is deleted before the new one is made.	{} ({}) bị xóa trước khi file mới được tạo.
+{} ({}) is deleted before the new one is made.	{} ({}) sẽ bị xóa trước khi file mới được tạo.
 The app's list for this game is missing.	Thiếu danh sách của app cho game này.
 Finishing graphics setup could not go on with the build.	Việc hoàn tất thiết lập đồ họa không đi tiếp được với bản chuẩn bị.
 Finishing graphics setup could not start the game.	Việc hoàn tất thiết lập đồ họa không mở được game.
@@ -8272,7 +8272,7 @@ Kept: your dump ({}) and your saves ({}). Saves are never deleted here.	Được
 Kept: your dump ({}) and your saves, and the pack ({}). Saves are never deleted here.	Được giữ: bản dump của bạn ({}) và các bản lưu, cùng gói ({}). Ở đây không bao giờ xóa bản lưu.
 Kept: your dump ({}) and your saves ({}), and the pack ({}). Saves are never deleted here.	Được giữ: bản dump của bạn ({}) và các bản lưu ({}), cùng gói ({}). Ở đây không bao giờ xóa bản lưu.
 This makes the .nup of {} again from your game files, with the DLC found now, then builds the game again. It takes about 25 minutes, in the background.	Việc này tạo lại file .nup của {} từ tệp của game của bạn, kèm DLC vừa tìm thấy, rồi chuẩn bị lại game. Mất khoảng 25 phút, ở nền.
-Deleted: the .nup that is there now ({}). It is replaced only when the new one is complete: if the import fails or is stopped, the game stays as it is.	Bị xóa: file .nup đang có ({}). Nó chỉ được thay khi file mới đã hoàn chỉnh: nếu việc nhập không thành công hoặc bị dừng, game vẫn như cũ.
+Will be deleted: the .nup that is there now ({}). It is replaced only when the new one is complete: if the import fails or is stopped, the game stays as it is.	Sẽ bị xóa: file .nup đang có ({}). Nó chỉ được thay khi file mới đã hoàn chỉnh: nếu việc nhập không thành công hoặc bị dừng, game vẫn như cũ.
 Kept: your saves, mods and settings, and the built game until the new build replaces it.	Được giữ: bản lưu, mod và cài đặt của bạn, và bản game đã chuẩn bị tới khi bản mới thay nó.
 The layout for all games, the colors and the settings become the file's, and so do {} games' own layouts and settings.	Bố cục cho mọi game, các màu và cài đặt sẽ thành của tệp này, và bố cục cùng cài đặt riêng của {} game cũng vậy.
 The layout for all games, the colors and the settings become the file's, and so do one game's own layout and settings.	Bố cục cho mọi game, các màu và cài đặt sẽ thành của tệp này, và bố cục cùng cài đặt riêng của một game cũng vậy.

@@ -269,7 +269,7 @@ class Logic(unittest.TestCase):
         self.assertEqual(p['dlc'], 'dlc1.nsp,dlc2.nsp', 'the DLC found now, though the old .nup had none')
         self.assertEqual(p['old'], f'{40 * MB} need={53 * MB} low=false fits_without_old=true')
         self.assertEqual(p['confirm'], 'This makes the .nup of Kart Game again from your game files, with the DLC found now, then builds the game again. It takes about 25 minutes, in '
-                         f'the background.||Deleted: the .nup that is there now (40 MB, {f["game_nup"]}). It is replaced only when the new one is complete: if the import '
+                         f'the background.||Will be deleted: the .nup that is there now (40 MB, {f["game_nup"]}). It is replaced only when the new one is complete: if the import '
                          'fails or is stopped, the game stays as it is.||Kept: your saves, mods and settings, and the built game until the new build replaces it.||'
                          'Found: the base game (base.nsp), update v4 (up4.nsp), 2 DLC. These files must stay in their folders until the import is done.')
 

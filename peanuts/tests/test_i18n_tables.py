@@ -20,13 +20,9 @@ NEEDED = [
     'The saves of the other consoles too:', 'Back them up first: they are not in Backup saves.',
 ]
 
-# The heading over what goes, in Ondevice's question before it deletes anything, and how each language says "already deleted" (ConsolesPage, after it did)
+# The heading over what goes, in Ondevice's question before it deletes anything
 GOES = {'es': 'Se borrarán:', 'pt': 'Serão apagados:', 'fr': 'Seront supprimés\u00a0:', 'id': 'Akan dihapus:', 'ko': '삭제 예정:', 'th': 'จะถูกลบ:', 'ar': 'سيُحذف:',
         'vi': 'Sẽ bị xóa:', 'ru': 'Будет удалено:'}
-DONE = {'es': 'Borrad|Se borró', 'pt': 'Apagad', 'fr': 'Supprimé', 'id': 'Dihapus', 'ko': '삭제됨', 'th': 'ลบแล้ว', 'ar': 'تم (ال)?حذف', 'vi': 'Đã xóa', 'ru': 'Удален'}
-# The other questions that say what goes: the driver pages and Import again (its text in one piece, and by lines)
-ASKS = ["Deleted: the app's copy of this driver.", "Deleted: this driver's copy inside the app", 'Deleted: the .nup that is there now', r'This makes the .nup of {} again']
-
 # "Forget this job?" deletes nothing, and says so before it is done
 NOTHING = {'es': 'No se borrará nada.', 'pt': 'Nada será apagado.', 'fr': 'Rien ne sera supprimé.', 'id': 'Tidak ada yang akan dihapus.', 'ko': '삭제되는 것은 없어요.',
            'th': 'จะไม่มีอะไรถูกลบ ', 'ar': 'لن يُحذف شيء.', 'vi': 'Sẽ không có gì bị xóa.', 'ru': 'Ничего не будет удалено.'}
@@ -66,21 +62,16 @@ class Tables(unittest.TestCase):
                 self.assertEqual([k for k in NEEDED if k not in keys], [])
 
     def test_a_question_does_not_say_it_is_done(self):
-        """What is asked before deleting reads as still to come, in every language"""
+        """The heading's words in every language; test_i18n_questions reads all the questions"""
         for lang, goes in GOES.items():
             t = dict(line.split('\t', 1) for _, line in rows(lang))
             with self.subTest(lang=lang):
-                self.assertEqual(t['Deleted:'], goes)
-                self.assertRegex(t['Deleted: {}. Your saves and your games are still here.'], '^(' + DONE[lang] + ')')   # the words below are the right ones
-                for ask in ASKS:
-                    found = [v for k, v in t.items() if k.startswith(ask) and 'Deleted:' in k]
-                    self.assertEqual(len(found), 1, ask)
-                    self.assertIsNone(re.search(r'(^|\\n)(' + DONE[lang] + ')', found[0]), found[0])
+                self.assertEqual(t['Will be deleted:'], goes)
 
     def test_forget_says_nothing_will_be_deleted(self):
         for lang, nothing in NOTHING.items():
             with self.subTest(lang=lang):
-                found = [v for k, v in (line.split('\t', 1) for _, line in rows(lang)) if k.startswith('Deleted: nothing.')]
+                found = [v for k, v in (line.split('\t', 1) for _, line in rows(lang)) if k.startswith('Nothing will be deleted.')]
                 self.assertEqual([v.startswith(nothing) for v in found], [True], found)
 
     def test_switch_2_says_what_will_be_deleted(self):
@@ -99,11 +90,11 @@ class Tables(unittest.TestCase):
         self.assertIn('deleteTree(', after)
 
     def test_the_bare_heading_is_only_in_a_question(self):
-        """"Deleted:" alone on a line is in one text, which confirmDanger shows before the first delete"""
+        """"Will be deleted:" alone on a line is in one text, which confirmDanger shows before the first delete"""
         uses = []
         for f in sorted((ROOT / 'android/app/src').rglob('*.java')):
             s = f.read_text(encoding='utf-8')
-            uses += [(f.name, s, m.start()) for m in re.finditer(r'(?:"|\\n)Deleted:(?:\\n|")', s)]
+            uses += [(f.name, s, m.start()) for m in re.finditer(r'(?:"|\\n)Will be deleted:(?:\\n|")', s)]
         self.assertEqual([u[0] for u in uses], ['Ondevice.java'])
         after = uses[0][1][uses[0][2]:]
         ask = re.search(r'Ui\.confirmDanger\([^;]*?m\.toString\(\)\), "Delete", \(\) -> \{', after)

@@ -811,7 +811,7 @@ public final class Ondevice {
 
         void forget() {
             if (job == null) return;
-            Ui.confirmDanger(a, "Forget this job?", "Deleted: nothing. The screen stops showing the job.\n\nKept: its files in " + job.dir()
+            Ui.confirmDanger(a, "Forget this job?", "Nothing will be deleted. The screen stops showing the job.\n\nKept: its files in " + job.dir()
                     + ", the pack, your dump and your saves. Picking the same dump again finds the job.\n\nThe split's kept progress (a copy in the app's own storage) "
                     + "is deleted when a job of another game starts; until then an unfinished split resumes from it.", "Forget", () -> {
                 Job.remember(a, null);
@@ -846,7 +846,7 @@ public final class Ondevice {
                     return;
                 }
             }
-            StringBuilder m = new StringBuilder("Deleted:\n· the working files in " + dir + " (rewritten code, split and translated shaders, the job's progress)"
+            StringBuilder m = new StringBuilder("Will be deleted:\n· the working files in " + dir + " (rewritten code, split and translated shaders, the job's progress)"
                     + "\n· the split's kept progress and the translated shaders kept in the app's own storage");
             if (pk != null) m.append(inside(pk, dir) ? " with the pack inside it" : "\n· the prepared pack and its shader library in " + pk);
             m.append("\n\nKept: your dump (" + j.dump() + ") and your saves").append(save != null ? " (" + save + ")" : "")

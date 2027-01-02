@@ -637,7 +637,7 @@
     <string name="home_remove_name">Remover %1$s?</string>
     <string name="home_remove_copy_message">Este jogo é uma cópia no armazenamento do app (%1$s). Remova apenas a entrada da lista ou exclua também a cópia (não é possível desfazer a exclusão. Seu dump original, o pacote e os dados salvos serão mantidos).</string>
     <string name="home_remove_copy_message_save">Este jogo é uma cópia no armazenamento do app (%1$s). Remova apenas a entrada da lista ou exclua também a cópia (não é possível desfazer a exclusão. Seu dump original, o pacote e os dados salvos (%2$s) serão mantidos).</string>
-    <string name="home_delete_copy_confirm">Excluído: %1$s. Não é possível desfazer essa ação.</string>
+    <string name="home_delete_copy_confirm">Será excluído: %1$s. Não é possível desfazer essa ação.</string>
     <string name="err_not_all_deleted">Não foi possível excluir todo o conteúdo de %1$s.</string>
     <string name="err_no_pack_found_next_to">Nenhum pacote de %1$s encontrado junto a %2$s.</string>
     <string name="err_folder_not_on_storage">Essa pasta não está no armazenamento deste celular (%1$s).</string>
@@ -1502,7 +1502,7 @@
     <string name="settings_home_layout">Layout da tela inicial</string>
     <string name="game_delete_prepare_running">%1$s está em preparação. Interrompa ou conclua a preparação primeiro.</string>
     <string name="game_delete_list_only">Apenas a entrada da lista será removida. O app não tem pacote nem arquivos de trabalho para este jogo.</string>
-    <string name="game_delete_what">Removido da lista e excluído do armazenamento do app:</string>
+    <string name="game_delete_what">Será removido da lista e excluído do armazenamento do app:</string>
     <string name="game_delete_copy_line">A cópia do jogo no app (%1$s)</string>
     <string name="game_delete_copy_kept">A cópia do jogo será mantida porque contém uma pasta de dados salvos.</string>
     <string name="game_delete_not_touched">Sua pasta de dump e seus dados salvos permanecem intactos. Use Adicionar jogo para trazer o jogo de volta.</string>

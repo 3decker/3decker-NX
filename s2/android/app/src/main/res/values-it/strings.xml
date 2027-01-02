@@ -598,7 +598,7 @@
     <string name="home_remove_name">Rimuovere %1$s?</string>
     <string name="home_remove_copy_message">Questo gioco è una copia nell\'archiviazione dell\'app (%1$s). Rimuovi solo la voce dell\'elenco, oppure elimina anche la copia (non si può annullare; il tuo dump originale, il pacchetto e i tuoi salvataggi restano).</string>
     <string name="home_remove_copy_message_save">Questo gioco è una copia nell\'archiviazione dell\'app (%1$s). Rimuovi solo la voce dell\'elenco, oppure elimina anche la copia (non si può annullare; il tuo dump originale, il pacchetto e i tuoi salvataggi (%2$s) restano).</string>
-    <string name="home_delete_copy_confirm">Eliminato: %1$s. Non si può annullare.</string>
+    <string name="home_delete_copy_confirm">Verrà eliminato: %1$s. Non si può annullare.</string>
     <string name="err_not_all_deleted">Non è stato possibile eliminare tutto di %1$s.</string>
     <string name="err_no_pack_found_next_to">Nessun pacchetto trovato per %1$s accanto a %2$s.</string>
     <string name="err_folder_not_on_storage">Questa cartella non si trova nell\'archiviazione di questo telefono (%1$s).</string>
@@ -646,7 +646,7 @@
     <string name="prepare_unsupported_version_of">Versione non supportata di %1$s</string>
     <string name="prepare_unsupported_version">Versione non supportata</string>
     <string name="prepare_preparing_name">Preparazione di %1$s</string>
-    <string name="prepare_forget_message">Eliminato: niente. La schermata smette di mostrare il lavoro.\n\nMantenuti: i suoi file in %1$s, il pacchetto, il tuo dump e i tuoi salvataggi. Scegliendo di nuovo lo stesso dump il lavoro viene ritrovato.\n\nI progressi conservati dello split (una copia nell\'archiviazione propria dell\'app) vengono eliminati quando parte un lavoro di un altro gioco; fino ad allora uno split non terminato riprende da lì.</string>
+    <string name="prepare_forget_message">Non verrà eliminato nulla. La schermata smette di mostrare il lavoro.\n\nMantenuti: i suoi file in %1$s, il pacchetto, il tuo dump e i tuoi salvataggi. Scegliendo di nuovo lo stesso dump il lavoro viene ritrovato.\n\nI progressi conservati dello split (una copia nell\'archiviazione propria dell\'app) vengono eliminati quando parte un lavoro di un altro gioco; fino ad allora uno split non terminato riprende da lì.</string>
     <string name="err_not_deleted_holds">Non eliminato: %1$s contiene %2$s o si trova al suo interno.</string>
     <string name="game_save_copied_to_app">Il tuo salvataggio è stato copiato nell\'archiviazione dell\'app (%1$s). La vecchia cartella %2$s resta com\'era.</string>
     <string name="game_save_copy_failed">Impossibile copiare il tuo salvataggio nell\'archiviazione dell\'app (%1$s). Questo avvio lo usa dove si trova, %2$s.</string>
@@ -1461,7 +1461,7 @@
     <string name="settings_home_layout">Disposizione di Home</string>
     <string name="game_delete_prepare_running">%1$s è in preparazione: fermala o completala prima.</string>
     <string name="game_delete_list_only">Sparisce solo la voce dell\'elenco: l\'app non conserva pacchetti o file di lavoro per questo gioco.</string>
-    <string name="game_delete_what">Rimosso dall\'elenco ed eliminato dall\'archiviazione dell\'app:</string>
+    <string name="game_delete_what">Verrà rimosso dall\'elenco ed eliminato dall\'archiviazione dell\'app:</string>
     <string name="game_delete_copy_line">La copia del gioco nell\'app (%1$s)</string>
     <string name="game_delete_copy_kept">La copia del gioco viene mantenuta: al suo interno c\'è una cartella di salvataggio.</string>
     <string name="game_delete_not_touched">La tua cartella di dump e i tuoi salvataggi non vengono toccati. «Aggiungi gioco» riporta il gioco.</string>

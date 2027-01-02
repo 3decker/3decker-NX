@@ -594,7 +594,7 @@
     <string name="home_remove_name">移除 %1$s？</string>
     <string name="home_remove_copy_message">此遊戲是應用程式儲存中的副本（%1$s）。可以只移除列表條目，也可以同時刪除副本（無法撤銷；你的原始傾印、遊戲包和存檔會保留）。</string>
     <string name="home_remove_copy_message_save">此遊戲是應用程式儲存中的副本（%1$s）。可以只移除列表條目，也可以同時刪除副本（無法撤銷；你的原始傾印、遊戲包和存檔（%2$s）會保留）。</string>
-    <string name="home_delete_copy_confirm">已刪除：%1$s。此操作無法撤銷。</string>
+    <string name="home_delete_copy_confirm">將刪除：%1$s。此操作無法撤銷。</string>
     <string name="err_not_all_deleted">無法刪除 %1$s 的全部內容。</string>
     <string name="err_no_pack_found_next_to">在 %2$s 旁未找到 %1$s 的遊戲包。</string>
     <string name="err_folder_not_on_storage">該資料夾不在這部手機的儲存中（%1$s）。</string>
@@ -640,7 +640,7 @@
     <string name="prepare_unsupported_version_of">不支援的 %1$s 版本</string>
     <string name="prepare_unsupported_version">不支援的版本</string>
     <string name="prepare_preparing_name">正在準備 %1$s</string>
-    <string name="prepare_forget_message">刪除的內容：無。螢幕將不再顯示此任務。\n\n保留的內容：其在 %1$s 中的檔案、遊戲包、你的傾印和存檔。再次選擇同一個傾印會找回此任務。\n\n拆分已保留的進度（應用程式自身儲存中的副本）會在另一個遊戲的任務開始時刪除；在此之前，未完成的拆分可從中繼續。</string>
+    <string name="prepare_forget_message">不會刪除任何內容。螢幕將不再顯示此任務。\n\n保留的內容：其在 %1$s 中的檔案、遊戲包、你的傾印和存檔。再次選擇同一個傾印會找回此任務。\n\n拆分已保留的進度（應用程式自身儲存中的副本）會在另一個遊戲的任務開始時刪除；在此之前，未完成的拆分可從中繼續。</string>
     <string name="err_not_deleted_holds">未刪除：%1$s 包含或位於 %2$s 內。</string>
     <string name="game_save_copied_to_app">你的存檔已複製到應用程式儲存（%1$s）。舊資料夾 %2$s 保持原樣。</string>
     <string name="game_save_copy_failed">無法將你的存檔複製到應用程式儲存（%1$s）。本次啟動將在原位置 %2$s 使用它。</string>
@@ -1445,7 +1445,7 @@
     <string name="game_delete_list_only">只移除列表條目：應用程式中沒有此遊戲的包或工作檔案。</string>
     <string name="game_delete_what">從列表中移除，並從應用程式儲存中刪除：</string>
     <string name="game_delete_copy_line">應用程式內的遊戲副本（%1$s）</string>
-    <string name="game_delete_copy_kept">遊戲副本已保留：其中有存檔資料夾。</string>
+    <string name="game_delete_copy_kept">遊戲副本將保留：其中有存檔資料夾。</string>
     <string name="game_delete_not_touched">你自己的傾印資料夾和存檔不會被改動。“新增遊戲”可以把遊戲找回來。</string>
     <string name="game_delete_title">移除 %1$s？</string>
     <string name="game_delete_done">已移除 %1$s。</string>
