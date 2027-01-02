@@ -32,7 +32,7 @@ class ComputeLayout(unittest.TestCase):
 #include "vka_psogate.h"
 #include "../nvn/dmsh_abi_vk.h"
 #define VLOGQ(...)
-static int alive_lines;
+static _Atomic int alive_lines;   // (two workers may say it at once)
 #define VLOG(...) (alive_lines += strstr(#__VA_ARGS__, "at work") != NULL)
 static uint64_t now_ns(void) { static _Atomic uint64_t t = 1ull << 40; return atomic_fetch_add(&t, 1000000000) + 1000000000; }   // (a second a look)
 #define VKA_NSTAGE 6
