@@ -73,14 +73,18 @@ class Core:
 class SwanStation(Core, unittest.TestCase):
     lib, script, patch, src = 'ps1lib', 'build_ps1.ps1', 'ps1lib/patches/swanstation-fixes.patch', 'swanstation'
 
-    def test_only_the_bounds_check(self):
+    def test_only_the_bounds_check_and_the_pages(self):
         f = files(self.patch)
-        self.assertEqual(list(f), ['src/core/bus.cpp'])
+        self.assertEqual(sorted(f), ['src/core/bus.cpp', 'src/core/cpu_code_cache.cpp', 'src/core/cpu_recompiler_types.h'])
         part = f['src/core/bus.cpp']
         self.assertEqual(lines(part, '-'), [])
         self.assertEqual(lines(part, '+'), ['// The registers end before the range does.', 'if (offset >= sizeof(m_MEMCTRL.regs))',
                                             'return DoInvalidAccess(type, size, MEMCTRL_BASE | offset, value);'])
         self.assertIn('DoMemoryControlAccess(uint32_t offset, uint32_t& value)\n {\n+', part)
+        for name, what in (('cpu_code_cache.cpp', 'static constexpr uint32_t RECOMPILER_GUARD_SIZE = '), ('cpu_recompiler_types.h', 'constexpr uint32_t CODE_STORAGE_ALIGNMENT = ')):   # ours: steps of 16 KB
+            self.assertEqual(lines(f['src/core/' + name], '-'), [what + '4096;'])
+            new = lines(f['src/core/' + name], '+')
+            self.assertEqual((len(new), new[0].startswith(what + '16384;')), (1, True))
 
     def test_what_follows_the_registers_is_safe(self):
         """Each offset of the range read and written in the function itself, with a guard after the nine registers"""

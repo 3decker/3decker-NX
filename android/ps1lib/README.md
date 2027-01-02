@@ -39,7 +39,7 @@ that cannot be read is an error in place of the BIOS's own screen; the library's
 - Ours: the recompiler's code buffer and its guards are in steps of 16 KB. In steps of 4 KB, a phone with 16 KB memory pages refused them, and after a change of settings the core went on
   without a buffer. Found by reading the code; not tried on such a phone.
 
-The AAR has it only once it is built again.
+The AAR has them only once it is built again.
 
 ## What to know
 
