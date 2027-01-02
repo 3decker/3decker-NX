@@ -24,7 +24,8 @@ opens Azahar's own game list (`N3ds.java`). Azahar asks for its user folder the 
 1. Azahar at tag `2127.1.1` with its submodules, and `azahar-2127.1.1-3decker.patch` (this folder) applied, the part under
    `externals/libadrenotools` inside that submodule (`git apply` from the top of the checkout does both: the patch names those paths).
    Then `azahar-2127.1.1-wake.patch` (this folder) on top of it: see [After the handheld sleeps](#after-the-handheld-sleeps).
-   Then `azahar-2127.1.1-fixes.patch` (this folder), last: see [Later fixes from Azahar](#later-fixes-from-azahar).
+   Then `azahar-2127.1.1-fixes.patch` (this folder): see [Later fixes from Azahar](#later-fixes-from-azahar).
+   Then `azahar-2127.1.1-buttons.patch` (this folder), last: see [The touch buttons on any screen](#the-touch-buttons-on-any-screen).
 2. Its build needs JDK 17, Android SDK 37, NDK 27.3.13750724 and CMake 3.25 or newer. From `src/android`:
    `gradlew :app:assembleRelease -x verifyReleaseResources` (the resource check of a library build does not see its navigation graphs, which the
    AAR does carry).
@@ -73,6 +74,16 @@ windows were drawn to after Android took them away, and a second window was made
   Android app has no frame advance.
 
 The AAR has these fixes only once it is built again.
+
+## The touch buttons on any screen
+
+Azahar writes the touch buttons' places once, in pixels, for the screen of its first start (`OverlayInit`), and uses them on every other. On a fold first opened on the outer
+screen, R and A are past the right edge of the inner one; and the default places do not fit a nearly square screen at all. `azahar-2127.1.1-buttons.patch` (ours, GPL-3.0) works
+them out for the view's size each time it changes (`OverlayPlaces`): a button nobody moved gets its default place there, with left and right measured from their own edge on a
+screen narrower than 16:9; one the player moved stays, and is brought inside only when part of it is outside. Places moved from then on are kept per shape of screen, under
+new keys (`700@2160x1856-X`); the old ones are not changed. Screens of 16:9 and wider keep the places they had.
+`dm/tools/tests/test_android_n3ds_buttons.py` tries it on 24 screens, both ways up. After a new Azahar version, compare `res/values/integers.xml` with the test's table.
+The AAR has this only once it is built again.
 
 ## Speed
 
