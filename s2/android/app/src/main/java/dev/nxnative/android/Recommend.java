@@ -273,6 +273,16 @@ final class Recommend {
         return new State(RAM_SAVER, "RAM saver", RAM_LEVELS[level], own, RAM_LEVELS[recommended]);
     }
 
+    /**
+     * 3DECKER-NX: the phone's memory as it is sold (GB; Android reports a little less) when the player turned RAM saver off where the game's profile turns it on for that
+     * memory (Prefs.ramSaverDefault), else 0: the row then says what can happen (report #8148). The choice stays as it is
+     */
+    static int ramSaverNeeded(State st, long totalMem) {
+        if (!st.setting.equals(RAM_SAVER) || !st.own || !st.value.equals(RAM_LEVELS[0]) || RAM_LEVELS[0].equals(st.recommended)) return 0;
+        for (int gb : new int[] {4, 6, 8}) if (totalMem <= ((long) gb << 30)) return gb;
+        return 12;
+    }
+
     /** The log's line at a start: every recommended setting the game offers, with its value and where it comes from */
     static String logLine(List<State> states) {
         StringBuilder s = new StringBuilder("[nxlaunch] settings:");

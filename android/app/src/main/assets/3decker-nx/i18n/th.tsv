@@ -4211,6 +4211,8 @@ Swap	สลับ
 App default: {}	ค่าเริ่มต้นของแอป: {}
 This app version does not include this game.	แอปเวอร์ชันนี้ไม่มีเกมนี้
 This app supports version {} of the game. Add that version and prepare the game again. The pack is for {} ({}), a version this app has not been tested with.	แอปนี้รองรับเกมเวอร์ชัน {} เพิ่มเวอร์ชันนั้นแล้วเตรียมเกมใหม่ แพ็กสำหรับ {} ({}) ซึ่งเป็นเวอร์ชันที่แอปนี้ยังไม่ได้ทดสอบ
+This app supports this version of the game: {}. Add that version and prepare the game again. The pack is for {} ({}), a version this app has not been tested with.	แอปนี้รองรับเกมเวอร์ชันนี้: {} เพิ่มเวอร์ชันนั้นแล้วเตรียมเกมใหม่ แพ็กสำหรับ {} ({}) ซึ่งเป็นเวอร์ชันที่แอปนี้ยังไม่ได้ทดสอบ
+This app supports one version of the base game, without an update. Add that version and prepare the game again. The pack is for {} ({}), a version this app has not been tested with.	แอปนี้รองรับตัวเกมหลักเพียงเวอร์ชันเดียว แบบไม่มีอัปเดต เพิ่มเวอร์ชันนั้นแล้วเตรียมเกมใหม่ แพ็กสำหรับ {} ({}) ซึ่งเป็นเวอร์ชันที่แอปนี้ยังไม่ได้ทดสอบ
 The pack is for {} {}, but the game .nup has no {}. Pick the dump that has that update, or Prepare again from this one.	แพ็กสำหรับ {} {} แต่ .nup ของเกมไม่มี {} เลือกดัมพ์ที่มีอัปเดตนั้น หรือ เตรียมใหม่ จากอันนี้
 The pack is for {} {}, but the game folder has no {}. Pick the dump that has that update, or Prepare again from this one.	แพ็กสำหรับ {} {} แต่โฟลเดอร์เกมไม่มี {} เลือกดัมพ์ที่มีอัปเดตนั้น หรือ เตรียมใหม่ จากอันนี้
 The pack was made from another build of {} ({} {}…) than the one in the game .nup ({}…, {}). Its code would crash with this game: Prepare again rewrites the game's code from this dump (a few minutes; shaders are kept).\n\nBuild IDs that differ: {}	แพ็กสร้างจากการเตรียมอื่นของ {} ({} {}…) ไม่ใช่อันใน .nup ของเกม ({}…, {}) โค้ดของมันจะแครชกับเกมนี้: เตรียมใหม่ จะเขียนโค้ดเกมใหม่จากดัมพ์นี้ (ไม่กี่นาที เชเดอร์ยังเก็บไว้)\n\nBuild ID ที่ต่าง: {}
@@ -5589,9 +5591,11 @@ Battery: {} W on average ({} Wh every 10 minutes), up to {} °C.	แบตเต
 Fewer memory maps	การแมปหน่วยความจำน้อยลง
 Keeps the game's memory in one piece so that long sessions do not run into the system's limit of memory maps. Untested. Restart the game to apply.	เก็บหน่วยความจำของเกมเป็นก้อนเดียว เซสชันยาวจึงไม่ชนขีดจำกัดการแมปหน่วยความจำของระบบ ยังไม่ได้ทดสอบ รีสตาร์ตเกมเพื่อให้มีผล
 This app supports version {} of the game. Add that version. To try this one anyway, open the game page and tap Build anyway.	แอปนี้รองรับเกมเวอร์ชัน {} เพิ่มเวอร์ชันนั้น ถ้าจะลองอันนี้ต่อ เปิดหน้าเกมแล้วแตะ บิลด์ต่อไป
+This app supports this version of the game: {}. Add that version. To try this one anyway, open the game page and tap Build anyway.	แอปนี้รองรับเกมเวอร์ชันนี้: {} เพิ่มเวอร์ชันนั้น ถ้าจะลองอันนี้ต่อ เปิดหน้าเกมแล้วแตะ บิลด์ต่อไป
+This app supports one version of the base game, without an update. Your files hold another version. To try this one anyway, open the game page and tap Build anyway.	แอปนี้รองรับตัวเกมหลักเพียงเวอร์ชันเดียว แบบไม่มีอัปเดต ไฟล์ของคุณเป็นเวอร์ชันอื่น ถ้าจะลองอันนี้ต่อ เปิดหน้าเกมแล้วแตะ บิลด์ต่อไป
 The pack runs version {} and the profile's builds are {}: the player went on past the untested version warnings.	แพ็กรันเวอร์ชัน {} และการเตรียมของโปรไฟล์คือ {}: ผู้เล่นกดผ่านคำเตือนเวอร์ชันที่ยังไม่ได้ทดสอบ
 The game was started in a version this app was not made for.	เกมเริ่มในเวอร์ชันที่แอปนี้ไม่ได้ทำมาให้
-This app supports version {} of the game. Add that version, then go to the game's page › Build › Prepare again.	แอปนี้รองรับเกมเวอร์ชัน {} เพิ่มเวอร์ชันนั้น แล้วไปที่หน้าเกม › บิลด์ › เตรียมใหม่
+This app supports this version of the game: {}. Add that version, then go to the game's page › Build › Prepare again.	แอปนี้รองรับเกมเวอร์ชันนี้: {} เพิ่มเวอร์ชันนั้น แล้วไปที่หน้าเกม › บิลด์ › เตรียมใหม่
 Build known shaders first	สร้างเชเดอร์ที่รู้จักก่อน
 Before the first start, builds the shaders another phone already needed in this game, so new places stutter less. That start takes several minutes longer, once, and you can skip it. Best with 12 GB of memory or more. Untested	ก่อนเริ่มครั้งแรก สร้างเชเดอร์ที่โทรศัพท์อื่นต้องใช้ในเกมนี้แล้ว พื้นที่ใหม่จึงกระตุกน้อยลง การเริ่มครั้งนั้นนานขึ้นหลายนาที ครั้งเดียว และข้ามได้ ดีที่สุดเมื่อมีหน่วยความจำ 12 GB ขึ้นไป ยังไม่ได้ทดสอบ
 Free memory when Android warns	คืนหน่วยความจำเมื่อ Android เตือน
@@ -8422,3 +8426,44 @@ Sound fix	แก้เสียง
 For a game with no sound at all. Without echo. Untested. Restart the game to apply.	สำหรับเกมที่ไม่มีเสียงเลย ไม่มีเสียงสะท้อน ยังไม่ได้ทดสอบ รีสตาร์ตเกมเพื่อให้มีผล
 Stage loading fix	แก้ไขการโหลดฉาก
 For version 1.29.0, when the game closes while a stage or a scene loads. Untested. It changes nothing in other versions. Turn it off if the game does not start. Restart the game to apply.	สำหรับเวอร์ชัน 1.29.0 เมื่อเกมปิดตัวขณะโหลดฉาก ยังไม่ได้ทดสอบ ไม่เปลี่ยนแปลงอะไรในเวอร์ชันอื่น ปิดตัวเลือกนี้หากเกมไม่เริ่ม เริ่มเกมใหม่เพื่อให้มีผล
+# Switch 2 games' own options (s2/dm/games/*/game.tsv)
+Defer texture edge checks	ตรวจขอบเท็กซ์เจอร์ทีหลัง
+Checks the edges of newly uploaded compressed textures after their first copy.	ตรวจขอบของเท็กซ์เจอร์บีบอัดที่เพิ่งโหลดหลังการคัดลอกครั้งแรก
+Direct mesh payload reads	อ่านข้อมูลเมชโดยตรง
+Mesh shader reads the translator can resolve go straight to the payload	เมชเชเดอร์อ่านข้อมูลโดยตรงเมื่อตัวแปลระบุตำแหน่งได้
+Faster shader memory reads	เชเดอร์อ่านหน่วยความจำเร็วขึ้น
+Reuses the shader's last memory range lookup. The first launch builds updated pipelines.	ใช้ช่วงหน่วยความจำที่เชเดอร์ค้นล่าสุดซ้ำ การเปิดครั้งแรกจะสร้างไปป์ไลน์ใหม่
+GPU occlusion culling	GPU ข้ามวัตถุที่ถูกบัง
+Lets the GPU skip drawing hidden objects.	ให้ GPU ไม่ต้องวาดวัตถุที่ถูกบัง
+Keep cave walls (Qualcomm)	คงผนังถ้ำไว้ (Qualcomm)
+Restores missing cave walls on Qualcomm drivers. Can slow down other areas. No effect on Turnip.	ทำให้ผนังถ้ำที่หายไปกลับมาบนไดรเวอร์ Qualcomm พื้นที่อื่นอาจช้าลง ไม่มีผลกับ Turnip
+Limit background read-ahead	จำกัดการอ่านล่วงหน้าเบื้องหลัง
+Limits file-backed pool read-ahead to 8 MiB/s for steadier frame timing (Turnip)	จำกัดการอ่านล่วงหน้าของหน่วยความจำที่เก็บในไฟล์ไว้ที่ 8 MiB/s เพื่อให้จังหวะเฟรมนิ่งขึ้น (Turnip)
+Max resolution	ความละเอียดสูงสุด
+Keeps the 3D scene at full size: sharper, more GPU work. Best with Resolution › Quality	คงฉาก 3D ไว้เต็มขนาด คมขึ้นแต่ GPU ทำงานหนักขึ้น เหมาะกับ ความละเอียด › คุณภาพ
+One background compile at a time	คอมไพล์เบื้องหลังทีละหนึ่ง
+Pipelines compile one at a time while the game runs (Turnip lost the device with more)	คอมไพล์ไปป์ไลน์ทีละหนึ่งขณะเกมทำงาน (ถ้ามากกว่านี้ Turnip เคยเสียการเชื่อมต่อกับ GPU)
+One prewarm thread after the hold	ใช้เธรดเดียวเตรียมกราฟิกหลังเกมเริ่ม
+One background thread makes the remaining recorded pipelines once the game runs (Turnip)	เธรดเบื้องหลังหนึ่งตัวสร้างไปป์ไลน์ที่บันทึกไว้ที่เหลือเมื่อเกมทำงานแล้ว (Turnip)
+Online events	อีเวนต์ออนไลน์
+Tells the game it is online so events that need a connection, such as Apples to Applin, can start. Nothing is sent. Experimental	บอกเกมว่าออนไลน์อยู่ เพื่อให้อีเวนต์ที่ต้องใช้การเชื่อมต่อ เช่น Apples to Applin เริ่มได้ ไม่มีการส่งข้อมูลใด ๆ ยังทดลองอยู่
+Pipeline libraries off	ปิดไลบรารีไปป์ไลน์
+A missing pipeline is built whole and optimized instead of linked quickly from parts (slower to build, faster to draw)	ไปป์ไลน์ที่ขาดจะถูกสร้างทั้งชิ้นและปรับแต่งแทนการต่อจากชิ้นส่วนอย่างเร็ว (สร้างช้ากว่า วาดเร็วกว่า)
+Rain and smoke textures	เท็กซ์เจอร์ฝนและควัน
+Loads effect textures the game fills late, if rain or smoke is missing. Untested. Restart the game after changing it.	โหลดเท็กซ์เจอร์เอฟเฟกต์ที่เกมเติมทีหลัง หากฝนหรือควันหายไป ยังไม่ได้ทดสอบ เริ่มเกมใหม่หลังเปลี่ยน
+Reuse freed textures	ใช้เท็กซ์เจอร์ที่ปล่อยแล้วซ้ำ
+Holds freed textures briefly so the game can reuse them.	เก็บเท็กซ์เจอร์ที่ปล่อยแล้วไว้ชั่วครู่ให้เกมใช้ซ้ำได้
+Shader edits	การแก้ไขเชเดอร์
+Applies shader optimizations for this game.	ใช้การปรับแต่งเชเดอร์สำหรับเกมนี้
+Skip occlusion counts	ข้ามการนับวัตถุที่ถูกบัง
+Treats all objects as visible. May draw hidden objects.	ถือว่าวัตถุทุกชิ้นมองเห็นได้ อาจวาดวัตถุที่ถูกบังด้วย
+Submission parts of 96 draws	ส่งเป็นส่วนละ 96 การวาด
+A long frame goes to the GPU in parts of 96 draws instead of 600, so the GPU starts sooner	เฟรมที่ยาวจะส่งไป GPU เป็นส่วนละ 96 การวาดแทน 600 เพื่อให้ GPU เริ่มเร็วขึ้น
+Texture pool ×2	หน่วยความจำเท็กซ์เจอร์ ×2
+Twice the game's starting graphics memory. Max resolution needs it	เพิ่มหน่วยความจำกราฟิกเริ่มต้นของเกมเป็นสองเท่า จำเป็นสำหรับความละเอียดสูงสุด
+Unlocked frame rate	ปลดล็อกเฟรมเรต
+Game logic follows real time, so speed holds when fps changes. Does not raise fps	เกมเดินตามเวลาจริง ความเร็วจึงคงที่เมื่อ FPS เปลี่ยน ไม่ได้เพิ่ม FPS
+Makes at most two graphics programs at once at the start, so the game does not run out of Android's memory maps and close. For Turnip drivers. The first start takes several minutes longer. Untested. Restart the game to apply	ตอนเริ่มจะสร้างโปรแกรมกราฟิกพร้อมกันไม่เกินสองตัว เพื่อไม่ให้แมปหน่วยความจำของ Android หมดแล้วเกมปิด สำหรับไดรเวอร์ Turnip การเริ่มครั้งแรกนานขึ้นหลายนาที ยังไม่ได้ทดสอบ เริ่มเกมใหม่เพื่อใช้
+# Football Manager 26 Touch
+Unreadable text fix	แก้ตัวหนังสือที่อ่านไม่ออก
+For letters that cannot be read and white grass: also uses what the game writes into a texture that shares its memory with an older picture. Untested. Turn it off if the picture looks worse. Restart the game to apply.	สำหรับตัวหนังสือที่อ่านไม่ออกและสนามหญ้าสีขาว: ใช้ข้อมูลที่เกมเขียนลงในเท็กซ์เจอร์ที่ใช้หน่วยความจำร่วมกับภาพเก่าด้วย ยังไม่ได้ทดสอบ ปิดหากภาพแย่ลง เริ่มเกมใหม่เพื่อให้มีผล

@@ -780,6 +780,16 @@ public final class Profile {
     /** 3DECKER-NX: supportedShort with " / " between the builds ("1.0.0 / 1.2.1"): the same words in every language, for a sentence the tables translate */
     public String supportedList() { return supportedShort().replace(" or ", " / "); }
 
+    /**
+     * 3DECKER-NX: supportedList's text in a sentence. "version {} of the game" is for numbers only: "version the base game of the game" is what a player with another copy
+     * of Haven's base game read (report #8128). A profile of the base game alone refuses such a copy too, so its sentence says "one version of"
+     */
+    public static String supportsSentence(String supported) {
+        if (supported.equals("the base game")) return "This app supports one version of the base game, without an update.";
+        if (supported.contains("the base game") || supported.contains("update ")) return "This app supports this version of the game: " + supported + ".";
+        return "This app supports version " + supported + " of the game.";
+    }
+
     /** One of the profile's builds in words: "1.8.0 (the base game, version 0, main d00e4f399e411d06…)", "update 458752 (main e25c90c1c1366388…)" */
     String buildName(long v) {
         String d = display(v), main = buildMap().getOrDefault(v, Map.of()).get("main");

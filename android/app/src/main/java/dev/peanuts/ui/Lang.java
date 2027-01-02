@@ -619,10 +619,10 @@ public final class Lang {
         return r;
     }
 
-    /** A reason inside a sentence, by its own row: one, or several with "; " or ", " between them that are all known. Only what starts in lower case or with a count, so a name stays as it is; null otherwise */
+    /** A reason inside a sentence, by its own row: one, or several with "; ", ", " or " / " between them that are all known. Only what starts in lower case or with a count, so a name stays as it is; null otherwise */
     private static String reason(String g, Map<String, String> m) {
         if (g.isEmpty() || !Character.isLowerCase(g.charAt(0)) && !Character.isDigit(g.charAt(0)) || g.indexOf(' ') < 0) return null;
-        for (String sep : new String[] {"; ", ", "}) {
+        for (String sep : new String[] {"; ", ", ", " / "}) {   // " / ": Profile.supportedList
             List<String> parts = outside(g, sep);
             if (parts.size() < 2) continue;
             List<String> said = new ArrayList<>();

@@ -719,11 +719,16 @@ final class Prefs {
     static int ramSaverDefault(Context c, String titleId) {
         Profile pr = Profile.of(titleId);
         if (pr == null || !pr.ramSaver) return 0;
+        long total = totalMem(c);
+        return total <= 0 ? 0 : total <= (9L << 30) ? 2 : total <= (12L << 30) ? 1 : 0;
+    }
+    /** 3DECKER-NX: the phone's memory in bytes, 0 when unknown */
+    static long totalMem(Context c) {
         android.app.ActivityManager am = (android.app.ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
         if (am == null) return 0;
         android.app.ActivityManager.MemoryInfo m = new android.app.ActivityManager.MemoryInfo();
         am.getMemoryInfo(m);
-        return m.totalMem <= (9L << 30) ? 2 : m.totalMem <= (12L << 30) ? 1 : 0;
+        return m.totalMem;
     }
     static String[] ramSaverNames() { return new String[] {Tx.s(R.string.game_ram_saver_off), Tx.s(R.string.game_ram_saver_on), Tx.s(R.string.game_ram_saver_strong)}; }
     /** Until 2026-12-09 RAM saver had two switches. "ram_saver" is not carried over (soft textures, the part that helped, are everyone's default now); Strong

@@ -4210,6 +4210,8 @@ Swap	Intercambiar
 App default: {}	Predeterminado de la app: {}
 This app version does not include this game.	Esta versión de la app no incluye este juego.
 This app supports version {} of the game. Add that version and prepare the game again. The pack is for {} ({}), a version this app has not been tested with.	Esta app admite la versión {} del juego. Agrega esa versión y prepara el juego de nuevo. El paquete es para {} ({}), una versión con la que esta app no se ha probado.
+This app supports this version of the game: {}. Add that version and prepare the game again. The pack is for {} ({}), a version this app has not been tested with.	Esta app admite esta versión del juego: {}. Agrega esa versión y prepara el juego de nuevo. El paquete es para {} ({}), una versión con la que esta app no se ha probado.
+This app supports one version of the base game, without an update. Add that version and prepare the game again. The pack is for {} ({}), a version this app has not been tested with.	Esta app admite una versión concreta del juego base, sin actualización. Agrega esa versión y prepara el juego de nuevo. El paquete es para {} ({}), una versión con la que esta app no se ha probado.
 The pack is for {} {}, but the game .nup has no {}. Pick the dump that has that update, or Prepare again from this one.	El paquete es para {} {}, pero el .nup del juego no tiene {}. Elige el volcado que tenga esa actualización, o usa Preparar de nuevo desde este.
 The pack is for {} {}, but the game folder has no {}. Pick the dump that has that update, or Prepare again from this one.	El paquete es para {} {}, pero la carpeta del juego no tiene {}. Elige el volcado que tenga esa actualización, o usa Preparar de nuevo desde este.
 The pack was made from another build of {} ({} {}…) than the one in the game .nup ({}…, {}). Its code would crash with this game: Prepare again rewrites the game's code from this dump (a few minutes; shaders are kept).\n\nBuild IDs that differ: {}	El paquete se hizo con otra versión de {} ({} {}…) distinta de la del .nup del juego ({}…, {}). Su código fallaría con este juego: Preparar de nuevo reescribe el código del juego desde este volcado (unos minutos; los shaders se conservan).\n\nBuild IDs distintos: {}
@@ -5589,9 +5591,11 @@ Battery: {} W on average ({} Wh every 10 minutes), up to {} °C.	Batería: {} W 
 Fewer memory maps	Menos mapas de memoria
 Keeps the game's memory in one piece so that long sessions do not run into the system's limit of memory maps. Untested. Restart the game to apply.	Mantiene la memoria del juego de una pieza para que las partidas largas no choquen con el límite de mapas de memoria del sistema. Sin probar. Reinicia el juego para aplicarlo.
 This app supports version {} of the game. Add that version. To try this one anyway, open the game page and tap Build anyway.	Esta app admite la versión {} del juego. Agrega esa versión. Para probar esta de todos modos, abre la página del juego y toca Preparar de todos modos.
+This app supports this version of the game: {}. Add that version. To try this one anyway, open the game page and tap Build anyway.	Esta app admite esta versión del juego: {}. Agrega esa versión. Para probar esta de todos modos, abre la página del juego y toca Preparar de todos modos.
+This app supports one version of the base game, without an update. Your files hold another version. To try this one anyway, open the game page and tap Build anyway.	Esta app admite una versión concreta del juego base, sin actualización. Tus archivos son de otra versión. Para probar esta de todos modos, abre la página del juego y toca Preparar de todos modos.
 The pack runs version {} and the profile's builds are {}: the player went on past the untested version warnings.	El paquete usa la versión {} y el perfil del juego es para {}: se siguió adelante a pesar de los avisos de versión sin probar.
 The game was started in a version this app was not made for.	El juego se inició en una versión para la que esta app no está hecha.
-This app supports version {} of the game. Add that version, then go to the game's page › Build › Prepare again.	Esta app admite la versión {} del juego. Agrega esa versión y luego ve a la página del juego › Preparar › Preparar de nuevo.
+This app supports this version of the game: {}. Add that version, then go to the game's page › Build › Prepare again.	Esta app admite esta versión del juego: {}. Agrega esa versión y luego ve a la página del juego › Preparar › Preparar de nuevo.
 Build known shaders first	Preparar antes los sombreadores conocidos
 Before the first start, builds the shaders another phone already needed in this game, so new places stutter less. That start takes several minutes longer, once, and you can skip it. Best with 12 GB of memory or more. Untested	Antes del primer inicio, prepara los sombreadores que otro teléfono ya necesitó en este juego, para que haya menos tirones en lugares nuevos. Ese inicio tarda varios minutos más, una sola vez, y puedes saltarlo. Mejor con 12 GB de memoria o más. Sin probar
 Free memory when Android warns	Liberar memoria cuando Android avise
@@ -8180,3 +8184,44 @@ Sound fix	Arreglo de sonido
 For a game with no sound at all. Without echo. Untested. Restart the game to apply.	Para un juego que no suena nada. Sin eco. Sin probar. Reinicia el juego para aplicarlo.
 Stage loading fix	Arreglo de carga de escenarios
 For version 1.29.0, when the game closes while a stage or a scene loads. Untested. It changes nothing in other versions. Turn it off if the game does not start. Restart the game to apply.	Para la versión 1.29.0, cuando el juego se cierra al cargar un escenario o una escena. Sin probar. No cambia nada en otras versiones. Apágalo si el juego no arranca. Reinicia el juego para aplicarlo.
+# Switch 2 games' own options (s2/dm/games/*/game.tsv)
+Defer texture edge checks	Revisar después los bordes de las texturas
+Checks the edges of newly uploaded compressed textures after their first copy.	Revisa los bordes de las texturas comprimidas nuevas después de su primera copia.
+Direct mesh payload reads	Lectura directa de los datos de malla
+Mesh shader reads the translator can resolve go straight to the payload	Los shaders de malla leen sus datos directamente cuando el traductor puede resolverlo
+Faster shader memory reads	Lectura de memoria más rápida en los shaders
+Reuses the shader's last memory range lookup. The first launch builds updated pipelines.	Reutiliza la última zona de memoria que buscó el shader. El primer inicio vuelve a crear los pipelines.
+GPU occlusion culling	Descarte de objetos ocultos en la GPU
+Lets the GPU skip drawing hidden objects.	Permite que la GPU no dibuje los objetos ocultos.
+Keep cave walls (Qualcomm)	Mantener las paredes de las cuevas (Qualcomm)
+Restores missing cave walls on Qualcomm drivers. Can slow down other areas. No effect on Turnip.	Recupera las paredes de las cuevas que faltan con los drivers de Qualcomm. Puede ir más lento en otras zonas. Con Turnip no cambia nada.
+Limit background read-ahead	Limitar la lectura adelantada en segundo plano
+Limits file-backed pool read-ahead to 8 MiB/s for steadier frame timing (Turnip)	Limita a 8 MiB/s la lectura adelantada de la memoria guardada en archivo, para un ritmo de cuadros más estable (Turnip)
+Max resolution	Resolución máxima
+Keeps the 3D scene at full size: sharper, more GPU work. Best with Resolution › Quality	Mantiene la escena 3D a tamaño completo: más nítida y con más trabajo para la GPU. Va mejor con Resolución › Calidad
+One background compile at a time	Una sola compilación en segundo plano a la vez
+Pipelines compile one at a time while the game runs (Turnip lost the device with more)	Los pipelines se compilan de uno en uno mientras corre el juego (con más, Turnip perdía la GPU)
+One prewarm thread after the hold	Un solo hilo para preparar gráficos al empezar a jugar
+One background thread makes the remaining recorded pipelines once the game runs (Turnip)	Un hilo en segundo plano crea los pipelines guardados que faltan cuando el juego ya corre (Turnip)
+Online events	Eventos en línea
+Tells the game it is online so events that need a connection, such as Apples to Applin, can start. Nothing is sent. Experimental	Le dice al juego que hay conexión, para que puedan empezar los eventos que la necesitan, como Apples to Applin. No se envía nada. Experimental
+Pipeline libraries off	Sin bibliotecas de pipelines
+A missing pipeline is built whole and optimized instead of linked quickly from parts (slower to build, faster to draw)	Un pipeline que falta se crea entero y optimizado en vez de unirse rápido por partes (tarda más en crearse, dibuja más rápido)
+Rain and smoke textures	Texturas de lluvia y humo
+Loads effect textures the game fills late, if rain or smoke is missing. Untested. Restart the game after changing it.	Carga las texturas de efectos que el juego rellena tarde, si faltan la lluvia o el humo. Sin probar. Reinicia el juego después de cambiarlo.
+Reuse freed textures	Reutilizar texturas liberadas
+Holds freed textures briefly so the game can reuse them.	Guarda un momento las texturas liberadas para que el juego pueda reutilizarlas.
+Shader edits	Cambios en los shaders
+Applies shader optimizations for this game.	Aplica mejoras de los shaders hechas para este juego.
+Skip occlusion counts	No contar los objetos ocultos
+Treats all objects as visible. May draw hidden objects.	Trata todos los objetos como visibles. Puede dibujar objetos ocultos.
+Submission parts of 96 draws	Envíos en partes de 96 dibujos
+A long frame goes to the GPU in parts of 96 draws instead of 600, so the GPU starts sooner	Un cuadro largo se envía a la GPU en partes de 96 dibujos en vez de 600, para que la GPU empiece antes
+Texture pool ×2	Memoria de texturas ×2
+Twice the game's starting graphics memory. Max resolution needs it	El doble de la memoria gráfica con la que empieza el juego. Resolución máxima la necesita
+Unlocked frame rate	FPS sin límite
+Game logic follows real time, so speed holds when fps changes. Does not raise fps	El juego sigue el tiempo real, así que mantiene su velocidad cuando cambian los FPS. No sube los FPS
+Makes at most two graphics programs at once at the start, so the game does not run out of Android's memory maps and close. For Turnip drivers. The first start takes several minutes longer. Untested. Restart the game to apply	Al iniciar crea como mucho dos programas gráficos a la vez, para que el juego no agote los mapas de memoria de Android y se cierre. Para drivers Turnip. El primer inicio tarda varios minutos más. Sin probar. Reinicia el juego para aplicarlo
+# Football Manager 26 Touch
+Unreadable text fix	Arreglo del texto ilegible
+For letters that cannot be read and white grass: also uses what the game writes into a texture that shares its memory with an older picture. Untested. Turn it off if the picture looks worse. Restart the game to apply.	Para letras que no se pueden leer y césped blanco: usa también lo que el juego escribe en una textura que comparte memoria con una imagen anterior. Sin probar. Apágalo si la imagen se ve peor. Reinicia el juego para aplicarlo.

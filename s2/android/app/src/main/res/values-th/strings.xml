@@ -395,6 +395,7 @@
     <string name="game_ram_saver_on">เปิด</string>
     <string name="game_ram_saver_strong">แรง</string>
     <string name="game_ram_saver_note">เปิด ตั้งเป้าที่ 70 % ของ RAM และอาจโหลดเท็กซ์เจอร์ซ้ำบ่อยขึ้น แรง สำหรับเครื่อง RAM 8 GB ใช้เท็กซ์เจอร์ที่นุ่มที่สุดและเตรียมไปป์ไลน์ล่วงหน้าน้อยลง แรง ยังใช้พื้นที่เก็บข้อมูลชั่วคราวได้ถึง 1,280 MiB (ทดลอง) ซึ่งอาจเพิ่มการเขียนและทำให้กระตุก</string>
+    <string name="game_ram_saver_needed">เกมนี้จำเป็นต้องใช้บนโทรศัพท์ที่มี %1$d GB หากปิดไว้ เกมอาจช้าลงและปิดตัวเอง</string>
     <string name="game_recommended_for_this_phone">แนะนำสำหรับโทรศัพท์นี้</string>
     <string name="game_remove_count">เอาออก (%1$d)</string>
     <string name="game_remove_ticked">ลบรายการที่เลือก</string>

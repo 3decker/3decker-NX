@@ -227,7 +227,7 @@ public final class BuildCheck {
                 StringBuilder s = new StringBuilder();
                 for (Long v : sup.keySet()) s.append(s.length() == 0 ? "" : ", ").append(v);
                 // a pack made with Try anyway (or elsewhere) for a build the profile does not list: Play anyway can start it, after a warning (MainActivity.launch)
-                return new Result(Kind.UNSUPPORTED, "This app supports version " + prof.supportedList() + " of the game. Add that version and prepare the game again. The pack is for "
+                return new Result(Kind.UNSUPPORTED, Profile.supportsSentence(prof.supportedList()) + " Add that version and prepare the game again. The pack is for "
                         + name + " (" + Profile.versionName(parse(p.version)) + "), a version this app has not been tested with.", (row == null ? "pack version " + p.version + ", app supports " + s : bad.toString()) + "\n" + prof.supported());
             }
         }

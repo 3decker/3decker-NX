@@ -1,6 +1,6 @@
 # Cricket 24 (`010026501B4C6000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010026501B4C6000) (b69bc8a6, by seedds; MIT). **Players' reports are mixed (19 that it works, 18 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: a match in Sydney, 60 fps.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010026501B4C6000) (b69bc8a6, by seedds; MIT). **Players' reports are mixed (19 that it works, 18 of problems); we have not run it on a phone of ours** ([What players report](#what-players-report-3decker-nx); [by driver, on Mali](#players-reports-in-3decker-nx)). **Its author never ran it on Android:** the runs below are its author's, on a Mac: a match in Sydney, 60 fps.
 >
 > - Only the update 1.2.0 (`v131072`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
@@ -31,6 +31,22 @@ On 2026-12-19 with Xcode 27.3 (`27C47`), Apple Metal `32023.928` (`metalfe-32023
 ## The second blend colour (3decker-NX)
 
 Some pixel shaders write two colours, and the second controls how the first is blended. [ibuhs/Cricket24iOS](https://github.com/ibuhs/Cricket24iOS) (MIT) saw the second read as zero in a match and lists all 2,889 shaders that write exactly two. This profile has no such list, and adding one would have everyone make the shaders again, so `DM_VK_DUAL_MAKE` (on by default, live) makes the module of each shader that blends so while the game runs. It takes shaders with two float colours and one target bound, and does nothing on Qualcomm's driver before 512.800. **Not run on a phone:** the log says `its second blend source made from the module it has` once for each shader.
+
+## Players' reports in 3decker-NX
+
+On Mali, the phone's own driver has done better so far than PanVK, in few reports:
+
+| GPU | Driver | Result |
+|---|---|---|
+| Mali-G1-Ultra MC12 | System driver | 44.2 fps (#6953); 40.5 fps, then it closed (#7762) |
+| Mali-G1-Ultra MC12 (same phone model) | PanVK v2.0.0 | closed, out of memory (#6925) |
+| Mali-G615 MC2 | System driver | works, no figures (#8170) |
+| Mali-G68 | PanVK v2.0.0, a PanVK 27.0.0-devel build | 8.9 fps (#7958), 13.3 fps (#7999) |
+| Mali-G77 MC9 | PanVK v2.0.0 | 2.4 fps (#7866) |
+
+- In the log of #7866 the GPU works about 145 ms of a frame of about 1,250 ms, and most of the rest goes into recording some 13,500 draws through the driver: there the wait is for the driver's work on the processor, not for the GPU.
+- Only the G1-Ultra compares two drivers on one phone model, and its settings were not the same. The G68 and the G77 are also slower chips, and nobody has reported them with the system driver.
+- **Advice:** on a Mali phone where the game is slow or closes with PanVK, try **System driver** in the game's settings. It may not help, and some system drivers cannot run the game. The profile does not choose it by itself.
 
 ## Found on this game
 

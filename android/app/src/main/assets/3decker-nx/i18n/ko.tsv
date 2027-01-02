@@ -4211,6 +4211,8 @@ Swap	바꾸기
 App default: {}	앱 기본값: {}
 This app version does not include this game.	이 앱 버전에는 이 게임이 없어요.
 This app supports version {} of the game. Add that version and prepare the game again. The pack is for {} ({}), a version this app has not been tested with.	이 앱은 게임 버전 {}을(를) 지원해요. 그 버전을 추가하고 게임을 다시 준비하세요. 팩은 {}({})용이며, 이 앱에서 테스트하지 않은 버전이에요.
+This app supports this version of the game: {}. Add that version and prepare the game again. The pack is for {} ({}), a version this app has not been tested with.	이 앱이 지원하는 게임 버전: {}. 그 버전을 추가하고 게임을 다시 준비하세요. 팩은 {}({})용이며, 이 앱에서 테스트하지 않은 버전이에요.
+This app supports one version of the base game, without an update. Add that version and prepare the game again. The pack is for {} ({}), a version this app has not been tested with.	이 앱은 업데이트가 없는 기본 게임의 특정 버전 하나만 지원해요. 그 버전을 추가하고 게임을 다시 준비하세요. 팩은 {}({})용이며, 이 앱에서 테스트하지 않은 버전이에요.
 The pack is for {} {}, but the game .nup has no {}. Pick the dump that has that update, or Prepare again from this one.	팩은 {} {}용인데 게임 .nup에 {}이(가) 없어요. 그 업데이트가 있는 덤프를 선택하거나 이 덤프로 다시 준비하세요.
 The pack is for {} {}, but the game folder has no {}. Pick the dump that has that update, or Prepare again from this one.	팩은 {} {}용인데 게임 폴더에 {}이(가) 없어요. 그 업데이트가 있는 덤프를 선택하거나 이 덤프로 다시 준비하세요.
 The pack was made from another build of {} ({} {}…) than the one in the game .nup ({}…, {}). Its code would crash with this game: Prepare again rewrites the game's code from this dump (a few minutes; shaders are kept).\n\nBuild IDs that differ: {}	팩은 게임 .nup의 것({}…, {})이 아닌 {}의 다른 준비({} {}…)로 만들어졌어요. 그 코드는 이 게임에서 충돌해요: '다시 준비'가 이 덤프로 게임 코드를 다시 써요(몇 분 걸리며 셰이더는 유지돼요).\n\n다른 빌드 ID: {}
@@ -5589,9 +5591,11 @@ Battery: {} W on average ({} Wh every 10 minutes), up to {} °C.	배터리: 평�
 Fewer memory maps	메모리 맵 줄이기
 Keeps the game's memory in one piece so that long sessions do not run into the system's limit of memory maps. Untested. Restart the game to apply.	긴 플레이가 시스템의 메모리 맵 한도에 걸리지 않게 게임 메모리를 한 덩어리로 유지해요. 테스트 전. 게임을 다시 시작하면 적용돼요.
 This app supports version {} of the game. Add that version. To try this one anyway, open the game page and tap Build anyway.	이 앱은 게임 버전 {}을(를) 지원해요. 그 버전을 추가하세요. 이 버전을 그래도 시도하려면 게임 페이지에서 '그래도 빌드'를 탭하세요.
+This app supports this version of the game: {}. Add that version. To try this one anyway, open the game page and tap Build anyway.	이 앱이 지원하는 게임 버전: {}. 그 버전을 추가하세요. 이 버전을 그래도 시도하려면 게임 페이지에서 '그래도 빌드'를 탭하세요.
+This app supports one version of the base game, without an update. Your files hold another version. To try this one anyway, open the game page and tap Build anyway.	이 앱은 업데이트가 없는 기본 게임의 특정 버전 하나만 지원해요. 가지고 있는 파일은 다른 버전이에요. 이 버전을 그래도 시도하려면 게임 페이지에서 '그래도 빌드'를 탭하세요.
 The pack runs version {} and the profile's builds are {}: the player went on past the untested version warnings.	팩은 버전 {}을(를) 실행하고 프로필의 준비는 {}(이)에요: 테스트 안 한 버전 경고를 넘어 진행했어요.
 The game was started in a version this app was not made for.	이 앱이 만들어지지 않은 버전으로 게임을 시작했어요.
-This app supports version {} of the game. Add that version, then go to the game's page › Build › Prepare again.	이 앱은 게임 버전 {}을(를) 지원해요. 그 버전을 추가한 뒤 게임 페이지 › 빌드 › '다시 준비'로 가세요.
+This app supports this version of the game: {}. Add that version, then go to the game's page › Build › Prepare again.	이 앱이 지원하는 게임 버전: {}. 그 버전을 추가한 뒤 게임 페이지 › 빌드 › '다시 준비'로 가세요.
 Build known shaders first	알려진 셰이더 먼저 준비
 Before the first start, builds the shaders another phone already needed in this game, so new places stutter less. That start takes several minutes longer, once, and you can skip it. Best with 12 GB of memory or more. Untested	첫 시작 전에 다른 휴대폰이 이 게임에서 이미 필요로 한 셰이더를 준비해 새 장소의 끊김을 줄여요. 그 시작은 한 번 몇 분 더 걸리며 건너뛸 수 있어요. 메모리 12 GB 이상에서 가장 좋아요. 테스트 전
 Free memory when Android warns	Android 경고 시 메모리 비우기
@@ -8422,3 +8426,44 @@ Sound fix	소리 수정
 For a game with no sound at all. Without echo. Untested. Restart the game to apply.	소리가 전혀 나지 않는 게임용. 울림 효과는 없어요. 테스트 전. 게임을 다시 시작하면 적용돼요.
 Stage loading fix	스테이지 로딩 수정
 For version 1.29.0, when the game closes while a stage or a scene loads. Untested. It changes nothing in other versions. Turn it off if the game does not start. Restart the game to apply.	1.29.0 버전에서 스테이지나 장면을 불러오는 중 게임이 종료될 때 사용합니다. 테스트되지 않았습니다. 다른 버전에서는 아무것도 바뀌지 않습니다. 게임이 시작되지 않으면 끄세요. 적용하려면 게임을 다시 시작하세요.
+# Switch 2 games' own options (s2/dm/games/*/game.tsv)
+Defer texture edge checks	텍스처 가장자리 나중에 확인
+Checks the edges of newly uploaded compressed textures after their first copy.	새로 올린 압축 텍스처의 가장자리를 첫 복사 후에 확인해요.
+Direct mesh payload reads	메시 데이터 직접 읽기
+Mesh shader reads the translator can resolve go straight to the payload	변환기가 알아낼 수 있으면 메시 셰이더가 데이터를 직접 읽어요
+Faster shader memory reads	셰이더 메모리 더 빠르게 읽기
+Reuses the shader's last memory range lookup. The first launch builds updated pipelines.	셰이더가 마지막으로 찾은 메모리 범위를 다시 써요. 첫 실행 때 파이프라인을 새로 만들어요.
+GPU occlusion culling	GPU에서 가려진 물체 제외
+Lets the GPU skip drawing hidden objects.	GPU가 가려진 물체를 그리지 않게 해요.
+Keep cave walls (Qualcomm)	동굴 벽 유지 (Qualcomm)
+Restores missing cave walls on Qualcomm drivers. Can slow down other areas. No effect on Turnip.	Qualcomm 드라이버에서 사라진 동굴 벽을 되살려요. 다른 지역이 느려질 수 있어요. Turnip에서는 효과가 없어요.
+Limit background read-ahead	백그라운드 미리 읽기 제한
+Limits file-backed pool read-ahead to 8 MiB/s for steadier frame timing (Turnip)	파일에 둔 메모리의 미리 읽기를 8 MiB/s로 제한해 프레임 간격을 더 고르게 해요 (Turnip)
+Max resolution	최대 해상도
+Keeps the 3D scene at full size: sharper, more GPU work. Best with Resolution › Quality	3D 장면을 원래 크기로 유지해요. 더 선명하지만 GPU 부담이 커져요. 해상도 › 품질과 함께 쓰면 가장 좋아요
+One background compile at a time	백그라운드 컴파일을 한 번에 하나씩
+Pipelines compile one at a time while the game runs (Turnip lost the device with more)	게임 중에는 파이프라인을 하나씩 컴파일해요 (더 많으면 Turnip에서 GPU 연결이 끊겼어요)
+One prewarm thread after the hold	게임 시작 후 그래픽 준비 스레드 하나
+One background thread makes the remaining recorded pipelines once the game runs (Turnip)	게임이 시작되면 백그라운드 스레드 하나가 남은 저장된 파이프라인을 만들어요 (Turnip)
+Online events	온라인 이벤트
+Tells the game it is online so events that need a connection, such as Apples to Applin, can start. Nothing is sent. Experimental	Apples to Applin처럼 연결이 필요한 이벤트가 시작되도록 게임에 온라인 상태라고 알려요. 아무것도 전송하지 않아요. 실험적 기능
+Pipeline libraries off	파이프라인 라이브러리 끄기
+A missing pipeline is built whole and optimized instead of linked quickly from parts (slower to build, faster to draw)	없는 파이프라인을 조각으로 빠르게 잇지 않고 통째로 최적화해 만들어요 (만들기는 느리고 그리기는 빨라요)
+Rain and smoke textures	비와 연기 텍스처
+Loads effect textures the game fills late, if rain or smoke is missing. Untested. Restart the game after changing it.	비나 연기가 보이지 않을 때 게임이 늦게 채우는 효과 텍스처를 불러와요. 테스트 전이에요. 바꾼 뒤 게임을 다시 시작하세요.
+Reuse freed textures	해제된 텍스처 재사용
+Holds freed textures briefly so the game can reuse them.	해제된 텍스처를 잠시 보관해 게임이 다시 쓸 수 있게 해요.
+Shader edits	셰이더 수정
+Applies shader optimizations for this game.	이 게임용 셰이더 최적화를 적용해요.
+Skip occlusion counts	가려짐 계산 건너뛰기
+Treats all objects as visible. May draw hidden objects.	모든 물체를 보이는 것으로 처리해요. 가려진 물체도 그릴 수 있어요.
+Submission parts of 96 draws	96개씩 나누어 전송
+A long frame goes to the GPU in parts of 96 draws instead of 600, so the GPU starts sooner	긴 프레임을 600개 대신 96개씩 나누어 GPU로 보내 GPU가 더 빨리 시작하게 해요
+Texture pool ×2	텍스처 메모리 ×2
+Twice the game's starting graphics memory. Max resolution needs it	게임이 시작할 때 쓰는 그래픽 메모리를 두 배로 늘려요. 최대 해상도에 필요해요
+Unlocked frame rate	프레임 속도 제한 해제
+Game logic follows real time, so speed holds when fps changes. Does not raise fps	게임이 실제 시간을 따라 FPS가 바뀌어도 속도가 유지돼요. FPS를 높이지는 않아요
+Makes at most two graphics programs at once at the start, so the game does not run out of Android's memory maps and close. For Turnip drivers. The first start takes several minutes longer. Untested. Restart the game to apply	시작할 때 그래픽 프로그램을 한 번에 최대 두 개만 만들어 Android 메모리 맵이 모자라 게임이 종료되지 않게 해요. Turnip 드라이버용이에요. 첫 시작이 몇 분 더 걸려요. 테스트 전이에요. 적용하려면 게임을 다시 시작하세요
+# Football Manager 26 Touch
+Unreadable text fix	읽을 수 없는 글자 수정
+For letters that cannot be read and white grass: also uses what the game writes into a texture that shares its memory with an older picture. Untested. Turn it off if the picture looks worse. Restart the game to apply.	글자를 읽을 수 없거나 잔디가 하얗게 보일 때: 이전 이미지와 메모리를 함께 쓰는 텍스처에 게임이 쓴 내용도 사용합니다. 테스트되지 않았습니다. 화면이 더 나빠지면 끄세요. 적용하려면 게임을 다시 시작하세요.

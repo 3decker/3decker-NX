@@ -59,6 +59,33 @@ class SentLog(unittest.TestCase):
         for l in sum(stops.values(), []): self.assertRegex(l, r'^GPU stop: [A-Za-z _,();\']+(?:: [a-z _]+)?(?:,? (?:pipeline|last draw|last dispatch|vs|fs|cs)(?: (?:vs|fs|cs))? [0-9a-f]{16}|,)*$')
 
     @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
+    def test_the_games_own_30_fps(self):
+        """Mortal Kombat 11's own reasons: in a game's report only, the last 12 changes, two numbers made again from hle_fpslock.c's line; a line of another shape says nothing"""
+        say = lambda w, s: f'[dm] main: 30 fps reason of the game {w} at {s} s\n'
+        step = ''.join(f'[dm] step {i} {i * 7919}\n' for i in range(3000))
+        cases = {'far': say('0x8', 3) + say('0', 9) + say('0x2040', 812) + step, 'many': ''.join(say(f'{i + 1:#x}', i * 2) for i in range(40)),
+                 'none': step, 'bad': '[dm] main: 30 fps reason of the game /sdcard/John at 3 s\n' + say('0x8', '3 s of John')}
+        tmp = Path(tempfile.mkdtemp(prefix='own30_'))
+        try:
+            javarun.run(['javac', '-Xlint:all,-try', '-Werror', '-implicit:class', '-sourcepath', str(J.parents[2]), '-encoding', 'UTF-8', '-d', str(tmp / 'c'), str(J / 'Feedback.java'), str(T / 'GpuStopJvmTest.java')], check=True)
+            got = {}
+            for name, text in cases.items():
+                f = tmp / f'{name}.log'; f.write_bytes(('[nxlaunch] build 1\n' + text).encode('utf-8'))
+                javarun.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(tmp / 'c'), 'dev.nxnative.android.GpuStopJvmTest', str(f), str(tmp / 'report'), str(tmp / 'question')], check=True)
+                report, question = (tmp / 'report').read_text(encoding='utf-8'), (tmp / 'question').read_text(encoding='utf-8')
+                if name != 'bad':   # (that one is no line of the engine's: only what is made of it is looked at, below)
+                    for t in (report, question): self.assertNotIn('reason of the game', t, name)
+                self.assertNotIn('30 fps reason:', question, name)   # a question to the developer
+                got[name] = [l for l in report.split('\n') if l.startswith('30 fps reason')]
+        finally: shutil.rmtree(tmp, ignore_errors=True)
+        self.assertEqual(got['far'], ['30 fps reason: 0x8 at 3 s', '30 fps reason: 0 at 9 s', '30 fps reason: 0x2040 at 812 s'])
+        self.assertEqual(got['many'], [f'30 fps reason: {i + 1:#x} at {i * 2} s' for i in range(28, 40)])
+        self.assertEqual((got['none'], got['bad']), ([], []))
+        rows = [p.parent.name for p in (REPO / 'dm/games').glob('*/game.tsv') if '\tnrs_skip_u32\t' in p.read_text(encoding='utf-8')]
+        self.assertEqual(rows, ['0100F2200C984000'])   # the privacy text names this game alone
+        self.assertIn('main: 30 fps reason of the game %#x at %llu s', java('NewLines'))   # the engine's own line stays on the phone
+
+    @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
     def test_shown_is_sent_byte_for_byte(self):
         long = ''.join(f'[dm] step {i} "quoted" \\ back \t tab ñ 日本 \U0001f3ae {i * 7919}\n' for i in range(3000))
         logs = {

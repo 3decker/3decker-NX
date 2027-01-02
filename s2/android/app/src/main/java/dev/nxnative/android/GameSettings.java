@@ -1004,7 +1004,11 @@ final class GameSettings {
         String t = Recommend.tag(st);
         row.tag(a, t, st.changed());
         String note = st.changed() ? Tx.s(R.string.game_recommended_colon, Prefs.recName(a, id, st.setting, st.recommended)) : null;
-        if (st.setting.equals(Recommend.RAM_SAVER)) note = (note == null ? "" : note + "\n") + Tx.s(R.string.game_ram_saver_note);
+        if (st.setting.equals(Recommend.RAM_SAVER)) {
+            note = (note == null ? "" : note + "\n") + Tx.s(R.string.game_ram_saver_note);
+            int gb = Recommend.ramSaverNeeded(st, Prefs.totalMem(a));   // 3DECKER-NX: off by the player where the profile turns it on
+            row.status(gb > 0 ? Tx.s(R.string.game_ram_saver_needed, gb) : null);
+        }
         row.note(note);
     }
 
