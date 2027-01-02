@@ -354,7 +354,9 @@ def fpsOwnRateOf = { String game ->   // 3DECKER-NX: the cap that is the game's 
     if (rs.isEmpty()) return ''
     def value = rs[0].size() > 1 ? rs[0][1].trim() : ''
     if (!(value in ['20', '30'])) throw new GradleException("$game: fps_own_rate must be 20 or 30")
-    value
+    def more = rs[0].size() > 2 ? rs[0][2].trim() : ''
+    if (!(more in ['', 'may_close'])) throw new GradleException("$game: fps_own_rate: the word after the rate is may_close or nothing")
+    more ? value + ' ' + more : value
 }
 def fpsPlan120Of = { String game ->
     tsvRows(game, 'fps_plan_120').collect { c ->
@@ -554,7 +556,7 @@ def screenModeNoteOf = { String game ->
     def rs = r != null ? [r.drop(1)] : tsvRows(game, 'screen_mode_note')
     rs.isEmpty() || rs[0].size() < 2 ? '' : rs[0].drop(1).collect { it.trim() }.findAll { it }.join(' ').replaceAll(/[\t\n\\"]/, ' ')
 }
-def remakeBeforeOf = { String game -> tsvRows(game, 'remake_before').with { rs -> rs.isEmpty() || rs[0].size() < 2 || !(rs[0][1].trim() ==~ /\d+(\.\d+)*(\+\d+)?/) ? '' : rs[0][1].trim() } }   // 3DECKER-NX: packs made by an app older than this version are prepared again (Prepare.remakeDue)
+def remakeBeforeOf = { String game -> tsvRows(game, 'remake_before').with { rs -> rs.isEmpty() || rs[0].size() < 2 || !(rs[0][1].trim() ==~ /\d+(\.\d+)*(\+\d+)?(@\d+)?/) ? '' : rs[0][1].trim() } }   // 3DECKER-NX: packs made by an app older than this version are prepared again (Prepare.remakeDue)
 def firmwareFontsOf = { String game -> tsvRows(game, 'needs_firmware_fonts').any { it.size() > 1 && it[1].trim() == '1' } ? '1' : '' }
 def handheldGames = nxGames.findAll { g -> tsvRows(g, 'op_mode').any { it.size() > 1 && it[1].trim() == 'handheld' } }.join(' ')   // PEANUTS: the games whose profile says op_mode handheld (ScreenMode's default for them)
 // Whether the game has cheat files (game.tsv cheats rows: pack_android.py place_cheats copies them into the pack): "1", or empty. The launcher then offers Game settings › Cheats (Cheats.java)

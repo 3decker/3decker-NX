@@ -23,7 +23,9 @@ shader_note	Pikmin 2 has no NVN shaders (Hagi generates SPIR-V at run time)
 # Hazerou's timing values. The observed landings use 73 in the Valley and 87 in the Wood.
 # A blanket cap above 72 also slows normal play (83 and 84) in Awakening Wood.
 fps_limit	60
-fps_modes	60
+# 3DECKER-NX: 30 is the game's own rate: it starts as Game owned does, with none of the rows below and no plan, so the speed is the game's (README.md). 60 stays the one it starts with
+fps_modes	30,60
+fps_own_rate	30
 fpslocker	9a257fab83444214ed6a9197000662a6	flag_cap_u8	@0xc18080	1	9:30
 fpslocker	9a257fab83444214ed6a9197000662a6	flag_cap_u8	@0xc18080	1	73:30
 fpslocker	9a257fab83444214ed6a9197000662a6	flag_cap_u8	@0xc18080	1	87:30

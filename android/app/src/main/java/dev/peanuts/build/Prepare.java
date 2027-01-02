@@ -520,14 +520,15 @@ final class Prepare {
     /**
      * 3DECKER-NX: whether the profile says that packs made before some app version need their shaders made again (game.tsv remake_before) and this pack is one. The
      * library's version cannot say it: World War Z's 40 shaders were refused before 2.1.3, so the version stayed and its packs went on fitting; A.O.T. 2's 7 come from
-     * a start of the game its older Build never made. "2.1.7+1": only a pack with the add-on of index 1 (DRAGON QUEST X's own lacks nothing without it). Such a pack still plays: the cover and Build all offer the update, as for one an app update left behind
+     * a start of the game its older Build never made. "2.1.7+1": only a pack with the add-on of index 1 (DRAGON QUEST X's own lacks nothing without it). "2.1.7@655360": only a pack of that version of the game (EA SPORTS FC 27). Such a pack still plays: the cover and Build all offer the update, as for one an app update left behind
      */
     public static boolean remakeDue(Context c, File packDir, String id) {
         try {
             dev.nxnative.android.Profile p = dev.nxnative.android.Profile.of(id);
             if (p == null || p.remakeBefore.isEmpty() || ModdedBuild.isVariantPack(packDir)) return false;
             Object pack = Upstream.packRead(packDir);
-            String[] since = p.remakeBefore.split("\\+");
+            String[] only = p.remakeBefore.split("@"), since = only[0].split("\\+");
+            if (only.length > 1 && (pack == null || !p.madeOf(Long.parseLong(only[1]), Upstream.packBuilds(pack)))) return false;
             if (since.length > 1 && !Upstream.packHasAddon(packDir, Integer.parseInt(since[1]))) return false;
             return pack != null && PackNote.shadersBefore(packDir, since[0], Upstream.packMadeBy(pack), PackNote.failed(packDir) != null || RuntimeShaders.missingInPack(c, id, packDir) > 0);
         } catch (IOException | RuntimeException e) { return false; }   // no pack or kit to read: the build's own checks say it

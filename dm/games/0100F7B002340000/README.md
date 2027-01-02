@@ -99,3 +99,15 @@ formats, so the copy is decoded, and until now the replay sent its work, waited 
 `0` = as before) decodes them on the GPU in the same command buffer, without the wait. In a synthetic test on a PC (17 copies written by the GPU, a software Vulkan driver) the waits go from 17 to 0 and the
 texels are the same within 1 of 255. Not tested with the game, nor on a Mali phone: how much time a frame gets back is not known, and the GPU's own work grows a little. The `replay:` part of a `[longframe]`
 line (`waits for the GPU's results`) shows whether waits are left.
+
+## 3decker-NX: letters missing in the menus (on, not tried on a phone)
+
+Reports #3194, #5466, #5712, #5931, #6907 and #7790 (Adreno 6xx and Mali, several drivers) have menus with letters missing. The glyph cache is the
+same kind of texture as [FIFA 23's](../01001C8016B4E000/README.md): 1024x1024, R8, linear, drawn by the CPU and read as an image. On a Mali phone's log
+it is uploaded again 378 times, 261 MB in all. There `DM_VK_IMG_REG_CPU` keeps the CPU's letters, on by default, and no report of missing letters
+in FIFA 23 was found after the version that brought it. That the cause is the same here is likely, not proven. The option (**Missing letters fix**) is on by default
+and can be turned off. Nothing has to be prepared again.
+
+Its cost, read in the code of both Vulkan replays and not measured: it makes no image and no copy. It leaves out the mark that a registration puts on a
+linear texture, and with it the copy of the whole texture back into the game's memory after the submission. A dispatch, a pass or a copy that writes
+such a texture still marks it itself. So a weak phone has the same work or less, as in FIFA 23. To check: the menus with it on and off, and the two screens where the letters went missing.

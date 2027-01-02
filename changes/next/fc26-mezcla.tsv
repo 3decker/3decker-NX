@@ -1,0 +1,9 @@
+games	01004FF021942000
+area	juego
+kind	gráficos
+status	en prueba
+tier	todas
+es	Nueva opción, «Arreglo de la mezcla de colores», para partes de la imagen que pueden faltar o verse oscuras. Viene apagada. No sabemos todavía si ayuda con las manos que no se ven. Lo que ya preparaste sigue igual. No la hemos probado en un teléfono.
+pt	Nova opção, «Correção da mistura de cores», para partes da imagem que podem faltar ou ficar escuras. Vem desligada. Ainda não sabemos se ajuda com as mãos que não aparecem. O que você já preparou continua igual. Ainda não testamos em um celular.
+en	A new option, "Blending fix", for parts of the picture that can be missing or dark. It comes turned off. We do not know yet whether it helps with hands that do not show. What you already prepared stays as it is. Not tested on a phone.
+source	dm/games/01004FF021942000/game.tsv; report #6673

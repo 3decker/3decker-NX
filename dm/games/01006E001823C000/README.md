@@ -52,7 +52,8 @@ The display version is the update's own `UNION/Config/Switch/SwitchEngine.ini` (
 
 - **Switch:** 30 fps, by `bUseFixedFrameRate=True` and `FixedFrameRate=30` in `SwitchEngine.ini` (`DefaultEngine.ini` has 60). Raising `t.MaxFPS` does nothing.
 - **The game's own modes:** a table of 32-byte entries at `main+0x5ec3c4c` (`{int fps, int ticks a second, int, int present interval, float frame time, float tick step, float speed, int type}`): 1 = 25 fps at 50 Hz, 2 = 30 fps, 3 = 50 fps, 4 = 60 fps. The start-up code (`main+0x4ebbd5c`, `main+0x4ebeb50`) picks mode 2, writes 30.0 into `GEngine->FixedFrameRate` (`GEngine` at `main+0x98ad1a0`, field `+0xaa8`) and interval 2 into `[main+0x98f2db0]+0x234`. Modes 2 and 4 differ only in `+0x0`, `+0xc`, `+0x10` and `+0x1c`; the tick step is 1/60 in both.
-- **Fix:** `fpslocker_plan` gives entry 2 the four words of entry 4, and two `fpslocker` rows keep `FixedFrameRate` at the cap and the present interval at 60 / cap. `fps_modes 60`: the table has no mode above 60, and a 30 cap would pair a 30 fps step with the 60 fps entry. Game owned is the game's 30.
+- **Fix:** `fpslocker_plan` gives entry 2 the four words of entry 4, and two `fpslocker` rows keep `FixedFrameRate` at the cap and the present interval at 60 / cap. `fps_modes` has nothing above 60, as the table has no such mode, and a 30 cap with the plan would pair a 30 fps step with the 60 fps entry. Game owned is the game's 30.
+- **3decker-NX, a 30 by name:** `fps_own_rate 30` puts 30 on the list. It starts the game as Game owned does, without the plan and the rows, so the speed is the game's (median 29.9 fps in the run above). For phones that do not hold 60. The start of the game with the choice 30 was not run on a phone.
 
 ## Memory
 

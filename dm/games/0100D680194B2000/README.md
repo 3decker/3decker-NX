@@ -28,6 +28,8 @@ The audio timer can also mute queued sound on a single late wake. Three 256 ms g
 
 The Android frame-rate choices are Game owned and 60 fps. The rows use [Hazerou's timing reference](https://github.com/ChanseyIsTheBest/NX-60FPS-RES-GFX-Cheats/tree/main/titles/0100D680194B2000) for this build. The opening movie and the observed landings stay at 30 fps. A cap on every value above 72 also held Awakening Wood at 30 fps on foot. The profile matches the movie (9) and the two landings (73 and 87) individually, leaving gameplay at 69–70 in the Valley and 83–84 in the Wood free to run at 60 fps. Gameplay changes the presentation interval, the time step and its scale together.
 
+3decker-NX: `fps_own_rate 30` puts 30 on the list too. It starts the game as Game owned does, without the rows, so the speed is the game's (10 game seconds in 10.00 s in the run above). For phones that do not hold 60. The start of the game with the choice 30 was not run on a phone.
+
 ## Open
 
 Other updates, later areas, multiplayer and the Qualcomm system driver have not been tested.

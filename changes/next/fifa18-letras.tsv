@@ -1,0 +1,9 @@
+games	0100F7B002340000
+area	juego
+kind	gráficos
+status	en prueba
+tier	todas
+es	Arreglo para los menús con letras incompletas. Viene activado y se puede apagar en las opciones del juego («Arreglo de letras que faltan»). Lo que ya preparaste sigue igual. No lo hemos probado en un teléfono.
+pt	Correção para menus com letras incompletas. Já vem ligada e pode ser desligada nas opções do jogo («Correção de letras que faltam»). O que você já preparou continua igual. Ainda não testamos em um celular.
+en	A fix for menus with incomplete letters. It comes turned on and can be turned off in the game's options ("Missing letters fix"). What you already prepared stays as it is. Not tested on a phone.
+source	dm/games/0100F7B002340000/game.tsv; reports #3194 #5466 #5712 #5931 #6907 #7790
