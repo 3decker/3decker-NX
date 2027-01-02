@@ -111,10 +111,10 @@ The logs that came with them have no error line. It is the first item of Open ab
 What the engine does (read in `vk_android`, and counted in the logs):
 
 - `compress_bc1.cs` and `compress_bc3.cs` read the picture the game composed and make compressed blocks. Buffer copies fill new BC3 textures: the log of
-  #6615 (the same game, its first 15 seconds) has about 30 small ones, and those it names have the shader image flag (`0x4`). That these copies carry the blocks of
+  #6615 (the same game, its first 15 seconds) has about 60 small ones, and those it names have the shader image flag (`0x4`). That these copies carry the blocks of
   those jobs is likely (on Mali the replay had to wait for blocks the GPU wrote, above), not proven.
 - **A missing barrier after those jobs is not the cause, as far as the code and the logs show.** `not needed` in the line `dispatches up to frame` does not mean that
-  a barrier was left out: it counts the dispatches that the game's own barrier, or the next dispatch, already settled. `compress_bc3.cs` is in that line in #5931 and
+  a needed barrier was left out: it counts the barriers that another barrier (often the game's own) made unnecessary, or that passed on to a later dispatch. `compress_bc3.cs` is in that line in #5931 and
   #6907, with 0.0 barriers a frame left for the host to add. Draws, clears and copies all settle what is pending before they are recorded, and so does a submission cut in
   parts. So `DM_VK_DISPATCH_ORDER=1` is not expected to change the faces.
 - **What is open (a possible cause, not proven):** those copies stay in the texture's Vulkan image. They are not written to its storage, because
@@ -122,7 +122,9 @@ What the engine does (read in `vk_android`, and counted in the logs):
   shares the image and is right. One of another shape (more or fewer mip levels) gets an image of its own, filled from the storage, which still holds what was there
   before: another face, a crest or a kit, as in the reports. No log shows yet that the game makes such a second texture for a face.
 - **What settles it:** a short run to a close-up with `DM_VK_SHARE_MISS=1` (a diagnostic: it only writes lines). `share miss` lines with a `gpu-drawn` image of VkFormat 131 to
-  138 (BC1 to BC3) and another number of levels would show that it happens. Then `DM_VK_MIP_PREFIX=1` is the next try, for a texture with fewer levels than the first. Neither was tried with this game.
+  138 (BC1 to BC3) and another number of levels would show that it happens. For a second texture with fewer levels, the app
+  already writes `begins where serial ... does ... not shared` without any switch (since 2.1.5, the first six), so a whole log of this game can answer that half; the logs sent so far
+  are older or cut. Then `DM_VK_MIP_PREFIX=1` is the next try, for a texture with fewer levels than the first. Neither was tried with this game.
 
 ## 3decker-NX: other reports
 
