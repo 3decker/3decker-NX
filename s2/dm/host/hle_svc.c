@@ -539,7 +539,7 @@ static void module_readonly_run(uint64_t off, uint64_t start, uint64_t end,
     else { if (start > *lo) *lo = start; if (end < *hi) *hi = end; *perm &= ~UINT64_C(2); }
 }
 static void module_data_query(const module_t *m, uint64_t off, uint64_t *lo, uint64_t *hi, uint64_t *perm) {
-    module_readonly_run(off, 0, m->text_rx_end, lo, hi, perm);
+    module_readonly_run(off, 0, m->text_rx_end - m->text_open, lo, hi, perm);
     if (m->patch_off > 0) module_readonly_run(off, (uint64_t)m->patch_off & ~UINT64_C(0x3fff), m->size, lo, hi, perm);
     if (m->back_len) module_readonly_run(off, m->back_off, m->back_off + m->back_len, lo, hi, perm);
     module_readonly_run(off, m->key_page_off, m->key_page_off + m->key_page_size, lo, hi, perm);

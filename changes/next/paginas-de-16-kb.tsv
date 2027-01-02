@@ -1,0 +1,9 @@
+games	*switch1 *switch2
+area	app
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Teléfonos con páginas de memoria de 16 KB (algunos con Android 15 o posterior): los juegos de Switch y Switch 2 ya no dan por hecho que las páginas son de 4 KB al mover su memoria. Eso podía dejar datos sin copiar o impedir ahorros de memoria. En Switch 2, algunos juegos podían cerrarse al escribir en una página compartida con su código. En los demás teléfonos nada cambia, y no hay que preparar nada otra vez. No lo hemos probado en un teléfono así.
+pt	Celulares com páginas de memória de 16 KB (alguns com Android 15 ou mais recente): os jogos de Switch e Switch 2 não supõem mais que as páginas têm 4 KB ao mover a memória. Isso podia deixar dados sem copiar ou impedir economias de memória. No Switch 2, alguns jogos podiam fechar ao escrever em uma página compartilhada com o código. Nos outros celulares nada muda, e não é preciso preparar nada de novo. Ainda não testamos em um celular assim.
+en	Phones with 16 KB memory pages (some with Android 15 or later): Switch and Switch 2 games no longer assume 4 KB pages when their memory is moved. That could leave data uncopied or keep memory savings from working. On Switch 2, some games could close when they wrote to a page shared with their code. Nothing changes on other phones, and nothing has to be prepared again. Not tested on such a phone.
+source	dm/gfx/vk_android/vka_fileback.h, dm/gfx/vk_android_mali/vka_fileback.h, s2/dm/gfx/vk_android/vka_fileback.h, s2/dm/host/loader.c; dm/tools/tests/test_text_seal.py, s2/dm/host/tests/t_module_pages.c

@@ -197,6 +197,7 @@ static int vka_ok(void){return 1;}
 static void give_map_wait(uintptr_t l,uintptr_t h,int d){assert(!d);waits++;if(pending){placed=1;pending=0;}}
 static int vkfb_overlaps(int *t,uintptr_t lo,uintptr_t hi){return over;}
 static uint64_t mono_ns(void){return 1;}
+static uintptr_t vkfb_host_page(void){return 4096;}
 static void dm_prot_known(uintptr_t a,size_t n,int prot){assert(prot==(PROT_READ|PROT_WRITE));calls++;}
 static void plat_mem_name_guest(void *p,size_t n){}
 static void *wrap_mmap(void *p,size_t n,int prot,int flags,int fd,off_t off){

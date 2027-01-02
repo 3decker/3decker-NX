@@ -266,6 +266,11 @@ static void small_module(void) {
     expect((uintptr_t)b + 0x2000, (uintptr_t)b + 0x2000, 0x2000, 4, 0, 3);
     assert(!map(stack, (uintptr_t)b + 0x2000, P));
     assert(!unmap(stack, (uintptr_t)b + 0x2000, P));
+    // the same image on a 16 KiB host: text and data share the first page, which the loader leaves writable, so its data is a mapping source as before
+    g_mod[0].text_rx_end = g_mod[0].text_open = 0x4000;
+    expect((uintptr_t)b + 0x2000, (uintptr_t)b + 0x2000, 0x2000, 4, 0, 3);
+    assert(!map(stack, (uintptr_t)b + 0x2000, P));
+    assert(!unmap(stack, (uintptr_t)b + 0x2000, P));
     g_nmod = 0; memset(g_mod, 0, sizeof test_modules); assert(!munmap(b, 0xc000));
 }
 

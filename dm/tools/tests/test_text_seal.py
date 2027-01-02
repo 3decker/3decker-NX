@@ -34,6 +34,25 @@ class TextSeal(unittest.TestCase):
             subprocess.run(['cc', '-Wall', '-Werror', '-o', str(exe), str(src)], check=True)
             subprocess.run([str(exe)], check=True)
 
+    def test_switch_2_never_over_the_data(self):   # the other engine: its text's end is known at load, and the page shared with the data stays writable
+        c = (REPO / 's2/dm/host/loader.c').read_text(encoding='utf-8')
+        f = re.search(r'^static uint64_t text_ro_len\(.*?}\n', c, re.M).group(0)
+        self.assertEqual(c.count('    seal_text(m);\n'), 2)
+        main = """int main(void) {
+    assert(text_ro_len(0x8000, 0x9000, 0x1000) == 0x8000);   // as before
+    assert(text_ro_len(0x8000, 0x8000, 0x4000) == 0x8000);
+    assert(text_ro_len(0x8000, 0, 0x4000) == 0x8000);        // no data known
+    assert(text_ro_len(0x8000, 0x7000, 0x4000) == 0x4000);   // the shared page is left out
+    assert(text_ro_len(0x4000, 0x2000, 0x4000) == 0);
+    return 0;
+}
+"""
+        with tempfile.TemporaryDirectory() as d:
+            src, exe = Path(d) / 't.c', Path(d) / 't.exe'
+            src.write_text('#include <assert.h>\n#include <stdint.h>\n' + f + main, encoding='utf-8')
+            subprocess.run(['cc', '-Wall', '-Werror', '-o', str(exe), str(src)], check=True)
+            subprocess.run([str(exe)], check=True)
+
 
 if __name__ == '__main__':
     unittest.main()

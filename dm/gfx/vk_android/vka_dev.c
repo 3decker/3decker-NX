@@ -1716,7 +1716,7 @@ static int kg_filter_cb(struct kg_info *in, size_t sz, void *u) {   // one libra
             if ((t != 1026 && t != 1025) || !sx || strcmp((const char *)st + ((const struct kg_sym *)sy)[sx].name, "ioctl")) continue;   // JUMP_SLOT / GLOB_DAT of ioctl
             void **slot = (void **)(b + r[i].off);
             if (*slot == (void *)kg_ioctl) continue;
-            if (mprotect((void *)((uintptr_t)slot & ~(uintptr_t)4095), 4096, PROT_READ | PROT_WRITE)) { VRED("KGSL filter: the GOT of %s stays as it is (mprotect %d)", in->name ? in->name : "?", errno); continue; }
+            if (mprotect((void *)((uintptr_t)slot & ~((uintptr_t)sysconf(_SC_PAGESIZE) - 1)), sizeof *slot, PROT_READ | PROT_WRITE)) { VRED("KGSL filter: the GOT of %s stays as it is (mprotect %d)", in->name ? in->name : "?", errno); continue; }
             *slot = (void *)kg_ioctl; n++;
         }
     }

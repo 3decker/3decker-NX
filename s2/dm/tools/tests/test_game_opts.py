@@ -103,7 +103,8 @@ class Table(unittest.TestCase):
         c = (DM / 'host/loader.c').read_text(encoding='utf-8')
         body = c[c.index('static void map_image(module_t *m, const char *dir) {\n    if (m->is_arm32)'):]; body = body[:body.index('\n}\n')]
         self.assertEqual(body.count('game_opts_apply(m, cave)'), 2)
-        for part in body.split('game_opts_apply(m, cave)')[:2]: self.assertNotIn('"%s mprotect text"', part.rsplit('fpslocker_install', 1)[1])
+        self.assertEqual(body.count('seal_text(m);'), 2)
+        for part in body.split('game_opts_apply(m, cave)')[:2]: self.assertNotIn('seal_text(m);', part.rsplit('fpslocker_install', 1)[1])
 
     def test_words_in_every_language(self):
         langs = sorted(I18N.glob('*.tsv')); self.assertEqual(len(langs), 7)
