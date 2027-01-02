@@ -99,7 +99,9 @@ final class OtherGames {
         List<Game> out = new ArrayList<>();
         File ext = c.getExternalFilesDir(null);
         if (Gc.present() && ext != null) {
-            for (String f : dolphinFolders(read(new File(ext, "dolphin/Config/Dolphin.ini")))) walk(c, f, GC, GC_EXT, out, unread);
+            List<String> folders = dolphinFolders(read(new File(ext, "dolphin/Config/Dolphin.ini")));
+            if (folders.isEmpty()) unread.add(GC + PARTLY);   // 3DECKER-NX: none, or its file could not be read now: the player's own covers wait (OwnCover.WAIT_MS), not gone at once
+            for (String f : folders) walk(c, f, GC, GC_EXT, out, unread);
         }
         if (WiiU.present() && ext != null) {
             out.addAll(cemuTitles(read(new File(ext, "cemu/title_list_cache.xml"))));

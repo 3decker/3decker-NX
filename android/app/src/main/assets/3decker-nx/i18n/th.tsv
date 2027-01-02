@@ -8479,3 +8479,6 @@ Turn off this mod?	ปิดม็อดนี้ไหม
 Without a mod that changes the game's code, the game can write over the save you made with it.	ถ้าไม่มีม็อดที่เปลี่ยนโค้ดของเกม เกมอาจเขียนทับเซฟที่คุณทำกับม็อดนั้นได้
 Could not turn the mods on or off: {}	เปิดหรือปิดม็อดไม่ได้: {}
 Add mod (.zip)	เพิ่มม็อด (.zip)
+Looking for your Switch 1 games…	กำลังหาเกม Switch 1 ของคุณ…
+Your Switch 1 games could not be listed. Open this page again to try once more.	แสดงรายการเกม Switch 1 ของคุณไม่ได้ เปิดหน้านี้อีกครั้งเพื่อลองใหม่
+A games folder could not be read: {}.	อ่านโฟลเดอร์เกมไม่ได้: {}

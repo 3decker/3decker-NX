@@ -8479,3 +8479,6 @@ Turn off this mod?	이 MOD를 끌까요?
 Without a mod that changes the game's code, the game can write over the save you made with it.	게임 코드를 바꾸는 MOD 없이 플레이하면 그 MOD로 만든 세이브를 덮어쓸 수 있어요.
 Could not turn the mods on or off: {}	MOD를 켜거나 끌 수 없었어요: {}
 Add mod (.zip)	MOD 추가 (.zip)
+Looking for your Switch 1 games…	Switch 1 게임 찾는 중…
+Your Switch 1 games could not be listed. Open this page again to try once more.	Switch 1 게임 목록을 불러오지 못했습니다. 다시 시도하려면 이 페이지를 다시 여세요.
+A games folder could not be read: {}.	게임 폴더를 읽을 수 없습니다: {}.

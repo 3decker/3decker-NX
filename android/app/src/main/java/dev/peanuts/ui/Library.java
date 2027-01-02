@@ -100,6 +100,21 @@ public final class Library {
     private static boolean catalogFetched, everScanned;
     /** Whether this process scanned the folders once: before that the library has no game that is not in upstream's list (PackImportUi waits for it) */
     static boolean scannedOnce() { return everScanned; }
+    /** 3DECKER-NX: the folders are being read now. Main thread */
+    static boolean listing() { return scanning; }
+    /** 3DECKER-NX: there are games folders, and this process has not listed them yet: titlesNow() is empty, which does not say there are no games. Main thread */
+    static boolean unlisted(android.content.Context c) { return !everScanned && PeanutsPrefs.gameDir(c) != null; }
+    /**
+     * 3DECKER-NX: a page that shows without Home (Android ended the app while a game played and brought back only the page on top) has the folders read: nobody else
+     * would before the player goes to Home. Nothing when they were read already or are being read. Main thread
+     */
+    static void listFor(Activity a) {
+        if (!unlisted(a) || scanning) return;
+        pageScan = current == null;
+        IconCache.setUp(PeanutsPrefs.iconsDir(a), Library::landed);   // as preloadIcons, which only Home calls: a cover the cache let go of is read again
+        (current != null ? current : new Library(a)).scan();
+    }
+    private static boolean pageScan;   // the scan that runs was started by listFor with no Home
     /** Home asks for All files access (MainActivity.onResumeViews: none, and a game outside the app's storage or no game yet): accessRow over the tabs */
     private static boolean accessNeeded;
     /** Whether the app had All files access when it last came to the front: a scan without it sees no game in the player's folders */
@@ -714,6 +729,8 @@ public final class Library {
                 ended[0] = true;
                 scanning = false; LogoSpark.Scan.stop();
                 if (current != null) current.scanned(t);   // else no Home shows: the next one starts with lastTitles, and fill does what is still owed
+                else if (pageScan) scanNext = true;   // 3DECKER-NX: after a page's scan it reads once itself, for what only a Home's scan does (the kits, the packs' check, a picked pack that waits)
+                pageScan = false;
             });
             for (LibraryScanner.Title x : t) {   // the icons not kept yet (preloadIcons has the others), before anything slow: the catalog and the build ids below
                 if (IconCache.has(x.titleId)) { LibraryScanner.keep(a, x); continue; }   // a .nup without an icon of its own gets this one beside it (issue #158)
@@ -747,7 +764,7 @@ public final class Library {
         } catch (RuntimeException e) {   // a failed scan must not leave the library "scanning" for good
             UI.post(() -> {
                 if (ended[0]) return;   // after its titles nothing waits for this scan, and the next one may run already
-                scanning = false; LogoSpark.Scan.stop();
+                scanning = pageScan = false; LogoSpark.Scan.stop();
                 if (current != null) current.scanFailed();
             });
         } }, "peanuts-scan").start();
