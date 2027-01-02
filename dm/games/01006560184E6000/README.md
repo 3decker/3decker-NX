@@ -93,9 +93,14 @@ Changing the cap in the middle of a fight took effect at once both ways. The sou
   | Online state | `[main+0x9af7078]+0xa20` | `[main+0xb156040]+0x498` |
 
   - **The one change:** the fight's step count also doubles when the last word is 1, whatever the mode. The words of the code around it are different too, so `nrs_words` knows both shapes and takes no other.
-  - **Online:** the byte at `+0x498` is the state of the game's rollback (0 off, 2 keeps snapshots, 3 in use). Offline it stays 0 by the game's own `NRS.SwitchOfflineMode`. A mission with its own flag (at `+0x763`; perhaps the tutorial or practice) may set it: there a cap of 30 would be as before this change, in slow motion.
+  - **Online:** the byte at `+0x498` is the state of the game's rollback (0 off, 1, 2 keeps snapshots, 3 in use). Any state but 0 keeps the forced mode out, and a cap of 30 is then in slow motion, as before this change. Which modes set it, read in the program:
+    - A mission decides it (`main+0x22d341c`) from its own `mInitialRollbackState` (`+0x750`) and `mEnableNetworkInputs` (`+0x763`). With the second off it stays 0 by the game's own `NRS.SwitchOfflineMode`, which is 1 from the start: offline fights, by the code.
+    - The tutorial, offline, turns on `NRS.SwitchForceRollbackEnable` (the game's own help text: it keeps snapshots to go back to the start of a chapter). That skips the rule above, so the state is not 0 there.
+    - The online modes (`UGameModeOnlineKoth` and another) turn on both mission values: 3, but 2 first while a start flag is set (`main+0x22d2d94`), and 2 again when `main+0x1eabdcc` steps down from 3.
+    - So **2 is both the tutorial and a moment of online play**: the byte alone does not tell them apart, and the check stays as it is. What may: the value of `NRS.SwitchForceRollbackEnable` beside a state of 2. Not proven (nobody has read both in online play), and not used.
+  - **In reports (since 2.1.9):** at a cap of 30 the log's part carries the last 12 changes of `30 fps reason: N at S s` (`hle_fpslock.c` `nrs_why`): 0 the cap is no longer 30, 1 the mode is in, 2 the game has asked for no mode yet, 3 the byte cannot be read, 4 the game forces a mode itself (it can be the 30 fps one), 0x101 to 0x103 the byte's state. No such line at a cap of 30: the profile's rows were not taken, or the log's part was not sent. Report #8227 (slow motion at 30, perhaps the tutorial) had no such line.
   - **At a cap of 60** its own 30 fps scenes get interval 2, as in 1.0.0.
-  - **Read in the code and tested on a PC** with its real words and addresses. **Not run on a phone.** To check: a fight's clock at 30, a Fatal Blow at 60, practice at 30.
+  - **Read in the code and tested on a PC** with its real words and addresses. **Not run on a phone.** To check: a fight's clock at 30, a Fatal Blow at 60, and the line above in the tutorial, practice and a fight at 30.
 
 ## Open
 

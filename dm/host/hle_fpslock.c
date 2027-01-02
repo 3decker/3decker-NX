@@ -1059,6 +1059,30 @@ static int rate_writable(const lock_t *L, int t) {
     return 0;
 }
 
+// 3DECKER-NX: why a NetherRealm game is in its own 30 fps mode or out of it, for reports: one line when that changes, with the second since the first present. Mortal Kombat 11: its
+// own word of reasons, the host's bit left out (fights that stay at 30 fps, report #8176). Mortal Kombat 1: nrs_why (a cap of 30 in slow motion, report #8227).
+// At most one each SKIP_SAY_S seconds, each SKIP_SAY_LATE_S after SKIP_SAY_N lines, and then the word as it is at that moment, so the last one always gets its line. The word is known each present anyway; the clock only while it differs from the last line
+#define SKIP_SAY_S 2
+#define SKIP_SAY_LATE_S 30
+#define SKIP_SAY_N 200
+static uint64_t skip_now(void) { return now_ns(); }
+static void skip_say(uint32_t word) {
+    static uint32_t said; static uint64_t t0, last; static int n;
+    word &= ~SKIP_REASON;
+    if (!t0) t0 = skip_now();
+    if (word == said) return;
+    uint64_t now = skip_now();
+    if (n && now - last < (n < SKIP_SAY_N ? SKIP_SAY_S : SKIP_SAY_LATE_S) * 1000000000ull) return;
+    said = word; last = now; n++;
+    LOG("main: 30 fps reason of the game %#x at %llu s", word, (unsigned long long)((now - t0) / 1000000000ull));
+}
+// Mortal Kombat 1's number in that line: 0 no cap of 30, 1 the 30 fps mode is in, 2 the game has asked for no mode yet, 3 its online byte cannot be read, 4 the game forces a mode of
+// its own, 0x100 + its online byte when that holds the mode off (1.29.0: 0x102 keeps snapshots, as its tutorial also does; 0x103 rollback in use). PRIVACY.md names what it says
+static uint32_t nrs_why(int target, int asked, int known, uint8_t online, int in) {
+    if (target != 30) return 0;
+    if (!known) return 3;
+    return online ? 0x100u + online : !asked ? 2 : in ? 1 : 4;
+}
 // 3DECKER-NX: the forced 30 fps mode (NRS_MODE_U8), every frame: in at a cap of 30 once the game has asked for a mode itself (its controller runs then) and outside online play; out
 // again, to 0, only when it is the host's. The game takes a changed mode at its next frame's start: time step, present interval and step count together
 // The mode the game runs in, as its begin-frame handler picks it (main+0x51f758c): the forced byte, else the first request in this order: unlocked, 30 fps, 30 fps paused, 60 fps
@@ -1083,6 +1107,7 @@ static void nrs_tick(int target, const char *src) {
         if (g_nrs.nlog < 16) { g_nrs.nlog++; LOG("main: %s: back to the mode the game picks (%s)", g_nrs.mode->what, held ? "online play" : src); }
     } else if (held && !g_nrs.held && g_nrs.nlog < 16) { g_nrs.nlog++; LOG("main: %s: not used in online play", g_nrs.mode->what); }
     g_nrs.held = (uint8_t)held;
+    skip_say(nrs_why(target, g_nrs.asked, known, online, g_nrs.in));
     int m = target == 60 && rd(a, &cur, sizeof cur) ? nrs_mode(cur, ask) : 0; uint32_t part;   // the byte as it is now: the host's own 3 is gone at 60
     if (m == 1 && g_nrs.part > 1 && rd((uint64_t)(uintptr_t)(base + g_nrs.part), &part, sizeof part) && part == 1) m = NRS_MODE_30;   // as its begin-frame handler does (1.29.0 main+0x2293128)
     nrs_scene_set(m == NRS_MODE_30 || m == NRS_PAUSED_30, src);
@@ -1095,23 +1120,6 @@ static uint32_t skip_put(uint64_t a, int on) {   // the word after it
     uint32_t *p = (uint32_t *)(uintptr_t)a, cur = __atomic_load_n(p, __ATOMIC_RELAXED), now; dm_guest_write_prepare(p, sizeof *p);
     do now = on ? cur | SKIP_REASON : cur & ~SKIP_REASON; while (!__atomic_compare_exchange_n(p, &cur, now, 0, __ATOMIC_RELAXED, __ATOMIC_RELAXED));
     return now;
-}
-// What the game's own word is (the host's bit left out), for a player whose fights stay at 30 fps (report #8176): one line when it changes, with the second since the first
-// present. At most one each SKIP_SAY_S seconds, each SKIP_SAY_LATE_S after SKIP_SAY_N lines, and then the word as it is at that moment, so the last one always gets its line.
-// The word is read each present anyway; the clock only while it differs from the last line
-#define SKIP_SAY_S 2
-#define SKIP_SAY_LATE_S 30
-#define SKIP_SAY_N 200
-static uint64_t skip_now(void) { return now_ns(); }
-static void skip_say(uint32_t word) {
-    static uint32_t said; static uint64_t t0, last; static int n;
-    word &= ~SKIP_REASON;
-    if (!t0) t0 = skip_now();
-    if (word == said) return;
-    uint64_t now = skip_now();
-    if (n && now - last < (n < SKIP_SAY_N ? SKIP_SAY_S : SKIP_SAY_LATE_S) * 1000000000ull) return;
-    said = word; last = now; n++;
-    LOG("main: 30 fps reason of the game %#x at %llu s", word, (unsigned long long)((now - t0) / 1000000000ull));
 }
 static void skip_tick(int target, const char *src) {
     if (!g_skip.skip) return;

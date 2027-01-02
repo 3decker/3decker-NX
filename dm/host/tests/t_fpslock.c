@@ -502,6 +502,21 @@ static void skip_say_check(void) {
     dup2(err, 2); close(err); fclose(f); g_held_ns = 0;
     assert(none == 0 && one == 1 && right && held == 1 && two == 2 && right2); assert(many > 200 && many < 320); assert(end);
 }
+// Mortal Kombat 1's reason (nrs_why), and its line through the real tick: the mode in, each state of the online byte, a mode the game forces, no cap of 30; written nowhere, one line a change
+static void nrs_why_check(void) {
+    assert(nrs_why(60, 1, 1, 0, 0) == 0 && nrs_why(0, 0, 0, 1, 0) == 0 && nrs_why(30, 1, 1, 0, 1) == 1 && nrs_why(30, 0, 1, 0, 0) == 2 && nrs_why(30, 1, 0, 1, 0) == 3 && nrs_why(30, 1, 1, 0, 0) == 4);
+    for (uint32_t s = 1; s < 256; s++) { uint32_t w = nrs_why(30, 1, 1, (uint8_t)s, 0); assert(w == 0x100 + s && !(w & SKIP_REASON)); }   // the bit skip_say leaves out is never in it
+    static _Alignas(16) uint8_t m[0x100], object[0x10]; static lock_t mode, online; g_mod[0].base = m;
+    mode = (lock_t){.what = "mode", .field = 0x20}; online = (lock_t){.what = "online", .ptr_off = 0x40, .field = 8}; g_nrs.mode = &mode; g_nrs.online = &online; g_nrs.part = 1; base = m;
+    *(uintptr_t *)(m + 0x40) = (uintptr_t)object; FILE *f = tmpfile(); assert(f); int err = dup(2); assert(dup2(fileno(f), 2) == 2);
+    const uint64_t s = 1000000000ull; char l[256], want[64]; g_held_ns = 100 * s; int bad = 0, k = 0;
+    static const struct { uint8_t byte, online, ask; int target; uint32_t why; } step[] = {{0, 0, 0, 30, 2}, {0, 0, 1, 30, 1}, {3, 2, 1, 30, 0x102}, {0, 3, 1, 30, 0x103}, {0, 0, 1, 30, 1}, {1, 0, 1, 30, 4}, {0, 0, 1, 60, 0}};
+    for (size_t i = 0; i < sizeof step / sizeof *step; i++) {
+        m[0x20] = step[i].byte; object[8] = step[i].online; m[0x24] = step[i].ask; for (int j = 0; j < 100; j++) nrs_tick(step[i].target, "test");
+        k = say_lines(l, sizeof l, f); snprintf(want, sizeof want, "of the game %#x at %d s", step[i].why, (int)i * 3); bad |= k != (int)i + 1 || !strstr(l, want); g_held_ns += 3 * s;
+    }
+    dup2(err, 2); close(err); fclose(f); g_held_ns = 0; assert(!bad);
+}
 static void skip_check(int which) {
     size_t len = 0xbe60000; uint8_t *b = mmap(NULL, len, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0); assert(b != MAP_FAILED);
     g_nmod = 1; strcpy(g_mod[0].name, "main"); g_mod[0].base = b; strcpy(g_mod[0].build_id, which == 4 ? "0b1d0b1d0b1d0b1d0b1d0b1d0b1d0b1e" : NRS_BUILD);
@@ -723,6 +738,7 @@ int main(void) {
     for (int i = 0; i < 4; i++) { pid_t p = fork(); assert(p >= 0); if (!p) { nrs_check(i); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }
     for (int i = 0; i < 13; i++) { pid_t p = fork(); assert(p >= 0); if (!p) { nrs_new_check(i); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }
     { pid_t p = fork(); assert(p >= 0); if (!p) { skip_say_check(); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }   // 3DECKER-NX
+    { pid_t p = fork(); assert(p >= 0); if (!p) { nrs_why_check(); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }   // 3DECKER-NX
     for (int i = 0; i < 7; i++) { pid_t p = fork(); assert(p >= 0); if (!p) { skip_check(i); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }   // 3DECKER-NX
     for (int i = 0; i < 2; i++) { pid_t p = fork(); assert(p >= 0); if (!p) { owed_check(i); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }   // 3DECKER-NX
     sead_rate_check();
