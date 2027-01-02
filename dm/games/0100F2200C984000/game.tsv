@@ -48,6 +48,10 @@ option	DM_NET_CLOCK	Clock answer without internet	For a game that stays on "Upda
 # README.md of this game: why it is on (a guess, not run on a phone)
 recommend	any	option.DM_NET_CLOCK=on
 
+# 3DECKER-NX: the game makes and finalizes a memory pool of 2 MiB for each piece it loads: about 13,700 before the title and about a thousand each time characters or gear load, 2 to 5 ms each
+# where the game finalizes it (players' logs, README.md). On a worker the game goes on. Off: no phone has run it with this game
+option	DM_VK_GIVEBACK_ASYNC	Faster loading test	For menus and loads that are very slow: gives back used graphics memory on another thread, so the game does not wait for it. Untested. Turn it off if the picture breaks or the game closes. Restart the game to apply.	restart
+
 # ---- Frame rate ----
 # 3DECKER-NX: at a cap of 30 the game draws every second of its 1/60 s steps, as in its own menus and Fatalities, so a phone that gives 30 fps plays at normal speed. Never in online
 # play. README.md, Frame rate. Not run on a phone

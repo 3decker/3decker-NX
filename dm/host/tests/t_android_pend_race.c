@@ -81,7 +81,25 @@ static int run(void) {
     printf("give-back ended: %d; give-back end %d, release map %d (expected after it); range inaccessible after both: %d\n", atomic_load(&gave_back), atomic_load(&giveback_end), atomic_load(&release_map), none);
     return atomic_load(&gave_back) && atomic_load(&giveback_end) < atomic_load(&release_map) && none == 1 ? 0 : 1;
 }
+// 3DECKER-NX: the limit of what waits for the give-back worker (vkgq_*): Mortal Kombat 11's start, 13,700 pools of 2 MiB made and finalized faster than the worker ends them
+static int queue_limit(void) {
+    const uint64_t M = 1 << 20; uint64_t q = 0, most = 0; int queued = 0, here = 0, bad = 0;
+    for (int i = 0; i < 13700; i++) {
+        if (vkgq_take(&q, 2 * M, VKGQ_MAX)) queued++; else here++;
+        if (q > most) most = q;
+        if (i % 2) vkgq_end(&q, 2 * M);   // the worker ends one job for each two made
+    }
+    bad |= most > VKGQ_MAX || !here || queued <= 6850 || queued + here != 13700;
+    while (q) vkgq_end(&q, 2 * M);
+    bad |= !vkgq_take(&q, 256 * M, VKGQ_MAX) || vkgq_take(&q, 4096, VKGQ_MAX) || q != 256 * M;   // an empty queue takes one larger than the limit, and nothing more
+    vkgq_end(&q, 256 * M); bad |= q != 0 || !vkgq_take(&q, VKGQ_MAX, VKGQ_MAX) || vkgq_take(&q, 1, VKGQ_MAX);
+    q = 0; int all = 0; for (int i = 0; i < 13700; i++) all += vkgq_take(&q, 2 * M, 0);   // a profile with pool_giveback async: no limit, the worker gets every pool
+    bad |= all != 13700 || q != 27400 * M;
+    printf("queue limit: %d on the worker, %d on the game's thread, %d MiB waiting at most: %s\n", queued, here, (int)(most >> 20), bad ? "FAILED" : "ok");
+    return bad;
+}
 int main(void) {
+    if (queue_limit()) return 1;
     PGSZ = (size_t)getpagesize();
     // The old order in a child: it must fault, or the staging no longer shows the race
     fflush(stdout);

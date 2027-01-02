@@ -1,0 +1,9 @@
+games	010099C022B96000 0100FD8022DAA000
+area	juego
+kind	sonido
+status	en prueba
+tier	todas
+es	Super Mario Galaxy 1 y 2: nueva opción «Sonidos fuertes más suaves», para los chasquidos cuando el sonido es fuerte. Viene apagada. No hay que preparar nada otra vez. No la hemos probado en un teléfono y no sabemos si quita todos los chasquidos.
+pt	Super Mario Galaxy 1 e 2: nova opção «Sons altos mais suaves», para os estalos quando o som está alto. Vem desligada. Não é preciso preparar nada de novo. Ainda não testamos em um celular e não sabemos se tira todos os estalos.
+en	Super Mario Galaxy 1 and 2: new option “Softer loud sounds”, for crackles when the sound is loud. It comes turned off. Nothing has to be prepared again. Not tested on a phone, and we do not know whether it removes every crackle.
+source	dm/host/hle_audio.c mix_out; dm/games/010099C022B96000/README.md

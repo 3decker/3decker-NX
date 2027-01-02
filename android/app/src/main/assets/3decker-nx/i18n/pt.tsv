@@ -713,6 +713,10 @@ Replay on game thread	Gráficos na thread do jogo
 Replays the graphics on the game's own thread instead of a separate one, against hangs where the screen freezes and the game stops. Slower. Untested. Restart the game to apply.	Processa os gráficos na própria thread do jogo em vez de numa separada, contra travamentos em que a tela congela e o jogo para. Mais lento. Não testado. Reinicie o jogo para aplicar.
 Cutscene speed fix	Correção de velocidade das cenas
 Stops the sound from holding the game's frames, so cutscenes do not drop to about 20 fps. Untested. Restart the game to apply.	Impede que o som segure os quadros do jogo, para que as cenas não caiam para uns 20 fps. Não testado. Reinicie o jogo para aplicar.
+Faster loading test	Teste de carregamento mais rápido
+For menus and loads that are very slow: gives back used graphics memory on another thread, so the game does not wait for it. Untested. Turn it off if the picture breaks or the game closes. Restart the game to apply.	Para menus e carregamentos muito lentos: devolve a memória gráfica já usada em outra thread, para o jogo não esperar por ela. Não testado. Desligue se a imagem ficar errada ou o jogo fechar. Reinicie o jogo para aplicar.
+Softer loud sounds	Sons altos mais suaves
+For crackles when the sound is loud: the loudest parts are rounded off instead of cut. Untested. Restart the game to apply.	Para estalos quando o som está alto: arredonda as partes mais altas em vez de cortá-las. Não testado. Reinicie o jogo para aplicar.
 Sound effects fix	Correção de efeitos sonoros
 Keeps sound effects and voices from being cut off after a short audio stall, as Peach's letter at the start. Untested. Restart the game to apply.	Evita que os efeitos sonoros e as vozes sejam cortados após um breve travamento do áudio, como a carta da Peach no início. Não testado. Reinicie o jogo para aplicar.
 Audio thread priority	Prioridade das threads de som

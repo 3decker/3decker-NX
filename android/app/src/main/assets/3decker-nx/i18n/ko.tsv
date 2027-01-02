@@ -714,6 +714,10 @@ Replay on game thread	게임 스레드에서 재생
 Replays the graphics on the game's own thread instead of a separate one, against hangs where the screen freezes and the game stops. Slower. Untested. Restart the game to apply.	화면이 멈추고 게임이 멎는 현상에 대비해, 그래픽을 별도 스레드 대신 게임 자체 스레드에서 재생해요. 더 느려요. 테스트 전이에요. 적용하려면 게임을 다시 시작하세요.
 Cutscene speed fix	컷신 속도 수정
 Stops the sound from holding the game's frames, so cutscenes do not drop to about 20 fps. Untested. Restart the game to apply.	소리가 게임 프레임을 붙잡지 않게 해서, 컷신이 약 20 fps로 떨어지지 않게 해요. 테스트 전이에요. 적용하려면 게임을 다시 시작하세요.
+Faster loading test	빠른 로딩 시험
+For menus and loads that are very slow: gives back used graphics memory on another thread, so the game does not wait for it. Untested. Turn it off if the picture breaks or the game closes. Restart the game to apply.	메뉴와 로딩이 매우 느릴 때: 다 쓴 그래픽 메모리를 다른 스레드에서 반환해 게임이 기다리지 않게 합니다. 테스트되지 않았습니다. 화면이 깨지거나 게임이 종료되면 끄세요. 적용하려면 게임을 다시 시작하세요.
+Softer loud sounds	큰 소리 부드럽게
+For crackles when the sound is loud: the loudest parts are rounded off instead of cut. Untested. Restart the game to apply.	소리가 클 때 나는 지직거림용: 가장 큰 부분을 자르지 않고 둥글게 만듭니다. 테스트되지 않았습니다. 적용하려면 게임을 다시 시작하세요.
 Sound effects fix	효과음 수정
 Keeps sound effects and voices from being cut off after a short audio stall, as Peach's letter at the start. Untested. Restart the game to apply.	Peach의 편지 첫 장면처럼 짧은 오디오 끊김 뒤에 효과음과 음성이 잘리지 않게 해요. 테스트 전이에요. 적용하려면 게임을 다시 시작하세요.
 Audio thread priority	오디오 스레드 우선순위

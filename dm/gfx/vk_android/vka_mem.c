@@ -1976,6 +1976,10 @@ static void lazy_release_note(uintptr_t lo, uintptr_t hi) {
 // still being given back (vka_mem_release) waits for it first, since the host maps fresh pages there next
 typedef struct gb_job { struct gb_job *next; segvec v; uintptr_t lo, hi; } gb_job;
 static gb_job *g_gb_head, *g_gb_tail; static pthread_mutex_t g_gbmu = PTHREAD_MUTEX_INITIALIZER; static pthread_cond_t g_gbcv = PTHREAD_COND_INITIALIZER;
+// 3DECKER-NX: what waits for the worker has a limit (vka_pend.h vkgq_*, under g_gbmu). Until its job runs a pool still holds its GPU memory, and Mortal Kombat 11 makes and finalizes some
+// 13,700 pools of 2 MiB while it starts (27 GB in all), faster than one thread gives them back: past the limit the thread that finalizes the pool gives it back itself, as without the worker. Only where the
+// option turned the worker on: a game whose profile asks for it (pool_giveback async) has no limit, as before
+static uint64_t g_gb_bytes;
 static int giveback_async(void) {
     static int v = -1;
     if (v < 0) { v = VKA_ENV("DM_VK_GIVEBACK_ASYNC", DM_GAME_POOL_GIVEBACK_ASYNC) != 0; if (v) VLOG("pool give-backs on a worker thread (DM_VK_GIVEBACK_ASYNC=1, or this game's default)"); }
@@ -1991,6 +1995,7 @@ static void *gb_worker(void *arg) {
         unplace_all(&j->v);
         fb_gone(j->lo, j->hi, 1);
         pend_done(j->lo, j->hi);   // (the job's own entry, made at mtl_pool_del: a release of the range waits until here)
+        pthread_mutex_lock(&g_gbmu); vkgq_end(&g_gb_bytes, j->hi - j->lo); pthread_mutex_unlock(&g_gbmu);   // 3DECKER-NX
         free(j);
     }
     return NULL;
@@ -2001,13 +2006,18 @@ static void gb_start(void) {
     int r = pthread_create(&t, &a, gb_worker, NULL); pthread_attr_destroy(&a); g_gb_ok = !r;
     if (g_gb_ok) pthread_setname_np(t, "dm-giveback"); else VRED("pool give-backs: no worker thread (error %d): given back on the game's thread", r);
 }
-static int giveback_queue(segvec *v, uintptr_t lo, uintptr_t hi) {   // 1 = queued for the worker (v taken), 0 = give it back here
+static int giveback_queue(segvec *v, uintptr_t lo, uintptr_t hi) {   // 1 = queued for the worker (v taken), 0 = give it back here (3DECKER-NX: also when too much waits)
     static pthread_once_t once = PTHREAD_ONCE_INIT;
     pthread_once(&once, gb_start);
     if (!g_gb_ok) return 0;
     gb_job *j = malloc(sizeof *j); if (!j) return 0;
-    *j = (gb_job){NULL, *v, lo, hi}; *v = (segvec){0};
     pthread_mutex_lock(&g_gbmu);
+    if (!vkgq_take(&g_gb_bytes, hi - lo, DM_GAME_POOL_GIVEBACK_ASYNC ? 0 : VKGQ_MAX)) {   // 3DECKER-NX: the worker is behind: v stays the caller's. No limit for a profile that asks for the worker
+        pthread_mutex_unlock(&g_gbmu); free(j);
+        static _Atomic int nl; if (!atomic_fetch_add(&nl, 1)) VLOG("pool give-backs: %d MiB wait for the worker thread: the next ones are given back on the game's thread until it catches up", (int)(VKGQ_MAX >> 20));
+        return 0;
+    }
+    *j = (gb_job){NULL, *v, lo, hi}; *v = (segvec){0};
     if (g_gb_tail) g_gb_tail->next = j; else g_gb_head = j;
     g_gb_tail = j;
     pthread_cond_signal(&g_gbcv); pthread_mutex_unlock(&g_gbmu);

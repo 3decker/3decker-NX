@@ -72,3 +72,7 @@ option	DM_PAD_TABLETOP	Two controllers in Handheld mode	With a second controller
 # report #2570: not yet confirmed by a player
 # its author's choice, not measured by us: README.md
 recommend	any	option.DM_PAD_TABLETOP=on
+
+# 3DECKER-NX: pools of about 2.5 MiB are finalized all through a fight, up to one in six frames, 2 to 7 ms each where the game finalizes them (players' logs, README.md). Off: no phone has run
+# it with this game
+option	DM_VK_GIVEBACK_ASYNC	Faster loading test	For menus and loads that are very slow: gives back used graphics memory on another thread, so the game does not wait for it. Untested. Turn it off if the picture breaks or the game closes. Restart the game to apply.	restart

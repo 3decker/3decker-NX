@@ -52,6 +52,7 @@ Game-specific findings. The general host changes they led to are listed under [F
 - Its 14,766 vertex shaders have no transform feedback.
 - Attachment loads and stores per frame on the Mac went from 1,100 to 700 MB once an inline uniform update inside a render pass stopped ending the pass ([development.md, Power](../../../peanuts-docs/development/development.md#power)).
 
+- **Delay in the controls (report #8043, Adreno 825, 2.1.4, mods on; open, cause not known).** The log is of a run at 38 to 41 fps with a cap of 60: about 25 ms of game and 25 ms from recording to the end of the GPU work for each picture. Frame generation is on in the settings, but every `fps:` line says `frame generation unavailable`: it did not run, so it is not the cause. Nothing in this log differs from an older version's. Missing: a run without mods, and a log of a version the player calls right.
 - **Rain and smoke effects blank (Android, upstream PR #3230, sin probar en 3decker-NX).** The effect textures have the `IMAGE` flag and are registered before their data is in memory, so `tex_dirty_upload`'s first-sample tracking left them out and the raindrop (32x64 R8) stayed a cleared image. With the key in force, an `IMAGE` texture first used as a sample is tracked too (`vka_tf_first_image`, both renderers). `DM_VK_DIRTY_IMAGE=0` gives the old behaviour. Crash Bandicoot N. Sane Trilogy, the other game with the key, gets it as well.
 
 ## Command memory

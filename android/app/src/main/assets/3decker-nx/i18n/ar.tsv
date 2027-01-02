@@ -714,6 +714,10 @@ Replay on game thread	إعادة التنفيذ على مسار اللعبة
 Replays the graphics on the game's own thread instead of a separate one, against hangs where the screen freezes and the game stops. Slower. Untested. Restart the game to apply.	يعيد تنفيذ الرسوميات على مسار اللعبة نفسه بدل مسار منفصل، لمنع تعليق تتجمد فيه الشاشة وتتوقف اللعبة. أبطأ. لم يُختبر. أعد تشغيل اللعبة للتطبيق.
 Cutscene speed fix	إصلاح سرعة المشاهد السينمائية
 Stops the sound from holding the game's frames, so cutscenes do not drop to about 20 fps. Untested. Restart the game to apply.	يمنع الصوت من حبس إطارات اللعبة، فلا تنخفض المشاهد السينمائية إلى نحو 20 إطارًا. لم يُختبر. أعد تشغيل اللعبة للتطبيق.
+Faster loading test	تجربة تحميل أسرع
+For menus and loads that are very slow: gives back used graphics memory on another thread, so the game does not wait for it. Untested. Turn it off if the picture breaks or the game closes. Restart the game to apply.	للقوائم والتحميل البطيء جدًا: تعيد ذاكرة الرسومات المستخدمة في خيط آخر، حتى لا تنتظرها اللعبة. لم تُجرَّب. أوقفها إذا فسدت الصورة أو أُغلقت اللعبة. أعد تشغيل اللعبة للتطبيق.
+Softer loud sounds	أصوات عالية أنعم
+For crackles when the sound is loud: the loudest parts are rounded off instead of cut. Untested. Restart the game to apply.	للطقطقة عندما يكون الصوت عاليًا: تُدوَّر أعلى الأجزاء بدلًا من قصّها. لم تُجرَّب. أعد تشغيل اللعبة للتطبيق.
 Sound effects fix	إصلاح المؤثرات الصوتية
 Keeps sound effects and voices from being cut off after a short audio stall, as Peach's letter at the start. Untested. Restart the game to apply.	يمنع قطع المؤثرات الصوتية والأصوات بعد توقف قصير للصوت، كرسالة Peach في البداية. لم يُختبر. أعد تشغيل اللعبة للتطبيق.
 Audio thread priority	أولوية مسار الصوت

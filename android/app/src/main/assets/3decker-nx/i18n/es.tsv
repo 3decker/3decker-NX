@@ -713,6 +713,10 @@ Replay on game thread	Gráficos en el hilo del juego
 Replays the graphics on the game's own thread instead of a separate one, against hangs where the screen freezes and the game stops. Slower. Untested. Restart the game to apply.	Procesa los gráficos en el propio hilo del juego en vez de en uno aparte, contra cuelgues en los que la pantalla se congela y el juego se detiene. Más lento. Sin probar. Reinicia el juego para aplicarlo.
 Cutscene speed fix	Arreglo de velocidad de escenas
 Stops the sound from holding the game's frames, so cutscenes do not drop to about 20 fps. Untested. Restart the game to apply.	Evita que el sonido retenga los cuadros del juego, para que las escenas no bajen a unos 20 fps. Sin probar. Reinicia el juego para aplicarlo.
+Faster loading test	Prueba de carga más rápida
+For menus and loads that are very slow: gives back used graphics memory on another thread, so the game does not wait for it. Untested. Turn it off if the picture breaks or the game closes. Restart the game to apply.	Para menús y cargas muy lentos: devuelve la memoria gráfica ya usada en otro hilo, para que el juego no la espere. Sin probar. Apágalo si la imagen se ve mal o el juego se cierra. Reinicia el juego para aplicarlo.
+Softer loud sounds	Sonidos fuertes más suaves
+For crackles when the sound is loud: the loudest parts are rounded off instead of cut. Untested. Restart the game to apply.	Para chasquidos cuando el sonido es fuerte: redondea las partes más altas en vez de cortarlas. Sin probar. Reinicia el juego para aplicarlo.
 Sound effects fix	Arreglo de efectos de sonido
 Keeps sound effects and voices from being cut off after a short audio stall, as Peach's letter at the start. Untested. Restart the game to apply.	Evita que los efectos de sonido y las voces se corten tras un breve atasco del audio, como la carta de Peach al empezar. Sin probar. Reinicia el juego para aplicarlo.
 Audio thread priority	Prioridad de los hilos de sonido

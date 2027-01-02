@@ -713,6 +713,10 @@ Replay on game thread	Replay di thread game
 Replays the graphics on the game's own thread instead of a separate one, against hangs where the screen freezes and the game stops. Slower. Untested. Restart the game to apply.	Memutar ulang grafis di thread milik game, bukan thread terpisah, untuk mengatasi macet saat layar membeku dan game berhenti. Lebih lambat. Belum diuji. Mulai ulang game untuk menerapkan.
 Cutscene speed fix	Perbaikan kecepatan cutscene
 Stops the sound from holding the game's frames, so cutscenes do not drop to about 20 fps. Untested. Restart the game to apply.	Mencegah suara menahan frame game, supaya cutscene tidak turun ke sekitar 20 fps. Belum diuji. Mulai ulang game untuk menerapkan.
+Faster loading test	Uji pemuatan lebih cepat
+For menus and loads that are very slow: gives back used graphics memory on another thread, so the game does not wait for it. Untested. Turn it off if the picture breaks or the game closes. Restart the game to apply.	Untuk menu dan pemuatan yang sangat lambat: mengembalikan memori grafis yang sudah dipakai di thread lain, agar game tidak menunggunya. Belum diuji. Matikan jika gambar rusak atau game tertutup. Mulai ulang game untuk menerapkan.
+Softer loud sounds	Suara keras lebih halus
+For crackles when the sound is loud: the loudest parts are rounded off instead of cut. Untested. Restart the game to apply.	Untuk bunyi gemeretak saat suara keras: bagian paling keras dibulatkan, bukan dipotong. Belum diuji. Mulai ulang game untuk menerapkan.
 Sound effects fix	Perbaikan efek suara
 Keeps sound effects and voices from being cut off after a short audio stall, as Peach's letter at the start. Untested. Restart the game to apply.	Mencegah efek suara dan suara karakter terpotong setelah audio tersendat sebentar, seperti surat Peach di awal. Belum diuji. Mulai ulang game untuk menerapkan.
 Audio thread priority	Prioritas thread audio
