@@ -656,7 +656,7 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | Sniper Elite 4 (Asian release) | `0100C11012C68000` | Another edition of a game already here (same program as `010007B010FCC000`), not tested yet in this app; update v131072 |
 | CRYMACHINA (NIS America release) | `010055B01AA08000` | Another edition of a game already here (same program as `01001AD01ABE8000`), not tested yet in this app; update v196608 |
 | Child of Light Ultimate Edition (standalone) | `01007D000AD8A000` | Another edition of a game already here (same program as `01006C70146A2001`), not tested yet in this app; base version 1.0 |
-| Cars 3: Driven to Win (another edition) | `0100744001588000` | Another edition of a game already here (same program as `01008D1001512000`), not tested yet in this app; base version 1.0.0 |
+| Cars 3: Driven to Win (another edition) | `0100744001588000` | Another edition of a game already here (same program as `01008D1001512000`), not tested yet in this app; versions 1.0.0 and 1.0.2 |
 | Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles 2 (Korean release) | `01001080208AA000` | Another edition of a game already here (same program as `0100AD80208A8000`), not tested yet in this app; update 1.80 |
 | SWORD ART ONLINE Fractured Daydream (Japanese release) | `010009D018A06000` | Another edition of a game already here (same program as `0100478018A0E000`), not tested yet in this app; update 1.5.0.0 |
 | PAC-MAN WORLD 2 Re-PAC (Japanese release) | `010065A01CFB6000` | Another edition of a game already here (same program as `0100C2801CFB8000`), not tested yet in this app; update 1.0.4 |
@@ -712,6 +712,9 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | Eiyuden Chronicle: Rising | `010039B015CB6000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (b250a1c0, by boomerkuigi; GPL-3.0-only), not tested yet in this app; update 1.02 (v131072). It has only been played with a Turnip driver |
 | Super Meat Boy | `01004F8006A78000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (a558aff5, by Moyka009; GPL-3.0-only), not tested yet in this app; base version 1.0.0 (v0). It has only been played with a Turnip driver |
 | BUNNY GARDEN 2 | `01007390285AE000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (88a60591, by boomerkuigi; GPL-3.0-only), not tested yet in this app; base version 1.0.4 (v0). It has only been played with a Turnip driver |
+| DYNASTY WARRIORS 8: Xtreme Legends Definitive Edition | `0100E9A00CB30000` | Profile from [quinaaa/quinaport-android](https://github.com/quinaaa/quinaport-android) (d329ce75, by Quina; GPL-3.0-or-later), not tested yet in this app; base version 1.0.0 (v0). It makes a few shaders when it starts: the app saves them the first time and then finishes preparing |
+| WARRIORS OROCHI 4 Ultimate | `010016A00AEC0000` | Profile from [quinaaa/quinaport-android](https://github.com/quinaaa/quinaport-android) (ab8a0534, by Quina; GPL-3.0-or-later), not tested yet in this app; update 1.0.13 (v524288). It makes a few shaders when it starts: the app saves them the first time and then finishes preparing. Versions older than 1.0.13 are not accepted |
+| Ooblets | `0100BA101712A000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (c10ed270, by mrsnicoleahall; GPL-3.0-only), not tested yet in this app; update 1.4.45 (v1376256). It has only been played with a Turnip driver |
 
 <a id="games-183-nx"></a>
 Only run on a Mac (Switch 1):
@@ -870,7 +873,7 @@ Only run on a Mac (Switch 1):
 | SEGA Genesis – Nintendo Switch Online | `0100B3C014BDA000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (db0c6fec, by seedds; MIT), not tested yet in this app and never run on Android; update 3.1.1 (v851968) |
 | The Patrick Star Game | `01008AF01AD22000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (c88bd164, by idanfilmedit-art; MIT), not tested yet in this app and never run on Android; update 1.0.1 (v1) |
 | Touhou Koumakyou: New Classic - the Embodiment of Scarlet Devil | `01007680281C2000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (6bff0afa, by BalkrishanSingh; MIT), not tested yet in this app and never run on Android; update 1.08 (v393216) |
-| Cars 3: Driven to Win | `01008D1001512000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (77f6ea95, by th0mcat; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0) |
+| Cars 3: Driven to Win | `01008D1001512000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (77f6ea95, by th0mcat; MIT), not tested yet in this app and never run on Android; versions 1.0.0 (v0) and 1.0.2 (v131072) |
 | Fit Boxing 3 | `0100AC101BFA2000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (011af6f5, by TAKAGIVEGETA; MIT), not tested yet in this app and never run on Android; update 1.3.0 (v524288) |
 | SEGA AGES OUTRUN | `0100D4D00AC62000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (749c4773, by seedds; MIT), not tested yet in this app and never run on Android; update 1.1.0 (v65536) |
 | Tale of Immortal | `0100FB701C48C000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (3a74d23f, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.9 (v131072) |
@@ -1629,7 +1632,7 @@ too. Each needs the game versions it was made for.
 
 <!-- PEANUTS begin: the Supported games table, written by peanuts/scripts/games_catalog.py from peanuts/games.tsv, peanuts/release-titles.txt and the profiles. Edit peanuts/games.tsv, not this table -->
 
-This table has the 1192 Switch 1 games with a profile in Peanuts Native 0.2.2.1. A profile is how the app prepares a game, not a promise that it works: many of these games are untested. The [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) has what players report of each game. The table also lists 1 Switch 2 game that the same engine plays, not counted here: Yoshi and the Mysterious Book. The count of Switch 1 profiles is 22 higher than that number, because 22 of them are for another program of a game listed here. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
+This table has the 1191 Switch 1 games with a profile in Peanuts Native 0.2.2.1. A profile is how the app prepares a game, not a promise that it works: many of these games are untested. The [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) has what players report of each game. The table also lists 1 Switch 2 game that the same engine plays, not counted here: Yoshi and the Mysterious Book. The count of Switch 1 profiles is 22 higher than that number, because 22 of them are for another program of a game listed here. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
 
 | Game | Title ID | Game update | Companion | Brought by |
 |---|---|---|---|---|
@@ -1788,8 +1791,8 @@ This table has the 1192 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Captain Tsubasa: Rise of New Champions | `0100EAE010560000` | 1048576 | No |  |
 | Cardfight!! Vanguard Dear Days 2 | `0100B6F01DAF6000` | 1.7.2 | No |  |
 | CARRION | `0100B1600E9AE000` | 1.0.12 | No |  |
-| Cars 3: Driven to Win | `01008D1001512000` | 1.0.0 | No |  |
-| Cars 3: Driven to Win (another edition) | `0100744001588000` | 1.0.0 | No |  |
+| Cars 3: Driven to Win | `01008D1001512000` | 1.0.0, 1.0.2 | No |  |
+| Cars 3: Driven to Win (another edition) | `0100744001588000` | 1.0.0, 1.0.2 | No |  |
 | Castlevania Dominus Collection | `0100FA501AF90000` | 1.3.1 | No |  |
 | Castlevania: Belmont's Curse | `0100BA4026E94000` | 1.1.0, 1.1.4 | Yes |  |
 | Cat Quest III | `010088501B8F2000` | 1.4.7 | No |  |
@@ -1932,6 +1935,7 @@ This table has the 1192 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Dungeons of Dreadrock - The Dead King's Secret | `0100DC601B96E000` | 1.07 | No |  |
 | DUSK | `01007740160D4000` | 1.02 | No |  |
 | Dying Light Platinum Edition | `01008C8012920000` | 1.0.5 | No |  |
+| DYNASTY WARRIORS 8: Xtreme Legends Definitive Edition | `0100E9A00CB30000` | 1.0.0 | No |  |
 | EA SPORTS FC 24 | `0100BDB01A0E6000` | 1.53.dd6d | No |  |
 | EA SPORTS FC 25 | `010054E01D878000` | 1.7e.e73a | No |  |
 | EA SPORTS FC 26 | `01004FF021942000` | 1.8b.4f9e | No |  |
@@ -2301,6 +2305,7 @@ This table has the 1192 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | One Piece Odyssey Deluxe Edition | `0100D9601A994000` | 1.0.0 | No |  |
 | One Piece: Pirate Warriors 4 | `01008FE00E2F6000` | 1.0.0, 1.8.7 | No |  |
 | ONE PIECE: Pirate Warriors 4 (Asia) | `010089C00DA6A000` | 1.8.7 | No |  |
+| Ooblets | `0100BA101712A000` | 1.4.45 | No |  |
 | Opus Magnum: Complete Edition | `0100BE1025DA8000` | 1.4.1 | No |  |
 | OPUS: The Day We Found Earth | `010049C0075F0000` | 3.1.0 | No |  |
 | Ori and the Blind Forest: Definitive Edition | `010061D00DB74000` | 1.0.2 | No | <a href="https://github.com/ltkien0105"><img src="https://img.shields.io/badge/ltkien0105-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="ltkien0105"></a> |
@@ -2783,6 +2788,7 @@ This table has the 1192 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Warhammer Survivors | `0100CAA026246000` | 1.0.0 | No |  |
 | WarioWare: Get It Together! | `0100563010E0C000` | 1.0.0 | No | <a href="https://github.com/intermission88"><img src="https://img.shields.io/badge/intermission88-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="intermission88"></a> |
 | WarioWare: Move It! | `010045B018EC2000` | 1.0.0 | No |  |
+| WARRIORS OROCHI 4 Ultimate | `010016A00AEC0000` | 1.0.13 | No |  |
 | We Love Katamari REROLL + Royal Reverie | `010089D018D18000` | 1.0.2, 1.0.3 | No | <a href="https://github.com/Filip722"><img src="https://img.shields.io/badge/Filip722-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Filip722"></a> |
 | Webbed | `0100842014E72000` | 1.0.0 | No |  |
 | Well Dweller | `0100217023F6C000` | 1.0.0 | No |  |

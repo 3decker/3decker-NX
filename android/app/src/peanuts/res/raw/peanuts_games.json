@@ -1195,7 +1195,10 @@
     "010034500641A000",
     "010039B015CB6000",
     "01004F8006A78000",
-    "01007390285AE000"
+    "01007390285AE000",
+    "0100E9A00CB30000",
+    "010016A00AEC0000",
+    "0100BA101712A000"
   ],
   "games": [
     {
@@ -4385,13 +4388,18 @@
       "profile_name": "Cars 3: Driven to Win",
       "builds": [
         {
+          "version": "v131072",
+          "number": 131072,
+          "display": "1.0.2"
+        },
+        {
           "version": "v0",
           "number": 0,
           "display": "1.0.0"
         }
       ],
-      "readme_update": "1.0.0",
-      "package": "v0",
+      "readme_update": "1.0.0, 1.0.2",
+      "package": "v131072",
       "companion": false,
       "since": null,
       "contributors": [],
@@ -4405,13 +4413,18 @@
       "profile_name": "Cars 3: Driven to Win (another edition)",
       "builds": [
         {
+          "version": "v131072",
+          "number": 131072,
+          "display": "1.0.2"
+        },
+        {
           "version": "v0",
           "number": 0,
           "display": "1.0.0"
         }
       ],
-      "readme_update": "1.0.0",
-      "package": "v0",
+      "readme_update": "1.0.0, 1.0.2",
+      "package": "v131072",
       "companion": false,
       "since": null,
       "contributors": [],
@@ -7395,6 +7408,26 @@
       "aka": [],
       "profile": "dm/games/01008C8012920000/game.tsv",
       "note": "dm/games/01008C8012920000/README.md"
+    },
+    {
+      "title_id": "0100E9A00CB30000",
+      "name": "DYNASTY WARRIORS 8: Xtreme Legends Definitive Edition",
+      "profile_name": "DYNASTY WARRIORS 8: Xtreme Legends Definitive Edition",
+      "builds": [
+        {
+          "version": "v0",
+          "number": 0,
+          "display": "1.0.0"
+        }
+      ],
+      "readme_update": "1.0.0",
+      "package": "v0",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100E9A00CB30000/game.tsv",
+      "note": "dm/games/0100E9A00CB30000/README.md"
     },
     {
       "title_id": "0100BDB01A0E6000",
@@ -15096,6 +15129,26 @@
       "aka": [],
       "profile": "dm/games/010089C00DA6A000/game.tsv",
       "note": "dm/games/010089C00DA6A000/README.md"
+    },
+    {
+      "title_id": "0100BA101712A000",
+      "name": "Ooblets",
+      "profile_name": "Ooblets",
+      "builds": [
+        {
+          "version": "v1376256",
+          "number": 1376256,
+          "display": "1.4.45"
+        }
+      ],
+      "readme_update": "1.4.45",
+      "package": "v1376256",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100BA101712A000/game.tsv",
+      "note": "dm/games/0100BA101712A000/README.md"
     },
     {
       "title_id": "0100BE1025DA8000",
@@ -25044,6 +25097,26 @@
       "aka": [],
       "profile": "dm/games/010045B018EC2000/game.tsv",
       "note": "dm/games/010045B018EC2000/README.md"
+    },
+    {
+      "title_id": "010016A00AEC0000",
+      "name": "WARRIORS OROCHI 4 Ultimate",
+      "profile_name": "WARRIORS OROCHI 4 Ultimate",
+      "builds": [
+        {
+          "version": "v524288",
+          "number": 524288,
+          "display": "1.0.13"
+        }
+      ],
+      "readme_update": "1.0.13",
+      "package": "v524288",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/010016A00AEC0000/game.tsv",
+      "note": "dm/games/010016A00AEC0000/README.md"
     },
     {
       "title_id": "010089D018D18000",

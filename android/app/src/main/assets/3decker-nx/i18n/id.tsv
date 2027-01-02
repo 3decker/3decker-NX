@@ -8515,3 +8515,5 @@ Direct NSP/XCI: the game reads your original NSP/XCI files, with no .nup copy. K
 A check found data in these files that does not match its checksums.	Pemeriksaan menemukan data di file ini yang tidak cocok dengan checksum-nya.
 You can still play, but the game may stop or look wrong where it reads that data.	Kamu tetap bisa bermain, tetapi game bisa berhenti atau tampil salah saat membaca data itu.
 Your copy of the game is most likely damaged.	Kemungkinan besar salinan game kamu rusak.
+Stiff characters fix	Perbaikan karakter kaku
+Writes one kind of comparison in a shorter form that gives the same result, for characters that stay in one pose. Another project saw that help; untested here. Restart the game to apply.	Menulis satu jenis perbandingan dalam bentuk lebih pendek dengan hasil yang sama, untuk karakter yang tetap dalam satu pose. Proyek lain melihat ini membantu; belum diuji di sini. Mulai ulang game untuk menerapkan.

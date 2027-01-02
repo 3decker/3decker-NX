@@ -8277,3 +8277,5 @@ Direct NSP/XCI: the game reads your original NSP/XCI files, with no .nup copy. K
 A check found data in these files that does not match its checksums.	Una revisión encontró en estos archivos datos que no coinciden con sus sumas de control.
 You can still play, but the game may stop or look wrong where it reads that data.	Puedes jugar igual, pero el juego puede cerrarse o verse mal cuando lea esos datos.
 Your copy of the game is most likely damaged.	Lo más probable es que tu copia del juego esté dañada.
+Stiff characters fix	Arreglo de personajes rígidos
+Writes one kind of comparison in a shorter form that gives the same result, for characters that stay in one pose. Another project saw that help; untested here. Restart the game to apply.	Escribe un tipo de comparación de forma más corta, con el mismo resultado, para personajes que se quedan en una sola pose. Otro proyecto vio que ayuda; aquí está sin probar. Reinicia el juego para aplicarlo.

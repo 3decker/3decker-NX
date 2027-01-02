@@ -346,6 +346,15 @@ Finding, keying and translating shaders (`dm/gfx/tools/shader_split.py`, `dmsh_b
 - **Fix:** `dm/gfx/tools/ssr_ktlink.py` reads each entry. An entry in another form is read as it is stored, and the log says how many. It never finds fewer shaders than the reading of the whole file: an output outside the entries is read where it is, and a damaged entry, or entries that add up to too much, has the file read whole too. An entry may inflate to 256 MB (the largest of A.O.T. 2's: 101.5 MB).
 - **Check:** `dm/tools/tests/test_split_ktlink.py`. With the real 1.0 and v917504: 739 of 746, the other 7 made at run time; the five archives take about 30 s on a PC.
 
+### Avalanche Octane's indexed zips (Cars 3: Driven to Win)
+
+<!-- 3DECKER-NX -->
+
+- **Symptom:** the split of `01008D1001512000` / `0100744001588000` finds no shaders, in the targeted scan and in the full one.
+- **Cause:** `assets/shaders/shaders.zip` starts with `PK\xff\xff`, a count and `{u32 hash, u32 offset}` per member; an ordinary zip follows. `zip_jobs` took only `PK\x03\x04` and `VZIP`. Each `.vp`, `.fp` and `.cp` member is a `u64` control length (`0x7d1` in 1.0.0, `0x838` in 1.0.2), the control section and the code area, one stage each.
+- **Fix:** `dm/gfx/tools/ssr_octane_zip.py`, after nxnative (seedds, MIT). The game's other 4,575 archives of this kind are left out. An archive that cannot be read is scanned as one file, with a `[RED]` line, as any zip. A shader `shaderPrograms.list` names and the archive lacks, or one that does not fit, stops the split.
+- **Check:** `dm/tools/tests/test_split_octane_zip.py`, on archives made by the test. Not tried on the game's files here.
+
 ### Ubisoft Anvil's GPUCODEONLY files and version 28 .forge archives
 
 - **Symptom:** the split of a game with `.forge` archives and a root `ShaderDataNVN.bin` ends with `shaders: 0 ()`, in the targeted scan and in the full one, with no `[RED]` line: no reader takes the files, and the whole-file scan finds none of its magics in them.
@@ -1890,6 +1899,14 @@ Finding, keying and translating shaders (`dm/gfx/tools/shader_split.py`, `dmsh_b
 - **Fix:** at load time, off by default (`DM_VK_UBO_COMPONENT=1`, restart; `vka_ubocomp.h` `vka_spv_ubo_component`, `vka_shader.c` `ubo_comp` in `prep_words`): in a pixel shader, an access chain into a uniform block whose last index picks a vector's component and is no constant, loaded once right after, becomes a load of the vector and `OpVectorExtractDynamic`. LUNAR's profiles turn it on for Turnip; in Pokémon Scarlet and Violet it is an option, off until a phone of ours has run it.
 - **Check:** `dm/tools/tests/test_ubo_component.py`: a made-up pixel shader, its rewritten module under `spirv-val`, and the other reads left alone. No phone run of 3decker-NX yet.
 - **Source:** nx2android's `nxnative/` folder at `5d008963` and [#850](https://github.com/shirai91/nx2android/pull/850) (rospec14, ElHereward), MIT. They compared Violet on an AYN Odin 2 and LUNAR on an AYN Thor with and without it; no GPU cost measured.
+
+### A compare of a flushed value that drivers get wrong
+
+- **Symptom:** (Android) every character stands in its bind pose, arms out, while the rest of the picture is right (DYNASTY WARRIORS 8, seen by QuinaPort on Mesa's PanVK with a Mali-G615 and on Snapdragon drivers).
+- **Cause:** the translator writes the console's compare with denormals flushed as `0.0 < (abs(x) < FLT_MIN ? 0.0 : x)`. Those drivers compile it wrongly in the game's skinning vertex shaders: the switch they read from a uniform comes out as zero.
+- **Fix:** at load time, off by default (`DM_VK_DENORM_CMP=1`, restart; `vka_denormcmp.h` `vka_spv_denorm_cmp`, `vka_shader.c` `denorm_cmp` of both engines): that form becomes `x >= FLT_MIN`, in place. The answer is the same for every value, NaN and infinity included. It is an option, on, in DYNASTY WARRIORS 8 and WARRIORS OROCHI 4 Ultimate.
+- **Check:** `dm/tools/tests/test_denorm_cmp.py`: a made-up vertex shader, its rewritten module under `spirv-val`, seven compares that only look like it left alone, and both forms compared over a million values. No phone run of 3decker-NX yet.
+- **Source:** [QuinaPort](https://github.com/quinaaa/quinaport-android) (Quina), GPL-3.0-or-later, which has it on for every game.
 
 ### Warp gathers of the Ampere tensor instructions in a 64-lane subgroup
 

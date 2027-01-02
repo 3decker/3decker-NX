@@ -95,7 +95,7 @@ nxnative at `31ea80c62`, peanuts-kits' `dev` at `de5d1dd` and `main`, peanuts-na
 - Mario Strikers: Battle League 1.3.2, with nxnative's reader of its archives (`nlg4_shaders`), SONIC PICO PARK 1.0.1a, SONIC FORCES 1.1.0 (both releases) and, for Switch 2, Sonic Racing: CrossWorlds 2.01. Only run on a Mac.
 
 A folder in nxnative's `dm/games` is not always a profile: about 30 of the games asked for have only a `pso_manifest.tsv.gz` there (pipelines its players recorded), with no build IDs, modules or memory layout.
-Sniper Elite 4 (`010007B010FCC000`) and DYNASTY WARRIORS 8 (`0100E9A00CB30000`) are two of them: no open project has a profile.
+Sniper Elite 4 (`010007B010FCC000`) and DYNASTY WARRIORS 8 (`0100E9A00CB30000`) were two of them; both came in later from other projects.
 
 | Game | Title ID | What it needs |
 |---|---|---|
@@ -401,7 +401,7 @@ Then Ni no Kuni: Wrath of the White Witch (`0100E5600D446000`, asked for by seve
 Still out:
 - Chained Beasts (`0100B04026946000`): its solo mode closes and configures sockets through POSIX calls the host does not serve.
 - Yu-Gi-Oh! Legacy of the Duelist (`010022400BE5A000`): OpenGL, and its speed follows the frame rate; two switches of nxnative's OpenGL window (`DM_GL_STRAY_SEMI`, `DM_GL_SWAP_INTERVAL`) had no equivalent here. Here since 2.1.4, untested: the first is done for every OpenGL game since 1.9.3, the second is the option `DM_GL_HALF_RATE`.
-- Cars 3 (`0100744001588000`): a reader of Octane's indexed ZIPs, and fence commands kept in the game's control memory, which is host work.
+- Cars 3 (`0100744001588000`): brought for 2.1.9, see below.
 - Ace Angler (`01007C50132C8000`): a reader of Unity bundles inside CRI CPK archives, whose type trees come from other files. That reader serves many games here, so it needs one of their dumps to prove nothing else changes.
 - LEGO Harry Potter Collection (`010052A00B5D2000`, two requests): a decoder of LZHAM, native code in the app, and a depth mode that outlives a second `nvnDeviceInitialize`. Here since 2.1.8 with the decoder, untested. So is EA SPORTS FC 24 (`0100BDB01A0E6000`), from ibuhs/FC24iOS, whose patches are MIT by its README.
 - Kingdom Come: Deliverance (`0100650018FE0000`, one request): a reader of its Oodle ZIPs, a 39-bit memory layout and host changes.
@@ -527,8 +527,16 @@ Asked for and without a profile in any open project. The build IDs, the module l
   [blawar/titledb](https://github.com/blawar/titledb): `20cd49f2ba64744d89d3e44228401bb5` against `794534b11cf3be40a1bf048a62200a89` (1.0.7) and `e21eae8cb858104393cabdb54781452f` (v393216), so our rows do not fit it. What a profile of it needs is little, if its files are as the titledb data suggest (not checked with the files):
   both are SDK 4.4.0, and our profile has no patch and no row tied to an address in `main`. So the memory, file and frame rate rows should serve as they are; the three other modules may be the same builds as ours (LEGO DC Super-Villains has the same three).
   To do with the files: read the four build IDs; split its shaders (our tables are of 1.0.7, and 429 of the 14,148 come from `main`); see whether the DAT names and index version are the same; and a run on a phone.
-- DYNASTY WARRIORS 8: Xtreme Legends Definitive Edition (`0100E9A00CB30000`, 23 players). The Japanese release is here; its program is another one.
 - EARTH DEFENSE FORCE 4.1 (`0100C7B013D18000`, 11 players), sold in Japan only.
 
 `0100DAF710194000` and `0100523ACE3CE000`, asked for as Persona 3 Reload, are not Nintendo title IDs: they are packages a PC tool made from the Switch 2 game for the original Switch. The app plays the Switch 2 game
 (`040091C0232EE000`), and a request for one of them now says so (`GameRequest.java` `CONVERTED`).
+
+## For 2.1.9, a third look (2027-01-01)
+
+The forks and projects above were read again for what changed since the last round: 177 branches of 157 commits, and new repositories with a licence this app can take.
+
+- Brought, untested: DYNASTY WARRIORS 8: Xtreme Legends Definitive Edition (`0100E9A00CB30000`) and WARRIORS OROCHI 4 Ultimate (`010016A00AEC0000`), from QuinaPort (quinaaa/quinaport-android, GPL-3.0-or-later), an Android app for these two games; and Ooblets (`0100BA101712A000`, peanuts-kits #700).
+- From QuinaPort's graphics code only the compare fix they need is here (`DM_VK_DENORM_CMP`). Left there: its resolution, camera, filter, shadow and cheat code, and its changes to clears on Mali, which its author says mend dark ground in WARRIORS OROCHI 4 on a Mali-G615.
+- Brought, untested: Cars 3: Driven to Win 1.0.2 (`v131072`, both editions), with the reader of its `shaders.zip`, which 1.0.0 lacked too. Its fence commands already have host memory here. nxnative's split of large uniform updates is not brought.
+- Newer versions seen and not taken: Pokémon Pokopia 3.0.0 (`v720896`, `main` 24b7f279…); LOLLIPOP CHAINSAW RePOP 1.22 (`v1310720`, `main` 89f76888…), a provisional profile with another layout; METAL GEAR SOLID: PEACE WALKER, Japan (`0100C6F01C4F8001`) 1.3.1 (`v196608`, `main` 623d6c46…), whose files are set up another way.

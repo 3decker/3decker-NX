@@ -845,7 +845,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [APE OUT](01005B100C268000/README.md) | `01005B100C268000` | 1.0.4 | ? | engine not named by its author; profile from nx2android, untested here | NVN |
 | [BlazBlue: Cross Tag Battle](010090F00A76A000/README.md) | `010090F00A76A000` | 2.0.2 | ? | engine not named by its author; profile from peanuts-native, untested here | NVN |
 | [Bookbound Brigade](010054500F564000/README.md) | `010054500F564000` | 1.0.2 | 8.2.1 | Unity 2018.4.3f1 IL2CPP, FMOD; profile from peanuts-native, untested here | NVN |
-| [Cars 3: Driven to Win](01008D1001512000/README.md) | `01008D1001512000` | 1.0.0 | 0 (`nnSdk-0_12_17`) | engine not named by its author; profile from nxnative, untested here | NVN |
+| [Cars 3: Driven to Win](01008D1001512000/README.md) | `01008D1001512000` | 1.0.0, 1.0.2 | 0 (`nnSdk-0_12_17`) | engine not named by its author; profile from nxnative, untested here | NVN |
 | [Dragon Quest Builders 2](01001C500E72E000/README.md) | `01001C500E72E000` | 1.7.3 | 5 | engine not named by its author; profile from peanuts-native; players report it working, not run by us | NVN |
 | [Dungeon Village 2](0100EA001813A000/README.md) | `0100EA001813A000` | 1.59 | ? | engine not named by its author; profile from nx2android, untested here | NVN |
 | [FIFA 21 Legacy Edition](01000A001171A000/README.md) | `01000A001171A000` | 1.0.7 | 9.6.0 | engine not named by its author; profile from nx2android, untested here | NVN |
@@ -1226,7 +1226,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Sniper Elite 4 (Asian release)](0100C11012C68000/README.md) | `0100C11012C68000` | v131072 | 10 | Asura (Rebellion), NVN; copy of `010007B010FCC000`'s profile, untested here | NVN |
 | [CRYMACHINA (NIS America release)](010055B01AA08000/README.md) | `010055B01AA08000` | v196608 | 14 | Unreal Engine 4; copy of `01001AD01ABE8000`'s profile, untested here | NVN |
 | [Child of Light Ultimate Edition (standalone)](01007D000AD8A000/README.md) | `01007D000AD8A000` | 1.0 | 5.4.0 | UbiArt, Wwise; copy of `01006C70146A2001`'s profile, untested here | NVN |
-| [Cars 3: Driven to Win (another edition)](0100744001588000/README.md) | `0100744001588000` | 1.0.0 | 0 (`nnSdk-0_12_17`) | engine not named by its author; copy of `01008D1001512000`'s profile, untested here | NVN |
+| [Cars 3: Driven to Win (another edition)](0100744001588000/README.md) | `0100744001588000` | 1.0.0, 1.0.2 | 0 (`nnSdk-0_12_17`) | engine not named by its author; copy of `01008D1001512000`'s profile, untested here | NVN |
 | [Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles 2 (Korean release)](01001080208AA000/README.md) | `01001080208AA000` | 1.80 | 16.2.3 | Unreal Engine 5.3.2; copy of `0100AD80208A8000`'s profile, untested here | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [SWORD ART ONLINE Fractured Daydream (Japanese release)](010009D018A06000/README.md) | `010009D018A06000` | 1.5.0.0 | 15 | Unreal Engine 5 (IoStore), CRIWARE, NVN; copy of `0100478018A0E000`'s profile, untested here | NVN |
 | [PAC-MAN WORLD 2 Re-PAC (Japanese release)](010065A01CFB6000/README.md) | `010065A01CFB6000` | 1.0.4 | not recorded | Unity; copy of `0100C2801CFB8000`'s profile, untested here | NVN |
@@ -1283,6 +1283,9 @@ One row per profile; the notes are each profile's `README.md`.
 | [Eiyuden Chronicle: Rising](010039B015CB6000/README.md) | `010039B015CB6000` | 1.02 | 13.3.2 | Unity 2020.3.25f1 (IL2CPP), FMOD; profile from peanuts-kits, untested here | NVN |
 | [Super Meat Boy](01004F8006A78000/README.md) | `01004F8006A78000` | 1.0.0 | 3.5.1 | its own engine, NVN; profile from peanuts-kits, untested here | NVN |
 | [BUNNY GARDEN 2](01007390285AE000/README.md) | `01007390285AE000` | 1.0.4 | 20.5.19 | Unity 6000.0.61f1 (IL2CPP), FMOD; profile from peanuts-kits, untested here | NVN |
+| [DYNASTY WARRIORS 8: Xtreme Legends Definitive Edition](0100E9A00CB30000/README.md) | `0100E9A00CB30000` | 1.0.0 | 5.6.0 | KTGL (Koei Tecmo, Omega Force) on NVN; profile from quinaport-android, untested here | NVN |
+| [WARRIORS OROCHI 4 Ultimate](010016A00AEC0000/README.md) | `010016A00AEC0000` | 1.0.13 | 7.3.2 | KTGL (Koei Tecmo, Omega Force) on NVN, its code in NROs; profile from quinaport-android, untested here | NVN |
+| [Ooblets](0100BA101712A000/README.md) | `0100BA101712A000` | 1.4.45 | 13.3.5 | Unity 2020.3.25f1 (IL2CPP), FMOD; profile from peanuts-kits, untested here | NVN |
 
 ## Keys
 

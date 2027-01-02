@@ -27,6 +27,8 @@ Sources:
   ibuhs      ibuhs/FC24iOS, patches/: changes to NX 18 (kencalx/NX18, MIT), which the README offers under the same MIT terms; the profile is the new files one of them adds to dm/games/<id>/.
   zfconfigs  zFitness/nx2a-config-packages, configs/<id>/: included with the author's permission, for the games listed here alone (its games came by hand, not with `files`).
   cowkillers CowKillers/heaven-dust-nx2android, profile/<id>/: included with the author's permission, for the games listed here alone (its games came by hand, not with `files`).
+  quinaport  quinaaa/quinaport-android (QuinaPort, an Android app after Banana Native), dm/games/<id>/, for the two Koei Tecmo games only it has: the files of nxnative, with their tables.
+             Its README says the app as a whole is GPL-3.0-or-later.
   shellkit   a .pnk a player made from their own game with delusional-png/shellkit and gave us: no repository has it. <clone> is a local one with the unpacked file in kits/<id>/, and the
              profile's "commit" is the file's SHA-256 (kits/<id>/sha256), its first 8 digits. GPL-3.0-only, as its kit.toml says.
 
@@ -66,11 +68,12 @@ SOURCES = {'kits': ('davdxpx/peanuts-kits', 'GPL-3.0-only', 'kits', 'dev'), 'nxn
            'zfconfigs': ('zFitness/nx2a-config-packages', "included with the author's permission", 'configs', 'main'),
            'cowkillers': ('CowKillers/heaven-dust-nx2android', "included with the author's permission", 'profile', 'main'),
            'eastward': ('Itsneslab/Eastward-Custom-Android', 'GPL-3.0-or-later', 'dm/games', 'main'),
+           'quinaport': ('quinaaa/quinaport-android', 'GPL-3.0-or-later', 'dm/games', 'main'),
            'shellkit': ('delusional-png/shellkit', 'GPL-3.0-only', 'kits', 'main')}
 APPS = ('nx2android', 'nx2arm', 'nxhost')   # Android apps of their own, with an android.tsv a game
 MAC = {'ibuhs': 'a Mac and an iPhone', 'nxnative': 'a Mac', 'nxstudio': 'a Mac', 'nxdw8': 'a Mac', 'nxfifa': 'an iPhone'}   # where the runs are of a source that has none on Android
 TOO = 'on Android too: '   # how `ran` starts when another app ran the same build on Android from a profile of its own
-OWN = {'eastward': 'Eastward Custom', 'nxandroid': 'nxnative-android', 'suryaplay': 'SuryaPlay', 'kits': 'Peanuts Native', 'peanuts': 'Peanuts Native', 'peanuts-dm': 'Peanuts Native', 'polar': 'Polar', 'switchu': 'SwitchUNative', 'shellkit': 'Peanuts Native', 'zn51': 'Peanuts Native', 'peanuts-mit': 'Peanuts Native'}   # where its authors run a source's profiles on Android
+OWN = {'quinaport': 'QuinaPort', 'eastward': 'Eastward Custom', 'nxandroid': 'nxnative-android', 'suryaplay': 'SuryaPlay', 'kits': 'Peanuts Native', 'peanuts': 'Peanuts Native', 'peanuts-dm': 'Peanuts Native', 'polar': 'Polar', 'switchu': 'SwitchUNative', 'shellkit': 'Peanuts Native', 'zn51': 'Peanuts Native', 'peanuts-mit': 'Peanuts Native'}   # where its authors run a source's profiles on Android
 TABLES = {'shader_map.tsv', 'shader_map.tsv.conflicts.tsv', 'shader_facts.tsv', 'shader_facts_manual.tsv', 'shader_pairs.tsv', 'shader_pairs_optional.tsv', 'pso_pairs.tsv',
           'pso_pairs_optional.tsv', 'pso_manifest.tsv', 'shader_files.tsv', 'shader_optional.tsv', 'bf_want.tsv', 'dual_want.tsv', 'geo_mesh.tsv', 'smoke.tsv', 'patches.tsv'}
 LEFT = {'kit.toml', 'NOTES.tsv', 'tests.toml', 'runtime.toml', 'shader_seen.tsv', 'readiness.tsv', 'gl_capture.tsv'}   # the kit's own packaging; nxnative's shader_seen.tsv and gl_capture.tsv are a Mac library's selections
@@ -113,6 +116,7 @@ ANDROID_LEFT = {   # android.tsv's switches of nx2android's own graphics and mov
 }
 ANDROID_ROWS = {'pacing': 'its frame pacing', 'data_bundles': 'how it splits the installed files', 'romfs_packs': 'how it splits the installed files'}
 EMPTY_LEFT = {'geo_pairs.tsv', 'mesh_pairs.tsv', 'shader_pso_pairs.tsv'}   # tables no tool here reads, left out only when they have no rows
+SHOWN = {('0100E9A00CB30000', 'v0'): '1.0.0', ('010016A00AEC0000', 'v524288'): '1.0.13'}   # a version's name from its author's notes, where the build row has a question mark
 RENAMED = {'DM_VK_TU_NOLRZFC': 'DM_VK_TU_NO_LRZ_FC'}   # the same switch under this app's name (TU_DEBUG=nolrzfc)
 ASPECT = {'ratio_f32', 'width_movz', 'width_u32', 'area_width_u32', 'area_height_u32', 'nop', 'ratio_fmov', 'ratio_movz', 'ratio_movk'}   # the aspect_plan kinds the loader takes (dm/tools/tests/test_aspect_plan.py)
 OPTIONS_LEFT = {'DM_VK_TBUF_GW_SB': 'a graphics switch of its own pull request that is not here, so torches and lights may flicker'}
@@ -235,6 +239,10 @@ def game_tsv(r, text, commit, said=()):
         for a, b in RENAMED.items(): l = re.sub(rf'\b{a}\b', b, l)
         c = l.split('\t')
         if c[0] in ('build', 'package', 'shader_versions'): c = [x.strip() for x in c]; l = '\t'.join(c)
+        if kind(r) == 'quinaport' and c[0] in ('build', 'package', 'shader_versions'):   # its versions are bare numbers: v<number> here
+            c[1] = re.sub(r'^(?=\d)', 'v', c[1])
+            if c[0] == 'build' and c[2] == '?': c[2] = SHOWN.get((r['id'], c[1]), '?')
+            l = '\t'.join(c)
         if c[0] in cut: l = f"# 3DECKER-NX: {c[0]} left out: {cut[c[0]]}"; c = ['']
         if c[0] == 'aspect_plan' and wide: continue
         if c[0] == 'option' and c[1] in OPTIONS_LEFT: l = left(c[1], OPTIONS_LEFT[c[1]])

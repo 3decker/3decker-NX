@@ -1520,6 +1520,9 @@ EXPECTED = {
     '010039B015CB6000': ('Eiyuden Chronicle: Rising', 'limit', '-', 'own,60,30', 'own,60,30', 'own,60,30', '-', '-'),
     '01004F8006A78000': ('Super Meat Boy', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '01007390285AE000': ('BUNNY GARDEN 2', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100E9A00CB30000': ('DYNASTY WARRIORS 8: Xtreme Legends Definitive Edition', 'limit', '-', 'own,60,45,40,30,20', 'own,60,45,40,30,20', 'own,60,45,40,30,20', '-', '-'),
+    '010016A00AEC0000': ('WARRIORS OROCHI 4 Ultimate', 'limit', '-', 'own,60,45,40,30,20', 'own,60,45,40,30,20', 'own,60,45,40,30,20', '-', '-'),
+    '0100BA101712A000': ('Ooblets', 'limit', '-', 'own,60,30', 'own,60,30', 'own,60,30', '-', '-'),
 }
 
 if __name__ == '__main__':

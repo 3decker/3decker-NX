@@ -105,6 +105,7 @@ import nup
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../games')); import game as _game
 from profile_guess import glsl_sources
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import uepak
+import ssr_octane_zip   # 3DECKER-NX: Avalanche Octane's indexed zips (zip_jobs)
 import saber_sdc   # 3DECKER-NX: Saber Interactive's .sdc shader caches in .pak ZIP archives (zip_jobs, zip_shaders)
 import cry_cpck   # 3DECKER-NX: CryEngine's shader cache files in .pak ZIP archives (scan_blob)
 import shader_readers   # the archive and container readers scan_file_in tries by magic (ssr_<name>.py beside this file)
@@ -1069,6 +1070,7 @@ def linkdata_index(path):
     idx = ('DATA0.bin' if name == 'DATA1.bin'
            else 'LI_' + name[3:-4] + '.IDX' if name.startswith('LD_') and name.endswith('.BIN')
            else 'LINKDATA.IDX' if name == 'LINKDATA.BIN'   # PEANUTS: Dark Souls Remastered's LINKDATA.BIN beside its LINKDATA.IDX
+           else name[:-4] + '.IDX' if name.startswith('LINKDATA_') and name.endswith('.BIN')   # 3DECKER-NX: WARRIORS OROCHI 4 Ultimate's add-on, LINKDATA_U.BIN beside LINKDATA_U.IDX (after QuinaPort)
            else None)
     idx = idx and os.path.join(os.path.dirname(path), idx)
     return idx if idx and os.path.exists(idx) else None
@@ -1973,17 +1975,21 @@ def zip_jobs(files, parts=64):
     """Every member of every zip archive in ranges of about equal length (Portal: the whole game in game.zip, 41,416 members, 4.6 GB inflated, Deflate or stored; its GLSLC outputs are the
     221 nxcontent/nvsb/*.nvsb files, but no name is relied on). → ([(path, rel, (ZIP, members)), …], the zip paths). An archive zipfile cannot read is scanned as one file, as before"""
     import zipfile
-    zs, shown = [], time.monotonic()
+    zs, octane, claimed, shown = [], [], set(), time.monotonic()
     for i, (p, r) in enumerate(files):
         # the full scan gives every RomFS file (186,583 in Ocarina of Time): a 'progress' line at most twice a second, so the phone's card counts them instead of
         # standing still (the scan's own lines start again from 0 after it)
         if len(files) >= 1000 and time.monotonic() - shown >= 0.5: print(f'progress: {i}/{len(files)}', flush=True); shown = time.monotonic()
         h = file_head(p)
+        if h == ssr_octane_zip.MAGIC:   # 3DECKER-NX: Cars 3: Driven to Win: only the shader members; its other 4,575 archives hold models and textures
+            if (ns := ssr_octane_zip.members(_SS, p, r)) is not None: claimed.add(p)
+            if ns: octane.append((p, r, (ssr_octane_zip.JOB, ns)))
+            continue
         if h not in (ZIP, VZIP): continue   # VZIP: Star Fox's data.zip
         try:
             with open(p, 'rb') as source, zipfile.ZipFile(source) as z: zs.append((p, r, [(i.filename, i.file_size) for i in z.infolist() if not i.is_dir()]))
         except (zipfile.BadZipFile, OSError, ValueError) as e: print(f'[RED] /{r}: the zip cannot be read ({e}); scanned as one file', flush=True)
-    claimed = {p for p, _, _ in zs}
+    claimed |= {p for p, _, _ in zs}
     if any(saber_sdc.saber_sdc_kind(nm) for _, _, es in zs for nm, _ in es):   # 3DECKER-NX: SnowRunner: its shaders are all in .sdc members; the other .pak ZIPs hold tens of GB of textures and models
         zs = [(p, r, es) for p, r, es in ((p, r, [(nm, n) for nm, n in es if nm.lower().endswith('.sdc')]) for p, r, es in zs) if es]
     jobs, step = [], sum(n for _, _, es in zs for _, n in es) / parts
@@ -1993,7 +1999,7 @@ def zip_jobs(files, parts=64):
             cur.append(nm); size += n
             if size >= step: jobs.append((p, r, (ZIP, tuple(cur)))); cur, size = [], 0
         if cur: jobs.append((p, r, (ZIP, tuple(cur))))
-    return jobs, claimed
+    return jobs + octane, claimed
 
 def zip_shaders(path, rel, names, out):
     """A range of zip members (zip_jobs), each inflated and scanned like a loose file: scan_blob, then whole GLSLC outputs (Portal's .nvsb files: a 0x60-byte 'NVSB' header, then one

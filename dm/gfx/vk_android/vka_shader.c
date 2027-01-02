@@ -17,6 +17,7 @@
 #include "vka_unorm_tie.h"
 #include "vka_dualsrc.h"     // 3DECKER-NX: vka_spv_dual_source
 #include "vka_vsprecise.h"   // 3DECKER-NX: vka_spv_vs_precise
+#include "vka_denormcmp.h"   // 3DECKER-NX: vka_spv_denorm_cmp
 #include "vka_ubocomp.h"     // 3DECKER-NX: vka_spv_ubo_component
 #include "vka_skipwarn.h"    // 3DECKER-NX: vks_pack_fault
 #include "plat/plat.h"
@@ -584,6 +585,14 @@ static void vs_precise(uint64_t key, int stage, uint32_t **w, size_t *nb) {
     if (k <= 2 || !(k & (k - 1))) VLOG("%s shader %016llx: %d results rounded as the console does, multiply and add apart (DM_VK_VS_PRECISE; %d modules so far)", stage_name(stage), (unsigned long long)key, marked, k);
     free(*w); *w = o; *nb = on * 4;
 }
+// 3DECKER-NX: a compare above zero of a flushed value, as one compare (vka_denormcmp.h has the why: DYNASTY WARRIORS 8's characters in their bind pose). DM_VK_DENORM_CMP (restart, 0): 1 for
+// a game whose profile or player asks for it. The values are the same. Counted, the first few shaders logged
+static void denorm_cmp(uint64_t key, int stage, uint32_t *w, size_t nb) {
+    if (!VKA_ENV("DM_VK_DENORM_CMP", 0)) return;
+    int c = vka_spv_denorm_cmp(w, nb / 4); if (!c) return;
+    static _Atomic int n; int k = atomic_fetch_add(&n, 1) + 1;
+    if (k <= 4 || !(k & (k - 1))) VLOG("%s shader %016llx: %d compares of a flushed value made one compare each (DM_VK_DENORM_CMP; %d modules so far)", stage_name(stage), (unsigned long long)key, c, k);
+}
 // The library's words for a module, made ready for this device: subgroups of one lane where the stage has none (single_lane), a geometry shader's empty runs filled (gs_fill).
 // raw_locs: the pixel outputs the caller retypes next for integer targets (vka_spv_fout_retype), whose bits stay
 static void prep_words_raw(const dmsh_vk_entry *e, uint64_t key, uint32_t **w, size_t *nb, uint32_t raw_locs) {
@@ -593,6 +602,7 @@ static void prep_words_raw(const dmsh_vk_entry *e, uint64_t key, uint32_t **w, s
         if (precise) { free(*w); *w = precise; *nb = count * sizeof **w; }
     }
     vs_precise(key, e->stage, w, nb);   // 3DECKER-NX
+    denorm_cmp(key, e->stage, *w, *nb);   // 3DECKER-NX
     if (e->flags & DMSH_VK_F_SUBGROUP) single_lane(key, e->stage, w, nb);
     if (e->flags & DMSH_VK_F_SUBGROUP) quad_shfl(key, e->stage, w, nb);   // PEANUTS: quad shuffles keep their helper lanes
     gs_fill(key, e->stage, w, nb);

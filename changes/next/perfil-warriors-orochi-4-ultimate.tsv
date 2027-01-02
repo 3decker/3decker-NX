@@ -1,0 +1,9 @@
+games	010016A00AEC0000
+kind	nuevo
+status	en prueba
+tier	todas
+reports	824
+es	Ya se puede preparar desde la app, con la actualización 1.0.13. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Crea algunos shaders al arrancar: la app los guarda la primera vez y luego termina de prepararlo. Las versiones anteriores a la 1.0.13 no se aceptan.
+pt	Já pode ser preparado pelo app, com a atualização 1.0.13. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Ele cria alguns shaders ao iniciar: o app os guarda na primeira vez e depois termina de prepará-lo. Versões anteriores à 1.0.13 não são aceitas.
+en	It can now be prepared in the app, with update 1.0.13. We have not tested it on a phone yet: tell us how it goes with «Report this game». It makes a few shaders when it starts: the app saves them the first time and then finishes preparing. Versions older than 1.0.13 are not accepted.
+source	quinaaa/quinaport-android ab8a0534 (GPL-3.0-or-later)

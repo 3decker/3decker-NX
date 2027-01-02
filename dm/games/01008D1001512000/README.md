@@ -2,7 +2,10 @@
 
 > **3decker-NX:** profile from [seedds/nxnative's open pull request #4094](https://github.com/seedds/nxnative/pull/4094) (77f6ea95, by th0mcat; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: what this page says below.
 >
-> - Only the base game 1.0.0 (`v0`) is accepted, with no update.
+> - The base game 1.0.0 (`v0`) and its update 1.0.2 (`v131072`) are accepted. 1.0.2's modules, and that it needs the same settings, are from [nxnative's own profile](https://github.com/seedds/nxnative) of `0100744001588000` (6448b16, seedds; MIT), whose author raced in it on an Apple M4 Pro. Both editions have the same 1.0.2 `main`. Not run on a phone.
+> - Until 2.1.9 `shader_split.py` had no reader for this game's `shaders.zip` (`PK\xff\xff`), so Prepare could not find its shaders. `ssr_octane_zip.py` reads it now, tried only on archives made for its test.
+> - 1.0.2's `main` and `sdk` are newer (SDK 1.6.0), and the update has a `shaders.zip` of its own. By its author 1.0.2 has 2,428 shaders in the two archives, 1.0.0 about half.
+> - Not brought: nxnative splits large `nvnCommandBufferUpdateUniformBuffer` calls (over 480 bytes when the segment is nearly full), so the game's ring of command memory wraps. Here the host lends memory in that case and takes it back after 300 frames (`nvn_cmdmem.h`). Watch the memory in a long race.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 
 Version 1.0.0 (v0). SDK 0 (`nnSdk-0_12_17`; the `sdk` module carries no version string the host can read, so `[RED] sdk: no SDK version string` is logged and SDK-dependent behaviour takes the newer SDKs' side), NVN. Modules `main`, `subsdk0` (nn::sf), `subsdk1` (NintendoSDK_NVN), `subsdk2` (NintendoSDK_libcurl) and `sdk`.
