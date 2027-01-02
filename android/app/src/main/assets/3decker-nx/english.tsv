@@ -331,6 +331,8 @@ Building {}	Preparing {}
 Its build fits these game files: nothing needs building.	What was prepared fits these game files: nothing needs preparing.
 You have {}. {} from {}. Games, builds, saves, mods and settings stay.	You have {}. {} from {}. Games, prepared games, saves, mods and settings stay.
 You have {}, a beta. {} from {}. Games, builds, saves, mods and settings stay.	You have {}, a beta. {} from {}. Games, prepared games, saves, mods and settings stay.
+You have {}. The new version is downloaded. Games, builds, saves, mods and settings stay.	You have {}. The new version is downloaded. Games, prepared games, saves, mods and settings stay.
+You have {}, a beta. The new version is downloaded. Games, builds, saves, mods and settings stay.	You have {}, a beta. The new version is downloaded. Games, prepared games, saves, mods and settings stay.
 The update file you picked is for another game ({}), not {}. Pick this game's update on its page, or build without an update, then tap Retry.	The update file you picked is for another game ({}), not {}. Pick this game's update on its page, or prepare without an update, then tap Retry.
 {} draws with its own Vulkan or OpenGL shaders, and this app version cannot build that kind of game for Android yet. Retrying will not help: a later app version will say when it can.	{} draws with its own Vulkan or OpenGL shaders, and this app version cannot prepare that kind of game for Android yet. Retrying will not help: a later app version will say when it can.
 The import stopped. Tap Retry. If it stops again, share the build log with a bug report.	The import stopped. Tap Retry. If it stops again, share the preparation log with a bug report.

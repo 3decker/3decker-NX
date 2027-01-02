@@ -17,6 +17,9 @@ public class LangEnglishJvmTest {
         eq(Lang.text("Zelda builds now, and 3 games wait.", m), "Zelda is being prepared now, and 3 games wait.");
         eq(Lang.text("Building Zelda stopped", m), "Preparing Zelda stopped");
         eq(Lang.text("Folders\nBuild log", m), "Folders\nPreparation log");
+        for (String have : new String[] {"You have 2.1.8", "You have 2.1.8, a beta"})   // the update page, before and after the download (UpdatePage.facts)
+            for (String said : new String[] {". 9 MB from GitHub", ". The new version is downloaded"})
+                eq(Lang.text(have + said + ". Games, builds, saves, mods and settings stay.", m), have + said + ". Games, prepared games, saves, mods and settings stay.");
         for (String s : new String[] {"Build", "Rebuild", "Built", "Build anyway", "Ready", "Settings", "Folder: /a", "Mario Kart 8 Deluxe", "Captain Toad builds a house", "28 Dec 01:37"}) eq(Lang.text(s, m), null);
         for (String v : m.values()) if (!v.contains("{}")) eq(Lang.text(v, m), null);   // a text shown is walked again at each layout: it must not change twice
         System.out.println("ok");
