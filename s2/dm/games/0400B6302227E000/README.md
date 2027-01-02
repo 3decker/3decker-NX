@@ -33,3 +33,12 @@ Measured in the Mac development host on an Apple M6 Mac mini (16 GB, macOS 27.2.
 ## Driving it on the Mac
 
 Build the development host and Mac shaders with `scripts/build_ipa_from_nsp.py <NUP folder> --platform mac`, then run the printed `dmhost` command (`DM_WINDOW=1 DM_AUDIO=1`). Dismiss the autosave notice (`A`), press any button on the title screen (`A`), select New Game (`A`) and difficulty (`A`), hold `+` to skip the opening movie, advance through the throne-room and outdoor prologue dialogue (`A`), and close the two-page tutorial card (`Right`, `B`) to reach player control in Eastern Hucarea.
+
+## Players' reports: characters or objects missing
+
+Three reports on 2.1.0 (#6144 Adreno 740, #6173 Adreno 735, #6227 Adreno 840), all playing the base version 0, while this profile was made from `v196608`.
+
+- **#6144: the prepared library lacks 42 shaders the game asks for** (35 compute, 7 pixel), from the second frame on. All 7 pixel keys are in nxnative's list of the shaders players used (`pso_manifest.tsv.gz`), so they are the game's own and translate on the Mac. The compute keys of the log are derived ones (`program_entry`, `NVN2-CS1`) and cannot be compared. That these shaders are the missing objects is likely, not confirmed.
+- **Why they were left out is not known.** Every build report of this game (1.7.1 to 1.8.4) stopped at the game's decoder; the fixes came after, and no build report has come since. Either the player went on with "Try anyway", or a translation failed.
+- #6173 and #6227 show no missing shader, but a log names only the ones an earlier start had not noted, so that proves nothing.
+- **Next:** prepare the game again from the start on a newer version, then look at the same place.
