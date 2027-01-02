@@ -126,7 +126,7 @@ public final class SafePrefs implements SharedPreferences {
 
     // ---- Reading ----
 
-    /** A file's identity: each write makes a new one */
+    /** A file's identity: each write makes a new one (newer()) */
     private static final class Stamp {
         final long ino, size, sec, nsec;
         Stamp(StructStat s) { ino = s.st_ino; size = s.st_size; sec = s.st_mtim.tv_sec; nsec = s.st_mtim.tv_nsec; }
@@ -309,28 +309,37 @@ public final class SafePrefs implements SharedPreferences {
             out.write(PrefsXml.text(map).getBytes(StandardCharsets.UTF_8));
             if (to == file) out.getFD().sync();   // the copy is only for when the file is damaged: not worth a second wait
         }
+        if (to == file) newer(next, to);
         try { Os.rename(next.getPath(), to.getPath()); } catch (ErrnoException e) { throw new IOException(e); }
     }
+
+    /**
+     * With the lock: the new file's time is always after the old one's. The system gives the time of its last tick (up to 10 ms) and may give the number of a file just replaced
+     * again, so two files written one after the other could have the same stamp, and a process that had read the first one would not see the second
+     */
+    private static void newer(File made, File old) throws IOException {
+        if (!old.exists()) return;
+        long was = micros(old);
+        if (micros(made) <= was) java.nio.file.Files.setLastModifiedTime(made.toPath(), java.nio.file.attribute.FileTime.from(was + 1, TimeUnit.MICROSECONDS));
+    }
+    private static long micros(File f) throws IOException { return java.nio.file.Files.getLastModifiedTime(f.toPath()).to(TimeUnit.MICROSECONDS); }
 
     /** Writes the changes of this process over the file as it is now; false: not written, they stay waiting */
     private boolean flush(long ms) {
         synchronized (this) { if (writing == null && waiting == null) return true; }
         if (!lock(ms)) return false;
         try {
-            Map<String, Object> was;
-            Stamp had;
             synchronized (this) {
                 if (waiting == null) return true;   // another thread wrote it
                 writing = waiting; waiting = null;
-                was = disk; had = loaded ? stamp : null;
             }
             boolean ok = false;
             try {
-                Stamp now = stamp(file);
-                if (now == null || !now.equals(had) || bak.exists()) { Found f = repaired(); was = f.map; now = f.stamp; }
-                Map<String, Object> m = new HashMap<>(was);
+                Found f = repaired();   // always read again: what another process wrote is never taken from memory, whatever the stamp says
+                Stamp now = f.stamp;
+                Map<String, Object> m = new HashMap<>(f.map);
                 writing.on(m);
-                if (now == null || !m.equals(was)) { write(m, file); now = stamp(file); copy(m); }
+                if (now == null || !m.equals(f.map)) { write(m, file); now = stamp(file); copy(m); }
                 synchronized (this) { writing = null; took(m, now); }
                 return ok = true;
             } catch (IOException e) { Log.e(TAG, "[RED] settings: " + file.getName() + " not written: " + e); return false; }

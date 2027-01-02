@@ -49,7 +49,9 @@ STUBS = {
             s.st_size = a.size(); s.st_ino = a.fileKey() != null ? a.fileKey().hashCode() : a.creationTime().to(java.util.concurrent.TimeUnit.NANOSECONDS);
             s.st_mtim.tv_nsec = a.lastModifiedTime().to(java.util.concurrent.TimeUnit.NANOSECONDS); return s; } catch (NoSuchFileException e) { throw new ErrnoException("stat", 2); }
             catch (IOException e) { if (i > 200) throw new ErrnoException("stat " + e, 5); nap(); } }
-        public static StructStat fstat(FileDescriptor f) throws ErrnoException { return of(last.get()); }   // the path just asked for
+        static final java.lang.reflect.Field FD; static { try { FD = FileDescriptor.class.getDeclaredField("fd"); FD.setAccessible(true); } catch (Exception e) { throw new Error(e); } }
+        /** The file that is open, as Android's, on a system with /proc: by its name it could already be another process' newer one. Windows lets nobody replace an open file: the path just asked for */
+        public static StructStat fstat(FileDescriptor f) throws ErrnoException { try { String p = "/proc/self/fd/" + FD.getInt(f); return of(new File(p).exists() ? p : last.get()); } catch (IllegalAccessException e) { throw new Error(e); } }
         public static void rename(String a, String b) throws ErrnoException { for (int i = 0; ; i++) try { Files.move(Paths.get(a), Paths.get(b), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE); return; }
             catch (IOException e) { if (i > 2000) throw new ErrnoException("rename " + e, 5); nap(); } }
         static void nap() { try { Thread.sleep(1); } catch (InterruptedException e) { } } }''',
@@ -73,7 +75,13 @@ STUBS = {
             System.out.println("did " + n); System.out.flush(); } }
     static void is(Object a, Object b) { if (!Objects.equals(a, b)) throw new AssertionError(a + " is not " + b); }
     static void put(String n, String t) throws IOException { File f = new File(dir, n); f.getParentFile().mkdirs(); Files.write(f.toPath(), t.getBytes("UTF-8")); }
+    static String stamp(File f) throws Exception { android.system.StructStat s = android.system.Os.stat(f.getPath()); return s.st_ino + " " + s.st_size + " " + s.st_mtim.tv_sec + " " + s.st_mtim.tv_nsec; }
     static String get(String n) throws IOException { return new String(Files.readAllBytes(new File(dir, n).toPath()), "UTF-8"); }
+    /** The value is in the file. Only when settle() gave up at its limit (a PC that stood still) is it waited for, WAIT_MS at most: a write that never comes still fails */
+    static final long WAIT_MS = 30000;
+    static void written(String n, String k, Object v, boolean gaveUp) throws Exception { long end = System.nanoTime() + (gaveUp ? WAIT_MS * 1000000L : 0); Object o;
+        while (!Objects.equals(o = new PrefsXml(get("shared_prefs/" + n + ".xml")).map.get(k), v) && System.nanoTime() < end) Thread.sleep(5);
+        if (gaveUp) System.err.println("settle() gave up: " + k + " = " + v + (Objects.equals(o, v) ? " came later" : " never came")); is(o, v); }
     static void one() throws Exception {
         is(sp("first").getAll().size(), 0); is(new File(dir, "shared_prefs/first.xml").exists(), false);   // a first start, or Clear data
         String odd = "a<b>&\"'\n\t\u001f \u00e1\ud83d\ude00 "; Set<String> set = new HashSet<>(Arrays.asList("", odd, "z"));
@@ -84,7 +92,7 @@ STUBS = {
         is(get("no_backup/settings/first.good"), get("shared_prefs/first.xml"));
         p.edit().putInt("i", -7).commit(); is(heard.size(), 0);   // nothing changed
         p.edit().putInt("i", 8).putString("s", null).apply(); is(p.getInt("i", 0), 8); is(p.contains("s"), false); is(heard.size(), 2);
-        for (int i = 0; i < 20; i++) { p.edit().putInt("soon", i).apply(); SafePrefs.settle(); is(new PrefsXml(get("shared_prefs/first.xml")).map.get("soon"), i); }   // written before a process that ends now
+        for (int i = 0; i < 20; i++) { p.edit().putInt("soon", i).apply(); long b = System.nanoTime(); SafePrefs.settle(); boolean gaveUp = System.nanoTime() - b >= SafePrefs.LOCK_MS * 1000000L; written("first", "soon", i, gaveUp); }   // written before a process that ends now
         p.edit().putInt("kept", 1).clear().commit(); is(p.getAll().toString(), "{kept=1}"); is(new PrefsXml(get("shared_prefs/first.xml")).map.toString(), "{kept=1}");
         try { p.getString("kept", ""); is(1, 2); } catch (ClassCastException e) { }
         p.unregisterOnSharedPreferenceChangeListener(l); heard.clear(); p.edit().putInt("q", 1).commit(); is(heard.size(), 0);
@@ -96,6 +104,13 @@ STUBS = {
         // another process wrote it: seen, and this one's write keeps it
         SharedPreferences d = sp("droid"); put("shared_prefs/droid.xml", PrefsXml.text(new HashMap<>(Map.of("a", 2, "theirs", "yes")))); is(d.edit().putInt("mine", 3).commit(), true);
         is(new TreeMap<>(sp("droid").getAll()).toString(), "{a=2, mine=3, theirs=yes}");
+        // two files one after the other with the same number, size and time (a number used again within one tick of the clock): a write still keeps what the other process wrote
+        SharedPreferences w = sp("twin"); w.edit().putInt("theirs", 1).putInt("mine", 1).commit(); File tf = new File(dir, "shared_prefs/twin.xml"); long size = tf.length(); String at = stamp(tf); java.nio.file.attribute.FileTime tt = Files.getLastModifiedTime(tf.toPath());
+        put("shared_prefs/twin.xml", get("shared_prefs/twin.xml").replace("name=\"theirs\" value=\"1\"", "name=\"theirs\" value=\"2\"")); Files.setLastModifiedTime(tf.toPath(), tt); is(tf.length(), size); is(stamp(tf), at);
+        is(w.edit().putInt("mine", 2).commit(), true); is(new TreeMap<>(new PrefsXml(get("shared_prefs/twin.xml")).map).toString(), "{mine=2, theirs=2}");
+        // and it cannot happen between two writes: the time of a file is always after the one before it, also when that one is ahead of the clock
+        Files.setLastModifiedTime(tf.toPath(), java.nio.file.attribute.FileTime.fromMillis(System.currentTimeMillis() + 3600000));
+        for (int i = 3; i < 6; i++) { long was = Files.getLastModifiedTime(tf.toPath()).to(java.util.concurrent.TimeUnit.MICROSECONDS); is(w.edit().putInt("mine", i).commit(), true); is(Files.getLastModifiedTime(tf.toPath()).to(java.util.concurrent.TimeUnit.MICROSECONDS) > was, true); is(sp("twin").getInt("mine", 0), i); }
         // damaged, cut short, empty or missing while it runs: put back whole, by a read or by a write
         for (String bad : new String[] {"", "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n    <int name=\"a\" value=\"2\" />\n    <str", "\0\0\0\0", null}) for (boolean write : new boolean[] {false, true}) {
             if (bad == null) new File(dir, "shared_prefs/droid.xml").delete(); else put("shared_prefs/droid.xml", bad);
@@ -112,7 +127,8 @@ STUBS = {
         is(sp("full").getAll().size(), 300); is(get("shared_prefs/full.xml"), cut); is(sp("full").edit().putInt("one", 1).commit(), false); is(sp("full").getAll().size(), 301); is(get("shared_prefs/full.xml"), cut);
         is(new SafePrefs(new File(dir, "shared_prefs"), new File(dir, "no_backup/settings"), "full2", false).edit().putInt("one", 1).commit(), false); is(get("shared_prefs/full2.xml"), cut);
         for (String n : new String[] {"full", "full2"}) { new File(dir, "no_backup/settings/" + n + ".new/x").delete(); new File(dir, "no_backup/settings/" + n + ".new").delete(); }
-        is(sp("full").edit().putInt("two", 2).commit(), true); is(new PrefsXml(get("shared_prefs/full.xml")).map.size(), 302); is(sp("full2").getAll().size(), 300); is(new PrefsXml(get("shared_prefs/full2.xml")).whole, true); is(get("no_backup/settings/full2.xml.damaged"), cut);
+        boolean ok = sp("full").edit().putInt("two", 2).commit(); for (int i = 0; i < 500 && !ok; i++) { Thread.sleep(20); ok = sp("full").edit().commit(); } is(ok, true);   // the writing thread may be at one of its own tries: a commit() that does not wait says false, and is written by it
+        is(new PrefsXml(get("shared_prefs/full.xml")).map.size(), 302); is(sp("full2").getAll().size(), 300); is(new PrefsXml(get("shared_prefs/full2.xml")).whole, true); is(get("no_backup/settings/full2.xml.damaged"), cut);
         // another program's file is only looked at
         put("shared_prefs/azahar.xml", "<map><int"); put("shared_prefs/azahar.xml.bak", "<map><int name=\"a\" value=\"1\" /></map>"); Context c = new Context(); c.d = dir;
         is(SafePrefs.look(c, "azahar").getInt("a", 0), 1); is(get("shared_prefs/azahar.xml"), "<map><int"); is(new File(dir, "shared_prefs/azahar.xml.bak").exists(), true);
