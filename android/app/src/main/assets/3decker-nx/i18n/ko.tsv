@@ -8816,3 +8816,5 @@ Can I save at any moment with save states?	상태 저장으로 아무 때나 저
 Yes, in most Switch 1 games. Turn on Save states on the game's Advanced page; it is experimental. The game menu then has Save states. Keep using the game's own save too.	네, 대부분의 Switch 1 게임에서 됩니다. 게임의 고급 페이지에서 상태 저장을 켜세요. 아직 실험 기능입니다. 그러면 게임 메뉴에 상태 저장이 나옵니다. 게임 자체의 저장도 계속 사용하세요.
 You have {}. The new version is downloaded. Games, builds, saves, mods and settings stay.	현재 {}(이)에요. 새 버전을 다운로드했어요. 게임, 준비, 세이브, MOD, 설정은 유지돼요.
 You have {}, a beta. The new version is downloaded. Games, builds, saves, mods and settings stay.	현재 {}(베타)이에요. 새 버전을 다운로드했어요. 게임, 준비, 세이브, MOD, 설정은 유지돼요.
+A .zip or a pack folder	.zip 또는 팩 폴더
+version 	버전 

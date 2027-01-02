@@ -24,7 +24,7 @@ SAME = {
     'Notes', 'OK', 'Orange', 'PC', 'PSP', 'Pack', 'Pack ({})', 'PanVK faux123 (rg556)', 'Pause', 'PlayStation', 'Portrait', 'Position', 'RAM', 'Rose', 'SOC',
     'Sega', 'Select', 'Site', 'Skin', 'Standard', 'Start', 'Sticks', 'Style', 'Super Nintendo', 'Surface', 'Switch (B/A, Y/X)', 'Switch 1 · {}', 'Switch 2 Edition',
     'Switch {}', 'TV', 'Title ID', 'Triangle', 'Turnip (KIMCHI v26.0.0 R8)', 'Turnip (Mr. Purple T29)', 'Turnip 27.0 (Mr. Purple T31v2)', 'Turnip 27.0.0-R2 (StevenMXZ)',
-    'Turnip v27.0.0-R4-patched (StevenMXZ)', 'Turnip · {}', 'Upscaler', 'Version ', 'Version {}', 'Versions', 'Versions…', 'Violet', 'Xbox (A/B, X/Y)',
+    'Turnip v27.0.0-R4-patched (StevenMXZ)', 'Turnip · {}', 'Upscaler', 'Version ', 'version ', 'Version {}', 'Versions', 'Versions…', 'Violet', 'Xbox (A/B, X/Y)',
     'Xbox A/B', 'amiibo', 'minutes', 'version {}, {}', '{}, 3decker-NX. {}', '{}, GitHub', '★ {}',
 }
 # Longer than 1.4 times the Spanish and still the plain way to say it

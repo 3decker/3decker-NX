@@ -33,6 +33,7 @@ UI_METHODS = {
     'setText', 'setTitle', 'setMessage', 'setPositiveButton', 'setNegativeButton', 'setNeutralButton', 'setHint', 'setContentDescription',
     'setSubtitle', 'setSummary', 'setTooltipText', 'makeText', 'any', 't', 'explain', 'confirmDanger', 'small', 'button', 'section', 'body',
     'status', 'title', 'iconButton', 'note', 'says', 'head', 'header', 'chip', 'tile', 'listCard', 'action', 'sheet', 'createChooser',
+    'value',   # a settings row's own line: new Ui.Setting(...).value("A .zip or a pack folder")
 }
 # Receivers whose every call takes UI text (PUi.text, Ui.row, ...): only their string arguments with a space or a capital are kept
 UI_RECEIVERS = {'PUi', 'Ui', 'Toasts', 'Sheet'}
@@ -193,7 +194,7 @@ ES_WORDS = re.compile(r'\b(el|los|las|del|para|juegos?|una|con|que|esta|este|por
 EN_WORDS = re.compile(r'\b(the|and|is|to|of|with|for|this|it|you|your|on|in|a|an|or|not|are)\b', re.I)
 WORD = re.compile(r"[A-Za-z][a-z']+")
 IDENT = re.compile(r'^[\w.$/:#%@+=\-\[\]{}<>*|,;&?!()^~\\]*$')
-SENTENCE_HINT = re.compile(r'^[A-Z][a-z]')
+SENTENCE_HINT = re.compile(r'^(?:[A-Z][a-z]|A )')   # "A game is running" too
 
 
 def shown_text(s: str, strict: bool) -> bool:

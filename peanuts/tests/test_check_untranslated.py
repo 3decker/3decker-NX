@@ -76,6 +76,15 @@ class Scan(unittest.TestCase):
             self.assertNotIn((lang, '1 game'), f)                   # both sides of a ternary
             self.assertNotIn((lang, '{} games'), f)
 
+    def test_a_settings_rows_value_and_a_text_that_starts_with_a(self):
+        """"A .zip or a pack folder" was in no table and nothing said so: a row's value() is a text on the screen, and a sentence may start with "A" """
+        (self.java / 'x/Row.java').write_text('class Row { void f() { list.add(new Ui.Setting(a, "x", "Known title", null).value("A .zip or a pack folder").view);'
+                                              ' list.add(new Ui.Setting(a, "x", "Known title", null).value("From " + name).view); String s = "A game is running now"; } }', encoding='utf-8', newline='')
+        f = self.found()
+        for lang in cu.LANGS:
+            for text in ('A .zip or a pack folder', 'From {}', 'A game is running now'):
+                self.assertIn((lang, text), f)
+
     def test_not_ui_or_code_spanish(self):
         texts = {t for _, t in self.found()}
         self.assertNotIn('This is a log line, never shown to a player', texts)

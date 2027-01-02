@@ -24,6 +24,15 @@ android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	th	Xbox 360 gam
 android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	vi	PlayStation 2 games play inside the app, with on-screen buttons or a controller. It is experimental and asks for a strong phone.\n\nIt reads games as .iso, .chd, .cso and .zso, and .m3u for those of several discs.\n\nIt needs your own PlayStation 2's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it. The memory card is in the ps2/system/pcsx2/memcards folder.
 android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	vi	Sega Saturn games play inside the app, with on-screen buttons or a controller. This is experimental.\n\nIt reads discs as .cue with their tracks, .chd and .iso.\n\nIt needs your own Saturn's BIOS: the app asks for it when you open the first game and keeps a copy. The app neither comes with it nor downloads it.\n\nOn a controller, A, B and C are the left, lower and right face buttons; X, Y and Z are L1, the upper one and R1; L and R are L2 and R2.
 android/app/src/main/java/dev/nxnative/android/ConsoleIntro.java	vi	Xbox 360 games play inside the app, with on-screen buttons or a controller. It is an experiment: many games do not start or are slow, and only the strongest phones are offered it.\n\nIt reads games as .iso and .zar, and a .xex with its folder. No file from the console is needed.\n\nThere are no save states: save inside the game, in the x360/system/Xenia-Edge/content folder. If the picture is wrong, try a Turnip GPU driver.
+android/app/src/main/java/dev/nxnative/android/EditorBackdrop.java	ar	A picture of your own
+android/app/src/main/java/dev/nxnative/android/EditorBackdrop.java	es	A picture of your own
+android/app/src/main/java/dev/nxnative/android/EditorBackdrop.java	fr	A picture of your own
+android/app/src/main/java/dev/nxnative/android/EditorBackdrop.java	id	A picture of your own
+android/app/src/main/java/dev/nxnative/android/EditorBackdrop.java	ko	A picture of your own
+android/app/src/main/java/dev/nxnative/android/EditorBackdrop.java	pt	A picture of your own
+android/app/src/main/java/dev/nxnative/android/EditorBackdrop.java	ru	A picture of your own
+android/app/src/main/java/dev/nxnative/android/EditorBackdrop.java	th	A picture of your own
+android/app/src/main/java/dev/nxnative/android/EditorBackdrop.java	vi	A picture of your own
 android/app/src/main/java/dev/nxnative/android/ExitNotice.java	ar	The game was stopped while it was in the background (Android ended its process).{}\n\nUnsaved progress is lost; start it again from the launcher.
 android/app/src/main/java/dev/nxnative/android/ExitNotice.java	es	The game was stopped while it was in the background (Android ended its process).{}\n\nUnsaved progress is lost; start it again from the launcher.
 android/app/src/main/java/dev/nxnative/android/ExitNotice.java	fr	The game was stopped while it was in the background (Android ended its process).{}\n\nUnsaved progress is lost; start it again from the launcher.
@@ -33,6 +42,15 @@ android/app/src/main/java/dev/nxnative/android/ExitNotice.java	pt	The game was s
 android/app/src/main/java/dev/nxnative/android/ExitNotice.java	ru	The game was stopped while it was in the background (Android ended its process).{}\n\nUnsaved progress is lost; start it again from the launcher.
 android/app/src/main/java/dev/nxnative/android/ExitNotice.java	th	The game was stopped while it was in the background (Android ended its process).{}\n\nUnsaved progress is lost; start it again from the launcher.
 android/app/src/main/java/dev/nxnative/android/ExitNotice.java	vi	The game was stopped while it was in the background (Android ended its process).{}\n\nUnsaved progress is lost; start it again from the launcher.
+android/app/src/main/java/dev/nxnative/android/FixFinder.java	ar	A setting may help: {} {}. {}
+android/app/src/main/java/dev/nxnative/android/FixFinder.java	es	A setting may help: {} {}. {}
+android/app/src/main/java/dev/nxnative/android/FixFinder.java	fr	A setting may help: {} {}. {}
+android/app/src/main/java/dev/nxnative/android/FixFinder.java	id	A setting may help: {} {}. {}
+android/app/src/main/java/dev/nxnative/android/FixFinder.java	ko	A setting may help: {} {}. {}
+android/app/src/main/java/dev/nxnative/android/FixFinder.java	pt	A setting may help: {} {}. {}
+android/app/src/main/java/dev/nxnative/android/FixFinder.java	ru	A setting may help: {} {}. {}
+android/app/src/main/java/dev/nxnative/android/FixFinder.java	th	A setting may help: {} {}. {}
+android/app/src/main/java/dev/nxnative/android/FixFinder.java	vi	A setting may help: {} {}. {}
 android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	ar	Antes de empezar
 android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	es	Antes de empezar
 android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	es	Before you start
@@ -63,8 +81,17 @@ android/app/src/main/java/dev/nxnative/android/HiddenConsoles.java	pt	Xbox 360
 android/app/src/main/java/dev/nxnative/android/HiddenConsoles.java	ru	Xbox 360
 android/app/src/main/java/dev/nxnative/android/HiddenConsoles.java	th	Xbox 360
 android/app/src/main/java/dev/nxnative/android/HiddenConsoles.java	vi	Xbox 360
+android/app/src/main/java/dev/nxnative/android/MainActivity.java	ar	3decker-NX {} · release app only
+android/app/src/main/java/dev/nxnative/android/MainActivity.java	es	3decker-NX {} · release app only
 android/app/src/main/java/dev/nxnative/android/MainActivity.java	es	Game: {}\nOn a computer: scripts/pack_android.py --program 1, then the app's packs/{}
+android/app/src/main/java/dev/nxnative/android/MainActivity.java	fr	3decker-NX {} · release app only
+android/app/src/main/java/dev/nxnative/android/MainActivity.java	id	3decker-NX {} · release app only
+android/app/src/main/java/dev/nxnative/android/MainActivity.java	ko	3decker-NX {} · release app only
+android/app/src/main/java/dev/nxnative/android/MainActivity.java	pt	3decker-NX {} · release app only
 android/app/src/main/java/dev/nxnative/android/MainActivity.java	pt	Game: {}\nOn a computer: scripts/pack_android.py --program 1, then the app's packs/{}
+android/app/src/main/java/dev/nxnative/android/MainActivity.java	ru	3decker-NX {} · release app only
+android/app/src/main/java/dev/nxnative/android/MainActivity.java	th	3decker-NX {} · release app only
+android/app/src/main/java/dev/nxnative/android/MainActivity.java	vi	3decker-NX {} · release app only
 android/app/src/main/java/dev/nxnative/android/Opinion.java	ar	Don't ask again was picked
 android/app/src/main/java/dev/nxnative/android/Opinion.java	es	Don't ask again was picked
 android/app/src/main/java/dev/nxnative/android/Opinion.java	fr	Don't ask again was picked
@@ -128,6 +155,15 @@ android/app/src/main/java/dev/nxnative/android/Profile.java	th	This app supports
 android/app/src/main/java/dev/nxnative/android/Profile.java	vi	This app supports one version of the base game, without an update.
 android/app/src/main/java/dev/nxnative/android/Profile.java	vi	This app supports this version of the game: {}.
 android/app/src/main/java/dev/nxnative/android/Profile.java	vi	This app supports version {} of the game.
+android/app/src/main/java/dev/nxnative/android/Readiness.java	ar	A graphics and compute queue: everything is submitted to one such queue
+android/app/src/main/java/dev/nxnative/android/Readiness.java	es	A graphics and compute queue: everything is submitted to one such queue
+android/app/src/main/java/dev/nxnative/android/Readiness.java	fr	A graphics and compute queue: everything is submitted to one such queue
+android/app/src/main/java/dev/nxnative/android/Readiness.java	id	A graphics and compute queue: everything is submitted to one such queue
+android/app/src/main/java/dev/nxnative/android/Readiness.java	ko	A graphics and compute queue: everything is submitted to one such queue
+android/app/src/main/java/dev/nxnative/android/Readiness.java	pt	A graphics and compute queue: everything is submitted to one such queue
+android/app/src/main/java/dev/nxnative/android/Readiness.java	ru	A graphics and compute queue: everything is submitted to one such queue
+android/app/src/main/java/dev/nxnative/android/Readiness.java	th	A graphics and compute queue: everything is submitted to one such queue
+android/app/src/main/java/dev/nxnative/android/Readiness.java	vi	A graphics and compute queue: everything is submitted to one such queue
 android/app/src/main/java/dev/nxnative/android/SettingKeys.java	ar	Fps30Plan: tried, ran, told
 android/app/src/main/java/dev/nxnative/android/SettingKeys.java	es	Fps30Plan: tried, ran, told
 android/app/src/main/java/dev/nxnative/android/SettingKeys.java	fr	Fps30Plan: tried, ran, told
@@ -137,6 +173,24 @@ android/app/src/main/java/dev/nxnative/android/SettingKeys.java	pt	Fps30Plan: tr
 android/app/src/main/java/dev/nxnative/android/SettingKeys.java	ru	Fps30Plan: tried, ran, told
 android/app/src/main/java/dev/nxnative/android/SettingKeys.java	th	Fps30Plan: tried, ran, told
 android/app/src/main/java/dev/nxnative/android/SettingKeys.java	vi	Fps30Plan: tried, ran, told
+android/app/src/main/java/dev/nxnative/android/TouchPage.java	ar	A moved control lands on the grid
+android/app/src/main/java/dev/nxnative/android/TouchPage.java	es	A moved control lands on the grid
+android/app/src/main/java/dev/nxnative/android/TouchPage.java	fr	A moved control lands on the grid
+android/app/src/main/java/dev/nxnative/android/TouchPage.java	id	A moved control lands on the grid
+android/app/src/main/java/dev/nxnative/android/TouchPage.java	ko	A moved control lands on the grid
+android/app/src/main/java/dev/nxnative/android/TouchPage.java	pt	A moved control lands on the grid
+android/app/src/main/java/dev/nxnative/android/TouchPage.java	ru	A moved control lands on the grid
+android/app/src/main/java/dev/nxnative/android/TouchPage.java	th	A moved control lands on the grid
+android/app/src/main/java/dev/nxnative/android/TouchPage.java	vi	A moved control lands on the grid
+android/app/src/main/java/dev/nxnative/android/TouchSkins.java	ar	A .zip with skin.json and pictures of the controls, from this device
+android/app/src/main/java/dev/nxnative/android/TouchSkins.java	es	A .zip with skin.json and pictures of the controls, from this device
+android/app/src/main/java/dev/nxnative/android/TouchSkins.java	fr	A .zip with skin.json and pictures of the controls, from this device
+android/app/src/main/java/dev/nxnative/android/TouchSkins.java	id	A .zip with skin.json and pictures of the controls, from this device
+android/app/src/main/java/dev/nxnative/android/TouchSkins.java	ko	A .zip with skin.json and pictures of the controls, from this device
+android/app/src/main/java/dev/nxnative/android/TouchSkins.java	pt	A .zip with skin.json and pictures of the controls, from this device
+android/app/src/main/java/dev/nxnative/android/TouchSkins.java	ru	A .zip with skin.json and pictures of the controls, from this device
+android/app/src/main/java/dev/nxnative/android/TouchSkins.java	th	A .zip with skin.json and pictures of the controls, from this device
+android/app/src/main/java/dev/nxnative/android/TouchSkins.java	vi	A .zip with skin.json and pictures of the controls, from this device
 android/app/src/main/java/dev/nxnative/android/UsbPad.java	ar	Android does not let the app use it now: it stays Android's
 android/app/src/main/java/dev/nxnative/android/UsbPad.java	ar	Android gives its motion ({}): left to Android
 android/app/src/main/java/dev/nxnative/android/UsbPad.java	ar	Android gives its motion too (test app): taking it
@@ -236,6 +290,33 @@ android/app/src/main/java/dev/nxnative/android/Zstd.java	vi	Huffman stream not u
 android/app/src/main/java/dev/nxnative/android/Zstd.java	vi	Huffman tree deeper than 11
 android/app/src/main/java/dev/nxnative/android/Zstd.java	vi	Huffman weights do not complete a tree
 android/app/src/main/java/dev/nxnative/android/Zstd.java	vi	Huffman weights past the block
+android/app/src/main/java/dev/peanuts/CatalogActivity.java	ar	A .dsmod.zip on this device. No internet needed.
+android/app/src/main/java/dev/peanuts/CatalogActivity.java	es	A .dsmod.zip on this device. No internet needed.
+android/app/src/main/java/dev/peanuts/CatalogActivity.java	fr	A .dsmod.zip on this device. No internet needed.
+android/app/src/main/java/dev/peanuts/CatalogActivity.java	id	A .dsmod.zip on this device. No internet needed.
+android/app/src/main/java/dev/peanuts/CatalogActivity.java	ko	A .dsmod.zip on this device. No internet needed.
+android/app/src/main/java/dev/peanuts/CatalogActivity.java	pt	A .dsmod.zip on this device. No internet needed.
+android/app/src/main/java/dev/peanuts/CatalogActivity.java	ru	A .dsmod.zip on this device. No internet needed.
+android/app/src/main/java/dev/peanuts/CatalogActivity.java	th	A .dsmod.zip on this device. No internet needed.
+android/app/src/main/java/dev/peanuts/CatalogActivity.java	vi	A .dsmod.zip on this device. No internet needed.
+android/app/src/main/java/dev/peanuts/build/BuildQueue.java	ar	A build with mods is running. The next build starts when it has finished.
+android/app/src/main/java/dev/peanuts/build/BuildQueue.java	ar	A game is running. The next build starts when you close it.
+android/app/src/main/java/dev/peanuts/build/BuildQueue.java	es	A build with mods is running. The next build starts when it has finished.
+android/app/src/main/java/dev/peanuts/build/BuildQueue.java	es	A game is running. The next build starts when you close it.
+android/app/src/main/java/dev/peanuts/build/BuildQueue.java	fr	A build with mods is running. The next build starts when it has finished.
+android/app/src/main/java/dev/peanuts/build/BuildQueue.java	fr	A game is running. The next build starts when you close it.
+android/app/src/main/java/dev/peanuts/build/BuildQueue.java	id	A build with mods is running. The next build starts when it has finished.
+android/app/src/main/java/dev/peanuts/build/BuildQueue.java	id	A game is running. The next build starts when you close it.
+android/app/src/main/java/dev/peanuts/build/BuildQueue.java	ko	A build with mods is running. The next build starts when it has finished.
+android/app/src/main/java/dev/peanuts/build/BuildQueue.java	ko	A game is running. The next build starts when you close it.
+android/app/src/main/java/dev/peanuts/build/BuildQueue.java	pt	A build with mods is running. The next build starts when it has finished.
+android/app/src/main/java/dev/peanuts/build/BuildQueue.java	pt	A game is running. The next build starts when you close it.
+android/app/src/main/java/dev/peanuts/build/BuildQueue.java	ru	A build with mods is running. The next build starts when it has finished.
+android/app/src/main/java/dev/peanuts/build/BuildQueue.java	ru	A game is running. The next build starts when you close it.
+android/app/src/main/java/dev/peanuts/build/BuildQueue.java	th	A build with mods is running. The next build starts when it has finished.
+android/app/src/main/java/dev/peanuts/build/BuildQueue.java	th	A game is running. The next build starts when you close it.
+android/app/src/main/java/dev/peanuts/build/BuildQueue.java	vi	A build with mods is running. The next build starts when it has finished.
+android/app/src/main/java/dev/peanuts/build/BuildQueue.java	vi	A game is running. The next build starts when you close it.
 android/app/src/main/java/dev/peanuts/build/Prepare.java	ar	PackService start refused (modded): {}
 android/app/src/main/java/dev/peanuts/build/Prepare.java	ar	PackService start refused: {}
 android/app/src/main/java/dev/peanuts/build/Prepare.java	es	PackService start refused (modded): {}
@@ -254,6 +335,8 @@ android/app/src/main/java/dev/peanuts/build/Prepare.java	th	PackService start re
 android/app/src/main/java/dev/peanuts/build/Prepare.java	th	PackService start refused: {}
 android/app/src/main/java/dev/peanuts/build/Prepare.java	vi	PackService start refused (modded): {}
 android/app/src/main/java/dev/peanuts/build/Prepare.java	vi	PackService start refused: {}
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ar	A game process runs but its run record does not name it, so it is not ended from here. Stop it in the game's own panel.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ar	A game this app version does not include has only the Saves and Storage tabs.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ar	Another game builds now: this one is in the build queue. Its state is under "queue", and under "build" once it starts.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ar	Asked the Worker about {} report(s) of this phone; a question shows as the popup, or nothing when there is none.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ar	Home has no {} filter now (it shows only while something builds). It shows {}.
@@ -281,6 +364,8 @@ android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ar	The screens are black whil
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ar	This app has no game {}.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ar	This app version does not include {}.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ar	This phone has sent no report the Worker can be asked about (sent from 1.5.4 on), or the app has no report address.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	A game process runs but its run record does not name it, so it is not ended from here. Stop it in the game's own panel.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	A game this app version does not include has only the Saves and Storage tabs.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	Another game builds now: this one is in the build queue. Its state is under "queue", and under "build" once it starts.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	Asked the Worker about {} report(s) of this phone; a question shows as the popup, or nothing when there is none.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	Home has no {} filter now (it shows only while something builds). It shows {}.
@@ -308,6 +393,8 @@ android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	The screens are black whil
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	This app has no game {}.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	This app version does not include {}.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	This phone has sent no report the Worker can be asked about (sent from 1.5.4 on), or the app has no report address.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	fr	A game process runs but its run record does not name it, so it is not ended from here. Stop it in the game's own panel.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	fr	A game this app version does not include has only the Saves and Storage tabs.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	fr	Another game builds now: this one is in the build queue. Its state is under "queue", and under "build" once it starts.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	fr	Asked the Worker about {} report(s) of this phone; a question shows as the popup, or nothing when there is none.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	fr	Home has no {} filter now (it shows only while something builds). It shows {}.
@@ -335,6 +422,8 @@ android/app/src/main/java/dev/peanuts/ctl/Ctl.java	fr	The screens are black whil
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	fr	This app has no game {}.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	fr	This app version does not include {}.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	fr	This phone has sent no report the Worker can be asked about (sent from 1.5.4 on), or the app has no report address.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	id	A game process runs but its run record does not name it, so it is not ended from here. Stop it in the game's own panel.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	id	A game this app version does not include has only the Saves and Storage tabs.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	id	Another game builds now: this one is in the build queue. Its state is under "queue", and under "build" once it starts.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	id	Asked the Worker about {} report(s) of this phone; a question shows as the popup, or nothing when there is none.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	id	Home has no {} filter now (it shows only while something builds). It shows {}.
@@ -362,6 +451,8 @@ android/app/src/main/java/dev/peanuts/ctl/Ctl.java	id	The screens are black whil
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	id	This app has no game {}.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	id	This app version does not include {}.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	id	This phone has sent no report the Worker can be asked about (sent from 1.5.4 on), or the app has no report address.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ko	A game process runs but its run record does not name it, so it is not ended from here. Stop it in the game's own panel.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ko	A game this app version does not include has only the Saves and Storage tabs.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ko	Another game builds now: this one is in the build queue. Its state is under "queue", and under "build" once it starts.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ko	Asked the Worker about {} report(s) of this phone; a question shows as the popup, or nothing when there is none.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ko	Home has no {} filter now (it shows only while something builds). It shows {}.
@@ -389,6 +480,8 @@ android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ko	The screens are black whil
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ko	This app has no game {}.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ko	This app version does not include {}.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ko	This phone has sent no report the Worker can be asked about (sent from 1.5.4 on), or the app has no report address.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	A game process runs but its run record does not name it, so it is not ended from here. Stop it in the game's own panel.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	A game this app version does not include has only the Saves and Storage tabs.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	Another game builds now: this one is in the build queue. Its state is under "queue", and under "build" once it starts.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	Asked the Worker about {} report(s) of this phone; a question shows as the popup, or nothing when there is none.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	Home has no {} filter now (it shows only while something builds). It shows {}.
@@ -416,6 +509,8 @@ android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	The screens are black whil
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	This app has no game {}.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	This app version does not include {}.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	This phone has sent no report the Worker can be asked about (sent from 1.5.4 on), or the app has no report address.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ru	A game process runs but its run record does not name it, so it is not ended from here. Stop it in the game's own panel.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ru	A game this app version does not include has only the Saves and Storage tabs.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ru	Another game builds now: this one is in the build queue. Its state is under "queue", and under "build" once it starts.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ru	Asked the Worker about {} report(s) of this phone; a question shows as the popup, or nothing when there is none.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ru	Home has no {} filter now (it shows only while something builds). It shows {}.
@@ -443,6 +538,8 @@ android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ru	The screens are black whil
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ru	This app has no game {}.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ru	This app version does not include {}.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ru	This phone has sent no report the Worker can be asked about (sent from 1.5.4 on), or the app has no report address.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	th	A game process runs but its run record does not name it, so it is not ended from here. Stop it in the game's own panel.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	th	A game this app version does not include has only the Saves and Storage tabs.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	th	Another game builds now: this one is in the build queue. Its state is under "queue", and under "build" once it starts.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	th	Asked the Worker about {} report(s) of this phone; a question shows as the popup, or nothing when there is none.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	th	Home has no {} filter now (it shows only while something builds). It shows {}.
@@ -470,6 +567,8 @@ android/app/src/main/java/dev/peanuts/ctl/Ctl.java	th	The screens are black whil
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	th	This app has no game {}.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	th	This app version does not include {}.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	th	This phone has sent no report the Worker can be asked about (sent from 1.5.4 on), or the app has no report address.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	vi	A game process runs but its run record does not name it, so it is not ended from here. Stop it in the game's own panel.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	vi	A game this app version does not include has only the Saves and Storage tabs.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	vi	Another game builds now: this one is in the build queue. Its state is under "queue", and under "build" once it starts.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	vi	Asked the Worker about {} report(s) of this phone; a question shows as the popup, or nothing when there is none.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	vi	Home has no {} filter now (it shows only while something builds). It shows {}.
@@ -605,6 +704,69 @@ android/app/src/main/java/dev/peanuts/ctl/GameLive.java	vi	The console mode is {
 android/app/src/main/java/dev/peanuts/ctl/GameLive.java	vi	The frame rate cap is {}
 android/app/src/main/java/dev/peanuts/ctl/GameLive.java	vi	The game that runs is {}, not {}.
 android/app/src/main/java/dev/peanuts/ctl/GameLive.java	vi	This game does not offer {}. It offers {}.
+android/app/src/main/java/dev/peanuts/mods/CheatImportUi.java	ar	A .zip or a .txt
+android/app/src/main/java/dev/peanuts/mods/CheatImportUi.java	es	A .zip or a .txt
+android/app/src/main/java/dev/peanuts/mods/CheatImportUi.java	fr	A .zip or a .txt
+android/app/src/main/java/dev/peanuts/mods/CheatImportUi.java	id	A .zip or a .txt
+android/app/src/main/java/dev/peanuts/mods/CheatImportUi.java	ko	A .zip or a .txt
+android/app/src/main/java/dev/peanuts/mods/CheatImportUi.java	pt	A .zip or a .txt
+android/app/src/main/java/dev/peanuts/mods/CheatImportUi.java	ru	A .zip or a .txt
+android/app/src/main/java/dev/peanuts/mods/CheatImportUi.java	th	A .zip or a .txt
+android/app/src/main/java/dev/peanuts/mods/CheatImportUi.java	vi	A .zip or a .txt
+android/app/src/main/java/dev/peanuts/mods/CheatsPage.java	ar	A cheat switches at once in a running game and is kept for the next start. Cheated values are stored when the game saves.
+android/app/src/main/java/dev/peanuts/mods/CheatsPage.java	es	A cheat switches at once in a running game and is kept for the next start. Cheated values are stored when the game saves.
+android/app/src/main/java/dev/peanuts/mods/CheatsPage.java	fr	A cheat switches at once in a running game and is kept for the next start. Cheated values are stored when the game saves.
+android/app/src/main/java/dev/peanuts/mods/CheatsPage.java	id	A cheat switches at once in a running game and is kept for the next start. Cheated values are stored when the game saves.
+android/app/src/main/java/dev/peanuts/mods/CheatsPage.java	ko	A cheat switches at once in a running game and is kept for the next start. Cheated values are stored when the game saves.
+android/app/src/main/java/dev/peanuts/mods/CheatsPage.java	pt	A cheat switches at once in a running game and is kept for the next start. Cheated values are stored when the game saves.
+android/app/src/main/java/dev/peanuts/mods/CheatsPage.java	ru	A cheat switches at once in a running game and is kept for the next start. Cheated values are stored when the game saves.
+android/app/src/main/java/dev/peanuts/mods/CheatsPage.java	th	A cheat switches at once in a running game and is kept for the next start. Cheated values are stored when the game saves.
+android/app/src/main/java/dev/peanuts/mods/CheatsPage.java	vi	A cheat switches at once in a running game and is kept for the next start. Cheated values are stored when the game saves.
+android/app/src/main/java/dev/peanuts/mods/ModsTab.java	ar	A switch acts at once and is kept for the next start. Cheated values are stored when the game saves.
+android/app/src/main/java/dev/peanuts/mods/ModsTab.java	es	A switch acts at once and is kept for the next start. Cheated values are stored when the game saves.
+android/app/src/main/java/dev/peanuts/mods/ModsTab.java	fr	A switch acts at once and is kept for the next start. Cheated values are stored when the game saves.
+android/app/src/main/java/dev/peanuts/mods/ModsTab.java	id	A switch acts at once and is kept for the next start. Cheated values are stored when the game saves.
+android/app/src/main/java/dev/peanuts/mods/ModsTab.java	ko	A switch acts at once and is kept for the next start. Cheated values are stored when the game saves.
+android/app/src/main/java/dev/peanuts/mods/ModsTab.java	pt	A switch acts at once and is kept for the next start. Cheated values are stored when the game saves.
+android/app/src/main/java/dev/peanuts/mods/ModsTab.java	ru	A switch acts at once and is kept for the next start. Cheated values are stored when the game saves.
+android/app/src/main/java/dev/peanuts/mods/ModsTab.java	th	A switch acts at once and is kept for the next start. Cheated values are stored when the game saves.
+android/app/src/main/java/dev/peanuts/mods/ModsTab.java	vi	A switch acts at once and is kept for the next start. Cheated values are stored when the game saves.
+android/app/src/main/java/dev/peanuts/pack/FirstImport.java	ar	A build of {} stopped part way, and the next Build would go on with it instead of using the build you picked. Delete its working files first (the folder is under Details), then import the pack.
+android/app/src/main/java/dev/peanuts/pack/FirstImport.java	es	A build of {} stopped part way, and the next Build would go on with it instead of using the build you picked. Delete its working files first (the folder is under Details), then import the pack.
+android/app/src/main/java/dev/peanuts/pack/FirstImport.java	fr	A build of {} stopped part way, and the next Build would go on with it instead of using the build you picked. Delete its working files first (the folder is under Details), then import the pack.
+android/app/src/main/java/dev/peanuts/pack/FirstImport.java	id	A build of {} stopped part way, and the next Build would go on with it instead of using the build you picked. Delete its working files first (the folder is under Details), then import the pack.
+android/app/src/main/java/dev/peanuts/pack/FirstImport.java	ko	A build of {} stopped part way, and the next Build would go on with it instead of using the build you picked. Delete its working files first (the folder is under Details), then import the pack.
+android/app/src/main/java/dev/peanuts/pack/FirstImport.java	pt	A build of {} stopped part way, and the next Build would go on with it instead of using the build you picked. Delete its working files first (the folder is under Details), then import the pack.
+android/app/src/main/java/dev/peanuts/pack/FirstImport.java	ru	A build of {} stopped part way, and the next Build would go on with it instead of using the build you picked. Delete its working files first (the folder is under Details), then import the pack.
+android/app/src/main/java/dev/peanuts/pack/FirstImport.java	th	A build of {} stopped part way, and the next Build would go on with it instead of using the build you picked. Delete its working files first (the folder is under Details), then import the pack.
+android/app/src/main/java/dev/peanuts/pack/FirstImport.java	vi	A build of {} stopped part way, and the next Build would go on with it instead of using the build you picked. Delete its working files first (the folder is under Details), then import the pack.
+android/app/src/main/java/dev/peanuts/settings/CompanionSection.java	ar	A .dsmod.zip on this device. No internet needed.
+android/app/src/main/java/dev/peanuts/settings/CompanionSection.java	es	A .dsmod.zip on this device. No internet needed.
+android/app/src/main/java/dev/peanuts/settings/CompanionSection.java	fr	A .dsmod.zip on this device. No internet needed.
+android/app/src/main/java/dev/peanuts/settings/CompanionSection.java	id	A .dsmod.zip on this device. No internet needed.
+android/app/src/main/java/dev/peanuts/settings/CompanionSection.java	ko	A .dsmod.zip on this device. No internet needed.
+android/app/src/main/java/dev/peanuts/settings/CompanionSection.java	pt	A .dsmod.zip on this device. No internet needed.
+android/app/src/main/java/dev/peanuts/settings/CompanionSection.java	ru	A .dsmod.zip on this device. No internet needed.
+android/app/src/main/java/dev/peanuts/settings/CompanionSection.java	th	A .dsmod.zip on this device. No internet needed.
+android/app/src/main/java/dev/peanuts/settings/CompanionSection.java	vi	A .dsmod.zip on this device. No internet needed.
+android/app/src/main/java/dev/peanuts/settings/ModsSection.java	ar	A game is running. The mod can change when it is closed.
+android/app/src/main/java/dev/peanuts/settings/ModsSection.java	ar	A mod is being deleted. Add this one when that is done.
+android/app/src/main/java/dev/peanuts/settings/ModsSection.java	es	A game is running. The mod can change when it is closed.
+android/app/src/main/java/dev/peanuts/settings/ModsSection.java	es	A mod is being deleted. Add this one when that is done.
+android/app/src/main/java/dev/peanuts/settings/ModsSection.java	fr	A game is running. The mod can change when it is closed.
+android/app/src/main/java/dev/peanuts/settings/ModsSection.java	fr	A mod is being deleted. Add this one when that is done.
+android/app/src/main/java/dev/peanuts/settings/ModsSection.java	id	A game is running. The mod can change when it is closed.
+android/app/src/main/java/dev/peanuts/settings/ModsSection.java	id	A mod is being deleted. Add this one when that is done.
+android/app/src/main/java/dev/peanuts/settings/ModsSection.java	ko	A game is running. The mod can change when it is closed.
+android/app/src/main/java/dev/peanuts/settings/ModsSection.java	ko	A mod is being deleted. Add this one when that is done.
+android/app/src/main/java/dev/peanuts/settings/ModsSection.java	pt	A game is running. The mod can change when it is closed.
+android/app/src/main/java/dev/peanuts/settings/ModsSection.java	pt	A mod is being deleted. Add this one when that is done.
+android/app/src/main/java/dev/peanuts/settings/ModsSection.java	ru	A game is running. The mod can change when it is closed.
+android/app/src/main/java/dev/peanuts/settings/ModsSection.java	ru	A mod is being deleted. Add this one when that is done.
+android/app/src/main/java/dev/peanuts/settings/ModsSection.java	th	A game is running. The mod can change when it is closed.
+android/app/src/main/java/dev/peanuts/settings/ModsSection.java	th	A mod is being deleted. Add this one when that is done.
+android/app/src/main/java/dev/peanuts/settings/ModsSection.java	vi	A game is running. The mod can change when it is closed.
+android/app/src/main/java/dev/peanuts/settings/ModsSection.java	vi	A mod is being deleted. Add this one when that is done.
 android/app/src/main/java/dev/peanuts/ui/AboutData.java	ar	Musashi, libchdr, FLAC, zlib, LZMA SDK, libretro-common
 android/app/src/main/java/dev/peanuts/ui/AboutData.java	es	Musashi, libchdr, FLAC, zlib, LZMA SDK, libretro-common
 android/app/src/main/java/dev/peanuts/ui/AboutData.java	fr	Musashi, libchdr, FLAC, zlib, LZMA SDK, libretro-common
@@ -659,33 +821,222 @@ android/app/src/main/java/dev/peanuts/ui/CtlPort.java	vi	The .nup of {} does not
 android/app/src/main/java/dev/peanuts/ui/CtlPort.java	vi	The base file is no longer where the app found it: {}
 android/app/src/main/java/dev/peanuts/ui/CtlPort.java	vi	The update file is no longer where the app found it: {}
 android/app/src/main/java/dev/peanuts/ui/CtlPort.java	vi	This version is not one of this app's versions of {}: the game page asks "Build anyway?" first. The job command's try_anyway with this title_id gives that answer.
+android/app/src/main/java/dev/peanuts/ui/GameHelp.java	ar	A wider picture where the game can draw one. From the next start.
+android/app/src/main/java/dev/peanuts/ui/GameHelp.java	es	A wider picture where the game can draw one. From the next start.
+android/app/src/main/java/dev/peanuts/ui/GameHelp.java	fr	A wider picture where the game can draw one. From the next start.
+android/app/src/main/java/dev/peanuts/ui/GameHelp.java	id	A wider picture where the game can draw one. From the next start.
+android/app/src/main/java/dev/peanuts/ui/GameHelp.java	ko	A wider picture where the game can draw one. From the next start.
+android/app/src/main/java/dev/peanuts/ui/GameHelp.java	pt	A wider picture where the game can draw one. From the next start.
+android/app/src/main/java/dev/peanuts/ui/GameHelp.java	ru	A wider picture where the game can draw one. From the next start.
+android/app/src/main/java/dev/peanuts/ui/GameHelp.java	th	A wider picture where the game can draw one. From the next start.
+android/app/src/main/java/dev/peanuts/ui/GameHelp.java	vi	A wider picture where the game can draw one. From the next start.
+android/app/src/main/java/dev/peanuts/ui/GamePictures.java	ar	From {}
+android/app/src/main/java/dev/peanuts/ui/GamePictures.java	ar	Your picture{}
+android/app/src/main/java/dev/peanuts/ui/GamePictures.java	es	From {}
+android/app/src/main/java/dev/peanuts/ui/GamePictures.java	es	Your picture{}
+android/app/src/main/java/dev/peanuts/ui/GamePictures.java	fr	From {}
+android/app/src/main/java/dev/peanuts/ui/GamePictures.java	fr	Your picture{}
+android/app/src/main/java/dev/peanuts/ui/GamePictures.java	id	From {}
+android/app/src/main/java/dev/peanuts/ui/GamePictures.java	id	Your picture{}
+android/app/src/main/java/dev/peanuts/ui/GamePictures.java	ko	From {}
+android/app/src/main/java/dev/peanuts/ui/GamePictures.java	ko	Your picture{}
+android/app/src/main/java/dev/peanuts/ui/GamePictures.java	pt	From {}
+android/app/src/main/java/dev/peanuts/ui/GamePictures.java	pt	Your picture{}
+android/app/src/main/java/dev/peanuts/ui/GamePictures.java	ru	From {}
+android/app/src/main/java/dev/peanuts/ui/GamePictures.java	ru	Your picture{}
+android/app/src/main/java/dev/peanuts/ui/GamePictures.java	th	From {}
+android/app/src/main/java/dev/peanuts/ui/GamePictures.java	th	Your picture{}
+android/app/src/main/java/dev/peanuts/ui/GamePictures.java	vi	From {}
+android/app/src/main/java/dev/peanuts/ui/GamePictures.java	vi	Your picture{}
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	ar	A .nup made from your game files: Build and Rebuild use it as it is. Import again makes it anew.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	ar	A .nup made from your game files: Build and Rebuild use it as it is. Import again makes it anew. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	ar	A .zip or a pack folder made elsewhere
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	ar	A dump folder: the build uses it as it is. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
 android/app/src/main/java/dev/peanuts/ui/GameSheet.java	ar	An NSP or XCI: the build imports it into one .nup file first. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
 android/app/src/main/java/dev/peanuts/ui/GameSheet.java	ar	An NSP or XCI: the build reads it directly, with no .nup copy (Settings › Library › Load NSP / XCI directly). Keep the original files where they are. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
 android/app/src/main/java/dev/peanuts/ui/GameSheet.java	ar	The build uses this plaintext NSP in place. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	es	A .nup made from your game files: Build and Rebuild use it as it is. Import again makes it anew.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	es	A .nup made from your game files: Build and Rebuild use it as it is. Import again makes it anew. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	es	A .zip or a pack folder made elsewhere
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	es	A dump folder: the build uses it as it is. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
 android/app/src/main/java/dev/peanuts/ui/GameSheet.java	es	An NSP or XCI: the build imports it into one .nup file first. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
 android/app/src/main/java/dev/peanuts/ui/GameSheet.java	es	An NSP or XCI: the build reads it directly, with no .nup copy (Settings › Library › Load NSP / XCI directly). Keep the original files where they are. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
 android/app/src/main/java/dev/peanuts/ui/GameSheet.java	es	The build uses this plaintext NSP in place. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	fr	A .nup made from your game files: Build and Rebuild use it as it is. Import again makes it anew.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	fr	A .nup made from your game files: Build and Rebuild use it as it is. Import again makes it anew. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	fr	A .zip or a pack folder made elsewhere
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	fr	A dump folder: the build uses it as it is. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
 android/app/src/main/java/dev/peanuts/ui/GameSheet.java	fr	An NSP or XCI: the build imports it into one .nup file first. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
 android/app/src/main/java/dev/peanuts/ui/GameSheet.java	fr	An NSP or XCI: the build reads it directly, with no .nup copy (Settings › Library › Load NSP / XCI directly). Keep the original files where they are. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
 android/app/src/main/java/dev/peanuts/ui/GameSheet.java	fr	The build uses this plaintext NSP in place. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	id	A .nup made from your game files: Build and Rebuild use it as it is. Import again makes it anew.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	id	A .nup made from your game files: Build and Rebuild use it as it is. Import again makes it anew. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	id	A .zip or a pack folder made elsewhere
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	id	A dump folder: the build uses it as it is. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
 android/app/src/main/java/dev/peanuts/ui/GameSheet.java	id	An NSP or XCI: the build imports it into one .nup file first. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
 android/app/src/main/java/dev/peanuts/ui/GameSheet.java	id	An NSP or XCI: the build reads it directly, with no .nup copy (Settings › Library › Load NSP / XCI directly). Keep the original files where they are. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
 android/app/src/main/java/dev/peanuts/ui/GameSheet.java	id	The build uses this plaintext NSP in place. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	ko	A .nup made from your game files: Build and Rebuild use it as it is. Import again makes it anew.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	ko	A .nup made from your game files: Build and Rebuild use it as it is. Import again makes it anew. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	ko	A .zip or a pack folder made elsewhere
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	ko	A dump folder: the build uses it as it is. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
 android/app/src/main/java/dev/peanuts/ui/GameSheet.java	ko	An NSP or XCI: the build imports it into one .nup file first. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
 android/app/src/main/java/dev/peanuts/ui/GameSheet.java	ko	An NSP or XCI: the build reads it directly, with no .nup copy (Settings › Library › Load NSP / XCI directly). Keep the original files where they are. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
 android/app/src/main/java/dev/peanuts/ui/GameSheet.java	ko	The build uses this plaintext NSP in place. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	pt	A .nup made from your game files: Build and Rebuild use it as it is. Import again makes it anew.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	pt	A .nup made from your game files: Build and Rebuild use it as it is. Import again makes it anew. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	pt	A .zip or a pack folder made elsewhere
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	pt	A dump folder: the build uses it as it is. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
 android/app/src/main/java/dev/peanuts/ui/GameSheet.java	pt	An NSP or XCI: the build imports it into one .nup file first. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
 android/app/src/main/java/dev/peanuts/ui/GameSheet.java	pt	An NSP or XCI: the build reads it directly, with no .nup copy (Settings › Library › Load NSP / XCI directly). Keep the original files where they are. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
 android/app/src/main/java/dev/peanuts/ui/GameSheet.java	pt	The build uses this plaintext NSP in place. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	ru	A .nup made from your game files: Build and Rebuild use it as it is. Import again makes it anew.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	ru	A .nup made from your game files: Build and Rebuild use it as it is. Import again makes it anew. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	ru	A .zip or a pack folder made elsewhere
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	ru	A dump folder: the build uses it as it is. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
 android/app/src/main/java/dev/peanuts/ui/GameSheet.java	ru	An NSP or XCI: the build imports it into one .nup file first. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
 android/app/src/main/java/dev/peanuts/ui/GameSheet.java	ru	An NSP or XCI: the build reads it directly, with no .nup copy (Settings › Library › Load NSP / XCI directly). Keep the original files where they are. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
 android/app/src/main/java/dev/peanuts/ui/GameSheet.java	ru	The build uses this plaintext NSP in place. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	th	A .nup made from your game files: Build and Rebuild use it as it is. Import again makes it anew.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	th	A .nup made from your game files: Build and Rebuild use it as it is. Import again makes it anew. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	th	A .zip or a pack folder made elsewhere
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	th	A dump folder: the build uses it as it is. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
 android/app/src/main/java/dev/peanuts/ui/GameSheet.java	th	An NSP or XCI: the build imports it into one .nup file first. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
 android/app/src/main/java/dev/peanuts/ui/GameSheet.java	th	An NSP or XCI: the build reads it directly, with no .nup copy (Settings › Library › Load NSP / XCI directly). Keep the original files where they are. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
 android/app/src/main/java/dev/peanuts/ui/GameSheet.java	th	The build uses this plaintext NSP in place. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	vi	A .nup made from your game files: Build and Rebuild use it as it is. Import again makes it anew.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	vi	A .nup made from your game files: Build and Rebuild use it as it is. Import again makes it anew. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	vi	A .zip or a pack folder made elsewhere
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	vi	A dump folder: the build uses it as it is. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
 android/app/src/main/java/dev/peanuts/ui/GameSheet.java	vi	An NSP or XCI: the build imports it into one .nup file first. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
 android/app/src/main/java/dev/peanuts/ui/GameSheet.java	vi	An NSP or XCI: the build reads it directly, with no .nup copy (Settings › Library › Load NSP / XCI directly). Keep the original files where they are. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
 android/app/src/main/java/dev/peanuts/ui/GameSheet.java	vi	The build uses this plaintext NSP in place. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
+android/app/src/main/java/dev/peanuts/ui/KitsUi.java	ar	A game's build kit holds its shader list and fixes. Kept on the phone, a build starts at once and works without internet. Mod kits, which convert a whole mod such as CTGP Deluxe, are checked with them.
+android/app/src/main/java/dev/peanuts/ui/KitsUi.java	ar	A game's kit downloads when you build it
+android/app/src/main/java/dev/peanuts/ui/KitsUi.java	ar	A kit downloaded on another device, for building without internet
+android/app/src/main/java/dev/peanuts/ui/KitsUi.java	ar	A mod kit converts a whole mod, such as CTGP Deluxe, for your version of the game. The app brings mod kits. Newer versions are downloaded only when you allow it, and an installed mod changes only when you update it in the game's Mods & Cheats.
+android/app/src/main/java/dev/peanuts/ui/KitsUi.java	ar	A mod kit downloaded on another device
+android/app/src/main/java/dev/peanuts/ui/KitsUi.java	es	A game's build kit holds its shader list and fixes. Kept on the phone, a build starts at once and works without internet. Mod kits, which convert a whole mod such as CTGP Deluxe, are checked with them.
+android/app/src/main/java/dev/peanuts/ui/KitsUi.java	es	A game's kit downloads when you build it
+android/app/src/main/java/dev/peanuts/ui/KitsUi.java	es	A kit downloaded on another device, for building without internet
+android/app/src/main/java/dev/peanuts/ui/KitsUi.java	es	A mod kit converts a whole mod, such as CTGP Deluxe, for your version of the game. The app brings mod kits. Newer versions are downloaded only when you allow it, and an installed mod changes only when you update it in the game's Mods & Cheats.
+android/app/src/main/java/dev/peanuts/ui/KitsUi.java	es	A mod kit downloaded on another device
+android/app/src/main/java/dev/peanuts/ui/KitsUi.java	fr	A game's build kit holds its shader list and fixes. Kept on the phone, a build starts at once and works without internet. Mod kits, which convert a whole mod such as CTGP Deluxe, are checked with them.
+android/app/src/main/java/dev/peanuts/ui/KitsUi.java	fr	A game's kit downloads when you build it
+android/app/src/main/java/dev/peanuts/ui/KitsUi.java	fr	A kit downloaded on another device, for building without internet
+android/app/src/main/java/dev/peanuts/ui/KitsUi.java	fr	A mod kit converts a whole mod, such as CTGP Deluxe, for your version of the game. The app brings mod kits. Newer versions are downloaded only when you allow it, and an installed mod changes only when you update it in the game's Mods & Cheats.
+android/app/src/main/java/dev/peanuts/ui/KitsUi.java	fr	A mod kit downloaded on another device
+android/app/src/main/java/dev/peanuts/ui/KitsUi.java	id	A game's build kit holds its shader list and fixes. Kept on the phone, a build starts at once and works without internet. Mod kits, which convert a whole mod such as CTGP Deluxe, are checked with them.
+android/app/src/main/java/dev/peanuts/ui/KitsUi.java	id	A game's kit downloads when you build it
+android/app/src/main/java/dev/peanuts/ui/KitsUi.java	id	A kit downloaded on another device, for building without internet
+android/app/src/main/java/dev/peanuts/ui/KitsUi.java	id	A mod kit converts a whole mod, such as CTGP Deluxe, for your version of the game. The app brings mod kits. Newer versions are downloaded only when you allow it, and an installed mod changes only when you update it in the game's Mods & Cheats.
+android/app/src/main/java/dev/peanuts/ui/KitsUi.java	id	A mod kit downloaded on another device
+android/app/src/main/java/dev/peanuts/ui/KitsUi.java	ko	A game's build kit holds its shader list and fixes. Kept on the phone, a build starts at once and works without internet. Mod kits, which convert a whole mod such as CTGP Deluxe, are checked with them.
+android/app/src/main/java/dev/peanuts/ui/KitsUi.java	ko	A game's kit downloads when you build it
+android/app/src/main/java/dev/peanuts/ui/KitsUi.java	ko	A kit downloaded on another device, for building without internet
+android/app/src/main/java/dev/peanuts/ui/KitsUi.java	ko	A mod kit converts a whole mod, such as CTGP Deluxe, for your version of the game. The app brings mod kits. Newer versions are downloaded only when you allow it, and an installed mod changes only when you update it in the game's Mods & Cheats.
+android/app/src/main/java/dev/peanuts/ui/KitsUi.java	ko	A mod kit downloaded on another device
+android/app/src/main/java/dev/peanuts/ui/KitsUi.java	pt	A game's build kit holds its shader list and fixes. Kept on the phone, a build starts at once and works without internet. Mod kits, which convert a whole mod such as CTGP Deluxe, are checked with them.
+android/app/src/main/java/dev/peanuts/ui/KitsUi.java	pt	A game's kit downloads when you build it
+android/app/src/main/java/dev/peanuts/ui/KitsUi.java	pt	A kit downloaded on another device, for building without internet
+android/app/src/main/java/dev/peanuts/ui/KitsUi.java	pt	A mod kit converts a whole mod, such as CTGP Deluxe, for your version of the game. The app brings mod kits. Newer versions are downloaded only when you allow it, and an installed mod changes only when you update it in the game's Mods & Cheats.
+android/app/src/main/java/dev/peanuts/ui/KitsUi.java	pt	A mod kit downloaded on another device
+android/app/src/main/java/dev/peanuts/ui/KitsUi.java	ru	A game's build kit holds its shader list and fixes. Kept on the phone, a build starts at once and works without internet. Mod kits, which convert a whole mod such as CTGP Deluxe, are checked with them.
+android/app/src/main/java/dev/peanuts/ui/KitsUi.java	ru	A game's kit downloads when you build it
+android/app/src/main/java/dev/peanuts/ui/KitsUi.java	ru	A kit downloaded on another device, for building without internet
+android/app/src/main/java/dev/peanuts/ui/KitsUi.java	ru	A mod kit converts a whole mod, such as CTGP Deluxe, for your version of the game. The app brings mod kits. Newer versions are downloaded only when you allow it, and an installed mod changes only when you update it in the game's Mods & Cheats.
+android/app/src/main/java/dev/peanuts/ui/KitsUi.java	ru	A mod kit downloaded on another device
+android/app/src/main/java/dev/peanuts/ui/KitsUi.java	th	A game's build kit holds its shader list and fixes. Kept on the phone, a build starts at once and works without internet. Mod kits, which convert a whole mod such as CTGP Deluxe, are checked with them.
+android/app/src/main/java/dev/peanuts/ui/KitsUi.java	th	A game's kit downloads when you build it
+android/app/src/main/java/dev/peanuts/ui/KitsUi.java	th	A kit downloaded on another device, for building without internet
+android/app/src/main/java/dev/peanuts/ui/KitsUi.java	th	A mod kit converts a whole mod, such as CTGP Deluxe, for your version of the game. The app brings mod kits. Newer versions are downloaded only when you allow it, and an installed mod changes only when you update it in the game's Mods & Cheats.
+android/app/src/main/java/dev/peanuts/ui/KitsUi.java	th	A mod kit downloaded on another device
+android/app/src/main/java/dev/peanuts/ui/KitsUi.java	vi	A game's build kit holds its shader list and fixes. Kept on the phone, a build starts at once and works without internet. Mod kits, which convert a whole mod such as CTGP Deluxe, are checked with them.
+android/app/src/main/java/dev/peanuts/ui/KitsUi.java	vi	A game's kit downloads when you build it
+android/app/src/main/java/dev/peanuts/ui/KitsUi.java	vi	A kit downloaded on another device, for building without internet
+android/app/src/main/java/dev/peanuts/ui/KitsUi.java	vi	A mod kit converts a whole mod, such as CTGP Deluxe, for your version of the game. The app brings mod kits. Newer versions are downloaded only when you allow it, and an installed mod changes only when you update it in the game's Mods & Cheats.
+android/app/src/main/java/dev/peanuts/ui/KitsUi.java	vi	A mod kit downloaded on another device
+android/app/src/main/java/dev/peanuts/ui/Popups.java	ar	A pop-up can have a second line
+android/app/src/main/java/dev/peanuts/ui/Popups.java	ar	A warning stays longer
+android/app/src/main/java/dev/peanuts/ui/Popups.java	es	A pop-up can have a second line
+android/app/src/main/java/dev/peanuts/ui/Popups.java	es	A warning stays longer
+android/app/src/main/java/dev/peanuts/ui/Popups.java	fr	A pop-up can have a second line
+android/app/src/main/java/dev/peanuts/ui/Popups.java	fr	A warning stays longer
+android/app/src/main/java/dev/peanuts/ui/Popups.java	id	A pop-up can have a second line
+android/app/src/main/java/dev/peanuts/ui/Popups.java	id	A warning stays longer
+android/app/src/main/java/dev/peanuts/ui/Popups.java	ko	A pop-up can have a second line
+android/app/src/main/java/dev/peanuts/ui/Popups.java	ko	A warning stays longer
+android/app/src/main/java/dev/peanuts/ui/Popups.java	pt	A pop-up can have a second line
+android/app/src/main/java/dev/peanuts/ui/Popups.java	pt	A warning stays longer
+android/app/src/main/java/dev/peanuts/ui/Popups.java	ru	A pop-up can have a second line
+android/app/src/main/java/dev/peanuts/ui/Popups.java	ru	A warning stays longer
+android/app/src/main/java/dev/peanuts/ui/Popups.java	th	A pop-up can have a second line
+android/app/src/main/java/dev/peanuts/ui/Popups.java	th	A warning stays longer
+android/app/src/main/java/dev/peanuts/ui/Popups.java	vi	A pop-up can have a second line
+android/app/src/main/java/dev/peanuts/ui/Popups.java	vi	A warning stays longer
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	ar	A builder on a computer connected over adb can show on Home what it does for this device and the games it can bring. On, the app leaves what the computer writes unread until you turn it off again. Commands over adb still work.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	ar	A button of your own that opens the quick menu in a game at once. Home (on the AYN Thor: Back) still opens the game menu, and held the quick menu.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	ar	A folder for frontends such as Cocoon. Each game ready to play gets a small file here, named after the game, that starts it. The app keeps the files current and changes only its own. Open it to turn it off.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	ar	A mod kit converts a whole mod, such as CTGP Deluxe, for your version of the game. The app brings mod kits. With downloads on, it looks for newer ones in its releases on GitHub, and an installed mod changes only when you update it in the game's Mods & Cheats.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	ar	A new build starts only while the phone charges. A build that runs goes on when the phone is unplugged; the next one waits for the charger.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	ar	A new version is a pre-release on GitHub for about a day before it becomes a full release. On, the app offers it already then, marked as a beta. Off, only full releases, and a beta on offer goes at once. A beta you have installed stays until the next update.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	ar	A newer version of the app: what it brings, the download and the installation. Games, builds, saves, mods and settings stay.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	es	A builder on a computer connected over adb can show on Home what it does for this device and the games it can bring. On, the app leaves what the computer writes unread until you turn it off again. Commands over adb still work.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	es	A button of your own that opens the quick menu in a game at once. Home (on the AYN Thor: Back) still opens the game menu, and held the quick menu.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	es	A folder for frontends such as Cocoon. Each game ready to play gets a small file here, named after the game, that starts it. The app keeps the files current and changes only its own. Open it to turn it off.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	es	A mod kit converts a whole mod, such as CTGP Deluxe, for your version of the game. The app brings mod kits. With downloads on, it looks for newer ones in its releases on GitHub, and an installed mod changes only when you update it in the game's Mods & Cheats.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	es	A new build starts only while the phone charges. A build that runs goes on when the phone is unplugged; the next one waits for the charger.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	es	A new version is a pre-release on GitHub for about a day before it becomes a full release. On, the app offers it already then, marked as a beta. Off, only full releases, and a beta on offer goes at once. A beta you have installed stays until the next update.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	es	A newer version of the app: what it brings, the download and the installation. Games, builds, saves, mods and settings stay.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	fr	A builder on a computer connected over adb can show on Home what it does for this device and the games it can bring. On, the app leaves what the computer writes unread until you turn it off again. Commands over adb still work.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	fr	A button of your own that opens the quick menu in a game at once. Home (on the AYN Thor: Back) still opens the game menu, and held the quick menu.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	fr	A folder for frontends such as Cocoon. Each game ready to play gets a small file here, named after the game, that starts it. The app keeps the files current and changes only its own. Open it to turn it off.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	fr	A mod kit converts a whole mod, such as CTGP Deluxe, for your version of the game. The app brings mod kits. With downloads on, it looks for newer ones in its releases on GitHub, and an installed mod changes only when you update it in the game's Mods & Cheats.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	fr	A new build starts only while the phone charges. A build that runs goes on when the phone is unplugged; the next one waits for the charger.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	fr	A new version is a pre-release on GitHub for about a day before it becomes a full release. On, the app offers it already then, marked as a beta. Off, only full releases, and a beta on offer goes at once. A beta you have installed stays until the next update.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	fr	A newer version of the app: what it brings, the download and the installation. Games, builds, saves, mods and settings stay.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	id	A builder on a computer connected over adb can show on Home what it does for this device and the games it can bring. On, the app leaves what the computer writes unread until you turn it off again. Commands over adb still work.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	id	A button of your own that opens the quick menu in a game at once. Home (on the AYN Thor: Back) still opens the game menu, and held the quick menu.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	id	A folder for frontends such as Cocoon. Each game ready to play gets a small file here, named after the game, that starts it. The app keeps the files current and changes only its own. Open it to turn it off.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	id	A mod kit converts a whole mod, such as CTGP Deluxe, for your version of the game. The app brings mod kits. With downloads on, it looks for newer ones in its releases on GitHub, and an installed mod changes only when you update it in the game's Mods & Cheats.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	id	A new build starts only while the phone charges. A build that runs goes on when the phone is unplugged; the next one waits for the charger.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	id	A new version is a pre-release on GitHub for about a day before it becomes a full release. On, the app offers it already then, marked as a beta. Off, only full releases, and a beta on offer goes at once. A beta you have installed stays until the next update.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	id	A newer version of the app: what it brings, the download and the installation. Games, builds, saves, mods and settings stay.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	ko	A builder on a computer connected over adb can show on Home what it does for this device and the games it can bring. On, the app leaves what the computer writes unread until you turn it off again. Commands over adb still work.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	ko	A button of your own that opens the quick menu in a game at once. Home (on the AYN Thor: Back) still opens the game menu, and held the quick menu.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	ko	A folder for frontends such as Cocoon. Each game ready to play gets a small file here, named after the game, that starts it. The app keeps the files current and changes only its own. Open it to turn it off.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	ko	A mod kit converts a whole mod, such as CTGP Deluxe, for your version of the game. The app brings mod kits. With downloads on, it looks for newer ones in its releases on GitHub, and an installed mod changes only when you update it in the game's Mods & Cheats.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	ko	A new build starts only while the phone charges. A build that runs goes on when the phone is unplugged; the next one waits for the charger.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	ko	A new version is a pre-release on GitHub for about a day before it becomes a full release. On, the app offers it already then, marked as a beta. Off, only full releases, and a beta on offer goes at once. A beta you have installed stays until the next update.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	ko	A newer version of the app: what it brings, the download and the installation. Games, builds, saves, mods and settings stay.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	pt	A builder on a computer connected over adb can show on Home what it does for this device and the games it can bring. On, the app leaves what the computer writes unread until you turn it off again. Commands over adb still work.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	pt	A button of your own that opens the quick menu in a game at once. Home (on the AYN Thor: Back) still opens the game menu, and held the quick menu.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	pt	A folder for frontends such as Cocoon. Each game ready to play gets a small file here, named after the game, that starts it. The app keeps the files current and changes only its own. Open it to turn it off.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	pt	A mod kit converts a whole mod, such as CTGP Deluxe, for your version of the game. The app brings mod kits. With downloads on, it looks for newer ones in its releases on GitHub, and an installed mod changes only when you update it in the game's Mods & Cheats.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	pt	A new build starts only while the phone charges. A build that runs goes on when the phone is unplugged; the next one waits for the charger.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	pt	A new version is a pre-release on GitHub for about a day before it becomes a full release. On, the app offers it already then, marked as a beta. Off, only full releases, and a beta on offer goes at once. A beta you have installed stays until the next update.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	pt	A newer version of the app: what it brings, the download and the installation. Games, builds, saves, mods and settings stay.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	ru	A builder on a computer connected over adb can show on Home what it does for this device and the games it can bring. On, the app leaves what the computer writes unread until you turn it off again. Commands over adb still work.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	ru	A button of your own that opens the quick menu in a game at once. Home (on the AYN Thor: Back) still opens the game menu, and held the quick menu.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	ru	A folder for frontends such as Cocoon. Each game ready to play gets a small file here, named after the game, that starts it. The app keeps the files current and changes only its own. Open it to turn it off.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	ru	A mod kit converts a whole mod, such as CTGP Deluxe, for your version of the game. The app brings mod kits. With downloads on, it looks for newer ones in its releases on GitHub, and an installed mod changes only when you update it in the game's Mods & Cheats.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	ru	A new build starts only while the phone charges. A build that runs goes on when the phone is unplugged; the next one waits for the charger.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	ru	A new version is a pre-release on GitHub for about a day before it becomes a full release. On, the app offers it already then, marked as a beta. Off, only full releases, and a beta on offer goes at once. A beta you have installed stays until the next update.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	ru	A newer version of the app: what it brings, the download and the installation. Games, builds, saves, mods and settings stay.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	th	A builder on a computer connected over adb can show on Home what it does for this device and the games it can bring. On, the app leaves what the computer writes unread until you turn it off again. Commands over adb still work.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	th	A button of your own that opens the quick menu in a game at once. Home (on the AYN Thor: Back) still opens the game menu, and held the quick menu.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	th	A folder for frontends such as Cocoon. Each game ready to play gets a small file here, named after the game, that starts it. The app keeps the files current and changes only its own. Open it to turn it off.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	th	A mod kit converts a whole mod, such as CTGP Deluxe, for your version of the game. The app brings mod kits. With downloads on, it looks for newer ones in its releases on GitHub, and an installed mod changes only when you update it in the game's Mods & Cheats.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	th	A new build starts only while the phone charges. A build that runs goes on when the phone is unplugged; the next one waits for the charger.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	th	A new version is a pre-release on GitHub for about a day before it becomes a full release. On, the app offers it already then, marked as a beta. Off, only full releases, and a beta on offer goes at once. A beta you have installed stays until the next update.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	th	A newer version of the app: what it brings, the download and the installation. Games, builds, saves, mods and settings stay.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	vi	A builder on a computer connected over adb can show on Home what it does for this device and the games it can bring. On, the app leaves what the computer writes unread until you turn it off again. Commands over adb still work.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	vi	A button of your own that opens the quick menu in a game at once. Home (on the AYN Thor: Back) still opens the game menu, and held the quick menu.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	vi	A folder for frontends such as Cocoon. Each game ready to play gets a small file here, named after the game, that starts it. The app keeps the files current and changes only its own. Open it to turn it off.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	vi	A mod kit converts a whole mod, such as CTGP Deluxe, for your version of the game. The app brings mod kits. With downloads on, it looks for newer ones in its releases on GitHub, and an installed mod changes only when you update it in the game's Mods & Cheats.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	vi	A new build starts only while the phone charges. A build that runs goes on when the phone is unplugged; the next one waits for the charger.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	vi	A new version is a pre-release on GitHub for about a day before it becomes a full release. On, the app offers it already then, marked as a beta. Off, only full releases, and a beta on offer goes at once. A beta you have installed stays until the next update.
+android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java	vi	A newer version of the app: what it brings, the download and the installation. Games, builds, saves, mods and settings stay.
 android/app/src/n64/java/dev/nxnative/android/N64Activity.java	ar	Nintendo 64
 android/app/src/n64/java/dev/nxnative/android/N64Activity.java	es	Nintendo 64
 android/app/src/n64/java/dev/nxnative/android/N64Activity.java	fr	Nintendo 64
