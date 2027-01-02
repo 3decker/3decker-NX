@@ -317,10 +317,15 @@ public final class SafePrefs implements SharedPreferences {
      * With the lock: the new file's time is always after the old one's. The system gives the time of its last tick (up to 10 ms) and may give the number of a file just replaced
      * again, so two files written one after the other could have the same stamp, and a process that had read the first one would not see the second
      */
-    private static void newer(File made, File old) throws IOException {
-        if (!old.exists()) return;
-        long was = micros(old);
-        if (micros(made) <= was) java.nio.file.Files.setLastModifiedTime(made.toPath(), java.nio.file.attribute.FileTime.from(was + 1, TimeUnit.MICROSECONDS));
+    private static void newer(File made, File old) {
+        try {
+            if (!old.exists()) return;
+            long was = micros(old);   // from the old file, never from the clock: it can be wrong or go back
+            for (long step : new long[] {1, 1000, 1000000, 2000000}) {   // microseconds: a file system may keep only milliseconds, seconds or every second one
+                if (micros(made) > was) return;
+                java.nio.file.Files.setLastModifiedTime(made.toPath(), java.nio.file.attribute.FileTime.from(was + step, TimeUnit.MICROSECONDS));
+            }
+        } catch (IOException e) { /* the settings are written all the same; a write never trusts the time */ }
     }
     private static long micros(File f) throws IOException { return java.nio.file.Files.getLastModifiedTime(f.toPath()).to(TimeUnit.MICROSECONDS); }
 
