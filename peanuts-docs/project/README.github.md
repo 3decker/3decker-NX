@@ -25,8 +25,8 @@ shaders are translated on the device. Everything happens on the phone: you pick 
 
 On a dual-screen handheld such as the AYN Thor, the game plays on the top screen and the bottom screen shows a
 companion for that game: a map, your party, items or quests, read live from the running game and touchable. Companions
-use the same package format as [Eden Duo](https://github.com/igawa6/eden-duo), so every Eden Duo companion works here
-too.
+use the same package format as [Eden Duo](https://github.com/igawa6/eden-duo), so Eden Duo companions install here
+too. Each needs the game versions it was made for.
 
 ## Supported games
 

@@ -125,6 +125,7 @@ Version 2.1.5 alone: **4.6 out of 5**, from 41 opinions.
 | 🎮 **PSP, as a test** | From 1.9.3, in Consoles › All consoles: PSP (PPSSPP), with on-screen buttons and a stick or a controller, save states, and a picture of 2x or 4x the resolution. We have only run two free homemade games on it. |
 | 🌀 **Dreamcast, experimental** | In Consoles › All consoles: Dreamcast (Flycast), from .gdi or .cue with their tracks, .chd, .cdi and .m3u, with no BIOS file. On-screen buttons or a controller (its triggers count by how far they are pressed), a memory card for each game, save states, and a picture of 2x or 4x the resolution. On our phone we have opened only two test discs of our own, and both show a picture; no other game has been tested, and some may not start. |
 | 🎮 **Small consoles, new** | In Consoles › All consoles: WonderSwan and WonderSwan Color, Neo Geo Pocket and Neo Geo Pocket Color, Atari Lynx, and PC Engine (TurboGrafx-16, cartridge games only), with on-screen buttons or a controller, saves and save states. Not tried on a phone yet. |
+| 📺 **A live second screen** | Many Switch 1 games have a *companion*: a page with the map, your party, items or quests, read live from the running game, and you can touch it. It is the work of [Eden Duo](https://github.com/igawa6/eden-duo) and its community, and the app reads [their catalog](https://github.com/igawa6/eden-duo-companions). Turn on **Install the companion** before you tap Build, or open Settings › Screens › **Dual-screen companions**. On a phone with one screen, it opens from the in-game menu, or beside the game with a controller connected. Each one is made for certain versions of its game, and the app says which. We have not tried each one on a phone. [More about companions](peanuts-docs/players/faq/companions.md). |
 | 🗂️ **Every game on one page** | From 1.3.8, Consoles › All consoles shows the games of every console in one grid, each with its cover, its console and its play time, with search, favorites and recent-first order. It can be the page the app opens on. |
 | 🇪🇸 **In Spanish, Portuguese, Indonesian, Korean, Thai, French and Arabic** | From 1.3.8, Settings › App › App language: Automatic, English, Español, (from 1.5.3) Português (Brasil), (from 1.9.3) Bahasa Indonesia, (from 2.0.1) 한국어 and ไทย, (from 2.0.2) Français or (from 2.0.4) العربية. From 1.5.5 more than 900 more texts are translated, and from 1.5.6 Spanish says *Preparar* everywhere. |
 | ⚡ **Each game tuned for your phone** | From 1.3.9, every game's page has a *Recommended for your GPU* card (driver and settings), and from 1.4.0 a *Performance* card: Battery / Balanced / Performance in one tap, how your last session ran, and a side-by-side test of two drivers. Heat and memory warnings come before the phone slows down. |
@@ -1619,8 +1620,8 @@ shaders are translated on the device. Everything happens on the phone: you pick 
 
 On a dual-screen handheld such as the AYN Thor, the game plays on the top screen and the bottom screen shows a
 companion for that game: a map, your party, items or quests, read live from the running game and touchable. Companions
-use the same package format as [Eden Duo](https://github.com/igawa6/eden-duo), so every Eden Duo companion works here
-too.
+use the same package format as [Eden Duo](https://github.com/igawa6/eden-duo), so Eden Duo companions install here
+too. Each needs the game versions it was made for.
 
 ## Supported games
 
