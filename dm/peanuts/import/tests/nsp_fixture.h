@@ -248,9 +248,12 @@ typedef struct FxSec {
 typedef struct FxNca { int content_type; uint64_t title_id; int rights; uint8_t rid[16], key[16], id[16]; FxSec sec[4]; } FxNca;
 static void fx_hash_sec(FxSec *S) { fx_layers(&S->body, S->fs_type, (size_t)S->data_off, S->hinfo); S->hinfo_set = 1; }   // a section that is not a patch: its own bytes
 
+// 3DECKER-NX: the NCA header's key generation bytes (0x206, 0x220) and key area index (0x207): the caller gives the FxKeys those name
+static int fx_gen_old, fx_gen_new, fx_area;
 static void fx_nca(const FxKeys *k, FxNca *n, FxBuf *out) {
     uint8_t hdr[0xC00] = {0}; uint64_t off = 0xC00; size_t start = out->n;
     memcpy(hdr + 0x200, "NCA3", 4); hdr[0x205] = (uint8_t)n->content_type; fx_w64(hdr + 0x210, n->title_id);
+    hdr[0x206] = (uint8_t)fx_gen_old; hdr[0x220] = (uint8_t)fx_gen_new; hdr[0x207] = (uint8_t)fx_area;
     if (n->rights) memcpy(hdr + 0x230, n->rid, 16);
     else { NxAes a; uint8_t area[0x40]; fx_fill(area, sizeof area); memcpy(area + 0x20, n->key, 16); nx_aes_init(&a, k->kaek);
            for (int i = 0; i < 4; i++) nx_aes_encrypt_block(&a, area + 16 * i, hdr + 0x300 + 16 * i); }
