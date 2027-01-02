@@ -46,6 +46,15 @@ int main(void) {
     CHECK(!vkpace_status("Name:\tx\nnonvoluntary_ctxt_switches:\t5\n", &z) && !vkpace_status(NULL, &z), "status: not parsed");
     vkpace_thr b2 = {200, 50, 10, 3}, a2 = {100, 70, 4, 1}, d = vkpace_thr_delta(&a2, &b2);
     CHECK(d.run_ns == 100 && d.wait_ns == 0 && d.vol == 6 && d.invol == 2, "delta %llu %llu %llu %llu", (unsigned long long)d.run_ns, (unsigned long long)d.wait_ns, (unsigned long long)d.vol, (unsigned long long)d.invol);
+    // 3DECKER-NX: the time between presents: none for the first, kept across a window's reset, its slowest 1 %
+    static vkpace g; vkpace_reset(&g, 1, 0, 0, 0, 0); uint64_t at = 1000000000ull; vkpace_gap(&g, at);
+    CHECK(g.nd == 0, "the first present has no gap");
+    for (int i = 0; i < 198; i++) vkpace_gap(&g, at += 16000000ull);
+    vkpace_gap(&g, at += 50000000ull); vkpace_gap(&g, at += 50000000ull);
+    CHECK(g.nd == 200 && fabs(vkpace_pct(g.gap_us, g.nd, 99) - 50) < 1e-9 && fabs(vkpace_pct(g.gap_us, g.nd, 98) - 16) < 1e-9, "slow 1 %%: %.2f", vkpace_pct(g.gap_us, g.nd, 99));
+    vkpace_reset(&g, 2, 0, 0, 0, 0); vkpace_gap(&g, at += 20000000ull);
+    CHECK(g.nd == 1 && fabs(vkpace_pct(g.gap_us, g.nd, 99) - 20) < 1e-9, "the next window goes on from the last present");
+
     // the ring of times is bounded: more frames than VKP_N in one window keep the first VKP_N
     for (int i = 0; i < VKP_N + 50; i++) vkpace_gpu(&p, 10, 10);
     CHECK(p.ng == VKP_N && p.ns == VKP_N, "bounded: %d %d", p.ng, p.ns);

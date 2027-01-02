@@ -949,7 +949,7 @@ JNIEXPORT jstring JNICALL Java_dev_nxnative_android_Native_skipStatus(JNIEnv *en
 #pragma weak nxhost_perf_status
 int nxhost_perf_status(char *buf, int n);   // vka_perf.c
 JNIEXPORT jstring JNICALL Java_dev_nxnative_android_Native_perfStatus(JNIEnv *env, jclass cls) {
-    (void)cls; char buf[320] = "";
+    (void)cls; char buf[512] = "";
     if (nxhost_perf_status) nxhost_perf_status(buf, (int)sizeof buf);
     return (*env)->NewStringUTF(env, buf);
 }

@@ -318,18 +318,22 @@ static void pace_cpu_top(int *cur, int *max, int *hw) {
     }
 }
 // 3DECKER-NX: the last pace window's numbers for the launcher's AutoTune (Native.perfStatus, nxhost_perf_status): one line of key=value, "age=-1" before the first window
-// (or with DM_VK_PACE_LOG=0, which computes none). fg_paused: frame generation paused by DM_LSFG_AUTO_BELOW (vka_framegen.c)
+// (or with DM_VK_PACE_LOG=0, which computes none). fg_paused: frame generation paused by DM_LSFG_AUTO_BELOW (vka_framegen.c). For Automatic tuning (AutoAdjust.java) also: slow99, the
+// time between two presents that 1 % of the window's frames took or more; draws and rec, the draw calls and the recording time (ms) a frame; gpu_mhz, the GPU's clock (0: not
+// readable); floor, the GPU clock floor in effect in % (100 for the ADPF one, 0 none). Only the launcher reads them, on the phone
 static pthread_mutex_t g_psmu = PTHREAD_MUTEX_INITIALIZER;
-static struct { uint64_t at; double fps, period_ms, gpu50, gpu90, span90; int thermal; float head; } g_ps;
+static struct { uint64_t at; double fps, period_ms, gpu50, gpu90, span90, gap99, draws, rec; int thermal, mhz; float head; } g_ps;
 int vka_fg_auto_paused(void) __attribute__((weak));
+static int floor_now(void) { int vka_floor_on(void), vka_floor_adpf(void), pct = -1, res = 0; vka_floor_state(&pct, &res); return !vka_floor_on() ? 0 : vka_floor_adpf() ? 100 : pct > 0 ? pct : 0; }
 __attribute__((visibility("default"))) int nxhost_perf_status(char *buf, int n) {
     if (!buf || n <= 0) return -1;
     pthread_mutex_lock(&g_psmu); __typeof__(g_ps) c = g_ps; pthread_mutex_unlock(&g_psmu);
     int ccur = 0, cmax = 0, chw = 0; pace_cpu_top(&ccur, &cmax, &chw);   // (on the caller's thread, not the presenting one)
     long age = c.at ? (long)((now_ns() - c.at) / 1000000ull) : -1;
-    return snprintf(buf, (size_t)n, "age=%ld fps=%.1f period=%.2f gpu50=%.2f gpu90=%.2f span90=%.2f cpu_cur=%d cpu_max=%d cpu_hw=%d thermal=%d head=%.3f fg_paused=%d auto_below=%d auto_tune=%d",
+    return snprintf(buf, (size_t)n, "age=%ld fps=%.1f period=%.2f gpu50=%.2f gpu90=%.2f span90=%.2f cpu_cur=%d cpu_max=%d cpu_hw=%d thermal=%d head=%.3f fg_paused=%d auto_below=%d auto_tune=%d slow99=%.2f draws=%.0f rec=%.2f gpu_mhz=%d floor=%d",
                     age, c.fps, c.period_ms, c.gpu50, c.gpu90, c.span90, ccur, cmax, chw, c.thermal, (double)c.head,
-                    &vka_fg_auto_paused ? vka_fg_auto_paused() : 0, VKA_ENV("DM_LSFG_AUTO_BELOW", 0), VKA_ENV("DM_AUTO_TUNE", -1));   // (DM_AUTO_TUNE: the launcher's AutoTune reads the run's line itself; -1 unset)
+                    &vka_fg_auto_paused ? vka_fg_auto_paused() : 0, VKA_ENV("DM_LSFG_AUTO_BELOW", 0), VKA_ENV("DM_AUTO_TUNE", -1),
+                    c.gap99, c.draws, c.rec, c.mhz, floor_now());   // (DM_AUTO_TUNE: the launcher's AutoTune reads the run's line itself; -1 unset)
 }
 // The second pace line: where the recording's time goes. Its parts a frame: the draws (the timed sample's mean per draw, vka_draw.c, times the draws), the texture work at each
 // submission's start (vka_tex_prepare), the rest of the start, the commit; the remainder is the walk of the other records (passes, clears, copies, barriers, state). The
@@ -376,7 +380,7 @@ static void pace_cost(uint64_t f, double nf, uint64_t draws, double rec_ms) {
 // The line's end: the clocks, the thermal status and the battery are read on a thread of its own (vk-pace), as a sysfs file, the thermal call or a fuel gauge can take
 // milliseconds and pace_tick runs on the presenting thread. The line can then follow the same window's pace cost line. AutoTune's values (g_ps) are set there too, with
 // the thermal reading that belongs to them
-typedef struct { char text[1024]; int inline_, power; uint64_t at; double fps, period_ms, gpu50, gpu90, span90; } pace_job;
+typedef struct { char text[1024]; int inline_, power; uint64_t at; double fps, period_ms, gpu50, gpu90, span90, gap99, draws, rec; } pace_job;
 static void pace_write(const void *p) {
     const pace_job *j = p;
     if (!j->inline_) pthread_setname_np(pthread_self(), "vk-pace");
@@ -386,7 +390,7 @@ static void pace_write(const void *p) {
     VLOG("%s; thermal %d, headroom %.2f; CPU MHz %s; GPU MHz %s%s", j->text, th, (double)head, cpus, gpus, bat);
     pthread_mutex_lock(&g_psmu);   // 3DECKER-NX: what AutoTune reads (nxhost_perf_status)
     g_ps.at = j->at; g_ps.fps = j->fps; g_ps.period_ms = j->period_ms; g_ps.gpu50 = j->gpu50; g_ps.gpu90 = j->gpu90; g_ps.span90 = j->span90;
-    g_ps.head = head; g_ps.thermal = th;
+    g_ps.head = head; g_ps.thermal = th; g_ps.gap99 = j->gap99; g_ps.draws = j->draws; g_ps.rec = j->rec; g_ps.mhz = atoi(gpus);   // ("now/cap"; 0 for "not readable")
     pthread_mutex_unlock(&g_psmu);
 }
 static void pace_publish(pace_job *j) {
@@ -401,7 +405,7 @@ static void pace_tick(double period_s) {
     int ms = VKA_ENV("DM_VK_PACE_LOG", 5000); if (ms <= 0) return;
     uint64_t now = now_ns(), f = vka_frame(), draws = 0, rec = 0, cpu = vka_worker_sub_cpu(); mtl_stats(NULL, &draws); vka_worker_waits(NULL, &rec);
     if (!P.t0) { vkpace_reset(&P, now, f, draws, rec, cpu); sampled = f > 10 ? f - 10 : 0; return; }   // (sampled <= f - 10 from here on: the catch-up below cannot wrap)
-    vkpace_frame(&P, period_s);
+    vkpace_frame(&P, period_s); vkpace_gap(&P, now);
     if (f > 10 + 64 && f - 10 - sampled > 64) sampled = f - 10 - 64;   // (the rings keep 64 frames)
     for (uint64_t g = sampled + 1; f > 10 && g <= f - 10; g++) { double sp = vka_floor_span_of(g) / 1e6; vkpace_gpu(&P, mtl_gpu_ms(g), sp); }   // GPU times come in a few frames late
     if (f > 10 && f - 10 > sampled) sampled = f - 10;
@@ -420,6 +424,7 @@ static void pace_tick(double period_s) {
          (unsigned long long)f, s, itv, nf / s, g50, g90, vkpace_pct(P.span_us, P.ns, 50), s90,
          nf ? (rec - P.rec0) / 1e6 / nf : 0.0, nf ? (cpu - P.cpu0) / 1e6 / nf : 0.0, nf ? (draws - P.draws0) / nf : 0.0, flb, adpf, wfps, hz);
     j.power = VKA_ENV("DM_VK_PACE_POWER", 0) != 0; j.at = now; j.fps = nf / s; j.period_ms = period_s > 0.004 && period_s < 0.2 ? period_s * 1e3 : 0; j.gpu50 = g50; j.gpu90 = g90; j.span90 = s90;
+    j.gap99 = vkpace_pct(P.gap_us, P.nd, 99); j.draws = nf ? (draws - P.draws0) / nf : 0; j.rec = nf ? (rec - P.rec0) / 1e6 / nf : 0;   // 3DECKER-NX
     pace_publish(&j);
     static vkhr HR; vkhr_ask(&HR, f, headroom_say);   // 3DECKER-NX: on a thread of its own
     pace_cost(f, nf, draws - P.draws0, nf ? (rec - P.rec0) / 1e6 / nf : 0.0);

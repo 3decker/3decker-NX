@@ -14,6 +14,7 @@ typedef struct {
     uint64_t t0;                    // window start (ns, 0 = not started)
     uint32_t itv[VKP_MAXITV + 1];   // frames at each present interval (60 Hz vsyncs; [0] other)
     uint32_t gpu_us[VKP_N], span_us[VKP_N]; int ng, ns;
+    uint32_t gap_us[VKP_N]; int nd; uint64_t last;   // 3DECKER-NX: the time from each present to the next (vkpace_gap)
     uint64_t f0, draws0, rec0, cpu0;   // frame, draws, replay recording and its CPU time (ns) at the window's start
 } vkpace;
 
@@ -29,6 +30,11 @@ static inline uint32_t vkpace_us(double ms) { return ms >= 1e6 ? 1000000000u : (
 static inline void vkpace_gpu(vkpace *p, double gpu_ms, double span_ms) {   // a time <= 0 or NaN is not in yet: not counted
     if (gpu_ms > 0 && p->ng < VKP_N) p->gpu_us[p->ng++] = vkpace_us(gpu_ms);
     if (span_ms > 0 && p->ns < VKP_N) p->span_us[p->ns++] = vkpace_us(span_ms);
+}
+// 3DECKER-NX: a present at now (ns): the time since the one before it, in any window
+static inline void vkpace_gap(vkpace *p, uint64_t now) {
+    if (p->last && now > p->last && p->nd < VKP_N) p->gap_us[p->nd++] = vkpace_us((double)(now - p->last) / 1e6);
+    p->last = now;
 }
 // The pct-th percentile (0-100) of v[0..n) in ms; sorts v. -1 when n is 0
 static inline double vkpace_pct(uint32_t *v, int n, int pct) {
@@ -108,7 +114,7 @@ static inline int vkpace_fgauto_step(vkpace_fgauto *a, int below, double fps) {
 }
 // Start the next window: the counters at its start, and nothing counted yet
 static inline void vkpace_reset(vkpace *p, uint64_t now, uint64_t f, uint64_t draws, uint64_t rec, uint64_t cpu) {
-    memset(p->itv, 0, sizeof p->itv); p->ng = p->ns = 0;
+    memset(p->itv, 0, sizeof p->itv); p->ng = p->ns = p->nd = 0;
     p->t0 = now; p->f0 = f; p->draws0 = draws; p->rec0 = rec; p->cpu0 = cpu;
 }
 #endif
