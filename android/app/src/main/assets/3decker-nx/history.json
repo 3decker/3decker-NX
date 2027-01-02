@@ -5457,6 +5457,29 @@
  },
  "entries": [
   {
+   "id": "2.1.8-world-war-z-texturas-cambiadas",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "010099F013898000"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los cuadros lentos de World War Z deberían durar menos, sobre todo con la edición Mali: la app revisaba a cada momento trozos grandes de texturas que no habían cambiado, y ahora se salta parte de esa revisión. Aún no lo hemos probado en un teléfono y no sabemos cuánto mejora.",
+    "pt": "Os quadros lentos de World War Z devem durar menos, principalmente com a edição Mali: o app conferia a todo momento pedaços grandes de texturas que não tinham mudado, e agora pula parte dessa conferência. Ainda não testamos em um celular e não sabemos quanto melhora.",
+    "en": "The slow frames of World War Z should be shorter, mostly with the Mali edition: the app kept checking large pieces of textures that had not changed, and now skips part of that check. Not tested on a phone yet, and we do not know how much it helps."
+   },
+   "area": "gráficos",
+   "reports": [
+    8320,
+    7783
+   ]
+  },
+  {
    "id": "2.1.8-ver-todo-lo-que-se-envia",
    "version": "2.1.8",
    "date": "-",

@@ -8169,12 +8169,13 @@ void vka_tex_prepare(VkCommandBuffer cb, uint64_t fence) {   // PEANUTS: image r
     if (nw) vk.vkUpdateDescriptorSets(V.dev, (uint32_t)nw, w, 0, NULL);
     g_m5c_desc_ns += now_ns() - m5c_desc0;
     if (V.mali_staging && (++g_m5c_prep_n % 300) == 0) {
-        VLOG("M5C texprof (%llu prepares): gw_sync %.1f ms, gw_up %.1f ms, dirty_scan %.1f ms (dirty_up %.1f ms), desc %.1f ms; M8B gw_row_opt hits %llu (opt2 %llu) misses %llu (op %llu kn %llu seq %llu full %llu oth %llu) saved %.1f MB",
+        VLOG("M5C texprof (%llu prepares): gw_sync %.1f ms, gw_up %.1f ms, dirty_scan %.1f ms (dirty_up %.1f ms), desc %.1f ms; M8B gw_row_opt hits %llu (opt2 %llu) misses %llu (op %llu kn %llu seq %llu full %llu oth %llu) saved %.1f MB; edges asked %llu, hashed %.1f MB",
              (unsigned long long)g_m5c_prep_n, g_m5c_gw_sync_ns / 1e6, g_m5c_gw_up_ns / 1e6,
              g_m5c_dirty_scan_ns / 1e6, g_m5c_dirty_up_ns / 1e6, g_m5c_desc_ns / 1e6,
              (unsigned long long)g_m8b_gw_row_hits, (unsigned long long)g_m8b_gw_row2_hits, (unsigned long long)g_m8b_gw_row_misses,
              (unsigned long long)g_m8b_gw_miss_pend_op, (unsigned long long)g_m8b_gw_miss_pend_kn, (unsigned long long)g_m8b_gw_miss_pend_seq,
-             (unsigned long long)g_m8b_gw_miss_full, (unsigned long long)g_m8b_gw_miss_other, g_m8b_gw_row_saved / (1024.0 * 1024.0));
+             (unsigned long long)g_m8b_gw_miss_full, (unsigned long long)g_m8b_gw_miss_other, g_m8b_gw_row_saved / (1024.0 * 1024.0),
+             (unsigned long long)g_edge_asked, g_edge_bytes / (1024.0 * 1024.0));   // 3DECKER-NX: edges
         int top[4] = {-1, -1, -1, -1};
         for (int i = 0; i < g_m5c_ntstat; i++) {
             for (int r = 0; r < 4; r++) {
