@@ -267,8 +267,11 @@ public final class Prefs {
     static int paceOf(int v) { return v <= 0 || v >= 60 ? 0 : v >= 45 ? 45 : v >= 40 ? 40 : v >= 30 ? 30 : 20; }
     static String paceLabel(int v) { return v == FrameRateCaps.GAME_OWNED ? "Game owned" : (v <= 0 ? 60 : v) + " fps" + (v > 60 ? " (experimental)" : ""); }   // saved 0 remains 60
     /** A limited game's cap as saved, without capOf (which turns 45 and 40 into 30 for the other games): its own, else its profile's fps_limit, else the main screen's default, as one of PACE_CAPS */
-    public static int paceCap(Context c, String titleId) {
+    public static int paceCap(Context c, String titleId) { return paceCap(c, titleId, true); }
+    /** all30: with the setting for every game (Fps30.cap); false: what the game would run at without it */
+    static int paceCap(Context c, String titleId, boolean all30) {
         capModel(c);
+        if (all30 && Fps30.cap(c, titleId)) return 30;   // 3DECKER-NX
         int pl = profileLimit(titleId);
         Integer r = recCap(c, titleId);   // the recommended limit comes before the profile's and the main screen's (Recommend.effective)
         Profile p = Profile.of(titleId);
@@ -575,8 +578,10 @@ public final class Prefs {
     // PEANUTS: without the player's own cap or a recommended one, a profile's fps_target beats the main screen's default 60 (-1: passed as nothing, the host starts at the
     // profile's target; EA SPORTS FC 27's 30, fps cap audit B3); a main screen cap the player set still applies. A stored cap the game's list does not offer reads as the
     // nearest one it does (FrameRateCaps.targetCap: 45 and 40 stay where the engine rows hold them)
-    public static int fpsCap(Context c, String titleId) {
+    public static int fpsCap(Context c, String titleId) { return fpsCap(c, titleId, true); }
+    static int fpsCap(Context c, String titleId, boolean all30) {
         capModel(c);
+        if (all30 && Fps30.cap(c, titleId)) return 30;   // 3DECKER-NX: Fps30
         boolean lim = limited(titleId);
         Integer r = lim ? null : recCap(c, titleId);
         int dflt = FrameRateCaps.targetDefault(Profile.of(titleId), fpsCapSet(c) != null && !(BatterySaver.keeps30(c, titleId) && fpsCap(c) > 30) ? fpsCapSet(c) : null);   // 3DECKER-NX: Battery saver: a 30 fps game starts at its own 30, not Settings' 60
@@ -586,7 +591,7 @@ public final class Prefs {
         return lim ? capOf(v) : FrameRateCaps.targetCap(v, offeredCaps(c, titleId));
     }
     /** Whether the game starts with a cap chosen for it, its own or the recommended one (a limited game passes DM_FPS_LIMIT only then: GameActivity) */
-    static boolean chosenFpsCap(Context c, String titleId) { return ownFpsCap(c, titleId) || recCap(c, titleId) != null; }
+    static boolean chosenFpsCap(Context c, String titleId) { return ownFpsCap(c, titleId) || recCap(c, titleId) != null || Fps30.cap(c, titleId); }   // 3DECKER-NX: Fps30
 
     /**
      * Whether the host found that this game picks its own frame rate (its cap status reports no rate it can hold: Native.fpsCapStatus rates 0), as the last run
@@ -599,6 +604,7 @@ public final class Prefs {
         capModel(c);
         HeatMode.userCap();   // 3DECKER-NX: the player's pick is the cap now
         AutoAdjust.userCap();
+        Fps30.picked(c, titleId);   // 3DECKER-NX
         if (v == null) of(c).edit().remove(gameKey("fps_cap", titleId)).commit();
         else of(c).edit().putInt(gameKey("fps_cap", titleId), storedCapOf(titleId, v)).commit();
     }

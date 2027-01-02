@@ -61,8 +61,16 @@ final class KitRow {
         return out;
     }
 
+    /** 3DECKER-NX: build.gradle speed30Of without its test results (peanuts/speed-at-30.tsv: the APK's own games) */
+    private String speed30() {
+        boolean display = false;
+        for (String[] c : rows("present_interval")) display |= c[1].trim().equals("display");
+        for (String k : new String[] {"fps_limit_present", "fpslocker", "fps_memory", "fpslocker_plan", "fps_plan", "fps_plan_120", "fps_modes"}) display &= !has(k);
+        return display ? "keeps" : "";
+    }
+
     private String row() throws IOException {
-        String[] r = new String[61];
+        String[] r = new String[62];
         Arrays.fill(r, "");
         r[0] = id;
         r[1] = has("name") ? flat(rows("name").get(0)[1]) : id;
@@ -102,6 +110,7 @@ final class KitRow {
         r[56] = joined("online_play");
         r[59] = first("remake_before").matches("\\d+(\\.\\d+)*(\\+\\d+)?") ? first("remake_before") : "";   // 3DECKER-NX
         r[60] = among("fps_own_rate", "20", "30");   // 3DECKER-NX
+        r[61] = speed30();   // 3DECKER-NX
         return String.join("\t", r);
     }
 

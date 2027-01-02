@@ -148,7 +148,7 @@ final class AutoAdjust {
         }
         run.theirs[AdjustPlan.RES] = !resFree(c, titleId) || scales > (ResScale.live() == ResScale.ONE ? 0 : 1);
         run.theirs[AdjustPlan.FLOOR] = floor;
-        run.theirs[AdjustPlan.CAP] = Prefs.ownFpsCap(c, titleId);
+        run.theirs[AdjustPlan.CAP] = Prefs.ownFpsCap(c, titleId) || Fps30.on(c, titleId);
         run.closeTheirs();
     }
 

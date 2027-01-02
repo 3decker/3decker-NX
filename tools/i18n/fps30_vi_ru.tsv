@@ -1,0 +1,17 @@
+# Run at 30 fps (Fps30): the Vietnamese and Russian lines, for the join with the branch that brings vi.tsv and ru.tsv. Put column 2 in vi.tsv and column 3 in ru.tsv
+# (English, TAB, translation), then delete this file. Off, All games, Use it and Turn it off are in both tables already. Not checked by a native speaker.
+# English	vi	ru
+Run at 30 fps	Chạy ở 30 fps	Запускать на 30 fps
+30 fps in your games	30 fps trong game của bạn	30 fps в ваших играх
+Games known to keep their speed (recommended)	Game đã biết là giữ đúng tốc độ (khuyên dùng)	Игры, которые точно сохраняют скорость (рекомендуется)
+For Switch 1 games only, for now. A frame rate cap you picked for a game comes first.	Hiện chỉ dành cho game Switch 1. Giới hạn tốc độ khung hình bạn đã chọn cho một game được ưu tiên.	Пока только для игр Switch 1. Предел частоты кадров, который вы выбрали для игры, важнее.
+Some games will move in slow motion at 30 fps. You can turn it off in each of them, and the app says how the first time. Games known to go slow stay as they are.	Một số game sẽ bị quay chậm ở 30 fps. Bạn có thể tắt trong từng game, và ứng dụng sẽ chỉ cách ở lần đầu. Những game đã biết là bị chậm vẫn giữ nguyên.	Некоторые игры на 30 fps пойдут замедленно. Это можно выключить в каждой из них, и приложение в первый раз подскажет как. Игры, о которых известно, что они замедляются, останутся как есть.
+At most 30 fps, cooler and steadier	Tối đa 30 fps, mát hơn và ổn định hơn	Не больше 30 fps: меньше нагрев, ровнее картинка
+The game's own frame rate	Tốc độ khung hình của chính game	Частота кадров самой игры
+This game keeps its speed at 30 fps.	Game này giữ đúng tốc độ ở 30 fps.	Эта игра сохраняет скорость на 30 fps.
+Not known yet whether this game keeps its speed at 30 fps. If it moves in slow motion, turn it off.	Chưa biết game này có giữ đúng tốc độ ở 30 fps không. Nếu bị quay chậm, hãy tắt đi.	Пока неизвестно, сохраняет ли эта игра скорость на 30 fps. Если она идёт замедленно, выключите.
+This game counts frames: at 30 fps it moves in slow motion. Do not use it online.	Game này đếm khung hình: ở 30 fps sẽ bị quay chậm. Đừng dùng khi chơi trực tuyến.	Эта игра считает кадры: на 30 fps она идёт замедленно. Не используйте в игре по сети.
+30 fps is on. If it moves in slow motion, turn it off here.	30 fps đang bật. Nếu game bị quay chậm, hãy tắt ở đây.	30 fps включено. Если игра идёт замедленно, выключите здесь.
+30 fps is off for this game: it closed soon after it started at 30. You can turn it on again in the game's settings.	Đã tắt 30 fps cho game này: game bị đóng ngay sau khi bắt đầu ở 30. Bạn có thể bật lại trong cài đặt của game.	30 fps для этой игры выключено: она закрылась вскоре после запуска на 30. Включить снова можно в настройках игры.
+This phone runs this game slower with the 30 fps limit, so the limit is off until you close the game.	Trên điện thoại này game chạy chậm hơn khi giới hạn 30 fps, nên giới hạn được tắt cho đến khi bạn đóng game.	На этом телефоне игра с пределом 30 fps идёт медленнее, поэтому предел выключен, пока вы не закроете игру.
+This phone does not reach 30 fps here. A lower resolution may help.	Điện thoại này không đạt 30 fps ở đây. Độ phân giải thấp hơn có thể giúp ích.	Этот телефон здесь не достигает 30 fps. Может помочь меньшее разрешение.

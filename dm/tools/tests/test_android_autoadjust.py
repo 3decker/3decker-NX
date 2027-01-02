@@ -61,11 +61,16 @@ class Wiring(unittest.TestCase):
 
     def test_no_slow_motion(self):
         act = read(JAVA / 'GameActivity.java')
-        can = re.search(r'AutoAdjust\.Cap30 cap30 = .*?boolean can\(\) \{ (.*?) \}', act, re.S).group(1)
-        for part in ('!Prefs.ownFpsCap(', '!dev.peanuts.play.PlayMode.online().on()', '!dev.peanuts.local.LocalStart.on()', 'heatHost.can30()'):
-            self.assertIn(part, can)
-        self.assertRegex(act, r'boolean speedKept\(\) \{ return HeatMode\.speedFree\(.*PlayMode\.online\(\)\.on\(\).*LocalStart\.on\(\); \}')   # asked at every step while 30 is held
-        self.assertIn('return speedFree(c, id) &&', read(JAVA / 'HeatMode.java'))   # what heatHost.can30 asks: the speed does not follow the frame rate
+        cap = act[act.index('AutoAdjust.Cap30 cap30 = '):]; cap = cap[:cap.index('\n    };')]
+        self.assertIn('boolean alone() { return !dev.peanuts.play.PlayMode.online().on() && !dev.peanuts.local.LocalStart.on(); }', cap)
+        self.assertIn('boolean can() { return alone() && speedKept() && fps30Host.can(); }', cap)
+        self.assertRegex(cap, r'return alone\(\) && Fps30Plan\.sure\(Fps30\.kind\(.*Fps30Plan\.sure\(Fps30Plan\.kind\(.*Prefs\.decouple\(GameActivity\.this, id\)')   # asked at every step while 30 is held
+        host = act[act.index('final Fps30.Host fps30Host = '):]; host = host[:host.index('\n    };')]
+        for part in ('Prefs.ownFpsCap(', 'Fps30.on(', 'Fps30.refused(', '!Fps30Plan.sure(k)'):
+            self.assertIn(part, host)
+        self.assertIn('Prefs.ownFpsCap(c, titleId) || Fps30.on(c, titleId)', self.src)   # the player's own 30
+        live = read(JAVA / 'Fps30.java'); live = live[live.index('static void live('):]
+        self.assertLess(live.index('AutoAdjust.userCap();'), live.index('h.set(on)'))   # turned on or off while the game runs: theirs
 
     def test_the_mark(self):
         run = read(JAVA / 'AdjustRun.java')

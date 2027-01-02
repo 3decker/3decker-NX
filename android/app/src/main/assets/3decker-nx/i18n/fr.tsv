@@ -8420,3 +8420,18 @@ Why do you like it? (optional)	Pourquoi cela vous plaît-il ? (facultatif)
 What would you change? (optional)	Que changeriez-vous ? (facultatif)
 How many stars for the whole app?	Combien d'étoiles pour toute l'app ?
 Answering is optional. Answers are public on GitHub: don't write personal data (email, phone). This is all that goes:	Répondre est facultatif. Les réponses sont publiques sur GitHub : n'écrivez pas de données personnelles (e-mail, téléphone). Voici tout ce qui est envoyé :
+# Run at 30 fps (Fps30)
+Run at 30 fps	Jouer à 30 fps
+30 fps in your games	30 fps dans vos jeux
+Games known to keep their speed (recommended)	Jeux connus pour garder leur vitesse (recommandé)
+For Switch 1 games only, for now. A frame rate cap you picked for a game comes first.	Pour les jeux Switch 1 seulement, pour l'instant. Une limite d'images par seconde choisie pour un jeu passe en premier.
+Some games will move in slow motion at 30 fps. You can turn it off in each of them, and the app says how the first time. Games known to go slow stay as they are.	Certains jeux tourneront au ralenti à 30 fps. Vous pouvez désactiver l'option dans chacun, et l'application dit comment la première fois. Les jeux connus pour être lents restent comme ils sont.
+At most 30 fps, cooler and steadier	30 fps au maximum, plus frais et plus stable
+The game's own frame rate	La fréquence propre au jeu
+This game keeps its speed at 30 fps.	Ce jeu garde sa vitesse à 30 fps.
+Not known yet whether this game keeps its speed at 30 fps. If it moves in slow motion, turn it off.	On ne sait pas encore si ce jeu garde sa vitesse à 30 fps. S'il tourne au ralenti, désactivez cette option.
+This game counts frames: at 30 fps it moves in slow motion. Do not use it online.	Ce jeu compte les images : à 30 fps il tourne au ralenti. Ne l'utilisez pas en ligne.
+30 fps is on. If it moves in slow motion, turn it off here.	30 fps est activé. Si le jeu tourne au ralenti, désactivez l'option ici.
+30 fps is off for this game: it closed soon after it started at 30. You can turn it on again in the game's settings.	30 fps est désactivé pour ce jeu : il s'est fermé peu après avoir démarré à 30. Vous pouvez le réactiver dans les réglages du jeu.
+This phone runs this game slower with the 30 fps limit, so the limit is off until you close the game.	Sur ce téléphone, le jeu est plus lent avec la limite à 30 fps : elle reste désactivée jusqu'à la fermeture du jeu.
+This phone does not reach 30 fps here. A lower resolution may help.	Ce téléphone n'atteint pas 30 fps ici. Une résolution plus basse peut aider.

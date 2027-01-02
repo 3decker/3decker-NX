@@ -113,7 +113,7 @@ class DefaultLimit(unittest.TestCase):
 
     def test_the_default_is_used(self):
         prefs = (SRC / 'Prefs.java').read_text(encoding='utf-8')
-        pace = body(prefs, 'static int paceCap(Context c, String titleId)')
+        pace = body(prefs, 'static int paceCap(Context c, String titleId, boolean all30)')
         self.assertIn('boolean owned = FrameRateCaps.ownedBefore(p);', pace)
         self.assertIn('int defaultCap = owned ? FrameRateCaps.defaultLimit(p) :', pace)
         self.assertNotIn('GAME_OWNED : of(c)', pace, 'Game owned is no default')

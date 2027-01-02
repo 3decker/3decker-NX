@@ -133,7 +133,9 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         // This game's own host (libnxhost_<title ID>.so, with its profile compiled in): a game this APK has no profile for gets a sentence, not a crash
         String id = String.valueOf(getIntent().getStringExtra("title_id"));
         // The run's exit record and the uncaught-exception handler (ExitWatch): first, so even a failure below reaches the launcher's notice. A new record only for a new run
+        boolean fault30 = saved == null && !hostRunning && Fps30.trying(this, id) && ExitWatch.fault(this, id);   // 3DECKER-NX: the last run's end, before this run's record replaces it
         ExitWatch.game(this, id, getIntent().getStringExtra("name"), saved == null && !hostRunning);
+        if (saved == null && !hostRunning) Fps30.begin(this, id, fault30);   // 3DECKER-NX: before settingsEnv reads it
         if (saved == null && !hostRunning && dev.peanuts.build.ShaderCapture.active(this)) ExitWatch.preparing();
         try {
             Native.load(id, SaveStates.on(this, id));   // 3DECKER-NX: SaveStates
@@ -456,6 +458,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         AutoTune.start(this, ui, autoHost, () -> !stopped && !paused);   // 3DECKER-NX: AutoTune (on where the phone gives a thermal forecast)
         AutoAdjust.start(this, ui, cap30, () -> started && resumedNow && !stopped && !paused && prewarmCover == null && live());   // 3DECKER-NX: Automatic tuning (off by default)
         HeatMode.start(this, ui, heatHost, () -> !stopped && !paused);   // 3DECKER-NX: "When the phone gets hot" (off by default)
+        Fps30.start(this, ui, fps30Host, this::notice, () -> !stopped && !paused);   // 3DECKER-NX: Run at 30 fps
         if (!skipShown) ui.postDelayed(skipRun, 30000);
     }
     // 3DECKER-NX begin: the heat notice and Compare drivers' end of a run
@@ -883,11 +886,15 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         }
     };
 
-    /** 3DECKER-NX: Automatic tuning's 30 fps: HeatMode's, where the player chose no frame rate for the game, and never in online or local play with others */
+    /** 3DECKER-NX: Automatic tuning's 30 fps: Fps30's host, where the speed at 30 is known to be right and the player chose nothing, and never in online or local play with others (fps30Host does not ask that) */
     private final AutoAdjust.Cap30 cap30 = new AutoAdjust.Cap30() {
-        @Override public boolean can() { return !Prefs.ownFpsCap(GameActivity.this, titleId()) && !dev.peanuts.play.PlayMode.online().on() && !dev.peanuts.local.LocalStart.on() && heatHost.can30(); }
-        @Override public boolean set(boolean on) { return heatHost.set30(on); }
-        @Override public boolean speedKept() { return HeatMode.speedFree(GameActivity.this, titleId()) && !dev.peanuts.play.PlayMode.online().on() && !dev.peanuts.local.LocalStart.on(); }
+        private boolean alone() { return !dev.peanuts.play.PlayMode.online().on() && !dev.peanuts.local.LocalStart.on(); }
+        @Override public boolean can() { return alone() && speedKept() && fps30Host.can(); }
+        @Override public boolean set(boolean on) { return fps30Host.set(on); }
+        @Override public boolean speedKept() {   // asked at every step while 30 is held: Fps30.kind keeps what the run started with, and Full game speed may have been turned off since
+            String id = titleId(); Profile p = Profile.of(id);
+            return alone() && Fps30Plan.sure(Fps30.kind(GameActivity.this, id)) && Fps30Plan.sure(Fps30Plan.kind(p, !Fps30Plan.row(Fps30.kind(GameActivity.this, id)), Prefs.decouple(GameActivity.this, id)));
+        }
     };
     /** 3DECKER-NX: HeatMode's 30 fps, as cap40 above: the limit the host held before (a battery goal's too) comes back, the saved cap is not touched */
     private final HeatMode.Host heatHost = new HeatMode.Host() {
@@ -903,6 +910,47 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             Native.fpsLimitSet(limitRate(v));
             Profile p = Profile.of(titleId());
             if (p != null && p.usesFpsModeTarget()) Native.fpsCapSet(p.fpsModeTarget(onScreen(v)));
+            return true;
+        }
+    };
+
+    /**
+     * 3DECKER-NX: Run at 30 fps while the game runs (Fps30): the cap of 30 where the game has one, else the host's limiter. Off: what the host held when it was turned
+     * on here, or, in a run that started with it, what the game's settings say without it
+     */
+    private static int limitWithout30;   // the limit this run would have started with (settingsEnv); the native run survives the screen
+    final Fps30.Host fps30Host = new Fps30.Host() {
+        private boolean held; private int limit, target;
+        private int[] now() {   // the engine's cap, the rates the host holds, the limiter's
+            try { String[] f = Native.fpsCapStatus().split(" "); return new int[] {Integer.parseInt(f[0]), Integer.parseInt(f[1]), f.length > 3 ? Integer.parseInt(f[3]) : 0}; }
+            catch (RuntimeException e) { return new int[] {-1, 0, 0}; }
+        }
+        @Override public boolean can() {
+            String id = titleId();
+            int[] n = now();
+            if (id == null || n[0] < 0 || gameOwnedAtStart() || heldForHeat() || Prefs.ownFpsCap(GameActivity.this, id) || Fps30.on(GameActivity.this, id) || Fps30.refused(GameActivity.this, id)) return false;
+            int k = Fps30.kind(GameActivity.this, id);
+            if (!Fps30Plan.sure(k) || n[0] > 0 && n[0] <= 30 || n[2] > 0 && n[2] <= 30) return false;
+            return k == Fps30Plan.KEEPS || (Prefs.limited(id) ? !fpsRestartRequired(30) : (n[1] & 1 << FrameRateCaps.rateBit(30)) != 0);
+        }
+        @Override public boolean set(boolean on) {
+            String id = titleId(); Profile p = Profile.of(id);
+            if (id == null) return false;
+            boolean lim = Prefs.limited(id), byCap = !Fps30Plan.row(Fps30.kind(GameActivity.this, id));
+            int[] n = now();
+            if (on && !held && !(n[2] > 0 && n[2] <= 30) && !(n[0] > 0 && n[0] <= 30)) { held = true; limit = n[2]; target = n[0]; }
+            if (!byCap) {
+                Native.fpsLimitSet(on ? 30 : held ? limit : limitWithout30);
+            } else if (lim) {
+                int v = on ? 30 : Prefs.paceCap(GameActivity.this, id, false);
+                if (v == FrameRateCaps.GAME_OWNED || gameOwnedAtStart() || fpsRestartRequired(v)) return false;
+                Native.fpsLimitSet(on || !held || limit <= 0 ? limitRate(v) : limit);
+                if (p != null && p.usesFpsModeTarget()) Native.fpsCapSet(on || !held || target <= 0 ? p.fpsModeTarget(onScreen(v)) : target);
+            } else {
+                int v = on ? 30 : held ? target : Prefs.fpsCap(GameActivity.this, id, false);
+                Native.fpsCapSet(v >= 0 ? v : p == null ? 0 : p.fpsTarget);   // Default: the profile's own target
+            }
+            if (!on) held = false;
             return true;
         }
     };
@@ -1010,6 +1058,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             // PEANUTS: and a game that starts at its default limit (FrameRateCaps.defaultLimit), which its profile's own limit (none for opt-in present pacing) is not
             if (Prefs.chosenFpsCap(this, id) || FrameRateCaps.ownedBefore(prof)) { int pace = Prefs.paceCap(this, id); env.add("DM_FPS_LIMIT=" + limitRate(pace)); }   // PEANUTS: limitRate, at most the display's highest rate
         } else if (cap >= 0) env.add("DM_FPS_TARGET=" + cap);
+        limitWithout30 = Fps30Plan.startLimit(env, prof == null ? 0 : prof.fpsLimit);   // 3DECKER-NX: what fps30Host goes back to
+        if (Fps30.limiter(this, id)) env.add("DM_FPS_LIMIT=30");   // 3DECKER-NX: Run at 30 fps, after the lines above (the last one counts)
         if (prof != null && prof.thermalCap) env.add("DM_THERMAL_CAP=1");   // PEANUTS: thermal_cap: rates above 30 hold 30 while the phone is hot (opt-in; an env.txt DM_THERMAL_CAP=0 comes later and wins)
         if (prof != null && prof.elapsedFrameStep) env.add("DM_FPS_ELAPSED_STEP=1");   // fps_step_elapsed: the host steps the game clock by elapsed time at a cap (loader.c dm_fps_state_apply; an env.txt line comes later and wins)
         if (Prefs.steps(id) && Prefs.hold60(this, id)) env.add("DM_FPS_HOLD60=1");   // Hold 60 fps: one step a frame at the cap of 60 (the in-game panel changes it live)
