@@ -5478,6 +5478,25 @@
    "area": "app"
   },
   {
+   "id": "2.1.9-combos-switch-2",
+   "version": "2.1.9",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En los juegos de Switch 2 también puedes agregar botones tuyos en pantalla. En el panel del juego, toca Editar la disposición de los controles › Botones › Agregar un botón. El botón puede presionar varios a la vez, como L + A, o reproducir una macro: un toque hace los pasos una sola vez. Lo mueves, le cambias el tamaño y lo quitas cuando quieras. Tu disposición de antes sigue igual. Aún no lo hemos probado en un teléfono.",
+    "pt": "Nos jogos de Switch 2 você também pode adicionar botões seus na tela. No painel do jogo, toque em Editar layout dos controles › Botões › Adicionar um botão. O botão pode pressionar vários ao mesmo tempo, como L + A, ou reproduzir uma macro: um toque faz os passos uma única vez. Você pode movê-lo, mudar o tamanho e removê-lo quando quiser. Seu layout de antes continua igual. Ainda não testamos em um celular.",
+    "en": "Switch 2 games can have on-screen buttons of your own too. In the in-game panel, tap Edit the controls layout › Buttons › Add a button. The button can press several at once, such as L + A, or play a macro: one tap does its steps once. Move it, resize it and remove it whenever you like. Your layout from before stays as it was. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.8-ver-todo-lo-que-se-envia",
    "version": "2.1.8",
    "date": "-",

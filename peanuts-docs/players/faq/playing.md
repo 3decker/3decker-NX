@@ -107,7 +107,7 @@ says which controller is player 1. More on each row: [Settings: Controls](../Set
 
 ### Can I have a button that presses several at once, or plays a combo?
 
-Yes, in Switch games, with the on-screen controls. Open the game's page › **Controls** › **On-screen controller** › **Edit layout** (for every
+Yes, in Switch and Switch 2 games, with the on-screen controls. Open the game's page › **Controls** › **On-screen controller** › **Edit layout** (for every
 game: Settings › Controls › **On-screen controller** › **Edit layout**). Then:
 
 - **Several at once**: tap **Buttons** along the top, then **Add a button**, and pick what it presses, for example A and B. It appears in the
@@ -117,7 +117,10 @@ game: Settings › Controls › **On-screen controller** › **Edit layout**). T
 
 **Try**, the first button along the top when you edit without a game open, lets you press them before you play. To take your button away, tap it
 and then **Remove**. Turbo and the rest are in
-[Settings: Controls](../Settings-Controls.md#the-layout-editor). Switch 2 games and the older consoles do not have this yet.
+[Settings: Controls](../Settings-Controls.md#the-layout-editor).
+
+In a Switch 2 game, open the in-game panel, tap **Edit the controls layout**, then **Buttons** › **Add a button**. Tap your button for **Presses**, **Mode** ›
+**Macro** and **Remove**. It is there for every Switch 2 game, and it has no turbo. The older consoles do not have this yet.
 
 ### A game asks me to tilt the console and my controller does nothing
 
