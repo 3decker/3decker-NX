@@ -36,5 +36,8 @@ shader_note	Assassin’s Creed® The Ezio Collection shaders
 # The game's culling pass writes which surfaces are in view into texel buffers 16, 40 or 56 bytes past a 64-byte boundary. Without a view there the writes are lost and
 # the scene is culled (Peanuts Native 34e0d091b, by ddagent, on Assassin's Creed II 1.3; the same engine runs the whole collection)
 option	DM_VK_TBUF_ALIGN	Scene fix	Lets the game mark which walls, floors and objects are in view, as it does on the Switch. Untested. Turn it off if the picture flickers or the game stops.	live
-# README.md of this game: why it is on (not run on a phone)
+# README.md of this game: why it is on, and why it is not enough
 recommend	any	option.DM_VK_TBUF_ALIGN=on
+
+# 3DECKER-NX: the library of a pack made before 2.1.9 lacks the compute shaders of main (README.md): its cover offers the update
+remake_before	2.1.9

@@ -362,6 +362,15 @@ Finding, keying and translating shaders (`dm/gfx/tools/shader_split.py`, `dmsh_b
 - **Fix:** `dm/gfx/tools/ssr_gpucode.py`, and `forge.py` (`anvil_entries`, `anvil_blocks`) through `ssr_forge.py`, after Polar's readers. Labels are Polar's (`#GPU@…`, `#<file data id>#GPU@…`), as in the profile's `shader_map.tsv`. `dm/tools/tests/test_split_forge.py` (synthetic archives). Not run on the game's files here.
 - **Found on:** [Immortals Fenyx Rising](../../dm/games/01004A600EC0A000/README.md) 1.3.4 (reports #764, #765): the profile was imported with its tables and without the readers that made them.
 
+### Compute shaders in main whose code has no header (Ubisoft's Scimitar)
+
+<!-- 3DECKER-NX -->
+
+- **Symptom:** the split prints `main control section @0x…: no code area … left out`, and the game's log says `shader … is not in the shader library` for a compute shader (`missing shader …: compute, control … at none`).
+- **Cause:** `raw_shaders` tells which neighbour of a control section is its code by the code area's header. These compute shaders have none, so the bytes on both sides pass, and it takes neither. The records have a header of their own that says it: 0x34 bytes (0x30 in Revelations) with the lengths at `+4` and the record's whole length 0x10 before its end.
+- **Fix:** `dm/gfx/tools/ssr_scimitar_main.py` (from Peanuts Native's #2036), for games whose profile ships no `shader_map.tsv`. `dm/tools/tests/test_split_scimitar_main.py` (made-up shaders). Not run on a game's files here.
+- **Found on:** [Assassin's Creed: The Ezio Collection](../../dm/games/0100670014482000/README.md) 1.3 (report #8316).
+
 ### Firaxis's CIVBSF shader libraries
 
 - **Symptom:** Civilization VII's split ends with no shader. Civilization VI's finds its shaders as loose GLSLC outputs, under other names than the profile's `shader_map.tsv`, so the targeted scan is dropped, every file is scanned, and Prepare says the game's shaders are not the ones the app knows.

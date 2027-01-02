@@ -1,0 +1,11 @@
+games	0100670014482000 0100670014482001
+area	juego
+kind	gráficos
+status	en prueba
+tier	todas
+reports	8316
+rebuild	sí
+es	Al prepararlo faltaban algunos gráficos del propio juego, y creemos que por eso la parte 3D se queda negra al empezar a jugar. Ahora se añaden. Para tenerlos hay que prepararlo otra vez: la app te lo ofrece en la portada. No lo hemos probado en un teléfono.
+pt	Ao prepará-lo faltavam alguns gráficos do próprio jogo, e achamos que é por isso que a parte 3D fica preta ao começar a jogar. Agora eles são adicionados. Para tê-los é preciso prepará-lo de novo: o app oferece isso na capa. Ainda não testamos em um celular.
+en	Preparing it left out some of the game's own graphics, and we believe that is why the 3D part stays black when play starts. They are now added. To have them it must be prepared again: the app offers it on the cover. Not tested on a phone.
+source	3decker-NX-reports #8316 (b05bb9f374d13764, 2405a4193559eaec); dm/gfx/tools/ssr_scimitar_main.py, after peanuts-native #2036 (ddagent, GPL-3.0-or-later)
