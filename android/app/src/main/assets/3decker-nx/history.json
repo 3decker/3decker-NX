@@ -5746,6 +5746,25 @@
    "area": "consolas"
   },
   {
+   "id": "2.1.8-mk1-historia-8gb",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "01006560184E6000"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "gama baja",
+    "gama media"
+   ],
+   "text": {
+    "es": "En teléfonos con menos de 9 GB de memoria, la app ya no copia al almacenamiento bloques pequeños que el juego crea y borra sin parar. Eso podía frenar las escenas de la historia. Todavía no se ha probado en un teléfono, y puede quedar lentitud por otras causas.",
+    "pt": "Em celulares com menos de 9 GB de memória, o app não copia mais para o armazenamento blocos pequenos que o jogo cria e apaga o tempo todo. Isso podia deixar as cenas da história lentas. Ainda não foi testado em um celular, e pode restar lentidão por outras causas.",
+    "en": "On phones with less than 9 GB of memory, the app no longer copies to storage small blocks that the game creates and deletes all the time. That could slow down the story scenes. Not tested on a phone yet, and some slowness may remain for other reasons."
+   }
+  },
+  {
    "id": "2.1.8-memoria-texturas-mali",
    "version": "2.1.8",
    "date": "-",

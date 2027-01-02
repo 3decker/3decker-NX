@@ -41,6 +41,8 @@ mem_alias	0x1000000000
 sys_resource	0xc00000
 # the NPDM declares a 39-bit address space: the Switch's 64 GB alias region, reserved without commit
 address_space	39
+# 3DECKER-NX: README.md, Slow story scenes: the game makes and ends small shader-code pools all the time; on phones with less than 9 GiB each went to storage and back on its render thread
+mem_fileback	off
 
 # ---- Shader split ----
 # the decoded shader code archives: the engine's global shaders and the game's material shaders
