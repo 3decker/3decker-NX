@@ -76,5 +76,5 @@ the system driver, and the heap request behind the survey memory rows (the
 ## Nothing drawn while the game runs
 
 - **#8184 (2.1.5, Mali-G57 MC2, 4 GB, PanVK faux123 v2.0.0): cause not known.** For its last 600 frames the game asks for 1,114 to 1,341 draws a frame, and the log counts 0 render passes and 0 pipelines made, none of them failed. The opening movie is being decoded and the game goes on. Persona 5 Royal draws with the same driver on a Mali-G57 (#7920), and this game draws on the phone's own driver of such chips (#4743, #6369, #6509), slowly. So every draw is left out before its pipeline is asked for: no usable shader library is one way to that, not confirmed. The `[RED]` line that would say why is not among the lines a report carries.
-- **Nine reports of one phone model** (PowerVR GE8320, Vulkan 1.1) and #8254 (a Mali driver with Vulkan 1.1) are phones that cannot open any Switch 1 game: the app says so before Prepare since 2.1.8.
+- **Nine reports of one phone model** (PowerVR GE8320, Vulkan 1.1) and #8254 (a Mali driver with Vulkan 1.1) are phones that cannot open any Switch 1 game: the app says so before Prepare since 2.1.6.
 - **GPU stops on Arm's driver r38p1** (#3514 and #3930, Mali-G57, 2.0.0): see [Little Nightmares II](../010097100EDD6000/README.md#players-reports).
