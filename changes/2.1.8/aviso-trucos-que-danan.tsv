@@ -1,0 +1,9 @@
+games	0100F43008C44000 0100000011D90000
+kind	nuevo
+status	en prueba
+tier	todas
+reports	3948 7755 7757 8004
+es	La app avisa antes de activar un truco que puede dañar tu partida, y te ofrece respaldarla. No bloquea ninguno: tú decides. Por ahora conoce unos pocos, como el que pone 999 de cada objeto en Leyendas Pokémon: Z-A. Lo probamos en un teléfono con ese juego.
+pt	O app avisa antes de ativar uma trapaça que pode danificar o seu salvamento, e oferece fazer o backup. Não bloqueia nenhuma: você decide. Por enquanto conhece poucas, como a que põe 999 de cada item em Pokémon Legends: Z-A. Testamos em um celular com esse jogo.
+en	The app warns you before you turn on a cheat that can damage your save, and offers to back it up. It blocks none: you decide. For now it knows a few, such as the one that sets every item to 999 in Pokémon Legends: Z-A. Tested on a phone with that game.
+source	CheatHarm.java, peanuts/tests/test_cheat_harm.py; peanuts-docs/reference/cheats.md

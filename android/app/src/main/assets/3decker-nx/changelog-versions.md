@@ -1,5 +1,60 @@
 # Changelog de 3decker-NX
 
+## 2.1.8 (2027-01-02)
+
+**Resumen:** Si vienes de la 2.1.7, bajas solo lo que cambió. Nuevo: EA SPORTS FC 24 y LEGO Harry Potter Collection, una página Gráficos más corta y una opción para añadir los gráficos que faltan. Copias de partidas más completas y una encuesta para decirnos qué mejorar. En prueba: arreglos para Crysis, Stray, Hogwarts Legacy, FC 25, 26 y 27, y teléfonos con Mali. Abajo dice qué se probó en un teléfono.
+
+**Antes de actualizar:** instálala encima de la que tienes. Desinstalar borra partidas, juegos preparados y ajustes. Copia antes tus partidas. Desde la 2.1 no se puede volver a la 2.0 sin desinstalar.
+
+**Partidas de 3DS:** la copia que hace la app antes de actualizar no las incluye. Siguen en la carpeta que elegiste en Azahar; si quieres una copia, copia esa carpeta.
+
+**Si acabas de jugar en 3DS, GameCube, Wii o Wii U:** cierra el juego y espera un minuto antes de instalar esta versión. Así tu partida termina de guardarse. Desde la 2.1.8, la app lo comprueba sola.
+
+**Actualización más pequeña:** si vienes de la 2.1.7, la app baja solo lo que cambió y te dice cuántos MB son. Si no se puede, o vienes de una versión anterior, ofrece la versión completa.
+
+### Lo que tienes que hacer
+- Nada es obligatorio: tus juegos preparados siguen sirviendo.
+- **Eastward:** solo si se te queda en negro al llegar al título, prepáralo otra vez.
+
+### Nuevo
+- **EA SPORTS FC 24 (actualización 1.53.dd6d) y LEGO Harry Potter Collection (1.0.1 o 1.0.2):** ya se pueden preparar. Assassin's Creed III Remastered acepta también la 1.0.3, y EA SPORTS FC 27 la 1.8c.
+- **Encuesta sobre la app:** cuéntanos qué te gusta más y qué deberíamos mejorar: menús, mods, chat, soporte y más. Contestar es opcional; sale sola en Inicio y está en Ajustes › Ayuda. Las respuestas son públicas en GitHub, y ves todo lo que se manda antes de enviarlo.
+- **Gráficos que faltan:** una opción, apagada, para los juegos de Switch. La app los guarda mientras juegas y luego te ofrece añadirlos.
+- **Página Gráficos más corta:** lo que más se cambia está arriba; en una pantalla estrecha, el resto se abre con Más opciones.
+- **Qué se está preparando:** Inicio lo dice en una franja, con el porcentaje y el tiempo que falta.
+- **Aviso de trucos:** la app avisa antes de activar algunos trucos que pueden dañar tu partida y te ofrece respaldarla.
+- **Carpetas de Switch 2:** la app encuentra ahí tus juegos que tienen perfil.
+- **Ocarina of Time de Switch 2:** con la versión 1.1.1, un mapa en consolas con segunda pantalla. Toca Mapa en la pantalla de abajo.
+- **Acompañantes:** los que traen una página ancha la usan cuando hay sitio.
+- **Más de 400 frases** que salían en inglés ya están en tu idioma.
+
+### Partidas y ajustes más seguros
+- **Ajustes perdidos:** a veces, al abrir un juego, la app perdía sus ajustes. Debería estar corregido. Si un juego empezó a ir peor de repente, o si tu driver, tus ajustes o las carpetas de las consolas volvieron a como venían, puede ser por esto: elígelos otra vez. Desde la 2.1.8 deberían quedarse.
+- Antes de actualizar, la app comprueba si queda abierto un juego de cualquier consola.
+- Desde la próxima actualización, la copia de partidas incluye más cosas de Triforce, Wii y Game Boy Advance, y si una copia nueva tiene que dejar fuera alguna partida, ya no se borra la última copia que la tenía.
+- En los juegos de Switch y Switch 2, Importar partida ya no acepta la copia entera de la app como si fuera la de un solo juego.
+
+### Cambios en prueba
+- **Juegos que se cerraban o se paraban:** Crysis Remastered 1, 2 y 3, Stray, Rune Factory 4 Special, EA SPORTS FC 27 y Resident Evil Requiem. TMNT: Shredder's Revenge tiene una opción, apagada, para pasar del vídeo de inicio.
+- **Imagen:** Hogwarts Legacy, Cricket 24, EA SPORTS FC 27 y Eastward.
+- **60 fps de verdad en EA SPORTS FC 25 y FC 26**, si eliges esa opción.
+- **Agrupar trabajos gráficos pequeños:** una opción, apagada, en seis juegos, como Mario Party Superstars.
+- **Preparar en una PC con Windows:** debería terminar también con los juegos en los que no acababa nunca, como Mortal Kombat 1.
+- **Teléfonos con Mali, con la edición Mali:** varios juegos guardan sus texturas comprimidas para usar menos memoria, sobre todo con 8 GB. Hay también una opción, apagada: «Mejoras de velocidad Mali».
+
+### Reportes
+- Son dos pasos: cómo te fue y qué pasó.
+- Pueden decir por qué se detuvo la propia app y en qué paso falló el chip gráfico. Ya no llevan el texto que escribe Android.
+- «Ver todo lo que se envía» enseña también lo que escribiste. «Compartir registro» no dice qué amiibo usaste.
+
+**Probado en un teléfono:** actualizar desde una versión de prueba anterior de la 2.1.8 y una carrera de Mario Kart World, a unos 33 a 35 fps; Super Mario Odyssey y cambiar su resolución en la página Gráficos; el aviso de un truco que puede dañar la partida; el reporte en dos pasos; abrir la lista de cada consola; la ventana de la encuesta, sin enviarla; que los ajustes y las carpetas siguen después de abrir varios juegos.
+
+**Probado en un emulador de Android:** actualizar desde la 2.1.7.
+
+**Todavía no se probó en un teléfono:** «Gráficos que faltan»; nada de Mali; Resident Evil Requiem, el mapa de Ocarina of Time, EA SPORTS FC 24 y LEGO Harry Potter Collection; el botón Más opciones de la página Gráficos; y todo lo demás que no está en las listas de arriba. Tampoco Android 10 ni Legacy.
+
+El historial de cada juego lo explica con más detalle. Si pruebas alguno, cuéntanos cómo va con **Reportar este juego**.
+
 ## 2.1.7 (2027-01-01)
 
 **Resumen:** Esta versión todavía se descarga completa; a partir de la siguiente, las actualizaciones bajan solo lo que cambió. Nuevo: FIFA 19 y los menús de Wii U en tu idioma. En prueba: arreglos para Brothership, FIFA 21, 22 y 23, Life is Strange, Assassin's Creed III y otros, y Wii U más estable. Abajo dice qué se probó en un teléfono.
