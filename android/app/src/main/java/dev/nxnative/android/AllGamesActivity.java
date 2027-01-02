@@ -79,11 +79,14 @@ public final class AllGamesActivity extends Activity {
         }
         /** 3DECKER-NX: starts it; Asterwake's own list notes the time too (its FrontendLaunch), but not under the pack a Switch 2 Edition plays, so it is noted here: Continue and the order by last played */
         Intent start(android.content.Context c) {
-            Prefs.of(c).edit().putLong(STARTED + titleId + "|" + pack, System.currentTimeMillis()).apply();
+            long now = System.currentTimeMillis();
+            Prefs.of(c).edit().putLong(STARTED + titleId + "|" + pack, now).apply();
+            LastGame.keep(c, noted(now));
             return new Intent(Intent.ACTION_MAIN).setClassName(c.getPackageName(), "dev.nxnative.android.s2.FrontendLaunch")
                     .putExtra("title_id", titleId).putExtra("name", name).putExtra("game", game).putExtra("pack", pack);
         }
         static final String STARTED = "s2_started.";
+        LastGame noted(long at) { return new LastGame(at, "s2:" + titleId + "|" + pack, SWITCH2, "Switch 2", name); }
     }
 
     /** Asterwake's list of Switch 2 games, read from its own preferences (pure but for the read) */

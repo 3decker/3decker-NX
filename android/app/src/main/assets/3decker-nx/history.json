@@ -5534,6 +5534,23 @@
    "area": "juego"
   },
   {
+   "id": "2.1.8-seguir-jugando-ultimo-juego",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Al abrir la app, Seguir jugando muestra desde el primer momento el último juego que jugaste en cualquier consola. Antes, durante un instante aparecía el último de Switch 1, y si tocabas rápido se abría ese juego en lugar del último. Si aún no se sabe cuál fue, la tarjeta espera en lugar de ofrecer otro. Aún no lo hemos probado en un teléfono.",
+    "pt": "Ao abrir o app, Continuar jogando mostra desde o primeiro momento o último jogo que você jogou em qualquer console. Antes, por um instante aparecia o último de Switch 1, e um toque rápido abria esse jogo em vez do último. Se ainda não se sabe qual foi, o cartão espera em vez de oferecer outro. Ainda não testamos em um celular.",
+    "en": "When the app opens, Continue playing shows the last game you played on any console from the first moment. Before, the last Switch 1 game showed for an instant, and a quick tap opened that one instead. When the last game is not known yet, the card waits instead of offering another one. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.8-rune-factory-4-letras",
    "version": "2.1.8",
    "date": "-",

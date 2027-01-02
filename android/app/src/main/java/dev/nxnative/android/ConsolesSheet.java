@@ -324,6 +324,8 @@ final class ConsolesSheet {
                 try { at = Long.parseLong(s1[2]); } catch (NumberFormatException ignored) { }
                 String id = s1[0];
                 showLast(new Last("Switch 1", s1[1], at, () -> dev.peanuts.ui.Library.playGame(a, id)));
+                // 3DECKER-NX: another console's game may be the last one: the row waits for load(), its room kept (LastGame)
+                if (consoles.size() > 1 && LastGame.early(LastGame.read(a), id, at, id.equalsIgnoreCase(dev.peanuts.GameReturn.running(a)), dev.peanuts.GameReturn.runningSwitch2(a), true) != LastGame.SWITCH1) continueRow.setVisibility(View.INVISIBLE);
             } else continueRow.setVisibility(View.GONE);
             return continueRow;
         }
@@ -692,7 +694,7 @@ final class ConsolesSheet {
                         for (Console k : consoles) if (k != all && k.count != UNKNOWN) { total += k.count; known = true; }
                         set(all, known ? total : UNKNOWN);
                     }
-                    if (found != last) showLast(found);
+                    if (found != last || continueRow.getVisibility() == View.INVISIBLE) showLast(found);
                 });
             }, "consoles-sheet").start();
         }
