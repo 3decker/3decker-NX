@@ -27,6 +27,7 @@ public final class RussianJvmTest {
         eq(Lang.fill("Версия {} файлов", "2.1.4"), "Версия 2.1.4 файлов");
         eq(RussianText.counts("Подготовить 1 игру?"), "Подготовить 1 игру?");
         eq(RussianText.counts("2 файлами"), "2 файлами");
+        eq(Lang.fill("Удалить «{}»?", "2 игра"), "Удалить «2 игра»?");   // a name a player typed
         eq(RussianText.counts("5 games"), "5 games");
         eq(RussianText.counts(null), null);
         // No row of the table with its number written in it changes: each is already right

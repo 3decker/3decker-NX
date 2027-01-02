@@ -36,8 +36,8 @@ final class RussianText {
         for (String[] w : WORDS) for (int i = 0; i < 3; i++) FORMS.put(w[i], w);
     }
 
-    /** Not a part of a version, a date or a name ("Pikmin 4 игрока", "2.1 файла"); "1,203" is one number */
-    private static final Pattern COUNTED = Pattern.compile("(?<![\\p{L}\\d.,:_/×-])(\\d{1,3}(?:[,\\u00A0\\u202F]\\d{3})+|\\d+)([ \\u00A0])([а-яё]+)(?![\\p{L}-])");
+    /** Not a part of a version, a date or a name ("Pikmin 4 игрока", "2.1 файла", «2 игра»); "1,203" is one number */
+    private static final Pattern COUNTED = Pattern.compile("(?<![\\p{L}\\d.,:_/×«-])(\\d{1,3}(?:[,\\u00A0\\u202F]\\d{3})+|\\d+)([ \\u00A0])([а-яё]+)(?![\\p{L}-])");
     private static final Pattern NAME_BEFORE = Pattern.compile("[A-Za-z][\\w'’&!+.-]*[ \\u00A0]$");
     private static final Pattern OF = Pattern.compile("(?:^|[^\\p{L}])(?:из|у|для|около|до|более|менее|больше|меньше|без|от|после|кроме|свыше)[ \\u00A0]$", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
     private static final Pattern OBJECT = Pattern.compile("(?:^|[^\\p{L}])(?:через|на|за|спустя|\\p{L}+(?:ть|ите|йте))[ \\u00A0]$", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);

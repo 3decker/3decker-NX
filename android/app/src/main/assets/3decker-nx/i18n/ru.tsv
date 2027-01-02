@@ -5827,7 +5827,7 @@ Use an existing pack…	Использовать готовый пакет…
 {}\n\nDump: {}\nWorking files: {}\nPack: {}\nLogs: {}	{}\n\nДамп: {}\nРабочие файлы: {}\nПакет: {}\nЖурналы: {}
 {} is ready to play. {}	{}: можно играть. {}
 built with Try anyway	подготовлено через «Всё равно попробовать»
-Deleted:	Удалено:
+Deleted:	Будет удалено:
 · the working files in {} (rewritten code, split and translated shaders, the job's progress)	· рабочие файлы в {} (переписанный код, разделённые и переведённые шейдеры, ход задачи)
 · the split's kept progress and the translated shaders kept in the app's own storage	· сохранённый ход разделения и переведённые шейдеры в собственном хранилище приложения
 · the prepared pack and its shader library in {}	· подготовленный пакет и его библиотека шейдеров в {}
