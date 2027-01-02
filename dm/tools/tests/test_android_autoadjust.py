@@ -69,6 +69,11 @@ class Wiring(unittest.TestCase):
         for part in ('Prefs.ownFpsCap(', 'Fps30.on(', 'Fps30.refused(', '!Fps30Plan.sure(k)'):
             self.assertIn(part, host)
         self.assertIn('Prefs.ownFpsCap(c, titleId) || Fps30.on(c, titleId)', self.src)   # the player's own 30
+        fps = read(JAVA / 'Fps30.java')   # a local room entered while the game runs: with others until the next run, and theirs is set at the run's start only
+        self.assertEqual(re.findall(r'(?<![\w.])others = ([^;]+);', fps), ['left = false', 'on', 'true'])
+        self.assertIn('if (!others && dev.peanuts.local.LocalStart.active()) {', fps)
+        self.assertEqual(len(re.findall(r'theirs\[AdjustPlan\.CAP\] = ', self.src)), 1)
+        self.assertNotIn('theirs[k] = false', read(JAVA / 'AdjustRun.java'))
         live = read(JAVA / 'Fps30.java'); live = live[live.index('static void live('):]
         self.assertLess(live.index('AutoAdjust.userCap();'), live.index('h.set(on)'))   # turned on or off while the game runs: theirs
 

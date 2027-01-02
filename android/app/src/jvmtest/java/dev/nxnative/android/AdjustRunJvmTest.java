@@ -90,6 +90,13 @@ public final class AdjustRunJvmTest {
             check(p.capOn, "30 fps: " + p.log); p.guard(1); p.slow = true; r.step(t += 2_500, 2, true);
             check(!p.capOn && r.plan().held(2) == 0 && p.count("back 2") == 1, "no slow motion: " + p.log); p.guardBack(); p.slow = false; int n = p.count("down 2"); play(r, 2, 600_000); check(!p.capOn && p.count("down 2") == n, "not again in this run");
         }
+        // the game enters a local room: a 30 of ours goes back at once; a 30 of Fps30's (theirs at the start) that it takes off there is not put on again. Also after the room
+        for (int whose = 0; whose < 2; whose++) {
+            t = 1_000_000; Phone p = new Phone(4); AdjustRun r = new AdjustRun(p); if (whose == 1) { r.theirs[2] = true; p.capOn = true; } r.start(t, 2, 4, true); r.closeTheirs();
+            if (whose == 0) until(r, 2, p, "down 2"); else play(r, 2, 300_000);
+            check(p.capOn, "at 30"); p.slow = true; if (whose == 1) p.capOn = false; r.step(t += 2_500, 2, true); check(!p.capOn, "off in the room"); int n = p.count("down 2");
+            play(r, 2, 600_000); p.slow = false; play(r, 2, 900_000); check(!p.capOn && p.count("down 2") == n, "not put back in this run, whose " + whose + ": " + p.log);
+        }
         // the start: asked twice, lowered once; the mark stays two minutes; what the player had is what Off gives
         { t = 50_000_000; Phone p = new Phone(4); AdjustRun r = new AdjustRun(p); r.start(t, 1, 4, true); until(r, 1, p, "down 0"); play(r, 1, 120_000); String s = p.stored;
           Phone q = new Phone(4); q.stored = s; AdjustRun n = new AdjustRun(q); check(n.start(t, 1, 4, true) == 3 && n.start(t, 1, 4, true) == 3, "once"); q.live = 3; check(q.marked, "marked");
