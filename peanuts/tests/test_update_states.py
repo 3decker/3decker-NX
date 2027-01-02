@@ -40,6 +40,7 @@ STANDINS = {
     'android.util.Log': 'public class Log { public static int i(String t,String m){return 0;} public static int w(String t,String m){return 0;} }',
     'android.widget.Toast': 'public class Toast { public static final int LENGTH_LONG=1; public static Toast makeText(android.content.Context c,String s,int l){return new Toast();} public void show(){} }',
     'dev.nxnative.android.BuildConfig': 'public final class BuildConfig { public static final String VERSION_NAME="2.1.7",APPLICATION_ID="x.test"; public static final boolean NX_RELEASE=false; }',
+    'dev.peanuts.SafePrefs': 'public final class SafePrefs { public static android.content.SharedPreferences open(android.content.Context c, String n) { return c.getSharedPreferences(n, 0); } }',
     'dev.nxnative.android.UpdateSavesUi': 'public class UpdateSavesUi { public static int copies; public static void beforeInstall(android.app.Activity a,String v,Runnable r){ copies++; r.run(); } }',
     'dev.peanuts.PeanutsPrefs': 'public class PeanutsPrefs { public static boolean betaUpdates(Object c){return false;} }',
     'dev.peanuts.build.ReuseCheck': 'public class ReuseCheck { public static boolean gameRunning(Object c){return false;} }',
