@@ -16,8 +16,8 @@ import java.util.Map;
 /**
  * 3DECKER-NX: Settings › Help › Help chat, on the phone itself: the player types or taps how to do something, gets one of HelpList's short answers, and a
  * button opens the row that sets it: in Settings, or on a game's page (the open one's, else "Which game?"). The sheet is the app's search (SearchSheet);
- * Settings' search and a game page's show the same answers. Nothing is sent and nothing typed is kept; with no answer it says so and offers the report,
- * the question to the developer and the help page on the web.
+ * Settings' search and a game page's show the same answers. Nothing is sent and nothing typed is kept; with no answer it says so, shows the closest topics as such, and offers
+ * the report, the question to the developer and the help page on the web.
  */
 public final class HelpAsk {
     private HelpAsk() {}
@@ -55,7 +55,11 @@ public final class HelpAsk {
             List<SearchSheet.Hit> hits = asked ? answers(a, query, ways) : hits(a, HelpList.first(), ways);
             if (!asked) out.note("It works without internet. What you type is not sent or kept.");
             out.group(asked ? "Answers" : "What players ask most", hits);
-            if (hits.isEmpty()) out.note("I don't know the answer to that. Try other words, or ask the developer.");
+            if (hits.isEmpty()) {
+                out.note("I don't know the answer to that. Try other words, or ask the developer.");
+                List<HelpList.Entry> near = HelpList.near(index(a), query);
+                if (near.isEmpty()) out.group("What players ask most", hits(a, HelpList.first(), ways)); else out.group("Closest topics", hits(a, near, ways));
+            }
             List<SearchSheet.Hit> more = new ArrayList<>();
             more.add(new SearchSheet.Hit("A game fails or runs slow", null, "warning", ways.report));
             if (ways.ask != null) more.add(new SearchSheet.Hit("Ask the developer", null, "question", ways.ask));

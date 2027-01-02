@@ -8406,6 +8406,7 @@ Opens: {}, for {}	여는 곳: {} ({})
 This is set on a Switch 1 game's page, and there is no Switch 1 game on Home yet.	이 설정은 Switch 1 게임 페이지에 있는데, 아직 홈에 Switch 1 게임이 없습니다.
 This phone does not show that setting.	이 휴대폰에는 그 설정이 표시되지 않습니다.
 Type or tap how to do something and get a short answer in the app's language, with a button that opens the setting. It works without internet, and what you type is not sent or kept. The help page on the web is there too.	하고 싶은 것을 입력하거나 누르면 앱 언어로 짧은 답과 설정을 여는 버튼이 나옵니다. 인터넷 없이 작동하며 입력한 내용은 전송되거나 저장되지 않습니다. 웹 도움말 페이지도 있습니다.
+Closest topics	가장 가까운 주제
 How do I start?	어떻게 시작하나요?
 Add the folder with your games. For Switch games, also add your keys and firmware. Then tap a game, prepare it once if it asks, and play.	게임이 있는 폴더를 추가하세요. Switch 게임은 본인의 키와 펌웨어도 추가해야 합니다. 그런 다음 게임을 누르고, 필요하면 한 번 준비한 뒤 플레이하세요.
 How do I add my keys?	키는 어떻게 추가하나요?
@@ -8546,3 +8547,5 @@ How do I talk to the developer?	개발자에게 어떻게 연락하나요?
 Write your question here, with no account. The answer shows in the app when you open it. Questions are public on GitHub, so leave out anything private.	여기에 질문을 적으세요. 계정은 필요 없습니다. 답변은 앱을 열 때 표시됩니다. 질문은 GitHub에 공개되므로 개인적인 내용은 쓰지 마세요.
 How do I remove a game?	게임은 어떻게 삭제하나요?
 Open the game's Files page and tap Remove game, at the end. Tick the files you want to delete too; with nothing ticked, no file is deleted, and a game still in your folders can show again. Your saves stay.	게임의 파일 페이지를 열고 맨 아래의 게임 삭제를 누르세요. 함께 지울 파일을 선택하세요. 아무것도 선택하지 않으면 파일은 지워지지 않으며, 폴더에 남아 있는 게임은 다시 나타날 수 있습니다. 세이브는 그대로 남습니다.
+Can I save at any moment with save states?	상태 저장으로 아무 때나 저장할 수 있나요?
+Yes, in most Switch 1 games. Turn on Save states on the game's Advanced page; it is experimental. The game menu then has Save states. Keep using the game's own save too.	네, 대부분의 Switch 1 게임에서 됩니다. 게임의 고급 페이지에서 상태 저장을 켜세요. 아직 실험 기능입니다. 그러면 게임 메뉴에 상태 저장이 나옵니다. 게임 자체의 저장도 계속 사용하세요.

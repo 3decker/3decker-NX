@@ -24,6 +24,7 @@ When a setting is renamed or removed, the same test names the answers to change.
 
 ## How it finds
 
-Small words ("how", "the", "como") do not count. A typed word matches a listed one when it is the same, starts it, or has one wrong letter (two in a long word).
-A word that few answers have counts more. When too little of the question is known, there is no answer: the sheet says so and offers the report and the developer.
-It does not guess.
+Small words ("how", "the", "como") do not count. A typed word matches a listed one when it is the same or its plural. A word that no answer lists
+matches by its first letters or with one wrong letter (two in a long word).
+A word that few answers have counts more, and a word of a phrase counts less than one listed alone: list `dock` alone, and `low battery` as a phrase. When too little
+of the question is known, there is no answer: the sheet says so, names the closest topics as such, and offers the report and the developer. It does not guess.

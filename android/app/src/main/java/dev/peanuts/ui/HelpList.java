@@ -239,7 +239,10 @@ public final class HelpList {
                     "Write your question here, with no account. The answer shows in the app when you open it. Questions are public on GitHub, so leave out anything private."),
             e("remove", "files", null,
                     "How do I remove a game?",
-                    "Open the game's Files page and tap Remove game, at the end. Tick the files you want to delete too; with nothing ticked, no file is deleted, and a game still in your folders can show again. Your saves stay.")));
+                    "Open the game's Files page and tap Remove game, at the end. Tick the files you want to delete too; with nothing ticked, no file is deleted, and a game still in your folders can show again. Your saves stay."),
+            e("savestates", "advanced", null,
+                    "Can I save at any moment with save states?",
+                    "Yes, in most Switch 1 games. Turn on Save states on the game's Advanced page; it is experimental. The game menu then has Save states. Keep using the game's own save too.")));
 
     /** Shown before anything is typed */
     static final String[] FIRST = {"start", "add", "prepare", "driver", "slow", "crash", "backup", "controller"};
@@ -271,17 +274,17 @@ public final class HelpList {
 
     /** Words that say nothing of what is asked */
     private static final Set<String> SMALL = new HashSet<>(Arrays.asList(("a an the i my me you it its is are be do does did to of in on at for from with and or how what why when where which can could should will would this that there "
-            + "want need please help have has get make use using not no cant dont turn off enable disable free play "
-            + "el la los las un una unos unas de del al en y o no que como cuando donde por para con se me mi mis tu te lo le es son esta hay puedo puede hacer hago quiero necesito ayuda ayudame tengo usar uso activar activo desactivar encender apagar gratis jugar favor "
-            + "os as nao um uma do da dos das no na nos nas e eu meu minha meus minhas com quando onde porque isso faco fazer posso pode quero preciso ajuda tenho ativar desativar ligar desligar jogar "
-            + "le les des du je mon ma mes ce cette est sont et ou comment pourquoi quand pour dans avec sur pas ne puis peut faire veux besoin aide ai activer utiliser jouer "
+            + "want need please help have has get make use using not no cant dont turn off enable disable free play hello hi thanks much many cost put too very more game games "
+            + "el la los las un una unos unas de del al en y o no que como cuando donde por para con se me mi mis tu te lo le es son esta hay puedo puede hacer hago quiero necesito ayuda ayudame tengo usar uso activar activo desactivar encender apagar gratis jugar favor cuanto cuanta cuesta hola gracias k q si muy mas pongo poner juego juegos "
+            + "os as nao um uma do da dos das no na nos nas e eu meu minha meus minhas com quando onde porque isso faco fazer posso pode quero preciso ajuda tenho ativar desativar ligar desligar jogar quanto custa ola obrigado muito mais coloco jogo jogos "
+            + "le les des du je mon ma mes ce cette est sont et ou comment pourquoi quand pour dans avec sur pas ne puis peut faire veux besoin aide ai activer utiliser jouer tres plus jeu jeux "
             + "saya di ke dari yang dan atau ini itu apa bagaimana cara mengapa kenapa bisa untuk dengan mau tolong bantuan ada main pakai "
             + "app aplikasi aplicacion").split(" ")));
 
     /** What is typed or listed, in small words: no capitals, accents or signs */
     private static List<String> tokens(String s, boolean all) {
         List<String> out = new ArrayList<>();
-        for (String w : SettingsSearch.plain(s.replace("'", "").replace("\u2019", "")).split("[^\\p{L}\\p{N}.]+")) {
+        for (String w : SettingsSearch.plain(s.replace("'", "").replace("\u2019", "")).replaceAll("(\\d)fps\\b", "$1 fps").split("[^\\p{L}\\p{N}.]+")) {
             w = w.replaceAll("^\\.+|\\.+$", "");
             if (!w.isEmpty() && (all || !SMALL.contains(w))) out.add(w);
         }
@@ -291,15 +294,19 @@ public final class HelpList {
     /** Korean, Thai and Arabic put small parts on a word, and Thai has no spaces: there a listed word is looked for inside what was typed (Korean is taken apart into letters by plain: two syllables are 4 to 6) */
     private static boolean joined(String w) { return w.charAt(0) >= 0x0590; }
 
+    /** What a word of a phrase counts by itself, beside 1 for a word listed alone: "low" says little without "battery" */
+    private static final double PART = 0.5;
+
     private static final class Keys {
         final Map<String, Double> words = new HashMap<>();   // word: its weight
         final List<List<String>> phrases = new ArrayList<>();   // of several words
         final Set<List<String>> asked = new HashSet<>();        // every way to ask, whole
+        final Set<List<String>> small = new HashSet<>();        // the ways made of small words only ("Where do I get games?"), with them
         void add(String s, double weight) {
             List<String> t = tokens(s, false);
-            for (String w : t) words.merge(w, weight, Math::max);
+            for (String w : t) words.merge(w, t.size() == 1 ? weight : Math.min(weight, PART), Math::max);
             if (t.size() > 1) phrases.add(t);
-            if (!t.isEmpty()) asked.add(t);
+            if (!t.isEmpty()) asked.add(t); else small.add(tokens(s, true));
         }
     }
 
@@ -311,9 +318,9 @@ public final class HelpList {
             for (Entry x : ALL) {
                 Keys k = new Keys();
                 for (String w : words.getOrDefault(x.id, "").split(",")) k.add(w, 1);
-                k.add(x.question, 0.8);
-                k.add(lang.apply(x.question), 0.8);
-                if (x.row != null) { k.add(x.row, 0.8); k.add(lang.apply(x.row), 0.8); }
+                k.add(x.question, PART);
+                k.add(lang.apply(x.question), PART);
+                if (x.row != null) { k.add(x.row, PART); k.add(lang.apply(x.row), PART); }
                 keys.add(k);
                 for (String w : k.words.keySet()) in.merge(w, 1, Integer::sum);
             }
@@ -322,14 +329,16 @@ public final class HelpList {
         private double rare(String w) { return Math.log(1 + (double) ALL.size() / in.getOrDefault(w, 1)); }
     }
 
-    /** How alike a typed word and a listed one are, 0 to 1: the same, its start, or (for a word no entry has: not known) a slip of one letter (two in a long word) */
+    /** How alike a typed word and a listed one are, 0 to 1: the same, its plural, or (for a word no entry has: not known) its start or a slip of one letter (two in a long word) */
     static double like(String typed, String word, boolean last, boolean known) {
         if (typed.equals(word)) return 1;
         int a = typed.length(), b = word.length();
         if (joined(typed)) return b >= (word.charAt(0) >= 0x1100 && word.charAt(0) < 0x1200 ? 5 : 2) && typed.contains(word) ? 0.9 : a >= 3 && word.startsWith(typed) ? 0.7 : 0;
-        if (word.startsWith(typed) && (a >= 4 || a == 3 && last)) return 0.8;
+        if (word.equals(typed + "s") || word.equals(typed + "es") || typed.equals(word + "s") || typed.equals(word + "es")) return 0.95;
+        if (known) return 0;   // a listed word means itself: "borro" is not the start of "borroso"
+        if (word.startsWith(typed) && (last ? a >= 3 : a >= 4 && 5 * a >= 3 * b)) return 0.8;
         if (b >= 4 && typed.startsWith(word) && a - b <= 3) return 0.8;
-        if (known || a < 4 || b < 4 || Character.isDigit(typed.charAt(0))) return 0;
+        if (a < 5 || b < 4 || Character.isDigit(typed.charAt(0))) return 0;
         int most = Math.min(a, b) >= 8 ? 2 : 1;
         return Math.abs(a - b) <= most && slips(typed, word) <= most ? 0.65 : 0;
     }
@@ -346,10 +355,24 @@ public final class HelpList {
     }
 
     /** The answers that fit what was asked, best first, MOST at most; none when nothing really does: then the app says so */
-    static List<Entry> find(Index ix, String asked) {
+    static List<Entry> find(Index ix, String asked) { return look(ix, asked, false); }
+
+    /** When find has none: what is nearest, by a word of it; shown as topics, never as the answer. Empty when nothing is near */
+    static List<Entry> near(Index ix, String asked) { return look(ix, asked, true); }
+
+    private static List<Entry> small(Index ix, List<String> asked) {
+        List<Entry> out = new ArrayList<>();
+        if (!asked.isEmpty()) for (int i = 0; i < ALL.size(); i++) if (out.size() < MOST && ix.keys.get(i).small.contains(asked)) out.add(ALL.get(i));
+        return out;
+    }
+
+    private static List<Entry> look(Index ix, String asked, boolean near) {
         List<String> q = tokens(asked == null ? "" : asked, false);
+        if (q.isEmpty()) return small(ix, tokens(asked == null ? "" : asked, true));
         int n = ALL.size();
         double[] got = new double[n], said = new double[n];
+        int[] some = new int[n];             // how many typed words it has
+        boolean[] sure = new boolean[n];     // one of them is listed alone
         double whole = 0;
         List<List<String>> hit = new ArrayList<>();   // each entry's listed words that were found
         for (int i = 0; i < n; i++) hit.add(new ArrayList<>());
@@ -362,8 +385,9 @@ public final class HelpList {
                 int covers = 0;   // the most of a joined word that one listed word covers
                 for (Map.Entry<String, Double> k : ix.keys.get(i).words.entrySet()) {
                     double s = like(w, k.getKey(), t == q.size() - 1, known);
-                    if (s == 0) continue;
+                    if (s == 0 || near && (s < 0.8 || Character.isDigit(w.charAt(0)))) continue;
                     double r = ix.rare(k.getKey()), v = s * k.getValue() * r;
+                    if (k.getValue() == 1) sure[i] = true;
                     hit.get(i).add(k.getKey());
                     sum += v;
                     covers = Math.max(covers, k.getKey().length());
@@ -371,6 +395,7 @@ public final class HelpList {
                 }
                 got[i] += joined(w) ? Math.min(sum, 2 * best) : best;
                 if (Character.isDigit(w.charAt(0))) weight *= 0.3;
+                if (best > 0) some[i]++;
                 said[i] += joined(w) && 3 * covers < w.length() ? weight * 0.3 : weight;   // a small piece of a long word says little
                 most = Math.max(most, weight);
             }
@@ -382,9 +407,9 @@ public final class HelpList {
         for (int i = 0; i < n; i++) {
             if (got[i] == 0) continue;
             double part = said[i] / whole;
-            for (List<String> p : ix.keys.get(i).phrases) if (hit.get(i).containsAll(p)) { got[i] += 1.5; part = Math.max(part, 0.6); break; }
-            if (ix.keys.get(i).asked.contains(q)) got[i] += 2.5;   // typed just as it is listed
-            if (part < 0.45 || got[i] < 1) continue;
+            for (List<String> p : ix.keys.get(i).phrases) if (hit.get(i).containsAll(p)) { got[i] += 1.5; part = Math.max(part, 0.6); sure[i] = true; break; }
+            if (ix.keys.get(i).asked.contains(q)) { got[i] += 2.5; sure[i] = true; }   // typed just as it is listed
+            if (!near && (part < 0.45 || got[i] < 1 || !sure[i] && (some[i] < 2 || part < 0.6)) || near && part < 0.2) continue;
             score[i] = got[i] * (0.3 + 0.7 * part);
             top = Math.max(top, score[i]);
             order.add(i);

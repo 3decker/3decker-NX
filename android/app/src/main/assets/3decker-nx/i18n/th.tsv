@@ -8406,6 +8406,7 @@ Opens: {}, for {}	เปิด: {} สำหรับ {}
 This is set on a Switch 1 game's page, and there is no Switch 1 game on Home yet.	ตั้งค่านี้ในหน้าของเกม Switch 1 และยังไม่มีเกม Switch 1 ในหน้าหลัก
 This phone does not show that setting.	โทรศัพท์เครื่องนี้ไม่แสดงการตั้งค่านั้น
 Type or tap how to do something and get a short answer in the app's language, with a button that opens the setting. It works without internet, and what you type is not sent or kept. The help page on the web is there too.	พิมพ์หรือแตะวิธีทำสิ่งที่ต้องการ แล้วรับคำตอบสั้น ๆ ในภาษาของแอป พร้อมปุ่มที่เปิดการตั้งค่า ใช้ได้โดยไม่ต้องมีอินเทอร์เน็ต และสิ่งที่พิมพ์จะไม่ถูกส่งหรือเก็บไว้ หน้าช่วยเหลือบนเว็บก็อยู่ที่นั่นด้วย
+Closest topics	หัวข้อที่ใกล้เคียงที่สุด
 How do I start?	เริ่มต้นใช้งานอย่างไร
 Add the folder with your games. For Switch games, also add your keys and firmware. Then tap a game, prepare it once if it asks, and play.	เพิ่มโฟลเดอร์ที่มีเกมของคุณ สำหรับเกม Switch ให้เพิ่มคีย์และเฟิร์มแวร์ของคุณด้วย จากนั้นแตะเกม เตรียมหนึ่งครั้งถ้าแอปขอ แล้วเล่นได้เลย
 How do I add my keys?	เพิ่มคีย์อย่างไร
@@ -8546,3 +8547,5 @@ How do I talk to the developer?	ติดต่อผู้พัฒนาอย
 Write your question here, with no account. The answer shows in the app when you open it. Questions are public on GitHub, so leave out anything private.	เขียนคำถามที่นี่ได้โดยไม่ต้องมีบัญชี คำตอบจะแสดงในแอปเมื่อเปิดแอป คำถามเปิดเผยต่อสาธารณะบน GitHub จึงอย่าใส่ข้อมูลส่วนตัว
 How do I remove a game?	ลบเกมออกอย่างไร
 Open the game's Files page and tap Remove game, at the end. Tick the files you want to delete too; with nothing ticked, no file is deleted, and a game still in your folders can show again. Your saves stay.	เปิดหน้าไฟล์ของเกม แล้วแตะ ลบเกม ที่ท้ายหน้า เลือกไฟล์ที่ต้องการลบด้วย ถ้าไม่เลือกอะไร จะไม่มีไฟล์ใดถูกลบ และเกมที่ยังอยู่ในโฟลเดอร์อาจแสดงอีกครั้ง เซฟของคุณยังอยู่
+Can I save at any moment with save states?	เซฟเมื่อไรก็ได้ด้วยเซฟสเตตได้ไหม
+Yes, in most Switch 1 games. Turn on Save states on the game's Advanced page; it is experimental. The game menu then has Save states. Keep using the game's own save too.	ได้ในเกม Switch 1 ส่วนใหญ่ เปิด เซฟสเตต ในหน้าขั้นสูงของเกม ยังเป็นฟีเจอร์ทดลอง แล้วเมนูของเกมจะมี เซฟสเตต ควรใช้เซฟของตัวเกมด้วย

@@ -8311,6 +8311,7 @@ Opens: {}, for {}	Abre: {}, em {}
 This is set on a Switch 1 game's page, and there is no Switch 1 game on Home yet.	Isso se ajusta na página de um jogo de Switch 1, e ainda não há nenhum no Início.
 This phone does not show that setting.	Este celular não mostra essa opção.
 Type or tap how to do something and get a short answer in the app's language, with a button that opens the setting. It works without internet, and what you type is not sent or kept. The help page on the web is there too.	Escreva ou toque em como fazer algo e receba uma resposta curta no idioma do app, com um botão que abre o ajuste. Funciona sem internet, e o que você escreve não é enviado nem guardado. A página de ajuda na internet também está lá.
+Closest topics	Temas mais próximos
 How do I start?	Como eu começo?
 Add the folder with your games. For Switch games, also add your keys and firmware. Then tap a game, prepare it once if it asks, and play.	Adicione a pasta com seus jogos. Para jogos de Switch, adicione também suas chaves e o firmware. Depois toque em um jogo, prepare uma vez se ele pedir, e jogue.
 How do I add my keys?	Como adiciono minhas chaves?
@@ -8451,3 +8452,5 @@ How do I talk to the developer?	Como falo com o desenvolvedor?
 Write your question here, with no account. The answer shows in the app when you open it. Questions are public on GitHub, so leave out anything private.	Escreva aqui sua pergunta, sem conta. A resposta aparece no app quando você abre. As perguntas são públicas no GitHub, então não coloque nada privado.
 How do I remove a game?	Como removo um jogo?
 Open the game's Files page and tap Remove game, at the end. Tick the files you want to delete too; with nothing ticked, no file is deleted, and a game still in your folders can show again. Your saves stay.	Abra a página Arquivos do jogo e toque em Remover jogo, no final. Marque os arquivos que também quer apagar; sem nada marcado, nenhum arquivo é apagado, e um jogo que continue nas suas pastas pode aparecer de novo. Seus salvamentos ficam.
+Can I save at any moment with save states?	Posso salvar a qualquer momento, com estados salvos?
+Yes, in most Switch 1 games. Turn on Save states on the game's Advanced page; it is experimental. The game menu then has Save states. Keep using the game's own save too.	Sim, na maioria dos jogos de Switch 1. Ligue Estados salvos na página Avançado do jogo; é experimental. Assim o menu do jogo tem Estados salvos. Use também o salvamento do próprio jogo.

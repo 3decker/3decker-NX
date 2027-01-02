@@ -8403,6 +8403,7 @@ Opens: {}, for {}	يفتح: {}، في {}
 This is set on a Switch 1 game's page, and there is no Switch 1 game on Home yet.	يُضبط هذا في صفحة لعبة Switch 1، ولا توجد بعد لعبة Switch 1 في الرئيسية.
 This phone does not show that setting.	هذا الهاتف لا يعرض ذلك الإعداد.
 Type or tap how to do something and get a short answer in the app's language, with a button that opens the setting. It works without internet, and what you type is not sent or kept. The help page on the web is there too.	اكتب كيف تفعل شيئًا أو اضغط عليه لتحصل على جواب قصير بلغة التطبيق، مع زر يفتح الإعداد. يعمل دون إنترنت، وما تكتبه لا يُرسل ولا يُحفظ. وصفحة المساعدة على الإنترنت هناك أيضًا.
+Closest topics	أقرب المواضيع
 How do I start?	كيف أبدأ؟
 Add the folder with your games. For Switch games, also add your keys and firmware. Then tap a game, prepare it once if it asks, and play.	أضف المجلد الذي فيه ألعابك. لألعاب Switch أضف أيضًا مفاتيحك والبرنامج الثابت. ثم اضغط على لعبة، وجهّزها مرة واحدة إن طُلب ذلك، والعب.
 How do I add my keys?	كيف أضيف مفاتيحي؟
@@ -8543,3 +8544,5 @@ How do I talk to the developer?	كيف أتواصل مع المطور؟
 Write your question here, with no account. The answer shows in the app when you open it. Questions are public on GitHub, so leave out anything private.	اكتب سؤالك هنا دون حساب. يظهر الجواب في التطبيق عندما تفتحه. الأسئلة علنية على GitHub، فلا تكتب شيئًا خاصًا.
 How do I remove a game?	كيف أزيل لعبة؟
 Open the game's Files page and tap Remove game, at the end. Tick the files you want to delete too; with nothing ticked, no file is deleted, and a game still in your folders can show again. Your saves stay.	افتح صفحة الملفات للعبة واضغط إزالة اللعبة في آخرها. حدّد الملفات التي تريد حذفها أيضًا؛ إن لم تحدد شيئًا فلن يُحذف أي ملف، وقد تظهر مجددًا لعبة ما زالت في مجلداتك. يبقى حفظك.
+Can I save at any moment with save states?	هل يمكنني الحفظ في أي لحظة بالحالات المحفوظة؟
+Yes, in most Switch 1 games. Turn on Save states on the game's Advanced page; it is experimental. The game menu then has Save states. Keep using the game's own save too.	نعم، في معظم ألعاب Switch 1. شغّل «الحالات المحفوظة» في صفحة «متقدم» للعبة؛ وهي تجريبية. عندها تظهر «الحالات المحفوظة» في قائمة اللعبة. استخدم حفظ اللعبة نفسها أيضًا.

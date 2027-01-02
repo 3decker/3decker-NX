@@ -8402,6 +8402,7 @@ Opens: {}, for {}	Membuka: {}, untuk {}
 This is set on a Switch 1 game's page, and there is no Switch 1 game on Home yet.	Ini diatur di halaman game Switch 1, dan belum ada game Switch 1 di Beranda.
 This phone does not show that setting.	HP ini tidak menampilkan pengaturan itu.
 Type or tap how to do something and get a short answer in the app's language, with a button that opens the setting. It works without internet, and what you type is not sent or kept. The help page on the web is there too.	Ketik atau ketuk cara melakukan sesuatu dan dapatkan jawaban singkat dalam bahasa aplikasi, dengan tombol yang membuka pengaturannya. Berfungsi tanpa internet, dan yang Anda ketik tidak dikirim atau disimpan. Halaman bantuan di internet juga ada di sana.
+Closest topics	Topik terdekat
 How do I start?	Bagaimana cara memulai?
 Add the folder with your games. For Switch games, also add your keys and firmware. Then tap a game, prepare it once if it asks, and play.	Tambahkan folder berisi game Anda. Untuk game Switch, tambahkan juga key dan firmware Anda. Lalu ketuk sebuah game, siapkan sekali jika diminta, dan mainkan.
 How do I add my keys?	Bagaimana cara menambahkan key?
@@ -8542,3 +8543,5 @@ How do I talk to the developer?	Bagaimana menghubungi pengembang?
 Write your question here, with no account. The answer shows in the app when you open it. Questions are public on GitHub, so leave out anything private.	Tulis pertanyaan Anda di sini, tanpa akun. Jawabannya muncul di aplikasi saat dibuka. Pertanyaan bersifat publik di GitHub, jadi jangan menulis hal pribadi.
 How do I remove a game?	Bagaimana menghapus game?
 Open the game's Files page and tap Remove game, at the end. Tick the files you want to delete too; with nothing ticked, no file is deleted, and a game still in your folders can show again. Your saves stay.	Buka halaman File milik game dan ketuk Hapus game, di bagian akhir. Centang file yang juga ingin dihapus; jika tidak ada yang dicentang, tidak ada file yang dihapus, dan game yang masih ada di folder Anda bisa muncul lagi. Simpanan Anda tetap ada.
+Can I save at any moment with save states?	Bisakah menyimpan kapan saja dengan save state?
+Yes, in most Switch 1 games. Turn on Save states on the game's Advanced page; it is experimental. The game menu then has Save states. Keep using the game's own save too.	Ya, di sebagian besar game Switch 1. Nyalakan Save state di halaman Lanjutan milik game; ini masih eksperimental. Menu game lalu punya Save state. Tetap gunakan juga simpanan bawaan game.
