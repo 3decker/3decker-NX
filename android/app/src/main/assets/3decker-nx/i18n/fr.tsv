@@ -8375,3 +8375,6 @@ The game is prepared with this DLC now, and the new preparation takes it out.	Le
 A save that already used this DLC may need it, so keep a copy of that save first.	Une sauvegarde qui a déjà utilisé ce DLC peut en avoir besoin : gardez d'abord une copie de cette sauvegarde.
 With a good copy of the DLC, prepare the game again and it goes in.	Avec une bonne copie du DLC, préparez de nouveau le jeu et il sera ajouté.
 This DLC's ID is {}.	L'ID de ce DLC est {}.
+{} uses a kind of encryption this app does not read, so {} was not imported.	{} utilise un type de chiffrement que cette app ne lit pas, donc {} n'a pas été importé.
+This does not mean that the file is damaged, so copying it again does not help.	Cela ne veut pas dire que le fichier est endommagé, le copier à nouveau ne sert donc à rien.
+Please send a report, so we know about it.	Envoyez-nous un signalement pour que nous le sachions.

@@ -8375,3 +8375,6 @@ The game is prepared with this DLC now, and the new preparation takes it out.	�
 A save that already used this DLC may need it, so keep a copy of that save first.	เซฟที่เคยใช้ DLC นี้อาจต้องใช้มัน จึงควรเก็บสำเนาเซฟนั้นไว้ก่อน
 With a good copy of the DLC, prepare the game again and it goes in.	เมื่อมีสำเนา DLC ที่ดี ให้เตรียมเกมอีกครั้ง แล้ว DLC จะถูกรวมเข้าไป
 This DLC's ID is {}.	ID ของ DLC นี้คือ {}
+{} uses a kind of encryption this app does not read, so {} was not imported.	{} ใช้การเข้ารหัสชนิดที่แอปนี้อ่านไม่ได้ จึงไม่ได้นำเข้า {}
+This does not mean that the file is damaged, so copying it again does not help.	นี่ไม่ได้หมายความว่าไฟล์เสียหาย การคัดลอกอีกครั้งจึงไม่ช่วย
+Please send a report, so we know about it.	โปรดส่งรายงานเพื่อให้เรารู้

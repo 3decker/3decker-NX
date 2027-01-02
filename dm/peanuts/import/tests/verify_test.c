@@ -431,7 +431,8 @@ int main(void) {
       const char *e[] = { id, "hash level 1 of its RomFS does not match its checksum", NULL }; refused("  the title key of one of them is another", in, 3, TID, e);
       // an add-on whose hash levels are not encrypted (encryption type 5, firmware 14): not read here, and said as that, not as a hash that does not match
       small_addon(&k, p, 0x70, 2, 9000, FX_TIK_COMMON, 5, 0, 1, 0);
-      const char *e5[] = { "uses encryption type 5 (not supported)", NULL }; refused("an add-on whose hash levels are not encrypted", in, 3, TID, e5); }
+      const char *e5[] = { "uses encryption type 5 (not supported)", NULL }; refused("an add-on whose hash levels are not encrypted", in, 3, TID, e5);
+      CHECK(strstr(nximport_last_error(), "all.nsp: the DLC ") == nximport_last_error() && !strstr(nximport_last_error(), "damaged"), "  it names the DLC and does not call it damaged"); }
 
     if (getenv("VERIFY_TEST_KEEP")) printf("kept: %s\n", dir); else rm_tree(dir);
     printf("%s: %d checks, %d failed\n", fails ? "FAIL" : "PASS", checks, fails);

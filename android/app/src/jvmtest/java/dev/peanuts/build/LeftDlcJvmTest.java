@@ -33,6 +33,10 @@ public final class LeftDlcJvmTest {
         // which DLC stopped it: the importer's ID, in each of the card's three wordings, and never in the log's
         for (int whole = 0; whole < 3; whole++) check(A.equals(LeftDlc.which(DMG, card(stop, whole), Collections.emptyList(), others)), "the ID said, " + whole);
         check(!Compressed.failure(stop, "Kart", true).contains(A) && !Compressed.failure(stop, "Kart", true).contains("This DLC's ID"), "the log's words stay as they were");
+        // a DLC with a kind of encryption the app does not read: it can stay out too, and is not called damaged
+        String kind = "Pack A.nsp: the DLC 010078d000f8900a: its RomFS uses encryption type 5 (not supported)";
+        check(A.equals(LeftDlc.which(DMG, card(kind, 0), Collections.emptyList(), others)) && !card(kind, 0).contains("is damaged, so Kart"), card(kind, 0));
+        check(!Compressed.failure(kind, "Kart", true).contains(A), "nor its ID in the log");
         // the game or its update: none, whatever DLC there is
         for (String s : new String[] {"Kart.nsp: the base game is damaged: " + why, "Kart v2.nsp: the update v131072 is damaged: " + why})
             for (int whole = 0; whole < 3; whole++) check(LeftDlc.which(DMG, card(s, whole), found, others) == null, s);

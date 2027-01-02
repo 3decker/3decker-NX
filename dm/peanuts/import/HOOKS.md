@@ -85,8 +85,12 @@ sentence shape (`BuildListener.FILE_DAMAGED`: the game's sheet, no Retry).
 When the first hash layer does not match, altered bytes and a wrong title key look the same. `nximport_check_whole` (issue #157), called after the failed import, reads that
 NCA whole and compares it with the SHA-256 its CNMT records: as it was made (the key or this reader is wrong), altered, or nothing to compare. A good import never runs it.
 The app says it on the card only; the build log, which reports carry, stays as it was (`peanuts/tests/test_whole_part.py`).
-The first hash level is the first thing read with a section's key, so a wrong title key in the file's ticket always stops there. "It works in another emulator" does not show that the file is
-good: Eden's `IntegrityVerificationStorage::Read` returns the bytes without comparing any hash (its source, read 2027-01-01). A console compares them, as Atmosphère's does.
+In an add-on or a base game the first hash level is the first thing read with a section's key, so a wrong title key stops there; an update's patch section stops earlier, at its relocation
+tables. "It works in another emulator" does not show that the file is good: Eden's `IntegrityVerificationStorage::Read` returns the bytes without comparing any hash (its source, read
+2027-01-01), while a console compares them, as Atmosphère's does. A wrong key gives unreadable data in Eden too, so "works in Eden" points to altered hash data, or to Eden having the right
+key from elsewhere (a `title.keys` entry goes before the ticket there).
+A section with a kind of encryption the importer has no reader for (type 5 or 6: its hash levels are not encrypted) is `<file>: the DLC <id>: its RomFS uses encryption type 5 (not supported)`:
+not a damaged file, and the card says so (`Compressed.failure`).
 
 `NX_DEBUG=1` prints each check as it is set up and, after a `.nup` is written, how many blocks of each checked section were read.
 
