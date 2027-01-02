@@ -4357,7 +4357,7 @@ While you play, the game is on the TV and its companion on {}.	ขณะเล�
 While you play, the game is on the TV and its companion on the {} screen. The {} screen is off.	ขณะเล่น เกมอยู่บนทีวีและจอคู่หูอยู่บนจอ {} จอ {} ปิดอยู่
 Bilinear (fastest, softest)	Bilinear (เร็วสุด นุ่มสุด)
 {}, in use	{}, ใช้อยู่
-Deleted: the app's copy of this driver.\n\nKept: the zip you installed it from, your games, packs and saves. This removes the driver for every game in the app. Games that picked it will use System.	ลบแล้ว: สำเนาไดรเวอร์นี้ของแอป\n\nเก็บไว้: zip ที่คุณติดตั้งจาก เกม แพ็ก และเซฟของคุณ การลบนี้เอาไดรเวอร์ออกจากทุกเกมในแอป เกมที่เลือกไว้จะใช้ ระบบ
+Deleted: the app's copy of this driver.\n\nKept: the zip you installed it from, your games, packs and saves. This removes the driver for every game in the app. Games that picked it will use System.	จะถูกลบ: สำเนาไดรเวอร์นี้ของแอป\n\nเก็บไว้: zip ที่คุณติดตั้งจาก เกม แพ็ก และเซฟของคุณ การลบนี้เอาไดรเวอร์ออกจากทุกเกมในแอป เกมที่เลือกไว้จะใช้ ระบบ
 Install {}?	ติดตั้ง {} ไหม
 It is made for {}. This phone's GPU is {}, so games may not start with it. You can pick System again at any time.	ทำมาสำหรับ {} GPU ของโทรศัพท์นี้คือ {} เกมจึงอาจเริ่มกับมันไม่ได้ เลือก ระบบ อีกครั้งได้ทุกเมื่อ
 Not made for this phone's {}	ไม่ได้ทำมาสำหรับ {} ของโทรศัพท์นี้
@@ -4506,7 +4506,7 @@ What the build needs: the .nup it imports and the pack it makes, a rough estimat
 Where the build goes: its .nup and its pack. The default is Settings › Library's first build folder; Add folder there adds another.	ที่ที่บิลด์จะไป: .nup และแพ็ก ค่าเริ่มต้นคือโฟลเดอร์บิลด์แรกใน การตั้งค่า › คลังเกม เพิ่มโฟลเดอร์ ที่นั่นเพิ่มอีกได้
 Could not add the shortcut: {}	เพิ่มทางลัดไม่ได้: {}
 Native (sharpest, slowest)	Native (คมสุด ช้าสุด)
-Deleted: this driver's copy inside the app ({}).\n\nKept: the zip you installed it from, your games, packs and saves. The game uses the phone's own driver until you pick another.	ลบแล้ว: สำเนาไดรเวอร์นี้ในแอป ({})\n\nเก็บไว้: zip ที่คุณติดตั้งจาก เกม แพ็ก และเซฟ เกมใช้ไดรเวอร์ของโทรศัพท์จนกว่าคุณเลือกอันอื่น
+Deleted: this driver's copy inside the app ({}).\n\nKept: the zip you installed it from, your games, packs and saves. The game uses the phone's own driver until you pick another.	จะถูกลบ: สำเนาไดรเวอร์นี้ในแอป ({})\n\nเก็บไว้: zip ที่คุณติดตั้งจาก เกม แพ็ก และเซฟ เกมใช้ไดรเวอร์ของโทรศัพท์จนกว่าคุณเลือกอันอื่น
 GPU driver installed and picked: {}	ติดตั้งและเลือกไดรเวอร์ GPU: {}
 GPU driver not installed: {}	ไม่ได้ติดตั้งไดรเวอร์ GPU: {}
 Installing {}…	กำลังติดตั้ง {}…
@@ -5827,7 +5827,7 @@ Use an existing pack…	ใช้แพ็กที่มีอยู่…
 {}\n\nDump: {}\nWorking files: {}\nPack: {}\nLogs: {}	{}\n\nดัมพ์: {}\nไฟล์ทำงาน: {}\nแพ็ก: {}\nlog: {}
 {} is ready to play. {}	{} พร้อมเล่น {}
 built with Try anyway	เตรียมด้วย ลองดูเลย
-Deleted:	ลบแล้ว:
+Deleted:	จะถูกลบ:
 · the working files in {} (rewritten code, split and translated shaders, the job's progress)	· ไฟล์ทำงานใน {} (โค้ดที่เขียนใหม่ เชเดอร์ที่แบ่งและแปลง ความคืบหน้าของงาน)
 · the split's kept progress and the translated shaders kept in the app's own storage	· ความคืบหน้าการแบ่งที่เก็บไว้และเชเดอร์ที่แปลงแล้วที่เก็บในพื้นที่ของแอปเอง
 · the prepared pack and its shader library in {}	· แพ็กที่เตรียมไว้และไลบรารีเชเดอร์ใน {}

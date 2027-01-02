@@ -5942,7 +5942,7 @@ Use an existing pack…	Usar um pacote existente…
 {}\n\nDump: {}\nWorking files: {}\nPack: {}\nLogs: {}	{}\n\nDump: {}\nArquivos de trabalho: {}\nPacote: {}\nRegistros: {}
 {} is ready to play. {}	{} está pronto para jogar. {}
 built with Try anyway	preparado com Tentar mesmo assim
-Deleted:	Apagado:
+Deleted:	Será apagado:
 · the working files in {} (rewritten code, split and translated shaders, the job's progress)	· os arquivos de trabalho em {} (código reescrito, shaders separados e traduzidos, o progresso do trabalho)
 · the split's kept progress and the translated shaders kept in the app's own storage	· o progresso guardado da busca de shaders e os shaders traduzidos guardados no armazenamento do app
 · the prepared pack and its shader library in {}	· o pacote preparado e a sua biblioteca de shaders em {}
@@ -8177,7 +8177,7 @@ Kept: your dump ({}) and your saves ({}). Saves are never deleted here.	Mantidos
 Kept: your dump ({}) and your saves, and the pack ({}). Saves are never deleted here.	Mantidos: sua cópia do jogo ({}), seus salvamentos e o pacote ({}). Os salvamentos nunca são apagados aqui.
 Kept: your dump ({}) and your saves ({}), and the pack ({}). Saves are never deleted here.	Mantidos: sua cópia do jogo ({}), seus salvamentos ({}) e o pacote ({}). Os salvamentos nunca são apagados aqui.
 This makes the .nup of {} again from your game files, with the DLC found now, then builds the game again. It takes about 25 minutes, in the background.	Isto refaz o .nup de {} com seus arquivos do jogo e os DLC encontrados agora, e depois prepara o jogo de novo. Leva cerca de 25 minutos, em segundo plano.
-Deleted: the .nup that is there now ({}). It is replaced only when the new one is complete: if the import fails or is stopped, the game stays as it is.	Apagado: o .nup que está lá agora ({}). Ele só é trocado quando o novo está completo: se a importação falhar ou for interrompida, o jogo fica como está.
+Deleted: the .nup that is there now ({}). It is replaced only when the new one is complete: if the import fails or is stopped, the game stays as it is.	Será apagado: o .nup que está lá agora ({}). Ele só é trocado quando o novo está completo: se a importação falhar ou for interrompida, o jogo fica como está.
 Kept: your saves, mods and settings, and the built game until the new build replaces it.	Mantidos: seus salvamentos, mods e configurações, e o jogo preparado até a nova preparação substituí-lo.
 The layout for all games, the colors and the settings become the file's, and so do {} games' own layouts and settings.	O layout de todos os jogos, as cores e as configurações passam a ser os do arquivo, e também os layouts e configurações próprios de {} jogos.
 The layout for all games, the colors and the settings become the file's, and so do one game's own layout and settings.	O layout de todos os jogos, as cores e as configurações passam a ser os do arquivo, e também o layout e as configurações próprios de um jogo.

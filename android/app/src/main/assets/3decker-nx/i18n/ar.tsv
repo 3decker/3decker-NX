@@ -5825,7 +5825,7 @@ Use an existing pack…	استخدام حزمة موجودة…
 {}\n\nDump: {}\nWorking files: {}\nPack: {}\nLogs: {}	{}\n\nالنسخة المستخرجة: {}\nملفات العمل: {}\nالحزمة: {}\nالسجلات: {}
 {} is ready to play. {}	{} جاهزة للعب. {}
 built with Try anyway	جُهزت بـ «جرب على أي حال»
-Deleted:	تم الحذف:
+Deleted:	سيُحذف:
 · the working files in {} (rewritten code, split and translated shaders, the job's progress)	· ملفات العمل في {} (البرمجة المعاد كتابتها، والمظللات المقسمة والمترجمة، وتقدم المهمة)
 · the split's kept progress and the translated shaders kept in the app's own storage	· التقدم المحفوظ للتقسيم والمظللات المترجمة المحفوظة في تخزين التطبيق
 · the prepared pack and its shader library in {}	· الحزمة المجهزة ومكتبة مظللاتها في {}

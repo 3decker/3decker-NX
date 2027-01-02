@@ -5820,7 +5820,7 @@ Use an existing pack…	Usar un paquete que ya tienes…
 {}\n\nDump: {}\nWorking files: {}\nPack: {}\nLogs: {}	{}\n\nVolcado: {}\nArchivos de trabajo: {}\nPaquete: {}\nRegistros: {}
 {} is ready to play. {}	{} está listo para jugar. {}
 built with Try anyway	preparado con Probar de todos modos
-Deleted:	Borrado:
+Deleted:	Se borrará:
 · the working files in {} (rewritten code, split and translated shaders, the job's progress)	· los archivos de trabajo en {} (código reescrito, shaders separados y traducidos, el avance del trabajo)
 · the split's kept progress and the translated shaders kept in the app's own storage	· el avance guardado de la búsqueda de shaders y los shaders traducidos guardados en el almacenamiento de la app
 · the prepared pack and its shader library in {}	· el paquete preparado y su biblioteca de shaders en {}

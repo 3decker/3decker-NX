@@ -4357,7 +4357,7 @@ While you play, the game is on the TV and its companion on {}.	플레이하는 �
 While you play, the game is on the TV and its companion on the {} screen. The {} screen is off.	플레이하는 동안 게임은 TV에, 컴패니언은 {} 화면에 있어요. {} 화면은 꺼져요.
 Bilinear (fastest, softest)	쌍선형(가장 빠름, 가장 부드러움)
 {}, in use	{}, 사용 중
-Deleted: the app's copy of this driver.\n\nKept: the zip you installed it from, your games, packs and saves. This removes the driver for every game in the app. Games that picked it will use System.	삭제됨: 앱의 이 드라이버 사본.\n\n유지됨: 설치에 쓴 zip, 게임, 팩, 세이브. 앱의 모든 게임에서 이 드라이버가 제거돼요. 이 드라이버를 선택한 게임은 시스템 드라이버를 써요.
+Deleted: the app's copy of this driver.\n\nKept: the zip you installed it from, your games, packs and saves. This removes the driver for every game in the app. Games that picked it will use System.	삭제 예정: 앱의 이 드라이버 사본.\n\n유지: 설치에 쓴 zip, 게임, 팩, 세이브. 앱의 모든 게임에서 이 드라이버가 제거돼요. 이 드라이버를 선택한 게임은 시스템 드라이버를 써요.
 Install {}?	{}을(를) 설치할까요?
 It is made for {}. This phone's GPU is {}, so games may not start with it. You can pick System again at any time.	{}용으로 만든 드라이버예요. 이 휴대폰의 GPU는 {}이라 게임이 시작되지 않을 수 있어요. 언제든 시스템을 다시 선택할 수 있어요.
 Not made for this phone's {}	이 휴대폰의 {}용이 아님
@@ -4506,7 +4506,7 @@ What the build needs: the .nup it imports and the pack it makes, a rough estimat
 Where the build goes: its .nup and its pack. The default is Settings › Library's first build folder; Add folder there adds another.	빌드가 저장되는 곳: .nup과 팩. 기본은 설정 › 라이브러리의 첫 빌드 폴더이며, 거기의 '폴더 추가'로 더할 수 있어요.
 Could not add the shortcut: {}	바로가기를 추가할 수 없었어요: {}
 Native (sharpest, slowest)	네이티브(가장 선명, 가장 느림)
-Deleted: this driver's copy inside the app ({}).\n\nKept: the zip you installed it from, your games, packs and saves. The game uses the phone's own driver until you pick another.	삭제됨: 앱 안의 이 드라이버 사본({}).\n\n유지됨: 설치에 쓴 zip, 게임, 팩, 세이브. 다른 것을 선택할 때까지 게임은 휴대폰 자체 드라이버를 써요.
+Deleted: this driver's copy inside the app ({}).\n\nKept: the zip you installed it from, your games, packs and saves. The game uses the phone's own driver until you pick another.	삭제 예정: 앱 안의 이 드라이버 사본({}).\n\n유지: 설치에 쓴 zip, 게임, 팩, 세이브. 다른 것을 선택할 때까지 게임은 휴대폰 자체 드라이버를 써요.
 GPU driver installed and picked: {}	GPU 드라이버를 설치하고 선택했어요: {}
 GPU driver not installed: {}	GPU 드라이버를 설치하지 않았어요: {}
 Installing {}…	{} 설치 중…
@@ -5827,7 +5827,7 @@ Use an existing pack…	기존 팩 사용…
 {}\n\nDump: {}\nWorking files: {}\nPack: {}\nLogs: {}	{}\n\n덤프: {}\n작업 파일: {}\n팩: {}\n로그: {}
 {} is ready to play. {}	{} 플레이 준비 완료. {}
 built with Try anyway	'그래도 시도'로 준비됨
-Deleted:	삭제:
+Deleted:	삭제 예정:
 · the working files in {} (rewritten code, split and translated shaders, the job's progress)	· {}의 작업 파일(다시 쓴 코드, 분할·변환한 셰이더, 작업 진행 상황)
 · the split's kept progress and the translated shaders kept in the app's own storage	· 앱 자체 저장 공간에 보관한 분할 진행 상황과 변환한 셰이더
 · the prepared pack and its shader library in {}	· {}의 준비한 팩과 셰이더 라이브러리

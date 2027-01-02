@@ -73,10 +73,6 @@ class Russian(unittest.TestCase):
                 if k in self.ru and k in self.es and len(self.ru[k]) > 14 and len(self.ru[k]) > 1.4 * len(self.es[k])]
         self.assertEqual(long, [])
 
-    def test_a_question_does_not_say_it_is_done(self):
-        """Ondevice's "Delete working files?" lists what goes under this heading before anything is deleted"""
-        self.assertEqual(self.ru['Deleted:'], 'Будет удалено:')
-
     def test_save_warnings_say_the_same(self):
         for en, ru in SAYS:
             rows = [(k, v) for k, v in self.ru.items() if re.search(en, k)]

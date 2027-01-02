@@ -5827,7 +5827,7 @@ Use an existing pack…	Dùng gói có sẵn…
 {}\n\nDump: {}\nWorking files: {}\nPack: {}\nLogs: {}	{}\n\nDump: {}\nTệp làm việc: {}\nGói: {}\nLog: {}
 {} is ready to play. {}	{} đã sẵn sàng để chơi. {}
 built with Try anyway	đã chuẩn bị bằng Vẫn thử
-Deleted:	Bị xóa:
+Deleted:	Sẽ bị xóa:
 · the working files in {} (rewritten code, split and translated shaders, the job's progress)	· các tệp làm việc ở {} (mã đã viết lại, shader đã tách và dịch, tiến độ của công việc)
 · the split's kept progress and the translated shaders kept in the app's own storage	· tiến độ tách đã giữ và các shader đã dịch giữ trong bộ nhớ riêng của app
 · the prepared pack and its shader library in {}	· gói đã chuẩn bị và thư viện shader của nó ở {}
