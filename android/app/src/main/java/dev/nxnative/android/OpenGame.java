@@ -22,7 +22,7 @@ import java.util.Set;
 public final class OpenGame {
     private OpenGame() {}
 
-    private static final String TAG = "nxnative";
+    private static final String TAG = dev.peanuts.LogTags.APP;
 
     /** The console whose game is open (ShortcutKeys' name; the Game Boy's for every console on its screen), null when none is */
     public static String console(Context c) {
