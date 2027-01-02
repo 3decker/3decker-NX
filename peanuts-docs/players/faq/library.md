@@ -350,6 +350,11 @@ NSP/XCI**.
   out, the build imports a `.nup` instead.
 - Turning the setting off changes only new builds.
 - **Free up space** never offers a file that such a game reads.
+- An import checks the game's data while it copies it. A direct build does not, so the **Base** card says **Data not checked**. Tap
+  **Check data** there to compare the whole game with the checksums inside its files. It only reads, it can take several minutes, and
+  you can stop it.
+- If an import stopped because a file does not match its checksums and you then play that same file directly, the card says so in red.
+  You can still play, but the game may stop or look wrong where it reads that data.
 
 ### Why is a `.nup` smaller since 0.1.7?
 

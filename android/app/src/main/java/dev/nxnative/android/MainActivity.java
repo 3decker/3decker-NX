@@ -274,6 +274,7 @@ public final class MainActivity extends Activity {
             if (v != null) v.requestFocus();
         });
         dev.peanuts.ctl.Ctl.screen();   // PEANUTS: the control interface's status file names the page that shows
+        dev.peanuts.ui.DirectCheckUi.page(this, settingsGame == null ? null : settingsGame.titleId);   // 3DECKER-NX: Check data ends with its game's page
     }
 
     /**
@@ -831,6 +832,7 @@ public final class MainActivity extends Activity {
     /** 3DECKER-NX: Home's library lets go of this activity (dev.peanuts.ui.Library.current held it, and with it every view, after Back left the app) */
     @Override protected void onDestroy() {
         dev.peanuts.ui.Library.destroyed(this);
+        dev.peanuts.ui.DirectCheckUi.gone(this, isChangingConfigurations());   // 3DECKER-NX: a check of a direct game's data has no Stop without its page
         super.onDestroy();
     }
 

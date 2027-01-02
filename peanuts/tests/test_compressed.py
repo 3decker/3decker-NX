@@ -132,13 +132,18 @@ class Logic(unittest.TestCase):
             'Game [DLC].xci: abc.nca lies outside its file (1576726 + 128254464 > 100663296 bytes): the file is cut off': 'Game [DLC].xci' + cut,
             'abc.nca: lies outside its file (1 + 2 > 2): a cut-off dump?': 'A game file' + cut,   # the message before the file's name was in it
         })
-        bad = (' is damaged, so Kart was not imported. Nothing was changed. Its contents do not match the checksums inside it, so it changed when it was copied or'
-               ' downloaded. Copy the file again, or dump it again from your console, then build the game again.')
+        again = ' Copy the file again, or dump it again from your console, then build the game again.'
+        bad = (' is damaged, so Kart was not imported. Nothing was changed. Its contents do not match the checksums inside it, so it changed when it was copied or downloaded.'
+               + again)   # the build log's words since 2.1.4: reports carry this line, and a newer text in it would keep it out of them (report_lines.py)
+        # the screen's: what stops again at the same point after another copy was not the copy's fault
+        seen = (' is damaged, so Kart was not imported. Nothing was changed. Its contents do not match the checksums inside it. It may have changed when it was copied or'
+               ' downloaded, or it may already have been like that. Copy the file again, then build the game again. If it stops again at the same point, the file itself is the'
+               ' problem: dump it again from your console.')
         leave = " Or leave only this DLC out: on the game's page, under Game files, tap Choose beside DLC. The game and its other DLC do not need it."
         # the screen adds that one DLC can stay out (issue #157); the log, which reports carry, does not
         dlc = 'X2 [DLC].nsp: the DLC 010078d000f8900a is damaged: hash level 1 of its RomFS does not match its checksum'
-        self.assertEqual(self.java('screen', dlc, 'Kart', 1), 'X2 [DLC].nsp' + bad + leave)
-        self.assertEqual(self.java('screen', dlc.replace('the DLC 010078d000f8900a', 'the base game'), 'Kart', 1), 'X2 [DLC].nsp' + bad)
+        self.assertEqual(self.java('screen', dlc, 'Kart', 1), 'X2 [DLC].nsp' + seen + leave)
+        self.assertEqual(self.java('screen', dlc.replace('the DLC 010078d000f8900a', 'the base game'), 'Kart', 1), 'X2 [DLC].nsp' + seen)
         cases.update({   # an uncompressed file whose bytes do not match its own hash layers (nx_verify.c, nximport.c; issue #561): the cut-off file's sentence shape
             'Z-A Update [0100F43008C44800][v393216].nsp: the update v393216 is damaged: the bytes at 0x11b5a0000 of its RomFS do not match their checksum':
                 'Z-A Update [0100F43008C44800][v393216].nsp' + bad,
@@ -182,11 +187,13 @@ class Logic(unittest.TestCase):
 
     def test_meta_not_nca_in_a_players_words(self):   # a meta NCA that does not read as an NCA (nx_nca.c meta_not_nca; issues #1697, #1745, #1750)
         damaged = ('EoW [01008CF01BAAC000][v0].nsp is damaged, so Kart was not imported. Nothing was changed. One part of it does not read as game data, while its'
-                   ' other parts read with your keys, so your keys are fine. It likely changed when it was copied or downloaded. Copy the file again, or dump it again'
-                   ' from your console, then build the game again.')
+                   ' other parts read with your keys, so your keys are fine.')
         msg = ('EoW [01008CF01BAAC000][v0].nsp: 2f0192658a2c19c89163099bffa425de.cnmt.nca does not read as an NCA, while the file\'s other NCAs read with the same'
                ' keys: the file is damaged')
-        self.assertEqual(self.java('fail', msg, 'Kart', 1), damaged)
+        self.assertEqual(self.java('fail', msg, 'Kart', 1), damaged + ' It likely changed when it was copied or downloaded. Copy the file again, or dump it again from your'
+                         ' console, then build the game again.')   # the log's, as reports have always carried it
+        self.assertEqual(self.java('screen', msg, 'Kart', 1), damaged + ' It may have changed when it was copied or downloaded, or it may already have been like that. Copy the'
+                         ' file again, then build the game again. If it stops again at the same point, the file itself is the problem: dump it again from your console.')
         self.assertEqual(self.java('keys', msg, 'Kart', 1), 'null', 'the keys are fine')
         msg = 'Game.xci: abc.cnmt.nca does not read as an NCA: its header is not encrypted, as a tool that decrypts NCAs leaves it'
         self.assertEqual(self.java('fail', msg, 'Kart', 0), 'Game.xci was changed by a tool after it was dumped, so Kart was not imported. Its parts are stored'

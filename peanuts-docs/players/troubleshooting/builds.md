@@ -111,8 +111,8 @@ The import checks every part of the game against the sizes and checksums the gam
 | The message says | What to do |
 |---|---|
 | "… is cut off, so … was not imported. … The file is shorter than its own contents say, so it was not copied or downloaded completely." | Copy the file again from where you keep your dumps, then build again. |
-| "… is damaged, so … was not imported. … Its contents do not match the checksums inside it, so it changed when it was copied or downloaded." | Copy the file again, or dump it again from your console, then build again. |
-| "… is damaged, so … was not imported. … One part of it does not read as game data, while its other parts read with your keys, so your keys are fine." | The same: copy or dump the file again. |
+| "… is damaged, so … was not imported. … Its contents do not match the checksums inside it. It may have changed when it was copied or downloaded, or it may already have been like that." | Copy the file again, then build again. If it stops again at the same point, the file itself is the problem and another copy of it does not help: dump it again from your console. |
+| "… is damaged, so … was not imported. … One part of it does not read as game data, while its other parts read with your keys, so your keys are fine." | The same: copy the file again, and dump it again if that does not help. |
 | "… is not a game dump the app can read, so … was not imported." | The file is another kind of file with a game's name, or a download that has not finished. Copy it from your own dump again. |
 | "… was changed by a tool after it was dumped, so … was not imported." | Its parts are stored decrypted. Dump the game again from your console. |
 | "… is damaged or incomplete, so … was not imported. … Copy or compress the file again, or build from the uncompressed file." | A compressed `.nsz` or `.xcz` file. Copy or compress it again, or use the uncompressed file. |

@@ -119,6 +119,12 @@ NXIMPORT_API const NxRomfsEnt *nximport_romfs_entries(const NxRomfs *r);
 NXIMPORT_API const char *nximport_romfs_names(const NxRomfs *r, uint64_t *pool_size);
 NXIMPORT_API int64_t nximport_romfs_find(const NxRomfs *r, const char *rel_path);
 NXIMPORT_API int64_t nximport_romfs_read(const NxRomfs *r, uint64_t idx, uint64_t off, void *buf, size_t len);
+// 3DECKER-NX: that RomFS whole against the hash layers its NCA carries, the check an import makes as it copies (nx_sec_verify). nximport_extract_exefs and the
+// reads above never make it, so a direct game's altered file gives no word. Reads only. 0 every block matches; 1 it does not (nximport_last_error names the
+// file and the place); 2 it has no hash layers this reader knows; 3 stopped; -1 it could not be read (keys, storage). progress: step "check", its bytes.
+// Stop is its own (nximport_romfs_check_stop, any thread), so it never ends an import that runs beside it, nor an import's Stop this; a caller clears it first.
+NXIMPORT_API int nximport_romfs_check(const char *spec, void (*progress)(void *user, const char *step, long long done, long long total), void *user);
+NXIMPORT_API void nximport_romfs_check_stop(int on);
 NXIMPORT_API int64_t nximport_romfs_read_file(const char *spec, const char *rel_path, void *buf, size_t max_len);
 
 NXIMPORT_API const char *nximport_last_error(void);

@@ -7513,6 +7513,9 @@ It does not begin as an NSP, XCI or NCA file does: it may be another kind of fil
 It is not the file its own list describes.	Ce n'est pas le fichier que décrit sa propre liste.
 It likely changed when it was copied or downloaded.	Il a sans doute changé pendant la copie ou le téléchargement.
 Its contents do not match the checksums inside it, so it changed when it was copied or downloaded.	Son contenu ne correspond pas à ses sommes de contrôle, il a donc changé pendant la copie ou le téléchargement.
+Its contents do not match the checksums inside it.	Son contenu ne correspond pas à ses sommes de contrôle.
+It may have changed when it was copied or downloaded, or it may already have been like that.	Il a peut-être changé pendant la copie ou le téléchargement, ou il était peut-être déjà ainsi.
+If it stops again at the same point, the file itself is the problem: dump it again from your console.	S'il s'arrête encore au même endroit, le problème vient du fichier lui-même : refaites le dump depuis votre console.
 Its parts are stored decrypted, and the app reads game files only as the console dumps them.	Ses parties sont stockées déchiffrées, et l'app ne lit les fichiers que tels que la console les extrait.
 None of its parts read with your keys.	Aucune de ses parties ne se lit avec vos clés.
 One part of it does not read as game data, while its other parts read with your keys, so your keys are fine.	Une partie ne se lit pas comme des données de jeu, mais les autres se lisent avec vos clés : vos clés sont donc bonnes.
@@ -8487,3 +8490,23 @@ Its profile there is for version {}.	Son profil là-bas est fait pour la version
 Adding it there uses this same file and deletes nothing.	L'ajouter là-bas utilise ce même fichier et ne supprime rien.
 Your save stays here. To take it there, use Back up saves here and then Import save there.	Votre sauvegarde reste ici. Pour l'emporter, utilisez ici « Sauvegarder les parties », puis là-bas « Importer une sauvegarde ».
 The file is a copy inside the app: do not delete the game here, or it will stop working there too.	Le fichier est une copie dans l'app : ne supprimez pas le jeu ici, sinon il ne marchera plus là-bas non plus.
+Check	Vérifier
+Check data	Vérifier les données
+Data checked	Données vérifiées
+Data not checked	Données non vérifiées
+Its data does not match its checksums	Ses données ne correspondent pas à ses sommes de contrôle
+Data that cannot be checked	Données impossibles à vérifier
+The app is reading game files now. Check this game when it has finished.	L'app lit des fichiers de jeu en ce moment. Vérifiez ce jeu quand elle aura fini.
+The app plays these files without checking their data first. This check reads the whole game once ({}) and compares it with the checksums inside it.	L'app joue avec ces fichiers sans vérifier d'abord leurs données. Cette vérification lit le jeu entier une fois ({}) et le compare aux sommes de contrôle qu'il contient.
+It can take several minutes. It changes nothing, and you can stop it.	Cela peut prendre plusieurs minutes. Rien n'est modifié, et vous pouvez l'arrêter.
+The data of {} matches the checksums inside its files.	Les données de {} correspondent aux sommes de contrôle de ses fichiers.
+Part of this game has no checksums the app knows, so it could not be checked. The rest matches.	Une partie de ce jeu n'a pas de sommes de contrôle connues de l'app, elle n'a donc pas pu être vérifiée. Le reste correspond.
+{} does not match the checksums inside it.	{} ne correspond pas à ses sommes de contrôle.
+Copy the file again, then check it again.	Copiez à nouveau le fichier, puis revérifiez-le.
+If it still does not match, the file itself is the problem: dump it again from your console.	Si cela ne correspond toujours pas, le problème vient du fichier lui-même : refaites le dump depuis votre console.
+The app could not read all of the game's data, so it does not know whether it is whole.	L'app n'a pas pu lire toutes les données du jeu, elle ne sait donc pas si elles sont complètes.
+Check that the files are where they were, and your keys in Settings › Console.	Vérifiez que les fichiers sont toujours à leur place, et vos clés dans Paramètres › Console.
+Direct NSP/XCI: the game reads your original NSP/XCI files, with no .nup copy. Keep them where they are. An import checks the game's data as it copies it; this way does not, and Check data does it when you want.	NSP/XCI direct : le jeu lit vos fichiers NSP/XCI d'origine, sans copie .nup. Gardez-les où ils sont. Un import vérifie les données du jeu en les copiant ; ici non, et Vérifier les données le fait quand vous voulez.
+A check found data in these files that does not match its checksums.	Une vérification a trouvé dans ces fichiers des données qui ne correspondent pas à leurs sommes de contrôle.
+You can still play, but the game may stop or look wrong where it reads that data.	Vous pouvez quand même jouer, mais le jeu peut s'arrêter ou mal s'afficher quand il lit ces données.
+Your copy of the game is most likely damaged.	Votre copie du jeu est très probablement endommagée.

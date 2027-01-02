@@ -20,10 +20,12 @@ DLC = 'X2 [DLC].nsp: the DLC 010078d000f8900a is damaged: hash level 1 of its Ro
 BASE = 'Kart.xci: the base game is damaged: the hash table of its ExeFS does not match its checksum'
 
 EXCERPT = 'package dev.nxnative.android; public final class Excerpt { public static String of(java.io.File f) { return Feedback.logExcerpt(f); } }'
+PREFS = 'package dev.peanuts; public final class PeanutsPrefs { public static String kept; public static void importFailed(Object c, java.io.File f, String m) { kept = f + m; } }'
 RUN = r'''package dev.peanuts.build;
 import java.io.*; import java.util.*;
 class Prepare { static final String RETRY_SHARE = "Tap Retry."; }
 class BuildWatch { static boolean full(String s) { return false; } }
+class DirectCheck { static File altered(String why, List<File> in) { return in.get(0); } static String mark(File f) { return " kept"; } }   // its own: test_direct_check.py
 class SystemClock { static long elapsedRealtime() { return 0; } }
 class Importer {
     interface Progress { void on(String step, long done, long total); }
@@ -38,7 +40,7 @@ public final class WholePart {
     void log(String s) { log.add(s); }
     void show(String step, int percent, String detail) { shown.add(detail); }
     String leftOutHere() { return " (left out)"; }
-    final String filesUnread = "";
+    final String filesUnread = ""; final List<File> inputs = Arrays.asList(new File("Kart.xci"));
 @CUT@
     void failed() throws IOException {
         int rc = -1; boolean deleted = false, again = false; String kept = ""; long importStart = System.currentTimeMillis(); long[] last = {0}; Iw iw = new Iw();
@@ -49,7 +51,7 @@ public final class WholePart {
         for (String k : a[2].split(",")) {
             WholePart w = new WholePart();
             Importer.whole = Integer.parseInt(k); Importer.asked = 0;
-            BuildListener.Failure f = null;
+            BuildListener.Failure f = null; dev.peanuts.PeanutsPrefs.kept = "";
             try { w.failed(); } catch (BuildListener.Failure e) { f = e; }
             w.logEnd(false, f.code, f.getMessage());
             File out = new File(a[0], "010078D000F88000.log");
@@ -57,6 +59,7 @@ public final class WholePart {
             System.out.println("== " + k + " " + Importer.asked);
             System.out.println("SCREEN " + f.screen);
             System.out.println("SHOWN " + w.shown);
+            System.out.println("KEPT " + dev.peanuts.PeanutsPrefs.kept);
             System.out.println("REPORT " + dev.nxnative.android.Excerpt.of(out).replace("\n", "|"));
         }
         WholePart w = new WholePart(); w.cancelled = true; Importer.asked = 0;
@@ -81,10 +84,10 @@ class WholePart(unittest.TestCase):
         cut = method(src, '    private void logEnd(') + next(l for l in src.splitlines(keepends=True) if l.startswith('    private String forLog(')) + method(src, '    private BuildListener.Failure importFailure(')
         at = src.index('                String why = Importer.lastError();\n                log("import: the importer returned')
         block = src[at:src.index(';\n', src.index('throw importFailure(', at)) + 2]
-        for n, t in (('WholePart.java', RUN.replace('@CUT@', cut).replace('@BLOCK@', block)), ('Excerpt.java', EXCERPT)): (d / n).write_text(t, encoding='utf-8')
+        for n, t in (('WholePart.java', RUN.replace('@CUT@', cut).replace('@BLOCK@', block)), ('Excerpt.java', EXCERPT), ('PeanutsPrefs.java', PREFS)): (d / n).write_text(t, encoding='utf-8')
         (d / 'c').mkdir()
         c = javarun.run(['javac', '-encoding', 'UTF-8', '-d', str(d / 'c')] + [str(p) for p in (
-            d / 'WholePart.java', d / 'Excerpt.java', BUILD / 'Compressed.java', BUILD / 'BuildListener.java', BUILD / 'BuildLog.java', NX / 'Feedback.java', NX / 'GpuStop.java', NX / 'ExitNotice.java', NX / 'NewLines.java',
+            d / 'WholePart.java', d / 'Excerpt.java', d / 'PeanutsPrefs.java', BUILD / 'Compressed.java', BUILD / 'BuildListener.java', BUILD / 'BuildLog.java', NX / 'Feedback.java', NX / 'GpuStop.java', NX / 'ExitNotice.java', NX / 'NewLines.java',
             NX / 'SendOnce.java')], capture_output=True, text=True)
         assert c.returncode == 0, c.stderr
 
@@ -111,6 +114,7 @@ class WholePart(unittest.TestCase):
             self.assertIn('Get it again from your own copy', e['2']['SCREEN'])
             for k in '012': self.assertEqual('leave only this DLC out' in e[k]['SCREEN'], dlc, (k, why))
             self.assertEqual(len({e[k]['SCREEN'] for k in '012'}), 3)
+            self.assertEqual([e[k]['KEPT'] for k in '012'], ['Kart.xci kept', '', 'Kart.xci kept'])   # for a direct build of it next; not when the file is as it was made
             self.assertIn('Checking X2 [DLC].nsp: 100 %', e['1']['SHOWN'])   # its progress is on the screen
 
     def test_the_report_is_as_it_was(self):

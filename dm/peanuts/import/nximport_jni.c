@@ -120,6 +120,17 @@ JNIEXPORT jint JNICALL Java_dev_peanuts_importer_Native_extractExefs(JNIEnv *env
     free(in); free(js); cfree(env, outDir, o); cfree(env, base, b); return rc;
 }
 
+// 3DECKER-NX: nximport_romfs_check, and its own Stop
+JNIEXPORT jint JNICALL Java_dev_peanuts_importer_Native_checkRomfs(JNIEnv *env, jclass cls, jstring spec, jobject cb) {
+    const char *s = cstr(env, spec);
+    Cb c = { env, cb, NULL };
+    if (cb) { jclass k = (*env)->GetObjectClass(env, cb); c.on = (*env)->GetMethodID(env, k, "on", "(Ljava/lang/String;JJ)V"); if (!c.on) { (*env)->ExceptionClear(env); c.cb = NULL; } }
+    int rc = s ? nximport_romfs_check(s, c.cb ? jprogress : NULL, &c) : -1;
+    cfree(env, spec, s);
+    return rc;
+}
+JNIEXPORT void JNICALL Java_dev_peanuts_importer_Native_checkRomfsStop(JNIEnv *env, jclass cls, jboolean on) { nximport_romfs_check_stop(on ? 1 : 0); }
+
 JNIEXPORT jbyteArray JNICALL Java_dev_peanuts_importer_Native_readRomfsFile(JNIEnv *env, jclass cls, jstring spec, jstring relPath, jint maxBytes) {
     const char *s = cstr(env, spec), *p = cstr(env, relPath);
     jbyteArray out = NULL;

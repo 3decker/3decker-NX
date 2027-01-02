@@ -7415,6 +7415,9 @@ It does not begin as an NSP, XCI or NCA file does: it may be another kind of fil
 It is not the file its own list describes.	Não é o arquivo que a própria lista dele descreve.
 It likely changed when it was copied or downloaded.	Provavelmente ele mudou ao ser copiado ou baixado.
 Its contents do not match the checksums inside it, so it changed when it was copied or downloaded.	O conteúdo não bate com as somas de verificação dentro dele, então ele mudou ao ser copiado ou baixado.
+Its contents do not match the checksums inside it.	O conteúdo não bate com as somas de verificação dentro dele.
+It may have changed when it was copied or downloaded, or it may already have been like that.	Ele pode ter mudado ao ser copiado ou baixado, ou talvez já estivesse assim antes.
+If it stops again at the same point, the file itself is the problem: dump it again from your console.	Se parar de novo no mesmo ponto, o problema é o próprio arquivo: refaça o dump no seu console.
 Its parts are stored decrypted, and the app reads game files only as the console dumps them.	As partes dele estão salvas sem criptografia, e o app só lê os arquivos como o console os extrai.
 None of its parts read with your keys.	Nenhuma das partes dele é lida com suas chaves.
 One part of it does not read as game data, while its other parts read with your keys, so your keys are fine.	Uma parte não é lida como dados de jogo, mas as outras são lidas com suas chaves, então suas chaves estão certas.
@@ -8392,3 +8395,23 @@ Its profile there is for version {}.	O perfil de lá é para a versão {}.
 Adding it there uses this same file and deletes nothing.	Adicionar lá usa este mesmo arquivo e não apaga nada.
 Your save stays here. To take it there, use Back up saves here and then Import save there.	Seu progresso fica aqui. Para levá-lo, use aqui “Fazer backup dos dados salvos” e depois “Importar salvamento” lá.
 The file is a copy inside the app: do not delete the game here, or it will stop working there too.	O arquivo é uma cópia dentro do app: não apague o jogo aqui, ou ele também deixará de funcionar lá.
+Check	Verificar
+Check data	Verificar dados
+Data checked	Dados verificados
+Data not checked	Dados não verificados
+Its data does not match its checksums	Os dados não batem com as somas de verificação
+Data that cannot be checked	Dados que não podem ser verificados
+The app is reading game files now. Check this game when it has finished.	O app está lendo arquivos de jogo agora. Verifique este jogo quando terminar.
+The app plays these files without checking their data first. This check reads the whole game once ({}) and compares it with the checksums inside it.	O app joga com estes arquivos sem verificar os dados antes. Esta verificação lê o jogo inteiro uma vez ({}) e compara com as somas de verificação dentro dele.
+It can take several minutes. It changes nothing, and you can stop it.	Pode levar vários minutos. Não muda nada, e você pode parar.
+The data of {} matches the checksums inside its files.	Os dados de {} batem com as somas de verificação dentro dos arquivos.
+Part of this game has no checksums the app knows, so it could not be checked. The rest matches.	Uma parte deste jogo não tem somas de verificação que o app conheça, então não deu para verificar. O resto bate.
+{} does not match the checksums inside it.	{} não bate com as somas de verificação dentro dele.
+Copy the file again, then check it again.	Copie o arquivo de novo e verifique outra vez.
+If it still does not match, the file itself is the problem: dump it again from your console.	Se ainda não bater, o problema é o próprio arquivo: refaça o dump no seu console.
+The app could not read all of the game's data, so it does not know whether it is whole.	O app não conseguiu ler todos os dados do jogo, então não sabe se estão completos.
+Check that the files are where they were, and your keys in Settings › Console.	Veja se os arquivos continuam onde estavam, e suas chaves em Configurações › Console.
+Direct NSP/XCI: the game reads your original NSP/XCI files, with no .nup copy. Keep them where they are. An import checks the game's data as it copies it; this way does not, and Check data does it when you want.	NSP/XCI direto: o jogo lê seus arquivos NSP/XCI originais, sem cópia .nup. Deixe-os onde estão. Uma importação verifica os dados do jogo ao copiar; deste jeito não, e Verificar dados faz isso quando você quiser.
+A check found data in these files that does not match its checksums.	Uma verificação encontrou nestes arquivos dados que não batem com as somas de verificação.
+You can still play, but the game may stop or look wrong where it reads that data.	Você ainda pode jogar, mas o jogo pode fechar ou aparecer errado quando ler esses dados.
+Your copy of the game is most likely damaged.	O mais provável é que a sua cópia do jogo esteja danificada.

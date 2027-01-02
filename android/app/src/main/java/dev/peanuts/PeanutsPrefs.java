@@ -123,6 +123,17 @@ public final class PeanutsPrefs {
         SharedPreferences s2 = SafePrefs.open(c, "s2_launcher");
         if (s2.getBoolean("tdx_tap_plays", false) != on || !s2.contains("tdx_tap_plays")) s2.edit().putBoolean("tdx_tap_plays", on).apply();
     }
+    /** 3DECKER-NX: what Check data found of a direct game's files (DirectCheck.keep: the answer and the files it was of), null: never checked */
+    public static String directChecked(Context c, File dir) { return of(c).getString("direct_checked:" + dir.getAbsolutePath(), null); }
+    public static void directChecked(Context c, File dir, String keep) { of(c).edit().putString("direct_checked:" + dir.getAbsolutePath(), keep).apply(); }
+    /** 3DECKER-NX: a game file whose data an import found altered (DirectCheck.mark of it then), null: none did. Stays on the phone */
+    public static String importFailed(Context c, File f) { return of(c).getString("import_failed:" + f.getAbsolutePath(), null); }
+    public static void importFailed(Context c, File f, String mark) {
+        SharedPreferences p = of(c);
+        String k = "import_failed:" + f.getAbsolutePath();
+        if (mark != null) p.edit().putString(k, mark).apply();
+        else if (p.contains(k)) p.edit().remove(k).apply();
+    }
     public static void directNsp(Context c, boolean on) { of(c).edit().putBoolean("direct_nsp", on).apply(); }
 
     /** Settings › Library › Build folder: null (default) = beside the game, today's behaviour. A folder the user picked, on the phone or an SD card,

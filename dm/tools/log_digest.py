@@ -641,6 +641,7 @@ def crash_fact(c, ctx):
     w = {k: where(f[k][0], f[k][1], ctx, k == 'addr', c['fault'], sp) if k in f else '-' for k in ('pc', 'lr', 'addr')}
     heap = f" heap32={ctx['a32heap']}" if ctx.get('a32heap') and ctx.get('a32null') else ''   # only with both lines: a 32-bit null fault on a short heap
     if ctx.get('pipeleft'): heap += ' pipeline=left'   # the driver's compiler crashed, and the next start leaves that pipeline out
+    if ctx.get('holes') and not ctx.get('damaged'): heap += ' files=holes'   # many files begin with zeros: a strong sign of a bad copy, no proof
     if ctx.get('damaged'): heap += ' files=damaged'   # one of the game files read last does not match its stored hash
     return f"crash sig={c['sig'] if c['sig'] is not None else '-'} fault={c['fault']} access={c['access']} pc={w['pc']} lr={w['lr']} addr={w['addr']}{heap} {extra(ctx)}{ctx.get('apk', '')}ready={ctx['ready']}"
 
@@ -718,7 +719,7 @@ class Digest:
         self.perf = Perf()
         self.gfx = Gfx()
         self.tomb = None
-        self.ctx = {'mods': set(), 'game': set(), 'guest': None, 'ready': '-', 'a32heap': None, 'a32null': False, 'damaged': False, 'unlisted': '', 'pack': '', 'apk': ''}   # what errors.tsv's crash facts need from the log's other lines
+        self.ctx = {'mods': set(), 'game': set(), 'guest': None, 'ready': '-', 'a32heap': None, 'a32null': False, 'damaged': False, 'holes': False, 'unlisted': '', 'pack': '', 'apk': ''}   # what errors.tsv's crash facts need from the log's other lines
         self.errors = load_errors()
 
     # -- the run log
@@ -783,7 +784,7 @@ class Digest:
             m = MODULE_RX.match(line)
             if m: self.ctx['game'].add(m.group(1) or m.group(2)); return
             if PACK_DAMAGED_RX.match(line): self.ctx['pack'] = 'pack=damaged '; return
-            if FILE_DAMAGED_RX.match(line): self.ctx['damaged'] = True; return
+            if FILE_DAMAGED_RX.match(line): self.ctx['holes' if line.rstrip().endswith(' begin with zeros') else 'damaged'] = True; return
             if PIPE_LEFT_RX.match(line): self.ctx['pipeleft'] = True; return
             if 'a32: ' in line:
                 m = A32_HEAP_RX.match(line)
@@ -927,7 +928,7 @@ class Digest:
         if v['kind'] in ('stopped', 'normal_exit'): return None
         reason, status, bg = exit_info(rec)
         c = self.crash
-        fact = crash_fact(c, self.ctx) if v['kind'] == 'crashed' else end_fact(v['kind'], v['rule'], reason, status, bg, self.ctx['unlisted'] + self.ctx['pack'] + self.ctx['apk'], self.ctx['damaged'])
+        fact = crash_fact(c, self.ctx) if v['kind'] == 'crashed' else end_fact(v['kind'], v['rule'], reason, status, bg, ('files=holes ' if self.ctx['holes'] and not self.ctx['damaged'] else '') + self.ctx['unlisted'] + self.ctx['pack'] + self.ctx['apk'], self.ctx['damaged'])
         e = match_error(self.errors, fact)
         if e is None: return None
         if v['kind'] == 'crashed':

@@ -121,6 +121,7 @@ These say the game did something the app does not handle like the console yet. S
 | `crash-game` | "The game's code crashed on something the app does not do like the console yet." |
 | `crash-game-null` | "The game read data that was never set up: something the app gives it differs from the console." |
 | `crash-game-unmapped` | "The game used memory the app had not given it." |
+| `game-file-holes`, `crash-file-holes` | "Your copy of the game is most likely damaged." Many of its files begin with zeros. Import the game again from your original files: preparing it again does not help. |
 | `game-file-damaged`, `crash-file-damaged` | "One of the game's files is damaged on this phone." Import the game again from your original files: preparing it again does not help. |
 | `game-file-bad` | "One of the game's files is incomplete or damaged." Import the game again from your original files. |
 | `game-abort`, `game-break` | "The game stopped itself on one of its own checks." |

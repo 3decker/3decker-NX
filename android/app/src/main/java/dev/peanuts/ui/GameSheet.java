@@ -804,18 +804,24 @@ public final class GameSheet {
         String baseValue = b == null ? "None found" : b.isDirect() ? "Direct NSP/XCI" : b.isDump() ? "Dump folder" : b.plainNsp ? "Plaintext NSP" : b.isNup() ? ".nup" : versionText(b.version);
         String kind = b == null ? "" : b.isDirect() ? "Reads your original NSP/XCI files" : b.isDump() || b.plainNsp ? "Used as it is" : b.isNup() ? "Made from your game files before"
                 : directNew ? "NSP or XCI, read directly" : (dev.peanuts.build.Compressed.kind(b.file).isEmpty() ? "NSP or XCI" : dev.peanuts.build.Compressed.kind(b.file)) + ", imported first";
+        boolean canCheck = b != null && b.isDirect() && !baseGone;   // 3DECKER-NX: a direct build reads the game's data unchecked: the card says so, and checks it on a tap
+        int data = canCheck || directNew && b != null && !baseGone ? DirectCheckUi.known(a, b.isDirect() ? directManifest() : null, b.file) : dev.peanuts.build.DirectCheck.NOT_YET;
+        boolean altered = data == dev.peanuts.build.DirectCheck.CHANGED;   // also when an import stopped on it and the player then plays it directly: never in silence
+        if (canCheck || altered) kind = DirectCheckUi.line(data);
         String baseLine = b == null ? "" : baseGone ? (directMissing.isEmpty() ? "No longer where it was found" : dev.peanuts.build.NspDirect.missingSummary(directMissing) + " missing") : kind;
         View base = fileCard(wide, "game", b != null && (b.isDump() || b.isNup()) && b.version > 0 ? "Base " + versionText(b.version) : "Base", wide ? baseValue : (b == null ? "None found" : baseLine),
-                wide ? baseLine : null, baseGone ? R.color.bn_danger : 0, baseName, baseMark, null);
+                wide ? baseLine : null, baseGone || altered ? R.color.bn_danger : 0, baseName, baseMark,
+                canCheck && !building ? new Object[] {"Check data", Haptics.on(Haptics.Word.TICK, v -> DirectCheckUi.ask(a, b.file, titleId, name))} : null);
         place(row, list, base, 0);
         explain(base, () -> show(start("base", "game", "Base", b == null ? "No base game found. Only an update or DLC is in the folder."
                 : !directMissing.isEmpty() ? dev.peanuts.build.NspDirect.missingSummary(directMissing) + " is no longer where the app found it. "
                         + "Put the missing original NSP/XCI file back before playing or rebuilding."
                 : baseGone ? b.file.getName() + " is no longer where the app found it. Rescan, or pick the game folder again in Settings › Library."
-                : (b.isDirect() ? "Direct NSP/XCI: the game reads your original NSP/XCI files, with no .nup copy. Keep them where they are."
+                : (b.isDirect() ? "Direct NSP/XCI: the game reads your original NSP/XCI files, with no .nup copy. Keep them where they are. An import checks the game's data as it copies it; this way does not, and Check data does it when you want."
                 : b.isDump() ? "A dump folder: the build uses it as it is." : b.plainNsp ? "The build uses this plaintext NSP in place." : b.isNup() ? "A .nup made from your game files: Build and Rebuild use it as it is. Import again makes it anew."
                 : directNew ? "An NSP or XCI: the build reads it directly, with no .nup copy (Settings › Library › Load NSP / XCI directly). Keep the original files where they are."
-                : "An NSP or XCI: the build imports it into one .nup file first.") , baseName), keys(new String[] {"B", "Back"})));
+                : "An NSP or XCI: the build imports it into one .nup file first.")
+                        + (altered ? " A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data." : ""), baseName), keys(canCheck && !building ? new String[] {"A", "Check data"} : null, new String[] {"B", "Back"})));
         if (b != null && b.plainNsp) {
             plaintextAddOns(row, list, wide, b);
             return;

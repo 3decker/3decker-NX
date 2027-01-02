@@ -13,6 +13,8 @@ public final class Native {
     public static native int    writeNup(String out, String[] inputs, String baseTitleId, long update, String[] without, Progress cb);   // update: -1 every one, 0 none, else only this version; without: add-ons left out (dev.peanuts.build.FileChoice)
     public static native int    extractExefs(String outDir, String[] inputs, String baseTitleId, Progress cb); // direct NSP/XCI: extracts ExeFS + writes nsp-direct.tsv (zero RomFS copy)
     public static native byte[] readRomfsFile(String spec, String relPath, int maxBytes); // direct NSP/XCI: one-shot read for RomfsCheck
+    public static native int    checkRomfs(String spec, Progress cb);                // 3DECKER-NX: direct NSP/XCI: the RomFS against its hash layers: 0 matches, 1 not, 2 none known, 3 stopped, -1 not read (nximport_romfs_check)
+    public static native void   checkRomfsStop(boolean on);                          // 3DECKER-NX: that check's own Stop; false before one starts
     public static native int    firmwareFonts(String firmwareDir, String outDir);     // writes <outDir>/standard.ttf and nintendo_ext.ttf
     public static native int    checkWhole(Progress cb);                              // 3DECKER-NX: after a writeNup that failed, on its thread: 1 the file is as it was made, 2 altered, 0 nothing to compare, -1 stopped (nximport_check_whole)
     public static native String lastError();

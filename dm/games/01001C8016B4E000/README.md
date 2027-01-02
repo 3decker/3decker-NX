@@ -254,3 +254,14 @@ formats, so the copy is decoded, and until now the replay sent its work, waited 
 `0` = as before) decodes them on the GPU in the same command buffer, without the wait. In a synthetic test on a PC (17 copies written by the GPU, a software Vulkan driver) the waits go from 17 to 0 and the
 texels are the same within 1 of 255. Not tested with the game, nor on a Mali phone: how much time a frame gets back is not known, and the GPU's own work grows a little. The `replay:` part of a `[longframe]`
 line (`waits for the GPU's results`) shows whether waits are left.
+
+## 3decker-NX: files that do not match their checksums (probable cause)
+
+- Fourteen reports, from nine phone models, stop the import with "is damaged" at one same byte of the base game's data (`0x121850000`). #5288 repeats #5207's log and #8302 repeats #8295's, so they are 12 different logs. The same byte on so many phones points to the file they all started from, not to each copy or phone. **Probable, not proven:** nobody here has read such a file.
+- Two more bytes come back: `0x2430c8000` (#4802, #5606, #6078) and `0x12307c000` (#3369, #7644). #4161, #5063 and #6309 stop at bytes nobody else has, which fits a bad copy.
+- #2598 and #3121 imported well, then stopped at "the shaders are not the ones this app knows" and finished with Try anyway. #6575 is the clean example of a good import.
+- #6309 failed its check four times and then was prepared with **Load NSP / XCI directly**, which does not read that data: it ended "ready to play". Since this change the game's page says so.
+
+## 3decker-NX: a crash in the driver of PowerVR phones, cause not known
+
+- **Report #8335** (1.0.3, PowerVR BXM-8-256, 2.1.7): the driver (`vulkan.mtk.so+0x14c458`) reads address `0x59a` inside `vkCmdDraw` (encoder record 23). #6474, another game on a Mali phone, ends in its driver inside `vkCmdDrawIndexed` (record 24). The compute shader `7f716c67ebe8b7a2` had crashed the driver before and was left out by then. One report of this game, so nothing was changed.

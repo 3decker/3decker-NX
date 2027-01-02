@@ -265,11 +265,12 @@ class LauncherDigest(unittest.TestCase):
         crash = ['[dm] CRASH sig=11 addr=0x4d8b758fb982f8e pc=sdk+0x50a378 lr=main+0x11405a4 sp=0x402b446850',
                  '[dm] fault: code 1 (SEGV_MAPERR: nothing mapped there), write, 2 fault hooks did not claim it']
         bad = '[dm] [RED] fs: the game file Some Map.bfres is damaged on this phone: its 1014200 bytes do not match the SHA-256 stored with them'
-        for lines, want in ((crash + [bad, '[dm] file reads: the last 9 game files read: 1 damaged, 0 not checked'], 'crash-file-damaged'),
+        holes = '[dm] [RED] fs: the game file content:/Tex/A.bntx.zs is damaged on this phone: it and 7 more that the game asked for begin with zeros'   # a strong sign, no checksum compared: "most likely"
+        for lines, want in ((crash + [holes], 'crash-file-holes: Your copy of the game is most likely damaged.'), (crash + [holes, bad], 'crash-file-damaged'), (crash + [bad, '[dm] file reads: the last 9 game files read: 1 damaged, 0 not checked'], 'crash-file-damaged'),
                             (crash + ['[dm] file reads: the last 9 game files read: 0 damaged, 0 not checked'], 'crash-game')):
             with self.subTest(want=want):
                 e = self.error(lines)
-                self.assertTrue(e[1].startswith(f'  {want}: '), e)
+                self.assertTrue(e[1].startswith(f'  {want}'), e)
 
     def test_errors_a_damaged_prepared_game(self):
         # 3DECKER-NX: a prepared shader that does not unpack (vka_shlib.c), minutes before the crash; a shader the driver or the device refused is no damage
@@ -287,10 +288,11 @@ class LauncherDigest(unittest.TestCase):
         bad = '[dm] [RED] fs: the game file Some Map.xxx is damaged on this phone: its 1014200 bytes do not match the SHA-256 stored with them'
         io = ["[dm] the game's fatal error: LowLevelFatalError [File:Unknown] [Line: 64] I/O Error ' (Not Found)'", '[dm] FATAL game aborted']   # Mortal Kombat 1 (report 3716): a container's table
         utoc = '[dm] [RED] fs: the game file MK12/Content/Paks/global.utoc is damaged on this phone: its first bytes are not those of an Unreal container'
-        for lines, want in ((stop + [bad], 'game-file-damaged'), (stop, 'game-file-bad'), (io[:1] + [utoc] + io[1:], 'game-file-damaged'), (io, 'game-abort')):
+        holes = '[dm] [RED] fs: the game file content:/Tex/A.bntx.zs is damaged on this phone: it and 7 more that the game asked for begin with zeros'   # s2/dm/host/hle_fs.c, before the game's own abort
+        for lines, want in (([holes] + io[1:], 'game-file-holes: Your copy of the game is most likely damaged.'), ([holes] + stop + [bad], 'game-file-damaged'), (stop + [bad], 'game-file-damaged'), (stop, 'game-file-bad'), (io[:1] + [utoc] + io[1:], 'game-file-damaged'), (io, 'game-abort')):
             with self.subTest(want=want, lines=lines[0]):
                 e = self.error(lines, RUN + 'state=running\n', 1, 42)
-                self.assertTrue(e[1].startswith(f'  {want}: '), e)
+                self.assertTrue(e[1].startswith(f'  {want}'), e)
 
     def test_errors_a_pipeline_left_out(self):
         # 3DECKER-NX: Arm's compiler crashed and the next start leaves the pipeline out (vka_pso.c build_explain); made without optimization first, or not noted: the driver's crash alone

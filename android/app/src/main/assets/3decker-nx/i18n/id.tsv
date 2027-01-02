@@ -7509,6 +7509,9 @@ It does not begin as an NSP, XCI or NCA file does: it may be another kind of fil
 It is not the file its own list describes.	Ini bukan file yang dijelaskan daftarnya sendiri.
 It likely changed when it was copied or downloaded.	Kemungkinan berubah saat disalin atau diunduh.
 Its contents do not match the checksums inside it, so it changed when it was copied or downloaded.	Isinya tidak cocok dengan checksum di dalamnya, jadi berubah saat disalin atau diunduh.
+Its contents do not match the checksums inside it.	Isinya tidak cocok dengan checksum di dalamnya.
+It may have changed when it was copied or downloaded, or it may already have been like that.	Mungkin berubah saat disalin atau diunduh, atau mungkin memang sudah begitu sejak awal.
+If it stops again at the same point, the file itself is the problem: dump it again from your console.	Kalau berhenti lagi di titik yang sama, masalahnya ada di file itu sendiri: dump lagi dari konsolmu.
 Its parts are stored decrypted, and the app reads game files only as the console dumps them.	Bagian-bagiannya tersimpan tanpa enkripsi, padahal aplikasi hanya membaca file persis seperti hasil dump konsol.
 None of its parts read with your keys.	Tidak ada bagiannya yang terbaca dengan key kamu.
 One part of it does not read as game data, while its other parts read with your keys, so your keys are fine.	Satu bagian tidak terbaca sebagai data game, sedangkan bagian lain terbaca dengan key kamu, jadi key kamu tidak bermasalah.
@@ -8483,3 +8486,23 @@ Its profile there is for version {}.	Profilnya di sana untuk versi {}.
 Adding it there uses this same file and deletes nothing.	Menambahkannya di sana memakai file yang sama ini dan tidak menghapus apa pun.
 Your save stays here. To take it there, use Back up saves here and then Import save there.	Simpananmu tetap di sini. Untuk membawanya, pakai “Cadangkan data simpanan” di sini, lalu “Impor simpanan” di sana.
 The file is a copy inside the app: do not delete the game here, or it will stop working there too.	File ini adalah salinan di dalam aplikasi: jangan hapus game di sini, atau di sana juga tidak akan berfungsi lagi.
+Check	Cek
+Check data	Cek data
+Data checked	Data sudah dicek
+Data not checked	Data belum dicek
+Its data does not match its checksums	Datanya tidak cocok dengan checksum-nya
+Data that cannot be checked	Data yang tidak bisa dicek
+The app is reading game files now. Check this game when it has finished.	Aplikasi sedang membaca file game. Cek game ini setelah selesai.
+The app plays these files without checking their data first. This check reads the whole game once ({}) and compares it with the checksums inside it.	Aplikasi memainkan file ini tanpa mengecek datanya dulu. Pengecekan ini membaca seluruh game sekali ({}) dan membandingkannya dengan checksum di dalamnya.
+It can take several minutes. It changes nothing, and you can stop it.	Bisa memakan waktu beberapa menit. Tidak ada yang diubah, dan kamu bisa menghentikannya.
+The data of {} matches the checksums inside its files.	Data {} cocok dengan checksum di dalam filenya.
+Part of this game has no checksums the app knows, so it could not be checked. The rest matches.	Sebagian game ini tidak punya checksum yang dikenal aplikasi, jadi tidak bisa dicek. Sisanya cocok.
+{} does not match the checksums inside it.	{} tidak cocok dengan checksum di dalamnya.
+Copy the file again, then check it again.	Salin lagi filenya, lalu cek lagi.
+If it still does not match, the file itself is the problem: dump it again from your console.	Kalau masih tidak cocok, masalahnya ada di file itu sendiri: dump lagi dari konsolmu.
+The app could not read all of the game's data, so it does not know whether it is whole.	Aplikasi tidak bisa membaca semua data game, jadi tidak tahu apakah datanya utuh.
+Check that the files are where they were, and your keys in Settings › Console.	Pastikan filenya masih di tempat semula, dan key kamu di Pengaturan › Konsol.
+Direct NSP/XCI: the game reads your original NSP/XCI files, with no .nup copy. Keep them where they are. An import checks the game's data as it copies it; this way does not, and Check data does it when you want.	NSP/XCI langsung: game membaca file NSP/XCI asli kamu, tanpa salinan .nup. Biarkan di tempatnya. Impor mengecek data game saat menyalinnya; cara ini tidak, dan Cek data melakukannya kapan pun kamu mau.
+A check found data in these files that does not match its checksums.	Pemeriksaan menemukan data di file ini yang tidak cocok dengan checksum-nya.
+You can still play, but the game may stop or look wrong where it reads that data.	Kamu tetap bisa bermain, tetapi game bisa berhenti atau tampil salah saat membaca data itu.
+Your copy of the game is most likely damaged.	Kemungkinan besar salinan game kamu rusak.
