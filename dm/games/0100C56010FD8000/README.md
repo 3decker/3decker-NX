@@ -39,15 +39,20 @@ Reports #5572, #5667 and #8203 (one phone model, Adreno 825), #7541 (Adreno 650)
 
 ## The GPU hang (3decker-NX, cause not known)
 
-Reports #7903 (Adreno 735, 2.1.4), #8109 (Adreno 730, 2.1.5, game build `v196608`, which this profile does not support) and #8228 (Adreno 730, 2.1.7), on three Turnip builds. #7903 ran without the Blending fix, so the option is not what starts it.
+Reports #7903 (Adreno 735, 2.1.4), #8109 (Adreno 730, 2.1.5, game build `v196608`, which this profile does not support) #8228 (Adreno 730, 2.1.7), on three Turnip builds, and #8352 (Mali-G615 with PanVK, 2.1.7). #7903 ran without the Blending fix and #8352 with it, so the option is not what starts it.
 
 - **The indirect arguments in the log are not proof.** The line gives the last indirect record of a part, a draw's or a dispatch's, as the CPU reads it after the device is lost. A dispatch takes the first three words only (`vkCmdDispatchIndirect`, 12 bytes).
 - **#8228:** `0 0x1 0x1 …` is a dispatch of no groups: harmless; the two words after it are other data. It is of part 1, and the GPU's timestamps show parts 1 to 3 of 4 done, so the hang is most likely in part 4 (the slot's old timestamps could only read so if its use before had three parts).
 - **#7903:** `0xffffffff 0x1 0x1 …` would be 4,294,967,295 groups, over Vulkan's limit and enough to hang. But the frame's only part has no result, so the GPU may have stopped before it wrote that record. Whether it read that value is not known.
 - **Ruled out by reading and by test:** a barrier missing between the dispatch that writes the record and the indirect one. The host's narrow barriers cover indirect reads (`vka_gbar.h`; `t_android_gbar.c` goes through 13 million sequences). It holds where the game itself asks for a barrier.
 - **Ruled out in the frames that hung:** a dispatch left out for a missing shader or a pipeline still being made. Both logs say `0 skipped`.
+- **#7903 and #8352 stop in the same kind of frame, on two makers' GPUs:** one part, 40 and 38 draws (3 indirect in both), 76 and 71 dispatches (31 and 27 indirect), the last vertex shader `84e0e55b673451e6`, the last compute shader `a6bec9737c24a37b`. So a driver's own fault is unlikely. #8352's last record could not be read. #8228 is another frame.
+- **Who could write `0xffffffff` there:** not one of the host's own fills (by reading: 0, 1 or a test's pattern; the game's own fills keep the game's value). Left are the game's first value, a copy or fill of the game, or a shader. Which one is not known.
+- **Common to both logs:** some 20 to 30 frames before the stop, four 16-byte buffer textures are read as images for the first time while GPU stores into them are not done (`tbuf gw`). The host reads those right, through a copy the GPU makes. Final Fantasy Resonance timed out from counts read through an older copy (`vka_tbuf.h`). None of the five missing-object logs has such a line (two of them left lines out).
+- **A gap in the host, found by reading:** that rule counts stores only. If the game brings a count into such a buffer with a buffer copy or a fill, a read through an image binding gets the frame before's bytes, or leftover memory. `DM_VK_TBUF_GW_COPY` (option **Freeze fix (test)**, off) counts those too. That this game does it is not known, so neither is whether the option helps. In the Mali edition it does nothing with the phone's own Arm driver, where `DM_VK_TBUF_GW` is off; it can be tried on Adreno and with PanVK.
+- **Missing objects:** a stale count could also leave objects out (0 instead of some). Nothing in the five logs shows it, so the cause above stays the only one found.
 - **Open:** whether a shader computes a wrong count. That needs the game's shaders, `7e89a37eb2d39208` and `5dd3436f43e21a51` first.
-- **To check on a phone, one at a time:** `DM_VK_BREADCRUMB=2` in Extra environment names the step that did not end; `DM_VK_BAR_NARROW=0` with `DM_VK_DISPATCH_ORDER=1` makes every barrier a full one.
+- **To check on a phone, one at a time:** the option above; `DM_VK_BREADCRUMB=2` in Extra environment names the step that did not end; `DM_VK_BAR_NARROW=0` with `DM_VK_DISPATCH_ORDER=1` makes every barrier a full one.
 
 ## Mac testing
 

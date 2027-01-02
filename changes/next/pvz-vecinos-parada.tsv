@@ -1,0 +1,10 @@
+games	0100C56010FD8000
+area	juego
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	7903 8352
+es	Opción nueva de prueba en Plants vs. Zombies: La batalla de Neighborville, apagada, por si el juego se congela o se cierra a los pocos segundos de empezar un nivel. Aún no sabemos si lo arregla: no lo hemos probado. No hay que preparar el juego otra vez.
+pt	Nova opção de teste em Plants vs. Zombies: Batalha por Neighborville, desligada, para quando o jogo congela ou fecha poucos segundos depois de começar uma fase. Ainda não sabemos se resolve: não testamos. Não é preciso preparar o jogo de novo.
+en	New test option in Plants vs. Zombies: Battle for Neighborville, off, for when the game freezes or closes a few seconds after a level starts. We do not know yet whether it fixes it: it is not tested. No need to prepare the game again.
+source	dm/games/0100C56010FD8000/README.md; vka_tbuf.h vka_tbuf_gw_counts

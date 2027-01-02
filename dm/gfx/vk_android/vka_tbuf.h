@@ -33,6 +33,10 @@ enum { VKTB_NONE, VKTB_PLACE, VKTB_CPU, VKTB_GPU };   // an empty texel buffer; 
 static inline int vka_tbuf_gw_pending(uint64_t lo, uint64_t hi, uint64_t fence, int tb, uint64_t a, uint64_t b, uint64_t done) {
     return tb && (!fence || fence > done) && lo < b && hi > a;
 }
+// 3DECKER-NX: which writes the above counts (its tb). A buffer copy or fill the game records is not a store, but the CPU lacks its bytes just as much while it is not done: a count
+// copied on the GPU into a small buffer texture, which a dispatch then reads through an image binding to make indirect arguments, was the frame before's, or leftover memory. Their
+// ranges are the game's own, never a whole chunk. DM_VK_TBUF_GW_COPY (moved_sw, live, default 0: no game has been seen to need it)
+static inline int vka_tbuf_gw_counts(int store, int moved, int moved_sw) { return store || (moved && moved_sw); }
 // PEANUTS: a storage buffer binding the shader may store into (vka_draw.c bind_sets): 1 = its stores are kept as a storage texel buffer's (counted by vka_tbuf_gw_pending).
 // size: the binding's own size (0: bound to the end of its chunk, marked over the device's whole storage range); sw: DM_VK_SB_GW, else 1
 static inline int vka_tbuf_sb_tb(uint64_t size, int sw) { return sw && size != 0; }

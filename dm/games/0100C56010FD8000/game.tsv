@@ -36,3 +36,6 @@ shader_coverage_one	on
 option	DM_VK_DUAL_MAKE	Blending fix	Gives the game the second colour it blends some parts of the picture with. Untested. Turn it off if the picture looks worse or the game stops.	live
 # peanuts-docs/reference/rendering.md, "A second blend source no list asked for": why it is on (not run on a phone)
 recommend	any	option.DM_VK_DUAL_MAKE=on
+
+# 3DECKER-NX: the graphics chip stops after some seconds in a level (reports #7903, #8352): a test, off. README.md, "The GPU hang"
+option	DM_VK_TBUF_GW_COPY	Freeze fix (test)	Try it if the game freezes or closes some seconds after a level starts. The game then reads counts the graphics chip has just copied, not older ones. Not tested. It may lower the frame rate.	live

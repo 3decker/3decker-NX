@@ -86,6 +86,19 @@ int main(void) {
     commit(10); done_ = 10;
     CHECK(!pending(X, XN), "and done");
 
+    // 3DECKER-NX: the game's own buffer copies and fills (DM_VK_TBUF_GW_COPY). A dispatch stores a count in C, a copy brings it to the 16-byte buffer texture T, the next dispatch
+    // reads T through an image binding and writes indirect arguments from it
+    for (int m = 0; m < 8; m++) CHECK(vka_tbuf_gw_counts(m & 1, m >> 1 & 1, m >> 2 & 1) == ((m & 1) || (m & 6) == 6), "which writes count (%d)", m);
+    { uint64_t C = 0x50000, T = 0x51000; done_ = 11;
+      for (int sw = 0; sw < 2; sw++) { nw = 0;
+        mark(C, 16, vka_tbuf_gw_counts(1, 0, sw)); mark(T, 16, vka_tbuf_gw_counts(0, 1, sw));
+        CHECK(pending(C, 16), "the count's own buffer: a store, either way");
+        CHECK(vka_tbuf_img_choice(1, 1, 1, 1, pending(T, 16), 1, 1) == sw, "its copy: the frame before's bytes with the switch off, the GPU's copy with it on");
+        CHECK(!pending(T + 16, 16) && !pending(T - 16, 16), "the ranges beside the copy: never");
+        nw = 0; mark(T, 16, vka_tbuf_gw_counts(0, 0, sw)); CHECK(!pending(T, 16), "an unsized storage buffer's stores or an inline update: not counted either way");
+        nw = 0; mark(T, 16, vka_tbuf_gw_counts(0, 1, sw)); commit(12); CHECK(pending(T, 16) == sw, "queued, not done"); done_ = 12; CHECK(!pending(T, 16), "done: the CPU has them"); done_ = 11; }
+      nw = 0; done_ = 10; }
+
     // ---- A buffer texture read through an image binding (vka_draw.c tbuf_img_gpu): the row image of the CPU's bytes, or the copy the GPU makes
     int nc = 0;
     for (int m = 0; m < 128; m++) {
