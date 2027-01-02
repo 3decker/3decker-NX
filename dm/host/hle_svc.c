@@ -122,10 +122,7 @@ static void mem_init(void) {
 // Older SDKs initialize fixed stack bounds before the stack-region GetInfo types existed.
 #if defined(__ANDROID__)
 void dm_legacy_stack_region(void) {
-    for (int i = 0; i < g_nmod; i++) {
-        module_t *sdk = &g_mod[i];
-        if (strcmp(sdk->name, "sdk")) continue;
-
+    for (module_t *sdk = dm_sdk_module(); sdk; sdk = NULL) {
         const char *name = "_ZN2nn2os6detail26g_OsResourceManagerStorageE";
         uint64_t *stack = guest_legacy_stack(sdk->base, sdk->data_off, sdk->key_page_off, module_sym(sdk, name));
         if (!stack) return;
@@ -536,7 +533,8 @@ static void guest_caller(const uint64_t *r, char *buf, size_t n, uint64_t *via) 
     // at the function's entry the return address is the x30 the gate block pushed (at the block's sp, regs[99]: x29, x30; entry.S), x30 itself holds the gate's own
     uint64_t lr = ((const uint64_t *)(uintptr_t)r[99])[1], fp = r[29]; module_t *m = module_of((void *)(uintptr_t)lr);
     *via = 0;
-    for (int i = 0; i < 32 && m && !strcmp(m->name, "sdk"); i++) {
+    const module_t *sdk = dm_sdk_module();
+    for (int i = 0; i < 32 && m && m == sdk; i++) {
         *via = lr - (uint64_t)(uintptr_t)m->base;   // AArch64 frame records: [fp] = the caller's fp, [fp + 8] = its return address
         uint64_t rec[2];   // read safely: static constructors run on the host's main thread, whose stack is outside the guest block
         if (!fp || (fp & 15) || plat_mem_read(fp, rec, sizeof rec)) break;

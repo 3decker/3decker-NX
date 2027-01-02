@@ -138,9 +138,8 @@ int (*dm_guest_gl_game)(void);   // 3DECKER-NX
 void dm_sdk_image(const void *lo, size_t size) { g_sdk_lo = lo; g_sdk_size = size; }
 // the sdk module's read-only data, data and bss: the 64-bit module's, else the image dm_sdk_image named. 0 = none
 static int sdk_range(const char **b, const char **e) {
-    for (int i = 0; i < g_nmod; i++) if (!strcmp(g_mod[i].name, "sdk")) {
-        *b = (const char *)g_mod[i].base + g_mod[i].ro_off; *e = (const char *)g_mod[i].base + g_mod[i].key_page_off; return 1;
-    }
+    const module_t *sdk = dm_sdk_module();
+    if (sdk) { *b = (const char *)sdk->base + sdk->ro_off; *e = (const char *)sdk->base + sdk->key_page_off; return 1; }
     if (g_sdk_lo) { *b = g_sdk_lo; *e = g_sdk_lo + g_sdk_size; return 1; }
     return 0;
 }
@@ -223,8 +222,9 @@ static pthread_once_t g_nvn2_once = PTHREAD_ONCE_INIT;
 static void nvn2_find_switch(void) {
     const uint8_t *table = NULL; const uint32_t *cases = NULL; unsigned last = 0; int found = 0;
     {
-        for (int i = 0; i < g_nmod && !found; i++) if (!strcmp(g_mod[i].name, "sdk")) {
-            const uint32_t *t = (const uint32_t *)g_mod[i].base; size_t n = g_mod[i].ro_off / 4;
+        const module_t *sdk = dm_sdk_module();
+        if (sdk) {
+            const uint32_t *t = (const uint32_t *)sdk->base; size_t n = sdk->ro_off / 4;
             for (size_t p = 8; p + 9 < n && !found; p++) if (t[p] == 0x52801CE0) {   // mov w0, #231
                 const uint8_t *tb = NULL; const uint32_t *adr = NULL; int lim = -1, ldrb = 0, br = 0;
                 for (size_t q = p - 8; q <= p + 8; q++) {
@@ -240,7 +240,7 @@ static void nvn2_find_switch(void) {
                     else if ((w & 0xFFFFFC1F) == 0xD61F0000) br = 1;       // br
                 }
                 if (!tb || !adr || lim <= 1 || !ldrb || !br) continue;
-                const char *ro = (const char *)g_mod[i].base + g_mod[i].ro_off, *ro_end = (const char *)g_mod[i].base + g_mod[i].key_page_off;
+                const char *ro = (const char *)sdk->base + sdk->ro_off, *ro_end = (const char *)sdk->base + sdk->key_page_off;
                 if ((const char *)tb < ro || (const char *)tb + lim >= ro_end) continue;
                 table = tb; cases = adr; last = (unsigned)lim; found = 1;
             }
@@ -464,7 +464,7 @@ static unsigned relr_apply(module_t *m, uint64_t relr, uint64_t relrsz, uint64_t
 // Only data objects in the sdk's read-only segment, so no other binding changes (docs/reference/audio.md#the-sdks-opus-decoder-read-the-games-libopus-tables)
 static int sdk_libopus_table(module_t *m, const Elf64_Sym *s, uint64_t self) {
     static int has_libopus = -1;
-    if (strcmp(m->name, "sdk")) return 0;
+    if (m != dm_sdk_module()) return 0;
     if (has_libopus < 0) has_libopus = module_sym(m, "nncodecLibopus_opus_decode") != NULL;
     int object = (s->st_info & 0xf) == 1;   // STT_OBJECT
     int read_only = self >= (uint64_t)m->base + m->ro_off && self < (uint64_t)m->base + m->data_off;
@@ -809,8 +809,11 @@ static void window_apply(module_t *m) {
 // fiber initialized on one thread and entered on another faults at autiasp with SIGILL (FPAC, ESR EC 0x1c: The Legend of Zelda: Ocarina of Time's nn.npln.
 // thread, sdk+0x16d40c). Switching those three instructions to APIBKey (pacib / autibsp) keeps the pointer authentication and pacga frame checksum intact across
 // threads
+static int g_sdk_named = 1;   // 3DECKER-NX: a module of the startup list is called "sdk" (load_modules)
+// 3DECKER-NX: whether m can hold the SDK's code, asked while it is mapped, before its symbols are read: "sdk", or a subsdk of a game that ships no "sdk" (dm_sdk_module)
+static int may_be_sdk(const module_t *m) { return !m->nro && (g_sdk_named ? !strcmp(m->name, "sdk") : !strncmp(m->name, "subsdk", 6)); }
 static void fiber_pac_apply(module_t *m) {
-    if (strcmp(m->name, "sdk") || m->nro) return;
+    if (!may_be_sdk(m)) return;
     uint32_t *w = (uint32_t *)m->base; size_t n = m->text_end / 4;
     for (size_t i = 0; i + 0x90 < n; i++) {
         if (w[i] != 0xDAC10130u || w[i + 4] != 0xDAC10131u) continue;   // pacia x16, x9; ...; pacia x17, x9
@@ -985,7 +988,7 @@ static void option_apply_patches(module_t *m) {
 // 3DECKER-NX: an sdk word of a prepared game (sdk_word.h), before the code is made read-only; the pack's files stay as they are
 #include "sdk_word.h"
 static void sdk_word_install(module_t *m) {
-    if (strcmp(m->name, "sdk") || m->nro) return;
+    if (!may_be_sdk(m)) return;
     int n = sdk_word_apply(DM_GAME_PROGRAM_ID, m->build_id, m->base, m->text_end);
     if (n < 0) { LOG("[RED] sdk %.8s: the word to change is not the one expected: left as it is", m->build_id); return; }
     if (n) { plat_icache_invalidate(m->base, m->text_end); LOG("sdk %.8s: %d code word(s) changed at load (sdk_word.h)", m->build_id, n); }
@@ -1246,6 +1249,7 @@ void load_modules(const char *dir, const char **names, int n) {
         mdir[i] = variant_dir(dir, names[i], vdirs[i], sizeof vdirs[i]);
         if (!strcmp(names[i], "main")) strlcpy(g_main_dir, mdir[i], sizeof g_main_dir);   // main's own folder (a variant's): the cheat engine reads main.changed.tsv there
     }
+    g_sdk_named = 0; for (int i = 0; i < n; i++) g_sdk_named |= !strcmp(names[i], "sdk");   // 3DECKER-NX: may_be_sdk
     // Map everything and parse the symbol tables first, then relocate all at once (cross-module symbols must all be in place first)
     // DM_BOOTPROF: breakdown of ① host loading (milliseconds), to set the upper bound for ③ pre-relocation / mmap
     uint64_t t0 = now_ns(), tm = 0, tp = 0, tg = 0, tr = 0, t;

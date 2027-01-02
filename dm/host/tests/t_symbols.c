@@ -66,6 +66,38 @@ static void test_module_init_order(void) {
     unsetenv("DM_INIT_ORDER_REVERSE"); g_nmod = 0; g_mod = NULL;
 }
 
+// 3DECKER-NX: the SDK's module (dm_sdk_module): "sdk", else the subsdk that defines its allocator. The version readers keep their first answer, so every case runs in a child of its own
+static int sdk_case(const char *first, const char *second, int in_second) {
+    pid_t pid = fork(); assert(pid >= 0);
+    if (!pid) {
+        static uint8_t image[2][0x1000];
+        static const char strtab[] = "\0_ZN2nn3mem17StandardAllocator8AllocateEm\0other\0";
+        static const Elf64_Sym with[2] = {{0}, {.st_name = 1, .st_shndx = 1, .st_value = 0x40}}, without[2] = {{0}, {.st_name = 42, .st_shndx = 1, .st_value = 0x40}};
+        const uint32_t ro = 0x100, end = 0x1000;
+        module_t mods[2] = {0}; const char *names[2] = {first, second};
+        for (int i = 0; i < 2; i++) {
+            snprintf(mods[i].name, sizeof mods[i].name, "%s", names[i]);
+            mods[i].base = image[i]; mods[i].ro_off = ro; mods[i].key_page_off = end; mods[i].strtab = strtab; mods[i].nsym = 2; mods[i].loaded = 1;
+            mods[i].symtab = i == in_second ? with : without; build_symhash(&mods[i]);
+        }
+        strcpy((char *)image[in_second] + 0x200, "NintendoSdk_nnSdk-Generic_20_5_7"); strcpy((char *)image[in_second] + 0x300, "FS_ACCESS: { sdk_version: 20.5.7, spec: Ounce }");
+        g_mod = mods; g_nmod = 2;
+        _exit((dm_sdk_major() == 20) | (dm_sdk_ounce() == 1) << 1 | (dm_sdk_module() == &mods[in_second]) << 2);
+    }
+    int status; assert(waitpid(pid, &status, 0) == pid); assert(WIFEXITED(status));
+    return WEXITSTATUS(status);
+}
+static void test_sdk_module(void) {
+    assert(sdk_case("main", "sdk", 1) == 7);       // the usual layout
+    assert(sdk_case("main", "subsdk0", 1) == 7);   // the SDK under a subsdk name and no "sdk" (Sonic Colors: Ultimate: subsdk2)
+    assert(sdk_case("subsdk0", "sdk", 0) == 0);    // a module named "sdk" is the SDK whatever another defines
+    module_t m = {.name = "subsdk0"}, s = {.name = "sdk"}, a = {.name = "main"}, r = {.name = "subsdk0", .nro = 1};
+    g_sdk_named = 1; assert(may_be_sdk(&s) && !may_be_sdk(&m) && !may_be_sdk(&a));
+    g_sdk_named = 0; assert(may_be_sdk(&m) && !may_be_sdk(&a) && !may_be_sdk(&r));
+    g_sdk_named = 1;
+    puts("The SDK's module: by its name, else by its allocator (nnSdk shipped as subsdk0): OK");
+}
+
 // Failures run in a child, so duplicate rejection and the hard stub limit are checked without killing the suite.
 static void expect_abort(int duplicate) {
     pid_t pid = fork(); assert(pid >= 0);
@@ -95,6 +127,7 @@ int main(void) {
     check_sdk("NintendoSDK_nnSdk-0_12_17-Release", NULL, 0); check_sdk("NintendoSDK_nnSdk-0_12_17-Release", "1", 0); check_sdk("NintendoSDK_nnSdk-0_12_17-Release", "0", -1);
     check_sdk("NintendoSDK_nnSdk-10_4_0", "0", 10); check_sdk("no version here", NULL, -1);
     test_module_init_order();
+    test_sdk_module();
 
     // Empty/missing sections must still give misses after lazy initialization.
     assert(!hle_implements("absent")); assert(!hle_implements("absent"));
