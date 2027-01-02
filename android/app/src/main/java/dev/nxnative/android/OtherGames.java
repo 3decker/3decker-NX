@@ -423,6 +423,7 @@ final class OtherGames {
             i.addFlags(flags);
             i.putExtra("tdx_name", g.name);   // the game's name for its pause menu's Report this game (EmuMenus, Cemu's patch); never sent with the path
             AllGamesPlay.starting(a.getApplicationContext(), g.console + ":" + g.path);   // when it was played, and for how long (All consoles)
+            LastGame.keep(a, new LastGame(System.currentTimeMillis(), g.console + ":" + g.path, g.console, AllGamesActivity.consoleLabel(g.console), g.name));
             i = RetroEnding.through(a, i);
             // A shortcut on the lower screen's home: the game goes to the main screen, as a Switch game does (Screens.startGame). Only a start with a task of its own can
             if ((flags & Intent.FLAG_ACTIVITY_NEW_TASK) == 0 || !dev.peanuts.Screens.fromBelow(a) || !dev.peanuts.Screens.startOn(a, i, android.view.Display.DEFAULT_DISPLAY)) a.startActivity(i);

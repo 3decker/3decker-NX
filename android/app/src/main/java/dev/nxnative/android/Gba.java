@@ -68,7 +68,8 @@ final class Gba {
      * console's in the app's preferences, or one of Dolphin's, Cemu's or Azahar's, which run in this app and would lose their games
      */
     static void release(Context c, String tree) {
-        for (Object v : Prefs.of(c).getAll().values()) if (mentions(v, tree)) return;
+        for (java.util.Map.Entry<String, ?> e : Prefs.of(c).getAll().entrySet())
+            if (!LastGame.PREF.equals(e.getKey()) && mentions(e.getValue(), tree)) return;   // 3DECKER-NX: the game played last names its file; it is no folder in use
         @SuppressWarnings("deprecation") Object[] azahar = dev.peanuts.SafePrefs.look(c, "azahar_preferences").getAll().values().toArray();
         for (Object v : azahar) if (mentions(v, tree)) return;
         File ext = c.getExternalFilesDir(null);

@@ -119,7 +119,7 @@ final class S2 {
             Class.forName(HOOKS).getField("prepare").set(null, prepare);
         } catch (ReflectiveOperationException | RuntimeException e) { Log.w(dev.peanuts.LogTags.APP, "Switch 2 side has no prepare hook: " + e); }
         try {   // The driver of each play session there, so a report says how many were tried with the game, as for Switch 1 (SessionStats); a module made before it has no such field
-            java.util.function.BiConsumer<android.content.Context, String[]> played = (c, x) -> SessionStats.started(c, x[0], x[1]);
+            java.util.function.BiConsumer<android.content.Context, String[]> played = (c, x) -> { SessionStats.started(c, x[0], x[1]); LastGame.played2(c, x[0]); };
             Class.forName(HOOKS).getField("played").set(null, played);
         } catch (ReflectiveOperationException | RuntimeException e) { Log.w(dev.peanuts.LogTags.APP, "Switch 2 side has no play hook: " + e); }
         try {   // Settings › Saves › Automatic save backups, for its games too (its own AutoBackup, by the same rules); a module made before it has no such field

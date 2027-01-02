@@ -60,6 +60,10 @@ public final class HomeFront {
     private static List<Entry> games;
     private static Set<String> unread = new HashSet<>();
     private static boolean reading, readAgain;   // 3DECKER-NX: readAgain
+    private static boolean failed;   // 3DECKER-NX: the first read did not work: Continue goes by Switch 1's library
+    private static String wanted;    // 3DECKER-NX: the game Continue showed before it was read, tapped: it starts once it is
+    private static long wantedAt;
+    private static final long WANTED_MS = 15_000;
     private static final LruCache<String, Bitmap> PICTURES = new LruCache<String, Bitmap>(40 << 20) {
         @Override protected int sizeOf(String k, Bitmap b) { return b.getByteCount(); }
     };
@@ -669,7 +673,7 @@ public final class HomeFront {
             new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
                 reading = false;
                 if (readAgain) { readAgain = false; read(a); }
-                if (list == null) return;
+                if (list == null) { failed = true; wanted = null; if (current != null) current.lastPlayed(); return; }
                 boolean same = games != null && keys(games).equals(keys(list));
                 games = list;
                 unread = not;
@@ -677,6 +681,7 @@ public final class HomeFront {
                 if (f == null) return;
                 f.keep();
                 f.fresh(same);
+                f.wanted();
             });
         }, "home-front").start();
     }
@@ -730,15 +735,22 @@ public final class HomeFront {
         boolean back2 = open2 != null && best != null && best.s2 != null && best.s2.titleId.equalsIgnoreCase(open2);
         String[] own = Library.continueGame(a), s1 = own != null && !on.contains(AllGamesActivity.SWITCH) && !own[0].equalsIgnoreCase(open) ? null : own;   // a hidden Switch 1: only a game that is still open
         boolean mine = false;
+        long at = 0;
         if (s1 != null) {
-            long at = 0;
             try { at = Long.parseLong(s1[2]); } catch (NumberFormatException ignored) { }
             mine = best == null || at >= best.last && !back2 || s1[0].equalsIgnoreCase(open);
         }
-        if (!mine && best == null) { heroKey = ""; hero.removeAllViews(); return; }
+        if (games == null && !failed && early(s1, open)) return;
+        if (!mine && best == null) {
+            heroKey = ""; hero.removeAllViews();
+            LastGame had = LastGame.read(a);
+            if (games != null && had != null && !had.switch1()) LastGame.keep(a, null);   // that game is gone
+            return;
+        }
         boolean back = mine ? s1[0].equalsIgnoreCase(open) : back2;
         String key = mine ? "s:" + s1[0] : best.key, name = mine ? s1[1] : best.name, console = mine ? "Switch 1" : best.kind;
         Bitmap cover = mine ? SwitchGamesPort.cover(s1[0]) : PICTURES.get(key);
+        if (games != null) note(mine ? new LastGame(at, key, AllGamesActivity.SWITCH, console, name) : new LastGame(best.last, key, best.console, console, name), own != null);
         String look = key + back + (cover != null);
         if (look.equals(heroKey)) { room(); return; }   // nothing to draw again
         heroKey = look;
@@ -759,6 +771,43 @@ public final class HomeFront {
                 a.runOnUiThread(() -> { if (current == this) lastPlayed(); });
             }, "home-front-last").start();
         }
+    }
+
+    /** 3DECKER-NX: for the next cold start (LastGame). Not over a Switch 1 game while that library is still read */
+    private void note(LastGame g, boolean library) {
+        LastGame had = LastGame.read(a);
+        if (library || had == null || !had.switch1()) LastGame.keep(a, g);
+    }
+
+    /** 3DECKER-NX: Continue before the other consoles' games are read (LastGame.early): true when it is drawn here, the game noted last, or its room kept empty; false: Switch 1's */
+    private boolean early(String[] s1, String open) {
+        LastGame g = LastGame.read(a);
+        if (s1 == null && g == null) return false;   // nothing played: as ever
+        long at = 0;
+        if (s1 != null) try { at = Long.parseLong(s1[2]); } catch (NumberFormatException ignored) { }
+        String open2 = S2.present() ? dev.peanuts.GameReturn.runningSwitch2(a) : null;
+        int what = LastGame.early(g, s1 == null ? null : s1[0], at, s1 != null && s1[0].equalsIgnoreCase(open), open2, g != null && consoles(a).contains(g.console));
+        if (what == LastGame.SWITCH1) return false;
+        boolean wait = what == LastGame.WAIT, back = open2 != null;
+        String look = wait ? "early" : "early " + g.key + back;   // never an entry's own: it is drawn again once they are read, with its cover
+        if (look.equals(heroKey)) return true;
+        heroKey = look;
+        room();
+        boolean focus = hero.hasFocus();
+        hero.removeAllViews();
+        View card = wait ? heroCard(s1 != null ? s1[1] : g.name, "", null, false, () -> { }) : heroCard(g.name, g.kind, PICTURES.get(g.key), back, () -> { wanted = g.key; wantedAt = android.os.SystemClock.uptimeMillis(); });
+        if (wait) card.setVisibility(View.INVISIBLE);   // its room: nothing under it moves when the card comes
+        hero.addView(card, fill(4));
+        if (focus && !wait) hero.getChildAt(0).requestFocus();
+        return true;
+    }
+
+    /** 3DECKER-NX: the game tapped before it was read, now that it is: started when it is still there and Home is still in front; a game that is gone starts nothing */
+    private void wanted() {
+        String key = wanted;
+        wanted = null;
+        if (key == null || android.os.SystemClock.uptimeMillis() - wantedAt > WANTED_MS || !a.hasWindowFocus()) return;
+        for (Entry e : games) if (e.key.equals(key)) { play(e); return; }
     }
 
     private View heroCard(String name, String console, Bitmap cover, boolean back, Runnable go) {
