@@ -68,7 +68,7 @@ class Arabic(unittest.TestCase):
 class ArabicCode(unittest.TestCase):
     def test_names_counts_search_dates_and_direction(self):
         ui = ROOT / 'android/app/src/main/java/dev/peanuts/ui'
-        srcs = [ui / f for f in ('Lang.java', 'ProgressWords.java', 'ArabicText.java', 'Rtl.java', 'SettingsSearch.java', 'SettingsHelp.java', 'SettingsSections.java', 'DeviceScreens.java')]
+        srcs = [ui / f for f in ('Lang.java', 'ProgressWords.java', 'ArabicText.java', 'Rtl.java', '../SafePrefs.java', '../PrefsXml.java', '../PrefsFiles.java', '../LogTags.java', 'SettingsSearch.java', 'SettingsHelp.java', 'SettingsSections.java', 'DeviceScreens.java')]
         srcs.append(ROOT / 'android/app/src/jvmtest/java/dev/peanuts/ui/ArabicJvmTest.java')
         with tempfile.TemporaryDirectory() as d:
             c = javarun.run(['javac', '-encoding', 'UTF-8', '-Xlint:-deprecation', '-cp', str(jar()), '-d', d, *map(str, srcs)], capture_output=True, text=True)
