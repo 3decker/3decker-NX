@@ -89,6 +89,24 @@ public final class S2Hooks {
     /** The app's game folders (its Settings › Library), where its scan finds this launcher's games too (FoundGames). Null in Asterwake's own build: no row */
     public static volatile Consumer<android.app.Activity> gameFolders;
 
+    /** The app's Switch 1 profile of a title ID, as the versions it is made for ("1.0.15", or ""); null when it has none, or its Switch 1 side has the game
+     *  already. Null in Asterwake's own build: no notice on a Switch 1 game's page (GameSettings.switch1Card) */
+    public static volatile BiFunction<Context, String, String> switch1Profile;
+
+    /** Whether a game of the app's Switch 1 side plays from the picked document of this key (PickedPath.key): its read permission is the app's one, so it stays
+     *  (PickedNup.forget). Null in Asterwake's own build: no other side */
+    public static volatile java.util.function.BiPredicate<Context, String> switch1Picked;
+
+    /** {@link #switch1Profile} for a game that is a Switch 1 one and nothing else here (TitleProbe.switch1Only); null: nothing to say */
+    static String switch1Profile(Context c, String titleId) {
+        BiFunction<Context, String, String> f = switch1Profile;
+        if (f == null || !TitleProbe.switch1Only(titleId) || Profile.curated(titleId) != null) return null;
+        try { return f.apply(c, titleId); } catch (RuntimeException e) { android.util.Log.w("3decker-NX", "Switch 1 profile: " + e); return null; }
+    }
+
+    /** Which versions that profile is made for, as a sentence; "" when it says none */
+    static String switch1Versions(Context c, String versions) { return versions == null || versions.isEmpty() ? "" : t(c, "Its profile there is for version " + versions + "."); }
+
     /** Say a play session's driver to {@link #played}, for the card's own ID too when a Switch 2 Edition plays from it (application: Pack.application, "" for any other
      *  game; the card reports by it); whatever happens there, the game starts */
     static void played(Context c, String titleId, String application) {

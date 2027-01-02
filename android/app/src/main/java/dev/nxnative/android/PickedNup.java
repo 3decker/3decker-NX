@@ -186,6 +186,7 @@ public final class PickedNup implements Nup.Opener {
         if (u == null) return;
         for (Game g : Game.load(c)) if (!g.gameDir.equals(f.getPath()) && u.equals(uriOf(c, new File(g.gameDir)))) return;
         prefs(c).edit().remove(k).commit();
+        if (S2.picked(c, k)) return;   // 3DECKER-NX: the Switch 2 side plays from the same document
         try {
             c.getContentResolver().releasePersistableUriPermission(Uri.parse(u), Intent.FLAG_GRANT_READ_URI_PERMISSION);
         } catch (SecurityException e) { /* not held any more */ }

@@ -93,6 +93,34 @@ final class GameSettings {
         return p != null && p.generated;
     }
 
+    /**
+     * 3DECKER-NX: a Switch 1 game on this list whose profile is on the app's Switch 1 side (S2Hooks.switch1Profile), where it is not yet: said once, until the
+     * player hides it. The button hands over the same file (MainActivity.toSwitch1); this card, its pack and its save stay as they are. The save is never moved:
+     * each side has its own folder, and a backup made here is one that side's Import save reads (test_android_switch1_side.py)
+     */
+    private static void switch1Card(MainActivity a, LinearLayout content, Game g, Runnable again) {
+        File game = new File(g.gameDir);
+        if (Prefs.switch1Hidden(a, g.titleId) || NxPlayback.only(a, g.titleId, game)) return;   // only an NX archive is left: no file that side adds
+        String versions = S2Hooks.switch1Profile(a, g.titleId), picked = PickedNup.uriOf(a, game);
+        if (versions == null || picked == null && !game.exists() || picked != null && Nup.extOf(game.getName()) == null) return;
+        StringBuilder m = new StringBuilder(S2Hooks.t(a, "Its profile is on the Switch 1 side of this app and is not used here."));
+        String made = S2Hooks.switch1Versions(a, versions);
+        if (!made.isEmpty()) m.append(' ').append(made);
+        m.append(' ').append(S2Hooks.t(a, "Adding it there uses this same file and deletes nothing."));
+        File save = Folders.save(a, g);
+        if (save != null && SaveStore.hasFiles(save)) m.append("\n").append(S2Hooks.t(a, "Your save stays here. To take it there, use Back up saves here and then Import save there."));
+        if (picked == null && CopyPlan.inApp(AppStorage.root(a), g.gameDir)) m.append("\n").append(S2Hooks.t(a, "The file is a copy inside the app: do not delete the game here, or it will stop working there too."));
+        LinearLayout card = Ui.add(content, Ui.card(a), 12);
+        card.setPadding(Ui.dp(a, 14), Ui.dp(a, 12), Ui.dp(a, 14), Ui.dp(a, 12));
+        card.addView(Ui.text(a, Words.s("tdx_switch1_title", "A Switch 1 game"), 14, R.color.bn_text, 700));
+        TextView t = Ui.add(card, Ui.small(a, m), 4);
+        t.setTextSize(12);
+        // one under the other: side by side, "Agregar en Switch 1" was cut on a narrow phone
+        Ui.add(card, Ui.action(a, 0, Words.s("tdx_switch1_go", "Add on Switch 1"), Ui.Kind.TONAL,
+                v -> a.toSwitch1(game, picked == null ? null : android.net.Uri.parse(picked), g.titleId)), 8);
+        Ui.add(card, Ui.action(a, 0, S2Hooks.t(a, "Hide"), Ui.Kind.QUIET, v -> { Prefs.hideSwitch1(a, g.titleId); again.run(); }), 4);
+    }
+
     /** A game this app has no profile for, prepared from its own files alone: never shown as a game that is known to work, on every tab, with what it starts without */
     private static void untestedCard(MainActivity a, LinearLayout content, Game g) {
         Profile p = Pack.host(new File(g.packDir), g.titleId), listed = Profile.curated(g.titleId);
@@ -421,6 +449,7 @@ final class GameSettings {
             if (Nup.isNup(new File(g.gameDir))) s.badge(Tx.s(R.string.game_experimental));
             ed.addView(s.view);
         }
+        if (shared && !searching) switch1Card(a, content, g, again);
         if (shared) untestedCard(a, content, g);
         if (shared) shaderUpdateCard(a, content, g, again);
         if (!tab.equals(PERFORMANCE) && !tab.equals(GAME)) { a.gameTab(content, g, tab.equals(SAVES)); return; }

@@ -134,6 +134,12 @@ final class S2 {
             java.util.function.Function<android.content.Context, String> map = Prefs::savedPadMap;
             Class.forName(HOOKS).getField("padMap").set(null, map);
         } catch (ReflectiveOperationException | RuntimeException e) { Log.w(dev.peanuts.LogTags.APP, "Switch 2 side has no button mapping hook: " + e); }
+        try {   // A Switch 1 game on its list that has a profile here: its page says so and offers this side; a module made before it has no such field
+            java.util.function.BiFunction<android.content.Context, String, String> profile = S2::switch1Profile;
+            Class.forName(HOOKS).getField("switch1Profile").set(null, profile);
+            java.util.function.BiPredicate<android.content.Context, String> picked = (c, key) -> names(Prefs.open(c, "games").getString("list", ""), key);
+            Class.forName(HOOKS).getField("switch1Picked").set(null, picked);
+        } catch (ReflectiveOperationException | RuntimeException e) { Log.w(dev.peanuts.LogTags.APP, "Switch 2 side has no Switch 1 profile hook: " + e); }
         try {   // Its settings search matches as this app's own (SettingsSearch: any order, no accents, no case); a module made before it has no such field, and no search
             java.util.function.BiFunction<java.util.List<String[]>, String, java.util.List<Integer>> search = (rows, query) -> {
                 java.util.List<String> titles = new java.util.ArrayList<>(), texts = new java.util.ArrayList<>();
@@ -143,6 +149,22 @@ final class S2 {
             Class.forName(HOOKS).getField("search").set(null, search);
         } catch (ReflectiveOperationException | RuntimeException e) { Log.w(dev.peanuts.LogTags.APP, "Switch 2 side has no search hook: " + e); }
     }
+
+    /** The versions this app's profile of a Switch 1 title is made for; null without a profile, or with the game on this side's list already */
+    static String switch1Profile(android.content.Context c, String id) {
+        Profile p = Profile.of(id);
+        if (p == null) return null;
+        for (Game g : Game.load(c)) if (g.titleId.equalsIgnoreCase(id)) return null;
+        return p.supportedList();
+    }
+
+    /** Whether a game of the Switch 2 side's list plays from the picked document of this key (PickedPath.key: one key for both sides) */
+    static boolean picked(android.content.Context c, String key) {
+        return names(Prefs.open(c, "s2_games").getString("list", ""), key);
+    }
+
+    /** Whether a side's saved list has a game at a stand-in path of this key (picked/&lt;key&gt;/; JSON may write its slashes as \\/) */
+    static boolean names(String list, String key) { return key != null && !key.isEmpty() && list.replace("\\/", "/").contains("/picked/" + key + "/"); }
 
     /** Game folders in its Settings: this app's own, in Settings › Library; a module made before it has no such field */
     private static void gameFolders() {

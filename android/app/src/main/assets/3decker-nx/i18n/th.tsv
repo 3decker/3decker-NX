@@ -8482,3 +8482,8 @@ Add mod (.zip)	เพิ่มม็อด (.zip)
 Looking for your Switch 1 games…	กำลังหาเกม Switch 1 ของคุณ…
 Your Switch 1 games could not be listed. Open this page again to try once more.	แสดงรายการเกม Switch 1 ของคุณไม่ได้ เปิดหน้านี้อีกครั้งเพื่อลองใหม่
 A games folder could not be read: {}.	อ่านโฟลเดอร์เกมไม่ได้: {}
+Its profile is on the Switch 1 side of this app and is not used here.	โปรไฟล์ของเกมนี้อยู่ฝั่ง Switch 1 ของแอปนี้ และที่นี่ไม่ได้ใช้
+Its profile there is for version {}.	โปรไฟล์ฝั่งนั้นทำไว้สำหรับเวอร์ชัน {}
+Adding it there uses this same file and deletes nothing.	การเพิ่มที่ฝั่งนั้นใช้ไฟล์เดียวกันนี้และไม่ลบอะไร
+Your save stays here. To take it there, use Back up saves here and then Import save there.	เซฟของคุณยังอยู่ที่นี่ ถ้าจะย้ายไป ให้ใช้ “สำรองเซฟ” ที่นี่ แล้วใช้ “นำเข้าเซฟ” ที่ฝั่งนั้น
+The file is a copy inside the app: do not delete the game here, or it will stop working there too.	ไฟล์นี้เป็นสำเนาในแอป อย่าลบเกมที่นี่ ไม่อย่างนั้นฝั่งนั้นก็จะใช้ไม่ได้ด้วย

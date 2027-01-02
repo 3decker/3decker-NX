@@ -8482,3 +8482,8 @@ Add mod (.zip)	MOD 추가 (.zip)
 Looking for your Switch 1 games…	Switch 1 게임 찾는 중…
 Your Switch 1 games could not be listed. Open this page again to try once more.	Switch 1 게임 목록을 불러오지 못했습니다. 다시 시도하려면 이 페이지를 다시 여세요.
 A games folder could not be read: {}.	게임 폴더를 읽을 수 없습니다: {}.
+Its profile is on the Switch 1 side of this app and is not used here.	이 게임의 프로필은 이 앱의 Switch 1 쪽에 있고 여기서는 쓰이지 않습니다.
+Its profile there is for version {}.	그쪽 프로필은 버전 {}용입니다.
+Adding it there uses this same file and deletes nothing.	그쪽에 추가하면 이 파일을 그대로 쓰고 아무것도 지우지 않습니다.
+Your save stays here. To take it there, use Back up saves here and then Import save there.	세이브는 여기에 남습니다. 옮기려면 여기서 ‘세이브 백업’을 한 뒤 그쪽에서 ‘세이브 가져오기’를 쓰세요.
+The file is a copy inside the app: do not delete the game here, or it will stop working there too.	이 파일은 앱 안의 복사본입니다. 여기서 게임을 삭제하지 마세요. 그쪽에서도 작동하지 않게 됩니다.
