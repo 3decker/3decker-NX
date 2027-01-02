@@ -7501,6 +7501,9 @@ It does not begin as an NSP, XCI or NCA file does: it may be another kind of fil
 It is not the file its own list describes.	파일 안의 목록이 설명하는 파일과 달라요.
 It likely changed when it was copied or downloaded.	복사하거나 내려받을 때 바뀐 것 같아요.
 Its contents do not match the checksums inside it, so it changed when it was copied or downloaded.	내용이 안에 든 체크섬과 맞지 않아요. 복사하거나 내려받을 때 바뀐 거예요.
+Its contents do not match the checksums inside it.	내용이 안에 든 체크섬과 맞지 않아요.
+It may have changed when it was copied or downloaded, or it may already have been like that.	복사하거나 내려받을 때 바뀌었을 수도 있고, 처음부터 그랬을 수도 있어요.
+If it stops again at the same point, the file itself is the problem: dump it again from your console.	같은 지점에서 다시 멈추면 파일 자체가 문제예요. 콘솔에서 다시 덤프하세요.
 Its parts are stored decrypted, and the app reads game files only as the console dumps them.	내용이 복호화된 채로 저장되어 있어요. 앱은 콘솔에서 덤프한 그대로의 파일만 읽어요.
 None of its parts read with your keys.	내 키로 읽히는 부분이 하나도 없어요.
 One part of it does not read as game data, while its other parts read with your keys, so your keys are fine.	한 부분만 게임 데이터로 읽히지 않고 나머지는 내 키로 읽혀요. 키에는 문제가 없어요.

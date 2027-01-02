@@ -65,6 +65,9 @@ public final class Compressed {
 
     /** 3DECKER-NX (issue #157): what the whole part of the file is against the SHA-256 its title's metadata records (nximport_check_whole) */
     static final int AS_MADE = 1, ALTERED = 2;
+    /** A damaged file: the copy, or the file it was copied from (14 reports of FIFA 23, from nine phone models, stop at one same byte: another copy of that file does not help) */
+    private static final String CHANGED = " It may have changed when it was copied or downloaded, or it may already have been like that. Copy the file again, then build the game again."
+            + " If it stops again at the same point, the file itself is the problem: dump it again from your console.";
     private static final int FOR_LOG = -1;   // the words of the build log, which reports carry: without what only the screen says
 
     /** The same for the screen only, with what the whole part says (AS_MADE, ALTERED; 0: not known) and that one DLC can stay out. Never for the log: reports carry it */
@@ -117,8 +120,7 @@ public final class Compressed {
                     + " help: its key is wrong, or the app reads this file wrongly. Check your keys, or make a new dump from your console." + (dlc ? LEAVE_OUT : "");
         if (!compressed && m.contains(DAMAGED))
             return fileIn(message, "A game file") + " is damaged, so " + game + " was not imported." + same
-                    + " Its contents do not match the checksums inside it, so it changed when it was copied or downloaded. Copy the file again, or dump it again from"
-                    + " your console, then build the game again."
+                    + " Its contents do not match the checksums inside it." + CHANGED
                     // 3DECKER-NX (issue #157): one DLC of many stops the whole game, and nothing said that it can stay out (nximport.c title_what: "<file>: the DLC <id>")
                     + (dlc && whole != FOR_LOG ? LEAVE_OUT : "");
         // PEANUTS (#1697, #1745, #1750): a title's meta NCA that does not read as an NCA, which the importer tells apart by the file's other NCAs (nx_nca.c
@@ -126,8 +128,7 @@ public final class Compressed {
         // 3DECKER-NX: a content NCA the same way: the title's meta NCA has read with these keys by then
         if (m.contains("does not read as an nca") && m.contains("other ncas read with the same keys") || !compressed && !m.contains(".cnmt.nca") && m.contains(": not an nca (wrong header key"))
             return fileIn(message, "A game file") + " is damaged, so " + game + " was not imported." + same + " One part of it does not read as game data, while its"
-                    + " other parts read with your keys, so your keys are fine. It likely changed when it was copied or downloaded. Copy the file again, or dump it again"
-                    + " from your console, then build the game again.";
+                    + " other parts read with your keys, so your keys are fine." + CHANGED;
         if (m.contains("does not read as an nca") && m.contains("header is not encrypted"))
             return fileIn(message, "A game file") + " was changed by a tool after it was dumped, so " + game + " was not imported." + same + " Its parts are stored"
                     + " decrypted, and the app reads game files only as the console dumps them. Dump the game again from your console, then build the game again.";

@@ -7497,6 +7497,9 @@ It does not begin as an NSP, XCI or NCA file does: it may be another kind of fil
 It is not the file its own list describes.	Ini bukan file yang dijelaskan daftarnya sendiri.
 It likely changed when it was copied or downloaded.	Kemungkinan berubah saat disalin atau diunduh.
 Its contents do not match the checksums inside it, so it changed when it was copied or downloaded.	Isinya tidak cocok dengan checksum di dalamnya, jadi berubah saat disalin atau diunduh.
+Its contents do not match the checksums inside it.	Isinya tidak cocok dengan checksum di dalamnya.
+It may have changed when it was copied or downloaded, or it may already have been like that.	Mungkin berubah saat disalin atau diunduh, atau mungkin memang sudah begitu sejak awal.
+If it stops again at the same point, the file itself is the problem: dump it again from your console.	Kalau berhenti lagi di titik yang sama, masalahnya ada di file itu sendiri: dump lagi dari konsolmu.
 Its parts are stored decrypted, and the app reads game files only as the console dumps them.	Bagian-bagiannya tersimpan tanpa enkripsi, padahal aplikasi hanya membaca file persis seperti hasil dump konsol.
 None of its parts read with your keys.	Tidak ada bagiannya yang terbaca dengan key kamu.
 One part of it does not read as game data, while its other parts read with your keys, so your keys are fine.	Satu bagian tidak terbaca sebagai data game, sedangkan bagian lain terbaca dengan key kamu, jadi key kamu tidak bermasalah.

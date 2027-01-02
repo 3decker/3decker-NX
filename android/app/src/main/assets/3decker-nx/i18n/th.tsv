@@ -7501,6 +7501,9 @@ It does not begin as an NSP, XCI or NCA file does: it may be another kind of fil
 It is not the file its own list describes.	ไม่ใช่ไฟล์ตามที่รายการข้างในระบุไว้
 It likely changed when it was copied or downloaded.	น่าจะเปลี่ยนไปตอนคัดลอกหรือดาวน์โหลด
 Its contents do not match the checksums inside it, so it changed when it was copied or downloaded.	เนื้อหาไม่ตรงกับค่าตรวจสอบข้างใน จึงเปลี่ยนไปตอนคัดลอกหรือดาวน์โหลด
+Its contents do not match the checksums inside it.	เนื้อหาไม่ตรงกับค่าตรวจสอบข้างใน
+It may have changed when it was copied or downloaded, or it may already have been like that.	อาจเปลี่ยนไปตอนคัดลอกหรือดาวน์โหลด หรืออาจเป็นแบบนั้นอยู่แล้วตั้งแต่แรก
+If it stops again at the same point, the file itself is the problem: dump it again from your console.	ถ้าหยุดที่จุดเดิมอีก ปัญหาอยู่ที่ตัวไฟล์เอง ให้ดัมพ์จากเครื่องของคุณอีกครั้ง
 Its parts are stored decrypted, and the app reads game files only as the console dumps them.	ส่วนต่าง ๆ ถูกเก็บแบบถอดรหัสแล้ว แอปอ่านได้เฉพาะไฟล์แบบที่เครื่องดัมพ์ออกมา
 None of its parts read with your keys.	ไม่มีส่วนใดอ่านได้ด้วยคีย์ของคุณ
 One part of it does not read as game data, while its other parts read with your keys, so your keys are fine.	มีส่วนหนึ่งอ่านเป็นข้อมูลเกมไม่ได้ แต่ส่วนอื่นอ่านได้ด้วยคีย์ของคุณ คีย์จึงไม่มีปัญหา

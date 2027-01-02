@@ -6190,6 +6190,25 @@
    "area": "juego"
   },
   {
+   "id": "2.1.8-archivo-que-no-coincide",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Cuando un archivo de juego no coincide con sus propias sumas de control, el aviso ya no dice que la culpa fue de la copia o la descarga. Dice que pudo cambiar al copiarlo o que quizá ya estaba así, y que si se detiene otra vez en el mismo punto hay que volver a sacarlo de tu consola, porque copiar el mismo archivo no ayuda. No lo hemos probado en un teléfono.",
+    "pt": "Quando um arquivo de jogo não bate com as próprias somas de verificação, o aviso não diz mais que a culpa foi da cópia ou do download. Diz que ele pode ter mudado na cópia ou que talvez já estivesse assim, e que, se parar de novo no mesmo ponto, é preciso refazer o dump no seu console, porque copiar o mesmo arquivo não ajuda. Ainda não testamos em um celular.",
+    "en": "When a game file does not match its own checksums, the message no longer blames the copy or the download. It says the file may have changed in the copy or may already have been like that, and that if it stops again at the same point you need a new dump from your console, because copying the same file again does not help. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.8-archivo-danado-importar",
    "version": "2.1.8",
    "date": "-",

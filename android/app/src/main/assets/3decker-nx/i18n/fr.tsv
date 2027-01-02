@@ -7501,6 +7501,9 @@ It does not begin as an NSP, XCI or NCA file does: it may be another kind of fil
 It is not the file its own list describes.	Ce n'est pas le fichier que décrit sa propre liste.
 It likely changed when it was copied or downloaded.	Il a sans doute changé pendant la copie ou le téléchargement.
 Its contents do not match the checksums inside it, so it changed when it was copied or downloaded.	Son contenu ne correspond pas à ses sommes de contrôle, il a donc changé pendant la copie ou le téléchargement.
+Its contents do not match the checksums inside it.	Son contenu ne correspond pas à ses sommes de contrôle.
+It may have changed when it was copied or downloaded, or it may already have been like that.	Il a peut-être changé pendant la copie ou le téléchargement, ou il était peut-être déjà ainsi.
+If it stops again at the same point, the file itself is the problem: dump it again from your console.	S'il s'arrête encore au même endroit, le problème vient du fichier lui-même : refaites le dump depuis votre console.
 Its parts are stored decrypted, and the app reads game files only as the console dumps them.	Ses parties sont stockées déchiffrées, et l'app ne lit les fichiers que tels que la console les extrait.
 None of its parts read with your keys.	Aucune de ses parties ne se lit avec vos clés.
 One part of it does not read as game data, while its other parts read with your keys, so your keys are fine.	Une partie ne se lit pas comme des données de jeu, mais les autres se lisent avec vos clés : vos clés sont donc bonnes.

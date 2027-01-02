@@ -7498,6 +7498,9 @@ It does not begin as an NSP, XCI or NCA file does: it may be another kind of fil
 It is not the file its own list describes.	ليس الملف الذي تصفه قائمته الداخلية.
 It likely changed when it was copied or downloaded.	على الأرجح تغيّر عند نسخه أو تنزيله.
 Its contents do not match the checksums inside it, so it changed when it was copied or downloaded.	محتواه لا يطابق أرقام التحقق التي بداخله، أي أنه تغيّر عند نسخه أو تنزيله.
+Its contents do not match the checksums inside it.	محتواه لا يطابق أرقام التحقق التي بداخله.
+It may have changed when it was copied or downloaded, or it may already have been like that.	ربما تغيّر عند نسخه أو تنزيله، أو ربما كان هكذا من قبل.
+If it stops again at the same point, the file itself is the problem: dump it again from your console.	إذا توقف مرة أخرى عند النقطة نفسها، فالمشكلة في الملف نفسه: أعد إنشاء dump من جهازك.
 Its parts are stored decrypted, and the app reads game files only as the console dumps them.	أجزاؤه محفوظة دون تشفير، والتطبيق لا يقرأ الملفات إلا كما يستخرجها الجهاز.
 None of its parts read with your keys.	لا يُقرأ أي جزء منه بمفاتيحك.
 One part of it does not read as game data, while its other parts read with your keys, so your keys are fine.	جزء واحد منه لا يُقرأ كبيانات لعبة بينما تُقرأ أجزاؤه الأخرى بمفاتيحك، فمفاتيحك سليمة.

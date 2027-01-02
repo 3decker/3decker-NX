@@ -132,8 +132,9 @@ class Logic(unittest.TestCase):
             'Game [DLC].xci: abc.nca lies outside its file (1576726 + 128254464 > 100663296 bytes): the file is cut off': 'Game [DLC].xci' + cut,
             'abc.nca: lies outside its file (1 + 2 > 2): a cut-off dump?': 'A game file' + cut,   # the message before the file's name was in it
         })
-        bad = (' is damaged, so Kart was not imported. Nothing was changed. Its contents do not match the checksums inside it, so it changed when it was copied or'
-               ' downloaded. Copy the file again, or dump it again from your console, then build the game again.')
+        bad = (' is damaged, so Kart was not imported. Nothing was changed. Its contents do not match the checksums inside it. It may have changed when it was copied or'
+               ' downloaded, or it may already have been like that. Copy the file again, then build the game again. If it stops again at the same point, the file itself is the'
+               ' problem: dump it again from your console.')
         leave = " Or leave only this DLC out: on the game's page, under Game files, tap Choose beside DLC. The game and its other DLC do not need it."
         # the screen adds that one DLC can stay out (issue #157); the log, which reports carry, does not
         dlc = 'X2 [DLC].nsp: the DLC 010078d000f8900a is damaged: hash level 1 of its RomFS does not match its checksum'
@@ -182,8 +183,9 @@ class Logic(unittest.TestCase):
 
     def test_meta_not_nca_in_a_players_words(self):   # a meta NCA that does not read as an NCA (nx_nca.c meta_not_nca; issues #1697, #1745, #1750)
         damaged = ('EoW [01008CF01BAAC000][v0].nsp is damaged, so Kart was not imported. Nothing was changed. One part of it does not read as game data, while its'
-                   ' other parts read with your keys, so your keys are fine. It likely changed when it was copied or downloaded. Copy the file again, or dump it again'
-                   ' from your console, then build the game again.')
+                   ' other parts read with your keys, so your keys are fine. It may have changed when it was copied or'
+                   ' downloaded, or it may already have been like that. Copy the file again, then build the game again. If it stops again at the same point, the file itself is the'
+                   ' problem: dump it again from your console.')
         msg = ('EoW [01008CF01BAAC000][v0].nsp: 2f0192658a2c19c89163099bffa425de.cnmt.nca does not read as an NCA, while the file\'s other NCAs read with the same'
                ' keys: the file is damaged')
         self.assertEqual(self.java('fail', msg, 'Kart', 1), damaged)
