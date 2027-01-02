@@ -8368,3 +8368,22 @@ Installed, {}	مثبَّت، {}
 You ticked {}	حدّدت {}
 Nothing changed. Connect to download {}.	لم يتغير شيء. اتصل بالإنترنت لتنزيل {}.
 You free up {}. Your saves and your games stay.	ستوفّر {}. تبقى حفظاتك وألعابك.
+Check	فحص
+Check data	فحص البيانات
+Data checked	تم فحص البيانات
+Data not checked	لم تُفحص البيانات
+Its data does not match its checksums	بياناته لا تطابق أرقام التحقق
+Data that cannot be checked	بيانات لا يمكن فحصها
+The app is reading game files now. Check this game when it has finished.	يقرأ التطبيق ملفات ألعاب الآن. افحص هذه اللعبة عندما ينتهي.
+The app plays these files without checking their data first. This check reads the whole game once ({}) and compares it with the checksums inside it.	يشغّل التطبيق هذه الملفات دون فحص بياناتها أولًا. يقرأ هذا الفحص اللعبة كلها مرة واحدة ({}) ويقارنها بأرقام التحقق التي بداخلها.
+It can take several minutes. It changes nothing, and you can stop it.	قد يستغرق ذلك عدة دقائق. لا يغيّر شيئًا، ويمكنك إيقافه.
+The data of {} matches the checksums inside its files.	بيانات {} تطابق أرقام التحقق داخل ملفاتها.
+Part of this game has no checksums the app knows, so it could not be checked. The rest matches.	جزء من هذه اللعبة ليست له أرقام تحقق يعرفها التطبيق، لذلك تعذر فحصه. الباقي مطابق.
+{} does not match the checksums inside it.	{} لا يطابق أرقام التحقق التي بداخله.
+Copy the file again, then check it again.	انسخ الملف من جديد، ثم افحصه مرة أخرى.
+If it still does not match, the file itself is the problem: dump it again from your console.	إذا ظل غير مطابق، فالمشكلة في الملف نفسه: أعد إنشاء dump من جهازك.
+The app could not read all of the game's data, so it does not know whether it is whole.	تعذر على التطبيق قراءة كل بيانات اللعبة، لذلك لا يعرف إن كانت كاملة.
+Check that the files are where they were, and your keys in Settings › Console.	تأكد من أن الملفات في مكانها، ومن مفاتيحك في الإعدادات › الجهاز.
+Direct NSP/XCI: the game reads your original NSP/XCI files, with no .nup copy. Keep them where they are. An import checks the game's data as it copies it; this way does not, and Check data does it when you want.	NSP/XCI مباشرة: تقرأ اللعبة ملفات NSP/XCI الأصلية، بلا نسخة .nup. أبقِها مكانها. الاستيراد يفحص بيانات اللعبة أثناء نسخها؛ أما هذه الطريقة فلا، ويمكنك فحصها متى شئت من «فحص البيانات».
+A check found data in these files that does not match its checksums.	وجد الفحص في هذه الملفات بيانات لا تطابق أرقام التحقق.
+You can still play, but the game may stop or look wrong where it reads that data.	ما زال بإمكانك اللعب، لكن اللعبة قد تتوقف أو تظهر بشكل خاطئ عندما تقرأ تلك البيانات.

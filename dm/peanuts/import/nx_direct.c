@@ -782,3 +782,46 @@ int64_t nximport_romfs_read_file(const char *spec, const char *rel_path, void *b
     nximport_romfs_close(r);
     return got;
 }
+
+static _Atomic int check_stop;
+void nximport_romfs_check_stop(int on) { atomic_store(&check_stop, on ? 1 : 0); }
+
+// The name of the file of the spec an NCA is read from
+static const char *spec_file(const NxRomfs *r, const NxNca *n) {
+    for (int i = 0; i < r->nc; i++) if (r->c[i].fd == n->fd) return leaf_of(r->c[i].path);
+    return "";
+}
+
+int nximport_romfs_check(const char *spec, void (*progress)(void *, const char *, long long, long long), void *user) {
+    enum { STEP = 4 << 20 };
+    NxRomfs *r = nximport_romfs_open(spec);
+    if (!r) return -1;
+    const char *file = spec_file(r, r->top);
+    NxSection *s = &r->top->sec[r->sec];
+    uint64_t size = s->crypt_type == 4 ? s->bktr->total : s->size, done = 0, all = 0;
+    uint8_t *buf = malloc(STEP);
+    int rc = -1;
+    if (!buf) nx_err("out of memory");
+    // what a patch keeps of the base is checked as the base's too, so the message names the file that changed, as an import's does
+    else if (s->crypt_type == 4 && r->has_base && s->base && s->base_sec >= 0 && nx_sec_verify(s->base, s->base_sec, spec_file(r, s->base))) rc = -1;
+    else if (!(rc = nx_sec_verify(r->top, r->sec, file))) {
+        nx_sec_check_count(r->top, r->sec, &done, &all);
+        if (!all) rc = 2;
+        for (uint64_t o = 0; !rc && o < size; o += STEP) {
+            size_t n = size - o < STEP ? (size_t)(size - o) : STEP;
+            if (atomic_load(&check_stop)) { nx_err("the check was stopped"); rc = 3; break; }
+            if (nx_sec_read_raw(r->top, r->sec, o, buf, n)) { rc = -1; break; }
+            if (progress) progress(user, "check", (long long)(o + n), (long long)size);
+        }
+    }
+    if (rc < 0) {   // nx_verify.c's words for bytes that are there and wrong; "cannot be read" is the storage's or the keys'
+        const char *why = nximport_last_error();
+        rc = strstr(why, " is damaged: ") && !strstr(why, "cannot be read") ? 1 : -1;
+    } else if (!rc) {
+        nx_sec_check_count(r->top, r->sec, &done, &all);
+        if (done != all) { nx_err("%s: %llu of %llu blocks were read", file, (unsigned long long)done, (unsigned long long)all); rc = -1; }
+    }
+    free(buf);
+    nximport_romfs_close(r);
+    return rc;
+}

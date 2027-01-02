@@ -887,6 +887,7 @@ public final class BuildService extends Service {
             File directDir = new File(dir, "direct");
             if (NspDirect.upToDate(directDir, inputs)) {
                 log("import: direct NSP/XCI already up to date: " + directDir);
+                log("import: direct data: " + directData(directDir));
                 progress("import", percent.skip(BuildPercent.IMPORT, SystemClock.elapsedRealtime()), "Game files ready (direct)");
                 return directDir;
             }
@@ -960,6 +961,14 @@ public final class BuildService extends Service {
         return ok;
     }
 
+    /** 3DECKER-NX: whether a direct game's data was checked, in fixed words (DirectCheck.words): a direct build reads only its code */
+    private String directData(File dir) {
+        try {
+            NspDirect.Manifest m = NspDirect.read(dir);
+            return DirectCheck.words(DirectCheck.known(m, dev.peanuts.PeanutsPrefs.directChecked(this, m.dir), f -> dev.peanuts.PeanutsPrefs.importFailed(this, f)));
+        } catch (IOException e) { return DirectCheck.words(DirectCheck.NOT_YET); }
+    }
+
     /** Direct NSP/XCI ExeFS-only extraction under the import watchdog (zero RomFS bytes copied). */
     private File runDirectExtract(BuildRequest r, List<File> inputs, File directDir) throws IOException {
         if (!Importer.available()) throw new IOException("This app version cannot read NSP or XCI files directly. Build from a .nup or a dump folder instead.");
@@ -1018,6 +1027,7 @@ public final class BuildService extends Service {
             if (existed) markPacksStale(r, directDir);
             long took = Math.max(1, System.currentTimeMillis() - t0);
             log("import: direct NSP/XCI ready in " + String.format(Locale.ROOT, "%.2f", took / 1000.0) + " s (zero RomFS copied)");
+            log("import: direct data: " + directData(directDir));
             progress("import", percent.finish(BuildPercent.IMPORT, SystemClock.elapsedRealtime()), "Game code extracted (direct)");
             return directDir;
         } catch (ReflectiveOperationException e) {
@@ -1164,6 +1174,9 @@ public final class BuildService extends Service {
                     show("import", lastPercent, Compressed.stepText(step, done, total));
                 });
                 if (cancelled) throw new BuildListener.Failure("Build cancelled." + kept, BuildListener.CANCELLED);
+                // 3DECKER-NX: kept, so that the same file played directly next says so (not for a file that is as it was made: its key, or the app's reading, is wrong)
+                File altered = whole == Compressed.AS_MADE ? null : DirectCheck.altered(why, inputs);
+                if (altered != null) dev.peanuts.PeanutsPrefs.importFailed(this, altered, DirectCheck.mark(altered));
                 throw importFailure(rc, why, !deleted, deleted ? kept : "", again ? kept : "", whole);
             }
             // A pack made from the file this import replaces (Import again, or inputs newer than the .nup) was made from other game files: marked before the
@@ -1173,6 +1186,7 @@ public final class BuildService extends Service {
         } catch (ReflectiveOperationException e) {
             throw new IOException("The import could not start because of a problem in the app. " + Prepare.RETRY_SHARE + "\n" + e.getMessage());
         }
+        for (File f : inputs) dev.peanuts.PeanutsPrefs.importFailed(this, f, null);   // it read well this time
         dev.peanuts.PeanutsPrefs.nupMade(this, out);   // 3DECKER-NX: this app made it (Clear this build)
         long took = Math.max(1, System.currentTimeMillis() - importStart);
         log("import: done in " + took / 1000 + " s, " + BuildLogBundle.size(out.length()) + " (" + BuildLogBundle.size(out.length() * 1000 / took) + "/s)");

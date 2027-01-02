@@ -8371,3 +8371,22 @@ Installed, {}	ติดตั้งแล้ว, {}
 You ticked {}	เลือกไว้ {}
 Nothing changed. Connect to download {}.	ไม่มีอะไรเปลี่ยน เชื่อมต่ออินเทอร์เน็ตเพื่อดาวน์โหลด {}
 You free up {}. Your saves and your games stay.	คุณจะได้พื้นที่คืน {} เซฟและเกมของคุณยังอยู่
+Check	ตรวจ
+Check data	ตรวจข้อมูล
+Data checked	ตรวจข้อมูลแล้ว
+Data not checked	ยังไม่ได้ตรวจข้อมูล
+Its data does not match its checksums	ข้อมูลไม่ตรงกับค่าตรวจสอบ
+Data that cannot be checked	ข้อมูลที่ตรวจไม่ได้
+The app is reading game files now. Check this game when it has finished.	ตอนนี้แอปกำลังอ่านไฟล์เกม ตรวจเกมนี้เมื่อเสร็จแล้ว
+The app plays these files without checking their data first. This check reads the whole game once ({}) and compares it with the checksums inside it.	แอปเล่นไฟล์เหล่านี้โดยไม่ได้ตรวจข้อมูลก่อน การตรวจนี้อ่านทั้งเกมหนึ่งครั้ง ({}) แล้วเทียบกับค่าตรวจสอบข้างใน
+It can take several minutes. It changes nothing, and you can stop it.	อาจใช้เวลาหลายนาที ไม่เปลี่ยนแปลงอะไร และคุณหยุดได้
+The data of {} matches the checksums inside its files.	ข้อมูลของ {} ตรงกับค่าตรวจสอบในไฟล์
+Part of this game has no checksums the app knows, so it could not be checked. The rest matches.	บางส่วนของเกมนี้ไม่มีค่าตรวจสอบที่แอปรู้จัก จึงตรวจไม่ได้ ส่วนที่เหลือตรงกัน
+{} does not match the checksums inside it.	{} ไม่ตรงกับค่าตรวจสอบข้างใน
+Copy the file again, then check it again.	คัดลอกไฟล์ใหม่ แล้วตรวจอีกครั้ง
+If it still does not match, the file itself is the problem: dump it again from your console.	ถ้ายังไม่ตรง ปัญหาอยู่ที่ตัวไฟล์เอง ให้ดัมพ์จากเครื่องของคุณอีกครั้ง
+The app could not read all of the game's data, so it does not know whether it is whole.	แอปอ่านข้อมูลเกมได้ไม่ครบ จึงไม่รู้ว่าข้อมูลสมบูรณ์หรือไม่
+Check that the files are where they were, and your keys in Settings › Console.	ตรวจดูว่าไฟล์ยังอยู่ที่เดิม และคีย์ของคุณอยู่ใน การตั้งค่า › คอนโซล
+Direct NSP/XCI: the game reads your original NSP/XCI files, with no .nup copy. Keep them where they are. An import checks the game's data as it copies it; this way does not, and Check data does it when you want.	NSP/XCI โดยตรง: เกมอ่านไฟล์ NSP/XCI ต้นฉบับของคุณ ไม่มีสำเนา .nup เก็บไว้ที่เดิม การนำเข้าจะตรวจข้อมูลเกมขณะคัดลอก แต่วิธีนี้ไม่ตรวจ กด ตรวจข้อมูล ได้เมื่อต้องการ
+A check found data in these files that does not match its checksums.	การตรวจพบข้อมูลในไฟล์เหล่านี้ที่ไม่ตรงกับค่าตรวจสอบ
+You can still play, but the game may stop or look wrong where it reads that data.	คุณยังเล่นได้ แต่เกมอาจหยุดหรือแสดงผลผิดเมื่ออ่านข้อมูลนั้น

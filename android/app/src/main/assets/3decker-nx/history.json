@@ -5556,6 +5556,25 @@
    ]
   },
   {
+   "id": "2.1.8-revisar-datos-directos",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Con «Cargar NSP / XCI directamente», la app no revisa los datos del juego al prepararlo, así que un archivo dañado podía pasar sin aviso. Ahora la página del juego dice «Datos sin revisar» y tiene un botón, Revisar datos, que los compara con sus sumas de control. Solo lee, puedes detenerlo y no hay que preparar nada otra vez. Si una importación ya había fallado por ese archivo, la página lo dice en rojo; puedes jugar igual. No lo hemos probado en un teléfono.",
+    "pt": "Com «Carregar NSP / XCI diretamente», o app não verifica os dados do jogo ao preparar, então um arquivo danificado podia passar sem aviso. Agora a página do jogo diz «Dados não verificados» e tem um botão, Verificar dados, que os compara com as somas de verificação. Ele só lê, você pode parar e não é preciso preparar nada de novo. Se uma importação já tinha falhado por causa desse arquivo, a página avisa em vermelho; você pode jogar mesmo assim. Ainda não testamos em um celular.",
+    "en": "With \"Load NSP / XCI directly\", the app does not check the game's data when it prepares it, so a damaged file could pass without a word. The game's page now says \"Data not checked\" and has a button, Check data, that compares it with its checksums. It only reads, you can stop it, and nothing needs preparing again. If an import had already failed on that file, the page says so in red; you can still play. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.8-requiem-espera-de-sombreadores",
    "version": "2.1.8",
    "date": "-",

@@ -8371,3 +8371,22 @@ Installed, {}	설치됨, {}
 You ticked {}	{}개 선택함
 Nothing changed. Connect to download {}.	바뀐 것은 없습니다. {}을(를) 다운로드하려면 인터넷에 연결하세요.
 You free up {}. Your saves and your games stay.	{}의 공간이 생깁니다. 세이브와 게임은 그대로 남습니다.
+Check	확인하기
+Check data	데이터 확인
+Data checked	데이터 확인됨
+Data not checked	데이터 확인 안 됨
+Its data does not match its checksums	데이터가 체크섬과 맞지 않아요
+Data that cannot be checked	확인할 수 없는 데이터
+The app is reading game files now. Check this game when it has finished.	앱이 지금 게임 파일을 읽고 있어요. 끝나면 이 게임을 확인하세요.
+The app plays these files without checking their data first. This check reads the whole game once ({}) and compares it with the checksums inside it.	앱은 이 파일의 데이터를 먼저 확인하지 않고 게임을 실행해요. 이 확인은 게임 전체({})를 한 번 읽고 안에 든 체크섬과 비교해요.
+It can take several minutes. It changes nothing, and you can stop it.	몇 분 걸릴 수 있어요. 아무것도 바꾸지 않고, 중간에 멈출 수 있어요.
+The data of {} matches the checksums inside its files.	{}의 데이터가 파일 안의 체크섬과 맞아요.
+Part of this game has no checksums the app knows, so it could not be checked. The rest matches.	이 게임의 일부에는 앱이 아는 체크섬이 없어서 확인하지 못했어요. 나머지는 맞아요.
+{} does not match the checksums inside it.	{}의 내용이 안에 든 체크섬과 맞지 않아요.
+Copy the file again, then check it again.	파일을 다시 복사한 다음, 다시 확인하세요.
+If it still does not match, the file itself is the problem: dump it again from your console.	그래도 맞지 않으면 파일 자체가 문제예요. 콘솔에서 다시 덤프하세요.
+The app could not read all of the game's data, so it does not know whether it is whole.	앱이 게임 데이터를 모두 읽지 못해서 온전한지 알 수 없어요.
+Check that the files are where they were, and your keys in Settings › Console.	파일이 원래 자리에 있는지, 설정 › 콘솔에 키가 있는지 확인하세요.
+Direct NSP/XCI: the game reads your original NSP/XCI files, with no .nup copy. Keep them where they are. An import checks the game's data as it copies it; this way does not, and Check data does it when you want.	NSP/XCI 직접 읽기: 게임이 .nup 사본 없이 원본 NSP/XCI 파일을 읽어요. 그 자리에 두세요. 가져오기는 복사하면서 게임 데이터를 확인하지만 이 방식은 확인하지 않아요. 원할 때 '데이터 확인'으로 확인할 수 있어요.
+A check found data in these files that does not match its checksums.	검사에서 이 파일들에 체크섬과 맞지 않는 데이터가 발견됐어요.
+You can still play, but the game may stop or look wrong where it reads that data.	그래도 플레이할 수 있지만, 그 데이터를 읽을 때 게임이 멈추거나 화면이 이상할 수 있어요.

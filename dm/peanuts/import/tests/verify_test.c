@@ -220,6 +220,31 @@ int main(void) {
     { const char *e[] = { what_base, "hash level 1 of its RomFS does not match its checksum", NULL }; refused("a byte of the base's first hash level", in, 2, TID, e); }
     copy_file(g.base, bp); flip(bp, b.e->off + 0x400 + 0x200 + 0x18);
     { const char *e[] = { what_base, "the header of its RomFS does not match its checksum", NULL }; refused("a byte of the base's RomFS fs header", in, 2, TID, e); }
+    // 3DECKER-NX: the same damaged bytes in a direct game: the extract never reads the RomFS's data, so it goes through, and only nximport_romfs_check says so
+    { char spec[1500], dout[700], t[20]; snprintf(spec, sizeof spec, "nsp:%s|%s", bp, up); snprintf(dout, sizeof dout, "%s/direct", dir); snprintf(t, sizeof t, "%016llx", (unsigned long long)TID);
+      long long before; nximport_romfs_check_stop(0);
+      copy_file(g.base, bp); copy_file(g.upd, up);
+      CHECK(!nximport_extract_exefs(dout, in, 2, t, NULL, NULL), "direct: whole files extract (%s)", nximport_last_error());
+      ticks = 0; int rc = nximport_romfs_check(spec, tick, NULL); before = tick_total;
+      CHECK(rc == 0 && ticks && tick_done == tick_total, "direct: whole files match, the progress reaches the end (%d, %s)", rc, rc ? nximport_last_error() : "");
+      flip(bp, at_sec(&b, 1, FX_HASH + g.bf[kept].at + g.bf[kept].size / 2));
+      CHECK(!nximport_extract_exefs(dout, in, 2, t, NULL, NULL), "direct: a changed base byte the game reads extracts without a word");
+      rc = nximport_romfs_check(spec, NULL, NULL);
+      CHECK(rc == 1 && strstr(nximport_last_error(), "base.nsp is damaged: ") && strstr(nximport_last_error(), "of its RomFS do not match their checksum"), "  the check finds it, in the base (%d: %s)", rc, nximport_last_error());
+      copy_file(g.base, bp); flip(up, at_sec(&u, 1, carried(&u, FX_HASH + g.uf[own].at + g.uf[own].size - 1)));
+      CHECK(!nximport_extract_exefs(dout, in, 2, t, NULL, NULL), "direct: a changed byte of the update's own file extracts without a word");
+      rc = nximport_romfs_check(spec, NULL, NULL);
+      CHECK(rc == 1 && strstr(nximport_last_error(), "update.nsp is damaged: "), "  the check finds it and names the file (%d: %s)", rc, nximport_last_error());
+      copy_file(g.upd, up); nximport_romfs_check_stop(1); rc = nximport_romfs_check(spec, NULL, NULL); nximport_romfs_check_stop(0);
+      CHECK(rc == 3, "direct: Stop ends the check (%d)", rc);
+      nximport_cancel(1); rc = nximport_romfs_check(spec, NULL, NULL); nximport_cancel(0);
+      CHECK(rc == 0, "  an import's Stop does not (%d)", rc);
+      snprintf(spec, sizeof spec, "nsp:%s", bp); rc = nximport_romfs_check(spec, tick, NULL);
+      CHECK(rc == 0 && before > 0, "direct: the base alone matches (%d)", rc);
+      snprintf(spec, sizeof spec, "nsp:%s|aoc/1", a.path); rc = nximport_romfs_check(spec, NULL, NULL);
+      CHECK(rc == 0, "direct: an add-on matches (%d, %s)", rc, rc ? nximport_last_error() : "");
+      snprintf(spec, sizeof spec, "nsp:%s/none.nsp", dir); rc = nximport_romfs_check(spec, NULL, NULL);
+      CHECK(rc == -1, "direct: a file that is not there is not called damaged (%d: %s)", rc, nximport_last_error()); }
     unlocate(&u); unlocate(&b);
     // an LZ4-compressed base: a byte of its stored (compressed) data, with the base's package kept so that all of it is read
     { Loc l; locate(gl.base, &l); uint64_t mid = FX_HASH + (l.n.sec[1].size - FX_HASH) / 3;

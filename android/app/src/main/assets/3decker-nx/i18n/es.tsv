@@ -8129,3 +8129,22 @@ Installed, {}	Instalada, {}
 You ticked {}	Marcaste {}
 Nothing changed. Connect to download {}.	No cambió nada. Conéctate para descargar {}.
 You free up {}. Your saves and your games stay.	Liberas {}. Tus partidas y tus juegos se quedan.
+Check	Revisar
+Check data	Revisar datos
+Data checked	Datos revisados
+Data not checked	Datos sin revisar
+Its data does not match its checksums	Sus datos no coinciden con sus sumas de control
+Data that cannot be checked	Datos que no se pueden revisar
+The app is reading game files now. Check this game when it has finished.	La app está leyendo archivos de juego ahora. Revisa este juego cuando termine.
+The app plays these files without checking their data first. This check reads the whole game once ({}) and compares it with the checksums inside it.	La app juega con estos archivos sin revisar antes sus datos. Esta revisión lee el juego entero una vez ({}) y lo compara con las sumas de control que lleva dentro.
+It can take several minutes. It changes nothing, and you can stop it.	Puede tardar varios minutos. No cambia nada y puedes detenerla.
+The data of {} matches the checksums inside its files.	Los datos de {} coinciden con las sumas de control que llevan dentro sus archivos.
+Part of this game has no checksums the app knows, so it could not be checked. The rest matches.	Una parte de este juego no tiene sumas de control que la app conozca, así que no se pudo revisar. El resto coincide.
+{} does not match the checksums inside it.	{} no coincide con las sumas de control que lleva dentro.
+Copy the file again, then check it again.	Copia el archivo otra vez y vuelve a revisarlo.
+If it still does not match, the file itself is the problem: dump it again from your console.	Si sigue sin coincidir, el problema es el propio archivo: vuélcalo de nuevo desde tu consola.
+The app could not read all of the game's data, so it does not know whether it is whole.	La app no pudo leer todos los datos del juego, así que no sabe si están completos.
+Check that the files are where they were, and your keys in Settings › Console.	Comprueba que los archivos sigan donde estaban, y tus claves en Ajustes › Consola.
+Direct NSP/XCI: the game reads your original NSP/XCI files, with no .nup copy. Keep them where they are. An import checks the game's data as it copies it; this way does not, and Check data does it when you want.	NSP/XCI directo: el juego lee tus archivos NSP/XCI originales, sin copia .nup. Déjalos donde están. Una importación revisa los datos del juego al copiarlos; así no se revisan, y Revisar datos lo hace cuando quieras.
+A check found data in these files that does not match its checksums.	Una revisión encontró en estos archivos datos que no coinciden con sus sumas de control.
+You can still play, but the game may stop or look wrong where it reads that data.	Puedes jugar igual, pero el juego puede cerrarse o verse mal cuando lea esos datos.

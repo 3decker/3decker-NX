@@ -86,6 +86,9 @@ When the first hash layer does not match, altered bytes and a wrong title key lo
 NCA whole and compares it with the SHA-256 its CNMT records: as it was made (the key or this reader is wrong), altered, or nothing to compare. A good import never runs it.
 The app says it on the card only; the build log, which reports carry, stays as it was (`peanuts/tests/test_whole_part.py`).
 
+A direct build (`nximport_extract_exefs`) copies no RomFS, so none of this runs for its data: `verify_test` shows an altered file go through it. `nximport_romfs_check`
+makes the same check of what the run-time reader opens, when the player taps **Check data** (`dev.peanuts.build.DirectCheck`). <!-- 3DECKER-NX -->
+
 `NX_DEBUG=1` prints each check as it is set up and, after a `.nup` is written, how many blocks of each checked section were read.
 
 Tests: `verify_test` (off Windows; ctest). The fixture's NCAs carry real hash layers and fs header hashes (`tests/nsp_fixture.h` `fx_layers`): a plain and an
