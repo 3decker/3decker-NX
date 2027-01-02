@@ -85,6 +85,8 @@ sentence shape (`BuildListener.FILE_DAMAGED`: the game's sheet, no Retry).
 When the first hash layer does not match, altered bytes and a wrong title key look the same. `nximport_check_whole` (issue #157), called after the failed import, reads that
 NCA whole and compares it with the SHA-256 its CNMT records: as it was made (the key or this reader is wrong), altered, or nothing to compare. A good import never runs it.
 The app says it on the card only; the build log, which reports carry, stays as it was (`peanuts/tests/test_whole_part.py`).
+The first hash level is the first thing read with a section's key, so a wrong title key in the file's ticket always stops there. "It works in another emulator" does not show that the file is
+good: Eden's `IntegrityVerificationStorage::Read` returns the bytes without comparing any hash (its source, read 2027-01-01). A console compares them, as Atmosphère's does.
 
 `NX_DEBUG=1` prints each check as it is set up and, after a `.nup` is written, how many blocks of each checked section were read.
 
