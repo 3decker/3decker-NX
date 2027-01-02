@@ -1,11 +1,12 @@
 // The first and last pages of a tracked texture's storage, which it shares with whatever lies beside it: a hash of its bytes in them tells a write beside it from one to it.
 // Taken from vka_tex.c for the host test (t_android_mali_edges). Included by it once vka_img, the write tracking (nvn_dirty_*) and dm_guest_unmapped are declared
 // 3DECKER-NX: in four lanes of 8 bytes, which do not wait for each other (one chain before: the processor sat waiting on each multiplication). Each lane's step is one to one, so a change
-// in one lane always gives another hash. It is only ever compared with itself, inside this run
+// in one lane always gives another hash. It is only ever compared with itself, inside this run. DM_VK_EDGE_HASH=0 (live): the one chain, as before. A hash kept from before the change
+// of the option does not match then, and its texture is uploaded once more
 static uint64_t ft_hash(uintptr_t lo, uintptr_t hi) {
     const uint8_t *p = (const uint8_t *)lo; size_t n = hi - lo, i = 0; uint64_t h = 0x9e3779b97f4a7c15ull ^ n, w;
 #define FT_STEP(h, w) (h ^= (w) * 0x87c37b91114253d5ull, h = ((h << 31) | (h >> 33)) * 0x4cf5ad432745937full)
-    if (n >= 64) {
+    if (n >= 64 && VKA_ENV("DM_VK_EDGE_HASH", 1)) {
         uint64_t l[4] = {h, h ^ 0x6a09e667f3bcc909ull, h ^ 0xbb67ae8584caa73bull, h ^ 0x3c6ef372fe94f82bull}, v[4];
         for (; i + 32 <= n; i += 32) { memcpy(v, p + i, 32); FT_STEP(l[0], v[0]); FT_STEP(l[1], v[1]); FT_STEP(l[2], v[2]); FT_STEP(l[3], v[3]); }
         for (int k = 0; k < 4; k++) FT_STEP(h, l[k]);

@@ -25,7 +25,8 @@ static int nvn_dirty_since_span(const void *span, const void *p, size_t n, uint6
     return 0;
 }
 #define VLOG(...) ((void)0)
-#define VKA_ENV(n, d) (d)
+static int g_lanes = 1;   // DM_VK_EDGE_HASH
+#define VKA_ENV(n, d) (g_lanes)
 #include "../../gfx/vk_android_mali/vka_edges.h"
 
 static uint64_t g_s = 0x9e3779b97f4a7c15ull;
@@ -46,6 +47,7 @@ static void grow(void) {
                 if (a.prot[at / PG]) { a.now++; for (size_t p = b / PG; p < (b + g_block) / PG; p++) if (a.prot[p]) { a.prot[p] = 0; a.gen[p] = a.now; } }
                 mem[at] = (uint8_t)rnd(4);
             }
+            if (!rnd(16)) g_lanes = !g_lanes;   // the option moved while the game runs
             int same = !memcmp(mem + lo, up + lo, n), d = nvn_dirty_since_span(x.span, x.mem, n, x.stamp);
             if (!d) { CK(same); continue; }
             if (img_edges_clean_(&x, 1)) { CK(same); clean++; for (size_t p = lo / PG; p <= (lo + n - 1) / PG; p++) CK(a.prot[p]); continue; }
@@ -63,7 +65,7 @@ static void hash(void) {
         for (size_t i = 0; i < n; i++) { m[o + i] ^= 0x10; CK(ft_hash((uintptr_t)m + o, (uintptr_t)m + o + n) != h); m[o + i] ^= 0x10; } }
 }
 int main(void) {
-    grow(); hash();
+    grow(); g_lanes = 0; hash(); g_lanes = 1; hash();
     static world a, b; static _Alignas(PG) uint8_t mem[PG * NP]; g_base = mem;
     long clean = 0, dirty = 0, pa = 0, pb = 0; uint64_t ha = 0, hb = 0;
     for (int round = 0; round < 20000; round++) {
