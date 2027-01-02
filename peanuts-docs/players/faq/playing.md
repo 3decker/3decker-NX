@@ -105,6 +105,20 @@ A game's page has its own **Controls** area with **Rumble**, **Button mapping**,
 aim, from the next start) and **On-screen controller** (the same page, for that game only). The quick menu's **Controls** tab changes the on-screen controls, rumble and motion sensitivity while you play, and
 says which controller is player 1. More on each row: [Settings: Controls](../Settings-Controls.md).
 
+### Can I have a button that presses several at once, or plays a combo?
+
+Yes, in Switch games, with the on-screen controls. Open the game's page › **Controls** › **On-screen controller** › **Edit layout** (for every
+game: Settings › Controls › **On-screen controller** › **Edit layout**). Then:
+
+- **Several at once**: tap **Buttons** along the top, then **Add a button**, and pick what it presses, for example A and B. It appears in the
+  middle of the screen: drag it where you want it.
+- **One after another**: tap the button, then **Mode** › **Macro** › **Add a step**. Each step has its buttons, how long they are held and the
+  wait after them. One tap plays the steps once.
+
+**Try**, the first button along the top when you edit without a game open, lets you press them before you play. To take your button away, tap it
+and then **Remove**. Turbo and the rest are in
+[Settings: Controls](../Settings-Controls.md#the-layout-editor). Switch 2 games and the older consoles do not have this yet.
+
 ### A game asks me to tilt the console and my controller does nothing
 
 Settings › Controls › your controller › **Motion** says whether it gives motion. Many cheaper controllers have no motion sensors, and some that have them do not
