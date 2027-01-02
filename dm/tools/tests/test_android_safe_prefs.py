@@ -174,6 +174,10 @@ class SafePrefs(unittest.TestCase):
         out = []
         try: out += [f'lock: {x}' for x in Path('/proc/locks').read_text().splitlines() if any(f' {p.pid} ' in x for p in ps.values())]
         except OSError: pass
+        for n, p in ps.items():   # the system's own view first: it answers also for a process that jstack cannot reach. State D, waiting in the file system or its journal: the disk
+            for t in sorted(Path(f'/proc/{p.pid}/task').glob('*')):
+                try: out.append(f'{n} {p.pid} thread {(t / "comm").read_text().strip()}: ' + (t / 'stat').read_text().rsplit(')', 1)[1].split()[0] + ' ' + (t / 'wchan').read_text())
+                except OSError: pass
         for n, p in ps.items():
             try: r = subprocess.run(['jstack', str(p.pid)], capture_output=True, text=True, timeout=20).stdout
             except (OSError, subprocess.TimeoutExpired) as e: out.append(f'{n} {p.pid}: no stack, {type(e).__name__}'); continue
@@ -197,10 +201,11 @@ class SafePrefs(unittest.TestCase):
         t0 = moved = time.time(); had = 0; stalls = []
         while time.time() < t0 + SECONDS or had <= 20 and time.time() < t0 + 60:   # a PC that is busy on its disk: longer, and never fewer writes
             time.sleep(0.4 + rnd.random() * 0.5)
-            ps['C'].kill(); ps['C'].wait(); outs['C'].close(); kills += 1
-            ps['C'] = start('C')
             if (now := did()) > had: had = now; moved = time.time()
-            elif time.time() - moved > 2 and len(stalls) < 3: stalls.append(f'no write for {time.time() - moved:.1f} s\n' + self.stacks(ps)); moved = time.time()
+            elif time.time() - moved > 2 and len(stalls) < 3: stalls.append(f'no write for {time.time() - moved:.1f} s\n' + self.stacks(ps)); moved = time.time()   # before the kill: C may be the one that holds the lock
+            k = time.time(); ps['C'].kill(); ps['C'].wait(); k = time.time() - k; outs['C'].close(); kills += 1
+            if k > 1: stalls.append(f'C took {k:.1f} s to end after the kill')   # it waits inside the system, most likely for the disk
+            ps['C'] = start('C')
         for n, p in ps.items(): p.kill(); p.wait(); outs[n].close()
         writes = 0
         for n in 'ABC':
