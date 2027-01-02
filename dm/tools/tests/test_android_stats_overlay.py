@@ -189,6 +189,62 @@ class Cores(unittest.TestCase):
             self.assertIn('(Get-FileHash $frames -Algorithm SHA256).Hash', s, script)
             self.assertLess(s.index('apply --whitespace=nowarn $looks'), s.index('apply --whitespace=nowarn $frames'), script)
 
+    def test_sound_log(self):
+        """How loud the sound was: only for a test that asks for it, numbers only, and the numbers are right"""
+        patch = ANDROID / 'gbalib/patches/libretrodroid-sound.patch'
+        a = added(patch)
+        self.assertIn('__system_property_get("debug.nx3.sound", value)', a)
+        self.assertIn('if (loudness) measureLoudness(outputArray, numFrames, oboeStream->getSampleRate());', a)
+        self.assertNotRegex(a, r'fopen|fwrite|ofstream')
+        for script in ('gbalib/build_gba.ps1', 'n64lib/build_n64.ps1'):
+            s = read(ANDROID / script)
+            self.assertIn('(Get-FileHash $sound -Algorithm SHA256).Hash', s, script)
+            self.assertLess(s.index('apply --whitespace=nowarn $frames'), s.index('apply --whitespace=nowarn $sound'), script)
+        gpp = shutil.which('g++')
+        if not gpp:
+            self.skipTest('no C++ compiler')
+        code, end = a[a.index('// 3DECKER-NX: on the phone'):], 'exchange(0) / 1000);\n}'
+        code = code[:code.index(end) + len(end)]
+        main = """#include <algorithm>
+#include <atomic>
+#include <chrono>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <vector>
+#define ANDROID_LOG_INFO 4
+#define __android_log_print(level, tag, ...) (printf(__VA_ARGS__), printf("\\n"))
+struct Audio {
+    void measureLoudness(const int16_t *samples, int32_t numFrames, int32_t sampleRate);
+    void logLoudness();
+    bool loudness = true;
+    std::atomic<int32_t> loudest { 0 };
+    std::atomic<int64_t> silentUs { 0 }, playedUs { 0 };
+    int64_t loudnessLoggedMs = 0;
+};
+""" + code + """
+int main() {
+    Audio a;
+    a.logLoudness();   // the first call only starts the clock
+    std::vector<int16_t> s(960, 0);
+    a.measureLoudness(s.data(), 480, 48000);   // 10 ms of silence
+    s[3] = -32768; for (int i = 480; i < 960; i++) s[i] = 7;
+    a.measureLoudness(s.data(), 480, 48000);   // 239 silent frames of 480
+    a.loudnessLoggedMs -= 6000;
+    a.logLoudness();
+    a.logLoudness();   // too soon
+    a.loudnessLoggedMs -= 6000;
+    a.logLoudness();   // from nothing again
+    a.loudness = false; a.loudnessLoggedMs -= 6000;
+    a.logLoudness();
+}
+"""
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / 'a.cpp').write_text(main, encoding='utf-8')
+            subprocess.run([gpp, '-std=c++17', '-static', '-o', str(Path(d) / 'a.exe'), str(Path(d) / 'a.cpp')], check=True)
+            out = subprocess.run([str(Path(d) / 'a.exe')], capture_output=True, text=True, check=True).stdout.split('\n')
+        self.assertEqual(out, ['loudest 32768 of 32767, silent 14 of 20 ms', 'loudest 0 of 32767, silent 0 of 0 ms', ''])
+
     def test_applies(self):
         todo = {'NX_LRD_SRC': ANDROID / 'gbalib/patches/libretrodroid-frames.patch'}
         for lib, env in (('ps1lib', 'NX_PS1_SRC'), ('ps2lib', 'NX_PS2_SRC'), ('dclib', 'NX_DC_SRC'), ('psplib', 'NX_PSP_SRC')):

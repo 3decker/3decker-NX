@@ -36,6 +36,10 @@ with NDK 28.2.13676358 and CMake 3.31.6, and Git:
    It also draws any filter whose shader the phone's driver refuses as the default one, with a line in the log: LibretroDroid closed the game there. The app's `RetroView` needs them: AARs made before this
    patch stop the app build at `ShaderConfig.Grille`. `patches/libretrodroid-frames.patch`, after them, adds `LibretroDroid.gameFrames()`: AARs made before it stop the app build there.
 
+   **Does it sound?** (`patches/libretrodroid-sound.patch`, last; for tests.) With `adb shell setprop debug.nx3.sound 1` before the game is opened, the log has every 5 s, tag `nxsound`:
+   `loudest 12034 of 32767, silent 180 of 5003 ms`. The samples are the ones handed to Android, after the change of rate; loudest 0 is silence, and 0 ms played is a stream that does not run. Numbers only: no
+   sound is kept and nothing goes in reports. Without the property nothing is measured.
+
    **The frame rate of the overlay** (`StatsOverlay` in the app). `gameFrames()` is what the core's own `retro_game_frames()` says, read after each step: the pictures the game itself has finished since it was
    opened. That function is ours, not libretro's. A core without it gives -1, and the overlay then shows no rate: the calls to a core, or the pictures it hands over, would only say how fast the phone's screen is.
 

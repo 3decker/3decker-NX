@@ -56,9 +56,11 @@ $picture = (Join-Path $here 'patches\libretrodroid-picture.patch')
 $vfs = (Join-Path $here 'patches\libretrodroid-vfs-close.patch')
 # and three more looks of the Picture settings' filters (gbalib's patches/libretrodroid-looks.patch), on top of them
 $looks = (Join-Path $here 'patches\libretrodroid-looks.patch')
-# and the count of the pictures the game itself finished, for the app's frame rate (gbalib's patches/libretrodroid-frames.patch), last
+# and the count of the pictures the game itself finished, for the app's frame rate (gbalib's patches/libretrodroid-frames.patch)
 $frames = (Join-Path $here 'patches\libretrodroid-frames.patch')
-$want = ((Get-FileHash $patch -Algorithm SHA256).Hash + '+' + (Get-FileHash $picture -Algorithm SHA256).Hash + '+' + (Get-FileHash $vfs -Algorithm SHA256).Hash + '+' + (Get-FileHash $looks -Algorithm SHA256).Hash + '+' + (Get-FileHash $frames -Algorithm SHA256).Hash)
+# and how loud the sound was, in the log, only for tests that ask for it (gbalib's patches/libretrodroid-sound.patch), last
+$sound = (Join-Path $here 'patches\libretrodroid-sound.patch')
+$want = ((Get-FileHash $patch -Algorithm SHA256).Hash + '+' + (Get-FileHash $picture -Algorithm SHA256).Hash + '+' + (Get-FileHash $vfs -Algorithm SHA256).Hash + '+' + (Get-FileHash $looks -Algorithm SHA256).Hash + '+' + (Get-FileHash $frames -Algorithm SHA256).Hash + '+' + (Get-FileHash $sound -Algorithm SHA256).Hash)
 if (-not (Test-Path $stamp) -or (Get-Content $stamp -Raw).Trim() -ne $want) {
     git -C $lrd checkout -q -- .
     git -C $lrd apply --whitespace=nowarn $patch
@@ -71,6 +73,8 @@ if (-not (Test-Path $stamp) -or (Get-Content $stamp -Raw).Trim() -ne $want) {
     if ($LASTEXITCODE -ne 0) { throw 'the LibretroDroid looks patch does not apply' }
     git -C $lrd apply --whitespace=nowarn $frames
     if ($LASTEXITCODE -ne 0) { throw 'the LibretroDroid frames patch does not apply' }
+    git -C $lrd apply --whitespace=nowarn $sound
+    if ($LASTEXITCODE -ne 0) { throw 'the LibretroDroid sound patch does not apply' }
     Set-Content -Path $stamp -Value $want -Encoding ascii
 }
 
