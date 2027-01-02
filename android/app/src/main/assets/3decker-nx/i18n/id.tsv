@@ -8645,3 +8645,9 @@ The save you play now, with what the other app changed, is backed up and copied 
 Done. The game plays the save in the app again.	Selesai. Game memakai simpanan di aplikasi lagi.
 The save: {}	Simpanan: {}
 Copies the save into a folder that an app which changes courses can open, and back into this app later. Each time the save is backed up first.	Menyalin simpanan ke folder yang bisa dibuka aplikasi pengubah level, lalu kembali ke aplikasi ini nanti. Setiap kali simpanan dicadangkan dulu.
+Include the log	Sertakan log
+Write in a few words what happened.	Tulis dengan singkat apa yang terjadi.
+Write in a few words what happened, or include the log.	Tulis dengan singkat apa yang terjadi, atau sertakan log.
+Send it without the log?	Kirim tanpa log?
+The log helps us find what went wrong. Without it we may not be able to help.	Log membantu kami menemukan apa yang salah. Tanpa log, kami mungkin tidak bisa membantu.
+Send without it	Kirim tanpa log

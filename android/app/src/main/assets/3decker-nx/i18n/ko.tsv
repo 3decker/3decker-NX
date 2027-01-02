@@ -8649,3 +8649,9 @@ The save you play now, with what the other app changed, is backed up and copied 
 Done. The game plays the save in the app again.	완료했어요. 게임이 다시 앱 안의 세이브를 써요.
 The save: {}	세이브: {}
 Copies the save into a folder that an app which changes courses can open, and back into this app later. Each time the save is backed up first.	코스를 바꾸는 앱이 열 수 있는 폴더에 세이브를 복사하고, 나중에 이 앱으로 되돌려요. 매번 세이브를 먼저 백업해요.
+Include the log	로그 포함
+Write in a few words what happened.	무슨 일이 있었는지 짧게 적어 주세요.
+Write in a few words what happened, or include the log.	무슨 일이 있었는지 짧게 적거나 로그를 포함해 주세요.
+Send it without the log?	로그 없이 보낼까요?
+The log helps us find what went wrong. Without it we may not be able to help.	로그가 있으면 무엇이 잘못됐는지 찾는 데 도움이 돼요. 로그가 없으면 도와드리지 못할 수 있어요.
+Send without it	로그 없이 보내기

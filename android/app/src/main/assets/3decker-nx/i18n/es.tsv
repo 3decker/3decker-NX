@@ -8407,3 +8407,9 @@ The save you play now, with what the other app changed, is backed up and copied 
 Done. The game plays the save in the app again.	Listo. El juego vuelve a usar la partida de la app.
 The save: {}	La partida: {}
 Copies the save into a folder that an app which changes courses can open, and back into this app later. Each time the save is backed up first.	Copia la partida a una carpeta que puede abrir una app que cambia los cursos, y después la trae de vuelta a esta app. Cada vez se respalda antes la partida.
+Include the log	Incluir el registro
+Write in a few words what happened.	Escribe en pocas palabras qué pasó.
+Write in a few words what happened, or include the log.	Escribe en pocas palabras qué pasó o incluye el registro.
+Send it without the log?	¿Enviarlo sin el registro?
+The log helps us find what went wrong. Without it we may not be able to help.	El registro nos ayuda a encontrar qué falló. Sin él, puede que no podamos ayudarte.
+Send without it	Enviar sin él

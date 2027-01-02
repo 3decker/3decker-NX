@@ -8649,3 +8649,9 @@ The save you play now, with what the other app changed, is backed up and copied 
 Done. The game plays the save in the app again.	C'est fait. Le jeu utilise de nouveau la sauvegarde de l'appli.
 The save: {}	La sauvegarde : {}
 Copies the save into a folder that an app which changes courses can open, and back into this app later. Each time the save is backed up first.	Copie la sauvegarde dans un dossier qu'une appli modifiant les stages peut ouvrir, puis la ramène plus tard dans cette appli. Chaque fois, la sauvegarde est d'abord copiée à part.
+Include the log	Inclure le journal
+Write in a few words what happened.	Écrivez en quelques mots ce qui s'est passé.
+Write in a few words what happened, or include the log.	Écrivez en quelques mots ce qui s'est passé, ou incluez le journal.
+Send it without the log?	Envoyer sans le journal ?
+The log helps us find what went wrong. Without it we may not be able to help.	Le journal nous aide à trouver ce qui n'a pas marché. Sans lui, nous ne pourrons peut-être pas vous aider.
+Send without it	Envoyer sans

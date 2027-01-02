@@ -8646,3 +8646,9 @@ The save you play now, with what the other app changed, is backed up and copied 
 Done. The game plays the save in the app again.	تم. عادت اللعبة إلى استخدام الحفظ الموجود في التطبيق.
 The save: {}	الحفظ: {}
 Copies the save into a folder that an app which changes courses can open, and back into this app later. Each time the save is backed up first.	ينسخ الحفظ إلى مجلد يمكن لتطبيق يغيّر المراحل فتحه، ثم يعيده إلى هذا التطبيق لاحقًا. في كل مرة يُنسخ الحفظ احتياطيًا أولًا.
+Include the log	إرفاق السجل
+Write in a few words what happened.	اكتب بكلمات قليلة ما الذي حدث.
+Write in a few words what happened, or include the log.	اكتب بكلمات قليلة ما الذي حدث، أو أرفق السجل.
+Send it without the log?	هل تريد الإرسال بدون السجل؟
+The log helps us find what went wrong. Without it we may not be able to help.	يساعدنا السجل على معرفة الخطأ. بدونه قد لا نتمكن من مساعدتك.
+Send without it	إرسال بدونه
