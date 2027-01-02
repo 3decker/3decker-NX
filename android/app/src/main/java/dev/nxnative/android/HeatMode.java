@@ -120,7 +120,7 @@ final class HeatMode {
         return room;
     }
     /** The scale SMOOTH goes to from now, 0 for a game with no scale or one there already */
-    private static int smooth(Context c, String id, int now) { return ResScale.fixed(c, id) ? 0 : HeatPlan.scale(now, ScreenMode.mode(c, id) == 1); }
+    private static int smooth(Context c, String id, int now) { return ResScale.idle(c, id) ? 0 : HeatPlan.scale(now, ScreenMode.mode(c, id) == 1); }
 
     private static boolean apply(Context c, int m, boolean down) {
         if (m == HeatPlan.SHARP) return host != null && host.set30(down);

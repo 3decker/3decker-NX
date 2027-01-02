@@ -173,6 +173,9 @@ the user to test this route.
 
 ## 3decker-NX: the resolution scale (being tested)
 
+**With the option and the turns it works (reports read on 1-1-2027).** 2.0.2 on an Adreno 650 (#3843): 30 passes a frame scaled, 2 at 1x, 20 images. 2.0.3 on an Adreno 618 (#4228): 12 and 3. 2.0.2 on a Mali-G720 (#3699): 15 and 5.
+#3843 also says wrong colors or textures, with no word on what; whether the option causes it is not known, so it stays off by default. What follows was written before those reports.
+
 The Resolution scale changed nothing (reports #2975, #3003, #3020). On an Adreno 750, title screen at 0.5x with `DM_RES_SCALE_IMAGE=1`: 2 scale-ups, then 2 scale-downs, one for a shader image binding and one for a pass
 mix, and every pass at 1x from then on; on two Mali phones 11 and 11, 9 of them for a binding. With the option, a target that a compute shader writes is now 1x for that dispatch only
 ([A resolution scale undone by one compute write](../../../peanuts-docs/reference/rendering.md#a-resolution-scale-undone-by-one-compute-write-android)). Not run on a phone yet: which of the passes stay scaled, and whether the

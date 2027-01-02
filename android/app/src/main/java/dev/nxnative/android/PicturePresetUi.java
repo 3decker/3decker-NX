@@ -39,7 +39,7 @@ public final class PicturePresetUi {
 
     private static PicturePreset.Now now(Context c, String id) {
         boolean guest = Pack.guestVulkan(id);   // neither the scale nor the touch-ups reach its picture
-        boolean scales = !guest && (!ResScale.unscaled(id, BuildConfig.NX_FLAVOR) || ResScale.trying(c, id));
+        boolean scales = !guest && !ResScale.idle(c, id);
         return new PicturePreset.Now(ResScale.quarters(c, id), PictureFx.parse(PictureFx.value(c, id)), PictureFx.tex(c, id), scales, !guest);
     }
 

@@ -211,8 +211,20 @@ class App(unittest.TestCase):
         s = (ROOT / 'android/app/src/main/java/dev/nxnative/android/ResScale.java').read_text(encoding='utf-8')
         adreno, mali = (re.search(name + r' = new .*?asList\((.*?)\)\);', s, re.S).group(1) for name in ('UNSCALED', 'UNSCALED_MALI'))
         for tid in ('01001C8016B4E000', '0100DCA0064A6000', '010003F003A34000', '0100187003A36000', '010060700AC50000'): self.assertIn(tid, adreno)
-        self.assertIn('01001C8016B4E000', mali)
+        for tid in ('01005EA01C0FC000', '01007E3006DDA000', '0100F7B002340000', '010044700DEB0000'): self.assertIn(tid, adreno)   # 0 images scaled in every report
+        ids = re.findall(r'"([0-9A-F]{16})"', adreno); self.assertEqual(len(ids), len(set(ids)))
+        for tid in ids: self.assertTrue((ROOT / 'dm/games' / tid).is_dir(), tid)
+        for tid in ('01001C8016B4E000', '0100F7B002340000'): self.assertIn(tid, mali)
         self.assertNotIn('0100DCA0064A6000', mali)
+
+    def test_any_game_with_a_factor_has_the_switch(self):
+        d = ROOT / 'android/app/src/main/java/dev/nxnative/android'
+        s, heat, preset = ((d / f).read_text(encoding='utf-8') for f in ('ResScale.java', 'HeatMode.java', 'PicturePresetUi.java'))
+        self.assertIn('if (!trying(a, id) && !unscaled(id, BuildConfig.NX_FLAVOR) && (quarters(a, id) == ONE || Pack.guestVulkan(id))) return null;', s)
+        self.assertIn('return trying(c, id) ? TRYING_NOTE : unscaled(id, BuildConfig.NX_FLAVOR) ? UNSCALED_NOTE : works; }', s)   # said beside the option
+        self.assertIn('if (trying(c, id)) env.add("DM_RES_SCALE_IMAGE=1");', s)
+        # no step of a factor that changes nothing, and no word that it was taken
+        self.assertIn('runFixed = idle(c, id);', s); self.assertIn('ResScale.idle(c, id) ? 0', heat); self.assertIn('!ResScale.idle(c, id)', preset)
 
     def test_fifa_23_is_not_offered_a_scale_that_does_nothing(self):
         d = ROOT / 'android/app/src/main/java/dev'
