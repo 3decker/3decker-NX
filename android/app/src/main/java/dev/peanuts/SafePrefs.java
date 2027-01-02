@@ -245,7 +245,7 @@ public final class SafePrefs implements SharedPreferences {
         }
         write(b.map, file);
         if (old) bak.delete();
-        Log.w(TAG, "[RED] settings: " + file.getName() + " " + was + "; put back with " + b.map.size() + " keys" + (b.good() ? "" : ", the ones that could be read"));
+        Log.w(TAG, "[RED] settings: " + file.getName() + " " + was + "; put back with " + b.map.size() + " keys, whole copy: " + b.good());
         return new Found(stamp(file), b.map, true);
     }
 
