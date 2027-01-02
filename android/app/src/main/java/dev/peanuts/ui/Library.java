@@ -4143,6 +4143,13 @@ public final class Library {
     /** Whether this title waits in the build queue: its item (its place), else null */
     static BuildQueue.Item queued(String titleId) { return BuildPipeline.queued(titleId); }
 
+    /** 3DECKER-NX: whether this title's build is the queue's running one */
+    static boolean runs(String titleId) {
+        BuildQueue q = BuildPipeline.queueNow();
+        BuildQueue.Item r = q == null ? null : q.running();
+        return r != null && r.titleId().equalsIgnoreCase(titleId);
+    }
+
     /** The sheet's Build: the state to the pipeline, which builds it now or puts it into the queue; the card shows the rest. Returns why it could not start, or null */
     String startBuild(GameSheet.State s) { return startBuild(s, true); }
 
