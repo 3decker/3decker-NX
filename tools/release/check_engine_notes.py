@@ -40,7 +40,7 @@ def vkey(v):
 def versions_of(fragment, repo=REPO):
     """-> the versions whose notes have the fragment"""
     dates = [l.split('\t') for l in (repo / 'changes/versions.tsv').read_text(encoding='utf-8').splitlines() if l and not l.startswith('#')]
-    nxt = next((v for v, d in dates if d == '-'), None)
+    nxt = next((v for v, d in reversed(dates) if d == '-'), None)   # the oldest: a later one's fragments wait in its own folder
     found = [p.parent.name for p in (repo / 'changes').glob(f'*/{fragment}.tsv')]
     return [v for v in (nxt if f == 'next' else f for f in found) if v]
 

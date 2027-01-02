@@ -55,6 +55,15 @@ class Looks(unittest.TestCase):
                 self.assertIn(f'varying {varying};', vertex, name)   # same name and precision on both sides
         self.assertIn('glGetUniformLocation(shader.gProgram, "screenSize")', added())
 
+    def test_a_refused_look_is_drawn_as_normal(self):
+        """A driver that refuses a look's shader (any look's, the older ones too) gets the default one; it closed the game before. Checked with LibretroDroid's
+        own video.cpp on a PC's OpenGL ES, each look's shader broken on purpose: not compiling and not linking"""
+        a = added()
+        update = a[a.index('auto programs = createPrograms(shaders);'):]
+        self.assertRegex(update, r'if \(programs\.empty\(\)\) \{\n +LOGE\(.*\n +shaders = ShaderManager::getShader\(\{ ShaderManager::Type::SHADER_DEFAULT \}\);\n +programs = createPrograms\(shaders\);')
+        self.assertRegex(a, r'if \(!program\) \{\n +for \(GLuint made : programs\) glDeleteProgram\(made\);\n +return \{\};')
+        self.assertIn('-        shader.gProgram = createProgram(', read(PATCH))
+
     def test_off_by_default(self):
         self.assertIn('return new RetroLook(ORIGINAL, PLAIN, 0, 0);', read(ANDROID / 'app/src/main/java/dev/nxnative/android/RetroLook.java'))
 

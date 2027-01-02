@@ -1,6 +1,10 @@
 {
  "versions": [
   {
+   "version": "2.1.9",
+   "date": "-"
+  },
+  {
    "version": "2.1.8",
    "date": "-"
   },
@@ -5457,6 +5461,23 @@
  },
  "entries": [
   {
+   "id": "2.1.9-filtros-consolas-clasicas",
+   "version": "2.1.9",
+   "date": "-",
+   "games": [],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Tres filtros nuevos para las consolas clásicas. En Imagen › Filtro, CRT ahora tiene Líneas (el de siempre), Franjas (las franjas de color de un televisor de casa) y Ranuras (los bloques de color de una recreativa), y LCD tiene Cuadrícula (el de siempre) y Color (la pantalla a color de una portátil). No se enciende ninguno solo: cada consola sigue como la dejaste. Si tu teléfono no admite un filtro, el juego ya no se cierra: se ve como en Normal. Aún no los hemos probado en un teléfono.",
+    "pt": "Três filtros novos para os consoles clássicos. Em Imagem › Filtro, CRT agora tem Linhas (o de sempre), Faixas (as faixas de cor de uma TV de casa) e Ranhuras (os blocos de cor de um fliperama), e LCD tem Grade (o de sempre) e Cor (a tela colorida de um portátil). Nenhum liga sozinho: cada console continua como você deixou. Se o seu celular não aceitar um filtro, o jogo não fecha mais: a imagem fica como em Normal. Ainda não testamos em um celular.",
+    "en": "Three new filters for the older consoles. In Picture › Filter, CRT now has Lines (the one it had), Stripes (a home TV's color stripes) and Slots (an arcade screen's color blocks), and LCD has Grid (the one it had) and Color (a handheld's color screen). None turns on by itself: each console stays as you left it. If your phone does not take a filter, the game no longer closes: the picture is as in Normal. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.8-ver-todo-lo-que-se-envia",
    "version": "2.1.8",
    "date": "-",
@@ -5956,23 +5977,6 @@
     "es": "Inicio dice qué juego se está preparando: una franja con el porcentaje, el tiempo que falta y cuántos juegos hay en cola. Tócala para ver el detalle. Si la preparación se detiene, te lo dice y te lleva al motivo.",
     "pt": "O Início mostra qual jogo está sendo preparado: uma faixa com a porcentagem, o tempo que falta e quantos jogos há na fila. Toque nela para ver os detalhes. Se a preparação parar, ela avisa e leva você ao motivo.",
     "en": "Home says which game is being prepared: a strip with the percent, the time left and how many games are queued. Tap it for the details. If the preparation stops, it says so and takes you to the reason."
-   },
-   "area": "app"
-  },
-  {
-   "id": "2.1.8-filtros-consolas-clasicas",
-   "version": "2.1.8",
-   "date": "-",
-   "games": [],
-   "kind": "gráficos",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Tres filtros nuevos para las consolas clásicas. En Imagen › Filtro, CRT ahora tiene Líneas (el de siempre), Franjas (las franjas de color de un televisor de casa) y Ranuras (los bloques de color de una recreativa), y LCD tiene Cuadrícula (el de siempre) y Color (la pantalla a color de una portátil). No se enciende ninguno solo: cada consola sigue como la dejaste. Aún no los hemos probado en un teléfono.",
-    "pt": "Três filtros novos para os consoles clássicos. Em Imagem › Filtro, CRT agora tem Linhas (o de sempre), Faixas (as faixas de cor de uma TV de casa) e Ranhuras (os blocos de cor de um fliperama), e LCD tem Grade (o de sempre) e Cor (a tela colorida de um portátil). Nenhum liga sozinho: cada console continua como você deixou. Ainda não testamos em um celular.",
-    "en": "Three new filters for the older consoles. In Picture › Filter, CRT now has Lines (the one it had), Stripes (a home TV's color stripes) and Slots (an arcade screen's color blocks), and LCD has Grid (the one it had) and Color (a handheld's color screen). None turns on by itself: each console stays as you left it. Not tested on a phone yet."
    },
    "area": "app"
   },

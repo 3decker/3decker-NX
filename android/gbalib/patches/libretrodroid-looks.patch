@@ -165,10 +165,53 @@ index 4407e8b..31e1bdd 100644
      static const std::unordered_map<std::string, std::string> cutUpscaleParams;
      static const std::string cutUpscaleVertex;
 diff --git a/libretrodroid/src/main/cpp/video.cpp b/libretrodroid/src/main/cpp/video.cpp
-index a75dbaf..8c2e2be 100644
+index a75dbaf..a5106bf 100644
 --- a/libretrodroid/src/main/cpp/video.cpp
 +++ b/libretrodroid/src/main/cpp/video.cpp
-@@ -131,6 +131,8 @@ void Video::updateProgram() {
+@@ -99,6 +99,20 @@ GLuint createProgram(const char* pVertexSource, const char* pFragmentSource) {
+     return program;
+ }
+ 
++// 3DECKER-NX: a program for each pass of a look, in order; none at all when the phone's driver refuses one of them
++static std::vector<GLuint> createPrograms(const ShaderManager::Chain& shaders) {
++    std::vector<GLuint> programs;
++    for (const auto& item : shaders.passes) {
++        GLuint program = createProgram(item.vertex.data(), item.fragment.data());
++        if (!program) {
++            for (GLuint made : programs) glDeleteProgram(made);
++            return {};
++        }
++        programs.push_back(program);
++    }
++    return programs;
++}
++
+ void Video::updateProgram() {
+     if (loadedShaderType.has_value() && loadedShaderType.value() == requestedShaderConfig) {
+         return;
+@@ -108,12 +122,20 @@ void Video::updateProgram() {
+ 
+     auto shaders = ShaderManager::getShader(requestedShaderConfig);
+ 
++    // 3DECKER-NX: a look the driver does not take is drawn as the default one instead of closing the game, now and at every start after. It is not tried again until another is asked for
++    auto programs = createPrograms(shaders);
++    if (programs.empty()) {
++        LOGE("The driver does not take the picture filter %d: the default one is used", static_cast<int>(requestedShaderConfig.type));
++        shaders = ShaderManager::getShader({ ShaderManager::Type::SHADER_DEFAULT });
++        programs = createPrograms(shaders);
++    }
++
+     shadersChain = {};
+ 
+     std::for_each(shaders.passes.begin(), shaders.passes.end(), [&](const auto& item){
+         auto shader = ShaderChainEntry { };
+ 
+-        shader.gProgram = createProgram(item.vertex.data(), item.fragment.data());
++        shader.gProgram = programs.empty() ? 0 : programs[shadersChain.size()];
+         if (!shader.gProgram) {
+             LOGE("Could not create gl program.");
+             throw std::runtime_error("Cannot create gl program");
+@@ -131,6 +153,8 @@ void Video::updateProgram() {
  
          shader.gScreenDensityHandle = glGetUniformLocation(shader.gProgram, "screenDensity");
  
@@ -177,7 +220,7 @@ index a75dbaf..8c2e2be 100644
          shadersChain.push_back(shader);
      });
  
-@@ -197,6 +199,10 @@ void Video::renderFrame() {
+@@ -197,6 +221,10 @@ void Video::renderFrame() {
  
          glUniform1f(shader.gScreenDensityHandle, getScreenDensity());
  

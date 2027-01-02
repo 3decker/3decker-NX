@@ -29,7 +29,7 @@ Third-party credit and licences stay in NOTICE and Settings › About.
   python -I tools/history/history.py build [--notes X.Y.Z]                        writes the APK's history.tsv and history.json; --notes prints a
                                                                                   version's notes (Markdown, Spanish) instead, for the changelog
 
-changes/versions.tsv lists every version, newest first, with its date ("-" for the version not published yet, whose fragments are in next/).
+changes/versions.tsv lists every version, newest first, with its date ("-" for the version not published yet, whose fragments are in next/; the one after it may be listed too, its fragments in changes/X.Y.Z/).
 """
 
 import argparse
@@ -127,10 +127,9 @@ def vkey(v):
 
 
 def next_version(root=CHANGES):
-    for v, d in versions(root):
-        if d == '-':
-            return v
-    return None
+    """The version next/ is for: the oldest one without a date. A later one's fragments wait in its own folder (changes/X.Y.Z/) until it is the next"""
+    undated = [v for v, d in versions(root) if d == '-']
+    return undated[-1] if undated else None
 
 
 def fragments(root=CHANGES):
@@ -242,8 +241,8 @@ def check(root=CHANGES, repo=REPO, out=sys.stdout, generated=True):
     vs = versions(root)
     if not vs:
         errors.append('changes/versions.tsv: no versions')
-    if sum(1 for _, d in vs if d == '-') > 1:
-        errors.append('changes/versions.tsv: more than one version without a date')
+    if sum(1 for _, d in vs if d == '-') > 2:
+        errors.append('changes/versions.tsv: more than two versions without a date (the next one and the one after it)')
     listed = {v for v, _ in vs}
     for d in root.iterdir() if root.is_dir() else []:
         if d.is_dir() and VERSION_RE.match(d.name) and d.name not in listed:
@@ -513,7 +512,7 @@ def release(version, date=None, root=CHANGES, out=sys.stdout):
     vs = versions(root)
     if any(v == version and d != '-' for v, d in vs):
         raise Bad(f'{version} is already published in versions.tsv')
-    other = [v for v, d in vs if d == '-' and v != version]
+    other = [v for v in [next_version(root)] if v and v != version]
     if other:   # next/ holds that version's changes: dating this one instead would file them under the wrong version
         raise Bad(f'versions.tsv has {other[0]} without a date, not {version}: is {version} the version being released?')
     dst.mkdir(parents=True, exist_ok=True)

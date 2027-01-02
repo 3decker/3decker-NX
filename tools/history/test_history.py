@@ -136,6 +136,23 @@ class Files(unittest.TestCase):
         self.assertTrue((self.ch / 'next' / 'juegos.tsv').is_file())
         self.assertEqual(H.versions(self.ch)[0], ('1.5.5', '-'))
 
+    def test_the_version_after_the_next(self):
+        """A change for the version after the next one waits in that version's folder; next/ and a release stay the next one's"""
+        f = self.ch / 'versions.tsv'
+        f.write_text('1.5.6\t-\n' + f.read_text(encoding='utf-8'), encoding='utf-8', newline='')
+        H.write_fragment(self.ch / '1.5.6' / 'luego.tsv', GOOD)
+        out = io.StringIO()
+        self.assertEqual(H.check(self.ch, self.repo, out, generated=False), 0, out.getvalue())
+        self.assertEqual([(v, s) for v, d, s, p, x in H.fragments(self.ch)][:2], [('1.5.6', 'luego'), ('1.5.5', 'juegos')])
+        with self.assertRaises(H.Bad):
+            H.release('1.5.6', '2026-12-21', self.ch, out=out)
+        H.release('1.5.5', '2026-12-21', self.ch, out=out)
+        self.assertEqual(H.versions(self.ch)[:2], [('1.5.6', '-'), ('1.5.5', '2026-12-21')])
+        self.assertEqual([x.name for x in (self.ch / '1.5.6').glob('*.tsv')], ['luego.tsv'])
+        self.assertEqual(H.next_version(self.ch), '1.5.6')
+        f.write_text('1.5.8\t-\n1.5.7\t-\n' + f.read_text(encoding='utf-8'), encoding='utf-8', newline='')
+        self.assertEqual(H.check(self.ch, self.repo, io.StringIO(), generated=False), 1)
+
     def test_check_fails(self):
         H.write_fragment(self.ch / 'next' / 'mal.tsv', dict(GOOD, es='De Asterwake.'))
         out = io.StringIO()

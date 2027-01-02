@@ -32,7 +32,8 @@ with NDK 28.2.13676358 and CMake 3.31.6, and Git:
    It is the same guard `android/n64lib/patches/libretrodroid-vulkan.patch` carries, so either LibretroDroid an APK ships has it. `patches/libretrodroid-vfs-close.patch`, also on either (LibretroDroid's 7e3f6a728,
    Filippo Scognamiglio, GPL-3.0), closes once, not twice, the descriptor of a disc opened by documents. `patches/libretrodroid-picture.patch`, on top of either, adds two
    viewport alignments for the Picture settings: STRETCH (the whole viewport, the shape given up) and FILL (the whole viewport, the edges cut). `patches/libretrodroid-looks.patch`, last, adds three filters written for 3decker-NX (GPL-3.0-or-later): an
-   aperture grille, a slot mask and a handheld's color LCD, one pass and one texture sample each. The app's `RetroView` needs them: AARs made before this
+   aperture grille, a slot mask and a handheld's color LCD, one pass and one texture sample each.
+   It also draws any filter whose shader the phone's driver refuses as the default one, with a line in the log: LibretroDroid closed the game there. The app's `RetroView` needs them: AARs made before this
    patch stop the app build at `ShaderConfig.Grille`.
 2. **mGBA's libretro core** with mGBA's own CMake (`BUILD_LIBRETRO=ON`, `DISABLE_DEPS=ON`, every frontend, OpenGL, debugger and scripting option off),
    arm64-v8a, Android API 29, 16 KB pages (`ANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES`). It goes into `project/gba/jniLibs/arm64-v8a/libmgba_libretro_android.so`.
