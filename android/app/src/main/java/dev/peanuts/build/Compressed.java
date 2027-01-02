@@ -54,9 +54,9 @@ public final class Compressed {
 
     private static final String LEAVE_OUT = " Or leave only this DLC out: on the game's page, under Game files, tap Choose beside DLC. The game and its other DLC do not need it.";
 
-    /** 3DECKER-NX: for the screen: the DLC that the importer's message names ("&lt;file&gt;: the DLC &lt;id&gt; is damaged: ..."); LeftDlc reads it there again */
+    /** 3DECKER-NX: for the screen: the DLC that the importer's message names ("&lt;file&gt;: the DLC &lt;id&gt; is damaged: ...", or without "is damaged"); LeftDlc reads it there again */
     private static String dlcId(String message) {
-        java.util.regex.Matcher m = java.util.regex.Pattern.compile(": the DLC ([0-9a-fA-F]{16}) is damaged: ").matcher(message);
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile(": the DLC ([0-9a-fA-F]{16})(?: is damaged)?: ").matcher(message);
         return m.find() ? " This DLC's ID is " + m.group(1).toUpperCase(Locale.ROOT) + "." : "";
     }
 
@@ -91,6 +91,11 @@ public final class Compressed {
         if (m.contains("lies outside its file"))
             return fileIn(message, "A game file") + " is cut off, so " + game + " was not imported." + same
                     + " The file is shorter than its own contents say, so it was not copied or downloaded completely. Copy the file again, then build the game again.";
+        // 3DECKER-NX: a kind of encryption the importer has no reader for (nx_verify.c, nx_nca.c; 2, 5 and 6 are the ones a good file can have): not a damaged file
+        if (java.util.regex.Pattern.compile("uses encryption type [256] ").matcher(m).find())
+            return fileIn(message, "A game file") + " uses a kind of encryption this app does not read, so " + game + " was not imported." + same
+                    + " This does not mean that the file is damaged, so copying it again does not help. Please send a report, so we know about it."
+                    + (m.contains(": the dlc ") && whole != FOR_LOG ? LEAVE_OUT + dlcId(message) : "");
         // PEANUTS (#1524): a file that does not begin as a dump does (nx_nca.c: no PFS0, XCI or NCA header, "<path>: not an NSP, XCI or NCA"): the same file
         // stops the same way at every Retry, and the card said only "Tap Retry". The importer names the file by its path; the card by its name
         if (m.contains(": not an nsp, xci or nca")) {

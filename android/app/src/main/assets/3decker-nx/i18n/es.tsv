@@ -8327,3 +8327,6 @@ A restore of your saves stopped half way, and some of them cannot be put in thei
 A restore of your saves stopped half way, and the note of how far it got cannot be read.	Una restauración de tus partidas se detuvo a la mitad y no se puede leer la nota de hasta dónde llegó.
 You can finish without them. Those saves may be missing or incomplete; what they held is in the copy made before the restore, and nothing is deleted.	Puedes terminar sin ellas. Esas partidas pueden faltar o estar incompletas; lo que tenían está en la copia hecha antes de restaurar, y no se borra nada.
 Finish without them	Terminar sin ellas
+{} uses a kind of encryption this app does not read, so {} was not imported.	{} usa un tipo de cifrado que esta app no lee, así que {} no se importó.
+This does not mean that the file is damaged, so copying it again does not help.	Esto no quiere decir que el archivo esté dañado, así que copiarlo otra vez no sirve.
+Please send a report, so we know about it.	Envíanos un reporte para que lo sepamos.

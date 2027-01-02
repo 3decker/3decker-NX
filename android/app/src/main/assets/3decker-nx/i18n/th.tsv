@@ -8569,3 +8569,6 @@ A restore of your saves stopped half way, and some of them cannot be put in thei
 A restore of your saves stopped half way, and the note of how far it got cannot be read.	การกู้คืนเซฟของคุณหยุดกลางทาง และอ่านบันทึกว่าทำถึงไหนแล้วไม่ได้
 You can finish without them. Those saves may be missing or incomplete; what they held is in the copy made before the restore, and nothing is deleted.	คุณจบโดยไม่รวมเซฟเหล่านั้นได้ เซฟเหล่านั้นอาจหายไปหรือไม่ครบ สิ่งที่เคยมีอยู่ในสำเนาที่ทำไว้ก่อนการกู้คืน และไม่มีอะไรถูกลบ
 Finish without them	จบโดยไม่รวมเซฟเหล่านั้น
+{} uses a kind of encryption this app does not read, so {} was not imported.	{} ใช้การเข้ารหัสชนิดที่แอปนี้อ่านไม่ได้ จึงไม่ได้นำเข้า {}
+This does not mean that the file is damaged, so copying it again does not help.	นี่ไม่ได้หมายความว่าไฟล์เสียหาย การคัดลอกอีกครั้งจึงไม่ช่วย
+Please send a report, so we know about it.	โปรดส่งรายงานเพื่อให้เรารู้

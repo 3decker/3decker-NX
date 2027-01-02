@@ -8569,3 +8569,6 @@ A restore of your saves stopped half way, and some of them cannot be put in thei
 A restore of your saves stopped half way, and the note of how far it got cannot be read.	Une restauration de vos sauvegardes s'est arrêtée en cours de route et la note qui dit où elle en était est illisible.
 You can finish without them. Those saves may be missing or incomplete; what they held is in the copy made before the restore, and nothing is deleted.	Vous pouvez terminer sans elles. Ces sauvegardes peuvent manquer ou être incomplètes ; ce qu'elles contenaient est dans la copie faite avant la restauration, et rien n'est supprimé.
 Finish without them	Terminer sans elles
+{} uses a kind of encryption this app does not read, so {} was not imported.	{} utilise un type de chiffrement que cette app ne lit pas, donc {} n'a pas été importé.
+This does not mean that the file is damaged, so copying it again does not help.	Cela ne veut pas dire que le fichier est endommagé, le copier à nouveau ne sert donc à rien.
+Please send a report, so we know about it.	Envoyez-nous un signalement pour que nous le sachions.

@@ -143,6 +143,41 @@ static void small_addon(const FxKeys *k, const char *path, int index, int nf, si
     free(img.p); free(S->body.p); for (int i = 0; i < nf; i++) free((void *)f[i].data);
 }
 
+// 3DECKER-NX (report #8308): hash levels as a console's packer lays them out, of any length: 16 KB blocks, each level at a multiple of them. slack: the levels are
+// sized for so many times the data, the rest zeros. pad: every level's size is counted up to its whole block. gap: one more block of random bytes before each level
+static void long_layers(FxSec *S, const FxBuf *img, int slack, int pad, int gap) {
+    const size_t B = 0x4000; size_t sz[6], off[6], used[6], at = 0; uint8_t *info = S->hinfo;
+    sz[5] = img->n; used[5] = (img->n + B - 1) / B; size_t room = used[5] * (size_t)slack;
+    for (int i = 4; i >= 0; i--) { used[i] = (32 * used[i + 1] + B - 1) / B; sz[i] = 32 * room; if (pad) sz[i] = (sz[i] + B - 1) / B * B; room = (sz[i] + B - 1) / B; }
+    if (sz[0] > B) abort();
+    for (int i = 0; i < 6; i++) { if (gap) { uint8_t *r = fx_bytes(B); fx_put(&S->body, r, B); free(r); at += B; } off[i] = at; size_t n = i < 5 ? (sz[i] + B - 1) / B * B : 0; fx_put(&S->body, NULL, n); at += n; }
+    fx_put(&S->body, img->p, img->n); S->data_off = off[5];
+    memset(info, 0, 0xF8); memcpy(info, "IVFC", 4); fx_w32(info + 4, 0x20000); fx_w32(info + 8, 0x20); fx_w32(info + 0xC, 7);
+    for (int i = 4; i >= 0; i--) { size_t n = used[i + 1] * B < sz[i + 1] ? used[i + 1] * B : sz[i + 1]; fx_hashes(S->body.p + off[i + 1], n, B, 1, S->body.p + off[i]); }
+    for (int i = 0; i < 6; i++) { uint8_t *r = info + 0x10 + 0x18 * i; fx_w64(r, off[i]); fx_w64(r + 8, sz[i]); fx_w32(r + 16, 14); }
+    fx_fill(info + 0xA0, 0x20);   // the seed of a save's hash salt: a read-only RomFS's hashes do not use it
+    fx_block_hash(S->body.p + off[0], sz[0], B, info + 0xC0); S->hinfo_set = 1;
+}
+static void long_addon(const FxKeys *k, const char *path, int index, size_t size, int slack, int pad, int gap, uint32_t ver, int xci) {
+    FxNca n; FxFile f[2]; FxBuf img = {0}; memset(&n, 0, sizeof n); memset(f, 0, sizeof f);
+    for (int i = 0; i < 2; i++) { snprintf(f[i].path, sizeof f[i].path, "data/f%d.bin", i); f[i].size = size / 2 + (size_t)i; f[i].data = fx_bytes(f[i].size); f[i].base = -1; }
+    fx_romfs(f, 2, &img);
+    FxSec *S = &n.sec[0]; n.content_type = 5; S->present = 1; S->fs_type = NX_FS_ROMFS; S->crypt = 3; long_layers(S, &img, slack, pad, gap);
+    fx_title(k, path, TID + 0x1000 + (uint64_t)index, TID, 2, ver, &n, FX_TIK_COMMON, 0, xci);
+    free(img.p); free(S->body.p); for (int i = 0; i < 2; i++) free((void *)f[i].data);
+}
+// The files of the n NSPs in one NSP, as a file with many add-ons has them
+static void join_nsp(const char *out, char in[][700], int n) {
+    FxEnt e[64] = {0}; uint8_t *b[16]; int ne = 0; FxBuf f = {0}; if (n < 1 || n > 16) abort();
+    for (int i = 0; i < n; i++) {
+        size_t len; if (!(b[i] = slurp(in[i], &len))) abort();
+        uint32_t cnt, ss; memcpy(&cnt, b[i] + 4, 4); memcpy(&ss, b[i] + 8, 4); size_t names = 0x10 + 0x18 * (size_t)cnt, data = names + ss;
+        for (uint32_t q = 0; q < cnt; q++) { const uint8_t *r = b[i] + 0x10 + 0x18 * q; uint64_t o, z; uint32_t no; memcpy(&o, r, 8); memcpy(&z, r + 8, 8); memcpy(&no, r + 16, 4);
+            if (ne == 64) abort(); snprintf(e[ne].name, sizeof e[ne].name, "%s", (char *)b[i] + names + no); e[ne].p = b[i] + data + o; e[ne++].n = (size_t)z; }
+    }
+    fx_fs0(e, ne, 0, &f); fx_write(out, f.p, f.n); free(f.p); for (int i = 0; i < n; i++) free(b[i]);
+}
+
 int main(void) {
     const char *td = getenv("TMPDIR"); char keys[600], p[700]; FxKeys k; FxGame g, gl, gs, gd, gm; FxAddon a;
     snprintf(dir, sizeof dir, "%s/verify_test-XXXXXX", td && *td ? td : "/tmp");
@@ -396,6 +431,33 @@ int main(void) {
           Loc l; locate(p, &l); uint64_t first = at_sec(&l, L[i].sec, 0); unlocate(&l); flip(p, first);
           const char *e[] = { "is damaged: ", "hash level 1 of its RomFS does not match its checksum", NULL }; refused("  a byte of its first hash level changed", in, 3, TID, e);
       } }
+
+    // 3DECKER-NX (report #8308, a second Xenoverse 2 add-on): the layouts above have one block per level. Longer levels, levels sized for more than the data, sizes counted up
+    // to the block, levels that do not follow one another, a later version of an add-on, and one read through an open file's /proc/self/fd path
+    { static const struct { const char *name; size_t size; int slack, pad, gap; uint32_t ver; int xci, fd; } L[] = {
+          { "a last hash level of two blocks", 9 << 20, 1, 0, 0, 0, 0, 0 }, { "levels sized for 200 times its data", 90000, 200, 0, 0, 0, 0, 0 }, { "level sizes counted to the block", 90000, 1, 1, 0, 0, 0, 0 },
+          { "other bytes between its levels", 90000, 1, 0, 1, 0, 0, 0 }, { "a later version", 90000, 1, 0, 0, 0x20000, 0, 0 }, { "in an XCI", 90000, 1, 0, 0, 0, 1, 0 }, { "through an open file", 90000, 1, 0, 0, 0, 0, 1 } };
+      enum { NL = sizeof L / sizeof *L }; char msg[200], q[700];
+      if (nximport_keys(keys)) { printf("the first keys do not load again: %s\n", nximport_last_error()); return 2; }
+      for (int i = 0; i < NL; i++) {
+          snprintf(p, sizeof p, "%s/long%d.%s", dir, i, L[i].xci ? "xci" : "nsp"); long_addon(&k, p, 0x40 + i, L[i].size, L[i].slack, L[i].pad, L[i].gap, L[i].ver, L[i].xci);
+          FILE *o = L[i].fd ? fopen(p, "rb") : NULL; if (o) snprintf(q, sizeof q, "/proc/self/fd/%d", fileno(o)); else snprintf(q, sizeof q, "%s", p);
+          const char *in[] = { g.base, g.upd, q }; snprintf(msg, sizeof msg, "an add-on, %s,", L[i].name); good(msg, in, 3, TID);
+          Loc l; locate(p, &l); uint64_t lv; memcpy(&lv, l.n.hdr + 0x400 + 8 + 0x10, 8); uint64_t first = at_sec(&l, 0, lv); unlocate(&l); flip(p, first);
+          const char *e[] = { "is damaged: ", "hash level 1 of its RomFS does not match its checksum", NULL }; refused("  a byte of its first hash level changed", in, 3, TID, e);
+          if (o) fclose(o);
+      }
+      // many add-ons in one file, each with its own ticket: all import; the wrong title key of one stops at that one and names it
+      char many[12][700]; for (int i = 0; i < 12; i++) { snprintf(many[i], sizeof many[i], "%s/part%d.nsp", dir, i); long_addon(&k, many[i], 0x60 + i, 30000 + 7000 * (size_t)i, 1, 0, 0, 0, 0); }
+      snprintf(p, sizeof p, "%s/all.nsp", dir); join_nsp(p, many, 12);
+      const char *in[] = { g.base, g.upd, p }; good("twelve add-ons in one file", in, 3, TID);
+      uint8_t *b; size_t n, row; uint64_t at; if (!(b = slurp(many[7], &n))) abort(); row = pfs0_row(b, n, ".tik", &at); (void)row; flip(many[7], at + 0x140 + 0x40); free(b); join_nsp(p, many, 12);
+      char id[40]; snprintf(id, sizeof id, "the DLC %016llx", (unsigned long long)(TID + 0x1000 + 0x67));
+      const char *e[] = { id, "hash level 1 of its RomFS does not match its checksum", NULL }; refused("  the title key of one of them is another", in, 3, TID, e);
+      // an add-on whose hash levels are not encrypted (encryption type 5, firmware 14): not read here, and said as that, not as a hash that does not match
+      small_addon(&k, p, 0x70, 2, 9000, FX_TIK_COMMON, 5, 0, 1, 0);
+      const char *e5[] = { "uses encryption type 5 (not supported)", NULL }; refused("an add-on whose hash levels are not encrypted", in, 3, TID, e5);
+      CHECK(strstr(nximport_last_error(), "all.nsp: the DLC ") == nximport_last_error() && !strstr(nximport_last_error(), "damaged"), "  it names the DLC and does not call it damaged"); }
 
     if (getenv("VERIFY_TEST_KEEP")) printf("kept: %s\n", dir); else rm_tree(dir);
     printf("%s: %d checks, %d failed\n", fails ? "FAIL" : "PASS", checks, fails);

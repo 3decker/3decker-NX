@@ -117,6 +117,8 @@ int nx_sec_verify(NxNca *n, int s, const char *what) {
     // the fs header is the anchor of everything below it: its master hash, offsets and sizes
     nx_sha256(fh, 0x200, h);
     if (memcmp(h, n->hdr + 0x280 + 0x20 * s, 32)) { damaged(what, "the header of its %s does not match its checksum", v->part); v_free(&v->k); return -1; }
+    // 3DECKER-NX: a good header that names a kind of encryption sec_read_plain has no reader for (5 and 6: hash levels that are not encrypted, firmware 14): not a damaged file
+    if (S->crypt_type != 1 && S->crypt_type != 3 && S->crypt_type != 4) { nx_err("%s: its %s uses encryption type %d (not supported)", what, v->part, S->crypt_type); v_free(&v->k); return -1; }
     // a sparse base holds only the ranges its update reads (its update's check covers them); a hash type this reader does not know: not checked
     if (S->sparse || (S->hash_type != 2 && S->hash_type != 3)) { v_free(&v->k); return 0; }
     uint64_t size = S->crypt_type == 4 ? (S->bktr ? S->bktr->total : 0) : S->size;   // the section as the hashes see it: a patch's image

@@ -8566,3 +8566,6 @@ A restore of your saves stopped half way, and some of them cannot be put in thei
 A restore of your saves stopped half way, and the note of how far it got cannot be read.	توقفت استعادة حفظك في منتصفها، وتتعذر قراءة الملاحظة التي تبيّن إلى أين وصلت.
 You can finish without them. Those saves may be missing or incomplete; what they held is in the copy made before the restore, and nothing is deleted.	يمكنك إنهاؤها بدون هذا الحفظ. قد يكون مفقودًا أو ناقصًا؛ وما كان فيه موجود في النسخة التي أُنشئت قبل الاستعادة، ولا يُحذف شيء.
 Finish without them	الإنهاء بدون هذا الحفظ
+{} uses a kind of encryption this app does not read, so {} was not imported.	يستخدم {} نوعًا من التشفير لا يقرؤه هذا التطبيق، لذلك لم تُستورد {}.
+This does not mean that the file is damaged, so copying it again does not help.	هذا لا يعني أن الملف تالف، لذا لا يفيد نسخه مرة أخرى.
+Please send a report, so we know about it.	أرسل إلينا تقريرًا لنعرف ذلك.

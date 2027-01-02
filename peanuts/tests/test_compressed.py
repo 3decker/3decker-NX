@@ -81,6 +81,8 @@ class Logic(unittest.TestCase):
                 (f'Upd.nsp: {nca}.nca: key generation 40 / key area index 0 out of range', 'Upd.nsp uses keys newer than this app knows, so Kart was not imported.'),
                 (f'Upd.nsp: {nca}: not an NCA (wrong header key?)', 'Upd.nsp is damaged, so Kart was not imported. Nothing was changed. One part of it does not read as game data'),
                 (f'Upd.nsp: {nca}: section 1 uses encryption type 9 (not supported)', 'Upd.nsp holds data the app cannot read, so Kart was not imported.'),
+                (f'Upd.nsp: {nca}.nca: section 1 uses encryption type 5 (not supported)', 'Upd.nsp uses a kind of encryption this app does not read, so Kart was not imported. Nothing was changed.'
+                 ' This does not mean that the file is damaged, so copying it again does not help.'),
                 ("the update v65536 patches the base game's RomFS: the base 0100 must be among the inputs", 'The update does not fit the base game you picked, so Kart was not imported.'),
                 ('read failed at 4096 (+512): Input/output error', 'A game file could not be read to its end, so Kart was not imported.')):
             f = self.java('fail', msg, 'Kart', 1)
@@ -90,7 +92,10 @@ class Logic(unittest.TestCase):
             row = re.sub('^(Upd.nsp|The update|A game file)', '{}', f).replace('Kart', '{}')
             for lang in ('es', 'pt'):
                 t = (REPO / f'android/app/src/main/assets/3decker-nx/i18n/{lang}.tsv').read_text(encoding='utf-8')
-                if 'not read as game data' not in f: self.assertIn('\n' + row + '\t', t, lang)
+                if 'kind of encryption' in f:   # a sentence at a time
+                    for s in ('{} uses a kind of encryption this app does not read, so {} was not imported.', 'This does not mean that the file is damaged, so copying it again does not help.',
+                              'Please send a report, so we know about it.'): self.assertIn('\n' + s + '\t', t, lang); self.assertIn(s.replace('{}', 'Upd.nsp', 1).replace('{}', 'Kart'), f)
+                elif 'not read as game data' not in f: self.assertIn('\n' + row + '\t', t, lang)
         c = (REPO / 'dm/peanuts/import/nximport.c').read_text(encoding='utf-8')
         self.assertIn('is not in the file, which lists it as one of its parts"', c)
 

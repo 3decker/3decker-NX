@@ -1,0 +1,9 @@
+games	*switch1
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Si un archivo de juego usa un tipo de cifrado que la app no lee, la tarjeta ahora lo dice. Antes decía que el archivo estaba dañado. La app sigue sin leer ese tipo. No lo hemos probado en un teléfono.
+pt	Se um arquivo de jogo usa um tipo de criptografia que o app não lê, o cartão agora diz isso. Antes dizia que o arquivo estava danificado. O app continua sem ler esse tipo. Ainda não testamos em um celular.
+en	If a game file uses a kind of encryption the app does not read, the card now says so. Before, it said the file was damaged. The app still does not read that kind. Not tested on a phone yet.
+source	verify_test.c; test_whole_part.py; test_compressed.py

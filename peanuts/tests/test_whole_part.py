@@ -129,6 +129,14 @@ class WholePart(unittest.TestCase):
             self.assertIn('Its contents do not match the checksums inside it', text)   # the end's own words, as before
             for w in ('as it was made', 'was changed, so', 'own copy', 'the key', 'its key', 'Check your keys', 'Checking ', 'leave only this DLC out', "This DLC's ID"): self.assertNotIn(w, text)
 
+    def test_a_kind_of_encryption_not_read(self):
+        e = self.ends('X2 [DLC].nsp: the DLC 010078d000f8900a: its RomFS uses encryption type 5 (not supported)')['0']
+        self.assertIn('X2 [DLC].nsp uses a kind of encryption this app does not read, so Kart was not imported.', e['SCREEN'])
+        self.assertIn("This DLC's ID is 010078D000F8900A.", e['SCREEN'])
+        self.assertNotIn('is damaged, so Kart', e['SCREEN'])
+        self.assertIn('uses encryption type 5 (not supported)', e['REPORT'])   # the card asks for a report: it has to say which kind
+        for w in ("This DLC's ID", 'leave only this DLC out'): self.assertNotIn(w, e['REPORT'])
+
     def test_a_stop_asks_nothing(self):
         e = self.ends(DLC)['stopped']
         self.assertEqual((e['asked'], e['SCREEN']), ('0', 'Build cancelled. cancelled'))
