@@ -9,7 +9,8 @@ SRC = ROOT / 'android/app/src'
 JAVA = sorted(p for d in ('main', 'dc', 'gba', 'n64', 'nds', 'ondevice', 'ps1', 'psp', 'sega', 'small', 'snes') for p in (SRC / d / 'java').rglob('*.java'))
 # Places given by the screen's own edges: a game's picture and what is over it, the pop-ups' chosen corner, the companion beside the game
 PHYSICAL = {'GameActivity.java', 'WebApplet.java', 'RetroPads.java', 'CompanionBeside.java', 'Popups.java', 'TouchControls.java', 'GbaActivity.java', 'N64Activity.java',
-            'Slide.java', 'Rtl.java', 'ProfileButton.java', 'Strip.java'}
+            'Slide.java', 'Rtl.java', 'ProfileButton.java', 'Strip.java',
+            'StatsOverlay.java', 'Hud.java'}   # the overlay over a game: the corner the player picked, and games stay left to right
 WINDOW = re.compile(r'\bnew (?:android\.app\.)?(?:Dialog|AlertDialog\.Builder)\(|\bextends (?:android\.app\.)?(?:Dialog|Presentation)\b')
 
 

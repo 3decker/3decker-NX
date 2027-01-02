@@ -112,6 +112,7 @@ When something goes wrong, start at [Troubleshooting](../troubleshooting/README.
 - [What happens when I leave a game without stopping it?](playing.md#what-happens-when-i-leave-a-game-without-stopping-it)
 - [Can a game start without the log lines and notices?](playing.md#can-a-game-start-without-the-log-lines-and-notices)
 - [Which controls can I set?](playing.md#which-controls-can-i-set)
+- [Can I have a button that presses several at once, or plays a combo?](playing.md#can-i-have-a-button-that-presses-several-at-once-or-plays-a-combo)
 - [A game asks me to tilt the console and my controller does nothing](playing.md#a-game-asks-me-to-tilt-the-console-and-my-controller-does-nothing)
 - [Can I open the quick menu with one button?](playing.md#can-i-open-the-quick-menu-with-one-button)
 - [What frame rate do games run at?](playing.md#what-frame-rate-do-games-run-at)
