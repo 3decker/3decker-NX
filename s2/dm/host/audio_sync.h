@@ -21,6 +21,8 @@ void audio_sync_start(int index);
 int audio_sync_follow(int index, int16_t *buf, int n, int cap);
 // The tempo the output follows now (1 = real time); for the log and the tests
 double audio_sync_tempo(void);
+// 3DECKER-NX: the game's pace over about 2 s (1 = its full rate, or not known); for the log
+double audio_sync_pace(void);
 // A group of the game's voices was paused and started again within 300 ms (hle_audren.c, the game's thread)
 void audio_sync_resync(void);
 // For the tests: forget every state (renderers, frames, tempo) and read DM_AUDIO_FOLLOW again

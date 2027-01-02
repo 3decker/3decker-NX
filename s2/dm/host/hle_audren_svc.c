@@ -3,6 +3,8 @@
 #include "audren_service.h"
 #include "audren_fx.h"
 #include "audren_pitch.h"
+#include "audio_sync.h"
+#include "audio_gap.h"   // 3DECKER-NX: DM_AUDIO_GAPS
 #include <math.h>
 #include <time.h>
 
@@ -447,6 +449,7 @@ static void commit_voice(aud_renderer *r, unsigned i) {
 }
 static Result request_update(aud_renderer *r, const aud_request *req) {
     dm_host_helper_qos(PLAT_QOS_USER_INITIATED);   // the game's thread that feeds the sound
+    ag_hit(AG_UPDATE);
     if (!buffer_fits(req->input, r->input.total) || !buffer_fits(req->output, r->output.total)) return AUD_BAD_UPDATE;
     if (dm_guest_read_checked(req->input.addr, r->next->header, r->input.total)) return AUD_BAD_ADDRESS;
     pthread_mutex_lock(&r->lock);
@@ -676,6 +679,7 @@ static void *render_thread(void *arg) {
     int16_t samples[BLOCKS][2 * FRAME];
     pcm_block blocks[BLOCKS], *available[BLOCKS];
     unsigned count = BLOCKS;
+    ag_t gap = {0};
     void *output = dm_pcmout_open(2);
     for (unsigned i = 0; i < BLOCKS; i++) {
         blocks[i] = (pcm_block){.ptr = samples[i], .cap = sizeof samples[i], .size = sizeof samples[i]};
@@ -698,10 +702,13 @@ static void *render_thread(void *arg) {
         if (next > now) nanosleep(&(struct timespec){0, (long)(next - now)}, NULL);
         if (now > next + BLOCKS * 5000000) next = now;
         next += 5000000 - 25000;   // keep enough queued for a burst from the 48 kHz output
+        const uint64_t tl = ag_on() ? now_ns() : 0;
         pthread_mutex_lock(&r->lock);
+        const uint64_t tr = tl ? now_ns() : 0;
         if (atomic_load(&r->started)) {
             pcm_block *block = available[count-1];
             render_frame(r, block->ptr); aud_device_apply(block->ptr, 2 * FRAME);
+            if (tl) ag_note(&gap, tr, block->ptr, 2 * FRAME, 0, tr - tl, audio_sync_pace());   // no command list here: 0
             if (dm_pcmout_append(output, block)) count--;
             event_svc(0x11, r->write_event);
         }

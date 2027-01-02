@@ -12,6 +12,7 @@
 // Party's sdk+0x22ff10). Found on Just Dance 2022 (SDK 11.4.0) and Rayman Legends: Definitive Edition (SDK 1.3.1). The option argument of the hardware constructor has no software
 // counterpart and is left in w1; C2 and D2 bind to C1 and D1 (no virtual bases: the same code), so a stripped software C2 or D2 does not matter
 #include "hle.h"
+#include "audio_gap.h"   // 3DECKER-NX: DM_AUDIO_GAPS
 #include <limits.h>
 #include <stdatomic.h>
 
@@ -262,7 +263,7 @@ HLE_FORCE_BIG("_ZN2nn5codec33DecodeOpusInterleavedWithHardwareEPNS0_23HardwareOp
             ch = chf(soft);
         }
     }
-    atomic_fetch_add(&g_op_dec, 1);
+    atomic_fetch_add(&g_op_dec, 1); ag_hit(AG_OPUS);
     if (r) { atomic_fetch_add(&g_op_fail, 1); static int nred; if (nred++ < 4) LOG("[RED] codec: Opus decode of a %zu-byte packet failed (%#x)", in_size, r); }
     else if (samples && *samples > 0) {
         size_t n = (size_t)*samples * (size_t)(ch > 0 ? ch : 1); if (n * 2 > out_size) n = out_size / 2;
@@ -498,7 +499,7 @@ HLE_FORCE_BIG("_ZN2nn5codec34ExecuteHardwareOpusDecoderDecodingEPNS0_30HardwareO
                 samples = 960; memset(r->data, 0, (size_t)samples * d->ch * 2);
                 atomic_fetch_add(&g_op_fail, 1);
             }
-            atomic_fetch_add(&g_op_dec, 1); atomic_fetch_add(&g_op_samples, (uint64_t)samples); opus_note_pcm((const int16_t *)r->data, (size_t)samples * (size_t)d->ch);
+            atomic_fetch_add(&g_op_dec, 1); ag_hit(AG_OPUS); atomic_fetch_add(&g_op_samples, (uint64_t)samples); opus_note_pcm((const int16_t *)r->data, (size_t)samples * (size_t)d->ch);
             r->samples = samples; r->n = (size_t)samples * d->ch * 2; r->next = NULL;
             if (d->done_tail) d->done_tail->next = r; else d->done = r;
             d->done_tail = r; d->ndone++; any = 1;

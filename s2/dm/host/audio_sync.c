@@ -316,6 +316,8 @@ int audio_sync_follow(int index, int16_t *buf, int n, int cap) {
 
 double audio_sync_tempo(void) { uint64_t b = atomic_load_explicit(&g_t_bits, memory_order_relaxed); double r; memcpy(&r, &b, 8); return b ? r : 1.0; }
 
+double audio_sync_pace(void) { uint64_t b = atomic_load_explicit(&g_qs_bits, memory_order_relaxed); double r; memcpy(&r, &b, 8); return b ? r : 1.0; }
+
 void audio_sync_resync(void) {
     cfg();
     if (g_on != 1 || atomic_load(&g_told)) return;
