@@ -117,6 +117,7 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_android_mali_edges
 	$(B)/t_android_mali_bindmemo
 	$(B)/t_android_mali_save
+	$(B)/t_android_mali_subcost   # 3DECKER-NX: DM_VK_CHUNK_COST
 	$(B)/t_android_mali_bcbands   # 3DECKER-NX: DM_VK_MALI_BC_BANDS
 	$(B)/t_android_mali_ahbplan
 	$(B)/t_android_mali_astcmode
@@ -933,6 +934,10 @@ $(B)/t_android_mali_bindmemo: t_android_mali_bindmemo.c ../../gfx/vk_android_mal
 run: $(B)/t_android_mali_save
 $(B)/t_android_mali_save: t_android_mali_save.c ../../gfx/vk_android_mali/vka_mali_save.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_mali_save.c
+# 3DECKER-NX: DM_VK_CHUNK_COST (vk_android_mali/vka_subcost.h)
+run: $(B)/t_android_mali_subcost
+$(B)/t_android_mali_subcost: t_android_mali_subcost.c ../../gfx/vk_android_mali/vka_subcost.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -I.. -o $@ t_android_mali_subcost.c
 # 3DECKER-NX: DM_VK_AHB_ALIAS's account of what is aliased (vk_android_mali/vka_ahbplan.h)
 run: $(B)/t_android_mali_ahbplan
 $(B)/t_android_mali_ahbplan: t_android_mali_ahbplan.c ../../gfx/vk_android_mali/vka_ahbplan.h | $(B)

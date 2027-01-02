@@ -5822,6 +5822,42 @@
    ]
   },
   {
+   "id": "2.1.8-mali-envios-caros",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "010026501B4C6000",
+    "01001C8016B4E000",
+    "0100F7B002340000",
+    "0100801011C3E000",
+    "010062B01525C000",
+    "010060F00AA70000",
+    "01001F5010DFA000"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "«Mejoras de velocidad Mali» prueba dos cosas más, y sigue apagada: no copiar otra vez para la GPU lo que el juego no ha cambiado, y juntar los envíos a la GPU cuando cada uno tarda mucho. En los informes de varios jugadores, eso se lleva buena parte del tiempo de cada imagen. Nadie lo ha medido todavía en un teléfono con estos juegos. Si tienes un Mali, prueba la misma escena con la opción apagada y encendida y cuéntanos los FPS. Si ya la tenías encendida, las dos cosas empiezan con esta actualización. Si la imagen se ve mal, apágala.",
+    "pt": "«Melhorias de velocidade Mali» testa mais duas coisas, e continua desligada: não copiar de novo para a GPU o que o jogo não mudou, e juntar os envios à GPU quando cada um demora muito. Nos relatórios de vários jogadores, isso leva boa parte do tempo de cada imagem. Ninguém mediu ainda em um telefone com estes jogos. Se você tem um Mali, teste a mesma cena com a opção desligada e ligada e conte os FPS. Se ela já estava ligada, as duas coisas começam com esta atualização. Se a imagem ficar errada, desligue.",
+    "en": "\"Mali speed-ups\" tries two more things, and is still off: not copying again for the GPU what the game has not changed, and sending work to the GPU together when each send takes long. In several players' reports that takes a large part of each frame's time. Nobody has measured it on a phone with these games yet. If you have a Mali phone, try the same scene with the option off and on and tell us the frame rate. If you already have it on, both start with this update. If the picture is wrong, turn it off."
+   },
+   "area": "app",
+   "driver": "Mali",
+   "reports": [
+    7866,
+    7958,
+    7692,
+    7568,
+    6879,
+    6830,
+    6636,
+    7424
+   ]
+  },
+  {
    "id": "2.1.8-mali-ahorros-a-prueba",
    "version": "2.1.8",
    "date": "-",

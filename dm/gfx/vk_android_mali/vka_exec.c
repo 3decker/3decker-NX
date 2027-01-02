@@ -59,6 +59,7 @@ enum { NCHUNK = 80, NCHUNK_SHORT = 32 };   // the parts a submission may have af
 static int parts_max(void) { return VKA_ENV("DM_VK_MALI_PARTS", 0) > 0 ? NCHUNK : NCHUNK_SHORT; }
 static struct { VkCommandBuffer cb; uint64_t fence; VkCommandBuffer x[NCHUNK]; VkFence vf; int vf_on; } g_slot[NSLOT];   // vf: set when its commit had no timeline signal (vf_on)   // x: the command buffers a submission goes on in once it hands its first part to the queue (chunk)
 static unsigned g_slot_i;
+static int g_chunk_dear;   // 3DECKER-NX: DM_VK_CHUNK_COST: this submission goes whole
 static int g_chunk_draws = -1, g_nx; static uint64_t g_chunk_d0;   // chunk(): draws a part, parts this submission, draws at its part's start
 static VkCommandPool g_pool;
 static VkCommandBuffer g_cb;   // the submission being recorded (NULL without a device)
@@ -912,6 +913,10 @@ void vka_rp_sub_begin(uint64_t reserved) {   // PEANUTS: known before texture pr
     // the Wild's field on the Thor (Turnip): 47.2 -> 52.5 fps, head 3.4 -> 1.9 ms, GPU clock 615 -> 680 MHz; 64 for the in-pass split was worse (39 fps), 100 and 250 a
     // little worse than 150 (2026-11-21)
     g_chunk_draws = VKA_ENV("DM_VK_CHUNK", 150);   // keep pass-boundary pipelining; Mali ARCH_OPT only disables mid-pass TBDR splits (cp=0)
+    {   // 3DECKER-NX: DM_VK_CHUNK_COST (vka_subcost.h): while each submit costs the driver that long, the submission goes whole
+        int vka_submit_dear(uint64_t *mean_ns); uint64_t ns; int was = g_chunk_dear; g_chunk_dear = vka_submit_dear(&ns);
+        static int said; if (g_chunk_dear != was && said < 8) { said++; VLOG("long submissions: %s (the driver takes %.1f ms for each submit)", g_chunk_dear ? "sent whole" : "sent in parts again", ns / 1e6); }
+    }
     g_nx = 0; g_chunk_d0 = g_stat_draws;
     g_t_begin += now_ns() - tb0;
 }
@@ -1001,6 +1006,7 @@ static inline void chunk_check(void) {
         } else ob = 1;
     }
     if (!g_cb || g_nx >= parts_max()) return;   // no part left: chunk() would do nothing and leave the draw count, so every later draw would end its pass
+    if (g_chunk_dear) return;   // 3DECKER-NX: DM_VK_CHUNK_COST
     uint64_t in = g_stat_draws - g_chunk_d0;
     int arch_opt = vka_mali_arch_opt_on();
     if (g_chunk_draws > 0 && in >= part_draws(g_chunk_draws) && vka_rp_split_ok(&S.rt, S.has_rt)) { vka_rp_end(); chunk(); return; }
