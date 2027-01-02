@@ -24,3 +24,7 @@ In 15-second samples of Atlanta United vs. Orlando City at Mercedes-Benz Stadium
 ## Mac testing
 
 On 2026-12-08, the Mac development build (Xcode 27.2) reached the title and an offline Kick Off match with the Metal HUD. Play reached 21:46 on the match clock between Atlanta United and Orlando City with zero red lines or crashes. The audio device recorded underruns, including 338 ms of padding during one 2,000-callback batch. A full match, the add-on's content, and iOS hardware remain unverified. Final Mac app and iOS IPA packaging were skipped.
+
+## 3decker-NX: missing characters or objects, cause not known
+
+- **Reports #7506 (2.1.3) and #8359 (2.1.7):** the same complaint on the same phone model and driver (Adreno 735). #8359 has no failed pipeline and brings no shader lines, so it does not say what is missing. The Blending option is off and untested, and nothing ties it to this. A screenshot and a log of that moment are needed.

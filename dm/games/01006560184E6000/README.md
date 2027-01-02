@@ -126,3 +126,7 @@ Changing the cap in the middle of a fight took effect at once both ways. The sou
 
 - **Closed by Android for memory (#4698 and #6602, Mali-G615, `lmkd`) with 2,025 and 2,125 MiB of images;** Adreno phones have 558 to 916 MiB (#6322, #6445, #7012, #7200, #7540). The Mali engine unpacks BC textures. Part of it stays: the 1024x1024 arrays of 23 normal maps (format 0x49, 76.7 MiB each) are not packed. Android phones with more memory, or with an Adreno GPU, are as before.
   - Since 2.1.8 the app keeps its colour textures as ASTC on Mali phones of 8 GB or less (`MemLevel.maliTextures`, `DM_VK_MALI_TEX_OUTPUT=1`; why it needs 2.1.8's engine: [Demon Slayer](../0100309016E7A000/README.md)). Nothing has to be prepared again. Normal maps and HDR textures stay unpacked, so the saving is not known. **Not run on a phone:** check the `memory:` line ("N textures as ASTC: X MiB instead of Y"), the picture, and how long a load takes. `DM_VK_MALI_TEX_OUTPUT=0` in Extra environment turns it off.
+
+## 3decker-NX: a crash while loading, cause not known
+
+- **Report #8371** (1.29.0, Adreno 660, 2.1.6, cheats and mods off): about 39 s in, the game's `GameThread` reads address 0 at `main+0x1f18634`, called from `main+0x1f15600`. One report only, so nothing was changed. A second one with the same two addresses would show that it repeats.
