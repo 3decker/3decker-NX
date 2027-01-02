@@ -3,6 +3,7 @@ same synthetic logs and exit records it prints what dm/tools/log_digest.py print
 [RED] / error lines, rules), also for a log longer than the part it reads (line numbers counted from the file's start); every regex of dm/tools/log_rules.tsv and
 log_noise.tsv compiles under Java's java.util.regex; its key-line patterns are scripts/bug_report.py's; its redaction is the tool's; the notice's likely cause
 and doc link; and the APK takes the tables from dm/tools at build time, never from a copy. The JVM parts are skipped without a JDK."""
+import re
 import shutil
 import subprocess
 import sys
@@ -123,7 +124,7 @@ class LauncherDigest(unittest.TestCase):
                 _, v = self.same(start() + frames(1), RUN, r, 0, d_, bg=bg)
                 self.assertEqual(v[0], 'stopped', (r, d_, bg))
         _, v = self.same(start() + frames(1), RUN, SIGNALED, 9, 'killed by lmkd')
-        self.assertEqual(v, ['out_of_memory', '-', '-', '-'])          # no line says why: no likely cause, no link
+        self.assertEqual(v[:4], ['out_of_memory', '-', '-', '-'])          # no line says why: no likely cause, no link
         _, v = self.same(start() + frames(1), RUN, SIGNALED, 9)
         self.assertEqual(v[0], 'killed')
 
@@ -293,6 +294,26 @@ class LauncherDigest(unittest.TestCase):
             with self.subTest(want=want, lines=lines[0]):
                 e = self.error(lines, RUN + 'state=running\n', 1, 42)
                 self.assertTrue(e[1].startswith(f'  {want}'), e)
+
+    def test_the_id_a_report_says(self):
+        """What 2.1.9 finds out about damaged files waits for the owner's yes (Feedback.SEND_DAMAGED): beside the error that the player reads, the verdict has the id 2.1.8 finds in the same log"""
+        crash = ['[dm] CRASH sig=11 addr=0x18 pc=main+0x40 lr=main+0x10 sp=0x1', '[dm] fault: code 1 (SEGV_MAPERR: nothing mapped there), read, 2 fault hooks did not claim it']
+        bad = '[dm] [RED] fs: the game file Some Map.xxx is damaged on this phone: its 1014200 bytes do not match the SHA-256 stored with them'
+        holes = '[dm] [RED] fs: the game file content:/Tex/A.bntx.zs is damaged on this phone: it and 7 more that the game asked for begin with zeros'
+        pack = '[dm] [RED] vk: shader 80a7289ace814b35 (vertex): zstd: Error strings stripped (0 of 4932 bytes); its draws are skipped'
+        cook, abort = ['[dm] FATAL nn::diag abort: TeamFourCC 0: the team fourCC code does not match'], ['[dm] FATAL game aborted']
+        seen = set()
+        for lines, found, before in ((crash + [bad], 'crash-file-damaged', 'crash-file-damaged'), (crash + [holes], 'crash-file-holes', 'crash-game-null'), (crash + [holes, bad], 'crash-file-damaged', 'crash-file-damaged'),
+                                     ([pack] + crash, 'pack-damaged', 'crash-game-null'), ([pack] + crash + [bad], 'crash-file-damaged', 'crash-file-damaged'), ([bad] + crash, 'crash-file-damaged', 'crash-game-null'), (crash, 'crash-game-null', 'crash-game-null'),
+                                     (cook + [bad], 'game-file-damaged', 'game-file-bad'), ([holes] + abort, 'game-file-holes', 'game-abort'), ([bad] + abort, 'game-file-damaged', 'game-abort'), ([pack] + abort, 'pack-damaged', 'game-abort'), (abort, 'game-abort', 'game-abort')):
+            with self.subTest(found=found, before=before, first=lines[0]):
+                py, jv, v = self.both(start() + frames(1) + lines, *((RUN + 'state=native\n', CRASH_NATIVE, 11) if crash[0] in lines else (RUN + 'state=running\n', 1, 42)))
+                self.assertEqual(jv['-- error'], py['-- error']); self.assertTrue(jv['-- error'][1].startswith(f'  {found}: '), jv['-- error'])
+                self.assertEqual(v[4], before); seen.add(found)
+        new = {'game-file-damaged', 'game-file-holes', 'crash-file-holes', 'pack-damaged'}
+        self.assertLessEqual(new, seen)
+        rows = [r.split('\t') for r in ERRORS.read_text(encoding='utf-8').split('\n') if r and not r.startswith('#')][1:]
+        self.assertEqual({r[0] for r in rows if re.search(r'files=|pack=', r[1])}, new | {'crash-file-damaged'})   # a new row of this kind needs its place here
 
     def test_errors_a_pipeline_left_out(self):
         # 3DECKER-NX: Arm's compiler crashed and the next start leaves the pipeline out (vka_pso.c build_explain); made without optimization first, or not noted: the driver's crash alone

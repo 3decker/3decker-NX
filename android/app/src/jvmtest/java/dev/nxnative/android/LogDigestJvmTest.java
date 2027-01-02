@@ -12,7 +12,7 @@ import java.util.List;
  * LogDigest on the JVM, driven by dm/tools/tests/test_android_logdigest.py. Commands, one per run (files are UTF-8; "-" for none):
  * <pre>
  * digest &lt;rules&gt; &lt;noise&gt; &lt;log&gt; &lt;record&gt; &lt;reason&gt; &lt;status&gt; &lt;description&gt; &lt;background 0|1&gt; &lt;tail bytes&gt; &lt;errors&gt;
- *        → the digest's text, then "== verdict &lt;kind&gt;\t&lt;rule or -&gt;\t&lt;doc URL or -&gt;\t&lt;likely cause for the notice's sentence or -&gt;"
+ *        → the digest's text, then "== verdict &lt;kind&gt;\t&lt;rule or -&gt;\t&lt;doc URL or -&gt;\t&lt;likely cause for the notice's sentence or -&gt;\t&lt;the error's id as 2.1.8 finds it, or -&gt;"
  * table &lt;rules|noise|errors&gt; &lt;tsv&gt;   → "ok &lt;id&gt;" per row, or "bad &lt;message&gt;" (exit 0 either way)
  * keys                         → the two key-line patterns, one a line
  * redact &lt;text file&gt;           → each line redacted, one a line
@@ -32,7 +32,7 @@ public final class LogDigestJvmTest {
                 String notice = ExitNotice.cause(ExitNotice.parse(file(a[4])), Integer.parseInt(a[5]), Integer.parseInt(a[6]), a[7].equals("-") ? null : a[7], a[8].equals("1"),
                         file(a[3]));   // the notice reads the log's last 32 KB; the test logs are smaller
                 System.out.print(d.render(v));
-                System.out.println("== verdict " + v.kind + "\t" + or(v.rule) + "\t" + or(v.docUrl()) + "\t" + or(LogDigest.likely(v, notice)));
+                System.out.println("== verdict " + v.kind + "\t" + or(v.rule) + "\t" + or(v.docUrl()) + "\t" + or(LogDigest.likely(v, notice)) + "\t" + or(v.idBefore));
                 break;
             }
             case "table":

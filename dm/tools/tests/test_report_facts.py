@@ -57,9 +57,9 @@ class Facts(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = Path(tempfile.mkdtemp(prefix='facts_'))
-        src = (J / 'Feedback.java').read_text(encoding='utf-8'); cls.was = 'SEND_FILE_CHECK = false'
-        (cls.tmp / 'src').mkdir(); (cls.tmp / 'src/Feedback.java').write_text(src.replace(cls.was, 'SEND_FILE_CHECK = true', 1), encoding='utf-8', newline='')
-        for d, feedback in ((cls.tmp, J / 'Feedback.java'), (cls.tmp / 'on', cls.tmp / 'src/Feedback.java')):   # on: the app the day the owner says yes to file_check
+        src = (J / 'Feedback.java').read_text(encoding='utf-8'); cls.was, cls.was2 = 'SEND_FILE_CHECK = false', 'SEND_DAMAGED = false'
+        (cls.tmp / 'src').mkdir(); (cls.tmp / 'src/Feedback.java').write_text(src.replace(cls.was, 'SEND_FILE_CHECK = true', 1).replace(cls.was2, 'SEND_DAMAGED = true', 1), encoding='utf-8', newline='')
+        for d, feedback in ((cls.tmp, J / 'Feedback.java'), (cls.tmp / 'on', cls.tmp / 'src/Feedback.java')):   # on: the app the day the owner says yes to file_check and to the damaged files
             javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(d), str(feedback)] + [str(J / f'{n}.java') for n in ('GpuStop', 'ExitNotice', 'SendOnce', 'NewLines')] + [str(T / 'ReportFactsJvmTest.java')], check=True)
 
     @classmethod
@@ -84,10 +84,12 @@ class Facts(unittest.TestCase):
         for stays in 'last reads of game', 'missing shader ', 'render conditions per', 'begins where serial', '0x7f12345678': self.assertNotIn(stays, log)   # the log's own lines stay on the phone
 
     def test_where_it_is_stuck_and_what_was_skipped(self):
+        on = self.report(OFF + '\n' + STOP + SKIPS, on=True)[0]
+        self.assertEqual(on['missing_shaders'], '00112233445566dd tess control damaged | 00112233445566ee ? damaged')   # with the owner's yes (SEND_DAMAGED)
         m, without, log = self.report(OFF + '\n' + STOP + SKIPS)
         self.assertEqual(m['stuck_at'], STUCK)   # the last stop's, whole
         self.assertEqual(m['not_drawn'], '72 % of draws skipped: shaders missing from the pack 417, pipelines not made 3')
-        self.assertEqual(m['missing_shaders'], '00112233445566dd tess control damaged | 00112233445566ee ? damaged')
+        self.assertNotIn('missing_shaders', m)   # as 2.1.8: it does not name them
         self.assertEqual(without, 'format: 1\ncategory: crash')
         for v in ('AnaSecreta', 'MainThread', 'MiMod', '0x41424344', '0x10', 'zstd'): self.assertNotRegex('\n'.join(m.values()), re.escape(v) + r'(?![0-9a-f])', v)
         self.assertNotIn('stopped picture', log)   # the engine's own lines stay on the phone
@@ -119,17 +121,35 @@ class Facts(unittest.TestCase):
         self.assertEqual(self.report('[nxlaunch] build 1\n', 'file_check', 'AnaSecreta | whole', on=True)[0]['file_check'], 'whole')
         for word in ('whole', 'not checked', 'read differently'): self.assertNotIn('file_check', self.report('[nxlaunch] build 1\n', 'file_check', word)[0])
 
+    def test_a_damaged_file_as_2_1_8_sent_it(self):
+        """SEND_DAMAGED is off: the line with the damaged file goes after a crash, as in 2.1.8, and not when the game stopped itself (fs_stop_check writes the same words); a damaged shader is not listed,
+        whoever made the line; and a report's crash_id is what 2.1.8 finds"""
+        self.assertEqual((J / 'Feedback.java').read_text(encoding='utf-8').count(self.was2), 1, 'sending it needs the yes of the owner')
+        self.assertIn('c.put("crash_id", Feedback.crashId(v.error.id, v.idBefore))', (J / 'FeedbackFlow.java').read_text(encoding='utf-8'))
+        red = lambda name: f'[dm] [RED] fs: the game file {name} is damaged on this phone: its 4096 bytes do not match the SHA-256 stored with them\n'
+        start, crash, far = '[nxlaunch] build 1\n', '[dm] CRASH sig=11 addr=0 pc=main+0x1\n', ''.join(f'[dm] step {i} {i * 7919}\n' for i in range(3000))
+        for log, sent, stays in ((start + red('a.ucas') + '[dm] FATAL game aborted\n', (), ('a.ucas',)), (start + far + red('a.ucas') + '[dm] FATAL game aborted\n', (), ('a.ucas',)), (start + crash + red('b.ucas'), ('b.ucas',), ()),
+                                 (start + red('a.ucas') + crash + red('b.ucas'), ('b.ucas',), ('a.ucas',)), (start + far + red('a.ucas') + crash + red('b.ucas') + far, ('b.ucas',), ('a.ucas',)),
+                                 (start + crash + '[dm] [RED] fs: the game file c.ucas is damaged on this phone: it and 7 more that the game asked for begin with zeros\n', (), ('c.ucas',))):
+            with self.subTest(log[-200:]):
+                self.report(log)
+                for w in sent: self.assertIn(w, self.all)
+                for w in stays: self.assertNotIn(w, self.all)
+        self.assertIn('a.ucas', self.report(start + red('a.ucas'), on=True)[2])
+        item = '00112233445566dd vertex damaged'
+        self.assertNotIn('missing_shaders', self.report(start, 'missing_shaders', item)[0]); self.assertEqual(self.report(start, 'missing_shaders', item, on=True)[0]['missing_shaders'], item)
+
     def test_no_text_promises_what_is_not_sent(self):
-        """SEND_FILE_CHECK and SEND_MK1_30FPS are off: the note under the report (in every language), the privacy text and the history of changes say nothing of them"""
+        """SEND_FILE_CHECK, SEND_MK1_30FPS and SEND_DAMAGED are off: the note under the report (in every language), the privacy text and the history of changes say nothing of them"""
         app = REPO / 'android/app/src/main'
         note = (J / 'FeedbackFlow.java').read_text(encoding='utf-8'); self.assertNotIn('file_check', note)
-        key = re.search(r'FROM_LOG_NOTE = "([^"]*)"', note).group(1)
+        key = re.search(r'FROM_LOG_NOTE = "([^"]*)"', note).group(1); self.assertNotIn('could not read', key)
         for f in sorted((app / 'assets/3decker-nx/i18n').glob('*.tsv')):
-            t = f.read_text(encoding='utf-8'); self.assertNotIn('file_check', t, f.name); self.assertEqual(t.count('\n' + key + '\t'), 1, f.name)
+            t = f.read_text(encoding='utf-8'); self.assertNotIn('file_check', t, f.name); self.assertNotIn('did not find or could not read', t, f.name); self.assertEqual(t.count('\n' + key + '\t'), 1, f.name)
         privacy = (REPO / 'PRIVACY.md').read_text(encoding='utf-8')
-        for text in ('Mortal Kombat 1 ', 'Mortal Kombat 1,', 'sin comprobar o leído', 'not checked or read', 'file_check'): self.assertNotIn(text, privacy)
+        for text in ('Mortal Kombat 1 ', 'Mortal Kombat 1,', 'sin comprobar o leído', 'not checked or read', 'file_check', 'no se pudieron leer', 'could not be read'): self.assertNotIn(text, privacy)
         history = (app / 'assets/3decker-nx/history.tsv').read_text(encoding='utf-8')
-        for text in ('2.1.9-reportes-archivo-palabra', '2.1.9-mortal-kombat-1-motivo'): self.assertNotIn(text, history)
+        for text in ('2.1.9-reportes-archivo-palabra', '2.1.9-mortal-kombat-1-motivo', 'códigos de los gráficos que no se pudieron leer', 'codes of the graphics that could not be read'): self.assertNotIn(text, history)
 
     def test_no_number_can_hold_the_games_memory(self):
         """Four letters read as a number (0x41424344, 1094861636) in each place of the log's lines: the item goes without it, or not at all"""

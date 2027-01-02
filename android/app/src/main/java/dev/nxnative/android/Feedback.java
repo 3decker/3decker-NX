@@ -396,6 +396,7 @@ final class Feedback {
         if (LOG_MAX <= 0) return null;
         java.util.List<String> head = new java.util.ArrayList<>(); java.util.ArrayDeque<String> tail = new java.util.ArrayDeque<>(); int n = 0;
         java.util.List<String> crash = new java.util.ArrayList<>(); int crashLeft = 0, traces = 0;
+        boolean crashed = false;
         Own30 own30 = new Own30(log);   // 3DECKER-NX: a report only (stop), as GpuStop
         java.util.ArrayDeque<String> before = new java.util.ArrayDeque<>(), reds = new java.util.ArrayDeque<>();   // the last lines after the head, the last [RED] lines
         java.util.List<String> once = new java.util.ArrayList<>();   // the first ONCE lines after the head
@@ -411,6 +412,7 @@ final class Feedback {
                 raw = in.read();
                 if (raw != null && stop != null) { stop.line(raw); own30.line(raw); }
                 if (raw != null && stays(raw)) continue;   // 3DECKER-NX: logKinds
+                if (raw != null && !crashed) { crashed = raw.contains("[dm] CRASH"); if (!SEND_DAMAGED && DAMAGED_FILE.matcher(raw).find()) continue; }   // 3DECKER-NX: before any crash it is the game's own stop that looked (fs_reads.h fs_stop_check)
                 if (raw == null) rep.finish(got); else rep.add(raw, got);
                 for (String l : got) {
                 if (l.contains("[dm] CRASH")) {
@@ -1188,6 +1190,12 @@ final class Feedback {
     /** What the check of the game's file found as the game stopped itself (fs_reads.h fs_stop_check), one of these words alone, never which file; none for a damaged one, whose crash_id says it.
      *  Without it a report that says game-abort cannot tell a whole file from one that was not checked (Mortal Kombat 1, report #3126). Not sent: SEND_FILE_CHECK */
     static final boolean SEND_FILE_CHECK = false, SEND_MK1_30FPS = false;   // new data: each only with the owner's own yes, and then with PRIVACY.md, FROM_LOG_NOTE and a note in changes/next
+    /** What 2.1.9 found out about damaged files and 2.1.8 did not send, which waits for the owner's yes as well: a crash_id of its new rows (game-file-damaged, game-file-holes, crash-file-holes,
+     *  pack-damaged: LogDigest.Verdict.idBefore goes instead), the line that names the damaged file when the game stopped itself (after a crash it goes as before) and the damaged shaders in
+     *  missing_shaders. What the player sees on the phone is the same either way */
+    static final boolean SEND_DAMAGED = false;
+    /** The crash_id a report says. found: the one the player's notice shows; before: what 2.1.8 would have found in the same log (null: not known) */
+    static String crashId(String found, String before) { return SEND_DAMAGED || before == null ? found : before; }
     static final String FILE_CHECK = "file_check", WHOLE = "whole", UNCHECKED = "not checked", OTHER_BYTES = "read differently";
     static final java.util.List<String> FROM_LOG = java.util.Collections.unmodifiableList(java.util.Arrays.asList(FILE_CHECK, LAST_FILES, NOT_DRAWN, MISSING_SHADERS, GRAPHICS_MEMORY, STUCK_AT));
     static final int STUCK_THREADS = 8, STUCK_FRAMES = 8;   // the engine names at most eight threads at a stop
@@ -1199,7 +1207,7 @@ final class Feedback {
     private static final String POS = "(0|0x[0-9a-f]{1,10})", LEN = "(0|0x[0-9a-f]{1,8})";
     private static final Pattern STOP_CHECK = Pattern.compile("^\\[dm\\] fs: the game stopped; (?:the file it names|a container's table|a file whose first bytes it read as zeros): "
             + "(?:(as it was imported \\(its SHA-256 matches\\))(, but the game got other first bytes than a container's)?|not checked: .{1,80})$");
-    private static final Pattern DAMAGED_FILE = Pattern.compile("^\\[dm\\] \\[RED\\] fs: the game file .+ is damaged on this phone: ");   // as LogDigest's
+    private static final Pattern DAMAGED_FILE = Pattern.compile("\\[dm\\] \\[RED\\] fs: the game file .+ is damaged on this phone: ");   // as LogDigest's
     private static final String READS_HEAD = "[dm] last reads of game files, the newest first: ";
     /** One file of fs_reads.h's line: its name (the last part, as it is in the game's data), the place and the length read */
     private static final Pattern READ = Pattern.compile("\\G(.{1,60}?) \\+" + POS + " " + LEN + "(?:, |$)");
@@ -1236,7 +1244,7 @@ final class Feedback {
                 + "|\\d{1,3} % of draws skipped(?:: " + CAUSE + "(?:, " + CAUSE + "){0,2})?"));
         ITEM.put(STUCK_AT, Pattern.compile("no picture for \\d{1,5} s|" + A_THREAD + ": (?:(?:a mutex|a condition variable|an address|a sync object) for \\d{1,6}\\.\\d s(?: held by (?:" + A_THREAD + "|another thread|no thread))?"
                 + "|in the host|svc 0x[0-9a-f]{1,2}|runs at " + A_PLACE + "(?: from " + A_PLACE + ")?(?:, " + A_PLACE + "){0,2}|ended|not read)(?:; stack(?: " + A_PLACE + "){1," + STUCK_FRAMES + "})?"));
-        ITEM.put(MISSING_SHADERS, Pattern.compile("[0-9a-f]{16} (?:" + STAGE + ") damaged|[0-9a-f]{16}(?: stage \\d)?(?: (?:\\?|vertex|hull|domain|geometry|pixel|compute|task|mesh) control " + N + " at (?:main|rtld|sdk|subsdk\\d|module|none)(?:\\+" + AT + ")? code " + N
+        ITEM.put(MISSING_SHADERS, Pattern.compile((SEND_DAMAGED ? "[0-9a-f]{16} (?:" + STAGE + ") damaged|" : "") + "[0-9a-f]{16}(?: stage \\d)?(?: (?:\\?|vertex|hull|domain|geometry|pixel|compute|task|mesh) control " + N + " at (?:main|rtld|sdk|subsdk\\d|module|none)(?:\\+" + AT + ")? code " + N
                 + " at (?:main|rtld|sdk|subsdk\\d|module|none)(?:\\+" + AT + ")?)?(?: made (?:set|draw|\\?))?(?: now (?:unread|same|other))?|at least"));
         ITEM.put(FILE_CHECK, Pattern.compile(WHOLE + "|" + UNCHECKED + "|" + OTHER_BYTES));
         ITEM.put(GRAPHICS_MEMORY, Pattern.compile("images " + N + " of " + N + " MiB(?:, used " + N + ", free " + N + ", limit " + N + ", heap " + N + " MiB)?"));
@@ -1264,7 +1272,7 @@ final class Feedback {
                 else if (l.contains("] pool read of a null slot: ")) { Matcher x = EMPTY_READ.matcher(l); if (x.find() && parts.size() < PARTS_MAX - 2) parts.add("texture " + x.group(1) + "x" + x.group(2) + "x" + x.group(3) + " format " + x.group(4) + " read empty"); }
                 else if (l.contains("] pool slots at once: ")) { Matcher x = AT_ONCE.matcher(l); if (x.find() && !x.group(1).equals("0")) atOnce = x.group(1) + " textures read empty with a picture made"; }
                 else if (l.contains(" is not in the shader library")) { Matcher x = NO_SHADER.matcher(l); if (x.find()) keys.putIfAbsent(x.group(1), " stage " + x.group(2)); }
-                else if (l.contains("; its draws are skipped")) { Matcher x = DAMAGED.matcher(l); if (x.find()) keys.putIfAbsent(x.group(1), " " + x.group(2) + " damaged"); }
+                else if (SEND_DAMAGED && l.contains("; its draws are skipped")) { Matcher x = DAMAGED.matcher(l); if (x.find()) keys.putIfAbsent(x.group(1), " " + x.group(2) + " damaged"); }
                 else if (l.contains(" of draws skipped over the last ")) { Matcher x = SKIPPED.matcher(l); if (x.find()) skipped = x.group(1) + " % of draws skipped" + causes(x.group(2)); }
                 else if (l.contains("] stopped picture: ")) {
                     Matcher x = STOPPED.matcher(l);
