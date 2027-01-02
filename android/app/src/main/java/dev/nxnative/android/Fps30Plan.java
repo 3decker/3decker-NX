@@ -48,6 +48,13 @@ final class Fps30Plan {
     static boolean acts(int kind, int every) { return every >= KNOWN && sure(kind) || every == EVERY && unknown(kind); }
     /** The stored pair (fps30, fps30_all) as the setting: fps30 alone is what it meant when it was the only one, games known to keep their speed */
     static int every(boolean fps30, boolean all) { return !fps30 ? OFF : all ? EVERY : KNOWN; }
+    /** The setting for every game in a start for online or local play: slow motion there spoils it for the others too, so All games acts only where the speed is known */
+    static int together(int every, boolean others) { return others && every == EVERY ? KNOWN : every; }
+    /** Whether a start is for online or local play. coop: its last DM_COOP line (an armed Local start, Link Play, the player's own; null: none); ready: that line only lets
+     *  the game's own local play find rooms (LocalStart.ready), so it counts once the game is in one; online: it goes online (PlayMode) */
+    static boolean others(String coop, boolean ready, boolean online) {
+        return online || coop != null && !coop.isEmpty() && !coop.equals("off") && !(ready && coop.startsWith("auto"));
+    }
     /** Whether the game's page has its own switch: where Frame rate cap has no 30 (one place for 30 fps in every game) */
     static boolean row(int kind) { return kind == KEEPS || kind == UNKNOWN || kind == SLOW; }
     /** Whether the host's limiter holds this run at 30: the game's own choice (null: none), else the setting for every game where the player picked no cap */
@@ -57,8 +64,8 @@ final class Fps30Plan {
 
     // ---- a game's memory (fps30_state@<title ID>) ----
     /** TRYING: turned on, no run of RAN_MS with it yet; RAN: one was; TOLD: the slow motion line was shown; OUT: it closed in its first
-     *  RAN_MS with 30, so 30 stays off in it until the player turns it on there. Not the player's own choice (fps30@), which is never written for them */
-    static final int TRYING = 1, RAN = 2, TOLD = 4, OUT = 8;
+     *  RAN_MS with 30, so 30 stays off in it until the player turns it on there; TOLD_OTHERS: the line for online and local play was shown. Not the player's own choice (fps30@), which is never written for them */
+    static final int TRYING = 1, RAN = 2, TOLD = 4, OUT = 8, TOLD_OTHERS = 16;
     /** Play with the limit after which the game counts as running with it */
     static final long RAN_MS = 90_000;
     /** A run starts (or 30 is turned on) with 30 on */

@@ -1481,6 +1481,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             } catch (java.io.FileNotFoundException e) {   // an APK built without fontTools: the host's [YELLOW] line says so
             } catch (IOException e) { unknownNotes.add("[nxlaunch] the button-icon font is not placed (" + e.getMessage() + "): button icons in game text draw as '?'"); }
             env.addAll(dev.peanuts.build.GameEnv.own(this, true));   // the Miis, the users' pictures, the firmware's fonts and MiiModel (OwnEnv); a line of the player's comes later and wins
+            Fps30.others(this, Fps30Plan.others(dev.peanuts.local.ArmedStart.last("DM_COOP", user), dev.peanuts.local.LocalStart.ready(), dev.peanuts.play.PlayMode.online().on()));   // 3DECKER-NX: before settingsEnv reads it
             String gpuNote = settingsEnv(id, pack, env);   // PEANUTS: pass the pack build for FPSLocker selection
             if (!dev.peanuts.build.ShaderCapture.active(this)) AutoBackup.started(this, id);   // 3DECKER-NX: its save is looked at on Home, however short the session
             if (!dev.peanuts.build.ShaderCapture.active(this)) SessionStats.started(this, id);   // 3DECKER-NX: the drivers tried with this game (a report asks for 3 first)

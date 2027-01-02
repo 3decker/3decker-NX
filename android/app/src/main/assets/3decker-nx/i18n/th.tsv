@@ -8396,14 +8396,15 @@ Answering is optional. Answers are public on GitHub: don't write personal data (
 Run at 30 fps	เล่นที่ 30 fps
 30 fps in your games	30 fps ในเกมของคุณ
 Games known to keep their speed (recommended)	เกมที่รู้ว่ายังเร็วเท่าเดิม (แนะนำ)
-For Switch 1 games only, for now. A frame rate cap you picked for a game comes first.	ตอนนี้ใช้ได้กับเกม Switch 1 เท่านั้น เพดานเฟรมเรตที่คุณเลือกให้เกมใดจะใช้ก่อน
+For Switch 1 games only, for now. A frame rate cap you picked for a game comes first. In online or local play, games whose speed is not known stay without it.	ตอนนี้ใช้ได้กับเกม Switch 1 เท่านั้น เพดานเฟรมเรตที่คุณเลือกให้เกมใดจะใช้ก่อน เมื่อเล่นออนไลน์หรือเล่นในพื้นที่ เกมที่ยังไม่รู้ความเร็วจะไม่ใช้ตัวเลือกนี้
 Some games will move in slow motion at 30 fps. You can turn it off in each of them, and the app says how the first time. Games known to go slow stay as they are.	บางเกมจะเป็นภาพช้าที่ 30 fps คุณปิดได้ในแต่ละเกม และแอปจะบอกวิธีในครั้งแรก เกมที่รู้ว่าช้าจะยังเหมือนเดิม
 At most 30 fps, cooler and steadier	ไม่เกิน 30 fps เครื่องเย็นและนิ่งกว่า
 The game's own frame rate	เฟรมเรตของเกมเอง
 This game keeps its speed at 30 fps.	เกมนี้ยังเร็วเท่าเดิมที่ 30 fps
-Not known yet whether this game keeps its speed at 30 fps. If it moves in slow motion, turn it off.	ยังไม่รู้ว่าเกมนี้เร็วเท่าเดิมที่ 30 fps หรือไม่ หากเป็นภาพช้า ให้ปิด
+Not known yet whether this game keeps its speed at 30 fps. If it moves in slow motion, turn it off. Do not use it online.	ยังไม่รู้ว่าเกมนี้เร็วเท่าเดิมที่ 30 fps หรือไม่ หากเป็นภาพช้า ให้ปิด อย่าใช้ตอนเล่นออนไลน์
 This game counts frames: at 30 fps it moves in slow motion. Do not use it online.	เกมนี้นับเฟรม ที่ 30 fps จะเป็นภาพช้า อย่าใช้ตอนเล่นออนไลน์
 30 fps is on. If it moves in slow motion, turn it off here.	เปิด 30 fps แล้ว หากเป็นภาพช้า ปิดได้ที่นี่
+30 fps is on and may slow this game down. Do not use it online.	เปิด 30 fps อยู่ และอาจทำให้เกมนี้ช้าลง อย่าใช้ตอนเล่นออนไลน์
 30 fps is off for this game: it closed soon after it started at 30. You can turn it on again in the game's settings.	ปิด 30 fps ของเกมนี้แล้ว เพราะเกมปิดตัวหลังเริ่มที่ 30 ได้ไม่นาน คุณเปิดอีกครั้งได้ในการตั้งค่าของเกม
 This phone runs this game slower with the 30 fps limit, so the limit is off until you close the game.	บนโทรศัพท์นี้เกมช้าลงเมื่อจำกัดที่ 30 fps จึงปิดการจำกัดไว้จนกว่าคุณจะปิดเกม
 This phone does not reach 30 fps here. A lower resolution may help.	โทรศัพท์นี้ไปไม่ถึง 30 fps ตรงนี้ ลดความละเอียดอาจช่วยได้

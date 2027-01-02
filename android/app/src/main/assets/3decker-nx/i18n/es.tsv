@@ -8154,14 +8154,15 @@ Answering is optional. Answers are public on GitHub: don't write personal data (
 Run at 30 fps	Jugar a 30 fps
 30 fps in your games	30 fps en tus juegos
 Games known to keep their speed (recommended)	Juegos que se sabe que mantienen su velocidad (recomendado)
-For Switch 1 games only, for now. A frame rate cap you picked for a game comes first.	Por ahora, solo para juegos de Switch 1. Si elegiste un límite de FPS para un juego, ese manda.
+For Switch 1 games only, for now. A frame rate cap you picked for a game comes first. In online or local play, games whose speed is not known stay without it.	Por ahora, solo para juegos de Switch 1. Si elegiste un límite de FPS para un juego, ese manda. En línea o en juego local, los juegos cuya velocidad no se conoce se quedan sin esto.
 Some games will move in slow motion at 30 fps. You can turn it off in each of them, and the app says how the first time. Games known to go slow stay as they are.	Algunos juegos irán en cámara lenta a 30 fps. Puedes apagarlo en cada uno, y la app te dice cómo la primera vez. Los juegos que se sabe que van lentos se quedan como están.
 At most 30 fps, cooler and steadier	Como máximo 30 fps, más fresco y estable
 The game's own frame rate	Los fps propios del juego
 This game keeps its speed at 30 fps.	Este juego mantiene su velocidad a 30 fps.
-Not known yet whether this game keeps its speed at 30 fps. If it moves in slow motion, turn it off.	Aún no se sabe si este juego mantiene su velocidad a 30 fps. Si va en cámara lenta, apágalo.
+Not known yet whether this game keeps its speed at 30 fps. If it moves in slow motion, turn it off. Do not use it online.	Aún no se sabe si este juego mantiene su velocidad a 30 fps. Si va en cámara lenta, apágalo. No lo uses en línea.
 This game counts frames: at 30 fps it moves in slow motion. Do not use it online.	Este juego cuenta los fotogramas: a 30 fps va en cámara lenta. No lo uses en línea.
 30 fps is on. If it moves in slow motion, turn it off here.	30 fps está activado. Si va en cámara lenta, apágalo aquí.
+30 fps is on and may slow this game down. Do not use it online.	30 fps está activado y puede hacer más lento este juego. No lo uses en línea.
 30 fps is off for this game: it closed soon after it started at 30. You can turn it on again in the game's settings.	Los 30 fps están apagados en este juego: se cerró poco después de empezar a 30. Puedes activarlos otra vez en los ajustes del juego.
 This phone runs this game slower with the 30 fps limit, so the limit is off until you close the game.	En este teléfono el juego va más lento con el límite de 30 fps, así que el límite queda apagado hasta que cierres el juego.
 This phone does not reach 30 fps here. A lower resolution may help.	Este teléfono no llega a 30 fps aquí. Bajar la resolución puede ayudar.

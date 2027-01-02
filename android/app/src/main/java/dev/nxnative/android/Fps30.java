@@ -17,6 +17,7 @@ import java.util.function.BooleanSupplier;
  * <li>a game whose Frame rate cap has 30 keeps that one place: the setting starts it there, and the player's own cap wins</li>
  * <li>any other game gets a switch of its own, the host's frame limiter at 30 (hle_fpslock.c fps_limit_wait), live</li>
  * </ul>
+ * A start for online or local play leaves out the games whose speed is not known, unless the player turned 30 on in that game: then it says not to use it online.
  * A game that closes by a fault soon after it started at 30 starts without it the next time and says so. Not run on a phone yet.
  */
 final class Fps30 {
@@ -26,12 +27,13 @@ final class Fps30 {
     static final String TITLE = "Run at 30 fps", TITLE_ALL = "30 fps in your games";
     static final String ON = "At most 30 fps, cooler and steadier", OFF = "The game's own frame rate";
     static final String KEEPS = "This game keeps its speed at 30 fps.";
-    static final String UNKNOWN = "Not known yet whether this game keeps its speed at 30 fps. If it moves in slow motion, turn it off.";
+    static final String UNKNOWN = "Not known yet whether this game keeps its speed at 30 fps. If it moves in slow motion, turn it off. Do not use it online.";
     static final String SLOW = "This game counts frames: at 30 fps it moves in slow motion. Do not use it online.";
     static final String[] NAMES = {"Off", "Games known to keep their speed (recommended)", "All games"};   // Fps30Plan.OFF, KNOWN, EVERY
-    static final String ALL_NOTE = "For Switch 1 games only, for now. A frame rate cap you picked for a game comes first.";
+    static final String ALL_NOTE = "For Switch 1 games only, for now. A frame rate cap you picked for a game comes first. In online or local play, games whose speed is not known stay without it.";
     static final String WARN = "Some games will move in slow motion at 30 fps. You can turn it off in each of them, and the app says how the first time. Games known to go slow stay as they are.", USE = "Use it";
     static final String FIRST = "30 fps is on. If it moves in slow motion, turn it off here.", TURN_OFF = "Turn it off";
+    static final String OTHERS = "30 fps is on and may slow this game down. Do not use it online.";
     static final String CLOSED = "30 fps is off for this game: it closed soon after it started at 30. You can turn it on again in the game's settings.";
     static final String STAY_OFF = "This phone runs this game slower with the 30 fps limit, so the limit is off until you close the game.";
     static final String TOO_SLOW = "This phone does not reach 30 fps here. A lower resolution may help.";
@@ -57,6 +59,8 @@ final class Fps30 {
         if (v == Fps30Plan.EVERY) e.putBoolean(KEY_ALL, true); else e.remove(KEY_ALL);
         e.commit();
     }
+    /** The same for this run: All games does not reach a game of unknown speed while it plays online or with others nearby */
+    private static int now(Context c) { return Fps30Plan.together(every(c), others); }
     private static Boolean own(Context c, String id) {
         SharedPreferences sp = Prefs.of(c);
         String k = Prefs.gameKey(KEY, id);
@@ -85,7 +89,7 @@ final class Fps30 {
     static boolean cap(Context c, String id) {
         if (id == null) return false;
         Boolean own = own(c, id);
-        int every = every(c);
+        int every = now(c);
         return (own != null ? own : every != Fps30Plan.OFF) && !Fps30Plan.isOut(state(c, id)) && Fps30Plan.cap(kind(c, id), own, every, Prefs.ownFpsCap(c, id));
     }
     /** The player picked in Frame rate cap's list: where 30 is in it, that is the game's one place for 30 */
@@ -94,7 +98,7 @@ final class Fps30 {
     static boolean limiter(Context c, String id) {
         if (id == null) return false;
         Boolean own = own(c, id);
-        int every = every(c);
+        int every = now(c);
         return (own != null ? own : every != Fps30Plan.OFF) && !Fps30Plan.isOut(state(c, id)) && Fps30Plan.limiter(kind(c, id), own, every, Prefs.ownFpsCap(c, id));
     }
     /** Run at 30 fps, or the setting for every game, holds this game at 30 */
@@ -106,6 +110,8 @@ final class Fps30 {
     // ---- a run ----
     private static Context app;
     private static String id;
+    private static boolean others;   // this run is for online or local play; once true, for the whole run
+    private static boolean left;     // 30 was left out for that: the log says so once the game draws
     private static int runKind;   // this run's kind, 0 in the launcher
     private static boolean closed;
     private static Fps30Plan.Watch watch;
@@ -118,6 +124,7 @@ final class Fps30 {
     static void begin(Context c, String titleId, boolean fault) {
         app = c.getApplicationContext();
         runKind = 0;
+        others = left = false;
         id = titleId;
         runKind = kind(c, titleId);
         watch = null;
@@ -125,6 +132,13 @@ final class Fps30 {
         closed = tried(c, id) && Fps30Plan.closed(state(c, id), fault);
         if (closed) state(c, id, Fps30Plan.out(state(c, id)));
         else state(c, id, tried(c, id) ? Fps30Plan.starts(state(c, id)) : Fps30Plan.stopped(state(c, id)));   // not on: an old end is not blamed on it later
+    }
+    /** GameActivity.start, before its settings are read for the host: whether this start is for online or local play (Fps30Plan.others) */
+    static void others(Context c, boolean on) {
+        boolean was = on(c, id);
+        others = on;
+        left = was && !on(c, id);
+        if (left) state(c, id, Fps30Plan.stopped(state(c, id)));   // this run does not try it
     }
     /** The player stopped the game (ExitWatch.stopped) */
     static void stopped() { if (app != null && id != null) state(app, id, Fps30Plan.stopped(state(app, id))); }
@@ -157,7 +171,25 @@ final class Fps30 {
         int now = f.length > 2 ? Integer.parseInt(f[2]) : 0;
         if (now <= 0) return;   // no picture yet
         if (closed) { closed = false; says.notice(CLOSED, null, null); }
+        if (left) { left = false; Native.note("[3decker-NX] 30 fps: not on in online or local play, speed not known"); }
         if (!on(a, id)) { watch = null; return; }
+        if (!Fps30Plan.sure(kind(a, id))) {
+            if (!others && dev.peanuts.local.LocalStart.active()) {   // an ordinary start whose game went into a local room
+                others = true;
+                if (!on(a, id)) {
+                    state(a, id, Fps30Plan.stopped(state(a, id)));
+                    watch = null;
+                    since = -1;
+                    Native.note("[3decker-NX] 30 fps: in a local room, speed not known: " + (h.set(false) ? "off for this run" : "it ends with this run"));
+                    return;
+                }
+            }
+            if (others && (state(a, id) & Fps30Plan.TOLD_OTHERS) == 0) {   // the player's own choice here
+                state(a, id, state(a, id) | Fps30Plan.TOLD | Fps30Plan.TOLD_OTHERS);
+                String game = id;
+                says.notice(OTHERS, TURN_OFF, () -> live(a, game, false, h));
+            }
+        }
         if (tried(a, id)) {
             long played = SessionStats.playedMs();
             int s = state(a, id);
