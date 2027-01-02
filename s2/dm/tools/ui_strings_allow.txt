@@ -465,5 +465,37 @@ main/java/dev/nxnative/android/PicturePresetUi.java	Firmer edges, and clearer gr
 main/java/dev/nxnative/android/PicturePresetUi.java	Smoother edges, and clearer ground and walls further away where the game allows it. Small letters get a little softer. Uses a little more of the graphics chip.
 main/java/dev/nxnative/android/PicturePresetUi.java	Applies at the next start.
 
+# 3DECKER-NX: the player's own buttons (Buttons in the layout editor): TouchControls.say gives each whole text to S2Hooks.t, which has the sentences with {} in the app's tables;
+# these are its pieces. test_android_own_buttons.py checks that each one goes through say() and that every table has the sentence
+main/java/dev/nxnative/android/TouchControls.java	 buttons, sticks and D-pads, and each button that a turbo or macro presses counts too
+main/java/dev/nxnative/android/TouchControls.java	 played by one tap
+main/java/dev/nxnative/android/TouchControls.java	 presses
+main/java/dev/nxnative/android/TouchControls.java	 step
+main/java/dev/nxnative/android/TouchControls.java	 steps
+main/java/dev/nxnative/android/TouchControls.java	, then the next at once
+main/java/dev/nxnative/android/TouchControls.java	1000 ms is 1 second. If the game misses a press, make the hold or the wait longer.
+main/java/dev/nxnative/android/TouchControls.java	: how it presses
+main/java/dev/nxnative/android/TouchControls.java	Add a button
+main/java/dev/nxnative/android/TouchControls.java	Add a button of your own: it can press several buttons at once, or play a macro with one tap.
+main/java/dev/nxnative/android/TouchControls.java	Add a step
+main/java/dev/nxnative/android/TouchControls.java	Buttons
+main/java/dev/nxnative/android/TouchControls.java	Cancel
+main/java/dev/nxnative/android/TouchControls.java	Down
+main/java/dev/nxnative/android/TouchControls.java	Hold the button for
+main/java/dev/nxnative/android/TouchControls.java	Left
+main/java/dev/nxnative/android/TouchControls.java	Macro: 
+main/java/dev/nxnative/android/TouchControls.java	Macro: tap a step to change it
+main/java/dev/nxnative/android/TouchControls.java	Mode
+main/java/dev/nxnative/android/TouchControls.java	No room for this: a screen takes at most 
+main/java/dev/nxnative/android/TouchControls.java	Pressed while you hold it (default)
+main/java/dev/nxnative/android/TouchControls.java	Presses
+main/java/dev/nxnative/android/TouchControls.java	Remove
+main/java/dev/nxnative/android/TouchControls.java	Right
+main/java/dev/nxnative/android/TouchControls.java	Step 
+main/java/dev/nxnative/android/TouchControls.java	Tap a button you added to change or remove it
+main/java/dev/nxnative/android/TouchControls.java	Up
+main/java/dev/nxnative/android/TouchControls.java	Wait before the next step
+main/java/dev/nxnative/android/TouchControls.java	one tap presses several buttons in turn
+
 # For Details: what to do on a computer. The card's own text says it without the command
 main/java/dev/nxnative/android/MainActivity.java	\nOn a computer: scripts/pack_android.py --program 1, then the app's packs/

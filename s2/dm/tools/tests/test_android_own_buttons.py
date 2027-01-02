@@ -3,11 +3,13 @@ them, TouchControls' wiring (a layout saved before reads and writes as it did), 
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(REPO / 'dm/tools'))
 SRC = REPO / 'android/app/src/main/java/dev/nxnative/android'
 TEST = REPO / 'android/app/src/jvmtest/java/dev/nxnative/android/OwnButtonsJvmTest.java'
 APP = REPO.parent / 'android/app/src/main/java/dev/peanuts'
@@ -76,6 +78,39 @@ class Wiring(unittest.TestCase):
                   'Hold the button for', 'Wait before the next step', ', then the next at once', ': how it presses'):
             self.assertIn(s, one)
             self.assertIn(s, self.tc)
+
+    def allowed(self):   # the pieces listed for the player's own buttons in ui_strings_allow.txt
+        part = read(REPO / 'dm/tools/ui_strings_allow.txt').split("# 3DECKER-NX: the player's own buttons")[1].split('\n\n')[0]
+        return [ln.split('\t')[1] for ln in part.split('\n') if '\t' in ln]
+
+    def test_every_new_text_goes_through_say(self):   # so the allow list hides no text left in English, now or later
+        import ui_strings as U  # noqa: E402
+        src, out, i = U.mask_comments(self.tc), [], 0
+        for m in re.finditer(r'(?<![\w.])say\(', src):
+            if m.start() < i or src[:m.start()].endswith('String '): continue
+            out.append(src[i:m.start()])
+            i = U.balanced(src, m.end() - 1)
+        rest = ''.join(out) + src[i:]
+        self.assertIn('String a = say(name) + ": "', src)   # time's names
+        self.assertIn(': say(PRESS_NAMES[k])', src)
+        self.assertIn('k == 5 ? say(TOOL[k])', src)
+        rest = re.sub(r'time\(box, "[^"]*"|PRESS_NAMES = \{[^}]*\}|TOOL = \{[^}]*\}', '', rest)
+        texts = self.allowed()
+        self.assertGreater(len(texts), 20)
+        self.assertEqual([t for t in texts if f'"{t}"' in rest], [])
+
+    def test_every_table_has_the_sentences(self):
+        tables = REPO.parent / 'android/app/src/main/assets/3decker-nx/i18n'
+        if not tables.is_dir():
+            self.skipTest('not beside the app')
+        whole = ['No room for this: a screen takes at most {} buttons, sticks and D-pads, and each button that a turbo or macro presses counts too',
+                 'Macro: one tap presses several buttons in turn', 'Macro: 1 step played by one tap', 'Macro: {} steps played by one tap', '{}: how it presses', 'Step {} presses', 'Step {}: {}',
+                 '{}.  {}:  hold {} ms', '{}.  {}:  hold {} ms, then the next at once', '{}.  {}:  hold {} ms, then wait {} ms', 'None', 'Done']
+        pieces = [t for t in self.allowed() if not any(t in w for w in whole)]   # the ones that are a whole text
+        self.assertIn('Add a step', pieces)
+        for f in sorted(tables.glob('*.tsv')):
+            rows = {ln.split('\t')[0] for ln in read(f).split('\n') if '\t' in ln}
+            self.assertEqual([t for t in whole + pieces if t not in rows], [], f.name)
 
 
 C = r'''
