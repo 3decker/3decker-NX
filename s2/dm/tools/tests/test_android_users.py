@@ -56,7 +56,10 @@ class UsersSaves(unittest.TestCase):
         d = SRC.parent
         ui = (d / 'SaveUi.java').read_text(encoding='utf-8')
         body = ui[ui.index('static void backup('):]
-        self.assertNotIn('Folders.save(a, g)', body)   # only ready() and gameRunning (the game's own lock) keep the game's save folder
+        whose = 'if (!SaveZip.backupOf(from, Folders.save(a, g), app, g.titleId) && '   # only asks whose copy it is: the base folder, with any user's ending
+        self.assertEqual(body.count(whose), 1)
+        self.assertNotIn('Folders.save(a, g)', body.replace(whose, ''))   # only ready() and gameRunning (the game's own lock) keep the game's save folder
+        self.assertIn('private static void confirm(MainActivity a, Game g, File from, String what, Runnable after) {\n        File save = Folders.userSave(a, g);', body.replace('\r\n', '\n'))
         self.assertEqual(body.count('Folders.userSave(a, g)'), 3)   # backup, exportTo, confirm (Restore and Import both end in confirm)
         self.assertIn('Users.activeSave', (d / 'Folders.java').read_text(encoding='utf-8'))
 
