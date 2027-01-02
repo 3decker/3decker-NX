@@ -40,7 +40,7 @@ It asks the phone for more or less; it sets no clock. It never changes the drive
 2. Four windows that agree on the limit and have similar draw calls (within 15 %) are the first A. Then the change (B, four windows), then back (the second A). Windows of another scene are skipped; after 2 minutes the test ends as not clear.
 3. It is kept when it beats both A's by more than their noise: 5 % more fps, or the same fps with 5 % fewer watts (or less GPU work, 10 %, where the phone gives no watts). The slow moments may not get worse.
 4. At most three tests a run, 2 minutes apart; a change tested twice without an answer, or that did not help, is not tested again.
-5. What is kept is watched. The clock floor comes back at the first window whose slow moments are 10 % worse, in its test too. 30 fps goes when the game does not hold 28.5 for three windows. What was kept for heat goes back after 2 cool minutes; the resolution goes up again after 3 minutes with room.
+5. What is kept is watched. The clock floor comes back at the first window whose slow moments are 10 % worse, in its test too. 30 fps goes when the game does not hold 28.5 for three windows, and at once when it would be slow motion now (Full game speed turned off while the game runs). What was kept for heat goes back after 2 cool minutes; the resolution goes up again after 3 minutes with room.
 
 The player's own pick of a resolution scale, a frame rate or a GPU clock for the game closes that change. Off, or another goal, takes everything back at once; what cannot be sent is tried again every 30 s, and the log says "as before" only when it was done.
 

@@ -23,9 +23,11 @@ final class AdjustRun {
         boolean res(int q);
         boolean floor(boolean off);
         boolean cap(boolean on);
+        /** 30 fps is still no slow motion here (the player can turn Full game speed off while the game runs) */
+        boolean speedKept();
         /** A change was made: test, one of a test */
         void made(AdjustPlan p, int k, boolean down, boolean test);
-        /** Turned off or another goal: k is as the player has it */
+        /** Turned off, another goal, or 30 fps no longer right: k is as the player has it */
         void back(int k);
         /** k could not be changed; down false: it is still lowered and is tried again */
         void failed(int k, boolean down);
@@ -91,6 +93,10 @@ final class AdjustRun {
         if (goal < 0) return;
         boolean holds = side.holds();
         if (plan == null) { if (holds || !playing) return; begin(goal); }
+        if (plan.held(AdjustPlan.CAP) > 0 && !side.speedKept()) {   // at once, whatever else goes on
+            plan.userTook(AdjustPlan.CAP); owed[AdjustPlan.CAP] = true; said = false; settle(t);
+            return;
+        }
         AdjustPlan.In in = new AdjustPlan.In();
         in.playing = playing && !holds;
         if (in.playing) side.read(in, t);

@@ -64,6 +64,7 @@ class Wiring(unittest.TestCase):
         can = re.search(r'AutoAdjust\.Cap30 cap30 = .*?boolean can\(\) \{ (.*?) \}', act, re.S).group(1)
         for part in ('!Prefs.ownFpsCap(', '!dev.peanuts.play.PlayMode.online().on()', '!dev.peanuts.local.LocalStart.on()', 'heatHost.can30()'):
             self.assertIn(part, can)
+        self.assertRegex(act, r'boolean speedKept\(\) \{ return HeatMode\.speedFree\(.*PlayMode\.online\(\)\.on\(\).*LocalStart\.on\(\); \}')   # asked at every step while 30 is held
         self.assertIn('return speedFree(c, id) &&', read(JAVA / 'HeatMode.java'))   # what heatHost.can30 asks: the speed does not follow the frame rate
 
     def test_the_mark(self):

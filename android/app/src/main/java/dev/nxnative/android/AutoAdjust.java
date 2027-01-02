@@ -59,7 +59,7 @@ final class AutoAdjust {
     private static final long POLL_MS = 2_500;
 
     /** 30 fps, live and not saved (GameActivity): can() only where the game keeps its speed, the player chose no frame rate for it and no restart is needed */
-    interface Cap30 { boolean can(); boolean set(boolean on); }
+    interface Cap30 { boolean can(); boolean set(boolean on); /** Still no slow motion at 30 */ boolean speedKept(); }
 
     /** The engine for Mali gives no readings (Native.perfStatus is empty there) */
     static boolean works() { return !"mali".equals(BuildConfig.NX_FLAVOR); }
@@ -102,11 +102,12 @@ final class AutoAdjust {
         @Override public boolean res(int q) { return ResScale.sendLive(app, q); }
         @Override public boolean floor(boolean off) { return AutoTune.ctlEnv(app, "DM_VK_GPU_FLOOR", off ? "0" : "100"); }   // (100: the engine's own; a run with another value is not touched)
         @Override public boolean cap(boolean on) { return host != null && host.set(on); }
+        @Override public boolean speedKept() { return host != null && host.speedKept(); }
         @Override public void made(AdjustPlan p, int k, boolean down, boolean test) {
             Native.note("[3decker-NX] tuning: " + KNOB[k] + (k == AdjustPlan.RES ? " " + ResScale.name(ResScale.live()) : down ? (k == AdjustPlan.CAP ? " on" : " off") : " as before") + (test ? " (a test)" : ""));
             if (screen != null) tell(screen, p, k, down, test);
         }
-        @Override public void back(int k) { Native.note("[3decker-NX] tuning: " + KNOB[k] + " as before (turned off or another goal)"); }
+        @Override public void back(int k) { Native.note("[3decker-NX] tuning: " + KNOB[k] + " as before (turned off, another goal, or 30 fps would be slow motion now)"); }
         @Override public void failed(int k, boolean down) { Native.note("[RED] tuning: " + KNOB[k] + (down ? " could not be changed" : " could not be given back yet: tried again every 30 s")); }
         @Override public void closedBefore(AdjustPlan p, int k) {
             Native.note("[3decker-NX] tuning: the game closed by itself soon after a change (" + KNOB[k] + "): not in this run" + (p.blocked(k) ? ", and not again" : ""));

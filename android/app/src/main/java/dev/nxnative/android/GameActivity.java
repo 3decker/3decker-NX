@@ -887,6 +887,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     private final AutoAdjust.Cap30 cap30 = new AutoAdjust.Cap30() {
         @Override public boolean can() { return !Prefs.ownFpsCap(GameActivity.this, titleId()) && !dev.peanuts.play.PlayMode.online().on() && !dev.peanuts.local.LocalStart.on() && heatHost.can30(); }
         @Override public boolean set(boolean on) { return heatHost.set30(on); }
+        @Override public boolean speedKept() { return HeatMode.speedFree(GameActivity.this, titleId()) && !dev.peanuts.play.PlayMode.online().on() && !dev.peanuts.local.LocalStart.on(); }
     };
     /** 3DECKER-NX: HeatMode's 30 fps, as cap40 above: the limit the host held before (a battery goal's too) comes back, the saved cap is not touched */
     private final HeatMode.Host heatHost = new HeatMode.Host() {

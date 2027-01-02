@@ -12,7 +12,7 @@ public final class AdjustRunJvmTest {
     /** A game limited by the GPU at 1x: 30 ms at 4 quarters, as many as the pixels */
     private static final class Phone implements AdjustRun.Side {
         static final int[] Q = {2, 3, 4, 5, 6, 8};
-        int live, guardFrom, sentWhileHeld, marks, closed = -1; boolean other, marked, resWorks = true, floorWorks = true, floorOff, capOn, room;
+        int live, guardFrom, sentWhileHeld, marks, closed = -1; boolean other, marked, resWorks = true, floorWorks = true, floorOff, capOn, room, slow, capWorks = true;
         String stored; final List<String> log = new ArrayList<>(); final List<Integer> sizes = new ArrayList<>();
         Phone(int q) { live = q; }
         static int at(int q) { for (int i = 0; i < Q.length; i++) if (Q[i] == q) return i; throw new AssertionError("a scale of no kind: " + q); }
@@ -26,14 +26,15 @@ public final class AdjustRunJvmTest {
         @Override public boolean mark(int k) { marks++; marked = true; return true; }
         @Override public void unmark() { marked = false; }
         @Override public void read(AdjustPlan.In in, long t) {
-            double ms = room ? 6 : 30.0 * live * live / 16, f = Math.min(60, 1000 / ms);
+            double ms = room ? 6 : 30.0 * live * live / 16, f = Math.min(capOn ? 30 : 60, 1000 / ms);
             in.fresh = t % 5_000 == 0; in.still = true; in.fps = f; in.low = 0.85 * f; in.period = 1000 / 60.0; in.gpu50 = ms; in.gpu90 = 1.05 * ms; in.draws = 1000; in.mhz = floorOff ? 300 : 900;
-            in.can[0] = live > 2; in.can[1] = !floorOff;
+            in.can[0] = live > 2; in.can[1] = !floorOff; in.can[2] = !capOn && !slow;
         }
         @Override public int below(int q) { int i = at(q); return i > 0 ? Q[i - 1] : 0; }
         @Override public boolean res(int q) { at(q); if (!resWorks) return false; if (holds()) sentWhileHeld++; live = q; sizes.add(q); return true; }
         @Override public boolean floor(boolean off) { if (!floorWorks) return false; floorOff = off; return true; }
-        @Override public boolean cap(boolean on) { capOn = on; return true; }
+        @Override public boolean cap(boolean on) { if (!capWorks) return false; capOn = on; return true; }
+        @Override public boolean speedKept() { return !slow; }
         @Override public void made(AdjustPlan p, int k, boolean down, boolean test) { log.add((down ? "down " : "up ") + k); }
         @Override public void back(int k) { log.add("back " + k); }
         @Override public void failed(int k, boolean down) { log.add("failed " + k); }
@@ -83,6 +84,12 @@ public final class AdjustRunJvmTest {
         // the GPU clock floor goes back even while a helper holds the scale
         { t = 1_000_000; Phone p = new Phone(4); p.room = true; AdjustRun r = new AdjustRun(p); r.start(t, 1, 4, true); until(r, 1, p, "down 1"); play(r, 1, 120_000); check(p.floorOff, "kept: " + p.log);
           p.guard(1); r.step(t += 2_500, -1, true); check(!p.floorOff && p.sentWhileHeld == 0, "at once"); }
+        // 30 fps held and Full game speed turned off meanwhile: back at the next step, in a test or kept, and not tried again
+        for (int kept = 0; kept < 2; kept++) {
+            t = 1_000_000; Phone p = new Phone(4); AdjustRun r = new AdjustRun(p); r.start(t, 2, 4, true); until(r, 2, p, "down 2"); if (kept == 1) play(r, 2, 120_000);
+            check(p.capOn, "30 fps: " + p.log); p.guard(1); p.slow = true; r.step(t += 2_500, 2, true);
+            check(!p.capOn && r.plan().held(2) == 0 && p.count("back 2") == 1, "no slow motion: " + p.log); p.guardBack(); p.slow = false; int n = p.count("down 2"); play(r, 2, 600_000); check(!p.capOn && p.count("down 2") == n, "not again in this run");
+        }
         // the start: asked twice, lowered once; the mark stays two minutes; what the player had is what Off gives
         { t = 50_000_000; Phone p = new Phone(4); AdjustRun r = new AdjustRun(p); r.start(t, 1, 4, true); until(r, 1, p, "down 0"); play(r, 1, 120_000); String s = p.stored;
           Phone q = new Phone(4); q.stored = s; AdjustRun n = new AdjustRun(q); check(n.start(t, 1, 4, true) == 3 && n.start(t, 1, 4, true) == 3, "once"); q.live = 3; check(q.marked, "marked");
