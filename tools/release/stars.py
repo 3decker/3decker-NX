@@ -19,6 +19,7 @@ REPO = pathlib.Path(__file__).resolve().parents[2]
 FILE = 'docs/stars.tsv'
 REPORTS = '3decker/3decker-NX-reports'
 MARK = re.compile(r'<!-- opinion [0-9a-f]+ [0-9a-f]+ -->')
+SURVEY = re.compile(r'^\\?\[survey \d+\\?\] likes: ', re.M)   # Opinion.surveyText, as the Worker writes it (survey.py counts its answers)
 VOTER = re.compile(r'<!-- voter ([0-9a-f]+) -->')
 WAIT = 120
 KINDS = ('fast', 'adreno', 'mali', 'other')   # Adreno 740 and up without the 81x, the other Adreno, Mali and PowerVR, the rest (Xclipse)
@@ -38,7 +39,12 @@ def count(bodies):
     last = {}
     for i, b in enumerate(bodies):
         v = VOTER.search(b)
-        last[v[1] if v else i] = b
+        k = v[1] if v else i
+        if k in last and SURVEY.search(b):   # the survey asks neither: what the installation said before stays, and its new stars count
+            for l in re.findall(r'^(?:recommend|problem): \w+$', last[k], re.M):
+                if l.split(':')[0] + ': ' not in b and (l.startswith('recommend') or re.search(r'^stars: [1-3]$', b, re.M)):
+                    b = b.replace('category: opinion\n', f'category: opinion\n{l}\n', 1)
+        last[k] = b
     bodies = last.values()
     n = dict.fromkeys(['5', '4', '3', '2', '1', 'yes', 'maybe', 'no'], 0)
     for b in bodies:
@@ -96,13 +102,17 @@ def gh(path):
     return [x for page in json.loads(p.stdout.decode('utf-8')) for x in page]
 
 
+def opinions():
+    """The text of every comment on the weeks' issues, the oldest first"""
+    got = [c for i in gh(f'repos/{REPORTS}/issues?labels=opinion&state=all&per_page=100') if i['comments']
+              for c in gh(f'repos/{REPORTS}/issues/{i["number"]}/comments?per_page=100')]
+    return [c['body'] or '' for c in sorted(got, key=lambda c: c['created_at'])]
+
+
 def main():
     if sys.argv[1:] != ['fetch']:
         raise SystemExit(__doc__)
-    got = [c for i in gh(f'repos/{REPORTS}/issues?labels=opinion&state=all&per_page=100') if i['comments']
-              for c in gh(f'repos/{REPORTS}/issues/{i["number"]}/comments?per_page=100')]
-    bodies = [c['body'] or '' for c in sorted(got, key=lambda c: c['created_at'])]
-    write(REPO / FILE, count(bodies), datetime.date.today().isoformat())
+    write(REPO / FILE, count(opinions()), datetime.date.today().isoformat())
     n = read(REPO)
     print(f'{FILE}: ' + (f"{n['average']} of 5, {n['total']} opinions" if n else 'no opinions'))
 

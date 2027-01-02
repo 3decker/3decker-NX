@@ -61,7 +61,7 @@ class Source(unittest.TestCase):
         self.assertIn('if (TeamReplies.due(a)) new Thread(() -> checked(a), "reply-check").start(); else checking = false;', self.follow)
 
     def test_only_who_commented(self):
-        self.assertIn('TeamReplies.said(from, TeamReplies.OPINION_SAID, f.text);', self.form)
+        self.assertIn('TeamReplies.said(from, TeamReplies.OPINION_SAID, f.survey ? (f.text.trim() + " " + f.change.trim()).trim() : f.text);', self.form)   # the survey: only the player's own words count, not the boxes
         self.assertIn('.putString(TeamReplies.OPINION_SAID, "")', self.form)   # a new number: stars alone ask nothing
         self.assertIn('TeamReplies.said(a, TeamReplies.THANKS_SAID, typed);', self.wishes)
         self.assertLess(self.wishes.index('TeamReplies.THANKS_SAID, typed'), self.wishes.index('typed = "";\n        tried = false;'.replace('\n', '\r\n' if '\r\n' in self.wishes else '\n')))

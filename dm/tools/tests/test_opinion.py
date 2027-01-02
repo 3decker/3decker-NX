@@ -10,6 +10,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))   # python -I (release.ps1) leaves the script folder out
 import javarun  # UTF-8 javac/java and a timeout on every OS
 
+import json
+import os
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'tools/release'))
+import survey
+
+NODE = os.environ.get('NODE') or shutil.which('node')
+# the Worker's plain(), whose file is not in this repository (worker.js); what it writes before a player's words is what survey.py has to read
+PLAIN = r"""function plain(s) { return String(s).replace(/[\\`*_\[\]<>|~!]/g, "\\$&").replace(/^(\s*)([#>+-])/gm, "$1\\$2").replace(/^(\s*\d+)\./gm, "$1\\."); }"""
 REPO = Path(__file__).resolve().parents[3]
 J = REPO / 'android/app/src/main/java/dev/nxnative/android'
 UI = REPO / 'android/app/src/main/java/dev/peanuts/ui'
@@ -57,6 +65,43 @@ class OnTheJvm(unittest.TestCase):
         self.assertTrue(self.out['low body'].startswith('{"kind":"opinion","stars":3,"recommend":"no","problem":"other","text":"x","id":"ab",'))
         self.assertEqual(self.out['ready'], 'falsetruefalsetruefalsetrue')   # 1 to 3 stars need the problem, and something else needs words
 
+    def test_survey(self):
+        self.assertEqual(self.out['survey turn'], 'truetruefalsefalse')   # once, and once more after Not now; never once sent
+        self.assertEqual(self.out['survey line'], '[survey 1] likes: interface, chat | dislikes: mods | lang: en')
+        self.assertEqual(self.out['survey none'], '[survey 1] likes: - | dislikes: none | lang: fr#[survey 1] likes: - | dislikes: saves | lang: fr')
+        self.assertEqual(self.out['survey picks'], '3truefalse')
+        self.assertEqual(self.out['survey ready'], 'falsefalsetruetrue')
+        self.assertIn('"text":"[survey 1] likes: mods | dislikes: chat | lang: es | why: Es *r\u00e1pida* / y <path> <mail> bien | change: M\u00e1s [colores]"', self.out['survey words'])
+
+    @unittest.skipUnless(NODE, 'no Node.js')
+    def test_survey_through_the_worker(self):
+        """What the app sends is taken by the /opinion route as it is, and survey.py reads its line back from the comment it writes; stars.py keeps what the survey does not ask"""
+        bodies = [v for k, v in self.out.items() if k == 'survey words' or k.startswith('survey longest')]
+        self.assertEqual(len(bodies), 5)
+        plain = re.search(r'^function plain\(s\) .*$', PLAIN, re.M).group(0)
+        js = self.tmp / 'survey.mjs'
+        js.write_text(f"import {{ validate, commentBody }} from '{(WORKER / 'opinion.js').as_uri()}';\nconst quiet = s => s;\n{plain}\n"
+                      "const out = JSON.parse(process.argv[2]).map((b, i) => { const v = validate(JSON.parse(b)); if (v.error) throw new Error(v.error); "
+                      "return commentBody(v, { who: 'ab', post: 'cd', voter: 'ef' + i }, { plain, quiet }); });\nprocess.stdout.write(JSON.stringify(out));\n", encoding='utf-8')
+        r = javarun.run([NODE, str(js), json.dumps(bodies)], capture_output=True, encoding='utf-8')
+        self.assertEqual(r.returncode, 0, r.stderr)
+        got = survey.answers(json.loads(r.stdout))
+        self.assertEqual(len(got), 5)
+        self.assertEqual(got[0], {'likes': ['mods'], 'dislikes': ['chat'], 'lang': 'es', 'why': 'Es *r\u00e1pida* / y <path> <mail> bien', 'change': 'M\u00e1s [colores]', 'stars': '4', 'app': '2.1.8'})
+        for a in got[1:]:
+            self.assertEqual((a['likes'], a['dislikes'], a['lang']), (['interface', 'textures', 'translation'],) * 2 + ('ko',))
+            self.assertTrue(a['why'] and a['change'])
+        said = survey.report(got)
+        self.assertIn('5 answers', said)
+        self.assertRegex(said, r'mods +1 +0\n')
+        self.assertIn('Language es: 1 answers', said)
+        self.assertIn('change: M\u00e1s [colores]', said)
+        self.assertNotIn('why:', survey.report(got, False))
+        mine = json.loads(r.stdout)[0]
+        before = mine[mine.index('```text'):].replace('stars: 4', 'stars: 2\nrecommend: yes\nproblem: slow')
+        n = survey.stars.count([before, mine])
+        self.assertEqual((n['4'], n['2'], n['yes'], n.get('why slow')), (1, 0, 1, None))   # its new stars, the answer to "recommend" as it was, no problem with 4 stars
+
     def test_share(self):
         self.assertEqual(self.out['tap'], '{"what":"tap","ch":"copiar"}')   # nothing about the player
         self.assertEqual(self.out['link'], 'https://3decker.github.io/3decker-NX/?s=qr')
@@ -86,6 +131,34 @@ class Source(unittest.TestCase):
         self.assertIn('OpinionForm.again((MainActivity) a)', (J / 'ReleasePage.java').read_text(encoding='utf-8'))
         self.assertIn('if (pending && a.resumed) later(a);', self.form)
         self.assertIn('"opinion window not shown: "', self.form)
+
+    def test_survey_has_one_turn(self):
+        f = self.form
+        later = f[f.index('static void later('):f.index('/** Which window has')]
+        self.assertEqual(later.count('show(a, f, true)'), 1)   # the survey or the opinion, never both
+        self.assertLess(later.index('f.survey && working()'), later.index('pending = false;\n            String late'))   # it stays owed while a game is prepared
+        self.assertIn('Opinion.survey(p.getBoolean(SURVEY_SENT, false), p.getInt(SURVEY_OFFERED, 0))', f)
+        self.assertIn('if (f.asked && !f.offered) {', f)   # a fold does not count as a second offer
+        for w in ('BuildPipeline.busy()', 'ModBuildPipeline.running() != 0', 'Phase.RUNNING', 'Phase.INSTALLING'):
+            self.assertIn(w, f[f.index('boolean working()'):f.index('boolean working()') + 500])
+        self.assertEqual(f.count('asked(a);'), 1)   # either window counts for the week
+        self.assertEqual(f.count('send(a, f)'), 1)   # closing it sends nothing: only Send does
+        self.assertIn('sh.setPositiveButton("Send", (d, w) -> send(a, f));', f)
+        self.assertIn('sh.setNegativeButton(asked ? "Not now" : "Cancel", null);', f)
+        self.assertIn('if (f.survey) Prefs.of(from).edit().remove(SURVEY_KEPT).putBoolean(SURVEY_SENT, true).apply();', f)
+        self.assertIn('"Survey about the app", v -> OpinionForm.survey(this)', self.main)
+        java = (J / 'Opinion.java').read_text(encoding='utf-8')
+        self.assertEqual(tuple(re.findall(r'"(\w+)"', re.search(r' PARTS = \{([^}]+)\}', java).group(1))), survey.PARTS)
+        words = re.findall(r'"([^"]+)"', re.search(r'PARTS_WORDS = \{([^}]+)\}', java, re.S).group(1))
+        self.assertEqual(len(words), len(survey.PARTS))
+        show = f[f.index('private static void showSurvey('):f.index('/** One question')]
+        words += re.findall(r't\(a, "([^"]+)"\)', show) + re.findall(r'words\(a, "([^"]+)"', show) + ['Nothing, I like it all', 'Survey about the app', 'What you like most, and what we should improve']
+        for l in ('es', 'pt', 'fr', 'id', 'ko', 'th', 'ar'):
+            rows = {r.split('\t')[0] for r in (I18N / f'{l}.tsv').read_text(encoding='utf-8').splitlines()}
+            self.assertEqual(set(words) - rows, set(), l)
+        p = (REPO / 'PRIVACY.md').read_text(encoding='utf-8')
+        self.assertIn('**La encuesta sobre la app.**', p)
+        self.assertIn('**The survey about the app.**', p)
 
     def test_not_closed_unseen(self):
         self.assertEqual(self.form.count('setCanceledOnTouchOutside(false)'), 2)   # the form, and Could not send it
