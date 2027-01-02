@@ -137,7 +137,7 @@ disc keys, shared shader caches or save states is here.
 | `33-folder-order` | `7861a335` of LuismaSP89, from WatermelonU's fork: a folder made of a game and its update is listed by name, as on the console (ZombiU) |
 | `34-query-sync` | `01ad9fc9`, same author: a game that asks for an occlusion result waits for it. It changes timing: leave it out if a game gets slower |
 
-Each file of `src/` was only looked at by the compiler (`-fsyntax-only`), never linked or run. WatermelonU's larger changes wait until this base has run on a phone.
+It builds and links (1 January 2027), but it has not run on a phone yet. On a Windows PC without Visual Studio, CMake needs `-DVCPKG_HOST_TRIPLET=x64-mingw-static`: this Cemu asks for `x64-windows`. WatermelonU's larger changes wait until this base has run on a phone.
 
 **Saves.** From reading both sources, the save folder and its files do not change, nor the format of the shader caches, and `settings.xml` only gains three names that 0.5 ignores. Since none of that is tried,
 `WiiUCopy` copies `mlc01/usr/save` and `settings.xml` to `backups/wiiu-before-<engine>/` of the app's storage before an engine with `wiiu-engine.txt` first starts. 0.5 has no such asset, so it does
