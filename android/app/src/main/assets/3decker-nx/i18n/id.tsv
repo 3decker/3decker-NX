@@ -8416,3 +8416,5 @@ No profile · not tested	Tanpa profil · belum diuji
 The report will say “no profile”, so it is not mixed with the games that have one.	Laporan akan menyebut “tanpa profil”, agar tidak tercampur dengan game yang punya profil.
 Sound fix	Perbaikan suara
 For a game with no sound at all. Without echo. Untested. Restart the game to apply.	Untuk game yang tidak bersuara sama sekali. Tanpa gema. Belum diuji. Mulai ulang game untuk menerapkannya.
+Stage loading fix	Perbaikan pemuatan arena
+For version 1.29.0, when the game closes while a stage or a scene loads. Untested. It changes nothing in other versions. Turn it off if the game does not start. Restart the game to apply.	Untuk versi 1.29.0, saat game tertutup ketika arena atau adegan dimuat. Belum diuji. Tidak mengubah apa pun di versi lain. Matikan jika game tidak mau mulai. Mulai ulang game untuk menerapkan.

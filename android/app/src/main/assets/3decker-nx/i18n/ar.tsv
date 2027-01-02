@@ -8417,3 +8417,5 @@ No profile · not tested	بلا ملف تعريف · غير مختبرة
 The report will say “no profile”, so it is not mixed with the games that have one.	سيذكر التقرير «بلا ملف تعريف»، حتى لا يختلط بالألعاب التي لها ملف.
 Sound fix	إصلاح الصوت
 For a game with no sound at all. Without echo. Untested. Restart the game to apply.	للعبة بلا أي صوت. من دون صدى. لم يُختبر. أعد تشغيل اللعبة للتطبيق.
+Stage loading fix	إصلاح تحميل الساحات
+For version 1.29.0, when the game closes while a stage or a scene loads. Untested. It changes nothing in other versions. Turn it off if the game does not start. Restart the game to apply.	للإصدار 1.29.0، عندما تُغلق اللعبة أثناء تحميل ساحة أو مشهد. لم تُجرَّب. لا تغيّر شيئًا في الإصدارات الأخرى. أوقفها إذا لم تبدأ اللعبة. أعد تشغيل اللعبة للتطبيق.

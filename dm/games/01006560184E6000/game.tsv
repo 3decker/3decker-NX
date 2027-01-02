@@ -53,6 +53,40 @@ option	DM_VK_PSO_DRAW_ONLY	Prepare shaders from gameplay	Prepare programs learne
 # README.md, Memory
 recommend	any	option.DM_VK_PSO_DRAW_ONLY=on
 
+# ---- Closes while a stage loads, 1.29.0 ----
+# 3DECKER-NX: the lock of the uniform buffer pool (main+0xcf6c1b8) is given back by seven plain stores without a barrier, as in 1.0.0, whose patches.tsv has the same repair. Here as code words
+# put in when the game starts, so nobody has to prepare the game again, and off: one report of this version fits it (README.md, The jump in RHIThread). Each store becomes a branch to a gap
+# between two functions (three zero words that nothing runs or names), which holds dmb ish, the same store and the branch back
+option	DM_MK1_POOL_LOCK	Stage loading fix	For version 1.29.0, when the game closes while a stage or a scene loads. Untested. It changes nothing in other versions. Turn it off if the game does not start. Restart the game to apply.	restart
+option_patch	DM_MK1_POOL_LOCK	6e3d5f5c37d6ab858d2fd8bab6946bee	0x1417604	1fb901b9	d8f4ff17
+option_patch	DM_MK1_POOL_LOCK	6e3d5f5c37d6ab858d2fd8bab6946bee	0x1414964	00000000	bf3b03d5
+option_patch	DM_MK1_POOL_LOCK	6e3d5f5c37d6ab858d2fd8bab6946bee	0x1414968	00000000	1fb901b9
+option_patch	DM_MK1_POOL_LOCK	6e3d5f5c37d6ab858d2fd8bab6946bee	0x141496c	00000000	270b0014
+option_patch	DM_MK1_POOL_LOCK	6e3d5f5c37d6ab858d2fd8bab6946bee	0x1417b08	1fb901b9	9b130014
+option_patch	DM_MK1_POOL_LOCK	6e3d5f5c37d6ab858d2fd8bab6946bee	0x141c974	00000000	bf3b03d5
+option_patch	DM_MK1_POOL_LOCK	6e3d5f5c37d6ab858d2fd8bab6946bee	0x141c978	00000000	1fb901b9
+option_patch	DM_MK1_POOL_LOCK	6e3d5f5c37d6ab858d2fd8bab6946bee	0x141c97c	00000000	64ecff17
+option_patch	DM_MK1_POOL_LOCK	6e3d5f5c37d6ab858d2fd8bab6946bee	0x1872d48	1fb901b9	5ff6ff17
+option_patch	DM_MK1_POOL_LOCK	6e3d5f5c37d6ab858d2fd8bab6946bee	0x18706c4	00000000	bf3b03d5
+option_patch	DM_MK1_POOL_LOCK	6e3d5f5c37d6ab858d2fd8bab6946bee	0x18706c8	00000000	1fb901b9
+option_patch	DM_MK1_POOL_LOCK	6e3d5f5c37d6ab858d2fd8bab6946bee	0x18706cc	00000000	a0090014
+option_patch	DM_MK1_POOL_LOCK	6e3d5f5c37d6ab858d2fd8bab6946bee	0x1ed9e80	1fb901b9	a5120014
+option_patch	DM_MK1_POOL_LOCK	6e3d5f5c37d6ab858d2fd8bab6946bee	0x1ede914	00000000	bf3b03d5
+option_patch	DM_MK1_POOL_LOCK	6e3d5f5c37d6ab858d2fd8bab6946bee	0x1ede918	00000000	1fb901b9
+option_patch	DM_MK1_POOL_LOCK	6e3d5f5c37d6ab858d2fd8bab6946bee	0x1ede91c	00000000	5aedff17
+option_patch	DM_MK1_POOL_LOCK	6e3d5f5c37d6ab858d2fd8bab6946bee	0x2817d38	3fb901b9	6be6ff17
+option_patch	DM_MK1_POOL_LOCK	6e3d5f5c37d6ab858d2fd8bab6946bee	0x28116e4	00000000	bf3b03d5
+option_patch	DM_MK1_POOL_LOCK	6e3d5f5c37d6ab858d2fd8bab6946bee	0x28116e8	00000000	3fb901b9
+option_patch	DM_MK1_POOL_LOCK	6e3d5f5c37d6ab858d2fd8bab6946bee	0x28116ec	00000000	94190014
+option_patch	DM_MK1_POOL_LOCK	6e3d5f5c37d6ab858d2fd8bab6946bee	0x507d110	1fb901b9	550d0014
+option_patch	DM_MK1_POOL_LOCK	6e3d5f5c37d6ab858d2fd8bab6946bee	0x5080664	00000000	bf3b03d5
+option_patch	DM_MK1_POOL_LOCK	6e3d5f5c37d6ab858d2fd8bab6946bee	0x5080668	00000000	1fb901b9
+option_patch	DM_MK1_POOL_LOCK	6e3d5f5c37d6ab858d2fd8bab6946bee	0x508066c	00000000	aaf2ff17
+option_patch	DM_MK1_POOL_LOCK	6e3d5f5c37d6ab858d2fd8bab6946bee	0x507d520	1fb901b9	7d0c0014
+option_patch	DM_MK1_POOL_LOCK	6e3d5f5c37d6ab858d2fd8bab6946bee	0x5080714	00000000	bf3b03d5
+option_patch	DM_MK1_POOL_LOCK	6e3d5f5c37d6ab858d2fd8bab6946bee	0x5080718	00000000	1fb901b9
+option_patch	DM_MK1_POOL_LOCK	6e3d5f5c37d6ab858d2fd8bab6946bee	0x508071c	00000000	82f3ff17
+
 # ---- Videos ----
 # 3DECKER-NX: README.md, Videos: the game submits the draw that shows a Bink frame before its decoder threads have finished it (vka_vidhold.h)
 option	DM_VK_VIDEO_SETTLE	Steady videos	Shows each frame of a video once the game has finished drawing it, for videos that shake or tear. Untested. Turn it off if videos run slowly.	live

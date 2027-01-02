@@ -8325,3 +8325,5 @@ No profile · not tested	Sem perfil · não testado
 The report will say “no profile”, so it is not mixed with the games that have one.	O relatório vai dizer «sem perfil», para não misturá-lo com os jogos que têm um.
 Sound fix	Correção de som
 For a game with no sound at all. Without echo. Untested. Restart the game to apply.	Para um jogo sem nenhum som. Sem eco. Não testado. Reinicie o jogo para aplicar.
+Stage loading fix	Correção de carregamento de cenários
+For version 1.29.0, when the game closes while a stage or a scene loads. Untested. It changes nothing in other versions. Turn it off if the game does not start. Restart the game to apply.	Para a versão 1.29.0, quando o jogo fecha ao carregar um cenário ou uma cena. Não testado. Não muda nada em outras versões. Desligue se o jogo não abrir. Reinicie o jogo para aplicar.

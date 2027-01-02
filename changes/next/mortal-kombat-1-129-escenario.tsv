@@ -1,0 +1,10 @@
+games	01006560184E6000
+area	juego
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	6671
+es	Nueva opción «Arreglo de carga de escenarios» para la versión 1.29.0, por si el juego se cierra al cargar un escenario. Viene apagada y no hay que preparar nada otra vez. No la hemos probado en un teléfono.
+pt	Nova opção «Correção de carregamento de cenários» para a versão 1.29.0, caso o jogo feche ao carregar um cenário. Vem desligada e não é preciso preparar nada de novo. Ainda não testamos em um celular.
+en	New option “Stage loading fix” for version 1.29.0, in case the game closes while a stage loads. It comes turned off and nothing has to be prepared again. Not tested on a phone.
+source	3decker-NX
