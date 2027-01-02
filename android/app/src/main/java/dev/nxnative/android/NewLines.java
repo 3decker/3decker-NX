@@ -1141,6 +1141,7 @@ final class NewLines {
         "stub 'job ring': a batch's limit is stored at %s and read at %s, both ordered now",
         "style.textContent = window.__nxNoFooter ? '' : 'html{box-sizing:border-box;padding-bottom:56px!important}';",
         "sync(); step(d);",
+        "thank-you window closed, nothing sent",
         "the app's own APK:",
         "the app's own consoles:",
         "the bag's lists leave out an item without a pocket",

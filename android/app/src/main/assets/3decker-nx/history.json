@@ -5761,23 +5761,6 @@
    "area": "partidas"
   },
   {
-   "id": "2.1.9-reportes-archivo-palabra",
-   "version": "2.1.9",
-   "date": "-",
-   "games": [],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Cuando un juego de Switch 1 se detiene solo y la app revisa el archivo en el que se paró, el reporte dice el resultado: entero, sin comprobar o leído de forma distinta. No dice qué archivo es, y no se manda si quitas el registro.",
-    "pt": "Quando um jogo de Switch 1 para sozinho e o app verifica o arquivo em que ele parou, o relatório diz o resultado: inteiro, não verificado ou lido de forma diferente. Não diz qual é o arquivo e não é enviado se você tirar o registro.",
-    "en": "When a Switch 1 game stops by itself and the app checks the file it stopped at, the report says the result: whole, not checked or read differently. It does not say which file, and it is not sent if you leave the log out."
-   },
-   "area": "reportes"
-  },
-  {
    "id": "2.1.9-reporte-vacio",
    "version": "2.1.9",
    "date": "-",
@@ -6308,28 +6291,6 @@
    "area": "app",
    "reports": [
     8176
-   ]
-  },
-  {
-   "id": "2.1.9-mortal-kombat-1-motivo-30-fps",
-   "version": "2.1.9",
-   "date": "-",
-   "games": [
-    "01006560184E6000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Mortal Kombat 1: con el límite de 30 FPS, el reporte dice también si el modo de 30 FPS del juego está puesto o qué lo impide, y en qué segundo cambió, los 12 últimos cambios como máximo. Nos ayuda a saber por qué el juego va a cámara lenta en algunos momentos. Lo ves en «Ver todo lo que se envía», y si desmarcas la casilla del registro no se manda.",
-    "pt": "Mortal Kombat 1: com o limite de 30 FPS, o relatório diz também se o modo de 30 FPS do jogo está ativo ou o que o impede, e em que segundo mudou, as 12 últimas mudanças no máximo. Isso nos ajuda a saber por que o jogo fica em câmera lenta em alguns momentos. Você vê isso em «Ver tudo o que é enviado», e se desmarcar a caixa do registro não é enviado.",
-    "en": "Mortal Kombat 1: at the 30 fps cap, the report also says whether the game's 30 fps mode is in or what keeps it out, and the second it changed, the last 12 changes at most. It helps us find out why the game runs in slow motion at some moments. You see it under \"See everything that is sent\", and if you untick the log's box it is not sent."
-   },
-   "area": "app",
-   "reports": [
-    8227
    ]
   },
   {

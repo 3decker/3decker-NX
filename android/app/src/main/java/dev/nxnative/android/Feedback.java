@@ -360,8 +360,8 @@ final class Feedback {
     }
 
     /**
-     * 3DECKER-NX: why Mortal Kombat 11 draws at 30 fps by itself, and why Mortal Kombat 1's 30 fps mode is in or out at a cap of 30 (nrs_why), for the log's part of a report (the
-     * owner's yes, 2027-01-01): hle_fpslock.c skip_say writes the number of the reason and the second of the session when it changes. That line stays on the phone (NewLines); what goes is made again here from its two numbers, the last MAX changes
+     * 3DECKER-NX: why Mortal Kombat 11 draws at 30 fps by itself, for the log's part of a report (the owner's yes, 2027-01-01, for that game alone). Mortal Kombat 1 writes the same
+     * line (nrs_why: its 30 fps mode is in or out at a cap of 30), and that one waits for SEND_MK1_30FPS: hle_fpslock.c skip_say writes the number of the reason and the second of the session when it changes. That line stays on the phone (NewLines); what goes is made again here from its two numbers, the last MAX changes
      */
     static final class Own30 {
         static final int MAX = 12;
@@ -369,8 +369,16 @@ final class Feedback {
         private static final Pattern LINE = Pattern.compile("^\\[dm\\] main: 30 fps reason of the game (0|0x[0-9a-f]{1,8}) at (\\d{1,7}) s$");
         private final java.util.ArrayDeque<String> last = new java.util.ArrayDeque<>();
 
+        private final boolean sent;
+
+        /** log: a run's, named by its title ID (&lt;title ID&gt;-&lt;date&gt;.log); any other game's number stays on the phone */
+        Own30(java.io.File log) {
+            String n = log.getName().toUpperCase(java.util.Locale.ROOT);
+            sent = n.startsWith("0100F2200C984000-") || SEND_MK1_30FPS && n.startsWith("01006560184E6000-");
+        }
+
         void line(String raw) {
-            if (!raw.contains("30 fps reason of the game")) return;
+            if (!sent || !raw.contains("30 fps reason of the game")) return;
             java.util.regex.Matcher m = LINE.matcher(raw.trim());
             if (!m.matches()) return;
             last.addLast("30 fps reason: " + m.group(1) + " at " + m.group(2) + " s");
@@ -388,7 +396,7 @@ final class Feedback {
         if (LOG_MAX <= 0) return null;
         java.util.List<String> head = new java.util.ArrayList<>(); java.util.ArrayDeque<String> tail = new java.util.ArrayDeque<>(); int n = 0;
         java.util.List<String> crash = new java.util.ArrayList<>(); int crashLeft = 0, traces = 0;
-        Own30 own30 = new Own30();   // 3DECKER-NX: a report only (stop), as GpuStop
+        Own30 own30 = new Own30(log);   // 3DECKER-NX: a report only (stop), as GpuStop
         java.util.ArrayDeque<String> before = new java.util.ArrayDeque<>(), reds = new java.util.ArrayDeque<>();   // the last lines after the head, the last [RED] lines
         java.util.List<String> once = new java.util.ArrayList<>();   // the first ONCE lines after the head
         String driver = null, started = null;   // the last DRIVER line after the head; the STARTED one
@@ -1178,7 +1186,8 @@ final class Feedback {
      *  and, since 2.1.9 (the owner's yes, the same day), where in its code the game was when its picture stopped. 2.1.9 also has the share of skipped draws in not_drawn */
     static final String LAST_FILES = "last_files", NOT_DRAWN = "not_drawn", MISSING_SHADERS = "missing_shaders", GRAPHICS_MEMORY = "graphics_memory", STUCK_AT = "stuck_at";
     /** What the check of the game's file found as the game stopped itself (fs_reads.h fs_stop_check), one of these words alone, never which file; none for a damaged one, whose crash_id says it.
-     *  Agreed on 2027-01-01: without it a report that says game-abort cannot tell a whole file from one that was not checked (Mortal Kombat 1, report #3126) */
+     *  Without it a report that says game-abort cannot tell a whole file from one that was not checked (Mortal Kombat 1, report #3126). Not sent: SEND_FILE_CHECK */
+    static final boolean SEND_FILE_CHECK = false, SEND_MK1_30FPS = false;   // new data: each only with the owner's own yes, and then with PRIVACY.md, FROM_LOG_NOTE and a note in changes/next
     static final String FILE_CHECK = "file_check", WHOLE = "whole", UNCHECKED = "not checked", OTHER_BYTES = "read differently";
     static final java.util.List<String> FROM_LOG = java.util.Collections.unmodifiableList(java.util.Arrays.asList(FILE_CHECK, LAST_FILES, NOT_DRAWN, MISSING_SHADERS, GRAPHICS_MEMORY, STUCK_AT));
     static final int STUCK_THREADS = 8, STUCK_FRAMES = 8;   // the engine names at most eight threads at a stop
@@ -1274,7 +1283,7 @@ final class Feedback {
                 }
             }
         } catch (java.io.IOException | RuntimeException e) { return new LinkedHashMap<>(); }
-        if (check != null && !damaged) m.put(FILE_CHECK, check);
+        if (SEND_FILE_CHECK && check != null && !damaged) m.put(FILE_CHECK, check);
         // only when the log says that the run took no mod: with one, a file may be the mod's, and its name its maker's or the player's
         String files = reads == null || !noMods || mods ? "" : lastFiles(reads);
         if (!files.isEmpty()) m.put(LAST_FILES, files);
@@ -1483,7 +1492,7 @@ final class Feedback {
             v = v.startsWith(at) ? v.substring(at.length()) : v;
             if (e.getKey().equals(MISSING)) v = names(missing(String.valueOf(e.getValue())));   // 3DECKER-NX: names of the game's own files: scrub takes any file's name out
             if (e.getKey().equals("game")) v = scrub(siteTags(e.getValue()), 300);   // 3DECKER-NX
-            if (FROM_LOG.contains(e.getKey())) v = known(e.getKey(), e.getValue());
+            if (FROM_LOG.contains(e.getKey())) v = !SEND_FILE_CHECK && e.getKey().equals(FILE_CHECK) ? "" : known(e.getKey(), e.getValue());
             if (e.getKey().equals(APP_STOPPED)) v = appStop(e.getValue());
             if (e.getKey().equals("crash_android")) v = crashAndroid(e.getValue());
             if (!v.isEmpty()) s.append(e.getKey()).append(": ").append(v).append('\n');

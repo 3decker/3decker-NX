@@ -57,15 +57,18 @@ class Facts(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = Path(tempfile.mkdtemp(prefix='facts_'))
-        javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(cls.tmp)] + [str(J / f'{n}.java') for n in ('Feedback', 'GpuStop', 'ExitNotice', 'SendOnce', 'NewLines')] + [str(T / 'ReportFactsJvmTest.java')], check=True)
+        src = (J / 'Feedback.java').read_text(encoding='utf-8'); cls.was = 'SEND_FILE_CHECK = false'
+        (cls.tmp / 'src').mkdir(); (cls.tmp / 'src/Feedback.java').write_text(src.replace(cls.was, 'SEND_FILE_CHECK = true', 1), encoding='utf-8', newline='')
+        for d, feedback in ((cls.tmp, J / 'Feedback.java'), (cls.tmp / 'on', cls.tmp / 'src/Feedback.java')):   # on: the app the day the owner says yes to file_check
+            javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(d), str(feedback)] + [str(J / f'{n}.java') for n in ('GpuStop', 'ExitNotice', 'SendOnce', 'NewLines')] + [str(T / 'ReportFactsJvmTest.java')], check=True)
 
     @classmethod
     def tearDownClass(cls): shutil.rmtree(cls.tmp, ignore_errors=True)
 
-    def report(self, log, *more):
+    def report(self, log, *more, on=False):
         """({line: value} of the report, without the log, the log's part)"""
         f = self.tmp / 'run.log'; f.write_bytes(log.encode('utf-8'))
-        r = javarun.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(self.tmp), 'dev.nxnative.android.ReportFactsJvmTest', str(f), *more], stdout=subprocess.PIPE)
+        r = javarun.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(self.tmp / 'on' if on else self.tmp), 'dev.nxnative.android.ReportFactsJvmTest', str(f), *more], stdout=subprocess.PIPE)
         self.assertEqual(r.returncode, 0)
         text = r.stdout if isinstance(r.stdout, str) else r.stdout.decode('utf-8'); self.all = text
         a, b, c = text.split('\n--\n', 2)
@@ -93,7 +96,9 @@ class Facts(unittest.TestCase):
         self.assertEqual(self.report(SKIPS.replace('pipelines not made 3', 'pipelines not made 1094861636'))[0]['not_drawn'], '72 % of draws skipped: shaders missing from the pack 417')
 
     def test_the_check_of_the_file_it_stopped_at(self):
-        """2.1.9: one fixed word of fs_stop_check's lines, never the file; the words are read from fs_reads.h, so a change there is seen here"""
+        """New data that waits for the owner's yes (SEND_FILE_CHECK): nothing of it is sent, whoever made the line. With it on: one fixed word of fs_stop_check's lines, never the file; the words
+        are read from fs_reads.h, so a change there is seen here"""
+        self.assertEqual((J / 'Feedback.java').read_text(encoding='utf-8').count(self.was), 1, 'sending it needs the yes of the owner')
         host = (REPO / 'dm/host/fs_reads.h').read_text(encoding='utf-8')
         self.assertIn('"[dm] fs: the game stopped; %s: %s%s\\n"', host)
         whole, other = 'as it was imported (its SHA-256 matches)', ", but the game got other first bytes than a container's"
@@ -105,11 +110,26 @@ class Facts(unittest.TestCase):
                           (w + none, 'not checked'), (none + w, 'not checked'), (w + d + none, 'read differently'), (d + w, 'read differently'),
                           (red + w, None), (w + red, None), (line('AnaSecreta'), None), (line(whole + ' AnaSecreta'), None), (line(whole, 'AnaSecreta.sav'), None), ('x ' + w, None)):
             with self.subTest(log):
-                m, without, part = self.report('[nxlaunch] build 1\n' + log)
+                m, without, part = self.report('[nxlaunch] build 1\n' + log, on=True)
                 self.assertEqual(m.get('file_check'), word); self.assertNotIn('file_check', without)
                 for stays in ('the game stopped;', 'global.utoc', 'AnaSecreta'): self.assertNotIn(stays, self.all)
-        for bad in ('whole AnaSecreta', 'damaged', 'AnaSecreta'): self.assertNotIn('file_check', self.report('[nxlaunch] build 1\n', 'file_check', bad)[0])
-        self.assertEqual(self.report('[nxlaunch] build 1\n', 'file_check', 'AnaSecreta | whole')[0]['file_check'], 'whole')
+                self.report('[nxlaunch] build 1\n' + log)
+                for stays in ('file_check', 'whole', 'not checked', 'read differently', 'SHA-256', 'the game stopped;', 'global.utoc', 'AnaSecreta'): self.assertNotIn(stays, self.all)
+        for bad in ('whole AnaSecreta', 'damaged', 'AnaSecreta'): self.assertNotIn('file_check', self.report('[nxlaunch] build 1\n', 'file_check', bad, on=True)[0])
+        self.assertEqual(self.report('[nxlaunch] build 1\n', 'file_check', 'AnaSecreta | whole', on=True)[0]['file_check'], 'whole')
+        for word in ('whole', 'not checked', 'read differently'): self.assertNotIn('file_check', self.report('[nxlaunch] build 1\n', 'file_check', word)[0])
+
+    def test_no_text_promises_what_is_not_sent(self):
+        """SEND_FILE_CHECK and SEND_MK1_30FPS are off: the note under the report (in every language), the privacy text and the history of changes say nothing of them"""
+        app = REPO / 'android/app/src/main'
+        note = (J / 'FeedbackFlow.java').read_text(encoding='utf-8'); self.assertNotIn('file_check', note)
+        key = re.search(r'FROM_LOG_NOTE = "([^"]*)"', note).group(1)
+        for f in sorted((app / 'assets/3decker-nx/i18n').glob('*.tsv')):
+            t = f.read_text(encoding='utf-8'); self.assertNotIn('file_check', t, f.name); self.assertEqual(t.count('\n' + key + '\t'), 1, f.name)
+        privacy = (REPO / 'PRIVACY.md').read_text(encoding='utf-8')
+        for text in ('Mortal Kombat 1 ', 'Mortal Kombat 1,', 'sin comprobar o leído', 'not checked or read', 'file_check'): self.assertNotIn(text, privacy)
+        history = (app / 'assets/3decker-nx/history.tsv').read_text(encoding='utf-8')
+        for text in ('2.1.9-reportes-archivo-palabra', '2.1.9-mortal-kombat-1-motivo'): self.assertNotIn(text, history)
 
     def test_no_number_can_hold_the_games_memory(self):
         """Four letters read as a number (0x41424344, 1094861636) in each place of the log's lines: the item goes without it, or not at all"""
@@ -193,12 +213,12 @@ class Told(unittest.TestCase):
         note = re.search(r'FROM_LOG_NOTE = "(.*)";', flow)[1]
         for lang in ('ar', 'vi', 'ru', 'es', 'fr', 'id', 'ko', 'pt', 'th'):
             rows = dict(l.split('\t', 1) for l in (REPO / f'android/app/src/main/assets/3decker-nx/i18n/{lang}.tsv').read_text(encoding='utf-8').splitlines() if '\t' in l)
-            for k in NEW: self.assertIn(k, rows.get(note, ''), lang)
+            for k in NEW[:-1]: self.assertIn(k, rows.get(note, ''), lang)   # file_check is not sent: below
 
     def test_the_privacy_page(self):
         es, en = (REPO / 'PRIVACY.md').read_text(encoding='utf-8').split('\n## English\n')
-        for t in ('cuatro datos técnicos', '6 como máximo, y ninguno si juegas con mods', '32 como máximo', 'entero, sin comprobar o leído de forma distinta', 'de 8 hilos como máximo', 'si desmarcas la casilla no se mandan'): self.assertIn(t, es)
-        for t in ('four technical facts', '6 at most, and none if you play with mods', '32 at most', 'whole, not checked or read differently', 'for 8 threads at most', 'if you untick the box they are not sent'): self.assertIn(t, en)
+        for t in ('cuatro datos técnicos', '6 como máximo, y ninguno si juegas con mods', '32 como máximo', 'de 8 hilos como máximo', 'si desmarcas la casilla no se mandan'): self.assertIn(t, es)
+        for t in ('four technical facts', '6 at most, and none if you play with mods', '32 at most', 'for 8 threads at most', 'if you untick the box they are not sent'): self.assertIn(t, en)
 
     def test_the_engine_writes_what_is_read(self):
         """the words of the engines' formats that Feedback looks for"""
