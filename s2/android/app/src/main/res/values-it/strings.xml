@@ -1781,5 +1781,11 @@
     <string name="save_pick_stray_note">%1$s\nSalvato %2$s. Il gioco non lo usa.</string>
     <string name="save_pick_use">Usa questa cartella</string>
     <string name="save_pick_from_home">Questo gioco ha un salvataggio in due cartelle. Avvialo dalla Home, che chiede quale usare. Il gioco non è stato avviato.</string>
+    <string name="save_pick_default_empty">La cartella predefinita non ha salvataggi. Il tuo salvataggio attuale è in %1$s.\n\nCopiarlo in %2$s? La cartella attuale resta com’è: non viene eliminato nulla.</string>
+    <string name="save_pick_default_newer">La cartella predefinita: %1$s\nSalvato %2$s (più recente)</string>
+    <string name="save_pick_default">La cartella predefinita: %1$s\nSalvato %2$s</string>
+    <string name="save_pick_copy_note">Se tieni quello usato finora, viene copiato nella nuova cartella e prima si fa il backup di quello che c’è lì: puoi ripristinarlo. Non viene eliminato nulla.</string>
+    <string name="save_pick_keep_there">Tieni quello che c’è lì</string>
+    <string name="save_pick_comparing">Confronto dei due salvataggi</string>
     <string name="npu_local">Solo funzioni integrate</string>
 </resources>

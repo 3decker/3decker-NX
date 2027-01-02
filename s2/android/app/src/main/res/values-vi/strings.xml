@@ -1765,4 +1765,10 @@
     <string name="save_pick_stray_note">%1$s\nĐã lưu %2$s. Trò chơi không dùng dữ liệu này.</string>
     <string name="save_pick_use">Dùng thư mục này</string>
     <string name="save_pick_from_home">Trò chơi này có dữ liệu lưu ở hai thư mục. Hãy khởi động từ Trang chủ để chọn dữ liệu cần chơi. Trò chơi chưa được khởi động.</string>
+    <string name="save_pick_default_empty">Thư mục mặc định không có dữ liệu lưu. Dữ liệu lưu hiện tại nằm trong %1$s.\n\nSao chép vào %2$s? Thư mục hiện tại vẫn giữ nguyên, không xóa gì cả.</string>
+    <string name="save_pick_default_newer">Thư mục mặc định: %1$s\nĐã lưu %2$s (mới hơn)</string>
+    <string name="save_pick_default">Thư mục mặc định: %1$s\nĐã lưu %2$s</string>
+    <string name="save_pick_copy_note">Nếu giữ bản đã dùng đến nay, bản đó được sao chép vào thư mục mới, còn dữ liệu lưu ở đó được sao lưu trước và có thể khôi phục. Không xóa gì cả.</string>
+    <string name="save_pick_keep_there">Giữ bản ở đó</string>
+    <string name="save_pick_comparing">Đang so sánh hai dữ liệu lưu</string>
 </resources>

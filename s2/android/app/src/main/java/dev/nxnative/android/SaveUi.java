@@ -83,7 +83,7 @@ final class SaveUi {
     /** The Manage sheet's line under Back up saves */
     static String backupLine(Context c, Game g) { return exports(c, g) ? Tx.s(R.string.game_as_a_zip_to_a) : Tx.s(R.string.game_backup_to, backups(g).toString()); }
 
-    private static boolean ready(MainActivity a, Game g, String what) {
+    static boolean ready(MainActivity a, Game g, String what) {
         File save = Folders.save(a, g);
         if (save != null && !CopyPlan.inApp(AppStorage.root(a), save.getPath()) && a.needAccess()) return false;   // a save folder on shared storage (picked in Folders)
         if (copying(a, g)) { a.error(Tx.s(R.string.err_save_still_working, g.name)); return false; }

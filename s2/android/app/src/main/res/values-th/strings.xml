@@ -1765,4 +1765,10 @@
     <string name="save_pick_stray_note">%1$s\nบันทึกเมื่อ %2$s เกมไม่ได้เล่นอันนี้</string>
     <string name="save_pick_use">ใช้โฟลเดอร์นี้</string>
     <string name="save_pick_from_home">เกมนี้มีเซฟในสองโฟลเดอร์ เริ่มจากหน้าหลัก ซึ่งจะถามว่าเล่นอันไหน ไม่ได้เริ่มเกม</string>
+    <string name="save_pick_default_empty">โฟลเดอร์เริ่มต้นไม่มีเซฟ เซฟปัจจุบันของคุณอยู่ใน %1$s\n\nคัดลอกเข้า %2$s ไหม โฟลเดอร์ปัจจุบันยังเหมือนเดิม: ไม่มีอะไรถูกลบ</string>
+    <string name="save_pick_default_newer">โฟลเดอร์เริ่มต้น: %1$s\nบันทึกเมื่อ %2$s (ใหม่กว่า)</string>
+    <string name="save_pick_default">โฟลเดอร์เริ่มต้น: %1$s\nบันทึกเมื่อ %2$s</string>
+    <string name="save_pick_copy_note">ถ้าเก็บอันที่เล่นมาจนถึงตอนนี้ เซฟจะถูกคัดลอกไปโฟลเดอร์ใหม่ และสำรองเซฟที่อยู่ที่นั่นก่อน: ดูได้ในกู้คืนเซฟ ไม่มีอะไรถูกลบ</string>
+    <string name="save_pick_keep_there">เก็บอันที่อยู่ที่นั่น</string>
+    <string name="save_pick_comparing">กำลังเทียบเซฟทั้งสอง</string>
 </resources>

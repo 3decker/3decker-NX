@@ -1870,4 +1870,10 @@
     <string name="save_pick_stray_note">%1$s\nSaved %2$s. The game does not play it.</string>
     <string name="save_pick_use">Use this folder</string>
     <string name="save_pick_from_home">This game has a save in two folders. Start it from Home, which asks which one plays. The game was not started.</string>
+    <string name="save_pick_default_empty">The default folder has no save. Your current save is in %1$s.\n\nCopy it into %2$s? The current folder stays as it is: nothing is deleted.</string>
+    <string name="save_pick_default_newer">The default folder: %1$s\nSaved %2$s (newer)</string>
+    <string name="save_pick_default">The default folder: %1$s\nSaved %2$s</string>
+    <string name="save_pick_copy_note">If you keep the one played until now, it is copied into the new folder, and the save there is backed up first: Restore saves lists it. Nothing is deleted.</string>
+    <string name="save_pick_keep_there">Keep the one there</string>
+    <string name="save_pick_comparing">Comparing the two saves</string>
 </resources>

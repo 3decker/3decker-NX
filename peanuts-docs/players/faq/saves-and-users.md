@@ -14,6 +14,8 @@ the rows for it:
 - **Restore saves** brings back a backup.
 - **Import save** takes a save from **A .zip (from Back up saves, or a zipped save folder)** or **A save folder**.
 - **Copy to another user** gives the save to another user (see [below](#how-do-a-games-saves-work-with-several-users)).
+- **Save in a folder for other apps** (Super Mario Maker 2 only) lets another app change the courses in the save (see
+  [below](#can-another-app-change-my-super-mario-maker-2-courses)).
 - **Delete save data** deletes the save, so the game starts from the beginning.
 
 **Import save** also takes a Switch emulator's save folder (Eden and the like), which keeps every game's save under
@@ -29,8 +31,26 @@ Stop the game first: while it runs it holds its save, and these rows say so inst
 save or a delete, the app backs up the save it replaces, checked file by file, so **Restore saves** can bring it back. The app never deletes a
 backup.
 
-To keep the save somewhere else, pick a folder in the game's page › **Files** › **Folders** › **Save folder**. A save from an older version of
+To keep the save somewhere else, pick a folder in the game's page › **Files** › **Folders** › **Save folder**. When
+that folder, or the default one you go back to with **Default**, already holds a different save, the app asks **Which save do you want to play?**
+with the date and size of each. **Keep the one played until now** copies it there, after a backup of the save it replaces; **Keep the one there**
+plays the other one. Nothing is deleted. A save from an older version of
 the app that is still beside the game is copied into the app's storage at the game's next start; the old folder is kept as it was.
+
+### Can another app change my Super Mario Maker 2 courses?
+
+Yes, an app that edits the game's save on the device. Android closes the app's own storage to other apps, so the save first goes into a folder they
+can open. The app needs All files access for it.
+
+1. Stop the game. On its page › **Saves**, tap **Save in a folder for other apps**, then **Copy and use**. The save is backed up and copied, and the
+   game plays it from there.
+2. In the other app, choose the folder the sheet shows (`3decker-NX-SMM2` at the top of the shared storage). It may only be able to replace a
+   course, not to add one: save a course in the game first, in each slot you want to use. That course is the one replaced.
+3. Before each change there, stop the game from its menu and use **Back up saves**. With the game open, the change can be lost. **Restore saves**
+   undoes it.
+4. To go back, tap the row again and choose **Back to the app**: the save, with its changes, is backed up and copied into the app.
+
+The other app sees only the save of the first user. The copies left in both places are never deleted.
 
 ### Can I keep every game's save in one folder, for a sync app?
 

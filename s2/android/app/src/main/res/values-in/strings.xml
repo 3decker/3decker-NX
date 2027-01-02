@@ -1765,4 +1765,10 @@
     <string name="save_pick_stray_note">%1$s\nDisimpan %2$s. Game tidak memakainya.</string>
     <string name="save_pick_use">Gunakan folder ini</string>
     <string name="save_pick_from_home">Game ini memiliki data simpanan di dua folder. Mulai dari Beranda, yang akan menanyakan mana yang dimainkan. Game tidak dimulai.</string>
+    <string name="save_pick_default_empty">Folder default tidak berisi simpanan. Simpananmu sekarang ada di %1$s.\n\nSalin ke %2$s? Folder sekarang tetap: tidak ada yang dihapus.</string>
+    <string name="save_pick_default_newer">Folder default: %1$s\nDisimpan %2$s (lebih baru)</string>
+    <string name="save_pick_default">Folder default: %1$s\nDisimpan %2$s</string>
+    <string name="save_pick_copy_note">Jika yang dimainkan sampai sekarang dipertahankan, data itu disalin ke folder baru, dan data simpanan di sana dicadangkan dahulu serta dapat dipulihkan. Tidak ada yang dihapus.</string>
+    <string name="save_pick_keep_there">Pertahankan yang di sana</string>
+    <string name="save_pick_comparing">Membandingkan kedua data simpanan</string>
 </resources>

@@ -1789,4 +1789,10 @@
     <string name="save_pick_stray_note">%1$s\nСохранено %2$s. Игра его не использует.</string>
     <string name="save_pick_use">Использовать эту папку</string>
     <string name="save_pick_from_home">У этой игры есть сохранения в двух папках. Запустите её с главного экрана: там спросят, какое использовать. Игра не запущена.</string>
+    <string name="save_pick_default_empty">В папке по умолчанию нет сохранения. Текущее сохранение находится в %1$s.\n\nСкопировать его в %2$s? Текущая папка останется без изменений. Ничего не удаляется.</string>
+    <string name="save_pick_default_newer">Папка по умолчанию: %1$s\nСохранено %2$s (новее)</string>
+    <string name="save_pick_default">Папка по умолчанию: %1$s\nСохранено %2$s</string>
+    <string name="save_pick_copy_note">Если оставить использовавшееся до сих пор, оно будет скопировано в новую папку, а для сохранения, которое там есть, сначала создаётся резервная копия: её можно восстановить. Ничего не удаляется.</string>
+    <string name="save_pick_keep_there">Оставить то, что там</string>
+    <string name="save_pick_comparing">Сравнение двух сохранений</string>
 </resources>

@@ -1782,4 +1782,10 @@
     <string name="save_pick_stray_note">%1$s\nGuardada %2$s. El juego no la usa.</string>
     <string name="save_pick_use">Usar esta carpeta</string>
     <string name="save_pick_from_home">Este juego tiene una partida en dos carpetas. Ábrelo desde Inicio, que te pregunta cuál usar. El juego no se abrió.</string>
+    <string name="save_pick_default_empty">La carpeta predeterminada no tiene partida. Tu partida actual está en %1$s.\n\n¿Copiarla a %2$s? La carpeta actual se queda como está: no se borra nada.</string>
+    <string name="save_pick_default_newer">La carpeta predeterminada: %1$s\nGuardada %2$s (más reciente)</string>
+    <string name="save_pick_default">La carpeta predeterminada: %1$s\nGuardada %2$s</string>
+    <string name="save_pick_copy_note">Si conservas la que jugabas hasta ahora, se copia a la carpeta nueva, y antes se respalda la partida que hay ahí: la verás en Restaurar partidas. No se borra nada.</string>
+    <string name="save_pick_keep_there">Conservar la que está ahí</string>
+    <string name="save_pick_comparing">Comparando las dos partidas</string>
 </resources>

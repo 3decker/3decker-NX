@@ -1767,4 +1767,10 @@
     <string name="save_pick_stray_note">%1$s\n儲存於 %2$s。遊戲未使用它。</string>
     <string name="save_pick_use">使用此資料夾</string>
     <string name="save_pick_from_home">此遊戲在兩個資料夾中都有存檔。請從首頁啟動，屆時會詢問使用哪一個。遊戲未啟動。</string>
+    <string name="save_pick_default_empty">預設資料夾中沒有存檔。你當前的存檔位於 %1$s。\n\n複製到 %2$s 嗎？當前資料夾保持原樣：不會刪除任何內容。</string>
+    <string name="save_pick_default_newer">預設資料夾：%1$s\n儲存於 %2$s（較新）</string>
+    <string name="save_pick_default">預設資料夾：%1$s\n儲存於 %2$s</string>
+    <string name="save_pick_copy_note">如果保留先前使用的存檔，它會被複製到新資料夾，那裡的存檔會先備份，可以還原。不會刪除任何內容。</string>
+    <string name="save_pick_keep_there">保留那裡的存檔</string>
+    <string name="save_pick_comparing">正在比較兩個存檔</string>
 </resources>

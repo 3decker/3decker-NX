@@ -1773,5 +1773,11 @@
     <string name="save_pick_stray_note">%1$s\nKaydedildi: %2$s. Oyun bunu oynatmıyor.</string>
     <string name="save_pick_use">Bu klasörü kullan</string>
     <string name="save_pick_from_home">Bu oyunun iki klasörde kaydı var. Oyunu Ana ekrandan başlatın; hangisinin oynanacağı orada sorulur. Oyun başlatılmadı.</string>
+    <string name="save_pick_default_empty">Varsayılan klasörde kayıt yok. Geçerli kaydınız burada: %1$s.\n\nŞuraya kopyalansın mı: %2$s? Geçerli klasör olduğu gibi kalır: hiçbir şey silinmez.</string>
+    <string name="save_pick_default_newer">Varsayılan klasör: %1$s\nKaydedildi: %2$s (daha yeni)</string>
+    <string name="save_pick_default">Varsayılan klasör: %1$s\nKaydedildi: %2$s</string>
+    <string name="save_pick_copy_note">Şimdiye kadar oynananı korursanız yeni klasöre kopyalanır; oradaki kayıt önce yedeklenir ve geri yüklenebilir. Hiçbir şey silinmez.</string>
+    <string name="save_pick_keep_there">Oradakini koru</string>
+    <string name="save_pick_comparing">İki kayıt karşılaştırılıyor</string>
     <string name="npu_local">Yalnızca yerleşik özellikler</string>
 </resources>

@@ -160,9 +160,9 @@ final class Folders {
         long tp = SavePick.newest(picked), tu = SavePick.newest(used);
         String p = picked.getPath(), u = used.getPath();
         StringBuilder s = new StringBuilder(Tx.s(why, g.name));
-        s.append("\n\n").append(both ? Tx.s(tp > tu ? R.string.save_pick_picked_newer : R.string.save_pick_picked, p, when(tp))
+        s.append("\n\n").append(both ? Tx.s(tp > tu ? R.string.save_pick_picked_newer : R.string.save_pick_picked, p, saved(tp, SaveMove.size(picked)))
                 : Tx.s(R.string.save_pick_picked_empty, p));
-        s.append("\n\n").append(Tx.s(both && tu > tp ? R.string.save_pick_used_newer : R.string.save_pick_used, u, when(tu)));
+        s.append("\n\n").append(Tx.s(both && tu > tp ? R.string.save_pick_used_newer : R.string.save_pick_used, u, saved(tu, SaveMove.size(used))));
         s.append("\n\n").append(Tx.s(both ? R.string.save_pick_both_note : R.string.save_pick_empty_note));
         AlertDialog.Builder b = Ui.explain(a, Tx.s(R.string.save_pick_title), s, Tx.s(R.string.save_pick_times));
         b.setNegativeButton(Tx.s(R.string.save_pick_keep), (x, w) -> { pickSave(a, g.titleId, null); then.run(); });
@@ -250,7 +250,11 @@ final class Folders {
     /** The folder of the save titleId without a card's own pick: the title's pick, else its default save */
     private static File ownSave(Context a, String titleId, String gameDir) {
         String s = Prefs.folder(a, "save_" + titleId);
-        if (s != null) return new File(s);
+        return s != null ? new File(s) : unpickedSave(a, titleId, gameDir);
+    }
+
+    /** The default save of titleId, whatever is picked for it: in the app, or still beside the game while the next start waits to copy it */
+    private static File unpickedSave(Context a, String titleId, String gameDir) {
         File app = AppStorage.save(a, titleId), old = Prefs.oldSaveDefault(new File(gameDir), titleId);
         return Prefs.migratedFrom(a, titleId) == null && SaveMigrate.needed(old, app) ? old : app;
     }
@@ -310,7 +314,7 @@ final class Folders {
         boolean savePicked = choice.picked != null;
         row(a, box, Tx.s(R.string.prepare_save_folder), save.getPath() + (choice.ask != SavePick.Ask.NONE ? "\n\n" + Tx.s(R.string.save_pick_waits, choice.picked.getPath()) : savePicked ? Tx.s(R.string.prepare_picked_paren) : saveState(a, g, save)),
                 Tx.s(R.string.prepare_pick), v -> { d[0].dismiss(); a.pickFolder(PICK_SAVE, Tx.s(R.string.prepare_pick_folder_for_save, g.name)); },
-                savePicked ? Tx.s(R.string.home_default) : null, v -> { d[0].dismiss(); pickSave(a, g.titleId, null); dialog(a, g); });
+                savePicked ? Tx.s(R.string.home_default) : null, v -> { d[0].dismiss(); saveDefault(a, g, choice); });
         File strayed = strayed(a, g, save);   // 3DECKER-NX: a save imported where no start looked
         if (strayed != null) row(a, box, Tx.s(R.string.save_pick_stray), Tx.s(R.string.save_pick_stray_note, strayed.getPath(), when(SavePick.newest(strayed))),
                 Tx.s(R.string.save_pick_use), v -> { d[0].dismiss(); savePicked(a, strayed); }, null, null);
@@ -407,7 +411,66 @@ final class Folders {
             question(a, g, dir, old, true, R.string.save_pick_two, () -> dialog(a, g));
             return;
         }
-        pickSave(a, g.titleId, dir.getPath());
-        dialog(a, g);
+        Runnable pick = () -> pickSave(a, g.titleId, dir.getPath()), then = () -> dialog(a, g);
+        twoSaves(a, g, old, dir, false, () -> { pick.run(); then.run(); }, pick, then);
     }
+
+    // ---- 3DECKER-NX begin: no older save plays unasked when the folder changes (Default, and a picked folder that holds a save): SaveMove, as in the Switch 1 app ----
+
+    /** Folders › Save folder › Default: the save the game plays is asked about when the default folder holds another one, or none */
+    private static void saveDefault(MainActivity a, Game g, SavePick c) {
+        Runnable pick = () -> pickSave(a, g.titleId, null), then = () -> dialog(a, g);
+        String id = saveId(a, g);
+        File gone = goneSave(a, g);
+        if (gone != null) { saveGoneDialog(a, g, gone); return; }   // it looks empty only because it cannot be read: its own question
+        // what plays once the pick is forgotten. c.used is the card's own pick again for every card that is not a program of a collection
+        File from = c.dir(), to = id.equalsIgnoreCase(g.titleId) ? unpickedSave(a, id, g.gameDir) : c.used;
+        if (SaveStore.same(from, to) || !SavePick.holds(from)) { pick.run(); then.run(); return; }
+        if (SavePick.holds(to)) { twoSaves(a, g, from, to, true, () -> { pick.run(); then.run(); }, pick, then); return; }
+        new PadFocus.Builder(a).setTitle(Tx.s(R.string.prepare_copy_the_save)).setMessage(Tx.s(R.string.save_pick_default_empty, from.toString(), to.toString()))
+                .setPositiveButton(Tx.s(R.string.prepare_copy_and_use), (x, w) -> { if (SaveUi.ready(a, g, Tx.s(R.string.prepare_copy_and_use))) carry(a, g, from, to, pick, then); })
+                .setNeutralButton(Tx.s(R.string.prepare_use_it_empty), (x, w) -> { pick.run(); then.run(); })
+                .setNegativeButton(Tx.s(R.string.common_cancel), (x, w) -> then.run()).show();
+    }
+
+    /**
+     * The game goes from the folder it plays (from) to another (to; def: the default one). Where both hold a save and they differ, the player chooses, the one played until now
+     * first: it is copied into to, and the one there is backed up first. For a game that shares its collection's save nothing is copied over: the other games keep their progress in
+     * it. equal: both hold the same save. pick makes to the game's folder; then runs after it, and after a Cancel, which changes nothing
+     */
+    private static void twoSaves(MainActivity a, Game g, File from, File to, boolean def, Runnable equal, Runnable pick, Runnable then) {
+        if (from == null || !SavePick.holds(from) || !SavePick.holds(to)) { pick.run(); then.run(); return; }
+        if (!SaveUi.ready(a, g, Tx.s(R.string.prepare_copy_and_use))) return;
+        long[] size = new long[2];
+        SaveUi.run(a, g, Tx.s(R.string.save_pick_comparing), Tx.s(R.string.save_pick_unchanged), Tx.s(R.string.save_pick_not_copied), () -> {
+            if (SaveMove.same(from, to)) return true;
+            size[0] = SaveMove.size(from); size[1] = SaveMove.size(to);
+            return false;
+        }, (r, err) -> {
+            if (err != null) { Ui.explain(a, Tx.s(R.string.save_pick_not_copied), Tx.s(R.string.save_pick_unchanged), err).setPositiveButton(android.R.string.ok, null).show(); return; }
+            if ((Boolean) r) { equal.run(); return; }
+            boolean copies = saveId(a, g).equals(g.titleId);
+            long tf = SavePick.newest(from), tt = SavePick.newest(to);
+            String s = Tx.s(tf > tt ? R.string.save_pick_used_newer : R.string.save_pick_used, from.getPath(), saved(tf, size[0])) + "\n\n"
+                    + Tx.s(def ? (tt > tf ? R.string.save_pick_default_newer : R.string.save_pick_default) : tt > tf ? R.string.save_pick_picked_newer : R.string.save_pick_picked, to.getPath(), saved(tt, size[1]))
+                    + "\n\n" + Tx.s(copies ? R.string.save_pick_copy_note : R.string.save_pick_both_note);
+            Ui.explain(a, Tx.s(R.string.save_pick_title), s, Tx.s(R.string.save_pick_times))
+                    .setPositiveButton(Tx.s(R.string.save_pick_keep), (x, w) -> { if (!copies) then.run(); else if (SaveUi.ready(a, g, Tx.s(R.string.prepare_copy_and_use))) carry(a, g, from, to, pick, then); })
+                    .setNeutralButton(Tx.s(R.string.save_pick_keep_there), (x, w) -> { pick.run(); then.run(); })
+                    .setNegativeButton(Tx.s(R.string.common_cancel), (x, w) -> then.run()).show();
+        });
+    }
+
+    /** A save's date and size for the question */
+    private static String saved(long time, long size) { return when(time) + " · " + SaveStore.size(size); }
+
+    /** from's save copied into to, whatever to holds backed up first, and to picked (SaveMove.move); on failure nothing changes */
+    private static void carry(MainActivity a, Game g, File from, File to, Runnable pick, Runnable then) {
+        File backups = SaveUi.target(a, g);
+        SaveUi.run(a, g, Tx.s(R.string.save_pick_copying), Tx.s(R.string.save_pick_copied), Tx.s(R.string.save_pick_not_copied), () -> { SaveMove.move(from, to, backups, SaveUi.stamp(), pick); return null; }, (r, err) -> {
+            if (err != null) Ui.explain(a, Tx.s(R.string.save_pick_not_copied), Tx.s(R.string.save_pick_unchanged), err).setPositiveButton(android.R.string.ok, null).show();
+            else then.run();
+        });
+    }
+    // ---- 3DECKER-NX end ----
 }

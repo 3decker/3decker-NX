@@ -8388,3 +8388,22 @@ Why do you like it? (optional)	Mengapa Anda menyukainya? (opsional)
 What would you change? (optional)	Apa yang ingin Anda ubah? (opsional)
 How many stars for the whole app?	Berapa bintang untuk seluruh aplikasi?
 Answering is optional. Answers are public on GitHub: don't write personal data (email, phone). This is all that goes:	Menjawab itu opsional. Jawaban bersifat publik di GitHub: jangan tulis data pribadi (email, telepon). Inilah semua yang dikirim:
+copy the save	salin simpanan
+Comparing the two saves	Membandingkan kedua simpanan
+The default folder has no save. Your current save is in {}.\n\nCopy it into {}? The current folder stays as it is: nothing is deleted.	Folder default tidak berisi simpanan. Simpananmu sekarang ada di {}.\n\nSalin ke {}? Folder sekarang tetap: tidak ada yang dihapus.
+The default folder: {}\nSaved {} (newer)	Folder default: {}\nDisimpan {} (lebih baru)
+The default folder: {}\nSaved {}	Folder default: {}\nDisimpan {}
+If you keep the one played until now, it is copied into the new folder, and the save there is backed up first: Restore saves lists it. Nothing is deleted.	Jika kamu menyimpan yang dimainkan sampai sekarang, simpanan itu disalin ke folder baru, dan simpanan di sana dicadangkan dulu: ada di Pulihkan simpanan. Tidak ada yang dihapus.
+Save in a folder for other apps	Simpanan di folder untuk aplikasi lain
+Back to the app	Kembali ke aplikasi
+On: {}	Aktif: {}
+For an app that changes this game's courses	Untuk aplikasi yang mengubah level game ini
+The save is in a folder you picked, {}. Other apps look for a folder named {}. Go back to the default folder first (Files › Folders › Save folder › Default), then open this again.	Simpanan ada di folder pilihanmu, {}. Aplikasi lain mencari folder bernama {}. Kembali dulu ke folder default (File › Folder › Folder simpanan › Default), lalu buka ini lagi.
+This game has no save yet. Start it once, save a course, and come back.	Game ini belum punya simpanan. Jalankan sekali, simpan satu level, lalu kembali ke sini.
+Your save is backed up and copied into this folder, and the game plays it from there:\n{}\n\nAnother app can then change its courses. The save in the app stays as it is, and you can go back at any time.	Simpananmu dicadangkan dan disalin ke folder ini, lalu game memakainya dari sana:\n{}\n\nAplikasi lain lalu bisa mengubah levelnya. Simpanan di aplikasi tetap seperti semula, dan kamu bisa kembali kapan saja.
+1. In the other app, choose this folder:\n{}\n\n2. Before you change anything there, stop the game from its menu. With the game open, the change can be lost.\n\n3. Use Back up saves before each change: Restore saves can then undo it.\n\nThe other app sees only the save of the first user of this app.	1. Di aplikasi lain, pilih folder ini:\n{}\n\n2. Sebelum mengubah apa pun di sana, hentikan game dari menunya. Jika game terbuka, perubahan bisa hilang.\n\n3. Pakai Cadangkan simpanan sebelum setiap perubahan: Pulihkan simpanan lalu bisa membatalkannya.\n\nAplikasi lain hanya melihat simpanan pengguna pertama aplikasi ini.
+There is no save in {}. To play the app's own save: Files › Folders › Save folder › Default.	Tidak ada simpanan di {}. Untuk memakai simpanan aplikasi: File › Folder › Folder simpanan › Default.
+The save you play now, with what the other app changed, is backed up and copied into the app, and the game plays it from there. The older save in the app is backed up first.\n\nThe copy in {} stays: nothing is deleted.	Simpanan yang kamu mainkan sekarang, dengan perubahan dari aplikasi lain, dicadangkan dan disalin ke aplikasi, lalu game memakainya dari sana. Simpanan lama di aplikasi dicadangkan dulu.\n\nSalinan di {} tetap ada: tidak ada yang dihapus.
+Done. The game plays the save in the app again.	Selesai. Game memakai simpanan di aplikasi lagi.
+The save: {}	Simpanan: {}
+Copies the save into a folder that an app which changes courses can open, and back into this app later. Each time the save is backed up first.	Menyalin simpanan ke folder yang bisa dibuka aplikasi pengubah level, lalu kembali ke aplikasi ini nanti. Setiap kali simpanan dicadangkan dulu.

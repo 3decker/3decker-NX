@@ -83,7 +83,7 @@ class Wiring(unittest.TestCase):
 
     def test_the_question(self):
         q = between(read('Folders.java'), 'private static void question(', 'private static void copySave(')
-        for word in ('DefaultSaves.when(tp)', 'DefaultSaves.when(tu)', '"Keep the one played until now"', '"Play the folder I picked"', '"Copy it to my folder"', '"Start a new save there"'):
+        for word in ('saved(tp, SaveMove.size(picked))', 'saved(tu, SaveMove.size(used))', '"Keep the one played until now"', '"Play the folder I picked"', '"Copy it to my folder"', '"Start a new save there"'):
             self.assertIn(word, q)
         c = between(read('Folders.java'), 'private static void copySave(', 'private static File strayed(')
         self.assertLess(c.index('SavePick.copy(from, to);'), c.index('pickSave(a, g.titleId, to.getPath());'), 'the folder counts only once the copy is whole')

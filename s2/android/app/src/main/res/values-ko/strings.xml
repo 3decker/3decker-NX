@@ -1766,4 +1766,10 @@
     <string name="save_pick_stray_note">%1$s\n저장: %2$s. 게임에서 사용하지 않아요.</string>
     <string name="save_pick_use">이 폴더 사용</string>
     <string name="save_pick_from_home">이 게임은 두 폴더에 세이브가 있어요. 어느 것을 쓸지 물어보는 홈에서 시작하세요. 게임은 시작되지 않았어요.</string>
+    <string name="save_pick_default_empty">기본 폴더에 세이브가 없어요. 현재 세이브는 %1$s에 있어요.\n\n%2$s에 복사할까요? 현재 폴더는 그대로 남으며 아무것도 삭제하지 않아요.</string>
+    <string name="save_pick_default_newer">기본 폴더: %1$s\n저장: %2$s (더 최신)</string>
+    <string name="save_pick_default">기본 폴더: %1$s\n저장: %2$s</string>
+    <string name="save_pick_copy_note">지금까지 플레이한 것을 유지하면 새 폴더에 복사하고, 거기 있는 세이브는 먼저 백업해요. 세이브 복원에서 볼 수 있어요. 아무것도 삭제하지 않아요.</string>
+    <string name="save_pick_keep_there">거기 있는 것 유지</string>
+    <string name="save_pick_comparing">두 세이브를 비교하는 중</string>
 </resources>
