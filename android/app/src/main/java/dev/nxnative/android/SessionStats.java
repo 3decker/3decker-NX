@@ -19,8 +19,9 @@ import java.util.Map;
  * a temporary file renamed over the old one, since the game runs in the :game process and the page reads from the main one.
  * <p>
  * Kept: the seconds sampled, the average, the 1 % low (the frame rate the slowest 1 % of samples were at or under), the drops (samples under 60 % of the median,
- * after the first minute, so loading screens count less), the hottest thermal status, the driver's label and when it ended; 3DECKER-NX: the battery's mean draw while
- * discharging (watts), that as Wh every 10 minutes (wh10) and the hottest battery temperature (batt_c). Nothing leaves the phone.
+ * after the first minute, so loading screens count less), the hottest thermal status, the driver's label and when it ended; 3DECKER-NX: the battery's mean and highest draw
+ * without the charger (watts, watts_max), the mean as Wh every 10 minutes (wh10), its temperature (batt_start, batt_end, batt_c: the hottest) and whether the charger was in
+ * (batt_charger): BatteryPower. The file stays on the phone; a report the player sends has its figures (FeedbackFlow.facts).
  */
 final class SessionStats {
     private SessionStats() {}
@@ -37,24 +38,7 @@ final class SessionStats {
     private static double sum;
     private static boolean thermalSaid, driverChanged;
     private static long batteryAt;
-    private static BatteryPower.Sums power = new BatteryPower.Sums();   // 3DECKER-NX: the session's draw (discharging samples only) and its hottest battery
-
-    /**
-     * 3DECKER-NX: one battery sample: BatteryManager's current (uA as documented, mA on Samsung: BatteryPower) and ACTION_BATTERY_CHANGED's voltage (mV), status and
-     * temperature (tenths of a degree). The draw counts only while the phone says it discharges (on a charger the current is the charger's balance); the temperature always
-     */
-    private static void battery(Context c) {
-        try {
-            android.content.Intent i = c.registerReceiver(null, new android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED));
-            if (i == null) return;
-            int status = i.getIntExtra(android.os.BatteryManager.EXTRA_STATUS, -1), mv = i.getIntExtra(android.os.BatteryManager.EXTRA_VOLTAGE, -1);
-            int t10 = i.getIntExtra(android.os.BatteryManager.EXTRA_TEMPERATURE, Integer.MIN_VALUE);
-            android.os.BatteryManager bm = c.getSystemService(android.os.BatteryManager.class);
-            long cur = bm == null ? Integer.MIN_VALUE : bm.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CURRENT_NOW);
-            double w = status == android.os.BatteryManager.BATTERY_STATUS_DISCHARGING ? BatteryPower.watts(cur, mv) : Double.NaN;
-            power.add(w, t10 == Integer.MIN_VALUE ? Double.NaN : t10 / 10.0);
-        } catch (RuntimeException e) { /* no battery reading on this phone */ }
-    }
+    private static BatteryPower.Sums power = new BatteryPower.Sums();   // 3DECKER-NX: the session's draw (without the charger) and its battery's temperature
 
     /** 3DECKER-NX: this session's driver is not the one the last session of this game ran with (its shader caches are another driver's) */
     static boolean driverChanged() { return driverChanged; }
@@ -78,7 +62,7 @@ final class SessionStats {
             samples++;
             sum += RATE[0];
         }
-        if (now - batteryAt >= 10_000) { batteryAt = now; battery(a); }   // 3DECKER-NX: the battery's draw and temperature, every 10 s (a call to the battery service each)
+        if (now - batteryAt >= BatteryWatch.STEP_MS) { batteryAt = now; BatteryWatch.read(a, power); }   // 3DECKER-NX: the battery's draw and temperature, every 10 s, read on a thread of its own
         int t = thermal(a);
         if (t > maxThermal) maxThermal = t;
         int w = Math.max(t, forecast(a, now));   // 3DECKER-NX: the heat notice also from the forecast: some phones say NONE while they already slow down
@@ -147,9 +131,7 @@ final class SessionStats {
         m.put("driver", driver);
         String log = ExitWatch.logName();   // 3DECKER-NX: the run these figures are of (Feedback.ofRun)
         if (log != null) m.put("log", log);
-        double mw = power.meanW();   // 3DECKER-NX: the battery (no keys without a discharging sample)
-        if (!Double.isNaN(mw)) { m.put("watts", String.format(java.util.Locale.ROOT, "%.2f", mw)); m.put("wh10", String.format(java.util.Locale.ROOT, "%.2f", power.whPer10Min())); }
-        if (!Double.isNaN(power.maxC)) m.put("batt_c", String.format(java.util.Locale.ROOT, "%.1f", power.maxC));
+        power.put(m);   // 3DECKER-NX: the battery
         String body = text(m);
         File dir = new File(c.getFilesDir(), "perf");
         dir.mkdirs();
@@ -239,7 +221,7 @@ final class SessionStats {
 
     static void delete(Context c, String name) { new File(new File(c.getFilesDir(), "perf"), name + ".tsv").delete(); }
 
-    private static void put(File f, String body) {
+    static void put(File f, String body) {
         File tmp = new File(f.getPath() + ".tmp");
         try (FileOutputStream o = new FileOutputStream(tmp)) { o.write(body.getBytes(StandardCharsets.UTF_8)); o.getFD().sync(); }
         catch (java.io.IOException e) { return; }

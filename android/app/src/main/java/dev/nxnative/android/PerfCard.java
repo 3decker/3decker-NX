@@ -71,6 +71,8 @@ final class PerfCard {
             if (tip != null) Ui.add(card, Ui.small(a, tip), 4);
         } else Ui.add(card, Ui.small(a, "Play a few minutes and this card says how the game ran, with a tip."), 12);
 
+        if (AutoAdjust.on(a)) Ui.add(card, Ui.small(a, dev.peanuts.ui.Lang.any(a, AutoAdjust.TITLE) + ": " + AutoAdjust.line(a, id)), 8);   // 3DECKER-NX: what it found in this game
+
         compare(a, g, card, again);
 
         Ui.add(card, Ui.button(a, "How did it run? Report it", Ui.Kind.QUIET, v -> ReportIssue.pick(a, g)), 8);

@@ -32,6 +32,7 @@ public final class NxApp extends Application {
         dev.peanuts.Catalog.attach(this);   // 3DECKER-NX: where the last good list of companions is kept, for when there is no internet
         dev.peanuts.ui.SystemBars.install(this);
         AllGamesPlay.install(this);   // 3DECKER-NX: the emulators' screens count a game's play time for the All consoles page
+        BatteryWatch.install(this);   // 3DECKER-NX: the battery's draw and temperature while another console's game shows, for a report (their processes only; after AllGamesPlay, which knows the game)
         EmuMenus.install(this);   // 3DECKER-NX: Report this game in the GameCube/Wii and 3DS emulators' pause menus (their processes only)
         EmuScreens.install(this);   // 3DECKER-NX: the device's second screen in the 3DS and Wii U emulators (their processes only)
         OpenGame.install(this);   // 3DECKER-NX: an open game of the other consoles is known before an update ends its process (their processes only)

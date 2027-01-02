@@ -60,7 +60,9 @@ final class AutoTune {
         }
     }
 
-    static boolean on(Context c) { return envOn != null ? envOn == 1 : pref(c); }
+    static boolean on(Context c) { return envOn != null ? envOn == 1 : pref(c) && !AutoAdjust.on(c); }   // (Automatic tuning does its work and more)
+    /** It holds a step now (Automatic tuning waits until it is given back) */
+    static boolean holding() { return policy.depth() > 0 || fgAutoSent; }
     /** AutoTune runs in this run now (on, and the phone gives a forecast): the Heat guard leaves the resolution to it */
     static boolean active(Context c) { return support > 0 && on(c) && !HeatMode.on(c); }
     /** The resolution is lowered by AutoTune's own steps now, not by the Heat guard's */

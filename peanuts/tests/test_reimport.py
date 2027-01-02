@@ -420,7 +420,7 @@ class Wiring(unittest.TestCase):
 
     def test_remake_before_reaches_every_way_to_a_build(self):
         gradle = (REPO / 'android/app/build.gradle').read_text(encoding='utf-8')
-        self.assertIn('openNotesOf(g), remakeBeforeOf(g), fpsOwnRateOf(g)].join', gradle)
+        self.assertIn('openNotesOf(g), remakeBeforeOf(g), fpsOwnRateOf(g), speed30Of(g)].join', gradle)
         self.assertIn('p.remakeBefore = c.length > 59 ? c[59] : "";', (JAVA / 'main/java/dev/nxnative/android/Profile.java').read_text(encoding='utf-8'))
         src = (BUILD / 'Prepare.java').read_text(encoding='utf-8')
         cur = src[src.index('private boolean current('):src.index('private void startProgramDue(')]

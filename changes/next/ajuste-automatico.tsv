@@ -1,0 +1,9 @@
+games	-
+area	ajustes
+kind	nuevo
+status	en prueba
+tier	todas
+es	Nuevo «Ajuste automático» (apagado; en Ajustes › Gráficos): mientras juegas, la app mide el juego en tu teléfono, prueba un cambio cada vez y se queda solo con lo que ayuda con claridad: bajar la resolución, dejar la velocidad del chip gráfico al teléfono, o 30 fps donde el juego mantiene su velocidad. Eliges si lo quieres más fluido, equilibrado o más fresco y con más batería. Lo recuerda para cada juego, te dice qué hizo y por qué, y nunca cambia tus ajustes. Aún no funciona en teléfonos con chip gráfico Mali ni en juegos de Switch 2. No lo hemos medido en un teléfono.
+pt	Novo «Ajuste automático» (desligado; em Configurações › Gráficos): enquanto você joga, o app mede o jogo no seu celular, testa uma mudança por vez e fica só com o que ajuda com clareza: baixar a resolução, deixar a velocidade do chip gráfico com o celular, ou 30 fps onde o jogo mantém a velocidade. Você escolhe se quer mais fluido, equilibrado ou mais frio e com mais bateria. Ele lembra para cada jogo, diz o que fez e por quê, e nunca muda as suas configurações. Ainda não funciona em celulares com chip gráfico Mali nem em jogos de Switch 2. Ainda não medimos em um celular.
+en	New Automatic tuning (off; in Settings › Graphics): while you play, the app measures the game on your phone, tries one change at a time and keeps only what clearly helps: a lower resolution, the graphics chip's speed left to the phone, or 30 fps where the game keeps its speed. You choose smoother, balanced, or cooler with more battery. It remembers this for each game, tells you what it did and why, and never changes your settings. It does not work on phones with a Mali graphics chip or in Switch 2 games yet. Not measured on a phone.
+source	test_android_autoadjust.py; t_android_pace.c

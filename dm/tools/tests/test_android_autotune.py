@@ -47,7 +47,8 @@ class Wiring(unittest.TestCase):
         self.assertIn('if (on && smart) env.add("DM_VK_ADPF_EFFICIENT=1")', saver)
         self.assertIn('if (on && smart) env.add("DM_LSFG_AUTO_BELOW=50")', saver)
         self.assertIn('env.add("DM_LSFG_AUTO_BELOW=50")', self.read(JAVA / 'BatterySaver.java'))
-        ss = self.read(JAVA / 'SessionStats.java')
+        self.assertIn('power.put(m);', self.read(JAVA / 'SessionStats.java'))
+        ss = self.read(JAVA / 'BatteryPower.java')
         for k in ('"watts"', '"wh10"', '"batt_c"'):
             self.assertIn(k, ss)
         self.assertIn('static native String perfStatus();', self.read(JAVA / 'Native.java'))

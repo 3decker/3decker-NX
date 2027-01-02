@@ -60,6 +60,8 @@ final class HeatMode {
     static void newRun(String titleId) { id = titleId; }
     /** This run's game has a mode chosen, or something is still lowered: the Heat guard and AutoTune take no steps, and give back theirs */
     static boolean on(Context c) { return id != null && (plan.held() != HeatPlan.NONE || mode(c, id) != HeatPlan.NONE); }
+    /** Something is lowered now (Automatic tuning waits) */
+    static boolean holds() { return plan.held() != HeatPlan.NONE; }
     /** The player picked a resolution scale / a frame rate cap while the game runs */
     static void userRes() { plan.userSet(HeatPlan.SMOOTH); }
     static void userCap() { plan.userSet(HeatPlan.SHARP); }
@@ -110,7 +112,7 @@ final class HeatMode {
         return m == HeatPlan.SMOOTH && smooth(c, id, ResScale.live()) != 0 && room(c);
     }
     /** Making the render targets again, smaller or larger, needs memory for both sizes for a while */
-    private static boolean room(Context c) {
+    static boolean room(Context c) {
         ActivityManager.MemoryInfo i = new ActivityManager.MemoryInfo();
         ActivityManager am = c.getSystemService(ActivityManager.class);
         if (am != null) am.getMemoryInfo(i);

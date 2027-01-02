@@ -5597,6 +5597,34 @@ Restore an earlier save	이전 세이브 복원
 Go back to the save copied on {}? The save the game has now is copied to this list first, so you can come back to it.	{}에 복사한 세이브로 돌아갈까요? 지금 세이브는 먼저 이 목록에 복사해 다시 돌아올 수 있어요.
 The save could not be restored. The one the game had is unchanged.	세이브를 복원할 수 없었어요. 게임의 세이브는 그대로예요.
 Close the game that is open first: Menu › Close game.	먼저 열린 게임을 닫으세요: 메뉴 › 게임 닫기.
+# Automatic tuning (AutoAdjust)
+Automatic tuning	자동 조정
+Automatic tuning · All games	자동 조정 · 모든 게임
+Smoother	더 부드럽게
+Cooler, with more battery	더 시원하게, 배터리 절약
+Not on this phone yet	아직 이 휴대폰에서는 안 돼요
+While you play, it measures the game on this phone, tries one change at a time and keeps only what clearly helps: a lower resolution, the graphics chip's speed left to the phone, or (Cooler) 30 fps where the game keeps its speed. It remembers what it found for each game. Your own settings are not changed and always win. New and still being tested. It does not work in Switch 2 games yet.	플레이하는 동안 이 휴대폰에서 게임을 측정하고, 한 번에 하나씩 바꿔 본 뒤 확실히 도움이 되는 것만 남겨요: 해상도 낮추기, 그래픽 칩 속도를 휴대폰에 맡기기, 또는('더 시원하게'에서) 속도가 유지되는 게임의 30 fps. 게임마다 찾은 결과를 기억해요. 내 설정은 바뀌지 않고 항상 우선이에요. 새 기능이라 아직 시험 중이에요. Switch 2 게임에서는 아직 작동하지 않아요.
+It does not work on phones with a Mali graphics chip yet. Nothing is changed.	Mali 그래픽 칩이 있는 휴대폰에서는 아직 작동하지 않아요. 아무것도 바뀌지 않아요.
+This game gives no readings to decide with. Nothing is changed.	이 게임은 판단에 필요한 측정값을 주지 않아요. 아무것도 바뀌지 않아요.
+Measuring this game. Nothing is changed so far.	이 게임을 측정하고 있어요. 아직 바뀐 것은 없어요.
+Lowered the resolution: the graphics chip was at its limit, and the game now runs faster.	해상도를 낮췄어요: 그래픽 칩이 한계에 있었고, 이제 게임이 더 빨라요.
+Lowers the resolution while the phone is hot. It goes back when the phone cools down.	휴대폰이 뜨거운 동안 해상도를 낮춰요. 식으면 되돌아가요.
+Left the graphics chip's speed to the phone: the game runs as before and uses less.	그래픽 칩 속도를 휴대폰에 맡겼어요: 게임은 전과 같고 전력을 덜 써요.
+Lowered the game to 30 fps: it holds them, and the phone works less.	게임을 30 fps로 낮췄어요: 30을 유지하고 휴대폰이 덜 일해요.
+Tried a lower resolution: it did not help, so it went back.	해상도를 낮춰 봤지만 도움이 되지 않아 되돌렸어요.
+Tried leaving the graphics chip's speed to the phone: it did not help, so it went back.	그래픽 칩 속도를 휴대폰에 맡겨 봤지만 도움이 되지 않아 되돌렸어요.
+Tried 30 fps: it did not help, so it went back.	30 fps를 시험했지만 도움이 되지 않아 되돌렸어요.
+The last test was not clear, so everything went back.	마지막 시험 결과가 분명하지 않아 모두 되돌렸어요.
+The game had slower moments, so the last change was taken back.	게임이 더 느려진 순간이 있어 마지막 변경을 되돌렸어요.
+The phone cooled down, so the last change was taken back.	휴대폰이 식어서 마지막 변경을 되돌렸어요.
+The game closed soon after a change, so that change is not repeated.	변경 직후 게임이 종료되어 그 변경은 반복하지 않아요.
+There is room again, so the resolution went back up.	다시 여유가 생겨 해상도를 올렸어요.
+The processor is the limit in this game: no change here makes it faster.	이 게임은 프로세서가 한계예요: 여기서 바꿔서 더 빨라지지는 않아요.
+Automatic tuning: testing a lower resolution for about a minute. The picture may change a few times.	자동 조정: 약 1분 동안 낮은 해상도를 시험해요. 화면이 몇 번 바뀔 수 있어요.
+Automatic tuning: testing for about a minute how the game runs with the graphics chip's speed left to the phone.	자동 조정: 그래픽 칩 속도를 휴대폰에 맡기면 게임이 어떻게 되는지 약 1분 동안 시험해요.
+Automatic tuning: testing 30 fps for about a minute.	자동 조정: 약 1분 동안 30 fps를 시험해요.
+Measures the game while you play, tries one change at a time and keeps only what clearly helps on this phone: a lower resolution, the graphics chip's speed left to the phone, or 30 fps where the game keeps its speed (Cooler). It remembers what it found for each game and says what it did in the game's page and the quick menu. Your own settings are not changed and always win.	플레이하는 동안 게임을 측정하고, 한 번에 하나씩 바꿔 본 뒤 이 휴대폰에서 확실히 도움이 되는 것만 남겨요: 해상도 낮추기, 그래픽 칩 속도를 휴대폰에 맡기기, 또는 속도가 유지되는 게임의 30 fps('더 시원하게'). 게임마다 찾은 결과를 기억하고, 무엇을 했는지 게임 페이지와 빠른 메뉴에 알려 줘요. 내 설정은 바뀌지 않고 항상 우선이에요.
+It does not work in Switch 2 games yet. Nothing is changed in this game.	Switch 2 게임에서는 아직 작동하지 않아요. 이 게임에서는 아무것도 바뀌지 않아요.
 # Smart performance (AutoTune) and the battery in the last session
 Smart performance	스마트 성능
 Eases the load step by step before the phone gets hot	휴대폰이 뜨거워지기 전에 부하를 단계적으로 줄여요
@@ -6061,6 +6089,7 @@ Most of the stutters came from the graphics chip: it had too much to draw. A low
 Most of the stutters came from reading the game's files.	끊김은 대부분 게임 파일을 읽기 때문이었어요.
 Most of the stutters came from the processor: it had too much to do.	끊김은 대부분 프로세서 때문이었어요: 할 일이 너무 많았어요.
 The stutter_ lines say how the game stuttered after its first minute: how many long frames, the longest one (ms), the seconds lost, and how much of that came from preparing graphics (shaders), textures, the graphics chip (gpu), files, the processor (cpu) or an unknown cause, in percent.	stutter_ 줄은 게임이 첫 1분 뒤에 어떻게 끊겼는지 알려줘요: 긴 프레임 수, 가장 긴 것(ms), 잃은 시간(초), 그중 그래픽 준비(shaders), 텍스처, 그래픽 칩(gpu), 파일, 프로세서(cpu), 알 수 없는 원인의 비율(%).
+The battery_ lines say how much power the phone used while you played, in watts (average and highest), or that it was charging, and how hot its battery was (C). They say "not available" when the phone gives no reading that makes sense. Nothing else about your battery is in them.	battery_ 줄은 게임하는 동안 휴대폰이 전력을 얼마나 썼는지(와트, 평균과 최고) 또는 충전 중이었는지(charging), 그리고 배터리가 얼마나 뜨거웠는지(C) 알려줘요. 휴대폰이 말이 되는 값을 주지 않으면 "not available"이라고 나와요. 배터리에 대한 다른 정보는 없어요.
 The missing_files line has the names of the game's own files that it asked for and did not find, 5 at most.	missing_files 줄에는 게임이 찾았지만 없었던 게임 자체 파일의 이름이 최대 5개 들어 있어요.
 No other file names are in it, and no folders of your phone or accounts.	다른 파일 이름이나 휴대폰의 폴더, 계정은 들어 있지 않아요.
 These lines come from the game's log, and do not go if you leave the log out: file_check, whether the game's file it stopped at is whole, was not checked or was read differently; last_files, the game's own files it read just before it closed; not_drawn, what was left out of the picture; missing_shaders, the graphics (shaders) the game did not find or could not read; graphics_memory, how much graphics memory was used, free and allowed; stuck_at, where in its code the game was when its picture stopped.	이 줄들은 게임 로그에서 가져오며, 로그를 첨부하지 않으면 전송되지 않아요: file_check는 게임이 멈춘 파일이 온전한지(whole), 확인하지 못했는지(not checked), 다르게 읽혔는지(read differently), last_files는 게임이 닫히기 직전에 읽은 게임 자체 파일, not_drawn은 화면에 그려지지 않은 부분, missing_shaders는 게임이 찾지 못했거나 읽지 못한 그래픽(셰이더), graphics_memory는 사용한 그래픽 메모리와 남은 양, 허용된 양, stuck_at은 화면이 멈췄을 때 게임이 자기 코드의 어느 부분에 있었는지예요.
@@ -8585,3 +8614,19 @@ Color draws each pixel in red, green and blue, as a handheld's color screen.	'�
 Stripes adds the upright color stripes of a home TV. Slots draws the small color blocks of an arcade screen.	'줄무늬'는 가정용 TV의 세로 색 줄무늬를 더해요. '슬롯'은 오락실 화면의 작은 색 블록을 그려요.
 Add a button of your own: it can press several buttons at once, or play a macro with one tap.	나만의 버튼을 추가하세요. 여러 버튼을 한꺼번에 누르거나, 한 번 탭해 매크로를 재생할 수 있어요.
 Tap a button you added to change or remove it	추가한 버튼을 탭하면 바꾸거나 제거할 수 있어요
+# Run at 30 fps (Fps30)
+Run at 30 fps	30 fps로 실행
+30 fps in your games	내 게임을 30 fps로
+Games known to keep their speed (recommended)	속도가 유지된다고 알려진 게임 (추천)
+For Switch 1 games only, for now. A frame rate cap you picked for a game comes first. In online or local play, games whose speed is not known stay without it.	지금은 Switch 1 게임에만 적용돼요. 게임별로 고른 프레임 레이트 제한이 우선이에요. 온라인이나 로컬 플레이에서는 속도를 모르는 게임에 적용하지 않아요.
+Some games will move in slow motion at 30 fps. You can turn it off in each of them, and the app says how the first time. Games known to go slow stay as they are.	일부 게임은 30 fps에서 느린 동작이 돼요. 게임마다 끌 수 있고, 처음 실행할 때 앱이 방법을 알려 줘요. 느려진다고 알려진 게임은 그대로 둬요.
+At most 30 fps, cooler and steadier	최대 30 fps, 발열이 적고 안정적이에요
+The game's own frame rate	게임 고유의 프레임 레이트
+This game keeps its speed at 30 fps.	이 게임은 30 fps에서도 속도가 그대로예요.
+Not known yet whether this game keeps its speed at 30 fps. If it moves in slow motion, turn it off. Do not use it online.	이 게임이 30 fps에서 속도를 유지하는지 아직 몰라요. 느린 동작이 되면 끄세요. 온라인에서는 쓰지 마세요.
+This game counts frames: at 30 fps it moves in slow motion. Do not use it online.	이 게임은 프레임 수로 움직여서 30 fps에서는 느린 동작이 돼요. 온라인에서는 쓰지 마세요.
+30 fps is on. If it moves in slow motion, turn it off here.	30 fps가 켜져 있어요. 느린 동작이 되면 여기서 끄세요.
+30 fps is on and may slow this game down. Do not use it online.	30 fps가 켜져 있어서 이 게임이 느려질 수 있어요. 온라인에서는 쓰지 마세요.
+30 fps is off for this game: it closed soon after it started at 30. You can turn it on again in the game's settings.	이 게임의 30 fps를 껐어요. 30으로 시작한 지 얼마 안 되어 게임이 종료됐어요. 게임 설정에서 다시 켤 수 있어요.
+This phone runs this game slower with the 30 fps limit, so the limit is off until you close the game.	이 휴대폰에서는 30 fps 제한을 켜면 게임이 더 느려져서, 게임을 닫을 때까지 제한을 꺼 둘게요.
+This phone does not reach 30 fps here. A lower resolution may help.	이 휴대폰은 여기서 30 fps가 나오지 않아요. 해상도를 낮추면 도움이 될 수 있어요.

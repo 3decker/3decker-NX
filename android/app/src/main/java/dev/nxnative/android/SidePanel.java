@@ -64,7 +64,7 @@ final class SidePanel extends FrameLayout {
     }
 
     // The ids of the choices a rebuild gives the focus back to (restyle)
-    private static final int ID_SIZE = 5000, ID_TEXT = 5100, ID_FIT = 5200, ID_MAP = 5300, ID_ONE = 5400, ID_RES = 5500, ID_RES_PRESET = 5590, ID_CONSOLE = 5600 /* PEANUTS: the buttons of Console mode */, ID_DRIVER = 5800 /* 3DECKER-NX: the GPU driver row (driverRow) */, ID_RES_SCALE = 5810 /* 3DECKER-NX: Resolution scale (resScaleRow) */, ID_PICTURE_FX = 5820 /* 3DECKER-NX: Picture touch-ups */, ID_TILT = 5830 /* 3DECKER-NX: Tilt with buttons */, ID_HEAT_MODE = 5840 /* 3DECKER-NX: When the phone gets hot */, ID_PRESET = 5850 /* 3DECKER-NX: Improve graphics, 4 ids */, ID_OPT_GROUP = 6000 /* PEANUTS: option groups, 16 ids each, 16 groups at most (6000-6255; 5700 is #715's ID_WORDS) */;
+    private static final int ID_SIZE = 5000, ID_TEXT = 5100, ID_FIT = 5200, ID_MAP = 5300, ID_ONE = 5400, ID_RES = 5500, ID_RES_PRESET = 5590, ID_CONSOLE = 5600 /* PEANUTS: the buttons of Console mode */, ID_DRIVER = 5800 /* 3DECKER-NX: the GPU driver row (driverRow) */, ID_RES_SCALE = 5810 /* 3DECKER-NX: Resolution scale (resScaleRow) */, ID_PICTURE_FX = 5820 /* 3DECKER-NX: Picture touch-ups */, ID_TILT = 5830 /* 3DECKER-NX: Tilt with buttons */, ID_HEAT_MODE = 5840 /* 3DECKER-NX: When the phone gets hot */, ID_PRESET = 5850 /* 3DECKER-NX: Improve graphics, 4 ids */, ID_ADJUST = 5860 /* 3DECKER-NX: Automatic tuning */, ID_OPT_GROUP = 6000 /* PEANUTS: option groups, 16 ids each, 16 groups at most (6000-6255; 5700 is #715's ID_WORDS) */;
 
     SidePanel(Activity a, Rows rows) {
         super(a);
@@ -481,6 +481,15 @@ final class SidePanel extends FrameLayout {
             String why = Prefs.screenNote(act, game());   // PEANUTS: why 90 or 120 is greyed (fps cap audit B5)
             note((why != null ? why + " " : "") + "Switching to or from Game owned applies on the next start.");
         }
+        int thirty = Fps30.kind(act, game());   // 3DECKER-NX: Run at 30 fps, where the list above has no 30, live
+        if (act instanceof GameActivity && Fps30Plan.row(thirty)) {
+            android.widget.CheckBox run30 = new android.widget.CheckBox(act);
+            run30.setText(Fps30.TITLE);
+            run30.setChecked(Fps30.limiter(act, game()));
+            run30.setOnCheckedChangeListener((b, on) -> Fps30.live(act, game(), on, ((GameActivity) act).fps30Host));
+            box.addView(run30);
+            note(Fps30.note(thirty));
+        }
         if (Prefs.limited(game()) && Prefs.presentOnly(game())) note(Prefs.PRESENT_ONLY_NOTE);   // fps_limit_present: the limit paces the presents only
         if (Prefs.limited(game()) && Prefs.fpsVariant(game())) note(Prefs.FPS_VARIANT_NOTE);   // PEANUTS: the cap starts another version of the game (Profile.fpsVariant)
         if (Prefs.paced(game())) {   // Full game speed at low frame rates: sead's controller at the measured rate (Game settings has the same), live in the host
@@ -585,6 +594,13 @@ final class SidePanel extends FrameLayout {
         note(ResScale.own(act, id, act instanceof GameActivity && ((GameActivity) act).live() ? "Above 1x is sharper and heavier, below 1x is lighter. Applies now. Kept for this game."
                 : "Above 1x is sharper and heavier, below 1x is lighter. Applies at the next start. Kept for this game."));   // push goes through DM_CTL: without it, the next start
         }
+        head("Automatic tuning \u00b7 All games");   // 3DECKER-NX: AutoAdjust, live
+        if (AutoAdjust.works()) {
+            Button tune = row(ID_ADJUST, "Automatic tuning", AutoAdjust.value(act));
+            tune.setOnClickListener(v -> padDialog(AutoAdjust.sheet(act, () -> restyle(ID_ADJUST)).show()));
+            if (AutoAdjust.on(act)) note(AutoAdjust.line(act, id));
+            note(AutoAdjust.NOTE);
+        } else note(AutoAdjust.NO_MALI);
         head(HeatMode.TITLE);   // 3DECKER-NX: HeatMode, live at its next reading
         Button hot = row(ID_HEAT_MODE, "For this game", HeatMode.NAMES[HeatMode.mode(act, id)]);
         hot.setOnClickListener(v -> padDialog(new dev.peanuts.ui.Sheet(act).setTitle(HeatMode.TITLE).setSingleChoiceItems(HeatMode.labels(act), HeatMode.checked(act, id), (d, w) -> {

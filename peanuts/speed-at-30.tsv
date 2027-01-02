@@ -1,0 +1,26 @@
+# Whether a game keeps its speed when the host holds it to 30 fps (Fps30, Run at 30 fps): a test result, kept out of the profile like peanuts/aspect-tested.tsv.
+# keeps: the same walk, scene or clock was compared at 30 and at another rate, and the game's note says so. slow: the note says that the game counts frames and is
+# slow at 30. Only for a game whose own rate is above 30, or whose note measured both. A game that is not here and has no present_interval display row is not known:
+# "30 fps in your games" acts on it only with All games, and its own switch says so. slow: never by that setting. android/app/build.gradle speed30Of, the launcher table's column 61, Profile.speed30.
+# title ID	keeps or slow	what was seen (the game's note has the details)
+0100354017668000	keeps	A Little to the Left: the same route reached the same scenes at the same times at 30 and 60
+010043B013C5C000	keeps	NEO: The World Ends with You: the host's own limit at 30 and the game's 60, the same route, no growing gap in 150 s
+010045301B86C000	keeps	Romancing SaGa 2: Revenge of the Seven: normal speed at 30 and 60
+010052002641E000	keeps	Neon Abyss 2: the same 6.5 s walk and intro at 30 and 60
+010088501B8F2000	keeps	Cat Quest III: the same 1 s walk at 30 and 60
+0100A73016576000	keeps	Tinykin: the same 0.8 s walk at 30 and 60
+0100B4001F81C000	keeps	Citizen Sleeper 2: right at 60 and with the host's limit at 30, from screen recordings
+0100CCF012E9A000	keeps	ENDER LILIES: steps by the time that passed, normal speed at 30
+0100E000191B4000	keeps	Rune Factory 3 Special: the same speed at 30 and 60, by hand
+01006000040C2000	keeps	Yoshi's Crafted World: a 3 s walk ends at the same place at 20, 30, 45 and 60
+010065301A2E0000	keeps	STAR OCEAN THE SECOND STORY R: a 3 s walk ends at the same place at 20, 30 and 60
+0100F7E00C70E000	keeps	Hogwarts Legacy: a cutscene's lines keep their spacing at 30 and 60
+0100CB000A142000	slow	Phoenix Wright: Ace Attorney Trilogy: one step a frame, half speed at 30
+010032B01C6F2000	slow	DreadOut 2: a 3 s walk is shorter at 30 than at 60
+0100713016CCC000	slow	AI: THE SOMNIUM FILES - nirvanA Initiative: the camera turns half as far at 30
+010038B015560000	slow	FINAL FANTASY TACTICS - The Ivalice Chronicles: half speed at 30
+0100394011C30000	slow	Scott Pilgrim vs. The World: one step a drawn frame, twice as fast at 120
+0100B3202490A000	slow	Windswept: one step a frame, half speed at 30
+0100B0C0086B0000	slow	Mega Man 11: one step a frame, slow under 60
+01007B600D5BC000	slow	Devil May Cry 3 Special Edition: half speed at 30
+010021C000B6A000	slow	The Binding of Isaac: Afterbirth+: without the DLC it counts frames and is slow under 60

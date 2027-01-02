@@ -66,6 +66,7 @@ public final class Profile {
     public String onlinePlay = "";   // game.tsv online_play (build.gradle onlinePlayOf): "tested ...", another word (offered, not tested yet) or "" (no online play); read by dev.peanuts.online.Nextendo
     boolean mayClose;   // 3DECKER-NX: fps_own_rate's may_close: the plan the other caps start is under suspicion of closing the game (FrameRateCaps.mayClose)
     int fpsOwnRate;   // 3DECKER-NX: game.tsv fps_own_rate: the cap that is the game's own rate (it starts as Game owned does, without the code plan), 0 for none
+    String speed30 = "";   // 3DECKER-NX: build.gradle speed30Of, column 61: "keeps" or "slow": the game's speed at 30 fps where it is known (Fps30)
     public String remakeBefore = "";   // 3DECKER-NX: game.tsv remake_before: the app version whose Prepare first makes this game's shaders right (dev.peanuts.build.Prepare.remakeDue)
     boolean androidUntested;   // 3DECKER-NX: build.gradle androidUntestedOf, column 57: the game's note says it was never run on Android
     String openNotes = "";   // 3DECKER-NX: build.gradle openNotesOf, column 58: the note's first open points, ';' between them
@@ -584,6 +585,7 @@ public final class Profile {
             p.remakeBefore = c.length > 59 ? c[59] : "";   // 3DECKER-NX: remake_before
             p.fpsOwnRate = c.length > 60 && c[60].matches("(20|30)( may_close)?") ? Integer.parseInt(c[60].substring(0, 2)) : 0;   // 3DECKER-NX: fps_own_rate
             p.mayClose = c.length > 60 && c[60].endsWith(" may_close");
+            p.speed30 = c.length > 61 ? c[61] : "";   // 3DECKER-NX: speed30Of
             out.add(p);
         }
         return Collections.unmodifiableList(out);

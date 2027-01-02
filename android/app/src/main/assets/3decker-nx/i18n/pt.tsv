@@ -5708,6 +5708,34 @@ Restore an earlier save	Voltar a um salvamento anterior
 Go back to the save copied on {}? The save the game has now is copied to this list first, so you can come back to it.	Voltar ao salvamento copiado em {}? O salvamento que o jogo tem agora é copiado antes para esta lista, para que você possa voltar a ele.
 The save could not be restored. The one the game had is unchanged.	Não foi possível restaurar o salvamento. O que o jogo tinha não mudou.
 Close the game that is open first: Menu › Close game.	Primeiro feche o jogo que está aberto: Menu › Fechar jogo.
+# Automatic tuning (AutoAdjust)
+Automatic tuning	Ajuste automático
+Automatic tuning · All games	Ajuste automático · Todos os jogos
+Smoother	Mais fluido
+Cooler, with more battery	Mais fresco e com mais bateria
+Not on this phone yet	Ainda não neste celular
+While you play, it measures the game on this phone, tries one change at a time and keeps only what clearly helps: a lower resolution, the graphics chip's speed left to the phone, or (Cooler) 30 fps where the game keeps its speed. It remembers what it found for each game. Your own settings are not changed and always win. New and still being tested. It does not work in Switch 2 games yet.	Enquanto você joga, mede o jogo neste celular, testa uma mudança por vez e fica só com o que ajuda de verdade: menos resolução, deixar o celular decidir a velocidade do chip gráfico ou (Mais fresco) 30 fps onde o jogo mantém a velocidade. Lembra o que encontrou em cada jogo. Seus ajustes não mudam e sempre valem mais. É novo e ainda está em teste. Ainda não funciona em jogos de Switch 2.
+It does not work on phones with a Mali graphics chip yet. Nothing is changed.	Ainda não funciona em celulares com chip gráfico Mali. Nada é mudado.
+This game gives no readings to decide with. Nothing is changed.	Este jogo não dá dados para decidir. Nada é mudado.
+Measuring this game. Nothing is changed so far.	Medindo este jogo. Por enquanto nada foi mudado.
+Lowered the resolution: the graphics chip was at its limit, and the game now runs faster.	Baixou a resolução: o chip gráfico estava no limite e agora o jogo roda mais rápido.
+Lowers the resolution while the phone is hot. It goes back when the phone cools down.	Baixa a resolução enquanto o celular está quente. Volta quando ele esfria.
+Left the graphics chip's speed to the phone: the game runs as before and uses less.	Deixou o celular decidir a velocidade do chip gráfico: o jogo roda igual e gasta menos.
+Lowered the game to 30 fps: it holds them, and the phone works less.	Baixou o jogo para 30 fps: ele os mantém e o celular trabalha menos.
+Tried a lower resolution: it did not help, so it went back.	Testou menos resolução: não ajudou, então voltou como estava.
+Tried leaving the graphics chip's speed to the phone: it did not help, so it went back.	Testou deixar o celular decidir a velocidade do chip gráfico: não ajudou, então voltou como estava.
+Tried 30 fps: it did not help, so it went back.	Testou 30 fps: não ajudou, então voltou como estava.
+The last test was not clear, so everything went back.	O último teste não foi claro, então tudo voltou como estava.
+The game had slower moments, so the last change was taken back.	O jogo teve momentos mais lentos, então a última mudança foi desfeita.
+The phone cooled down, so the last change was taken back.	O celular esfriou, então a última mudança foi desfeita.
+The game closed soon after a change, so that change is not repeated.	O jogo fechou logo depois de uma mudança, então ela não se repete.
+There is room again, so the resolution went back up.	Há folga de novo, então a resolução voltou a subir.
+The processor is the limit in this game: no change here makes it faster.	Neste jogo o limite é o processador: nenhuma mudança daqui o deixa mais rápido.
+Automatic tuning: testing a lower resolution for about a minute. The picture may change a few times.	Ajuste automático: testando menos resolução por cerca de um minuto. A imagem pode mudar algumas vezes.
+Automatic tuning: testing for about a minute how the game runs with the graphics chip's speed left to the phone.	Ajuste automático: testando por cerca de um minuto como o jogo roda com o celular decidindo a velocidade do chip gráfico.
+Automatic tuning: testing 30 fps for about a minute.	Ajuste automático: testando 30 fps por cerca de um minuto.
+Measures the game while you play, tries one change at a time and keeps only what clearly helps on this phone: a lower resolution, the graphics chip's speed left to the phone, or 30 fps where the game keeps its speed (Cooler). It remembers what it found for each game and says what it did in the game's page and the quick menu. Your own settings are not changed and always win.	Mede o jogo enquanto você joga, testa uma mudança por vez e fica só com o que ajuda de verdade neste celular: menos resolução, deixar o celular decidir a velocidade do chip gráfico ou 30 fps onde o jogo mantém a velocidade (Mais fresco). Lembra o que encontrou em cada jogo e diz o que fez na página do jogo e no menu rápido. Seus ajustes não mudam e sempre valem mais.
+It does not work in Switch 2 games yet. Nothing is changed in this game.	Ainda não funciona em jogos de Switch 2. Neste jogo nada é mudado.
 # Smart performance (AutoTune) and the battery in the last session
 Smart performance	Desempenho inteligente
 Eases the load step by step before the phone gets hot	Reduz a exigência passo a passo antes de o celular esquentar
@@ -6184,6 +6212,7 @@ Most of the stutters came from the graphics chip: it had too much to draw. A low
 Most of the stutters came from reading the game's files.	A maioria dos engasgos veio de ler os arquivos do jogo.
 Most of the stutters came from the processor: it had too much to do.	A maioria dos engasgos veio do processador: ele tinha trabalho demais.
 The stutter_ lines say how the game stuttered after its first minute: how many long frames, the longest one (ms), the seconds lost, and how much of that came from preparing graphics (shaders), textures, the graphics chip (gpu), files, the processor (cpu) or an unknown cause, in percent.	As linhas stutter_ dizem como foram os engasgos depois do primeiro minuto: quantos quadros demoraram demais, o mais longo (ms), os segundos perdidos e quanto veio de preparar gráficos (shaders), texturas (textures), o chip gráfico (gpu), arquivos (files), o processador (cpu) ou uma causa desconhecida (unknown), em porcentagem.
+The battery_ lines say how much power the phone used while you played, in watts (average and highest), or that it was charging, and how hot its battery was (C). They say "not available" when the phone gives no reading that makes sense. Nothing else about your battery is in them.	As linhas battery_ dizem quanta energia o celular gastou enquanto você jogava, em watts (a média e o máximo), ou que estava carregando (charging), e qual foi a temperatura da bateria (C). Dizem «not available» quando o celular não dá uma leitura que faça sentido. Não levam mais nada sobre a sua bateria.
 The missing_files line has the names of the game's own files that it asked for and did not find, 5 at most.	A linha missing_files tem os nomes dos arquivos do próprio jogo que ele pediu e não encontrou, 5 no máximo.
 No other file names are in it, and no folders of your phone or accounts.	Não inclui outros nomes de arquivos, nem pastas do seu celular, nem contas.
 These lines come from the game's log, and do not go if you leave the log out: file_check, whether the game's file it stopped at is whole, was not checked or was read differently; last_files, the game's own files it read just before it closed; not_drawn, what was left out of the picture; missing_shaders, the graphics (shaders) the game did not find or could not read; graphics_memory, how much graphics memory was used, free and allowed; stuck_at, where in its code the game was when its picture stopped.	Estas linhas saem do registro (log) do jogo e não são enviadas se você não o anexar: file_check, se o arquivo do jogo em que ele parou está inteiro (whole), não foi verificado (not checked) ou foi lido de forma diferente (read differently); last_files, os arquivos do próprio jogo que ele leu logo antes de fechar; not_drawn, o que ficou sem desenhar; missing_shaders, os gráficos (shaders) que o jogo não encontrou ou não conseguiu ler; graphics_memory, quanta memória gráfica foi usada, estava livre e era permitida; stuck_at, em que parte do seu código o jogo estava quando a imagem parou.
@@ -8490,3 +8519,19 @@ Color draws each pixel in red, green and blue, as a handheld's color screen.	Cor
 Stripes adds the upright color stripes of a home TV. Slots draws the small color blocks of an arcade screen.	Faixas adiciona as faixas verticais de cor de uma TV de casa. Ranhuras desenha os pequenos blocos de cor de uma tela de fliperama.
 Add a button of your own: it can press several buttons at once, or play a macro with one tap.	Adicione um botão seu: ele pode pressionar vários botões ao mesmo tempo ou reproduzir uma macro com um toque.
 Tap a button you added to change or remove it	Toque num botão que você adicionou para mudá-lo ou removê-lo
+# Run at 30 fps (Fps30)
+Run at 30 fps	Jogar a 30 fps
+30 fps in your games	30 fps nos seus jogos
+Games known to keep their speed (recommended)	Jogos que mantêm a velocidade, já conferidos (recomendado)
+For Switch 1 games only, for now. A frame rate cap you picked for a game comes first. In online or local play, games whose speed is not known stay without it.	Por enquanto, só para jogos de Switch 1. Se você escolheu um limite de FPS para um jogo, ele vale primeiro. On-line ou no jogo local, os jogos cuja velocidade não se conhece ficam sem isso.
+Some games will move in slow motion at 30 fps. You can turn it off in each of them, and the app says how the first time. Games known to go slow stay as they are.	Alguns jogos vão ficar em câmera lenta a 30 fps. Você pode desligar em cada um, e o app diz como na primeira vez. Os jogos que já se sabe que ficam lentos continuam como estão.
+At most 30 fps, cooler and steadier	No máximo 30 fps, mais frio e estável
+The game's own frame rate	Os fps do próprio jogo
+This game keeps its speed at 30 fps.	Este jogo mantém a velocidade a 30 fps.
+Not known yet whether this game keeps its speed at 30 fps. If it moves in slow motion, turn it off. Do not use it online.	Ainda não se sabe se este jogo mantém a velocidade a 30 fps. Se ficar em câmera lenta, desligue. Não use on-line.
+This game counts frames: at 30 fps it moves in slow motion. Do not use it online.	Este jogo conta os quadros: a 30 fps fica em câmera lenta. Não use on-line.
+30 fps is on. If it moves in slow motion, turn it off here.	30 fps está ligado. Se ficar em câmera lenta, desligue aqui.
+30 fps is on and may slow this game down. Do not use it online.	30 fps está ligado e pode deixar este jogo mais lento. Não use on-line.
+30 fps is off for this game: it closed soon after it started at 30. You can turn it on again in the game's settings.	Os 30 fps estão desligados neste jogo: ele fechou pouco depois de começar a 30. Você pode ligar de novo nos ajustes do jogo.
+This phone runs this game slower with the 30 fps limit, so the limit is off until you close the game.	Neste celular o jogo fica mais lento com o limite de 30 fps, então o limite fica desligado até você fechar o jogo.
+This phone does not reach 30 fps here. A lower resolution may help.	Este celular não chega a 30 fps aqui. Uma resolução menor pode ajudar.

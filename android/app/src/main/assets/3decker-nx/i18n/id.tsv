@@ -5596,6 +5596,34 @@ Restore an earlier save	Pulihkan simpanan lama
 Go back to the save copied on {}? The save the game has now is copied to this list first, so you can come back to it.	Kembali ke simpanan yang disalin pada {}? Simpanan game sekarang disalin ke daftar ini dulu, jadi kamu bisa kembali ke sana.
 The save could not be restored. The one the game had is unchanged.	Simpanan tidak bisa dipulihkan. Yang dimiliki game tidak berubah.
 Close the game that is open first: Menu › Close game.	Tutup dulu game yang terbuka: Menu › Tutup game.
+# Automatic tuning (AutoAdjust)
+Automatic tuning	Penyetelan otomatis
+Automatic tuning · All games	Penyetelan otomatis · Semua game
+Smoother	Lebih mulus
+Cooler, with more battery	Lebih dingin dan hemat baterai
+Not on this phone yet	Belum tersedia di HP ini
+While you play, it measures the game on this phone, tries one change at a time and keeps only what clearly helps: a lower resolution, the graphics chip's speed left to the phone, or (Cooler) 30 fps where the game keeps its speed. It remembers what it found for each game. Your own settings are not changed and always win. New and still being tested. It does not work in Switch 2 games yet.	Saat kamu bermain, fitur ini mengukur game di HP ini, mencoba satu perubahan setiap kali, dan hanya menyimpan yang jelas membantu: resolusi lebih rendah, kecepatan chip grafis diserahkan ke HP, atau (Lebih dingin) 30 fps jika kecepatan game tetap normal. Hasil untuk tiap game diingat. Pengaturanmu tidak diubah dan selalu diutamakan. Baru dan masih diuji. Belum berfungsi di game Switch 2.
+It does not work on phones with a Mali graphics chip yet. Nothing is changed.	Belum berfungsi di HP dengan chip grafis Mali. Tidak ada yang diubah.
+This game gives no readings to decide with. Nothing is changed.	Game ini tidak memberi data untuk mengambil keputusan. Tidak ada yang diubah.
+Measuring this game. Nothing is changed so far.	Sedang mengukur game ini. Sejauh ini tidak ada yang diubah.
+Lowered the resolution: the graphics chip was at its limit, and the game now runs faster.	Resolusi diturunkan: chip grafis sudah di batasnya, dan sekarang game berjalan lebih cepat.
+Lowers the resolution while the phone is hot. It goes back when the phone cools down.	Menurunkan resolusi selama HP panas. Kembali saat HP dingin.
+Left the graphics chip's speed to the phone: the game runs as before and uses less.	Kecepatan chip grafis diserahkan ke HP: game berjalan seperti sebelumnya dan lebih hemat.
+Lowered the game to 30 fps: it holds them, and the phone works less.	Game diturunkan ke 30 fps: stabil di angka itu dan HP bekerja lebih ringan.
+Tried a lower resolution: it did not help, so it went back.	Mencoba resolusi lebih rendah: tidak membantu, jadi dikembalikan.
+Tried leaving the graphics chip's speed to the phone: it did not help, so it went back.	Mencoba menyerahkan kecepatan chip grafis ke HP: tidak membantu, jadi dikembalikan.
+Tried 30 fps: it did not help, so it went back.	Mencoba 30 fps: tidak membantu, jadi dikembalikan.
+The last test was not clear, so everything went back.	Uji terakhir tidak jelas, jadi semuanya dikembalikan.
+The game had slower moments, so the last change was taken back.	Game sempat melambat, jadi perubahan terakhir dibatalkan.
+The phone cooled down, so the last change was taken back.	HP sudah dingin, jadi perubahan terakhir dibatalkan.
+The game closed soon after a change, so that change is not repeated.	Game tertutup tak lama setelah perubahan, jadi perubahan itu tidak diulang.
+There is room again, so the resolution went back up.	Sudah ada ruang lagi, jadi resolusi dinaikkan kembali.
+The processor is the limit in this game: no change here makes it faster.	Batas game ini ada di prosesor: tidak ada perubahan di sini yang membuatnya lebih cepat.
+Automatic tuning: testing a lower resolution for about a minute. The picture may change a few times.	Penyetelan otomatis: menguji resolusi lebih rendah selama sekitar satu menit. Gambar bisa berubah beberapa kali.
+Automatic tuning: testing for about a minute how the game runs with the graphics chip's speed left to the phone.	Penyetelan otomatis: menguji selama sekitar satu menit bagaimana game berjalan jika kecepatan chip grafis diserahkan ke HP.
+Automatic tuning: testing 30 fps for about a minute.	Penyetelan otomatis: menguji 30 fps selama sekitar satu menit.
+Measures the game while you play, tries one change at a time and keeps only what clearly helps on this phone: a lower resolution, the graphics chip's speed left to the phone, or 30 fps where the game keeps its speed (Cooler). It remembers what it found for each game and says what it did in the game's page and the quick menu. Your own settings are not changed and always win.	Mengukur game saat kamu bermain, mencoba satu perubahan setiap kali, dan hanya menyimpan yang jelas membantu di HP ini: resolusi lebih rendah, kecepatan chip grafis diserahkan ke HP, atau 30 fps jika kecepatan game tetap normal (Lebih dingin). Hasil untuk tiap game diingat, dan yang dilakukan ditampilkan di halaman game dan menu cepat. Pengaturanmu tidak diubah dan selalu diutamakan.
+It does not work in Switch 2 games yet. Nothing is changed in this game.	Belum berfungsi di game Switch 2. Tidak ada yang diubah di game ini.
 # Smart performance (AutoTune) and the battery in the last session
 Smart performance	Performa pintar
 Eases the load step by step before the phone gets hot	Meringankan beban bertahap sebelum HP panas
@@ -6060,6 +6088,7 @@ Most of the stutters came from the graphics chip: it had too much to draw. A low
 Most of the stutters came from reading the game's files.	Sebagian besar tersendat berasal dari membaca file game.
 Most of the stutters came from the processor: it had too much to do.	Sebagian besar tersendat berasal dari prosesor: terlalu banyak yang harus dikerjakan.
 The stutter_ lines say how the game stuttered after its first minute: how many long frames, the longest one (ms), the seconds lost, and how much of that came from preparing graphics (shaders), textures, the graphics chip (gpu), files, the processor (cpu) or an unknown cause, in percent.	Baris stutter_ menjelaskan bagaimana game tersendat setelah menit pertama: berapa frame panjang, yang terpanjang (ms), detik yang hilang, dan berapa banyak yang berasal dari menyiapkan grafis (shaders), tekstur, chip grafis (gpu), file, prosesor (cpu), atau sebab yang tidak diketahui, dalam persen.
+The battery_ lines say how much power the phone used while you played, in watts (average and highest), or that it was charging, and how hot its battery was (C). They say "not available" when the phone gives no reading that makes sense. Nothing else about your battery is in them.	Baris battery_ menjelaskan berapa daya yang dipakai ponsel saat kamu bermain, dalam watt (rata-rata dan tertinggi), atau bahwa ponsel sedang mengisi daya (charging), dan seberapa panas baterainya (C). Tertulis "not available" kalau ponsel tidak memberi angka yang masuk akal. Tidak ada hal lain tentang bateraimu di dalamnya.
 The missing_files line has the names of the game's own files that it asked for and did not find, 5 at most.	Baris missing_files berisi nama file milik game itu sendiri yang diminta tetapi tidak ditemukan, paling banyak 5.
 No other file names are in it, and no folders of your phone or accounts.	Tidak ada nama file lain di dalamnya, juga tidak ada folder ponselmu atau akun.
 These lines come from the game's log, and do not go if you leave the log out: file_check, whether the game's file it stopped at is whole, was not checked or was read differently; last_files, the game's own files it read just before it closed; not_drawn, what was left out of the picture; missing_shaders, the graphics (shaders) the game did not find or could not read; graphics_memory, how much graphics memory was used, free and allowed; stuck_at, where in its code the game was when its picture stopped.	Baris-baris ini berasal dari log game dan tidak dikirim jika log tidak dilampirkan: file_check, apakah file game tempat game berhenti utuh (whole), tidak diperiksa (not checked), atau terbaca berbeda (read differently); last_files, file milik game itu sendiri yang dibaca tepat sebelum tertutup; not_drawn, bagian gambar yang tidak tampil; missing_shaders, grafis (shader) yang tidak ditemukan atau tidak bisa dibaca game; graphics_memory, memori grafis yang terpakai, tersisa, dan diizinkan; stuck_at, di bagian mana dari kodenya game berada saat gambar berhenti.
@@ -8581,3 +8610,19 @@ Color draws each pixel in red, green and blue, as a handheld's color screen.	War
 Stripes adds the upright color stripes of a home TV. Slots draws the small color blocks of an arcade screen.	Strip menambahkan strip warna tegak TV rumah. Celah menggambar blok warna kecil layar mesin arcade.
 Add a button of your own: it can press several buttons at once, or play a macro with one tap.	Tambahkan tombol sendiri: bisa menekan beberapa tombol sekaligus, atau memainkan makro dengan satu ketukan.
 Tap a button you added to change or remove it	Ketuk tombol yang kamu tambahkan untuk mengubah atau melepasnya
+# Run at 30 fps (Fps30)
+Run at 30 fps	Main di 30 fps
+30 fps in your games	30 fps di game kamu
+Games known to keep their speed (recommended)	Game yang diketahui tetap pada kecepatannya (disarankan)
+For Switch 1 games only, for now. A frame rate cap you picked for a game comes first. In online or local play, games whose speed is not known stay without it.	Untuk saat ini hanya untuk game Switch 1. Batas laju frame yang kamu pilih untuk sebuah game didahulukan. Saat bermain online atau lokal, game yang kecepatannya belum diketahui tidak memakainya.
+Some games will move in slow motion at 30 fps. You can turn it off in each of them, and the app says how the first time. Games known to go slow stay as they are.	Beberapa game akan bergerak lambat di 30 fps. Kamu bisa mematikannya di tiap game, dan aplikasi memberi tahu caranya saat pertama kali. Game yang diketahui jadi lambat tetap seperti biasa.
+At most 30 fps, cooler and steadier	Paling tinggi 30 fps, lebih dingin dan stabil
+The game's own frame rate	Laju frame asli game
+This game keeps its speed at 30 fps.	Game ini tetap pada kecepatannya di 30 fps.
+Not known yet whether this game keeps its speed at 30 fps. If it moves in slow motion, turn it off. Do not use it online.	Belum diketahui apakah game ini tetap pada kecepatannya di 30 fps. Jika bergerak lambat, matikan. Jangan dipakai saat online.
+This game counts frames: at 30 fps it moves in slow motion. Do not use it online.	Game ini menghitung frame: di 30 fps geraknya lambat. Jangan dipakai saat online.
+30 fps is on. If it moves in slow motion, turn it off here.	30 fps menyala. Jika geraknya lambat, matikan di sini.
+30 fps is on and may slow this game down. Do not use it online.	30 fps menyala dan bisa memperlambat game ini. Jangan dipakai saat online.
+30 fps is off for this game: it closed soon after it started at 30. You can turn it on again in the game's settings.	30 fps dimatikan untuk game ini: game tertutup tak lama setelah mulai di 30. Kamu bisa menyalakannya lagi di pengaturan game.
+This phone runs this game slower with the 30 fps limit, so the limit is off until you close the game.	Di HP ini game lebih lambat dengan batas 30 fps, jadi batasnya dimatikan sampai kamu menutup game.
+This phone does not reach 30 fps here. A lower resolution may help.	HP ini tidak mencapai 30 fps di sini. Resolusi lebih rendah mungkin membantu.

@@ -118,11 +118,13 @@ class Row(unittest.TestCase):
             theirs = (d / 'gradle.tsv').read_text(encoding='utf-8').splitlines()
             ours = (d / 'java.tsv').read_text(encoding='utf-8').splitlines()
             self.assertEqual(len(ours), len(games))
+            tested = (REPO / 'peanuts/speed-at-30.tsv').read_text(encoding='utf-8')
             for game, a, b in zip(games, ours, theirs):
                 a, b = a.split('\t'), b.split('\t')
                 self.assertEqual(len(a), len(b), game)
                 for column, (x, y) in enumerate(zip(a, b)):
                     if column in (57, 58): continue   # from the README, which a kit does not bring
+                    if column == 61 and game in tested: continue   # from peanuts/speed-at-30.tsv, the same
                     with self.subTest(game=game, column=column):
                         self.assertEqual(x, y)
 

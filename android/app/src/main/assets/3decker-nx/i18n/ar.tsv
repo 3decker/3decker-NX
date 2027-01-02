@@ -5595,6 +5595,34 @@ Restore an earlier save	استعادة حفظ سابق
 Go back to the save copied on {}? The save the game has now is copied to this list first, so you can come back to it.	الرجوع إلى الحفظ المنسوخ في {}؟ يُنسخ الحفظ الحالي للعبة إلى هذه القائمة أولًا، لتتمكن من العودة إليه.
 The save could not be restored. The one the game had is unchanged.	تعذرت استعادة الحفظ. الذي كان للعبة لم يتغير.
 Close the game that is open first: Menu › Close game.	أغلق اللعبة المفتوحة أولًا: القائمة › إغلاق اللعبة.
+# Automatic tuning (AutoAdjust)
+Automatic tuning	الضبط التلقائي
+Automatic tuning · All games	الضبط التلقائي · كل الألعاب
+Smoother	أكثر سلاسة
+Cooler, with more battery	أبرد وببطارية أطول
+Not on this phone yet	ليس على هذا الهاتف بعد
+While you play, it measures the game on this phone, tries one change at a time and keeps only what clearly helps: a lower resolution, the graphics chip's speed left to the phone, or (Cooler) 30 fps where the game keeps its speed. It remembers what it found for each game. Your own settings are not changed and always win. New and still being tested. It does not work in Switch 2 games yet.	أثناء اللعب يقيس اللعبة على هذا الهاتف، ويجرب تغييرًا واحدًا في كل مرة، ولا يُبقي إلا ما يفيد بوضوح: دقة أقل، أو ترك سرعة شريحة الرسوم للهاتف، أو (أبرد) 30 fps حيث تحافظ اللعبة على سرعتها. يتذكر ما وجده لكل لعبة. إعداداتك لا تتغير ولها الأولوية دائمًا. ميزة جديدة ولا تزال قيد الاختبار. لا يعمل في ألعاب Switch 2 بعد.
+It does not work on phones with a Mali graphics chip yet. Nothing is changed.	لا يعمل بعد على الهواتف ذات شريحة الرسوم Mali. لا يتغير شيء.
+This game gives no readings to decide with. Nothing is changed.	هذه اللعبة لا تعطي قراءات لاتخاذ القرار. لا يتغير شيء.
+Measuring this game. Nothing is changed so far.	يجري قياس هذه اللعبة. لم يتغير شيء حتى الآن.
+Lowered the resolution: the graphics chip was at its limit, and the game now runs faster.	خُفضت الدقة: كانت شريحة الرسوم عند حدها، واللعبة الآن أسرع.
+Lowers the resolution while the phone is hot. It goes back when the phone cools down.	يخفض الدقة ما دام الهاتف ساخنًا. تعود عندما يبرد.
+Left the graphics chip's speed to the phone: the game runs as before and uses less.	تُركت سرعة شريحة الرسوم للهاتف: تعمل اللعبة كما كانت وتستهلك أقل.
+Lowered the game to 30 fps: it holds them, and the phone works less.	خُفضت اللعبة إلى 30 fps: تحافظ عليها والهاتف يعمل أقل.
+Tried a lower resolution: it did not help, so it went back.	جُربت دقة أقل: لم تفد، فعادت كما كانت.
+Tried leaving the graphics chip's speed to the phone: it did not help, so it went back.	جُرب ترك سرعة شريحة الرسوم للهاتف: لم يفد، فعادت كما كانت.
+Tried 30 fps: it did not help, so it went back.	جُربت 30 fps: لم تفد، فعاد كل شيء كما كان.
+The last test was not clear, so everything went back.	لم تكن نتيجة الاختبار الأخير واضحة، فعاد كل شيء كما كان.
+The game had slower moments, so the last change was taken back.	مرت اللعبة بلحظات أبطأ، فأُلغي التغيير الأخير.
+The phone cooled down, so the last change was taken back.	برد الهاتف، فأُلغي التغيير الأخير.
+The game closed soon after a change, so that change is not repeated.	أُغلقت اللعبة بعد تغيير بقليل، لذلك لن يتكرر ذلك التغيير.
+There is room again, so the resolution went back up.	توفر مجال من جديد، فارتفعت الدقة مرة أخرى.
+The processor is the limit in this game: no change here makes it faster.	حد هذه اللعبة هو المعالج: لا يوجد تغيير هنا يجعلها أسرع.
+Automatic tuning: testing a lower resolution for about a minute. The picture may change a few times.	الضبط التلقائي: اختبار دقة أقل لمدة دقيقة تقريبًا. قد تتغير الصورة بضع مرات.
+Automatic tuning: testing for about a minute how the game runs with the graphics chip's speed left to the phone.	الضبط التلقائي: اختبار لمدة دقيقة تقريبًا لعمل اللعبة مع ترك سرعة شريحة الرسوم للهاتف.
+Automatic tuning: testing 30 fps for about a minute.	الضبط التلقائي: اختبار 30 fps لمدة دقيقة تقريبًا.
+Measures the game while you play, tries one change at a time and keeps only what clearly helps on this phone: a lower resolution, the graphics chip's speed left to the phone, or 30 fps where the game keeps its speed (Cooler). It remembers what it found for each game and says what it did in the game's page and the quick menu. Your own settings are not changed and always win.	يقيس اللعبة أثناء اللعب، ويجرب تغييرًا واحدًا في كل مرة، ولا يُبقي إلا ما يفيد بوضوح على هذا الهاتف: دقة أقل، أو ترك سرعة شريحة الرسوم للهاتف، أو 30 fps حيث تحافظ اللعبة على سرعتها (أبرد). يتذكر ما وجده لكل لعبة ويذكر ما فعله في صفحة اللعبة وفي القائمة السريعة. إعداداتك لا تتغير ولها الأولوية دائمًا.
+It does not work in Switch 2 games yet. Nothing is changed in this game.	لا يعمل في ألعاب Switch 2 بعد. لا يتغير شيء في هذه اللعبة.
 # Smart performance (AutoTune) and the battery in the last session
 Smart performance	الأداء الذكي
 Eases the load step by step before the phone gets hot	يخفف الحمل خطوة خطوة قبل أن يسخن الهاتف
@@ -6059,6 +6087,7 @@ Most of the stutters came from the graphics chip: it had too much to draw. A low
 Most of the stutters came from reading the game's files.	جاءت معظم التقطعات من قراءة ملفات اللعبة.
 Most of the stutters came from the processor: it had too much to do.	جاءت معظم التقطعات من المعالج: كان عليه عمل أكثر من طاقته.
 The stutter_ lines say how the game stuttered after its first minute: how many long frames, the longest one (ms), the seconds lost, and how much of that came from preparing graphics (shaders), textures, the graphics chip (gpu), files, the processor (cpu) or an unknown cause, in percent.	تقول أسطر stutter_ كيف تقطعت اللعبة بعد دقيقتها الأولى: كم إطارًا طويلًا، وأطولها (ms)، والثواني الضائعة، وكم من ذلك جاء من تجهيز الرسوميات (shaders) أو الخامات أو GPU (gpu) أو الملفات أو المعالج (cpu) أو سبب مجهول، بالنسبة المئوية.
+The battery_ lines say how much power the phone used while you played, in watts (average and highest), or that it was charging, and how hot its battery was (C). They say "not available" when the phone gives no reading that makes sense. Nothing else about your battery is in them.	تقول أسطر battery_ كم استهلك الهاتف من الطاقة أثناء لعبك، بالواط (المتوسط والأعلى)، أو إنه كان يُشحن (charging)، وكم بلغت حرارة بطاريته (C). وتقول "not available" عندما لا يعطي الهاتف قراءة منطقية. ولا تحتوي على أي شيء آخر عن بطاريتك.
 The missing_files line has the names of the game's own files that it asked for and did not find, 5 at most.	يحتوي سطر missing_files على أسماء ملفات اللعبة نفسها التي طلبتها ولم تجدها، 5 كحد أقصى.
 No other file names are in it, and no folders of your phone or accounts.	ليس فيه أي أسماء ملفات أخرى، ولا مجلدات من هاتفك، ولا حسابات.
 These lines come from the game's log, and do not go if you leave the log out: file_check, whether the game's file it stopped at is whole, was not checked or was read differently; last_files, the game's own files it read just before it closed; not_drawn, what was left out of the picture; missing_shaders, the graphics (shaders) the game did not find or could not read; graphics_memory, how much graphics memory was used, free and allowed; stuck_at, where in its code the game was when its picture stopped.	تأتي هذه الأسطر من سجل اللعبة ولا تُرسل إذا لم ترفق السجل: file_check هل ملف اللعبة الذي توقفت عنده سليم (whole) أم لم يُفحص (not checked) أم قُرئ بشكل مختلف (read differently)؛ last_files ملفات اللعبة نفسها التي قرأتها قبل إغلاقها مباشرة؛ not_drawn ما لم يُرسم من الصورة؛ missing_shaders الرسوميات (shaders) التي لم تجدها اللعبة أو لم تستطع قراءتها؛ graphics_memory مقدار ذاكرة الرسوميات المستخدمة والمتبقية والمسموح بها؛ stuck_at موضع اللعبة في شفرتها عندما توقفت الصورة.
@@ -8582,3 +8611,19 @@ Color draws each pixel in red, green and blue, as a handheld's color screen.	«�
 Stripes adds the upright color stripes of a home TV. Slots draws the small color blocks of an arcade screen.	«شرائط» يضيف شرائط الألوان العمودية لتلفاز المنزل. «فتحات» يرسم كتل الألوان الصغيرة لشاشة ألعاب الأركيد.
 Add a button of your own: it can press several buttons at once, or play a macro with one tap.	أضف زرًا خاصًا بك: يمكنه ضغط عدة أزرار معًا، أو تشغيل ماكرو بلمسة واحدة.
 Tap a button you added to change or remove it	المس زرًا أضفته لتغييره أو إزالته
+# Run at 30 fps (Fps30)
+Run at 30 fps	اللعب على 30 fps
+30 fps in your games	30 fps في ألعابك
+Games known to keep their speed (recommended)	الألعاب المعروف أنها تحافظ على سرعتها (موصى به)
+For Switch 1 games only, for now. A frame rate cap you picked for a game comes first. In online or local play, games whose speed is not known stay without it.	لألعاب Switch 1 فقط في الوقت الحالي. حد الإطارات الذي اخترته للعبة له الأولوية. في اللعب عبر الإنترنت أو اللعب المحلي، تبقى الألعاب التي لا نعرف سرعتها بدونه.
+Some games will move in slow motion at 30 fps. You can turn it off in each of them, and the app says how the first time. Games known to go slow stay as they are.	ستتحرك بعض الألعاب بالحركة البطيئة عند 30 fps. يمكنك إيقافه في كل لعبة منها، ويخبرك التطبيق كيف في المرة الأولى. الألعاب المعروف أنها تبطؤ تبقى كما هي.
+At most 30 fps, cooler and steadier	30 fps كحد أقصى، أبرد وأكثر ثباتًا
+The game's own frame rate	معدل إطارات اللعبة نفسها
+This game keeps its speed at 30 fps.	تحافظ هذه اللعبة على سرعتها عند 30 fps.
+Not known yet whether this game keeps its speed at 30 fps. If it moves in slow motion, turn it off. Do not use it online.	لا نعرف بعد إن كانت هذه اللعبة تحافظ على سرعتها عند 30 fps. إذا تحركت بالحركة البطيئة فأوقفه. لا تستخدمه في اللعب عبر الإنترنت.
+This game counts frames: at 30 fps it moves in slow motion. Do not use it online.	هذه اللعبة تعدّ الإطارات: عند 30 fps تتحرك بالحركة البطيئة. لا تستخدمه في اللعب عبر الإنترنت.
+30 fps is on. If it moves in slow motion, turn it off here.	30 fps مفعّل. إذا تحركت اللعبة بالحركة البطيئة فأوقفه من هنا.
+30 fps is on and may slow this game down. Do not use it online.	30 fps مفعّل وقد يبطئ هذه اللعبة. لا تستخدمه في اللعب عبر الإنترنت.
+30 fps is off for this game: it closed soon after it started at 30. You can turn it on again in the game's settings.	أُوقف 30 fps في هذه اللعبة: أُغلقت بعد أن بدأت على 30 بوقت قصير. يمكنك تشغيله مرة أخرى من إعدادات اللعبة.
+This phone runs this game slower with the 30 fps limit, so the limit is off until you close the game.	على هذا الهاتف تصبح اللعبة أبطأ مع حد 30 fps، لذلك يبقى الحد متوقفًا حتى تغلق اللعبة.
+This phone does not reach 30 fps here. A lower resolution may help.	لا يصل هذا الهاتف إلى 30 fps هنا. قد يساعد خفض الدقة.

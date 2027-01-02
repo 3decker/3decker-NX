@@ -106,7 +106,7 @@ public final class ExitWatch {
     }
 
     /** The player stopped the game (Stop, Back at a start that cannot go on): no notice */
-    public static void stopped() { if (owned && recordFile != null) append(recordFile, "state=stopped\n"); }
+    public static void stopped() { if (owned && recordFile != null) append(recordFile, "state=stopped\n"); Fps30.stopped(); AutoAdjust.unmark(); }   // 3DECKER-NX: Fps30, AutoAdjust
 
     /** An end the game's screen told the player about itself (a screen restored into a new process): the launcher does not tell it again */
     static void shown(Context c) { append(record(c), "shown=1\n"); }
@@ -261,6 +261,14 @@ public final class ExitWatch {
     static String cause(Context c, Map<String, String> rec, boolean waitForAndroid) {
         End e = end(c, rec, waitForAndroid);
         return e == null ? null : e.why;
+    }
+
+    /** 3DECKER-NX: whether the last run was this game's own play and ended by a fault of the game (ExitNotice.fault), told to the player already or not */
+    static boolean fault(Context c, String id) {
+        Map<String, String> rec = new java.util.HashMap<>(read(c));
+        if (!id.equals(rec.get("title")) || "1".equals(rec.get("prep"))) return false;
+        rec.remove("shown");
+        return ExitNotice.fault(cause(c, rec, false));
     }
 
     // ---- The log's digest (LogDigest, with dm/tools/log_rules.tsv and log_noise.tsv from the APK's assets) ----

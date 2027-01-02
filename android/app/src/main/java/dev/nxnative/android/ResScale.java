@@ -150,7 +150,7 @@ public final class ResScale {
 
     /** The host's line: none at 1x */
     static void env(Context c, String id, List<String> env) {
-        int q = quarters(c, id);
+        int q = AutoAdjust.startScale(c, id, quarters(c, id));   // 3DECKER-NX: lower where Automatic tuning found that good for this game
         runStart = q;
         runFixed = idle(c, id);
         ThermalGuard.newRun();   // 3DECKER-NX: Heat guard starts each run with nothing held
@@ -177,6 +177,7 @@ public final class ResScale {
         if (runStart == 0) return;
         ThermalGuard.userSet();   // the player's choice ends Heat guard's steps
         HeatMode.userRes();
+        AutoAdjust.userRes();
         sendLive(c, quarters(c, id));
     }
 
@@ -196,7 +197,9 @@ public final class ResScale {
     }
 
     /** The next factor down (quarters), 0 at 0.5x and in a run whose game has no scale */
-    static int lower(int q) { if (runFixed) return 0; int i = index(q); return i > 0 ? QUARTERS[i - 1] : 0; }
+    static int lower(int q) { if (runFixed) return 0; return below(q); }
+    /** As lower, for any game */
+    static int below(int q) { int i = index(q); return i > 0 ? QUARTERS[i - 1] : 0; }
     /** The next factor up (quarters), 0 at 2x */
     static int higher(int q) { int i = index(q); return i + 1 < QUARTERS.length ? QUARTERS[i + 1] : 0; }
     /** A factor in short words ("0.75x") */
