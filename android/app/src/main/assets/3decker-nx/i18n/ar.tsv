@@ -8525,3 +8525,44 @@ The game is prepared with this DLC now, and the new preparation takes it out.	ا
 A save that already used this DLC may need it, so keep a copy of that save first.	قد تحتاج بيانات حفظ استخدمت هذا الـ DLC إليه، لذا احتفظ أولًا بنسخة من بيانات الحفظ تلك.
 With a good copy of the DLC, prepare the game again and it goes in.	عند توفر نسخة سليمة من الـ DLC، أعد تجهيز اللعبة وسيدخل فيها.
 This DLC's ID is {}.	معرّف هذا الـ DLC هو {}.
+Reading the copy	جارٍ قراءة النسخة
+Copy of your saves	نسخة من ملفات حفظك
+Made with version {} on {}. It has the saves of {} games.	أُنشئت بالإصدار {} في {}. فيها ملفات حفظ {} لعبة.
+Restore all its saves	استعادة كل ملفات الحفظ فيها
+A game that is not in this copy keeps the save it has	اللعبة غير الموجودة في هذه النسخة تحتفظ بحفظها الحالي
+Restore one game	استعادة لعبة واحدة
+Choose it from the list	اخترها من القائمة
+Save this copy somewhere else	حفظ هذه النسخة في مكان آخر
+One .zip, in a place you pick	ملف .zip واحد، في المكان الذي تختاره
+Memory cards and what its games share	بطاقات الذاكرة وما تتشاركه ألعابها
+Saved on {}	حُفظت في {}
+{} goes back to the save it had on {}, with version {}.	تعود {} إلى الحفظ الذي كان لها في {}، مع الإصدار {}.
+{} games go back to the saves they had on {}, with version {}.	تعود {} لعبة إلى ملفات الحفظ التي كانت لها في {}، مع الإصدار {}.
+Restore these saves?	هل تريد استعادة ملفات الحفظ هذه؟
+What you have now is copied first, and that copy appears in the same list, so you can go back. No copy is deleted. Close your games before you go on.	يُنسخ ما لديك الآن أولًا، وتظهر تلك النسخة في القائمة نفسها، فيمكنك الرجوع. لا تُحذف أي نسخة. أغلق ألعابك قبل المتابعة.
+Your saves are being copied or restored. Wait a moment.	يجري نسخ ملفات حفظك أو استعادتها. انتظر لحظة.
+Do not open a game until this ends. If the app closes, no save is lost.	لا تفتح أي لعبة حتى ينتهي هذا. إذا أُغلق التطبيق فلن يضيع أي حفظ.
+Restoring your saves	جارٍ استعادة ملفات حفظك
+Not finished yet	لم تنتهِ بعد
+The restore stopped half way. No save is lost. Close the app and open it again before you play: it goes on by itself.	توقفت الاستعادة في منتصفها. لم يضع أي حفظ. أغلق التطبيق وافتحه من جديد قبل اللعب: ستكتمل من تلقاء نفسها.
+Saves restored	تمت استعادة ملفات الحفظ
+There was no save to copy first.	لم يكن هناك حفظ لنسخه أولًا.
+The saves you had before are in the list, as the copy of {}.	ملفات الحفظ التي كانت لديك من قبل موجودة في القائمة، كنسخة {}.
+This copy is damaged, so it is not used.	هذه النسخة تالفة، لذلك لا تُستخدم.
+The saves could not be restored.	تعذرت استعادة ملفات الحفظ.
+A game is open, or its save is being used. Close it and try again.	هناك لعبة مفتوحة أو حفظها قيد الاستخدام. أغلقها وحاول مرة أخرى.
+There is not enough room on the phone to do it safely.	لا توجد مساحة كافية في الهاتف للقيام بذلك بأمان.
+The folder of one of these saves is out of reach: check its memory card and the file access. You can still restore the other games one by one.	تعذر الوصول إلى مجلد أحد ملفات الحفظ هذه: تحقق من بطاقة الذاكرة ومن إذن الوصول إلى الملفات. لا يزال بإمكانك استعادة الألعاب الأخرى واحدة واحدة.
+A save changed meanwhile. Close your games and try again.	تغيّر أحد ملفات الحفظ في هذه الأثناء. أغلق ألعابك وحاول مرة أخرى.
+Made before a restore. They stay until you uninstall the app or clear its data.	أُنشئت قبل استعادة. تبقى حتى تزيل التطبيق أو تمسح بياناته.
+Version {}, {}. Tap to restore it or save it somewhere else	الإصدار {}، {}. اضغط لاستعادتها أو حفظها في مكان آخر
+A restore of your saves stopped half way, and some of them are out of reach: their memory card is not in the phone, or a folder was deleted. Put the card back and open the app again: it goes on by itself.	توقفت استعادة حفظك في منتصفها، وبعضه يتعذر الوصول إليه: بطاقة الذاكرة ليست في الهاتف، أو حُذف مجلد. أعد البطاقة وافتح التطبيق من جديد: ستكتمل من تلقاء نفسها.
+If you no longer have the card, finish without it. Its saves are not restored; what they held is in the copy made before the restore.	إذا لم تعد البطاقة لديك، فأنهِ الاستعادة بدونها. لن يُستعاد الحفظ الذي عليها؛ وما كان فيه موجود في النسخة التي أُنشئت قبل الاستعادة.
+Finish without it	الإنهاء بدونها
+That is every game with its save there, not only one.	يشمل ذلك كل لعبة تحفظ هناك، وليس لعبة واحدة فقط.
+The restore is finished. Some saves were left out; what they held is in the copy made before the restore.	انتهت الاستعادة. تُرك بعض الحفظ؛ وما كان فيه موجود في النسخة التي أُنشئت قبل الاستعادة.
+A restore of your saves stopped half way, and the app has no access to some of them. Allow file access, then open the app again: it goes on by itself.	توقفت استعادة حفظك في منتصفها، ولا يملك التطبيق إذن الوصول إلى بعضه. اسمح بالوصول إلى الملفات، ثم افتح التطبيق من جديد: ستكتمل من تلقاء نفسها.
+A restore of your saves stopped half way, and some of them cannot be put in their place. Close the app and open it again: it tries once more.	توقفت استعادة حفظك في منتصفها، ويتعذر وضع بعضه في مكانه. أغلق التطبيق وافتحه من جديد: سيحاول مرة أخرى.
+A restore of your saves stopped half way, and the note of how far it got cannot be read.	توقفت استعادة حفظك في منتصفها، وتتعذر قراءة الملاحظة التي تبيّن إلى أين وصلت.
+You can finish without them. Those saves may be missing or incomplete; what they held is in the copy made before the restore, and nothing is deleted.	يمكنك إنهاؤها بدون هذا الحفظ. قد يكون مفقودًا أو ناقصًا؛ وما كان فيه موجود في النسخة التي أُنشئت قبل الاستعادة، ولا يُحذف شيء.
+Finish without them	الإنهاء بدون هذا الحفظ

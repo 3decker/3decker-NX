@@ -88,7 +88,7 @@ class Kofi(unittest.TestCase):
         self.assertIn('DonateRule.due(Kofi.WINDOW, Kofi.page(Kofi.USER),', ask)
         self.assertNotRegex(ask, r'java\.net|\.post\(|setCancelable\(false\)')
         self.assertRegex(main, r'public void launch\(Game card\) \{\n\s+DonateAsk\.starting\(\)')
-        self.assertRegex(main, r'Handoff switched\) \{\n\s+DonateAsk\.starting\(\)')
+        self.assertRegex(main, r'Handoff switched\) \{\n(?:\s+if \(UpdateRestoreUi\.holds\([^\n]*\n)?\s+DonateAsk\.starting\(\)')
         for f, call in (('OpinionForm.java', 'static void notNow() { DonateAsk.covered();'), ('HomeTour.java', 'DonateAsk.covered();'), ('ReleasePage.java', 'DonateAsk.covered();')):
             self.assertIn(call, (here / f).read_text(encoding='utf-8'), f)
         texts = re.findall('"([^"]+)"', ask[ask.index('.setTitle('):ask.index('.show();')])

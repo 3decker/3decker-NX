@@ -368,6 +368,8 @@ final class OtherGames {
                     .setPositiveButton(Lang.pick(a, "OK", "Entendido", "Entendi"), null)
                     .show();
         }
+        android.app.Dialog held = UpdateRestoreUi.holds(a, g.console);   // 3DECKER-NX: its save may be half restored
+        if (held != null) return held;
         try {
             Intent i = new Intent();
             Small.Console small = Small.of(g.console);

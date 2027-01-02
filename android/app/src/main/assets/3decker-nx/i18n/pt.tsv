@@ -8433,3 +8433,44 @@ The game is prepared with this DLC now, and the new preparation takes it out.	O 
 A save that already used this DLC may need it, so keep a copy of that save first.	Um jogo salvo que já usou este DLC pode precisar dele, então guarde antes uma cópia desse jogo salvo.
 With a good copy of the DLC, prepare the game again and it goes in.	Com uma cópia boa do DLC, prepare o jogo de novo e ele entra.
 This DLC's ID is {}.	O ID deste DLC é {}.
+Reading the copy	Lendo a cópia
+Copy of your saves	Cópia dos seus salvamentos
+Made with version {} on {}. It has the saves of {} games.	Feita com a versão {} em {}. Tem os salvamentos de {} jogos.
+Restore all its saves	Restaurar todos os salvamentos dela
+A game that is not in this copy keeps the save it has	Um jogo que não está nesta cópia mantém o salvamento que tem
+Restore one game	Restaurar um só jogo
+Choose it from the list	Escolha na lista
+Save this copy somewhere else	Guardar esta cópia em outro lugar
+One .zip, in a place you pick	Um .zip, no lugar que você escolher
+Memory cards and what its games share	Cartões de memória e o que seus jogos compartilham
+Saved on {}	Salvo em {}
+{} goes back to the save it had on {}, with version {}.	{} volta ao salvamento que tinha em {}, com a versão {}.
+{} games go back to the saves they had on {}, with version {}.	{} jogos voltam aos salvamentos que tinham em {}, com a versão {}.
+Restore these saves?	Restaurar estes salvamentos?
+What you have now is copied first, and that copy appears in the same list, so you can go back. No copy is deleted. Close your games before you go on.	O que você tem agora é copiado primeiro, e essa cópia aparece na mesma lista, então dá para voltar atrás. Nenhuma cópia é apagada. Feche seus jogos antes de continuar.
+Your saves are being copied or restored. Wait a moment.	Seus salvamentos estão sendo copiados ou restaurados. Espere um momento.
+Do not open a game until this ends. If the app closes, no save is lost.	Não abra nenhum jogo até isto terminar. Se o app fechar, nenhum salvamento se perde.
+Restoring your saves	Restaurando seus salvamentos
+Not finished yet	Ainda não terminou
+The restore stopped half way. No save is lost. Close the app and open it again before you play: it goes on by itself.	A restauração parou no meio. Nenhum salvamento se perdeu. Feche o app e abra de novo antes de jogar: ela continua sozinha.
+Saves restored	Salvamentos restaurados
+There was no save to copy first.	Não havia nenhum salvamento para copiar primeiro.
+The saves you had before are in the list, as the copy of {}.	Os salvamentos que você tinha antes estão na lista, como a cópia de {}.
+This copy is damaged, so it is not used.	Esta cópia está danificada, por isso não é usada.
+The saves could not be restored.	Não foi possível restaurar os salvamentos.
+A game is open, or its save is being used. Close it and try again.	Há um jogo aberto ou o salvamento dele está em uso. Feche-o e tente de novo.
+There is not enough room on the phone to do it safely.	Não há espaço suficiente no celular para fazer isso com segurança.
+The folder of one of these saves is out of reach: check its memory card and the file access. You can still restore the other games one by one.	A pasta de um destes salvamentos está fora de alcance: confira o cartão de memória e o acesso aos arquivos. Você ainda pode restaurar os outros jogos um por um.
+A save changed meanwhile. Close your games and try again.	Um salvamento mudou enquanto isso. Feche seus jogos e tente de novo.
+Made before a restore. They stay until you uninstall the app or clear its data.	Feitas antes de uma restauração. Ficam até você desinstalar o app ou apagar os dados dele.
+Version {}, {}. Tap to restore it or save it somewhere else	Versão {}, {}. Toque para restaurar ou guardar em outro lugar
+A restore of your saves stopped half way, and some of them are out of reach: their memory card is not in the phone, or a folder was deleted. Put the card back and open the app again: it goes on by itself.	Uma restauração dos seus salvamentos parou no meio e alguns estão fora de alcance: o cartão de memória deles não está no celular, ou uma pasta foi apagada. Coloque o cartão de volta e abra o app de novo: ela continua sozinha.
+If you no longer have the card, finish without it. Its saves are not restored; what they held is in the copy made before the restore.	Se você não tem mais o cartão, termine sem ele. Os salvamentos dele não são restaurados; o que eles tinham está na cópia feita antes da restauração.
+Finish without it	Terminar sem ele
+That is every game with its save there, not only one.	São todos os jogos que salvam ali, não só um.
+The restore is finished. Some saves were left out; what they held is in the copy made before the restore.	A restauração terminou. Alguns salvamentos ficaram de fora; o que eles tinham está na cópia feita antes da restauração.
+A restore of your saves stopped half way, and the app has no access to some of them. Allow file access, then open the app again: it goes on by itself.	Uma restauração dos seus salvamentos parou no meio e o app não tem acesso a alguns deles. Permita o acesso a arquivos e abra o app de novo: ela continua sozinha.
+A restore of your saves stopped half way, and some of them cannot be put in their place. Close the app and open it again: it tries once more.	Uma restauração dos seus salvamentos parou no meio e alguns não podem ser colocados no lugar. Feche o app e abra de novo: ele tenta mais uma vez.
+A restore of your saves stopped half way, and the note of how far it got cannot be read.	Uma restauração dos seus salvamentos parou no meio e não dá para ler a anotação de até onde ela chegou.
+You can finish without them. Those saves may be missing or incomplete; what they held is in the copy made before the restore, and nothing is deleted.	Você pode terminar sem eles. Esses salvamentos podem faltar ou estar incompletos; o que eles tinham está na cópia feita antes da restauração, e nada é apagado.
+Finish without them	Terminar sem eles

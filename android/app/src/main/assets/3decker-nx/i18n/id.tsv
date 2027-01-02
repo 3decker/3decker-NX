@@ -8524,3 +8524,44 @@ The game is prepared with this DLC now, and the new preparation takes it out.	Ga
 A save that already used this DLC may need it, so keep a copy of that save first.	Data simpan yang pernah memakai DLC ini mungkin memerlukannya, jadi buat dulu salinan data simpan itu.
 With a good copy of the DLC, prepare the game again and it goes in.	Jika ada salinan DLC yang baik, siapkan game lagi dan DLC itu akan masuk.
 This DLC's ID is {}.	ID DLC ini adalah {}.
+Reading the copy	Membaca salinan
+Copy of your saves	Salinan simpananmu
+Made with version {} on {}. It has the saves of {} games.	Dibuat dengan versi {} pada {}. Berisi simpanan {} game.
+Restore all its saves	Pulihkan semua simpanannya
+A game that is not in this copy keeps the save it has	Game yang tidak ada di salinan ini tetap memakai simpanannya
+Restore one game	Pulihkan satu game
+Choose it from the list	Pilih dari daftar
+Save this copy somewhere else	Simpan salinan ini di tempat lain
+One .zip, in a place you pick	Satu .zip, di tempat yang kamu pilih
+Memory cards and what its games share	Kartu memori dan yang dipakai bersama oleh game-nya
+Saved on {}	Disimpan pada {}
+{} goes back to the save it had on {}, with version {}.	{} kembali ke simpanan yang dimilikinya pada {}, dengan versi {}.
+{} games go back to the saves they had on {}, with version {}.	{} game kembali ke simpanan yang dimilikinya pada {}, dengan versi {}.
+Restore these saves?	Pulihkan simpanan ini?
+What you have now is copied first, and that copy appears in the same list, so you can go back. No copy is deleted. Close your games before you go on.	Yang kamu punya sekarang disalin dulu, dan salinan itu muncul di daftar yang sama, jadi kamu bisa kembali. Tidak ada salinan yang dihapus. Tutup game-mu sebelum melanjutkan.
+Your saves are being copied or restored. Wait a moment.	Simpananmu sedang disalin atau dipulihkan. Tunggu sebentar.
+Do not open a game until this ends. If the app closes, no save is lost.	Jangan buka game sampai ini selesai. Kalau aplikasi tertutup, tidak ada simpanan yang hilang.
+Restoring your saves	Memulihkan simpananmu
+Not finished yet	Belum selesai
+The restore stopped half way. No save is lost. Close the app and open it again before you play: it goes on by itself.	Pemulihan berhenti di tengah jalan. Tidak ada simpanan yang hilang. Tutup aplikasi dan buka lagi sebelum bermain: pemulihan akan lanjut sendiri.
+Saves restored	Simpanan dipulihkan
+There was no save to copy first.	Tidak ada simpanan yang perlu disalin dulu.
+The saves you had before are in the list, as the copy of {}.	Simpanan yang kamu punya sebelumnya ada di daftar, sebagai salinan tanggal {}.
+This copy is damaged, so it is not used.	Salinan ini rusak, jadi tidak dipakai.
+The saves could not be restored.	Simpanan tidak bisa dipulihkan.
+A game is open, or its save is being used. Close it and try again.	Ada game yang terbuka atau simpanannya sedang dipakai. Tutup lalu coba lagi.
+There is not enough room on the phone to do it safely.	Ruang di ponsel tidak cukup untuk melakukannya dengan aman.
+The folder of one of these saves is out of reach: check its memory card and the file access. You can still restore the other games one by one.	Folder salah satu simpanan ini tidak terjangkau: periksa kartu memorinya dan akses file. Kamu masih bisa memulihkan game lainnya satu per satu.
+A save changed meanwhile. Close your games and try again.	Ada simpanan yang berubah sementara itu. Tutup game-mu dan coba lagi.
+Made before a restore. They stay until you uninstall the app or clear its data.	Dibuat sebelum pemulihan. Tetap ada sampai kamu mencopot aplikasi atau menghapus datanya.
+Version {}, {}. Tap to restore it or save it somewhere else	Versi {}, {}. Ketuk untuk memulihkan atau menyimpannya di tempat lain
+A restore of your saves stopped half way, and some of them are out of reach: their memory card is not in the phone, or a folder was deleted. Put the card back and open the app again: it goes on by itself.	Pemulihan simpanan Anda berhenti di tengah jalan, dan sebagian tidak terjangkau: kartu memorinya tidak ada di ponsel, atau sebuah folder telah dihapus. Pasang lagi kartunya dan buka lagi aplikasi: pemulihan akan lanjut sendiri.
+If you no longer have the card, finish without it. Its saves are not restored; what they held is in the copy made before the restore.	Jika kartunya sudah tidak ada, selesaikan tanpanya. Simpanan di kartu itu tidak dipulihkan; isinya ada di salinan yang dibuat sebelum pemulihan.
+Finish without it	Selesaikan tanpanya
+That is every game with its save there, not only one.	Itu berarti semua game yang menyimpan di sana, bukan hanya satu.
+The restore is finished. Some saves were left out; what they held is in the copy made before the restore.	Pemulihan selesai. Sebagian simpanan tidak disertakan; isinya ada di salinan yang dibuat sebelum pemulihan.
+A restore of your saves stopped half way, and the app has no access to some of them. Allow file access, then open the app again: it goes on by itself.	Pemulihan simpanan Anda berhenti di tengah jalan, dan aplikasi tidak punya akses ke sebagian simpanan. Izinkan akses file, lalu buka lagi aplikasi: pemulihan akan lanjut sendiri.
+A restore of your saves stopped half way, and some of them cannot be put in their place. Close the app and open it again: it tries once more.	Pemulihan simpanan Anda berhenti di tengah jalan, dan sebagian tidak bisa dikembalikan ke tempatnya. Tutup aplikasi dan buka lagi: aplikasi akan mencoba sekali lagi.
+A restore of your saves stopped half way, and the note of how far it got cannot be read.	Pemulihan simpanan Anda berhenti di tengah jalan, dan catatan sejauh mana prosesnya tidak bisa dibaca.
+You can finish without them. Those saves may be missing or incomplete; what they held is in the copy made before the restore, and nothing is deleted.	Anda bisa menyelesaikannya tanpa simpanan itu. Simpanan itu mungkin hilang atau tidak lengkap; isinya ada di salinan yang dibuat sebelum pemulihan, dan tidak ada yang dihapus.
+Finish without them	Selesaikan tanpa itu

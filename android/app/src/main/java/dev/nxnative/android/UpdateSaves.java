@@ -149,7 +149,7 @@ final class UpdateSaves {
         } catch (IOException | RuntimeException e) { return false; }
     }
 
-    private static String version(File f) { String n = f.getName(); return n.substring(PREFIX.length(), n.length() - ZIP.length() - 16); }
+    static String version(File f) { String n = f.getName(); return n.substring(PREFIX.length(), n.length() - ZIP.length() - 16); }
 
     // A save's working folders, beside it: what a game or a restore works in, or a whole version of the save that is no longer the save (.new stays there while a Switch 2 game runs)
     private static final Pattern WORKING = Pattern.compile("([0-9A-Fa-f]{16}[^.]*)\\.(?:(work|new|re|restore)(?:\\..*)?|stale-\\d+)");
