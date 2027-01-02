@@ -53,7 +53,8 @@ class Folders(unittest.TestCase):
             self.assertLessEqual(kinds, set(re.findall(r'"(\w+)"', re.search(r'COPY_CONSOLE = (.*);', z).group(1))), base)
             save = (REPO / base / 'app/src/main/java/dev/nxnative/android/SaveUi.java').read_text(encoding='utf-8')
             self.assertIn('SaveZip.UPDATE_COPY.equals(err)', save)
-            self.assertRegex(save, r'SaveZip\.games\(from, (app|Folders\.saveId\(a, g\)), g\.titleId\) > 1')   # this game's own folder by its own IDs
+            self.assertRegex(save, r'SaveZip\.games\(from, app, g\.titleId\) > 1')   # this game's own folder by its own IDs
+            self.assertIn('SaveZip.backupOf(from, Folders.save(a, g), app, g.titleId)', save)   # and its own backup
 
 
 if __name__ == '__main__':

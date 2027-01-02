@@ -59,6 +59,7 @@ public final class SaveZipJvmTest {
         roundTrip(t);
         unpacking(t);
         wholeCopies(t);
+        ownBackups(t);
         gone();
         System.out.println("ok " + n);
     }
@@ -246,6 +247,85 @@ public final class SaveZipJvmTest {
             boolean mine = own2.equalsIgnoreCase(id) || own2.startsWith(id + "_user_");
             check(from.getName().equals(own2) && SaveZip.games(from, id, id) == (mine ? 1 : 2), "picked itself, " + own2 + ": " + SaveZip.games(from, id, id) + " games");
             if (own2.equals(id)) check(SaveZip.games(from, id, program) == 1 && SaveZip.games(from, other, id) == 1 && SaveZip.games(from, other, third) == 2, "a game of a collection: its application's folder or its own, no other");
+        }
+    }
+
+    /** A backup the app made of a game's save: known for that game's by what the app wrote in it, imported byte for byte, and never taken for another game's */
+    static void ownBackups(File t) throws IOException {
+        String id = "0100ECD018EBE000", other = "0100FD8022DAA000", third = "0100F2C0115B6000", program = id.substring(0, 15) + "1", user = "_user_f255133e7dabc494cd4b3089d53db2db";
+        File now = new File(t, "ob/phone/saves/" + id);   // the save in place
+        String[] names = {id, id + user, other, "My save"};
+        for (int i = 0; i < names.length; i++) {
+            File save = new File(t, "ob/old" + i + "/" + names[i]);
+            for (String d : new String[] {id, other, third}) write(new File(save, d + "/slot.bin"), "in " + d);
+            byte[] raw = new byte[70000];
+            new java.util.Random(7).nextBytes(raw);
+            Files.write(new File(save, "ra\u00f1 w.bin").toPath(), raw);
+            write(new File(save, "none.bin"), "");
+            check(new File(save, "empty/in").mkdirs(), "an empty folder");
+            boolean device = !names[i].contains("_user_");
+            if (device) write(new File(SaveStore.device(save), other + "/d.bin"), "device");
+            SaveStore.Backup b = SaveStore.backup(save, new File(t, "ob/backups" + i), "20270101-101500");
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            SaveZip.write(b.dir, out);
+            File st = new File(t, "ob/stage" + i);
+            SaveZip.unpack(new ByteArrayInputStream(out.toByteArray()), st);
+            File from = SaveZip.importRoot(st);
+            check(SaveZip.games(from, id, id) > 1, "the folders in it are counted");
+            check(SaveZip.backupOf(from, now, id, id) == i < 2, "a backup of " + names[i] + ", for " + id);
+            check(SaveZip.backupOf(from, now, id, program) == i < 2 && SaveZip.backupOf(from, now, program, id) == i < 2 && !SaveZip.backupOf(from, now, third, third), "its application's or its own, no other game's");
+            check(SaveZip.backupOf(from, save, third, third) && !SaveZip.backupOf(from, new File(save.getPath() + "x"), third, third) && !SaveZip.backupOf(from, null, third, third), "made from the very folder this game's save is in");
+            if (i == 1) check(SaveZip.backupOf(from, new File(save.getParentFile(), id), third, third), "another user's, beside the folder this game's save is in");
+            if (i >= 2) continue;
+            File to = new File(t, "ob/new" + i + "/saves/" + id), aside = new File(t, "ob/aside" + i);
+            write(new File(to, "played.bin"), "since then");
+            if (File.separatorChar == '/') write(new File(to, "none.bin"), "was not empty");   // Windows does not rename a file over another (SaveStore.stage2)
+            SaveStore.Manifest before = SaveStore.scan(to);
+            SaveStore.Restored r = SaveStore.restore(from, to, aside, "20270102-101500");
+            same(save, to);
+            if (device) same(SaveStore.device(save), SaveStore.device(to));
+            check(r.before != null && before.diff(SaveStore.scan(new File(r.before.dir, "main"))) == null, "the save in place was copied aside first");
+        }
+        // the first backups: no main/ in them, the save's own files beside the manifest
+        File save = new File(t, "ob/old0/" + id), one = new File(t, "ob/first/20261101-090000");
+        SaveStore.copyTree(save, one);
+        SaveStore.Manifest m = SaveStore.scan(one);
+        m.layout = 1;
+        m.source = save.getAbsolutePath();
+        SaveStore.writeManifest(m, new File(one.getPath() + SaveStore.MANIFEST));
+        File from = SaveZip.importRoot(new File(t, "ob/first")), to = new File(t, "ob/new-first/" + id);
+        check(from.equals(one) && SaveZip.backupOf(from, now, id, id) && !SaveZip.backupOf(from, now, other, other), "a backup of the first shape");
+        SaveStore.restore(from, to, new File(t, "ob/aside-first"), "20270102-101500");
+        same(save, to);
+        // copied without its manifest: known by the folder the app keeps a game's backups in, or the save's own; alone it says nothing of its game
+        for (String top : new String[] {id + "/20270101-101500", other + "/20270101-101500", "20270101-101500", id, other}) {
+            File st = new File(t, "ob/bare-" + top.replace('/', '-') + "/st");
+            SaveStore.copyTree(new File(t, "ob/backups0/20270101-101500"), new File(mk(st), top));
+            from = SaveZip.importRoot(st);
+            check(from.getName().endsWith(".save") && SaveZip.backupOf(from, now, id, id) == top.startsWith(id), "without its manifest, in " + top);
+            same(save, from);
+        }
+        // what the manifest says goes before the folder it is in; one that cannot be read says nothing; a folder only named so is no backup
+        File in = new File(t, "ob/mixed/" + id);
+        SaveStore.copyTree(new File(t, "ob/backups2"), mk(in));
+        check(!SaveZip.backupOf(new File(in, "20270101-101500"), now, id, id), "another game's backup in this game's folder");
+        write(new File(in, "20270101-101500" + SaveStore.MANIFEST), "no manifest");
+        check(!SaveZip.backupOf(new File(in, "20270101-101500"), now, id, id), "a manifest that cannot be read");
+        check(!SaveZip.backupOf(mk(new File(t, "ob/named/" + id + ".save")), now, id, id) && !SaveZip.backupOf(save, now, id, id), "no backup");
+    }
+
+    static File mk(File d) { if (!d.isDirectory() && !d.mkdirs()) throw new AssertionError("cannot make " + d); return d; }
+
+    /** Two folders with the same files and folders, byte for byte (read here, not by SaveStore) */
+    static void same(File a, File b) throws IOException {
+        String[] x = a.list(), y = b.list();
+        java.util.Arrays.sort(x);
+        java.util.Arrays.sort(y);
+        check(java.util.Arrays.equals(x, y), a + " " + java.util.Arrays.toString(x) + " / " + java.util.Arrays.toString(y));
+        for (String n : x) {
+            File f = new File(a, n), g = new File(b, n);
+            if (f.isDirectory()) same(f, g);
+            else check(java.util.Arrays.equals(Files.readAllBytes(f.toPath()), Files.readAllBytes(g.toPath())), f + " differs");
         }
     }
 

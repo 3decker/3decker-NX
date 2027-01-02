@@ -336,16 +336,41 @@ final class SaveZip {
      * its data. Another game's, and a device save, are counted by what they hold
      */
     static int games(File from, String app, String card) {
-        for (String own : new String[] {app, card}) if (from.getName().matches("(?i)" + java.util.regex.Pattern.quote(own) + "(_user_[0-9a-f]{32})?")) return 1;
+        if (own(from.getName(), app, card)) return 1;
         java.util.Set<String> ids = new java.util.HashSet<>();
         games(from, 0, ids);
         return ids.size();
     }
+    /** Whether a save folder's name is this game's: one of its title IDs, with _user_ and the user's ID for another user's save */
+    private static boolean own(String name, String app, String card) {
+        for (String id : new String[] {app, card}) if (name.matches("(?i)" + java.util.regex.Pattern.quote(id) + USER)) return true;
+        return false;
+    }
+    private static final String USER = "(_user_[0-9a-f]{32})?";
+    /**
+     * Whether from ({@link #importRoot}'s or {@link #ready}'s answer) is a backup this app made of this game's save: one save, whatever folders are in it, where {@link #games}
+     * counts them. Told by what the app wrote, never by the .zip's name: the save folder in its manifest is named by the game's title ID, or is the one the game plays from
+     * (save; a folder the player picked has any name); when it says neither this game nor another, or the backup was copied without its manifest (laid out by backupLayout), by
+     * the folder it is in, save-backups/&lt;title ID&gt;. The restore then checks every file against the manifest (SaveStore.source)
+     */
+    static boolean backupOf(File from, File save, String app, String card) {
+        File in = from.getAbsoluteFile().getParentFile(), mf = new File(in, from.getName() + SaveStore.MANIFEST);
+        if (mf.isFile()) {
+            String source;
+            try { source = SaveStore.readManifest(mf).source; } catch (IOException | RuntimeException e) { return false; }
+            String n = new File(source).getName();
+            if (own(n, app, card) || save != null && source.matches(java.util.regex.Pattern.quote(save.getAbsolutePath()) + USER)) return true;
+            return !n.toUpperCase(Locale.ROOT).matches(GAME) && own(in.getName(), app, card);
+        }
+        String n = from.getName().replaceFirst("\\.save$", "");
+        return !n.equals(from.getName()) && new File(in, n).isDirectory() && (own(n, app, card) || own(in.getName(), app, card));   // both there: laid out by the app
+    }
+    private static final String GAME = "0[14]00[0-9A-F]{12}(_DEVICE|_USER_.*)?";
     private static void games(File d, int depth, java.util.Set<String> ids) {
         for (File f : list(d)) {
             if (!f.isDirectory()) continue;
             String n = f.getName().toUpperCase(Locale.ROOT);
-            if (n.matches("0[14]00[0-9A-F]{12}(_DEVICE|_USER_.*)?")) ids.add(n.substring(0, 16));
+            if (n.matches(GAME)) ids.add(n.substring(0, 16));
             else if (depth < 7) games(f, depth + 1, ids);
         }
     }

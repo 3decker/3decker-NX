@@ -406,6 +406,7 @@ public final class SaveUi {
 
     private static void emulator(MainActivity a, Game g, File from, String what, Runnable after) {
         String app = Folders.saveId(a, g);
+        if (SaveZip.backupOf(from, Folders.save(a, g), app, g.titleId)) { confirm(a, g, from, what, after); return; }   // 3DECKER-NX: this game's own backup, whatever folders its save has
         EmulatorSave.Look at = EmulatorSave.look(from, app);
         if (at.found.isEmpty() && !app.equals(g.titleId)) { EmulatorSave.Look own = EmulatorSave.look(from, g.titleId); if (!own.found.isEmpty()) at = own; }   // 3DECKER-NX: as emulatorCopy
         EmulatorSave.Look look = at;
