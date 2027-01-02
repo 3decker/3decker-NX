@@ -6163,6 +6163,23 @@
    "area": "app"
   },
   {
+   "id": "2.1.8-ayudante-sin-internet",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La app responde tus dudas sin internet. En Ajustes, Ayuda, Chat de ayuda escribes o tocas cómo hacer algo, lees una respuesta corta y un botón te lleva al ajuste. Lo que escribes no se envía ni se guarda. No lo hemos probado en un teléfono.",
+    "pt": "O app responde às suas dúvidas sem internet. Em Configurações, Ajuda, Chat de ajuda você escreve ou toca em como fazer algo, lê uma resposta curta e um botão leva ao ajuste. O que você escreve não é enviado nem guardado. Ainda não testamos em um celular.",
+    "en": "The app answers your questions without internet. In Settings, Help, Help chat you type or tap how to do something, read a short answer, and a button takes you to the setting. What you type is not sent or kept. Not tested on a phone."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.8-aviso-trucos-que-danan",
    "version": "2.1.8",
    "date": "-",

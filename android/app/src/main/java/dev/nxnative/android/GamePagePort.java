@@ -238,6 +238,18 @@ public final class GamePagePort {
     }
     // PEANUTS end
 
+    /** 3DECKER-NX: the Switch 1 games a page can open for, {title ID, name}: the ready ones, then those the library found (HelpAsk's "Which game?") */
+    public static java.util.List<String[]> games(android.app.Activity act) {
+        java.util.Map<String, String[]> out = new java.util.LinkedHashMap<>();
+        for (Game g : Game.load(act)) out.put(g.titleId.toUpperCase(java.util.Locale.ROOT), new String[] {g.titleId, g.name});
+        java.util.Set<String> s2 = switch2Listed(act);
+        for (String[] t : dev.peanuts.ui.Library.scannedGames()) {
+            String id = t[0].toUpperCase(java.util.Locale.ROOT);
+            if (s2 == null || !s2.contains(id)) out.putIfAbsent(id, t);
+        }
+        return new java.util.ArrayList<>(out.values());
+    }
+
     /** One of upstream's settings tabs, built off the page */
     private static LinearLayout off(MainActivity a, Game g, String t, Runnable again, Runnable close) {
         tab(t);

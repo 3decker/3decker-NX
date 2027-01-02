@@ -50,7 +50,7 @@ The rows of **Settings** that are about the app itself, your saves and getting h
 
 - **Ask the developer**: a question about the app. The answer comes back in the app.
 - **Answers from the team**: what the team wrote to you about your comments. The row shows once there is an answer.
-- **Help chat**: answers to common questions, and a way to ask the developer.
+- **Help chat**: type or tap how to do something and get a short answer, with a button that opens the setting. It works without internet, and what you type is not sent or kept. It also leads to the report, to **Ask the developer** and to the help page on the web.
 - **Suggest an improvement**: a new option, a change or a fix, sent to the developer.
 - **Give us your opinion**: 1 to 5 stars and a comment on how the app is going for you. The app also asks once a week at most.
 - **Survey about the app**: what you like most about the app and what we should improve, not whether a game runs. The app offers it by itself once, and once more a week later if you close it.

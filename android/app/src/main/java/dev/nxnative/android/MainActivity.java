@@ -616,9 +616,9 @@ public final class MainActivity extends Activity {
                     .value("What you like most, and what we should improve").chevron(this).view);
             help.addView(new Ui.Setting(this, "💡", "Suggest an improvement", v -> SuggestIdea.open(this))
                     .value("A new option, a change or a fix: sent to the developer").chevron(this).view);
-            help.addView(new Ui.Setting(this, "💬", "Help chat", v -> openLink(SuggestIdea.helpUrl(this)))
-                    .value("Answers to common questions, and a way to ask the developer").chevron(this).view);
         }
+        help.addView(new Ui.Setting(this, "💬", "Help chat", v -> dev.peanuts.ui.HelpAsk.open(this, helpWays()))   // 3DECKER-NX: HelpAsk, on the phone; the help page on the web is in it
+                .value("Answers to common questions, and a way to ask the developer").chevron(this).view);
         help.addView(new Ui.Setting(this, "🔗", "Share 3decker-NX", v -> ShareApp.menu(this))   // 3DECKER-NX: ShareApp, also offered after an opinion
                 .value("Pass the link to a friend, or show them a QR code").chevron(this).view);
         if (Gc.present()) {   // 3DECKER-NX: Dolphin's own RetroAchievements (GameCube and Wii; Azahar has none)
@@ -2340,6 +2340,13 @@ public final class MainActivity extends Activity {
     Game gameById(String id) {
         if (id != null) for (Game g : games) if (id.equalsIgnoreCase(g.titleId)) return g;
         return null;
+    }
+
+    /** 3DECKER-NX: Help chat's ways out when it has no answer (HelpAsk); without the reports service only the report's own page */
+    private dev.peanuts.ui.HelpAsk.Ways helpWays() {
+        boolean net = !SuggestIdea.ASK_URL.isEmpty();
+        return new dev.peanuts.ui.HelpAsk.Ways(() -> startActivityForResult(AllGamesActivity.reportPick(this), AllGamesActivity.REPORT_PICK),
+                net ? () -> AskDevForm.open(this) : null, net ? () -> openLink(SuggestIdea.helpUrl(this)) : null);
     }
 
     void openLink(String url) {

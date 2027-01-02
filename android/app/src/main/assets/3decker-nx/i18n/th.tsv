@@ -3353,7 +3353,6 @@ Ask for a game to be added: opens the Ideas page of the app's GitHub Discussions
 For entry-level phones: games start at a lower resolution scale (0.75x, or 0.5x on the lowest-end GPUs), with RAM saver and the Heat guard on. Automatic turns it on by this phone's GPU and memory. Only the defaults change: what you pick for a game still wins.	สำหรับโทรศัพท์ระดับเริ่มต้น: เกมเริ่มที่สเกลความละเอียดต่ำกว่า (0.75x หรือ 0.5x บน GPU ระดับล่างสุด) พร้อมประหยัดแรมและการป้องกันความร้อนที่เปิดไว้ อัตโนมัติ จะเปิดตาม GPU และหน่วยความจำของโทรศัพท์นี้ เปลี่ยนเฉพาะค่าเริ่มต้น: สิ่งที่คุณเลือกให้เกมยังมีผลเหนือกว่า
 Off, on in Light mode	ปิด จะเปิดในโหมดเบา
 Send the developer an idea for the app: a new option, a change or a fix, with no account. Your phone's model and GPU go with it, and ideas are public on GitHub.	ส่งไอเดียให้ผู้พัฒนา: ตัวเลือกใหม่ การเปลี่ยนแปลง หรือการแก้ โดยไม่ต้องมีบัญชี รุ่นโทรศัพท์และ GPU จะไปด้วย และไอเดียเป็นสาธารณะบน GitHub
-Opens the help page in the app's language: answers to common questions, and a way to ask the developer.	เปิดหน้าช่วยเหลือในภาษาของแอป: คำตอบของคำถามที่พบบ่อย และวิธีถามผู้พัฒนา
 While it charges, Game Booster's "Pause USB PD charging" runs the phone from the charger without heating the battery.	ขณะชาร์จ "Pause USB PD charging" ของ Game Booster ทำให้โทรศัพท์ใช้ไฟจากที่ชาร์จโดยไม่ทำให้แบตเตอรี่ร้อน
 Battery mode is on in the phone's game panel: this game runs at 30 fps, cooler and longer on the battery.	โหมดแบตเตอรี่เปิดอยู่ในแผงเกมของโทรศัพท์: เกมนี้ทำงานที่ 30 fps เย็นกว่าและแบตเตอรี่อยู่นานกว่า
 Another GPU driver than last time: it prepares this game's shaders again, so the first minutes may stutter. It gets smoother as you play.	ไดรเวอร์ GPU ต่างจากครั้งก่อน: จะเตรียมเชเดอร์ของเกมนี้ใหม่ ช่วงไม่กี่นาทีแรกจึงอาจกระตุก จะลื่นขึ้นเมื่อเล่นไป
@@ -8392,3 +8391,158 @@ Why do you like it? (optional)	ทำไมคุณถึงชอบ (ไม�
 What would you change? (optional)	คุณอยากเปลี่ยนอะไร (ไม่บังคับ)
 How many stars for the whole app?	ให้กี่ดาวสำหรับทั้งแอป
 Answering is optional. Answers are public on GitHub: don't write personal data (email, phone). This is all that goes:	จะตอบหรือไม่ก็ได้ คำตอบเป็นสาธารณะบน GitHub: อย่าเขียนข้อมูลส่วนตัว (อีเมล โทรศัพท์) ทั้งหมดที่ส่งมีเท่านี้:
+# Help chat on this device (HelpList, HelpAsk)
+Ask how to do something	ถามวิธีทำสิ่งที่ต้องการ
+It works without internet. What you type is not sent or kept.	ใช้ได้โดยไม่ต้องมีอินเทอร์เน็ต สิ่งที่พิมพ์จะไม่ถูกส่งหรือเก็บไว้
+What players ask most	คำถามที่ผู้เล่นถามบ่อยที่สุด
+Answers	คำตอบ
+I don't know the answer to that. Try other words, or ask the developer.	ไม่ทราบคำตอบของคำถามนี้ ลองใช้คำอื่น หรือถามผู้พัฒนา
+Still need help?	ยังต้องการความช่วยเหลือไหม
+Help page on the web	หน้าช่วยเหลือบนเว็บ
+Another question	คำถามอื่น
+Open it	เปิด
+Opens: {}	เปิด: {}
+Opens: {}, for {}	เปิด: {} สำหรับ {}
+This is set on a Switch 1 game's page, and there is no Switch 1 game on Home yet.	ตั้งค่านี้ในหน้าของเกม Switch 1 และยังไม่มีเกม Switch 1 ในหน้าหลัก
+This phone does not show that setting.	โทรศัพท์เครื่องนี้ไม่แสดงการตั้งค่านั้น
+Type or tap how to do something and get a short answer in the app's language, with a button that opens the setting. It works without internet, and what you type is not sent or kept. The help page on the web is there too.	พิมพ์หรือแตะวิธีทำสิ่งที่ต้องการ แล้วรับคำตอบสั้น ๆ ในภาษาของแอป พร้อมปุ่มที่เปิดการตั้งค่า ใช้ได้โดยไม่ต้องมีอินเทอร์เน็ต และสิ่งที่พิมพ์จะไม่ถูกส่งหรือเก็บไว้ หน้าช่วยเหลือบนเว็บก็อยู่ที่นั่นด้วย
+How do I start?	เริ่มต้นใช้งานอย่างไร
+Add the folder with your games. For Switch games, also add your keys and firmware. Then tap a game, prepare it once if it asks, and play.	เพิ่มโฟลเดอร์ที่มีเกมของคุณ สำหรับเกม Switch ให้เพิ่มคีย์และเฟิร์มแวร์ของคุณด้วย จากนั้นแตะเกม เตรียมหนึ่งครั้งถ้าแอปขอ แล้วเล่นได้เลย
+How do I add my keys?	เพิ่มคีย์อย่างไร
+Choose the prod.keys file from your own console. The app brings no keys and cannot give you any. Yours stay on your phone.	เลือกไฟล์ prod.keys จากเครื่องคอนโซลของคุณเอง แอปไม่มีคีย์มาให้และให้คีย์ไม่ได้ คีย์ของคุณอยู่ในโทรศัพท์ของคุณเท่านั้น
+How do I add the firmware?	เพิ่มเฟิร์มแวร์อย่างไร
+Choose your own console's firmware, as a folder or a .zip. Games take their fonts and Mii parts from it. Use the same version as your keys.	เลือกเฟิร์มแวร์จากเครื่องคอนโซลของคุณเอง เป็นโฟลเดอร์หรือไฟล์ .zip เกมใช้ฟอนต์และชิ้นส่วน Mii จากไฟล์นี้ ใช้เวอร์ชันเดียวกับคีย์ของคุณ
+Where do I get games?	หาเกมได้จากที่ไหน
+The app brings no games, keys or BIOS, and we cannot tell you where to find them. It plays the copies you make of your own games.	แอปไม่มีเกม คีย์ หรือ BIOS มาให้ และเราบอกแหล่งหาไม่ได้ แอปเล่นสำเนาที่คุณทำจากเกมของคุณเอง
+How do I add my games?	เพิ่มเกมอย่างไร
+Put your games in a folder on the phone or the SD card, and add that folder here. You can add several. Everything inside shows on Home.	ใส่เกมไว้ในโฟลเดอร์ในโทรศัพท์หรือการ์ด SD แล้วเพิ่มโฟลเดอร์นั้นที่นี่ เพิ่มได้หลายโฟลเดอร์ ทุกเกมข้างในจะแสดงในหน้าหลัก
+Why does my game not show?	ทำไมเกมของฉันไม่แสดง
+Check that its folder is added, then search again here. Switch files need your keys first, and an update file alone does not show as a game.	ตรวจว่าเพิ่มโฟลเดอร์ของเกมแล้ว จากนั้นสแกนใหม่ที่นี่ ไฟล์ Switch ต้องมีคีย์ก่อน และไฟล์อัปเดตอย่างเดียวจะไม่แสดงเป็นเกม
+Which files does each console read?	แต่ละคอนโซลอ่านไฟล์แบบไหน
+Each console takes its own kinds of file, such as NSP or XCI for Switch. This page lists them all, and says how to install a 3DS .cia.	แต่ละคอนโซลใช้ไฟล์คนละชนิด เช่น NSP หรือ XCI สำหรับ Switch หน้านี้แสดงทั้งหมด และบอกวิธีติดตั้ง .cia ของ 3DS
+How do I play other consoles?	เล่นคอนโซลอื่นอย่างไร
+Add the folder with those games. Then tap Consoles on Home and pick the console. Besides Switch there are 3DS, GameCube, Wii, Wii U and older ones.	เพิ่มโฟลเดอร์ที่มีเกมเหล่านั้น จากนั้นแตะ คอนโซล ในหน้าหลักแล้วเลือกเครื่อง นอกจาก Switch ยังมี 3DS, GameCube, Wii, Wii U และรุ่นเก่ากว่า
+Can I play Switch 2 games?	เล่นเกม Switch 2 ได้ไหม
+Yes, the ones the app supports. They need the normal edition of the app, a powerful Snapdragon phone and Android 13 or newer. The Legacy and Mali editions do not have them.	ได้ เฉพาะเกมที่แอปรองรับ ต้องใช้แอปรุ่นปกติ โทรศัพท์ Snapdragon ที่แรง และ Android 13 ขึ้นไป รุ่น Legacy และ Mali ไม่มีส่วนนี้
+How do I add an update or DLC?	เพิ่มอัปเดตหรือ DLC อย่างไร
+Put the update or DLC file in the game's folder, or add its own folder here. Then open the game's page and prepare it. If it was ready already, it offers to take them in.	ใส่ไฟล์ไว้ในโฟลเดอร์ของเกม หรือเพิ่มโฟลเดอร์แยกที่นี่ จากนั้นเปิดหน้าเกมแล้วเตรียม ถ้าเกมพร้อมอยู่แล้ว แอปจะเสนอให้รวมเข้าไป
+What does Prepare do, and how long does it take?	เตรียม คืออะไร และใช้เวลานานแค่ไหน
+A Switch game is prepared once on your phone before the first play. A big game can take a long time. Keep the phone charging and with free space; the page shows the time left.	เกม Switch ต้องเตรียมหนึ่งครั้งในโทรศัพท์ก่อนเล่น เกมใหญ่อาจใช้เวลานาน ให้ชาร์จโทรศัพท์และมีพื้นที่ว่าง หน้านี้จะแสดงเวลาที่เหลือ
+Preparing is stuck or stops. What do I do?	การเตรียมค้างหรือหยุด ต้องทำอย่างไร
+The same percentage for a long time is normal in a big game. Keep the phone charging, cool and with the app open. If it stops, the game's page says why and how to go on.	เปอร์เซ็นต์เดิมนาน ๆ เป็นเรื่องปกติของเกมใหญ่ ให้ชาร์จโทรศัพท์ ไม่ให้ร้อน และเปิดแอปไว้ ถ้าหยุด หน้าเกมจะบอกสาเหตุและวิธีทำต่อ
+How do I know if my game file is damaged?	รู้ได้อย่างไรว่าไฟล์เกมเสีย
+This check reads your game files and lists the ones that were damaged while copying. If yours is there, copy it again, or make a new copy from your console.	การตรวจนี้อ่านไฟล์เกมของคุณและแสดงไฟล์ที่เสียตอนคัดลอก ถ้ามีของคุณ ให้คัดลอกใหม่หรือทำสำเนาใหม่จากเครื่องของคุณ
+Does my game work here?	เกมของฉันเล่นที่นี่ได้ไหม
+Search it by name in this list. It shows the versions the app is made for and what other players report. A game that is not there has no support yet.	ค้นหาชื่อเกมในรายการนี้ จะแสดงเวอร์ชันที่แอปรองรับและรายงานของผู้เล่นคนอื่น เกมที่ไม่มีในรายการยังไม่รองรับ
+What does Wrong version mean?	เวอร์ชันไม่ตรง หมายความว่าอะไร
+The app is made for certain versions of each game. Look up yours in this list and add the update it names to the game's folder. Then prepare it.	แอปทำมาสำหรับบางเวอร์ชันของแต่ละเกม ค้นหาเกมของคุณในรายการนี้ แล้วใส่อัปเดตที่ระบุไว้ในโฟลเดอร์ของเกม จากนั้นเตรียม
+Can you add a game?	เพิ่มเกมให้ได้ไหม
+Yes, ask for it here. First look in the compatible games list, in case it is there already. We cannot promise a date.	ได้ ขอที่นี่ ดูรายการเกมที่รองรับก่อนเผื่อมีอยู่แล้ว เราสัญญาวันที่ไม่ได้
+Will it run on my phone?	ใช้กับโทรศัพท์ของฉันได้ไหม
+This check looks at your phone's Android, memory, graphics chip and driver, and says what each game needs. It does not need a game to run.	การตรวจนี้ดู Android หน่วยความจำ ชิปกราฟิก และไดรเวอร์ของโทรศัพท์ และบอกว่าแต่ละเกมต้องการอะไร ไม่ต้องเปิดเกม
+Which edition of the app do I need?	ต้องใช้แอปรุ่นไหน
+Normal: Snapdragon phones with Android 13 or newer. Legacy: Snapdragon phones with Android 10 to 12, or with an older chip. Mali: phones with another graphics chip. Each installs over the other and keeps your games.	ปกติ: โทรศัพท์ Snapdragon ที่มี Android 13 ขึ้นไป Legacy: Snapdragon ที่มี Android 10 ถึง 12 หรือใช้ชิปรุ่นเก่ากว่า Mali: โทรศัพท์ที่ใช้ชิปกราฟิกอื่น ติดตั้งทับกันได้และเกมยังอยู่
+How do I update the app?	อัปเดตแอปอย่างไร
+Look for a new version here and install it over the one you have. Your games, saves and settings stay. Do not uninstall the app first: that can delete your saves.	ตรวจหาเวอร์ชันใหม่ที่นี่แล้วติดตั้งทับของเดิม เกม เซฟ และการตั้งค่ายังอยู่ อย่าถอนการติดตั้งแอปก่อน เพราะอาจลบเซฟของคุณ
+What do I do before I uninstall or change phones?	ก่อนถอนการติดตั้งหรือเปลี่ยนโทรศัพท์ต้องทำอะไร
+Save a copy first. This makes one .zip with the saves of all your Switch 1 games, in a place you pick. On the new phone, each game's Import save reads that .zip.	ทำสำเนาก่อน ส่วนนี้สร้างไฟล์ .zip เดียวที่มีเซฟของเกม Switch 1 ทุกเกมในที่ที่คุณเลือก ในเครื่องใหม่ นำเข้าเซฟ ของแต่ละเกมจะอ่านไฟล์ .zip นั้น
+A game closes by itself. What can I do?	เกมปิดเอง ทำอย่างไรได้บ้าง
+Restart the phone, close other apps and try another GPU driver. If it still closes, pick the game here and send the report: it takes the log of what happened with it.	รีสตาร์ตโทรศัพท์ ปิดแอปอื่น และลองไดรเวอร์ GPU อื่น ถ้ายังปิดเอง ให้เลือกเกมที่นี่แล้วส่งรายงาน บันทึกเหตุการณ์จะถูกส่งไปด้วย
+The screen stays black. What do I do?	หน้าจอดำค้าง ต้องทำอย่างไร
+Wait first: a game's first start can take a while. If it stays black, pick another GPU driver for this game. On a Mali phone, use the Mali edition of the app.	รอก่อน การเปิดเกมครั้งแรกอาจใช้เวลาสักพัก ถ้ายังดำอยู่ ให้เลือกไดรเวอร์ GPU อื่นสำหรับเกมนี้ โทรศัพท์ Mali ให้ใช้แอปรุ่น Mali
+The picture looks wrong or things are missing. What do I do?	ภาพผิดเพี้ยนหรือมีบางอย่างหายไป ต้องทำอย่างไร
+On the first start, parts of the picture can be missing for a moment. If it stays wrong, try another GPU driver for this game. If nothing helps, report it with a picture of the screen.	เปิดครั้งแรก บางส่วนของภาพอาจหายไปชั่วครู่ ถ้ายังผิดอยู่ ให้ลองไดรเวอร์ GPU อื่นสำหรับเกมนี้ ถ้าไม่ช่วย ให้รายงานพร้อมภาพหน้าจอ
+Which GPU driver should I use?	ควรใช้ไดรเวอร์ GPU ตัวไหน
+Open this row: the app names the driver it advises for your phone. On most Snapdragon phones it is a Turnip driver; on other phones, usually the phone's own. If a game already runs well, keep what you have.	เปิดแถวนี้ แอปจะบอกไดรเวอร์ที่แนะนำสำหรับโทรศัพท์ของคุณ โทรศัพท์ Snapdragon ส่วนใหญ่ใช้ Turnip เครื่องอื่นมักใช้ไดรเวอร์ของเครื่องเอง ถ้าเกมเล่นได้ดีอยู่แล้ว ไม่ต้องเปลี่ยน
+How do I install or change a GPU driver?	ติดตั้งหรือเปลี่ยนไดรเวอร์ GPU อย่างไร
+Open this row and pick one from the list, or add a driver .zip you already have. You can go back to the phone's own driver at any time. A game can also have its own driver on its page.	เปิดแถวนี้แล้วเลือกจากรายการ หรือเพิ่มไฟล์ไดรเวอร์ .zip ที่คุณมีอยู่ กลับไปใช้ไดรเวอร์ของโทรศัพท์ได้ทุกเมื่อ แต่ละเกมตั้งไดรเวอร์ของตัวเองได้ในหน้าเกม
+Why does it say Not ready for this game?	ทำไมขึ้นว่า ยังไม่พร้อมสำหรับเกมนี้
+Almost always the GPU driver lacks something the game needs. This check says what is missing. Another driver can fix it, but not on every phone.	ส่วนใหญ่เพราะไดรเวอร์ GPU ขาดสิ่งที่เกมต้องการ การตรวจนี้บอกว่าขาดอะไร ไดรเวอร์อื่นอาจแก้ได้ แต่ไม่ใช่ทุกเครื่อง
+The game is slow. How do I make it faster?	เกมช้า ทำให้เร็วขึ้นอย่างไร
+Lower this scale to 0.75x or 0.5x: the picture is softer and the phone works less. Close other apps, and let a hot phone cool down. In the first minutes a game can stutter more.	ลดสเกลนี้เป็น 0.75x หรือ 0.5x ภาพจะนุ่มลงและโทรศัพท์ทำงานน้อยลง ปิดแอปอื่น และปล่อยให้เครื่องที่ร้อนเย็นลง ช่วงนาทีแรก ๆ เกมอาจกระตุกมากกว่า
+Why does the game stutter at first?	ทำไมเกมกระตุกตอนแรก
+The first time you see a scene, the game makes its graphics for your phone. Each scene is smoother the next time. Leave this switch on: it turns most of those stops into a short pop-in.	ครั้งแรกที่เห็นฉากหนึ่ง เกมจะสร้างกราฟิกของฉากนั้นให้โทรศัพท์ของคุณ ครั้งต่อไปฉากนั้นจะลื่นขึ้น เปิดสวิตช์นี้ไว้ อาการหยุดส่วนใหญ่จะกลายเป็นวัตถุโผล่ช้าเล็กน้อย
+The game runs in slow motion. Why?	เกมเดินช้าเหมือนสโลว์โมชัน เพราะอะไร
+Many games slow down when the frame rate drops, as on the console. Where this row shows, turn it on and the game keeps its speed. Else make the picture lighter with the resolution scale.	หลายเกมช้าลงเมื่อเฟรมเรตตก เหมือนบนเครื่องจริง ถ้ามีแถวนี้ ให้เปิดไว้แล้วเกมจะรักษาความเร็ว ถ้าไม่มี ให้ลดภาระภาพด้วยสเกลความละเอียด
+My phone gets hot. What can I do?	โทรศัพท์ร้อน ทำอย่างไรได้บ้าง
+Choose here what a game does shortly before the phone slows down: a lower resolution, or 30 fps where the game keeps its speed. A lower frame rate limit and a cooler help too.	เลือกที่นี่ว่าเกมจะทำอะไรก่อนโทรศัพท์จะช้าลง เช่น ลดความละเอียด หรือเล่นที่ 30 fps ในเกมที่ยังรักษาความเร็วได้ การจำกัดเฟรมเรตให้ต่ำลงและพัดลมระบายความร้อนก็ช่วยได้
+How do I use less battery?	ใช้แบตเตอรี่น้อยลงอย่างไร
+Turn this on for the game: it holds the graphics chip back, so the phone stays cooler and lasts longer. It starts with the game's next start. A lower frame rate limit saves battery too.	เปิดตัวเลือกนี้ในเกม ชิปกราฟิกจะถูกจำกัด โทรศัพท์จึงเย็นกว่าและใช้ได้นานขึ้น มีผลเมื่อเปิดเกมครั้งถัดไป การจำกัดเฟรมเรตให้ต่ำลงก็ประหยัดแบตเตอรี่เช่นกัน
+The phone runs out of memory. What can I do?	หน่วยความจำของโทรศัพท์ไม่พอ ทำอย่างไรได้บ้าง
+Android closes a game when memory runs out. Close other apps, restart the phone and choose Save memory here. The biggest games may still not fit in a phone with 8 GB or less.	Android จะปิดเกมเมื่อหน่วยความจำหมด ปิดแอปอื่น รีสตาร์ตโทรศัพท์ แล้วเลือก ประหยัดหน่วยความจำ ที่นี่ เกมที่ใหญ่มากอาจยังไม่พอสำหรับเครื่อง 8 GB หรือน้อยกว่า
+My phone is not powerful. Which settings help?	โทรศัพท์ไม่แรง ตั้งค่าอะไรช่วยได้
+This mode sets games lighter for entry-level phones: a lower resolution, less memory and care for heat. On Automatic the app turns it on by itself when your phone needs it.	โหมดนี้ทำให้เกมเบาลงสำหรับโทรศัพท์ระดับเริ่มต้น ลดความละเอียด ใช้หน่วยความจำน้อยลง และดูแลความร้อน ถ้าตั้งเป็นอัตโนมัติ แอปจะเปิดเองเมื่อเครื่องต้องการ
+How do I set 30, 60 or more fps?	ตั้ง 30, 60 หรือ fps สูงกว่าอย่างไร
+This is the highest frame rate a game may reach. A lower limit saves battery and heat. A higher one only helps if the game and your phone can go that fast.	นี่คือเฟรมเรตสูงสุดที่เกมจะไปถึงได้ ตั้งต่ำลงช่วยประหยัดแบตเตอรี่และลดความร้อน ตั้งสูงขึ้นช่วยเฉพาะเมื่อเกมและโทรศัพท์ทำได้
+How do I turn on frame generation?	เปิดการสร้างเฟรมอย่างไร
+It draws extra frames between the game's own, so motion looks smoother. Buttons answer a little later. The game itself does not run faster, so it helps most when it is already steady.	ฟังก์ชันนี้วาดเฟรมเพิ่มระหว่างเฟรมของเกม ภาพจึงดูลื่นขึ้น ปุ่มตอบสนองช้าลงเล็กน้อย ตัวเกมไม่ได้เร็วขึ้น จึงช่วยมากที่สุดเมื่อเกมนิ่งอยู่แล้ว
+How do I get a sharper picture?	ทำให้ภาพคมขึ้นอย่างไร
+Raise this scale above 1x: the picture is sharper and the phone works harder. If the game gets slow or the phone hot, go back to 1x. It starts with the game's next start.	เพิ่มสเกลนี้ให้สูงกว่า 1x ภาพจะคมขึ้นและโทรศัพท์ทำงานหนักขึ้น ถ้าเกมช้าหรือเครื่องร้อน ให้กลับไปที่ 1x มีผลเมื่อเปิดเกมครั้งถัดไป
+How do I fill the screen without black bars?	ทำให้เต็มจอไม่มีแถบดำอย่างไร
+The black bars keep the game's own shape. Here you can stretch the picture over the whole screen. Some games also offer to draw for your screen's shape, with nothing stretched.	แถบดำช่วยรักษารูปทรงของเกม ที่นี่คุณยืดภาพให้เต็มจอได้ บางเกมยังเลือกให้วาดตามรูปทรงหน้าจอของคุณได้โดยไม่ยืดภาพ
+How do I switch between docked and handheld?	สลับโหมดด็อกกับโหมดพกพาอย่างไร
+Docked draws as on a TV: sharper and heavier. Handheld draws as on the console's own screen: lighter, so it helps a slow or hot phone.	โหมดด็อกวาดภาพเหมือนบนทีวี คมกว่าและหนักกว่า โหมดพกพาวาดเหมือนบนหน้าจอเครื่อง เบากว่า จึงช่วยเครื่องที่ช้าหรือร้อน
+The sound crackles or is missing. What do I do?	เสียงแตกหรือไม่มีเสียง ต้องทำอย่างไร
+Check the phone's volume first. Sound often breaks up when the game is slow, so try a lower resolution scale. If it goes on, report it here right after it happens, so the log shows it.	ตรวจระดับเสียงของโทรศัพท์ก่อน เสียงมักขาดเมื่อเกมช้า จึงลองลดสเกลความละเอียด ถ้ายังเป็นอยู่ ให้รายงานที่นี่ทันทีหลังเกิดขึ้น เพื่อให้บันทึกแสดงปัญหา
+How do I report a problem?	รายงานปัญหาอย่างไร
+Pick the game here, say what happens and send it. You need no account. The log goes with it, without your folders and file names. Reports are public on GitHub.	เลือกเกมที่นี่ บอกว่าเกิดอะไรขึ้น แล้วส่ง ไม่ต้องมีบัญชี บันทึกจะไปด้วยโดยไม่มีโฟลเดอร์และชื่อไฟล์ของคุณ รายงานเปิดเผยต่อสาธารณะบน GitHub
+How do I send the log?	ส่ง log อย่างไร
+Do it right after the problem, before you start the game again. This shares the newest log with the app you pick. It takes out your folders and file names, but look at it before you post it in public.	ทำทันทีหลังเกิดปัญหา ก่อนเปิดเกมอีกครั้ง ส่วนนี้แชร์ log ล่าสุดไปยังแอปที่คุณเลือก ชื่อโฟลเดอร์และไฟล์จะถูกตัดออก แต่ควรดูก่อนโพสต์สาธารณะ
+How do I free up space?	เพิ่มพื้นที่ว่างอย่างไร
+This page finds leftovers and old files and removes the ones you tick. Saves are never in the list. In the same section, Free up space deletes the original file of a game that is already prepared.	หน้านี้หาไฟล์ตกค้างและไฟล์เก่า แล้วลบเฉพาะที่คุณเลือก เซฟไม่อยู่ในรายการ ในส่วนเดียวกัน เพิ่มพื้นที่ว่าง จะลบไฟล์ต้นฉบับของเกมที่เตรียมแล้ว
+Can I play without a second copy of the game?	เล่นโดยไม่ต้องมีสำเนาเกมชุดที่สองได้ไหม
+Yes, with this on, NSP and XCI files are used as they are, which saves many gigabytes. The original files must then stay where they are. NSZ and XCZ files still need a copy.	ได้ เมื่อเปิดตัวเลือกนี้ ไฟล์ NSP และ XCI จะถูกใช้ตามเดิม ประหยัดได้หลายกิกะไบต์ ไฟล์ต้นฉบับต้องอยู่ที่เดิม ส่วนไฟล์ NSZ และ XCZ ยังต้องมีสำเนา
+How do I back up my save?	สำรองเซฟอย่างไร
+This copies the save of one game into a backup you can bring back later. The game and its save stay as they are. The app also keeps the last automatic copies after each session, unless you turned that off.	ส่วนนี้คัดลอกเซฟของเกมหนึ่งเป็นข้อมูลสำรองที่นำกลับมาได้ภายหลัง เกมและเซฟเดิมไม่เปลี่ยน แอปยังเก็บสำเนาอัตโนมัติล่าสุดหลังเล่นด้วย เว้นแต่คุณปิดไว้
+How do I bring in a save from another app or phone?	นำเซฟจากแอปหรือเครื่องอื่นเข้ามาอย่างไร
+Pick the save as a .zip or a folder. The save you have now is copied first. It must be a save of the same game.	เลือกเซฟเป็นไฟล์ .zip หรือโฟลเดอร์ เซฟที่มีอยู่จะถูกคัดลอกไว้ก่อน ต้องเป็นเซฟของเกมเดียวกัน
+I lost my save. How do I get it back?	เซฟหาย เอากลับมาอย่างไร
+Look at the backups listed here and pick one by its date. The save you have now is copied first, so you can go back. Without a backup, the app cannot bring a deleted save back.	ดูข้อมูลสำรองในรายการนี้แล้วเลือกตามวันที่ เซฟปัจจุบันจะถูกคัดลอกไว้ก่อน จึงย้อนกลับได้ ถ้าไม่มีข้อมูลสำรอง แอปกู้เซฟที่ถูกลบไม่ได้
+Can I keep my saves in a folder of mine?	เก็บเซฟไว้ในโฟลเดอร์ของฉันเองได้ไหม
+Yes. Pick a folder here and every Switch 1 save is copied there. They then stay when the app is uninstalled, and a sync app can copy them off the phone.	ได้ เลือกโฟลเดอร์ที่นี่ แล้วเซฟ Switch 1 ทุกไฟล์จะถูกคัดลอกไปที่นั่น เซฟจะยังอยู่แม้ถอนการติดตั้งแอป และแอปซิงก์คัดลอกออกจากเครื่องได้
+Can several people have their own save?	หลายคนมีเซฟของตัวเองได้ไหม
+Yes. Add a user for each person here and choose who plays. Each one has their own saves.	ได้ เพิ่มผู้ใช้สำหรับแต่ละคนที่นี่แล้วเลือกว่าใครเล่น แต่ละคนมีเซฟของตัวเอง
+How do I connect a controller?	เชื่อมต่อคอนโทรลเลอร์อย่างไร
+Pair it in Android's Bluetooth settings or plug it in by USB, then open a game. Here you see each player's controller and can set its buttons, sticks and vibration.	จับคู่ในบลูทูธของ Android หรือเสียบ USB แล้วเปิดเกม ที่นี่คุณเห็นคอนโทรลเลอร์ของผู้เล่นแต่ละคน และตั้งปุ่ม ก้านอนาล็อก และการสั่นได้
+How do I change the buttons?	เปลี่ยนปุ่มอย่างไร
+Choose here which button of your controller presses which console button, for this game. To change them for all games, open your controller in Settings, Controls.	เลือกที่นี่ว่าปุ่มไหนของคอนโทรลเลอร์เป็นปุ่มไหนของเครื่อง สำหรับเกมนี้ ถ้าจะเปลี่ยนทุกเกม ให้เปิดคอนโทรลเลอร์ของคุณใน การตั้งค่า การควบคุม
+How do I change the touch buttons on the screen?	เปลี่ยนปุ่มสัมผัสบนหน้าจออย่างไร
+Here you set their size, how much they show, where they are and when they appear. You can also hide them while a controller is connected.	ที่นี่คุณตั้งขนาด ความจาง ตำแหน่ง และเวลาที่ปุ่มแสดงได้ และซ่อนปุ่มเมื่อต่อคอนโทรลเลอร์อยู่ได้ด้วย
+How do I aim by moving the phone?	เล็งด้วยการขยับโทรศัพท์อย่างไร
+Games that use motion take it from the phone or from your controller, if it has it. Here you set how far a turn moves the aim. Invert motion, next to it, turns it around.	เกมที่ใช้การเคลื่อนไหวจะรับจากโทรศัพท์หรือคอนโทรลเลอร์ที่มีเซ็นเซอร์ ที่นี่ตั้งว่าการหมุนจะขยับเป้าแค่ไหน ข้าง ๆ กันกลับทิศทางได้
+How do I turn vibration on or off?	เปิดหรือปิดการสั่นอย่างไร
+This switch lets the game shake the controller, or the phone when no controller is connected.	สวิตช์นี้ให้เกมสั่นคอนโทรลเลอร์ หรือสั่นโทรศัพท์เมื่อไม่มีคอนโทรลเลอร์ต่ออยู่
+How do I open the menu while I play?	เปิดเมนูระหว่างเล่นอย่างไร
+Press the phone's Back, or swipe in from the side of the screen. With a controller, press Home, or hold − and +. Here you can choose other buttons for it.	กดย้อนกลับของโทรศัพท์ หรือปัดจากขอบข้างหน้าจอ ถ้าใช้คอนโทรลเลอร์ ให้กด Home หรือกด − กับ + ค้าง ที่นี่เลือกปุ่มอื่นได้
+How do I play on a TV?	เล่นบนทีวีอย่างไร
+Connect the TV by cable or wirelessly and choose Play on the TV here. The next game you start shows there in full screen, and the phone's screen goes black.	ต่อทีวีด้วยสายหรือไร้สาย แล้วเลือกเล่นบนทีวีที่นี่ เกมถัดไปที่เปิดจะแสดงเต็มจอบนทีวี และหน้าจอโทรศัพท์จะดำ
+What does the second screen show?	จอที่สองแสดงอะไร
+Some games have a companion page with their map, items or stats. It shows on a second screen, or beside the game while a controller is connected. Install them here.	บางเกมมีหน้าจอคู่หูที่แสดงแผนที่ ไอเทม หรือข้อมูล แสดงบนจอที่สอง หรือข้างเกมเมื่อต่อคอนโทรลเลอร์ ติดตั้งได้ที่นี่
+How do I stop the screen from turning?	ทำอย่างไรไม่ให้หน้าจอหมุน
+Here you choose if a game stays in landscape, on one side only, or turns with the phone.	ที่นี่เลือกได้ว่าเกมจะอยู่แนวนอน ล็อกด้านเดียว หรือหมุนตามโทรศัพท์
+How do I show or hide the fps numbers?	แสดงหรือซ่อนตัวเลข fps อย่างไร
+This switch shows or hides the numbers over the game. Tap the row to pick which ones show, their size and where they go.	สวิตช์นี้แสดงหรือซ่อนตัวเลขบนเกม แตะแถวเพื่อเลือกว่าจะแสดงอะไร ขนาด และตำแหน่ง
+How do I add mods?	เพิ่มม็อดอย่างไร
+Open the game's Mods & Cheats page and tap Add: you can pick a .zip or a folder, or look for mods for this game. A mod must be made for your version of the game. It works from the next start.	เปิดหน้า ม็อดและสูตรโกง ของเกมแล้วแตะ เพิ่ม เลือกไฟล์ .zip หรือโฟลเดอร์ หรือค้นหาม็อดของเกมนี้ ม็อดต้องทำมาสำหรับเวอร์ชันเกมของคุณ มีผลเมื่อเปิดเกมครั้งถัดไป
+How do I use cheats?	ใช้สูตรโกงอย่างไร
+Open the game's Mods & Cheats page, pick Cheats, and add a cheat file or look for some. They must be for your version of the game. Turn one on and it works at once while you play.	เปิดหน้า ม็อดและสูตรโกง ของเกม เลือกสูตรโกง แล้วเพิ่มไฟล์หรือค้นหา ต้องเป็นของเวอร์ชันเกมของคุณ เปิดใช้แล้วมีผลทันทีระหว่างเล่น
+Can I play online or with friends?	เล่นออนไลน์หรือกับเพื่อนได้ไหม
+Switch games cannot be played over the internet here. Some Switch 1 games can be played together on the same Wi-Fi: those have a tile for it on their page. Everyone needs the same version of the game.	ที่นี่เล่นเกม Switch ผ่านอินเทอร์เน็ตไม่ได้ เกม Switch 1 บางเกมเล่นด้วยกันบน Wi-Fi เดียวกันได้ เกมเหล่านั้นมีปุ่มในหน้าเกม ทุกคนต้องใช้เวอร์ชันเกมเดียวกัน
+How do I use amiibo?	ใช้ amiibo อย่างไร
+Turn this on, and games find your amiibo on the app's own stand. You need no figure. It starts with the game's next start, and a game can have its own switch.	เปิดตัวเลือกนี้แล้วเกมจะพบ amiibo ของคุณบนแท่นของแอป ไม่ต้องมีฟิกเกอร์ มีผลเมื่อเปิดเกมครั้งถัดไป และแต่ละเกมมีสวิตช์ของตัวเองได้
+How do I change the language of a game?	เปลี่ยนภาษาของเกมอย่างไร
+Pick a language here; the game uses it from its next start, if it has it. For all games at once, use Console language in Settings, Console.	เลือกภาษาที่นี่ เกมจะใช้เมื่อเปิดครั้งถัดไปถ้ามีภาษานั้น ถ้าจะตั้งทุกเกมพร้อมกัน ใช้ ภาษาของคอนโซล ใน การตั้งค่า คอนโซล
+How do I change the language of the app?	เปลี่ยนภาษาของแอปอย่างไร
+Pick it here. Automatic follows your phone. Games keep their own language.	เลือกที่นี่ อัตโนมัติจะใช้ตามโทรศัพท์ของคุณ เกมยังใช้ภาษาของเกมเอง
+How do I change how the app looks?	เปลี่ยนหน้าตาแอปอย่างไร
+Choose the app's background and colours here. Home view, in the same section, changes how your games are laid out. Games never change.	เลือกพื้นหลังและสีของแอปที่นี่ ในส่วนเดียวกันเปลี่ยนการเรียงเกมในหน้าหลักได้ เกมไม่เปลี่ยน
+How do I hide the technical text and notices?	ซ่อนข้อความทางเทคนิคและการแจ้งเตือนอย่างไร
+Keep this on: a game then starts with its cover instead of lines of text, and without notices about graphics over it. The logs keep every detail.	เปิดตัวเลือกนี้ไว้ เกมจะเริ่มด้วยภาพปกแทนบรรทัดข้อความ และไม่มีการแจ้งเตือนเรื่องกราฟิกบนเกม บันทึกยังเก็บรายละเอียดทั้งหมด
+I used Peanuts before. Can I bring my games?	เคยใช้ Peanuts มาก่อน นำเกมมาได้ไหม
+Yes. This guide shows how to bring your games, prepared games and saves, step by step, without preparing everything again.	ได้ คู่มือนี้แสดงทีละขั้นว่านำเกม เกมที่เตรียมแล้ว และเซฟมาอย่างไร โดยไม่ต้องเตรียมใหม่ทั้งหมด
+Is there a version for iPhone or PC?	มีรุ่นสำหรับ iPhone หรือ PC ไหม
+No. 3decker-NX is only for Android phones, tablets and handhelds, with 64 bits and Android 10 or newer.	ไม่มี 3decker-NX ใช้ได้เฉพาะโทรศัพท์ แท็บเล็ต และเครื่องเกมพกพา Android แบบ 64 บิต ที่มี Android 10 ขึ้นไป
+How do I talk to the developer?	ติดต่อผู้พัฒนาอย่างไร
+Write your question here, with no account. The answer shows in the app when you open it. Questions are public on GitHub, so leave out anything private.	เขียนคำถามที่นี่ได้โดยไม่ต้องมีบัญชี คำตอบจะแสดงในแอปเมื่อเปิดแอป คำถามเปิดเผยต่อสาธารณะบน GitHub จึงอย่าใส่ข้อมูลส่วนตัว
+How do I remove a game?	ลบเกมออกอย่างไร
+Open the game's Files page and tap Remove game, at the end. Tick the files you want to delete too; with nothing ticked, no file is deleted, and a game still in your folders can show again. Your saves stay.	เปิดหน้าไฟล์ของเกม แล้วแตะ ลบเกม ที่ท้ายหน้า เลือกไฟล์ที่ต้องการลบด้วย ถ้าไม่เลือกอะไร จะไม่มีไฟล์ใดถูกลบ และเกมที่ยังอยู่ในโฟลเดอร์อาจแสดงอีกครั้ง เซฟของคุณยังอยู่
