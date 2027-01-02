@@ -37,7 +37,7 @@ public final class Themes {
         return out;
     }
 
-    private static android.content.SharedPreferences unlocks(Context c) { return c.getSharedPreferences("peanuts_unlocks", Context.MODE_PRIVATE); }
+    private static android.content.SharedPreferences unlocks(Context c) { return dev.peanuts.SafePrefs.open(c, "peanuts_unlocks"); }
 
     static boolean unlocked(Context c, String k) { return unlocks(c).getBoolean(k, false); }
 

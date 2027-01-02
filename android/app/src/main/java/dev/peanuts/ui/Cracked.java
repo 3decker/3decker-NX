@@ -33,7 +33,7 @@ public final class Cracked {
 
     /** Upstream's preferences file, opened as upstream opens it (Prefs.open: MODE_MULTI_PROCESS, so a write of another process is seen) */
     @SuppressWarnings("deprecation")
-    private static SharedPreferences upstream(Context c) { return c.getApplicationContext().getSharedPreferences(UP_FILE, Context.MODE_MULTI_PROCESS); }
+    private static SharedPreferences upstream(Context c) { return dev.peanuts.SafePrefs.open(c.getApplicationContext(), UP_FILE); }
 
     /** The peanuts tapped on the background, all time (upstream's counter: the old "Bananas Popped" carries over) */
     static long taps(Context c) {

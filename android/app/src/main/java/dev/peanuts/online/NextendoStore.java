@@ -151,7 +151,7 @@ final class NextendoStore {
 
     // ---- Device-wide values ----
 
-    private static SharedPreferences prefs(Context c) { return c.getApplicationContext().getSharedPreferences(VERSIONS, Context.MODE_MULTI_PROCESS); }
+    private static SharedPreferences prefs(Context c) { return dev.peanuts.SafePrefs.open(c.getApplicationContext(), VERSIONS); }
 
     /** Nextendo's Retry-After: nothing is asked of it before this time (ms since the epoch; 0 none) */
     static long waitUntil(Context c) { return prefs(c).getLong(WAIT, 0); }

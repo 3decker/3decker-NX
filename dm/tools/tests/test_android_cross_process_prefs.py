@@ -1,6 +1,6 @@
 """3DECKER-NX: the preference files more than one process of the app reads and writes (the launcher, the game's :game, and every process's start for the app
-language) are opened MODE_MULTI_PROCESS (read again when another process wrote them: Prefs.open), never MODE_PRIVATE, which kept each process's first copy
-and let its next write put that copy back over the other's change. The game's own file is written with commit(), so Stop (which ends :game) cannot drop a
+language) are opened through SafePrefs (read again when another process wrote them, written under a lock), never with getSharedPreferences: MODE_PRIVATE kept each process's
+first copy and let its next write put it back over the other's change, and MODE_MULTI_PROCESS lost the whole file when one loaded it while the other wrote. The game's own file is written with commit(), so Stop (which ends :game) cannot drop a
 write still queued by apply(). File names on disk do not change."""
 import re
 import unittest
@@ -17,7 +17,7 @@ SHARED = {
     'peanuts_game_return': 'launcher, game (Companion.toTv: GameReturn.startedOn)',
     'app_language': 'every process at its start (Lang.syncLocale), launcher (the picker)',
 }
-OPEN = re.compile(r'getSharedPreferences\(\s*([^,]+?)\s*,\s*([^)]*?)\)')
+OPEN = re.compile(r'getSharedPreferences\(\s*([^,]+?)\s*,\s*([^)]*?)\)')   # left only for Dolphin's own file (test_android_safe_prefs)
 
 
 def constants(text):
@@ -26,14 +26,14 @@ def constants(text):
 
 
 class Opens(unittest.TestCase):
-    def test_shared_files_are_multi_process(self):
+    def test_shared_files_are_safe(self):
         bad = []
         for f in JAVA.rglob('*.java'):
             text = f.read_text(encoding='utf-8')
             names = constants(text)
             for arg, mode in OPEN.findall(text):
                 name = arg[1:-1] if arg.startswith('"') else names.get(arg.split('.')[-1])
-                if name in SHARED and 'MULTI_PROCESS' not in mode:
+                if name in SHARED:
                     bad.append(f'{f.relative_to(JAVA)}: {name} opened {mode}')
         self.assertEqual(bad, [], 'a file more than one process writes, opened so this process keeps a stale copy')
 
@@ -41,7 +41,7 @@ class Opens(unittest.TestCase):
         pp = (JAVA / 'dev/peanuts/PeanutsPrefs.java').read_text(encoding='utf-8')
         self.assertIn('static SharedPreferences of(Context c) { return dev.nxnative.android.Prefs.open(c, PrefsFiles.PEANUTS); }', pp)
         self.assertIn('public static SharedPreferences panel(Context c) { return dev.nxnative.android.Prefs.open(c, PrefsFiles.PANEL); }', pp)
-        self.assertIn('public static SharedPreferences open(Context c, String name) { return c.getSharedPreferences(name, Context.MODE_MULTI_PROCESS); }',
+        self.assertIn('public static SharedPreferences open(Context c, String name) { return dev.peanuts.SafePrefs.open(c, name); }',
                       (JAVA / 'dev/nxnative/android/Prefs.java').read_text(encoding='utf-8'))
 
 

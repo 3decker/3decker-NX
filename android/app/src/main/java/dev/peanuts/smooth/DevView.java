@@ -25,7 +25,7 @@ public final class DevView {
 
     private static final String FILE = "peanuts_devview", KEY = "on";
 
-    private static SharedPreferences prefs(Context c) { return c.getSharedPreferences(FILE, Context.MODE_PRIVATE); }
+    private static SharedPreferences prefs(Context c) { return dev.peanuts.SafePrefs.open(c, FILE); }
 
     /** Whether the testers' toasts and the in-game menu's tool words show; the first call of this version decides it (installedBefore) */
     public static boolean on(Context c) {

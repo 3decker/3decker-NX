@@ -10,11 +10,10 @@ public final class Prefs {
     /**
      * A settings file, read again whenever another process has written it. The launcher and the game (GameActivity, in its own process :game) each keep the file in memory:
      * with MODE_PRIVATE a change made in the game's panel stayed unseen by the launcher, whose next write put its old copy back over it, so in-game settings came back
-     * as they were. MODE_MULTI_PROCESS reloads the file on each getSharedPreferences when it changed on disk (deprecated, still honoured), so every access goes through
-     * here, and writes use commit(): written before the call returns, so Stop (which ends the game's process) cannot drop one still queued by apply().
+     * as they were. 3DECKER-NX: Android's MODE_MULTI_PROCESS read it again, but lost the whole file when one process loaded it while the other wrote: SafePrefs instead.
+     * Every access goes through here, and writes use commit(): written before the call returns, so Stop (which ends the game's process) cannot drop one still queued by apply().
      */
-    @SuppressWarnings("deprecation")
-    public static SharedPreferences open(Context c, String name) { return c.getSharedPreferences(name, Context.MODE_MULTI_PROCESS); }
+    public static SharedPreferences open(Context c, String name) { return dev.peanuts.SafePrefs.open(c, name); }
     static SharedPreferences of(Context c) { return open(c, "launcher"); }
 
     /** The overlay over the game (master switch: the frame rate and the other items top right, Overlay; the build tag top left is always shown); on by default. DM_OVERLAY=0 / 1 in env.txt overrides it for a run. */

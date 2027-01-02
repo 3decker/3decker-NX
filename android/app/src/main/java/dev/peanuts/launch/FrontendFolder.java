@@ -75,7 +75,7 @@ public final class FrontendFolder {
         if (onList != null) return;
         app = c.getApplicationContext();
         onList = (prefs, key) -> changed(app);   // every add, rename and removal saves the list
-        app.getSharedPreferences(LIST_PREFS, Context.MODE_MULTI_PROCESS).registerOnSharedPreferenceChangeListener(onList);
+        dev.peanuts.SafePrefs.open(app, LIST_PREFS).registerOnSharedPreferenceChangeListener(onList);
         changed(app);
     }
 
@@ -216,7 +216,7 @@ public final class FrontendFolder {
      * no entry is taken away for a game that is still on Home
      */
     private static Map<String, Listed> listed(Context c) throws JSONException {
-        JSONArray list = new JSONArray(c.getSharedPreferences(LIST_PREFS, Context.MODE_MULTI_PROCESS).getString(LIST_KEY, "[]"));
+        JSONArray list = new JSONArray(dev.peanuts.SafePrefs.open(c, LIST_PREFS).getString(LIST_KEY, "[]"));
         Map<String, String> profiles = profiles();
         Map<String, Listed> out = new LinkedHashMap<>();
         for (int i = 0; i < list.length(); i++) {

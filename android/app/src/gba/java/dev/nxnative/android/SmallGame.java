@@ -29,7 +29,7 @@ final class SmallGame {
 
     SmallGame(Activity a, Small.Console console) { this.a = a; this.console = console; ws = SmallFiles.WS.equals(console.key); }
 
-    private SharedPreferences kept() { return a.getSharedPreferences(TURNED, Activity.MODE_PRIVATE); }
+    private SharedPreferences kept() { return dev.peanuts.SafePrefs.open(a, TURNED); }
 
     private String key() { return console.key + " " + saveName; }
 

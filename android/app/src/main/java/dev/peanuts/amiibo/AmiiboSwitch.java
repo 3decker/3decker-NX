@@ -20,7 +20,7 @@ public final class AmiiboSwitch {
     /** The rows' words: GameSettings' switch (says) and Settings' row (LibrarySettings) */
     public static final String ON = "Your amiibo on 3decker-NX's stand, from the next start", OFF = "No amiibo: the game finds none, as before";
 
-    private static SharedPreferences prefs(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_MULTI_PROCESS); }
+    private static SharedPreferences prefs(Context c) { return dev.peanuts.SafePrefs.open(c, PREFS); }
     private static String key(String titleId) { return "t." + titleId.toUpperCase(Locale.ROOT); }
 
     /** Settings › Users › amiibo: every game, unless its own switch says otherwise. Off by default */

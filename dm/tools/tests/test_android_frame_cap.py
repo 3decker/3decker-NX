@@ -101,7 +101,7 @@ class Sources(unittest.TestCase):
         """The Switch 2 side (vendored Asterwake, built apart) keeps its caps in its own s2_launcher file in its own model: the move never touches it"""
         s2 = (REPO / 's2/android/app/src/main/java/dev/nxnative/android/Prefs.java').read_text(encoding='utf-8')
         self.assertIn('static SharedPreferences of(Context c) { return open(c, "launcher"); }', s2)
-        self.assertIn("getSharedPreferences(\"s2_\" + ", (REPO / 'android/s2lib/import_s2.py').read_text(encoding='utf-8'))
+        self.assertIn("S2Dirs.prefs({m.group(1)[:-1] or \"this\"}, \"s2_\" + ", (REPO / 'android/s2lib/import_s2.py').read_text(encoding='utf-8'))
         self.assertNotIn('FrameCap', s2)
 
 

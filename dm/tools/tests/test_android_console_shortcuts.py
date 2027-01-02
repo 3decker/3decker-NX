@@ -31,7 +31,7 @@ class Static(unittest.TestCase):
         intent = re.search(r'static Intent intent\(Context c, String key\) \{(.*?)\n    \}', cs, re.S).group(1)
         self.assertEqual(re.findall(r'putExtra\("([^"]+)"', intent), ['key'])
         self.assertNotIn('setData', intent)
-        self.assertIn('getSharedPreferences(PREFS, Context.MODE_PRIVATE)', cs)
+        self.assertIn('SafePrefs.open(c, PREFS)', cs)
         self.assertIn('CONSOLE_SHORTCUTS = "console_shortcuts"', read(SRC / 'main/java/dev/peanuts/PrefsFiles.java'))
         self.assertIn('PREFS = "console_shortcuts"', cs)
 

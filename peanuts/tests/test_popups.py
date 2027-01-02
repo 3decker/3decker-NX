@@ -130,7 +130,7 @@ class Wiring(unittest.TestCase):
             self.assertIn('r("%s", ' % r, sec, r)
             self.assertIn('put(m, "%s", ' % r, helps, r)
         self.assertIn('Popups.rows(a, card);', read(UI / 'LibrarySettings.java'))
-        self.assertIn('MODE_MULTI_PROCESS', p, 'the game\'s process reads the settings again from the file')
+        self.assertIn('SafePrefs.open(c, "peanuts")', p, 'the game\'s process reads the settings again from the file')
 
 
 if __name__ == '__main__':

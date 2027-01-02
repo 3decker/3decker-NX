@@ -38,7 +38,7 @@ final class TexPackUi {
     private static final String PICK = "tex_pack_pick", ID = "tex_pack_id@", WAS = "tex_pack_hires@";   // GameArt.PREF's file
     private static final Handler UI = new Handler(Looper.getMainLooper());
 
-    private static SharedPreferences prefs(Context c) { return c.getSharedPreferences(GameArt.PREF, Context.MODE_PRIVATE); }
+    private static SharedPreferences prefs(Context c) { return dev.peanuts.SafePrefs.open(c, GameArt.PREF); }
 
     static boolean has(String console) {
         return OtherGames.PSP.equals(console) && Psp.present() || OtherGames.DC.equals(console) && Dc.present() || OtherGames.GC.equals(console) && Gc.present();

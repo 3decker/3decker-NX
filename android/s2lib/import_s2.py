@@ -107,7 +107,7 @@ def convert_java(t, names, fname):
     # the packer's intent actions: their own, beside 3decker-NX's packer of the same names
     t = t.replace('"dev.nxnative.android.pack.', '"dev.nxnative.android.s2.pack.')
     # preferences: files of their own
-    t = t.replace('getSharedPreferences(', 'getSharedPreferences("s2_" + ')
+    t = prefs_calls(t)
     # the app's folders: s2/ inside each (packs, saves, temp, logs, the packer's unpack, keys)
     for meth in ('getExternalFilesDir(null)', 'getFilesDir()', 'getNoBackupFilesDir()', 'getCacheDir()', 'getExternalCacheDir()'):
         name = meth.split('(')[0]
@@ -130,7 +130,7 @@ def convert_java(t, names, fname):
     if fname == 'ThorProfile.java':   # the shared store: a retired bundled build stays while any console picks it (3decker-NX's own picks too, S2DriverKeep)
         old = 'java.util.Set<Object> keep = new java.util.HashSet<>(Prefs.of(c).getAll().values());'
         if old not in t: fail('ThorProfile.java: no dropRetired keep line')
-        t = t.replace(old, old + '\n        keep.addAll(S2DriverKeep.picks(Prefs.of(c).getAll(), c.getSharedPreferences("launcher", android.content.Context.MODE_MULTI_PROCESS).getAll()));', 1)
+        t = t.replace(old, old + '\n        keep.addAll(S2DriverKeep.picks(Prefs.of(c).getAll(), S2Dirs.prefs(c, "launcher").getAll()));', 1)
     if fname == 'DriverZip.java':   # in the shared store its unfinished installs have names of their own: neither side's clean-up (recover) takes the other's
         old = 'static final String INSTALLING = ".installing", REPLACED = ".replaced-";'
         if old not in t: fail('DriverZip.java: no INSTALLING / REPLACED line')
@@ -152,6 +152,18 @@ def convert_java(t, names, fname):
         if old not in t: fail('GameActivity.java: no NX_BUILD_TAG line')
         t = t.replace(old, '"NX_BUILD_TAG=" + Prefs.buildTag(this) + " \\u00b7 " + Prefs.buildTagAsterwake(this) + ', 1)
     return t
+
+
+def prefs_calls(t):
+    """Each getSharedPreferences(name, mode) as S2Dirs.prefs(context, "s2_" + name): the app's one way to open a settings file (its SafePrefs: several processes write it)"""
+    call = re.compile(r'((?:[A-Za-z_]\w*(?:\(\))?\.)*)getSharedPreferences\(\s*([^,()]+?)\s*,\s*(?:[\w.]+(?:\s*\|\s*[\w.]+)*)\s*\)')
+    out = []
+    for line in t.split('\n'):
+        if not line.lstrip().startswith(('*', '//', '/*')):
+            line = call.sub(lambda m: f'S2Dirs.prefs({m.group(1)[:-1] or "this"}, "s2_" + {m.group(2)})', line)
+            if 'getSharedPreferences(' in line.split('//')[0]: fail(f'a getSharedPreferences call not understood: {line.strip()}')
+        out.append(line)
+    return '\n'.join(out)
 
 
 NXAPP = '''package dev.nxnative.android.s2;
@@ -232,6 +244,13 @@ public final class S2Dirs {
     /** The app's one GPU driver store, beside 3decker-NX's own drivers (its ConsoleDrivers moves an older files/s2/gpu_drivers/ in once, when this is true) */
     public static final boolean SHARED_GPU_DRIVERS = true;
     public static File gpuDrivers(Context c) { return new File(c.getFilesDir(), "gpu_drivers"); }
+    /** How the app opens a settings file (its SafePrefs), set by its S2.files() before anything of this side runs */
+    public static volatile java.util.function.BiFunction<Context, String, android.content.SharedPreferences> prefs;
+    @SuppressWarnings("deprecation")
+    public static android.content.SharedPreferences prefs(Context c, String name) {
+        java.util.function.BiFunction<Context, String, android.content.SharedPreferences> p = prefs;
+        return p != null ? p.apply(c, name) : c.getSharedPreferences(name, Context.MODE_MULTI_PROCESS);
+    }
 }
 '''
 

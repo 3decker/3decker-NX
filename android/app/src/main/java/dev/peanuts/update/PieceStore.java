@@ -287,5 +287,5 @@ public final class PieceStore {
     }
 
     private static TreeSet<String> set(String s) { TreeSet<String> t = new TreeSet<>(Arrays.asList(s.split(","))); t.remove(""); return t; }
-    private static SharedPreferences prefs(Context c) { return c.getSharedPreferences(dev.peanuts.PrefsFiles.PIECES, Context.MODE_PRIVATE); }
+    private static SharedPreferences prefs(Context c) { return dev.peanuts.SafePrefs.open(c, dev.peanuts.PrefsFiles.PIECES); }
 }

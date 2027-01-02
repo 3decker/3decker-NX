@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	A veces, al abrir un juego, la app podía perder sus ajustes: las carpetas de las consolas, las opciones elegidas y los avisos ya vistos. Pasaba si dos partes de la app guardaban los ajustes a la vez. Ahora cada una espera su turno, y la app guarda una copia buena para recuperarlos si el archivo se daña. Lo que ya se perdió no se puede recuperar. Falta probarlo en más teléfonos.
+pt	Às vezes, ao abrir um jogo, o app podia perder as suas configurações: as pastas dos consoles, as opções escolhidas e os avisos já vistos. Acontecia quando duas partes do app salvavam as configurações ao mesmo tempo. Agora cada uma espera a sua vez, e o app guarda uma cópia boa para recuperá-las se o arquivo for danificado. O que já se perdeu não pode ser recuperado. Falta testar em mais celulares.
+en	Sometimes, when a game opened, the app could lose its settings: the console folders, the options chosen and the notices already seen. It happened when two parts of the app saved the settings at the same time. Now each one waits its turn, and the app keeps a good copy to recover them if the file is damaged. What was already lost cannot be recovered. Still to be tested on more phones.
+source	android SafePrefs; dm/tools/tests/test_android_safe_prefs.py

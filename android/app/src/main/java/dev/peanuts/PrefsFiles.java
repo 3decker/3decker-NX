@@ -4,7 +4,7 @@ package dev.peanuts;
  * Every SharedPreferences file the app keeps or reads (shared_prefs/&lt;name&gt;.xml), in one list, with the classes that open it. These names are on the
  * players' phones: never rename one (a renamed file loses what it held). A new file gets its line here; peanuts/tests/test_prefs_files.py checks that the
  * code opens no file this list lacks and that the list names no file the code no longer opens. The modes stay with their classes: a file the game's or the
- * Prepare process writes too is opened with MODE_MULTI_PROCESS (Prefs.open), so it is read again from the disk
+ * Prepare process writes too is read again from the disk and written under a lock. 3DECKER-NX: every one of them through SafePrefs
  */
 public final class PrefsFiles {
     private PrefsFiles() {}

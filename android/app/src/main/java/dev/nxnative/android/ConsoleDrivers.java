@@ -77,7 +77,7 @@ public final class ConsoleDrivers {
     }
 
     @SuppressWarnings("deprecation")
-    private static SharedPreferences s2Prefs(Context c) { return c.getSharedPreferences("s2_launcher", Context.MODE_MULTI_PROCESS); }
+    private static SharedPreferences s2Prefs(Context c) { return dev.peanuts.SafePrefs.open(c, "s2_launcher"); }
 
     private static String key(String console) { return "console_gpu_driver_" + console; }
     private static String appliedKey(String console) { return key(console) + "_applied"; }

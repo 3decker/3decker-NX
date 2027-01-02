@@ -114,13 +114,13 @@ public final class PeanutsPrefs {
     public static boolean tapPlays(Context c) { return of(c).getBoolean("tap_plays", false); }
     public static void tapPlays(Context c, boolean on) {
         of(c).edit().putBoolean("tap_plays", on).apply();
-        c.getSharedPreferences("s2_launcher", Context.MODE_MULTI_PROCESS).edit().putBoolean("tdx_tap_plays", on).apply();
+        SafePrefs.open(c, "s2_launcher").edit().putBoolean("tdx_tap_plays", on).apply();
     }
     /** 3DECKER-NX: at the launcher's start, the Switch 2 side's copy made equal to this one when they differ: a choice made before the mirroring (or a lost write)
      *  left S2 on the old behaviour until the switch was toggled again */
     public static void mirrorTapPlays(Context c) {
         boolean on = tapPlays(c);
-        SharedPreferences s2 = c.getSharedPreferences("s2_launcher", Context.MODE_MULTI_PROCESS);
+        SharedPreferences s2 = SafePrefs.open(c, "s2_launcher");
         if (s2.getBoolean("tdx_tap_plays", false) != on || !s2.contains("tdx_tap_plays")) s2.edit().putBoolean("tdx_tap_plays", on).apply();
     }
     public static void directNsp(Context c, boolean on) { of(c).edit().putBoolean("direct_nsp", on).apply(); }
@@ -408,7 +408,7 @@ public final class PeanutsPrefs {
         e.commit();
     }
     @SuppressWarnings("deprecation")
-    private static SharedPreferences besidePrefs(Context c) { return c.getSharedPreferences("peanuts_beside", Context.MODE_MULTI_PROCESS); }
+    private static SharedPreferences besidePrefs(Context c) { return SafePrefs.open(c, "peanuts_beside"); }
 
     /** The roots the library scans: the game folders first, then the update and DLC folders, then the build folders (walked the same two levels deep, so their
      *  {@code <title ID>/<name>.nup} entries are found); a folder in two lists once */

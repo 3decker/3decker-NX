@@ -23,7 +23,7 @@ final class BundledDrivers {
             try {
                 String[] names = app.getAssets().list(DIR);
                 if (names == null || names.length == 0) return;
-                SharedPreferences p = app.getSharedPreferences("bundled_drivers", Context.MODE_PRIVATE);
+                SharedPreferences p = dev.peanuts.SafePrefs.open(app, "bundled_drivers");
                 for (String n : names) {
                     if (!n.endsWith(".zip")) continue;
                     long size;

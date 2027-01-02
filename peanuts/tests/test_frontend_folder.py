@@ -66,11 +66,11 @@ class UpstreamNames(unittest.TestCase):
         self.assertIn('private static SharedPreferences prefs(Context c) { return Prefs.open(c, "games"); }', game)
         self.assertIn('prefs(c).getString("list", "[]")', game)
         self.assertIn('prefs(c).edit().putString("list", a.toString())', game)
-        self.assertIn('static SharedPreferences open(Context c, String name) { return c.getSharedPreferences(name, Context.MODE_MULTI_PROCESS); }',
+        self.assertIn('static SharedPreferences open(Context c, String name) { return dev.peanuts.SafePrefs.open(c, name); }',
                       read(UP / 'Prefs.java'))
         folder = read(LAUNCH / 'FrontendFolder.java')
         self.assertIn('LIST_PREFS = "games", LIST_KEY = "list";', folder)
-        self.assertIn('getSharedPreferences(LIST_PREFS, Context.MODE_MULTI_PROCESS).registerOnSharedPreferenceChangeListener(onList)', folder)
+        self.assertIn('SafePrefs.open(app, LIST_PREFS).registerOnSharedPreferenceChangeListener(onList)', folder)
         for name in ('dev.nxnative.android.Game.fromJson(o)', 'dev.nxnative.android.Game.ready(g)', 'o.getString("title_id")', 'o.getString("name")'):
             self.assertIn(name, folder)
 

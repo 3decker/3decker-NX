@@ -12,8 +12,7 @@ public final class PadPrefs {
     private PadPrefs() {}
 
     private static SharedPreferences of(Context c) {
-        @SuppressWarnings("deprecation") int mode = Context.MODE_MULTI_PROCESS;
-        return c.getSharedPreferences("controllers", mode);
+        return dev.peanuts.SafePrefs.open(c, "controllers");
     }
 
     /** The model's key (PadSetup.key: vendor, product and name; a pad AYN's mapping service re-sends, its name) */

@@ -1907,7 +1907,7 @@ public final class MainActivity extends Activity {
     /** 3DECKER-NX: little free storage (PhoneRoom), said before a start once a game and day; go is the start as asked. True when it asked */
     private boolean littleRoom(Game g, Runnable go) {
         long free = PhoneRoom.free(getCacheDir()), today = java.time.LocalDate.now().toEpochDay();
-        android.content.SharedPreferences said = getSharedPreferences("phone_room", MODE_PRIVATE);   // of this screen alone: no setting, in no backup of the settings
+        android.content.SharedPreferences said = dev.peanuts.SafePrefs.open(this, "phone_room");   // of this screen alone: no setting, in no backup of the settings
         if (g == null || !PhoneRoom.says(free, said.getLong(g.titleId, -1), today)) return false;
         said.edit().putLong(g.titleId, today).apply();
         new dev.peanuts.ui.Sheet(this).setTitle(dev.peanuts.ui.Lang.any(this, PhoneRoom.TITLE)).setMessage(dev.peanuts.ui.Lang.any(this, PhoneRoom.ASK).replace("{}", PhoneRoom.amount(free)))

@@ -23,7 +23,7 @@ import dev.peanuts.ui.Lang;
 final class RetroPads {
     private RetroPads() {}
 
-    private static SharedPreferences prefs(Context c, String console) { return c.getSharedPreferences("retro_pad_" + console, Context.MODE_PRIVATE); }
+    private static SharedPreferences prefs(Context c, String console) { return dev.peanuts.SafePrefs.open(c, "retro_pad_" + console); }
 
     static RetroPadLook look(Context c, String console) {
         SharedPreferences p = prefs(c, console);

@@ -7,7 +7,7 @@ import android.content.SharedPreferences;
 public final class UsersPrefs {
     private UsersPrefs() {}
 
-    static SharedPreferences of(Context c) { return c.getSharedPreferences("peanuts_users", Context.MODE_PRIVATE); }
+    static SharedPreferences of(Context c) { return dev.peanuts.SafePrefs.open(c, "peanuts_users"); }
 
     /** Off until the player turns it on in Settings › Users: a prompt nobody chose would stop frontend and shortcut starts for anyone with two users */
     public static int whoMode(Context c) { return of(c).getInt("who_plays", WhoPlays.DONT_ASK); }

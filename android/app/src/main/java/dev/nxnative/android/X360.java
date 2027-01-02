@@ -31,8 +31,8 @@ final class X360 {
     private static final String TOLD = "x360_told";   // in the game process's own preferences
 
     /** Whether the player has read what to expect of it (GbaActivity, before the first game) */
-    static boolean told(Context c) { return c.getSharedPreferences(CONSOLE, Context.MODE_PRIVATE).getBoolean(TOLD, false); }
-    static void tell(Context c) { c.getSharedPreferences(CONSOLE, Context.MODE_PRIVATE).edit().putBoolean(TOLD, true).apply(); }
+    static boolean told(Context c) { return dev.peanuts.SafePrefs.open(c, CONSOLE).getBoolean(TOLD, false); }
+    static void tell(Context c) { dev.peanuts.SafePrefs.open(c, CONSOLE).edit().putBoolean(TOLD, true).apply(); }
 
     /** On a phone that cannot run it: why it is not among the consoles */
     static void notHere(Activity a) {

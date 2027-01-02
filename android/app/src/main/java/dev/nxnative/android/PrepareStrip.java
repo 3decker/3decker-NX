@@ -260,7 +260,7 @@ final class PrepareStrip extends LinearLayout {
 
     // ---- What stopped, said once ----
 
-    private SharedPreferences told() { return a.getSharedPreferences("prepare_strip", Context.MODE_PRIVATE); }
+    private SharedPreferences told() { return dev.peanuts.SafePrefs.open(a, "prepare_strip"); }
 
     /** Whether an end at this time is news: after the last one said, and after this version first ran */
     private boolean news(String side, long at) {

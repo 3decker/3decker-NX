@@ -7,7 +7,7 @@
   game, Nextendo's reason, the mods.
 - The game's files (its version, its mods) are read off the UI thread (the version is kept for Nextendo.status, which checks it against the
   signed catalog), and the page is laid again only when they changed, so the page never loops.
-- The game's switch is read by the game's process (MODE_MULTI_PROCESS, written with commit) and PlayMode keeps a start offline when it is off."""
+- The game's switch is read by the game's process (SafePrefs, written with commit) and PlayMode keeps a start offline when it is off."""
 import re
 import unittest
 from pathlib import Path
@@ -62,7 +62,7 @@ class Wiring(unittest.TestCase):
         way = way[:way.index('\n    }\n')]
         self.assertIn('case CONNECT: case SIGN_IN_AGAIN: connect(a, uid, again); break;', way, 'Connect signs in the user the page was laid out for')
         self.assertNotIn('defaultUid', way, 'not whoever is the default when the button is pressed')
-        self.assertIn('getSharedPreferences(PREFS, Context.MODE_MULTI_PROCESS)', a)
+        self.assertIn('SafePrefs.open(c, PREFS)', a)
         self.assertIn('.commit();', a[a.index('static void on(Context c, String titleId, boolean on)'):][:200])
 
     def test_play_mode_honours_the_switch(self):

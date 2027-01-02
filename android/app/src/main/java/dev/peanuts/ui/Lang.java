@@ -114,7 +114,7 @@ public final class Lang {
     /** 3DECKER-NX: the language choice's file, as Prefs.open opens a file more than one process writes (MODE_MULTI_PROCESS: read again when another process
      *  wrote it). Every process runs syncLocale at its start; the launcher's picker writes it too. Not through Prefs (this class builds alone for the JVM tests) */
     @SuppressWarnings("deprecation")
-    private static android.content.SharedPreferences prefs(Context c) { return c.getSharedPreferences("app_language", Context.MODE_MULTI_PROCESS); }
+    private static android.content.SharedPreferences prefs(Context c) { return dev.peanuts.SafePrefs.open(c, "app_language"); }
 
     public static String code(Context c) { return prefs(c).getString(KEY, ""); }
 

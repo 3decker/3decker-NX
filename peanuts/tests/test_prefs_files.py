@@ -8,8 +8,8 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 SRC = REPO / 'android/app/src'
 LIST = SRC / 'main/java/dev/peanuts/PrefsFiles.java'
-# getSharedPreferences(name, ...), Prefs.open(c, name), and the classes' own prefs(c, name) helpers; name a literal or a constant
-CALL = re.compile(r'(?:getSharedPreferences\(|\b(?:Prefs\.open|Upstream\.prefs|Up\.prefs|prefs)\(\s*\w+\s*,\s*)("([^"]+)"|([A-Za-z_][\w.]*))\s*[,)]')
+# SafePrefs.open(c, name) and look(c, name), Prefs.open(c, name), and the classes' own prefs(c, name) helpers; name a literal or a constant
+CALL = re.compile(r'(?:\b(?:SafePrefs\.(?:open|look)|Prefs\.open|Upstream\.prefs|Up\.prefs|prefs)\(\s*[\w.]+(?:\(\))?\s*,\s*)("([^"]+)"|([A-Za-z_][\w.]*))\s*[,)]')
 
 
 def java_files():

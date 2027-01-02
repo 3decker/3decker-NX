@@ -26,7 +26,7 @@ final class GcPads {
         File f = new File(ext, "dolphin/Config/GCPadNew.ini"), tmp = new File(f.getPath() + ".tmp");
         try {
             String ini = f.isFile() ? new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8) : "";
-            SharedPreferences p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            SharedPreferences p = dev.peanuts.SafePrefs.open(c, PREFS);
             Set<Integer> axes = new HashSet<>();
             for (InputDevice.MotionRange r : pad.getMotionRanges()) if ((r.getSource() & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK) axes.add(r.getAxis());
             Map<String, String> want = GcPadMap.lines("Android/" + pad.getControllerNumber() + "/" + pad.getName(), axes);   // Dolphin's name for it: its ID is the controller number

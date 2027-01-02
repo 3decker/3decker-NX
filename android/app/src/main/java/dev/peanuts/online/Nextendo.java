@@ -161,7 +161,7 @@ public final class Nextendo {
         return true;
     }
     private static final String SHOW_PLAYING = "showPlaying.";
-    private static SharedPreferences choices(Context c) { return c.getSharedPreferences("peanuts_online_choices", Context.MODE_PRIVATE); }
+    private static SharedPreferences choices(Context c) { return dev.peanuts.SafePrefs.open(c, "peanuts_online_choices"); }
     /** The phone's country: its SIM's, else the mobile network's, else the region setting's (roaming keeps the home flag) */
     public static String phoneCountry(Context c) {
         String sim = null, net = null;

@@ -59,7 +59,7 @@ final class GcPanel {
     }
 
     /** A file of this process: the app's own is written by the others */
-    private SharedPreferences prefs() { return a.getSharedPreferences(dev.peanuts.PrefsFiles.GC_SECOND, Context.MODE_PRIVATE); }
+    private SharedPreferences prefs() { return dev.peanuts.SafePrefs.open(a, dev.peanuts.PrefsFiles.GC_SECOND); }
 
     /** The in-game menu's line; null on a device with one screen */
     String menuWords() {
