@@ -1402,15 +1402,16 @@ int vka_tex_gw_tbuf_pending(uint64_t addr, uint64_t n) {
     int r = 0;
     // (none kept: nothing to look for. Most games never store through a texel buffer, and this is asked for every read-only texel buffer of every draw. The stores
     // are recorded by the thread that asks, so a count read as 0 here is 0)
-    if (!atomic_load_explicit(&g_gw_tb, memory_order_relaxed)) return 0;
+    int moved = VKA_ENV("DM_VK_TBUF_GW_COPY", 0) != 0 && atomic_load_explicit(&g_ngw_atom, memory_order_acquire);   // 3DECKER-NX: buffer copies and fills count too (vka_tbuf_gw_counts)
+    if (!moved && !atomic_load_explicit(&g_gw_tb, memory_order_relaxed)) return 0;
     if (!addr && n == UINT64_MAX) return 1;
-    if (!gwf_may_hit(&g_gwtbf, addr, n)) return 0;   // PEANUTS: lock-free chunk filter
+    if (!gwf_may_hit(moved ? &g_gwf : &g_gwtbf, addr, n)) return 0;   // PEANUTS: lock-free chunk filter
     pthread_mutex_lock(&g_tmu);
     // The newest completed fence as this submission's prepare read it (g_gw_done), not as it is now: the fence watcher raises it at any moment, and an answer that
     // went from 1 to 0 while a submission was recorded sent a draw to bytes that are uploaded again only at the next prepare (where the write is dropped and the
     // textures over it are re-uploaded). So the answer changes at a prepare, or by a store this thread records
     uint64_t done = g_gw_done;
-    for (int i = g_ngw - 1; i >= 0 && !r; i--) r = vka_tbuf_gw_pending(g_gw[i].lo, g_gw[i].hi, g_gw[i].fence, g_gw[i].kind == GW_OPAQUE && g_gw[i].value, addr, addr + n, done);
+    for (int i = g_ngw - 1; i >= 0 && !r; i--) r = vka_tbuf_gw_pending(g_gw[i].lo, g_gw[i].hi, g_gw[i].fence, vka_tbuf_gw_counts(g_gw[i].kind == GW_OPAQUE && g_gw[i].value, g_gw[i].kind == GW_COPY || g_gw[i].kind == GW_FILL, moved), addr, addr + n, done);
     pthread_mutex_unlock(&g_tmu);
     return r;
 }

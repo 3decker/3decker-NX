@@ -554,6 +554,8 @@ OPTION_LEDGER = [   # (title ID, row, entry)
     ('0100C56010FD8000', 'DM_VK_DUAL_MAKE', {'class': 'repair', 'what': "DM_VK_DUAL_MAKE=1 for this game (vka_dualsrc.h; vka_shader.c fs_module): a pixel shader's colour output 1 as target 0's second blend source, made from the library's module while the game runs",
      'why': "3DECKER-NX, recommend any: three of its pixel shaders blend with a SRC1 factor and have no such module, so the second source read as zero (reports #5572, #5667); untested here",
      'retire': "the module is made for every game that blends so, once phone runs show the same pictures"}),
+    ('0100C56010FD8000', 'DM_VK_TBUF_GW_COPY', {'class': 'choice', 'what': "DM_VK_TBUF_GW_COPY=1 for this game (vka_tbuf.h vka_tbuf_gw_counts): a buffer texture over an unfinished buffer copy or fill is not read through the CPU's older bytes",
+     'why': "a player option, off, a test: two phones stop in a frame that reads 16-byte buffer textures as images shortly before (reports #7903, #8352). That the game copies into them is not known. Not run on a phone"}),
     ('0100BDB01A0E6000', 'DM_VK_DUAL_MAKE', {'class': 'repair', 'what': "DM_VK_DUAL_MAKE=1 for this game (vka_dualsrc.h; vka_shader.c fs_module): a pixel shader's colour output 1 as target 0's second blend source, made from the library's module while the game runs",
      'why': "3DECKER-NX, recommend any: the same renderer as EA SPORTS FC 25, whose logs name such shaders; dual_want.tsv has the five ibuhs (MIT) met, this is for any other. Untested here",
      'retire': 'the library gives every pixel shader that can have one a second blend source, or a list of this game names them'}),
