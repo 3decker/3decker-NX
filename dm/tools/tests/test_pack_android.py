@@ -87,6 +87,31 @@ class Builds(unittest.TestCase):
         self.assertEqual(pack_android.unregistered(G(), {'main': 'ee', 'subsdk0': 'ff'}), {'main': ['aa', 'cc']}, 'an unknown main; a module no row names is not listed')
 
 
+class RewriteWorkers(unittest.TestCase):
+    """3DECKER-NX: the number of rewrite workers asked for (pc-prep's -RewriteJ, as DM_REWRITE_J) reaches each module's rewrite; it was replaced by the PC's threads"""
+    SIZES = {'main': 90, 'sdk': 9, 'subsdk0': 1}
+
+    def share(self, asked):
+        env = {k: v for k, v in os.environ.items() if k != 'DM_REWRITE_J'}
+        with patch.dict(os.environ, {**env, **({} if asked is None else {'DM_REWRITE_J': asked})}, clear=True), patch.object(pack_android.os, 'cpu_count', return_value=20):
+            return pack_android.rewrite_share(self.SIZES)
+
+    def test_the_number_asked_for(self):
+        self.assertEqual(self.share('6'), {'main': 5, 'sdk': 1, 'subsdk0': 1})
+        self.assertEqual(self.share('1'), {'main': 1, 'sdk': 1, 'subsdk0': 1})
+
+    def test_without_one_the_threads_of_the_pc(self):
+        for none in (None, ''): self.assertEqual(self.share(none), {'main': 18, 'sdk': 2, 'subsdk0': 1})
+
+    def test_no_number(self):
+        for bad in ('0', '-1', 'many'):
+            with self.subTest(bad=bad), self.assertRaisesRegex(SystemExit, 'must be a positive integer'): self.share(bad)
+
+    def test_it_reaches_the_rewriter(self):
+        src = inspect.getsource(pack_android.rewrite)
+        self.assertIn('share = rewrite_share(sizes)', src); self.assertIn('DM_REWRITE_J=str(share[m])', src); self.assertNotIn('cpu_count', src)
+
+
 class Progress(unittest.TestCase):
     """The phone's rewrite step: a tool run in process passes its progress lines on, placed in the module's share of the step's 1000 (Prepare's bar)"""
     def test_run_in_process_passes_progress_on_in_the_module_share(self):

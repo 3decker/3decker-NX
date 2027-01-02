@@ -167,7 +167,7 @@ The pack has three steps that can run in parallel, each with its own setting. Pa
 
 | Step | Setting | Default |
 |---|---|---|
-| Code rewrite | `-j N`: modules rewritten at once (each also splits some of its own work over `DM_REWRITE_J`, set from the cores) | 2 |
+| Code rewrite | `-j N`: modules rewritten at once (each also splits some of its own work over `DM_REWRITE_J` processes: the number in the environment, else the PC's threads, shared by the modules' size) | 2 |
 | Shader split | the environment's `J`: processes | 8 |
 | Shader library | `-J N`: shaders translated at once | 8 |
 
