@@ -176,7 +176,6 @@ class Cores(unittest.TestCase):
             self.assertIn('uint64_t retro_game_frames(void)', added(patch), lib)
             self.assertIn(line, added(patch), lib)
         self.assertIn('retro_game_frames;', read(ANDROID / 'dclib/exports.map'))
-        self.assertIn('return g_guest_swaps.load(', added(ANDROID / 'x360lib/patches/x360-3decker.patch'))
 
     def test_libretrodroid(self):
         a = added(ANDROID / 'gbalib/patches/libretrodroid-frames.patch')

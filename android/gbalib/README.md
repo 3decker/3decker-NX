@@ -49,7 +49,7 @@ with NDK 28.2.13676358 and CMake 3.31.6, and Git:
    | PlayStation | the game put another picture of its memory on show (GP1 05h), once at most for each of the console's. A game that always shows the same one gives no number | `ps1lib/patches/swanstation-frames.patch` |
    | Dreamcast | Flycast showed a picture it had drawn and not shown yet | `dclib/patches/flycast-frames.patch` |
    | PlayStation 2 | the emulator's own judgement of a new picture: the buffer on show is another one, or was drawn to | `ps2lib/patches/armsx2-frames.patch` |
-   | Xbox 360 | the game's own swaps (`g_guest_swaps`) | `x360lib/patches/x360-3decker.patch` |
+   | Xbox 360 | nothing yet: its count comes with its next engine | |
    | Game Boy, DS, NES, Super Nintendo, Sega, Saturn and the small consoles | nothing: these consoles draw the screen anew each time, or their cores do not say when a game finished a picture | |
 2. **mGBA's libretro core** with mGBA's own CMake (`BUILD_LIBRETRO=ON`, `DISABLE_DEPS=ON`, every frontend, OpenGL, debugger and scripting option off),
    arm64-v8a, Android API 29, 16 KB pages (`ANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES`). It goes into `project/gba/jniLibs/arm64-v8a/libmgba_libretro_android.so`.
