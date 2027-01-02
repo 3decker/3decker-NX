@@ -954,6 +954,7 @@ final class NewLines {
         "function sync() {",
         "game folders: %s is on the list:",
         "game folders: %s not added:",
+        "game pictures %%.1f a second, %%d since it was opened",
         "has the main the app takes, and another",
         "if (!polled()) return false;",
         "if (document.activeElement !== l[at]) mine = l[at];",
