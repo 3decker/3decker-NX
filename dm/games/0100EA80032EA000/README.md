@@ -79,29 +79,36 @@ RomFS and 40 from `main`. Two of them are sead's primitive drawer.
 - On 1,230 MB or less the game is not started and the notice says why (`a32_host_app.c` `too_short_stop`, `crash-a32-heap-short`): nobody got past the title there. `DM_A32_SHORT_START=1` starts
   it all the same; a preparation's own start goes on. From 1,232 to 1,544 MB nothing is known, so it starts.
 
-### Design, not built: two heaps outside the region
+### The cut costs sounds
 
-The region is one range, but `SoundHeap` (360 MB) and `CourseSelectCacheMgr` (180 MB) could lie in others, as Luigi's Mansion 2 HD's transient pool does (`lm2_second_range`).
-On the phone of 3376 that is 1,230 + 540 = 1,770 MB as it were, over the 1,760 MB `DM_A32_HEAP_FIT` aims at, with 768 MB and about 716 MB free in two other ranges (the modules, stacks and
-alias come out of the second). `SoundHeap` alone is not enough there: 1,590 MB, 1,636 MB with
-`CourseCacheMgr` at 24 MB, and the 10 minutes at 1,546 MB with both cuts amount to 1,728 MB. On the 1,546-1,578 MB phones it would be, uncut, where 360 MB are left in one range.
+Reports 8336, 7259, 4286, 2951 and 1740 (Adreno 740, Android 13, regions of 1,561-1,577 MB, the option on) have music or sounds missing: the world map, the end of a level, the opening.
+Every region between 1,546 and 1,626 MB gets a `SoundHeap` of 224 MB, so they all had it; the reports' logs leave out the line that says it.
 
-1. After the region is made, and only while it is below 1,696 MB, reserve a block for each heap with `a32_mem_reserve`. One that does not fit, or that leaves the host less than 64 MB, is not made, and today's cut applies.
-2. In `heap_create_hook`, a create of one of the two names is answered from its block. Two ways: sead's own create from an address and a size (what makes a root heap), or the normal
-   create with the parent's `tryAlloc` (already hooked) answering that one request with the block.
-3. `heap_cap` counts the blocks as part of the region, so nothing is cut twice.
-4. The blocks are committed when used and kept until the game ends, so a heap destroyed and made again gets the same one.
+What main 1.0.2 does, read in its code:
 
-To read in the game's code first (main 1.0.2); each can rule a way out:
+- What is left of `SoundHeap` after `SoundHeapSub`'s 10 MB margin is one `nn::atk::SoundHeap` (`main+0x8dc154`, size 0: all the free memory less 16 bytes), the default one for `LoadData` (`main+0x8dcfb4`).
+- Each scene and each course theme loads its groups of `Sound.bfsar` into it (`main+0x815c90`, `main+0x817744`: ids `0x6000000` on).
+- A file of a group that does not fit gets null from the heap (`main+0x8b3640`), the load answers 0 and the files after it in the group are not loaded (`main+0x8b3444`).
+- The scene's loader ignores that answer and goes on (`main+0x815eb0`). Nothing is logged and nothing closes: those sounds are simply not there.
 
-- What `ExpHeap::create` (`main+0x8f5d68`) does with the block and the parent: where the heap object goes, which list of children it enters, under which lock.
-- Destroying: whether the block goes back through the parent's free, which expects a header in front of it that a block from outside does not have.
-- How the heap of a pointer is found when it is freed: if from the root heaps down by address range, a block outside the root is never found and `operator delete` fails or does nothing. A second root heap would be found, if the list has a free place.
-- Everything else that compares an address with the arena or the root heap, and what walks the children (free size, adjusting, the current heap of a thread).
-- How often each heap is made and destroyed, by which thread, and whether `CacheHeapA` and `CacheHeapB` (inside `CourseSelectCacheMgr`) and `SoundHeapSub` take their memory from it alone.
-- Whether the memory goes to the audio renderer or an NVN pool and is checked with `QueryMemory`: `a32_os.c` `query` answers "free" for a range it does not know.
+So a heap too small for a scene gives silence and not a crash. That 224 MB is too small is likely and not measured: 211 of `SoundHeapSub`'s 214 MB were touched in the title and the demo, and nobody has measured
+how much the game touches with all 360.
 
-Then, on a phone with room: `SoundHeap` alone with `DM_A32_HEAP_MB=1546`, both with `DM_A32_HEAP_MB=1230` (and `DM_A32_SHORT_START=1`); several courses, the world map, going back to the title, no `could not give` line.
+### SoundHeap outside the region (`DM_A32_POOL_OUT=1`, off, not run on a phone)
+
+The phones of those reports have a second free range of 456-472 MB, where the 360 MB fit whole. With the switch and "Fit in 32-bit memory", on a region below 1,696 MB:
+
+- The block is reserved after the region, the stacks and the alias (`a32_host_app.c` `second_range`, as Luigi's Mansion 2 HD's transient pool). One that does not fit, or that leaves the host less than 64 MB,
+  is not made, and the cut above applies.
+- `SoundHeap` is made in it by the game's own create from an address and a size (`main+0x8f6050`, what makes the root heap): no parent, so destroying it gives nothing back to one (`main+0x8f61e8`).
+- It goes on the game's list of heaps without a parent other than the root (`main+0xcceec0`, room for 4). Finding the heap of a pointer reads that list after the root's (`main+0x8faa10`), so `operator delete` works in
+  it. Nothing in the game fills the list.
+- The game makes it once, at its start (`main+0x825ddc`), and its pointer (`main+0xc7f554`) is read once more, to start the sound system: no code that destroys it was found.
+- Its 360 MB count as part of the region: `CourseCacheMgr` keeps its 70 MB.
+
+On 1,230 MB that is not enough (1,590 MB). `CourseSelectCacheMgr` (180 MB) would have to go out too; not built.
+To check on a phone: `DM_A32_HEAP_MB=1574` with `DM_A32_HEAP_LOG=1`, first without and then with `DM_A32_POOL_OUT=1`: the music of the world map and of a level's end, `SoundHeapSub`'s touched MB, no
+`could not give` line, several courses and going back to the title.
 
 ## Rendering
 

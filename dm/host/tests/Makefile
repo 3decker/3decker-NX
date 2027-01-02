@@ -442,6 +442,10 @@ $(B)/t_a32_where: t_a32_where.c ../a32/a32_where.h ../a32/a32_host_app.c | $(B)
 run: $(B)/t_a32_fit.ran   # 3DECKER-NX: a smaller block for a 32-bit game's refused request
 $(B)/t_a32_fit: t_a32_fit.c ../a32/a32_fit.h | $(B)
 	$(CLANG) -O1 -Wall -Wextra -Werror -o $@ t_a32_fit.c
+run: $(B)/t_a32_outside.ran   # 3DECKER-NX: a game's largest heap outside the heap region (DM_A32_POOL_OUT)
+$(B)/t_a32_outside: t_a32_outside.c ../a32/a32_host_app.c | $(B)
+	sed -n '/^typedef struct { const char \*module, \*build, \*game; uint32_t fwd, body/,/^static uint32_t g_try_alloc; /p' ../a32/a32_host_app.c | sed '$$d' > $(B)/a32_outside_body.h
+	$(CLANG) -O1 -Wall -Wextra -Werror -D_GNU_SOURCE -I$(B) -o $@ t_a32_outside.c
 run: $(B)/t_crash_insn.ran   # 3DECKER-NX: the address register of the instruction a crash stands on
 $(B)/t_crash_insn: t_crash_insn.c ../crash_insn.h | $(B)
 	$(CLANG) -O1 -Wall -Wextra -Werror -o $@ t_crash_insn.c

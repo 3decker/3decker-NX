@@ -75,6 +75,7 @@ static void query(a32_os *os, uint32_t a, memory_info *mi) {
     int n = 0;
     for (int i = 0; i < os->rt->n_mods && n < 64; i++) k[n++] = (typeof(k[0])){os->rt->mods[i].base, os->rt->mods[i].size, MS_CODE, PERM_RX};
     if (os->heap_size) k[n++] = (typeof(k[0])){os->heap_lo, os->heap_size, MS_NORMAL, PERM_RW};
+    if (os->far_size) k[n++] = (typeof(k[0])){os->far_lo, os->far_size, MS_NORMAL, PERM_RW};   /* 3DECKER-NX */
     k[n++] = (typeof(k[0])){os->tlr_lo, os->tlr_end - os->tlr_lo, MS_THREAD_LOCAL, PERM_RW};
     for (uint32_t i = 0; i < os->mapped_n; i++) k[n++] = (typeof(k[0])){os->mapped[i].dst, os->mapped[i].size, MS_STACK, PERM_RW};
     memset(mi, 0, sizeof *mi);

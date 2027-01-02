@@ -8,6 +8,7 @@
 typedef struct a32_os {
     a32_rt *rt;
     uint32_t heap_lo, heap_max, heap_size;   /* heap region: reserved heap_max, committed heap_size (SetHeapSize) */
+    uint32_t far_lo, far_size;               /* 3DECKER-NX: a block of the game's heap memory outside the heap region (DM_A32_POOL_OUT); QueryMemory answers it as heap. 0: none */
     uint32_t heap_taken;                     /* 3DECKER-NX: taken from the heap region's top for the host (a32_os_heap_take); heap_max is what is left */
     uint32_t heap_told;                      /* 3DECKER-NX: the game has asked where the heap region is, or how large (GetInfo 4, 5): it cannot be moved any more */
     uint32_t stack_lo, stack_size;           /* stack region (MapMemory destinations) */
