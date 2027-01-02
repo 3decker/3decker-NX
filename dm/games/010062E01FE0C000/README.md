@@ -71,10 +71,10 @@ The two rate-offset kinds are new in `fpslocker_rows.h` for this config. On the 
 | #7682 | Adreno 644, the same model | 3decker-NX Turnip 2026.12.29 (`8e3d04e2f4`) | 2.1.4 | 965 |
 | #36 | Adreno 650 | 27.0.0-R2 (`2648b2059f`) | 1.5.1 | 14979 |
 
-- **The same place each time:** the game makes 104 submissions a frame, and in all three logs the GPU had finished the 16th of its frame and not the 17th. On the two Adreno 644 it is as the first 3D scene begins, on the Adreno 650 after about five minutes.
-- **What that submission holds** differs: 359 draws (#8317), 292 (#7682), and in #36 so few that it was recorded in about 0.1 ms. No dispatch or indirect draw is in what was being recorded. So it is probably not the amount of work, but something the submission does each frame.
+- **The same place each time:** the game makes 104 submissions a frame, and in all three logs the GPU had finished the 16th of its frame and not the 17th (the engine names it in #8317 and #7682; in #36 it is inferred from the last lines of its trace). On the two Adreno 644 it is probably as the first 3D scene begins, on the Adreno 650 after about five minutes.
+- **What that submission holds** differs: 359 draws (#8317), 292 (#7682), and in #36 so few that it was recorded in about 0.1 ms. The logs do not say whether it holds dispatches or indirect draws. So it is probably not the amount of work, but something the submission does each frame.
 - **Not the cause:** one driver build (two differ), the resolution scale (0.75 and 1) or the console mode (handheld and docked). The driver gave no page fault in #7682 ("GPU hang or fault, no page fault recorded"); the other two have no fault report. Our own Turnip did not help.
-- **Where it does not happen:** #52 (Adreno 650, 27.0.0-R2), #5155 (Adreno 810) and #7669 (the same Adreno 644 model, two minutes) are rated as working, so it does not come every time.
+- **It does not come every time:** #52 is the same phone model, driver and app version as #36, and played 37 minutes. #5155 (Adreno 810) and #7669 (the same Adreno 644 model, two minutes) are rated as working too.
 - **A guess:** Turnip's low-resolution depth (LRZ), as in [the shadow map of 010093C01F256000](../010093C01F256000/README.md#shadow-maps-on-turnip). Nothing in these logs names it.
 - **What to ask for:** one run with the Turnip render mode **No early depth test (nolrz)**. If it still stops, a run with Advanced settings › **Find what the GPU stops in** at *Passes and compute*: the next report then says which kind of step it was.
 
