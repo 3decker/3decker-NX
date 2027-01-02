@@ -18,7 +18,7 @@ HEAD = r'''
 #define LOG(...) ((void)0)
 #define LOGQ(...) ((void)0)
 enum { FRAME_MAX = 1024 };
-typedef struct { int sink_logged; _Atomic uint64_t frames, nonsilent; unsigned win_frames, win_nonsilent, win_peak; } ar_t;
+typedef struct { int sink_logged, cmds; _Atomic uint64_t frames, nonsilent; unsigned win_frames, win_nonsilent, win_peak; } ar_t;
 int dm_guest_ptr4;
 static int ar_index(ar_t *a) { (void)a; return 0; }
 static uint32_t up_3_2(ar_t *a, const int32_t *in, uint32_t n, int32_t *out) { (void)a; (void)in; (void)out; return n; }

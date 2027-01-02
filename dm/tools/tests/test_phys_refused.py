@@ -22,6 +22,7 @@ static module_t *module_of(const void *p) {
     for (int i = 0; i < 2; i++) if ((uintptr_t)p - (uintptr_t)mods[i].base < mods[i].size) return &mods[i];
     return NULL;
 }
+static module_t *dm_sdk_module(void) { return &mods[1]; }
 static int plat_mem_read(uint64_t a, void *out, size_t n) { memcpy(out, (const void *)(uintptr_t)a, n); return 0; }
 static void mem_init(void) {}
 static uint8_t *g_alias = (uint8_t *)0x4010000000; static size_t g_alias_cap = 0x118000000;
