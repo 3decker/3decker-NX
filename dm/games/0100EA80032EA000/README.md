@@ -103,6 +103,7 @@ The phones of those reports have a second free range of 456-472 MB, where the 36
 - `SoundHeap` is made in it by the game's own create from an address and a size (`main+0x8f6050`, what makes the root heap): no parent, so destroying it gives nothing back to one (`main+0x8f61e8`).
 - It goes on the game's list of heaps without a parent other than the root (`main+0xcceec0`, room for 4). Finding the heap of a pointer reads that list after the root's (`main+0x8faa10`), so `operator delete` works in
   it. Nothing in the game fills the list.
+- The game makes it once, at its start (`main+0x825ddc`), and its pointer (`main+0xc7f554`) is read once more, to start the sound system: no code that destroys it was found.
 - Its 360 MB count as part of the region: `CourseCacheMgr` keeps its 70 MB.
 
 On 1,230 MB that is not enough (1,590 MB). `CourseSelectCacheMgr` (180 MB) would have to go out too; not built.
