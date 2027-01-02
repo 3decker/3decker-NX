@@ -5566,9 +5566,9 @@
     "todas"
    ],
    "text": {
-    "es": "La copia de tus partidas que la app hace antes de actualizarse ahora se puede restaurar desde la app: todas o las de un solo juego. Antes se guarda aparte lo que tienes, así que puedes volver atrás, y ninguna copia se borra. Está en Ajustes › Biblioteca › Partidas de todos los juegos › Copias de partidas antes de actualizar. No lo hemos probado en un teléfono.",
-    "pt": "A cópia dos seus salvamentos que o app faz antes de se atualizar agora pode ser restaurada pelo próprio app: todos ou os de um só jogo. Antes, o que você tem é guardado à parte, então dá para voltar atrás, e nenhuma cópia é apagada. Ainda não testamos em um celular.",
-    "en": "The copy of your saves that the app makes before it updates can now be restored from the app: all of them or one game's. What you have is copied aside first, so you can go back, and no copy is deleted. It is in Settings › Library › Saves of every game › Backups before updates. Not tested on a phone yet."
+    "es": "La copia de tus partidas que la app hace antes de actualizarse ahora se puede restaurar desde la app: todas o las de un solo juego (las de GameCube vuelven todas juntas, y las de 3DS no están en la copia). Antes se guarda aparte lo que tienes, así que puedes volver atrás, y ninguna copia se borra. Está en Ajustes › Biblioteca › Partidas de todos los juegos › Copias de partidas antes de actualizar. No lo hemos probado en un teléfono.",
+    "pt": "A cópia dos seus salvamentos que o app faz antes de se atualizar agora pode ser restaurada pelo próprio app: todos ou os de um só jogo (os de GameCube voltam todos juntos, e os de 3DS não estão na cópia). Antes, o que você tem é guardado à parte, então dá para voltar atrás, e nenhuma cópia é apagada. Ainda não testamos em um celular.",
+    "en": "The copy of your saves that the app makes before it updates can now be restored from the app: all of them or one game's (GameCube saves come back all together, and 3DS saves are not in the copy). What you have is copied aside first, so you can go back, and no copy is deleted. It is in Settings › Library › Saves of every game › Backups before updates. Not tested on a phone yet."
    },
    "area": "partidas"
   },
