@@ -1,0 +1,9 @@
+games	-
+area	consolas
+kind	arreglo
+status	en prueba
+tier	todas
+es	Nintendo 3DS: en un teléfono plegable abierto, una tableta o una pantalla casi cuadrada, los botones táctiles se ven enteros. Antes R y A podían quedar fuera por la derecha. Los que tú moviste se quedan donde los pusiste, salvo que estén fuera de la pantalla, y cada pantalla del plegable guarda los suyos. No lo hemos probado en un teléfono.
+pt	Nintendo 3DS: em um celular dobrável aberto, um tablet ou uma tela quase quadrada, os botões de toque aparecem inteiros. Antes R e A podiam ficar fora pela direita. Os que você moveu ficam onde você os colocou, a menos que estejam fora da tela, e cada tela do dobrável guarda os seus. Ainda não testamos em um celular.
+en	Nintendo 3DS: on an unfolded phone, a tablet or a nearly square screen, the touch buttons are whole. Before, R and A could be off the right edge. The ones you moved stay where you put them, unless they are outside the screen, and each screen of a fold keeps its own. Not tested on a phone yet.
+source	azahar-2127.1.1-buttons.patch; test_android_n3ds_buttons.py

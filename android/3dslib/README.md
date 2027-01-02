@@ -24,11 +24,25 @@ opens Azahar's own game list (`N3ds.java`). Azahar asks for its user folder the 
 1. Azahar at tag `2127.1.1` with its submodules, and `azahar-2127.1.1-3decker.patch` (this folder) applied, the part under
    `externals/libadrenotools` inside that submodule (`git apply` from the top of the checkout does both: the patch names those paths).
    Then `azahar-2127.1.1-wake.patch` (this folder) on top of it: see [After the handheld sleeps](#after-the-handheld-sleeps).
-   Then `azahar-2127.1.1-fixes.patch` (this folder), last: see [Later fixes from Azahar](#later-fixes-from-azahar).
+   Then `azahar-2127.1.1-fixes.patch` (this folder): see [Later fixes from Azahar](#later-fixes-from-azahar).
+   Then `azahar-2127.1.1-buttons.patch` (this folder), last: see [The touch buttons on any screen](#the-touch-buttons-on-any-screen).
 2. Its build needs JDK 17, Android SDK 37, NDK 27.3.13750724 and CMake 3.25 or newer. From `src/android`:
    `gradlew :app:assembleRelease -x verifyReleaseResources` (the resource check of a library build does not see its navigation graphs, which the
    AAR does carry).
 3. Copy `src/android/app/build/outputs/aar/app-release.aar` here as `azahar-3ds.aar`.
+
+### Only the touch buttons
+
+The buttons patch changes no native code and no resources, so the AAR of 2.1.9 is the one of 2.1.8 (sha256 `9828152b850eb2aa39b48f354aaf5a828295041919cfb9da1556f45c7a3e3355`: the first three patches) with four classes of `classes.jar`:
+`InputOverlay`, `InputOverlay$Companion` and `InputOverlayDrawableJoystick` replaced, `OverlayPlaces` added. Everything else in it is byte for byte the same.
+
+1. Copy `src/android` of the checkout with all four patches to another folder, and take the two `externalNativeBuild` blocks out of the copy's `app/build.gradle.kts`.
+2. There: `gradlew :app:compileReleaseKotlin :app:compileReleaseJavaWithJavac` (under a minute; no NDK, no CMake).
+3. `python buttons_aar.py <the 2.1.8 .aar> <the copy's app folder> azahar-3ds.aar` (this folder). It stops unless the compile gives the base's own classes again, but for those three
+   and the four that carry the build's version name or date, which stay the base's. It prints the sha256 of the AAR (2.1.9: `0ae43fa59d355f75ba0caa7048f935c01121d663c35b9b5471d3236a5dae370e`)
+   and of the four classes. Another Python may pack the same classes into other bytes: compare the classes then.
+
+A full build with the four patches has not been compared with it.
 
 The app's `build.gradle` adds it, with the libraries Azahar's own build has, when the file is there (`nx3ds`, `BuildConfig.NX_3DS`).
 
@@ -73,6 +87,16 @@ windows were drawn to after Android took them away, and a second window was made
   Android app has no frame advance.
 
 The AAR has these fixes only once it is built again.
+
+## The touch buttons on any screen
+
+Azahar writes the touch buttons' places once, in pixels, for the screen of its first start (`OverlayInit`), and uses them on every other. On a fold first opened on the outer
+screen, R and A are past the right edge of the inner one; and the default places do not fit a nearly square screen at all. `azahar-2127.1.1-buttons.patch` (ours, GPL-3.0) works
+them out for the view's size each time it changes (`OverlayPlaces`): a button nobody moved gets its default place there, with left and right measured from their own edge on a
+screen narrower than 16:9; one the player moved stays, and is brought inside only when part of it is outside. Places moved from then on are kept per shape of screen, under
+new keys (`700@2160x1856-X`); the old ones are not changed. Screens of 16:9 and wider keep the places they had.
+`dm/tools/tests/test_android_n3ds_buttons.py` tries it on 24 screens, both ways up. After a new Azahar version, compare `res/values/integers.xml` with the test's table.
+The AAR has this only once it is built again, or by [Only the touch buttons](#only-the-touch-buttons).
 
 ## Speed
 

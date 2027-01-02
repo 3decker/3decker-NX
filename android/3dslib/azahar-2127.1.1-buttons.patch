@@ -1,0 +1,453 @@
+diff --git a/src/android/app/src/main/java/org/citra/citra_emu/overlay/InputOverlay.kt b/src/android/app/src/main/java/org/citra/citra_emu/overlay/InputOverlay.kt
+index 6ee7120..76cc1c8 100644
+--- a/src/android/app/src/main/java/org/citra/citra_emu/overlay/InputOverlay.kt
++++ b/src/android/app/src/main/java/org/citra/citra_emu/overlay/InputOverlay.kt
+@@ -26,7 +26,6 @@ import androidx.core.content.ContextCompat
+ import androidx.core.view.ViewCompat
+ import androidx.preference.PreferenceManager
+ import java.lang.NullPointerException
+-import kotlin.math.min
+ import org.citra.citra_emu.CitraApplication
+ import org.citra.citra_emu.NativeLibrary
+ import org.citra.citra_emu.R
+@@ -658,10 +657,234 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
+         if (EmulationMenuSettings.showOverlay) {
+             addOverlayControls(orientation)
+         }
++        placeControls()
+         invalidate()
+     }
+ 
++    // 3decker-NX: a fold, a turn or a window of another size: the places are this screen's (OverlayPlaces), and no button stays pressed
++    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
++        super.onSizeChanged(w, h, oldw, oldh)
++        releaseControls()
++        refreshControls()
++    }
++
++    /** 3decker-NX: every button to its place on this screen, whole */
++    private fun placeControls() {
++        if (width <= 0 || height <= 0) return // not laid out yet: onSizeChanged comes
++        val sizes = HashMap<Int, IntArray>()
++        overlayButtons.forEach { sizes[it.id] = intArrayOf(it.width, it.height) }
++        overlayDpads.forEach { sizes[it.upId] = intArrayOf(it.width, it.height) }
++        overlayJoysticks.forEach {
++            sizes[it.joystickId] = intArrayOf(it.bounds.width(), it.bounds.height())
++        }
++        val portrait = resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
++        val places = OverlayPlaces.of(
++            preferences.all,
++            portrait,
++            width,
++            height,
++            if (portrait) defaultPlacesPortrait() else defaultPlaces(),
++            sizes
++        )
++        overlayButtons.forEach {
++            val p = places.getValue(it.id)
++            it.setBounds(p[0], p[1], p[0] + it.width, p[1] + it.height)
++            it.setPosition(p[0], p[1])
++        }
++        overlayDpads.forEach {
++            val p = places.getValue(it.upId)
++            it.setBounds(p[0], p[1], p[0] + it.width, p[1] + it.height)
++            it.setPosition(p[0], p[1])
++        }
++        overlayJoysticks.forEach {
++            val p = places.getValue(it.joystickId)
++            it.moveTo(p[0], p[1])
++        }
++    }
++
++    private fun releaseControls() {
++        fun up(id: Int) = NativeLibrary.onGamePadEvent(
++            NativeLibrary.TOUCHSCREEN_DEVICE,
++            id,
++            NativeLibrary.ButtonState.RELEASED
++        )
++        overlayButtons.filter { it.trackId != -1 }.forEach {
++            if (it.id == Hotkey.COMBO_BUTTON.button) {
++                ComboHelper.comboActivate(NativeLibrary.ButtonState.RELEASED)
++            }
++            up(it.id)
++        }
++        overlayDpads.filter { it.trackId != -1 }.forEach {
++            up(it.upId)
++            up(it.downId)
++            up(it.leftId)
++            up(it.rightId)
++        }
++        overlayJoysticks.filter { it.trackId != -1 }.forEach {
++            NativeLibrary.onGamePadMoveEvent(
++                NativeLibrary.TOUCHSCREEN_DEVICE,
++                it.joystickId,
++                0f,
++                0f
++            )
++        }
++        buttonBeingConfigured = null
++        dpadBeingConfigured = null
++        joystickBeingConfigured = null
++    }
++
++    private fun defaultPlaces(): Map<Int, IntArray> = hashMapOf(
++        NativeLibrary.ButtonType.BUTTON_A to intArrayOf(
++            resources.getInteger(R.integer.N3DS_BUTTON_A_X),
++            resources.getInteger(R.integer.N3DS_BUTTON_A_Y)
++        ),
++        NativeLibrary.ButtonType.BUTTON_B to intArrayOf(
++            resources.getInteger(R.integer.N3DS_BUTTON_B_X),
++            resources.getInteger(R.integer.N3DS_BUTTON_B_Y)
++        ),
++        NativeLibrary.ButtonType.BUTTON_X to intArrayOf(
++            resources.getInteger(R.integer.N3DS_BUTTON_X_X),
++            resources.getInteger(R.integer.N3DS_BUTTON_X_Y)
++        ),
++        NativeLibrary.ButtonType.BUTTON_Y to intArrayOf(
++            resources.getInteger(R.integer.N3DS_BUTTON_Y_X),
++            resources.getInteger(R.integer.N3DS_BUTTON_Y_Y)
++        ),
++        NativeLibrary.ButtonType.BUTTON_ZL to intArrayOf(
++            resources.getInteger(R.integer.N3DS_BUTTON_ZL_X),
++            resources.getInteger(R.integer.N3DS_BUTTON_ZL_Y)
++        ),
++        NativeLibrary.ButtonType.BUTTON_ZR to intArrayOf(
++            resources.getInteger(R.integer.N3DS_BUTTON_ZR_X),
++            resources.getInteger(R.integer.N3DS_BUTTON_ZR_Y)
++        ),
++        NativeLibrary.ButtonType.DPAD_UP to intArrayOf(
++            resources.getInteger(R.integer.N3DS_BUTTON_UP_X),
++            resources.getInteger(R.integer.N3DS_BUTTON_UP_Y)
++        ),
++        NativeLibrary.ButtonType.TRIGGER_L to intArrayOf(
++            resources.getInteger(R.integer.N3DS_TRIGGER_L_X),
++            resources.getInteger(R.integer.N3DS_TRIGGER_L_Y)
++        ),
++        NativeLibrary.ButtonType.TRIGGER_R to intArrayOf(
++            resources.getInteger(R.integer.N3DS_TRIGGER_R_X),
++            resources.getInteger(R.integer.N3DS_TRIGGER_R_Y)
++        ),
++        NativeLibrary.ButtonType.BUTTON_START to intArrayOf(
++            resources.getInteger(R.integer.N3DS_BUTTON_START_X),
++            resources.getInteger(R.integer.N3DS_BUTTON_START_Y)
++        ),
++        NativeLibrary.ButtonType.BUTTON_SELECT to intArrayOf(
++            resources.getInteger(R.integer.N3DS_BUTTON_SELECT_X),
++            resources.getInteger(R.integer.N3DS_BUTTON_SELECT_Y)
++        ),
++        NativeLibrary.ButtonType.BUTTON_HOME to intArrayOf(
++            resources.getInteger(R.integer.N3DS_BUTTON_HOME_X),
++            resources.getInteger(R.integer.N3DS_BUTTON_HOME_Y)
++        ),
++        NativeLibrary.ButtonType.STICK_C to intArrayOf(
++            resources.getInteger(R.integer.N3DS_STICK_C_X),
++            resources.getInteger(R.integer.N3DS_STICK_C_Y)
++        ),
++        NativeLibrary.ButtonType.STICK_LEFT to intArrayOf(
++            resources.getInteger(R.integer.N3DS_STICK_MAIN_X),
++            resources.getInteger(R.integer.N3DS_STICK_MAIN_Y)
++        ),
++        NativeLibrary.ButtonType.BUTTON_SWAP to intArrayOf(
++            resources.getInteger(R.integer.N3DS_BUTTON_SWAP_X),
++            resources.getInteger(R.integer.N3DS_BUTTON_SWAP_Y)
++        ),
++        NativeLibrary.ButtonType.BUTTON_TURBO to intArrayOf(
++            resources.getInteger(R.integer.N3DS_BUTTON_TURBO_X),
++            resources.getInteger(R.integer.N3DS_BUTTON_TURBO_Y)
++        ),
++        Hotkey.COMBO_BUTTON.button to intArrayOf(
++            resources.getInteger(R.integer.N3DS_BUTTON_COMBO_X),
++            resources.getInteger(R.integer.N3DS_BUTTON_COMBO_Y)
++        )
++    )
++
++    private fun defaultPlacesPortrait(): Map<Int, IntArray> = hashMapOf(
++        NativeLibrary.ButtonType.BUTTON_A to intArrayOf(
++            resources.getInteger(R.integer.N3DS_BUTTON_A_PORTRAIT_X),
++            resources.getInteger(R.integer.N3DS_BUTTON_A_PORTRAIT_Y)
++        ),
++        NativeLibrary.ButtonType.BUTTON_B to intArrayOf(
++            resources.getInteger(R.integer.N3DS_BUTTON_B_PORTRAIT_X),
++            resources.getInteger(R.integer.N3DS_BUTTON_B_PORTRAIT_Y)
++        ),
++        NativeLibrary.ButtonType.BUTTON_X to intArrayOf(
++            resources.getInteger(R.integer.N3DS_BUTTON_X_PORTRAIT_X),
++            resources.getInteger(R.integer.N3DS_BUTTON_X_PORTRAIT_Y)
++        ),
++        NativeLibrary.ButtonType.BUTTON_Y to intArrayOf(
++            resources.getInteger(R.integer.N3DS_BUTTON_Y_PORTRAIT_X),
++            resources.getInteger(R.integer.N3DS_BUTTON_Y_PORTRAIT_Y)
++        ),
++        NativeLibrary.ButtonType.BUTTON_ZL to intArrayOf(
++            resources.getInteger(R.integer.N3DS_BUTTON_ZL_PORTRAIT_X),
++            resources.getInteger(R.integer.N3DS_BUTTON_ZL_PORTRAIT_Y)
++        ),
++        NativeLibrary.ButtonType.BUTTON_ZR to intArrayOf(
++            resources.getInteger(R.integer.N3DS_BUTTON_ZR_PORTRAIT_X),
++            resources.getInteger(R.integer.N3DS_BUTTON_ZR_PORTRAIT_Y)
++        ),
++        NativeLibrary.ButtonType.DPAD_UP to intArrayOf(
++            resources.getInteger(R.integer.N3DS_BUTTON_UP_PORTRAIT_X),
++            resources.getInteger(R.integer.N3DS_BUTTON_UP_PORTRAIT_Y)
++        ),
++        NativeLibrary.ButtonType.TRIGGER_L to intArrayOf(
++            resources.getInteger(R.integer.N3DS_TRIGGER_L_PORTRAIT_X),
++            resources.getInteger(R.integer.N3DS_TRIGGER_L_PORTRAIT_Y)
++        ),
++        NativeLibrary.ButtonType.TRIGGER_R to intArrayOf(
++            resources.getInteger(R.integer.N3DS_TRIGGER_R_PORTRAIT_X),
++            resources.getInteger(R.integer.N3DS_TRIGGER_R_PORTRAIT_Y)
++        ),
++        NativeLibrary.ButtonType.BUTTON_START to intArrayOf(
++            resources.getInteger(R.integer.N3DS_BUTTON_START_PORTRAIT_X),
++            resources.getInteger(R.integer.N3DS_BUTTON_START_PORTRAIT_Y)
++        ),
++        NativeLibrary.ButtonType.BUTTON_SELECT to intArrayOf(
++            resources.getInteger(R.integer.N3DS_BUTTON_SELECT_PORTRAIT_X),
++            resources.getInteger(R.integer.N3DS_BUTTON_SELECT_PORTRAIT_Y)
++        ),
++        NativeLibrary.ButtonType.BUTTON_HOME to intArrayOf(
++            resources.getInteger(R.integer.N3DS_BUTTON_HOME_PORTRAIT_X),
++            resources.getInteger(R.integer.N3DS_BUTTON_HOME_PORTRAIT_Y)
++        ),
++        NativeLibrary.ButtonType.STICK_C to intArrayOf(
++            resources.getInteger(R.integer.N3DS_STICK_C_PORTRAIT_X),
++            resources.getInteger(R.integer.N3DS_STICK_C_PORTRAIT_Y)
++        ),
++        NativeLibrary.ButtonType.STICK_LEFT to intArrayOf(
++            resources.getInteger(R.integer.N3DS_STICK_MAIN_PORTRAIT_X),
++            resources.getInteger(R.integer.N3DS_STICK_MAIN_PORTRAIT_Y)
++        ),
++        NativeLibrary.ButtonType.BUTTON_SWAP to intArrayOf(
++            resources.getInteger(R.integer.N3DS_BUTTON_SWAP_PORTRAIT_X),
++            resources.getInteger(R.integer.N3DS_BUTTON_SWAP_PORTRAIT_Y)
++        ),
++        NativeLibrary.ButtonType.BUTTON_TURBO to intArrayOf(
++            resources.getInteger(R.integer.N3DS_BUTTON_TURBO_PORTRAIT_X),
++            resources.getInteger(R.integer.N3DS_BUTTON_TURBO_PORTRAIT_Y)
++        ),
++        Hotkey.COMBO_BUTTON.button to intArrayOf(
++            resources.getInteger(R.integer.N3DS_BUTTON_COMBO_PORTRAIT_X),
++            resources.getInteger(R.integer.N3DS_BUTTON_COMBO_PORTRAIT_Y)
++        )
++    )
++
+     private fun saveControlPosition(sharedPrefsId: Int, x: Int, y: Int, orientation: String) {
++        // 3decker-NX: kept for this shape of screen, so the other screen of a fold keeps its own
++        if (width > 0 && height > 0) {
++            val kept = OverlayPlaces.moved(preferences.all, sharedPrefsId, x, y, width, height)
++            preferences.edit()
++                .putFloat("${kept[0]}-X", kept[1] as Float)
++                .putFloat("${kept[0]}-Y", kept[2] as Float)
++                .apply()
++            return
++        }
+         preferences.edit()
+             .putFloat("$sharedPrefsId$orientation-X", x.toFloat())
+             .putFloat("$sharedPrefsId$orientation-Y", y.toFloat())
+@@ -699,6 +922,9 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
+     }
+ 
+     fun resetButtonPlacement() {
++        val kept = preferences.edit() // 3decker-NX: what was moved on a screen shaped as this one
++        OverlayPlaces.chosen(preferences.all, width, height).forEach { kept.remove(it) }
++        kept.apply()
+         val isLandscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+         if (isLandscape) {
+             defaultOverlayLandscape()
+@@ -1119,7 +1345,7 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
+             // Determine the button size based on the smaller screen dimension.
+             // This makes sure the buttons are the same size in both portrait and landscape.
+             val dm = context.resources.displayMetrics
+-            val minDimension = min(dm.widthPixels, dm.heightPixels)
++            val minDimension = OverlayPlaces.unit(dm.widthPixels.toFloat(), dm.heightPixels.toFloat())
+             return Bitmap.createScaledBitmap(
+                 bitmap,
+                 (minDimension * scale).toInt(),
+diff --git a/src/android/app/src/main/java/org/citra/citra_emu/overlay/InputOverlayDrawableJoystick.kt b/src/android/app/src/main/java/org/citra/citra_emu/overlay/InputOverlayDrawableJoystick.kt
+index c2edfb8..d2ffe2f 100644
+--- a/src/android/app/src/main/java/org/citra/citra_emu/overlay/InputOverlayDrawableJoystick.kt
++++ b/src/android/app/src/main/java/org/citra/citra_emu/overlay/InputOverlayDrawableJoystick.kt
+@@ -272,6 +272,19 @@ class InputOverlayDrawableJoystick(
+         controlPositionY = y
+     }
+ 
++    /** 3decker-NX: the whole joystick to another place, at rest */
++    fun moveTo(x: Int, y: Int) {
++        val to = Rect(x, y, x + bounds.width(), y + bounds.height())
++        xAxis = 0f
++        yAxis = 0f
++        bounds = to
++        virtBounds = Rect(to)
++        origBounds = Rect(to)
++        boundsBoxBitmap.bounds = virtBounds
++        setInnerBounds()
++        setPosition(x, y)
++    }
++
+     private val currentStateBitmapDrawable: BitmapDrawable
+         get() = if (pressedState) pressedStateInnerBitmap else defaultStateInnerBitmap
+ 
+diff --git a/src/android/app/src/main/java/org/citra/citra_emu/overlay/OverlayPlaces.java b/src/android/app/src/main/java/org/citra/citra_emu/overlay/OverlayPlaces.java
+new file mode 100644
+index 0000000..a6e4868
+--- /dev/null
++++ b/src/android/app/src/main/java/org/citra/citra_emu/overlay/OverlayPlaces.java
+@@ -0,0 +1,157 @@
++// 3decker-NX
++// Licensed under GPLv3 or any later version
++// Refer to the LICENSE.txt file included.
++
++package org.citra.citra_emu.overlay;
++
++import java.util.ArrayList;
++import java.util.HashMap;
++import java.util.List;
++import java.util.Map;
++
++/**
++ * Where the touch buttons go on the screen the game is on now. Azahar keeps each button's place in pixels, written once for the screen of the first start, and uses it
++ * on every other: on a fold opened later, the right side's buttons are outside. And on a nearly square screen the default places themselves do not fit.
++ * <p>
++ * Here a button nobody moved gets its default place on this screen; one that the player moved stays where it is, and is brought back inside only when a part of it is
++ * outside. What the player moves from now on is kept for the shape of screen it was moved on. Nothing that was saved before is changed or removed.
++ * <p>
++ * Plain Java: dm/tools/tests/test_android_n3ds_buttons.py takes this file out of the patch and tries it on a list of screens.
++ */
++public final class OverlayPlaces {
++    private OverlayPlaces() {}
++
++    /** NativeLibrary.ButtonType */
++    public static final int A = 700, B = 701, X = 702, Y = 703, START = 704, SELECT = 705, HOME = 706, ZL = 707, ZR = 708, DPAD = 709, STICK = 713, C_STICK = 718, L = 773,
++            R = 774, SWAP = 800, TURBO = 801;
++    private static final int[] DIAMOND = {A, B, X, Y};
++
++    /** The narrowest landscape and the shortest portrait screen the default places fit as they are, in short sides; a narrower one has its buttons against their own edge */
++    private static final float WIDE = 1.72f, TALL = 1.84f;
++    /** A screen nearer to a square than this has smaller buttons */
++    private static final float SQUARE = 1.15f;
++    /** How much two screens' shapes may differ for the player's places on one to count on the other (a bar that hides, a cutout, another resolution) */
++    private static final float ALIKE = 0.08f;
++
++    /** The side the buttons' size comes from */
++    public static float unit(float w, float h) { return Math.min(Math.min(w, h), Math.max(w, h) / SQUARE); }
++
++    private static String key(int id, int[] size) { return id + "@" + size[0] + "x" + size[1]; }
++    /** What to keep for a button the player moved on this screen: {the key without its -X or -Y, x, y}. With the others of screens shaped as this one, in the size those have */
++    public static Object[] moved(Map<String, ?> saved, int id, int x, int y, int w, int h) {
++        int[] s = nearest(saved, w, h);
++        return s == null ? new Object[] {key(id, new int[] {w, h}), (float) x, (float) y} : new Object[] {key(id, s), (float) x * s[0] / w, (float) y * s[1] / h};
++    }
++
++    /** The keys that Reset clears: the player's places on screens shaped as this one */
++    public static List<String> chosen(Map<String, ?> saved, int w, int h) {
++        List<String> l = new ArrayList<>();
++        for (String k : saved.keySet()) { int[] s = size(k); if (s != null && alike(s, w, h)) l.add(k); }
++        return l;
++    }
++
++    /**
++     * @param saved    everything in the preferences
++     * @param portrait the places saved for an upright screen count ("-Portrait")
++     * @param w        the buttons' view, in pixels
++     * @param defaults each button's default place in thousandths of the screen {x, y}, upright when portrait
++     * @param sizes    the buttons shown and their sizes {width, height} in pixels
++     * @return their places {left, top}
++     */
++    public static Map<Integer, int[]> of(Map<String, ?> saved, boolean portrait, int w, int h, Map<Integer, int[]> defaults, Map<Integer, int[]> sizes) {
++        String way = portrait ? "-Portrait" : "";
++        float[] base = base(saved, way, defaults);
++        int[] own = nearest(saved, w, h);
++        Map<Integer, float[]> at = new HashMap<>();
++        List<Integer> here = new ArrayList<>();   // moved on a screen shaped as this one
++        boolean old = false;   // one of the four round buttons where the player put it before: all four as they were, or one would be on another
++        for (int id : DIAMOND) old |= sizes.containsKey(id) && !untouched(saved, way, id, defaults.get(id), base);
++        for (int id : sizes.keySet()) {
++            float[] p = own == null ? null : read(saved, key(id, own));
++            if (p != null) { here.add(id); p[0] *= (float) w / own[0]; p[1] *= (float) h / own[1]; }
++            else if (defaults.get(id) != null && (isDiamond(id) ? !old : untouched(saved, way, id, defaults.get(id), base))) p = place(id, defaults.get(id), portrait, w, h);
++            else p = read(saved, id + way);
++            at.put(id, p == null ? new float[] {0, 0} : p);
++        }
++        together(at, sizes, here, 0, w);
++        together(at, sizes, here, 1, h);
++        Map<Integer, int[]> out = new HashMap<>();
++        for (Map.Entry<Integer, float[]> e : at.entrySet()) {
++            int[] s = sizes.get(e.getKey());
++            out.put(e.getKey(), new int[] {inside(e.getValue()[0], s[0], w), inside(e.getValue()[1], s[1], h)});
++        }
++        return out;
++    }
++
++    /** A default place on this screen. What is left of the middle keeps its distance to the left edge, what is right of it to the right one, in short sides */
++    private static float[] place(int id, int[] f, boolean portrait, int w, int h) {
++        float u = unit(w, h), x = f[0] / 1000f, y = f[1] / 1000f;
++        if (portrait) return new float[] {x * w, h >= TALL * u ? y * h : h - (1 - y) * TALL * u};
++        float wide = WIDE * u;
++        if (w >= wide) return new float[] {x * w, y * h};
++        float right = w - wide;
++        // Between the stick and the C stick: Start and Select; over them, between the stick and Y: what is off until the player asks for it
++        float from = 0.1f * wide + 0.275f * u, to = right + 0.74f * wide, half = Math.min(0.04f * wide, (to - from - 0.09f * u) / 2), middle = (from + to) / 2;
++        float row = from + 0.02f * u, step = (right + 0.81f * wide - 0.02f * u - row - 0.26f * u) / 2;
++        switch (id) {
++            case SELECT: return new float[] {middle - half - 0.04f * u, y * h};
++            case START: return new float[] {middle + half - 0.04f * u, y * h};
++            case SWAP: return new float[] {row, 0.65f * h};
++            case HOME: return new float[] {row + 0.08f * u + step, 0.65f * h};
++            case TURBO: return new float[] {row + 0.16f * u + 2 * step, 0.65f * h};
++            default: return new float[] {x < 0.5f ? x * wide : right + x * wide, y * h};
++        }
++    }
++
++    /** A, B, X and Y keep their diamond: when one is past the side, all four move in, but for those the player placed here */
++    private static void together(Map<Integer, float[]> at, Map<Integer, int[]> sizes, List<Integer> here, int axis, int room) {
++        float from = Float.MAX_VALUE, to = -Float.MAX_VALUE;
++        for (int id : DIAMOND) if (at.containsKey(id) && !here.contains(id)) { from = Math.min(from, at.get(id)[axis]); to = Math.max(to, at.get(id)[axis] + sizes.get(id)[axis]); }
++        float by = to > room ? room - to : from < 0 ? -from : 0;
++        if (by == 0 || to - from > room) return;
++        for (int id : DIAMOND) if (at.containsKey(id) && !here.contains(id)) at.get(id)[axis] += by;
++    }
++
++    private static int inside(float v, int size, int room) { return Math.max(0, Math.min((int) v, room - size)); }
++    private static boolean isDiamond(int id) { for (int d : DIAMOND) if (d == id) return true; return false; }
++
++    /** The screen that the saved places are the defaults of: the one most buttons agree on, three at least; null for none */
++    private static float[] base(Map<String, ?> saved, String way, Map<Integer, int[]> defaults) {
++        float[] best = null; int most = 2;
++        for (int i : defaults.keySet()) {
++            int[] f = defaults.get(i); float[] p = read(saved, i + way);
++            if (p == null || f[0] < 400 || f[1] == 0) continue;   // (a place near the corner says little of the screen's size)
++            float[] s = {p[0] * 1000 / f[0], p[1] * 1000 / f[1]}; int n = 0;
++            for (int k : defaults.keySet()) if (fits(read(saved, k + way), defaults.get(k), s)) n++;
++            if (n > most) { most = n; best = s; }
++        }
++        return best;
++    }
++    private static boolean untouched(Map<String, ?> saved, String way, int id, int[] f, float[] base) {
++        float[] p = read(saved, id + way);
++        return p == null || f != null && base != null && fits(p, f, base);
++    }
++    private static boolean fits(float[] p, int[] f, float[] screen) { return p != null && Math.abs(p[0] - f[0] * screen[0] / 1000) <= 1 && Math.abs(p[1] - f[1] * screen[1] / 1000) <= 1; }
++
++    /** The screen size, of those the player placed buttons on, whose shape is this one's; null for none */
++    private static int[] nearest(Map<String, ?> saved, int w, int h) {
++        int[] best = null;
++        for (String k : saved.keySet()) {
++            int[] s = size(k);
++            if (s != null && alike(s, w, h) && (best == null || off(s, w, h) < off(best, w, h))) best = s;
++        }
++        return best;
++    }
++    private static boolean alike(int[] s, int w, int h) { return s[0] < s[1] == w < h && off(s, w, h) <= ALIKE; }
++    private static float off(int[] s, int w, int h) { return Math.abs((float) s[0] * h / s[1] / w - 1); }
++    private static int[] size(String k) {
++        int a = k.indexOf('@'), x = k.indexOf('x', a + 1), e = k.indexOf('-', x + 1);
++        if (a < 1 || x < 0 || e < 0) return null;
++        try { int[] s = {Integer.parseInt(k.substring(a + 1, x)), Integer.parseInt(k.substring(x + 1, e))}; return s[0] > 0 && s[1] > 0 ? s : null; }
++        catch (NumberFormatException n) { return null; }
++    }
++    private static float[] read(Map<String, ?> saved, String key) {
++        Object x = saved.get(key + "-X"), y = saved.get(key + "-Y");
++        return x instanceof Float && y instanceof Float ? new float[] {(Float) x, (Float) y} : null;
++    }
++}
