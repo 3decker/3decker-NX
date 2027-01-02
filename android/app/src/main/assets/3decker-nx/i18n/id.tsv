@@ -1842,6 +1842,7 @@ Brows	Alis
 Closer	Lebih rapat
 Colour	Warna
 Down	Turun
+Up	Naik
 Drag on the pad to move the part. The steps are on the top screen.	Geser di pad untuk memindahkan bagian. Langkahnya ada di layar atas.
 Drag sideways to move it	Geser menyamping untuk memindahkan
 Drag the Mii to turn it.	Geser Mii untuk memutarnya.
@@ -8578,3 +8579,5 @@ Stripes	Strip
 Slots	Celah
 Color draws each pixel in red, green and blue, as a handheld's color screen.	Warna menggambar tiap piksel dalam merah, hijau, dan biru, seperti layar warna konsol genggam.
 Stripes adds the upright color stripes of a home TV. Slots draws the small color blocks of an arcade screen.	Strip menambahkan strip warna tegak TV rumah. Celah menggambar blok warna kecil layar mesin arcade.
+Add a button of your own: it can press several buttons at once, or play a macro with one tap.	Tambahkan tombol sendiri: bisa menekan beberapa tombol sekaligus, atau memainkan makro dengan satu ketukan.
+Tap a button you added to change or remove it	Ketuk tombol yang kamu tambahkan untuk mengubah atau melepasnya

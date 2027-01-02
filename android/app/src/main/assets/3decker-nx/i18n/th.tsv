@@ -1843,6 +1843,7 @@ Brows	คิ้ว
 Closer	ชิดขึ้น
 Colour	สี
 Down	ลง
+Up	ขึ้น
 Drag on the pad to move the part. The steps are on the top screen.	ลากบนแผ่นเพื่อย้ายชิ้นส่วน ขั้นตอนอยู่บนจอบน
 Drag sideways to move it	ลากไปด้านข้างเพื่อย้าย
 Drag the Mii to turn it.	ลาก Mii เพื่อหมุน
@@ -8582,3 +8583,5 @@ Stripes	แถบ
 Slots	ช่อง
 Color draws each pixel in red, green and blue, as a handheld's color screen.	สี วาดแต่ละพิกเซลเป็นสีแดง เขียว และน้ำเงิน เหมือนจอสีของเครื่องพกพา
 Stripes adds the upright color stripes of a home TV. Slots draws the small color blocks of an arcade screen.	แถบ เพิ่มแถบสีแนวตั้งของทีวีบ้าน ช่อง วาดบล็อกสีเล็กๆ ของจอตู้เกม
+Add a button of your own: it can press several buttons at once, or play a macro with one tap.	เพิ่มปุ่มของคุณเอง: กดหลายปุ่มพร้อมกันได้ หรือเล่นมาโครด้วยการแตะครั้งเดียว
+Tap a button you added to change or remove it	แตะปุ่มที่คุณเพิ่มเพื่อเปลี่ยนหรือนำออก

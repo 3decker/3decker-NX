@@ -1843,6 +1843,7 @@ Brows	Sourcils
 Closer	Plus proches
 Colour	Couleur
 Down	Bas
+Up	Haut
 Drag on the pad to move the part. The steps are on the top screen.	Faites glisser sur le pavé pour déplacer l'élément. Les étapes sont sur l'écran du haut.
 Drag sideways to move it	Faites glisser sur le côté pour le déplacer
 Drag the Mii to turn it.	Faites glisser le Mii pour le tourner.
@@ -8582,3 +8583,5 @@ Stripes	Bandes
 Slots	Fentes
 Color draws each pixel in red, green and blue, as a handheld's color screen.	Couleur dessine chaque pixel en rouge, vert et bleu, comme l'écran couleur d'une console portable.
 Stripes adds the upright color stripes of a home TV. Slots draws the small color blocks of an arcade screen.	Bandes ajoute les bandes de couleur verticales d'une TV de salon. Fentes dessine les petits blocs de couleur d'un écran de borne d'arcade.
+Add a button of your own: it can press several buttons at once, or play a macro with one tap.	Ajoutez un bouton à vous : il peut enfoncer plusieurs boutons à la fois, ou jouer une macro en un appui.
+Tap a button you added to change or remove it	Touchez un bouton que vous avez ajouté pour le modifier ou le retirer

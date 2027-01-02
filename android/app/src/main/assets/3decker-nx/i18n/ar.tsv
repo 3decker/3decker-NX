@@ -1843,6 +1843,7 @@ Brows	الحاجبان
 Closer	أقرب
 Colour	اللون
 Down	لأسفل
+Up	لأعلى
 Drag on the pad to move the part. The steps are on the top screen.	اسحب على اللوحة لتحريك الجزء. الخطوات على الشاشة العلوية.
 Drag sideways to move it	اسحب جانبيًا لتحريكه
 Drag the Mii to turn it.	اسحب Mii لتدويره.
@@ -8579,3 +8580,5 @@ Stripes	شرائط
 Slots	فتحات
 Color draws each pixel in red, green and blue, as a handheld's color screen.	«اللون» يرسم كل بكسل بالأحمر والأخضر والأزرق، مثل شاشة جهاز محمول ملونة.
 Stripes adds the upright color stripes of a home TV. Slots draws the small color blocks of an arcade screen.	«شرائط» يضيف شرائط الألوان العمودية لتلفاز المنزل. «فتحات» يرسم كتل الألوان الصغيرة لشاشة ألعاب الأركيد.
+Add a button of your own: it can press several buttons at once, or play a macro with one tap.	أضف زرًا خاصًا بك: يمكنه ضغط عدة أزرار معًا، أو تشغيل ماكرو بلمسة واحدة.
+Tap a button you added to change or remove it	المس زرًا أضفته لتغييره أو إزالته

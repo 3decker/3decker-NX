@@ -2063,6 +2063,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
      * while the panel takes the controller (their releases go to the panel)
      */
     private void releaseGameInput() {
+        if (controls != null) controls.releaseTimed();   // 3DECKER-NX: a macro of an on-screen button too
         if (!input) return;
         if (duo != null) duo.release();
         // Only devices that still have a player: the host gives any device that sends a key one, so a late release would connect a controller that is gone
@@ -2076,6 +2077,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     /** The in-game menu's Pause */
     void pause() {
         if (!started || paused) return;
+        controls.releaseTimed();
         trackPlayTime(false);
         lastWindowPresent = -1;
         paused = true;
@@ -2254,6 +2256,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         synchronized (memTrimLock) { memWarning = Math.max(memWarning, level); memTrimLock.notifyAll(); }
     }
     @Override protected void onPause() {
+        if (controls != null) controls.releaseTimed();
         trackPlayTime(false);
         resumedNow = false;
         lastWindowPresent = -1;

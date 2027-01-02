@@ -1842,6 +1842,7 @@ Brows	Sobrancelhas
 Closer	Mais perto
 Colour	Cor
 Down	Para baixo
+Up	Para cima
 Drag on the pad to move the part. The steps are on the top screen.	Arraste no painel para mover a parte. Os passos estão na tela de cima.
 Drag sideways to move it	Arraste para os lados para mover
 Drag the Mii to turn it.	Arraste o Mii para girá-lo.
@@ -8487,3 +8488,5 @@ Stripes	Faixas
 Slots	Ranhuras
 Color draws each pixel in red, green and blue, as a handheld's color screen.	Cor desenha cada pixel em vermelho, verde e azul, como a tela colorida de um portátil.
 Stripes adds the upright color stripes of a home TV. Slots draws the small color blocks of an arcade screen.	Faixas adiciona as faixas verticais de cor de uma TV de casa. Ranhuras desenha os pequenos blocos de cor de uma tela de fliperama.
+Add a button of your own: it can press several buttons at once, or play a macro with one tap.	Adicione um botão seu: ele pode pressionar vários botões ao mesmo tempo ou reproduzir uma macro com um toque.
+Tap a button you added to change or remove it	Toque num botão que você adicionou para mudá-lo ou removê-lo
