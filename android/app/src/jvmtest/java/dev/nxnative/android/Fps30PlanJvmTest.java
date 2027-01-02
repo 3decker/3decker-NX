@@ -1,0 +1,83 @@
+package dev.nxnative.android;
+
+/** Fps30Plan (Run at 30 fps): which games the switch for all games acts on, the game's memory, and the check that the phone reaches 30. Run by dm/tools/tests/test_android_fps30.py */
+public final class Fps30PlanJvmTest {
+    static int n;
+    static void is(Object got, Object want, String what) { n++; if (!got.equals(want)) throw new AssertionError(what + ": " + got + ", not " + want); }
+
+    static Profile game(String speed) { Profile p = new Profile("0100000000000000", "", 0, "", "", "", ""); p.speed30 = speed; return p; }
+
+    public static void main(String[] a) {
+        // what 30 is in a game
+        is(Fps30Plan.kind(null, false, true), Fps30Plan.UNKNOWN, "no profile");
+        is(Fps30Plan.kind(game(""), false, true), Fps30Plan.UNKNOWN, "a profile that says nothing");
+        is(Fps30Plan.kind(game("keeps"), false, true), Fps30Plan.KEEPS, "known to keep its speed");
+        is(Fps30Plan.kind(game("slow"), false, true), Fps30Plan.SLOW, "known to count frames");
+        is(Fps30Plan.kind(game(""), true, true), Fps30Plan.CAP_OPEN, "30 in the list, no word on the speed");
+        is(Fps30Plan.kind(game("slow"), true, true), Fps30Plan.CAP_OPEN, "30 in the list, known slow: never by the switch for all games");
+        Profile p = game(""); p.fpsLimit = 60;
+        is(Fps30Plan.kind(p, true, true), Fps30Plan.CAP_OPEN, "a plain limit of 60 says nothing of 30");
+        p.fpsLimitMin = 30;
+        is(Fps30Plan.kind(p, true, true), Fps30Plan.CAP, "a lowest limit of 30 names it");
+        p.presentOnly = true;
+        is(Fps30Plan.kind(p, true, true), Fps30Plan.CAP_OPEN, "paced only: not measured");
+        p = game(""); p.decoupled = true;
+        is(Fps30Plan.kind(p, true, true), Fps30Plan.CAP, "Full game speed");
+        is(Fps30Plan.kind(p, true, false), Fps30Plan.CAP_OPEN, "Full game speed off");
+        p = game(""); p.fpsLimit = 60; p.fpsModes = "20,30,60";
+        is(Fps30Plan.kind(p, true, true), Fps30Plan.CAP, "the profile names 30");
+        p = game(""); p.fpsTarget = 60;
+        is(Fps30Plan.kind(p, true, true), Fps30Plan.CAP, "the profile's engine limit");
+        p = game(""); p.fpsLocks = "00,nrs_mode_u8,x";
+        is(Fps30Plan.kind(p, true, true), Fps30Plan.CAP, "the game's own 30 fps form");
+
+        // who wins
+        int[] row = {Fps30Plan.KEEPS, Fps30Plan.UNKNOWN, Fps30Plan.SLOW};
+        for (int k = 0; k <= 5; k++) for (boolean all : new boolean[] {false, true}) for (boolean cap : new boolean[] {false, true}) for (Boolean own : new Boolean[] {null, false, true}) {
+            boolean rowed = k >= 3, lim = Fps30Plan.limiter(k, own, all, cap), c = Fps30Plan.cap(k, own, all, cap);
+            n++;
+            if (lim && c) throw new AssertionError("two places at once: " + k);
+            if (!all && own == null && (lim || c)) throw new AssertionError("on by itself: " + k);
+            if (Boolean.FALSE.equals(own) && (lim || c)) throw new AssertionError("on against the game's own choice: " + k);
+            if (own == null && (lim || c) && (!Fps30Plan.sure(k) || cap)) throw new AssertionError("the switch for all games on a game it must leave alone: " + k);
+            if (Boolean.TRUE.equals(own) && rowed && !lim) throw new AssertionError("turned on and not on: " + k);
+            if (cap && c) throw new AssertionError("over the cap the player picked: " + k);
+        }
+        is(row.length, 3, "rows");
+
+        // a game that closes soon after
+        int s = Fps30Plan.starts(0);
+        is(Fps30Plan.closed(s), true, "closed in its first run");
+        is(Fps30Plan.closed(Fps30Plan.stopped(s)), false, "the player stopped it");
+        is(Fps30Plan.closed(Fps30Plan.ran(s)), false, "it ran long enough");
+        is(Fps30Plan.closed(Fps30Plan.starts(Fps30Plan.ran(s | Fps30Plan.TOLD))), false, "a later crash is not blamed on it");
+        is(Fps30Plan.ran(s | Fps30Plan.TOLD) & Fps30Plan.TOLD, Fps30Plan.TOLD, "the line stays said");
+
+        // the phone reaches 30
+        is(play(30, 60, 30), "", "a steady 30");
+        is(play(29, 29, 29), "", "29 is over 95 %");
+        is(play(23, 34, 23), "off on stay-off", "Mario Kart World's trap: faster without the limit");
+        is(play(23, 24, 23), "off on slow", "too slow for 30 with or without");
+        is(play(23, 24, 30), "off on", "the heavy scene was over");
+        Fps30Plan.Watch w = new Fps30Plan.Watch();
+        for (int t = 0; t < 600; t++) is(w.tick(t % 60 < 20 ? 8 : 30), Fps30Plan.Watch.NONE, "loads of 20 s change nothing");
+        w = new Fps30Plan.Watch();
+        for (int t = 0; t < 600; t++) is(w.tick(0), Fps30Plan.Watch.NONE, "no frames yet");
+        System.out.println("ok " + n);
+    }
+
+    /** What the check does in 10 minutes at held fps with the limit, free without, again when it is back */
+    static String play(int held, int free, int again) {
+        Fps30Plan.Watch w = new Fps30Plan.Watch();
+        StringBuilder out = new StringBuilder();
+        boolean on = true, back = false;
+        for (int t = 0; t < 600; t++) {
+            int r = w.tick(on ? back ? again : held : free);
+            if (r == Fps30Plan.Watch.OFF) { on = false; out.append(" off"); }
+            if (r == Fps30Plan.Watch.ON) { on = back = true; out.append(" on"); }
+            if (r == Fps30Plan.Watch.STAY_OFF) { on = false; out.append(" stay-off"); }
+            if (r == Fps30Plan.Watch.TOO_SLOW) out.append(" slow");
+        }
+        return out.toString().trim();
+    }
+}

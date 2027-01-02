@@ -5491,6 +5491,25 @@
    "area": "app"
   },
   {
+   "id": "2.1.8-treinta-fps-en-todos",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Nuevo ajuste para jugar a 30 fps, apagado de fábrica. En Ajustes, «30 fps en todos los juegos» lo activa donde se sabe que el juego mantiene su velocidad. En los demás puedes activarlo tú en los ajustes del juego o mientras juegas, y la app te dice cómo apagarlo si va en cámara lenta. Falta probarlo en un teléfono.",
+    "pt": "Novo ajuste para jogar a 30 fps, desligado de fábrica. Nas Configurações, «30 fps em todos os jogos» liga onde se sabe que o jogo mantém a velocidade. Nos outros você pode ligar nos ajustes do jogo ou enquanto joga, e o app diz como desligar se ficar em câmera lenta. Falta testar em um celular.",
+    "en": "New setting to play at 30 fps, off by default. In Settings, \"30 fps in all games\" turns it on where the game is known to keep its speed. In other games you can turn it on in the game's settings or while you play, and the app says how to turn it off if it moves in slow motion. Still to be tested on a phone."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.8-tmnt-video-inicio",
    "version": "2.1.8",
    "date": "-",

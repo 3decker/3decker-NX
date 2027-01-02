@@ -8392,3 +8392,17 @@ Why do you like it? (optional)	Pourquoi cela vous plaît-il ? (facultatif)
 What would you change? (optional)	Que changeriez-vous ? (facultatif)
 How many stars for the whole app?	Combien d'étoiles pour toute l'app ?
 Answering is optional. Answers are public on GitHub: don't write personal data (email, phone). This is all that goes:	Répondre est facultatif. Les réponses sont publiques sur GitHub : n'écrivez pas de données personnelles (e-mail, téléphone). Voici tout ce qui est envoyé :
+# Run at 30 fps (Fps30)
+Run at 30 fps	Jouer à 30 fps
+30 fps in all games	30 fps dans tous les jeux
+At most 30 fps, cooler and steadier	30 fps au maximum, plus frais et plus stable
+The game's own frame rate	La fréquence propre au jeu
+This game keeps its speed at 30 fps.	Ce jeu garde sa vitesse à 30 fps.
+Not known yet whether this game keeps its speed at 30 fps. If it moves in slow motion, turn it off.	On ne sait pas encore si ce jeu garde sa vitesse à 30 fps. S'il tourne au ralenti, désactivez cette option.
+This game counts frames: at 30 fps it moves in slow motion. Do not use it online.	Ce jeu compte les images : à 30 fps il tourne au ralenti. Ne l'utilisez pas en ligne.
+Where the game is known to keep its speed	Là où on sait que le jeu garde sa vitesse
+Other games stay as they are: turn it on in the game's own page. A frame rate cap you picked for a game comes first.	Les autres jeux restent comme ils sont : activez cette option dans la page du jeu. Une limite d'images par seconde choisie pour un jeu passe en premier.
+30 fps is on. If it moves in slow motion, turn it off here.	30 fps est activé. Si le jeu tourne au ralenti, désactivez l'option ici.
+30 fps is off for this game: it closed soon after it was turned on.	30 fps est désactivé pour ce jeu : il s'est fermé peu après l'activation.
+This phone runs this game slower with the 30 fps limit, so the limit is off until you close the game.	Sur ce téléphone, le jeu est plus lent avec la limite à 30 fps : elle reste désactivée jusqu'à la fermeture du jeu.
+This phone does not reach 30 fps here. A lower resolution may help.	Ce téléphone n'atteint pas 30 fps ici. Une résolution plus basse peut aider.

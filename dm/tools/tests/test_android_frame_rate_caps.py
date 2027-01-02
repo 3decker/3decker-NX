@@ -186,7 +186,7 @@ class MigrationInPrefs(unittest.TestCase):
         body = body[:body.index('\n    }\n') + 6]
         self.assertIn('FrameRateCaps.modelEdits(sp.getAll(), Profile::of)', body)
         self.assertIn('if (e.commit()) capModelDone = true;', body)   # one commit: all of it or none
-        for getter in ('static int paceCap(Context c, String titleId) {\n        capModel(c);', 'static int fpsCap(Context c, String titleId) {\n        capModel(c);',
+        for getter in ('static int paceCap(Context c, String titleId, boolean all30) {\n        capModel(c);', 'static int fpsCap(Context c, String titleId, boolean all30) {\n        capModel(c);',
                        'static void fpsCap(Context c, String titleId, Integer v) {\n        capModel(c);', 'static void fpsCap(Context c, int v) { capModel(c);'):
             self.assertIn(getter, src)
         self.assertNotIn('FPS_LIST', src)   # no marker is written any more

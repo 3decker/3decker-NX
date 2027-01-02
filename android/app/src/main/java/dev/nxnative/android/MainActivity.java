@@ -478,6 +478,7 @@ public final class MainActivity extends Activity {
         if (!Profile.anyResolution()) resRow.view.setVisibility(View.GONE);   // no game of this APK has a window_fn or graphics_scale lever: the default would do nothing
         capRow = new Ui.Setting(this, "⏱️", "Frame rate cap", v -> fpsCap()).chevron(this);
         perf.addView(capRow.view);
+        perf.addView(Fps30.defaultRow(this).view);   // 3DECKER-NX (Fps30)
         perf.addView(ScreenMode.defaultRow(this).view);   // PEANUTS: Console mode's default for every game
         Ui.Setting light = new Ui.Setting(this, "🪶", "Light mode for entry-level phones", null).chevron(this);   // 3DECKER-NX (LightMode)
         light.view.setOnClickListener(v -> new dev.peanuts.ui.Sheet(this).setTitle("Light mode for entry-level phones").setMessage(LightMode.NOTE)

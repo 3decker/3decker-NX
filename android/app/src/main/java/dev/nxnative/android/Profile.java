@@ -65,6 +65,7 @@ public final class Profile {
     boolean kitAdded;   // PEANUTS: a game of the build kit index that the APK's own table (BuildConfig.NX_PROFILES) lacks (Kits.overlay, all)
     public String onlinePlay = "";   // game.tsv online_play (build.gradle onlinePlayOf): "tested ...", another word (offered, not tested yet) or "" (no online play); read by dev.peanuts.online.Nextendo
     int fpsOwnRate;   // 3DECKER-NX: game.tsv fps_own_rate: the cap that is the game's own rate (it starts as Game owned does, without the code plan), 0 for none
+    String speed30 = "";   // 3DECKER-NX: build.gradle speed30Of, column 61: "keeps" or "slow": the game's speed at 30 fps where it is known (Fps30)
     public String remakeBefore = "";   // 3DECKER-NX: game.tsv remake_before: the app version whose Prepare first makes this game's shaders right (dev.peanuts.build.Prepare.remakeDue)
     boolean androidUntested;   // 3DECKER-NX: build.gradle androidUntestedOf, column 57: the game's note says it was never run on Android
     String openNotes = "";   // 3DECKER-NX: build.gradle openNotesOf, column 58: the note's first open points, ';' between them
@@ -582,6 +583,7 @@ public final class Profile {
             p.openNotes = c.length > 58 ? c[58] : "";   // 3DECKER-NX: the note's "## Open" points (GameAbout)
             p.remakeBefore = c.length > 59 ? c[59] : "";   // 3DECKER-NX: remake_before
             p.fpsOwnRate = c.length > 60 && c[60].matches("20|30") ? Integer.parseInt(c[60]) : 0;   // 3DECKER-NX: fps_own_rate
+            p.speed30 = c.length > 61 ? c[61] : "";   // 3DECKER-NX: speed30Of
             out.add(p);
         }
         return Collections.unmodifiableList(out);
