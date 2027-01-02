@@ -8658,3 +8658,5 @@ Hide the overlay over the game	Скрыть оверлей поверх игры
 Up	Вверх
 Add a button of your own: it can press several buttons at once, or play a macro with one tap.	Добавьте свою кнопку: она может нажимать несколько кнопок сразу или выполнять макрос одним касанием.
 Tap a button you added to change or remove it	Коснитесь добавленной вами кнопки, чтобы изменить или убрать её
+Freeze fix (test)	Исправление зависания (проба)
+Try it if the game freezes or closes some seconds after a level starts. The game then reads counts the graphics chip has just copied, not older ones. Not tested. It may lower the frame rate.	Попробуйте, если игра зависает или закрывается через несколько секунд после начала уровня. Тогда игра читает количества, которые графический чип только что скопировал, а не более старые. Не проверено. Может снизить частоту кадров.

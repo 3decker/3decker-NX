@@ -8560,3 +8560,5 @@ Write in a few words what happened, or include the log.	Escreva em poucas palavr
 Send it without the log?	Enviar sem o registro?
 The log helps us find what went wrong. Without it we may not be able to help.	O registro nos ajuda a descobrir o que deu errado. Sem ele, talvez não possamos ajudar.
 Send without it	Enviar sem ele
+Freeze fix (test)	Correção de congelamento (teste)
+Try it if the game freezes or closes some seconds after a level starts. The game then reads counts the graphics chip has just copied, not older ones. Not tested. It may lower the frame rate.	Tente se o jogo congelar ou fechar alguns segundos depois de uma fase começar. O jogo então lê contagens que o chip gráfico acabou de copiar, não as anteriores. Não testado. Pode baixar os fps.

@@ -8655,3 +8655,5 @@ Write in a few words what happened, or include the log.	เขียนสั้
 Send it without the log?	ส่งโดยไม่มีบันทึกไหม
 The log helps us find what went wrong. Without it we may not be able to help.	บันทึกช่วยให้เราหาสิ่งที่ผิดพลาดได้ ถ้าไม่มี เราอาจช่วยคุณไม่ได้
 Send without it	ส่งโดยไม่แนบ
+Freeze fix (test)	แก้เกมค้าง (ทดสอบ)
+Try it if the game freezes or closes some seconds after a level starts. The game then reads counts the graphics chip has just copied, not older ones. Not tested. It may lower the frame rate.	ลองใช้ถ้าเกมค้างหรือปิดตัวไม่กี่วินาทีหลังเริ่มด่าน เกมจะอ่านจำนวนที่ชิปกราฟิกเพิ่งคัดลอก ไม่ใช่จำนวนเก่า ยังไม่ได้ทดสอบ อาจทำให้ fps ลดลง

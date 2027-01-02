@@ -8658,3 +8658,5 @@ Hide the overlay over the game	Ẩn lớp phủ trên game
 Up	Lên
 Add a button of your own: it can press several buttons at once, or play a macro with one tap.	Thêm một nút của riêng bạn: nó có thể nhấn nhiều nút cùng lúc, hoặc chạy một macro chỉ bằng một lần chạm.
 Tap a button you added to change or remove it	Chạm vào một nút bạn đã thêm để đổi hoặc gỡ nút đó
+Freeze fix (test)	Sửa lỗi treo (thử)
+Try it if the game freezes or closes some seconds after a level starts. The game then reads counts the graphics chip has just copied, not older ones. Not tested. It may lower the frame rate.	Hãy thử nếu game bị treo hoặc đóng vài giây sau khi bắt đầu một màn. Khi đó game đọc những số đếm mà chip đồ họa vừa chép, không phải số cũ hơn. Chưa thử. Có thể làm giảm tốc độ khung hình.

@@ -8413,3 +8413,5 @@ Write in a few words what happened, or include the log.	Escribe en pocas palabra
 Send it without the log?	¿Enviarlo sin el registro?
 The log helps us find what went wrong. Without it we may not be able to help.	El registro nos ayuda a encontrar qué falló. Sin él, puede que no podamos ayudarte.
 Send without it	Enviar sin él
+Freeze fix (test)	Arreglo de congelamiento (prueba)
+Try it if the game freezes or closes some seconds after a level starts. The game then reads counts the graphics chip has just copied, not older ones. Not tested. It may lower the frame rate.	Pruébala si el juego se congela o se cierra unos segundos después de empezar un nivel. El juego lee entonces cantidades que el chip gráfico acaba de copiar, no unas anteriores. Sin probar. Puede bajar los fps.
