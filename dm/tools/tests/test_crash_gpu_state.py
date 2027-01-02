@@ -111,7 +111,7 @@ class Report(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         d = Path(cls.tmp.name)
-        (d / 'game_profile.h').write_text('', encoding='utf-8')
+        (d / 'game_profile.h').write_text('#define DM_GAME_PROGRAM_ID 1ull\n', encoding='utf-8')   # dm.h's dm_sdk_module reads it
         names = ('Elf64_Sym', 'Elf64_Dyn', 'Elf64_Rela')   # dm.h has its own; Android's sys/auxv.h does not bring the system's in
         (d / 'elf.h').write_text(''.join(f'#define {n} sys_{n}\n' for n in names) + '#include_next <elf.h>\n' + ''.join(f'#undef {n}\n' for n in names), encoding='utf-8')
         for name, (base, eng) in ENGINES.items():
