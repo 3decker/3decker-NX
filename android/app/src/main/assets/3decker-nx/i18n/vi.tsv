@@ -8369,3 +8369,292 @@ Installed, {}	Đã cài, {}
 You ticked {}	Bạn đã đánh dấu {}
 Nothing changed. Connect to download {}.	Không có gì thay đổi. Hãy kết nối để tải {}.
 You free up {}. Your saves and your games stay.	Bạn giải phóng được {}. Bản lưu và game của bạn vẫn còn.
+Run at 30 fps	Chạy ở 30 fps
+30 fps in your games	30 fps trong game của bạn
+Games known to keep their speed (recommended)	Game đã biết là giữ đúng tốc độ (khuyên dùng)
+For Switch 1 games only, for now. A frame rate cap you picked for a game comes first. In online or local play, games whose speed is not known stay without it.	Hiện chỉ dành cho game Switch 1. Giới hạn tốc độ khung hình bạn đã chọn cho một game được ưu tiên. Khi chơi trực tuyến hoặc chơi cục bộ, game chưa rõ tốc độ sẽ không dùng mục này.
+Some games will move in slow motion at 30 fps. You can turn it off in each of them, and the app says how the first time. Games known to go slow stay as they are.	Một số game sẽ bị quay chậm ở 30 fps. Bạn có thể tắt trong từng game, và ứng dụng sẽ chỉ cách ở lần đầu. Những game đã biết là bị chậm vẫn giữ nguyên.
+At most 30 fps, cooler and steadier	Tối đa 30 fps, mát hơn và ổn định hơn
+The game's own frame rate	Tốc độ khung hình của chính game
+This game keeps its speed at 30 fps.	Game này giữ đúng tốc độ ở 30 fps.
+Not known yet whether this game keeps its speed at 30 fps. If it moves in slow motion, turn it off. Do not use it online.	Chưa biết game này có giữ đúng tốc độ ở 30 fps không. Nếu bị quay chậm, hãy tắt đi. Đừng dùng khi chơi trực tuyến.
+This game counts frames: at 30 fps it moves in slow motion. Do not use it online.	Game này đếm khung hình: ở 30 fps sẽ bị quay chậm. Đừng dùng khi chơi trực tuyến.
+30 fps is on. If it moves in slow motion, turn it off here.	30 fps đang bật. Nếu game bị quay chậm, hãy tắt ở đây.
+30 fps is on and may slow this game down. Do not use it online.	30 fps đang bật và có thể làm game này chậm đi. Đừng dùng khi chơi trực tuyến.
+30 fps is off for this game: it closed soon after it started at 30. You can turn it on again in the game's settings.	Đã tắt 30 fps cho game này: game bị đóng ngay sau khi bắt đầu ở 30. Bạn có thể bật lại trong cài đặt của game.
+This phone runs this game slower with the 30 fps limit, so the limit is off until you close the game.	Trên điện thoại này game chạy chậm hơn khi giới hạn 30 fps, nên giới hạn được tắt cho đến khi bạn đóng game.
+This phone does not reach 30 fps here. A lower resolution may help.	Điện thoại này không đạt 30 fps ở đây. Độ phân giải thấp hơn có thể giúp ích.
+# Texts of 2.1.8 and 2.1.9
+Faster loading test	Thử tải nhanh hơn
+For menus and loads that are very slow: gives back used graphics memory on another thread, so the game does not wait for it. Untested. Turn it off if the picture breaks or the game closes. Restart the game to apply.	Cho menu và lượt tải rất chậm: trả lại bộ nhớ đồ họa đã dùng trên một luồng khác, để game không phải chờ. Chưa thử. Hãy tắt nếu hình bị lỗi hoặc game đóng. Khởi động lại game để áp dụng.
+Softer loud sounds	Âm thanh lớn êm hơn
+For crackles when the sound is loud: the loudest parts are rounded off instead of cut. Untested. Restart the game to apply.	Cho tiếng lách tách khi âm thanh lớn: những phần to nhất được làm tròn thay vì bị cắt. Chưa thử. Khởi động lại game để áp dụng.
+This folder is in your phone's own storage, not on the SD card. If your games are on the card, choose the folder again there.	Thư mục này nằm trong bộ nhớ của chính điện thoại, không phải trên thẻ SD. Nếu game của bạn ở trên thẻ, hãy chọn lại thư mục ở đó.
+This folder is on an SD card or USB drive that is not in your phone now. Its games come back when it is.	Thư mục này nằm trên một thẻ SD hoặc ổ USB hiện không có trong điện thoại. Các game trong đó sẽ trở lại khi bạn gắn nó vào.
+This folder is on an SD card or USB drive that is not in your phone now. Another one is in. If you changed or formatted the card, choose the folder again.	Thư mục này nằm trên một thẻ SD hoặc ổ USB hiện không có trong điện thoại. Đang có một thẻ khác. Nếu bạn đã đổi hoặc định dạng thẻ, hãy chọn lại thư mục.
+The SD card or USB drive is in your phone, but this folder is not where it was. If you moved it or changed its name, choose it again.	Thẻ SD hoặc ổ USB đang có trong điện thoại, nhưng thư mục này không còn ở chỗ cũ. Nếu bạn đã chuyển hoặc đổi tên nó, hãy chọn lại.
+This folder was in your phone's own storage, not on an SD card, and it is not there now. If you moved it or changed its name, choose it again.	Thư mục này từng nằm trong bộ nhớ của chính điện thoại, không phải trên thẻ SD, và bây giờ nó không có ở đó. Nếu bạn đã chuyển hoặc đổi tên nó, hãy chọn lại.
+This folder is there, but the app cannot open it. Choose another folder.	Có thư mục này, nhưng app không mở được. Hãy chọn thư mục khác.
+The SD card or USB drive is in your phone, but the app cannot open this folder. Take the card out and put it back, or restart the phone. Then check that you can open the folder in the Files app.	Thẻ SD hoặc ổ USB đang có trong điện thoại, nhưng app không mở được thư mục này. Hãy tháo thẻ ra rồi gắn lại, hoặc khởi động lại điện thoại. Sau đó kiểm tra xem bạn có mở được thư mục trong ứng dụng Tệp không.
+The card that is in has a folder with the same name: {}	Thẻ đang gắn có một thư mục cùng tên: {}
+Use that folder	Dùng thư mục đó
+Choose the folder again	Chọn lại thư mục
+It also turns on Battery saver for this game: the phone picks the graphics chip's speed, and the game runs in Handheld where it can. Heavy games may run slower. Pick another mode and Battery saver goes back to how you had it. From the next start.	Nó cũng bật Tiết kiệm pin cho game này: điện thoại tự chọn tốc độ của chip đồ họa, và game chạy ở chế độ Cầm tay khi có thể. Game nặng có thể chạy chậm hơn. Chọn chế độ khác thì Tiết kiệm pin trở lại như bạn đã đặt trước đó. Áp dụng từ lần mở sau.
+Battery saver is off for this game. With it, the phone picks the graphics chip's speed and the game runs in Handheld where it can. Heavy games may run slower.	Tiết kiệm pin đang tắt cho game này. Khi bật, điện thoại tự chọn tốc độ của chip đồ họa và game chạy ở chế độ Cầm tay khi có thể. Game nặng có thể chạy chậm hơn.
+Turn on Battery saver too	Bật cả Tiết kiệm pin
+On (Battery)	Bật (Pin)
+This app supports this version of the game: {}. Add that version and prepare the game again. The pack is for {} ({}), a version this app has not been tested with.	App này hỗ trợ phiên bản này của game: {}. Hãy thêm phiên bản đó và chuẩn bị lại game. Gói này dành cho {} ({}), một phiên bản mà app này chưa được thử cùng.
+This app supports one version of the base game, without an update. Add that version and prepare the game again. The pack is for {} ({}), a version this app has not been tested with.	App này hỗ trợ một phiên bản của game gốc, không có bản cập nhật. Hãy thêm phiên bản đó và chuẩn bị lại game. Gói này dành cho {} ({}), một phiên bản mà app này chưa được thử cùng.
+Import the game again from your original files: preparing it again does not help. If you copied the .nup file, copy it again.	Hãy nhập lại game từ các tệp gốc của bạn: chuẩn bị lại không giúp được. Nếu bạn đã chép file .nup, hãy chép lại.
+Automatic tuning	Tự tinh chỉnh
+Automatic tuning · All games	Tự tinh chỉnh · Mọi game
+Smoother	Mượt hơn
+Cooler, with more battery	Mát hơn, pin dùng lâu hơn
+Not on this phone yet	Chưa có trên điện thoại này
+While you play, it measures the game on this phone, tries one change at a time and keeps only what clearly helps: a lower resolution, the graphics chip's speed left to the phone, or (Cooler) 30 fps where the game keeps its speed. It remembers what it found for each game. Your own settings are not changed and always win. New and still being tested. It does not work in Switch 2 games yet.	Trong lúc bạn chơi, nó đo game trên điện thoại này, thử từng thay đổi một và chỉ giữ những gì thật sự có ích: độ phân giải thấp hơn, để điện thoại tự quyết định tốc độ chip đồ họa, hoặc (Mát hơn) 30 fps ở game vẫn giữ được tốc độ. Nó nhớ những gì đã tìm ra cho từng game. Cài đặt của riêng bạn không bị thay đổi và luôn được ưu tiên. Tính năng mới, vẫn đang thử nghiệm. Chưa hoạt động trong game Switch 2.
+It does not work on phones with a Mali graphics chip yet. Nothing is changed.	Chưa hoạt động trên điện thoại có chip đồ họa Mali. Không có gì thay đổi.
+This game gives no readings to decide with. Nothing is changed.	Game này không cho số liệu để quyết định. Không có gì thay đổi.
+Measuring this game. Nothing is changed so far.	Đang đo game này. Cho tới giờ chưa thay đổi gì.
+Lowered the resolution: the graphics chip was at its limit, and the game now runs faster.	Đã hạ độ phân giải: chip đồ họa đã chạy hết mức, và giờ game chạy nhanh hơn.
+Lowers the resolution while the phone is hot. It goes back when the phone cools down.	Hạ độ phân giải khi điện thoại nóng. Sẽ trở lại khi điện thoại nguội bớt.
+Left the graphics chip's speed to the phone: the game runs as before and uses less.	Đã để điện thoại tự quyết định tốc độ chip đồ họa: game chạy như trước và tốn ít pin hơn.
+Lowered the game to 30 fps: it holds them, and the phone works less.	Đã hạ game xuống 30 fps: game giữ được mức đó, và điện thoại làm việc ít hơn.
+Tried a lower resolution: it did not help, so it went back.	Đã thử độ phân giải thấp hơn: không có ích, nên đã trở lại như cũ.
+Tried leaving the graphics chip's speed to the phone: it did not help, so it went back.	Đã thử để điện thoại tự quyết định tốc độ chip đồ họa: không có ích, nên đã trở lại như cũ.
+Tried 30 fps: it did not help, so it went back.	Đã thử 30 fps: không có ích, nên đã trở lại như cũ.
+The last test was not clear, so everything went back.	Lần thử gần nhất không rõ kết quả, nên mọi thứ đã trở lại như cũ.
+The game had slower moments, so the last change was taken back.	Game có những lúc chậm hơn, nên thay đổi gần nhất đã được hoàn tác.
+The phone cooled down, so the last change was taken back.	Điện thoại đã nguội, nên thay đổi gần nhất đã được hoàn tác.
+The game closed soon after a change, so that change is not repeated.	Game đóng ngay sau một thay đổi, nên thay đổi đó không được lặp lại.
+There is room again, so the resolution went back up.	Lại có dư sức, nên độ phân giải đã tăng trở lại.
+The processor is the limit in this game: no change here makes it faster.	Ở game này, giới hạn là bộ xử lý: không thay đổi nào ở đây giúp nó nhanh hơn.
+Automatic tuning: testing a lower resolution for about a minute. The picture may change a few times.	Tự tinh chỉnh: đang thử độ phân giải thấp hơn trong khoảng một phút. Hình có thể thay đổi vài lần.
+Automatic tuning: testing for about a minute how the game runs with the graphics chip's speed left to the phone.	Tự tinh chỉnh: đang thử trong khoảng một phút xem game chạy thế nào khi điện thoại tự quyết định tốc độ chip đồ họa.
+Automatic tuning: testing 30 fps for about a minute.	Tự tinh chỉnh: đang thử 30 fps trong khoảng một phút.
+Measures the game while you play, tries one change at a time and keeps only what clearly helps on this phone: a lower resolution, the graphics chip's speed left to the phone, or 30 fps where the game keeps its speed (Cooler). It remembers what it found for each game and says what it did in the game's page and the quick menu. Your own settings are not changed and always win.	Đo game trong lúc bạn chơi, thử từng thay đổi một và chỉ giữ những gì thật sự có ích trên điện thoại này: độ phân giải thấp hơn, để điện thoại tự quyết định tốc độ chip đồ họa, hoặc 30 fps ở game vẫn giữ được tốc độ (Mát hơn). Nó nhớ những gì đã tìm ra cho từng game và cho biết đã làm gì ở trang của game và menu nhanh. Cài đặt của riêng bạn không bị thay đổi và luôn được ưu tiên.
+It does not work in Switch 2 games yet. Nothing is changed in this game.	Chưa hoạt động trong game Switch 2. Không có gì thay đổi trong game này.
+This app supports this version of the game: {}. Add that version. To try this one anyway, open the game page and tap Build anyway.	App này hỗ trợ phiên bản này của game: {}. Hãy thêm phiên bản đó. Nếu vẫn muốn thử phiên bản đang có, mở trang của game và chạm Vẫn chuẩn bị.
+This app supports one version of the base game, without an update. Your files hold another version. To try this one anyway, open the game page and tap Build anyway.	App này hỗ trợ một phiên bản của game gốc, không có bản cập nhật. Các tệp của bạn là một phiên bản khác. Nếu vẫn muốn thử phiên bản đó, mở trang của game và chạm Vẫn chuẩn bị.
+This app supports this version of the game: {}. Add that version, then go to the game's page › Build › Prepare again.	App này hỗ trợ phiên bản này của game: {}. Hãy thêm phiên bản đó, rồi vào trang của game › Chuẩn bị › Chuẩn bị lại.
+The battery_ lines say how much power the phone used while you played, in watts (average and highest), or that it was charging, and how hot its battery was (C). They say "not available" when the phone gives no reading that makes sense. Nothing else about your battery is in them.	Các dòng battery_ cho biết điện thoại đã dùng bao nhiêu điện khi bạn chơi, tính bằng watt (trung bình và cao nhất), hoặc rằng máy đang sạc (charging), và pin nóng bao nhiêu độ (C). Chúng ghi "not available" khi điện thoại không đưa ra số đo hợp lý. Không có gì khác về pin của bạn trong đó.
+These lines come from the game's log, and do not go if you leave the log out: file_check, whether the game's file it stopped at is whole, was not checked or was read differently; last_files, the game's own files it read just before it closed; not_drawn, what was left out of the picture; missing_shaders, the graphics (shaders) the game did not find or could not read; graphics_memory, how much graphics memory was used, free and allowed; stuck_at, where in its code the game was when its picture stopped.	Các dòng này lấy từ log của game, và không được gửi nếu bạn bỏ log ra: file_check, tệp của game nơi nó dừng có nguyên vẹn, chưa được kiểm tra hay đọc ra khác; last_files, các tệp của chính game mà nó đọc ngay trước khi đóng; not_drawn, những gì bị bỏ khỏi hình; missing_shaders, các đồ họa (shader) mà game không tìm thấy hoặc không đọc được; graphics_memory, lượng bộ nhớ đồ họa đã dùng, còn trống và được phép; stuck_at, game đang ở đâu trong mã của nó khi hình dừng lại.
+One of the game's files is incomplete or damaged.	Một trong các tệp của game không đầy đủ hoặc bị hỏng.
+On for now: in every log we got, the game closed before the first picture with this off. It makes graphics memory answers closer to the console's. Not proven: we do not own this game. If it goes worse, turn it off and send a report. Restart the game to apply.	Tạm thời đang bật: trong mọi log chúng tôi nhận được, game đóng trước hình đầu tiên khi mục này tắt. Nó làm cho câu trả lời về bộ nhớ đồ họa gần với máy thật hơn. Chưa được chứng minh: chúng tôi không có game này. Nếu game chạy tệ hơn, hãy tắt và gửi báo cáo. Khởi động lại game để áp dụng.
+Saving the game	Lưu game
+Lets the game find its player, so that saving can finish. Turn it off only if the game does not start with it. Untested. Restart the game to apply.	Giúp game tìm thấy người chơi của nó, để việc lưu có thể hoàn tất. Chỉ tắt nếu game không mở được khi bật mục này. Chưa thử. Khởi động lại game để áp dụng.
+Less repeated work for the processor	Ít việc lặp lại hơn cho bộ xử lý
+The processor looks at fewer old changes each time it prepares a picture. It may give more frames in heavy scenes. Not measured on a phone yet. It does nothing in the Mali app. Turn it off if something looks wrong.	Bộ xử lý xem lại ít thay đổi cũ hơn mỗi khi chuẩn bị một khung hình. Có thể cho thêm khung hình ở cảnh nặng. Chưa đo trên điện thoại. Không có tác dụng trong app Mali. Hãy tắt nếu có gì trông sai.
+Its contents do not match the checksums inside it.	Nội dung của nó không khớp với mã kiểm tra (checksum) bên trong.
+It may have changed when it was copied or downloaded, or it may already have been like that.	Có thể nó đã bị thay đổi khi chép hoặc tải về, hoặc vốn đã như vậy.
+If it stops again at the same point, the file itself is the problem: dump it again from your console.	Nếu lại dừng ở đúng chỗ đó thì chính file này có vấn đề: hãy dump lại từ máy chơi game của bạn.
+Look and menus	Giao diện và menu
+Adding and preparing games	Thêm và chuẩn bị game
+Mods and cheats	Mod và cheat
+Textures and covers	Texture và ảnh bìa
+Touch controls and controllers	Nút cảm ứng và tay cầm
+Second screen and companions	Màn hình thứ hai và trang đồng hành
+Saves and backups	Bản lưu và bản sao lưu
+Support and answers to reports	Hỗ trợ và trả lời báo cáo
+Help and tutorial	Trợ giúp và hướng dẫn
+Translation to my language	Bản dịch sang ngôn ngữ của tôi
+Nothing, I like it all	Không có gì, tôi thích tất cả
+Survey about the app	Khảo sát về app
+What you like most, and what we should improve	Điều bạn thích nhất, và điều chúng tôi nên cải thiện
+What you like most and least of the app: its menus, mods, chat, support and more, in less than a minute and with no account. The app offers it by itself once, and once more a week later if you tap Not now. Answers are public on GitHub.	Điều bạn thích nhất và ít thích nhất ở app: menu, mod, trò chuyện, hỗ trợ và hơn nữa, trong chưa đầy một phút và không cần tài khoản. App tự mời bạn một lần, và một lần nữa sau một tuần nếu bạn chạm Để sau. Câu trả lời được công khai trên GitHub.
+What do you think of the app?	Bạn thấy app thế nào?
+This is about the app, not about whether one game runs: that depends on each phone. If a game gives you trouble, report it apart.	Đây là về app, không phải về việc một game có chạy hay không: điều đó tùy từng điện thoại. Nếu một game gặp trục trặc, hãy báo cáo riêng.
+To send it, pick at least one answer and tap the stars.	Để gửi, hãy chọn ít nhất một câu trả lời và chạm vào các ngôi sao.
+What do you like most? (up to 3)	Bạn thích điều gì nhất? (tối đa 3)
+What do you like least, or should we improve? (up to 3)	Bạn ít thích điều gì nhất, hoặc chúng tôi nên cải thiện gì? (tối đa 3)
+Why do you like it? (optional)	Vì sao bạn thích? (không bắt buộc)
+What would you change? (optional)	Bạn muốn thay đổi gì? (không bắt buộc)
+How many stars for the whole app?	Bạn cho cả app bao nhiêu sao?
+Answering is optional. Answers are public on GitHub: don't write personal data (email, phone). This is all that goes:	Trả lời là tùy bạn. Câu trả lời được công khai trên GitHub: đừng viết dữ liệu cá nhân (email, điện thoại). Đây là tất cả những gì được gửi:
+This game now starts at 720p to run more smoothly. Change it in Game settings › Resolution.	Game này giờ bắt đầu ở 720p để chạy mượt hơn. Đổi trong Cài đặt game › Độ phân giải.
+{} does not have a profile in 3decker-NX yet. Without one we do not know if it works.	{} chưa có hồ sơ trong 3decker-NX. Khi không có hồ sơ, chúng tôi không biết nó có chạy không.
+Try without a profile	Thử không có hồ sơ
+The app will try to prepare {} from its files alone, with no settings made for it.	App sẽ thử chuẩn bị {} chỉ từ các tệp của nó, không có cài đặt nào làm riêng cho nó.
+Before you try	Trước khi bạn thử
+It may not open, may close, look wrong or run slowly.	Game có thể không mở được, có thể đóng, trông sai hoặc chạy chậm.
+Preparing it can take long and use several GB.	Việc chuẩn bị có thể lâu và dùng vài GB.
+Its save is kept apart. If it gets a profile one day, the save may not move over by itself.	Bản lưu của nó được giữ riêng. Nếu một ngày nó có hồ sơ, bản lưu có thể không tự chuyển sang.
+Your other games and saves do not change. This game will show in the Switch 2 list, because it uses that engine.	Các game và bản lưu khác của bạn không thay đổi. Game này sẽ hiện trong danh sách Switch 2, vì nó dùng engine đó.
+It may not open	Có thể không mở được
+Try it anyway	Vẫn thử
+A game without a profile uses the Switch 2 engine. Once it is installed, add the game again to try it.	Game không có hồ sơ dùng engine Switch 2. Khi đã cài engine đó, hãy thêm lại game để thử.
+Switch 2 is not in your app. Add it in Settings, Installed consoles.	App của bạn không có Switch 2. Hãy thêm trong Cài đặt, Máy đã cài.
+This game cannot be tried	Không thể thử game này
+{} is a 32-bit game, and without a profile the app cannot prepare it.	{} là game 32-bit, và không có hồ sơ thì app không chuẩn bị được.
+You can request it: that tells us how many players are waiting for it.	Bạn có thể yêu cầu game này: nhờ vậy chúng tôi biết có bao nhiêu người chơi đang chờ.
+No profile · not tested	Không có hồ sơ · chưa thử
+The report will say “no profile”, so it is not mixed with the games that have one.	Báo cáo sẽ ghi “không có hồ sơ”, để không lẫn với các game đã có hồ sơ.
+Sound fix	Sửa âm thanh
+For a game with no sound at all. Without echo. Untested. Restart the game to apply.	Cho game không có chút âm thanh nào. Không có tiếng vang. Chưa thử. Khởi động lại game để áp dụng.
+Stage loading fix	Sửa việc tải màn
+For version 1.29.0, when the game closes while a stage or a scene loads. Untested. It changes nothing in other versions. Turn it off if the game does not start. Restart the game to apply.	Cho phiên bản 1.29.0, khi game đóng lúc đang tải một màn hoặc một cảnh. Chưa thử. Không thay đổi gì ở các phiên bản khác. Hãy tắt nếu game không mở được. Khởi động lại game để áp dụng.
+Defer texture edge checks	Hoãn kiểm tra mép texture
+Checks the edges of newly uploaded compressed textures after their first copy.	Kiểm tra mép của các texture nén mới tải lên sau lần chép đầu tiên.
+Direct mesh payload reads	Đọc trực tiếp dữ liệu mesh
+Mesh shader reads the translator can resolve go straight to the payload	Những lần đọc của mesh shader mà trình dịch xác định được sẽ đi thẳng đến payload
+Faster shader memory reads	Shader đọc bộ nhớ nhanh hơn
+Reuses the shader's last memory range lookup. The first launch builds updated pipelines.	Dùng lại lần tra vùng bộ nhớ gần nhất của shader. Lần mở đầu tiên tạo các pipeline đã cập nhật.
+GPU occlusion culling	GPU bỏ qua vật bị che
+Lets the GPU skip drawing hidden objects.	Cho phép GPU bỏ qua việc vẽ các vật bị che khuất.
+Keep cave walls (Qualcomm)	Giữ vách hang (Qualcomm)
+Restores missing cave walls on Qualcomm drivers. Can slow down other areas. No effect on Turnip.	Khôi phục các vách hang bị thiếu trên driver Qualcomm. Có thể làm chậm các khu vực khác. Không có tác dụng trên Turnip.
+Limit background read-ahead	Giới hạn đọc trước ở nền
+Limits file-backed pool read-ahead to 8 MiB/s for steadier frame timing (Turnip)	Giới hạn việc đọc trước của vùng nhớ dựa trên tệp ở 8 MiB/s để nhịp khung hình đều hơn (Turnip)
+Max resolution	Độ phân giải tối đa
+Keeps the 3D scene at full size: sharper, more GPU work. Best with Resolution › Quality	Giữ cảnh 3D ở kích thước đầy đủ: nét hơn, GPU làm việc nhiều hơn. Tốt nhất với Độ phân giải › Chất lượng
+One background compile at a time	Mỗi lúc biên dịch một pipeline ở nền
+Pipelines compile one at a time while the game runs (Turnip lost the device with more)	Các pipeline được biên dịch từng cái một khi game đang chạy (Turnip bị mất thiết bị khi nhiều hơn)
+One prewarm thread after the hold	Một luồng làm nóng sau lúc chờ
+One background thread makes the remaining recorded pipelines once the game runs (Turnip)	Một luồng nền tạo các pipeline đã ghi còn lại khi game đã chạy (Turnip)
+Online events	Sự kiện trực tuyến
+Tells the game it is online so events that need a connection, such as Apples to Applin, can start. Nothing is sent. Experimental	Báo cho game rằng nó đang trực tuyến để các sự kiện cần kết nối, như Apples to Applin, có thể bắt đầu. Không gửi gì cả. Thử nghiệm
+Pipeline libraries off	Tắt thư viện pipeline
+A missing pipeline is built whole and optimized instead of linked quickly from parts (slower to build, faster to draw)	Pipeline còn thiếu được tạo nguyên vẹn và tối ưu thay vì ghép nhanh từ các phần (tạo chậm hơn, vẽ nhanh hơn)
+Rain and smoke textures	Texture mưa và khói
+Loads effect textures the game fills late, if rain or smoke is missing. Untested. Restart the game after changing it.	Tải các texture hiệu ứng mà game điền muộn, nếu thiếu mưa hoặc khói. Chưa thử. Khởi động lại game sau khi thay đổi.
+Reuse freed textures	Dùng lại texture đã giải phóng
+Holds freed textures briefly so the game can reuse them.	Giữ các texture đã giải phóng trong chốc lát để game có thể dùng lại.
+Shader edits	Chỉnh sửa shader
+Applies shader optimizations for this game.	Áp dụng các tối ưu shader cho game này.
+Skip occlusion counts	Bỏ qua đếm vật bị che
+Treats all objects as visible. May draw hidden objects.	Coi mọi vật là nhìn thấy được. Có thể vẽ cả các vật bị che.
+Submission parts of 96 draws	Gửi theo phần 96 lệnh vẽ
+A long frame goes to the GPU in parts of 96 draws instead of 600, so the GPU starts sooner	Một khung hình dài được gửi đến GPU theo từng phần 96 lệnh vẽ thay vì 600, nên GPU bắt đầu sớm hơn
+Texture pool ×2	Vùng texture ×2
+Twice the game's starting graphics memory. Max resolution needs it	Gấp đôi bộ nhớ đồ họa ban đầu của game. Độ phân giải tối đa cần mục này
+Unlocked frame rate	Mở khóa tốc độ khung hình
+Game logic follows real time, so speed holds when fps changes. Does not raise fps	Logic của game theo thời gian thực, nên tốc độ giữ nguyên khi fps thay đổi. Không làm tăng fps
+Makes at most two graphics programs at once at the start, so the game does not run out of Android's memory maps and close. For Turnip drivers. The first start takes several minutes longer. Untested. Restart the game to apply	Lúc khởi động chỉ tạo nhiều nhất hai chương trình đồ họa cùng lúc, để game không dùng hết memory map của Android rồi đóng. Cho driver Turnip. Lần mở đầu tiên lâu hơn vài phút. Chưa thử. Khởi động lại game để áp dụng
+Unreadable text fix	Sửa chữ không đọc được
+For letters that cannot be read and white grass: also uses what the game writes into a texture that shares its memory with an older picture. Untested. Turn it off if the picture looks worse. Restart the game to apply.	Cho chữ không đọc được và cỏ trắng: dùng cả những gì game ghi vào một texture dùng chung bộ nhớ với một hình cũ hơn. Chưa thử. Hãy tắt nếu hình trông xấu hơn. Khởi động lại game để áp dụng.
+All mods	Mọi mod
+{} of {} on. Turn them all off with one tap: nothing is deleted.	{} trên {} đang bật. Tắt tất cả bằng một lần chạm: không có gì bị xóa.
+{} of {} on. Turn this off and on again to bring back the {} from before too.	{} trên {} đang bật. Tắt mục này rồi bật lại để đưa cả {} mod trước đó trở lại.
+All off. One tap brings back the one you had on.	Tất cả đang tắt. Một lần chạm đưa lại mod bạn đã bật.
+All off. One tap brings back the {} you had on.	Tất cả đang tắt. Một lần chạm đưa lại {} mod bạn đã bật.
+All off. One tap turns them all on.	Tất cả đang tắt. Một lần chạm bật tất cả.
+Changes show the next time you open the game. Deleting a mod asks first and does not touch your saves.	Thay đổi sẽ hiện trong lần mở game tiếp theo. Việc xóa một mod sẽ hỏi trước và không đụng đến bản lưu của bạn.
+Turn off all mods?	Tắt mọi mod?
+Turn off this mod?	Tắt mod này?
+Without a mod that changes the game's code, the game can write over the save you made with it.	Khi không có mod thay đổi mã của game, game có thể ghi đè lên bản lưu bạn đã tạo với mod đó.
+Could not turn the mods on or off: {}	Không bật hoặc tắt được các mod: {}
+Add mod (.zip)	Thêm mod (.zip)
+Looking for your Switch 1 games…	Đang tìm các game Switch 1 của bạn…
+Your Switch 1 games could not be listed. Open this page again to try once more.	Không liệt kê được các game Switch 1 của bạn. Mở lại trang này để thử lần nữa.
+A games folder could not be read: {}.	Không đọc được một thư mục game: {}.
+Its profile is on the Switch 1 side of this app and is not used here.	Hồ sơ của nó nằm ở phía Switch 1 của app này và không được dùng ở đây.
+Its profile there is for version {}.	Hồ sơ của nó ở đó dành cho phiên bản {}.
+Adding it there uses this same file and deletes nothing.	Thêm nó ở đó sẽ dùng chính tệp này và không xóa gì.
+Your save stays here. To take it there, use Back up saves here and then Import save there.	Bản lưu của bạn vẫn ở đây. Để mang nó sang đó, dùng Sao lưu bản lưu ở đây rồi Nhập bản lưu ở đó.
+The file is a copy inside the app: do not delete the game here, or it will stop working there too.	Tệp này là một bản sao bên trong app: đừng xóa game ở đây, nếu không nó cũng sẽ ngừng chạy ở đó.
+Check	Kiểm tra
+Check data	Kiểm tra dữ liệu
+Data checked	Đã kiểm tra dữ liệu
+Data not checked	Chưa kiểm tra dữ liệu
+Its data does not match its checksums	Dữ liệu không khớp với checksum
+Data that cannot be checked	Dữ liệu không thể kiểm tra
+The app is reading game files now. Check this game when it has finished.	App đang đọc file game. Hãy kiểm tra game này khi app đọc xong.
+The app plays these files without checking their data first. This check reads the whole game once ({}) and compares it with the checksums inside it.	App chơi các file này mà không kiểm tra dữ liệu trước. Lần kiểm tra này đọc toàn bộ game một lần ({}) và so với checksum bên trong.
+It can take several minutes. It changes nothing, and you can stop it.	Có thể mất vài phút. Việc này không thay đổi gì, và bạn có thể dừng lại.
+The data of {} matches the checksums inside its files.	Dữ liệu của {} khớp với checksum bên trong các file.
+Part of this game has no checksums the app knows, so it could not be checked. The rest matches.	Một phần của game này không có checksum mà app biết, nên không kiểm tra được. Phần còn lại khớp.
+{} does not match the checksums inside it.	{} không khớp với checksum bên trong nó.
+Copy the file again, then check it again.	Hãy chép lại file, rồi kiểm tra lại.
+If it still does not match, the file itself is the problem: dump it again from your console.	Nếu vẫn không khớp thì chính file này có vấn đề: hãy dump lại từ máy chơi game của bạn.
+The app could not read all of the game's data, so it does not know whether it is whole.	App không đọc được hết dữ liệu của game, nên không biết dữ liệu có nguyên vẹn không.
+Check that the files are where they were, and your keys in Settings › Console.	Hãy kiểm tra xem các file có còn ở chỗ cũ không, và key của bạn trong Cài đặt › Máy.
+Direct NSP/XCI: the game reads your original NSP/XCI files, with no .nup copy. Keep them where they are. An import checks the game's data as it copies it; this way does not, and Check data does it when you want.	NSP/XCI trực tiếp: game đọc các file NSP/XCI gốc của bạn, không có bản sao .nup. Hãy để chúng ở nguyên chỗ. Khi nhập, app kiểm tra dữ liệu của game trong lúc chép; cách này thì không, và Kiểm tra dữ liệu sẽ làm việc đó khi bạn muốn.
+A check found data in these files that does not match its checksums.	Một lần kiểm tra đã thấy trong các file này có dữ liệu không khớp với checksum.
+You can still play, but the game may stop or look wrong where it reads that data.	Bạn vẫn chơi được, nhưng game có thể dừng hoặc hiện hình sai ở chỗ đọc dữ liệu đó.
+Your copy of the game is most likely damaged.	Rất có thể bản game của bạn bị hỏng.
+Stiff characters fix	Sửa nhân vật bị cứng
+Writes one kind of comparison in a shorter form that gives the same result, for characters that stay in one pose. Another project saw that help; untested here. Restart the game to apply.	Viết một kiểu so sánh ở dạng ngắn hơn cho cùng kết quả, dành cho các nhân vật cứ giữ một tư thế. Một dự án khác thấy điều đó có ích; ở đây chưa thử. Khởi động lại game để áp dụng.
+Prepare without this DLC	Chuẩn bị không có DLC này
+{} stays out. Its file is not changed.	{} sẽ không được đưa vào. Tệp của nó không thay đổi.
+The game is prepared with this DLC now, and the new preparation takes it out.	Game hiện đang được chuẩn bị với DLC này, và lần chuẩn bị mới sẽ bỏ nó ra.
+A save that already used this DLC may need it, so keep a copy of that save first.	Một bản lưu đã dùng DLC này có thể cần nó, nên hãy giữ một bản sao của bản lưu đó trước.
+With a good copy of the DLC, prepare the game again and it goes in.	Khi có một bản sao tốt của DLC, hãy chuẩn bị lại game và nó sẽ được đưa vào.
+This DLC's ID is {}.	ID của DLC này là {}.
+Reading the copy	Đang đọc bản sao
+Copy of your saves	Bản sao các bản lưu của bạn
+Made with version {} on {}. It has the saves of {} games.	Được tạo với phiên bản {} vào {}. Có bản lưu của {} game.
+Restore all its saves	Khôi phục mọi bản lưu trong đó
+A game that is not in this copy keeps the save it has	Game không có trong bản sao này vẫn giữ bản lưu hiện có
+Restore one game	Khôi phục một game
+Choose it from the list	Chọn game từ danh sách
+Save this copy somewhere else	Lưu bản sao này ở nơi khác
+One .zip, in a place you pick	Một file .zip, ở nơi bạn chọn
+Memory cards and what its games share	Thẻ nhớ và những gì các game của máy này dùng chung
+Saved on {}	Đã lưu vào {}
+{} goes back to the save it had on {}, with version {}.	{} trở lại bản lưu nó có vào {}, với phiên bản {}.
+{} games go back to the saves they had on {}, with version {}.	{} game trở lại các bản lưu chúng có vào {}, với phiên bản {}.
+Restore these saves?	Khôi phục các bản lưu này?
+What you have now is copied first, and that copy appears in the same list, so you can go back. No copy is deleted. Close your games before you go on.	Những gì bạn có bây giờ được sao chép trước, và bản sao đó xuất hiện trong cùng danh sách, nên bạn có thể quay lại. Không bản sao nào bị xóa. Hãy đóng các game trước khi tiếp tục.
+Your saves are being copied or restored. Wait a moment.	Các bản lưu của bạn đang được sao chép hoặc khôi phục. Hãy chờ một chút.
+Do not open a game until this ends. If the app closes, no save is lost.	Đừng mở game nào cho đến khi việc này xong. Nếu app đóng, không bản lưu nào bị mất.
+Restoring your saves	Đang khôi phục các bản lưu của bạn
+Not finished yet	Chưa xong
+The restore stopped half way. No save is lost. Close the app and open it again before you play: it goes on by itself.	Việc khôi phục dừng giữa chừng. Không bản lưu nào bị mất. Hãy đóng app rồi mở lại trước khi chơi: nó tự tiếp tục.
+Saves restored	Đã khôi phục các bản lưu
+There was no save to copy first.	Không có bản lưu nào để sao chép trước.
+The saves you had before are in the list, as the copy of {}.	Các bản lưu bạn có trước đó nằm trong danh sách, là bản sao của {}.
+This copy is damaged, so it is not used.	Bản sao này bị hỏng nên không được dùng.
+The saves could not be restored.	Không khôi phục được các bản lưu.
+A game is open, or its save is being used. Close it and try again.	Có một game đang mở, hoặc bản lưu của nó đang được dùng. Hãy đóng game rồi thử lại.
+There is not enough room on the phone to do it safely.	Điện thoại không đủ chỗ để làm việc này một cách an toàn.
+The folder of one of these saves is out of reach: check its memory card and the file access. You can still restore the other games one by one.	Không truy cập được thư mục của một trong các bản lưu này: hãy kiểm tra thẻ nhớ của nó và quyền truy cập tệp. Bạn vẫn có thể khôi phục từng game khác một.
+A save changed meanwhile. Close your games and try again.	Một bản lưu đã thay đổi trong lúc đó. Hãy đóng các game rồi thử lại.
+Made before a restore. They stay until you uninstall the app or clear its data.	Được tạo trước một lần khôi phục. Chúng vẫn còn cho đến khi bạn gỡ cài đặt app hoặc xóa dữ liệu của app.
+Version {}, {}. Tap to restore it or save it somewhere else	Phiên bản {}, {}. Chạm để khôi phục hoặc lưu ở nơi khác
+A restore of your saves stopped half way, and some of them are out of reach: their memory card is not in the phone, or a folder was deleted. Put the card back and open the app again: it goes on by itself.	Một lần khôi phục các bản lưu của bạn đã dừng giữa chừng, và không truy cập được một số bản: thẻ nhớ của chúng không có trong điện thoại, hoặc một thư mục đã bị xóa. Hãy gắn lại thẻ và mở lại app: nó tự tiếp tục.
+If you no longer have the card, finish without it. Its saves are not restored; what they held is in the copy made before the restore.	Nếu bạn không còn thẻ đó, hãy hoàn tất mà không có nó. Các bản lưu trên thẻ không được khôi phục; những gì chúng chứa nằm trong bản sao được tạo trước khi khôi phục.
+Finish without it	Hoàn tất mà không có nó
+That is every game with its save there, not only one.	Đó là mọi game có bản lưu ở đó, không chỉ một game.
+The restore is finished. Some saves were left out; what they held is in the copy made before the restore.	Việc khôi phục đã xong. Một số bản lưu bị bỏ ra; những gì chúng chứa nằm trong bản sao được tạo trước khi khôi phục.
+A restore of your saves stopped half way, and the app has no access to some of them. Allow file access, then open the app again: it goes on by itself.	Một lần khôi phục các bản lưu của bạn đã dừng giữa chừng, và app không có quyền truy cập một số bản. Hãy cho phép truy cập tệp, rồi mở lại app: nó tự tiếp tục.
+A restore of your saves stopped half way, and some of them cannot be put in their place. Close the app and open it again: it tries once more.	Một lần khôi phục các bản lưu của bạn đã dừng giữa chừng, và một số bản không đặt được vào chỗ của chúng. Hãy đóng app rồi mở lại: nó thử thêm một lần nữa.
+A restore of your saves stopped half way, and the note of how far it got cannot be read.	Một lần khôi phục các bản lưu của bạn đã dừng giữa chừng, và không đọc được ghi chú cho biết nó đã đi đến đâu.
+You can finish without them. Those saves may be missing or incomplete; what they held is in the copy made before the restore, and nothing is deleted.	Bạn có thể hoàn tất mà không có chúng. Các bản lưu đó có thể bị thiếu hoặc không đầy đủ; những gì chúng chứa nằm trong bản sao được tạo trước khi khôi phục, và không có gì bị xóa.
+Finish without them	Vẫn hoàn tất
+{} uses a kind of encryption this app does not read, so {} was not imported.	{} dùng một kiểu mã hóa mà app này không đọc được, nên {} không được nhập.
+This does not mean that the file is damaged, so copying it again does not help.	Điều này không có nghĩa là tệp bị hỏng, nên chép lại không giúp được.
+Please send a report, so we know about it.	Hãy gửi báo cáo để chúng tôi biết về nó.
+Lines	Dòng quét
+Stripes	Sọc
+Slots	Ô màu
+Color draws each pixel in red, green and blue, as a handheld's color screen.	Màu vẽ mỗi điểm ảnh bằng đỏ, lục và lam, như màn hình màu của máy chơi game cầm tay.
+Stripes adds the upright color stripes of a home TV. Slots draws the small color blocks of an arcade screen.	Sọc thêm các sọc màu dọc của TV gia đình. Ô màu vẽ các khối màu nhỏ của màn hình máy arcade.
+copy the save	chép bản lưu
+Comparing the two saves	Đang so sánh hai bản lưu
+The default folder has no save. Your current save is in {}.\n\nCopy it into {}? The current folder stays as it is: nothing is deleted.	Thư mục mặc định không có bản lưu. Bản lưu hiện tại của bạn nằm ở {}.\n\nChép nó vào {}? Thư mục hiện tại giữ nguyên: không có gì bị xóa.
+The default folder: {}\nSaved {} (newer)	Thư mục mặc định: {}\nĐã lưu {} (mới hơn)
+The default folder: {}\nSaved {}	Thư mục mặc định: {}\nĐã lưu {}
+If you keep the one played until now, it is copied into the new folder, and the save there is backed up first: Restore saves lists it. Nothing is deleted.	Nếu bạn giữ bản đã chơi tới giờ, nó sẽ được chép vào thư mục mới, và bản lưu ở đó được sao lưu trước: bạn sẽ thấy nó trong Khôi phục bản lưu. Không có gì bị xóa.
+Save in a folder for other apps	Bản lưu trong thư mục cho app khác
+Back to the app	Đưa về app
+On: {}	Bật: {}
+For an app that changes this game's courses	Cho app thay đổi màn chơi của game này
+The save is in a folder you picked, {}. Other apps look for a folder named {}. Go back to the default folder first (Files › Folders › Save folder › Default), then open this again.	Bản lưu nằm trong thư mục bạn đã chọn, {}. App khác tìm thư mục có tên {}. Trước tiên hãy quay về thư mục mặc định (Tệp › Thư mục › Thư mục lưu › Mặc định), rồi mở lại mục này.
+This game has no save yet. Start it once, save a course, and come back.	Game này chưa có bản lưu. Hãy mở game một lần, lưu một màn chơi rồi quay lại đây.
+Your save is backed up and copied into this folder, and the game plays it from there:\n{}\n\nAnother app can then change its courses. The save in the app stays as it is, and you can go back at any time.	Bản lưu của bạn được sao lưu rồi chép vào thư mục này, và game sẽ chơi từ đó:\n{}\n\nSau đó app khác có thể thay đổi các màn chơi. Bản lưu trong app này giữ nguyên, và bạn có thể quay lại bất cứ lúc nào.
+1. In the other app, choose this folder:\n{}\n\n2. Before you change anything there, stop the game from its menu. With the game open, the change can be lost.\n\n3. Use Back up saves before each change: Restore saves can then undo it.\n\nThe other app sees only the save of the first user of this app.	1. Trong app kia, chọn thư mục này:\n{}\n\n2. Trước khi thay đổi gì ở đó, hãy dừng game từ menu của nó. Nếu game đang mở, thay đổi có thể bị mất.\n\n3. Dùng Sao lưu bản lưu trước mỗi lần thay đổi: Khôi phục bản lưu khi đó có thể hoàn tác.\n\nApp kia chỉ thấy bản lưu của người dùng đầu tiên trong app này.
+There is no save in {}. To play the app's own save: Files › Folders › Save folder › Default.	Không có bản lưu trong {}. Để chơi bản lưu của chính app này: Tệp › Thư mục › Thư mục lưu › Mặc định.
+The save you play now, with what the other app changed, is backed up and copied into the app, and the game plays it from there. The older save in the app is backed up first.\n\nThe copy in {} stays: nothing is deleted.	Bản lưu bạn đang chơi, cùng những gì app kia đã thay đổi, được sao lưu rồi chép vào app này, và game sẽ chơi từ đó. Bản lưu cũ hơn trong app này được sao lưu trước.\n\nBản sao ở {} vẫn còn: không có gì bị xóa.
+Done. The game plays the save in the app again.	Xong. Game lại chơi bản lưu trong app này.
+The save: {}	Bản lưu: {}
+Copies the save into a folder that an app which changes courses can open, and back into this app later. Each time the save is backed up first.	Chép bản lưu vào một thư mục mà app thay đổi màn chơi mở được, và sau này chép về lại app này. Mỗi lần, bản lưu được sao lưu trước.
+Include the log	Đính kèm log
+Write in a few words what happened.	Hãy viết vài lời về chuyện đã xảy ra.
+Write in a few words what happened, or include the log.	Hãy viết vài lời về chuyện đã xảy ra, hoặc đính kèm log.
+Send it without the log?	Gửi mà không kèm log?
+The log helps us find what went wrong. Without it we may not be able to help.	Log giúp chúng tôi tìm ra lỗi ở đâu. Không có log, có thể chúng tôi sẽ không giúp được.
+Send without it	Gửi không kèm
+# Texts of 2.1.8 and 2.1.9
+Hide the overlay over the game	Ẩn lớp phủ trên game
+Up	Lên
+Add a button of your own: it can press several buttons at once, or play a macro with one tap.	Thêm một nút của riêng bạn: nó có thể nhấn nhiều nút cùng lúc, hoặc chạy một macro chỉ bằng một lần chạm.
+Tap a button you added to change or remove it	Chạm vào một nút bạn đã thêm để đổi hoặc gỡ nút đó

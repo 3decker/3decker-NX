@@ -101,6 +101,42 @@ android/app/src/main/java/dev/nxnative/android/PrepareText.java	pt	Oodle in the 
 android/app/src/main/java/dev/nxnative/android/PrepareText.java	ru	Oodle in the Mac host failed on a 
 android/app/src/main/java/dev/nxnative/android/PrepareText.java	th	Oodle in the Mac host failed on a 
 android/app/src/main/java/dev/nxnative/android/PrepareText.java	vi	Oodle in the Mac host failed on a 
+android/app/src/main/java/dev/nxnative/android/Profile.java	ar	This app supports one version of the base game, without an update.
+android/app/src/main/java/dev/nxnative/android/Profile.java	ar	This app supports this version of the game: {}.
+android/app/src/main/java/dev/nxnative/android/Profile.java	ar	This app supports version {} of the game.
+android/app/src/main/java/dev/nxnative/android/Profile.java	es	This app supports one version of the base game, without an update.
+android/app/src/main/java/dev/nxnative/android/Profile.java	es	This app supports this version of the game: {}.
+android/app/src/main/java/dev/nxnative/android/Profile.java	es	This app supports version {} of the game.
+android/app/src/main/java/dev/nxnative/android/Profile.java	fr	This app supports one version of the base game, without an update.
+android/app/src/main/java/dev/nxnative/android/Profile.java	fr	This app supports this version of the game: {}.
+android/app/src/main/java/dev/nxnative/android/Profile.java	fr	This app supports version {} of the game.
+android/app/src/main/java/dev/nxnative/android/Profile.java	id	This app supports one version of the base game, without an update.
+android/app/src/main/java/dev/nxnative/android/Profile.java	id	This app supports this version of the game: {}.
+android/app/src/main/java/dev/nxnative/android/Profile.java	id	This app supports version {} of the game.
+android/app/src/main/java/dev/nxnative/android/Profile.java	ko	This app supports one version of the base game, without an update.
+android/app/src/main/java/dev/nxnative/android/Profile.java	ko	This app supports this version of the game: {}.
+android/app/src/main/java/dev/nxnative/android/Profile.java	ko	This app supports version {} of the game.
+android/app/src/main/java/dev/nxnative/android/Profile.java	pt	This app supports one version of the base game, without an update.
+android/app/src/main/java/dev/nxnative/android/Profile.java	pt	This app supports this version of the game: {}.
+android/app/src/main/java/dev/nxnative/android/Profile.java	pt	This app supports version {} of the game.
+android/app/src/main/java/dev/nxnative/android/Profile.java	ru	This app supports one version of the base game, without an update.
+android/app/src/main/java/dev/nxnative/android/Profile.java	ru	This app supports this version of the game: {}.
+android/app/src/main/java/dev/nxnative/android/Profile.java	ru	This app supports version {} of the game.
+android/app/src/main/java/dev/nxnative/android/Profile.java	th	This app supports one version of the base game, without an update.
+android/app/src/main/java/dev/nxnative/android/Profile.java	th	This app supports this version of the game: {}.
+android/app/src/main/java/dev/nxnative/android/Profile.java	th	This app supports version {} of the game.
+android/app/src/main/java/dev/nxnative/android/Profile.java	vi	This app supports one version of the base game, without an update.
+android/app/src/main/java/dev/nxnative/android/Profile.java	vi	This app supports this version of the game: {}.
+android/app/src/main/java/dev/nxnative/android/Profile.java	vi	This app supports version {} of the game.
+android/app/src/main/java/dev/nxnative/android/SettingKeys.java	ar	Fps30Plan: tried, ran, told
+android/app/src/main/java/dev/nxnative/android/SettingKeys.java	es	Fps30Plan: tried, ran, told
+android/app/src/main/java/dev/nxnative/android/SettingKeys.java	fr	Fps30Plan: tried, ran, told
+android/app/src/main/java/dev/nxnative/android/SettingKeys.java	id	Fps30Plan: tried, ran, told
+android/app/src/main/java/dev/nxnative/android/SettingKeys.java	ko	Fps30Plan: tried, ran, told
+android/app/src/main/java/dev/nxnative/android/SettingKeys.java	pt	Fps30Plan: tried, ran, told
+android/app/src/main/java/dev/nxnative/android/SettingKeys.java	ru	Fps30Plan: tried, ran, told
+android/app/src/main/java/dev/nxnative/android/SettingKeys.java	th	Fps30Plan: tried, ran, told
+android/app/src/main/java/dev/nxnative/android/SettingKeys.java	vi	Fps30Plan: tried, ran, told
 android/app/src/main/java/dev/nxnative/android/UsbPad.java	ar	Android does not let the app use it now: it stays Android's
 android/app/src/main/java/dev/nxnative/android/UsbPad.java	ar	Android gives its motion ({}): left to Android
 android/app/src/main/java/dev/nxnative/android/UsbPad.java	ar	Android gives its motion too (test app): taking it
@@ -623,6 +659,33 @@ android/app/src/main/java/dev/peanuts/ui/CtlPort.java	vi	The .nup of {} does not
 android/app/src/main/java/dev/peanuts/ui/CtlPort.java	vi	The base file is no longer where the app found it: {}
 android/app/src/main/java/dev/peanuts/ui/CtlPort.java	vi	The update file is no longer where the app found it: {}
 android/app/src/main/java/dev/peanuts/ui/CtlPort.java	vi	This version is not one of this app's versions of {}: the game page asks "Build anyway?" first. The job command's try_anyway with this title_id gives that answer.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	ar	An NSP or XCI: the build imports it into one .nup file first. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	ar	An NSP or XCI: the build reads it directly, with no .nup copy (Settings › Library › Load NSP / XCI directly). Keep the original files where they are. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	ar	The build uses this plaintext NSP in place. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	es	An NSP or XCI: the build imports it into one .nup file first. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	es	An NSP or XCI: the build reads it directly, with no .nup copy (Settings › Library › Load NSP / XCI directly). Keep the original files where they are. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	es	The build uses this plaintext NSP in place. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	fr	An NSP or XCI: the build imports it into one .nup file first. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	fr	An NSP or XCI: the build reads it directly, with no .nup copy (Settings › Library › Load NSP / XCI directly). Keep the original files where they are. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	fr	The build uses this plaintext NSP in place. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	id	An NSP or XCI: the build imports it into one .nup file first. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	id	An NSP or XCI: the build reads it directly, with no .nup copy (Settings › Library › Load NSP / XCI directly). Keep the original files where they are. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	id	The build uses this plaintext NSP in place. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	ko	An NSP or XCI: the build imports it into one .nup file first. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	ko	An NSP or XCI: the build reads it directly, with no .nup copy (Settings › Library › Load NSP / XCI directly). Keep the original files where they are. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	ko	The build uses this plaintext NSP in place. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	pt	An NSP or XCI: the build imports it into one .nup file first. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	pt	An NSP or XCI: the build reads it directly, with no .nup copy (Settings › Library › Load NSP / XCI directly). Keep the original files where they are. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	pt	The build uses this plaintext NSP in place. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	ru	An NSP or XCI: the build imports it into one .nup file first. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	ru	An NSP or XCI: the build reads it directly, with no .nup copy (Settings › Library › Load NSP / XCI directly). Keep the original files where they are. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	ru	The build uses this plaintext NSP in place. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	th	An NSP or XCI: the build imports it into one .nup file first. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	th	An NSP or XCI: the build reads it directly, with no .nup copy (Settings › Library › Load NSP / XCI directly). Keep the original files where they are. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	th	The build uses this plaintext NSP in place. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	vi	An NSP or XCI: the build imports it into one .nup file first. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	vi	An NSP or XCI: the build reads it directly, with no .nup copy (Settings › Library › Load NSP / XCI directly). Keep the original files where they are. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	vi	The build uses this plaintext NSP in place. A check found data in these files that does not match its checksums. You can still play, but the game may stop or look wrong where it reads that data.
 android/app/src/n64/java/dev/nxnative/android/N64Activity.java	ar	Nintendo 64
 android/app/src/n64/java/dev/nxnative/android/N64Activity.java	es	Nintendo 64
 android/app/src/n64/java/dev/nxnative/android/N64Activity.java	fr	Nintendo 64

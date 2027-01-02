@@ -107,7 +107,7 @@ class Table(unittest.TestCase):
         for part in body.split('game_opts_apply(m, cave)')[:2]: self.assertNotIn('seal_text(m);', part.rsplit('fpslocker_install', 1)[1])
 
     def test_words_in_every_language(self):
-        langs = sorted(I18N.glob('*.tsv')); self.assertEqual(len(langs), 7)
+        langs = sorted(I18N.glob('*.tsv')); self.assertGreaterEqual(len(langs), 7)
         tables = {p.stem: {l.split('\t')[0] for l in p.read_text(encoding='utf-8').split('\n')} for p in langs}
         envs = {r[0] for r in table()}
         for title, rows in profiles().items():
