@@ -748,12 +748,21 @@ def shared_patches_only(g):
     return '1' if g.get('provisional', '') == '1' else '0'
 
 
+def rewrite_share(sizes):
+    """3DECKER-NX: {module: its scan workers (DM_REWRITE_J)}. A DM_REWRITE_J this script was given (pc-prep's -RewriteJ) is shared by the modules' size, at least one each, as
+    the Switch 1 tools do; before, it was replaced by the PC's threads. With none, those threads in equal parts. The number changes no byte of the output"""
+    asked = os.environ.get('DM_REWRITE_J') or ''
+    if not asked: return {m: max(1, (os.cpu_count() or 4) // max(1, len(sizes))) for m in sizes}
+    if not (asked.isdecimal() and int(asked)): raise Error('DM_REWRITE_J must be a positive integer')
+    return {m: max(1, round(int(asked) * n / max(1, sum(sizes.values())))) for m, n in sizes.items()}
+
+
 def rewrite(py, srcs, out, jobs, g, in_process=False, reuse=None):
     """patch_nso.py --target android on each module (each its own <module>.* files) into its staging folder; a module whose key file matches is kept. Changes no code in the pack:
     returns the parts swap_in puts there once everything is complete, so a run stopped part way leaves the pack as it was.
     in_process: one module after the other in this process (run_in_process), with native scan threads"""
     shared_only = shared_patches_only(g)
-    env = child_env(DM_GAME=g.id, DM_SHARED_PATCHES_ONLY=shared_only, DM_REWRITE_J=str(max(1, (os.cpu_count() or 4) // max(1, len(srcs)))))
+    env = child_env(DM_GAME=g.id, DM_SHARED_PATCHES_ONLY=shared_only)
     todo, parts = {}, []
     prefixes = rewriter_prefixes() if srcs else None
     for m, src in srcs.items():
@@ -792,6 +801,7 @@ def rewrite(py, srcs, out, jobs, g, in_process=False, reuse=None):
             print(f'  {m}: done ({time.monotonic() - t0:.1f} s)', flush=True)
         if todo: print('progress 1000 1000 code', flush=True)
         return parts
+    share = rewrite_share({m: max(1, nso_text_size(src)) for m, (src, key) in todo.items()})
     procs = {}
     try:
         pending = list(todo)
@@ -800,7 +810,7 @@ def rewrite(py, srcs, out, jobs, g, in_process=False, reuse=None):
                 m = pending.pop(0); shutil.rmtree(staging(out, m), ignore_errors=True)
                 print(f'  {m}: rewriting {todo[m][0]}', flush=True)
                 log = open(out / f'rewrite_{m}.log', 'w')
-                procs[m] = (subprocess.Popen([py, str(REPO / 'dm/tools/patch_nso.py'), str(rewriter_src(todo[m][0], out, m)), str(staging(out, m)), m, '--target', 'android'], env=env, stdout=log, stderr=subprocess.STDOUT), log)
+                procs[m] = (subprocess.Popen([py, str(REPO / 'dm/tools/patch_nso.py'), str(rewriter_src(todo[m][0], out, m)), str(staging(out, m)), m, '--target', 'android'], env=dict(env, DM_REWRITE_J=str(share[m])), stdout=log, stderr=subprocess.STDOUT), log)
             for m in list(procs):
                 p, log = procs[m]
                 if p.poll() is None: continue
