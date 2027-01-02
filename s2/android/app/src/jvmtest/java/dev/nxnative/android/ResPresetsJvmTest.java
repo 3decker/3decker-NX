@@ -24,6 +24,9 @@ public final class ResPresetsJvmTest {
     }
 
     public static void main(String[] args) throws Exception {
+        check("1.0.2".equals(Profile.reportVersion("1.0.2", true, "0400000000CA0000")) && Profile.reportVersion(null, true, "0400000000CA0000") == null, "a report of a game with a profile stays as it was");
+        check("update v0, no profile".equals(Profile.reportVersion("update v0", false, "0400000000CA0000")) && "no profile".equals(Profile.reportVersion(null, false, "0400000000CA0000"))
+                && "update v0, no profile (Switch 1 game on the Switch 2 side)".equals(Profile.reportVersion("update v0", false, "0100000000CA0000")), "a report of a game without one says so");
         check(ResPresets.parse(null).isEmpty() && ResPresets.parse("").isEmpty(), "empty");
         List<ResPresets.Preset> ps = ResPresets.parse(PRESETS);
         check(ps.size() == 4, "four presets, the malformed rows skipped: " + ps);

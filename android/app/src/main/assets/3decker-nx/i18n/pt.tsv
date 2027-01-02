@@ -8302,3 +8302,20 @@ What would you change? (optional)	O que você mudaria? (opcional)
 How many stars for the whole app?	Quantas estrelas para o app todo?
 Answering is optional. Answers are public on GitHub: don't write personal data (email, phone). This is all that goes:	Responder é opcional. As respostas são públicas no GitHub: não escreva dados pessoais (e-mail, telefone). Isto é tudo o que vai:
 This game now starts at 720p to run more smoothly. Change it in Game settings › Resolution.	Este jogo agora começa em 720p para rodar com mais fluidez. Mude em Configurações do jogo › Resolução.
+{} does not have a profile in 3decker-NX yet. Without one we do not know if it works.	{} ainda não tem perfil no 3decker-NX. Sem ele não sabemos se funciona.
+Try without a profile	Testar sem perfil
+The app will try to prepare {} from its files alone, with no settings made for it.	O app vai tentar preparar {} só com os arquivos dele, sem ajustes feitos para ele.
+Before you try	Antes de testar
+It may not open, may close, look wrong or run slowly.	Pode não abrir, fechar, aparecer com defeitos ou ficar lento.
+Preparing it can take long and use several GB.	Preparar pode demorar muito e ocupar vários GB.
+Its save is kept apart. If it gets a profile one day, the save may not move over by itself.	O jogo salvo fica separado. Se um dia ele tiver perfil, o jogo salvo pode não passar sozinho.
+Your other games and saves do not change. This game will show in the Switch 2 list, because it uses that engine.	Seus outros jogos e jogos salvos não mudam. Este jogo vai aparecer na lista de Switch 2, porque usa esse motor.
+It may not open	Pode ser que não abra
+Try it anyway	Testar mesmo assim
+A game without a profile uses the Switch 2 engine. Once it is installed, add the game again to try it.	Um jogo sem perfil usa o motor do Switch 2. Quando ele estiver instalado, adicione o jogo de novo para testar.
+Switch 2 is not in your app. Add it in Settings, Installed consoles.	O Switch 2 não está no seu app. Adicione-o em Configurações, Consoles instalados.
+This game cannot be tried	Este jogo não pode ser testado
+{} is a 32-bit game, and without a profile the app cannot prepare it.	{} é um jogo de 32 bits e, sem perfil, o app não consegue prepará-lo.
+You can request it: that tells us how many players are waiting for it.	Você pode pedi-lo: assim sabemos quantos jogadores esperam por ele.
+No profile · not tested	Sem perfil · não testado
+The report will say “no profile”, so it is not mixed with the games that have one.	O relatório vai dizer «sem perfil», para não misturá-lo com os jogos que têm um.

@@ -2222,7 +2222,7 @@ public final class MainActivity extends Activity {
             more.addView(new Ui.Setting(this, "📝", S2Hooks.t(this, "Report this game"), v -> {
                 java.util.function.BiConsumer<android.app.Activity, java.util.Map<String, String>> r = S2Hooks.report;
                 if (r != null) r.accept(this, Ondevice.prepareFacts(this, g.titleId, ExitWatch.gameFacts(this, g.titleId, g.name, LogProvider.newest(this, g.titleId))));
-            }).value(S2Hooks.t(this, "What works, or a problem, on GitHub")).chevron(this).view);
+            }).value(S2Hooks.t(this, GameSettings.noProfile(g) ? "The report will say \u201cno profile\u201d, so it is not mixed with the games that have one." : "What works, or a problem, on GitHub")).chevron(this).view);
         String lp = Pack.libraryProblem(new File(g.packDir), g.titleId);
         File save = Folders.save(this, g);
         Ui.Details info = Ui.details(this, Tx.s(R.string.home_game_details, g.titleId,
@@ -2791,6 +2791,7 @@ public final class MainActivity extends Activity {
         String plain;             // an NSP this app does not read (Nsp.Refused): what to tell the player; error is then the technical detail
         boolean switch1;          // 3DECKER-NX: a Switch 1 game (TitleProbe.switch1Only): the Switch 1 side is offered first
         boolean unsupported;      // no profile in this APK
+        boolean bits32;           // 3DECKER-NX: a 32-bit program, which cannot be prepared here (DumpLayout.Found.bits32)
         boolean dump;             // a dump Prepare starts from (Pack.isDump)
         PackFind.Found pack;      // a pack that plays now or after the automatic shader update (Folders.find), null: none
         DumpLayout.Found found;   // without a pack: the version Prepare would start from, or why it cannot (DumpLayout.find)
@@ -2813,8 +2814,6 @@ public final class MainActivity extends Activity {
      */
     private void addAll(List<File> picked, boolean single) {
         Toast.makeText(this, single ? Tx.s(R.string.home_checking_name, picked.get(0).getName()) : Tx.n(R.plurals.home_checking_games, picked.size(), picked.size()), Toast.LENGTH_SHORT).show();
-        boolean keep = keepSwitch1;   // 3DECKER-NX: Add here anyway, for a Switch 1 game (switch1Offer)
-        keepSwitch1 = false;
         new Thread(() -> {
             List<Pick> out = new ArrayList<>();
             for (File g : picked) {
@@ -2828,12 +2827,12 @@ public final class MainActivity extends Activity {
                     android.util.Log.w("nxnative", "[RED] Add game: " + g.getName() + ": " + e);
                     continue;
                 }
-                if (!keep && TitleProbe.switch1Only(k.id)) { k.switch1 = true; continue; }   // 3DECKER-NX: a Switch 1 game: the Switch 1 side is offered first (added); in a folder it is left out and named (#3074)
+                if (TitleProbe.switch1Only(k.id) && !k.id.equals(keepSwitch1)) { k.switch1 = true; continue; }   // 3DECKER-NX: a Switch 1 game: the Switch 1 side is offered first (added); in a folder it is left out and named (#3074)
                 if (Profile.curated(k.id) == null && Profile.canGenerate(k.id)) {
                     long made = -1;   // 3DECKER-NX: a game that is on the list and prepared: looking at its file again must not take an update beside it (Prepare does)
                     for (Game o : Game.load(this)) if (GameList.samePath(o.gameDir, g.getPath())) try { made = DumpLayout.played(Pack.read(new File(o.packDir)), g); } catch (IOException e) { /* not prepared yet */ }
                     k.found = DumpLayout.find(g, false, 0, made);
-                    if (k.found.error != null) { k.error = k.found.error; continue; }
+                    if (k.found.error != null) { k.error = k.found.error; k.bits32 = k.found.bits32; continue; }
                 }
                 String why = Profile.missing(k.id, single ? null : g.getName());
                 if (why != null) { k.unsupported = true; k.error = why; continue; }
@@ -2863,7 +2862,8 @@ public final class MainActivity extends Activity {
         if (single) {
             Pick k = picks.get(0);
             if (k.owner != null) { attached(k.game, k.owner); return; }
-            if (k.switch1) { switch1Offer(k.game, pickedUri, k.id, () -> { keepSwitch1 = true; addAll(List.of(k.game), true); }); return; }
+            if (k.switch1) { switch1Offer(k.game, pickedUri, k.id, () -> { keepSwitch1 = k.id; addAll(List.of(k.game), true); }); return; }
+            if (k.bits32 && k.id.equals(tried)) { cannotTry(k.id); return; }   // 3DECKER-NX
             if (k.error != null) {
                 if (Nsp.CONVERT.equals(k.plain)) {
                     checkThen(k.game, () -> nspImport = NspImport.start(this, k.game));
@@ -3351,7 +3351,7 @@ public final class MainActivity extends Activity {
             runOnUiThread(() -> {
                 if (isFinishing()) return;
                 Logs.i("nxnative", "Add game: " + game.getName() + " looks like " + (id == null ? "an unknown title" : id) + " before its import");
-                if (TitleProbe.switch1Only(id)) { switch1Offer(game, from, id, go); return; }
+                if (TitleProbe.switch1Only(id) && !id.equals(keepSwitch1)) { switch1Offer(game, from, id, () -> { keepSwitch1 = id; go.run(); }); return; }   // kept: what the import makes is not asked about again
                 if (TitleProbe.untested(id)) {
                     AlertDialog.Builder b = new PadFocus.Builder(this).setTitle(Words.s("tdx_untested_title", "Not a tested game"))
                             .setMessage(Words.s("tdx_untested_body", "%1$s (%2$s) is not one of the Switch 2 games this app was made and tested for. It can still try it with its general settings, but it may not start or may look wrong.", game.getName(), id))
@@ -3373,7 +3373,21 @@ public final class MainActivity extends Activity {
         if (r != null) r.accept(this, new String[] {name, id, version, file});
     }
 
-    private boolean keepSwitch1;   // 3DECKER-NX: the next addAll keeps a Switch 1 game here (Add here anyway)
+    private static volatile String keepSwitch1;   // 3DECKER-NX: the title ID of the Switch 1 game the player chose to add here (Add here anyway, tryHere): not offered to the Switch 1 side again
+    private static volatile String tried, triedName;   // 3DECKER-NX: the Switch 1 game the app's Try without a profile sent here (tryHere)
+
+    /** 3DECKER-NX: the app's Try without a profile (its S2.tryHere, by reflection): the player said yes to this Switch 1 game, which has no profile on the Switch 1 side, before it is added here */
+    public static void tryHere(String titleId, String name) { keepSwitch1 = tried = titleId; triedName = name; }
+
+    /** 3DECKER-NX: a 32-bit game sent here by tryHere: this side's engine runs 64-bit ones only. Request this game opens the app's sheet, which has no file now and so offers no second try */
+    private void cannotTry(String id) {
+        String name = triedName == null || triedName.isEmpty() ? id : triedName;
+        AlertDialog.Builder b = new PadFocus.Builder(this).setTitle(S2Hooks.t(this, "This game cannot be tried"))
+                .setMessage(S2Hooks.t(this, name + " is a 32-bit game, and without a profile the app cannot prepare it.") + "\n\n" + S2Hooks.t(this, "You can request it: that tells us how many players are waiting for it."))
+                .setNegativeButton(S2Hooks.t(this, "Close"), null);
+        if (S2Hooks.requestGame != null) b.setPositiveButton(S2Hooks.t(this, "Request this game"), (d, w) -> requestGame(name, id, null, null));
+        b.show();
+    }
 
     /** 3DECKER-NX: a Switch 1 game picked here: the Switch 1 side is offered (toSwitch1); here: the add goes on here */
     private void switch1Offer(File game, Uri from, String id, Runnable here) {

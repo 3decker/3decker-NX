@@ -36,7 +36,7 @@ final class GameRequest {
         Entry(String titleId, String console, String name, String version, String file, long added, boolean requested) {
             this.titleId = baseId(titleId == null ? "" : titleId);
             this.part = !this.titleId.equalsIgnoreCase(titleId == null ? "" : titleId);
-            this.console = SWITCH2.equals(console) || this.titleId.startsWith("04") ? SWITCH2 : SWITCH1;
+            this.console = this.titleId.startsWith("04") || SWITCH2.equals(console) && !this.titleId.startsWith("01") ? SWITCH2 : SWITCH1;   // the title ID says it: the Switch 2 side asks for a Switch 1 game too (one tried there)
             this.name = field(name);
             this.version = field(version);
             this.file = field(file);
@@ -121,6 +121,19 @@ final class GameRequest {
 
     /** The count's address for a title ID */
     static String countUrl(String titleId) { return COUNT_URL.isEmpty() ? "" : COUNT_URL + "?id=" + titleId.toUpperCase(Locale.ROOT); }
+
+    /** What All consoles does with a card, by where the game itself is listed now: see {@link #place} */
+    enum Place { SHOW, HIDE, REMOVE }
+
+    /**
+     * A card goes once its own console's list has the game. A Switch 1 game that only the Switch 2 side lists is one tried without a profile: its card waits out of sight and
+     * comes back once this app has the profile (supported), to offer Add it now. titleIds in upper case
+     */
+    static Place place(Entry e, java.util.Set<String> onSwitch1, java.util.Set<String> onSwitch2, boolean supported) {
+        if (onSwitch1.contains(e.titleId)) return Place.REMOVE;
+        if (!onSwitch2.contains(e.titleId)) return Place.SHOW;
+        return SWITCH2.equals(e.console) ? Place.REMOVE : supported ? Place.SHOW : Place.HIDE;
+    }
 
     // ---- the cards' store: one line each ----
 

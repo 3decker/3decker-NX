@@ -8397,3 +8397,20 @@ What would you change? (optional)	คุณอยากเปลี่ยนอ�
 How many stars for the whole app?	ให้กี่ดาวสำหรับทั้งแอป
 Answering is optional. Answers are public on GitHub: don't write personal data (email, phone). This is all that goes:	จะตอบหรือไม่ก็ได้ คำตอบเป็นสาธารณะบน GitHub: อย่าเขียนข้อมูลส่วนตัว (อีเมล โทรศัพท์) ทั้งหมดที่ส่งมีเท่านี้:
 This game now starts at 720p to run more smoothly. Change it in Game settings › Resolution.	ตอนนี้เกมนี้เริ่มที่ 720p เพื่อให้ลื่นขึ้น เปลี่ยนได้ที่ การตั้งค่าเกม › ความละเอียด
+{} does not have a profile in 3decker-NX yet. Without one we do not know if it works.	{} ยังไม่มีโปรไฟล์ใน 3decker-NX หากไม่มีโปรไฟล์ เราไม่รู้ว่าเกมจะทำงานได้หรือไม่
+Try without a profile	ลองโดยไม่มีโปรไฟล์
+The app will try to prepare {} from its files alone, with no settings made for it.	แอปจะลองเตรียม {} จากไฟล์ของเกมเท่านั้น โดยไม่มีการตั้งค่าที่ทำไว้สำหรับเกมนี้
+Before you try	ก่อนลอง
+It may not open, may close, look wrong or run slowly.	เกมอาจไม่เปิด ปิดเอง แสดงภาพผิด หรือทำงานช้า
+Preparing it can take long and use several GB.	การเตรียมอาจใช้เวลานานและใช้พื้นที่หลาย GB
+Its save is kept apart. If it gets a profile one day, the save may not move over by itself.	เซฟของเกมนี้เก็บแยกไว้ หากวันหนึ่งมีโปรไฟล์ เซฟอาจไม่ย้ายไปเอง
+Your other games and saves do not change. This game will show in the Switch 2 list, because it uses that engine.	เกมและเซฟอื่นของคุณไม่เปลี่ยน เกมนี้จะแสดงในรายการ Switch 2 เพราะใช้เอนจินนั้น
+It may not open	เกมอาจไม่เปิด
+Try it anyway	ลองต่อไป
+A game without a profile uses the Switch 2 engine. Once it is installed, add the game again to try it.	เกมที่ไม่มีโปรไฟล์ใช้เอนจินของ Switch 2 เมื่อติดตั้งแล้ว ให้เพิ่มเกมอีกครั้งเพื่อลอง
+Switch 2 is not in your app. Add it in Settings, Installed consoles.	ไม่มี Switch 2 ในแอปของคุณ เพิ่มได้ใน การตั้งค่า, คอนโซลที่ติดตั้ง
+This game cannot be tried	ลองเกมนี้ไม่ได้
+{} is a 32-bit game, and without a profile the app cannot prepare it.	{} เป็นเกม 32 บิต และหากไม่มีโปรไฟล์ แอปจะเตรียมเกมไม่ได้
+You can request it: that tells us how many players are waiting for it.	คุณขอเกมนี้ได้ เราจะได้รู้ว่ามีผู้เล่นกี่คนรออยู่
+No profile · not tested	ไม่มีโปรไฟล์ · ยังไม่ได้ทดสอบ
+The report will say “no profile”, so it is not mixed with the games that have one.	รายงานจะระบุว่า “ไม่มีโปรไฟล์” เพื่อไม่ให้ปนกับเกมที่มีโปรไฟล์

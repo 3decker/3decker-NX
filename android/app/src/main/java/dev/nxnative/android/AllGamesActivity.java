@@ -585,12 +585,15 @@ public final class AllGamesActivity extends Activity {
                 found.add(it);
             }
             // 3DECKER-NX: the games added with no profile (GameRequestUi): a card each, until the game itself is on a list (added again once supported)
-            Set<String> listed = new HashSet<>();
-            for (Item it : found) listed.add((it.sw != null ? it.sw.titleId : it.s2.titleId).toUpperCase(Locale.ROOT));
+            Set<String> listed = new HashSet<>(), listed2 = new HashSet<>();
+            for (Item it : found) if (it.sw != null) listed.add(it.sw.titleId.toUpperCase(Locale.ROOT)); else listed2.add(it.s2.titleId.toUpperCase(Locale.ROOT));
             for (GameRequest.Entry w : GameRequestUi.cards(c)) {
-                if (listed.contains(w.titleId)) { GameRequestUi.remove(c, w.titleId); continue; }
+                boolean supported = GameRequestUi.supported(w);
+                GameRequest.Place place = GameRequest.place(w, listed, listed2, supported);   // one tried on the Switch 2 side keeps its card for when its profile comes
+                if (place == GameRequest.Place.REMOVE) GameRequestUi.remove(c, w.titleId);
+                if (place != GameRequest.Place.SHOW) continue;
                 Item it = new Item(w);
-                it.supportedNow = GameRequestUi.supported(w);
+                it.supportedNow = supported;
                 it.last = w.added;
                 found.add(it);
             }

@@ -17,6 +17,12 @@ public final class GameRequestJvmTest {
                 + " " + GameRequest.baseId("0400ABCD00010800") + " " + GameRequest.baseId("not an id") + " " + GameRequest.baseId(null));
         GameRequest.Entry update = new GameRequest.Entry("0100ED400EEC2800", "Switch 1", "0100ED400EEC2800", "", "", 0, false);
         System.out.println("update\t" + update.titleId + " " + update.part + " " + e.part + " " + GameRequest.sendBody(update, "2.0.2", "Phone", "GPU").contains("\"title_id\":\"0100ED400EEC2000\""));
+        java.util.Set<String> none = java.util.Set.of(), one = java.util.Set.of("0100ABCD00010000"), two = java.util.Set.of("0400ABCD00010000");
+        GameRequest.Entry g2 = new GameRequest.Entry("0400ABCD00010000", "Switch 2", "x", "", "", 0, false);
+        // on no list; tried on the Switch 2 side; the same once its profile is here; on the Switch 1 list, and on both; a Switch 2 game on its list
+        System.out.println("place\t" + GameRequest.place(e, none, none, false) + " " + GameRequest.place(e, none, one, false) + " " + GameRequest.place(e, none, one, true) + " "
+                + GameRequest.place(e, one, none, true) + " " + GameRequest.place(e, one, one, true) + " " + GameRequest.place(g2, none, two, false)
+                + " " + new GameRequest.Entry("0100ABCD00010000", "Switch 2", "x", "", "", 0, false).console);
         System.out.println("converted\t" + GameRequest.converted("01001cd475d56000") + " " + GameRequest.converted("01001CE75E3C2000") + " " + GameRequest.converted("0100ABCD00010000") + " " + GameRequest.converted(null));
         System.out.println("count\t" + GameRequest.count("{\"id\":\"x\",\"count\":12}") + " " + GameRequest.count("{\"error\":\"x\"}") + " " + GameRequest.count(null));
         List<GameRequest.Entry> list = new ArrayList<>();

@@ -86,6 +86,13 @@ final class GameSettings {
         a.gameSettings(g);
     }
 
+    /** 3DECKER-NX: a game this app has no profile for, prepared from its own files alone (a version that a listed game's profile does not have is not one: untestedCard says that) */
+    static boolean noProfile(Game g) {
+        if (Profile.curated(g.titleId) != null) return false;
+        Profile p = Pack.host(new File(g.packDir), g.titleId);
+        return p != null && p.generated;
+    }
+
     /** A game this app has no profile for, prepared from its own files alone: never shown as a game that is known to work, on every tab, with what it starts without */
     private static void untestedCard(MainActivity a, LinearLayout content, Game g) {
         Profile p = Pack.host(new File(g.packDir), g.titleId), listed = Profile.curated(g.titleId);
@@ -774,6 +781,12 @@ final class GameSettings {
         meta.setSingleLine(true);
         meta.setVisibility(format.isEmpty() ? View.GONE : View.VISIBLE);
         names.addView(meta);
+        if (noProfile(g)) {   // 3DECKER-NX: always there, so nobody takes it for a game known to work
+            TextView tag = Ui.tag(a, S2Hooks.t(a, "No profile \u00b7 not tested"), true);
+            LinearLayout.LayoutParams tp = Ui.wrap();
+            tp.topMargin = Ui.dp(a, 4);
+            names.addView(tag, tp);
+        }
         bar.addView(names, Ui.weight());
         if (S2Hooks.search != null) bar.addView(Ui.iconButton(a, R.drawable.ic_search, Tx.s(R.string.settings_search), Ui.Kind.QUIET, v -> a.findSettings()));   // 3DECKER-NX
         if (play) {   // Play: a round banana button, so the name keeps the room
