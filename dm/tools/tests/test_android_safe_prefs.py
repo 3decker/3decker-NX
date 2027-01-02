@@ -186,20 +186,22 @@ class SafePrefs(unittest.TestCase):
         for n, p in ps.items(): p.kill(); p.wait(); outs[n].close()
         writes = 0
         for n in 'ABC':
-            last = 0
-            for line in (box / f'{n}.out').read_text(encoding='utf-8').splitlines():
-                m = re.fullmatch(r'(try|did) (\d+)', line)
-                if line.startswith('LOST'): lost.append(f'{n}: {line}')
-                elif m and m[1] == 'did': last = int(m[2]); writes += 1
-                elif m and int(m[2]) not in (last + 1, last + 2): lost.append(f'{n}: after {last} it read {int(m[2]) - 1}')   # + 2: killed once written, before it said so
-            seen[n] = last
+            said = tried = 0   # the last one it said was written, and the last one it began: it may be killed between the two, also several times in a row. What it reads is one of them, never less than what it said
+            out = (box / f'{n}.out').read_text(encoding='utf-8')
+            lost += [f'{n}: {x}' for x in re.findall(r'LOST.*', out)]
+            for what, v in re.findall(r'(try|did) (\d+)', out):
+                v = int(v)
+                if what == 'did': said = v; tried = max(tried, v); writes += 1; continue
+                if not (said < v and tried <= v <= tried + 1): lost.append(f'{n}: it read {v - 1}, with {said} written and {tried} begun')
+                tried = v
+            seen[n] = said, tried
         text = f.read_text(encoding='utf-8') if f.exists() else ''
         for i in range(200):
             if f'name="k{i}">v{i}<' not in text: lost.append(f'k{i} at the end')
         if not text.rstrip().endswith('</map>'): lost.append('cut short at the end')
         for n, v in seen.items():
             m = re.search(rf'name="n@{n}" value="(\d+)"', text)
-            if not m or int(m[1]) not in (v, v + 1): lost.append(f'{n} at the end: {m and m[1]} for {v}')
+            if not m or not v[0] <= int(m[1]) <= v[1]: lost.append(f'{n} at the end: {m and m[1]}, with {v[0]} written and {v[1]} begun')
         late = sum((box / f'{n}.out').read_text(encoding='utf-8').count('late') for n in 'ABC')
         print(f'{way}: {late} late, {writes} writes, {kills} kills, {len(lost)} lost')
         self.assertGreater(writes, 20)
