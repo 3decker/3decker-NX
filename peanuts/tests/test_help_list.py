@@ -75,6 +75,7 @@ class Source(unittest.TestCase):
         for f in ('SettingsPage.java', 'GamePage.java'):
             self.assertIn('HelpAsk.answers(a, query, null)', (UI / f).read_text(encoding='utf-8'), f)
         self.assertIn("I don't know the answer to that.", ASK)
+        self.assertIn('title.setMaxLines(4);', (UI / 'SearchSheet.java').read_text(encoding='utf-8'), 'a question shows whole, not cut at one line')
 
 
 if __name__ == '__main__':

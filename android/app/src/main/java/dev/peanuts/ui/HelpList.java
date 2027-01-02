@@ -320,10 +320,15 @@ public final class HelpList {
                 for (String w : words.getOrDefault(x.id, "").split(",")) k.add(w, 1);
                 k.add(x.question, PART);
                 k.add(lang.apply(x.question), PART);
-                if (x.row != null) { k.add(x.row, PART); k.add(lang.apply(x.row), PART); }
+                if (x.row != null && !shared(x)) { k.add(x.row, PART); k.add(lang.apply(x.row), PART); }
                 keys.add(k);
                 for (String w : k.words.keySet()) in.merge(w, 1, Integer::sum);
             }
+        }
+        /** The row of several answers names none of them: "A game fails or runs slow" is no word for a game that closes */
+        private static boolean shared(Entry x) {
+            for (Entry y : ALL) if (y != x && x.row.equals(y.row)) return true;
+            return false;
         }
         /** A word in few entries says more */
         private double rare(String w) { return Math.log(1 + (double) ALL.size() / in.getOrDefault(w, 1)); }
