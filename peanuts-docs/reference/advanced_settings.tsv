@@ -161,6 +161,7 @@ DM_HANDLE_GENERATIONS	developer	Performance			text			both
 DM_HITCH_DUMP	developer	Diagnostics			text			both						
 DM_HLECOUNT	developer	Diagnostics			text			both						
 DM_HLECOUNT_AT	developer	Diagnostics			text			both						
+DM_HLE_LAST	developer	Diagnostics			text			both						
 DM_HOSTSEG_ROOMY_MB	developer	Memory			text			both						
 DM_IMPORTS	developer	Diagnostics			text			both						
 DM_INIT_ORDER_REVERSE	developer	Game			text			both						

@@ -4,6 +4,7 @@
 // Touches only x16 / x17, which may be clobbered between calls; arguments and return values pass through unchanged. Stubs are written in a writable page and sealed read-only executable when loading ends (hlecount_seal).
 // svc is counted separately by number (the hle_svc.c dispatch entry calls hlecount_svc). Unavailable on iOS (code written at runtime cannot execute).
 #include "dm.h"
+#include "hle_last.h"   // 3DECKER-NX: DM_HLE_LAST
 #include <stdatomic.h>
 #include <sys/mman.h>
 #include <unistd.h>
@@ -11,8 +12,17 @@
 static struct { const char *kind, *name; void *fn; _Atomic uint64_t n; } g_hc[HC_MAX];
 static unsigned g_nhc; static uint32_t *g_hcode; static int g_hon = -1, g_hsealed; static const char *g_hpath;
 static _Atomic uint64_t g_hsvc[256];
-static int hc_on(void) { if (g_hon < 0) { g_hpath = getenv("DM_HLECOUNT"); g_hon = g_hpath != NULL; } return g_hon; }
+static int g_hlast;   // 3DECKER-NX: DM_HLE_LAST, without DM_HLECOUNT: g_hc[].n is then the time of the newest call, not a count, and no file is written
+static int hc_on(void) {
+    if (g_hon < 0) {
+        g_hpath = getenv("DM_HLECOUNT"); const char *l = getenv("DM_HLE_LAST");
+        g_hlast = !g_hpath && l ? atoi(l) : 0; if (g_hlast < 0) g_hlast = 0;
+        g_hon = g_hpath != NULL || g_hlast;
+    }
+    return g_hon;
+}
 static void hc_write_to(const char *suffix) {
+    if (!g_hpath) return;   // 3DECKER-NX: DM_HLE_LAST alone
     char pth[1024]; int n = snprintf(pth, sizeof pth, g_hpath, (int)getpid());   // %d in the path is replaced with the process id (parallel runs each write their own copy)
     if (suffix && n > 0 && n < (int)sizeof pth) snprintf(pth + n, sizeof pth - (size_t)n, "%s", suffix);
     FILE *f = fopen(pth, "w"); if (!f) { LOG("[RED] DM_HLECOUNT cannot write %s", pth); return; }
@@ -35,8 +45,9 @@ static void *hc_at_main(void *arg) {
 }
 void *hlecount_wrap(const char *kind, const char *name, void *fn) {
     if (!hc_on() || !fn) return fn;
-    if (g_hsealed) { static int once; if (!once++) LOG("[RED] DM_HLECOUNT: resolution after the pages were sealed (%s), later entries are not counted", name); return fn; }
+    if (g_hsealed) { static int once; if (!once++ && !g_hlast) LOG("[RED] DM_HLECOUNT: resolution after the pages were sealed (%s), later entries are not counted", name); return fn; }
     for (unsigned i = 0; i < g_nhc; i++) if (g_hc[i].fn == fn && !strcmp(g_hc[i].name, name)) return g_hcode + 12 * i;   // Same name and same implementation reuse one stub
+    if (g_nhc == HC_MAX && g_hlast) return fn;   // 3DECKER-NX
     if (g_nhc == HC_MAX) die("DM_HLECOUNT more than %d entries", HC_MAX);
     if (!g_hcode) { g_hcode = mmap(NULL, HC_MAX * 48, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0); if (g_hcode == MAP_FAILED) die("DM_HLECOUNT mmap"); atexit(hc_write); }
     unsigned i = g_nhc++; g_hc[i].kind = kind; g_hc[i].name = name; g_hc[i].fn = fn;
@@ -44,6 +55,7 @@ void *hlecount_wrap(const char *kind, const char *name, void *fn) {
     w[0] = 0x58000000 | ((0x18 / 4) << 5) | 16;                      // ldr x16, [pc+0x18]   → &count
     w[1] = 0xD2800031;                                                // movz x17, #1
     w[2] = 0xF8200000 | (17u << 16) | (16u << 5) | 31;               // stadd x17, [x16] (ldadd with destination xzr)
+    if (g_hlast) { w[1] = HLE_LAST_W1; w[2] = HLE_LAST_W2; }   // 3DECKER-NX
     w[3] = 0x58000000 | (((0x20 - 0xc) / 4) << 5) | 16;              // ldr x16, [pc+0x14]   → implementation
     w[4] = 0xD61F0200;                                                // br x16
     w[5] = 0xD503201F;                                                // nop
@@ -55,9 +67,21 @@ void hlecount_seal(void) {
     if (mprotect(g_hcode, HC_MAX * 48, PROT_READ | PROT_EXEC)) die("DM_HLECOUNT mprotect");
     g_hsealed = 1;
     plat_icache_invalidate(g_hcode, HC_MAX * 48);
+    if (g_hlast) { LOG("DM_HLE_LAST: the newest call of %u SDK functions is kept, %d are named if the game stops itself", g_nhc, g_hlast > HLE_LAST_MAX ? HLE_LAST_MAX : g_hlast); return; }   // 3DECKER-NX
     LOG("DM_HLECOUNT: %u counting stubs sealed", g_nhc);
     const char *at = getenv("DM_HLECOUNT_AT"); pthread_t th;
     if (at && *at && !pthread_create(&th, NULL, hc_at_main, strdup(at))) pthread_detach(th);
+}
+// 3DECKER-NX: the SDK functions called last, newest first, with how long before now (hle_sdk16.c diag_abort). The abort itself is one of them
+void hlecount_last(void) {
+    if (!hc_on() || !g_hlast || !g_hcode) return;
+#ifdef __aarch64__
+    uint64_t now, hz; __asm__ volatile("mrs %0, cntvct_el0" : "=r"(now)); __asm__ volatile("mrs %0, cntfrq_el0" : "=r"(hz));
+    static uint64_t at[HC_MAX]; unsigned pick[HLE_LAST_MAX];
+    for (unsigned i = 0; i < g_nhc; i++) at[i] = atomic_load_explicit(&g_hc[i].n, memory_order_relaxed);
+    int k = hle_last_pick(at, g_nhc, g_hlast, pick);
+    for (int i = 0; i < k; i++) LOG("last SDK call %d: %.3f ms before: %s", i + 1, hz && now > at[pick[i]] ? (double)(now - at[pick[i]]) * 1e3 / (double)hz : 0.0, g_hc[pick[i]].name);
+#endif
 }
 void hlecount_svc(int num) { if (g_hon > 0 && num >= 0 && num < 256) atomic_fetch_add(&g_hsvc[num], 1); }
 void hlecount_flush(void) { if (hc_on() && g_hcode) hc_write(); }   // Also write a copy on the graceful exit path (SIGTERM / scene disconnect)
