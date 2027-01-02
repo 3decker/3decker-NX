@@ -1249,7 +1249,7 @@ void load_modules(const char *dir, const char **names, int n) {
         mdir[i] = variant_dir(dir, names[i], vdirs[i], sizeof vdirs[i]);
         if (!strcmp(names[i], "main")) strlcpy(g_main_dir, mdir[i], sizeof g_main_dir);   // main's own folder (a variant's): the cheat engine reads main.changed.tsv there
     }
-    g_sdk_named = 0; for (int i = 0; i < n; i++) g_sdk_named |= !strcmp(names[i], "sdk");   // 3DECKER-NX: may_be_sdk
+    g_sdk_named = dm_sdk_by_name_only(DM_GAME_PROGRAM_ID); for (int i = 0; i < n; i++) g_sdk_named |= !strcmp(names[i], "sdk");   // 3DECKER-NX: may_be_sdk
     // Map everything and parse the symbol tables first, then relocate all at once (cross-module symbols must all be in place first)
     // DM_BOOTPROF: breakdown of ① host loading (milliseconds), to set the upper bound for ③ pre-relocation / mmap
     uint64_t t0 = now_ns(), tm = 0, tp = 0, tg = 0, tr = 0, t;

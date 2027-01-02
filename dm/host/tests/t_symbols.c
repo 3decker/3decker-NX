@@ -95,6 +95,7 @@ static void test_sdk_module(void) {
     g_sdk_named = 1; assert(may_be_sdk(&s) && !may_be_sdk(&m) && !may_be_sdk(&a));
     g_sdk_named = 0; assert(may_be_sdk(&m) && !may_be_sdk(&a) && !may_be_sdk(&r));
     g_sdk_named = 1;
+    assert(dm_sdk_by_name_only(UINT64_C(0x0100092021C80000)) && !dm_sdk_by_name_only(UINT64_C(0x010040E0116B8000)));   // Tomb Raider: Definitive Edition alone
     puts("The SDK's module: by its name, else by its allocator (nnSdk shipped as subsdk0): OK");
 }
 

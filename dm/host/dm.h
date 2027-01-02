@@ -116,8 +116,11 @@ void *module_sym(module_t *m, const char *name);
 void *guest_module_sym(uintptr_t base, const char *name);   // loader.c: a definition in the loaded module at exactly this base (nn::ro::LookupModuleSymbol by base)
 // 3DECKER-NX: Nintendo's SDK among the modules loaded at startup: the one named "sdk", else the first that defines nn::mem::StandardAllocator::Allocate. A game can ship nnSdk under a subsdk
 // name and no "sdk" at all (Sonic Colors: Ultimate: main, subsdk0 .. subsdk3, nnSdk is subsdk2): looked up by the name alone, its allocator was "not found in the SDK" and the host stopped. NULL = none
+// Tomb Raider: Definitive Edition (main + subsdk1, the SDK) is the one other profile without an "sdk". Players play it with the SDK not found, and no run has shown it with the SDK found: it stays so
+static inline int dm_sdk_by_name_only(uint64_t program) { return program == UINT64_C(0x0100092021C80000); }
 static inline module_t *dm_sdk_module(void) {
     for (int i = 0; i < g_nmod; i++) if (!g_mod[i].nro && !strcmp(g_mod[i].name, "sdk")) return &g_mod[i];
+    if (dm_sdk_by_name_only(DM_GAME_PROGRAM_ID)) return NULL;
     for (int i = 0; i < g_nmod; i++) if (!g_mod[i].nro && g_mod[i].nsym && module_sym(&g_mod[i], "_ZN2nn3mem17StandardAllocator8AllocateEm")) return &g_mod[i];
     return NULL;
 }
