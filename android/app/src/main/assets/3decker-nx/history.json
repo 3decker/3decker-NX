@@ -2,7 +2,7 @@
  "versions": [
   {
    "version": "2.1.8",
-   "date": "-"
+   "date": "2027-01-02"
   },
   {
    "version": "2.1.7",
@@ -5459,7 +5459,7 @@
   {
    "id": "2.1.8-ver-todo-lo-que-se-envia",
    "version": "2.1.8",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5476,7 +5476,7 @@
   {
    "id": "2.1.8-ultima-copia-de-partidas",
    "version": "2.1.8",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5493,7 +5493,7 @@
   {
    "id": "2.1.8-tmnt-video-inicio",
    "version": "2.1.8",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "0100FE701475A000"
    ],
@@ -5517,7 +5517,7 @@
   {
    "id": "2.1.8-stray-carga-lenta",
    "version": "2.1.8",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "010075101EF84000"
    ],
@@ -5536,7 +5536,7 @@
   {
    "id": "2.1.8-rune-factory-4-letras",
    "version": "2.1.8",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "010051D00E3A4000"
    ],
@@ -5558,7 +5558,7 @@
   {
    "id": "2.1.8-requiem-espera-de-sombreadores",
    "version": "2.1.8",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "0400A58024718000"
    ],
@@ -5588,7 +5588,7 @@
   {
    "id": "2.1.8-reportes-en-dos-pasos",
    "version": "2.1.8",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -5605,7 +5605,7 @@
   {
    "id": "2.1.8-reporte-sin-texto-de-android",
    "version": "2.1.8",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5622,7 +5622,7 @@
   {
    "id": "2.1.8-reporte-por-que-se-detuvo-la-app",
    "version": "2.1.8",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -5639,7 +5639,7 @@
   {
    "id": "2.1.8-reporte-paso-del-chip-grafico",
    "version": "2.1.8",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -5656,7 +5656,7 @@
   {
    "id": "2.1.8-registro-sin-decir-que-amiibo",
    "version": "2.1.8",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5673,7 +5673,7 @@
   {
    "id": "2.1.8-preparar-en-windows-no-acaba",
    "version": "2.1.8",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5690,7 +5690,7 @@
   {
    "id": "2.1.8-perfil-lego-harry-potter-collection",
    "version": "2.1.8",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "010052A00B5D2000"
    ],
@@ -5708,7 +5708,7 @@
   {
    "id": "2.1.8-perfil-ea-sports-fc-24",
    "version": "2.1.8",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "0100BDB01A0E6000"
    ],
@@ -5729,7 +5729,7 @@
   {
    "id": "2.1.8-ocarina-mapa-segunda-pantalla",
    "version": "2.1.8",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "0400486024DEC000"
    ],
@@ -5748,7 +5748,7 @@
   {
    "id": "2.1.8-memoria-texturas-mali",
    "version": "2.1.8",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "0100AD80208A8000",
     "01001080208AA000",
@@ -5785,7 +5785,7 @@
   {
    "id": "2.1.8-mali-ahorros-a-prueba",
    "version": "2.1.8",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "rendimiento",
    "status": "en prueba",
@@ -5803,7 +5803,7 @@
   {
    "id": "2.1.8-listas-en-su-idioma",
    "version": "2.1.8",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "arreglo",
    "status": "arreglado",
@@ -5820,7 +5820,7 @@
   {
    "id": "2.1.8-juego-abierto-antes-de-actualizar",
    "version": "2.1.8",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5837,7 +5837,7 @@
   {
    "id": "2.1.8-isaac-repentance-acompanante",
    "version": "2.1.8",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "010021C000B6A000"
    ],
@@ -5856,7 +5856,7 @@
   {
    "id": "2.1.8-importar-copia-entera",
    "version": "2.1.8",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5873,7 +5873,7 @@
   {
    "id": "2.1.8-hogwarts-destellos-blancos",
    "version": "2.1.8",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "0100F7E00C70E000"
    ],
@@ -5892,7 +5892,7 @@
   {
    "id": "2.1.8-graficos-que-faltan",
    "version": "2.1.8",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "*switch1"
    ],
@@ -5911,7 +5911,7 @@
   {
    "id": "2.1.8-graficos-mas-corto",
    "version": "2.1.8",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -5928,7 +5928,7 @@
   {
    "id": "2.1.8-frases-en-su-idioma",
    "version": "2.1.8",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "arreglo",
    "status": "arreglado",
@@ -5945,7 +5945,7 @@
   {
    "id": "2.1.8-franja-de-preparacion",
    "version": "2.1.8",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -5962,7 +5962,7 @@
   {
    "id": "2.1.8-fc27-mezcla-y-1-8c",
    "version": "2.1.8",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "0100C49025D3E000"
    ],
@@ -5981,7 +5981,7 @@
   {
    "id": "2.1.8-fc25-fc26-60-fps",
    "version": "2.1.8",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "010054E01D878000",
     "01004FF021942000",
@@ -6002,7 +6002,7 @@
   {
    "id": "2.1.8-escritura-durante-cambio-de-memoria",
    "version": "2.1.8",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "*switch1",
     "*switch2"
@@ -6025,7 +6025,7 @@
   {
    "id": "2.1.8-encuesta-sobre-la-app",
    "version": "2.1.8",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -6042,7 +6042,7 @@
   {
    "id": "2.1.8-eastward-pantalla-negra",
    "version": "2.1.8",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "010071B00F63A000"
    ],
@@ -6061,7 +6061,7 @@
   {
    "id": "2.1.8-demon-slayer-memoria-mali",
    "version": "2.1.8",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "0100309016E7A000",
     "0100285016010000",
@@ -6089,7 +6089,7 @@
   {
    "id": "2.1.8-crysis-cierres-y-cargas",
    "version": "2.1.8",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "0100E66010ADE000",
     "0100582010AE0000",
@@ -6110,7 +6110,7 @@
   {
    "id": "2.1.8-cricket-24-mezcla",
    "version": "2.1.8",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "010026501B4C6000"
    ],
@@ -6129,7 +6129,7 @@
   {
    "id": "2.1.8-copia-con-tarjetas-de-triforce",
    "version": "2.1.8",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -6146,7 +6146,7 @@
   {
    "id": "2.1.8-carpeta-de-juegos-switch-2",
    "version": "2.1.8",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "*switch2"
    ],
@@ -6165,7 +6165,7 @@
   {
    "id": "2.1.8-aviso-trucos-que-danan",
    "version": "2.1.8",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "0100F43008C44000",
     "0100000011D90000"
@@ -6190,7 +6190,7 @@
   {
    "id": "2.1.8-assassins-creed-3-1-0-3",
    "version": "2.1.8",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "01007F600B134000"
    ],
@@ -6209,7 +6209,7 @@
   {
    "id": "2.1.8-ajustes-perdidos",
    "version": "2.1.8",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -6226,7 +6226,7 @@
   {
    "id": "2.1.8-agrupar-trabajos-graficos",
    "version": "2.1.8",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "01006FE013472000",
     "0100AD10185F8000",
@@ -6253,7 +6253,7 @@
   {
    "id": "2.1.8-acompanantes-pagina-ancha",
    "version": "2.1.8",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "*switch1"
    ],
@@ -6272,7 +6272,7 @@
   {
    "id": "2.1.8-acompanantes-imagen-que-tapa",
    "version": "2.1.8",
-   "date": "-",
+   "date": "2027-01-02",
    "games": [
     "*switch1"
    ],
