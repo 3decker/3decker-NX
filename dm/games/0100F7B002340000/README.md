@@ -111,3 +111,34 @@ and can be turned off. Nothing has to be prepared again.
 Its cost, read in the code of both Vulkan replays and not measured: it makes no image and no copy. It leaves out the mark that a registration puts on a
 linear texture, and with it the copy of the whole texture back into the game's memory after the submission. A dispatch, a pass or a copy that writes
 such a texture still marks it itself. So a weak phone has the same work or less, as in FIFA 23. To check: the menus with it on and off, and the two screens where the letters went missing.
+
+## 3decker-NX: wrong colours on faces and kits (cause not found)
+
+Reports #1833, #4211 and #4621 (one phone model), #5498 and #6481: faces with the colours of other textures, on four Adreno chips with five Turnip builds.
+The logs that came with them have no error line. It is the first item of Open above, which its author also saw on Qualcomm's driver, so one driver alone is unlikely.
+
+What the engine does (read in `vk_android`, and counted in the logs):
+
+- `compress_bc1.cs` and `compress_bc3.cs` read the picture the game composed and make compressed blocks. Buffer copies fill new BC3 textures: the log of
+  #6615 (the same game, its first 15 seconds) has about 60 small ones, and those it names have the shader image flag (`0x4`). That these copies carry the blocks of
+  those jobs is likely (on Mali the replay had to wait for blocks the GPU wrote, above), not proven.
+- **A missing barrier after those jobs is not the cause, as far as the code and the logs show.** `not needed` in the line `dispatches up to frame` does not mean that
+  a needed barrier was left out: it counts the barriers that another barrier (often the game's own) made unnecessary, or that passed on to a later dispatch. `compress_bc3.cs` is in that line in #5931 and
+  #6907, with 0.0 barriers a frame left for the host to add. Draws, clears and copies all settle what is pending before they are recorded, and so does a submission cut in
+  parts. So `DM_VK_DISPATCH_ORDER=1` is not expected to change the faces.
+- **What is open (a possible cause, not proven):** those copies stay in the texture's Vulkan image. They are not written to its storage, because
+  `vka_tex_b2t_mirror` leaves out textures with the shader image flag (`not mirrored into its storage: texture flags 0x4`). A second texture of the same place and shape
+  shares the image and is right. One of another shape (more or fewer mip levels) gets an image of its own, filled from the storage, which still holds what was there
+  before: another face, a crest or a kit, as in the reports. No log shows yet that the game makes such a second texture for a face.
+- **What settles it:** a short run to a close-up with `DM_VK_SHARE_MISS=1` (a diagnostic: it only writes lines). `share miss` lines with a `gpu-drawn` image of VkFormat 131 to
+  138 (BC1 to BC3) and another number of levels would show that it happens. For a second texture with fewer levels, the app
+  already writes `begins where serial ... does ... not shared` without any switch (since 2.1.5, the first six), so a whole log of this game can answer that half; the logs sent so far
+  are older or cut. Then `DM_VK_MIP_PREFIX=1` is the next try, for a texture with fewer levels than the first. Neither was tried with this game.
+
+## 3decker-NX: other reports
+
+- **Wrong colours on PowerVR (#7479, #7462 and #8345, one phone model, BXM-8-256):** cause not found. The start of #8345 had mods on; a run without them was asked for.
+- **Crashes at `main+0xeffc` (#1654, #5935) and `main+0x4e3c4c` (#5894):** all on app 1.8.3, before the lock repair above. No later report of this game has either. That the
+  second is the same damage is not proven.
+- **#6566 (2.1.0, Adreno 650, Turnip 27.0.0-R2):** the GPU stopped answering and the app closed. Seen once.
+- **#6615 (2.1.0, Turnip 25.1.0):** sent as a crash, but its log ends when the app goes to the background, with no crash in it.
