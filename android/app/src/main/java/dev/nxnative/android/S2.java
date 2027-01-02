@@ -23,6 +23,15 @@ final class S2 {
         try { Class.forName(MAIN); return Pieces.has("libnxhost_generic.so"); } catch (ClassNotFoundException e) { return false; }
     }
 
+    /** Its settings files opened as the app's own (SafePrefs), set before anything of it runs: the launcher, its games and its Prepare write them from several processes */
+    static void files() {
+        try {
+            java.util.function.BiFunction<android.content.Context, String, android.content.SharedPreferences> open = dev.peanuts.SafePrefs::open;
+            Class.forName("dev.nxnative.android.s2.S2Dirs").getField("prefs").set(null, open);
+        } catch (ClassNotFoundException e) { /* no Switch 2 side in this APK */ }
+        catch (ReflectiveOperationException | RuntimeException e) { Log.e(dev.peanuts.LogTags.APP, "[RED] Switch 2 side opens its settings its own way: make its module again", e); }
+    }
+
     /** Asterwake's Application setup, in every process (its components run in this app's processes and in its own :*_s2 ones) */
     static void init(Application a) {
         ConsoleDrivers.importS2(a);   // its old driver folder taken into the app's one driver store once, before it reads that store (a module that reads it only)
@@ -155,7 +164,7 @@ final class S2 {
     }
 
     /** The Switch 2 games whose last automatic save backup failed, by name (the module's AutoBackup.TROUBLE in its settings file); "" for none */
-    static String backupTrouble(android.content.Context c) { return c.getSharedPreferences("s2_launcher", android.content.Context.MODE_MULTI_PROCESS).getString("auto_backup_trouble", ""); }
+    static String backupTrouble(android.content.Context c) { return dev.peanuts.SafePrefs.open(c, "s2_launcher").getString("auto_backup_trouble", ""); }
 
     /**
      * The games whose preparation ended while no Switch 2 page showed go into its list (its FinishedJobs.collect; launcher's process only). Reads files: off the main

@@ -52,7 +52,7 @@ final class SecondGuide extends LinearLayout {
     static SharedPreferences prefs(Context c) {
         String p = android.app.Application.getProcessName();
         int at = p == null ? -1 : p.indexOf(':');
-        return c.getSharedPreferences("tdx_guides" + (at < 0 ? "" : "_" + p.substring(at + 1)), Context.MODE_PRIVATE);
+        return dev.peanuts.SafePrefs.open(c, "tdx_guides" + (at < 0 ? "" : "_" + p.substring(at + 1)));
     }
 
     // ---- Picking

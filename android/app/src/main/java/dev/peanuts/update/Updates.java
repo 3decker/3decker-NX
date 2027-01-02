@@ -126,7 +126,7 @@ public final class Updates {
     private static void clear(Context c) { ApkDownload.clear(dir(c)); ApkDownload.clear(patchDir(c)); PieceStore.clear(piecesDir(c)); }
     private static File piecesDir(Context c) { return new File(c.getCacheDir(), "app-update-pieces"); }
     private static File notesDir(Context c) { return new File(c.getFilesDir(), "peanuts/update"); }
-    private static SharedPreferences prefs(Context c) { return c.getSharedPreferences("peanuts_update", Context.MODE_PRIVATE); }
+    private static SharedPreferences prefs(Context c) { return dev.peanuts.SafePrefs.open(c, "peanuts_update"); }
     private static boolean gone(Activity a) { return a == null || a.isFinishing() || a.isDestroyed(); }
 
     // ---- 3DECKER-NX: the small update (SmallUpdate)

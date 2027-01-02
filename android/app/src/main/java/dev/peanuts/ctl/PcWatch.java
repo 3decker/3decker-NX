@@ -97,7 +97,7 @@ public final class PcWatch {
             pc = got;
             long now = System.currentTimeMillis();
             if (got != null && !ignore(app) && got.fresh(now)) {
-                app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("last_pc", got.name).putLong("last_at", got.written).apply();
+                dev.peanuts.SafePrefs.open(app, PREFS).edit().putString("last_pc", got.name).putLong("last_at", got.written).apply();
                 UI.post(() -> Ctl.pcSeen((Application) app));   // the PC talks to the app over adb: status.json from now on, so it sees the requests
                 if (!got.handled.isEmpty()) synchronized (LOCK) {
                     PcLink.Requests r = requests(app);
@@ -187,17 +187,17 @@ public final class PcWatch {
 
     // ---- Settings › Library ----
 
-    public static boolean ignore(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("ignore", false); }
+    public static boolean ignore(Context c) { return dev.peanuts.SafePrefs.open(c, PREFS).getBoolean("ignore", false); }
 
     public static void ignore(Context c, boolean on) {
-        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("ignore", on).apply();
+        dev.peanuts.SafePrefs.open(c, PREFS).edit().putBoolean("ignore", on).apply();
         read();
         if (reader != null) reader.post(Ctl::pcRequests);   // status.json's pc_ignored at once, so the PC stops (or starts) writing
     }
 
     /** The PC whose file counted last and when it wrote it ({name, ms}), null before the first */
     public static Object[] last(Context c) {
-        SharedPreferences p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        SharedPreferences p = dev.peanuts.SafePrefs.open(c, PREFS);
         String name = p.getString("last_pc", null);
         return name == null ? null : new Object[] {name, p.getLong("last_at", 0)};
     }

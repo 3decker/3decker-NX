@@ -36,7 +36,7 @@ final class ConsoleShortcuts {
 
     /** What another console's key stands for, else null (a shortcut from before its game was saved here, or one whose record was cleared) */
     static ShortcutKeys.Record record(Context c, String key) {
-        return ShortcutKeys.decode(c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(key, null));
+        return ShortcutKeys.decode(dev.peanuts.SafePrefs.open(c, PREFS).getString(key, null));
     }
 
     /** A Switch game: the shortcut its own page pins (GameShortcuts, the same id), with this cover */
@@ -54,7 +54,7 @@ final class ConsoleShortcuts {
     static void pinOther(Context c, OtherGames.Game g, Bitmap cover) {
         String key = ShortcutKeys.otherKey(g.console, g.path);
         if (key == null) return;
-        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+        dev.peanuts.SafePrefs.open(c, PREFS).edit()
                 .putString(key, ShortcutKeys.encode(new ShortcutKeys.Record(g.console, g.path, g.name, g.file, g.sub, g.azahar))).apply();
         pin(c, key, g.name, cover, g.console);
     }

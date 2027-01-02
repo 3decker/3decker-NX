@@ -37,7 +37,7 @@ final class SmallerApp {
         return false;
     }
 
-    private static SharedPreferences prefs(Context c) { return c.getSharedPreferences("peanuts_smaller_app", Context.MODE_PRIVATE); }
+    private static SharedPreferences prefs(Context c) { return dev.peanuts.SafePrefs.open(c, "peanuts_smaller_app"); }
 
     /** Home's scan (Library.kits): the library's games and the packs of the built ones */
     static void offer(Activity a, List<String> titleIds, Map<String, File> packs) {

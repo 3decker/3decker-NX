@@ -24,8 +24,8 @@ def load():
 class S2DriverKeep(unittest.TestCase):
     def test_rewrite(self):
         out = load().convert_java(THOR.read_text(encoding='utf-8'), {}, 'ThorProfile.java')
-        self.assertIn('keep.addAll(S2DriverKeep.picks(Prefs.of(c).getAll(), c.getSharedPreferences("launcher", ', out)
-        self.assertNotIn('getSharedPreferences("s2_" + "launcher"', out)
+        self.assertIn('keep.addAll(S2DriverKeep.picks(Prefs.of(c).getAll(), S2Dirs.prefs(c, "launcher").getAll()', out)
+        self.assertNotIn('"s2_" + "launcher"', out)
 
     @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
     def test_keep(self):

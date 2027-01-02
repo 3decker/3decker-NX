@@ -69,7 +69,7 @@ class Sources(unittest.TestCase):
         n = src(ONLINE / 'Nextendo.java')
         self.assertIn('choices(c).getBoolean(SHOW_PLAYING + uid, false)', n, 'off until the player turns it on')
         # kept apart from the account's record, which a Sign in again fills anew; Disconnect and Remove user forget it (below)
-        self.assertIn('c.getSharedPreferences("peanuts_online_choices", Context.MODE_PRIVATE)', n)
+        self.assertIn('SafePrefs.open(c, "peanuts_online_choices")', n)
         out = n[n.index('    public static void signOut(Context c, String uid, Runnable done) {'):]
         out = out[:out.index('\n    }\n')]
         self.assertIn('try { refresh = a.signOut(uid); cleared = true; }', out)

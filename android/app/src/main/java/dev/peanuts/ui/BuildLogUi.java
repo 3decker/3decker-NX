@@ -215,7 +215,7 @@ public final class BuildLogUi {
 
     /** Save to a folder: the system's file picker makes the file, the zip is copied into it ({@link #result}) */
     static void saveTo(Activity a, File zip) {
-        a.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(SAVE, zip.getPath()).apply();   // the picker may outlive this process
+        dev.peanuts.SafePrefs.open(a, PREFS).edit().putString(SAVE, zip.getPath()).apply();   // the picker may outlive this process
         Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/zip").putExtra(Intent.EXTRA_TITLE, zip.getName());
         try { a.startActivityForResult(i, REQ_SAVE, onThisDisplay(a)); }
         catch (ActivityNotFoundException e) { Toasts.makeText(a, "This phone has no file picker to save with.", Toast.LENGTH_LONG).show(); }
@@ -224,8 +224,8 @@ public final class BuildLogUi {
     /** The file picker's answer (LibrarySettings.result asks here first); true when it was Save to a folder's */
     public static boolean result(Activity a, int request, int result, Intent data) {
         if (request != REQ_SAVE) return false;
-        String p = a.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(SAVE, null);
-        a.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(SAVE).apply();
+        String p = dev.peanuts.SafePrefs.open(a, PREFS).getString(SAVE, null);
+        dev.peanuts.SafePrefs.open(a, PREFS).edit().remove(SAVE).apply();
         if (result != Activity.RESULT_OK || data == null || data.getData() == null || p == null) return true;
         File zip = new File(p);
         Uri to = data.getData();

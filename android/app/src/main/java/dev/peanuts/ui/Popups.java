@@ -129,7 +129,7 @@ public final class Popups {
 
     @SuppressWarnings("deprecation")
     private static SharedPreferences prefs(Context c) {
-        return c.getSharedPreferences("peanuts", Context.MODE_MULTI_PROCESS);   // read again from the file: Settings writes it, the game's process reads it
+        return dev.peanuts.SafePrefs.open(c, "peanuts");   // read again from the file: Settings writes it, the game's process reads it
     }
 
     private static int pick(Context c, String key, int n, int deflt) {

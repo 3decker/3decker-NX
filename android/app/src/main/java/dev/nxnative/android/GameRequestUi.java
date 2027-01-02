@@ -24,11 +24,11 @@ public final class GameRequestUi {
     // ---- the cards ----
 
     static synchronized List<GameRequest.Entry> cards(Context c) {
-        return GameRequest.parse(c.getSharedPreferences(PREF, Context.MODE_PRIVATE).getString(LIST, ""));
+        return GameRequest.parse(dev.peanuts.SafePrefs.open(c, PREF).getString(LIST, ""));
     }
 
     private static synchronized void save(Context c, List<GameRequest.Entry> list) {
-        c.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit().putString(LIST, GameRequest.format(list)).apply();
+        dev.peanuts.SafePrefs.open(c, PREF).edit().putString(LIST, GameRequest.format(list)).apply();
     }
 
     /** A game added with no profile kept as a card (the same title ID's card replaced) */

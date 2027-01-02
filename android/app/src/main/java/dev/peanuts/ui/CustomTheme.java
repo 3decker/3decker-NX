@@ -62,7 +62,7 @@ final class CustomTheme {
     private static final int MAX_BYTES = 40 << 20;
     private static final String TAG = "PeanutsCustom", PREFS = "peanuts_custom", FILE = "custom.json", IMAGE = "picture.jpg";
 
-    private static SharedPreferences p(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
+    private static SharedPreferences p(Context c) { return dev.peanuts.SafePrefs.open(c, PREFS); }
 
     static String ground(Context c) { return known(p(c).getString("ground", GROUNDS[0]), GROUNDS); }
     static String accent(Context c) { return known(p(c).getString("accent", "cyan"), ACCENTS); }

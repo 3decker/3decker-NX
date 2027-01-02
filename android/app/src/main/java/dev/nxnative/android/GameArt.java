@@ -505,9 +505,9 @@ final class GameArt {
 
     // ---- the picture ----
 
-    static boolean downloads(Context c) { return c.getSharedPreferences(PREF, Context.MODE_PRIVATE).getBoolean(DOWNLOAD, true); }
+    static boolean downloads(Context c) { return dev.peanuts.SafePrefs.open(c, PREF).getBoolean(DOWNLOAD, true); }
 
-    static void downloads(Context c, boolean on) { c.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit().putBoolean(DOWNLOAD, on).apply(); }
+    static void downloads(Context c, boolean on) { dev.peanuts.SafePrefs.open(c, PREF).edit().putBoolean(DOWNLOAD, on).apply(); }
 
     /** A downloaded file kept whole or not at all: written beside it, then renamed over it (the app closed half way left half a picture, shown cut short from
      *  then on). Two threads may keep the same cover, so each writes its own file */

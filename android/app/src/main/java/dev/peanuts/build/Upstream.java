@@ -400,7 +400,7 @@ final class Upstream {
         try {
             return Prefs.open(c, name);
         } catch (RuntimeException e) {
-            return c.getSharedPreferences(name, Context.MODE_MULTI_PROCESS);
+            return dev.peanuts.SafePrefs.open(c, name);
         }
     }
 }

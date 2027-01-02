@@ -108,7 +108,7 @@ class Menus(unittest.TestCase):
         self.assertLess(arrange.index('setContentView(root);'), arrange.index('Compat.hideBars(getWindow());'))   # 3DECKER-NX: Compat.hideBars (bars of Android 10-11 too)
         # written by the game's process: in a file of its own, read again when it changed and written with commit (in "peanuts" the launcher put its old copy back)
         prefs = read('dev/peanuts/PeanutsPrefs.java')
-        self.assertIn('c.getSharedPreferences("peanuts_beside", Context.MODE_MULTI_PROCESS)', prefs)
+        self.assertIn('SafePrefs.open(c, "peanuts_beside")', prefs)
         self.assertIn('e.commit();', prefs[prefs.index('public static void besideLayout('):])
 
     def test_setting_only_without_a_second_screen(self):

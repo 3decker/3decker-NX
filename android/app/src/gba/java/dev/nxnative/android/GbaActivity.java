@@ -323,7 +323,7 @@ public final class GbaActivity extends ComponentActivity {
         data.setCoreFilePath(sega ? SEGA_CORE : psp ? PSP_CORE : dc ? DC_CORE : ps2 ? Ps2.LIBRARY : x360 ? X360.LIBRARY : saturn ? Saturn.LIBRARY : PS1_CORE);
         // descriptors only here: these cores open their files themselves (need_fullpath), so LibretroDroid's readFileAsBytes(int), the one fdsan aborts on, is not used
         if (d.path != null) data.setGameFilePath(d.path); else data.setGameVirtualFiles(d.files);
-        if (ps1) analog = getSharedPreferences(PS1_PAD, MODE_PRIVATE).getBoolean(saveName, false);
+        if (ps1) analog = dev.peanuts.SafePrefs.open(this, PS1_PAD).getBoolean(saveName, false);
         data.setVariables(sega ? segaVariables() : psp ? pspVariables() : dc ? dcVariables() : ps2 ? ps2Variables() : x360 ? x360Variables() : saturn ? saturnVariables() : ps1Variables());
         start(data, false);
     }
@@ -348,7 +348,7 @@ public final class GbaActivity extends ComponentActivity {
 
     private void ps1Analog(boolean on) {
         analog = on;
-        getSharedPreferences(PS1_PAD, MODE_PRIVATE).edit().putBoolean(saveName, on).apply();
+        dev.peanuts.SafePrefs.open(this, PS1_PAD).edit().putBoolean(saveName, on).apply();
         if (view != null) view.updateVariables(new Variable("swanstation_Controller1_ForceAnalog", on ? "true" : "false", null));
     }
 
@@ -460,7 +460,7 @@ public final class GbaActivity extends ComponentActivity {
      * on another, which the app's patch paces by the sound; nothing of the network; the player's texture packs when there is one (TexPacks)
      */
     private Variable[] dcVariables() {
-        skip = Math.max(0, Math.min(3, getSharedPreferences(DC_GAMES, MODE_PRIVATE).getInt("skip " + saveName, 0)));
+        skip = Math.max(0, Math.min(3, dev.peanuts.SafePrefs.open(this, DC_GAMES).getInt("skip " + saveName, 0)));
         return new Variable[] {
                 new Variable("reicast_hle_bios", "enabled", null),
                 new Variable("reicast_per_content_vmus", "VMU A1", null),
@@ -482,7 +482,7 @@ public final class GbaActivity extends ComponentActivity {
      * server, no UPnP) and no cheats; the player's texture packs when there is one (TexPacks)
      */
     private Variable[] pspVariables() {
-        skip = Math.max(0, Math.min(3, getSharedPreferences(PSP_GAMES, MODE_PRIVATE).getInt("skip " + saveName, 0)));
+        skip = Math.max(0, Math.min(3, dev.peanuts.SafePrefs.open(this, PSP_GAMES).getInt("skip " + saveName, 0)));
         return new Variable[] {
                 new Variable("ppsspp_cpu_core", "JIT", null),
                 new Variable("ppsspp_backend", "opengl", null),
@@ -506,7 +506,7 @@ public final class GbaActivity extends ComponentActivity {
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(this);
         box.group(dev.peanuts.ui.Sheet.tabs(this, words, skip, i -> {
             skip = i;
-            getSharedPreferences(dc ? DC_GAMES : PSP_GAMES, MODE_PRIVATE).edit().putInt("skip " + saveName, i).apply();
+            dev.peanuts.SafePrefs.open(this, dc ? DC_GAMES : PSP_GAMES).edit().putInt("skip " + saveName, i).apply();
             if (view != null) view.updateVariables(new Variable(dc ? "reicast_frame_skipping" : "ppsspp_frameskip", skipWord(), null));
         }));
         box.note(Lang.any(this, "How many pictures are left out after each one shown. It helps a slow phone; the game looks less smooth. Only for this game."));
@@ -622,7 +622,7 @@ public final class GbaActivity extends ComponentActivity {
             return;
         }
         play.game(ndsMark(game));
-        SharedPreferences sp = getSharedPreferences(NDS_SCREENS, MODE_PRIVATE);
+        SharedPreferences sp = dev.peanuts.SafePrefs.open(this, NDS_SCREENS);
         swap = sp.getBoolean("swap", false);
         side = sp.getBoolean("side", false);
         two = sp.getBoolean("two", false);
@@ -801,7 +801,7 @@ public final class GbaActivity extends ComponentActivity {
 
     private void ndsTwo(boolean on) {
         two = on;
-        getSharedPreferences(NDS_SCREENS, MODE_PRIVATE).edit().putBoolean("two", on).apply();
+        dev.peanuts.SafePrefs.open(this, NDS_SCREENS).edit().putBoolean("two", on).apply();
         ndsTwo();
         if (on && second == null) toast(Lang.any(this, "The second screen could not be used."));
     }
@@ -872,7 +872,7 @@ public final class GbaActivity extends ComponentActivity {
     private void ndsScreens(boolean newSwap, boolean newSide) {
         swap = newSwap;
         side = newSide;
-        getSharedPreferences(NDS_SCREENS, MODE_PRIVATE).edit().putBoolean("swap", swap).putBoolean("side", side).apply();
+        dev.peanuts.SafePrefs.open(this, NDS_SCREENS).edit().putBoolean("swap", swap).putBoolean("side", side).apply();
         if (view != null) view.updateVariables(new Variable("melonds_screen_layout1", ndsLayout(), null));
         place();   // the picture's shape changes with side by side
     }
@@ -1114,6 +1114,7 @@ public final class GbaActivity extends ComponentActivity {
         if (play != null) play.close();
         // LibretroDroid's session and the core belong to this process: it ends with the game, so the next game starts in a fresh one
         // PSP and Dreamcast also when Android closes the screen to make it again: its core is never closed (start), so the next screen needs a fresh one
+        dev.peanuts.SafePrefs.settle();
         if (isFinishing() || ownThread && view != null) android.os.Process.killProcess(android.os.Process.myPid());
     }
 

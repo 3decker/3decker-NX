@@ -69,7 +69,7 @@ final class Gba {
      */
     static void release(Context c, String tree) {
         for (Object v : Prefs.of(c).getAll().values()) if (mentions(v, tree)) return;
-        @SuppressWarnings("deprecation") Object[] azahar = c.getSharedPreferences("azahar_preferences", Context.MODE_MULTI_PROCESS).getAll().values().toArray();
+        @SuppressWarnings("deprecation") Object[] azahar = dev.peanuts.SafePrefs.look(c, "azahar_preferences").getAll().values().toArray();
         for (Object v : azahar) if (mentions(v, tree)) return;
         File ext = c.getExternalFilesDir(null);
         for (String f : new String[] {"dolphin/Config/Dolphin.ini", "cemu/settings.xml", "cemu/title_list_cache.xml"}) {

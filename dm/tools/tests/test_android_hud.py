@@ -193,7 +193,7 @@ class Wiring(unittest.TestCase):
         m = re.search(r'static SharedPreferences of\(Context c\) \{ return open\(c, "(\w+)"\); \}', p)
         self.assertIsNotNone(m)
         self.assertIn('PREFS = "%s";' % m.group(1), (OV / 'Hud.java').read_text(encoding='utf-8'))
-        self.assertIn('return c.getSharedPreferences(name, Context.MODE_MULTI_PROCESS)', p)
+        self.assertIn('return dev.peanuts.SafePrefs.open(c, name)', p)
         self.assertIn('"overlay_" + key', p)
 
 
@@ -215,6 +215,7 @@ class Compiles(unittest.TestCase):
         srcs.append(PEA / 'ui/GameStats.java')   # PEANUTS: the table's power row reads watts as the bottom stats page does
         srcs += [PEA / 'ui/Lang.java', PEA / 'ui/ProgressWords.java', PEA / 'ui/ArabicText.java', PEA / 'ui/Rtl.java']   # the power row's "Charging" / "Plugged in" in the app's language
         srcs.append(PEA / 'ui/DeviceStats.java')   # PEANUTS: Hud.gpuText reads kgsl load % and clock via DeviceStats
+        srcs += [PEA / 'SafePrefs.java', PEA / 'PrefsXml.java', PEA / 'PrefsFiles.java', PEA / 'LogTags.java']   # 3DECKER-NX: the settings files
         srcs.append(PEA / 'local/RoomState.java')   # PEANUTS: Bridge.localRoomSafe parses with dev.peanuts.local.RoomState (Peanuts Local)
         srcs += [OV / 'CpuUse.java', NX / 'Compat.java', NX / 'HeatRead.java', NX / 'HeatState.java', NX / 'HeatPlan.java', NX / 'SurfaceTemp.java']   # 3DECKER-NX: the CPU row (a1ce0bbbb), the surface and the heat state, Compat.windowBounds (13ff996f9)
         with tempfile.TemporaryDirectory() as d:

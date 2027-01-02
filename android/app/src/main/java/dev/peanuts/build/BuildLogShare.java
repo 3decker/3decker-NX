@@ -68,7 +68,7 @@ public final class BuildLogShare {
     public static void remember(Context c, String titleId, File work) {
         String t = BuildLog.title(titleId);
         if (t == null || work == null) return;
-        SharedPreferences p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        SharedPreferences p = dev.peanuts.SafePrefs.open(c, PREFS);
         List<String> l = new ArrayList<>(Arrays.asList(p.getString(t, "").split("\n")));
         l.remove("");
         l.remove(work.getPath());
@@ -79,7 +79,7 @@ public final class BuildLogShare {
 
     private static List<File> remembered(Context c, String t) {
         List<File> out = new ArrayList<>();
-        for (String s : c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(t, "").split("\n")) if (!s.isEmpty()) out.add(new File(s));
+        for (String s : dev.peanuts.SafePrefs.open(c, PREFS).getString(t, "").split("\n")) if (!s.isEmpty()) out.add(new File(s));
         return out;
     }
 

@@ -76,7 +76,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('return prefs(c).getBoolean(KEY, false);', self.sounds, 'off until the player turns it on')
         self.assertIn('private static boolean ready, on, systemOff, silent, reader;', self.sounds, 'nothing plays before the setting is read')
         self.assertIn('FILE = dev.peanuts.PrefsFiles.PANEL, KEY = "menu_sounds"', self.sounds, 'the in-game menu\'s own setting')
-        self.assertIn('Context.MODE_MULTI_PROCESS', self.sounds, 'read again: the game\'s process writes it too')
+        self.assertIn('SafePrefs.open(c, FILE)', self.sounds, 'read again: the game\'s process writes it too')
         play = method(self.sounds, 'static void play(Context c, UiTones t) {')
         self.assertIn('if (!on || systemOff || silent || (reader && t.light())) return;', play)
         refresh = method(self.sounds, 'public static void refresh(Context c) {')

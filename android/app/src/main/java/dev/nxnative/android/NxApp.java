@@ -7,6 +7,7 @@ public final class NxApp extends Application {
     /** 3DECKER-NX: in Dolphin's, Cemu's or Azahar's process, the console's GPU driver pick (ConsoleDrivers) put in place before their start-up providers read their settings */
     @Override protected void attachBaseContext(android.content.Context base) {
         super.attachBaseContext(base);
+        S2.files();   // 3DECKER-NX: before any settings file is opened
         ConsoleDrivers.atStart(this);
         GcGameFixes.atStart(this);   // 3DECKER-NX: Dolphin's process only
         WiiU.keepLog(this);   // 3DECKER-NX: Cemu's processes only, before Cemu empties its log
@@ -18,6 +19,7 @@ public final class NxApp extends Application {
         // StrictMode), so a slow Home is caught where it starts. Log only: nothing stops, nothing shows
         if (BuildConfig.DEBUG && getPackageName().equals(Application.getProcessName()))
             android.os.StrictMode.setThreadPolicy(new android.os.StrictMode.ThreadPolicy.Builder().detectDiskReads().detectDiskWrites().penaltyLog().build());
+        dev.peanuts.SafePrefs.install(this);   // 3DECKER-NX: a setting changed just before a screen closes is written before its process may end
         Compat.app = this;   // 3DECKER-NX: the context Compat.allFiles() checks the Android 10 storage permission against
         PathUtil.app = this;   // a picked folder on an SD card or USB drive: its mount from StorageManager (PathUtil.listedMount)
         ResScale.keepLegacyOne(this);   // 3DECKER-NX: once, before any GPU probe: a 1x resolution scale from before Light mode stays 1x

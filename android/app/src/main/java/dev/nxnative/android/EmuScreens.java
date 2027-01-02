@@ -151,7 +151,7 @@ final class EmuScreens {
             if (Screens.tvConnected(a)) { main = "a TV is connected, the layout is left alone"; return; }   // a dock for an evening is no reason to change it
             Class<?> type = settings.getClass(), any = Class.forName(MODEL + "AbstractSetting");
             Object layout = setting("IntSetting", "SCREEN_LAYOUT");
-            SharedPreferences kept = a.getSharedPreferences("tdx_3ds_screens", 0);   // a file of this process: the app's own is written by the others
+            SharedPreferences kept = dev.peanuts.SafePrefs.open(a, "tdx_3ds_screens");   // a file of this process: the app's own is written by the others
             int state = kept.getInt("layout", N3dsLayout.NEVER);
             N3dsLayout to = N3dsLayout.of(state, (Integer) type.getMethod("getGlobalOrNull", any).invoke(settings, layout),
                     (Boolean) type.getMethod("hasOverride", any).invoke(settings, layout), touch);

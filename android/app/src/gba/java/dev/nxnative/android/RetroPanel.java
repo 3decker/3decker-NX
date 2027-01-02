@@ -39,7 +39,7 @@ final class RetroPanel {
     }
 
     /** One choice for every console */
-    private SharedPreferences prefs() { return a.getSharedPreferences("tdx_retro_second", Context.MODE_PRIVATE); }
+    private SharedPreferences prefs() { return dev.peanuts.SafePrefs.open(a, "tdx_retro_second"); }
 
     /** The game's first picture is there */
     void started() { loaded = true; look(); }

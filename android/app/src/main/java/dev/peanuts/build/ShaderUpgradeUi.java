@@ -61,7 +61,7 @@ public final class ShaderUpgradeUi {
         List<File> libs = ShaderUpgrade.candidates(packDir, titleId, current, inputs);
         if (libs.isEmpty()) return false;
         libs = ShaderUpgrade.withoutDueCheck(libs, CheckDue.todo(new File(a.getNoBackupFilesDir(), "reuse/" + titleId)), current, packDir);
-        SharedPreferences prefs = a.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        SharedPreferences prefs = dev.peanuts.SafePrefs.open(a, PREFS);
         Set<String> refused = new HashSet<>(prefs.getStringSet(REFUSED, new HashSet<>()));
         List<File> ask = new ArrayList<>();
         for (File l : libs) {

@@ -221,7 +221,7 @@ class Kept:
             if d.apk_sha() != self.apk_sha:
                 rc, out = d.adb('install', '-r', '-d', self.apk, timeout=600)
                 if rc or d.apk_sha() != self.apk_sha: raise Stop(f'not put back ({out.strip()[-160:]})')
-        def gone(n): d.app(f'rm -f shared_prefs/{shlex.quote(n)}')
+        def gone(n): d.app(f'rm -f shared_prefs/{shlex.quote(n)} no_backup/settings/{shlex.quote(n[:-4] + ".good")}')   # its good copy too, or the app puts it back (SafePrefs)
         if d.game_alive(): step('the running game', lambda: (d.ctl('game', wait=30, do='stop', confirm='true'), time.sleep(5)))
         d.sh(f'am force-stop {d.pkg}')
         step('APK', apk)

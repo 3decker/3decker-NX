@@ -551,8 +551,8 @@ public final class PackService extends Service {
     // 58-77 °C), so every build paused, and the Peanuts build card has no Go on anyway of its own (the notification and the on-device panel do). Once the player has
     // overridden a heat pause, later runs start overridden; CRITICAL or worse still pauses (PackPolicy). heatTrusted() true: the device's SEVERE is believed (the default)
     private static final String HEAT_PREFS = "peanuts_heat", HEAT_GO_ON = "go_on_anyway";
-    private boolean heatTrusted() { return !getSharedPreferences(HEAT_PREFS, MODE_PRIVATE).getBoolean(HEAT_GO_ON, false); }
-    private void heatTrusted(boolean trusted) { getSharedPreferences(HEAT_PREFS, MODE_PRIVATE).edit().putBoolean(HEAT_GO_ON, !trusted).apply(); }
+    private boolean heatTrusted() { return !dev.peanuts.SafePrefs.open(this, HEAT_PREFS).getBoolean(HEAT_GO_ON, false); }
+    private void heatTrusted(boolean trusted) { dev.peanuts.SafePrefs.open(this, HEAT_PREFS).edit().putBoolean(HEAT_GO_ON, !trusted).apply(); }
     // PEANUTS end
 
     /** The automatic pause (PackPolicy): below 20 % on battery, or SEVERE heat (until LIGHT, or MODERATE after the cool-down: PEANUTS #803) unless Go on anyway lifted it */

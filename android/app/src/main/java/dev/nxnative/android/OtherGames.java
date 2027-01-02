@@ -106,7 +106,7 @@ final class OtherGames {
             WiiULog.tidy(new File(ext, "cemu"));   // 3DECKER-NX: the log kept for a report goes with its game
         }
         if (N3ds.present()) {
-            @SuppressWarnings("deprecation") android.content.SharedPreferences az = c.getSharedPreferences("azahar_preferences", Context.MODE_MULTI_PROCESS);
+            @SuppressWarnings("deprecation") android.content.SharedPreferences az = dev.peanuts.SafePrefs.look(c, "azahar_preferences");
             List<Game> listed = azaharList(az.getStringSet("Games", null));   // 3DECKER-NX: Azahar's own list, with its titles, once it was opened
             if (!listed.isEmpty()) out.addAll(listed);
             else {

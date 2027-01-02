@@ -495,7 +495,7 @@ final class RetroPlay {
     private boolean counting;
 
     /** This process's own preferences, one file a console, as RetroPads' */
-    private SharedPreferences prefs() { return a.getSharedPreferences("retro_play_" + console, Context.MODE_PRIVATE); }
+    private SharedPreferences prefs() { return dev.peanuts.SafePrefs.open(a, "retro_play_" + console); }
 
     private int speed() { return RetroSpeed.of(prefs().getInt("fast", RetroSpeed.USUAL)); }
 

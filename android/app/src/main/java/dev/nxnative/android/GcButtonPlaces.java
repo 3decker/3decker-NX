@@ -20,7 +20,7 @@ final class GcButtonPlaces {
     private static final String MARK = "tdx_overlay_screen";   // in Dolphin's file, written with the places: a stop in between never mixes two screens' sets
 
     private static SharedPreferences dolphin(Context c) { return c.getApplicationContext().getSharedPreferences(c.getPackageName() + "_preferences", Context.MODE_PRIVATE); }
-    private static SharedPreferences kept(Context c) { return c.getSharedPreferences(dev.peanuts.PrefsFiles.GC_BUTTONS, Context.MODE_PRIVATE); }
+    private static SharedPreferences kept(Context c) { return dev.peanuts.SafePrefs.open(c, dev.peanuts.PrefsFiles.GC_BUTTONS); }
 
     @SuppressWarnings("deprecation")   // as Dolphin measures the window for its own places
     static void beforeGame(Activity a) {

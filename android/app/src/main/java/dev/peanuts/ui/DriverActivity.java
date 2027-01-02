@@ -888,7 +888,7 @@ public final class DriverActivity extends Activity {
         return out;
     }
 
-    private SharedPreferences prefs() { return getSharedPreferences("peanuts_drivers", MODE_PRIVATE); }
+    private SharedPreferences prefs() { return dev.peanuts.SafePrefs.open(this, "peanuts_drivers"); }
 
     /** A list row: a title over a line or two; with l, the whole row is the target */
     private LinearLayout row(CharSequence title, CharSequence line, View.OnClickListener l) {

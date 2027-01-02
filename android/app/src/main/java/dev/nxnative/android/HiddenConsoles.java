@@ -24,7 +24,7 @@ final class HiddenConsoles {
 
     private static final String KEY = "hidden_consoles";
 
-    private static SharedPreferences prefs(Context c) { return c.getSharedPreferences(GameArt.PREF, Context.MODE_PRIVATE); }
+    private static SharedPreferences prefs(Context c) { return dev.peanuts.SafePrefs.open(c, GameArt.PREF); }
 
     private static Map<String, Set<String>> all(Context c) { return ConsoleHide.parse(prefs(c).getString(KEY, null)); }
 

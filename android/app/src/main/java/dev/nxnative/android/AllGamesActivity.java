@@ -55,7 +55,7 @@ public final class AllGamesActivity extends Activity {
     static List<String> consoleOrder(android.content.Context c) { return ConsoleSwipe.order(prefs(c).getString(ORDER, null)); }
     static void consoleOrder(android.content.Context c, List<String> keys) { prefs(c).edit().putString(ORDER, TextUtils.join(",", keys)).apply(); }
 
-    private static android.content.SharedPreferences prefs(android.content.Context c) { return c.getSharedPreferences(GameArt.PREF, MODE_PRIVATE); }
+    private static android.content.SharedPreferences prefs(android.content.Context c) { return dev.peanuts.SafePrefs.open(c, GameArt.PREF); }
 
     /** Settings › App › Open on All consoles: the app's icon opens this page over Home (MainActivity) */
     static boolean openHere(android.content.Context c) { return prefs(c).getBoolean(OPEN_HERE, false); }
@@ -74,7 +74,7 @@ public final class AllGamesActivity extends Activity {
         /** 3DECKER-NX (public issue 28): it has a prepared game (its pack was not cleared), or plays its Switch 2 Edition, whose pack is another; for Continue */
         boolean canPlay(android.content.Context c) {
             if (new java.io.File(pack, "pack.tsv").isFile()) return true;
-            @SuppressWarnings("deprecation") android.content.SharedPreferences p = c.getSharedPreferences("s2_launcher", android.content.Context.MODE_MULTI_PROCESS);
+            @SuppressWarnings("deprecation") android.content.SharedPreferences p = dev.peanuts.SafePrefs.open(c, "s2_launcher");
             return p.getBoolean("edition_program1@" + rawId, false);
         }
         /** 3DECKER-NX: starts it; Asterwake's own list notes the time too (its FrontendLaunch), but not under the pack a Switch 2 Edition plays, so it is noted here: Continue and the order by last played */
@@ -90,7 +90,7 @@ public final class AllGamesActivity extends Activity {
     static List<S2Game> s2Games(android.content.Context c) {
         List<S2Game> out = new ArrayList<>();
         if (!S2.present()) return out;
-        @SuppressWarnings("deprecation") String list = c.getSharedPreferences("s2_games", android.content.Context.MODE_MULTI_PROCESS).getString("list", "[]");
+        @SuppressWarnings("deprecation") String list = dev.peanuts.SafePrefs.open(c, "s2_games").getString("list", "[]");
         try {
             org.json.JSONArray a = new org.json.JSONArray(list);
             for (int i = 0; i < a.length(); i++) {
@@ -528,7 +528,7 @@ public final class AllGamesActivity extends Activity {
         grid.removeCallbacks(s2Look);
         grid.postDelayed(s2Look, 300);
     };
-    @SuppressWarnings("deprecation") private android.content.SharedPreferences s2List() { return getSharedPreferences("s2_games", MODE_MULTI_PROCESS); }
+    @SuppressWarnings("deprecation") private android.content.SharedPreferences s2List() { return dev.peanuts.SafePrefs.open(this, "s2_games"); }
     @Override protected void onStart() { super.onStart(); s2List().registerOnSharedPreferenceChangeListener(s2Changed); }
     @Override protected void onStop() { s2List().unregisterOnSharedPreferenceChangeListener(s2Changed); super.onStop(); }
 
@@ -574,7 +574,7 @@ public final class AllGamesActivity extends Activity {
                 if (p != null) { it.ms = p.ms; it.last = p.last; }
                 found.add(it);
             }
-            @SuppressWarnings("deprecation") android.content.SharedPreferences s2time = c.getSharedPreferences("s2_play_time", MODE_MULTI_PROCESS);
+            @SuppressWarnings("deprecation") android.content.SharedPreferences s2time = dev.peanuts.SafePrefs.open(c, "s2_play_time");
             S2.finished(c);   // a game prepared while the app was closed
             List<S2Game> s2 = s2Games(c);
             s2Seen = s2.size();

@@ -23,7 +23,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('return Screens.second(a);', second)
 
     def test_the_apps_own_settings_file_is_not_written_from_the_emulators_process(self):
-        self.assertIn('getSharedPreferences("tdx_3ds_screens", 0)', self.text)
+        self.assertIn('SafePrefs.open(a, "tdx_3ds_screens")', self.text)
         self.assertNotIn('Prefs.of(', self.text)
 
     def test_3ds_asks_again_while_android_refuses(self):
