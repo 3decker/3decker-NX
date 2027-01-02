@@ -17393,13 +17393,18 @@
       "profile_name": "Puyo Puyo Tetris 2",
       "builds": [
         {
+          "version": "v524288",
+          "number": 524288,
+          "display": "1.3.2"
+        },
+        {
           "version": "v458752",
           "number": 458752,
           "display": "1.3.1"
         }
       ],
-      "readme_update": "1.3.1",
-      "package": "v458752",
+      "readme_update": "1.3.1, 1.3.2",
+      "package": "v524288",
       "companion": false,
       "since": null,
       "contributors": [],

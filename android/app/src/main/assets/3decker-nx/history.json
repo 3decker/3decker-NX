@@ -1,6 +1,10 @@
 {
  "versions": [
   {
+   "version": "2.1.9",
+   "date": "-"
+  },
+  {
    "version": "2.1.8",
    "date": "-"
   },
@@ -738,6 +742,10 @@
    "console": "Switch 1",
    "name": "The House in Fata Morgana - Dreams of the Revenants Edition"
   },
+  "010016A00AEC0000": {
+   "console": "Switch 1",
+   "name": "WARRIORS OROCHI 4 Ultimate"
+  },
   "010016E004796000": {
    "console": "Switch 1",
    "name": "Bridge Constructor Portal"
@@ -1282,6 +1290,10 @@
    "console": "Switch 1",
    "name": "Graveyard Keeper (another edition)"
   },
+  "010034500641A000": {
+   "console": "Switch 1",
+   "name": "Attack on Titan 2"
+  },
   "0100346017304000": {
    "console": "Switch 1",
    "name": "Taiko Risshiden V DX"
@@ -1385,6 +1397,10 @@
   "010039501405E000": {
    "console": "Switch 1",
    "name": "Blanc"
+  },
+  "010039B015CB6000": {
+   "console": "Switch 1",
+   "name": "Eiyuden Chronicle: Rising"
   },
   "01003A10208FA000": {
    "console": "Switch 1",
@@ -1781,6 +1797,10 @@
   "01004F4014C62000": {
    "console": "Switch 1",
    "name": "Stranded Deep"
+  },
+  "01004F8006A78000": {
+   "console": "Switch 1",
+   "name": "Super Meat Boy"
   },
   "01004FF021942000": {
    "console": "Switch 1",
@@ -2513,6 +2533,10 @@
   "0100739018020000": {
    "console": "Switch 1",
    "name": "LEGO 2K Drive"
+  },
+  "01007390285AE000": {
+   "console": "Switch 1",
+   "name": "BUNNY GARDEN 2"
   },
   "010073C01AF34000": {
    "console": "Switch 1",
@@ -3854,6 +3878,10 @@
    "console": "Switch 1",
    "name": "Picross S"
   },
+  "0100BA101712A000": {
+   "console": "Switch 1",
+   "name": "Ooblets"
+  },
   "0100BA4026E94000": {
    "console": "Switch 1",
    "name": "Castlevania: Belmont's Curse"
@@ -4810,6 +4838,10 @@
    "console": "Switch 1",
    "name": "Bad North"
   },
+  "0100E9A00CB30000": {
+   "console": "Switch 1",
+   "name": "DYNASTY WARRIORS 8: Xtreme Legends Definitive Edition"
+  },
   "0100EA001813A000": {
    "console": "Switch 1",
    "name": "Dungeon Village 2"
@@ -5457,21 +5489,38 @@
  },
  "entries": [
   {
-   "id": "2.1.8-wiiu-twilight-princess-minimapa",
-   "version": "2.1.8",
+   "id": "2.1.9-overlay-otras-consolas",
+   "version": "2.1.9",
    "date": "-",
    "games": [],
-   "kind": "arreglo",
+   "kind": "nuevo",
    "status": "en prueba",
    "tier": [
     "todas"
    ],
    "text": {
-    "es": "Wii U: el minimapa de Twilight Princess HD debería dejar de verse negro en los teléfonos con chip Snapdragon. Aún no lo hemos probado en un teléfono: cuéntanos si lo ves bien.",
-    "pt": "Wii U: o minimapa de Twilight Princess HD deve deixar de aparecer preto em celulares com chip Snapdragon. Ainda não testamos em um celular: conte se você o vê bem.",
-    "en": "Wii U: the minimap of Twilight Princess HD should no longer be black on phones with a Snapdragon chip. Not tested on a phone yet: tell us if you see it right."
+    "es": "El overlay de los juegos de Switch también sale ahora en los juegos de Game Boy, Nintendo DS, NES, Super Nintendo, Sega, PlayStation, PSP, Dreamcast y las demás consolas que se juegan en la misma pantalla, con los mismos ajustes, el mismo lugar y el mismo interruptor. El menú del juego lo muestra o lo oculta. Los cuadros por segundo son los que el juego termina de verdad, y solo salen donde se pueden saber: PlayStation, PSP y Dreamcast. En las demás se ven la temperatura, la batería y la memoria, sin un número inventado. Aún no lo hemos probado en un teléfono.",
+    "pt": "O overlay dos jogos de Switch agora também aparece nos jogos de Game Boy, Nintendo DS, NES, Super Nintendo, Sega, PlayStation, PSP, Dreamcast e dos outros consoles que são jogados na mesma tela, com os mesmos ajustes, o mesmo lugar e o mesmo interruptor. O menu do jogo mostra ou oculta. Os quadros por segundo são os que o jogo realmente termina, e só aparecem onde dá para saber: PlayStation, PSP e Dreamcast. Nos outros aparecem a temperatura, a bateria e a memória, sem um número inventado. Ainda não testamos em um celular.",
+    "en": "The Switch games' overlay now also shows over the games of Game Boy, Nintendo DS, NES, Super Nintendo, Sega, PlayStation, PSP, Dreamcast and the other consoles played on the same screen, with the same settings, the same place and the same switch. The game's menu shows or hides it. The frames a second are the ones the game really finishes, and show only where they can be known: PlayStation, PSP and Dreamcast. The others show the temperature, the battery and the memory, without a made-up number. Not tested on a phone yet."
    },
    "area": "consolas"
+  },
+  {
+   "id": "2.1.9-filtros-consolas-clasicas",
+   "version": "2.1.9",
+   "date": "-",
+   "games": [],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Tres filtros nuevos para las consolas clásicas. En Imagen › Filtro, CRT ahora tiene Líneas (el de siempre), Franjas (las franjas de color de un televisor de casa) y Ranuras (los bloques de color de una recreativa), y LCD tiene Cuadrícula (el de siempre) y Color (la pantalla a color de una portátil). No se enciende ninguno solo: cada consola sigue como la dejaste. Si tu teléfono no admite un filtro, el juego ya no se cierra: se ve como en Normal. Aún no los hemos probado en un teléfono.",
+    "pt": "Três filtros novos para os consoles clássicos. Em Imagem › Filtro, CRT agora tem Linhas (o de sempre), Faixas (as faixas de cor de uma TV de casa) e Ranhuras (os blocos de cor de um fliperama), e LCD tem Grade (o de sempre) e Cor (a tela colorida de um portátil). Nenhum liga sozinho: cada console continua como você deixou. Se o seu celular não aceitar um filtro, o jogo não fecha mais: a imagem fica como em Normal. Ainda não testamos em um celular.",
+    "en": "Three new filters for the older consoles. In Picture › Filter, CRT now has Lines (the one it had), Stripes (a home TV's color stripes) and Slots (an arcade screen's color blocks), and LCD has Grid (the one it had) and Color (a handheld's color screen). None turns on by itself: each console stays as you left it. If your phone does not take a filter, the game no longer closes: the picture is as in Normal. Not tested on a phone yet."
+   },
+   "area": "app"
   },
   {
    "id": "2.1.9-combos-switch-2",
@@ -5491,6 +5540,89 @@
     "en": "Switch 2 games can have on-screen buttons of your own too. In the in-game panel, tap Edit the controls layout › Buttons › Add a button. The button can press several at once, such as L + A, or play a macro: one tap does its steps once. Move it, resize it and remove it whenever you like. Your layout from before stays as it was. Not tested on a phone yet."
    },
    "area": "app"
+  },
+  {
+   "id": "2.1.8-world-war-z-texturas-cambiadas",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "010099F013898000"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los cuadros lentos de World War Z deberían durar menos, sobre todo con la edición Mali: la app revisaba a cada momento trozos grandes de texturas que no habían cambiado, y ahora se salta parte de esa revisión. Parte del cambio vale para todos los juegos de Switch 1, pero no sabemos si en otros se nota. Aún no lo hemos probado en un teléfono y no sabemos cuánto mejora.",
+    "pt": "Os quadros lentos de World War Z devem durar menos, principalmente com a edição Mali: o app conferia a todo momento pedaços grandes de texturas que não tinham mudado, e agora pula parte dessa conferência. Parte da mudança vale para todos os jogos de Switch 1, mas não sabemos se dá para notar em outros. Ainda não testamos em um celular e não sabemos quanto melhora.",
+    "en": "The slow frames of World War Z should be shorter, mostly with the Mali edition: the app kept checking large pieces of textures that had not changed, and now skips part of that check. Part of the change applies to every Switch 1 game, but we do not know if it can be noticed in others. Not tested on a phone yet, and we do not know how much it helps."
+   },
+   "area": "gráficos",
+   "reports": [
+    8320,
+    7783
+   ]
+  },
+  {
+   "id": "2.1.8-wiiu-twilight-princess-minimapa",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Wii U: el minimapa de Twilight Princess HD debería dejar de verse negro en los teléfonos con chip Snapdragon. Aún no lo hemos probado en un teléfono: cuéntanos si lo ves bien.",
+    "pt": "Wii U: o minimapa de Twilight Princess HD deve deixar de aparecer preto em celulares com chip Snapdragon. Ainda não testamos em um celular: conte se você o vê bem.",
+    "en": "Wii U: the minimap of Twilight Princess HD should no longer be black on phones with a Snapdragon chip. Not tested on a phone yet: tell us if you see it right."
+   },
+   "area": "consolas"
+  },
+  {
+   "id": "2.1.8-version-0100f5801190a000",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "0100F5801190A000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya acepta también la versión 1.3.2 del juego. Si ya lo tenías listo con la 1.3.1, sigue igual y no hay que prepararlo otra vez. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Agora aceita também a versão 1.3.2 do jogo. Se você já o tinha pronto com a 1.3.1, continua igual e não precisa preparar de novo. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It now takes version 1.3.2 of the game too. If you already had it ready with 1.3.1, it stays as it is, with nothing to prepare again. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    7344
+   ]
+  },
+  {
+   "id": "2.1.8-version-01008d1001512000",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "01008D1001512000",
+    "0100744001588000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Preparar no encontraba los gráficos de este juego: ahora ya lee el archivo donde los guarda. También acepta la actualización 1.0.2. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "O preparo não encontrava os gráficos deste jogo: agora já lê o arquivo onde ele os guarda. Também aceita a atualização 1.0.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "Prepare could not find this game's graphics: it now reads the file that holds them. It also takes update 1.0.2. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    5230
+   ]
   },
   {
    "id": "2.1.8-ver-todo-lo-que-se-envia",
@@ -5523,6 +5655,81 @@
     "es": "Antes de actualizarse, la app copia tus partidas y guarda solo las últimas copias. Si una copia nueva deja fuera partidas muy grandes, o una carpeta que elegiste y no se encuentra, la última copia que las tenía ya no se borra. La app también te dice en un solo aviso todo lo que no se copió. No lo hemos probado en un teléfono.",
     "pt": "Antes de atualizar, o app copia seus jogos salvos e guarda só as últimas cópias. Se uma cópia nova deixa de fora jogos salvos muito grandes, ou uma pasta que você escolheu e não foi encontrada, a última cópia que os tinha não é mais apagada. O app também diz em um único aviso tudo o que não foi copiado. Ainda não testamos em um celular.",
     "en": "Before it updates, the app copies your saves and keeps only the latest copies. When a new copy leaves out very large saves, or a folder you picked that cannot be found, the last copy that had them is no longer deleted. The app also tells you in one message everything that was not copied. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.1.8-turnip-bucles-sin-perder-hilos",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El código de nuestro driver Turnip deja un bucle como está cuando juntar sus vueltas haría que la GPU trabajara en menos cosas a la vez. Forma parte de una opción que viene apagada. El Turnip que trae la app no cambia hasta que lo compilemos de nuevo, y los ajustes de los juegos tampoco cambian.",
+    "pt": "O código do nosso driver Turnip deixa um laço como está quando juntar as suas voltas faria a GPU trabalhar em menos coisas ao mesmo tempo. Faz parte de uma opção que vem desligada. O Turnip que vem com o app não muda até ser compilado de novo, e os ajustes dos jogos também não mudam.",
+    "en": "The source of our Turnip driver leaves a loop as it is when joining its passes would make the GPU work on fewer things at once. It is part of an option that is off. The Turnip that comes with the app does not change until we build it again, and no game's settings change."
+   },
+   "area": "drivers",
+   "driver": "Turnip"
+  },
+  {
+   "id": "2.1.8-treinta-fps-por-nombre",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "01006E001823C000",
+    "0100D680194B2000",
+    "0100C9302832C000"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Nueva opción de 30 fps para teléfonos que no mantienen 60. Es la velocidad original del juego, así que no va en cámara lenta. El juego sigue empezando a 60. El cambio se aplica al reiniciar el juego. No la hemos probado en un teléfono.",
+    "pt": "Nova opção de 30 fps para celulares que não mantêm 60. É a taxa original do jogo, então ele não fica em câmera lenta. O jogo continua começando a 60. A mudança vale ao reiniciar o jogo. Ainda não testamos em um celular.",
+    "en": "A new 30 fps choice for phones that do not hold 60. It is the game's original rate, so it does not run in slow motion. The game still starts at 60. The change applies when you restart the game. Not tested on a phone."
+   },
+   "area": "juego"
+  },
+  {
+   "id": "2.1.8-treinta-fps-en-todos",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Nuevo ajuste «30 fps en tus juegos», apagado de fábrica. Puedes elegir solo los juegos que se sabe que mantienen su velocidad, o todos. Con todos, algunos irán en cámara lenta: la primera vez la app te dice cómo apagarlo en ese juego y lo recuerda. En línea o en juego local, los juegos cuya velocidad no se conoce se quedan sin él. También se puede activar en un solo juego. Por ahora, solo para juegos de Switch 1. Falta probarlo en un teléfono.",
+    "pt": "Nova configuração «30 fps nos seus jogos», desligada de fábrica. Você pode escolher só os jogos que já se sabe que mantêm a velocidade, ou todos. Com todos, alguns ficam em câmera lenta: na primeira vez o app diz como desligar naquele jogo e lembra disso. On-line ou no jogo local, os jogos cuja velocidade não se conhece ficam sem ele. Também dá para ligar em um só jogo. Por enquanto, só para jogos de Switch 1. Falta testar em um celular.",
+    "en": "New setting \"30 fps in your games\", off by default. You can choose only the games known to keep their speed, or all of them. With all, some will move in slow motion: the first time, the app says how to turn it off in that game and remembers it. In online or local play, games whose speed is not known stay without it. It can also be turned on in a single game. For Switch 1 games only, for now. Still to be tested on a phone."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.1.8-todos-los-mods",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Un solo interruptor para todos los mods de un juego. En los mods del juego, «Todos los mods» los apaga de un toque y recuerda cuáles tenías encendidos: con otro toque vuelven esos mismos. No se borra nada. Los juegos de Switch 2 tienen ahora la misma lista, con un interruptor y una papelera por mod. Apagar un mod que cambia el código del juego pregunta antes, porque sin él el juego puede sobrescribir la partida que hiciste con él. Aún no lo hemos probado en un teléfono.",
+    "pt": "Um só interruptor para todos os mods de um jogo. Nos mods do jogo, «Todos os mods» desliga todos com um toque e lembra quais estavam ligados: com outro toque voltam esses mesmos. Nada é apagado. Os jogos de Switch 2 agora têm a mesma lista, com um interruptor e uma lixeira por mod. Desligar um mod que muda o código do jogo pergunta antes, porque sem ele o jogo pode sobrescrever o salvamento que você fez com ele. Ainda não testamos em um celular.",
+    "en": "One switch for all the mods of a game. In the game's mods, All mods turns them off with one tap and remembers which were on: another tap brings back those same ones. Nothing is deleted. Switch 2 games now have the same list, with a switch and a bin for each mod. Turning off a mod that changes the game's code asks first, because without it the game can write over the save you made with it. Not tested on a phone yet."
    },
    "area": "app"
   },
@@ -5601,7 +5808,7 @@
    "text": {
     "es": "La opción «Cierre al cargar (en prueba)» ahora viene encendida. En todos los registros que recibimos el juego se cierra antes de la primera imagen, y puede que esto ayude. No está demostrado: no tenemos este juego. Si ya la habías cambiado, se queda como la dejaste. No hay que volver a prepararlo. Cuéntanos si pasa de la carga.",
     "pt": "A opção «Fechamento ao carregar (em teste)» agora vem ligada. Em todos os registros que recebemos o jogo fecha antes da primeira imagem, e isto pode ajudar. Não está provado: não temos este jogo. Se você já a tinha mudado, ela fica como você deixou. Não é preciso prepará-lo de novo. Conte se ele passa do carregamento.",
-    "en": "The option \"Loading crash (test)\" is now on from the start. In every log we got, the game closes before the first picture, and this may help. It is not proven: we do not own this game. If you had already changed it, it stays as you left it. You do not have to prepare it again. Tell us if it gets past loading."
+    "en": "The option \"Loading crash (test)\" is on from the start now. In every log we got, the game closes before the first picture, and this may help. It is not proven: we do not own this game. If you had already changed it, it stays as you left it. You do not have to prepare it again. Tell us if it gets past loading."
    },
    "area": "juego",
    "reports": [
@@ -5611,6 +5818,23 @@
     4442,
     4224
    ]
+  },
+  {
+   "id": "2.1.8-seguir-jugando-ultimo-juego",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Al abrir la app, Seguir jugando muestra desde el primer momento el último juego que jugaste en cualquier consola. Antes, durante un instante aparecía el último de Switch 1, y si tocabas rápido se abría ese juego en lugar del último. Si aún no se sabe cuál fue, la tarjeta espera en lugar de ofrecer otro. Aún no lo hemos probado en un teléfono.",
+    "pt": "Ao abrir o app, Continuar jogando mostra desde o primeiro momento o último jogo que você jogou em qualquer console. Antes, por um instante aparecia o último de Switch 1, e um toque rápido abria esse jogo em vez do último. Se ainda não se sabe qual foi, o cartão espera em vez de oferecer outro. Ainda não testamos em um celular.",
+    "en": "When the app opens, Continue playing shows the last game you played on any console from the first moment. Before, the last Switch 1 game showed for an instant, and a quick tap opened that one instead. When the last game is not known yet, the card waits instead of offering another one. Not tested on a phone yet."
+   },
+   "area": "app"
   },
   {
    "id": "2.1.8-rune-factory-4-letras",
@@ -5633,6 +5857,25 @@
    "reports": [
     7590
    ]
+  },
+  {
+   "id": "2.1.8-revisar-datos-directos",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Con «Cargar NSP / XCI directamente», la app no revisa los datos del juego al prepararlo, así que un archivo dañado podía pasar sin aviso. Ahora la página del juego dice «Datos sin revisar» y tiene un botón, Revisar datos, que los compara con sus sumas de control. Solo lee, puedes detenerlo y no hay que preparar nada otra vez. Si una importación ya había fallado por ese archivo, la página lo dice en rojo; puedes jugar igual. No lo hemos probado en un teléfono.",
+    "pt": "Com «Carregar NSP / XCI diretamente», o app não verifica os dados do jogo ao preparar, então um arquivo danificado podia passar sem aviso. Agora a página do jogo diz «Dados não verificados» e tem um botão, Verificar dados, que os compara com as somas de verificação. Ele só lê, você pode parar e não é preciso preparar nada de novo. Se uma importação já tinha falhado por causa desse arquivo, a página avisa em vermelho; você pode jogar mesmo assim. Ainda não testamos em um celular.",
+    "en": "With \"Load NSP / XCI directly\", the app does not check the game's data when it prepares it, so a damaged file could pass without a word. The game's page now says \"Data not checked\" and has a button, Check data, that compares it with its checksums. It only reads, you can stop it, and nothing needs preparing again. If an import had already failed on that file, the page says so in red; you can still play. Not tested on a phone yet."
+   },
+   "area": "app"
   },
   {
    "id": "2.1.8-restaurar-copia-de-partidas",
@@ -5716,6 +5959,23 @@
    "area": "reportes"
   },
   {
+   "id": "2.1.8-reporte-vacio",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Al avisar de un problema, la app pide ahora el registro o unas pocas palabras tuyas, porque un reporte sin nada no nos deja ayudarte. Si falta, lo dice ahí mismo, no se borra lo que escribiste y puedes añadir el registro con un toque. Si no quieres incluirlo, escribe qué pasó y se envía igual. Aún no lo hemos probado en un teléfono.",
+    "pt": "Ao avisar de um problema, o app agora pede o registro ou algumas palavras suas, porque um relato sem nada não nos deixa ajudar. Se faltar, ele avisa ali mesmo, o que você escreveu não se apaga e dá para incluir o registro com um toque. Se não quiser incluí-lo, escreva o que aconteceu e ele é enviado do mesmo jeito. Ainda não testamos em um celular.",
+    "en": "When you report a problem, the app now asks for the log or a few words from you, because we cannot help with an empty report. If both are missing it says so right there, keeps what you wrote, and adds the log with one tap. If you do not want to include it, write what happened and it is sent all the same. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.8-reporte-sin-texto-de-android",
    "version": "2.1.8",
    "date": "-",
@@ -5767,6 +6027,40 @@
    "area": "app"
   },
   {
+   "id": "2.1.8-reporte-donde-se-atasca",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si un juego se queda con la imagen parada o le faltan gráficos, el reporte dice también en qué parte de su código estaba, qué porcentaje de los dibujos se saltó y por qué, y los códigos de los gráficos que no se pudieron leer. Solo son números y códigos: sin nombres, carpetas ni datos de su memoria. Lo ves en «Ver todo lo que se envía», y si desmarcas la casilla del registro no se manda.",
+    "pt": "Se um jogo fica com a imagem parada ou faltam gráficos, o relatório diz também em que parte do seu código ele estava, que porcentagem dos desenhos foi pulada e por quê, e os códigos dos gráficos que não puderam ser lidos. São só números e códigos: sem nomes, pastas nem dados da sua memória. Você vê isso em «Ver tudo o que é enviado», e se desmarcar a caixa do registro não é enviado.",
+    "en": "If a game's picture stops or graphics are missing, the report also says where in its code the game was, what percentage of the drawing was skipped and why, and the codes of the graphics that could not be read. Only numbers and codes: no names, folders or data from its memory. You see it under \"See everything that is sent\", and if you untick the log's box it is not sent."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.1.8-reporte-bateria",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Un reporte dice también cuánta energía gastó el teléfono en la última partida, en vatios (la media y lo más alto), y la temperatura de la batería al empezar, al terminar y la más alta. Si estaba cargando, lo dice en lugar de los vatios. Si el teléfono no da un dato fiable, dice que no está disponible. No lleva nada más de la batería. Lo ves en «Ver todo lo que se envía».",
+    "pt": "Um relatório diz também quanta energia o celular gastou na última partida, em watts (a média e o máximo), e a temperatura da bateria no começo, no fim e a mais alta. Se estava carregando, diz isso em vez dos watts. Se o celular não dá um dado confiável, diz que não está disponível. Não leva mais nada sobre a bateria. Você vê isso em «Ver tudo o que é enviado».",
+    "en": "A report also says how much power the phone used in the last session, in watts (average and highest), and the battery's temperature at the start, at the end and at its highest. If it was charging, it says so instead of the watts. If the phone gives no reliable reading, it says it is not available. It carries nothing else about the battery. You see it under \"See everything that is sent\"."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.8-registro-sin-decir-que-amiibo",
    "version": "2.1.8",
    "date": "-",
@@ -5780,6 +6074,46 @@
     "es": "«Compartir registro» ya no dice qué amiibo pusiste, igual que los reportes desde la 2.1.6. En el archivo que compartes sale <amiibo> en lugar de su número o su nombre. No lo hemos probado en un teléfono.",
     "pt": "«Compartilhar log» não diz mais qual amiibo você colocou, como os relatórios desde a 2.1.6. No arquivo que você compartilha aparece <amiibo> no lugar do número ou do nome dele. Ainda não testamos em um celular.",
     "en": "\"Share log\" no longer says which amiibo you placed, as reports have done since 2.1.6. The file you share has <amiibo> in place of its number or its name. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.1.8-pvz-vecinos-parada",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "0100C56010FD8000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Opción nueva de prueba en Plants vs. Zombies: La batalla de Neighborville, apagada, por si el juego se congela o se cierra a los pocos segundos de empezar un nivel. Aún no sabemos si lo arregla: no lo hemos probado. No hay que preparar el juego otra vez.",
+    "pt": "Nova opção de teste em Plants vs. Zombies: Batalha por Neighborville, desligada, para quando o jogo congela ou fecha poucos segundos depois de começar uma fase. Ainda não sabemos se resolve: não testamos. Não é preciso preparar o jogo de novo.",
+    "en": "New test option in Plants vs. Zombies: Battle for Neighborville, off, for when the game freezes or closes a few seconds after a level starts. We do not know yet whether it fixes it: it is not tested. No need to prepare the game again."
+   },
+   "area": "juego",
+   "reports": [
+    7903,
+    8352
+   ]
+  },
+  {
+   "id": "2.1.8-probar-sin-perfil",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Puedes probar un juego de Switch 1 que todavía no tiene perfil. Al añadirlo sale el botón «Probar sin perfil»: la app avisa de lo que puede pasar y, si aceptas, lo prepara solo con sus archivos. Puede no abrir, cerrarse o verse mal. Aparece en la lista de Switch 2, con la etiqueta «Sin perfil · sin probar», y su partida se guarda aparte. Si más adelante una versión trae su perfil, la app te ofrece añadirlo en Switch 1. Los juegos de 32 bits no se pueden probar así. No está en las apps Mali y Legacy.",
+    "pt": "Você pode testar um jogo de Switch 1 que ainda não tem perfil. Ao adicioná-lo aparece o botão «Testar sem perfil»: o app avisa o que pode acontecer e, se você aceitar, prepara o jogo só com os arquivos dele. Pode não abrir, fechar ou aparecer com defeitos. Ele aparece na lista de Switch 2, com a etiqueta «Sem perfil · não testado», e o jogo salvo fica separado. Se uma versão futura trouxer o perfil, o app oferece adicioná-lo no Switch 1. Jogos de 32 bits não podem ser testados assim. Não está nos apps Mali e Legacy.",
+    "en": "You can try a Switch 1 game that has no profile yet. When you add it there is a «Try without a profile» button: the app says what can happen and, if you accept, prepares the game from its files alone. It may not open, may close or look wrong. It shows in the Switch 2 list, labelled «No profile · not tested», and its save is kept apart. If a later version brings its profile, the app offers to add it on Switch 1. 32-bit games cannot be tried this way. Not in the Mali and Legacy apps."
    },
    "area": "app"
   },
@@ -5820,6 +6154,23 @@
    "area": "app"
   },
   {
+   "id": "2.1.8-preguntar-que-partida",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En los juegos de Switch 1 y Switch 2, al volver a la carpeta de partidas predeterminada o al elegir una carpeta que ya tenía otra partida, el juego podía abrir una partida más antigua sin avisar. Ahora pregunta cuál quieres jugar, con la fecha y el tamaño de cada una, y no borra ninguna.",
+    "pt": "Nos jogos de Switch 1 e Switch 2, ao voltar para a pasta padrão do salvamento ou ao escolher uma pasta que já tinha outro salvamento, o jogo podia abrir um mais antigo sem avisar. Agora o app pergunta qual você quer jogar, com a data e o tamanho de cada um, e não apaga nenhum.",
+    "en": "In Switch 1 and Switch 2 games, going back to the default save folder, or picking a folder that already held another save, could make the game open an older save without a word. Now the app asks which one you want to play, with the date and size of each, and deletes none."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.8-persona-3-reload-preparacion",
    "version": "2.1.8",
    "date": "-",
@@ -5843,6 +6194,66 @@
    ]
   },
   {
+   "id": "2.1.8-perfil-warriors-orochi-4-ultimate",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "010016A00AEC0000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.13. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Crea algunos shaders al arrancar: la app los guarda la primera vez y luego termina de prepararlo. Las versiones anteriores a la 1.0.13 no se aceptan.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.13. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Ele cria alguns shaders ao iniciar: o app os guarda na primeira vez e depois termina de prepará-lo. Versões anteriores à 1.0.13 não são aceitas.",
+    "en": "It can now be prepared in the app, with update 1.0.13. We have not tested it on a phone yet: tell us how it goes with «Report this game». It makes a few shaders when it starts: the app saves them the first time and then finishes preparing. Versions older than 1.0.13 are not accepted."
+   },
+   "reports": [
+    824
+   ]
+  },
+  {
+   "id": "2.1.8-perfil-super-meat-boy",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "01004F8006A78000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Solo se ha jugado con un driver Turnip.",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Só foi jogado com um driver Turnip.",
+    "en": "It can now be prepared in the app, with the base version 1.0.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game». It has only been played with a Turnip driver."
+   },
+   "reports": [
+    7381
+   ]
+  },
+  {
+   "id": "2.1.8-perfil-ooblets",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "0100BA101712A000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.4.45. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Solo se ha jugado con un driver Turnip.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.4.45. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Só foi jogado com um driver Turnip.",
+    "en": "It can now be prepared in the app, with update 1.4.45. We have not tested it on a phone yet: tell us how it goes with «Report this game». It has only been played with a Turnip driver."
+   }
+  },
+  {
    "id": "2.1.8-perfil-lego-harry-potter-collection",
    "version": "2.1.8",
    "date": "-",
@@ -5859,6 +6270,27 @@
     "pt": "Já pode ser preparado pelo app, com a atualização 1.0.1 ou a 1.0.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Não temos este jogo: ele nunca rodou neste app.",
     "en": "It can now be prepared in the app, with update 1.0.1 or 1.0.2. We have not tested it on a phone yet: tell us how it goes with «Report this game». We do not have this game: it has never run in this app."
    }
+  },
+  {
+   "id": "2.1.8-perfil-eiyuden-chronicle-rising",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "010039B015CB6000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.02. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Solo se ha jugado con un driver Turnip.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.02. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Só foi jogado com um driver Turnip.",
+    "en": "It can now be prepared in the app, with update 1.02. We have not tested it on a phone yet: tell us how it goes with «Report this game». It has only been played with a Turnip driver."
+   },
+   "reports": [
+    6727
+   ]
   },
   {
    "id": "2.1.8-perfil-ea-sports-fc-24",
@@ -5882,6 +6314,102 @@
    ]
   },
   {
+   "id": "2.1.8-perfil-dynasty-warriors-8-xtreme-legends-definitive-edition",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "0100E9A00CB30000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Crea algunos shaders al arrancar: la app los guarda la primera vez y luego termina de prepararlo.",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Ele cria alguns shaders ao iniciar: o app os guarda na primeira vez e depois termina de prepará-lo.",
+    "en": "It can now be prepared in the app, with the base version 1.0.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game». It makes a few shaders when it starts: the app saves them the first time and then finishes preparing."
+   },
+   "reports": [
+    788
+   ]
+  },
+  {
+   "id": "2.1.8-perfil-bunny-garden-2",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "01007390285AE000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.4, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Solo se ha jugado con un driver Turnip.",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.4, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Só foi jogado com um driver Turnip.",
+    "en": "It can now be prepared in the app, with the base version 1.0.4, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game». It has only been played with a Turnip driver."
+   }
+  },
+  {
+   "id": "2.1.8-perfil-attack-on-titan-2",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "010034500641A000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.14. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Solo se ha jugado con un driver Turnip. El DLC Final Battle no se ha probado.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.14. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Só foi jogado com um driver Turnip. O DLC Final Battle não foi testado.",
+    "en": "It can now be prepared in the app, with update 1.0.14. We have not tested it on a phone yet: tell us how it goes with «Report this game». It has only been played with a Turnip driver. The Final Battle DLC has not been tried."
+   },
+   "reports": [
+    1474
+   ]
+  },
+  {
+   "id": "2.1.8-pc-procesos-del-codigo",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Preparar en una PC con Windows, juegos de Switch 1: la opción -RewriteJ, que limita los procesos que convierten el código, no hacía nada. Ahora se respeta, y así una PC con poca memoria puede usar menos. Sin ella son unos 6. No hay que volver a preparar ningún juego.",
+    "pt": "Preparar em um PC com Windows, jogos de Switch 1: a opção -RewriteJ, que limita os processos que convertem o código, não fazia nada. Agora ela é respeitada, e assim um PC com pouca memória pode usar menos. Sem ela são cerca de 6. Não é preciso preparar nenhum jogo de novo.",
+    "en": "Preparing on a Windows PC, Switch 1 games: the -RewriteJ option, which limits the processes that convert the code, did nothing. Now it is followed, so a PC with little memory can use fewer. Without it there are about 6. No game has to be prepared again."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.1.8-partida-smm2-para-otras-apps",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "01009B90006DC000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En Partidas hay una opción nueva, Partida en una carpeta para otras apps. Respalda tu partida y la copia a una carpeta que otra app puede abrir para cambiar los cursos. Volver a la app la trae de vuelta con los cambios. Nunca borra ninguna copia. Detén el juego antes de cada cambio.",
+    "pt": "Em Salvamentos há uma opção nova, Salvamento em uma pasta para outros apps. Ela faz backup do seu salvamento e o copia para uma pasta que outro app pode abrir para mudar as fases. Voltar para o app traz tudo de volta com as mudanças. Nenhuma cópia é apagada. Pare o jogo antes de cada mudança.",
+    "en": "Saves has a new option, Save in a folder for other apps. It backs your save up and copies it into a folder another app can open to change the courses. Back to the app brings it back with the changes. No copy is ever deleted. Stop the game before each change."
+   },
+   "area": "juego"
+  },
+  {
    "id": "2.1.8-pantalla-720p-en-adreno-740-y-anteriores",
    "version": "2.1.8",
    "date": "-",
@@ -5900,6 +6428,50 @@
     "en": "On phones with an Adreno 740 or an earlier one, if you have not picked a resolution in the game's own settings, it now starts at Performance (720p) instead of 1080p, even if you picked another one on the main screen. It should run more smoothly and the picture is less sharp. In Splatoon Raiders a Snapdragon 8 Gen 2 took 38 to 58 ms to draw each picture at 1080p and 21 to 24 at 720p. In Mario Kart World the measurement is from a newer phone: from 35 to 46 frames per second. You can go back to 1080p in the game's settings > Resolution > Balanced. Nothing has to be prepared again."
    },
    "area": "gráficos"
+  },
+  {
+   "id": "2.1.8-paginas-de-16-kb",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "*switch1",
+    "*switch2"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Teléfonos con páginas de memoria de 16 KB (algunos con Android 15 o posterior): los juegos de Switch y Switch 2 ya no dan por hecho que las páginas son de 4 KB al mover su memoria. Eso podía dejar datos sin copiar o impedir ahorros de memoria. En Switch 2, algunos juegos podían cerrarse al escribir en una página compartida con su código. En los demás teléfonos nada cambia, y no hay que preparar nada otra vez. No lo hemos probado en un teléfono así.",
+    "pt": "Celulares com páginas de memória de 16 KB (alguns com Android 15 ou mais recente): os jogos de Switch e Switch 2 não supõem mais que as páginas têm 4 KB ao mover a memória. Isso podia deixar dados sem copiar ou impedir economias de memória. No Switch 2, alguns jogos podiam fechar ao escrever em uma página compartilhada com o código. Nos outros celulares nada muda, e não é preciso preparar nada de novo. Ainda não testamos em um celular assim.",
+    "en": "Phones with 16 KB memory pages (some with Android 15 or later): Switch and Switch 2 games no longer assume 4 KB pages when their memory is moved. That could leave data uncopied or keep memory savings from working. On Switch 2, some games could close when they wrote to a page shared with their code. Nothing changes on other phones, and nothing has to be prepared again. Not tested on such a phone."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.1.8-outlast-memoria-sin-bufer",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "0100DE70085E8000",
+    "01008D4007A1E000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Outlast 2 se cerraba al abrir en un punto nuevo, después de pasar el fallo de memoria anterior: el juego pedía un dato que no existía. Ahora la app responde sin cerrarse, también en el primer Outlast. No hay que preparar nada otra vez. No lo hemos probado en un teléfono y puede quedar otro fallo después.",
+    "pt": "Outlast 2 fechava ao abrir em um ponto novo, depois de passar pela falha de memória anterior: o jogo pedia um dado que não existia. Agora o app responde sem fechar, também no primeiro Outlast. Não é preciso preparar nada de novo. Ainda não testamos em um celular e pode haver outra falha depois.",
+    "en": "Outlast 2 closed on opening at a new point, past the earlier memory fault: the game asked for something that did not exist. The app now answers without closing, in the first Outlast too. Nothing has to be prepared again. Not tested on a phone, and another fault may follow."
+   },
+   "area": "crash",
+   "reports": [
+    8252,
+    8274
+   ]
   },
   {
    "id": "2.1.8-ori-menos-trabajo-repetido",
@@ -5940,6 +6512,51 @@
    "area": "consolas"
   },
   {
+   "id": "2.1.8-ocarina-copia-con-huecos",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "0400486024DEC000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si el juego se cierra solo al cargar una zona y a tu copia le faltan trozos, la app te lo dirá. En ese caso hay que importarlo otra vez desde tus archivos originales: prepararlo de nuevo no lo arregla. Creemos que esa es la causa en dos reportes, pero aún no está confirmado. No lo hemos probado en un teléfono.",
+    "pt": "Se o jogo fechar sozinho ao carregar uma área e faltarem partes na sua cópia, o app vai avisar. Nesse caso é preciso importá-lo de novo a partir dos seus arquivos originais: preparar de novo não resolve. Achamos que essa é a causa em dois relatórios, mas ainda não está confirmado. Ainda não testamos em um celular.",
+    "en": "If the game closes by itself while an area loads and your copy has missing pieces, the app will tell you. Then it has to be imported again from your original files: preparing it again does not fix it. We think this is the cause in two reports, but it is not confirmed yet. Not tested on a phone."
+   },
+   "area": "juego",
+   "reports": [
+    7648,
+    6245
+   ]
+  },
+  {
+   "id": "2.1.8-ocarina-ahorro-de-ram-apagado",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "0400486024DEC000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si apagas el ahorro de RAM en un teléfono donde este juego lo necesita, la opción ahora te lo dice: sin él, el juego puede ir lento y cerrarse. Tu elección no cambia.",
+    "pt": "Se você desligar a economia de RAM em um celular em que este jogo precisa dela, a opção agora avisa: sem ela, o jogo pode ficar lento e fechar. A sua escolha não muda.",
+    "en": "If you turn RAM saver off on a phone where this game needs it, the option now says so: without it, the game may slow down and close. Your choice does not change."
+   },
+   "area": "app",
+   "reports": [
+    8148
+   ]
+  },
+  {
    "id": "2.1.8-nombres-sin-paginas-web",
    "version": "2.1.8",
    "date": "-",
@@ -5957,6 +6574,133 @@
     "en": "When you ask for a game or send a report, the name no longer carries a web site's address that came in your file's name. If the game is in our list, the list's name is used. Nothing else of what is sent changes."
    },
    "area": "reportes"
+  },
+  {
+   "id": "2.1.8-mortal-kombat-carga-de-prueba",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "0100F2200C984000",
+    "01006560184E6000"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Mortal Kombat 11 y Mortal Kombat 1: nueva opción «Prueba de carga más rápida», para menús y cargas muy lentos. Viene apagada. No hay que preparar nada otra vez. No la hemos probado en un teléfono.",
+    "pt": "Mortal Kombat 11 e Mortal Kombat 1: nova opção «Teste de carregamento mais rápido», para menus e carregamentos muito lentos. Vem desligada. Não é preciso preparar nada de novo. Ainda não testamos em um celular.",
+    "en": "Mortal Kombat 11 and Mortal Kombat 1: new option “Faster loading test”, for very slow menus and loads. It comes turned off. Nothing has to be prepared again. Not tested on a phone."
+   },
+   "area": "juego"
+  },
+  {
+   "id": "2.1.8-mortal-kombat-11-motivo-30-fps",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "0100F2200C984000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Mortal Kombat 11: si las peleas se quedan a 30 FPS, el reporte dice también cuándo cambió el juego a ese modo: un número del propio juego con el motivo y el segundo de la partida, los 12 últimos cambios como máximo. Nos ayuda a encontrar la causa. Lo ves en «Ver todo lo que se envía», y si desmarcas la casilla del registro no se manda.",
+    "pt": "Mortal Kombat 11: se as lutas ficam em 30 FPS, o relatório diz também quando o jogo mudou para esse modo: um número do próprio jogo com o motivo e o segundo da partida, as 12 últimas mudanças no máximo. Isso nos ajuda a encontrar a causa. Você vê isso em «Ver tudo o que é enviado», e se desmarcar a caixa do registro não é enviado.",
+    "en": "Mortal Kombat 11: if fights stay at 30 fps, the report also says when the game changed to that mode: a number of the game's own that gives the reason and the second of the session, the last 12 changes at most. It helps us find the cause. You see it under \"See everything that is sent\", and if you untick the log's box it is not sent."
+   },
+   "area": "app",
+   "reports": [
+    8176
+   ]
+  },
+  {
+   "id": "2.1.8-mortal-kombat-1-motivo-30-fps",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "01006560184E6000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Mortal Kombat 1: con el límite de 30 FPS, el reporte dice también si el modo de 30 FPS del juego está puesto o qué lo impide, y en qué segundo cambió, los 12 últimos cambios como máximo. Nos ayuda a saber por qué el juego va a cámara lenta en algunos momentos. Lo ves en «Ver todo lo que se envía», y si desmarcas la casilla del registro no se manda.",
+    "pt": "Mortal Kombat 1: com o limite de 30 FPS, o relatório diz também se o modo de 30 FPS do jogo está ativo ou o que o impede, e em que segundo mudou, as 12 últimas mudanças no máximo. Isso nos ajuda a saber por que o jogo fica em câmera lenta em alguns momentos. Você vê isso em «Ver tudo o que é enviado», e se desmarcar a caixa do registro não é enviado.",
+    "en": "Mortal Kombat 1: at the 30 fps cap, the report also says whether the game's 30 fps mode is in or what keeps it out, and the second it changed, the last 12 changes at most. It helps us find out why the game runs in slow motion at some moments. You see it under \"See everything that is sent\", and if you untick the log's box it is not sent."
+   },
+   "area": "app",
+   "reports": [
+    8227
+   ]
+  },
+  {
+   "id": "2.1.8-mortal-kombat-1-129-escenario",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "01006560184E6000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Nueva opción «Arreglo de carga de escenarios» para la versión 1.29.0, por si el juego se cierra al cargar un escenario. Viene apagada y no hay que preparar nada otra vez. No la hemos probado en un teléfono.",
+    "pt": "Nova opção «Correção de carregamento de cenários» para a versão 1.29.0, caso o jogo feche ao carregar um cenário. Vem desligada e não é preciso preparar nada de novo. Ainda não testamos em um celular.",
+    "en": "New option “Stage loading fix” for version 1.29.0, in case the game closes while a stage loads. It comes turned off and nothing has to be prepared again. Not tested on a phone."
+   },
+   "area": "juego",
+   "reports": [
+    6671
+   ]
+  },
+  {
+   "id": "2.1.8-mk1-historia-8gb",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "01006560184E6000"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "gama baja",
+    "gama media"
+   ],
+   "text": {
+    "es": "En teléfonos con menos de 9 GB de memoria, la app ya no copia al almacenamiento bloques pequeños que el juego crea y borra sin parar. Eso podía frenar las escenas de la historia. Todavía no se ha probado en un teléfono, y puede quedar lentitud por otras causas.",
+    "pt": "Em celulares com menos de 9 GB de memória, o app não copia mais para o armazenamento blocos pequenos que o jogo cria e apaga o tempo todo. Isso podia deixar as cenas da história lentas. Ainda não foi testado em um celular, e pode restar lentidão por outras causas.",
+    "en": "On phones with less than 9 GB of memory, the app no longer copies to storage small blocks that the game creates and deletes all the time. That could slow down the story scenes. Not tested on a phone yet, and some slowness may remain for other reasons."
+   }
+  },
+  {
+   "id": "2.1.8-mensaje-version-juego-base",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "0100E2600DBAA000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Cuando tus archivos son de otra versión que la que la app admite, el aviso lo dice bien también en los juegos que solo se admiten sin actualización, como Haven. Antes decía «la versión el juego base del juego». Solo cambia el texto: no hay que preparar nada otra vez.",
+    "pt": "Quando os seus arquivos são de outra versão que a que o app suporta, o aviso diz isso direito também nos jogos suportados só sem atualização, como Haven. Antes dizia «a versão o jogo base do jogo». Só o texto muda: não é preciso preparar nada de novo.",
+    "en": "When your files hold another version than the one the app supports, the message now reads right for the games that are supported only without an update too, such as Haven. It used to say \"version the base game of the game\". Only the text changes: nothing has to be prepared again."
+   },
+   "area": "app",
+   "reports": [
+    8128
+   ]
   },
   {
    "id": "2.1.8-memoria-texturas-mali",
@@ -5994,6 +6738,51 @@
     7269,
     7277
    ]
+  },
+  {
+   "id": "2.1.8-memoria-que-cae-de-golpe",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Cuando la memoria del teléfono baja de golpe en un juego de Switch, el registro ahora anota en qué se iba. Esto no evita el cierre: sirve para encontrar por qué Super Mario Odyssey se cierra en una AYN Thor de 8 GB al empezar el primer nivel.",
+    "pt": "Quando a memória do celular cai de repente em um jogo de Switch, o registro agora anota para onde ela foi. Isso não evita o fechamento: serve para descobrir por que o Super Mario Odyssey fecha em um AYN Thor de 8 GB ao começar a primeira fase.",
+    "en": "When the phone's memory drops suddenly in a Switch game, the log now notes where it went. This does not prevent the close: it helps to find why Super Mario Odyssey closes on an 8 GB AYN Thor as the first level starts."
+   },
+   "area": "app",
+   "reports": [
+    8219,
+    8217,
+    6967,
+    7058
+   ]
+  },
+  {
+   "id": "2.1.8-mario-galaxy-sonidos-fuertes",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "010099C022B96000",
+    "0100FD8022DAA000"
+   ],
+   "kind": "sonido",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Super Mario Galaxy 1 y 2: nueva opción «Sonidos fuertes más suaves», para los chasquidos cuando el sonido es fuerte. Viene apagada. No hay que preparar nada otra vez. No la hemos probado en un teléfono y no sabemos si quita todos los chasquidos.",
+    "pt": "Super Mario Galaxy 1 e 2: nova opção «Sons altos mais suaves», para os estalos quando o som está alto. Vem desligada. Não é preciso preparar nada de novo. Ainda não testamos em um celular e não sabemos se tira todos os estalos.",
+    "en": "Super Mario Galaxy 1 and 2: new option “Softer loud sounds”, for crackles when the sound is loud. It comes turned off. Nothing has to be prepared again. Not tested on a phone, and we do not know whether it removes every crackle."
+   },
+   "area": "juego"
   },
   {
    "id": "2.1.8-mali-envios-caros",
@@ -6065,6 +6854,57 @@
     "en": "The list in Restore saves, those in each game's settings and those for playing on the same network now show whole in your language: parts of them were in English before. So do the details of a cheat, and its label in the in-game list should no longer be cut. And so does why a controls file or a kit could not be used, or something could not be deleted."
    },
    "area": "app"
+  },
+  {
+   "id": "2.1.8-lego-skywalker-trucos-otra-version",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "010042D00D900000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los trucos hechos para otra versión del juego quedan apagados: una lista pública daba para la 1.10.0 los de una versión anterior, y uno de ellos podía dejar la pantalla en negro desde el inicio. No hay que preparar nada. Aún no lo hemos probado en un teléfono.",
+    "pt": "As trapaças feitas para outra versão do jogo ficam desligadas: uma lista pública dava para a 1.10.0 as de uma versão anterior, e uma delas podia deixar a tela preta desde o início. Não é preciso preparar nada. Ainda não testamos em um celular.",
+    "en": "Cheats made for another version of the game stay off: a public list gave 1.10.0 the ones of an earlier version, and one of them could leave the screen black from the start. Nothing to prepare again. We have not tested it on a phone."
+   },
+   "reports": [
+    6921,
+    7275
+   ]
+  },
+  {
+   "id": "2.1.8-juego-preparado-danado",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El aviso dice la verdad cuando al juego preparado le faltan gráficos o tiene uno dañado: que lo prepares otra vez, no que cambies el driver. Y si un archivo se dañó, «Preparar de nuevo» ahora rehace esa parte. No lo hemos probado en un teléfono.",
+    "pt": "O aviso diz a verdade quando faltam gráficos no jogo preparado ou um está danificado: que você prepare de novo, não que troque o driver. E se um arquivo se danificou, «Preparar de novo» agora refaz essa parte. Ainda não testamos em um celular.",
+    "en": "The notice tells the truth when the prepared game lacks graphics or has a damaged one: prepare it again, not change the driver. And if a file was damaged, \"Prepare again\" now remakes that part. Not tested on a phone yet."
+   },
+   "area": "app",
+   "reports": [
+    3464,
+    3469,
+    3477,
+    6550,
+    7046,
+    1713,
+    4206,
+    333
+   ]
   },
   {
    "id": "2.1.8-juego-de-switch-1-en-switch-2",
@@ -6226,6 +7066,51 @@
    "area": "app"
   },
   {
+   "id": "2.1.8-football-manager-26-letras",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "0100D4A023450000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Football Manager 26 Touch: opción nueva, «Arreglo del texto ilegible», para letras que no se pueden leer y césped blanco. Viene apagada. Todavía no sabemos si es la causa: no la hemos probado en un teléfono. No hay que preparar nada otra vez.",
+    "pt": "Football Manager 26 Touch: opção nova, «Correção do texto ilegível», para letras que não dá para ler e gramado branco. Vem desligada. Ainda não sabemos se é essa a causa: não testamos em um celular. Não é preciso preparar nada de novo.",
+    "en": "Football Manager 26 Touch: a new option, \"Unreadable text fix\", for letters that cannot be read and white grass. It comes turned off. We do not know yet whether this is the cause: not tested on a phone. Nothing has to be prepared again."
+   },
+   "area": "juego",
+   "reports": [
+    801,
+    1070,
+    4050,
+    4078,
+    7015
+   ]
+  },
+  {
+   "id": "2.1.8-fifa18-letras",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "0100F7B002340000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Arreglo para los menús con letras incompletas. Viene activado y se puede apagar en las opciones del juego («Arreglo de letras que faltan»). Lo que ya preparaste sigue igual. No lo hemos probado en un teléfono.",
+    "pt": "Correção para menus com letras incompletas. Já vem ligada e pode ser desligada nas opções do jogo («Correção de letras que faltam»). O que você já preparou continua igual. Ainda não testamos em um celular.",
+    "en": "A fix for menus with incomplete letters. It comes turned on and can be turned off in the game's options (\"Missing letters fix\"). What you already prepared stays as it is. Not tested on a phone."
+   },
+   "area": "juego"
+  },
+  {
    "id": "2.1.8-fc27-mezcla-y-1-8c",
    "version": "2.1.8",
    "date": "-",
@@ -6241,6 +7126,44 @@
     "es": "EA SPORTS FC 27: se corrigen partes de la imagen que podían faltar o verse oscuras en los partidos. Viene activado y se puede apagar en las opciones del juego. También acepta la actualización 1.8c. Lo que ya preparaste sigue igual. No lo hemos probado en un teléfono.",
     "pt": "EA SPORTS FC 27: corrige partes da imagem que podiam faltar ou ficar escuras nas partidas. Já vem ligado e pode ser desligado nas opções do jogo. Também aceita a atualização 1.8c. O que você já preparou continua igual. Ainda não testamos em um celular.",
     "en": "EA SPORTS FC 27: parts of the picture that could be missing or dark in matches are corrected. It comes turned on and can be turned off in the game's options. It also takes update 1.8c. What you already prepared stays as it is. Not tested on a phone."
+   },
+   "area": "juego"
+  },
+  {
+   "id": "2.1.8-fc27-aviso-de-actualizar-lo-preparado",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "0100C49025D3E000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si lo preparaste con la actualización más nueva y una versión de la app anterior a la 2.1.7, puede que le falten partes de la imagen. Ahora la portada te ofrece actualizarlo. No es obligatorio: sigue funcionando como está. Prepararlo otra vez tarda, y puede que no las encuentre.",
+    "pt": "Se você o preparou com a atualização mais nova e uma versão do app anterior à 2.1.7, podem faltar partes da imagem. Agora a capa oferece atualizá-lo. Não é obrigatório: continua funcionando como está. Preparar de novo demora, e pode não encontrá-las.",
+    "en": "If you prepared it with the newest update and a version of the app before 2.1.7, parts of the picture may be missing. The cover now offers to update it. You do not have to: it plays as it is. Preparing it again takes time, and it may not find them."
+   },
+   "area": "juego"
+  },
+  {
+   "id": "2.1.8-fc26-mezcla",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "01004FF021942000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Nueva opción, «Arreglo de la mezcla de colores», para partes de la imagen que pueden faltar o verse oscuras. Viene apagada. No sabemos todavía si ayuda con las manos que no se ven. Lo que ya preparaste sigue igual. No la hemos probado en un teléfono.",
+    "pt": "Nova opção, «Correção da mistura de cores», para partes da imagem que podem faltar ou ficar escuras. Vem desligada. Ainda não sabemos se ajuda com as mãos que não aparecem. O que você já preparou continua igual. Ainda não testamos em um celular.",
+    "en": "A new option, \"Blending fix\", for parts of the picture that can be missing or dark. It comes turned off. We do not know yet whether it helps with hands that do not show. What you already prepared stays as it is. Not tested on a phone."
    },
    "area": "juego"
   },
@@ -6286,6 +7209,48 @@
    "area": "consolas",
    "reports": [
     7427
+   ]
+  },
+  {
+   "id": "2.1.8-escala-juegos-sin-cambio",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "01005EA01C0FC000",
+    "01007E3006DDA000",
+    "01004D300C5AE000",
+    "0100A8E016236000",
+    "010044700DEB0000",
+    "0100EAE003A5A000",
+    "01009040091E0000",
+    "01006FE013472000",
+    "0100F7B002340000",
+    "0100216014472000",
+    "0100544020572000",
+    "0100ABF008968000",
+    "01008DB008C2C000",
+    "0100111004460000",
+    "01004A4010FEA000",
+    "01003AE01AA76000",
+    "01004A600EC0A000",
+    "0100965017338000",
+    "010036B0034E4000",
+    "0100A00019DE0000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En teléfonos con Snapdragon (gráficos Adreno), bajar la escala de resolución no cambiaba nada en este juego y la app no lo decía; en FIFA 18 pasa también con gráficos Mali. Ahora lo dice junto a la opción y ofrece «Probar la escala en este juego», apagada de fábrica: puede ir más rápido, verse mal o no cambiar nada. También aparece en cualquier otro juego cuando eliges una escala distinta de 1x. En FIFA 23 sí cambia el tamaño de la imagen, aunque un jugador vio también colores mal y no sabemos por qué; en este juego falta probarlo.",
+    "pt": "Em celulares com Snapdragon (gráficos Adreno), diminuir a escala de resolução não mudava nada neste jogo e o app não avisava; no FIFA 18 isso acontece também com gráficos Mali. Agora ele avisa junto da opção e oferece «Testar a escala neste jogo», desligada de fábrica: pode ficar mais rápido, com erros na imagem ou não mudar nada. Também aparece em qualquer outro jogo quando você escolhe uma escala diferente de 1x. No FIFA 23 ela muda mesmo o tamanho da imagem, mas um jogador também viu cores erradas e não sabemos por quê; neste jogo falta testar.",
+    "en": "On phones with a Snapdragon (Adreno graphics), lowering the resolution scale changed nothing in this game and the app did not say so; in FIFA 18 the same happens with Mali graphics. It now says it next to the option and offers Try the scale in this game, off by default: it can run faster, look wrong or change nothing. It also appears in any other game once you choose a scale other than 1x. In FIFA 23 it does change the picture's size, but one player also saw wrong colors and we do not know why; in this game it is still to be tried."
+   },
+   "reports": [
+    8181,
+    8191,
+    4720
    ]
   },
   {
@@ -6350,6 +7315,33 @@
     7577,
     7593,
     7387
+   ]
+  },
+  {
+   "id": "2.1.8-demon-slayer-escena-negra",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "0100309016E7A000",
+    "0100285016010000",
+    "01004B2016E7C000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La escena en negro con los menús bien en teléfonos Mali con un driver instalado: hay una opción nueva para probar. Viene apagada. Creemos que a esos drivers les falta una función que el juego usa para dar color a la imagen, y la opción lo hace de otra manera. Antes prueba con el driver «Sistema» del teléfono, que sí la tiene. No hay que preparar nada otra vez. No lo hemos probado en un teléfono y puede ir más lento.",
+    "pt": "A cena preta com os menus normais em celulares Mali com um driver instalado: há uma opção nova para testar. Ela vem desligada. Achamos que falta a esses drivers uma função que o jogo usa para dar cor à imagem, e a opção faz isso de outra maneira. Antes, teste com o driver «Sistema» do celular, que tem essa função. Não é preciso preparar nada de novo. Ainda não testamos em um celular e pode ficar mais lento.",
+    "en": "The black scene with normal menus on Mali phones with an installed driver: there is a new option to try. It is off. We think those drivers lack a feature the game uses to colour the picture, and the option does it another way. First try the phone's own \"System\" driver, which has it. Nothing has to be prepared again. Not tested on a phone, and it may be slower."
+   },
+   "area": "gráficos",
+   "reports": [
+    7571,
+    7594,
+    7726,
+    6402
    ]
   },
   {
@@ -6429,6 +7421,28 @@
    "area": "app"
   },
   {
+   "id": "2.1.8-carpeta-en-tarjeta-sd",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Carpetas de juegos en una tarjeta SD: si la app no llega a una carpeta, su pantalla dice ahora qué pasa: la tarjeta no está puesta, la carpeta ya no está en ella o la app no puede abrirla. Ahí mismo puedes elegir la carpeta otra vez, sin quitarla antes de la lista y sin tocar tus archivos. Si la tarjeta puesta tiene la misma carpeta, la app te la ofrece. Está en Ajustes › Biblioteca. No lo hemos probado en un teléfono, y todavía no sabemos por qué a una persona no le lee su tarjeta.",
+    "pt": "Pastas de jogos em um cartão SD: se o app não chega a uma pasta, a tela dela agora diz o que acontece: o cartão não está colocado, a pasta não está mais nele ou o app não consegue abri-la. Ali mesmo você pode escolher a pasta de novo, sem tirá-la antes da lista e sem mexer nos seus arquivos. Se o cartão colocado tem a mesma pasta, o app a oferece. Fica em Ajustes › Biblioteca. Ainda não testamos em um celular, e ainda não sabemos por que o cartão de uma pessoa não é lido.",
+    "en": "Game folders on an SD card: when the app cannot reach a folder, its screen now says what is wrong: the card is not in, the folder is no longer on it, or the app cannot open it. You can choose the folder again right there, without taking it off the list first and without touching your files. If the card that is in has the same folder, the app offers it. It is in Settings › Library. Not tested on a phone, and we do not know yet why one person's card is not read."
+   },
+   "area": "app",
+   "reports": [
+    8233,
+    6985,
+    6936
+   ]
+  },
+  {
    "id": "2.1.8-carpeta-de-juegos-switch-2",
    "version": "2.1.8",
    "date": "-",
@@ -6446,6 +7460,28 @@
     "en": "Your game folders now work for Switch 2 too. The app finds the Switch 2 games in them that have a profile and puts them in the Switch 2 section, ready for you to tap Prepare. It prepares and copies nothing by itself. Files that have to be imported first (XCI, NSZ or an encrypted NSP) show when you tap +. A game you remove from the list does not come back by itself; one you removed before this version can come back once. Not tested on a phone yet."
    },
    "area": "app"
+  },
+  {
+   "id": "2.1.8-borderlands-guardar",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "010064800F66A000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Guardar ya no debería quedarse para siempre en la pantalla: el juego no encontraba a su jugador. Viene activado en las opciones del juego y no hay que preparar nada otra vez. No lo hemos probado en un teléfono. Un personaje de antes no vuelve, porque nunca llegó a guardarse.",
+    "pt": "Salvar não deve mais ficar para sempre na tela: o jogo não encontrava o seu jogador. Já vem ligado nas opções do jogo e não é preciso preparar nada de novo. Ainda não testamos em um celular. Um personagem de antes não volta, porque nunca chegou a ser salvo.",
+    "en": "Saving should no longer stay on screen forever: the game could not find its player. It is on in the game's options and nothing has to be prepared again. Not tested on a phone yet. An earlier character does not come back, because it was never saved."
+   },
+   "area": "juego",
+   "reports": [
+    8074
+   ]
   },
   {
    "id": "2.1.8-bateria-enciende-ahorro",
@@ -6533,6 +7569,76 @@
    "area": "juego"
   },
   {
+   "id": "2.1.8-archivo-que-no-coincide",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Cuando un archivo de juego no coincide con sus propias sumas de control, el aviso ya no dice que la culpa fue de la copia o la descarga. Dice que pudo cambiar al copiarlo o que quizá ya estaba así, y que si se detiene otra vez en el mismo punto hay que volver a sacarlo de tu consola, porque copiar el mismo archivo no ayuda. No lo hemos probado en un teléfono.",
+    "pt": "Quando um arquivo de jogo não bate com as próprias somas de verificação, o aviso não diz mais que a culpa foi da cópia ou do download. Diz que ele pode ter mudado na cópia ou que talvez já estivesse assim, e que, se parar de novo no mesmo ponto, é preciso refazer o dump no seu console, porque copiar o mesmo arquivo não ajuda. Ainda não testamos em um celular.",
+    "en": "When a game file does not match its own checksums, the message no longer blames the copy or the download. It says the file may have changed in the copy or may already have been like that, and that if it stops again at the same point you need a new dump from your console, because copying the same file again does not help. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.1.8-archivo-danado-importar",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Cuando un juego de Switch 1 se detiene porque uno de sus archivos está dañado en el teléfono, la app revisa ese archivo y te dice que importes el juego otra vez desde tus archivos originales. Antes te mandaba a prepararlo de nuevo, y eso no servía. Revisa sobre todo los juegos importados como .nup; en los demás solo reconoce algunos daños. No lo hemos probado en un teléfono.",
+    "pt": "Quando um jogo de Switch 1 para porque um dos arquivos dele está danificado no celular, o app verifica esse arquivo e diz para importar o jogo de novo a partir dos seus arquivos originais. Antes mandava preparar de novo, e isso não resolvia. Verifica principalmente os jogos importados como .nup; nos outros só reconhece alguns danos. Ainda não testamos em um celular.",
+    "en": "When a Switch 1 game stops because one of its files is damaged on the phone, the app checks that file and tells you to import the game again from your original files. It used to send you to prepare it again, which did not help. It mostly checks games imported as .nup; in others it only recognises some damage. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.1.8-app-vietnamita",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La app ahora está en vietnamita (Tiếng Việt), uno de los dos idiomas que más pidieron los jugadores. La tradujimos nosotros y ningún hablante nativo la ha revisado todavía: si ves un error, avísanos. Se ve sola en teléfonos en ese idioma y también se puede elegir en Ajustes, Idioma de la app. El historial de cambios y las páginas web siguen en inglés.",
+    "pt": "O app agora está em vietnamita (Tiếng Việt), um dos dois idiomas mais pedidos pelos jogadores. Nós o traduzimos e nenhum falante nativo revisou ainda: se vir um erro, avise a gente. Aparece sozinho em telefones nesse idioma e também pode ser escolhido em Ajustes, Idioma do app. O histórico de mudanças e as páginas web continuam em inglês.",
+    "en": "The app is now in Vietnamese (Tiếng Việt), one of the two languages players asked for most. We translated it ourselves and no native speaker has checked it yet: if you see a mistake, tell us. Automatic shows it on phones set to that language, and it can be picked in Settings, App language. The change history and the web pages stay in English."
+   },
+   "area": "idioma"
+  },
+  {
+   "id": "2.1.8-app-rusa",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La app ahora está en ruso (Русский), uno de los dos idiomas que más pidieron los jugadores. La tradujimos nosotros y ningún hablante nativo la ha revisado todavía: si ves un error, avísanos. Se ve sola en teléfonos en ese idioma y también se puede elegir en Ajustes, Idioma de la app. El historial de cambios y las páginas web siguen en inglés.",
+    "pt": "O app agora está em russo (Русский), um dos dois idiomas mais pedidos pelos jogadores. Nós o traduzimos e nenhum falante nativo revisou ainda: se vir um erro, avise a gente. Aparece sozinho em telefones nesse idioma e também pode ser escolhido em Ajustes, Idioma do app. O histórico de mudanças e as páginas web continuam em inglês.",
+    "en": "The app is now in Russian (Русский), one of the two languages players asked for most. We translated it ourselves and no native speaker has checked it yet: if you see a mistake, tell us. Automatic shows it on phones set to that language, and it can be picked in Settings, App language. The change history and the web pages stay in English."
+   },
+   "area": "idioma"
+  },
+  {
    "id": "2.1.8-ajustes-perdidos",
    "version": "2.1.8",
    "date": "-",
@@ -6548,6 +7654,23 @@
     "en": "Sometimes, when a game opened, the app could lose its settings: the console folders, the options chosen and the notices already seen. It happened when two parts of the app saved the settings at the same time. Now each one waits its turn, and the app keeps a good copy to recover them if the file is damaged. What was already lost cannot be recovered. Still to be tested on more phones."
    },
    "area": "app"
+  },
+  {
+   "id": "2.1.8-ajuste-automatico",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Nuevo «Ajuste automático» (apagado; en Ajustes › Gráficos): mientras juegas, la app mide el juego en tu teléfono, prueba un cambio cada vez y se queda solo con lo que ayuda con claridad: bajar la resolución, dejar la velocidad del chip gráfico al teléfono, o 30 fps donde el juego mantiene su velocidad. Eliges si lo quieres más fluido, equilibrado o más fresco y con más batería. Lo recuerda para cada juego, te dice qué hizo y por qué, y nunca cambia tus ajustes. Aún no funciona en teléfonos con chip gráfico Mali ni en juegos de Switch 2. No lo hemos medido en un teléfono.",
+    "pt": "Novo «Ajuste automático» (desligado; em Configurações › Gráficos): enquanto você joga, o app mede o jogo no seu celular, testa uma mudança por vez e fica só com o que ajuda com clareza: baixar a resolução, deixar a velocidade do chip gráfico com o celular, ou 30 fps onde o jogo mantém a velocidade. Você escolhe se quer mais fluido, equilibrado ou mais frio e com mais bateria. Ele lembra para cada jogo, diz o que fez e por quê, e nunca muda as suas configurações. Ainda não funciona em celulares com chip gráfico Mali nem em jogos de Switch 2. Ainda não medimos em um celular.",
+    "en": "New Automatic tuning (off; in Settings › Graphics): while you play, the app measures the game on your phone, tries one change at a time and keeps only what clearly helps: a lower resolution, the graphics chip's speed left to the phone, or 30 fps where the game keeps its speed. You choose smoother, balanced, or cooler with more battery. It remembers this for each game, tells you what it did and why, and never changes your settings. It does not work on phones with a Mali graphics chip or in Switch 2 games yet. Not measured on a phone."
+   },
+   "area": "ajustes"
   },
   {
    "id": "2.1.8-agrupar-trabajos-graficos",

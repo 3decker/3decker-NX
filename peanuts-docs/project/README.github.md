@@ -32,7 +32,7 @@ too. Each needs the game versions it was made for.
 
 <!-- PEANUTS begin: the Supported games table, written by peanuts/scripts/games_catalog.py from peanuts/games.tsv, peanuts/release-titles.txt and the profiles. Edit peanuts/games.tsv, not this table -->
 
-This table has the 1191 Switch 1 games with a profile in Peanuts Native 0.2.2.1. A profile is how the app prepares a game, not a promise that it works: many of these games are untested. The [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) has what players report of each game. The table also lists 1 Switch 2 game that the same engine plays, not counted here: Yoshi and the Mysterious Book. The count of Switch 1 profiles is 22 higher than that number, because 22 of them are for another program of a game listed here. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
+This table has the 1195 Switch 1 games with a profile in Peanuts Native 0.2.2.1. A profile is how the app prepares a game, not a promise that it works: many of these games are untested. The [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) has what players report of each game. The table also lists 1 Switch 2 game that the same engine plays, not counted here: Yoshi and the Mysterious Book. The count of Switch 1 profiles is 22 higher than that number, because 22 of them are for another program of a game listed here. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
 
 | Game | Title ID | Game update | Companion | Brought by |
 |---|---|---|---|---|
@@ -813,7 +813,7 @@ This table has the 1191 Switch 1 games with a profile in Peanuts Native 0.2.2.1.
 | Pummel Party | `01007BA01B9B2000` | 1.14.1i | No |  |
 | Puppy Cross | `0100A2B013C4E000` | 1.0.2 | No |  |
 | Puyo Puyo Tetris 2 | `010038E011940000` | 1.3.2 | No |  |
-| Puyo Puyo Tetris 2 | `0100F5801190A000` | 1.3.1 | No |  |
+| Puyo Puyo Tetris 2 | `0100F5801190A000` | 1.3.1, 1.3.2 | No |  |
 | Quake | `0100BA5012E54000` | 1.9 | No |  |
 | Quake II | `010048F0195E8000` | 1.1.1 | No |  |
 | R-Type Tactics I • II Cosmos | `01003A8019D74000` | 1.0.11 | No |  |
