@@ -78,7 +78,7 @@ static void draw_body(vka_dstate *d, const p_set_rt *rt, int has_rt, const p_sci
 @DRAW@
 static struct { int32_t base; p_set_rt rt; } g_d[16]; static int g_n, g_layers;
 static void draw_body(vka_dstate *d, const p_set_rt *rt, int has_rt, const p_scissor *sc, int has_sc, const p_draw *dw, const p_draw_idx *di) {
-    (void)d; (void)sc; (void)has_sc; (void)dw; (void)di; assert(has_rt); g_d[g_n].base = g_lbase; g_d[g_n++].rt = *rt; g_lg_left = g_layers > g_on ? (uint32_t)g_layers : 0; }
+    (void)d; (void)sc; (void)has_sc; (void)dw; (void)di; assert(has_rt); g_d[g_n].base = g_lbase; g_d[g_n++].rt = *rt; g_lg_step = (uint32_t)g_on; g_lg_left = g_layers > g_on ? (uint32_t)g_layers : 0; }
 int main(int argc, char **argv) {
     assert(argc == 4); int st = argv[1][0] == 'v' ? DMSH_VK_STAGE_VS : DMSH_VK_STAGE_FS;
     static uint32_t in[4096]; FILE *f = fopen(argv[2], "rb"); size_t nb = fread(in, 1, sizeof in, f), n = nb; fclose(f); assert(nb > 20);

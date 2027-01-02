@@ -102,6 +102,7 @@ General host changes first needed here; each applies to every game:
 
 ## Open
 
+- **Mali-G57: the phone's own driver crashes, FristOneRR's PanVK runs the game (3decker-NX, players' reports).** Three phones closed at the start or in the menus with Arm's driver (#2000 r38, #4576 r49, #7906 r54). In #4576 and #7906 it is the driver's own shader compiler: the same read of address 0x40, six calls below `cmpbe_v2_compile_multiple_shaders` in #7906, `mali-compiler`'s thread in #4576. Two of the phone models then ran the game with FristOneRR v4.0.1, at 31 to 41 fps: HONOR CRT-NX1 (#4697, #6045, #7972) and OPPO CPH2639 (#2008). No report has the game working on a G57 with Arm's driver. Which shader it is, is not known: the logs do not name it. The opposite of Demon Slayer, which on that GPU needs Arm's driver for its geometry shaders, so the driver is picked per game.
 - GX points and lines (the geometry shaders) are not done. The player README lists it as a known issue: effects drawn as points or lines come out one pixel wide.
 - The capture timing differs between sources: the game notes say the modules are created in about 15 s on the Mac (the capture "under a minute"); [development.md, The packing script in detail](../../../peanuts-docs/development/development.md#the-packing-script-in-detail) says 3,089 keys about 7 s after launch.
 - The `min` / `max` / `clamp` NaN fix (`precise::`, GitHub issue 72) was found on Galaxy 2's GX lighting; its notes have the detail ([0100FD8022DAA000](../0100FD8022DAA000/README.md)). Not stated whether this game showed it.

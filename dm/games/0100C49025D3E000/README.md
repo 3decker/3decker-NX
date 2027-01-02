@@ -170,3 +170,9 @@ formats, so the copy is decoded, and until now the replay sent its work, waited 
 `0` = as before) decodes them on the GPU in the same command buffer, without the wait. In a synthetic test on a PC (17 copies written by the GPU, a software Vulkan driver) the waits go from 17 to 0 and the
 texels are the same within 1 of 255. Not tested with the game, nor on a Mali phone: how much time a frame gets back is not known, and the GPU's own work grows a little. The `replay:` part of a `[longframe]`
 line (`waits for the GPU's results`) shows whether waits are left.
+
+## Players' reports (3decker-NX)
+
+- **Closed by Android for memory on 8 GB, Mali-G615 (#7474, #7878, #7931, #7960; 2.1.2 to 2.1.4), open.** Android's own reason is the low-memory killer in all four, and two logs end with 357 and 638 MB of memory left and 3.4 to 3.7 GB swapped out. The game's own memory is 1.7 to 1.9 GB (most of it swapped), the images 1,065 to 1,450 MiB and the placed pools 420 to 430. In #7931 1,781 textures
+  kept as ASTC take 1,425 MiB where they would take 5,663, and with RAM saver on it still ended after 11 minutes, hot and at 16 fps. So the large saving is made already; 2.1.8 adds the streamed textures and the smallest levels ([Demon Slayer's notes](../0100309016E7A000/README.md)), not run yet. Left to try: "Save the most" and a scale of 0.5x.
+- **Noise in the sound (#7653, Adreno 840, 8 GB, 2.1.4), likely the stalls.** The `device callbacks` lines have 29 and 6 underruns (57 and 11 ms of silence) in the stretch where frames took up to 517 ms while shaders were made, and none after it, at a steady 30 fps. The loudest sample is 26,697 of 32,767, so it is not cut off at full scale. Not confirmed by the player.

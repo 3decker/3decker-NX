@@ -760,6 +760,7 @@ typedef struct vka_shader {
     uint8_t vsf;                        // 3DECKER-NX: a variant that runs its vertex shader's memory writes in the fragment stage (vka_vsfrag.h, DM_VK_VS_FRAG)
     struct vka_vsf *vsf_v;              // 3DECKER-NX: that variant of it, made at its first draw that needs one
     struct vka_vsfmod *vsf_m;           // 3DECKER-NX: such a variant's module pairs, by input and texture retypes
+    uint8_t slice;                      // 3DECKER-NX: a geometry shader that only picks the layer, on a device without geometry shaders: 1 + 4 * the location + the component it takes it from (vka_gsslice.h); it has no module
     uint8_t lbase;                      // 3DECKER-NX: its modules read the layer base (vka_vslayers.h, DM_VK_VS_LAYERS)
     uint8_t keep_mods;                  // its modules cannot be made again from the library (a remapped, instanced or compute-converted copy): never given back
 } vka_shader;
@@ -775,6 +776,9 @@ void vka_shader_unpin(vka_shader *const *sh, int n);
 #define VKA_VSF_PUSH_STAGES (VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT)
 vka_shader *vka_vsf_form(vka_shader *s);   // 3DECKER-NX: vertex shader s with its memory writes made in the fragment stage (vka_shader.c); NULL = it cannot (logged once)
 vka_shader *vka_vsf_nostore(vka_shader *s);   // 3DECKER-NX: s without its memory writes, for the draw after that form made them (vka_vsnostore.h); NULL = it cannot (logged once)
+vka_shader *vka_vs_slice(vka_shader *s, int slice);   // 3DECKER-NX: vertex shader s drawing one layer, in place of such a geometry shader (DM_VK_GS_LAYER); NULL = it cannot (logged once)
+#define VKA_VSL_KEY_XOR 0x56534c4943450000ull   // 3DECKER-NX: that variant's key: its shader's XOR this and slice (1-128)
+static inline int vka_vsl_of(uint64_t key, uint64_t ekey) { uint64_t x = key ^ ekey ^ VKA_VSL_KEY_XOR; return x >= 1 && x <= 128 ? (int)x : 0; }   // its slice, else 0
 #define VKA_VSN_KEY_XOR 0x56534e4f53540000ull   // 3DECKER-NX: that variant's key: its shader's XOR this (prep_words_raw takes the writes out of its words)
 int vka_vsf_modules(vka_shader *v, uint32_t vin_u, uint32_t vin_s, uint64_t tex_u, uint64_t tex_s, VkShaderModule *vs, VkShaderModule *fs);   // 3DECKER-NX: that variant's two modules; 0 = not made (logged)
 static inline int vka_shader_is_variant(const vka_shader *s) { return s && s->e && s->key != s->e->key; }

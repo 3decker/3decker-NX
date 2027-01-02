@@ -655,7 +655,7 @@ static int pstate_fill(pstate *P, vka_shader *const sh[VKA_NSTAGE], const vka_la
                 // Mandatory fail-closed admission guards (IC-G19 Section 4.7)
                 if (sh[2] || sh[3] || sh[4]) { vka_shader_clip_refusal(vkey, fkey, "intermediate_stage_gs_tcs_tes"); return 0; }
                 if (k->samples > 1) { vka_shader_clip_refusal(vkey, fkey, "msaa_gt_1"); return 0; }
-                if (sh[0]->inst_bind || sh[0]->memu || (vka_shader_is_variant(sh[0]) && !vka_tf_is_variant(sh[0]) && sh[0]->key != (sh[0]->e->key ^ VKA_VSN_KEY_XOR) /* 3DECKER-NX: its words are made from the library's */)) {
+                if (sh[0]->inst_bind || sh[0]->memu || (vka_shader_is_variant(sh[0]) && !vka_tf_is_variant(sh[0]) && sh[0]->key != (sh[0]->e->key ^ VKA_VSN_KEY_XOR) && !vka_vsl_of(sh[0]->key, sh[0]->e->key) /* 3DECKER-NX: its words are made from the library's */)) {
                     vka_shader_clip_refusal(vkey, fkey, "unsupported_vs_variant"); return 0;
                 }
                 vka_spv_clip_info fsi;
@@ -1892,7 +1892,7 @@ static void sw_tf_make(uint32_t t) {
     const pn_swtf_ent *e = &g_sw_tfl[t];
     vka_shader *sh[VKA_NSTAGE]; memset(sh, 0, sizeof sh);
     int bad = e->k.vin_static != (uint32_t)!V.vin_dyn;
-    for (int s = 0; s < 5 && !bad; s++) if (e->r.key[s] && !(sh[s] = vka_shader_by_key(e->r.key[s]))) bad = 1;
+    for (int s = 0; s < 5 && !bad; s++) if (e->r.key[s] && (!(sh[s] = vka_shader_by_key(e->r.key[s])) || sh[s]->slice /* 3DECKER-NX: no pipeline holds it */)) bad = 1;
     if (!bad && !(sh[0] = vka_tf_learned(sh[0], &e->L))) bad = 1;
     vka_layout lay;
     if (!bad && !vka_layout_of(sh, 0, &lay)) bad = 1;
@@ -1952,7 +1952,7 @@ static void *pw_main(void *a) {
         }
         else {
             for (int s = 0; s < 5; s++) if (r.key[s] && vka_shader_variant_key(r.key[s])) bad = 2;   // an older list's instanced variant: dropped quietly
-            for (int s = 0; s < 5 && !bad; s++) if (r.key[s] && !(sh[s] = vka_shader_by_key(r.key[s]))) bad = 1;
+            for (int s = 0; s < 5 && !bad; s++) if (r.key[s] && (!(sh[s] = vka_shader_by_key(r.key[s])) || sh[s]->slice /* 3DECKER-NX: no pipeline holds it */)) bad = 1;
             // A mesh shader's generated vertex shader with a pixel shader whose inputs it does not write: no draw pairs them, so a record of an older host (before
             // 73ed0b5c a draw met twice in a look-ahead took its first meeting's vertex shader: peanuts-docs/reference/rendering.md "Mesh draws through compute matched to the
             // wrong meeting of a record"), which Qualcomm's driver refuses with -13 at every start. Dropped

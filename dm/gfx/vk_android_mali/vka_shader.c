@@ -18,6 +18,7 @@
 #include "vka_unorm_tie.h"
 #include "../vk_android/vka_dualsrc.h"     // 3DECKER-NX: vka_spv_dual_source
 #include "../vk_android/vka_vsprecise.h"   // 3DECKER-NX: vka_spv_vs_precise
+#include "vka_gsslice.h"   // 3DECKER-NX: vka_spv_gs_slice, vka_spv_vs_slice
 #include "vka_vslayers.h"   // 3DECKER-NX: vka_spv_layer_base
 #include "vka_vsfrag.h"     // 3DECKER-NX: spv_vsf_fs, spv_vsf_vs
 #include "vka_vsnostore.h"  // 3DECKER-NX: vka_spv_nostore
@@ -600,8 +601,14 @@ static void ubo_vec(uint64_t key, int stage, uint32_t **w, size_t *nb) {
     if (k <= 4 || !(k & (k - 1))) VLOG("%s shader %016llx: %d uniform reads made vec4 loads (DM_VK_UBO_VEC; %d modules so far)", stage_name(stage), (unsigned long long)key, sites, k);
     free(*w); *w = o; *nb = on * 4;
 }
+static void vs_slice(uint64_t key, int slice, uint32_t **w, size_t *nb) {   // 3DECKER-NX: the words of vka_vs_slice's variant
+    size_t on = 0; char e[160] = ""; uint32_t *o = vka_spv_vs_slice(*w, *nb / 4, slice, &on, e, sizeof e);
+    if (!o) { static _Atomic int n; if (atomic_fetch_add(&n, 1) < 8) VRED("vertex shader %016llx: its module is not made to draw one layer: %s", (unsigned long long)key, e); return; }
+    free(*w); *w = o; *nb = on * 4;
+}
 static void prep_words_raw(const dmsh_vk_entry *e, uint64_t key, uint32_t **w, size_t *nb, uint32_t raw_locs) {
     if (key == (e->key ^ VKA_VSN_KEY_XOR)) { no_store(w, nb); key = e->key; }   // 3DECKER-NX: vka_vsf_nostore's variant; the rest as for its shader
+    const int slice = e->stage == DMSH_VK_STAGE_VS ? vka_vsl_of(key, e->key) : 0; if (slice) key = e->key;   // 3DECKER-NX: vka_vs_slice's: last, over the finished words
     if (e->stage == DMSH_VK_STAGE_FS) {   // PEANUTS(upstream-candidate): apply depth precision to existing packs and every derived pixel module.
         size_t count = 0;
         uint32_t *precise = vka_spv_precise_depth(*w, *nb / sizeof **w, &count);
@@ -615,6 +622,7 @@ static void prep_words_raw(const dmsh_vk_entry *e, uint64_t key, uint32_t **w, s
     vka_tf_prep(key, w, nb);   // PEANUTS: a transform feedback capture variant's words get their capture (vka_tf.c; a key of no variant, every library key among them: untouched)
     if (e->stage == DMSH_VK_STAGE_FS) unorm_tie(*w, *nb / 4, raw_locs);   // every pixel module, the derived ones too
     layer_base(key, e->stage, w, nb);   // 3DECKER-NX
+    if (slice) vs_slice(key, slice, w, nb);   // 3DECKER-NX
 }
 static void prep_words(const dmsh_vk_entry *e, uint64_t key, uint32_t **w, size_t *nb) { prep_words_raw(e, key, w, nb, 0); }
 // PEANUTS begin: tables of texture handles read through the texture pool (vka_spv_table_pool has the why: the translator's 32-element arrays over Hogwarts Legacy's
@@ -1554,7 +1562,7 @@ VkShaderModule vka_shader_tex_module(vka_shader *s, const vka_texmod_key *key) {
 // 3DECKER-NX: the variants of a vertex shader that writes memory, for a device whose vertex stage cannot (DM_VK_VS_FRAG, vka_vsfrag.h; the draws: vka_draw.c vsf_pre). The form's key
 // is the shader's XOR this, no key of the library: the prewarm list and the shader statistics pass it over, as a capture variant's
 #define VKA_VSF_KEY_XOR 0x5653465241470000ull
-struct vka_vsf { vka_shader *form, *nost; int tried; };   // tried: 1 the form, 2 nost
+struct vka_vsf { vka_shader *form, *nost, *slice; int tried, slice_n; };   // tried: 1 the form, 2 nost; slice: the last slice variant asked for (slice_n)
 struct vka_vsfmod { struct vka_vsfmod *next; uint32_t u, s; uint64_t tu, ts; VkShaderModule vs, fs; };
 _Static_assert(VKA_VSF_PUSH_BYTES == SPV_VSF_PC_BYTES && VKA_VSF_GRID == 1u << SPV_VSF_SHIFT, "vka.h and vka_vsfrag.h agree");
 // The two word lists of the form of entry e (key: the library's, whose own rewrites the words get first), malloc'd; 0 with the reason in err
@@ -1607,6 +1615,23 @@ vka_shader *vka_vsf_nostore(vka_shader *s) {
         for (unsigned i = 0; i < s->e->bind_count; i++) { b[i] = s->b[i]; b[i].flags &= (uint8_t)~(DMSH_VK_BF_RW | DMSH_VK_BF_ATOMIC); }
         c->b = b; c->lbase = s->lbase; x->nost = c;
     } else { free(b); VRED("vertex shader %016llx: its memory writes are not taken out of its rasterized draws: %s", (unsigned long long)s->key, err); }
+    return c;
+}
+// 3DECKER-NX: vertex shader s drawing one layer (vka_gsslice.h), its slice from the geometry shader it is drawn with. A vertex shader is drawn with one such shader: another slice is refused
+vka_shader *vka_vs_slice(vka_shader *s, int slice) {
+    int first; struct vka_vsf *x = vsf_of(s, 4, &first); if (!x) return NULL;
+    if (!first) { if (x->slice_n != slice) VRED_ONCE("vertex shader %016llx: two geometry shaders take the layer from different outputs of it: the second's draws are skipped", (unsigned long long)s->key); return x->slice_n == slice ? x->slice : NULL; }
+    x->slice_n = slice;
+    char err[256] = "it is a variant already"; int ok = !vka_shader_is_variant(s);
+    for (unsigned i = 0; ok && i < s->e->bind_count; i++) if (s->b[i].kind == DMSH_VK_KIND_GMEM_LOG || (s->b[i].flags & (DMSH_VK_BF_RW | DMSH_VK_BF_ATOMIC))) { ok = 0; snprintf(err, sizeof err, "it writes memory, which one draw per layer would repeat"); }
+    if (ok) {   // tried once on its words, so a refusal is known before a draw
+        size_t nb = 0, on = 0; uint32_t *w = base_words(s, &nb, err, sizeof err), *o = NULL;
+        if (w) { prep_words(s->e, s->e->key, &w, &nb); o = vka_spv_vs_slice(w, nb / 4, slice, &on, err, sizeof err); }
+        ok = o != NULL; free(w); free(o);
+    }
+    vka_shader *c = ok ? vsf_copy(s, VKA_VSL_KEY_XOR ^ (uint64_t)slice) : NULL;
+    if (c) { c->lbase = 1; x->slice = c; VLOG("vertex shader %016llx: drawn once per layer in place of its geometry shader, the layer from output %d component %d (DM_VK_GS_LAYER)", (unsigned long long)s->key, (slice - 1) / 4, (slice - 1) & 3); }
+    else VRED("vertex shader %016llx: not drawn once per layer in place of its geometry shader: %s; those draws are skipped", (unsigned long long)s->key, err);
     return c;
 }
 int vka_vsf_modules(vka_shader *v, uint32_t vin_u, uint32_t vin_s, uint64_t tex_u, uint64_t tex_s, VkShaderModule *vs, VkShaderModule *fs) {
@@ -2010,6 +2035,17 @@ vka_shader *vka_shader_make(const vka_shlib *L, uint64_t key) {
     else {
         s->e = e; s->b = vka_shlib_binds(L, e); s->chash = vka_shlib_entry_hash(L, e);
         why = refusal(L, e);
+        if (why && e->stage == DMSH_VK_STAGE_GS && !V.geom && !(e->flags & (DMSH_VK_F_NV_PASSTHROUGH | DMSH_VK_F_NV_VIEWPORT))) {   // 3DECKER-NX: one that only picks the layer is not needed (vka_gsslice.h)
+            char e5[160] = "no base module"; size_t nb = 0; const dmsh_vk_module *gm = vka_shlib_module(L, e, DMSH_VK_MOD_BASE);
+            uint32_t *w = gm ? vka_shlib_spirv(L, gm, &nb, e5, sizeof e5) : NULL; int sl = w ? vka_spv_gs_slice(w, nb / 4, e5, sizeof e5) : 0; free(w);
+            if (sl && VKA_ENV("DM_VK_GS_LAYER", 0)) {
+                static _Atomic int n; if (atomic_fetch_add(&n, 1) < 16) VLOG("geometry shader %016llx: it only picks the layer (input %d component %d): its draws are made once per layer without it (DM_VK_GS_LAYER)", (unsigned long long)key, (sl - 1) / 4, (sl - 1) & 3);
+                s->slice = (uint8_t)sl;
+                pthread_mutex_lock(&g_mu); h = sh_find(key, L); if (h) { free(s); s = h->sh; } else sh_put(key, L, s); pthread_mutex_unlock(&g_mu);
+                return s->bad ? NULL : s;
+            }
+            snprintf(err, sizeof err, "%s (%s)", why, sl ? "it only picks the layer: DM_VK_GS_LAYER=1 draws without it" : e5); why = err;
+        }
         { const tp_ent *tp = why ? NULL : tabpool_of(L, e); if (tp) s->b = tp->b; }   // PEANUTS: its arrays over tables of handles as their samplers (tabpool, above)
         { const csimg_ent *ci = why ? NULL : csimg_of(L, e); if (ci) { s->e = ci->e; s->b = ci->b; } }   // PEANUTS: compute UBO_PTR NOSLOT storage image arrays -> scalar IMG_UBO
         {   // 3DECKER-NX: the records of the storage texel buffers whose atomics go through a storage buffer (tbuf_atomic_ssbo_of)
@@ -2134,7 +2170,7 @@ int vka_shlib_check_all(const vka_shlib *L) {
     for (unsigned i = 0; i < n; i++) {
         const dmsh_vk_entry *e = &L->ent[i];
         vka_shader *s = vka_shader_make(L, e->key);
-        if (!s) { refused++; continue; }
+        if (!s || s->slice) { refused++; continue; }   // 3DECKER-NX: (slice: a geometry shader drawn without)
         made++;
         for (int v = 1; v <= DMSH_VK_MOD_SHUFFLE_LDS; v++)   // the variants through the compiler too (counted as failures); not the shuffle module of a one-lane shader (cs_variant)
             if (vka_shlib_module(L, e, v) && !(v == DMSH_VK_MOD_SHUFFLE_LDS && e->stage == DMSH_VK_STAGE_CS && one_lane_pick_base(s)) && !vka_shader_module(s, v)) nolayout++;
@@ -2201,7 +2237,7 @@ int vka_shaders_by_keys(const uint8_t md[6][8], unsigned n, vka_shader *sh[VKA_N
         if (!en) return 0;
         int st = vka_nvn_stage(en->stage);
         if (st < 0 || sh[st]) return 0;
-        if (!(sh[st] = vka_shader_make(L, key))) return 0;   // PEANUTS: L
+        if (!(sh[st] = vka_shader_make(L, key)) || sh[st]->slice) return 0;   // PEANUTS: L   // 3DECKER-NX: (slice: no pipeline holds it)
     }
     return 1;
 }
