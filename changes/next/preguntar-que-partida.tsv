@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	En los juegos de Switch 1 y Switch 2, al volver a la carpeta de partidas predeterminada o al elegir una carpeta que ya tenía otra partida, el juego podía abrir una partida más antigua sin avisar. Ahora pregunta cuál quieres jugar, con la fecha y el tamaño de cada una, y no borra ninguna.
+pt	Nos jogos de Switch 1 e Switch 2, ao voltar para a pasta padrão do salvamento ou ao escolher uma pasta que já tinha outro salvamento, o jogo podia abrir um mais antigo sem avisar. Agora o app pergunta qual você quer jogar, com a data e o tamanho de cada um, e não apaga nenhum.
+en	In Switch 1 and Switch 2 games, going back to the default save folder, or picking a folder that already held another save, could make the game open an older save without a word. Now the app asks which one you want to play, with the date and size of each, and deletes none.
+source	test_save_move.py

@@ -1766,4 +1766,10 @@
     <string name="save_pick_stray_note">%1$s\n保存日時 %2$s。ゲームはこのセーブを使っていません。</string>
     <string name="save_pick_use">このフォルダを使う</string>
     <string name="save_pick_from_home">このゲームは2つのフォルダにセーブがあります。どちらを使うか確認するので、ホームから起動してください。ゲームは起動していません。</string>
+    <string name="save_pick_default_empty">デフォルトのフォルダにセーブがありません。現在のセーブは%1$sにあります。\n\n%2$sにコピーしますか？現在のフォルダはそのまま残り、何も削除されません。</string>
+    <string name="save_pick_default_newer">デフォルトのフォルダ：%1$s\n保存日時 %2$s（新しい）</string>
+    <string name="save_pick_default">デフォルトのフォルダ：%1$s\n保存日時 %2$s</string>
+    <string name="save_pick_copy_note">これまでのセーブを使う場合は、新しいフォルダにコピーします。そこにあるセーブは先にバックアップされ、あとで復元できます。何も削除されません。</string>
+    <string name="save_pick_keep_there">そこにあるセーブを使う</string>
+    <string name="save_pick_comparing">2つのセーブを比較しています</string>
 </resources>

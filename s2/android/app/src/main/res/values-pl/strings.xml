@@ -1790,5 +1790,11 @@
     <string name="save_pick_stray_note">%1$s\nZapisano %2$s. Gra go nie używa.</string>
     <string name="save_pick_use">Użyj tego folderu</string>
     <string name="save_pick_from_home">Ta gra ma zapis w dwóch folderach. Uruchom ją z ekranu głównego, który zapyta, którego użyć. Gra nie została uruchomiona.</string>
+    <string name="save_pick_default_empty">Folder domyślny nie ma zapisu. Twój bieżący zapis jest w %1$s.\n\nSkopiować go do %2$s? Bieżący folder zostaje bez zmian: nic nie jest usuwane.</string>
+    <string name="save_pick_default_newer">Folder domyślny: %1$s\nZapisano %2$s (nowszy)</string>
+    <string name="save_pick_default">Folder domyślny: %1$s\nZapisano %2$s</string>
+    <string name="save_pick_copy_note">Jeśli zostawisz zapis używany do tej pory, zostanie skopiowany do nowego folderu, a zapis, który tam jest, najpierw trafi do kopii zapasowej: możesz go przywrócić. Nic nie jest usuwane.</string>
+    <string name="save_pick_keep_there">Zostaw ten, który tam jest</string>
+    <string name="save_pick_comparing">Porównywanie obu zapisów</string>
     <string name="npu_local">Tylko funkcje wbudowane</string>
 </resources>

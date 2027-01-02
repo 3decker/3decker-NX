@@ -1782,5 +1782,11 @@
     <string name="save_pick_stray_note">%1$s\nEnregistré %2$s. Le jeu ne l’utilise pas.</string>
     <string name="save_pick_use">Utiliser ce dossier</string>
     <string name="save_pick_from_home">Ce jeu a une sauvegarde dans deux dossiers. Lancez-le depuis l’Accueil, qui demande laquelle jouer. Le jeu n’a pas été démarré.</string>
+    <string name="save_pick_default_empty">Le dossier par défaut n’a pas de sauvegarde. Votre sauvegarde actuelle est dans %1$s.\n\nLa copier dans %2$s ? Le dossier actuel reste tel quel : rien n’est supprimé.</string>
+    <string name="save_pick_default_newer">Le dossier par défaut : %1$s\nEnregistré %2$s (plus récent)</string>
+    <string name="save_pick_default">Le dossier par défaut : %1$s\nEnregistré %2$s</string>
+    <string name="save_pick_copy_note">Si vous gardez celle utilisée jusqu’ici, elle est copiée dans le nouveau dossier, et la sauvegarde qui s’y trouve est d’abord copiée à part : elle figure dans Restaurer les sauvegardes. Rien n’est supprimé.</string>
+    <string name="save_pick_keep_there">Garder celle qui s’y trouve</string>
+    <string name="save_pick_comparing">Comparaison des deux sauvegardes</string>
     <string name="npu_local">Fonctions intégrées uniquement</string>
 </resources>

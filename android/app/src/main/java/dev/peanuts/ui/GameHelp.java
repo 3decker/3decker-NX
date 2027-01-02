@@ -68,6 +68,7 @@ public final class GameHelp {
         m.put("Restore saves", "Brings back a backup. The save you have now is backed up first.");
         m.put("Import save", "Takes a save from a .zip or a folder. The save you have now is backed up first.");
         m.put("Copy to another user", "Gives this save to another user of this device. Their save is backed up first.");
+        m.put("Save in a folder for other apps", "Copies the save into a folder that an app which changes courses can open, and back into this app later. Each time the save is backed up first.");   // 3DECKER-NX
         m.put("Delete save data", "Backs the save up, then deletes it, so the game starts from the beginning.");
         // Build: the area's rows of upstream's Prepare
         m.put("Prepare again", "Makes the game's pack again from its dump, for what no longer fits.");
@@ -100,7 +101,7 @@ public final class GameHelp {
 
     /** Rows that do something (a backup, a build, a share), whose value line says what they do rather than how they are set: the second screen shows no "Now" for them */
     private static final java.util.Set<String> ACTIONS = new java.util.HashSet<>(java.util.Arrays.asList(
-            "Back up saves", "Restore saves", "Import save", "Copy to another user", "Delete save data", "Prepare again", "Preparing",
+            "Back up saves", "Restore saves", "Import save", "Copy to another user", "Save in a folder for other apps", "Delete save data", "Prepare again", "Preparing",
             "Export pack…", "Import pack…", "Install from file", "Folders", "Add to home screen", "Share log…", "Share log", "Share build log", "Report this game"));   // 3DECKER: Report this game
 
     /** Whether the row does something rather than hold a setting */

@@ -375,6 +375,13 @@ final class SaveStore {
         }
     }
 
+    /** 3DECKER-NX: as backup, and a part the save does not have (the main one, the device one) is an empty folder: restored over a save with one, that one goes too, after its backup (SaveMove) */
+    static Backup backupWhole(File save, File backups, String name) throws IOException {
+        try (Lock l = lock(save)) {
+            return backupLocked(save, backups, name, new java.util.HashSet<>(java.util.Arrays.asList(MAIN, DEVICE)));
+        }
+    }
+
     // 3DECKER-NX: also: the parts a restore is about to write, so one the save does not have yet is kept as an empty folder: without it, undoing the restore was refused
     // (the backup had no device save and the save now has one), or left the restored main save beside the old device save. After Asterwake c4f85230f (Link-248)
     private static Backup backupLocked(File save, File backups, String name, java.util.Set<String> also) throws IOException {

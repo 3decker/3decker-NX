@@ -1790,5 +1790,11 @@
     <string name="save_pick_stray_note">%1$s\nЗбережено %2$s. Гра його не використовує.</string>
     <string name="save_pick_use">Використати цю папку</string>
     <string name="save_pick_from_home">У цієї гри є збереження у двох папках. Запустіть її з головного екрана: там запитають, яке використати. Гру не запущено.</string>
+    <string name="save_pick_default_empty">У папці за замовчуванням немає збереження. Ваше поточне збереження міститься в %1$s.\n\nСкопіювати його в %2$s? Поточна папка залишиться без змін: нічого не видаляється.</string>
+    <string name="save_pick_default_newer">Папка за замовчуванням: %1$s\nЗбережено %2$s (новіше)</string>
+    <string name="save_pick_default">Папка за замовчуванням: %1$s\nЗбережено %2$s</string>
+    <string name="save_pick_copy_note">Якщо залишити те, що було досі, його буде скопійовано в нову папку, а для збереження, яке там є, спершу створюється резервна копія: її можна відновити. Нічого не видаляється.</string>
+    <string name="save_pick_keep_there">Залишити те, що там</string>
+    <string name="save_pick_comparing">Порівняння двох збережень</string>
     <string name="npu_local">Лише вбудовані функції</string>
 </resources>

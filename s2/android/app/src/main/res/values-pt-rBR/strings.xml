@@ -1782,4 +1782,10 @@
     <string name="save_pick_stray_note">%1$s\nSalvo em %2$s. O jogo não o usa.</string>
     <string name="save_pick_use">Usar esta pasta</string>
     <string name="save_pick_from_home">Este jogo tem um salvamento em duas pastas. Abra-o pelo Início, que pergunta qual usar. O jogo não foi aberto.</string>
+    <string name="save_pick_default_empty">A pasta padrão não tem salvamento. Seu salvamento atual está em %1$s.\n\nCopiá-lo para %2$s? A pasta atual fica como está: nada é apagado.</string>
+    <string name="save_pick_default_newer">A pasta padrão: %1$s\nSalvo em %2$s (mais recente)</string>
+    <string name="save_pick_default">A pasta padrão: %1$s\nSalvo em %2$s</string>
+    <string name="save_pick_copy_note">Se você mantiver o salvamento usado até agora, ele é copiado para a pasta nova, e antes é feito backup do que está lá: ele aparece na restauração de dados salvos. Nada é apagado.</string>
+    <string name="save_pick_keep_there">Manter o que está lá</string>
+    <string name="save_pick_comparing">Comparando os dois salvamentos</string>
 </resources>
