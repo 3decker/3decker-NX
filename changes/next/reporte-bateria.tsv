@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	nuevo
+status	en prueba
+tier	todas
+es	Un reporte dice también cuánta energía gastó el teléfono en la última partida, en vatios (la media y lo más alto), y la temperatura de la batería al empezar, al terminar y la más alta. Si estaba cargando, lo dice en lugar de los vatios. Si el teléfono no da un dato fiable, dice que no está disponible. No lleva nada más de la batería. Lo ves en «Ver todo lo que se envía».
+pt	Um relatório diz também quanta energia o celular gastou na última partida, em watts (a média e o máximo), e a temperatura da bateria no começo, no fim e a mais alta. Se estava carregando, diz isso em vez dos watts. Se o celular não dá um dado confiável, diz que não está disponível. Não leva mais nada sobre a bateria. Você vê isso em «Ver tudo o que é enviado».
+en	A report also says how much power the phone used in the last session, in watts (average and highest), and the battery's temperature at the start, at the end and at its highest. If it was charging, it says so instead of the watts. If the phone gives no reliable reading, it says it is not available. It carries nothing else about the battery. You see it under "See everything that is sent".
+source	BatteryPower.java, BatteryWatch.java, FeedbackFlow.facts; test_android_battery_report.py

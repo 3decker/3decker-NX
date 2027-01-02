@@ -132,6 +132,7 @@ final class FeedbackFlow {
         java.io.File log = in.get("log") == null ? null : new java.io.File(in.get("log"));
         java.io.File runLog = log != null && log.isFile() ? log : null;
         if (!"build".equals(in.get("kind"))) f.putAll(LongFrames.of(runLog).facts());   // what caused the stutters (stutter_*), as for Switch 1
+        if (!"build".equals(in.get("kind"))) f.putAll(BatteryWatch.switch2(a, id));   // the battery's draw and temperature (battery_*), as for Switch 1
         String shown = name + " (Switch 2)";
         if ("crash".equals(in.get("kind"))) show(a, null, shown, Feedback.Kind.CRASH, null, f, runLog);
         else if ("build".equals(in.get("kind"))) show(a, null, shown, Feedback.Kind.BUILD, null, f, stepLog);
@@ -164,6 +165,7 @@ final class FeedbackFlow {
         f.put("ram_gb", Feedback.ramGb(totalRam(a)));
         f.put("android", Build.VERSION.RELEASE + " (SDK " + Build.VERSION.SDK_INT + ")");
         f.put("driver", "Set in the emulator");
+        f.putAll(BatteryWatch.other(a, console, path));   // the battery's draw and temperature of its last session (battery_*)
         String shown = name + " (" + console + ")";
         java.util.concurrent.FutureTask<java.io.File> log = OtherGames.consoleWord(OtherGames.WIIU).equals(console) ? wiiuLog(a, path) : null;
         ask(a, name, OTHER_KINDS, (k, back) -> {
@@ -373,9 +375,10 @@ final class FeedbackFlow {
         android.widget.TextView none = Ui.small(a, (more ? t(a, FROM_LOG_NOTE) + "\n" : "") + (auto && f.containsKey(Feedback.APP_STOPPED) ? t(a, APP_STOP_NOTE) + "\n" : "") + (missed ? t(a, MISSING_NOTE) + "\n" : "")
                 + (missed || auto && f.containsKey(Feedback.LAST_FILES) ? t(a, MISSING_NONE) : t(a, "No file names, folders or accounts are in it.")));
         android.widget.TextView stutter = f.containsKey("stutter_count") ? Ui.small(a, t(a, STUTTER_NOTE)) : null;
+        android.widget.TextView battery = f.containsKey("battery_power") ? Ui.small(a, t(a, BATTERY_NOTE)) : null;
         // 3DECKER-NX: what is sent, kept and for how long (PRIVACY.md, in the APK)
         android.widget.Button privacy = narrow(Ui.button(a, t(a, "Privacy"), Ui.Kind.QUIET, v -> dev.peanuts.ui.LegalText.privacy(a)));
-        java.util.List<View> all = new java.util.ArrayList<>(java.util.Arrays.asList(lines, stutter, none));
+        java.util.List<View> all = new java.util.ArrayList<>(java.util.Arrays.asList(lines, stutter, battery, none));
         all.removeIf(java.util.Objects::isNull);
         if (auto) {   // 3DECKER-NX (reports #668, #702): GitHub's form takes no log, so it is not beside Send
             android.widget.TextView needs = Ui.small(a, t(a, log != null ? "GitHub's page needs an account and does not take the log: with Send it goes." : "GitHub's page needs an account."));
@@ -621,6 +624,7 @@ final class FeedbackFlow {
             f.put("fps_low1", last.get("low1"));
             f.put("drops", last.get("drops"));
             f.put("thermal", thermal(last.get("thermal")));
+            f.putAll(BatteryPower.facts(last));   // 3DECKER-NX: the battery's draw and temperature (battery_*)
             f.putAll(LongFrames.of(SessionStats.logOf(c, last)).facts());   // 3DECKER-NX: what caused the stutters (stutter_*), numbers only
         } else if (SessionStats.read(c, id) != null) f.put("session", "too short for figures (about a minute of play)");
         return f;
@@ -628,6 +632,9 @@ final class FeedbackFlow {
 
     /** What the report's stutter_* lines are (LongFrames.Sum.facts), under them */
     static final String STUTTER_NOTE = "The stutter_ lines say how the game stuttered after its first minute: how many long frames, the longest one (ms), the seconds lost, and how much of that came from preparing graphics (shaders), textures, the graphics chip (gpu), files, the processor (cpu) or an unknown cause, in percent.";
+
+    /** 3DECKER-NX: what the report's battery_* lines are (BatteryPower.facts), under them */
+    static final String BATTERY_NOTE = "The battery_ lines say how much power the phone used while you played, in watts (average and highest), or that it was charging, and how hot its battery was (C). They say \"not available\" when the phone gives no reading that makes sense. Nothing else about your battery is in them.";
 
     /** 3DECKER-NX: what the report's missing_files line is (Feedback.missingFiles), under it */
     static final String MISSING_NOTE = "The missing_files line has the names of the game's own files that it asked for and did not find, 5 at most.";
