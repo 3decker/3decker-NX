@@ -133,6 +133,7 @@ final class UpdateSaves {
     /**
      * For what is left out of a copy, the newest earlier copy that has it: it stays besides the kept ones, whatever its size, until a copy has those saves again, for it may be the only one.
      * The same for a console with no save in newest at all: they may have been lost. So at most one copy more for each console or folder that newest lacks, and mostly one for all of them.
+     * Known limit: Dolphin writes files of its own among GameCube's and Wii's saves once it has been opened (Wii/shared2/sys/SYSCONF, GC/SRAM.raw), so "dolphin" then never counts as having none.
      * newest: the copy just made; away: how the names in the .zip begin of each picked save folder that is out of reach
      */
     static List<File> only(File dir, File newest, List<Left> left, List<String> away) {
