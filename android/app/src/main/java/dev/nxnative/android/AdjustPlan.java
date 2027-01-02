@@ -50,7 +50,7 @@ final class AdjustPlan {
     private int phase;         // 0 none, 1 B, 2 the second A
     private int knob = -1, why, trials, capSlow, back = -1, periodRun;
     private boolean broken, told;
-    private long started = -1, quiet, armAt, settled, lastEnd = Long.MIN_VALUE / 2, coolSince = -1, roomSince = -1;
+    private long started = -1, backAt, quiet, armAt, settled, lastEnd = Long.MIN_VALUE / 2, coolSince = -1, roomSince = -1;
     private double periodMin, periodLast;
 
     AdjustPlan(int goal) { this.goal = goal < SMOOTH || goal > COOL ? BALANCED : goal; }
@@ -118,7 +118,7 @@ final class AdjustPlan {
     void failed(long t, int r) {
         int k = Math.abs(r) - 1;
         if (r > 0) { held[k]--; if (phase != 0) end(t, false); closed[k] = true; }
-        else { held[k]++; back = k; if (phase != 0) broken = true; }   // (asked again at the next reading)
+        else { held[k]++; back = k; backAt = t + AdjustRun.AGAIN_MS; if (phase != 0) broken = true; }   // (asked again, and nothing else until then)
     }
 
     private int most(int k) { return k != RES ? 1 : goal == SMOOTH ? 2 : 1; }
@@ -147,7 +147,7 @@ final class AdjustPlan {
     int tick(long t, In in) {
         if (!in.playing) { quiet = t + RESUME_MS; recent.clear(); coolSince = roomSince = -1; if (phase != 0) broken = true; return 0; }
         if (started < 0) { started = t; quiet = Math.max(quiet, t + START_MS); }
-        if (back >= 0) { int k = back; back = -1; if (held[k] > 0) return give(k); }
+        if (back >= 0) { if (t < backAt) return 0; int k = back; back = -1; if (held[k] > 0) return give(k); }
         if (phase != 0 && (broken || t - armAt > ARM_MS)) { boolean count = !broken; int k = knob; boolean on = phase == 1; end(t, count); if (count) said(UNSURE); return on ? give(k) : 0; }
         if (in.cool) { if (coolSince < 0) coolSince = t; } else coolSince = -1;
         if (!in.fresh || !in.still) return 0;

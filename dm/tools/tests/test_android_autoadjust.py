@@ -10,7 +10,7 @@ import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = Path(__file__).resolve().parents[3]
 JAVA = REPO / 'android/app/src/main/java/dev/nxnative/android'
-TEST = REPO / 'android/app/src/jvmtest/java/dev/nxnative/android/AdjustPlanJvmTest.java'
+TESTS = [REPO / f'android/app/src/jvmtest/java/dev/nxnative/android/{n}JvmTest.java' for n in ('AdjustPlan', 'AdjustRun')]
 I18N = REPO / 'android/app/src/main/assets/3decker-nx/i18n'
 
 
@@ -21,11 +21,12 @@ def read(p): return Path(p).read_text(encoding='utf-8')
 class Jvm(unittest.TestCase):
     def test_simulated_games(self):
         with tempfile.TemporaryDirectory() as t:
-            r = javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', t, str(JAVA / 'AdjustPlan.java'), str(TEST)], capture_output=True, text=True)
+            r = javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', t, str(JAVA / 'AdjustPlan.java'), str(JAVA / 'AdjustRun.java'), *map(str, TESTS)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-            r = javarun.run(['java', '-ea', '-cp', t, 'dev.nxnative.android.AdjustPlanJvmTest'], capture_output=True, text=True)
-            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-            self.assertTrue(r.stdout.startswith('ok '), r.stdout)
+            for test in TESTS:
+                r = javarun.run(['java', '-ea', '-cp', t, 'dev.nxnative.android.' + test.stem], capture_output=True, text=True)
+                self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+                self.assertTrue(r.stdout.startswith('ok '), r.stdout)
 
 
 class Wiring(unittest.TestCase):
@@ -44,13 +45,19 @@ class Wiring(unittest.TestCase):
             self.assertRegex(m, r'^(KEY\b|Prefs\.gameKey\((FOUND|MARK), )', m)
         for setter in ('ResScale.set(', 'ResScale.push(', 'ResScale.pick(', 'ResScale.global(', 'Prefs.fpsCap(', 'GpuClock.mode(c, v', 'GpuDriver.select(', 'GpuDriver.choice', 'BatterySaver.set', 'frameGenSet', 'Lsfg.'):
             self.assertNotIn(setter, self.src)
-        self.assertEqual(re.findall(r'"(DM_\w+)", down', self.src), ['DM_VK_GPU_FLOOR'])   # the one engine switch it sends, besides the scale
+        self.assertEqual(re.findall(r'"(DM_\w+)", off', self.src), ['DM_VK_GPU_FLOOR'])   # the one engine switch it sends, besides the scale
 
     def test_the_players_picks_end_its_part(self):
         self.assertIn('AutoAdjust.userRes();', read(JAVA / 'ResScale.java'))
         self.assertIn('AutoAdjust.userCap();', read(JAVA / 'Prefs.java'))
         self.assertIn('AutoAdjust.newRun(this, id, genv);', read(JAVA / 'GameActivity.java'))
         self.assertIn('pref(c) && !AutoAdjust.on(c)', read(JAVA / 'AutoTune.java'))
+
+    def test_from_the_players_scale_and_not_over_another_helper(self):
+        self.assertIn('return ThermalGuard.holds() || HeatMode.holds() || AutoTune.holding();', self.src)
+        self.assertIn('AutoAdjust.startScale(c, id, quarters(c, id))', read(JAVA / 'ResScale.java'))   # the one place the run's scale comes from
+        self.assertEqual(re.findall(r'\bbase = (.*?);', read(JAVA / 'AdjustRun.java')), ['q'])
+        self.assertNotIn('base', re.sub(r'//.*', '', self.src))
 
     def test_no_slow_motion(self):
         act = read(JAVA / 'GameActivity.java')
@@ -60,8 +67,9 @@ class Wiring(unittest.TestCase):
         self.assertIn('return speedFree(c, id) &&', read(JAVA / 'HeatMode.java'))   # what heatHost.can30 asks: the speed does not follow the frame rate
 
     def test_the_mark(self):
-        apply = self.src[self.src.index('private static boolean apply('):]
-        self.assertLess(apply.index('if (!mark(c, k)) return false;'), apply.index('ResScale.sendLive'))   # written before the change
+        run = read(JAVA / 'AdjustRun.java')
+        change = run[run.index('private boolean change('):]
+        self.assertLess(change.index('mark(t, k)'), change.index('side.res('))   # written before the change
         self.assertIn('AutoAdjust.unmark();', re.search(r'public static void stopped\(\) \{.*', read(JAVA / 'ExitWatch.java')).group(0))   # the player's own closing
 
     def test_no_readings_in_the_log(self):

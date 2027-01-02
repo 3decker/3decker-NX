@@ -168,7 +168,9 @@ public final class AdjustPlanJvmTest {
         p.failed(t, r); check(p.held(0) == 0 && !p.trying(), "not made");
         p = new AdjustPlan(1); t = 0; for (r = 0; r == 0; ) { s.read(in); r = p.tick(t += 5_000, in); }
         for (r = 0; r == 0; ) { s.read(in); r = p.tick(t += 5_000, in); } check(r == -1, "the second A");
-        p.failed(t, r); check(p.held(0) == 1 && p.tick(t += 5_000, in) == -1 && p.held(0) == 0, "asked again");
+        p.failed(t, r); check(p.held(0) == 1, "still lowered");
+        for (int i = 0; i < 5; i++) check(p.tick(t += 5_000, in) == 0, "not asked at every reading");
+        check(p.tick(t += 5_000, in) == -1 && p.held(0) == 0, "asked again after 30 s");
         // closed by itself soon after a change: not in this run, twice: not again
         p = new AdjustPlan(1); p.closedAfter(0); check(!p.blocked(0) && p.say() == AdjustPlan.CLOSED, "once");
         for (t = 0; t < 900_000; t += 5_000) { s.read(in); check(p.tick(t, in) == 0, "not in this run"); }

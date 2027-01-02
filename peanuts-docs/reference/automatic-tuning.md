@@ -1,6 +1,6 @@
 # Automatic tuning
 
-3DECKER-NX. `AdjustPlan.java` is the rule, free of Android; `AutoAdjust.java` reads, applies, remembers and tells. Off by default: played against simulated games only (`AdjustPlanJvmTest`), not measured on a phone. Every number below comes from that or from `HeatPlan`, so each is a starting point.
+3DECKER-NX. `AdjustPlan.java` is the rule and `AdjustRun.java` the order of a run (when it may begin, the mark, the way back), both free of Android; `AutoAdjust.java` reads, applies, remembers and tells. Off by default: played against simulated games only (`AdjustPlanJvmTest`, `AdjustRunJvmTest`), not measured on a phone. Every number below comes from that or from `HeatPlan`, so each is a starting point.
 
 ## What it reads
 
@@ -42,13 +42,15 @@ It asks the phone for more or less; it sets no clock. It never changes the drive
 4. At most three tests a run, 2 minutes apart; a change tested twice without an answer, or that did not help, is not tested again.
 5. What is kept is watched. The clock floor comes back at the first window whose slow moments are 10 % worse, in its test too. 30 fps goes when the game does not hold 28.5 for three windows. What was kept for heat goes back after 2 cool minutes; the resolution goes up again after 3 minutes with room.
 
-The player's own pick of a resolution scale, a frame rate or a GPU clock for the game closes that change. Off, or another goal, takes everything back at once.
+The player's own pick of a resolution scale, a frame rate or a GPU clock for the game closes that change. Off, or another goal, takes everything back at once; what cannot be sent is tried again every 30 s, and the log says "as before" only when it was done.
+
+The resolution is counted down from the player's own scale for the run, never from the scale of the moment. While Heat guard, "When the phone gets hot" or Smart performance holds something lower, nothing begins or is measured and no scale is sent; a scale still to be given back waits until that helper has given back its own.
 
 ## What it remembers
 
 `auto_adjust_found@<title ID>`: one line for the driver, app version, Android build and goal; with any other, it starts again. "Reset settings" clears it.
 
-`auto_adjust_mark@<title ID>`: written before each change, removed after 2 minutes or when the player closes the game. If the next start finds it, Android's exit reason decides (`AdjustPlan.blames`): a crash, a hang, a failed start, an error exit, a signal other than SIGKILL, or an unknown end keeps that change out of the run, and the second time for good. Low memory, SIGKILL, the player's own closing and the system's other ends do not count against it.
+`auto_adjust_mark@<title ID>`: written before each change, removed after 2 minutes or when the player closes the game. If the next start finds it, Android's exit reason decides (`AdjustPlan.blames`): a crash, a hang, a failed start, an error exit, a signal other than SIGKILL, or an unknown end keeps that change out of the run, and the second time for good. Low memory, SIGKILL, the player's own closing and the system's other ends do not count against it. Android 10 keeps no exit reason: there every end within 2 minutes of a change counts, also swiping the game away.
 
 ## The second step: Mali and Switch 2
 
