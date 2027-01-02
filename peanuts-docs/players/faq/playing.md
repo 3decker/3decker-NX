@@ -256,6 +256,11 @@ Yes. Settings › Graphics › **CRT filter** is **Off**, **Scanlines**, **CRT**
 area. On a device with two screens, **CRT filter on the bottom screen** draws the same look on the game's companion screen too (Android 13 and
 later; not on a companion beside the game). The quick menu's **Display** tab changes it while you play.
 
+The older consoles have their own, each console apart: in the game's pause menu, or from that console's games, **Picture** › **Filter** is
+**Normal**, **Sharp**, **LCD** or **CRT**. **CRT** then offers **Lines** (an old TV's lines), **Stripes** (a home TV's upright color stripes)
+and **Slots** (an arcade screen's small color blocks); **LCD** offers **Grid** (a handheld's grid) and **Color** (each pixel in red, green and
+blue). Normal is the default.
+
 ### Can I change how the overlay looks?
 
 Yes. The switch on Settings › Graphics › **Overlay** turns it on; tap the row for its settings:

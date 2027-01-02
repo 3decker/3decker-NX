@@ -58,7 +58,9 @@ $stamp = Join-Path $lrd '.tdx-patch'
 $picture = (Join-Path $here '..\gbalib\patches\libretrodroid-picture.patch')
 # and one descriptor of a disc opened by documents closed once, not twice (gbalib's patches/libretrodroid-vfs-close.patch)
 $vfs = (Join-Path $here '..\gbalib\patches\libretrodroid-vfs-close.patch')
-$want = ((Get-FileHash $patch -Algorithm SHA256).Hash + '+' + (Get-FileHash $picture -Algorithm SHA256).Hash + '+' + (Get-FileHash $vfs -Algorithm SHA256).Hash)
+# and three more looks of the Picture settings' filters (gbalib's patches/libretrodroid-looks.patch), on top of them
+$looks = (Join-Path $here '..\gbalib\patches\libretrodroid-looks.patch')
+$want = ((Get-FileHash $patch -Algorithm SHA256).Hash + '+' + (Get-FileHash $picture -Algorithm SHA256).Hash + '+' + (Get-FileHash $vfs -Algorithm SHA256).Hash + '+' + (Get-FileHash $looks -Algorithm SHA256).Hash)
 if (-not (Test-Path $stamp) -or (Get-Content $stamp -Raw).Trim() -ne $want) {
     git -C $lrd checkout -q -- .
     $vk = Join-Path $lrd 'libretrodroid\src\main\cpp\vulkan'
@@ -69,6 +71,8 @@ if (-not (Test-Path $stamp) -or (Get-Content $stamp -Raw).Trim() -ne $want) {
     if ($LASTEXITCODE -ne 0) { throw 'the LibretroDroid picture patch does not apply' }
     git -C $lrd apply --whitespace=nowarn $vfs
     if ($LASTEXITCODE -ne 0) { throw 'the LibretroDroid file close patch does not apply' }
+    git -C $lrd apply --whitespace=nowarn $looks
+    if ($LASTEXITCODE -ne 0) { throw 'the LibretroDroid looks patch does not apply' }
     Set-Content -Path $stamp -Value $want -Encoding ascii
 }
 

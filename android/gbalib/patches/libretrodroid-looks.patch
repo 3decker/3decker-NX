@@ -1,0 +1,246 @@
+diff --git a/libretrodroid/src/main/cpp/shadermanager.cpp b/libretrodroid/src/main/cpp/shadermanager.cpp
+index b853a6a..fd72e57 100644
+--- a/libretrodroid/src/main/cpp/shadermanager.cpp
++++ b/libretrodroid/src/main/cpp/shadermanager.cpp
+@@ -150,6 +150,117 @@ const std::string ShaderManager::defaultSharpFragment =
+     "  gl_FragColor = vec4(tex.rgb, 1.0);\n"
+     "}\n";
+ 
++// 3DECKER-NX: three more looks, written for it (GPL-3.0-or-later, as this file). One pass and one texture sample each, as the looks above. The vertex shader
++// counts screen pixels for the tube's colour mask (gl_FragCoord is mediump here: too coarse on a big screen), in stripes of 1 pixel on a 720-line screen, 2 on 1080.
++const std::string ShaderManager::maskShaderVertex =
++    "#ifdef GL_FRAGMENT_PRECISION_HIGH\n"
++    "#define HIGHP highp\n"
++    "#else\n"
++    "#define HIGHP mediump\n"
++    "#endif\n"
++    "precision mediump float;\n"
++    "\n"
++    "attribute vec4 vPosition;\n"
++    "attribute vec2 vCoordinate;\n"
++    "uniform HIGHP vec2 textureSize;\n"
++    "uniform HIGHP vec2 screenSize;\n"
++    "\n"
++    "varying HIGHP vec2 coords;\n"
++    "varying HIGHP vec2 screenCoords;\n"
++    "varying HIGHP vec2 maskCoords;\n"
++    "\n"
++    "void main() {\n"
++    "  HIGHP float stripe = max(1.0, floor(min(screenSize.x, screenSize.y) / 480.0));\n"
++    "  coords = vCoordinate;\n"
++    "  screenCoords = coords * textureSize;\n"
++    "  maskCoords = (vPosition.xy * 0.5 + 0.5) * screenSize / stripe;\n"
++    "  gl_Position = vPosition;\n"
++    "}\n";
++
++// A home TV's aperture grille: upright red, green and blue stripes and the picture's lines, at least 3 pixels each
++const std::string ShaderManager::grilleShaderFragment =
++    "#ifdef GL_FRAGMENT_PRECISION_HIGH\n"
++    "#define HIGHP highp\n"
++    "#else\n"
++    "#define HIGHP mediump\n"
++    "#endif\n"
++    "precision mediump float;\n"
++    "\n"
++    "uniform lowp sampler2D texture;\n"
++    "uniform mediump float screenDensity;\n"
++    "varying HIGHP vec2 coords;\n"
++    "varying HIGHP vec2 screenCoords;\n"
++    "varying HIGHP vec2 maskCoords;\n"
++    "\n"
++    "void main() {\n"
++    "  mediump vec3 color = texture2D(texture, coords).rgb;\n"
++    "  color *= color;\n"
++    "  HIGHP float rows = max(1.0, ceil(3.0 / screenDensity));\n"
++    "  mediump float line = fract(screenCoords.y / rows) - 0.5;\n"
++    "  mediump float light = dot(color, vec3(0.299, 0.587, 0.114));\n"
++    "  mediump float beam = exp(-line * line * mix(9.0, 3.0, sqrt(light)));\n"
++    "  mediump float stripe = floor(mod(maskCoords.x, 3.0));\n"
++    "  mediump vec3 mask = vec3(float(stripe < 0.5), float(stripe > 0.5 && stripe < 1.5), float(stripe > 1.5));\n"
++    "  color *= mix(0.45, 1.0, beam) * mix(vec3(0.38), vec3(1.0), mask) * 2.0;\n"
++    "  gl_FragColor = vec4(sqrt(min(color, vec3(1.0))), 1.0);\n"
++    "}\n";
++
++// An arcade or shop TV's slot mask: short colour slots, each column half a slot from the one beside it
++const std::string ShaderManager::slotShaderFragment =
++    "#ifdef GL_FRAGMENT_PRECISION_HIGH\n"
++    "#define HIGHP highp\n"
++    "#else\n"
++    "#define HIGHP mediump\n"
++    "#endif\n"
++    "precision mediump float;\n"
++    "\n"
++    "uniform lowp sampler2D texture;\n"
++    "uniform mediump float screenDensity;\n"
++    "varying HIGHP vec2 coords;\n"
++    "varying HIGHP vec2 screenCoords;\n"
++    "varying HIGHP vec2 maskCoords;\n"
++    "\n"
++    "void main() {\n"
++    "  mediump vec3 color = texture2D(texture, coords).rgb;\n"
++    "  color *= color;\n"
++    "  mediump float stripe = floor(mod(maskCoords.x, 3.0));\n"
++    "  mediump float odd = floor(mod(maskCoords.x / 3.0, 2.0));\n"
++    "  mediump float slot = mod(maskCoords.y + odd * 3.0, 6.0);\n"
++    "  mediump vec3 mask = vec3(float(stripe < 0.5), float(stripe > 0.5 && stripe < 1.5), float(stripe > 1.5));\n"
++    "  color *= mix(vec3(0.45), vec3(1.0), mask) * (slot < 1.5 ? 0.4 : 1.0) * 1.9;\n"
++    "  gl_FragColor = vec4(sqrt(min(color, vec3(1.0))), 1.0);\n"
++    "}\n";
++
++// A handheld's colour screen: each picture pixel as a red, a green and a blue part with a thin dark line around (several pixels together when they are under 4 screen pixels)
++const std::string ShaderManager::colorLcdShaderFragment =
++    "#ifdef GL_FRAGMENT_PRECISION_HIGH\n"
++    "#define HIGHP highp\n"
++    "#else\n"
++    "#define HIGHP mediump\n"
++    "#endif\n"
++    "precision mediump float;\n"
++    "\n"
++    "uniform lowp sampler2D texture;\n"
++    "uniform HIGHP vec2 textureSize;\n"
++    "uniform mediump float screenDensity;\n"
++    "varying HIGHP vec2 coords;\n"
++    "varying HIGHP vec2 screenCoords;\n"
++    "\n"
++    "void main() {\n"
++    "  HIGHP float pixels = max(1.0, ceil(4.0 / screenDensity));\n"
++    "  HIGHP vec2 place = screenCoords / pixels;\n"
++    "  mediump vec2 cell = fract(place);\n"
++    "  mediump float edge = min(0.5, 1.0 / (screenDensity * pixels));\n"
++    "  mediump vec2 blend = 0.5 * (smoothstep(vec2(0.0), vec2(edge), cell) + smoothstep(vec2(1.0 - edge), vec2(1.0), cell));\n"
++    "  mediump vec3 color = texture2D(texture, (floor(place) + blend) * pixels / textureSize).rgb;\n"
++    "  color *= color;\n"
++    "  mediump vec3 away = abs(vec3(cell.x) - vec3(0.1667, 0.5, 0.8333));\n"
++    "  mediump vec3 parts = mix(vec3(0.3), vec3(1.0), 1.0 - smoothstep(vec3(0.08), vec3(0.30), away));\n"
++    "  mediump float rows = mix(0.35, 1.0, smoothstep(0.0, edge, cell.y) * (1.0 - smoothstep(1.0 - edge, 1.0, cell.y)));\n"
++    "  color *= parts * rows * 2.1;\n"
++    "  gl_FragColor = vec4(sqrt(min(color, vec3(1.0))), 1.0);\n"
++    "}\n";
++
+ const std::unordered_map<std::string, std::string> ShaderManager::cutUpscaleParams = {
+     { "USE_DYNAMIC_BLEND", "1" },
+     { "BLEND_MIN_CONTRAST_EDGE", "0.25" },
+@@ -1545,6 +1656,18 @@ ShaderManager::Chain ShaderManager::getShader(const ShaderManager::Config& confi
+         return { { { defaultShaderVertex, defaultSharpFragment, true, 1.0 } }, true };
+     }
+ 
++    case Type::SHADER_GRILLE: {
++        return { { { maskShaderVertex, grilleShaderFragment, true, 1.0 } }, true };
++    }
++
++    case Type::SHADER_SLOT: {
++        return { { { maskShaderVertex, slotShaderFragment, true, 1.0 } }, true };
++    }
++
++    case Type::SHADER_COLOR_LCD: {
++        return { { { maskShaderVertex, colorLcdShaderFragment, true, 1.0 } }, true };
++    }
++
+     case Type::SHADER_UPSCALE_CUT: {
+         std::string defines = buildDefines(cutUpscaleParams, config.params);
+         return { { {
+diff --git a/libretrodroid/src/main/cpp/shadermanager.h b/libretrodroid/src/main/cpp/shadermanager.h
+index 4407e8b..31e1bdd 100644
+--- a/libretrodroid/src/main/cpp/shadermanager.h
++++ b/libretrodroid/src/main/cpp/shadermanager.h
+@@ -51,6 +51,9 @@ public:
+         SHADER_UPSCALE_CUT = 4,
+         SHADER_UPSCALE_CUT2 = 5,
+         SHADER_UPSCALE_CUT3 = 6,
++        SHADER_GRILLE = 100,   // 3DECKER-NX: three more looks, numbered away from upstream's
++        SHADER_SLOT = 101,
++        SHADER_COLOR_LCD = 102,
+     };
+ 
+     struct Config {
+@@ -69,6 +72,10 @@ private:
+     static const std::string defaultSharpFragment;
+     static const std::string crtShaderFragment;
+     static const std::string lcdShaderFragment;
++    static const std::string maskShaderVertex;
++    static const std::string grilleShaderFragment;
++    static const std::string slotShaderFragment;
++    static const std::string colorLcdShaderFragment;
+ 
+     static const std::unordered_map<std::string, std::string> cutUpscaleParams;
+     static const std::string cutUpscaleVertex;
+diff --git a/libretrodroid/src/main/cpp/video.cpp b/libretrodroid/src/main/cpp/video.cpp
+index a75dbaf..8c2e2be 100644
+--- a/libretrodroid/src/main/cpp/video.cpp
++++ b/libretrodroid/src/main/cpp/video.cpp
+@@ -131,6 +131,8 @@ void Video::updateProgram() {
+ 
+         shader.gScreenDensityHandle = glGetUniformLocation(shader.gProgram, "screenDensity");
+ 
++        shader.gScreenSizeHandle = glGetUniformLocation(shader.gProgram, "screenSize");
++
+         shadersChain.push_back(shader);
+     });
+ 
+@@ -197,6 +199,10 @@ void Video::renderFrame() {
+ 
+         glUniform1f(shader.gScreenDensityHandle, getScreenDensity());
+ 
++        if (shader.gScreenSizeHandle != -1) {
++            glUniform2f(shader.gScreenSizeHandle, videoLayout.getScreenWidth(), videoLayout.getScreenHeight());
++        }
++
+         glDrawArrays(GL_TRIANGLES, 0, 6);
+ 
+         glDisableVertexAttribArray(shader.gvPositionHandle);
+diff --git a/libretrodroid/src/main/cpp/video.h b/libretrodroid/src/main/cpp/video.h
+index 05bd6b6..337f862 100644
+--- a/libretrodroid/src/main/cpp/video.h
++++ b/libretrodroid/src/main/cpp/video.h
+@@ -51,6 +51,7 @@ public:
+         GLint gPreviousPassTextureHandle = 0;
+         GLint gScreenDensityHandle = 0;
+         GLint gTextureSizeHandle = 0;
++        GLint gScreenSizeHandle = -1;   // 3DECKER-NX: the view in pixels, for a mask drawn on the screen's own
+     };
+ 
+     Video(
+diff --git a/libretrodroid/src/main/java/com/swordfish/libretrodroid/GLRetroView.kt b/libretrodroid/src/main/java/com/swordfish/libretrodroid/GLRetroView.kt
+index 7eb8602..0942486 100644
+--- a/libretrodroid/src/main/java/com/swordfish/libretrodroid/GLRetroView.kt
++++ b/libretrodroid/src/main/java/com/swordfish/libretrodroid/GLRetroView.kt
+@@ -413,6 +413,9 @@ class GLRetroView(
+             is ShaderConfig.CRT -> GLRetroShader(LibretroDroid.SHADER_CRT)
+             is ShaderConfig.LCD -> GLRetroShader(LibretroDroid.SHADER_LCD)
+             is ShaderConfig.Sharp -> GLRetroShader(LibretroDroid.SHADER_SHARP)
++            is ShaderConfig.Grille -> GLRetroShader(LibretroDroid.SHADER_GRILLE)
++            is ShaderConfig.Slot -> GLRetroShader(LibretroDroid.SHADER_SLOT)
++            is ShaderConfig.ColorLCD -> GLRetroShader(LibretroDroid.SHADER_COLOR_LCD)
+             is ShaderConfig.CUT -> GLRetroShader(
+                 LibretroDroid.SHADER_UPSCALE_CUT,
+                 buildParams(
+diff --git a/libretrodroid/src/main/java/com/swordfish/libretrodroid/LibretroDroid.java b/libretrodroid/src/main/java/com/swordfish/libretrodroid/LibretroDroid.java
+index 50eafa1..123c8cd 100644
+--- a/libretrodroid/src/main/java/com/swordfish/libretrodroid/LibretroDroid.java
++++ b/libretrodroid/src/main/java/com/swordfish/libretrodroid/LibretroDroid.java
+@@ -37,6 +37,9 @@ public class LibretroDroid {
+     public static final int SHADER_UPSCALE_CUT = 4;
+     public static final int SHADER_UPSCALE_CUT2 = 5;
+     public static final int SHADER_UPSCALE_CUT3 = 6;
++    public static final int SHADER_GRILLE = 100;   // 3DECKER-NX: three more looks
++    public static final int SHADER_SLOT = 101;
++    public static final int SHADER_COLOR_LCD = 102;
+ 
+     public static final String SHADER_UPSCALE_CUT_PARAM_USE_DYNAMIC_BLEND = "USE_DYNAMIC_BLEND";
+     public static final String SHADER_UPSCALE_CUT_PARAM_BLEND_MIN_CONTRAST_EDGE = "BLEND_MIN_CONTRAST_EDGE";
+diff --git a/libretrodroid/src/main/java/com/swordfish/libretrodroid/ShaderConfig.kt b/libretrodroid/src/main/java/com/swordfish/libretrodroid/ShaderConfig.kt
+index 5bf4514..c4cc4b6 100644
+--- a/libretrodroid/src/main/java/com/swordfish/libretrodroid/ShaderConfig.kt
++++ b/libretrodroid/src/main/java/com/swordfish/libretrodroid/ShaderConfig.kt
+@@ -24,6 +24,11 @@ sealed interface ShaderConfig {
+     object LCD : ShaderConfig
+     object Sharp : ShaderConfig
+ 
++    // 3DECKER-NX: three more looks
++    object Grille : ShaderConfig
++    object Slot : ShaderConfig
++    object ColorLCD : ShaderConfig
++
+     data class CUT(
+         val useDynamicBlend: Boolean = true,
+         val blendMinContrastEdge: Float = 0.0f,

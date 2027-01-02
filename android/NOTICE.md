@@ -204,7 +204,7 @@ The PC prepare tool ([`tools/pc-prep`](../tools/pc-prep/README.md)) carries Ryuj
 repository at that tag, built unchanged), with blip_buf (LGPL-2.1, `assets/licenses/mgba-blip_buf-LGPL-2.1.txt`) and inih (BSD-3-Clause, `assets/licenses/mgba-inih-BSD-3.txt`) inside it;
 [LibretroDroid](https://github.com/Swordfish90/LibretroDroid) 0.14.0 by Filippo Scognamiglio, GPL-3.0, with Google's [Oboe](https://github.com/google/oboe) (Apache-2.0,
 `assets/licenses/oboe-Apache-2.0.txt`) and the RetroArch team's [libretro-common](https://github.com/libretro/libretro-common) (MIT, `assets/licenses/libretro-common-MIT.txt`) inside it;
-with `android/gbalib/patches/libretrodroid-vfs-close.patch` (LibretroDroid's own later 7e3f6a728, by Filippo Scognamiglio);
+with `android/gbalib/patches/libretrodroid-vfs-close.patch` (LibretroDroid's own later 7e3f6a728, by Filippo Scognamiglio) and `libretrodroid-looks.patch` (three picture filters written for 3decker-NX, GPL-3.0-or-later);
 and [RadialGamePad](https://github.com/Swordfish90/RadialGamePad) 2.0.0 by Filippo Scognamiglio, GPL-3.0, the on-screen gamepad.
 
 **Nintendo DS** <!-- 3DECKER-NX --> (`android/ndslib`, built from source by `android/ndslib/build_nds.ps1` at the commits its README pins) runs on

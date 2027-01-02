@@ -8392,3 +8392,8 @@ Why do you like it? (optional)	Pourquoi cela vous plaît-il ? (facultatif)
 What would you change? (optional)	Que changeriez-vous ? (facultatif)
 How many stars for the whole app?	Combien d'étoiles pour toute l'app ?
 Answering is optional. Answers are public on GitHub: don't write personal data (email, phone). This is all that goes:	Répondre est facultatif. Les réponses sont publiques sur GitHub : n'écrivez pas de données personnelles (e-mail, téléphone). Voici tout ce qui est envoyé :
+Lines	Lignes
+Stripes	Bandes
+Slots	Fentes
+Color draws each pixel in red, green and blue, as a handheld's color screen.	Couleur dessine chaque pixel en rouge, vert et bleu, comme l'écran couleur d'une console portable.
+Stripes adds the upright color stripes of a home TV. Slots draws the small color blocks of an arcade screen.	Bandes ajoute les bandes de couleur verticales d'une TV de salon. Fentes dessine les petits blocs de couleur d'un écran de borne d'arcade.

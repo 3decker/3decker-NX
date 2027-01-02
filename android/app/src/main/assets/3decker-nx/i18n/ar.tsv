@@ -8389,3 +8389,8 @@ Why do you like it? (optional)	لماذا يعجبك؟ (اختياري)
 What would you change? (optional)	ماذا تود أن تغيّر؟ (اختياري)
 How many stars for the whole app?	كم نجمة للتطبيق كله؟
 Answering is optional. Answers are public on GitHub: don't write personal data (email, phone). This is all that goes:	الإجابة اختيارية. الإجابات علنية على GitHub: لا تكتب بيانات شخصية (البريد، الهاتف). هذا كل ما يُرسل:
+Lines	خطوط
+Stripes	شرائط
+Slots	فتحات
+Color draws each pixel in red, green and blue, as a handheld's color screen.	«اللون» يرسم كل بكسل بالأحمر والأخضر والأزرق، مثل شاشة جهاز محمول ملونة.
+Stripes adds the upright color stripes of a home TV. Slots draws the small color blocks of an arcade screen.	«شرائط» يضيف شرائط الألوان العمودية لتلفاز المنزل. «فتحات» يرسم كتل الألوان الصغيرة لشاشة ألعاب الأركيد.

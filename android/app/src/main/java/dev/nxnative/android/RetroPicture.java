@@ -4,8 +4,11 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.util.Log;
+import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import java.io.File;
 import java.io.IOException;
@@ -13,6 +16,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 
 import dev.peanuts.ui.Lang;
+import dev.peanuts.ui.PUi;
 import dev.peanuts.ui.Sheet;
 
 /**
@@ -55,8 +59,21 @@ final class RetroPicture {
         box.note(Lang.any(a, ds ? "Stretch uses the whole screen and changes the picture's shape." : "Stretch uses the whole screen and changes the picture's shape. Fill keeps the shape and cuts off the edges."));
         box.group(Sheet.heading(a, Lang.any(a, "Filter")));
         // LibretroDroid's upscaling filters (CUT) are left out: on a phone they doubled a Game Boy game's edges and drew over the space around the DS's screens
-        box.under(Sheet.tabs(a, words(a, "Normal", "Sharp", "LCD", "CRT"), v[1], i -> { v[1] = i; save.run(); }));
+        LinearLayout lcds = looks(a, RetroLook.LCDS, words(a, "Grid", "Color"), "Color draws each pixel in red, green and blue, as a handheld's color screen.", v, save);
+        LinearLayout crts = looks(a, RetroLook.CRTS, words(a, "Lines", "Stripes", "Slots"), "Stripes adds the upright color stripes of a home TV. Slots draws the small color blocks of an arcade screen.", v, save);
+        Runnable which = () -> {
+            lcds.setVisibility(RetroLook.family(v[1]) == RetroLook.LCD ? View.VISIBLE : View.GONE);
+            crts.setVisibility(RetroLook.family(v[1]) == RetroLook.CRT ? View.VISIBLE : View.GONE);
+        };
+        box.under(Sheet.tabs(a, words(a, "Normal", "Sharp", "LCD", "CRT"), RetroLook.family(v[1]), i -> {
+            v[1] = i == RetroLook.LCD ? RetroLook.LCDS[((PUi.Segmented) lcds.getChildAt(0)).selected()] : i == RetroLook.CRT ? RetroLook.CRTS[((PUi.Segmented) crts.getChildAt(0)).selected()] : i;
+            which.run();
+            save.run();
+        }));
         box.note(Lang.any(a, "Sharp shows clean pixels. LCD draws a handheld's grid and CRT an old TV's lines."));
+        which.run();
+        box.under(lcds);
+        box.under(crts);
         if (n64 || ps1 || psp || dc || Ps2.CONSOLE.equals(console) || Saturn.CONSOLE.equals(console) || X360.CONSOLE.equals(console)) {
             box.group(Sheet.heading(a, Lang.any(a, "Resolution")));
             box.under(Sheet.tabs(a, RetroLook.SCALES, v[2], i -> { v[2] = i; save.run(); }));
@@ -74,6 +91,18 @@ final class RetroPicture {
                 .setOnDismissListener(x -> { if (closed != null) closed.run(); }).show();
         Window w = d.getWindow();
         if (w != null && changed != null) w.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);   // the picture is seen as it changes
+    }
+
+    /** The looks of one filter (RetroLook.LCDS, CRTS) under it, with what they show; seen only while that filter is the one picked */
+    private static LinearLayout looks(Activity a, int[] looks, String[] names, String note, int[] v, Runnable save) {
+        LinearLayout part = new LinearLayout(a);
+        part.setOrientation(LinearLayout.VERTICAL);
+        part.addView(Sheet.tabs(a, names, RetroLook.place(looks, v[1]), i -> { v[1] = looks[i]; save.run(); }), PUi.fill());
+        TextView t = PUi.text(a, Lang.any(a, note), 13, R.color.bn_text_2, 400);   // as Sheet.Body.note
+        LinearLayout.LayoutParams p = PUi.fill();
+        p.topMargin = PUi.dp(a, Sheet.NOTE);
+        part.addView(t, p);
+        return part;
     }
 
     private static String[] words(Context c, String... en) {

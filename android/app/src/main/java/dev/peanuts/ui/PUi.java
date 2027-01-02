@@ -663,6 +663,9 @@ public final class PUi {
             select(sel);
         }
 
+        /** The choice picked now */
+        public int selected() { return selected; }
+
         public void select(int k) {
             selected = k;
             Context c = getContext();
