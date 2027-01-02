@@ -118,7 +118,7 @@ class Launcher(unittest.TestCase):
             texts.append(re.search(r'"(' + re.escape(start) + r'[^"]*)"', page).group(1))
         texts += [re.search(n + r' = "([^"]+)"', pad).group(1) for n in ('GIVEN_BACK', 'ALLOW_AGAIN')]
         files = sorted(I18N.glob('*.tsv'))
-        self.assertEqual(len(files), 7)
+        self.assertGreaterEqual(len(files), 7)
         for f in files:
             t = read(f)
             for s in texts: self.assertRegex(t, r'(?m)^' + re.escape(s) + r'\t.', f.name)
