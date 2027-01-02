@@ -635,7 +635,7 @@
     <string name="home_remove_name">Удалить %1$s?</string>
     <string name="home_remove_copy_message">Это копия игры в хранилище приложения (%1$s). Можно убрать только запись из списка или удалить и копию. Удаление необратимо. Исходный дамп, пакет и сохранения останутся.</string>
     <string name="home_remove_copy_message_save">Это копия игры в хранилище приложения (%1$s). Можно убрать только запись из списка или удалить и копию. Удаление необратимо. Исходный дамп, пакет и сохранения (%2$s) останутся.</string>
-    <string name="home_delete_copy_confirm">Удалено: %1$s. Действие необратимо.</string>
+    <string name="home_delete_copy_confirm">Будет удалено: %1$s. Действие необратимо.</string>
     <string name="err_not_all_deleted">Не удалось полностью удалить %1$s.</string>
     <string name="err_no_pack_found_next_to">Рядом с %2$s не найден пакет для %1$s.</string>
     <string name="err_folder_not_on_storage">Эта папка находится вне хранилища телефона (%1$s).</string>
@@ -1504,9 +1504,9 @@
     <string name="settings_home_layout">Вид главного экрана</string>
     <string name="game_delete_prepare_running">Идёт подготовка %1$s. Сначала остановите или завершите её.</string>
     <string name="game_delete_list_only">Исчезнет только запись в списке. В приложении нет пакета или рабочих файлов этой игры.</string>
-    <string name="game_delete_what">Убрано из списка и удалено из хранилища приложения:</string>
+    <string name="game_delete_what">Будет убрано из списка и удалено из хранилища приложения:</string>
     <string name="game_delete_copy_line">Копия игры в приложении (%1$s)</string>
-    <string name="game_delete_copy_kept">Копия игры сохранена, так как внутри есть папка сохранения.</string>
+    <string name="game_delete_copy_kept">Копия игры останется, так как внутри есть папка сохранения.</string>
     <string name="game_delete_not_touched">Ваша папка дампа и сохранения не затрагиваются. Вернуть игру можно через «Добавить игру».</string>
     <string name="game_delete_title">Удалить %1$s?</string>
     <string name="game_delete_done">Удалено: %1$s.</string>

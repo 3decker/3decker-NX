@@ -597,7 +597,7 @@
     <string name="home_remove_name">Kaldırılsın mı: %1$s?</string>
     <string name="home_remove_copy_message">Bu oyun, uygulamanın depolamasındaki bir kopya (%1$s). Yalnızca liste girdisini kaldırın veya kopyayı da silin (geri alınamaz; özgün dökümünüz, paket ve kayıtlarınız kalır).</string>
     <string name="home_remove_copy_message_save">Bu oyun, uygulamanın depolamasındaki bir kopya (%1$s). Yalnızca liste girdisini kaldırın veya kopyayı da silin (geri alınamaz; özgün dökümünüz, paket ve kayıtlarınız (%2$s) kalır).</string>
-    <string name="home_delete_copy_confirm">Silindi: %1$s. Bu geri alınamaz.</string>
+    <string name="home_delete_copy_confirm">Silinecek: %1$s. Bu geri alınamaz.</string>
     <string name="err_not_all_deleted">Tamamı silinemedi: %1$s.</string>
     <string name="err_no_pack_found_next_to">%2$s yanında %1$s için paket bulunamadı.</string>
     <string name="err_folder_not_on_storage">Bu klasör telefonun depolamasında değil (%1$s).</string>
@@ -644,7 +644,7 @@
     <string name="prepare_unsupported_version_of">Desteklenmeyen sürüm: %1$s</string>
     <string name="prepare_unsupported_version">Desteklenmeyen sürüm</string>
     <string name="prepare_preparing_name">Hazırlanıyor: %1$s</string>
-    <string name="prepare_forget_message">Silinen: hiçbir şey. Ekran işi göstermeyi bırakır.\n\nKalan: %1$s içindeki dosyaları, paket, dökümünüz ve kayıtlarınız. Aynı dökümü yeniden seçmek işi bulur.\n\nBölmenin korunan ilerlemesi (uygulamanın kendi depolamasındaki bir kopya), başka bir oyunun işi başlayınca silinir; o zamana kadar bitmemiş bölme ondan devam eder.</string>
+    <string name="prepare_forget_message">Hiçbir şey silinmeyecek. Ekran işi göstermeyi bırakır.\n\nKalan: %1$s içindeki dosyaları, paket, dökümünüz ve kayıtlarınız. Aynı dökümü yeniden seçmek işi bulur.\n\nBölmenin korunan ilerlemesi (uygulamanın kendi depolamasındaki bir kopya), başka bir oyunun işi başlayınca silinir; o zamana kadar bitmemiş bölme ondan devam eder.</string>
     <string name="err_not_deleted_holds">Silinmedi: %1$s, %2$s içeriyor veya onun içinde.</string>
     <string name="game_save_copied_to_app">Kaydınız uygulamanın depolamasına kopyalandı (%1$s). Eski klasör (%2$s) olduğu gibi kalır.</string>
     <string name="game_save_copy_failed">Kaydınız uygulamanın depolamasına kopyalanamadı (%1$s). Bu başlangıçta bulunduğu yerde oynanır: %2$s.</string>
@@ -1416,7 +1416,7 @@
     <string name="prepare_with_the_pack_inside_it">" içinde paketle birlikte"</string>
     <string name="prepare_n_the_split_s_kept">"\n· bölmenin saklanan ilerlemesi ve uygulamanın kendi depolamasında saklanan çevrilmiş gölgelendiriciler"</string>
     <string name="prepare_rewritten_code_split_and_translate">" (yeniden yazılmış kod, bölünmüş ve çevrilmiş gölgelendiriciler, işin ilerlemesi)"</string>
-    <string name="prepare_deleted_n_the_working_files">"Silinen:\n· şuradaki çalışma dosyaları: "</string>
+    <string name="prepare_deleted_n_the_working_files">"Silinecek:\n· şuradaki çalışma dosyaları: "</string>
     <string name="prepare_nits_code_is">"\nKodu: "</string>
     <string name="prepare_untested_version_try_anyway">" (test edilmemiş sürüm: Yine de dene)"</string>
     <string name="prepare_gb_free_now">" GB boş)."</string>

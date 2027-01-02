@@ -49,11 +49,11 @@ class NewConsoles(unittest.TestCase):
                 continue
             with self.subTest(console=key):
                 self.assertNotIn('UNTESTED', es + en, 'say what the phone showed (ConsoleIntro.onPhone)')
-                for lang in ('pt', 'fr', 'id', 'ko', 'th', 'ar'):
+                for lang in ('pt', 'fr', 'id', 'ko', 'th', 'ar', 'vi', 'ru'):
                     self.assertEqual(read(SRC / 'main/assets/3decker-nx/i18n' / (lang + '.tsv')).count('\n' + en.strip('"') + '\t'), 1, lang)
 
     def test_the_line_is_translated(self):
-        for lang in ('pt', 'fr', 'id', 'ko', 'th', 'ar'):
+        for lang in ('pt', 'fr', 'id', 'ko', 'th', 'ar', 'vi', 'ru'):
             self.assertEqual(read(SRC / 'main/assets/3decker-nx/i18n' / (lang + '.tsv')).count('\n' + UNTESTED + '\t'), 1, lang)
 
     def test_saves_of_one_that_left_are_still_copied(self):

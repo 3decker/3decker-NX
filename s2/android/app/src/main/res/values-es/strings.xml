@@ -604,7 +604,7 @@
     <string name="home_remove_name">¿Quitar %1$s?</string>
     <string name="home_remove_copy_message">Este juego es una copia en el almacenamiento de la app (%1$s). Quita solo la entrada de la lista, o elimina también la copia (no se puede deshacer; tu volcado original, el paquete y tus partidas se conservan).</string>
     <string name="home_remove_copy_message_save">Este juego es una copia en el almacenamiento de la app (%1$s). Quita solo la entrada de la lista, o elimina también la copia (no se puede deshacer; tu volcado original, el paquete y tus partidas (%2$s) se conservan).</string>
-    <string name="home_delete_copy_confirm">Eliminado: %1$s. No se puede deshacer.</string>
+    <string name="home_delete_copy_confirm">Se eliminará: %1$s. No se puede deshacer.</string>
     <string name="err_not_all_deleted">No se pudo eliminar todo de %1$s.</string>
     <string name="err_no_pack_found_next_to">No se encontró un paquete de %1$s junto a %2$s.</string>
     <string name="err_folder_not_on_storage">Esa carpeta no está en el almacenamiento de este teléfono (%1$s).</string>
@@ -652,7 +652,7 @@
     <string name="prepare_unsupported_version_of">Versión no compatible de %1$s</string>
     <string name="prepare_unsupported_version">Versión no compatible</string>
     <string name="prepare_preparing_name">Preparando %1$s</string>
-    <string name="prepare_forget_message">Eliminado: nada. La pantalla deja de mostrar la tarea.\n\nConservado: sus archivos en %1$s, el paquete, tu volcado y tus partidas. Al elegir de nuevo el mismo volcado se encuentra la tarea.\n\nEl progreso conservado de la división (una copia en el almacenamiento propio de la app) se elimina cuando empieza una tarea de otro juego; hasta entonces una división sin terminar continúa desde ahí.</string>
+    <string name="prepare_forget_message">No se eliminará nada. La pantalla deja de mostrar la tarea.\n\nConservado: sus archivos en %1$s, el paquete, tu volcado y tus partidas. Al elegir de nuevo el mismo volcado se encuentra la tarea.\n\nEl progreso conservado de la división (una copia en el almacenamiento propio de la app) se elimina cuando empieza una tarea de otro juego; hasta entonces una división sin terminar continúa desde ahí.</string>
     <string name="err_not_deleted_holds">No eliminado: %1$s contiene %2$s o está dentro de él.</string>
     <string name="game_save_copied_to_app">Tu partida se copió en el almacenamiento de la app (%1$s). La carpeta anterior %2$s se conserva tal como estaba.</string>
     <string name="game_save_copy_failed">No se pudo copiar tu partida en el almacenamiento de la app (%1$s). Este inicio la usa donde está, %2$s.</string>
@@ -1431,7 +1431,7 @@
     <string name="prepare_with_the_pack_inside_it">" con el paquete dentro"</string>
     <string name="prepare_n_the_split_s_kept">"\n· el progreso conservado de la división y los shaders traducidos guardados en el almacenamiento propio de la app"</string>
     <string name="prepare_rewritten_code_split_and_translate">" (código reescrito, shaders divididos y traducidos, el progreso de la tarea)"</string>
-    <string name="prepare_deleted_n_the_working_files">"Eliminado:\n· los archivos de trabajo en "</string>
+    <string name="prepare_deleted_n_the_working_files">"Se eliminarán:\n· los archivos de trabajo en "</string>
     <string name="prepare_nits_code_is">"\nSu código es "</string>
     <string name="prepare_untested_version_try_anyway">" (versión sin probar: Probar de todos modos)"</string>
     <string name="prepare_gb_free_now">" GB libres ahora)."</string>

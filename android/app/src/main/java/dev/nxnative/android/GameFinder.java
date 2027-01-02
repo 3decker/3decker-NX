@@ -42,7 +42,7 @@ final class GameFinder {
     static void open(Activity a) {
         String lang = dev.peanuts.ui.Lang.lang(a);
         android.content.Context app = a.getApplicationContext();
-        CompatList.fromTable = s -> dev.peanuts.ui.Lang.any(app, s);   // 3DECKER-NX: this page's texts are pairs in code; Indonesian, Korean, Thai, French and Arabic come from the tables
+        CompatList.fromTable = s -> dev.peanuts.ui.Lang.any(app, s);   // 3DECKER-NX: this page's texts are pairs in code; Indonesian, Korean, Thai, French, Arabic, Vietnamese and Russian come from the tables
         boolean hasS2 = !S2.profiles().isEmpty();
         List<CompatList.Game> all = load(a);
 

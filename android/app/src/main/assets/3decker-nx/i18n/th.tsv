@@ -2212,7 +2212,7 @@ Build the game first. Its companion is installed next to the build.	เตรี
 Catalog not loaded. Check the connection.	ยังไม่ได้โหลดแคตตาล็อก ตรวจการเชื่อมต่อ
 Checking the catalog…	กำลังตรวจแคตตาล็อก…
 Removing the companion…	กำลังลบจอคู่หู…
-The dual-screen companion is deleted from this device. The catalog can install it again.	จอคู่หูแบบสองจอถูกลบออกจากเครื่องนี้ ติดตั้งใหม่จากแคตตาล็อกได้
+The dual-screen companion is deleted from this device. The catalog can install it again.	จอคู่หูแบบสองจอจะถูกลบออกจากเครื่องนี้ ติดตั้งใหม่จากแคตตาล็อกได้
 Versions	เวอร์ชัน
 Add again	เพิ่มอีกครั้ง
 Added where the game cannot read it. Delete it and add the mod's download again	ถูกเพิ่มในที่ที่เกมอ่านไม่ได้ ลบแล้วเพิ่มไฟล์ดาวน์โหลดของม็อดอีกครั้ง
@@ -4277,7 +4277,7 @@ This app version makes shaders in a new way, so this game's shaders are made aga
 {} game in your list	{} เกมในรายการของคุณ
 {} games in your list	{} เกมในรายการของคุณ
 {} Install it anyway? The installed version stays on this device, and Versions can switch back to it.	{} ติดตั้งต่อไปไหม เวอร์ชันที่ติดตั้งอยู่ยังอยู่ในเครื่อง และ เวอร์ชัน สลับกลับได้
-{}'s dual-screen companion is deleted from this device. The game and its saves stay.	จอคู่หูแบบสองจอของ {} ถูกลบออกจากเครื่องนี้ เกมและเซฟยังอยู่
+{}'s dual-screen companion is deleted from this device. The game and its saves stay.	จอคู่หูแบบสองจอของ {} จะถูกลบออกจากเครื่องนี้ เกมและเซฟยังอยู่
 Installed {} {} into {}	ติดตั้ง {} {} ลง {} แล้ว
 Installing {} {}…	กำลังติดตั้ง {} {}…
 Installing from the file… {} %	กำลังติดตั้งจากไฟล์… {} %
@@ -4304,8 +4304,8 @@ Cheats for {}	สูตรโกงสำหรับ {}
 Could not remove {}.	ลบ {} ไม่ได้
 Could not turn {} off. Its files are as they were.	ปิด {} ไม่ได้ ไฟล์ยังเหมือนเดิม
 Could not turn {} on. Its files are as they were.	เปิด {} ไม่ได้ ไฟล์ยังเหมือนเดิม
-Its {} leave the game from the next start. Its files are deleted from this device. The game and its saves are not changed.	{} ของมันจะหายจากเกมตั้งแต่การเริ่มครั้งถัดไป ไฟล์ถูกลบออกจากเครื่องนี้ เกมและเซฟไม่เปลี่ยน
-Its files are deleted from this device. The game and its saves are not changed.	ไฟล์ถูกลบออกจากเครื่องนี้ เกมและเซฟไม่เปลี่ยน
+Its {} leave the game from the next start. Its files are deleted from this device. The game and its saves are not changed.	{} ของมันจะหายจากเกมตั้งแต่การเริ่มครั้งถัดไป ไฟล์จะถูกลบออกจากเครื่องนี้ เกมและเซฟไม่เปลี่ยน
+Its files are deleted from this device. The game and its saves are not changed.	ไฟล์จะถูกลบออกจากเครื่องนี้ เกมและเซฟไม่เปลี่ยน
 Made for {}. Each was looked up in {}: it runs at its new place only where the code there is the code it was made for.	ทำมาสำหรับ {} ค้นหาแต่ละอันใน {}: จะทำงานที่ตำแหน่งใหม่เฉพาะเมื่อโค้ดตรงนั้นเป็นโค้ดที่ทำมาให้
 Made for {}. Its place was found again in {} by the code around it, and the code there is the code it was made for.	ทำมาสำหรับ {} พบตำแหน่งใน {} อีกครั้งจากโค้ดรอบๆ และโค้ดตรงนั้นเป็นโค้ดที่ทำมาให้
 Made for {}. Looking up each cheat's place in {}.	ทำมาสำหรับ {} กำลังค้นตำแหน่งของแต่ละสูตรใน {}
@@ -4330,10 +4330,10 @@ checking the catalog…	กำลังตรวจแคตตาล็อก�
 Installed version {}. It shows on the second screen the next time the game starts.	ติดตั้งเวอร์ชัน {} แล้ว จะแสดงบนจอที่สองเมื่อเกมเริ่มครั้งถัดไป
 {} is active	{} ใช้งานอยู่
 {} is active. It loads at the game's next start.	{} ใช้งานอยู่ จะโหลดเมื่อเกมเริ่มครั้งถัดไป
-{}'s companion (every version on this device) is deleted. The catalog can install it again. The game and its saves stay.	จอคู่หูของ {} (ทุกเวอร์ชันบนเครื่องนี้) ถูกลบ ติดตั้งใหม่จากแคตตาล็อกได้ เกมและเซฟยังอยู่
+{}'s companion (every version on this device) is deleted. The catalog can install it again. The game and its saves stay.	จอคู่หูของ {} (ทุกเวอร์ชันบนเครื่องนี้) จะถูกลบ ติดตั้งใหม่จากแคตตาล็อกได้ เกมและเซฟยังอยู่
 Could not forget it: {}	ลืมไม่ได้: {}
 Forget {}?	ลืม {} ไหม
-Its files are deleted from this device. It can be downloaded again from the catalog.	ไฟล์ถูกลบออกจากเครื่องนี้ ดาวน์โหลดใหม่จากแคตตาล็อกได้
+Its files are deleted from this device. It can be downloaded again from the catalog.	ไฟล์จะถูกลบออกจากเครื่องนี้ ดาวน์โหลดใหม่จากแคตตาล็อกได้
 newest first	ใหม่สุดก่อน
 Version {}	เวอร์ชัน {}
 Importing the game files{}	กำลังนำเข้าไฟล์เกม{}
@@ -4378,7 +4378,7 @@ While you play, the game is on the TV and its companion on {}.	ขณะเล�
 While you play, the game is on the TV and its companion on the {} screen. The {} screen is off.	ขณะเล่น เกมอยู่บนทีวีและจอคู่หูอยู่บนจอ {} จอ {} ปิดอยู่
 Bilinear (fastest, softest)	Bilinear (เร็วสุด นุ่มสุด)
 {}, in use	{}, ใช้อยู่
-Deleted: the app's copy of this driver.\n\nKept: the zip you installed it from, your games, packs and saves. This removes the driver for every game in the app. Games that picked it will use System.	ลบแล้ว: สำเนาไดรเวอร์นี้ของแอป\n\nเก็บไว้: zip ที่คุณติดตั้งจาก เกม แพ็ก และเซฟของคุณ การลบนี้เอาไดรเวอร์ออกจากทุกเกมในแอป เกมที่เลือกไว้จะใช้ ระบบ
+Will be deleted: the app's copy of this driver.\n\nKept: the zip you installed it from, your games, packs and saves. This removes the driver for every game in the app. Games that picked it will use System.	จะถูกลบ: สำเนาไดรเวอร์นี้ของแอป\n\nเก็บไว้: zip ที่คุณติดตั้งจาก เกม แพ็ก และเซฟของคุณ การลบนี้เอาไดรเวอร์ออกจากทุกเกมในแอป เกมที่เลือกไว้จะใช้ ระบบ
 Install {}?	ติดตั้ง {} ไหม
 It is made for {}. This phone's GPU is {}, so games may not start with it. You can pick System again at any time.	ทำมาสำหรับ {} GPU ของโทรศัพท์นี้คือ {} เกมจึงอาจเริ่มกับมันไม่ได้ เลือก ระบบ อีกครั้งได้ทุกเมื่อ
 Not made for this phone's {}	ไม่ได้ทำมาสำหรับ {} ของโทรศัพท์นี้
@@ -4527,7 +4527,7 @@ What the build needs: the .nup it imports and the pack it makes, a rough estimat
 Where the build goes: its .nup and its pack. The default is Settings › Library's first build folder; Add folder there adds another.	ที่ที่บิลด์จะไป: .nup และแพ็ก ค่าเริ่มต้นคือโฟลเดอร์บิลด์แรกใน การตั้งค่า › คลังเกม เพิ่มโฟลเดอร์ ที่นั่นเพิ่มอีกได้
 Could not add the shortcut: {}	เพิ่มทางลัดไม่ได้: {}
 Native (sharpest, slowest)	Native (คมสุด ช้าสุด)
-Deleted: this driver's copy inside the app ({}).\n\nKept: the zip you installed it from, your games, packs and saves. The game uses the phone's own driver until you pick another.	ลบแล้ว: สำเนาไดรเวอร์นี้ในแอป ({})\n\nเก็บไว้: zip ที่คุณติดตั้งจาก เกม แพ็ก และเซฟ เกมใช้ไดรเวอร์ของโทรศัพท์จนกว่าคุณเลือกอันอื่น
+Will be deleted: this driver's copy inside the app ({}).\n\nKept: the zip you installed it from, your games, packs and saves. The game uses the phone's own driver until you pick another.	จะถูกลบ: สำเนาไดรเวอร์นี้ในแอป ({})\n\nเก็บไว้: zip ที่คุณติดตั้งจาก เกม แพ็ก และเซฟ เกมใช้ไดรเวอร์ของโทรศัพท์จนกว่าคุณเลือกอันอื่น
 GPU driver installed and picked: {}	ติดตั้งและเลือกไดรเวอร์ GPU: {}
 GPU driver not installed: {}	ไม่ได้ติดตั้งไดรเวอร์ GPU: {}
 Installing {}…	กำลังติดตั้ง {}…
@@ -4718,8 +4718,8 @@ Adding to {}	กำลังเพิ่มใน {}
 The zip could not be read ({}). Nothing was added.	อ่าน zip ไม่ได้ ({}) ไม่ได้เพิ่มอะไร
 This zip is a mod for {}.	zip นี้คือม็อดของ {}
 Which game is this mod for?	ม็อดนี้สำหรับเกมไหน
-{} and its files are deleted from this device, and the builds with mods made with it. The game and its saves are not changed.	{} และไฟล์ของมันถูกลบออกจากเครื่องนี้ พร้อมเตรียมพร้อมม็อดที่สร้างด้วยมัน เกมและเซฟไม่เปลี่ยน
-{} and its files are deleted from this device. The game and its saves are not changed.	{} และไฟล์ของมันถูกลบออกจากเครื่องนี้ เกมและเซฟไม่เปลี่ยน
+{} and its files are deleted from this device, and the builds with mods made with it. The game and its saves are not changed.	{} และไฟล์ของมันจะถูกลบออกจากเครื่องนี้ พร้อมเตรียมพร้อมม็อดที่สร้างด้วยมัน เกมและเซฟไม่เปลี่ยน
+{} and its files are deleted from this device. The game and its saves are not changed.	{} และไฟล์ของมันจะถูกลบออกจากเครื่องนี้ เกมและเซฟไม่เปลี่ยน
 {} is off from the game's next start.	{} ปิดตั้งแต่เกมเริ่มครั้งถัดไป
 {} is on from the game's next start.	{} เปิดตั้งแต่เกมเริ่มครั้งถัดไป
 {} was made for another version of {}, so it cannot run as it is. Its mod kit converts it on this device in about a minute, and you do not add it again. Its files stay on this device. Its own code goes, it cannot run here.	{} ทำมาสำหรับ {} เวอร์ชันอื่น จึงรันตามที่เป็นไม่ได้ ชุดม็อดจะแปลงบนเครื่องนี้ในประมาณหนึ่งนาที และไม่ต้องเพิ่มใหม่ ไฟล์ยังอยู่บนเครื่องนี้ โค้ดของมันเองจะหายไป รันที่นี่ไม่ได้
@@ -4781,8 +4781,8 @@ Send a friend request to {}?	ส่งคำขอเป็นเพื่อน
 Show {} on your Nextendo profile too?	แสดง {} บนโปรไฟล์ Nextendo ด้วยไหม
 Shown next to {}'s name in online matches. Pick any country, or keep the phone's own.	แสดงข้างชื่อของ {} ในการแข่งออนไลน์ เลือกประเทศใดก็ได้ หรือใช้ของโทรศัพท์
 The phone's own ({})	ของโทรศัพท์ ({})
-The sign-in is removed from this device and ended at Nextendo. {} plays offline until you connect again. The Nextendo account itself stays as it is.	การลงชื่อเข้าถูกลบออกจากเครื่องนี้และจบที่ Nextendo {} จะเล่นออฟไลน์จนกว่าคุณต่อใหม่ บัญชี Nextendo เองยังเหมือนเดิม
-The sign-in is removed from this device. Another user here plays with the same Nextendo account, so it stays signed in at Nextendo. {} plays offline until you connect again.	การลงชื่อเข้าถูกลบออกจากเครื่องนี้ ผู้ใช้อื่นที่นี่ใช้บัญชี Nextendo เดียวกัน จึงยังลงชื่อเข้าที่ Nextendo {} จะเล่นออฟไลน์จนกว่าคุณต่อใหม่
+The sign-in is removed from this device and ended at Nextendo. {} plays offline until you connect again. The Nextendo account itself stays as it is.	การลงชื่อเข้าจะถูกลบออกจากเครื่องนี้และจบที่ Nextendo {} จะเล่นออฟไลน์จนกว่าคุณต่อใหม่ บัญชี Nextendo เองยังเหมือนเดิม
+The sign-in is removed from this device. Another user here plays with the same Nextendo account, so it stays signed in at Nextendo. {} plays offline until you connect again.	การลงชื่อเข้าจะถูกลบออกจากเครื่องนี้ ผู้ใช้อื่นที่นี่ใช้บัญชี Nextendo เดียวกัน จึงยังลงชื่อเข้าที่ Nextendo {} จะเล่นออฟไลน์จนกว่าคุณต่อใหม่
 Your friend code: {}	รหัสเพื่อนของคุณ: {}
 Your Nextendo profile shows {} now.	ตอนนี้โปรไฟล์ Nextendo ของคุณแสดง {}
 This NSP is encrypted. The app reads only the plain NSPs that NSP Box writes (it has no keys and needs none). Make the NSP with NSP Box, or use a .nup or a dump folder.	NSP นี้เข้ารหัสอยู่ แอปอ่านเฉพาะ NSP ธรรมดาที่ NSP Box เขียน (ไม่มีคีย์และไม่ต้องใช้) สร้าง NSP ด้วย NSP Box หรือใช้ .nup หรือโฟลเดอร์ดัมพ์
@@ -4881,7 +4881,7 @@ The last game {}, {}. Settings › Help › Share log sends its log.	เกม�
 This game uses its own GPU driver, {}; this screen checked {}. The check before the game starts uses the game's driver, and its result can differ from this one.	เกมนี้ใช้ไดรเวอร์ GPU ของตัวเอง {} แต่หน้านี้ตรวจ {} การตรวจก่อนเกมเริ่มใช้ไดรเวอร์ของเกม และผลอาจต่างจากนี้
 Import again keeps the old .nup until the new one is complete, so both are on the storage for a while. The new one needs about {} free in {}, and {} is free now. Free up {} and tap Import again. Nothing was changed.	นำเข้าอีกครั้ง จะเก็บ .nup เก่าจนกว่าอันใหม่จะครบ ทั้งสองจึงอยู่บนพื้นที่ชั่วคราว อันใหม่ต้องมีพื้นที่ว่างประมาณ {} ใน {} และตอนนี้ว่าง {} เพิ่มพื้นที่ว่าง {} แล้วแตะ นำเข้าอีกครั้ง ไม่มีอะไรเปลี่ยน
 Import again makes the .nup from your game files, and not all of them were found. Missing: {}. Looked in {}, two folders deep, and at the files added on the game page. Put the files back, or set their folders in Settings › Library, then tap Import again. Nothing was changed.	นำเข้าอีกครั้ง สร้าง .nup จากไฟล์เกมของคุณ และพบไม่ครบ ที่ขาด: {} ดูใน {} ลึกสองโฟลเดอร์ และที่ไฟล์ซึ่งเพิ่มในหน้าเกม ใส่ไฟล์กลับ หรือตั้งโฟลเดอร์ใน การตั้งค่า › คลังเกม แล้วแตะ นำเข้าอีกครั้ง ไม่มีอะไรเปลี่ยน
-This makes the .nup of {} again from your game files, with the DLC found now, then builds the game again. It takes about 25 minutes, in the background.\n\nDeleted: the .nup that is there now ({}, {}). It is replaced only when the new one is complete: if the import fails or is stopped, the game stays as it is.\n\nKept: your saves, mods and settings, and the built game until the new build replaces it.\n\n{}Found: {}. These files must stay in their folders until the import is done.	จะสร้าง .nup ของ {} ใหม่จากไฟล์เกมของคุณ พร้อม DLC ที่พบตอนนี้ แล้วเตรียมเกมใหม่ ใช้เวลาประมาณ 25 นาที ในเบื้องหลัง\n\nลบ: .nup ที่มีตอนนี้ ({}, {}) จะถูกแทนที่เฉพาะเมื่ออันใหม่ครบ: ถ้านำเข้าไม่สำเร็จหรือถูกหยุด เกมยังเหมือนเดิม\n\nเก็บ: เซฟ ม็อด การตั้งค่า และเกมที่เตรียมแล้วจนกว่าเตรียมใหม่จะแทน\n\n{}พบ: {} ไฟล์เหล่านี้ต้องอยู่ในโฟลเดอร์เดิมจนกว่าการนำเข้าจะเสร็จ
+This makes the .nup of {} again from your game files, with the DLC found now, then builds the game again. It takes about 25 minutes, in the background.\n\nWill be deleted: the .nup that is there now ({}, {}). It is replaced only when the new one is complete: if the import fails or is stopped, the game stays as it is.\n\nKept: your saves, mods and settings, and the built game until the new build replaces it.\n\n{}Found: {}. These files must stay in their folders until the import is done.	จะสร้าง .nup ของ {} ใหม่จากไฟล์เกมของคุณ พร้อม DLC ที่พบตอนนี้ แล้วเตรียมเกมใหม่ ใช้เวลาประมาณ 25 นาที ในเบื้องหลัง\n\nจะถูกลบ: .nup ที่มีตอนนี้ ({}, {}) จะถูกแทนที่เฉพาะเมื่ออันใหม่ครบ: ถ้านำเข้าไม่สำเร็จหรือถูกหยุด เกมยังเหมือนเดิม\n\nเก็บ: เซฟ ม็อด การตั้งค่า และเกมที่เตรียมแล้วจนกว่าเตรียมใหม่จะแทน\n\n{}พบ: {} ไฟล์เหล่านี้ต้องอยู่ในโฟลเดอร์เดิมจนกว่าการนำเข้าจะเสร็จ
 {} · {} · from {}	{} · {} · จาก {}
 Version {} is available	มีเวอร์ชัน {}
 You have {}. Install over it: saves, packs and settings are kept.	คุณมี {} ติดตั้งทับ: เซฟ แพ็ก และการตั้งค่ายังอยู่
@@ -4899,7 +4899,7 @@ The saves folder {} needs All files access, which the app does not have now. All
 {} files, {}, in the zip you picked, checked file by file. Import save… brings it back. A copy stays in the app (Restore saves lists it).	{} ไฟล์, {}, ใน zip ที่คุณเลือก ตรวจทีละไฟล์ นำเข้าเซฟ… จะนำกลับมา สำเนาหนึ่งยังอยู่ในแอป (กู้คืนเซฟ แสดงไว้)
 {} files, {}, with the device save, checked file by file. The app never deletes a backup.	{} ไฟล์, {}, พร้อมเซฟเครื่อง ตรวจทีละไฟล์ แอปไม่เคยลบข้อมูลสำรอง
 {} files, {}, with the device save, in the zip you picked, checked file by file. Import save… brings it back. A copy stays in the app (Restore saves lists it).	{} ไฟล์, {}, พร้อมเซฟเครื่อง ใน zip ที่คุณเลือก ตรวจทีละไฟล์ นำเข้าเซฟ… จะนำกลับมา สำเนาหนึ่งยังอยู่ในแอป (กู้คืนเซฟ แสดงไว้)
-{} is replaced with {}. It is backed up first (checked), so Restore saves… can undo this. No backup is deleted.{}\n\nSave: {}\nBackup of it: {}	{} ถูกแทนด้วย {} โดยสำรองก่อน (ตรวจแล้ว) กู้คืนเซฟ… จึงย้อนได้ ไม่มีข้อมูลสำรองถูกลบ{}\n\nเซฟ: {}\nข้อมูลสำรอง: {}
+{} is replaced with {}. It is backed up first (checked), so Restore saves… can undo this. No backup is deleted.{}\n\nSave: {}\nBackup of it: {}	{} จะถูกแทนด้วย {} โดยสำรองก่อน (ตรวจแล้ว) กู้คืนเซฟ… จึงย้อนได้ ไม่มีข้อมูลสำรองถูกลบ{}\n\nเซฟ: {}\nข้อมูลสำรอง: {}
 {} starts from the beginning{}. The old save ({} files, {}) is in Restore saves.	{} เริ่มจากต้น{} เซฟเก่า ({} ไฟล์, {}) อยู่ใน กู้คืนเซฟ
 {} users have a save of {}. Import which?	มีผู้ใช้ {} คนที่มีเซฟของ {} นำเข้าอันไหน
 {}\nZip: {}	{}\nZip: {}
@@ -5850,7 +5850,7 @@ Converting the game's code takes a few minutes, in the background. The shaders a
 Delete the prepared pack too…	ลบแพ็กที่เตรียมไว้ด้วย…
 Delete working files…	ลบไฟล์ทำงาน…
 Deleted. Your game files and saves are untouched.	ลบแล้ว ไฟล์เกมและเซฟของคุณไม่ถูกแตะ
-Deleted: nothing. The screen stops showing the job.\n\nKept: its files in {}, the pack, your dump and your saves. Picking the same dump again finds the job.\n\nThe split's kept progress (a copy in the app's own storage) is deleted when a job of another game starts; until then an unfinished split resumes from it.	ลบ: ไม่มี หน้าจอจะหยุดแสดงงาน\n\nเก็บ: ไฟล์ใน {} แพ็ก ดัมพ์ และเซฟของคุณ เลือกดัมพ์เดิมอีกครั้งจะพบงาน\n\nความคืบหน้าการแบ่งที่เก็บไว้ (สำเนาในพื้นที่ของแอปเอง) จะถูกลบเมื่องานของเกมอื่นเริ่ม จนกว่าจะถึงตอนนั้น การแบ่งที่ไม่เสร็จจะทำต่อจากมัน
+Nothing will be deleted. The screen stops showing the job.\n\nKept: its files in {}, the pack, your dump and your saves. Picking the same dump again finds the job.\n\nThe split's kept progress (a copy in the app's own storage) is deleted when a job of another game starts; until then an unfinished split resumes from it.	จะไม่มีอะไรถูกลบ หน้าจอจะหยุดแสดงงาน\n\nเก็บ: ไฟล์ใน {} แพ็ก ดัมพ์ และเซฟของคุณ เลือกดัมพ์เดิมอีกครั้งจะพบงาน\n\nความคืบหน้าการแบ่งที่เก็บไว้ (สำเนาในพื้นที่ของแอปเอง) จะถูกลบเมื่องานของเกมอื่นเริ่ม จนกว่าจะถึงตอนนั้น การแบ่งที่ไม่เสร็จจะทำต่อจากมัน
 Deleting…	กำลังลบ…
 Forget this job…	ลืมงานนี้…
 Game files: {}\nVersion: {}\nWorking files: {}\nBuild: {}	ไฟล์เกม: {}\nเวอร์ชัน: {}\nไฟล์ทำงาน: {}\nบิลด์: {}
@@ -5878,7 +5878,7 @@ Use an existing pack…	ใช้แพ็กที่มีอยู่…
 {}\n\nDump: {}\nWorking files: {}\nPack: {}\nLogs: {}	{}\n\nดัมพ์: {}\nไฟล์ทำงาน: {}\nแพ็ก: {}\nlog: {}
 {} is ready to play. {}	{} พร้อมเล่น {}
 built with Try anyway	เตรียมด้วย ลองดูเลย
-Deleted:	ลบแล้ว:
+Will be deleted:	จะถูกลบ:
 · the working files in {} (rewritten code, split and translated shaders, the job's progress)	· ไฟล์ทำงานใน {} (โค้ดที่เขียนใหม่ เชเดอร์ที่แบ่งและแปลง ความคืบหน้าของงาน)
 · the split's kept progress and the translated shaders kept in the app's own storage	· ความคืบหน้าการแบ่งที่เก็บไว้และเชเดอร์ที่แปลงแล้วที่เก็บในพื้นที่ของแอปเอง
 · the prepared pack and its shader library in {}	· แพ็กที่เตรียมไว้และไลบรารีเชเดอร์ใน {}
@@ -8332,7 +8332,7 @@ Kept: your dump ({}) and your saves ({}). Saves are never deleted here.	เก�
 Kept: your dump ({}) and your saves, and the pack ({}). Saves are never deleted here.	เก็บไว้: ดัมพ์เกมของคุณ ({}) เซฟของคุณ และแพ็ก ({}) ที่นี่ไม่ลบเซฟเด็ดขาด
 Kept: your dump ({}) and your saves ({}), and the pack ({}). Saves are never deleted here.	เก็บไว้: ดัมพ์เกมของคุณ ({}) เซฟของคุณ ({}) และแพ็ก ({}) ที่นี่ไม่ลบเซฟเด็ดขาด
 This makes the .nup of {} again from your game files, with the DLC found now, then builds the game again. It takes about 25 minutes, in the background.	สร้าง .nup ของ {} ใหม่จากไฟล์เกมของคุณ พร้อม DLC ที่พบตอนนี้ แล้วเตรียมเกมอีกครั้ง ใช้เวลาประมาณ 25 นาที ทำงานเบื้องหลัง
-Deleted: the .nup that is there now ({}). It is replaced only when the new one is complete: if the import fails or is stopped, the game stays as it is.	ลบ: .nup ที่มีอยู่ตอนนี้ ({}) จะถูกแทนที่เมื่อไฟล์ใหม่สมบูรณ์เท่านั้น ถ้าการนำเข้าล้มเหลวหรือถูกหยุด เกมจะคงเดิม
+Will be deleted: the .nup that is there now ({}). It is replaced only when the new one is complete: if the import fails or is stopped, the game stays as it is.	จะถูกลบ: .nup ที่มีอยู่ตอนนี้ ({}) จะถูกแทนที่เมื่อไฟล์ใหม่สมบูรณ์เท่านั้น ถ้าการนำเข้าล้มเหลวหรือถูกหยุด เกมจะคงเดิม
 Kept: your saves, mods and settings, and the built game until the new build replaces it.	เก็บไว้: เซฟ ม็อด และการตั้งค่าของคุณ และเกมที่เตรียมไว้จนกว่าการเตรียมใหม่จะมาแทน
 The layout for all games, the colors and the settings become the file's, and so do {} games' own layouts and settings.	การจัดวางสำหรับทุกเกม สี และการตั้งค่าจะเป็นตามไฟล์ รวมถึงการจัดวางและการตั้งค่าเฉพาะของ {} เกม
 The layout for all games, the colors and the settings become the file's, and so do one game's own layout and settings.	การจัดวางสำหรับทุกเกม สี และการตั้งค่าจะเป็นตามไฟล์ รวมถึงการจัดวางและการตั้งค่าเฉพาะของหนึ่งเกม

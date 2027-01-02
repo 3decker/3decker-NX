@@ -1,8 +1,9 @@
-"""3DECKER-NX: the app's Spanish, Portuguese, Indonesian, Korean, Thai, French and Arabic tables (assets/3decker-nx/i18n/{es,pt,id,ko,th,fr,ar}.tsv) stay readable by Lang: one tab per row, no key twice
+"""3DECKER-NX: the app's Spanish, Portuguese, Indonesian, Korean, Thai, French, Arabic, Vietnamese and Russian tables (assets/3decker-nx/i18n/{es,pt,id,ko,th,fr,ar,vi,ru}.tsv) stay readable by Lang: one tab per row, no key twice
 (the second would be dead), no empty translation, the same number of {} pieces on both sides (Lang fills them in order), and the texts the follow-up
 popup, the report form and Delete all build at run time have a row in every table."""
 import collections
 import pathlib
+import re
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -19,6 +20,18 @@ NEEDED = [
     'The saves of the other consoles too:', 'Back them up first: they are not in Backup saves.',
 ]
 
+# The heading over what goes, in Ondevice's question before it deletes anything
+GOES = {'es': 'Se borrarán:', 'pt': 'Serão apagados:', 'fr': 'Seront supprimés\u00a0:', 'id': 'Akan dihapus:', 'ko': '삭제 예정:', 'th': 'จะถูกลบ:', 'ar': 'سيُحذف:',
+        'vi': 'Sẽ bị xóa:', 'ru': 'Будет удалено:'}
+# "Forget this job?" deletes nothing, and says so before it is done
+NOTHING = {'es': 'No se borrará nada.', 'pt': 'Nada será apagado.', 'fr': 'Rien ne sera supprimé.', 'id': 'Tidak ada yang akan dihapus.', 'ko': '삭제되는 것은 없어요.',
+           'th': 'จะไม่มีอะไรถูกลบ ', 'ar': 'لن يُحذف شيء.', 'vi': 'Sẽ không có gì bị xóa.', 'ru': 'Ничего не будет удалено.'}
+# The Switch 2 part's own files: the same heading, by resource folder
+S2_RES = ROOT / 's2/android/app/src/main/res'
+S2_GOES = {'ar': 'سيُحذف:', 'de': 'Werden gelöscht:', 'es': 'Se eliminarán:', 'fr': 'Seront supprimés :', 'in': 'Akan dihapus:', 'it': 'Verranno eliminati:', 'ja': '削除対象：',
+           'ko': '삭제 예정:', 'pl': 'Zostaną usunięte:', 'pt-rBR': 'Serão excluídos:', 'ru': 'Будут удалены:', 'th': 'จะถูกลบ:', 'tr': 'Silinecek:', 'uk': 'Буде видалено:',
+           'vi': 'Sẽ bị xóa:', 'zh-rCN': '将删除：', 'zh-rTW': '將刪除：'}
+
 
 def rows(lang):
     out = []
@@ -31,7 +44,7 @@ def rows(lang):
 
 class Tables(unittest.TestCase):
     def test_each_table_reads(self):
-        for lang in ('es', 'pt', 'id', 'ko', 'th', 'fr', 'ar'):
+        for lang in ('es', 'pt', 'id', 'ko', 'th', 'fr', 'ar', 'vi', 'ru'):
             with self.subTest(lang=lang):
                 keys = collections.Counter()
                 for n, line in rows(lang):
@@ -43,10 +56,51 @@ class Tables(unittest.TestCase):
                 self.assertEqual([k for k, c in keys.items() if c > 1], [], f'{lang}.tsv: keys twice')
 
     def test_run_time_texts_have_rows(self):
-        for lang in ('es', 'pt', 'id', 'ko', 'th', 'fr', 'ar'):
+        for lang in ('es', 'pt', 'id', 'ko', 'th', 'fr', 'ar', 'vi', 'ru'):
             keys = {line.split('\t', 1)[0] for _, line in rows(lang)}
             with self.subTest(lang=lang):
                 self.assertEqual([k for k in NEEDED if k not in keys], [])
+
+    def test_a_question_does_not_say_it_is_done(self):
+        """The heading's words in every language; test_i18n_questions reads all the questions"""
+        for lang, goes in GOES.items():
+            t = dict(line.split('\t', 1) for _, line in rows(lang))
+            with self.subTest(lang=lang):
+                self.assertEqual(t['Will be deleted:'], goes)
+
+    def test_forget_says_nothing_will_be_deleted(self):
+        for lang, nothing in NOTHING.items():
+            with self.subTest(lang=lang):
+                found = [v for k, v in (line.split('\t', 1) for _, line in rows(lang)) if k.startswith('Nothing will be deleted.')]
+                self.assertEqual([v.startswith(nothing) for v in found], [True], found)
+
+    def test_switch_2_says_what_will_be_deleted(self):
+        """Every language folder that has the heading, and its one use: the question, before the first delete"""
+        name, found = 'prepare_deleted_n_the_working_files', {}
+        for f in S2_RES.glob('values-*/strings.xml'):
+            m = re.search('name="' + name + r'">"(.*?)\\n', f.read_text(encoding='utf-8'))
+            if m:
+                found[f.parent.name[len('values-'):]] = m.group(1)
+        self.assertEqual(found, S2_GOES)
+        uses = [(f.name, s.split(name, 1)[1]) for f in (ROOT / 's2/android/app/src').rglob('*.java') for s in [f.read_text(encoding='utf-8')] if name in s]
+        self.assertEqual([u[0] for u in uses], ['Ondevice.java'])
+        before, _, after = uses[0][1].partition('Ui.confirmDanger(')
+        self.assertNotIn('deleteTree(', before)
+        self.assertRegex(after, r'^[^;]*, m, Tx\.s\(R\.string\.prepare_delete\), \(\) -> \{')
+        self.assertIn('deleteTree(', after)
+
+    def test_the_bare_heading_is_only_in_a_question(self):
+        """"Will be deleted:" alone on a line is in one text, which confirmDanger shows before the first delete"""
+        uses = []
+        for f in sorted((ROOT / 'android/app/src').rglob('*.java')):
+            s = f.read_text(encoding='utf-8')
+            uses += [(f.name, s, m.start()) for m in re.finditer(r'(?:"|\\n)Will be deleted:(?:\\n|")', s)]
+        self.assertEqual([u[0] for u in uses], ['Ondevice.java'])
+        after = uses[0][1][uses[0][2]:]
+        ask = re.search(r'Ui\.confirmDanger\([^;]*?m\.toString\(\)\), "Delete", \(\) -> \{', after)
+        self.assertIsNotNone(ask)
+        self.assertNotIn('deleteTree(', after[:ask.start()])
+        self.assertIn('deleteTree(', after[ask.end():])
 
 
 if __name__ == '__main__':

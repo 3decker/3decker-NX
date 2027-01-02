@@ -70,7 +70,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('!SessionStats.triedAdvised(a, id, adv)', ask)
         row = 'Recommended for this phone, and not tried with this game yet: {}'
         self.assertIn('"' + row + '"', ask)
-        for lang in ('ar', 'es', 'fr', 'id', 'ko', 'pt', 'th'):
+        for lang in ('ar', 'vi', 'ru', 'es', 'fr', 'id', 'ko', 'pt', 'th'):
             table = (REPO / f'android/app/src/main/assets/3decker-nx/i18n/{lang}.tsv').read_text(encoding='utf-8')
             rows = [l.split('\t') for l in table.splitlines() if l.startswith(row + '\t')]
             self.assertEqual(len(rows), 1, lang)

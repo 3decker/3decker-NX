@@ -213,6 +213,7 @@ public final class ArabicText {
 
     /** The letter a search takes c for; 0: none */
     private static char same(char c) {
+        if (c == 'đ') return 'd';   // Vietnamese, which is often typed without its marks: taking accents away leaves this letter
         if (c < 0x0610) return c;
         if ((c >= 0x0610 && c <= 0x061A) || c == 0x061C || c == 0x0640 || (c >= 0x064B && c <= 0x065F) || c == 0x0670 || c == 0x200E || c == RLM || (c >= LRI && c <= PDI)) return 0;
         if (c == 0x0622 || c == 0x0623 || c == 0x0625 || c == 0x0671) return 0x0627;   // alef with a hamza, a madda or a wasla

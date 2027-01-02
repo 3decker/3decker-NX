@@ -1,5 +1,5 @@
 """3DECKER-NX: the lines of the Controllers page and the Players window that are made from parts. PadText makes all of them, each as a whole phrase; every line it can make
-is looked up in the seven language tables as the pages do it (Lang.text), and none may keep a word in English. The controller's own name and its kept set-ups too."""
+is looked up in the language tables as the pages do it (Lang.text), and none may keep a word in English. The controller's own name and its kept set-ups too."""
 import os
 import pathlib
 import re
@@ -26,7 +26,7 @@ class Lines(unittest.TestCase):
         ui = MAIN / 'java/dev/peanuts/ui'
         with tempfile.TemporaryDirectory() as d:
             d = pathlib.Path(d)
-            srcs = [CTL / f for f in ('PadText.java', 'PadKind.java', 'PadSetup.java', 'SetupSteps.java')] + [ui / f for f in ('Lang.java', 'ProgressWords.java', 'ArabicText.java', 'Rtl.java', '../SafePrefs.java', '../PrefsXml.java', '../PrefsFiles.java', '../LogTags.java')]
+            srcs = [CTL / f for f in ('PadText.java', 'PadKind.java', 'PadSetup.java', 'SetupSteps.java')] + [ui / f for f in ('Lang.java', 'ProgressWords.java', 'ArabicText.java', 'RussianText.java', 'Rtl.java', '../SafePrefs.java', '../PrefsXml.java', '../PrefsFiles.java', '../LogTags.java')]
             srcs += [JVM / 'controllers/PadTextJvmTest.java', JVM / 'ui/JoinedLinesJvmTest.java']
             c = javarun.run(['javac', '-encoding', 'UTF-8', '-Xlint:-deprecation', '-cp', str(jar()), '-d', str(d), *map(str, srcs)], capture_output=True, text=True)
             self.assertEqual(c.returncode, 0, c.stdout + c.stderr)
@@ -39,7 +39,7 @@ class Lines(unittest.TestCase):
                 self.assertIn(must, lines)
             (d / 'lines.txt').write_text('\n'.join(lines), encoding='utf-8')
             tables = sorted((MAIN / 'assets/3decker-nx/i18n').glob('*.tsv'))
-            self.assertEqual(len(tables), 7)
+            self.assertGreaterEqual(len(tables), 7)
             r = javarun.run(['java', '-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8', '-Dstderr.encoding=UTF-8', '-Dsun.stderr.encoding=UTF-8', '-cp', cp, 'dev.peanuts.ui.JoinedLinesJvmTest', str(d / 'lines.txt'), *map(str, tables)],
                             capture_output=True, text=True, encoding='utf-8')
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)

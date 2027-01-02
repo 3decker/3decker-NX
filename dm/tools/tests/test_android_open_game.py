@@ -1,6 +1,6 @@
 """3DECKER-NX: a game of any console left open is known before an update of the app or a change of its consoles ends it. OpenGameMark on a JVM (OpenGameJvmTest: each
 console, its mark held by another process; skipped without a JDK), and from the sources: every process that shows a game is one it knows, each process holds the mark, the
-installer asks before the saves are copied and again before Android's question, and what it says is in the seven languages."""
+installer asks before the saves are copied and again before Android's question, and what it says is in the app's languages."""
 import re
 import shutil
 import tempfile
@@ -52,7 +52,7 @@ class Static(unittest.TestCase):
 
     def test_said_in_seven_languages(self):
         for t in re.search(r'GAME_RUNS\("([^"]+)", "([^"]+)"', read(UP / 'Problem.java')).groups():
-            for lang in ('es', 'pt', 'id', 'ko', 'th', 'fr', 'ar'):
+            for lang in ('es', 'pt', 'id', 'ko', 'th', 'fr', 'ar', 'vi', 'ru'):
                 self.assertIn('\n' + t + '\t', read(SRC / f'main/assets/3decker-nx/i18n/{lang}.tsv'), (t, lang))
 
 

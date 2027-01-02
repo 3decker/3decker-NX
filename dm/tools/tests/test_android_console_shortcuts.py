@@ -61,7 +61,7 @@ class Static(unittest.TestCase):
         i18n = SRC / 'main/assets/3decker-nx/i18n'
         for t in ('A game is running', 'Go back to the game', 'A {} game is running. Close it first, then use the shortcut again. One game runs at a time.',
                   'Cannot start the game'):
-            for lang in ('es.tsv', 'pt.tsv', 'id.tsv', 'ko.tsv', 'th.tsv', 'fr.tsv', 'ar.tsv'):
+            for lang in ('es.tsv', 'pt.tsv', 'id.tsv', 'ko.tsv', 'th.tsv', 'fr.tsv', 'ar.tsv', 'vi.tsv', 'ru.tsv'):
                 self.assertIn('\n' + t + '\t', read(i18n / lang), (t, lang))
 
 

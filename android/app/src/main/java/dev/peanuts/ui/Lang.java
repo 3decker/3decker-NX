@@ -35,13 +35,14 @@ import java.util.Map;
  * French works the same way, from assets/3decker-nx/i18n/fr.tsv.
  * Arabic works the same way, from assets/3decker-nx/i18n/ar.tsv; its pages are laid out from the right (Rtl), a name or a version inside a sentence keeps its own
  * order and a counted word takes its number's form (ArabicText), and its dates are Gregorian with the digits 0-9 (plain).
+ * Vietnamese works the same way, from assets/3decker-nx/i18n/vi.tsv, and so does Russian, from ru.tsv, where a counted word takes its number's form (RussianText).
  */
 public final class Lang {
     private Lang() {}
 
     public static final String KEY = "app_language";
-    public static final String[] CODES = {"", "en", "es", "pt", "id", "ko", "th", "fr", "ar"};
-    public static final String[] NAMES = {"Automatic (the phone's language)", "English", "Español", "Português (Brasil)", "Bahasa Indonesia", "한국어", "ไทย", "Français", "العربية"};
+    public static final String[] CODES = {"", "en", "es", "pt", "id", "ko", "th", "fr", "ar", "vi", "ru"};
+    public static final String[] NAMES = {"Automatic (the phone's language)", "English", "Español", "Português (Brasil)", "Bahasa Indonesia", "한국어", "ไทย", "Français", "العربية", "Tiếng Việt", "Русский"};
     static final String ASSET = "3decker-nx/i18n/es.tsv";
     static final String ASSET_PT = "3decker-nx/i18n/pt.tsv";
     static final String ASSET_ID = "3decker-nx/i18n/id.tsv";
@@ -49,15 +50,17 @@ public final class Lang {
     static final String ASSET_TH = "3decker-nx/i18n/th.tsv";
     static final String ASSET_FR = "3decker-nx/i18n/fr.tsv";
     static final String ASSET_AR = "3decker-nx/i18n/ar.tsv";
+    static final String ASSET_VI = "3decker-nx/i18n/vi.tsv";
+    static final String ASSET_RU = "3decker-nx/i18n/ru.tsv";
     /** 3DECKER-NX: the English texts of the code that players read with other words (prepare, never build). Not a language of its own: lang() stays "" in English */
     static final String ASSET_EN = "3decker-nx/english.tsv";
     /** The middle dot between spaces, to split a line by, not to show (the launcher's own screens join with PUi.joined) */
     private static final String DOT_SEP = " " + (char) 0xB7 + " ";
     private static final String STATUS_DOT = (char) 0x25CF + "  ";   // PUi.status
 
-    private static volatile Map<String, String> es, pt, id, ko, th, fr, ar, en;
+    private static volatile Map<String, String> es, pt, id, ko, th, fr, ar, vi, ru, en;
     private static volatile Boolean on;
-    /** The language shown: "es", "pt", "id", "ko", "th", "fr", "ar" or "" (English) */
+    /** The language shown: "es", "pt", "id", "ko", "th", "fr", "ar", "vi", "ru" or "" (English) */
     private static volatile String shown;
 
     /**
@@ -126,23 +129,23 @@ public final class Lang {
     }
 
     /** Spanish shows: picked, or Automatic on a phone set to Spanish */
-    /** The language the pages show: "es", "pt", "id", "ko", "th", "fr", "ar", or "" for English (picked, or Automatic by the phone's language) */
+    /** The language the pages show: "es", "pt", "id", "ko", "th", "fr", "ar", "vi", "ru", or "" for English (picked, or Automatic by the phone's language) */
     public static String lang(Context c) {
         String l = shown;
         if (l == null) {
             String v = code(c);
             if (v.isEmpty()) v = Locale.getDefault().getLanguage();
             v = modern(v);
-            l = v.equals("es") || v.equals("pt") || v.equals("id") || v.equals("ko") || v.equals("th") || v.equals("fr") || v.equals("ar") ? v : "";
+            l = v.equals("es") || v.equals("pt") || v.equals("id") || v.equals("ko") || v.equals("th") || v.equals("fr") || v.equals("ar") || v.equals("vi") || v.equals("ru") ? v : "";
             shown = l;
         }
         return l;
     }
 
-    /** 3DECKER-NX: the language as the reports server and the web pages know it: they have es, pt and en, so Indonesian, Korean, Thai, French and Arabic go as "en" ("" stays: English) */
-    public static String web(Context c) { String l = lang(c); return l.equals("id") || l.equals("ko") || l.equals("th") || l.equals("fr") || l.equals("ar") ? "en" : l; }
+    /** 3DECKER-NX: the language as the reports server and the web pages know it: they have es, pt and en, so Indonesian, Korean, Thai, French, Arabic, Vietnamese and Russian go as "en" ("" stays: English) */
+    public static String web(Context c) { String l = lang(c); return l.equals("id") || l.equals("ko") || l.equals("th") || l.equals("fr") || l.equals("ar") || l.equals("vi") || l.equals("ru") ? "en" : l; }
 
-    /** A language other than English shows (Spanish, Portuguese, Indonesian, Korean, Thai, French or Arabic) */
+    /** A language other than English shows (Spanish, Portuguese, Indonesian, Korean, Thai, French, Arabic, Vietnamese or Russian) */
     public static boolean translated(Context c) { return !lang(c).isEmpty(); }
 
     static Locale locale(Context c) { return locale(lang(c)); }
@@ -150,7 +153,7 @@ public final class Lang {
     private static Locale locale(String l) {
         return l.equals("es") ? new Locale("es") : l.equals("pt") ? new Locale("pt", "BR") : l.equals("id") ? new Locale("id", "ID")
                 : l.equals("ko") ? new Locale("ko", "KR") : l.equals("th") ? new Locale("th")
-                : l.equals("fr") ? new Locale("fr", "FR") : l.equals("ar") ? Locale.forLanguageTag(AR) : plain(Locale.getDefault());
+                : l.equals("fr") ? new Locale("fr", "FR") : l.equals("ar") ? Locale.forLanguageTag(AR) : l.equals("vi") ? new Locale("vi", "VN") : l.equals("ru") ? new Locale("ru", "RU") : plain(Locale.getDefault());
     }
 
     /** 3DECKER-NX: a Thai locale as the app writes dates with it: no country and no numeral or calendar extensions, so the year stays Gregorian (th_TH is the
@@ -210,10 +213,11 @@ public final class Lang {
     }
 
     /** 3DECKER-NX: Korean writes the year first and names the month and day ("2026년 12월 28일"): the app's "d MMM" patterns take its order. Arabic has no short month
-     *  names: the whole one ("28 ديسمبر 2026") */
+     *  names: the whole one ("28 ديسمبر 2026"). Vietnamese sets the year apart ("28 thg 12, 2026", "28 tháng 12 năm 2026") */
     public static String datePattern(String language, String pattern) {
         if ("ar".equals(language)) return pattern.replaceAll("(?<!M)MMM(?!M)", "MMMM");
         if ("es".equals(language) || "pt".equals(language)) return pattern.replaceAll("(?<!M)MMMM(?!M)( yyyy)?", "'de' MMMM$1").replace("MMMM yyyy", "MMMM 'de' yyyy");   // "28 de diciembre de 2026"
+        if ("vi".equals(language)) return pattern.replace("MMMM yyyy", "MMMM 'năm' yyyy").replace("MMM yyyy", "MMM, yyyy");
         if (!"ko".equals(language)) return pattern;
         pattern = pattern.replace("MMMM", "MMM");
         return "d MMM yyyy".equals(pattern) ? "yyyy년 M월 d일" : "d MMM".equals(pattern) ? "M월 d일" : pattern;
@@ -275,13 +279,14 @@ public final class Lang {
 
     public static String pick(Context c, String en, String esText) { return spanish(c) ? esText : any(c, en); }   // 3DECKER-NX: any (the table's {} rows too: a text made from parts), not t
 
-    /** 3DECKER-NX: a text the code makes from parts, written in each language (Portuguese and Spanish as given, Indonesian, Korean, Thai, French and Arabic from their tables, English otherwise) */
+    /** 3DECKER-NX: a text the code makes from parts, written in each language (Portuguese and Spanish as given, Indonesian, Korean, Thai, French, Arabic, Vietnamese and Russian from their tables, English otherwise) */
     public static String pick(Context c, String en, String esText, String ptText) {
         String l = lang(c);
         if (l.equals("id")) return en.matches("\\d+ games") ? en.substring(0, en.length() - 1) : any(c, en);   // Indonesian has one form for one and many
-        if (l.equals("ko") || l.equals("th")) return en.matches("\\d+ games") ? any(c, "1 game").replace("1", en.substring(0, en.indexOf(' '))) : any(c, en);
+        if (l.equals("ko") || l.equals("th") || l.equals("vi")) return en.matches("\\d+ games") ? any(c, "1 game").replace("1", en.substring(0, en.indexOf(' '))) : any(c, en);
         if (l.equals("fr")) return en.matches("\\d+ games") ? en.substring(0, en.indexOf(' ')) + any(c, " games") : any(c, en);   // French has its own plural
         if (l.equals("ar")) return en.matches("\\d+ games") ? ArabicText.counts(en.substring(0, en.indexOf(' ')) + " لعبة") : any(c, en);   // and Arabic a form for each number
+        if (l.equals("ru")) return en.matches("\\d+ games") ? RussianText.counts(en.substring(0, en.indexOf(' ')) + " игр") : any(c, en);   // Russian too
         return l.equals("pt") ? ptText : spanish(c) ? esText : any(c, en);
     }
 
@@ -308,6 +313,9 @@ public final class Lang {
     /** As format(Context, …), for code without a Context of its own (the app's, set by install) */
     public static String format(String en, Object... values) { return format(appContext, en, values); }
 
+    /** A counted word takes its number's form, in the two languages where that is more than one and many */
+    private static String numbered(String s) { return RussianText.counts(ArabicText.counts(s)); }
+
     static String fill(String template, Object... values) {
         if (template == null || values.length == 0) return template;
         boolean arabic = ArabicText.has(template);
@@ -320,20 +328,20 @@ public final class Lang {
             from = i + 2;
         }
         String s = b.append(template, from, template.length()).toString();
-        return arabic ? ArabicText.measured(ArabicText.counts(s)) : s;
+        return arabic ? ArabicText.measured(ArabicText.counts(s)) : RussianText.counts(s);
     }
 
     static Map<String, String> table(Context c) {
         String l = lang(c);
         dates = l;
-        boolean p = l.equals("pt"), i = l.equals("id"), k = l.equals("ko"), h = l.equals("th"), f = l.equals("fr"), a = l.equals("ar"), e = l.isEmpty();
-        Map<String, String> m = e ? en : a ? ar : f ? fr : h ? th : k ? ko : i ? id : p ? pt : es;
+        boolean p = l.equals("pt"), i = l.equals("id"), k = l.equals("ko"), h = l.equals("th"), f = l.equals("fr"), a = l.equals("ar"), v = l.equals("vi"), r = l.equals("ru"), e = l.isEmpty();
+        Map<String, String> m = e ? en : r ? ru : v ? vi : a ? ar : f ? fr : h ? th : k ? ko : i ? id : p ? pt : es;
         if (m != null) return m;
         synchronized (Lang.class) {
-            m = e ? en : a ? ar : f ? fr : h ? th : k ? ko : i ? id : p ? pt : es;
+            m = e ? en : r ? ru : v ? vi : a ? ar : f ? fr : h ? th : k ? ko : i ? id : p ? pt : es;
             if (m != null) return m;
-            m = parse(c, e ? ASSET_EN : a ? ASSET_AR : f ? ASSET_FR : h ? ASSET_TH : k ? ASSET_KO : i ? ASSET_ID : p ? ASSET_PT : ASSET);
-            if (e) en = m; else if (a) ar = m; else if (f) fr = m; else if (h) th = m; else if (k) ko = m; else if (i) id = m; else if (p) pt = m; else es = m;
+            m = parse(c, e ? ASSET_EN : r ? ASSET_RU : v ? ASSET_VI : a ? ASSET_AR : f ? ASSET_FR : h ? ASSET_TH : k ? ASSET_KO : i ? ASSET_ID : p ? ASSET_PT : ASSET);
+            if (e) en = m; else if (r) ru = m; else if (v) vi = m; else if (a) ar = m; else if (f) fr = m; else if (h) th = m; else if (k) ko = m; else if (i) id = m; else if (p) pt = m; else es = m;
             return m;
         }
     }
@@ -408,7 +416,7 @@ public final class Lang {
             return rest == null ? null : STATUS_DOT + rest;
         }
         String[] lines = s.split("\n", -1);
-        if (lines.length > 1) { String e = pattern(s, m); if (e != null) return ArabicText.measured(ArabicText.counts(e)); }   // 3DECKER-NX: a row of several lines with {} in it
+        if (lines.length > 1) { String e = pattern(s, m); if (e != null) return ArabicText.measured(numbered(e)); }   // 3DECKER-NX: a row of several lines with {} in it
         boolean any = false;
         StringBuilder b = new StringBuilder();
         for (int i = 0; i < lines.length; i++) {
@@ -425,7 +433,7 @@ public final class Lang {
             if (e == null) e = count(l, m);
             if (e == null) e = place(l, m);   // 3DECKER-NX: "1 of 19" alone (the controller set-up's count)
             if (e == null) e = sentences(l, m);
-            if (e != null) { any = true; b.append(ArabicText.measured(ArabicText.counts(e))); } else b.append(l);
+            if (e != null) { any = true; b.append(ArabicText.measured(numbered(e))); } else b.append(l);
         }
         return any ? b.toString() : null;
     }

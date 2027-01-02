@@ -37,7 +37,7 @@ public final class GameOrderJvmTest {
 
     public static void main(String[] args) {
         // accents and case, in every language of the app; by codes É, Á and Ō come after Z
-        for (String lang : new String[] {"", "es", "pt", "fr", "id", "ko", "th", "ar"})
+        for (String lang : new String[] {"", "es", "pt", "fr", "id", "ko", "th", "ar", "vi", "ru"})
             names(lang, "1942", "Ángel", "avatar", "Écho", "Echoes", "Ikaruga", "Ōkami", "Pokémon", "Zelda");
         names("", "E\u0301cho", "Echoes", "Zelda");           // the accent apart
         names("es", "Nube", "Ñandú", "Ocarina");             // ñ is a letter of its own in Spanish

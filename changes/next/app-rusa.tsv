@@ -1,0 +1,9 @@
+games	-
+area	idioma
+kind	nuevo
+status	en prueba
+tier	todas
+es	La app ahora está en ruso (Русский), uno de los dos idiomas que más pidieron los jugadores. La tradujimos nosotros y ningún hablante nativo la ha revisado todavía: si ves un error, avísanos. Se ve sola en teléfonos en ese idioma y también se puede elegir en Ajustes, Idioma de la app. El historial de cambios y las páginas web siguen en inglés.
+pt	O app agora está em russo (Русский), um dos dois idiomas mais pedidos pelos jogadores. Nós o traduzimos e nenhum falante nativo revisou ainda: se vir um erro, avise a gente. Aparece sozinho em telefones nesse idioma e também pode ser escolhido em Ajustes, Idioma do app. O histórico de mudanças e as páginas web continuam em inglês.
+en	The app is now in Russian (Русский), one of the two languages players asked for most. We translated it ourselves and no native speaker has checked it yet: if you see a mistake, tell us. Automatic shows it on phones set to that language, and it can be picked in Settings, App language. The change history and the web pages stay in English.
+source	the language survey; android/app/src/main/assets/3decker-nx/i18n/ru.tsv

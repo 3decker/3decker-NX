@@ -68,7 +68,7 @@ class Thai(unittest.TestCase):
 class ThaiDates(unittest.TestCase):
     def test_gregorian_year_and_arabic_digits(self):
         ui = ROOT / 'android/app/src/main/java/dev/peanuts/ui'
-        srcs = [ui / 'Lang.java', ui / 'ProgressWords.java', ui / 'ArabicText.java', ui / 'Rtl.java', *(ui / f for f in ('../SafePrefs.java', '../PrefsXml.java', '../PrefsFiles.java', '../LogTags.java')), ROOT / 'android/app/src/jvmtest/java/dev/peanuts/ui/ThaiDatesJvmTest.java']
+        srcs = [ui / 'Lang.java', ui / 'ProgressWords.java', ui / 'ArabicText.java', ui / 'RussianText.java', ui / 'Rtl.java', *(ui / f for f in ('../SafePrefs.java', '../PrefsXml.java', '../PrefsFiles.java', '../LogTags.java')), ROOT / 'android/app/src/jvmtest/java/dev/peanuts/ui/ThaiDatesJvmTest.java']
         with tempfile.TemporaryDirectory() as d:
             c = javarun.run(['javac', '-encoding', 'UTF-8', '-Xlint:-deprecation', '-cp', str(jar()), '-d', d, *map(str, srcs)], capture_output=True, text=True)
             self.assertEqual(c.returncode, 0, c.stdout + c.stderr)

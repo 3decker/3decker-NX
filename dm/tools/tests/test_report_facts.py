@@ -191,7 +191,7 @@ class Told(unittest.TestCase):
         self.assertIn('noLog[0] ? Feedback.withoutLog(base) : base', flow)
         self.assertIn('log == null ? Feedback.withoutLog(o.report) : o.report', flow)   # one kept because it could not be sent, sent later without its log
         note = re.search(r'FROM_LOG_NOTE = "(.*)";', flow)[1]
-        for lang in ('ar', 'es', 'fr', 'id', 'ko', 'pt', 'th'):
+        for lang in ('ar', 'vi', 'ru', 'es', 'fr', 'id', 'ko', 'pt', 'th'):
             rows = dict(l.split('\t', 1) for l in (REPO / f'android/app/src/main/assets/3decker-nx/i18n/{lang}.tsv').read_text(encoding='utf-8').splitlines() if '\t' in l)
             for k in NEW: self.assertIn(k, rows.get(note, ''), lang)
 

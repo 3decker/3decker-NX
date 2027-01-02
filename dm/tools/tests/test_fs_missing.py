@@ -55,7 +55,7 @@ class Missing(unittest.TestCase):
         self.assertIn('f.put(Feedback.MISSING, missing);', flow)
         self.assertIn('(missed ? t(a, MISSING_NOTE) + "\\n" : "")', flow)
         texts = re.findall(r'MISSING_NO(?:TE|NE) = "(.*)";', flow); self.assertEqual(len(texts), 2)
-        for lang in ('ar', 'es', 'fr', 'id', 'ko', 'pt', 'th'):
+        for lang in ('ar', 'vi', 'ru', 'es', 'fr', 'id', 'ko', 'pt', 'th'):
             rows = dict(l.split('\t', 1) for l in read(f'android/app/src/main/assets/3decker-nx/i18n/{lang}.tsv').splitlines() if '\t' in l)
             for t in texts: self.assertTrue(rows.get(t), (lang, t))
             self.assertIn('missing_files', rows[texts[0]], lang)

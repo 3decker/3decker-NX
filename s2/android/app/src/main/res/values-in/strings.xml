@@ -629,7 +629,7 @@
     <string name="home_remove_name">Hapus %1$s?</string>
     <string name="home_remove_copy_message">Game ini adalah salinan di penyimpanan aplikasi (%1$s). Hapus entri daftar saja atau hapus juga salinannya (tidak dapat diurungkan, dump asli, paket, dan data simpanan tetap ada).</string>
     <string name="home_remove_copy_message_save">Game ini adalah salinan di penyimpanan aplikasi (%1$s). Hapus entri daftar saja atau hapus juga salinannya (tidak dapat diurungkan, dump asli, paket, dan data simpanan (%2$s) tetap ada).</string>
-    <string name="home_delete_copy_confirm">Dihapus: %1$s. Tindakan ini tidak dapat diurungkan.</string>
+    <string name="home_delete_copy_confirm">Akan dihapus: %1$s. Tindakan ini tidak dapat diurungkan.</string>
     <string name="err_not_all_deleted">Sebagian isi %1$s tidak dapat dihapus.</string>
     <string name="err_no_pack_found_next_to">Paket untuk %1$s tidak ditemukan di samping %2$s.</string>
     <string name="err_folder_not_on_storage">Folder itu tidak ada di penyimpanan ponsel ini (%1$s).</string>
@@ -644,8 +644,8 @@
     <string name="home_no_pack_found_for_this">Paket untuk %1$s ini tidak ditemukan dan dump ini tidak bisa diproses dengan Siapkan.</string>
     <string name="home_no_pack_for_this_what">Tidak ada paket untuk %1$s ini</string>
     <string name="home_pick_a_pack_folder_hint">%1$s\n\nJika Anda memiliki folder paket yang dibuat khusus untuk %2$s ini (berisi pack.tsv), Anda dapat memilihnya.</string>
-    <string name="home_remove_entry_message">Hanya entri daftar yang dihapus. Dump, paket, dan data simpanan tetap di ponsel. Gunakan Tambahkan game untuk mengembalikannya.</string>
-    <string name="home_remove_entry_message_save">Hanya entri daftar yang dihapus. Dump, paket, dan data simpanan (%1$s) tetap di ponsel. Gunakan Tambahkan game untuk mengembalikannya.</string>
+    <string name="home_remove_entry_message">Hanya entri daftar yang akan dihapus. Dump, paket, dan data simpanan tetap di ponsel. Gunakan Tambahkan game untuk mengembalikannya.</string>
+    <string name="home_remove_entry_message_save">Hanya entri daftar yang akan dihapus. Dump, paket, dan data simpanan (%1$s) tetap di ponsel. Gunakan Tambahkan game untuk mengembalikannya.</string>
     <string name="home_edition_needs_pack">%1$s belum disiapkan, dan ponsel ini belum bisa menyiapkannya. Untuk bermain sekarang, nonaktifkan Switch 2 Edition di halaman game: versi Switch yang dimainkan, dengan save yang sama.</string>
     <string name="home_edition_choose">Game ini memiliki Nintendo Switch 2 Edition. Versi mana yang ingin Anda mulai dengan Mainkan? Keduanya menggunakan data simpanan yang sama. Anda dapat mengubahnya nanti di halaman game.</string>
     <string name="home_edition_choose_edition">Nintendo Switch 2 Edition</string>
@@ -675,7 +675,7 @@
     <string name="prepare_unsupported_version_of">Versi %1$s tidak didukung</string>
     <string name="prepare_unsupported_version">Versi tidak didukung</string>
     <string name="prepare_preparing_name">Menyiapkan %1$s</string>
-    <string name="prepare_forget_message">Tidak ada yang dihapus. Tugas tidak lagi ditampilkan.\n\nYang disimpan: file tugas di %1$s, paket, dump, dan data simpanan Anda. Pilih kembali dump yang sama untuk menemukan tugas ini.\n\nProgres pemisahan (salinan di penyimpanan aplikasi) dihapus saat tugas game lain dimulai. Sebelum itu, pemisahan yang belum selesai dapat dilanjutkan dari progres tersebut.</string>
+    <string name="prepare_forget_message">Tidak ada yang akan dihapus. Tugas tidak lagi ditampilkan.\n\nYang disimpan: file tugas di %1$s, paket, dump, dan data simpanan Anda. Pilih kembali dump yang sama untuk menemukan tugas ini.\n\nProgres pemisahan (salinan di penyimpanan aplikasi) akan dihapus saat tugas game lain dimulai. Sebelum itu, pemisahan yang belum selesai dapat dilanjutkan dari progres tersebut.</string>
     <string name="err_not_deleted_holds">Tidak dihapus: %1$s berisi atau berada di dalam %2$s.</string>
     <string name="game_save_copied_to_app">Data simpanan disalin ke penyimpanan aplikasi (%1$s). Folder lama %2$s tidak berubah.</string>
     <string name="game_save_copy_failed">Data simpanan tidak dapat disalin ke penyimpanan aplikasi (%1$s). Kali ini game menggunakannya di lokasi saat ini, %2$s.</string>
@@ -1442,7 +1442,7 @@
     <string name="prepare_with_the_pack_inside_it">" beserta paket di dalamnya"</string>
     <string name="prepare_n_the_split_s_kept">"\n· progres pemisahan dan shader yang sudah diterjemahkan di penyimpanan aplikasi"</string>
     <string name="prepare_rewritten_code_split_and_translate">" (kode yang ditulis ulang, hasil pemisahan, shader yang diterjemahkan, progres tugas)"</string>
-    <string name="prepare_deleted_n_the_working_files">"Dihapus:\n· file kerja di "</string>
+    <string name="prepare_deleted_n_the_working_files">"Akan dihapus:\n· file kerja di "</string>
     <string name="prepare_nits_code_is">"\nKodenya adalah "</string>
     <string name="prepare_untested_version_try_anyway">" (versi belum diuji: Tetap coba)"</string>
     <string name="prepare_gb_free_now">" GB kosong saat ini)."</string>
@@ -1479,8 +1479,8 @@
     <string name="home_delete_game_hint">Menghapus game dari daftar beserta paket, shader, dan file kerja di aplikasi (serta salinan game jika dibuat oleh aplikasi). Folder dump dan data simpanan Anda tetap ada.</string>
     <string name="settings_home_layout">Tata letak Beranda</string>
     <string name="game_delete_prepare_running">%1$s sedang disiapkan. Hentikan atau selesaikan dahulu.</string>
-    <string name="game_delete_list_only">Hanya entri daftar yang dihapus. Aplikasi tidak menyimpan paket atau file kerja game ini.</string>
-    <string name="game_delete_what">Dihapus dari daftar dan penyimpanan aplikasi:</string>
+    <string name="game_delete_list_only">Hanya entri daftar yang akan dihapus. Aplikasi tidak menyimpan paket atau file kerja game ini.</string>
+    <string name="game_delete_what">Akan dihapus dari daftar dan penyimpanan aplikasi:</string>
     <string name="game_delete_copy_line">Salinan game di aplikasi (%1$s)</string>
     <string name="game_delete_copy_kept">Salinan game dipertahankan karena memuat folder data simpanan.</string>
     <string name="game_delete_not_touched">Folder dump dan data simpanan Anda tidak berubah. Gunakan Tambahkan game untuk mengembalikan game.</string>
@@ -1530,7 +1530,7 @@
     <string name="game_mods_turn_off">Nonaktifkan</string>
     <string name="game_mods_remove">Hapus</string>
     <string name="game_mods_remove_q">Hapus %1$s?</string>
-    <string name="game_mods_remove_note">File mod dihapus dari ponsel ini. File bawaan game tetap ada.</string>
+    <string name="game_mods_remove_note">File mod akan dihapus dari ponsel ini. File bawaan game tetap ada.</string>
     <string name="game_mods_imported">%1$s diimpor (%2$d file). Berlaku saat game dimulai lagi.</string>
     <string name="game_mods_refused">Gagal mengimpor: %1$s</string>
     <string name="game_skip_query_waits">Lewati waktu tunggu kueri</string>

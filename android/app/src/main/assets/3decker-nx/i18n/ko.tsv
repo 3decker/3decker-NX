@@ -4378,7 +4378,7 @@ While you play, the game is on the TV and its companion on {}.	플레이하는 �
 While you play, the game is on the TV and its companion on the {} screen. The {} screen is off.	플레이하는 동안 게임은 TV에, 컴패니언은 {} 화면에 있어요. {} 화면은 꺼져요.
 Bilinear (fastest, softest)	쌍선형(가장 빠름, 가장 부드러움)
 {}, in use	{}, 사용 중
-Deleted: the app's copy of this driver.\n\nKept: the zip you installed it from, your games, packs and saves. This removes the driver for every game in the app. Games that picked it will use System.	삭제됨: 앱의 이 드라이버 사본.\n\n유지됨: 설치에 쓴 zip, 게임, 팩, 세이브. 앱의 모든 게임에서 이 드라이버가 제거돼요. 이 드라이버를 선택한 게임은 시스템 드라이버를 써요.
+Will be deleted: the app's copy of this driver.\n\nKept: the zip you installed it from, your games, packs and saves. This removes the driver for every game in the app. Games that picked it will use System.	삭제 예정: 앱의 이 드라이버 사본.\n\n유지: 설치에 쓴 zip, 게임, 팩, 세이브. 앱의 모든 게임에서 이 드라이버가 제거돼요. 이 드라이버를 선택한 게임은 시스템 드라이버를 써요.
 Install {}?	{}을(를) 설치할까요?
 It is made for {}. This phone's GPU is {}, so games may not start with it. You can pick System again at any time.	{}용으로 만든 드라이버예요. 이 휴대폰의 GPU는 {}이라 게임이 시작되지 않을 수 있어요. 언제든 시스템을 다시 선택할 수 있어요.
 Not made for this phone's {}	이 휴대폰의 {}용이 아님
@@ -4527,7 +4527,7 @@ What the build needs: the .nup it imports and the pack it makes, a rough estimat
 Where the build goes: its .nup and its pack. The default is Settings › Library's first build folder; Add folder there adds another.	빌드가 저장되는 곳: .nup과 팩. 기본은 설정 › 라이브러리의 첫 빌드 폴더이며, 거기의 '폴더 추가'로 더할 수 있어요.
 Could not add the shortcut: {}	바로가기를 추가할 수 없었어요: {}
 Native (sharpest, slowest)	네이티브(가장 선명, 가장 느림)
-Deleted: this driver's copy inside the app ({}).\n\nKept: the zip you installed it from, your games, packs and saves. The game uses the phone's own driver until you pick another.	삭제됨: 앱 안의 이 드라이버 사본({}).\n\n유지됨: 설치에 쓴 zip, 게임, 팩, 세이브. 다른 것을 선택할 때까지 게임은 휴대폰 자체 드라이버를 써요.
+Will be deleted: this driver's copy inside the app ({}).\n\nKept: the zip you installed it from, your games, packs and saves. The game uses the phone's own driver until you pick another.	삭제 예정: 앱 안의 이 드라이버 사본({}).\n\n유지: 설치에 쓴 zip, 게임, 팩, 세이브. 다른 것을 선택할 때까지 게임은 휴대폰 자체 드라이버를 써요.
 GPU driver installed and picked: {}	GPU 드라이버를 설치하고 선택했어요: {}
 GPU driver not installed: {}	GPU 드라이버를 설치하지 않았어요: {}
 Installing {}…	{} 설치 중…
@@ -4597,7 +4597,7 @@ The build stopped.{}	준비가 멈췄어요.{}
 Working.{}	작업 중.{}
 {} is already in the list	{}은(는) 이미 목록에 있어요
 Add the folders with your {}	{}이(가) 있는 폴더를 추가하세요
-{} ({}) is deleted. The game keeps playing from its built copy, with its saves. To add a later game update you will need this file again.	{}({})을(를) 삭제했어요. 게임은 준비한 사본과 세이브로 계속 플레이돼요. 나중에 게임 업데이트를 추가하려면 이 파일이 다시 필요해요.
+{} ({}) is deleted. The game keeps playing from its built copy, with its saves. To add a later game update you will need this file again.	{}({})을(를) 삭제해요. 게임은 준비한 사본과 세이브로 계속 플레이돼요. 나중에 게임 업데이트를 추가하려면 이 파일이 다시 필요해요.
 Builds start from {}	{}부터 준비 시작
 Could not delete {}	{}을(를) 삭제할 수 없었어요
 Could not place the keys in {}	{}에 키를 넣을 수 없었어요
@@ -4881,7 +4881,7 @@ The last game {}, {}. Settings › Help › Share log sends its log.	마지막 �
 This game uses its own GPU driver, {}; this screen checked {}. The check before the game starts uses the game's driver, and its result can differ from this one.	이 게임은 자체 GPU 드라이버 {}을(를) 써요. 이 화면은 {}을(를) 확인했어요. 게임 시작 전 점검은 게임의 드라이버를 쓰며 결과가 다를 수 있어요.
 Import again keeps the old .nup until the new one is complete, so both are on the storage for a while. The new one needs about {} free in {}, and {} is free now. Free up {} and tap Import again. Nothing was changed.	'다시 가져오기'는 새 .nup이 완성될 때까지 이전 것을 보관해서 둘 다 저장 공간에 있어요. 새 것에는 {}에 약 {}의 여유 공간이 필요한데 지금 {}만 남았어요. {}을(를) 확보한 뒤 '다시 가져오기'를 탭하세요. 아무것도 바뀌지 않았어요.
 Import again makes the .nup from your game files, and not all of them were found. Missing: {}. Looked in {}, two folders deep, and at the files added on the game page. Put the files back, or set their folders in Settings › Library, then tap Import again. Nothing was changed.	'다시 가져오기'는 게임 파일로 .nup을 만드는데 일부를 찾지 못했어요. 없는 것: {}. {}에서 두 단계 깊이까지, 그리고 게임 페이지에서 추가한 파일에서 찾았어요. 파일을 다시 넣거나 설정 › 라이브러리에서 폴더를 지정한 뒤 '다시 가져오기'를 탭하세요. 아무것도 바뀌지 않았어요.
-This makes the .nup of {} again from your game files, with the DLC found now, then builds the game again. It takes about 25 minutes, in the background.\n\nDeleted: the .nup that is there now ({}, {}). It is replaced only when the new one is complete: if the import fails or is stopped, the game stays as it is.\n\nKept: your saves, mods and settings, and the built game until the new build replaces it.\n\n{}Found: {}. These files must stay in their folders until the import is done.	{}의 .nup을 지금 찾은 DLC로 게임 파일에서 다시 만든 뒤 게임을 다시 준비해요. 백그라운드에서 약 25분 걸려요.\n\n삭제: 지금 있는 .nup({}, {}). 새 것이 완성된 뒤에만 교체해요: 가져오기가 실패하거나 멈추면 게임은 그대로예요.\n\n유지: 세이브, MOD, 설정, 그리고 새 준비가 대신할 때까지의 준비한 게임.\n\n{}찾음: {}. 가져오기가 끝날 때까지 이 파일들은 폴더에 있어야 해요.
+This makes the .nup of {} again from your game files, with the DLC found now, then builds the game again. It takes about 25 minutes, in the background.\n\nWill be deleted: the .nup that is there now ({}, {}). It is replaced only when the new one is complete: if the import fails or is stopped, the game stays as it is.\n\nKept: your saves, mods and settings, and the built game until the new build replaces it.\n\n{}Found: {}. These files must stay in their folders until the import is done.	{}의 .nup을 지금 찾은 DLC로 게임 파일에서 다시 만든 뒤 게임을 다시 준비해요. 백그라운드에서 약 25분 걸려요.\n\n삭제: 지금 있는 .nup({}, {}). 새 것이 완성된 뒤에만 교체해요: 가져오기가 실패하거나 멈추면 게임은 그대로예요.\n\n유지: 세이브, MOD, 설정, 그리고 새 준비가 대신할 때까지의 준비한 게임.\n\n{}찾음: {}. 가져오기가 끝날 때까지 이 파일들은 폴더에 있어야 해요.
 {} · {} · from {}	{} · {} · {} 제공
 Version {} is available	버전 {} 사용 가능
 You have {}. Install over it: saves, packs and settings are kept.	현재 {}(이)에요. 위에 덮어 설치하세요: 세이브, 팩, 설정은 유지돼요.
@@ -5850,7 +5850,7 @@ Converting the game's code takes a few minutes, in the background. The shaders a
 Delete the prepared pack too…	준비한 팩도 삭제…
 Delete working files…	작업 파일 삭제…
 Deleted. Your game files and saves are untouched.	삭제했어요. 게임 파일과 세이브는 그대로예요.
-Deleted: nothing. The screen stops showing the job.\n\nKept: its files in {}, the pack, your dump and your saves. Picking the same dump again finds the job.\n\nThe split's kept progress (a copy in the app's own storage) is deleted when a job of another game starts; until then an unfinished split resumes from it.	삭제: 없음. 화면에서 작업 표시가 사라져요.\n\n유지: {}의 파일, 팩, 덤프, 세이브. 같은 덤프를 다시 고르면 작업을 찾아요.\n\n분할의 보관된 진행 상황(앱 자체 저장 공간의 사본)은 다른 게임의 작업이 시작되면 삭제돼요. 그때까지는 끝나지 않은 분할이 거기서 이어져요.
+Nothing will be deleted. The screen stops showing the job.\n\nKept: its files in {}, the pack, your dump and your saves. Picking the same dump again finds the job.\n\nThe split's kept progress (a copy in the app's own storage) is deleted when a job of another game starts; until then an unfinished split resumes from it.	삭제되는 것은 없어요. 화면에서 작업 표시가 사라져요.\n\n유지: {}의 파일, 팩, 덤프, 세이브. 같은 덤프를 다시 고르면 작업을 찾아요.\n\n분할의 보관된 진행 상황(앱 자체 저장 공간의 사본)은 다른 게임의 작업이 시작되면 삭제돼요. 그때까지는 끝나지 않은 분할이 거기서 이어져요.
 Deleting…	삭제 중…
 Forget this job…	이 작업 잊기…
 Game files: {}\nVersion: {}\nWorking files: {}\nBuild: {}	게임 파일: {}\n버전: {}\n작업 파일: {}\n빌드: {}
@@ -5878,7 +5878,7 @@ Use an existing pack…	기존 팩 사용…
 {}\n\nDump: {}\nWorking files: {}\nPack: {}\nLogs: {}	{}\n\n덤프: {}\n작업 파일: {}\n팩: {}\n로그: {}
 {} is ready to play. {}	{} 플레이 준비 완료. {}
 built with Try anyway	'그래도 시도'로 준비됨
-Deleted:	삭제:
+Will be deleted:	삭제 예정:
 · the working files in {} (rewritten code, split and translated shaders, the job's progress)	· {}의 작업 파일(다시 쓴 코드, 분할·변환한 셰이더, 작업 진행 상황)
 · the split's kept progress and the translated shaders kept in the app's own storage	· 앱 자체 저장 공간에 보관한 분할 진행 상황과 변환한 셰이더
 · the prepared pack and its shader library in {}	· {}의 준비한 팩과 셰이더 라이브러리
@@ -8332,7 +8332,7 @@ Kept: your dump ({}) and your saves ({}). Saves are never deleted here.	유지: 
 Kept: your dump ({}) and your saves, and the pack ({}). Saves are never deleted here.	유지: 내 게임 덤프 ({}), 세이브, 팩 ({}). 세이브는 여기서 절대 삭제하지 않아요.
 Kept: your dump ({}) and your saves ({}), and the pack ({}). Saves are never deleted here.	유지: 내 게임 덤프 ({}), 세이브 ({}), 팩 ({}). 세이브는 여기서 절대 삭제하지 않아요.
 This makes the .nup of {} again from your game files, with the DLC found now, then builds the game again. It takes about 25 minutes, in the background.	내 게임 파일과 지금 찾은 DLC로 {}의 .nup을 다시 만들고 게임을 다시 준비해요. 백그라운드에서 약 25분 걸려요.
-Deleted: the .nup that is there now ({}). It is replaced only when the new one is complete: if the import fails or is stopped, the game stays as it is.	삭제: 지금 있는 .nup ({}). 새 파일이 완성된 뒤에만 바뀌어요. 가져오기가 실패하거나 중지되면 게임은 그대로 있어요.
+Will be deleted: the .nup that is there now ({}). It is replaced only when the new one is complete: if the import fails or is stopped, the game stays as it is.	삭제: 지금 있는 .nup ({}). 새 파일이 완성된 뒤에만 바뀌어요. 가져오기가 실패하거나 중지되면 게임은 그대로 있어요.
 Kept: your saves, mods and settings, and the built game until the new build replaces it.	유지: 세이브, MOD, 설정, 그리고 새 준비가 끝날 때까지 지금 준비된 게임.
 The layout for all games, the colors and the settings become the file's, and so do {} games' own layouts and settings.	모든 게임의 배치와 색, 설정이 파일의 것으로 바뀌고, 게임 {}개의 전용 배치와 설정도 바뀌어요.
 The layout for all games, the colors and the settings become the file's, and so do one game's own layout and settings.	모든 게임의 배치와 색, 설정이 파일의 것으로 바뀌고, 게임 1개의 전용 배치와 설정도 바뀌어요.

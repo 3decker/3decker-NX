@@ -629,7 +629,7 @@
     <string name="home_remove_name">Gỡ %1$s?</string>
     <string name="home_remove_copy_message">Đây là bản sao trò chơi trong bộ nhớ của ứng dụng (%1$s). Bạn có thể chỉ gỡ khỏi danh sách hoặc xóa cả bản sao. Không thể hoàn tác thao tác xóa. Bản trích xuất gốc, gói và dữ liệu lưu vẫn được giữ lại.</string>
     <string name="home_remove_copy_message_save">Đây là bản sao trò chơi trong bộ nhớ của ứng dụng (%1$s). Bạn có thể chỉ gỡ khỏi danh sách hoặc xóa cả bản sao. Không thể hoàn tác thao tác xóa. Bản trích xuất gốc, gói và dữ liệu lưu (%2$s) vẫn được giữ lại.</string>
-    <string name="home_delete_copy_confirm">Đã xóa: %1$s. Không thể hoàn tác.</string>
+    <string name="home_delete_copy_confirm">Sẽ bị xóa: %1$s. Không thể hoàn tác.</string>
     <string name="err_not_all_deleted">Không xóa được toàn bộ %1$s.</string>
     <string name="err_no_pack_found_next_to">Không tìm thấy gói cho %1$s bên cạnh %2$s.</string>
     <string name="err_folder_not_on_storage">Thư mục đó không nằm trong bộ nhớ điện thoại này (%1$s).</string>
@@ -744,7 +744,7 @@
     <string name="game_gpu_driver_colon">Trình điều khiển GPU: %1$s</string>
     <string name="game_system_driver">hệ thống</string>
     <string name="game_remove_drivers_question">Xóa các trình điều khiển đã chọn?</string>
-    <string name="game_remove_driver_message">Chỉ các bản đã cài đặt bị xóa. Tệp ZIP, trò chơi và dữ liệu lưu vẫn được giữ lại. Các trình điều khiển đi kèm sẽ được khôi phục khi khởi động lại ứng dụng.</string>
+    <string name="game_remove_driver_message">Chỉ các bản đã cài đặt sẽ bị xóa. Tệp ZIP, trò chơi và dữ liệu lưu vẫn được giữ lại. Các trình điều khiển đi kèm sẽ được khôi phục khi khởi động lại ứng dụng.</string>
     <string name="game_driver_reset">Trình điều khiển hệ thống sẽ trở thành mặc định.</string>
     <string name="game_no_zip_assets">%1$s: không có tệp .zip trong các bản phát hành</string>
     <string name="game_not_installed_reason">Chưa cài đặt: %1$s</string>
@@ -1442,7 +1442,7 @@
     <string name="prepare_with_the_pack_inside_it">" cùng gói bên trong"</string>
     <string name="prepare_n_the_split_s_kept">"\n· tiến trình chia tách và các shader đã chuyển đổi được giữ trong bộ nhớ ứng dụng"</string>
     <string name="prepare_rewritten_code_split_and_translate">" (mã đã viết lại, shader đã tách và chuyển đổi, tiến trình tác vụ)"</string>
-    <string name="prepare_deleted_n_the_working_files">"Xóa:\n· các tệp làm việc trong "</string>
+    <string name="prepare_deleted_n_the_working_files">"Sẽ bị xóa:\n· các tệp làm việc trong "</string>
     <string name="prepare_nits_code_is">"\nMã của trò chơi là "</string>
     <string name="prepare_untested_version_try_anyway">" (phiên bản chưa kiểm thử: Vẫn thử)"</string>
     <string name="prepare_gb_free_now">" GB trống)."</string>
@@ -1480,7 +1480,7 @@
     <string name="settings_home_layout">Bố cục Trang chủ</string>
     <string name="game_delete_prepare_running">Đang chuẩn bị %1$s. Hãy dừng hoặc đợi hoàn tất trước.</string>
     <string name="game_delete_list_only">Chỉ gỡ khỏi danh sách vì ứng dụng không giữ gói hay tệp làm việc nào của trò chơi này.</string>
-    <string name="game_delete_what">Gỡ khỏi danh sách và xóa khỏi bộ nhớ ứng dụng:</string>
+    <string name="game_delete_what">Sẽ gỡ khỏi danh sách và xóa khỏi bộ nhớ ứng dụng:</string>
     <string name="game_delete_copy_line">Bản sao trò chơi trong ứng dụng (%1$s)</string>
     <string name="game_delete_copy_kept">Giữ lại bản sao trò chơi vì bên trong có thư mục dữ liệu lưu.</string>
     <string name="game_delete_not_touched">Thư mục bản trích xuất gốc và dữ liệu lưu không bị thay đổi. Chọn Thêm trò chơi để đưa trò chơi trở lại.</string>

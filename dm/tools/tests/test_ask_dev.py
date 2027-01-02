@@ -76,7 +76,7 @@ class Source(unittest.TestCase):
         self.assertEqual(self.form.count('AskDev.sendBody(d.topic, d.lang, d.question, d.device, '), 3)
         self.assertEqual(self.form.count('Lang.web('), 1)
         for f in sorted(I18N.glob('*.tsv')): self.assertIn('\nLanguage\t', f.read_text(encoding='utf-8'), f.name)
-        self.assertEqual(len(list(I18N.glob('*.tsv'))), 7)
+        self.assertGreaterEqual(len(list(I18N.glob('*.tsv'))), 7)
 
     def test_key_kept_and_answer_shown(self):
         self.assertIn('FollowUp.remember(a.getApplicationContext(), n, key, "category: " + AskDev.CATEGORY)', self.form)

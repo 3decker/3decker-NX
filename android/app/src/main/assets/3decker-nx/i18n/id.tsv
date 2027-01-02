@@ -750,7 +750,7 @@ Import cheat folder…	Impor folder cheat…
 It could not be changed. Its files are as they were.	Tidak bisa diubah. File-filenya tetap seperti sebelumnya.
 It could not be kept in the app's storage. Free some space and import it again.	Tidak bisa disimpan di penyimpanan aplikasi. Kosongkan ruang lalu impor lagi.
 It is a mod (it has romfs or exefs folders). Install it with Install mod… in the Mods section below.	Ini sebuah mod (ada folder romfs atau exefs). Pasang dengan Pasang mod… di bagian Mod di bawah.
-Its cheats leave the in-game panel from the next start, and its files are deleted from this device. The game and its saves are not changed.	Cheat-nya keluar dari panel dalam game mulai start berikutnya, dan file-nya dihapus dari perangkat ini. Game dan simpanannya tidak diubah.
+Its cheats leave the in-game panel from the next start, and its files are deleted from this device. The game and its saves are not changed.	Cheat-nya keluar dari panel dalam game mulai start berikutnya, dan file-nya akan dihapus dari perangkat ini. Game dan simpanannya tidak diubah.
 None imported yet	Belum ada yang diimpor
 None of its cheats are for this game's build: they start to work when the game is that version.	Tidak ada cheat-nya yang untuk versi game ini: baru berfungsi kalau game ada di versi itu.
 The game's own	Milik game sendiri
@@ -1153,7 +1153,7 @@ Try	Coba
 As for all games	Seperti untuk semua game
 Auto: hides when you use a controller, back when it disconnects	Otomatis: sembunyi saat kamu pakai controller, muncul lagi saat terputus
 Buttons shown	Tombol yang ditampilkan
-Everything set on this page for this game goes, and it uses the settings for all games again. Its own layout stays (Edit layout, Reset).	Semua yang diatur di halaman ini untuk game ini dihapus, dan game memakai pengaturan semua game lagi. Tata letaknya sendiri tetap (Ubah tata letak, Atur ulang).
+Everything set on this page for this game goes, and it uses the settings for all games again. Its own layout stays (Edit layout, Reset).	Semua yang diatur di halaman ini untuk game ini akan dihapus, dan game memakai pengaturan semua game lagi. Tata letaknya sendiri tetap (Ubah tata letak, Atur ulang).
 Export layout	Ekspor tata letak
 Fit to screen	Sesuaikan layar
 Fixed: where it is drawn	Tetap: di tempat digambar
@@ -1215,7 +1215,7 @@ What the layout editor and the preview show where the game's picture goes. A gam
 Your controller is as it was. Pick another place and try again.	Controller kamu tetap seperti tadi. Pilih tempat lain dan coba lagi.
 Import a skin (.zip)	Impor skin (.zip)
 It could not be read as a .zip.	Tidak bisa dibaca sebagai .zip.
-The skin goes from this device. Where it was in use, the controls get the default look again, and a game the skin for all games.	Skin dihapus dari perangkat ini. Di tempat ia dipakai, kontrol kembali ke tampilan default, dan game memakai skin untuk semua game.
+The skin goes from this device. Where it was in use, the controls get the default look again, and a game the skin for all games.	Skin akan dihapus dari perangkat ini. Di tempat ia dipakai, kontrol kembali ke tampilan default, dan game memakai skin untuk semua game.
 The skin was not imported	Skin tidak diimpor
 This game's own	Milik game ini
 Installs from this app are not allowed: the update was not installed	Pemasangan dari aplikasi ini tidak diizinkan: update tidak dipasang
@@ -2211,7 +2211,7 @@ Build the game first. Its companion is installed next to the build.	Siapkan game
 Catalog not loaded. Check the connection.	Katalog tidak termuat. Cek koneksi.
 Checking the catalog…	Mengecek katalog…
 Removing the companion…	Menghapus companion…
-The dual-screen companion is deleted from this device. The catalog can install it again.	Companion dua layar dihapus dari perangkat ini. Katalog bisa memasangnya lagi.
+The dual-screen companion is deleted from this device. The catalog can install it again.	Companion dua layar akan dihapus dari perangkat ini. Katalog bisa memasangnya lagi.
 Versions	Versi
 Add again	Tambah lagi
 Added where the game cannot read it. Delete it and add the mod's download again	Ditambahkan di tempat yang tidak bisa dibaca game. Hapus lalu tambahkan lagi unduhan mod
@@ -3590,7 +3590,7 @@ The picked folder holds no save of a game in your library. Nothing was changed. 
 Saves found: tick the ones to import	Simpanan ditemukan: centang yang mau diimpor
 Import 1 save?	Impor 1 simpanan?
 Import {} saves?	Impor {} simpanan?
-Each game's current save is replaced with the one found. It is backed up first (checked), so the game's Restore saves can undo this. No backup is deleted. A game that is running is left out.\n\n{}	Simpanan tiap game sekarang diganti dengan yang ditemukan. Dicadangkan dulu (dicek), jadi Pulihkan simpanan milik game bisa membatalkannya. Tidak ada cadangan yang dihapus. Game yang berjalan dilewati.\n\n{}
+Each game's current save is replaced with the one found. It is backed up first (checked), so the game's Restore saves can undo this. No backup is deleted. A game that is running is left out.\n\n{}	Simpanan tiap game sekarang akan diganti dengan yang ditemukan. Dicadangkan dulu (dicek), jadi Pulihkan simpanan milik game bisa membatalkannya. Tidak ada cadangan yang dihapus. Game yang berjalan dilewati.\n\n{}
 Importing the saves	Mengimpor simpanan
 No save imported	Tidak ada simpanan yang diimpor
 1 save imported	1 simpanan diimpor
@@ -4276,7 +4276,7 @@ This app version makes shaders in a new way, so this game's shaders are made aga
 {} game in your list	{} game di daftarmu
 {} games in your list	{} game di daftarmu
 {} Install it anyway? The installed version stays on this device, and Versions can switch back to it.	{} Tetap pasang? Versi terpasang tetap di perangkat ini, dan Versi bisa beralih kembali.
-{}'s dual-screen companion is deleted from this device. The game and its saves stay.	Companion dua layar {} dihapus dari perangkat ini. Game dan simpanannya tetap.
+{}'s dual-screen companion is deleted from this device. The game and its saves stay.	Companion dua layar {} akan dihapus dari perangkat ini. Game dan simpanannya tetap.
 Installed {} {} into {}	{} {} terpasang ke {}
 Installing {} {}…	Memasang {} {}…
 Installing from the file… {} %	Memasang dari file… {} %
@@ -4303,8 +4303,8 @@ Cheats for {}	Cheat untuk {}
 Could not remove {}.	{} tidak bisa dihapus.
 Could not turn {} off. Its files are as they were.	{} tidak bisa dimatikan. File-nya tetap seperti semula.
 Could not turn {} on. Its files are as they were.	{} tidak bisa diaktifkan. File-nya tetap seperti semula.
-Its {} leave the game from the next start. Its files are deleted from this device. The game and its saves are not changed.	{}-nya keluar dari game mulai start berikutnya. File-nya dihapus dari perangkat ini. Game dan simpanannya tidak diubah.
-Its files are deleted from this device. The game and its saves are not changed.	File-nya dihapus dari perangkat ini. Game dan simpanannya tidak diubah.
+Its {} leave the game from the next start. Its files are deleted from this device. The game and its saves are not changed.	{}-nya keluar dari game mulai start berikutnya. File-nya akan dihapus dari perangkat ini. Game dan simpanannya tidak diubah.
+Its files are deleted from this device. The game and its saves are not changed.	File-nya akan dihapus dari perangkat ini. Game dan simpanannya tidak diubah.
 Made for {}. Each was looked up in {}: it runs at its new place only where the code there is the code it was made for.	Dibuat untuk {}. Tiap satu dicari di {}: jalan di posisi barunya hanya kalau kode di sana adalah kode yang jadi sasarannya.
 Made for {}. Its place was found again in {} by the code around it, and the code there is the code it was made for.	Dibuat untuk {}. Posisinya ditemukan lagi di {} lewat kode di sekitarnya, dan kode di sana adalah kode yang jadi sasarannya.
 Made for {}. Looking up each cheat's place in {}.	Dibuat untuk {}. Mencari posisi tiap cheat di {}.
@@ -4329,10 +4329,10 @@ checking the catalog…	mengecek katalog…
 Installed version {}. It shows on the second screen the next time the game starts.	Versi {} terpasang. Tampil di layar kedua saat game dimulai berikutnya.
 {} is active	{} aktif
 {} is active. It loads at the game's next start.	{} aktif. Dimuat saat game dimulai berikutnya.
-{}'s companion (every version on this device) is deleted. The catalog can install it again. The game and its saves stay.	Companion {} (semua versi di perangkat ini) dihapus. Katalog bisa memasangnya lagi. Game dan simpanannya tetap.
+{}'s companion (every version on this device) is deleted. The catalog can install it again. The game and its saves stay.	Companion {} (semua versi di perangkat ini) akan dihapus. Katalog bisa memasangnya lagi. Game dan simpanannya tetap.
 Could not forget it: {}	Tidak bisa dilupakan: {}
 Forget {}?	Lupakan {}?
-Its files are deleted from this device. It can be downloaded again from the catalog.	File-nya dihapus dari perangkat ini. Bisa diunduh lagi dari katalog.
+Its files are deleted from this device. It can be downloaded again from the catalog.	File-nya akan dihapus dari perangkat ini. Bisa diunduh lagi dari katalog.
 newest first	terbaru dulu
 Version {}	Versi {}
 Importing the game files{}	Mengimpor file game{}
@@ -4377,7 +4377,7 @@ While you play, the game is on the TV and its companion on {}.	Saat kamu main, g
 While you play, the game is on the TV and its companion on the {} screen. The {} screen is off.	Saat kamu main, game ada di TV dan companion di layar {}. Layar {} mati.
 Bilinear (fastest, softest)	Bilinear (tercepat, paling lembut)
 {}, in use	{}, dipakai
-Deleted: the app's copy of this driver.\n\nKept: the zip you installed it from, your games, packs and saves. This removes the driver for every game in the app. Games that picked it will use System.	Dihapus: salinan driver ini di aplikasi.\n\nDisimpan: zip asal pemasangannya, game, paket, dan simpananmu. Ini menghapus driver untuk semua game di aplikasi. Game yang memilihnya akan memakai Sistem.
+Will be deleted: the app's copy of this driver.\n\nKept: the zip you installed it from, your games, packs and saves. This removes the driver for every game in the app. Games that picked it will use System.	Akan dihapus: salinan driver ini di aplikasi.\n\nDisimpan: zip asal pemasangannya, game, paket, dan simpananmu. Ini menghapus driver untuk semua game di aplikasi. Game yang memilihnya akan memakai Sistem.
 Install {}?	Pasang {}?
 It is made for {}. This phone's GPU is {}, so games may not start with it. You can pick System again at any time.	Dibuat untuk {}. GPU HP ini {}, jadi game mungkin tidak mulai dengannya. Kamu bisa memilih Sistem lagi kapan saja.
 Not made for this phone's {}	Bukan untuk {} HP ini
@@ -4526,7 +4526,7 @@ What the build needs: the .nup it imports and the pack it makes, a rough estimat
 Where the build goes: its .nup and its pack. The default is Settings › Library's first build folder; Add folder there adds another.	Tujuan persiapan: .nup dan paketnya. Default-nya folder persiapan pertama di Pengaturan › Koleksi; Tambah folder di sana menambah lagi.
 Could not add the shortcut: {}	Pintasan tidak bisa ditambahkan: {}
 Native (sharpest, slowest)	Native (paling tajam, paling lambat)
-Deleted: this driver's copy inside the app ({}).\n\nKept: the zip you installed it from, your games, packs and saves. The game uses the phone's own driver until you pick another.	Dihapus: salinan driver ini di dalam aplikasi ({}).\n\nDisimpan: zip asal pemasangannya, game, paket, dan simpananmu. Game memakai driver bawaan HP sampai kamu memilih yang lain.
+Will be deleted: this driver's copy inside the app ({}).\n\nKept: the zip you installed it from, your games, packs and saves. The game uses the phone's own driver until you pick another.	Akan dihapus: salinan driver ini di dalam aplikasi ({}).\n\nDisimpan: zip asal pemasangannya, game, paket, dan simpananmu. Game memakai driver bawaan HP sampai kamu memilih yang lain.
 GPU driver installed and picked: {}	Driver GPU terpasang dan dipilih: {}
 GPU driver not installed: {}	Driver GPU tidak terpasang: {}
 Installing {}…	Memasang {}…
@@ -4596,7 +4596,7 @@ The build stopped.{}	Persiapan berhenti.{}
 Working.{}	Bekerja.{}
 {} is already in the list	{} sudah ada di daftar
 Add the folders with your {}	Tambah folder berisi {} kamu
-{} ({}) is deleted. The game keeps playing from its built copy, with its saves. To add a later game update you will need this file again.	{} ({}) dihapus. Game tetap bisa dimainkan dari salinan hasil persiapan, beserta simpanannya. Untuk menambah update game nanti kamu akan perlu file ini lagi.
+{} ({}) is deleted. The game keeps playing from its built copy, with its saves. To add a later game update you will need this file again.	{} ({}) akan dihapus. Game tetap bisa dimainkan dari salinan hasil persiapan, beserta simpanannya. Untuk menambah update game nanti kamu akan perlu file ini lagi.
 Builds start from {}	Persiapan mulai dari {}
 Could not delete {}	{} tidak bisa dihapus
 Could not place the keys in {}	Key tidak bisa ditaruh di {}
@@ -4717,8 +4717,8 @@ Adding to {}	Menambahkan ke {}
 The zip could not be read ({}). Nothing was added.	Zip tidak bisa dibaca ({}). Tidak ada yang ditambahkan.
 This zip is a mod for {}.	Zip ini mod untuk {}.
 Which game is this mod for?	Mod ini untuk game yang mana?
-{} and its files are deleted from this device, and the builds with mods made with it. The game and its saves are not changed.	{} dan file-nya dihapus dari perangkat ini, beserta persiapan dengan mod yang dibuat dengannya. Game dan simpanannya tidak diubah.
-{} and its files are deleted from this device. The game and its saves are not changed.	{} dan file-nya dihapus dari perangkat ini. Game dan simpanannya tidak diubah.
+{} and its files are deleted from this device, and the builds with mods made with it. The game and its saves are not changed.	{} dan file-nya akan dihapus dari perangkat ini, beserta persiapan dengan mod yang dibuat dengannya. Game dan simpanannya tidak diubah.
+{} and its files are deleted from this device. The game and its saves are not changed.	{} dan file-nya akan dihapus dari perangkat ini. Game dan simpanannya tidak diubah.
 {} is off from the game's next start.	{} mati mulai start game berikutnya.
 {} is on from the game's next start.	{} aktif mulai start game berikutnya.
 {} was made for another version of {}, so it cannot run as it is. Its mod kit converts it on this device in about a minute, and you do not add it again. Its files stay on this device. Its own code goes, it cannot run here.	{} dibuat untuk versi lain {}, jadi tidak bisa jalan apa adanya. Mod kit-nya mengonversinya di perangkat ini sekitar semenit, dan tidak perlu ditambahkan lagi. File-nya tetap di perangkat ini. Kodenya sendiri dibuang, tidak bisa jalan di sini.
@@ -4780,8 +4780,8 @@ Send a friend request to {}?	Kirim permintaan pertemanan ke {}?
 Show {} on your Nextendo profile too?	Tampilkan {} di profil Nextendo kamu juga?
 Shown next to {}'s name in online matches. Pick any country, or keep the phone's own.	Ditampilkan di samping nama {} dalam pertandingan online. Pilih negara mana pun, atau pakai bawaan HP.
 The phone's own ({})	Bawaan HP ({})
-The sign-in is removed from this device and ended at Nextendo. {} plays offline until you connect again. The Nextendo account itself stays as it is.	Sesi masuk dihapus dari perangkat ini dan diakhiri di Nextendo. {} main offline sampai kamu menyambungkan lagi. Akun Nextendo-nya sendiri tetap.
-The sign-in is removed from this device. Another user here plays with the same Nextendo account, so it stays signed in at Nextendo. {} plays offline until you connect again.	Sesi masuk dihapus dari perangkat ini. Pengguna lain di sini main dengan akun Nextendo yang sama, jadi tetap masuk di Nextendo. {} main offline sampai kamu menyambungkan lagi.
+The sign-in is removed from this device and ended at Nextendo. {} plays offline until you connect again. The Nextendo account itself stays as it is.	Sesi masuk akan dihapus dari perangkat ini dan diakhiri di Nextendo. {} main offline sampai kamu menyambungkan lagi. Akun Nextendo-nya sendiri tetap.
+The sign-in is removed from this device. Another user here plays with the same Nextendo account, so it stays signed in at Nextendo. {} plays offline until you connect again.	Sesi masuk akan dihapus dari perangkat ini. Pengguna lain di sini main dengan akun Nextendo yang sama, jadi tetap masuk di Nextendo. {} main offline sampai kamu menyambungkan lagi.
 Your friend code: {}	Kode temanmu: {}
 Your Nextendo profile shows {} now.	Profil Nextendo kamu sekarang menampilkan {}.
 This NSP is encrypted. The app reads only the plain NSPs that NSP Box writes (it has no keys and needs none). Make the NSP with NSP Box, or use a .nup or a dump folder.	NSP ini terenkripsi. Aplikasi hanya membaca NSP polos buatan NSP Box (tidak punya key dan tidak memerlukannya). Buat NSP dengan NSP Box, atau pakai .nup atau folder dump.
@@ -4880,7 +4880,7 @@ The last game {}, {}. Settings › Help › Share log sends its log.	Game terakh
 This game uses its own GPU driver, {}; this screen checked {}. The check before the game starts uses the game's driver, and its result can differ from this one.	Game ini memakai driver GPU sendiri, {}; layar ini mengecek {}. Pengecekan sebelum game mulai memakai driver game, dan hasilnya bisa beda dari ini.
 Import again keeps the old .nup until the new one is complete, so both are on the storage for a while. The new one needs about {} free in {}, and {} is free now. Free up {} and tap Import again. Nothing was changed.	Impor lagi menyimpan .nup lama sampai yang baru selesai, jadi keduanya ada di penyimpanan sebentar. Yang baru perlu sekitar {} kosong di {}, dan sekarang {} kosong. Kosongkan {} lalu ketuk Impor lagi. Tidak ada yang diubah.
 Import again makes the .nup from your game files, and not all of them were found. Missing: {}. Looked in {}, two folders deep, and at the files added on the game page. Put the files back, or set their folders in Settings › Library, then tap Import again. Nothing was changed.	Impor lagi membuat .nup dari file game kamu, dan tidak semuanya ditemukan. Kurang: {}. Sudah dicari di {}, dua folder ke dalam, dan di file yang ditambahkan di halaman game. Kembalikan file-nya, atau atur foldernya di Pengaturan › Koleksi, lalu ketuk Impor lagi. Tidak ada yang diubah.
-This makes the .nup of {} again from your game files, with the DLC found now, then builds the game again. It takes about 25 minutes, in the background.\n\nDeleted: the .nup that is there now ({}, {}). It is replaced only when the new one is complete: if the import fails or is stopped, the game stays as it is.\n\nKept: your saves, mods and settings, and the built game until the new build replaces it.\n\n{}Found: {}. These files must stay in their folders until the import is done.	Ini membuat ulang .nup {} dari file game kamu, dengan DLC yang ditemukan sekarang, lalu menyiapkan game lagi. Perlu sekitar 25 menit, di latar belakang.\n\nDihapus: .nup yang ada sekarang ({}, {}). Baru diganti saat yang baru selesai: kalau impor gagal atau dihentikan, game tetap seperti semula.\n\nDisimpan: simpanan, mod, dan pengaturanmu, serta hasil persiapan game sampai yang baru menggantikannya.\n\n{}Ditemukan: {}. File ini harus tetap di foldernya sampai impor selesai.
+This makes the .nup of {} again from your game files, with the DLC found now, then builds the game again. It takes about 25 minutes, in the background.\n\nWill be deleted: the .nup that is there now ({}, {}). It is replaced only when the new one is complete: if the import fails or is stopped, the game stays as it is.\n\nKept: your saves, mods and settings, and the built game until the new build replaces it.\n\n{}Found: {}. These files must stay in their folders until the import is done.	Ini membuat ulang .nup {} dari file game kamu, dengan DLC yang ditemukan sekarang, lalu menyiapkan game lagi. Perlu sekitar 25 menit, di latar belakang.\n\nAkan dihapus: .nup yang ada sekarang ({}, {}). Baru diganti saat yang baru selesai: kalau impor gagal atau dihentikan, game tetap seperti semula.\n\nDisimpan: simpanan, mod, dan pengaturanmu, serta hasil persiapan game sampai yang baru menggantikannya.\n\n{}Ditemukan: {}. File ini harus tetap di foldernya sampai impor selesai.
 {} · {} · from {}	{} · {} · dari {}
 Version {} is available	Versi {} tersedia
 You have {}. Install over it: saves, packs and settings are kept.	Kamu punya {}. Pasang di atasnya: simpanan, paket, dan pengaturan tetap.
@@ -4898,7 +4898,7 @@ The saves folder {} needs All files access, which the app does not have now. All
 {} files, {}, in the zip you picked, checked file by file. Import save… brings it back. A copy stays in the app (Restore saves lists it).	{} file, {}, di zip pilihanmu, dicek file demi file. Impor simpanan… mengembalikannya. Salinan tetap di aplikasi (Pulihkan simpanan mencantumkannya).
 {} files, {}, with the device save, checked file by file. The app never deletes a backup.	{} file, {}, dengan simpanan perangkat, dicek file demi file. Aplikasi tidak pernah menghapus cadangan.
 {} files, {}, with the device save, in the zip you picked, checked file by file. Import save… brings it back. A copy stays in the app (Restore saves lists it).	{} file, {}, dengan simpanan perangkat, di zip pilihanmu, dicek file demi file. Impor simpanan… mengembalikannya. Salinan tetap di aplikasi (Pulihkan simpanan mencantumkannya).
-{} is replaced with {}. It is backed up first (checked), so Restore saves… can undo this. No backup is deleted.{}\n\nSave: {}\nBackup of it: {}	{} diganti dengan {}. Dicadangkan dulu (dicek), jadi Pulihkan simpanan… bisa membatalkannya. Tidak ada cadangan yang dihapus.{}\n\nSimpanan: {}\nCadangannya: {}
+{} is replaced with {}. It is backed up first (checked), so Restore saves… can undo this. No backup is deleted.{}\n\nSave: {}\nBackup of it: {}	{} akan diganti dengan {}. Dicadangkan dulu (dicek), jadi Pulihkan simpanan… bisa membatalkannya. Tidak ada cadangan yang dihapus.{}\n\nSimpanan: {}\nCadangannya: {}
 {} starts from the beginning{}. The old save ({} files, {}) is in Restore saves.	{} mulai dari awal{}. Simpanan lama ({} file, {}) ada di Pulihkan simpanan.
 {} users have a save of {}. Import which?	{} pengguna punya simpanan {}. Impor yang mana?
 {}\nZip: {}	{}\nZip: {}
@@ -4978,7 +4978,7 @@ Not a valid date and time: {}	Tanggal dan waktu tidak valid: {}
 3decker-NX note	Catatan 3decker-NX
 Not a color	Bukan warna
 Nothing was changed. Write a color as # and six digits or letters A to F, for example #F08C14.	Tidak ada yang diubah. Tulis warna sebagai # dan enam angka atau huruf A sampai F, misalnya #F08C14.
-The design goes. The colors in use stay.	Desain dihapus. Warna yang dipakai tetap.
+The design goes. The colors in use stay.	Desain akan dihapus. Warna yang dipakai tetap.
 {}: look	{}: tampilan
 Opacity {} %	Opasitas {} %
 Press the controls to try them. Tap Try again to move them.	Tekan kontrol untuk mencobanya. Ketuk Coba lagi untuk memindahkannya.
@@ -5849,7 +5849,7 @@ Converting the game's code takes a few minutes, in the background. The shaders a
 Delete the prepared pack too…	Hapus juga paket yang disiapkan…
 Delete working files…	Hapus file kerja…
 Deleted. Your game files and saves are untouched.	Dihapus. File game dan simpananmu tidak disentuh.
-Deleted: nothing. The screen stops showing the job.\n\nKept: its files in {}, the pack, your dump and your saves. Picking the same dump again finds the job.\n\nThe split's kept progress (a copy in the app's own storage) is deleted when a job of another game starts; until then an unfinished split resumes from it.	Dihapus: tidak ada. Layar berhenti menampilkan tugas itu.\n\nDisimpan: file-nya di {}, paket, dump, dan simpananmu. Memilih dump yang sama lagi menemukan tugas itu.\n\nProgres split yang disimpan (salinan di penyimpanan aplikasi) dihapus saat tugas game lain dimulai; sampai itu split yang belum selesai dilanjutkan darinya.
+Nothing will be deleted. The screen stops showing the job.\n\nKept: its files in {}, the pack, your dump and your saves. Picking the same dump again finds the job.\n\nThe split's kept progress (a copy in the app's own storage) is deleted when a job of another game starts; until then an unfinished split resumes from it.	Tidak ada yang akan dihapus. Layar berhenti menampilkan tugas itu.\n\nDisimpan: file-nya di {}, paket, dump, dan simpananmu. Memilih dump yang sama lagi menemukan tugas itu.\n\nProgres split yang disimpan (salinan di penyimpanan aplikasi) akan dihapus saat tugas game lain dimulai; sampai itu split yang belum selesai dilanjutkan darinya.
 Deleting…	Menghapus…
 Forget this job…	Lupakan tugas ini…
 Game files: {}\nVersion: {}\nWorking files: {}\nBuild: {}	File game: {}\nVersi: {}\nFile kerja: {}\nHasil persiapan: {}
@@ -5877,7 +5877,7 @@ Use an existing pack…	Pakai paket yang ada…
 {}\n\nDump: {}\nWorking files: {}\nPack: {}\nLogs: {}	{}\n\nDump: {}\nFile kerja: {}\nPaket: {}\nLog: {}
 {} is ready to play. {}	{} siap dimainkan. {}
 built with Try anyway	disiapkan dengan Tetap coba
-Deleted:	Dihapus:
+Will be deleted:	Akan dihapus:
 · the working files in {} (rewritten code, split and translated shaders, the job's progress)	· file kerja di {} (kode yang ditulis ulang, shader yang dipisah dan diterjemahkan, progres tugas)
 · the split's kept progress and the translated shaders kept in the app's own storage	· progres split yang disimpan dan shader terjemahan di penyimpanan aplikasi
 · the prepared pack and its shader library in {}	· paket yang disiapkan dan pustaka shadernya di {}
@@ -6122,7 +6122,7 @@ We wish you health, peace and many happy moments with the people you love. May t
 With love, the 3decker-NX team	Salam hangat, tim 3decker-NX
 Restore {}'s save from	Pulihkan simpanan {} dari
 Restore {}'s save?	Pulihkan simpanan {}?
-Your current save is replaced with {}. It is backed up first (checked), so Restore saves… can undo this. No backup is deleted.{}\n\nSave: {}\nBackup of it: {}	Simpananmu sekarang diganti dengan {}. Dicadangkan dulu (dicek), jadi Pulihkan simpanan… bisa membatalkannya. Tidak ada cadangan yang dihapus.{}\n\nSimpanan: {}\nCadangannya: {}
+Your current save is replaced with {}. It is backed up first (checked), so Restore saves… can undo this. No backup is deleted.{}\n\nSave: {}\nBackup of it: {}	Simpananmu sekarang akan diganti dengan {}. Dicadangkan dulu (dicek), jadi Pulihkan simpanan… bisa membatalkannya. Tidak ada cadangan yang dihapus.{}\n\nSimpanan: {}\nCadangannya: {}
 👋 Welcome to 3decker-NX!	👋 Selamat datang di 3decker-NX!
 We hope you enjoy your games. If something goes wrong, tell us with Report this game: we read every report.	Semoga kamu menikmati game-mu. Kalau ada yang salah, beri tahu kami lewat Laporkan game ini: kami membaca setiap laporan.
 Your thank-you adds one to our count of installations. Only a random number, the app's version and your comment are sent. It is anonymous, and only the team reads it.	Ucapan terima kasihmu menambah satu ke hitungan pemasangan kami. Hanya nomor acak, versi aplikasi, dan komentarmu yang dikirim. Anonim, dan hanya tim yang membacanya.
@@ -6859,7 +6859,7 @@ A pack folder (with pack.tsv and shaders/)	Folder paket (berisi pack.tsv dan sha
 A report was not sent	Ada laporan yang belum terkirim
 Your report of {} could not be sent. It is only on this phone, and nothing is sent until you press Send.	Laporan Anda tanggal {} tidak bisa dikirim. Laporan itu hanya ada di ponsel ini, dan tidak ada yang dikirim sampai Anda menekan Kirim.
 The report stays on this phone, and the app offers it again when you open it. Nothing is sent until you press Send.	Laporan tetap di ponsel ini, dan aplikasi menawarkannya lagi saat Anda membukanya. Tidak ada yang dikirim sampai Anda menekan Kirim.
-Reports are public. This one is deleted from the phone when it is sent, or after 14 days.	Laporan bersifat publik. Laporan ini dihapus dari ponsel setelah dikirim, atau setelah 14 hari.
+Reports are public. This one is deleted from the phone when it is sent, or after 14 days.	Laporan bersifat publik. Laporan ini akan dihapus dari ponsel setelah dikirim, atau setelah 14 hari.
 Deleted from this phone. It was not sent.	Dihapus dari ponsel ini. Laporan tidak dikirim.
 # Switch 2: options of a game (s2/dm/host/game_opts.h)
 Shadows	Bayangan
@@ -7196,7 +7196,7 @@ This unsigned build kit was not used. Nothing was changed.	Kit persiapan tanpa t
 This phone does not have enough memory for this game. Changing the GPU driver or preparing the game again will not fix it.	Memori HP ini tidak cukup untuk game ini. Mengganti driver GPU atau menyiapkan ulang game tidak akan memperbaikinya.
 Keep this game at 30 fps	Tahan game ini di 30 fps
 Keeps the game's normal speed. Without it, everything moves twice as fast. Untested. Restart the game to apply.	Menjaga kecepatan normal game. Tanpa ini, semuanya bergerak dua kali lebih cepat. Belum diuji. Mulai ulang game untuk menerapkannya.
-A game's pack and shaders are kept while it is in your list. Remove game data… shows what it takes first.	Paket dan shader sebuah game disimpan selama game itu ada di daftarmu. Hapus data game… menunjukkan dulu apa yang dihapus.
+A game's pack and shaders are kept while it is in your list. Remove game data… shows what it takes first.	Paket dan shader sebuah game disimpan selama game itu ada di daftarmu. Hapus data game… menunjukkan dulu apa yang akan dihapus.
 A row's name, a word of what it does or its value. Advanced's switches are found too.	Nama pengaturan, kata tentang fungsinya, atau nilainya. Sakelar di Lanjutan juga ditemukan.
 The game did not open. Check that its file is still in its folder, then try again.	Game tidak terbuka. Pastikan filenya masih ada di foldernya, lalu coba lagi.
 Open Preparations	Buka Persiapan
@@ -7891,7 +7891,7 @@ If the import fails or is stopped, {} cannot be played until a build from its sh
 Or delete the old .nup first ({}): then there is room.	Atau hapus dulu .nup lama ({}): setelah itu ruangnya cukup.
 The risk: if the import fails or is stopped, the game has no .nup and cannot be played until a build from its sheet has made one.	Risikonya: kalau impor gagal atau dihentikan, game tidak punya .nup dan tidak bisa dimainkan sampai persiapan dari halamannya membuatnya.
 Your saves, mods and settings are kept.	Simpanan, mod, dan setelan kamu tetap ada.
-{} ({}) is deleted before the new one is made.	{} ({}) dihapus sebelum yang baru dibuat.
+{} ({}) is deleted before the new one is made.	{} ({}) akan dihapus sebelum yang baru dibuat.
 The app's list for this game is missing.	Daftar aplikasi untuk game ini tidak ada.
 Finishing graphics setup could not go on with the build.	Penyelesaian setelan grafis tidak bisa melanjutkan persiapan.
 Finishing graphics setup could not start the game.	Penyelesaian setelan grafis tidak bisa memulai game.
@@ -7946,8 +7946,8 @@ Its skins come with it: {}.	Skin-nya ikut serta: {}.
 Made by a newer 3decker-NX: what this version does not use is kept and goes out again with Export.	Dibuat oleh 3decker-NX yang lebih baru: yang tidak dipakai versi ini disimpan dan ikut keluar lagi lewat Ekspor.
 Other games keep theirs.	Game lain tetap memakai miliknya.
 There is not enough free storage for its skins ({} MB needed).	Penyimpanan kosong tidak cukup untuk skin-nya (perlu {} MB).
-Your design {} is replaced by the file's.	Desain {} milikmu diganti dengan yang ada di file.
-Your designs {} are replaced by the file's.	Desain {} milikmu diganti dengan yang ada di file.
+Your design {} is replaced by the file's.	Desain {} milikmu akan diganti dengan yang ada di file.
+Your designs {} are replaced by the file's.	Desain {} milikmu akan diganti dengan yang ada di file.
 Update {}.	Update {}.
 3decker-NX {} is installed.	3decker-NX {} sudah terpasang.
 Android then asks once before it installs.	Lalu Android bertanya sekali sebelum memasang.
@@ -8328,7 +8328,7 @@ Kept: your dump ({}) and your saves ({}). Saves are never deleted here.	Tetap ad
 Kept: your dump ({}) and your saves, and the pack ({}). Saves are never deleted here.	Tetap ada: dump game-mu ({}), simpananmu, dan paketnya ({}). Simpanan tidak pernah dihapus di sini.
 Kept: your dump ({}) and your saves ({}), and the pack ({}). Saves are never deleted here.	Tetap ada: dump game-mu ({}), simpananmu ({}), dan paketnya ({}). Simpanan tidak pernah dihapus di sini.
 This makes the .nup of {} again from your game files, with the DLC found now, then builds the game again. It takes about 25 minutes, in the background.	Ini membuat ulang .nup {} dari file game-mu, dengan DLC yang ditemukan sekarang, lalu menyiapkan game lagi. Butuh sekitar 25 menit, di latar belakang.
-Deleted: the .nup that is there now ({}). It is replaced only when the new one is complete: if the import fails or is stopped, the game stays as it is.	Dihapus: .nup yang ada sekarang ({}). Hanya diganti setelah yang baru lengkap: jika impor gagal atau dihentikan, game tetap seperti sekarang.
+Will be deleted: the .nup that is there now ({}). It is replaced only when the new one is complete: if the import fails or is stopped, the game stays as it is.	Akan dihapus: .nup yang ada sekarang ({}). Hanya diganti setelah yang baru lengkap: jika impor gagal atau dihentikan, game tetap seperti sekarang.
 Kept: your saves, mods and settings, and the built game until the new build replaces it.	Tetap ada: simpanan, mod, dan pengaturanmu, serta game yang sudah disiapkan sampai hasil baru menggantikannya.
 The layout for all games, the colors and the settings become the file's, and so do {} games' own layouts and settings.	Tata letak untuk semua game, warna, dan pengaturan menjadi milik file, begitu juga tata letak dan pengaturan khusus {} game.
 The layout for all games, the colors and the settings become the file's, and so do one game's own layout and settings.	Tata letak untuk semua game, warna, dan pengaturan menjadi milik file, begitu juga tata letak dan pengaturan khusus satu game.

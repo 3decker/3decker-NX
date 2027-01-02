@@ -4378,7 +4378,7 @@ While you play, the game is on the TV and its companion on {}.	أثناء الل
 While you play, the game is on the TV and its companion on the {} screen. The {} screen is off.	أثناء اللعب، تكون اللعبة على التلفاز وشاشتها المرافقة على الشاشة {}. الشاشة {} متوقفة.
 Bilinear (fastest, softest)	خطي ثنائي (الأسرع، الأنعم)
 {}, in use	{}، قيد الاستخدام
-Deleted: the app's copy of this driver.\n\nKept: the zip you installed it from, your games, packs and saves. This removes the driver for every game in the app. Games that picked it will use System.	يُحذف: نسخة التطبيق من هذا التعريف.\n\nيبقى: ملف zip الذي ثبته منه، وألعابك وحزمك وبيانات حفظك. يزيل هذا التعريف لكل الألعاب في التطبيق. الألعاب التي اختارته ستستخدم «النظام».
+Will be deleted: the app's copy of this driver.\n\nKept: the zip you installed it from, your games, packs and saves. This removes the driver for every game in the app. Games that picked it will use System.	يُحذف: نسخة التطبيق من هذا التعريف.\n\nيبقى: ملف zip الذي ثبته منه، وألعابك وحزمك وبيانات حفظك. يزيل هذا التعريف لكل الألعاب في التطبيق. الألعاب التي اختارته ستستخدم «النظام».
 Install {}?	تثبيت {}؟
 It is made for {}. This phone's GPU is {}, so games may not start with it. You can pick System again at any time.	صُنع لـ {}. GPU هذا الهاتف هو {}، لذا قد لا تبدأ الألعاب معه. يمكنك اختيار «النظام» مجددًا في أي وقت.
 Not made for this phone's {}	غير مصنوع لـ {} في هذا الهاتف
@@ -4527,7 +4527,7 @@ What the build needs: the .nup it imports and the pack it makes, a rough estimat
 Where the build goes: its .nup and its pack. The default is Settings › Library's first build folder; Add folder there adds another.	أين يذهب التجهيز: ملفه .nup وحزمته. الافتراضي هو مجلد التجهيز الأول في الإعدادات › المكتبة؛ و«إضافة مجلد» هناك تضيف آخر.
 Could not add the shortcut: {}	تعذرت إضافة الاختصار: {}
 Native (sharpest, slowest)	الأصلي (الأوضح، الأبطأ)
-Deleted: this driver's copy inside the app ({}).\n\nKept: the zip you installed it from, your games, packs and saves. The game uses the phone's own driver until you pick another.	يُحذف: نسخة هذا التعريف داخل التطبيق ({}).\n\nيبقى: ملف zip الذي ثبته منه، وألعابك وحزمك وبيانات حفظك. تستخدم اللعبة تعريف الهاتف نفسه حتى تختار غيره.
+Will be deleted: this driver's copy inside the app ({}).\n\nKept: the zip you installed it from, your games, packs and saves. The game uses the phone's own driver until you pick another.	يُحذف: نسخة هذا التعريف داخل التطبيق ({}).\n\nيبقى: ملف zip الذي ثبته منه، وألعابك وحزمك وبيانات حفظك. تستخدم اللعبة تعريف الهاتف نفسه حتى تختار غيره.
 GPU driver installed and picked: {}	تم تثبيت تعريف GPU واختياره: {}
 GPU driver not installed: {}	لم يُثبت تعريف GPU: {}
 Installing {}…	جارٍ تثبيت {}…
@@ -4597,7 +4597,7 @@ The build stopped.{}	توقف التجهيز.{}
 Working.{}	جارٍ العمل.{}
 {} is already in the list	{} في القائمة بالفعل
 Add the folders with your {}	أضف المجلدات التي فيها {} الخاصة بك
-{} ({}) is deleted. The game keeps playing from its built copy, with its saves. To add a later game update you will need this file again.	تم حذف {} ({}). تظل اللعبة تعمل من نسختها المجهزة، مع بيانات حفظها. لإضافة تحديث للعبة لاحقًا ستحتاج إلى هذا الملف مجددًا.
+{} ({}) is deleted. The game keeps playing from its built copy, with its saves. To add a later game update you will need this file again.	سيُحذف {} ({}). تظل اللعبة تعمل من نسختها المجهزة، مع بيانات حفظها. لإضافة تحديث للعبة لاحقًا ستحتاج إلى هذا الملف مجددًا.
 Builds start from {}	تبدأ التجهيزات من {}
 Could not delete {}	تعذر حذف {}
 Could not place the keys in {}	تعذر وضع المفاتيح في {}
@@ -4881,7 +4881,7 @@ The last game {}, {}. Settings › Help › Share log sends its log.	آخر لع
 This game uses its own GPU driver, {}; this screen checked {}. The check before the game starts uses the game's driver, and its result can differ from this one.	تستخدم هذه اللعبة تعريف GPU خاصًا بها، {}؛ وهذه الشاشة فحصت {}. الفحص قبل بدء اللعبة يستخدم تعريف اللعبة، وقد تختلف نتيجته عن هذه.
 Import again keeps the old .nup until the new one is complete, so both are on the storage for a while. The new one needs about {} free in {}, and {} is free now. Free up {} and tap Import again. Nothing was changed.	«استيراد مجددًا» يُبقي .nup القديم حتى يكتمل الجديد، فيكون الاثنان على التخزين مدة. يحتاج الجديد إلى نحو {} مساحة حرة في {}، والمتاح الآن {}. أفرغ {} والمس «استيراد مجددًا». لم يتغير شيء.
 Import again makes the .nup from your game files, and not all of them were found. Missing: {}. Looked in {}, two folders deep, and at the files added on the game page. Put the files back, or set their folders in Settings › Library, then tap Import again. Nothing was changed.	«استيراد مجددًا» يصنع .nup من ملفات لعبتك، ولم يُعثر عليها كلها. المفقود: {}. بُحث في {}، بعمق مجلدين، وفي الملفات المضافة من صفحة اللعبة. أعد الملفات، أو حدد مجلداتها من الإعدادات › المكتبة، ثم المس «استيراد مجددًا». لم يتغير شيء.
-This makes the .nup of {} again from your game files, with the DLC found now, then builds the game again. It takes about 25 minutes, in the background.\n\nDeleted: the .nup that is there now ({}, {}). It is replaced only when the new one is complete: if the import fails or is stopped, the game stays as it is.\n\nKept: your saves, mods and settings, and the built game until the new build replaces it.\n\n{}Found: {}. These files must stay in their folders until the import is done.	يصنع هذا .nup الخاص بـ {} مجددًا من ملفات لعبتك، مع DLC الموجود الآن، ثم يجهز اللعبة مجددًا. يستغرق نحو 25 دقيقة، في الخلفية.\n\nيُحذف: ملف .nup الموجود الآن ({}، {}). لا يُستبدل إلا عند اكتمال الجديد: إذا فشل الاستيراد أو أُوقف، تبقى اللعبة كما هي.\n\nيبقى: حفظك وتعديلاتك وإعداداتك، واللعبة المجهزة حتى يحل التجهيز الجديد محلها.\n\n{}عُثر على: {}. يجب أن تبقى هذه الملفات في مجلداتها حتى ينتهي الاستيراد.
+This makes the .nup of {} again from your game files, with the DLC found now, then builds the game again. It takes about 25 minutes, in the background.\n\nWill be deleted: the .nup that is there now ({}, {}). It is replaced only when the new one is complete: if the import fails or is stopped, the game stays as it is.\n\nKept: your saves, mods and settings, and the built game until the new build replaces it.\n\n{}Found: {}. These files must stay in their folders until the import is done.	يصنع هذا .nup الخاص بـ {} مجددًا من ملفات لعبتك، مع DLC الموجود الآن، ثم يجهز اللعبة مجددًا. يستغرق نحو 25 دقيقة، في الخلفية.\n\nيُحذف: ملف .nup الموجود الآن ({}، {}). لا يُستبدل إلا عند اكتمال الجديد: إذا فشل الاستيراد أو أُوقف، تبقى اللعبة كما هي.\n\nيبقى: حفظك وتعديلاتك وإعداداتك، واللعبة المجهزة حتى يحل التجهيز الجديد محلها.\n\n{}عُثر على: {}. يجب أن تبقى هذه الملفات في مجلداتها حتى ينتهي الاستيراد.
 {} · {} · from {}	{} · {} · من {}
 Version {} is available	الإصدار {} متوفر
 You have {}. Install over it: saves, packs and settings are kept.	لديك {}. ثبت فوقه: يبقى الحفظ والحزم والإعدادات.
@@ -5848,7 +5848,7 @@ Converting the game's code takes a few minutes, in the background. The shaders a
 Delete the prepared pack too…	حذف الحزمة المجهزة أيضًا…
 Delete working files…	حذف ملفات العمل…
 Deleted. Your game files and saves are untouched.	تم الحذف. لم تُمس ملفات لعبتك وبيانات حفظك.
-Deleted: nothing. The screen stops showing the job.\n\nKept: its files in {}, the pack, your dump and your saves. Picking the same dump again finds the job.\n\nThe split's kept progress (a copy in the app's own storage) is deleted when a job of another game starts; until then an unfinished split resumes from it.	لم يُحذف شيء. تتوقف الشاشة عن عرض المهمة.\n\nالمحتفظ به: ملفاتها في {}، والحزمة، ونسختك المستخرجة، وبيانات حفظك. اختيار النسخة نفسها مجددًا يعثر على المهمة.\n\nيُحذف التقدم المحفوظ للتقسيم (نسخة في تخزين التطبيق) عند بدء مهمة لعبة أخرى؛ وحتى ذلك يُستأنف التقسيم غير المكتمل منه.
+Nothing will be deleted. The screen stops showing the job.\n\nKept: its files in {}, the pack, your dump and your saves. Picking the same dump again finds the job.\n\nThe split's kept progress (a copy in the app's own storage) is deleted when a job of another game starts; until then an unfinished split resumes from it.	لن يُحذف شيء. تتوقف الشاشة عن عرض المهمة.\n\nالمحتفظ به: ملفاتها في {}، والحزمة، ونسختك المستخرجة، وبيانات حفظك. اختيار النسخة نفسها مجددًا يعثر على المهمة.\n\nيُحذف التقدم المحفوظ للتقسيم (نسخة في تخزين التطبيق) عند بدء مهمة لعبة أخرى؛ وحتى ذلك يُستأنف التقسيم غير المكتمل منه.
 Deleting…	جارٍ الحذف…
 Forget this job…	نسيان هذه المهمة…
 Game files: {}\nVersion: {}\nWorking files: {}\nBuild: {}	ملفات اللعبة: {}\nالإصدار: {}\nملفات العمل: {}\nالتجهيز: {}
@@ -5876,7 +5876,7 @@ Use an existing pack…	استخدام حزمة موجودة…
 {}\n\nDump: {}\nWorking files: {}\nPack: {}\nLogs: {}	{}\n\nالنسخة المستخرجة: {}\nملفات العمل: {}\nالحزمة: {}\nالسجلات: {}
 {} is ready to play. {}	{} جاهزة للعب. {}
 built with Try anyway	جُهزت بـ «جرب على أي حال»
-Deleted:	تم الحذف:
+Will be deleted:	سيُحذف:
 · the working files in {} (rewritten code, split and translated shaders, the job's progress)	· ملفات العمل في {} (البرمجة المعاد كتابتها، والمظللات المقسمة والمترجمة، وتقدم المهمة)
 · the split's kept progress and the translated shaders kept in the app's own storage	· التقدم المحفوظ للتقسيم والمظللات المترجمة المحفوظة في تخزين التطبيق
 · the prepared pack and its shader library in {}	· الحزمة المجهزة ومكتبة مظللاتها في {}
@@ -8329,7 +8329,7 @@ Kept: your dump ({}) and your saves ({}). Saves are never deleted here.	يبقى
 Kept: your dump ({}) and your saves, and the pack ({}). Saves are never deleted here.	يبقى: نسخة لعبتك ({}) وملفات حفظك والحزمة ({}). لا يُحذف الحفظ هنا أبدًا.
 Kept: your dump ({}) and your saves ({}), and the pack ({}). Saves are never deleted here.	يبقى: نسخة لعبتك ({}) وملفات حفظك ({}) والحزمة ({}). لا يُحذف الحفظ هنا أبدًا.
 This makes the .nup of {} again from your game files, with the DLC found now, then builds the game again. It takes about 25 minutes, in the background.	يعيد هذا صنع ملف .nup الخاص بـ {} من ملفات لعبتك، مع محتويات DLC الموجودة الآن، ثم يجهّز اللعبة من جديد. يستغرق نحو 25 دقيقة في الخلفية.
-Deleted: the .nup that is there now ({}). It is replaced only when the new one is complete: if the import fails or is stopped, the game stays as it is.	يُحذف: ملف .nup الموجود الآن ({}). لا يُستبدل إلا بعد اكتمال الجديد: إن فشل الاستيراد أو توقف، تبقى اللعبة كما هي.
+Will be deleted: the .nup that is there now ({}). It is replaced only when the new one is complete: if the import fails or is stopped, the game stays as it is.	يُحذف: ملف .nup الموجود الآن ({}). لا يُستبدل إلا بعد اكتمال الجديد: إن فشل الاستيراد أو توقف، تبقى اللعبة كما هي.
 Kept: your saves, mods and settings, and the built game until the new build replaces it.	يبقى: حفظك وتعديلاتك وإعداداتك، واللعبة المجهزة حتى يحل محلها التجهيز الجديد.
 The layout for all games, the colors and the settings become the file's, and so do {} games' own layouts and settings.	يصبح تخطيط كل الألعاب والألوان والإعدادات كما في الملف، وكذلك التخطيطات والإعدادات الخاصة بألعاب، عددها {}.
 The layout for all games, the colors and the settings become the file's, and so do one game's own layout and settings.	يصبح تخطيط كل الألعاب والألوان والإعدادات كما في الملف، وكذلك التخطيط والإعدادات الخاصة بلعبة واحدة.

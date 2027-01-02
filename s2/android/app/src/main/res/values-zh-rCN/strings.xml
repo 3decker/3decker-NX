@@ -595,7 +595,7 @@
     <string name="home_remove_name">移除 %1$s？</string>
     <string name="home_remove_copy_message">此游戏是应用存储中的副本（%1$s）。可以只移除列表条目，也可以同时删除副本（无法撤销；你的原始转储、游戏包和存档会保留）。</string>
     <string name="home_remove_copy_message_save">此游戏是应用存储中的副本（%1$s）。可以只移除列表条目，也可以同时删除副本（无法撤销；你的原始转储、游戏包和存档（%2$s）会保留）。</string>
-    <string name="home_delete_copy_confirm">已删除：%1$s。此操作无法撤销。</string>
+    <string name="home_delete_copy_confirm">将删除：%1$s。此操作无法撤销。</string>
     <string name="err_not_all_deleted">无法删除 %1$s 的全部内容。</string>
     <string name="err_no_pack_found_next_to">在 %2$s 旁未找到 %1$s 的游戏包。</string>
     <string name="err_folder_not_on_storage">该文件夹不在这部手机的存储中（%1$s）。</string>
@@ -641,7 +641,7 @@
     <string name="prepare_unsupported_version_of">不支持的 %1$s 版本</string>
     <string name="prepare_unsupported_version">不支持的版本</string>
     <string name="prepare_preparing_name">正在准备 %1$s</string>
-    <string name="prepare_forget_message">删除的内容：无。屏幕将不再显示此任务。\n\n保留的内容：其在 %1$s 中的文件、游戏包、你的转储和存档。再次选择同一个转储会找回此任务。\n\n拆分已保留的进度（应用自身存储中的副本）会在另一个游戏的任务开始时删除；在此之前，未完成的拆分可从中继续。</string>
+    <string name="prepare_forget_message">不会删除任何内容。屏幕将不再显示此任务。\n\n保留的内容：其在 %1$s 中的文件、游戏包、你的转储和存档。再次选择同一个转储会找回此任务。\n\n拆分已保留的进度（应用自身存储中的副本）会在另一个游戏的任务开始时删除；在此之前，未完成的拆分可从中继续。</string>
     <string name="err_not_deleted_holds">未删除：%1$s 包含或位于 %2$s 内。</string>
     <string name="game_save_copied_to_app">你的存档已复制到应用存储（%1$s）。旧文件夹 %2$s 保持原样。</string>
     <string name="game_save_copy_failed">无法将你的存档复制到应用存储（%1$s）。本次启动将在原位置 %2$s 使用它。</string>
@@ -1408,7 +1408,7 @@
     <string name="prepare_with_the_pack_inside_it">，其中包含游戏包</string>
     <string name="prepare_n_the_split_s_kept">"\n· 拆分已保留的进度和已转换的着色器，保存在应用自己的存储空间中"</string>
     <string name="prepare_rewritten_code_split_and_translate">（重写后的代码、拆分和转换后的着色器、任务进度）</string>
-    <string name="prepare_deleted_n_the_working_files">"已删除：\n· 工作文件，位于 "</string>
+    <string name="prepare_deleted_n_the_working_files">"将删除：\n· 工作文件，位于 "</string>
     <string name="prepare_nits_code_is">"\n其代码为 "</string>
     <string name="prepare_untested_version_try_anyway">（未测试的版本：仍然尝试）</string>
     <string name="prepare_gb_free_now">" GB 可用）。"</string>
@@ -1448,7 +1448,7 @@
     <string name="game_delete_list_only">只移除列表条目：应用中没有此游戏的包或工作文件。</string>
     <string name="game_delete_what">从列表中移除，并从应用存储中删除：</string>
     <string name="game_delete_copy_line">应用内的游戏副本（%1$s）</string>
-    <string name="game_delete_copy_kept">游戏副本已保留：其中有存档文件夹。</string>
+    <string name="game_delete_copy_kept">游戏副本将保留：其中有存档文件夹。</string>
     <string name="game_delete_not_touched">你自己的转储文件夹和存档不会被改动。“添加游戏”可以把游戏找回来。</string>
     <string name="game_delete_title">移除 %1$s？</string>
     <string name="game_delete_done">已移除 %1$s。</string>

@@ -751,7 +751,7 @@ Import cheat folder…	Importer un dossier de cheats…
 It could not be changed. Its files are as they were.	Impossible de le changer. Ses fichiers sont restés tels quels.
 It could not be kept in the app's storage. Free some space and import it again.	Impossible de le garder dans le stockage de l'app. Libérez de l'espace et importez-le à nouveau.
 It is a mod (it has romfs or exefs folders). Install it with Install mod… in the Mods section below.	C'est un mod (il a des dossiers romfs ou exefs). Installez-le avec Installer un mod… dans la section Mods ci-dessous.
-Its cheats leave the in-game panel from the next start, and its files are deleted from this device. The game and its saves are not changed.	Ses cheats quittent le panneau du jeu dès le prochain démarrage, et ses fichiers sont supprimés de cet appareil. Le jeu et ses sauvegardes ne changent pas.
+Its cheats leave the in-game panel from the next start, and its files are deleted from this device. The game and its saves are not changed.	Ses cheats quittent le panneau du jeu dès le prochain démarrage, et ses fichiers seront supprimés de cet appareil. Le jeu et ses sauvegardes ne changent pas.
 None imported yet	Aucun importé pour l'instant
 None of its cheats are for this game's build: they start to work when the game is that version.	Aucun de ses cheats n'est pour la version de ce jeu : ils fonctionneront quand le jeu sera dans cette version.
 The game's own	Celui du jeu
@@ -1216,7 +1216,7 @@ What the layout editor and the preview show where the game's picture goes. A gam
 Your controller is as it was. Pick another place and try again.	Votre manette est telle qu'elle était. Choisissez un autre emplacement et réessayez.
 Import a skin (.zip)	Importer un skin (.zip)
 It could not be read as a .zip.	Impossible de le lire comme un .zip.
-The skin goes from this device. Where it was in use, the controls get the default look again, and a game the skin for all games.	Le skin est retiré de cet appareil. Là où il était utilisé, les commandes reprennent l'apparence par défaut, ou, pour un jeu, celle du skin de tous les jeux.
+The skin goes from this device. Where it was in use, the controls get the default look again, and a game the skin for all games.	Le skin sera retiré de cet appareil. Là où il était utilisé, les commandes reprennent l'apparence par défaut, ou, pour un jeu, celle du skin de tous les jeux.
 The skin was not imported	Le skin n'a pas été importé
 This game's own	Celui de ce jeu
 Installs from this app are not allowed: the update was not installed	Les installations depuis cette app ne sont pas autorisées : la mise à jour n'a pas été installée
@@ -2212,7 +2212,7 @@ Build the game first. Its companion is installed next to the build.	Préparez d'
 Catalog not loaded. Check the connection.	Catalogue non chargé. Vérifiez la connexion.
 Checking the catalog…	Vérification du catalogue…
 Removing the companion…	Retrait du compagnon…
-The dual-screen companion is deleted from this device. The catalog can install it again.	Le compagnon à double écran est supprimé de cet appareil. Le catalogue permet de le réinstaller.
+The dual-screen companion is deleted from this device. The catalog can install it again.	Le compagnon à double écran sera supprimé de cet appareil. Le catalogue permet de le réinstaller.
 Versions	Versions
 Add again	Ajouter à nouveau
 Added where the game cannot read it. Delete it and add the mod's download again	Ajouté là où le jeu ne peut pas le lire. Supprimez-le et ajoutez à nouveau le téléchargement du mod
@@ -2234,7 +2234,7 @@ Delete this mod?	Supprimer ce mod ?
 Empty	Vide
 Files	Fichiers
 Install mod…	Installer un mod…
-Its files stay on this device. Its own code goes, it cannot run here.	Ses fichiers restent sur cet appareil. Son propre code est retiré, il ne peut pas fonctionner ici.
+Its files stay on this device. Its own code goes, it cannot run here.	Ses fichiers restent sur cet appareil. Son propre code sera retiré, il ne peut pas fonctionner ici.
 Not changed	Inchangé
 Nothing to build	Rien à préparer
 Order of the mods	Ordre des mods
@@ -3591,7 +3591,7 @@ The picked folder holds no save of a game in your library. Nothing was changed. 
 Saves found: tick the ones to import	Sauvegardes trouvées : cochez celles à importer
 Import 1 save?	Importer 1 sauvegarde ?
 Import {} saves?	Importer {} sauvegardes ?
-Each game's current save is replaced with the one found. It is backed up first (checked), so the game's Restore saves can undo this. No backup is deleted. A game that is running is left out.\n\n{}	La sauvegarde actuelle de chaque jeu est remplacée par celle trouvée. Elle est d'abord copiée (et vérifiée), Restaurer les sauvegardes du jeu permet donc d'annuler. Aucune copie n'est supprimée. Un jeu en cours d'exécution est laissé de côté.\n\n{}
+Each game's current save is replaced with the one found. It is backed up first (checked), so the game's Restore saves can undo this. No backup is deleted. A game that is running is left out.\n\n{}	La sauvegarde actuelle de chaque jeu sera remplacée par celle trouvée. Elle est d'abord copiée (et vérifiée), Restaurer les sauvegardes du jeu permet donc d'annuler. Aucune copie n'est supprimée. Un jeu en cours d'exécution est laissé de côté.\n\n{}
 Importing the saves	Importation des sauvegardes
 No save imported	Aucune sauvegarde importée
 1 save imported	1 sauvegarde importée
@@ -4277,7 +4277,7 @@ This app version makes shaders in a new way, so this game's shaders are made aga
 {} game in your list	{} jeu dans votre liste
 {} games in your list	{} jeux dans votre liste
 {} Install it anyway? The installed version stays on this device, and Versions can switch back to it.	{} L'installer quand même ? La version installée reste sur cet appareil, et Versions permet d'y revenir.
-{}'s dual-screen companion is deleted from this device. The game and its saves stay.	Le compagnon double écran de {} est supprimé de cet appareil. Le jeu et ses sauvegardes restent.
+{}'s dual-screen companion is deleted from this device. The game and its saves stay.	Le compagnon double écran de {} sera supprimé de cet appareil. Le jeu et ses sauvegardes restent.
 Installed {} {} into {}	{} {} installé dans {}
 Installing {} {}…	Installation de {} {}…
 Installing from the file… {} %	Installation depuis le fichier… {} %
@@ -4304,8 +4304,8 @@ Cheats for {}	Cheats pour {}
 Could not remove {}.	Impossible de retirer {}.
 Could not turn {} off. Its files are as they were.	Impossible de désactiver {}. Ses fichiers sont tels qu'avant.
 Could not turn {} on. Its files are as they were.	Impossible d'activer {}. Ses fichiers sont tels qu'avant.
-Its {} leave the game from the next start. Its files are deleted from this device. The game and its saves are not changed.	Ses {} quittent le jeu à partir du prochain lancement. Ses fichiers sont supprimés de cet appareil. Le jeu et ses sauvegardes ne sont pas modifiés.
-Its files are deleted from this device. The game and its saves are not changed.	Ses fichiers sont supprimés de cet appareil. Le jeu et ses sauvegardes ne sont pas modifiés.
+Its {} leave the game from the next start. Its files are deleted from this device. The game and its saves are not changed.	Ses {} quittent le jeu à partir du prochain lancement. Ses fichiers seront supprimés de cet appareil. Le jeu et ses sauvegardes ne sont pas modifiés.
+Its files are deleted from this device. The game and its saves are not changed.	Ses fichiers seront supprimés de cet appareil. Le jeu et ses sauvegardes ne sont pas modifiés.
 Made for {}. Each was looked up in {}: it runs at its new place only where the code there is the code it was made for.	Faits pour {}. Chacun a été recherché dans {} : il ne s'exécute à son nouvel emplacement que si le code qui s'y trouve est celui pour lequel il a été fait.
 Made for {}. Its place was found again in {} by the code around it, and the code there is the code it was made for.	Fait pour {}. Son emplacement a été retrouvé dans {} grâce au code qui l'entoure, et le code qui s'y trouve est celui pour lequel il a été fait.
 Made for {}. Looking up each cheat's place in {}.	Faits pour {}. Recherche de l'emplacement de chaque cheat dans {}.
@@ -4330,10 +4330,10 @@ checking the catalog…	consultation du catalogue…
 Installed version {}. It shows on the second screen the next time the game starts.	Version {} installée. Elle s'affiche sur le second écran au prochain lancement du jeu.
 {} is active	{} est actif
 {} is active. It loads at the game's next start.	{} est actif. Il se charge au prochain lancement du jeu.
-{}'s companion (every version on this device) is deleted. The catalog can install it again. The game and its saves stay.	Le compagnon de {} (toutes les versions sur cet appareil) est supprimé. Le catalogue permet de le réinstaller. Le jeu et ses sauvegardes restent.
+{}'s companion (every version on this device) is deleted. The catalog can install it again. The game and its saves stay.	Le compagnon de {} (toutes les versions sur cet appareil) sera supprimé. Le catalogue permet de le réinstaller. Le jeu et ses sauvegardes restent.
 Could not forget it: {}	Impossible de l'oublier : {}
 Forget {}?	Oublier {} ?
-Its files are deleted from this device. It can be downloaded again from the catalog.	Ses fichiers sont supprimés de cet appareil. Il pourra être téléchargé à nouveau depuis le catalogue.
+Its files are deleted from this device. It can be downloaded again from the catalog.	Ses fichiers seront supprimés de cet appareil. Il pourra être téléchargé à nouveau depuis le catalogue.
 newest first	les plus récents d'abord
 Version {}	Version {}
 Importing the game files{}	Importation des fichiers du jeu{}
@@ -4378,7 +4378,7 @@ While you play, the game is on the TV and its companion on {}.	Pendant que vous 
 While you play, the game is on the TV and its companion on the {} screen. The {} screen is off.	Pendant que vous jouez, le jeu est sur la TV et son compagnon sur l'écran {}. L'écran {} est éteint.
 Bilinear (fastest, softest)	Bilinéaire (le plus rapide, le plus flou)
 {}, in use	{}, utilisé
-Deleted: the app's copy of this driver.\n\nKept: the zip you installed it from, your games, packs and saves. This removes the driver for every game in the app. Games that picked it will use System.	Supprimé : la copie de ce pilote dans l'app.\n\nConservés : le zip depuis lequel vous l'avez installé, vos jeux, packs et sauvegardes. Ceci retire le pilote pour tous les jeux de l'app. Les jeux qui l'avaient choisi utiliseront Système.
+Will be deleted: the app's copy of this driver.\n\nKept: the zip you installed it from, your games, packs and saves. This removes the driver for every game in the app. Games that picked it will use System.	Sera supprimée : la copie de ce pilote dans l'app.\n\nConservés : le zip depuis lequel vous l'avez installé, vos jeux, packs et sauvegardes. Ceci retire le pilote pour tous les jeux de l'app. Les jeux qui l'avaient choisi utiliseront Système.
 Install {}?	Installer {} ?
 It is made for {}. This phone's GPU is {}, so games may not start with it. You can pick System again at any time.	Il est fait pour {}. Le GPU de ce téléphone est {}, les jeux risquent donc de ne pas démarrer avec. Vous pouvez revenir à Système à tout moment.
 Not made for this phone's {}	Pas fait pour le {} de ce téléphone
@@ -4527,7 +4527,7 @@ What the build needs: the .nup it imports and the pack it makes, a rough estimat
 Where the build goes: its .nup and its pack. The default is Settings › Library's first build folder; Add folder there adds another.	Où va la préparation : son .nup et son pack. Par défaut, le premier dossier de préparation de Paramètres › Bibliothèque ; Ajouter un dossier, là-bas, en ajoute un autre.
 Could not add the shortcut: {}	Impossible d'ajouter le raccourci : {}
 Native (sharpest, slowest)	Natif (le plus net, le plus lent)
-Deleted: this driver's copy inside the app ({}).\n\nKept: the zip you installed it from, your games, packs and saves. The game uses the phone's own driver until you pick another.	Supprimé : la copie de ce pilote dans l'app ({}).\n\nConservés : le zip depuis lequel vous l'avez installé, vos jeux, packs et sauvegardes. Le jeu utilise le pilote du téléphone jusqu'à ce que vous en choisissiez un autre.
+Will be deleted: this driver's copy inside the app ({}).\n\nKept: the zip you installed it from, your games, packs and saves. The game uses the phone's own driver until you pick another.	Sera supprimée : la copie de ce pilote dans l'app ({}).\n\nConservés : le zip depuis lequel vous l'avez installé, vos jeux, packs et sauvegardes. Le jeu utilise le pilote du téléphone jusqu'à ce que vous en choisissiez un autre.
 GPU driver installed and picked: {}	Pilote GPU installé et choisi : {}
 GPU driver not installed: {}	Pilote GPU non installé : {}
 Installing {}…	Installation de {}…
@@ -4597,7 +4597,7 @@ The build stopped.{}	La préparation s'est arrêtée.{}
 Working.{}	En cours.{}
 {} is already in the list	{} est déjà dans la liste
 Add the folders with your {}	Ajoutez les dossiers contenant vos {}
-{} ({}) is deleted. The game keeps playing from its built copy, with its saves. To add a later game update you will need this file again.	{} ({}) est supprimé. Le jeu continue de fonctionner à partir de sa copie préparée, avec ses sauvegardes. Pour ajouter plus tard une mise à jour du jeu, vous aurez à nouveau besoin de ce fichier.
+{} ({}) is deleted. The game keeps playing from its built copy, with its saves. To add a later game update you will need this file again.	{} ({}) sera supprimé. Le jeu continue de fonctionner à partir de sa copie préparée, avec ses sauvegardes. Pour ajouter plus tard une mise à jour du jeu, vous aurez à nouveau besoin de ce fichier.
 Builds start from {}	Les préparations commencent à partir de {}
 Could not delete {}	Impossible de supprimer {}
 Could not place the keys in {}	Impossible de placer les clés dans {}
@@ -4718,8 +4718,8 @@ Adding to {}	Ajout à {}
 The zip could not be read ({}). Nothing was added.	Impossible de lire le zip ({}). Rien n'a été ajouté.
 This zip is a mod for {}.	Ce zip est un mod pour {}.
 Which game is this mod for?	À quel jeu ce mod est-il destiné ?
-{} and its files are deleted from this device, and the builds with mods made with it. The game and its saves are not changed.	{} et ses fichiers sont supprimés de cet appareil, ainsi que les préparations avec mods faites avec lui. Le jeu et ses sauvegardes ne sont pas modifiés.
-{} and its files are deleted from this device. The game and its saves are not changed.	{} et ses fichiers sont supprimés de cet appareil. Le jeu et ses sauvegardes ne sont pas modifiés.
+{} and its files are deleted from this device, and the builds with mods made with it. The game and its saves are not changed.	{} et ses fichiers seront supprimés de cet appareil, ainsi que les préparations avec mods faites avec lui. Le jeu et ses sauvegardes ne sont pas modifiés.
+{} and its files are deleted from this device. The game and its saves are not changed.	{} et ses fichiers seront supprimés de cet appareil. Le jeu et ses sauvegardes ne sont pas modifiés.
 {} is off from the game's next start.	{} est désactivé à partir du prochain lancement du jeu.
 {} is on from the game's next start.	{} est activé à partir du prochain lancement du jeu.
 {} was made for another version of {}, so it cannot run as it is. Its mod kit converts it on this device in about a minute, and you do not add it again. Its files stay on this device. Its own code goes, it cannot run here.	{} a été fait pour une autre version de {}, il ne peut donc pas fonctionner tel quel. Son kit de mods le convertit sur cet appareil en environ une minute, et vous ne l'ajoutez pas à nouveau. Ses fichiers restent sur cet appareil. Son propre code disparaît, il ne peut pas s'exécuter ici.
@@ -4781,8 +4781,8 @@ Send a friend request to {}?	Envoyer une demande d'ami à {} ?
 Show {} on your Nextendo profile too?	Afficher aussi {} sur votre profil Nextendo ?
 Shown next to {}'s name in online matches. Pick any country, or keep the phone's own.	Affiché à côté du nom de {} dans les parties en ligne. Choisissez n'importe quel pays, ou gardez celui du téléphone.
 The phone's own ({})	Celui du téléphone ({})
-The sign-in is removed from this device and ended at Nextendo. {} plays offline until you connect again. The Nextendo account itself stays as it is.	La connexion est retirée de cet appareil et terminée chez Nextendo. {} joue hors ligne jusqu'à ce que vous vous connectiez à nouveau. Le compte Nextendo lui-même reste tel quel.
-The sign-in is removed from this device. Another user here plays with the same Nextendo account, so it stays signed in at Nextendo. {} plays offline until you connect again.	La connexion est retirée de cet appareil. Un autre utilisateur ici joue avec le même compte Nextendo, il reste donc connecté chez Nextendo. {} joue hors ligne jusqu'à ce que vous vous connectiez à nouveau.
+The sign-in is removed from this device and ended at Nextendo. {} plays offline until you connect again. The Nextendo account itself stays as it is.	La connexion sera retirée de cet appareil et terminée chez Nextendo. {} joue hors ligne jusqu'à ce que vous vous connectiez à nouveau. Le compte Nextendo lui-même reste tel quel.
+The sign-in is removed from this device. Another user here plays with the same Nextendo account, so it stays signed in at Nextendo. {} plays offline until you connect again.	La connexion sera retirée de cet appareil. Un autre utilisateur ici joue avec le même compte Nextendo, il reste donc connecté chez Nextendo. {} joue hors ligne jusqu'à ce que vous vous connectiez à nouveau.
 Your friend code: {}	Votre code ami : {}
 Your Nextendo profile shows {} now.	Votre profil Nextendo affiche maintenant {}.
 This NSP is encrypted. The app reads only the plain NSPs that NSP Box writes (it has no keys and needs none). Make the NSP with NSP Box, or use a .nup or a dump folder.	Ce NSP est chiffré. L'app ne lit que les NSP en clair qu'écrit NSP Box (elle n'a pas de clés et n'en a pas besoin). Créez le NSP avec NSP Box, ou utilisez un .nup ou un dossier de dump.
@@ -4881,7 +4881,7 @@ The last game {}, {}. Settings › Help › Share log sends its log.	La dernièr
 This game uses its own GPU driver, {}; this screen checked {}. The check before the game starts uses the game's driver, and its result can differ from this one.	Ce jeu utilise son propre pilote GPU, {} ; cet écran a vérifié {}. La vérification avant le lancement du jeu utilise le pilote du jeu, et son résultat peut différer de celui-ci.
 Import again keeps the old .nup until the new one is complete, so both are on the storage for a while. The new one needs about {} free in {}, and {} is free now. Free up {} and tap Import again. Nothing was changed.	Importer à nouveau garde l'ancien .nup tant que le nouveau n'est pas complet, les deux sont donc un moment dans le stockage. Le nouveau a besoin d'environ {} libres dans {}, et {} sont libres actuellement. Libérez {} et touchez Importer à nouveau. Rien n'a été modifié.
 Import again makes the .nup from your game files, and not all of them were found. Missing: {}. Looked in {}, two folders deep, and at the files added on the game page. Put the files back, or set their folders in Settings › Library, then tap Import again. Nothing was changed.	Importer à nouveau crée le .nup à partir de vos fichiers de jeu, et ils n'ont pas tous été trouvés. Manquant : {}. Recherche dans {}, sur deux niveaux de dossiers, et dans les fichiers ajoutés sur la page du jeu. Remettez les fichiers, ou définissez leurs dossiers dans Paramètres › Bibliothèque, puis touchez Importer à nouveau. Rien n'a été modifié.
-This makes the .nup of {} again from your game files, with the DLC found now, then builds the game again. It takes about 25 minutes, in the background.\n\nDeleted: the .nup that is there now ({}, {}). It is replaced only when the new one is complete: if the import fails or is stopped, the game stays as it is.\n\nKept: your saves, mods and settings, and the built game until the new build replaces it.\n\n{}Found: {}. These files must stay in their folders until the import is done.	Ceci crée à nouveau le .nup de {} à partir de vos fichiers de jeu, avec le DLC trouvé maintenant, puis prépare à nouveau le jeu. Cela prend environ 25 minutes, en arrière-plan.\n\nSupprimé : le .nup actuel ({}, {}). Il n'est remplacé qu'une fois le nouveau complet : si l'importation échoue ou est arrêtée, le jeu reste tel quel.\n\nConservés : vos sauvegardes, mods et réglages, et le jeu préparé jusqu'à ce que la nouvelle préparation le remplace.\n\n{}Trouvé : {}. Ces fichiers doivent rester dans leurs dossiers jusqu'à la fin de l'importation.
+This makes the .nup of {} again from your game files, with the DLC found now, then builds the game again. It takes about 25 minutes, in the background.\n\nWill be deleted: the .nup that is there now ({}, {}). It is replaced only when the new one is complete: if the import fails or is stopped, the game stays as it is.\n\nKept: your saves, mods and settings, and the built game until the new build replaces it.\n\n{}Found: {}. These files must stay in their folders until the import is done.	Ceci crée à nouveau le .nup de {} à partir de vos fichiers de jeu, avec le DLC trouvé maintenant, puis prépare à nouveau le jeu. Cela prend environ 25 minutes, en arrière-plan.\n\nSera supprimé : le .nup actuel ({}, {}). Il n'est remplacé qu'une fois le nouveau complet : si l'importation échoue ou est arrêtée, le jeu reste tel quel.\n\nConservés : vos sauvegardes, mods et réglages, et le jeu préparé jusqu'à ce que la nouvelle préparation le remplace.\n\n{}Trouvé : {}. Ces fichiers doivent rester dans leurs dossiers jusqu'à la fin de l'importation.
 {} · {} · from {}	{} · {} · depuis {}
 Version {} is available	La version {} est disponible
 You have {}. Install over it: saves, packs and settings are kept.	Vous avez la {}. Installez par-dessus : les sauvegardes, les packs et les réglages sont conservés.
@@ -4899,7 +4899,7 @@ The saves folder {} needs All files access, which the app does not have now. All
 {} files, {}, in the zip you picked, checked file by file. Import save… brings it back. A copy stays in the app (Restore saves lists it).	{} fichiers, {}, dans le zip choisi, vérifiés un par un. Importer la sauvegarde… la restaure. Une copie reste dans l'app (Restaurer les sauvegardes la liste).
 {} files, {}, with the device save, checked file by file. The app never deletes a backup.	{} fichiers, {}, avec la sauvegarde de l'appareil, vérifiés un par un. L'app ne supprime jamais une copie de secours.
 {} files, {}, with the device save, in the zip you picked, checked file by file. Import save… brings it back. A copy stays in the app (Restore saves lists it).	{} fichiers, {}, avec la sauvegarde de l'appareil, dans le zip choisi, vérifiés un par un. Importer la sauvegarde… la restaure. Une copie reste dans l'app (Restaurer les sauvegardes la liste).
-{} is replaced with {}. It is backed up first (checked), so Restore saves… can undo this. No backup is deleted.{}\n\nSave: {}\nBackup of it: {}	{} est remplacée par {}. Elle est d'abord copiée (et vérifiée), Restaurer les sauvegardes… permet donc d'annuler. Aucune copie n'est supprimée.{}\n\nSauvegarde : {}\nSa copie de secours : {}
+{} is replaced with {}. It is backed up first (checked), so Restore saves… can undo this. No backup is deleted.{}\n\nSave: {}\nBackup of it: {}	{} sera remplacée par {}. Elle est d'abord copiée (et vérifiée), Restaurer les sauvegardes… permet donc d'annuler. Aucune copie n'est supprimée.{}\n\nSauvegarde : {}\nSa copie de secours : {}
 {} starts from the beginning{}. The old save ({} files, {}) is in Restore saves.	{} repart du début{}. L'ancienne sauvegarde ({} fichiers, {}) est dans Restaurer les sauvegardes.
 {} users have a save of {}. Import which?	{} utilisateurs ont une sauvegarde de {}. Laquelle importer ?
 {}\nZip: {}	{}\nZip : {}
@@ -5365,7 +5365,7 @@ The state could not be loaded	Impossible de charger l'état
 # Save states with a picture, the automatic one and the speed of fast forward (RetroPlay)
 Slot {}	Emplacement {}
 Automatic, from when you left the game	Automatique, à partir du moment où vous avez quitté le jeu
-The state a slot had is replaced.	L'état que contenait l'emplacement est remplacé.
+The state a slot had is replaced.	L'état que contenait l'emplacement sera remplacé.
 This state is damaged and cannot be read.	Cet état est endommagé et ne peut pas être lu.
 Of another game whose file has the same name.	D'un autre jeu dont le fichier porte le même nom.
 Made by another version of the emulator.	Créé par une autre version de l'émulateur.
@@ -5850,7 +5850,7 @@ Converting the game's code takes a few minutes, in the background. The shaders a
 Delete the prepared pack too…	Supprimer aussi le pack préparé…
 Delete working files…	Supprimer les fichiers de travail…
 Deleted. Your game files and saves are untouched.	Supprimé. Vos fichiers de jeu et vos sauvegardes sont intacts.
-Deleted: nothing. The screen stops showing the job.\n\nKept: its files in {}, the pack, your dump and your saves. Picking the same dump again finds the job.\n\nThe split's kept progress (a copy in the app's own storage) is deleted when a job of another game starts; until then an unfinished split resumes from it.	Supprimé : rien. L'écran cesse de montrer la tâche.\n\nConservés : ses fichiers dans {}, le pack, votre dump et vos sauvegardes. Choisir à nouveau le même dump retrouve la tâche.\n\nLa progression conservée du découpage (une copie dans le stockage propre à l'app) est supprimée quand une tâche d'un autre jeu démarre ; d'ici là, un découpage inachevé reprend à partir d'elle.
+Nothing will be deleted. The screen stops showing the job.\n\nKept: its files in {}, the pack, your dump and your saves. Picking the same dump again finds the job.\n\nThe split's kept progress (a copy in the app's own storage) is deleted when a job of another game starts; until then an unfinished split resumes from it.	Rien ne sera supprimé. L'écran cesse de montrer la tâche.\n\nConservés : ses fichiers dans {}, le pack, votre dump et vos sauvegardes. Choisir à nouveau le même dump retrouve la tâche.\n\nLa progression conservée du découpage (une copie dans le stockage propre à l'app) sera supprimée quand une tâche d'un autre jeu démarre ; d'ici là, un découpage inachevé reprend à partir d'elle.
 Deleting…	Suppression…
 Forget this job…	Oublier cette tâche…
 Game files: {}\nVersion: {}\nWorking files: {}\nBuild: {}	Fichiers du jeu : {}\nVersion : {}\nFichiers de travail : {}\nPréparation : {}
@@ -5878,7 +5878,7 @@ Use an existing pack…	Utiliser un pack existant…
 {}\n\nDump: {}\nWorking files: {}\nPack: {}\nLogs: {}	{}\n\nDump : {}\nFichiers de travail : {}\nPack : {}\nJournaux : {}
 {} is ready to play. {}	{} est prêt à jouer. {}
 built with Try anyway	préparé avec Essayer quand même
-Deleted:	Supprimés :
+Will be deleted:	Seront supprimés :
 · the working files in {} (rewritten code, split and translated shaders, the job's progress)	· les fichiers de travail dans {} (code réécrit, shaders découpés et traduits, progression de la tâche)
 · the split's kept progress and the translated shaders kept in the app's own storage	· la progression conservée du découpage et les shaders traduits conservés dans le stockage propre à l'app
 · the prepared pack and its shader library in {}	· le pack préparé et sa bibliothèque de shaders dans {}
@@ -6123,7 +6123,7 @@ We wish you health, peace and many happy moments with the people you love. May t
 With love, the 3decker-NX team	Avec toute notre amitié, l'équipe 3decker-NX
 Restore {}'s save from	Restaurer la sauvegarde de {} depuis
 Restore {}'s save?	Restaurer la sauvegarde de {} ?
-Your current save is replaced with {}. It is backed up first (checked), so Restore saves… can undo this. No backup is deleted.{}\n\nSave: {}\nBackup of it: {}	Votre sauvegarde actuelle est remplacée par {}. Elle est d'abord copiée (et vérifiée), Restaurer les sauvegardes… permet donc d'annuler. Aucune copie n'est supprimée.{}\n\nSauvegarde : {}\nSa copie de secours : {}
+Your current save is replaced with {}. It is backed up first (checked), so Restore saves… can undo this. No backup is deleted.{}\n\nSave: {}\nBackup of it: {}	Votre sauvegarde actuelle sera remplacée par {}. Elle est d'abord copiée (et vérifiée), Restaurer les sauvegardes… permet donc d'annuler. Aucune copie n'est supprimée.{}\n\nSauvegarde : {}\nSa copie de secours : {}
 👋 Welcome to 3decker-NX!	👋 Bienvenue dans 3decker-NX !
 We hope you enjoy your games. If something goes wrong, tell us with Report this game: we read every report.	Nous espérons que vos jeux vous plairont. Si quelque chose ne va pas, dites-le-nous avec Signaler ce jeu : nous lisons tous les signalements.
 Your thank-you adds one to our count of installations. Only a random number, the app's version and your comment are sent. It is anonymous, and only the team reads it.	Votre remerciement ajoute une unité à notre compte d'installations. Seuls un numéro aléatoire, la version de l'app et votre commentaire sont envoyés. C'est anonyme, et seule l'équipe le lit.
@@ -6863,7 +6863,7 @@ A pack folder (with pack.tsv and shaders/)	Un dossier de pack (avec pack.tsv et 
 A report was not sent	Un signalement n'a pas été envoyé
 Your report of {} could not be sent. It is only on this phone, and nothing is sent until you press Send.	Votre signalement du {} n'a pas pu être envoyé. Il est seulement sur ce téléphone, et rien n'est envoyé tant que vous n'appuyez pas sur Envoyer.
 The report stays on this phone, and the app offers it again when you open it. Nothing is sent until you press Send.	Le signalement reste sur ce téléphone, et l'app vous le propose à nouveau à son ouverture. Rien n'est envoyé tant que vous n'appuyez pas sur Envoyer.
-Reports are public. This one is deleted from the phone when it is sent, or after 14 days.	Les signalements sont publics. Celui-ci est supprimé du téléphone une fois envoyé, ou après 14 jours.
+Reports are public. This one is deleted from the phone when it is sent, or after 14 days.	Les signalements sont publics. Celui-ci sera supprimé du téléphone une fois envoyé, ou après 14 jours.
 Deleted from this phone. It was not sent.	Supprimé de ce téléphone. Il n'a pas été envoyé.
 # Switch 2: options of a game (s2/dm/host/game_opts.h)
 Shadows	Ombres
@@ -7895,7 +7895,7 @@ If the import fails or is stopped, {} cannot be played until a build from its sh
 Or delete the old .nup first ({}): then there is room.	Ou supprimez d'abord l'ancien .nup ({}) : il y aura alors la place.
 The risk: if the import fails or is stopped, the game has no .nup and cannot be played until a build from its sheet has made one.	Le risque : si l'importation échoue ou est arrêtée, le jeu n'a plus de .nup et n'est pas jouable tant qu'une préparation depuis sa page n'en a pas fait un.
 Your saves, mods and settings are kept.	Vos sauvegardes, mods et réglages sont gardés.
-{} ({}) is deleted before the new one is made.	{} ({}) est supprimé avant la création du nouveau.
+{} ({}) is deleted before the new one is made.	{} ({}) sera supprimé avant la création du nouveau.
 The app's list for this game is missing.	La liste de l'app pour ce jeu est absente.
 Finishing graphics setup could not go on with the build.	La fin de la configuration graphique n'a pas pu poursuivre la préparation.
 Finishing graphics setup could not start the game.	La fin de la configuration graphique n'a pas pu lancer le jeu.
@@ -7950,8 +7950,8 @@ Its skins come with it: {}.	Ses skins viennent avec : {}.
 Made by a newer 3decker-NX: what this version does not use is kept and goes out again with Export.	Créé par un 3decker-NX plus récent : ce que cette version n'utilise pas est gardé et ressort avec Exporter.
 Other games keep theirs.	Les autres jeux gardent les leurs.
 There is not enough free storage for its skins ({} MB needed).	Pas assez d'espace libre pour ses skins ({} Mo nécessaires).
-Your design {} is replaced by the file's.	Votre modèle {} est remplacé par celui du fichier.
-Your designs {} are replaced by the file's.	Vos modèles {} sont remplacés par ceux du fichier.
+Your design {} is replaced by the file's.	Votre modèle {} sera remplacé par celui du fichier.
+Your designs {} are replaced by the file's.	Vos modèles {} seront remplacés par ceux du fichier.
 Update {}.	Mise à jour {}.
 3decker-NX {} is installed.	3decker-NX {} est installé.
 Android then asks once before it installs.	Android demande ensuite une fois avant d'installer.
@@ -8332,7 +8332,7 @@ Kept: your dump ({}) and your saves ({}). Saves are never deleted here.	Conserv�
 Kept: your dump ({}) and your saves, and the pack ({}). Saves are never deleted here.	Conservés : votre copie du jeu ({}), vos sauvegardes et le paquet ({}). Les sauvegardes ne sont jamais supprimées ici.
 Kept: your dump ({}) and your saves ({}), and the pack ({}). Saves are never deleted here.	Conservés : votre copie du jeu ({}), vos sauvegardes ({}) et le paquet ({}). Les sauvegardes ne sont jamais supprimées ici.
 This makes the .nup of {} again from your game files, with the DLC found now, then builds the game again. It takes about 25 minutes, in the background.	Le .nup de {} est refait à partir de vos fichiers de jeu, avec les DLC trouvés maintenant, puis le jeu est préparé à nouveau. Cela prend environ 25 minutes, en arrière-plan.
-Deleted: the .nup that is there now ({}). It is replaced only when the new one is complete: if the import fails or is stopped, the game stays as it is.	Supprimé : le .nup présent actuellement ({}). Il n'est remplacé que lorsque le nouveau est complet : si l'importation échoue ou est arrêtée, le jeu reste tel quel.
+Will be deleted: the .nup that is there now ({}). It is replaced only when the new one is complete: if the import fails or is stopped, the game stays as it is.	Sera supprimé : le .nup présent actuellement ({}). Il n'est remplacé que lorsque le nouveau est complet : si l'importation échoue ou est arrêtée, le jeu reste tel quel.
 Kept: your saves, mods and settings, and the built game until the new build replaces it.	Conservés : vos sauvegardes, mods et paramètres, et le jeu préparé jusqu'à ce que la nouvelle préparation le remplace.
 The layout for all games, the colors and the settings become the file's, and so do {} games' own layouts and settings.	La disposition de tous les jeux, les couleurs et les paramètres deviennent ceux du fichier, ainsi que les dispositions et paramètres propres à {} jeux.
 The layout for all games, the colors and the settings become the file's, and so do one game's own layout and settings.	La disposition de tous les jeux, les couleurs et les paramètres deviennent ceux du fichier, ainsi que la disposition et les paramètres propres à un jeu.

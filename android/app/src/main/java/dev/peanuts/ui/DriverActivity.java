@@ -548,7 +548,7 @@ public final class DriverActivity extends Activity {
 
     private void remove(DriverPort.Driver d) {
         if (installing) return;
-        PUi.confirmDanger(this, "Remove " + d.name + "?", "Deleted: the app's copy of this driver.\n\nKept: the zip you installed it from, your games, packs and saves. "
+        PUi.confirmDanger(this, "Remove " + d.name + "?", "Will be deleted: the app's copy of this driver.\n\nKept: the zip you installed it from, your games, packs and saves. "
                 + "This removes the driver for every game in the app. Games that picked it will use System.", "Remove driver", () -> {
             if (installing) return;
             try { DriverPort.remove(this, d); } catch (RuntimeException e) { Log.w(TAG, "remove driver: " + e); }

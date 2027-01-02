@@ -20,7 +20,7 @@ public final class JoinedLinesJvmTest {
     private static final Pattern WORD = Pattern.compile("(?<![\\p{L}'’-])[A-Za-z][a-z]*(?:-[a-z]+)*[a-z](?![\\p{L}'’])"), MARK = Pattern.compile("[\\p{Cf}]");
     /** Words that are the same in a language, by its table's file name */
     private static final Map<String, Set<String>> SAME = new HashMap<>();
-    static { SAME.put("es", set("stick", "sticks", "no")); SAME.put("fr", set("stick", "sticks", "zone", "triangle")); SAME.put("id", set("stick", "d-pad", "game", "trigger")); SAME.put("pt", set("a", "layout")); SAME.put("th", set("d-pad")); }
+    static { SAME.put("es", set("stick", "sticks", "no")); SAME.put("fr", set("stick", "sticks", "zone", "triangle")); SAME.put("id", set("stick", "d-pad", "game", "trigger")); SAME.put("pt", set("a", "layout")); SAME.put("th", set("d-pad")); SAME.put("vi", set("d-pad", "game")); }
     private static Set<String> set(String... s) { return new HashSet<>(Arrays.asList(s)); }
     /** Names of controllers, consoles and buttons, as they are written on them: not English to translate */
     private static final Set<String> NAMES = set("wireless", "controller", "bitdo", "pro", "pad", "xbox", "playstation", "nintendo", "switch", "start", "select", "menu", "view", "options", "create", "home");
