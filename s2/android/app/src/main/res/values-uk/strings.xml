@@ -1431,7 +1431,7 @@
     <string name="prepare_with_the_pack_inside_it">" із паком усередині"</string>
     <string name="prepare_n_the_split_s_kept">"\n· збережений прогрес розділення та перекладені шейдери у власному сховищі додатка"</string>
     <string name="prepare_rewritten_code_split_and_translate">" (перезаписаний код, розділені й перекладені шейдери, прогрес завдання)"</string>
-    <string name="prepare_deleted_n_the_working_files">"Видалено:\n· робочі файли в "</string>
+    <string name="prepare_deleted_n_the_working_files">"Буде видалено:\n· робочі файли в "</string>
     <string name="prepare_nits_code_is">"\nЇї код — "</string>
     <string name="prepare_untested_version_try_anyway">" (неперевірена версія: Усе одно спробувати)"</string>
     <string name="prepare_gb_free_now">" ГБ вільно зараз)."</string>

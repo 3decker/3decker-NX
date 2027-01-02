@@ -1407,7 +1407,7 @@
     <string name="prepare_with_the_pack_inside_it">，其中包含游戏包</string>
     <string name="prepare_n_the_split_s_kept">"\n· 拆分已保留的进度和已转换的着色器，保存在应用自己的存储空间中"</string>
     <string name="prepare_rewritten_code_split_and_translate">（重写后的代码、拆分和转换后的着色器、任务进度）</string>
-    <string name="prepare_deleted_n_the_working_files">"已删除：\n· 工作文件，位于 "</string>
+    <string name="prepare_deleted_n_the_working_files">"将删除：\n· 工作文件，位于 "</string>
     <string name="prepare_nits_code_is">"\n其代码为 "</string>
     <string name="prepare_untested_version_try_anyway">（未测试的版本：仍然尝试）</string>
     <string name="prepare_gb_free_now">" GB 可用）。"</string>

@@ -1447,7 +1447,7 @@
     <string name="prepare_with_the_pack_inside_it">" مع الحزمة بداخله"</string>
     <string name="prepare_n_the_split_s_kept">"\n· التقدم المحفوظ للتقسيم والمُظلِّلات المحوّلة المحفوظة في مساحة التطبيق الخاصة"</string>
     <string name="prepare_rewritten_code_split_and_translate">" (الرمز المعاد كتابته، والمُظلِّلات المقسّمة والمحوّلة، وتقدم المهمة)"</string>
-    <string name="prepare_deleted_n_the_working_files">"يُحذف:\n· ملفات العمل في "</string>
+    <string name="prepare_deleted_n_the_working_files">"سيُحذف:\n· ملفات العمل في "</string>
     <string name="prepare_nits_code_is">"\nرمزها "</string>
     <string name="prepare_untested_version_try_anyway">" (إصدار غير مختبر: جرّب على أي حال)"</string>
     <string name="prepare_gb_free_now">" GB حرة الآن)."</string>

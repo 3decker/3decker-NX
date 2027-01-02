@@ -1441,7 +1441,7 @@
     <string name="prepare_with_the_pack_inside_it">" cùng gói bên trong"</string>
     <string name="prepare_n_the_split_s_kept">"\n· tiến trình chia tách và các shader đã chuyển đổi được giữ trong bộ nhớ ứng dụng"</string>
     <string name="prepare_rewritten_code_split_and_translate">" (mã đã viết lại, shader đã tách và chuyển đổi, tiến trình tác vụ)"</string>
-    <string name="prepare_deleted_n_the_working_files">"Xóa:\n· các tệp làm việc trong "</string>
+    <string name="prepare_deleted_n_the_working_files">"Sẽ bị xóa:\n· các tệp làm việc trong "</string>
     <string name="prepare_nits_code_is">"\nMã của trò chơi là "</string>
     <string name="prepare_untested_version_try_anyway">" (phiên bản chưa kiểm thử: Vẫn thử)"</string>
     <string name="prepare_gb_free_now">" GB trống)."</string>

@@ -1431,7 +1431,7 @@
     <string name="prepare_with_the_pack_inside_it">" z pakietem w środku"</string>
     <string name="prepare_n_the_split_s_kept">"\n· zachowany postęp podziału i przetłumaczone shadery w pamięci własnej aplikacji"</string>
     <string name="prepare_rewritten_code_split_and_translate">" (przepisany kod, podzielone i przetłumaczone shadery, postęp zadania)"</string>
-    <string name="prepare_deleted_n_the_working_files">"Usunięto:\n· pliki robocze w "</string>
+    <string name="prepare_deleted_n_the_working_files">"Zostaną usunięte:\n· pliki robocze w "</string>
     <string name="prepare_nits_code_is">"\nJej kod: "</string>
     <string name="prepare_untested_version_try_anyway">" (nietestowana wersja: Spróbuj mimo to)"</string>
     <string name="prepare_gb_free_now">" GB wolne teraz)."</string>

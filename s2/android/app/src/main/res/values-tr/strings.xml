@@ -1415,7 +1415,7 @@
     <string name="prepare_with_the_pack_inside_it">" içinde paketle birlikte"</string>
     <string name="prepare_n_the_split_s_kept">"\n· bölmenin saklanan ilerlemesi ve uygulamanın kendi depolamasında saklanan çevrilmiş gölgelendiriciler"</string>
     <string name="prepare_rewritten_code_split_and_translate">" (yeniden yazılmış kod, bölünmüş ve çevrilmiş gölgelendiriciler, işin ilerlemesi)"</string>
-    <string name="prepare_deleted_n_the_working_files">"Silinen:\n· şuradaki çalışma dosyaları: "</string>
+    <string name="prepare_deleted_n_the_working_files">"Silinecek:\n· şuradaki çalışma dosyaları: "</string>
     <string name="prepare_nits_code_is">"\nKodu: "</string>
     <string name="prepare_untested_version_try_anyway">" (test edilmemiş sürüm: Yine de dene)"</string>
     <string name="prepare_gb_free_now">" GB boş)."</string>

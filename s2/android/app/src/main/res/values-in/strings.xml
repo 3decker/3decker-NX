@@ -1441,7 +1441,7 @@
     <string name="prepare_with_the_pack_inside_it">" beserta paket di dalamnya"</string>
     <string name="prepare_n_the_split_s_kept">"\n· progres pemisahan dan shader yang sudah diterjemahkan di penyimpanan aplikasi"</string>
     <string name="prepare_rewritten_code_split_and_translate">" (kode yang ditulis ulang, hasil pemisahan, shader yang diterjemahkan, progres tugas)"</string>
-    <string name="prepare_deleted_n_the_working_files">"Dihapus:\n· file kerja di "</string>
+    <string name="prepare_deleted_n_the_working_files">"Akan dihapus:\n· file kerja di "</string>
     <string name="prepare_nits_code_is">"\nKodenya adalah "</string>
     <string name="prepare_untested_version_try_anyway">" (versi belum diuji: Tetap coba)"</string>
     <string name="prepare_gb_free_now">" GB kosong saat ini)."</string>

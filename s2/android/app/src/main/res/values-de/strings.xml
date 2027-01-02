@@ -1415,7 +1415,7 @@
     <string name="prepare_with_the_pack_inside_it">" mit dem Paket darin"</string>
     <string name="prepare_n_the_split_s_kept">"\n· der gespeicherte Fortschritt des Splits und die übersetzten Shader im eigenen Speicher der App"</string>
     <string name="prepare_rewritten_code_split_and_translate">" (neu geschriebener Code, gesplittete und übersetzte Shader, der Fortschritt des Auftrags)"</string>
-    <string name="prepare_deleted_n_the_working_files">"Gelöscht:\n· die Arbeitsdateien in "</string>
+    <string name="prepare_deleted_n_the_working_files">"Werden gelöscht:\n· die Arbeitsdateien in "</string>
     <string name="prepare_nits_code_is">"\nSein Code ist "</string>
     <string name="prepare_untested_version_try_anyway">" (ungetestete Version: „Trotzdem versuchen“)"</string>
     <string name="prepare_gb_free_now">" GB jetzt frei)."</string>

@@ -5792,7 +5792,7 @@ Converting the game's code takes a few minutes, in the background. The shaders a
 Delete the prepared pack too…	Borrar también el paquete preparado…
 Delete working files…	Borrar los archivos de trabajo…
 Deleted. Your game files and saves are untouched.	Borrado. Tus archivos del juego y tus partidas siguen intactos.
-Deleted: nothing. The screen stops showing the job.\n\nKept: its files in {}, the pack, your dump and your saves. Picking the same dump again finds the job.\n\nThe split's kept progress (a copy in the app's own storage) is deleted when a job of another game starts; until then an unfinished split resumes from it.	Borrado: nada. La pantalla deja de mostrar el trabajo.\n\nSe conserva: sus archivos en {}, el paquete, tu volcado y tus partidas. Si eliges otra vez el mismo volcado, la app encuentra el trabajo.\n\nEl avance guardado de la búsqueda de shaders (una copia en el almacenamiento de la app) se borra cuando empieza el trabajo de otro juego; hasta entonces, una búsqueda sin terminar sigue desde ahí.
+Deleted: nothing. The screen stops showing the job.\n\nKept: its files in {}, the pack, your dump and your saves. Picking the same dump again finds the job.\n\nThe split's kept progress (a copy in the app's own storage) is deleted when a job of another game starts; until then an unfinished split resumes from it.	No se borrará nada. La pantalla deja de mostrar el trabajo.\n\nSe conserva: sus archivos en {}, el paquete, tu volcado y tus partidas. Si eliges otra vez el mismo volcado, la app encuentra el trabajo.\n\nEl avance guardado de la búsqueda de shaders (una copia en el almacenamiento de la app) se borra cuando empieza el trabajo de otro juego; hasta entonces, una búsqueda sin terminar sigue desde ahí.
 Deleting…	Borrando…
 Forget this job…	Olvidar este trabajo…
 Game files: {}\nVersion: {}\nWorking files: {}\nBuild: {}	Archivos del juego: {}\nVersión: {}\nArchivos de trabajo: {}\nPreparación: {}
@@ -5820,7 +5820,7 @@ Use an existing pack…	Usar un paquete que ya tienes…
 {}\n\nDump: {}\nWorking files: {}\nPack: {}\nLogs: {}	{}\n\nVolcado: {}\nArchivos de trabajo: {}\nPaquete: {}\nRegistros: {}
 {} is ready to play. {}	{} está listo para jugar. {}
 built with Try anyway	preparado con Probar de todos modos
-Deleted:	Se borrará:
+Deleted:	Se borrarán:
 · the working files in {} (rewritten code, split and translated shaders, the job's progress)	· los archivos de trabajo en {} (código reescrito, shaders separados y traducidos, el avance del trabajo)
 · the split's kept progress and the translated shaders kept in the app's own storage	· el avance guardado de la búsqueda de shaders y los shaders traducidos guardados en el almacenamiento de la app
 · the prepared pack and its shader library in {}	· el paquete preparado y su biblioteca de shaders en {}

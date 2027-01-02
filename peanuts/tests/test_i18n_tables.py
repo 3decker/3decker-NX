@@ -21,11 +21,20 @@ NEEDED = [
 ]
 
 # The heading over what goes, in Ondevice's question before it deletes anything, and how each language says "already deleted" (ConsolesPage, after it did)
-GOES = {'es': 'Se borrará:', 'pt': 'Será apagado:', 'fr': 'Seront supprimés\u00a0:', 'id': 'Akan dihapus:', 'ko': '삭제 예정:', 'th': 'จะถูกลบ:', 'ar': 'سيُحذف:',
+GOES = {'es': 'Se borrarán:', 'pt': 'Serão apagados:', 'fr': 'Seront supprimés\u00a0:', 'id': 'Akan dihapus:', 'ko': '삭제 예정:', 'th': 'จะถูกลบ:', 'ar': 'سيُحذف:',
         'vi': 'Sẽ bị xóa:', 'ru': 'Будет удалено:'}
 DONE = {'es': 'Borrad|Se borró', 'pt': 'Apagad', 'fr': 'Supprimé', 'id': 'Dihapus', 'ko': '삭제됨', 'th': 'ลบแล้ว', 'ar': 'تم (ال)?حذف', 'vi': 'Đã xóa', 'ru': 'Удален'}
 # The other questions that say what goes: the driver pages and Import again (its text in one piece, and by lines)
 ASKS = ["Deleted: the app's copy of this driver.", "Deleted: this driver's copy inside the app", 'Deleted: the .nup that is there now', r'This makes the .nup of {} again']
+
+# "Forget this job?" deletes nothing, and says so before it is done
+NOTHING = {'es': 'No se borrará nada.', 'pt': 'Nada será apagado.', 'fr': 'Rien ne sera supprimé.', 'id': 'Tidak ada yang akan dihapus.', 'ko': '삭제되는 것은 없어요.',
+           'th': 'จะไม่มีอะไรถูกลบ ', 'ar': 'لن يُحذف شيء.', 'vi': 'Sẽ không có gì bị xóa.', 'ru': 'Ничего не будет удалено.'}
+# The Switch 2 part's own files: the same heading, by resource folder
+S2_RES = ROOT / 's2/android/app/src/main/res'
+S2_GOES = {'ar': 'سيُحذف:', 'de': 'Werden gelöscht:', 'es': 'Se eliminarán:', 'fr': 'Seront supprimés :', 'in': 'Akan dihapus:', 'it': 'Verranno eliminati:', 'ja': '削除対象：',
+           'ko': '삭제 예정:', 'pl': 'Zostaną usunięte:', 'pt-rBR': 'Serão excluídos:', 'ru': 'Будут удалены:', 'th': 'จะถูกลบ:', 'tr': 'Silinecek:', 'uk': 'Буде видалено:',
+           'vi': 'Sẽ bị xóa:', 'zh-rCN': '将删除：', 'zh-rTW': '將刪除：'}
 
 
 def rows(lang):
@@ -67,6 +76,27 @@ class Tables(unittest.TestCase):
                     found = [v for k, v in t.items() if k.startswith(ask) and 'Deleted:' in k]
                     self.assertEqual(len(found), 1, ask)
                     self.assertIsNone(re.search(r'(^|\\n)(' + DONE[lang] + ')', found[0]), found[0])
+
+    def test_forget_says_nothing_will_be_deleted(self):
+        for lang, nothing in NOTHING.items():
+            with self.subTest(lang=lang):
+                found = [v for k, v in (line.split('\t', 1) for _, line in rows(lang)) if k.startswith('Deleted: nothing.')]
+                self.assertEqual([v.startswith(nothing) for v in found], [True], found)
+
+    def test_switch_2_says_what_will_be_deleted(self):
+        """Every language folder that has the heading, and its one use: the question, before the first delete"""
+        name, found = 'prepare_deleted_n_the_working_files', {}
+        for f in S2_RES.glob('values-*/strings.xml'):
+            m = re.search('name="' + name + r'">"(.*?)\\n', f.read_text(encoding='utf-8'))
+            if m:
+                found[f.parent.name[len('values-'):]] = m.group(1)
+        self.assertEqual(found, S2_GOES)
+        uses = [(f.name, s.split(name, 1)[1]) for f in (ROOT / 's2/android/app/src').rglob('*.java') for s in [f.read_text(encoding='utf-8')] if name in s]
+        self.assertEqual([u[0] for u in uses], ['Ondevice.java'])
+        before, _, after = uses[0][1].partition('Ui.confirmDanger(')
+        self.assertNotIn('deleteTree(', before)
+        self.assertRegex(after, r'^[^;]*, m, Tx\.s\(R\.string\.prepare_delete\), \(\) -> \{')
+        self.assertIn('deleteTree(', after)
 
     def test_the_bare_heading_is_only_in_a_question(self):
         """"Deleted:" alone on a line is in one text, which confirmDanger shows before the first delete"""
