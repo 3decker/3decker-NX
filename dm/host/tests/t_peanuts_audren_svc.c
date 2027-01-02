@@ -2,6 +2,7 @@
 //   - the mixer: a PCM16 voice through two submixes (mix 2 -> mix 1 -> the final mix 0) to the device sink: the submixes are added deepest first, so the voice
 //     reaches the output through both volume matrices; a voice whose channel count is absurd (0x80000000) plays silence and does not divide by zero;
 //   - an update's effects: one in use answers 3, one switched off 4 (the SDK lets the game remove it), a free slot 0, and the voices' and sinks' sections around them keep their places;
+//   - a reverb that writes to other buffers than it reads (the only ones the sink plays): silent without DM_AUDREN_FX_DRY, the dry sound with it; bad buffer numbers touch nothing;
 //   - a renderer opened on a plain session lives on the host session it moves to the client (sf_session_slot), answers there, and closes with it (its thread joined).
 // make GAME=<id> peanuts-audren-svc (x86 Linux, built as if for Android arm64 like the other peanuts tests)
 #include "../hle.h"
@@ -92,6 +93,42 @@ int main(void) {
     eff[1][2] = 0;                                           // SetAuxEnabled(false)
     CHECK(update_effects(r, eff, 4, ob, sizeof ob) == RES_OK && oe[0x10] == 4, "an effect answers 4 in the update after it is switched off");
     atomic_store(&r->started, 0);
+    // ---- a reverb whose output buffers are the ones the sink plays ----
+    memset(eff, 0, sizeof eff); memset(r->v, 0, 2 * sizeof *r->v);
+    for (int t = 3; t <= 5; t++) {
+        uint8_t *e = eff[1], *d = e + 0x20;
+        memset(e, 0, IN_EFFECT); e[0] = (uint8_t)t; e[2] = t != 4;            // on mix 0; the type 4 one is off: the console passes its input too
+        d[0] = 0; d[1] = 1; d[6] = 2; d[7] = 3; d[0xe] = 2;
+        for (int pass = 0; pass < 2; pass++) {
+            g_fx_dry = pass;
+            CHECK(update_effects(r, eff, 4, ob, sizeof ob) == RES_OK && r->nfx == 1, "an update with a reverb");
+            memset(s, 0, sizeof *s); s->use = 1; s->fmt = 2; s->rate = 48000; s->nch = 1; s->pitch = 1; s->vol = 1; s->resid[0] = 5;
+            s->wb[0] = (rwb){(uint64_t)(uintptr_t)wave, sizeof wave, 0, 0, 0, 480, 0, 0}; s->valid[0] = 1;
+            r->res[5][0] = 0.5f; r->res[5][1] = 0.25f;
+            r->nmix = 1; mix_set(&r->mix[0], 0, -1, 4, 0, 1.0f);
+            r->sink_n = 2; r->sink_in[0] = 2; r->sink_in[1] = 3;
+            render_frame(r, out);
+            if (pass) CHECK(abs(out[0] - 8192) <= 1 && abs(out[1] - 4096) <= 1, "the reverb's output buffers carry the dry sound, each side its own");
+            else CHECK(out[0] == 0 && out[1] == 0, "without the option it stays as it was: silent");
+        }
+    }
+    // on a submix, two in a chain given in the wrong order: 0 -> 1 (order 1), 1 -> 2 (order 2), and only buffer 2 goes on
+    memset(eff, 0, sizeof eff);
+    for (int k = 0; k < 2; k++) { uint8_t *e = eff[k]; int32_t mix = 1, ord = 2 - k; e[0] = 5; e[2] = 1; memcpy(e + 4, &mix, 4); memcpy(e + 0x18, &ord, 4); e[0x20] = (uint8_t)(1 - k); e[0x26] = (uint8_t)(2 - k); e[0x2e] = 1; }
+    CHECK(update_effects(r, eff, 2, ob, sizeof ob) == RES_OK && r->nfx == 2, "two effects on a submix");
+    memset(s, 0, sizeof *s); s->use = 1; s->fmt = 2; s->rate = 48000; s->nch = 1; s->pitch = 1; s->vol = 1; s->dest = 1; s->resid[0] = 5;
+    s->wb[0] = (rwb){(uint64_t)(uintptr_t)wave, sizeof wave, 0, 0, 0, 480, 0, 0}; s->valid[0] = 1; r->res[5][0] = 0.5f; r->res[5][1] = 0;
+    r->nmix = 2; mix_set(&r->mix[0], 0, -1, 2, 0, 1.0f); mix_set(&r->mix[1], 1, 0, 3, 2, 1.0f); r->mix[1].m[2][0] = r->mix[1].m[2][1] = 1.0f;
+    r->sink_n = 2; r->sink_in[0] = 0; r->sink_in[1] = 1;
+    render_frame(r, out);
+    CHECK(abs(out[0] - 8192) <= 1 && abs(out[1] - 8192) <= 1, "a chain of effects on a submix runs in its order, before the submix goes on");
+    // numbers out of range, an absurd channel count, an effect in place: nothing is written outside the mix
+    memset(eff, 0, sizeof eff);
+    eff[0][0] = 5; memset(eff[0] + 0x20, 0xff, 0x10); eff[0][0x20] = 0;
+    eff[1][0] = 5; eff[1][0x2e] = 2; eff[1][0x21] = eff[1][0x27] = 1;
+    CHECK(update_effects(r, eff, 2, ob, sizeof ob) == RES_OK && r->nfx == 1 && r->fx[0].n == 6, "an effect in place is left out, an absurd one is bounded");
+    r->nmix = 1; mix_set(&r->mix[0], 0, -1, 2, 0, 1.0f); render_frame(r, out);
+    g_fx_dry = -1;
     pthread_mutex_destroy(&r->mu);
     free(r->v); free(r->res); r->v = NULL; r->res = NULL; r->used = 0;
 

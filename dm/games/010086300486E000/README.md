@@ -1,10 +1,11 @@
 # ACA NEOGEO METAL SLUG 2 (`010086300486E000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010086300486E000) (314d692b, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: what this page says below.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010086300486E000) (314d692b, by seedds; MIT), not yet tested in 3decker-NX by us (sin probar). Two players' phones run it, with no sound (an Adreno 710 on 2.0.8, an Adreno 740 on 2.1.6); the runs below are its author's, on a Mac.
 >
 > - Only the base game 1.0.0 (`v0`) is accepted, with no update.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 > - It makes shaders when it starts: Prepare opens it once by itself to finish.
+> - Two phones played it with no sound at all: the output ran, with zeros. The option `DM_AUDREN_FX_DRY` (on by default) passes on the sound the game sends through its reverb, without the echo. Probable cause, not yet heard on a phone.
 
 Base game 1.0.0 (`v0`), Nintendo SDK 1.3.1. HAMSTER’s ACA NEOGEO emulator uses NVN on Switch.
 

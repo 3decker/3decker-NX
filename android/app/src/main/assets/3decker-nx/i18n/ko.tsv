@@ -8414,3 +8414,5 @@ This game cannot be tried	이 게임은 시험해 볼 수 없어요
 You can request it: that tells us how many players are waiting for it.	요청할 수 있어요. 그러면 몇 명이 기다리는지 알 수 있어요.
 No profile · not tested	프로필 없음 · 테스트 안 함
 The report will say “no profile”, so it is not mixed with the games that have one.	보고서에 ‘프로필 없음’이라고 표시되어, 프로필이 있는 게임과 섞이지 않아요.
+Sound fix	소리 수정
+For a game with no sound at all. Without echo. Untested. Restart the game to apply.	소리가 전혀 나지 않는 게임용. 울림 효과는 없어요. 테스트 전. 게임을 다시 시작하면 적용돼요.

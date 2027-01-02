@@ -8414,3 +8414,5 @@ This game cannot be tried	ลองเกมนี้ไม่ได้
 You can request it: that tells us how many players are waiting for it.	คุณขอเกมนี้ได้ เราจะได้รู้ว่ามีผู้เล่นกี่คนรออยู่
 No profile · not tested	ไม่มีโปรไฟล์ · ยังไม่ได้ทดสอบ
 The report will say “no profile”, so it is not mixed with the games that have one.	รายงานจะระบุว่า “ไม่มีโปรไฟล์” เพื่อไม่ให้ปนกับเกมที่มีโปรไฟล์
+Sound fix	แก้เสียง
+For a game with no sound at all. Without echo. Untested. Restart the game to apply.	สำหรับเกมที่ไม่มีเสียงเลย ไม่มีเสียงสะท้อน ยังไม่ได้ทดสอบ รีสตาร์ตเกมเพื่อให้มีผล

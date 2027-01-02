@@ -66,7 +66,8 @@ public final class GameRequestUi {
      * The game's sheet. card: opened from its card (Remove is offered; changed runs after a change), else from Add game (the card is kept first, and the sheet
      * says where it stays; extra: a line more). A card whose game is supported now offers Add it now instead (add: the caller's way to add its file)
      */
-    static void sheet(Activity a, GameRequest.Entry e, boolean card, Runnable add, Runnable changed, String extra) {
+    static void sheet(Activity a, GameRequest.Entry asAdded, boolean card, Runnable add, Runnable changed, String extra) {
+        GameRequest.Entry e = asAdded.named(GameFinder.listedName(a, asAdded.titleId));   // what the sheet shows is what is sent
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
         dev.peanuts.ui.Sheet sh = new dev.peanuts.ui.Sheet(a);
         if (card && supported(e)) {

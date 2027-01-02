@@ -18,6 +18,15 @@ S2 = REPO / 's2/android/app/src/main/java/dev/nxnative/android'
 TEST = REPO / 'android/app/src/jvmtest/java/dev/nxnative/android/GameRequestJvmTest.java'
 I18N = REPO / 'android/app/src/main/assets/3decker-nx/i18n'
 WORKER = REPO / 'tools/reports/worker'
+# what a player's file is called -> the game's name: no web site (the domains here are made up)
+SITES = {'Some Game [example.com][0100ABCD00010000].nsp': 'Some Game', 'Some Game EXAMPLE.COM.xci': 'Some Game', '-Example.com- Some Game -v1.0.3- patched': 'Some Game -v1.0.3- patched',
+         'example.com Some Game 2 010078D000F88800': 'Some Game 2 010078D000F88800', 'Some_Game_(from www.example.club).nsp': 'Some Game', 'Some Game www.my-example.site/page?x=1': 'Some Game',
+         'Some Game-example.net': 'Some Game', 'my-example.org - Some Game': 'Some Game', '\u3010example.top\u3011Some Game: The Sequel!': 'Some Game: The Sequel!', 'Some Game @ https://example.org/a': 'Some Game',
+         'Some Game (v1.0.3) (example.com.br)': 'Some Game (v1.0.3)', 'Some.Game.example.com': 'Some.Game', 'example.com.nsp': '',
+         # not web sites
+         'Gear.Club Unlimited 2': 0, 'ESP Ra.De. \u03a8': 0, 'Dr. Mario 1.2.0': 0, 'Phantasy.Star.Online.2': 0, '.hack G.U. Last Recode': 0, 'Slither.io': 0, 'S.T.A.L.K.E.R. (v1.0)': 0, 'Mr. Driller DrillLand': 0, '-KLAUS-x': 0}
+SITES = {k: k if v == 0 else v for k, v in SITES.items()}
+LISTED = sorted({l.split('\t')[2] for f in ('games', 'community') for l in (REPO / f'android/app/src/main/assets/3decker-nx/{f}.tsv').read_text(encoding='utf-8').splitlines() if l.startswith(('01', '04')) and '.' in l.split('\t')[2]})
 
 
 @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
@@ -26,7 +35,9 @@ class OnTheJvm(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = Path(tempfile.mkdtemp(prefix='gamerequest_'))
         javarun.run(['javac', '-encoding', 'UTF-8', '-d', str(cls.tmp), str(J / 'Feedback.java'), str(J / 'GpuStop.java'), str(J / 'ExitNotice.java'), str(J / 'NewLines.java'), str(J / 'GameRequest.java'), str(TEST)], check=True)
-        r = javarun.run(['java', '-Dstdout.encoding=UTF-8', '-Dsun.stdout.encoding=UTF-8', '-Dfile.encoding=UTF-8', '-cp', str(cls.tmp), 'dev.nxnative.android.GameRequestJvmTest'],
+        names = cls.tmp / 'names.txt'
+        names.write_text('\n'.join([*SITES, *LISTED]), encoding='utf-8')
+        r = javarun.run(['java', '-Dstdout.encoding=UTF-8', '-Dsun.stdout.encoding=UTF-8', '-Dfile.encoding=UTF-8', '-cp', str(cls.tmp), 'dev.nxnative.android.GameRequestJvmTest', str(names)],
                         capture_output=True, encoding='utf-8')
         assert r.returncode == 0, r.stderr
         cls.out = dict(l.split('\t', 1) for l in r.stdout.splitlines())
@@ -53,6 +64,16 @@ class OnTheJvm(unittest.TestCase):
 
     def test_place(self):   # a game tried without a profile keeps its card, out of sight, until its profile comes
         self.assertEqual(self.out['place'], 'SHOW HIDE SHOW REMOVE REMOVE REMOVE Switch 1')
+
+    def test_no_web_site_in_a_name(self):
+        for name, want in SITES.items():
+            request, report = self.out['site' + name].split('|')
+            self.assertEqual(request, want, name)
+            self.assertNotRegex(report.lower(), r'example\.', name)
+            if want == name: self.assertEqual(report, name)
+        for name in LISTED: self.assertEqual(self.out['site' + name].split('|')[1], name)   # no game of the app's list loses a part of its name
+        self.assertEqual(self.out['named'], 'Real Game|true|0100ABCD Gme|0100ABCD Gme|0100ABCD Gme')   # the list's name first, and never an ID for a name
+        self.assertEqual(self.out['sitetitle'], '[Crash] Some Game \u00b7 GPU \u00b7 System driver|format: 1~category: crash~game: Some Game (0100ABCD00010000)')
 
     def test_store(self):   # one line a card; the same title ID replaces its card and keeps whether it was requested; bad lines are skipped
         self.assertEqual(self.out['format'], '0100ABCD00010000|Switch 1|Some Game|v196608|/other.nsp|11|0~0400ABCD00020000|Switch 2|A B C||content://x/y|9|1~')

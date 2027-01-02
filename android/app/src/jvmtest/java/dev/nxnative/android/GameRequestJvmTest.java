@@ -5,12 +5,17 @@ import java.util.List;
 
 /** GameRequest (Request this game, the Not supported yet cards) on the JVM: each check printed as "name<TAB>value". Run by dm/tools/tests/test_game_request.py. */
 public final class GameRequestJvmTest {
-    public static void main(String[] args) {
+    public static void main(String[] args) throws java.io.IOException {
         GameRequest.Entry e = new GameRequest.Entry("0100abcd00010000", null, "Some Game [0100ABCD00010800][v131072].nsp", "v131072", "/storage/emulated/0/Games/x.nsp", 5, false);
         System.out.println("entry\t" + e.titleId + "|" + e.console + "|" + e.shown());
         System.out.println("console2\t" + new GameRequest.Entry("0400ABCD00010000", "Switch 1", "x", "", "", 0, false).console);
         System.out.println("body\t" + GameRequest.sendBody(e, "1.6.4", "Phone X1", "Adreno (TM) 750"));
         System.out.println("clean\t" + GameRequest.cleanName("Game_Name {US} [v0]  - .xci") + "|" + GameRequest.cleanName(null) + "|" + GameRequest.cleanVersion("1.2.0\"<x>"));
+        // file names that name a web site (made up): the lines of the file args[0] names (Windows loses an argument's letters), each one cleaned as a request's name, then as a report's
+        for (String a : java.nio.file.Files.readAllLines(java.nio.file.Paths.get(args[0]))) System.out.println("site" + a + "\t" + GameRequest.cleanName(a) + "|" + Feedback.siteTags(a));
+        GameRequest.Entry bad = new GameRequest.Entry("0100ABCD00010800", null, "0100ABCD [example.com] Gme.nsp", "", "", 0, false);
+        System.out.println("named\t" + bad.named("Real Game").shown() + "|" + bad.named("Real Game").part + "|" + bad.named("").shown() + "|" + bad.named(null).shown() + "|" + bad.named("0100ABCD00010000").shown());
+        System.out.println("sitetitle\t" + Feedback.title(Feedback.Kind.CRASH, "Some Game - Example.COM", "GPU", null, 0) + "|" + Feedback.report(Feedback.Kind.CRASH, 0, java.util.Map.of("game", "example.com Some Game (0100ABCD00010000)")).replace("\n", "~"));
         System.out.println("id\t" + GameRequest.validId("0100ABCD00010000") + " " + GameRequest.validId("0400abcd00010000") + " " + GameRequest.validId("0500ABCD00010000") + " " + GameRequest.validId(null));
         // an update's, an add-on's, a program's, a game's own and a Switch 2 update's title ID; then what is not a title ID
         System.out.println("base\t" + GameRequest.baseId("0100ed400eec2800") + " " + GameRequest.baseId("0100152000023001") + " " + GameRequest.baseId("0100ABCD00010001") + " " + GameRequest.baseId("0100ABCD00010000")
