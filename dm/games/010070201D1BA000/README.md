@@ -37,4 +37,6 @@ On the normal Mac address layout, the default Metal 4 pipeline rendered the open
 
 ## Open
 
+- **The game stops itself in its first second, on two Android phones; cause not known.** Reports #5299 (2.0.5, Adreno 830) and #6991 (2.1.1, Mali-G610 with PanVK), both with a new save: right after `oe::SetFocusHandlingMode 1`, `game called nn::diag abort: Result 0`, with the same backtrace (`main+0xf3f753c`, `main+0xf2d5714`, `main+0x3812fb0`). The first address lies just after `SwitchPlatform::OnSwitchNotificationMessageReceived`, so the game's own platform code gives up, and not a GPU driver. No other Android run of this game is known here. Players' captures in nxnative show this version running on the Mac. Ruled out: the preselected user (answered yes) and the language.
+  - To find the call it does not like: `DM_HLE_LAST=32` in Extra environment (off by default, not run on a phone) names the SDK functions called last before the stop. The newest is the abort itself.
 - Later gameplay, multiplayer, the base package alone and iOS gameplay are unverified. Final Mac app and iOS IPA packaging were skipped.
