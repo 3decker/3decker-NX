@@ -54,6 +54,7 @@ static void rmc(int dev, VkPipelineCache c, void *a) { (void)dev; (void)a; free(
 static VkResult mrg(int dev, VkPipelineCache d, uint32_t n, const VkPipelineCache *s) { (void)dev; (void)n; for (size_t i = 0; i < sizeof d->b.set; i++) d->b.set[i] |= s[0]->b.set[i]; d->n = count(&d->b); return 0; }
 static VkResult getd(int dev, VkPipelineCache c, size_t *n, void *d) {
     (void)dev; pthread_mutex_lock(&c->mu); uint64_t sz = 32 + c->n * per; VkResult r = 0;
+    if (sz < sizeof c->b) sz = sizeof c->b;   // (never said to be smaller than what is copied: a cache of one program was, and the copy went past the room)
     if (!d) *n = sz; else if (*n < sz) r = VK_INCOMPLETE; else { head(c->b.head); memcpy(d, &c->b, sizeof c->b); *n = sizeof c->b; }
     pthread_mutex_unlock(&c->mu); return r;
 }
@@ -81,7 +82,8 @@ static int vka_init(void) { return 1; }
 static int gpl_on(void) { return 1; }
 static int vka_classic_rp(void) { return 0; }
 static uint64_t mem_avail_mb(void) { return 8000; }
-static int plat_maps_count(int *m) { *m = 65530; return (int)maps_now; }
+static _Atomic uint64_t g_pcl_made;
+static int plat_maps_count(int *m) { *m = 65530; return maps_now >= 0 ? (int)maps_now : atomic_load(&g_pcl_made) ? (int)-maps_now : 5000; }   // (below 0: only once a program is made, what a busy moment of the PC does)
 static size_t vka_shader_drop_modules(void) { return 0; }
 static size_t vka_shader_module_bytes(void) { return 0; }
 static _Atomic int g_pl_due;
@@ -275,6 +277,19 @@ class Budget:
         self.assertEqual(a['cut'], 0)
         b = self.start(20000, 20000)
         self.assertEqual((b['pairs'], b['cut']), (20000, 0))
+
+    def test_memory_maps_after_the_first_program(self):
+        # the limit is met when programs were made already. A list of one: the save holds exactly one program, the smallest there is
+        for n in (1, 2, 20000):
+            with self.subTest(n=n):
+                self.setUp()
+                a = self.start(n, 20000, maps=-50000)
+                self.assertGreaterEqual(a['new'], 1, self.log)
+                self.assertGreaterEqual(a['saves'], 1, self.log)
+                if n == 1: self.assertEqual((a['new'], a['saves']), (1, 1), self.log)
+                if n == 20000: self.assertIn('memory maps in use', self.log)
+                b = self.start(n, 20000)   # and what it holds is found again
+                self.assertEqual((b['new'], b['pairs'], b['cut']), (n - a['new'], n, 0), self.log)
 
     def test_the_other_depth_mode(self):   # what was prepared is of no use: the budget starts empty
         self.start(129972, 24000, wrong=1)
