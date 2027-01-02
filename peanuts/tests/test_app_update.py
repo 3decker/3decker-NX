@@ -101,7 +101,7 @@ class Wiring(unittest.TestCase):
         up, old = code[UPDATE / 'Updates.java'], code[self.UPDATER]
         self.assertEqual(sorted(f.name for f, s in code.items() if 'createSession(' in s), ['Install.java', 'Updater.java'])
         # dev.peanuts.update: Install.commit only in handOver, handOver only from the end of the backup, for the release asked for
-        self.assertEqual([f.name for f, s in code.items() for _ in re.findall(r'\bInstall\.commit\(', s)], ['PieceStore.java', 'Updates.java', 'Updates.java'], 'the whole app, or its pieces')
+        self.assertEqual(sorted(f.name for f, s in code.items() for _ in re.findall(r'\bInstall\.commit\(', s)), ['PieceStore.java', 'Updates.java', 'Updates.java'], 'the whole app, or its pieces')
         self.assertEqual(up.count('handOver('), 2, 'its declaration and one call')
         self.assertIn('private static void handOver(Activity a) {', up)
         body = up[up.index('public static void install(Activity a) {'):up.index('private static void handOver(')]
