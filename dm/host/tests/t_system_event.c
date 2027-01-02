@@ -38,6 +38,7 @@ static int test_sleep(const struct timespec *ts, struct timespec *left) {
 #undef pthread_create
 #undef pthread_detach
 #undef nanosleep
+void hlecount_last(void) {}   // hle_count.c: DM_HLE_LAST
 void dm_applet_enter(const char *name) { (void)name; }   // hle_oe.c: the shop stand-ins hold the game out of focus
 void dm_applet_leave(void) {}
 void *objmap_get(const void *k) { (void)k; return NULL; }   // hle_os.c: the shop accessor's state, not reached here

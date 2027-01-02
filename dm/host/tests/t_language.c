@@ -17,6 +17,7 @@ module_t *module_of(const void *p) { (void)p; return NULL; }
 void *guest_sym(const char *name) { (void)name; return NULL; }
 void dm_backtrace(uint64_t fp) { (void)fp; }
 void hle_bind_system_event(void *ev, int autoclear) { (void)ev; (void)autoclear; }
+void hlecount_last(void) {}   // hle_count.c: DM_HLE_LAST
 void dm_applet_enter(const char *name) { (void)name; }   // hle_oe.c: the shop stand-ins in hle_sdk16.c hold the game out of focus
 void dm_applet_leave(void) {}
 void hle_signal_system_event(void *ev) { (void)ev; }

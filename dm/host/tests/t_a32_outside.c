@@ -25,7 +25,17 @@ static uint32_t a32_call(a32_rt *rt, a32_ctx *c, uint32_t fn, int argc, const ui
 #include "a32_outside_body.h"
 static int g_fail;
 static void ck(int ok, const char *what) { printf("%s %s\n", ok ? "ok" : "FAIL", what); g_fail += !ok; }
-static uint32_t low(size_t n) { void *p = mmap(NULL, n, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_32BIT, -1, 0); if (p == MAP_FAILED) exit(2); return (uint32_t)(uintptr_t)p; }
+#ifndef MAP_FIXED_NOREPLACE
+#define MAP_FIXED_NOREPLACE 0x100000
+#endif
+static uint32_t low(size_t n) {   // below 4 GB (MAP_32BIT is only in x86)
+    for (uintptr_t a = 0x10000000; a + n < 0xF0000000; a += 16 * MB) {
+        void *p = mmap((void *)a, n, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE | MAP_FIXED_NOREPLACE, -1, 0);
+        if (p == (void *)a) return (uint32_t)a;
+        if (p != MAP_FAILED) munmap(p, n);
+    }
+    exit(2);
+}
 static uint32_t *at(uint32_t a) { return (uint32_t *)(uintptr_t)a; }
 int main(void) {
     static heap_create_site site; site = k_heap_create[0];

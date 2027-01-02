@@ -1,5 +1,6 @@
 // PEANUTS: nn::diag::detail::PutImpl collapses identical consecutive game log lines (#976).
 #include "../hle_sdk16.c"
+void hlecount_last(void) {}   // hle_count.c: DM_HLE_LAST
 
 static int checks, fails;
 static uint64_t g_mock_ns;

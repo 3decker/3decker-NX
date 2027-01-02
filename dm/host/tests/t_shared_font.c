@@ -1,5 +1,6 @@
 // Shared-font ownership and LoadFont forwarding through the real forced registration; no game module or font file is needed.
 #include "../hle_sdk16.c"
+void hlecount_last(void) {}   // hle_count.c: DM_HLE_LAST
 void dm_applet_enter(const char *name) { (void)name; }   // hle_oe.c: the shop stand-ins hold the game out of focus
 void dm_applet_leave(void) {}
 #include <sys/wait.h>
