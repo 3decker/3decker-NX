@@ -195,6 +195,7 @@ public final class ModStore {
      *  name it would have had alone. Off the UI thread (the old one's files can be GBs). Its folder's name in the end */
     public static String takePlace(File modsRoot, String titleId, String newFolder, String oldFolder, String name, DeleteProgress progress) throws IOException {
         Mod old = read(new File(gameDir(modsRoot, titleId), oldFolder));
+        boolean comesBack = allOffFile(modsRoot, titleId).contains(oldFolder);   // before remove, which takes the old name out
         remove(modsRoot, titleId, oldFolder, progress);
         File dir = new File(gameDir(modsRoot, titleId), newFolder), to = new File(gameDir(modsRoot, titleId), freeName(modsRoot, titleId, name));
         if (!sanitizeName(name).equals(newFolder) && to.getName().equals(sanitizeName(name)) && dir.renameTo(to)) dir = to;
@@ -203,6 +204,11 @@ public final class ModStore {
         m.name = dir.getName();
         if (old != null) m.enabled = old.enabled;
         save(m);
+        if (comesBack && !m.enabled) {   // one of those "All mods" brings back: the new one is, under its own name
+            Set<String> names = allOffFile(modsRoot, titleId);
+            names.add(dir.getName());
+            try { keepAllOff(modsRoot, titleId, names); } catch (IOException e) { /* the update is in; it comes back with its own switch */ }
+        }
         if (old != null) {
             List<Mod> l = list(modsRoot, titleId);
             List<String> order = new ArrayList<>();
@@ -213,10 +219,68 @@ public final class ModStore {
         return dir.getName();
     }
 
-    /** Enables/disables a mod by folder name and persists it; does not reorder */
-    public static void setEnabled(File modsRoot, String titleId, String modFolderName, boolean enabled) throws IOException {
+    // 3DECKER-NX: "All mods", one switch for a game's mods: off remembers which were on, on brings back exactly those
+
+    /** The folder names of the mods "All mods" turned off, one per line, in the game's mods folder (list() reads folders only). No file: nothing to bring back */
+    private static final String ALL_OFF = ".all-off";
+
+    private static Set<String> allOffFile(File modsRoot, String titleId) {
+        Set<String> out = new java.util.TreeSet<>();
+        try {
+            for (String s : Files.readAllLines(new File(gameDir(modsRoot, titleId), ALL_OFF).toPath(), StandardCharsets.UTF_8)) if (!s.isEmpty()) out.add(s);
+        } catch (IOException e) { /* none, or unreadable: then every mod comes back */ }
+        return out;
+    }
+
+    private static void keepAllOff(File modsRoot, String titleId, Set<String> names) throws IOException {
+        File f = new File(gameDir(modsRoot, titleId), ALL_OFF), tmp = new File(f.getPath() + ".tmp");
+        if (names.isEmpty()) { Files.deleteIfExists(f.toPath()); return; }
+        Files.write(tmp.toPath(), (String.join("\n", names) + "\n").getBytes(StandardCharsets.UTF_8));
+        Files.move(tmp.toPath(), f.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+    }
+
+    /** The mods "All mods" brings back: turned off by it, still installed and still off (folder names). Empty: it turned none off, or they are gone */
+    public static Set<String> comeBack(File modsRoot, String titleId, List<Mod> mods) {
+        Set<String> names = allOffFile(modsRoot, titleId), out = new java.util.TreeSet<>();
+        for (Mod m : mods) if (!m.enabled && names.contains(m.dir.getName())) out.add(m.dir.getName());
+        return out;
+    }
+
+    /**
+     * "All mods". Off: the mods that are on are remembered first, then turned off, so an end in the middle loses none of them; those an earlier off remembers
+     * stay remembered (a mod was added meanwhile, and is on). On: those remembered, or every mod when there is none to bring back. Nothing is deleted
+     */
+    public static synchronized void setAllEnabled(File modsRoot, String titleId, boolean on) throws IOException {
         List<Mod> mods = list(modsRoot, titleId);
-        for (Mod m : mods) if (m.dir.getName().equals(modFolderName)) { m.enabled = enabled; save(m); saveOrder(mods); return; }
+        Set<String> back = comeBack(modsRoot, titleId, mods);
+        if (!on) {
+            Set<String> names = new java.util.TreeSet<>(back);
+            for (Mod m : mods) if (m.enabled) names.add(m.dir.getName());
+            keepAllOff(modsRoot, titleId, names);
+        }
+        for (Mod m : mods) {
+            boolean to = on && (m.enabled || back.isEmpty() || back.contains(m.dir.getName()));
+            if (m.enabled != to) { m.enabled = to; save(m); }
+        }
+        saveOrder(mods);
+        if (on) keepAllOff(modsRoot, titleId, new HashSet<>());
+    }
+
+    /** Enables/disables a mod by folder name and persists it; does not reorder. 3DECKER-NX: a mod turned on by hand is the player's own choice of mods: what
+     *  "All mods" remembers is forgotten. One turned off by hand only leaves it */
+    public static synchronized void setEnabled(File modsRoot, String titleId, String modFolderName, boolean enabled) throws IOException {
+        List<Mod> mods = list(modsRoot, titleId);
+        for (Mod m : mods) if (m.dir.getName().equals(modFolderName)) {
+            m.enabled = enabled; save(m); saveOrder(mods);
+            if (enabled) keepAllOff(modsRoot, titleId, new HashSet<>()); else forgetAllOff(modsRoot, titleId, modFolderName);
+            return;
+        }
+    }
+
+    /** A mod that is gone, or off by hand, does not come back with "All mods" (also not one installed later under the same name) */
+    private static void forgetAllOff(File modsRoot, String titleId, String folder) {
+        Set<String> names = allOffFile(modsRoot, titleId);
+        if (names.remove(folder)) try { keepAllOff(modsRoot, titleId, names); } catch (IOException e) { /* a name without its mod brings nothing back */ }
     }
 
     /** Deletes a mod's whole folder (the confirm dialog is the UI's job, not this method's) */
@@ -235,6 +299,7 @@ public final class ModStore {
         if (!dir.exists()) return;
         File trash = new File(root, DELETING + modFolderName + "-" + System.currentTimeMillis());
         if (!dir.renameTo(trash)) { new File(dir, "mod.json").delete(); trash = dir; }   // no rename: without its manifest it is not a mod either
+        forgetAllOff(modsRoot, titleId, modFolderName);
         if (progress != null) progress.on(0, 0);
         long[] n = {0, countTree(trash)};
         deleteTree(trash, progress, n);
@@ -255,6 +320,15 @@ public final class ModStore {
 
     /** A folder and all in it, as far as that goes; what stays is for the next sweep */
     public static void deleteQuietly(File f) { try { deleteTree(f); } catch (IOException e) { /* the next sweep */ } }
+
+    /** The bytes in a folder; walks all of it (GBs of small files on a memory card: not on the main thread) */
+    public static long bytes(File f) {
+        File[] kids = f.listFiles();
+        if (kids == null) return f.length();
+        long n = 0;
+        for (File k : kids) n += bytes(k);
+        return n;
+    }
 
     private static long countTree(File f) {
         File[] kids = f.listFiles();

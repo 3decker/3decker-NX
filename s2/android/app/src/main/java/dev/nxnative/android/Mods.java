@@ -227,12 +227,41 @@ final class Mods {
         return out;
     }
 
-    /** The file count of a mod, for its row */
-    static int countFiles(File dir) {
-        int n = 0;
-        File[] kids = dir.listFiles();
-        if (kids != null) for (File k : kids) n += k.isDirectory() ? countFiles(k) : 1;
+    // 3DECKER-NX: "All mods", one switch for a game's mods: off remembers which were on, on brings back exactly those (as dev.peanuts.mods.ModStore for Switch 1)
+
+    /** The mods "All mods" brings back: turned off by it (remembered), still installed and still off. Empty: it turned none off, or they are gone */
+    static Set<String> comeBack(List<String> all, Set<String> off, Set<String> remembered) {
+        Set<String> out = new java.util.TreeSet<>(remembered);
+        out.retainAll(off);
+        out.retainAll(all);
+        return out;
+    }
+
+    /** What "All mods" off remembers: the mods that are on, and those an earlier off remembers still (a mod was added meanwhile, and is on) */
+    static Set<String> remember(List<String> all, Set<String> off, Set<String> remembered) {
+        Set<String> out = comeBack(all, off, remembered);
+        for (String n : all) if (!off.contains(n)) out.add(n);
+        return out;
+    }
+
+    /** The mods that stay off when "All mods" goes on: those it did not turn off; none when it has none to bring back */
+    static Set<String> stillOff(List<String> all, Set<String> off, Set<String> remembered) {
+        Set<String> back = comeBack(all, off, remembered), out = new java.util.TreeSet<>();
+        if (!back.isEmpty()) for (String n : all) if (off.contains(n) && !back.contains(n)) out.add(n);
+        return out;
+    }
+
+    /** The bytes in a mod, for its row; walks all of it: not on the main thread */
+    static long bytes(File f) {
+        File[] kids = f.listFiles();
+        if (kids == null) return f.length();
+        long n = 0;
+        for (File k : kids) n += bytes(k);
         return n;
+    }
+
+    static String size(long bytes) {
+        return bytes >= 1L << 30 ? String.format(Locale.US, "%.1f GB", bytes / 1073741824.0) : Math.max(1, Math.round(bytes / 1048576.0)) + " MB";
     }
 
     static List<String> names(File root) {

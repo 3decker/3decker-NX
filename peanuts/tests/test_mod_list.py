@@ -221,7 +221,7 @@ class ModList(unittest.TestCase):
             s = src[name]
             self.assertIn('GAMEBANANA', s[s.index(start):][:420], start)
         self.assertEqual(src['ModFetch.java'].count('CheatFetch.get('), 1)
-        self.assertIn('ModFetch.GAMEBANANA && !ownInstall', src['ModsSection.java'])
+        self.assertIn('else if (dev.peanuts.mods.ModFetch.GAMEBANANA)', src['ModsSection.java'])
         add = src['CheatImportUi.java']
         self.assertLess(add.index('if (ModFetch.GAMEBANANA) {'), add.index('"Download mods"'))
         self.assertFalse([n for n, s in src.items() if 'CookieHandler' in s or 'CookieManager' in s], 'cookies')

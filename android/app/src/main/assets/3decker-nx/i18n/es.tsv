@@ -8225,3 +8225,15 @@ Makes at most two graphics programs at once at the start, so the game does not r
 # Football Manager 26 Touch
 Unreadable text fix	Arreglo del texto ilegible
 For letters that cannot be read and white grass: also uses what the game writes into a texture that shares its memory with an older picture. Untested. Turn it off if the picture looks worse. Restart the game to apply.	Para letras que no se pueden leer y césped blanco: usa también lo que el juego escribe en una textura que comparte memoria con una imagen anterior. Sin probar. Apágalo si la imagen se ve peor. Reinicia el juego para aplicarlo.
+All mods	Todos los mods
+{} of {} on. Turn them all off with one tap: nothing is deleted.	{} de {} encendidos. Apágalos todos con un toque: no se borra nada.
+{} of {} on. Turn this off and on again to bring back the {} from before too.	{} de {} encendidos. Apaga y enciende aquí para que vuelvan también los {} de antes.
+All off. One tap brings back the one you had on.	Todos apagados. Con un toque vuelve el que tenías encendido.
+All off. One tap brings back the {} you had on.	Todos apagados. Con un toque vuelven los {} que tenías encendidos.
+All off. One tap turns them all on.	Todos apagados. Con un toque se encienden todos.
+Changes show the next time you open the game. Deleting a mod asks first and does not touch your saves.	Los cambios se ven la próxima vez que abras el juego. Borrar un mod pregunta antes y no toca tus partidas.
+Turn off all mods?	¿Apagar todos los mods?
+Turn off this mod?	¿Apagar este mod?
+Without a mod that changes the game's code, the game can write over the save you made with it.	Sin un mod que cambia el código del juego, el juego puede sobrescribir la partida que hiciste con él.
+Could not turn the mods on or off: {}	No se pudieron encender o apagar los mods: {}
+Add mod (.zip)	Agregar mod (.zip)

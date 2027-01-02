@@ -805,8 +805,15 @@ public final class ModsTab {
         sl.setMarginStart(Math.round(8 * dp));
         r.addView(sw, sl);
         String id = s.titleId;
+        boolean[] sure = {false};   // the answer to the question before a code mod goes off
         boolean[] reverting = {false};   // the switch set back after a failed write: not a flip of the user's to write again (that failed too: a loop)
         sw.setOnCheckedChangeListener((v, on) -> { if (reverting[0]) return;
+            if (!on && m.hasCode() && !sure[0]) {   // 3DECKER-NX: as the Mods section (ModsSection.askOff): the game without it can write over the save made with it
+                reverting[0] = true; v.setChecked(true); reverting[0] = false;
+                show(dialog(s.a).setTitle("Turn off this mod?").setMessage(dev.peanuts.settings.ModsSection.OFF_HARM).setNegativeButton("Cancel", null)
+                        .setPositiveButton("Turn off", (x, w) -> { sure[0] = true; v.setChecked(false); sure[0] = false; }).create());
+                return;
+            }
             v.setEnabled(false);   // until this write lands: a quick second flip wrote beside it, and whichever landed last won, maybe not the last flip
             new Thread(() -> {
             String err = null;

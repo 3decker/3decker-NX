@@ -8464,3 +8464,15 @@ Makes at most two graphics programs at once at the start, so the game does not r
 # Football Manager 26 Touch
 Unreadable text fix	إصلاح النص غير المقروء
 For letters that cannot be read and white grass: also uses what the game writes into a texture that shares its memory with an older picture. Untested. Turn it off if the picture looks worse. Restart the game to apply.	للحروف التي لا يمكن قراءتها والعشب الأبيض: يستخدم أيضًا ما تكتبه اللعبة في نسيج يشارك ذاكرته مع صورة أقدم. لم يُختبر. أوقفه إذا ساءت الصورة. أعد تشغيل اللعبة لتطبيقه.
+All mods	كل التعديلات
+{} of {} on. Turn them all off with one tap: nothing is deleted.	{} من {} مفعلة. أوقفها كلها بلمسة واحدة: لا يُحذف شيء.
+{} of {} on. Turn this off and on again to bring back the {} from before too.	{} من {} مفعلة. أوقف ثم فعّل من هنا لتعود أيضًا التعديلات السابقة ({}).
+All off. One tap brings back the one you had on.	كلها متوقفة. بلمسة واحدة يعود التعديل الذي كان مفعلًا.
+All off. One tap brings back the {} you had on.	كلها متوقفة. بلمسة واحدة تعود التعديلات التي كانت مفعلة ({}).
+All off. One tap turns them all on.	كلها متوقفة. بلمسة واحدة تعمل كلها.
+Changes show the next time you open the game. Deleting a mod asks first and does not touch your saves.	تظهر التغييرات في المرة القادمة التي تفتح فيها اللعبة. حذف تعديل يسأل أولًا ولا يمس حفظك.
+Turn off all mods?	إيقاف كل التعديلات؟
+Turn off this mod?	إيقاف هذا التعديل؟
+Without a mod that changes the game's code, the game can write over the save you made with it.	بدون تعديل يغيّر كود اللعبة، قد تكتب اللعبة فوق الحفظ الذي صنعته به.
+Could not turn the mods on or off: {}	تعذر تفعيل التعديلات أو إيقافها: {}
+Add mod (.zip)	إضافة تعديل (.zip)

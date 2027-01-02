@@ -8463,3 +8463,15 @@ Makes at most two graphics programs at once at the start, so the game does not r
 # Football Manager 26 Touch
 Unreadable text fix	Perbaikan teks yang tidak terbaca
 For letters that cannot be read and white grass: also uses what the game writes into a texture that shares its memory with an older picture. Untested. Turn it off if the picture looks worse. Restart the game to apply.	Untuk huruf yang tidak bisa dibaca dan rumput putih: juga memakai apa yang ditulis game ke tekstur yang berbagi memori dengan gambar lama. Belum diuji. Matikan jika gambar jadi lebih buruk. Mulai ulang game untuk menerapkannya.
+All mods	Semua mod
+{} of {} on. Turn them all off with one tap: nothing is deleted.	{} dari {} aktif. Matikan semuanya dengan satu ketukan: tidak ada yang dihapus.
+{} of {} on. Turn this off and on again to bring back the {} from before too.	{} dari {} aktif. Matikan lalu nyalakan lagi di sini agar {} yang sebelumnya juga kembali.
+All off. One tap brings back the one you had on.	Semua mati. Satu ketukan mengembalikan mod yang tadinya aktif.
+All off. One tap brings back the {} you had on.	Semua mati. Satu ketukan mengembalikan {} mod yang tadinya aktif.
+All off. One tap turns them all on.	Semua mati. Satu ketukan menyalakan semuanya.
+Changes show the next time you open the game. Deleting a mod asks first and does not touch your saves.	Perubahan terlihat saat kamu membuka game berikutnya. Menghapus mod selalu bertanya dulu dan tidak menyentuh simpananmu.
+Turn off all mods?	Matikan semua mod?
+Turn off this mod?	Matikan mod ini?
+Without a mod that changes the game's code, the game can write over the save you made with it.	Tanpa mod yang mengubah kode game, game bisa menimpa simpanan yang kamu buat dengan mod itu.
+Could not turn the mods on or off: {}	Mod tidak bisa dinyalakan atau dimatikan: {}
+Add mod (.zip)	Tambah mod (.zip)

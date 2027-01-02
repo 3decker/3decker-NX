@@ -8467,3 +8467,15 @@ Makes at most two graphics programs at once at the start, so the game does not r
 # Football Manager 26 Touch
 Unreadable text fix	แก้ตัวหนังสือที่อ่านไม่ออก
 For letters that cannot be read and white grass: also uses what the game writes into a texture that shares its memory with an older picture. Untested. Turn it off if the picture looks worse. Restart the game to apply.	สำหรับตัวหนังสือที่อ่านไม่ออกและสนามหญ้าสีขาว: ใช้ข้อมูลที่เกมเขียนลงในเท็กซ์เจอร์ที่ใช้หน่วยความจำร่วมกับภาพเก่าด้วย ยังไม่ได้ทดสอบ ปิดหากภาพแย่ลง เริ่มเกมใหม่เพื่อให้มีผล
+All mods	ม็อดทั้งหมด
+{} of {} on. Turn them all off with one tap: nothing is deleted.	เปิด {} จาก {} แตะครั้งเดียวเพื่อปิดทั้งหมด ไม่มีอะไรถูกลบ
+{} of {} on. Turn this off and on again to bring back the {} from before too.	เปิด {} จาก {} ปิดแล้วเปิดใหม่ตรงนี้เพื่อให้อีก {} ม็อดก่อนหน้านี้กลับมาด้วย
+All off. One tap brings back the one you had on.	ปิดทั้งหมด แตะครั้งเดียวเพื่อให้ม็อดที่เคยเปิดไว้กลับมา
+All off. One tap brings back the {} you had on.	ปิดทั้งหมด แตะครั้งเดียวเพื่อให้ {} ม็อดที่เคยเปิดไว้กลับมา
+All off. One tap turns them all on.	ปิดทั้งหมด แตะครั้งเดียวเพื่อเปิดทั้งหมด
+Changes show the next time you open the game. Deleting a mod asks first and does not touch your saves.	การเปลี่ยนแปลงจะเห็นเมื่อเปิดเกมครั้งถัดไป การลบม็อดจะถามก่อนและไม่แตะเซฟของคุณ
+Turn off all mods?	ปิดม็อดทั้งหมดไหม
+Turn off this mod?	ปิดม็อดนี้ไหม
+Without a mod that changes the game's code, the game can write over the save you made with it.	ถ้าไม่มีม็อดที่เปลี่ยนโค้ดของเกม เกมอาจเขียนทับเซฟที่คุณทำกับม็อดนั้นได้
+Could not turn the mods on or off: {}	เปิดหรือปิดม็อดไม่ได้: {}
+Add mod (.zip)	เพิ่มม็อด (.zip)

@@ -14,7 +14,7 @@ def read(rel):
 class Busy(unittest.TestCase):
     def test_mods_section_switch_rests(self):
         src = read('settings/ModsSection.java')
-        self.assertIn('(b, on) -> setEnabled(m, on, b));', src)
+        self.assertIn('if (!on && m.hasCode()) askOff("Turn off this mod?", () -> setEnabled(m, false, b)); else setEnabled(m, on, b);', src)
         fn = src[src.index('private void setEnabled(ModStore.Mod m, boolean on, android.widget.CompoundButton b) {'):src.index('/** Change order:')]
         self.assertLess(fn.index('b.setEnabled(false);'), fn.index('new Thread(() -> {'))
         self.assertTrue(fn[fn.index('MAIN.post(() -> {'):].split('\n', 2)[1].strip() == 'b.setEnabled(true);', 'free again when the write lands')

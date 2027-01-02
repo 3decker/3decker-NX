@@ -8467,3 +8467,15 @@ Makes at most two graphics programs at once at the start, so the game does not r
 # Football Manager 26 Touch
 Unreadable text fix	읽을 수 없는 글자 수정
 For letters that cannot be read and white grass: also uses what the game writes into a texture that shares its memory with an older picture. Untested. Turn it off if the picture looks worse. Restart the game to apply.	글자를 읽을 수 없거나 잔디가 하얗게 보일 때: 이전 이미지와 메모리를 함께 쓰는 텍스처에 게임이 쓴 내용도 사용합니다. 테스트되지 않았습니다. 화면이 더 나빠지면 끄세요. 적용하려면 게임을 다시 시작하세요.
+All mods	모든 MOD
+{} of {} on. Turn them all off with one tap: nothing is deleted.	{} / {}개 켬. 한 번 누르면 모두 꺼져요. 아무것도 삭제하지 않아요.
+{} of {} on. Turn this off and on again to bring back the {} from before too.	{} / {}개 켬. 여기서 껐다가 다시 켜면 이전의 {}개도 돌아와요.
+All off. One tap brings back the one you had on.	모두 끔. 한 번 누르면 켜 두었던 MOD가 돌아와요.
+All off. One tap brings back the {} you had on.	모두 끔. 한 번 누르면 켜 두었던 {}개가 돌아와요.
+All off. One tap turns them all on.	모두 끔. 한 번 누르면 모두 켜져요.
+Changes show the next time you open the game. Deleting a mod asks first and does not touch your saves.	변경한 내용은 다음에 게임을 열 때 보여요. MOD를 삭제할 때는 먼저 물어보고 세이브는 건드리지 않아요.
+Turn off all mods?	모든 MOD를 끌까요?
+Turn off this mod?	이 MOD를 끌까요?
+Without a mod that changes the game's code, the game can write over the save you made with it.	게임 코드를 바꾸는 MOD 없이 플레이하면 그 MOD로 만든 세이브를 덮어쓸 수 있어요.
+Could not turn the mods on or off: {}	MOD를 켜거나 끌 수 없었어요: {}
+Add mod (.zip)	MOD 추가 (.zip)
