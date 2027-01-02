@@ -4051,6 +4051,8 @@ public final class Library {
             right = PUi.button(a, "Stop", PUi.Kind.SOFT, v -> stopAsk(name).run());
         }
         PUi.add(c, PUi.pair(a, left, right), 14);
+        View less = b.failed ? GameSheet.withoutDlc(a, this, t, b.code, b.error) : null;   // 3DECKER-NX (issue #157)
+        if (less != null) PUi.add(c, less, 10);
         // a heat pause Go on anyway lifts (#803): the card's own button, first under the bar; the body says why (Prepare.pausedLine)
         if (!b.failed) {
             buildGoOn = PUi.button(a, "Go on anyway", PUi.Kind.PRIMARY, v -> { Haptics.play(v, Haptics.Word.HEAVY); BuildPipeline.goOnAnyway(a); v.setVisibility(View.GONE); });

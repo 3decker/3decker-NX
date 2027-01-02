@@ -8369,3 +8369,9 @@ Installed, {}	설치됨, {}
 You ticked {}	{}개 선택함
 Nothing changed. Connect to download {}.	바뀐 것은 없습니다. {}을(를) 다운로드하려면 인터넷에 연결하세요.
 You free up {}. Your saves and your games stay.	{}의 공간이 생깁니다. 세이브와 게임은 그대로 남습니다.
+Prepare without this DLC	이 DLC 없이 준비
+{} stays out. Its file is not changed.	{}은(는) 빠져요. 파일은 바뀌지 않아요.
+The game is prepared with this DLC now, and the new preparation takes it out.	지금 이 게임은 이 DLC와 함께 준비되어 있고, 새로 준비하면 빠져요.
+A save that already used this DLC may need it, so keep a copy of that save first.	이 DLC를 이미 사용한 저장 데이터에는 이 DLC가 필요할 수 있으니, 먼저 그 저장 데이터를 복사해 두세요.
+With a good copy of the DLC, prepare the game again and it goes in.	DLC의 정상적인 사본이 있으면 게임을 다시 준비하세요. 그러면 들어가요.
+This DLC's ID is {}.	이 DLC의 ID: {}.

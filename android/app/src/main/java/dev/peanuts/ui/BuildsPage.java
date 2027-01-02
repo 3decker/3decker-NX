@@ -809,6 +809,11 @@ public final class BuildsPage {
             }
             into.addView(row);
         }
+        View less = r.mods ? null : GameSheet.withoutDlc(a, lib, t, code, r.message);   // 3DECKER-NX (issue #157)
+        if (less != null) {
+            PUi.add(into, less, main.isEmpty() ? 0 : 10);
+            if (!inArea) keyed.add(((LinearLayout) less).getChildAt(0));
+        }
         LinearLayout quiet = PUi.row(a);
         quiet.setGravity(Gravity.CENTER_VERTICAL);
         List<View> q = new ArrayList<>();
@@ -823,7 +828,7 @@ public final class BuildsPage {
             quiet.addView(q.get(k), lp);
             if (!inArea) keyed.add(q.get(k));
         }
-        PUi.add(into, quiet, main.isEmpty() ? 0 : 6);
+        PUi.add(into, quiet, main.isEmpty() && less == null ? 0 : 6);
         // 3DECKER-NX: a report with the player's words and the preparation's log (reports #112/#128), on a line of its own: the row above is full on a phone
         Button report = PUi.button(a, "Send a report", PUi.Kind.QUIET, Haptics.on(Haptics.Word.TICK, v -> dev.nxnative.android.GamePagePort.reportBuild(a, r.titleId, r.name())));
         PUi.add(into, report, 4, PUi.wrap());

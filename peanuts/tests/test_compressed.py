@@ -134,7 +134,7 @@ class Logic(unittest.TestCase):
         })
         bad = (' is damaged, so Kart was not imported. Nothing was changed. Its contents do not match the checksums inside it, so it changed when it was copied or'
                ' downloaded. Copy the file again, or dump it again from your console, then build the game again.')
-        leave = " Or leave only this DLC out: on the game's page, under Game files, tap Choose beside DLC. The game and its other DLC do not need it."
+        leave = " Or leave only this DLC out: on the game's page, under Game files, tap Choose beside DLC. The game and its other DLC do not need it. This DLC's ID is 010078D000F8900A."
         # the screen adds that one DLC can stay out (issue #157); the log, which reports carry, does not
         dlc = 'X2 [DLC].nsp: the DLC 010078d000f8900a is damaged: hash level 1 of its RomFS does not match its checksum'
         self.assertEqual(self.java('screen', dlc, 'Kart', 1), 'X2 [DLC].nsp' + bad + leave)

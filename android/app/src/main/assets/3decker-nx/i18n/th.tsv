@@ -8369,3 +8369,9 @@ Installed, {}	ติดตั้งแล้ว, {}
 You ticked {}	เลือกไว้ {}
 Nothing changed. Connect to download {}.	ไม่มีอะไรเปลี่ยน เชื่อมต่ออินเทอร์เน็ตเพื่อดาวน์โหลด {}
 You free up {}. Your saves and your games stay.	คุณจะได้พื้นที่คืน {} เซฟและเกมของคุณยังอยู่
+Prepare without this DLC	เตรียมโดยไม่มี DLC นี้
+{} stays out. Its file is not changed.	{} จะไม่ถูกรวม ไฟล์ของมันไม่เปลี่ยน
+The game is prepared with this DLC now, and the new preparation takes it out.	ตอนนี้เกมเตรียมไว้พร้อม DLC นี้ และการเตรียมใหม่จะเอาออก
+A save that already used this DLC may need it, so keep a copy of that save first.	เซฟที่เคยใช้ DLC นี้อาจต้องใช้มัน จึงควรเก็บสำเนาเซฟนั้นไว้ก่อน
+With a good copy of the DLC, prepare the game again and it goes in.	เมื่อมีสำเนา DLC ที่ดี ให้เตรียมเกมอีกครั้ง แล้ว DLC จะถูกรวมเข้าไป
+This DLC's ID is {}.	ID ของ DLC นี้คือ {}

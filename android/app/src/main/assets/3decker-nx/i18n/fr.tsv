@@ -8369,3 +8369,9 @@ Installed, {}	Installée, {}
 You ticked {}	Vous en avez coché {}
 Nothing changed. Connect to download {}.	Rien n'a changé. Connectez-vous pour télécharger {}.
 You free up {}. Your saves and your games stay.	Vous libérez {}. Vos sauvegardes et vos jeux restent.
+Prepare without this DLC	Préparer sans ce DLC
+{} stays out. Its file is not changed.	{} est laissé de côté. Son fichier ne change pas.
+The game is prepared with this DLC now, and the new preparation takes it out.	Le jeu est préparé avec ce DLC en ce moment, et la nouvelle préparation le retire.
+A save that already used this DLC may need it, so keep a copy of that save first.	Une sauvegarde qui a déjà utilisé ce DLC peut en avoir besoin : gardez d'abord une copie de cette sauvegarde.
+With a good copy of the DLC, prepare the game again and it goes in.	Avec une bonne copie du DLC, préparez de nouveau le jeu et il sera ajouté.
+This DLC's ID is {}.	L'ID de ce DLC est {}.
