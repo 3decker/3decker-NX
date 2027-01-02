@@ -169,6 +169,18 @@ class SafePrefs(unittest.TestCase):
         r = javarun.run(self.java(self.d / 'one', 'one'), capture_output=True, text=True)
         self.assertEqual((r.returncode, r.stdout.strip()), (0, 'ok'), r.stderr)
 
+    def stacks(self, ps):
+        """Where each process is while none writes, and who holds the file's lock: in the disk's flush (FileDescriptor.sync) it is the disk; anywhere else, or with no holder, it is ours"""
+        out = []
+        try: out += [f'lock: {x}' for x in Path('/proc/locks').read_text().splitlines() if any(f' {p.pid} ' in x for p in ps.values())]
+        except OSError: pass
+        for n, p in ps.items():
+            try: r = subprocess.run(['jstack', str(p.pid)], capture_output=True, text=True, timeout=20).stdout
+            except (OSError, subprocess.TimeoutExpired) as e: out.append(f'{n} {p.pid}: no stack, {type(e).__name__}'); continue
+            for b in r.split('\n\n'):
+                if b.startswith(('"main"', '"settings-write"')): out.append(f'{n} {p.pid} ' + b.split('"')[1] + ': ' + ' < '.join(re.findall(r'at (?:\S+/)?([\w.$]+)\(', b)[:8]))
+        return '\n'.join(out)
+
     def many(self, way):
         """Three processes on one file, one of them killed again and again; the keys lost, and how many writes there were"""
         box = self.d / way; (box / 'shared_prefs').mkdir(parents=True)
@@ -181,11 +193,14 @@ class SafePrefs(unittest.TestCase):
             outs[n] = open(box / f'{n}.out', 'ab')
             return javarun.Popen(self.java(box, way, n), stdout=outs[n], stderr=outs[n])
         ps = {n: start(n) for n in 'ABC'}
-        end = time.time() + SECONDS
-        while time.time() < end:
+        did = lambda: sum((box / f'{n}.out').read_bytes().count(b'did ') for n in 'ABC')
+        t0 = moved = time.time(); had = 0; stalls = []
+        while time.time() < t0 + SECONDS or had <= 20 and time.time() < t0 + 60:   # a PC that is busy on its disk: longer, and never fewer writes
             time.sleep(0.4 + rnd.random() * 0.5)
             ps['C'].kill(); ps['C'].wait(); outs['C'].close(); kills += 1
             ps['C'] = start('C')
+            if (now := did()) > had: had = now; moved = time.time()
+            elif time.time() - moved > 2 and len(stalls) < 3: stalls.append(f'no write for {time.time() - moved:.1f} s\n' + self.stacks(ps)); moved = time.time()
         for n, p in ps.items(): p.kill(); p.wait(); outs[n].close()
         writes = 0
         for n in 'ABC':
@@ -204,10 +219,12 @@ class SafePrefs(unittest.TestCase):
         if not text.rstrip().endswith('</map>'): lost.append('cut short at the end')
         for n, v in seen.items():
             m = re.search(rf'name="n@{n}" value="(\d+)"', text)
+            if not m and not v[0]: continue   # it never said that it wrote: its key may not be there yet
             if not m or not v[0] <= int(m[1]) <= v[1]: lost.append(f'{n} at the end: {m and m[1]}, with {v[0]} written and {v[1]} begun')
         late = sum((box / f'{n}.out').read_text(encoding='utf-8').count('late') for n in 'ABC')
         print(f'{way}: {late} late, {writes} writes, {kills} kills, {len(lost)} lost')
-        self.assertGreater(writes, 20)
+        for x in stalls: print('STALL', way, x)
+        self.assertGreater(writes, 20, f'lost: {lost[:5]}; {stalls[:1]}')
         return lost
 
     def test_several_processes_lose_nothing(self):
