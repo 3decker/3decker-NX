@@ -8555,7 +8555,7 @@ A check found data in these files that does not match its checksums.	การ�
 You can still play, but the game may stop or look wrong where it reads that data.	คุณยังเล่นได้ แต่เกมอาจหยุดหรือแสดงผลผิดเมื่ออ่านข้อมูลนั้น
 Your copy of the game is most likely damaged.	สำเนาเกมของคุณน่าจะเสียหาย
 Stiff characters fix	แก้ตัวละครแข็งค้าง
-Writes one kind of comparison in a shorter form that gives the same result, for characters that stay in one pose. Another project saw that help; untested here. Restart the game to apply.	เขียนการเปรียบเทียบชนิดหนึ่งในรูปแบบที่สั้นลงซึ่งให้ผลเหมือนเดิม สำหรับตัวละครที่ค้างอยู่ในท่าเดียว อีกโปรเจกต์หนึ่งพบว่าช่วยได้ แต่ที่นี่ยังไม่ได้ทดสอบ รีสตาร์ตเกมเพื่อให้มีผล
+Writes one kind of comparison in a shorter form that gives the same result, for characters that stay in one pose. Another project saw that help. Untested here. Restart the game to apply.	เขียนการเปรียบเทียบชนิดหนึ่งในรูปแบบที่สั้นลงซึ่งให้ผลเหมือนเดิม สำหรับตัวละครที่ค้างอยู่ในท่าเดียว อีกโปรเจกต์หนึ่งพบว่าช่วยได้ แต่ที่นี่ยังไม่ได้ทดสอบ รีสตาร์ตเกมเพื่อให้มีผล
 Prepare without this DLC	เตรียมโดยไม่มี DLC นี้
 {} stays out. Its file is not changed.	{} จะไม่ถูกรวม ไฟล์ของมันไม่เปลี่ยน
 The game is prepared with this DLC now, and the new preparation takes it out.	ตอนนี้เกมเตรียมไว้พร้อม DLC นี้ และการเตรียมใหม่จะเอาออก

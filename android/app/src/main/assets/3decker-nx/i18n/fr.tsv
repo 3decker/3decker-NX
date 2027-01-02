@@ -8555,7 +8555,7 @@ A check found data in these files that does not match its checksums.	Une vérifi
 You can still play, but the game may stop or look wrong where it reads that data.	Vous pouvez quand même jouer, mais le jeu peut s'arrêter ou mal s'afficher quand il lit ces données.
 Your copy of the game is most likely damaged.	Votre copie du jeu est très probablement endommagée.
 Stiff characters fix	Correctif des personnages figés
-Writes one kind of comparison in a shorter form that gives the same result, for characters that stay in one pose. Another project saw that help; untested here. Restart the game to apply.	Écrit un type de comparaison sous une forme plus courte qui donne le même résultat, pour les personnages qui restent dans une seule pose. Un autre projet a constaté que cela aide ; non testé ici. Redémarrez le jeu pour appliquer.
+Writes one kind of comparison in a shorter form that gives the same result, for characters that stay in one pose. Another project saw that help. Untested here. Restart the game to apply.	Écrit un type de comparaison sous une forme plus courte qui donne le même résultat, pour les personnages qui restent dans une seule pose. Un autre projet a constaté que cela aide ; non testé ici. Redémarrez le jeu pour appliquer.
 Prepare without this DLC	Préparer sans ce DLC
 {} stays out. Its file is not changed.	{} est laissé de côté. Son fichier ne change pas.
 The game is prepared with this DLC now, and the new preparation takes it out.	Le jeu est préparé avec ce DLC en ce moment, et la nouvelle préparation le retire.

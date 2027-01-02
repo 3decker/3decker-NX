@@ -37,7 +37,7 @@ shader_note	DW8XL shaders (provisional profile)
 fps_limit	60
 
 # 3DECKER-NX: its characters stood in one pose on PanVK and Snapdragon drivers, which compile the long form of a compare wrongly (QuinaPort's notes; vka_denormcmp.h, README.md)
-option	DM_VK_DENORM_CMP	Stiff characters fix	Writes one kind of comparison in a shorter form that gives the same result, for characters that stay in one pose. Another project saw that help; untested here. Restart the game to apply.	restart
+option	DM_VK_DENORM_CMP	Stiff characters fix	Writes one kind of comparison in a shorter form that gives the same result, for characters that stay in one pose. Another project saw that help. Untested here. Restart the game to apply.	restart
 
 # 3DECKER-NX: on for every phone: the result is the same for every value (README.md)
 recommend	any	option.DM_VK_DENORM_CMP=on

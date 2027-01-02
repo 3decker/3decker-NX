@@ -30,6 +30,8 @@ enum { NOTHING, NOCB, OFF, COND, NOLIB, MISSING, REFUSED, NOSHADER, LAYOUT, PEND
 static int T;   // what goes wrong with this dispatch
 enum { VKA_NSTAGE = 8, VKA_BAD_MISSING = 1 << VKA_NSTAGE, VKS_SHADER = 0, VKS_PIPELINE, VKS_GUESTMEM, VKS_MISSING, UNP_INDIRECT = 0, DMSH_C0_DISPATCH = 0, DMSH_C0_DISPATCH_NVN2 = 4, OP_DISPATCH = 1, OP_DRAW_TEX,
        M6DF_FT_INDIRECT = 0, M6E_SRC_INDIRECT = 0 };
+enum { VKA_BAD_PACK = VKA_BAD_MISSING << 1 };
+#define SHADER_CAUSE(bad) ((bad) & VKA_BAD_PACK ? VKS_MISSING : VKS_SHADER)   // the engine's own
 typedef struct { int nstage; } prog_t;
 typedef struct { uint32_t local[3], shared, flags; } entry;
 typedef struct { uint64_t key; entry *e; void *b; } vka_shader;

@@ -8571,7 +8571,7 @@ A check found data in these files that does not match its checksums.	Прове�
 You can still play, but the game may stop or look wrong where it reads that data.	Играть всё равно можно, но там, где игра читает эти данные, она может закрыться или показывать неверную картинку.
 Your copy of the game is most likely damaged.	Скорее всего, ваша копия игры повреждена.
 Stiff characters fix	Исправление застывших персонажей
-Writes one kind of comparison in a shorter form that gives the same result, for characters that stay in one pose. Another project saw that help; untested here. Restart the game to apply.	Записывает один вид сравнения короче, с тем же результатом: для персонажей, которые застывают в одной позе. В другом проекте это помогло; здесь не проверено. Перезапустите игру, чтобы применить.
+Writes one kind of comparison in a shorter form that gives the same result, for characters that stay in one pose. Another project saw that help. Untested here. Restart the game to apply.	Записывает один вид сравнения короче, с тем же результатом: для персонажей, которые застывают в одной позе. В другом проекте это помогло; здесь не проверено. Перезапустите игру, чтобы применить.
 Prepare without this DLC	Подготовить без этого DLC
 {} stays out. Its file is not changed.	{} не войдёт. Этот файл не меняется.
 The game is prepared with this DLC now, and the new preparation takes it out.	Сейчас игра подготовлена с этим DLC, и новая подготовка уберёт его.
