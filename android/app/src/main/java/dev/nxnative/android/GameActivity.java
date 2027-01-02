@@ -558,7 +558,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         GpuDriver.Info drv = GpuDriver.selected(this, titleId());
         String st = Native.skipStatus();
         Native.note("skipped work: notice shown (" + pct + " % of draws; driver: " + (drv == null ? "system" : drv.label()) + ")");
-        bottomNotice(SkipNotice.noMesh(st) ? SkipNotice.textNoMesh(pct) : SkipNotice.text(pct, drv == null ? null : drv.label()));
+        bottomNotice(SkipNotice.noMesh(st) ? SkipNotice.textNoMesh(pct) : SkipNotice.missingShaders(st) ? SkipNotice.textMissingShaders(pct) : SkipNotice.text(pct, drv == null ? null : drv.label()));
     }
 
     /** A small notice at the bottom of the game (skipped work, a save not written): a tap dismisses it, it fades after 20 s. UI thread, rootView set */

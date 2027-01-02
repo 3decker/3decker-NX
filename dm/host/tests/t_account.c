@@ -53,6 +53,23 @@ int main(void) {
     assert(h_acc_GetNick(nick, &k_uid) == RES_OK && !strcmp(nick, "Player"));
     unsetenv("DM_NO_PRESELECTED_USER"); assert(h_acc_TryOpenPre(&h) == 1 && !memcmp(h.v, k_uid.v, sizeof k_uid));
 
+    // 3DECKER-NX: ListOpenUsers names the preselected user whatever the game opened (the answer every game was played with); DM_OPEN_USERS_LIVE=1 (Borderlands: Game of the Year
+    // Edition): only the users opened and not closed
+    UserHandle a, b; Uid list[8]; cnt = 9;
+    while (atomic_load(&g_open[0]) > 0) h_acc_CloseUser(&h);   // (the opens above)
+    assert(h_acc_ListOpen(&cnt, list, 8) == RES_OK && cnt == 1 && uid_eq(&list[0], &k_uid));
+    setenv("DM_OPEN_USERS_LIVE", "1", 1);
+    assert(h_acc_ListOpen(&cnt, list, 8) == RES_OK && cnt == 0);
+    assert(h_acc_TryOpenPre(&a) == 1 && h_acc_ListOpen(&cnt, list, 8) == RES_OK && cnt == 1 && uid_eq(&list[0], &k_uid));
+    assert(h_acc_OpenUser(&b, &k_uid) == RES_OK && h_acc_ListOpen(&cnt, list, 8) == RES_OK && cnt == 1);   // opened twice, listed once
+    cnt = 9; assert(h_acc_ListOpen(&cnt, list, 0) == RES_OK && cnt == 0);
+    h_acc_CloseUser(&a); h_acc_ListOpen(&cnt, list, 8); assert(cnt == 1);
+    h_acc_CloseUser(&b); h_acc_ListOpen(&cnt, list, 8); assert(cnt == 0);
+    h_acc_CloseUser(&b); assert(h_acc_OpenPre(&a) == RES_OK); h_acc_ListOpen(&cnt, list, 8); assert(cnt == 1);   // one close too many leaves nothing owed
+    UserHandle odd = {{0x7012222b20, 0x400000001, 2}}; h_acc_CloseUser(&odd); h_acc_ListOpen(&cnt, list, 8); assert(cnt == 1);   // a handle of no user
+    setenv("DM_OPEN_USERS_LIVE", "0", 1); h_acc_CloseUser(&a); h_acc_ListOpen(&cnt, list, 8); assert(cnt == 1);
+    unsetenv("DM_OPEN_USERS_LIVE");
+
     // Profile pictures: no DM_USER_IMAGES, so the one user (k_uid) has none and gets the default picture
     unsetenv("DM_USER_IMAGES");
     static uint8_t img[USER_IMAGE_MAX]; uint64_t n = 0;

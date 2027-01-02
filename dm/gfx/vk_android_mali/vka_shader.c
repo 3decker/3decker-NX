@@ -21,6 +21,7 @@
 #include "vka_vslayers.h"   // 3DECKER-NX: vka_spv_layer_base
 #include "vka_vsfrag.h"     // 3DECKER-NX: spv_vsf_fs, spv_vsf_vs
 #include "vka_vsnostore.h"  // 3DECKER-NX: vka_spv_nostore
+#include "vka_skipwarn.h"    // 3DECKER-NX: vks_pack_fault
 #include "plat/plat.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -176,6 +177,13 @@ static const dmsh_vk_entry *lib_find(uint64_t key, const vka_shlib **L) {
 }
 // PEANUTS end
 
+// 3DECKER-NX: <library>.damaged beside the pack's library, written once a run when one of its modules does not unpack: its header still fits this app, so without it "Prepare again" found
+// nothing to do (PackNote.damaged: the shaders are made again; the ones that read well are kept, shader_reuse.py). Older than the library = of the one before it
+static void lib_mark_damaged(void) {
+    static _Atomic int done; if (atomic_fetch_add(&done, 1) || !*g_lib_path) return;
+    char p[1040]; snprintf(p, sizeof p, "%s.damaged", g_lib_path);
+    FILE *f = fopen(p, "w"); if (f) { fputs("a module does not unpack\n", f); fclose(f); }
+}
 static int lib_load(void) {
     if (g_lib_state) return g_lib_state > 0;
     g_lib_state = -1;
@@ -2053,7 +2061,7 @@ vka_shader *vka_shader_make(const vka_shlib *L, uint64_t key) {
         }
     }
     if (why) {
-        s->bad = 1;
+        s->bad = 1; s->packbad = vks_pack_fault(why); if (L == &g_lib && vks_pack_damaged(why)) lib_mark_damaged();   // 3DECKER-NX
         static _Atomic int n; if (atomic_fetch_add(&n, 1) < 64) VRED("shader %016llx (%s): %s; its draws are skipped", (unsigned long long)key, e ? stage_name(e->stage) : "?", why);
     }
     pthread_mutex_lock(&g_mu);
@@ -2213,6 +2221,11 @@ static void missing_line(const prog_t *p, unsigned i, uint64_t key, const uint8_
     nvn_keylook k; char b[480];
     if (nvn_prog_key_look(p, i, md, &k)) { nvn_kl_line(b, sizeof b, key, &k, key_where); VLOG("%s", b); }
 }
+// 3DECKER-NX: whether a refused shader (vka_shader_make gave NULL) was refused for what the prepared game holds (vka_skipwarn.h vks_pack_fault), not by the driver
+static int sh_pack_fault(const vka_shlib *L, uint64_t key) {
+    pthread_mutex_lock(&g_mu); shent *h = sh_find(key, L); int r = h && h->sh->packbad; pthread_mutex_unlock(&g_mu);
+    return r;
+}
 int vka_prog_shaders(const prog_t *p, vka_progsh *out) {
     memset(out, 0, sizeof *out);
     if (!p || !p->serial) return 0;
@@ -2237,7 +2250,7 @@ int vka_prog_shaders(const prog_t *p, vka_progsh *out) {
         const vka_shlib *L; const dmsh_vk_entry *en = lib_find(key, &L);   // PEANUTS: or a mod's library (lib_find)
         uint8_t amd[8]; if (!en && nvn_key_no_earlyz(md, amd) && (en = lib_find(vka_shlib_key(amd), &L))) key = vka_shlib_key(amd);   // 3DECKER-NX: No Man's Sky turns early_fragment_tests on in memory
         if (!en) {
-            out->bad |= VKA_BAD_MISSING;
+            out->bad |= VKA_BAD_MISSING | VKA_BAD_PACK;
             static _Atomic int n;
             if (atomic_fetch_add(&n, 1) < 32) {
                 VRED("shader %016llx (program stage %u) is not in the shader library", (unsigned long long)key, i);
@@ -2250,7 +2263,7 @@ int vka_prog_shaders(const prog_t *p, vka_progsh *out) {
         if (st < 0) { out->bad |= VKA_BAD_MISSING; continue; }   // (vka_shlib_open refuses a stage past DMSH_VK_STAGE_MS)
         if (out->sh[st]) { static _Atomic int n; if (atomic_fetch_add(&n, 1) < 8) VRED("program serial %llu has two %s shaders (%016llx, %016llx): the second is used", (unsigned long long)p->serial, stage_name(en->stage), (unsigned long long)out->sh[st]->key, (unsigned long long)key); }
         out->sh[st] = vka_shader_make(L, key);   // PEANUTS: L
-        if (!out->sh[st]) out->bad |= 1u << st;
+        if (!out->sh[st]) out->bad |= 1u << st | (sh_pack_fault(L, key) ? VKA_BAD_PACK : 0);   // 3DECKER-NX: a damaged module is the pack's fault
     }
     vka_prog_put(p->serial, out);
     return 1;

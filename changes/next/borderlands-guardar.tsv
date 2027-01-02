@@ -1,0 +1,10 @@
+games	010064800F66A000
+area	juego
+kind	arreglo
+status	en prueba
+tier	todas
+reports	8074
+es	Guardar ya no debería quedarse para siempre en la pantalla: el juego no encontraba a su jugador. Viene activado en las opciones del juego y no hay que preparar nada otra vez. No lo hemos probado en un teléfono. Un personaje de antes no vuelve, porque nunca llegó a guardarse.
+pt	Salvar não deve mais ficar para sempre na tela: o jogo não encontrava o seu jogador. Já vem ligado nas opções do jogo e não é preciso preparar nada de novo. Ainda não testamos em um celular. Um personagem de antes não volta, porque nunca chegou a ser salvo.
+en	Saving should no longer stay on screen forever: the game could not find its player. It is on in the game's options and nothing has to be prepared again. Not tested on a phone yet. An earlier character does not come back, because it was never saved.
+source	dm/host/hle_account.c, t_account.c

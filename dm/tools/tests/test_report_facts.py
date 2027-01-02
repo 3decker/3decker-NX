@@ -12,7 +12,7 @@ import javarun
 REPO = Path(__file__).resolve().parents[3]
 J = REPO / 'android/app/src/main/java/dev/nxnative/android'
 T = REPO / 'android/app/src/jvmtest/java/dev/nxnative/android'
-NEW = ('last_files', 'not_drawn', 'missing_shaders', 'graphics_memory')
+NEW = ('last_files', 'not_drawn', 'missing_shaders', 'graphics_memory', 'stuck_at')
 OFF, ON = '[nxlaunch] this start: mods off, cheats off', '[nxlaunch] this start: mods on, cheats off'
 READS = '[dm] last reads of game files, the newest first: '
 LOG = f'''[nxlaunch] build 1
@@ -27,6 +27,26 @@ LOG = f'''[nxlaunch] build 1
 [vk] image cache limit 1500 MiB: images 1400 MiB, MemTotal 7500 MiB, MemAvailable 300 MiB (reserve 900), image heap 7000 MiB, budget 6500 MiB, usage 6000 MiB
 [dm] CRASH sig=11
 {READS}Mobj_Item.bfres +0 0x12000, pakchunk0-Switch.pak +0x41a2b000 0x10000, 00112233445566778899aabbccddeeff.bundle +0x10 0x2000
+'''
+# 2.1.9: a stop's lines as hle_thread.c stopped_thread writes them, the skipped draws' and the damaged shaders'
+STOP = '''[dm] stopped picture: 20 s: 0x1001 'MainThread' in a mutex for 18.0 s, held by 0x1014 'AnaSecreta'; stack: main+0x10
+[dm] stopped picture: 20 s: 0x1014 'AnaSecreta' in no guest wait, in svc 0xb; stack: main+0x20
+[dm] stopped picture: 0x1014 guest stack: [0]main+0x20 | x19=0x41424344
+[dm] stopped picture: 50 s: 0x1001 'MainThread' in a mutex for 48.2 s, held by 0x1014 'AnaSecreta'; stack: main+0x12ab sdk+0x99 subsdk12+0x1 MiMod+0x44 main+0x41424344 main+0x5 main+0x6 main+0x7 main+0x8 main+0x9
+[dm] stopped picture: 50 s: 0x1014 'AnaSecreta' in no guest wait, runs at main+0x1f00000 (from rtld+0), main+0x1f00004, (host code); stack:
+[dm] stopped picture: 50 s: 0x1020 'x' in a mutex' in a mutex for 30.0 s, its word 0x41424344 names no live thread; stack: main+0x1
+[dm] stopped picture: 50 s: 0x1021 '' in an address for 3.0 s; stack: main+0x2
+[dm] stopped picture: 50 s: 0x1022 'a' in a mutex for 9.0 s, held by 0x2000 'AnaSecreta'; stack:
+[dm] stopped picture: 50 s: 0x1023 'a' in no guest wait, in a host wait; stack: main+0x3
+[dm] stopped picture: 50 s: 0x1024 'a' in no guest wait, ended
+[dm] stopped picture: 50 s: 0x1025 'a' in no guest wait, not read; stack:
+'''
+STUCK = ('no picture for 50 s | main thread: a mutex for 48.2 s held by thread 2; stack main+0x12ab sdk+0x99 module+0x1 module+0x44 ? main+0x5 main+0x6 main+0x7 | thread 2: runs at main+0x1f00000 from rtld+0x0, main+0x1f00004, host'
+         ' | thread 3: a mutex for 30.0 s held by no thread; stack main+0x1 | thread 4: an address for 3.0 s; stack main+0x2 | thread 5: a mutex for 9.0 s held by another thread | thread 6: in the host; stack main+0x3 | thread 7: ended | thread 8: not read')
+SKIPS = '''[dm] [RED] vk: 72 % of draws skipped over the last 300 frames (causes: shaders missing from the pack 417, pipelines not made 3, AnaSecreta 7): the pack's shader library lacks shaders
+[dm] [RED] vk: shader 00112233445566dd (tess control): zstd: Data corruption detected (4096 of 9000 bytes); its draws are skipped
+[dm] [RED] vk: shader 00112233445566ee (?): not SPIR-V (first word 0x41424344); its draws are skipped
+[dm] [RED] vk: shader 00112233445566ff (fragment): AnaSecreta; its draws are skipped
 '''
 # what must never be in a report, each with something of a player
 PRIVATE = ['AnaSecreta', 'ana@correo.es', '203.0.113.77', '/storage/emulated/0', 'Mis Juegos', 'save:/Ana.sav', 'MiMod', '4c:5e:0c:11:22:33', 'ghp_' + 'a1B2' * 6]
@@ -59,6 +79,18 @@ class Facts(unittest.TestCase):
         self.assertEqual(m['graphics_memory'], 'images 1400 of 1500 MiB, used 6000, free 500, limit 6500, heap 7000 MiB')
         self.assertEqual(without, 'format: 1\ncategory: crash')   # the log left out: none of them
         for stays in 'last reads of game', 'missing shader ', 'render conditions per', 'begins where serial', '0x7f12345678': self.assertNotIn(stays, log)   # the log's own lines stay on the phone
+
+    def test_where_it_is_stuck_and_what_was_skipped(self):
+        m, without, log = self.report(OFF + '\n' + STOP + SKIPS)
+        self.assertEqual(m['stuck_at'], STUCK)   # the last stop's, whole
+        self.assertEqual(m['not_drawn'], '72 % of draws skipped: shaders missing from the pack 417, pipelines not made 3')
+        self.assertEqual(m['missing_shaders'], '00112233445566dd tess control damaged | 00112233445566ee ? damaged')
+        self.assertEqual(without, 'format: 1\ncategory: crash')
+        for v in ('AnaSecreta', 'MainThread', 'MiMod', '0x41424344', '0x10', 'zstd'): self.assertNotRegex('\n'.join(m.values()), re.escape(v) + r'(?![0-9a-f])', v)
+        self.assertNotIn('stopped picture', log)   # the engine's own lines stay on the phone
+        for bad in ('no picture for 5 s | AnaSecreta', 'main thread: a mutex for 1.0 s held by Ana', 'thread 2: runs at main+0x41424344', 'thread 2: runs at main+0x1; stack Ana+0x1'): self.assertNotIn('Ana', self.report(OFF + '\n', 'stuck_at', bad)[0].get('stuck_at', ''))
+        self.assertNotIn('stuck_at', self.report(OFF + '\n', 'stuck_at', 'thread 2: runs at main+0x41424344')[0])
+        self.assertEqual(self.report(SKIPS.replace('pipelines not made 3', 'pipelines not made 1094861636'))[0]['not_drawn'], '72 % of draws skipped: shaders missing from the pack 417')
 
     def test_no_number_can_hold_the_games_memory(self):
         """Four letters read as a number (0x41424344, 1094861636) in each place of the log's lines: the item goes without it, or not at all"""
@@ -107,15 +139,23 @@ class Facts(unittest.TestCase):
         self.assertNotIn('missing_shaders', m); self.assertNotIn('graphics_memory', m)
 
     def test_the_size_has_a_limit(self):
-        """with the most of everything, the four lines are far under what the reports' service takes (12,000 characters a report)"""
+        """with the most of everything, the five lines are under what the reports' service takes (12,000 characters a report)"""
         key = '[RED] vk: shader {0:016x} (program stage 5) is not in the shader library\n[vk] missing shader {0:016x}: geometry, control 99999999 bytes at subsdk9+0x1fffffff, code 99999999 bytes at subsdk9+0x1fffffff; key made when is not known, its bytes now give another key\n'
         tex = '[vk] texture serial 12 {0}x99999 format 0x26 (3 levels) begins where serial 9 does (9 levels, the GPU\'s content)\n'
         log = LOG.replace('[dm] CRASH', ''.join(key.format(i) for i in range(1, 90)) + ''.join(tex.format(i) for i in range(1, 50)) + '[dm] CRASH')
         log = log.split(READS)[0] + READS + ', '.join(f'{"n" * 59}{i % 10} +0xffffffffff 0xffffffff' for i in range(12)) + '\n'
+        full = ' '.join(['subsdk9+0x1fffffff'] * 14)
+        log = ''.join(f"[dm] stopped picture: 99999 s: {0x1001 + i:#x} 'x' in no guest wait, runs at {full[:18]} (from {full[:18]}), {full[:18]}, {full[:18]}; stack: {full}\n" for i in range(8)) + log
         m, _, _ = self.report(log)
+        self.assertEqual(m['stuck_at'].count(' | '), 8)
         self.assertTrue(m['missing_shaders'].startswith('at least | ')); self.assertEqual(m['missing_shaders'].count(' | '), 32)
         self.assertEqual((m['last_files'].count(' | '), m['not_drawn'].count(' | ')), (5, 3))
-        self.assertLess(sum(len(m[k]) for k in NEW), 6000)
+        self.assertLess(sum(len(m[k]) for k in NEW), 8000)
+        # and with long answers beside them the report still fits: the log's longest lines give up their last items, the rest stays whole
+        more = [x for i in range(25) for x in (f'fact{i}', 'a b ' * 70)]
+        m, _, _ = self.report(log, *more); text = self.all.split('\n--\n')[0]
+        self.assertLessEqual(len(text), 11000); self.assertGreater(len(text), 10000)
+        self.assertEqual([k for k in m if k.startswith('fact')], more[::2]); self.assertEqual(set(NEW) - set(m), set())
 
     def test_what_was_not_agreed_stays(self):
         for l in ('[dm] input: sticks 60 reports a second', '[dm] fs: a file the game keeps cannot be opened: mode 600', '[vk] GPU at crash: step 5', '[vk] shaders saved while playing: 3'):
@@ -136,15 +176,18 @@ class Told(unittest.TestCase):
 
     def test_the_privacy_page(self):
         es, en = (REPO / 'PRIVACY.md').read_text(encoding='utf-8').split('\n## English\n')
-        for t in ('cuatro datos técnicos', '6 como máximo, y ninguno si juegas con mods', '32 como máximo', 'si desmarcas la casilla no se mandan'): self.assertIn(t, es)
-        for t in ('four technical facts', '6 at most, and none if you play with mods', '32 at most', 'if you untick the box they are not sent'): self.assertIn(t, en)
+        for t in ('cuatro datos técnicos', '6 como máximo, y ninguno si juegas con mods', '32 como máximo', 'de 8 hilos como máximo', 'si desmarcas la casilla no se mandan'): self.assertIn(t, es)
+        for t in ('four technical facts', '6 at most, and none if you play with mods', '32 at most', 'for 8 threads at most', 'if you untick the box they are not sent'): self.assertIn(t, en)
 
     def test_the_engine_writes_what_is_read(self):
         """the words of the engines' formats that Feedback looks for"""
         src = (J / 'Feedback.java').read_text(encoding='utf-8')
-        for f, t in (('dm/host/fs_reads.h', '[dm] last reads of game files, the newest first: '), ('dm/gfx/nvn/nvn_rcstat.h', 'render conditions per frame: '), ('dm/gfx/nvn/nvn_keylook.h', 'missing shader '),
+        for f, t in (('dm/host/hle_thread.c', 'stopped picture: '), ('s2/dm/gfx/vk_android/vka_exec.c', ' of draws skipped over the last '), ('dm/gfx/vk_android_mali/vka_shader.c', '; its draws are skipped'), ('dm/host/fs_reads.h', '[dm] last reads of game files, the newest first: '), ('dm/gfx/nvn/nvn_rcstat.h', 'render conditions per frame: '), ('dm/gfx/nvn/nvn_keylook.h', 'missing shader '),
                      ('s2/dm/gfx/nvn/nvn_keylook.h', 'missing shader '), ('dm/gfx/vk_android/vka_tex.c', 'begins where serial '), ('dm/gfx/vk_android_mali/vka_tex.c', 'image cache limit '), ('s2/dm/gfx/vk_android/vka_tex.c', 'image cache limit ')):
             self.assertIn(t, (REPO / f).read_text(encoding='utf-8')); self.assertIn(t, src)
+        for s2 in ('', 's2/'):   # the causes' names
+            names = re.search(r'vks_name\[VKS_N\] = \{(.*?)\}', (REPO / f'{s2}dm/gfx/vk_android/vka_skipwarn.h').read_text(encoding='utf-8'), re.S)[1]
+            for n in re.findall(r'"(.*?)"', names): self.assertIn(n, re.search(r'String CAUSE = (.*)', src)[1])
 
 
 if __name__ == '__main__': unittest.main()

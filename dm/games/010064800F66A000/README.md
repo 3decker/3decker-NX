@@ -20,7 +20,7 @@ Counted on 2027-01-01. **None of these runs is ours.**
 | `present_interval display`, `fps_target 60` | [`game.tsv`](game.tsv) | display pacing raises gameplay to 60 fps and keeps the player's 30 fps choice available |
 | A package's chunk chain ends at a zero tail | `shader_split.py` `ue3_body` | all 922 cooked packages are padded to 32 KB and failed with `no compressed chunk at 0x…`; see [Files and shaders](#files-and-shaders) |
 | Part B's location from control +0x748, and c1 from +0x700 | `dmsh_build.py` `vertex_ab` | the old placement check aborted on the first record with c1 before B; see [Files and shaders](#files-and-shaders) |
-| `ListOpenUsers` reports only users with an open handle | `hle_account.c` | the game reads its player's user id once, 20 ms after it maps a gamepad; see [Saves](#saves) |
+| `ListOpenUsers` reports only users with an open handle (in 3decker-NX the option `DM_OPEN_USERS_LIVE`, on for this game) | `hle_account.c` | the game reads its player's user id once, 20 ms after it maps a gamepad; see [Saves](#saves) |
 
 ## Files and shaders
 
@@ -31,6 +31,8 @@ Counted on 2027-01-01. **None of these runs is ours.**
 - The pipeline archive is built from this profile's bases at `depth_mode zero`: the packaged run logs `pipeline bases so far: 0 compiled, 68 from the archive, 4 reused` and no mismatch line.
 
 ## Saves
+
+> **3decker-NX, 2027-01-01:** the `ListOpenUsers` described below was nxnative's; this app's host listed the preselected user from the start, so a player here met the bring-up's fault: the saving panel never ended (report 8074, 1.0.2). `DM_OPEN_USERS_LIVE=1`, the option «Saving the game» (on by default for this game only, `dm/host/hle_account.c`), lists only the users the game opened. Checked with the host's unit test (`t_account.c`), not with the game: no run on a phone yet. A character played before it was never written as a save the game can find, so none comes back.
 
 - In the bring-up, the old `ListOpenUsers` listed a user before the game opened a session. `AddGamepadToMap` calls its synchronous `TryOpenPreselectedUser` fallback only when the list is empty (`main+0x1452e28`). Without a user in the map, `SetUserIdFromControllerId` caches −1, which produced `asset:/save-1:/` in a character-list lookup and made `NotifySaveComplete` skip clearing the saving panel. Main now lists only live sessions. See [Local account selection, sessions and separate saves](https://github.com/seedds/nxnative/blob/main/docs/reference/services.md#local-account-selection-sessions-and-separate-saves).
 - On main's account and filesystem code with an empty save, `SwitchUserAndInputManager::AddUserToMap` ran at 2.023 s, before `ULocalPlayer::SetUserIdFromControllerId` wrote player index 0 at 2.044 s. `CreateFile("save0:/ProfileData.bin", …)` returned success and the first commit wrote the 186-byte profile at the root of the save mount.

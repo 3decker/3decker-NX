@@ -634,7 +634,7 @@ final class FeedbackFlow {
     static final String MISSING_NONE = "No other file names are in it, and no folders of your phone or accounts.";
 
     /** 3DECKER-NX: what the lines of Feedback.fromLog are, under them */
-    static final String FROM_LOG_NOTE = "These lines come from the game's log, and do not go if you leave the log out: last_files, the game's own files it read just before it closed; not_drawn, what was left out of the picture; missing_shaders, the graphics (shaders) the game did not find; graphics_memory, how much graphics memory was used, free and allowed.";
+    static final String FROM_LOG_NOTE = "These lines come from the game's log, and do not go if you leave the log out: last_files, the game's own files it read just before it closed; not_drawn, what was left out of the picture; missing_shaders, the graphics (shaders) the game did not find or could not read; graphics_memory, how much graphics memory was used, free and allowed; stuck_at, where in its code the game was when its picture stopped.";
 
     /** 3DECKER-NX: what the app_stopped line is (AppStop), under it */
     static final String APP_STOP_NOTE = "The app_stopped line says why the app itself, not a game, stopped the last time, in the last 7 days: the kind of reason Android gives and, if it was not responding, where it was in the app's own code. It does not go if you leave the log out.";

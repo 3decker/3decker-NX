@@ -60,6 +60,16 @@ public final class PackNote {
         Files.move(tmp.toPath(), f.toPath(), StandardCopyOption.REPLACE_EXISTING);
     }
 
+    /**
+     * 3DECKER-NX: whether the last run found a shader of this library that does not unpack (vka_shader.c lib_mark_damaged writes lib.damaged beside it): a file that changed on the
+     * phone. Its header still fits this app, so only this says that its shaders are to be made again. A mark older than the library is of the one before it
+     */
+    public static boolean damaged(File lib) {
+        if (lib == null || !lib.isFile()) return false;
+        File m = new File(lib.getPath() + ".damaged");
+        return m.isFile() && m.lastModified() >= lib.lastModified();
+    }
+
     /** Whether the game file was imported again since this pack was made */
     public static boolean stale(File packDir) { return read(packDir).containsKey(STALE); }
 
