@@ -84,7 +84,9 @@ class Wiring(unittest.TestCase):
             self.assertTrue('saved(tf, size[0])' in q and 'saved(tt, size[1])' in q, 'date and size of each')
             b = [q.index(x) for x in ('.setPositiveButton(', 'carry(a, g, from, to, pick, then)', '.setNeutralButton(', '.setNegativeButton(')]
             self.assertEqual(b, sorted(b), 'the save played until now is the first choice')
-            self.assertIn('if (!copies) then.run();', q, "a collection's save is not copied over")
+            self.assertIn('if (!copies) cancel.run();', q, "a collection's save is not copied over")
+            self.assertIn('(x, w) -> cancel.run()).show();', q, 'a Cancel is not an answer')
+            self.assertLess(d.index('if (unread(a, c.dir())) return;'), d.index('pick.run()'), 'without the access a save looks like none')
             c = f[f.index('static void carry('):]
             self.assertIn('SaveMove.move(from, to, backups, SaveUi.stamp(), pick)', c)
             self.assertNotRegex(q + c, r'deleteTree|\.delete\(')
@@ -98,6 +100,7 @@ class Wiring(unittest.TestCase):
         self.assertNotRegex(s, r'SaveStore\.restore|copyTree|deleteTree|\.delete\(', "every copy is SaveMove's")
         e, b = between(s, 'private static void enter(', 'private static void told('), s[s.index('private static void back('):]
         self.assertIn('if (SavePick.holds(to)) Folders.twoSaves(', e)
+        self.assertIn('pick, then, () -> {});', e, 'a Cancel does not show the steps for the other app')
         self.assertIn('Folders.carry(a, g, save, to, () -> Folders.pickSave(a, g.titleId, null)', b, 'back: one action, the folder picked last')
         for part in (e, b):
             self.assertEqual(part.count('if (!SaveUi.ready(a, g, "copy the save")) return;'), 2, 'not while the game runs, asked again after the sheet')

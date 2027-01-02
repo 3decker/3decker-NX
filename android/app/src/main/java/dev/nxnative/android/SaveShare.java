@@ -80,7 +80,7 @@ final class SaveShare {
                 .setMessage(Lang.format(a, "Your save is backed up and copied into this folder, and the game plays it from there:\n{}\n\nAnother app can then change its courses. The save in the app stays as it is, and you can go back at any time.", to))
                 .setPositiveButton("Copy and use", (x, w) -> {
                     if (!SaveUi.ready(a, g, "copy the save")) return;
-                    if (SavePick.holds(to)) Folders.twoSaves(a, g, save, to, false, () -> Folders.carry(a, g, save, to, pick, then), pick, then);   // from the last time: which one plays is the player's choice
+                    if (SavePick.holds(to)) Folders.twoSaves(a, g, save, to, false, () -> Folders.carry(a, g, save, to, pick, then), pick, then, () -> {});   // from the last time: which one plays is the player's choice
                     else Folders.carry(a, g, save, to, pick, then);
                 })
                 .setNegativeButton("Cancel", null).show();

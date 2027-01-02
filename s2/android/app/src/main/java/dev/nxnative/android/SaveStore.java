@@ -375,10 +375,10 @@ final class SaveStore {
         }
     }
 
-    /** 3DECKER-NX: as backup, and a save without a device save says so (an empty device folder): restored over a save with one, that one goes too, after its backup (SaveMove) */
-    static Backup backupWithDevice(File save, File backups, String name) throws IOException {
+    /** 3DECKER-NX: as backup, and a part the save does not have (the main one, the device one) is an empty folder: restored over a save with one, that one goes too, after its backup (SaveMove) */
+    static Backup backupWhole(File save, File backups, String name) throws IOException {
         try (Lock l = lock(save)) {
-            return backupLocked(save, backups, name, java.util.Collections.singleton(DEVICE));
+            return backupLocked(save, backups, name, new java.util.HashSet<>(java.util.Arrays.asList(MAIN, DEVICE)));
         }
     }
 

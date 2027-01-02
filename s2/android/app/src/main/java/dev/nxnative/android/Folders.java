@@ -394,6 +394,7 @@ final class Folders {
         SavePick c = saveChoice(a, g);   // 3DECKER-NX: the save the game plays now, which a pick no start has honoured yet is not
         boolean open = c.settle || c.ask != SavePick.Ask.NONE;
         File old = open ? c.used : c.dir();
+        if (old != null && unread(a, old)) return;
         if (old != null && old.getAbsolutePath().equals(dir.getAbsolutePath())) {
             if (open) pickSave(a, g.titleId, null);   // the folder played until now picked: that is the answer
             dialog(a, g);
@@ -412,10 +413,13 @@ final class Folders {
             return;
         }
         Runnable pick = () -> pickSave(a, g.titleId, dir.getPath()), then = () -> dialog(a, g);
-        twoSaves(a, g, old, dir, false, () -> { pick.run(); then.run(); }, pick, then);
+        twoSaves(a, g, old, dir, false, () -> { pick.run(); then.run(); }, pick, then, then);
     }
 
     // ---- 3DECKER-NX begin: no older save plays unasked when the folder changes (Default, and a picked folder that holds a save): SaveMove, as in the Switch 1 app ----
+
+    /** A save folder outside the app's storage while the app has no All files access: it cannot be listed, so it would look empty. The access is asked for, and nothing else happens */
+    private static boolean unread(MainActivity a, File save) { return !CopyPlan.inApp(AppStorage.root(a), save.getPath()) && a.needAccess(); }
 
     /** Folders › Save folder › Default: the save the game plays is asked about when the default folder holds another one, or none */
     private static void saveDefault(MainActivity a, Game g, SavePick c) {
@@ -423,10 +427,11 @@ final class Folders {
         String id = saveId(a, g);
         File gone = goneSave(a, g);
         if (gone != null) { saveGoneDialog(a, g, gone); return; }   // it looks empty only because it cannot be read: its own question
+        if (unread(a, c.dir())) return;
         // what plays once the pick is forgotten. c.used is the card's own pick again for every card that is not a program of a collection
         File from = c.dir(), to = id.equalsIgnoreCase(g.titleId) ? unpickedSave(a, id, g.gameDir) : c.used;
         if (SaveStore.same(from, to) || !SavePick.holds(from)) { pick.run(); then.run(); return; }
-        if (SavePick.holds(to)) { twoSaves(a, g, from, to, true, () -> { pick.run(); then.run(); }, pick, then); return; }
+        if (SavePick.holds(to)) { twoSaves(a, g, from, to, true, () -> { pick.run(); then.run(); }, pick, then, then); return; }
         new PadFocus.Builder(a).setTitle(Tx.s(R.string.prepare_copy_the_save)).setMessage(Tx.s(R.string.save_pick_default_empty, from.toString(), to.toString()))
                 .setPositiveButton(Tx.s(R.string.prepare_copy_and_use), (x, w) -> { if (SaveUi.ready(a, g, Tx.s(R.string.prepare_copy_and_use))) carry(a, g, from, to, pick, then); })
                 .setNeutralButton(Tx.s(R.string.prepare_use_it_empty), (x, w) -> { pick.run(); then.run(); })
@@ -436,9 +441,9 @@ final class Folders {
     /**
      * The game goes from the folder it plays (from) to another (to; def: the default one). Where both hold a save and they differ, the player chooses, the one played until now
      * first: it is copied into to, and the one there is backed up first. For a game that shares its collection's save nothing is copied over: the other games keep their progress in
-     * it. equal: both hold the same save. pick makes to the game's folder; then runs after it, and after a Cancel, which changes nothing
+     * it. equal: both hold the same save. pick makes to the game's folder; then runs after it; cancel after a Cancel, which changes nothing (and when the one played until now stays without a copy)
      */
-    private static void twoSaves(MainActivity a, Game g, File from, File to, boolean def, Runnable equal, Runnable pick, Runnable then) {
+    private static void twoSaves(MainActivity a, Game g, File from, File to, boolean def, Runnable equal, Runnable pick, Runnable then, Runnable cancel) {
         if (from == null || !SavePick.holds(from) || !SavePick.holds(to)) { pick.run(); then.run(); return; }
         if (!SaveUi.ready(a, g, Tx.s(R.string.prepare_copy_and_use))) return;
         long[] size = new long[2];
@@ -455,9 +460,9 @@ final class Folders {
                     + Tx.s(def ? (tt > tf ? R.string.save_pick_default_newer : R.string.save_pick_default) : tt > tf ? R.string.save_pick_picked_newer : R.string.save_pick_picked, to.getPath(), saved(tt, size[1]))
                     + "\n\n" + Tx.s(copies ? R.string.save_pick_copy_note : R.string.save_pick_both_note);
             Ui.explain(a, Tx.s(R.string.save_pick_title), s, Tx.s(R.string.save_pick_times))
-                    .setPositiveButton(Tx.s(R.string.save_pick_keep), (x, w) -> { if (!copies) then.run(); else if (SaveUi.ready(a, g, Tx.s(R.string.prepare_copy_and_use))) carry(a, g, from, to, pick, then); })
+                    .setPositiveButton(Tx.s(R.string.save_pick_keep), (x, w) -> { if (!copies) cancel.run(); else if (SaveUi.ready(a, g, Tx.s(R.string.prepare_copy_and_use))) carry(a, g, from, to, pick, then); })
                     .setNeutralButton(Tx.s(R.string.save_pick_keep_there), (x, w) -> { pick.run(); then.run(); })
-                    .setNegativeButton(Tx.s(R.string.common_cancel), (x, w) -> then.run()).show();
+                    .setNegativeButton(Tx.s(R.string.common_cancel), (x, w) -> cancel.run()).show();
         });
     }
 

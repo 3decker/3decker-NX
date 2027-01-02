@@ -51,15 +51,15 @@ final class SaveMove {
 
     /**
      * to gets from's save, then then runs. backups and stamp: where a backup of from, and of each save in to that is replaced, goes. Refused while a game runs on either, when
-     * from has no save (or only other users' while to has a main one), or when one is inside the other
+     * from has no save (or only other users' while to has one of its own), or when one is inside the other
      */
     static void move(File from, File to, File backups, String stamp, Runnable then) throws IOException {
         if (SaveStore.same(from, to) || SaveStore.inside(to, from) || SaveStore.inside(from, to)) throw new IOException(to + " and " + from + " are one inside the other");
-        boolean main = SaveStore.hasFiles(from) || SaveMigrate.oldPending(from);
-        if (!main && (!SavePick.holds(from) || SavePick.holds(to) && !onlyUsers(to))) throw new IOException("there is no save in " + from);   // only other users played: theirs go over, to a place without a main save
-        // a device save that only to has belongs to its older save: the backup of from says that there is none, and is what is restored
-        boolean bare = !SaveStore.hasFiles(SaveStore.device(from)) && SaveStore.hasFiles(SaveStore.device(to));
-        File b = !main ? null : (bare ? SaveStore.backupWithDevice(from, backups, stamp) : SaveStore.backup(from, backups, stamp)).dir;   // it ends an unfinished restore or commit of from first
+        boolean own = SaveMigrate.hasSave(from) || SaveMigrate.oldPending(from);   // the main save or the device save: some games have only that one
+        if (!own && (!SavePick.holds(from) || SavePick.holds(to) && !onlyUsers(to))) throw new IOException("there is no save in " + from);   // only other users played: theirs go over, to a place without a save of its own
+        // a part that only to has (a device save, or the main one) belongs to its older save: the backup of from says that there is none, and is what is restored
+        boolean bare = !SaveStore.hasFiles(from) || !SaveStore.hasFiles(SaveStore.device(from)) && SaveStore.hasFiles(SaveStore.device(to));
+        File b = !own ? null : (bare ? SaveStore.backupWhole(from, backups, stamp) : SaveStore.backup(from, backups, stamp)).dir;   // it ends an unfinished restore or commit of from first
         try (SaveStore.Lock l = SaveStore.lock(from)) {   // a game that started meanwhile holds it: nothing was changed
             if (SaveMigrate.oldPending(from)) throw new IOException("the save in " + from + " has an unfinished commit or restore: start the game once, which finishes it");
             try (SaveStore.Lock t = SaveStore.lock(to)) {   // a game start takes this one, whichever of its users plays
@@ -70,8 +70,10 @@ final class SaveMove {
                     SaveStore.restore(u, v, backups, stamp);
                 }
             }
-            if (main && (SaveStore.pending(to) || !sameParts(from, to))) SaveStore.restore(bare ? b : from, to, backups, stamp);
-            if (main && !sameParts(from, to)) throw new IOException("the copy in " + to + " does not match the save");
+            if (own && (SaveStore.pending(to) || !sameParts(from, to))) SaveStore.restore(bare ? b : from, to, backups, stamp);
+            // whatever was copied or not: nothing is picked unless all of from is in to
+            if (!sameParts(from, to)) throw new IOException("the copy in " + to + " does not match the save");
+            for (File u : SavePick.others(from)) if (SaveStore.hasFiles(u) && differ(u, at(u, from, to))) throw new IOException("the copy in " + at(u, from, to) + " does not match the save");
             then.run();
         }
     }

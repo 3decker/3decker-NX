@@ -120,6 +120,18 @@ public final class SaveMoveJvmTest {
         d.move(d.app, d.shared, "1");
         ok(d.picked && !SaveStore.hasFiles(SaveStore.device(d.shared)) && kept(d.backups, "older device"), "the older device save is in the backup only");
         ok(get(new File(d.shared.getPath() + U1 + "/s")).equals("older user"), "a user only the other place has stays");
+        // only a device save: over nothing, over an older main save and over an older device save, with or without an (empty) main folder
+        for (int i = 0; i < 8; i++) {
+            World x = new World(root);
+            if (i % 2 == 0) Files.createDirectories(x.app.toPath());
+            put(new File(x.app.getPath() + "_device/island.dat"), "island");
+            if ((i / 2 & 1) != 0) put(new File(x.shared, "s"), "older main");
+            if ((i / 2 & 2) != 0) put(new File(x.shared.getPath() + "_device/island.dat"), "older island");
+            x.move(x.app, x.shared, "1");
+            ok(x.picked && get(new File(x.shared.getPath() + "_device/island.dat")).equals("island") && !new File(x.shared, "s").exists(), "the device save alone, case " + i);
+            ok(((i / 2 & 1) == 0 || kept(x.backups, "older main")) && ((i / 2 & 2) == 0 || kept(x.backups, "older island")), "what it replaced is in the backups, case " + i);
+            ok(get(new File(x.app.getPath() + "_device/island.dat")).equals("island") && kept(x.backups, "island"), "the source whole and backed up, case " + i);
+        }
         // only another user played
         World v = new World(root);
         put(new File(v.app.getPath() + U1 + "/s"), "user");
