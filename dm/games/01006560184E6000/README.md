@@ -41,6 +41,41 @@ Not tried in 3decker-NX yet. Peanuts Native's open pull request #2797 (6880b478d
 
 **Steady videos** (`DM_VK_VIDEO_SETTLE=1`, on by default for this game only) holds a submission up to 8 ms after the game made it, only within 250 ms of a copied video plane, and copies a plane again when the CPU wrote into it meanwhile. The hold ends early when the game waits for that work. Fights and menus are not held. To check: the intro and a story video with it on and off, their frame rate (the author saw 42-54 fps with a hold that did not end early), and the log's `submissions held` line.
 
+## Slow story scenes on phones of 8 GB (3decker-NX)
+
+Report #8325 (1.29.0, Adreno 650, 8 GB, 2.1.6, mods on): story scenes at 10 to 26 fps. Read from logs and code; **the change has not run on a phone**.
+
+- **Not the GPU, the shaders or the game's files:** in the long frames the GPU works 4 to 7 ms, no pipeline is made, and the game's file reads take about 0.1 ms.
+- **What is proven: our own copies to storage.** The game makes and ends small shader-code pools all the time. On a phone with less than 9 GiB the app moves each one into a file (`vka_mem.c`, File-backed pools) on the thread that makes it. The Adreno engine waits for the storage at every move; the Mali engine skips that wait while 2 GB stay available (`DM_MEM_FILEBACK_KEEP_MB`), which covered 257 of the 2,194 MiB in #5206. All seven reports from 8 GB phones that carry the count show it: five at the app's default, and #6601 and #6602 with **RAM saver** on, which does the same:
+
+  | Report | Phone | Moved to the file | In the file, last seen in the log |
+  |---|---|---|---|
+  | #8325 | Adreno 650 | 1,886 MiB in 674 pools (1,530 frames) | 118 MiB |
+  | #6322 | Adreno 650 | 5,559 MiB in 2,563 pools | 50 MiB |
+  | #2843 | Adreno 650 | 3,519 MiB in 1,728 pools | 41 MiB |
+  | #3241 | Adreno 650 | 1,971 MiB in 1,152 pools | 45 MiB |
+  | #5206 | Mali-G615 | 2,194 MiB in 1,260 pools | 41 MiB |
+  | #6601 | Mali-G615 | 1,511 MiB in 988 pools | 32 MiB |
+  | #6602 | Mali-G615 | 1,680 MiB in 1,152 pools | 44 MiB |
+
+  The moves a log happens to time took 3 to 25 ms each for 1.5 to 5 MiB.
+- **A likely part, not proven:** a move holds the lock that the texture work needs to protect pages (`nvn_dirty_hold`). In #8325, 11 frames spend 48 to 104 ms in "changed textures" while all their uploads take 0 to 12 ms, which fits waiting for that lock. No line names the holder.
+- **Changed:** `mem_fileback off`, as Dragon Ball FighterZ has for the same pattern. The cost: what was in the file stays in RAM (the system can compress it). The last column is only the last figure of a partial log, so the peak may be higher. The Mali edition's default on such phones also covers texture pools of 64 MiB or more (`fb_ram_small`), and those stay in RAM now too; #5206 (Mali, default) had none in the file at its last line. Phones with 9 GiB or more never did this. **RAM saver** still turns it on. Nothing has to be prepared again.
+- **If memory gets worse:** `DM_MEM_FILEBACK_WAIT_MS=5000` without this row moves only the pools that live 5 seconds. Not proven on an 8 GB phone either.
+- **What stays:** the scene also rebuilds large texture arrays nearly every frame (17.5, then 18.2, then 18.9 MiB; about 300 to 415 copies and 16 to 24 MB uploaded a frame, 15 to 40 ms), and giving back placed pools took 2.5 s in all (448 times). So this change alone may not reach 30 fps. `pool_giveback async` would take the second off the game's thread; another Unreal game had trouble with it (`01001BE01908C000`), so it is not set here.
+- **Mods:** not shown to be the cause. Six other reports move pools the same way, and of those only #5206 says mods were on (the others do not say); whether the scene in #8325 is as slow without mods is not known.
+- **To check:** the same scene before and after, and the log's `file-backed pools` lines gone. On an installed version: `DM_MEM_FILEBACK=0` in Extra environment.
+
+## White picture with ARM's own driver (3decker-NX, open)
+
+Reports #8330 (2.1.7), #6066 (2.0.8) and #4849 (2.0.5), all 1.29.0, all the same phone model (Mali-G925, system driver r49p1). #5598 (same GPU and driver, 1.0.0) says only "wrong colors".
+
+- **Nothing is missing: the fight is drawn far too bright.** Three still frames of a video linked from #4849 show it: in the fight the bars and text are right and the fighters are faint shapes in white; the pause menu and the stage selection look right there. Players report menus too: #6066 has a completely white screen "in the game or menus" with the action faintly visible behind it, and #4849 says "White Menus". So it is not only fights, and which menus is not known.
+- **Only ARM's driver so far.** #7171 is the same phone model with PanVK: it speaks of black marks near the bar and smooth play, not of white. No other Mali report of this game, nor of Mortal Kombat 11, says white. ARM's driver there runs in the engine's copy mode (no placed memory), PanVK does not, so the driver and the copy mode are not told apart yet.
+- **Guess: the automatic exposure goes to its maximum.** An exposure histogram cleared by one compute dispatch and filled by the next, with no barrier between them, does that in `0100317013770000`; here dispatches are ordered only by the game's own barriers. The other candidate is a value the GPU writes and the copy mode hands on late. The shader was not identified: its names are not in the archives.
+- **Ruled out by the reports:** background pipelines (on in #6066 and #4849, off in #8330), the upscaler (both kinds), RAM saver and "More room for the game" (#4849 has neither).
+- **To find out, one at a time, in Extra environment:** `DM_VK_DISPATCH_ORDER=1` (a barrier after every dispatch); then `DM_VK_AHB_ALIAS=1` (shared memory instead of copies; experimental, only tested on a PC). White gone with the first: a missing order between dispatches. Gone with the second only: the copy mode. Neither: the driver or a shader.
+
 ## The bars at the bottom (not yet tried here)
 
 Peanuts Native's pull request #2798 (7b6f1e3a) found that the meter bars sample
