@@ -24,6 +24,7 @@ put in every APK (standard, Legacy and Mali; Cemu needs Android 11, so on Androi
    `dependencies/libadrenotools` inside that submodule.
    Then `cemu-0.5-fixes.patch` (this folder) on top of it: see [Later fixes from Cemu](#later-fixes-from-cemu).
    Last, every patch of `fixes-217/` in the order of its number: see [Fixes from Cemu's other ports](#fixes-from-cemus-other-ports). Not those of `trials/`.
+   And then the one of `fixes-219/` (same section). `next/` is not for this build: see [The newer Cemu](#the-newer-cemu-not-built-yet).
 2. Its build needs JDK 17 or newer, Android SDK 36, NDK 29.0.14206865 and CMake 3.25 or newer. Its native libraries come from vcpkg, which also builds
    a few tools for the computer it runs on: on Windows without Visual Studio, put a MinGW-w64 GCC on `PATH` and set
    `VCPKG_DEFAULT_HOST_TRIPLET=x64-mingw-static`. That GCC may be llvm-mingw's; if it brings no `pkg-config`, set `PKG_CONFIG` to the one vcpkg downloads
@@ -99,6 +100,11 @@ are written, apart from `truncate`, which makes a call work that stopped the gam
 | `fiber-tls` | A console thread can go on in another thread of the phone, and with link-time optimisation it kept using the first one's variables | They are read only in functions that are never inlined, as upstream does for the interpreter's |
 | `fetch-mask` | A vertex fetch program of 5 to 8 or 13 to 16 fetches was taken for one of the old format | The count's third bit is out of the comparison |
 
+`fixes-219/` goes after those, with one patch, also from Fractal (`a95f1b41`): `rect-block`. Cemu draws the console's rectangles with a geometry shader of its own, which declared no `gl_PerVertex`
+block, so it had the full one (position, point size, clip and cull distances), while the vertex shader before it declares the position alone. The two have to match. Both shaders are as
+told in 0.5's source and in the newer Cemu's. That Qualcomm's driver then draws nothing, and that Twilight Princess HD's minimap is black because of it, is what its author says: we have not seen it.
+A vertex shader that also writes the point size declares `gl_PointSize` too: with those the blocks still differ, as before.
+
 Not brought:
 
 - `b8d27fdf` (`fsel` copies the second half of the register too). 0.5's interpreter does that and its recompiler does not, but Dolphin, whose console has the same kind of processor, leaves
@@ -113,6 +119,38 @@ Not brought:
   fast phone. Its author measured it on three devices, none like ours.
 
 The AAR has these only once it is built again.
+
+## The newer Cemu (not built yet)
+
+`next/` holds the source step of a move from 0.5 to Cemu `f1e764ea` (December 2026). Nothing of the app uses it. `python next/make_tree.py <clone of SSimco/Cemu> <new folder>` joins that Cemu
+with the Android port, applies the patches and says whether `src/` came out as it should. HamzaDevz's own join (github.com/HamzaDevz/Cemu, `ham/odin3`) was the guide for `00-merge`; nothing of Fractal's
+disc keys, shared shader caches or save states is here.
+
+| Patches | What they are |
+|---|---|
+| `00-merge` | The files of both sides that Git cannot join alone (`merge-files.txt` are taken from Cemu first) |
+| `01` to `05` | `cemu-0.5-3decker.patch`, and what `cemu-0.5-fixes.patch` has that this Cemu lacks. The rest of that one is in it already |
+| `06-engine-name` | The asset `wiiu-engine.txt`, which starts the copy of the saves (below) |
+| `11` to `20` | `fixes-217/01` to `10`, one for one, `loader-names` included. `memory-4gb` also keeps this Cemu's guard space |
+| `31-rect-block` | `fixes-219`'s |
+| `32-fetch-format` | HamzaDevz's `af6de619`: an unknown format in a shader cache is logged, not a stop. 0.5 had no such stop |
+| `33-folder-order` | `7861a335` of LuismaSP89, from WatermelonU's fork: a folder made of a game and its update is listed by name, as on the console (ZombiU) |
+| `34-query-sync` | `01ad9fc9`, same author: a game that asks for an occlusion result waits for it. It changes timing: leave it out if a game gets slower |
+
+It builds and links (1 January 2027), but it has not run on a phone yet. On a Windows PC without Visual Studio, CMake needs `-DVCPKG_HOST_TRIPLET=x64-mingw-static`: this Cemu asks for `x64-windows`. WatermelonU's larger changes wait until this base has run on a phone.
+
+**Saves.** From reading both sources, the save folder and its files do not change, nor the format of the shader caches, and `settings.xml` only gains three names that 0.5 ignores. Since none of that is tried,
+`WiiUCopy` copies `mlc01/usr/save` and `settings.xml` to `backups/wiiu-before-<engine>/` of the app's storage before an engine with `wiiu-engine.txt` first starts. 0.5 has no such asset, so it does
+nothing today. 
+**Before any library with `wiiu-engine.txt` goes into the app**, that copy still needs:
+
+1. The player told when it cannot be made, and asked, before Cemu starts. Today Cemu starts all the same and only the log says so; a copy made at a later start would have saves the new engine may
+   have changed, under a name that says "before".
+2. To be made from the app's own screen, with its progress, before `:wiiu` starts. Today it runs while the process begins: many or large saves could look like a frozen app.
+3. A way to see it and put it back. "Backups before updates" lists only its own `.zip` files.
+
+Left to do: build it (the steps above, from the new folder), raise `test_android_wiiu_log.py`'s list (three of its messages are gone in this Cemu), the texts for `cemu.po` (none is new), and compare both
+engines on a phone: the same scenes, a save of 0.5 opened, saved and opened again in both, and a `settings.xml` written by the new one read by 0.5.
 
 ## GPU drivers
 

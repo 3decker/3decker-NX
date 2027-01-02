@@ -1,0 +1,88 @@
+By 3decker, MPL-2.0 as the files it changes
+
+diff --git a/dependencies/libadrenotools/src/driver.cpp b/dependencies/libadrenotools/src/driver.cpp
+index 4ddee4a..5dd5792 100644
+--- a/dependencies/libadrenotools/src/driver.cpp
++++ b/dependencies/libadrenotools/src/driver.cpp
+@@ -63,7 +63,7 @@ void *adrenotools_open_libvulkan(int dlopenFlags, int featureFlags, const char *
+         return nullptr;
+ 
+     // Preload the hook implementation, otherwise we get a weird issue where despite being in NEEDED of the hook lib the hook's symbols will overwrite ours and cause an infinite loop
+-    auto hookImpl{linkernsbypass_namespace_dlopen("libhook_impl.so", RTLD_NOW, hookNs)};
++    auto hookImpl{linkernsbypass_namespace_dlopen("libhook_impl_wiiu.so" /* 3DECKER */, RTLD_NOW, hookNs)};
+     if (!hookImpl)
+         return nullptr;
+ 
+@@ -87,7 +87,7 @@ void *adrenotools_open_libvulkan(int dlopenFlags, int featureFlags, const char *
+     initHookParam(new HookImplParams(featureFlags, tmpLibDir, hookLibDir, customDriverDir, customDriverName, fileRedirectDir, importMapping));
+ 
+     // Load the libvulkan hook into the isolated namespace
+-    if (!linkernsbypass_namespace_dlopen("libmain_hook.so", RTLD_GLOBAL, hookNs))
++    if (!linkernsbypass_namespace_dlopen("libmain_hook_wiiu.so" /* 3DECKER */, RTLD_GLOBAL, hookNs))
+         return nullptr;
+ 
+     return linkernsbypass_namespace_dlopen_unique("/system/lib64/libvulkan.so", tmpLibDir, dlopenFlags, hookNs);
+diff --git a/dependencies/libadrenotools/src/hook/CMakeLists.txt b/dependencies/libadrenotools/src/hook/CMakeLists.txt
+index ebff063..82363ec 100644
+--- a/dependencies/libadrenotools/src/hook/CMakeLists.txt
++++ b/dependencies/libadrenotools/src/hook/CMakeLists.txt
+@@ -4,6 +4,7 @@ target_compile_options(hook_impl PRIVATE -Wall -Wextra)
+ target_link_libraries(hook_impl linkernsbypass log)
+ target_include_directories(hook_impl PRIVATE ../../include)
+ set_target_properties(hook_impl PROPERTIES CXX_VISIBILITY_PRESET hidden)
++set_target_properties(hook_impl PROPERTIES OUTPUT_NAME hook_impl_wiiu)   # 3DECKER: inside 3decker-NX beside other libadrenotools builds
+ 
+ add_library(main_hook SHARED main_hook.c)
+ 
+@@ -11,6 +12,7 @@ target_compile_options(main_hook PRIVATE -Wall -Wextra)
+ target_link_options(main_hook PRIVATE -z global)
+ target_link_libraries(main_hook hook_impl)
+ set_target_properties(main_hook PROPERTIES CXX_VISIBILITY_PRESET hidden)
++set_target_properties(main_hook PROPERTIES OUTPUT_NAME main_hook_wiiu)   # 3DECKER: inside 3decker-NX beside other libadrenotools builds
+ 
+ add_library(file_redirect_hook SHARED file_redirect_hook.c)
+ 
+@@ -18,6 +20,7 @@ target_compile_options(file_redirect_hook PRIVATE -Wall -Wextra)
+ target_link_options(file_redirect_hook PRIVATE -z global)
+ target_link_libraries(file_redirect_hook hook_impl)
+ set_target_properties(file_redirect_hook PROPERTIES CXX_VISIBILITY_PRESET hidden)
++set_target_properties(file_redirect_hook PROPERTIES OUTPUT_NAME file_redirect_hook_wiiu)   # 3DECKER: inside 3decker-NX beside other libadrenotools builds
+ 
+ add_library(gsl_alloc_hook SHARED gsl_alloc_hook.c)
+ 
+@@ -25,3 +28,4 @@ target_compile_options(gsl_alloc_hook PRIVATE -Wall -Wextra)
+ target_link_options(gsl_alloc_hook PRIVATE -z global)
+ target_link_libraries(gsl_alloc_hook hook_impl)
+ set_target_properties(gsl_alloc_hook PROPERTIES CXX_VISIBILITY_PRESET hidden)
++set_target_properties(gsl_alloc_hook PROPERTIES OUTPUT_NAME gsl_alloc_hook_wiiu)   # 3DECKER: inside 3decker-NX beside other libadrenotools builds
+diff --git a/dependencies/libadrenotools/src/hook/hook_impl.cpp b/dependencies/libadrenotools/src/hook/hook_impl.cpp
+index 50e79a9..148ba6b 100644
+--- a/dependencies/libadrenotools/src/hook/hook_impl.cpp
++++ b/dependencies/libadrenotools/src/hook/hook_impl.cpp
+@@ -66,7 +66,7 @@ __attribute__((visibility("default"))) void *hook_android_dlopen_ext(const char
+ 
+     // Preload ourself, a new instance will be created since we have different linker ancestory
+     // If we don't preload we get a weird issue where despite being in NEEDED of the hook lib the hook's symbols will overwrite ours and cause an infinite loop
+-    auto hookImpl{linkernsbypass_namespace_dlopen("libhook_impl.so", RTLD_NOW, driverNs)};
++    auto hookImpl{linkernsbypass_namespace_dlopen("libhook_impl_wiiu.so" /* 3DECKER */, RTLD_NOW, driverNs)};
+     if (!hookImpl)
+         return nullptr;
+ 
+@@ -78,7 +78,7 @@ __attribute__((visibility("default"))) void *hook_android_dlopen_ext(const char
+     initHookParam(hook_params);
+ 
+     if (hook_params->featureFlags & ADRENOTOOLS_DRIVER_FILE_REDIRECT) {
+-        if (!linkernsbypass_namespace_dlopen("libfile_redirect_hook.so", RTLD_GLOBAL, driverNs)) {
++        if (!linkernsbypass_namespace_dlopen("libfile_redirect_hook_wiiu.so" /* 3DECKER */, RTLD_GLOBAL, driverNs)) {
+             LOGI("hook_android_dlopen_ext: hook failed: failed to apply libfopen_redirect_hook!");
+             return fallback();
+         }
+@@ -91,7 +91,7 @@ __attribute__((visibility("default"))) void *hook_android_dlopen_ext(const char
+     newExtinfo.library_namespace = driverNs;
+ 
+     if (hook_params->featureFlags & ADRENOTOOLS_DRIVER_GPU_MAPPING_IMPORT) {
+-        if (!linkernsbypass_namespace_dlopen("libgsl_alloc_hook.so", RTLD_GLOBAL, driverNs)) {
++        if (!linkernsbypass_namespace_dlopen("libgsl_alloc_hook_wiiu.so" /* 3DECKER */, RTLD_GLOBAL, driverNs)) {
+             LOGI("hook_android_dlopen_ext: hook failed: failed to apply libgsl_alloc_hook!");
+             return fallback();
+         }

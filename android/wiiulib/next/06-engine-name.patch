@@ -1,0 +1,9 @@
+By 3decker, MPL-2.0 as the files it changes
+
+diff --git a/src/android/app/src/main/assets/wiiu-engine.txt b/src/android/app/src/main/assets/wiiu-engine.txt
+new file mode 100644
+index 00000000..adeb3837
+--- /dev/null
++++ b/src/android/app/src/main/assets/wiiu-engine.txt
+@@ -0,0 +1 @@
++cemu-f1e764ea

@@ -1,0 +1,1629 @@
+Cemu f1e764eabd1c14e367659ba1fae3b03383105ed2 and its Android port: the files that Git does not join on its own, as a change to Cemu's. By 3decker after the join of https://github.com/HamzaDevz/Cemu, MPL-2.0
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index e1b3fd9f..3d3b6579 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1,4 +1,4 @@
+-cmake_minimum_required(VERSION 3.21.1)
++cmake_minimum_required(VERSION 3.25)
+ 
+ option(ENABLE_VCPKG "Enable the vcpkg package manager" ON)
+ option(MACOS_BUNDLE "The executable when built on macOS will be created as an application bundle" OFF)
+@@ -38,15 +38,22 @@ if (ENABLE_VCPKG)
+ 		)
+ 	endif()
+ 
+-	if(UNIX AND NOT APPLE)
++
++	if(UNIX AND NOT APPLE AND NOT VCPKG_TARGET_ANDROID)
+ 		set(VCPKG_OVERLAY_PORTS "${CMAKE_CURRENT_LIST_DIR}/dependencies/vcpkg_overlay_ports_linux;${CMAKE_CURRENT_LIST_DIR}/dependencies/vcpkg_overlay_ports")
+ 	elseif(APPLE)
+ 		set(VCPKG_OVERLAY_PORTS "${CMAKE_CURRENT_LIST_DIR}/dependencies/vcpkg_overlay_ports_mac;${CMAKE_CURRENT_LIST_DIR}/dependencies/vcpkg_overlay_ports")
+ 	else()
+ 		set(VCPKG_OVERLAY_PORTS "${CMAKE_CURRENT_LIST_DIR}/dependencies/vcpkg_overlay_ports_win;${CMAKE_CURRENT_LIST_DIR}/dependencies/vcpkg_overlay_ports")
+ 	endif()
+-	set(CMAKE_TOOLCHAIN_FILE "${CMAKE_CURRENT_SOURCE_DIR}/dependencies/vcpkg/scripts/buildsystems/vcpkg.cmake"
+-		CACHE STRING "Vcpkg toolchain file")
++	if(VCPKG_TARGET_ANDROID)
++		set(ENV{ANDROID_NDK_HOME} ${ANDROID_NDK})
++        set(ENV{VCPKG_ROOT} "${CMAKE_CURRENT_SOURCE_DIR}/dependencies/vcpkg")
++		include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/vcpkg_android.cmake")
++	else()
++		set(CMAKE_TOOLCHAIN_FILE "${CMAKE_CURRENT_SOURCE_DIR}/dependencies/vcpkg/scripts/buildsystems/vcpkg.cmake"
++			CACHE STRING "Vcpkg toolchain file")
++	endif()
+ 	# Set this so that all the various find_package() calls don't need an explicit
+ 	# CONFIG option
+ 	set(CMAKE_FIND_PACKAGE_PREFER_CONFIG TRUE)
+@@ -156,6 +163,9 @@ find_package(CURL REQUIRED)
+ find_package(pugixml REQUIRED)
+ find_package(RapidJSON REQUIRED)
+ find_package(Boost COMPONENTS program_options filesystem nowide REQUIRED)
++if(ANDROID)
++	find_package(Boost COMPONENTS context iostreams REQUIRED)
++endif()
+ find_package(libzip REQUIRED)
+ find_package(glslang REQUIRED)
+ find_package(ZLIB MODULE REQUIRED)
+@@ -175,7 +185,7 @@ if (NOT TARGET glslang::SPIRV AND TARGET SPIRV)
+ 	add_library(glslang::SPIRV ALIAS SPIRV)
+ endif()
+ 
+-if (UNIX AND NOT APPLE)
++if (UNIX AND NOT APPLE AND NOT ANDROID)
+ 	find_package(X11 REQUIRED)
+ 	if (ENABLE_WAYLAND)
+ 		find_package(Wayland REQUIRED Client)
+@@ -230,7 +240,7 @@ if (HAS_WIIMOTE)
+ 	add_compile_definitions(HAS_WIIMOTE=1)
+ endif ()
+ 
+-if(UNIX AND NOT APPLE)
++if(UNIX AND NOT APPLE AND NOT ANDROID)
+ 	if(ENABLE_FERAL_GAMEMODE)
+ 		add_compile_definitions(ENABLE_FERAL_GAMEMODE)
+ 		add_subdirectory(dependencies/gamemode EXCLUDE_FROM_ALL)
+@@ -274,4 +284,11 @@ if (NOT ZArchive_FOUND)
+ 	add_subdirectory("dependencies/ZArchive" EXCLUDE_FROM_ALL)
+ endif()
+ 
++if(ANDROID)
++	if(CMAKE_SYSTEM_PROCESSOR MATCHES "(aarch64)|(AARCH64)")
++		add_subdirectory("dependencies/libadrenotools" EXCLUDE_FROM_ALL)
++	endif()
++	add_subdirectory("dependencies/stb" EXCLUDE_FROM_ALL)
++endif()
++
+ add_subdirectory(src)
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 936d19d6..5b926de9 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -25,6 +25,8 @@ elseif(UNIX)
+ 		else()
+ 			add_compile_definitions(_XOPEN_SOURCE)
+ 		endif()
++	elseif(ANDROID)
++		add_compile_definitions(VK_USE_PLATFORM_ANDROID_KHR)
+ 	else()
+ 		if (ENABLE_VULKAN)
+ 			add_compile_definitions(
+@@ -66,39 +68,49 @@ add_subdirectory(util)
+ add_subdirectory(imgui)
+ add_subdirectory(resource)
+ 
+-add_executable(CemuBin
+-	main.cpp
+-	mainLLE.cpp
+-)
++if(ANDROID)
++    add_library(CemuBin STATIC
++        main.cpp
++        mainLLE.cpp
++    )
+ 
+-cemu_use_precompiled_header(CemuBin)
++	cemu_use_precompiled_header(CemuBin)
+ 
+-if(MSVC)
+-	# set pdb and linker options for Release builds
+-	target_link_options(CemuBin PRIVATE
+-		"$<$<CONFIG:Release>:/DEBUG:FULL;/OPT:REF;/OPT:ICF;/INCREMENTAL:NO>"
++    add_subdirectory(android/app/src/main/cpp)
++else()
++	add_executable(CemuBin
++		main.cpp
++		mainLLE.cpp
+ 	)
+-	if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+-		# produce pdb in a subdirectory and then strip it to decrease shipping size
+-		set_property(TARGET CemuBin PROPERTY PDB_OUTPUT_DIRECTORY_RELEASE "${CMAKE_CURRENT_BINARY_DIR}/symbols")
++
++	cemu_use_precompiled_header(CemuBin)
++
++	if(MSVC)
++		# set pdb and linker options for Release builds
+ 		target_link_options(CemuBin PRIVATE
+-			"$<$<CONFIG:Release>:/PDBSTRIPPED:$<TARGET_FILE_DIR:CemuBin>/$<TARGET_FILE_BASE_NAME:CemuBin>.pdb>"
++			"$<$<CONFIG:Release>:/DEBUG:FULL;/OPT:REF;/OPT:ICF;/INCREMENTAL:NO>"
+ 		)
++		if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
++			# produce pdb in a subdirectory and then strip it to decrease shipping size
++			set_property(TARGET CemuBin PROPERTY PDB_OUTPUT_DIRECTORY_RELEASE "${CMAKE_CURRENT_BINARY_DIR}/symbols")
++			target_link_options(CemuBin PRIVATE
++				"$<$<CONFIG:Release>:/PDBSTRIPPED:$<TARGET_FILE_DIR:CemuBin>/$<TARGET_FILE_BASE_NAME:CemuBin>.pdb>"
++			)
++		endif()
+ 	endif()
+-endif()
+ 
+-if(MSVC AND MSVC_VERSION EQUAL 1940)
+-	# workaround for an msvc issue on VS 17.10 where generated ILK files are too large
+-	# see https://developercommunity.visualstudio.com/t/After-updating-to-VS-1710-the-size-of-/10665511
+-	set_target_properties(CemuBin PROPERTIES LINK_FLAGS "/INCREMENTAL:NO")
+-endif()
++	if(MSVC AND MSVC_VERSION EQUAL 1940)
++		# workaround for an msvc issue on VS 17.10 where generated ILK files are too large
++		# see https://developercommunity.visualstudio.com/t/After-updating-to-VS-1710-the-size-of-/10665511
++		set_target_properties(CemuBin PROPERTIES LINK_FLAGS "/INCREMENTAL:NO")
++	endif()
+ 
+-if(WIN32)
+-	target_sources(CemuBin PRIVATE
+-	resource/cemu.rc
++	if(WIN32)
++		target_sources(CemuBin PRIVATE
++		resource/cemu.rc
+ 	../dist/windows/cemu.manifest
+ 	)
+-endif()
++	endif()
+ 
+ if(APPLE AND CMAKE_GENERATOR STREQUAL "Xcode")
+     set_target_properties(CemuBin PROPERTIES
+@@ -107,10 +119,10 @@ if(APPLE AND CMAKE_GENERATOR STREQUAL "Xcode")
+ endif()
+ 
+ string(TIMESTAMP CURRENT_YEAR "%Y" UTC)
+-
+-set_property(TARGET CemuBin PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+-set_property(TARGET CemuBin PROPERTY WIN32_EXECUTABLE $<NOT:$<CONFIG:Debug>>)
+-set(OUTPUT_NAME "Cemu_$<LOWER_CASE:$<CONFIG>>")
++	set_property(TARGET CemuBin PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
++	set_property(TARGET CemuBin PROPERTY WIN32_EXECUTABLE $<NOT:$<CONFIG:Debug>>)
++	set(OUTPUT_NAME "Cemu_$<LOWER_CASE:$<CONFIG>>")
++endif()
+ 
+ if (MACOS_BUNDLE)
+ 	set_property(TARGET CemuBin PROPERTY MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/resource/MacOSXBundleInfo.plist.in")
+@@ -233,6 +245,10 @@ target_link_libraries(CemuBin PRIVATE
+ 	CemuUtil
+ )
+ 
++if(ENABLE_SDL)
++	target_link_libraries(CemuBin PRIVATE SDL2::SDL2)
++endif()
++
+ if(UNIX AND NOT APPLE)
+ 	# due to nasm output some linkers will make stack executable
+ 	# cemu does not require this so we explicity disable it
+diff --git a/src/Cafe/CafeInput.cpp b/src/Cafe/CafeInput.cpp
+index 0bb567f5..e46284c7 100644
+--- a/src/Cafe/CafeInput.cpp
++++ b/src/Cafe/CafeInput.cpp
+@@ -19,7 +19,7 @@ namespace CafeSystem
+ 	void NotifyMouseButton(bool padWindow, MouseButton button, bool pressed, sint32 x, sint32 y)
+ 	{
+ 		// the software keyboard is used by touch
+-		if (!padWindow && nsyshid::IsMouseInUse() && !swkbd_hasKeyboardInputHook())
++		if (!padWindow && nsyshid::IsMouseInUse() && !swkbd::hasKeyboardInputHook())
+ 		{
+ 			nsyshid::SetHostMouseButton((uint8)button, pressed);
+ 			return;
+@@ -73,20 +73,20 @@ namespace CafeSystem
+ 	void NotifyKeyEvent(uint8 hidUsage, bool pressed, uint32 unicode)
+ 	{
+ 		// typed text goes to the software keyboard instead
+-		if (pressed && swkbd_hasKeyboardInputHook())
++		if (pressed && swkbd::hasKeyboardInputHook())
+ 			return;
+ 		nsyskbd::SetHostKeyState(hidUsage, pressed, unicode);
+ 	}
+ 
+ 	void NotifyTextInput(uint32 codepoint)
+ 	{
+-		if (swkbd_hasKeyboardInputHook())
+-			swkbd_keyInput(codepoint);
++		if (swkbd::hasKeyboardInputHook())
++			swkbd::keyInput(codepoint);
+ 	}
+ 
+ 	bool IsTextInputActive()
+ 	{
+-		return swkbd_hasKeyboardInputHook();
++		return swkbd::hasKeyboardInputHook();
+ 	}
+ 
+ 	bool IsUSBKeyboardInUse()
+diff --git a/src/Cafe/GameProfile/GameProfile.h b/src/Cafe/GameProfile/GameProfile.h
+index 06c2a13b..0a77f679 100644
+--- a/src/Cafe/GameProfile/GameProfile.h
++++ b/src/Cafe/GameProfile/GameProfile.h
+@@ -25,10 +25,12 @@ public:
+ 	[[nodiscard]] const std::optional<std::string>& GetGameName() const { return m_gameName; }
+ 
+ 	[[nodiscard]] const std::optional<bool>& ShouldLoadSharedLibraries() const { return m_loadSharedLibraries; }
++	void SetShouldLoadSharedLibraries(bool shouldLoadSharedLibraries) { m_loadSharedLibraries = shouldLoadSharedLibraries; }
+ 	[[nodiscard]] bool StartWithGamepadView() const { return m_startWithPadView; }
+ 
+ 	[[nodiscard]] const std::optional<GraphicAPI>& GetGraphicsAPI() const { return m_graphics_api; }
+ 	[[nodiscard]] const AccurateShaderMulOption& GetAccurateShaderMul() const { return m_accurateShaderMul; }
++	void SetAccurateShaderMul(AccurateShaderMulOption accurateShaderMulOption) { m_accurateShaderMul = accurateShaderMulOption; }
+ #ifdef ENABLE_METAL
+ 	[[nodiscard]] bool GetShaderFastMath() const { return m_shaderFastMath; }
+ 	[[nodiscard]] MetalBufferCacheMode GetBufferCacheMode() const { return m_metalBufferCacheMode; }
+@@ -37,13 +39,38 @@ public:
+ 	[[nodiscard]] const std::optional<PrecompiledShaderOption>& GetPrecompiledShadersState() const { return m_precompiledShaders; }
+ 
+ 	[[nodiscard]] uint32 GetThreadQuantum() const { return m_threadQuantum; }
++	void SetThreadQuantum(uint32 threadQuantum){ m_threadQuantum = threadQuantum; }
+ 	[[nodiscard]] const std::optional<CPUMode>& GetCPUMode() const { return m_cpuMode; }
++	void SetCPUMode(CPUMode cpuMode) { m_cpuMode = cpuMode; }
+ 
+ 	[[nodiscard]] bool IsAudioDisabled() const { return m_disableAudio; }
+ 
+ 	[[nodiscard]] const std::array< std::optional<std::string>, 8>& GetControllerProfile() const { return m_controllerProfile; }
+ 
+-private:
++#if BOOST_PLAT_ANDROID
++  public:
++	struct DriverSetting
++	{
++		DriverSettingMode mode = DriverSettingMode::Global;
++		std::optional<std::string> customPath;
++	};
++
++	[[nodiscard]] DriverSetting GetDriverSetting() const
++	{
++		return m_driverSetting;
++	}
++
++	void SetDriverSetting(DriverSetting driverSetting)
++	{
++		m_driverSetting = driverSetting;
++	}
++
++  private:
++	DriverSetting m_driverSetting;
++
++#endif
++
++  private:
+ 	uint64_t m_title_id = 0;
+ 	bool m_is_loaded = false;
+ 	bool m_is_default = true;
+diff --git a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp
+index 807a965b..5bf5fed1 100644
+--- a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp
++++ b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp
+@@ -64,7 +64,9 @@ const  std::vector<const char*> kOptionalDeviceExtensions =
+ const std::vector<const char*> kRequiredDeviceExtensions =
+ {
+ 	VK_KHR_SWAPCHAIN_EXTENSION_NAME,
++#if !BOOST_PLAT_ANDROID
+ 	VK_KHR_SAMPLER_MIRROR_CLAMP_TO_EDGE_EXTENSION_NAME
++#endif
+ }; // Intel doesnt support VK_EXT_DEPTH_RANGE_UNRESTRICTED_EXTENSION_NAME
+ 
+ VKAPI_ATTR VkBool32 VKAPI_CALL DebugUtilsCallback(VkDebugUtilsMessageSeverityFlagBitsEXT messageSeverity, VkDebugUtilsMessageTypeFlagsEXT messageTypes, const VkDebugUtilsMessengerCallbackDataEXT* pCallbackData, void* pUserData)
+@@ -117,6 +119,8 @@ std::vector<VulkanRenderer::DeviceInfo> VulkanRenderer::GetDevices()
+ 	requiredExtensions.emplace_back(VK_KHR_SURFACE_EXTENSION_NAME);
+ 	#if BOOST_OS_WINDOWS
+ 	requiredExtensions.emplace_back(VK_KHR_WIN32_SURFACE_EXTENSION_NAME);
++	#elif BOOST_PLAT_ANDROID
++	requiredExtensions.emplace_back(VK_KHR_ANDROID_SURFACE_EXTENSION_NAME);
+ 	#elif BOOST_OS_LINUX || BOOST_OS_BSD
+ 	auto backend = WindowSystem::GetWindowInfo().window_main.backend;
+ 	if(backend == WindowSystem::WindowHandleInfo::Backend::X11)
+@@ -124,8 +128,8 @@ std::vector<VulkanRenderer::DeviceInfo> VulkanRenderer::GetDevices()
+ 	#ifdef HAS_WAYLAND
+ 	else if (backend == WindowSystem::WindowHandleInfo::Backend::Wayland)
+ 		requiredExtensions.emplace_back(VK_KHR_WAYLAND_SURFACE_EXTENSION_NAME);
+-	#endif
+-	#elif BOOST_OS_MACOS
++    #endif // HAS_WAYLAND
++    #elif BOOST_OS_MACOS
+ 	requiredExtensions.emplace_back(VK_EXT_METAL_SURFACE_EXTENSION_NAME);
+ 	#endif
+ 
+@@ -308,7 +312,12 @@ void VulkanRenderer::GetDeviceFeatures()
+ 	vkGetPhysicalDeviceFeatures2(m_physicalDevice, &physicalDeviceFeatures2);
+ 
+ 	cemuLog_log(LogType::Force, "Vulkan: present_wait extension: {}", (pwf.presentWait && pidf.presentId) ? "supported" : "unsupported");
+-
++	m_featureControl.deviceFeatures.geometry_shader = physicalDeviceFeatures2.features.geometryShader;
++	m_featureControl.deviceFeatures.logic_op = physicalDeviceFeatures2.features.logicOp;
++	m_featureControl.deviceFeatures.sampler_anisotropy = physicalDeviceFeatures2.features.samplerAnisotropy;
++	m_featureControl.deviceFeatures.occlusion_query_precise = physicalDeviceFeatures2.features.occlusionQueryPrecise;
++	m_featureControl.deviceFeatures.depth_clamp = physicalDeviceFeatures2.features.depthClamp;
++	m_featureControl.deviceFeatures.vertex_pipeline_stores_and_atomics = physicalDeviceFeatures2.features.vertexPipelineStoresAndAtomics;
+ 	/* Get Vulkan device properties and limits */
+ 	VkPhysicalDeviceFloatControlsPropertiesKHR pfcp{};
+ 	prevStruct = nullptr;
+@@ -675,23 +684,16 @@ VulkanRenderer::VulkanRenderer() : Renderer(RendererAPI::Vulkan)
+ 	vkGetPhysicalDeviceFeatures2(m_physicalDevice, &deviceFeatures2);
+ 
+ 	deviceFeatures.independentBlend = VK_TRUE;
+-	deviceFeatures.samplerAnisotropy = VK_TRUE;
++	deviceFeatures.samplerAnisotropy = m_featureControl.deviceFeatures.sampler_anisotropy;
+ 	deviceFeatures.imageCubeArray = VK_TRUE;
+-	//moltenVK supports logicOp via private api
+-	deviceFeatures.logicOp = deviceFeatures2.features.logicOp;
+-	if (!deviceFeatures.logicOp) {
+-		cemuLog_log(LogType::Force, "LogicOp not supported by the driver, some rendering issues might occur");
+-#if BOOST_OS_MACOS
+-		cemuLog_log(LogType::Force, "Install the privateapi variant of MoltenVK to get logicOp support on macOS");
+-#endif
+-	}
+-	deviceFeatures.geometryShader = deviceFeatures2.features.geometryShader;
++	deviceFeatures.geometryShader = m_featureControl.deviceFeatures.geometry_shader;
+ 	m_featureControl.geometryShader = deviceFeatures.geometryShader == VK_TRUE;
+ 	m_graphicsShaderStageMask = VK_PIPELINE_STAGE_VERTEX_SHADER_BIT | VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT;
+ 	if (m_featureControl.geometryShader)
+ 		m_graphicsShaderStageMask |= VK_PIPELINE_STAGE_GEOMETRY_SHADER_BIT;
+-	deviceFeatures.occlusionQueryPrecise = VK_TRUE;
+-	deviceFeatures.depthClamp = VK_TRUE;
++	deviceFeatures.logicOp = m_featureControl.deviceFeatures.logic_op;
++	deviceFeatures.occlusionQueryPrecise = m_featureControl.deviceFeatures.occlusion_query_precise;
++	deviceFeatures.depthClamp = m_featureControl.deviceFeatures.depth_clamp;
+ 	deviceFeatures.depthBiasClamp = VK_TRUE;
+ 
+ 	if (m_featureControl.deviceExtensions.pipeline_robustness)
+@@ -1011,6 +1013,8 @@ VulkanRenderer* VulkanRenderer::GetInstance()
+ 
+ void VulkanRenderer::InitializeSurface(const Vector2i& size, bool mainWindow)
+ {
++	auto& windowHandleInfo = mainWindow ? WindowSystem::GetWindowInfo().canvas_main : WindowSystem::GetWindowInfo().canvas_pad;
++
+ 	if (mainWindow)
+ 	{
+ 		m_mainSwapchainInfo = std::make_unique<SwapchainInfoVk>(mainWindow, size);
+@@ -1462,6 +1466,7 @@ bool VulkanRenderer::CheckDeviceExtensionSupport(const VkPhysicalDevice device,
+ 
+ 	info.deviceExtensions.tooling_info = isExtensionAvailable(VK_EXT_TOOLING_INFO_EXTENSION_NAME);
+ 	info.deviceExtensions.depth_range_unrestricted = isExtensionAvailable(VK_EXT_DEPTH_RANGE_UNRESTRICTED_EXTENSION_NAME);
++	info.deviceExtensions.depth_clip_enable = isExtensionAvailable(VK_EXT_DEPTH_CLIP_ENABLE_EXTENSION_NAME);
+ 	info.deviceExtensions.nv_fill_rectangle = isExtensionAvailable(VK_NV_FILL_RECTANGLE_EXTENSION_NAME);
+ 	info.deviceExtensions.pipeline_feedback = isExtensionAvailable(VK_EXT_PIPELINE_CREATION_FEEDBACK_EXTENSION_NAME);
+ 	info.deviceExtensions.cubic_filter = isExtensionAvailable(VK_EXT_FILTER_CUBIC_EXTENSION_NAME);
+@@ -1471,7 +1476,6 @@ bool VulkanRenderer::CheckDeviceExtensionSupport(const VkPhysicalDevice device,
+ 	info.deviceExtensions.synchronization2 = isExtensionAvailable(VK_KHR_SYNCHRONIZATION_2_EXTENSION_NAME);
+ 	info.deviceExtensions.shader_float_controls = isExtensionAvailable(VK_KHR_SHADER_FLOAT_CONTROLS_EXTENSION_NAME);
+ 	info.deviceExtensions.dynamic_rendering = false; // isExtensionAvailable(VK_KHR_DYNAMIC_RENDERING_EXTENSION_NAME);
+-	info.deviceExtensions.depth_clip_enable = isExtensionAvailable(VK_EXT_DEPTH_CLIP_ENABLE_EXTENSION_NAME);
+ 	info.deviceExtensions.pipeline_robustness = isExtensionAvailable(VK_EXT_PIPELINE_ROBUSTNESS_EXTENSION_NAME);
+ 	info.deviceExtensions.vertex_attribute_divisor = isExtensionAvailable(VK_KHR_VERTEX_ATTRIBUTE_DIVISOR_EXTENSION_NAME);
+ 	info.deviceExtensions.attachment_feedback_loop_layout = isExtensionAvailable(VK_EXT_ATTACHMENT_FEEDBACK_LOOP_LAYOUT_EXTENSION_NAME);
+@@ -1533,6 +1537,8 @@ std::vector<const char*> VulkanRenderer::CheckInstanceExtensionSupport(FeatureCo
+ 	requiredInstanceExtensions.emplace_back(VK_KHR_SURFACE_EXTENSION_NAME);
+ 	#if BOOST_OS_WINDOWS
+ 	requiredInstanceExtensions.emplace_back(VK_KHR_WIN32_SURFACE_EXTENSION_NAME);
++	#elif BOOST_PLAT_ANDROID
++	requiredInstanceExtensions.emplace_back(VK_KHR_ANDROID_SURFACE_EXTENSION_NAME);
+ 	#elif BOOST_OS_LINUX || BOOST_OS_BSD
+ 	auto backend = WindowSystem::GetWindowInfo().window_main.backend;
+ 	if(backend == WindowSystem::WindowHandleInfo::Backend::X11)
+@@ -1540,7 +1546,7 @@ std::vector<const char*> VulkanRenderer::CheckInstanceExtensionSupport(FeatureCo
+ 	#if HAS_WAYLAND
+ 	else if (backend == WindowSystem::WindowHandleInfo::Backend::Wayland)
+ 		requiredInstanceExtensions.emplace_back(VK_KHR_WAYLAND_SURFACE_EXTENSION_NAME);
+-	#endif
++    #endif // HAS_WAYLAND
+ 	#elif BOOST_OS_MACOS
+ 	requiredInstanceExtensions.emplace_back(VK_EXT_METAL_SURFACE_EXTENSION_NAME);
+ 	#endif
+@@ -1620,7 +1626,25 @@ VkSurfaceKHR VulkanRenderer::CreateWinSurface(VkInstance instance, HWND hwindow)
+ }
+ #endif
+ 
+-#if BOOST_OS_LINUX || BOOST_OS_BSD
++#if BOOST_PLAT_ANDROID
++VkSurfaceKHR VulkanRenderer::CreateAndroidSurface(VkInstance instance, ANativeWindow* window)
++{
++    VkAndroidSurfaceCreateInfoKHR sci{};
++    sci.sType = VK_STRUCTURE_TYPE_ANDROID_SURFACE_CREATE_INFO_KHR;
++    sci.flags = 0;
++    sci.window = window;
++
++    VkSurfaceKHR result;
++    VkResult err;
++    if ((err = vkCreateAndroidSurfaceKHR(instance, &sci, nullptr, &result)) != VK_SUCCESS)
++    {
++		cemuLog_log(LogType::Force, "Cannot create an Android Vulkan surface: {}", (sint32)err);
++        throw std::runtime_error(fmt::format("Cannot create an Android Vulkan surface: {}", err));
++    }
++
++    return result;
++}
++#elif BOOST_OS_LINUX || BOOST_OS_BSD
+ VkSurfaceKHR VulkanRenderer::CreateXlibSurface(VkInstance instance, Display* dpy, Window window)
+ {
+     VkXlibSurfaceCreateInfoKHR sci{};
+@@ -1677,25 +1701,40 @@ VkSurfaceKHR VulkanRenderer::CreateWaylandSurface(VkInstance instance, wl_displa
+ 
+     return result;
+ }
+-#endif // HAS_WAYLAND
+-#endif // BOOST_OS_LINUX
++#endif
++#endif
++
++#if BOOST_PLAT_ANDROID
++VkSurfaceKHR VulkanRenderer::CreateFramebufferSurface(VkInstance instance, struct WindowSystem::WindowHandleInfo& windowInfo, ANativeWindow** nativeWindow)
++{
++	auto window = static_cast<ANativeWindow*>(windowInfo.surface.load());
++	VkSurfaceKHR surface = CreateAndroidSurface(instance, window);
+ 
++	if (nativeWindow != nullptr)
++	{
++		*nativeWindow = window;
++	}
++
++	return surface;
++}
++#else
+ VkSurfaceKHR VulkanRenderer::CreateFramebufferSurface(VkInstance instance, WindowSystem::WindowHandleInfo& windowInfo)
+ {
+ #if BOOST_OS_WINDOWS
+-	return CreateWinSurface(instance, static_cast<HWND>(windowInfo.surface));
++	return CreateWinSurface(instance, static_cast<HWND>(windowInfo.surface.load()));
+ #elif BOOST_OS_LINUX || BOOST_OS_BSD
+-	if(windowInfo.backend == WindowSystem::WindowHandleInfo::Backend::X11)
+-		return CreateXlibSurface(instance, static_cast<Display*>(windowInfo.display), reinterpret_cast<Window>(windowInfo.surface));
+-	#ifdef HAS_WAYLAND
+-	if(windowInfo.backend == WindowSystem::WindowHandleInfo::Backend::Wayland)
+-		return CreateWaylandSurface(instance, static_cast<wl_display*>(windowInfo.display), static_cast<wl_surface*>(windowInfo.surface));
+-	#endif
++	if (windowInfo.backend == WindowSystem::WindowHandleInfo::Backend::X11)
++		return CreateXlibSurface(instance, static_cast<Display*>(windowInfo.display.load()), reinterpret_cast<Window>(windowInfo.surface.load()));
++#ifdef HAS_WAYLAND
++	if (windowInfo.backend == WindowSystem::WindowHandleInfo::Backend::Wayland)
++		return CreateWaylandSurface(instance, static_cast<wl_display*>(windowInfo.display.load()), static_cast<wl_surface*>(windowInfo.surface.load()));
++#endif
+ 	return {};
+ #elif BOOST_OS_MACOS
+-	return CreateCocoaSurface(instance, windowInfo.surface);
++	return CreateCocoaSurface(instance, windowInfo.surface.load());
+ #endif
+ }
++#endif
+ 
+ void VulkanRenderer::CreateCommandPool()
+ {
+@@ -2010,6 +2049,16 @@ void VulkanRenderer::QueryMemoryInfo()
+ 
+ void VulkanRenderer::QueryAvailableFormats()
+ {
++	auto isFormatOptimal = [this](VkFormat format) -> bool {
++		VkFormatProperties fmtProp{};
++		vkGetPhysicalDeviceFormatProperties(m_physicalDevice, format, &fmtProp);
++		return fmtProp.optimalTilingFeatures != 0;
++	};
++	m_supportedFormatInfo.fmt_bc1 = isFormatOptimal(VK_FORMAT_BC1_RGBA_SRGB_BLOCK) && isFormatOptimal(VK_FORMAT_BC1_RGBA_UNORM_BLOCK);
++	m_supportedFormatInfo.fmt_bc2 = isFormatOptimal(VK_FORMAT_BC2_UNORM_BLOCK) && isFormatOptimal(VK_FORMAT_BC2_SRGB_BLOCK);
++	m_supportedFormatInfo.fmt_bc3 = isFormatOptimal(VK_FORMAT_BC3_UNORM_BLOCK) && isFormatOptimal(VK_FORMAT_BC3_SRGB_BLOCK);
++	m_supportedFormatInfo.fmt_bc4 = isFormatOptimal(VK_FORMAT_BC4_UNORM_BLOCK) && isFormatOptimal(VK_FORMAT_BC4_SNORM_BLOCK);
++	m_supportedFormatInfo.fmt_bc5 = isFormatOptimal(VK_FORMAT_BC5_UNORM_BLOCK) && isFormatOptimal(VK_FORMAT_BC5_SNORM_BLOCK);
+ 	VkFormatProperties fmtProp{};
+ 	vkGetPhysicalDeviceFormatProperties(m_physicalDevice, VK_FORMAT_D24_UNORM_S8_UINT, &fmtProp);
+ 	// D24S8
+@@ -2273,10 +2322,10 @@ void VulkanRenderer::SubmitCommandBuffer(VkSemaphore signalSemaphore, VkSemaphor
+ 	const VkPipelineStageFlags semWaitStageMask[2] = { VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT };
+ 	VkSemaphore waitSemArray[2];
+ 	submitInfo.waitSemaphoreCount = 0;
+-	if (m_numSubmittedCmdBuffers > 0)
+-		waitSemArray[submitInfo.waitSemaphoreCount++] = prevSem; // wait on semaphore from previous submit
+ 	if (waitSemaphore != VK_NULL_HANDLE)
+ 		waitSemArray[submitInfo.waitSemaphoreCount++] = waitSemaphore;
++	if (m_numSubmittedCmdBuffers > 0)
++		waitSemArray[submitInfo.waitSemaphoreCount++] = prevSem; // wait on semaphore from previous submit
+ 	submitInfo.pWaitDstStageMask = semWaitStageMask;
+ 	submitInfo.pWaitSemaphores = waitSemArray;
+ 
+@@ -2778,44 +2827,124 @@ void VulkanRenderer::GetTextureFormatInfoVK(Latte::E_GX2SURFFMT format, bool isD
+ 			break;
+ 			// compressed formats
+ 		case Latte::E_GX2SURFFMT::BC1_SRGB:
+-			formatInfoOut->vkImageFormat = VK_FORMAT_BC1_RGBA_SRGB_BLOCK; // todo - verify
+-			formatInfoOut->decoder = TextureDecoder_BC1::getInstance();
++			if (m_supportedFormatInfo.fmt_bc1)
++			{
++				formatInfoOut->vkImageFormat = VK_FORMAT_BC1_RGBA_SRGB_BLOCK; // todo - verify
++				formatInfoOut->decoder = TextureDecoder_BC1::getInstance();
++			}
++			else
++			{
++				formatInfoOut->vkImageFormat = VK_FORMAT_R8G8B8A8_SRGB;
++				formatInfoOut->decoder = TextureDecoder_BC1_To_R8G8B8A8::getInstance();
++			}
+ 			break;
+ 		case Latte::E_GX2SURFFMT::BC1_UNORM:
+-			formatInfoOut->vkImageFormat = VK_FORMAT_BC1_RGBA_UNORM_BLOCK; // todo - verify
+-			formatInfoOut->decoder = TextureDecoder_BC1::getInstance();
++			if (m_supportedFormatInfo.fmt_bc1)
++			{
++				formatInfoOut->vkImageFormat = VK_FORMAT_BC1_RGBA_UNORM_BLOCK; // todo - verify
++				formatInfoOut->decoder = TextureDecoder_BC1::getInstance();
++			}
++			else
++			{
++				formatInfoOut->vkImageFormat = VK_FORMAT_R8G8B8A8_UNORM;
++				formatInfoOut->decoder = TextureDecoder_BC1_To_R8G8B8A8::getInstance();
++			}
+ 			break;
+ 		case Latte::E_GX2SURFFMT::BC2_UNORM:
+-			formatInfoOut->vkImageFormat = VK_FORMAT_BC2_UNORM_BLOCK; // todo - verify
+-			formatInfoOut->decoder = TextureDecoder_BC2::getInstance();
++			if (m_supportedFormatInfo.fmt_bc2)
++			{
++				formatInfoOut->vkImageFormat = VK_FORMAT_BC2_UNORM_BLOCK; // todo - verify
++				formatInfoOut->decoder = TextureDecoder_BC2::getInstance();
++			}
++			else
++			{
++				formatInfoOut->vkImageFormat = VK_FORMAT_R8G8B8A8_UNORM;
++				formatInfoOut->decoder = TextureDecoder_BC2_To_R8G8B8A8::getInstance();
++			}
+ 			break;
+ 		case Latte::E_GX2SURFFMT::BC2_SRGB:
+-			formatInfoOut->vkImageFormat = VK_FORMAT_BC2_SRGB_BLOCK; // todo - verify
+-			formatInfoOut->decoder = TextureDecoder_BC2::getInstance();
++			if (m_supportedFormatInfo.fmt_bc2)
++			{
++				formatInfoOut->vkImageFormat = VK_FORMAT_BC2_SRGB_BLOCK; // todo - verify
++				formatInfoOut->decoder = TextureDecoder_BC2::getInstance();
++			}
++			else
++			{
++				formatInfoOut->vkImageFormat = VK_FORMAT_R8G8B8A8_SRGB;
++				formatInfoOut->decoder = TextureDecoder_BC2_To_R8G8B8A8::getInstance();
++			}
+ 			break;
+ 		case Latte::E_GX2SURFFMT::BC3_UNORM:
+-			formatInfoOut->vkImageFormat = VK_FORMAT_BC3_UNORM_BLOCK;
+-			formatInfoOut->decoder = TextureDecoder_BC3::getInstance();
++			if (m_supportedFormatInfo.fmt_bc3)
++			{
++				formatInfoOut->vkImageFormat = VK_FORMAT_BC3_UNORM_BLOCK;
++				formatInfoOut->decoder = TextureDecoder_BC3::getInstance();
++			}
++			else
++			{
++				formatInfoOut->vkImageFormat = VK_FORMAT_R8G8B8A8_UNORM;
++				formatInfoOut->decoder = TextureDecoder_BC3_To_R8G8B8A8::getInstance();
++			}
+ 			break;
+ 		case Latte::E_GX2SURFFMT::BC3_SRGB:
+-			formatInfoOut->vkImageFormat = VK_FORMAT_BC3_SRGB_BLOCK;
+-			formatInfoOut->decoder = TextureDecoder_BC3::getInstance();
++			if (m_supportedFormatInfo.fmt_bc3)
++			{
++				formatInfoOut->vkImageFormat = VK_FORMAT_BC3_SRGB_BLOCK;
++				formatInfoOut->decoder = TextureDecoder_BC3::getInstance();
++			}
++			else
++			{
++				formatInfoOut->vkImageFormat = VK_FORMAT_R8G8B8A8_SRGB;
++				formatInfoOut->decoder = TextureDecoder_BC3_To_R8G8B8A8::getInstance();
++			}
+ 			break;
+ 		case Latte::E_GX2SURFFMT::BC4_UNORM:
+-			formatInfoOut->vkImageFormat = VK_FORMAT_BC4_UNORM_BLOCK;
+-			formatInfoOut->decoder = TextureDecoder_BC4::getInstance();
++			if (m_supportedFormatInfo.fmt_bc4)
++			{
++				formatInfoOut->vkImageFormat = VK_FORMAT_BC4_UNORM_BLOCK;
++				formatInfoOut->decoder = TextureDecoder_BC4::getInstance();
++			}
++			else
++			{
++				formatInfoOut->vkImageFormat = VK_FORMAT_R8_UNORM;
++				formatInfoOut->decoder = TextureDecoder_BC4_To_R8::getInstance();
++			}
+ 			break;
+ 		case Latte::E_GX2SURFFMT::BC4_SNORM:
+-			formatInfoOut->vkImageFormat = VK_FORMAT_BC4_SNORM_BLOCK;
+-			formatInfoOut->decoder = TextureDecoder_BC4::getInstance();
++			if (m_supportedFormatInfo.fmt_bc4)
++			{
++				formatInfoOut->vkImageFormat = VK_FORMAT_BC4_SNORM_BLOCK;
++				formatInfoOut->decoder = TextureDecoder_BC4::getInstance();
++			}
++			else
++			{
++				formatInfoOut->vkImageFormat = VK_FORMAT_R8_SNORM;
++				formatInfoOut->decoder = TextureDecoder_BC4_To_R8::getInstance();
++			}
+ 			break;
+ 		case Latte::E_GX2SURFFMT::BC5_UNORM:
+-			formatInfoOut->vkImageFormat = VK_FORMAT_BC5_UNORM_BLOCK;
+-			formatInfoOut->decoder = TextureDecoder_BC5::getInstance();
++			if (m_supportedFormatInfo.fmt_bc5)
++			{
++				formatInfoOut->vkImageFormat = VK_FORMAT_BC5_UNORM_BLOCK;
++				formatInfoOut->decoder = TextureDecoder_BC5::getInstance();
++			}
++			else
++			{
++				formatInfoOut->vkImageFormat = VK_FORMAT_R8G8_UNORM;
++				formatInfoOut->decoder = TextureDecoder_BC5_To_R8G8<decodeBC5Block_UNORM>::getInstance();
++			}
+ 			break;
+ 		case Latte::E_GX2SURFFMT::BC5_SNORM:
+-			formatInfoOut->vkImageFormat = VK_FORMAT_BC5_SNORM_BLOCK;
+-			formatInfoOut->decoder = TextureDecoder_BC5::getInstance();
++			if (m_supportedFormatInfo.fmt_bc5)
++			{
++				formatInfoOut->vkImageFormat = VK_FORMAT_BC5_SNORM_BLOCK;
++				formatInfoOut->decoder = TextureDecoder_BC5::getInstance();
++			}
++			else
++			{
++				formatInfoOut->vkImageFormat = VK_FORMAT_R8G8_SNORM;
++				formatInfoOut->decoder = TextureDecoder_BC5_To_R8G8<decodeBC5Block_SNORM>::getInstance();
++			}
+ 			break;
+ 		case Latte::E_GX2SURFFMT::R24_X8_UNORM:
+ 			formatInfoOut->vkImageFormat = VK_FORMAT_R32_SFLOAT;
+@@ -2982,7 +3111,6 @@ bool VulkanRenderer::AcquireNextSwapchainImage(bool mainWindow)
+ 		m_destroyPadSwapchainNextAcquire.notify_all();
+ 		return false;
+ 	}
+-
+ 	auto& chainInfo = GetChainInfo(mainWindow);
+ 
+ 	if (chainInfo.swapchainImageIndex != -1)
+@@ -3046,6 +3174,11 @@ bool VulkanRenderer::UpdateSwapchainProperties(bool mainWindow)
+ 	if (width != extent.width || height != extent.height)
+ 		stateChanged = true;
+ 
++#if BOOST_PLAT_ANDROID
++	if (chainInfo.surfaceWasLost)
++		stateChanged = true;
++#endif
++
+ 	if(stateChanged)
+ 	{
+ 		try
+@@ -3121,19 +3254,34 @@ void VulkanRenderer::SwapBuffer(bool mainWindow)
+ 	}
+ 
+ 	VkResult result = vkQueuePresentKHR(m_presentQueue, &presentInfo);
+-	if (result < 0 && result != VK_ERROR_OUT_OF_DATE_KHR)
++	if (result < 0 && result != VK_ERROR_OUT_OF_DATE_KHR
++#if BOOST_PLAT_ANDROID
++		&& result != VK_ERROR_SURFACE_LOST_KHR
++#endif
++	)
+ 	{
+ 		throw std::runtime_error(fmt::format("Failed to present image: {}", result));
+ 	}
+-	if(result == VK_ERROR_OUT_OF_DATE_KHR || result == VK_SUBOPTIMAL_KHR)
++
++	if(result == VK_ERROR_OUT_OF_DATE_KHR)
+ 		chainInfo.m_shouldRecreate = true;
+ 
+-	if(result >= 0)
++	if (result >= 0)
+ 	{
+ 		chainInfo.m_queueDepth++;
+ 		chainInfo.m_presentId++;
+ 	}
+ 
++#if BOOST_PLAT_ANDROID
++	if (result == VK_ERROR_SURFACE_LOST_KHR)
++		chainInfo.surfaceWasLost = true;
++#endif
++
++#if !BOOST_PLAT_ANDROID
++	if (result == VK_SUBOPTIMAL_KHR)
++		chainInfo.m_shouldRecreate = true;
++#endif
++
+ 	chainInfo.hasDefinedSwapchainImage = false;
+ 
+ 	chainInfo.swapchainImageIndex = -1;
+diff --git a/src/Cafe/OS/libs/coreinit/coreinit_Thread.cpp b/src/Cafe/OS/libs/coreinit/coreinit_Thread.cpp
+index 08b93b1f..a216c38a 100644
+--- a/src/Cafe/OS/libs/coreinit/coreinit_Thread.cpp
++++ b/src/Cafe/OS/libs/coreinit/coreinit_Thread.cpp
+@@ -90,6 +90,40 @@ namespace coreinit
+ 		uint32 selectedCore;
+ 	};
+ 
++	void SuspendActiveThreads()
++	{
++		if (s_activeThreads.empty())
++		{
++			return;
++		}
++
++		__OSLockScheduler();
++
++		for (OSThread_t* thread : std::vector<OSThread_t*>(s_activeThreads))
++		{
++			__OSSuspendThreadNolock(thread);
++		}
++
++		__OSUnlockScheduler();
++	}
++
++	void ResumeActiveThreads()
++	{
++		if (s_activeThreads.empty())
++		{
++			return;
++		}
++
++		__OSLockScheduler();
++
++		for (OSThread_t* thread : std::vector<OSThread_t*>(s_activeThreads))
++		{
++			__OSResumeThreadInternal(thread, 1);
++		}
++
++		__OSUnlockScheduler();
++	}
++
+ 	std::unordered_map<OSThread_t*, OSHostThread*> s_threadToFiber;
+ 
+ 	bool __CemuIsMulticoreMode()
+diff --git a/src/Cafe/OS/libs/swkbd/swkbd.cpp b/src/Cafe/OS/libs/swkbd/swkbd.cpp
+index 3bec4e14..bba7a879 100644
+--- a/src/Cafe/OS/libs/swkbd/swkbd.cpp
++++ b/src/Cafe/OS/libs/swkbd/swkbd.cpp
+@@ -1,3 +1,4 @@
++#include "OS/libs/swkbd/swkbd.h"
+ #include "Cafe/OS/common/OSCommon.h"
+ #include "Cafe/OS/libs/coreinit/coreinit_FS.h"
+ #include "Cafe/OS/libs/gx2/GX2.h"
+@@ -17,7 +18,7 @@ constinit COSStaticData s_swkbdStaticData;
+ #define SWKBD_STATE_DISPLAYED			(2)	// visible
+ #define SWKBD_STATE_DISAPPEARING		(3)	// fade-out ?
+ 
+-typedef struct  
++typedef struct
+ {
+ 	uint32 ukn00; // constructor?
+ 	uint32 ukn04; // destructor?
+@@ -25,7 +26,7 @@ typedef struct
+ 	MEMPTR<void> changeString; // some function address
+ }SwkbdIEventReceiverVTable_t;
+ 
+-typedef struct  
++typedef struct
+ {
+ 	MEMPTR<SwkbdIEventReceiverVTable_t> vTable;
+ 	// todo - more elements? (currently separated from this struct)
+@@ -41,7 +42,7 @@ struct swkbdReceiverArg_t
+ 	sint32be selectFrom;
+ };
+ 
+-typedef struct  
++typedef struct
+ {
+ 	uint32 ukn000;
+ 	uint32 controllerType;
+@@ -66,7 +67,7 @@ typedef struct
+ 	swkbdReceiverArg_t receiverArg;
+ }SwkbdKeyboardArg_t;
+ 
+-typedef struct  
++typedef struct
+ {
+ 	// this structure resides in PPC addressable memory space
+ 	wchar_t formStringBuffer[SWKBD_FORM_STRING_MAX_LENGTH];
+@@ -92,6 +93,13 @@ sint32 isNeedCalcSubThreadPredict = 0;
+ 
+ CafeStaticVar<swkbdInternalState_t> swkbdInternalState{s_swkbdStaticData};
+ 
++std::shared_ptr<swkbd::swkbdCallbacks> s_swkbdCallbacks;
++
++void swkbd::setSwkbdCallbacks(const std::shared_ptr<swkbd::swkbdCallbacks>& swkbdCallbacks)
++{
++	s_swkbdCallbacks = swkbdCallbacks;
++}
++
+ void SwkbdCreate(uint8* workMemory, uint32 regionType, uint32 unk, coreinit::FSClient_t* fsClient)
+ {
+ 	memset(swkbdInternalState.GetPtr(), 0, sizeof(swkbdInternalState_t));
+@@ -159,7 +167,7 @@ uint32 SwkbdSetReceiver(const swkbdReceiverArg_t* receiverArg)
+ 	return 0;
+ }
+ 
+-typedef struct  
++typedef struct
+ {
+ 	/* +0x00 */ uint32 ukn00;
+ 	/* +0x04 */ uint32 ukn04;
+@@ -220,6 +228,8 @@ uint32 SwkbdAppearInputForm(const swkbdAppearArg_t* appearArg)
+ 		swkbdInternalState->formStringBuffer[0] = '\0';
+ 		swkbdInternalState->formStringLength = 0;
+ 	}
++	if (s_swkbdCallbacks)
++		s_swkbdCallbacks->showSoftwareKeyboard({swkbdInternalState->formStringBuffer, swkbdInternalState->formStringBuffer + swkbdInternalState->formStringLength}, swkbdInternalState->maxTextLength);
+ 	return 1;
+ }
+ 
+@@ -239,6 +249,11 @@ uint32 SwkbdAppearKeyboard(const SwkbdKeyboardArg_t* keyboardArg)
+ 	swkbdInternalState->formStringBuffer[0] = '\0';
+ 	swkbdInternalState->formStringLength = 0;
+ 	swkbdInternalState->keyboardArg = *keyboardArg;
++	if (s_swkbdCallbacks)
++	{
++		sint32 maxLength = std::max(swkbdInternalState->keyboardArg.receiverArg.stringBufSize - 1, 0);
++		s_swkbdCallbacks->showSoftwareKeyboard({swkbdInternalState->formStringBuffer, swkbdInternalState->formStringBuffer + swkbdInternalState->formStringLength}, maxLength);
++	}
+ 	return 1;
+ }
+ 
+@@ -246,6 +261,8 @@ uint32 SwkbdDisappearInputForm()
+ {
+ 	debug_printf("SwkbdDisappearInputForm__3RplFv\n");
+ 	swkbdInternalState->isActive = false;
++	if (s_swkbdCallbacks)
++		s_swkbdCallbacks->hideSoftwareKeyboard();
+ 	return 1;
+ }
+ 
+@@ -253,6 +270,8 @@ uint32 SwkbdDisappearKeyboard()
+ {
+ 	debug_printf("SwkbdDisappearKeyboard__3RplFv\n");
+ 	swkbdInternalState->isActive = false;
++	if (s_swkbdCallbacks)
++		s_swkbdCallbacks->hideSoftwareKeyboard();
+ 	return 1;
+ }
+ 
+@@ -272,7 +291,7 @@ uint32 SwkbdIsDecideOkButton(uint8*)
+ 	return 0;
+ }
+ 
+-typedef struct  
++typedef struct
+ {
+ 	uint32be ukn00;
+ 	uint32be ukn04;
+@@ -394,13 +413,12 @@ void SwkbdCalc(void* controllerInfo)
+ 	// no op for now
+ }
+ 
+-void swkbd_keyInput(uint32 keyCode);
+-void swkbd_render(bool mainWindow)
++void swkbd::render(bool mainWindow)
+ {
+ 	// only render if active
+ 	if( swkbdInternalState == NULL || swkbdInternalState->isActive == false)
+ 		return;
+-	
++
+ 	auto& io = ImGui::GetIO();
+ 	const auto font = ImGui_GetFont(48.0f);
+ 	const auto textFont = ImGui_GetFont(24.0f);
+@@ -483,13 +501,13 @@ void swkbd_render(bool mainWindow)
+ 					if (ImGui::Button(key, { *key == ' ' ? 537 : (button_len + 5), 0}))
+ 					{
+ 						if (strcmp(key, _utf8WrapperPtr(ICON_FA_ARROW_CIRCLE_LEFT)) == 0)
+-							swkbd_keyInput(8);
++							swkbd::keyInput(BACKSPACE_KEYCODE);
+ 						else if (strcmp(key, _utf8WrapperPtr(ICON_FA_ARROW_UP)) == 0)
+ 							swkbdInternalState->shiftActivated = !swkbdInternalState->shiftActivated;
+ 						else if (strcmp(key, _utf8WrapperPtr(ICON_FA_CHECK)) == 0)
+-							swkbd_keyInput(13);
++							swkbd::keyInput(RETURN_KEYCODE);
+ 						else
+-							swkbd_keyInput(*key);
++							swkbd::keyInput(*key);
+ 					}
+ 
+ 					ImGui::SameLine();
+@@ -515,13 +533,13 @@ void swkbd_render(bool mainWindow)
+ 					if (ImGui::Button(key, { *key == ' ' ? 537 : (button_len + 5), 0 }))
+ 					{
+ 						if (strcmp(key, _utf8WrapperPtr(ICON_FA_ARROW_CIRCLE_LEFT)) == 0)
+-							swkbd_keyInput(8);
++							swkbd::keyInput(BACKSPACE_KEYCODE);
+ 						else if (strcmp(key, _utf8WrapperPtr(ICON_FA_ARROW_UP)) == 0)
+ 							swkbdInternalState->shiftActivated = !swkbdInternalState->shiftActivated;
+ 						else if (strcmp(key, _utf8WrapperPtr(ICON_FA_CHECK)) == 0)
+-							swkbd_keyInput(13);
++							swkbd::keyInput(RETURN_KEYCODE);
+ 						else
+-							swkbd_keyInput(*key);
++							swkbd::keyInput(*key);
+ 					}
+ 
+ 					ImGui::SameLine();
+@@ -537,7 +555,7 @@ void swkbd_render(bool mainWindow)
+ 	if (io.NavInputs[ImGuiNavInput_Cancel] > 0)
+ 	{
+ 		if(!swkbdInternalState->cancelState)
+-			swkbd_keyInput(8); // backspace
++			swkbd::keyInput(BACKSPACE_KEYCODE);
+ 		swkbdInternalState->cancelState = true;
+ 	}
+ 	else
+@@ -546,7 +564,7 @@ void swkbd_render(bool mainWindow)
+ 	if (io.NavInputs[ImGuiNavInput_Input] > 0)
+ 	{
+ 		if (!swkbdInternalState->returnState)
+-			swkbd_keyInput(13); // return
++			swkbd::keyInput(RETURN_KEYCODE);
+ 		swkbdInternalState->returnState = true;
+ 	}
+ 	else
+@@ -556,7 +574,7 @@ void swkbd_render(bool mainWindow)
+ 	ImGui::PopStyleColor();
+ }
+ 
+-bool swkbd_hasKeyboardInputHook()
++bool swkbd::hasKeyboardInputHook()
+ {
+ 	return swkbdInternalState != NULL && swkbdInternalState->isActive;
+ }
+@@ -566,7 +584,7 @@ void swkbd_finishInput()
+ 	swkbdInternalState->decideButtonWasPressed = true; // currently we always accept the input
+ }
+ 
+-typedef struct  
++typedef struct
+ {
+ 	uint32be beginIndex;
+ 	uint32be endIndex;
+@@ -609,9 +627,9 @@ void swkbd_inputStringChanged()
+ 	}
+ }
+ 
+-void swkbd_keyInput(uint32 keyCode)
++void swkbd::keyInput(uint32 keyCode)
+ {
+-	if (keyCode == 8 || keyCode == 127) // backspace || backwards delete
++	if (keyCode == BACKSPACE_KEYCODE || keyCode == BACKWARDS_DELETE_KEYCODE)
+ 	{
+ 		if (swkbdInternalState->formStringLength > 0)
+ 			swkbdInternalState->formStringLength--;
+@@ -619,7 +637,7 @@ void swkbd_keyInput(uint32 keyCode)
+ 		swkbd_inputStringChanged();
+ 		return;
+ 	}
+-	else if (keyCode == 13) // return
++	else if (keyCode == RETURN_KEYCODE)
+ 	{
+ 		swkbd_finishInput();
+ 		return;
+@@ -638,7 +656,7 @@ void swkbd_keyInput(uint32 keyCode)
+ 	{
+ 		// allowed
+ 	}
+-	else if (keyCode < 32)
++	else if (keyCode < CONTROL_KEYCODE)
+ 	{
+ 		// control key
+ 		return;
+diff --git a/src/Common/unix/FileStream_unix.cpp b/src/Common/unix/FileStream_unix.cpp
+index b54d3ef6..c4171ee1 100644
+--- a/src/Common/unix/FileStream_unix.cpp
++++ b/src/Common/unix/FileStream_unix.cpp
+@@ -20,47 +20,47 @@ fs::path findPathCI(const fs::path& path)
+ 	return parentPath / fName;
+ }
+ 
+-FileStream* FileStream::openFile(std::string_view path)
++FileStreamUnix* FileStreamUnix::openFile(std::string_view path)
+ {
+ 	return openFile2(path, false);
+ }
+ 
+-FileStream* FileStream::openFile(const wchar_t* path, bool allowWrite)
++FileStreamUnix* FileStreamUnix::openFile(const wchar_t* path, bool allowWrite)
+ {
+ 	return openFile2(path, allowWrite);
+ }
+ 
+-FileStream* FileStream::openFile2(const fs::path& path, bool allowWrite)
++FileStreamUnix* FileStreamUnix::openFile2(const fs::path& path, bool allowWrite)
+ {
+-	FileStream* fs = new FileStream(path, true, allowWrite);
++	FileStreamUnix* fs = new FileStreamUnix(path, true, allowWrite);
+ 	if (fs->m_isValid)
+ 		return fs;
+ 	delete fs;
+ 	return nullptr;
+ }
+ 
+-FileStream* FileStream::createFile(const wchar_t* path)
++FileStreamUnix* FileStreamUnix::createFile(const wchar_t* path)
+ {
+ 	return createFile2(path);
+ }
+ 
+-FileStream* FileStream::createFile(std::string_view path)
++FileStreamUnix* FileStreamUnix::createFile(std::string_view path)
+ {
+ 	return createFile2(path);
+ }
+ 
+-FileStream* FileStream::createFile2(const fs::path& path)
++FileStreamUnix* FileStreamUnix::createFile2(const fs::path& path)
+ {
+-	FileStream* fs = new FileStream(path, false, false);
++	FileStreamUnix* fs = new FileStreamUnix(path, false, false);
+ 	if (fs->m_isValid)
+ 		return fs;
+ 	delete fs;
+ 	return nullptr;
+ }
+ 
+-std::optional<std::vector<uint8>> FileStream::LoadIntoMemory(const fs::path& path)
++std::optional<std::vector<uint8>> FileStreamUnix::LoadIntoMemory(const fs::path& path)
+ {
+-	FileStream* fs = openFile2(path);
++	FileStreamUnix* fs = openFile2(path);
+ 	if (!fs)
+ 		return std::nullopt;
+ 	uint64 fileSize = fs->GetSize();
+@@ -79,7 +79,7 @@ std::optional<std::vector<uint8>> FileStream::LoadIntoMemory(const fs::path& pat
+ 	return v;
+ }
+ 
+-void FileStream::SetPosition(uint64 pos)
++void FileStreamUnix::SetPosition(uint64 pos)
+ {
+ 	cemu_assert(m_isValid);
+ 	if (m_prevOperationWasWrite)
+@@ -88,7 +88,7 @@ void FileStream::SetPosition(uint64 pos)
+ 		m_fileStream.seekg((std::streampos)pos);
+ }
+ 
+-uint64 FileStream::GetSize()
++uint64 FileStreamUnix::GetSize()
+ {
+ 	cemu_assert(m_isValid);
+ 	auto currentPos = m_fileStream.tellg();
+@@ -99,14 +99,14 @@ uint64 FileStream::GetSize()
+ 	return fs;
+ }
+ 
+-bool FileStream::SetEndOfFile()
++bool FileStreamUnix::SetEndOfFile()
+ {
+ 	assert_dbg();
+ 	return true;
+ 	//return ::SetEndOfFile(m_hFile) != 0;
+ }
+ 
+-void FileStream::extract(std::vector<uint8>& data)
++void FileStreamUnix::extract(std::vector<uint8>& data)
+ {
+ 	uint64 fileSize = GetSize();
+ 	SetPosition(0);
+@@ -114,12 +114,12 @@ void FileStream::extract(std::vector<uint8>& data)
+ 	readData(data.data(), fileSize);
+ }
+ 
+-void FileStream::Flush()
++void FileStreamUnix::Flush()
+ {
+     m_fileStream.flush();
+ }
+ 
+-uint32 FileStream::readData(void* data, uint32 length)
++uint32 FileStreamUnix::readData(void* data, uint32 length)
+ {
+ 	SyncReadWriteSeek(false);
+ 	m_fileStream.read((char*)data, length);
+@@ -127,22 +127,22 @@ uint32 FileStream::readData(void* data, uint32 length)
+ 	return (uint32)bytesRead;
+ }
+ 
+-bool FileStream::readU64(uint64& v)
++bool FileStreamUnix::readU64(uint64& v)
+ {
+ 	return readData(&v, sizeof(uint64)) == sizeof(uint64);
+ }
+ 
+-bool FileStream::readU32(uint32& v)
++bool FileStreamUnix::readU32(uint32& v)
+ {
+ 	return readData(&v, sizeof(uint32)) == sizeof(uint32);
+ }
+ 
+-bool FileStream::readU8(uint8& v)
++bool FileStreamUnix::readU8(uint8& v)
+ {
+ 	return readData(&v, sizeof(uint8)) == sizeof(uint8);
+ }
+ 
+-bool FileStream::readLine(std::string& line)
++bool FileStreamUnix::readLine(std::string& line)
+ {
+ 	line.clear();
+ 	uint8 c;
+@@ -159,29 +159,29 @@ bool FileStream::readLine(std::string& line)
+ 	return !isEOF;
+ }
+ 
+-sint32 FileStream::writeData(const void* data, sint32 length)
++sint32 FileStreamUnix::writeData(const void* data, sint32 length)
+ {
+ 	SyncReadWriteSeek(true);
+ 	m_fileStream.write((const char*)data, length);
+ 	return length;
+ }
+ 
+-void FileStream::writeU64(uint64 v)
++void FileStreamUnix::writeU64(uint64 v)
+ {
+ 	writeData(&v, sizeof(uint64));
+ }
+ 
+-void FileStream::writeU32(uint32 v)
++void FileStreamUnix::writeU32(uint32 v)
+ {
+ 	writeData(&v, sizeof(uint32));
+ }
+ 
+-void FileStream::writeU8(uint8 v)
++void FileStreamUnix::writeU8(uint8 v)
+ {
+ 	writeData(&v, sizeof(uint8));
+ }
+ 
+-void FileStream::writeStringFmt(const char* format, ...)
++void FileStreamUnix::writeStringFmt(const char* format, ...)
+ {
+ 	char buffer[2048];
+ 	va_list args;
+@@ -190,18 +190,18 @@ void FileStream::writeStringFmt(const char* format, ...)
+ 	writeData(buffer, (sint32)strlen(buffer));
+ }
+ 
+-void FileStream::writeString(const char* str)
++void FileStreamUnix::writeString(const char* str)
+ {
+ 	writeData(str, (sint32)strlen(str));
+ }
+ 
+-void FileStream::writeLine(const char* str)
++void FileStreamUnix::writeLine(const char* str)
+ {
+ 	writeData(str, (sint32)strlen(str));
+ 	writeData("\r\n", 2);
+ }
+ 
+-FileStream::~FileStream()
++FileStreamUnix::~FileStreamUnix()
+ {
+ 	if (m_isValid)
+ 	{
+@@ -210,7 +210,7 @@ FileStream::~FileStream()
+ 	//	CloseHandle(m_hFile);
+ }
+ 
+-FileStream::FileStream(const fs::path& path, bool isOpen, bool isWriteable)
++FileStreamUnix::FileStreamUnix(const fs::path& path, bool isOpen, bool isWriteable)
+ {
+ 	fs::path CIPath = findPathCI(path);
+ 	if (isOpen)
+@@ -230,7 +230,7 @@ FileStream::FileStream(const fs::path& path, bool isOpen, bool isWriteable)
+ 	}
+ }
+ 
+-void FileStream::SyncReadWriteSeek(bool nextOpIsWrite)
++void FileStreamUnix::SyncReadWriteSeek(bool nextOpIsWrite)
+ {
+ 	// nextOpIsWrite == false -> read. Otherwise write
+ 	if (nextOpIsWrite == m_prevOperationWasWrite)
+@@ -243,12 +243,12 @@ void FileStream::SyncReadWriteSeek(bool nextOpIsWrite)
+ 	m_prevOperationWasWrite = nextOpIsWrite;
+ }
+ 
+-bool FileStream::WriteFileAtomic(const fs::path& path, std::span<uint8> fileData, bool allowTargetFileRename)
++bool FileStreamUnix::WriteFileAtomic(const fs::path& path, std::span<uint8> fileData, bool allowTargetFileRename)
+ {
+ 	std::error_code ec;
+ 	fs::path altPath = path;
+ 	altPath.replace_extension( _utf8ToPath(_pathToUtf8(altPath.extension()).append("_tmp")));
+-	FileStream* fsAlt = FileStream::createFile2(altPath);
++	FileStreamUnix* fsAlt = FileStreamUnix::createFile2(altPath);
+ 	if (!fsAlt)
+ 		return false;
+ 	if (fsAlt->writeData(fileData.data(), fileData.size()) != fileData.size())
+diff --git a/src/gui/wxgui/MainWindow.cpp b/src/gui/wxgui/MainWindow.cpp
+index 5fda1881..c25ba809 100644
+--- a/src/gui/wxgui/MainWindow.cpp
++++ b/src/gui/wxgui/MainWindow.cpp
+@@ -59,6 +59,7 @@
+ 
+ //Cafe libs
+ #include "Cafe/OS/libs/nfc/nfc.h"
++#include "Cafe/OS/libs/swkbd/swkbd.h"
+ #include "Cafe/HW/Latte/Core/LatteOverlay.h"
+ 
+ #include "Cafe/HW/Latte/Renderer/Renderer.h" // For renderer API checks
+@@ -311,7 +312,7 @@ MainWindow::MainWindow()
+ 	wxApp::s_macAboutMenuItemId = MAINFRAME_MENU_ID_HELP_ABOUT;
+ 	wxApp::s_macPreferencesMenuItemId = MAINFRAME_MENU_ID_OPTIONS_MAC_SETTINGS;
+ #endif
+-	g_window_info.window_main = initHandleContextFromWxWidgetsWindow(this);
++	initHandleContextFromWxWidgetsWindow(this, g_window_info.window_main);
+ 	g_mainFrame = this;
+ 	CafeSystem::SetImplementation(this);
+ 
+@@ -1558,7 +1559,7 @@ void MainWindow::OnKeyUp(wxKeyEvent& event)
+ {
+ 	event.Skip();
+ 
+-	if (CafeSystem::IsTextInputActive())
++	if (swkbd::hasKeyboardInputHook())
+ 		return;
+ 
+ 	HotkeySettings::CaptureInput(event);
+@@ -1587,7 +1588,8 @@ void MainWindow::OnKeyDown(wxKeyEvent& event)
+ 
+ void MainWindow::OnChar(wxKeyEvent& event)
+ {
+-	CafeSystem::NotifyTextInput(event.GetUnicodeKey());
++	if (swkbd::hasKeyboardInputHook())
++		swkbd::keyInput(event.GetUnicodeKey());
+ 
+ 	// event.Skip();
+ }
+diff --git a/src/gui/wxgui/PadViewFrame.cpp b/src/gui/wxgui/PadViewFrame.cpp
+index 71a69fee..5e2b336b 100644
+--- a/src/gui/wxgui/PadViewFrame.cpp
++++ b/src/gui/wxgui/PadViewFrame.cpp
+@@ -6,6 +6,7 @@
+ 
+ #include "config/ActiveSettings.h"
+ #include "Cafe/CafeSystem.h"
++#include "Cafe/OS/libs/swkbd/swkbd.h"
+ #ifdef ENABLE_OPENGL
+ #include "wxgui/canvas/OpenGLCanvas.h"
+ #endif
+@@ -33,7 +34,7 @@ extern WindowSystem::WindowInfo g_window_info;
+ PadViewFrame::PadViewFrame(wxFrame* parent)
+ 	: wxFrame(nullptr, wxID_ANY, _("GamePad View"), wxDefaultPosition, wxDefaultSize, wxMINIMIZE_BOX | wxMAXIMIZE_BOX | wxSYSTEM_MENU | wxCAPTION | wxCLIP_CHILDREN | wxRESIZE_BORDER | wxCLOSE_BOX | wxWANTS_CHARS)
+ {
+-	g_window_info.window_pad = initHandleContextFromWxWidgetsWindow(this);
++	initHandleContextFromWxWidgetsWindow(this, g_window_info.window_pad);
+ 
+ 	SetIcon(wxICON(M_WND_ICON128));
+ 	wxWindow::EnableTouchEvents(wxTOUCH_PAN_GESTURES);
+@@ -163,7 +164,7 @@ void PadViewFrame::OnKeyUp(wxKeyEvent& event)
+ {
+ 	event.Skip();
+ 
+-	if (CafeSystem::IsTextInputActive())
++	if (swkbd::hasKeyboardInputHook())
+ 		return;
+ 
+ 	const auto code = event.GetKeyCode();
+@@ -187,7 +188,8 @@ void PadViewFrame::OnGesturePan(wxPanGestureEvent& event)
+ 
+ void PadViewFrame::OnChar(wxKeyEvent& event)
+ {
+-	CafeSystem::NotifyTextInput(event.GetUnicodeKey());
++	if (swkbd::hasKeyboardInputHook())
++		swkbd::keyInput(event.GetUnicodeKey());
+ 
+ 	event.Skip();
+ }
+diff --git a/src/gui/wxgui/helpers/wxHelpers.cpp b/src/gui/wxgui/helpers/wxHelpers.cpp
+index bc91dd04..46449d3b 100644
+--- a/src/gui/wxgui/helpers/wxHelpers.cpp
++++ b/src/gui/wxgui/helpers/wxHelpers.cpp
+@@ -188,9 +188,8 @@ uint32 KeyEventToUnicode(const wxKeyEvent& event)
+ #endif
+ }
+ 
+-WindowSystem::WindowHandleInfo initHandleContextFromWxWidgetsWindow(wxWindow* wxw)
++void initHandleContextFromWxWidgetsWindow(wxWindow* wxw, WindowSystem::WindowHandleInfo& handleInfo)
+ {
+-	WindowSystem::WindowHandleInfo handleInfo;
+ #if BOOST_OS_WINDOWS
+ 	handleInfo.backend = WindowSystem::WindowHandleInfo::Backend::Windows;
+ 	handleInfo.surface = reinterpret_cast<void*>(wxw->GetHWND());
+@@ -225,5 +224,4 @@ WindowSystem::WindowHandleInfo initHandleContextFromWxWidgetsWindow(wxWindow* wx
+ 	handleInfo.backend = WindowSystem::WindowHandleInfo::Backend::Cocoa;
+ 	handleInfo.surface = reinterpret_cast<void*>(wxw->GetHandle());
+ #endif
+-	return handleInfo;
+ }
+diff --git a/src/input/CMakeLists.txt b/src/input/CMakeLists.txt
+index 9f7dcfff..01eedc53 100644
+--- a/src/input/CMakeLists.txt
++++ b/src/input/CMakeLists.txt
+@@ -87,6 +87,21 @@ if (HAS_WIIMOTE)
+ endif ()
+ 
+ 
++if(ANDROID)
++	target_sources(CemuInput PRIVATE
++		api/Android/AndroidController.cpp
++		api/Android/AndroidController.h
++		api/Android/AndroidControllerProvider.cpp
++		api/Android/AndroidControllerProvider.h
++		api/Android/ControllerManager.cpp
++		api/Android/ControllerManager.h
++		api/Device/DeviceController.cpp
++		api/Device/DeviceController.h
++		api/Device/DeviceControllerProvider.cpp
++		api/Device/DeviceControllerProvider.h
++	)
++endif()
++
+ if(ENABLE_SDL)
+ 	target_sources(CemuInput PRIVATE
+ 		api/SDL/SDLController.cpp
+@@ -104,6 +119,10 @@ target_link_libraries(CemuInput PRIVATE
+ 	CemuGui
+ )
+ 
++if (ENABLE_HIDAPI)
++	target_link_libraries(CemuInput PRIVATE hidapi::hidapi)
++endif()
++
+ if (ENABLE_BLUEZ)
+ 	target_link_libraries(CemuInput PRIVATE bluez::bluez)
+ endif ()
+diff --git a/src/input/ControllerFactory.cpp b/src/input/ControllerFactory.cpp
+index 3827e1d4..1382db4c 100644
+--- a/src/input/ControllerFactory.cpp
++++ b/src/input/ControllerFactory.cpp
+@@ -22,6 +22,11 @@
+ #include "input/api/SDL/SDLController.h"
+ #endif
+ 
++#if BOOST_PLAT_ANDROID
++#include "input/api/Android/AndroidController.h"
++#include "input/api/Device/DeviceController.h"
++#endif
++
+ ControllerPtr ControllerFactory::CreateController(InputAPI::Type api, std::string_view uuid,
+                                                   std::string_view display_name)
+ {
+@@ -104,6 +109,12 @@ ControllerPtr ControllerFactory::CreateController(InputAPI::Type api, std::strin
+ 			const auto index = ConvertString<uint32>(uuid);
+ 			return std::make_shared<NativeWiimoteController>(index);
+ 		}
++#endif
++#if BOOST_PLAT_ANDROID
++	case InputAPI::Android:
++		return std::make_shared<AndroidController>(uuid, display_name);
++	case InputAPI::Device:
++		return std::make_shared<DeviceController>();
+ #endif
+ 	default:
+ 		throw std::invalid_argument(fmt::format("unhandled controller api: {}", api));
+@@ -175,6 +186,12 @@ ControllerProviderPtr ControllerFactory::CreateControllerProvider(InputAPI::Type
+ #if HAS_WIIMOTE
+ 	case InputAPI::Wiimote:
+ 		return std::make_shared<WiimoteControllerProvider>();
++#endif
++#if BOOST_PLAT_ANDROID
++	case InputAPI::Android:
++		return std::make_shared<AndroidControllerProvider>();
++	case InputAPI::Device:
++		return std::make_shared<DeviceControllerProvider>();
+ #endif
+ 	default:
+ 		cemu_assert_debug(false);
+diff --git a/src/input/api/SDL/SDLControllerProvider.h b/src/input/api/SDL/SDLControllerProvider.h
+index e67eb067..9fdcfac4 100644
+--- a/src/input/api/SDL/SDLControllerProvider.h
++++ b/src/input/api/SDL/SDLControllerProvider.h
+@@ -1,4 +1,5 @@
+ #pragma once
++#ifdef HAS_SDL
+ #include <SDL3/SDL_joystick.h>
+ #include "input/motion/MotionHandler.h"
+ #include "input/api/ControllerProvider.h"
+@@ -67,3 +68,5 @@ private:
+ 
+ 	inline static std::unordered_map<SDL_JoystickID, MotionState> s_motion_states{};
+ };
++
++#endif // HAS_SDL
+diff --git a/src/input/emulated/EmulatedController.cpp b/src/input/emulated/EmulatedController.cpp
+index e450b0cc..0b91380c 100644
+--- a/src/input/emulated/EmulatedController.cpp
++++ b/src/input/emulated/EmulatedController.cpp
+@@ -264,6 +264,12 @@ void EmulatedController::clear_controllers()
+ float EmulatedController::get_axis_value(uint64 mapping) const
+ {
+ 	std::shared_lock lock(m_mutex);
++	const auto overriddenAxisMappingIt = m_overriddenAxisMappings.find(mapping);
++	if (overriddenAxisMappingIt != m_overriddenAxisMappings.cend() && overriddenAxisMappingIt->second != 0.0f)
++	{
++		return overriddenAxisMappingIt->second;
++	}
++
+ 	const auto it = m_mappings.find(mapping);
+ 	if (it != m_mappings.cend())
+ 	{
+@@ -275,9 +281,27 @@ float EmulatedController::get_axis_value(uint64 mapping) const
+ 	return 0;
+ }
+ 
++void EmulatedController::setButtonValue(uint64 mapping, bool value)
++{
++	std::shared_lock lock(m_mutex);
++	m_overriddenButtonMappings[mapping] = value;
++
++}
++void EmulatedController::setAxisValue(uint64 mapping, float value)
++{
++	std::shared_lock lock(m_mutex);
++	m_overriddenAxisMappings[mapping] = value;
++}
++
+ bool EmulatedController::is_mapping_down(uint64 mapping) const
+ {
+ 	std::shared_lock lock(m_mutex);
++	const auto overriddenButtonMappingIt = m_overriddenButtonMappings.find(mapping);
++	if (overriddenButtonMappingIt != m_overriddenButtonMappings.cend() && overriddenButtonMappingIt->second)
++	{
++		return true;
++	}
++
+ 	const auto it = m_mappings.find(mapping);
+ 	if (it != m_mappings.cend())
+ 	{
+diff --git a/src/input/emulated/VPADController.cpp b/src/input/emulated/VPADController.cpp
+index a791c5fe..e5edcf6a 100644
+--- a/src/input/emulated/VPADController.cpp
++++ b/src/input/emulated/VPADController.cpp
+@@ -1,5 +1,6 @@
+ #include "input/emulated/VPADController.h"
+ #include "input/api/Controller.h"
++#include <mutex>
+ #ifdef HAS_SDL
+ #include "input/api/SDL/SDLController.h"
+ #endif
+@@ -238,10 +239,10 @@ void VPADController::update_touch(VPADStatus_t& status)
+ 
+ void VPADController::update_motion(VPADStatus_t& status)
+ {
++	auto& input_manager = InputManager::instance();
+ 	if (has_motion())
+ 	{
+-		auto motionSample = get_motion_data();
+-
++		MotionSample motionSample = get_motion_data();
+ 		glm::vec3 acc;
+ 		motionSample.getVPADAccelerometer(&acc[0]);
+ 		//const auto& acc = motionSample.getVPADAccelerometer();
+@@ -282,7 +283,6 @@ void VPADController::update_motion(VPADStatus_t& status)
+ 	}
+ 
+ 	bool pad_view;
+-	auto& input_manager = InputManager::instance();
+ 	if (const auto right_mouse = input_manager.get_right_down_mouse_info(&pad_view))
+ 	{
+ 		const Vector2<float> mousePos(right_mouse->x, right_mouse->y);
+@@ -637,7 +637,7 @@ bool VPADController::set_default_mapping(const std::shared_ptr<ControllerBase>&
+ 		}
+ 		break;
+ 	}
+-#endif
++#endif // HAS_SDL
+ 	case InputAPI::XInput:
+ 	{
+ 		mapping =
+diff --git a/src/main.cpp b/src/main.cpp
+index 9a31de06..d64d0e1c 100644
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -222,6 +222,8 @@ void HandlePostUpdate()
+ 
+ void ToolShaderCacheMerger();
+ 
++void gui_create();
++
+ #if BOOST_OS_WINDOWS
+ 
+ // entrypoint for release builds
+@@ -254,6 +256,7 @@ int main(int argc, char* argv[])
+ 	return 0;
+ }
+ 
++#elif BOOST_PLAT_ANDROID
+ #else
+ 
+ int BreathOfTheWildChildProcessMain();
+diff --git a/src/util/CMakeLists.txt b/src/util/CMakeLists.txt
+index dee41a5b..4dd674c0 100644
+--- a/src/util/CMakeLists.txt
++++ b/src/util/CMakeLists.txt
+@@ -36,6 +36,7 @@ add_library(CemuUtil
+   helpers/StringParser.h
+   helpers/SystemException.h
+   helpers/TempState.h
++  helpers/ZArchiveHelpers.h
+   helpers/ZipArchive.h
+   highresolutiontimer/HighResolutionTimer.cpp
+   highresolutiontimer/HighResolutionTimer.h
+@@ -74,7 +75,12 @@ if(WIN32)
+ 	target_sources(CemuUtil PRIVATE MemMapper/MemMapperWin.cpp)
+ 	target_sources(CemuUtil PRIVATE SystemInfo/SystemInfoWin.cpp)
+ elseif(UNIX)
+-	target_sources(CemuUtil PRIVATE Fiber/FiberUnix.cpp)
++  if(ANDROID)
++    target_sources(CemuUtil PRIVATE Fiber/FiberFContext.cpp)
++    target_link_libraries(CemuUtil PRIVATE Boost::context)
++  else()
++    target_sources(CemuUtil PRIVATE Fiber/FiberUContext.cpp)
++  endif()
+ 	target_sources(CemuUtil PRIVATE MemMapper/MemMapperUnix.cpp)
+ 	target_sources(CemuUtil PRIVATE SystemInfo/SystemInfoUnix.cpp)
+ 	if(NOT APPLE)
+diff --git a/vcpkg.json b/vcpkg.json
+index f6cfa784..c72a4b9d 100644
+--- a/vcpkg.json
++++ b/vcpkg.json
+@@ -20,7 +20,8 @@
+           "name": "udev",
+           "platform": "linux"
+         }
+-      ]
++      ],
++      "platform": "!android"
+     },
+     "boost-tokenizer",
+     "boost-container",
+@@ -31,7 +32,23 @@
+     "boost-signals2",
+     "boost-ptr-container",
+     "boost-static-string",
++    {
++      "name": "boost-iostreams",
++      "platform": "android"
++    },
++    {
++      "name": "boost-stacktrace",
++      "platform": "android"
++    },
++    {
++      "name": "boost-context",
++      "platform": "android"
++    },
+     "boost-random",
++    {
++      "name": "hidapi",
++      "platform": "!android"
++    },
+     {
+       "name": "fmt",
+       "version>=": "12.1.0"
+@@ -48,7 +65,8 @@
+       "default-features": false,
+       "features": [
+         "debug-support"
+-      ]
++      ],
++      "platform": "!android"
+     },
+     "openssl",
+     {
+@@ -73,6 +91,10 @@
+     "libusb"
+   ],
+   "overrides": [
++    {
++      "name": "fmt",
++      "version": "12.1.0"
++    },
+     {
+       "name": "glslang",
+       "version": "15.1.0"
+@@ -82,4 +104,4 @@
+       "version": "3.3.3"
+     }
+   ]
+-}
++}
+\ No newline at end of file
+diff --git a/src/input/api/Device/DeviceController.h b/src/input/api/Device/DeviceController.h
+index b4ed43b8..b0550f19 100644
+--- a/src/input/api/Device/DeviceController.h
++++ b/src/input/api/Device/DeviceController.h
+@@ -2,6 +2,7 @@
+ 
+ #include "input/api/InputAPI.h"
+ #include "input/api/Controller.h"
++#include "input/motion/MotionHandler.h"
+ #include "DeviceControllerProvider.h"
+ 
+ class DeviceController : public Controller<DeviceControllerProvider>

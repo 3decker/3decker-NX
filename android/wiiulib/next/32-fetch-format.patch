@@ -1,0 +1,18 @@
+From https://github.com/HamzaDevz/Cemu commit af6de6195d32f489d0f237fc29e0637d19407d3e by HamzaDevz, MPL-2.0
+Here: only its FetchShader.cpp part
+
+diff --git a/src/Cafe/HW/Latte/Core/FetchShader.cpp b/src/Cafe/HW/Latte/Core/FetchShader.cpp
+index 0a0022d0..81b7c54c 100644
+--- a/src/Cafe/HW/Latte/Core/FetchShader.cpp
++++ b/src/Cafe/HW/Latte/Core/FetchShader.cpp
+@@ -217,7 +217,9 @@ void _fetchShaderDecompiler_parseInstruction_VTX_SEMANTIC(LatteFetchShader* pars
+ 	auto endianSwap = instr->getField_ENDIAN_SWAP();
+ 
+ 	uint32 attribSize = LatteShaderRecompiler_getAttributeSize(dataFormat);
+-	cemu_assert(attribSize > 0);
++	// a shader cache can hold a fetch shader of a format not known here: a hard assert would stop the game while it opens. It counts as nothing, as in 0.5
++	if (attribSize == 0)
++		cemuLog_log(LogType::Force, "Fetch shader uses unsupported attribute format 0x{:x}", (uint32)dataFormat);
+ 	uint32 offsetAfterAttrib = offset + attribSize;
+ 
+ 	// get buffer

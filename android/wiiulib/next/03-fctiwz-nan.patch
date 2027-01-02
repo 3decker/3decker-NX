@@ -1,0 +1,66 @@
+By 3decker, MPL-2.0 as the files it changes
+
+diff --git a/src/Cafe/HW/Espresso/Interpreter/PPCInterpreterFPU.cpp b/src/Cafe/HW/Espresso/Interpreter/PPCInterpreterFPU.cpp
+index 2c99b84c..3afb2e42 100644
+--- a/src/Cafe/HW/Espresso/Interpreter/PPCInterpreterFPU.cpp
++++ b/src/Cafe/HW/Espresso/Interpreter/PPCInterpreterFPU.cpp
+@@ -236,7 +236,11 @@ void PPCInterpreter_FCTIWZ(PPCInterpreter_t* hCPU, uint32 Opcode)
+ 
+ 	double b = hCPU->fpr[frB].fpr;
+ 	uint64 v;
+-	if (b > (double)0x7FFFFFFF)
++	if (b != b) // 3DECKER: NaN -> 0x80000000 as on PPC (a cast gives 0 on ARM)
++	{
++		v = (uint64)0x80000000;
++	}
++	else if (b > (double)0x7FFFFFFF)
+ 	{
+ 		v = (uint64)0x7FFFFFFF;
+ 	}
+@@ -266,7 +270,11 @@ void PPCInterpreter_FCTIW(PPCInterpreter_t* hCPU, uint32 Opcode)
+ 
+ 	double b = hCPU->fpr[frB].fpr;
+ 	uint64 v;
+-	if (b > (double)0x7FFFFFFF)
++	if (b != b) // 3DECKER: NaN -> 0x80000000 as on PPC (a cast gives 0 on ARM)
++	{
++		v = (uint64)0x80000000;
++	}
++	else if (b > (double)0x7FFFFFFF)
+ 	{
+ 		v = (uint64)0x7FFFFFFF;
+ 	}
+diff --git a/src/Cafe/HW/Espresso/Recompiler/BackendAArch64/BackendAArch64.cpp b/src/Cafe/HW/Espresso/Recompiler/BackendAArch64/BackendAArch64.cpp
+index 5bc0e0d4..af9beed0 100644
+--- a/src/Cafe/HW/Espresso/Recompiler/BackendAArch64/BackendAArch64.cpp
++++ b/src/Cafe/HW/Espresso/Recompiler/BackendAArch64/BackendAArch64.cpp
+@@ -1302,7 +1302,13 @@ void AArch64GenContext_t::fpr_r_r(IMLInstruction* imlInstruction)
+ 
+ 	if (imlInstruction->operation == IMLOperation::OP_FPR_FLOAT_TO_INT)
+ 	{
+-		fcvtzs(gpReg<WReg>(imlRegR), fpReg<DReg>(imlRegA));
++		// 3DECKER: like x86 cvttsd2si and PPC, NaN becomes 0x80000000 (AArch64 fcvtzs gives 0)
++		WReg regR = gpReg<WReg>(imlRegR);
++		DReg regA = fpReg<DReg>(imlRegA);
++		fcvtzs(regR, regA);
++		mov(TEMP_GPR1.WReg, 0x80000000);
++		fcmp(regA, regA);
++		csel(regR, TEMP_GPR1.WReg, regR, Cond::VS);
+ 		return;
+ 	}
+ 	else if (imlInstruction->operation == IMLOperation::OP_FPR_INT_TO_FLOAT)
+@@ -1358,7 +1364,13 @@ void AArch64GenContext_t::fpr_r_r(IMLInstruction* imlInstruction)
+ 	}
+ 	else if (imlInstruction->operation == IMLOperation::OP_FPR_FCTIWZ)
+ 	{
+-		fcvtzs(regR, regA);
++		// 3DECKER: PPC fctiwz saturates to a 32-bit integer (NaN -> 0x80000000). fcvtzs on D registers converted to
++		// 64 bits, so out-of-range values kept wrong low bits, and NaN became 0. Match the x86 backend: 32-bit result, upper half zero.
++		fcvtzs(TEMP_GPR1.WReg, regA);
++		mov(TEMP_GPR2.WReg, 0x80000000);
++		fcmp(regA, regA);
++		csel(TEMP_GPR1.WReg, TEMP_GPR2.WReg, TEMP_GPR1.WReg, Cond::VS);
++		fmov(aliasAs<SReg>(regR), TEMP_GPR1.WReg);
+ 	}
+ 	else
+ 	{

@@ -5,4 +5,4 @@
 # A patch that changes after that makes the record old: the library has to be built and recorded again.
 engine	aar	library	patches	fragments	without	build_id	patches_sha256
 gamecube-wii	android/gclib/dolphin-gc.aar	libmain.so	android/gclib/dolphin-2609b-textures.patch	gamecube-wii-memoria-texturas	c99e2a329e65781818bf9bbe5d6847273d50e42b	cddf18ad0eb62551485dcee3487e50c46693259e	faac63dcd8c3b1565bad7ac405ad49a2f2d851aa416e8cfe9470a599954e3126
-wiiu	android/wiiulib/cemu-wiiu.aar	libCemuAndroid.so	android/wiiulib/fixes-217/*.patch	wiiu-idioma wiiu-juegos-estables wiiu-menos-tirones	b2cc3c5847878b5563b50507b4e55229e444ec86	2cceba3884afb37420638e68b410fb8778167171	26841e895e29ee9da2300b6548aecbd5c3c456821ee63da64bfd1db8363438cc
+wiiu	android/wiiulib/cemu-wiiu.aar	libCemuAndroid.so	android/wiiulib/fixes-2*/*.patch	wiiu-idioma wiiu-juegos-estables wiiu-menos-tirones wiiu-twilight-princess-minimapa	2cceba3884afb37420638e68b410fb8778167171	02990c5c70aa3525f886defce716e8f83cca93ef	a7d87a984724ec5700ce591dd9d3dbf1e4ce22ad82e21afd77f3efb67cb36774

@@ -1,0 +1,103 @@
+By 3decker, MPL-2.0 as the files it changes
+
+diff --git a/src/Cafe/HW/Espresso/Recompiler/PPCRecompiler.cpp b/src/Cafe/HW/Espresso/Recompiler/PPCRecompiler.cpp
+index 9dcd2aa0..1f6b2419 100644
+--- a/src/Cafe/HW/Espresso/Recompiler/PPCRecompiler.cpp
++++ b/src/Cafe/HW/Espresso/Recompiler/PPCRecompiler.cpp
+@@ -1,3 +1,4 @@
++#include <fstream>
+ #include "Cafe/HW/Espresso/Interpreter/PPCInterpreterInternal.h"
+ #include "PPCFunctionBoundaryTracker.h"
+ #include "PPCRecompiler.h"
+@@ -182,8 +183,28 @@ void PPCRecompiler_attemptEnter(PPCInterpreter_t* hCPU, uint32 enterAddress)
+ }
+ bool PPCRecompiler_ApplyIMLPasses(ppcImlGenContext_t& ppcImlGenContext);
+ 
++// 3DECKER debug: functions starting inside the ranges listed in <log folder>/norec.txt ("start end" in hex per line) stay interpreted
++static std::vector<std::pair<uint32, uint32>> s_noRecompileRanges;
++static void PPCRecompiler_loadNoRecompileRanges()
++{
++	s_noRecompileRanges.clear();
++	std::ifstream f(cemuLog_GetLogFilePath().parent_path() / "norec.txt");
++	std::string line;
++	while (std::getline(f, line))
++	{
++		uint32 a = 0, b = 0;
++		if (sscanf(line.c_str(), "%x %x", &a, &b) == 2 && b > a)
++			s_noRecompileRanges.emplace_back(a, b);
++	}
++	if (!s_noRecompileRanges.empty())
++		cemuLog_log(LogType::Force, "Recompiler: {} address ranges stay interpreted (norec.txt)", s_noRecompileRanges.size());
++}
++
+ PPCRecFunction_t* PPCRecompiler_recompileFunction(PPCFunctionBoundaryTracker::PPCRange_t range, std::set<uint32>& entryAddresses, std::vector<std::pair<MPTR, uint32>>& entryPointsOut, PPCFunctionBoundaryTracker& boundaryTracker)
+ {
++	for (auto& r : s_noRecompileRanges)
++		if (range.startAddress >= r.first && range.startAddress < r.second)
++			return nullptr;
+ 	if (range.startAddress >= PPC_REC_CODE_AREA_END || range.length > PPC_REC_CODE_AREA_END - range.startAddress)
+ 	{
+ 		cemuLog_log(LogType::Force, "Attempting to recompile function outside of allowed code area");
+@@ -704,6 +725,7 @@ void PPCRecompiler_init()
+     PPCRecompiler_initPlatform();
+ 
+ 	cemuLog_log(LogType::Force, "Recompiler initialized");
++	PPCRecompiler_loadNoRecompileRanges();
+ 
+ 	s_ppcRecompilerState.initialized = true;
+ 	s_ppcRecompilerState.recompilerEnableCount = 1; // enabled
+diff --git a/src/Common/ExceptionHandler/ExceptionHandler_posix.cpp b/src/Common/ExceptionHandler/ExceptionHandler_posix.cpp
+index 28bfc038..9521bca2 100644
+--- a/src/Common/ExceptionHandler/ExceptionHandler_posix.cpp
++++ b/src/Common/ExceptionHandler/ExceptionHandler_posix.cpp
+@@ -15,6 +15,9 @@
+ 
+ #if BOOST_PLAT_ANDROID
+ #include <boost/stacktrace.hpp>
++#include <ucontext.h>
++#include <dlfcn.h>
++#include "Cafe/HW/MMU/MMU.h"
+ #endif
+ 
+ #if BOOST_OS_LINUX && !BOOST_PLAT_ANDROID
+@@ -93,6 +96,40 @@ void handlerDumpingSignal(int sig, siginfo_t *info, void *context)
+ 	}
+     CrashLog_WriteLine(fmt::format("Error: signal {}:", sig));
+ #if BOOST_PLAT_ANDROID
++#if defined(__aarch64__)
++	// 3decker: the unwinder stops at the signal frame, so log where the fault really happened
++	if (context)
++	{
++		ucontext_t* uc = (ucontext_t*)context;
++		uint64 pc = uc->uc_mcontext.pc;
++		uint64 faultAddr = (uint64)info->si_addr;
++		CrashLog_WriteLine(fmt::format("Fault address 0x{:016x} host PC 0x{:016x} LR 0x{:016x} SP 0x{:016x}", faultAddr, pc, (uint64)uc->uc_mcontext.regs[30], (uint64)uc->uc_mcontext.sp));
++		if (memory_base && faultAddr >= (uint64)memory_base && faultAddr < (uint64)memory_base + 0x100000000ULL)
++			CrashLog_WriteLine(fmt::format("Fault is in PPC address space: guest address 0x{:08x}", (uint32)(faultAddr - (uint64)memory_base)));
++		Dl_info dli{};
++		if (dladdr((void*)pc, &dli) && dli.dli_fname)
++			CrashLog_WriteLine(fmt::format("Host PC module {} +0x{:x} ({})", dli.dli_fname, pc - (uint64)dli.dli_fbase, dli.dli_sname ? dli.dli_sname : "?"));
++		else
++		{
++			CrashLog_WriteLine("Host PC is not in a loaded library (recompiled PPC code), code around it:");
++			const uint32* code = (const uint32*)(pc & ~3ULL);
++			for (int i = -48; i < 16; i += 8)
++			{
++				std::string line = fmt::format("{:016x}:", (uint64)(code + i));
++				for (int j = 0; j < 8; j++)
++					line += fmt::format(" {:08x}", code[i + j]);
++				CrashLog_WriteLine(line);
++			}
++		}
++		for (int i = 0; i < 31; i += 4)
++		{
++			std::string line;
++			for (int j = i; j < i + 4 && j < 31; j++)
++				line += fmt::format("x{:<2}={:016x} ", j, (uint64)uc->uc_mcontext.regs[j]);
++			CrashLog_WriteLine(line);
++		}
++	}
++#endif
+     CrashLog_WriteLine(to_string(boost::stacktrace::stacktrace()));
+ #else
+ 	void* backtraceArray[128];
