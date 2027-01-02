@@ -63,6 +63,21 @@ The two rate-offset kinds are new in `fpslocker_rows.h` for this config. On the 
 - **Resolved: black screen, 94 % of the draws skipped (Android).** The first scene draws with shaders built into `main` (above), which the split did not read: 24 were missing from the library at the first frame, and the screen stayed black. A phone run's `DM_NVN_SHDUMP` saves showed where they are; with `nxsh_in` the split reads all 202 from the game files, and every one of the 48 shaders the runs saved is among them.
 - **Resolved: the split found no shader.** The 6.2 GB `app_0.nx64.mvgl` was read whole as a loose file. On macOS a `read()` of more than 2 GB fails (`OSError: [Errno 22] Invalid argument`), so the file was left out. Even read whole, its LZ4 entries would not have been decoded. Fixed in the tools: `mvgl.py` reads the 64-bit layout, and `shader_split.py` splits the archives' `shad` entries into jobs, as for a CPK.
 
+## The GPU hang on the Adreno 644 and 650 (3decker-NX, cause not proven)
+
+| Report | GPU | Turnip | App | Frame |
+|---|---|---|---|---|
+| #8317 | Adreno 644 (HONOR REA-NX9) | 27.0.0-R2 (`2648b2059f`) | 2.1.7 | 679 |
+| #7682 | Adreno 644, the same model | 3decker-NX Turnip 2026.12.29 (`8e3d04e2f4`) | 2.1.4 | 965 |
+| #36 | Adreno 650 | 27.0.0-R2 (`2648b2059f`) | 1.5.1 | 14979 |
+
+- **The same place each time:** the game makes 104 submissions a frame, and in all three logs the GPU had finished the 16th of its frame and not the 17th. On the two Adreno 644 it is as the first 3D scene begins, on the Adreno 650 after about five minutes.
+- **What that submission holds** differs: 359 draws (#8317), 292 (#7682), and in #36 so few that it was recorded in about 0.1 ms. No dispatch or indirect draw is in what was being recorded. So it is probably not the amount of work, but something the submission does each frame.
+- **Not the cause:** one driver build (two differ), the resolution scale (0.75 and 1) or the console mode (handheld and docked). The driver gave no page fault in #7682 ("GPU hang or fault, no page fault recorded"); the other two have no fault report. Our own Turnip did not help.
+- **Where it does not happen:** #52 (Adreno 650, 27.0.0-R2), #5155 (Adreno 810) and #7669 (the same Adreno 644 model, two minutes) are rated as working, so it does not come every time.
+- **A guess:** Turnip's low-resolution depth (LRZ), as in [the shadow map of 010093C01F256000](../010093C01F256000/README.md#shadow-maps-on-turnip). Nothing in these logs names it.
+- **What to ask for:** one run with the Turnip render mode **No early depth test (nolrz)**. If it still stops, a run with Advanced settings › **Find what the GPU stops in** at *Passes and compute*: the next report then says which kind of step it was.
+
 ## Open
 
 - **Qualcomm's system driver:** characters draw as black silhouettes (the environment, minimap and UI are right; no `[RED]` line, no failed pipeline), and 16 to 24 fps where Turnip gives 39 to 60: GPU busy about 19.5 ms a frame, but about 39 ms of each frame waits for a command buffer slot's GPU work, with about 104 queue submits a frame. Not investigated yet.
