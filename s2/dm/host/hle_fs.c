@@ -17,6 +17,7 @@
 #include "nup_image.h"
 #include "nx_image.h"
 #include "save_sync.h"
+#include "fs_zeros.h"   // 3DECKER-NX
 #include "fs_missing.h"   // 3DECKER-NX
 #include "fs_zdict.h"     // 3DECKER-NX
 
@@ -1203,6 +1204,7 @@ void dm_fs_time(uint64_t *open_ns, uint64_t *read_ns, uint64_t *read_bytes) {
 // ParallelDecompThread decompressed the 2.4 MB model each time (~750 ms/s). "Not found" fails the model the same way (the game then asks for the .bntx, also missing); the game's own 1x1 flat
 // normal map (Tex/Dummy_Flat_Normal_CmnTex_Chara_DetailMap_Nrm.bntx.zs) in its place loads the model once, and both threads go idle: Mac CPU 412% -> 180% (medians of 5-minute runs).
 // Checked once per entry, at its first open or entry type (4 bytes); DM_ROMFS_ZSTD_CHECK=0 serves such files as stored
+static fs_zeros g_fszeros;   // 3DECKER-NX: for the line before the game's own abort (fs_missing_say)
 #define IMG_ENT_ZCHECKED 0x10   // in memory only: the zstd head check has run for this entry
 #define IMG_ENT_BADZSTD  0x20   // in memory only: ... and found no zstd frame at the start
 #ifndef DM_GAME_ROMFS_SUBST
@@ -1252,6 +1254,7 @@ static int folder_zcheck(int fd, const struct stat *st, const char *path) {
         if (host_path(sp, shp, sizeof shp, NULL)) sfd = open(shp, O_RDONLY);
     }
     static atomic_int n;
+    if (sfd < 0) fs_zeros_note(&g_fszeros, path, h);   // 3DECKER-NX
     if (atomic_fetch_add(&n, 1) < 64) {
         if (sfd >= 0) LOG("[RED] fs %s is not a zstd stream (begins %02x %02x %02x %02x; damaged): served as %.*s (romfs_substitute)", path, h[0], h[1], h[2], h[3], dl, d);
         else LOG("[RED] fs %s is not a zstd stream (begins %02x %02x %02x %02x; damaged): answered \"not found\"%s (DM_ROMFS_ZSTD_CHECK=0 serves it as stored)%s", path, h[0], h[1], h[2], h[3],
@@ -1293,6 +1296,7 @@ static int64_t img_serve(mount_t *m, int64_t k, const char *path) {
                 d = NULL; dl = 0; r = img_subst(m, path, &d, &dl);
                 if (r >= 0) LOG("[RED] fs %s is not a zstd stream (begins %02x %02x %02x %02x; damaged): served as %.*s (romfs_substitute)", path, h[0], h[1], h[2], h[3], dl, d);
                 else LOG("[RED] fs %s is not a zstd stream (begins %02x %02x %02x %02x; damaged): answered \"not found\"%s (DM_ROMFS_ZSTD_CHECK=0 serves it as stored)", path, h[0], h[1], h[2], h[3], d ? ", its substitute is not in the image" : "");
+                if (r < 0) fs_zeros_note(&g_fszeros, path, h);   // 3DECKER-NX
             }
         }
     }
@@ -1306,7 +1310,8 @@ static __thread int g_own_read;   // this thread reads a game file for the host 
 static void fs_opened(const char *path) { if (dm_fs_opened && !g_own_read) dm_fs_opened(path); }
 // 3DECKER-NX: the last of its own files the game asked for and did not get (fs_missing.h): in the log when it stops, crashes or shows an error. Reached by a failed open alone
 static fs_missing g_fsmiss = FS_MISSING_INIT;
-void fs_missing_say(void) { static char t[640]; if (fs_container_text(&g_fsmiss, t, sizeof t)) LOG("before the abort: %s", t); }
+void fs_missing_say(void) { static char t[640]; if (fs_container_text(&g_fsmiss, t, sizeof t)) LOG("before the abort: %s", t);
+    unsigned z = fs_zeros_many(&g_fszeros); if (z) LOG("[RED] fs: the game file %s is damaged on this phone: it and %u more that the game asked for begin with zeros", g_fszeros.first, z - 1); }   // 3DECKER-NX: the launcher reads this line (LogDigest)
 void fs_missing_crash(void) {   // in the signal handler (crash.c): write() alone
     static const char head[] = "[dm] " FS_MISS_HEAD; char b[sizeof head + FS_MISS_TEXT + 1]; size_t k = fs_missing_text(&g_fsmiss, b + sizeof head - 1, FS_MISS_TEXT);
     if (!k) return;

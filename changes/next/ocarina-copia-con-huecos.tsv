@@ -1,0 +1,10 @@
+games	0400486024DEC000
+area	juego
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	7648 6245
+es	Si el juego se cierra solo al cargar una zona y a tu copia le faltan trozos, la app te lo dirá. En ese caso hay que importarlo otra vez desde tus archivos originales: prepararlo de nuevo no lo arregla. Creemos que esa es la causa en dos reportes, pero aún no está confirmado. No lo hemos probado en un teléfono.
+pt	Se o jogo fechar sozinho ao carregar uma área e faltarem partes na sua cópia, o app vai avisar. Nesse caso é preciso importá-lo de novo a partir dos seus arquivos originais: preparar de novo não resolve. Achamos que essa é a causa em dois relatórios, mas ainda não está confirmado. Ainda não testamos em um celular.
+en	If the game closes by itself while an area loads and your copy has missing pieces, the app will tell you. Then it has to be imported again from your original files: preparing it again does not fix it. We think this is the cause in two reports, but it is not confirmed yet. Not tested on a phone.
+source	s2/dm/host/fs_zeros.h, s2/dm/host/hle_fs.c; the card's words come from dm/tools/errors.tsv
