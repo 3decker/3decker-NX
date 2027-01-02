@@ -8816,3 +8816,5 @@ Open the game's Files page and tap Remove game, at the end. Tick the files you w
 Can I save at any moment with save states?	Можно ли сохраняться в любой момент с состояниями игры?
 Yes, in most Switch 1 games. Turn on Save states on the game's Advanced page; it is experimental. The game menu then has Save states. Keep using the game's own save too.	Да, в большинстве игр Switch 1. Включите «Состояния игры» на странице «Расширенные» этой игры; это экспериментальная функция. После этого «Состояния игры» появятся в меню игры. Обычными сохранениями самой игры тоже пользуйтесь.
 Closest topics	Ближайшие темы
+You have {}. The new version is downloaded. Games, builds, saves, mods and settings stay.	У вас {}. Новая версия скачана. Игры, подготовка, сохранения, моды и настройки останутся.
+You have {}, a beta. The new version is downloaded. Games, builds, saves, mods and settings stay.	У вас {}, бета. Новая версия скачана. Игры, подготовка, сохранения, моды и настройки останутся.

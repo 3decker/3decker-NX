@@ -73,7 +73,7 @@ public final class Updates {
     private static boolean waiting;               // Android's question came while the app was in the background
     private static ApkDownload.Want patch;        // 3DECKER-NX: the offer's small update to the installed APK (SmallUpdate), null: the whole version is downloaded
     private static List<PieceList.Item> parts;    // 3DECKER-NX: an app in pieces: what the offer downloads for them, null for the full app
-    private static boolean wholeOnly;             // the release has small updates, and none is for the installed APK or it did not work
+    private static boolean wholeOnly;             // the release has small updates, and none is for the installed APK or it did not work. Only for the page's words: what is downloaded is patch's and parts' matter
     private static long built = -1;               // bytes of the new APK put together from the small update, -1 while none is
     private static WeakReference<Activity> front = new WeakReference<>(null);
     private static final CopyOnWriteArrayList<Runnable> LISTENERS = new CopyOnWriteArrayList<>();
@@ -91,9 +91,12 @@ public final class Updates {
     public static boolean small() { return patch != null || parts != null; }
     /** The consoles the offer brings up to date, none when it is the whole app */
     public static TreeSet<String> consoles() { TreeSet<String> t = new TreeSet<>(); if (parts != null) for (PieceList.Item i : parts) if (!PieceList.BASE.equals(i.key)) t.add(i.key); return t; }
-    public static boolean inPieces() { return parts != null; }
-    /** There are small updates, but not for this app as it is installed: the whole version is downloaded */
-    public static boolean wholeOnly() { return wholeOnly && patch == null && parts == null; }
+    /** What the page says of the download: it is HERE already, only the consoles' PIECES, only what changed (SMALL), the WHOLE version because no small update fits the installed app, or nothing more (PLAIN) */
+    public enum Says { HERE, PIECES, SMALL, WHOLE, PLAIN }
+    public static Says says() {
+        if (phase == Phase.READY || phase == Phase.INSTALLING || phase == Phase.FAILED && failedIn == Phase.INSTALLING && problem.why.next != Problem.Next.AGAIN) return Says.HERE;   // AGAIN: it has to be downloaded once more
+        return parts != null ? Says.PIECES : patch != null ? Says.SMALL : wholeOnly ? Says.WHOLE : Says.PLAIN;
+    }
     /** The small update is here, and the new APK is being put together from it and the installed one */
     public static boolean building() { return built >= 0; }
     /** Whether the version that runs is a beta (a pre-release), as of the last check */
@@ -249,7 +252,7 @@ public final class Updates {
             return;
         }
         boolean whole = parts != null ? PieceList.here(parts) : o.apk.sha256 != null && ApkDownload.have(dir(c), o.apk) == o.apk.size && ApkDownload.apk(dir(c)).isFile();
-        if (whole) patch = null;   // nothing is left to download
+        if (whole) { patch = null; wholeOnly = false; }   // nothing is left to download, and how it came is not known any more
         total = size();
         done = parts == null && o.apk.sha256 == null ? 0 : have(c);
         set(whole ? Phase.READY : done > 0 ? Phase.PAUSED : Phase.FOUND, done > 0 && !whole ? new Problem(Problem.Why.CANCELLED, "from an earlier start") : null);
@@ -362,6 +365,7 @@ public final class Updates {
                 if ((job != mine || phase != Phase.RUNNING) && !useless) return;   // paused, deleted or started again meanwhile
                 built = -1;
                 if (p == null || p.why == Problem.Why.PATCH) patch = null;   // the whole APK is here, or is to be
+                if (p == null) wholeOnly = false;   // it is here: a small update may have brought it
                 if (again != null) parts = again.parts;
                 total = size();
                 done = have(app);
@@ -393,6 +397,7 @@ public final class Updates {
                 if (offer != o || phase != Phase.FOUND) return;
                 patch = less.patch;
                 parts = less.parts;
+                wholeOnly = o != null && !o.patches.isEmpty();
                 total = size();
                 for (Runnable r : LISTENERS) r.run();
             });

@@ -8814,3 +8814,5 @@ How do I remove a game?	게임은 어떻게 삭제하나요?
 Open the game's Files page and tap Remove game, at the end. Tick the files you want to delete too; with nothing ticked, no file is deleted, and a game still in your folders can show again. Your saves stay.	게임의 파일 페이지를 열고 맨 아래의 게임 삭제를 누르세요. 함께 지울 파일을 선택하세요. 아무것도 선택하지 않으면 파일은 지워지지 않으며, 폴더에 남아 있는 게임은 다시 나타날 수 있습니다. 세이브는 그대로 남습니다.
 Can I save at any moment with save states?	상태 저장으로 아무 때나 저장할 수 있나요?
 Yes, in most Switch 1 games. Turn on Save states on the game's Advanced page; it is experimental. The game menu then has Save states. Keep using the game's own save too.	네, 대부분의 Switch 1 게임에서 됩니다. 게임의 고급 페이지에서 상태 저장을 켜세요. 아직 실험 기능입니다. 그러면 게임 메뉴에 상태 저장이 나옵니다. 게임 자체의 저장도 계속 사용하세요.
+You have {}. The new version is downloaded. Games, builds, saves, mods and settings stay.	현재 {}(이)에요. 새 버전을 다운로드했어요. 게임, 준비, 세이브, MOD, 설정은 유지돼요.
+You have {}, a beta. The new version is downloaded. Games, builds, saves, mods and settings stay.	현재 {}(베타)이에요. 새 버전을 다운로드했어요. 게임, 준비, 세이브, MOD, 설정은 유지돼요.

@@ -73,7 +73,7 @@ public class StatesTest {
     Updates.check(a, new Updates.Source() { public Offer newest() { return o; } public Offer own() { return null; } public boolean beta() { return false; } public String notes() { return null; } public void picture(android.content.Context c, String u, int m, java.util.function.Consumer<android.graphics.Bitmap> g) { } });
     for (long t = System.currentTimeMillis(); Updates.phase() == Phase.CHECKING && System.currentTimeMillis() - t < 30000; ) { Runnable r = Handler.Q.poll(1, TimeUnit.SECONDS); if (r != null) r.run(); }
   }
-  static void whole(String what, Offer o) { is(what + ": said", Updates.phase() + " " + (Updates.problem() == null ? null : Updates.problem().why), "FAILED PATCH"); is(what + ": small", Updates.small(), false); is(what + ": size", Updates.size(), o.apk.size); is(what + ": total", Updates.total(), o.apk.size); }
+  static void whole(String what, Offer o) { is(what + ": said", Updates.phase() + " " + (Updates.problem() == null ? null : Updates.problem().why), "FAILED PATCH"); is(what + ": small", Updates.small(), false); is(what + ": size", Updates.size(), o.apk.size); is(what + ": total", Updates.total(), o.apk.size); is(what + ": says", Updates.says(), Updates.Says.WHOLE); }
 
   public static void main(String[] x) throws Exception {
     rel = new File(x[0]); android.content.Context.root = new File(x[1]); android.content.Context.apk = x[2];
@@ -81,25 +81,25 @@ public class StatesTest {
     // a finished download that is deleted: the next one is small again
     Offer o = offer("v2.1.8", "good.patch"); long small = o.patches.get(0).size;
     found(o); is("found", Updates.phase() + " " + Updates.size(), "FOUND " + small);
-    Updates.download(a, false); settle(); is("ready", Updates.phase() + " " + Updates.small(), "READY false");
-    Updates.discard(a); settle(); is("deleted", Updates.phase() + " " + Updates.small() + " " + Updates.size() + " " + Updates.total() + " " + Updates.done(), "FOUND true " + small + " " + small + " 0");
+    is("says small", Updates.says(), Updates.Says.SMALL); Updates.download(a, false); is("says small while it comes", Updates.phase() + " " + Updates.says(), "RUNNING SMALL"); settle(); is("ready", Updates.phase() + " " + Updates.small() + " " + Updates.says(), "READY false HERE");
+    Updates.discard(a); settle(); is("deleted", Updates.phase() + " " + Updates.small() + " " + Updates.size() + " " + Updates.total() + " " + Updates.done(), "FOUND true " + small + " " + small + " 0"); is("deleted says", Updates.says(), Updates.Says.SMALL);
     Updates.download(a, false); settle(); is("ready again", Updates.phase(), Phase.READY); is("the APK", sha(ApkDownload.apk(new File(a.getCacheDir(), "app-update"))), o.apk.sha256);
     // the same after a new start of the app, which finds the whole APK there
-    found(o); is("found whole", Updates.phase(), Phase.READY); Updates.discard(a); settle(); is("deleted after a start", Updates.phase() + " " + Updates.small(), "FOUND true");
+    found(o); is("found whole", Updates.phase() + " " + Updates.says(), "READY HERE"); Updates.discard(a); settle(); is("deleted after a start", Updates.phase() + " " + Updates.small(), "FOUND true");
     // deleted, and Update tapped before the worker answers: what was said is downloaded, and its answer changes nothing
     Updates.download(a, false); settle(); Updates.discard(a); long said = Updates.size(); Updates.download(a, false); settle(); is("at once", Updates.phase() + " " + said, "READY " + o.apk.size); Updates.discard(a); settle();
 
     // paused just as the small update fails: said at once, with the whole size, and nothing is downloaded by itself
     Offer p = offer("v2.1.9", "damaged.patch"); found(p); is("found 2", Updates.small(), true);
     Updates.download(a, false); worked(); Updates.pause(); is("paused", Updates.phase(), Phase.PAUSED); told(); whole("paused as it failed", p);
-    found(p); is("not small again", Updates.phase() + " " + Updates.small(), "FOUND false");
+    found(p); is("not small again", Updates.phase() + " " + Updates.small() + " " + Updates.says(), "FOUND false WHOLE");
     // paused and on again before the word came: no second download of it
     Offer q = offer("v2.1.10", "damaged.patch"); found(q);
     Updates.download(a, false); worked(); Updates.pause(); new File(rel, "damaged.patch").delete(); Updates.download(a, false); worked(); told(); whole("on again", q); is("why", Updates.problem().detail, "it did not work before");
     // deleted as it failed: the whole size is what the page says
     Files.copy(new File(rel, "damaged2.patch").toPath(), new File(rel, "damaged.patch").toPath());
     Offer r = offer("v2.1.11", "damaged.patch"); found(r); Updates.download(a, false); worked(); Updates.discard(a); settle(); is("deleted as it failed", Updates.phase() + " " + Updates.small() + " " + Updates.size(), "FOUND false " + r.apk.size);
-    Updates.download(a, false); settle(); is("the whole one", Updates.phase(), Phase.READY);
+    is("whole offered", Updates.says(), Updates.Says.WHOLE); Updates.download(a, false); is("whole comes", Updates.phase() + " " + Updates.says(), "RUNNING WHOLE"); settle(); is("the whole one", Updates.phase() + " " + Updates.says(), "READY HERE");
     is("nothing installed by itself", Install.commits, 0);
     // an app in pieces: nothing of the one APK is downloaded, nor are the saves copied for one that is here already
     Install.pieces = true; int copies = dev.nxnative.android.UpdateSavesUi.copies;
@@ -111,7 +111,7 @@ public class StatesTest {
     PieceStore.have = new TreeSet<>(List.of("psp")); String from = sha(new File(x[2])).substring(0, 16);
     Offer s = offer("v2.1.12", "good.patch"); s.pieces = List.of(want("v2.1.12", "base.split", "3decker-nx-2.1.12-base.split"), want("v2.1.12", "new.zip", "3decker-nx-2.1.12-piece-psp.split"), want("v2.1.12", "base.split", "3decker-nx-2.1.12-piece-gc.split"),
         want("v2.1.12", "good.patch", "update-piece-psp-2.1.7-to-2.1.12-" + from + ".patch"));
-    long base = new File(rel, "base.split").length(); found(s); is("pieces found", Updates.phase() + " " + Updates.size() + " " + Updates.consoles(), "FOUND " + (small + base) + " [psp]");
+    long base = new File(rel, "base.split").length(); found(s); is("pieces found", Updates.phase() + " " + Updates.size() + " " + Updates.consoles(), "FOUND " + (small + base) + " [psp]"); is("pieces say", Updates.says(), Updates.Says.PIECES);
     int before = dev.nxnative.android.UpdateSavesUi.copies;
     Updates.download(a, false); settle(); is("pieces ready", Updates.phase() + " " + Updates.done(), "READY " + (small + base));
     Updates.discard(a); settle(); is("pieces deleted", Updates.phase() + " " + Updates.done(), "FOUND 0");
@@ -127,12 +127,17 @@ public class StatesTest {
     Install.pieces = false; Updates.download(a, false); settle(); Updates.install(a); settle(); is("the one APK: as before", Updates.phase() + " " + Install.commits + " " + (dev.nxnative.android.UpdateSavesUi.copies - copies), "INSTALLING 1 1");
     // Android's question was cancelled: the download is kept, as the page says, also at the next start, which offers it without downloading; its APK is whole
     File apk = ApkDownload.apk(new File(a.getCacheDir(), "app-update")); var tidy = Updates.class.getDeclaredMethod("tidy", android.content.Context.class); tidy.setAccessible(true);
-    Install.told.failed(new Problem(Problem.Why.ABORTED, "")); is("cancelled", Updates.phase() + " " + Updates.problem().why, "FAILED ABORTED");
+    Install.told.failed(new Problem(Problem.Why.ABORTED, "")); is("cancelled", Updates.phase() + " " + Updates.problem().why + " " + Updates.says(), "FAILED ABORTED HERE");
     tidy.invoke(null, a); ph.set(null, Phase.NONE); found(o); is("kept at the next start", Updates.phase() + " " + sha(apk), "READY " + o.apk.sha256);
     Updates.install(a); settle(); is("and installs", Updates.phase() + " " + Install.commits, "INSTALLING 2"); Install.told.failed(new Problem(Problem.Why.ABORTED, ""));
     // a newer release came meanwhile: the old one is not offered; the version in hand is that release: it goes
     Offer v = offer("v2.1.14", "good.patch"); found(v); is("a newer one", Updates.phase() + " " + Updates.done(), "FOUND 0");
     a.getSharedPreferences("", 0).edit().putString("installing_version", "2.1.7"); tidy.invoke(null, a); is("gone once installed", apk.exists(), false);
+    // a release with no small update at all: the whole one, and no word about one
+    Offer n = offer("v2.1.15", "good.patch"); n = new Offer(n.tag, n.version, "", "3decker-nx.apk", "https://github.com/x/new.zip", n.apk.size, n.apk.sha256, "GitHub", null, false, n.apkHost, List.of());
+    found(n); is("no small one", Updates.phase() + " " + Updates.says() + " " + Updates.size(), "FOUND PLAIN " + n.apk.size); Updates.download(a, false); is("it comes", Updates.says(), Updates.Says.PLAIN); settle(); is("it is here", Updates.phase() + " " + Updates.says(), "READY HERE");
+    // its file went meanwhile: it is downloaded again, and the page says its size again
+    apk.delete(); Updates.install(a); settle(); is("the file is gone", Updates.phase() + " " + Updates.problem().why + " " + Updates.says() + " " + Updates.size(), "FAILED MISMATCH PLAIN " + n.apk.size);
     System.out.println(bad == 0 ? "ok" : bad + " failed"); System.exit(bad == 0 ? 0 : 1);
   }
 }

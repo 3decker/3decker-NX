@@ -330,10 +330,14 @@ public final class UpdatePage extends Activity {
     }
 
     private String facts(Offer o) {
+        Updates.Says says = Updates.says();
+        if (says == Updates.Says.HERE)   // 3DECKER-NX: nothing more is downloaded, so neither a size nor how it comes
+            return Lang.format(this, Updates.runningBeta() ? "You have {}, a beta. The new version is downloaded. Games, builds, saves, mods and settings stay."
+                    : "You have {}. The new version is downloaded. Games, builds, saves, mods and settings stay.", haveVersion());
         return Lang.format(this, Updates.runningBeta() ? "You have {}, a beta. {} from {}. Games, builds, saves, mods and settings stay."
                 : "You have {}. {} from {}. Games, builds, saves, mods and settings stay.", haveVersion(), Problem.mb(Updates.size()), o.sourceName)
-                + (Updates.inPieces() ? " " + Lang.any(this, "Only what changed in the consoles you have.") : Updates.small() ? " " + Lang.format(this, "Only what changed is downloaded; the whole version is {}.", Problem.mb(o.apk.size))
-                : Updates.wholeOnly() ? " " + Lang.any(this, "The whole version is downloaded: a small update does not fit the app as it is installed here.") : "");   // 3DECKER-NX
+                + (says == Updates.Says.PIECES ? " " + Lang.any(this, "Only what changed in the consoles you have.") : says == Updates.Says.SMALL ? " " + Lang.format(this, "Only what changed is downloaded; the whole version is {}.", Problem.mb(o.apk.size))
+                : says == Updates.Says.WHOLE ? " " + Lang.any(this, "The whole version is downloaded: a small update does not fit the app as it is installed here.") : "");   // 3DECKER-NX
     }
 
     // ---- The state: its words and its buttons

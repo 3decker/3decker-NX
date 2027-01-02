@@ -5572,6 +5572,23 @@
    ]
   },
   {
+   "id": "2.1.9-ventana-de-gracias-cerrar",
+   "version": "2.1.9",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La ventana de saludo del equipo («¡Feliz Año Nuevo!» o la bienvenida) tiene ahora un botón Cerrar, y también se cierra con Atrás. Si la cierras así, no se envía nada y no vuelve a salir. El botón ¡Gracias! sigue igual. Aún no lo hemos probado en un teléfono.",
+    "pt": "A janela de saudação da equipe («Feliz Ano Novo!» ou as boas-vindas) agora tem um botão Fechar, e também fecha com Voltar. Se você a fecha assim, nada é enviado e ela não aparece de novo. O botão Obrigado! continua igual. Ainda não testamos em um celular.",
+    "en": "The team's greeting window (\"Happy New Year!\" or the welcome) now has a Close button, and Back closes it too. Closed that way, nothing is sent and it does not come back. The Thank you! button is the same as before. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.9-turnip-bucles-sin-perder-hilos",
    "version": "2.1.9",
    "date": "-",
@@ -6956,6 +6973,23 @@
     "en": "New Automatic tuning (off; in Settings › Graphics): while you play, the app measures the game on your phone, tries one change at a time and keeps only what clearly helps: a lower resolution, the graphics chip's speed left to the phone, or 30 fps where the game keeps its speed. You choose smoother, balanced, or cooler with more battery. It remembers this for each game, tells you what it did and why, and never changes your settings. It does not work on phones with a Mali graphics chip or in Switch 2 games yet. Not measured on a phone."
    },
    "area": "ajustes"
+  },
+  {
+   "id": "2.1.9-actualizacion-pequena-texto",
+   "version": "2.1.9",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La página de la actualización ya no dice que se descarga la versión completa cuando solo se descargó lo que cambió. Al terminar, dice que la nueva versión ya está descargada. Lo que se descarga es lo mismo que antes. Aún no lo hemos probado en un teléfono.",
+    "pt": "A página da atualização não diz mais que a versão completa é baixada quando só foi baixado o que mudou. Ao terminar, ela diz que a nova versão já foi baixada. O que é baixado é o mesmo de antes. Ainda não testamos em um celular.",
+    "en": "The update page no longer says that the whole version is downloaded when only what changed was. When it ends, it says that the new version is downloaded. What is downloaded is the same as before. Not tested on a phone yet."
+   },
+   "area": "app"
   },
   {
    "id": "2.1.9-aca-neogeo-sonido",

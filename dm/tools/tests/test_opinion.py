@@ -227,15 +227,26 @@ class Source(unittest.TestCase):
         self.assertIn('static final int THANKS_MAX = 500;', (J / 'Opinion.java').read_text(encoding='utf-8'))
         self.assertNotIn('LIMITS', js)
 
-    def test_the_test_app_closes_the_thanks_without_sending(self):
-        """Wishes' Close: only in the test app (BuildConfig.NX_TEST), it makes and sends no thank-you and the window does not come back by itself"""
+    def test_the_thanks_closes_without_sending(self):
+        """Wishes' Close and Back, in every app: no thank-you is made or sent and the window does not come back; Thank you! still sends"""
         w = (J / 'Wishes.java').read_text(encoding='utf-8')
         self.assertEqual(w.count('"Close"'), 1)
-        at = w.index('if (BuildConfig.NX_TEST && count) sh.setNegativeButton("Close"')
-        close = w[at:w.index('\n        });', at)]
-        self.assertIn('putBoolean(TEST_CLOSED, true)', close)
-        self.assertNotRegex(close, r'\b(thank|send)\(')
-        self.assertIn('if (BuildConfig.NX_TEST && Prefs.of(a).getBoolean(TEST_CLOSED, false)) return NOT_DUE;', w)
+        counts = w[w.index('if (count) {'):w.index('} else sh.setMessage(words);')]   # the window that sends, no other
+        self.assertIn('sh.setNegativeButton("Close", (x, b) -> close(a));', counts)
+        self.assertIn('sh.setOnCancelListener(x -> close(a));', counts)
+        self.assertNotIn('setCancelable(false)', w)
+        self.assertIn('if (count) dialog.setCanceledOnTouchOutside(false);', w)
+        close = w[w.index('private static void close('):w.index('private static void thank(')]
+        self.assertIn('putBoolean(CLOSED, true)', close)
+        self.assertNotRegex(close.split('{', 1)[1], r'\b(thank|send)\(|OWED|\bID\b')
+        due = w[w.index('private static int due('):w.index('/** Home may be free now')]
+        self.assertIn('if (Prefs.of(a).getBoolean(CLOSED, false)) return NOT_DUE;', due)
+        self.assertLess(due.index('CLOSED'), due.index('if (!thanked(a)) return w;'))
+        yes = w[w.index('sh.setPositiveButton("Thank you!"'):w.index('sh.setOnDismissListener(')]
+        self.assertRegex(yes, r'if \(!count\) return;\s+thank\(a\);\s+send\(a\);')
+        for l in I18N.glob('*.tsv'):
+            rows = {r.split('\t')[0] for r in l.read_text(encoding='utf-8').splitlines()}
+            self.assertEqual({'Close', 'Thank you!'} - rows, set(), l.name)
 
 
 if __name__ == '__main__':
