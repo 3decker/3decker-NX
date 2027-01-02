@@ -110,7 +110,7 @@ public final class StatsOverlay {
                 if (!k.equals(key)) { view.setText(t); key = k; }   // the same text again would lay the window out again for nothing
                 place();
             }
-            if (ticks++ % 10 == 9) android.util.Log.i("nxoverlay", String.format(Locale.ROOT, "[overlay] game pictures %.1f a second, %d since it was opened", stats.lastRate(), source.frames()));
+            if (ticks++ % 10 == 9) android.util.Log.i("nxoverlay", String.format(Locale.ROOT, "game pictures %.1f a second, %d since it was opened", stats.lastRate(), source.frames()));
         }
 
         /** The player's place and style (Hud.margins), clear of the window's round corners and the camera (OverlayInset), as over a Switch game */

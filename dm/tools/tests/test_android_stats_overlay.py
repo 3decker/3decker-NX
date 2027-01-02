@@ -86,7 +86,7 @@ public class StatsRun {
         lp = (FrameLayout.LayoutParams) v.getLayoutParams(); check(lp.topMargin == 0 && lp.bottomMargin == 30, "a bottom place");
         playing = false; int t = Overlay.ticks; turn(); check(Overlay.ticks == t && Overlay.stills == 1, "a menu: nothing read"); playing = true;
         for (int i = 0; i < 12; i++) turn();
-        check(android.util.Log.last.equals("[overlay] game pictures 60.0 a second, 7 since it was opened"), "the log: " + android.util.Log.last);
+        check(android.util.Log.last.equals("game pictures 60.0 a second, 7 since it was opened"), "the log: " + android.util.Log.last);
         count = -1; turn(); check(v.vis == android.view.View.GONE, "nothing to say: no block"); count = 8;
         s.pause(); check(root.kids.isEmpty() && Handler.due.isEmpty(), "out of sight: gone"); s.resume(); s.resume(); check(root.kids.size() == 1 && Handler.due.size() == 1, "back, once");
         items.clear(); acts.clear(); s.menu(items, acts); check(items.get(0).equals("Hide the overlay over the game"), items.get(0)); acts.get(0).run();
