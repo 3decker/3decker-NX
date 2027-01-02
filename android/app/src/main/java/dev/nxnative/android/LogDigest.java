@@ -177,6 +177,7 @@ final class LogDigest {
     // 3DECKER-NX: a 32-bit game's heap region below what such games need and a fault in its translated code (the tool's A32_HEAP_RX / A32_FAULT_RX)
     private static final Pattern PIPE_LEFT_RX = Pattern.compile("^\\[dm\\] \\[vk\\] graphics crash memory: .*, left out at the next starts", FLAGS);   // vka_pso.c build_explain, in the crash report
     private static final Pattern FILE_DAMAGED_RX = Pattern.compile("^\\[dm\\] \\[RED\\] fs: the game file .+ is damaged on this phone: ", FLAGS);   // dm/host/fs_reads.h, after the crash line
+    private static final String HOLES = " with zeros";   // 3DECKER-NX: s2/dm/host/hle_fs.c, the same line for a copy with holes (Ocarina of Time)
     private static final Pattern A32_HEAP_RX = Pattern.compile("^\\[dm\\] \\[RED\\] a32: the heap region is (\\d+) MB, less than", FLAGS);
     private static final Pattern A32_FAULT_RX = Pattern.compile("^\\[dm\\] a32: the fault \\((?:read|write) (0x[0-9a-f]+|\\(nil\\))\\) is in the translation of ", FLAGS);
     // a crash in a host function the game called (with the crash's own addr=null): a null the game passed on, as a failed allocation's (the tool's A32_HOSTCALL_RX)
@@ -230,7 +231,7 @@ final class LogDigest {
     String ready = "-";
     /** 3DECKER-NX: the 32-bit heap region's MB when the log says it is short (0: not said), and whether the last fault in translated 32-bit code was near 0 */
     int a32Heap;
-    boolean a32Null, filesDamaged, pipeLeft;
+    boolean a32Null, filesDamaged, filesHoles, pipeLeft;   // filesHoles: many files begin with zeros, a strong sign of a bad copy and no proof (no checksum was compared)
     /** 3DECKER-NX: the last line that says the game's own memory gave nothing, the first of its Break lines after it, and whether the log counts aligned blocks (MemLevel.ROOM) */
     private static final Pattern GAME_MEM_RX = Pattern.compile("^\\[dm\\] (?:\\[RED\\] (?:StandardAllocator::Allocate: refused: |a32: heap .* could not give )"
             + "|\\[game\\] .*(?i:fail(?:ed|s|ure)? to allocate|(?:cannot|can't|could not|couldn't) allocate|out of memory|not enough memory))", FLAGS);
@@ -308,7 +309,7 @@ final class LogDigest {
             m = MODULE_RX.matcher(line);
             if (m.lookingAt()) { gameMods.add(m.group(1) != null ? m.group(1) : m.group(2)); return; }
             if (line.contains("aligned so far ")) { alignedBlocks = true; return; }
-            if (FILE_DAMAGED_RX.matcher(line).lookingAt()) { filesDamaged = true; return; }
+            if (FILE_DAMAGED_RX.matcher(line).lookingAt()) { if (line.endsWith(HOLES)) filesHoles = true; else filesDamaged = true; return; }
             if (PIPE_LEFT_RX.matcher(line).lookingAt()) { pipeLeft = true; return; }
             if (line.contains("a32: ")) {
                 m = A32_HEAP_RX.matcher(line);
@@ -508,7 +509,7 @@ final class LogDigest {
         String[] s = c.fields.get("sp");
         Long sp = s != null && s[0].matches("0x[0-9a-f]+") ? hex(s[0]) : null;
         return "crash sig=" + (c.sig != null ? c.sig : "-") + " fault=" + c.fault + " access=" + c.access + " pc=" + whereOf(c, "pc", sp) + " lr=" + whereOf(c, "lr", sp)
-                + " addr=" + whereOf(c, "addr", sp) + (a32Heap > 0 && a32Null ? " heap32=" + a32Heap : "") + (pipeLeft ? " pipeline=left" : "") + (filesDamaged ? " files=damaged" : "") + " " + unlisted + apk + "ready=" + ready;
+                + " addr=" + whereOf(c, "addr", sp) + (a32Heap > 0 && a32Null ? " heap32=" + a32Heap : "") + (pipeLeft ? " pipeline=left" : "") + (filesDamaged ? " files=damaged" : filesHoles ? " files=holes" : "") + " " + unlisted + apk + "ready=" + ready;
     }
 
     static String reasonName(int reason) { return reason == ExitNotice.NONE ? "none" : reason >= 0 && reason < REASON_NAMES.length ? REASON_NAMES[reason] : String.valueOf(reason); }
@@ -534,7 +535,7 @@ final class LogDigest {
     private Errors.Error error(Verdict v, int reason, int status, boolean background) {
         if (errors.isEmpty() || v.kind.equals("stopped") || v.kind.equals("normal_exit")) return null;
         boolean crashed = v.kind.equals("crashed");
-        Errors.Error e = Errors.match(errors, crashed ? crashFact() : endFact(v.kind, v.rule, reason, status, background, unlisted + apk, filesDamaged));
+        Errors.Error e = Errors.match(errors, crashed ? crashFact() : endFact(v.kind, v.rule, reason, status, background, (filesHoles && !filesDamaged ? "files=holes " : "") + unlisted + apk, filesDamaged));
         if (e == null) return null;
         StringBuilder t = new StringBuilder(e.id).append(": ");
         if (crashed) {

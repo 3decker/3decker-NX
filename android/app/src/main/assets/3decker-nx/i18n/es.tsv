@@ -8148,3 +8148,4 @@ Check that the files are where they were, and your keys in Settings › Console.
 Direct NSP/XCI: the game reads your original NSP/XCI files, with no .nup copy. Keep them where they are. An import checks the game's data as it copies it; this way does not, and Check data does it when you want.	NSP/XCI directo: el juego lee tus archivos NSP/XCI originales, sin copia .nup. Déjalos donde están. Una importación revisa los datos del juego al copiarlos; así no se revisan, y Revisar datos lo hace cuando quieras.
 A check found data in these files that does not match its checksums.	Una revisión encontró en estos archivos datos que no coinciden con sus sumas de control.
 You can still play, but the game may stop or look wrong where it reads that data.	Puedes jugar igual, pero el juego puede cerrarse o verse mal cuando lea esos datos.
+Your copy of the game is most likely damaged.	Lo más probable es que tu copia del juego esté dañada.

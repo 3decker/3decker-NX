@@ -8387,3 +8387,4 @@ Check that the files are where they were, and your keys in Settings › Console.
 Direct NSP/XCI: the game reads your original NSP/XCI files, with no .nup copy. Keep them where they are. An import checks the game's data as it copies it; this way does not, and Check data does it when you want.	NSP/XCI مباشرة: تقرأ اللعبة ملفات NSP/XCI الأصلية، بلا نسخة .nup. أبقِها مكانها. الاستيراد يفحص بيانات اللعبة أثناء نسخها؛ أما هذه الطريقة فلا، ويمكنك فحصها متى شئت من «فحص البيانات».
 A check found data in these files that does not match its checksums.	وجد الفحص في هذه الملفات بيانات لا تطابق أرقام التحقق.
 You can still play, but the game may stop or look wrong where it reads that data.	ما زال بإمكانك اللعب، لكن اللعبة قد تتوقف أو تظهر بشكل خاطئ عندما تقرأ تلك البيانات.
+Your copy of the game is most likely damaged.	على الأرجح أن نسختك من اللعبة تالفة.

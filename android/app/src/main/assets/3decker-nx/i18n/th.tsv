@@ -8390,3 +8390,4 @@ Check that the files are where they were, and your keys in Settings › Console.
 Direct NSP/XCI: the game reads your original NSP/XCI files, with no .nup copy. Keep them where they are. An import checks the game's data as it copies it; this way does not, and Check data does it when you want.	NSP/XCI โดยตรง: เกมอ่านไฟล์ NSP/XCI ต้นฉบับของคุณ ไม่มีสำเนา .nup เก็บไว้ที่เดิม การนำเข้าจะตรวจข้อมูลเกมขณะคัดลอก แต่วิธีนี้ไม่ตรวจ กด ตรวจข้อมูล ได้เมื่อต้องการ
 A check found data in these files that does not match its checksums.	การตรวจพบข้อมูลในไฟล์เหล่านี้ที่ไม่ตรงกับค่าตรวจสอบ
 You can still play, but the game may stop or look wrong where it reads that data.	คุณยังเล่นได้ แต่เกมอาจหยุดหรือแสดงผลผิดเมื่ออ่านข้อมูลนั้น
+Your copy of the game is most likely damaged.	สำเนาเกมของคุณน่าจะเสียหาย

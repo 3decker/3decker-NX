@@ -899,6 +899,7 @@ final class NewLines {
         "a step of %s bytes at",
         "an old test driver, %s (Mesa git-%s), on %s: a game closed inside it on an Adreno 735; a newer driver should do better",
         "another reader's magic in it",
+        "begin with zeros",
         "build the game first",
         "capture start: %s in all its time",
         "capture start: %s of the list missing, %s programs saved, the last start [%s], next:",

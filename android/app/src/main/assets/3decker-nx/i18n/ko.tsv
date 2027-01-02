@@ -8390,3 +8390,4 @@ Check that the files are where they were, and your keys in Settings › Console.
 Direct NSP/XCI: the game reads your original NSP/XCI files, with no .nup copy. Keep them where they are. An import checks the game's data as it copies it; this way does not, and Check data does it when you want.	NSP/XCI 직접 읽기: 게임이 .nup 사본 없이 원본 NSP/XCI 파일을 읽어요. 그 자리에 두세요. 가져오기는 복사하면서 게임 데이터를 확인하지만 이 방식은 확인하지 않아요. 원할 때 '데이터 확인'으로 확인할 수 있어요.
 A check found data in these files that does not match its checksums.	검사에서 이 파일들에 체크섬과 맞지 않는 데이터가 발견됐어요.
 You can still play, but the game may stop or look wrong where it reads that data.	그래도 플레이할 수 있지만, 그 데이터를 읽을 때 게임이 멈추거나 화면이 이상할 수 있어요.
+Your copy of the game is most likely damaged.	게임 사본이 손상됐을 가능성이 커요.
