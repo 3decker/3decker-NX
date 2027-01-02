@@ -26,6 +26,29 @@ The default is 60 fps. Select 30 in **Frame rate** or set `DM_FPS_TARGET=30` to 
 
 In Giddy Park, Peashooter's Chili Bean Bomb cooldown advanced by nine seconds over nine real seconds at both caps. Samples taken three seconds apart showed 12, 9, 6, 3 at 30 fps and 13, 10, 7, 4 at 60 fps. This checks the countdown rate during idle play.
 
+## Missing objects (3decker-NX, one cause found, not run on a phone)
+
+Reports #5572, #5667 and #8203 (one phone model, Adreno 825), #7541 (Adreno 650) and #7802 (Adreno 740), all on 2.0.6 to 2.1.4.
+
+- **Proven in the logs of #5572, #5667 and #8203:** the pixel shaders `d465604db95aae45`, `50ec18a848bb1de6` and `dbec4b3e43aa71a6` blend with a second colour that read as zero. The option **Blending fix** (`DM_VK_DUAL_MAKE`) makes it, on by default here since 2.1.5; nothing to prepare again. None of the five reports ran a version that has it.
+- **Probable:** that this is what those players see missing. Which parts of the picture the three shaders draw is not known.
+- **Not known:** whether #7541 and #7802 have it too. Their logs left out 2,033 and 1,033 lines, and the line that names the shaders is written once. #7802 says that almost nothing but some models is drawn, which looks like more than three shaders.
+- **Not the cause in #5572, #5667 and #8203:** pipelines still being made. None was made on the frame's path, queued or failed.
+- **Not the occlusion queries, in #7541 and #7802:** no report the host counted says 0 samples.
+- **EA SPORTS FC 25 and FC 26:** the same second colour is missing there, and the same option makes it. That it explains the hands and legs missing in those games is not known either.
+
+## The GPU hang (3decker-NX, cause not known)
+
+Reports #7903 (Adreno 735, 2.1.4), #8109 (Adreno 730, 2.1.5, game build `v196608`, which this profile does not support) and #8228 (Adreno 730, 2.1.7), on three Turnip builds. #7903 ran without the Blending fix, so the option is not what starts it.
+
+- **The indirect arguments in the log are not proof.** The line gives the last indirect record of a part, a draw's or a dispatch's, as the CPU reads it after the device is lost. A dispatch takes the first three words only (`vkCmdDispatchIndirect`, 12 bytes).
+- **#8228:** `0 0x1 0x1 …` is a dispatch of no groups: harmless; the two words after it are other data. It is of part 1, and the GPU's timestamps show parts 1 to 3 of 4 done, so the hang is most likely in part 4 (the slot's old timestamps could only read so if its use before had three parts).
+- **#7903:** `0xffffffff 0x1 0x1 …` would be 4,294,967,295 groups, over Vulkan's limit and enough to hang. But the frame's only part has no result, so the GPU may have stopped before it wrote that record. Whether it read that value is not known.
+- **Ruled out by reading and by test:** a barrier missing between the dispatch that writes the record and the indirect one. The host's narrow barriers cover indirect reads (`vka_gbar.h`; `t_android_gbar.c` goes through 13 million sequences). It holds where the game itself asks for a barrier.
+- **Ruled out in the frames that hung:** a dispatch left out for a missing shader or a pipeline still being made. Both logs say `0 skipped`.
+- **Open:** whether a shader computes a wrong count. That needs the game's shaders, `7e89a37eb2d39208` and `5dd3436f43e21a51` first.
+- **To check on a phone, one at a time:** `DM_VK_BREADCRUMB=2` in Extra environment names the step that did not end; `DM_VK_BAR_NARROW=0` with `DM_VK_DISPATCH_ORDER=1` makes every barrier a full one.
+
 ## Mac testing
 
 Press Y (I on the Mac keyboard) for Play Offline. On first launch the game presents the EA User Agreement. Use A (J) to advance Major Sweetie's dialogue, choose Single Player Adventure and launch Sundrop Hills. The Mac development host reached Town Center as Peashooter with health, abilities and the “Report to Major Sweetie” objective visible. Testing covered standing still at spawn.
