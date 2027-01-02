@@ -8576,3 +8576,8 @@ Finish without them	Terminer sans elles
 {} uses a kind of encryption this app does not read, so {} was not imported.	{} utilise un type de chiffrement que cette app ne lit pas, donc {} n'a pas été importé.
 This does not mean that the file is damaged, so copying it again does not help.	Cela ne veut pas dire que le fichier est endommagé, le copier à nouveau ne sert donc à rien.
 Please send a report, so we know about it.	Envoyez-nous un signalement pour que nous le sachions.
+Lines	Lignes
+Stripes	Bandes
+Slots	Fentes
+Color draws each pixel in red, green and blue, as a handheld's color screen.	Couleur dessine chaque pixel en rouge, vert et bleu, comme l'écran couleur d'une console portable.
+Stripes adds the upright color stripes of a home TV. Slots draws the small color blocks of an arcade screen.	Bandes ajoute les bandes de couleur verticales d'une TV de salon. Fentes dessine les petits blocs de couleur d'un écran de borne d'arcade.

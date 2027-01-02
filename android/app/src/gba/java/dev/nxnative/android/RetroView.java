@@ -24,6 +24,9 @@ final class RetroView {
             case RetroLook.SHARP: return ShaderConfig.Sharp.INSTANCE;
             case RetroLook.LCD: return ShaderConfig.LCD.INSTANCE;
             case RetroLook.CRT: return ShaderConfig.CRT.INSTANCE;
+            case RetroLook.GRILLE: return ShaderConfig.Grille.INSTANCE;   // these three: android/gbalib's libretrodroid-looks.patch
+            case RetroLook.SLOT: return ShaderConfig.Slot.INSTANCE;
+            case RetroLook.COLOR_LCD: return ShaderConfig.ColorLCD.INSTANCE;
             default: return ShaderConfig.Default.INSTANCE;
         }
     }

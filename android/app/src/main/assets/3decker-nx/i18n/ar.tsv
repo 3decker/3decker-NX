@@ -8573,3 +8573,8 @@ Finish without them	الإنهاء بدون هذا الحفظ
 {} uses a kind of encryption this app does not read, so {} was not imported.	يستخدم {} نوعًا من التشفير لا يقرؤه هذا التطبيق، لذلك لم تُستورد {}.
 This does not mean that the file is damaged, so copying it again does not help.	هذا لا يعني أن الملف تالف، لذا لا يفيد نسخه مرة أخرى.
 Please send a report, so we know about it.	أرسل إلينا تقريرًا لنعرف ذلك.
+Lines	خطوط
+Stripes	شرائط
+Slots	فتحات
+Color draws each pixel in red, green and blue, as a handheld's color screen.	«اللون» يرسم كل بكسل بالأحمر والأخضر والأزرق، مثل شاشة جهاز محمول ملونة.
+Stripes adds the upright color stripes of a home TV. Slots draws the small color blocks of an arcade screen.	«شرائط» يضيف شرائط الألوان العمودية لتلفاز المنزل. «فتحات» يرسم كتل الألوان الصغيرة لشاشة ألعاب الأركيد.

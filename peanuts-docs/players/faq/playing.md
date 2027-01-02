@@ -105,6 +105,20 @@ A game's page has its own **Controls** area with **Rumble**, **Button mapping**,
 aim, from the next start) and **On-screen controller** (the same page, for that game only). The quick menu's **Controls** tab changes the on-screen controls, rumble and motion sensitivity while you play, and
 says which controller is player 1. More on each row: [Settings: Controls](../Settings-Controls.md).
 
+### Can I have a button that presses several at once, or plays a combo?
+
+Yes, in Switch games, with the on-screen controls. Open the game's page › **Controls** › **On-screen controller** › **Edit layout** (for every
+game: Settings › Controls › **On-screen controller** › **Edit layout**). Then:
+
+- **Several at once**: tap **Buttons** along the top, then **Add a button**, and pick what it presses, for example A and B. It appears in the
+  middle of the screen: drag it where you want it.
+- **One after another**: tap the button, then **Mode** › **Macro** › **Add a step**. Each step has its buttons, how long they are held and the
+  wait after them. One tap plays the steps once.
+
+**Try**, the first button along the top when you edit without a game open, lets you press them before you play. To take your button away, tap it
+and then **Remove**. Turbo and the rest are in
+[Settings: Controls](../Settings-Controls.md#the-layout-editor). Switch 2 games and the older consoles do not have this yet.
+
 ### A game asks me to tilt the console and my controller does nothing
 
 Settings › Controls › your controller › **Motion** says whether it gives motion. Many cheaper controllers have no motion sensors, and some that have them do not
@@ -255,6 +269,11 @@ Yes. Settings › Graphics › **CRT filter** is **Off**, **Scanlines**, **CRT**
 (a handheld LCD's dots) or **LCD3x** (an LCD's red, green and blue subpixels), for every game; each game can have its own in its **Graphics**
 area. On a device with two screens, **CRT filter on the bottom screen** draws the same look on the game's companion screen too (Android 13 and
 later; not on a companion beside the game). The quick menu's **Display** tab changes it while you play.
+
+The older consoles have their own, each console apart: in the game's pause menu, or from that console's games, **Picture** › **Filter** is
+**Normal**, **Sharp**, **LCD** or **CRT**. **CRT** then offers **Lines** (an old TV's lines), **Stripes** (a home TV's upright color stripes)
+and **Slots** (an arcade screen's small color blocks); **LCD** offers **Grid** (a handheld's grid) and **Color** (each pixel in red, green and
+blue). Normal is the default.
 
 ### Can I change how the overlay looks?
 

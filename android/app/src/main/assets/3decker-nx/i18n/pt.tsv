@@ -8481,3 +8481,8 @@ Finish without them	Terminar sem eles
 {} uses a kind of encryption this app does not read, so {} was not imported.	{} usa um tipo de criptografia que este app não lê, então {} não foi importado.
 This does not mean that the file is damaged, so copying it again does not help.	Isso não quer dizer que o arquivo está danificado, então copiá-lo de novo não adianta.
 Please send a report, so we know about it.	Envie um relatório para sabermos disso.
+Lines	Linhas
+Stripes	Faixas
+Slots	Ranhuras
+Color draws each pixel in red, green and blue, as a handheld's color screen.	Cor desenha cada pixel em vermelho, verde e azul, como a tela colorida de um portátil.
+Stripes adds the upright color stripes of a home TV. Slots draws the small color blocks of an arcade screen.	Faixas adiciona as faixas verticais de cor de uma TV de casa. Ranhuras desenha os pequenos blocos de cor de uma tela de fliperama.

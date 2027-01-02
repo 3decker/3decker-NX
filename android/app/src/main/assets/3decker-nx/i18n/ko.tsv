@@ -8576,3 +8576,8 @@ Finish without them	해당 세이브 없이 끝내기
 {} uses a kind of encryption this app does not read, so {} was not imported.	{}은(는) 이 앱이 읽지 못하는 암호화 방식을 써서 {}을(를) 가져오지 않았어요.
 This does not mean that the file is damaged, so copying it again does not help.	파일이 손상됐다는 뜻은 아니므로 다시 복사해도 도움이 되지 않아요.
 Please send a report, so we know about it.	저희가 알 수 있도록 신고를 보내 주세요.
+Lines	줄
+Stripes	줄무늬
+Slots	슬롯
+Color draws each pixel in red, green and blue, as a handheld's color screen.	'색상'은 휴대용 기기의 컬러 화면처럼 픽셀마다 빨강, 초록, 파랑으로 그려요.
+Stripes adds the upright color stripes of a home TV. Slots draws the small color blocks of an arcade screen.	'줄무늬'는 가정용 TV의 세로 색 줄무늬를 더해요. '슬롯'은 오락실 화면의 작은 색 블록을 그려요.

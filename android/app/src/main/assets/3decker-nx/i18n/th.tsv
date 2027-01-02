@@ -8576,3 +8576,8 @@ Finish without them	จบโดยไม่รวมเซฟเหล่าน
 {} uses a kind of encryption this app does not read, so {} was not imported.	{} ใช้การเข้ารหัสชนิดที่แอปนี้อ่านไม่ได้ จึงไม่ได้นำเข้า {}
 This does not mean that the file is damaged, so copying it again does not help.	นี่ไม่ได้หมายความว่าไฟล์เสียหาย การคัดลอกอีกครั้งจึงไม่ช่วย
 Please send a report, so we know about it.	โปรดส่งรายงานเพื่อให้เรารู้
+Lines	เส้น
+Stripes	แถบ
+Slots	ช่อง
+Color draws each pixel in red, green and blue, as a handheld's color screen.	สี วาดแต่ละพิกเซลเป็นสีแดง เขียว และน้ำเงิน เหมือนจอสีของเครื่องพกพา
+Stripes adds the upright color stripes of a home TV. Slots draws the small color blocks of an arcade screen.	แถบ เพิ่มแถบสีแนวตั้งของทีวีบ้าน ช่อง วาดบล็อกสีเล็กๆ ของจอตู้เกม
