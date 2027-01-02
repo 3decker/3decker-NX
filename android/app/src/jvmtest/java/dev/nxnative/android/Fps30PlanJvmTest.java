@@ -54,6 +54,21 @@ public final class Fps30PlanJvmTest {
             if (on != want) throw new AssertionError((on ? "on: " : "off: ") + at);
         }
 
+        // a start for online or local play
+        is(Fps30Plan.others(null, false, false), false, "an ordinary start");
+        is(Fps30Plan.others("auto", true, false), false, "ready for rooms, in none yet");
+        is(Fps30Plan.others("auto", false, false), true, "hosts a room");
+        is(Fps30Plan.others("join:127.0.0.1:7777", false, false), true, "joins one, or Link Play");
+        is(Fps30Plan.others("join:127.0.0.1:7777", true, false), true, "a typed join in a ready start");
+        is(Fps30Plan.others("off", false, false), false, "Link Play not set up");
+        is(Fps30Plan.others(null, false, true), true, "goes online");
+        for (int k = 1; k <= 6; k++) for (int every = 0; every <= 2; every++) for (boolean with : new boolean[] {false, true}) for (Boolean own : new Boolean[] {null, false, true}) {
+            int e = Fps30Plan.together(every, with);
+            boolean on = Fps30Plan.limiter(k, own, e, false) || Fps30Plan.cap(k, own, e, false);
+            boolean want = own != null ? own : Fps30Plan.sure(k) ? every >= 1 : Fps30Plan.unknown(k) && every == 2 && !with;   // the four cases: not known with others, known, turned on by hand, not known alone
+            is(on, want, "kind " + k + ", setting " + every + ", own " + own + (with ? ", with others" : ", alone"));
+        }
+
         // a game that closes soon after
         int s = Fps30Plan.starts(0);
         is(Fps30Plan.closed(s, true), true, "a crash in its first run");

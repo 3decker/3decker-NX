@@ -101,6 +101,13 @@ class Wiring(unittest.TestCase):
         self.assertEqual(read(JAVA / 'Fps30.java').count('putBoolean(Prefs.gameKey(KEY, id)'), 1, 'a game\'s own choice is written only where the player makes it')
         self.assertIn('Fps30.stopped();', read(JAVA / 'ExitWatch.java'))
 
+    def test_a_start_for_online_or_local_play_is_known_before_its_settings_are_read(self):
+        a, s = read(JAVA / 'GameActivity.java'), read(JAVA / 'Fps30.java')
+        order = [a.index(x) for x in ('PlayMode.hold(this, id, overlay', 'PlayMode.lines(this, id, LinkPlay.env(this, id))', 'Fps30.others(this, Fps30Plan.others(', 'settingsEnv(id, pack, env)', 'PlayMode.complete(this, env, user)')]
+        self.assertEqual(order, sorted(order))
+        self.assertEqual(s.count('int every = now(c);'), 2, 'the cap and the limiter ask the same')
+        self.assertIn('if (!others && dev.peanuts.local.LocalStart.active())', s, 'an ordinary start whose game goes into a room later')
+
     def test_nothing_new_in_a_report(self):
         for l in read(JAVA / 'SettingKeys.java').splitlines():
             if '"fps30' in l: self.assertRegex(l, r', R, "')
@@ -113,9 +120,9 @@ class Wiring(unittest.TestCase):
     def test_the_lines_are_in_every_language(self):
         """Every table there is. Vietnamese and Russian come with another branch: their lines wait in tools/i18n/fps30_vi_ru.tsv until the join puts them in the two tables"""
         s = read(JAVA / 'Fps30.java')
-        lines = re.findall(r'\b(?:TITLE|TITLE_ALL|ON|OFF|KEEPS|UNKNOWN|SLOW|ALL_NOTE|WARN|USE|FIRST|TURN_OFF|CLOSED|STAY_OFF|TOO_SLOW) = "([^"]+)"', s)
+        lines = re.findall(r'\b(?:TITLE|TITLE_ALL|ON|OFF|KEEPS|UNKNOWN|SLOW|ALL_NOTE|WARN|USE|FIRST|TURN_OFF|OTHERS|CLOSED|STAY_OFF|TOO_SLOW) = "([^"]+)"', s)
         lines += re.findall(r'"([^"]+)"', re.search(r'NAMES = \{([^}]*)\}', s).group(1))
-        self.assertEqual(len(lines), 18)
+        self.assertEqual(len(lines), 19)
         tables = sorted((REPO / 'android/app/src/main/assets/3decker-nx/i18n').glob('*.tsv'))
         self.assertGreaterEqual(len(tables), 7)
         for f in tables:

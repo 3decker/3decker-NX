@@ -62,7 +62,7 @@ class Wiring(unittest.TestCase):
     def test_no_slow_motion(self):
         act = read(JAVA / 'GameActivity.java')
         cap = act[act.index('AutoAdjust.Cap30 cap30 = '):]; cap = cap[:cap.index('\n    };')]
-        self.assertIn('boolean alone() { return !dev.peanuts.play.PlayMode.online().on() && !dev.peanuts.local.LocalStart.on(); }', cap)
+        self.assertIn('boolean alone() { return !dev.peanuts.play.PlayMode.online().on() && !dev.peanuts.local.LocalStart.on() && !Fps30.withOthers(); }', cap)
         self.assertIn('boolean can() { return alone() && speedKept() && fps30Host.can(); }', cap)
         self.assertRegex(cap, r'return alone\(\) && Fps30Plan\.sure\(Fps30\.kind\(.*Fps30Plan\.sure\(Fps30Plan\.kind\(.*Prefs\.decouple\(GameActivity\.this, id\)')   # asked at every step while 30 is held
         host = act[act.index('final Fps30.Host fps30Host = '):]; host = host[:host.index('\n    };')]
