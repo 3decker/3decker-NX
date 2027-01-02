@@ -1177,7 +1177,10 @@ final class Feedback {
     /** The game's own files read just before it closed and where in them; what was left out of the picture; the shaders the game did not find or could not read; the graphics memory;
      *  and, since 2.1.9 (the owner's yes, the same day), where in its code the game was when its picture stopped. 2.1.9 also has the share of skipped draws in not_drawn */
     static final String LAST_FILES = "last_files", NOT_DRAWN = "not_drawn", MISSING_SHADERS = "missing_shaders", GRAPHICS_MEMORY = "graphics_memory", STUCK_AT = "stuck_at";
-    static final java.util.List<String> FROM_LOG = java.util.Collections.unmodifiableList(java.util.Arrays.asList(LAST_FILES, NOT_DRAWN, MISSING_SHADERS, GRAPHICS_MEMORY, STUCK_AT));
+    /** What the check of the game's file found as the game stopped itself (fs_reads.h fs_stop_check), one of these words alone, never which file; none for a damaged one, whose crash_id says it.
+     *  Agreed on 2027-01-01: without it a report that says game-abort cannot tell a whole file from one that was not checked (Mortal Kombat 1, report #3126) */
+    static final String FILE_CHECK = "file_check", WHOLE = "whole", UNCHECKED = "not checked", OTHER_BYTES = "read differently";
+    static final java.util.List<String> FROM_LOG = java.util.Collections.unmodifiableList(java.util.Arrays.asList(FILE_CHECK, LAST_FILES, NOT_DRAWN, MISSING_SHADERS, GRAPHICS_MEMORY, STUCK_AT));
     static final int STUCK_THREADS = 8, STUCK_FRAMES = 8;   // the engine names at most eight threads at a stop
     static final int FILES_MAX = 6, PARTS_MAX = 5, SHADERS_MAX = 32;   // FS_READS_last's six; the engine names a run's first 32 missing shaders
     // None of them is an address of the phone's memory or a value that could hold what is in the game's: four letters in 32 bits are 0x20202020 or more, and no number here reaches that
@@ -1185,6 +1188,9 @@ final class Feedback {
     // The place and the length of a read (POS, LEN) are those of a read that the host cut to the file's own size. A shader's identifier is a hash
     private static final String N = "(\\d{1,8})", F = "(-?\\d{1,7}(?:\\.\\d{1,2})?)", D = "(\\d{1,5})", L = "(\\d{1,2})", X = "(0|0x[0-9a-f]{1,3})", AT = "0x1?[0-9a-f]{1,7}";
     private static final String POS = "(0|0x[0-9a-f]{1,10})", LEN = "(0|0x[0-9a-f]{1,8})";
+    private static final Pattern STOP_CHECK = Pattern.compile("^\\[dm\\] fs: the game stopped; (?:the file it names|a container's table|a file whose first bytes it read as zeros): "
+            + "(?:(as it was imported \\(its SHA-256 matches\\))(, but the game got other first bytes than a container's)?|not checked: .{1,80})$");
+    private static final Pattern DAMAGED_FILE = Pattern.compile("^\\[dm\\] \\[RED\\] fs: the game file .+ is damaged on this phone: ");   // as LogDigest's
     private static final String READS_HEAD = "[dm] last reads of game files, the newest first: ";
     /** One file of fs_reads.h's line: its name (the last part, as it is in the game's data), the place and the length read */
     private static final Pattern READ = Pattern.compile("\\G(.{1,60}?) \\+" + POS + " " + LEN + "(?:, |$)");
@@ -1223,6 +1229,7 @@ final class Feedback {
                 + "|in the host|svc 0x[0-9a-f]{1,2}|runs at " + A_PLACE + "(?: from " + A_PLACE + ")?(?:, " + A_PLACE + "){0,2}|ended|not read)(?:; stack(?: " + A_PLACE + "){1," + STUCK_FRAMES + "})?"));
         ITEM.put(MISSING_SHADERS, Pattern.compile("[0-9a-f]{16} (?:" + STAGE + ") damaged|[0-9a-f]{16}(?: stage \\d)?(?: (?:\\?|vertex|hull|domain|geometry|pixel|compute|task|mesh) control " + N + " at (?:main|rtld|sdk|subsdk\\d|module|none)(?:\\+" + AT + ")? code " + N
                 + " at (?:main|rtld|sdk|subsdk\\d|module|none)(?:\\+" + AT + ")?)?(?: made (?:set|draw|\\?))?(?: now (?:unread|same|other))?|at least"));
+        ITEM.put(FILE_CHECK, Pattern.compile(WHOLE + "|" + UNCHECKED + "|" + OTHER_BYTES));
         ITEM.put(GRAPHICS_MEMORY, Pattern.compile("images " + N + " of " + N + " MiB(?:, used " + N + ", free " + N + ", limit " + N + ", heap " + N + " MiB)?"));
     }
 
@@ -1230,12 +1237,18 @@ final class Feedback {
     static Map<String, String> fromLog(java.io.File log) {
         Map<String, String> m = new LinkedHashMap<>();
         if (log == null || !log.isFile()) return m;
-        String reads = null, rc = null, atOnce = null, memory = null, skipped = null; java.util.List<String[]> stop = new java.util.ArrayList<>(); boolean noMods = false, mods = false;
+        String reads = null, rc = null, atOnce = null, memory = null, skipped = null, check = null; java.util.List<String[]> stop = new java.util.ArrayList<>(); boolean noMods = false, mods = false, damaged = false;
         java.util.Set<String> parts = new java.util.LinkedHashSet<>(); Map<String, String> keys = new LinkedHashMap<>(), made = new LinkedHashMap<>();
         try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(new java.io.FileInputStream(log), StandardCharsets.UTF_8))) {
             for (String l; (l = r.readLine()) != null; ) {
                 if (l.length() > 2000) continue;
                 if (l.startsWith(READS_HEAD)) { reads = l.substring(READS_HEAD.length()); continue; }
+                if (l.contains("] fs: the game stopped; ")) {   // several files: the word that says most of a fault
+                    Matcher x = STOP_CHECK.matcher(l);
+                    if (x.find()) { String w = x.group(1) == null ? UNCHECKED : x.group(2) == null ? WHOLE : OTHER_BYTES; if (check == null || w.equals(OTHER_BYTES) || check.equals(WHOLE)) check = w; }
+                    continue;
+                }
+                if (DAMAGED_FILE.matcher(l).lookingAt()) { damaged = true; continue; }
                 if (l.contains(STARTED)) { if (l.contains(STARTED + "off")) noMods = true; else mods = true; continue; }
                 if (l.contains("render conditions per frame: ")) { Matcher x = RC.matcher(l); if (x.find()) rc = "render conditions: " + x.group(1) + " asked, " + x.group(2) + " said no, " + x.group(3) + " draws left out per frame"; }
                 else if (l.contains(" begins where serial ")) { Matcher x = OVER.matcher(l); if (x.find() && parts.size() < PARTS_MAX - 2) parts.add("texture " + x.group(1) + "x" + x.group(2) + " format " + x.group(3) + " levels " + x.group(4) + " over one of levels " + x.group(5)); }
@@ -1261,6 +1274,7 @@ final class Feedback {
                 }
             }
         } catch (java.io.IOException | RuntimeException e) { return new LinkedHashMap<>(); }
+        if (check != null && !damaged) m.put(FILE_CHECK, check);
         // only when the log says that the run took no mod: with one, a file may be the mod's, and its name its maker's or the player's
         String files = reads == null || !noMods || mods ? "" : lastFiles(reads);
         if (!files.isEmpty()) m.put(LAST_FILES, files);

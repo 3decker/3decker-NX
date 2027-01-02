@@ -1,0 +1,9 @@
+games	-
+area	reportes
+kind	nuevo
+status	en prueba
+tier	todas
+es	Cuando un juego de Switch 1 se detiene solo y la app revisa el archivo en el que se paró, el reporte dice el resultado: entero, sin comprobar o leído de forma distinta. No dice qué archivo es, y no se manda si quitas el registro.
+pt	Quando um jogo de Switch 1 para sozinho e o app verifica o arquivo em que ele parou, o relatório diz o resultado: inteiro, não verificado ou lido de forma diferente. Não diz qual é o arquivo e não é enviado se você tirar o registro.
+en	When a Switch 1 game stops by itself and the app checks the file it stopped at, the report says the result: whole, not checked or read differently. It does not say which file, and it is not sent if you leave the log out.
+source	Feedback.java file_check; report 3126

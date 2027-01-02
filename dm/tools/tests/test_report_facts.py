@@ -12,7 +12,7 @@ import javarun
 REPO = Path(__file__).resolve().parents[3]
 J = REPO / 'android/app/src/main/java/dev/nxnative/android'
 T = REPO / 'android/app/src/jvmtest/java/dev/nxnative/android'
-NEW = ('last_files', 'not_drawn', 'missing_shaders', 'graphics_memory', 'stuck_at')
+NEW = ('last_files', 'not_drawn', 'missing_shaders', 'graphics_memory', 'stuck_at', 'file_check')
 OFF, ON = '[nxlaunch] this start: mods off, cheats off', '[nxlaunch] this start: mods on, cheats off'
 READS = '[dm] last reads of game files, the newest first: '
 LOG = f'''[nxlaunch] build 1
@@ -92,6 +92,25 @@ class Facts(unittest.TestCase):
         self.assertNotIn('stuck_at', self.report(OFF + '\n', 'stuck_at', 'thread 2: runs at main+0x41424344')[0])
         self.assertEqual(self.report(SKIPS.replace('pipelines not made 3', 'pipelines not made 1094861636'))[0]['not_drawn'], '72 % of draws skipped: shaders missing from the pack 417')
 
+    def test_the_check_of_the_file_it_stopped_at(self):
+        """2.1.9: one fixed word of fs_stop_check's lines, never the file; the words are read from fs_reads.h, so a change there is seen here"""
+        host = (REPO / 'dm/host/fs_reads.h').read_text(encoding='utf-8')
+        self.assertIn('"[dm] fs: the game stopped; %s: %s%s\\n"', host)
+        whole, other = 'as it was imported (its SHA-256 matches)', ", but the game got other first bytes than a container's"
+        for s in ('"not checked: "', f'"{whole}"', f'"{other}"', '"the file it names"', '"a container\'s table"', '"a file whose first bytes it read as zeros"'): self.assertIn(s, host)
+        line = lambda said, what="a container's table": f'[dm] fs: the game stopped; {what}: {said}\n'
+        red = '[dm] [RED] fs: the game file MK12/Content/Paks/global.utoc is damaged on this phone: its first bytes are not those of an Unreal container\n'
+        none, w, d = line('not checked: no stored hash'), line(whole), line(whole + other)
+        for log, word in ((w, 'whole'), (line(whole, 'the file it names'), 'whole'), (line(whole, 'a file whose first bytes it read as zeros'), 'whole'), (none, 'not checked'), (line('not checked: ?'), 'not checked'), (d, 'read differently'),
+                          (w + none, 'not checked'), (none + w, 'not checked'), (w + d + none, 'read differently'), (d + w, 'read differently'),
+                          (red + w, None), (w + red, None), (line('AnaSecreta'), None), (line(whole + ' AnaSecreta'), None), (line(whole, 'AnaSecreta.sav'), None), ('x ' + w, None)):
+            with self.subTest(log):
+                m, without, part = self.report('[nxlaunch] build 1\n' + log)
+                self.assertEqual(m.get('file_check'), word); self.assertNotIn('file_check', without)
+                for stays in ('the game stopped;', 'global.utoc', 'AnaSecreta'): self.assertNotIn(stays, self.all)
+        for bad in ('whole AnaSecreta', 'damaged', 'AnaSecreta'): self.assertNotIn('file_check', self.report('[nxlaunch] build 1\n', 'file_check', bad)[0])
+        self.assertEqual(self.report('[nxlaunch] build 1\n', 'file_check', 'AnaSecreta | whole')[0]['file_check'], 'whole')
+
     def test_no_number_can_hold_the_games_memory(self):
         """Four letters read as a number (0x41424344, 1094861636) in each place of the log's lines: the item goes without it, or not at all"""
         big, hx = '1094861636', '0x41424344'
@@ -150,12 +169,14 @@ class Facts(unittest.TestCase):
         self.assertEqual(m['stuck_at'].count(' | '), 8)
         self.assertTrue(m['missing_shaders'].startswith('at least | ')); self.assertEqual(m['missing_shaders'].count(' | '), 32)
         self.assertEqual((m['last_files'].count(' | '), m['not_drawn'].count(' | ')), (5, 3))
-        self.assertLess(sum(len(m[k]) for k in NEW), 8000)
+        self.assertLess(sum(len(m.get(k, '')) for k in NEW), 8000)   # file_check, one short word, is not in this log
         # and with long answers beside them the report still fits: the log's longest lines give up their last items, the rest stays whole
         more = [x for i in range(25) for x in (f'fact{i}', 'a b ' * 70)]
         m, _, _ = self.report(log, *more); text = self.all.split('\n--\n')[0]
         self.assertLessEqual(len(text), 11000); self.assertGreater(len(text), 10000)
-        self.assertEqual([k for k in m if k.startswith('fact')], more[::2]); self.assertEqual(set(NEW) - set(m), set())
+        self.assertEqual([k for k in m if k.startswith('fact')], more[::2]); self.assertEqual(set(NEW) - set(m), {'file_check'})
+
+        self.assertLess(sum(len(m.get(k, '')) for k in NEW), 6000)
 
     def test_what_was_not_agreed_stays(self):
         for l in ('[dm] input: sticks 60 reports a second', '[dm] fs: a file the game keeps cannot be opened: mode 600', '[vk] GPU at crash: step 5', '[vk] shaders saved while playing: 3'):
@@ -176,8 +197,8 @@ class Told(unittest.TestCase):
 
     def test_the_privacy_page(self):
         es, en = (REPO / 'PRIVACY.md').read_text(encoding='utf-8').split('\n## English\n')
-        for t in ('cuatro datos técnicos', '6 como máximo, y ninguno si juegas con mods', '32 como máximo', 'de 8 hilos como máximo', 'si desmarcas la casilla no se mandan'): self.assertIn(t, es)
-        for t in ('four technical facts', '6 at most, and none if you play with mods', '32 at most', 'for 8 threads at most', 'if you untick the box they are not sent'): self.assertIn(t, en)
+        for t in ('cuatro datos técnicos', '6 como máximo, y ninguno si juegas con mods', '32 como máximo', 'entero, sin comprobar o leído de forma distinta', 'de 8 hilos como máximo', 'si desmarcas la casilla no se mandan'): self.assertIn(t, es)
+        for t in ('four technical facts', '6 at most, and none if you play with mods', '32 at most', 'whole, not checked or read differently', 'for 8 threads at most', 'if you untick the box they are not sent'): self.assertIn(t, en)
 
     def test_the_engine_writes_what_is_read(self):
         """the words of the engines' formats that Feedback looks for"""
