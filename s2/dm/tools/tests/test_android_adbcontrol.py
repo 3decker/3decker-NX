@@ -17,6 +17,7 @@ TEST = JAVA / 'jvmtest/java/dev/nxnative/android/AdbControlJvmTest.java'
 HANDLERS = [JAVA / 'main/java/dev/nxnative/android/MainActivity.java', JAVA / 'main/java/dev/nxnative/android/GpuDriver.java',
             JAVA / 'main/java/dev/nxnative/android/PackUi.java', JAVA / 'ondevice/java/dev/nxnative/android/Ondevice.java']
 NOT_CONTROL = {'frontend_game',   # FrontendLaunch's hand-over: what the exported .Launch alias already does for any app
+               'tdx_prepare',   # Home's strip of the game being prepared: it opens the sheet that is already going on, as a tap on it does, and starts and changes nothing
                'tdx_game_page', 'tdx_game_page_dir'}   # All consoles' tap opens a game's page, as a tap on Home does (a1ce0bbbb): it starts and changes nothing
 EXTRA = re.compile(r'(?:get\w*Extra|hasExtra)\("([a-z_]+)"')
 
