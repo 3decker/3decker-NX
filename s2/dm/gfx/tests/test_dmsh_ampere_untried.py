@@ -5,6 +5,7 @@ more than 256 deferred writes at once. What could not be shown to be right stays
 import itertools
 import math
 from pathlib import Path
+import re
 import struct
 import sys
 import unittest
@@ -136,7 +137,7 @@ class Refused(unittest.TestCase):
         reduce = [(32, 8, 8), (40, 14, 0x20), (54, 5, 2), (61, 3, 3), (77, 3, 7), (84, 1, 1), (73, 3, 1)]
         forms = {'WARPSYNC by register': inst(0x348, 0, 0, [(32, 8, 5)]), 'F2FP.BF16 rounded down': alu(0x3e, 0, 4, 5, RZ, (76, 1, 1), (79, 2, 1)), 'SULD.B by uniform': inst(0xf99, 0, 4, LOAD), 'SUST.B by uniform': inst(0xf9d, 0, 4, STORE),
                  'SUST with two channels': inst(0xf9b, 0, 4, STORE[:1] + [(64, 32, 0x08100500)] + STORE[2:]), 'SULD into a predicate': inst(0xf97, 0, 4, LOAD[:1] + [(64, 32, 0x08120f00)] + LOAD[2:]),
-                 'SUST 1D': inst(0xf9b, 0, 4, [(61, 3, 0)] + STORE[1:]), 'SURED.S32.INC': inst(0x59f, 0, 4, [*reduce, (87, 4, 3)]), 'SURED.S32 operation 8': inst(0x59f, 0, 4, [*reduce, (87, 4, 8)]),
+                 'SUST of dimension 6': inst(0xf9b, 0, 4, [(61, 3, 6)] + STORE[1:]), 'SUST with no channel': inst(0xf9b, 0, 4, STORE[:1] + [(64, 32, 0x08100000)] + STORE[2:]), 'SUST with a stray bit': inst(0xf9b, 0, 4, [*STORE, (46, 1, 1)]), 'SURED.S32.INC': inst(0x59f, 0, 4, [*reduce, (87, 4, 3)]), 'SURED.S32 operation 8': inst(0x59f, 0, 4, [*reduce, (87, 4, 8)]),
                  'SURED operation 8': inst(0x59f, 0, 4, [*reduce[:-1], (87, 4, 8)]), 'SURED.STRONG.SYS': struct.pack('<QQ', 0x60804a000600759f, 0x004fe20001114000), 'I2I with a stray bit': alu(0x38, 0, 0, 1, 0, (32, 1, 1), form=5),
                  'VABSDIFF with a stray bit': alu(0x14, 0, 4, 5, 6, NONE, (40, 1, 1)), 'VABSDIFF by handle': alu(0x14, 0, 4, 1, 6, NONE, (91, 1, 1), form=5)}
         for name, code in forms.items():
@@ -182,6 +183,45 @@ class Images(images.Surfaces):
         words = [*where, 0, 0, *texel]
         self.run_all([('load', inst(0xf97, 0, 4, [(40, 6, 12), (61, 3, 3), (64, 32, 0x081e0f00)]), 'R32G32B32A32Uint', words, {where: texel}, texel, {where: texel}),
                       ('store', inst(0xf9b, 0, 4, [(32, 8, 8), (40, 6, 12), (61, 3, 3), (64, 32, 0x08100f00)]), 'R32G32B32A32Uint', words, {}, None, {where: texel})])
+
+    def test_uniform_handle_forms(self):
+        """Every dimension, number of channels, memory order and eviction priority: word for word the module of the bound form, but for the image's name, and the values for each dimension"""
+        tail = [images.shared_store(i, run.SINK + i) for i in range(4)] + [EXIT]
+        code, names = [], []
+        for store, dim, mask, (order, evict) in itertools.product((0, 1), range(6), (1, 3, 7, 15), ((0, 1), (5, 0), (7, 1), (10, 2))):
+            fields = [(32, 8, 8)] * store + [(61, 3, dim), (72, 4, mask), (77, 4, order), (84, 3, evict)] + [images.NO_FAULT] * (not store)
+            uniform = inst(0xf9b if store else 0xf97, 0, 4, [*fields, (40, 6, 12), (91, 1, 1)])
+            bound = inst(0xb9b if store else 0xb97, 0, 4, [*fields, (40, 14, run.IMAGE), (54, 5, 2)])
+            head = [*load(8), inst(0xab9, 12, 0, [(38, 16, 4 * run.IMAGE), (54, 5, 2), (73, 3, 4)]), *(images.mov32(i, images.BACKGROUND) for i in range(4))]
+            code += [b''.join([*head, x, *tail]) for x in (uniform, bound)]; names.append((store, dim, mask, order, evict))
+        modules, _ = run.translate(code, arch='sm86')
+        for i, name in enumerate(names):
+            with self.subTest(name): self.assertEqual(modules[2 * i][1].replace('_cb2_48_', '_tcb_48_'), modules[2 * i + 1][1])   # (two names of slot 0's image in bank 2: dmsh_build.py decode_tex)
+        texel, cases = [11, 22, 33, 44], []
+        for dim in range(6):
+            where = (11, 12, 13)[:{0: 1, 1: 1, 2: 2, 3: 2, 4: 3, 5: 3}[dim]]
+            if dim < 2: where = ((11, 0), (11,))[dim]   # (an image of one row; a buffer)
+            if dim == 2: where = (11, 0, 12)
+            words = [11, 12, 13, 0, *texel]
+            cases.append((('store', dim), inst(0xf9b, 0, 4, [(32, 8, 8), (40, 6, 12), (61, 3, dim), (64, 32, 0x08100f00)]), 'R32G32B32A32Uint', words, {}, None, {where: texel}))
+        self.run_all(cases)
+
+    def test_uniform_handle_not_known(self):
+        """A handle made from the shader's input (no word of a buffer): no game image is guessed. As with the handle in a register, the module has an array of 32
+        images that no slot leads to, its index kept below 32. The replay binds each as empty (t_android_shlib.c), so a store writes nothing and a load reads zeros"""
+        fields = [(61, 3, 3), (72, 4, 15), (84, 3, 1)]
+        group = [*load(8), inst(0x919, 9, RZ, [(72, 8, 0x21)])]   # S2R R9, the local invocation
+        uniform = [inst(0x3c2, 12, 9, [(81, 3, PT)])]   # R2UR UR12, R9
+        rest = [images.shared_store(0, run.SINK), EXIT]
+        forms = [(uniform + [inst(0xf9b, 0, 4, [(32, 8, 8), (40, 6, 12), (91, 1, 1), *fields])], [inst(0x99c, 0, 4, [(32, 8, 8), (64, 8, 9), *fields])]),
+                 (uniform + [inst(0xf97, 0, 4, [(40, 6, 12), (91, 1, 1), *fields, images.NO_FAULT])], [inst(0x998, 0, 4, [(64, 8, 9), *fields, images.NO_FAULT])])]
+        for pair in forms:
+            modules, _ = run.translate([b''.join([*group, *x, *rest]) for x in pair], arch='sm86')
+            self.assertEqual(modules[0][1], modules[1][1])
+            names = re.findall(r'OpName %(\d+) "(cp_i\w+)"', modules[0][1])
+            self.assertEqual([n for _, n in names], ['cp_i2d_cb0_40000000_'])
+            self.assertRegex(modules[0][1], r'OpTypeArray %\d+ %(\d+)\n(?s:.*)OpExtInst %\d+ %\d+ UMin')
+            self.assertRegex(modules[0][1], r'OpConstant %\d+ 32\n'); self.assertRegex(modules[0][1], r'OpConstant %\d+ 31\n')
 
     def test_signed_reduction(self):
         a, b = 2, 0xfffffffd   # the image's number and the shader's, -3

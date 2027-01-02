@@ -6770,6 +6770,7 @@ Black flicker fix (Mali, test)	검은 깜빡임 수정 (Mali, 테스트)
 Try it if the picture flickers black on a phone with a Mali graphics chip. The game then reads what the graphics chip has just written, not an older copy. It worked for one player. Not tested by us. It may lower the frame rate. Restart the game to apply.	Mali 그래픽 칩 휴대폰에서 화면이 검게 깜빡이면 켜 보세요. 게임이 오래된 복사본 대신 그래픽 칩이 방금 쓴 내용을 읽어요. 한 플레이어에게 효과가 있었고, 저희는 아직 테스트하지 않았어요. fps가 낮아질 수 있어요. 적용하려면 게임을 다시 시작하세요.
 Loading crash (test)	로딩 중 종료 (테스트)
 Try it if the game closes while loading. The game then gets answers about its graphics memory closer to the console's. We do not own this game and have not tested it, so it may change nothing. If it still closes, send a report. Restart the game to apply.	로딩 중에 게임이 꺼지면 켜 보세요. 게임이 그래픽 메모리에 대해 콘솔에 더 가까운 답을 받아요. 저희는 이 게임이 없어 테스트하지 못했고, 달라지는 게 없을 수도 있어요. 그래도 꺼지면 리포트를 보내 주세요. 적용하려면 게임을 다시 시작하세요.
+On for now: in every log we got, the game closed before the first picture with this off. It makes graphics memory answers closer to the console's. Not proven: we do not own this game. If it goes worse, turn it off and send a report. Restart the game to apply.	지금은 켜져 있어요. 플레이어가 보내 준 모든 로그에서 이 옵션이 꺼져 있을 때 첫 화면이 나오기 전에 게임이 꺼졌어요. 게임이 그래픽 메모리에 대해 콘솔에 더 가까운 답을 받아요. 아직 확인된 것은 아니에요. 저희는 이 게임이 없어 테스트하지 못했어요. 더 나빠지면 끄고 리포트를 보내 주세요. 적용하려면 게임을 다시 시작하세요.
 Controller buttons	컨트롤러 버튼
 Choose a controller	컨트롤러 선택
 Connect a controller by Bluetooth or USB, then open this again.	블루투스나 USB로 컨트롤러를 연결한 뒤 다시 여세요.

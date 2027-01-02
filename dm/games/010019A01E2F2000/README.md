@@ -44,6 +44,10 @@ The Thor booted the exact Switch 2 Edition snapshot at about 60 fps on the syste
 - **Evidence:** the pull request's author had the crash in 3 of 4 sessions and none in sessions of about 56, 51 and 4 minutes with the patch (HONOR with an Adreno 840, 16 GB, Turnip Gen8 V39). In 3decker-NX, reports 623 (1.7.2, TurnipZ v0.5.0) and 628 (1.7.1, Turnip T31v2), both AYN Thor with 1.1.0, end at this instruction on that thread.
 - **Not checked:** no run of 3decker-NX with the patch yet. The game's other faults (memory, missing pipelines on Qualcomm's driver) are not touched.
 
+## A copy of the depth that is missing (3decker-NX, open)
+
+Report #2082 (Adreno 850) has `texture → buffer copy of a packed depth-stencil texture (format 0x35) is not on Vulkan yet`. Both Switch 1 engines lack that copy (`vka_exec.c`); the Switch 2 engine has it (`ds_layout`, `vka_dspack.comp`). It is the only report seen with that line. A guess, not shown: the scanner that only marks what is very near (#1169, #7872) may read the depth through it. What would settle it is whether #7872's whole log has the line.
+
 ## Found on this game
 
 - Range reads for RFRM packs in packed dumps.

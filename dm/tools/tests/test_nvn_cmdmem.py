@@ -1,14 +1,39 @@
 """Command memory (dm/gfx/nvn/hle_nvn.c, nvn_cmdmem.h): dm/host/tests/t_nvn_cmdmem.c with the host's own code cut out as its Makefile does, on any PC with a C compiler.
 Among its cases, DM_NVN_CMD_OVERFLOW_HOST (Sniper Elite 4) and DM_NVN_CTL_MEM (SnowRunner). And the replay's side of that game: DM_VK_COPY_STRIDE_RESET in both replays."""
+import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = Path(__file__).resolve().parents[3]
+JAVA = REPO / 'android/app/src/main/java/dev/nxnative/android'
 NVN = REPO / 'dm/gfx/nvn'
 CC = next((c for c in ('clang', 'cc', 'gcc') if shutil.which(c)), None)
+
+CHOICE = '''package dev.nxnative.android;
+import java.util.*;
+final class Choice {
+    static final class Context {}
+    static final class Store {   // SharedPreferences
+        final Map<String, Boolean> m = new HashMap<>();
+        boolean getBoolean(String k, boolean d) { return m.containsKey(k) ? m.get(k) : d; }
+        Store edit() { return this; }
+        Store putBoolean(String k, boolean v) { m.put(k, v); return this; }
+        boolean commit() { return true; }
+    }
+    static Store store = new Store(); static String col;
+    static Store of(Context c) { return store; }
+    static String gameKey(String key, String titleId) { return key + "@" + titleId; }
+    static String rec(Context c, String titleId, String setting) { return Recommend.values(Recommend.parse(col), new HashMap<>()).get(setting); }
+@OWN@
+    static boolean after(boolean... taps) { store = new Store(); for (boolean t : taps) gameOption(null, "G", "DM_NVN_CTL_MEM", t); return gameOption(null, "G", "DM_NVN_CTL_MEM"); }
+    public static void main(String[] a) { col = a.length > 0 ? a[0] : ""; System.out.println(after() + " " + after(true, false) + " " + after(false) + " " + after(true)); }
+}
+'''
 
 
 def body():   # dm/host/tests/Makefile's sed
@@ -50,10 +75,32 @@ class CommandMemory(unittest.TestCase):
         self.assertEqual(have['DM_NVN_CMD_OVERFLOW_ALL'], {'0100FFA0093E8000', '0100216014472000'})
         self.assertFalse(have['DM_NVN_CMD_OVERFLOW_ALL'] & have['DM_NVN_CMD_OVERFLOW_HOST']); self.assertIn('010007B010FCC000', have['DM_NVN_CMD_OVERFLOW_HOST'])
 
-    def test_control_memory_is_off(self):
+    def test_control_memory_is_off_but_for_snowrunner(self):
+        """Off in the host; SnowRunner has it on by a recommendation (not proven: its README), which a choice of the player's own beats. Its text and its README say so"""
         s = (NVN / 'hle_nvn.c').read_text(encoding='utf-8'); self.assertIn('getenv("DM_NVN_CTL_MEM"); g_ctl_mem = e && atoi(e) > 0;', s)
         g = (REPO / 'dm/games/0100FBD013AB6000/game.tsv').read_text(encoding='utf-8')
-        self.assertIn('\noption\tDM_NVN_CTL_MEM\t', g); self.assertNotRegex(g, r'(?m)^recommend\t.*DM_NVN_CTL_MEM')   # a test the player turns on
+        text = re.search(r'(?m)^option\tDM_NVN_CTL_MEM\t[^\t]+\t([^\t]+)\trestart$', g).group(1)
+        for say in ('On for now', 'Not proven', 'turn it off'): self.assertIn(say, text)
+        self.assertIn('On by default since 2.1.9, and not proven', (REPO / 'dm/games/0100FBD013AB6000/README.md').read_text(encoding='utf-8'))
+        have = {f.parent.name for f in (REPO / 'dm/games').glob('*/game.tsv') if re.search(r'(?m)^recommend\t.*DM_NVN_CTL_MEM', f.read_text(encoding='utf-8'))}
+        self.assertEqual(have, {'0100FBD013AB6000'}); self.assertIn('\nrecommend\tany\toption.DM_NVN_CTL_MEM=on\n', g)
+        jp = (REPO / 'dm/games/01003310159F8000/game.tsv').read_text(encoding='utf-8')   # the Japanese release: still off, with the text of an option to try
+        self.assertIn('\noption\tDM_NVN_CTL_MEM\tLoading crash (test)\tTry it if the game closes while loading.', jp)
+
+    @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
+    def test_a_players_choice_stays(self):
+        """Prefs.gameOption's own two lines and Recommend, with each release's real recommend column: never touched = the recommendation, on then off = off, off = off, on = on"""
+        sys.path[:0] = [str(REPO / 'dm/tools'), str(REPO / 'dm/games')]
+        import game, recommend
+        own = [l for l in (JAVA / 'Prefs.java').read_text(encoding='utf-8').splitlines() if re.match(r'    static (boolean|void) gameOption\(', l)]; self.assertEqual(len(own), 2)
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d); (d / 'Choice.java').write_text(CHOICE.replace('@OWN@', '\n'.join(own)), encoding='utf-8', newline='\n')
+            (d / 'BuildConfig.java').write_text('package dev.nxnative.android; public final class BuildConfig { public static final String NX_PROFILES = "", NX_FLAVOR = "standard"; }', encoding='utf-8')
+            srcs = [JAVA / f'{n}.java' for n in ('Recommend', 'FrameCap', 'Upscalers', 'Readiness', 'Profile', 'SettingKeys')] + [JAVA.parents[1] / 'peanuts/online/OnlineEnv.java', d / 'Choice.java', d / 'BuildConfig.java']
+            r = javarun.run(['javac', '-d', str(d / 'c'), *map(str, srcs)], capture_output=True, text=True); self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            for tid, want in (('0100FBD013AB6000', 'true false false true'), ('01003310159F8000', 'false false false true')):
+                r = javarun.run(['java', '-cp', str(d / 'c'), 'dev.nxnative.android.Choice', recommend.column(game.load(tid))], capture_output=True, text=True)
+                self.assertEqual((r.returncode, r.stdout.strip()), (0, want), tid + r.stderr)
 
     def test_copy_strides_start_with_the_command_buffer(self):
         for t in ('vk_android', 'vk_android_mali'):

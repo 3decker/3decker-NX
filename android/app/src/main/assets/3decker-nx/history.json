@@ -5568,6 +5568,32 @@
    "area": "juego"
   },
   {
+   "id": "2.1.8-snowrunner-cierre-al-cargar",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "0100FBD013AB6000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La opción «Cierre al cargar (en prueba)» ahora viene encendida. En todos los registros que recibimos el juego se cierra antes de la primera imagen, y puede que esto ayude. No está demostrado: no tenemos este juego. Si ya la habías cambiado, se queda como la dejaste. No hay que volver a prepararlo. Cuéntanos si pasa de la carga.",
+    "pt": "A opção «Fechamento ao carregar (em teste)» agora vem ligada. Em todos os registros que recebemos o jogo fecha antes da primeira imagem, e isto pode ajudar. Não está provado: não temos este jogo. Se você já a tinha mudado, ela fica como você deixou. Não é preciso prepará-lo de novo. Conte se ele passa do carregamento.",
+    "en": "The option \"Loading crash (test)\" is now on from the start. In every log we got, the game closes before the first picture, and this may help. It is not proven: we do not own this game. If you had already changed it, it stays as you left it. You do not have to prepare it again. Tell us if it gets past loading."
+   },
+   "area": "juego",
+   "reports": [
+    5692,
+    5674,
+    5676,
+    4442,
+    4224
+   ]
+  },
+  {
    "id": "2.1.8-rune-factory-4-letras",
    "version": "2.1.8",
    "date": "-",
@@ -5756,6 +5782,29 @@
     "en": "Preparing on a Windows PC: with some games, such as Mortal Kombat 1, the preparation never ended. Now it should finish and, if something fails, say why. Only preparing on Windows changes, not on the phone. No game has to be prepared again."
    },
    "area": "app"
+  },
+  {
+   "id": "2.1.8-persona-3-reload-preparacion",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "040091C0232EE000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La preparación ya no debería detenerse en 32 gráficos que no se podían traducir. Si la tuya se detuvo, vuelve a prepararlo. No tenemos este juego y aún no lo ha probado nadie: cuéntanos hasta dónde llega.",
+    "pt": "A preparação não deve mais parar em 32 gráficos que não podiam ser traduzidos. Se a sua parou, prepare-o de novo. Não temos este jogo e ninguém o testou ainda: conte até onde ele chega.",
+    "en": "Preparing should no longer stop at 32 graphics programs that could not be translated. If yours stopped, prepare it again. We do not have this game and nobody has tried it yet: tell us how far it gets."
+   },
+   "reports": [
+    5677,
+    6900,
+    7208
+   ]
   },
   {
    "id": "2.1.8-perfil-lego-harry-potter-collection",
