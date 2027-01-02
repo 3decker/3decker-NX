@@ -6872,6 +6872,8 @@ No occlusion queries	Tanpa memeriksa yang tersembunyi
 Counts every object as visible instead of testing each one on the GPU. Faster on the tested Adreno 740 with Turnip. Restart the game to apply.	Menganggap semua objek terlihat, bukan memeriksa satu per satu di GPU. Lebih cepat di Adreno 740 dengan Turnip yang diuji. Mulai ulang game untuk menerapkan.
 No shader preambles	Shader tanpa langkah awal
 Builds shaders without Turnip's preambles, which cost more than they save in this game's many short draws. Turnip only. Restart the game to apply.	Membuat shader tanpa langkah awal Turnip, yang pada banyak gambar singkat di game ini lebih banyak memakan daripada menghemat waktu. Hanya dengan Turnip. Mulai ulang game untuk menerapkan.
+Less repeated work for the processor	Lebih sedikit kerja berulang untuk prosesor
+The processor looks at fewer old changes each time it prepares a picture. It may give more frames in heavy scenes. Not measured on a phone yet. It does nothing in the Mali app. Turn it off if something looks wrong.	Prosesor memeriksa lebih sedikit perubahan lama setiap kali menyiapkan gambar. Ini bisa menambah frame di adegan berat. Belum diukur di ponsel. Tidak berpengaruh di aplikasi Mali. Matikan jika ada yang terlihat salah.
 Less copying for each draw	Lebih sedikit salinan untuk tiap gambar
 Copies only the part of the game's graphics data that each draw reads, which frees the processor in large scenes. Untested by us. Turn it off if something looks wrong. Restart the game to turn it on.	Hanya menyalin bagian data grafis game yang dibaca tiap gambar, sehingga meringankan prosesor di adegan besar. Belum kami uji. Matikan jika ada yang terlihat salah. Mulai ulang game untuk mengaktifkannya.
 Adreno 840 vertical lines fix	Perbaikan garis vertikal Adreno 840
@@ -8388,3 +8390,4 @@ Why do you like it? (optional)	Mengapa Anda menyukainya? (opsional)
 What would you change? (optional)	Apa yang ingin Anda ubah? (opsional)
 How many stars for the whole app?	Berapa bintang untuk seluruh aplikasi?
 Answering is optional. Answers are public on GitHub: don't write personal data (email, phone). This is all that goes:	Menjawab itu opsional. Jawaban bersifat publik di GitHub: jangan tulis data pribadi (email, telepon). Inilah semua yang dikirim:
+This game now starts at 720p to run more smoothly. Change it in Game settings › Resolution.	Game ini sekarang dimulai dalam 720p agar lebih lancar. Ubah di Pengaturan game › Resolusi.

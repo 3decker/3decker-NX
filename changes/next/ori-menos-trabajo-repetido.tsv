@@ -1,0 +1,9 @@
+games	01008DD013200000
+area	gráficos
+kind	rendimiento
+status	en prueba
+tier	todas
+es	Hay una opción nueva en los ajustes del juego, apagada: «Menos trabajo repetido para el procesador». Puede ayudar donde el procesador es lo que frena, como en el bosque. No la hemos medido en un teléfono y no hace nada en la app Mali. Si la pruebas, cuéntanos los FPS de la misma escena con ella apagada y encendida.
+pt	Há uma opção nova nos ajustes do jogo, desligada: «Menos trabalho repetido para o processador». Pode ajudar onde o processador é o que segura o jogo, como na floresta. Não a medimos em um celular e ela não faz nada no app Mali. Se você testar, conte os FPS da mesma cena com ela desligada e ligada.
+en	There is a new option in the game's settings, off: "Less repeated work for the processor". It may help where the processor is the limit, as in the forest. We have not measured it on a phone, and it does nothing in the Mali app. If you try it, tell us the frame rate of the same scene with it off and on.
+source	DM_VK_GW_TOP (2.1.4), now an option in the profile

@@ -5727,6 +5727,45 @@
    ]
   },
   {
+   "id": "2.1.8-pantalla-720p-en-adreno-740-y-anteriores",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "0400C3F00006E000",
+    "0400380020056000"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En teléfonos con Adreno 740 o uno anterior, si no elegiste una resolución en los ajustes del propio juego, ahora empieza en «Rendimiento» (720p) en vez de 1080p, aunque hayas elegido otra en la pantalla principal. Debería ir más fluido y la imagen se ve menos nítida. En Splatoon Raiders, un Snapdragon 8 Gen 2 tardaba de 38 a 58 ms en dibujar cada imagen a 1080p y de 21 a 24 a 720p. En Mario Kart World la medida es de un teléfono más nuevo: de 35 a 46 imágenes por segundo. Puedes volver a 1080p en los ajustes del juego > Resolución > «Equilibrado». No hay que preparar nada otra vez.",
+    "pt": "Em celulares com Adreno 740 ou anterior, se você não escolheu uma resolução nos ajustes do próprio jogo, agora ele começa em «Desempenho» (720p) em vez de 1080p, mesmo que você tenha escolhido outra na tela principal. Deve ficar mais fluido e a imagem perde nitidez. Em Splatoon Raiders, um Snapdragon 8 Gen 2 levava de 38 a 58 ms para desenhar cada imagem em 1080p e de 21 a 24 em 720p. Em Mario Kart World a medida é de um celular mais novo: de 35 para 46 quadros por segundo. Você pode voltar a 1080p em ajustes do jogo > Resolução > «Equilibrado». Não é preciso preparar nada de novo.",
+    "en": "On phones with an Adreno 740 or an earlier one, if you have not picked a resolution in the game's own settings, it now starts at Performance (720p) instead of 1080p, even if you picked another one on the main screen. It should run more smoothly and the picture is less sharp. In Splatoon Raiders a Snapdragon 8 Gen 2 took 38 to 58 ms to draw each picture at 1080p and 21 to 24 at 720p. In Mario Kart World the measurement is from a newer phone: from 35 to 46 frames per second. You can go back to 1080p in the game's settings > Resolution > Balanced. Nothing has to be prepared again."
+   },
+   "area": "gráficos"
+  },
+  {
+   "id": "2.1.8-ori-menos-trabajo-repetido",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "01008DD013200000"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Hay una opción nueva en los ajustes del juego, apagada: «Menos trabajo repetido para el procesador». Puede ayudar donde el procesador es lo que frena, como en el bosque. No la hemos medido en un teléfono y no hace nada en la app Mali. Si la pruebas, cuéntanos los FPS de la misma escena con ella apagada y encendida.",
+    "pt": "Há uma opção nova nos ajustes do jogo, desligada: «Menos trabalho repetido para o processador». Pode ajudar onde o processador é o que segura o jogo, como na floresta. Não a medimos em um celular e ela não faz nada no app Mali. Se você testar, conte os FPS da mesma cena com ela desligada e ligada.",
+    "en": "There is a new option in the game's settings, off: \"Less repeated work for the processor\". It may help where the processor is the limit, as in the forest. We have not measured it on a phone, and it does nothing in the Mali app. If you try it, tell us the frame rate of the same scene with it off and on."
+   },
+   "area": "gráficos"
+  },
+  {
    "id": "2.1.8-ocarina-mapa-segunda-pantalla",
    "version": "2.1.8",
    "date": "-",

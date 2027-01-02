@@ -1351,6 +1351,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             String resNote = resPresets.isEmpty() ? null   // the choice in force, for the log: which preset (or Advanced), and the window and scene it gave
                     : "[nxlaunch] resolution " + Prefs.resolutionChoice(this, id) + (Prefs.resPreset(this, id).isEmpty() ? " (nothing chosen: the earlier settings' match or the default)" : "")
                     + ": window " + Prefs.startWindow(this, id) + ", scene " + (sceneName.isEmpty() ? "the game's own palette" : sceneName);
+            if (Prefs.tellLower(this, id)) bottomNotice(S2Hooks.t(this, ResPresets.LOWER));   // 3DECKER-NX: once, to who played it before the update
             pinStart();   // Processor cores (Game settings, Settings)
             skipStart();
             String lacks = Pack.incomplete(packDir, id);   // a game with no profile of its own that starts without some of its shaders

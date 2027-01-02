@@ -6876,6 +6876,8 @@ No occlusion queries	ไม่ตรวจสิ่งที่ถูกบั�
 Counts every object as visible instead of testing each one on the GPU. Faster on the tested Adreno 740 with Turnip. Restart the game to apply.	นับวัตถุทุกชิ้นว่ามองเห็นได้ แทนการตรวจทีละชิ้นบน GPU เร็วขึ้นบน Adreno 740 กับ Turnip ที่ทดสอบ รีสตาร์ตเกมเพื่อให้มีผล
 No shader preambles	เชเดอร์ไม่มีขั้นตอนนำ
 Builds shaders without Turnip's preambles, which cost more than they save in this game's many short draws. Turnip only. Restart the game to apply.	สร้างเชเดอร์โดยไม่มีขั้นตอนนำของ Turnip ซึ่งในเกมนี้ที่มีการวาดสั้น ๆ จำนวนมาก เสียเวลามากกว่าที่ประหยัดได้ Turnip เท่านั้น รีสตาร์ตเกมเพื่อให้มีผล
+Less repeated work for the processor	ลดงานซ้ำของหน่วยประมวลผล
+The processor looks at fewer old changes each time it prepares a picture. It may give more frames in heavy scenes. Not measured on a phone yet. It does nothing in the Mali app. Turn it off if something looks wrong.	หน่วยประมวลผลตรวจดูการเปลี่ยนแปลงเก่าน้อยลงทุกครั้งที่เตรียมภาพ อาจได้เฟรมเพิ่มในฉากที่หนัก ยังไม่ได้วัดบนโทรศัพท์ ไม่มีผลในแอป Mali ปิดหากมีอะไรแสดงผิด
 Less copying for each draw	คัดลอกน้อยลงในการวาดแต่ละครั้ง
 Copies only the part of the game's graphics data that each draw reads, which frees the processor in large scenes. Untested by us. Turn it off if something looks wrong. Restart the game to turn it on.	คัดลอกเฉพาะข้อมูลกราฟิกส่วนที่การวาดแต่ละครั้งอ่าน ช่วยลดภาระหน่วยประมวลผลในฉากใหญ่ เรายังไม่ได้ทดสอบ ปิดถ้ามีอะไรดูผิดปกติ รีสตาร์ตเกมเพื่อเปิดใช้
 Adreno 840 vertical lines fix	แก้เส้นแนวตั้งบน Adreno 840
@@ -8392,3 +8394,4 @@ Why do you like it? (optional)	ทำไมคุณถึงชอบ (ไม�
 What would you change? (optional)	คุณอยากเปลี่ยนอะไร (ไม่บังคับ)
 How many stars for the whole app?	ให้กี่ดาวสำหรับทั้งแอป
 Answering is optional. Answers are public on GitHub: don't write personal data (email, phone). This is all that goes:	จะตอบหรือไม่ก็ได้ คำตอบเป็นสาธารณะบน GitHub: อย่าเขียนข้อมูลส่วนตัว (อีเมล โทรศัพท์) ทั้งหมดที่ส่งมีเท่านี้:
+This game now starts at 720p to run more smoothly. Change it in Game settings › Resolution.	ตอนนี้เกมนี้เริ่มที่ 720p เพื่อให้ลื่นขึ้น เปลี่ยนได้ที่ การตั้งค่าเกม › ความละเอียด

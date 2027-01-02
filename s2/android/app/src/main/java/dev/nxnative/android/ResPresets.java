@@ -131,6 +131,19 @@ final class ResPresets {
         return best != null ? best.id : ADVANCED;
     }
 
+    /** The games whose recommended preset came in 2.1.9 to phones where people already played them (their game.tsv's recommend row), so its first start there says so */
+    static final List<String> LOWER_SINCE_219 = Collections.unmodifiableList(java.util.Arrays.asList("0400C3F00006E000", "0400380020056000"));
+    static final String LOWER = "This game now starts at 720p to run more smoothly. Change it in Game settings › Resolution.";   // the app's i18n tables have it (S2Hooks.t)
+
+    /**
+     * Whether to say LOWER: the game was played here before (playedMs), the player has no Resolution of their own for it, and it starts at 720p (now) where it would not
+     * without the recommendation (before). A new player has nothing to be told: for them the game was never otherwise
+     */
+    static boolean tellLower(List<Preset> ps, long playedMs, boolean own, String now, String before) {
+        Preset n = of(ps, now), b = of(ps, before);
+        return playedMs > 0 && !own && n != null && n.window.equals("1280x720") && (b == null || !b.window.equals(n.window));
+    }
+
     /** The window a choice starts the game with: the preset's, else (Advanced) Game resolution's (legacyWindow) */
     static String window(List<Preset> ps, String choice, String legacyWindow) {
         Preset p = of(ps, choice);

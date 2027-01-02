@@ -6787,6 +6787,8 @@ No occlusion queries	Sem verificar o que está escondido
 Counts every object as visible instead of testing each one on the GPU. Faster on the tested Adreno 740 with Turnip. Restart the game to apply.	Conta todos os objetos como visíveis, em vez de verificar cada um na GPU. Mais rápido no Adreno 740 com Turnip que foi testado. Reinicie o jogo para aplicar.
 No shader preambles	Shaders sem etapa prévia
 Builds shaders without Turnip's preambles, which cost more than they save in this game's many short draws. Turnip only. Restart the game to apply.	Cria os shaders sem a etapa prévia do Turnip, que nos muitos desenhos curtos deste jogo custa mais do que economiza. Só com Turnip. Reinicie o jogo para aplicar.
+Less repeated work for the processor	Menos trabalho repetido para o processador
+The processor looks at fewer old changes each time it prepares a picture. It may give more frames in heavy scenes. Not measured on a phone yet. It does nothing in the Mali app. Turn it off if something looks wrong.	O processador olha menos mudanças antigas cada vez que prepara uma imagem. Pode dar mais quadros em cenas pesadas. Ainda não medimos em um celular. Não faz nada no app Mali. Desligue se algo aparecer errado.
 Less copying for each draw	Menos cópias em cada desenho
 Copies only the part of the game's graphics data that each draw reads, which frees the processor in large scenes. Untested by us. Turn it off if something looks wrong. Restart the game to turn it on.	Copia só a parte dos dados gráficos do jogo que cada desenho usa, e assim alivia o processador em cenas grandes. Nós não testamos. Desligue se algo aparecer errado. Reinicie o jogo para ligar.
 Adreno 840 vertical lines fix	Correção de linhas verticais no Adreno 840
@@ -8297,3 +8299,4 @@ Why do you like it? (optional)	Por que você gosta? (opcional)
 What would you change? (optional)	O que você mudaria? (opcional)
 How many stars for the whole app?	Quantas estrelas para o app todo?
 Answering is optional. Answers are public on GitHub: don't write personal data (email, phone). This is all that goes:	Responder é opcional. As respostas são públicas no GitHub: não escreva dados pessoais (e-mail, telefone). Isto é tudo o que vai:
+This game now starts at 720p to run more smoothly. Change it in Game settings › Resolution.	Este jogo agora começa em 720p para rodar com mais fluidez. Mude em Configurações do jogo › Resolução.
