@@ -1,0 +1,9 @@
+games	-
+area	ajustes
+kind	nuevo
+status	en prueba
+tier	todas
+es	En la página de un juego, «Batería» también activa el Ahorro de ese juego: el teléfono decide la velocidad del chip gráfico. Al elegir otro modo, el Ahorro vuelve a como lo tenías. Los juegos pesados pueden ir más lentos. Si ya habías elegido «Batería», nada cambia hasta que lo actives tú. No hemos medido cuánta batería ahorra.
+pt	Na página de um jogo, "Bateria" também ativa a Economia desse jogo: o telefone decide a velocidade do chip gráfico. Ao escolher outro modo, a Economia volta a como estava. Jogos pesados podem ficar mais lentos. Se você já tinha escolhido "Bateria", nada muda até você ativar. Não medimos quanta bateria economiza.
+en	On a game's page, "Battery" also turns on Battery saver for that game: the phone picks the graphics chip's speed. Pick another mode and Battery saver goes back to how you had it. Heavy games may run slower. If you had already picked "Battery", nothing changes until you turn it on. We have not measured how much battery it saves.
+source	android BatteryMode, PerfCard; dm/tools/tests/test_android_battery_mode.py

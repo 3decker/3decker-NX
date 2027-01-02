@@ -13,7 +13,7 @@ import java.util.Map;
  * <ul>
  * <li><b>Battery / Balanced / Performance</b>: one choice that sets the frame rate cap and Dynamic resolution together (only the ones this game has). Balanced removes
  *     the game's own values of both, so the recommendation or the default applies; Battery is a 30 fps cap and Dynamic resolution down to 60 %; Performance keeps the
- *     default cap with Dynamic resolution down to 70 %. Game settings still changes each one; the choice shows Custom then.</li>
+ *     default cap with Dynamic resolution down to 70 %. Battery also turns on the game's Battery saver while it is chosen (BatteryMode). Game settings still changes each one; the choice shows Custom then.</li>
  * <li><b>Last time</b>: how the last session ran (SessionStats: the average, the 1 % low, the drops, the heat), what most of its stutters came from
  *     when the log says so clearly (LongFrames), and one tip that fits it.</li>
  * <li><b>Compare drivers</b>: about three minutes with each of two drivers (the first minute is not measured), then both results and Use for either.</li>
@@ -24,6 +24,8 @@ final class PerfCard {
     private PerfCard() {}
 
     static final int BATTERY = 0, BALANCED = 1, PERFORMANCE = 2, CUSTOM = -1;
+    static final String SAVER = "It also turns on Battery saver for this game: the phone picks the graphics chip's speed, and the game runs in Handheld where it can. Heavy games may run slower. Pick another mode and Battery saver goes back to how you had it. From the next start.";
+    static final String SAVER_OFF = "Battery saver is off for this game. With it, the phone picks the graphics chip's speed and the game runs in Handheld where it can. Heavy games may run slower.";
     static final String DRS_BATTERY = "60", DRS_PERFORMANCE = "70";
 
     /** The page's two cards, recommended settings over performance */
@@ -49,9 +51,15 @@ final class PerfCard {
         if (modes.size() >= 2) {
             String[] labels = new String[modes.size()];
             for (int i = 0; i < labels.length; i++) labels[i] = label(modes.get(i));
+            BatteryMode.tidy(Prefs.of(a), id);
             int cur = mode(a, id), sel = modes.indexOf(cur);   // -1 for Custom: none is picked
             Ui.add(card, new Ui.Segmented(a, labels, sel, k -> { apply(a, id, modes.get(k)); again.run(); }), 10);
             Ui.add(card, Ui.small(a, cur == CUSTOM ? "Custom: you changed the frame rate cap or Dynamic resolution in the game's page › Graphics." : cur == BATTERY && !Prefs.drsGame(id) ? "30 fps: cooler, and the battery lasts longer." : explain(cur)), 6);
+            if (cur == BATTERY && BatteryMode.on(Prefs.of(a), id)) Ui.add(card, Ui.small(a, SAVER), 4);
+            else if (cur == BATTERY && !BatterySaver.on(a, id)) {   // chosen before Battery did this: only when the player says so
+                Ui.add(card, Ui.small(a, SAVER_OFF), 4);
+                Ui.add(card, Ui.button(a, "Turn on Battery saver too", Ui.Kind.QUIET, v -> { apply(a, id, BATTERY); again.run(); }), 6);
+            }
         }
 
         // Last time, with a tip
@@ -109,6 +117,7 @@ final class PerfCard {
         boolean drs = Prefs.drsGame(id);
         Prefs.fpsCap(a, id, m == BATTERY && can30(a, id) ? Integer.valueOf(30) : null);
         if (drs) Prefs.drs(a, id, m == BATTERY ? Integer.valueOf(Recommend.index(Recommend.DRS_VALUES, DRS_BATTERY)) : m == PERFORMANCE ? Integer.valueOf(Recommend.index(Recommend.DRS_VALUES, DRS_PERFORMANCE)) : null);
+        if (m == BATTERY) BatteryMode.choose(Prefs.of(a), id); else BatteryMode.leave(Prefs.of(a), id);   // after its values are stored
     }
 
     // ---- Last time ----

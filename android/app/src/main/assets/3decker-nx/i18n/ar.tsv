@@ -3335,6 +3335,10 @@ Report {} on GitHub	أبلغ عن {} على GitHub
 A problem: it crashes, draws wrong or runs slowly	مشكلة: تنهار أو تُرسم خطأ أو تعمل ببطء
 Attach its log there (Share log… on this page)	أرفق سجلها هناك («مشاركة السجل…» في هذه الصفحة)
 30 fps: cooler, and the battery lasts longer.	30 إطارًا: أبرد، وتدوم البطارية أطول.
+It also turns on Battery saver for this game: the phone picks the graphics chip's speed, and the game runs in Handheld where it can. Heavy games may run slower. Pick another mode and Battery saver goes back to how you had it. From the next start.	يفعّل أيضًا توفير البطارية لهذه اللعبة: يختار الهاتف سرعة شريحة الرسوميات، وتعمل اللعبة في الوضع المحمول حيث يمكن ذلك. قد تصبح الألعاب الثقيلة أبطأ. إذا اخترت وضعًا آخر يعود توفير البطارية إلى ما كان عليه. من التشغيل التالي.
+Battery saver is off for this game. With it, the phone picks the graphics chip's speed and the game runs in Handheld where it can. Heavy games may run slower.	توفير البطارية متوقف لهذه اللعبة. عند تفعيله يختار الهاتف سرعة شريحة الرسوميات، وتعمل اللعبة في الوضع المحمول حيث يمكن ذلك. قد تصبح الألعاب الثقيلة أبطأ.
+Turn on Battery saver too	تفعيل توفير البطارية أيضًا
+On (Battery)	مفعل (البطارية)
 played	لُعبت
 last time	آخر مرة
 buttons as in Settings	الأزرار كما في الإعدادات

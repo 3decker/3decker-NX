@@ -44,6 +44,7 @@ final class ReportIssue {
         Map<String, ?> all = Prefs.of(c).getAll();
         for (String k : Prefs.GAME_SETTINGS) {
             Object v = all.get(Prefs.gameKey(k, id));
+            if (k.equals(BatterySaver.KEY) && BatteryMode.on(Prefs.of(c), id)) v = true;   // what the game runs with: Battery on the Performance card turned it on
             if (v != null && !k.equals("gpu_driver") && !k.equals(MemLevelUi.KEY)) s.append(k).append(" = ").append(v).append(" (changed)\n");
         }
         String ignored = GpuDriver.ignoredLine(c, GpuDriver.selected(c, id));   // 3DECKER-NX: a driver for another GPU, used in spite of the warning

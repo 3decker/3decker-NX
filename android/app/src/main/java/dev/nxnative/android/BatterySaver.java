@@ -23,13 +23,14 @@ final class BatterySaver {
     static void global(Context c, boolean on) { Prefs.of(c).edit().putBoolean(KEY, on).commit(); }
 
     static boolean own(Context c, String id) { return id != null && Prefs.of(c).contains(Prefs.gameKey(KEY, id)); }
-    /** On for this game: its own choice, else Settings' */
+    /** On for this game: with Battery on its Performance card (BatteryMode), else its own choice, else Settings' */
     static boolean on(Context c, String id) {
         SharedPreferences p = Prefs.of(c);
-        return id == null ? global(c) : p.getBoolean(Prefs.gameKey(KEY, id), global(c));
+        return id == null ? global(c) : BatteryMode.on(p, id) || p.getBoolean(Prefs.gameKey(KEY, id), global(c));
     }
-    /** null: back to Settings' */
+    /** null: back to Settings'. The player's word here ends what Battery on the Performance card turned on */
     static void set(Context c, String id, Boolean v) {
+        BatteryMode.leave(Prefs.of(c), id);
         if (v == null) Prefs.of(c).edit().remove(Prefs.gameKey(KEY, id)).commit();
         else Prefs.of(c).edit().putBoolean(Prefs.gameKey(KEY, id), v).commit();
     }
@@ -66,12 +67,12 @@ final class BatterySaver {
         String id = g.titleId;
         return new Ui.Setting(a, "🔋", "Battery saver", v -> {
             String[] labels = {"Default (Settings: " + label(global(a)) + ")", "On", "Off"};
-            int sel = own(a, id) ? (on(a, id) ? 1 : 2) : 0;
+            int sel = own(a, id) || BatteryMode.on(Prefs.of(a), id) ? (on(a, id) ? 1 : 2) : 0;
             new dev.peanuts.ui.Sheet(a).setTitle("Battery saver \u00b7 " + g.name).setMessage(NOTE).setSingleChoiceItems(labels, sel, (x, w) -> {
                 set(a, id, w == 0 ? null : w == 1);
                 x.dismiss();
                 done.run();
             }).setNegativeButton("Cancel", null).show();
-        }).value(label(on(a, id)) + (own(a, id) ? "" : " (default)")).note(NOTE).chevron(a);
+        }).value(BatteryMode.on(Prefs.of(a), id) ? "On (Battery)" : label(on(a, id)) + (own(a, id) ? "" : " (default)")).note(NOTE).chevron(a);
     }
 }
