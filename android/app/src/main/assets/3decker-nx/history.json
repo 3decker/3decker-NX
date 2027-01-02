@@ -5722,6 +5722,25 @@
    "area": "app"
   },
   {
+   "id": "2.1.8-preparar-sin-un-dlc",
+   "version": "2.1.8",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si un solo DLC detiene la preparación de un juego, la tarjeta ofrece «Preparar sin este DLC» y dice cuál es. El DLC se queda fuera solo si lo tocas, y su archivo no cambia. Si luego pones una copia buena, entra al preparar el juego de nuevo. Una partida que ya usó ese DLC puede necesitarlo: guarda antes una copia. Aún no lo hemos probado en un teléfono.",
+    "pt": "Se um único DLC para a preparação de um jogo, o cartão oferece «Preparar sem este DLC» e diz qual é. O DLC só fica de fora se você tocar ali, e o arquivo dele não muda. Se depois você colocar uma cópia boa, ele entra quando você preparar o jogo de novo. Um jogo salvo que já usou esse DLC pode precisar dele: guarde antes uma cópia. Ainda não testamos em um celular.",
+    "en": "When a single DLC stops a game's preparation, the card offers \"Prepare without this DLC\" and says which one it is. The DLC stays out only if you tap it, and its file is not changed. If you later add a good copy, it goes in when you prepare the game again. A save that already used that DLC may need it: keep a copy first. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.1.8-preparar-en-windows-no-acaba",
    "version": "2.1.8",
    "date": "-",

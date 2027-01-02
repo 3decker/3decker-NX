@@ -54,6 +54,12 @@ public final class Compressed {
 
     private static final String LEAVE_OUT = " Or leave only this DLC out: on the game's page, under Game files, tap Choose beside DLC. The game and its other DLC do not need it.";
 
+    /** 3DECKER-NX: for the screen: the DLC that the importer's message names ("&lt;file&gt;: the DLC &lt;id&gt; is damaged: ..."); LeftDlc reads it there again */
+    private static String dlcId(String message) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile(": the DLC ([0-9a-fA-F]{16}) is damaged: ").matcher(message);
+        return m.find() ? " This DLC's ID is " + m.group(1).toUpperCase(Locale.ROOT) + "." : "";
+    }
+
     /** What the importer's messages about a game file whose bytes do not match its own checksums say after the file and its part (nx_verify.c, nximport.c) */
     static final String DAMAGED = " is damaged: ";
 
@@ -120,16 +126,16 @@ public final class Compressed {
         boolean dlc = m.contains(": the dlc ");
         if (!compressed && m.contains(DAMAGED) && whole == ALTERED)
             return fileIn(message, "A game file") + " is damaged or was changed, so " + game + " was not imported." + same + " It is not the file its own list describes."
-                    + " Get it again from your own copy, then build the game again." + (dlc ? LEAVE_OUT : "");
+                    + " Get it again from your own copy, then build the game again." + (dlc ? LEAVE_OUT + dlcId(message) : "");
         if (!compressed && m.contains(DAMAGED) && whole == AS_MADE)
             return fileIn(message, "A game file") + " could not be opened, so " + game + " was not imported." + same + " The file is as it was made, so copying it again does not"
-                    + " help: its key is wrong, or the app reads this file wrongly. Check your keys, or make a new dump from your console." + (dlc ? LEAVE_OUT : "");
+                    + " help: its key is wrong, or the app reads this file wrongly. Check your keys, or make a new dump from your console." + (dlc ? LEAVE_OUT + dlcId(message) : "");
         if (!compressed && m.contains(DAMAGED))
             return changed(fileIn(message, "A game file") + " is damaged, so " + game + " was not imported." + same
                     + " Its contents do not match the checksums inside it, so it changed when it was copied or downloaded. Copy the file again, or dump it again from"
                     + " your console, then build the game again.", ", so it changed", ".", whole)
                     // 3DECKER-NX (issue #157): one DLC of many stops the whole game, and nothing said that it can stay out (nximport.c title_what: "<file>: the DLC <id>")
-                    + (dlc && whole != FOR_LOG ? LEAVE_OUT : "");
+                    + (dlc && whole != FOR_LOG ? LEAVE_OUT + dlcId(message) : "");
         // PEANUTS (#1697, #1745, #1750): a title's meta NCA that does not read as an NCA, which the importer tells apart by the file's other NCAs (nx_nca.c
         // meta_not_nca). The card said "Tap Retry", which never helps; one whose keys read none of the file's NCAs is Compressed.keys'
         // 3DECKER-NX: a content NCA the same way: the title's meta NCA has read with these keys by then

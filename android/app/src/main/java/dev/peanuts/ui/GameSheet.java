@@ -24,6 +24,7 @@ import dev.peanuts.build.BuildQueue;
 import dev.peanuts.build.BuildTime;
 import dev.peanuts.build.BuiltWith;
 import dev.peanuts.build.FileChoice;
+import dev.peanuts.build.LeftDlc;
 import dev.peanuts.build.PackNote;
 import dev.peanuts.build.Reimport;
 import dev.peanuts.build.SpaceEstimate;
@@ -907,7 +908,79 @@ public final class GameSheet {
      *  the DLC left out */
     static FileChoice choice(Activity a, LibraryScanner.Title t) {
         return t.base != null && t.base.plainNsp ? FileChoice.ALL
-                : new FileChoice(LibraryScanner.takeUpdate(a, t), PeanutsPrefs.skipDlc(a, t.titleId));
+                : new FileChoice(LibraryScanner.takeUpdate(a, t), skipped(a, t));
+    }
+
+    /** 3DECKER-NX: the DLC left out; one that a stopped build's card left out (withoutDlc) goes in again once another file of it is here */
+    private static List<String> skipped(Activity a, LibraryScanner.Title t) {
+        List<String> skip = PeanutsPrefs.skipDlc(a, t.titleId), notes = skip.isEmpty() ? skip : PeanutsPrefs.badDlc(a, t.titleId);
+        if (notes.isEmpty()) return skip;
+        List<String> now = LeftDlc.still(skip, notes, dlcFiles(t));
+        if (now != skip) PeanutsPrefs.skipDlc(a, t.titleId, now);
+        return now;
+    }
+
+    /** 3DECKER-NX: the title's DLC that are files of their own */
+    private static List<Reimport.Part> dlcFiles(LibraryScanner.Title t) {
+        List<Reimport.Part> out = new ArrayList<>();
+        for (LibraryScanner.Source d : t.dlcs) if (d.needsImport()) out.add(new Reimport.Part(Reimport.DLC, d.titleId, d.version, d.file));
+        return out;
+    }
+
+    /**
+     * 3DECKER-NX (issue #157): what a stopped build's card adds when one DLC's file stopped it: "Prepare without this DLC" and, under it, which DLC and what it means
+     * for the saves. null for any other stop, the game and its update included. Nothing is left out before the tap
+     */
+    static View withoutDlc(Activity a, Library lib, LibraryScanner.Title t, String code, String message) {
+        if (lib == null || t == null || t.base == null) return null;
+        List<Reimport.Part> files = dlcFiles(t);
+        List<File> others = new ArrayList<>();
+        others.add(t.base.file);
+        for (LibraryScanner.Source s : t.originals) others.add(s.file);
+        for (LibraryScanner.Source s : t.updates) others.add(s.file);
+        String id = LeftDlc.which(code, message, files, others);
+        if (id == null || PeanutsPrefs.skipDlc(a, t.titleId).contains(id)) return null;
+        String dlc = id;
+        boolean inside = false;   // the game is prepared with it now
+        for (LibraryScanner.Source d : t.dlcs) if (d.titleId.equalsIgnoreCase(id)) { if (d.needsImport()) dlc = (d.name.isEmpty() ? d.file.getName() : d.name) + " (" + id + ")"; else inside = true; }
+        LinearLayout c = new LinearLayout(a);
+        c.setOrientation(LinearLayout.VERTICAL);
+        Button b = PUi.button(a, "Prepare without this DLC", PUi.Kind.TONAL, Haptics.on(Haptics.Word.CLICK, v -> leaveOut(a, lib, t, id, files)));
+        b.setSingleLine(false);
+        b.setMaxLines(2);
+        c.addView(b, PUi.wrap());
+        PUi.add(c, PUi.small(a, Lang.format(a, "{} stays out. Its file is not changed.", dlc) + " "
+                + (inside ? Lang.any(a, "The game is prepared with this DLC now, and the new preparation takes it out.") + " " : "")
+                + Lang.any(a, "A save that already used this DLC may need it, so keep a copy of that save first.") + " "
+                + Lang.any(a, "With a good copy of the DLC, prepare the game again and it goes in.")), 6);
+        return c;
+    }
+
+    /**
+     * 3DECKER-NX: that button's tap: this preparation goes without the DLC, and the DLC is marked as left out only once the preparation was accepted. A question on the
+     * way that the player cancels or leaves with Back, or that is open when the app closes, has marked nothing: a later Prepare takes the DLC in as before
+     */
+    private static void leaveOut(Activity a, Library lib, LibraryScanner.Title t, String id, List<Reimport.Part> files) {
+        FileChoice was = choice(a, t);
+        List<String> out = new ArrayList<>(was.without);
+        out.add(id);
+        FileChoice want = new FileChoice(was.update, out);
+        Runnable mark = () -> {
+            List<String> skip = new ArrayList<>(PeanutsPrefs.skipDlc(a, t.titleId));
+            if (!skip.contains(id)) skip.add(id);
+            PeanutsPrefs.badDlc(a, t.titleId, LeftDlc.noted(PeanutsPrefs.badDlc(a, t.titleId), id, files));
+            PeanutsPrefs.skipDlc(a, t.titleId, skip);
+        };
+        CompanionPort.Item companion = CompanionPort.forTitle(Library.catalogNow(), t);
+        // a game that has its .nup: only an import again takes the rest in, with its own question; Resume would build from the .nup as it is
+        if (t.base.canReimport()) importAgain(a, lib, t, companion, mark, null, false, want);
+        else dev.nxnative.android.ApkGate.ask(a, t.titleId, "resume", () -> {   // as Library.resumeBuild
+            boolean before = Library.runs(t.titleId);
+            String why = lib.startBuild(resumeState(a, t, companion, want));
+            View anchor = a.getWindow().getDecorView();
+            if (why != null) { Haptics.play(anchor, Haptics.Word.REJECT); new Sheet(a).setTitle("Prepare").setMessage(why).setPositiveButton("OK", null).show(); }
+            else if (!before && (lib.building(t.titleId) || Library.queued(t.titleId) != null)) { Haptics.play(anchor, Haptics.Word.HEAVY); mark.run(); }
+        });
     }
 
     /** The updates to choose from, newest first, each version once: one inside the .nup and in a file of its own is the file, which an import can take */
@@ -1013,6 +1086,9 @@ public final class GameSheet {
                 .setPositiveButton("Done", (d, w) -> {
                     List<String> out = new ArrayList<>(c.without);   // one not found now stays left out
                     for (int i = 0; i < in.length; i++) { out.remove(all.get(i).titleId.toUpperCase(Locale.ROOT)); if (!in[i]) out.add(all.get(i).titleId); }
+                    List<String> notes = PeanutsPrefs.badDlc(a, titleId);   // 3DECKER-NX: a DLC taken out here stays out, whatever file of it comes
+                    for (String id : out) if (c.dlc(id)) notes = LeftDlc.forgotten(notes, id);
+                    PeanutsPrefs.badDlc(a, titleId, notes);
                     PeanutsPrefs.skipDlc(a, titleId, out);
                     choiceChanged();
                 }).setNeutralButton("Add a file…", (d, w) -> pickDlcFile()).setNegativeButton("Cancel", null).show();
@@ -1413,7 +1489,9 @@ public final class GameSheet {
      * file), the dumps found for it (the base's originals, the updates and DLC that are files of their own, the DLC added here), the update picked here, the
      * folders the library reads and the free space where the .nup is. No file is read here
      */
-    static Reimport.Plan plan(Activity a, LibraryScanner.Title t) {
+    static Reimport.Plan plan(Activity a, LibraryScanner.Title t) { return plan(a, t, choice(a, t)); }
+
+    private static Reimport.Plan plan(Activity a, LibraryScanner.Title t, FileChoice choice) {
         List<Reimport.Part> inside = new ArrayList<>(), found = new ArrayList<>();
         for (LibraryScanner.Source s : t.originals) found.add(new Reimport.Part(Reimport.BASE, s.titleId, s.version, s.file));
         for (LibraryScanner.Source s : t.updates) if (!s.joined) (s.needsImport() ? found : inside).add(new Reimport.Part(Reimport.UPDATE, s.titleId, s.version, s.needsImport() ? s.file : null));
@@ -1424,9 +1502,11 @@ public final class GameSheet {
             for (LibraryScanner.Source s : t.dlcs) if (s.file.equals(f)) known = true;
             if (!known && f.isFile()) found.add(new Reimport.Part(Reimport.DLC, "", 0, f));
         }
+        List<String> bad = PeanutsPrefs.badDlc(a, t.titleId);
+        found.sort(java.util.Comparator.comparing(p -> LeftDlc.noted(bad, p)));   // 3DECKER-NX: a DLC's good file before the one that stopped a build
         String picked = PeanutsPrefs.chosenUpdate(a, t.titleId);
         File nup = t.base.file;
-        return Reimport.plan(nup, inside, found, picked == null ? null : new File(picked), choice(a, t), PeanutsPrefs.roots(a), SpaceEstimate.freeBytes(nup.getParentFile()));
+        return Reimport.plan(nup, inside, found, picked == null ? null : new File(picked), choice, PeanutsPrefs.roots(a), SpaceEstimate.freeBytes(nup.getParentFile()));
     }
 
     /** Whether the library found add-on content for this title as a file of its own (not only inside its .nup): what an import again would add */
@@ -1446,14 +1526,19 @@ public final class GameSheet {
      *  come twice when the plan takes just that (UpdateFound.takesWhatItNamed), and comes when it takes another update (the newest file beside the .nup, one the
      *  profile does not know, or the one picked on the game's page: found in review). anyway: the player said Build anyway to its version */
     static void importAgain(Activity a, Library lib, LibraryScanner.Title t, CompanionPort.Item companion, Runnable started, UpdateFound.Found named, boolean anyway) {
-        if (t == null || t.base == null || !t.base.canReimport() || lib == null) return;
-        dev.nxnative.android.ApkGate.ask(a, t.titleId, "import", () -> importAgainAsked(a, lib, t, companion, started, named, anyway));   // 3DECKER-NX: as startBuild
+        importAgain(a, lib, t, companion, started, named, anyway, null);
     }
 
-    private static void importAgainAsked(Activity a, Library lib, LibraryScanner.Title t, CompanionPort.Item companion, Runnable started, UpdateFound.Found named, boolean anyway) {
+    /** choice: what goes in, when it is not the stored choice (leaveOut, which stores it in started); null: the stored one */
+    private static void importAgain(Activity a, Library lib, LibraryScanner.Title t, CompanionPort.Item companion, Runnable started, UpdateFound.Found named, boolean anyway, FileChoice choice) {
+        if (t == null || t.base == null || !t.base.canReimport() || lib == null) return;
+        dev.nxnative.android.ApkGate.ask(a, t.titleId, "import", () -> importAgainAsked(a, lib, t, companion, started, named, anyway, choice));   // 3DECKER-NX: as startBuild
+    }
+
+    private static void importAgainAsked(Activity a, Library lib, LibraryScanner.Title t, CompanionPort.Item companion, Runnable started, UpdateFound.Found named, boolean anyway, FileChoice choice) {
         View anchor = a.getWindow().getDecorView();
         if (lib.building(t.titleId)) { Haptics.play(anchor, Haptics.Word.REJECT); Toasts.makeText(a, "Building now: Builds shows how far it is.", Toast.LENGTH_LONG).show(); return; }
-        Reimport.Plan p = plan(a, t);
+        Reimport.Plan p = choice == null ? plan(a, t) : plan(a, t, choice);
         if (p.missing != null) { Haptics.play(anchor, Haptics.Word.REJECT); new Sheet(a).setTitle("Import again").setMessage(Lang.any(a, p.missing)).setPositiveButton("OK", null).show(); return; }
         if (p.lowSpace()) {
             Haptics.play(anchor, Haptics.Word.REJECT);
@@ -1486,9 +1571,10 @@ public final class GameSheet {
 
     private static void startImport(Activity a, Library lib, LibraryScanner.Title t, CompanionPort.Item companion, Reimport.Plan p, boolean deleteOldFirst, boolean anyway, Runnable started) {
         View anchor = a.getWindow().getDecorView();
+        boolean before = Library.runs(t.titleId);   // 3DECKER-NX: a build that was running already is not this one
         String why = reimport(a, lib, t, companion, p, deleteOldFirst, anyway);
         if (why != null) { Haptics.play(anchor, Haptics.Word.REJECT); new Sheet(a).setTitle("Import again").setMessage(why).setPositiveButton("OK", null).show(); return; }
-        if (lib.building(t.titleId) || Library.queued(t.titleId) != null) { Haptics.play(anchor, Haptics.Word.HEAVY); if (started != null) started.run(); }   // accepted (a refusal by the pipeline says so in its own dialog)
+        if (!before && (lib.building(t.titleId) || Library.queued(t.titleId) != null)) { Haptics.play(anchor, Haptics.Word.HEAVY); if (started != null) started.run(); }   // accepted (a refusal by the pipeline says so in its own dialog)
     }
 
     private static String size(long bytes) { return bytes >= 1 << 20 ? String.format(Locale.US, "%.1f MB", bytes / 1048576.0) : String.format(Locale.US, "%.0f KB", bytes / 1024.0); }
@@ -1527,10 +1613,10 @@ public final class GameSheet {
     }
 
     /** The state the pipeline gets, from the area's choices as they are now */
-    State state() { return stateOf(title, chosenUpdate, choice(a, title), extraDlc, companion, installCompanion); }
+    State state() { return stateOf(a, title, chosenUpdate, choice(a, title), extraDlc, companion, installCompanion); }
 
     /** The state of a title with these choices: the area's (state) or the stored ones (resumeState) */
-    private static State stateOf(LibraryScanner.Title t, LibraryScanner.Source chosenUpdate, FileChoice choice, Iterable<File> extraDlc, CompanionPort.Item companion, boolean installCompanion) {
+    private static State stateOf(Activity a, LibraryScanner.Title t, LibraryScanner.Source chosenUpdate, FileChoice choice, Iterable<File> extraDlc, CompanionPort.Item companion, boolean installCompanion) {
         State s = new State();
         s.titleId = t.titleId; s.name = t.name;
         s.base = t.base == null ? null : t.base.file; s.needsImport = t.base != null && t.base.needsImport(); s.baseVersion = t.base == null ? 0 : t.base.version;
@@ -1539,7 +1625,9 @@ public final class GameSheet {
         // the update the card shows, whatever else the files hold; every one when its version is not known, or the .nup that is there is used as it is
         s.take = new FileChoice(chosenUpdate == null ? choice.update == FileChoice.NONE ? FileChoice.NONE : FileChoice.ANY
                 : s.update != null && chosenUpdate.version > 0 ? chosenUpdate.version : FileChoice.ANY, choice.without);
-        for (LibraryScanner.Source d : t.dlcs) if (d.needsImport() && choice.dlc(d.titleId) && !s.dlcs.contains(d.file)) s.dlcs.add(d.file);
+        List<String> bad = PeanutsPrefs.badDlc(a, t.titleId);   // 3DECKER-NX: a DLC's good file before the one that stopped a build
+        for (boolean last : new boolean[] {false, true}) for (Reimport.Part d : dlcFiles(t))
+            if (LeftDlc.noted(bad, d) == last && choice.dlc(d.titleId) && !s.dlcs.contains(d.file)) s.dlcs.add(d.file);
         if (t.base == null || !t.base.plainNsp) for (File f : extraDlc) {
             boolean scanned = false;   // a file added here that the scan knows: in above, unless all of its DLC are left out
             for (LibraryScanner.Source d : t.dlcs) scanned |= d.file.equals(f);
@@ -1559,10 +1647,12 @@ public final class GameSheet {
      * The same {@link State} {@link #state()} would build, rebuilt from a title and its stored choices (PeanutsPrefs) with no page open: Build all, a stopped
      * build's Resume and Try anyway, the control interface. The job itself resumes on its own (Prepare's job.json path); this only has to make the same request
      */
-    static State resumeState(Activity a, LibraryScanner.Title t, CompanionPort.Item companion) {
+    static State resumeState(Activity a, LibraryScanner.Title t, CompanionPort.Item companion) { return resumeState(a, t, companion, choice(a, t)); }
+
+    private static State resumeState(Activity a, LibraryScanner.Title t, CompanionPort.Item companion, FileChoice choice) {
         List<File> dlc = new ArrayList<>();
         for (String p : PeanutsPrefs.chosenDlc(a, t.titleId)) dlc.add(new File(p));
-        State s = stateOf(t, chosenOf(a, t), choice(a, t), dlc, companion, companion != null && PeanutsPrefs.installCompanion(a, t.titleId));
+        State s = stateOf(a, t, chosenOf(a, t), choice, dlc, companion, companion != null && PeanutsPrefs.installCompanion(a, t.titleId));
         // buildAnyway stays false: a job that already needed it is already marked tryAnyway in its own job.json (Prepare.run0 reads that, not this request's
         // consent, once a job exists), and a job that never needed it does not care
         return s;

@@ -64,7 +64,7 @@ class Wiring(unittest.TestCase):
             self.assertIn(words, g, words)
         self.assertIn('setMultiChoiceItems(labels, in, (d, w, on) -> in[w] = on)', g)
         self.assertIn('s.take = p.take;', g, 'Import again takes what its plan says')
-        self.assertIn('choice(a, t), PeanutsPrefs.roots(a)', g, "Import again's plan knows the choice")
+        self.assertIn('return plan(a, t, choice(a, t)); }', g, "Import again's plan knows the choice"); self.assertIn('choice, PeanutsPrefs.roots(a)', g)
         self.assertIn('if (title.status != LibraryScanner.Status.READY && differs(a, title))', g, 'Build: the .nup that is there does not hold the choice')
         self.assertIn('return GameSheet.found(a, r.title);', read(UI / 'Library.java'), "what was left out is not offered as found")
         self.assertIn('FileChoice.NONE : newest || u.version <= 0 ? FileChoice.ANY : u.version', g, 'the newest found stays automatic')

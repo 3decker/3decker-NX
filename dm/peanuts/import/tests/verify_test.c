@@ -114,6 +114,35 @@ static int read_all(NxNode *d) {
     return 0;
 }
 
+// 3DECKER-NX: small add-ons of the layouts a good dump can have, for the reports of one Xenoverse 2 add-on refused at hash level 1: is it the reader?
+// nf files of size bytes; sec: the section the RomFS is in; big: the levels as a console's packer lays them out (16 KB blocks, each level at a multiple of them)
+static void big_layers(FxSec *S, const FxBuf *img) {
+    const size_t B = 0x4000; size_t sz[6], off[6]; uint8_t *info = S->hinfo;
+    sz[5] = img->n; for (int i = 4; i >= 0; i--) sz[i] = 32 * ((sz[i + 1] + B - 1) / B);
+    for (int i = 0; i < 6; i++) off[i] = B * (size_t)i;
+    for (int i = 0; i < 5; i++) if (sz[i] > B) abort();
+    fx_put(&S->body, NULL, 5 * B); fx_put(&S->body, img->p, img->n); S->data_off = 5 * B;
+    memset(info, 0, 0xF8); memcpy(info, "IVFC", 4); fx_w32(info + 4, 0x20000); fx_w32(info + 8, 0x20); fx_w32(info + 0xC, 7);
+    for (int i = 4; i >= 0; i--) fx_hashes(S->body.p + off[i + 1], sz[i + 1], B, 1, S->body.p + off[i]);
+    for (int i = 0; i < 6; i++) { uint8_t *r = info + 0x10 + 0x18 * i; fx_w64(r, off[i]); fx_w64(r + 8, sz[i]); fx_w32(r + 16, 14); }
+    fx_block_hash(S->body.p, sz[0], B, info + 0xC0); S->hinfo_set = 1;
+}
+static void small_addon(const FxKeys *k, const char *path, int index, int nf, size_t size, int ticket, int crypt, int sec, int big, int lz4) {
+    FxNca n; FxFile f[2]; FxBuf img = {0}; memset(&n, 0, sizeof n); memset(f, 0, sizeof f);
+    for (int i = 0; i < nf; i++) { snprintf(f[i].path, sizeof f[i].path, "data/f%d.bin", i); f[i].size = size; f[i].data = fx_bytes(size); f[i].base = -1; }
+    fx_romfs(f, nf, &img);
+    FxSec *S = &n.sec[sec]; n.content_type = 5; S->present = 1; S->fs_type = NX_FS_ROMFS; S->crypt = crypt;
+    if (big) big_layers(S, &img);
+    else {
+        S->data_off = FX_HASH; fx_put(&S->body, NULL, FX_HASH);
+        if (lz4) { FxSeg ps[1]; int np; fx_compress(&img, NULL, 0, &S->body, ps, &np, &S->toff, &S->tsize, &S->tcnt); }
+        else fx_put(&S->body, img.p, img.n);
+        fx_hash_sec(S);
+    }
+    fx_title(k, path, TID + 0x1000 + (uint64_t)index, TID, 2, 0, &n, ticket, 0, 0);
+    free(img.p); free(S->body.p); for (int i = 0; i < nf; i++) free((void *)f[i].data);
+}
+
 int main(void) {
     const char *td = getenv("TMPDIR"); char keys[600], p[700]; FxKeys k; FxGame g, gl, gs, gd, gm; FxAddon a;
     snprintf(dir, sizeof dir, "%s/verify_test-XXXXXX", td && *td ? td : "/tmp");
@@ -343,6 +372,30 @@ int main(void) {
       b = slurp(a.path, &n); if (!b) abort(); row = pfs0_row(b, n, nca, &at); names = 0x10 + 0x18 * (size_t)*(uint32_t *)(b + 4); memcpy(&no, b + row + 0x10, 4);
       b[names + no] ^= 1; snprintf(p, sizeof p, "%s/nopart.nsp", dir); fx_write(p, b, n); free(b);   // the entry has another name now
       const char *e3[] = { "nopart.nsp: ", "is not in the file, which lists it", NULL }; refused("an NCA the file does not have", in, 3, TID, e3); }
+
+    // 3DECKER-NX: add-ons no bigger than the one of the reports (121 KB), good in every layout: each imports, and with a byte of its first hash level changed stops
+    // at that level. So a stop there is not the size, the layout, the encryption or the key's place, but bytes or a key that are not the ones it was made with
+    { static const struct { const char *name; int nf; size_t size; int ticket, crypt, sec, big, lz4, old, new_, area; } L[] = {
+          { "no files at all", 0, 0, 0, 3, 0, 0, 0, 0, 0, 0 }, { "one empty file", 1, 0, FX_TIK_COMMON, 3, 0, 0, 0, 0, 0, 0 }, { "one byte", 1, 1, FX_TIK_COMMON, 3, 0, 0, 0, 0, 0, 0 },
+          { "a console packer's 16 KB levels", 2, 9000, FX_TIK_COMMON, 3, 0, 1, 0, 0, 0, 0 }, { "those levels, one byte", 1, 1, FX_TIK_COMMON, 3, 0, 1, 0, 0, 0, 0 },
+          { "no encryption", 2, 9000, 0, 1, 0, 1, 0, 0, 0, 0 }, { "no encryption and a ticket", 2, 9000, FX_TIK_COMMON, 1, 0, 1, 0, 0, 0, 0 },
+          { "a compressed RomFS", 2, 9000, FX_TIK_COMMON, 3, 0, 0, 1, 0, 0, 0 }, { "its RomFS in section 1", 2, 9000, FX_TIK_COMMON, 3, 1, 1, 0, 0, 0, 0 },
+          { "key generation 2 in the old byte", 2, 9000, 0, 3, 0, 1, 0, 2, 0, 0 }, { "key generation 5 in the new byte", 2, 9000, 0, 3, 0, 1, 0, 2, 5, 0 },
+          { "a ticket of key generation 5", 2, 9000, FX_TIK_COMMON, 3, 0, 1, 0, 2, 5, 0 }, { "the ocean key area", 2, 9000, 0, 3, 0, 1, 0, 2, 5, 1 }, { "the system key area", 2, 9000, 0, 3, 0, 1, 0, 2, 5, 2 } };
+      enum { NL = sizeof L / sizeof *L }; uint8_t area[3][6][16], tkek[6][16]; static const char *an[3] = { "application", "ocean", "system" }; char x[65], kp[700], msg[200];
+      snprintf(kp, sizeof kp, "%s/more.keys", dir); FILE *kf = fopen(kp, "w"); if (!kf) abort(); fx_hex(x, k.header, 32); fprintf(kf, "header_key = %s\n", x);
+      fx_fill(area[0][0], sizeof area); fx_fill(tkek[0], sizeof tkek); memcpy(area[0][0], k.kaek, 16); memcpy(tkek[0], k.titlekek, 16);   // every name its own key: a wrong pick cannot pass
+      for (int g = 0; g < 6; g++) { for (int q = 0; q < 3; q++) { fx_hex(x, area[q][g], 16); fprintf(kf, "key_area_key_%s_%02x = %s\n", an[q], g, x); } fx_hex(x, tkek[g], 16); fprintf(kf, "titlekek_%02x = %s\n", g, x); }
+      fclose(kf); if (nximport_keys(kp)) { printf("the second keys do not load: %s\n", nximport_last_error()); return 2; }
+      for (int i = 0; i < NL; i++) {
+          FxKeys kk = k; int kg = L[i].new_ > L[i].old ? L[i].new_ : L[i].old; if (kg) kg--;
+          memcpy(kk.kaek, area[L[i].area][kg], 16); memcpy(kk.titlekek, tkek[kg], 16);
+          fx_gen_old = L[i].old; fx_gen_new = L[i].new_; fx_area = L[i].area; snprintf(p, sizeof p, "%s/small%d.nsp", dir, i);
+          small_addon(&kk, p, 0x20 + i, L[i].nf, L[i].size, L[i].ticket, L[i].crypt, L[i].sec, L[i].big, L[i].lz4); fx_gen_old = fx_gen_new = fx_area = 0;
+          const char *in[] = { g.base, g.upd, p }; snprintf(msg, sizeof msg, "a small add-on, %s,", L[i].name); good(msg, in, 3, TID);
+          Loc l; locate(p, &l); uint64_t first = at_sec(&l, L[i].sec, 0); unlocate(&l); flip(p, first);
+          const char *e[] = { "is damaged: ", "hash level 1 of its RomFS does not match its checksum", NULL }; refused("  a byte of its first hash level changed", in, 3, TID, e);
+      } }
 
     if (getenv("VERIFY_TEST_KEEP")) printf("kept: %s\n", dir); else rm_tree(dir);
     printf("%s: %d checks, %d failed\n", fails ? "FAIL" : "PASS", checks, fails);

@@ -8521,3 +8521,9 @@ You can still play, but the game may stop or look wrong where it reads that data
 Your copy of the game is most likely damaged.	สำเนาเกมของคุณน่าจะเสียหาย
 Stiff characters fix	แก้ตัวละครแข็งค้าง
 Writes one kind of comparison in a shorter form that gives the same result, for characters that stay in one pose. Another project saw that help; untested here. Restart the game to apply.	เขียนการเปรียบเทียบชนิดหนึ่งในรูปแบบที่สั้นลงซึ่งให้ผลเหมือนเดิม สำหรับตัวละครที่ค้างอยู่ในท่าเดียว อีกโปรเจกต์หนึ่งพบว่าช่วยได้ แต่ที่นี่ยังไม่ได้ทดสอบ รีสตาร์ตเกมเพื่อให้มีผล
+Prepare without this DLC	เตรียมโดยไม่มี DLC นี้
+{} stays out. Its file is not changed.	{} จะไม่ถูกรวม ไฟล์ของมันไม่เปลี่ยน
+The game is prepared with this DLC now, and the new preparation takes it out.	ตอนนี้เกมเตรียมไว้พร้อม DLC นี้ และการเตรียมใหม่จะเอาออก
+A save that already used this DLC may need it, so keep a copy of that save first.	เซฟที่เคยใช้ DLC นี้อาจต้องใช้มัน จึงควรเก็บสำเนาเซฟนั้นไว้ก่อน
+With a good copy of the DLC, prepare the game again and it goes in.	เมื่อมีสำเนา DLC ที่ดี ให้เตรียมเกมอีกครั้ง แล้ว DLC จะถูกรวมเข้าไป
+This DLC's ID is {}.	ID ของ DLC นี้คือ {}

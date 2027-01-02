@@ -458,6 +458,10 @@ public final class PeanutsPrefs {
     public static List<String> skipDlc(Context c, String titleId) { return strings(c, key(titleId, "dlc_out")); }
     public static void skipDlc(Context c, String titleId, List<String> ids) { of(c).edit().putString(key(titleId, "dlc_out"), new JSONArray(ids).toString()).apply(); }
 
+    /** 3DECKER-NX: the files whose DLC the card of a stopped build left out (dev.peanuts.build.LeftDlc) */
+    public static List<String> badDlc(Context c, String titleId) { return strings(c, key(titleId, "dlc_bad")); }
+    public static void badDlc(Context c, String titleId, List<String> notes) { of(c).edit().putString(key(titleId, "dlc_bad"), new JSONArray(notes).toString()).apply(); }
+
     /** The newer update and add-ons found beside a built game that the player answered "Not now" for (dev.peanuts.build.UpdateFound.Found.key): those ask no more */
     public static String foundSeen(Context c, String titleId) { return of(c).getString(key(titleId, "found_seen"), ""); }
     public static void foundSeen(Context c, String titleId, String found) { put(c, key(titleId, "found_seen"), found); }
